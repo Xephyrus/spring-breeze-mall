@@ -286,6 +286,12 @@ lili:
     # 2：商家端信息脱敏（为 2 时，表示管理端、商家端同时脱敏）
     sensitiveLevel: 1
 
+  # 跨域白名单：逗号分隔，支持 Spring 的 origin pattern（端口可写 [*]）。
+  # 生产环境必须用环境变量 LILI_CORS_ALLOWED_ORIGINS 覆盖成自己的前端域名；
+  # 配置里禁止出现单独的 *（会与 allowCredentials 组合成危险配置，启动时直接报错）。
+  cors:
+    allowed-origin-patterns: "${LILI_CORS_ALLOWED_ORIGINS:http://localhost:[*],http://127.0.0.1:[*],http://192.168.*:[*]}"
+
   # 本地文件存储配置
   local-file:
     # 本地上传文件保存目录

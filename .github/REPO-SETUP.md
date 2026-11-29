@@ -40,7 +40,9 @@ Settings → Branches → Add branch protection rule（或 Rulesets）。
 | `buyer · typecheck / lint / build` | PC 买家端 |
 | `uniapp · typecheck / lint / node 测试` | 移动端 |
 
-> `backend · compile (manual)` 由 `workflow_dispatch` 手动触发，**不要**设为必选，否则 PR 永远等不到它。
+> 后端已拆成独立 workflow（`.github/workflows/backend.yml`）：`backend/**` 变更即跑
+> `backend · compile + test`（编译四个模块 + framework 测试，约 2-3 分钟）。
+> 这个可以设为必选；旧的 `backend · compile (manual)` 已删除。
 
 ## 3. Actions 设置
 
@@ -98,5 +100,5 @@ corepack pnpm --filter @spring-breeze/uniapp test
 | 现象 | 说明 |
 |---|---|
 | push 只改 `README.md` / `docs` 时 CI 不跑 | `ci.yml` 的 `paths` 只匹配 `apps/**`、`packages/**`、`pnpm-*.yaml`、`package.json`、`.github/workflows/**`；纯文档改动不触发，属预期 |
-| `backend · compile (manual)` 一直是 skipped | 只在 Actions 页面点 `Run workflow` 时执行 |
+| 后端跳过了检查 | 后端是独立 workflow，只有 `backend/**` 变更才会触发；纯前端 PR 看不到它是正常的 |
 | Actions 页顶部有 `Node.js 20 is deprecated` 警告 | `actions/checkout@v4` / `setup-node@v4` 的运行时提示，GitHub 会随新版 action 自动消失，不影响构建 |

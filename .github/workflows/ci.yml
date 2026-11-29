@@ -263,28 +263,3 @@ jobs:
 
       - name: Node tests (lottery / payment / sku / evaluation / mqtt)
         run: pnpm --filter @spring-breeze/uniapp test
-  backend-compile:
-    name: backend · compile (manual)
-    # 只在手动触发时跑：编译一次约 5-8 分钟，随每次 push 跑性价比不高
-    if: github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup JDK 25
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '25'
-          cache: maven
-
-      - name: Make mvnw executable
-        run: chmod +x backend/mvnw
-
-      # 只编译 framework + manager-api（含 timetask / setting 相关类），不做打包
-      - name: Compile (framework + manager-api)
-        working-directory: backend
-        run: ./mvnw -B -DskipTests -pl manager-api -am compile

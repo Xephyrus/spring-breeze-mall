@@ -80,7 +80,15 @@ class RetiredDiscountPromotionTest {
         PromotionServiceImpl service = new PromotionServiceImpl();
         ReflectionTestUtils.setField(service, "promotionGoodsService", goodsService);
 
-        assertThat(service.getCurrentPromotion()).containsOnlyKeys("SECKILL");
+        Map<String, List<PromotionGoods>> current = service.getCurrentPromotion();
+        // 已退役类型（FLASH_DISCOUNT / NTH_ITEM_DISCOUNT）不得出现；
+        // FULL_MINUS / FULL_RATE / FULL_GIFT 是生产代码里 putIfAbsent 出来的空占位（旧前端依赖这三个 key），
+        // 它们属于「满减/满折/满赠」的细分类型，不是退役活动。
+        assertThat(current).doesNotContainKeys("FLASH_DISCOUNT", "NTH_ITEM_DISCOUNT");
+        assertThat(current).containsKey("SECKILL");
+        assertThat(current.get("FULL_MINUS")).isEmpty();
+        assertThat(current.get("FULL_RATE")).isEmpty();
+        assertThat(current.get("FULL_GIFT")).isEmpty();
     }
 
     /**

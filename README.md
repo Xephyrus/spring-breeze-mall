@@ -45,6 +45,7 @@
 | im | 0 错误 | 0 error / 0 warning | — |
 | buyer | 0 错误 | 0 error / 0 warning | — |
 | uniapp | **0 错误**（原 274） | 0 error / 24 warning（ratchet） | 6 个 node 脚本 |
+| backend | — | — | framework **834 用例 / 0 失败 / 93 skipped**（18 个类隔离，见 `backend/TEST-DEBT.md`） |
 
 ---
 
@@ -445,6 +446,7 @@ corepack pnpm ci:precheck      # 或 node scripts/check-case-sensitivity.mjs
 | [`apps/buyer/MIGRATION-BUYER.md`](apps/buyer/MIGRATION-BUYER.md) | buyer 迁移记录（Vite 8 + TS + kebab） |
 | [`apps/buyer/SMOKE-BUYER.md`](apps/buyer/SMOKE-BUYER.md) | buyer 冒烟清单 |
 | [`apps/uniapp/MIGRATION-UNIAPP.md`](apps/uniapp/MIGRATION-UNIAPP.md) | uniapp 迁移全过程（typecheck 274→0、命名、告警修复） |
+| [ackend/TEST-DEBT.md](backend/TEST-DEBT.md) | 后端测试现状：18 个隔离的测试类与修复姿势 |
 | [`apps/uniapp/SMOKE-UNIAPP.md`](apps/uniapp/SMOKE-UNIAPP.md) | uniapp 三端冒烟清单（44 条可勾选 + 快速回归脚本） |
 | [`backend/SETTING-NPE-AUDIT.md`](backend/SETTING-NPE-AUDIT.md) | 设置读取空指针审计与修复 |
 | [`backend/DB/TEST-DATA.md`](backend/DB/TEST-DATA.md) | 测试数据说明与清理 |
@@ -460,6 +462,10 @@ corepack pnpm ci:precheck      # 或 node scripts/check-case-sensitivity.mjs
 - `docker/init/mysql/lilishop.sql` 里的第三方密钥字段均为空/占位符，可安全提交
 - **JWT 密钥**：`application*.yml` 里是 `${LILI_JWT_SECRET:<上游默认值>}`，生产环境**必须**通过
   环境变量覆盖，否则任何人都能用公开的默认值签发 token
+- **CORS 白名单**：`lili.cors.allowed-origin-patterns`（`backend/config/application.yml`）默认只放行
+  `http://localhost:[*]` / `http://127.0.0.1:[*]` / `http://192.168.*:[*]`。
+  **生产环境必须**用环境变量 `LILI_CORS_ALLOWED_ORIGINS` 覆盖成自己的前端域名；
+  配成 `*` 会在启动时直接抛异常（避免 `allowCredentials + *` 这种任意站点带 cookie 跨域的危险组合）。
 - **微信 AppID / AppSecret 一律不提交**：`apps/uniapp/manifest.json`（4 处 `appid` + `appsecret`
   + 推送 `appkey`）与 `apps/uniapp/config/config.ts`（`appid`）里现在是占位值
   `wx0000000000000000` / 空串。跑小程序前改成自己的（微信后台 → 设置 → 开发设置），

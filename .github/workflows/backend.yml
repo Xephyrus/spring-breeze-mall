@@ -1,0 +1,71 @@
+name: backend
+
+# 后端改动过去完全不触发 CI：ci.yml 的 paths 只有 apps/** 与 packages/**，
+# 而后端 job 又只在手动触发时 -DskipTests compile —— 218 个测试类从没跑过。
+# 这个 workflow 只负责后端：路径命中即跑 framework 测试 + 各 api 模块编译。
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'backend/**'
+      - '.github/workflows/backend.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'backend/**'
+      - '.github/workflows/backend.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: backend-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend-test:
+    name: backend · compile + test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup JDK 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+
+      - name: Make mvnw executable
+        run: chmod +x backend/mvnw
+
+      # 先编译四个模块，挡住「测试能过但主代码编译不过」的情况
+      - name: Compile all modules
+        working-directory: backend
+        run: ./mvnw -B -DskipTests -pl manager-api,buyer-api,im-api -am compile
+
+      # framework 是共享层，测试最密（170 个类 / 834 用例 / 约 1 分钟）
+      # 说明：18 个「反射注入字段已失效」的测试类已 @Disabled 隔离，见 backend/TEST-DEBT.md
+      - name: Test framework
+        working-directory: backend
+        run: ./mvnw -B -pl framework test
+
+      # 失败时把 surefire 报告里的失败用例打出来，免得要翻完整日志
+      - name: Summarize failures
+        if: failure()
+        working-directory: backend
+        run: |
+          echo "::error::backend 测试/编译失败，失败用例（节选）："
+          grep -rh "<<< FAILURE\|<<< ERROR" framework/target/surefire-reports/*.txt 2>/dev/null \
+            | head -20 | sed 's/^/::error::/' || true
+          grep -rh "Tests run:.*Failures: [1-9]\|Tests run:.*Errors: [1-9]" framework/target/surefire-reports/*.txt 2>/dev/null \
+            | head -20 | sed 's/^/::error::/' || true
+
+      - name: Upload surefire reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: surefire-reports
+          path: backend/framework/target/surefire-reports
+          retention-days: 7
