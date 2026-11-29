@@ -21,11 +21,18 @@ export const email = /^\w+([-+.]\w+)*@\w+([-.]\w+)*\.\w+([-.]\w+)*$/
 // 密码【6-20位】
 export const password = /^[@A-Za-z0-9!#$%^&*.~,]{6,20}$/
 
-// 正整数【不包含0】
-export const integer = /^[1-9]\d*$/
+// 正整数【不含 0、不接受前导 0】
+// 命名与 packages/shared/src/regexp.ts 保持一致（uni 构建不能引用 workspace 包，故本地保留一份）
+export const positiveInteger = /^[1-9]\d*$/
 
-// 正整数【包含0】
-export const Integer = /^[0-9]\d*$/
+// 非负整数【含 0，沿用旧行为允许前导 0】
+export const nonNegativeInteger = /^[0-9]\d*$/
+
+// 整数表单规则：0 ~ 11 位，不接受前导 0
+export const integerRule = {
+  pattern: /^(0|[1-9]\d{0,10})$/,
+  message: '请输入正整数'
+}
 
 // 金钱
 export const money = /(^[1-9]([0-9]+)?(\.[0-9]{1,2})?$)|(^(0){1}$)|(^[0-9]\.[0-9]([0-9])?$)/

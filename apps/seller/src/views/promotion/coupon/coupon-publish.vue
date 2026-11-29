@@ -483,11 +483,11 @@ const formRule = reactive({
   ],
   publishNum: [
     { required: true, message: "请输入发放数量" },
-    { pattern: regular.Integer, message: "请输入正整数" },
+    { pattern: regular.nonNegativeInteger, message: "请输入正整数" },
   ],
   couponLimitNum: [
     { required: true, message: "领取限制不能为空" },
-    { pattern: regular.Integer, message: "请输入正整数" },
+    { pattern: regular.nonNegativeInteger, message: "请输入正整数" },
   ],
 });
 const options = {

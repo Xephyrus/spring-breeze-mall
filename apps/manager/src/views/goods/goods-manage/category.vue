@@ -185,9 +185,9 @@ const brandForm = reactive<{ categoryBrands: (string | number)[] }>({
 });
 const brandWay = ref<BrandItem[]>([]);
 const formValidate = reactive({
-  commissionRate: [regular.REQUIRED, regular.INTEGER],
+  commissionRate: [regular.REQUIRED, regular.integerRule],
   name: [regular.REQUIRED, regular.VARCHAR20],
-  sortOrder: [regular.REQUIRED, regular.INTEGER],
+  sortOrder: [regular.REQUIRED, regular.integerRule],
 });
 const tableData = ref<CategoryNode[]>([]);
 

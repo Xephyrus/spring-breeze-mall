@@ -300,7 +300,7 @@ const formValidate = reactive({
   options: [{ required: true, validator: validateOptions, trigger: "change" }],
   required: [{ required: true, validator: validateRadioRequired("请选择是否必填"), trigger: "change" }],
   isIndex: [{ required: true, validator: validateRadioRequired("请选择是否索引"), trigger: "change" }],
-  sort: [regular.REQUIRED, regular.INTEGER],
+  sort: [regular.REQUIRED, regular.integerRule],
   categoryIds: [
     {
       type: "array",

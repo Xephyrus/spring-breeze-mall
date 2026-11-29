@@ -197,7 +197,7 @@ const pointValidate = {
     {
       required: true,
       validator: (_rule: unknown, value: string, callback: (err?: Error) => void) => {
-        if (!regular.integer.test(value)) {
+        if (!regular.positiveInteger.test(value)) {
           callback(new Error("请输入正整数，且不为零！"));
         } else {
           callback();
@@ -210,7 +210,7 @@ const pointValidate = {
     {
       required: true,
       validator: (_rule: unknown, value: string, callback: (err?: Error) => void) => {
-        if (!regular.integer.test(value)) {
+        if (!regular.positiveInteger.test(value)) {
           callback(new Error("请输入正整数，且不为零！"));
         } else {
           callback();
@@ -223,7 +223,7 @@ const pointValidate = {
     {
       required: true,
       validator: (_rule: unknown, value: string, callback: (err?: Error) => void) => {
-        if (!regular.integer.test(value)) {
+        if (!regular.positiveInteger.test(value)) {
           callback(new Error("请输入正整数，且不为零！"));
         } else {
           callback();
@@ -238,7 +238,7 @@ const orderValidate = {
     {
       required: true,
       validator: (_rule: unknown, value: string, callback: (err?: Error) => void) => {
-        if (!regular.integer.test(value)) {
+        if (!regular.positiveInteger.test(value)) {
           callback(new Error("请输入正整数，且不为零！"));
         } else {
           callback();
@@ -251,7 +251,7 @@ const orderValidate = {
     {
       required: true,
       validator: (_rule: unknown, value: string, callback: (err?: Error) => void) => {
-        if (!regular.integer.test(value)) {
+        if (!regular.positiveInteger.test(value)) {
           callback(new Error("请输入正整数，且不为零！"));
         } else {
           callback();
@@ -264,7 +264,7 @@ const orderValidate = {
     {
       required: true,
       validator: (_rule: unknown, value: string, callback: (err?: Error) => void) => {
-        if (!regular.integer.test(value)) {
+        if (!regular.positiveInteger.test(value)) {
           callback(new Error("请输入正整数，且不为零！"));
         } else {
           callback();

@@ -109,7 +109,7 @@ const form = ref<ArticleForm>({
 const formValidate = ref({
   title: [{ required: true, message: "请输入文章标题", trigger: "blur" }],
   categoryId: [{ required: true, message: "请选择文章分类", trigger: "change" }],
-  sort: [regular.REQUIRED, regular.INTEGER],
+  sort: [regular.REQUIRED, regular.integerRule],
   content: [{ required: true, validator: validateArticleContent, trigger: "change" }],
 });
 

@@ -29,11 +29,8 @@ export const email = /^\w+([-+.]\w+)*@\w+([-.]\w+)*\.\w+([-.]\w+)*$/
 // 密码【6-20位】
 export const password = /^[@A-Za-z0-9!#$%^&*.~,]{6,20}$/
 
-// 正整数【不包含0】
-export const integer = /^[1-9]\d*$/
-
-// 正整数【包含0】
-export const Integer = /^[0-9]\d*$/
+// 正整数 / 非负整数统一到共享包（与 manager / buyer 同一份定义）
+export { positiveInteger, nonNegativeInteger } from "@spring-breeze/shared/regexp";
 
 // 折扣
 export const discount = /^((0\.[1-9]{1})|(([1-9]{1})(\.\d{1})?))$/
@@ -58,11 +55,8 @@ export const URL =
 // 固话
 export const TEL = /0\d{2,3}-\d{7,8}/
 
-// 正整数
-export const INTEGER = {
-  pattern: /^[0-9]\d*$/,
-  message: '请输入正整数'
-}
+// 整数表单规则（与 manager 共用同一份锚好的规则）
+export { integerRule } from "@spring-breeze/shared/regexp";
 
 export const VARCHAR5 = {
   pattern: /^.{1,5}$/,

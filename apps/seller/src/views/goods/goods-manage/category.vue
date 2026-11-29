@@ -90,7 +90,7 @@ const parentTitle = ref("");
 const formAdd = ref(createDefaultForm());
 const formValidate = {
   name: [regular.REQUIRED, regular.VARCHAR20],
-  sortOrder: [regular.REQUIRED, regular.INTEGER],
+  sortOrder: [regular.REQUIRED, regular.integerRule],
 };
 const tableData = ref([]);
 

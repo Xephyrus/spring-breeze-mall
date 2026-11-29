@@ -97,7 +97,7 @@ const formAdd = ref<CategoryForm>({
 });
 const formValidate = ref<FormRules>({
   articleCategoryName: [regular.REQUIRED],
-  sort: [regular.REQUIRED, regular.INTEGER],
+  sort: [regular.REQUIRED, regular.integerRule],
 });
 const tableData = ref<CategoryRow[]>([]);
 

@@ -128,7 +128,7 @@ const checkNum = (rule, value, callback) => {
     callback(new Error('请填写提交数量'));
   } else if (value > info.value.num) {
     callback(new Error('提交数量不能大于购买数量'));
-  } else if (!RegExp.integer.test(value)) {
+  } else if (!RegExp.positiveInteger.test(value)) {
     callback(new Error('提交数量必须为正整数'));
   } else {
     callback();

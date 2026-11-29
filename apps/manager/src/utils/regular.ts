@@ -29,11 +29,8 @@ export const email = /^\w+([-+.]\w+)*@\w+([-.]\w+)*\.\w+([-.]\w+)*$/
 // 密码【6-20位】
 export const password = /^[@A-Za-z0-9!#$%^&*.~,]{6,20}$/
 
-// 正整数【不包含0】
-export const integer = /^[1-9]\d*$/
-
-// 正整数【包含0】
-export const Integer = /^[0-9]\d*$/
+// 正整数 / 非负整数统一到共享包（改名原因见 packages/shared/src/regexp.ts 的注释）
+export { positiveInteger, nonNegativeInteger } from "@spring-breeze/shared/regexp";
 
 // 折扣
 export const discount = /^((0\.[1-9]{1})|(([1-9]{1})(\.\d{1})?))$/
@@ -59,12 +56,9 @@ export const URL =
 export const TEL = /0\d{2,3}-\d{7,8}/
 
 
-// 正整数
-export const INTEGER = {
-
-    pattern: /^[0-9]\d{0,10}|0$/,
-    message:'请输入正整数'
-  }
+// 整数表单规则（原来的 INTEGER 少了分组，/^[0-9]\d{0,10}|0$/ 等于
+// (^[0-9]\d{0,10}) | (0$)：左分支不锚结尾、右分支不锚开头，1.5 / 1abc / abc0 都能过）
+export { integerRule } from "@spring-breeze/shared/regexp";
 // 正整数
 export const NUMBER = {
     pattern: /^([+-])?\d{0,10}$/,

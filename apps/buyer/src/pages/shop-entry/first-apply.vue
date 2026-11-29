@@ -252,11 +252,11 @@ const rules = { // 验证规则
   companyAddress: [{ required: true, message: '请填写公司详细地址' }],
   employeeNum: [
     { required: true, message: '请填写公司员工总数' },
-    { pattern: RegExp.integer, message: '只能填写正整数' }
+    { pattern: RegExp.positiveInteger, message: '只能填写正整数' }
   ],
   registeredCapital: [
     { required: true, message: '请填写公司注册资金' },
-    { pattern: RegExp.integer, message: '只能填写正整数' }
+    { pattern: RegExp.positiveInteger, message: '只能填写正整数' }
   ],
   linkName: [{ required: true, message: '请填写联系人姓名' }],
   linkPhone: [

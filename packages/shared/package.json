@@ -29,5 +29,8 @@
     "typescript": "catalog:",
     "vue": "catalog:",
     "axios": "catalog:"
+  },
+  "scripts": {
+    "test": "node --experimental-strip-types test/regexp.test.mjs"
   }
 }
