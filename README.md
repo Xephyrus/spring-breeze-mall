@@ -435,6 +435,7 @@ corepack pnpm ci:precheck      # 或 node scripts/check-case-sensitivity.mjs
 | 后端测试 | `mvnw -pl framework test` 随 `backend/**` 变更在 CI 跑（**857 用例 / 0 失败 / 0 跳过**，约 60-90 秒）；清单与约定见 `backend/TEST-DEBT.md` |
 | 依赖降级检查 | `node backend/scripts/check-dependency-downgrades.mjs`：版本锁定/冲突仲裁若选中比上游要求更低的版本即失败（本轮 POI + commons-io 的 `NoSuchMethodError` 就是这类问题）；CI 里随后端 job 自动跑 |
 | CVE 处置台账 | 已修依赖、剩余无修复公告的评估与加固，见 `backend/SECURITY-ADVISORIES.md` |
+| 前端依赖审计 | `pnpm audit:frontend`（必须指官方源 `registry.npmjs.org`，npmmirror 没有 audit 端点）；当前 **0 条公告**，处置记录见 `apps/FRONTEND-ADVISORIES.md` |
 
 ---
 
@@ -478,6 +479,7 @@ corepack pnpm ci:precheck      # 或 node scripts/check-case-sensitivity.mjs
 | [`backend/TEST-DEBT.md`](backend/TEST-DEBT.md) | 后端测试现状：18 个隔离的测试类与修复姿势 |
 | [`backend/DB/MIGRATIONS.md`](backend/DB/MIGRATIONS.md) | 数据库变更管理现状 + 迁移到 Flyway 的方案 |
 | [`backend/SECURITY-ADVISORIES.md`](backend/SECURITY-ADVISORIES.md) | CVE 处置台账（已修依赖 / 剩余无修复公告的评估与加固） |
+| [`apps/FRONTEND-ADVISORIES.md`](apps/FRONTEND-ADVISORIES.md) | 前端依赖 CVE 扫描与处置（47 条 → 0 条） |
 | [`apps/uniapp/SMOKE-UNIAPP.md`](apps/uniapp/SMOKE-UNIAPP.md) | uniapp 三端冒烟清单（44 条可勾选 + 快速回归脚本） |
 | [`backend/SETTING-NPE-AUDIT.md`](backend/SETTING-NPE-AUDIT.md) | 设置读取空指针审计与修复 |
 | [`backend/DB/TEST-DATA.md`](backend/DB/TEST-DATA.md) | 测试数据说明与清理 |

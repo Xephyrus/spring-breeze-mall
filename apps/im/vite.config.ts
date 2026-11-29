@@ -2,7 +2,7 @@ import { defineConfig, loadEnv, type PluginOption } from "vite";
 import vue from "@vitejs/plugin-vue";
 import Components from "unplugin-vue-components/vite";
 import { ElementPlusResolver } from "unplugin-vue-components/resolvers";
-import { createSvgIconsPlugin } from "vite-plugin-svg-icons";
+import svgSprite from "./vite-plugins/svg-sprite";
 import viteCompression from "vite-plugin-compression";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -15,7 +15,7 @@ const rootDir = path.dirname(fileURLToPath(import.meta.url));
  * 与 manager/seller 的差异：
  * 1. 环境变量沿用 `VUE_APP_` 前缀（envPrefix），部署脚本无需改名；
  * 2. **保留 Less**：50 个 SFC 用 `lang="less"` 且内联 Less 变量，转 SCSS 属纯风险；
- * 3. svg 图标仍走雪碧图（原 svg-sprite-loader → vite-plugin-svg-icons）；
+ * 3. svg 图标走自研雪碧图插件（vite-plugins/svg-sprite.ts，替代停更的 vite-plugin-svg-icons）；
  * 4. element-plus 已改为**按需引入**（M4.2）：模板里的 el-* 由
  *    unplugin-vue-components 自动注册，样式随组件引入，不再全量打 CSS。
  */
@@ -33,8 +33,9 @@ export default defineConfig(({ mode }) => {
       dirs: [],
       resolvers: [ElementPlusResolver()],
     }),
-    // src/icons/svg 下的文件打成雪碧图，symbolId 与原来保持一致（icon-[name]）
-    createSvgIconsPlugin({
+    // src/icons/svg 下的文件打成雪碧图（自研插件，替代停更的 vite-plugin-svg-icons/svg-baker，
+    // 后者拖进 postcss@5 / braces@2 / micromatch@3 / decode-uri-component@0.2 共 10 条 CVE）
+    svgSprite({
       iconDirs: [path.resolve(rootDir, "src/icons/svg")],
       symbolId: "icon-[name]",
     }),

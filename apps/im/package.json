@@ -39,7 +39,6 @@
     "less": "catalog:",
     "vite": "catalog:",
     "vite-plugin-compression": "catalog:",
-    "vite-plugin-svg-icons": "^2.0.1",
     "typescript": "catalog:",
     "vue-tsc": "catalog:",
     "unplugin-vue-components": "catalog:",

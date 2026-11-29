@@ -46,8 +46,12 @@ catalog:
   hls.js: ^1.7.4
 
 overrides:
-  # vue-tsc / @vue/language-core need minimatch 9; Vue CLI apps remain compatible
-  minimatch: ^9.0.5
+  # dplayer 把 axios 精确锁在 1.2.3（"axios": "1.2.3"），会带进 31 条 CVE 公告；
+  # 统一抬到 catalog 里的 axios，dplayer 只用基础请求能力，1.x 内 API 兼容
+  axios: ^1.21.1
+  # minimatch 9.0.9 有 DoS 公告（globparts amplification，修复于 11.0.1）；这里统一抬到 11.x，
+  # 只影响 eslint / vue-tsc 这类开发期工具，构建产物不含它
+  minimatch: ^11.0.1
   '@achrinza/node-ipc': 9.2.2
   webpack: 5.108.4
-  unplugin-vue-components>minimatch: ^9.0.5
+  unplugin-vue-components>minimatch: ^11.0.1
