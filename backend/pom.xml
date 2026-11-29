@@ -7,7 +7,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>4.0.5</version>
+        <version>4.0.7</version>
         <relativePath/>
     </parent>
 
@@ -32,7 +32,6 @@
         <lombok-version>1.18.48</lombok-version>
         <redisson>3.52.0</redisson>
 
-        <aliyun-sdk-dysms-version>2.0.8</aliyun-sdk-dysms-version>
         <aliyun-sdk-oss-version>3.14.0</aliyun-sdk-oss-version>
         <aliyun-sdk-dysms-version>2.0.9</aliyun-sdk-dysms-version>
         <jwt-version>0.13.0</jwt-version>
@@ -40,14 +39,11 @@
         <simple-http-version>1.0.3</simple-http-version>
 
         <userAgentUtils>1.21</userAgentUtils>
-        <poi-version>5.2.3</poi-version>
-        <poi-ooxml-version>5.2.3</poi-ooxml-version>
         <zxing>3.5.0</zxing>
         <xk-time>3.2.3</xk-time>
         <spotify>1.2.2</spotify>
 
         <owasp-java-html-sanitizer>20211018.2</owasp-java-html-sanitizer>
-        <minio.version>8.5.17</minio.version>
         <huaweicloud-obs.version>3.25.5</huaweicloud-obs.version>
         <cos.version>5.6.97</cos.version>
         <tencentcloud.version>3.1.693</tencentcloud.version>
@@ -55,6 +51,23 @@
         <fastjson.version>2.0.59</fastjson.version>
         <okio.version>3.14.0</okio.version>
         <okhttp.version>4.12.0</okhttp.version>
+        <netty.version>4.2.17.Final</netty.version>
+        <tomcat.version>11.0.25</tomcat.version>
+        <log4j2.version>2.25.5</log4j2.version>
+        <spring-framework.version>7.0.9</spring-framework.version>
+        <poi-version>5.4.0</poi-version>
+        <poi-ooxml-version>5.4.0</poi-ooxml-version>
+        <minio.version>8.6.0</minio.version>
+        <commons-compress.version>1.27.1</commons-compress.version>
+        <commons-io.version>2.18.0</commons-io.version>
+        <guava.version>33.7.2-jre</guava.version>
+        <snappy.version>1.1.10.9</snappy.version>
+        <httpclient.version>4.5.14</httpclient.version>
+        <jettison.version>1.5.4</jettison.version>
+        <bcprov-jdk18on.version>1.85</bcprov-jdk18on.version>
+        <bcpkix-jdk18on.version>1.85</bcpkix-jdk18on.version>
+        <fastjson1.version>1.2.83</fastjson1.version>
+        <dom4j.version>2.1.3</dom4j.version>
     </properties>
 
     <modules>
@@ -67,6 +80,56 @@
 
     <dependencyManagement>
         <dependencies>
+            <dependency>
+                <groupId>com.alibaba</groupId>
+                <artifactId>fastjson</artifactId>
+                <version>${fastjson1.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.dom4j</groupId>
+                <artifactId>dom4j</artifactId>
+                <version>${dom4j.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.commons</groupId>
+                <artifactId>commons-compress</artifactId>
+                <version>${commons-compress.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>commons-io</groupId>
+                <artifactId>commons-io</artifactId>
+                <version>${commons-io.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.google.guava</groupId>
+                <artifactId>guava</artifactId>
+                <version>${guava.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.xerial.snappy</groupId>
+                <artifactId>snappy-java</artifactId>
+                <version>${snappy.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.httpcomponents</groupId>
+                <artifactId>httpclient</artifactId>
+                <version>${httpclient.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.codehaus.jettison</groupId>
+                <artifactId>jettison</artifactId>
+                <version>${jettison.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.bouncycastle</groupId>
+                <artifactId>bcprov-jdk18on</artifactId>
+                <version>${bcprov-jdk18on.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.bouncycastle</groupId>
+                <artifactId>bcpkix-jdk18on</artifactId>
+                <version>${bcpkix-jdk18on.version}</version>
+            </dependency>
             <dependency>
                 <groupId>com.squareup.okio</groupId>
                 <artifactId>okio-jvm</artifactId>
