@@ -40,34 +40,16 @@ defineProps({
 });
 
 function formatSeconds(value) {
-  var theTime = parseInt(value) // 秒
-  var theTime1 = 0 // 分
-  var theTime2 = 0 // 小时
-  if (theTime > 60) {
-    theTime1 = parseInt(theTime / 60)
-    theTime = parseInt(theTime % 60)
-    if (theTime1 > 60) {
-      theTime2 = parseInt(theTime1 / 60)
-      theTime1 = parseInt(theTime1 % 60)
-    }
-  }
-
-  var result = '' + parseInt(theTime) //秒
-  if (10 > theTime > 0) {
-    result = '0' + parseInt(theTime) //秒
-  } else {
-    result = '' + parseInt(theTime) //秒
-  }
-
-  if (10 > theTime1 > 0) {
-    result = '0' + parseInt(theTime1) + ':' + result //分，不足两位数，首位补充0，
-  } else {
-    result = '' + parseInt(theTime1) + ':' + result //分
-  }
-  if (theTime2 > 0) {
-    result = '' + parseInt(theTime2) + ':' + result //时
-  }
-  return result
+  // 语音时长格式化：<60s 显示 mm:ss，>=1h 显示 h:mm:ss
+  // 原实现用 `10 > theTime > 0` 判断补零（JS 里等价于 (10>theTime) > 0，恒为 true），
+  // 会把 15 秒格式化成 "0:015"；这里按总秒数重新算，顺带修掉 60 秒/60 分钟的边界问题。
+  const total = Math.max(0, parseInt(value) || 0)
+  const hours = Math.floor(total / 3600)
+  const minutes = Math.floor((total % 3600) / 60)
+  const seconds = total % 60
+  const pad2 = (n) => (n < 10 ? '0' + n : '' + n)
+  const mmss = pad2(minutes) + ':' + pad2(seconds)
+  return hours > 0 ? hours + ':' + mmss : mmss
 }
 
 const loading = ref(true)

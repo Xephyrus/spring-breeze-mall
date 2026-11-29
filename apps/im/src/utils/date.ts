@@ -60,7 +60,8 @@ export function formatDateShort(
   const srcMonth = srcDate.getMonth() + 1;
   const srcDateD = srcDate.getDate();
 
-  let ret = "";
+  // 下面 if/else 的所有分支都会给 ret 赋值
+  let ret: string;
 
   // 要额外显示的时间分钟
   const timeExtraStr = mustIncludeTime ? " " + formatDate(srcDate, "hh:mm") : "";

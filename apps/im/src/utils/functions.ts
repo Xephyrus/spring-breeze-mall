@@ -407,7 +407,8 @@ export function getSort<T>(fn: (a: T, b: T) => boolean): (a: T, b: T) => number 
 /** 批量排序：按顺序应用多个比较器，直到某个比较器返回非 0 */
 export function getMutipSort<T>(arr: Array<(a: T, b: T) => number>): (a: T, b: T) => number {
   return function (a: T, b: T): number {
-    let tmp = 0;
+    // do-while 首轮就会给 tmp 赋值，无需初始值
+    let tmp: number;
     let i = 0;
 
     do {

@@ -11,13 +11,13 @@ export {
  * @returns {*}
  */
 export default function cloneObj<T = unknown>(obj: T): T | undefined {
-  let str = null
   let newobj: unknown = Array.isArray(obj) ? [] : {}
   if (typeof obj !== 'object') {
     return
   } else if (window && window.JSON) {
-    str = JSON.stringify(obj) // 系列化对象
-    newobj = JSON.parse(str) // 还原
+    // 序列化再还原（str 只在这里用到，收进分支避免外层多余变量）
+    const str = JSON.stringify(obj)
+    newobj = JSON.parse(str)
   } else {
     const src = obj as Record<string, unknown>;
     for (const i in src) {

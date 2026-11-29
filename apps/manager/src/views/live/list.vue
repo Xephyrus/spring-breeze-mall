@@ -278,7 +278,7 @@ function copyTextFallback(text: string) {
   try {
     ok = document.execCommand("copy");
   } catch {
-    ok = false;
+    // execCommand 在部分浏览器会直接抛异常，此时沿用上面的初始值 false
   }
   document.body.removeChild(textArea);
   return ok;

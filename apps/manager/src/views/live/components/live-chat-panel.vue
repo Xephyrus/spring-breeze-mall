@@ -59,7 +59,7 @@ let userInfo = {};
 try {
   userInfo = JSON.parse(Cookies.get("userInfoManager") || "{}");
 } catch {
-  userInfo = {};
+  // cookie 内容不是合法 JSON 时沿用上面的空对象
 }
 
 const {

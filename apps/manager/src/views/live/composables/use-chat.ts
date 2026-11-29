@@ -335,8 +335,9 @@ export function useChat(
   }
 
   function formatReceivedMessage(message: ImRawMessage): ChatMessage {
-    let messageText = "";
-    let username = "";
+    // messageText / username 在下面所有分支都会被赋值，不需要初始值
+    let messageText: string;
+    let username: string;
     let isSystem = false;
 
     if (message.from === "@TIM#SYSTEM") {

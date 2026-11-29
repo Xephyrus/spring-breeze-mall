@@ -214,37 +214,18 @@ export default class Recorder {
   /** 把 getUserMedia 的错误翻译成中文提示 */
   static checkError(e: { name?: string }): { error: string } {
     const { name } = e;
-    let errorMsg = "";
-    switch (name) {
-      case "AbortError":
-        errorMsg = "录音设备无法被使用";
-        break;
-      case "NotAllowedError":
-        errorMsg = "用户已禁止网页调用录音设备";
-        break;
-      case "PermissionDeniedError":
-        errorMsg = "用户已禁止网页调用录音设备";
-        break;
-      case "NotFoundError":
-        errorMsg = "录音设备未找到";
-        break;
-      case "DevicesNotFoundError":
-        errorMsg = "录音设备未找到";
-        break;
-      case "NotReadableError":
-        errorMsg = "录音设备无法使用";
-        break;
-      case "NotSupportedError":
-        errorMsg = "不支持录音功能";
-        break;
-      case "MandatoryUnsatisfiedError":
-        errorMsg = "无法发现指定的硬件设备";
-        break;
-      default:
-        errorMsg = "录音调用错误";
-        break;
-    }
-    return { error: errorMsg };
+    // 错误码 → 提示文案（原来的 switch 每个分支都赋值，用查表更直接）
+    const messages: Record<string, string> = {
+      AbortError: "录音设备无法被使用",
+      NotAllowedError: "用户已禁止网页调用录音设备",
+      PermissionDeniedError: "用户已禁止网页调用录音设备",
+      NotFoundError: "录音设备未找到",
+      DevicesNotFoundError: "录音设备未找到",
+      NotReadableError: "录音设备无法使用",
+      NotSupportedError: "不支持录音功能",
+      MandatoryUnsatisfiedError: "无法发现指定的硬件设备",
+    };
+    return { error: (name && messages[name]) || "录音调用错误" };
   }
 
   /** 申请录音权限并创建实例 */

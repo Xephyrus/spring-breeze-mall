@@ -302,10 +302,36 @@ grep -rn "declare module ['\"]包名" apps/*/src
 | `uuid` | manager 11.x、seller/buyer 8.x | `^11.1.0` | 三端都只 `import { v4 }`；v9+ 是 ESM-only，四个应用都是 Vite，无影响 |
 | `@amap/amap-jsapi-loader` | manager 1.0.1、seller/buyer 0.0.7 | `^1.0.1` | 三端 `AMapLoader.load({key,version,plugins})` 完全同构 |
 | eslint 工具链 | 各端写法不一 | `eslint ^9.39.4` / `eslint-plugin-vue ^10.12.1` / `vue-eslint-parser ^10.4.2` | 取「已安装且已通过 lint」的版本，解析结果不变 |
-| `@eslint/js` | manager 9.x、seller/uniapp 10.x | **`^9.39.4`** | 10.x 的 `recommended` 新增 `no-useless-assignment`，会一次性冒出大量 error，暂不升 |
+| `@eslint/js` | manager 9.x、seller/uniapp 10.x | `^10.0.1` | 10.x 的 `recommended` 新增 `no-useless-assignment`，先升到 10 再逐个修掉这 10 处（见下） |
 | `@antv/g2` | manager 4.2.x、seller 4.1.x | `^4.2.10` | 两端都是 `await import("@antv/g2")` 后用 `Chart`，4.x 内 API 稳定 |
 | `@tencentcloud/chat` | manager 3.6.x、uniapp 3.5.x | `^3.6.6` | 两端都 `import TencentCloudChat from "@tencentcloud/chat"` 后 `createSDKInstance`，3.x minor 兼容 |
 | `hls.js` | manager 1.7.x、uniapp 1.6.x | `^1.7.4` | uniapp 侧只在 H5 分支用（条件编译），1.x 兼容 |
+
+### `@eslint/js` 升到 10：顺带修掉 10 处死赋值
+
+`@eslint/js@10` 的 `js.configs.recommended` 新增了 `no-useless-assignment`
+（「赋了初值但后续语句永远用不到」），一升就在 manager / im 各爆 5 条 error。
+没有加 `eslint-disable`，而是逐条改掉：
+
+| 位置 | 原写法 | 改成 |
+|---|---|---|
+| `manager/src/utils/index.ts` | `let str = null` 后只在 JSON 分支赋值 | 把 `str` 收进分支内 `const` |
+| `manager/src/views/live/list.vue` | `try{ok=…}catch{ok=false}` | `catch` 里不赋值（沿用初始 `false`） |
+| `manager/src/views/live/components/live-chat-panel.vue` | `catch{userInfo={}}` 与初值重复 | `catch` 里不赋值 |
+| `manager/src/views/live/composables/use-chat.ts` | `let messageText=""` / `let username=""`，所有分支都会赋值 | 去掉初值，声明为 `let x: string` |
+| `im/src/utils/functions.ts` | `let tmp = 0` 后 do-while 首轮必赋值 | `let tmp: number` |
+| `im/src/utils/date.ts` | `let ret = ""`，所有分支都会赋值 | `let ret: string` |
+| `im/src/utils/editor.ts` | `let pasteText = ""`，两分支都会赋值 | `let pasteText: string` |
+| `im/src/plugins/recorder/recorder.ts` | 11 个 case 的 switch，每个都赋值 | 改成「错误码 → 文案」查表 |
+
+> `im/src/components/chat/message/audio-message.vue` 那条不只是死赋值：原代码用
+> `10 > theTime > 0` 判断补零，JS 里等价于 `(10 > theTime) > 0`，**恒为 true** ——
+> 15 秒会显示成 `0:015`，60 秒会显示成 `0:060`。改规则时顺带按总秒数重算，
+> 现在 15s → `00:15`、60s → `01:00`、1h → `1:00:00`。
+
+**教训**：升级 lint 规则集时，新规则报的 error 往往就是真实的小 bug
+（这次 10 条里有 1 条是显示错误）。**先读代码判断，再决定是改代码还是调整规则**，
+不要一上来就 `eslint-disable`。
 
 > 统一 eslint 工具链时踩到的坑：`im` 的 `eslint.config.js` 里 `import js from "@eslint/js"`，
 > 但 `package.json` 没声明它 —— 又一个靠 `shamefullyHoist` 存活的幽灵依赖。

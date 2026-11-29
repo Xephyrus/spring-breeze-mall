@@ -86,7 +86,8 @@ export function getPasteHtml(
   ignoreImg?: boolean
 ): string | undefined {
   const clipboardData = resolveClipboardData(e);
-  let pasteText = "";
+  // pasteText 两个分支都会赋值；pasteHtml 在旧浏览器分支保持空串
+  let pasteText: string;
   let pasteHtml = "";
 
   if (!clipboardData) {
