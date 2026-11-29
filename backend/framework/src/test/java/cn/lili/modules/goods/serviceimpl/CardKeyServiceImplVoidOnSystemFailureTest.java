@@ -2,12 +2,17 @@ package cn.lili.modules.goods.serviceimpl;
 
 import cn.lili.modules.goods.entity.dos.CardKey;
 import cn.lili.modules.goods.entity.enums.CardKeyStatusEnum;
+import cn.lili.modules.goods.mapper.CardKeyMapper;
+import cn.lili.modules.goods.mapper.GoodsSkuMapper;
+import cn.lili.modules.goods.support.CardKeyAllocationSupport;
+import cn.lili.modules.goods.support.CardKeyPoolSupport;
+import cn.lili.modules.order.order.mapper.OrderItemMapper;
+import cn.lili.modules.order.order.mapper.OrderMapper;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
 import org.apache.ibatis.builder.MapperBuilderAssistant;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -19,25 +24,27 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.doNothing;
-import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 /**
  * 发卡失败系统退款后，已写 ALLOCATED 的卡须 VOIDED（不回收到 UNUSED）。
  *
+ * <p>逻辑已从 {@code CardKeyServiceImpl} 抽到 {@link CardKeyAllocationSupport}（构造器注入 mapper），
+ * 因此测试直接构造该组件，不再给 Service 塞私有字段。</p>
+ *
  * @author Mike
  * @date 2026-07-31
  */
-// Mockito/MyBatis-Plus 的泛型在运行时擦除，这里的 unchecked 告警无法在不改变语义前提下消除。
-@Disabled("反射注入的字段/方法在重构后改名或移除（ReflectionTestUtils 报 Could not find field/method），测试桩需按当前实现更新；隔离期间不影响 CI，清单见 backend/TEST-DEBT.md")
 @SuppressWarnings("unchecked")
 class CardKeyServiceImplVoidOnSystemFailureTest {
 
-    private CardKeyServiceImpl cardKeyService;
+    private CardKeyAllocationSupport allocationSupport;
+    private CardKeyMapper cards;
+    private CardKeyPoolSupport pool;
 
     /**
      * 初始化当前测试使用的MyBatis-Plus实体元数据。
@@ -54,7 +61,14 @@ class CardKeyServiceImplVoidOnSystemFailureTest {
      */
     @BeforeEach
     void setUp() {
-        cardKeyService = spy(new CardKeyServiceImpl());
+        cards = mock(CardKeyMapper.class);
+        pool = mock(CardKeyPoolSupport.class);
+        allocationSupport = new CardKeyAllocationSupport(
+                cards,
+                mock(OrderMapper.class),
+                mock(OrderItemMapper.class),
+                mock(GoodsSkuMapper.class),
+                pool);
     }
 
     /**
@@ -64,16 +78,14 @@ class CardKeyServiceImplVoidOnSystemFailureTest {
     void voidOnSystemFailureVoidsAllocatedCardsAndClearsOrderBinding() {
         CardKey card1 = allocatedCard("ck-1", "sku-1", "O001", "OI001");
         CardKey card2 = allocatedCard("ck-2", "sku-1", "O001", "OI001");
-        doReturn(List.of(card1, card2)).when(cardKeyService).list(any(Wrapper.class));
-        doReturn(true).when(cardKeyService).update(any(LambdaUpdateWrapper.class));
-        doNothing().when(cardKeyService).syncSkuStock("sku-1");
+        when(cards.selectList(any(Wrapper.class))).thenReturn(List.of(card1, card2));
 
-        cardKeyService.voidOnSystemFailure("O001");
+        allocationSupport.voidOnSystemFailure("O001");
 
         ArgumentCaptor<LambdaUpdateWrapper<CardKey>> captor =
                 ArgumentCaptor.forClass(LambdaUpdateWrapper.class);
-        verify(cardKeyService, times(2)).update(captor.capture());
-        verify(cardKeyService).syncSkuStock("sku-1");
+        verify(cards, times(2)).update(any(), captor.capture());
+        verify(pool).syncSkuStock("sku-1");
 
         for (LambdaUpdateWrapper<CardKey> wrapper : captor.getAllValues()) {
             String sqlSet = wrapper.getSqlSet();
@@ -93,14 +105,12 @@ class CardKeyServiceImplVoidOnSystemFailureTest {
     void voidOnSystemFailureSyncsStockForEachDistinctSku() {
         CardKey card1 = allocatedCard("ck-1", "sku-a", "O002", "OI001");
         CardKey card2 = allocatedCard("ck-2", "sku-b", "O002", "OI002");
-        doReturn(List.of(card1, card2)).when(cardKeyService).list(any(Wrapper.class));
-        doReturn(true).when(cardKeyService).update(any(LambdaUpdateWrapper.class));
-        doNothing().when(cardKeyService).syncSkuStock(anyString());
+        when(cards.selectList(any(Wrapper.class))).thenReturn(List.of(card1, card2));
 
-        cardKeyService.voidOnSystemFailure("O002");
+        allocationSupport.voidOnSystemFailure("O002");
 
-        verify(cardKeyService).syncSkuStock("sku-a");
-        verify(cardKeyService).syncSkuStock("sku-b");
+        verify(pool).syncSkuStock("sku-a");
+        verify(pool).syncSkuStock("sku-b");
     }
 
     /**
@@ -108,12 +118,12 @@ class CardKeyServiceImplVoidOnSystemFailureTest {
      */
     @Test
     void voidOnSystemFailureNoOpWhenNoAllocatedCards() {
-        doReturn(List.of()).when(cardKeyService).list(any(Wrapper.class));
+        when(cards.selectList(any(Wrapper.class))).thenReturn(List.of());
 
-        cardKeyService.voidOnSystemFailure("O003");
+        allocationSupport.voidOnSystemFailure("O003");
 
-        verify(cardKeyService, never()).update(any(LambdaUpdateWrapper.class));
-        verify(cardKeyService, never()).syncSkuStock(anyString());
+        verify(cards, never()).update(any(), any());
+        verify(pool, never()).syncSkuStock(anyString());
     }
 
     /**
@@ -122,14 +132,12 @@ class CardKeyServiceImplVoidOnSystemFailureTest {
     @Test
     void voidOnSystemFailureDoesNotTouchUnrelatedOrders() {
         CardKey allocated = allocatedCard("ck-1", "sku-1", "O004", "OI001");
-        doReturn(List.of(allocated)).when(cardKeyService).list(any(Wrapper.class));
-        doReturn(true).when(cardKeyService).update(any(LambdaUpdateWrapper.class));
-        doNothing().when(cardKeyService).syncSkuStock("sku-1");
+        when(cards.selectList(any(Wrapper.class))).thenReturn(List.of(allocated));
 
-        cardKeyService.voidOnSystemFailure("O004");
+        allocationSupport.voidOnSystemFailure("O004");
 
-        verify(cardKeyService, times(1)).update(any(LambdaUpdateWrapper.class));
-        verify(cardKeyService, never()).syncSkuStock("sku-other");
+        verify(cards, times(1)).update(any(), any());
+        verify(pool, never()).syncSkuStock("sku-other");
     }
 
     /**

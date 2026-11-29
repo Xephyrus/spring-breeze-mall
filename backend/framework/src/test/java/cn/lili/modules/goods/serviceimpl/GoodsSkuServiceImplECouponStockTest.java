@@ -43,7 +43,6 @@ import static org.mockito.Mockito.verify;
  * @author Mike
  * @date 2026-08-02
  */
-@Disabled("反射注入的字段/方法在重构后改名或移除（ReflectionTestUtils 报 Could not find field/method），测试桩需按当前实现更新；隔离期间不影响 CI，清单见 backend/TEST-DEBT.md")
 @ExtendWith(MockitoExtension.class)
 class GoodsSkuServiceImplECouponStockTest {
 
@@ -83,7 +82,6 @@ class GoodsSkuServiceImplECouponStockTest {
                 .goodsGalleryList(new ArrayList<>())
                 .build();
 
-        doReturn(null).when(serviceSpy).getGoodsSkuByIdFromCache((String) null);
         serviceSpy.renderGoodsSkuList(List.of(sku), dto);
 
         assertThat(sku.getQuantity()).isZero();

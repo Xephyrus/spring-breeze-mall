@@ -7,7 +7,6 @@ import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.service.GoodsSkuService;
 import cn.lili.modules.member.entity.dos.MemberAddress;
 import cn.lili.modules.member.service.MemberAddressService;
-import cn.lili.modules.order.aftersale.serviceimpl.AfterSaleServiceImpl;
 import cn.lili.modules.order.cart.entity.dto.TradeDTO;
 import cn.lili.modules.order.cart.entity.vo.CartVO;
 import cn.lili.modules.order.cart.render.impl.CartPriceRender;
@@ -16,14 +15,12 @@ import cn.lili.modules.order.cart.render.impl.SkuFreightRender;
 import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.order.order.entity.dos.Trade;
 import cn.lili.modules.order.order.service.TradeService;
-import cn.lili.modules.order.order.serviceimpl.OrderServiceImpl;
 import cn.lili.modules.promotion.entity.dos.GiftCardCashActivity;
 import cn.lili.modules.promotion.entity.dos.GiftCardCashCredential;
 import cn.lili.modules.promotion.entity.dto.PickupCardRedeemDTO;
 import cn.lili.modules.promotion.mapper.GiftCardCashActivityMapper;
 import cn.lili.modules.promotion.mapper.GiftCardCashCredentialMapper;
 import cn.lili.modules.promotion.service.GiftCardCashService;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -44,7 +41,6 @@ import static org.mockito.Mockito.*;
  * @author Bulbasaur
  * @since 2026-11-05
  */
-@Disabled("反射注入的字段/方法在重构后改名或移除（ReflectionTestUtils 报 Could not find field/method），测试桩需按当前实现更新；隔离期间不影响 CI，清单见 backend/TEST-DEBT.md")
 class PickupCardServiceImplTest {
     private PickupCardServiceImpl service;
     private PickupCardRuleServiceImpl rules;
@@ -267,16 +263,21 @@ class PickupCardServiceImplTest {
      */
     @Test
     void cancelNeverRefundsPickupCard() {
-        OrderServiceImpl orders = new OrderServiceImpl();
         GiftCardCashService cash = mock(GiftCardCashService.class);
-        ReflectionTestUtils.setField(orders, "giftCardCashService", cash);
+        cn.lili.modules.promotion.service.PickupCardOrderService pickupOrders =
+                mock(cn.lili.modules.promotion.service.PickupCardOrderService.class);
+        when(pickupOrders.isPickupOrder("order")).thenReturn(true);
         Order order = new Order();
         order.setSn("order");
-        cn.lili.modules.promotion.service.PickupCardOrderService pickupOrders = mock(cn.lili.modules.promotion.service.PickupCardOrderService.class);
-        when(pickupOrders.isPickupOrder("order")).thenReturn(true);
-        ReflectionTestUtils.setField(orders, "pickupCardOrderService", pickupOrders);
         order.setPayStatus("PAID");
-        ReflectionTestUtils.invokeMethod(orders, "refundCanceledOrderBySplit", order, "buyer cancelled");
+
+        // 取消退款分摊已下沉到 OrderPaymentSupport，提货订单直接短路返回
+        new cn.lili.modules.order.order.support.OrderPaymentSupport(
+                pickupOrders, cash,
+                mock(cn.lili.modules.order.trade.service.OrderLogService.class),
+                mock(org.springframework.context.ApplicationEventPublisher.class))
+                .refundCanceledOrderBySplit(order, "buyer cancelled");
+
         verifyNoInteractions(cash);
     }
 
@@ -287,11 +288,19 @@ class PickupCardServiceImplTest {
     void rejectsAfterSale() {
         Order order = new Order();
         order.setSn("order");
-        AfterSaleServiceImpl afterSale = new AfterSaleServiceImpl();
-        cn.lili.modules.promotion.service.PickupCardOrderService pickupOrders = mock(cn.lili.modules.promotion.service.PickupCardOrderService.class);
+        cn.lili.modules.promotion.service.PickupCardOrderService pickupOrders =
+                mock(cn.lili.modules.promotion.service.PickupCardOrderService.class);
         when(pickupOrders.isPickupOrder("order")).thenReturn(true);
-        ReflectionTestUtils.setField(afterSale, "pickupCardOrderService", pickupOrders);
-        assertThatThrownBy(() -> ReflectionTestUtils.invokeMethod(afterSale, "rejectECouponAfterSale", order)).isInstanceOf(ServiceException.class);
+
+        // 售后门禁已下沉到 AfterSaleValidationSupport
+        cn.lili.modules.order.aftersale.support.AfterSaleValidationSupport validation =
+                new cn.lili.modules.order.aftersale.support.AfterSaleValidationSupport(
+                        mock(cn.lili.modules.order.order.service.OrderService.class),
+                        mock(cn.lili.modules.order.order.service.OrderItemService.class),
+                        mock(cn.lili.modules.appointment.service.AppointmentService.class),
+                        pickupOrders);
+
+        assertThatThrownBy(() -> validation.rejectECouponAfterSale(order)).isInstanceOf(ServiceException.class);
     }
 
     /**
@@ -299,11 +308,17 @@ class PickupCardServiceImplTest {
      */
     @Test
     void pickupAvailabilityDoesNotDependOnCashBalance() {
-        GiftCardCashServiceImpl cash = new GiftCardCashServiceImpl();
+        // 状态推导已下沉为 GiftCardCashCredentialSupport 的静态方法：
+        // 提货卡（PICKUP）看的是是否已兑换（pickupTradeSn），与现金余额无关
+        card.setCardType("PICKUP");
         card.setBalance(java.math.BigDecimal.ZERO);
-        assertThat((String) ReflectionTestUtils.invokeMethod(cash, "resolveMemberCardStatus", card, new Date())).isEqualTo("AVAILABLE");
+        card.setStatus("BOUND");
+        card.setActivateTime(new Date());
+        assertThat(cn.lili.modules.promotion.support.GiftCardCashCredentialSupport
+                .resolveMemberCardStatus(card, new Date())).isEqualTo("AVAILABLE");
         card.setPickupTradeSn("trade");
         card.setStatus("REDEEMED");
-        assertThat((String) ReflectionTestUtils.invokeMethod(cash, "resolveMemberCardStatus", card, new Date())).isEqualTo("UNAVAILABLE");
+        assertThat(cn.lili.modules.promotion.support.GiftCardCashCredentialSupport
+                .resolveMemberCardStatus(card, new Date())).isEqualTo("UNAVAILABLE");
     }
 }

@@ -1,6 +1,5 @@
 package cn.lili.modules.order.order.serviceimpl;
 
-import cn.lili.modules.goods.service.CardKeyService;
 import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.order.order.entity.dto.OrderMessage;
 import cn.lili.modules.order.order.entity.enums.OrderStatusEnum;
@@ -30,12 +29,11 @@ import static org.mockito.Mockito.verify;
  * @date 2026-07-31
  */
 // Mockito/MyBatis-Plus 的泛型在运行时擦除，这里的 unchecked 告警无法在不改变语义前提下消除。
-@Disabled("反射注入的字段/方法在重构后改名或移除（ReflectionTestUtils 报 Could not find field/method），测试桩需按当前实现更新；隔离期间不影响 CI，清单见 backend/TEST-DEBT.md")
 @SuppressWarnings("unchecked")
 class OrderServiceImplVirtualConfirmTest {
 
     private OrderServiceImpl orderService;
-    private CardKeyService cardKeyService;
+    private ECouponFulfillmentService eCouponFulfillmentService;
 
     /**
      * 初始化订单实体的MyBatis-Plus元数据。
@@ -53,8 +51,8 @@ class OrderServiceImplVirtualConfirmTest {
     void setUp() {
         orderService = spy(new OrderServiceImpl());
         ReflectionTestUtils.setField(orderService, "pickupCardOrderService", org.mockito.Mockito.mock(cn.lili.modules.promotion.service.PickupCardOrderService.class));
-        cardKeyService = mock(CardKeyService.class);
-        ReflectionTestUtils.setField(orderService, "cardKeyService", cardKeyService);
+        eCouponFulfillmentService = mock(ECouponFulfillmentService.class);
+        ReflectionTestUtils.setField(orderService, "eCouponFulfillmentService", eCouponFulfillmentService);
     }
 
     /** E_COUPON 误入 virtualOrderConfirm 时不转发履约、不写 TAKE。 */
@@ -68,7 +66,7 @@ class OrderServiceImplVirtualConfirmTest {
 
         orderService.virtualOrderConfirm("O-ECOUPON");
 
-        verify(cardKeyService, never()).fulfillAfterPayment(any());
+        verify(eCouponFulfillmentService, never()).fulfillAfterPayment(any());
         verify(orderService, never()).update(any(LambdaUpdateWrapper.class));
         verify(orderService, never()).sendUpdateStatusMessage(any(OrderMessage.class));
     }
@@ -87,7 +85,7 @@ class OrderServiceImplVirtualConfirmTest {
 
         orderService.virtualOrderConfirm("O-VIRTUAL");
 
-        verify(cardKeyService, never()).fulfillAfterPayment(any());
+        verify(eCouponFulfillmentService, never()).fulfillAfterPayment(any());
         verify(orderService, never()).sendUpdateStatusMessage(any(OrderMessage.class));
     }
 
@@ -128,7 +126,7 @@ class OrderServiceImplVirtualConfirmTest {
 
         verify(orderService, never()).normalOrderConfirm(any());
         verify(orderService, never()).virtualOrderConfirm(any());
-        verify(cardKeyService, never()).fulfillAfterPayment(any());
-        verify(cardKeyService, never()).reserveByOrder(any());
+        verify(eCouponFulfillmentService, never()).fulfillAfterPayment(any());
+        verify(eCouponFulfillmentService, never()).reserveByOrder(any());
     }
 }

@@ -3,7 +3,7 @@ package cn.lili.modules.promotion.serviceimpl;
 import cn.lili.cache.Cache;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
-import cn.lili.modules.goods.service.GoodsService;
+import cn.lili.modules.goods.support.GoodsStockAggregateSupport;
 import cn.lili.modules.goods.service.GoodsSkuService;
 import cn.lili.modules.order.cart.entity.dto.TradeDTO;
 import cn.lili.modules.order.cart.entity.vo.CartSkuVO;
@@ -36,7 +36,6 @@ import static org.mockito.Mockito.*;
  * @since 2026-11-05
  */
 // Mockito/MyBatis-Plus 的泛型在运行时擦除，这里的 unchecked 告警无法在不改变语义前提下消除。
-@Disabled("反射注入的字段/方法在重构后改名或移除（ReflectionTestUtils 报 Could not find field/method），测试桩需按当前实现更新；隔离期间不影响 CI，清单见 backend/TEST-DEBT.md")
 @SuppressWarnings("unchecked")
 class PickupCardStockTest {
     private PickupCardServiceImpl service;
@@ -61,7 +60,7 @@ class PickupCardStockTest {
         redis = mock(StringRedisTemplate.class);
         script = new DefaultRedisScript<>();
         ReflectionTestUtils.setField(service, "goodsSkuService", skus);
-        ReflectionTestUtils.setField(service, "goodsService", mock(GoodsService.class));
+        ReflectionTestUtils.setField(service, "stockAggregates", mock(GoodsStockAggregateSupport.class));
         ReflectionTestUtils.setField(service, "cache", mock(Cache.class));
         ReflectionTestUtils.setField(service, "redis", redis);
         ReflectionTestUtils.setField(service, "quantityScript", script);

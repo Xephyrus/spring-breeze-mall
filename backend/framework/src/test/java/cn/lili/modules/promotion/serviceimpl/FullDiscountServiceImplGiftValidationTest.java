@@ -8,6 +8,7 @@ import cn.lili.common.exception.ServiceException;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.entity.enums.GoodsTypeEnum;
 import cn.lili.modules.goods.service.GoodsSkuService;
+import cn.lili.modules.goods.support.GoodsSkuReadSupport;
 import cn.lili.modules.order.cart.entity.dto.TradeDTO;
 import cn.lili.modules.order.cart.entity.enums.CartTypeEnum;
 import cn.lili.modules.order.cart.entity.vo.CartSkuVO;
@@ -44,12 +45,11 @@ import static org.mockito.Mockito.when;
  * 满减、满折、满赠活动三级阶梯校验、同店SKU互斥校验与购物车渲染测试。
  */
 // Mockito/MyBatis-Plus 的泛型在运行时擦除，这里的 unchecked 告警无法在不改变语义前提下消除。
-@Disabled("反射注入的字段/方法在重构后改名或移除（ReflectionTestUtils 报 Could not find field/method），测试桩需按当前实现更新；隔离期间不影响 CI，清单见 backend/TEST-DEBT.md")
 @SuppressWarnings("unchecked")
 class FullDiscountServiceImplGiftValidationTest {
 
     private FullDiscountServiceImpl fullDiscountService;
-    private GoodsSkuService goodsSkuService;
+    private GoodsSkuReadSupport skuReads;
     private PromotionGoodsService promotionGoodsService;
 
     /**
@@ -58,9 +58,9 @@ class FullDiscountServiceImplGiftValidationTest {
     @BeforeEach
     void setUp() {
         fullDiscountService = spy(new FullDiscountServiceImpl());
-        goodsSkuService = mock(GoodsSkuService.class);
+        skuReads = mock(GoodsSkuReadSupport.class);
         promotionGoodsService = mock(PromotionGoodsService.class);
-        ReflectionTestUtils.setField(fullDiscountService, "goodsSkuService", goodsSkuService);
+        ReflectionTestUtils.setField(fullDiscountService, "skuReads", skuReads);
         ReflectionTestUtils.setField(fullDiscountService, "promotionGoodsService", promotionGoodsService);
         doReturn(true).when(fullDiscountService).allowExistSame();
         doReturn(Collections.emptyList()).when(fullDiscountService).list(any(Wrapper.class));
@@ -72,7 +72,7 @@ class FullDiscountServiceImplGiftValidationTest {
     @Test
     void checkPromotionsAllowsECouponGiftSku() {
         GoodsSku giftSku = buildGiftSku("SKU001", GoodsTypeEnum.E_COUPON);
-        when(goodsSkuService.getGoodsSkuByIdFromCache("SKU001")).thenReturn(giftSku);
+        when(skuReads.getGoodsSkuByIdFromCache("SKU001")).thenReturn(giftSku);
 
         assertDoesNotThrow(() -> fullDiscountService.checkPromotions(buildGiftPromotion("SKU001")));
     }
@@ -83,7 +83,7 @@ class FullDiscountServiceImplGiftValidationTest {
     @Test
     void checkPromotionsAllowsPhysicalGiftSku() {
         GoodsSku giftSku = buildGiftSku("SKU002", GoodsTypeEnum.PHYSICAL_GOODS);
-        when(goodsSkuService.getGoodsSkuByIdFromCache("SKU002")).thenReturn(giftSku);
+        when(skuReads.getGoodsSkuByIdFromCache("SKU002")).thenReturn(giftSku);
 
         assertDoesNotThrow(() -> fullDiscountService.checkPromotions(buildGiftPromotion("SKU002")));
     }
@@ -93,7 +93,7 @@ class FullDiscountServiceImplGiftValidationTest {
      */
     @Test
     void checkPromotionsRejectsMissingGiftSku() {
-        when(goodsSkuService.getGoodsSkuByIdFromCache("MISSING")).thenReturn(null);
+        when(skuReads.getGoodsSkuByIdFromCache("MISSING")).thenReturn(null);
 
         ServiceException ex = assertThrows(ServiceException.class,
                 () -> fullDiscountService.checkPromotions(buildGiftPromotion("MISSING")));
@@ -179,7 +179,7 @@ class FullDiscountServiceImplGiftValidationTest {
     @Test
     void checkPromotionsValidatesFullGiftSkuCountAndQuantityBounds() {
         for (int i = 1; i <= 4; i++) {
-            when(goodsSkuService.getGoodsSkuByIdFromCache("G" + i))
+            when(skuReads.getGoodsSkuByIdFromCache("G" + i))
                     .thenReturn(buildGiftSku("G" + i, GoodsTypeEnum.PHYSICAL_GOODS));
         }
 

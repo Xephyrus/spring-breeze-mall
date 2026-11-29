@@ -39,7 +39,6 @@ import static org.mockito.Mockito.mock;
  * @author Bulbasaur
  * @since 2026-11-13
  */
-@Disabled("反射注入的字段/方法在重构后改名或移除（ReflectionTestUtils 报 Could not find field/method），测试桩需按当前实现更新；隔离期间不影响 CI，清单见 backend/TEST-DEBT.md")
 class TradeServiceDependencyTest {
 
     /**
@@ -74,6 +73,12 @@ class TradeServiceDependencyTest {
                 }
                 if (target.getGenericSuperclass() instanceof ParameterizedType parent) {
                     leaves.add((Class<?>) parent.getActualTypeArguments()[0]);
+                }
+                // 组件类多用构造器注入，构造器参数同样需要 mock，否则容器启动就报 No qualifying bean
+                for (var constructor : target.getDeclaredConstructors()) {
+                    for (var parameterType : constructor.getParameterTypes()) {
+                        leaves.add(parameterType);
+                    }
                 }
             }
             leaves.removeIf(type -> type == ApplicationEventPublisher.class

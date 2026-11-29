@@ -45,7 +45,7 @@
 | im | 0 错误 | 0 error / 0 warning | — |
 | buyer | 0 错误 | 0 error / 0 warning | — |
 | uniapp | **0 错误**（原 274） | 0 error / 24 warning（ratchet） | 6 个 node 脚本 |
-| backend | — | — | framework **834 用例 / 0 失败 / 93 skipped**（18 个类隔离，见 `backend/TEST-DEBT.md`） |
+| backend | — | — | framework **857 用例 / 0 失败 / 0 跳过**（见 `backend/TEST-DEBT.md`） |
 
 ---
 
@@ -432,7 +432,7 @@ corepack pnpm ci:precheck      # 或 node scripts/check-case-sensitivity.mjs
 | 优雅停机 | 三个服务 `server.shutdown: graceful`：收到 SIGTERM 后停止接收新请求，等在途请求跑完再退出（Spring 默认单阶段超时 30s）。容器/K8s 部署时配 `terminationGracePeriodSeconds >= 30` |
 | 上传类型校验 | 上传接口除了看 `Content-Type`，还会读文件头做魔数校验（`FileMagicValidator`）：声明与真实类型不一致、或文件是可执行文件（MZ/ELF/Mach-O）直接拒绝；识别不出的冷门格式（SVG 等）放行，避免误杀 |
 | CORS | 白名单见 `lili.cors.allowed-origin-patterns`；生产用 `LILI_CORS_ALLOWED_ORIGINS` 覆盖，配 `*` 会启动失败 |
-| 后端测试 | `mvnw -pl framework test` 随 `backend/**` 变更在 CI 跑（834+ 用例）；18 个隔离类见 `backend/TEST-DEBT.md` |
+| 后端测试 | `mvnw -pl framework test` 随 `backend/**` 变更在 CI 跑（**857 用例 / 0 失败 / 0 跳过**，约 60-90 秒）；清单与约定见 `backend/TEST-DEBT.md` |
 
 ---
 

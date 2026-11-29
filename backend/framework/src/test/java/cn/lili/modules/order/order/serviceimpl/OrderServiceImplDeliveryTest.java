@@ -21,8 +21,10 @@ import cn.lili.modules.order.order.service.OrderItemService;
 import cn.lili.modules.order.order.service.OrderPackageItemService;
 import cn.lili.modules.order.order.service.OrderPackageService;
 import cn.lili.modules.order.trade.service.OrderLogService;
+import cn.lili.modules.system.support.LogisticsGatewaySupport;
+import cn.lili.modules.order.order.support.OrderDeliverySupport;
+import cn.lili.modules.store.service.StoreDetailService;
 import cn.lili.modules.system.entity.dos.Logistics;
-import cn.lili.modules.system.service.LogisticsService;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
 import org.apache.ibatis.builder.MapperBuilderAssistant;
@@ -49,7 +51,6 @@ import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-@Disabled("反射注入的字段/方法在重构后改名或移除（ReflectionTestUtils 报 Could not find field/method），测试桩需按当前实现更新；隔离期间不影响 CI，清单见 backend/TEST-DEBT.md")
 class OrderServiceImplDeliveryTest {
 
     private OrderServiceImpl orderService;
@@ -57,7 +58,7 @@ class OrderServiceImplDeliveryTest {
     private OrderItemService orderItemService;
     private OrderPackageService orderPackageService;
     private OrderPackageItemService orderPackageItemService;
-    private LogisticsService logisticsService;
+    private LogisticsGatewaySupport logisticsGateway;
     private OrderLogService orderLogService;
     private AuthUser authUser;
     private MockedStatic<UserContext> userContextMock;
@@ -85,14 +86,22 @@ class OrderServiceImplDeliveryTest {
         orderItemService = mock(OrderItemService.class);
         orderPackageService = mock(OrderPackageService.class);
         orderPackageItemService = mock(OrderPackageItemService.class);
-        logisticsService = mock(LogisticsService.class);
+        logisticsGateway = mock(LogisticsGatewaySupport.class);
         orderLogService = mock(OrderLogService.class);
 
         ReflectionTestUtils.setField(orderService, "baseMapper", orderMapper);
         ReflectionTestUtils.setField(orderService, "orderItemService", orderItemService);
         ReflectionTestUtils.setField(orderService, "orderPackageService", orderPackageService);
         ReflectionTestUtils.setField(orderService, "orderPackageItemService", orderPackageItemService);
-        ReflectionTestUtils.setField(orderService, "logisticsService", logisticsService);
+        OrderDeliverySupport deliverySupport = new OrderDeliverySupport(
+                orderItemService,
+                orderPackageService,
+                orderPackageItemService,
+                logisticsGateway,
+                orderLogService,
+                mock(StoreDetailService.class),
+                mock(cn.lili.modules.promotion.service.PickupCardOrderService.class));
+        ReflectionTestUtils.setField(orderService, "orderDeliverySupport", deliverySupport);
         ReflectionTestUtils.setField(orderService, "orderLogService", orderLogService);
         ReflectionTestUtils.setField(orderService, "applicationEventPublisher", mock(ApplicationEventPublisher.class));
         ReflectionTestUtils.setField(orderService, "rocketmqCustomProperties", mock(RocketmqCustomProperties.class));
@@ -125,7 +134,7 @@ class OrderServiceImplDeliveryTest {
 
         when(orderMapper.selectForUpdateBySn("O001")).thenReturn(order);
         when(orderItemService.getByOrderSn("O001")).thenReturn(List.of(item));
-        when(logisticsService.getById("logistics-1")).thenReturn(logistics);
+        when(logisticsGateway.getById("logistics-1")).thenReturn(logistics);
         doReturn(true).when(orderService).updateById(any(Order.class));
         doAnswer(invocation -> null).when(orderService).sendUpdateStatusMessage(any());
         when(orderItemService.update(any())).thenReturn(true);
@@ -157,7 +166,7 @@ class OrderServiceImplDeliveryTest {
 
         when(orderMapper.selectForUpdateBySn("O001")).thenReturn(order);
         when(orderItemService.getByOrderSn("O001")).thenReturn(List.of(item));
-        when(logisticsService.getById("logistics-1")).thenReturn(logistics);
+        when(logisticsGateway.getById("logistics-1")).thenReturn(logistics);
         doReturn(true).when(orderService).updateById(any(Order.class));
 
         OrderFulfillItemDTO line = new OrderFulfillItemDTO();

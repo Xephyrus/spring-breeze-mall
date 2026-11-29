@@ -32,7 +32,6 @@ import static org.mockito.Mockito.*;
  * @author Bulbasaur
  * @since 2026-11-06
  */
-@Disabled("反射注入的字段/方法在重构后改名或移除（ReflectionTestUtils 报 Could not find field/method），测试桩需按当前实现更新；隔离期间不影响 CI，清单见 backend/TEST-DEBT.md")
 class PickupCardOrderServiceImplTest {
 
     /** 关联查询只使用原兑换记录，批量输入只查询一次数据库。 */
@@ -63,8 +62,14 @@ class PickupCardOrderServiceImplTest {
     @Test
     void enrichesPageWithoutPerOrderQueries() {
         PickupCardOrderService relations = mock(PickupCardOrderService.class);
-        OrderServiceImpl service = new OrderServiceImpl();
-        ReflectionTestUtils.setField(service, "pickupCardOrderService", relations);
+        // 回填逻辑已从 OrderServiceImpl 下沉到 OrderQuerySupport（构造器注入）
+        cn.lili.modules.order.order.support.OrderQuerySupport service =
+                new cn.lili.modules.order.order.support.OrderQuerySupport(
+                        relations,
+                        mock(cn.lili.modules.order.order.service.OrderItemService.class),
+                        mock(cn.lili.modules.order.trade.service.OrderLogService.class),
+                        mock(cn.lili.modules.order.order.service.ReceiptService.class),
+                        mock(cn.lili.modules.order.order.mapper.TradeMapper.class));
         OrderSimpleVO pickup = new OrderSimpleVO();
         pickup.setSn("pickup");
         OrderSimpleVO normal = new OrderSimpleVO();

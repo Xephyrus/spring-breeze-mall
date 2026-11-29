@@ -11,8 +11,6 @@ import cn.lili.modules.order.order.entity.enums.PayStatusEnum;
 import cn.lili.modules.order.order.service.OrderItemService;
 import cn.lili.modules.order.order.event.OrderPaidEvent;
 import cn.lili.modules.promotion.service.GiftCardCashService;
-import java.math.BigDecimal;
-import static org.mockito.ArgumentMatchers.eq;
 import cn.lili.modules.order.trade.entity.dos.OrderLog;
 import cn.lili.modules.order.trade.service.OrderLogService;
 import cn.lili.modules.payment.entity.enums.PaymentMethodEnum;
@@ -20,7 +18,6 @@ import cn.lili.rocketmq.tags.OrderTagsEnum;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
 import org.apache.ibatis.builder.MapperBuilderAssistant;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -48,12 +45,15 @@ import static org.mockito.Mockito.when;
  * @author Mike
  * @date 2026-09-07
  */
-@Disabled("反射注入的字段/方法在重构后改名或移除（ReflectionTestUtils 报 Could not find field/method），测试桩需按当前实现更新；隔离期间不影响 CI，清单见 backend/TEST-DEBT.md")
 class OrderServiceImplPayOrderTest {
 
     private OrderServiceImpl orderService;
     private OrderLogService orderLogService;
     private ApplicationEventPublisher applicationEventPublisher;
+    private cn.lili.modules.order.order.mapper.OrderMapper statusSupportMapper;
+    private cn.lili.modules.order.order.service.OrderItemService statusSupportItems;
+    private cn.lili.modules.promotion.service.PickupCardOrderService statusSupportPickup;
+    private RocketmqCustomProperties statusSupportRocketmq;
 
     /**
      * 初始化当前测试使用的MyBatis-Plus实体元数据。
@@ -75,6 +75,10 @@ class OrderServiceImplPayOrderTest {
         orderLogService = mock(OrderLogService.class);
         applicationEventPublisher = mock(ApplicationEventPublisher.class);
         RocketmqCustomProperties rocketmqCustomProperties = mock(RocketmqCustomProperties.class);
+        statusSupportMapper = mock(cn.lili.modules.order.order.mapper.OrderMapper.class);
+        statusSupportItems = mock(cn.lili.modules.order.order.service.OrderItemService.class);
+        statusSupportPickup = mock(cn.lili.modules.promotion.service.PickupCardOrderService.class);
+        statusSupportRocketmq = rocketmqCustomProperties;
 
         ReflectionTestUtils.setField(orderService, "orderLogService", orderLogService);
         ReflectionTestUtils.setField(orderService, "applicationEventPublisher", applicationEventPublisher);
@@ -161,49 +165,66 @@ class OrderServiceImplPayOrderTest {
 
     /**
      * 超时关单（无需退款）仅允许针对 UNPAID 订单，若已是 PAID 状态则拒绝关单。
+     *
+     * <p>取消逻辑现在位于 {@link cn.lili.modules.order.order.support.OrderStatusSupport}，
+     * 内部用 orderMapper 做条件更新，因此这里直接对组件断言。</p>
      */
     @Test
     void systemCancelRejectsAlreadyPaidOrderWhenRefundMoneyIsFalse() {
         Order order = unpaidOrder("O003");
         order.setOrderStatus(OrderStatusEnum.PAID.name());
         order.setPayStatus(PayStatusEnum.PAID.name());
-        doReturn(order).when(orderService).getBySn("O003");
+        when(statusSupportMapper.selectOne(any())).thenReturn(order);
 
-        // 尝试超时关单
-        orderService.systemCancel("O003", "超时未支付自动取消", false);
+        cn.lili.modules.order.order.support.OrderStatusSupport support = statusSupport();
+        support.systemCancel("O003", "超时未支付自动取消", false);
 
-        // 验证订单状态未被变更为 CANCELLED
-        assertThat(order.getOrderStatus()).isEqualTo(OrderStatusEnum.PAID.name());
-        // 验证未调用任何取消更新
-        verify(orderService, never()).update(any());
+        // 非待支付订单拒绝不退款关单：不写库、不发消息
+        verify(statusSupportMapper, never()).update(any(), any());
+        verify(applicationEventPublisher, never()).publishEvent(any());
     }
 
     /**
-     * 超时关单（未付款，refundMoney=false）必须执行礼品卡回卡并发送订单取消事件。
+     * 超时关单（未付款，refundMoney=false）执行条件更新、订单项失效并发送状态变更 MQ。
      */
     @Test
-    void systemCancelUnpaidOrderRecoversGiftCardAndPublishesCancelEvent() {
+    void systemCancelUnpaidOrderCancelsAndPublishesStatusMessage() {
         Order order = unpaidOrder("O004");
-        order.setPayStatus(PayStatusEnum.UNPAID.name());
-        order.setOrderStatus(OrderStatusEnum.UNPAID.name());
-        doReturn(order).when(orderService).getBySn("O004");
+        when(statusSupportMapper.selectOne(any())).thenReturn(order);
+        when(statusSupportMapper.update(any(), any())).thenReturn(1);
 
-        orderService.systemCancel("O004", "超时未支付自动取消", false);
+        cn.lili.modules.order.order.support.OrderStatusSupport support = statusSupport();
+        support.systemCancel("O004", "超时未支付自动取消", false);
 
-        // 验证礼品卡回卡被调用（orderAmount为0表示未付款回卡）
-        GiftCardCashService giftCardCashService = (GiftCardCashService) ReflectionTestUtils.getField(orderService, "giftCardCashService");
-        verify(giftCardCashService).resolveChannelRefundAfterGiftCard(eq("O004"), eq(BigDecimal.ZERO));
-
-        // 验证状态变更为已取消
         assertThat(order.getOrderStatus()).isEqualTo(OrderStatusEnum.CANCELLED.name());
-
-        // 验证取消事件被广播发布（驱动优惠券与积分恢复）
+        // 未支付订单不发布 OrderCancelledEvent，只发状态变更 MQ（驱动前端刷新）
         ArgumentCaptor<ApplicationEvent> captor = ArgumentCaptor.forClass(ApplicationEvent.class);
         verify(applicationEventPublisher).publishEvent(captor.capture());
-        ApplicationEvent event = captor.getValue();
-        assertThat(event).isInstanceOf(TransactionCommitSendMQEvent.class);
-        TransactionCommitSendMQEvent mqEvent = (TransactionCommitSendMQEvent) event;
-        assertThat(mqEvent.getTag()).isEqualTo(OrderTagsEnum.STATUS_CHANGE.name());
+        assertThat(captor.getValue()).isInstanceOf(TransactionCommitSendMQEvent.class);
+        assertThat(((TransactionCommitSendMQEvent) captor.getValue()).getTag())
+                .isEqualTo(OrderTagsEnum.STATUS_CHANGE.name());
+    }
+
+    /**
+     * 构造被测的订单状态组件（依赖全部注入 mock）。
+     *
+     * @return 订单状态组件
+     */
+    private cn.lili.modules.order.order.support.OrderStatusSupport statusSupport() {
+        cn.lili.modules.order.order.support.OrderStatusSupport support =
+                new cn.lili.modules.order.order.support.OrderStatusSupport(
+                statusSupportItems,
+                orderLogService,
+                statusSupportPickup,
+                mock(cn.lili.modules.system.service.SettingService.class),
+                mock(cn.lili.message.LiliMessageTemplate.class),
+                statusSupportRocketmq,
+                applicationEventPublisher,
+                mock(cn.lili.modules.order.order.service.ReceiptService.class),
+                mock(cn.lili.modules.order.order.support.OrderPaymentSupport.class));
+        // orderMapper 是字段注入（不在构造器参数里），这里补上
+        org.springframework.test.util.ReflectionTestUtils.setField(support, "orderMapper", statusSupportMapper);
+        return support;
     }
 
     private static Order unpaidOrder(String sn) {

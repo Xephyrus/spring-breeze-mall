@@ -1,6 +1,6 @@
 package cn.lili.modules.order.order.serviceimpl;
 
-import cn.lili.modules.goods.service.CardKeyService;
+
 import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.order.order.entity.enums.OrderPromotionTypeEnum;
 import cn.lili.modules.order.order.entity.enums.OrderStatusEnum;
@@ -9,7 +9,6 @@ import cn.lili.modules.order.order.entity.enums.PayStatusEnum;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
 import org.apache.ibatis.builder.MapperBuilderAssistant;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -23,19 +22,21 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 /**
- * afterOrderConfirm 路由：E_COUPON 仅进入专用入口，NORMAL/VIRTUAL 不调用卡密服务。
+ * afterOrderConfirm 路由：E_COUPON 仅进入专用入口，NORMAL/VIRTUAL 不进入卡券履约。
+ *
+ * <p>卡密履约能力现在由 {@link ECouponFulfillmentService} 承担（原来的 CardKeyService 已拆开），
+ * 履约门禁是静态判断 {@code CardKeyTradeSupport.isECouponFulfillmentEligible(order)}，
+ * 所以「门禁不满足」的用例改成构造真实不合规订单（已取消）。</p>
  *
  * @author Mike
  * @date 2026-08-03
  */
-@Disabled("反射注入的字段/方法在重构后改名或移除（ReflectionTestUtils 报 Could not find field/method），测试桩需按当前实现更新；隔离期间不影响 CI，清单见 backend/TEST-DEBT.md")
 class OrderServiceImplAfterOrderConfirmRoutingTest {
 
     private OrderServiceImpl orderService;
-    private CardKeyService cardKeyService;
+    private ECouponFulfillmentService eCouponFulfillmentService;
 
     /**
      * 初始化订单实体的MyBatis-Plus元数据。
@@ -52,9 +53,10 @@ class OrderServiceImplAfterOrderConfirmRoutingTest {
     @BeforeEach
     void setUp() {
         orderService = spy(new OrderServiceImpl());
-        ReflectionTestUtils.setField(orderService, "pickupCardOrderService", org.mockito.Mockito.mock(cn.lili.modules.promotion.service.PickupCardOrderService.class));
-        cardKeyService = mock(CardKeyService.class);
-        ReflectionTestUtils.setField(orderService, "cardKeyService", cardKeyService);
+        ReflectionTestUtils.setField(orderService, "pickupCardOrderService",
+                mock(cn.lili.modules.promotion.service.PickupCardOrderService.class));
+        eCouponFulfillmentService = mock(ECouponFulfillmentService.class);
+        ReflectionTestUtils.setField(orderService, "eCouponFulfillmentService", eCouponFulfillmentService);
     }
 
     /** 购买型 E_COUPON 进入 fulfillAfterPayment。 */
@@ -62,12 +64,11 @@ class OrderServiceImplAfterOrderConfirmRoutingTest {
     void afterOrderConfirmRoutesPurchaseECouponToFulfillAfterPayment() {
         Order order = eCouponOrder("O-ECOUPON", OrderPromotionTypeEnum.NORMAL);
         doReturn(order).when(orderService).getBySn("O-ECOUPON");
-        when(cardKeyService.isECouponFulfillmentEligible(order)).thenReturn(true);
 
         orderService.afterOrderConfirm("O-ECOUPON");
 
-        verify(cardKeyService).fulfillAfterPayment("O-ECOUPON");
-        verify(cardKeyService, never()).reserveByOrder(any());
+        verify(eCouponFulfillmentService).fulfillAfterPayment("O-ECOUPON");
+        verify(eCouponFulfillmentService, never()).reserveByOrder(any());
         verify(orderService, never()).normalOrderConfirm(any());
         verify(orderService, never()).virtualOrderConfirm(any());
     }
@@ -78,33 +79,31 @@ class OrderServiceImplAfterOrderConfirmRoutingTest {
         Order order = eCouponOrder("PT-001", OrderPromotionTypeEnum.PINTUAN);
         order.setPromotionId("act-1");
         doReturn(order).when(orderService).getBySn("PT-001");
-        when(cardKeyService.isECouponFulfillmentEligible(order)).thenReturn(true);
         doNothing().when(orderService).checkPintuanOrder(eq("act-1"), eq("PT-001"));
 
         orderService.afterOrderConfirm("PT-001");
 
-        verify(cardKeyService).reserveByOrder("PT-001");
-        verify(cardKeyService, never()).fulfillAfterPayment(any());
+        verify(eCouponFulfillmentService).reserveByOrder("PT-001");
+        verify(eCouponFulfillmentService, never()).fulfillAfterPayment(any());
         verify(orderService).checkPintuanOrder("act-1", "PT-001");
     }
 
-    /** 履约门禁不满足时跳过卡密服务。 */
+    /** 履约门禁不满足（订单已取消）时跳过卡券履约。 */
     @Test
     void afterOrderConfirmSkipsECouponWhenStateGuardFails() {
         Order order = eCouponOrder("O-BAD", OrderPromotionTypeEnum.NORMAL);
         order.setOrderStatus(OrderStatusEnum.CANCELLED.name());
         doReturn(order).when(orderService).getBySn("O-BAD");
-        when(cardKeyService.isECouponFulfillmentEligible(order)).thenReturn(false);
 
         orderService.afterOrderConfirm("O-BAD");
 
-        verify(cardKeyService, never()).fulfillAfterPayment(any());
-        verify(cardKeyService, never()).reserveByOrder(any());
+        verify(eCouponFulfillmentService, never()).fulfillAfterPayment(any());
+        verify(eCouponFulfillmentService, never()).reserveByOrder(any());
     }
 
-    /** NORMAL 订单走 normalOrderConfirm，不调用卡密服务。 */
+    /** NORMAL 订单走 normalOrderConfirm，不进入卡券履约。 */
     @Test
-    void afterOrderConfirmRoutesNormalWithoutCardKeyService() {
+    void afterOrderConfirmRoutesNormalWithoutECouponFulfillment() {
         Order order = new Order();
         order.setSn("O-NORMAL");
         order.setOrderType(OrderTypeEnum.NORMAL.name());
@@ -116,7 +115,7 @@ class OrderServiceImplAfterOrderConfirmRoutingTest {
         orderService.afterOrderConfirm("O-NORMAL");
 
         verify(orderService).normalOrderConfirm("O-NORMAL");
-        verify(cardKeyService, never()).fulfillAfterPayment(any());
+        verify(eCouponFulfillmentService, never()).fulfillAfterPayment(any());
     }
 
     /**

@@ -8,8 +8,10 @@ import cn.lili.modules.order.order.entity.dos.OrderItem;
 import cn.lili.modules.order.order.entity.enums.OrderStatusEnum;
 import cn.lili.modules.order.order.entity.enums.OrderTypeEnum;
 import cn.lili.modules.order.order.entity.enums.PayStatusEnum;
-import cn.lili.modules.order.order.service.OrderItemService;
-import cn.lili.modules.promotion.service.GiftCardCashService;
+import cn.lili.modules.order.order.mapper.OrderItemMapper;
+import cn.lili.modules.order.order.mapper.OrderMapper;
+import cn.lili.modules.order.order.support.ECouponOrderLifecycleSupport;
+import cn.lili.modules.order.order.support.OrderPaymentSupport;
 import cn.lili.modules.system.entity.dos.Setting;
 import cn.lili.modules.system.entity.enums.SettingEnum;
 import cn.lili.modules.system.service.SettingService;
@@ -17,14 +19,12 @@ import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
 import org.apache.ibatis.builder.MapperBuilderAssistant;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.ApplicationEventPublisher;
-import org.springframework.test.util.ReflectionTestUtils;
 
-import java.math.BigDecimal;
+import java.util.Collections;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -34,12 +34,9 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doAnswer;
-import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -47,17 +44,20 @@ import static org.mockito.Mockito.when;
 /**
  * E_COUPON 专用完成/取消 CAS 单元测试。
  *
+ * <p>CAS 逻辑已从 {@code OrderServiceImpl} 下沉到 {@link ECouponOrderLifecycleSupport}
+ * （构造器注入 mapper / 支付分摊 / 事件 / MQ），测试直接构造该组件。</p>
+ *
  * @author Mike
  * @date 2026-08-03
  */
-// Mockito/MyBatis-Plus 的泛型在运行时擦除，这里的 unchecked 告警无法在不改变语义前提下消除。
-@Disabled("反射注入的字段/方法在重构后改名或移除（ReflectionTestUtils 报 Could not find field/method），测试桩需按当前实现更新；隔离期间不影响 CI，清单见 backend/TEST-DEBT.md")
 @SuppressWarnings("unchecked")
 class OrderServiceImplECouponCasTest {
 
-    private OrderServiceImpl orderService;
-    private OrderItemService orderItemService;
-    private ApplicationEventPublisher applicationEventPublisher;
+    private ECouponOrderLifecycleSupport lifecycleSupport;
+    private OrderMapper orders;
+    private OrderItemMapper items;
+    private OrderPaymentSupport payments;
+    private ApplicationEventPublisher events;
 
     /**
      * 初始化当前测试使用的MyBatis-Plus实体元数据。
@@ -74,42 +74,37 @@ class OrderServiceImplECouponCasTest {
      */
     @BeforeEach
     void setUp() {
-        orderService = spy(new OrderServiceImpl());
-        ReflectionTestUtils.setField(orderService, "pickupCardOrderService", org.mockito.Mockito.mock(cn.lili.modules.promotion.service.PickupCardOrderService.class));
-        orderItemService = mock(OrderItemService.class);
-        applicationEventPublisher = mock(ApplicationEventPublisher.class);
-        GiftCardCashService giftCardCashService = mock(GiftCardCashService.class);
-        SettingService settingService = mock(SettingService.class);
-        RocketmqCustomProperties rocketmqCustomProperties = mock(RocketmqCustomProperties.class);
+        orders = mock(OrderMapper.class);
+        items = mock(OrderItemMapper.class);
+        payments = mock(OrderPaymentSupport.class);
+        events = mock(ApplicationEventPublisher.class);
+        RocketmqCustomProperties mqProperties = mock(RocketmqCustomProperties.class);
+        when(mqProperties.getOrderTopic()).thenReturn("order-topic");
+        when(mqProperties.getGoodsTopic()).thenReturn("goods-topic");
 
-        ReflectionTestUtils.setField(orderService, "orderItemService", orderItemService);
-        ReflectionTestUtils.setField(orderService, "applicationEventPublisher", applicationEventPublisher);
-        ReflectionTestUtils.setField(orderService, "rocketmqCustomProperties", rocketmqCustomProperties);
-        ReflectionTestUtils.setField(orderService, "liliMessageTemplate", mock(LiliMessageTemplate.class));
-        ReflectionTestUtils.setField(orderService, "giftCardCashService", giftCardCashService);
-        ReflectionTestUtils.setField(orderService, "settingService", settingService);
-
-        when(rocketmqCustomProperties.getOrderTopic()).thenReturn("order-topic");
-        when(giftCardCashService.resolveChannelRefundAfterGiftCard(anyString(), any(BigDecimal.class)))
-                .thenReturn(BigDecimal.ZERO);
+        SettingService settings = mock(SettingService.class);
         Setting orderSetting = new Setting();
         orderSetting.setSettingValue("{\"closeComplaint\":1}");
-        when(settingService.get(SettingEnum.ORDER_SETTING.name())).thenReturn(orderSetting);
+        when(settings.get(SettingEnum.ORDER_SETTING.name())).thenReturn(orderSetting);
 
-        doReturn(true).when(orderItemService).update(any(LambdaUpdateWrapper.class));
+        when(items.selectList(any())).thenReturn(Collections.emptyList());
+
+        lifecycleSupport = new ECouponOrderLifecycleSupport(
+                orders, items, settings, payments, events, mqProperties, mock(LiliMessageTemplate.class));
     }
 
     /** PAID 态 E_COUPON 可 CAS 完成并触发完成副作用。 */
     @Test
     void systemCompleteECouponCompletesPaidECouponOrder() {
         Order order = paidECoupon("O001");
-        doReturn(order).when(orderService).getBySn("O001");
-        doReturn(true).when(orderService).update(any(LambdaUpdateWrapper.class));
-        doReturn(java.util.Collections.emptyList()).when(orderItemService).getByOrderSn("O001");
+        when(orders.selectOne(any())).thenReturn(order);
+        when(orders.update(any(), any())).thenReturn(1);
 
-        assertThat(orderService.systemCompleteECoupon("O001")).isTrue();
-        verify(orderService, times(2)).update(any(LambdaUpdateWrapper.class));
-        verify(applicationEventPublisher).publishEvent(any(TransactionCommitSendMQEvent.class));
+        assertThat(lifecycleSupport.complete("O001")).isTrue();
+        // CAS 一次 + 写完成时间一次
+        verify(orders, times(2)).update(any(), any());
+        verify(items).update(any(), any());
+        verify(events).publishEvent(any(TransactionCommitSendMQEvent.class));
     }
 
     /** 已完成订单幂等返回 true。 */
@@ -117,10 +112,10 @@ class OrderServiceImplECouponCasTest {
     void systemCompleteECouponIsIdempotentWhenAlreadyCompleted() {
         Order order = paidECoupon("O001");
         order.setOrderStatus(OrderStatusEnum.COMPLETED.name());
-        doReturn(order).when(orderService).getBySn("O001");
+        when(orders.selectOne(any())).thenReturn(order);
 
-        assertThat(orderService.systemCompleteECoupon("O001")).isTrue();
-        verify(orderService, never()).update(any(LambdaUpdateWrapper.class));
+        assertThat(lifecycleSupport.complete("O001")).isTrue();
+        verify(orders, never()).update(any(), any());
     }
 
     /** 已取消订单不可再完成。 */
@@ -128,10 +123,10 @@ class OrderServiceImplECouponCasTest {
     void systemCompleteECouponRejectsCancelledOrder() {
         Order order = paidECoupon("O001");
         order.setOrderStatus(OrderStatusEnum.CANCELLED.name());
-        doReturn(order).when(orderService).getBySn("O001");
+        when(orders.selectOne(any())).thenReturn(order);
 
-        assertThat(orderService.systemCompleteECoupon("O001")).isFalse();
-        verify(orderService, never()).update(any(LambdaUpdateWrapper.class));
+        assertThat(lifecycleSupport.complete("O001")).isFalse();
+        verify(orders, never()).update(any(), any());
     }
 
     /** 非 E_COUPON 订单拒绝完成 CAS。 */
@@ -139,20 +134,23 @@ class OrderServiceImplECouponCasTest {
     void systemCompleteECouponRejectsVirtualOrder() {
         Order order = paidECoupon("O001");
         order.setOrderType(OrderTypeEnum.VIRTUAL.name());
-        doReturn(order).when(orderService).getBySn("O001");
+        when(orders.selectOne(any())).thenReturn(order);
 
-        assertThat(orderService.systemCompleteECoupon("O001")).isFalse();
+        assertThat(lifecycleSupport.complete("O001")).isFalse();
+        verify(orders, never()).update(any(), any());
     }
 
-    /** PAID 态 E_COUPON 可 CAS 取消。 */
+    /** PAID 态 E_COUPON 可 CAS 取消，并按退款规则调用分摊退款。 */
     @Test
     void systemCancelECouponCancelsPaidECouponOrder() {
         Order order = paidECoupon("O001");
-        doReturn(order).when(orderService).getBySn("O001");
-        doReturn(true).when(orderService).update(any(LambdaUpdateWrapper.class));
+        when(orders.selectOne(any())).thenReturn(order);
+        when(orders.update(any(), any())).thenReturn(1);
 
-        assertThat(orderService.systemCancelECoupon("O001", "test", true)).isTrue();
-        verify(orderService).update(any(LambdaUpdateWrapper.class));
+        assertThat(lifecycleSupport.cancel("O001", "test", true)).isTrue();
+        verify(orders).update(any(), any());
+        verify(items).update(any(), any());
+        verify(payments).refundCanceledOrderBySplit(order, "test");
     }
 
     /** 已取消订单幂等返回 true。 */
@@ -160,10 +158,10 @@ class OrderServiceImplECouponCasTest {
     void systemCancelECouponIsIdempotentWhenAlreadyCancelled() {
         Order order = paidECoupon("O001");
         order.setOrderStatus(OrderStatusEnum.CANCELLED.name());
-        doReturn(order).when(orderService).getBySn("O001");
+        when(orders.selectOne(any())).thenReturn(order);
 
-        assertThat(orderService.systemCancelECoupon("O001", "test", true)).isTrue();
-        verify(orderService, never()).update(any(LambdaUpdateWrapper.class));
+        assertThat(lifecycleSupport.cancel("O001", "test", true)).isTrue();
+        verify(orders, never()).update(any(), any());
     }
 
     /** 已完成订单不可取消。 */
@@ -171,10 +169,10 @@ class OrderServiceImplECouponCasTest {
     void systemCancelECouponRejectsCompletedOrder() {
         Order order = paidECoupon("O001");
         order.setOrderStatus(OrderStatusEnum.COMPLETED.name());
-        doReturn(order).when(orderService).getBySn("O001");
+        when(orders.selectOne(any())).thenReturn(order);
 
-        assertThat(orderService.systemCancelECoupon("O001", "test", true)).isFalse();
-        verify(orderService, never()).update(any(LambdaUpdateWrapper.class));
+        assertThat(lifecycleSupport.cancel("O001", "test", true)).isFalse();
+        verify(orders, never()).update(any(), any());
     }
 
     /**
@@ -182,27 +180,21 @@ class OrderServiceImplECouponCasTest {
      */
     @Test
     void completeAndCancelRaceOnlyOneCasUpdateSucceeds() throws Exception {
-        doAnswer(invocation -> paidECoupon("O-RACE")).when(orderService).getBySn("O-RACE");
-        doReturn(java.util.Collections.emptyList()).when(orderItemService).getByOrderSn("O-RACE");
+        when(orders.selectOne(any())).thenAnswer(invocation -> paidECoupon("O-RACE"));
 
         AtomicInteger casUpdates = new AtomicInteger(0);
-        doAnswer(invocation -> {
-            if (casUpdates.incrementAndGet() == 1) {
-                return true;
-            }
-            return false;
-        }).when(orderService).update(any(LambdaUpdateWrapper.class));
+        doAnswer(invocation -> casUpdates.incrementAndGet() == 1 ? 1 : 0).when(orders).update(any(), any());
 
         CountDownLatch start = new CountDownLatch(1);
         ExecutorService pool = Executors.newFixedThreadPool(2);
         try {
             Future<Boolean> completeFuture = pool.submit(() -> {
                 start.await(5, TimeUnit.SECONDS);
-                return orderService.systemCompleteECoupon("O-RACE");
+                return lifecycleSupport.complete("O-RACE");
             });
             Future<Boolean> cancelFuture = pool.submit(() -> {
                 start.await(5, TimeUnit.SECONDS);
-                return orderService.systemCancelECoupon("O-RACE", "user cancel", true);
+                return lifecycleSupport.cancel("O-RACE", "user cancel", true);
             });
             start.countDown();
 
@@ -210,9 +202,8 @@ class OrderServiceImplECouponCasTest {
             boolean cancelOk = cancelFuture.get(10, TimeUnit.SECONDS);
 
             assertThat(completeOk ^ cancelOk).isTrue();
-            int expectedUpdates = completeOk ? 3 : 2;
-            assertThat(casUpdates.get()).isEqualTo(expectedUpdates);
-            verify(orderService, times(expectedUpdates)).update(any(LambdaUpdateWrapper.class));
+            // 两个线程都会尝试一次 CAS（共 2 次）；完成方成功时再多一次「写完成时间」
+            verify(orders, times(completeOk ? 3 : 2)).update(any(), any());
         } finally {
             pool.shutdownNow();
         }
