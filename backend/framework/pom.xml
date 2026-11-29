@@ -149,6 +149,13 @@
             <artifactId>dysmsapi20170525</artifactId>
             <version>${aliyun-sdk-dysms-version}</version>
             <exclusions>
+                <!-- 阿里云短信 SDK 经 tea-openapi → credentials-java 带入 ini4j（读 ~/.aliyun 凭据文件用）。
+                     本项目在 AliSmsPlugin 里显式设置 config.accessKeyId/accessKeySecret，不走凭据文件链路，
+                     因此排除这个「上游已无修复版本」的依赖（ini4j 0.5.4 是最后一版）。 -->
+                <exclusion>
+                    <groupId>org.ini4j</groupId>
+                    <artifactId>ini4j</artifactId>
+                </exclusion>
                 <exclusion>
                     <artifactId>org.jacoco.agent</artifactId>
                     <groupId>org.jacoco</groupId>
@@ -221,8 +228,7 @@
         <dependency>
             <groupId>com.alibaba.fastjson2</groupId>
             <artifactId>fastjson2</artifactId>
-            <version>${fastjson.version}</version>
-        </dependency>
+            <version>${fastjson.version}</version>        </dependency>
         <dependency>
             <groupId>com.xkcoding.http</groupId>
             <artifactId>simple-http</artifactId>
@@ -387,6 +393,13 @@
             <artifactId>tencentcloud-sdk-java</artifactId>
             <version>${tencentcloud.version}</version>
             <exclusions>
+                <!-- 腾讯云 SDK 用 ini4j 解析 ~/.tencentcloud/credentials 凭据文件；
+                     本项目在 TencentLiveUtil 里显式 new Credential(secretId, secretKey)，
+                     不会走凭据文件链路，因此排除这个「上游已无修复版本」的依赖（0.5.4 是最后一版） -->
+                <exclusion>
+                    <groupId>org.ini4j</groupId>
+                    <artifactId>ini4j</artifactId>
+                </exclusion>
                 <exclusion>
                     <groupId>com.squareup.okio</groupId>
                     <artifactId>okio</artifactId>

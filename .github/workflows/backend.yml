@@ -45,7 +45,12 @@ jobs:
         working-directory: backend
         run: ./mvnw -B -DskipTests -pl manager-api,buyer-api,im-api -am compile
 
-      # framework 是共享层，测试最密（170 个类 / 834 用例 / 约 1 分钟）
+      # 依赖降级检查：版本管理/冲突仲裁如果选中了比上游要求更低的版本，编译期看不出来，
+      # 运行期才炸 NoSuchMethodError（本轮 POI 5.4.0 + commons-io 2.14.0 就是这么挂的）
+      - name: Check dependency downgrades
+        run: node backend/scripts/check-dependency-downgrades.mjs
+
+      # framework 是共享层，测试最密（170 个类 / 857 用例 / 约 1 分钟）
       # 说明：18 个「反射注入字段已失效」的测试类已 @Disabled 隔离，见 backend/TEST-DEBT.md
       - name: Test framework
         working-directory: backend

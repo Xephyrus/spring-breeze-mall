@@ -433,6 +433,8 @@ corepack pnpm ci:precheck      # 或 node scripts/check-case-sensitivity.mjs
 | 上传类型校验 | 上传接口除了看 `Content-Type`，还会读文件头做魔数校验（`FileMagicValidator`）：声明与真实类型不一致、或文件是可执行文件（MZ/ELF/Mach-O）直接拒绝；识别不出的冷门格式（SVG 等）放行，避免误杀 |
 | CORS | 白名单见 `lili.cors.allowed-origin-patterns`；生产用 `LILI_CORS_ALLOWED_ORIGINS` 覆盖，配 `*` 会启动失败 |
 | 后端测试 | `mvnw -pl framework test` 随 `backend/**` 变更在 CI 跑（**857 用例 / 0 失败 / 0 跳过**，约 60-90 秒）；清单与约定见 `backend/TEST-DEBT.md` |
+| 依赖降级检查 | `node backend/scripts/check-dependency-downgrades.mjs`：版本锁定/冲突仲裁若选中比上游要求更低的版本即失败（本轮 POI + commons-io 的 `NoSuchMethodError` 就是这类问题）；CI 里随后端 job 自动跑 |
+| CVE 处置台账 | 已修依赖、剩余无修复公告的评估与加固，见 `backend/SECURITY-ADVISORIES.md` |
 
 ---
 
@@ -475,6 +477,7 @@ corepack pnpm ci:precheck      # 或 node scripts/check-case-sensitivity.mjs
 | [`apps/uniapp/MIGRATION-UNIAPP.md`](apps/uniapp/MIGRATION-UNIAPP.md) | uniapp 迁移全过程（typecheck 274→0、命名、告警修复） |
 | [`backend/TEST-DEBT.md`](backend/TEST-DEBT.md) | 后端测试现状：18 个隔离的测试类与修复姿势 |
 | [`backend/DB/MIGRATIONS.md`](backend/DB/MIGRATIONS.md) | 数据库变更管理现状 + 迁移到 Flyway 的方案 |
+| [`backend/SECURITY-ADVISORIES.md`](backend/SECURITY-ADVISORIES.md) | CVE 处置台账（已修依赖 / 剩余无修复公告的评估与加固） |
 | [`apps/uniapp/SMOKE-UNIAPP.md`](apps/uniapp/SMOKE-UNIAPP.md) | uniapp 三端冒烟清单（44 条可勾选 + 快速回归脚本） |
 | [`backend/SETTING-NPE-AUDIT.md`](backend/SETTING-NPE-AUDIT.md) | 设置读取空指针审计与修复 |
 | [`backend/DB/TEST-DATA.md`](backend/DB/TEST-DATA.md) | 测试数据说明与清理 |
