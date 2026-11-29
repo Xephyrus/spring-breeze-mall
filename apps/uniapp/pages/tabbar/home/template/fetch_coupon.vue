@@ -135,8 +135,9 @@ function getAutoCp() {
       storage.setAutoCp(now);
       const objs: Record<string, boolean> = {};
       coupList.value = coupList.value.reduce((cur, next) => {
-        if (next.id != undefined) {
-          objs[next.id] ? "" : (objs[next.id] = true && cur.push(next));
+        if (next.id != undefined && !objs[next.id]) {
+          objs[next.id] = true;
+          cur.push(next);
         }
         return cur;
       }, [] as any[]);

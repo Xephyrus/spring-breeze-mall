@@ -32,8 +32,8 @@ export function useGoodsListCommon() {
    * 转换为 unicode
    */
   const unicode = (str: string) => {
-    var value = ''
-    for (var i = 0; i < str.length; i++) {
+    let value = ''
+    for (let i = 0; i < str.length; i++) {
       value += '\\u' + leftZero4(parseInt(str.charCodeAt(i).toString(16)))
     }
     return value

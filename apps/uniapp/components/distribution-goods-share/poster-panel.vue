@@ -234,6 +234,7 @@ async function generatePosters() {
   }
   // #endif
 
+  // eslint-disable-next-line no-unreachable -- 上面 #ifndef 分支在小程序构建中被裁掉，这里不是死代码
   loading.value = true
   loadError.value = ''
   posterList.value = []

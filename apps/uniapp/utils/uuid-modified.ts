@@ -1,4 +1,5 @@
 // @ts-nocheck
+/* eslint-disable no-var -- vendored 的第三方 uuid 实现，保留上游 var 声明以便与上游 diff；语义已在调用方覆盖 */
 /**
  * 第三方 uuid 实现的定制版（vendored），保留原样以便与上游 diff。
  *

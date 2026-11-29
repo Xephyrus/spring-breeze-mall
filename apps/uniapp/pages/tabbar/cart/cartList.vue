@@ -295,7 +295,7 @@ function deleteConfirm() {
  */
 function deleteGoods() {
   if (whetherChecked()) {
-    var delGoodsData: any[] = []
+    const delGoodsData: any[] = []
     cartDetail.value.cartList.forEach((item: any) => {
       item.skuList.forEach((goodsItem: any) => {
         if (goodsItem.checked) {

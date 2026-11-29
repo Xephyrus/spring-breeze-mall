@@ -1,3 +1,4 @@
+/* eslint-disable no-var -- RFC 1321 MD5 参考实现（vendored），保留上游 var 写法以便比对 */
 /*
  * A JavaScript implementation of the RSA Data Security, Inc. MD5 Message
  * Digest Algorithm, as defined in RFC 1321.
@@ -199,22 +200,6 @@ function strw2binl(str) {
  * External interface
  */
 function hexMD5(str) {
-	return binl2hex(coreMD5(str2binl(str)))
-}
-
-function hexMD5w(str) {
-	return binl2hex(coreMD5(strw2binl(str)))
-}
-
-function b64MD5(str) {
-	return binl2b64(coreMD5(str2binl(str)))
-}
-
-function b64MD5w(str) {
-	return binl2b64(coreMD5(strw2binl(str)))
-}
-/* Backward compatibility */
-function calcMD5(str) {
 	return binl2hex(coreMD5(str2binl(str)))
 }
 

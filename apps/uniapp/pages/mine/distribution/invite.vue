@@ -235,6 +235,7 @@ async function exportQrByCanvas(qrPath: string): Promise<string> {
   return exportQrByCanvas2d(qrPath)
   // #endif
   // #ifndef MP-WEIXIN
+  // eslint-disable-next-line no-unreachable -- 条件编译：非微信小程序走这个分支
   return exportQrByCanvasLegacy(qrPath)
   // #endif
 }

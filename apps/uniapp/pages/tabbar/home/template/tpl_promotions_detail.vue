@@ -522,6 +522,7 @@ const displayList = computed(() => {
   return list.filter((item: any) => item.type !== "LIVE");
   // #endif
   // #ifndef MP-WEIXIN
+  // eslint-disable-next-line no-unreachable -- 条件编译：非微信小程序保留全部
   return list;
   // #endif
 });

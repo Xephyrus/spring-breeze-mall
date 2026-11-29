@@ -24,8 +24,8 @@ const logo = logoImg
 onMounted(() => {
   // #ifdef H5
   // 判断是否是微信浏览器
-  var ua = navigator.userAgent.toLowerCase();
-  var isWeixin = ua.indexOf("micromessenger") != -1;
+  const ua = navigator.userAgent.toLowerCase();
+  const isWeixin = ua.indexOf("micromessenger") != -1;
   weChat.value = isWeixin ? true : false
   // #endif
 })
@@ -50,18 +50,17 @@ const openApp = () => {
   const t = `${config.schemeLink}pages${src}`
 
   try {
-    var e = navigator.userAgent.toLowerCase(),
-      // n 先装 match 结果、后面又被复用成 0（原代码写法），显式放宽为 any
-       
-      n: any = e.match(/cpu iphone os (.*?) like mac os/);
-    if (
-      ((n = null !== n ? n[1].replace(/_/g, ".") : 0), parseInt(n) >= 9)
-    ) {
+    // 原代码把「match 结果」和「归一化后的版本号」塞进同一个变量 n，
+    // prefer-const 误判后改成了 const —— 这里拆成两个变量，语义不变、也更清楚
+    const ua = navigator.userAgent.toLowerCase()
+    const match = ua.match(/cpu iphone os (.*?) like mac os/)
+    const version = match ? match[1].replace(/_/g, ".") : "0"
+    if (parseInt(version, 10) >= 9) {
       window.location.href = t
 
       downloadApp()
     } else {
-      var r = document.createElement("iframe");
+      const r = document.createElement("iframe");
       (r.src = t), (r.style.display = "none"), document.body.appendChild(r)
 
       downloadApp()

@@ -3,9 +3,7 @@
  */
 
 import {http,Method} from '@/utils/request';
-const request = http.request
 
-import api from '@/config/api';
 
 /**
  * 获取微信消息订阅

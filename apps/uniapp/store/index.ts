@@ -1,6 +1,5 @@
 import { createStore } from 'vuex'
 import storage from '@/utils/storage'
-import config from '@/config/config'
 import { DEFAULT_THEME, loadCachedTheme } from '@/utils/theme'
 import {
   DEFAULT_CATEGORY_PAGE_SETTING,

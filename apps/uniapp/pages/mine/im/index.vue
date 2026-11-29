@@ -204,8 +204,6 @@ const themeStyle = computed(() => getThemeStyle(store.state.theme))
 let l: number
 // 可用窗口高度
 let wh: number
-// 顶部空盒子的高度
-let mgUpHeight: number
 
 const { proxy } = getCurrentInstance()!
 
@@ -602,14 +600,7 @@ function msgGo(type?: string) {
         } else if (type == 'down') {
           go.value = data.height - wh + 120
         }
-        const moveY = wh - data.height
-        if (moveY - mgUpHeight < 0) {
-          if (moveY < 0) {
-            messageBoxMove(0, 200)
-          } else {
-            messageBoxMove(moveY, 200)
-          }
-        }
+        // 原实现用从未赋值的 mgUpHeight 参与比较（NaN < 0 恒为 false），整段是死代码，已删除
         uni.pageScrollTo({
           scrollTop: go.value,
           duration: 0,

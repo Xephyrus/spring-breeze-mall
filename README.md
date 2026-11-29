@@ -44,7 +44,7 @@
 | seller | 0 错误 | 0 error / 0 warning | — |
 | im | 0 错误 | 0 error / 0 warning | — |
 | buyer | 0 错误 | 0 error / 0 warning | — |
-| uniapp | **0 错误**（原 274） | 0 error / 186 warning（ratchet） | 6 个 node 脚本 |
+| uniapp | **0 错误**（原 274） | 0 error / 89 warning（ratchet） | 6 个 node 脚本 |
 
 ---
 
@@ -59,7 +59,7 @@
 | 中间件 | MySQL 9.7 · Redis 8 · Elasticsearch（可选，IK 分词） |
 | 富文本 | TinyMCE 6.4.2（**MIT**） |
 
-> 五个前端的 `vue-tsc` 均为 **0 错误**；`eslint` 有 ratchet 上限（manager 67 / uniapp 186），只减不增。
+> 五个前端的 `vue-tsc` 均为 **0 错误**；`eslint` 有 ratchet 上限（manager 67 / uniapp 89），只减不增。
 
 ---
 

@@ -21,6 +21,7 @@ const st2 = (size: number) => {
   return size * 2
   // #endif
   // #ifndef MP-WEIXIN
+  // eslint-disable-next-line no-unreachable -- 条件编译：非微信小程序的倍率
   return size
   // #endif
 }

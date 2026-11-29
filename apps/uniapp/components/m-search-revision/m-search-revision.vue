@@ -87,7 +87,7 @@ const triggerConfirm = () => {
 }
 //HM修改 触发组件input事件
 const inputChange = (event: any) => {
-	var keyword = event.detail.value
+	const keyword = event.detail.value
 	emit("input", keyword)
 	emit("update:modelValue", keyword)
 	if (inputVal.value) {
@@ -145,14 +145,7 @@ const onClickLeft = () => {
  * 内容为空时，输入默认关键字
  */
 const search = () => {
-	if (!inputVal.value) {
-		if (false) { // searchName == "取消" - 兼容旧逻辑
-			uni.hideKeyboard()
-			isFocus.value = false
-			active.value = false
-			return
-		}
-	}
+	// 原「输入为空且搜索名为取消」的兼容分支条件恒为 false，已删除
 	emit("search", inputVal.value ? inputVal.value : props.placeholder)
 }
 

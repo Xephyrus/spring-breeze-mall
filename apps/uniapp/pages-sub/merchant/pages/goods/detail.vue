@@ -312,7 +312,7 @@ const formatCategoryName = (cat: any) => {
       }
     } catch (e) {}
     // 处理带引号或逗号的非标准字符串
-    return cat.replace(/[\[\]"']/g, '').split(',').map((s: string) => s.trim()).filter(Boolean).join(' > ')
+    return cat.replace(/[[\]"']/g, '').split(',').map((s: string) => s.trim()).filter(Boolean).join(' > ')
   }
   return String(cat)
 }
@@ -335,7 +335,7 @@ const formatRichText = (html: string) => {
         .replace(/width="[^"]*"/gi, '')
         .replace(/height="[^"]*"/gi, '')
     })
-    .replace(/\<img/gi, '<img style="max-width:100%;height:auto;display:block;border-radius:12rpx;margin:16rpx 0;"')
+    .replace(/<img/gi, '<img style="max-width:100%;height:auto;display:block;border-radius:12rpx;margin:16rpx 0;"')
 }
 
 // 上下架切换

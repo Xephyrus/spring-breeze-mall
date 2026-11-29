@@ -150,7 +150,7 @@ export const getDownload = function (data) {
               progress: true,
             });
             break;
-          case 3:
+          case 3: {
             const progress = parseInt(
               (task.downloadedSize / task.totalSize) * 100
             );
@@ -163,6 +163,7 @@ export const getDownload = function (data) {
               });
             }
             break;
+          }
         }
       });
     },
@@ -744,7 +745,6 @@ function downloadPopup(data, callback, cancelCallback, rebootCallback) {
   let progressTip = 0;
   let contentText = 0;
   let buttonNum = 2;
-  const forceUpdate = data.forceUpdate;
   if (data.buttonNum >= 0) {
     buttonNum = data.buttonNum;
   }

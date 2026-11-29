@@ -6,7 +6,6 @@ import {
 	http,
 	Method
 } from '@/utils/request';
-const request = http.request;
 
 
 /**

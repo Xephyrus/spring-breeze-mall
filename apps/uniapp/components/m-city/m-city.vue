@@ -191,7 +191,7 @@ const changCity = async (index: number, item: any) => {
           hide()
         } else {
           // 将新的数据填充进下一级
-          var current = {
+          const current = {
             localName: "请选择",
             id: "",
             children: data.data.result,

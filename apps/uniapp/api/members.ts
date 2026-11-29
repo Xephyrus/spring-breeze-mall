@@ -1,4 +1,3 @@
-import storage from "@/utils/storage";
 import { http, Method } from "@/utils/request";
 
 /**
