@@ -5,7 +5,7 @@ import axios, {
   type InternalAxiosRequestConfig,
 } from "axios";
 import type { ResultMessage } from "@spring-breeze/shared";
-import { getStore, setStore } from "./storage";
+import { getStore, setStore } from "@spring-breeze/shared";
 import { getRouter } from "./router-holder";
 import { ElMessage } from "element-plus";
 import Cookies from "js-cookie";

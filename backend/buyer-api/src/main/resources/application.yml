@@ -13,6 +13,9 @@ server:
   # HTTP 服务监听端口
   port: 8888
 
+  # 优雅停机：收到 SIGTERM 后先停止接收新请求，等在途请求跑完再退出（配合 lifecycle 超时）
+  shutdown: graceful
+
   servlet:
     # 根上下文访问路径
     context-path: /

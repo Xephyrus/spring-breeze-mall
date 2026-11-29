@@ -74,7 +74,7 @@ import { ref, reactive, nextTick, getCurrentInstance } from "vue";
 import { ElMessage } from "element-plus";
 import type { FormInstance, FormRules } from "element-plus";
 import { setSetting } from "@/api/index";
-import { setStore } from "@/libs/storage";
+import { setStore } from "@spring-breeze/shared";
 import { handleSubmit } from "./validate";
 import ossManage from "@/views/sys/oss-manage/oss-manage.vue";
 

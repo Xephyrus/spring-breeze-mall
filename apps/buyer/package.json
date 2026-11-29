@@ -30,7 +30,8 @@
     "uuid": "catalog:",
     "vue": "catalog:",
     "vue-qr": "catalog:",
-    "vue-router": "catalog:"
+    "vue-router": "catalog:",
+    "@spring-breeze/shared": "workspace:*"
   },
   "devDependencies": {
     "eslint": "catalog:",

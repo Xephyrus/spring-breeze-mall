@@ -38,7 +38,7 @@ import Draggable from "vuedraggable";
 import * as API_floor from "@/api/other";
 import { ElMessage } from "element-plus";
 import { Modal } from "@/utils/message";
-import { getStore, setStore } from "@/libs/storage";
+import { getStore, setStore } from "@spring-breeze/shared";
 
 const route = useRoute();
 

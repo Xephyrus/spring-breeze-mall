@@ -439,7 +439,7 @@ import {
 } from "@/api/index";
 import DPlayer from "dplayer";
 import { managerApiUrl } from "@/libs/axios";
-import { getStore } from "@/libs/storage";
+import { getStore } from "@spring-breeze/shared";
 
 defineOptions({ name: "oss-manage" });
 

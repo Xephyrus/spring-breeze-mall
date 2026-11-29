@@ -103,7 +103,7 @@ import { Camera, Delete, View } from '@element-plus/icons-vue';
 import { afterSaleReason, afterSaleInfo, applyAfterSale } from '@/api/member.js'
 import { buyerUrl } from '@/plugins/request.js';
 import storage from '@/plugins/storage';
-import * as RegExp from '@/plugins/RegExp'
+import * as RegExp from "@spring-breeze/shared/regexp"
 
 const route = useRoute();
 const router = useRouter();

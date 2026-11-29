@@ -425,6 +425,31 @@ corepack pnpm ci:precheck      # 或 node scripts/check-case-sensitivity.mjs
 
 ---
 
+## 后端运维约定（2026-11 增补）
+
+| 项 | 约定 |
+|---|---|
+| 优雅停机 | 三个服务 `server.shutdown: graceful`：收到 SIGTERM 后停止接收新请求，等在途请求跑完再退出（Spring 默认单阶段超时 30s）。容器/K8s 部署时配 `terminationGracePeriodSeconds >= 30` |
+| 上传类型校验 | 上传接口除了看 `Content-Type`，还会读文件头做魔数校验（`FileMagicValidator`）：声明与真实类型不一致、或文件是可执行文件（MZ/ELF/Mach-O）直接拒绝；识别不出的冷门格式（SVG 等）放行，避免误杀 |
+| CORS | 白名单见 `lili.cors.allowed-origin-patterns`；生产用 `LILI_CORS_ALLOWED_ORIGINS` 覆盖，配 `*` 会启动失败 |
+| 后端测试 | `mvnw -pl framework test` 随 `backend/**` 变更在 CI 跑（834+ 用例）；18 个隔离类见 `backend/TEST-DEBT.md` |
+
+---
+
+## 共享包使用约定（`packages/shared`）
+
+`@spring-breeze/shared` 放**跨端行为一致**的东西：`ResultMessage` / `PageResult` 等类型、
+`setStore/getStore/removeStore`、`regexp` 正则、`validatePassword/validateMobile/...`、`createHttpClient`。
+
+| 规则 | 说明 |
+|---|---|
+| 各端 `dependencies` 显式声明 `"@spring-breeze/shared": "workspace:*"` | 不依赖 pnpm 的 `shamefullyHoist` 偶然可用 |
+| 已下沉，不要再造副本 | `manager/src/libs/storage.ts`、`buyer/src/plugins/RegExp.ts` 已删除，统一走共享包 |
+| 只放「行为必须一致」的逻辑 | 带端差异（uni 的 `uni.getStorageSync`、buyer 的 cookie 域）的封装留在各自应用里 |
+| 子路径导入 | 正则用 `@spring-breeze/shared/regexp`，类型用 `@spring-breeze/shared/types` |
+
+---
+
 ## 文档索引
 
 | 文档 | 内容 |

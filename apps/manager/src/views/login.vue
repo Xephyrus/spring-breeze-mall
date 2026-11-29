@@ -93,7 +93,7 @@ import Header from "@/views/main-parts/header.vue";
 import Footer from "@/views/main-parts/footer.vue";
 import util from "@/libs/util";
 import verify from "@/components/verify/index.vue";
-import { setStore } from "@/libs/storage";
+import { setStore } from "@spring-breeze/shared";
 import { md5 } from "@/utils/md5";
 import { useAppStore } from "@/stores/app";
 import { useSiteSettings } from "@/composables/use-site-settings";

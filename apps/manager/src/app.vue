@@ -13,7 +13,7 @@ import { useRoute } from "vue-router";
 import Cookies from "js-cookie";
 import { getCategoryTree } from "@/api/goods";
 import util from "@/libs/util";
-import { getStore } from "@/libs/storage";
+import { getStore } from "@spring-breeze/shared";
 import { useAppStore } from "@/stores/app";
 import zhCn from "element-plus/es/locale/lang/zh-cn";
 

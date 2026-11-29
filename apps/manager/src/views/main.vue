@@ -90,7 +90,7 @@ import Cookies from "js-cookie";
 import util from "@/libs/util";
 import { getNoticePage, logout } from "@/api/index";
 import defaultLogo from "@/assets/logo.png";
-import { setStore } from "@/libs/storage";
+import { setStore } from "@spring-breeze/shared";
 import { useAppStore } from "@/stores/app";
 import { useUserStore } from "@/stores/user";
 import { useSettingStore } from "@/stores/setting";

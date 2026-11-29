@@ -85,6 +85,15 @@ export default defineConfig(({ mode }) => {
               { name: "vue-vendor", test: /[\\/]node_modules[\\/](vue|vue-router|pinia)([\\/]|$)/ },
             ],
           },
+          // 生产包剔除 console / debugger（与 manager / seller / buyer 保持一致）
+          minify: isProd
+            ? {
+                compress: {
+                  dropConsole: true,
+                  dropDebugger: true,
+                },
+              }
+            : undefined,
         },
       },
     },

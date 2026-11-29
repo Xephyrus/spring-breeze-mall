@@ -141,7 +141,7 @@ import decorate from "./decorate.vue";
 import PanelPageSetting from "./config-panel/panel-page-setting.vue";
 import * as API_Other from "@/api/other";
 import * as API_Promotions from "@/api/promotion";
-import { getStore } from "@/libs/storage";
+import { getStore } from "@spring-breeze/shared";
 import { ElMessage } from "element-plus";
 import { Modal } from "@/utils/message";
 import { useAppStore } from "@/stores/app";

@@ -11,6 +11,7 @@ import cn.lili.common.security.context.UserContext;
 import cn.lili.common.security.enums.UserEnums;
 import cn.lili.common.utils.Base64DecodeMultipartFile;
 import cn.lili.common.utils.CommonUtil;
+import cn.lili.common.utils.FileMagicValidator;
 import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.file.entity.File;
 import cn.lili.modules.file.entity.enums.FileCategoryEnum;
@@ -72,6 +73,9 @@ public class UploadManagerController {
         if (CharSequenceUtil.isNotBlank(base64)) {
             file = Base64DecodeMultipartFile.base64Convert(base64);
         }
+        // 魔数校验：Content-Type 可以伪造（把 exe / pdf 改名成 .png 再声明 image/png 也能过），
+        // 这里读文件头确认真实类型；可执行文件一律拒绝，识别不出的冷门格式放行
+        FileMagicValidator.validate(file);
         String result;
         String fileKey = CommonUtil.rename(Objects.requireNonNull(file.getOriginalFilename()));
         File newFile = new File();

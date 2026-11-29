@@ -79,7 +79,7 @@
 import { computed, onMounted, ref, watch } from "vue";
 import { Camera, Delete, View } from "@element-plus/icons-vue";
 import { uploadFile } from "@/api/index";
-import { getStore } from "@/libs/storage";
+import { getStore } from "@spring-breeze/shared";
 import { ElMessage } from "element-plus";
 import type { UploadFile, UploadRawFile } from "element-plus";
 import vuedraggable from "vuedraggable";

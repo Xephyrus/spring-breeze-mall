@@ -130,7 +130,7 @@ import { useRoute } from "vue-router";
 import type { FormInstance, FormRules } from "element-plus";
 import { getLiveInfo } from "@/api/promotion";
 import { unixToDate } from "@/utils/filters";
-import { getStore } from "@/libs/storage";
+import { getStore } from "@spring-breeze/shared";
 
 type LiveFormModel = {
   name: string;

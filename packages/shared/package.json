@@ -12,6 +12,10 @@
     "./types": {
       "types": "./src/types.ts",
       "import": "./src/types.ts"
+    },
+    "./regexp": {
+      "types": "./src/regexp.ts",
+      "import": "./src/regexp.ts"
     }
   },
   "files": [

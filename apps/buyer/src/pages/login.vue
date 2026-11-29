@@ -110,7 +110,7 @@
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { Message, Spin } from "@/utils/message";
-import * as RegExp from "@/plugins/RegExp.js";
+import * as RegExp from "@spring-breeze/shared/regexp";
 import { md5 } from "@/plugins/md5.js";
 import * as apiLogin from "@/api/login.js";
 import { sendSms } from "@/api/common.js";

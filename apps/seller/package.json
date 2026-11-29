@@ -33,7 +33,8 @@
     "vue-qr": "catalog:",
     "vue-router": "catalog:",
     "vuedraggable": "catalog:",
-    "xss": "^1.0.7"
+    "xss": "^1.0.7",
+    "@spring-breeze/shared": "workspace:*"
   },
   "devDependencies": {
     "@eslint/js": "catalog:",

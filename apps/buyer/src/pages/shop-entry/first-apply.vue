@@ -205,7 +205,7 @@ import { onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
 import { Message } from "@/utils/message";
 import { Delete, Loading, Location, Plus, View } from '@element-plus/icons-vue';
 import { applyFirst } from '@/api/shopentry';
-import * as RegExp from '@/plugins/RegExp.js';
+import * as RegExp from "@spring-breeze/shared/regexp";
 import multipleMap from "@/components/map/multiple-map";
 import storage from '@/plugins/storage';
 import { buyerUrl } from '@/plugins/request.js';

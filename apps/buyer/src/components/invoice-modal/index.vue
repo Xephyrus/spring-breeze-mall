@@ -90,7 +90,7 @@
 import { computed, nextTick, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { receiptSelect } from '@/api/cart.js';
-import { mobile, email } from '@/plugins/RegExp.js';
+import { mobile, email } from "@spring-breeze/shared/regexp";
 
 defineOptions({ name: 'invoiceModal' });
 

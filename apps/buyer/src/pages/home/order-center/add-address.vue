@@ -40,7 +40,7 @@
 import { onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import multipleMap from "@/components/map/multiple-map";
-import * as RegExp from "@/plugins/RegExp.js";
+import * as RegExp from "@spring-breeze/shared/regexp";
 import {
   newMemberAddress,
   editMemberAddress,

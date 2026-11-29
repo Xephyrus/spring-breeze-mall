@@ -28,7 +28,8 @@
     "vue-cropper": "^1.1.1",
     "vue-prism-editor": "2.0.0-alpha.2",
     "vue-router": "catalog:",
-    "vue-virtual-scroller": "^3.0.4"
+    "vue-virtual-scroller": "^3.0.4",
+    "@spring-breeze/shared": "workspace:*"
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "catalog:",

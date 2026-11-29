@@ -35,7 +35,7 @@
 import { computed, nextTick, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useAppStore } from "@/stores/app";
-import { setStore } from "@/libs/storage";
+import { setStore } from "@spring-breeze/shared";
 import { ElMessage } from "element-plus";
 import util from "@/libs/util";
 

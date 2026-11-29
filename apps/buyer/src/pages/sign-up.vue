@@ -95,7 +95,7 @@
 import { onMounted, reactive, ref, computed } from "vue";
 import { useRouter } from "vue-router";
 import { Message } from "@/utils/message";
-import * as RegExp from '@/plugins/RegExp.js';
+import * as RegExp from "@spring-breeze/shared/regexp";
 import { md5 } from '@/plugins/md5.js';
 import * as apiLogin from '@/api/login.js';
 import { sendSms } from '@/api/common.js';

@@ -1,6 +1,6 @@
 import type { LiveRoom, PageResult } from '@spring-breeze/shared';
 import axios from 'axios'
-import { getStore } from '@/libs/storage'
+import { getStore } from "@spring-breeze/shared"
 import {
   deleteRequest,
   getRequest,
