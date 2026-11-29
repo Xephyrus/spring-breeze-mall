@@ -3,7 +3,9 @@ package cn.lili.modules.member.serviceimpl;
 import cn.lili.cache.Cache;
 import cn.lili.cache.CachePrefix;
 import cn.lili.common.security.enums.UserEnums;
-import org.junit.jupiter.api.Disabled;
+import cn.lili.modules.member.mapper.MemberMapper;
+import cn.lili.common.security.support.LoginFailLimitSupport;
+import cn.lili.modules.member.support.MemberAccountSupport;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -11,43 +13,104 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 
 /**
- * 会员密码重置与修改会话吊销测试
- * 验证密码变更后主动清理 Redis 中买家与商家角色的 AccessToken 和 RefreshToken 缓存
+ * 会员密码重置与修改后的会话吊销测试。
+ *
+ * <p>实现已经拆成两层，测试也分两层验证：</p>
+ * <ul>
+ *   <li>{@link MemberServiceImpl}：只负责把吊销动作委托给 {@link MemberAccountSupport}；</li>
+ *   <li>{@link MemberAccountSupport}：真正清理 Redis 里买家端与商家端的 AccessToken / RefreshToken。</li>
+ * </ul>
  *
  * @author Bulbasaur
  * @since 2026-11-11
  */
-@Disabled("反射注入的字段/方法在重构后改名或移除（ReflectionTestUtils 报 Could not find field/method），测试桩需按当前实现更新；隔离期间不影响 CI，清单见 backend/TEST-DEBT.md")
 @ExtendWith(MockitoExtension.class)
-public class MemberPasswordRevokeTest {
+class MemberPasswordRevokeTest {
 
     @Mock
     private Cache<Object> cache;
+
+    @Mock
+    private MemberMapper memberMapper;
+
+    @Mock
+    private LoginFailLimitSupport loginFailLimitSupport;
+
+    @Mock
+    private MemberAccountSupport memberAccounts;
 
     @InjectMocks
     private MemberServiceImpl memberService;
 
     @Test
-    @DisplayName("测试调用 revokeMemberTokens 时正确清理买家与商家端的全部会话缓存")
-    public void testRevokeMemberTokens() {
-        String memberId = "member_1001";
-        List<String> ids = Collections.singletonList(memberId);
+    @DisplayName("MemberServiceImpl.revokeMemberTokens 委托给 MemberAccountSupport")
+    void serviceDelegatesRevocationToSupport() {
+        List<String> ids = Collections.singletonList("member_1001");
 
         memberService.revokeMemberTokens(ids);
 
-        // 验证模糊删除买家端 AccessToken
-        verify(cache).vagueDel(CachePrefix.ACCESS_TOKEN.getPrefix(UserEnums.MEMBER, memberId));
-        // 验证模糊删除买家端 RefreshToken
-        verify(cache).vagueDel(CachePrefix.REFRESH_TOKEN.getPrefix(UserEnums.MEMBER, memberId));
-        // 验证模糊删除商家端 AccessToken
-        verify(cache).vagueDel(CachePrefix.ACCESS_TOKEN.getPrefix(UserEnums.STORE, memberId));
-        // 验证模糊删除商家端 RefreshToken
-        verify(cache).vagueDel(CachePrefix.REFRESH_TOKEN.getPrefix(UserEnums.STORE, memberId));
+        verify(memberAccounts).revokeMemberTokens(ids);
+    }
+
+    @Test
+    @DisplayName("disableMemberLogout 同样走吊销逻辑")
+    void disableMemberLogoutDelegatesRevocation() {
+        List<String> ids = Collections.singletonList("member_1002");
+
+        memberService.disableMemberLogout(ids);
+
+        verify(memberAccounts).revokeMemberTokens(ids);
+    }
+
+    @Test
+    @DisplayName("MemberAccountSupport 清理买家与商家两端的 AccessToken / RefreshToken")
+    void supportClearsBothRoleTokens() {
+        MemberAccountSupport support = new MemberAccountSupport(memberMapper, cache, loginFailLimitSupport);
+        List<String> ids = Collections.singletonList("member_1001");
+
+        support.revokeMemberTokens(ids);
+
+        verify(cache).vagueDel(CachePrefix.ACCESS_TOKEN.getPrefix(UserEnums.MEMBER, "member_1001"));
+        verify(cache).vagueDel(CachePrefix.REFRESH_TOKEN.getPrefix(UserEnums.MEMBER, "member_1001"));
+        verify(cache).vagueDel(CachePrefix.ACCESS_TOKEN.getPrefix(UserEnums.STORE, "member_1001"));
+        verify(cache).vagueDel(CachePrefix.REFRESH_TOKEN.getPrefix(UserEnums.STORE, "member_1001"));
+    }
+
+    @Test
+    @DisplayName("批量吊销时每个会员都清理一遍，且不重复清理")
+    void supportClearsEveryMemberOnce() {
+        MemberAccountSupport support = new MemberAccountSupport(memberMapper, cache, loginFailLimitSupport);
+        List<String> ids = Arrays.asList("m1", "m2");
+
+        support.revokeMemberTokens(ids);
+
+        verify(cache).vagueDel(CachePrefix.ACCESS_TOKEN.getPrefix(UserEnums.MEMBER, "m1"));
+        verify(cache).vagueDel(CachePrefix.ACCESS_TOKEN.getPrefix(UserEnums.MEMBER, "m2"));
+        verify(cache).vagueDel(CachePrefix.REFRESH_TOKEN.getPrefix(UserEnums.STORE, "m1"));
+        verify(cache).vagueDel(CachePrefix.REFRESH_TOKEN.getPrefix(UserEnums.STORE, "m2"));
+        // 每个会员 4 次清理（买家/商家 × Access/Refresh），两个会员共 8 次
+        verify(cache, times(8)).vagueDel(org.mockito.ArgumentMatchers.anyString());
+    }
+
+    @Test
+    @DisplayName("空列表与 null 不触发任何缓存操作")
+    void supportIgnoresEmptyInput() {
+        MemberAccountSupport support = new MemberAccountSupport(memberMapper, cache, loginFailLimitSupport);
+
+        support.revokeMemberTokens(Collections.emptyList());
+        support.revokeMemberTokens(null);
+
+        verifyNoInteractions(cache);
     }
 }

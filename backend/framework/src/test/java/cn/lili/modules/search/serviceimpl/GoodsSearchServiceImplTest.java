@@ -4,7 +4,7 @@ import cn.lili.common.vo.PageVO;
 import cn.lili.modules.goods.entity.dto.GoodsSearchParams;
 import cn.lili.modules.goods.entity.dto.GoodsSkuDTO;
 import cn.lili.modules.goods.service.GoodsSkuService;
-import cn.lili.modules.promotion.service.PromotionService;
+import cn.lili.modules.promotion.support.SkuPromotionQuerySupport;
 import cn.lili.modules.search.entity.dos.GoodsIndex;
 import cn.lili.modules.search.entity.dto.GoodsSearchDTO;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
@@ -33,7 +33,6 @@ import static org.mockito.Mockito.when;
  * 商品分页及按SKU查询回归测试，验证数据库分页、促销加载和结果映射；不连接真实数据库。
  */
 // Mockito/MyBatis-Plus 的泛型在运行时擦除，这里的 unchecked 告警无法在不改变语义前提下消除。
-@Disabled("反射注入的字段/方法在重构后改名或移除（ReflectionTestUtils 报 Could not find field/method），测试桩需按当前实现更新；隔离期间不影响 CI，清单见 backend/TEST-DEBT.md")
 @SuppressWarnings("unchecked")
 class GoodsSearchServiceImplTest {
 
@@ -43,7 +42,7 @@ class GoodsSearchServiceImplTest {
     @Test
     void searchGoodsByPageUsesMysqlSkuDtoListAndReturnsGoodsIndexes() {
         GoodsSkuService goodsSkuService = mock(GoodsSkuService.class);
-        PromotionService promotionService = mock(PromotionService.class);
+        SkuPromotionQuerySupport skuPromotionQueries = mock(SkuPromotionQuerySupport.class);
         Page<GoodsSkuDTO> skuPage = new Page<>();
         GoodsSkuDTO sku = skuDto("sku-1", "goods-1", "测试商品", "内存", "8G");
         Date spuCreateTime = new Date(1_700_000_000_000L);
@@ -51,11 +50,11 @@ class GoodsSearchServiceImplTest {
         skuPage.setRecords(List.of(sku));
         skuPage.setTotal(1);
         when(goodsSkuService.getGoodsSkuDTOByPage(any(Page.class), any())).thenReturn(skuPage);
-        when(promotionService.getGoodsSkuPromotionMap("store-1", "sku-1"))
+        when(skuPromotionQueries.getGoodsSkuPromotionMap("store-1", "sku-1"))
                 .thenReturn(fullDiscountPromotionMap("promo-1"));
 
         GoodsSearchServiceImpl service = new GoodsSearchServiceImpl(goodsSkuService);
-        ReflectionTestUtils.setField(service, "promotionService", promotionService);
+        ReflectionTestUtils.setField(service, "skuPromotionQueries", skuPromotionQueries);
         GoodsSearchDTO searchDTO = new GoodsSearchDTO();
         searchDTO.setKeyword("测试");
         searchDTO.setCategoryId("cat-1");
@@ -122,15 +121,15 @@ class GoodsSearchServiceImplTest {
     @Test
     void searchGoodsByPageOnlyLoadsPromotionForCurrentPage() {
         GoodsSkuService goodsSkuService = mock(GoodsSkuService.class);
-        PromotionService promotionService = mock(PromotionService.class);
+        SkuPromotionQuerySupport skuPromotionQueries = mock(SkuPromotionQuerySupport.class);
         Page<GoodsSkuDTO> skuPage = new Page<>();
         skuPage.setTotal(3);
         skuPage.setRecords(List.of(skuDto("sku-1", "goods-1", "商品1", "内存", "8G")));
         when(goodsSkuService.getGoodsSkuDTOByPage(any(Page.class), any())).thenReturn(skuPage);
-        when(promotionService.getGoodsSkuPromotionMap(any(), any())).thenReturn(Map.of());
+        when(skuPromotionQueries.getGoodsSkuPromotionMap(any(), any())).thenReturn(Map.of());
 
         GoodsSearchServiceImpl service = new GoodsSearchServiceImpl(goodsSkuService);
-        ReflectionTestUtils.setField(service, "promotionService", promotionService);
+        ReflectionTestUtils.setField(service, "skuPromotionQueries", skuPromotionQueries);
         PageVO pageVO = new PageVO();
         pageVO.setPageNumber(1);
         pageVO.setPageSize(1);
@@ -140,9 +139,9 @@ class GoodsSearchServiceImplTest {
         Assertions.assertEquals(3, result.getTotal());
         Assertions.assertEquals(1, result.getRecords().size());
         Assertions.assertEquals("sku-1", result.getRecords().get(0).getId());
-        verify(promotionService).getGoodsSkuPromotionMap("store-1", "sku-1");
-        verify(promotionService, never()).getGoodsSkuPromotionMap("store-1", "sku-2");
-        verify(promotionService, never()).getGoodsSkuPromotionMap("store-1", "sku-3");
+        verify(skuPromotionQueries).getGoodsSkuPromotionMap("store-1", "sku-1");
+        verify(skuPromotionQueries, never()).getGoodsSkuPromotionMap("store-1", "sku-2");
+        verify(skuPromotionQueries, never()).getGoodsSkuPromotionMap("store-1", "sku-3");
     }
 
     /**
@@ -180,15 +179,15 @@ class GoodsSearchServiceImplTest {
     @Test
     void searchGoodsByPagePushdownUsesMapperTotalInsteadOfMemorySize() {
         GoodsSkuService goodsSkuService = mock(GoodsSkuService.class);
-        PromotionService promotionService = mock(PromotionService.class);
+        SkuPromotionQuerySupport skuPromotionQueries = mock(SkuPromotionQuerySupport.class);
         Page<GoodsSkuDTO> skuPage = new Page<>();
         skuPage.setTotal(88);
         skuPage.setRecords(List.of(skuDto("sku-1", "goods-1", "商品1", "内存", "8G")));
         when(goodsSkuService.getGoodsSkuDTOByPage(any(Page.class), any())).thenReturn(skuPage);
-        when(promotionService.getGoodsSkuPromotionMap(any(), any())).thenReturn(Map.of());
+        when(skuPromotionQueries.getGoodsSkuPromotionMap(any(), any())).thenReturn(Map.of());
 
         GoodsSearchServiceImpl service = new GoodsSearchServiceImpl(goodsSkuService);
-        ReflectionTestUtils.setField(service, "promotionService", promotionService);
+        ReflectionTestUtils.setField(service, "skuPromotionQueries", skuPromotionQueries);
         PageVO pageVO = new PageVO();
         pageVO.setPageNumber(1);
         pageVO.setPageSize(1);
@@ -197,7 +196,7 @@ class GoodsSearchServiceImplTest {
 
         Assertions.assertEquals(88, result.getTotal());
         Assertions.assertEquals(1, result.getRecords().size());
-        verify(promotionService).getGoodsSkuPromotionMap("store-1", "sku-1");
+        verify(skuPromotionQueries).getGoodsSkuPromotionMap("store-1", "sku-1");
     }
 
     /**

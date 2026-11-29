@@ -50,6 +50,7 @@
 | 18 | `StoreServiceImplDisableTest` | 店铺依赖 |
 
 隔离后 framework：**834 用例、0 失败、93 skipped**（skipped 全在这 18 个类里），耗时约 55 秒。
+随后又按下面「已解锁」一节的姿势解锁了 3 个类，当前为 **848 用例、0 失败、84 skipped**。
 
 ## 二、修复姿势（逐个类做，不要一把梭）
 
@@ -88,3 +89,17 @@ Caused by: java.net.ConnectException: Connection timed out: connect
    - 纯单元测试的搬进 framework 或标 `@Tag("unit")`；
    - 需要 DB 的用 testcontainers（仓库已引 `org.testcontainers`，pom 里注释提到 `cn.lili.it.search`）；
 3. 等这批能稳定跑起来，再把 `-pl manager-api,buyer-api,im-api test` 加进 `backend.yml`。
+
+---
+
+## 二之二、已解锁（2026-11-30）
+
+| 测试类 | 原来为什么挂 | 怎么修的 | 用例数 |
+|---:|---|---|---:|
+| `MemberPasswordRevokeTest` | `MemberServiceImpl.revokeMemberTokens` 已改为委托给 `MemberAccountSupport`，测试还在 `@InjectMocks` 里等 `cache.vagueDel`，`memberAccounts` 为 null → NPE | 拆成两层验证：① `MemberServiceImpl` 委托给 support（`@Mock MemberAccountSupport` + verify）；② 直接 `new MemberAccountSupport(mapper, cache, loginFailLimitSupport)` 验证买家/商家 × Access/Refresh 四种前缀清理、批量次数、空列表与 null 不触发缓存操作 | 5 |
+| `GoodsSearchServiceImplTest` | 字段 `promotionService` 已在重构中换成 `skuPromotionQueries`（促销查询抽成 `SkuPromotionQuerySupport`） | 注入点与桩改成 `SkuPromotionQuerySupport.getGoodsSkuPromotionMap(...)`，断言同步改名 | 7 |
+| `StoreServiceImplDisableTest` | 字段 `goodsService` 已换成 `storeMarkets`（`GoodsStoreMarketSupport.underStoreGoods`） | 注入 `GoodsStoreMarketSupport`，verify `underStoreGoods("store-1")` | 1 |
+
+余下 15 个类的修法同理，但改动更大（`CardKeyServiceImpl*` 拆出了 `cardKeyAllocationSupport` / `cardKeyPoolSupport`，
+`OrderServiceImpl*` 的履约逻辑搬进 `OrderDeliverySupport` 的构造器注入）—— 这类应该**改成直接测新的 Support 组件**，
+而不是继续给 Service 塞私有字段。
