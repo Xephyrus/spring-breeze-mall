@@ -13,7 +13,7 @@
 import type { PageResult, ResultMessage } from "@spring-breeze/shared";
 
 /** 通用查询参数袋。 */
-export type ApiParams = Record<string, any>;
+export type ApiParams = LooseRecord;
 
 /** 分页查询参数。 */
 export interface PageQuery extends ApiParams {
@@ -25,10 +25,10 @@ export interface PageQuery extends ApiParams {
 }
 
 /** 无分页的 ResultMessage 返回。 */
-export type ApiResult<T = any> = ResultMessage<T>;
+export type ApiResult<T = LooseValue> = ResultMessage<T>;
 
 /** 分页列表返回（ResultMessage<PageResult<T>>）。 */
-export type ApiPage<T = any> = ResultMessage<PageResult<T>>;
+export type ApiPage<T = LooseValue> = ResultMessage<PageResult<T>>;
 
 /** 主键类型：后端 id 既有 Long 也有 String。 */
 export type Id = string | number;

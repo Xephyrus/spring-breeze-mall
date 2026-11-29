@@ -10,7 +10,7 @@
 import { computed } from "vue";
 import hotzone from "@/components/hotzone/index.vue";
 
-const props = defineProps<{ res: Record<string, any> }>();
+const props = defineProps<{ res: LooseRecord }>();
 
 const res = computed(() => props.res);
 

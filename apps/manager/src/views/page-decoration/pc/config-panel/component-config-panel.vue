@@ -128,7 +128,7 @@ const props = defineProps({
 });
 
 /** 组件数据代理：面板就地编辑画布里的组件对象，避免直接给 prop 赋值 */
-const component = computed(() => props.component as Record<string, any> | null);
+const component = computed(() => props.component as LooseRecord | null);
 
 const expandSize = ref(true);
 const expandBg = ref(true);
@@ -188,7 +188,7 @@ const layoutOptions = computed(() => {
  * 也有「渲染期间改数据」的隐患。现在改成显式函数，由 watch 在组件切换时调用一次。
  */
 function ensureComponentStyle() {
-  const comp = props.component as Record<string, any> | null;
+  const comp = props.component as LooseRecord | null;
   if (!comp) return;
   if (!comp.componentStyle) comp.componentStyle = {};
   const s = comp.componentStyle;
@@ -242,7 +242,7 @@ watch(() => props.component, () => ensureComponentStyle(), { immediate: true });
 
 /** 纯读取：模板直接写回这个对象（同一引用，不是 prop 赋值） */
 const compStyle = computed(
-  () => (props.component?.componentStyle ?? {}) as Record<string, any>
+  () => (props.component?.componentStyle ?? {}) as LooseRecord
 );
 
 const predefineColors = [

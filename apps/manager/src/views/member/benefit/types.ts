@@ -2,7 +2,7 @@
  * 客户权益模块共用类型
  *
  * index.vue（列表 + 新增/编辑弹窗）与 BenefitFormFields / BenefitConfigFields 传的是同一个表单对象，
- * 类型必须共享，否则子组件只能退化成 Record<string, any>（模板里每个 v-model 都会变成 unknown）。
+ * 类型必须共享，否则子组件只能退化成 LooseRecord（模板里每个 v-model 都会变成 unknown）。
  */
 
 /** 权益类型选项（后端字典） */

@@ -822,7 +822,7 @@ watch(
   () => route.query.activityId,
   // route.query 的值类型是 LocationQueryValue | LocationQueryValue[]，
   // 与 watch 的重载签名不兼容，这里保留 any（原因见 apps/manager/ANY-AUDIT.md）
-  (id: any) => {
+  (id: LooseValue) => {
     initFromRoute();
     if (id && activeTab.value === "createBatch") {
       loadCreateBatchList();

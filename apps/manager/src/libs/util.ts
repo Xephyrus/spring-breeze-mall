@@ -53,7 +53,7 @@ function isDeprecatedMenu(menu: { name?: string; frontRoute?: string }) {
   return menu.frontRoute && DEPRECATED_FRONT_ROUTES.has(menu.frontRoute);
 }
 
-/** util 的对外形状：每个成员都有明确签名，替代原来的 Record<string, any> */
+/** util 的对外形状：每个成员都有明确签名，替代原来的 LooseRecord */
 type RouterUtil = {
   /** 动态注册的路由 name，用于登出或重新注册时清理 */
   dynamicRouteNames: string[];

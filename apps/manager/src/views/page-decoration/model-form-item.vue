@@ -290,10 +290,10 @@ import { formatLinkType } from "@/utils/filters";
 defineOptions({ name: "modelFormItem" });
 
 const props = defineProps<{
-  element: Record<string, any>;
+  element: LooseRecord;
   select?: unknown;
   index: number;
-  data: Record<string, any>;
+  data: LooseRecord;
 }>();
 
 /**

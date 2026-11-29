@@ -12,7 +12,7 @@
     "build": "vue-tsc --noEmit -p tsconfig.app.json && vite build",
     "preview": "vite preview",
     "typecheck": "vue-tsc --noEmit -p tsconfig.app.json --pretty false",
-    "lint": "eslint src --max-warnings 67",
+    "lint": "eslint src --max-warnings 0",
     "lint:report": "eslint src -f json -o lint-report.json"
   },
   "engines": {

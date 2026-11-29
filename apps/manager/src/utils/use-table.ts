@@ -1,7 +1,7 @@
 import type { ApiResult } from "@/types/api";
 import { onMounted, reactive, ref } from "vue";
 
-type TableForm = Record<string, any>;
+type TableForm = LooseRecord;
 
 type ParsedPage<T = unknown> = {
   records: T[];
@@ -24,7 +24,7 @@ type Fetcher = (params: TableForm) => Promise<unknown> | unknown;
 /**
  * 分页列表通用逻辑：loading / data / total / searchForm / 查询 / 重置 / 刷新。
  */
-export function useTable<T = any>(
+export function useTable<T = LooseValue>(
   fetcher: Fetcher,
   options: UseTableOptions<T> = {}
 ) {

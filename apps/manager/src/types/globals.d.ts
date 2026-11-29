@@ -1,4 +1,5 @@
 import type { ResultMessage } from "@spring-breeze/shared";
+import type { LooseRecord } from './loose';
 
 declare module "vue" {
   interface ComponentCustomProperties {
@@ -29,7 +30,7 @@ declare module "vue" {
     removeStore: (name: string) => void;
     $mainColor: string;
     md5: (value: string) => string;
-    $filters: Record<string, any>;
+    $filters: LooseRecord;
     linkTo: (goodsId: string | number, skuId?: string | number) => void;
     wapLinkTo: (goodsId: string | number, skuId?: string | number) => string;
     $t: (key: string) => string;

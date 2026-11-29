@@ -481,7 +481,7 @@ const id = ref("");
 const activeTab = ref("basic");
 const categories = ref<CategoryNode[]>([]);
 const loading = ref(true);
-const storeInfo = ref<Record<string, any>>({});
+const storeInfo = ref<LooseRecord>({});
 const storeEnabled = ref(false);
 const storeStatusChanging = ref(false);
 const checkAllGroup = ref<Array<string | number>>([]);
@@ -673,7 +673,7 @@ function storeInfoChange(v: string | number | undefined) {
 }
 function getStoreInfo() {
   API_Store.getShopDetailData(id.value).then((res) => {
-    storeInfo.value = (res.result ?? {}) as Record<string, any>;
+    storeInfo.value = (res.result ?? {}) as LooseRecord;
     storeEnabled.value = storeInfo.value.storeDisable === "OPEN";
     if (storeInfo.value.goodsManagementCategory != null) {
       checkAllGroup.value = storeInfo.value.goodsManagementCategory

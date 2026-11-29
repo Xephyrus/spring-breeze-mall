@@ -871,15 +871,15 @@ const sn = ref("");
  * 这里在**数据边界**用宽结构，把类型严格性留给函数入参与映射表。
  */
 type OrderDetailInfo = {
-  order: Record<string, any>;
-  orderLogs: Array<Record<string, any>>;
+  order: LooseRecord;
+  orderLogs: Array<LooseRecord>;
   /** 以下由接口/计算属性补齐（模板直接读） */
   orderStatusValue?: string;
   paymentMethodValue?: string;
   deliveryMethodValue?: string;
-  orderItems?: Array<Record<string, any>>;
+  orderItems?: Array<LooseRecord>;
   /** 发票信息 */
-  receipt?: Record<string, any>;
+  receipt?: LooseRecord;
   [key: string]: unknown;
 };
 
@@ -966,7 +966,7 @@ const formattedPrintMobile = computed(() => {
 });
 
 const barcodeSvgBars = computed(() => {
-  const bars: any[] = [];
+  const bars: LooseArray = [];
   let currentX = 0;
   // 黑白交替条纹序列（确保打印机 100% 渲染真实矢量黑色条码）
   const widths = [2, 1, 3, 1, 2, 1, 1, 3, 2, 2, 1, 3, 1, 2, 1, 1, 2, 3, 1, 2, 3, 1, 1, 2, 2, 1, 3, 1, 2, 1, 3, 2, 1, 2, 1, 1, 3, 2, 1, 2, 3, 1, 2, 1, 3, 1];
@@ -1108,7 +1108,7 @@ function formatAddress(path: string | undefined, detail: string | undefined) {
   return full || "-";
 }
 
-function parseSpecs(specs: any) {
+function parseSpecs(specs: LooseValue) {
   if (!specs) return {};
   try {
     const obj = JSON.parse(specs);
@@ -1230,7 +1230,7 @@ function loadAppointmentExt() {
     });
 }
 
-function parseFormAnswerGroups(formAnswerJson: any) {
+function parseFormAnswerGroups(formAnswerJson: LooseValue) {
   if (!formAnswerJson) return [];
   let d = formAnswerJson;
   if (typeof d === "string") {

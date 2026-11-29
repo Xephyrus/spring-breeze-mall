@@ -40,7 +40,7 @@
 
 | 端 | `typecheck` | `lint` | 测试 |
 |---|---|---|---|
-| manager | 0 错误 | 0 error / 67 warning（ratchet） | — |
+| manager | 0 错误 | 0 error / 0 warning（ratchet） | — |
 | seller | 0 错误 | 0 error / 0 warning | — |
 | im | 0 错误 | 0 error / 0 warning | — |
 | buyer | 0 错误 | 0 error / 0 warning | — |
@@ -59,7 +59,7 @@
 | 中间件 | MySQL 9.7 · Redis 8 · Elasticsearch（可选，IK 分词） |
 | 富文本 | TinyMCE 6.4.2（**MIT**） |
 
-> 五个前端的 `vue-tsc` 均为 **0 错误**；`eslint` 有 ratchet 上限（manager 67 / uniapp 24），只减不增。
+> 五个前端的 `vue-tsc` 均为 **0 错误**；`eslint` 有 ratchet 上限（manager 0 / uniapp 24），只减不增。
 
 ---
 

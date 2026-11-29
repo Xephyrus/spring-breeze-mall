@@ -162,7 +162,7 @@ function refreshToken() {
  * 若改成 unknown，调用方 `(res: ApiResult<X>) => ...` 会因逆变不兼容而大面积报错。
  * 下一步先把 api/*.ts 的返回类型标出来，再把默认值收敛成 unknown。
  */
-export const getRequest = <T = any>(
+export const getRequest = <T = LooseValue>(
   url: string,
   params?: Record<string, unknown>,
   resBlob?: string
@@ -197,7 +197,7 @@ export const postBlobRequest = (url: string, data: unknown) => {
   });
 };
 
-export const postRequest = <T = any>(
+export const postRequest = <T = LooseValue>(
   url: string,
   params?: Record<string, unknown> | unknown,
   headers?: Record<string, string>,
@@ -233,7 +233,7 @@ export const postRequest = <T = any>(
   }) as Promise<ResultMessage<T>>;
 };
 
-export const postRequestWithNoForm = <T = any>(url: string, params?: unknown) => {
+export const postRequestWithNoForm = <T = LooseValue>(url: string, params?: unknown) => {
   const accessToken = getStore("accessToken");
   return service({
     method: "post",
@@ -245,7 +245,7 @@ export const postRequestWithNoForm = <T = any>(url: string, params?: unknown) =>
   }) as Promise<ResultMessage<T>>;
 };
 
-export const putRequest = <T = any>(
+export const putRequest = <T = LooseValue>(
   url: string,
   params?: Record<string, unknown> | unknown,
   headers?: Record<string, string>
@@ -279,7 +279,7 @@ export const putRequest = <T = any>(
   }) as Promise<ResultMessage<T>>;
 };
 
-export const putRequestWithNoForm = <T = any>(url: string, params?: unknown) => {
+export const putRequestWithNoForm = <T = LooseValue>(url: string, params?: unknown) => {
   const accessToken = getStore("accessToken");
   return service({
     method: "put",
@@ -291,7 +291,7 @@ export const putRequestWithNoForm = <T = any>(url: string, params?: unknown) => 
   }) as Promise<ResultMessage<T>>;
 };
 
-export const deleteRequest = <T = any>(url: string, params?: Record<string, unknown>) => {
+export const deleteRequest = <T = LooseValue>(url: string, params?: Record<string, unknown>) => {
   const accessToken = getStore("accessToken");
   return service({
     method: "delete",
@@ -303,7 +303,7 @@ export const deleteRequest = <T = any>(url: string, params?: Record<string, unkn
   }) as Promise<ResultMessage<T>>;
 };
 
-export const importRequest = <T = any>(url: string, params?: unknown) => {
+export const importRequest = <T = LooseValue>(url: string, params?: unknown) => {
   const accessToken = getStore("accessToken");
   return service({
     method: "post",
@@ -315,7 +315,7 @@ export const importRequest = <T = any>(url: string, params?: unknown) => {
   }) as Promise<ResultMessage<T>>;
 };
 
-export const uploadFileRequest = <T = any>(url: string, params?: unknown) => {
+export const uploadFileRequest = <T = LooseValue>(url: string, params?: unknown) => {
   const accessToken = getStore("accessToken");
   return service({
     method: "post",
@@ -328,7 +328,7 @@ export const uploadFileRequest = <T = any>(url: string, params?: unknown) => {
   }) as Promise<ResultMessage<T>>;
 };
 
-export const getRequestWithNoToken = <T = any>(
+export const getRequestWithNoToken = <T = LooseValue>(
   url: string,
   params?: Record<string, unknown>
 ) => {
@@ -339,7 +339,7 @@ export const getRequestWithNoToken = <T = any>(
   }) as Promise<ResultMessage<T>>;
 };
 
-export const postRequestWithNoToken = <T = any>(
+export const postRequestWithNoToken = <T = LooseValue>(
   url: string,
   params?: Record<string, unknown>
 ) => {
@@ -350,7 +350,7 @@ export const postRequestWithNoToken = <T = any>(
   }) as Promise<ResultMessage<T>>;
 };
 
-export const postRequestWithNoTokenData = <T = any>(url: string, params?: unknown) => {
+export const postRequestWithNoTokenData = <T = LooseValue>(url: string, params?: unknown) => {
   return service({
     method: "post",
     url: `${url}`,

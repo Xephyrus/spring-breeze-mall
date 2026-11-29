@@ -514,7 +514,7 @@ defineOptions({ name: "goods-review" });
 const searchFormRef = ref<{ resetFields?: () => void } | null>(null);
 const table = ref<{ clearSelection?: () => void } | null>(null);
 
-const infoData = ref<Record<string, any>>({});
+const infoData = ref<LooseRecord>({});
 const infoFlag = ref(false);
 const infoLoading = ref(false);
 const infoTitle = ref("");
@@ -592,7 +592,7 @@ const memberIdCache = new Map();
 const storeNameCache = new Map();
 
 /** 评价行（后端 DTO，字段多且会扩容） */
-type ReviewRow = Record<string, any>;
+type ReviewRow = LooseRecord;
 
 function enrichEvaluationRows(records: ReviewRow[]) {
   if (!records || !records.length) return;

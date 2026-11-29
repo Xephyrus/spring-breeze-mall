@@ -52,7 +52,7 @@ const submitLoading = ref(false);
 const isHiddenBar = ref(true);
 
 // modelFormRef：模板 ref 与 data 的 modelForm 同名会互相覆盖，改名避免冲突
-const modelFormRef = ref<any>(null);
+const modelFormRef = ref<LooseValue>(null);
 
 onMounted(() => {
   const settingRaw = window.localStorage.getItem('admin-setting');

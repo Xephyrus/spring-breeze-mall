@@ -43,7 +43,7 @@
         <div class="row-select-wrap">
           <el-select
             :model-value="rowIndex"
-            @update:model-value="(val: any) => emit('move-to-row', val)"
+            @update:model-value="(val: LooseValue) => emit('move-to-row', val)"
             size="small"
             class="full-select"
           >

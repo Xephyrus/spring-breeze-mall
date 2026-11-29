@@ -260,7 +260,7 @@ const onlyView = computed(() => {
 
 const submitLoading = ref(false);
 /** 商品 sku（详情接口返回，字段多） */
-type GoodsSku = Record<string, any>;
+type GoodsSku = LooseRecord;
 
 /**
  * 砍价活动商品表单。

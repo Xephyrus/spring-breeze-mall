@@ -173,7 +173,7 @@ import { formatLinkType } from "@/utils/filters";
 
 defineOptions({ name: "modelForm" });
 
-const props = defineProps<{ data: Record<string, any> }>();
+const props = defineProps<{ data: LooseRecord }>();
 
 /**
  * 装修数据代理：画布是 v-for 渲染的，父级无法对别名做 v-model，

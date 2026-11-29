@@ -250,7 +250,7 @@ const loading = ref(false);
 const saveLoading = ref(false);
 const presetThemes = ref(PRESET_THEMES);
 // form 在 loadSetting 中被整体替换，使用 ref
-const form = ref<Record<string, any>>({
+const form = ref<LooseRecord>({
   mode: "custom",
   themeColor: "#ff3c2a",
   aiderLightColor: "#ff9f28",

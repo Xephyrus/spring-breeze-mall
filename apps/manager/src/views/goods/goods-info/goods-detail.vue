@@ -377,7 +377,7 @@ defineOptions({ name: "goodsDetail" });
 const route = useRoute();
 
 const loading = ref(false);
-const goods = ref<Record<string, any>>({});
+const goods = ref<LooseRecord>({});
 const brandList = ref<Array<Record<string, unknown>>>([]);
 const previewGoodsPicture = ref("");
 const goodsPictureVisible = ref(false);

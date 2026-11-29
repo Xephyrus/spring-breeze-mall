@@ -200,7 +200,7 @@ const props = defineProps({
  * 楼层数据代理：画布是 v-for 渲染的，父级无法对别名做 v-model，
  * 这里取同一对象引用再编辑（数据仍写回页面模型，组件内不再给 prop 直接赋值）。
  */
-const data = computed(() => props.data as Record<string, any>);
+const data = computed(() => props.data as LooseRecord);
 
 const showModal = ref(false);
 /** 商品卡片 */

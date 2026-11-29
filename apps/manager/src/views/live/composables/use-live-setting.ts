@@ -1,8 +1,8 @@
 import { getSetting } from "@/api/index";
 
-/** @type {Record<string, any> | null} */
+/** @type {LooseRecord | null} */
 let cachedSetting: Record<string, unknown> | null = null;
-/** @type {Promise<Record<string, any> | null> | null} */
+/** @type {Promise<LooseRecord | null> | null} */
 let fetchingPromise: Promise<Record<string, unknown> | null> | null = null;
 
 /** 获取直播配置（带缓存） */

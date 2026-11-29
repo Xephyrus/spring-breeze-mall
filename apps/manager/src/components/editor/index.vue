@@ -58,7 +58,7 @@ const editorContent = computed(() => {
   return props.modelValue ?? props.value ?? "";
 });
 
-watch(editorContent, (val: any) => {
+watch(editorContent, (val: LooseValue) => {
   if (!hasChange.value && hasInit.value) {
     // 当内容有更改且编辑器已初始化时，更新编辑器的内容
     nextTick(() => {
@@ -68,7 +68,7 @@ watch(editorContent, (val: any) => {
   }
 });
 
-function emitContent(_content: any) {
+function emitContent(_content: LooseValue) {
   emit("update:modelValue", _content);
   emit("input", _content);
   if (props.imagePicker && _content) {
@@ -76,8 +76,8 @@ function emitContent(_content: any) {
   }
 }
 // 数据返回并给富文本框插入图片
-function insertImage(arr: any) {
-  arr.forEach((v: any) =>
+function insertImage(arr: LooseValue) {
+  arr.forEach((v: LooseValue) =>
     window.tinymce!.get(tinymceId)!.insertContent(`<img  src="${v}" >`)
   );
 }
@@ -89,7 +89,7 @@ function initTinymce() {
   window.tinymce!.init({
     selector: `#${tinymceId}`,
     convert_urls: false!,
-    init_instance_callback: (editor: any) => {
+    init_instance_callback: (editor: LooseValue) => {
       if (editorContent.value) {
         // 如果有初始值，则设置编辑器的内容为初始值
         nextTick(() => editor.setContent(editorContent.value));
@@ -102,9 +102,9 @@ function initTinymce() {
         emitContent(editor.getContent());
       });
     },
-    setup(editor: any) {
+    setup(editor: LooseValue) {
       // 监听全屏状态变化
-      editor.on("FullscreenStateChanged", (e: any) => {
+      editor.on("FullscreenStateChanged", (e: LooseValue) => {
         fullscreen.value = e.state;
       });
     },
@@ -117,7 +117,7 @@ function getEditor() {
   // 获取 tinymce 实例（原组件无此方法，为对齐 seller 版暴露能力而新增）
   return window.tinymce?.get(tinymceId);
 }
-function setContent(value: any) {
+function setContent(value: LooseValue) {
   // 设置编辑器的内容
   window.tinymce!.get(tinymceId)!.setContent(value);
 }

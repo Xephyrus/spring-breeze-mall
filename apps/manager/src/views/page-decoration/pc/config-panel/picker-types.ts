@@ -2,7 +2,7 @@
  * PC 装修器里「全局选择器」的回调签名。
  *
  * 这些选择器由 page-decoration/pc/index.vue 通过 provide 注入，
- * 面板只消费回调，所以把回调契约写在这里，避免各处 `inject<any>`。
+ * 面板只消费回调，所以把回调契约写在这里，避免各处 `inject<LooseValue>`。
  */
 
 /** 素材库选图：回调直接给图片地址 */

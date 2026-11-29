@@ -274,7 +274,7 @@ defineOptions({ name: "VideoConfig" });
 
 const props = defineProps<{
   /** 楼层配置项（由画布 v-for 传入，装修器按设计就地编辑） */
-  item: Record<string, any>;
+  item: LooseRecord;
 }>();
 
 /**

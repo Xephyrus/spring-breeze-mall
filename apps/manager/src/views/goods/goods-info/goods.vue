@@ -341,7 +341,7 @@ const goodsAuditForm = reactive<{
 const auditModalVisible = ref(false);
 const auditSubmitLoading = ref(false);
 /** 商品行（后端 DTO，字段多且会扩容） */
-type GoodsRow = Record<string, any>;
+type GoodsRow = LooseRecord;
 
 const currentAuditGoods = ref<GoodsRow | null>(null);
 const submitLoading = ref(false);

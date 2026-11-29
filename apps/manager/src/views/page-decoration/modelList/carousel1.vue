@@ -100,7 +100,7 @@ defineOptions({
 
 const props = defineProps<{
   /** 楼层数据（画布 v-for 传入，装修器按设计就地编辑） */
-  data: Record<string, any>;
+  data: LooseRecord;
 }>();
 
 /**

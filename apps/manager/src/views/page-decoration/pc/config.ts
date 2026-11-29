@@ -1281,9 +1281,9 @@ export const DEFAULT_ROW_STYLE = {
 
  */
 
-export function createRow(component: Record<string, any> | null = null) {
+export function createRow(component: LooseRecord | null = null) {
   const rowId = `row_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
-  const components: any[] = [];
+  const components: LooseArray = [];
   let rowHeight = "";
 
   if (component) {
@@ -1318,7 +1318,7 @@ export function createRow(component: Record<string, any> | null = null) {
 
  */
 
-export function createComponent(def: Record<string, any>) {
+export function createComponent(def: LooseRecord) {
 
   const cmpId = `cmp_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
 

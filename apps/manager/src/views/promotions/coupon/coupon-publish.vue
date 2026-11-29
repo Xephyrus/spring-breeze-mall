@@ -646,7 +646,7 @@ function getCoupon() {
   getPlatformCoupon(String(id.value ?? "")).then((res) => {
     // 详情接口返回「表单字段 + 适用范围 + 时间」等一批字段，比 CouponForm 宽，
     // 这里在**数据边界**保留宽类型，逐字段类型化意义不大（后端会扩容）。
-    const data = res.result as unknown as Record<string, any>;
+    const data = res.result as unknown as LooseRecord;
     if (!data) return;
     if (!data.promotionGoodsList) data.promotionGoodsList = [];
     rangeTimeType.value = data.rangeDayType === "DYNAMICTIME" ? 0 : 1;
