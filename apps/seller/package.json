@@ -16,7 +16,10 @@
     "preview": "vite preview",
     "lint": "eslint src --max-warnings 0",
     "lint:fix": "eslint src --fix",
-    "test": "node scripts/test-seller-navigation.mjs"
+    "test": "node scripts/test-seller-navigation.mjs",
+    "sync:tinymce": "node ../../packages/shared/scripts/sync-tinymce.mjs seller",
+    "predev": "node ../../packages/shared/scripts/sync-tinymce.mjs seller",
+    "prebuild": "node ../../packages/shared/scripts/sync-tinymce.mjs seller"
   },
   "dependencies": {
     "@amap/amap-jsapi-loader": "catalog:",

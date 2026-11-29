@@ -13,7 +13,10 @@
     "preview": "vite preview",
     "typecheck": "vue-tsc --noEmit -p tsconfig.app.json --pretty false",
     "lint": "eslint src --max-warnings 0",
-    "lint:report": "eslint src -f json -o lint-report.json"
+    "lint:report": "eslint src -f json -o lint-report.json",
+    "sync:tinymce": "node ../../packages/shared/scripts/sync-tinymce.mjs manager",
+    "predev": "node ../../packages/shared/scripts/sync-tinymce.mjs manager",
+    "prebuild": "node ../../packages/shared/scripts/sync-tinymce.mjs manager"
   },
   "engines": {
     "node": ">=24"

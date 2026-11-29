@@ -73,3 +73,7 @@ backend/*/data/
 # patch 生成/应用过程中的临时文件
 patches/.tmp-*.patch
 apps/uniapp/patches/.tmp-*.patch
+
+# TinyMCE 静态资源由 packages/shared/static/tinymce 同步生成（见 sync-tinymce.mjs）
+apps/manager/public/tinymce/
+apps/seller/public/tinymce/

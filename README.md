@@ -447,6 +447,7 @@ corepack pnpm ci:precheck      # 或 node scripts/check-case-sensitivity.mjs
 | 已下沉，不要再造副本 | `manager/src/libs/storage.ts`、`buyer/src/plugins/RegExp.ts` 已删除，统一走共享包 |
 | 只放「行为必须一致」的逻辑 | 带端差异（uni 的 `uni.getStorageSync`、buyer 的 cookie 域）的封装留在各自应用里 |
 | 子路径导入 | 正则用 `@spring-breeze/shared/regexp`，类型用 `@spring-breeze/shared/types` |
+| 第三方静态资源 | TinyMCE 只保留 `packages/shared/static/tinymce` 一份（154 个文件 / 7 MB，取 manager+seller 的并集），manager / seller 的 `public/tinymce` 是**生成物**（已 gitignore），由 `predev` / `prebuild` 调用 `scripts/sync-tinymce.mjs` 同步；手动同步用 `pnpm --filter @spring-breeze/manager sync:tinymce` |
 
 ---
 
