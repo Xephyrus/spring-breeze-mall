@@ -117,12 +117,6 @@
             <version>${lombok-version}</version>
             <scope>provided</scope>
         </dependency>
-        <!-- Jasypt加密 -->
-        <dependency>
-            <groupId>com.github.ulisesbocchio</groupId>
-            <artifactId>jasypt-spring-boot-starter</artifactId>
-            <version>${jasypt-version}</version>
-        </dependency>
         <!-- 阿里云OSS -->
         <dependency>
             <groupId>com.aliyun.oss</groupId>

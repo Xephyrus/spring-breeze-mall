@@ -16,7 +16,7 @@
 | commons-io | — | **2.18.0** | POI 5.4.0 要求；CVE-2024-47554 在 2.14.0 已修 |
 | commons-compress | — | **1.27.1** | poi-ooxml 5.4.0 要求；CVE-2024-25710 / 26308 在 1.26.0 已修 |
 | httpclient / httpmime | 4.5.6~4.5.13 | **4.5.14** | 两者统一版本，顺便消除依赖降级 |
-| jasypt-spring-boot-starter | 3.0.4 | **3.0.5** | Central 上最新（核心 org.jasypt:jasypt 仍是 1.9.3，见下） |
+| jasypt / jasypt-spring-boot | 3.0.4（核心 1.9.3） | **已整体移除** | 见「二、3」：配置里没有 `ENC(...)`、`JasyptUtil` 无引用 |
 | ini4j | 0.5.4 | **已排除** | 见「二、1」 |
 | fastjson（1.x） | 1.2.83 | **保留** | 见「二、2」 |
 
@@ -44,19 +44,25 @@
   我们只在支付宝 SDK 内部用到它——解析的是支付宝开放平台返回的响应（HTTPS + 签名校验），
   不把用户输入直接喂给 fastjson 1.x。
 - **处置**：保持现状 + 本文记录；业务代码统一用 `com.alibaba.fastjson2`（111 处引用）。
-  若支付宝 SDK 升版改用 fastjson2，即可彻底移除。
+  已核实：最新版 `alipay-sdk-java 4.40.272.ALL` 的 POM **仍然依赖 fastjson 1.x**，
+  所以「升 SDK」并不能消掉这条公告；要彻底移除，只能等支付宝官方切换到 fastjson2 或自家 JSON 实现。
 - **可选加固**：启动时 `ParserConfig.getGlobalInstance().setSafeMode(true)`。
   但这会影响 SDK 内部对 `autoType` 的依赖，属于「未验证的运行时风险」，暂不默认开启。
 
-### 3. jasypt 1.9.3（经 jasypt-spring-boot 3.0.5 引入）—— 保留
+### 3. jasypt 1.9.3 —— **已整体移除**（公告消失）
 
-- **来源**：`jasypt-spring-boot-starter`，用于解密配置里的 `ENC(...)`；`JasyptUtil` 也直接用它的 PBE 实现。
-- **状态**：`org.jasypt:jasypt` 最新就是 1.9.3，上游无修复版本（starter 已升到 3.0.5）。
-- **已做的加固**：`JasyptUtil` 显式配置了
-  `RandomSaltGenerator` + `RandomIvGenerator`（避免固定盐/固定 IV 这类典型弱点），
-  加密口令来自环境变量（`jasypt.encryptor.password`），仓库里不放明文与密钥。
-- **处置**：保留；发布时用环境变量注入口令。若要彻底消除依赖，需把 `ENC(...)` 换成
-  K8s Secret / 配置中心下发的明文（属于部署方式改造，不在本轮范围）。
+- **来源**：`jasypt-spring-boot-starter`，用于解密配置里的 `ENC(...)`；
+  `cn.lili.common.utils.JasyptUtil` 也直接用它的 PBE 实现。
+- **核查结论**：全仓 **没有任何 `ENC(...)` 密文**（配置里的密钥一直是明文/环境变量），
+  且 `JasyptUtil` **没有任何引用**（只有一个带 `log.debug` 的 `main()`）——
+  这个依赖纯属历史遗留，属于「装了一个没用过的安全组件」。
+- **处置**：
+  1. 删除 `JasyptUtil.java`；
+  2. 移除 `jasypt-spring-boot-starter` 依赖与 `jasypt-version` 属性；
+  3. 清掉 4 份 yml 里的 `jasypt.encryptor.password` 配置块（含两个测试资源）。
+- **结果**：`org.jasypt:jasypt 1.9.3` 不再出现在依赖树，公告消除。
+- **后续**：如果以后要加密配置，建议直接用 K8s Secret / 配置中心下发明文，
+  或改用 Spring Boot 自带的 `spring.config.import` + 外部密钥管理，不要再引入 jasypt。
 
 ### 4. Jackson 2.x（2.21.4）与 Jackson 3.x（tools.jackson 3.1.4）—— 保留
 

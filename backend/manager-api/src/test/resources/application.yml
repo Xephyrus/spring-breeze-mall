@@ -111,11 +111,6 @@ logging:
       max-history: 7
       max-file-size: 5MB
 
-# 加密参数
-jasypt:
-  encryptor:
-    password: lili
-
 
 lili:
 
