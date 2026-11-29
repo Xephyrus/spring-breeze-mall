@@ -97,7 +97,9 @@ declare global {
    * 不是全局接口 —— 必须按命名空间合并，否则不会生效。
    */
   namespace Page {
-    interface PageInstance<D extends AnyObject = any, T extends AnyObject = any> {
+    // 与 @dcloudio/types 里的 Page.PageInstance 做声明合并，类型参数必须与上游一致（即使本文件没用到）
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars, no-unused-vars
+  interface PageInstance<D extends AnyObject = any, T extends AnyObject = any> {
       __page__?: { fullPath?: string; options?: Record<string, any> }
       [key: string]: any
     }

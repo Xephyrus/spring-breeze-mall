@@ -128,11 +128,16 @@ function init() {
  * @param {string} type = [single|array] - 单个元素获取多个元素 默认是单个元素
  * @param {Function} callback - 回调函数
  */
-function getElement(elm: string, type: string = 'single', callback: Function) {
-	uni
-		.createSelectorQuery()
-		.in(instance?.proxy)
-		[type === 'array' ? 'selectAll' : 'select'](elm)
+function getElement(
+	elm: string,
+	type: string = 'single',
+	callback: (rect: { top: number; left: number; width: number; height: number }) => void
+) {
+	const query = uni.createSelectorQuery().in(instance?.proxy)
+	// 原来写成 `[type === 'array' ? 'selectAll' : 'select'](elm)` —— 行首是 `[`，
+	// 上一行末尾又是 `)`，ASI 会把它解析成下标访问，既难读也触发 no-unexpected-multiline
+	const target = type === 'array' ? query.selectAll(elm) : query.select(elm)
+	target
 		.boundingClientRect()
 		.exec((data: any) => {
 			callback(data[0])

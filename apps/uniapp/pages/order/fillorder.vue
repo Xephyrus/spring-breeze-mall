@@ -751,11 +751,14 @@ function createTradeFun() {
       }
     }
 
+    // 条件编译：三个平台的赋值互斥，构建期只会保留一条
     let client
     // #ifdef H5
+    // eslint-disable-next-line no-useless-assignment
     client = 'H5'
     // #endif
     // #ifdef MP-WEIXIN
+    // eslint-disable-next-line no-useless-assignment
     client = 'WECHAT_MP'
     // #endif
     // #ifdef APP-PLUS

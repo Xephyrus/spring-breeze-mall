@@ -49,7 +49,6 @@ export function checkBankno(bankno) {
   let sumOuShu = 0; //偶数位数组之和
   let sumJiShuChild1 = 0; //奇数位*2 >9 的分割之后的数组个位数之和
   let sumJiShuChild2 = 0; //奇数位*2 >9 的分割之后的数组十位数之和
-  let sumTotal = 0;
   for (let m = 0; m < arrJiShu.length; m++) {
     sumJiShu = sumJiShu + parseInt(arrJiShu[m]);
   }
@@ -61,7 +60,7 @@ export function checkBankno(bankno) {
     sumJiShuChild2 = sumJiShuChild2 + parseInt(jishu_child2[p]);
   }
   //计算总和
-  sumTotal =
+  const sumTotal =
     parseInt(String(sumJiShu), 10) +
     parseInt(String(sumOuShu), 10) +
     parseInt(String(sumJiShuChild1), 10) +

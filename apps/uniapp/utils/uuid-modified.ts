@@ -1,5 +1,7 @@
 // @ts-nocheck
-/* eslint-disable no-var -- vendored 的第三方 uuid 实现，保留上游 var 声明以便与上游 diff；语义已在调用方覆盖 */
+/* eslint-disable no-var, no-unused-vars, no-useless-assignment, no-unassigned-vars */
+// 上面豁免的是 vendored 的第三方 uuid 实现（UMD）：保留上游声明与写法以便与上游 diff，
+// 未使用的内部变量（_previousRoot 等）是上游为 Node 分支预留的，语义由调用方覆盖。
 /**
  * 第三方 uuid 实现的定制版（vendored），保留原样以便与上游 diff。
  *
@@ -15,7 +17,7 @@
 //     Copyright (c) 2010-2012 Robert Kieffer
 //     MIT License - http://opensource.org/licenses/mit-license.php
 
-/*global window, require, define */
+/*global window */
 var uuid = (function(_window) {
   'use strict';
 

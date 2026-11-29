@@ -65,9 +65,18 @@ assert.deepEqual(actions.pop(),['navigateTo',expectedOther.afterSale]);
 assert.equal(navigatePaymentPromotion({targetType:'EXTERNAL',targetId:'https://evil.example'}),false);
 assert.equal(actions.length,0);
 
-// 执行楼层原调用入口，确认公共内部导航、旧营销链接及自定义链接行为仍可用。
-let floorSource=readFileSync(new URL('../pages/tabbar/home/template/tpl.ts',import.meta.url),'utf8').split('import config from')[0]
-  .replace(/^import .*\r?\n/,'').replace('export function modelNavigateTo','function modelNavigateTo');
+  // 执行楼层原调用入口，确认公共内部导航、旧营销链接及自定义链接行为仍可用。
+  // 只截取 modelNavigateTo 这一个函数（按大括号配平），避免把文件里其它 export 一起 eval。
+  const tplSource = readFileSync(new URL('../pages/tabbar/home/template/tpl.ts', import.meta.url), 'utf8');
+  const fnStart = tplSource.indexOf('export function modelNavigateTo');
+  if (fnStart < 0) throw new Error('tpl.ts 里找不到 modelNavigateTo');
+  let depth = 0, fnEnd = -1;
+  for (let i = tplSource.indexOf('{', fnStart); i < tplSource.length; i++) {
+    if (tplSource[i] === '{') depth++;
+    else if (tplSource[i] === '}') { depth--; if (depth === 0) { fnEnd = i + 1; break; } }
+  }
+  if (fnEnd < 0) throw new Error('modelNavigateTo 大括号不配平');
+  let floorSource = tplSource.slice(fnStart, fnEnd).replace('export function modelNavigateTo', 'function modelNavigateTo');
 const platform=[true];floorSource=floorSource.split('\n').filter(line=>{const match=line.match(/\/\/\s*#(ifdef|ifndef)\s+([\w-]+)/);if(match){platform.push(platform.at(-1)&&(match[1]==='ifdef'?match[2]==='H5':match[2]!=='H5'));return false;}if(/\/\/\s*#endif/.test(line)){platform.pop();return false;}return platform.at(-1);}).join('\n');
 const fakeWindow={location:{href:''}};
 const modelNavigateTo=vm.runInNewContext(floorSource+'\nmodelNavigateTo',{navigateDecorateLink,uni:globalThis.uni,window:fakeWindow});

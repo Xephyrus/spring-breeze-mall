@@ -465,6 +465,8 @@ export function navigateToLogin(type: "navigateTo" | "redirectTo" = "navigateTo"
    * 微信小程序跳转到微信小程序登录页面
    * H5/App 跳转到普通登录页面
    */
+  // 条件编译：每个平台只保留一条赋值，ESLint 看到的连续赋值其实是互斥分支
+  // eslint-disable-next-line no-useless-assignment
   let url = "/pages/passport/login";
   // #ifdef MP-WEIXIN
   url = "/pages/passport/wechatMPLogin";

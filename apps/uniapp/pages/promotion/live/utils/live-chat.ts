@@ -223,8 +223,9 @@ export class LiveChatService {
   }
 
   formatReceivedMessage(message) {
-    let messageText = "";
-    let username = "";
+    // messageText / username 在下面所有分支都会被赋值，无需初值
+    let messageText;
+    let username;
     let isSystem = false;
 
     if (message.from === "@TIM#SYSTEM") {

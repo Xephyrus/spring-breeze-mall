@@ -228,17 +228,11 @@ const closeMask = () => {
 const handleClickSpec = (val: any, index: number, specValue: any) => {
 	currentSelected.value[index] = specValue.value
 	const selectedSkuId = props.goodsSpec.find((i: any) => {
-		let matched = true
 		const specValues = i.specValues.filter((j: any) => j.specName !== 'images')
-		for (let n = 0; n < specValues.length; n++) {
-			if (specValues[n].specValue !== currentSelected.value[n]) {
-				matched = false
-				return
-			}
-		}
-		if (matched) {
-			return i
-		}
+		// 每个规格项都选中了当前值才算匹配（原写法用 matched 标志 + 提前 return，等价）
+		return specValues.every(
+			(specValue: any, n: number) => specValue.specValue === currentSelected.value[n]
+		)
 	})
 	if (selectedSkuId?.skuId) {
 		currentSelected.value[index] = specValue.value

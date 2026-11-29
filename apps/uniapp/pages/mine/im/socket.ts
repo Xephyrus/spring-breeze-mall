@@ -146,14 +146,12 @@ class socketIO {
    * @param {string} type 区分 弹窗 openposition 分为跟随和我的
    */
   arrayFilter (array, type = 'normal', signalId = 0) {
-    let arr1 = []
-    let arr2 = []
+    let arr1 = array.filter(v => v.flwsig == true)
+    const arr2 = array.filter(v => v.flwsig == false)
     const obj = {
       arr1: [],
       arr2: []
     }
-    arr1 = array.filter(v => v.flwsig == true)
-    arr2 = array.filter(v => v.flwsig == false)
     if (type == 'normal') {
       if (signalId) {
         arr1 = array.filter(v => v.flwsig == true && v.sigtraderid == signalId)

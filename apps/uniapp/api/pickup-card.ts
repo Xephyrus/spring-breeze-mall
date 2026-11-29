@@ -11,11 +11,15 @@ import { http, Method } from '@/utils/request'
  * @returns {object} 带客户端来源的请求副本
  */
 function withClient(data) {
+  // 条件编译：四个平台的赋值互斥，构建期只会保留一条
+  // eslint-disable-next-line no-useless-assignment
   let client = 'UNKNOWN'
   // #ifdef H5
+  // eslint-disable-next-line no-useless-assignment
   client = 'H5'
   // #endif
   // #ifdef MP-WEIXIN
+  // eslint-disable-next-line no-useless-assignment
   client = 'WECHAT_MP'
   // #endif
   // #ifdef APP-PLUS
