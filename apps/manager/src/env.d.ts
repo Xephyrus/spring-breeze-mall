@@ -65,7 +65,7 @@ declare module "vue-qr" {
 declare module "dplayer";
 declare module "hls";
 declare module "hls.js";
-declare module "sockjs-client";
+// sockjs-client 依赖已移除（代码里从未使用，只有这条声明）
 declare module "@amap/amap-jsapi-loader";
 
 export {};

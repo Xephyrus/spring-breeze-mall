@@ -250,6 +250,53 @@ cd backend
 | 菜单 `front_route` | 视图文件路径，kebab-case（`member/list/index`） |
 | 类型 | 严格模式；api 返回类型见 `apps/manager/VO-CONTRACTS.md` |
 | Lint | 告警数只减不增（`package.json` 里的 `--max-warnings`） |
+| 依赖版本 | **多端共用的包一律写 `catalog:`**，版本只在 `pnpm-workspace.yaml` 维护一处 |
+
+### 依赖版本：只用 catalog，别在各应用里写死
+
+pnpm workspace 的 `catalog` 是**唯一版本源**（`pnpm-workspace.yaml` 的 `catalog:` 段）。
+四个 web 应用（manager / seller / im / buyer）共用同一批基础库，写死版本会立刻产生
+「同一个包装两份」——踩过一次：`buyer` 把 `element-plus` 写成 `^2.14.1`，其余写 `catalog:`
+（2.14.8），结果 `node_modules` 里装了两份 **83.7 MB**。
+
+**新增共享依赖的正确做法：**
+
+1. 在 `pnpm-workspace.yaml` 的 `catalog:` 里加一行（版本）；
+2. 各应用 `package.json` 写 `"包名": "catalog:"`；
+3. `pnpm install`（lockfile 会同步）。
+
+**只有单端用**的包（如 manager 的 `vue-i18n`、im 的 `vue-prism-editor`）直接写版本即可。
+
+**版本一致性自查：**
+
+```bash
+pnpm why <包名>          # 期望 "Found 1 version"
+ls node_modules/.pnpm | grep '^<包名>@'   # 期望只有一行
+```
+
+**清理未使用依赖前先确认真没用到**（这三种写法都要查）：
+
+```bash
+# 静态导入
+grep -rn "from ['\"]包名" apps/*/src
+# 动态导入
+grep -rn "import(['\"]包名" apps/*/src
+# 仅类型/声明引用
+grep -rn "declare module ['\"]包名" apps/*/src
+```
+
+> 试过被 grep 骗的坑：`xss` 在 manager 里 14 处命中全是 `xss_sanitization` 字段名、
+> `swiper` 在 seller 里 9 处命中全是 `.swiper` 这个 CSS 类名 —— 都不是真的依赖引用。
+
+**注意 pnpm 的「幽灵依赖」**：`shamefullyHoist: true` 让未声明的包也能被解析。
+删掉某个依赖后，曾经靠它被提升上来的包会消失，暴露别人的未声明依赖。真实例子：
+清掉 `patch-package` 后 `im` 构建报 `Cannot find module 'fast-glob'` ——
+`vite-plugin-svg-icons@2.0.1` 用了 `fast-glob` 却没声明，最后把 `fast-glob` 显式加进 `im`
+的 `devDependencies` 才修复。**删依赖后一定要跑一遍四个应用的 `build`。**
+
+**overrides 只用来解冲突**（`pnpm-workspace.yaml` 的 `overrides:`），不要用它强行统一业务库；
+当前只 override 了 `minimatch`、`webpack` 等工具链包。
+
 
 ### Windows 文件系统大小写不敏感 —— 三个必知的坑
 

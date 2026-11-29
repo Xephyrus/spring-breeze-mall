@@ -20,10 +20,10 @@
     "element-plus": "catalog:",
     "js-audio-recorder": "^1.0.6",
     "js-base64": "^2.5.1",
-    "nprogress": "^0.2.0",
+    "nprogress": "catalog:",
     "pinia": "catalog:",
     "prismjs": "^1.29.0",
-    "qs": "^6.9.4",
+    "qs": "catalog:",
     "vue": "catalog:",
     "vue-cropper": "^1.1.1",
     "vue-prism-editor": "2.0.0-alpha.2",
@@ -41,8 +41,9 @@
     "vite-plugin-svg-icons": "^2.0.1",
     "typescript": "catalog:",
     "vue-tsc": "catalog:",
-    "unplugin-vue-components": "0.27.5",
+    "unplugin-vue-components": "catalog:",
     "typescript-eslint": "^8.46.4",
-    "vue-eslint-parser": "^10"
+    "vue-eslint-parser": "^10",
+    "fast-glob": "^3.3.3"
   }
 }

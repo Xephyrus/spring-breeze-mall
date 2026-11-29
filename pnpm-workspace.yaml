@@ -23,6 +23,14 @@ catalog:
   '@vitejs/plugin-vue': ^6.0.11
   vue-tsc: ^3.3.14
   vite-plugin-compression: ^0.5.1
+  # 多端共用、版本已一致但原先各自硬编码的包，收进 catalog 防止漂移
+  nprogress: ^0.2.0
+  vue-qr: ^5.0.3
+  vuedraggable: ^4.1.0
+  dplayer: ^1.27.1
+  qs: ^6.9.4
+  # 原先 manager 用 32.x、seller/im 用 0.27.5，统一后少两份副本（含它们带的 @vueuse 14.x）
+  unplugin-vue-components: ^32.1.0
 
 overrides:
   # vue-tsc / @vue/language-core need minimatch 9; Vue CLI apps remain compatible
