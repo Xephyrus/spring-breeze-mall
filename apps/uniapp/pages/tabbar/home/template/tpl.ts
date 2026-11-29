@@ -36,7 +36,7 @@ import config from "@/config/config";
 
 async function scan() {
   // #ifdef APP-PLUS
-  let isIos = plus.os.name == "iOS";
+  const isIos = plus.os.name == "iOS";
   // 判断是否是Ios
   if (isIos) {
     const iosFirstCamera = uni.getStorageSync("iosFirstCamera"); //是不是第一次开启相机
@@ -89,7 +89,7 @@ function tipsGetSettings() {
 function seacnCode() {
   uni.scanCode({
     success: function (res) {
-      let path = encodeURIComponent(res.result);
+      const path = encodeURIComponent(res.result);
 
       // WX_CODE 为小程序码
       if (res.scanType == "WX_CODE") {

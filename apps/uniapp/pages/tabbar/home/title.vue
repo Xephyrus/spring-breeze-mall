@@ -145,7 +145,7 @@
 				}
 				res.data.result.records.forEach((item: any) => {
 					lists.value.push(item)
-					let obj: Record<string, any> = {}
+					const obj: Record<string, any> = {}
 					lists.value = lists.value.reduce(
 						(cur: any[], next: any) => {
 							// 对象去重

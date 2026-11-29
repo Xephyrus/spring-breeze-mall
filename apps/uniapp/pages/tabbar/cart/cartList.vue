@@ -252,7 +252,7 @@ function getSkuThumbnail(url: any) {
  */
 function getCountDownTime(val: any) {
   if (val.promotionMap) {
-    let key = Object.keys(val.promotionMap).find((child: string) => {
+    const key = Object.keys(val.promotionMap).find((child: string) => {
       return child.split("-")[0] == 'SECKILL'
     })
     return val.promotionMap[key].endTime / 1000 - (new Date().getTime() / 1000)
@@ -542,7 +542,7 @@ function getCardData() {
           cartDetail.value = result.data.result
           let checkOuted = true
           for (let i = 0; i < cartDetail.value.cartList.length; i++) {
-            let item = cartDetail.value.cartList[i]
+            const item = cartDetail.value.cartList[i]
             item.checked = item.checked == 1
             if (!item.checked) {
               checkOuted = false

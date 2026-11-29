@@ -227,9 +227,9 @@ const closeMask = () => {
 /**点击规格 */
 const handleClickSpec = (val: any, index: number, specValue: any) => {
 	currentSelected.value[index] = specValue.value
-	let selectedSkuId = props.goodsSpec.find((i: any) => {
+	const selectedSkuId = props.goodsSpec.find((i: any) => {
 		let matched = true
-		let specValues = i.specValues.filter((j: any) => j.specName !== 'images')
+		const specValues = i.specValues.filter((j: any) => j.specName !== 'images')
 		for (let n = 0; n < specValues.length; n++) {
 			if (specValues[n].specValue !== currentSelected.value[n]) {
 				matched = false
@@ -361,17 +361,17 @@ const formatSku = (list: any[]) => {
 	selectName.value = ''
 	selectSkuList.value = ''
 	// 格式化数据
-	let arr: any[] = [{}]
+	const arr: any[] = [{}]
 
 	if (!Array.isArray(list)) {
 		return false
 	}
 	list.forEach((_item, _index) => {
-		let item = list[_index]
+		const item = list[_index]
 		const specValues = Array.isArray(item.specValues) ? item.specValues : []
 		specValues.forEach((spec: any, specIndex: number) => {
-			let name = spec.specName
-		let values = {
+			const name = spec.specName
+		const values = {
 			value: spec.specValue,
 			quantity: item.quantity,
 			skuId: item.skuId
@@ -391,7 +391,7 @@ const formatSku = (list: any[]) => {
 				arrItem.values.push(values)
 			}
 
-			let keys = arr.map(key => {
+			const keys = arr.map(key => {
 				return key.name
 			})
 			if (!keys.includes(name)) {

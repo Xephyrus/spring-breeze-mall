@@ -17,7 +17,7 @@ export function useGoodsListCommon() {
       return str
     } else {
       let unicodes = ''
-      for (let i of Array.from(keyword)) {
+      for (const i of Array.from(keyword)) {
         unicodes += unicode(i) + "|"
       }
       const rule = '(' + unicodes + ')'
@@ -58,7 +58,7 @@ export function useGoodsListCommon() {
    */
   const getPromotion = (item: any) => {
     if (item.promotionMap) {
-      let array: string[] = []
+      const array: string[] = []
       Object.keys(item.promotionMap).forEach((child) => {
         if (!array.includes(child.split("-")[0])) {
           array.push(child.split("-")[0])

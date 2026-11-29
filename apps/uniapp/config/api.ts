@@ -43,7 +43,7 @@ const prod = {
  * 不再按平台强制生产：项目还没有生产环境，App 真机开发期也走本地
  * （配合把 `DEV_HOST` 改成局域网 IP）。
  */
-let api = process.env.NODE_ENV === "development" ? dev : prod;
+const api = process.env.NODE_ENV === "development" ? dev : prod;
 
 const buyerHost = api.buyer;
 const storeHost = api.store;

@@ -4,14 +4,14 @@
  * @return Object {id:12345,a:b}
  */
 function urlParse(url) {
-  let obj = {};
-  let reg = /[?&][^?&]+=[^?&]+/g;
-  let arr = url.match(reg);
+  const obj = {};
+  const reg = /[?&][^?&]+=[^?&]+/g;
+  const arr = url.match(reg);
   if (arr) {
     arr.forEach(item => {
-      let tempArr = item.substring(1).split("=");
-      let key = decodeURIComponent(tempArr[0]);
-      let val = decodeURIComponent(tempArr.splice(1).join("="));
+      const tempArr = item.substring(1).split("=");
+      const key = decodeURIComponent(tempArr[0]);
+      const val = decodeURIComponent(tempArr.splice(1).join("="));
       obj[key] = val;
     });
   }
@@ -27,9 +27,9 @@ const getNetworkType = () => {
           duration: 2000,
           icon: "none"
         });
-        let pages = getCurrentPages();
+        const pages = getCurrentPages();
         if (pages.length) {
-          let route = pages[pages.length - 1].route;
+          const route = pages[pages.length - 1].route;
           if (route !== "pages/empty/empty") {
             uni.navigateTo({
               url: `/pages/empty/empty?type=wifi`

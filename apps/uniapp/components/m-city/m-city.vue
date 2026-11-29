@@ -135,7 +135,7 @@ const hide = () => {
  * tab切换
  */
 const changeTab = (e: number) => {
-  let index = e
+  const index = e
   setScroll(index)
   //延迟300ms,等待swiper动画结束再修改tabbar
   tabCurrentIndex.value = index
@@ -149,7 +149,7 @@ const changeTab = (e: number) => {
  */
 const getElSize = (id: string): Promise<any> => {
   return new Promise((res) => {
-    let el = uni
+    const el = uni
       .createSelectorQuery()
       .in(instance!.proxy)
       .select("#" + id)
@@ -183,7 +183,7 @@ const changCity = async (index: number, item: any) => {
         mask: true
       })
       try {
-        let data = await getRegionsById(item.id)
+        const data = await getRegionsById(item.id)
         hideLoading()
         // 当前选项级为最后一级时回调，将选中的数据返回
         if (data.data.result.length == 0) {
@@ -219,7 +219,7 @@ const setScroll = async (index: number) => {
   let width = 0
   let nowWidth = 0
   for (let i = 0; i <= index; i++) {
-    let result = await getElSize("tab" + i)
+    const result = await getElSize("tab" + i)
     width += result.width
     if (i === index) {
       nowWidth = result.width

@@ -154,7 +154,7 @@ function search() {
  * 加载图片
  */
 async function loadData() {
-  let list = await getCategoryList(0)
+  const list = await getCategoryList(0)
   tabList.value = list.data.result
   if (tabList.value && tabList.value.length) {
     currentId.value = tabList.value[0].id

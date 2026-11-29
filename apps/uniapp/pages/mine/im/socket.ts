@@ -49,7 +49,7 @@ class socketIO {
       // 注：只有连接正常打开中 ，才能正常收到消息
       this.socketTask.onMessage((e) => {
         // 字符串转json
-        let res = JSON.parse(e.data);
+        const res = JSON.parse(e.data);
         console.log("res---------->", res) // 这里 查看 推送过来的消息
         if (res.data) {
           uni.$emit('getPositonsOrder', res);
@@ -148,7 +148,7 @@ class socketIO {
   arrayFilter (array, type = 'normal', signalId = 0) {
     let arr1 = []
     let arr2 = []
-    let obj = {
+    const obj = {
       arr1: [],
       arr2: []
     }

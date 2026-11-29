@@ -47,7 +47,7 @@ const openApp = () => {
   if (location.href) {
     src = location.href.split("/pages")[1];
   }
-  let t = `${config.schemeLink}pages${src}`
+  const t = `${config.schemeLink}pages${src}`
 
   try {
     var e = navigator.userAgent.toLowerCase(),

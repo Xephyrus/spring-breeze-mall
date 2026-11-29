@@ -68,8 +68,8 @@ export const getServerNo = function (callback) {
 
   getAppVersion(type).then((res) => {
     if (res.data.success && res.data.result && res.data.result.downloadUrl) {
-      let response = res.data.result;
-      let result = {};
+      const response = res.data.result;
+      const result = {};
       result.versionCode = response.version;
       result.versionName = response.versionName;
       result.versionInfo = response.content || "暂无";
@@ -81,7 +81,7 @@ export const getServerNo = function (callback) {
 };
 // 从服务器下载应用资源包（wgt文件）
 export const getDownload = function (data) {
-  let popupData = {
+  const popupData = {
     progress: true,
     buttonNum: 2,
   };
@@ -182,22 +182,22 @@ export const getDownload = function (data) {
 };
 // 文字换行
 function drawtext(text, maxWidth) {
-  let textArr = text.split("");
-  let len = textArr.length;
+  const textArr = text.split("");
+  const len = textArr.length;
 
   // 上个节点
   let previousNode = 0;
   // 记录节点宽度
   let nodeWidth = 0;
   // 文本换行数组
-  let rowText = [];
+  const rowText = [];
 
   // 如果是字母，侧保存长度
   let letterWidth = 0;
   // 汉字宽度
-  let chineseWidth = 14;
+  const chineseWidth = 14;
   // otherFont宽度
-  let otherWidth = 7;
+  const otherWidth = 7;
   for (let i = 0; i < len; i++) {
     if (/[\u4e00-\u9fa5]|[\uFE30-\uFFA0]/g.test(textArr[i])) {
       if (letterWidth > 0) {
@@ -279,7 +279,7 @@ function drawtext(text, maxWidth) {
 // 是否更新弹窗
 function updatePopup(data, callback) {
   // 弹窗遮罩层
-  let maskLayer = new plus.nativeObj.View("maskLayer", {
+  const maskLayer = new plus.nativeObj.View("maskLayer", {
     //先创建遮罩层
     top: "0px",
     left: "0px",
@@ -287,7 +287,7 @@ function updatePopup(data, callback) {
     width: "100%",
     backgroundColor: "rgba(0,0,0,0.5)",
   });
-  let downloadUrl = data.downloadUrl;
+  const downloadUrl = data.downloadUrl;
   // 以下为计算菜单的nview绘制布局，为固定算法，使用者无关关心
   const screenWidth = plus.screen.resolutionWidth;
   const screenHeight = plus.screen.resolutionHeight;
@@ -302,7 +302,7 @@ function updatePopup(data, callback) {
 
   // 弹窗容器高度
   let popupViewHeight = 400;
-  let popupViewContentList = [
+  const popupViewContentList = [
     {
       src: $iconUrl,
       id: "logo",
@@ -388,7 +388,7 @@ function updatePopup(data, callback) {
     }
   });
   // 弹窗内容
-  let popupView = new plus.nativeObj.View("popupView", {
+  const popupView = new plus.nativeObj.View("popupView", {
     //创建底部图标菜单
     tag: "rect",
     top: (screenHeight - popupViewHeight) / 2 + "px",
@@ -471,9 +471,9 @@ function updatePopup(data, callback) {
   });
   popupView.draw(popupViewContentList);
   popupView.addEventListener("click", function (e) {
-    let maxTop = popupViewHeight - viewContentPadding;
-    let maxLeft = popupViewWidth - viewContentPadding;
-    let buttonWidth = (viewContentWidth - viewContentPadding) / 2;
+    const maxTop = popupViewHeight - viewContentPadding;
+    const maxLeft = popupViewWidth - viewContentPadding;
+    const buttonWidth = (viewContentWidth - viewContentPadding) / 2;
     if (e.clientY > maxTop - 30 && e.clientY < maxTop) {
       // 暂不升级
       if (
@@ -533,8 +533,8 @@ function downloadPopupDrawing(data) {
   const viewContentWidth = popupViewWidth - viewContentPadding * 2;
   // 弹窗容器高度
   let popupViewHeight = viewContentPadding * 3 + 60;
-  let progressTip = data.progressTip || "准备下载...";
-  let contentText = data.contentText || "正在为您更新，请耐心等待";
+  const progressTip = data.progressTip || "准备下载...";
+  const contentText = data.contentText || "正在为您更新，请耐心等待";
   let elementList = [
     {
       tag: "rect", //背景色
@@ -721,7 +721,7 @@ function downloadPopupDrawing(data) {
 // 文件下载的弹窗
 function downloadPopup(data, callback, cancelCallback, rebootCallback) {
   // 弹窗遮罩层
-  let maskLayer = new plus.nativeObj.View("maskLayer", {
+  const maskLayer = new plus.nativeObj.View("maskLayer", {
     //先创建遮罩层
     top: "0px",
     left: "0px",
@@ -731,7 +731,7 @@ function downloadPopup(data, callback, cancelCallback, rebootCallback) {
   });
   let popupViewData = downloadPopupDrawing(data);
   // 弹窗内容
-  let popupView = new plus.nativeObj.View("popupView", {
+  const popupView = new plus.nativeObj.View("popupView", {
     //创建底部图标菜单
     tag: "rect",
     top:
@@ -744,15 +744,15 @@ function downloadPopup(data, callback, cancelCallback, rebootCallback) {
   let progressTip = 0;
   let contentText = 0;
   let buttonNum = 2;
-  let forceUpdate = data.forceUpdate;
+  const forceUpdate = data.forceUpdate;
   if (data.buttonNum >= 0) {
     buttonNum = data.buttonNum;
   }
   popupView.draw(popupViewData.elementList);
   popupView.addEventListener("click", function (e) {
-    let maxTop =
+    const maxTop =
       popupViewData.popupViewHeight - popupViewData.viewContentPadding;
-    let maxLeft =
+    const maxLeft =
       popupViewData.popupViewWidth - popupViewData.viewContentPadding;
     if (e.clientY > maxTop - 40 && e.clientY < maxTop) {
       if (buttonNum == 1) {
@@ -766,7 +766,7 @@ function downloadPopup(data, callback, cancelCallback, rebootCallback) {
         }
       } else if (buttonNum == 2) {
         // 双按钮
-        let buttonWidth =
+        const buttonWidth =
           (popupViewData.viewContentWidth - popupViewData.viewContentPadding) /
           2;
         if (
@@ -856,7 +856,7 @@ function downloadPopup(data, callback, cancelCallback, rebootCallback) {
             res
           )
         );
-        let newElement = [];
+        const newElement = [];
         popupViewData.elementList.map((item, index) => {
           let have = false;
           progressElement.forEach((childItem, childIndex) => {

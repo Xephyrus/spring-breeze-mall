@@ -393,7 +393,7 @@ const isAppointmentGoodsType = computed(() => isAppointmentGoods(goodsDetail.val
 // watch
 watch(isGroup, (val) => {
   if (val) {
-    let timer = setInterval(() => {
+    const timer = setInterval(() => {
       if (popupGoodsRef.value) {
         (popupGoodsRef.value as any).buyType = "PINTUAN"
       }
@@ -422,7 +422,7 @@ onShow(async () => {
   if (routerVal.value.scene) {
     const res = await getMpScene(routerVal.value.scene)
     if (res.data.success) {
-      let data = res.data.result.split(",")
+      const data = res.data.result.split(",")
       init(data[0], data[1], data[2], data[3] || '')
     }
   } else {
@@ -461,7 +461,7 @@ async function init(id: any, goodsId: any, distributionId = "", shareId = "") {
   isGroup.value = false
   productId.value = id
 
-  let response = await getGoods(id || 'undefined', goodsId)
+  const response = await getGoods(id || 'undefined', goodsId)
 
   if (!response?.data?.success) {
     if (response?.data?.code == 11001) {
@@ -534,7 +534,7 @@ async function init(id: any, goodsId: any, distributionId = "", shareId = "") {
 }
 
 async function getIMDetailMethods() {
-  let res = await getIMDetail()
+  const res = await getIMDetail()
   if (res.data.success) {
     IMLink.value = res.data.result
   }
@@ -558,7 +558,7 @@ function toAssembleBuyNow(order: any) {
 }
 
 function reluchToCart() {
-  let obj = {
+  const obj = {
     from: "product",
     id: productId.value,
   }

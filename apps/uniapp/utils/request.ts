@@ -64,7 +64,7 @@ function cleanStorage() {
 }
 
 // 运行时就是 lib/request 的实例；interceptors 未在类里声明，用 TypedRequest 补类型
-let http = new Request() as unknown as TypedRequest;
+const http = new Request() as unknown as TypedRequest;
 
 
 /**
@@ -161,7 +161,7 @@ http.interceptors.response.use(
 		try {
 			hideLoading();
 		} catch (e) { }
-		let token = storage.getAccessToken();
+		const token = storage.getAccessToken();
 		if (
 			(token && response.statusCode === 403) ||
 			response.data.status === 403
@@ -170,11 +170,11 @@ http.interceptors.response.use(
 				console.log('旧token', token)
 				isRefreshing = true;
 				storage.setAccessToken('')
-				let oldRefreshToken = storage.getRefreshToken();
+				const oldRefreshToken = storage.getRefreshToken();
 				//调用刷新token的接口
 				return refreshTokenFn(oldRefreshToken)
 					.then((res) => {
-						let {
+						const {
 							accessToken,
 							refreshToken
 						} = res.data.result;

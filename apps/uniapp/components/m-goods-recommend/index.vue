@@ -34,7 +34,7 @@ onMounted(() => {
  * 初始化商品
  */
 const initGoods = async () => {
-	let submit = JSON.parse(
+	const submit = JSON.parse(
 		JSON.stringify(
 			Object.assign(params.value, {
 				pageSize: props.pageSize,
@@ -49,7 +49,7 @@ const initGoods = async () => {
 			delete submit[key]
 		}
 	})
-	let res = await getGoodsList(submit)
+	const res = await getGoodsList(submit)
 	goodsList.value.push(...(res.data.result.records as any[]))
 }
 
