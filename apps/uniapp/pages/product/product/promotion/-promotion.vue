@@ -6,7 +6,9 @@
 <template>
 	<view>
 		<view v-for="(promotionItem, promotionIndex) in promotion" :key="promotionIndex" class="promotion_row" @click="shutMask(1)">
-			<view v-if="res != null" v-for="(item, index) in Object.keys(res)" :key="index">
+			<!-- res 为 null 时不能 Object.keys(res)，所以外层先判空，再在里面循环 -->
+			<template v-if="res != null">
+			<view v-for="(item, index) in Object.keys(res)" :key="index">
 				<div class="promotion_col" v-if="item.split('-')[0] == promotionItem.value && item.split('-')[0] == 'FULL_DISCOUNT'">
 					<!-- 满减 / 满折 / 满赠 / 多件优惠 -->
 					<div class="flex">
@@ -46,6 +48,7 @@
 					</div>
 				</div>
 			</view>
+			</template>
 
 			<view class="promotion_row">
 				<view>

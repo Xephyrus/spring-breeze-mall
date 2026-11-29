@@ -1,8 +1,8 @@
 <template>
   <view :style="themeStyle" class="log-list">
+    <!-- v-for 本身就不会渲染空列表，原来的 v-if 是冗余守卫 -->
     <view
       class="log-way"
-      v-if="withdrawLogList.length != 0"
       v-for="(item, index) in withdrawLogList"
       :key="'cash-' + index"
     >
@@ -25,7 +25,6 @@
 
     <view
       class="log-way"
-      v-if="achievementList.length != 0"
       v-for="(item, index) in achievementList"
       :key="'ach-' + index"
     >

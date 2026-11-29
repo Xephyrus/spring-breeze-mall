@@ -87,6 +87,10 @@ export default tseslint.config(
       "no-useless-escape": "warn",
       "no-irregular-whitespace": "warn",
       "no-unexpected-multiline": "warn",
+      // uni 的 view / text 是原生标签，但 eslint-plugin-vue 会把它们当自定义组件，
+      // 于是 <view v-html="..."> 被误报成「组件上使用 v-html」。
+      // 该规则支持 `allow` 白名单：只放行这两个 uni 标签，真正用在 u-* 组件上仍会报。
+      "vue/no-v-text-v-html-on-component": ["warn", { allow: ["view", "text"] }],
       "no-constant-binary-expression": "warn",
       "no-unassigned-vars": "warn",
       "no-case-declarations": "warn",
@@ -103,7 +107,6 @@ export default tseslint.config(
       // v-if 与 v-for 同元素、在组件上用 v-html：需要结合 uview 与具体模板人工判断，
       // 机械重构有视觉回归风险（尤其小程序端）→ 先 warn，逐个在冒烟里确认后处理
       "vue/no-use-v-if-with-v-for": "warn",
-      "vue/no-v-text-v-html-on-component": "warn",
       // 无 DOM 输出的副作用组件（uniMap 只做定位、-goods-desc 只挂插槽），
       // Vue 3 / uni 下只渲染注释节点是有效的，不强制要求根元素
       "vue/valid-template-root": "off",

@@ -61,17 +61,18 @@
 						<view class="skus-view-list">
 							<view class="view-class-title">{{ spec.name }}</view>
 
-							<!-- 正常逻辑 循环出sku -->
-							<view
-								v-if="!parentOrder"
-								:class="{ active: spec_val.value == currentSelected[specIndex] }"
-								class="skus-view-item"
-								v-for="(spec_val, spec_index) in spec.values"
-								:key="spec_index"
-								@click="handleClickSpec(spec, specIndex, spec_val)"
-							>
-								{{ spec_val.value }}
-							</view>
+							<!-- 正常逻辑 循环出sku（v-if 与 v-for 分离，避免同一元素上并用） -->
+							<template v-if="!parentOrder">
+								<view
+									:class="{ active: spec_val.value == currentSelected[specIndex] }"
+									class="skus-view-item"
+									v-for="(spec_val, spec_index) in spec.values"
+									:key="spec_index"
+									@click="handleClickSpec(spec, specIndex, spec_val)"
+								>
+									{{ spec_val.value }}
+								</view>
+							</template>
 
 							<!-- 拼团购买，仅筛选出当前拼团类型商品 -->
 							<template v-for="(spec_val, spec_index) in spec.values" :key="spec_index">

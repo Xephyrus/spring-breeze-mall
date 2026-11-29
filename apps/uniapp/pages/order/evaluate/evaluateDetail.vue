@@ -30,9 +30,12 @@
           <span class="addCommentSpan">{{ comment.reply }}</span>
           <view class="img">
             <!-- 循环出商家回复评价的图片 -->
-            <u-image width="140rpx" height="140rpx" v-if="comment.replyImage" v-for="(replyImg, replyIndex) in splitImg(comment.replyImage)" :src="replyImg" :key="replyIndex"
-              @click="preview(splitImg(comment.replyImage), replyIndex)">
-            </u-image>
+            <!-- splitImg 在无图时返回 false，v-for 仍会渲染一次空项，所以外层先判空 -->
+            <template v-if="comment.replyImage">
+              <u-image width="140rpx" height="140rpx" v-for="(replyImg, replyIndex) in splitImg(comment.replyImage)" :src="replyImg" :key="replyIndex"
+                @click="preview(splitImg(comment.replyImage), replyIndex)">
+              </u-image>
+            </template>
           </view>
         </view>
       </view>

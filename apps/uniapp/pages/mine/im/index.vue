@@ -16,7 +16,7 @@
     <!-- 用来获取消息体高度 -->
     <view id="msgList">
       <!-- 消息 -->
-      <view class="flex-column-start" v-if="msgList.length" v-for="(item, index) in msgList" :key="index">
+      <view class="flex-column-start" v-for="(item, index) in msgList" :key="index">
         <view class="flex-row-start column-time">
           <!--  <view v-show="compareTime(index, item.createTime)" class="flex-row-start date-text"
             v-text="beautifyTime(item.createTime)">
@@ -49,7 +49,7 @@
             <view v-else-if="item.messageType == 'ORDER'" class="msg-card" @click="linkTosOrders(item.text)">
               <view class="order-sn">
                 <div class="wes order-sn-title">订单号：{{ JSON.parse(item.text)['sn'] }}</div>
-                <div class='order-item flex' v-if="JSON.parse(item.text).orderItems.length" v-for='(order,orderIndex) in JSON.parse(item.text).orderItems' :key="orderIndex">
+                <div class='order-item flex' v-for='(order,orderIndex) in JSON.parse(item.text).orderItems' :key='orderIndex'>
                   <u-image mode="aspectFill" width='112rpx' height='112rpx' border-radius="12" :src="order.image" />
                   <view class="name-or-time">
                     <div class="wes-2 order-goods-name">{{ order.name }}</div>

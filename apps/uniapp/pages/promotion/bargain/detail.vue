@@ -63,7 +63,7 @@
       <div class="box box2">
         <div class="bargain">
           <div class="bargain-title">帮忙砍</div>
-          <div class="user-item flex" v-if="logData.length != 0" v-for="(item, index) in logData" :key="index">
+          <div class="user-item flex" v-for="(item, index) in logData" :key="index">
             <div>
               <u-image width="75rpx" shape="circle" height="75rpx" :src="item.kanjiaMemberFace"></u-image>
             </div>

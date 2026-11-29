@@ -45,9 +45,9 @@
                     </view>
 
                     <view class="goods-imgs-view" v-if="order.image">
-                      <view class="img-view" v-if="order.image" v-for="(img, imgIndex) in order.image.split(',')"
+                      <view class="img-view" v-for="(img, imgIndex) in order.image.split(',')"
                         :key="imgIndex">
-                        <u-image v-if="order.image" @click="
+                        <u-image @click="
                             preview(order.image.split(','), imgIndex)
                           " width="160rpx" height="160rpx" :src="img"></u-image>
                       </view>
