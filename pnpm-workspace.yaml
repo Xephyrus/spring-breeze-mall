@@ -41,6 +41,10 @@ catalog:
   globals: ^17.13.0
   # 10.x 的 recommended 新增 no-useless-assignment（大量 error），先固定在 9.x
   '@eslint/js': ^9.39.4
+  # 多端共用：原来 manager/seller 与 uniapp 各写各的版本
+  '@antv/g2': ^4.2.10
+  '@tencentcloud/chat': ^3.6.6
+  hls.js: ^1.7.4
 
 overrides:
   # vue-tsc / @vue/language-core need minimatch 9; Vue CLI apps remain compatible

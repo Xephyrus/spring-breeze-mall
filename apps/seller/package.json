@@ -20,7 +20,7 @@
   },
   "dependencies": {
     "@amap/amap-jsapi-loader": "catalog:",
-    "@antv/g2": "^4.1.14",
+    "@antv/g2": "catalog:",
     "@element-plus/icons-vue": "catalog:",
     "axios": "catalog:",
     "dplayer": "catalog:",

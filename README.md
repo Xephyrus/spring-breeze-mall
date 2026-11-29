@@ -303,6 +303,9 @@ grep -rn "declare module ['\"]包名" apps/*/src
 | `@amap/amap-jsapi-loader` | manager 1.0.1、seller/buyer 0.0.7 | `^1.0.1` | 三端 `AMapLoader.load({key,version,plugins})` 完全同构 |
 | eslint 工具链 | 各端写法不一 | `eslint ^9.39.4` / `eslint-plugin-vue ^10.12.1` / `vue-eslint-parser ^10.4.2` | 取「已安装且已通过 lint」的版本，解析结果不变 |
 | `@eslint/js` | manager 9.x、seller/uniapp 10.x | **`^9.39.4`** | 10.x 的 `recommended` 新增 `no-useless-assignment`，会一次性冒出大量 error，暂不升 |
+| `@antv/g2` | manager 4.2.x、seller 4.1.x | `^4.2.10` | 两端都是 `await import("@antv/g2")` 后用 `Chart`，4.x 内 API 稳定 |
+| `@tencentcloud/chat` | manager 3.6.x、uniapp 3.5.x | `^3.6.6` | 两端都 `import TencentCloudChat from "@tencentcloud/chat"` 后 `createSDKInstance`，3.x minor 兼容 |
+| `hls.js` | manager 1.7.x、uniapp 1.6.x | `^1.7.4` | uniapp 侧只在 H5 分支用（条件编译），1.x 兼容 |
 
 > 统一 eslint 工具链时踩到的坑：`im` 的 `eslint.config.js` 里 `import js from "@eslint/js"`，
 > 但 `package.json` 没声明它 —— 又一个靠 `shamefullyHoist` 存活的幽灵依赖。
@@ -375,12 +378,16 @@ corepack pnpm ci:precheck      # 或 node scripts/check-case-sensitivity.mjs
 
 #### 现有的自动防线
 
-`ci.yml` 的 `precheck` job（每个 push / PR 都跑）会检查两类问题：
+`ci.yml` 的 `precheck` job（每个 push / PR 都跑）会检查以下几类问题：
 
 | 检查 | 抓的是什么 |
 |---|---|
 | import 大小写一致性 | 代码里 `./app.vue` vs 磁盘 `App.vue`；实现上**逐段 readdir + 精确名比对**（不能用 `fs.existsSync`，它在 Windows 上大小写不敏感） |
 | git 索引漂移 | 索引里 `App.vue`、工作区里 `app.vue` 这种「改名没进 git」的情况 |
+| 凭据扫描 | 微信 AppID/AppSecret、云 AccessKey、私钥块（`scripts/check-secrets.mjs`） |
+| 标签选择器 | `<style>` 里的 `span/div/page` 等标签选择器（小程序端会失效，见 `MIGRATION-UNIAPP.md` 第十四节） |
+| vendor 补丁在位 | `js_sdk/`、`uni_modules/`、`uview-plus` 的补丁是否还在（重装依赖会被覆盖） |
+| 依赖版本一致 | catalog 里的包是否都写成 `catalog:`、多端版本是否漂移（`scripts/check-dep-versions.mjs`） |
 
 任一条命中就 `exit 1`，并在 Annotations 里列出「哪个文件第几行、期望什么、实际是什么」。
 
