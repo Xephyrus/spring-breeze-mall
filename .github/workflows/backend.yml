@@ -41,9 +41,22 @@ jobs:
         run: chmod +x backend/mvnw
 
       # 先编译四个模块，挡住「测试能过但主代码编译不过」的情况
+      # 输出同时落 compile.log：失败时由下一步打成 ::error:: 注解，不用翻整份日志
       - name: Compile all modules
         working-directory: backend
-        run: ./mvnw -B -DskipTests -pl manager-api,buyer-api,im-api -am compile
+        run: ./mvnw -B -DskipTests -pl manager-api,buyer-api,im-api -am compile 2>&1 | tee compile.log
+
+      - name: Summarize compile errors
+        if: failure()
+        working-directory: backend
+        run: |
+          if [ -f compile.log ]; then
+            echo "::error::后端编译失败，错误行（节选）："
+            grep -E "^\[ERROR\]|Could not resolve|Could not find artifact|error:" compile.log \
+              | head -30 | sed 's/^/::error::/' || true
+          else
+            echo "::error::没有拿到 compile.log（编译命令本身可能没启动）"
+          fi
 
       # 依赖降级检查：版本管理/冲突仲裁如果选中了比上游要求更低的版本，编译期看不出来，
       # 运行期才炸 NoSuchMethodError（本轮 POI 5.4.0 + commons-io 2.14.0 就是这么挂的）
