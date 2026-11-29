@@ -8,7 +8,6 @@ import cn.lili.modules.order.order.support.*;
 import cn.lili.modules.promotion.serviceimpl.GiftCardCashServiceImpl;
 import cn.lili.modules.promotion.serviceimpl.PickupCardOrderServiceImpl;
 import cn.lili.modules.promotion.serviceimpl.PickupCardRuleServiceImpl;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.aop.support.AopUtils;

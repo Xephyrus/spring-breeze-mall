@@ -9,7 +9,6 @@ import cn.lili.modules.search.entity.dos.GoodsIndex;
 import cn.lili.modules.search.entity.dto.GoodsSearchDTO;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;

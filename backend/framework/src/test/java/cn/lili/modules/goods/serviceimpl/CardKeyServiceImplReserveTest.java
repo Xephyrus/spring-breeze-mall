@@ -45,6 +45,8 @@ import static org.mockito.Mockito.when;
  * 测试直接构造该组件；订单完成动作已上移到 {@code ECouponFulfillmentService}，
  * 本组件只负责卡密状态与库存同步。</p>
  */
+// Mockito/MyBatis-Plus 的泛型在运行时擦除，这里 any(Wrapper.class) 的 unchecked 告警无法在不改变语义前提下消除。
+@SuppressWarnings("unchecked")
 class CardKeyServiceImplReserveTest {
 
     private CardKeyAllocationSupport allocationSupport;

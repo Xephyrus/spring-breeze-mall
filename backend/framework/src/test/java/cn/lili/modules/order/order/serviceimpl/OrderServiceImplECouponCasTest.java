@@ -16,7 +16,6 @@ import cn.lili.modules.system.entity.dos.Setting;
 import cn.lili.modules.system.entity.enums.SettingEnum;
 import cn.lili.modules.system.service.SettingService;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
 import org.apache.ibatis.builder.MapperBuilderAssistant;
 import org.junit.jupiter.api.BeforeAll;
@@ -50,7 +49,6 @@ import static org.mockito.Mockito.when;
  * @author Mike
  * @date 2026-08-03
  */
-@SuppressWarnings("unchecked")
 class OrderServiceImplECouponCasTest {
 
     private ECouponOrderLifecycleSupport lifecycleSupport;
