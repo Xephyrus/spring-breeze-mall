@@ -19,16 +19,16 @@
     "test": "node scripts/test-seller-navigation.mjs"
   },
   "dependencies": {
-    "@amap/amap-jsapi-loader": "0.0.7",
+    "@amap/amap-jsapi-loader": "catalog:",
     "@antv/g2": "^4.1.14",
     "@element-plus/icons-vue": "catalog:",
     "axios": "catalog:",
     "dplayer": "catalog:",
     "element-plus": "catalog:",
-    "js-cookie": "^2.2.1",
+    "js-cookie": "catalog:",
     "nprogress": "catalog:",
     "pinia": "catalog:",
-    "uuid": "^8.3.2",
+    "uuid": "catalog:",
     "vue": "catalog:",
     "vue-qr": "catalog:",
     "vue-router": "catalog:",
@@ -36,18 +36,18 @@
     "xss": "^1.0.7"
   },
   "devDependencies": {
-    "@eslint/js": "^10.0.1",
+    "@eslint/js": "catalog:",
     "@vitejs/plugin-vue": "catalog:",
-    "eslint": "^9",
-    "eslint-plugin-vue": "^10",
-    "globals": "^17.13.0",
+    "eslint": "catalog:",
+    "eslint-plugin-vue": "catalog:",
+    "globals": "catalog:",
     "sass": "catalog:",
     "typescript": "catalog:",
-    "typescript-eslint": "^8.46.4",
+    "typescript-eslint": "catalog:",
     "unplugin-vue-components": "catalog:",
     "vite": "catalog:",
     "vite-plugin-compression": "catalog:",
-    "vue-eslint-parser": "^10",
+    "vue-eslint-parser": "catalog:",
     "vue-tsc": "catalog:"
   }
 }

@@ -32,9 +32,9 @@
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "catalog:",
-    "eslint": "^9",
-    "eslint-plugin-vue": "^10",
-    "globals": "^17.13.0",
+    "eslint": "catalog:",
+    "eslint-plugin-vue": "catalog:",
+    "globals": "catalog:",
     "less": "catalog:",
     "vite": "catalog:",
     "vite-plugin-compression": "catalog:",
@@ -42,8 +42,9 @@
     "typescript": "catalog:",
     "vue-tsc": "catalog:",
     "unplugin-vue-components": "catalog:",
-    "typescript-eslint": "^8.46.4",
-    "vue-eslint-parser": "^10",
-    "fast-glob": "^3.3.3"
+    "typescript-eslint": "catalog:",
+    "vue-eslint-parser": "catalog:",
+    "fast-glob": "^3.3.3",
+    "@eslint/js": "catalog:"
   }
 }

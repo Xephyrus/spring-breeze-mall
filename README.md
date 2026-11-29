@@ -294,6 +294,20 @@ grep -rn "declare module ['\"]包名" apps/*/src
 `vite-plugin-svg-icons@2.0.1` 用了 `fast-glob` 却没声明，最后把 `fast-glob` 显式加进 `im`
 的 `devDependencies` 才修复。**删依赖后一定要跑一遍四个应用的 `build`。**
 
+**一次性统一过的「跨大版本漂移」**（2026-11-29，均已验证 typecheck + build）：
+
+| 包 | 统一前 | 统一到 | 依据 |
+|---|---|---|---|
+| `js-cookie` | manager 3.x、seller/buyer 2.x | `^3.0.8` | 三端只用 `set/get/remove`，无 v2 专有用法 |
+| `uuid` | manager 11.x、seller/buyer 8.x | `^11.1.0` | 三端都只 `import { v4 }`；v9+ 是 ESM-only，四个应用都是 Vite，无影响 |
+| `@amap/amap-jsapi-loader` | manager 1.0.1、seller/buyer 0.0.7 | `^1.0.1` | 三端 `AMapLoader.load({key,version,plugins})` 完全同构 |
+| eslint 工具链 | 各端写法不一 | `eslint ^9.39.4` / `eslint-plugin-vue ^10.12.1` / `vue-eslint-parser ^10.4.2` | 取「已安装且已通过 lint」的版本，解析结果不变 |
+| `@eslint/js` | manager 9.x、seller/uniapp 10.x | **`^9.39.4`** | 10.x 的 `recommended` 新增 `no-useless-assignment`，会一次性冒出大量 error，暂不升 |
+
+> 统一 eslint 工具链时踩到的坑：`im` 的 `eslint.config.js` 里 `import js from "@eslint/js"`，
+> 但 `package.json` 没声明它 —— 又一个靠 `shamefullyHoist` 存活的幽灵依赖。
+> 已显式补进 `im` 的 `devDependencies`（和 `fast-glob` 同一类问题）。
+
 **overrides 只用来解冲突**（`pnpm-workspace.yaml` 的 `overrides:`），不要用它强行统一业务库；
 当前只 override 了 `minimatch`、`webpack` 等工具链包。
 
