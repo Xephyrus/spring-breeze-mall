@@ -186,6 +186,7 @@ mysql -u root -p lilishop < docker/init/mysql/lilishop.sql   # 约 8 MB
 | 8 | `backend/DB/store-menu-kebab-names.sql` | **商家端**菜单 `name` 统一 kebab（幂等） |
 | 9 | `backend/DB/store-menu-kebab-paths.sql` | **商家端**菜单 `path`（URL）统一 kebab（幂等） |
 | 10 | `backend/DB/store-menu-orphan-cleanup.sql` | 清理商家端孤儿菜单（父节点已不存在的行，软删除） |
+| 11 | ackend/DB/2026-11-30-index-hot-tables.sql | 热表二级索引（分类/SKU/相册/收藏/文章/菜单/消息） |
 
 > 第 4–6 个补丁对应 **平台端（manager）**，第 7–9 个对应 **商家端（seller）**，
 > 都 **必须执行**，否则菜单点进去是空白页（前端文件已统一 kebab-case，
@@ -446,7 +447,8 @@ corepack pnpm ci:precheck      # 或 node scripts/check-case-sensitivity.mjs
 | [`apps/buyer/MIGRATION-BUYER.md`](apps/buyer/MIGRATION-BUYER.md) | buyer 迁移记录（Vite 8 + TS + kebab） |
 | [`apps/buyer/SMOKE-BUYER.md`](apps/buyer/SMOKE-BUYER.md) | buyer 冒烟清单 |
 | [`apps/uniapp/MIGRATION-UNIAPP.md`](apps/uniapp/MIGRATION-UNIAPP.md) | uniapp 迁移全过程（typecheck 274→0、命名、告警修复） |
-| [ackend/TEST-DEBT.md](backend/TEST-DEBT.md) | 后端测试现状：18 个隔离的测试类与修复姿势 |
+| [`backend/TEST-DEBT.md`](backend/TEST-DEBT.md) | 后端测试现状：18 个隔离的测试类与修复姿势 |
+| [`backend/DB/MIGRATIONS.md`](backend/DB/MIGRATIONS.md) | 数据库变更管理现状 + 迁移到 Flyway 的方案 |
 | [`apps/uniapp/SMOKE-UNIAPP.md`](apps/uniapp/SMOKE-UNIAPP.md) | uniapp 三端冒烟清单（44 条可勾选 + 快速回归脚本） |
 | [`backend/SETTING-NPE-AUDIT.md`](backend/SETTING-NPE-AUDIT.md) | 设置读取空指针审计与修复 |
 | [`backend/DB/TEST-DATA.md`](backend/DB/TEST-DATA.md) | 测试数据说明与清理 |

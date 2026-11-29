@@ -32442,4 +32442,23 @@ CREATE TABLE `li_wx_channel_refund`  (
 -- Records of li_wx_channel_refund
 -- ----------------------------
 
+-- ----------------------------
+-- 热表二级索引（2026-11-30 补齐，与 backend/DB/2026-11-30-index-hot-tables.sql 一致）
+-- 这些表原来只有主键，按外键列查询/关联会全表扫描
+-- ----------------------------
+ALTER TABLE `li_category` ADD INDEX `idx_category_parent_id` (`parent_id`);
+ALTER TABLE `li_goods_sku` ADD INDEX `idx_goods_sku_goods_id` (`goods_id`),
+                          ADD INDEX `idx_goods_sku_store_id` (`store_id`);
+ALTER TABLE `li_goods_gallery` ADD INDEX `idx_goods_gallery_goods_id` (`goods_id`);
+ALTER TABLE `li_goods_collection` ADD INDEX `idx_goods_collection_member_id` (`member_id`),
+                                   ADD INDEX `idx_goods_collection_sku_id` (`sku_id`);
+-- li_article 是 COMPACT 行格式 + utf8mb4，键长上限 767 字节 → 用前缀索引
+ALTER TABLE `li_article` ADD INDEX `idx_article_category_id` (`category_id`(191));
+ALTER TABLE `li_menu` ADD INDEX `idx_menu_parent_id` (`parent_id`);
+ALTER TABLE `li_store_menu_role` ADD INDEX `idx_store_menu_role_role_id` (`role_id`),
+                                  ADD INDEX `idx_store_menu_role_store_id` (`store_id`),
+                                  ADD INDEX `idx_store_menu_role_menu_id` (`menu_id`);
+ALTER TABLE `li_store_message` ADD INDEX `idx_store_message_store_id` (`store_id`),
+                                ADD INDEX `idx_store_message_message_id` (`message_id`);
+
 SET FOREIGN_KEY_CHECKS = 1;
