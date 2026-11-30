@@ -18,7 +18,7 @@
         </div>
         <div class="comment-body">
           <div class="goods">
-            <div class="goods-thumb" @click="linkTo(`/goodsDetail?goodsId=${item.goodsId}&skuId=${item.skuId}`)">
+            <div class="goods-thumb" @click="linkTo(`/goods-detail?goodsId=${item.goodsId}&skuId=${item.skuId}`)">
               <img
                 :src="item.goodsImage"
                 loading="lazy"
@@ -27,7 +27,7 @@
                 @error="$event.target.style.visibility = 'hidden'"
               />
             </div>
-            <div class="goods-name" @click="linkTo(`/goodsDetail?goodsId=${item.goodsId}&skuId=${item.skuId}`)">
+            <div class="goods-name" @click="linkTo(`/goods-detail?goodsId=${item.goodsId}&skuId=${item.skuId}`)">
               {{ item.goodsName }}
             </div>
           </div>
@@ -55,7 +55,7 @@ import { reactive, ref, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { evolutionList } from '@/api/order.js';
 
-defineOptions({ name: 'CommentList' });
+defineOptions({ name: 'comment-list' });
 
 const router = useRouter();
 
@@ -93,7 +93,7 @@ function changePageSize (val) { // 修改页数
 }
 
 function evaluateDetail (id) { // 跳转评价详情
-  router.push({path: '/home/evalDetail', query: { id }})
+  router.push({path: '/home/eval-detail', query: { id }})
 }
 
 onMounted(() => {

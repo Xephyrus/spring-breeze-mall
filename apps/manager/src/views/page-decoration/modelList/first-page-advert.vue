@@ -203,7 +203,7 @@ function handleConfirmModal() {
 }
 </script>
 <style lang="scss" scoped>
-@import "./setup-box.scss";
+@import "@spring-breeze/shared/styles/setup-box.scss";
 .first-page-advert {
   display: flex;
   flex-wrap: wrap;

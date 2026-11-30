@@ -24,7 +24,7 @@
         <div class="car-btn-group">
           <div></div>
           <div class="car-btn-row">
-            <router-link :to="{ path: '/goodsDetail', query: { skuId: detail.skuId, goodsId: detail.goodsId } }">
+            <router-link :to="{ path: '/goods-detail', query: { skuId: detail.skuId, goodsId: detail.goodsId } }">
               <button class="btn-car hover-pointer btn-car-to-detail">查看商品详情</button>
             </router-link>
             <router-link to="/cart">
@@ -40,7 +40,7 @@
 
 <script>
 export default {
-  name: 'ShoppingCart',
+  name: 'shopping-cart',
   beforeRouteEnter (to, from, next) {
     window.scrollTo(0, 0);
     next();

@@ -262,7 +262,7 @@ function goGoodsList(id, secondId, firstId) {
   if (!arr[1]) arr.splice(0, 2);
   if (!arr[0]) arr.shift();
   router.push({
-    path: '/goodsList',
+    path: '/goods-list',
     query: { categoryId: arr.filter(Boolean).join(',') }
   });
 }

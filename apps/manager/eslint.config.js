@@ -26,6 +26,14 @@ export default tseslint.config(
   // TS 配置必须在 Vue 配置之前：它会把 parser 设成 TS 解析器且不限文件
   ...tseslint.configs.recommended,
   ...pluginVue.configs["flat/essential"],
+  // monorepo 下 VS Code 会同时看到多个 eslint.config；显式锚定本包根目录
+  {
+    languageOptions: {
+      parserOptions: {
+        tsconfigRootDir: import.meta.dirname,
+      },
+    },
+  },
   {
     files: ["**/*.vue"],
     languageOptions: {

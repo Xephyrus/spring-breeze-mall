@@ -396,7 +396,7 @@ onMounted(() => {
 });
 </script>
 <style lang="scss">
-@import "@/styles/table-common.scss";
+@import "@spring-breeze/shared/styles/list-search.scss";
 
 .receipt-modal-content {
   max-height: 460px;

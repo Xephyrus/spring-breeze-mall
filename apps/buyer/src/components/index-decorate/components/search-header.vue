@@ -100,7 +100,7 @@ const route = useRoute();
 const appStore = useAppStore();
 
 const currentSearchType = ref(
-  route.path === '/storeList'
+  route.path === '/store-list'
     ? 'store'
     : (props.options?.defaultSearchType || 'goods')
 );
@@ -108,9 +108,9 @@ const currentSearchType = ref(
 watch(
   () => route.path,
   (p) => {
-    if (p === '/storeList') {
+    if (p === '/store-list') {
       currentSearchType.value = 'store';
-    } else if (p === '/goodsList') {
+    } else if (p === '/goods-list') {
       currentSearchType.value = 'goods';
     }
   }
@@ -158,28 +158,28 @@ function handleSearch() {
   const kw = (keyword.value || '').trim();
   emit('search', kw);
   if (currentSearchType.value === 'store') {
-    if (route.path === '/storeList') {
+    if (route.path === '/store-list') {
       const nextQuery = { ...route.query };
       if (kw) {
         nextQuery.keyword = kw;
       } else {
         delete nextQuery.keyword;
       }
-      router.push({ path: '/storeList', query: nextQuery });
+      router.push({ path: '/store-list', query: nextQuery });
     } else {
-      router.push({ path: '/storeList', query: kw ? { keyword: kw } : {} });
+      router.push({ path: '/store-list', query: kw ? { keyword: kw } : {} });
     }
   } else {
-    if (route.path === '/goodsList') {
+    if (route.path === '/goods-list') {
       const nextQuery = { ...route.query };
       if (kw) {
         nextQuery.keyword = kw;
       } else {
         delete nextQuery.keyword;
       }
-      router.push({ path: '/goodsList', query: nextQuery });
+      router.push({ path: '/goods-list', query: nextQuery });
     } else {
-      router.push({ path: '/goodsList', query: kw ? { keyword: kw } : {} });
+      router.push({ path: '/goods-list', query: kw ? { keyword: kw } : {} });
     }
   }
 }

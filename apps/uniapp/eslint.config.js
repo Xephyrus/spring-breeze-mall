@@ -35,6 +35,14 @@ export default tseslint.config(
   js.configs.recommended,
   ...tseslint.configs.recommended,
   ...pluginVue.configs["flat/essential"],
+  // monorepo 下 VS Code 会同时看到多个 eslint.config；显式锚定本包根目录
+  {
+    languageOptions: {
+      parserOptions: {
+        tsconfigRootDir: import.meta.dirname,
+      },
+    },
+  },
   {
     files: ["**/*.{js,ts,vue}"],
     languageOptions: {
@@ -94,7 +102,15 @@ export default tseslint.config(
       "no-constant-binary-expression": "warn",
       "no-unassigned-vars": "warn",
       "no-case-declarations": "warn",
-      "@typescript-eslint/ban-ts-comment": "warn",
+      // ts-nocheck：vendored 请求核 / 条件编译双实现有意保留；仍禁止无说明的 @ts-ignore
+      "@typescript-eslint/ban-ts-comment": [
+        "error",
+        {
+          "ts-nocheck": false,
+          "ts-ignore": "allow-with-description",
+          "ts-expect-error": "allow-with-description",
+        },
+      ],
       "@typescript-eslint/no-require-imports": "warn",
       "@typescript-eslint/no-unsafe-function-type": "warn",
       "@typescript-eslint/no-this-alias": "warn",
@@ -128,6 +144,13 @@ export default tseslint.config(
       "no-unused-vars": "off",
       "@typescript-eslint/no-unused-vars": "off",
       "@typescript-eslint/no-explicit-any": "off",
+    },
+  },
+  {
+    // HBuilderX / vue-cli 构建配置，天然 CommonJS
+    files: ["vue.config.js"],
+    rules: {
+      "@typescript-eslint/no-require-imports": "off",
     },
   }
 );

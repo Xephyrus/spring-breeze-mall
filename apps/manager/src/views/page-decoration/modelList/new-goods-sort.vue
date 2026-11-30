@@ -404,7 +404,7 @@ function handleConfirmModal1() {
 }
 </script>
 <style lang="scss" scoped>
-@import "./setup-box.scss";
+@import "@spring-breeze/shared/styles/setup-box.scss";
 .new-goods {
   display: flex;
   justify-content: space-between;

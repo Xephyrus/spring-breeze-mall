@@ -233,7 +233,7 @@ function handleSelectImg(item: CarouselItem) {
 </script>
 
 <style scoped lang="scss">
-@import "./setup-box.scss";
+@import "@spring-breeze/shared/styles/setup-box.scss";
 .model-carousel {
   width: 1200px;
   height: 340px;

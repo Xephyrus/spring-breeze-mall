@@ -86,7 +86,7 @@ import { Key, Link } from '@element-plus/icons-vue';
 import storage from '@/plugins/storage'
 import { bindThirdAccount, getThirdAccountBindList, getWechatH5QrCode, unbindThirdAccount } from '@/api/login.js'
 
-defineOptions({ name: 'AccountSafe' });
+defineOptions({ name: 'account-safe' });
 
 const router = useRouter();
 
@@ -119,10 +119,10 @@ const bindModalOkText = computed(() => {
 
 // 设置支付密码
 function goModifyPwd () {
-  router.push({name: 'ModifyPwd', query: { status: 2 }})
+  router.push({name: 'modify-pwd', query: { status: 2 }})
 }
 function modifyPwd () { // 修改密码
-  router.push({name: 'ModifyPwd', query: { status: 1 }})
+  router.push({name: 'modify-pwd', query: { status: 1 }})
 }
 // 获取密码状态
 function getPwdStatus () {}

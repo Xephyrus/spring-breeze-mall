@@ -15,23 +15,7 @@ export function xssFilter(html) {
   return html ? richTextFilter.process(html) : "";
 }
 
-/**
- * 金钱单位置换  2999 --> 2,999.00
- * @param val
- * @param unit
- * @param location
- * @returns {*}
- */
-export function unitPrice(val, unit, location) {
-  let price = formatPrice(val);
-  if (location === "before") {
-    return price.substr(0, price.length - 3);
-  }
-  if (location === "after") {
-    return price.substr(-2);
-  }
-  return (unit || "") + price;
-}
+export { formatPrice, unitPrice } from "@spring-breeze/shared/money";
 // 转义
 export function enCode(v1) {
   var entry = {
@@ -75,16 +59,6 @@ export function clientTypeWay(val) {
   } else {
     return val;
   }
-}
-
-/**
- * 货币格式化
- * @param price
- * @returns {string}
- */
-export function formatPrice(price) {
-  if (typeof price !== "number") return price;
-  return String(Number(price).toFixed(2)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 }
 
 /**
@@ -149,18 +123,7 @@ export function unixSwitchStatus(status_code) {
   }
 }
 
-/**
- * 13888888888 -> 138****8888
- * @param mobile
- * @returns {*}
- */
-export function secrecyMobile(mobile) {
-  mobile = String(mobile);
-  if (!/\d{11}/.test(mobile)) {
-    return mobile;
-  }
-  return mobile.replace(/(\d{3})(\d{4})(\d{4})/, "$1****$3");
-}
+export { secrecyMobile } from "@spring-breeze/shared/privacy";
 
 function padLeftZero(str) {
   return ("00" + str).substr(str.length);

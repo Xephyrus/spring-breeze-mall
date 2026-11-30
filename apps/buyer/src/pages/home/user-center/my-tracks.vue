@@ -67,7 +67,7 @@ const total = ref(0);
 function goodsDetail(skuId, goodsId) {
   // 跳转商品详情
   let routeUrl = router.resolve({
-    path: "/goodsDetail",
+    path: "/goods-detail",
     query: { skuId, goodsId },
   });
   window.open(routeUrl.href, "_blank");

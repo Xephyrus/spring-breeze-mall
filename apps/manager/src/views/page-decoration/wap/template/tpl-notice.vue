@@ -82,7 +82,7 @@ onBeforeUnmount(() => {
 });
 </script>
 <style lang="scss" scoped>
-@import "./tpl.scss";
+@import "@spring-breeze/shared/styles/decorate/tpl.scss";
 .background {
   width: 100%;
   height: 42px;

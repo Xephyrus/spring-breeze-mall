@@ -33,8 +33,11 @@ export type PageSetting = {
 
 export type ContentData = PageSetting & { list: WapComponent[] };
 
-/** 组件库条目（带分组 / 抽屉风格标记） */
-export type ComponentModel = WapComponent & { group?: string; drawer?: unknown };
+/** 组件库条目（带分组 / 抽屉风格标记；catalog 里 drawer 常为 boolean） */
+export type ComponentModel = Omit<WapComponent, "drawer"> & {
+  group?: string;
+  drawer?: boolean | Record<string, unknown>;
+};
 
 export type ModelGroup = { key: string; title: string };
 

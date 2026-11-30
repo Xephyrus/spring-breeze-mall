@@ -20,8 +20,6 @@ export default tseslint.config(
       "public/**",
       // 一次性迁移脚本，不纳入业务 lint
       "scripts/**",
-      // tree-table 是 JSX 写的旧组件，全项目无引用，待删除，暂不检查
-      "src/views/my-components/tree-table/**",
       // Vite 自动生成的组件类型声明
       "src/components.d.ts",
       // 类型声明文件交给 vue-tsc
@@ -31,6 +29,14 @@ export default tseslint.config(
   js.configs.recommended,
   ...tseslint.configs.recommended,
   ...pluginVue.configs["flat/essential"],
+  // monorepo 下 VS Code 会同时看到多个 eslint.config；显式锚定本包根目录
+  {
+    languageOptions: {
+      parserOptions: {
+        tsconfigRootDir: import.meta.dirname,
+      },
+    },
+  },
   {
     files: ["**/*.vue"],
     languageOptions: {

@@ -14,9 +14,9 @@ import { pathToFileURL } from 'node:url'
 
 register('./ts-resolve-hook.mjs', pathToFileURL('./scripts/'))
 
-const { checkBankno } = await import('../utils/foundation.ts')
+const { checkBankNo } = await import('../utils/foundation.ts')
 
-/** 标准 Luhn 校验（与 checkBankno 相互独立，用来生成/验证样本） */
+/** 标准 Luhn 校验（与 checkBankNo 相互独立，用来生成/验证样本） */
 function luhnValid(card) {
   let sum = 0
   let double = false
@@ -67,7 +67,7 @@ const invalid = [
 let failed = 0
 for (const card of valid) {
   try {
-    assert.equal(checkBankno(card), true, `应判定为合法：${card}`)
+    assert.equal(checkBankNo(card), true, `应判定为合法：${card}`)
   } catch (e) {
     failed++
     console.error(`  ✗ ${e.message}`)
@@ -75,7 +75,7 @@ for (const card of valid) {
 }
 for (const card of invalid) {
   try {
-    assert.equal(checkBankno(card), false, `应判定为非法：${JSON.stringify(card)}`)
+    assert.equal(checkBankNo(card), false, `应判定为非法：${JSON.stringify(card)}`)
   } catch (e) {
     failed++
     console.error(`  ✗ ${e.message}`)
@@ -83,9 +83,9 @@ for (const card of invalid) {
 }
 
 if (failed) {
-  console.error(`checkBankno: ${failed} 个用例失败`)
+  console.error(`checkBankNo: ${failed} 个用例失败`)
   process.exit(1)
 }
 console.log(
-  `checkBankno: ${valid.length + invalid.length} 个用例通过（合法 ${valid.length} / 非法 ${invalid.length}）`
+  `checkBankNo: ${valid.length + invalid.length} 个用例通过（合法 ${valid.length} / 非法 ${invalid.length}）`
 )

@@ -308,7 +308,7 @@ export default {
 </script>
 
 <style scoped lang="scss">
-@import "../controls/field-common.scss";
+@import "@spring-breeze/shared/styles/decorate/field-common.scss";
 @import "../controls/panel-common.scss";
 .panel-carousel {
   background: #f5f7fa;

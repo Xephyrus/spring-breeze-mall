@@ -171,7 +171,7 @@ function handleConfirmModal() {
 </script>
 
 <style scoped lang="scss">
-@import "./setup-box.scss";
+@import "@spring-breeze/shared/styles/setup-box.scss";
 .three-column-img{
   width:385px;
   height: 165px

@@ -321,7 +321,7 @@ function handleConfirmModal() {
 </script>
 
 <style scoped lang="scss">
-@import "./setup-box.scss";
+@import "@spring-breeze/shared/styles/setup-box.scss";
 .goods-list {
   display: flex;
   width: 558px;

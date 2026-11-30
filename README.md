@@ -30,10 +30,10 @@
 
 | 端 | 说明 | 状态 |
 |---|---|---|
-| **manager** 平台运营端 | 商品、订单、会员、营销、分销、直播、装修、统计、系统设置 | ✅ Vue 3.5 + TS + Vite 8（kebab 改名部分完成） |
-| **seller** 商家端 | 商家入驻、商品、订单、结算 | ✅ Vue 3 + TS + Vite 8 |
-| **buyer** PC 买家端 | 商城前台 | ✅ Vue 3 + TS + Vite 8 |
-| **im** 客服端 | 在线客服、实时会话 | ✅ Vue 3 + TS + Vite 8 |
+| **manager** 平台运营端 | 商品、订单、会员、营销、分销、直播、装修、统计、系统设置 | ✅ Vue 3.5 + TS + Vite 8（路由/菜单 kebab 已对齐） |
+| **seller** 商家端 | 商家入驻、商品、订单、结算 | ✅ Vue 3 + TS + Vite 8（路由 kebab 已对齐） |
+| **buyer** PC 买家端 | 商城前台 | ✅ Vue 3 + TS + Vite 8（路由 name/path kebab 已对齐） |
+| **im** 客服端 | 在线客服、实时会话 | ✅ Vue 3 + TS + Vite 8（路由 kebab 已对齐） |
 | **uniapp** 移动端 | H5 / 小程序 / App | ✅ TS 全量（214 个 SFC + 112 个 `.ts`），构建仍走 HBuilderX |
 
 ### 质量门（CI 全绿）
@@ -45,11 +45,11 @@
 | im | 0 错误 | 0 error / 0 warning | vitest **22**（date / request / loading） |
 | buyer | 0 错误 | 0 error / 0 warning | vitest **38**（filters / requestError / 主题 / 履约 / 组件） |
 | uniapp | **0 错误**（原 274） | 0 error / 24 warning（ratchet） | **16** 个 node 脚本 |
-| shared | `packages/shared` 由各端 typecheck 覆盖 | — | vitest **58**（sanitize / validators / http / regexp） |
-| backend | — | — | framework **857+** / 0 失败 / 0 跳过（含收银台 IDOR、上传路径消毒；见 `backend/TEST-DEBT.md`） |
+| shared | `packages/shared` 由各端 typecheck 覆盖 | — | vitest **72**（sanitize / validators / http / regexp / money / privacy / 组件） |
+| backend | — | — | framework 单测随 CI（含统计空明细、IpUtils、收银台 IDOR 等；见 `backend/TEST-DEBT.md`） |
 
 
-前端 Vitest 合计约 **284** 例，明细见 [`apps/TESTING.md`](apps/TESTING.md)。
+前端 Vitest 合计约 **298** 例（四端 + shared），明细见 [`apps/TESTING.md`](apps/TESTING.md)。
 ---
 
 ## 技术栈
@@ -59,7 +59,7 @@
 | 后端 | JDK 25 · Spring Boot 4.0.7 · MyBatis-Plus · Maven（`backend/mvnw`） |
 | 前端（五个端） | Vue 3.5 · TypeScript 5.9 · Vite 8 · SCSS（manager 另用 Element Plus 2.14） |
 | 移动端 | uni-app 4.5 · uview-plus（**构建走 HBuilderX**，仓库不引 `@dcloudio/vite-plugin-uni`） |
-| 包管理 | pnpm 12（workspace + catalog 统一版本） |
+| 包管理 | pnpm **12.23.0**（`packageManager` 固定；workspace + catalog） |
 | 中间件 | MySQL 9.7 · Redis 8 · Elasticsearch（可选，IK 分词） |
 | 富文本 | TinyMCE 6.4.2（**MIT**） |
 
@@ -78,13 +78,15 @@ spring-breeze-mall/
 │   ├── im/               # IM 客服端（Vite 8）
 │   └── uniapp/           # 移动端（uni-app）
 ├── backend/
-│   ├── framework/        # 公共框架（业务核心）
-│   ├── manager-api/      # 运营端接口
-│   ├── seller-api/ buyer-api/ im-api/
-│   ├── config/           # 公共配置
+│   ├── framework/        # 公共框架（业务核心；商家能力也在此）
+│   ├── manager-api/      # 运营端 + 商家端 API（:8887）
+│   ├── buyer-api/        # 买家端 API
+│   ├── im-api/           # IM API
+│   ├── config/           # 公共配置（含 application-dev.yml 指回本机）
 │   └── DB/               # 增量 SQL / 种子数据 / 文档
 ├── docker/               # 可选中间件（mysql / redis / es）与初始化 SQL
-├── packages/             # 共享前端包
+├── packages/shared/      # 跨端共享：类型 / money / privacy / regexp / 组件 / 单测
+├── scripts/              # 仓库根脚本（ci:precheck、backend-mvnw.mjs 等）
 └── pnpm-workspace.yaml
 ```
 
@@ -96,7 +98,7 @@ spring-breeze-mall/
 |---|---|
 | JDK | **25**（已验证 Temurin 25） |
 | Node.js | **>= 24** |
-| pnpm | **12.x**（`packageManager` 已固定） |
+| pnpm | **12.23.0**（`packageManager` / CI `pnpm/action-setup` 已固定） |
 | MySQL | **9.7.x**（不要使用已移除的 `mysql_native_password`） |
 | Redis | **8.x** |
 | Maven | 通过 `backend/mvnw`，无需全局安装 |
@@ -106,7 +108,12 @@ spring-breeze-mall/
 ## 快速开始
 
 ```bash
-# 1. 安装依赖
+# 0. 本机中间件（开发默认连 127.0.0.1）
+#    MySQL :3306 / Redis :6379（无密码；可用 F:\Redis\start-redis.bat 或 docker compose）
+
+# 1. 安装前端依赖
+corepack enable
+corepack prepare pnpm@12.23.0 --activate
 pnpm install
 
 # 2. 启动前端（默认端口见下表）
@@ -116,13 +123,17 @@ pnpm dev:buyer     # http://localhost:10000
 pnpm dev:im        # http://localhost:8000
 # 或一次启动全部：pnpm dev:all-ui
 
-# 3. 启动后端
-cd backend
-./mvnw -pl manager-api -am package -DskipTests     # Windows: mvnw.cmd
-java -jar manager-api/target/manager-api-*.jar     # 默认端口 8887
+# 3. 启动后端（务必从仓库根用 pnpm 脚本，走 Maven reactor）
+pnpm backend:install     # 首次 / 改过 framework 后：install 到本地仓库，供 IDE 解析
+pnpm dev:manager-api     # 运营端 API :8887（buyer/im 见开发命令）
 ```
 
 后端就绪判断：`GET http://localhost:8887/manager/live/room/page` 返回 401/403 即为已启动。
+
+> **不要**在 VS Code / IDEA Maven 视图里单独点 `manager-api → spring-boot → run`：
+> 会用 `-f manager-api/pom.xml` 脱离 reactor，`${revision}` / `framework` 解析失败。
+> 应用进程的 JDK 25 参数（含 fastjson2 Unsafe 告警抑制）已写在父 POM
+> `spring-boot.run.jvmArguments`；`.mvn/jvm.config` 只作用于 Maven 自身。
 
 ## Docker（可选）
 
@@ -243,14 +254,17 @@ corepack pnpm test:shared
 > 构建大项目时如果遇到 `Zone Allocation failed`（内存不足），用
 > `node --max-old-space-size=3072 node_modules/vite/bin/vite.js build`。
 
-后端：
+后端（在仓库根目录，需本机 Redis `127.0.0.1:6379`）：
 
 ```bash
-cd backend
-./mvnw -DskipTests package                 # 打包（跳过测试）
-./mvnw -pl framework test                  # framework 单测（CI 默认跑）
-./mvnw -pl manager-api -am spring-boot:run # 本地启动运营端 API
+pnpm backend:install      # 首次 / 改过 framework 后：装到本地仓库，供 IDE 解析
+pnpm dev:manager-api      # 运营端 API :8887（等价 mvnw -pl manager-api -am spring-boot:run）
+pnpm dev:buyer-api        # 买家端 API
+pnpm dev:im-api           # IM API
+pnpm backend:package      # 打包（跳过测试）
 ```
+
+也可直接进 `backend/` 用 `./mvnw`（Windows：`mvnw.cmd`）。不要在 IDE Maven 视图里单独点子模块的 `spring-boot:run`，会解不开 `${revision}`。
 
 ---
 
@@ -457,14 +471,16 @@ corepack pnpm ci:precheck      # 或 node scripts/check-case-sensitivity.mjs
 ## 共享包使用约定（`packages/shared`）
 
 `@spring-breeze/shared` 放**跨端行为一致**的东西：`ResultMessage` / `PageResult` 等类型、
-`setStore/getStore/removeStore`、`regexp` 正则、`validatePassword/validateMobile/...`、`createHttpClient`。
+`setStore/getStore/removeStore`、`regexp` 正则、`money` / `privacy`、`validatePassword/validateMobile/...`、
+`createHttpClient`，以及管理端共用组件（`TablePager` / `PriceColorScheme` / `SetPassword`）与装修样式片段。
 
 | 规则 | 说明 |
 |---|---|
 | 各端 `dependencies` 显式声明 `"@spring-breeze/shared": "workspace:*"` | 不依赖 pnpm 的 `shamefullyHoist` 偶然可用 |
-| 已下沉，不要再造副本 | `manager/src/libs/storage.ts`、`buyer/src/plugins/RegExp.ts` 已删除，统一走共享包 |
+| 已下沉，不要再造副本 | storage / RegExp / money / privacy / 列表分页与改密组件等统一走共享包 |
 | 只放「行为必须一致」的逻辑 | 带端差异（uni 的 `uni.getStorageSync`、buyer 的 cookie 域）的封装留在各自应用里 |
-| 子路径导入 | 正则用 `@spring-breeze/shared/regexp`，类型用 `@spring-breeze/shared/types` |
+| 子路径导入 | 正则 `@spring-breeze/shared/regexp`，金额 `@spring-breeze/shared/money`，类型 `@spring-breeze/shared/types`，组件 `@spring-breeze/shared/components/*.vue` |
+| 单测 | `packages/shared/test/*.spec.ts`（**kebab-case** + Vitest；`pnpm test:shared`） |
 | 第三方静态资源 | TinyMCE 只保留 `packages/shared/static/tinymce` 一份（154 个文件 / 7 MB，取 manager+seller 的并集），manager / seller 的 `public/tinymce` 是**生成物**（已 gitignore），由 `predev` / `prebuild` 调用 `scripts/sync-tinymce.mjs` 同步；手动同步用 `pnpm --filter @spring-breeze/manager sync:tinymce` |
 
 ---
@@ -491,7 +507,7 @@ corepack pnpm ci:precheck      # 或 node scripts/check-case-sensitivity.mjs
 | [`apps/buyer/MIGRATION-BUYER.md`](apps/buyer/MIGRATION-BUYER.md) | buyer 迁移记录（Vite 8 + TS + kebab） |
 | [`apps/buyer/SMOKE-BUYER.md`](apps/buyer/SMOKE-BUYER.md) | buyer 冒烟清单 |
 | [`apps/uniapp/MIGRATION-UNIAPP.md`](apps/uniapp/MIGRATION-UNIAPP.md) | uniapp 迁移全过程（typecheck 274→0、命名、告警修复） |
-| [`backend/TEST-DEBT.md`](backend/TEST-DEBT.md) | 后端测试现状：18 个隔离的测试类与修复姿势 |
+| [`backend/TEST-DEBT.md`](backend/TEST-DEBT.md) | 后端测试现状（历史 18 类已解锁；含 IpUtils / 统计空明细等） |
 | [`backend/DB/MIGRATIONS.md`](backend/DB/MIGRATIONS.md) | 数据库变更管理现状 + 迁移到 Flyway 的方案 |
 | [`backend/SECURITY-ADVISORIES.md`](backend/SECURITY-ADVISORIES.md) | CVE 处置台账（已修依赖 / 剩余无修复公告的评估与加固） |
 | [`apps/FRONTEND-ADVISORIES.md`](apps/FRONTEND-ADVISORIES.md) | 前端依赖 CVE 扫描与处置（47 条 → 0 条） |

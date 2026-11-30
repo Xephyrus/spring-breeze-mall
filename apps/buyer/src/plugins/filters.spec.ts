@@ -7,7 +7,7 @@ import { goodsDisplayPrice, secrecyMobile, unixToDate, unitAddress, unitPrice } 
  * 买家端商品价、地址、手机号都走这些函数：价格显示错一位、地址里的逗号没替换，
  * 都是用户能直接看到的问题，所以纳入首批单测。
  *
- * 注意 `unitPrice` 依赖 `./Foundation` 的 formatPrice，先确认它在 jsdom 下可直接调用。
+ * `unitPrice` / `secrecyMobile` 来自 @spring-breeze/shared。
  */
 describe("unitPrice", () => {
   it("默认输出单位 + 千分位金额", () => {

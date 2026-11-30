@@ -313,7 +313,7 @@ function handleConfirmModal() {
 </script>
 
 <style scoped lang="scss">
-@import "./setup-box.scss";
+@import "@spring-breeze/shared/styles/setup-box.scss";
 
 .link-src {
   margin: 10px 0;

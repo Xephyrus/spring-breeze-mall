@@ -56,8 +56,8 @@ describe("findWapComponent", () => {
   it("按 key 查找组件", () => {
     const pageData: WapPageData = {
       list: [
-        { type: "search", key: "a" },
-        { type: "menu", key: "b" },
+        { type: "search", key: "a", options: {} },
+        { type: "menu", key: "b", options: {} },
       ],
     };
     expect(findWapComponent(pageData, "b")?.type).toBe("menu");
@@ -76,8 +76,8 @@ describe("findPcComponent", () => {
       id: "row_1",
       rowStyle: {},
       components: [
-        { id: "cmp_a", type: "topBar" },
-        { id: "cmp_b", type: "carousel" },
+        { id: "cmp_a", type: "topBar", options: {} },
+        { id: "cmp_b", type: "carousel", options: {} },
       ],
     };
     const pageData: PcPageData = { version: 2, list: [row] };

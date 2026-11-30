@@ -148,27 +148,27 @@ export const DOUBLE11_PAGE_DOCUMENT = {
               {
                 "id": "2",
                 "name": "潮流数码",
-                "href": "/goodsList?categoryId=1"
+                "href": "/goods-list?categoryId=1"
               },
               {
                 "id": "3",
                 "name": "奢宠美妆",
-                "href": "/goodsList?categoryId=2"
+                "href": "/goods-list?categoryId=2"
               },
               {
                 "id": "4",
                 "name": "品质家电",
-                "href": "/goodsList?categoryId=3"
+                "href": "/goods-list?categoryId=3"
               },
               {
                 "id": "5",
                 "name": "服饰鞋包",
-                "href": "/goodsList?categoryId=4"
+                "href": "/goods-list?categoryId=4"
               },
               {
                 "id": "6",
                 "name": "生鲜食品",
-                "href": "/goodsList?categoryId=5"
+                "href": "/goods-list?categoryId=5"
               },
               {
                 "id": "7",
@@ -290,25 +290,25 @@ export const DOUBLE11_PAGE_DOCUMENT = {
                 "title": "双11全球狂欢 · 潮流数码甄选",
                 "subtitle": "定金膨胀100抵300 抢千元大额神券",
                 "image": "https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/carousel/banner_1.png",
-                "url": "/goodsList"
+                "url": "/goods-list"
               },
               {
                 "title": "奢宠美妆 · 经典护肤狂欢",
                 "subtitle": "买1赠1正装量 跨店每满300减50",
                 "image": "https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/carousel/banner_2.png",
-                "url": "/goodsList"
+                "url": "/goods-list"
               },
               {
                 "title": "运动潮流 · 破界开练",
                 "subtitle": "顶级碳板竞速 全场低至5折起",
                 "image": "https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/carousel/banner_3.png",
-                "url": "/goodsList"
+                "url": "/goods-list"
               },
               {
                 "title": "极简家居 · 美学生活",
                 "subtitle": "大牌家电以旧换新 至高补贴20%",
                 "image": "https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/carousel/banner_4.png",
-                "url": "/goodsList"
+                "url": "/goods-list"
               }
             ],
             "fitMode": "contain"
@@ -342,7 +342,7 @@ export const DOUBLE11_PAGE_DOCUMENT = {
             "loginText": "登录",
             "registerText": "注册",
             "loginUrl": "/login",
-            "registerUrl": "/signUp",
+            "registerUrl": "/sign-up",
             "showCart": true,
             "showCoupons": true,
             "showOrders": true,
@@ -469,49 +469,49 @@ export const DOUBLE11_PAGE_DOCUMENT = {
                 "title": "百亿补贴",
                 "subtitle": "大牌正品官方补",
                 "icon": "Medal",
-                "url": "/goodsList"
+                "url": "/goods-list"
               },
               {
                 "id": "4",
                 "title": "限时秒杀",
                 "subtitle": "爆款低至1折抢",
                 "icon": "Timer",
-                "url": "/goodsList"
+                "url": "/goods-list"
               },
               {
                 "id": "5",
                 "title": "大牌免息",
                 "subtitle": "至高24期分期免息",
                 "icon": "CreditCard",
-                "url": "/goodsList"
+                "url": "/goods-list"
               },
               {
                 "id": "6",
                 "title": "新品首发",
                 "subtitle": "年度重磅科技旗舰",
                 "icon": "Opportunity",
-                "url": "/goodsList"
+                "url": "/goods-list"
               },
               {
                 "id": "7",
                 "title": "潮流数码",
                 "subtitle": "旗舰手机立省千元",
                 "icon": "Cellphone",
-                "url": "/goodsList"
+                "url": "/goods-list"
               },
               {
                 "id": "8",
                 "title": "奢宠美妆",
                 "subtitle": "买1赠1大牌正装",
                 "icon": "MagicStick",
-                "url": "/goodsList"
+                "url": "/goods-list"
               },
               {
                 "id": "9",
                 "title": "超市生鲜",
                 "subtitle": "原产地直采次日达",
                 "icon": "Shop",
-                "url": "/goodsList"
+                "url": "/goods-list"
               },
               {
                 "id": "10",
@@ -669,7 +669,7 @@ export const DOUBLE11_PAGE_DOCUMENT = {
               {
                 "id": "hz1",
                 "title": "数码潮流会场",
-                "url": "/goodsList",
+                "url": "/goods-list",
                 "left": 4,
                 "top": 12,
                 "width": 21,
@@ -678,7 +678,7 @@ export const DOUBLE11_PAGE_DOCUMENT = {
               {
                 "id": "hz2",
                 "title": "美妆奢护狂欢",
-                "url": "/goodsList",
+                "url": "/goods-list",
                 "left": 28,
                 "top": 12,
                 "width": 21,
@@ -687,7 +687,7 @@ export const DOUBLE11_PAGE_DOCUMENT = {
               {
                 "id": "hz3",
                 "title": "品质家电狂欢",
-                "url": "/goodsList",
+                "url": "/goods-list",
                 "left": 52,
                 "top": 12,
                 "width": 21,
@@ -744,7 +744,7 @@ export const DOUBLE11_PAGE_DOCUMENT = {
                 "subtitle": "100抵300 抢跑双11",
                 "image": "https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/promo-group/promo_1.png",
                 "tag": "预售锁定",
-                "url": "/goodsList"
+                "url": "/goods-list"
               },
               {
                 "id": "p2",
@@ -752,7 +752,7 @@ export const DOUBLE11_PAGE_DOCUMENT = {
                 "subtitle": "买大牌正装赠等量好礼",
                 "image": "https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/promo-group/promo_2.png",
                 "tag": "狂欢赠礼",
-                "url": "/goodsList"
+                "url": "/goods-list"
               },
               {
                 "id": "p3",
@@ -760,7 +760,7 @@ export const DOUBLE11_PAGE_DOCUMENT = {
                 "subtitle": "全网比价 买贵必赔",
                 "image": "https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/promo-group/promo_3.png",
                 "tag": "官方直补",
-                "url": "/goodsList"
+                "url": "/goods-list"
               }
             ]
           }
@@ -957,7 +957,7 @@ export const DOUBLE11_PAGE_DOCUMENT = {
             "subtitle": "DIGITAL & GADGETS · 旗舰影像与前沿智能科技",
             "tag": "数码盛典",
             "moreText": "查看更多数码 >",
-            "moreUrl": "/goodsList?categoryId=1"
+            "moreUrl": "/goods-list?categoryId=1"
           }
         }
       ]
@@ -1227,7 +1227,7 @@ export const DOUBLE11_PAGE_DOCUMENT = {
             "subtitle": "TOP RANKINGS · 平台高人气甄选热卖",
             "tag": "实时榜单",
             "moreText": "查看完整榜单 >",
-            "moreUrl": "/goodsList"
+            "moreUrl": "/goods-list"
           }
         }
       ]
@@ -1420,7 +1420,7 @@ export const DOUBLE11_PAGE_DOCUMENT = {
             "videoUrl": "https://vjs.zencdn.net/v/oceans.mp4",
             "height": 450,
             "coverUrl": "https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/video/video_cover.png",
-            "url": "/goodsList?brand=1",
+            "url": "/goods-list?brand=1",
             "title": "双11全球狂欢发布盛典 · 年度旗舰好物真实开箱测评",
             "autoplay": false
           }
@@ -1460,7 +1460,7 @@ export const DOUBLE11_PAGE_DOCUMENT = {
             "subtitle": "GLOBAL BRANDS · 国际一线大牌 官方正品直供",
             "tag": "旗舰直营",
             "moreText": "逛品牌特惠街 >",
-            "moreUrl": "/goodsList"
+            "moreUrl": "/goods-list"
           }
         }
       ]
@@ -1635,7 +1635,7 @@ export const DOUBLE11_PAGE_DOCUMENT = {
             "subtitle": "MEGA PRODUCTS · 官方甄选自营直降特惠商品",
             "tag": "热卖专区",
             "moreText": "浏览全店商品 >",
-            "moreUrl": "/goodsList"
+            "moreUrl": "/goods-list"
           }
         }
       ]
@@ -1789,7 +1789,7 @@ export const DOUBLE11_PAGE_DOCUMENT = {
             "subtitle": "FOR YOU · 根据您的偏好精准测算",
             "tag": "专属推荐",
             "moreText": "换一批推荐 >",
-            "moreUrl": "/goodsList"
+            "moreUrl": "/goods-list"
           }
         }
       ]

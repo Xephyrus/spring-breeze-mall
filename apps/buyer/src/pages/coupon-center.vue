@@ -130,11 +130,11 @@ function receive(item) {
         cancelText: "立即使用",
         closable: true,
         onOk: () => {
-          router.push("/home/Coupons");
+          router.push("/home/coupons");
         },
         onCancel: () => {
           router.push({
-            path: "/goodsList",
+            path: "/goods-list",
             query: { promotionsId: item.id, promotionType: "COUPON" },
           });
         },

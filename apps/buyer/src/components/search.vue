@@ -180,7 +180,7 @@ const searchTypes = [
   { label: '商品', value: 'goods' },
   { label: '店铺', value: 'store' },
 ]
-const searchType = ref(route.path === '/storeList' ? 'store' : 'goods')
+const searchType = ref(route.path === '/store-list' ? 'store' : 'goods')
 // 店铺内搜索（传了 storeId）只能搜本店商品，不展示切换
 const showTypeSwitch = computed(() => !props.storeId && props.useClass !== 'fixed-show')
 const isStoreMode = computed(() => searchType.value === 'store' && !props.storeId)
@@ -288,20 +288,20 @@ function search() {
   searchData.value = keyword
   closePanel()
   if (isStoreMode.value) {
-    if (route.path === '/storeList') {
+    if (route.path === '/store-list') {
       emit('search', keyword)
     } else {
-      router.push({ path: '/storeList', query: keyword ? { keyword } : {} })
+      router.push({ path: '/store-list', query: keyword ? { keyword } : {} })
     }
     return
   }
   if (keyword) remember(keyword)
   const url = route.path
-  if (url == '/goodsList') {
+  if (url == '/goods-list') {
     emit('search', keyword)
   } else {
     const pushData = {
-      path: '/goodsList',
+      path: '/goods-list',
       query: keyword ? { keyword } : {},
     }
     if (props.storeId) pushData.query.storeId = props.storeId

@@ -20,6 +20,10 @@ export default defineConfig(({ mode }) => {
     // importStyle: false —— 样式仍由 plugins/element.js 的全量 CSS 提供，避免覆盖顺序变化
     Components({
       dts: "src/components.d.ts",
+      dirs: [
+        "src/components",
+        path.resolve(rootDir, "../../packages/shared/src/components"),
+      ],
       resolvers: [ElementPlusResolver({ importStyle: false })],
     }),
   ];

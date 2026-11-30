@@ -78,16 +78,16 @@ const placeholderText = computed(() => {
 
 function handleSearch() {
   const kw = (keyword.value || '').trim();
-  if (route.path === '/goodsList') {
+  if (route.path === '/goods-list') {
     const nextQuery = { ...route.query };
     if (kw) {
       nextQuery.keyword = kw;
     } else {
       delete nextQuery.keyword;
     }
-    router.push({ path: '/goodsList', query: nextQuery });
+    router.push({ path: '/goods-list', query: nextQuery });
   } else {
-    router.push({ path: '/goodsList', query: kw ? { keyword: kw } : {} });
+    router.push({ path: '/goods-list', query: kw ? { keyword: kw } : {} });
   }
 }
 

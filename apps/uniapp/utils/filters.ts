@@ -5,6 +5,8 @@ import config from "@/config/config";
 import Foundation from "./foundation";
 import store from "@/store";
 import { h5Copy } from "@/js_sdk/h5-copy/h5-copy.js";
+import { unitPrice as sharedUnitPrice } from "@spring-breeze/shared/money";
+import { secrecyMobile } from "@spring-breeze/shared/privacy";
 export {
   noPassByName,
   clearStrComma,
@@ -14,6 +16,7 @@ export {
   orderStatusList,
   goodsDisplayPrice,
 } from "./display-format";
+export { secrecyMobile };
 
 /**
  * 通用过滤器 / 页面小工具。
@@ -38,7 +41,7 @@ export function parseGoodsImageUrl(item: unknown, fallback: string = config.logo
 }
 
 /**
- * 金钱单位置换  2999 --> 2,999.00
+ * 金钱单位置换  2999 --> 2,999.00（实现见 @spring-breeze/shared/money）
  *
  * @param val 金额
  * @param unit 单位前缀（如 ¥）
@@ -49,15 +52,8 @@ export function unitPrice(
   unit?: string,
   location?: "before" | "after" | string
 ): string {
-  if (!val) val = 0;
-  const price = Foundation.formatPrice(val);
-  if (location === "before") {
-    return price.substr(0, price.length - 3);
-  }
-  if (location === "after") {
-    return price.substr(-2);
-  }
-  return (unit || "") + price;
+  // 空值按 0：与历史 filters 行为一致（!val 含 "" / null / undefined / 0）
+  return sharedUnitPrice(val || 0, unit, location);
 }
 
 /** 将内容复制到粘贴板 */
@@ -197,15 +193,6 @@ function timestampToTime(timestamp: TimeLike | string): string {
   const m = date.getMinutes() + ":";
   const s = date.getSeconds();
   return Y + M + D + h + m + s;
-}
-
-/** 13888888888 -> 138****8888 */
-export function secrecyMobile(mobile: string | number): string {
-  const text = String(mobile);
-  if (!/\d{11}/.test(text)) {
-    return text;
-  }
-  return text.replace(/(\d{3})(\d{4})(\d{4})/, "$1****$3");
 }
 
 /** 人性化时间显示（到分钟级） */

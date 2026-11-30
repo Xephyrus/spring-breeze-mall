@@ -60,7 +60,7 @@ import { computed, onMounted, reactive, ref } from "vue";
 import { useRouter } from "vue-router";
 import { memberCouponList } from "@/api/member.js";
 
-defineOptions({ name: "Coupons" });
+defineOptions({ name: "coupons" });
 
 const router = useRouter();
 
@@ -116,7 +116,7 @@ function go(item) {
   if (params.memberCouponStatus !== "NEW") return;
 
   router.push({
-    path: "/goodsList",
+    path: "/goods-list",
     query: { promotionsId: item.couponId, promotionType: "COUPON" },
   });
 }

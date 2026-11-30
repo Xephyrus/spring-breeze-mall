@@ -99,7 +99,7 @@
 
 <script>
 export default {
-  name: "GoodsList",
+  name: "goods-list",
   beforeRouteEnter(to, from, next) {
     window.scrollTo(0, 0);
     next();
@@ -220,7 +220,7 @@ function formatGrade(grade) {
 
 function goGoodsDetail(skuId, goodsId) {
   const location = {
-    path: "/goodsDetail",
+    path: "/goods-detail",
     query: { skuId, goodsId },
   };
   window.open(router.resolve(location).href, "_blank");
@@ -302,7 +302,7 @@ getGoodsList();
 </script>
 
 <style scoped lang="scss">
-@import "../assets/styles/goodsList.scss";
+@import "../assets/styles/goods-list.scss";
 .cate-nav{
   margin-top: 10px;
 }

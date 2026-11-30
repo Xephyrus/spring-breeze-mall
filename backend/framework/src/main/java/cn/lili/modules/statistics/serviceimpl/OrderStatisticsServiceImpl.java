@@ -222,6 +222,10 @@ public class OrderStatisticsServiceImpl extends ServiceImpl<OrderStatisticsMappe
         Double freight=0D;
         for (OrderItem orderItem:orderItems){
             PriceDetailDTO priceDetailDTO=orderItem.getPriceDetailDTO();
+            // 历史/脏数据可能没有 price_detail JSON，跳过以免概览统计 NPE
+            if (priceDetailDTO == null || priceDetailDTO.getFreightPrice() == null) {
+                continue;
+            }
             freight=CurrencyUtil.add(freight,priceDetailDTO.getFreightPrice());
         }
         return freight;
@@ -238,6 +242,9 @@ public class OrderStatisticsServiceImpl extends ServiceImpl<OrderStatisticsMappe
         Double distributionCommission=0D;
         for (OrderItem orderItem:orderItems){
             PriceDetailDTO priceDetailDTO=orderItem.getPriceDetailDTO();
+            if (priceDetailDTO == null || priceDetailDTO.getDistributionCommission() == null) {
+                continue;
+            }
             distributionCommission=CurrencyUtil.add(distributionCommission,priceDetailDTO.getDistributionCommission());
         }
         return distributionCommission;

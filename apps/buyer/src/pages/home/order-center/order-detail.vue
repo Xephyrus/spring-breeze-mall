@@ -648,7 +648,7 @@ function viewReceiptInvoice(receipt) {
 function goodsDetail(skuId, goodsId) {
   // 跳转商品详情
   let routeUrl = router.resolve({
-    path: "/goodsDetail",
+    path: "/goods-detail",
     query: { skuId, goodsId },
   });
   window.open(routeUrl.href, "_blank");
@@ -767,20 +767,20 @@ function canApplyGoodsAfterSale(goods) {
 
 function applyAfterSale(sn) {
   // 申请售后
-  router.push({ name: "ApplyAfterSale", query: { sn: sn } });
+  router.push({ name: "apply-after-sale", query: { sn: sn } });
 }
 
 function comment(sn, goodsIndex) {
   // 评价
   router.push({
-    path: "/home/addEval",
+    path: "/home/add-eval",
     query: { sn, index: goodsIndex },
   });
 }
 
 function complain(sn, goodsIndex) {
   // 投诉
-  router.push({ name: "Complain", query: { sn, index: goodsIndex } });
+  router.push({ name: "complain", query: { sn, index: goodsIndex } });
 }
 
 function handleCancelOrder(sn) {

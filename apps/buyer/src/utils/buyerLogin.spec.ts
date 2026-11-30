@@ -16,9 +16,9 @@ describe("shouldOpenNewTab", () => {
   });
 
   it("商品/积分商品详情新开；其它站内路径当前页", () => {
-    expect(shouldOpenNewTab("/goodsDetail?id=1")).toBe(true);
+    expect(shouldOpenNewTab("/goods-detail?id=1")).toBe(true);
     expect(shouldOpenNewTab("goodsDetail")).toBe(true);
-    expect(shouldOpenNewTab("/pointGoodsDetail")).toBe(true);
+    expect(shouldOpenNewTab("/point-goods-detail")).toBe(true);
     expect(shouldOpenNewTab("/goods")).toBe(false);
     expect(shouldOpenNewTab("/home")).toBe(false);
   });

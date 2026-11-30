@@ -138,7 +138,7 @@ import { seckillByDay } from "@/api/promotion";
 import { getIMDetail } from "@/api/common";
 import { getMemberMsg } from "@/api/login";
 
-defineOptions({ name: "Merchant" });
+defineOptions({ name: "merchant" });
 
 const route = useRoute();
 const router = useRouter();
@@ -306,7 +306,7 @@ function getGoodsList() {
 function goGoodsDetail(skuId, goodsId) {
   // 跳转商品详情
   let routeUrl = router.resolve({
-    path: "/goodsDetail",
+    path: "/goods-detail",
     query: {skuId, goodsId},
   });
   window.open(routeUrl.href, "_blank");

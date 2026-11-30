@@ -181,7 +181,7 @@ function goStore() {
 // 推荐商品新开详情页，店铺页仍在当前页打开
 function goGoods(item) {
   const href = router.resolve({
-    path: "/goodsDetail",
+    path: "/goods-detail",
     query: { skuId: item.id, goodsId: item.goodsId },
   }).href;
   window.open(href, "_blank");

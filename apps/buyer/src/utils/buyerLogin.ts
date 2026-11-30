@@ -5,7 +5,7 @@
  */
 import type { Router } from "vue-router";
 
-const NEW_TAB_PATHS = ["/goodsDetail", "/pointGoodsDetail"];
+const NEW_TAB_PATHS = ["/goods-detail", "/point-goods-detail"];
 
 function isExternalLink(url: string): boolean {
   return /^https?:\/\//i.test(url) || url.startsWith("//");

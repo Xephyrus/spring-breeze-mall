@@ -41,24 +41,24 @@
 
 > 第 8–12 条对应用户能直接看到的全局类。若某条失效，说明 `main.ts` 没有引入 `global.scss`。
 
-## 三、路由（kebab 改名后重点）
+## 三、路由（kebab-case，对齐 manager）
 
 | # | 路径 | 预期 | ✅ |
 |---|---|---|:--:|
 | 14 | `/` | 首页 | [ ] |
 | 15 | `/home` | 会员中心首页 | [ ] |
 | 16 | `/login` | 登录页 | [ ] |
-| 17 | `/goodsList` | 商品列表（URL 保持 PascalCase，本轮**未改动**路由 path） | [ ] |
-| 18 | `/goodsDetail`（带 `?goodsId=&skuId=`） | 商品详情，规格/价格/库存正常 | [ ] |
+| 17 | `/goods-list` | 商品列表 | [ ] |
+| 18 | `/goods-detail`（带 `?goodsId=&skuId=`） | 商品详情，规格/价格/库存正常 | [ ] |
 | 19 | `/cart` | 购物车 | [ ] |
-| 20 | `/shoppingCart` | 购物车（另一入口） | [ ] |
+| 20 | `/shopping-cart` | 购物车（另一入口） | [ ] |
 | 21 | `/merchant`（带 `?id=`） | 店铺页 | [ ] |
-| 22 | `/shopEntry` | 店铺入驻：`first-apply` / `second-apply` / `third-apply` 三个子步骤都能渲染 | [ ] |
-| 23 | `/pointMall` | 积分商城 | [ ] |
-| 24 | `/MyOrder` | 我的订单（登录后） | [ ] |
-| 25 | 会员中心左侧菜单逐项点击 | 每一项都能打开（`pages/user/menu.ts`） | [ ] |
+| 22 | `/shop-entry` | 店铺入驻：`first-apply` / `second-apply` / `third-apply` 三个子步骤都能渲染 | [ ] |
+| 23 | `/point-mall` | 积分商城 | [ ] |
+| 24 | `/home/my-order` | 我的订单（登录后） | [ ] |
+| 25 | 会员中心左侧菜单逐项点击 | 每一项都能打开（`pages/user/menu.ts` 里 path 为路由 **name**，kebab） | [ ] |
 
-> 路由 `path` / `name` 刻意保持原样：URL 属对外行为，改名会影响外链与分享链接。
+> 项目未上线：旧 PascalCase / camelCase URL **不再保留 redirect**，请只用新路径。
 
 ## 四、装修楼层（`index-decorate` 目录整体改名）
 

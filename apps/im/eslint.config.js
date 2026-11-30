@@ -36,6 +36,14 @@ export default tseslint.config(
   js.configs.recommended,
   ...tseslint.configs.recommended,
   ...pluginVue.configs["flat/essential"],
+  // monorepo 下 VS Code 会同时看到多个 eslint.config；显式锚定本包根目录
+  {
+    languageOptions: {
+      parserOptions: {
+        tsconfigRootDir: import.meta.dirname,
+      },
+    },
+  },
   {
     files: ["src/**/*.{js,ts,vue}"],
     languageOptions: {

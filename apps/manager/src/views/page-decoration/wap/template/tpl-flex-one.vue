@@ -29,7 +29,7 @@ const wrapperBg = computed(() => {
 })
 </script>
 <style lang="scss" scoped>
-@import './tpl.scss';
+@import "@spring-breeze/shared/styles/decorate/tpl.scss";
 .flex-one{
     width: 100%;
     display: block;

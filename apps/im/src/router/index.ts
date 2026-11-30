@@ -28,7 +28,7 @@ const routes: RouteRecordRaw[] = [
   },
   {
     path: "/:pathMatch(.*)*",
-    name: "404 NotFound",
+    name: "not-found",
     component: () => import("@/views/other/404.vue"),
     meta: {
       title: "404 NotFound",

@@ -31,7 +31,7 @@
 
 <script>
 export default {
-  name: "GoodsDetail",
+  name: "goods-detail",
   beforeRouteEnter (to, from, next) {
     window.scrollTo(0, 0);
     next();
@@ -137,7 +137,7 @@ function goGoodsList (currIndex) {
     }
   });
   return {
-    path: "/goodsList",
+    path: "/goods-list",
     query: { categoryId: arr.toString() },
   };
 }

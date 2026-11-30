@@ -208,7 +208,7 @@ onBeforeRouteLeave((to, from) => {
 </script>
 
 <style lang="scss" scoped>
-@import "@/styles/table-common.scss";
+@import "@spring-breeze/shared/styles/list-search.scss";
 .search > .el-card + .el-card {
   margin-top: 16px;
 }

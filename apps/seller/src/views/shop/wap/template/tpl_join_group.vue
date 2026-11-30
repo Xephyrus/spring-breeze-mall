@@ -31,7 +31,7 @@
 defineProps(["res"]);
 </script>
 <style lang="scss" scoped>
-@import "./tpl.scss";
+@import "@spring-breeze/shared/styles/decorate/tpl.scss";
 .join-box {
   display: flex;
 }

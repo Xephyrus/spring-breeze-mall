@@ -1,27 +1,8 @@
-import * as Foundation from "./Foundation";
 import type { App } from "vue";
+import { unitPrice, formatPrice } from "@spring-breeze/shared/money";
+import { secrecyMobile } from "@spring-breeze/shared/privacy";
 
-/**
- * 金额展示：2999 → 2,999.00
- *
- * @param val 金额
- * @param unit 单位前缀（如 ¥）
- * @param location before: 只取整数部分；after: 只取小数部分
- */
-export function unitPrice(
-  val?: number | string | null,
-  unit?: string,
-  location?: "before" | "after"
-): string {
-  const price = Foundation.formatPrice(val ?? 0);
-  if (location === "before") {
-    return price.substr(0, price.length - 3);
-  }
-  if (location === "after") {
-    return price.substr(-2);
-  }
-  return (unit || "") + price;
-}
+export { unitPrice, formatPrice, secrecyMobile };
 
 /** 处理 unix 时间戳（秒），转换为可阅读时间格式 */
 export function unixToDate(unix?: number | null, format?: string): string {
@@ -55,15 +36,6 @@ export function unixToDate(unix?: number | null, format?: string): string {
 export function unitAddress(val?: string | null): string {
   if (!val) return "";
   return val.replace(/,/g, " ");
-}
-
-/** 13888888888 → 138****8888 */
-export function secrecyMobile(mobile: string | number): string {
-  const text = String(mobile);
-  if (!/\d{11}/.test(text)) {
-    return text;
-  }
-  return text.replace(/(\d{3})(\d{4})(\d{4})/, "$1****$3");
 }
 
 /** 商品在列表中的展示价格（单品立减用服务端活动价） */

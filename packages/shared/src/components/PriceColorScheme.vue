@@ -7,7 +7,7 @@
 
 <script setup lang="ts">
 import { computed, getCurrentInstance, type CSSProperties } from "vue";
-import { unitPrice } from "@/utils/filters";
+import { unitPrice } from "../money";
 
 defineOptions({ name: "priceColorScheme" });
 
@@ -39,7 +39,8 @@ const displayText = computed(() => {
 });
 
 const priceStyle = computed(() => {
-  const resolvedColor = props.color || (proxy as { $mainColor?: string })?.$mainColor || "";
+  const resolvedColor =
+    props.color || (proxy as { $mainColor?: string })?.$mainColor || "";
   return resolvedColor
     ? { color: resolvedColor, ...props.customStyle }
     : { ...props.customStyle };

@@ -222,7 +222,7 @@
 
 <script>
 export default {
-  name: "Cart",
+  name: "cart",
   beforeRouteEnter(to, from, next) {
     window.scrollTo(0, 0);
     next();
@@ -260,7 +260,7 @@ const skuList = ref([]); // sku列表
 // 跳转商品详情
 function goGoodsDetail(skuId, goodsId) {
   let routeUrl = router.resolve({
-    path: "/goodsDetail",
+    path: "/goods-detail",
     query: { skuId, goodsId },
   });
   window.open(routeUrl.href, "_blank");

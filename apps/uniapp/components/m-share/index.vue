@@ -70,14 +70,12 @@ const close = () => {
 }
 
 const weChatShare = () => {
-  // @ts-ignore
   const proxy = getCurrentInstance()?.proxy
   if (proxy) {
-    // @ts-ignore
     proxy.$u.mpShare = {
       title: shareTitle(),
       path: '',
-      imageUrl: props.thumbnail || ''
+      imageUrl: props.thumbnail || '',
     }
   }
 }

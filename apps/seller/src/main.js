@@ -8,7 +8,7 @@ import { setupElementPlus } from "@/plugins/element";
 import { setupLegacyMessage } from "@/utils/message";
 import { setupImgFallback } from "@/utils/img-fallback";
 import liliDialog from "@/views/lili-dialog";
-import PriceColorScheme from "@/components/price-color-scheme.vue";
+import PriceColorScheme from "@spring-breeze/shared/components/PriceColorScheme.vue";
 import { install as installVueQr } from "vue-qr";
 import {
   getRequest,

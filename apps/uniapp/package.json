@@ -10,7 +10,7 @@
   "scripts": {
     "postinstall": "node scripts/apply-uview-patch.js && node scripts/patch-mqtt-abort.js && node scripts/patch-vendor-harmony.js",
     "typecheck": "vue-tsc --noEmit -p tsconfig.json --pretty false",
-    "lint": "eslint . --max-warnings 24",
+    "lint": "eslint . --max-warnings 0",
     "lint:fix": "eslint . --fix",
     "test": "node scripts/test-lottery-wheel.mjs && node scripts/test-payment-success.mjs && node scripts/test-goods-sku.mjs && node scripts/test-order-evaluation.mjs && node scripts/test-loading.mjs && node scripts/test-mqtt-app-runtime.js && node scripts/test-check-bankno.mjs && node scripts/test-goods-type.mjs && node scripts/test-appointment-goods.mjs && node scripts/test-gift-card.mjs && node scripts/test-foundation.mjs && node scripts/test-display-format.mjs && node scripts/test-live-setting.mjs && node scripts/test-decorate-link.mjs && node scripts/test-order-delivery.mjs && node scripts/test-distribution-status.mjs",
     "test:goods-type": "node scripts/test-goods-type.mjs",
@@ -35,6 +35,7 @@
   },
   "license": "Apache-2.0",
   "dependencies": {
+    "@spring-breeze/shared": "workspace:*",
     "@tencentcloud/chat": "catalog:",
     "hls.js": "catalog:",
     "mqtt": "5.15.1",

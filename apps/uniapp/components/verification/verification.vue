@@ -1,9 +1,9 @@
 <template>
   <view>
     <view
-      v-if="!state.hid"
+      v-if="!state.hidden"
       class="flex-row-center"
-      :style="{ top: state.scHight }"
+      :style="{ top: state.panelTop }"
       style="width: 750rpx; position: fixed; z-index: 100; left: 0; background-color: #ffffff; padding: 40rpx 0"
     >
       <view class="flex-column-center">
@@ -26,18 +26,18 @@
             direction="horizontal"
           >
             <image
-              :src="state.imgbk"
+              :src="state.puzzleImage"
               class="image"
               mode="aspectFit"
               :style="{
                 height: state.sliderHeight,
                 width: state.sliderWidth,
-                'margin-top': state.imgbKH,
+                'margin-top': state.puzzleOffsetY,
               }"
             ></image>
           </movable-view>
           <image
-            :src="state.img"
+            :src="state.backgroundImage"
             mode="aspectFit"
             :style="{ height: state.originalHeight, width: state.originalWidth }"
             style="border-radius: 24rpx"
@@ -46,14 +46,14 @@
 
         <movable-area class="v-track" animation="false">
           <view class="v-fill" :style="{ width: fillWidth }"></view>
-          <text class="v-track-text" :style="{ color: state.col }">{{
-            state.hasImg
+          <text class="v-track-text" :style="{ color: state.hintColor }">{{
+            state.trackHint
           }}</text>
           <movable-view
             scale-value="1"
             animation="false"
             damping="50"
-            :x="state.movePv"
+            :x="state.handleNudge"
             class="v-handle"
             :style="handleStyle"
             direction="horizontal"
@@ -63,7 +63,7 @@
             <u-icon
               color="#ffffff"
               size="38"
-              v-if="state.endLoad"
+              v-if="state.verifyIdle"
               name="arrow-right"
             ></u-icon>
             <u-icon color="#ffffff" size="38" v-else name="reload"></u-icon>
@@ -129,62 +129,51 @@ const handleStyle = computed(() => {
   return { background: mainColor.value, boxShadow: `0 6rpx 20rpx ${glow}` }
 })
 const state = reactive({
-  flage: false,
-  key: '', // key
-  vsrtx: '点击进行验证', // 按钮提示语
-  vsr: false,
-  hid: true,
-  col: '#838383',
-  movePv: 0,
-  hasImg: '拖动滑块已完成拼图',
-  spcode: '',
-  tl: 0,
-  moveCode: 0,
-  // X轴移动距离
+  key: '',
+  verified: false,
+  hidden: true,
+  hintColor: '#838383',
+  /** 失败后微调手柄位置，强制 movable-view 复位 */
+  handleNudge: 0,
+  trackHint: '拖动滑块已完成拼图',
+  captchaCode: '',
+  distanceRatio: 0,
+  movePos: 0,
   moveX: 0,
-  // 模版高度
   originalHeight: '',
-  // 模版宽度
   originalWidth: '',
-  // 拼图高度
   sliderHeight: '',
-  // 平涂宽度
   sliderWidth: '',
-  scHight: 0,
-  // 原图
-  img: '',
-  // 拼图
-  imgbk: '',
-  endLoad: true,
-  imgbKH: ''
+  panelTop: 0 as number | string,
+  backgroundImage: '',
+  puzzleImage: '',
+  verifyIdle: true,
+  puzzleOffsetY: '',
 })
 
-// 可自行调整
-state.scHight = ((win.screenHeight / 2 - 200) + 'px') as unknown as number
+state.panelTop = win.screenHeight / 2 - 200 + 'px'
 getCode()
 
 function show() {
-  state.hid = false
+  state.hidden = false
 }
 
 function hide() {
-  if (!state.vsr) {
-    // vsr判断是否验证成功，成功隐藏验证框
-    state.hid = !state.hid
+  if (!state.verified) {
+    state.hidden = !state.hidden
   }
 }
 
 function error() {
-  state.vsr = false
-  state.hid = false
+  state.verified = false
+  state.hidden = false
   state.moveX = 0
-  state.moveCode = 0
+  state.movePos = 0
 }
 
-// 获取验证图片
 function getCode() {
-  state.col = '#b3afae'
-  state.hasImg = '图片加载中...'
+  state.hintColor = '#b3afae'
+  state.trackHint = '图片加载中...'
   if (!storage.getUuid()) {
     storage.setUuid((uuid as any).v1())
   }
@@ -194,24 +183,19 @@ function getCode() {
       uuid: storage.getUuid()
     },
     success: (res: any) => {
-      state.col = '#838383'
-      state.hasImg = '拖动滑块以完成拼图'
+      state.hintColor = '#838383'
+      state.trackHint = '拖动滑块以完成拼图'
       const data = res.data.result
 
-      // base64的图片
-      state.img = data.backImage
-      state.imgbk = data.slidingImage
-      // 根据参数动态适应验证图片的高宽
-      state.imgbKH = data.randomY * 1.8 + 'rpx'
+      state.backgroundImage = data.backImage
+      state.puzzleImage = data.slidingImage
+      state.puzzleOffsetY = data.randomY * 1.8 + 'rpx'
       state.originalHeight = data.originalHeight * 1.8 + 'rpx'
       state.originalWidth = data.originalWidth * 1.8 + 'rpx'
       state.sliderHeight = data.sliderHeight * 1.8 + 'rpx'
       state.sliderWidth = data.sliderWidth * 1.8 + 'rpx'
-      // 适应比率，用来适应滑动距离
-      state.tl = 1 / (1.8 * l)
-      // 无用信息
-      state.spcode = data.capcode
-      // 验证令牌
+      state.distanceRatio = 1 / (1.8 * l)
+      state.captchaCode = data.capcode
       state.key = data.key
       store.state.verificationKey = data.key
     }
@@ -219,8 +203,7 @@ function getCode() {
 }
 
 function end() {
-  state.endLoad = false
-  // 验证拼图位置是否正确
+  state.verifyIdle = false
   uni.request({
     method: 'POST',
     url:
@@ -228,12 +211,12 @@ function end() {
       '/common/slider/' +
       props.business +
       '?xPos=' +
-      parseInt(String(state.moveCode * state.tl)),
+      parseInt(String(state.movePos * state.distanceRatio)),
     header: {
       uuid: storage.getUuid()
     },
     success: (res: any) => {
-      state.endLoad = true
+      state.verifyIdle = true
       if (res.data.result == false) {
         res.data.result = false
       } else {
@@ -241,18 +224,12 @@ function end() {
       }
 
       if (res.data && res.data.result) {
-        // 验证成功后把key发送出去,后端会把验证信息存在缓存里
         emit('send', state.key)
         hide()
-        state.vsr = true
-        state.vsrtx = '已通过验证'
+        state.verified = true
       } else {
-        getCode() // 让滑块回到起始位置
-        if (state.movePv == 1) {
-          state.movePv = 0
-        } else {
-          state.movePv = 1
-        }
+        getCode()
+        state.handleNudge = state.handleNudge == 1 ? 0 : 1
       }
     },
     fail: () => {
@@ -261,10 +238,9 @@ function end() {
   })
 }
 
-// 绑定拼图位置
 function moveChange(e: any) {
   state.moveX = e.detail.x
-  state.moveCode = e.detail.x
+  state.movePos = e.detail.x
 }
 
 defineExpose({
@@ -353,157 +329,14 @@ defineExpose({
   font-size: 22rpx;
   color: #d9d9d9;
 }
-.dh-wt {
-  animation: at 1.1s ease;
-  animation-iteration-count: infinite;
-  animation-direction: alternate;
-  background-color: $main-color;
-  border-radius: 50%;
-}
-
-@keyframes at {
-  from {
-    width: 27rpx;
-    height: 27rpx;
-  }
-
-  to {
-    width: 45rpx;
-    height: 45rpx;
-  }
-}
-
-.ttcl {
-  color: $main-color;
-}
-
-.border-index {
-  border: 1rpx solid $main-color;
-}
-
-.status_bar {
-  height: var(--status-bar-height);
-  background-color: #f1f1f1;
-  width: 100%;
-}
-
-.status_bar-nobg {
-  height: var(--status-bar-height);
-  width: 100%;
-}
-
-/* 转圈动画 */
-.turn-load {
-  animation: turnmy 1s linear infinite;
-}
-
-@keyframes turnmy {
-  0% {
-    -webkit-transform: rotate(0deg);
-  }
-
-  25% {
-    -webkit-transform: rotate(90deg);
-  }
-
-  50% {
-    -webkit-transform: rotate(180deg);
-  }
-
-  75% {
-    -webkit-transform: rotate(270deg);
-  }
-
-  100% {
-    -webkit-transform: rotate(360deg);
-  }
-}
-
-.status_bar-fixed {
-  height: var(--status-bar-height);
-  width: 100%;
-  position: fixed;
-  background-color: #f1f1f1;
-  z-index: 20;
-}
-
-.head-dh-my {
+.flex {
   display: flex;
-  position: fixed;
-  justify-content: space-around;
-  align-items: flex-end;
-  padding-bottom: 10rpx;
-  z-index: 15;
-  background-color: #e3e3e3;
-  width: 750rpx;
-}
-
-.padding-left {
-  padding-left: 20rpx;
-}
-
-.padding-left-top {
-  padding-left: 20rpx;
-  padding-top: 20rpx;
-}
-
-.padding-right {
-  padding-right: 20rpx;
-}
-
-.input-my {
-  padding-left: 20rpx;
-  border-radius: 40rpx;
-  height: 50rpx;
-  margin: 10rpx;
-}
-
-.tb-tag-absolute {
-  position: absolute;
-  z-index: 5;
-  border-radius: 25rpx;
-  font-size: 16rpx;
-  margin-left: 25rpx;
-  margin-top: -35rpx;
 }
 
 .flex-column-center {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  align-items: center;
-}
-
-.flex-column-between {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.flex-column-start {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-
-.flex-column-around {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-around;
-  align-items: center;
-}
-
-.flex-row-start {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-}
-
-.flex-row-around {
-  display: flex;
-  flex-direction: row;
-  justify-content: space-around;
   align-items: center;
 }
 
@@ -514,92 +347,4 @@ defineExpose({
   align-items: center;
 }
 
-.flex-row-between {
-  display: flex;
-  flex-direction: row;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.my-title {
-  font-size: 35rpx;
-  font-weight: bold;
-}
-
-.my-neirong {
-  font-size: 26rpx;
-  color: #6d6d6d;
-}
-
-.my-neirong-sm {
-  font-size: 23rpx;
-  color: #616161;
-}
-
-.my-tag-text {
-  font-size: 22rpx;
-  padding-top: 20rpx;
-  color: #bababa;
-}
-
-.padding-top {
-  padding-top: 35rpx;
-}
-
-.padding-top-sm {
-  padding-top: 20rpx;
-}
-
-.bottom-dh {
-  background-color: #f1f1f1;
-  position: fixed;
-  z-index: 10;
-  bottom: 0;
-  width: 750rpx;
-  height: 110rpx;
-}
-
-.tb-text {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-}
-
-.bottom-text {
-  width: 750rpx;
-  position: fixed;
-  text-align: center;
-  font-size: 26rpx;
-  color: #9d9d9d;
-  bottom: 70rpx;
-}
-
-.moneycolor {
-  color: #ea5002;
-}
-
-.margin-top {
-  margin-top: 20rpx;
-}
-
-.margin-top-sm {
-  margin-top: 12rpx;
-}
-
-.margin {
-  margin: 20rpx;
-}
-
-.margin-left {
-  margin-left: 20rpx;
-}
-
-.margin-right {
-  margin-right: 20rpx;
-}
-
-.main-color {
-  color: #07d188;
-}
 </style>

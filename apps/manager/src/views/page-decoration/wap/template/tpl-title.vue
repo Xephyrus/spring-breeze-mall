@@ -104,7 +104,7 @@ const moreStyle = computed<CSSProperties>(() => ({
 }));
 </script>
 <style lang="scss" scoped>
-@import "./tpl.scss";
+@import "@spring-breeze/shared/styles/decorate/tpl.scss";
 .layout {
   background: #ffffff;
 }

@@ -29,7 +29,7 @@ import { Message, Modal } from "@/utils/message";
 import { delMemberMsg, getMemberMessage, readMemberMsg } from '@/api/member.js';
 import { refreshUnreadMessage } from '@/utils/unreadMessage';
 
-defineOptions({ name: 'MsgDetail' });
+defineOptions({ name: 'msg-detail' });
 
 const route = useRoute();
 const router = useRouter();
@@ -84,7 +84,7 @@ function markRead () {
 }
 
 function goBack () {
-  router.push({ name: 'MsgList' })
+  router.push({ name: 'msg-list' })
 }
 
 function removeMessage () {

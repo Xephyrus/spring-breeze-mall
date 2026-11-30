@@ -92,7 +92,7 @@ function getOrderDetail() { // 获取订单详情
   orderDetail(route.query.sn).then(res => {
     if (res.result?.order?.orderStatus === 'CANCELLED') {
       Message.warning('订单已取消，无法发起投诉');
-      router.push({ name: 'MyOrder' });
+      router.push({ name: 'my-order' });
       return;
     }
     order.value = res.result
@@ -124,14 +124,14 @@ function save() { // 提交投诉信息
   handleComplain(params).then(res => {
     if (res.success) {
       Message.success('投诉申请已提交，感谢您的反馈')
-      router.push({name: 'ComplainList'})
+      router.push({name: 'complain-list'})
     }
   })
 }
 
 function goGoodsDetail(skuId, goodsId) { // 跳转商品详情
   let routerUrl = router.resolve({
-    path: '/goodsDetail',
+    path: '/goods-detail',
     query: {skuId, goodsId}
   })
   window.open(routerUrl.href, '_blank')

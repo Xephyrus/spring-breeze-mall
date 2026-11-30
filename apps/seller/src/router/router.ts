@@ -40,7 +40,7 @@ export const pcFloorDecorationRouter: MenuRoute = {
 // 作为Main组件的子页面展示但是不在左侧菜单显示的路由写在otherRouter里
 export const otherRouter: MenuRoute = {
   path: "/",
-  name: "otherRouter",
+  name: "other-router",
   redirect: "/home",
   component: Main,
   children: [
@@ -231,28 +231,28 @@ export const otherRouter: MenuRoute = {
     {
       path: "statistics/store-performance",
       title: "店铺业绩报表",
-      name: "storePerformanceReport",
+      name: "store-performance-report",
       meta: { title: "店铺业绩报表" },
       component: () => import("@/views/statistics/store-performance.vue")
     },
     {
       path: "statistics/goods-comparison",
       title: "商品同比环比报表",
-      name: "goodsComparisonReport",
+      name: "goods-comparison-report",
       meta: { title: "商品同比环比报表" },
       component: () => import("@/views/statistics/goods-comparison.vue")
     },
     {
       path: "statistics/sales-order-detail",
       title: "销售订单明细报表",
-      name: "salesOrderDetailReport",
+      name: "sales-order-detail-report",
       meta: { title: "销售订单明细报表" },
       component: () => import("@/views/statistics/sales-order-detail.vue")
     },
     {
       path: "statistics/goods-sales-summary",
       title: "商品销售汇总报表",
-      name: "goodsSalesSummaryReport",
+      name: "goods-sales-summary-report",
       meta: { title: "商品销售汇总报表" },
       component: () => import("@/views/statistics/goods-sales-summary.vue")
     },

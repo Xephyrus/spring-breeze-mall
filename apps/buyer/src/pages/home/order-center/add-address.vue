@@ -47,7 +47,7 @@ import {
   getAddrDetail,
 } from "@/api/address";
 
-defineOptions({ name: "AddAddress" });
+defineOptions({ name: "add-address" });
 
 const route = useRoute();
 const router = useRouter();
@@ -91,7 +91,7 @@ function save() {
           .then((res) => {
             loading.value = false;
             if (res.success) {
-              router.push("/home/MyAddress");
+              router.push("/home/my-address");
             }
           })
           .catch(() => {
@@ -102,7 +102,7 @@ function save() {
           .then((res) => {
             loading.value = false;
             if (res.success) {
-              router.push("/home/MyAddress");
+              router.push("/home/my-address");
             }
           })
           .catch(() => {

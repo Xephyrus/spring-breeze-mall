@@ -32,7 +32,7 @@ import type { WapTemplateRes } from "../../types";
 defineProps<{ res: WapTemplateRes & { list?: Array<{ title?: string }> } }>();
 </script>
 <style lang="scss" scoped>
-@import "./tpl.scss";
-@import './advertising.scss';
+@import "@spring-breeze/shared/styles/decorate/tpl.scss";
+@import "@spring-breeze/shared/styles/decorate/advertising.scss";
 
 </style>

@@ -293,7 +293,7 @@ function confirmShops(rows: Array<Record<string, unknown>>) {
 }
 
 function removeShop(index: number) {
-  removeListItem(firstItem.value.shopList, index);
+  removeListItem(firstItem.value.shopList ?? [], index);
 }
 
 function linkText(url: { ___type?: string; [key: string]: unknown }) {
@@ -363,7 +363,7 @@ onMounted(() => {
 </script>
 
 <style scoped lang="scss">
-@import "../controls/field-common.scss";
+@import "@spring-breeze/shared/styles/decorate/field-common.scss";
 @import "../controls/panel-common.scss";
 
 .icon-row {

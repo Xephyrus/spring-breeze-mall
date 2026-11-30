@@ -89,7 +89,7 @@ function changePageSize (v) {
 }
 function openDetail (row) {
   sessionStorage.setItem('buyer-member-message', JSON.stringify(row))
-  router.push({ name: 'MsgDetail', query: { id: row.id } })
+  router.push({ name: 'msg-detail', query: { id: row.id } })
 }
 function getList () {
   memberMsgList(params).then(res => {

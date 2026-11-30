@@ -144,7 +144,7 @@ import {afterSaleList, cancelAfterSale} from '@/api/member.js';
 import {afterSaleDelivery, getLogisticsCompany} from '@/api/order.js';
 import {afterSaleStatusList} from '../enumeration.js'
 
-defineOptions({ name: 'AfterSale' });
+defineOptions({ name: 'after-sale' });
 
 const router = useRouter();
 
@@ -188,7 +188,7 @@ const activeTab = ref(0);
 
 function goDetail(sn) { // 跳转售后详情
   router.push({
-    name: 'AfterSaleDetail',
+    name: 'after-sale-detail',
     query: {sn}
   })
 }
@@ -211,7 +211,7 @@ function cancel(sn) { // 取消售后申请
 function goodsDetail(skuId, goodsId) {
   // 跳转商品详情
   let routeUrl = router.resolve({
-    path: '/goodsDetail',
+    path: '/goods-detail',
     query: {skuId, goodsId}
   });
   window.open(routeUrl.href, '_blank');

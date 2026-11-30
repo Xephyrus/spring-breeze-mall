@@ -35,13 +35,13 @@ const iconList = ref([
   {
     icon:"notification",
     label:"消息",
-    path:"/home/MsgList",
+    path:"/home/msg-list",
     requireLogin: true,
   },
   {
     icon:"collage",
     label:"收藏",
-    path:"/home/Favorites",
+    path:"/home/favorites",
     requireLogin: true,
   },
   {

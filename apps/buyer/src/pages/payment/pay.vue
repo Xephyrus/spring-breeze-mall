@@ -359,7 +359,7 @@ import { canUseCouponList } from "@/api/member.js";
 import { isECoupon, shouldSkipPaymentPage } from "@/constants/goodsType";
 import { useAppStore } from "@/stores/app";
 
-defineOptions({ name: "Pay" });
+defineOptions({ name: "pay" });
 
 const route = useRoute();
 const router = useRouter();
@@ -486,7 +486,7 @@ function init() {
 }
 function goAddressManage() {
   // 跳转地址管理页面
-  router.push("/home/MyAddress");
+  router.push("/home/my-address");
 }
 function getAddress() {
   // 获取收货地址列表
@@ -904,7 +904,7 @@ function getShopGifts(shop) {
 function goGoodsDetail(skuId, goodsId) {
   // 跳转商品详情
   let routeUrl = router.resolve({
-    path: "/goodsDetail",
+    path: "/goods-detail",
     query: { skuId, goodsId },
   });
   window.open(routeUrl.href, "_blank");
@@ -967,7 +967,7 @@ function pay() {
       if (res.success) {
         const way = params.way;
         if (shouldSkipPaymentPage(res.result, way)) {
-          router.push("/payDone");
+          router.push("/pay-done");
           return;
         }
         router.push({

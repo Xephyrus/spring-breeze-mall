@@ -7,12 +7,12 @@
           <router-link :to="options.loginUrl || '/login'" class="auth-item">
             [{{ options.loginText || '登录' }}]
           </router-link>
-          <router-link :to="options.registerUrl || '/signUp'" class="auth-item">
+          <router-link :to="options.registerUrl || '/sign-up'" class="auth-item">
             [{{ options.registerText || '免费注册' }}]
           </router-link>
         </span>
         <span class="auth-links user-logged" v-else>
-          <router-link :to="options.userCenterUrl || '/home/MyOrder'" class="user-name">
+          <router-link :to="options.userCenterUrl || '/home/my-order'" class="user-name">
             欢迎，{{ username }}
           </router-link>
           <span class="sep">|</span>
@@ -52,10 +52,10 @@ const props = defineProps({
 });
 
 const defaultMenus = [
-  { title: '基本信息', url: '/home/Profile' },
-  { title: '我的订单', url: '/home/MyOrder' },
-  { title: '账户安全', url: '/home/AccountSafe' },
-  { title: '消息', url: '/home/MsgList' }
+  { title: '基本信息', url: '/home/profile' },
+  { title: '我的订单', url: '/home/my-order' },
+  { title: '账户安全', url: '/home/account-safe' },
+  { title: '消息', url: '/home/msg-list' }
 ];
 
 const username = computed(() => {

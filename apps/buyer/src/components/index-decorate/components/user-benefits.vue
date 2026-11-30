@@ -25,13 +25,13 @@
     <!-- 已登录时提供会员入口，装修中的登录与注册文案仅用于游客。 -->
     <div v-if="isLoggedIn" class="action-btn-row">
       <router-link to="/home" class="action-btn login-btn">会员中心</router-link>
-      <router-link to="/home/MyOrder" class="action-btn register-btn">我的订单</router-link>
+      <router-link to="/home/my-order" class="action-btn register-btn">我的订单</router-link>
     </div>
     <div v-else class="action-btn-row">
       <a href="javascript:;" class="action-btn login-btn" @click="handleNavigate(options.loginUrl || '/login')">
         {{ options.loginText || '登录' }}
       </a>
-      <a href="javascript:;" class="action-btn register-btn" @click="handleNavigate(options.registerUrl || '/signUp')">
+      <a href="javascript:;" class="action-btn register-btn" @click="handleNavigate(options.registerUrl || '/sign-up')">
         {{ options.registerText || '注册' }}
       </a>
     </div>
@@ -143,7 +143,7 @@ function metricUrl(key) {
   const configured = isCoupon ? props.options.couponUrl : props.options.orderUrl;
   const legacy = isCoupon ? '/member/coupon' : '/member/order';
   return !configured || configured === legacy
-    ? (isCoupon ? '/home/Coupons' : '/home/MyOrder')
+    ? (isCoupon ? '/home/coupons' : '/home/my-order')
     : configured;
 }
 
@@ -217,8 +217,8 @@ function handleNavigate(url) {
 }
 
 const defaultServices = [
-  { name: '收藏', url: '/home/Favorites', icon: 'Star' },
-  { name: '足迹', url: '/home/MyTracks', icon: 'Clock' },
+  { name: '收藏', url: '/home/favorites', icon: 'Star' },
+  { name: '足迹', url: '/home/my-tracks', icon: 'Clock' },
   { name: '领券', url: '/coupon', icon: 'Present' },
   { name: '帮助', url: '/article', icon: 'Service' }
 ];
@@ -244,8 +244,8 @@ const displayServices = computed(() => {
 /** 兼容装修中保存的旧默认入口，仅修正已知地址，不覆盖其他自定义链接。 */
 function normalizeService(service) {
   const legacyRoutes = {
-    '/member/favorites': '/home/Favorites',
-    '/member/footprint': '/home/MyTracks',
+    '/member/favorites': '/home/favorites',
+    '/member/footprint': '/home/my-tracks',
     '/couponCenter': '/coupon'
   };
   const url = legacyRoutes[service.url] || service.url;

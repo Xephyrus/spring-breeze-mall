@@ -113,7 +113,7 @@ import {
   activateGiftCardCashMemberCard,
 } from "@/api/promotion.js";
 
-defineOptions({ name: "MyGiftCards" });
+defineOptions({ name: "my-gift-cards" });
 
 const router = useRouter();
 
@@ -328,7 +328,7 @@ function onCardPrimaryAction(item) {
     return;
   }
   if (statusTab.value === "AVAILABLE") {
-    router.push(item.cardType === "PICKUP" ? { name: "PickupCard", query: { id: resolveMemberCardId(item) } } : { path: "/goodsList" });
+    router.push(item.cardType === "PICKUP" ? { name: "pickup-card", query: { id: resolveMemberCardId(item) } } : { path: "/goods-list" });
   }
 }
 

@@ -393,7 +393,7 @@ onMounted(() => {
 </script>
 
 <style lang="scss" scoped>
-@import "@/styles/table-common.scss";
+@import "@spring-breeze/shared/styles/list-search.scss";
 
 .search-card {
   margin-bottom: 16px;

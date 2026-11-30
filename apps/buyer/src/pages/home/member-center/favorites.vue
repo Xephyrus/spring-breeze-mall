@@ -44,7 +44,7 @@
     </UserCenterLayout>
 
     <template v-else>
-      <card _Title="近期收藏" :_Size="16" :_Tabs="favoriteWay" :_ActiveTab="activeTabIndex" @_Change="change" _More="全部收藏" _Src="/home/Favorites"></card>
+      <card _Title="近期收藏" :_Size="16" :_Tabs="favoriteWay" :_ActiveTab="activeTabIndex" @_Change="change" _More="全部收藏" _Src="/home/favorites"></card>
       <empty v-if="!list.length" />
       <div v-else class="fav-list" :class="{ 'is-store': params.type === 'STORE' }">
         <div class="fav-cols">
@@ -90,7 +90,7 @@ import { useRoute, useRouter } from "vue-router";
 import { Modal } from "@/utils/message";
 import { collectList, cancelCollect, storeCollectList, cancelStoreCollect } from '@/api/member.js'
 
-defineOptions({ name: 'Favorites' });
+defineOptions({ name: 'favorites' });
 
 const props = defineProps({
   homePage: {
@@ -202,7 +202,7 @@ function buynow(skuId, goodsId, storeId) { // 跳转详情
     })
   } else {
     url = router.resolve({
-      path: '/goodsDetail',
+      path: '/goods-detail',
       query: { skuId, goodsId }
     })
 

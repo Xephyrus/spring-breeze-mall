@@ -1,7 +1,6 @@
 name: CI
 
-# 前端门禁随 push/PR 自动跑；后端编译较重，只在手动触发时跑
-on:
+# 前端门禁�?push/PR 自动跑；后端编译较重，只在手动触发时�?on:
   push:
     branches: [main]
     paths:
@@ -28,8 +27,7 @@ on:
       - 'pnpm-workspace.yaml'
       - 'package.json'
       - '.github/workflows/**'
-  # 手动触发：升级依赖、改后端后想立刻验一遍
-  workflow_dispatch:
+  # 手动触发：升级依赖、改后端后想立刻验一�?  workflow_dispatch:
 
 # 同一分支只保留最新一次，避免排队浪费额度
 concurrency:
@@ -40,11 +38,9 @@ permissions:
   contents: read
 
 jobs:
-  # 大小写敏感性预检：Windows 上 typecheck 能过、Linux 会挂的典型原因
-  # （改名只改大小写、import 大小写与磁盘不一致）
+  # 大小写敏感性预检：Windows �?typecheck 能过、Linux 会挂的典型原�?  # （改名只改大小写、import 大小写与磁盘不一致）
   precheck:
-    name: precheck · import 大小写一致性
-    runs-on: ubuntu-latest
+    name: precheck · import 大小写一致�?    runs-on: ubuntu-latest
     timeout-minutes: 10
 
     steps:
@@ -54,7 +50,7 @@ jobs:
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
         with:
-          version: 12.14.0
+          version: 12.23.0
           run_install: false
 
       - name: Setup Node
@@ -65,7 +61,7 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # 完整的 precheck：大小写 / 凭据 / 标签选择器 / 第三方补丁 / catalog 漂移 / v-html 清洗 + regexp 测试
+      # 完整�?precheck：大小写 / 凭据 / 标签选择�?/ 第三方补�?/ catalog 漂移 / v-html 清洗 + regexp 测试
       # 结果写进 ::error::，即使拿不到日志，Summary 页的 Annotations 也能看到具体文件
       - name: Precheck (all gates)
         run: |
@@ -73,8 +69,7 @@ jobs:
           pnpm ci:precheck 2>&1 | tee precheck.log
           exit ${PIPESTATUS[0]}
 
-      # shared 包的 sanitizeHtml 涉及 XSS 面，单独跑 vitest（jsdom）
-      - name: Shared package tests
+      # shared 包的 sanitizeHtml 涉及 XSS 面，单独�?vitest（jsdom�?      - name: Shared package tests
         run: pnpm test:shared
 
       - name: Annotate failures
@@ -94,7 +89,7 @@ jobs:
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
         with:
-          version: 12.14.0
+          version: 12.23.0
           run_install: false
 
       - name: Setup Node
@@ -106,21 +101,19 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # 类型门：严格模式 + strictTemplates，0 错误才算通过
+      # 类型门：严格模式 + strictTemplates�? 错误才算通过
       - name: Typecheck (vue-tsc)
         run: pnpm --filter @spring-breeze/manager typecheck
 
-      # Lint 门：--max-warnings 67 写在 package.json 的 lint 脚本里，
-      # 这是「只减不增」的 ratchet，改脚本才能放宽，评审时一眼可见
-      - name: Lint (ratchet)
+      # Lint 门：--max-warnings 67 写在 package.json �?lint 脚本里，
+      # 这是「只减不增」的 ratchet，改脚本才能放宽，评审时一眼可�?      - name: Lint (ratchet)
         run: pnpm --filter @spring-breeze/manager lint
 
-      # 单元测试门：vitest（jsdom），每个 app 的 src/**/*.spec.ts
+      # 单元测试门：vitest（jsdom），每个 app �?src/**/*.spec.ts
       - name: Test (vitest)
         run: pnpm --filter @spring-breeze/manager test
 
-      # 构建门：产物构建通过（大项目需要抬高 Node 堆，否则 Rolldown 会 OOM）
-      - name: Build
+      # 构建门：产物构建通过（大项目需要抬�?Node 堆，否则 Rolldown �?OOM�?      - name: Build
         run: pnpm --filter @spring-breeze/manager build
         env:
           NODE_OPTIONS: --max-old-space-size=3072
@@ -137,7 +130,7 @@ jobs:
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
         with:
-          version: 12.14.0
+          version: 12.23.0
           run_install: false
 
       - name: Setup Node
@@ -149,20 +142,17 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # 类型门：seller 已全量 TS（strict），装修子系统仍豁免命名但同样过类型检查
-      - name: Typecheck (vue-tsc)
+      # 类型门：seller 已全�?TS（strict），装修子系统仍豁免命名但同样过类型检�?      - name: Typecheck (vue-tsc)
         run: pnpm --filter @spring-breeze/seller typecheck
 
-      # Lint 门：ratchet 值写在 seller 的 package.json lint 脚本里（当前 58）
-      - name: Lint (ratchet)
+      # Lint 门：ratchet 值写�?seller �?package.json lint 脚本里（当前 58�?      - name: Lint (ratchet)
         run: pnpm --filter @spring-breeze/seller lint
 
-      # 单元测试门：vitest（jsdom），每个 app 的 src/**/*.spec.ts
+      # 单元测试门：vitest（jsdom），每个 app �?src/**/*.spec.ts
       - name: Test (vitest)
         run: pnpm --filter @spring-breeze/seller test
 
-      # 导航回归（Node 内置测试运行器）：权限裁剪、详情页归属、跨分组检索
-      - name: Test (navigation)
+      # 导航回归（Node 内置测试运行器）：权限裁剪、详情页归属、跨分组检�?      - name: Test (navigation)
         run: pnpm --filter @spring-breeze/seller test
 
       - name: Build
@@ -182,7 +172,7 @@ jobs:
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
         with:
-          version: 12.14.0
+          version: 12.23.0
           run_install: false
 
       - name: Setup Node
@@ -194,15 +184,15 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # im 已全量 TS（src 下 0 个 .js，唯一例外是装修预设数据亦已转换）
+      # im 已全�?TS（src �?0 �?.js，唯一例外是装修预设数据亦已转换）
       - name: Typecheck (vue-tsc)
         run: pnpm --filter @spring-breeze/im typecheck
 
-      # Lint 门：im 的 ratchet 已收紧到 --max-warnings 0
+      # Lint 门：im �?ratchet 已收紧到 --max-warnings 0
       - name: Lint (ratchet 0)
         run: pnpm --filter @spring-breeze/im lint
 
-      # 单元测试门：vitest（jsdom），每个 app 的 src/**/*.spec.ts
+      # 单元测试门：vitest（jsdom），每个 app �?src/**/*.spec.ts
       - name: Test (vitest)
         run: pnpm --filter @spring-breeze/im test
 
@@ -221,7 +211,7 @@ jobs:
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
         with:
-          version: 12.14.0
+          version: 12.23.0
           run_install: false
 
       - name: Setup Node
@@ -233,7 +223,7 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # buyer 已全量 TS（仅 double11Preset.js 作为纯数据豁免）
+      # buyer 已全�?TS（仅 double11Preset.js 作为纯数据豁免）
       - name: Typecheck (vue-tsc)
         run: pnpm --filter @spring-breeze/buyer typecheck
 
@@ -241,7 +231,7 @@ jobs:
       - name: Lint (ratchet 0)
         run: pnpm --filter @spring-breeze/buyer lint
 
-      # 单元测试门：vitest（jsdom），每个 app 的 src/**/*.spec.ts
+      # 单元测试门：vitest（jsdom），每个 app �?src/**/*.spec.ts
       - name: Test (vitest)
         run: pnpm --filter @spring-breeze/buyer test
 
@@ -261,7 +251,7 @@ jobs:
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
         with:
-          version: 12.14.0
+          version: 12.23.0
           run_install: false
 
       - name: Setup Node
@@ -273,9 +263,7 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # uni-app 的构建在 HBuilderX 里做（CI 无法产出 H5/小程序/App 包），
-      # 这里只跑静态门禁：类型检查 + lint + 5 个 node 脚本测试。
-      - name: Typecheck (vue-tsc)
+      # uni-app 的构建在 HBuilderX 里做（CI 无法产出 H5/小程�?App 包）�?      # 这里只跑静态门禁：类型检�?+ lint + 5 �?node 脚本测试�?      - name: Typecheck (vue-tsc)
         run: pnpm --filter @spring-breeze/uniapp typecheck
 
       - name: Lint (ratchet)

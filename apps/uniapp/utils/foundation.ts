@@ -8,72 +8,73 @@
  * secrecyMobile 手机号隐私保护
  * randomString  随机生成指定长度的字符串
  */
+import { formatPrice } from "@spring-breeze/shared/money";
+import { secrecyMobile } from "@spring-breeze/shared/privacy";
+
+export { formatPrice, secrecyMobile };
 
 /**
- * 验证银行卡号
+ * 验证银行卡号（Luhn）
  */
-export function checkBankno(bankno) {
+export function checkBankNo(bankNo) {
   // 只接受 15~19 位纯数字：原来空串会走到 `'' == 0` 的宽松比较而误判为合法
-  if (!bankno || !/^\d{15,19}$/.test(String(bankno))) {
+  if (!bankNo || !/^\d{15,19}$/.test(String(bankNo))) {
     return false;
   }
-  const lastNum = bankno.substr(bankno.length - 1, 1); //取出最后一位（与luhm进行比较）
-  const first15Num = bankno.substr(0, bankno.length - 1); //前15或18位
-  const newArr = [];
+  const checkDigit = bankNo.substr(bankNo.length - 1, 1);
+  const payload = bankNo.substr(0, bankNo.length - 1);
+  const reversed = [];
 
-  for (let i = first15Num.length - 1; i > -1; i--) {
-    //前15或18位倒序存进数组
-    newArr.push(first15Num.substr(i, 1));
+  for (let i = payload.length - 1; i > -1; i--) {
+    reversed.push(payload.substr(i, 1));
   }
 
-  const arrJiShu = []; //奇数位*2的积 <9
-  const arrJiShu2 = []; //奇数位*2的积 >9
-  const arrOuShu = []; //偶数位数组
-  for (let j = 0; j < newArr.length; j++) {
+  const oddDoubledLt9 = [];
+  const oddDoubledGte9 = [];
+  const evenDigits = [];
+  for (let j = 0; j < reversed.length; j++) {
     if ((j + 1) % 2 == 1) {
-      //奇数位
-      if (parseInt(newArr[j]) * 2 < 9) arrJiShu.push(parseInt(newArr[j]) * 2);
-      else arrJiShu2.push(parseInt(newArr[j]) * 2);
-    } //偶数位
-    else arrOuShu.push(newArr[j]);
+      if (parseInt(reversed[j]) * 2 < 9) oddDoubledLt9.push(parseInt(reversed[j]) * 2);
+      else oddDoubledGte9.push(parseInt(reversed[j]) * 2);
+    } else {
+      evenDigits.push(reversed[j]);
+    }
   }
 
-  const jishu_child1 = []; //奇数位*2 >9 的分割之后的数组个位数
-  const jishu_child2 = []; //奇数位*2 >9 的分割之后的数组十位数
-  for (let h = 0; h < arrJiShu2.length; h++) {
-    jishu_child1.push(parseInt(arrJiShu2[h]) % 10);
-    jishu_child2.push(parseInt(arrJiShu2[h]) / 10);
+  const oddOnes = [];
+  const oddTens = [];
+  for (let h = 0; h < oddDoubledGte9.length; h++) {
+    oddOnes.push(parseInt(oddDoubledGte9[h]) % 10);
+    oddTens.push(parseInt(oddDoubledGte9[h]) / 10);
   }
 
-  let sumJiShu = 0; //奇数位*2 < 9 的数组之和
-  let sumOuShu = 0; //偶数位数组之和
-  let sumJiShuChild1 = 0; //奇数位*2 >9 的分割之后的数组个位数之和
-  let sumJiShuChild2 = 0; //奇数位*2 >9 的分割之后的数组十位数之和
-  for (let m = 0; m < arrJiShu.length; m++) {
-    sumJiShu = sumJiShu + parseInt(arrJiShu[m]);
+  let sumOddLt9 = 0;
+  let sumEven = 0;
+  let sumOddOnes = 0;
+  let sumOddTens = 0;
+  for (let m = 0; m < oddDoubledLt9.length; m++) {
+    sumOddLt9 = sumOddLt9 + parseInt(oddDoubledLt9[m]);
   }
-  for (let n = 0; n < arrOuShu.length; n++) {
-    sumOuShu = sumOuShu + parseInt(arrOuShu[n]);
+  for (let n = 0; n < evenDigits.length; n++) {
+    sumEven = sumEven + parseInt(evenDigits[n]);
   }
-  for (let p = 0; p < jishu_child1.length; p++) {
-    sumJiShuChild1 = sumJiShuChild1 + parseInt(jishu_child1[p]);
-    sumJiShuChild2 = sumJiShuChild2 + parseInt(jishu_child2[p]);
+  for (let p = 0; p < oddOnes.length; p++) {
+    sumOddOnes = sumOddOnes + parseInt(oddOnes[p]);
+    sumOddTens = sumOddTens + parseInt(String(oddTens[p]));
   }
-  //计算总和
+
   const sumTotal =
-    parseInt(String(sumJiShu), 10) +
-    parseInt(String(sumOuShu), 10) +
-    parseInt(String(sumJiShuChild1), 10) +
-    parseInt(String(sumJiShuChild2), 10);
-  //计算Luhm值
-  const k = parseInt(String(sumTotal), 10) % 10 == 0 ? 10 : parseInt(String(sumTotal), 10) % 10;
-  const luhm = 10 - k;
-  if (lastNum == luhm) {
-    return true;
-  } else {
-    return false;
-  }
+    parseInt(String(sumOddLt9), 10) +
+    parseInt(String(sumEven), 10) +
+    parseInt(String(sumOddOnes), 10) +
+    parseInt(String(sumOddTens), 10);
+  const rem = parseInt(String(sumTotal), 10) % 10 == 0 ? 10 : parseInt(String(sumTotal), 10) % 10;
+  const luhnDigit = 10 - rem;
+  return checkDigit == luhnDigit;
 }
+
+/** @deprecated 使用 checkBankNo */
+export const checkBankno = checkBankNo;
 
 /**
  * 登录后跳转判断
@@ -157,30 +158,6 @@ export function dateToUnix(date) {
     )
   );
   return parseInt(String(datum.getTime() / 1000), 10);
-}
-
-/**
- * 货币格式化
- * @param price
- * @returns {string}
- */
-export function formatPrice(price) {
-  if (typeof price !== "number") return price;
-  return String(Number(price).toFixed(2)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-}
-
-/**
- * 手机号隐私保护
- * 隐藏中间四位数字
- * @param mobile
- * @returns {*}
- */
-export function secrecyMobile(mobile) {
-  mobile = String(mobile);
-  if (!/\d{11}/.test(mobile)) {
-    return mobile;
-  }
-  return mobile.replace(/(\d{3})(\d{4})(\d{4})/, "$1****$3");
 }
 
 /**
@@ -289,6 +266,7 @@ export default {
   countTimeDown,
   theNextDayTime,
   whetherNavigate,
+  checkBankNo,
   checkBankno,
   parseGoodsImageUrl,
 };

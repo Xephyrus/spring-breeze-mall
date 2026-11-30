@@ -1,6 +1,6 @@
 <template>
   <div class="wrapper">
-    <card _Title="我的订单" :_Size="16" :_Tabs="changeWay" @_Change="change" _More="全部订单" _Src="/home/MyOrder" v-if="homePage"></card>
+    <card _Title="我的订单" :_Size="16" :_Tabs="changeWay" @_Change="change" _More="全部订单" _Src="/home/my-order" v-if="homePage"></card>
 
     <UserCenterLayout
       v-if="!homePage"
@@ -211,7 +211,7 @@ import { getOrderList, sureReceived, cancelOrder, delOrder as deleteOrder } from
 import { afterSaleReason } from '@/api/member';
 import { orderStatusList, afterSaleStatusList } from '../enumeration.js'
 
-defineOptions({ name: 'MyOrder' });
+defineOptions({ name: 'my-order' });
 
 const props = defineProps({
   homePage: { // 判断是否个人中心首页展示内容
@@ -272,7 +272,7 @@ function canShowRefundTag (order, goods) {
 function goodsDetail (skuId, goodsId) {
   // 跳转商品详情
   let routeUrl = router.resolve({
-    path: '/goodsDetail',
+    path: '/goods-detail',
     query: { skuId, goodsId }
   });
   window.open(routeUrl.href, '_blank');
@@ -300,7 +300,7 @@ function change (index) {
   else query.tag = params.tag;
   const current = route.query.tag || 'ALL';
   if (current !== params.tag) {
-    router.replace({ name: 'MyOrder', query });
+    router.replace({ name: 'my-order', query });
   }
   getList()
 }
@@ -312,10 +312,10 @@ function shopPage (id) {
   });
 }
 function orderDetail (sn) {
-  router.push({ name: 'OrderDetail', query: {sn} });
+  router.push({ name: 'order-detail', query: {sn} });
 }
 function goAfterSaleDetail (sn) {
-  router.push({ name: 'AfterSaleDetail', query: { sn } });
+  router.push({ name: 'after-sale-detail', query: { sn } });
 }
 function received (sn) { // 确认收货
   sureReceived(sn).then(res => {
@@ -463,7 +463,7 @@ function isUnpaid (order) {
 }
 
 watch(() => route.query.tag, () => {
-  if (props.homePage || route.name !== 'MyOrder') return;
+  if (props.homePage || route.name !== 'my-order') return;
   const next = route.query.tag || 'ALL';
   if (params.tag === next) return;
   applyRouteTag();

@@ -207,7 +207,7 @@ function goGoodsList(id, secondId, firstId) {
     arr.shift();
   }
   router.push({
-    path: "/goodsList",
+    path: "/goods-list",
     query: { categoryId: arr.toString() },
   });
 }

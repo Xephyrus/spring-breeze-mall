@@ -169,7 +169,7 @@ util.registerDynamicRoutes = function (menuData, options = {}) {
     ) {
       return;
     }
-    router.addRoute("otherRouter", {
+    router.addRoute("other-router", {
       path,
       name: leaf.name,
       component: component as () => Promise<unknown>,
@@ -262,7 +262,7 @@ util.setCurrentPath = function (name) {
     if (item.children?.length === 1) {
       if (item.children[0].name === name) {
         title = util.handleTitle(null, item);
-        if (item.name === "otherRouter") {
+        if (item.name === "other-router") {
           isOtherRouter = true;
         }
       }
@@ -270,7 +270,7 @@ util.setCurrentPath = function (name) {
       item.children?.forEach((child) => {
         if (child.name === name) {
           title = util.handleTitle(null, child);
-          if (item.name === "otherRouter") {
+          if (item.name === "other-router") {
             isOtherRouter = true;
           }
         }

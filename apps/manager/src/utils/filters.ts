@@ -1,23 +1,7 @@
 import type { RouteLocationRaw } from "vue-router";
 import { getRouter } from "@/libs/router-holder";
 
-/**
- * 金钱单位置换  2999 --> 2,999.00
- * @param val
- * @param unit
- * @param location
- * @returns {*}
- */
-export function unitPrice(val: unknown, unit?: string, location?: string): string {
-  const price = formatPrice(val)
-  if (location === 'before') {
-    return price.substr(0, price.length - 3)
-  }
-  if (location === 'after') {
-    return price.substr(-2)
-  }
-  return (unit || '') + price
-}
+export { formatPrice, unitPrice } from "@spring-breeze/shared/money";
 // 转义
 export function enCode(v1: string) {
   const entry: Record<string, string> = {
@@ -142,22 +126,6 @@ let timeout: number | null = null;
 
 
 /**
- * 货币格式化
- * @param price
- * @returns {string}
- */
-export function formatPrice(price: unknown): string {
-  if (price === null || price === undefined || price === "") {
-    return "0.00";
-  }
-  const num = typeof price === "number" ? price : Number(price);
-  if (Number.isNaN(num)) {
-    return "0.00";
-  }
-  return String(num.toFixed(2)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-}
-
-/**
  * 处理unix时间戳，转换为可阅读时间格式
  * @param unix
  * @param format
@@ -217,18 +185,7 @@ export function unixSwitchStatus(status_code: string) {
   }
 }
 
-/**
- * 13888888888 -> 138****8888
- * @param mobile
- * @returns {*}
- */
-export function secrecyMobile(mobile: string) {
-  mobile = String(mobile)
-  if (!/\d{11}/.test(mobile)) {
-    return mobile
-  }
-  return mobile.replace(/(\d{3})(\d{4})(\d{4})/, '$1****$3')
-}
+export { secrecyMobile } from "@spring-breeze/shared/privacy";
 
 
 function padLeftZero(str: string): string {

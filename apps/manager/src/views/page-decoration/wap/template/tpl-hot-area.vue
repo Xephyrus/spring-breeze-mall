@@ -19,7 +19,7 @@ function changeHotzone(info: unknown) {
 }
 </script>
 <style lang="scss" scoped>
-@import "./tpl.scss";
+@import "@spring-breeze/shared/styles/decorate/tpl.scss";
 .hot-area {
   width: 100%;
   display: block;

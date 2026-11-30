@@ -94,7 +94,7 @@
 
 <script>
 export default {
-  name: "PointGoodsDetail",
+  name: "point-goods-detail",
   beforeRouteEnter(to, from, next) {
     window.scrollTo(0, 0);
     next();

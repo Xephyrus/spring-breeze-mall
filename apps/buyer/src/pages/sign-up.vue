@@ -104,7 +104,7 @@ import { User, Lock, Iphone, Document } from '@element-plus/icons-vue';
 import config from '@/config';
 import { useAppStore } from '@/stores/app';
 
-defineOptions({ name: 'SignUp' });
+defineOptions({ name: 'sign-up' });
 
 const router = useRouter();
 const appStore = useAppStore();

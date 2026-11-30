@@ -1,5 +1,5 @@
 // @ts-nocheck
-/* eslint-disable no-var, no-unused-vars, no-useless-assignment, no-unassigned-vars */
+/* eslint-disable no-var, no-unused-vars, @typescript-eslint/no-unused-vars, no-useless-assignment, no-unassigned-vars */
 // 上面豁免的是 vendored 的第三方 uuid 实现（UMD）：保留上游声明与写法以便与上游 diff，
 // 未使用的内部变量（_previousRoot 等）是上游为 Node 分支预留的，语义由调用方覆盖。
 /**

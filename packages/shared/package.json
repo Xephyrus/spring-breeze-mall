@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Shared types and thin utilities for Spring Breeze Mall frontends",
+  "description": "Shared types, utilities, and admin UI pieces for Spring Breeze Mall frontends",
   "exports": {
     ".": {
       "types": "./src/index.ts",
@@ -16,24 +16,44 @@
     "./regexp": {
       "types": "./src/regexp.ts",
       "import": "./src/regexp.ts"
-    }
+    },
+    "./money": {
+      "types": "./src/money.ts",
+      "import": "./src/money.ts"
+    },
+    "./privacy": {
+      "types": "./src/privacy.ts",
+      "import": "./src/privacy.ts"
+    },
+    "./styles/setup-box.scss": "./src/styles/setup-box.scss",
+    "./components/TablePager.vue": "./src/components/TablePager.vue",
+    "./components/PriceColorScheme.vue": "./src/components/PriceColorScheme.vue",
+    "./components/SetPassword.vue": "./src/components/SetPassword.vue",
+    "./styles/decorate/field-common.scss": "./src/styles/decorate/field-common.scss",
+    "./styles/decorate/tpl.scss": "./src/styles/decorate/tpl.scss",
+    "./styles/decorate/advertising.scss": "./src/styles/decorate/advertising.scss",
+    "./styles/list-search.scss": "./src/styles/list-search.scss"
   },
   "files": [
     "src"
   ],
   "peerDependencies": {
     "vue": "catalog:",
-    "axios": "catalog:"
+    "axios": "catalog:",
+    "element-plus": "catalog:"
   },
   "devDependencies": {
     "typescript": "catalog:",
     "vue": "catalog:",
     "axios": "catalog:",
+    "element-plus": "catalog:",
     "vitest": "catalog:",
-    "jsdom": "catalog:"
+    "jsdom": "catalog:",
+    "@vue/test-utils": "catalog:",
+    "@vitejs/plugin-vue": "catalog:"
   },
   "scripts": {
-    "test": "node --experimental-strip-types test/regexp.test.mjs && vitest run"
+    "test": "vitest run"
   },
   "dependencies": {
     "dompurify": "catalog:"

@@ -142,7 +142,7 @@ describe("copyFloorAt / moveFloorAt / toggleFloorHidden", () => {
   });
 
   it("切换 hidden", () => {
-    const item = { type: "menu", options: {} };
+    const item: ComponentModel = { type: "menu", options: {} };
     expect(toggleFloorHidden(item)).toBe(true);
     expect(item.hidden).toBe(true);
     expect(toggleFloorHidden(item)).toBe(false);

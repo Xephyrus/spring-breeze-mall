@@ -27,10 +27,11 @@ function check(title, fn) {
   }
 }
 
-check('formatPrice：数字千分位两位小数；非数字原样', () => {
+check('formatPrice：数字千分位两位小数；非法 → 0.00（shared）', () => {
   assert.equal(formatPrice(1234.5), '1,234.50')
   assert.equal(formatPrice(0), '0.00')
-  assert.equal(formatPrice('x'), 'x')
+  assert.equal(formatPrice('x'), '0.00')
+  assert.equal(formatPrice(null), '0.00')
 })
 
 check('secrecyMobile：11 位打码，其它原样', () => {

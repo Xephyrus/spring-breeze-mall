@@ -161,7 +161,7 @@ onBeforeUnmount(stopAuto);
 </script>
 
 <style lang="scss" scoped>
-@import "./tpl.scss";
+@import "@spring-breeze/shared/styles/decorate/tpl.scss";
 .carousel,
 .image-mode {
   height: 150px;

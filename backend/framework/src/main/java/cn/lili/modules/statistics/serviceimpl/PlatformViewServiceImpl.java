@@ -150,45 +150,42 @@ public class PlatformViewServiceImpl extends ServiceImpl<PlatformViewMapper, Pla
         Date endTime = null, startTime = null;
 
         //搜索类型判定，如果不为空，则按照搜索类型进行查询
+        // 用 if-else 而非 enum switch：javac 会生成 PlatformViewServiceImpl$1（SwitchMap），
+        // VS Code/ECJ 增量编译常只覆盖外层 class、丢掉 $1，运行期 NoClassDefFoundError。
         if (StringUtils.isNotEmpty(queryParam.getSearchType())) {
             SearchTypeEnum searchTypeEnum = SearchTypeEnum.parse(queryParam.getSearchType());
-            switch (searchTypeEnum) {
-                case TODAY:
-                    PlatformViewVO today = new PlatformViewVO();
-                    //查询 平台流量
-                    if (StringUtils.isEmpty(queryParam.getStoreId())) {
-                        //设置PV UV属性
-                        String pv = cache.getString(CachePrefix.PV.getPrefix() + StatisticsSuffix.suffix());
-                        if (pv == null) {
-                            pv = "0";
-                        }
-                        today.setPvNum(Long.valueOf(pv));
-                        today.setUvNum(cache.counter(CachePrefix.UV.getPrefix() + StatisticsSuffix.suffix()).longValue());
+            if (searchTypeEnum == SearchTypeEnum.TODAY) {
+                PlatformViewVO today = new PlatformViewVO();
+                //查询 平台流量
+                if (StringUtils.isEmpty(queryParam.getStoreId())) {
+                    //设置PV UV属性
+                    String pv = cache.getString(CachePrefix.PV.getPrefix() + StatisticsSuffix.suffix());
+                    if (pv == null) {
+                        pv = "0";
                     }
-                    //店铺流量
-                    else {
-                        //设置PV UV属性
-
-                        String pv = cache.getString(CachePrefix.STORE_PV.getPrefix() + StatisticsSuffix.suffix(queryParam.getStoreId()));
-                        if (pv == null) {
-                            pv = "0";
-                        }
-                        today.setPvNum(Long.valueOf(pv));
-                        today.setUvNum(cache.counter(CachePrefix.STORE_UV.getPrefix() + StatisticsSuffix.suffix(queryParam.getStoreId())).longValue());
-                    }
-                    today.setDate(new Date());
-                    result.add(today);
-                    break;
-                case YESTERDAY:
-                case LAST_SEVEN:
-                case LAST_THIRTY: {
-                    Date[] dates = StatisticsDateUtil.getDateArray(searchTypeEnum);
-                    endTime = dates[1];
-                    startTime = dates[0];
-                    break;
+                    today.setPvNum(Long.valueOf(pv));
+                    today.setUvNum(cache.counter(CachePrefix.UV.getPrefix() + StatisticsSuffix.suffix()).longValue());
                 }
-                default:
-                    throw new ServiceException(ResultCode.ERROR);
+                //店铺流量
+                else {
+                    //设置PV UV属性
+                    String pv = cache.getString(CachePrefix.STORE_PV.getPrefix() + StatisticsSuffix.suffix(queryParam.getStoreId()));
+                    if (pv == null) {
+                        pv = "0";
+                    }
+                    today.setPvNum(Long.valueOf(pv));
+                    today.setUvNum(cache.counter(CachePrefix.STORE_UV.getPrefix() + StatisticsSuffix.suffix(queryParam.getStoreId())).longValue());
+                }
+                today.setDate(new Date());
+                result.add(today);
+            } else if (searchTypeEnum == SearchTypeEnum.YESTERDAY
+                    || searchTypeEnum == SearchTypeEnum.LAST_SEVEN
+                    || searchTypeEnum == SearchTypeEnum.LAST_THIRTY) {
+                Date[] dates = StatisticsDateUtil.getDateArray(searchTypeEnum);
+                endTime = dates[1];
+                startTime = dates[0];
+            } else {
+                throw new ServiceException(ResultCode.ERROR);
             }
         } else {
             //根据查询时间来确定查询参数

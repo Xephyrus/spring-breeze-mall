@@ -52,7 +52,7 @@
           </div>
           <div v-else class="flex flex-a-c ">
             <div class="btns" @click="goLogin">登录</div>
-            <div class="btns sign-up" @click="$router.push('signUp')">注册</div>
+            <div class="btns sign-up" @click="$router.push('sign-up')">注册</div>
           </div>
 
           <div class="gray-line"></div>
@@ -110,12 +110,12 @@ const entranceList = ref([
   {
     icon: "collage",
     label: "宝贝收藏",
-    path: "/home/Favorites"
+    path: "/home/favorites"
   },
   {
     icon: "shop",
     label: "收藏店铺",
-    path: "/home/Favorites?type=STORE"
+    path: "/home/favorites?type=STORE"
   },
   {
     icon: "carts",
@@ -125,7 +125,7 @@ const entranceList = ref([
   {
     icon: "story",
     label: "我的足迹",
-    path: "/home/MyTracks"
+    path: "/home/my-tracks"
   },
 ]);
 const appendList = ref([
@@ -137,17 +137,17 @@ const appendList = ref([
   {
     icon: "feedback",
     label: "我的评论",
-    path: "/home/CommentList"
+    path: "/home/comment-list"
   },
   {
     icon: "notice",
     label: "收货地址",
-    path: "/home/MyAddress"
+    path: "/home/my-address"
   },
   {
     icon: "notification",
     label: "我的消息",
-    path: "/home/MsgList"
+    path: "/home/msg-list"
   },
 ]);
 const recentList = ref([

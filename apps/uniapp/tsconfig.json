@@ -27,7 +27,9 @@
     "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true,
     "paths": {
-      "@/*": ["./*"]
+      "@/*": ["./*"],
+      "@spring-breeze/shared": ["../../packages/shared/src/index.ts"],
+      "@spring-breeze/shared/*": ["../../packages/shared/src/*"]
     },
     "types": ["@dcloudio/types"],
     "jsx": "preserve"

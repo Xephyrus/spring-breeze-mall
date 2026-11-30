@@ -220,19 +220,19 @@ function cateClick (item, index) { // 点选分类
   switch (index) {
     case 1:
       router.push({
-        path: '/goodsList',
+        path: '/goods-list',
         query: {categoryId: item.id}
       })
       break;
     case 2:
       router.push({
-        path: '/goodsList',
+        path: '/goods-list',
         query: {categoryId: [item.parentId, item.id].toString()}
       })
       break;
     case 3:
       router.push({
-        path: '/goodsList',
+        path: '/goods-list',
         query: {categoryId: [tabBar.value.id, item.parentId, item.id].toString()}
       })
       break;

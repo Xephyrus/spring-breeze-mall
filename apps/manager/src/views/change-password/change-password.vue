@@ -42,7 +42,7 @@
 <script setup lang="ts">
 import { reactive, ref } from "vue";
 import { useRouter } from "vue-router";
-import SetPassword from "@/components/lili/set-password.vue";
+import SetPassword from "@spring-breeze/shared/components/SetPassword.vue";
 import { changePass } from "@/api/index";
 import { ElMessageBox } from "element-plus";
 import type { FormInstance, FormItemRule } from "element-plus";

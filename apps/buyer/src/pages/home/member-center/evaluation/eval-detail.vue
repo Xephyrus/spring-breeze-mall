@@ -113,7 +113,7 @@ function getDetail() {
 function goGoodsDetail(skuId, goodsId) {
   // 跳转商品详情
   let routerUrl = router.resolve({
-    path: "/goodsDetail",
+    path: "/goods-detail",
     query: { skuId, goodsId },
   });
   window.open(routerUrl.href, "_blank");

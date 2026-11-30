@@ -53,7 +53,7 @@ const visibleList = computed(() => {
 });
 </script>
 <style lang="scss" scoped>
-@import "./tpl.scss";
+@import "@spring-breeze/shared/styles/decorate/tpl.scss";
 .menu-list {
   display: flex;
   align-items: flex-start;

@@ -1,6 +1,6 @@
 # 前端单元测试（Vitest）
 
-> 更新时间：2026-11-30
+> 更新时间：2026-12-01
 > 覆盖：manager / seller / im / buyer 四个 web 应用 + `packages/shared`；uniapp 用 `scripts/test-*.mjs`
 
 ## 一、为什么现在才加
@@ -30,13 +30,13 @@ pnpm --filter @spring-breeze/manager test   # 单端
 pnpm --filter @spring-breeze/seller test
 pnpm --filter @spring-breeze/im test
 pnpm --filter @spring-breeze/buyer test
-pnpm test:shared                            # shared 包（regexp + sanitize）
+pnpm test:shared                            # shared 包（test/*.spec.ts，kebab-case）
 pnpm --filter @spring-breeze/uniapp test    # uniapp 脚本套件
 ```
 
 CI 里四个应用的 job 各有一个 `Test (vitest)` 步骤；`precheck` job 里跑 `pnpm test:shared`。
 
-## 四、覆盖清单（284 个 Vitest 用例 + uniapp 脚本）
+## 四、覆盖清单（约 298 个 Vitest 用例 + uniapp 脚本）
 
 | 位置 | 被测函数 | 为什么值得测 |
 |---|---|---|
@@ -65,16 +65,10 @@ CI 里四个应用的 job 各有一个 `Test (vitest)` 步骤；`precheck` job �
 | `apps/manager/.../config-panel/panel-blank.spec.ts` | 默认高度打底、`update:options` | 辅助空白缺省高度为 0 时画布看不见间距 |
 | `apps/manager/.../page-decoration/wap/controls/slider-field.spec.ts` | rpx 折半提示、`update:modelValue` | 面板滑块数值错一半，画布间距/高度翻倍 |
 | `apps/manager/.../controls/color-field.spec.ts` 等 | color / gradient / segment 输入与重置 | 装修通用控件；颜色重置错了面板会脏数据 |
-| `apps/manager/src/components/lili/set-password.spec.ts` | 密码强度弱/中/强、`update:modelValue` / `on-change` | 注册/改密表单提示；强度分支错了用户会被误导 |
-| `apps/manager/src/components/price-color-scheme.spec.ts` | 空值兜底、单位格式化、color / `$mainColor` | 列表金额展示用户直接可见 |
 | `apps/manager/src/components/list-action-bar.spec.ts` | right slot 条件渲染 | 无次要操作时不应留空 flex 占位 |
-| `apps/manager/src/components/table-pager.spec.ts` | v-model page/size、翻页事件 | 平台端 95 个列表页共用 |
-| `apps/seller/src/components/table-pager.spec.ts` | v-model page/size、`current-change` / `size-change` | 商家端列表共用；翻页事件丢了就是整页不刷新 |
-| `apps/seller/src/components/lili/set-password.spec.ts` | 弱/中/强 + emit（与 manager 独立副本） | 商家改密；两端实现不共享，必须各测 |
 | `apps/buyer/src/components/card/index.spec.ts` | Tabs / More 条件渲染、`_Change`、路由跳转 | 首页卡片交互；tab 切错或 More 不跳很显眼 |
 | `apps/buyer/src/utils/orderFulfill.spec.ts` | `isNoDeliveryPackage` / `isNoDeliveryOrder` / `getFulfillmentModeLabel` | 买家履约展示：无需配送判断错了会空物流或文案错 |
 | `apps/buyer/src/utils/buyerLogin.spec.ts` | `shouldOpenNewTab` | 装修跳转：商品详情应新开，站内页不应 |
-| `apps/seller/src/components/price-color-scheme.spec.ts` | 空值兜底、单位、color / `$mainColor`（与 manager 独立副本） | 商家端列表金额展示 |
 | `apps/im/src/components/global/loading.spec.ts` | 默认 / 自定义 loading 文案 | 会话区空载提示 |
 | `apps/uniapp/scripts/test-appointment-goods.mjs` | 预约类型/规格/时段/部分退款/操作权限 | 约满仍可点、售后金额算错、结算误要地址 |
 | `apps/uniapp/scripts/test-gift-card.mjs` | 面值/有效期/选中态/操作文案 | 礼品卡列表与结算勾选展示 |
@@ -87,9 +81,12 @@ CI 里四个应用的 job 各有一个 `Test (vitest)` 步骤；`precheck` job �
 | `packages/shared/test/sanitize.spec.ts` | `sanitizeHtml` | 富文本 XSS 面：脚本 / onerror / javascript: / iframe 必须被剥掉 |
 | `packages/shared/test/validators.spec.ts` | `validatePassword` / `validateMobile` / `validateIDCard` / `isInteger` / `isMoney` | 四个端共用的表单校验：漏校验是脏数据进库，过严是用户填不进去 |
 | `packages/shared/test/http.spec.ts` | `createHttpClient`（拦截器 + 12 个请求方法） | 请求层要收敛到这一份实现，行为必须与各端现有实现逐条一致 |
+| `packages/shared/test/regexp.spec.ts` | 正整数 / 非负整数 / integerRule / 常用正则 | 原独立 `regexp.test.mjs` 已并入 Vitest |
+| `packages/shared/test/money.spec.ts` / `privacy.spec.ts` | `formatPrice` / `unitPrice` / 手机号打码等 | 从各端 Foundation/filters 下沉后的唯一实现 |
+| `packages/shared/test/table-pager.spec.ts` 等 | `TablePager` / `PriceColorScheme` / `SetPassword` | 管理端共用组件（文件名 kebab-case） |
 | `apps/uniapp/scripts/test-goods-type.mjs` | `isECoupon` / `hasECouponInCheckout` / 卡密履约行 | 卡密结算免地址、履约明文展平；错了用户拿不到卡或被要地址 |
 
-当前各端 Vitest 用例数：manager **114**、seller **52**、im **22**、buyer **38**、shared **58**（合计 **284**）。
+当前各端 Vitest 用例数：manager **114**、seller **52**、im **22**、buyer **38**、shared **72**（合计约 **298**）。
 
 uniapp 脚本（16）：`lottery-wheel` / `payment-success` / `goods-sku` / `order-evaluation` / `loading` / `mqtt-app-runtime` / `check-bankno` / `goods-type` / `appointment-goods` / `gift-card` / `foundation` / `display-format` / `live-setting` / `decorate-link` / `order-delivery` / `distribution-status`。
 
@@ -100,7 +97,7 @@ uniapp 脚本（16）：`lottery-wheel` / `payment-success` / `goods-sku` / `ord
    （`apps/im/src/utils/date.spec.ts` 就是例子）；
 3. **不要为了测试改生产代码**：如果被测函数依赖 DOM 或全局状态，先考虑它是否该拆成纯函数（装修器 `page-ops` / `row-ops` / `panel-ops` 就是例子）；
 4. **新增业务规则时顺手加用例**：尤其是「审核 / 退款 / 发货 / 权限」这类 if 密集的地方；
-5. **测试文件命名**：`*.spec.ts`，与被测文件同目录，便于 `include: ["src/**/*.spec.ts"]` 一网打尽；
+5. **测试文件命名**：`*.spec.ts` + **kebab-case**（与源码一致）；应用内与被测文件同目录，shared 放在 `packages/shared/test/`；
 6. **组件测 stub Element Plus**：只测本组件行为，用轻量 stub 代替 `el-*`，不要全量注册 EP；需要全局属性（如 `$mainColor`）时在 `global.config.globalProperties` 里补。
 
 ## 六、还没覆盖的（按收益排序）

@@ -216,7 +216,7 @@ const imgRadiusStyle = computed(() =>
 );
 </script>
 <style lang="scss" scoped>
-@import "./tpl.scss";
+@import "@spring-breeze/shared/styles/decorate/tpl.scss";
 .integral-head {
   display: flex;
   justify-content: space-between;

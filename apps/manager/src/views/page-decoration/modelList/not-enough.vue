@@ -230,7 +230,7 @@ function handleConfirmGoodsModal() {
 }
 </script>
 <style lang="scss" scoped>
-@import './setup-box.scss';
+@import "@spring-breeze/shared/styles/setup-box.scss";
 .not-enough {
     width: 100%;
 }

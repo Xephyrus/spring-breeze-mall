@@ -5,7 +5,7 @@
         <div class="home-hello">你好，{{ displayName }}</div>
         <div class="home-sub">查看订单进度、优惠券和账户余额</div>
       </div>
-      <button type="button" class="msg-entry" @click="go('MsgList')">
+      <button type="button" class="msg-entry" @click="go('msg-list')">
         <el-icon :size="18"><Bell /></el-icon>
         <span>我的消息</span>
         <i v-if="unreadMsg > 0" class="msg-badge">{{ unreadLabel }}</i>
@@ -26,28 +26,28 @@
     </div>
 
     <div class="asset-grid">
-      <button type="button" class="asset-card" @click="go('Coupons')">
+      <button type="button" class="asset-card" @click="go('coupons')">
         <div>
           <div class="asset-label">优惠券</div>
           <div class="asset-value">{{ couponCount }}<span>张可用</span></div>
         </div>
         <span class="asset-link">查看</span>
       </button>
-      <button type="button" class="asset-card" @click="go('MoneyManagement')">
+      <button type="button" class="asset-card" @click="go('money-management')">
         <div>
           <div class="asset-label">账户余额</div>
           <div class="asset-value">￥{{ $filters.unitPrice(balance) }}</div>
         </div>
         <span class="asset-link">查看</span>
       </button>
-      <button type="button" class="asset-card" @click="go('Point')">
+      <button type="button" class="asset-card" @click="go('point')">
         <div>
           <div class="asset-label">我的积分</div>
           <div class="asset-value">{{ point }}<span>积分</span></div>
         </div>
         <span class="asset-link">查看</span>
       </button>
-      <button type="button" class="asset-card" @click="go('MemberGrade')">
+      <button type="button" class="asset-card" @click="go('member-grade')">
         <div>
           <div class="asset-label">会员等级</div>
           <div class="asset-value grade-value">{{ gradeName }}</div>
@@ -59,7 +59,7 @@
     <div class="panel">
       <div class="panel-head">
         <span class="panel-title">最近订单</span>
-        <button type="button" class="panel-more" @click="go('MyOrder')">全部订单 ›</button>
+        <button type="button" class="panel-more" @click="go('my-order')">全部订单 ›</button>
       </div>
       <div v-if="recentOrders.length" class="order-list">
         <button
@@ -98,7 +98,7 @@
     <div class="panel">
       <div class="panel-head">
         <span class="panel-title">我的足迹</span>
-        <button type="button" class="panel-more" @click="go('MyTracks')">查看更多 ›</button>
+        <button type="button" class="panel-more" @click="go('my-tracks')">查看更多 ›</button>
       </div>
       <div v-if="tracks.length" class="goods-strip">
         <button
@@ -121,7 +121,7 @@
     <div class="panel">
       <div class="panel-head">
         <span class="panel-title">我的收藏</span>
-        <button type="button" class="panel-more" @click="go('Favorites')">查看更多 ›</button>
+        <button type="button" class="panel-more" @click="go('favorites')">查看更多 ›</button>
       </div>
       <div v-if="favorites.length" class="goods-strip">
         <button
@@ -199,7 +199,7 @@ const orderStats = computed(() => [
   { key: "pay", label: "待付款", count: waitPay.value, action: () => goOrder("WAIT_PAY") },
   { key: "ship", label: "待发货", count: waitShip.value, action: () => goOrder("WAIT_SHIP") },
   { key: "receive", label: "待收货", count: waitReceive.value, action: () => goOrder("WAIT_USE") },
-  { key: "after", label: "售后", count: afterSale.value, action: () => go("AfterSale") },
+  { key: "after", label: "售后", count: afterSale.value, action: () => go("after-sale") },
 ]);
 
 function readUser() {
@@ -277,15 +277,15 @@ function go(name) {
 }
 
 function goOrder(tag) {
-  router.push({ name: "MyOrder", query: { tag } });
+  router.push({ name: "my-order", query: { tag } });
 }
 
 function goOrderDetail(sn) {
-  router.push({ name: "OrderDetail", query: { sn } });
+  router.push({ name: "order-detail", query: { sn } });
 }
 
 function openGoods(skuId, goodsId) {
-  const routeUrl = router.resolve({ path: "/goodsDetail", query: { skuId, goodsId } });
+  const routeUrl = router.resolve({ path: "/goods-detail", query: { skuId, goodsId } });
   window.open(routeUrl.href, "_blank");
 }
 

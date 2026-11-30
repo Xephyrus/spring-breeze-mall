@@ -21,6 +21,10 @@ export default defineConfig(({ mode }) => {
     // 避免「按需样式 + 全量样式」重复，也降低样式缺失的风险
     Components({
       dts: "src/components.d.ts",
+      dirs: [
+        "src/components",
+        path.resolve(rootDir, "../../packages/shared/src/components"),
+      ],
       resolvers: [ElementPlusResolver({ importStyle: false })],
     }),
   ];

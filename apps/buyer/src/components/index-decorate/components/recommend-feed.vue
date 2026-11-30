@@ -22,12 +22,12 @@
       <!-- 左侧精选特大卡片 (Featured Hero Card) -->
       <div class="featured-big-card" v-if="featuredGoods">
         <div class="big-card-badge">为你特别甄选</div>
-        <router-link :to="{ path: '/goodsDetail', query: { skuId: featuredGoods.id, goodsId: featuredGoods.goodsId || featuredGoods.id } }" class="big-card-thumb">
+        <router-link :to="{ path: '/goods-detail', query: { skuId: featuredGoods.id, goodsId: featuredGoods.goodsId || featuredGoods.id } }" class="big-card-thumb">
           <img :src="featuredGoods.thumbnail || defaultThumb" :alt="featuredGoods.goodsName" />
         </router-link>
         <div class="big-card-info">
           <h4 class="big-title">
-            <router-link :to="{ path: '/goodsDetail', query: { skuId: featuredGoods.id, goodsId: featuredGoods.goodsId || featuredGoods.id } }">
+            <router-link :to="{ path: '/goods-detail', query: { skuId: featuredGoods.id, goodsId: featuredGoods.goodsId || featuredGoods.id } }">
               {{ featuredGoods.goodsName }}
             </router-link>
           </h4>
@@ -83,13 +83,13 @@
           :key="item.id || idx"
           class="recommend-card"
         >
-          <router-link :to="{ path: '/goodsDetail', query: { skuId: item.id, goodsId: item.goodsId || item.id } }" class="card-thumb">
+          <router-link :to="{ path: '/goods-detail', query: { skuId: item.id, goodsId: item.goodsId || item.id } }" class="card-thumb">
             <img :src="item.thumbnail || defaultThumb" :alt="item.goodsName" />
             <span class="rec-tag">推荐</span>
           </router-link>
           <div class="card-body">
             <h4 class="goods-title">
-              <router-link :to="{ path: '/goodsDetail', query: { skuId: item.id, goodsId: item.goodsId || item.id } }">{{ item.goodsName }}</router-link>
+              <router-link :to="{ path: '/goods-detail', query: { skuId: item.id, goodsId: item.goodsId || item.id } }">{{ item.goodsName }}</router-link>
             </h4>
             <div class="recommend-meta">
               <span class="reason-tag">同品类热度榜</span>
@@ -118,13 +118,13 @@
         :key="item.id || idx"
         class="recommend-card"
       >
-        <router-link :to="{ path: '/goodsDetail', query: { skuId: item.id, goodsId: item.goodsId || item.id } }" class="card-thumb">
+        <router-link :to="{ path: '/goods-detail', query: { skuId: item.id, goodsId: item.goodsId || item.id } }" class="card-thumb">
           <img :src="item.thumbnail || defaultThumb" :alt="item.goodsName" />
           <span class="rec-tag">为你推荐</span>
         </router-link>
         <div class="card-body">
           <h4 class="goods-title">
-            <router-link :to="{ path: '/goodsDetail', query: { skuId: item.id, goodsId: item.goodsId || item.id } }">{{ item.goodsName }}</router-link>
+            <router-link :to="{ path: '/goods-detail', query: { skuId: item.id, goodsId: item.goodsId || item.id } }">{{ item.goodsName }}</router-link>
           </h4>
           <div class="recommend-meta">
             <span class="reason-tag">甄选推荐</span>

@@ -4,7 +4,7 @@
     <div class="toolbar">
       <p v-if="balance !== null">可用积分：<strong class="balance">{{ balance }}</strong></p>
       <span v-else />
-      <router-link to="/home/Coupons">我的优惠券</router-link>
+      <router-link to="/home/coupons">我的优惠券</router-link>
     </div>
     <el-alert v-if="failed" title="加载失败，请重试" type="error" :closable="false"><el-button @click="load">重试</el-button></el-alert>
     <template v-else>

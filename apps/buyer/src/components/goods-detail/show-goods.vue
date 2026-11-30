@@ -489,7 +489,7 @@ function addShoppingCartBtn() {
       loading.value = false;
       if (res.success) {
         router.push({
-          path: "/shoppingCart",
+          path: "/shopping-cart",
           query: {
             skuId: skuDetail.value.id,
             goodsId: skuDetail.value.goodsId,

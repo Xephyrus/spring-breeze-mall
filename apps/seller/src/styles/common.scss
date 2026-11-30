@@ -137,7 +137,7 @@ li {
   color: $theme_color !important;
 }
 
-@import "./table-common.scss";
+@import "@spring-breeze/shared/styles/list-search.scss";
 
 .el-table table {
   width: 100% !important;

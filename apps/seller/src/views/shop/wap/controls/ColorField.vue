@@ -38,5 +38,5 @@ function onReset() {
 </script>
 
 <style scoped lang="scss">
-@import "./field-common.scss";
+@import "@spring-breeze/shared/styles/decorate/field-common.scss";
 </style>

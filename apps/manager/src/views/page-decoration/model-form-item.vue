@@ -389,7 +389,7 @@ function handleConfirmModal() {
 }
 </script>
 <style lang="scss" scoped>
-@import "./modelList/setup-box.scss";
+@import "@spring-breeze/shared/styles/setup-box.scss";
 .model-item {
   position: relative;
   margin-bottom: 20px;

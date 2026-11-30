@@ -278,7 +278,7 @@ function deepGroup() {
 </script>
 
 <style lang="scss" scoped>
-@import "@/styles/table-common.scss";
+@import "@spring-breeze/shared/styles/list-search.scss";
 .link-text {
   color: #2d8cf0;
   cursor: pointer;

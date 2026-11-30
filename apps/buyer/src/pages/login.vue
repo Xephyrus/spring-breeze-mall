@@ -79,8 +79,8 @@
               </svg>
             </div>
             <div class="register">
-              <span class="register-link" @click.stop="$router.push('signUp')">立即注册</span>
-              <span @click.stop="$router.push('forgetPassword')">忘记密码</span>
+              <span class="register-link" @click.stop="$router.push('sign-up')">立即注册</span>
+              <span @click.stop="$router.push('forget-password')">忘记密码</span>
             </div>
           </div>
         </div>

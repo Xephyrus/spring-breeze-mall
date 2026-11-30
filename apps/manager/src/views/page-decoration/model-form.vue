@@ -333,7 +333,7 @@ function handleModelAdd(evt: { newIndex?: number; item?: unknown }) {
 }
 </script>
 <style lang="scss" scoped>
-@import "./modelList/setup-box.scss";
+@import "@spring-breeze/shared/styles/setup-box.scss";
 .model-form {
   width: 1500px;
   max-width: 100%;

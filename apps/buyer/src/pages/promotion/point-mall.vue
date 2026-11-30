@@ -132,9 +132,9 @@ function selectCate(val) {
 
 // 跳转商品详情
 function goGoodsDetail(id) {
-  router.push({ path: "/pointGoodsDetail", query: { id } });
+  router.push({ path: "/point-goods-detail", query: { id } });
   // let routerUrl = router.resolve({
-  //   path: '/pointGoodsDetail',
+  //   path: '/point-goods-detail',
   //   query: {id}
   // })
   // window.open(routerUrl.href, '_blank')
@@ -179,7 +179,7 @@ function changePageSize(val) {
 .mall-tabs :deep(.el-tabs__nav-wrap::after) {
   display: none;
 }
-@import '../../assets/styles/goodsList.scss';
+@import '../../assets/styles/goods-list.scss';
 .goods-list,
 .page-size {
   width: 100%;

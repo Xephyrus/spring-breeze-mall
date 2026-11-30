@@ -19,7 +19,7 @@
         </div>
         <div class="complain-body">
           <div class="goods">
-            <div class="goods-thumb" @click="linkTo(`/goodsDetail?goodsId=${item.goodsId}&skuId=${item.skuId}`)">
+            <div class="goods-thumb" @click="linkTo(`/goods-detail?goodsId=${item.goodsId}&skuId=${item.skuId}`)">
               <img
                 :src="item.goodsImage"
                 loading="lazy"
@@ -28,7 +28,7 @@
                 @error="$event.target.style.visibility = 'hidden'"
               />
             </div>
-            <div class="goods-name" @click="linkTo(`/goodsDetail?goodsId=${item.goodsId}&skuId=${item.skuId}`)">
+            <div class="goods-name" @click="linkTo(`/goods-detail?goodsId=${item.goodsId}&skuId=${item.skuId}`)">
               {{ item.goodsName }}
             </div>
           </div>
@@ -66,7 +66,7 @@ import { useRouter } from "vue-router";
 import { Message, Modal } from "@/utils/message";
 import { complainList, clearComplain } from '@/api/member.js';
 
-defineOptions({ name: 'ComplainList' });
+defineOptions({ name: 'complain-list' });
 
 const router = useRouter();
 
@@ -135,7 +135,7 @@ function cancel(id) { // 取消投诉
 }
 
 function goDetail(id) { // 跳转投诉详情
-  router.push({ path: '/home/complainDetail', query: { id } })
+  router.push({ path: '/home/complain-detail', query: { id } })
 }
 
 onMounted(() => {

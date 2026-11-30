@@ -18,7 +18,7 @@
               <p>{{ userInfo.nickName }}</p>
             </div>
 
-            <el-menu-item index="UserCenter">
+            <el-menu-item index="user-center">
               <el-icon><House /></el-icon>
               <span>我的主页</span>
             </el-menu-item>
@@ -35,7 +35,7 @@
                 >
                   <el-icon><component :is="menuIcon(chlidren.icon)" /></el-icon>
                   <span>{{ chlidren.title }}</span>
-                  <span v-if="chlidren.path === 'MsgList' && unreadMsg > 0" class="menu-badge">{{ unreadLabel }}</span>
+                  <span v-if="chlidren.path === 'msg-list' && unreadMsg > 0" class="menu-badge">{{ unreadLabel }}</span>
                 </el-menu-item>
               </el-sub-menu>
             </template>

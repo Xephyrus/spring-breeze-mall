@@ -305,7 +305,7 @@ function handleSelectImg(item: { img?: string; url?: unknown }) {
 </script>
 
 <style scoped lang="scss">
-@import "./setup-box.scss";
+@import "@spring-breeze/shared/styles/setup-box.scss";
 .model-carousel2 {
   width: 1200px;
   height: 470px;

@@ -94,7 +94,7 @@ const boxStyle = computed(() => {
 });
 </script>
 <style lang="scss" scoped>
-@import "./tpl.scss";
+@import "@spring-breeze/shared/styles/decorate/tpl.scss";
 .search {
   flex: 1;
   min-width: 0;

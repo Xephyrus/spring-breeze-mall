@@ -42,19 +42,19 @@ import { Message, Modal } from "@/utils/message";
 import { Delete, Edit } from '@element-plus/icons-vue';
 import { memberAddress, delMemberAddress } from '@/api/address.js';
 
-defineOptions({ name: 'MyAddress' });
+defineOptions({ name: 'my-address' });
 
 const router = useRouter();
 
 const list = ref([]); // 地址列表
 
 function add () {
-  router.push('/home/addAddress');
+  router.push('/home/add-address');
 }
 
 // 编辑地址
 function edit (id) {
-  router.push({ path: '/home/addAddress', query: { id: id } });
+  router.push({ path: '/home/add-address', query: { id: id } });
 }
 
 // 删除地址

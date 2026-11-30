@@ -187,7 +187,7 @@ import {getDepositLog, getMembersWallet, getRecharge, getWithdrawApply, recharge
 import {withdrawalSettingVO} from "@/api/pay";
 import { Edit } from '@element-plus/icons-vue';
 
-defineOptions({ name: 'MoneyManagement' });
+defineOptions({ name: 'money-management' });
 
 const router = useRouter();
 

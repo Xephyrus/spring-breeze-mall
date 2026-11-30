@@ -78,11 +78,11 @@ function getTradeDetail() {
       walletValue.value = payDetail.value.walletValue
       const price = Number(payDetail.value.price);
       if (!Number.isNaN(price) && price <= 0) {
-        router.replace('/payDone');
+        router.replace('/pay-done');
       }
     }
   }).catch((err) => {
-    router.push({name: 'MyOrder'});
+    router.push({name: 'my-order'});
   });
 }
 
@@ -109,7 +109,7 @@ function handlePay(way) {
           .then((res) => {
             if (res.success) {
               Message.success(res.message || '支付成功');
-              router.push('/payDone');
+              router.push('/pay-done');
             } else {
               Message.warning(res.message || '支付失败');
             }

@@ -24,17 +24,17 @@ const order = [{
   menus: [{
     icon: 'Goods',
     title: '我的订单',
-    path: 'MyOrder'
+    path: 'my-order'
   },
   {
     icon: 'Location',
     title: '收货地址',
-    path: 'MyAddress'
+    path: 'my-address'
   },
   {
     icon: 'RefreshLeft',
     title: '售后订单',
-    path: 'AfterSale'
+    path: 'after-sale'
   }
   ],
   display: true
@@ -47,63 +47,63 @@ const member = [{
   menus: [{
     icon: 'User',
     title: '用户信息',
-    path: 'Profile'
+    path: 'profile'
   },
   {
     icon: 'Lock',
     title: '账户安全',
-    path: 'AccountSafe'
+    path: 'account-safe'
   },
   {
     icon: 'Bell',
     title: '我的消息',
-    path: 'MsgList'
+    path: 'msg-list'
   },
   {
     icon: 'Clock',
     title: '我的足迹',
-    path: 'MyTracks'
+    path: 'my-tracks'
   },
 
   {
     icon: 'Star',
     title: '我的收藏',
-    path: 'Favorites'
+    path: 'favorites'
   },
   {
     icon: 'ChatDotRound',
     title: '我的评论',
-    path: 'CommentList'
+    path: 'comment-list'
   },
   {
     icon: 'Warning',
     title: '我的投诉',
-    path: 'ComplainList'
+    path: 'complain-list'
   },
   {
     icon: 'Coin',
     title: '我的积分',
-    path: 'Point'
+    path: 'point'
   },
   {
     icon: 'Trophy',
     title: '我的等级',
-    path: 'MemberGrade'
+    path: 'member-grade'
   },
   {
     icon: 'Ticket',
     title: '我的优惠券',
-    path: 'Coupons'
+    path: 'coupons'
   },
   {
     icon: 'Wallet',
     title: '我的余额',
-    path: 'MoneyManagement'
+    path: 'money-management'
   },
   {
     icon: 'Present',
     title: '我的礼品卡',
-    path: 'MyGiftCards'
+    path: 'my-gift-cards'
   }
   ],
   display: true
@@ -117,12 +117,12 @@ const member = [{
 //     // {
 //     //   icon: '',
 //     //   title: '拍卖活动',
-//     //   path: 'MyOrder',
+//     //   path: 'my-order',
 //     // },
 //     // {
 //     //   icon: '',
 //     //   title: '夺宝奇兵',
-//     //   path: 'MyOrder',
+//     //   path: 'my-order',
 //     // },
 //   ],
 //   display: true

@@ -34,7 +34,6 @@ import { ref, watch } from "vue";
 
 defineOptions({ name: "setPassword" });
 
-/** el-input / el-progress 只接受这几个字面量 */
 type InputSize = "large" | "default" | "small";
 type ProgressStatus = "" | "success" | "exception" | "warning";
 
@@ -78,7 +77,6 @@ watch(
 );
 
 function checkStrengthValue(v: string) {
-  // 局部变量原名 grade 与顶层 ref 同名，改名避免遮蔽
   let g = 0;
   if (/\d/.test(v)) g++;
   if (/[a-z]/.test(v)) g++;
@@ -96,13 +94,13 @@ function strengthChange() {
     strengthValue.value = 0;
     return;
   }
-  const grade = checkStrengthValue(currentValue.value);
-  if (grade <= 1) {
+  const g = checkStrengthValue(currentValue.value);
+  if (g <= 1) {
     progressStatus.value = "exception";
     tipStyle.value = "password-tip-weak";
     strength.value = "弱";
     strengthValue.value = 33;
-  } else if (grade >= 2 && grade <= 4) {
+  } else if (g >= 2 && g <= 4) {
     progressStatus.value = "";
     tipStyle.value = "password-tip-middle";
     strength.value = "中";

@@ -230,8 +230,8 @@ export type WapComponent<TType extends string = string, TOptions = unknown> = {
   group?: string;
   /** 模板编号（同 type 的不同样式） */
   model?: string;
-  /** 抽屉里的配置（少数组件用） */
-  drawer?: Record<string, unknown>;
+  /** 抽屉标记或抽屉内配置（组件库用 boolean，楼层偶发 Record） */
+  drawer?: boolean | Record<string, unknown>;
   /** 楼层是否在渲染端隐藏（装修器可切换） */
   hidden?: boolean;
   /** 促销类组件的促销类型（LIVE / SECKILL / GROUP …） */

@@ -83,7 +83,7 @@ function clickBar (val) { // tabbar点击操作
           router.push('/home')
           break;
         case '我的资产':
-          router.push('/home/MoneyManagement')
+          router.push('/home/money-management')
           break;
       }
     }

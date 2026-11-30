@@ -301,7 +301,7 @@ typecheck 0 错误 / lint 58（未增长）/ build 7.09s / dev HTTP 200
 
 | 步骤 | 命令 |
 |---|---|
-| 依赖 | `pnpm install --frozen-lockfile`（pnpm 12.14.0 / Node 24） |
+| 依赖 | `pnpm install --frozen-lockfile`（pnpm 12.23.0 / Node 24） |
 | 类型门 | `pnpm --filter @spring-breeze/seller typecheck` |
 | Lint 门 | `pnpm --filter @spring-breeze/seller lint`（ratchet 58） |
 | 构建门 | `pnpm --filter @spring-breeze/seller build`（`NODE_OPTIONS=--max-old-space-size=3072`） |

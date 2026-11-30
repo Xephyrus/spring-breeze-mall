@@ -184,7 +184,7 @@ function apply () { // 售后申请提交
       applyAfterSale(params).then(res => {
         if (res.success) {
           Message.success('售后申请提交成功，请到售后订单查看！')
-          router.push({name: 'AfterSale'})
+          router.push({name: 'after-sale'})
         }
       })
     }

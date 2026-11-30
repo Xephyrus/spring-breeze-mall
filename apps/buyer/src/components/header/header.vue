@@ -8,7 +8,7 @@
         <ul class="flex">
           <li>Hi，欢迎来到{{ config.title }}</li>
           <li class="first" v-show="!userInfo.username">
-            <router-link :to="`/signUp`" class="nav-item">
+            <router-link :to="`/sign-up`" class="nav-item">
               <span>立即注册</span>
             </router-link>
           </li>
@@ -32,22 +32,22 @@
               <!-- eslint-disable-next-line vue/require-toggle-inside-transition -->
               <ul class="drop-items">
                 <li @click="goUserCenter('/home')">我的主页</li>
-                <li @click="goUserCenter('/home/Coupons')">优惠券</li>
-                <li @click="goUserCenter('/home/Favorites')">我的收藏</li>
+                <li @click="goUserCenter('/home/coupons')">优惠券</li>
+                <li @click="goUserCenter('/home/favorites')">我的收藏</li>
                 <li @click="signOutFun">退出登录</li>
               </ul>
             </transition>
           </div>
         </li>
-        <li @click="goUserCenter('/home/MyOrder')"><span class="nav-item">我的订单</span></li>
-        <li @click="goUserCenter('/home/MyTracks')"><span class="nav-item">我的足迹</span></li>
-        <li @click="goUserCenter('/home/MsgList')">
+        <li @click="goUserCenter('/home/my-order')"><span class="nav-item">我的订单</span></li>
+        <li @click="goUserCenter('/home/my-tracks')"><span class="nav-item">我的足迹</span></li>
+        <li @click="goUserCenter('/home/msg-list')">
           <span class="nav-item">
             我的消息
             <i v-if="unreadMsg > 0" class="msg-badge">{{ unreadLabel }}</i>
           </span>
         </li>
-        <li v-if="$route.name !== 'Cart'" class="cart-nav-item">
+        <li v-if="$route.name !== 'cart'" class="cart-nav-item">
           <el-dropdown
             class="cart-nav-dropdown"
             placement="bottom-start"
@@ -190,7 +190,7 @@ function goUserCenter(path) {
 function shopEntry() {
   if (storage.getItem('accessToken')) {
     router.push({
-      path: '/shopEntry',
+      path: '/shop-entry',
       query: { id: 1 },
     });
     return;
@@ -204,7 +204,7 @@ function shopEntry() {
       router.push({
         path: '/login',
         query: {
-          rePath: '/shopEntry',
+          rePath: '/shop-entry',
           query: JSON.stringify({ id: 1 }),
         },
       });

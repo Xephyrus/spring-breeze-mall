@@ -1,6 +1,6 @@
 # 后端测试现状与债务（TEST-DEBT）
 
-> 更新时间：2026-11-30
+> 更新时间：2026-12-01
 > 背景：`backend/pom.xml` 原来默认 `<skipTests>true</skipTests>`，CI 的后端 job 只在手动触发时
 > `-DskipTests compile` —— **218 个测试类、840+ 个用例从来没在 CI 里跑过**。
 > 强制开启后 framework 立刻暴露 4 failures + 68 errors（842 用例）。
@@ -9,10 +9,11 @@
 
 | 指标 | 数值 |
 |---|---|
-| framework 用例 | **857+，0 失败，0 跳过**（耗时约 60-90 秒；另含收银台 IDOR / 上传路径消毒等新增用例） |
+| framework 用例 | **857+，0 失败，0 跳过**（耗时约 60-90 秒） |
 | `@Disabled` 隔离 | **0**（本轮把历史上隔离的 18 个类全部解锁） |
 | 默认行为 | `mvn test` 会真的跑测试；需要跳过用 `mvn -DskipTests package` |
 | CI | `.github/workflows/backend.yml`：`backend/**` 变更即跑「四模块编译 + framework 测试」 |
+| 近期补测 | `IpUtilsTest`（回环 → 局域网 IP）；`OrderStatisticsPriceDetailNullTest`（经营概况运费空 `price_detail` 不 NPE） |
 
 ## 二、历史隔离的 18 个类是怎么修好的
 

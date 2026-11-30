@@ -12,7 +12,7 @@ defineOptions({
 defineProps(["res"]);
 </script>
 <style lang="scss" scoped>
-@import "./tpl.scss";
+@import "@spring-breeze/shared/styles/decorate/tpl.scss";
 .flex-two {
   width: 100%;
   display: flex;

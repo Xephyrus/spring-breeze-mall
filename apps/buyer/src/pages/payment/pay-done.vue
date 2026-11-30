@@ -6,8 +6,8 @@
     </div>
     <div class="pay-btn">
       <el-button type="primary" @click="$router.push('/')">继续逛逛</el-button>
-      <el-button type="info" v-if="$route.query.orderType ==='RECHARGE'" @click="$router.push('/home/MoneyManagement')">查看余额</el-button>
-      <el-button class="view-order-btn" v-else @click="$router.push('/home/myOrder')">查看订单</el-button>
+      <el-button type="info" v-if="$route.query.orderType ==='RECHARGE'" @click="$router.push('/home/money-management')">查看余额</el-button>
+      <el-button class="view-order-btn" v-else @click="$router.push('/home/my-order')">查看订单</el-button>
     </div>
   </div>
 </template>
@@ -15,7 +15,7 @@
 <script setup>
 import { onMounted } from "vue";
 
-defineOptions({ name: 'PayDone' });
+defineOptions({ name: 'pay-done' });
 
 onMounted(() => {
   document.querySelector('.pay-done').style.height = window.innerHeight + 'px'

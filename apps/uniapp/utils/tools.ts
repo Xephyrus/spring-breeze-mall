@@ -93,13 +93,12 @@ const debounce = <T extends (...args: any[]) => any>(fn: T, delay?: number) => {
   const delays = delay || 200;
   let timer: ReturnType<typeof setTimeout> | null = null;
   return function (this: any, ...args: Parameters<T>) {
-    const th = this;
     if (timer) {
       clearTimeout(timer);
     }
-    timer = setTimeout(function () {
+    timer = setTimeout(() => {
       timer = null;
-      fn.apply(th, args);
+      fn.apply(this, args);
     }, delays);
   };
 };

@@ -15,7 +15,7 @@
 import TopBar from '@/components/index-decorate/components/top-bar.vue';
 import SearchHeader from '@/components/index-decorate/components/search-header.vue';
 
-defineOptions({ name: "NotFound" });
+defineOptions({ name: "not-found" });
 </script>
 
 <style scoped lang="scss">

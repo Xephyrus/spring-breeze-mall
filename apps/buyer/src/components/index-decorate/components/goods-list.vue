@@ -7,7 +7,7 @@
         <span class="sub-title" v-if="options.subtitle">{{ options.subtitle }}</span>
       </div>
       <router-link
-        :to="options.moreUrl || (options.categoryId ? `/goodsList?categoryId=${options.categoryId}` : '/goodsList')"
+        :to="options.moreUrl || (options.categoryId ? `/goods-list?categoryId=${options.categoryId}` : '/goods-list')"
         class="more-link"
         v-if="options.showMoreLink !== false"
       >
@@ -27,7 +27,7 @@
         class="goods-flow-card"
       >
         <router-link
-          :to="{ path: '/goodsDetail', query: { skuId: g.id, goodsId: g.goodsId || g.id } }"
+          :to="{ path: '/goods-detail', query: { skuId: g.id, goodsId: g.goodsId || g.id } }"
           class="card-thumb-wrap"
         >
           <img :src="g.thumbnail || defaultThumb" :alt="g.goodsName" class="thumb-img" />
@@ -36,7 +36,7 @@
 
         <div class="card-body">
           <h4 class="goods-name" v-if="options.showTitle !== false">
-            <router-link :to="{ path: '/goodsDetail', query: { skuId: g.id, goodsId: g.goodsId || g.id } }">
+            <router-link :to="{ path: '/goods-detail', query: { skuId: g.id, goodsId: g.goodsId || g.id } }">
               {{ g.goodsName }}
             </router-link>
           </h4>
@@ -82,13 +82,13 @@ function handleNavigateGoods(g) {
     return;
   }
   router.push({
-    path: '/goodsDetail',
+    path: '/goods-detail',
     query: { skuId: g.id, goodsId: g.goodsId || g.id }
   });
 }
 
 function handleNavigateMore() {
-  const url = props.options?.moreUrl || (props.options?.categoryId ? `/goodsList?categoryId=${props.options.categoryId}` : '/goodsList');
+  const url = props.options?.moreUrl || (props.options?.categoryId ? `/goods-list?categoryId=${props.options.categoryId}` : '/goods-list');
   if (/^https?:\/\//i.test(url)) {
     window.open(url, '_blank');
   } else {

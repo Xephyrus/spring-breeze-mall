@@ -1,5 +1,5 @@
 <template>
-  <!-- 列表页统一分页条：49 个列表页里 44 处 layout 完全一致，抽成组件避免各处手写属性 -->
+  <!-- 统一分页条：manager / seller 列表页共用 -->
   <el-pagination
     v-model:current-page="page"
     v-model:page-size="size"
@@ -15,20 +15,9 @@
 
 <script setup lang="ts">
 /**
- * 列表页统一分页条（与 manager 的 `table-pager.vue` 同源，便于后续抽到 packages/shared）。
+ * 列表页统一分页条（原 manager / seller 各一份，现抽到 shared）。
  *
- * 用法：
- * ```vue
- * <TablePager
- *   v-model:page="searchForm.pageNumber"
- *   v-model:size="searchForm.pageSize"
- *   :total="total"
- *   @current-change="loadData"
- *   @size-change="handleSizeChange"
- * />
- * ```
- *
- * 约定：`size-change` 时是否重置到第 1 页由调用方决定（各页逻辑不同，组件不猜）。
+ * 约定：`size-change` 时是否重置到第 1 页由调用方决定。
  */
 defineOptions({ name: "TablePager" });
 
@@ -46,7 +35,6 @@ withDefaults(
   {
     total: 0,
     pageSizes: () => [20, 50, 100],
-    // 商家端列表页的主流布局（44/49）
     layout: "total, sizes, prev, pager, next, jumper",
     small: true,
     className: "",
@@ -58,11 +46,11 @@ const emit = defineEmits<{
   (e: "size-change", value: number): void;
 }>();
 
-function onCurrentChange(value: number): void {
+function onCurrentChange(value: number) {
   emit("current-change", value);
 }
 
-function onSizeChange(value: number): void {
+function onSizeChange(value: number) {
   emit("size-change", value);
 }
 </script>

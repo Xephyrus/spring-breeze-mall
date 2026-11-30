@@ -985,7 +985,6 @@ import {
   getFulfillmentModeLabel,
   resolveDefaultFulfillmentMode,
   canShowShipButton,
-  buildFulfillItems as buildFulfillItemsFromForm,
   buildFulfillPayload as buildFulfillPayloadFromForm,
   canShowFulfillModeSelector,
   shouldShowFulfillLogistics,
@@ -1442,12 +1441,6 @@ function handleFulfillSelectionChange(selection) {
     }
   });
   fulfillForm.value.selectedOrderItemIds = selectedIds;
-}
-function buildFulfillItems() {
-  return buildFulfillItemsFromForm(
-    fulfillForm.value.selectedOrderItemIds,
-    fulfillForm.value.deliveryNumMap
-  );
 }
 function resetFulfillForm(clearMode = true) {
   const mode = clearMode

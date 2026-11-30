@@ -91,7 +91,7 @@
     <!-- 开团信息 -->
     <view class="group-box" v-if="isAssemble">
       <view class="group-title">
-        <span v-if="pintuanFlage">你正在开团购买</span>
+        <span v-if="isOpeningGroup">你正在开团购买</span>
         <span v-else
           >为你加入仅差<span>{{ routerVal.parentOrder.toBeGroupedNum }}</span
           >人的团购买</span
@@ -480,7 +480,8 @@ const remarkVal1 = ref('')
 const detail = ref('')
 const endWay = ref<any>('')
 const masterWay = ref<any>('')
-const pintuanFlage = ref(true)
+/** 无父单时为开团；有 parentOrder.memberId 时为参团 */
+const isOpeningGroup = ref(true)
 const notSupportFreight = ref<any[]>([])
 const notSupportFreightNoticeText = ref('')
 const storeAddress = ref<any>('')
@@ -611,7 +612,7 @@ onShow(async () => {
       routerVal.value.parentOrder = JSON.parse(
         decodeURIComponent(routerVal.value.parentOrder)
       )
-      pintuanWay()
+      resolveGroupBuyRoles()
     }
   } finally {
     hideLoading()
@@ -662,15 +663,15 @@ function clickToStoreAddress() {
   )
 }
 
-function pintuanWay() {
+function resolveGroupBuyRoles() {
   const { memberId } = routerVal.value.parentOrder
   const userInfo = isLogin()
   if (memberId) {
     endWay.value = userInfo
     masterWay.value = routerVal.value.parentOrder
-    pintuanFlage.value = false
+    isOpeningGroup.value = false
   } else {
-    pintuanFlage.value = true
+    isOpeningGroup.value = true
     masterWay.value = userInfo
   }
 }

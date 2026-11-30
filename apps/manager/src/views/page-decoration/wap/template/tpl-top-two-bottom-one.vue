@@ -29,7 +29,7 @@ const imgStyle = computed(() => cubeImgStyle(props.res));
 const gapStyle = computed(() => cubeGapStyle(props.res));
 </script>
 <style lang="scss" scoped>
-@import "./tpl.scss";
+@import "@spring-breeze/shared/styles/decorate/tpl.scss";
 .layout {
   display: flex;
   align-items: center;

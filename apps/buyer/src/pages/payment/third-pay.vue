@@ -36,7 +36,7 @@
         <p class="mb_10">支付成功后自动跳转，如未跳转请点击按钮手动跳转。。。</p>
         <div>
           <el-button :loading="payLoading" @click="handlePay">重新支付</el-button>
-          <el-button type="success" @click="$router.push('/payDone')">支付成功</el-button>
+          <el-button type="success" @click="$router.push('/pay-done')">支付成功</el-button>
         </div>
       </div>
       <a @click="$router.back()">选择其他支付方式></a>
@@ -117,7 +117,7 @@ function callback () {
   payCallback(params).then((res) => {
     if (res.result) {
       clearPayPoll();
-      router.push({ path: '/payDone', query: { orderType: route.query.orderType } });
+      router.push({ path: '/pay-done', query: { orderType: route.query.orderType } });
     }
   });
 }

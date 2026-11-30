@@ -184,7 +184,7 @@
 
 <script>
 export default {
-  name: "StoreList",
+  name: "store-list",
   beforeRouteEnter(to, from, next) {
     window.scrollTo(0, 0);
     next();
@@ -254,7 +254,7 @@ const emptyTitle = computed(() =>
 watch(
   () => route.query.keyword,
   (keyword) => {
-    if (route.path !== "/storeList") return;
+    if (route.path !== "/store-list") return;
     params.storeName = keyword || "";
     params.pageNumber = 1;
     getStoreList();
@@ -306,7 +306,7 @@ function handleSearch(keyword) {
     getStoreList();
     return;
   }
-  router.push({ path: "/storeList", query: value ? { keyword: value } : {} });
+  router.push({ path: "/store-list", query: value ? { keyword: value } : {} });
 }
 
 function changeSort(index) {
@@ -452,7 +452,7 @@ function goShopPage(id) {
 }
 
 function goGoodsDetail(skuId, goodsId) {
-  const location = { path: "/goodsDetail", query: { skuId, goodsId } };
+  const location = { path: "/goods-detail", query: { skuId, goodsId } };
   window.open(router.resolve(location).href, "_blank");
 }
 

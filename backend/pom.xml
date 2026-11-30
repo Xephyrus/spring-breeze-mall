@@ -19,6 +19,12 @@
     <properties>
         <java.version>25</java.version>
         <revision>5.0.2</revision>
+        <!--
+          JDK 25：fastjson2 仍走 sun.misc.Unsafe（上游 2.0.x 未改完；2.1 规划 VarHandle）。
+          该告警不影响正确性；spring-boot:run 通过 user property 注入到 forked JVM。
+          （.mvn/jvm.config 只作用于 Maven 进程本身，盖不到应用进程。）
+        -->
+        <spring-boot.run.jvmArguments>--enable-native-access=ALL-UNNAMED --sun-misc-unsafe-memory-access=allow</spring-boot.run.jvmArguments>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <skipTests>false</skipTests>

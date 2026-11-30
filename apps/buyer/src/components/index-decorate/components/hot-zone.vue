@@ -38,8 +38,8 @@ const props = defineProps({
 
 const defaultZones = [
   { title: '大促主会场 · 领券中心', url: '/couponCenter', left: 3.5, top: 12, width: 28.5, height: 76 },
-  { title: '数码潮电馆 · 爆款直降', url: '/goodsList?category=1', left: 35.5, top: 12, width: 28.5, height: 76 },
-  { title: '美妆奢品馆 · 5折特惠', url: '/goodsList?category=2', left: 67.5, top: 12, width: 29, height: 76 }
+  { title: '数码潮电馆 · 爆款直降', url: '/goods-list?category=1', left: 35.5, top: 12, width: 28.5, height: 76 },
+  { title: '美妆奢品馆 · 5折特惠', url: '/goods-list?category=2', left: 67.5, top: 12, width: 29, height: 76 }
 ];
 
 const displayImageUrl = computed(() => {

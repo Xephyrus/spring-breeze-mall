@@ -60,7 +60,7 @@ const router = useRouter();
 
 const REPORT_MODULES = [
   {
-    name: "storePerformanceReport",
+    name: "store-performance-report",
     title: "店铺业绩报表",
     desc: "支付金额、营业额、转化率及同环比分析",
     tags: ["支付金额", "转化率", "同环比"],
@@ -69,7 +69,7 @@ const REPORT_MODULES = [
     bg: "#ecf5ff",
   },
   {
-    name: "goodsComparisonReport",
+    name: "goods-comparison-report",
     title: "商品同比环比报表",
     desc: "商品销售金额、销量占比及同环比对比",
     tags: ["销售金额", "销量占比", "同环比"],
@@ -78,7 +78,7 @@ const REPORT_MODULES = [
     bg: "#f0f9eb",
   },
   {
-    name: "salesOrderDetailReport",
+    name: "sales-order-detail-report",
     title: "销售订单明细报表",
     desc: "订单流水、收款明细与优惠明细",
     tags: ["订单流水", "收款明细", "优惠明细"],
@@ -87,7 +87,7 @@ const REPORT_MODULES = [
     bg: "#fdf6ec",
   },
   {
-    name: "goodsSalesSummaryReport",
+    name: "goods-sales-summary-report",
     title: "商品销售汇总报表",
     desc: "商品销量、净销售额及优惠汇总",
     tags: ["商品销量", "净销售额", "优惠汇总"],

@@ -93,9 +93,11 @@ export default {
     uni.setStorageSync(HAS_LOGIN, val);
     if (val) {
       try {
+        // 惰性加载：与 distribution-bind 互相引用，顶层 import 会成环
+        // eslint-disable-next-line @typescript-eslint/no-require-imports -- break cycle with storage
         const { flushPendingBind } = require("@/utils/distribution-bind");
         flushPendingBind();
-      } catch (e) {
+      } catch {
         // ignore
       }
     }

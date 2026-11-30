@@ -145,7 +145,7 @@ function save () { // 保存评价
     loading.value = false
     if (res.success) {
       Message.success('评价成功')
-      router.push('/home/CommentList')
+      router.push('/home/comment-list')
     } else {
       Message.error(res.message || '评价失败，请稍后重试')
     }
@@ -157,7 +157,7 @@ function save () { // 保存评价
 
 function goGoodsDetail (skuId, goodsId) { // 跳转商品详情
   let routerUrl = router.resolve({
-    path: '/goodsDetail',
+    path: '/goods-detail',
     query: {skuId, goodsId}
   })
   window.open(routerUrl.href, '_blank')

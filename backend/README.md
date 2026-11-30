@@ -213,14 +213,30 @@ lilishop
 
 ## 9. 常见问题（FAQ）
 
-### 9.1 IDE 报 `xxx cannot be resolved`（例如 `cn.lili.common.utils.SettingValues`）
+### 9.1 JDK 25 启动刷 `sun.misc.Unsafe::arrayBaseOffset`（fastjson2）
+
+来自 `com.alibaba.fastjson2.util.JDKUtils`，官方确认**不影响正确性**；2.0.x 暂无 Unsafe，要等 2.1。
+`pnpm dev:*-api` / `spring-boot:run` 已通过父 POM 的 `spring-boot.run.jvmArguments` 加上
+`--sun-misc-unsafe-memory-access=allow` 抑制。若用 IDE 直接跑 `*Application.main`，在 Run Configuration
+的 VM options 里加同样两项（另可加 `--enable-native-access=ALL-UNNAMED`）。
+
+### 9.2 操作日志 IP 一直是 `127.0.0.1`
+
+浏览器访问 `localhost` 时 `remoteAddr` 就是回环。`IpUtils.getIpAddress` 对回环会回退到本机局域网 IPv4
+（网卡枚举，优先 site-local，如 `192.168.1.5`）。重启 API 后**新日志**生效；历史记录不回写。
+
+### 9.3 经营概况 NPE：`priceDetailDTO` 为 null
+
+部分订单项没有 `price_detail` JSON。`OrderStatisticsServiceImpl.getFreight` / `getDistribution`
+已跳过空明细。不要在统计循环里对 `getPriceDetailDTO()` 结果直接取值。
+
+### 9.4 IDE 报 `xxx cannot be resolved`（例如 `cn.lili.common.utils.SettingValues`）
 
 命令行 `./mvnw compile` 能过，但 VS Code / IDEA 一片红。原因：IDE 解析依赖走的是**本地 Maven 仓库的 jar**，
 而不是工作区源码；如果 `framework` 模块加了新类但没重新 `install`，IDE 就会拿旧 jar 解析。
 
 ```bash
-cd backend
-./mvnw -o -pl framework -am install -DskipTests     # Windows: mvnw.cmd
+pnpm backend:install     # 仓库根；等价 backend 下 mvnw -pl framework -am install -DskipTests
 ```
 
 然后让 IDE 重新加载：
@@ -228,7 +244,7 @@ cd backend
 - **VS Code**：`Ctrl+Shift+P` → `Java: Clean Java Language Server Workspace` → Restart and delete
 - **IDEA**：右侧 Maven → 点刷新（Reload All Maven Projects）
 
-### 9.2 打包报 `Unable to rename ...manager-api-5.0.2.jar to ....jar.original`
+### 9.5 打包报 `Unable to rename ...manager-api-5.0.2.jar to ....jar.original`
 
 后端进程还在跑，占用了 `target` 里的 jar（Windows 会锁文件）。先停掉进程再打包：
 
@@ -238,12 +254,12 @@ netstat -ano | findstr :8887      # Windows
 lsof -i :8887                      # macOS / Linux
 ```
 
-### 9.3 MySQL 9 连不上（`mysql_native_password` 相关报错）
+### 9.6 MySQL 9 连不上（`mysql_native_password` 相关报错）
 
 MySQL 8.4+ 已移除 `mysql_native_password`，连接串不要带 `useSSL=false&serverTimezone=...&allowPublicKeyRetrieval` 之外的旧参数，
 驱动需使用 `caching_sha2_password`。JDBC URL 参考 `config/application-dev.yml`。
 
-### 9.4 启动正常但某些功能报「服务器繁忙」/ 空指针
+### 9.7 启动正常但某些功能报「服务器繁忙」/ 空指针
 
 多为**设置项缺失**（`li_setting` 没有对应 key）。执行一次默认值补齐脚本（幂等）：
 
@@ -253,7 +269,7 @@ mysql -u root -p lilishop < DB/init-setting-defaults.sql
 
 审计与修复背景见 [`SETTING-NPE-AUDIT.md`](SETTING-NPE-AUDIT.md)。
 
-### 9.5 菜单点进去是空白页
+### 9.8 菜单点进去是空白页
 
 菜单表 `li_menu.front_route` 存的是**前端视图文件路径**，前端已统一 kebab-case，
 因此必须执行三个菜单补丁（幂等，可重复执行）：
