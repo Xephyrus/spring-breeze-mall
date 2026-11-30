@@ -123,7 +123,7 @@ import loginLogoUrl from "@/assets/logo-lilishop.png";
 import { computed, reactive, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { User, Lock, Iphone, Message } from "@element-plus/icons-vue";
-import * as RegExp from "@/utils/regular.js";
+import * as RegExp from "@/utils/regular";
 import { sendSms } from "@/api/common";
 import { login, storeSmsLogin, userMsg } from "@/api/index";
 import util from "@/libs/util.js";

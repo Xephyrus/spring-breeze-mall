@@ -1,18 +1,51 @@
-# LILISHOP-UI
+# @spring-breeze/seller
 
-# LiliShop UI Seller 的 Node.js 版本兼容性
+商家端（Vite + Vue 3 + TypeScript + SCSS + Element Plus）。
 
-本文档概述了 LiliShop UI seller 项目的 Node.js 版本兼容性。
+## 代码规范
 
+约定与 manager 对齐（见 [`../manager/README.md`](../manager/README.md)）：
 
-### Customize configuration
-详情点击 [https://cli.vuejs.org/zn/config/](https://cli.vuejs.org/zn/config/).
+- `<script setup lang="ts">`，`defineProps` / `defineEmits` 使用类型声明；
+- 禁止新增 `any`；未知数据用 `unknown` + 类型守卫；
+- API 放在 `src/api/`，返回类型显式声明（`ResultMessage` / `PageResult` 来自 `@spring-breeze/shared`，
+  分页统一用 `PageRows`，见 `src/types/vo/common.ts`）；
+- 样式使用 SCSS；页面级逻辑优先 composable（`src/composables/`），少挂 `globalProperties`；
+- 文件名统一 kebab-case，组件 import 不带 `.js` 扩展名。
 
-####  login.vue页面，测试时不走权限，直接return  318行
-####  util.initRouter 方法，开发时注释掉登录验证，调用路由接口验证
-####  Main.vue 页面，241行，修改，避免报错
+## 脚本
 
-#### main-components  头部，左侧所有内容
+```powershell
+pnpm --filter @spring-breeze/seller dev
+pnpm --filter @spring-breeze/seller typecheck
+pnpm --filter @spring-breeze/seller lint
+pnpm --filter @spring-breeze/seller test
+pnpm --filter @spring-breeze/seller build
+```
 
-#### lili-floor-renovation  楼层装修模块
-     
+开发端口见 `src/config/index.ts`（默认 `10002`）。
+
+## TypeScript 迁移进度
+
+目标与 manager 一致：`src/` 下全量 TypeScript。当前状态：
+
+| 范围 | 状态 |
+|---|---|
+| `src/api/`（20 个文件） | ✅ 全 TS |
+| `src/config/`、`src/utils/regular`、`src/utils/message`、`src/utils/index` | ✅ 已转 TS 并补类型 |
+| `src/constants/`（card-key / goods-type / appointment） | ✅ 已转 TS，补了 `as const` 枚举与入参类型 |
+| 组件（`.vue`） | ✅ 全部 `lang="ts"` |
+| 剩余 `.js`（28 个，多为装修配置与 hotzone 指令） | ⏳ 分批转 TS；每批必须保持 typecheck / lint / build 全绿 |
+
+> 历史背景：曾有一次批量迁移（`.js → .ts` + PascalCase → kebab-case + Options API → `<script setup>`）
+> 在部分装修组件上被截断，导致 typecheck 4795 个错误。那批改动已完整保存到分支
+> `wip/seller-ts-migration`，`main` 上按「小步、可验证」的方式重新推进。
+
+## 与 manager 的差异
+
+| 项 | manager | seller |
+|---|---|---|
+| 端口 | 10003 | 10002 |
+| 请求实例 | `libs/axios.ts`（刷新路径 `/passport/user/refresh/`） | `libs/axios.ts`（刷新路径 `/passport/login/refresh/`，跳登录带 `redirect`，超时 60s） |
+| 全局提示 | `ElMessage` | `@/utils/message` 的 `Message` / `Notice` / `Modal`（兼容 view-design 老写法） |
+| 装修器 | WAP/PC 页面装修 | WAP/PC 页面装修 + `shop/hotzone` 热区编辑器 |

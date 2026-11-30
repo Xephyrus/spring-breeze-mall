@@ -1,14 +1,18 @@
 /**
- * 预约商品（APPOINTMENT_GOODS）— 商家端常量
+ * 预约商品（APPOINTMENT_GOODS）— 商家端常量与默认值。
+ *
+ * 服务方式（到店 / 上门）、时段划分、可约日期、提前预约、取消规则、工单状态，
+ * 以及预约设置 / 时段划分的初始值。
  */
+
 export const APPOINTMENT_GOODS_TYPE = "APPOINTMENT_GOODS";
 
 export const SERVICE_MODE = {
   IN_STORE: "IN_STORE",
   ON_SITE: "ON_SITE",
-};
+} as const;
 
-export const SERVICE_MODE_LABEL = {
+export const SERVICE_MODE_LABEL: Record<string, string> = {
   IN_STORE: "到店服务",
   ON_SITE: "上门服务",
 };
@@ -16,27 +20,27 @@ export const SERVICE_MODE_LABEL = {
 export const SLOT_DIVISION_MODE = {
   AUTO: "AUTO",
   CUSTOM: "CUSTOM",
-};
+} as const;
 
 export const BOOKABLE_DATE_MODE = {
   EVERY_DAY: "EVERY_DAY",
   CUSTOM: "CUSTOM",
-};
+} as const;
 
 export const ADVANCE_MODE = {
   NONE: "NONE",
   REQUIRE_HOURS: "REQUIRE_HOURS",
-};
+} as const;
 
 export const CANCEL_MODE = {
   NOT_ALLOWED: "NOT_ALLOWED",
   ALLOW_BEFORE_HOURS: "ALLOW_BEFORE_HOURS",
-};
+} as const;
 
 export const FORM_SUBMIT_MODE = {
   PER_APPOINTMENT: "PER_APPOINTMENT",
   PER_ORDER: "PER_ORDER",
-};
+} as const;
 
 export const WORK_ORDER_STATUS = {
   PENDING_CLAIM: "PENDING_CLAIM",
@@ -46,9 +50,9 @@ export const WORK_ORDER_STATUS = {
   SERVICE_ENDED: "SERVICE_ENDED",
   NO_SHOW: "NO_SHOW",
   REFUNDED: "REFUNDED",
-};
+} as const;
 
-export const WORK_ORDER_STATUS_LABEL = {
+export const WORK_ORDER_STATUS_LABEL: Record<string, string> = {
   PENDING_CLAIM: "待领取",
   WAIT_VERIFY: "待核销",
   CLAIMED: "已领取",
@@ -68,11 +72,28 @@ export const WEEKDAY_OPTIONS = [
   { label: "周日", value: 7 },
 ];
 
-export function isAppointmentGoods(goodsType) {
+export function isAppointmentGoods(goodsType?: string | null): boolean {
   return goodsType === APPOINTMENT_GOODS_TYPE;
 }
 
-export function defaultAppointmentSettings() {
+/** 预约设置初始值 */
+export interface AppointmentSettings {
+  serviceModes: string[];
+  showRemainingQty: boolean;
+  bookableDateMode: string;
+  bookableDays: number;
+  bookableCustomStartDate: string;
+  bookableCustomEndDate: string;
+  bookableWeekdays: number[];
+  advanceMode: string;
+  advanceHours: number;
+  cancelMode: string;
+  cancelAheadHours: number;
+  formSubmitMode: string;
+  systemFormId: string | number | null;
+}
+
+export function defaultAppointmentSettings(): AppointmentSettings {
   return {
     serviceModes: [SERVICE_MODE.IN_STORE],
     showRemainingQty: true,
@@ -90,7 +111,17 @@ export function defaultAppointmentSettings() {
   };
 }
 
-export function defaultSlotDivision() {
+/** 时段划分初始值 */
+export interface SlotDivision {
+  slotDivisionMode: string;
+  serviceDurationMinutes: number;
+  autoStartTime: string;
+  autoEndTime: string;
+  confirmedSlots: Array<Record<string, unknown>>;
+  customDrafts: Array<{ startTime: string; endTime: string }>;
+}
+
+export function defaultSlotDivision(): SlotDivision {
   return {
     slotDivisionMode: SLOT_DIVISION_MODE.AUTO,
     serviceDurationMinutes: 60,
@@ -101,33 +132,57 @@ export function defaultSlotDivision() {
   };
 }
 
-export function slotKey(slot) {
+export function slotKey(slot: { startTime?: string; endTime?: string }): string {
   return `${slot.startTime}-${slot.endTime}`;
 }
 
-export function parseFormAnswerGroups(formAnswerJson) {
+/** 表单答案行 */
+export interface AppointmentAnswerRow {
+  fieldKey: string;
+  fieldLabel: string;
+  value: unknown;
+}
+
+/**
+ * 解析预约表单答案 JSON。
+ *
+ * 兼容两种历史结构：`{ fields: [...], answers: [...] }` 与直接 map。
+ * 返回按「每次预约」分组的答案行，空值行会被过滤。
+ */
+export function parseFormAnswerGroups(
+  formAnswerJson: unknown,
+): AppointmentAnswerRow[][] {
   if (!formAnswerJson) return [];
-  let data = formAnswerJson;
+  let data: unknown = formAnswerJson;
   if (typeof data === "string") {
     try {
       data = JSON.parse(data);
-    } catch (e) {
+    } catch {
       return [];
     }
   }
-  const fields = Array.isArray(data?.fields) ? data.fields : [];
-  const answers = Array.isArray(data?.answers) ? data.answers : [];
+  const record = (data ?? {}) as {
+    fields?: unknown;
+    answers?: unknown;
+  };
+  const fields = Array.isArray(record.fields)
+    ? (record.fields as Array<{ fieldKey?: string; fieldLabel?: string }>)
+    : [];
+  const answers = Array.isArray(record.answers) ? record.answers : [];
   return answers
     .map((group) => {
-      const map = group && typeof group === "object" && !Array.isArray(group) ? group : {};
+      const map =
+        group && typeof group === "object" && !Array.isArray(group)
+          ? (group as Record<string, unknown>)
+          : {};
       const source = fields.length
         ? fields
         : Object.keys(map).map((key) => ({ fieldKey: key, fieldLabel: key }));
       return source
         .map((field) => ({
-          fieldKey: field.fieldKey,
-          fieldLabel: field.fieldLabel || field.fieldKey,
-          value: map[field.fieldKey] ?? "",
+          fieldKey: field.fieldKey ?? "",
+          fieldLabel: field.fieldLabel || field.fieldKey || "",
+          value: map[field.fieldKey ?? ""] ?? "",
         }))
         .filter((row) => row.value !== "" && row.value != null);
     })
