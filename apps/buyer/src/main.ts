@@ -1,5 +1,6 @@
 import { setupRequestErrorHandling } from "@/utils/requestError";
 import { createApp } from "vue";
+import { sanitizeHtml } from "@spring-breeze/shared";
 import { createPinia } from "pinia";
 import "./assets/styles/global.scss";
 import "./assets/styles/global-layout.scss";
@@ -25,6 +26,9 @@ if (aMapSecurityJsCode) {
 }
 
 const app = createApp(App);
+
+// 富文本统一走白名单清洗：模板里用 v-html="$sanitizeHtml(x)"，避免存储型 XSS
+app.config.globalProperties.$sanitizeHtml = sanitizeHtml;
 setupRequestErrorHandling(app);
 
 setupElementPlus(app);

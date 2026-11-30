@@ -18,7 +18,7 @@
       <section class="detail-section" ref="intro">
         <h3 class="detail-section__title">商品介绍</h3>
         <div class="item-intro-img" v-if="skuDetail.intro">
-          <div class="item-intro" v-html="skuDetail.intro"></div>
+          <div class="item-intro" v-html="$sanitizeHtml(skuDetail.intro)"></div>
         </div>
         <div class="detail-empty" v-else>暂无商品介绍</div>
       </section>

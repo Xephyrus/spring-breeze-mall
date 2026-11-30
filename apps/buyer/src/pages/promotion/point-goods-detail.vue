@@ -84,7 +84,7 @@
     </div>
     <div class="base-width item-intro" ref="itemIntroGoods">
       <div>商品介绍</div>
-      <div v-html="goodsSku.intro" class="mt_10 ml_10" v-if="goodsSku.intro"></div>
+      <div v-html="$sanitizeHtml(goodsSku.intro)" class="mt_10 ml_10" v-if="goodsSku.intro"></div>
       <div v-else style="margin:20px;">暂无商品介绍</div>
     </div>
     <el-skeleton size="large" fix v-if="isLoading"></el-skeleton>

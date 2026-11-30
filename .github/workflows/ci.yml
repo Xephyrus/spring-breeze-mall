@@ -45,33 +45,37 @@ jobs:
   precheck:
     name: precheck · import 大小写一致性
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12.14.0
+          run_install: false
 
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: 24
 
-      # 把结果写进 ::error::，即使拿不到日志，Summary 页的 Annotations 也能看到具体文件
-      - name: Precheck (case / secrets / tag selectors)
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # 完整的 precheck：大小写 / 凭据 / 标签选择器 / 第三方补丁 / catalog 漂移 / v-html 清洗 + regexp 测试
+      # 结果写进 ::error::，即使拿不到日志，Summary 页的 Annotations 也能看到具体文件
+      - name: Precheck (all gates)
         run: |
           set +e
-          {
-            echo "== 大小写一致性 =="
-            node scripts/check-case-sensitivity.mjs
-            cs=$?
-            echo "== 凭据扫描 =="
-            node scripts/check-secrets.mjs
-            ss=$?
-            echo "== 标签选择器（小程序样式） =="
-            node scripts/check-tag-selectors.mjs
-            ts=$?
-          } 2>&1 | tee precheck.log
-          exit $(( cs != 0 || ss != 0 || ts != 0 ? 1 : 0 ))
+          pnpm ci:precheck 2>&1 | tee precheck.log
+          exit ${PIPESTATUS[0]}
+
+      # shared 包的 sanitizeHtml 涉及 XSS 面，单独跑 vitest（jsdom）
+      - name: Shared package tests
+        run: pnpm test:shared
 
       - name: Annotate failures
         if: failure()
@@ -111,6 +115,10 @@ jobs:
       - name: Lint (ratchet)
         run: pnpm --filter @spring-breeze/manager lint
 
+      # 单元测试门：vitest（jsdom），每个 app 的 src/**/*.spec.ts
+      - name: Test (vitest)
+        run: pnpm --filter @spring-breeze/manager test
+
       # 构建门：产物构建通过（大项目需要抬高 Node 堆，否则 Rolldown 会 OOM）
       - name: Build
         run: pnpm --filter @spring-breeze/manager build
@@ -148,6 +156,10 @@ jobs:
       # Lint 门：ratchet 值写在 seller 的 package.json lint 脚本里（当前 58）
       - name: Lint (ratchet)
         run: pnpm --filter @spring-breeze/seller lint
+
+      # 单元测试门：vitest（jsdom），每个 app 的 src/**/*.spec.ts
+      - name: Test (vitest)
+        run: pnpm --filter @spring-breeze/seller test
 
       # 导航回归（Node 内置测试运行器）：权限裁剪、详情页归属、跨分组检索
       - name: Test (navigation)
@@ -190,6 +202,10 @@ jobs:
       - name: Lint (ratchet 0)
         run: pnpm --filter @spring-breeze/im lint
 
+      # 单元测试门：vitest（jsdom），每个 app 的 src/**/*.spec.ts
+      - name: Test (vitest)
+        run: pnpm --filter @spring-breeze/im test
+
       - name: Build
         run: pnpm --filter @spring-breeze/im build
 
@@ -224,6 +240,10 @@ jobs:
       # Lint 门：ratchet 已收紧到 --max-warnings 0
       - name: Lint (ratchet 0)
         run: pnpm --filter @spring-breeze/buyer lint
+
+      # 单元测试门：vitest（jsdom），每个 app 的 src/**/*.spec.ts
+      - name: Test (vitest)
+        run: pnpm --filter @spring-breeze/buyer test
 
       - name: Build
         run: pnpm --filter @spring-breeze/buyer build

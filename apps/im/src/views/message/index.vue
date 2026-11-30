@@ -112,7 +112,7 @@
                         </div>
                       </div>
                       <div class="talk-message">
-                        <span v-if="item.lastMessageType === 'MESSAGE'" v-html="textReplaceEmoji(item.lastTalkMessage)"></span>
+                        <span v-if="item.lastMessageType === 'MESSAGE'" v-html="$sanitizeHtml(textReplaceEmoji(item.lastTalkMessage))"></span>
                         <span v-else-if="item.lastMessageType === 'PICTURE'">[图片]</span>
                         <span v-else-if="item.lastMessageType === 'GOODS'">[商品链接]</span>
                         <span v-else-if="item.lastMessageType === 'ORDERS' || item.lastMessageType === 'ORDER'">[订单链接]</span>

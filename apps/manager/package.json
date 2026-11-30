@@ -16,7 +16,8 @@
     "lint:report": "eslint src -f json -o lint-report.json",
     "sync:tinymce": "node ../../packages/shared/scripts/sync-tinymce.mjs manager",
     "predev": "node ../../packages/shared/scripts/sync-tinymce.mjs manager",
-    "prebuild": "node ../../packages/shared/scripts/sync-tinymce.mjs manager"
+    "prebuild": "node ../../packages/shared/scripts/sync-tinymce.mjs manager",
+    "test": "vitest run"
   },
   "engines": {
     "node": ">=24"
@@ -39,7 +40,8 @@
     "vue-i18n": "^11.4.24",
     "vue-qr": "catalog:",
     "vue-router": "catalog:",
-    "vuedraggable": "catalog:"
+    "vuedraggable": "catalog:",
+    "dompurify": "catalog:"
   },
   "devDependencies": {
     "@eslint/js": "catalog:",
@@ -56,6 +58,8 @@
     "vite": "catalog:",
     "vite-plugin-compression": "catalog:",
     "vue-eslint-parser": "catalog:",
-    "vue-tsc": "catalog:"
+    "vue-tsc": "catalog:",
+    "vitest": "catalog:",
+    "jsdom": "catalog:"
   }
 }

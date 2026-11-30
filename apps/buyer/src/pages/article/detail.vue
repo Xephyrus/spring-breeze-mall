@@ -5,7 +5,7 @@
         <img src="@/assets/images/logo2.png" alt="" class="logo" />
         <div class="title">{{ detail.title }}</div>
       </div>
-      <div v-html="detail.content"></div>
+      <div v-html="$sanitizeHtml(detail.content)"></div>
     </div>
   </div>
 </template>

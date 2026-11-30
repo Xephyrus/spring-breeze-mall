@@ -101,7 +101,7 @@
 
     <el-dialog title="店铺入驻协议" v-model="showAgreement" width="900px" :show-close="false" :close-on-click-modal="false">
       <div class="agreement-scroll">
-        <div class="agreeent-con" v-html="agreementCon"></div>
+        <div class="agreeent-con" v-html="$sanitizeHtml(agreementCon)"></div>
       </div>
 
       <template #footer><div style="text-align: center">

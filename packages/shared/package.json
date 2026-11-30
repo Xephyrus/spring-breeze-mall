@@ -28,9 +28,14 @@
   "devDependencies": {
     "typescript": "catalog:",
     "vue": "catalog:",
-    "axios": "catalog:"
+    "axios": "catalog:",
+    "vitest": "catalog:",
+    "jsdom": "catalog:"
   },
   "scripts": {
-    "test": "node --experimental-strip-types test/regexp.test.mjs"
+    "test": "node --experimental-strip-types test/regexp.test.mjs && vitest run"
+  },
+  "dependencies": {
+    "dompurify": "catalog:"
   }
 }

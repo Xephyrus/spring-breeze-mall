@@ -145,7 +145,7 @@
         </el-form-item>
         <el-form-item label="下载地址:">{{ form.downloadUrl }}</el-form-item>
         <el-form-item label="更新内容:">
-          <div v-html="form.content"></div>
+          <div v-html="$sanitizeHtml(form.content)"></div>
         </el-form-item>
       </el-form>
       <template #footer>

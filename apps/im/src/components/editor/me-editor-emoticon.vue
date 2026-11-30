@@ -14,7 +14,7 @@
           <div class="title">QQ表情</div>
           <div
             v-for="(elImg, text) in emoji.emojis"
-            v-html="elImg"
+            v-html="$sanitizeHtml(elImg)"
             :key="text"
             class="emoticon-item"
             @click="clickEmoticon(text)"

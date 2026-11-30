@@ -9,7 +9,7 @@
       overflow: 'hidden',
     }"
   >
-    <div class="rich-content" v-html="res.content ?? ''"></div>
+    <div class="rich-content" v-html="$sanitizeHtml(res.content ?? '')"></div>
   </div>
 </template>
 

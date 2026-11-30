@@ -44,6 +44,11 @@ catalog:
   '@antv/g2': ^4.2.10
   '@tencentcloud/chat': ^3.6.6
   hls.js: ^1.7.4
+  # 单元测试（四端共用；vitest 5 的 peer 已支持 vite 8）
+  vitest: ^5.1.2
+  jsdom: ^31.0.1
+  # 富文本 XSS 过滤（v-html 统一走 packages/shared 的 sanitizeHtml）
+  dompurify: ^3.5.0
 
 overrides:
   # dplayer 把 axios 精确锁在 1.2.3（"axios": "1.2.3"），会带进 31 条 CVE 公告；

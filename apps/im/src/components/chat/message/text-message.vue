@@ -5,7 +5,7 @@
     'max-width': !fullWidth,
   }">
     <div v-if="arrow" class="arrow"></div>
-    <pre v-html="html" />
+    <pre v-html="$sanitizeHtml(html)" />
   </div>
 </template>
 <script setup>

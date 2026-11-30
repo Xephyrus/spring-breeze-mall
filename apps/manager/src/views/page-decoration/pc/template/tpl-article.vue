@@ -18,7 +18,7 @@
       class="article-body-typography"
       :class="[`align-${options.textAlign || 'left'}`]"
       :style="{ fontSize: `${options.fontSize || 15}px` }"
-      v-html="renderedContent"
+      v-html="$sanitizeHtml(renderedContent)"
     ></div>
   </div>
 </template>

@@ -1,0 +1,62 @@
+# 前端单元测试（Vitest）
+
+> 更新时间：2026-11-30
+> 覆盖：manager / seller / im / buyer 四个 web 应用 + `packages/shared`
+
+## 一、为什么现在才加
+
+前端长期只有「typecheck + lint + build」三道门，这三道门都**不验证行为**：
+函数逻辑写错（金额少个 0、时间分支错位、发货方式判断反了）照样全绿。
+这一轮把 Vitest 接上，先覆盖「纯函数 + 业务规则」这类最容易静默出错的地方。
+
+## 二、结构
+
+```
+apps/<app>/vitest.config.ts     # 与 vite.config.ts 分开：只留 @ 别名 + jsdom
+apps/<app>/src/**/*.spec.ts     # 测试与被测代码同目录
+packages/shared/vitest.config.ts
+packages/shared/test/*.spec.ts
+```
+
+单独建 `vitest.config.ts` 而不是把 `test` 段塞进 `vite.config.ts`：后者的压缩、按需组件、
+雪碧图等插件对单测没意义，还会拖慢启动甚至干扰解析。
+
+## 三、怎么跑
+
+```bash
+pnpm --filter @spring-breeze/manager test   # 单端
+pnpm --filter @spring-breeze/seller test
+pnpm --filter @spring-breeze/im test
+pnpm --filter @spring-breeze/buyer test
+pnpm test:shared                            # shared 包（regexp + sanitize）
+```
+
+CI 里四个应用的 job 各有一个 `Test (vitest)` 步骤；`precheck` job 里跑 `pnpm test:shared`。
+
+## 四、首批覆盖（50 个用例）
+
+| 位置 | 被测函数 | 为什么值得测 |
+|---|---|---|
+| `apps/manager/src/utils/filters.spec.ts` | `formatPrice` / `secrecyMobile` / `unixToDate` / `unixWhether` | 列表与详情页大量复用；错了就是「金额少个 0」「手机号没打码」 |
+| `apps/seller/src/utils/order-fulfill.spec.ts` | `validateFulfillForm` / `canShowShipButton` / `resolveDefaultFulfillmentMode` 等 + `formatGoodsSpecs` | 发货表单规则是纯 if 集合，商家端排查成本高 |
+| `apps/im/src/utils/date.spec.ts` | `formatDate` / `formatDateShort` | 六个时间分支（刚刚/今天/昨天/前天/星期/完整日期），跨天跨年最易错 |
+| `apps/buyer/src/plugins/filters.spec.ts` | `unitPrice` / `unixToDate` / `unitAddress` / `secrecyMobile` / `goodsDisplayPrice` | 买家端价格与地址展示，用户直接可见 |
+| `packages/shared/test/sanitize.spec.ts` | `sanitizeHtml` | 富文本 XSS 面：脚本 / onerror / javascript: / iframe 必须被剥掉 |
+
+## 五、写测试的几个约定
+
+1. **测行为，不测实现**：断言输入输出，不要 mock 出一个「刚好通过」的内部调用序列；
+2. **时间相关的用假定时器**：`vi.useFakeTimers()` + `vi.setSystemTime()`，否则测试会在早上/深夜跑出不同结果
+   （`apps/im/src/utils/date.spec.ts` 就是例子）；
+3. **不要为了测试改生产代码**：如果被测函数依赖 DOM 或全局状态，先考虑它是否该拆成纯函数；
+4. **新增业务规则时顺手加用例**：尤其是「审核 / 退款 / 发货 / 权限」这类 if 密集的地方；
+5. **测试文件命名**：`*.spec.ts`，与被测文件同目录，便于 `include: ["src/**/*.spec.ts"]` 一网打尽。
+
+## 六、还没覆盖的（按收益排序）
+
+| 方向 | 说明 |
+|---|---|
+| Vue 组件测试 | 需要 `@vue/test-utils`；适合表单校验、条件渲染这类交互逻辑 |
+| 请求层 | `libs/axios` 的拦截器（token 刷新、错误提示）适合用 `axios-mock-adapter` 测 |
+| 装修器（page-decoration） | 数据结构复杂、纯逻辑多（组件增删、样式合并），收益很高但工作量不小 |
+| uniapp | 构建走 HBuilderX，Vitest 接入成本高，暂用 `scripts/test-*.mjs` 覆盖关键算法 |

@@ -34,7 +34,7 @@
         </el-table-column>
         <el-table-column label="活动时间" min-width="160">
           <template #default="{ row }">
-            <div v-if="row" class="activity-time" v-html="formatActivityTime(row)"></div>
+            <div v-if="row" class="activity-time" v-html="$sanitizeHtml(formatActivityTime(row))"></div>
           </template>
         </el-table-column>
         <el-table-column label="状态" min-width="100" fixed="right" align="center">

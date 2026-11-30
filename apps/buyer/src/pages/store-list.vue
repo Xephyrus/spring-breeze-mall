@@ -50,7 +50,7 @@
             </div>
             <div class="store-meta">
               <div class="store-name" @click="goShopPage(store.id)">
-                <span class="store-name-text" :title="store.storeName" v-html="highlight(store.storeName)"></span>
+                <span class="store-name-text" :title="store.storeName" v-html="$sanitizeHtml(highlight(store.storeName))"></span>
                 <span v-if="store.selfOperated" class="store-tag-self">自营</span>
               </div>
 

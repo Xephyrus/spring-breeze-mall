@@ -53,7 +53,7 @@
           <div v-show="!showList && !contentLoading && !contentError" class="article-detail">
             <button type="button" class="back-btn" @click="getList()">返回列表</button>
             <h2>{{ detail.title }}</h2>
-            <div class="article-html" v-html="detail.content"></div>
+            <div class="article-html" v-html="$sanitizeHtml(detail.content)"></div>
           </div>
         </el-main>
       </div>

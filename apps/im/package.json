@@ -12,7 +12,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "lint": "eslint src --max-warnings 0",
-    "typecheck": "vue-tsc --noEmit -p tsconfig.app.json --pretty false"
+    "typecheck": "vue-tsc --noEmit -p tsconfig.app.json --pretty false",
+    "test": "vitest run"
   },
   "dependencies": {
     "@element-plus/icons-vue": "catalog:",
@@ -29,7 +30,8 @@
     "vue-prism-editor": "2.0.0-alpha.2",
     "vue-router": "catalog:",
     "vue-virtual-scroller": "^3.0.4",
-    "@spring-breeze/shared": "workspace:*"
+    "@spring-breeze/shared": "workspace:*",
+    "dompurify": "catalog:"
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "catalog:",
@@ -45,6 +47,8 @@
     "typescript-eslint": "catalog:",
     "vue-eslint-parser": "catalog:",
     "fast-glob": "^3.3.3",
-    "@eslint/js": "catalog:"
+    "@eslint/js": "catalog:",
+    "vitest": "catalog:",
+    "jsdom": "catalog:"
   }
 }

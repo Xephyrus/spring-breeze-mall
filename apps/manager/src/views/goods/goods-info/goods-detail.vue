@@ -181,11 +181,11 @@
           </el-form-item>
           <div class="goods-submodule">
             <div class="goods-submodule-hd">PC商品描述</div>
-            <div class="goods-desc-content" v-html="goods.intro || '<p>—</p>'"></div>
+            <div class="goods-desc-content" v-html="$sanitizeHtml(goods.intro || '<p>—</p>')"></div>
           </div>
           <div class="goods-submodule">
             <div class="goods-submodule-hd">移动端描述</div>
-            <div class="goods-desc-content" v-html="goods.mobileIntro || '<p>—</p>'"></div>
+            <div class="goods-desc-content" v-html="$sanitizeHtml(goods.mobileIntro || '<p>—</p>')"></div>
           </div>
         </div>
       </div>

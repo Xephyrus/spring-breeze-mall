@@ -57,7 +57,7 @@
               </span>
             </div>
             <div v-if="expandedId === row.id" class="message-card-content" @click.stop>
-              <div class="message-card-content-inner" v-html="$filters.xssFilter(row.content)"></div>
+              <div class="message-card-content-inner" v-html="$sanitizeHtml($filters.xssFilter(row.content))"></div>
             </div>
           </div>
         </template>

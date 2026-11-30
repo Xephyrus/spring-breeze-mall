@@ -23,3 +23,6 @@ export {
 // axios 客户端工厂：差异点通过 hooks 注入
 export { createHttpClient } from "./http";
 export type { HttpClient, HttpClientHooks, HttpClientOptions } from "./http";
+
+// 富文本 HTML 白名单清洗：统一给 v-html 用，避免存储型 XSS
+export { sanitizeHtml } from "./sanitize";

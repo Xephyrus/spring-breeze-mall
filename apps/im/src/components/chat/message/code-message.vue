@@ -17,7 +17,7 @@
       class="iconfont icon-tubiao_chakangongyi"
       @click="fullscreen = !fullscreen"
     />
-    <pre class="lum-scrollbar" v-html="formatCode(code, lang)" />
+    <pre class="lum-scrollbar" v-html="$sanitizeHtml(formatCode(code, lang))" />
   </div>
 </template>
 <script setup>

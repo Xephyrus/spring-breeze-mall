@@ -51,7 +51,7 @@
           <div class="mobile-effect">
             <div class="title">页面预览</div>
             <div class="content">
-              <div v-html="form.article.content"></div>
+              <div v-html="$sanitizeHtml(form.article.content)"></div>
             </div>
           </div>
         </el-col>

@@ -10,7 +10,7 @@
           <p
             v-if="storeMsg.storeDesc"
             class="shop-desc ellipsis"
-            v-html="storeMsg.storeDesc"
+            v-html="$sanitizeHtml(storeMsg.storeDesc)"
           ></p>
         </div>
         <div class="shop-actions">

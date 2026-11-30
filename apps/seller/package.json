@@ -16,7 +16,7 @@
     "preview": "vite preview",
     "lint": "eslint src --max-warnings 0",
     "lint:fix": "eslint src --fix",
-    "test": "node scripts/test-seller-navigation.mjs",
+    "test": "vitest run",
     "sync:tinymce": "node ../../packages/shared/scripts/sync-tinymce.mjs seller",
     "predev": "node ../../packages/shared/scripts/sync-tinymce.mjs seller",
     "prebuild": "node ../../packages/shared/scripts/sync-tinymce.mjs seller"
@@ -37,7 +37,8 @@
     "vue-router": "catalog:",
     "vuedraggable": "catalog:",
     "xss": "^1.0.7",
-    "@spring-breeze/shared": "workspace:*"
+    "@spring-breeze/shared": "workspace:*",
+    "dompurify": "catalog:"
   },
   "devDependencies": {
     "@eslint/js": "catalog:",
@@ -52,6 +53,8 @@
     "vite": "catalog:",
     "vite-plugin-compression": "catalog:",
     "vue-eslint-parser": "catalog:",
-    "vue-tsc": "catalog:"
+    "vue-tsc": "catalog:",
+    "vitest": "catalog:",
+    "jsdom": "catalog:"
   }
 }

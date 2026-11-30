@@ -40,10 +40,10 @@
 
 | 端 | `typecheck` | `lint` | 测试 |
 |---|---|---|---|
-| manager | 0 错误 | 0 error / 0 warning（ratchet） | — |
-| seller | 0 错误 | 0 error / 0 warning | — |
-| im | 0 错误 | 0 error / 0 warning | — |
-| buyer | 0 错误 | 0 error / 0 warning | — |
+| manager | 0 错误 | 0 error / 0 warning（ratchet） | vitest **10** 用例 |
+| seller | 0 错误 | 0 error / 0 warning | vitest **14** 用例 + 导航脚本 |
+| im | 0 错误 | 0 error / 0 warning | vitest **12** 用例 |
+| buyer | 0 错误 | 0 error / 0 warning | vitest **14** 用例 |
 | uniapp | **0 错误**（原 274） | 0 error / 24 warning（ratchet） | 6 个 node 脚本 |
 | backend | — | — | framework **857 用例 / 0 失败 / 0 跳过**（见 `backend/TEST-DEBT.md`） |
 
@@ -416,6 +416,7 @@ corepack pnpm ci:precheck      # 或 node scripts/check-case-sensitivity.mjs
 | 标签选择器 | `<style>` 里的 `span/div/page` 等标签选择器（小程序端会失效，见 `MIGRATION-UNIAPP.md` 第十四节） |
 | vendor 补丁在位 | `js_sdk/`、`uni_modules/`、`uview-plus` 的补丁是否还在（重装依赖会被覆盖） |
 | 依赖版本一致 | catalog 里的包是否都写成 `catalog:`、多端版本是否漂移（`scripts/check-dep-versions.mjs`） |
+| v-html 清洗 | 四个 web 应用的模板里，`v-html` 是否都写成 `$sanitizeHtml(...)`（`scripts/check-v-html-sanitize.mjs`），防止新写的裸 `v-html` 重新打开 XSS 面 |
 
 任一条命中就 `exit 1`，并在 Annotations 里列出「哪个文件第几行、期望什么、实际是什么」。
 
@@ -480,6 +481,7 @@ corepack pnpm ci:precheck      # 或 node scripts/check-case-sensitivity.mjs
 | [`backend/DB/MIGRATIONS.md`](backend/DB/MIGRATIONS.md) | 数据库变更管理现状 + 迁移到 Flyway 的方案 |
 | [`backend/SECURITY-ADVISORIES.md`](backend/SECURITY-ADVISORIES.md) | CVE 处置台账（已修依赖 / 剩余无修复公告的评估与加固） |
 | [`apps/FRONTEND-ADVISORIES.md`](apps/FRONTEND-ADVISORIES.md) | 前端依赖 CVE 扫描与处置（47 条 → 0 条） |
+| [`apps/TESTING.md`](apps/TESTING.md) | 前端单元测试（Vitest）：结构、跑法、首批覆盖、编写约定 |
 | [`apps/uniapp/SMOKE-UNIAPP.md`](apps/uniapp/SMOKE-UNIAPP.md) | uniapp 三端冒烟清单（44 条可勾选 + 快速回归脚本） |
 | [`backend/SETTING-NPE-AUDIT.md`](backend/SETTING-NPE-AUDIT.md) | 设置读取空指针审计与修复 |
 | [`backend/DB/TEST-DATA.md`](backend/DB/TEST-DATA.md) | 测试数据说明与清理 |
@@ -499,6 +501,9 @@ corepack pnpm ci:precheck      # 或 node scripts/check-case-sensitivity.mjs
   `http://localhost:[*]` / `http://127.0.0.1:[*]` / `http://192.168.*:[*]`。
   **生产环境必须**用环境变量 `LILI_CORS_ALLOWED_ORIGINS` 覆盖成自己的前端域名；
   配成 `*` 会在启动时直接抛异常（避免 `allowCredentials + *` 这种任意站点带 cookie 跨域的危险组合）。
+- **富文本一律清洗**：模板里禁止裸 `v-html`，统一写成 `v-html="$sanitizeHtml(内容)"`
+  （`packages/shared/src/sanitize.ts`，DOMPurify 白名单：剥 script/iframe/on*/javascript:，
+  保留排版与图片视频）。`pnpm ci:precheck` 里的 `check-v-html-sanitize.mjs` 会拦住漏写。
 - **微信 AppID / AppSecret 一律不提交**：`apps/uniapp/manifest.json`（4 处 `appid` + `appsecret`
   + 推送 `appkey`）与 `apps/uniapp/config/config.ts`（`appid`）里现在是占位值
   `wx0000000000000000` / 空串。跑小程序前改成自己的（微信后台 → 设置 → 开发设置），

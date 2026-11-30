@@ -29,6 +29,8 @@ declare module "vue" {
     priceColorScheme?: LooseValue;
     /** main.ts 里注册的全局过滤器集合（filters.ts） */
     $filters: typeof import("@/utils/filters");
+    /** main.ts 里注册的富文本清洗函数（packages/shared 的 sanitizeHtml） */
+    $sanitizeHtml: typeof import("@spring-breeze/shared").sanitizeHtml;
   }
 
   interface GlobalDirectives {

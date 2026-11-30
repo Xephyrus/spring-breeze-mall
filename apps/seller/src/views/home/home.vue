@@ -1,7 +1,7 @@
 <template>
   <div>
     <el-dialog v-model="noticeFlage" :title="noticesDetail.title">
-      <div v-if="noticesDetail" class="noticesDetail" v-html="$filters.xssFilter(noticesDetail.content)"></div>
+      <div v-if="noticesDetail" class="noticesDetail" v-html="$sanitizeHtml($filters.xssFilter(noticesDetail.content))"></div>
     </el-dialog>
     <div class="box flex">
       <div class="box-left">

@@ -62,8 +62,8 @@
                         right: item.float == 'right',
                       }">
                       <div class="arrow"></div>
-                      <pre v-if="!emojistwo.includes(item.text)" v-html="item.text" />
-                      <pre v-if="emojistwo.includes(item.text)" v-html="textReplaceEmoji(item.text)" />
+                      <pre v-if="!emojistwo.includes(item.text)" v-html="$sanitizeHtml(item.text)" />
+                      <pre v-if="emojistwo.includes(item.text)" v-html="$sanitizeHtml(textReplaceEmoji(item.text))" />
                     </div>
                     <ImageMessage v-if="item.messageType === 'PICTURE'" :src="item.text" />
                   </div>

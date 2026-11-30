@@ -34,7 +34,7 @@
         </div>
         <el-table border size="small" class="benefit-coupon-table" :data="form.couponPackageRows" empty-text="暂未选择优惠券，请点击右上方添加">
           <el-table-column prop="couponName" label="优惠券名称" min-width="160" show-overflow-tooltip />
-          <el-table-column label="有效期" min-width="200"><template #default="{ row }"><span v-if="row" v-html="row.validRange || '-'" /></template></el-table-column>
+          <el-table-column label="有效期" min-width="200"><template #default="{ row }"><span v-if="row" v-html="$sanitizeHtml(row.validRange || '-')" /></template></el-table-column>
           <el-table-column prop="faceValueLabel" label="面额" min-width="95" />
           <el-table-column label="赠送张数" width="135"><template #default="{ row, $index }">
             <el-input-number v-if="row" :model-value="row.quantity" :min="1" :max="10" :precision="0" controls-position="right" style="width: 104px" @change="value => $emit('quantity-change', which, $index, value)" />

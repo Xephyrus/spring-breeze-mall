@@ -20,7 +20,7 @@
         <p>{{ owned(detail) ? '当前等级已享有该权益' : '此权益属于所选等级，当前尚未享有' }}</p>
         <p v-if="detail.benefitType === 'POINT_MULTIPLIER'">购物积分倍率：{{ config(detail).multiplier || 1 }} 倍，同类权益取最高值。</p>
         <p v-if="detail.benefitType === 'GIFT_POINT'">首次达到等级赠送 {{ config(detail).giftPoint || 0 }} 积分。</p>
-        <div class="benefit-description" v-html="detail.benefitDesc || '暂无说明'" />
+        <div class="benefit-description" v-html="$sanitizeHtml(detail.benefitDesc || '暂无说明')" />
       </template>
     </el-dialog>
   </section>

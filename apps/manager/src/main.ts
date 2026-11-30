@@ -19,7 +19,7 @@ import {
   importRequest,
   uploadFileRequest,
 } from "@/libs/axios";
-import { setStore, getStore, removeStore } from "@spring-breeze/shared";
+import { setStore, getStore, removeStore, sanitizeHtml } from "@spring-breeze/shared";
 import util from "@/libs/util";
 import { md5 } from "@/utils/md5";
 import * as filters from "@/utils/filters";
@@ -40,6 +40,9 @@ const WAP_URL = BASE.WAP_URL;
 util.bootstrapDynamicRoutesFromCache();
 
 const app = createApp(App);
+
+// 富文本统一走白名单清洗：模板里用 v-html="$sanitizeHtml(x)"，避免存储型 XSS
+app.config.globalProperties.$sanitizeHtml = sanitizeHtml;
 
 setupElementPlus(app);
 setupImgFallback();
