@@ -152,7 +152,7 @@
 import { computed, onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { getPintuanGoodsList, getPintuanDetail, editPintuan } from "@/api/promotion";
-import liliDialog from "@/views/lili-dialog";
+import liliDialog from "@/views/lili-dialog/index.vue";
 import vueQr from "vue-qr";
 import { promotionPriceMin } from "@/constants/goods-type";
 import { Message, Modal } from "@/utils/message";

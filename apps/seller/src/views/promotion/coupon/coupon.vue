@@ -109,7 +109,7 @@
         </el-table-column>
         <el-table-column label="活动时间" width="200">
           <template #default="{ row }">
-            <div v-if="row" class="activity-time" v-html="$sanitizeHtml($filters.xssFilter(formatActivityTime(row)))"></div>
+            <div v-if="row" class="activity-time" v-html="$sanitizeHtml(formatActivityTime(row))"></div>
           </template>
         </el-table-column>
         <el-table-column

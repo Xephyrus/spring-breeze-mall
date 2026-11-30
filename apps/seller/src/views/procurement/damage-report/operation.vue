@@ -156,7 +156,7 @@
 <script setup>
 import { computed, onMounted, reactive, ref } from "vue";
 import { useRoute } from "vue-router";
-import liliDialog from "@/views/lili-dialog";
+import liliDialog from "@/views/lili-dialog/index.vue";
 import uploadPicThumb from "@/views/my-components/lili/upload-pic-thumb";
 import {
   createDamageReport,

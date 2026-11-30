@@ -7,7 +7,7 @@ import { router } from "./router/index";
 import { setupElementPlus } from "@/plugins/element";
 import { setupLegacyMessage } from "@/utils/message";
 import { setupImgFallback } from "@/utils/img-fallback";
-import liliDialog from "@/views/lili-dialog";
+import liliDialog from "@/views/lili-dialog/index.vue";
 import PriceColorScheme from "@spring-breeze/shared/components/PriceColorScheme.vue";
 import { install as installVueQr } from "vue-qr";
 import {
@@ -66,18 +66,15 @@ app.config.globalProperties.$mainColor = mainColor;
 app.config.globalProperties.md5 = md5;
 app.config.globalProperties.$filters = filters;
 
-app.config.globalProperties.linkTo = function (goodsId, skuId) {
-  window.open(
-    `${PC_URL}/goodsDetail?skuId=${skuId}&goodsId=${goodsId}`,
-    "_blank"
-  );
+app.config.globalProperties.linkTo = function (goodsId: string, skuId: string): void {
+  window.open(`${PC_URL}/goodsDetail?skuId=${skuId}&goodsId=${goodsId}`, "_blank");
 };
 
-app.config.globalProperties.wapLinkTo = function (goodsId, skuId) {
+app.config.globalProperties.wapLinkTo = function (goodsId: string, skuId: string): string {
   return `${WAP_URL}/pages/product/goods?id=${skuId}&goodsId=${goodsId}`;
 };
 
-router.isReady().then(() => {
+void router.isReady().then(() => {
   app.mount("#app");
 });
 
@@ -85,7 +82,8 @@ router.isReady().then(() => {
 // 调用方未写 .catch 的 axios rejection 不再触发开发环境错误弹层；
 // 非 axios 的未处理 rejection（真代码 bug）仍会正常暴露
 window.addEventListener("unhandledrejection", (event) => {
-  if (event.reason && event.reason.isAxiosError) {
+  const reason = event.reason as { isAxiosError?: boolean } | undefined;
+  if (reason?.isAxiosError) {
     event.preventDefault();
   }
 });
