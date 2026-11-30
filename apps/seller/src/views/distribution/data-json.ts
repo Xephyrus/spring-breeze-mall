@@ -1,0 +1,27 @@
+/** 下拉选项（value / label） */
+export interface SelectOption {
+  value: string;
+  label: string;
+}
+
+/** 分销员状态列表 */
+export const distributionStatusList: SelectOption[] = [
+  { value: "APPLY", label: "申请中" },
+  { value: "RETREAT", label: "已清退" },
+  { value: "REFUSE", label: "审核拒绝" },
+  { value: "PASS", label: "审核通过" },
+];
+
+/** 分销佣金状态列表 */
+export const cashStatusList: SelectOption[] = [
+  { value: "APPLY", label: "待处理" },
+  { value: "REFUSE", label: "拒绝" },
+  { value: "PASS", label: "通过" },
+];
+
+/** 分销订单状态列表 */
+export const orderStatusList: SelectOption[] = [
+  { value: "WAIT_BILL", label: "待结算" },
+  { value: "WAIT_CASH", label: "待提现" },
+  { value: "COMPLETE_CASH", label: "提现完成" },
+];

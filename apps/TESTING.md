@@ -47,6 +47,7 @@ CI 里四个应用的 job 各有一个 `Test (vitest)` 步骤；`precheck` job �
 | `apps/seller/src/utils/after-sale-review.spec.ts` | 校验 + **详情 UI 分支**（审核表单显隐、确认收货、时间线、状态色） | 售后处理意见/进度条；错了会该审不审或时间线错位 |
 | `apps/seller/src/utils/goods-specs.spec.ts` | `formatGoodsSpecs` | SKU JSON / 纯文本规格；过滤 images，错了订单行空白或脏数据 |
 | `apps/im/src/utils/date.spec.ts` | `formatDate` / `formatDateShort` | 六个时间分支（刚刚/今天/昨天/前天/星期/完整日期），跨天跨年最易错 |
+| `apps/seller/src/views/shop/hotzone/utils/index.spec.ts` | `dealEdgeValue` / `dealTL` / `dealBR` / `handleEgdeCollisions` / `decimalPoint` | 热区拖拽的边界与最小尺寸：错了会飞出画布或被压成 0 宽，存进库后极难修 |
 | `apps/buyer/src/plugins/filters.spec.ts` | `unitPrice` / `unixToDate` / `unitAddress` / `secrecyMobile` / `goodsDisplayPrice` | 买家端价格与地址展示，用户直接可见 |
 | `apps/buyer/src/utils/theme.spec.ts` | `normalizeTheme` / 缓存过期 / `fetchAndApplyTheme` 并发 | 主题缺字段打底、缓存 1h、并发单飞；错了站点换色不生效 |
 | `apps/buyer/src/utils/iconMap.spec.ts` | `resolveIcon` | 旧 iView type → EP 图标；未知 type 必须回退 InfoFilled |

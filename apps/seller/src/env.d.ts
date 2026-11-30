@@ -34,9 +34,28 @@ interface SellerBaseConfig {
  */
 declare const BASE: SellerBaseConfig;
 
+/** 编辑器实例（TinyMCE 由 public/tinymce 注入，不是 npm 依赖，这里只声明用到的成员） */
+interface TinymceEditor {
+  initialized?: boolean;
+  dom?: unknown;
+  insertContent: (content: string) => void;
+  getContent: () => string;
+  setContent: (content: string) => void;
+  on: (events: string, callback: () => void) => void;
+  destroy: () => void;
+}
+
+/** TinyMCE 全局对象（按需加载后挂到 window 上） */
+interface TinymceGlobal {
+  init: (options: Record<string, unknown>) => unknown;
+  get: (id: string) => TinymceEditor | null | undefined;
+  remove: (id: string) => void;
+}
+
 interface Window {
   BASE?: SellerBaseConfig;
   _AMapSecurityConfig?: { securityJsCode: string };
+  tinymce?: TinymceGlobal;
 }
 
 declare module "*.vue" {
