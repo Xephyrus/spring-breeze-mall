@@ -35,9 +35,9 @@ pnpm --filter @spring-breeze/seller build
 | `src/config/`、`src/main.ts`、`src/utils/regular`、`src/utils/message`、`src/utils/index` | ✅ 已转 TS 并补类型 |
 | `src/utils/filters`、`src/utils/promotions` | ✅ 已转 TS；`xssFilter` 改为复用 shared 的 `sanitizeHtml`，删掉 `xss` 依赖 |
 | `src/constants/`（card-key / goods-type / appointment） | ✅ 已转 TS，补了 `as const` 枚举与入参类型 |
-| `src/views/lili-dialog/wap`、`template/index`、`hotzone/utils`、`procurement/constants`、`my-components/verify`、`lili-components/editor/*` | ✅ 已转 TS |
+| `src/views/lili-dialog/wap`、`template/index`、`hotzone/**`（含 3 个指令）、`procurement/constants`、`my-components/verify`、`lili-components/editor/*`、shop 的 template/config-panel 索引与样式模型 | ✅ 已转 TS |
 | 组件（`.vue`） | ✅ 全部 `lang="ts"` |
-| 剩余 `.js`（13 个：shop 装修配置 2 个、template/config-panel 索引 5 个、hotzone 指令 3 个、system-form 常量、md5 算法） | ⏳ 分批转 TS；每批必须保持 typecheck / lint / build 全绿 |
+| 剩余 `.js`（4 个：shop 装修配置 2 个、system-form 常量、md5 算法） | ⏳ 装修配置体量大（pc 35 KB / wap 15 KB），单独一批；md5 属第三方算法，按 manager 惯例可保留 `.js` |
 | `any` | ✅ 非测试代码 0 处（lint ratchet `--max-warnings 0`） |
 
 > 历史背景：曾有一次批量迁移（`.js → .ts` + PascalCase → kebab-case + Options API → `<script setup>`）

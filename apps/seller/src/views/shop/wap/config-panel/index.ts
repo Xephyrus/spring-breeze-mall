@@ -1,5 +1,11 @@
-// 店铺端组件配置面板映射：type → 面板组件
-// 面板契约：props res（整个楼层条目），直接修改 res.options.*，保存链路自动感知
+/**
+ * 店铺端组件配置面板映射：type → 面板组件。
+ *
+ * 面板契约：props `res`（整个楼层条目），直接修改 `res.options.*`，
+ * 保存链路自动感知。图片魔方及其所有可选风格共用 PanelAdCube。
+ */
+import type { Component } from "vue";
+
 import PanelBlank from "./PanelBlank.vue";
 import PanelLine from "./PanelLine.vue";
 import PanelRichText from "./PanelRichText.vue";
@@ -13,7 +19,7 @@ import PanelVideo from "./PanelVideo.vue";
 import PanelTitle from "./PanelTitle.vue";
 import PanelGoods from "./PanelGoods.vue";
 
-// 图片魔方及其全部可选风格共用 PanelAdCube
+/** 图片魔方及其可选风格 */
 const adCubeTypes = [
   "tpl_ad_list",
   "leftOneRightTwo",
@@ -27,7 +33,7 @@ const adCubeTypes = [
   "textPicture",
 ];
 
-export default {
+const panelMap: Record<string, Component> = {
   blank: PanelBlank,
   line: PanelLine,
   richText: PanelRichText,
@@ -39,5 +45,7 @@ export default {
   video: PanelVideo,
   title: PanelTitle,
   goods: PanelGoods,
-  ...Object.fromEntries(adCubeTypes.map((t) => [t, PanelAdCube])),
+  ...Object.fromEntries(adCubeTypes.map((type) => [type, PanelAdCube])),
 };
+
+export default panelMap;
