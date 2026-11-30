@@ -7,7 +7,7 @@
   <FullDiscountList default-activity-type="FULL_RATE" />
 </template>
 
-<script setup>
+<script setup lang="ts">
 import FullDiscountList from "./full-discount.vue";
 
 defineOptions({ name: "store-full-rate" });

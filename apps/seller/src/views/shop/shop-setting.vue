@@ -41,14 +41,14 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { onMounted, ref } from "vue";
 import * as API_Shop from "@/api/shops";
 import { validateMobile } from "@spring-breeze/shared";
 import uploadPicThumb from "@/views/my-components/lili/upload-pic-thumb";
 import multipleMap from "@/views/my-components/map/multiple-map";
 import Cookies from "js-cookie";
-import util from "@/libs/util.js";
+import util from "@/libs/util";
 import { Message } from "@/utils/message";
 
 defineOptions({ name: "shop-setting" });

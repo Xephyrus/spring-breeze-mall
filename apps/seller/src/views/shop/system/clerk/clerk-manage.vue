@@ -77,16 +77,15 @@
         </el-table-column>
       </el-table>
       <div class="mt_10" style="display: flex; justify-content: flex-end">
-        <el-pagination
-          v-model:current-page="searchForm.pageNumber"
-          v-model:page-size="searchForm.pageSize"
-          :page-sizes="[10, 20, 50]"
+        <TablePager
+          v-model:page="searchForm.pageNumber"
+          v-model:size="searchForm.pageSize"
           :total="total"
+          :page-sizes="[10, 20, 50]"
           layout="total, sizes, prev, pager, next, jumper"
-          size="small"
           @current-change="changePage"
           @size-change="changePageSize"
-        />
+          />
       </div>
     </el-card>
 
@@ -178,7 +177,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed, nextTick, onMounted, reactive, ref } from "vue";
 import {
   checkClerk as fetchCheckClerk,
@@ -194,7 +193,8 @@ import {
 import { validateMobile } from "@spring-breeze/shared";
 import { Search } from "@element-plus/icons-vue";
 import { Message, Modal } from "@/utils/message";
-import { md5 } from "@/utils/md5.js";
+import { md5 } from "@/utils/md5";
+import { useTable } from "@/utils/use-table";
 import departmentChoose from "@/views/my-components/lili/department-choose";
 import departmentTreeChoose from "@/views/my-components/lili/department-tree-choose";
 
@@ -209,16 +209,24 @@ const addForm = ref(null);
 const addDepTree = ref(null);
 
 const open = ref(0);
-const loading = ref(true); // 加载状态
 const selectCount = ref(0); // 已选数量
 const selectList = ref([]); // 已选数据列表
-const searchForm = reactive({ // 请求参数
-  clerkName: "",
-  departmentId: "",
-  pageNumber: 1,
+const {
+  loading,
+  data,
+  total,
+  searchForm,
+  getDataList: getUserList,
+  handleSearch: resetAndSearch,
+} = useTable(getUserListData, {
   pageSize: 10,
   sort: "createTime",
-  order: "desc"
+  order: "desc",
+  immediate: false,
+  form: {
+    clerkName: "",
+    departmentId: "",
+  },
 });
 const modalType = ref(0); // 新增编辑标识
 const userModalVisible = ref(false); // 用户modal显隐
@@ -261,8 +269,6 @@ const formValidate = { // 验证规则
   ]
 };
 const submitLoading = ref(false); // 提交状态
-const data = ref([]); // 用户数据
-const total = ref(0); // 总数
 
 const addFormRules = computed(() => {
   const rules = {
@@ -354,33 +360,19 @@ function handleSelectDep(v) {
   searchForm.departmentId = v;
 }
 // 分页 修改页码
-function changePage(v) {
-  searchForm.pageNumber = v;
+function changePage() {
   getUserList();
   clearSelectAll();
 }
 // 分页 修改页数
-function changePageSize(v) {
-  searchForm.pageSize = v;
+function changePageSize() {
   searchForm.pageNumber = 1;
   getUserList();
-}
-function getUserList() {
-  // 多条件搜索用户列表
-  loading.value = true;
-  getUserListData(searchForm).then(res => {
-    loading.value = false;
-    if (res.success) {
-      data.value = res.result.records;
-      total.value = res.result.total;
-    }
-  });
 }
 // 搜索
 function handleSearch() {
-  searchForm.pageNumber = 1;
   searchForm.pageSize = 10;
-  getUserList();
+  resetAndSearch();
 }
 // 排序
 function changeSort(e) {

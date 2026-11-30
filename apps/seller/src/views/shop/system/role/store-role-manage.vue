@@ -36,16 +36,14 @@
       </el-table>
 
       <div class="mt_10" style="display: flex; justify-content: flex-end">
-        <el-pagination
-          v-model:current-page="pageNumber"
-          v-model:page-size="pageSize"
-          :page-sizes="[20, 50, 100]"
+        <TablePager
+          v-model:page="searchForm.pageNumber"
+          v-model:size="searchForm.pageSize"
           :total="total"
           layout="total, sizes, prev, pager, next, jumper"
-          size="small"
           @current-change="changePage"
           @size-change="changePageSize"
-        />
+          />
       </div>
     </el-card>
 
@@ -148,7 +146,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { nextTick, onMounted, ref } from "vue";
 import {
   getRoleList as fetchRoleList,
@@ -160,8 +158,9 @@ import {
   saveRoleMenu,
 } from "@/api/index";
 import { Message, Modal } from "@/utils/message";
-import util from "@/libs/util.js";
+import util from "@/libs/util";
 import { useAppStore } from "@/stores/app";
+import { useTable } from "@/utils/use-table";
 
 defineOptions({ name: "role-manage" });
 
@@ -175,11 +174,8 @@ const superModelLoading = ref(false);
 const selectIsSuperModel = ref(false);
 const rolePermsWay = ref([]);
 const openLevel = ref("0");
-const loading = ref(true);
 const treeLoading = ref(true);
 const submitPermLoading = ref(false);
-const sortColumn = ref("");
-const sortType = ref("desc");
 const modalType = ref(0);
 const roleModalVisible = ref(false);
 const permModalVisible = ref(false);
@@ -194,10 +190,18 @@ const roleFormValidate = {
 const submitLoading = ref(false);
 const selectList = ref([]);
 const selectCount = ref(0);
-const data = ref([]);
-const pageNumber = ref(1);
-const pageSize = ref(20);
-const total = ref(0);
+const {
+  loading,
+  data,
+  total,
+  searchForm,
+  getDataList: getRoleList,
+} = useTable(fetchRoleList, {
+  pageSize: 20,
+  sort: "",
+  order: "desc",
+  immediate: false,
+});
 const permData = ref([]);
 const editRolePermId = ref("");
 const saveRoleWay = ref([]);
@@ -214,14 +218,14 @@ function changePage() {
   clearSelectAll();
 }
 function changePageSize() {
-  pageNumber.value = 1;
+  searchForm.pageNumber = 1;
   getRoleList();
 }
 function changeSort(e) {
-  sortColumn.value = e.prop;
-  sortType.value = e.order === "ascending" ? "asc" : e.order === "descending" ? "desc" : "";
+  searchForm.sort = e.prop;
+  searchForm.order = e.order === "ascending" ? "asc" : e.order === "descending" ? "desc" : "";
   if (!e.order) {
-    sortType.value = "";
+    searchForm.order = "";
   }
   getRoleList();
 }
@@ -230,22 +234,6 @@ function setRole(val) {
   val === "onlyView" ? (enable = 0) : (enable = 1);
   saveRoleWay.value.map((item) => {
     item.isSuper = enable;
-  });
-}
-function getRoleList() {
-  loading.value = true;
-  let params = {
-    pageNumber: pageNumber.value,
-    pageSize: pageSize.value,
-    sort: sortColumn.value,
-    order: sortType.value,
-  };
-  fetchRoleList(params).then((res) => {
-    loading.value = false;
-    if (res.success) {
-      data.value = res.result.records;
-      total.value = res.result.total;
-    }
   });
 }
 function getPermList() {

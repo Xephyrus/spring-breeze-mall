@@ -90,11 +90,11 @@
   </li>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, reactive, watch, onMounted } from "vue";
 // 自定义指令：script setup 中以 vXxx 命名的顶层变量即注册为指令
-import vChangeSize from "../directives/changeSize";
-import vDragItem from "../directives/dragItem";
+import vChangeSize from "../directives/change-size";
+import vDragItem from "../directives/drag-item";
 import ossManage from "@/views/sys/oss-manage/oss-manage";
 import { formatLinkType } from "@/utils/filters";
 

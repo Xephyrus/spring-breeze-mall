@@ -40,7 +40,7 @@
   </el-dialog>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { onMounted, reactive, ref } from "vue";
 import { aMapSwitch } from "@/config/index";
 import mapping from "@/views/my-components/map/index.vue";

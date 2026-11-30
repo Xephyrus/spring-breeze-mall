@@ -541,14 +541,14 @@
     </template>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { ref, watch, nextTick, computed } from "vue";
 import { CircleClose } from "@element-plus/icons-vue";
 import { Message } from "@/utils/message";
 import ossManage from "@/views/sys/oss-manage/oss-manage";
 import { modelData } from "./config";
 import hotzone from "@/views/shop/hotzone";
-import ways from "@/views/lili-dialog/wap.js";
+import ways from "@/views/lili-dialog/wap";
 import categoryTemplate from "@/views/lili-dialog/template/category";
 import VideoConfig from "./video-config";
 import panelMap from "./config-panel";

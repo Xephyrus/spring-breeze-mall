@@ -9,7 +9,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed, onBeforeUnmount } from "vue";
 import { FullScreen, ScaleToOriginal } from "@element-plus/icons-vue";
 

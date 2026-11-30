@@ -98,7 +98,7 @@
     </div>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { Modal } from "@/utils/message";
 import { ref, watch, nextTick, onMounted, computed } from "vue";
 import { useRoute, useRouter } from "vue-router";
@@ -127,7 +127,7 @@ import templates from "./template/index";
 import Draggable from "vuedraggable";
 import { modelData } from "./config";
 import decorate from "./decorate";
-import PanelPageSetting from "./config-panel/PanelPageSetting.vue";
+import PanelPageSetting from "./config-panel/panel-page-setting.vue";
 import * as API_Other from "@/api/other";
 import { getStore } from "@spring-breeze/shared";
 import { useAppStore } from "@/stores/app";

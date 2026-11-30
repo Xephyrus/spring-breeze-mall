@@ -464,7 +464,7 @@
 
 </template>
 
-<script setup>
+<script setup lang="ts">
 
 import { ref, computed, onMounted, onUnmounted, reactive, provide, nextTick, watch } from 'vue';
 import liliDialog from '@/views/lili-dialog/index.vue';
@@ -500,11 +500,11 @@ import {
 
   createComponent
 
-} from './config.js';
+} from './config';
 
 import ConfigPanel from './config-panel/index.vue';
 
-import { resolveCanvasTemplate } from './template/index.js';
+import { resolveCanvasTemplate } from './template/index';
 
 const route = useRoute();
 

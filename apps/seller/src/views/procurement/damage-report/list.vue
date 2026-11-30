@@ -71,22 +71,21 @@
         </el-table-column>
       </el-table>
       <div class="mt_10" style="display: flex; justify-content: flex-end">
-        <el-pagination
-          v-model:current-page="searchForm.pageNumber"
-          v-model:page-size="searchForm.pageSize"
-          :page-sizes="[10, 20, 50]"
+        <TablePager
+          v-model:page="searchForm.pageNumber"
+          v-model:size="searchForm.pageSize"
           :total="total"
+          :page-sizes="[10, 20, 50]"
           layout="total, sizes, prev, pager, next, jumper"
-          size="small"
           @current-change="getDataList"
           @size-change="getDataList"
-        />
+          />
       </div>
     </el-card>
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
 import { useTable } from "@/utils/use-table";
 import { ElMessageBox } from "element-plus";

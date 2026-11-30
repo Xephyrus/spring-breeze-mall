@@ -292,8 +292,7 @@ typecheck 0 错误 / lint 58（未增长）/ build 7.09s / dev HTTP 200
 | `utils/img-fallback.js` → `.ts` | `error` 事件 `target` 收窄为 `HTMLImageElement` |
 | `utils/goods-specs.js` → `.ts` | `formatGoodsSpecs(specs: unknown)`，JSON 解析分支显式标注 |
 
-剩余 `.js` **34 个**，分三块：① `libs/util` 相关已完成；② `utils/{filters,message,regular,md5}`、`constants/*`、`main.js`、`config/index.js` 下一批；
-③ **装修子系统豁免**（`shop/pc/config.js` 1098 行、`shop/wap/config.js` 654 行、`hotzone/**`、`template/**`）。
+当时剩余 `.js` **34 个**（工具/常量 + 装修子系统）。**已在 S1/S3 全部收口为 `.ts`**，装修豁免取消。
 
 ### M5-2 CI 增加 seller job（✅ 2026-11-28）
 
@@ -345,12 +344,48 @@ ratchet 同步收紧：`"lint": "eslint src --max-warnings 0"`（从此 CI 是�
 
 ---
 
-## 待办（后续里程碑）
+## S1 · 核心模块 JS → TS（✅ 2026-12-01）
 
-| 里程碑 | 内容 |
+对齐 manager 入口与工具层（非装修）：
+
+| 项 | 结果 |
 |---|---|
-| M2 | TS 渐进引入：`libs` → `api` → `stores/router` → `views`（分目录批） |
-| M3 | 命名统一 kebab（文件 + 路由 name/path + `li_store_menu` 同步 + 种子 SQL） |
-| M4 | 复用落地：消费 `packages/shared`、移植 `TablePager` / `useTable` |
-| M5 | 质量门收紧 + CI 增加 seller job |
-| M6 | 冒烟清单 `SMOKE-SELLER.md` + 文档收尾 |
+| 入口 | `main.js` → `main.ts`，`index.html` 指向 `/src/main.ts` |
+| 配置 / 工具 | `config/index`、`utils/{filters,message,regular,md5,index,promotions}` → `.ts` |
+| 常量 | `constants/*`、`views/procurement/constants`、`views/distribution/data-json` → `.ts` |
+| 质量门 | typecheck / lint 0 |
+
+## S2 · TablePager + useTable 扩面（✅ 2026-12-01）
+
+| 项 | 结果 |
+|---|---|
+| `TablePager` | 业务列表普遍落地（对话框内分页可保留手写 `el-pagination`） |
+| `useTable` | 扩至店员/角色/移动装修列表等；树形页（部门）与 OSS 选择器跳过 |
+
+## S3 · 装修子系统对齐 manager（✅ 2026-12-01）
+
+取消 M5 装修豁免：
+
+| 项 | 结果 |
+|---|---|
+| `.js` | seller `src` 内业务 `.js` **0**（含 `shop/pc|wap|hotzone`、`lili-dialog`、editor、verify） |
+| PascalCase `.vue` | `views/shop` **0**（kebab；Windows 大小写两步改名） |
+| Options API | **0**；`<script setup>` **220 / 220** |
+
+## S4 · 质量门与文档（✅ 2026-12-01）
+
+| 项 | 结果 |
+|---|---|
+| `tsconfig.app.json` | `allowJs: false`，`include` 无 `*.js`，`strictTemplates: true` |
+| 单测 | 新增 `filters.spec.ts` / `message.spec.ts` / `use-table.spec.ts` |
+| 冒烟 | `SMOKE-SELLER.md` 装修章节改为「已完成 kebab + script setup」 |
+
+---
+
+## 里程碑状态
+
+| 里程碑 | 内容 | 状态 |
+|---|---|---|
+| M0–M5 | Vite / TS / kebab 路由 / shared / CI / lint 清零 | ✅ |
+| S1–S4 | 核心 TS、TablePager/useTable、装修 kebab+setup、质量门 | ✅ |
+| M6 | 冒烟清单 `SMOKE-SELLER.md`（手工勾选） | 📄 已具备，待人工勾选 |

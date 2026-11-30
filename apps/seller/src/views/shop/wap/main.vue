@@ -6,7 +6,7 @@
     <component :is="layout[name]"></component>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { onMounted, ref } from "vue";
 import { useRoute } from "vue-router";
 import layout from "./index"; // 装修模块

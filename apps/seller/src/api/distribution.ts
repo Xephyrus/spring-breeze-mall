@@ -11,22 +11,22 @@ export const getDistributionGoods = (params: Query) => {
 
 // 取消分销商品
 export const distributionGoodsCancel = (id: string | number) => {
-  return deleteRequest(`/distribution/goods/cancel/${id}`)
+  return deleteRequest<null>(`/distribution/goods/cancel/${id}`)
 }
 
 // 选择分销商品
 export const distributionGoodsCheck = (id: string | number, param: Query) => {
-  return putRequest(`/distribution/goods/checked/${id}`,param)
+  return putRequest<null>(`/distribution/goods/checked/${id}`,param)
 }
 
 // 批量选择分销商品
 export const distributionGoodsBatchCheck = (items: Query) => {
-  return postRequestWithNoForm('/distribution/goods/checked/batch', { items })
+  return postRequestWithNoForm<null>('/distribution/goods/checked/batch', { items })
 }
 
 // 修改分销商品佣金
 export const updateDistributionGoodsCommission = (id: string | number, params: Query) => {
-  return putRequest(`/distribution/goods/${id}/commission`, params)
+  return putRequest<null>(`/distribution/goods/${id}/commission`, params)
 }
 
 
@@ -36,22 +36,22 @@ export const getDistributionListData = (params: Query) => {
 }
 //审核分销员
 export const auditDistribution = (id: string | number, params: Query) => {
-    return putRequest(`/distribution/audit/${id}`, params)
+    return putRequest<null>(`/distribution/audit/${id}`, params)
 }
 
 // 清退分销员
 export const retreatDistribution = (id: string | number, params: Query) => {
-    return putRequest(`/distribution/retreat/${id}`, params)
+    return putRequest<null>(`/distribution/retreat/${id}`, params)
 }
 
 // 恢复分销员
 export const resumeDistribution = (id: string | number, params: Query) => {
-    return putRequest(`/distribution/resume/${id}`, params)
+    return putRequest<null>(`/distribution/resume/${id}`, params)
 }
 
 //保存更新分销设置
 export const saveDistributionSetting = (params: Query) => {
-    return postRequest('/distribution/setting/insertOrUpdate', params)
+    return postRequest<null>('/distribution/setting/insertOrUpdate', params)
 }
 
 //获取分销设置
@@ -68,7 +68,7 @@ export const getDistributionOrder = (params: Query) => {
 
 //删除分销商品
 export const delDistributionGoods = (ids: Query) => {
-    return deleteRequest(`/distribution/goods/delByIds/${ids}`)
+    return deleteRequest<null>(`/distribution/goods/delByIds/${ids}`)
 }
 //获取分销佣金信息
 export const getDistributionCash = (params: Query) => {
@@ -76,7 +76,7 @@ export const getDistributionCash = (params: Query) => {
 }
 //审核分销佣金申请
 export const auditDistributionCash = (id: string | number, params: Query) => {
-    return postRequest(`/distribution/cash/audit/${id}`, params)
+    return postRequest<null>(`/distribution/cash/audit/${id}`, params)
 }
 
 

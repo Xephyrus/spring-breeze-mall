@@ -15,13 +15,13 @@ export const getStockReasonList = (params: Query) => getRequest("/procurement/re
 export const getStockOutboundPage = (params: Query) => getRequest("/stock/outbound", params);
 export const getStockOutboundDetail = (id: string | number) => getRequest(`/stock/outbound/${id}`);
 export const createStockOutbound = (params: Query) =>
-  postRequest("/stock/outbound", params, { "Content-Type": "application/json" });
+  postRequest<null>("/stock/outbound", params, { "Content-Type": "application/json" });
 export const updateStockOutbound = (id: string | number, params: Query) =>
-  putRequest(`/stock/outbound/${id}`, params, { "Content-Type": "application/json" });
-export const submitStockOutbound = (id: string | number) => putRequest(`/stock/outbound/submit/${id}`);
+  putRequest<null>(`/stock/outbound/${id}`, params, { "Content-Type": "application/json" });
+export const submitStockOutbound = (id: string | number) => putRequest<null>(`/stock/outbound/submit/${id}`);
 export const auditStockOutbound = (id: string | number, params: Query) =>
-  putRequest(`/stock/outbound/audit/${id}`, params, { "Content-Type": "application/json" });
-export const cancelStockOutbound = (id: string | number) => putRequest(`/stock/outbound/cancel/${id}`);
+  putRequest<null>(`/stock/outbound/audit/${id}`, params, { "Content-Type": "application/json" });
+export const cancelStockOutbound = (id: string | number) => putRequest<null>(`/stock/outbound/cancel/${id}`);
 
 // ========== 库存流水 ==========
 export const getStockFlowPage = (params: Query) => getRequest("/stock/flow", params);

@@ -170,7 +170,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, computed, onMounted } from "vue";
 import * as API_Shop from "@/api/shops";
 import multipleRegion from "@/views/lili-components/multiple-region";

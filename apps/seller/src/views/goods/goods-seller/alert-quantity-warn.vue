@@ -85,16 +85,15 @@
       </el-tabs>
 
       <div class="mt_10" style="display: flex; justify-content: flex-end">
-        <el-pagination
-          v-model:current-page="searchForm.pageNumber"
-          v-model:page-size="searchForm.pageSize"
-          :page-sizes="[20, 50]"
+        <TablePager
+          v-model:page="searchForm.pageNumber"
+          v-model:size="searchForm.pageSize"
           :total="total"
+          :page-sizes="[20, 50]"
           layout="total, sizes, prev, pager, next, jumper"
-          size="small"
           @current-change="getDataList"
           @size-change="() => { searchForm.pageNumber = 1; getDataList(); }"
-        />
+          />
       </div>
     </el-card>
 
@@ -130,7 +129,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { onMounted, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import { useTable } from "@/utils/use-table";

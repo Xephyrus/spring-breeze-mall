@@ -33,7 +33,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { markRaw, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import config from "@/config/index";
 import { Message } from "@/utils/message";

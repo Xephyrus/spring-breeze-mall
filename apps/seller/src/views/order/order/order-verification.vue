@@ -70,16 +70,15 @@
             <el-table-column prop="verifierName" label="核销员" min-width="120" show-overflow-tooltip />
           </el-table>
           <div class="pager">
-            <el-pagination
-              v-model:current-page="pageNumber"
-              v-model:page-size="pageSize"
-              :page-sizes="[10, 20, 50]"
+            <TablePager
+              v-model:page="pageNumber"
+              v-model:size="pageSize"
               :total="total"
+              :page-sizes="[10, 20, 50]"
               layout="total, sizes, prev, pager, next, jumper"
-              size="small"
               @current-change="loadRecords"
               @size-change="onSizeChange"
-            />
+              />
           </div>
         </el-tab-pane>
       </el-tabs>
@@ -113,7 +112,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { reactive, ref } from "vue";
 import { confirmVerification, getVerificationRecords, previewVerification } from "@/api/order";
 import { Message } from "@/utils/message";

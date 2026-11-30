@@ -148,14 +148,13 @@
             </el-checkbox-group>
             <el-empty v-if="!loading && !data.length" description="暂无文件" :image-size="100" />
             <div class="oss-pager">
-              <el-pagination
-                v-model:current-page="searchForm.pageNumber"
-                v-model:page-size="searchForm.pageSize"
+              <TablePager
+                v-model:page="searchForm.pageNumber"
+                v-model:size="searchForm.pageSize"
                 :total="total"
                 layout="total, prev, pager, next, jumper"
-                size="small"
                 @current-change="pageChange"
-              />
+                />
             </div>
             <div v-if="isComponent && selectImage && !hideSelectFooter" class="oss-select-footer">
               <el-button @click="handleSelectCancel">取消</el-button>
@@ -254,7 +253,7 @@
   </div>
 </template>
 
-<script>
+<script lang="ts">
 /**
  * 商家素材管理（OSS 资源库）。
  * - 固定 STORE 角色，仅管理本店素材，API 走 /store/common/*
@@ -266,7 +265,7 @@
 let dp;
 </script>
 
-<script setup>
+<script setup lang="ts">
 import {
   computed,
   onMounted,

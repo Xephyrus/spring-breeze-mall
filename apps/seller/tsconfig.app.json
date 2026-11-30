@@ -16,7 +16,7 @@
     "noUnusedLocals": false,
     "noUnusedParameters": false,
     "noFallthroughCasesInSwitch": true,
-    "allowJs": true,
+    "allowJs": false,
     "checkJs": false,
     "paths": {
       "@/*": ["./src/*"],
@@ -26,12 +26,11 @@
     "types": ["vite/client", "element-plus/global"]
   },
   "vueCompilerOptions": {
-    "strictTemplates": false
+    "strictTemplates": true
   },
   "include": [
     "src/**/*.d.ts",
     "src/**/*.ts",
-    "src/**/*.js",
     "src/**/*.vue"
   ],
   "exclude": ["node_modules", "dist", "public/tinymce"]

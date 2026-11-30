@@ -96,7 +96,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref } from "vue";
 import { useTable } from "@/utils/use-table";
 import { getUserListData } from "@/api/index";

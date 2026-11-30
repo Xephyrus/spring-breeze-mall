@@ -12,7 +12,7 @@ import type { Query } from "@/types/api";
  *
  */
 export const setHomeSetup = (params: Query) => {
-  return postRequest("/settings/pageData/save", params);
+  return postRequest<null>("/settings/pageData/save", params);
 };
 
 /**
@@ -40,7 +40,7 @@ export const getHomeList = (params: Query) => {
  *
  */
  export const updateHome = (id: string | number, params: Query) => {
-  return putRequest(`/settings/pageData/update/${id}`, params);
+  return putRequest<null>(`/settings/pageData/update/${id}`, params);
 };
 
 /**
@@ -48,7 +48,7 @@ export const getHomeList = (params: Query) => {
  *
  */
 export const removePageHome = (id: string | number) => {
-  return deleteRequest(`/settings/pageData/removePageData/${id}`);
+  return deleteRequest<null>(`/settings/pageData/removePageData/${id}`);
 };
 
 
@@ -57,6 +57,6 @@ export const removePageHome = (id: string | number) => {
  *
  */
 export const releasePageHome = (id: string | number) => {
-  return putRequest(`/settings/pageData/release/${id}`);
+  return putRequest<null>(`/settings/pageData/release/${id}`);
 };
 

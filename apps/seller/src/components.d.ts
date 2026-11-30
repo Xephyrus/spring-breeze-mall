@@ -65,11 +65,11 @@ declare module 'vue' {
     ElTooltip: typeof import('element-plus/es')['ElTooltip']
     ElTree: typeof import('element-plus/es')['ElTree']
     ElUpload: typeof import('element-plus/es')['ElUpload']
-    PriceColorScheme: typeof import('@spring-breeze/shared/components/PriceColorScheme.vue')['default']
+    PriceColorScheme: typeof import('./../../../packages/shared/src/components/price-color-scheme.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
-    SetPassword: typeof import('@spring-breeze/shared/components/SetPassword.vue')['default']
-    TablePager: typeof import('@spring-breeze/shared/components/TablePager.vue')['default']
+    SetPassword: typeof import('./../../../packages/shared/src/components/set-password.vue')['default']
+    TablePager: typeof import('./../../../packages/shared/src/components/table-pager.vue')['default']
   }
   export interface GlobalDirectives {
     vLoading: typeof import('element-plus/es')['ElLoadingDirective']

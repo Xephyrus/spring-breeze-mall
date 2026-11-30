@@ -23,9 +23,9 @@
     </template>
   </el-dialog>
 </template>
-<script setup>
+<script setup lang="ts">
 import { ref } from "vue";
-import hotzone from "./components/Hotzone.vue";
+import hotzone from "./components/hotzone.vue";
 
 const emit = defineEmits(["changeZone", "closeFlag"]);
 

@@ -45,12 +45,12 @@
   </el-card>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import { UploadFilled } from "@element-plus/icons-vue";
 import { downLoadDeliverExcel, uploadDeliverExcel } from "@/api/order";
-import { baseUrl } from "@/libs/axios.js";
+import { baseUrl } from "@/libs/axios";
 import { getStore } from "@spring-breeze/shared";
 import { useAppStore } from "@/stores/app";
 import downloadImg from "@/assets/download.png";

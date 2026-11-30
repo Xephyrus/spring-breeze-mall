@@ -115,13 +115,13 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed, onMounted, reactive, ref } from "vue";
 import { useRouter } from "vue-router";
 import { Iphone, Message, Lock } from "@element-plus/icons-vue";
 import { ElMessage } from "element-plus";
-import { md5 } from "@/utils/md5.js";
-import * as RegExp from "@/utils/regular.js";
+import { md5 } from "@/utils/md5";
+import * as RegExp from "@/utils/regular";
 import * as apiLogin from "@/api/index";
 import { sendSms } from "@/api/common";
 import { useSiteSettings } from "@/composables/use-site-settings";

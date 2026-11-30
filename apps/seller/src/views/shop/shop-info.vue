@@ -155,7 +155,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
 import * as API_Shop from "@/api/shops";
 import { getGoodsCategoryAll } from "@/api/goods";

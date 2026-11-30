@@ -18,7 +18,7 @@ import type { Query } from "@/types/api";
 
 /** API-S-01a 下载卡密导入模板（同步文件流） */
 export const downloadImportTemplateBlob = () => {
-  return getRequest("/goods/card-key/import/template", {}, "blob");
+  return getRequest<Blob>("/goods/card-key/import/template", {}, "blob");
 };
 
 export const downloadImportTemplate = async () => {
@@ -31,12 +31,12 @@ export const importCardKey = (skuId: string | number, file: Blob) => {
   const formData = new FormData();
   formData.append("skuId", String(skuId));
   formData.append("file", file);
-  return uploadFileRequest("/goods/card-key/import", formData);
+  return uploadFileRequest<string>("/goods/card-key/import", formData);
 };
 
 /** API-S-02 单条新增卡密（后端 @RequestBody，须 application/json） */
 export const addCardKey = (data: Query) => {
-  return postRequestWithNoForm("/goods/card-key/add", data);
+  return postRequestWithNoForm<null>("/goods/card-key/add", data);
 };
 
 /** API-S-03 卡池分页列表 */
@@ -46,7 +46,7 @@ export const getCardKeyList = (params: Query) => {
 
 /** API-S-04 作废卡密 */
 export const voidCardKey = (id: string | number) => {
-  return putRequest(`/goods/card-key/void/${id}`);
+  return putRequest<null>(`/goods/card-key/void/${id}`);
 };
 
 /** API-S-05 卡池状态统计 */
@@ -56,7 +56,7 @@ export const getCardKeyStats = (skuId: string | number) => {
 
 /** API-S-07 卡池导出（同步文件流） */
 export const exportCardKeyBlob = (params: Query) => {
-  return getRequest("/goods/card-key/export", params, "blob");
+  return getRequest<Blob>("/goods/card-key/export", params, "blob");
 };
 
 export const exportCardKey = async (params: Query, skuId: string | number) => {

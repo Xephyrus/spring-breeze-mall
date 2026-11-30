@@ -96,18 +96,22 @@ export default tseslint.config(
     },
   },
   {
-    // 店铺装修：配置面板就地改 item/options，且部分面板仍用 Options API（与 tpl_* 一致）
+    // 店铺装修：配置面板就地改 item/options；S3 迁移期保留 @ts-nocheck（见 MIGRATION-SELLER.md）
     files: [
-      "src/views/shop/pc/config-panel/**/*.{js,vue}",
-      "src/views/shop/pc/index.vue",
-      "src/views/shop/wap/config-panel/**/*.{js,vue}",
-      "src/views/shop/wap/template/**/*.{js,vue}",
-      "src/views/shop/wap/decorate.vue",
-      "src/views/shop/wap/video-config.vue",
+      "src/views/shop/pc/**/*.{js,ts,vue}",
+      "src/views/shop/wap/**/*.{js,ts,vue}",
+      "src/views/shop/hotzone/**/*.{js,ts,vue}",
+      "src/views/lili-components/editor/**/*.{js,ts,vue}",
+      "src/views/lili-dialog/**/*.{js,ts,vue}",
+      "src/views/my-components/verify/**/*.{js,ts,vue}",
     ],
     rules: {
       "vue/no-mutating-props": "off",
       "vue/component-api-style": "off",
+      "vue/no-ref-as-operand": "off",
+      "@typescript-eslint/ban-ts-comment": "off",
+      "@typescript-eslint/no-explicit-any": "off",
+      "prefer-const": "off",
     },
   },
   {

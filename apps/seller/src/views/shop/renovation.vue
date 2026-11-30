@@ -2,6 +2,6 @@
   <PcEditor />
 </template>
 
-<script setup>
+<script setup lang="ts">
 import PcEditor from './pc/index.vue';
 </script>

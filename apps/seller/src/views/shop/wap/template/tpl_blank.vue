@@ -9,27 +9,24 @@
   ></div>
 </template>
 
-<script>
-const px = (v) => `${(Number(v) || 0) / 2}px`;
+<script setup lang="ts">
+import { computed } from "vue";
 
-export default {
-  name: "tpl_blank",
-  props: {
-    res: { type: Object, default: () => ({}) },
-  },
-  methods: {
-    px,
-  },
-  computed: {
-    blankBg() {
-      const res = this.res || {};
-      if (res.bgColor1 !== undefined) {
-        return !res.bgColor2 || res.bgColor1 === res.bgColor2
-          ? res.bgColor1
-          : `linear-gradient(180deg, ${res.bgColor1}, ${res.bgColor2})`;
-      }
-      return res.bgColor || "#f5f5f5";
-    },
-  },
-};
+const px = (v: unknown) => `${(Number(v) || 0) / 2}px`;
+
+defineOptions({ name: "tpl_blank" });
+
+const props = withDefaults(defineProps<{ res?: Record<string, any> }>(), {
+  res: () => ({}),
+});
+
+const blankBg = computed(() => {
+  const res = props.res || {};
+  if (res.bgColor1 !== undefined) {
+    return !res.bgColor2 || res.bgColor1 === res.bgColor2
+      ? res.bgColor1
+      : `linear-gradient(180deg, ${res.bgColor1}, ${res.bgColor2})`;
+  }
+  return res.bgColor || "#f5f5f5";
+});
 </script>

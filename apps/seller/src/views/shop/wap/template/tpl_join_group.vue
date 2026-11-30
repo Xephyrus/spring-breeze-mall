@@ -27,7 +27,7 @@
     </div>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 defineProps(["res"]);
 </script>
 <style lang="scss" scoped>

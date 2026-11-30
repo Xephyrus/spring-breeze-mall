@@ -5,7 +5,7 @@
     </div>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 defineOptions({
   title: "两张横图",
 });

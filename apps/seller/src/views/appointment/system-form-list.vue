@@ -54,7 +54,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { useRouter } from "vue-router";
 import { useTable } from "@/utils/use-table";
 import { getRequest, postRequestWithNoForm, deleteRequest } from "@/libs/axios";

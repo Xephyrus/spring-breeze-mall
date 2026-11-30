@@ -41,13 +41,13 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { reactive, ref } from "vue";
 import { useRouter } from "vue-router";
 import SetPassword from "@spring-breeze/shared/components/SetPassword.vue";
 import { changePass } from "@/api/index";
 import { ElMessageBox } from "element-plus";
-import { md5 } from "@/utils/md5.js";
+import { md5 } from "@/utils/md5";
 import { useAppStore } from "@/stores/app";
 import { useUserStore } from "@/stores/user";
 

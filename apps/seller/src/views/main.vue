@@ -95,7 +95,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { Bell, ChatDotRound, UserFilled } from "@element-plus/icons-vue";
@@ -103,7 +103,7 @@ import shrinkableMenu from "./main-components/shrinkable-menu/shrinkable-menu.vu
 import circleLoading from "@/views/my-components/lili/circle-loading.vue";
 import storeQrcode from "@/views/main-components/store-qrcode.vue";
 import Cookies from "js-cookie";
-import util from "@/libs/util.js";
+import util from "@/libs/util";
 import { flattenNavigation, findNavigationItem } from "@/libs/seller-navigation";
 import defaultLogo from "@/assets/logo.png";
 import { loadSiteSettings } from "@/composables/use-site-settings";

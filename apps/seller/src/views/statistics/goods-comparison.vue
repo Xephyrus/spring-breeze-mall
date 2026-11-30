@@ -112,21 +112,20 @@
         </el-table-column>
         <el-table-column prop="storeName" label="店铺名称" width="140" />
       </el-table>
-      <el-pagination
-        v-model:current-page="params.pageNumber"
-        v-model:page-size="params.pageSize"
-        class="mt_10"
+      <TablePager
+        v-model:page="params.pageNumber"
+        v-model:size="params.pageSize"
         :total="total"
-        :page-sizes="[20, 50, 100]"
         layout="total, sizes, prev, pager, next, jumper"
+        class-name="mt_10"
         @current-change="loadData"
         @size-change="loadData"
-      />
+        />
     </el-card>
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { onMounted, reactive, ref } from "vue";
 import * as API_Statistics from "@/api/statistics";
 import { getCategoryTree } from "@/api/goods";

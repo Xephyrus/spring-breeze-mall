@@ -20,7 +20,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { useSiteSettings } from "@/composables/use-site-settings";
 import zhizhaoImg from "@/assets/images/zhizhao.jpg";
 

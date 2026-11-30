@@ -2,6 +2,7 @@
 import { getRequest, postRequest, putRequest, deleteRequest, postRequestWithNoForm } from "@/libs/axios";
 import type { Query } from "@/types/api";
 
+import type { PageRows } from "@/types/vo/common";
 // 下载待发货的订单列表
 export const verificationCode = (verificationCode: Query) => {
   return getRequest(`/order/order/getOrderByVerificationCode/${verificationCode}`);
@@ -9,7 +10,7 @@ export const verificationCode = (verificationCode: Query) => {
 
 // 下载待发货的订单列表
 export const downLoadDeliverExcel = (params: Query) => {
-  return getRequest(`/order/order/downLoadDeliverExcel`, params, 'blob');
+  return getRequest<Blob>(`/order/order/downLoadDeliverExcel`, params, 'blob');
 };
 // 导出待发货订单
 export const queryExportOrder = (params: Query) => {
@@ -18,12 +19,12 @@ export const queryExportOrder = (params: Query) => {
 
 //获取电子面单
 export const getOrderFaceSheet= (orderSn: Query, params: Query) =>{
-  return postRequest(`/order/order/${orderSn}/createElectronicsFaceSheet`,params)
+  return postRequest<null>(`/order/order/${orderSn}/createElectronicsFaceSheet`,params)
 }
 
 // 上传待发货的订单列表
 export const uploadDeliverExcel = (params: Query) => {
-  return postRequestWithNoForm(`/order/order/batchDeliver`, params );
+  return postRequestWithNoForm<null>(`/order/order/batchDeliver`, params );
 };
 
 // 获取普通订单列表
@@ -33,7 +34,7 @@ export const getOrderList = (params: Query) => {
 
 //  导出订单列表
 export const exportOrder = (params: Query) => {
-  return getRequest(`/order/order/queryExportOrder`, params,'blob')
+  return getRequest<Blob>(`/order/order/queryExportOrder`, params,'blob')
 };
 
 // 获取普通订单详细信息
@@ -43,23 +44,23 @@ export const getOrderDetail = (sn: Query) => {
 
 // 订单付款
 export const orderPay = (sn: Query) => {
-  return postRequest(`/order/order/${sn}/pay`);
+  return postRequest<null>(`/order/order/${sn}/pay`);
 };
 
 
 // 修改订单备注
 export const modifyOrderRemark = (sn: Query, params: Query) => {
-  return putRequest(`/order/order/${sn}/sellerRemark`, params);
+  return putRequest<null>(`/order/order/${sn}/sellerRemark`, params);
 };
 
 // 取消订单
 export const cancelOrder = (sn: Query, params: Query) => {
-  return postRequest(`/order/order/${sn}/cancel`, params);
+  return postRequest<null>(`/order/order/${sn}/cancel`, params);
 };
 
 // 修改收货地址
 export const editOrderConsignee = (sn: Query, params: Query) => {
-  return postRequest(`/order/order/update/${sn}/consignee`, params);
+  return postRequest<null>(`/order/order/update/${sn}/consignee`, params);
 };
 //获取投诉列表
 export const getComplainPage = (params: Query) => {
@@ -75,23 +76,23 @@ export const getOrderComplainDetail = getComplainDetail;
 
 //添加交易投诉对话
 export const addOrderComplaint = (params: Query) => {
-  return postRequest(`/order/complain/communication`, params);
+  return postRequest<null>(`/order/complain/communication`, params);
 };
 export const addOrderCommunication = addOrderComplaint;
 
 // 更新投诉状态
 export const storeComplain = (params: Query) => {
-  return putRequest(`/order/complain/status`, params);
+  return putRequest<null>(`/order/complain/status`, params);
 };
 
 // 仲裁完成投诉
 export const orderComplete = (id: string | number, params: Query) => {
-  return putRequest(`/order/complain/complete/${id}`, params);
+  return putRequest<null>(`/order/complain/complete/${id}`, params);
 };
 
 //商家申诉
 export const appeal = (params: Query) => {
-  return putRequest(`/order/complain/appeal`, params);
+  return putRequest<null>(`/order/complain/appeal`, params);
 };
 
 //获取订单日志
@@ -101,14 +102,14 @@ export const getOrderLog = (sn: Query, params: Query) => {
 
 // 订单发货（整单 / 拆单 / 无需配送）
 export const orderFulfill = (orderSn: Query, params: Query) => {
-  return postRequest(`/order/order/${orderSn}/fulfill`, params, {
+  return postRequest<null>(`/order/order/${orderSn}/fulfill`, params, {
     "Content-type": "application/json",
   });
 };
 
 // 订单发货
 export const orderShunFengDelivery = (sn: Query) => {
-  return postRequest(`/order/order/${sn}/shunfeng/delivery`);
+  return postRequest<null>(`/order/order/${sn}/shunfeng/delivery`);
 };
 
 // 获取商家选中的物流公司
@@ -118,7 +119,7 @@ export const getLogisticsChecked = () => {
 
 // 订单核验
 export const orderTake = (sn: Query, verificationCode: Query) => {
-  return putRequest(`/order/order/take/${sn}/${verificationCode}`);
+  return putRequest<null>(`/order/order/take/${sn}/${verificationCode}`);
 };
 
 export const previewVerification = (code: string | number) => {
@@ -126,7 +127,7 @@ export const previewVerification = (code: string | number) => {
 };
 
 export const confirmVerification = (code: string | number) => {
-  return postRequestWithNoForm(`/order/order/verification/confirm`, { code });
+  return postRequestWithNoForm<null>(`/order/order/verification/confirm`, { code });
 };
 
 export const getVerificationRecords = (params: Query) => {
@@ -147,22 +148,22 @@ export const getAfterSaleOrderDetail = afterSaleOrderDetail;
 
 // 获取售后原因分页列表
 export const getAfterSaleReasonPage = (params: Query) => {
-  return getRequest(`/order/afterSaleReason/getByPage`, params);
+  return getRequest<PageRows>(`/order/afterSaleReason/getByPage`, params);
 };
 
 // 删除售后原因
 export const delAfterSaleReason = (id: string | number) => {
-  return deleteRequest(`/order/afterSaleReason/delByIds/${id}`);
+  return deleteRequest<null>(`/order/afterSaleReason/delByIds/${id}`);
 };
 
 // 添加售后原因
 export const addAfterSaleReason = (params: Query) => {
-  return postRequest(`/order/afterSaleReason`, params);
+  return postRequest<null>(`/order/afterSaleReason`, params);
 };
 
 // 修改售后原因
 export const editAfterSaleReason = (id: string | number, params: Query) => {
-  return putRequest(`/order/afterSaleReason/update/${id}`, params);
+  return putRequest<null>(`/order/afterSaleReason/update/${id}`, params);
 };
 
 // 售后单商家收货信息
@@ -172,22 +173,22 @@ export const storeAddress = (sn: Query) => {
 
 // 售后退款
 export const refundPrice = (afterSaleSn: Query, params: Query) => {
-  return putRequest(`/order/afterSale/refund/${afterSaleSn}`, params);
+  return putRequest<null>(`/order/afterSale/refund/${afterSaleSn}`, params);
 };
 
 // 商家审核
 export const afterSaleSellerReview = (sn: Query, params: Query) => {
-  return putRequest(`/order/afterSale/review/${sn}`, params);
+  return putRequest<null>(`/order/afterSale/review/${sn}`, params);
 };
 
 // 商家确认收货
 export const afterSaleSellerConfirm = (sn: Query, params: Query) => {
-  return putRequest(`/order/afterSale/confirm/${sn}`, params);
+  return putRequest<null>(`/order/afterSale/confirm/${sn}`, params);
 };
 
 // 商家换货业务发货
 export const afterSaleSellerDelivery = (sn: Query, params: Query) => {
-  return postRequest(`/order/afterSale/${sn}/delivery`, params);
+  return postRequest<null>(`/order/afterSale/${sn}/delivery`, params);
 };
 //查询物流
 export const getTraces = (sn: Query, params: Query) => {
@@ -213,7 +214,7 @@ export const getReceiptDetail = (id: string | number) => {
 
 //开发票
 export const invoicing = (id: string | number, params: Query) => {
-  return postRequest(`/trade/receipt/${id}/invoicing`, params);
+  return postRequest<null>(`/trade/receipt/${id}/invoicing`, params);
 };
 
 //查询包裹列表

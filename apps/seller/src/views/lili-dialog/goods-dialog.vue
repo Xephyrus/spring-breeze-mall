@@ -201,7 +201,7 @@
     </div>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
 import * as API_Goods from "@/api/goods";
 

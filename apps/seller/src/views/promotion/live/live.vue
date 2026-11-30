@@ -10,7 +10,7 @@
         />
       </el-tabs>
 
-      <el-table :data="liveData" style="width: 100%">
+      <el-table :data="data" style="width: 100%">
         <el-table-column prop="name" label="直播标题" />
         <el-table-column prop="anchorName" label="主播昵称" />
         <el-table-column label="直播开始时间">
@@ -52,83 +52,57 @@
       </el-table>
 
       <div class="mt_10 page" style="display: flex; justify-content: flex-end; margin: 20px 0">
-        <el-pagination
-          :current-page="searchForm.pageNumber"
-          :page-size="searchForm.pageSize"
-          :page-sizes="[20, 50, 100]"
+        <TablePager
+          v-model:page="searchForm.pageNumber"
+          v-model:size="searchForm.pageSize"
           :total="total"
           layout="total, sizes, prev, pager, next, jumper"
-          size="small"
-          @current-change="changePageNumber"
-          @size-change="changePageSize"
+          @current-change="getDataList"
+          @size-change="() => { searchForm.pageNumber = 1; getDataList(); }"
         />
       </div>
     </el-card>
   </div>
 </template>
 
-<script setup>
-import { onMounted, reactive, ref, watch } from "vue";
+<script setup lang="ts">
+import { watch } from "vue";
 import { useRouter } from "vue-router";
 import { getLiveList, whetherStar } from "@/api/promotion";
+import { useTable } from "@/utils/use-table";
 
 const router = useRouter();
 
-const total = ref(0);
-const searchForm = reactive({
-  pageSize: 20,
-  pageNumber: 1,
-  status: "NEW",
-});
-const tabs = ref([
+const tabs = [
   { title: "直播中", status: "START" },
   { title: "未开始", status: "NEW" },
   { title: "已结束", status: "END" },
-]);
-const liveData = ref([]);
+];
+
+const { data, total, searchForm, getDataList } = useTable(getLiveList, {
+  pageSize: 20,
+  form: { status: "NEW" },
+});
 
 watch(
   () => searchForm.status,
   () => {
-    liveData.value = [];
-    getStoreLives();
-  },
-  { deep: true }
+    searchForm.pageNumber = 1;
+    getDataList();
+  }
 );
 
-onMounted(() => {
-  getStoreLives();
-});
-
 async function star(val, index) {
-  const switched = liveData.value[index].recommend;
+  const switched = data.value[index].recommend;
   try {
     const res = await whetherStar({ id: val.id, recommend: switched });
     if (res.success) {
-      getStoreLives();
+      getDataList();
       return;
     }
-    liveData.value[index].recommend = !switched;
-  } catch (e) {
-    liveData.value[index].recommend = !switched;
-  }
-}
-
-function changePageSize(val) {
-  searchForm.pageSize = val;
-  getStoreLives();
-}
-
-function changePageNumber(val) {
-  searchForm.pageNumber = val;
-  getStoreLives();
-}
-
-async function getStoreLives() {
-  let result = await getLiveList(searchForm);
-  if (result.success) {
-    liveData.value = result.result.records;
-    total.value = result.result.total;
+    data.value[index].recommend = !switched;
+  } catch {
+    data.value[index].recommend = !switched;
   }
 }
 

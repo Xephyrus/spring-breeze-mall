@@ -30,15 +30,15 @@ export const getClientDataList = (params: Query) => {
 }
 // 添加客户端
 export const addClient = (params: Query) => {
-    return postRequest('/client/save', params)
+    return postRequest<null>('/client/save', params)
 }
 // 编辑客户端
 export const updateClient = (params: Query) => {
-    return putRequest('/client/update', params)
+    return putRequest<null>('/client/update', params)
 }
 // 删除客户端
 export const deleteClient = (ids: Query, params: Query) => {
-    return deleteRequest(`/client/delByIds/${ids}`, params)
+    return deleteRequest<null>(`/client/delByIds/${ids}`, params)
 }
 
 

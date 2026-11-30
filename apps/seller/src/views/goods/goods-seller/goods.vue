@@ -231,16 +231,14 @@
       </el-table>
 
       <div class="mt_10" style="display: flex; justify-content: flex-end">
-        <el-pagination
-          v-model:current-page="searchForm.pageNumber"
-          v-model:page-size="searchForm.pageSize"
-          :page-sizes="[20, 50, 100]"
+        <TablePager
+          v-model:page="searchForm.pageNumber"
+          v-model:size="searchForm.pageSize"
           :total="total"
           layout="total, sizes, prev, pager, next, jumper"
-          size="small"
           @current-change="changePage"
           @size-change="changePageSize"
-        />
+          />
       </div>
     </el-card>
 
@@ -261,7 +259,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import {

@@ -275,16 +275,14 @@
             </el-table-column>
           </el-table>
           <div class="mt_10" style="display: flex; justify-content: flex-end">
-            <el-pagination
-              v-model:current-page="orderParam.pageNumber"
-              v-model:page-size="orderParam.pageSize"
-              :page-sizes="[20, 50, 100]"
+            <TablePager
+              v-model:page="orderParam.pageNumber"
+              v-model:size="orderParam.pageSize"
               :total="orderTotal"
               layout="total, sizes, prev, pager, next, jumper"
-              size="small"
               @current-change="orderChangePage"
               @size-change="orderChangePageSize"
-            />
+              />
           </div>
         </el-tab-pane>
       </el-tabs>
@@ -292,7 +290,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { onBeforeRouteLeave, useRoute } from "vue-router";
 import { onMounted, reactive, ref, watch } from "vue";
 import * as filters from "@/utils/filters";

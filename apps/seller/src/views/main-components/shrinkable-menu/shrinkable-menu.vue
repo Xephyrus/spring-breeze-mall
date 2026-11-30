@@ -29,11 +29,11 @@
   </nav>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed, nextTick, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { House, Goods, Tickets, Wallet, Present, TrendCharts, Shop, Bell, Grid, ArrowDown, User, Box } from "@element-plus/icons-vue";
-import { HOME_NAV_NAME } from "@/libs/util.js";
+import { HOME_NAV_NAME } from "@/libs/util";
 import { flattenNavigation, findNavigationItem } from "@/libs/seller-navigation";
 import { setStore } from "@spring-breeze/shared";
 import { useAppStore } from "@/stores/app";

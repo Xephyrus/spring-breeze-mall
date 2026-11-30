@@ -6,7 +6,7 @@
     </div>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import hotzone from "@/views/shop/hotzone";
 
 const props = defineProps(["res"]);

@@ -223,20 +223,17 @@
           </el-table>
         </el-tab-pane>
       </el-tabs>
-      <el-pagination
-        v-if="showRecords"
-        v-model:current-page="refundParams.pageNumber"
-        v-model:page-size="refundParams.pageSize"
-        class="mt_10"
+      <TablePager
+        v-model:page="refundParams.pageNumber"
+        v-model:size="refundParams.pageSize"
         :total="total"
-        :page-sizes="[20, 50, 100]"
         layout="total, sizes, prev, pager, next, jumper"
-        size="small"
-      />
+        class-name="mt_10"
+        />
     </el-card>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { onMounted, ref, watch } from "vue";
 import * as API_Goods from "@/api/goods";
 import orderRow from "./order/order-detail";

@@ -63,23 +63,22 @@
         </template>
         <el-empty v-else-if="!loading" :description="noDataText" :image-size="110" />
         <div class="page-bar">
-          <el-pagination
-            v-model:current-page="params.pageNumber"
-            v-model:page-size="params.pageSize"
-            :page-sizes="[5, 10]"
+          <TablePager
+            v-model:page="params.pageNumber"
+            v-model:size="params.pageSize"
             :total="total"
+            :page-sizes="[5, 10]"
             layout="total, sizes, prev, pager, next, jumper"
-            size="small"
             @current-change="changePage"
             @size-change="changePageSize"
-          />
+            />
         </div>
       </div>
     </div>
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed, onMounted, reactive, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import { Bell, ChatDotRound, Clock, Delete } from "@element-plus/icons-vue";

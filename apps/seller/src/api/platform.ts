@@ -8,5 +8,5 @@ export const getParams = (params: Query) => {
 }
 // 编辑kuaidi配置
 export const editParams = (params: Query, method: string | number) => {
-    return postRequest('/platformSetting/insertOrUpdate/'+method, params)
+    return postRequest<null>('/platformSetting/insertOrUpdate/'+method, params)
 }

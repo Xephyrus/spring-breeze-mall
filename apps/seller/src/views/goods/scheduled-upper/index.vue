@@ -46,7 +46,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 /**
  * 商家商品定时上架列表，复用统一的商品筛选和列表布局。
  * @author Bulbasaur

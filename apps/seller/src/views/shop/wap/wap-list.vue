@@ -1,7 +1,7 @@
 <template>
   <div class="search">
     <el-card shadow="never">
-      <el-tabs v-model="params.pageType" class="page-type-tabs" @tab-change="handleTabChange">
+      <el-tabs v-model="searchForm.pageType" class="page-type-tabs" @tab-change="handleTabChange">
         <el-tab-pane
           v-for="typeItem in pageTypes"
           :key="typeItem.type"
@@ -43,47 +43,61 @@
         </el-table-column>
       </el-table>
       <div class="mt_10" style="display: flex; justify-content: flex-end">
-        <el-pagination
-          v-model:current-page="params.pageNumber"
-          v-model:page-size="params.pageSize"
+        <TablePager
+          v-model:page="searchForm.pageNumber"
+          v-model:size="searchForm.pageSize"
           :total="total"
-          :page-sizes="[20, 50, 100]"
           layout="total, sizes, prev, pager, next, jumper"
-          size="small"
-          background
-          @current-change="changePageNum"
+          @current-change="loadList"
           @size-change="changePageSize"
         />
       </div>
     </el-card>
   </div>
 </template>
-<script setup>
-import { computed, onMounted, reactive, ref } from "vue";
+<script setup lang="ts">
+import { computed, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import { Message, Modal } from "@/utils/message";
 import * as API_Other from "@/api/other";
+import { useTable } from "@/utils/use-table";
 
 const router = useRouter();
 
-const loading = ref(false);
 const pageTypes = ref([
   { type: "INDEX", title: "首页" },
   { type: "SPECIAL", title: "专题" },
 ]);
-const params = reactive({
-  pageNumber: 1,
+
+const {
+  loading,
+  data: list,
+  total,
+  searchForm,
+  getDataList: loadList,
+} = useTable(API_Other.getHomeList, {
   pageSize: 20,
   sort: "createTime",
   order: "desc",
-  pageType: "INDEX",
-  pageClientType: "H5",
+  immediate: false,
+  form: {
+    pageType: "INDEX",
+    pageClientType: "H5",
+  },
+  resolve: (res) => {
+    if (!res?.result) return null;
+    (res.result.records || []).forEach((item) => {
+      item.pageShow = item.pageShow === "OPEN" || item.pageShow === true;
+    });
+    return {
+      records: res.result.records || [],
+      total: res.result.total ?? 0,
+    };
+  },
 });
-const total = ref(0);
-const list = ref([]);
 
 onMounted(() => {
-  init();
+  loadList();
 });
 
 function handleTabChange(val) {
@@ -101,14 +115,9 @@ function handleTabChange(val) {
     });
     return;
   }
-  params.pageNumber = 1;
-  params.pageType = val;
-  init();
-}
-
-function changePageNum(val) {
-  params.pageNumber = val;
-  init();
+  searchForm.pageNumber = 1;
+  searchForm.pageType = val;
+  loadList();
 }
 
 function beforeRelease(row) {
@@ -125,7 +134,7 @@ function beforeRelease(row) {
       if (res && res.success) {
         Message.success("发布成功");
         resolve(true);
-        init();
+        loadList();
       } else {
         reject(new Error("release failed"));
       }
@@ -135,28 +144,11 @@ function beforeRelease(row) {
   });
 }
 
-function init() {
-  loading.value = true;
-  API_Other.getHomeList(params).then((res) => {
-    loading.value = false;
-    if (!res.result) return false;
-    res.result.records.forEach((item) => {
-      if (item.pageShow === "OPEN") {
-        item.pageShow = true;
-      } else {
-        item.pageShow = false;
-      }
-    });
-    list.value = res.result.records;
-    total.value = res.result.total;
-  });
-}
-
 const addHref = computed(
   () =>
     router.resolve({
       path: "/floor-list/main",
-      query: { pagetype: params.pageType, mode: "add" },
+      query: { pagetype: searchForm.pageType, mode: "add" },
     }).href
 );
 
@@ -167,17 +159,15 @@ function editHref(val) {
       id: val.id,
       name: val.name,
       type: val.pageShow,
-      pagetype: params.pageType,
+      pagetype: searchForm.pageType,
     },
   });
   return href;
 }
 
-
-function changePageSize(v) {
-  params.pageNumber = 1;
-  params.pageSize = v;
-  init();
+function changePageSize() {
+  searchForm.pageNumber = 1;
+  loadList();
 }
 
 function confirmDel(row) {
@@ -193,7 +183,7 @@ function handleDel(val) {
   API_Other.removePageHome(val.id).then((res) => {
     loading.value = false;
     if (res.result) {
-      init();
+      loadList();
       Message.success("删除成功");
     }
   });

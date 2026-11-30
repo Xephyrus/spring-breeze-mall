@@ -12,7 +12,7 @@
       <div class="operation mb_10">
         <el-button type="primary" tag="a" :href="addHref" target="_blank" class="add-page-btn">添加页面</el-button>
       </div>
-      <el-table v-loading="loading" :data="list" style="width: 100%">
+      <el-table v-loading="loading" :data="data" style="width: 100%">
         <el-table-column prop="name" label="页面名称" min-width="180" show-overflow-tooltip>
           <template #default="{ row }">
             <span v-if="row">{{ row.name || "暂无模板昵称" }}</span>
@@ -50,16 +50,13 @@
         </el-table-column>
       </el-table>
       <div class="mt_10" style="display: flex; justify-content: flex-end">
-        <el-pagination
-          v-model:current-page="searchForm.pageNumber"
-          v-model:page-size="searchForm.pageSize"
+        <TablePager
+          v-model:page="searchForm.pageNumber"
+          v-model:size="searchForm.pageSize"
           :total="total"
-          :page-sizes="[20, 50, 100]"
           layout="total, sizes, prev, pager, next, jumper"
-          size="small"
-          background
-          @current-change="changePageNum"
-          @size-change="changePageSize"
+          @current-change="getDataList"
+          @size-change="() => { searchForm.pageNumber = 1; getDataList(); }"
         />
       </div>
     </el-card>
@@ -84,63 +81,64 @@
   </div>
 </template>
 
-<script setup>
-import { computed, onMounted, reactive, ref } from "vue";
+<script setup lang="ts">
+import { computed, ref } from "vue";
 import { useRouter } from "vue-router";
 import * as API_floor from "@/api/other";
 import { Message, Modal } from "@/utils/message";
+import { useTable } from "@/utils/use-table";
 
 defineOptions({ name: "floor-list" });
 
 const router = useRouter();
 
 const showModal = ref(false);
-const total = ref(0);
 const formData = ref({
   status: false,
   name: "",
 });
-const searchForm = reactive({
-  pageNumber: 1,
-  pageSize: 20,
-  sort: "createTime",
-  order: "desc",
-  pageType: "INDEX",
-  pageClientType: "PC",
-});
-const loading = ref(false);
 const pageTypes = ref([
   { type: "INDEX", title: "首页" },
   { type: "SPECIAL", title: "专题" },
 ]);
-const list = ref([]);
+
+const { loading, data, total, searchForm, getDataList } = useTable(API_floor.getHomeList, {
+  pageSize: 20,
+  sort: "createTime",
+  order: "desc",
+  form: {
+    pageType: "INDEX",
+    pageClientType: "PC",
+  },
+  onSuccess: (_res, parsed) => {
+    parsed.records.forEach((e) => {
+      e.pageShow = e.pageShow === "OPEN" || e.pageShow === true;
+    });
+  },
+});
 
 // formRef：模板 ref 改名避免与顶层变量互相覆盖
 const formRef = ref(null);
 
-onMounted(() => {
-  getTemplateList();
-});
-
 function newTemplate() {
   formRef.value.validate((valid) => {
     if (valid) {
-      const data = formData.value;
-      data.pageShow = data.status ? "OPEN" : "CLOSE";
-      delete data.status;
-      data.pageType = searchForm.pageType;
-      data.pageClientType = "PC";
-      if (data.id) {
-        API_floor.updateHome(data.id, data).then((res) => {
+      const payload = formData.value;
+      payload.pageShow = payload.status ? "OPEN" : "CLOSE";
+      delete payload.status;
+      payload.pageType = searchForm.pageType;
+      payload.pageClientType = "PC";
+      if (payload.id) {
+        API_floor.updateHome(payload.id, payload).then(() => {
           Message.success("编辑模板成功");
           showModal.value = false;
-          getTemplateList();
+          getDataList();
         });
       } else {
-        API_floor.setHomeSetup(data).then((res) => {
+        API_floor.setHomeSetup(payload).then(() => {
           Message.success("新建模板成功");
           showModal.value = false;
-          getTemplateList();
+          getDataList();
         });
       }
     } else {
@@ -152,7 +150,7 @@ function newTemplate() {
 function handleTabChange(type) {
   searchForm.pageNumber = 1;
   searchForm.pageType = type;
-  getTemplateList();
+  getDataList();
 }
 
 const addHref = computed(
@@ -179,33 +177,6 @@ function Template(item) {
 }
 
 
-function changePageNum(val) {
-  searchForm.pageNumber = val;
-  getTemplateList();
-}
-function changePageSize(val) {
-  searchForm.pageNumber = 1;
-  searchForm.pageSize = val;
-  getTemplateList();
-}
-function getTemplateList() {
-  loading.value = true;
-  API_floor.getHomeList(searchForm).then((res) => {
-    loading.value = false;
-    if (res.success) {
-      total.value = res.result.total;
-      list.value = res.result.records;
-      list.value.forEach((e) => {
-        if (e.pageShow === "OPEN") {
-          e.pageShow = true;
-        } else {
-          e.pageShow = false;
-        }
-      });
-    }
-  });
-}
-
 function beforeRelease(row) {
   if (row.pageShow) {
     Message.warning(
@@ -220,7 +191,7 @@ function beforeRelease(row) {
       if (res && res.success) {
         Message.success("发布模板成功");
         resolve(true);
-        getTemplateList();
+        getDataList();
       } else {
         reject(new Error("release failed"));
       }
@@ -240,7 +211,7 @@ function delTemplate(id) {
   API_floor.removePageHome(id).then((res) => {
     if (res.success) {
       Message.success("删除模板成功");
-      getTemplateList();
+      getDataList();
     }
   });
 }

@@ -117,19 +117,19 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import loginBgUrl from "@/assets/login-bg.jpg";
 import loginLogoUrl from "@/assets/logo-lilishop.png";
 import { computed, reactive, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { User, Lock, Iphone, Message } from "@element-plus/icons-vue";
-import * as RegExp from "@/utils/regular.js";
+import * as RegExp from "@/utils/regular";
 import { sendSms } from "@/api/common";
 import { login, storeSmsLogin, userMsg } from "@/api/index";
-import util from "@/libs/util.js";
+import util from "@/libs/util";
 import { setStore } from "@spring-breeze/shared";
 import { ElMessage } from "element-plus";
-import { md5 } from "@/utils/md5.js";
+import { md5 } from "@/utils/md5";
 import Footer from "@/views/main-components/footer";
 import Header from "@/views/main-components/header";
 import verify from "@/views/my-components/verify";

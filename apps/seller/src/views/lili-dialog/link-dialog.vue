@@ -20,9 +20,9 @@
     </el-tabs>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { nextTick, onMounted, ref, watch } from "vue";
-import wapList from "./wap.js";
+import wapList from "./wap";
 import templateWay from "./template/index";
 
 const emit = defineEmits(["selectedLink"]);

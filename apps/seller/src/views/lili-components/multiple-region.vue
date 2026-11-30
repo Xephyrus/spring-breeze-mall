@@ -23,7 +23,7 @@
     </template>
   </el-dialog>
 </template>
-<script setup>
+<script setup lang="ts">
 import { ref, reactive, nextTick, onMounted } from "vue";
 import { getAllCity } from "@/api/index";
 import { useAppStore } from "@/stores/app";

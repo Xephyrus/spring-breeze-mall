@@ -40,7 +40,7 @@
     </el-card>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { onMounted, ref, watch } from "vue";
 import affixTime from "@/views/lili-components/affix-time";
 import * as API_Member from "@/api/member";
