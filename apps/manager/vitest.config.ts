@@ -12,6 +12,14 @@ const rootDir = path.dirname(fileURLToPath(import.meta.url));
  * 这里只保留 `@` 别名与 jsdom 环境。
  */
 export default defineConfig({
+  // axios.ts 用到构建期注入的全局 BASE（vite.config 里由插件/define 提供），单测里给一份最小实现
+  define: {
+    BASE: JSON.stringify({
+      API_DEV: { manager: "http://127.0.0.1:8887", buyer: "http://127.0.0.1:8888" },
+      API_PROD: { manager: "/manager", buyer: "/buyer" },
+      PREFIX: "/manager",
+    }),
+  },
   resolve: {
     alias: {
       "@": path.resolve(rootDir, "src"),

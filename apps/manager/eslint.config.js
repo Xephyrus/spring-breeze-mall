@@ -61,5 +61,14 @@ export default tseslint.config(
       "vue/multi-word-component-names": "off",
       "no-undef": "off",
     },
+  },
+  {
+    // 单测文件：axios 实例、拦截器入参、响应体都是**结构化 mock**，
+    // 逐个建模只会让测试读起来更像生产代码；这里放开 no-explicit-any，
+    // 其它规则（未使用变量、无用赋值等）仍然生效。
+    files: ["src/**/*.spec.ts"],
+    rules: {
+      "@typescript-eslint/no-explicit-any": "off",
+    },
   }
 );

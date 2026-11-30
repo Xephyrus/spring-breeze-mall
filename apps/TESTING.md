@@ -33,7 +33,7 @@ pnpm test:shared                            # shared 包（regexp + sanitize）
 
 CI 里四个应用的 job 各有一个 `Test (vitest)` 步骤；`precheck` job 里跑 `pnpm test:shared`。
 
-## 四、首批覆盖（50 个用例）
+## 四、覆盖清单（72 个用例）
 
 | 位置 | 被测函数 | 为什么值得测 |
 |---|---|---|
@@ -41,7 +41,11 @@ CI 里四个应用的 job 各有一个 `Test (vitest)` 步骤；`precheck` job �
 | `apps/seller/src/utils/order-fulfill.spec.ts` | `validateFulfillForm` / `canShowShipButton` / `resolveDefaultFulfillmentMode` 等 + `formatGoodsSpecs` | 发货表单规则是纯 if 集合，商家端排查成本高 |
 | `apps/im/src/utils/date.spec.ts` | `formatDate` / `formatDateShort` | 六个时间分支（刚刚/今天/昨天/前天/星期/完整日期），跨天跨年最易错 |
 | `apps/buyer/src/plugins/filters.spec.ts` | `unitPrice` / `unixToDate` / `unitAddress` / `secrecyMobile` / `goodsDisplayPrice` | 买家端价格与地址展示，用户直接可见 |
+| `apps/manager/src/libs/axios.spec.ts` | 请求/响应拦截器、403 单飞刷新、网络错误提示 | **登录态**是最高频故障点：并发 403 若刷新多次，refreshToken 被消费后整站掉登录 |
+| `apps/buyer/src/utils/requestError.spec.ts` | `markHandledRequestError` / `catchHandledRequestError` / `setupRequestErrorHandling` | 防止「已提示的请求错误」被重复弹窗，同时保证程序异常不被静默吞掉 |
 | `packages/shared/test/sanitize.spec.ts` | `sanitizeHtml` | 富文本 XSS 面：脚本 / onerror / javascript: / iframe 必须被剥掉 |
+
+当前各端用例数：manager **22**（filters 10 + axios 12）、seller **14**、im **12**、buyer **22**（filters 14 + requestError 8）、shared **26**（regexp 17 + sanitize 9）。
 
 ## 五、写测试的几个约定
 
@@ -57,6 +61,6 @@ CI 里四个应用的 job 各有一个 `Test (vitest)` 步骤；`precheck` job �
 | 方向 | 说明 |
 |---|---|
 | Vue 组件测试 | 需要 `@vue/test-utils`；适合表单校验、条件渲染这类交互逻辑 |
-| 请求层 | `libs/axios` 的拦截器（token 刷新、错误提示）适合用 `axios-mock-adapter` 测 |
+| seller / im 请求层 | manager 与 buyer 已覆盖；seller 的 `libs/axios.ts`、im 的 `utils/request.ts` 是**各自的副本**，同样值得补（防两份逻辑漂移） |
 | 装修器（page-decoration） | 数据结构复杂、纯逻辑多（组件增删、样式合并），收益很高但工作量不小 |
 | uniapp | 构建走 HBuilderX，Vitest 接入成本高，暂用 `scripts/test-*.mjs` 覆盖关键算法 |

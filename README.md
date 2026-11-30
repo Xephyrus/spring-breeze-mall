@@ -40,10 +40,10 @@
 
 | 端 | `typecheck` | `lint` | 测试 |
 |---|---|---|---|
-| manager | 0 错误 | 0 error / 0 warning（ratchet） | vitest **10** 用例 |
+| manager | 0 错误 | 0 error / 0 warning（ratchet） | vitest **22** 用例（filters + axios） |
 | seller | 0 错误 | 0 error / 0 warning | vitest **14** 用例 + 导航脚本 |
 | im | 0 错误 | 0 error / 0 warning | vitest **12** 用例 |
-| buyer | 0 错误 | 0 error / 0 warning | vitest **14** 用例 |
+| buyer | 0 错误 | 0 error / 0 warning | vitest **22** 用例（filters + requestError） |
 | uniapp | **0 错误**（原 274） | 0 error / 24 warning（ratchet） | 6 个 node 脚本 |
 | backend | — | — | framework **857 用例 / 0 失败 / 0 跳过**（见 `backend/TEST-DEBT.md`） |
 
