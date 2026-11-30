@@ -49,6 +49,7 @@
     "fast-glob": "^3.3.3",
     "@eslint/js": "catalog:",
     "vitest": "catalog:",
-    "jsdom": "catalog:"
+    "jsdom": "catalog:",
+    "@vue/test-utils": "catalog:"
   }
 }

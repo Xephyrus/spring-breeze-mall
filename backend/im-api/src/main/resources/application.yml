@@ -106,10 +106,7 @@ ignored:
     - /manager/passport/user/login
     - /manager/passport/user/refresh/**
     - /manager/other/customWords
-    - /swagger-ui.html
-    - /swagger-ui/**
-    - /v3/api-docs
-    - /v3/api-docs/**
+    # Swagger / OpenAPI 不进鉴权白名单（生产 springdoc 已关闭）
 
 # -------------------------------------------------------------------
 # Swagger 接口文档基本信息配置

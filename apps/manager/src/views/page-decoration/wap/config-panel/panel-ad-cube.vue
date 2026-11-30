@@ -108,6 +108,7 @@ import ossManage from "@/views/sys/oss-manage/oss-manage.vue";
 import ways from "@/components/lili-dialog/wap.js";
 import GradientField from "../controls/gradient-field.vue";
 import SliderField from "../controls/slider-field.vue";
+import { applySelectedLink, formatDecorateLinkText } from "./panel-ops";
 
 defineOptions({ name: "PanelAdCube", hideDecorateTitle: true });
 
@@ -174,12 +175,7 @@ const currentItem = ref<CubeCell | null>(null);
 const styleList = computed(() => modelData.filter((m: { drawer?: unknown }) => m.drawer));
 
 function linkText(url: { ___type?: string; url?: string; title?: string; [key: string]: unknown }) {
-      const way = ways.find((e) => e.name === url.___type);
-      const typeTitle = way ? way.title : "发现";
-      const name =
-        url.name || url.goodsName || url.memberName || url.title || "";
-      return name ? `${typeTitle} - ${name}` : typeTitle;
-    
+  return formatDecorateLinkText(url, ways);
 }
 
 /**
@@ -212,12 +208,7 @@ function pickLink(item: CubeCell) {
 }
 
 function selectedLink(val: { ___type?: string; url?: string; title?: string; [key: string]: unknown }) {
-      if (!currentItem.value) return;
-      delete val.selected;
-      delete val.intro;
-      delete val.mobileIntro;
-      currentItem.value.url = val;
-    
+  applySelectedLink(currentItem.value, val);
 }
 
 /**

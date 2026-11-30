@@ -40,21 +40,23 @@
 
 | 端 | `typecheck` | `lint` | 测试 |
 |---|---|---|---|
-| manager | 0 错误 | 0 error / 0 warning（ratchet） | vitest **22** 用例（filters + axios） |
-| seller | 0 错误 | 0 error / 0 warning | vitest **25** 用例（order-fulfill + axios）+ 导航脚本 |
-| im | 0 错误 | 0 error / 0 warning | vitest **20** 用例（date + request） |
-| buyer | 0 错误 | 0 error / 0 warning | vitest **22** 用例（filters + requestError） |
-| uniapp | **0 错误**（原 274） | 0 error / 24 warning（ratchet） | 6 个 node 脚本 |
-| shared | `packages/shared` 由各端 typecheck 覆盖 | — | vitest **41** 用例 + regexp 17 组（sanitize / validators / http） |
-| backend | — | — | framework **857 用例 / 0 失败 / 0 跳过**（见 `backend/TEST-DEBT.md`） |
+| manager | 0 错误 | 0 error / 0 warning（ratchet） | vitest **114**（filters / axios / 装修 / 组件 / 售后等） |
+| seller | 0 错误 | 0 error / 0 warning | vitest **52**（发货 / 售后 / axios / 规格 / 组件） |
+| im | 0 错误 | 0 error / 0 warning | vitest **22**（date / request / loading） |
+| buyer | 0 错误 | 0 error / 0 warning | vitest **38**（filters / requestError / 主题 / 履约 / 组件） |
+| uniapp | **0 错误**（原 274） | 0 error / 24 warning（ratchet） | **16** 个 node 脚本 |
+| shared | `packages/shared` 由各端 typecheck 覆盖 | — | vitest **58**（sanitize / validators / http / regexp） |
+| backend | — | — | framework **857+** / 0 失败 / 0 跳过（含收银台 IDOR、上传路径消毒；见 `backend/TEST-DEBT.md`） |
 
+
+前端 Vitest 合计约 **284** 例，明细见 [`apps/TESTING.md`](apps/TESTING.md)。
 ---
 
 ## 技术栈
 
 | 层 | 选型 |
 |---|---|
-| 后端 | JDK 25 · Spring Boot 4.0.5 · MyBatis-Plus · Maven（`backend/mvnw`） |
+| 后端 | JDK 25 · Spring Boot 4.0.7 · MyBatis-Plus · Maven（`backend/mvnw`） |
 | 前端（五个端） | Vue 3.5 · TypeScript 5.9 · Vite 8 · SCSS（manager 另用 Element Plus 2.14） |
 | 移动端 | uni-app 4.5 · uview-plus（**构建走 HBuilderX**，仓库不引 `@dcloudio/vite-plugin-uni`） |
 | 包管理 | pnpm 12（workspace + catalog 统一版本） |
@@ -187,7 +189,7 @@ mysql -u root -p lilishop < docker/init/mysql/lilishop.sql   # 约 8 MB
 | 8 | `backend/DB/store-menu-kebab-names.sql` | **商家端**菜单 `name` 统一 kebab（幂等） |
 | 9 | `backend/DB/store-menu-kebab-paths.sql` | **商家端**菜单 `path`（URL）统一 kebab（幂等） |
 | 10 | `backend/DB/store-menu-orphan-cleanup.sql` | 清理商家端孤儿菜单（父节点已不存在的行，软删除） |
-| 11 | ackend/DB/2026-11-30-index-hot-tables.sql | 热表二级索引（分类/SKU/相册/收藏/文章/菜单/消息） |
+| 11 | `backend/DB/2026-11-30-index-hot-tables.sql` | 热表二级索引（分类/SKU/相册/收藏/文章/菜单/消息） |
 
 > 第 4–6 个补丁对应 **平台端（manager）**，第 7–9 个对应 **商家端（seller）**，
 > 都 **必须执行**，否则菜单点进去是空白页（前端文件已统一 kebab-case，
@@ -220,10 +222,17 @@ corepack pnpm --filter @spring-breeze/seller typecheck
 corepack pnpm --filter @spring-breeze/im lint
 corepack pnpm --filter @spring-breeze/buyer build
 
-# uniapp：类型检查 + lint + 6 个 node 脚本测试（构建需 HBuilderX）
+# uniapp：类型检查 + lint + 16 个 node 脚本测试（构建需 HBuilderX）
 corepack pnpm --filter @spring-breeze/uniapp typecheck
 corepack pnpm --filter @spring-breeze/uniapp lint
 corepack pnpm --filter @spring-breeze/uniapp test
+
+# 四个 web 端 + shared 的 Vitest（与 CI Test 步骤一致）
+corepack pnpm --filter @spring-breeze/manager test
+corepack pnpm --filter @spring-breeze/seller test
+corepack pnpm --filter @spring-breeze/im test
+corepack pnpm --filter @spring-breeze/buyer test
+corepack pnpm test:shared
 ```
 
 > uniapp 的 H5 / 小程序 / App 产物**只能由 HBuilderX 生成**：仓库刻意不装
@@ -238,8 +247,9 @@ corepack pnpm --filter @spring-breeze/uniapp test
 
 ```bash
 cd backend
-./mvnw -DskipTests package        # 打包
-./mvnw -pl manager-api -am spring-boot:run
+./mvnw -DskipTests package                 # 打包（跳过测试）
+./mvnw -pl framework test                  # framework 单测（CI 默认跑）
+./mvnw -pl manager-api -am spring-boot:run # 本地启动运营端 API
 ```
 
 ---
@@ -432,11 +442,14 @@ corepack pnpm ci:precheck      # 或 node scripts/check-case-sensitivity.mjs
 | 项 | 约定 |
 |---|---|
 | 优雅停机 | 三个服务 `server.shutdown: graceful`：收到 SIGTERM 后停止接收新请求，等在途请求跑完再退出（Spring 默认单阶段超时 30s）。容器/K8s 部署时配 `terminationGracePeriodSeconds >= 30` |
-| 上传类型校验 | 上传接口除了看 `Content-Type`，还会读文件头做魔数校验（`FileMagicValidator`）：声明与真实类型不一致、或文件是可执行文件（MZ/ELF/Mach-O）直接拒绝；识别不出的冷门格式（SVG 等）放行，避免误杀 |
+| 上传类型校验 | 上传接口除了看 `Content-Type`，还会读文件头做魔数校验（`FileMagicValidator`）；分组路径经 `UploadPathSanitizer` 拒绝 `..` 穿越 |
+| 收银台归属 | `tradeDetail` / `pay` / `result` **必须登录**；仅渠道 `notify`/`callback` 匿名。业务侧 `CashierMemberGuard` 校验单据 `memberId`，防按 SN 匿名/越权读金额与明细 |
+| 短信限流 | IP：`@LimitPoint` 每分钟 1 次；手机号：Redis `SMS_SEND_RATE` 60 秒 1 条；正式环境日志不打印验证码 |
 | CORS | 白名单见 `lili.cors.allowed-origin-patterns`；生产用 `LILI_CORS_ALLOWED_ORIGINS` 覆盖，配 `*` 会启动失败 |
-| 后端测试 | `mvnw -pl framework test` 随 `backend/**` 变更在 CI 跑（**857 用例 / 0 失败 / 0 跳过**，约 60-90 秒）；清单与约定见 `backend/TEST-DEBT.md` |
-| 依赖降级检查 | `node backend/scripts/check-dependency-downgrades.mjs`：版本锁定/冲突仲裁若选中比上游要求更低的版本即失败（本轮 POI + commons-io 的 `NoSuchMethodError` 就是这类问题）；CI 里随后端 job 自动跑 |
-| CVE 处置台账 | 已修依赖、剩余无修复公告的评估与加固，见 `backend/SECURITY-ADVISORIES.md` |
+| 生产密钥 | `*-api` 的 `application-prod.yml` **无仓库内默认口令**：必填 `LILI_JWT_SECRET` / `LILI_REDIS_PASSWORD` / `LILI_DB_PASSWORD`，缺一启动失败；MySQL 默认 `useSSL=true` |
+| 后端测试 | `mvnw -pl framework test` 随 `backend/**` 变更在 CI 跑（约 60-90 秒）；清单与约定见 `backend/TEST-DEBT.md` |
+| 依赖降级检查 | `node backend/scripts/check-dependency-downgrades.mjs`：版本锁定/冲突仲裁若选中比上游要求更低的版本即失败；CI 里随后端 job 自动跑 |
+| CVE 处置台账 | 依赖 CVE + 应用层加固摘要，见 `backend/SECURITY-ADVISORIES.md` |
 | 前端依赖审计 | `pnpm audit:frontend`（必须指官方源 `registry.npmjs.org`，npmmirror 没有 audit 端点）；当前 **0 条公告**，处置记录见 `apps/FRONTEND-ADVISORIES.md` |
 
 ---
@@ -494,17 +507,20 @@ corepack pnpm ci:precheck      # 或 node scripts/check-case-sensitivity.mjs
 
 - **不要提交** `.env`、`backend/**/local-secrets.yml`（已在 `.gitignore` 中）
 - 数据库密码等敏感信息请放在 `backend/local-secrets.yml`，格式见 `backend/config/README.md`
-- `application*.yml` 里的 `password: lilishop` 是上游默认示例值，本地请覆盖
+- 本地/开发 yml 里的 `password: lilishop` 是上游示例；**生产 profile 已改为必填环境变量，无默认口令**
 - `docker/init/mysql/lilishop.sql` 里的第三方密钥字段均为空/占位符，可安全提交
-- **JWT 密钥**：`application*.yml` 里是 `${LILI_JWT_SECRET:<上游默认值>}`，生产环境**必须**通过
-  环境变量覆盖，否则任何人都能用公开的默认值签发 token
-- **CORS 白名单**：`lili.cors.allowed-origin-patterns`（`backend/config/application.yml`）默认只放行
-  `http://localhost:[*]` / `http://127.0.0.1:[*]` / `http://192.168.*:[*]`。
-  **生产环境必须**用环境变量 `LILI_CORS_ALLOWED_ORIGINS` 覆盖成自己的前端域名；
-  配成 `*` 会在启动时直接抛异常（避免 `allowCredentials + *` 这种任意站点带 cookie 跨域的危险组合）。
+- **生产环境变量（缺一不可）**：
+  - `LILI_JWT_SECRET` — JWT 签名密钥（开发 yml 仍有上游默认值，**切勿用于生产**）
+  - `LILI_REDIS_PASSWORD` / `LILI_DB_PASSWORD` — Redis 与 MySQL
+  - 可选：`LILI_REDIS_HOST`、`LILI_DB_HOST`、`LILI_DB_USERNAME`、`LILI_DB_USE_SSL`（默认 `true`）
+  - `LILI_CORS_ALLOWED_ORIGINS` — 前端域名白名单（逗号分隔，支持 `http://host:[*]`）
+- **CORS**：默认只放行本机与内网开发地址；配成单独的 `*` 会启动失败
+  （避免 `allowCredentials + *`）。
+- **鉴权白名单**：收银台仅放行渠道回调；Swagger / Druid **不进** `ignored.urls`（生产已关 springdoc）。
 - **富文本一律清洗**：模板里禁止裸 `v-html`，统一写成 `v-html="$sanitizeHtml(内容)"`
   （`packages/shared/src/sanitize.ts`，DOMPurify 白名单：剥 script/iframe/on*/javascript:，
-  保留排版与图片视频）。`pnpm ci:precheck` 里的 `check-v-html-sanitize.mjs` 会拦住漏写。
+  保留排版与图片视频）。后端入站 XSS 过滤器同样禁止 `iframe`。
+  `pnpm ci:precheck` 里的 `check-v-html-sanitize.mjs` 会拦住漏写。
 - **微信 AppID / AppSecret 一律不提交**：`apps/uniapp/manifest.json`（4 处 `appid` + `appsecret`
   + 推送 `appkey`）与 `apps/uniapp/config/config.ts`（`appid`）里现在是占位值
   `wx0000000000000000` / 空串。跑小程序前改成自己的（微信后台 → 设置 → 开发设置），

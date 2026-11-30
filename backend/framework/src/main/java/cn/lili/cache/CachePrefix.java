@@ -170,6 +170,10 @@ public enum CachePrefix {
      */
     SMS_CODE,
     /**
+     * 短信发送频率（按手机号，防刷）
+     */
+    SMS_SEND_RATE,
+    /**
      * 邮箱验证码
      */
     EMAIL_CODE,

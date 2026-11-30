@@ -555,10 +555,10 @@
           <el-radio v-if="allowOperation.fulfillNoDelivery" label="NO_DELIVERY">无需配送</el-radio>
         </el-radio-group>
       </div>
-      <div v-else-if="fulfillForm.fulfillmentMode === 'SPLIT'" class="fulfill-mode-tip">继续拆单发货</div>
+      <div v-else-if="shouldShowSplitItems(fulfillForm.fulfillmentMode)" class="fulfill-mode-tip">继续拆单发货</div>
 
       <el-form ref="fulfillFormRef" :model="fulfillForm" label-width="100px" :rules="fulfillRules">
-        <template v-if="fulfillForm.fulfillmentMode !== 'NO_DELIVERY'">
+        <template v-if="shouldShowFulfillLogistics(fulfillForm.fulfillmentMode)">
           <el-form-item label="物流公司" prop="logisticsId">
             <el-select v-model="fulfillForm.logisticsId" placeholder="请选择物流公司" filterable style="width: 260px">
               <el-option
@@ -575,7 +575,7 @@
         </template>
 
         <el-form-item
-          v-if="fulfillForm.fulfillmentMode === 'NO_DELIVERY'"
+          v-if="shouldShowFulfillRemark(fulfillForm.fulfillmentMode)"
           label="配送说明"
           prop="deliveryRemark"
         >
@@ -593,7 +593,7 @@
         <el-form-item label-width="0" class="part-delivery-goods-item">
           <div v-if="deliverableOrderItems.length" class="part-delivery-table-wrap">
             <el-table
-              v-if="fulfillForm.fulfillmentMode === 'SPLIT'"
+              v-if="shouldShowSplitItems(fulfillForm.fulfillmentMode)"
               ref="fulfillTable"
               border
               :data="deliverableOrderItems"
@@ -985,6 +985,16 @@ import {
   getFulfillmentModeLabel,
   resolveDefaultFulfillmentMode,
   canShowShipButton,
+  buildFulfillItems as buildFulfillItemsFromForm,
+  buildFulfillPayload as buildFulfillPayloadFromForm,
+  canShowFulfillModeSelector,
+  shouldShowFulfillLogistics,
+  shouldShowFulfillRemark,
+  shouldShowSplitItems,
+  needsFulfillFormValidate,
+  getFulfillmentTagType as resolveFulfillmentTagType,
+  getRemainingDeliveryNum as resolveRemainingDeliveryNum,
+  filterDeliverableOrderItems,
 } from "@/utils/order-fulfill";
 import {
   getEnabledServiceStaff,
@@ -1168,16 +1178,17 @@ const canShip = computed(() => {
   return canShowShipButton(allowOperation.value, orderInfo.value?.order);
 });
 const showFulfillModeSelector = computed(() => {
-  const status = orderInfo.value?.order?.orderStatus;
-  if (status === "PARTS_DELIVERED") return false;
-  const op = allowOperation.value || {};
-  return [op.fulfillWhole, op.fulfillSplit, op.fulfillNoDelivery].filter(Boolean).length > 1;
+  return canShowFulfillModeSelector(
+    orderInfo.value?.order?.orderStatus,
+    allowOperation.value || {}
+  );
 });
 const deliverableOrderItems = computed(() => {
-  return (data.value || []).filter((item) => {
-    if (!getOrderItemId(item)) return false;
-    return getRemainingDeliveryNum(item) > 0;
-  });
+  return filterDeliverableOrderItems(
+    data.value || [],
+    getOrderItemId,
+    getRemainingDeliveryNum
+  );
 });
 const canOrderTake = computed(() => {
   if (isAppointmentOrder.value) {
@@ -1356,9 +1367,7 @@ function getPackageItemSpecsText(item) {
   }
 }
 function getFulfillmentTagType(mode) {
-  if (mode === "NO_DELIVERY") return "info";
-  if (mode === "SPLIT") return "warning";
-  return "primary";
+  return resolveFulfillmentTagType(mode);
 }
 function hasPackageTraces(pkg) {
   return Boolean(pkg && pkg.traces && Array.isArray(pkg.traces.traces) && pkg.traces.traces.length > 0);
@@ -1369,12 +1378,7 @@ function getLatestTrace(pkg) {
   return list[0] || {};
 }
 function getRemainingDeliveryNum(item) {
-  if (item != null && item.remainDeliverNumber != null && item.remainDeliverNumber !== "") {
-    const remain = Number(item.remainDeliverNumber);
-    if (Number.isFinite(remain)) return Math.max(remain, 0);
-  }
-  const total = Number(item && item.num) || 0;
-  return Math.max(total - getShippedPackageNum(item), 0);
+  return resolveRemainingDeliveryNum(item, getShippedPackageNum(item));
 }
 function initFulfillNumMap() {
   const deliveryMap = {};
@@ -1440,12 +1444,10 @@ function handleFulfillSelectionChange(selection) {
   fulfillForm.value.selectedOrderItemIds = selectedIds;
 }
 function buildFulfillItems() {
-  return fulfillForm.value.selectedOrderItemIds
-    .map((orderItemId) => ({
-      orderItemId,
-      deliveryNum: Number(fulfillForm.value.deliveryNumMap[orderItemId]),
-    }))
-    .filter((item) => item.orderItemId && item.deliveryNum > 0);
+  return buildFulfillItemsFromForm(
+    fulfillForm.value.selectedOrderItemIds,
+    fulfillForm.value.deliveryNumMap
+  );
 }
 function resetFulfillForm(clearMode = true) {
   const mode = clearMode
@@ -1483,20 +1485,7 @@ function openFulfill(presetMode) {
   getOrderPackages();
 }
 function buildFulfillPayload() {
-  const mode = fulfillForm.value.fulfillmentMode;
-  const payload = { fulfillmentMode: mode };
-  if (mode === "WHOLE" || mode === "SPLIT") {
-    payload.logisticsId = fulfillForm.value.logisticsId;
-    payload.logisticsNo = fulfillForm.value.logisticsNo;
-  }
-  if (mode === "NO_DELIVERY") {
-    const remark = (fulfillForm.value.deliveryRemark || "").trim();
-    if (remark) payload.deliveryRemark = remark;
-  }
-  if (mode === "SPLIT") {
-    payload.items = buildFulfillItems();
-  }
-  return payload;
+  return buildFulfillPayloadFromForm(fulfillForm.value);
 }
 function submitFulfill() {
   const mode = fulfillForm.value.fulfillmentMode;
@@ -1506,7 +1495,7 @@ function submitFulfill() {
     Message.error(validateMsg);
     return;
   }
-  if (mode !== "NO_DELIVERY") {
+  if (needsFulfillFormValidate(mode)) {
     fulfillFormRef.value.validate((valid) => {
       if (!valid) return;
       doSubmitFulfill(payload);

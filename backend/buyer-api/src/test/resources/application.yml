@@ -59,14 +59,15 @@ ignored:
     - /MP_verify_qSyvBPhDsPdxvOhC.txt
     - /weixin/**
     - /source/**
-    - /buyer/payment/cashier/**
-    - /buyer/payment/cashierRefund/**
+    - /buyer/payment/cashier/notify/**
+    - /buyer/payment/cashier/callback/**
+    - /buyer/payment/cashier/transfer/notify/**
+    - /buyer/payment/cashierRefund/notify/**
     - /buyer/other/pageData/**
     - /buyer/other/article/**
     - /buyer/goods/**
     - /buyer/store/**
     - /buyer/passport/connect/**
-    - /buyer/members/**
     - /buyer/passport/member/userLogin
     - /buyer/passport/member/smsLogin
     - /buyer/passport/member/register

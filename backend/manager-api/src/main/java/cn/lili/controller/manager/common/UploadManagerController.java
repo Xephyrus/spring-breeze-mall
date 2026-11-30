@@ -12,6 +12,7 @@ import cn.lili.common.security.enums.UserEnums;
 import cn.lili.common.utils.Base64DecodeMultipartFile;
 import cn.lili.common.utils.CommonUtil;
 import cn.lili.common.utils.FileMagicValidator;
+import cn.lili.common.utils.UploadPathSanitizer;
 import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.file.entity.File;
 import cn.lili.modules.file.entity.enums.FileCategoryEnum;
@@ -127,12 +128,6 @@ public class UploadManagerController {
     }
 
     private String normalizeDirectoryPath(String directoryPath) {
-        directoryPath = StrUtil.trimToEmpty(directoryPath);
-        if (StrUtil.isBlank(directoryPath)
-                || "undefined".equalsIgnoreCase(directoryPath)
-                || "null".equalsIgnoreCase(directoryPath)) {
-            return "default";
-        }
-        return directoryPath;
+        return UploadPathSanitizer.normalizeDirectoryPath(directoryPath);
     }
 }

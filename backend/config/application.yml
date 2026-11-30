@@ -118,10 +118,11 @@ ignored:
     - /buyer/common/region/**
     # IM 客服连接接口
     - /buyer/common/IM
-    # 收银台支付接口
-    - /buyer/payment/cashier/**
-    # 退款查询接口
-    - /buyer/payment/cashierRefund/**
+    # 收银台仅放行渠道回调；tradeDetail / pay / result 必须登录
+    - /buyer/payment/cashier/notify/**
+    - /buyer/payment/cashier/callback/**
+    - /buyer/payment/cashier/transfer/notify/**
+    - /buyer/payment/cashierRefund/notify/**
     # 楼层装修页面数据
     - /buyer/other/pageData/**
     # 直播间轮询
@@ -134,12 +135,18 @@ ignored:
     - /buyer/store/**
     # 联合登录（微信、QQ 等第三方登录）
     - /buyer/passport/connect/**
-    # 会员注册相关
-    - /buyer/members/**
-    # 会员登录、注册、短信登录
-    - /buyer/passport/member/**
-    # 会员 Token 刷新
+    # 会员登录、注册、短信登录、找回密码（与 buyer-api 精确白名单对齐，勿用 member/**）
+    - /buyer/passport/member/userLogin
+    - /buyer/passport/member/smsLogin
+    - /buyer/passport/member/register
+    - /buyer/passport/member/resetByMobile
+    - /buyer/passport/member/resetPassword
     - /buyer/passport/member/refresh/**
+    - /buyer/passport/member/pc_session
+    - /buyer/passport/member/session_login/**
+    - /buyer/passport/member/app_scanner
+    - /buyer/passport/member/app_confirm
+    - /buyer/passport/member/logout
     # 拼团活动
     - /buyer/promotion/pintuan/**
     # 秒杀活动

@@ -30,13 +30,13 @@ public class SmsStoreController {
     @Autowired
     private VerificationService verificationService;
 
-    @LimitPoint(name = "sms_send", key = "sms")
+    @LimitPoint(name = "sms_send", key = "sms", period = 60, limit = 1)
     @Parameters({
             @Parameter(name = "mobile", description = "手机号"),
             @Parameter(name = "uuid", description = "uuid"),
     })
     @GetMapping("/{verificationEnums}/{mobile}")
-    @Operation(summary = "发送短信验证码,一分钟同一个ip请求1次")
+    @Operation(summary = "发送短信验证码：同一 IP 每分钟 1 次；同一手机号另有 60 秒限流")
     public ResultMessage<Object> getSmsCode(
             @RequestHeader String uuid,
             @PathVariable String mobile,

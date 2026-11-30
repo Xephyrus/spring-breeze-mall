@@ -9,7 +9,7 @@
 
 | 指标 | 数值 |
 |---|---|
-| framework 用例 | **857，0 失败，0 跳过**（耗时约 60-90 秒） |
+| framework 用例 | **857+，0 失败，0 跳过**（耗时约 60-90 秒；另含收银台 IDOR / 上传路径消毒等新增用例） |
 | `@Disabled` 隔离 | **0**（本轮把历史上隔离的 18 个类全部解锁） |
 | 默认行为 | `mvn test` 会真的跑测试；需要跳过用 `mvn -DskipTests package` |
 | CI | `.github/workflows/backend.yml`：`backend/**` 变更即跑「四模块编译 + framework 测试」 |

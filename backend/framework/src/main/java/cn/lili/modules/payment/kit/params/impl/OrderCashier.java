@@ -4,6 +4,7 @@ import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.json.JSONUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.modules.payment.kit.CashierMemberGuard;
 import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.order.order.entity.dos.OrderItem;
 import cn.lili.modules.order.order.entity.enums.OrderStatusEnum;
@@ -56,6 +57,7 @@ public class OrderCashier implements CashierExecute {
             CashierParam cashierParam = new CashierParam();
             //订单信息获取
             OrderDetailVO order = orderService.queryDetail(payParam.getSn());
+            CashierMemberGuard.requireOwnedByCurrentMember(order.getOrder().getMemberId());
 
             //如果订单已支付，则不能发器支付
             if (order.getOrder().getPayStatus().equals(PayStatusEnum.PAID.name())) {
@@ -112,6 +114,7 @@ public class OrderCashier implements CashierExecute {
         if (payParam.getOrderType().equals(CashierEnum.ORDER.name())) {
             Order order = orderService.getBySn(payParam.getSn());
             if (order != null) {
+                CashierMemberGuard.requireOwnedByCurrentMember(order.getMemberId());
                 return PayStatusEnum.PAID.name().equals(order.getPayStatus());
             } else {
                 throw new ServiceException(ResultCode.PAY_NOT_EXIST_ORDER);

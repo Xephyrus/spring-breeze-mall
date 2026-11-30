@@ -189,6 +189,11 @@ import SliderField from "../controls/slider-field.vue";
 import ossManage from "@/views/sys/oss-manage/oss-manage.vue";
 import ways from "@/components/lili-dialog/wap.js";
 import StoreSelector from "@/components/store-selector/index.vue";
+import {
+  applySelectedMoreUrl,
+  formatDecorateLinkText,
+  removeListItem,
+} from "./panel-ops";
 
 defineOptions({ name: "PanelShop", hideDecorateTitle: true });
 
@@ -288,19 +293,11 @@ function confirmShops(rows: Array<Record<string, unknown>>) {
 }
 
 function removeShop(index: number) {
-  const list = firstItem.value.shopList;
-  if (!Array.isArray(list)) return;
-  list.splice(index, 1);
-    
+  removeListItem(firstItem.value.shopList, index);
 }
 
 function linkText(url: { ___type?: string; [key: string]: unknown }) {
-      const way = ways.find((e) => e.name === url.___type);
-      const typeTitle = way ? way.title : "发现";
-      const name =
-        url.name || url.goodsName || url.memberName || url.title || "";
-      return name ? `${typeTitle} - ${name}` : typeTitle;
-    
+  return formatDecorateLinkText(url, ways);
 }
 
 /** 打开素材选择器（只选图片） */
@@ -321,11 +318,7 @@ function pickLink() {
 }
 
 function selectedLink(val: { ___type?: string; url?: string; title?: string; [key: string]: unknown }) {
-      delete val.selected;
-      delete val.intro;
-      delete val.mobileIntro;
-      firstItem.value.moreUrl = val;
-    
+  applySelectedMoreUrl(firstItem.value, val);
 }
 
 /**

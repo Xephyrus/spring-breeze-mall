@@ -46,4 +46,8 @@ RedisConnectionException: Unable to connect to Redis server: 192.168.31.100:3037
 2. 本地启动验证：`cd backend && .\mvnw.cmd -o -pl manager-api -am -DskipTests spring-boot:run`
    日志里应出现 `The following 1 profile is active: "dev"` 与
    `connections initialized for 127.0.0.1/127.0.0.1:6379`；
-3. 集群部署走 `prod` profile，本目录的 `application-dev.yml` 不生效。
+3. 集群部署走各 `*-api` 的 `prod` profile；本目录的 `application-dev.yml` 不生效。
+4. **生产密钥不写进仓库**：`buyer-api` / `manager-api` / `im-api` 的 `application-prod.yml`
+   强制环境变量 `LILI_JWT_SECRET`、`LILI_REDIS_PASSWORD`、`LILI_DB_PASSWORD`
+   （无默认值，缺则启动失败）。可选：`LILI_REDIS_HOST`、`LILI_DB_HOST`、
+   `LILI_DB_USERNAME`、`LILI_DB_USE_SSL`（默认 `true`）、`LILI_CORS_ALLOWED_ORIGINS`。

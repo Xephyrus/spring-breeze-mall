@@ -154,6 +154,7 @@ import ColorField from "../controls/color-field.vue";
 import SliderField from "../controls/slider-field.vue";
 import ossManage from "@/views/sys/oss-manage/oss-manage.vue";
 import ways from "@/components/lili-dialog/wap.js";
+import { applySelectedMoreUrl, formatDecorateLinkText } from "./panel-ops";
 
 defineOptions({ name: "PanelTitle", hideDecorateTitle: true });
 
@@ -249,12 +250,7 @@ function linkText(url: {
   title?: string;
   [key: string]: unknown;
 } | null | undefined) {
-      const way = ways.find((e) => e.name === (url?.___type ?? ""));
-      const typeTitle = way ? way.title : "发现";
-      const name =
-        url?.name ?? url?.goodsName ?? url?.memberName ?? url?.title ?? "";
-      return name ? `${typeTitle} - ${name}` : typeTitle;
-    
+  return formatDecorateLinkText(url, ways);
 }
 
 /** 打开素材选择器（只选图片） */
@@ -283,10 +279,7 @@ function selectedLink(val: {
   mobileIntro?: unknown;
   [key: string]: unknown;
 }) {
-      delete val.selected;
-      delete val.intro;
-      delete val.mobileIntro;
-      item.value.moreUrl = val;
+  applySelectedMoreUrl(item.value, val);
     
 }
 

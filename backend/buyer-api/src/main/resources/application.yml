@@ -105,8 +105,11 @@ ignored:
     - /MP_verify_qSyvBPhDsPdxvOhC.txt           # 微信公众号域名所有权验证文件
     - /weixin/**                                # 微信通知回调接口
     - /source/**                                # 静态图片资源
-    - /buyer/payment/cashier/**                 # 收银台支付页面数据
-    - /buyer/payment/cashierRefund/**           # 退款查询接口
+    # 收银台仅放行渠道回调；tradeDetail / pay / result 必须登录，防 SN IDOR
+    - /buyer/payment/cashier/notify/**
+    - /buyer/payment/cashier/callback/**
+    - /buyer/payment/cashier/transfer/notify/**
+    - /buyer/payment/cashierRefund/notify/**
     - /buyer/other/pageData/**                  # 商城楼层装修模板数据
     - /buyer/live/room/polling/**               # 直播间轮询数据
     - /buyer/other/article/**                   # 帮助中心文章与协议
@@ -114,7 +117,6 @@ ignored:
     - /buyer/goods/**                           # 商品检索、详情与分类浏览
     - /buyer/store/**                           # 店铺主页与店铺信息展示
     - /buyer/passport/connect/**                # 联合登录（微信/QQ等第三方授权）
-    - /buyer/members/**                         # 会员公开信息
     # passport/member 只放行登录/注册/找回密码/扫码登录所需的匿名端点，其余必须登录
     - /buyer/passport/member/userLogin          # 账号密码登录
     - /buyer/passport/member/smsLogin           # 短信验证码登录
@@ -142,11 +144,7 @@ ignored:
     - /buyer/common/site/**                     # 站点基础信息公开接口
     - /buyer/common/region/**                   # 行政省市区地址级联
     - /buyer/common/IM                          # 在线客服配置
-    - /druid/**                                 # Druid 监控（内网访问）
-    - /swagger-ui.html                          # Swagger 接口文档
-    - /swagger-ui/**
-    - /v3/api-docs
-    - /v3/api-docs/**
+    # Druid / Swagger 不再进鉴权白名单：生产已关 springdoc；监控需走内网网关或独立鉴权
 
 # -------------------------------------------------------------------
 # MyBatis-Plus ORM 框架配置

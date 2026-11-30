@@ -65,6 +65,8 @@ class SmsUtilAliImplServiceTest {
         ReflectionTestUtils.setField(service, "settingService", settings);
         ReflectionTestUtils.setField(service, "cache", cache);
 
+        when(cache.hasKey(org.mockito.ArgumentMatchers.any())).thenReturn(false);
+
         service.sendSmsCode("13800000000", VerificationEnums.LOGIN, "request-id");
 
         ArgumentCaptor<Map<String, String>> parameters = ArgumentCaptor.forClass(Map.class);

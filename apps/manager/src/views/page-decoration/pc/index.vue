@@ -515,6 +515,14 @@ import {
 
 } from './config';
 
+import {
+  canMergeWithPrev as canMergeWithPrevOp,
+  mergeRowWithPrev as mergeRowWithPrevOp,
+  normalizeRows,
+  suggestWidthRatio,
+  sumWidthRatio,
+} from './row-ops';
+
 import ConfigPanel from './config-panel/index.vue';
 import type {
   PcPageData,
@@ -843,28 +851,7 @@ function clearSelection() {
 
 }
 
-// 规范化：确保每个组件都是独立的一行（一个组件是一行）
-
-function normalizeRows(list: PcRow[]) {
-  if (!Array.isArray(list)) return [];
-  const autoCompTypes = ['goodsGrid', 'gridFloor', 'bannerFloor', 'goodsBar', 'channelFloor', 'goodsList', 'recommendFeed', 'articleContent', 'brandWall', 'channelGrid', 'couponList'];
-  const legacyHeights = [40, '40', 280, '280', 420, '420', 560, '560', 620, '620', 980, '980', 1270, '1270'];
-  const normalized: PcRow[] = [];
-  list.forEach((r) => {
-    if (!r) return;
-    if (r.rowStyle) {
-      if (r.rowStyle.height === 40 || r.rowStyle.height === "40") {
-        r.rowStyle.height = "";
-      }
-      const hasAutoComp = Array.isArray(r.components) && r.components.some((c) => autoCompTypes.includes(c?.type));
-      if (hasAutoComp && legacyHeights.map(String).includes(String(r.rowStyle.height))) {
-        r.rowStyle.height = "";
-      }
-    }
-    normalized.push(r);
-  });
-  return normalized;
-}
+// 规范化行高：逻辑在 row-ops.ts（自适应组件清掉历史固定高度）
 
 // 拖拽克隆生成行（一个组件是一行）
 
@@ -904,21 +891,12 @@ function handleAppendComponent(def: ComponentDefinition) {
 
   // 2. 若当前选中的行已有组件且宽度未满 100%（例如已有 50% 频道宫格，再点击则同行放置）
   if (selectedRow.value && Array.isArray(selectedRow.value.components) && selectedRow.value.components.length > 0) {
-    const usedWidth = selectedRow.value.components.reduce((sum: number, compItem) => {
-      return sum + (parseFloat(String(compItem.componentStyle?.widthRatio ?? "")) || 100);
-    }, 0);
+    const usedWidth = sumWidthRatio(selectedRow.value.components);
 
     if (usedWidth < 99) {
       const remaining = 100 - usedWidth;
-      if (remaining >= 48 && remaining <= 52) {
-        newComp.componentStyle.widthRatio = '50%';
-      } else if (remaining >= 30 && remaining <= 35) {
-        newComp.componentStyle.widthRatio = '33.33%';
-      } else if (remaining >= 15 && remaining <= 20) {
-        newComp.componentStyle.widthRatio = '16.67%';
-      } else if (remaining >= 60 && remaining <= 70) {
-        newComp.componentStyle.widthRatio = '66.67%';
-      }
+      const ratio = suggestWidthRatio(remaining);
+      if (ratio) newComp.componentStyle.widthRatio = ratio;
       selectedRow.value.components.push(newComp);
       selectedCompId.value = newComp.id;
       configPanelRef.value?.selectComponentTab?.();
@@ -1230,34 +1208,18 @@ function deleteRow(index: number) {
 // 删除组件
 
 
-// 计算行剩余可用宽度百分比
-
 // 判断当前行是否能与上一行合并同行
 function canMergeWithPrev(rIndex: number) {
-  if (rIndex <= 0) return false;
-  const prevRow = pageDocument.value.list[rIndex - 1];
-  const curRow = pageDocument.value.list[rIndex];
-  if (!prevRow || !curRow) return false;
-  const prevW = (prevRow.components || []).reduce(
-    (s: number, c) => s + (parseFloat(String(c.componentStyle?.widthRatio ?? "")) || 100),
-    0
-  );
-  const curW = (curRow.components || []).reduce(
-    (s: number, c) => s + (parseFloat(String(c.componentStyle?.widthRatio ?? "")) || 100),
-    0
-  );
-  return (prevW + curW) <= 101;
+  return canMergeWithPrevOp(pageDocument.value.list, rIndex);
 }
 
 // 合并当前行至上一行
 function mergeRowWithPrev(rIndex: number) {
-  if (!canMergeWithPrev(rIndex)) return;
+  const merged = mergeRowWithPrevOp(pageDocument.value.list, rIndex);
+  if (!merged) return;
   markDirty();
-  const prevRow = pageDocument.value.list[rIndex - 1];
-  const curRow = pageDocument.value.list[rIndex];
-  prevRow.components.push(...(curRow.components || []));
-  pageDocument.value.list.splice(rIndex, 1);
-  selectedRowId.value = prevRow.id;
+  pageDocument.value.list = merged.list;
+  selectedRowId.value = merged.selectedRowId;
   ElMessage.success('已将组件合并到上一行同行展示');
 }
 
@@ -1267,9 +1229,7 @@ function handleDuplicateComp(row: PcRow, cIndex: number, comp: PcComponent) {
   const clone = JSON.parse(JSON.stringify(comp));
   clone.id = `cmp_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
   
-  const usedWidth = (row.components || []).reduce((sum: number, c) => {
-    return sum + (parseFloat(String(c.componentStyle?.widthRatio ?? "")) || 100);
-  }, 0);
+  const usedWidth = sumWidthRatio(row.components);
   const compW = parseFloat(String(comp.componentStyle?.widthRatio ?? '')) || 100;
   
   if (usedWidth + compW <= 101) {

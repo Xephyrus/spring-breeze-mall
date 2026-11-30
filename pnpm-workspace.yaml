@@ -47,6 +47,7 @@ catalog:
   # 单元测试（四端共用；vitest 5 的 peer 已支持 vite 8）
   vitest: ^5.1.2
   jsdom: ^31.0.1
+  '@vue/test-utils': ^2.6.0
   # 富文本 XSS 过滤（v-html 统一走 packages/shared 的 sanitizeHtml）
   dompurify: ^3.5.0
 

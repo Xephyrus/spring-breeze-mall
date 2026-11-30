@@ -37,10 +37,10 @@ import java.util.regex.Pattern;
 @Slf4j
 public class XssHttpServletRequestWrapper extends HttpServletRequestWrapper {
 
-    //允许的标签
+    //允许的标签（刻意不含 iframe，避免装修/富文本存库后形成存储型 XSS）
     private static final String[] allowedTags = {"h1", "h2", "h3", "h4", "h5", "h6",
             "span", "strong",
-            "img", "video", "source", "iframe", "code",
+            "img", "video", "source", "code",
             "blockquote", "p", "div",
             "ul", "ol", "li",
             "table", "thead", "caption", "tbody", "tr", "th", "td", "br",
@@ -51,8 +51,8 @@ public class XssHttpServletRequestWrapper extends HttpServletRequestWrapper {
     private static final String[] needTransformTags = {"article", "aside", "command", "datalist", "details", "figcaption", "figure",
             "footer", "header", "hgroup", "section", "summary"};
 
-    //带有超链接的标签
-    private static final String[] linkTags = {"img", "video", "source", "a", "iframe", "p"};
+    //带有超链接的标签（不含 iframe，与 allowedTags 一致）
+    private static final String[] linkTags = {"img", "video", "source", "a", "p"};
 
     //带有超链接的标签
     private static final String[] allowAttributes = {"style", "src", "href", "target", "width", "height"};

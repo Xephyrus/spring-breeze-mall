@@ -12,6 +12,7 @@ import cn.lili.common.security.enums.UserEnums;
 import cn.lili.common.utils.Base64DecodeMultipartFile;
 import cn.lili.common.utils.CommonUtil;
 import cn.lili.common.utils.FileMagicValidator;
+import cn.lili.common.utils.UploadPathSanitizer;
 import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.file.entity.File;
 import cn.lili.modules.file.entity.enums.FileCategoryEnum;
@@ -131,16 +132,10 @@ public class UploadStoreController {
     }
 
     /**
-     * 规范化上传分组路径：空值、undefined、null 统一归入 default 默认分组。
+     * 规范化上传分组路径：空值归 default；拒绝 {@code ..} 等穿越路径。
      */
     private String normalizeDirectoryPath(String directoryPath) {
-        directoryPath = StrUtil.trimToEmpty(directoryPath);
-        if (StrUtil.isBlank(directoryPath)
-                || "undefined".equalsIgnoreCase(directoryPath)
-                || "null".equalsIgnoreCase(directoryPath)) {
-            return "default";
-        }
-        return directoryPath;
+        return UploadPathSanitizer.normalizeDirectoryPath(directoryPath);
     }
 
     /**

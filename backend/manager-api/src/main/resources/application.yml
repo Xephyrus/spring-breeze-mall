@@ -126,12 +126,7 @@ ignored:
     - /store/common/site/**                     # 商家端站点基础信息
     - /store/common/region/**                   # 商家端行政区划
     - /store/common/IM                          # 商家端客服配置
-    - /v3/api-docs                              # OpenAPI 3.0 元数据
-    - /v3/api-docs/**
-    - /swagger-ui/**                            # Swagger UI 资源文件
-    - /swagger-ui.html
-    - /swagger-ui
-    - /swagger-ui/
+    # Swagger / OpenAPI 不进鉴权白名单（生产 springdoc 已关闭）
     - /favicon.ico                              # 网站小图标
     - /static/**                                # 静态静态资源
     - /public/**

@@ -59,7 +59,7 @@ import java.util.stream.Collectors;
 /**
  * 电子卡券卡密服务实现。
  * <p>
- * 卡密库内明文存储。{@link #fulfillAfterPayment} 保留支付履约兼容入口，
+ * 卡密经 {@link CardKeySecretUtil} 加密后入库。{@link #fulfillAfterPayment} 保留支付履约兼容入口，
  * 普通购买、拼团与满赠均委托独立履约编排，不反向调用完整订单服务；勿与 VIRTUAL 核销链（TAKE）混用。
  *
  * @author Mike

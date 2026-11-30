@@ -159,6 +159,12 @@ import GradientField from "../controls/gradient-field.vue";
 import SliderField from "../controls/slider-field.vue";
 import ossManage from "@/views/sys/oss-manage/oss-manage.vue";
 import ways from "@/components/lili-dialog/wap.js";
+import {
+  applySelectedLink,
+  formatDecorateLinkText,
+  moveListItem,
+  removeListItem,
+} from "./panel-ops";
 
 defineOptions({ name: "PanelNotice", hideDecorateTitle: true });
 
@@ -245,12 +251,7 @@ const item = computed<NoticeItem>(() => {
 });
 
 function linkText(url: NoticeLink) {
-      const way = ways.find((e) => e.name === url?.___type);
-      const typeTitle = way ? way.title : "发现";
-      const name =
-        url.name || url.goodsName || url.memberName || url.title || "";
-      return name ? `${typeTitle} - ${name}` : typeTitle;
-    
+  return formatDecorateLinkText(url, ways);
 }
 
 /** 打开素材选择器（只选图片） */
@@ -272,25 +273,15 @@ function pickLink(notice: NoticeText) {
 }
 
 function selectedLink(val: NoticeLink) {
-      if (!currentItem.value) return;
-      delete val.selected;
-      delete val.intro;
-      delete val.mobileIntro;
-      currentItem.value.url = val;
-    
+  applySelectedLink(currentItem.value, val);
 }
 
 function moveItem(index: number, dir: number) {
-      const list = item.value.title;
-      const target = index + dir;
-      if (target < 0 || target >= list.length) return;
-      list.splice(target, 1, ...list.splice(index, 1, list[target]));
-    
+  moveListItem(item.value.title, index, dir);
 }
 
 function removeItem(index: number) {
-      item.value.title.splice(index, 1);
-    
+  removeListItem(item.value.title, index);
 }
 
 function addItem() {

@@ -137,7 +137,7 @@
         <el-card
           shadow="never"
           class="as-handle-card"
-          v-if="afterSaleInfo.serviceStatus == 'APPLY'"
+          v-if="canShowAfterSaleReviewForm(afterSaleInfo.serviceStatus)"
         >
           <div class="as-sec-title">处理意见</div>
           <div class="as-rows">
@@ -160,7 +160,7 @@
                 >¥{{ fmtPrice(afterSaleInfo.applyRefundPrice) }}</span
               >
             </div>
-            <div class="as-row" v-if="params.serviceStatus === 'PASS'">
+            <div class="as-row" v-if="canShowActualRefundField(params.serviceStatus)">
               <span class="as-row-label">实际退款金额</span>
               <span class="as-row-value">
                 <el-input-number
@@ -199,7 +199,7 @@
         </el-card>
 
         <!-- 已处理：商家处理结果 -->
-        <el-card shadow="never" v-if="afterSaleInfo.serviceStatus != 'APPLY'">
+        <el-card shadow="never" v-if="!canShowAfterSaleReviewForm(afterSaleInfo.serviceStatus)">
           <div class="as-sec-title">商家处理</div>
           <div class="as-rows">
             <div class="as-row">
@@ -436,6 +436,16 @@ import { computed, onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import * as API_Order from "@/api/order";
 import { Message, Modal } from "@/utils/message";
+import {
+  validateAfterSaleReview,
+  validateRefundPriceRemark,
+  canShowAfterSaleReviewForm,
+  canShowActualRefundField,
+  canConfirmAfterSaleReceipt,
+  resolveAfterSaleStatusClass,
+  formatAfterSaleSpecsText,
+  buildAfterSaleTimelineSteps,
+} from "@/utils/after-sale-review";
 
 defineOptions({ name: "returnGoodsOrderDetail" });
 
@@ -555,72 +565,18 @@ const buyerLogisticsNo = computed(() => {
   );
 });
 const canConfirmReceipt = computed(() => {
-  const vo = afterSaleInfo.value.afterSaleAllowOperationVO;
-  if (vo && vo.rog) return true;
-  return afterSaleInfo.value.serviceStatus === "BUYER_RETURN";
+  return canConfirmAfterSaleReceipt(afterSaleInfo.value);
 });
 
 // 摘要条状态颜色
 const statusClass = computed(() => {
-  const s = afterSaleInfo.value.serviceStatus;
-  if (s === "COMPLETE") return "is-success";
-  if (["REFUSE", "SELLER_TERMINATION", "BUYER_CANCEL"].includes(s))
-    return "is-danger";
-  if (s === "APPLY") return "is-warning";
-  return "is-primary";
+  return resolveAfterSaleStatusClass(afterSaleInfo.value.serviceStatus);
 });
 
 // 售后进度时间线（仅有 createTime / mDeliverTime / refundTime 三个时间戳可用，
 // 其余节点只展示状态，不展示时间）
 const timelineSteps = computed(() => {
-  const info = afterSaleInfo.value;
-  if (!info.serviceStatus) return [];
-  const abnormalNames = {
-    REFUSE: "商家拒绝",
-    BUYER_CANCEL: "买家取消售后",
-    SELLER_TERMINATION: "商家终止售后",
-  };
-  const s = info.serviceStatus;
-  if (abnormalNames[s]) {
-    return [
-      { name: "提交申请", state: "done", time: info.createTime },
-      { name: abnormalNames[s], state: "abnormal" },
-    ];
-  }
-  const steps = isRefundOnly.value
-    ? [
-        { name: "提交申请", time: info.createTime },
-        { name: "商家审核" },
-        { name: "退款完成", time: info.refundTime },
-      ]
-    : [
-        { name: "提交申请", time: info.createTime },
-        { name: "商家审核" },
-        { name: "买家退货", time: info.mDeliverTime },
-        { name: "商家收货" },
-        { name: "退款完成", time: info.refundTime },
-      ];
-  const activeIdx = isRefundOnly.value
-    ? { APPLY: 0, PASS: 1, WAIT_REFUND: 1, COMPLETE: 2 }[s]
-    : {
-        APPLY: 0,
-        PASS: 1,
-        BUYER_RETURN: 2,
-        SELLER_CONFIRM: 3,
-        WAIT_REFUND: 3,
-        COMPLETE: 4,
-      }[s];
-  if (activeIdx === undefined) return [];
-  const lastIdx = steps.length - 1;
-  return steps.map((step, i) => ({
-    ...step,
-    state:
-      i < activeIdx || activeIdx === lastIdx && s === "COMPLETE"
-        ? "done"
-        : i === activeIdx
-        ? "active"
-        : "todo",
-  }));
+  return buildAfterSaleTimelineSteps(afterSaleInfo.value, isRefundOnly.value);
 });
 
 function fmtPrice(v) {
@@ -629,22 +585,7 @@ function fmtPrice(v) {
 
 // 商品规格（后端存的是 JSON 字符串，兼容解析失败时原样展示）
 const specsText = computed(() => {
-  const s = afterSaleInfo.value.specs;
-  if (!s) return "";
-  try {
-    const arr = JSON.parse(s);
-    if (Array.isArray(arr)) {
-      const text = arr
-        .filter((it) => (it.name || it.key) && it.value)
-        .map((it) => `${it.name || it.key}: ${it.value}`)
-        .join("，");
-      return text || "";
-    }
-    return "";
-  } catch (e) {
-    // 非 JSON 时原样展示
-    return s;
-  }
+  return formatAfterSaleSpecsText(afterSaleInfo.value.specs);
 });
 
 const refundWayText = computed(() => {
@@ -713,8 +654,9 @@ function getDetail() {
 }
 //平台退款
 function refundPriceSubmit() {
-  if (refundPriceForm.remark === "") {
-    Message.error("请输入退款备注");
+  const refundMsg = validateRefundPriceRemark(refundPriceForm.remark);
+  if (refundMsg) {
+    Message.error(refundMsg);
     return;
   }
   Modal.confirm({
@@ -774,12 +716,9 @@ function logisticsClose() {
 }
 //回复
 function handleSubmit() {
-  if (params.remark === "") {
-    Message.error("请输入备注信息");
-    return;
-  }
-  if (params.serviceStatus === "PASS" && params.actualRefundPrice === "") {
-    Message.error("请输入退款金额");
+  const reviewMsg = validateAfterSaleReview(params);
+  if (reviewMsg) {
+    Message.error(reviewMsg);
     return;
   }
   API_Order.afterSaleSellerReview(sn.value, params).then((res) => {

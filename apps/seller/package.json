@@ -55,6 +55,7 @@
     "vue-eslint-parser": "catalog:",
     "vue-tsc": "catalog:",
     "vitest": "catalog:",
-    "jsdom": "catalog:"
+    "jsdom": "catalog:",
+    "@vue/test-utils": "catalog:"
   }
 }

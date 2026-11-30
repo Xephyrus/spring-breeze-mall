@@ -145,6 +145,21 @@ import { getStore } from "@spring-breeze/shared";
 import { ElMessage } from "element-plus";
 import { Modal } from "@/utils/message";
 import { useAppStore } from "@/stores/app";
+import {
+  PAGE_SETTING_DEFAULTS,
+  buildCanvasStyle,
+  buildModelGroups,
+  buildTitleBarStyle,
+  cloneModel as cloneModelOp,
+  copyFloorAt,
+  mergePageData,
+  moveFloorAt,
+  packageFloorModel,
+  safeParsePageData as parsePageDataRaw,
+  toggleFloorHidden,
+  type ComponentModel,
+  type ContentData,
+} from "./page-ops";
 
 const route = useRoute();
 const router = useRouter();
@@ -176,63 +191,25 @@ const iconMap: Record<string, unknown> = {
 };
 
 const selected = ref(0); // 已选下标
-// 页面设置默认值（老数据没有这些字段，加载时合并）
-const PAGE_SETTING_DEFAULTS = {
-  name: "",
-  title: "",
-  bgType: "color", // color | image
-  bgColor: "#F5F5F5",
-  bgImage: "",
-  bgFill: "stretch", // stretch 拉伸 | contain 缩放 | cover 填充
-  topColor: "#ffffff",
-  titleColor: "black", // black | white
-};
-/** 页面设置（画布背景 / 标题栏） */
-type PageSetting = {
-  /** 页面名称（保存/路由用） */
-  name?: string;
-  title: string;
-  bgType: string;
-  bgColor: string;
-  bgImage: string;
-  bgFill: string;
-  topColor: string;
-  titleColor: string;
-};
-
-/** 画布内容 = 页面设置 + 组件列表 */
-type ContentData = PageSetting & { list: WapComponent[] };
-
-/** 左侧组件库的三类分组 */
-type ModelGroup = { key: string; title: string };
-
-/** 组件库里的模型（带 group / drawer 标记） */
-type ComponentModel = WapComponent & { group?: string; drawer?: unknown };
 
 /**
  * 解析 page_data：历史上有过"被污染的行内 HTML 引号"导致整段 JSON 非法，
  * 这里统一兜底，解析失败就返回空页面，而不是让整个装修器白屏。
  */
 function safeParsePageData(text: unknown): Partial<ContentData> | null {
-  if (!text) return null;
-  if (typeof text !== "string") return text as Partial<ContentData>;
   try {
-    return JSON.parse(text) as Partial<ContentData>;
+    return parsePageDataRaw(text);
   } catch (error) {
-    console.error("[page-decoration] page_data 解析失败", error, text.slice(0, 200));
+    console.error(
+      "[page-decoration] page_data 解析失败",
+      error,
+      typeof text === "string" ? text.slice(0, 200) : text
+    );
     ElMessage.error("页面数据已损坏，无法打开（请联系技术处理或新建页面）");
     return null;
   }
 }
 
-function mergePageData(data: Partial<ContentData> | null | undefined): ContentData {
-  const source = data && typeof data === "object" ? data : {};
-  return {
-    ...PAGE_SETTING_DEFAULTS,
-    ...source,
-    list: Array.isArray(source.list) ? (source.list as WapComponent[]) : [],
-  };
-}
 const contentData = ref<ContentData>({
   // 总数据
   ...PAGE_SETTING_DEFAULTS,
@@ -250,29 +227,9 @@ watch(
 );
 
 // 画布背景：背景色或背景图（拉伸/缩放/填充）
-const canvasStyle = computed(() => {
-  const d = contentData.value;
-  if (d.bgType === "image" && d.bgImage) {
-    const size =
-      { stretch: "100% 100%", contain: "contain", cover: "cover" }[d.bgFill] ||
-      "100% 100%";
-    return {
-      backgroundImage: `url(${d.bgImage})`,
-      backgroundSize: size,
-      backgroundRepeat: "no-repeat",
-      backgroundColor: d.bgColor || "#F5F5F5",
-    };
-  }
-  return { backgroundColor: d.bgColor || "#F5F5F5" };
-});
+const canvasStyle = computed(() => buildCanvasStyle(contentData.value));
 // 画布顶部标题栏：背景用顶部颜色，文字色随标题颜色
-const titleBarStyle = computed(() => {
-  const d = contentData.value;
-  return {
-    background: d.topColor || "#ffffff",
-    color: d.titleColor === "black" ? "#000" : "#fff",
-  };
-});
+const titleBarStyle = computed(() => buildTitleBarStyle(contentData.value));
 // 清空楼层选中，右侧回到页面设置面板
 /** 合并页面设置面板提交的补丁（面板只发补丁，不改父对象） */
 function applyPageSetting(patch: Record<string, unknown>) {
@@ -285,19 +242,7 @@ function showPageSetting() {
 }
 
 // 组件面板三类分组（drawer 标记的是图片魔方的可选风格，不进左侧组件列表）
-const modelGroups = computed(() => {
-  const groups = [
-    { key: "base", title: "基础组件" },
-    { key: "marketing", title: "营销组件" },
-    { key: "tools", title: "工具组件" },
-  ];
-  return groups.map((group: ModelGroup) => ({
-    ...group,
-    list: (modelData as ComponentModel[]).filter(
-      (model) => model.group === group.key && !model.drawer
-    ),
-  }));
-});
+const modelGroups = computed(() => buildModelGroups(modelData as ComponentModel[]));
 
 onMounted(() => {
   init();
@@ -309,30 +254,9 @@ function getModelKey(model: ComponentModel) {
 function getContentItemKey(element: WapComponent) {
   return element.key || element.model || element.type;
 }
-/**
- * 插入组件时的"默认风格"解析。
- *
- * 图片魔方（tpl_ad_list）本身没有内容，必须先选风格才有格子。
- * 原来的实现只给"点击添加"做了风格替换，**拖拽添加走的是另一条路径**，
- * 结果新拖入的魔方是一份空的 tpl_ad_list（连字段名都是旧的 bg_img/name），
- * 看起来就是"没有默认图片"。这里统一成同一个解析。
- */
-function resolveInsertModel(model: ComponentModel): ComponentModel {
-  if (model.type !== "tpl_ad_list") return model;
-  const fallback = (modelData as ComponentModel[]).find((item) => item.type === "leftOneRightTwo");
-  return fallback ?? model;
-}
 
 function cloneModel(model: ComponentModel) {
-  const key = Date.now() + "_" + Math.ceil(Math.random() * 99999);
-  // 图片魔方默认使用「左一右二」风格
-  const source = resolveInsertModel(model);
-  const cloned = JSON.parse(JSON.stringify(source));
-  return {
-    ...cloned,
-    key,
-    model: cloned.type + "_" + key,
-  };
+  return cloneModelOp(model, modelData as ComponentModel[]);
 }
 // 初始化数据
 function init() {
@@ -448,26 +372,21 @@ function handleUnknownComponent(element: WapComponent, index: number) {
 }
 // 上移/下移楼层
 function moveComponent(index: number, dir: number) {
-  const target = index + dir;
-  if (target < 0 || target >= contentData.value.list.length) return;
-  const list = contentData.value.list;
-  [list[index], list[target]] = [list[target], list[index]];
-  selected.value = target;
-  handleComponent(contentData.value.list[target], target);
+  const moved = moveFloorAt(contentData.value.list, index, dir);
+  if (!moved) return;
+  contentData.value.list = moved.list;
+  selected.value = moved.selected;
+  handleComponent(contentData.value.list[moved.selected], moved.selected);
 }
 // 复制楼层
 function copyComponent(index: number) {
-  const cloned = JSON.parse(JSON.stringify(contentData.value.list[index]));
-  const key = Date.now() + "_" + Math.ceil(Math.random() * 99999);
-  cloned.key = key;
-  cloned.model = cloned.type + "_" + key;
-  contentData.value.list.splice(index + 1, 0, cloned);
-  handleComponent(contentData.value.list[index + 1], index + 1);
+  const copied = copyFloorAt(contentData.value.list, index);
+  contentData.value.list = copied.list;
+  handleComponent(contentData.value.list[copied.selected], copied.selected);
 }
 // 隐藏/显示楼层（渲染端跳过 hidden 楼层）
 function toggleHide(index: number) {
-  const item = contentData.value.list[index];
-  item.hidden = !item.hidden;
+  toggleFloorHidden(contentData.value.list[index]);
 }
 // 右侧栏回调
 function handleDrawer(val: ComponentModel) {
@@ -559,16 +478,10 @@ function packageModel(val: ComponentModel, newIndex: number) {
   // 先占位（vuedraggable 的 add 事件期望该位置已有元素），稍后整体覆盖
   contentData.value.list[newIndex] = {} as WapComponent;
   // 与 cloneModel 保持一致：魔方插入时同样落到默认风格，避免"拖进来没有图"
-  val = JSON.parse(JSON.stringify(resolveInsertModel(val)));
-  const key = val.key || Date.now() + "_" + Math.ceil(Math.random() * 99999);
-  contentData.value.list[newIndex] = {
-    ...val,
-    options: {
-      ...(val.options as Record<string, unknown>),
-    },
-    key,
-    model: val.model || val.type + "_" + key,
-  };
+  contentData.value.list[newIndex] = packageFloorModel(
+    val,
+    modelData as ComponentModel[]
+  );
 }
 // 拖动
 function handleContentlAdd(evt: { newIndex: number }) {

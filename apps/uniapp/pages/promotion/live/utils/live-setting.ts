@@ -1,4 +1,5 @@
 import { getLiveRoomById } from "@/api/live";
+export { resolveSdkAppId } from "./live-sdk";
 
 const cachedSettings = {};
 const fetchingPromises = {};
@@ -32,10 +33,4 @@ export async function fetchLiveSetting(liveId, force = false) {
   })();
 
   return fetchingPromises[liveId];
-}
-
-export function resolveSdkAppId(setting) {
-  if (!setting?.imSdkAppid) return 0;
-  const id = Number(setting.imSdkAppid);
-  return Number.isNaN(id) ? 0 : id;
 }

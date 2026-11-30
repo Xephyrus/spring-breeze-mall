@@ -106,17 +106,30 @@ public class SmsUtilAliImplService implements SmsUtil {
             default:
                 return;
         }
-        //如果是测试模式 默认验证码 6个1
+        // 按最终手机号限流（改密等场景会改写 mobile）
+        assertMobileSendRate(mobile);
+        //如果是测试模式 默认验证码 6个1；正式环境禁止把验证码打进日志
         if (smsSetting.getIsTestModel()) {
             code = "111111";
-            log.info("测试模式 - 接收手机：{},验证码：{}", mobile, code);
+            log.info("测试模式 - 已生成短信验证码，mobile={}", mobile);
         } else {
-            log.info("接收手机：{},验证码：{}", mobile, code);
-            //发送短信
+            log.info("短信验证码已发送，mobile={}", mobile);
             smsPluginFactory.smsPlugin().sendSmsCode(smsSetting.getSignName(), mobile, params, templateCode);
         }
         //缓存中写入要验证的信息
         cache.put(cacheKey(verificationEnums, mobile, uuid), code, 300L);
+        // 发送成功后再记频率，避免配置错误时误锁手机号
+        cache.put(CachePrefix.SMS_SEND_RATE.getPrefix() + mobile, "1", 60L);
+    }
+
+    /** 同一手机号 60 秒内已发送过则拒绝 */
+    private void assertMobileSendRate(String mobile) {
+        if (StrUtil.isBlank(mobile)) {
+            return;
+        }
+        if (cache.hasKey(CachePrefix.SMS_SEND_RATE.getPrefix() + mobile)) {
+            throw new ServiceException(ResultCode.LIMIT_ERROR, "短信发送过于频繁，请稍后再试");
+        }
     }
 
     @Override

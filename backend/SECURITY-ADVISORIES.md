@@ -73,7 +73,24 @@
 - **处置**：保持现状；升级路径是等上游发布后抬版本。因为有降级检查兜底，
   以后只要有人把版本压回更低，CI 会直接失败。
 
-## 三、维护方式
+## 三、应用层加固（2026-11-30，与依赖 CVE 并列）
+
+依赖扫清之后，又对认证白名单 / 收银台 / 上传 / 短信 / 生产配置做了一轮静态审计，要点如下：
+
+| 项 | 处置 |
+|---|---|
+| 收银台 SN IDOR | `ignored.urls` 只放行 `notify` / `callback` / `transfer/notify`；`OrderCashier` / `TradeCashier` / `RechargeCashier` 经 `CashierMemberGuard` 校验当前买家 |
+| 白名单仍解析 JWT | `BuyerAuthenticationFilter`：ignored 路径无 Token 放行，**有 Token 仍注入** `UserContext`（半公开接口 optional auth） |
+| `/buyer/members/**` | 过宽通配已删除；签到等接口走正常登录 |
+| XSS 入站 | `XssHttpServletRequestWrapper` 不再允许 `iframe` |
+| 上传路径 | `UploadPathSanitizer` 拒绝 `..` / `.` / 盘符段；buyer/store/manager 上传共用 |
+| 短信 | IP 限流 1 次/分钟 + 手机号 `SMS_SEND_RATE` 60s；日志不打印验证码 |
+| 生产密钥 | `buyer-api` / `manager-api` / `im-api` 的 `application-prod.yml` 强制 `LILI_JWT_SECRET`、`LILI_REDIS_PASSWORD`、`LILI_DB_PASSWORD`；默认 `useSSL=true` |
+| 暴露面 | 鉴权白名单去掉 Swagger / Druid；生产 `springdoc` 关闭 |
+
+单测护航：`CashierMemberGuardTest`、`OrderCashierIdorTest`、`UploadPathSanitizerTest`。
+
+## 四、维护方式
 
 1. 每次动依赖版本后跑：
    ```bash
@@ -82,4 +99,5 @@
    （CI 的 `backend · compile + test` 里已自动执行）
 2. 新增/移除排除项时同步更新本文的「已修」与「剩余」两张表；
 3. 扫描器报「no upstream fixed release」的条目，不要硬压版本——记录 + 评估可达性 + 加固，
-   比把版本号改成一个不存在的版本更安全。
+   比把版本号改成一个不存在的版本更安全；
+4. 改鉴权白名单或收银台查询路径时，补/跑收银台 IDOR 相关单测，并核对本节表格。

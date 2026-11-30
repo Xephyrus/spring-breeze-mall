@@ -1,13 +1,13 @@
 <div align="center">
   <img src="https://lilishop-oss.oss-cn-beijing.aliyuncs.com/4c864e133c2944efad1f7282ac8a3b9e.png" width="80" alt="Lilishop Logo" />
-  <h1>Lilishop(PickMall) 开源商城系统 - 后端服务 (Java 21 / Spring Boot 4)</h1>
+  <h1>Spring Breeze Mall · 后端服务（JDK 25 / Spring Boot 4）</h1>
 
   <p>
     <a href="https://github.com/lilishop/lilishop"><img src="https://img.shields.io/github/stars/lilishop/lilishop.svg?style=social&logo=github" alt="GitHub Stars" /></a>
     <a href="https://gitee.com/beijing_hongye_huicheng/lilishop"><img src="https://gitee.com/beijing_hongye_huicheng/lilishop/badge/star.svg?theme=dark" alt="Gitee Stars" /></a>
     <a href="./LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue.svg" alt="License" /></a>
-    <a href="https://openjdk.org/projects/jdk/21/"><img src="https://img.shields.io/badge/Java-21-orange.svg" alt="Java 21" /></a>
-    <a href="https://spring.io/projects/spring-boot"><img src="https://img.shields.io/badge/Spring%20Boot-4.0.5-brightgreen.svg" alt="Spring Boot 4.0.5" /></a>
+    <a href="https://openjdk.org/projects/jdk/25/"><img src="https://img.shields.io/badge/Java-25-orange.svg" alt="Java 25" /></a>
+    <a href="https://spring.io/projects/spring-boot"><img src="https://img.shields.io/badge/Spring%20Boot-4.0.7-brightgreen.svg" alt="Spring Boot 4.0.7" /></a>
   </p>
 
   <p>
@@ -28,7 +28,7 @@
 
 ### ✨ 为什么选择 Lilishop
 - 🟢 **真 Apache-2.0 协议**：支持免费商用与私有化闭源二开，无版权后顾之忧。
-- 🚀 **Java 21 + Spring Boot 4 全新栈**：后端采用 `Spring Boot 4.0.5 + Java 21 + MyBatis-Plus 3.5`，前端采用 `Vue 3.5 + uni-app`，技术栈紧跟主流生态。
+- 🚀 **JDK 25 + Spring Boot 4 全新栈**：本 monorepo 后端采用 `Spring Boot 4.0.7 + JDK 25 + MyBatis-Plus`，前端为 `Vue 3.5 + uni-app`。完整说明见仓库根 [`README.md`](../README.md)。
 - 🧩 **全端生产级完整闭环**：覆盖 **平台端、商家端、PC 端、H5、微信小程序、APP、IM 客服端**，内置商品、订单、售后、多商家结算、秒杀拼团、二级分销、直播、多维统计报表等完整电商业务。
 
 ---
@@ -84,8 +84,8 @@
 ### 后端技术栈
 | 类别 | 技术选型 | 说明 |
 | :--- | :--- | :--- |
-| 基础运行环境 | `Java 21` | 采用现代 LTS 版本，高性能与语言特性支持 |
-| 核心框架 | `Spring Boot 4.0.5` | 核心 Web、AOP、事务与自动装配底座 |
+| 基础运行环境 | `JDK 25` | 已验证 Temurin 25 |
+| 核心框架 | `Spring Boot 4.0.7` | 核心 Web、AOP、事务与自动装配底座 |
 | 安全与认证 | `Spring Security` + `JWT (jjwt 0.13)` | 多角色（买家/商家/管理员）无状态认证与权限控制 |
 | ORM 与数据库 | `MyBatis-Plus 3.5.15` + `Druid` + `MySQL 8.x` | 数据持久化、分页、连接池监控 |
 | 缓存与分布式协调 | `Redis` + `Redisson 3.52` | 分布式缓存、分布式锁、限流与延时任务队列 |

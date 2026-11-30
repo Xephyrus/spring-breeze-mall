@@ -1,11 +1,21 @@
 import { describe, expect, it } from "vitest";
 import {
   FULFILLMENT_MODE_LABEL,
+  buildFulfillItems,
+  buildFulfillPayload,
+  canShowFulfillModeSelector,
   canShowShipButton,
+  filterDeliverableOrderItems,
   getFulfillmentModeLabel,
+  getFulfillmentTagType,
+  getRemainingDeliveryNum,
   isNoDeliveryPackage,
   isNonShippableOrder,
+  needsFulfillFormValidate,
   resolveDefaultFulfillmentMode,
+  shouldShowFulfillLogistics,
+  shouldShowFulfillRemark,
+  shouldShowSplitItems,
   validateFulfillForm,
 } from "./order-fulfill";
 import { formatGoodsSpecs } from "./goods-specs";
@@ -108,5 +118,110 @@ describe("发货方式文案与默认值", () => {
     expect(isNoDeliveryPackage({ logisticsRequired: false })).toBe(true);
     expect(isNoDeliveryPackage({ logisticsRequired: true })).toBe(false);
     expect(isNoDeliveryPackage(null)).toBe(false);
+  });
+});
+
+describe("buildFulfillItems / buildFulfillPayload", () => {
+  it("只保留数量大于 0 的勾选项", () => {
+    expect(
+      buildFulfillItems(["a", "b", "c"], { a: 2, b: 0, c: "3" })
+    ).toEqual([
+      { orderItemId: "a", deliveryNum: 2 },
+      { orderItemId: "c", deliveryNum: 3 },
+    ]);
+  });
+
+  it("整单 payload 带物流；无需配送只带非空备注；拆单带 items", () => {
+    expect(
+      buildFulfillPayload({
+        fulfillmentMode: "WHOLE",
+        logisticsId: 9,
+        logisticsNo: "SF1",
+        deliveryRemark: "忽略",
+      })
+    ).toEqual({
+      fulfillmentMode: "WHOLE",
+      logisticsId: 9,
+      logisticsNo: "SF1",
+    });
+
+    expect(
+      buildFulfillPayload({
+        fulfillmentMode: "NO_DELIVERY",
+        deliveryRemark: "  自提  ",
+        logisticsId: 1,
+      })
+    ).toEqual({
+      fulfillmentMode: "NO_DELIVERY",
+      deliveryRemark: "自提",
+    });
+
+    expect(
+      buildFulfillPayload({
+        fulfillmentMode: "SPLIT",
+        logisticsId: 1,
+        logisticsNo: "YT1",
+        selectedOrderItemIds: ["x"],
+        deliveryNumMap: { x: 1 },
+      })
+    ).toEqual({
+      fulfillmentMode: "SPLIT",
+      logisticsId: 1,
+      logisticsNo: "YT1",
+      items: [{ orderItemId: "x", deliveryNum: 1 }],
+    });
+  });
+});
+
+describe("发货弹窗 UI 分支", () => {
+  it("方式选择器：部分发货隐藏；可选方式须多于 1 个", () => {
+    expect(
+      canShowFulfillModeSelector("PARTS_DELIVERED", {
+        fulfillWhole: true,
+        fulfillSplit: true,
+      })
+    ).toBe(false);
+    expect(canShowFulfillModeSelector("UNDELIVERED", { fulfillWhole: true })).toBe(false);
+    expect(
+      canShowFulfillModeSelector("UNDELIVERED", {
+        fulfillWhole: true,
+        fulfillNoDelivery: true,
+      })
+    ).toBe(true);
+  });
+
+  it("物流 / 备注 / 拆单表 / EP 校验路径随 mode 切换", () => {
+    expect(shouldShowFulfillLogistics("WHOLE")).toBe(true);
+    expect(shouldShowFulfillLogistics("NO_DELIVERY")).toBe(false);
+    expect(shouldShowFulfillRemark("NO_DELIVERY")).toBe(true);
+    expect(shouldShowFulfillRemark("SPLIT")).toBe(false);
+    expect(shouldShowSplitItems("SPLIT")).toBe(true);
+    expect(needsFulfillFormValidate("WHOLE")).toBe(true);
+    expect(needsFulfillFormValidate("NO_DELIVERY")).toBe(false);
+  });
+
+  it("标签色与待发数量", () => {
+    expect(getFulfillmentTagType("NO_DELIVERY")).toBe("info");
+    expect(getFulfillmentTagType("SPLIT")).toBe("warning");
+    expect(getFulfillmentTagType("WHOLE")).toBe("primary");
+
+    expect(getRemainingDeliveryNum({ remainDeliverNumber: 2 })).toBe(2);
+    expect(getRemainingDeliveryNum({ num: 5 }, 3)).toBe(2);
+    expect(getRemainingDeliveryNum({ remainDeliverNumber: -1 })).toBe(0);
+  });
+
+  it("过滤可发货行", () => {
+    const rows = [
+      { id: "a", remain: 1 },
+      { id: "", remain: 2 },
+      { id: "c", remain: 0 },
+    ];
+    expect(
+      filterDeliverableOrderItems(
+        rows,
+        (r) => r.id,
+        (r) => r.remain
+      )
+    ).toEqual([{ id: "a", remain: 1 }]);
   });
 });

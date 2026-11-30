@@ -533,6 +533,10 @@
 import { computed, onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import * as API_Order from "@/api/order";
+import {
+  validateAfterSaleReview,
+  validatePlatformRefundRemark,
+} from "@/utils/after-sale-review";
 import { ElMessage, ElMessageBox } from "element-plus";
 import {
   Goods,
@@ -747,8 +751,9 @@ function getDetail() {
 }
 
 function refundPriceSubmit() {
-  if (!refundPriceForm.remark.trim()) {
-    ElMessage.error("请输入退款备注信息");
+  const refundErr = validatePlatformRefundRemark(refundPriceForm.remark);
+  if (refundErr) {
+    ElMessage.error(refundErr);
     return;
   }
   ElMessageBox.confirm("请确认执行平台退款操作？", "确认退款", {
@@ -791,12 +796,9 @@ function logisticsSeller() {
 }
 
 function handleSubmit() {
-  if (!params.remark.trim()) {
-    ElMessage.error("请输入审核备注信息");
-    return;
-  }
-  if (params.actualRefundPrice == null || String(params.actualRefundPrice) === "") {
-    ElMessage.error("请输入实际退款金额");
+  const reviewErr = validateAfterSaleReview(params);
+  if (reviewErr) {
+    ElMessage.error(reviewErr);
     return;
   }
   submitLoading.value = true;

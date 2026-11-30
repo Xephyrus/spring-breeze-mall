@@ -68,26 +68,15 @@ public class BuyerAuthenticationFilter extends BasicAuthenticationFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws IOException, ServletException {
 
-        // 礼包GET详情允许游客及失效Token浏览；仅匹配单个ID，领取接口仍进入认证流程。
-        if ("GET".equals(request.getMethod())
-                && PUBLIC_PATH_MATCHER.match(BuyerSecurityConfig.COUPON_PACKAGE_DETAIL_PATH, request.getRequestURI())) {
-            chain.doFilter(request, response);
-            return;
-        }
-
-        // 忽略无需鉴权的路径，直接放行（与管理端保持一致）
         String requestUri = request.getRequestURI();
-        for (String url : ignoredUrlsProperties.getUrls()) {
-            if (PatternMatchUtils.simpleMatch(url, requestUri)) {
-                chain.doFilter(request, response);
-                return;
-            }
-        }
+        // 礼包 GET 详情：游客可浏览；若带 Token 仍尝试注入，便于前端「已登录态」展示
+        boolean couponPackagePublic = "GET".equals(request.getMethod())
+                && PUBLIC_PATH_MATCHER.match(BuyerSecurityConfig.COUPON_PACKAGE_DETAIL_PATH, requestUri);
+        boolean ignored = couponPackagePublic || isIgnoredUrl(requestUri);
 
-        //从header中获取jwt
         String jwt = request.getHeader(SecurityEnum.HEADER_TOKEN.getValue());
-        //如果没有token 则return
         if (StrUtil.isBlank(jwt)) {
+            // 无 Token：白名单直接放行；非白名单交给 Security 的 authenticated() 拒绝
             chain.doFilter(request, response);
             return;
         }
@@ -97,15 +86,34 @@ public class BuyerAuthenticationFilter extends BasicAuthenticationFilter {
             if (authentication != null) {
                 SecurityContextHolder.getContext().setAuthentication(authentication);
                 chain.doFilter(request, response);
+            } else if (ignored) {
+                // 白名单上失效 Token 仍放行（不注入上下文），避免支付回调旁路被误伤
+                chain.doFilter(request, response);
             } else if (!response.isCommitted()) {
                 ResponseUtil.output(response, 403, ResponseUtil.resultMap(false, 403, "登录已失效，请重新登录"));
             }
         } catch (Exception e) {
             log.error("BuyerAuthenticationFilter-> member authentication exception:", e);
             if (!response.isCommitted()) {
-                chain.doFilter(request, response);
+                if (ignored) {
+                    chain.doFilter(request, response);
+                } else {
+                    ResponseUtil.output(response, 403, ResponseUtil.resultMap(false, 403, "登录已失效，请重新登录"));
+                }
             }
         }
+    }
+
+    private boolean isIgnoredUrl(String requestUri) {
+        if (ignoredUrlsProperties == null || ignoredUrlsProperties.getUrls() == null) {
+            return false;
+        }
+        for (String url : ignoredUrlsProperties.getUrls()) {
+            if (PatternMatchUtils.simpleMatch(url, requestUri)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

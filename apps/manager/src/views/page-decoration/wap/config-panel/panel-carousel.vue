@@ -192,6 +192,12 @@ import GradientField from "../controls/gradient-field.vue";
 import SliderField from "../controls/slider-field.vue";
 import ossManage from "@/views/sys/oss-manage/oss-manage.vue";
 import ways from "@/components/lili-dialog/wap.js";
+import {
+  applySelectedLink,
+  formatDecorateLinkText,
+  moveListItem,
+  removeListItem,
+} from "./panel-ops";
 
 defineOptions({ name: "PanelCarousel", hideDecorateTitle: true });
 
@@ -266,12 +272,7 @@ const picModelFlag = ref(false);
 const currentItem = ref<CarouselSlide | null>(null);
 
 function linkText(url: { ___type?: string; url?: string; title?: string; [key: string]: unknown }) {
-      const way = ways.find((e) => e.name === url.___type);
-      const typeTitle = way ? way.title : "发现";
-      const name =
-        url.name || url.goodsName || url.memberName || url.title || "";
-      return name ? `${typeTitle} - ${name}` : typeTitle;
-    
+  return formatDecorateLinkText(url, ways);
 }
 
 /** 打开素材选择器（只选图片），目标条目记在 currentItem 上 */
@@ -294,25 +295,15 @@ function pickLink(item: CarouselSlide) {
 }
 
 function selectedLink(val: { ___type?: string; url?: string; title?: string; [key: string]: unknown }) {
-      if (!currentItem.value) return;
-      delete val.selected;
-      delete val.intro;
-      delete val.mobileIntro;
-      currentItem.value.url = val;
-    
+  applySelectedLink(currentItem.value, val);
 }
 
 function moveItem(index: number, dir: number) {
-      const list = local.list;
-      const target = index + dir;
-      if (target < 0 || target >= list.length) return;
-      list.splice(target, 1, ...list.splice(index, 1, list[target]));
-    
+  moveListItem(local.list, index, dir);
 }
 
 function removeItem(index: number) {
-      local.list.splice(index, 1);
-    
+  removeListItem(local.list, index);
 }
 
 function addItem() {

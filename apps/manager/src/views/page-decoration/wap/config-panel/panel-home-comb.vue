@@ -432,6 +432,12 @@ import ossManage from "@/views/sys/oss-manage/oss-manage.vue";
 import ways from "@/components/lili-dialog/wap.js";
 import { getCategoryTree } from "@/api/goods";
 import { getHomeList } from "@/api/other";
+import {
+  applySelectedLink,
+  formatDecorateLinkText,
+  moveListItem,
+  removeListItem,
+} from "./panel-ops";
 
 defineOptions({ name: "PanelHomeComb", hideDecorateTitle: true });
 
@@ -568,8 +574,7 @@ function addHotWord() {
 }
 
 function removeHotWord(index: number) {
-      local.hotWords.splice(index, 1);
-    
+  removeListItem(local.hotWords, index);
 }
 
 /** 新增一个选项卡 */
@@ -580,17 +585,12 @@ function addTab() {
 }
 
 function removeTab(index: number) {
-      local.tabList.splice(index, 1);
-    
+  removeListItem(local.tabList, index);
 }
 
 function moveTab(index: number, dir: number) {
-  const list = local.tabList;
-  if (!list) return;
-  const target = index + dir;
-  if (target < 0 || target >= list.length) return;
-  list.splice(target, 1, ...list.splice(index, 1, list[target]));
-    
+  if (!local.tabList) return;
+  moveListItem(local.tabList, index, dir);
 }
 
 /** 新增一张轮播图 */
@@ -601,16 +601,11 @@ function addBanner() {
 }
 
 function removeBanner(index: number) {
-      local.list.splice(index, 1);
-    
+  removeListItem(local.list, index);
 }
 
 function moveBanner(index: number, dir: number) {
-      const list = local.list;
-      const target = index + dir;
-      if (target < 0 || target >= list.length) return;
-      list.splice(target, 1, ...list.splice(index, 1, list[target]));
-    
+  moveListItem(local.list, index, dir);
 }
 
 /** 选 Logo：记住要写回的字段名，然后打开素材库 */
@@ -648,22 +643,11 @@ function pickBannerLink(item: CombSlide) {
 }
 
 function onSelectedLink(val: { ___type?: string; url?: string; title?: string; [key: string]: unknown }) {
-      const target = currentBannerItem.value;
-      if (!target || !val) return;
-      delete val.selected;
-      delete val.intro;
-      delete val.mobileIntro;
-      target.url = val;
-    
+  applySelectedLink(currentBannerItem.value, val);
 }
 
 function linkText(url: { ___type?: string; url?: string; title?: string; [key: string]: unknown }) {
-      const way = ways.find((e) => e.name === url.___type);
-      const typeTitle = way ? way.title : "链接";
-      const name =
-        url.name || url.goodsName || url.memberName || url.title || "";
-      return name ? `${typeTitle} - ${name}` : typeTitle;
-    
+  return formatDecorateLinkText(url, ways, "链接");
 }
 
 /**
