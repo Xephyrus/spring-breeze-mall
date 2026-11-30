@@ -12,6 +12,14 @@ const rootDir = path.dirname(fileURLToPath(import.meta.url));
  * 这里只保留 `@` 别名与 jsdom 环境。
  */
 export default defineConfig({
+  // axios.ts 用到构建期注入的全局 BASE
+  define: {
+    BASE: JSON.stringify({
+      API_DEV: { seller: "http://127.0.0.1:10002" },
+      API_PROD: { seller: "/seller" },
+      PREFIX: "/seller",
+    }),
+  },
   resolve: {
     alias: {
       "@": path.resolve(rootDir, "src"),

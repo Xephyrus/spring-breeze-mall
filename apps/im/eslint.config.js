@@ -86,5 +86,13 @@ export default tseslint.config(
       "@typescript-eslint/no-unused-vars": "off",
       "@typescript-eslint/no-explicit-any": "off",
     },
-  }
+  },
+  {
+    // 单测文件：axios 实例、拦截器入参、响应体都是结构化 mock，允许 any；
+    // 其它规则仍然生效（im 的 no-explicit-any 在其余文件里是 error）。
+    files: ["src/**/*.spec.ts"],
+    rules: {
+      "@typescript-eslint/no-explicit-any": "off",
+    },
+  },
 );

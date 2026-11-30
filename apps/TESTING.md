@@ -33,7 +33,7 @@ pnpm test:shared                            # shared 包（regexp + sanitize）
 
 CI 里四个应用的 job 各有一个 `Test (vitest)` 步骤；`precheck` job 里跑 `pnpm test:shared`。
 
-## 四、覆盖清单（72 个用例）
+## 四、覆盖清单（115 个用例）
 
 | 位置 | 被测函数 | 为什么值得测 |
 |---|---|---|
@@ -43,9 +43,11 @@ CI 里四个应用的 job 各有一个 `Test (vitest)` 步骤；`precheck` job �
 | `apps/buyer/src/plugins/filters.spec.ts` | `unitPrice` / `unixToDate` / `unitAddress` / `secrecyMobile` / `goodsDisplayPrice` | 买家端价格与地址展示，用户直接可见 |
 | `apps/manager/src/libs/axios.spec.ts` | 请求/响应拦截器、403 单飞刷新、网络错误提示 | **登录态**是最高频故障点：并发 403 若刷新多次，refreshToken 被消费后整站掉登录 |
 | `apps/buyer/src/utils/requestError.spec.ts` | `markHandledRequestError` / `catchHandledRequestError` / `setupRequestErrorHandling` | 防止「已提示的请求错误」被重复弹窗，同时保证程序异常不被静默吞掉 |
+| `apps/seller/src/libs/axios.spec.ts` | 请求/响应拦截器、403 单飞刷新、seller 专属刷新路径与 redirect 跳登录 | seller 与 manager 是**两份独立实现**（刷新路径、跳登录带 redirect 都不同），必须各测各的 |
+| `apps/im/src/utils/request.spec.ts` | token 注入、401 清缓存 reload、403 弹框与 `skipAuthDialog` 静默、400 提示 | 客服端没有刷新机制，401/403 分支写错会表现成「聊天页反复弹窗 / 无限 reload」 |
 | `packages/shared/test/sanitize.spec.ts` | `sanitizeHtml` | 富文本 XSS 面：脚本 / onerror / javascript: / iframe 必须被剥掉 |
 
-当前各端用例数：manager **22**（filters 10 + axios 12）、seller **14**、im **12**、buyer **22**（filters 14 + requestError 8）、shared **26**（regexp 17 + sanitize 9）。
+当前各端用例数：manager **22**（filters 10 + axios 12）、seller **25**（order-fulfill 14 + axios 11）、im **20**（date 12 + request 8）、buyer **22**（filters 14 + requestError 8）、shared **26**（regexp 17 + sanitize 9）。
 
 ## 五、写测试的几个约定
 
@@ -61,6 +63,6 @@ CI 里四个应用的 job 各有一个 `Test (vitest)` 步骤；`precheck` job �
 | 方向 | 说明 |
 |---|---|
 | Vue 组件测试 | 需要 `@vue/test-utils`；适合表单校验、条件渲染这类交互逻辑 |
-| seller / im 请求层 | manager 与 buyer 已覆盖；seller 的 `libs/axios.ts`、im 的 `utils/request.ts` 是**各自的副本**，同样值得补（防两份逻辑漂移） |
+
 | 装修器（page-decoration） | 数据结构复杂、纯逻辑多（组件增删、样式合并），收益很高但工作量不小 |
 | uniapp | 构建走 HBuilderX，Vitest 接入成本高，暂用 `scripts/test-*.mjs` 覆盖关键算法 |
