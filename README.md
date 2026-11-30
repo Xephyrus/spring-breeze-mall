@@ -45,6 +45,7 @@
 | im | 0 错误 | 0 error / 0 warning | vitest **20** 用例（date + request） |
 | buyer | 0 错误 | 0 error / 0 warning | vitest **22** 用例（filters + requestError） |
 | uniapp | **0 错误**（原 274） | 0 error / 24 warning（ratchet） | 6 个 node 脚本 |
+| shared | `packages/shared` 由各端 typecheck 覆盖 | — | vitest **41** 用例 + regexp 17 组（sanitize / validators / http） |
 | backend | — | — | framework **857 用例 / 0 失败 / 0 跳过**（见 `backend/TEST-DEBT.md`） |
 
 ---

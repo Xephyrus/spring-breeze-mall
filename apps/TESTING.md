@@ -33,7 +33,7 @@ pnpm test:shared                            # shared 包（regexp + sanitize）
 
 CI 里四个应用的 job 各有一个 `Test (vitest)` 步骤；`precheck` job 里跑 `pnpm test:shared`。
 
-## 四、覆盖清单（115 个用例）
+## 四、覆盖清单（147 个用例）
 
 | 位置 | 被测函数 | 为什么值得测 |
 |---|---|---|
@@ -46,8 +46,10 @@ CI 里四个应用的 job 各有一个 `Test (vitest)` 步骤；`precheck` job �
 | `apps/seller/src/libs/axios.spec.ts` | 请求/响应拦截器、403 单飞刷新、seller 专属刷新路径与 redirect 跳登录 | seller 与 manager 是**两份独立实现**（刷新路径、跳登录带 redirect 都不同），必须各测各的 |
 | `apps/im/src/utils/request.spec.ts` | token 注入、401 清缓存 reload、403 弹框与 `skipAuthDialog` 静默、400 提示 | 客服端没有刷新机制，401/403 分支写错会表现成「聊天页反复弹窗 / 无限 reload」 |
 | `packages/shared/test/sanitize.spec.ts` | `sanitizeHtml` | 富文本 XSS 面：脚本 / onerror / javascript: / iframe 必须被剥掉 |
+| `packages/shared/test/validators.spec.ts` | `validatePassword` / `validateMobile` / `validateIDCard` / `isInteger` / `isMoney` | 四个端共用的表单校验：漏校验是脏数据进库，过严是用户填不进去 |
+| `packages/shared/test/http.spec.ts` | `createHttpClient`（拦截器 + 12 个请求方法） | 请求层要收敛到这一份实现，行为必须与各端现有实现逐条一致 |
 
-当前各端用例数：manager **22**（filters 10 + axios 12）、seller **25**（order-fulfill 14 + axios 11）、im **20**（date 12 + request 8）、buyer **22**（filters 14 + requestError 8）、shared **26**（regexp 17 + sanitize 9）。
+当前各端用例数：manager **22**（filters 10 + axios 12）、seller **25**（order-fulfill 14 + axios 11）、im **20**（date 12 + request 8）、buyer **22**（filters 14 + requestError 8）、shared **58**（regexp 17 + sanitize 9 + validators 12 + http 20）。
 
 ## 五、写测试的几个约定
 

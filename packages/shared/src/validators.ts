@@ -3,6 +3,8 @@
  *
  * 传 Error 表示校验失败，不传表示通过。
  */
+import { mobile } from "./regexp";
+
 export type ValidateCallback = (error?: Error) => void;
 
 /** Element Plus 表单校验函数签名（rule 参数保留以匹配 EP 的三参调用） */
@@ -24,10 +26,9 @@ export const validatePassword: RuleValidator = (_rule, value, callback) => {
   }
 };
 
-/** 手机号码格式验证 */
+/** 手机号码格式验证（用 regexp.mobile：与各端同一份定义，支持 19x 号段） */
 export const validateMobile: RuleValidator = (_rule, value, callback) => {
-  const reg = /^[1][3,4,5,6,7,8][0-9]{9}$/;
-  if (!reg.test(toText(value))) {
+  if (!mobile.test(toText(value))) {
     callback(new Error("手机号格式错误"));
   } else {
     callback();
@@ -70,7 +71,7 @@ export const isMoney: RuleValidator = (_rule, value, callback) => {
   }
   const re = /(^[1-9]{1}[0-9]*$)|(^[0-9]*\.[0-9]{2}$)/;
   if (!re.test(toText(value))) {
-    callback(new Error("请输入正整数"));
+    callback(new Error("请输入正确金额"));
   } else {
     callback();
   }
