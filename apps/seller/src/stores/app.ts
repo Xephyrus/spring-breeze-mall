@@ -1,10 +1,13 @@
 import { defineStore } from "pinia";
 import type { MenuRoute, NavItem, OpenedTag } from "@/types/menu";
+import type { RegionNode, ShipAreaRef } from "@/types/region";
 import { otherRouter } from "@/router/router";
 
 export interface AppState {
-  shipTemplates: string;
-  regions: unknown[];
+  /** 运费模板编辑页暂存「已配置地区」，multiple-region 读它做禁用/勾选 */
+  shipTemplates: ShipAreaRef[];
+  /** 省/市地区树缓存（multiple-region 加载后回填） */
+  regions: RegionNode[];
   styleStore: string;
   loading: boolean;
   added: boolean;
@@ -26,7 +29,7 @@ export interface AppState {
 // clearOtherTags 原接收组件实例 vm，改为直接接收当前路由名 currentName
 export const useAppStore = defineStore("app", {
   state: (): AppState => ({
-    shipTemplates: "",
+    shipTemplates: [],
     regions: [],
     styleStore: "",
     loading: false,

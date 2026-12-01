@@ -24,20 +24,27 @@
   </el-dialog>
 </template>
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { ref, reactive, nextTick, onMounted } from "vue";
 import { getAllCity } from "@/api/index";
 import { useAppStore } from "@/stores/app";
+import type { RegionNode, ShipAreaRef } from "@/types/region";
 
 const emit = defineEmits(["selected"]);
 
 const appStore = useAppStore();
 
-const treeRef = ref(null);
+/** el-tree 实例（只用到勾选相关方法） */
+interface TreeInstance {
+  setCheckedKeys: (keys: Array<string | number>) => void;
+  getCheckedNodes: (leafOnly?: boolean, includeHalfChecked?: boolean) => RegionNode[];
+  getHalfCheckedNodes: () => RegionNode[];
+}
+
+const treeRef = ref<TreeInstance | null>(null);
 const switched = ref(false);
 const spinShow = ref(false);
-const data = ref([]);
-const selectedWay = ref([]);
+const data = ref<RegionNode[]>([]);
+const selectedWay = ref<Array<{ name?: string; id?: string | number }>>([]);
 const treeProps = reactive({
   label: "title",
   children: "children",
@@ -53,42 +60,42 @@ function clear() {
   init();
 }
 
-function cancel() {
+function cancel(): void {
   switched.value = false;
   data.value.forEach((item) => {
     item.disabled = false;
-    item.children.forEach((child) => {
+    (item.children ?? []).forEach((child) => {
       child.disabled = false;
     });
   });
 }
 
-function open(val, index) {
+function open(val: unknown, index?: number): void {
   if (val) {
-    let checkedData = appStore.shipTemplates;
-    let checkData = [];
-    let disabledData = checkedData.filter((item, i) => {
+    const checkedData: ShipAreaRef[] = appStore.shipTemplates;
+    const checkData: ShipAreaRef[] = [];
+    const disabledData = checkedData.filter((item, i) => {
       if (i !== index) {
-        return i !== index;
-      } else {
-        checkData.push(item);
+        return true;
       }
+      checkData.push(item);
+      return false;
     });
     checkData.forEach((check) => {
-      check.areaId.split(",").forEach((ids) => {
+      (check.areaId ?? "").split(",").forEach((ids) => {
         data.value.forEach((item) => {
           if (check.selectedAll) {
-            check.area.split(",").forEach((area) => {
+            (check.area ?? "").split(",").forEach((area) => {
               if (area === item.name) {
                 item.checked = true;
               }
             });
           }
-          item.children.forEach((child) => {
+          (item.children ?? []).forEach((child) => {
             if (item.checked) {
               child.checked = true;
             }
-            if (child.id === ids) {
+            if (String(child.id) === ids) {
               child.checked = true;
             }
           });
@@ -96,19 +103,19 @@ function open(val, index) {
       });
     });
     disabledData.forEach((dis) => {
-      dis.areaId.split(",").forEach((ids) => {
+      (dis.areaId ?? "").split(",").forEach((ids) => {
         data.value.forEach((item) => {
           if (dis.selectedAll) {
-            dis.area.split(",").forEach((area) => {
+            (dis.area ?? "").split(",").forEach((area) => {
               if (area === item.name) {
                 item.disabled = true;
               }
             });
           }
-          item.children.forEach((child) => {
+          (item.children ?? []).forEach((child) => {
             if (item.disabled) {
               child.disabled = true;
-            } else if (child.id === ids) {
+            } else if (String(child.id) === ids) {
               child.disabled = true;
             }
           });
@@ -120,31 +127,29 @@ function open(val, index) {
   switched.value = true;
 }
 
-function syncTreeCheckedKeys() {
+function syncTreeCheckedKeys(): void {
   nextTick(() => {
-    const keys = [];
+    const keys: Array<string | number> = [];
     data.value.forEach((item) => {
-      if (item.checked) {
+      if (item.checked && item.id != null) {
         keys.push(item.id);
       }
-      item.children.forEach((child) => {
-        if (child.checked) {
+      (item.children ?? []).forEach((child) => {
+        if (child.checked && child.id != null) {
           keys.push(child.id);
         }
       });
     });
-    if (treeRef.value) {
-      treeRef.value.setCheckedKeys(keys);
-    }
+    treeRef.value?.setCheckedKeys(keys);
   });
 }
 
-function submit() {
-  const checkedNodes = treeRef.value.getCheckedNodes(false, true);
-  const halfCheckedNodes = treeRef.value.getHalfCheckedNodes();
-  let list = [...checkedNodes, ...halfCheckedNodes];
+function submit(): void {
+  const tree = treeRef.value;
+  if (!tree) return;
+  const list: RegionNode[] = [...tree.getCheckedNodes(false, true), ...tree.getHalfCheckedNodes()];
 
-  let sort = [];
+  const sort: RegionNode[] = [];
   list.forEach((item) => {
     item.selectedList = [];
     item.selectedAll = false;
@@ -153,7 +158,7 @@ function submit() {
     }
     sort.forEach((sortItem) => {
       if (item.level !== "province" && sortItem.id === item.parentId && !item.disabled) {
-        sortItem.selectedList.push({ ...item });
+        sortItem.selectedList?.push({ ...item });
       }
     });
   });
@@ -162,9 +167,9 @@ function submit() {
     sort.forEach((item) => {
       if (
         item.id === whether.id &&
-        item.selectedList.length === whether.children.length
+        (item.selectedList?.length ?? 0) === (whether.children?.length ?? 0)
       ) {
-        item.selectedList.forEach((child) => {
+        item.selectedList?.forEach((child) => {
           child.selectedAll = true;
         });
         item.selectedAll = true;
@@ -176,14 +181,15 @@ function submit() {
   cancel();
 }
 
-function init() {
+function init(): void {
   spinShow.value = true;
-  getAllCity()
+  getAllCity({})
     .then((res) => {
-      if (res.result) {
+      const result = res.result as unknown;
+      if (Array.isArray(result)) {
         data.value = [];
-        res.result.forEach((item) => {
-          item.children.forEach((child) => {
+        (result as RegionNode[]).forEach((item) => {
+          (item.children ?? []).forEach((child) => {
             child.title = child.name;
           });
           data.value.push({
