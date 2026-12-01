@@ -87,6 +87,27 @@
             <groupId>com.mysql</groupId>
             <artifactId>mysql-connector-j</artifactId>
         </dependency>
+        <!--
+          Flyway：数据库结构变更迁移。
+
+          Spring Boot 4 把自动配置拆成了独立模块，所以这里必须引
+          spring-boot-starter-flyway（= spring-boot-flyway 自动配置 + flyway-core），
+          只引 flyway-core 是**不会**触发自动配置的（服务照常启动但迁移静默不执行）。
+          flyway-mysql 是 MySQL 方言模块（Flyway 8.2 起从 core 拆出，不引会报
+          "Unsupported Database: MySQL"）。
+
+          迁移文件统一放在 framework/src/main/resources/db/migration，
+          但只由 manager-api 执行（其余服务显式 spring.flyway.enabled=false），
+          避免三个服务同时抢同一个库的迁移锁。
+        -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-flyway</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-mysql</artifactId>
+        </dependency>
         <!-- Redis-->
         <dependency>
             <groupId>org.springframework.boot</groupId>

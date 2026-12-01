@@ -1,86 +1,165 @@
-# 数据库变更管理（现状 + 迁移到 Flyway 的方案）
+# 数据库变更管理（Flyway 已接入）
 
-> 更新时间：2026-11-30
+> 更新时间：2026-12-01
 
 ## 一、现状
 
 | 项 | 现状 |
 |---|---|
-| 建库 | `docker/init/mysql/lilishop.sql`（189 张表 + 种子数据，导入约 40 秒） |
-| 增量变更 | 手工 SQL 补丁，按 README「增量补丁顺序」逐个人工执行（`backend/DB/*.sql`） |
-| 版本记录 | **没有**。库里没有 `schema_version` 之类的表，靠文档表格 + 人记 |
-| 迁移工具 | 无（pom 里没有 Flyway / Liquibase） |
+| 建库（全量） | `docker/init/mysql/lilishop.sql`（189 张表 + 种子数据，容器首次初始化自动执行） |
+| 增量变更 | **Flyway 迁移**，`manager-api` 启动时自动执行 |
+| 迁移目录 | `backend/framework/src/main/resources/db/migration/` |
+| 版本记录 | 库里的 `flyway_schema_history` 表 |
+| 执行者 | **只有 `manager-api`**；`buyer-api` / `im-api` 显式 `spring.flyway.enabled=false` |
 
-### 这套机制的问题
-
-1. **靠人记顺序**：README 里已有 11 个补丁文件，新人搭环境要照着表逐个跑，漏一个就是隐性 bug；
-2. **幂等靠自觉**：有的补丁写成幂等（`INSERT ... ON DUPLICATE`），有的直接 `ALTER TABLE`，重复执行会报错；
-3. **多服务竞争**：4 个 API 共用同一个库，谁先启动谁执行？现在没有答案，全靠「人工先跑 SQL」；
-4. **CI 覆盖不到**：schema 变更加不进 CI，只能人工验证（本轮补索引时，我是在临时库导入种子 SQL 才验证的）。
-
-## 二、本轮已做的（不引入工具的最小改进）
-
-1. 新增 `backend/DB/2026-11-30-index-hot-tables.sql`：13 个热表二级索引（分类/SKU/相册/收藏/文章/菜单/消息）；
-2. 同步写进 `docker/init/mysql/lilishop.sql` 末尾，**新装环境与本地库一致**；
-   （已用临时库 `lilishop_verify` 完整导入验证：189 张表 + 索引齐全，40 秒）
-3. README「增量补丁顺序」补第 11 项；
-4. 索引生效验证：`EXPLAIN` 显示 `Covering index lookup ... using idx_goods_sku_goods_id`。
-
-## 三、迁移到 Flyway 的方案（待执行）
-
-### 3.1 目录与命名
+### 两条路怎么分工
 
 ```
-backend/framework/src/main/resources/db/migration/
-  V1__baseline.sql          # 空文件；用于把「已有库」标记为已迁移
-  V2__index_hot_tables.sql  # 本轮索引（内容与 backend/DB/2026-11-30-index-hot-tables.sql 相同）
+全新环境：MySQL 容器启动
+            └→ docker/init/mysql/lilishop.sql + patches/*.sql   把结构建到最新
+         应用启动
+            └→ Flyway 发现库非空且无 schema_history → 记为 V1 基线 → 只跑 V2 及之后
+
+已有环境：应用启动
+            └→ 同上，只跑 V2 及之后
 ```
 
-- 版本号 `V<n>__<snake_case描述>.sql`；**已合入的迁移文件不再修改**，只追加新版本；
-- 补丁类脚本（含数据修复，如 `menu-kebab-*.sql`）改用 `R__`（repeatable）或单独 `data/` 目录，
-  避免每次改文件都要求版本递增。
+`V1__baseline.sql` 是空占位（只有一句 `SELECT 1`），代表「建库这步不归 Flyway 管」。
+`baseline-on-migrate: true` + `baseline-version: 1` 让存量库自动记成 V1，不重放历史脚本。
 
-### 3.2 关键配置
+## 二、已有迁移
 
-```yaml
-spring:
-  flyway:
-    enabled: true
-    locations: classpath:db/migration
-    baseline-on-migrate: true      # 已有库首次启动时建 schema_history 并标记 baseline
-    baseline-version: 1            # 与 V1 对齐
-    validate-on-migrate: true
-    # 4 个服务共用库：只让 manager-api 执行迁移，其它服务 validate only
+| 版本 | 文件 | 内容 |
+|---|---|---|
+| V1 | `V1__baseline.sql` | 基线占位，无实际 SQL |
+| V2 | `V2__index_hot_tables.sql` | 13 个热表二级索引（分类/SKU/相册/收藏/文章/菜单/消息） |
+| V3 | `V3__setting_defaults.sql` | 33 项 `li_setting` 默认值 |
+
+V2 对应原来的 `backend/DB/2026-11-30-index-hot-tables.sql`，V3 对应
+`backend/DB/init-setting-defaults.sql`；两份原文件保留，用于「不想起服务、只想手工补库」的场景。
+
+## 三、和当初方案（2026-11-30 版）的四点修正
+
+原方案见本文件的上一版，落地时改了四处，都是实测踩出来的：
+
+### 0. 依赖必须是 `spring-boot-starter-flyway`，不能只引 `flyway-core`
+
+这是最容易踩的坑，单独列在最前面：
+
+**Spring Boot 4 把自动配置从 `spring-boot-autoconfigure` 拆成了独立模块。**
+Flyway 的自动配置在 `org.springframework.boot:spring-boot-flyway` 里，
+只引 `org.flywaydb:flyway-core` 时——服务**照常启动、日志里一行 Flyway 都没有、迁移静默不执行**，
+不报错也不提示，非常难发现（本轮实测就卡在这里：第一次启动成功、库里却没有 `flyway_schema_history`）。
+
+正确写法（`framework/pom.xml`）：
+
+```xml
+<dependency>
+  <groupId>org.springframework.boot</groupId>
+  <artifactId>spring-boot-starter-flyway</artifactId>   <!-- 含自动配置 + flyway-core -->
+</dependency>
+<dependency>
+  <groupId>org.flywaydb</groupId>
+  <artifactId>flyway-mysql</artifactId>                 <!-- MySQL 方言，不引会报 Unsupported Database -->
+</dependency>
 ```
 
-**只让一个服务执行迁移**是关键：4 个 API 同时启动时，Flyway 会抢锁（MySQL 上靠
-`schema_history` 的 `SELECT ... FOR UPDATE`），虽然自带锁，但把执行者限定为 `manager-api`
-（运维统一入口）最稳；其它服务设 `spring.flyway.enabled=false`，避免启动顺序问题。
+顺便记一笔：Spring Boot 4 的同类拆分还有 `spring-boot-jdbc`、`spring-boot-webmvc` 等，
+以后加任何「自带自动配置」的中间件，都要找对应的 `spring-boot-starter-*`。
 
-### 3.3 落地步骤（建议一次做完）
+### 1. V2 必须幂等，不能照抄原补丁
 
-1. `framework/pom.xml` 加 `flyway-core` + `flyway-mysql`（Spring Boot 4 管理版本）；
-2. 建 `db/migration/V1__baseline.sql`（空）与 `V2__index_hot_tables.sql`；
-3. `backend/config/application.yml` 加上述配置，`manager-api` 单独 `enabled: true`，
-   buyer/im 显式 `enabled: false`；
-4. 本地验证：现有库启动 manager-api → 确认 `schema_history` 出现 V1/V2 记录、索引已建；
-5. **新库验证**：空库启动 → Flyway 从头建表？目前没有「建表脚本」的 Flyway 版本，
-   所以新库仍然先导入 `lilishop.sql` 再让 Flyway 只做增量（这一步要写进 README 的建库流程）；
-6. CI 增加一步：用 `lilishop_verify` 临时库 + `flyway migrate` 验证迁移脚本能干净执行。
+原方案写的是「`V2__index_hot_tables.sql` 内容与 `backend/DB/2026-11-30-index-hot-tables.sql` 相同」。
+但那个脚本自带说明是**「一次执行」设计，重复执行会报 Duplicate key name**。
 
-> 第 5 步意味着**短期内 Flyway 只接管「增量」**，不接管「初始建库」。彻底方案是把
-> `lilishop.sql` 的 DDL 拆成 V1（结构）+ V2（种子数据），但那是一次大改，需要单独排期。
+而本仓库的开发库里 **13 个索引已经全建过了**（手工跑过那份脚本）。如果 V2 照抄，
+存量库首次启动 `manager-api` 就会在 `ADD INDEX` 上失败，整个服务起不来。
 
-### 3.4 为什么不现在就上
+所以 V2 改成了 `information_schema` 查重 + 动态 SQL 的写法：
 
-- 迁移工具会改变 4 个服务的启动语义（启动时可能执行 DDL），需要发布会/回滚方案配合；
-- 现有 11 个补丁脚本里有数据修复类（菜单 kebab 重命名），要不要纳入 Flyway 需要有人拍板；
-- 更重要的是：**先把索引这类「纯增量」用当前机制落地**（本轮已做），再迁移工具，风险最小。
+```sql
+DROP PROCEDURE IF EXISTS `lili_flyway_add_index`;
+CREATE PROCEDURE ... IF NOT EXISTS (SELECT 1 FROM information_schema.statistics ...) THEN 建索引
+CALL lili_flyway_add_index('li_category', 'idx_category_parent_id', '`parent_id`');
+DROP PROCEDURE IF EXISTS `lili_flyway_add_index`;
+```
 
-## 四、临时约定（Flyway 上线前）
+临时存储过程在迁移末尾删掉，库里不留对象。
 
-1. 新增 schema 变更：写 `backend/DB/YYYY-MM-DD-<内容>.sql`，**必须幂等**（`CREATE TABLE IF NOT EXISTS`、
-   `INSERT ... ON DUPLICATE KEY`、索引先查 `information_schema`）；
-2. 同步更新 `docker/init/mysql/lilishop.sql`，否则新装环境与老库不一致；
-3. 在 README「增量补丁顺序」里追加一行（顺序号 + 文件名 + 一句话说明）；
-4. 改完用临时库导入验证一次（`lilishop_verify`），不要只在开发库上试。
+**实测**：在索引已全部存在的 `lilishop` 库上连跑 **3 次**，都成功、目标索引 13/13、无残留存储过程。
+
+### 2. `baseline-version` 用 1，不用日期
+
+原方案给的是 `baseline-version: 1`，我中途试过用日期（`20261128`，即最后一个 docker 补丁的日期），
+但那样 `V1/V2/V3` 的版本号体系（整数递增）和 baseline 就对不上了。
+最终统一成整数：baseline=1，之后 V2、V3……
+
+### 3. 配置放 `manager-api` 的 jar 里，不放 `backend/config/`
+
+原方案写「`backend/config/application.yml` 加上述配置」。
+
+但 `backend/config/` 是 Spring Boot 的**外部配置目录**，只在工作目录是 `backend/` 时才被加载，
+而且它是可选的——部署环境不一定带这个目录。配置放那里的话，一旦目录缺失，
+`manager-api` 会退回 Flyway 默认值（`baseline-on-migrate=false`），
+在已有库上直接报「found non-empty schema but no schema history table」启动失败。
+
+所以完整配置写在 `manager-api/src/main/resources/application.yml`（打进 jar，一定存在）。
+
+## 三点五、落地验证（2026-12-02，本机 MySQL 9.7）
+
+不是「配好了就算」，是真起服务跑过的：
+
+| 步骤 | 结果 |
+|---|---|
+| 起 `manager-api`（dev profile，连本机 `lilishop`） | 首次：`Successfully baselined schema with version: 1` → `Migrating to "2 - index hot tables"` → `Migrating to "3 - setting defaults"` → `Successfully applied 2 migrations, now at version v3` → 应用启动成功（27 s） |
+| `flyway_schema_history` 内容 | `1 / 1 / BASELINE / success=1`，`2 / 2 / SQL / success=1`，`3 / 3 / SQL / success=1` |
+| 迁移效果 | 13 个目标索引 `13/13`，`li_setting` 40 行，临时存储过程残留 `0` |
+| 二次启动 | `Current version of schema: 3` → `Schema is up to date. No migration necessary.` → 启动成功 |
+| 单跑 SQL 幂等性 | V2 连跑 3 次、V3 连跑 2 次，均成功且无副作用（在索引/设置本就齐全的库上） |
+
+已知的无害告警（写进 V2 文件注释里了）：
+
+```
+DB: PROCEDURE lilishop.lili_flyway_add_index does not exist (SQL State: 42000 - Error Code: 1305)
+```
+
+这是 MySQL 对 `DROP PROCEDURE IF EXISTS`（过程本就不存在）的正常告警，不是失败。
+
+另外 Flyway 11 会提示 `Using MySQL 9.7 which is newer than the version Flyway has been verified with`
+——也只是提示，迁移本身正常。
+
+## 四、新增一次 schema 变更怎么做
+
+1. 在 `backend/framework/src/main/resources/db/migration/` 新建 `V<下一个整数>__<snake_case 描述>.sql`；
+2. **已合入的迁移文件不再修改**（`validate-on-migrate: true` 会校验校验和，改了启动就失败）；
+3. 迁移必须对「表/列/索引已存在」和「不存在」两种状态都安全——
+   因为存量库可能已手工执行过等价 SQL；
+4. 启动一次 `manager-api`，确认 `flyway_schema_history` 里出现该版本且 `success=1`；
+5. 如果这次变更也影响「全新环境」，同步追加到 `docker/init/mysql/patches/`（带日期前缀），
+   否则新装环境的库结构和老库会不一致。
+
+### 常用校验 SQL
+
+```sql
+-- 迁移历史
+SELECT installed_rank, version, description, success, installed_on
+FROM flyway_schema_history ORDER BY installed_rank;
+
+-- 找「成功但没记录」的异常
+SELECT * FROM flyway_schema_history WHERE success = 0;
+```
+
+## 五、没做的部分（有意为之）
+
+| 事项 | 为什么不做 |
+|---|---|
+| 把 `lilishop.sql` 拆成 V1（结构）+ 种子数据 | 8691 KB / 189 张表，拆完要全量回归；当前方案下新库照样能用 |
+| 把 25 个 docker 补丁搬进 Flyway | 它们跑在**建表之前**（`999_apply_patches.sh` 按文件名排序先于 `lilishop.sql`），必须兼容「表不存在」；搬进 Flyway（跑在表建好之后）会丢掉这层兼容性验证 |
+| 把菜单 kebab 那 7 个数据修复搬进来 | 同一批补丁已在 docker 侧覆盖新库；存量库要么已手工跑过、要么业务上已不需要 |
+| CI 里跑 `flyway migrate` | 需要临时库 + 导入 8.7 MB 基线，耗时约 40 秒；先让本地/开发环境跑稳，再排期加 |
+
+## 六、临时约定（Flyway 之外的手工脚本）
+
+1. 一次性修库脚本仍可放 `backend/DB/YYYY-MM-DD-<内容>.sql`，**必须幂等**；
+2. 不要再用这类脚本改结构——结构变更走 Flyway 迁移；
+3. 数据修复类脚本（如菜单 kebab）可以继续手工执行，执行完在 README 的补丁表里标状态。

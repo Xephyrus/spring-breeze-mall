@@ -188,19 +188,24 @@ mysql -u root -p lilishop < docker/init/mysql/lilishop.sql   # 约 8 MB
 
 ### 增量补丁顺序
 
-| 顺序 | 文件 | 说明 |
-|---:|---|---|
-| 1 | `docker/init/mysql/lilishop.sql` | 基础库 |
-| 2 | `docker/init/mysql/patches/*.sql` | 历史补丁（按文件名日期顺序） |
-| 3 | `backend/DB/init-setting-defaults.sql` | 补齐 37 项默认设置（幂等） |
-| 4 | `backend/DB/menu-kebab-routes.sql` | 菜单 `front_route` 与前端文件名对齐（幂等） |
-| 5 | `backend/DB/menu-kebab-names.sql` | 菜单 `name` / `path` 统一 kebab（幂等） |
-| 6 | `backend/DB/menu-kebab-front-route.sql` | `Main` → `main` 等收尾（幂等） |
-| 7 | `backend/DB/store-menu-kebab-front-route.sql` | **商家端**菜单 `front_route` 对齐（幂等） |
-| 8 | `backend/DB/store-menu-kebab-names.sql` | **商家端**菜单 `name` 统一 kebab（幂等） |
-| 9 | `backend/DB/store-menu-kebab-paths.sql` | **商家端**菜单 `path`（URL）统一 kebab（幂等） |
-| 10 | `backend/DB/store-menu-orphan-cleanup.sql` | 清理商家端孤儿菜单（父节点已不存在的行，软删除） |
-| 11 | `backend/DB/2026-11-30-index-hot-tables.sql` | 热表二级索引（分类/SKU/相册/收藏/文章/菜单/消息） |
+> **2026-12-01 起，结构变更改由 Flyway 接管。**
+> `V2__index_hot_tables` 与 `V3__setting_defaults` 已把下表第 3、11 项收进迁移，
+> `manager-api` 启动时会自动补跑；**新环境不需要再手工执行它们**。
+> 下表保留作为「老库 / 手工修复」的参考路径。
+
+| 顺序 | 文件 | 说明 | 现状 |
+|---:|---|---|---|
+| 1 | `docker/init/mysql/lilishop.sql` | 基础库 | 仍需手工导入 |
+| 2 | `docker/init/mysql/patches/*.sql` | 历史补丁（按文件名日期顺序） | 容器首次初始化时自动执行 |
+| 3 | ~~`backend/DB/init-setting-defaults.sql`~~ | 补齐 33 项默认设置（幂等） | ✅ 已并入 Flyway `V3__setting_defaults` |
+| 4 | `backend/DB/menu-kebab-routes.sql` | 菜单 `front_route` 与前端文件名对齐（幂等） | 手工 |
+| 5 | `backend/DB/menu-kebab-names.sql` | 菜单 `name` / `path` 统一 kebab（幂等） | 手工 |
+| 6 | `backend/DB/menu-kebab-front-route.sql` | `Main` → `main` 等收尾（幂等） | 手工 |
+| 7 | `backend/DB/store-menu-kebab-front-route.sql` | **商家端**菜单 `front_route` 对齐（幂等） | 手工 |
+| 8 | `backend/DB/store-menu-kebab-names.sql` | **商家端**菜单 `name` 统一 kebab（幂等） | 手工 |
+| 9 | `backend/DB/store-menu-kebab-paths.sql` | **商家端**菜单 `path`（URL）统一 kebab（幂等） | 手工 |
+| 10 | `backend/DB/store-menu-orphan-cleanup.sql` | 清理商家端孤儿菜单（父节点已不存在的行，软删除） | 手工 |
+| 11 | ~~`backend/DB/2026-11-30-index-hot-tables.sql`~~ | 热表二级索引（分类/SKU/相册/收藏/文章/菜单/消息） | ✅ 已并入 Flyway `V2__index_hot_tables` |
 
 > 第 4–6 个补丁对应 **平台端（manager）**，第 7–9 个对应 **商家端（seller）**，
 > 都 **必须执行**，否则菜单点进去是空白页（前端文件已统一 kebab-case，

@@ -52,6 +52,10 @@ spring:
     driver-class-name: com.mysql.cj.jdbc.Driver
     type: com.alibaba.druid.pool.DruidDataSource
 
+  # 测试不跑迁移（同 manager-api 测试配置）。
+  flyway:
+    enabled: false
+
 # 忽略鉴权url
 ignored:
   urls:

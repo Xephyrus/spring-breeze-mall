@@ -56,6 +56,10 @@ spring:
     driver-class-name: com.mysql.cj.jdbc.Driver
     type: com.alibaba.druid.pool.DruidDataSource
 
+  # 测试不跑迁移：单元/集成测试不该依赖真实库的迁移状态，也避免连不上库时整片失败。
+  flyway:
+    enabled: false
+
 # 忽略鉴权url
 ignored:
   urls:

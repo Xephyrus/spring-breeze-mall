@@ -261,13 +261,16 @@ MySQL 8.4+ 已移除 `mysql_native_password`，连接串不要带 `useSSL=false&
 
 ### 9.7 启动正常但某些功能报「服务器繁忙」/ 空指针
 
-多为**设置项缺失**（`li_setting` 没有对应 key）。执行一次默认值补齐脚本（幂等）：
+多为**设置项缺失**（`li_setting` 没有对应 key）。
+
+补默认值的脚本已并入 Flyway 迁移 `V3__setting_defaults`，**正常启动 `manager-api` 就会自动补**。
+只有在不想启动服务、只想手工修库时才需要直接跑 SQL：
 
 ```bash
 mysql -u root -p lilishop < DB/init-setting-defaults.sql
 ```
 
-审计与修复背景见 [`SETTING-NPE-AUDIT.md`](SETTING-NPE-AUDIT.md)。
+审计与修复背景见 [`SETTING-NPE-AUDIT.md`](SETTING-NPE-AUDIT.md)，迁移现状见 [`DB/MIGRATIONS.md`](DB/MIGRATIONS.md)。
 
 ### 9.8 菜单点进去是空白页
 
