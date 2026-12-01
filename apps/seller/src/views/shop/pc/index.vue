@@ -475,7 +475,7 @@ import ossManage from '@/views/sys/oss-manage/oss-manage.vue';
 
 import { useRoute, useRouter } from 'vue-router';
 
-import Draggable from 'vuedraggable';
+import Draggable from '@/types/draggable';
 
 import {
 

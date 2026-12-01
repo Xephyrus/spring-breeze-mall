@@ -15,9 +15,10 @@
             :item-key="getModelKey"
             :clone="cloneModel"
             :move="handleMove"
-            :group="{ name: 'model', pull: 'clone', put: false, animation: 150 }"
+            :group="{ name: 'model', pull: 'clone', put: false }"
             :sort="false"
             ghost-class="ghost"
+            :animation="150"
           >
             <template #item="{ element: model }">
               <li class="model-item">
@@ -127,7 +128,7 @@ import {
   Hide,
 } from "@element-plus/icons-vue";
 import templates from "./template/index";
-import Draggable from "vuedraggable";
+import Draggable from "@/types/draggable";
 import { modelData } from "@/constants/decorate-wap";
 import decorate from "./decorate.vue";
 import PanelPageSetting from "./config-panel/panel-page-setting.vue";

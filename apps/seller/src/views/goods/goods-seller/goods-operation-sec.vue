@@ -652,7 +652,7 @@ import { useRoute, useRouter } from "vue-router";
 import * as API_GOODS from "@/api/goods";
 import * as API_Shop from "@/api/shops";
 import { Camera, Delete, InfoFilled, Loading, Plus, Refresh, VideoPlay, ZoomIn } from "@element-plus/icons-vue";
-import vuedraggable from "vuedraggable";
+import vuedraggable from "@/types/draggable";
 import editor from "@/views/lili-components/editor/index.vue";
 
 import { uploadFile } from "@/libs/axios";
@@ -1074,7 +1074,8 @@ function defaultSkuQuantity() {
 function openAppointmentCapacity(row: Record<string, unknown>): void {
   appointmentPanel.value?.openSkuCapacityDialog(row);
 }
-function draggableItemKey(item: unknown): unknown {
+// 画廊项就是图片地址字符串，直接拿它当拖拽的 item-key
+function draggableItemKey(item: string): string {
   return item;
 }
 // 选择图片modal

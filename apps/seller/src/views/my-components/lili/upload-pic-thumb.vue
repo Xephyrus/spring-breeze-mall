@@ -86,7 +86,7 @@ import { computed, nextTick, onMounted, ref, watch } from "vue";
 import { Camera, Delete, View } from "@element-plus/icons-vue";
 import { getStore } from "@spring-breeze/shared";
 import { Message } from "@/utils/message";
-import vuedraggable from "vuedraggable";
+import vuedraggable from "@/types/draggable";
 import ossManage from "@/views/sys/oss-manage/oss-manage.vue";
 
 import { STORAGE_KEYS } from "@/constants/storage-keys";
