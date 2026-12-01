@@ -25,7 +25,7 @@
               :disabled-date="disabledDate"
               start-placeholder="开始时间"
               end-placeholder="结束时间"
-              @change="handleChangeTime"
+              @update:model-value="handleChangeTime"
             />
             <div class="tips">
               直播开播时间需要在当前时间的10分钟后并且,开始时间不能在6个月后,直播计划结束时间（开播时间和结束时间间隔不得短于30分钟，不得超过24小时）
@@ -117,7 +117,7 @@
     </el-dialog>
 
     <el-dialog v-model="liveGoodsVisible" width="800px">
-      <liveGoods reviewed @selectedGoods="callBackData" />
+      <liveGoods />
     </el-dialog>
   </div>
 </template>
@@ -126,7 +126,7 @@
 import { onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import uploadPicThumb from "@/views/my-components/lili/upload-pic-thumb.vue";
-import { addLive, addLiveGoods, editLive, getLiveInfo, delRoomLiveGoods } from "@/api/promotion";
+import { addLive, editLive, getLiveInfo, delRoomLiveGoods } from "@/api/promotion";
 import liveGoods from "./live-goods.vue";
 import { Message } from "@/utils/message";
 import { getStore } from "@spring-breeze/shared";
@@ -262,21 +262,6 @@ function onMove(code: string | number, dir: number): void {
       return true;
     }
     return false;
-  });
-}
-
-function callBackData(way: LiveGoodsRow): void {
-  liveGoodsVisible.value = false;
-  spinShow.value = true;
-  addLiveGoods({
-    roomId: route.query.id as string,
-    liveGoodsId: way.liveGoodsId,
-    goodsId: way.goodsId,
-  }).then((res) => {
-    if (res.success) {
-      liveData.value.push(way);
-    }
-    spinShow.value = false;
   });
 }
 

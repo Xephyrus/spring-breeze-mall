@@ -35,7 +35,7 @@
             end-placeholder="结束时间"
             placeholder="选择起始时间"
             style="width: 240px"
-            @change="selectDateRange"
+            @update:model-value="selectDateRange"
           />
         </el-form-item>
         <el-form-item>
