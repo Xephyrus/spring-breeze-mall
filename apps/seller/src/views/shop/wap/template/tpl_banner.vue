@@ -55,7 +55,6 @@
   </div>
 </template>
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { ref, computed, watch, onBeforeUnmount } from "vue";
 
 defineOptions({ title: "导航栏" });
@@ -64,7 +63,7 @@ const props = defineProps(["res"]);
 const current = ref(0);
 const previewWidth = ref(0);
 const cardPreview = ref(null);
-let timer = null;
+let timer: ReturnType<typeof setInterval> | null = null;
 
 // 配置过样式字段才启用自定义样式/指示器，老数据保持原样
 const customIndicator = computed(
@@ -88,7 +87,7 @@ const wrapperStyle = computed(() => {
       ? res.bgColor1
       : `linear-gradient(180deg, ${res.bgColor1}, ${res.bgColor2})`;
   // 画布 375px ≈ 750rpx，预览按一半像素呈现
-  const px = (v) => `${(Number(v) || 0) / 2}px`;
+  const px = (v?: number | string | null): string => `${(Number(v) || 0) / 2}px`;
   return {
     padding: `${px(res.paddingTop)} ${px(res.paddingX)} ${px(res.paddingBottom)}`,
     background: bg,
@@ -102,13 +101,14 @@ const boxStyle = computed(() => {
   return { borderRadius: `${(Number(res.imgRadius) || 0) / 2}px` };
 });
 
-function onChange(index) {
+function onChange(index: number): void {
   current.value = index;
 }
 
-function measure() {
-  if (cardPreview.value) {
-    previewWidth.value = cardPreview.value.offsetWidth;
+function measure(): void {
+  const el = cardPreview.value as HTMLElement | null;
+  if (el) {
+    previewWidth.value = el.offsetWidth;
   }
 }
 

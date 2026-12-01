@@ -91,7 +91,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { computed, onMounted, ref } from "vue";
 import { onBeforeRouteLeave, useRoute } from "vue-router";
 import * as API_Shop from "@/api/shops";
@@ -107,8 +106,31 @@ const route = useRoute();
 
 const searchFormRef = ref(null);
 
+/** 账单行 */
+interface BillRow {
+  id?: string | number;
+  billSn?: string;
+  billStatus?: string;
+  storeName?: string;
+  billPrice?: number | string;
+  createTime?: string;
+  [key: string]: unknown;
+}
+
+/** 账单查询表单 */
+interface BillQuery {
+  pageNumber: number;
+  pageSize: number;
+  sort: string;
+  order: string;
+  startDate: string | Date;
+  endDate: string | Date;
+  billStatus?: string;
+  [key: string]: unknown;
+}
+
 const loading = ref(true);
-const searchForm = ref({
+const searchForm = ref<BillQuery>({
   pageNumber: 1,
   pageSize: 10,
   sort: "createTime",
@@ -116,7 +138,7 @@ const searchForm = ref({
   startDate: "",
   endDate: "",
 });
-const data = ref([]);
+const data = ref<BillRow[]>([]);
 const total = ref(0);
 const currentStatus = ref("ALL");
 
@@ -129,12 +151,13 @@ const billStatusTabs = computed(() => {
   ];
 });
 
-function onStatusTabClick(tab) {
-  billStatusClick(tab.paneName);
+function onStatusTabClick(tab: { paneName?: string | number }): void {
+  billStatusClick(String(tab.paneName ?? "ALL"));
 }
-function billStatusClick(name) {
-  if (name === "ALL" || name === "" || name === undefined || name === null) {
-    delete searchForm.value.billStatus;
+
+function billStatusClick(name?: string | null): void {
+  if (name === "ALL" || !name) {
+    searchForm.value.billStatus = undefined;
     currentStatus.value = "ALL";
   } else {
     searchForm.value.billStatus = name;
@@ -143,22 +166,22 @@ function billStatusClick(name) {
   searchForm.value.pageNumber = 1;
   getDataList();
 }
-function init() {
+function init(): void {
   getDataList();
 }
-function changePage() {
+function changePage(): void {
   getDataList();
 }
-function changePageSize() {
+function changePageSize(): void {
   searchForm.value.pageNumber = 1;
   getDataList();
 }
-function handleSearch() {
+function handleSearch(): void {
   searchForm.value.pageNumber = 1;
   searchForm.value.pageSize = 10;
   getDataList();
 }
-function handleReset() {
+function handleReset(): void {
   const { billStatus } = searchForm.value;
   searchForm.value = {
     pageNumber: 1,
@@ -173,23 +196,26 @@ function handleReset() {
   }
   getDataList();
 }
-function getDataList() {
+function getDataList(): void {
   loading.value = true;
   API_Shop.getBillPage(searchForm.value).then((res) => {
     loading.value = false;
     if (res.success) {
-      data.value = res.result.records;
-      total.value = res.result.total;
+      const page = res.result as unknown as
+        | { records?: BillRow[]; total?: number }
+        | undefined;
+      data.value = page?.records ?? [];
+      total.value = page?.total ?? 0;
     }
   });
 }
-function detail(v) {
+function detail(v: BillRow): void {
   customRouterPush({
     name: "bill-detail",
-    query: { id: v.id },
+    query: { id: String(v.id ?? "") },
   });
 }
-function handleExport() {
+function handleExport(): void {
   const params = { ...searchForm.value };
   API_Finance.exportBillList(params).then((blob) => {
     downloadBlob(blob, "结算单列表.xlsx");
@@ -197,7 +223,8 @@ function handleExport() {
 }
 
 onMounted(() => {
-  const billStatus = route.query.billStatus;
+  const raw = route.query.billStatus;
+  const billStatus = Array.isArray(raw) ? String(raw[0] ?? "") : String(raw ?? "");
   if (billStatus) {
     currentStatus.value = billStatus;
     searchForm.value.billStatus = billStatus;

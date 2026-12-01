@@ -55,7 +55,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { ref, computed, onMounted, onUnmounted } from 'vue';
 
 const props = defineProps({
@@ -99,7 +98,7 @@ const noticeList = computed(() => {
 });
 
 const currentIndex = ref(0);
-let timer = null;
+let timer: ReturnType<typeof setInterval> | null = null;
 
 function startTimer() {
   if (timer) clearInterval(timer);
@@ -124,7 +123,7 @@ onUnmounted(() => {
   stopTimer();
 });
 
-function getTagClass(tag) {
+function getTagClass(tag?: string | null): string {
   if (tag === '活动') return 'tag-promo';
   if (tag === '通知') return 'tag-notice';
   if (tag === '热议') return 'tag-hot';

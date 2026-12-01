@@ -58,7 +58,7 @@
 
       <div class="goods-list-preview" v-if="options.goods?.length">
         <div v-for="(g, idx) in options.goods" :key="g.id || idx" class="goods-item-row">
-          <span class="idx-tag">{{ idx === 0 ? '精选' : idx + 1 }}</span>
+          <span class="idx-tag">{{ idx === 0 ? '精选' : Number(idx) + 1 }}</span>
           <img :src="g.thumbnail || defaultThumb" class="g-thumb" alt="" />
           <div class="g-info">
             <span class="g-name" :title="g.goodsName">{{ g.goodsName }}</span>
@@ -99,26 +99,44 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { ref, inject } from 'vue';
 import GoodsDialog from '@/views/lili-dialog/goods-dialog.vue';
 import { Delete } from '@element-plus/icons-vue';
 
-const props = defineProps({
-  component: {
-    type: Object,
-    default: () => ({})
-  },
-  options: {
-    type: Object,
-    default: () => ({})
-  }
-});
+/** 推荐流商品行 */
+interface FeedGoods {
+  id?: string | number;
+  goodsName?: string;
+  price?: string | number;
+  originalPrice?: string | number;
+  thumbnail?: string;
+  [key: string]: unknown;
+}
+
+/** 推荐流配置 */
+interface FeedOptions {
+  title?: string;
+  subtitle?: string;
+  layoutStyle?: string;
+  backgroundColor?: string;
+  pageSize?: number;
+  maxPages?: number;
+  goods?: FeedGoods[];
+  [key: string]: unknown;
+}
+
+const props = defineProps<{
+  component?: Record<string, unknown>;
+  options: FeedOptions;
+}>();
 
 const defaultThumb = 'https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_1.png';
 const showModal = ref(false);
-const openGoodsPicker = inject('openGoodsPicker', null);
-const tempSelectedGoods = ref([]);
+const openGoodsPicker = inject<((callback: (goods: FeedGoods[]) => void, selected?: FeedGoods[]) => void) | null>(
+  'openGoodsPicker',
+  null,
+);
+const tempSelectedGoods = ref<FeedGoods[]>([]);
 
 if (!props.options.title) props.options.title = '猜你喜欢';
 if (!props.options.subtitle) props.options.subtitle = '真实推荐商品流';
@@ -139,31 +157,31 @@ if (!props.options.goods) {
   ];
 }
 
-function handleOpenGoodsPicker() {
+function handleOpenGoodsPicker(): void {
   if (typeof openGoodsPicker === 'function') {
-    openGoodsPicker((selectedGoods) => {
+    openGoodsPicker((selectedGoods: FeedGoods[]) => {
       applySelectedGoods(selectedGoods);
-    }, props.options.goods || []);
+    }, props.options.goods ?? []);
   } else {
     tempSelectedGoods.value = Array.isArray(props.options.goods) ? [...props.options.goods] : [];
     showModal.value = true;
   }
 }
 
-function confirmGoodsSelected() {
+function confirmGoodsSelected(): void {
   applySelectedGoods(tempSelectedGoods.value);
   showModal.value = false;
 }
 
-function applySelectedGoods(selectedGoods) {
+function applySelectedGoods(selectedGoods?: FeedGoods[] | null): void {
   if (Array.isArray(selectedGoods)) {
-    props.options.goods = selectedGoods.map(g => ({
-      id: g.id || g.skuId || g.goodsId,
-      goodsId: g.goodsId,
-      goodsName: g.goodsName || g.name,
-      price: g.price,
-      originalPrice: g.originalPrice || g.price,
-      thumbnail: g.thumbnail || g.pic || defaultThumb
+    props.options.goods = selectedGoods.map((g) => ({
+      id: (g.id ?? g.skuId ?? g.goodsId) as string | number | undefined,
+      goodsId: g.goodsId as string | number | undefined,
+      goodsName: String(g.goodsName ?? g.name ?? ""),
+      price: g.price as string | number | undefined,
+      originalPrice: (g.originalPrice ?? g.price) as string | number | undefined,
+      thumbnail: String(g.thumbnail ?? g.pic ?? defaultThumb),
     }));
   }
 }

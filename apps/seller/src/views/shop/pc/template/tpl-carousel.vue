@@ -46,7 +46,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue';
 import { ArrowLeft, ArrowRight } from '@element-plus/icons-vue';
 
@@ -66,7 +65,7 @@ const props = defineProps({
 });
 
 const currentIdx = ref(0);
-let timer = null;
+let timer: ReturnType<typeof setInterval> | null = null;
 
 const isMini = computed(() => props.componentStyle?.widthRatio === '16.67%');
 const isCompact = computed(() => props.componentStyle?.widthRatio === '33.33%');

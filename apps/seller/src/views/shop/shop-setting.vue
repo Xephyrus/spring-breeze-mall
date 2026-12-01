@@ -42,12 +42,11 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { onMounted, ref } from "vue";
 import * as API_Shop from "@/api/shops";
 import { validateMobile } from "@spring-breeze/shared";
-import uploadPicThumb from "@/views/my-components/lili/upload-pic-thumb";
-import multipleMap from "@/views/my-components/map/multiple-map";
+import uploadPicThumb from "@/views/my-components/lili/upload-pic-thumb.vue";
+import multipleMap from "@/views/my-components/map/multiple-map.vue";
 import Cookies from "js-cookie";
 import util from "@/libs/util.js";
 import { Message } from "@/utils/message";
@@ -60,7 +59,25 @@ const type = ref("INFO");
 
 const storeName = ref(""); // 店铺名称
 
-const form = ref({
+/** 店铺信息表单 */
+interface ShopInfoForm {
+  storeName?: string;
+  storeLogo?: string;
+  storeAddressPath: string; // 店铺地址中文
+  storeCenter: string; // 经度 + 纬度
+  longitude: string; // 经度
+  latitude: string; // 纬度
+  storeAddressDetail: string; // 详细地址
+  storeAddressIdPath: string; // 地址
+  storeDesc: string; // 店铺描述
+  pageShow: boolean;
+  selfPickFlag: boolean;
+  [key: string]: unknown;
+}
+
+const form = ref<ShopInfoForm>({
+  storeName: "",
+  storeLogo: "",
   storeAddressPath: "", // 店铺地址中文
   storeCenter: "", // 经度 + 纬度
   longitude: "", // 经度
@@ -116,37 +133,65 @@ const formValidate = {
 };
 const submitLoading = ref(false);
 
-const formRef = ref(null);
-const mapRef = ref(null);
+/** Element Plus 表单实例 */
+interface FormInstanceLike {
+  validate: (callback: (valid: boolean) => void) => void;
+  resetFields?: () => void;
+}
+
+/** 行政区/地图选择器实例 */
+interface MapPickerInstance {
+  open: () => void;
+}
+
+/** 地址选择结果 */
+interface AddressPicked {
+  type: string;
+  data?: unknown;
+  [key: string]: unknown;
+}
+
+const formRef = ref<FormInstanceLike | null>(null);
+const mapRef = ref<MapPickerInstance | null>(null);
 
 // 回调地址
-function callbackAddress(val) {
+function callbackAddress(val: AddressPicked): void {
+  const list = (Array.isArray(val.data) ? val.data : []) as Array<{
+    name?: string;
+    id?: string | number;
+    center?: string;
+  }>;
+  const picked = (Array.isArray(val.data) ? {} : (val.data ?? {})) as {
+    addr?: string;
+    address?: string;
+    addrId?: string | number;
+    position?: { lng?: number; lat?: number };
+  };
   if (val.type === "select") {
-    const paths = val.data.map((item) => item.name).join(",");
-    const ids = val.data.map((item) => item.id).join(",");
+    const paths = list.map((item) => item.name ?? "").join(",");
+    const ids = list.map((item) => item.id ?? "").join(",");
 
     if (currentKey.value === "storeAddress") {
       form.value.storeAddressPath = paths;
       form.value.storeAddressIdPath = ids;
-      form.value.storeCenter = val.data[val.data.length - 1].center;
+      form.value.storeCenter = list[list.length - 1]?.center ?? "";
     }
   } else {
     if (
       currentKey.value === "storeAddress" ||
       currentKey.value === "storeAddressstoreAddress"
     ) {
-      form.value.storeAddressPath = val.data.addr;
-      form.value.storeAddressIdPath = val.data.addrId;
-      form.value.storeCenter =
-        val.data.position.lng + "," + val.data.position.lat;
+      form.value.storeAddressPath = String(picked.addr ?? "");
+      form.value.storeAddressIdPath = String(picked.addrId ?? "");
+      form.value.storeCenter = `${picked.position?.lng ?? ""},${picked.position?.lat ?? ""}`;
     }
   }
 }
 
 // 修改地址
-function handleChangeAddress(key) {
+function handleChangeAddress(key: string): void {
   currentKey.value = key;
-  mapRef.value.open();
+  mapRef.value?.open();
 }
 
 // 初始化数据
@@ -155,30 +200,36 @@ function init() {
 }
 
 // 获取店铺信息
-function getShopInfo() {
+function getShopInfo(): void {
   API_Shop.getShopInfo().then((res) => {
-    if (res.success) {
-      form.value = res.result;
-      storeName.value = res.result.storeName;
-      form.value.storeCenter = res.result.storeCenter;
-      Cookies.set(COOKIE_KEYS.userInfoSeller, JSON.stringify(util.pickSellerProfile(res.result)));
+    if (res.success && res.result) {
+      const detail = res.result as unknown as ShopInfoForm;
+      form.value = { ...form.value, ...detail };
+      storeName.value = String(detail.storeName ?? "");
+      form.value.storeCenter = String(detail.storeCenter ?? "");
+      Cookies.set(
+        COOKIE_KEYS.userInfoSeller,
+        JSON.stringify(util.pickSellerProfile(res.result as Partial<Record<string, unknown>>)),
+      );
     }
   });
 }
 
-function pageShow(val) {
-  form.value.pageShow = val;
+function pageShow(val: string | number | boolean): void {
+  form.value.pageShow = Boolean(val);
 }
 
-function changeSelfPickFlag(item) {
+function changeSelfPickFlag(item: string | number | boolean): void {
   if (item) {
-    form.value.selfPickFlag = item;
+    form.value.selfPickFlag = Boolean(item);
   }
 }
 
 // 提交保存
-function handleSubmit() {
-  formRef.value.validate((valid) => {
+function handleSubmit(): void {
+  const elForm = formRef.value;
+  if (!elForm) return;
+  elForm.validate((valid: boolean) => {
     if (valid) {
       submitLoading.value = true;
       API_Shop.saveShopInfo(form.value).then((res) => {

@@ -47,7 +47,7 @@
         </el-form-item>
         <el-form-item label="详细地址" prop="address">
           <span>{{ form.address || "暂无地址" }}</span>
-          <el-button style="margin-left: 10px" @click="$refs.map.open()">选择地址</el-button>
+          <el-button style="margin-left: 10px" @click="openMapPicker">选择地址</el-button>
         </el-form-item>
         <el-form-item label="联系电话" prop="mobile">
           <el-input v-model="form.mobile" clearable style="width: 90%" maxlength="11" />
@@ -63,16 +63,34 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { nextTick, onMounted, reactive, ref } from "vue";
 import * as API_Shop from "@/api/shops";
 import { validateMobile } from "@spring-breeze/shared";
 import { Message, Modal } from "@/utils/message";
-import multipleMap from "@/views/my-components/map/multiple-map";
+import multipleMap from "@/views/my-components/map/multiple-map.vue";
 
 defineOptions({ name: "shop-address" });
 
-const formRef = ref(null);
+/** Element Plus 表单实例 */
+interface FormInstanceLike {
+  validate: (callback: (valid: boolean) => void) => void;
+  resetFields?: () => void;
+}
+
+/** 行政区/地图选择器实例 */
+interface MapPickerInstance {
+  open: () => void;
+}
+
+/** 地址选择结果 */
+interface AddressPicked {
+  type: string;
+  data?: unknown;
+  [key: string]: unknown;
+}
+
+const formRef = ref<FormInstanceLike | null>(null);
+const mapRef = ref<MapPickerInstance | null>(null);
 
 const loading = ref(true);
 const modalType = ref(0);
@@ -82,11 +100,26 @@ const searchForm = reactive({
   pageNumber: 1,
   pageSize: 10,
 });
-const form = ref({
+/** 自提地址表单 */
+interface PickupAddressForm {
+  id?: string | number;
+  addressName: string;
+  center: string;
+  address: string;
+  mobile: string;
+  longitude?: string;
+  latitude?: string;
+  [key: string]: unknown;
+}
+
+const form = ref<PickupAddressForm>({
+  id: "",
   addressName: "",
   center: "",
   address: "",
   mobile: "",
+  longitude: "",
+  latitude: "",
 });
 const formValidate = {
   addressName: [{ required: true, message: "请输入地址名称", trigger: "blur" }],
@@ -99,42 +132,53 @@ const formValidate = {
   address: [{ required: true, message: " ", trigger: "blur" }],
 };
 const submitLoading = ref(false);
-const data = ref([]);
+const data = ref<Array<Record<string, unknown>>>([]);
 const total = ref(0);
 
-function init() {
+/** 打开地图选点弹窗 */
+function openMapPicker(): void {
+  mapRef.value?.open();
+}
+
+function init(): void {
   getDataList();
 }
-function changePage(v) {
+function changePage(v: number): void {
   searchForm.pageNumber = v;
   getDataList();
 }
-function changePageSize(v) {
+function changePageSize(v: number): void {
   searchForm.pageSize = v;
   getDataList();
 }
-function getAddress(val) {
+function getAddress(val: AddressPicked): void {
+  const data = val.data as
+    | Array<{ name?: string; center?: string }>
+    | { addr?: string; address?: string; position?: { lng?: number; lat?: number } };
   if (val.type === "select") {
-    const paths = val.data.map((item) => item.name).join(",");
-    form.value.address = paths;
-    form.value.center = val.data[val.data.length - 1].center;
+    const list = Array.isArray(data) ? data : [];
+    form.value.address = list.map((item) => item.name ?? "").join(",");
+    form.value.center = list[list.length - 1]?.center ?? "";
   } else {
-    form.value.address = val.data.addr;
-    form.value.address = val.data.address;
-    form.value.center = val.data.position.lng + "," + val.data.position.lat;
+    const picked = Array.isArray(data) ? {} : data;
+    form.value.address = picked.addr ?? picked.address ?? "";
+    form.value.center = `${picked.position?.lng ?? ""},${picked.position?.lat ?? ""}`;
   }
 }
-function getDataList() {
+function getDataList(): void {
   loading.value = true;
   API_Shop.getShopAddress(searchForm).then((res) => {
     loading.value = false;
     if (res.success) {
-      data.value = res.result.records;
-      total.value = res.result.total;
+      const page = res.result as unknown as
+        | { records?: Array<Record<string, unknown>>; total?: number }
+        | undefined;
+      data.value = (page?.records ?? []) as unknown as Array<Record<string, unknown>>;
+      total.value = page?.total ?? 0;
     }
   });
 }
-function resetForm() {
+function resetForm(): void {
   form.value = {
     addressName: "",
     center: "",
@@ -142,34 +186,36 @@ function resetForm() {
     mobile: "",
   };
 }
-function add() {
+function add(): void {
   modalType.value = 0;
   modalTitle.value = "添加自提地址";
   resetForm();
   modalVisible.value = true;
   nextTick(() => {
-    formRef.value?.resetFields();
+    formRef.value?.resetFields?.();
   });
 }
-function edit(v) {
+function edit(v: Record<string, unknown>): void {
   modalType.value = 1;
   modalVisible.value = true;
   modalTitle.value = "修改自提地址";
-  form.value.id = v.id;
-  form.value.address = v.address;
-  form.value.addressName = v.addressName;
-  form.value.mobile = v.mobile;
-  form.value.center = v.center;
-  form.value.longitude = v.center.split(",")[0];
-  form.value.latitude = v.center.split(",")[1];
+  form.value.id = (v.id ?? "") as string | number;
+  form.value.address = String(v.address ?? "");
+  form.value.addressName = String(v.addressName ?? "");
+  form.value.mobile = String(v.mobile ?? "");
+  form.value.center = String(v.center ?? "");
+  form.value.longitude = String(v.center ?? "").split(",")[0];
+  form.value.latitude = String(v.center ?? "").split(",")[1];
 }
-function handleSubmit() {
-  formRef.value.validate((valid) => {
+function handleSubmit(): void {
+  const elForm = formRef.value;
+  if (!elForm) return;
+  elForm.validate((valid: boolean) => {
     if (valid) {
       submitLoading.value = true;
       if (modalType.value === 0) {
         const params = { ...form.value };
-        delete params.id;
+        params.id = undefined;
         API_Shop.addShopAddress(params).then((res) => {
           submitLoading.value = false;
           if (res.success) {
@@ -179,7 +225,7 @@ function handleSubmit() {
           }
         });
       } else {
-        API_Shop.editShopAddress(form.value.id, form.value).then((res) => {
+        API_Shop.editShopAddress(form.value.id ?? "", form.value).then((res) => {
           submitLoading.value = false;
           if (res.success) {
             Message.success("修改成功");
@@ -191,13 +237,13 @@ function handleSubmit() {
     }
   });
 }
-function deleteSubmit(v) {
+function deleteSubmit(v: Record<string, unknown>): void {
   Modal.confirm({
     title: "确认删除",
     content: "确认删除自提地址么？",
     loading: true,
     onOk: () => {
-      API_Shop.deleteShopAddress(v.id).then((res) => {
+      API_Shop.deleteShopAddress(String(v.id ?? "")).then((res) => {
         Modal.remove();
         if (res.success) {
           Message.success("此自自提地址已删除");

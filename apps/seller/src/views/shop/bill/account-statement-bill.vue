@@ -88,7 +88,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { onMounted, ref } from "vue";
 import { onBeforeRouteLeave, useRouter } from "vue-router";
 import * as API_Shop from "@/api/shops";
@@ -99,8 +98,31 @@ defineOptions({ name: "account-statement-bill" });
 
 const router = useRouter();
 
+/** 账单行 */
+interface BillRow {
+  id?: string | number;
+  billSn?: string;
+  billStatus?: string;
+  storeName?: string;
+  billPrice?: number | string;
+  createTime?: string;
+  [key: string]: unknown;
+}
+
+/** 账单查询表单 */
+interface BillQuery {
+  pageNumber: number;
+  pageSize: number;
+  sort: string;
+  order: string;
+  startDate: string | Date;
+  endDate: string | Date;
+  billStatus?: string;
+  [key: string]: unknown;
+}
+
 const loading = ref(true);
-const searchForm = ref({
+const searchForm = ref<BillQuery>({
   pageNumber: 1,
   pageSize: 20,
   sort: "createTime",
@@ -108,7 +130,7 @@ const searchForm = ref({
   startDate: "",
   endDate: "",
 });
-const data = ref([]);
+const data = ref<BillRow[]>([]);
 const total = ref(0);
 
 // searchFormRef：模板 ref 改名避免与顶层变量互相覆盖
@@ -122,31 +144,40 @@ onBeforeRouteLeave((to, from) => {
   from.meta.keepAlive = false;
 });
 
-function billStatusText(v) {
-  const map = { OUT: "已出账", CHECK: "已对账", COMPLETE: "已付款" };
+function billStatusText(v?: string | null): string {
+  const map: Record<string, string> = { OUT: "已出账", CHECK: "已对账", COMPLETE: "已付款" };
+  if (!v) return "已付款";
   return map[v] || "已付款";
 }
-function billStatusTagType(v) {
-  const map = { OUT: "primary", CHECK: "warning", COMPLETE: "success" };
+
+function billStatusTagType(
+  v?: string | null,
+): "primary" | "success" | "warning" | "info" | "danger" {
+  const map: Record<string, "primary" | "success" | "warning" | "info" | "danger"> = {
+    OUT: "primary",
+    CHECK: "warning",
+    COMPLETE: "success",
+  };
+  if (!v) return "success";
   return map[v] || "success";
 }
-function init() {
+function init(): void {
   getDataList();
 }
-function changePage(v) {
+function changePage(v: number): void {
   searchForm.value.pageNumber = v;
   getDataList();
 }
-function changePageSize(v) {
+function changePageSize(v: number): void {
   searchForm.value.pageNumber = 1;
   searchForm.value.pageSize = v;
   getDataList();
 }
-function handleSearch() {
+function handleSearch(): void {
   searchForm.value.pageNumber = 1;
   getDataList();
 }
-function handleReset() {
+function handleReset(): void {
   searchForm.value = {
     pageNumber: 1,
     pageSize: 20,
@@ -157,21 +188,24 @@ function handleReset() {
   };
   getDataList();
 }
-function getDataList() {
+function getDataList(): void {
   loading.value = true;
   searchForm.value.billStatus = "OUT";
   API_Shop.getBillPage(searchForm.value).then((res) => {
     loading.value = false;
     if (res.success) {
-      data.value = res.result.records;
-      total.value = res.result.total;
+      const page = res.result as unknown as
+        | { records?: BillRow[]; total?: number }
+        | undefined;
+      data.value = page?.records ?? [];
+      total.value = page?.total ?? 0;
     }
   });
 }
-function detail(v) {
+function detail(v: BillRow): void {
   router.push({
     name: "bill-detail",
-    query: { id: v.id },
+    query: { id: String(v.id ?? "") },
   });
 }
 </script>

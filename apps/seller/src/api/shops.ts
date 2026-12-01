@@ -66,7 +66,7 @@ export const logisticsUnChecked = (id: string | number, params: Query) => {
   return deleteRequest<null>(`/other/logistics/${id}`, params)
 }
 // 获取商家自提点
-export const getShopAddress = (id: string | number, params: Query) => {
+export const getShopAddress = (params: Query) => {
   return getRequest<VoRow>(`/member/storeAddress`, params)
 }
 

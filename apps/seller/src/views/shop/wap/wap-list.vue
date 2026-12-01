@@ -1,7 +1,11 @@
 <template>
   <div class="search">
     <el-card shadow="never">
-      <el-tabs v-model="params.pageType" class="page-type-tabs" @tab-change="handleTabChange">
+      <el-tabs
+        v-model="params.pageType"
+        class="page-type-tabs"
+        @tab-change="(name: string | number) => handleTabChange(String(name))"
+      >
         <el-tab-pane
           v-for="typeItem in pageTypes"
           :key="typeItem.type"
@@ -59,7 +63,6 @@
   </div>
 </template>
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { computed, onMounted, reactive, ref } from "vue";
 import { useRouter } from "vue-router";
 import { Message, Modal } from "@/utils/message";
@@ -81,13 +84,13 @@ const params = reactive({
   pageClientType: "H5",
 });
 const total = ref(0);
-const list = ref([]);
+const list = ref<Array<Record<string, unknown>>>([]);
 
 onMounted(() => {
   init();
 });
 
-function handleTabChange(val) {
+function handleTabChange(val?: string): void {
   if (val === "ALERT") {
     router.push({
       path: "/floor-list/main",
@@ -103,16 +106,16 @@ function handleTabChange(val) {
     return;
   }
   params.pageNumber = 1;
-  params.pageType = val;
+  params.pageType = val ?? "";
   init();
 }
 
-function changePageNum(val) {
+function changePageNum(val: number): void {
   params.pageNumber = val;
   init();
 }
 
-function beforeRelease(row) {
+function beforeRelease(row: Record<string, unknown>): Promise<boolean> | boolean {
   if (row.pageShow) {
     Message.warning(
       total.value === 1
@@ -122,7 +125,7 @@ function beforeRelease(row) {
     return false;
   }
   return new Promise((resolve, reject) => {
-    API_Other.releasePageHome(row.id).then((res) => {
+    API_Other.releasePageHome(String(row.id ?? "")).then((res) => {
       if (res && res.success) {
         Message.success("发布成功");
         resolve(true);
@@ -141,15 +144,18 @@ function init() {
   API_Other.getHomeList(params).then((res) => {
     loading.value = false;
     if (!res.result) return false;
-    res.result.records.forEach((item) => {
+    const page = res.result as unknown as
+      | { records?: Array<Record<string, unknown>>; total?: number }
+      | undefined;
+    (page?.records ?? []).forEach((item) => {
       if (item.pageShow === "OPEN") {
         item.pageShow = true;
       } else {
         item.pageShow = false;
       }
     });
-    list.value = res.result.records;
-    total.value = res.result.total;
+    list.value = page?.records ?? [];
+    total.value = page?.total ?? 0;
   });
 }
 
@@ -161,13 +167,13 @@ const addHref = computed(
     }).href
 );
 
-function editHref(val) {
+function editHref(val: Record<string, unknown>): string {
   const { href } = router.resolve({
     path: "/floor-list/main",
     query: {
-      id: val.id,
-      name: val.name,
-      type: val.pageShow,
+      id: String(val.id ?? ""),
+      name: String(val.name ?? ""),
+      type: String(val.pageShow ?? ""),
       pagetype: params.pageType,
     },
   });
@@ -175,13 +181,13 @@ function editHref(val) {
 }
 
 
-function changePageSize(v) {
+function changePageSize(v: number): void {
   params.pageNumber = 1;
   params.pageSize = v;
   init();
 }
 
-function confirmDel(row) {
+function confirmDel(row: Record<string, unknown>): void {
   Modal.confirm({
     title: "提示",
     content: "删除此模板？",
@@ -189,9 +195,9 @@ function confirmDel(row) {
   });
 }
 
-function handleDel(val) {
+function handleDel(val: Record<string, unknown>): void {
   loading.value = true;
-  API_Other.removePageHome(val.id).then((res) => {
+  API_Other.removePageHome(String(val.id ?? "")).then((res) => {
     loading.value = false;
     if (res.result) {
       init();

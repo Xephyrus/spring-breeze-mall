@@ -35,7 +35,7 @@
           size="small"
           controls-position="right"
           class="num-input"
-          @update:model-value="val => onValueChange(dir.index, val)"
+          @update:model-value="(val: number | undefined) => onValueChange(dir.index, val ?? 0)"
         />
         <span class="unit">px</span>
       </div>
@@ -44,7 +44,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { ref, computed } from 'vue';
 import { Link, Paperclip } from '@element-plus/icons-vue';
 
@@ -117,7 +116,7 @@ function toggleLinked() {
   }
 }
 
-function onValueChange(index, val) {
+function onValueChange(index: number, val: number | string): void {
   const num = typeof val === 'number' && !isNaN(val) ? val : 0;
   let newArr;
   if (linked.value) {

@@ -94,10 +94,9 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { onMounted, ref } from "vue";
 import * as API_Shop from "@/api/shops";
-import multipleMap from "@/views/my-components/map/multiple-map";
+import multipleMap from "@/views/my-components/map/multiple-map.vue";
 import { regexp as RegExp } from "@spring-breeze/shared";
 import { Message } from "@/utils/message";
 
@@ -106,7 +105,22 @@ defineOptions({ name: "address-manage" });
 const currentKey = ref("");
 const submitLoading = ref(false);
 
-const form = ref({
+/** 发货/退货地址表单 */
+interface DeliverAddressForm {
+  salesConsignorName: string;
+  salesConsignorMobile: string;
+  salesConsignorAddressId: string;
+  salesConsignorAddressPath: string;
+  salesConsignorDetail: string;
+  salesConsigneeName: string;
+  salesConsigneeMobile: string;
+  salesConsigneeAddressId: string;
+  salesConsigneeAddressPath: string;
+  salesConsigneeDetail: string;
+  [key: string]: unknown;
+}
+
+const form = ref<DeliverAddressForm>({
   salesConsignorName: "",
   salesConsignorMobile: "",
   salesConsignorAddressId: "",
@@ -150,17 +164,41 @@ const formRules = {
   ],
 };
 
-const formRef = ref(null);
-const mapRef = ref(null);
+/** Element Plus 表单实例 */
+interface FormInstanceLike {
+  validate: (callback: (valid: boolean) => void) => void;
+  resetFields?: () => void;
+}
+
+/** 行政区/地图选择器实例 */
+interface MapPickerInstance {
+  open: () => void;
+}
+
+/** 地址选择结果 */
+interface AddressPicked {
+  type: string;
+  data?: unknown;
+  [key: string]: unknown;
+}
+
+const formRef = ref<FormInstanceLike | null>(null);
+const mapRef = ref<MapPickerInstance | null>(null);
 
 /**
  * 接收地图/行政区选择器回传的地址数据。
  * @param {object} val 地址选择结果
  */
-function callbackAddress(val) {
+function callbackAddress(val: AddressPicked): void {
+  const picked = (val.data ?? {}) as {
+    addr?: string;
+    addrId?: string | number;
+    position?: { lng?: number; lat?: number };
+  };
+  const list = (val.data ?? []) as Array<{ name?: string; id?: string | number }>;
   if (val.type === "select") {
-    const paths = val.data.map((item) => item.name).join(",");
-    const ids = val.data.map((item) => item.id).join(",");
+    const paths = list.map((item) => item.name ?? "").join(",");
+    const ids = list.map((item) => item.id ?? "").join(",");
 
     if (currentKey.value === "addressGoods") {
       form.value.salesConsignorAddressPath = paths;
@@ -172,12 +210,12 @@ function callbackAddress(val) {
     }
   } else {
     if (currentKey.value === "addressGoods") {
-      form.value.salesConsignorAddressPath = val.data.addr;
-      form.value.salesConsignorAddressId = val.data.addrId;
+      form.value.salesConsignorAddressPath = String(picked.addr ?? "");
+      form.value.salesConsignorAddressId = String(picked.addrId ?? "");
     }
     if (currentKey.value === "salesConsigneeAddressPath") {
-      form.value.salesConsigneeAddressPath = val.data.addr;
-      form.value.salesConsigneeAddressId = val.data.addrId;
+      form.value.salesConsigneeAddressPath = String(picked.addr ?? "");
+      form.value.salesConsigneeAddressId = String(picked.addrId ?? "");
     }
   }
 }
@@ -186,22 +224,23 @@ function callbackAddress(val) {
  * 打开地址选择弹窗。
  * @param {string} key 当前编辑的地址类型标识
  */
-function handleChangeAddress(key) {
+function handleChangeAddress(key: string): void {
   currentKey.value = key;
-  mapRef.value.open();
+  mapRef.value?.open();
 }
 
 /**
  * 拉取店铺发货地址配置。
  */
-function getDeliverAddress() {
+function getDeliverAddress(): void {
   API_Shop.getDeliverAddress().then((res) => {
     if (res.success && res.result) {
-      form.value.salesConsignorName = res.result.salesConsignorName || "";
-      form.value.salesConsignorMobile = res.result.salesConsignorMobile || "";
-      form.value.salesConsignorAddressId = res.result.salesConsignorAddressId || "";
-      form.value.salesConsignorAddressPath = res.result.salesConsignorAddressPath || "";
-      form.value.salesConsignorDetail = res.result.salesConsignorDetail || "";
+      const data = res.result as unknown as DeliverAddressForm;
+      form.value.salesConsignorName = String(data.salesConsignorName ?? "");
+      form.value.salesConsignorMobile = String(data.salesConsignorMobile ?? "");
+      form.value.salesConsignorAddressId = String(data.salesConsignorAddressId ?? "");
+      form.value.salesConsignorAddressPath = String(data.salesConsignorAddressPath ?? "");
+      form.value.salesConsignorDetail = String(data.salesConsignorDetail ?? "");
     }
   });
 }
@@ -209,14 +248,15 @@ function getDeliverAddress() {
 /**
  * 拉取商家退货地址配置。
  */
-function getRefundGoodsAddress() {
+function getRefundGoodsAddress(): void {
   API_Shop.getRefundGoodsAddress().then((res) => {
     if (res.success && res.result) {
-      form.value.salesConsigneeName = res.result.salesConsigneeName || "";
-      form.value.salesConsigneeMobile = res.result.salesConsigneeMobile || "";
-      form.value.salesConsigneeAddressId = res.result.salesConsigneeAddressId || "";
-      form.value.salesConsigneeAddressPath = res.result.salesConsigneeAddressPath || "";
-      form.value.salesConsigneeDetail = res.result.salesConsigneeDetail || "";
+      const data = res.result as unknown as DeliverAddressForm;
+      form.value.salesConsigneeName = String(data.salesConsigneeName ?? "");
+      form.value.salesConsigneeMobile = String(data.salesConsigneeMobile ?? "");
+      form.value.salesConsigneeAddressId = String(data.salesConsigneeAddressId ?? "");
+      form.value.salesConsigneeAddressPath = String(data.salesConsigneeAddressPath ?? "");
+      form.value.salesConsigneeDetail = String(data.salesConsigneeDetail ?? "");
     }
   });
 }
@@ -224,8 +264,10 @@ function getRefundGoodsAddress() {
 /**
  * 统一校验并保存发货地址与退货地址配置。
  */
-function handleSubmit() {
-  formRef.value.validate(async (valid) => {
+function handleSubmit(): void {
+  const elForm = formRef.value;
+  if (!elForm) return;
+  elForm.validate(async (valid: boolean) => {
     if (!valid) return;
     submitLoading.value = true;
     try {
