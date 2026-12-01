@@ -458,8 +458,6 @@
         :is-component="true"
         :initialize="picModelFlag"
         :max-select="1"
-        :only-image="currentPickerType !== 'video'"
-        :media-type="currentPickerType === 'video' ? 'VIDEO' : 'IMAGE'"
         ref="ossManageRef"
       />
     </el-dialog>

@@ -60,18 +60,13 @@ declare module "vue" {
     ghostClass?: string;
     /** 自定义富文本编辑器 */
     openXss?: boolean;
-    /** 页面装修 / 选图弹窗 */
-    zonesInit?: LooseValue;
-    image?: LooseValue;
-    onlyImage?: LooseValue;
-    mediaType?: LooseValue;
-    reviewed?: LooseValue;
     href?: string;
     target?: string;
   }
 
   interface GlobalComponents {
-    liliDialog: LooseValue;
+    /** 商品 / 链接选择弹窗（views/lili-dialog/index.vue） */
+    liliDialog: typeof import("@/views/lili-dialog/index.vue")["default"];
   }
 }
 
