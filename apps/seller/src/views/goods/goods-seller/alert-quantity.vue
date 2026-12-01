@@ -171,7 +171,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { computed, onMounted, ref } from "vue";
 import { useTable } from "@/utils/use-table";
 import { Download, UploadFilled } from "@element-plus/icons-vue";
@@ -188,20 +187,59 @@ import { Message } from "@/utils/message";
 
 defineOptions({ name: "alertQuantity" });
 
+/** 库存列表行 */
+interface StockRow {
+  id?: string | number;
+  goodsId?: string | number;
+  goodsName?: string;
+  simpleSpecs?: string;
+  quantity?: number;
+  alertQuantity?: number;
+  [key: string]: unknown;
+}
+
+/** 分类级联选项 */
+interface CategoryOption {
+  value?: string | number;
+  label?: string;
+  children?: CategoryOption[];
+}
+
+/** 分类树节点 */
+interface CategoryNode {
+  id?: string | number;
+  name?: string;
+  children?: CategoryNode[];
+  [key: string]: unknown;
+}
+
+/** 库存增减表单 */
+interface StockForm {
+  type: string;
+  quantity: number;
+}
+
+/** Element Plus 表单实例 */
+interface FormInstanceLike {
+  validate: (callback: (valid: boolean) => void) => void;
+  validateField: (prop: string, callback?: () => void) => void;
+  clearValidate: () => void;
+}
+
 const searchFormRef = ref(null);
 const tableRef = ref(null);
 
 const importModal = ref(false);
 const spinShow = ref(false);
-const categoryList = ref([]);
-const category = ref([]);
-const file = ref(null);
+const categoryList = ref<CategoryOption[]>([]);
+const category = ref<Array<string | number>>([]);
+const file = ref<File | null>(null);
 const templateLoading = ref(false);
 const updateStockModalVisible = ref(false);
 const updateStockLoading = ref(false);
-const selectedSku = ref({});
-const stockFormRef = ref(null);
-const stockForm = ref({
+const selectedSku = ref<StockRow>({});
+const stockFormRef = ref<FormInstanceLike | null>(null);
+const stockForm = ref<StockForm>({
   type: "ADD",
   quantity: 1,
 });
@@ -217,7 +255,7 @@ const stockRules = {
   quantity: [
     { required: true, message: "请输入变更数量", trigger: "blur" },
     {
-      validator: (_rule, value, callback) => {
+      validator: (_rule: unknown, value: string, callback: (error?: Error) => void) => {
         const num = Number(value);
         if (!Number.isInteger(num) || num <= 0) {
           callback(new Error("变更数量必须为正整数"));
@@ -234,7 +272,10 @@ const stockRules = {
   ],
 };
 
-const { loading, data: stockAllData, total, searchForm, getDataList, handleSearch, resetSearch } = useTable(
+const { loading, data: stockAllData, total, searchForm, getDataList, handleSearch, resetSearch } = useTable<
+  StockRow,
+  { goodsName: string; goodsId: string; marketEnable: string; sn: string; [key: string]: unknown }
+>(
   getGoodsSkuListDataSeller,
   {
     pageSize: 20,
@@ -259,16 +300,17 @@ function handleReset() {
   resetSearch();
 }
 
-function deepGroup() {
+function deepGroup(): void {
   getGoodsCategoryAll().then((res) => {
+    const result = (res.result ?? []) as unknown as CategoryNode[];
     if (res.success) {
-      categoryList.value = res.result.map((item) => ({
+      categoryList.value = result.map((item) => ({
         value: item.id,
         label: item.name,
-        children: (item.children || []).map((child) => ({
+        children: (item.children ?? []).map((child) => ({
           value: child.id,
           label: child.name,
-          children: (child.children || []).map((grandson) => ({
+          children: (child.children ?? []).map((grandson) => ({
             value: grandson.id,
             label: grandson.name,
           })),
@@ -278,18 +320,20 @@ function deepGroup() {
   });
 }
 
-function exportStock() {
+function exportStock(): void {
   let randomNumber = "";
   for (let i = 0; i < 10; i++) {
     randomNumber += Math.floor(Math.random() * 10);
   }
-  const params = { ...searchForm };
+  const params: Record<string, unknown> = { ...searchForm };
   if (category.value?.length) {
     params.categoryPath = category.value.join(",");
   }
   queryExportStock(params)
     .then((res) => {
-      const blob = new Blob([res], { type: "application/vnd.ms-excel;charset=utf-8" });
+      const blob = new Blob([res as unknown as BlobPart], {
+        type: "application/vnd.ms-excel;charset=utf-8",
+      });
       if ("download" in document.createElement("a")) {
         const link = document.createElement("a");
         link.download = randomNumber + ".xlsx";
@@ -300,7 +344,11 @@ function exportStock() {
         URL.revokeObjectURL(link.href);
         document.body.removeChild(link);
       } else {
-        navigator.msSaveBlob(blob, randomNumber + ".xlsx");
+        // 旧版 IE/Edge 专有 API，标准库里没有声明
+        (navigator as unknown as { msSaveBlob?: (blob: Blob, name: string) => void }).msSaveBlob?.(
+          blob,
+          randomNumber + ".xlsx",
+        );
       }
     })
     .catch(() => {});
@@ -311,7 +359,7 @@ function openImportStock() {
 }
 
 /** 打开单条商品库存增减弹窗 */
-function openUpdateStockModal(row) {
+function openUpdateStockModal(row: StockRow): void {
   selectedSku.value = { ...row };
   stockForm.value = {
     type: "ADD",
@@ -327,18 +375,18 @@ function handleStockTypeChange() {
 }
 
 /** 提交商品库存增减修改 */
-function submitUpdateStock() {
-  stockFormRef.value?.validate((valid) => {
+function submitUpdateStock(): void {
+  stockFormRef.value?.validate((valid: boolean) => {
     if (!valid) return;
     updateStockLoading.value = true;
     updateGoodsSkuStocks([
       {
-        goodsId: selectedSku.value.goodsId,
-        skuId: selectedSku.value.id,
+        goodsId: selectedSku.value.goodsId ?? "",
+        skuId: selectedSku.value.id ?? "",
         type: stockForm.value.type,
         quantity: Number(stockForm.value.quantity),
       },
-    ])
+    ] as unknown as Record<string, unknown>)
       .then((res) => {
         if (res.success) {
           Message.success("修改库存成功");
@@ -368,17 +416,18 @@ function handleDownloadTemplate() {
     });
 }
 
-function handleUpload(f) {
+function handleUpload(f: File): boolean {
   file.value = f;
   upload();
   return false;
 }
 
-function upload() {
+function upload(): void {
+  if (!file.value) return;
   const fd = new FormData();
   fd.append("files", file.value);
   spinShow.value = true;
-  importStockExcel(fd).then((res) => {
+  importStockExcel(fd as unknown as Record<string, unknown>).then((res) => {
     spinShow.value = false;
     if (res.success) {
       Message.success("导入成功");

@@ -24,7 +24,7 @@
               v-for="item in skuOptions"
               :key="item.id"
               :label="formatSkuOptionLabel(item)"
-              :value="item.id"
+              :value="item.id ?? item.sn ?? ''"
             />
           </el-select>
         </div>
@@ -221,7 +221,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { computed, onMounted, reactive, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import {
@@ -252,20 +251,76 @@ defineOptions({ name: "cardKeyPool" });
 const route = useRoute();
 const router = useRouter();
 
+/** 卡密行 */
+interface CardKeyRow {
+  id?: string | number;
+  cardNo?: string;
+  cardSecret?: string;
+  status?: string;
+  createTime?: string;
+  [key: string]: unknown;
+}
+
+/** SKU 选项 */
+interface SkuOption {
+  id?: string | number;
+  sn?: string;
+  simpleSpecs?: string;
+  quantity?: number;
+  poolStock?: number;
+  deleteFlag?: unknown;
+  [key: string]: unknown;
+}
+
+/** 卡池统计 */
+interface CardKeyStats {
+  unusedCount?: number;
+  reservedCount?: number;
+  allocatedCount?: number;
+  voidedCount?: number;
+  [key: string]: unknown;
+}
+
+/** 导入结果 */
+interface CardKeyImportResult {
+  successCount?: number;
+  failCount?: number;
+  failRows?: Array<{ row?: number; cardNo?: string; reason?: string }>;
+  [key: string]: unknown;
+}
+
+/** 列表查询参数 */
+interface CardKeyQuery {
+  skuId: string;
+  pageNumber: number;
+  pageSize: number;
+  goodsId?: string;
+  cardNo?: string;
+  status?: string;
+  createTimeStart?: string;
+  createTimeEnd?: string;
+  [key: string]: unknown;
+}
+
+/** Element Plus 表单实例（只用到 validate） */
+interface FormInstanceLike {
+  validate: (callback: (valid: boolean) => void) => void;
+}
+
 const skuId = ref("");
 const goodsId = ref("");
 const goodsName = ref("");
-const skuOptions = ref([]);
+const skuOptions = ref<SkuOption[]>([]);
 const skuLoading = ref(false);
 const statusTab = ref("ALL");
-const stats = ref(null);
+const stats = ref<CardKeyStats | null>(null);
 const poolLocked = ref(false);
 const loading = ref(false);
 const exportLoading = ref(false);
 const templateLoading = ref(false);
-const data = ref([]);
+const data = ref<CardKeyRow[]>([]);
 const total = ref(0);
-const importRange = ref([]);
+const importRange = ref<string[]>([]);
 const searchForm = reactive({
   cardNo: "",
   pageNumber: 1,
@@ -273,7 +328,7 @@ const searchForm = reactive({
 });
 const importModal = ref(false);
 const importResultVisible = ref(false);
-const importResult = ref({});
+const importResult = ref<CardKeyImportResult>({});
 const addVisible = ref(false);
 const addLoading = ref(false);
 const addForm = ref({
@@ -286,11 +341,11 @@ const addRules = {
 };
 
 const searchFormRef = ref(null);
-const addFormRef = ref(null);
+const addFormRef = ref<FormInstanceLike | null>(null);
 
 const statusTabsWithCount = computed(() => {
-  const s = stats.value || {};
-  const withCount = (label, count) =>
+  const s = stats.value ?? {};
+  const withCount = (label: string, count?: number | null): string =>
     count != null && stats.value ? `${label}(${count})` : label;
   const totalCount =
     (s.unusedCount || 0) +
@@ -322,26 +377,36 @@ watch(
 
 const formatStatus = formatCardKeyStatus;
 
-function statusTag(status) {
-  return CARD_KEY_STATUS_TAG[status] || "info";
+function statusTag(
+  status?: string | null,
+): "primary" | "success" | "warning" | "info" | "danger" {
+  if (!status) return "info";
+  return (CARD_KEY_STATUS_TAG[status] as
+    | "primary"
+    | "success"
+    | "warning"
+    | "info"
+    | "danger") || "info";
 }
 
 function goBack() {
   router.back();
 }
 
-function initFromRoute() {
+function initFromRoute(): void {
   const q = route.query;
-  skuId.value = q.skuId || "";
-  goodsId.value = q.goodsId || "";
-  goodsName.value = q.goodsName || "";
+  const pick = (value: unknown): string =>
+    Array.isArray(value) ? String(value[0] ?? "") : String(value ?? "");
+  skuId.value = pick(q.skuId);
+  goodsId.value = pick(q.goodsId);
+  goodsName.value = pick(q.goodsName);
 }
 
-function formatSkuOptionLabel(sku) {
+function formatSkuOptionLabel(sku?: SkuOption | null): string {
   if (!sku) return "";
   const spec = sku.simpleSpecs || sku.sn || sku.id;
   const qty =
-    sku.poolStock != null && sku.poolStock !== ""
+    sku.poolStock != null && String(sku.poolStock) !== ""
       ? sku.poolStock
       : sku.quantity != null
         ? sku.quantity
@@ -375,7 +440,8 @@ async function loadSkuOptions() {
   try {
     const res = await getQueryGoodsIdGoodsList(goodsId.value);
     if (res.success) {
-      skuOptions.value = (res.result || []).filter((s) => !s.deleteFlag);
+      const list = (res.result ?? []) as unknown as SkuOption[];
+      skuOptions.value = list.filter((item) => !item.deleteFlag);
     }
   } catch {
     skuOptions.value = [];
@@ -384,15 +450,15 @@ async function loadSkuOptions() {
   }
 }
 
-function onSkuChange(newSkuId) {
+function onSkuChange(newSkuId?: string | number): void {
   if (!newSkuId) return;
-  skuId.value = newSkuId;
+  skuId.value = String(newSkuId);
   resetPoolViewState();
   router.replace({
     path: route.path,
     query: {
       ...route.query,
-      skuId: newSkuId,
+      skuId: String(newSkuId),
       goodsId: goodsId.value,
       goodsName: goodsName.value,
     },
@@ -401,14 +467,14 @@ function onSkuChange(newSkuId) {
   getList();
 }
 
-function onStatusTabClick(tab) {
-  statusTab.value = tab.paneName;
+function onStatusTabClick(tab: { paneName?: string | number }): void {
+  statusTab.value = String(tab.paneName ?? "ALL");
   searchForm.pageNumber = 1;
   getList();
 }
 
-function buildListParams() {
-  const params = {
+function buildListParams(): CardKeyQuery {
+  const params: CardKeyQuery = {
     skuId: skuId.value,
     pageNumber: searchForm.pageNumber,
     pageSize: searchForm.pageSize,
@@ -425,11 +491,11 @@ function buildListParams() {
   return params;
 }
 
-function loadStats() {
+function loadStats(): void {
   if (!skuId.value) return;
   getCardKeyStats(skuId.value).then((res) => {
     if (res.success) {
-      stats.value = res.result;
+      stats.value = (res.result ?? {}) as unknown as CardKeyStats;
     }
   });
 }
@@ -441,8 +507,11 @@ function getList() {
     .then((res) => {
       loading.value = false;
       if (res.success) {
-        data.value = res.result.records || [];
-        total.value = res.result.total || 0;
+        const page = res.result as unknown as
+          | { records?: CardKeyRow[]; total?: number }
+          | undefined;
+        data.value = page?.records ?? [];
+        total.value = page?.total ?? 0;
         poolLocked.value = false;
       } else {
         checkPoolLocked(res);
@@ -454,7 +523,7 @@ function getList() {
 }
 
 /** 审核拒绝 / SKU 删除 / 关店时禁用卡池操作（S-06 / S-07 / EC-21~23） */
-function checkPoolLocked(res) {
+function checkPoolLocked(res: { code?: unknown }): void {
   const lockedCodes = [
     "CARD_KEY_GOODS_AUTH_REFUSE",
     "CARD_KEY_SKU_DELETED",
@@ -482,7 +551,7 @@ function onPageSizeChange() {
   getList();
 }
 
-function handleImportUpload(file) {
+function handleImportUpload(file: File): boolean {
   if (!/\.xlsx$/i.test(file.name)) {
     Message.error("请上传 .xlsx 文件");
     return false;
@@ -490,7 +559,7 @@ function handleImportUpload(file) {
   importCardKey(skuId.value, file).then((res) => {
     if (res.success) {
       importModal.value = false;
-      importResult.value = res.result || {};
+      importResult.value = (res.result ?? {}) as unknown as CardKeyImportResult;
       importResultVisible.value = true;
       loadStats();
       getList();
@@ -519,8 +588,10 @@ function openAddDialog() {
   addVisible.value = true;
 }
 
-function submitAdd() {
-  addFormRef.value.validate((valid) => {
+function submitAdd(): void {
+  const form = addFormRef.value;
+  if (!form) return;
+  form.validate((valid: boolean) => {
     if (!valid) return;
     addLoading.value = true;
     addCardKey({
@@ -546,12 +617,12 @@ function submitAdd() {
   });
 }
 
-function handleVoid(row) {
+function handleVoid(row: CardKeyRow): void {
   Modal.confirm({
     title: "确认作废",
     content: `确定作废卡号「${row.cardNo}」？作废后不可恢复。`,
     onOk: () => {
-      voidCardKey(row.id).then((res) => {
+      voidCardKey(String(row.id ?? "")).then((res) => {
         if (res.success) {
           Message.success("作废成功");
           loadStats();
@@ -565,9 +636,12 @@ function handleVoid(row) {
 
 function handleExport() {
   exportLoading.value = true;
-  const params = { ...buildListParams() };
-  delete params.pageNumber;
-  delete params.pageSize;
+  // 导出不分页：把分页字段置为 undefined 而不是 delete（类型上它们是必填）
+  const params: CardKeyQuery = {
+    ...buildListParams(),
+    pageNumber: undefined as unknown as number,
+    pageSize: undefined as unknown as number,
+  };
   exportCardKey(params, skuId.value)
     .then(() => {
       Message.success("导出成功");
@@ -584,7 +658,7 @@ async function init() {
     await loadSkuOptions();
   }
   if (!skuId.value && skuOptions.value.length) {
-    onSkuChange(skuOptions.value[0].id);
+    onSkuChange(skuOptions.value[0]?.id ?? "");
     return;
   }
   if (skuId.value) {
