@@ -44,8 +44,13 @@
   我们只在支付宝 SDK 内部用到它——解析的是支付宝开放平台返回的响应（HTTPS + 签名校验），
   不把用户输入直接喂给 fastjson 1.x。
 - **处置**：保持现状 + 本文记录；业务代码统一用 `com.alibaba.fastjson2`（111 处引用）。
-  已核实：最新版 `alipay-sdk-java 4.40.272.ALL` 的 POM **仍然依赖 fastjson 1.x**，
-  所以「升 SDK」并不能消掉这条公告；要彻底移除，只能等支付宝官方切换到 fastjson2 或自家 JSON 实现。
+  已核实：`alipay-sdk-java 4.40.272.ALL` 与本次升级到的 `4.40.1103.ALL` 的 POM
+  **都仍然依赖 fastjson 1.x**，所以「升 SDK」并不能消掉这条公告；
+  要彻底移除，只能等支付宝官方切换到 fastjson2 或自家 JSON 实现。
+- **升级带来的附带收益**：SDK 从 `4.22.32.ALL` 升到 `4.40.1103.ALL` 后，
+  它带进来的 fastjson 从 `1.2.78` 变成 `1.2.83`（`dependency:tree` 已确认）。
+  1.2.78 受影响于 CVE-2022-25845（`autoType` 绕过，1.2.83 修复），
+  所以这次升级把这条公告的风险面**又收窄了一层**，只是无法归零。
 - **可选加固**：启动时 `ParserConfig.getGlobalInstance().setSafeMode(true)`。
   但这会影响 SDK 内部对 `autoType` 的依赖，属于「未验证的运行时风险」，暂不默认开启。
 

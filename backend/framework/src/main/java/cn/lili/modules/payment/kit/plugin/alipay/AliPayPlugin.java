@@ -32,6 +32,9 @@ import cn.lili.modules.wallet.entity.dos.MemberWithdrawApply;
 import cn.lili.modules.wallet.entity.dto.TransferResultDTO;
 import cn.hutool.json.JSONObject;
 import com.alipay.api.AlipayApiException;
+// 注意：alipay-sdk 4.40 起 com.alipay.api.domain 里多了 Object / Record 两个类，
+// 与 java.lang.Object、java.lang.Record 冲突。本文件用了星号导入，所以写裸 Object
+// 会报「引用不明确」。需要用到时请显式写 java.lang.Object（本文件已这样处理返回类型）。
 import com.alipay.api.domain.*;
 import com.alipay.api.internal.util.AlipaySignature;
 import com.alipay.api.response.AlipayFundTransUniTransferResponse;
@@ -81,7 +84,7 @@ public class AliPayPlugin implements Payment {
     @Autowired
     private OrderService orderService;
     @Override
-    public ResultMessage<Object> h5pay(HttpServletRequest request, HttpServletResponse response, PayParam payParam) {
+    public ResultMessage<java.lang.Object> h5pay(HttpServletRequest request, HttpServletResponse response, PayParam payParam) {
 
         CashierParam cashierParam = cashierSupport.cashierParam(payParam);
         AlipayPaymentSetting alipayPaymentSetting = alipayPaymentSetting();
@@ -117,12 +120,12 @@ public class AliPayPlugin implements Payment {
 
 
     @Override
-    public ResultMessage<Object> jsApiPay(HttpServletRequest request, PayParam payParam) {
+    public ResultMessage<java.lang.Object> jsApiPay(HttpServletRequest request, PayParam payParam) {
         throw new ServiceException(ResultCode.PAY_NOT_SUPPORT);
     }
 
     @Override
-    public ResultMessage<Object> appPay(HttpServletRequest request, PayParam payParam) {
+    public ResultMessage<java.lang.Object> appPay(HttpServletRequest request, PayParam payParam) {
         try {
 
             CashierParam cashierParam = cashierSupport.cashierParam(payParam);
@@ -158,7 +161,7 @@ public class AliPayPlugin implements Payment {
     }
 
     @Override
-    public ResultMessage<Object> nativePay(HttpServletRequest request, PayParam payParam) {
+    public ResultMessage<java.lang.Object> nativePay(HttpServletRequest request, PayParam payParam) {
 
         try {
             CashierParam cashierParam = cashierSupport.cashierParam(payParam);
