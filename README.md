@@ -441,6 +441,7 @@ corepack pnpm ci:precheck      # 或 node scripts/check-case-sensitivity.mjs
 | 标签选择器 | `<style>` 里的 `span/div/page` 等标签选择器（小程序端会失效，见 `MIGRATION-UNIAPP.md` 第十四节） |
 | vendor 补丁在位 | `js_sdk/`、`uni_modules/`、`uview-plus` 的补丁是否还在（重装依赖会被覆盖） |
 | 依赖版本一致 | catalog 里的包是否都写成 `catalog:`、多端版本是否漂移（`scripts/check-dep-versions.mjs`） |
+| globalProperties 白名单 | seller 的全局属性已从 19 项收敛到 6 项（请求 / store 方法改为显式 import）；`scripts/check-global-properties.mjs` 拦住新增 |
 | v-html 清洗 | 四个 web 应用的模板里，`v-html` 是否都写成 `$sanitizeHtml(...)`（`scripts/check-v-html-sanitize.mjs`），防止新写的裸 `v-html` 重新打开 XSS 面 |
 
 任一条命中就 `exit 1`，并在 Annotations 里列出「哪个文件第几行、期望什么、实际是什么」。

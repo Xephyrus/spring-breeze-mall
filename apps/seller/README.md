@@ -11,7 +11,9 @@
 - API 放在 `src/api/`，返回类型显式声明（`ResultMessage` / `PageResult` 来自 `@spring-breeze/shared`，
   分页统一用 `PageRows`，见 `src/types/vo/common.ts`；当前 `src/api/` 下 448 处请求调用全部带泛型，
   明细见 [`API-TYPING-STATUS.md`](API-TYPING-STATUS.md)）；
-- 样式使用 SCSS；页面级逻辑优先 composable（`src/composables/`），少挂 `globalProperties`；
+- 样式使用 SCSS；页面级逻辑优先 composable（`src/composables/`），少挂 `globalProperties`：
+  请求方法与 store 方法一律显式 import（`@/libs/axios` / `@spring-breeze/shared`），
+  剩余 6 个全局属性已在 `scripts/check-global-properties.mjs` 里白名单化，新增会被 precheck 拦下；
 - 文件名统一 kebab-case，组件 import 不带 `.js` 扩展名；
 - 本地存储 / cookie 键统一 camelCase，集中在 `src/constants/storage-keys.ts`，不要在业务代码里写字面量；
   商家专属键以 `seller` 开头（历史键 `seller_expiration_time` / `sellersiteName` / `sellerlogoImg`

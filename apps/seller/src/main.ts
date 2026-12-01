@@ -10,15 +10,7 @@ import { setupImgFallback } from "@/utils/img-fallback";
 import liliDialog from "@/views/lili-dialog/index.vue";
 import PriceColorScheme from "@spring-breeze/shared/components/PriceColorScheme.vue";
 import { install as installVueQr } from "vue-qr";
-import {
-  getRequest,
-  postRequest,
-  putRequest,
-  deleteRequest,
-  importRequest,
-  uploadFileRequest,
-} from "@/libs/axios";
-import { setStore, getStore, removeStore, sanitizeHtml } from "@spring-breeze/shared";
+import { sanitizeHtml } from "@spring-breeze/shared";
 import util from "@/libs/util";
 import { md5 } from "@/utils/md5.js";
 import * as filters from "@/utils/filters";
@@ -58,15 +50,11 @@ app.use(createPinia());
 app.component("liliDialog", liliDialog);
 app.component("priceColorScheme", PriceColorScheme);
 
-app.config.globalProperties.getRequest = getRequest;
-app.config.globalProperties.postRequest = postRequest;
-app.config.globalProperties.putRequest = putRequest;
-app.config.globalProperties.deleteRequest = deleteRequest;
-app.config.globalProperties.importRequest = importRequest;
-app.config.globalProperties.uploadFileRequest = uploadFileRequest;
-app.config.globalProperties.setStore = setStore;
-app.config.globalProperties.getStore = getStore;
-app.config.globalProperties.removeStore = removeStore;
+// 请求方法与 store 方法不再挂到 globalProperties：
+// 各页面按需 `import { getRequest } from "@/libs/axios"` /
+// `import { getStore } from "@spring-breeze/shared"`，类型和跳转都能直接定位。
+// 仍保留的全局属性：$sanitizeHtml（v-html 统一入口）、$filters、$mainColor、md5、
+// linkTo / wapLinkTo（历史页面用得多，迁移见 README）。
 app.config.globalProperties.$mainColor = mainColor;
 app.config.globalProperties.md5 = md5;
 app.config.globalProperties.$filters = filters;
