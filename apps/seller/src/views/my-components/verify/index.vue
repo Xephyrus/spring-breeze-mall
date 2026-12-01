@@ -38,7 +38,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { ref, watch } from "vue";
 import { Refresh, DArrowRight } from "@element-plus/icons-vue";
 import { getVerifyImg, postVerifyImg } from "@/api/verify";
@@ -54,13 +53,27 @@ const emit = defineEmits(["change"]);
 
 const show = ref(false);
 const type = ref("LOGIN");
-const data = ref({
+
+/** 滑块组件内部渲染用的图片与尺寸（接口字段映射后的结构） */
+interface SliderData {
+  backImage: string;
+  slidingImage: string;
+  originalHeight: number;
+  originalWidth: number;
+  sliderWidth: number;
+  sliderHeight: number;
+  /** 拼图块纵坐标，由接口返回 */
+  randomY: number;
+}
+
+const data = ref<SliderData>({
   backImage: "",
   slidingImage: "",
   originalHeight: 150,
   originalWidth: 300,
   sliderWidth: 60,
   sliderHeight: 60,
+  randomY: 0,
 });
 const distance = ref(0);
 const flag = ref(false);
@@ -76,11 +89,11 @@ watch(
   { immediate: true }
 );
 
-function mouseDown(e) {
+function mouseDown(e: MouseEvent): void {
   downX.value = e.clientX;
   flag.value = true;
 }
-function mouseMove(e) {
+function mouseMove(e: MouseEvent): void {
   if (flag.value) {
     const offset = e.clientX - downX.value;
     if (offset > data.value.originalWidth - 43) {
@@ -92,7 +105,7 @@ function mouseMove(e) {
     }
   }
 }
-function mouseUp() {
+function mouseUp(): boolean | void {
   if (!flag.value) return false;
   flag.value = false;
   const params = {
@@ -129,7 +142,13 @@ function init() {
   getVerifyImg(type.value)
     .then((res) => {
       if (res.result) {
-        data.value = res.result;
+        const result = res.result as Record<string, unknown>;
+        data.value = {
+          ...data.value,
+          backImage: String(result.originalImageBase64 ?? ""),
+          slidingImage: String(result.jigsawImageBase64 ?? ""),
+          randomY: Number(result.randomY ?? 0),
+        };
         show.value = true;
       } else {
         Message.warning("请求失败请重试！");

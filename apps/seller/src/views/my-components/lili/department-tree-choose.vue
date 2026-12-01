@@ -36,7 +36,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { ref } from "vue";
 import { initDepartment, searchDepartment } from "@/api/index";
 
@@ -61,9 +60,22 @@ const emit = defineEmits(["on-change", "on-clear"]);
 const depLoading = ref(false);
 const departmentTitle = ref("");
 const searchKey = ref("");
-const dataDep = ref([]);
-const cloneDep = ref([]);
-const departmentId = ref([]);
+
+/** 部门节点（initDepartment / searchDepartment 返回的树） */
+interface DepartmentNode {
+  id?: string | number;
+  title?: string;
+  value?: string | number;
+  label?: string;
+  status?: number;
+  disabled?: boolean;
+  children?: DepartmentNode[];
+  [key: string]: unknown;
+}
+
+const dataDep = ref<DepartmentNode[]>([]);
+const cloneDep = ref<DepartmentNode[]>([]);
+const departmentId = ref<Array<string | number>>([]);
 const treeProps = {
   label: "title",
   children: "children",
@@ -71,11 +83,14 @@ const treeProps = {
 
 function initDepartmentData() {
   depLoading.value = true;
-  initDepartment()
+  initDepartment({})
     .then((res) => {
       if (res.success) {
-        dataDep.value = res.result;
-        cloneDep.value = JSON.parse(JSON.stringify(dataDep.value));
+        const result = res.result as unknown;
+        if (Array.isArray(result)) {
+          dataDep.value = result as DepartmentNode[];
+          cloneDep.value = JSON.parse(JSON.stringify(dataDep.value)) as DepartmentNode[];
+        }
       }
     })
     .finally(() => {
@@ -88,13 +103,17 @@ function searchDep() {
     searchDepartment({ title: searchKey.value })
       .then((res) => {
         if (res.success) {
-          res.result.forEach((e) => {
-            if (e.status === -1) {
-              e.title = "[已禁用] " + e.title;
-              e.disabled = true;
-            }
-          });
-          dataDep.value = res.result;
+          const result = res.result as unknown;
+          if (Array.isArray(result)) {
+            const nodes = result as DepartmentNode[];
+            nodes.forEach((node) => {
+              if (node.status === -1) {
+                node.title = "[已禁用] " + (node.title ?? "");
+                node.disabled = true;
+              }
+            });
+            dataDep.value = nodes;
+          }
         }
       })
       .finally(() => {
@@ -104,15 +123,15 @@ function searchDep() {
     dataDep.value = JSON.parse(JSON.stringify(cloneDep.value));
   }
 }
-function selectTree(node) {
+function selectTree(node?: DepartmentNode | null): void {
   if (!node) {
     emit("on-change", null);
-    departmentId.value = "";
+    departmentId.value = [];
     departmentTitle.value = "";
     return;
   }
-  departmentId.value = node.id;
-  departmentTitle.value = node.title;
+  departmentId.value = node.id == null ? [] : [node.id];
+  departmentTitle.value = node.title ?? "";
   emit("on-change", {
     departmentId: departmentId.value,
     departmentTitle: departmentTitle.value,
@@ -129,13 +148,12 @@ function clearSelect() {
   }
   emit("on-clear");
 }
-function setData(ids, title) {
+function setData(ids: string | number, title: string): void {
   departmentTitle.value = title;
   if (props.multiple) {
-    departmentId.value = ids;
+    departmentId.value = Array.isArray(ids) ? ids : [ids];
   } else {
-    departmentId.value = [];
-    departmentId.value.push(ids);
+    departmentId.value = [ids];
   }
 }
 

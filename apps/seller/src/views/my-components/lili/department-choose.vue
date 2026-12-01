@@ -14,7 +14,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { ref } from "vue";
 import { initDepartment } from "@/api/index";
 
@@ -22,8 +21,21 @@ defineOptions({ name: "departmentChoose" });
 
 const emit = defineEmits(["on-change"]);
 
-const selectDep = ref([]);
-const department = ref([]);
+const selectDep = ref<Array<string | number>>([]);
+
+/** 部门节点（initDepartment / searchDepartment 返回的树） */
+interface DepartmentNode {
+  id?: string | number;
+  title?: string;
+  value?: string | number;
+  label?: string;
+  status?: number;
+  disabled?: boolean;
+  children?: DepartmentNode[];
+  [key: string]: unknown;
+}
+
+const department = ref<DepartmentNode[]>([]);
 const cascaderProps = ref({
   value: "value",
   label: "label",
@@ -33,7 +45,7 @@ const cascaderProps = ref({
 });
 
 function initDepartmentData() {
-  initDepartment().then((res) => {
+  initDepartment({}).then((res) => {
     if (res.success) {
       const arr = Array.isArray(res.result) ? res.result : [];
       filterData(arr);
@@ -41,22 +53,20 @@ function initDepartmentData() {
     }
   });
 }
-function handleChangeDep(value) {
-  let departmentId = "";
-  if (value && value.length > 0) {
-    departmentId = value[value.length - 1];
-  }
-  emit("on-change", departmentId);
+function handleChangeDep(value?: unknown): void {
+  const path = Array.isArray(value) ? value : [];
+  const departmentId = path.length ? path[path.length - 1] : "";
+  emit("on-change", departmentId ?? "");
 }
 function clearSelect() {
   selectDep.value = [];
 }
-function filterData(data) {
-  data.forEach((e) => {
-    e.value = e.id;
-    e.label = e.title;
-    if (e.children) {
-      filterData(e.children);
+function filterData(data: DepartmentNode[]): void {
+  data.forEach((node) => {
+    node.value = node.id;
+    node.label = node.title;
+    if (node.children) {
+      filterData(node.children);
     }
   });
 }

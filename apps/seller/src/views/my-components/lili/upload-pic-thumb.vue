@@ -82,13 +82,12 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { computed, nextTick, onMounted, ref, watch } from "vue";
 import { Camera, Delete, View } from "@element-plus/icons-vue";
 import { getStore } from "@spring-breeze/shared";
 import { Message } from "@/utils/message";
 import vuedraggable from "vuedraggable";
-import ossManage from "@/views/sys/oss-manage/oss-manage";
+import ossManage from "@/views/sys/oss-manage/oss-manage.vue";
 
 import { STORAGE_KEYS } from "@/constants/storage-keys";
 defineOptions({ name: "uploadPicThumb" });
@@ -123,16 +122,27 @@ const props = defineProps({
 });
 const emit = defineEmits(["update:modelValue", "input", "on-change", "uploadchange"]);
 
-const accessToken = ref({});
-const uploadList = ref([]);
+/** 上传列表项（el-upload 的 fileList 结构） */
+interface UploadItem {
+  url?: string;
+  name?: string;
+  status?: "ready" | "uploading" | "success" | "fail" | "finished";
+  showProgress?: boolean;
+  percentage?: number;
+  [key: string]: unknown;
+}
+
+const accessToken = ref<{ accessToken?: unknown }>({});
+const uploadList = ref<UploadItem[]>([]);
 const viewImage = ref(false);
 const imgUrl = ref("");
 const picModelFlag = ref(false);
 const selectedFormBtnName = ref("");
-const selectedImage = ref([]);
+const selectedImage = ref<Array<string | { url?: string }>>([]);
 
 // 模板 ref：与 import 名 ossManage 重名，改名避免互相覆盖
-const ossManageRef = ref(null);
+/** ossManage 组件实例（只用到 selectImage 标记） */
+const ossManageRef = ref<{ selectImage?: boolean } | null>(null);
 
 const bindValue = computed(() => {
   return props.modelValue !== undefined ? props.modelValue : props.value;
@@ -141,17 +151,17 @@ const bindValue = computed(() => {
 watch(
   () => props.modelValue,
   (val) => {
-    setData(val);
-  }
+    setData(val as string | UploadItem[] | undefined, false);
+  },
 );
 watch(
   () => props.value,
   (val) => {
-    setData(val);
-  }
+    setData(val as string | UploadItem[] | undefined, false);
+  },
 );
 
-function handleCLickImg(val) {
+function handleCLickImg(val: string): void {
   picModelFlag.value = true;
   selectedFormBtnName.value = val;
   selectedImage.value = [];
@@ -161,17 +171,15 @@ function handleCLickImg(val) {
     }
   });
 }
-function parseOssSelectionUrl(item) {
-  if (!item) {
-    return "";
-  }
+function parseOssSelectionUrl(item?: string | { url?: string }): string {
+  if (!item) return "";
   if (typeof item === "string") {
     const index = item.indexOf(",");
     return index >= 0 ? item.slice(index + 1) : item;
   }
   return item.url || "";
 }
-function callbackSelected(val) {
+function callbackSelected(val?: UploadItem): void {
   if (props.multiple) {
     return;
   }
@@ -182,7 +190,7 @@ function callbackSelected(val) {
   if (uploadList.value.length > 0) {
     uploadList.value.splice(0, 1);
   }
-  uploadList.value.push({ ...val, status: "finished" });
+  uploadList.value.push({ ...val, status: "finished" } as UploadItem);
   returnValue();
 }
 function confirmUrls() {
@@ -190,7 +198,7 @@ function confirmUrls() {
     selectedImage.value.forEach((element) => {
       const url = parseOssSelectionUrl(element);
       if (url) {
-        uploadList.value.push({ url, status: "finished" });
+        uploadList.value.push({ url, status: "finished" } as UploadItem);
       }
     });
   }
@@ -202,20 +210,20 @@ function onEnd() {
   returnValue();
 }
 function init() {
-  setData(bindValue.value, true);
+  setData(bindValue.value as string | UploadItem[] | undefined, true);
   accessToken.value = {
     accessToken: getStore(STORAGE_KEYS.accessToken),
   };
 }
-function handleView(url) {
-  imgUrl.value = url;
+function handleView(url?: string): void {
+  imgUrl.value = url ?? "";
   viewImage.value = true;
 }
-function handleRemove(file) {
+function handleRemove(file: UploadItem): void {
   uploadList.value = uploadList.value.filter((i) => i.url !== file.url);
   returnValue();
 }
-function emitValue(val) {
+function emitValue(val: string | string[] | UploadItem[]): void {
   emit("update:modelValue", val);
   emit("input", val);
   emit("on-change", val);
@@ -227,12 +235,16 @@ function returnValue() {
     return;
   }
   if (!props.multiple) {
-    emitValue(uploadList.value[0].url);
+    emitValue(uploadList.value[0]?.url ?? "");
   } else {
-    emitValue(uploadList.value.map((e) => e.url));
+    emitValue(
+      uploadList.value
+        .map((entry) => entry.url)
+        .filter((url): url is string => Boolean(url)),
+    );
   }
 }
-function setData(v, init) {
+function setData(v?: string | UploadItem[] | null, init = false): void {
   if (typeof v === "string") {
     if (props.multiple) {
       if (!v) {
@@ -240,15 +252,18 @@ function setData(v, init) {
         return;
       }
       setData(
-        v.split(",").map((s) => s.trim()).filter(Boolean),
-        init
+        v
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean) as unknown as string | UploadItem[],
+        init,
       );
       return;
     }
     if (!v) {
       return;
     }
-    uploadList.value = [{ url: v, status: "finished" }];
+    uploadList.value = [{ url: v, status: "finished" } as UploadItem];
     emit("uploadchange", v);
     emitValue(v);
   } else if (typeof v === "object" && v) {
@@ -257,15 +272,16 @@ function setData(v, init) {
       return;
     }
     uploadList.value = [];
-    const list = v.length > props.limit ? v.slice(0, props.limit) : v;
-    if (v.length > props.limit) {
+    const items = v as UploadItem[];
+    const list = items.length > props.limit ? items.slice(0, props.limit) : items;
+    if (items.length > props.limit) {
       Message.warning("最多只能上传" + props.limit + "张图片");
     }
-    list.forEach((e) => {
+    list.forEach((entry) => {
       uploadList.value.push({
         status: "finished",
-        ...(typeof e === "string" ? { url: e } : e),
-      });
+        ...(typeof entry === "string" ? { url: entry } : entry),
+      } as UploadItem);
     });
     if (init) {
       emitValue(list);

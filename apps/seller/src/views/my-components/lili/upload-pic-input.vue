@@ -70,22 +70,23 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { nextTick, ref, useAttrs, watch } from "vue";
 import { View } from "@element-plus/icons-vue";
 import { getStore } from "@spring-breeze/shared";
 import { Message } from "@/utils/message";
-import ossManage from "@/views/sys/oss-manage/oss-manage";
+import ossManage from "@/views/sys/oss-manage/oss-manage.vue";
 
 import { STORAGE_KEYS } from "@/constants/storage-keys";
 defineOptions({ name: "uploadPicInput" });
+
+type ElSize = "large" | "default" | "small";
 
 const props = defineProps({
   modelValue: String,
   value: String,
   size: {
-    default: "default",
-    type: String,
+    default: "default" as ElSize,
+    type: String as () => ElSize,
   },
   placeholder: {
     type: String,
@@ -108,21 +109,22 @@ const props = defineProps({
 const emit = defineEmits(["update:modelValue", "input", "on-change"]);
 const attrs = useAttrs();
 
-const accessToken = ref({});
+const accessToken = ref<{ accessToken?: unknown }>({});
 const currentValue = ref(props.modelValue ?? props.value ?? "");
 const viewImage = ref(false);
 const picModalFlag = ref(false);
 const selectedFormBtnName = ref("");
-const picIndex = ref("");
-const selectedImage = ref([]);
+const picIndex = ref<string | number>("");
+const selectedImage = ref<string[]>([]);
 
 // 模板 ref：ossManage 与 import 组件同名，改名避免互相覆盖
-const ossManageRef = ref(null);
+/** ossManage 组件实例（只用到 selectImage 标记） */
+const ossManageRef = ref<{ selectImage?: boolean } | null>(null);
 
-function handleCLickImg(val, index) {
+function handleCLickImg(val: string, index?: string | number): void {
   picModalFlag.value = true;
   selectedFormBtnName.value = val;
-  picIndex.value = index;
+  picIndex.value = index ?? "";
   selectedImage.value = [];
   nextTick(() => {
     if (ossManageRef.value) {
@@ -130,13 +132,15 @@ function handleCLickImg(val, index) {
     }
   });
 }
-function callbackSelected(val) {
+function callbackSelected(val?: { url?: string }): void {
   if (val?.url) {
     selectedImage.value = [val.url];
   }
 }
-function handleOssSelected(list) {
-  selectedImage.value = (list || []).map((item) => item.split(",")[1]).filter(Boolean);
+function handleOssSelected(list?: string[]): void {
+  selectedImage.value = (list || [])
+    .map((item) => item.split(",")[1])
+    .filter((url): url is string => Boolean(url));
 }
 function confirmSelectedImage() {
   if (!selectedImage.value.length) {
@@ -153,16 +157,17 @@ function init() {
     accessToken: getStore(STORAGE_KEYS.accessToken),
   };
 }
-function emitValue(val) {
+function emitValue(val: string): void {
   emit("update:modelValue", val);
   emit("input", val);
   emit("on-change", val);
 }
-function handleChange() {
+function handleChange(): void {
   emitValue(currentValue.value);
-  attrs.rollback && attrs.rollback();
+  const rollback = attrs.rollback as (() => void) | undefined;
+  rollback?.();
 }
-function setCurrentValue(value) {
+function setCurrentValue(value?: string | null): void {
   if (value === currentValue.value) {
     return;
   }
