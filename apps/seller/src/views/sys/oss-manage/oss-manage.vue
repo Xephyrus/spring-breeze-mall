@@ -86,7 +86,10 @@
         </el-col>
         <el-col :span="canShowGroups ? (isComponent ? 19 : 20) : 24">
           <div class="oss-main">
-            <el-checkbox-group v-model="selectedOss" @change="selectOssChange">
+            <el-checkbox-group
+              v-model="selectedOss"
+              @change="(val: unknown) => selectOssChange(Array.isArray(val) ? val.map(String) : [])"
+            >
               <div class="oss-grid">
                 <div v-for="(item, index) in data" :key="index" class="oss-grid-item">
                   <div
@@ -262,13 +265,10 @@
  * - isComponent=true 时作为弹窗选择器嵌入商品编辑、店铺装修等页面
  */
 
-// DPlayer 实例：原为模块级变量（多实例共享），保持原有作用域
-let dp: unknown;
 export {};
 </script>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import {
   computed,
   onMounted,
@@ -319,11 +319,18 @@ const emit = defineEmits(["callback", "selected"]);
 
 // 加载失败的图片 id 集合：裂图时用图标占位代替浏览器默认裂图样式
 const imgFailIds = ref(new Set());
-function onImgError(item) {
+function onImgError(item: OssFileRow): void {
   imgFailIds.value.add(item.id);
 }
 
-const groupFormValidate = ref({
+interface GroupForm {
+  id: string | number;
+  level: number;
+  parentId: string;
+  directoryName: string;
+}
+
+const groupFormValidate = ref<GroupForm>({
   id: "",
   level: 0,
   parentId: "0",
@@ -340,7 +347,37 @@ const groupRuleValidate = {
 };
 const enableGroup = ref(false); // 是否展示分组
 const selectImage = ref(false); //是否是选择
-const accessToken = ref({}); // 上传token鉴权
+/** 素材文件行 */
+interface OssFileRow {
+  id?: string | number;
+  name?: string;
+  url?: string;
+  fileType?: string;
+  fileCategory?: string;
+  msize?: number | string;
+  createTime?: string;
+  fileKey?: string;
+  directoryId?: string | number;
+  [key: string]: unknown;
+}
+
+/** 分组树节点 */
+interface OssGroupNode {
+  id?: string | number;
+  name?: string;
+  directoryName?: string;
+  parentId?: string | number;
+  children?: OssGroupNode[];
+  [key: string]: unknown;
+}
+
+/** Element Plus 表单实例 */
+interface FormInstanceLike {
+  validate: (callback: (valid: boolean) => void) => void;
+  resetFields?: () => void;
+}
+
+const accessToken = ref<{ accessToken?: unknown }>({}); // 上传token鉴权
 const loading = ref(false); // 表单加载状态
 const showType = ref("list"); // 展示类型
 const modalVisible = ref(false); // 添加或编辑显示
@@ -354,7 +391,19 @@ const pendingVideoUrl = ref(""); // 待播放视频地址
 const modalTitle = ref(""); // 添加或编辑标题
 const activeRoleTab = ref("STORE"); // 商家固定为 STORE，与素材 ownerId（storeId）一致
 const activeCategoryTab = ref("IMAGE");
-const searchForm = reactive({
+const searchForm = reactive<{
+  name: string;
+  fileKey: string;
+  fileType: string;
+  fileCategory: string;
+  userEnums: string;
+  pageNumber: number;
+  pageSize: number;
+  sort: string;
+  order: string;
+  fileDirectoryId?: string;
+  directoryPath?: string;
+}>({
   // 搜索框对应data对象
   name: "",
   fileKey: "",
@@ -367,38 +416,40 @@ const searchForm = reactive({
   order: "desc", // 默认排序方式
 });
 const oldKey = ref(""); // 请求参数
-const form = ref({
+const form = ref<{ id?: string | number; name: string; fileKey: string }>({
   // 表单
+  id: "",
   name: "",
   fileKey: "",
 });
-const file = ref({}); // 文件数据
+const file = ref<OssFileRow>({}); // 文件数据
 // 表单验证规则
 const formValidate = {
   name: [{required: true, message: "不能为空", trigger: "blur"}],
   fileKey: [{required: true, message: "不能为空", trigger: "blur"}],
 };
 const submitLoading = ref(false); // 添加或编辑提交状态
-const selectList = ref([]); // 多选数据
+const selectList = ref<OssFileRow[]>([]); // 多选数据
 const selectCount = ref(0); // 多选计数
-const data = ref([]); // 表单数据
+const data = ref<OssFileRow[]>([]); // 表单数据
 const total = ref(0); // 表单数据总数
 const pageSizeOpts = ref([5, 10, 20]); // 页码展示项
-const list = ref([]); // 列表
+const list = ref<OssFileRow[]>([]); // 列表
 //树结构
-const treeData = ref([]);
-const treeDataDefault = ref([]);
+const treeData = ref<OssGroupNode[]>([]);
+const treeDataDefault = ref<OssGroupNode[]>([]);
 const treeRenderKey = ref(0);
 const selectedGroupData = ref("");
 const insertOrUpdate = ref("insert");
 const groupLoading = ref(false);
 // 图片列表
-const selectedOss = ref([]);
+/** 已选素材的 "id,url" 键（与模板 includes 的判断口径一致） */
+const selectedOss = ref<string[]>([]);
 
 // 模板 ref：up/form/formValidate 与顶层变量重名，改名避免互相覆盖
 const upRef = ref(null);
-const formRef = ref(null);
-const formValidateRef = ref(null);
+const formRef = ref<FormInstanceLike | null>(null);
+const formValidateRef = ref<FormInstanceLike | null>(null);
 const dplayerRef = ref(null);
 
 watch(selectImage, (val) => {
@@ -416,12 +467,12 @@ watch(selectImage, (val) => {
 watch(
   () => props.choose,
   (val) => {
-    if (val) selectImage.value = val;
+    if (val) selectImage.value = Boolean(val);
   }
 );
 watch(selectedOss, (val) => {
-  if (val && val.length && !(props.isComponent && selectImage.value)) {
-    emit("callback", { url: val[val.length - 1].split(",")[1] });
+  if (val?.length && !(props.isComponent && selectImage.value)) {
+    emit("callback", { url: val[val.length - 1]?.split(",")[1] ?? "" });
   }
 });
 // 弹窗打开时重置状态并加载分组与素材列表
@@ -454,14 +505,14 @@ const uploadAccept = computed(() => {
   return "image/*";
 });
 const uploadButtonText = computed(() => {
-  const textMap = {
+  const textMap: Record<string, string> = {
     IMAGE: "上传图片",
     VIDEO: "上传视频",
   };
   return textMap[activeCategoryTab.value] || "上传图片";
 });
-const uploadData = computed(() => {
-  const data = {
+const uploadData = computed<Record<string, string>>(() => {
+  const data: Record<string, string> = {
     userEnums: activeRoleTab.value,
     directoryType: activeRoleTab.value,
   };
@@ -472,19 +523,23 @@ const uploadData = computed(() => {
   return data;
 });
 
-function beforeUpload(file) {
+function beforeUpload(file: File): boolean {
   if (!canUploadImages.value) {
     ElMessage.warning("当前模块不支持上传");
     return false;
   }
   if (activeCategoryTab.value === "IMAGE") {
-    const isImg = (file?.type && file.type.startsWith("image/")) || /\.(jpg|jpeg|png|gif|webp|bmp|svg)$/i.test(file?.name || "");
+    const isImg =
+    (file?.type && file.type.startsWith("image/")) ||
+    /\.(jpg|jpeg|png|gif|webp|bmp|svg)$/i.test(file?.name ?? "");
     if (!isImg) {
       ElMessage.warning("请上传图片格式文件");
       return false;
     }
   } else if (activeCategoryTab.value === "VIDEO") {
-    const isVid = (file?.type && file.type.startsWith("video/")) || /\.(mp4|webm|ogg|mov|avi|mkv)$/i.test(file?.name || "");
+    const isVid =
+    (file?.type && file.type.startsWith("video/")) ||
+    /\.(mp4|webm|ogg|mov|avi|mkv)$/i.test(file?.name ?? "");
     if (!isVid) {
       ElMessage.warning("请上传视频格式文件");
       return false;
@@ -497,20 +552,20 @@ function beforeUpload(file) {
   }
   return true;
 }
-function handleTreeNodeClick(data) {
+function handleTreeNodeClick(data?: OssGroupNode): void {
   if (data) {
     handleCateChange([data]);
   }
 }
-function onTreeDropdownCommand(cmd, data) {
-  selectedGroupData.value = data;
+function onTreeDropdownCommand(cmd: string, data: OssGroupNode | string): void {
+  selectedGroupData.value = typeof data === "string" ? data : String(data?.id ?? "");
   if (cmd === "edit") {
-    handleContextMenuEdit(null, null, data);
+    handleContextMenuEdit(null, null, data as OssGroupNode);
   } else if (cmd === "delete") {
-    handleContextMenuDelete();
+    handleContextMenuDelete(data as OssGroupNode);
   }
 }
-function handleCategoryTabChange(name) {
+function handleCategoryTabChange(name: string): void {
   activeCategoryTab.value = name;
   searchForm.fileCategory = name;
   searchForm.fileType = "";
@@ -526,8 +581,8 @@ function handleCategoryTabChange(name) {
   updateTreeDataByRole();
   getDataList();
 }
-function updateTreeDataByRole() {
-  const rootTitleMap = {
+function updateTreeDataByRole(): void {
+  const rootTitleMap: Record<string, string> = {
     IMAGE: "全部图片",
     VIDEO: "全部视频",
     FILE: "全部文件",
@@ -548,8 +603,8 @@ function updateTreeDataByRole() {
   ];
   treeRenderKey.value += 1;
 }
-function filterTreeByRole(tree = [], role) {
-  if (!tree || !tree.length) return [];
+function filterTreeByRole(tree: OssGroupNode[] = [], role?: string): OssGroupNode[] {
+  if (!tree?.length) return [];
   return tree
     .filter((item) => item.type === role)
     .map((item) => ({
@@ -558,16 +613,16 @@ function filterTreeByRole(tree = [], role) {
     }));
 }
 // 复选框值改变时触发
-function selectOssChange(e) {
+function selectOssChange(e: string[]): void {
   if (props.maxSelect === 1 && e.length > 1) {
     const last = e[e.length - 1];
     selectedOss.value = [last];
     e = [last];
   }
   if (e) {
-    selectList.value = e.map(item => {
-      return {id: item.split(',')[0]}
-    });
+    selectList.value = e.map((item) => ({
+      id: item.split(",")[0],
+    }));
     selectCount.value = e.length;
     // let size = 0;
     // e.forEach((item) => {size += item.fileSize * 1.0;});
@@ -575,9 +630,10 @@ function selectOssChange(e) {
     emit("selected", e);
   }
 }
-function handleCardClick(item, event) {
+function handleCardClick(item: OssFileRow, event?: MouseEvent): void {
   if (!(props.isComponent && selectImage.value)) return;
-  if (event?.target?.closest?.(".preview") || event?.target?.closest?.(".card-checkbox")) {
+  const target = event?.target as HTMLElement | null;
+  if (target?.closest?.(".preview") || target?.closest?.(".card-checkbox")) {
     return;
   }
   const key = `${item.id},${item.url}`;
@@ -593,25 +649,30 @@ function handleCardClick(item, event) {
   selectOssChange(next);
 }
 // 页码改变时回调
-function pageChange(value) {
+function pageChange(value: number): void {
   selectedOss.value = [];
   searchForm.pageNumber = value;
   getDataList();
 }
 
 // 编辑分组
-function handleContextMenuEdit(root, node, data) {
+function handleContextMenuEdit(
+  _root: unknown,
+  _node: unknown,
+  data: OssGroupNode,
+): void {
   insertOrUpdate.value = "update";
   enableGroup.value = true;
-  groupFormValidate.value.id = data.value;
-  groupFormValidate.value.directoryName = data.title || data.label;
+  groupFormValidate.value.id = String(data.value ?? data.id ?? "");
+  groupFormValidate.value.directoryName = String(data.title ?? data.label ?? "");
   groupFormValidate.value.level = 0;
   groupFormValidate.value.parentId = "0";
 }
 // 删除分组
-async function handleContextMenuDelete(val) {
+async function handleContextMenuDelete(val?: OssGroupNode | null): Promise<void> {
+  void val;
   ElMessageBox.confirm("是否删除该分组", "提示", { type: "warning" }).then(async () => {
-      const res = await delFileDirectory(selectedGroupData.value.value);
+      const res = await delFileDirectory(String(selectedGroupData.value));
       if (res.success) {
         ElMessage.success("删除成功!");
         getDataList();
@@ -619,8 +680,10 @@ async function handleContextMenuDelete(val) {
       }
   }).catch(() => {});
 }
-async function submitAddGroup() {
-  formValidateRef.value.validate(async (valid) => {
+async function submitAddGroup(): Promise<void> {
+  const elForm = formValidateRef.value;
+  if (!elForm) return;
+  elForm.validate(async (valid: boolean) => {
     if (valid) {
       let res;
       const params = {
@@ -632,7 +695,7 @@ async function submitAddGroup() {
       if (insertOrUpdate.value === "insert") {
         res = await addFileDirectory(params);
       } else {
-        params.id = groupFormValidate.value.id;
+        Object.assign(params, { id: groupFormValidate.value.id });
         res = await updateFileDirectory(params);
       }
 
@@ -646,7 +709,7 @@ async function submitAddGroup() {
     }
   });
 }
-function handleClickAddGroup() {
+function handleClickAddGroup(): void {
   insertOrUpdate.value = "insert";
   groupFormValidate.value = {
     id: "",
@@ -658,20 +721,23 @@ function handleClickAddGroup() {
 }
 
 // 获取全部文件目录
-function getAllList(parent_id) {
+function getAllList(parent_id?: string | number): void {
   loading.value = true;
-  getFileDirectory(parent_id).then((res) => {
+  void parent_id;
+  getFileDirectory().then((res) => {
     loading.value = false;
     if (res.success) {
-      treeDataDefault.value = getTree(res.result);
+      treeDataDefault.value = getTree(
+        (res.result ?? []) as unknown as OssGroupNode[],
+      );
       updateTreeDataByRole();
     }
   });
 }
 // 文件目录分类格式化：仅展示一级分组
-function getTree(tree = []) {
-  const flat = [];
-  const walk = (nodes) => {
+function getTree(tree: OssGroupNode[] = []): OssGroupNode[] {
+  const flat: OssGroupNode[] = [];
+  const walk = (nodes?: OssGroupNode[]): void => {
     if (!nodes || !nodes.length) return;
     nodes.forEach((item) => {
       flat.push({
@@ -696,16 +762,17 @@ function getTree(tree = []) {
 }
 
 // 选择分类回调
-function handleCateChange(data) {
+function handleCateChange(data?: OssGroupNode[]): void {
   if (data) {
-    selectedGroupData.value = data[0];
-    let {value, type, level} = data[0];
-    list.value.push({value, type, level});
-    searchForm.fileDirectoryId = value;
-    if (value === "0" || value === 0) {
-      delete searchForm.fileDirectoryId;
+    const node = data[0] ?? {};
+    selectedGroupData.value = String(node.value ?? "");
+    const { value, type, level } = node;
+    list.value.push({ value, type, level });
+    searchForm.fileDirectoryId = value == null ? undefined : String(value);
+    if (String(value ?? "") === "0") {
+      searchForm.fileDirectoryId = undefined;
     }
-    searchForm.userEnums = type || activeRoleTab.value;
+    searchForm.userEnums = String(type ?? activeRoleTab.value);
     getDataList();
     selectedOss.value = [];
   }
@@ -733,29 +800,36 @@ function init() {
   getAllList();
 }
 // 查看大图
-function showPic(v) {
+function showPic(v: OssFileRow): void {
   prepareFileMeta(v);
   picTitle.value = v.name || "图片预览";
   picVisible.value = true;
 }
 // 查看文件（PDF 等）
-function showFile(v) {
+function showFile(v: OssFileRow): void {
   prepareFileMeta(v);
   fileTitle.value = v.name || "文件预览";
   fileVisible.value = true;
 }
 // 查看视频
-function showVideo(v) {
+function showVideo(v: OssFileRow): void {
   prepareFileMeta(v);
   videoTitle.value = v.name || "视频预览";
-  pendingVideoUrl.value = v.url;
+  pendingVideoUrl.value = String(v.url ?? "");
   videoVisible.value = true;
 }
-async function initDPlayer() {
+/** DPlayer 实例（只用到 destroy） */
+interface DPlayerInstance {
+  destroy?: () => void;
+}
+
+let dp: DPlayerInstance | null = null;
+
+async function initDPlayer(): Promise<void> {
   const container = dplayerRef.value;
   if (!container || !pendingVideoUrl.value) return;
   if (dp) {
-    dp.destroy();
+    dp.destroy?.();
     dp = null;
   }
   const { default: DPlayer } = await import("dplayer");
@@ -768,15 +842,15 @@ async function initDPlayer() {
   });
 }
 // 关闭视频
-function closeVideo() {
+function closeVideo(): void {
   if (dp) {
-    dp.destroy();
+    dp.destroy?.();
     dp = null;
   }
   pendingVideoUrl.value = "";
 }
 // 获取列表数据
-function getDataList(type = null) {
+function getDataList(_type: string | null = null): void {
   if (showType.value === "list") {
     pageSizeOpts.value = [10, 20, 50];
   } else {
@@ -785,10 +859,13 @@ function getDataList(type = null) {
   loading.value = true;
   getFileListData(searchForm)
     .then((res) => {
-      if (res && res.success && res.result) {
+      if (res?.success && res.result) {
         imgFailIds.value = new Set();
-        data.value = res.result.records || [];
-        total.value = res.result.total || 0;
+        const page = res.result as unknown as
+          | { records?: OssFileRow[]; total?: number }
+          | undefined;
+        data.value = page?.records ?? [];
+        total.value = page?.total ?? 0;
       } else {
         data.value = [];
         total.value = 0;
@@ -802,19 +879,21 @@ function getDataList(type = null) {
       loading.value = false;
     });
 }
-function isImageFile(row) {
-  return row?.fileCategory === "IMAGE" || (row?.fileType && row.fileType.includes("image"));
+function isImageFile(row?: OssFileRow | null): boolean {
+  return row?.fileCategory === "IMAGE" || Boolean(row?.fileType?.includes("image"));
 }
-function isVideoFile(row) {
-  return row?.fileCategory === "VIDEO" || (row?.fileType && row.fileType.includes("video"));
+
+function isVideoFile(row?: OssFileRow | null): boolean {
+  return row?.fileCategory === "VIDEO" || Boolean(row?.fileType?.includes("video"));
 }
-function isPdfFile(row) {
+
+function isPdfFile(row?: OssFileRow | null): boolean {
   return (
     row?.fileType === "application/pdf" ||
-    (row?.name && row.name.toLowerCase().endsWith(".pdf"))
+    Boolean(row?.name?.toLowerCase().endsWith(".pdf"))
   );
 }
-function previewFile(item) {
+function previewFile(item: OssFileRow): void {
   if (isVideoFile(item)) {
     showVideo(item);
   } else if (isImageFile(item)) {
@@ -823,16 +902,19 @@ function previewFile(item) {
     showFile(item);
   }
 }
-function prepareFileMeta(v) {
+function prepareFileMeta(v: OssFileRow): void {
   file.value = v;
-  file.value.msize = ((v.fileSize * 1.0) / (1024 * 1024)).toFixed(2) + " MB";
+  file.value.msize = `${((Number(v.fileSize ?? 0) * 1.0) / (1024 * 1024)).toFixed(2)} MB`;
 }
 // 上传文件超过大小限制
-function handleMaxSize() {
+function handleMaxSize(_file?: File): void {
   ElMessage.warning("所选文件大小过大，不得超过 20MB");
 }
 // 上传成功回调
-function handleSuccess(res, file) {
+function handleSuccess(
+  res: { success?: boolean; message?: string },
+  file: { name?: string },
+): void {
   if (!canUploadImages.value) {
     ElMessage.warning("当前模块不支持上传");
     return;
@@ -841,25 +923,25 @@ function handleSuccess(res, file) {
     ElMessage.success("上传文件 " + file.name + " 成功");
     getDataList();
   } else {
-    ElMessage.error(res.message);
+    ElMessage.error(res.message ?? "上传失败");
   }
 }
 // 上传失败回调
-function handleError(error, file, fileList) {
-  ElMessage.error(error.toString());
+function handleError(error: unknown): void {
+  ElMessage.error(String(error));
 }
 // 取消修改文件名
 function handleCancel() {
   modalVisible.value = false;
 }
 // 下载文件
-function download(v) {
+function download(v: OssFileRow): void {
   window.open(
-    v.url + "?attname=&response-content-type=application/octet-stream"
+    `${String(v.url ?? "")}?attname=&response-content-type=application/octet-stream`,
   );
 }
 // 批量删除文件
-function removeAll() {
+function removeAll(): void {
   if (selectCount.value <= 0) {
     ElMessage.warning("您还未选择要删除的数据");
     return;
@@ -870,7 +952,7 @@ function removeAll() {
         ids += e.id + ",";
       });
       ids = ids.substring(0, ids.length - 1);
-      deleteFile(ids).then((res) => {
+      deleteFile(ids, {}).then((res: { success?: boolean }) => {
         if (res.success) {
           selectedOss.value = [];
           // clearSelectAll();
@@ -878,13 +960,13 @@ function removeAll() {
           ElMessage.success("批量删除文件成功");
         }
       })
-        .catch((err) => {});
+        .catch(() => {});
   }).catch(() => {});
 }
 // 单个删除文件
-function remove(v) {
+function remove(v: OssFileRow): void {
   ElMessageBox.confirm("您确认要删除文件 " + v.name + " ?", "确认删除", { type: "warning" }).then(() => {
-      deleteFile(v.id).then((res) => {
+      deleteFile(String(v.id ?? ""), {}).then((res: { success?: boolean }) => {
         if (res.success) {
           ElMessage.success("删除文件 " + v.name + " 成功");
           getDataList();
@@ -893,8 +975,10 @@ function remove(v) {
   }).catch(() => {});
 }
 // 提交修改文件名
-function handleSubmit() {
-  formRef.value.validate((valid) => {
+function handleSubmit(): void {
+  const elForm = formRef.value;
+  if (!elForm) return;
+  elForm.validate((valid: boolean) => {
     if (valid) {
       submitLoading.value = true;
       let params = {

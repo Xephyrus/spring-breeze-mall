@@ -118,7 +118,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import loginBgUrl from "@/assets/login-bg.jpg";
 import loginLogoUrl from "@/assets/logo-lilishop.png";
 import { computed, reactive, ref, watch } from "vue";
@@ -131,13 +130,13 @@ import util from "@/libs/util.js";
 import { setStore } from "@spring-breeze/shared";
 import { ElMessage } from "element-plus";
 import { md5 } from "@/utils/md5.js";
-import Footer from "@/views/main-components/footer";
-import Header from "@/views/main-components/header";
-import verify from "@/views/my-components/verify";
+import Footer from "@/views/main-components/footer.vue";
+import Header from "@/views/main-components/header.vue";
+import verify from "@/views/my-components/verify/index.vue";
 import Cookies from "js-cookie";
 import { useAppStore } from "@/stores/app";
 
-import { STORAGE_KEYS } from "@/constants/storage-keys";
+import { COOKIE_KEYS, STORAGE_KEYS } from "@/constants/storage-keys";
 const route = useRoute();
 const router = useRouter();
 const appStore = useAppStore();
@@ -175,12 +174,35 @@ const ruleInline = {
   ],
   code: [{ required: true, message: "请输入手机验证码" }],
 };
-const codeMsg = ref("发送验证码");
-let interval = null;
+/** Element Plus 表单实例 */
+interface FormInstanceLike {
+  validate: (callback: (valid: boolean) => void) => void;
+}
 
-const usernameLoginFormRef = ref(null);
-const formSmsRef = ref(null);
-const verifyRef = ref(null);
+/** 滑块验证组件实例 */
+interface VerifyInstance {
+  show?: boolean;
+  init?: () => void;
+}
+
+/** 登录接口返回（ResultMessage 的宽松形态） */
+interface LoginResult {
+  success?: boolean;
+  result?: {
+    accessToken?: string;
+    refreshToken?: string;
+    storeLogo?: string;
+    [key: string]: unknown;
+  };
+  [key: string]: unknown;
+}
+
+const codeMsg = ref<string | number>("发送验证码");
+let interval: ReturnType<typeof setInterval> | null = null;
+
+const usernameLoginFormRef = ref<FormInstanceLike | null>(null);
+const formSmsRef = ref<FormInstanceLike | null>(null);
+const verifyRef = ref<VerifyInstance | null>(null);
 
 const isMobileValid = computed(() => {
   return RegExp.mobile.test(formSms.mobile);
@@ -203,20 +225,22 @@ watch(
 
 window.localStorage.setItem(STORAGE_KEYS.menuData, "");
 
-function hideVerify() {
-  verifyRef.value.show = false;
+function hideVerify(): void {
+  if (verifyRef.value) verifyRef.value.show = false;
 }
 
-function afterLogin(res) {
-  const accessToken = res.result.accessToken;
+function afterLogin(res: LoginResult): void {
+  const accessToken = res.result?.accessToken ?? "";
   setStore(STORAGE_KEYS.accessToken, accessToken);
-  setStore(STORAGE_KEYS.refreshToken, res.result.refreshToken);
+  setStore(STORAGE_KEYS.refreshToken, res.result?.refreshToken ?? "");
 
-  userMsg()
-    .then((res) => {
+  userMsg({})
+    .then((res: { success: boolean; result?: Record<string, unknown> }) => {
       if (res.success) {
         setStore("saveLogin", saveLogin.value);
-        const profile = util.pickSellerProfile(res.result);
+        const profile = util.pickSellerProfile(
+          (res.result ?? {}) as Partial<Record<string, unknown>>,
+        );
         if (saveLogin.value) {
           Cookies.set(COOKIE_KEYS.userInfoSeller, JSON.stringify(profile), {
             expires: 7,
@@ -226,9 +250,12 @@ function afterLogin(res) {
         }
 
         util.initRouter();
-        appStore.setAvatarPath(res.result.storeLogo);
+        appStore.setAvatarPath(String(res.result?.storeLogo ?? ""));
 
-        const redirectRouter = route.query.redirect;
+        const rawRedirect = route.query.redirect;
+        const redirectRouter = Array.isArray(rawRedirect)
+          ? String(rawRedirect[0] ?? "")
+          : String(rawRedirect ?? "");
         router.push({
           path: redirectRouter || "/home",
         });
@@ -241,13 +268,13 @@ function afterLogin(res) {
     });
 }
 
-function sendCode() {
+function sendCode(): void {
   if (!isMobileValid.value) {
     ElMessage.warning("请输入正确的手机号");
     return;
   }
   if (!verifyStatus.value) {
-    verifyRef.value.init();
+    verifyRef.value?.init?.();
     return;
   }
   if (time.value === 60) {
@@ -268,7 +295,7 @@ function sendCode() {
               time.value = 60;
               codeMsg.value = "重新发送";
               verifyStatus.value = false;
-              clearInterval(interval);
+              if (interval) clearInterval(interval);
             } else {
               codeMsg.value = time.value;
             }
@@ -283,24 +310,24 @@ function sendCode() {
   }
 }
 
-function submitLogin() {
+function submitLogin(): void {
   if (!canSubmitLogin.value) return;
 
   if (loginType.value === "passwordLogin") {
-    usernameLoginFormRef.value.validate((valid) => {
+    usernameLoginFormRef.value?.validate((valid: boolean) => {
       if (valid) {
-        verifyRef.value.init();
+        verifyRef.value?.init?.();
       }
     });
   } else if (loginType.value === "mobileLogin") {
-    formSmsRef.value.validate((valid) => {
+    formSmsRef.value?.validate((valid: boolean) => {
       if (valid) {
         loading.value = true;
         storeSmsLogin(formSms)
           .then((res) => {
             loading.value = false;
             if (res.success) {
-              afterLogin(res);
+              afterLogin(res as unknown as LoginResult);
             }
           })
           .catch(() => {
@@ -311,7 +338,7 @@ function submitLogin() {
   }
 }
 
-function verifyChange(con) {
+function verifyChange(con: { status: boolean }): void {
   if (!con.status) return;
 
   if (loginType.value === "passwordLogin") {
@@ -319,11 +346,11 @@ function verifyChange(con) {
     const fd = new FormData();
     fd.append("username", form.username);
     fd.append("password", md5(form.password));
-    login(fd)
+    login(fd as unknown as Record<string, unknown>)
       .then((res) => {
         loading.value = false;
         if (res && res.success) {
-          afterLogin(res);
+          afterLogin(res as unknown as LoginResult);
         }
       })
       .catch(() => {

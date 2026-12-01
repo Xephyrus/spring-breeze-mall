@@ -249,7 +249,7 @@ export const renameFile = (params: Query) => {
   return postRequest<null>(`${sellerUrl}/store/common/file/rename`, params);
 };
 // 删除文件
-export const deleteFile = (ids: Query, params: Query) => {
+export const deleteFile = (ids: string | number, params: Query = {}) => {
   return deleteRequest<null>(`${sellerUrl}/store/common/file/delete/${ids}`, params);
 };
 // 下载文件
