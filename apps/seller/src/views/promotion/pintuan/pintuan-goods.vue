@@ -49,7 +49,7 @@
                 :precision="2"
                 controls-position="right"
                 size="small"
-                @change="(val) => updateGoodsPrice($index, val)"
+                @change="(val: number | undefined) => updateGoodsPrice($index, val ?? 0)"
               />
             </template>
           </el-table-column>
@@ -149,7 +149,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { computed, onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { getPintuanGoodsList, getPintuanDetail, editPintuan } from "@/api/promotion";
@@ -170,15 +169,55 @@ const searchForm = reactive({
   pageNumber: 1,
   pageSize: 20,
 });
-const data = ref([]);
+/** 拼团活动详情 */
+interface PintuanDetail {
+  id?: string | number;
+  promotionName?: string;
+  promotionStatus?: string;
+  startTime?: string;
+  endTime?: string;
+  requiredNum?: number | string;
+  limitNum?: number | string;
+  [key: string]: unknown;
+}
+
+/** 拼团商品行 */
+interface PintuanGoodsRow {
+  skuId?: string | number;
+  goodsId?: string | number;
+  goodsName?: string;
+  price?: number | string | null;
+  originalPrice?: number | string | null;
+  quantity?: number | string | null;
+  storeId?: string | number;
+  sellerName?: string;
+  thumbnail?: string;
+  categoryPath?: string;
+  goodsType?: string;
+  id?: string | number;
+  [key: string]: unknown;
+}
+
+/** liliDialog 组件实例（只用到 goodsData / open） */
+interface LiliDialogInstance {
+  goodsData: unknown[];
+  open: (type: string) => void;
+}
+
+/** el-table 实例（只用到 clearSelection） */
+interface TableInstance {
+  clearSelection: () => void;
+}
+
+const data = ref<PintuanDetail[]>([]);
 const total = ref(0);
-const goodsData = ref([]);
-const selectList = ref([]);
+const goodsData = ref<PintuanGoodsRow[]>([]);
+const selectList = ref<PintuanGoodsRow[]>([]);
 const selectCount = ref(0);
 
 // liliDialogRef：模板 ref 改名避免与 import 的组件同名互相覆盖
-const liliDialogRef = ref(null);
-const table = ref(null);
+const liliDialogRef = ref<LiliDialogInstance | null>(null);
+const table = ref<TableInstance | null>(null);
 
 const readonly = computed(() => {
   return route.query.status === "view" || promotionStatus.value !== "NEW";
@@ -188,23 +227,27 @@ onMounted(() => {
   init();
 });
 
-function promotionStatusText(status) {
-  const map = {
+function promotionStatusText(status?: string | null): string {
+  const map: Record<string, string> = {
     NEW: "未开始",
     START: "已开始",
     END: "已结束",
     CLOSE: "已关闭",
   };
+  if (!status) return "未知";
   return map[status] || "未知";
 }
 
-function promotionStatusTagType(status) {
-  const map = {
+function promotionStatusTagType(
+  status?: string | null,
+): "info" | "success" | "danger" | "warning" | "primary" {
+  const map: Record<string, "info" | "success" | "danger"> = {
     NEW: "info",
     START: "success",
     END: "danger",
     CLOSE: "danger",
   };
+  if (!status) return "danger";
   return map[status] || "danger";
 }
 
@@ -225,36 +268,37 @@ function changePageSize() {
   getDataList();
 }
 
-function getPintuanMsg() {
-  getPintuanDetail(route.query.id).then((res) => {
+function getPintuanMsg(): void {
+  const detailId = Array.isArray(route.query.id) ? route.query.id[0] : route.query.id;
+  getPintuanDetail(String(detailId ?? "")).then((res) => {
     if (res.success && res.result) {
-      data.value = [res.result];
-      promotionStatus.value = res.result.promotionStatus;
+      const detail = res.result as unknown as PintuanDetail;
+      data.value = [detail];
+      promotionStatus.value = String(detail.promotionStatus ?? "NEW");
       getDataList();
     }
   });
 }
 
-function getDataList() {
+function getDataList(): void {
   loading.value = true;
   const params = {
-    pintuanId: route.query.id,
+    pintuanId: String(route.query.id ?? ""),
     pageNumber: readonly.value ? searchForm.pageNumber : 1,
     pageSize: readonly.value ? searchForm.pageSize : 1000,
   };
   getPintuanGoodsList(params).then((res) => {
     loading.value = false;
     if (res.success && res.result) {
-      const serverRecords = res.result.records || [];
-      goodsData.value = readonly.value
-        ? serverRecords
-        : mergeGoodsData(serverRecords);
-      total.value = res.result.total || 0;
+      const page = res.result as { records?: PintuanGoodsRow[]; total?: number };
+      const serverRecords = page.records ?? [];
+      goodsData.value = readonly.value ? serverRecords : mergeGoodsData(serverRecords);
+      total.value = page.total ?? 0;
     }
   });
 }
 
-function mergeGoodsData(serverRecords) {
+function mergeGoodsData(serverRecords: PintuanGoodsRow[]): PintuanGoodsRow[] {
   const localMap = new Map(goodsData.value.map((item) => [item.skuId, item]));
   const serverSkuIds = new Set(serverRecords.map((item) => item.skuId));
 
@@ -269,18 +313,22 @@ function mergeGoodsData(serverRecords) {
   return [...merged, ...unsavedItems];
 }
 
-function openSkuList() {
-  const data = JSON.parse(JSON.stringify(goodsData.value));
-  data.forEach((e) => {
-    e.id = e.skuId;
+function openSkuList(): void {
+  const dialog = liliDialogRef.value;
+  if (!dialog) return;
+  const picked = JSON.parse(JSON.stringify(goodsData.value)) as PintuanGoodsRow[];
+  picked.forEach((item) => {
+    item.id = item.skuId;
   });
-  liliDialogRef.value.goodsData = data;
-  liliDialogRef.value.open("goods");
+  dialog.goodsData = picked;
+  dialog.open("goods");
 }
 
-function selectedGoodsData(selected) {
-  const existingMap = new Map(goodsData.value.map((item) => [item.skuId, item]));
-  goodsData.value = selected.map((item) => {
+function selectedGoodsData(selected: PintuanGoodsRow[]): void {
+  const existingMap = new Map<string | number | undefined, PintuanGoodsRow>(
+    goodsData.value.map((item) => [item.skuId, item]),
+  );
+  goodsData.value = selected.map((item): PintuanGoodsRow => {
     const existed = existingMap.get(item.id);
     if (existed) {
       return existed;
@@ -302,24 +350,24 @@ function selectedGoodsData(selected) {
   clearSelectAll();
 }
 
-function updateGoodsPrice(index, value) {
+function updateGoodsPrice(index: number, value: number | string): void {
   if (goodsData.value[index]) {
     goodsData.value[index].price = value;
   }
 }
 
-function changeSelect(selection) {
+function changeSelect(selection: PintuanGoodsRow[]): void {
   selectList.value = selection;
   selectCount.value = selection.length;
 }
 
-function clearSelectAll() {
+function clearSelectAll(): void {
   table.value?.clearSelection();
   selectList.value = [];
   selectCount.value = 0;
 }
 
-function delGoods(index) {
+function delGoods(index: number): void {
   goodsData.value.splice(index, 1);
   selectCount.value = 0;
 }

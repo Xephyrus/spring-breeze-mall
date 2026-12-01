@@ -135,7 +135,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { savePintuan, editPintuan, getPintuanDetail } from "@/api/promotion";
@@ -147,8 +146,52 @@ import { unixToDate } from "@/utils/filters";
 const route = useRoute();
 const router = useRouter();
 
+/** 拼团商品行（提交时的 promotionGoodsList） */
+interface PintuanGoods {
+  skuId?: string | number;
+  goodsId?: string | number;
+  goodsName?: string;
+  sn?: string;
+  simpleSpecs?: string;
+  price?: number | string | null;
+  originalPrice?: number | string | null;
+  quantity?: number | string | null;
+  storeId?: string | number;
+  sellerName?: string;
+  thumbnail?: string;
+  categoryPath?: string;
+  goodsType?: string;
+  id?: string | number;
+  [key: string]: unknown;
+}
+
+/** 拼团活动表单 */
+interface PintuanForm {
+  id?: string | number;
+  promotionName: string;
+  promotionTitle: string;
+  requiredNum: string;
+  fictitious: number;
+  limitNum: string;
+  startTime: string;
+  endTime: string;
+  rangeTime: Date[];
+  [key: string]: unknown;
+}
+
+/** Element Plus 表单实例（只用到 validate） */
+interface FormInstanceLike {
+  validate: (callback: (valid: boolean) => void) => void;
+}
+
+/** liliDialog 组件实例（只用到 goodsData / open） */
+interface LiliDialogInstance {
+  goodsData: unknown[];
+  open: (type: string) => void;
+}
+
 const id = ref(route.query.id);
-const form = ref({
+const form = ref<PintuanForm>({
   promotionName: "",
   promotionTitle: "",
   requiredNum: "",
@@ -180,14 +223,14 @@ const formValidate = ref({
 });
 const submitLoading = ref(false);
 const options = ref({
-  disabledDate(date) {
-    return date && date.valueOf() < Date.now() - 86400000;
+  disabledDate(date?: Date): boolean {
+    return Boolean(date) && (date?.valueOf() ?? 0) < Date.now() - 86400000;
   },
 });
 
-const formRef = ref(null);
-const liliDialogRef = ref(null);
-const goodsData = ref([]);
+const formRef = ref<FormInstanceLike | null>(null);
+const liliDialogRef = ref<LiliDialogInstance | null>(null);
+const goodsData = ref<PintuanGoods[]>([]);
 
 onMounted(() => {
   if (id.value) {
@@ -202,18 +245,22 @@ function closeCurrentPage() {
   router.back();
 }
 
-function openSkuList() {
-  const data = JSON.parse(JSON.stringify(goodsData.value));
-  data.forEach((e) => {
-    e.id = e.skuId;
+function openSkuList(): void {
+  const dialog = liliDialogRef.value;
+  if (!dialog) return;
+  const picked = JSON.parse(JSON.stringify(goodsData.value)) as PintuanGoods[];
+  picked.forEach((item) => {
+    item.id = item.skuId;
   });
-  liliDialogRef.value.goodsData = data;
-  liliDialogRef.value.open("goods");
+  dialog.goodsData = picked;
+  dialog.open("goods");
 }
 
-function selectedGoodsData(selected) {
-  const existingMap = new Map(goodsData.value.map((item) => [item.skuId, item]));
-  goodsData.value = selected.map((item) => {
+function selectedGoodsData(selected: PintuanGoods[]): void {
+  const existingMap = new Map<string | number | undefined, PintuanGoods>(
+    goodsData.value.map((item) => [item.skuId, item]),
+  );
+  goodsData.value = selected.map((item): PintuanGoods => {
     const existed = existingMap.get(item.id);
     if (existed) {
       return existed;
@@ -236,11 +283,11 @@ function selectedGoodsData(selected) {
   });
 }
 
-function delGoods(index) {
+function delGoods(index: number): void {
   goodsData.value.splice(index, 1);
 }
 
-function buildGoodsParams(params) {
+function buildGoodsParams(params: Record<string, unknown>): boolean {
   if (!goodsData.value.length) {
     delete params.promotionGoodsList;
     return true;
@@ -250,7 +297,7 @@ function buildGoodsParams(params) {
       Message.warning(`请填写【${item.goodsName}】的拼团价`);
       return false;
     }
-    if (!item.quantity || item.quantity <= 0) {
+    if (!item.quantity || Number(item.quantity) <= 0) {
       Message.warning(`请填写【${item.goodsName}】的拼团库存`);
       return false;
     }
@@ -265,14 +312,16 @@ function buildGoodsParams(params) {
   return true;
 }
 
-function handleSubmit() {
-  formRef.value.validate((valid) => {
+function handleSubmit(): void {
+  const elForm = formRef.value;
+  if (!elForm) return;
+  elForm.validate((valid: boolean) => {
     if (!valid) return;
     submitLoading.value = true;
     const params = JSON.parse(JSON.stringify(form.value));
     params.fictitious = !!params.fictitious;
-    params.startTime = unixToDate(form.value.rangeTime[0] / 1000);
-    params.endTime = unixToDate(form.value.rangeTime[1] / 1000);
+    params.startTime = unixToDate(new Date(form.value.rangeTime[0]).getTime() / 1000);
+    params.endTime = unixToDate(new Date(form.value.rangeTime[1]).getTime() / 1000);
 
     if (!params.startTime || !params.endTime) {
       Message.error("活动时间不能为空");
@@ -313,14 +362,20 @@ function handleSubmit() {
     }
   });
 }
-function getDetail() {
-  getPintuanDetail(id.value).then((res) => {
+function getDetail(): void {
+  const detailId = Array.isArray(id.value) ? id.value[0] : id.value;
+  getPintuanDetail(String(detailId ?? "")).then((res) => {
     if (res.success) {
-      const data = res.result;
-      goodsData.value = data.promotionGoodsList || [];
+      const data = (res.result ?? {}) as Record<string, unknown>;
+      goodsData.value = (data.promotionGoodsList as PintuanGoods[] | undefined) ?? [];
       delete data.promotionGoodsList;
-      data.rangeTime = [new Date(data.startTime), new Date(data.endTime)];
-      form.value = data;
+      form.value = {
+        ...(data as unknown as PintuanForm),
+        rangeTime: [
+          new Date(data.startTime as string | number),
+          new Date(data.endTime as string | number),
+        ],
+      };
       form.value.fictitious = data.fictitious ? 1 : 0;
     }
   });

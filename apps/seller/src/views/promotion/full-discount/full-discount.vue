@@ -126,7 +126,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { computed, onMounted, reactive, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { getFullDiscountList, updateFullDiscount } from "@/api/promotion";
@@ -170,11 +169,55 @@ const addBtnText = computed(() => {
   return "新增满减活动";
 });
 
-const selectDate = ref([]);
+/** 满减/满折/满赠活动行 */
+interface FullDiscountRow {
+  id?: string | number;
+  promotionName?: string;
+  promotionStatus?: string;
+  activityType?: string;
+  title?: string;
+  rulesJson?: string;
+  fullMoney?: number | string;
+  fullMinus?: number | string;
+  fullRate?: number | string;
+  fullNum?: number;
+  fullRateFlag?: boolean;
+  giftFlag?: boolean;
+  fullMinusFlag?: boolean;
+  [key: string]: unknown;
+}
+
+/** 满减规则项（rulesJson 解析结果） */
+interface FullDiscountRule {
+  fullMoney?: number | string;
+  fullMinus?: number | string;
+  fullRate?: number | string;
+  fullNum?: number;
+  giftItems?: unknown[];
+  [key: string]: unknown;
+}
+
+/** 查询表单 */
+interface FullDiscountQuery {
+  pageNumber: number;
+  pageSize: number;
+  sort: string;
+  order: string;
+  promotionName: string;
+  promotionStatus: string;
+  startTime?: number | null;
+  endTime?: number | null;
+  activityType?: string;
+  [key: string]: unknown;
+}
+
+type TagType = "info" | "success" | "danger" | "warning" | "primary";
+
+const selectDate = ref<Date[]>([]);
 const total = ref(0);
 const loading = ref(false);
 let queryVersion = 0;
-const searchForm = reactive({
+const searchForm = reactive<FullDiscountQuery>({
   pageNumber: 1,
   pageSize: 20,
   sort: "createTime",
@@ -182,7 +225,7 @@ const searchForm = reactive({
   promotionName: "",
   promotionStatus: "",
 });
-const data = ref([]);
+const data = ref<FullDiscountRow[]>([]);
 const searchFormRef = ref(null);
 
 watch(currentActivityType, () => {
@@ -194,14 +237,14 @@ onMounted(() => {
   init();
 });
 
-function resolveRowType(row) {
+function resolveRowType(row?: FullDiscountRow | null): string {
   if (row?.activityType) return row.activityType;
   if (row?.fullRateFlag) return "FULL_RATE";
   if (!row?.fullMinusFlag && row?.giftFlag) return "FULL_GIFT";
   return "FULL_MINUS";
 }
 
-function activityTypeText(row) {
+function activityTypeText(row?: FullDiscountRow | null): string {
   const type = resolveRowType(row);
   if (type === "SINGLE_REDUCTION") return "单品立减";
   if (type === "FULL_COUNT_MINUS") return "多件优惠";
@@ -210,18 +253,18 @@ function activityTypeText(row) {
   return "满减";
 }
 
-function activityTagType(row) {
+function activityTagType(row?: FullDiscountRow | null): TagType {
   const type = resolveRowType(row);
   if (type === "FULL_RATE") return "warning";
   if (type === "FULL_GIFT") return "success";
   return "danger";
 }
 
-function formatRowRules(row) {
+function formatRowRules(row?: FullDiscountRow | null): string {
   if (row?.title) return row.title;
   if (row?.rulesJson) {
     try {
-      const rules = JSON.parse(row.rulesJson);
+      const rules = JSON.parse(String(row.rulesJson)) as FullDiscountRule[];
       if (Array.isArray(rules) && rules.length) {
         const type = resolveRowType(row);
         return rules
@@ -249,23 +292,25 @@ function formatRowRules(row) {
   return "-";
 }
 
-function promotionStatusText(status) {
-  const map = {
+function promotionStatusText(status?: string | null): string {
+  const map: Record<string, string> = {
     NEW: "未开始",
     START: "已开始",
     END: "已结束",
     CLOSE: "已关闭",
   };
+  if (!status) return "未知";
   return map[status] || "未知";
 }
 
-function promotionStatusTagType(status) {
-  const map = {
+function promotionStatusTagType(status?: string | null): TagType {
+  const map: Record<string, TagType> = {
     NEW: "info",
     START: "success",
     END: "danger",
     CLOSE: "danger",
   };
+  if (!status) return "danger";
   return map[status] || "danger";
 }
 
@@ -273,14 +318,14 @@ function init() {
   getDataList();
 }
 
-function openOrClose(row) {
+function openOrClose(row: FullDiscountRow): void {
   if (row.promotionStatus === "NEW" || row.promotionStatus === "START") {
     Modal.confirm({
       title: "提示",
       content: "确认关闭此活动吗？需要一定时间才能生效，请耐心等待",
       loading: true,
       onOk: () => {
-        updateFullDiscount(row.id).then((res) => {
+        updateFullDiscount(String(row.id ?? ""), {}).then((res) => {
           Modal.remove();
           if (res.success) {
             Message.success("关闭成功");
@@ -317,15 +362,18 @@ function getDataList() {
     searchForm.startTime = null;
     searchForm.endTime = null;
   }
-  const query = {
+  const query: FullDiscountQuery = {
     ...searchForm,
     activityType: currentActivityType.value,
   };
   getFullDiscountList(query).then((res) => {
     if (version !== queryVersion) return;
     if (res.success) {
-      data.value = res.result.records;
-      total.value = res.result.total;
+      const page = res.result as
+        | { records?: FullDiscountRow[]; total?: number }
+        | undefined;
+      data.value = page?.records ?? [];
+      total.value = page?.total ?? 0;
     }
   }).catch(() => {
     if (version === queryVersion) Message.error("活动列表加载失败，请点击搜索重试");
@@ -341,14 +389,14 @@ function add() {
   });
 }
 
-function goDetail(row) {
+function goDetail(row: FullDiscountRow): void {
   router.push({
     name: "full-discount-detail",
-    query: { id: row.id, activityType: resolveRowType(row) },
+    query: { id: String(row.id ?? ""), activityType: resolveRowType(row) },
   });
 }
 
-function copyActivity(row) {
+function copyActivity(row: FullDiscountRow): void {
   router.push({
     name: "full-discount-detail",
     query: { copyId: row.id, activityType: resolveRowType(row) },
