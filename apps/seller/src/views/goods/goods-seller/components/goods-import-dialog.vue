@@ -81,7 +81,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { computed, ref } from "vue";
 import {
   downloadGoodsImportTemplate,
@@ -102,7 +101,15 @@ const dialogVisible = computed({
 
 const templateLoading = ref(false); // 模板下载 loading
 const importing = ref(false); // 导入请求 loading
-const importResult = ref(null); // 导入结果 {successCount, failCount, failList}
+/** 导入结果（后端返回的成功/失败统计） */
+interface ImportResult {
+  successCount?: number;
+  failCount?: number;
+  failList?: Array<{ row?: number; message?: string; [key: string]: unknown }>;
+  [key: string]: unknown;
+}
+
+const importResult = ref<ImportResult | null>(null); // 导入结果 {successCount, failCount, failList}
 const failList = computed(() => importResult.value?.failList || []);
 
 // 下载导入模板
@@ -119,7 +126,7 @@ function handleDownloadTemplate() {
 }
 
 // 选择文件后立即上传（手动模式，before-upload 返回 false 阻止自动提交）
-function handleImportUpload(file) {
+function handleImportUpload(file: File): boolean {
   if (!/\.xlsx$/i.test(file.name)) {
     Message.error("请上传 .xlsx 文件");
     return false;
@@ -128,7 +135,7 @@ function handleImportUpload(file) {
   importGoodsExcel(file)
     .then((res) => {
       if (res.success) {
-        importResult.value = res.result || {};
+        importResult.value = (res.result ?? {}) as ImportResult;
       }
     })
     .finally(() => {
@@ -138,7 +145,7 @@ function handleImportUpload(file) {
 }
 
 // CSV 字段转义：含逗号、引号或换行时用引号包裹
-function csvField(value) {
+function csvField(value: unknown): string {
   const text = value == null ? "" : String(value);
   if (/[",\n\r]/.test(text)) {
     return `"${text.replace(/"/g, '""')}"`;

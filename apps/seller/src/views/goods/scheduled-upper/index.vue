@@ -47,7 +47,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 /**
  * 商家商品定时上架列表，复用统一的商品筛选和列表布局。
  * @author Bulbasaur
@@ -61,44 +60,85 @@ import { Message, Modal } from "@/utils/message";
 
 defineOptions({ name: "goodsScheduledUpper" });
 
+/** 已选商品（通用商品选择器返回 SKU 维度） */
+interface SelectedGoods {
+  goodsId?: string | number;
+  goodsName?: string;
+  thumbnail?: string;
+  original?: string;
+  [key: string]: unknown;
+}
+
+/** 定时上下架计划行 */
+interface ScheduleRow {
+  id?: string | number;
+  goodsName?: string;
+  scheduledUpperTime?: string;
+  scheduledDownTime?: string;
+  scheduledUpperReason?: string;
+  scheduledDownReason?: string;
+  [key: string]: unknown;
+}
+
+/** 定时上下架表单 */
+interface ScheduleForm {
+  status: string;
+  goodsIds: Array<string | number>;
+  triggerTime: string;
+  reason: string;
+}
+
+/** 通用商品选择器实例（只用到 goodsData / open） */
+interface GoodsPickerInstance {
+  goodsData: unknown[];
+  open: (type: string) => void;
+}
+
 const activeStatus = ref("SCHEDULED_UPPER");
 const refreshKey = ref(0);
 const dialogVisible = ref(false);
 const saving = ref(false);
 const editing = ref(false);
-const goodsPicker = ref(null);
-const selectedGoods = ref([]);
-const selectedProducts = computed(() => [...new Map(selectedGoods.value.map(goods => [goods.goodsId, goods])).values()]);
-const form = ref({ status: "UPPER", goodsIds: [], triggerTime: "", reason: "" });
+const goodsPicker = ref<GoodsPickerInstance | null>(null);
+const selectedGoods = ref<SelectedGoods[]>([]);
+const selectedProducts = computed(() => [
+  ...new Map(selectedGoods.value.map((goods) => [goods.goodsId, goods])).values(),
+]);
+const form = ref<ScheduleForm>({
+  status: "UPPER",
+  goodsIds: [],
+  triggerTime: "",
+  reason: "",
+});
 const dialogTitle = computed(() => `${editing.value ? '编辑' : '添加'}定时${form.value.status === 'UPPER' ? '上架' : '下架'}`);
 
-function openSchedule(status) {
+function openSchedule(status: string): void {
   editing.value = false;
   form.value = { status, goodsIds: [], triggerTime: "", reason: "" };
   selectedGoods.value = [];
   dialogVisible.value = true;
 }
 
-function editSchedule(row) {
+function editSchedule(row: ScheduleRow): void {
   const upper = activeStatus.value === "SCHEDULED_UPPER";
   editing.value = true;
   selectedGoods.value = [{ goodsId: row.id, goodsName: row.goodsName }];
   form.value = {
     status: upper ? "UPPER" : "DOWN",
-    goodsIds: [row.id],
+    goodsIds: row.id == null ? [] : [row.id],
     triggerTime: (upper ? row.scheduledUpperTime : row.scheduledDownTime) || "",
     reason: (upper ? row.scheduledUpperReason : row.scheduledDownReason) || "",
   };
   dialogVisible.value = true;
 }
 
-function deleteSchedule(row) {
+function deleteSchedule(row: ScheduleRow): void {
   const status = activeStatus.value === "SCHEDULED_UPPER" ? "UPPER" : "DOWN";
   Modal.confirm({
     title: "删除定时计划",
     content: `确认删除“${row.goodsName}”的定时${status === 'UPPER' ? '上架' : '下架'}计划？`,
     onOk: async () => {
-      const res = await cancelGoodsMarketSchedule(row.id, status);
+      const res = await cancelGoodsMarketSchedule(String(row.id ?? ""), status);
       if (res.success) {
         Message.success("定时计划已删除");
         refreshKey.value++;
@@ -107,32 +147,46 @@ function deleteSchedule(row) {
   });
 }
 
-function openGoodsPicker() {
-  goodsPicker.value.goodsData = selectedGoods.value.slice();
-  goodsPicker.value.open("goods");
+function openGoodsPicker(): void {
+  const picker = goodsPicker.value;
+  if (!picker) return;
+  picker.goodsData = selectedGoods.value.slice();
+  picker.open("goods");
 }
 
-function selectGoods(goods) {
-  selectedGoods.value = (goods || []).filter(item => item.goodsId);
+function selectGoods(goods: SelectedGoods[]): void {
+  selectedGoods.value = (goods || []).filter((item) => item.goodsId);
   // 通用选择器返回SKU；上下架按商品操作，同一商品的多个SKU只提交一次。
-  form.value.goodsIds = [...new Set(selectedGoods.value.map(item => item.goodsId))];
+  form.value.goodsIds = [
+    ...new Set(
+      selectedGoods.value
+        .map((item) => item.goodsId)
+        .filter((id): id is string | number => id != null),
+    ),
+  ];
 }
 
-function removeGoods(goodsId) {
+function removeGoods(goodsId?: string | number): void {
   selectGoods(selectedGoods.value.filter(item => item.goodsId !== goodsId));
 }
 
-function disabledPastDate(date) {
+function disabledPastDate(date?: Date): boolean {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
-  return date.getTime() < today.getTime();
+  return Boolean(date) && (date?.getTime() ?? 0) < today.getTime();
 }
 
-async function saveSchedule() {
+async function saveSchedule(): Promise<void> {
   if (saving.value) return;
-  if (!form.value.goodsIds.length) return Message.warning("请选择商品");
+  if (!form.value.goodsIds.length) {
+    Message.warning("请选择商品");
+    return;
+  }
   const time = new Date((form.value.triggerTime || "").replace(/-/g, "/")).getTime();
-  if (!Number.isFinite(time) || time <= Date.now()) return Message.warning("请选择晚于当前时间的执行时间");
+  if (!Number.isFinite(time) || time <= Date.now()) {
+    Message.warning("请选择晚于当前时间的执行时间");
+    return;
+  }
   saving.value = true;
   try {
     const res = await scheduleGoodsMarket({ ...form.value });

@@ -66,7 +66,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { onMounted, ref } from "vue";
 import {
   addShopGoodsLabel,
@@ -74,35 +73,64 @@ import {
   editShopGoodsLabel,
   getShopGoodsLabelList,
 } from "@/api/goods";
-import uploadPicInput from "@/views/my-components/lili/upload-pic-input";
+import uploadPicInput from "@/views/my-components/lili/upload-pic-input.vue";
 import { regular } from "@/utils";
 import { Message, Modal } from "@/utils/message";
 
 defineOptions({ name: "goods-category" });
 
+/** 商品分类节点 */
+interface CategoryNode {
+  id?: string | number;
+  parentId?: string | number;
+  name?: string;
+  labelName?: string;
+  image?: string;
+  sortOrder?: number;
+  level?: number;
+  children?: CategoryNode[];
+  [key: string]: unknown;
+}
+
+/** 分类表单（新增/编辑共用） */
+interface CategoryForm {
+  id?: string | number;
+  parentId: string | number;
+  name: string;
+  image: string;
+  sortOrder: number;
+  level: number;
+}
+
+/** Element Plus 表单实例 */
+interface FormInstanceLike {
+  validate: (callback: (valid: boolean) => void) => void;
+  resetFields: () => void;
+}
+
 const submitLoading = ref(false);
-const categoryList = ref([]);
+const categoryList = ref<CategoryNode[]>([]);
 const loading = ref(false);
 const modalType = ref(0);
 const modalVisible = ref(false);
 const modalTitle = ref("");
 const showParent = ref(false);
 const parentTitle = ref("");
-const formAdd = ref(createDefaultForm());
+const formAdd = ref<CategoryForm>(createDefaultForm());
 const formValidate = {
   name: [regular.REQUIRED, regular.VARCHAR20],
   sortOrder: [regular.REQUIRED, regular.integerRule],
 };
-const tableData = ref([]);
+const tableData = ref<CategoryNode[]>([]);
 
 // formRef：模板 ref 改名避免与顶层变量互相覆盖
-const formRef = ref(null);
+const formRef = ref<FormInstanceLike | null>(null);
 
 onMounted(() => {
   init();
 });
 
-function createDefaultForm() {
+function createDefaultForm(): CategoryForm {
   return {
     parentId: "",
     name: "",
@@ -111,7 +139,11 @@ function createDefaultForm() {
     level: 0,
   };
 }
-function normalizeCategoryTree(list, parentId = 0, level = 0) {
+function normalizeCategoryTree(
+  list: CategoryNode[],
+  parentId: string | number = 0,
+  level: number = 0,
+): void {
   if (!Array.isArray(list) || list.length === 0) return;
   list.forEach((item) => {
     if (!item || typeof item !== "object") return;
@@ -126,26 +158,26 @@ function normalizeCategoryTree(list, parentId = 0, level = 0) {
 function init() {
   getAllList();
 }
-function addChildren(v) {
+function addChildren(v: CategoryNode): void {
   modalType.value = 0;
   modalTitle.value = "添加子分类";
-  parentTitle.value = v.name;
+  parentTitle.value = v.name ?? "";
   formAdd.value = createDefaultForm();
-  formAdd.value.level = Number(v.level) + 1;
+  formAdd.value.level = Number(v.level ?? 0) + 1;
   showParent.value = true;
   delete formAdd.value.id;
-  formAdd.value.parentId = v.id;
+  formAdd.value.parentId = v.id ?? 0;
   modalVisible.value = true;
 }
-function edit(v) {
+function edit(v: CategoryNode): void {
   modalType.value = 1;
   modalTitle.value = "编辑";
   formAdd.value.id = v.id;
-  formAdd.value.name = v.name;
-  formAdd.value.level = v.level;
+  formAdd.value.name = v.name ?? "";
+  formAdd.value.level = Number(v.level ?? 0);
   formAdd.value.parentId = v.parentId ?? 0;
-  formAdd.value.sortOrder = v.sortOrder;
-  formAdd.value.image = v.image;
+  formAdd.value.sortOrder = v.sortOrder ?? 0;
+  formAdd.value.image = v.image ?? "";
   showParent.value = false;
   modalVisible.value = true;
 }
@@ -160,8 +192,10 @@ function addParent() {
   formAdd.value.level = 0;
   modalVisible.value = true;
 }
-function Submit() {
-  formRef.value.validate((valid) => {
+function Submit(): void {
+  const elForm = formRef.value;
+  if (!elForm) return;
+  elForm.validate((valid: boolean) => {
     if (!valid) return;
     submitLoading.value = true;
     const params = buildLabelParams(formAdd.value);
@@ -173,7 +207,7 @@ function Submit() {
           Message.success("添加成功");
           getAllList();
           modalVisible.value = false;
-          formRef.value.resetFields();
+          elForm.resetFields();
         }
       });
     } else {
@@ -183,19 +217,19 @@ function Submit() {
           Message.success("修改成功");
           getAllList();
           modalVisible.value = false;
-          formRef.value.resetFields();
+          elForm.resetFields();
         }
       });
     }
   });
 }
-function remove(v) {
+function remove(v: CategoryNode): void {
   Modal.confirm({
     title: "确认删除",
     content: "您确认要删除 " + v.name + " ?",
     loading: true,
     onOk: () => {
-      delCategdelShopGoodsLabel(v.id).then((res) => {
+      delCategdelShopGoodsLabel(String(v.id ?? "")).then((res) => {
         Modal.remove();
         if (res.success) {
           Message.success("操作成功");
@@ -211,17 +245,18 @@ function getAllList() {
     .then((res) => {
       loading.value = false;
       if (res.success) {
-        normalizeCategoryTree(res.result);
-        categoryList.value = JSON.parse(JSON.stringify(res.result));
-        tableData.value = JSON.parse(JSON.stringify(res.result));
+        const result = (res.result ?? []) as unknown as CategoryNode[];
+        normalizeCategoryTree(result);
+        categoryList.value = JSON.parse(JSON.stringify(result)) as CategoryNode[];
+        tableData.value = JSON.parse(JSON.stringify(result)) as CategoryNode[];
       }
     })
     .catch(() => {
       loading.value = false;
     });
 }
-function buildLabelParams(form) {
-  const params = {
+function buildLabelParams(form: CategoryForm): Record<string, unknown> {
+  const params: Record<string, unknown> = {
     id: form.id,
     parentId: form.parentId,
     labelName: form.name,
@@ -229,11 +264,11 @@ function buildLabelParams(form) {
     sortOrder: form.sortOrder,
     level: form.level,
   };
-  Object.keys(params).forEach((key) => {
+  for (const key of Object.keys(params)) {
     if (params[key] === undefined || params[key] === "") {
       delete params[key];
     }
-  });
+  }
   return params;
 }
 </script>

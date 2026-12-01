@@ -67,7 +67,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useTable } from "@/utils/use-table";
@@ -105,14 +104,14 @@ watch(
   }
 );
 
-function editGoods(v) {
+function editGoods(v: { id?: string | number }): void {
   router.push({
     name: "goods-template-operation-edit",
-    query: { draftId: v.id },
+    query: { draftId: String(v.id ?? "") },
   });
 }
 
-function removeDraft(id) {
+function removeDraft(id: string | number): void {
   Modal.confirm({
     title: "确认删除",
     content: "您确认要删除id为 " + id + " 的模版吗?",

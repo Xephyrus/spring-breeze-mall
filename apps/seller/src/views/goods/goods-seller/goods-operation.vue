@@ -19,28 +19,28 @@
   </div>
 </template>
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { onMounted, ref } from "vue";
 import { useRoute } from "vue-router";
-import firstStep from './goods-operation-first'
-import secondStep from './goods-operation-sec'
-import thirdStep from './goods-operation-third'
+import firstStep from './goods-operation-first.vue'
+import secondStep from './goods-operation-sec.vue'
+import thirdStep from './goods-operation-third.vue'
 
 defineOptions({ name: "addGoods" });
 
 const route = useRoute();
 
-const firstRef = ref(null);
+/** 第一步组件实例（只用到 selectGoodsType 标记） */
+const firstRef = ref<{ selectGoodsType?: boolean } | null>(null);
 
 /** 当前激活步骤*/
 const activestep = ref(0);
-const firstData = ref({}); // 第一步传递的数据
+const firstData = ref<Record<string, unknown>>({}); // 第一步传递的数据
 
 // 子组件 goodsOperationSec 通过 $parent.activestep-- 回退一步
 defineExpose({ activestep });
 
 // 选择商品分类回调
-function getFirstData (item) {
+function getFirstData(item: Record<string, unknown>): void {
   firstData.value = item;
   activestep.value = 1;
 }
@@ -50,8 +50,8 @@ onMounted(() => {
   if (route.query.id || route.query.draftId || route.query.copyId) {
     activestep.value = 1;
   } else {
-    activestep.value = 0
-    firstRef.value.selectGoodsType = true;
+    activestep.value = 0;
+    if (firstRef.value) firstRef.value.selectGoodsType = true;
   }
 });
 </script>

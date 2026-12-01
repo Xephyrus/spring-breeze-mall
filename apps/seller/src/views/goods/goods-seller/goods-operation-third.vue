@@ -17,19 +17,19 @@
   </div>
 </template>
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { useRouter } from "vue-router";
 
 const router = useRouter();
 
 // 跳转商品列表
-function gotoGoodsList() {
-  router.push({name: "goods"});
+function gotoGoodsList(): void {
+  router.push({ name: "goods" });
 }
 
 // 刷新页面
-function gotoBack() {
-  router.go();
+function gotoBack(): void {
+  // router.go 必须传步数：-1 等价于浏览器后退
+  router.go(-1);
 }
 </script>
 <style lang="scss" scoped>

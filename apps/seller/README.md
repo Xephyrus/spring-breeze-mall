@@ -67,7 +67,7 @@ pnpm --filter @spring-breeze/seller build
 | 全量 TS | ✅ `src/` 下只剩 `utils/md5.js`（第三方，配 `md5.d.ts`） |
 | 装修配置 `shop/pc/config.ts`、`shop/wap/config.ts` | ✅ 已转 TS：在 `shop/types.ts` 定义 ComponentGroup / ComponentDefinition / ComponentInstance / CanvasRow / RowStyle / WapModelItem，config 只做数据标注 |
 | `any` | ✅ 非测试代码 0 处（lint ratchet `--max-warnings 0`） |
-| `@ts-nocheck` | ⚠️ **145 处**（原 200）：历史页面分批还债，`scripts/check-ts-nocheck-budget.mjs` 卡住上限，只减不增；每处必须写理由 |
+| `@ts-nocheck` | ⚠️ **139 处**（原 200）：历史页面分批还债，`scripts/check-ts-nocheck-budget.mjs` 卡住上限，只减不增；每处必须写理由 |
 
 唯一保留的 `.js` 是 `utils/md5.js`（第三方 MD5 实现，按 manager 惯例保留 `.js` + `md5.d.ts`）；`public/tinymce` 等第三方静态资源不算源码。
 
