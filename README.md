@@ -176,28 +176,47 @@ Windows / macOS 建议直接安装 Docker Desktop（自带 compose 插件），�
 
 ## 数据库初始化
 
+### 方式一：什么都不导，直接起后端（推荐）
+
+```bash
+cd backend && ./mvnw -pl manager-api -am spring-boot:run -Dspring-boot.run.profiles=dev
+```
+
+`manager-api` 启动时 Flyway 会**把库从零建起来**：V1 建 189 张表 → V2 灌种子数据 →
+V3 建索引 → V4 补默认值，实测 **8 秒**。只要目标库是空库（或者不存在，先
+`CREATE DATABASE lilishop DEFAULT CHARACTER SET utf8mb4;`），不需要手工导任何 SQL。
+
+已有库（以前手工导过 `lilishop.sql` 的）也一样：Flyway 会把当前状态记成 baseline v2，
+跳过建表和灌数据，只补跑后面的增量迁移。
+
+### 方式二：手工导入（不走 Flyway 的兜底路径）
+
 ```bash
 # 1. 建库
 CREATE DATABASE lilishop DEFAULT CHARACTER SET utf8mb4;
 
-# 2. 导入官方初始化 SQL
+# 2. 导入初始化 SQL（容器首次启动也会自动执行这一份）
 mysql -u root -p lilishop < docker/init/mysql/lilishop.sql   # 约 8 MB
 
 # 3. 按需执行增量补丁（见下）
 ```
 
+> `docker/init/mysql/lilishop.sql` 与 Flyway 的 `V1__baseline_schema.sql` +
+> `V2__seed_data.sql` 是同一份内容的两种形态（后者由前者拆出）。两条路径二选一即可，
+> 都用也不会重复建表或重复插数据（Flyway 对已有库会 baseline 跳过）。
+
 ### 增量补丁顺序
 
-> **2026-12-01 起，结构变更改由 Flyway 接管。**
-> `V2__index_hot_tables` 与 `V3__setting_defaults` 已把下表第 3、11 项收进迁移，
-> `manager-api` 启动时会自动补跑；**新环境不需要再手工执行它们**。
-> 下表保留作为「老库 / 手工修复」的参考路径。
+> **2026-12-02 起，建库 + 结构变更全部由 Flyway 接管。**
+> V1（结构）/ V2（种子数据）/ V3（热表索引）/ V4（设置默认值）都在
+> `backend/framework/src/main/resources/db/migration/`，空库启动即自动建库。
+> 下表保留作为「老库 / 手工修复」的参考路径；新环境**不需要再手工执行任何一项**。
 
 | 顺序 | 文件 | 说明 | 现状 |
 |---:|---|---|---|
-| 1 | `docker/init/mysql/lilishop.sql` | 基础库 | 仍需手工导入 |
+| 1 | `docker/init/mysql/lilishop.sql` | 基础库 | ✅ 已拆成 Flyway `V1__baseline_schema` + `V2__seed_data` |
 | 2 | `docker/init/mysql/patches/*.sql` | 历史补丁（按文件名日期顺序） | 容器首次初始化时自动执行 |
-| 3 | ~~`backend/DB/init-setting-defaults.sql`~~ | 补齐 33 项默认设置（幂等） | ✅ 已并入 Flyway `V3__setting_defaults` |
+| 3 | ~~`backend/DB/init-setting-defaults.sql`~~ | 补齐 33 项默认设置（幂等） | ✅ 已并入 Flyway `V4__setting_defaults` |
 | 4 | `backend/DB/menu-kebab-routes.sql` | 菜单 `front_route` 与前端文件名对齐（幂等） | 手工 |
 | 5 | `backend/DB/menu-kebab-names.sql` | 菜单 `name` / `path` 统一 kebab（幂等） | 手工 |
 | 6 | `backend/DB/menu-kebab-front-route.sql` | `Main` → `main` 等收尾（幂等） | 手工 |
@@ -205,7 +224,7 @@ mysql -u root -p lilishop < docker/init/mysql/lilishop.sql   # 约 8 MB
 | 8 | `backend/DB/store-menu-kebab-names.sql` | **商家端**菜单 `name` 统一 kebab（幂等） | 手工 |
 | 9 | `backend/DB/store-menu-kebab-paths.sql` | **商家端**菜单 `path`（URL）统一 kebab（幂等） | 手工 |
 | 10 | `backend/DB/store-menu-orphan-cleanup.sql` | 清理商家端孤儿菜单（父节点已不存在的行，软删除） | 手工 |
-| 11 | ~~`backend/DB/2026-11-30-index-hot-tables.sql`~~ | 热表二级索引（分类/SKU/相册/收藏/文章/菜单/消息） | ✅ 已并入 Flyway `V2__index_hot_tables` |
+| 11 | ~~`backend/DB/2026-11-30-index-hot-tables.sql`~~ | 热表二级索引（分类/SKU/相册/收藏/文章/菜单/消息） | ✅ 已并入 Flyway `V3__index_hot_tables` |
 
 > 第 4–6 个补丁对应 **平台端（manager）**，第 7–9 个对应 **商家端（seller）**，
 > 都 **必须执行**，否则菜单点进去是空白页（前端文件已统一 kebab-case，

@@ -6,7 +6,7 @@
 
 | 项 | 现状 |
 |---|---|
-| 建库（全量） | `docker/init/mysql/lilishop.sql`（189 张表 + 种子数据，容器首次初始化自动执行） |
+| 建库（全量） | **Flyway V1（结构）+ V2（种子数据）**，从原 `docker/init/mysql/lilishop.sql` 拆出来的。空库启动会自动建库；容器里的 `lilishop.sql` 仍保留作「不走 Flyway 的兜底导入」 |
 | 增量变更 | **Flyway 迁移**，`manager-api` 启动时自动执行 |
 | 迁移目录 | `backend/framework/src/main/resources/db/migration/` |
 | 版本记录 | 库里的 `flyway_schema_history` 表 |
@@ -15,28 +15,34 @@
 ### 两条路怎么分工
 
 ```
-全新环境：MySQL 容器启动
-            └→ docker/init/mysql/lilishop.sql + patches/*.sql   把结构建到最新
-         应用启动
-            └→ Flyway 发现库非空且无 schema_history → 记为 V1 基线 → 只跑 V2 及之后
+空库（新环境，什么都不导）：
+  应用启动 → Flyway 发现 schema 为空 → 不 baseline → 从 V1 依次执行
+             V1 建 189 张表 → V2 灌 27120 条种子数据 → V3 建索引 → V4 补设置
+             （实测 8 秒建出完整库）
 
-已有环境：应用启动
-            └→ 同上，只跑 V2 及之后
+已有环境（docker 里导过 lilishop.sql + patches 的库）：
+  应用启动 → 库非空且无 schema_history → 记为 baseline v2（结构+数据都已具备）
+             → 跳过 V1/V2，只补跑 V3（幂等）/ V4（幂等）
 ```
 
-`V1__baseline.sql` 是空占位（只有一句 `SELECT 1`），代表「建库这步不归 Flyway 管」。
-`baseline-on-migrate: true` + `baseline-version: 1` 让存量库自动记成 V1，不重放历史脚本。
+`baseline-on-migrate: true` + `baseline-version: 2` 是这两个场景同时成立的关键：
+Flyway 只在「schema 非空」时 baseline；「空 schema」会老老实实从 V1 开始执行。
 
 ## 二、已有迁移
 
-| 版本 | 文件 | 内容 |
-|---|---|---|
-| V1 | `V1__baseline.sql` | 基线占位，无实际 SQL |
-| V2 | `V2__index_hot_tables.sql` | 13 个热表二级索引（分类/SKU/相册/收藏/文章/菜单/消息） |
-| V3 | `V3__setting_defaults.sql` | 33 项 `li_setting` 默认值 |
+| 版本 | 文件 | 大小 | 内容 |
+|---|---|---:|---|
+| V1 | `V1__baseline_schema.sql` | 313 KB | 189 张表 + 8 条热表索引（原 dump 的 DDL，**去掉了 DROP TABLE**） |
+| V2 | `V2__seed_data.sql` | 8.1 MB | 27120 条 INSERT（原 dump 的 DML） |
+| V3 | `V3__index_hot_tables.sql` | 3.8 KB | 13 个热表二级索引（幂等，存量库可重放） |
+| V4 | `V4__setting_defaults.sql` | 31.7 KB | 33 项 `li_setting` 默认值（幂等） |
 
-V2 对应原来的 `backend/DB/2026-11-30-index-hot-tables.sql`，V3 对应
-`backend/DB/init-setting-defaults.sql`；两份原文件保留，用于「不想起服务、只想手工补库」的场景。
+V1/V2 由 `docker/init/mysql/lilishop.sql` 一次性拆分而来（脚本已删除，产物手工维护）；
+V3 对应原来的 `backend/DB/2026-11-30-index-hot-tables.sql`，V4 对应
+`backend/DB/init-setting-defaults.sql`，两份原文件保留给「不想起服务、只想手工补库」的场景。
+
+⚠️ V1 里**故意不含** `DROP TABLE IF EXISTS`：原 dump 每条建表前都有 DROP，
+放进迁移里一旦有人在有数据的库上手工执行就是 189 张表全没。
 
 ## 三、和当初方案（2026-11-30 版）的四点修正
 
@@ -88,11 +94,11 @@ DROP PROCEDURE IF EXISTS `lili_flyway_add_index`;
 
 **实测**：在索引已全部存在的 `lilishop` 库上连跑 **3 次**，都成功、目标索引 13/13、无残留存储过程。
 
-### 2. `baseline-version` 用 1，不用日期
+### 2. `baseline-version` 用整数，不用日期；拆库后从 1 抬到 2
 
 原方案给的是 `baseline-version: 1`，我中途试过用日期（`20261128`，即最后一个 docker 补丁的日期），
-但那样 `V1/V2/V3` 的版本号体系（整数递增）和 baseline 就对不上了。
-最终统一成整数：baseline=1，之后 V2、V3……
+但那样 `V1/V2/V3` 的版本号体系（整数递增）和 baseline 就对不上了，最终统一用整数。
+把 `lilishop.sql` 拆成 V1（结构）+ V2（种子）之后，baseline 相应抬到 **2**：已有库这两步都已经具备，直接跳过。
 
 ### 3. 配置放 `manager-api` 的 jar 里，不放 `backend/config/`
 
@@ -128,6 +134,20 @@ DB: PROCEDURE lilishop.lili_flyway_add_index does not exist (SQL State: 42000 - 
 另外 Flyway 11 会提示 `Using MySQL 9.7 which is newer than the version Flyway has been verified with`
 ——也只是提示，迁移本身正常。
 
+### 补充验证：`lilishop.sql` 拆成 V1/V2（2026-12-02）
+
+| 场景 | 操作 | 结果 |
+|---|---|---|
+| 全新空库 | 建空库 → 指向它启动 `manager-api` | 日志 `All configured schemas are empty; baseline operation skipped` → 依次执行 `V1 baseline schema` / `V2 seed data` / `V3 index hot tables` / `V4 setting defaults` → `Successfully applied 4 migrations, now at version v4`（**7.98 秒**）→ 应用启动成功 |
+| 已有库 | 清掉 `flyway_schema_history` 后启动 | `Successfully baselined schema with version: 2` → 只跑 V3/V4 → `now at version v4` → 应用启动成功 |
+| 数据一致性 | 空库建好后与「直接导入原 dump」的库逐项对比 | 表数 189 = 189；`li_admin_user` 1 = 1；`li_menu` 138 = 138；`li_setting` 33 = 33；13 个热表索引 13/13 |
+| 幂等性 | V3、V4 各连跑 2 次 | 均成功、无副作用 |
+
+顺带一个部署注意点：迁移文件改名后必须 **`mvn clean package`**。
+只跑 `package` 时 `target/classes/db/migration` 里会残留旧版本的迁移文件
+（`V1__baseline.sql` / `V2__index_hot_tables.sql` …），Flyway 会因为版本号重复而启动失败。
+
+
 ## 四、新增一次 schema 变更怎么做
 
 1. 在 `backend/framework/src/main/resources/db/migration/` 新建 `V<下一个整数>__<snake_case 描述>.sql`；
@@ -153,10 +173,9 @@ SELECT * FROM flyway_schema_history WHERE success = 0;
 
 | 事项 | 为什么不做 |
 |---|---|
-| 把 `lilishop.sql` 拆成 V1（结构）+ 种子数据 | 8691 KB / 189 张表，拆完要全量回归；当前方案下新库照样能用 |
 | 把 25 个 docker 补丁搬进 Flyway | 它们跑在**建表之前**（`999_apply_patches.sh` 按文件名排序先于 `lilishop.sql`），必须兼容「表不存在」；搬进 Flyway（跑在表建好之后）会丢掉这层兼容性验证 |
 | 把菜单 kebab 那 7 个数据修复搬进来 | 同一批补丁已在 docker 侧覆盖新库；存量库要么已手工跑过、要么业务上已不需要 |
-| CI 里跑 `flyway migrate` | 需要临时库 + 导入 8.7 MB 基线，耗时约 40 秒；先让本地/开发环境跑稳，再排期加 |
+| CI 里跑 `flyway migrate` | 现在空库建库只要 8 秒（V1 建表 3s + V2 灌数据 5s），成本已经很低，可以排期加进 CI 了 |
 
 ## 六、临时约定（Flyway 之外的手工脚本）
 
