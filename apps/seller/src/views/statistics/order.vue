@@ -237,19 +237,20 @@
   </div>
 </template>
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { onMounted, ref, watch } from "vue";
+import type { Chart } from "@antv/g2";
 import * as API_Goods from "@/api/goods";
-import orderRow from "./order/order-detail";
-import refundRow from "./order/refund-order";
-import affixTime from "@/views/lili-components/affix-time";
+import orderRow from "./order/order-detail.vue";
+import refundRow from "./order/refund-order.vue";
+import affixTime from "@/views/lili-components/affix-time.vue";
 
 import config from "@/config";
 const mainColor = config.mainColor;
 const orderOrRefund = ref("order"); // order | refund
 const total = ref(0); // 总数
 // 订单状态
-const orderStatusList = ref({
+/** 订单状态文案 */
+const orderStatusList: Record<string, string> = {
   UNDELIVERED: "待发货",
   UNPAID: "未付款",
   PAID: "已付款",
@@ -257,16 +258,17 @@ const orderStatusList = ref({
   CANCELLED: "已关闭",
   COMPLETED: "已完成",
   TAKE: "已完成",
-});
+};
 
-const serviceTypeList = ref({
+const serviceTypeList: Record<string, string> = {
   // 服务类型
   CANCEL: "取消",
   RETURN_GOODS: "退货",
   EXCHANGE_GOODS: "换货",
   RETURN_MONEY: "退款",
-});
-const serviceStatusList = ref({
+};
+
+const serviceStatusList: Record<string, string> = {
   // 服务状态
   APPLY: "申请售后",
   PASS: "通过售后",
@@ -279,10 +281,27 @@ const serviceStatusList = ref({
   BUYER_CANCEL: "买家取消售后",
   WAIT_REFUND: "等待平台退款",
   COMPLETE: "完成售后",
-});
+};
 //
 
-const data = ref([]);
+/** 订单 / 退单行 */
+interface OrderListRow {
+  sn?: string;
+  storeName?: string;
+  memberName?: string;
+  orderStatus?: string;
+  serviceType?: string;
+  serviceStatus?: string;
+  paymentTime?: string;
+  refundTime?: string;
+  createTime?: string;
+  flowPrice?: number | string;
+  goodsImage?: string;
+  goodsName?: string;
+  [key: string]: unknown;
+}
+
+const data = ref<OrderListRow[]>([]);
 
 // 交易概况
 const transactionList = ref([
@@ -300,11 +319,36 @@ const transactionList = ref([
   },
 ]);
 
-const chartList = ref([]); // 绘制订单图表数据
-// G2 图表实例（原 data 中初始化为 ""）
-const orderChart = ref(""); //订单图表
+/** 订单图表数据点 */
+interface OrderChartPoint {
+  createTime?: string;
+  price?: number;
+  title?: string;
+  [key: string]: unknown;
+}
 
-const overViewList = ref({}); // 绘制订单统计概览
+/** 订单统计概览 */
+interface OrderOverView {
+  uvNum?: number;
+  orderConversionRate?: number | string;
+  paymentsConversionRate?: number | string;
+  overallConversionRate?: number | string;
+  orderNum?: number;
+  orderMemberNum?: number;
+  orderAmount?: number | string;
+  paymentOrderNum?: number;
+  paymentsNum?: number;
+  paymentAmount?: number | string;
+  refundOrderNum?: number;
+  refundOrderPrice?: number | string;
+  [key: string]: unknown;
+}
+
+const chartList = ref<OrderChartPoint[]>([]); // 绘制订单图表数据
+// G2 图表实例（首次拿到数据后才创建）
+const orderChart = ref<Chart | null>(null); //订单图表
+
+const overViewList = ref<OrderOverView>({}); // 绘制订单统计概览
 
 // 订单传参
 const orderParams = ref({
@@ -361,29 +405,26 @@ watch(
 );
 
 // 订单图
-function initOrderChart() {
+function initOrderChart(): void {
   // 默认已经加载 legend-filter 交互
-  let data = chartList.value;
+  const chart = orderChart.value;
+  if (!chart) return;
+  const chartData = chartList.value;
 
-  data.forEach((item) => {
-    item.createTime = item.createTime.split(" ")[0];
+  chartData.forEach((item) => {
+    item.createTime = String(item.createTime ?? "").split(" ")[0];
     item.title = "交易额";
   });
-  orderChart.value.data(data);
+  chart.data(chartData);
 
-  orderChart.value.tooltip({
+  chart.tooltip({
     showCrosshairs: true,
     shared: true,
   });
 
-  orderChart.value
-    .line()
-    .position("createTime*price")
-    .label("price")
-    .color("title")
-    .shape("smooth");
+  chart.line().position("createTime*price").label("price").color("title").shape("smooth");
 
-  orderChart.value
+  chart
     .point()
     .position("createTime*price")
     .label("price")
@@ -393,38 +434,42 @@ function initOrderChart() {
       stroke: "#fff",
       lineWidth: 1,
     });
-  orderChart.value.area().position("createTime*price").color("title").shape("smooth");
+  chart.area().position("createTime*price").color("title").shape("smooth");
 
-  orderChart.value.render();
+  chart.render();
 }
 
-function clickBreadcrumb(item, index) {
-  let callback = JSON.parse(JSON.stringify(item));
-  orderParams.value = callback;
-
-  overViewParams.value = callback;
-  refundParams.value = callback;
+function clickBreadcrumb(item: Record<string, unknown>, _index?: number): void {
+  const callback = JSON.parse(JSON.stringify(item)) as {
+    year?: string;
+    month?: string;
+    searchType?: string;
+    storeId?: string;
+  };
+  orderParams.value = { ...orderParams.value, ...callback };
+  overViewParams.value = { ...overViewParams.value, ...callback };
+  refundParams.value = { ...refundParams.value, ...callback };
   refundParams.value.pageNumber = 1;
   refundParams.value.pageSize = 20;
 }
 
 // 实例化订单概览
-async function initOrderOverViewList() {
+async function initOrderOverViewList(): Promise<void> {
   const res = await API_Goods.getOrderOverView(overViewParams.value);
   if (res.success) {
-    overViewList.value = res.result;
+    overViewList.value = (res.result ?? {}) as unknown as OrderOverView;
   }
 }
 // 实例化订单图表
-async function initOrderChartList(name) {
-  if (orderChart.value) orderChart.value.clear();
+async function initOrderChartList(_name?: string): Promise<void> {
+  orderChart.value?.clear();
   const res = await API_Goods.getOrderChart(orderParams.value);
   if (res.success) {
-    chartList.value = res.result;
+    chartList.value = (res.result ?? []) as unknown as OrderChartPoint[];
 
     if (!orderChart.value) {
-      const { Chart } = await import("@antv/g2");
-      orderChart.value = new Chart({
+      const { Chart: G2Chart } = await import("@antv/g2");
+      orderChart.value = new G2Chart({
         container: "orderChart",
         autoFit: true,
         height: 500,
@@ -436,28 +481,27 @@ async function initOrderChartList(name) {
   }
 }
 // 统计相关订单统计
-async function getOrderList() {
-  let res;
-  if (orderOrRefund.value === "order") {
-    // 订单
-    res = await API_Goods.statisticsOrderList(refundParams.value);
-  } else {
-    // 退单
-    res = await API_Goods.statisticsOrderRefundList(refundParams.value);
-  }
+async function getOrderList(): Promise<void> {
+  const res =
+    orderOrRefund.value === "order"
+      ? await API_Goods.statisticsOrderList(refundParams.value)
+      : await API_Goods.statisticsOrderRefundList(refundParams.value);
   if (res.success) {
     showRecords.value = true;
-    data.value = res.result.records;
-    total.value = res.result.total;
+    const page = res.result as unknown as
+      | { records?: OrderListRow[]; total?: number }
+      | undefined;
+    data.value = page?.records ?? [];
+    total.value = page?.total ?? 0;
   }
 }
 
 // 实例化初始值
-function initBaseParams() {
-  let data = new Date();
+function initBaseParams(): void {
+  const now = new Date();
   getOrderList();
-  orderParams.value.year = data.getFullYear();
-  overViewParams.value.year = data.getFullYear();
+  orderParams.value.year = String(now.getFullYear());
+  overViewParams.value.year = String(now.getFullYear());
 }
 
 onMounted(() => {

@@ -116,7 +116,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { computed, onMounted, reactive, ref } from "vue";
 import { useRouter } from "vue-router";
 import { Iphone, Message, Lock } from "@element-plus/icons-vue";
@@ -126,7 +125,7 @@ import * as RegExp from "@/utils/regular";
 import * as apiLogin from "@/api/index";
 import { sendSms } from "@/api/common";
 import { useSiteSettings } from "@/composables/use-site-settings";
-import verify from "@/views/my-components/verify";
+import verify from "@/views/my-components/verify/index.vue";
 import { useAppStore } from "@/stores/app";
 
 defineOptions({ name: "ForgetPassword" });
@@ -134,7 +133,11 @@ defineOptions({ name: "ForgetPassword" });
 const router = useRouter();
 const appStore = useAppStore();
 
-const logoImg = computed(() => appStore.logoImg);
+/** 站点 logo（appStore 里没有单独的 logoImg，取站点设置中的 logo） */
+const logoImg = computed(() => {
+  const store = appStore as unknown as { logoImg?: string; logo?: string };
+  return store.logoImg ?? store.logo ?? "";
+});
 
 const loading = ref(false);
 const loading1 = ref(false);
@@ -164,22 +167,36 @@ const ruleInline = {
     { pattern: RegExp.password, message: "密码不能少于6位" },
   ],
 };
-const verifyStatus = ref(false);
-const verifyType = ref("FIND_USER");
-const codeMsg = ref("发送验证码");
-const interval = ref("");
-const time = ref(60);
-
-const formFirstRef = ref(null);
-const formRef = ref(null);
-const verifyRef = ref(null);
-
-function hideVerify() {
-  verifyRef.value.show = false;
+/** Element Plus 表单实例 */
+interface FormInstanceLike {
+  validate: (callback: (valid: boolean) => void) => void;
+  resetFields?: () => void;
 }
 
-function next() {
-  formFirstRef.value.validate((valid) => {
+/** 滑块验证组件实例（父组件用到的两个成员） */
+interface VerifyInstance {
+  show?: boolean;
+  init?: () => void;
+}
+
+const verifyStatus = ref(false);
+const verifyType = ref("FIND_USER");
+const codeMsg = ref<string | number>("发送验证码");
+const interval = ref<ReturnType<typeof setInterval> | null>(null);
+const time = ref(60);
+
+const formFirstRef = ref<FormInstanceLike | null>(null);
+const formRef = ref<FormInstanceLike | null>(null);
+const verifyRef = ref<VerifyInstance | null>(null);
+
+function hideVerify(): void {
+  if (verifyRef.value) verifyRef.value.show = false;
+}
+
+function next(): void {
+  const elForm = formFirstRef.value;
+  if (!elForm) return;
+  elForm.validate((valid: boolean) => {
     if (valid) {
       loading.value = true;
       const data = JSON.parse(JSON.stringify(formFirst));
@@ -200,8 +217,10 @@ function next() {
   });
 }
 
-function handleSubmit() {
-  formRef.value.validate((valid) => {
+function handleSubmit(): void {
+  const elForm = formRef.value;
+  if (!elForm) return;
+  elForm.validate((valid: boolean) => {
     if (valid) {
       const params = JSON.parse(JSON.stringify(form));
       if (params.password !== params.oncePasd) {
@@ -229,7 +248,7 @@ function handleSubmit() {
   });
 }
 
-function sendCode() {
+function sendCode(): void {
   if (time.value === 60) {
     if (formFirst.mobile === "") {
       ElMessage.warning("请先填写手机号");
@@ -253,7 +272,7 @@ function sendCode() {
               time.value = 60;
               codeMsg.value = "重新发送";
               verifyStatus.value = false;
-              clearInterval(interval.value);
+              if (interval.value) clearInterval(interval.value);
             } else {
               codeMsg.value = time.value;
             }
@@ -266,21 +285,22 @@ function sendCode() {
   }
 }
 
-function verifyChange(con) {
+function verifyChange(con: { status: boolean }): void {
   if (!con.status) return;
   hideVerify();
   verifyStatus.value = true;
 }
 
-function verifyBtnClick() {
+function verifyBtnClick(): void {
   if (!verifyStatus.value) {
-    verifyRef.value.init();
+    verifyRef.value?.init?.();
   }
 }
 
 onMounted(() => {
-  document.querySelector(".forget-password").style.height = window.innerHeight + "px";
-  formFirstRef.value.resetFields();
+  const container = document.querySelector(".forget-password") as HTMLElement | null;
+  if (container) container.style.height = window.innerHeight + "px";
+  formFirstRef.value?.resetFields?.();
 });
 </script>
 
