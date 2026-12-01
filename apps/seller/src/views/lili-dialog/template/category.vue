@@ -2,14 +2,14 @@
   <div class="wrapper">
     <!-- 一级分类 -->
     <div class="list">
-      <div class="list-item" :class="{active:parentIndex === cateIndex}" @click="handleClickChild(cate,cateIndex)" v-for="(cate,cateIndex) in categoryList" :key="cateIndex">
+      <div class="list-item" :class="{ active: parentIndex === cateIndex }" @click="handleClickChild(cate, cateIndex)" v-for="(cate, cateIndex) in categoryList" :key="cateIndex">
         {{cate.name}}
       </div>
     </div>
     <!-- 二级分类 -->
     <div class="list">
       <template v-if="secondLevel.length != 0">
-        <div class="list-item" :class="{active:secondIndex === secondI}" @click="handleClickSecondChild(second,secondI)" v-for="(second,secondI) in secondLevel"
+        <div class="list-item" :class="{ active: secondIndex === secondI }" @click="handleClickSecondChild(second, secondI)" v-for="(second, secondI) in secondLevel"
           :key="secondI">
           {{second.name}}
         </div>
@@ -18,7 +18,7 @@
     <!--三级分类 -->
     <div class="list">
       <template v-if="thirdLevel.length != 0">
-        <div class="list-item" :class="{active:thirdIndex === thirdI}" @click="handleClickthirdChild(third,thirdI)" v-for="(third,thirdI) in thirdLevel" :key="thirdI">
+        <div class="list-item" :class="{ active: thirdIndex === thirdI }" @click="handleClickthirdChild(third, thirdI)" v-for="(third, thirdI) in thirdLevel" :key="thirdI">
           {{third.name}}
         </div>
       </template>
@@ -27,7 +27,6 @@
 
 </template>
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { onMounted, ref } from "vue";
 import { getCategoryTree } from "@/api/goods";
 
@@ -36,14 +35,25 @@ const emit = defineEmits(["selected"]);
 // 无 defineExpose：grep seller/src 全量确认无外部 ref/$refs/$parent 访问本组件成员
 // （link-dialog.vue 的 $refs["lili-component"][0].type 写入指向首个 tab 的 goods-dialog，与本组件无关；
 //   shop/wap/decorate.vue 仅通过 @selected 事件交互）
-const parentIndex = ref(''); // 分类父级下标
-const secondIndex = ref(''); // 分类二级下标
-const thirdIndex = ref(''); // 分类三级下标
-const categoryList = ref([]); // 分类列表一级数据
-const secondLevel = ref([]); // 分类列表二级数据
-const thirdLevel = ref([]); // 分类列表三级数据
+const parentIndex = ref<number | ''>(''); // 分类父级下标
+const secondIndex = ref<number | ''>(''); // 分类二级下标
+/** 分类节点（后端分类树，模板里会补充 ___type / allId） */
+interface CategoryNode {
+  id?: string | number;
+  parentId?: string | number;
+  name?: string;
+  children?: CategoryNode[];
+  ___type?: string;
+  allId?: string | number;
+  [key: string]: unknown;
+}
 
-function loadCategoryFromCache() {
+const thirdIndex = ref<number | ''>(''); // 分类三级下标
+const categoryList = ref<CategoryNode[]>([]); // 分类列表一级数据
+const secondLevel = ref<CategoryNode[]>([]); // 分类列表二级数据
+const thirdLevel = ref<CategoryNode[]>([]); // 分类列表三级数据
+
+function loadCategoryFromCache(): CategoryNode[] | null {
   try {
     const raw = localStorage.getItem("category");
     if (!raw) {
@@ -55,18 +65,19 @@ function loadCategoryFromCache() {
     return null;
   }
 }
-function applyCategoryList(category) {
+function applyCategoryList(category: unknown): void {
   if (!Array.isArray(category)) {
     categoryList.value = [];
     return;
   }
-  category.forEach((item) => {
+  const nodes = category as CategoryNode[];
+  nodes.forEach((item) => {
     item.___type = "category";
   });
-  categoryList.value = category;
+  categoryList.value = nodes;
 }
 // 点击一级
-function handleClickChild(item, index) {
+function handleClickChild(item: CategoryNode, index: number): void {
   parentIndex.value = index;
   secondLevel.value = item.children || [];
   item.___type = "category";
@@ -78,7 +89,7 @@ function handleClickChild(item, index) {
   emit("selected", [item]);
 }
 // 点击二级
-function handleClickSecondChild(second, index) {
+function handleClickSecondChild(second: CategoryNode, index: number): void {
   second.___type = "category";
   second.allId = `${second.parentId},${second.id}`
 
@@ -88,9 +99,9 @@ function handleClickSecondChild(second, index) {
   emit("selected", [second]);
 }
 // 点击三级
-function handleClickthirdChild(item, index) {
+function handleClickthirdChild(item: CategoryNode, index: number): void {
   item.___type = "category";
-  item.allId = `${categoryList.value[parentIndex.value].id},${item.parentId},${item.id}`
+  item.allId = `${categoryList.value[Number(parentIndex.value)]?.id ?? ""},${item.parentId},${item.id}`
   emit("selected", [item]);
   thirdIndex.value = index;
 }

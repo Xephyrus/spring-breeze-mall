@@ -53,7 +53,12 @@
                 class="filter-control"
                 popper-class="goods-dialog-select-popper"
               >
-                <el-option v-for="item in brandList" :key="item.id" :label="item.name" :value="item.id" />
+                <el-option
+                  v-for="item in brandList"
+                  :key="item.id"
+                  :label="item.name"
+                  :value="item.id ?? item.name ?? ''"
+                />
               </el-select>
             </div>
             <div class="filter-row-field">
@@ -202,11 +207,59 @@
   </div>
 </template>
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
 import * as API_Goods from "@/api/goods";
 
-const defaultFilterForm = () => ({
+/** 商品选择行 */
+interface GoodsPickRow {
+  id?: string | number;
+  skuId?: string | number;
+  goodsId?: string | number;
+  goodsName?: string;
+  sn?: string;
+  price?: number | string;
+  quantity?: number;
+  authFlag?: string;
+  selected?: boolean;
+  ___type?: string;
+  [key: string]: unknown;
+}
+
+/** 筛选表单 */
+interface GoodsFilterForm {
+  goodsName: string;
+  goodsId: string;
+  storeCategoryPath: string;
+  categoryPath: string;
+  goodsType: string;
+  brandId: string;
+  priceMin: string;
+  priceMax: string;
+  salesMin: string;
+  salesMax: string;
+  stockMin: string;
+  stockMax: string;
+}
+
+/** 分类/品牌选项 */
+interface TreeOption {
+  id?: string | number;
+  name?: string;
+  label?: string;
+  labelName?: string;
+  value?: string | number;
+  children?: TreeOption[];
+  [key: string]: unknown;
+}
+
+/** el-table 实例（只用到选择相关方法） */
+interface TableInstance {
+  clearSelection: () => void;
+  toggleRowSelection: (row: GoodsPickRow, selected?: boolean) => void;
+  setCurrentRow: (row: GoodsPickRow | null) => void;
+}
+
+const defaultFilterForm = (): GoodsFilterForm => ({
   goodsName: "",
   goodsId: "",
   storeCategoryPath: "",
@@ -234,10 +287,10 @@ const emit = defineEmits(["selected"]);
 
 const type = ref("multiple");
 const showAdvanced = ref(false);
-const selectedList = ref([]);
-const platformCategoryList = ref([]);
-const shopCategoryList = ref([]);
-const brandList = ref([]);
+const selectedList = ref<GoodsPickRow[]>([]);
+const platformCategoryList = ref<TreeOption[]>([]);
+const shopCategoryList = ref<TreeOption[]>([]);
+const brandList = ref<TreeOption[]>([]);
 // 静态配置对象，仅模板读取、从不修改，无需响应式
 const platformCategoryProps = {
   value: "id",
@@ -261,8 +314,12 @@ watch(() => filterForm.value.categoryPath, async (categoryId) => {
   brandList.value = [];
   if (!categoryId) return;
   try {
-    const res = await API_Goods.getCategoryBrandListDataSeller(categoryId);
-    if (request === brandRequest) brandList.value = Array.isArray(res) ? res : res?.result || [];
+    const res = await API_Goods.getCategoryBrandListDataSeller(
+      { categoryId: String(categoryId) },
+      {},
+    );
+    const list = Array.isArray(res) ? res : ((res as { result?: TreeOption[] })?.result ?? []);
+    if (request === brandRequest) brandList.value = list as TreeOption[];
   } catch {
     // 请求失败由统一拦截器提示。
   }
@@ -276,19 +333,19 @@ const goodsParams = reactive({
   authFlag: props.authFlag,
   sort: "createTime",
 });
-const goodsData = ref([]);
+const goodsData = ref<GoodsPickRow[]>([]);
 const loading = ref(false);
 const tableHeight = ref(400);
 const syncingSelection = ref(false);
 
 // 模板 ref：原名 tableWrap/goodsTable，统一改名 xxxRef 避免与变量同名互相覆盖
-const tableWrapRef = ref(null);
-const goodsTableRef = ref(null);
+const tableWrapRef = ref<HTMLElement | null>(null);
+const goodsTableRef = ref<TableInstance | null>(null);
 
 watch(
   () => props.selectedWay,
   (val) => {
-    selectedList.value = Array.isArray(val) ? val.slice() : [];
+    selectedList.value = Array.isArray(val) ? (val as GoodsPickRow[]).slice() : [];
     syncTableSelectionFromSelected();
   },
   { deep: true, immediate: true }
@@ -317,12 +374,13 @@ function syncTableSelectionFromSelected() {
     syncTableSelection();
   });
 }
-function changePageSize(v) {
+function changePageSize(v: number): void {
   goodsParams.pageNumber = v;
   getQueryGoodsList();
 }
-function buildQueryParams() {
-  const params = {
+
+function buildQueryParams(): Record<string, unknown> {
+  const params: Record<string, unknown> = {
     ...goodsParams,
     goodsName: filterForm.value.goodsName || undefined,
     goodsId: filterForm.value.goodsId || undefined,
@@ -353,26 +411,28 @@ function buildQueryParams() {
 
   return params;
 }
-function getQueryGoodsList() {
+function getQueryGoodsList(): void {
   loading.value = true;
-  const query = props.productMode ? API_Goods.getGoodsListData : API_Goods.getGoodsSkuData;
+  const query: (params: Record<string, unknown>) => Promise<unknown> = props.productMode
+    ? (params) => API_Goods.getGoodsListData(params)
+    : (params) => API_Goods.getGoodsSkuData(params);
   const params = buildQueryParams();
   if (props.productMode) {
     params.id = params.goodsId;
-    delete params.goodsId;
+    params.goodsId = undefined;
   }
   query(params)
     .then((res) => {
-      initGoods(res);
+      initGoods(res as { result?: { records?: GoodsPickRow[]; total?: number } });
     })
     .finally(() => {
       loading.value = false;
       calcTableHeight();
     });
 }
-function initGoods(res) {
-  const records = res?.result?.records || [];
-  total.value = res?.result?.total || 0;
+function initGoods(res: { result?: { records?: GoodsPickRow[]; total?: number } }): void {
+  const records = res?.result?.records ?? [];
+  total.value = res?.result?.total ?? 0;
   const selectedIds = new Set(
     (selectedList.value || [])
       .map((e) => e.id || e.skuId)
@@ -387,7 +447,7 @@ function initGoods(res) {
   goodsData.value = records;
   syncTableSelection();
 }
-function syncTableSelection() {
+function syncTableSelection(): void {
   nextTick(() => {
     const table = goodsTableRef.value;
     if (!table) return;
@@ -410,11 +470,11 @@ function syncTableSelection() {
     table.setCurrentRow(selected || null);
   });
 }
-function emitSelected(list) {
+function emitSelected(list: GoodsPickRow[]): void {
   selectedList.value = list;
   emit("selected", selectedList.value);
 }
-function handleRowClick(row) {
+function handleRowClick(row: GoodsPickRow): void {
   if (type.value === "multiple") return;
   goodsData.value.forEach((item) => {
     item.selected = false;
@@ -423,7 +483,7 @@ function handleRowClick(row) {
   emitSelected([row]);
   goodsTableRef.value?.setCurrentRow(row);
 }
-function handleSelectionChange(selection) {
+function handleSelectionChange(selection: GoodsPickRow[]): void {
   if (type.value !== "multiple" || syncingSelection.value) return;
   const selectedIds = new Set(selection.map((item) => String(item.id)));
   goodsData.value.forEach((item) => {
@@ -436,30 +496,43 @@ function handleSelectionChange(selection) {
   });
   emitSelected([...otherPages, ...selection]);
 }
-function formatShopCategory(list) {
-  return (list || []).map((item) => ({
+function formatShopCategory(list: unknown): TreeOption[] {
+  const nodes = (Array.isArray(list) ? list : []) as TreeOption[];
+  return nodes.map((item) => ({
     value: item.id,
     label: item.labelName,
     children:
-      item.children && item.children.length ? formatShopCategory(item.children) : undefined,
+      Array.isArray(item.children) && item.children.length
+        ? formatShopCategory(item.children)
+        : undefined,
   }));
 }
-function brandText(brandId) {
+function brandText(brandId?: string | number | null): string {
   if (!brandId) return "-";
   const brand = brandList.value.find((item) => String(item.id) === String(brandId));
   return brand?.name || "-";
 }
-function findTreeNodeLabel(tree, targetId, valueKey, labelKey) {
+function findTreeNodeLabel(
+  tree: TreeOption[] | null | undefined,
+  targetId: string | number,
+  valueKey: string,
+  labelKey: string,
+): string {
   for (const node of tree || []) {
     if (String(node[valueKey]) === String(targetId)) {
-      return node[labelKey];
+      return String(node[labelKey] ?? "");
     }
-    const childLabel = findTreeNodeLabel(node.children, targetId, valueKey, labelKey);
+    const childLabel: string = findTreeNodeLabel(
+      node.children,
+      targetId,
+      valueKey,
+      labelKey,
+    );
     if (childLabel) return childLabel;
   }
   return "";
 }
-function platformCategoryText(path) {
+function platformCategoryText(path?: string | null): string {
   if (!path) return "-";
   const ids = String(path).split(",").filter(Boolean);
   if (!ids.length) return "-";
@@ -472,7 +545,7 @@ function init() {
   API_Goods.getCategoryTree()
     .then((res) => {
       if (res?.success) {
-        platformCategoryList.value = res.result || [];
+        platformCategoryList.value = (res.result ?? []) as unknown as TreeOption[];
       }
     })
     .catch(() => {});
