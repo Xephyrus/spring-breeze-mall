@@ -34,7 +34,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { ref } from "vue";
 import { useTable } from "@/utils/use-table";
 import { createInventoryCount, getInventoryCountPage } from "@/api/procurement";
@@ -66,7 +65,13 @@ function handleCreate() {
   });
 }
 
-function goDetail(row) {
+/** 盘点单行 */
+interface InventoryCountRow extends Record<string, unknown> {
+  id?: string | number;
+  sn?: string;
+}
+
+function goDetail(row: InventoryCountRow): void {
   customRouterPush({
     name: "procurement-inventory-count-detail",
     query: { id: row.id, sn: row.sn },

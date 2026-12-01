@@ -105,7 +105,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { onMounted, ref, watch } from "vue";
 import { useTable } from "@/utils/use-table";
 import { useRoute } from "vue-router";
@@ -117,12 +116,18 @@ defineOptions({ name: "order-complaint" });
 
 const route = useRoute();
 
-const { loading, data, total, searchForm, getDataList } = useTable(API_Order.getOrderComplain, {
+const { loading, data, total, searchForm, getDataList } = useTable<
+  Record<string, unknown>,
+  { sort: string; order: string; orderSn: string; memberName: string; status: string }
+>(API_Order.getOrderComplain, {
   pageSize: 20,
   immediate: false,
   form: {
     sort: "createTime",
     order: "desc",
+    orderSn: "",
+    memberName: "",
+    status: "",
   },
 });
 
@@ -140,8 +145,8 @@ onMounted(() => {
   init();
 });
 
-function complainStatusText(v) {
-  const map = {
+function complainStatusText(v?: string | null): string {
+  const map: Record<string, string> = {
     NEW: "新投诉",
     CANCEL: "已撤销",
     WAIT_APPEAL: "待申诉",
@@ -149,10 +154,11 @@ function complainStatusText(v) {
     WAIT_ARBITRATION: "等待仲裁",
     COMPLETE: "已完成",
   };
-  return map[v] || v || "-";
+  if (!v) return "-";
+  return map[v] || v;
 }
-function complainStatusTagType(v) {
-  const map = {
+function complainStatusTagType(v?: string | null): "primary" | "success" | "warning" | "info" | "danger" {
+  const map: Record<string, string> = {
     NEW: "primary",
     CANCEL: "info",
     WAIT_APPEAL: "warning",
@@ -160,16 +166,17 @@ function complainStatusTagType(v) {
     WAIT_ARBITRATION: "",
     COMPLETE: "success",
   };
-  return map[v] || "info";
+  if (!v) return "info";
+  return (map[v] as "primary" | "success" | "warning" | "info" | "danger") || "info";
 }
 function init() {
   getDataList();
 }
-function changePage(v) {
+function changePage(v: number): void {
   searchForm.pageNumber = v;
   getDataList();
 }
-function changePageSize(v) {
+function changePageSize(v: number): void {
   searchForm.pageNumber = 1;
   searchForm.pageSize = v;
   getDataList();
@@ -179,7 +186,7 @@ function handleSearch() {
   searchForm.pageSize = 20;
   getDataList();
 }
-function detail(v) {
+function detail(v: { id?: string | number }): void {
   customRouterPush({
     name: "order-complaint-detail",
     query: { id: v.id },

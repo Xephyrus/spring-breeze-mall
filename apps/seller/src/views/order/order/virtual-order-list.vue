@@ -127,7 +127,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { onMounted, ref } from "vue";
 import { useTable } from "@/utils/use-table";
 import * as API_Order from "@/api/order";
@@ -186,24 +185,24 @@ function handleSearch() {
   searchForm.pageSize = 20;
   getDataList();
 }
-function changeSort(e) {
-  searchForm.sort = e.prop;
+function changeSort(e: { prop: string | null; order: string | null }): void {
+  searchForm.sort = e.prop ?? "";
   searchForm.order = e.order === "ascending" ? "asc" : e.order === "descending" ? "desc" : "";
   getDataList();
 }
-function selectDateRange(v) {
-  if (v) {
+function selectDateRange(v?: string[] | null): void {
+  if (v && v.length === 2) {
     searchForm.startDate = v[0];
     searchForm.endDate = v[1];
   }
 }
-function confirmPrice(v) {
+function confirmPrice(v: { sn?: string }): void {
   Modal.confirm({
     title: "确认收款",
     content: "您确定要收款吗？",
     loading: true,
     onOk: () => {
-      API_Order.orderPay(v.sn).then((res) => {
+      API_Order.orderPay({ sn: v.sn ?? "" }).then((res) => {
         if (res.success) {
           Message.success("收款成功");
           getDataList();
@@ -213,15 +212,15 @@ function confirmPrice(v) {
     },
   });
 }
-function detail(v) {
-  let sn = v.sn;
+function detail(v: { sn?: string; orderType?: string }): void {
+  const sn = v.sn;
   customRouterPush({
     name: "order-detail",
     query: { sn: sn, orderType: v.orderType },
   });
 }
-function onStatusTabClick(tab) {
-  const item = tab.paneName;
+function onStatusTabClick(tab: { paneName?: string | number }): void {
+  const item = String(tab.paneName ?? "");
   currentStatus.value = item;
   searchForm.orderStatus = item;
   getDataList();

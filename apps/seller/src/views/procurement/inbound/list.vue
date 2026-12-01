@@ -49,7 +49,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { ref } from "vue";
 import { useTable } from "@/utils/use-table";
 import { getProcurementInboundPage } from "@/api/procurement";
@@ -75,7 +74,13 @@ function goCreate() {
   customRouterPush({ name: "procurement-inbound-operation" });
 }
 
-function goDetail(row) {
+/** 入库单行 */
+interface InboundRow extends Record<string, unknown> {
+  id?: string | number;
+  inboundSn?: string;
+}
+
+function goDetail(row: InboundRow): void {
   customRouterPush({
     name: "procurement-inbound-operation",
     query: { id: row.id, readonly: 1 },
