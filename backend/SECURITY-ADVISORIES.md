@@ -69,40 +69,66 @@
 - **后续**：如果以后要加密配置，建议直接用 K8s Secret / 配置中心下发明文，
   或改用 Spring Boot 自带的 `spring.config.import` + 外部密钥管理，不要再引入 jasypt。
 
-### 4. Jackson 2.x（2.21.4）与 Jackson 3.x（tools.jackson 3.1.4）—— 只保留 Redisson 需要的那份
+### 4. Jackson 2.x（2.21.4）与 Jackson 3.x（tools.jackson 3.1.4）—— 业务代码已清零，依赖留着
 
-**现状（2026-12-02 核对）**
+**现状（2026-12-02 核对，靠拆 jar + 依赖树实测，不靠猜）**
 
 | 项 | 状态 |
 |---|---|
-| 业务代码（framework / 三个 api） | **100 % 已迁到 Jackson 3**（`tools.jackson.*`），Jackson 2 的 databind/core 引用数 **0** |
-| Jackson 2 为什么还在依赖树里 | `org.redisson:redisson 3.52.0` 的 `JsonJacksonCodec` 用它 |
-| `com.fasterxml.jackson.annotation`（135 处） | **保留且必须保留**——Jackson 3 的注解仍在 `com.fasterxml.jackson.annotation` 包下（`jackson-annotations` 这个 jar 两个大版本共用） |
-| `jackson-datatype-jsr310` | 也是 Redisson 带进来的（`dependency:tree` 确认），不是我们声明的 |
+| 业务代码（framework / 三个 api） | **100 % Jackson 3**（`tools.jackson.*`）；Jackson 2 的 databind/core 引用数 **0** |
+| `com.fasterxml.jackson.annotation`（135 处） | **必须保留**——Jackson 3 的注解仍在 `com.fasterxml.jackson.annotation` 包下，`jackson-annotations` 这个 jar 两个大版本共用 |
+| Jackson 2 还在依赖树里，因为谁 | `io.minio:minio 8.6.0`（硬依赖）+ `io.jsonwebtoken:jjwt-jackson`（runtime）+ `org.redisson:redisson 3.52.0`（可选） |
 
 **已完成的迁移**
 
-- 主代码的自定义序列化/反序列化全部是 Jackson 3 写法：
-  `SensitiveJsonSerializer`（`tools.jackson.databind.ValueSerializer` + `BeanProperty` + `SerializationContext`）、
-  `FlexibleJsonStringDeserializer`（`tools.jackson.core.JsonParser` + `JacksonException`）、
+- 自定义序列化/反序列化全部是 Jackson 3 写法：`SensitiveJsonSerializer`、`FlexibleJsonStringDeserializer`、
   `File` 的 `ToStringSerializer`、`BrandPageDTO` 的 `PropertyNamingStrategies`、`MessageOperation` 的 `@JsonDeserialize`。
-- 本轮把最后 2 个还用 Jackson 2 的测试改成 Jackson 3：
-  `GiftCardCashActivityDetailTest`、`PickupCardOrderServiceImplTest`
-  —— `new ObjectMapper().valueToTree(x)` 改成共享的 `JsonMapper.builder().build()`。
-- 项目里**没有** Jackson 2 的 `ObjectMapper` Bean、`MappingJackson2HttpMessageConverter`、
-  `Jackson2ObjectMapperBuilder`，所以 MVC 走的就是 Boot 4 默认的 Jackson 3，不存在两套并存。
-  这也解释了为什么 `Sensitive` / `File` 上挂的 Jackson 3 序列化器能生效。
+- 最后 2 个还用 Jackson 2 的测试改成 Jackson 3：`GiftCardCashActivityDetailTest`、`PickupCardOrderServiceImplTest`
+  （`new ObjectMapper().valueToTree(x)` → `JsonMapper.builder().build()`）。
+- 项目里**没有** Jackson 2 的 `ObjectMapper` Bean / `MappingJackson2HttpMessageConverter` / `Jackson2ObjectMapperBuilder`，
+  MVC 走的就是 Boot 4 默认的 Jackson 3，不存在两套并存。
 
-**为什么不能彻底去掉 Jackson 2**
+**为什么「换 Redisson 编解码器」这条路是错的（原判断已更正）**
 
-Redisson 的 JSON 编解码器绑定 Jackson 2。要移除只有三条路，都超出「升版本」的范围：
+本文上一版写「Redisson 的 `JsonJacksonCodec` 绑定 Jackson 2，换 codec 就能去掉」——**这个判断不成立**。拆 jar 实测：
 
-1. 换 Redisson 的编解码器（`Kryo5Codec` / 自研 `JsonCodec`）——**会改变 Redis 里已有数据的序列化格式**，
-   缓存、分布式锁、延时队列全部受影响，需要整体迁移 + 幂等回滚方案；
-2. 等 Redisson 4.x 切到 Jackson 3；
-3. 排除 Redisson 的 jackson 传递依赖——运行时 `NoClassDefFoundError`，不能做。
+| 类 | 实际引用的东西 |
+|---|---|
+| `org/redisson/config/Config.class` | `Kryo5Codec`（**默认编解码器早就是 Kryo5，不是 Jackson**） |
+| `org/redisson/codec/Kryo5Codec.class` | `com.esotericsoftware.kryo`，与 Jackson 无关 |
+| `org/redisson/config/ConfigSupport.class` | `com/fasterxml/jackson` ← Jackson 2 只在这里（解析 YAML/JSON 配置） |
+| `org/redisson/connection/ConnectionManager.class` | 引用了 `ConfigSupport`（启动路径上会碰到） |
 
-**处置**：保持现状；`framework/pom.xml` 里 redisson 依赖处已加注释说明「不要排除 jackson 2」。
+也就是说：业务数据本来就没走 Jackson，换 codec 对「去掉 Jackson 2」毫无帮助；
+而且 `ConnectionManager` 在启动路径上引用 `ConfigSupport`，排除 Redisson 的 jackson 传递依赖有
+`NoClassDefFoundError` 风险，收益为零（Jackson 2 仍会被 MinIO 带回来）。
+
+**真正卡住的是 MinIO（实测）**
+
+对 `minio-8.6.0.jar` 逐类扫常量池：
+
+```
+抽查 6 个核心类，其中引用 Jackson 2 的 2 个：
+   io/minio/S3Base.class            ← MinioClient 的父类，每次文件操作都会加载
+   io/minio/MinioAsyncClient.class
+```
+
+`S3Base` 是 `MinioClient` 的基类，**任何一次上传/下载都会加载它**，所以 MinIO 这一份 Jackson 2 排除不掉。
+`jjwt-jackson` 换成 `jjwt-gson` 也解决不了问题（Jackson 2 仍由 MinIO 提供），
+反而给登录/鉴权引入一次不必要的序列化实现变更，所以没有改。
+
+**结论与后续路径**
+
+| 选项 | 代价 |
+|---|---|
+| 保持现状（推荐） | Jackson 2 与 Jackson 3 共存，业务代码全在 3 上；Jackson 2 只被 MinIO / jjwt / Redisson 内部使用 |
+| 把 MinIO 换成 S3 兼容的其他 SDK | 需要评估新 SDK 是否也用 Jackson 2，并重做上传/下载/预签名 |
+| 等 MinIO 升级到 Jackson 3 | 上游节奏不可控；且现在 8.6.0 已是较新版本 |
+| 把 MinIO 相关功能拆成独立进程 | 架构改动大，为了消一个「传递依赖」不划算 |
+
+**处置**：保持现状。`framework/pom.xml` 的 redisson 依赖处有注释说明为什么不能排除它的 jackson；
+新增 `JwtSerializerRoundTripTest` 守住 JWT 的序列化链路（它用的就是当前 runtime 提供的 JSON 实现）。
+
 
 ## 三、应用层加固（2026-11-30，与依赖 CVE 并列）
 
