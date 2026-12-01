@@ -21,16 +21,66 @@
 </template>
 
 <script lang="ts">
-import type { LooseValue } from "@/types/loose";
+import { defineComponent, type PropType } from "vue";
 import { getArticle } from "@/api/pages";
 
-export default {
+/** 文章列表行（getArticle 返回的 records） */
+interface ArticleRow {
+  id: string | number;
+  title?: string;
+  createTime?: string;
+}
+
+/** 装修组件写入的选项（老数据缺字段，全部可选） */
+interface ArticleOptions {
+  title?: string;
+  count?: number;
+  categoryId?: string;
+  [key: string]: unknown;
+}
+
+/**
+ * 模板数据对象。
+ *
+ * res 既是「选项」（list/title/count/categoryId），也带一组样式字段。
+ * 样式字段一律可选：面板保存过才存在，`styled` 就是靠 paddingTop 有没有来判断新旧的。
+ */
+interface ArticleRes extends ArticleOptions {
+  list?: ArticleOptions[];
+  bgColor?: string;
+  bgColor1?: string;
+  bgColor2?: string;
+  borderRadius?: number;
+  contentGap?: number;
+  pageGap?: number;
+  paddingTop?: number;
+  paddingBottom?: number;
+  paddingX?: number;
+  titleColor?: string;
+}
+
+/**
+ * 文章查询参数。
+ *
+ * 用 type 而不是 interface：TS 只对「类型别名」对象字面量补隐式索引签名，
+ * 这样它才能直接传给参数类型为 `Record<string, unknown>`（Query）的 API。
+ */
+type ArticleQuery = {
+  pageNumber: number;
+  pageSize: number;
+  categoryId?: string;
+};
+
+
+
+export default defineComponent({
   name: "tpl_article",
   props: {
-    res: { type: Object, default: () => ({}) },
+    /** 装修数据（选项 + 样式字段） */
+    res: { type: Object as PropType<ArticleRes>, default: () => ({}) },
   },
   data() {
-    return { articleList: [] as LooseValue[] };
+    return { articleList: [] as ArticleRow[] };
   },
   computed: {
     first() {
@@ -65,11 +115,10 @@ export default {
         };
       }
       const res = this.res;
-      const bg =
-        !res.bgColor2 || res.bgColor1 === res.bgColor2
-          ? res.bgColor1
-          : `linear-gradient(180deg, ${res.bgColor1}, ${res.bgColor2})`;
-      const px = (v) => `${(Number(v) || 0) / 2}px`;
+      const bg = !res.bgColor2 || res.bgColor1 === res.bgColor2
+        ? (res.bgColor1 ?? "#FFFFFF")
+        : `linear-gradient(180deg, ${res.bgColor1 ?? ""}, ${res.bgColor2})`;
+      const px = (v?: number | string | null): string => `${(Number(v) || 0) / 2}px`;
       return {
         background: bg,
         padding: `${px(res.paddingTop)} ${px(res.paddingX)} ${px(res.paddingBottom)}`,
@@ -95,11 +144,12 @@ export default {
   },
   methods: {
     loadArticles() {
-      const params: LooseValue = { pageNumber: 1, pageSize: this.count };
+      const params: ArticleQuery = { pageNumber: 1, pageSize: this.count };
       if (this.categoryId) params.categoryId = this.categoryId;
       getArticle(params)
         .then((res) => {
-          const records = res && res.result && res.result.records;
+          const page = res?.result as { records?: ArticleRow[] } | undefined;
+          const records = page?.records;
           this.articleList = Array.isArray(records)
             ? records.slice(0, this.count)
             : [];
@@ -109,7 +159,7 @@ export default {
         });
     },
   },
-};
+});
 </script>
 
 <style scoped lang="scss">

@@ -70,17 +70,77 @@
 </template>
 
 <script lang="ts">
-import type { LooseValue } from "@/types/loose";
+import { defineComponent, type PropType } from "vue";
+
+/** 店铺里的商品（店铺页渲染用，getGoodsListData 结果裁剪） */
+interface TplShopGoods {
+  name?: string;
+  price?: number | string;
+  img?: string;
+}
+
+/** 店铺（面板里选的店铺 + 渲染用的字段） */
+interface TplShopRow {
+  id: string | number;
+  /** 渲染时统一成 name（面板回传的是 storeName） */
+  name?: string;
+  logo?: string;
+  /** 店铺页封面图 */
+  goodsImage?: string;
+  /** 门店搜索结果里的字段名（面板侧） */
+  storeName?: string;
+  storeLogo?: string;
+  storeBanner?: string;
+  /** 自营标记，后端可能给 true / "true" / 1 / "1" */
+  selfOperated?: boolean | string | number;
+  goods?: TplShopGoods[];
+}
+
+/** 装修组件写入的选项（老数据缺字段，全部可选） */
+interface TplShopOptions {
+  title?: string;
+  icon?: string;
+  moreUrl?: unknown;
+  showLogo?: boolean;
+  shopList?: TplShopRow[];
+  [key: string]: unknown;
+}
+
+/**
+ * 模板数据对象。
+ *
+ * res 既是「选项」（list/title/showLogo…），也带一组样式字段；
+ * `result` 是面板回传的查询结果（店铺搜索结果），只在面板侧有值。
+ */
+interface TplShopRes extends TplShopOptions {
+  list?: TplShopOptions[];
+  bgColor?: string;
+  bgColor1?: string;
+  bgColor2?: string;
+  borderRadius?: number;
+  imgRadius?: number;
+  moreColor?: string;
+  nameColor?: string;
+  paddingTop?: number;
+  paddingBottom?: number;
+  paddingX?: number;
+  pageGap?: number;
+  titleColor?: string;
+  result?: unknown;
+}
+
+
 import { getGoodsListData } from "@/api/goods";
 
-export default {
+export default defineComponent({
   name: "tpl_shop",
   props: {
-    res: { type: Object, default: () => ({}) },
+    /** 装修数据（选项 + 样式字段） */
+    res: { type: Object as PropType<TplShopRes>, default: () => ({}) },
   },
   data() {
     return {
-      goodsMap: {} as Record<string, LooseValue>,
+      goodsMap: {} as Record<string, TplShopGoods[]>,
     };
   },
   computed: {
@@ -193,7 +253,7 @@ export default {
         !res.bgColor2 || res.bgColor1 === res.bgColor2
           ? res.bgColor1
           : `linear-gradient(180deg, ${res.bgColor1}, ${res.bgColor2})`;
-      const px = (v) => `${(Number(v) || 0) / 2}px`;
+      const px = (v?: number | string | null): string => `${(Number(v) || 0) / 2}px`;
       return {
         background: bg,
         padding: `${px(res.paddingTop)} ${px(res.paddingX)} ${px(res.paddingBottom)}`,
@@ -236,12 +296,15 @@ export default {
           goodsStatus: "UPPER",
         })
           .then((res) => {
-            const records = (res && res.result && (res.result as LooseValue).records) || [];
+            const page = res?.result as
+              | { records?: Array<Record<string, unknown>> }
+              | undefined;
+            const records = page?.records ?? [];
             this.goodsMap[shop.id] = records
               .map((goods) => ({
-                name: goods.goodsName,
-                price: goods.price,
-                img: goods.thumbnail || goods.small || goods.original,
+                name: goods.goodsName as string | undefined,
+                price: goods.price as number | string | undefined,
+                img: (goods.thumbnail || goods.small || goods.original) as string | undefined,
               }))
               .filter((goods) => goods.img);
           })
@@ -249,7 +312,7 @@ export default {
       });
     },
   },
-};
+});
 </script>
 
 <style scoped lang="scss">

@@ -76,18 +76,120 @@
 </template>
 
 <script lang="ts">
-import type { LooseValue } from "@/types/loose";
+import { defineComponent, type PropType } from "vue";
 import { getGoodsListData } from "@/api/goods";
 
-export default {
+/** 渲染用的商品行（模板读 title / desc / img / price / sales） */
+interface TplGoodsRow {
+  /** 商品名（新版模板读 name，老版 listWay 读 title，两个都留着） */
+  name?: string;
+  title?: string;
+  desc?: string;
+  img?: string;
+  price?: number | string;
+  sales?: number | null;
+}
+
+/** 面板选中的商品（dataMode === "goods" 时从这里渲染） */
+interface TplGoodsPicked {
+  goodsName?: string;
+  price?: number | string;
+  thumbnail?: string;
+  buyCount?: number;
+}
+
+/** 老版「标题行」（isNew 为 false 时走这套渲染） */
+interface TplGoodsTitleWay {
+  title?: string;
+  /** 副标题 */
+  desc?: string;
+  type?: string;
+  ___index?: number;
+}
+
+/** 老版「列表行」 */
+interface TplGoodsListWay {
+  img?: string;
+  title?: string;
+  price?: number | string;
+  type?: string;
+  ___index?: number;
+}
+
+/** 装修组件写入的选项（老数据缺字段，全部可选） */
+interface TplGoodsOptions {
+  layout?: string;
+  /** 数据来源：goods（手动选）/ category / brand / store */
+  dataMode?: string;
+  categoryId?: string;
+  brandId?: string;
+  storeId?: string;
+  count?: number;
+  sortType?: string;
+  showName?: boolean;
+  showPrice?: boolean;
+  showSales?: boolean;
+  cartShow?: boolean;
+  cartStyle?: string;
+  goodsList?: TplGoodsPicked[];
+  titleWay?: TplGoodsTitleWay[];
+  listWay?: TplGoodsListWay[];
+  [key: string]: unknown;
+}
+
+/**
+ * 模板数据对象。
+ *
+ * res 既是「选项」（list 里是第一份配置），也带一组样式字段：
+ * 有 paddingTop 等样式字段说明是新版面板保存过的数据。
+ */
+interface TplGoodsRes extends TplGoodsOptions {
+  list?: TplGoodsOptions[];
+  bgColor1?: string;
+  bgColor2?: string;
+  borderRadius?: number;
+  contentGap?: number;
+  contentRadius?: number;
+  paddingTop?: number;
+  paddingBottom?: number;
+  paddingX?: number;
+  pageGap?: number;
+  priceColor?: string;
+  salesColor?: string;
+  titleColor?: string;
+  /** 色调模式：theme / custom */
+  toneMode?: string;
+}
+
+/**
+ * 商品列表查询参数。
+ *
+ * 用 type 而不是 interface：TS 只对「类型别名」对象字面量补隐式索引签名，
+ * 这样才能直接传给参数类型为 `Record<string, unknown>`（Query）的 API。
+ */
+type GoodsListQuery = {
+  pageNumber: number;
+  pageSize: number;
+  goodsStatus: string;
+  categoryPath?: string;
+  brandId?: string;
+  storeId?: string;
+  sort?: string;
+  order?: "asc" | "desc";
+};
+
+
+
+export default defineComponent({
   name: "tpl_goods",
   props: {
-    res: { type: Object, default: () => ({}) },
+    /** 装修数据（选项 + 样式字段） */
+    res: { type: Object as PropType<TplGoodsRes>, default: () => ({}) },
   },
   data() {
     return {
       selected: { index: 0, val: "" },
-      goodsData: [] as LooseValue[],
+      goodsData: [] as TplGoodsRow[],
     };
   },
   computed: {
@@ -137,7 +239,7 @@ export default {
       return { background: this.priceColor };
     },
     px() {
-      return (v) => `${(Number(v) || 0) / 2}px`;
+      return (v?: number | string | null): string => `${(Number(v) || 0) / 2}px`;
     },
     wrapperStyle() {
       const res = this.res;
@@ -166,11 +268,12 @@ export default {
     },
     displayGoods() {
       if (this.first.dataMode === "goods") {
-        return (this.first.goodsList || []).map((g) => ({
+        return (this.first.goodsList ?? []).map((g): TplGoodsRow => ({
           name: g.goodsName,
+          title: g.goodsName,
           price: g.price,
           img: g.thumbnail,
-          sales: g.buyCount != null ? g.buyCount : null,
+          sales: g.buyCount ?? null,
         }));
       }
       return this.goodsData;
@@ -193,11 +296,11 @@ export default {
     } else {
       const block = this.goodsBlock;
       if (block) {
-        const firstGoods = (block.listWay || []).find(Boolean);
+        const firstGoods = (block.listWay ?? []).find(Boolean);
         if (firstGoods) {
-          this.selected.val = firstGoods.type;
-        } else if (block.titleWay && block.titleWay[0]) {
-          this.selected.val = block.titleWay[0].title;
+          this.selected.val = firstGoods.type ?? "";
+        } else if (block.titleWay?.[0]) {
+          this.selected.val = block.titleWay[0].title ?? "";
         }
       }
     }
@@ -208,7 +311,7 @@ export default {
       if (!this.isNew || item.dataMode === "goods") {
         return;
       }
-      const params: LooseValue = {
+      const params: GoodsListQuery = {
         pageNumber: 1,
         pageSize: item.count || 6,
         goodsStatus: "UPPER",
@@ -232,19 +335,23 @@ export default {
       }
       getGoodsListData(params)
         .then((res) => {
-          const records = (res && res.result && (res.result as LooseValue).records) || [];
-          this.goodsData = records.map((g) => ({
-            name: g.goodsName,
-            price: g.price,
-            img: g.thumbnail || g.small || g.original,
-            sales: g.buyCount != null ? g.buyCount : null,
+          const page = res?.result as
+            | { records?: Array<Record<string, unknown>> }
+            | undefined;
+          const records = page?.records ?? [];
+          this.goodsData = records.map((g): TplGoodsRow => ({
+            name: g.goodsName as string | undefined,
+            title: g.goodsName as string | undefined,
+            price: g.price as number | string | undefined,
+            img: (g.thumbnail || g.small || g.original) as string | undefined,
+            sales: (g.buyCount ?? null) as number | null,
           }));
         })
         .catch(() => {
           this.goodsData = [];
         });
     },
-    isGoodsVisible(item) {
+    isGoodsVisible(item: TplGoodsTitleWay | TplGoodsListWay | null | undefined): boolean {
       if (!item) {
         return false;
       }
@@ -253,12 +360,12 @@ export default {
       }
       return this.selected.val === item.type;
     },
-    handleClickTitle(val, index) {
+    handleClickTitle(val: TplGoodsTitleWay, index: number): void {
       this.selected.index = index;
-      this.selected.val = val.title;
+      this.selected.val = val.title ?? "";
     },
   },
-};
+});
 </script>
 
 <style lang="scss" scoped>
