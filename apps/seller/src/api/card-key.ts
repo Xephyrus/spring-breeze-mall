@@ -52,7 +52,7 @@ export const voidCardKey = (id: string | number) => {
 
 /** API-S-05 卡池状态统计 */
 export const getCardKeyStats = (skuId: string | number) => {
-  return getRequest(`/goods/card-key/stats/${skuId}`);
+  return getRequest<VoRow>(`/goods/card-key/stats/${skuId}`);
 };
 
 /** API-S-07 卡池导出（同步文件流） */

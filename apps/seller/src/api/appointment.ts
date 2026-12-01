@@ -13,24 +13,25 @@ import {
 } from "@/libs/axios";
 import type { Query } from "@/types/api";
 
+import type { VoRow } from "@/types/vo/common";
 /** 店铺预约通用配置 */
-export const getAppointmentSettings = () => getRequest("/appointment/settings");
+export const getAppointmentSettings = () => getRequest<VoRow>("/appointment/settings");
 export const saveAppointmentSettings = (params: Query) =>
   putRequest<null>("/appointment/settings", params);
 
 /** 到店服务设置 */
-export const getInStoreSettings = () => getRequest("/appointment/settings/in-store");
+export const getInStoreSettings = () => getRequest<VoRow>("/appointment/settings/in-store");
 export const saveInStoreSettings = (params: Query) =>
   putRequestWithNoForm<null>("/appointment/settings/in-store", params);
 
 /** 上门服务设置 */
-export const getOnSiteSettings = () => getRequest("/appointment/settings/on-site");
+export const getOnSiteSettings = () => getRequest<VoRow>("/appointment/settings/on-site");
 export const saveOnSiteSettings = (params: Query) =>
   putRequestWithNoForm<null>("/appointment/settings/on-site", params);
 
 /** 服务人员 §14 */
 export const getServiceStaffPage = (params: Query) =>
-  getRequest("/appointment/service-staff", params);
+  getRequest<VoRow>("/appointment/service-staff", params);
 export const createServiceStaff = (params: Query) =>
   postRequestWithNoForm<null>("/appointment/service-staff", params);
 export const updateServiceStaff = (id: string | number, params: Query) =>
@@ -42,9 +43,9 @@ export const deleteServiceStaff = (id: string | number) =>
 
 /** 工单管理 §15 */
 export const getWorkOrderPage = (params: Query) =>
-  getRequest("/appointment/work-orders", params);
+  getRequest<VoRow>("/appointment/work-orders", params);
 export const getWorkOrderStatusCounts = () =>
-  getRequest("/appointment/work-orders/status-counts");
+  getRequest<VoRow>("/appointment/work-orders/status-counts");
 export const claimWorkOrder = (id: string | number) =>
   postRequest<null>(`/appointment/work-orders/${id}/claim`);
 export const reassignWorkOrder = (id: string | number, params: Query) =>
@@ -54,20 +55,20 @@ export const endWorkOrderService = (id: string | number) =>
 
 /** 预约核销 §17 */
 export const getEnabledServiceStaff = () =>
-  getRequest("/appointment/service-staff/enabled");
+  getRequest<VoRow>("/appointment/service-staff/enabled");
 export const getAppointmentVerificationByOrderSn = (orderSn: Query) =>
-  getRequest(`/appointment/verification/order-by-sn/${orderSn}`);
+  getRequest<VoRow>(`/appointment/verification/order-by-sn/${orderSn}`);
 export const getAppointmentOrderByCode = (code: string | number) =>
-  getRequest(`/appointment/verification/order/${code}`);
+  getRequest<VoRow>(`/appointment/verification/order/${code}`);
 export const verifyAppointmentCode = (params: Query) =>
   postRequestWithNoForm<null>("/appointment/verification/verify", params);
 
 /** 服务月历 §16 */
 export const getServiceCalendarMonth = (month: Query) =>
-  getRequest("/appointment/calendar", { month });
+  getRequest<VoRow>("/appointment/calendar", { month });
 export const getServiceCalendarDay = (params: Query) =>
-  getRequest("/appointment/calendar/day", params);
+  getRequest<VoRow>("/appointment/calendar/day", params);
 
 /** 预约单列表 §24 */
 export const getAppointmentBookPage = (params: Query) =>
-  getRequest("/appointment/books", params);
+  getRequest<VoRow>("/appointment/books", params);

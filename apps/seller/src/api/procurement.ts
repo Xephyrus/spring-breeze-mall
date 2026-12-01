@@ -5,10 +5,11 @@ import {
 } from "@/libs/axios";
 import type { Query } from "@/types/api";
 
+import type { VoRow } from "@/types/vo/common";
 // ========== 采购单 ==========
-export const getProcurementOrderPage = (params: Query) => getRequest("/procurement/order", params);
-export const getProcurementOrderStatusCount = (params: Query) => getRequest("/procurement/order/status-count", params);
-export const getProcurementOrderDetail = (id: string | number) => getRequest(`/procurement/order/${id}`);
+export const getProcurementOrderPage = (params: Query) => getRequest<VoRow>("/procurement/order", params);
+export const getProcurementOrderStatusCount = (params: Query) => getRequest<VoRow>("/procurement/order/status-count", params);
+export const getProcurementOrderDetail = (id: string | number) => getRequest<VoRow>(`/procurement/order/${id}`);
 export const createProcurementOrder = (params: Query) =>
   postRequest<null>("/procurement/order", params, { "Content-Type": "application/json" });
 export const submitProcurementOrder = (id: string | number) => putRequest<null>(`/procurement/order/submit/${id}`);
@@ -17,28 +18,28 @@ export const auditProcurementOrder = (id: string | number, params: Query) =>
 export const closeProcurementOrder = (id: string | number) => putRequest<null>(`/procurement/order/close/${id}`);
 
 // ========== 采购入库单 ==========
-export const getProcurementInboundPage = (params: Query) => getRequest("/procurement/inbound", params);
-export const getProcurementInboundDetail = (id: string | number) => getRequest(`/procurement/inbound/${id}`);
-export const getProcurementInboundItems = (id: string | number) => getRequest(`/procurement/inbound/${id}/items`);
+export const getProcurementInboundPage = (params: Query) => getRequest<VoRow>("/procurement/inbound", params);
+export const getProcurementInboundDetail = (id: string | number) => getRequest<VoRow>(`/procurement/inbound/${id}`);
+export const getProcurementInboundItems = (id: string | number) => getRequest<VoRow>(`/procurement/inbound/${id}/items`);
 export const createProcurementInbound = (params: Query) =>
   postRequest<null>("/procurement/inbound", params, { "Content-Type": "application/json" });
 
 // ========== 盘点单 ==========
 export const createInventoryCount = () => postRequest<null>("/procurement/inventory-count");
-export const getInventoryCountPage = (params: Query) => getRequest("/procurement/inventory-count/page", params);
-export const getInventoryCountDetail = (id: string | number) => getRequest(`/procurement/inventory-count/${id}`);
+export const getInventoryCountPage = (params: Query) => getRequest<VoRow>("/procurement/inventory-count/page", params);
+export const getInventoryCountDetail = (id: string | number) => getRequest<VoRow>(`/procurement/inventory-count/${id}`);
 export const getInventoryCountItemsPage = (id: string | number, params: Query) =>
-  getRequest(`/procurement/inventory-count/${id}/items/page`, params);
+  getRequest<VoRow>(`/procurement/inventory-count/${id}/items/page`, params);
 export const downloadInventoryCountItems = (id: string | number) =>
-  getRequest(`/procurement/inventory-count/${id}/download`);
+  getRequest<VoRow>(`/procurement/inventory-count/${id}/download`);
 export const exportInventoryCountItems = (id: string | number) =>
   getRequest<Blob>(`/procurement/inventory-count/${id}/export`, {}, "blob");
 
 // ========== 报损单 ==========
-export const getDamageReportPage = (params: Query) => getRequest("/procurement/damage-report/page", params);
-export const getDamageReportStatusCount = (params: Query) => getRequest("/procurement/damage-report/status-count", params);
-export const getDamageReportDetail = (id: string | number) => getRequest(`/procurement/damage-report/${id}`);
-export const getDamageReportItems = (id: string | number) => getRequest(`/procurement/damage-report/${id}/items`);
+export const getDamageReportPage = (params: Query) => getRequest<VoRow>("/procurement/damage-report/page", params);
+export const getDamageReportStatusCount = (params: Query) => getRequest<VoRow>("/procurement/damage-report/status-count", params);
+export const getDamageReportDetail = (id: string | number) => getRequest<VoRow>(`/procurement/damage-report/${id}`);
+export const getDamageReportItems = (id: string | number) => getRequest<VoRow>(`/procurement/damage-report/${id}/items`);
 export const createDamageReport = (params: Query) =>
   postRequest<null>("/procurement/damage-report", params, { "Content-Type": "application/json" });
 export const submitDamageReport = (id: string | number) => putRequest<null>(`/procurement/damage-report/${id}/submit`);
@@ -49,4 +50,4 @@ export const cancelDamageReport = (id: string | number) => putRequest<null>(`/pr
 export const completeDamageReport = (id: string | number) => putRequest<null>(`/procurement/damage-report/${id}/complete`);
 
 // ========== 出入库原因 ==========
-export const getStockReasonList = (params: Query) => getRequest("/procurement/reason", params);
+export const getStockReasonList = (params: Query) => getRequest<VoRow>("/procurement/reason", params);

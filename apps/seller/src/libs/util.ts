@@ -403,7 +403,8 @@ util.initRouter = function () {
   if (!appStore.added) {
     void getCurrentPermissionList().then((res) => {
       if (!res.success) return false;
-      const menuData = res.result as MenuNode[];
+      // 权限接口返回的是菜单树，api 层默认标 VoRow，这里按实际结构断言
+      const menuData = (res.result ?? []) as unknown as MenuNode[];
 
       for (let i = 0; i < menuData.length; i++) {
         const t = menuData[i].children ?? [];

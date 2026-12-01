@@ -5,6 +5,7 @@
 import { getRequest } from "@/libs/axios";
 import type { Query } from "@/types/api";
 
+import type { VoRow } from "@/types/vo/common";
 /** 导出本店流水明细 */
 export const exportStoreFlow = (params: Query) => {
   return getRequest<Blob>("/finance/store-flow/export", params, "blob");
@@ -17,7 +18,7 @@ export const exportBillList = (params: Query) => {
 
 /** 本店周期财务汇总查询 */
 export const getStoreSummary = (params: Query) => {
-  return getRequest("/finance/report/store-summary", params);
+  return getRequest<VoRow>("/finance/report/store-summary", params);
 };
 
 /** 导出本店周期财务汇总 */

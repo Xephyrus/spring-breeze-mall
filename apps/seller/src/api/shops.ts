@@ -3,9 +3,10 @@ import {getRequest, postRequest, putRequest, deleteRequest} from '@/libs/axios';
 import type { Query } from "@/types/api";
 
 import type { PageRows } from "@/types/vo/common";
+import type { VoRow } from "@/types/vo/common";
 //查询店铺列表
 export const getShopListData = (params: Query) => {
-  return getRequest('/shop', params)
+  return getRequest<VoRow>('/shop', params)
 }
 // 获取结算单分页
 export const getBillPage = (params: Query) => {
@@ -14,7 +15,7 @@ export const getBillPage = (params: Query) => {
 
 // 获取商家结算单流水分页
 export const getSellerFlow = (id: string | number, params: Query) => {
-  return getRequest(`/order/bill/${id}/getStoreFlow`, params)
+  return getRequest<VoRow>(`/order/bill/${id}/getStoreFlow`, params)
 }
 
 // 商家核对结算单
@@ -28,21 +29,21 @@ export const downloadBill = (id: string | number) => {
 
 // 获取商家分销订单流水分页
 export const getDistributionFlow = (id: string | number, params: Query) => {
-  return getRequest(`/order/bill/${id}/getDistributionFlow`, params)
+  return getRequest<VoRow>(`/order/bill/${id}/getDistributionFlow`, params)
 }
 
 // 获取商家结算单详细
 export const getBillDetail = (id: string | number, params: Query) => {
-  return getRequest(`/order/bill/get/${id}`, params)
+  return getRequest<VoRow>(`/order/bill/get/${id}`, params)
 }
 
 // 获取所有物流公司
 export const getLogistics = (id: string | number, params: Query) => {
-  return getRequest(`/other/logistics`, params)
+  return getRequest<VoRow>(`/other/logistics`, params)
 }
 //返回信息
 export const getIsCheck =(logisticsId: string | number) =>{
-  return getRequest(`other/logistics/${logisticsId}/getStoreLogistics`)
+  return getRequest<VoRow>(`other/logistics/${logisticsId}/getStoreLogistics`)
 }
 
 // 开启物流公司
@@ -53,7 +54,7 @@ export const logisticsChecked = (id: string | number, params: Query) => {
 }
 //获取发货地址
 export const getDeliverAddress = () =>{
-  return getRequest(`/settings/storeSettings/storeDeliverGoodsAddress`)
+  return getRequest<VoRow>(`/settings/storeSettings/storeDeliverGoodsAddress`)
 }
 //修改发货地址
 export const editDeliverAddress = (params: Query) =>{
@@ -66,7 +67,7 @@ export const logisticsUnChecked = (id: string | number, params: Query) => {
 }
 // 获取商家自提点
 export const getShopAddress = (id: string | number, params: Query) => {
-  return getRequest(`/member/storeAddress`, params)
+  return getRequest<VoRow>(`/member/storeAddress`, params)
 }
 
 // 修改商家自提点
@@ -86,12 +87,12 @@ export const deleteShopAddress = (id: string | number) => {
 
 // 获取商家详细信息
 export const getShopInfo = () => {
-  return getRequest(`/settings/storeSettings`)
+  return getRequest<VoRow>(`/settings/storeSettings`)
 }
 
 // 获取商家入驻详细信息
 export const getShopEntryDetail = () => {
-  return getRequest(`/settings/storeSettings/storeDetail`)
+  return getRequest<VoRow>(`/settings/storeSettings/storeDetail`)
 }
 
 // 保存商家详细信息
@@ -101,7 +102,7 @@ export const saveShopInfo = (params: Query) => {
 
 //获取商家退货地址
 export const getRefundGoodsAddress = () => {
-  return getRequest(`/settings/storeSettings/storeAfterSaleAddress`)
+  return getRequest<VoRow>(`/settings/storeSettings/storeAfterSaleAddress`)
 }
 //修改商家退货地址
 export const saveRefundGoodsAddress = (params: Query) => {
@@ -114,7 +115,7 @@ export const updatEmerchantId = (params: Query) => {
 
 //查询运费模板
 export const getShipTemplate = () => {
-  return getRequest(`/setting/freightTemplate`)
+  return getRequest<VoRow>(`/setting/freightTemplate`)
 }
 //删除运费模板
 export const deleteShipTemplate = (id: string | number) => {

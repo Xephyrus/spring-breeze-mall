@@ -3,9 +3,10 @@ import { getRequest, postRequest, putRequest, deleteRequest, postRequestWithNoFo
 import type { Query } from "@/types/api";
 
 import type { PageRows } from "@/types/vo/common";
+import type { VoRow } from "@/types/vo/common";
 // 下载待发货的订单列表
 export const verificationCode = (verificationCode: Query) => {
-  return getRequest(`/order/order/getOrderByVerificationCode/${verificationCode}`);
+  return getRequest<VoRow>(`/order/order/getOrderByVerificationCode/${verificationCode}`);
 };
 
 // 下载待发货的订单列表
@@ -14,7 +15,7 @@ export const downLoadDeliverExcel = (params: Query) => {
 };
 // 导出待发货订单
 export const queryExportOrder = (params: Query) => {
-  return getRequest(`/order/order/queryExportOrder`, params);
+  return getRequest<VoRow>(`/order/order/queryExportOrder`, params);
 };
 
 //获取电子面单
@@ -29,7 +30,7 @@ export const uploadDeliverExcel = (params: Query) => {
 
 // 获取普通订单列表
 export const getOrderList = (params: Query) => {
-  return getRequest(`/order/order`, params);
+  return getRequest<VoRow>(`/order/order`, params);
 };
 
 //  导出订单列表
@@ -39,7 +40,7 @@ export const exportOrder = (params: Query) => {
 
 // 获取普通订单详细信息
 export const getOrderDetail = (sn: Query) => {
-  return getRequest(`/order/order/${sn}`);
+  return getRequest<VoRow>(`/order/order/${sn}`);
 };
 
 // 订单付款
@@ -64,13 +65,13 @@ export const editOrderConsignee = (sn: Query, params: Query) => {
 };
 //获取投诉列表
 export const getComplainPage = (params: Query) => {
-  return getRequest(`/order/complain`, params);
+  return getRequest<VoRow>(`/order/complain`, params);
 };
 export const getOrderComplain = getComplainPage;
 
 //获取投诉详情
 export const getComplainDetail = (id: string | number) => {
-  return getRequest(`/order/complain/${id}`);
+  return getRequest<VoRow>(`/order/complain/${id}`);
 };
 export const getOrderComplainDetail = getComplainDetail;
 
@@ -97,7 +98,7 @@ export const appeal = (params: Query) => {
 
 //获取订单日志
 export const getOrderLog = (sn: Query, params: Query) => {
-  return getRequest(`/orderLog/${sn}`, params);
+  return getRequest<VoRow>(`/orderLog/${sn}`, params);
 };
 
 // 订单发货（整单 / 拆单 / 无需配送）
@@ -114,7 +115,7 @@ export const orderShunFengDelivery = (sn: Query) => {
 
 // 获取商家选中的物流公司
 export const getLogisticsChecked = () => {
-  return getRequest(`/other/logistics/getChecked`);
+  return getRequest<VoRow>(`/other/logistics/getChecked`);
 };
 
 // 订单核验
@@ -123,7 +124,7 @@ export const orderTake = (sn: Query, verificationCode: Query) => {
 };
 
 export const previewVerification = (code: string | number) => {
-  return getRequest(`/order/order/verification/preview`, { code });
+  return getRequest<VoRow>(`/order/order/verification/preview`, { code });
 };
 
 export const confirmVerification = (code: string | number) => {
@@ -131,18 +132,18 @@ export const confirmVerification = (code: string | number) => {
 };
 
 export const getVerificationRecords = (params: Query) => {
-  return getRequest(`/order/order/verification/records`, params);
+  return getRequest<VoRow>(`/order/order/verification/records`, params);
 };
 
 // 售后服务单
 export const afterSaleOrderPage = (params: Query) => {
-  return getRequest(`/order/afterSale/page`, params);
+  return getRequest<VoRow>(`/order/afterSale/page`, params);
 };
 export const getAfterSaleOrderPage = afterSaleOrderPage;
 
 // 售后服务单详情
 export const afterSaleOrderDetail = (sn: Query) => {
-  return getRequest(`/order/afterSale/${sn}`);
+  return getRequest<VoRow>(`/order/afterSale/${sn}`);
 };
 export const getAfterSaleOrderDetail = afterSaleOrderDetail;
 
@@ -168,7 +169,7 @@ export const editAfterSaleReason = (id: string | number, params: Query) => {
 
 // 售后单商家收货信息
 export const storeAddress = (sn: Query) => {
-  return getRequest(`/order/afterSale/getStoreAfterSaleAddress/${sn}`);
+  return getRequest<VoRow>(`/order/afterSale/getStoreAfterSaleAddress/${sn}`);
 };
 
 // 售后退款
@@ -192,24 +193,24 @@ export const afterSaleSellerDelivery = (sn: Query, params: Query) => {
 };
 //查询物流
 export const getTraces = (sn: Query, params: Query) => {
-  return getRequest(`/order/order/getTraces/${sn}`, params);
+  return getRequest<VoRow>(`/order/order/getTraces/${sn}`, params);
 };
 //售后单查询物流
 export const getSellerDeliveryTraces = (sn: Query, params: Query) => {
-  return getRequest(`/order/afterSale/getSellerDeliveryTraces/${sn}`, params);
+  return getRequest<VoRow>(`/order/afterSale/getSellerDeliveryTraces/${sn}`, params);
 };
 //售后单查询物流
 export const getAfterSaleTraces = (sn: Query, params: Query) => {
-  return getRequest(`/order/afterSale/getDeliveryTraces/${sn}`, params);
+  return getRequest<VoRow>(`/order/afterSale/getDeliveryTraces/${sn}`, params);
 };
 //获取发票列表
 export const getReceiptPage = (params: Query) => {
-  return getRequest(`/trade/receipt`, params);
+  return getRequest<VoRow>(`/trade/receipt`, params);
 };
 
 //获取发票详情
 export const getReceiptDetail = (id: string | number) => {
-  return getRequest(`/trade/receipt/get/${id}`);
+  return getRequest<VoRow>(`/trade/receipt/get/${id}`);
 };
 
 //开发票
@@ -219,20 +220,20 @@ export const invoicing = (id: string | number, params: Query) => {
 
 //查询包裹列表
 export const getPackage = (orderSn: Query) => {
-  return getRequest(`/order/order/getPackage/${orderSn}`);
+  return getRequest<VoRow>(`/order/order/getPackage/${orderSn}`);
 }
 
 //查询物流
 export const getTracesList = (sn: Query) => {
-  return getRequest(`/order/order/getTracesList/${sn}`);
+  return getRequest<VoRow>(`/order/order/getTracesList/${sn}`);
 }
 
 // 获取订单数量统计
 export const getOrderNum = (params: Query) => {
-  return getRequest(`/order/order/orderNum`, params);
+  return getRequest<VoRow>(`/order/order/orderNum`, params);
 }
 
 // 获取售后数量统计
 export const getAfterSaleNumVO = (params: Query) => {
-  return getRequest(`/order/afterSale/afterSaleNumVO`, params);
+  return getRequest<VoRow>(`/order/afterSale/afterSaleNumVO`, params);
 }

@@ -7,6 +7,7 @@ import {
 } from "@/libs/axios";
 import type { Query } from "@/types/api";
 
+import type { VoRow } from "@/types/vo/common";
 /**
  * 楼层装修设置
  *
@@ -20,7 +21,7 @@ export const setHomeSetup = (params: Query) => {
  *
  */
 export const getHomeData = (id: string | number) => {
-  return getRequest(`/settings/pageData/${id}`);
+  return getRequest<VoRow>(`/settings/pageData/${id}`);
 };
 
 
@@ -29,7 +30,7 @@ export const getHomeData = (id: string | number) => {
  *
  */
 export const getHomeList = (params: Query) => {
-  return getRequest(`/settings/pageData/${params.pageClientType}/pageDataList`, params);
+  return getRequest<VoRow>(`/settings/pageData/${params.pageClientType}/pageDataList`, params);
 
 };
 

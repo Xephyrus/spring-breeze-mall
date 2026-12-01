@@ -4,9 +4,10 @@ import type { Query } from "@/types/api";
 
 
 import type { PageRows } from "@/types/vo/common";
+import type { VoRow } from "@/types/vo/common";
 // 获取店铺直播间列表
 export const getLiveList = (params: Query) => {
-    return getRequest('/broadcast/studio', params)
+    return getRequest<VoRow>('/broadcast/studio', params)
 }
 
 // 是否推荐直播间
@@ -21,7 +22,7 @@ export const addLive = (params: Query) => {
 
 // 获取直播间详情
 export const getLiveInfo = (studioId: string | number) => {
-    return getRequest(`/broadcast/studio/studioInfo/${studioId}`)
+    return getRequest<VoRow>(`/broadcast/studio/studioInfo/${studioId}`)
 }
 
 // 修改直播间
@@ -31,7 +32,7 @@ export const editLive = (params: Query) => {
 
 // 获取店铺直播商品
 export const getLiveGoods = (params: Query) => {
-    return getRequest('/broadcast/commodity', params)
+    return getRequest<VoRow>('/broadcast/commodity', params)
 }
 
 // 店铺直播间删除商品
@@ -57,7 +58,7 @@ export const addLiveGoods = (params: Query) => {
 
 // 获取拼团列表
 export const getPintuanList = (params: Query) => {
-    return getRequest('/promotion/pintuan', params)
+    return getRequest<VoRow>('/promotion/pintuan', params)
 }
 // 新建 拼团
 export const savePintuan = (params: Query) => {
@@ -79,12 +80,12 @@ export const deletePintuan = (pintuanId: string | number) => {
 
 // 根据id获取拼团信息
 export const getPintuanDetail = (id: string | number) => {
-    return getRequest(`/promotion/pintuan/${id}`)
+    return getRequest<VoRow>(`/promotion/pintuan/${id}`)
 }
 
 // 获取拼团商品列表
 export const getPintuanGoodsList = (params: Query) => {
-    return getRequest(`/promotion/pintuan/goods/${params.pintuanId}`, params)
+    return getRequest<VoRow>(`/promotion/pintuan/goods/${params.pintuanId}`, params)
 }
 
 // 新增优惠券
@@ -99,7 +100,7 @@ export const editShopCoupon = (params: Query) => {
 
 // 获取优惠券列表
 export const getShopCouponList = (params: Query) => {
-    return getRequest('/promotion/coupon', params)
+    return getRequest<VoRow>('/promotion/coupon', params)
 }
 
 //  更新优惠券状态
@@ -117,7 +118,7 @@ export const upShopCoupon = (ids: Query, params: Query) => {
 }
 //  获取单个优惠券
 export const getShopCoupon = (id: string | number) => {
-    return getRequest(`/promotion/coupon/${id}`)
+    return getRequest<VoRow>(`/promotion/coupon/${id}`)
 }
 
 // 获取优惠券领取详情
@@ -131,12 +132,12 @@ export const deleteMemberReceiveCoupon = (ids: Query, params: Query) => {
 
 // 限时秒杀活动列表
 export const seckillList = (params: Query) => {
-    return getRequest(`/promotion/seckill`, params)
+    return getRequest<VoRow>(`/promotion/seckill`, params)
 }
 
 // 限时秒杀活动商品
 export const seckillGoodsList = (params: Query) => {
-    return getRequest(`/promotion/seckill/apply`, params)
+    return getRequest<VoRow>(`/promotion/seckill/apply`, params)
 }
 
 // 添加限时抢购 商品
@@ -151,7 +152,7 @@ export const removeSeckillGoods = (seckillId: string | number, ids: Query) => {
 
 // 限时秒杀活动详情
 export const seckillDetail = (seckillId: string | number) => {
-    return getRequest(`/promotion/seckill/${seckillId}`)
+    return getRequest<VoRow>(`/promotion/seckill/${seckillId}`)
 }
 
 // 删除秒杀活动
@@ -170,7 +171,7 @@ export const delSeckillGoods = (params: Query) => {
 };
 // 满减满赠活动列表
 export const getFullDiscountList = (params: Query) => {
-    return getRequest(`/promotion/fullDiscount`, params)
+    return getRequest<VoRow>(`/promotion/fullDiscount`, params)
 }
 
 // 新增满减活动
@@ -185,7 +186,7 @@ export const editFullDiscount = (params: Query) => {
 
 // 通过id获取满减活动
 export const getFullDiscountById = (id: string | number) => {
-    return getRequest(`/promotion/fullDiscount/${id}`)
+    return getRequest<VoRow>(`/promotion/fullDiscount/${id}`)
 }
 
 // 删除满减活动
@@ -199,7 +200,7 @@ export const updateFullDiscount = (id: string | number, params: Query) => {
 
 // 获取优惠券领取记录
 export const getCouponReceiveList = (params: Query) => {
-    return getRequest("/promotion/coupon/received", params);
+    return getRequest<VoRow>("/promotion/coupon/received", params);
 };
 
 

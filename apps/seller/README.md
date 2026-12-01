@@ -9,7 +9,8 @@
 - `<script setup lang="ts">`，`defineProps` / `defineEmits` 使用类型声明；
 - 禁止新增 `any`；未知数据用 `unknown` + 类型守卫；
 - API 放在 `src/api/`，返回类型显式声明（`ResultMessage` / `PageResult` 来自 `@spring-breeze/shared`，
-  分页统一用 `PageRows`，见 `src/types/vo/common.ts`）；
+  分页统一用 `PageRows`，见 `src/types/vo/common.ts`；当前 `src/api/` 下 448 处请求调用全部带泛型，
+  明细见 [`API-TYPING-STATUS.md`](API-TYPING-STATUS.md)）；
 - 样式使用 SCSS；页面级逻辑优先 composable（`src/composables/`），少挂 `globalProperties`；
 - 文件名统一 kebab-case，组件 import 不带 `.js` 扩展名。
 

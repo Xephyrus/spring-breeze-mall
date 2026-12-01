@@ -3,14 +3,15 @@ import {getRequest} from '@/libs/axios';
 import type { Query } from "@/types/api";
 
 import type { PageRows } from "@/types/vo/common";
+import type { VoRow } from "@/types/vo/common";
 //商品统计
 export const getGoodsStatisticsData = (params: Query) => {
-  return getRequest(`/statistics/goods`, params)
+  return getRequest<VoRow>(`/statistics/goods`, params)
 }
 
 //获取订单统计金额
 export const getOrderStatisticsPrice = (params: Query) => {
-  return getRequest(`/statistics/order/getPrice`, params)
+  return getRequest<VoRow>(`/statistics/order/getPrice`, params)
 }
 
 //订单统计列表
@@ -20,7 +21,7 @@ export const getOrderStatistics = (params: Query) => {
 
 /** 店铺业绩报表 */
 export const getStorePerformanceReport = (params: Query) => {
-  return getRequest('/statistics/report/store-performance', params);
+  return getRequest<VoRow>('/statistics/report/store-performance', params);
 };
 
 export const exportStorePerformanceReport = (params: Query) => {
@@ -29,7 +30,7 @@ export const exportStorePerformanceReport = (params: Query) => {
 
 /** 商品同比环比报表 */
 export const getGoodsComparisonReport = (params: Query) => {
-  return getRequest('/statistics/report/goods-comparison', params);
+  return getRequest<VoRow>('/statistics/report/goods-comparison', params);
 };
 
 export const exportGoodsComparisonReport = (params: Query) => {
@@ -38,7 +39,7 @@ export const exportGoodsComparisonReport = (params: Query) => {
 
 /** 销售订单明细报表 */
 export const getSalesOrderDetailReport = (params: Query) => {
-  return getRequest('/statistics/report/sales-order-detail', params);
+  return getRequest<VoRow>('/statistics/report/sales-order-detail', params);
 };
 
 export const exportSalesOrderDetailReport = (params: Query) => {
@@ -47,7 +48,7 @@ export const exportSalesOrderDetailReport = (params: Query) => {
 
 /** 商品销售汇总报表 */
 export const getGoodsSalesSummaryReport = (params: Query) => {
-  return getRequest('/statistics/report/goods-sales-summary', params);
+  return getRequest<VoRow>('/statistics/report/goods-sales-summary', params);
 };
 
 export const exportGoodsSalesSummaryReport = (params: Query) => {

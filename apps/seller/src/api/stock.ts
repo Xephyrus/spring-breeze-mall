@@ -10,10 +10,11 @@ import {
 } from "@/libs/axios";
 import type { Query } from "@/types/api";
 
+import type { VoRow } from "@/types/vo/common";
 // ========== 出库单 ==========
-export const getStockReasonList = (params: Query) => getRequest("/procurement/reason", params);
-export const getStockOutboundPage = (params: Query) => getRequest("/stock/outbound", params);
-export const getStockOutboundDetail = (id: string | number) => getRequest(`/stock/outbound/${id}`);
+export const getStockReasonList = (params: Query) => getRequest<VoRow>("/procurement/reason", params);
+export const getStockOutboundPage = (params: Query) => getRequest<VoRow>("/stock/outbound", params);
+export const getStockOutboundDetail = (id: string | number) => getRequest<VoRow>(`/stock/outbound/${id}`);
 export const createStockOutbound = (params: Query) =>
   postRequest<null>("/stock/outbound", params, { "Content-Type": "application/json" });
 export const updateStockOutbound = (id: string | number, params: Query) =>
@@ -24,4 +25,4 @@ export const auditStockOutbound = (id: string | number, params: Query) =>
 export const cancelStockOutbound = (id: string | number) => putRequest<null>(`/stock/outbound/cancel/${id}`);
 
 // ========== 库存流水 ==========
-export const getStockFlowPage = (params: Query) => getRequest("/stock/flow", params);
+export const getStockFlowPage = (params: Query) => getRequest<VoRow>("/stock/flow", params);

@@ -11,6 +11,7 @@ import type { Query } from "@/types/api";
 
 
 import type { PageRows } from "@/types/vo/common";
+import type { VoRow } from "@/types/vo/common";
 // 分页获取物流公司
 export const getLogisticsPage = (params: Query) => {
   return getRequest<PageRows>(`/other/logistics/getByPage`, params);
@@ -25,7 +26,7 @@ export const addLogistics = (params: Query) => {
 };
 // 通过id查询详情
 export const getLogisticsDetail = (id: string | number) => {
-  return getRequest(`/other/logistics/get/${id}`);
+  return getRequest<VoRow>(`/other/logistics/get/${id}`);
 };
 // 编辑
 export const updateLogistics = (id: string | number, params: Query) => {
@@ -33,12 +34,12 @@ export const updateLogistics = (id: string | number, params: Query) => {
 };
 
 export const getCheckedOn = (params: Query) =>{
-  return getRequest(`/other/logistics/getCheckedFaceSheet`,params);
+  return getRequest<VoRow>(`/other/logistics/getCheckedFaceSheet`,params);
 }
 
 //获取物流设置
 export const getLogisticsSetting = () =>{
-  return getRequest(`/other/logistics`);
+  return getRequest<VoRow>(`/other/logistics`);
 }
 
 export const getShunFengFaceSheet = (url: string | number, headers: Record<string, string>) =>{
