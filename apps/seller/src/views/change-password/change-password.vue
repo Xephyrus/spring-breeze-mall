@@ -42,7 +42,7 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck
+// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { reactive, ref } from "vue";
 import { useRouter } from "vue-router";
 import SetPassword from "@spring-breeze/shared/components/SetPassword.vue";

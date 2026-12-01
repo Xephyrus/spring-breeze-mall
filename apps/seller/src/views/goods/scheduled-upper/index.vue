@@ -47,7 +47,7 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck
+// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 /**
  * 商家商品定时上架列表，复用统一的商品筛选和列表布局。
  * @author Bulbasaur

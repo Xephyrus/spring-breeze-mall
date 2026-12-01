@@ -118,7 +118,7 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck
+// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import loginBgUrl from "@/assets/login-bg.jpg";
 import loginLogoUrl from "@/assets/logo-lilishop.png";
 import { computed, reactive, ref, watch } from "vue";

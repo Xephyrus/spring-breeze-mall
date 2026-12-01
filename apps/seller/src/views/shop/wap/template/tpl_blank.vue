@@ -16,7 +16,18 @@ const px = (v: unknown) => `${(Number(v) || 0) / 2}px`;
 
 defineOptions({ name: "tpl_blank" });
 
-const props = withDefaults(defineProps<{ res?: Record<string, any> }>(), {
+/** 空白楼层的入参：面板保存的是散字段（bgColor1/height/paddingX…），这里按需读取 */
+interface BlankRes {
+  bgColor?: string;
+  bgColor1?: string;
+  bgColor2?: string;
+  height?: number | string;
+  paddingX?: number | string;
+  pageGap?: number | string;
+  [key: string]: unknown;
+}
+
+const props = withDefaults(defineProps<{ res?: BlankRes }>(), {
   res: () => ({}),
 });
 

@@ -254,7 +254,7 @@
   </div>
 </template>
 
-<script>
+<script lang="ts">
 /**
  * 商家素材管理（OSS 资源库）。
  * - 固定 STORE 角色，仅管理本店素材，API 走 /store/common/*
@@ -263,11 +263,12 @@
  */
 
 // DPlayer 实例：原为模块级变量（多实例共享），保持原有作用域
-let dp;
+let dp: unknown;
+export {};
 </script>
 
 <script setup lang="ts">
-// @ts-nocheck
+// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import {
   computed,
   onMounted,

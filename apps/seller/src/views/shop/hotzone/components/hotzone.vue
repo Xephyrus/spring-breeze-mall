@@ -63,9 +63,9 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck
+// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { ref, onMounted, getCurrentInstance } from "vue";
-import Zone from "./Zone";
+import Zone from "./zone.vue";
 import vAddItem from "../directives/addItem";
 
 defineOptions({ name: "HotZone" });

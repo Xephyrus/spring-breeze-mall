@@ -91,7 +91,7 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck
+// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { ref, reactive, watch, onMounted } from "vue";
 // 自定义指令：script setup 中以 vXxx 命名的顶层变量即注册为指令
 import vChangeSize from "../directives/changeSize";

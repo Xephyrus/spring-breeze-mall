@@ -94,3 +94,16 @@ export interface WapModelItem {
   options?: Record<string, unknown>;
   [key: string]: unknown;
 }
+
+/**
+ * WAP 装修楼层（配置面板收到的整条数据）。
+ *
+ * `options` 是面板与画布的契约：面板在 setup 阶段用默认值补齐后直接改它，
+ * 保存链路自动感知。这里把它声明成**必有**，避免模板里到处判空。
+ */
+export interface WapFloor<P extends Record<string, unknown> = Record<string, unknown>> {
+  name?: string;
+  type?: string;
+  options: P;
+  [key: string]: unknown;
+}

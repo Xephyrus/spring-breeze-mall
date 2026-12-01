@@ -30,6 +30,18 @@
 <script setup lang="ts">
 import GradientField from "../controls/gradient-field.vue";
 import SliderField from "../controls/slider-field.vue";
+import type { WapFloor } from "@/types/decorate";
+
+/** 空白间距楼层的可配置项 */
+interface BlankOptions {
+  bgColor?: string;
+  bgColor1: string;
+  bgColor2: string;
+  height: number;
+  paddingX: number;
+  pageGap: number;
+  [key: string]: unknown;
+}
 
 const DEFAULTS = {
   bgColor: "#f5f5f5",
@@ -42,12 +54,11 @@ const DEFAULTS = {
 
 defineOptions({ name: "PanelBlank", hideDecorateTitle: true });
 
-const props = defineProps<{
-  res: { name?: string; options?: Record<string, any>; [key: string]: any };
-}>();
+const props = defineProps<{ res: WapFloor<BlankOptions> }>();
 
 const defaults = DEFAULTS;
-props.res.options = Object.assign({}, DEFAULTS, props.res.options ?? {});
+// 面板契约：用默认值补齐后直接改 res.options，保存链路自动感知
+props.res.options = Object.assign({}, DEFAULTS, props.res.options);
 </script>
 
 <style scoped lang="scss">

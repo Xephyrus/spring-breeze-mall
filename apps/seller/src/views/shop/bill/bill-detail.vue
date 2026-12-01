@@ -293,7 +293,7 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck
+// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { onBeforeRouteLeave, useRoute } from "vue-router";
 import { onMounted, reactive, ref, watch } from "vue";
 import * as filters from "@/utils/filters";

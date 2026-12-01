@@ -48,9 +48,23 @@
 </template>
 
 <script setup lang="ts">
-import editor from "@/views/lili-components/editor";
+import { ref } from "vue";
+import editor from "@/views/lili-components/editor/index.vue";
 import GradientField from "../controls/gradient-field.vue";
 import SliderField from "../controls/slider-field.vue";
+import type { WapFloor } from "@/types/decorate";
+
+/** 富文本楼层的可配置项 */
+interface RichTextOptions {
+  content: string;
+  bgColor?: string;
+  bgColor1: string;
+  bgColor2: string;
+  paddingX: number;
+  pageGap: number;
+  borderRadius: number;
+  [key: string]: unknown;
+}
 
 const DEFAULTS = {
   content: "",
@@ -64,17 +78,16 @@ const DEFAULTS = {
 
 defineOptions({ name: "PanelRichText", hideDecorateTitle: true });
 
-const props = defineProps<{
-  res: { name?: string; options?: Record<string, any>; [key: string]: any };
-}>();
+const props = defineProps<{ res: WapFloor<RichTextOptions> }>();
 
 const defaults = DEFAULTS;
-const activeTab = "content";
-const tabs = [
-        { key: "content", title: "内容" },
-        { key: "style", title: "样式" },
-      ];
-props.res.options = Object.assign({}, DEFAULTS, props.res.options ?? {});
+const activeTab = ref<"content" | "style">("content");
+const tabs: Array<{ key: "content" | "style"; title: string }> = [
+  { key: "content", title: "内容" },
+  { key: "style", title: "样式" },
+];
+// 面板契约：用默认值补齐后直接改 res.options，保存链路自动感知
+props.res.options = Object.assign({}, DEFAULTS, props.res.options);
 </script>
 
 <style scoped lang="scss">

@@ -86,8 +86,17 @@ export default tseslint.config(
       "vue/component-api-style": ["warn", ["script-setup"]],
       // 装修面板里的 computed 会顺手给 props.options 补默认值（历史设计），先降级为告警
       "vue/no-side-effects-in-computed-properties": "warn",
-      // 存量 @ts-ignore / @ts-nocheck 需要逐个评估，先保留告警
-      "@typescript-eslint/ban-ts-comment": "warn",
+      // 存量 @ts-nocheck 是历史页面的类型债（见 README 迁移进度）：允许存在，但必须写理由；
+      // 新增不写理由的 @ts-nocheck / @ts-ignore 会触发告警（lint 是 --max-warnings 0）
+      "@typescript-eslint/ban-ts-comment": [
+        "warn",
+        {
+          "ts-ignore": "allow-with-description",
+          "ts-nocheck": "allow-with-description",
+          "ts-expect-error": "allow-with-description",
+          minimumDescriptionLength: 10,
+        },
+      ],
       // 短路/三元当语句是本项目常见写法（if (x) y() 的简写）
       "@typescript-eslint/no-unused-expressions": [
         "warn",

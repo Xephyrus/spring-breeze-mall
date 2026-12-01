@@ -38,6 +38,20 @@ import ColorField from "../controls/color-field.vue";
 import GradientField from "../controls/gradient-field.vue";
 import SliderField from "../controls/slider-field.vue";
 import SegmentField from "../controls/segment-field.vue";
+import type { WapFloor } from "@/types/decorate";
+
+/** 分割线楼层的可配置项 */
+interface LineOptions {
+  bgColor?: string;
+  bgColor1: string;
+  bgColor2: string;
+  lineColor: string;
+  lineStyle: string;
+  lineHeight: number;
+  paddingX: number;
+  pageGap: number;
+  [key: string]: unknown;
+}
 
 const DEFAULTS = {
   bgColor: "#FFFFFF",
@@ -52,9 +66,7 @@ const DEFAULTS = {
 
 defineOptions({ name: "PanelLine", hideDecorateTitle: true });
 
-const props = defineProps<{
-  res: { name?: string; options?: Record<string, any>; [key: string]: any };
-}>();
+const props = defineProps<{ res: WapFloor<LineOptions> }>();
 
 const defaults = DEFAULTS;
 const lineStyleOptions = [
@@ -62,7 +74,8 @@ const lineStyleOptions = [
         { label: "实线", value: "solid" },
         { label: "点状线", value: "dotted" },
       ];
-props.res.options = Object.assign({}, DEFAULTS, props.res.options ?? {});
+// 面板契约：用默认值补齐后直接改 res.options，保存链路自动感知
+props.res.options = Object.assign({}, DEFAULTS, props.res.options);
 </script>
 
 <style scoped lang="scss">

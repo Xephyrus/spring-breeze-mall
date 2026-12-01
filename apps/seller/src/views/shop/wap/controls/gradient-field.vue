@@ -5,26 +5,26 @@
       <div class="gradient-row">
         <el-color-picker
           :model-value="start"
-          @update:model-value="$emit('update:start', $event)"
+          @update:model-value="$emit('update:start', $event ?? '')"
         />
         <el-input
           :model-value="start"
           class="ctrl-color-input"
           placeholder="#FFFFFF"
-          @update:model-value="$emit('update:start', $event)"
+          @update:model-value="$emit('update:start', $event ?? '')"
         />
         <el-button link type="primary" @click="$emit('update:start', defaultStart)">重置</el-button>
       </div>
       <div class="gradient-row">
         <el-color-picker
           :model-value="end"
-          @update:model-value="$emit('update:end', $event)"
+          @update:model-value="$emit('update:end', $event ?? '')"
         />
         <el-input
           :model-value="end"
           class="ctrl-color-input"
           placeholder="#FFFFFF"
-          @update:model-value="$emit('update:end', $event)"
+          @update:model-value="$emit('update:end', $event ?? '')"
         />
         <el-button link type="primary" @click="$emit('update:end', defaultEnd)">重置</el-button>
       </div>
