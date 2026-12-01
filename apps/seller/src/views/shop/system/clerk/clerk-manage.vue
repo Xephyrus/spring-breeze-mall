@@ -42,8 +42,8 @@
         border
         :data="data"
         style="width: 100%"
-        @selection-change="showSelect"
-        @sort-change="changeSort"
+        @selection-change="(rows: unknown[]) => showSelect(rows as never[])"
+        @sort-change="(e: unknown) => changeSort(e as { prop?: string; order?: string | null })"
       >
         <el-table-column type="selection" width="60" align="center" fixed="left" />
         <el-table-column prop="clerkName" label="店员名称" min-width="100" sortable="custom" fixed="left" />
@@ -114,7 +114,12 @@
 
         <el-form-item label="角色" prop="roles" v-if="editForm.isSuper === 0">
           <el-select v-model="editForm.roles" multiple>
-            <el-option v-for="item in roleList" :key="item.id" :label="item.name" :value="item.id" />
+            <el-option
+              v-for="item in roleList"
+              :key="item.id ?? item.name ?? ''"
+              :label="item.name ?? ''"
+              :value="item.id ?? ''"
+            />
           </el-select>
         </el-form-item>
         <el-form-item label="所属部门">
@@ -136,7 +141,13 @@
       align-center
       append-to-body
     >
-      <el-form ref="addForm" :model="form" label-width="100px" :rules="addFormRules" class="clerk-form">
+      <el-form
+        ref="addForm"
+        :model="form"
+        label-width="100px"
+        :rules="addFormRules as never"
+        class="clerk-form"
+      >
         <el-form-item label="手机号" prop="mobile">
           <el-input placeholder="请输入要添加的会员手机号码" maxlength="11" style="width: 75%" v-model="form.mobile"
                  autocomplete="off" @change="checkClerks"/>
@@ -162,7 +173,12 @@
         </el-form-item>
         <el-form-item label="角色" prop="roles" v-if="(oldMember || newMember) && form.isSuper === 0">
           <el-select v-model="form.roles" multiple>
-            <el-option v-for="item in roleList" :key="item.id" :label="item.name" :value="item.id" />
+            <el-option
+              v-for="item in roleList"
+              :key="item.id ?? item.name ?? ''"
+              :label="item.name ?? ''"
+              :value="item.id ?? ''"
+            />
           </el-select>
         </el-form-item>
         <el-form-item label="所属部门" v-if="oldMember || newMember">
@@ -179,7 +195,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { computed, nextTick, onMounted, reactive, ref } from "vue";
 import {
   checkClerk as fetchCheckClerk,
@@ -196,50 +211,109 @@ import { validateMobile } from "@spring-breeze/shared";
 import { Search } from "@element-plus/icons-vue";
 import { Message, Modal } from "@/utils/message";
 import { md5 } from "@/utils/md5.js";
-import departmentChoose from "@/views/my-components/lili/department-choose";
-import departmentTreeChoose from "@/views/my-components/lili/department-tree-choose";
+import departmentChoose from "@/views/my-components/lili/department-choose.vue";
+import departmentTreeChoose from "@/views/my-components/lili/department-tree-choose.vue";
 
 defineOptions({ name: "clerk-manage" });
+
+/** 店员行 */
+interface ClerkRow {
+  id?: string | number;
+  username?: string;
+  clerkName?: string;
+  mobile?: string;
+  status?: boolean;
+  isSuper?: number;
+  departmentId?: string | number;
+  departmentTitle?: string;
+  roles?: Array<{ id?: string | number; name?: string }>;
+  [key: string]: unknown;
+}
+
+/** 角色行 */
+interface RoleRow {
+  id?: string | number;
+  name?: string;
+  [key: string]: unknown;
+}
+
+/** 部门选择组件实例 */
+interface DepartmentTreeInstance {
+  setData?: (id: string | number | undefined, title?: string) => void;
+  clearSelect?: () => void;
+}
+
+/** Element Plus 表单实例 */
+interface FormInstanceLike {
+  validate: (callback: (valid: boolean) => void) => void;
+  resetFields?: () => void;
+}
 
 const searchFormRef = ref(null);
 const tableRef = ref(null);
 const dep = ref(null);
-const editFormRef = ref(null);
-const editDepTree = ref(null);
-const addForm = ref(null);
-const addDepTree = ref(null);
+const editFormRef = ref<FormInstanceLike | null>(null);
+const editDepTree = ref<DepartmentTreeInstance | null>(null);
+const addForm = ref<FormInstanceLike | null>(null);
+const addDepTree = ref<DepartmentTreeInstance | null>(null);
 
 const open = ref(0);
 const loading = ref(true); // 加载状态
 const selectCount = ref(0); // 已选数量
-const selectList = ref([]); // 已选数据列表
-const searchForm = reactive({ // 请求参数
+const selectList = ref<ClerkRow[]>([]); // 已选数据列表
+const searchForm = reactive<{
+  clerkName: string;
+  departmentId: string;
+  mobile: string;
+  pageNumber: number;
+  pageSize: number;
+  sort: string;
+  order: string;
+}>({ // 请求参数
   clerkName: "",
   departmentId: "",
+  mobile: "",
   pageNumber: 1,
   pageSize: 10,
   sort: "createTime",
-  order: "desc"
+  order: "desc",
 });
 const modalType = ref(0); // 新增编辑标识
 const userModalVisible = ref(false); // 用户modal显隐
 const userEditModalVisible = ref(false);
 const modalTitle = ref(""); // modal标题
-const form = ref({ // 表单
+const form = ref<{
+  id?: string | number;
+  username: string;
+  password?: string;
+  mobile: string;
+  sex?: string;
+  isSuper: number;
+  roles: Array<string | number>;
+  departmentId: string;
+  departmentTitle: string;
+}>({ // 表单
   username: "",
-  mobile: 0,
+  password: "",
+  mobile: "",
   sex: "",
   isSuper: 0,
   roles: [],
   departmentId: "",
-  departmentTitle: ""
+  departmentTitle: "",
 });
 
-const editForm = reactive({ // 表单
+const editForm = reactive<{
+  id?: string | number;
+  isSuper: number;
+  roles: Array<string | number>;
+  departmentId: string;
+  departmentTitle: string;
+}>({ // 表单
   isSuper: 0,
   roles: [],
   departmentId: "",
-  departmentTitle: ""
+  departmentTitle: "",
 });
 const mobile = ref("");
 const clerkName = ref("");
@@ -247,7 +321,7 @@ const clerkName = ref("");
 const newMember = ref(false);
 const oldMember = ref(false);
 const memberCheck = ref(false);
-const roleList = ref([]); // 角色列表
+const roleList = ref<RoleRow[]>([]); // 角色列表
 const errorPass = ref(""); // 错误提示
 const formValidate = { // 验证规则
   username: [
@@ -262,11 +336,11 @@ const formValidate = { // 验证规则
   ]
 };
 const submitLoading = ref(false); // 提交状态
-const data = ref([]); // 用户数据
+const data = ref<ClerkRow[]>([]); // 用户数据
 const total = ref(0); // 总数
 
-const addFormRules = computed(() => {
-  const rules = {
+const addFormRules = computed<Record<string, unknown>>(() => {
+  const rules: Record<string, unknown> = {
     username: formValidate.username,
     mobile: formValidate.mobile,
   };
@@ -277,11 +351,11 @@ const addFormRules = computed(() => {
 });
 
 // 初始化数据
-function init() {
+function init(): void {
   getUserList();
 }
-function checkClerks() {
-  open.value = form.value.mobile.length;
+function checkClerks(): void {
+  open.value = String(form.value.mobile ?? "").length;
 
   if (open.value === 11) {
     checkClerk();
@@ -291,27 +365,27 @@ function checkClerks() {
   }
 }
 // 选择部门回调
-function handleSelectDepTree(v) {
+function handleSelectDepTree(v?: ClerkRow | null): void {
   if (v) {
-    form.value.departmentId = v.departmentId;
-    form.value.departmentTitle = v.departmentTitle;
+    form.value.departmentId = String(v.departmentId ?? "");
+    form.value.departmentTitle = String(v.departmentTitle ?? "");
   } else {
     form.value.departmentId = "";
     form.value.departmentTitle = "";
   }
 }
 // 选择部门回调
-function handleEditSelectDepTree(v) {
+function handleEditSelectDepTree(v?: ClerkRow | null): void {
   if (v) {
-    editForm.departmentId = v.departmentId;
-    editForm.departmentTitle = v.departmentTitle;
+    editForm.departmentId = String(v.departmentId ?? "");
+    editForm.departmentTitle = String(v.departmentTitle ?? "");
   } else {
     editForm.departmentId = "";
     editForm.departmentTitle = "";
   }
 }
 //重新校验会员
-function checkAgainClerk() {
+function checkAgainClerk(): void {
   memberCheck.value = false;
   newMember.value = false;
   oldMember.value = false;
@@ -322,7 +396,7 @@ function checkAgainClerk() {
   errorPass.value = "";
 }
 // 检测当前手机号对应会员：无 id 为新建会员，有 id 为已有会员
-function checkClerk() {
+function checkClerk(): void {
   if (!form.value.mobile) {
     return;
   }
@@ -331,11 +405,12 @@ function checkClerk() {
   form.value.username = "";
   form.value.password = "";
   errorPass.value = "";
-  fetchCheckClerk(form.value.mobile).then((res) => {
+  fetchCheckClerk(form.value.mobile as unknown as Record<string, unknown>).then((res) => {
     if (!res.success) {
       return;
     }
-    if (!res.result || !res.result.id) {
+    const info = res.result as unknown as ClerkRow | undefined;
+    if (!info || !info.id) {
       // 平台无此会员，需新建账号并设置密码
       newMember.value = true;
       oldMember.value = false;
@@ -343,7 +418,7 @@ function checkClerk() {
       // 已有会员，仅绑定为店员，不需要也不应展示/回填密码
       newMember.value = false;
       oldMember.value = true;
-      form.value.username = res.result.username || "";
+      form.value.username = String(info.username ?? "");
       form.value.password = "";
     }
     form.value.isSuper = 0;
@@ -351,58 +426,62 @@ function checkClerk() {
   });
 }
 // 搜索项部门选择
-function handleSelectDep(v) {
+function handleSelectDep(v: string): void {
   searchForm.departmentId = v;
 }
 // 分页 修改页码
-function changePage(v) {
+function changePage(v: number): void {
   searchForm.pageNumber = v;
   getUserList();
   clearSelectAll();
 }
 // 分页 修改页数
-function changePageSize(v) {
+function changePageSize(v: number): void {
   searchForm.pageSize = v;
   searchForm.pageNumber = 1;
   getUserList();
 }
-function getUserList() {
+function getUserList(): void {
   // 多条件搜索用户列表
   loading.value = true;
-  getUserListData(searchForm).then(res => {
+  getUserListData(searchForm).then((res) => {
     loading.value = false;
     if (res.success) {
-      data.value = res.result.records;
-      total.value = res.result.total;
+      const page = res.result as unknown as
+        | { records?: ClerkRow[]; total?: number }
+        | undefined;
+      data.value = page?.records ?? [];
+      total.value = page?.total ?? 0;
     }
   });
 }
 // 搜索
-function handleSearch() {
+function handleSearch(): void {
   searchForm.pageNumber = 1;
   searchForm.pageSize = 10;
   getUserList();
 }
 // 排序
-function changeSort(e) {
-  searchForm.sort = e.prop;
+function changeSort(e: { column?: unknown; prop?: string; order?: string | null }): void {
+  searchForm.sort = e.prop ?? "";
   searchForm.order =
     e.order === "ascending" ? "asc" : e.order === "descending" ? "desc" : "";
   getUserList();
 }
 // 获取角色列表
-function getRoleList() {
-  let params = {
-    pageSize: 100
-  }
-  getAllRoleList(params).then(res => {
+function getRoleList(): void {
+  const params = {
+    pageSize: 100,
+  };
+  getAllRoleList(params).then((res) => {
     if (res.success) {
-      roleList.value = res.result.records;
+      const page = res.result as unknown as { records?: RoleRow[] } | undefined;
+      roleList.value = page?.records ?? [];
     }
   });
 }
 // 重置密码
-function resetPass() {
+function resetPass(): void {
   if (selectCount.value === 0) {
     Message.warning('请选中数据后重试!');
     return
@@ -421,7 +500,7 @@ function resetPass() {
       });
       ids = ids.substring(0, ids.length - 1);
 
-      resetPassword(ids).then(res => {
+      resetPassword(ids as unknown as Record<string, unknown>).then((res) => {
         Modal.remove();
         if (res.success) {
           Message.success("操作成功");
@@ -432,10 +511,10 @@ function resetPass() {
     }
   });
 }
-function updateSubmit() {
+function updateSubmit(): void {
   submitLoading.value = true;
 
-  editOtherUser(editForm.id, editForm).then(res => {
+  editOtherUser(String(editForm.id ?? ""), editForm).then((res) => {
     submitLoading.value = false;
     if (res.success) {
       Message.success("操作成功");
@@ -445,8 +524,8 @@ function updateSubmit() {
   });
 }
 // 确认提交
-function submitUser() {
-  addForm.value?.validate(valid => {
+function submitUser(): void {
+  addForm.value?.validate((valid: boolean) => {
     if (valid) {
       const params = JSON.parse(JSON.stringify(form.value));
       delete params.id;
@@ -468,7 +547,7 @@ function submitUser() {
         params.password = params.password || "000000";
       }
       submitLoading.value = true;
-      addUser(params).then(res => {
+      addUser(params).then((res) => {
         submitLoading.value = false;
         if (res.success) {
           Message.success("操作成功");
@@ -480,7 +559,7 @@ function submitUser() {
   });
 }
 // 添加用户
-function add() {
+function add(): void {
   modalType.value = 0;
   modalTitle.value = "添加店员";
   form.value = {
@@ -497,49 +576,50 @@ function add() {
   memberCheck.value = false;
   userModalVisible.value = true;
   nextTick(() => {
-    addForm.value?.resetFields();
+    addForm.value?.resetFields?.();
     addDepTree.value?.clearSelect?.();
   });
 }
 // 编辑用户
-function edit(v) {
-  getClerk(v.id).then(res => {
+function edit(v: ClerkRow): void {
+  getClerk(String(v.id ?? "")).then((res) => {
     if (!res.success || !res.result) {
       return;
     }
-    mobile.value = res.result.mobile;
-    clerkName.value = res.result.clerkName;
-    editForm.isSuper = res.result.isSuper ? 1 : 0;
-    editForm.id = res.result.id;
-    editForm.departmentId = res.result.departmentId;
-    const selectRolesId = [];
-    if (res.result.roles) {
-      res.result.roles.forEach(function (e) {
-        selectRolesId.push(e.id);
+    const detail = res.result as unknown as ClerkRow;
+    mobile.value = String(detail.mobile ?? "");
+    clerkName.value = String(detail.clerkName ?? "");
+    editForm.isSuper = detail.isSuper ? 1 : 0;
+    editForm.id = detail.id;
+    editForm.departmentId = String(detail.departmentId ?? "");
+    const selectRolesId: Array<string | number> = [];
+    if (detail.roles) {
+      detail.roles.forEach(function (e) {
+        if (e.id !== undefined) selectRolesId.push(e.id);
       });
     }
     editForm.roles = selectRolesId;
     modalTitle.value = "修改店员";
     userEditModalVisible.value = true;
     nextTick(() => {
-      editDepTree.value?.setData(
-        res.result.departmentId,
-        res.result.departmentTitle
+      editDepTree.value?.setData?.(
+        detail.departmentId,
+        String(detail.departmentTitle ?? ""),
       );
     });
   });
 }
 // 启用
-function enable(v) {
-  let params = {
-    status: true
-  }
+function enable(v: ClerkRow): void {
+  const params = {
+    status: true,
+  };
   Modal.confirm({
     title: "确认启用",
     content: "您确认要启用用户 " + v.clerkName + " ?",
     loading: true,
     onOk: () => {
-      enableClerk(v.id, params).then(res => {
+      enableClerk(String(v.id ?? ""), params).then((res) => {
         Modal.remove();
         if (res.success) {
           Message.success("操作成功");
@@ -550,16 +630,16 @@ function enable(v) {
   });
 }
 // 禁用
-function disable(v) {
-  let params = {
-    status: false
-  }
+function disable(v: ClerkRow): void {
+  const params = {
+    status: false,
+  };
   Modal.confirm({
     title: "确认禁用",
     content: "您确认要禁用用户 " + v.clerkName + " ?",
     loading: true,
     onOk: () => {
-      enableClerk(v.id, params).then(res => {
+      enableClerk(String(v.id ?? ""), params).then((res) => {
         Modal.remove();
         if (res.success) {
           Message.success("操作成功");
@@ -570,13 +650,13 @@ function disable(v) {
   });
 }
 // 删除用户
-function remove(v) {
+function remove(v: ClerkRow): void {
   Modal.confirm({
     title: "确认删除",
     content: "您确认要删除用户 " + v.clerkName + " ?",
     loading: true,
     onOk: () => {
-      deleteClerk(v.id).then(res => {
+      deleteClerk(String(v.id ?? "")).then((res) => {
         Modal.remove();
         if (res.success) {
           Message.success("删除成功");
@@ -587,16 +667,17 @@ function remove(v) {
   });
 }
 // 选中状态
-function showSelect(e) {
-  selectList.value = e;
-  selectCount.value = e.length;
+function showSelect(rows?: ClerkRow[]): void {
+  selectList.value = rows ?? [];
+  selectCount.value = selectList.value.length;
 }
 // 清除选中状态
-function clearSelectAll() {
-  tableRef.value?.clearSelection();
+function clearSelectAll(): void {
+  const table = tableRef.value as { clearSelection?: () => void } | null;
+  table?.clearSelection?.();
 }
 // 批量删除
-function delAll() {
+function delAll(): void {
   if (selectCount.value <= 0) {
     Message.warning("您还未选择要删除的数据");
     return;
@@ -611,7 +692,7 @@ function delAll() {
         ids += e.id + ",";
       });
       ids = ids.substring(0, ids.length - 1);
-      deleteClerk(ids).then(res => {
+      deleteClerk(ids).then((res) => {
         Modal.remove();
         if (res.success) {
           Message.success("删除成功");

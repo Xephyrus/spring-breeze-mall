@@ -333,7 +333,7 @@ export const addRole = (params: Query) => {
   return postRequest<null>("/role", params);
 };
 // 删除角色
-export const deleteRole = (ids: Query, params: Query) => {
+export const deleteRole = (ids: string | number, params: Query = {}) => {
   return deleteRequest<null>(`/role/${ids}`, params);
 };
 // 编辑角色
@@ -346,8 +346,8 @@ export const editRolePerm = (params: Query) => {
   return postRequest<null>("/role/editRolePerm", params);
 };
 // 查看某角色拥有的菜单
-export const selectRoleMenu = (params: Query) => {
-  return getRequest<VoRow>(`/roleMenu/${params}`);
+export const selectRoleMenu = (id: string | number) => {
+  return getRequest<VoRow>(`/roleMenu/${id}`);
 };
 // 保存角色菜单
 export const saveRoleMenu = (id: string | number, params: Query) => {
@@ -366,7 +366,7 @@ export const resetPassword = (params: Query) => {
   return postRequest<null>(`/clerk/resetPassword/${params}`);
 };
 // 删除用户
-export const deleteClerk = (ids: Query) => {
+export const deleteClerk = (ids: string | number) => {
   return deleteRequest<null>(`/clerk/delByIds/${ids}`);
 };
 

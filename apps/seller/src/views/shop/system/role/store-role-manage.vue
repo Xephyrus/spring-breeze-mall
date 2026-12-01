@@ -13,8 +13,8 @@
         :data="data"
         style="width: 100%"
         row-key="id"
-        @selection-change="changeSelect"
-        @sort-change="changeSort"
+        @selection-change="(rows: unknown[]) => changeSelect(rows as never[])"
+        @sort-change="(e: unknown) => changeSort(e as { prop?: string; order?: string | null })"
       >
         <el-table-column type="selection" width="60" align="center" />
         <el-table-column prop="name" label="角色名称" min-width="150" />
@@ -149,7 +149,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { nextTick, onMounted, ref } from "vue";
 import {
   getRoleList as fetchRoleList,
@@ -169,12 +168,62 @@ defineOptions({ name: "role-manage" });
 const appStore = useAppStore();
 
 const tableRef = ref(null);
-const roleFormRef = ref(null);
+/** 角色行 */
+interface RoleRow {
+  id?: string | number;
+  roleId?: string | number;
+  name?: string;
+  description?: string;
+  isSuper?: number;
+  [key: string]: unknown;
+}
+
+/** 权限树节点 */
+interface PermNode {
+  id?: string | number;
+  title?: string;
+  status?: number;
+  disabled?: boolean;
+  children?: PermNode[];
+  [key: string]: unknown;
+}
+
+/** 角色已有权限项 */
+interface RolePermRow {
+  menuId?: string | number;
+  isSuper?: number;
+  [key: string]: unknown;
+}
+
+/** 权限配置项 */
+interface RoleWayItem {
+  title: string;
+  isSuper: number;
+  [key: string]: unknown;
+}
+
+/** Element Plus 表单实例 */
+interface FormInstanceLike {
+  validate: (callback: (valid: boolean) => void) => void;
+  resetFields?: () => void;
+  clearValidate?: () => void;
+}
+
+/** 角色表单 */
+interface RoleForm {
+  id?: string | number;
+  roleId?: string | number;
+  name: string;
+  description: string;
+  [key: string]: unknown;
+}
+
+const roleFormRef = ref<FormInstanceLike | null>(null);
 const permTreeRef = ref(null);
 
 const superModelLoading = ref(false);
 const selectIsSuperModel = ref(false);
-const rolePermsWay = ref([]);
+const rolePermsWay = ref<Array<string | number>>([]);
 const openLevel = ref("0");
 const loading = ref(true);
 const treeLoading = ref(true);
@@ -185,7 +234,7 @@ const modalType = ref(0);
 const roleModalVisible = ref(false);
 const permModalVisible = ref(false);
 const modalTitle = ref("");
-const roleForm = ref({
+const roleForm = ref<RoleForm>({
   name: "",
   description: "",
 });
@@ -193,49 +242,48 @@ const roleFormValidate = {
   name: [{ required: true, message: "角色名称不能为空", trigger: "blur" }],
 };
 const submitLoading = ref(false);
-const selectList = ref([]);
+const selectList = ref<RoleRow[]>([]);
 const selectCount = ref(0);
-const data = ref([]);
+const data = ref<RoleRow[]>([]);
 const pageNumber = ref(1);
 const pageSize = ref(20);
 const total = ref(0);
-const permData = ref([]);
+const permData = ref<PermNode[]>([]);
 const editRolePermId = ref("");
-const saveRoleWay = ref([]);
+const saveRoleWay = ref<RoleWayItem[]>([]);
 const permTreeKey = ref(0);
-const permCheckedKeys = ref([]);
-const permExpandedKeys = ref([]);
+const permCheckedKeys = ref<Array<string | number>>([]);
+const permExpandedKeys = ref<Array<string | number>>([]);
 
-function init() {
+function init(): void {
   getRoleList();
   getPermList();
 }
-function changePage() {
+function changePage(): void {
   getRoleList();
   clearSelectAll();
 }
-function changePageSize() {
+function changePageSize(): void {
   pageNumber.value = 1;
   getRoleList();
 }
-function changeSort(e) {
-  sortColumn.value = e.prop;
+function changeSort(e: { prop?: string; order?: string | null }): void {
+  sortColumn.value = e.prop ?? "";
   sortType.value = e.order === "ascending" ? "asc" : e.order === "descending" ? "desc" : "";
   if (!e.order) {
     sortType.value = "";
   }
   getRoleList();
 }
-function setRole(val) {
-  let enable;
-  val === "onlyView" ? (enable = 0) : (enable = 1);
-  saveRoleWay.value.map((item) => {
+function setRole(val?: string): void {
+  const enable = val === "onlyView" ? 0 : 1;
+  saveRoleWay.value.forEach((item) => {
     item.isSuper = enable;
   });
 }
-function getRoleList() {
+function getRoleList(): void {
   loading.value = true;
-  let params = {
+  const params = {
     pageNumber: pageNumber.value,
     pageSize: pageSize.value,
     sort: sortColumn.value,
@@ -244,22 +292,26 @@ function getRoleList() {
   fetchRoleList(params).then((res) => {
     loading.value = false;
     if (res.success) {
-      data.value = res.result.records;
-      total.value = res.result.total;
+      const page = res.result as unknown as
+        | { records?: RoleRow[]; total?: number }
+        | undefined;
+      data.value = page?.records ?? [];
+      total.value = page?.total ?? 0;
     }
   });
 }
-function getPermList() {
+function getPermList(): void {
   treeLoading.value = true;
-  getAllPermissionList().then((res) => {
+  getAllPermissionList({}).then((res) => {
     if (res.success) {
-      deleteDisableNode(res.result);
-      permData.value = res.result;
+      const list = (res.result ?? []) as unknown as PermNode[];
+      deleteDisableNode(list);
+      permData.value = list;
     }
     treeLoading.value = false;
   });
 }
-function deleteDisableNode(permData) {
+function deleteDisableNode(permData: PermNode[]): void {
   permData.forEach(function (e) {
     if (e.status === -1) {
       e.title = "[已禁用] " + e.title;
@@ -270,8 +322,10 @@ function deleteDisableNode(permData) {
     }
   });
 }
-function submitRole() {
-  roleFormRef.value.validate((valid) => {
+function submitRole(): void {
+  const elForm = roleFormRef.value;
+  if (!elForm) return;
+  elForm.validate((valid: boolean) => {
     if (valid) {
       if (modalType.value === 0) {
         submitLoading.value = true;
@@ -298,7 +352,7 @@ function submitRole() {
     }
   });
 }
-function addRole() {
+function addRole(): void {
   modalType.value = 0;
   modalTitle.value = "添加角色";
   roleForm.value = {
@@ -307,14 +361,14 @@ function addRole() {
   };
   roleModalVisible.value = true;
   nextTick(() => {
-    roleFormRef.value?.clearValidate();
+    roleFormRef.value?.clearValidate?.();
   });
 }
-function edit(v) {
+function edit(v: RoleRow): void {
   modalType.value = 1;
   modalTitle.value = "编辑角色";
-  roleFormRef.value?.resetFields();
-  for (let attr in v) {
+  roleFormRef.value?.resetFields?.();
+  for (const attr in v) {
     if (v[attr] == null) {
       v[attr] = "";
     }
@@ -324,13 +378,13 @@ function edit(v) {
   roleForm.value = roleInfo;
   roleModalVisible.value = true;
 }
-function remove(v) {
+function remove(v: RoleRow): void {
   Modal.confirm({
     title: "确认删除",
     content: "您确认要删除角色 " + v.name + " ?",
     loading: true,
     onOk: () => {
-      deleteRole(v.id).then((res) => {
+      deleteRole(String(v.id ?? "")).then((res) => {
         Modal.remove();
         if (res.success) {
           Message.success("删除成功");
@@ -340,14 +394,15 @@ function remove(v) {
     },
   });
 }
-function clearSelectAll() {
-  tableRef.value?.clearSelection();
+function clearSelectAll(): void {
+  const table = tableRef.value as { clearSelection?: () => void } | null;
+  table?.clearSelection?.();
 }
-function changeSelect(e) {
-  selectList.value = e;
-  selectCount.value = e.length;
+function changeSelect(rows?: RoleRow[]): void {
+  selectList.value = rows ?? [];
+  selectCount.value = selectList.value.length;
 }
-function delAll() {
+function delAll(): void {
   if (selectCount.value <= 0) {
     Message.warning("您还未选择要删除的数据");
     return;
@@ -373,11 +428,11 @@ function delAll() {
     },
   });
 }
-async function editPerm(v) {
+async function editPerm(v: RoleRow): Promise<void> {
   permData.value.forEach((item) => {
-    if (item.children.length !== 0) {
+    if (item.children?.length) {
       item.children.forEach((child) => {
-        if (child.children.length !== 0) {
+        if (child.children?.length) {
           child.children.forEach((kid) => {
             delete kid.isSuper;
           });
@@ -392,26 +447,26 @@ async function editPerm(v) {
     Message.warning("菜单权限数据加载中，请稍后点击查看");
     return;
   }
-  editRolePermId.value = v.id;
+  editRolePermId.value = String(v.id ?? "");
   modalTitle.value = "分配 " + v.name + " 的菜单权限";
-  let rolePerms;
-  let res = await selectRoleMenu(v.id);
+  let rolePerms: RolePermRow[] | undefined;
+  const res = await selectRoleMenu(String(v.id ?? ""));
   if (res.result) {
-    rolePerms = res.result;
-    rolePermsWay.value = res.result;
+    rolePerms = res.result as unknown as RolePermRow[];
+    rolePermsWay.value = rolePerms as unknown as Array<string | number>;
   }
   permCheckedKeys.value = collectCheckedKeys(permData.value, rolePerms);
   permExpandedKeys.value = computeExpandedKeys(openLevel.value);
   permTreeKey.value += 1;
   permModalVisible.value = true;
 }
-function collectCheckedKeys(permData, rolePerms) {
-  const keys = [];
-  const walk = (nodes) => {
+function collectCheckedKeys(permData: PermNode[], rolePerms?: RolePermRow[]): Array<string | number> {
+  const keys: Array<string | number> = [];
+  const walk = (nodes: PermNode[]): void => {
     nodes.forEach((p) => {
       if (hasPerm(p, rolePerms) && p.status !== -1) {
         if (p.children && p.children.length === 0) {
-          keys.push(p.id);
+          if (p.id !== undefined) keys.push(p.id);
         }
       }
       if (p.children && p.children.length > 0) {
@@ -422,11 +477,11 @@ function collectCheckedKeys(permData, rolePerms) {
   walk(permData);
   return keys;
 }
-function hasPerm(p, rolePerms) {
+function hasPerm(p: PermNode, rolePerms?: RolePermRow[]): boolean {
   if (!rolePerms) return false;
   let flag = false;
   for (let i = 0; i < rolePerms.length; i++) {
-    if (p.id === rolePerms[i].menuId) {
+    if (String(p.id) === String(rolePerms[i].menuId)) {
       p.isSuper = rolePerms[i].isSuper;
       flag = true;
       break;
@@ -434,28 +489,29 @@ function hasPerm(p, rolePerms) {
   }
   return flag;
 }
-function submitPermEdit() {
+function submitPermEdit(): void {
   saveRoleWay.value = [];
   selectIsSuperModel.value = true;
-  const tree = permTreeRef.value;
-  const selectedNodes = [
-    ...tree.getCheckedNodes(false, true),
-  ];
-  let way = [];
+  const tree = permTreeRef.value as {
+    getCheckedNodes?: (leafOnly?: boolean, includeHalfChecked?: boolean) => PermNode[];
+  } | null;
+  const selectedNodes = tree?.getCheckedNodes?.(false, true) ?? [];
+  const way: RoleWayItem[] = [];
   selectedNodes.forEach((e) => {
-    let perm = {
-      title: e.title,
+    way.push({
+      title: String(e.title ?? ""),
       isSuper: e.isSuper ? 1 : 0,
       menuId: e.id,
       roleId: editRolePermId.value,
-    };
-    way.push(perm);
-    saveRoleWay.value = way;
+    });
   });
 }
-function saveRole() {
+function saveRole(): void {
   superModelLoading.value = true;
-  saveRoleMenu(editRolePermId.value, saveRoleWay.value).then((res) => {
+  saveRoleMenu(
+    editRolePermId.value,
+    saveRoleWay.value as unknown as Record<string, unknown>,
+  ).then((res) => {
     superModelLoading.value = false;
     if (res.success) {
       Message.success("操作成功");
@@ -467,16 +523,18 @@ function saveRole() {
     }
   });
 }
-function computeExpandedKeys(level) {
-  const keys = [];
-  const walk = (nodes, depth) => {
+function computeExpandedKeys(level?: string): Array<string | number> {
+  const keys: Array<string | number> = [];
+  const walk = (nodes: PermNode[], depth: number): void => {
     nodes.forEach((n) => {
-      if (level === "0") {
-        keys.push(n.id);
-      } else if (level === "2" && depth < 1) {
-        keys.push(n.id);
-      } else if (level === "3" && depth < 2) {
-        keys.push(n.id);
+      if (n.id !== undefined) {
+        if (level === "0") {
+          keys.push(n.id);
+        } else if (level === "2" && depth < 1) {
+          keys.push(n.id);
+        } else if (level === "3" && depth < 2) {
+          keys.push(n.id);
+        }
       }
       if (n.children && n.children.length) {
         walk(n.children, depth + 1);
@@ -488,7 +546,7 @@ function computeExpandedKeys(level) {
   }
   return keys;
 }
-function changeOpen(v) {
+function changeOpen(v?: string): void {
   permExpandedKeys.value = computeExpandedKeys(v);
   permTreeKey.value += 1;
 }
