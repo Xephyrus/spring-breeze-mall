@@ -12,8 +12,7 @@
             <img
               class="item-img"
               src="https://picsum.photos/id/268/200/200"
-              alt
-            />
+              alt="" />
             <div class="item-position-tips">2人团</div>
           </div>
           <div class="item-price">
@@ -28,7 +27,6 @@
   </div>
 </template>
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 defineProps(["res"]);
 </script>
 <style lang="scss" scoped>

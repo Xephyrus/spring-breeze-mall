@@ -5,13 +5,13 @@
       <div class="view-item">
         <div class="-item-tilte">{{res.list[0].title}}</div>
         <div class="-item-image" :style="imgStyle">
-          <img :src="res.list[0].img" alt />
+          <img :src="res.list[0].img" alt="" />
         </div>
       </div>
       <div class="view-item">
         <div class="-item-tilte">{{res.list[1].title}}</div>
         <div class="-item-image" :style="imgStyle">
-          <img :src="res.list[1].img" alt />
+          <img :src="res.list[1].img" alt="" />
         </div>
       </div>
     </div>
@@ -19,13 +19,13 @@
       <div class="view-item">
         <div class="-item-tilte">{{res.list[2].title}}</div>
         <div class="-item-image" :style="imgStyle">
-          <img :src="res.list[2].img" alt />
+          <img :src="res.list[2].img" alt="" />
         </div>
       </div>
       <div class="view-item">
         <div class="-item-tilte">{{res.list[3].title}}</div>
         <div class="-item-image" :style="imgStyle">
-          <img :src="res.list[3].img" alt />
+          <img :src="res.list[3].img" alt="" />
         </div>
       </div>
     </div>
@@ -33,7 +33,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { computed } from "vue";
 import { cubeWrapperStyle, cubeImgStyle, cubeGapStyle } from "@/utils/decorate/cube-style";
 

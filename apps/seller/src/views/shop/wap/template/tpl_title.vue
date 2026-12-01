@@ -25,7 +25,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { computed } from "vue";
 
 defineOptions({ title: "标题栏" });
@@ -36,10 +35,10 @@ const item = computed(() => props.res?.list?.[0] || {});
 // 面板保存过样式字段才启用新样式，老数据保持原样
 const styled = computed(() => props.res && props.res.paddingTop !== undefined);
 
-const px = (v) => `${(Number(v) || 0) / 2}px`;
-const wrapperStyle = computed(() => {
+const px = (v?: number | string | null): string => `${(Number(v) || 0) / 2}px`;
+const wrapperStyle = computed<Record<string, string>>(() => {
   const res = props.res || {};
-  if (!styled.value) return {};
+  if (!styled.value) return {} as Record<string, string>;
   return {
     padding: `${px(res.paddingTop)} ${px(res.paddingX)} ${px(res.paddingBottom)}`,
     marginBottom: px(res.pageGap),

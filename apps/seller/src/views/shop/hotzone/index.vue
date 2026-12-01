@@ -13,7 +13,7 @@
       <hotzone
         ref="hotzoneRef"
         :zonesInit="hotzoneRes.zoneInfo"
-        :image="hotzoneRes.img"
+        :image="hotzoneRes.img ?? ''"
         @change="changeHotzone"
       />
     </template>
@@ -24,36 +24,42 @@
   </el-dialog>
 </template>
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { ref } from "vue";
 import hotzone from "./components/hotzone.vue";
 
 const emit = defineEmits(["changeZone", "closeFlag"]);
 
+/** 热区配置数据 */
+interface HotzoneConfig {
+  zoneInfo?: unknown[];
+  img?: string;
+  [key: string]: unknown;
+}
+
 const flag = ref(false);
-const hotzoneRes = ref(null);
+const hotzoneRes = ref<HotzoneConfig | null>(null);
 
 // hotzoneRef：模板 ref 与组件 import 同名，改名避免互相覆盖
 const hotzoneRef = ref(null);
 
-const changeHotzone = (info) => {
+const changeHotzone = (info: unknown[]): void => {
   if (hotzoneRes.value) {
     hotzoneRes.value.zoneInfo = info;
   }
   emit("changeZone", info);
 };
 
-const clickClose = () => {
+const clickClose = (): void => {
   flag.value = false;
   hotzoneRes.value = null;
   emit("closeFlag", false);
 };
 
-const clickOK = () => {
+const clickOK = (): void => {
   clickClose();
 };
 
-const open = (val) => {
+const open = (val?: HotzoneConfig | null): void => {
   hotzoneRes.value = val || null;
   if (hotzoneRes.value && !hotzoneRes.value.zoneInfo) {
     hotzoneRes.value.zoneInfo = [];
@@ -61,7 +67,7 @@ const open = (val) => {
   flag.value = true;
 };
 
-const close = () => {
+const close = (): void => {
   flag.value = false;
   hotzoneRes.value = null;
 };

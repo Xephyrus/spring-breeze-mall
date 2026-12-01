@@ -18,21 +18,23 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 defineOptions({ name: "SegmentField" })
 
-defineProps({
-  modelValue: { type: String, default: "" },
-  options: {
-    type: Array,
-    default: () => [],
-  },
-  label: { type: String, default: "" },
-})
+interface SegmentOption {
+  label?: string;
+  value?: string | number;
+  [key: string]: unknown;
+}
+
+defineProps<{
+  modelValue?: string;
+  options?: SegmentOption[];
+  label?: string;
+}>()
 
 const emit = defineEmits(["update:modelValue"])
 
-function onInput(val) {
+function onInput(val?: string | number | boolean): void {
   emit("update:modelValue", val)
 }
 </script>

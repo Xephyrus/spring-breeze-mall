@@ -23,7 +23,6 @@
   </div>
 </template>
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { computed, ref, watch, onBeforeUnmount } from "vue";
 import { Search } from "@element-plus/icons-vue";
 
@@ -31,9 +30,9 @@ const props = defineProps(["res"]);
 
 // 搜索热词轮播：有热词时按切换时间轮换展示，否则展示提示文字
 const hotIndex = ref(0);
-let hotTimer = null;
+let hotTimer: ReturnType<typeof setInterval> | null = null;
 const validWords = computed(() =>
-  (props.res.hotWords || []).filter((w) => w && w.trim())
+  ((props.res.hotWords ?? []) as string[]).filter((w) => w && w.trim())
 );
 const displayText = computed(() => {
   if (validWords.value.length) {
@@ -68,7 +67,7 @@ onBeforeUnmount(stopHot);
 // 面板保存过样式字段才启用自定义样式，老数据保持原样
 const styled = computed(() => props.res && props.res.paddingX !== undefined);
 // 画布 375px ≈ 750rpx，预览按一半像素呈现
-const px = (v) => `${(Number(v) || 0) / 2}px`;
+const px = (v?: number | string | null): string => `${(Number(v) || 0) / 2}px`;
 const wrapperStyle = computed(() => {
   const res = props.res || {};
   if (!styled.value) return {};

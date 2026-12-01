@@ -15,7 +15,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { ref, computed, watch, onBeforeUnmount } from "vue";
 
 defineOptions({ title: "公告" });
@@ -31,7 +30,7 @@ const texts = computed(() => {
 // 面板保存过样式字段才启用自定义样式，老数据保持原样
 const styled = computed(() => props.res && props.res.paddingX !== undefined);
 
-const px = (v) => `${(Number(v) || 0) / 2}px`;
+const px = (v?: number | string | null): string => `${(Number(v) || 0) / 2}px`;
 const wrapperStyle = computed(() => {
   const res = props.res || {};
   if (!styled.value) return {};
@@ -56,7 +55,7 @@ const alignValue = computed(() =>
 
 const index = ref(0);
 const context = ref("");
-let timer = null;
+let timer: ReturnType<typeof setInterval> | null = null;
 
 watch(
   texts,

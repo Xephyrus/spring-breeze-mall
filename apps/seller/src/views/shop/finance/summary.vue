@@ -28,22 +28,34 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { onMounted, ref } from "vue";
 import * as API_Finance from "@/api/finance";
 import { downloadBlob } from "@/utils/download-blob";
 
 defineOptions({ name: "shop-finance-summary" });
 
-const dateRange = ref([]);
-const summary = ref(null);
+/** 店铺周期汇总 */
+interface StoreSummary {
+  storeName?: string;
+  orderPrice?: number | string;
+  refundPrice?: number | string;
+  commissionPrice?: number | string;
+  distributionCommission?: number | string;
+  siteCouponCommission?: number | string;
+  giftCardSubsidy?: number | string;
+  billPrice?: number | string;
+  [key: string]: unknown;
+}
+
+const dateRange = ref<Date[]>([]);
+const summary = ref<StoreSummary | null>(null);
 
 onMounted(() => {
   loadData();
 });
 
-function buildParams() {
-  const p = {};
+function buildParams(): Record<string, unknown> {
+  const p: Record<string, unknown> = {};
   if (dateRange.value?.length === 2) {
     p.startDate = dateRange.value[0];
     p.endDate = dateRange.value[1];
@@ -51,19 +63,19 @@ function buildParams() {
   return p;
 }
 
-function loadData() {
+function loadData(): void {
   API_Finance.getStoreSummary(buildParams()).then((res) => {
-    if (res.success) summary.value = res.result;
+    if (res.success) summary.value = (res.result ?? null) as unknown as StoreSummary | null;
   });
 }
 
-function handleExport() {
+function handleExport(): void {
   API_Finance.exportStoreSummary(buildParams()).then((blob) => {
     downloadBlob(blob, "店铺周期汇总.xlsx");
   });
 }
 
-function exportFlow() {
+function exportFlow(): void {
   API_Finance.exportStoreFlow(buildParams()).then((blob) => {
     downloadBlob(blob, "店铺流水.xlsx");
   });

@@ -2,16 +2,15 @@
   <div class="layout" :style="wrapperStyle">
     <div class="flex-two" :style="gapStyle">
       <div class="flex-item" :style="imgStyle">
-        <img :src="res.list[0].img" alt />
+        <img :src="res.list[0].img" alt="" />
       </div>
       <div class="flex-item" :style="imgStyle">
-        <img :src="res.list[1].img" alt />
+        <img :src="res.list[1].img" alt="" />
       </div>
     </div>
   </div>
 </template>
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { computed } from "vue";
 import { cubeWrapperStyle, cubeImgStyle, cubeGapStyle } from "@/utils/decorate/cube-style";
 

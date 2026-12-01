@@ -7,21 +7,20 @@
         :model-value="modelValue"
         :min="min"
         :max="max"
-        @update:model-value="onInput"
+        @update:model-value="(val: number | number[]) => onInput(Array.isArray(val) ? val[0] : val)"
       />
       <el-input-number
         class="ctrl-number"
         :model-value="modelValue"
         :min="min"
         :max="max"
-        @update:model-value="onInput"
+        @update:model-value="(val: number | undefined) => onInput(val)"
       />
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 defineOptions({ name: "SliderField" })
 
 defineProps({
@@ -33,7 +32,7 @@ defineProps({
 
 const emit = defineEmits(["update:modelValue"])
 
-function onInput(val) {
+function onInput(val?: string | number): void {
   emit("update:modelValue", val)
 }
 </script>

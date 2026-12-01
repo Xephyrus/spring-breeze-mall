@@ -28,7 +28,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { computed } from 'vue';
 
 const props = defineProps({
@@ -79,8 +78,8 @@ const customStyle = computed(() => {
   };
 });
 
-function handleClickItem(item) {
-  if (item && item.url) {
+function handleClickItem(item?: { url?: string }): void {
+  if (item?.url) {
     console.log('Navigate to:', item.url);
   }
 }

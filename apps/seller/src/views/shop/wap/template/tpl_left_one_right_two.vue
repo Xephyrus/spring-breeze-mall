@@ -6,17 +6,16 @@
     </div>
     <div class="view-height-150">
       <div class="view-height-75" :style="imgStyle">
-        <img class="image-mode" :src="res.list[1].img" alt />
+        <img class="image-mode" :src="res.list[1].img" alt="" />
       </div>
       <div class="view-height-75" :style="imgStyle">
-        <img class="image-mode" :src="res.list[2].img" alt />
+        <img class="image-mode" :src="res.list[2].img" alt="" />
       </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { computed } from "vue";
 import { cubeWrapperStyle, cubeImgStyle, cubeGapStyle } from "@/utils/decorate/cube-style";
 

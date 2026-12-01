@@ -7,12 +7,11 @@
   </div>
 </template>
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import hotzone from "@/views/shop/hotzone";
 
 const props = defineProps(["res"]);
 
-function changeHotzone(info) {
+function changeHotzone(info: unknown[]): void {
   props.res.list[0].zoneInfo = info;
 }
 </script>

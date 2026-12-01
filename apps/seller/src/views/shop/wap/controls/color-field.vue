@@ -4,13 +4,13 @@
     <div class="ctrl-body">
       <el-color-picker
         :model-value="modelValue"
-        @update:model-value="onInput"
+        @update:model-value="(val: string | null) => onInput(val)"
       />
       <el-input
         :model-value="modelValue"
         class="ctrl-color-input"
         placeholder="#FFFFFF"
-        @update:model-value="onInput"
+        @update:model-value="(val: string | null) => onInput(val)"
       />
       <el-button link type="primary" @click="onReset">重置</el-button>
     </div>
@@ -18,7 +18,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 defineOptions({ name: "ColorField" })
 
 const props = defineProps({
@@ -29,7 +28,7 @@ const props = defineProps({
 
 const emit = defineEmits(["update:modelValue"])
 
-function onInput(val) {
+function onInput(val?: string | number | null): void {
   emit("update:modelValue", val)
 }
 
