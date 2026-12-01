@@ -180,7 +180,7 @@
               clearable
               filterable
               class="category-cascader"
-              @change="handleCategoryChange"
+              @change="(val: unknown) => handleCategoryChange(val as string | number)"
             />
             <el-button size="small" type="primary" plain @click="openCategoryModal">
               分类选择器
@@ -285,7 +285,7 @@
             </div>
 
             <div class="item-actions">
-              <el-button link type="danger" size="small" @click="removeSelectedGoods(gIdx)" title="移除商品">
+              <el-button link type="danger" size="small" @click="removeSelectedGoods(Number(gIdx))" title="移除商品">
                 <el-icon><Delete /></el-icon>
               </el-button>
             </div>
@@ -364,7 +364,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { ref, computed, inject, onMounted } from 'vue';
 import { Plus, Delete, Link, Picture, Close } from '@element-plus/icons-vue';
 import { ElMessageBox } from 'element-plus';
@@ -388,7 +387,32 @@ const openImagePicker = inject<ImagePickerFn | null>('openImagePicker', null);
 const openLinkPicker = inject<LinkPickerFn | null>('openLinkPicker', null);
 const openGoodsPicker = inject<GoodsPickerFn | null>('openGoodsPicker', null);
 
-const tempSelectedGoods = ref([]);
+
+/** 商品行 */
+interface GoodsRow {
+  id?: string | number;
+  img?: string;
+  thumbnail?: string;
+  url?: string;
+  goodsId?: string | number;
+  skuId?: string | number;
+  goodsName?: string;
+  name?: string;
+  price?: string | number;
+  originalPrice?: string | number;
+  pic?: string;
+  [key: string]: unknown;
+}
+
+/** 分类树节点 */
+interface CategoryNode {
+  id?: string | number;
+  name?: string;
+  children?: CategoryNode[];
+  [key: string]: unknown;
+}
+
+const tempSelectedGoods = ref<GoodsRow[]>([]);
 
 const props = defineProps({
   component: {
@@ -404,7 +428,7 @@ const props = defineProps({
 const defaultThumb = 'https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_1.png';
 const showGoodsModal = ref(false);
 const showCategoryModal = ref(false);
-const modalSelectedCategory = ref(null);
+const modalSelectedCategory = ref<CategoryNode | null>(null);
 
 // 默认值补充
 if (!props.options.dataSource) {
@@ -437,7 +461,7 @@ const cascaderProps = {
   checkStrictly: true
 };
 
-const rawCategoryTree = ref([]);
+const rawCategoryTree = ref<CategoryNode[]>([]);
 
 const fallbackCategories = [
   {
@@ -528,12 +552,12 @@ const fallbackCategories = [
   }
 ];
 
-function cleanCategoryTree(list) {
+function cleanCategoryTree(list: CategoryNode[]): CategoryNode[] {
   if (!Array.isArray(list)) return [];
-  return list.map(item => {
-    const node = {
+  return list.map((item): CategoryNode => {
+    const node: CategoryNode = {
       id: String(item.id),
-      name: item.name
+      name: item.name,
     };
     if (Array.isArray(item.children) && item.children.length > 0) {
       node.children = cleanCategoryTree(item.children);
@@ -546,16 +570,16 @@ const categoryOptions = computed(() => {
   return cleanCategoryTree(rawCategoryTree.value);
 });
 
-function getPathLabels(tree, id) {
+function getPathLabels(tree: CategoryNode[], id?: string | number): string[] {
   if (!id || !Array.isArray(tree)) return [];
   for (const node of tree) {
     if (String(node.id) === String(id)) {
-      return [node.name];
+      return [String(node.name ?? "")];
     }
     if (Array.isArray(node.children) && node.children.length > 0) {
       const sub = getPathLabels(node.children, id);
       if (sub.length > 0) {
-        return [node.name, ...sub];
+        return [String(node.name ?? ""), ...sub];
       }
     }
   }
@@ -571,7 +595,7 @@ const selectedCategoryLabel = computed(() => {
   return props.options.categoryName || `分类 ID: ${props.options.categoryId}`;
 });
 
-function handleCategoryChange(val) {
+function handleCategoryChange(val?: string | number): void {
   if (!val) {
     props.options.categoryId = '';
     props.options.categoryName = '';
@@ -584,26 +608,27 @@ function handleCategoryChange(val) {
   }
 }
 
-function handleClearCategory() {
+function handleClearCategory(): void {
   props.options.categoryId = '';
   props.options.categoryName = '';
 }
 
-function openCategoryModal() {
+function openCategoryModal(): void {
   modalSelectedCategory.value = null;
   showCategoryModal.value = true;
 }
 
-function handleCategoryModalSelect(val) {
+function handleCategoryModalSelect(val?: CategoryNode[] | null): void {
   if (Array.isArray(val) && val.length > 0) {
     modalSelectedCategory.value = val[0];
   }
 }
 
-function confirmCategoryModal() {
-  if (modalSelectedCategory.value) {
-    props.options.categoryId = String(modalSelectedCategory.value.id);
-    props.options.categoryName = modalSelectedCategory.value.name;
+function confirmCategoryModal(): void {
+  const selected = modalSelectedCategory.value;
+  if (selected) {
+    props.options.categoryId = String(selected.id ?? "");
+    props.options.categoryName = String(selected.name ?? "");
   }
   showCategoryModal.value = false;
 }
@@ -612,7 +637,7 @@ onMounted(async () => {
   try {
     const res = await getCategoryTree();
     if (res && res.success && Array.isArray(res.result) && res.result.length > 0) {
-      rawCategoryTree.value = res.result;
+      rawCategoryTree.value = res.result as unknown as CategoryNode[];
       return;
     }
   } catch (err) {
@@ -621,7 +646,7 @@ onMounted(async () => {
   rawCategoryTree.value = fallbackCategories;
 });
 
-function handleAddTab() {
+function handleAddTab(): void {
   if (!Array.isArray(props.options.tabs)) props.options.tabs = [];
   props.options.tabs.push({ title: '新频道专区', categoryId: '', goods: [] });
 }
@@ -689,7 +714,7 @@ function handleSelectBannerLink() {
 }
 
 // 3. 更换单个商品图片
-function handleSelectGoodsThumb(g) {
+function handleSelectGoodsThumb(g: GoodsRow): void {
   if (openImagePicker) {
     openImagePicker((url) => {
       if (url) g.thumbnail = url;
@@ -710,7 +735,7 @@ function handleSelectGoodsThumb(g) {
 }
 
 // 4. 选择单个商品自定义跳转链接
-function handleSelectGoodsLink(g) {
+function handleSelectGoodsLink(g: GoodsRow): void {
   if (openLinkPicker) {
     openLinkPicker(({ url, title }) => {
       if (url) g.url = url;
@@ -748,34 +773,34 @@ function handleAddCustomGoods() {
 function handleOpenGoodsPicker() {
   if (typeof openGoodsPicker === 'function') {
     openGoodsPicker((selectedGoods) => {
-      applySelectedGoods(selectedGoods);
-    }, props.options.goods || []);
+      applySelectedGoods(selectedGoods as GoodsRow[]);
+    }, props.options.goods ?? []);
   } else {
     tempSelectedGoods.value = Array.isArray(props.options.goods) ? [...props.options.goods] : [];
     showGoodsModal.value = true;
   }
 }
 
-function confirmGoodsSelected() {
+function confirmGoodsSelected(): void {
   applySelectedGoods(tempSelectedGoods.value);
   showGoodsModal.value = false;
 }
 
-function applySelectedGoods(selectedGoods) {
+function applySelectedGoods(selectedGoods?: GoodsRow[] | null): void {
   if (Array.isArray(selectedGoods)) {
-    props.options.goods = selectedGoods.map(g => ({
-      id: g.id || g.skuId || g.goodsId,
-      goodsId: g.goodsId,
-      goodsName: g.goodsName || g.name,
-      price: g.price,
-      originalPrice: g.originalPrice || g.price,
-      thumbnail: g.thumbnail || g.pic || defaultThumb,
-      url: g.url || ''
+    props.options.goods = selectedGoods.map((g): GoodsRow => ({
+      id: (g.id ?? g.skuId ?? g.goodsId) as string | number | undefined,
+      goodsId: g.goodsId as string | number | undefined,
+      goodsName: String(g.goodsName ?? g.name ?? ""),
+      price: g.price as string | number | undefined,
+      originalPrice: (g.originalPrice ?? g.price) as string | number | undefined,
+      thumbnail: String(g.thumbnail ?? g.pic ?? defaultThumb),
+      url: String(g.url ?? ""),
     }));
   }
 }
 
-function removeSelectedGoods(index) {
+function removeSelectedGoods(index: number): void {
   props.options.goods.splice(index, 1);
 }
 </script>
