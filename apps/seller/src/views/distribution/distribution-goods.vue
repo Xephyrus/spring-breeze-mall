@@ -90,12 +90,12 @@
         </el-table-column>
         <el-table-column label="商品金额" min-width="110">
           <template #default="{ row }">
-            <span v-if="row" :style="{ color: $mainColor }">{{ $filters.unitPrice(row.price, "￥") }}</span>
+            <span v-if="row" :style="{ color: mainColor }">{{ $filters.unitPrice(row.price, "￥") }}</span>
           </template>
         </el-table-column>
         <el-table-column label="佣金金额" min-width="110">
           <template #default="{ row }">
-            <span v-if="row" :style="{ color: $mainColor }">
+            <span v-if="row" :style="{ color: mainColor }">
               {{ $filters.unitPrice(row.commission ?? 0, "￥") }}
             </span>
           </template>
@@ -161,7 +161,7 @@
         </el-table-column>
         <el-table-column label="商品价格" width="110" align="right">
           <template #default="{ row }">
-            <span :style="{ color: $mainColor }">{{ $filters.unitPrice(row.price, "￥") }}</span>
+            <span :style="{ color: mainColor }">{{ $filters.unitPrice(row.price, "￥") }}</span>
           </template>
         </el-table-column>
         <el-table-column label="分销佣金" width="160" align="center">
@@ -234,6 +234,8 @@ import {
 import { getShopGoodsLabelListSeller } from "@/api/goods";
 import { Message, Modal } from "@/utils/message";
 
+import config from "@/config";
+const mainColor = config.mainColor;
 defineOptions({ name: "distribution-goods" });
 
 const modalVisible = ref(false);

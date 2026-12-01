@@ -37,7 +37,7 @@
         <el-table-column prop="goodsName" label="商品名称" min-width="120" show-overflow-tooltip />
         <el-table-column label="商品价格" width="120">
           <template #default="{ row }">
-            <priceColorScheme :value="row.price || 0" :color="$mainColor" />
+            <priceColorScheme :value="row.price || 0" :color="mainColor" />
           </template>
         </el-table-column>
         <el-table-column prop="createTime" label="创建时间" min-width="120" />
@@ -73,6 +73,8 @@ import { useTable } from "@/utils/use-table";
 import { getDraftGoodsListData, deleteDraftGoods } from "@/api/goods";
 import { Message, Modal } from "@/utils/message";
 
+import config from "@/config";
+const mainColor = config.mainColor;
 defineOptions({ name: "goods" });
 
 const route = useRoute();

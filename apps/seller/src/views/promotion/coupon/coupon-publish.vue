@@ -82,7 +82,7 @@
           </el-table-column>
           <el-table-column label="商品价格" width="110" align="right">
             <template #default="{ row }">
-              <span v-if="row" :style="{ color: $mainColor }">
+              <span v-if="row" :style="{ color: mainColor }">
                 {{ $filters.unitPrice(row.price, "￥") }}</span
               >
             </template>
@@ -300,7 +300,7 @@
                       </el-table-column>
                       <el-table-column label="商品价格" width="110" align="right">
                         <template #default="{ row }">
-                          <span v-if="row" :style="{ color: $mainColor }">
+                          <span v-if="row" :style="{ color: mainColor }">
                             {{ $filters.unitPrice(row.price, "￥") }}</span
                           >
                         </template>
@@ -386,6 +386,8 @@ import { unixToDate } from "@/utils/filters";
 import { useAppStore } from "@/stores/app";
 import skuSelect from "@/views/lili-dialog/index.vue";
 
+import config from "@/config";
+const mainColor = config.mainColor;
 defineOptions({ name: "add-coupon" });
 
 const route = useRoute();

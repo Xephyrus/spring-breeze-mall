@@ -12,12 +12,11 @@ import PriceColorScheme from "@spring-breeze/shared/components/PriceColorScheme.
 import { install as installVueQr } from "vue-qr";
 import { sanitizeHtml } from "@spring-breeze/shared";
 import util from "@/libs/util";
-import { md5 } from "@/utils/md5.js";
 import * as filters from "@/utils/filters";
 import config from "@/config/index";
 import { migrateLegacyStorageKeys } from "@/constants/storage-keys";
 
-const { aMapSecurityJsCode, mainColor } = config;
+const { aMapSecurityJsCode } = config;
 
 if (aMapSecurityJsCode) {
   window._AMapSecurityConfig = {
@@ -53,10 +52,8 @@ app.component("priceColorScheme", PriceColorScheme);
 // 请求方法与 store 方法不再挂到 globalProperties：
 // 各页面按需 `import { getRequest } from "@/libs/axios"` /
 // `import { getStore } from "@spring-breeze/shared"`，类型和跳转都能直接定位。
-// 仍保留的全局属性：$sanitizeHtml（v-html 统一入口）、$filters、$mainColor、md5、
+// 仍保留的全局属性：$sanitizeHtml（v-html 统一入口）、$filters、
 // linkTo / wapLinkTo（历史页面用得多，迁移见 README）。
-app.config.globalProperties.$mainColor = mainColor;
-app.config.globalProperties.md5 = md5;
 app.config.globalProperties.$filters = filters;
 
 app.config.globalProperties.linkTo = function (goodsId: string, skuId: string): void {

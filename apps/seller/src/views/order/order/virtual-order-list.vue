@@ -81,7 +81,7 @@
         <el-table-column prop="memberName" label="会员名称" width="130" />
         <el-table-column label="订单金额" prop="flowPrice" min-width="120" sortable="custom">
           <template #default="{ row }">
-            <priceColorScheme v-if="row" :value="row.flowPrice" :color="$mainColor" />
+            <priceColorScheme v-if="row" :value="row.flowPrice" :color="mainColor" />
           </template>
         </el-table-column>
         <el-table-column label="订单状态" width="95">
@@ -133,6 +133,8 @@ import * as API_Order from "@/api/order";
 import { Message, Modal } from "@/utils/message";
 import { customRouterPush } from "@/utils/filters";
 
+import config from "@/config";
+const mainColor = config.mainColor;
 defineOptions({ name: "fictitiousOrderList" });
 
 const { loading, data, total, searchForm, getDataList } = useTable(API_Order.getOrderList, {

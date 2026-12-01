@@ -54,7 +54,7 @@
         </el-table-column>
         <el-table-column label="结算金额" min-width="100">
           <template #default="{ row }">
-            <priceColorScheme v-if="row" :value="row.billPrice" :color="$mainColor" />
+            <priceColorScheme v-if="row" :value="row.billPrice" :color="mainColor" />
           </template>
         </el-table-column>
         <el-table-column label="状态" width="100">
@@ -92,6 +92,8 @@ import { onMounted, ref } from "vue";
 import { onBeforeRouteLeave, useRouter } from "vue-router";
 import * as API_Shop from "@/api/shops";
 
+import config from "@/config";
+const mainColor = config.mainColor;
 defineOptions({ name: "account-statement-bill" });
 
 const router = useRouter();

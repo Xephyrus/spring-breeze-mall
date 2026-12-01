@@ -91,7 +91,7 @@
           </el-table-column>
           <el-table-column label="商品价格" width="110" align="right">
             <template #default="{ row }">
-              <span v-if="row" :style="{ color: $mainColor }">
+              <span v-if="row" :style="{ color: mainColor }">
                 {{ $filters.unitPrice(row.price, "￥") }}
               </span>
             </template>
@@ -273,7 +273,7 @@
                 </el-table-column>
                 <el-table-column label="单价" width="110" align="right">
                   <template #default="{ row }">
-                    <span v-if="row && row.price != null" :style="{ color: $mainColor }">
+                    <span v-if="row && row.price != null" :style="{ color: mainColor }">
                       {{ $filters.unitPrice(row.price, "￥") }}
                     </span>
                     <span v-else>-</span>
@@ -353,7 +353,7 @@
             </el-table-column>
             <el-table-column label="商品价格" width="110" align="right">
               <template #default="{ row }">
-                <span v-if="row" :style="{ color: $mainColor }">
+                <span v-if="row" :style="{ color: mainColor }">
                   {{ $filters.unitPrice(row.price, "￥") }}
                 </span>
               </template>
@@ -399,6 +399,8 @@ import {
 import { Message, Modal } from "@/utils/message";
 import { unixToDate } from "@/utils/filters";
 
+import config from "@/config";
+const mainColor = config.mainColor;
 defineOptions({ name: "add-full-discount" });
 
 const route = useRoute();

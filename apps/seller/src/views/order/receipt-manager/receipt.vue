@@ -46,7 +46,7 @@
         </el-table-column>
         <el-table-column label="发票金额" width="150">
           <template #default="{ row }">
-            <priceColorScheme :value="row.receiptPrice" :color="$mainColor" />
+            <priceColorScheme :value="row.receiptPrice" :color="mainColor" />
           </template>
         </el-table-column>
         <el-table-column label="发票状态" width="100">
@@ -189,6 +189,8 @@ import { getStore } from "@spring-breeze/shared";
 import { Message } from "@/utils/message";
 
 import { STORAGE_KEYS } from "@/constants/storage-keys";
+import config from "@/config";
+const mainColor = config.mainColor;
 defineOptions({ name: "receipt" });
 
 const loading = ref(true);

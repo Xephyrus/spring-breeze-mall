@@ -13,7 +13,7 @@
             <el-table-column prop="num" label="销售数量" min-width="120" />
             <el-table-column label="销售金额" min-width="120">
               <template #default="{ row }">
-                <priceColorScheme v-if="row" :value="row.price" :color="$mainColor" />
+                <priceColorScheme v-if="row" :value="row.price" :color="mainColor" />
               </template>
             </el-table-column>
           </el-table>
@@ -24,7 +24,7 @@
             <el-table-column prop="num" label="销售数量" min-width="120" />
             <el-table-column label="销售金额" min-width="120">
               <template #default="{ row }">
-                <priceColorScheme v-if="row" :value="row.price" :color="$mainColor" />
+                <priceColorScheme v-if="row" :value="row.price" :color="mainColor" />
               </template>
             </el-table-column>
           </el-table>
@@ -38,6 +38,8 @@ import { onMounted, ref } from "vue";
 import * as API_Goods from "@/api/goods";
 import affixTime from "@/views/lili-components/affix-time";
 
+import config from "@/config";
+const mainColor = config.mainColor;
 const params = ref({
   searchType: "LAST_SEVEN",
   year: "",

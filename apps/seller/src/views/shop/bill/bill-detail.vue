@@ -79,7 +79,7 @@
                 <priceColorScheme
                   v-if="row"
                   :value="negate(row.distributionCommission)"
-                  :color="$mainColor"
+                  :color="mainColor"
                 />
               </template>
             </el-table-column>
@@ -88,7 +88,7 @@
                 <priceColorScheme
                   v-if="row"
                   :value="negate(row.commissionPrice)"
-                  :color="$mainColor"
+                  :color="mainColor"
                 />
               </template>
             </el-table-column>
@@ -96,7 +96,7 @@
           <el-table-column label="退款" align="center">
             <el-table-column label="退款金额" prop="refundPrice" align="center" width="200">
               <template #default="{ row }">
-                <priceColorScheme v-if="row" :value="negate(row.refundPrice)" :color="$mainColor" />
+                <priceColorScheme v-if="row" :value="negate(row.refundPrice)" :color="mainColor" />
               </template>
             </el-table-column>
             <el-table-column
@@ -109,7 +109,7 @@
                 <priceColorScheme
                   v-if="row"
                   :value="negate(row.siteCouponRefundCommission)"
-                  :color="$mainColor"
+                  :color="mainColor"
                 />
               </template>
             </el-table-column>
@@ -123,7 +123,7 @@
                 <priceColorScheme
                   v-if="row"
                   :value="negate(row.pointRefundSettlementPrice)"
-                  :color="$mainColor"
+                  :color="mainColor"
                 />
               </template>
             </el-table-column>
@@ -137,7 +137,7 @@
                 <priceColorScheme
                   v-if="row"
                   :value="negate(row.kanjiaRefundSettlementPrice)"
-                  :color="$mainColor"
+                  :color="mainColor"
                 />
               </template>
             </el-table-column>
@@ -146,7 +146,7 @@
                 <priceColorScheme
                   v-if="row"
                   :value="negate(row.giftCardRefundSubsidy)"
-                  :color="$mainColor"
+                  :color="mainColor"
                 />
               </template>
             </el-table-column>
@@ -204,7 +204,7 @@
                 <template #default="{ row }">
                   <template v-if="row">
                     <span v-if="isPayFlow(row)">{{ formatPrice(row.billPrice) }}</span>
-                    <priceColorScheme v-else :value="negate(row.billPrice)" :color="$mainColor" />
+                    <priceColorScheme v-else :value="negate(row.billPrice)" :color="mainColor" />
                   </template>
                 </template>
               </el-table-column>
@@ -299,6 +299,8 @@ import * as filters from "@/utils/filters";
 import * as API_Shop from "@/api/shops";
 import { Message, Modal } from "@/utils/message";
 
+import config from "@/config";
+const mainColor = config.mainColor;
 defineOptions({ name: "bill-detail" });
 
 const route = useRoute();

@@ -57,7 +57,7 @@
         </el-table-column>
         <el-table-column label="结算金额" min-width="100">
           <template #default="{ row }">
-            <priceColorScheme :value="row.billPrice" :color="$mainColor" />
+            <priceColorScheme :value="row.billPrice" :color="mainColor" />
           </template>
         </el-table-column>
         <el-table-column label="状态" width="100">
@@ -98,6 +98,8 @@ import * as API_Finance from "@/api/finance";
 import { downloadBlob } from "@/utils/download-blob";
 import { customRouterPush } from "@/utils/filters";
 
+import config from "@/config";
+const mainColor = config.mainColor;
 defineOptions({ name: "store-bill" });
 
 const route = useRoute();

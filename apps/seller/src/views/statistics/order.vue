@@ -168,7 +168,7 @@
             </el-table-column>
             <el-table-column label="价格" min-width="110">
               <template #default="{ row }">
-                <span v-if="row" :style="{ color: $mainColor }">
+                <span v-if="row" :style="{ color: mainColor }">
                   {{ $filters.unitPrice(row.flowPrice, "￥") }}</span>
               </template>
             </el-table-column>
@@ -210,7 +210,7 @@
             </el-table-column>
             <el-table-column label="申请退款金额" min-width="120">
               <template #default="{ row }">
-                <span v-if="row" :style="{ color: $mainColor }">
+                <span v-if="row" :style="{ color: mainColor }">
                   {{ $filters.unitPrice(row.applyRefundPrice, "￥") }}</span>
               </template>
             </el-table-column>
@@ -243,6 +243,8 @@ import orderRow from "./order/order-detail";
 import refundRow from "./order/refund-order";
 import affixTime from "@/views/lili-components/affix-time";
 
+import config from "@/config";
+const mainColor = config.mainColor;
 const orderOrRefund = ref("order"); // order | refund
 const total = ref(0); // 总数
 // 订单状态

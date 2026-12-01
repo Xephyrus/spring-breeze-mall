@@ -115,7 +115,7 @@
           <el-table-column prop="quantity" label="库存" width="90" align="right" />
           <el-table-column label="拼团价格" width="120" align="right">
             <template #default="{ row }">
-              <span v-if="row" :style="{ color: $mainColor }">
+              <span v-if="row" :style="{ color: mainColor }">
                 {{ $filters.unitPrice(row.price, "￥") }}
               </span>
             </template>
@@ -157,6 +157,8 @@ import vueQr from "vue-qr";
 import { promotionPriceMin } from "@/constants/goods-type";
 import { Message, Modal } from "@/utils/message";
 
+import config from "@/config";
+const mainColor = config.mainColor;
 const route = useRoute();
 const router = useRouter();
 

@@ -138,7 +138,7 @@
             <div class="div-item-left">发票金额：</div>
             <div class="div-item-right">
 
-              <priceColorScheme  v-if="orderInfo.receipt && orderInfo.receipt.receiptPrice" :value="orderInfo.receipt.receiptPrice" :color="$mainColor"></priceColorScheme>
+              <priceColorScheme  v-if="orderInfo.receipt && orderInfo.receipt.receiptPrice" :value="orderInfo.receipt.receiptPrice" :color="mainColor"></priceColorScheme>
               <span v-else>暂无</span>
 
             </div>
@@ -1003,6 +1003,8 @@ import {
 import { WORK_ORDER_STATUS_LABEL, parseFormAnswerGroups } from "@/constants/appointment";
 import { Message } from "@/utils/message";
 
+import config from "@/config";
+const mainColor = config.mainColor;
 defineOptions({ name: "orderDetail" });
 
 const route = useRoute();

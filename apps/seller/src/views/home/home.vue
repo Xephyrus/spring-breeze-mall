@@ -197,7 +197,7 @@
         <el-table-column prop="orderNum" label="下单笔数" width="120" align="center" />
         <el-table-column label="下单金额" width="140" align="right">
           <template #default="{ row }">
-            <span :style="{ color: $mainColor }">
+            <span :style="{ color: mainColor }">
               {{ $filters.unitPrice(row.price || 0, "￥") }}
             </span>
           </template>
@@ -223,6 +223,8 @@ import { Message } from "@/utils/message";
 import { getStore } from "@spring-breeze/shared";
 
 import { STORAGE_KEYS } from "@/constants/storage-keys";
+import config from "@/config";
+const mainColor = config.mainColor;
 defineOptions({ name: "home" });
 
 const router = useRouter();

@@ -177,7 +177,7 @@
         <el-table-column v-if="currentStatus === 'SCHEDULED_DOWN'" prop="scheduledDownTime" label="计划下架时间" width="190" />
         <el-table-column label="价格" width="110">
           <template #default="{ row }">
-            <span :style="{ color: $mainColor }">{{ $filters.unitPrice(row.price, '￥') }}</span>
+            <span :style="{ color: mainColor }">{{ $filters.unitPrice(row.price, '￥') }}</span>
           </template>
         </el-table-column>
         <el-table-column prop="buyCount" label="销量" width="70" />
@@ -277,6 +277,8 @@ import { Message, Modal } from "@/utils/message";
 import { customRouterPush } from "@/utils/filters";
 import GoodsImportDialog from "./components/goods-import-dialog.vue";
 
+import config from "@/config";
+const mainColor = config.mainColor;
 defineOptions({ name: "goods" });
 const emit = defineEmits(["edit-schedule", "delete-schedule"]);
 

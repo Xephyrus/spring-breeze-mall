@@ -22,7 +22,7 @@
         </div>
         <div class="label-item">
           <span>申请退款金额</span>
-          <span :style="{ color: $mainColor }">
+          <span :style="{ color: mainColor }">
             {{ $filters.unitPrice(res.applyRefundPrice, "￥") }}</span>
         </div>
         <div class="label-item">
@@ -80,6 +80,8 @@ import { reactive } from "vue";
 import { Message } from "@/utils/message";
 import { customRouterPush } from "@/utils/filters";
 
+import config from "@/config";
+const mainColor = config.mainColor;
 defineProps(["res"]);
 
 // 售后类型

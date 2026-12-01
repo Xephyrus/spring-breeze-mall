@@ -61,7 +61,7 @@
               </el-table-column>
               <el-table-column label="商品价格" width="110" align="right">
                 <template #default="{ row }">
-                  <span v-if="row" :style="{ color: $mainColor }">
+                  <span v-if="row" :style="{ color: mainColor }">
                     {{ $filters.unitPrice(row.originalPrice, "￥") }}
                   </span>
                 </template>
@@ -134,7 +134,7 @@
           </el-table-column>
           <el-table-column label="商品价格" width="110" align="right">
             <template #default="{ row }">
-              <span v-if="row" :style="{ color: $mainColor }">
+              <span v-if="row" :style="{ color: mainColor }">
                 {{ $filters.unitPrice(row.originalPrice, "￥") }}
               </span>
             </template>
@@ -146,7 +146,7 @@
           </el-table-column>
           <el-table-column label="活动价格" width="100" align="right">
             <template #default="{ row }">
-              <span v-if="row" :style="{ color: $mainColor }">
+              <span v-if="row" :style="{ color: mainColor }">
                 {{ $filters.unitPrice(row.price, "￥") }}
               </span>
             </template>
@@ -204,6 +204,8 @@ import { Message, Modal } from "@/utils/message";
 import { unixToDate } from "@/utils/filters";
 import { useAppStore } from "@/stores/app";
 
+import config from "@/config";
+const mainColor = config.mainColor;
 const route = useRoute();
 const router = useRouter();
 const appStore = useAppStore();

@@ -106,7 +106,7 @@
         <el-table-column prop="memberName" label="会员名称" width="140" />
         <el-table-column label="售后金额" width="110">
           <template #default="{ row }">
-            <span v-if="row" :style="{ color: $mainColor }">
+            <span v-if="row" :style="{ color: mainColor }">
               {{ $filters.unitPrice(row.applyRefundPrice, "￥") }}</span>
           </template>
         </el-table-column>
@@ -151,6 +151,8 @@ import { useRoute } from "vue-router";
 import * as API_Order from "@/api/order";
 import { customRouterPush } from "@/utils/filters";
 
+import config from "@/config";
+const mainColor = config.mainColor;
 defineOptions({ name: "return-money-order" });
 
 const route = useRoute();

@@ -69,7 +69,7 @@
             <priceColorScheme
               v-if="row && row.couponType === 'PRICE'"
               :value="row.price"
-              :color="$mainColor"
+              :color="mainColor"
             />
             <span v-else-if="row">{{ row.discount }}折</span>
           </template>
@@ -150,6 +150,8 @@ import { useRoute, useRouter } from "vue-router";
 import { getCouponReceiveList } from "@/api/promotion";
 import { useAppStore } from "@/stores/app";
 
+import config from "@/config";
+const mainColor = config.mainColor;
 defineOptions({ name: "coupon-recevie" });
 
 defineProps({

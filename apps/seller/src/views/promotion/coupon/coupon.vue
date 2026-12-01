@@ -75,7 +75,7 @@
         <el-table-column label="面额/折扣" width="150">
           <template #default="{ row }">
             <span v-if="row">
-              <span v-if="row.couponType === 'PRICE'" :style="{ color: $mainColor }">
+              <span v-if="row.couponType === 'PRICE'" :style="{ color: mainColor }">
                 {{ $filters.unitPrice(row.price, "￥") }}</span>
               <span v-else>{{ row.couponDiscount }}折</span>
             </span>
@@ -186,6 +186,8 @@ import {
 import { formatPromotionCouponValidityHtml } from "@/utils/promotions";
 import { Message, Modal } from "@/utils/message";
 
+import config from "@/config";
+const mainColor = config.mainColor;
 defineOptions({ name: "coupon" });
 
 const props = defineProps({

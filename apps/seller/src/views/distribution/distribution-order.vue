@@ -105,7 +105,7 @@
         </el-table-column>
         <el-table-column label="佣金金额" min-width="100">
           <template #default="{ row }">
-            <span v-if="row" :style="{ color: $mainColor }">
+            <span v-if="row" :style="{ color: mainColor }">
               {{ $filters.unitPrice(row.directCommission ?? row.rebate, "￥") }}</span>
           </template>
         </el-table-column>
@@ -136,6 +136,8 @@ import { getDistributionOrder } from "@/api/distribution";
 import vueQr from "vue-qr";
 import * as filters from "@/utils/filters";
 
+import config from "@/config";
+const mainColor = config.mainColor;
 defineOptions({ name: "distribution-order" });
 
 const route = useRoute();

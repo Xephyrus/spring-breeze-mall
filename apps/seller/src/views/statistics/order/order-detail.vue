@@ -74,7 +74,7 @@
       <div class="count-price">
         <div class="label-item">
           <span>总价格</span>
-          <span class="flowPrice" :style="{ color: $mainColor }">
+          <span class="flowPrice" :style="{ color: mainColor }">
             {{ $filters.unitPrice(res.flowPrice, "￥") }}</span>
         </div>
       </div>
@@ -86,6 +86,8 @@ import { ref } from "vue";
 import { Message } from "@/utils/message";
 import { customRouterPush } from "@/utils/filters";
 
+import config from "@/config";
+const mainColor = config.mainColor;
 defineProps(["res"]);
 
 const orderStatusList = ref({
