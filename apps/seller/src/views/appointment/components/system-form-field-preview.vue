@@ -89,7 +89,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { computed } from "vue";
 
 defineOptions({ name: "SystemFormFieldPreview" });
@@ -98,7 +97,7 @@ const props = defineProps({
   field: { type: Object, required: true },
 });
 
-function pad(n) {
+function pad(n: number | string): string {
   return String(n).padStart(2, "0");
 }
 
@@ -131,9 +130,11 @@ const imageSlotCount = computed(() => {
 });
 const optionListStacked = computed(() => {
   // 一行放不下两个选项时改为纵向堆叠
-  const labels = (props.field.options || []).map((item) => item.label || "");
+  const labels = ((props.field.options ?? []) as Array<{ label?: string }>).map(
+    (item) => item.label || "",
+  );
   if (labels.length < 2) return false;
-  const itemWidth = (text) => 24 + Array.from(text).length * 14;
+  const itemWidth = (text: string): number => 24 + Array.from(text).length * 14;
   const available = 230;
   for (let i = 0; i < labels.length; i += 2) {
     const next = labels[i + 1];

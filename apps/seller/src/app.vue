@@ -5,7 +5,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { onMounted } from "vue";
 import Cookies from "js-cookie";
 import util from "@/libs/util";
@@ -13,7 +12,7 @@ import { getStore } from "@spring-breeze/shared";
 import { getCategoryTree } from "@/api/goods";
 import { useAppStore } from "@/stores/app";
 
-import { STORAGE_KEYS } from "@/constants/storage-keys";
+import { COOKIE_KEYS, STORAGE_KEYS } from "@/constants/storage-keys";
 defineOptions({ name: "App" });
 
 const appStore = useAppStore();

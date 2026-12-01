@@ -36,13 +36,24 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { computed, onMounted, ref } from "vue";
 import { getServiceCalendarMonth, getServiceCalendarDay } from "@/api/appointment";
 
 defineOptions({ name: "appointmentServiceCalendar" });
 
-function formatMonth(date) {
+/** 月历日格子 */
+interface CalendarDay {
+  date?: string;
+  [key: string]: unknown;
+}
+
+/** 日预约行 */
+interface CalendarDayRow {
+  id?: string | number;
+  [key: string]: unknown;
+}
+
+function formatMonth(date: Date): string {
   const y = date.getFullYear();
   const m = String(date.getMonth() + 1).padStart(2, "0");
   return `${y}-${m}`;
@@ -50,12 +61,12 @@ function formatMonth(date) {
 
 const loading = ref(false);
 const currentMonth = ref(formatMonth(new Date()));
-const monthDays = ref([]);
+const monthDays = ref<CalendarDay[]>([]);
 const dayVisible = ref(false);
 const dayLoading = ref(false);
 const activeDate = ref("");
 const dayStatus = ref("ALL");
-const dayRows = ref([]);
+const dayRows = ref<CalendarDayRow[]>([]);
 
 const monthLabel = computed(() => currentMonth.value);
 
@@ -63,41 +74,51 @@ onMounted(() => {
   loadMonth();
 });
 
-function goToday() {
+function goToday(): void {
   currentMonth.value = formatMonth(new Date());
   loadMonth();
 }
-function changeMonth(delta) {
+function changeMonth(delta: number): void {
   const [y, m] = currentMonth.value.split("-").map(Number);
   const date = new Date(y, m - 1 + delta, 1);
   currentMonth.value = formatMonth(date);
   loadMonth();
 }
-function loadMonth() {
+function loadMonth(): void {
   loading.value = true;
-  getServiceCalendarMonth(currentMonth.value)
+  getServiceCalendarMonth({ month: currentMonth.value })
     .then((res) => {
       if (res.success) {
-        monthDays.value = res.result?.days || res.result || [];
+        const result = res.result as unknown as
+          | { days?: CalendarDay[] }
+          | CalendarDay[]
+          | undefined;
+        monthDays.value = Array.isArray(result)
+          ? result
+          : (result?.days ?? []);
       }
     })
     .finally(() => {
       loading.value = false;
     });
 }
-function openDay(date) {
+function openDay(date: string): void {
   activeDate.value = date;
   dayStatus.value = "ALL";
   dayVisible.value = true;
   loadDay();
 }
-function loadDay() {
+function loadDay(): void {
   if (!activeDate.value) return;
   dayLoading.value = true;
   getServiceCalendarDay({ date: activeDate.value, status: dayStatus.value })
     .then((res) => {
       if (res.success) {
-        dayRows.value = res.result?.records || res.result || [];
+        const result = res.result as unknown as
+          | { records?: CalendarDayRow[] }
+          | CalendarDayRow[]
+          | undefined;
+        dayRows.value = Array.isArray(result) ? result : (result?.records ?? []);
       }
     })
     .finally(() => {

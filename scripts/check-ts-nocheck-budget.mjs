@@ -8,14 +8,20 @@
  * - 新增 `@ts-nocheck` → 失败，提示先把该文件类型补好，或走 README 里登记的迁移批次；
  * - 减少 → 顺手把下面的 BASELINE 调小，把成果锁住。
  *
+ * 注意：`components.d.ts` 由 unplugin-vue-components 自动生成，文件头的
+ * `// @ts-nocheck` 是插件模板的一部分，不算历史债，统计时排除。
+ *
  * 用法：node scripts/check-ts-nocheck-budget.mjs
  */
 import fs from 'node:fs'
 import path from 'node:path'
 
 /** 允许存在的 @ts-nocheck 上限（只减不增） */
-const BASELINE = 21
+const BASELINE = 8
 const ROOT = 'apps/seller/src'
+
+/** 自动生成的声明文件，其 @ts-nocheck 由工具写入，不计入债务 */
+const GENERATED = new Set(['apps/seller/src/components.d.ts'])
 
 const files = []
 const walk = (dir) => {
@@ -33,9 +39,11 @@ walk(ROOT)
 
 const offenders = []
 for (const file of files) {
+  const normalized = file.replace(/\\/g, '/')
+  if (GENERATED.has(normalized)) continue
   const text = fs.readFileSync(file, 'utf8')
   if (text.includes('@ts-nocheck')) {
-    offenders.push(file.replace(/\\/g, '/'))
+    offenders.push(normalized)
   }
 }
 

@@ -28,7 +28,7 @@
           <template #default="{ row }">
             <el-switch
               :model-value="row.status === 'ENABLED'"
-              @change="(val) => toggleStatus(row, val)"
+              @change="(val: string | number | boolean) => toggleStatus(row, Boolean(val))"
             />
           </template>
         </el-table-column>
@@ -66,9 +66,9 @@
           >
             <el-option
               v-for="clerk in clerkOptions"
-              :key="clerk.memberId"
+              :key="String(clerk.memberId ?? '')"
               :label="clerkOptionLabel(clerk)"
-              :value="clerk.memberId"
+              :value="String(clerk.memberId ?? '')"
             />
           </el-select>
         </el-form-item>
@@ -97,7 +97,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { ref } from "vue";
 import { useTable } from "@/utils/use-table";
 import { getUserListData } from "@/api/index";
@@ -117,8 +116,34 @@ const searchFormRef = ref(null);
 const createVisible = ref(false);
 const createLoading = ref(false);
 const clerkLoading = ref(false);
-const clerkOptions = ref([]);
-const createForm = ref({
+/** 可选店员 */
+interface ClerkOption {
+  memberId?: string | number;
+  clerkName?: string;
+  mobile?: string;
+  status?: boolean;
+  [key: string]: unknown;
+}
+
+/** 服务员工行 */
+interface ServiceStaffRow {
+  id?: string | number;
+  clerkUserId?: string | number;
+  staffName?: string;
+  contactPhone?: string;
+  status?: string;
+  [key: string]: unknown;
+}
+
+const clerkOptions = ref<ClerkOption[]>([]);
+const createForm = ref<{
+  id: string | number;
+  clerkUserId: string | number;
+  staffName: string;
+  contactPhone: string;
+  sortOrder: number;
+  status: string;
+}>({
   id: "",
   clerkUserId: "",
   staffName: "",
@@ -127,7 +152,8 @@ const createForm = ref({
   status: "ENABLED",
 });
 
-const { loading, data, total, searchForm, getDataList: loadData, handleSearch, resetSearch } = useTable(
+const { loading, data, total, searchForm, getDataList: loadData, handleSearch, resetSearch } =
+  useTable<ServiceStaffRow, { staffName: string; status: string; [key: string]: unknown }>(
   getServiceStaffPage,
   {
     pageSize: 20,
@@ -138,7 +164,14 @@ const { loading, data, total, searchForm, getDataList: loadData, handleSearch, r
   }
 );
 
-function emptyForm() {
+function emptyForm(): {
+  id: string | number;
+  clerkUserId: string | number;
+  staffName: string;
+  contactPhone: string;
+  sortOrder: number;
+  status: string;
+} {
   return {
     id: "",
     clerkUserId: "",
@@ -149,19 +182,19 @@ function emptyForm() {
   };
 }
 
-function openCreate() {
+function openCreate(): void {
   createForm.value = emptyForm();
   createVisible.value = true;
   loadClerks();
 }
 
-function openEdit(row) {
+function openEdit(row: ServiceStaffRow): void {
   createForm.value = {
-    id: row.id,
-    clerkUserId: row.clerkUserId || "",
+    id: row.id ?? "",
+    clerkUserId: row.clerkUserId ?? "",
     staffName: row.staffName || "",
     contactPhone: row.contactPhone || "",
-    sortOrder: row.sortOrder == null ? 0 : row.sortOrder,
+    sortOrder: Number(row.sortOrder ?? 0),
     status: row.status || "ENABLED",
   };
   createVisible.value = true;
@@ -180,8 +213,11 @@ function loadClerks() {
             .map((staff) => staff.clerkUserId)
             .filter(Boolean)
         );
-        const options = records.filter(
-          (clerk) => clerk.memberId && clerk.status !== false && !usedIds.has(clerk.memberId)
+        const options = (records as ClerkOption[]).filter(
+          (clerk) =>
+            clerk.memberId !== undefined &&
+            clerk.status !== false &&
+            !usedIds.has(clerk.memberId),
         );
         const currentId = createForm.value.clerkUserId;
         if (currentId && !options.some((clerk) => clerk.memberId === currentId)) {
@@ -198,20 +234,20 @@ function loadClerks() {
     });
 }
 
-function clerkOptionLabel(clerk) {
+function clerkOptionLabel(clerk: ClerkOption): string {
   return clerk.clerkName || "未命名店员";
 }
 
-function onClerkChange(memberId) {
+function onClerkChange(memberId?: string | number): void {
   const clerk = clerkOptions.value.find((item) => item.memberId === memberId);
   if (!clerk) {
     return;
   }
-  createForm.value.staffName = clerk.clerkName || "";
-  createForm.value.contactPhone = clerk.mobile || "";
+  createForm.value.staffName = String(clerk.clerkName ?? "");
+  createForm.value.contactPhone = String(clerk.mobile ?? "");
 }
 
-function submitCreate() {
+function submitCreate(): void {
   if (!createForm.value.clerkUserId) {
     Message.warning("请选择店员");
     return;
@@ -236,9 +272,9 @@ function submitCreate() {
     });
 }
 
-function handleDelete(row) {
+function handleDelete(row: ServiceStaffRow): void {
   ElMessageBox.confirm(`确认删除服务人员「${row.staffName || ""}」？`, "提示", { type: "warning" })
-    .then(() => deleteServiceStaff(row.id))
+    .then(() => deleteServiceStaff(String(row.id ?? "")))
     .then((res) => {
       if (res && res.success) {
         Message.success("已删除");
@@ -248,8 +284,9 @@ function handleDelete(row) {
     .catch(() => {});
 }
 
-function toggleStatus(row, enabled) {
-  updateServiceStaffStatus(row.id, enabled ? "ENABLED" : "DISABLED").then((res) => {
+function toggleStatus(row: ServiceStaffRow, enabled: boolean): void {
+  updateServiceStaffStatus(String(row.id ?? ""), enabled ? "ENABLED" : "DISABLED").then(
+    (res) => {
     if (res.success) {
       row.status = enabled ? "ENABLED" : "DISABLED";
     }

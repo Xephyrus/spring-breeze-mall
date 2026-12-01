@@ -96,7 +96,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { Bell, ChatDotRound, UserFilled } from "@element-plus/icons-vue";
@@ -115,14 +114,21 @@ import { getStore, setStore } from "@spring-breeze/shared";
 import { useAppStore } from "@/stores/app";
 import { useUserStore } from "@/stores/user";
 
-import { STORAGE_KEYS } from "@/constants/storage-keys";
+import { COOKIE_KEYS, STORAGE_KEYS } from "@/constants/storage-keys";
 const route = useRoute();
 const router = useRouter();
 const appStore = useAppStore();
 const userStore = useUserStore();
 
 const sliceNum = ref(5);
-const userInfo = ref({});
+/** 登录店铺信息（来自 cookie） */
+interface MainUserInfo {
+  storeLogo?: string;
+  storeName?: string;
+  [key: string]: unknown;
+}
+
+const userInfo = ref<MainUserInfo>({});
 const storeSideLogo = ref(defaultLogo);
 const IMLink = ref("");
 const load = ref(false);
@@ -144,7 +150,11 @@ const currentPageTitle = computed(() => {
 });
 const navigationItems = computed(() => flattenNavigation(appStore.navigationMenus || []));
 const currentPathParts = computed(() => {
-  const matched = findNavigationItem(navigationItems.value, route.name, route.query);
+  const matched = findNavigationItem(
+    navigationItems.value,
+    String(route.name ?? ""),
+    route.query,
+  );
   const rawParts = matched
     ? [
         matched.topTitle,
@@ -160,7 +170,7 @@ const lang = computed(() => appStore.lang);
 /**
  * 跳转至系统消息页面。
  */
-function openMessagePage() {
+function openMessagePage(): void {
   util.openNewPage("message-index");
   router.push({ name: "message-index" });
 }
@@ -168,21 +178,22 @@ function openMessagePage() {
 /**
  * 拉取当前店铺未读消息总数，更新右上角消息角标。
  */
-function loadUnreadMessageCount() {
+function loadUnreadMessageCount(): void {
   getMessageSendData({ status: "UN_READY", pageNumber: 1, pageSize: 1 })
     .then((res) => {
       if (res && res.success && res.result) {
-        appStore.setUnreadMessageCount(res.result.total);
+        const page = res.result as unknown as { total?: number };
+        appStore.setUnreadMessageCount(page.total ?? 0);
       }
     })
     .catch(() => {});
 }
 
-async function im() {
+async function im(): Promise<void> {
   const accessToken = getStore(STORAGE_KEYS.accessToken);
   load.value = true;
   await getIMDetailMethods();
-  const userInfo = await userMsg();
+  const userInfo = await userMsg({});
   load.value = false;
   if (userInfo.success && IMLink.value) {
     window.open(`${IMLink.value}?token=` + accessToken);
@@ -194,7 +205,7 @@ async function im() {
 async function getIMDetailMethods() {
   const res = await getIMDetail();
   if (res.success) {
-    IMLink.value = res.result;
+    IMLink.value = String(res.result ?? "");
   }
 }
 
@@ -202,11 +213,10 @@ async function getIMDetailMethods() {
  * 更新页面站点图标。
  * @param {string} href 图标地址
  */
-function applyFavicon(href) {
+function applyFavicon(href?: string | null): void {
   if (!href || href === "undefined" || href === "null") return;
-  const link =
-    document.querySelector("link[rel*='icon']") ||
-    document.createElement("link");
+  const link = (document.querySelector("link[rel*='icon']") ??
+    document.createElement("link")) as HTMLLinkElement;
   link.type = "image/x-icon";
   link.href = href;
   link.rel = "shortcut icon";
@@ -217,14 +227,15 @@ function applyFavicon(href) {
  * 平台 Logo 加载失败时回退为默认 Logo。
  * @param {Event} e 图片加载错误事件
  */
-function onLogoError(e) {
-  if (e?.target && e.target.src !== defaultLogo) {
-    e.target.src = defaultLogo;
+function onLogoError(e: Event): void {
+  const img = e?.target as HTMLImageElement | null;
+  if (img && img.src !== defaultLogo) {
+    img.src = defaultLogo;
   }
 }
 
-function init() {
-  const pathArr = util.setCurrentPath(route.name);
+function init(): void {
+  const pathArr = util.setCurrentPath(String(route.name ?? ""));
   if (pathArr.length >= 2) {
     appStore.addOpenSubmenu(pathArr[1].name);
   }
@@ -233,7 +244,7 @@ function init() {
     cachedLogo && cachedLogo !== "undefined" && cachedLogo !== "null"
       ? cachedLogo
       : defaultLogo;
-  util.title(currentPageTitle.value);
+  util.title(String(currentPageTitle.value ?? ""));
   applyFavicon(localStorage.getItem(STORAGE_KEYS.sellerIconImg));
 
   loadSiteSettings()
@@ -256,8 +267,9 @@ function init() {
     })
     .catch(() => {});
 
-  userInfo.value = JSON.parse(Cookies.get(COOKIE_KEYS.userInfoSeller));
-  checkTag(route.name);
+  const raw = Cookies.get(COOKIE_KEYS.userInfoSeller);
+  userInfo.value = raw ? (JSON.parse(raw) as MainUserInfo) : {};
+  checkTag(String(route.name ?? ""));
   loadUnreadMessageCount();
 
   const currWidth = document.body.clientWidth;
@@ -266,7 +278,7 @@ function init() {
   }
 }
 
-function handleClickUserDropdown(name) {
+function handleClickUserDropdown(name: string): void {
   if (name === "changePass") {
     util.openNewPage("change-password");
     router.push({ name: "change-password" });
@@ -282,14 +294,14 @@ function handleClickUserDropdown(name) {
   }
 }
 
-function checkTag(name) {
+function checkTag(name: string): void {
   const openpageHasTag = pageTagsList.value.some((item) => item.name === name);
   if (!openpageHasTag) {
     util.openNewPage(name, route.params || {}, route.query || {});
   }
 }
 
-function resize() {
+function resize(): void {
   const currWidth = document.body.clientWidth;
   const count = currWidth / 300;
   sliceNum.value = count > 6 ? 6 : count;
@@ -298,28 +310,29 @@ function resize() {
 watch(
   () => route.name,
   (name) => {
-    const pathArr = util.setCurrentPath(name);
+    const routeName = String(name ?? "");
+    const pathArr = util.setCurrentPath(routeName);
     if (pathArr.length > 2) {
       appStore.addOpenSubmenu(pathArr[1].name);
     }
-    checkTag(name);
-    util.title(currentPageTitle.value);
+    checkTag(routeName);
+    util.title(String(currentPageTitle.value ?? ""));
     loadUnreadMessageCount();
-  }
+  },
 );
 
 watch(lang, () => {
-  util.setCurrentPath(route.name);
+  util.setCurrentPath(String(route.name ?? ""));
 });
 
 // 刷新时权限菜单晚于布局挂载；目录到达后补齐当前标签和标题，无需再切换一次栏目。
-watch(() => appStore.tagsList, () => {
-  checkTag(route.name);
-  util.title(currentPageTitle.value);
-});
-
-appStore.setOpenedList();
-
+watch(
+  () => appStore.tagsList,
+  () => {
+    checkTag(String(route.name ?? ""));
+    util.title(String(currentPageTitle.value ?? ""));
+  },
+);
 onMounted(() => {
   document.body.classList.add("seller-has-sidebar");
   init();

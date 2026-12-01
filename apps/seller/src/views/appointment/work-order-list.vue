@@ -76,7 +76,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { onMounted, ref } from "vue";
 import { useRoute } from "vue-router";
 import { useTable } from "@/utils/use-table";
@@ -94,9 +93,9 @@ defineOptions({ name: "appointmentWorkOrderList" });
 const route = useRoute();
 const searchFormRef = ref(null);
 const statusTab = ref("ALL");
-const statusCounts = ref({});
+const statusCounts = ref<Record<string, number>>({});
 
-const statusTabs = ref([
+const statusTabs = ref<Array<{ value: string; label: string }>>([
   { value: "ALL", label: "全部" },
   { value: "PENDING_CLAIM", label: "待领取" },
   { value: "WAIT_VERIFY", label: "待核销" },
@@ -122,51 +121,61 @@ const { loading, data, total, searchForm, getDataList: loadData, handleSearch, r
   }
 );
 
+/** 路由 query 统一成字符串 */
+function queryValue(raw: unknown): string {
+  return Array.isArray(raw) ? String(raw[0] ?? "") : String(raw ?? "");
+}
+
 onMounted(() => {
-  if (route.query.tab) {
-    statusTab.value = route.query.tab;
-    searchForm.serviceStatus = route.query.tab === "ALL" ? "" : route.query.tab;
+  const tab = queryValue(route.query.tab);
+  if (tab) {
+    statusTab.value = tab;
+    searchForm.serviceStatus = tab === "ALL" ? "" : tab;
   }
   loadCounts();
   loadData();
 });
 
-function serviceModeText(v) {
-  return SERVICE_MODE_LABEL[v] || v || "—";
+function serviceModeText(v?: string | null): string {
+  if (!v) return "—";
+  return (SERVICE_MODE_LABEL as Record<string, string>)[v] || v;
 }
 
-function statusText(v) {
-  return WORK_ORDER_STATUS_LABEL[v] || v || "—";
+function statusText(v?: string | null): string {
+  if (!v) return "—";
+  return (WORK_ORDER_STATUS_LABEL as Record<string, string>)[v] || v;
 }
 
-function tabLabel(item) {
-  const count = statusCounts.value[item.value];
-  return count != null ? `${item.label}(${count})` : item.label;
+function tabLabel(item: { label?: string; value?: string }): string {
+  const label = item.label ?? "";
+  const count = item.value ? statusCounts.value[item.value] : undefined;
+  return count != null ? `${label}(${count})` : label;
 }
 
-function onTabClick(tab) {
-  statusTab.value = tab.paneName;
-  searchForm.serviceStatus = tab.paneName === "ALL" ? "" : tab.paneName;
+function onTabClick(tab: { paneName?: string | number }): void {
+  const paneName = String(tab.paneName ?? "ALL");
+  statusTab.value = paneName;
+  searchForm.serviceStatus = paneName === "ALL" ? "" : paneName;
   handleSearch();
 }
 
-function handleReset() {
+function handleReset(): void {
   statusTab.value = "ALL";
   resetSearch();
 }
 
-function loadCounts() {
+function loadCounts(): void {
   getWorkOrderStatusCounts()
     .then((res) => {
       if (res.success && res.result) {
-        statusCounts.value = res.result;
+        statusCounts.value = (res.result ?? {}) as unknown as Record<string, number>;
       }
     })
     .catch(() => {});
 }
 
-function handleClaim(row) {
-  claimWorkOrder(row.id).then((res) => {
+function handleClaim(row: Record<string, unknown>): void {
+  claimWorkOrder(String(row.id ?? "")).then((res) => {
     if (res.success) {
       Message.success("领取成功");
       loadData();
@@ -174,8 +183,8 @@ function handleClaim(row) {
   });
 }
 
-function handleEnd(row) {
-  endWorkOrderService(row.id).then((res) => {
+function handleEnd(row: Record<string, unknown>): void {
+  endWorkOrderService(String(row.id ?? "")).then((res) => {
     if (res.success) {
       Message.success("已结束服务");
       loadData();

@@ -85,14 +85,13 @@
   </div>
 </template>
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { nextTick, onMounted, ref } from "vue";
 import { Delete, Plus, ZoomIn } from "@element-plus/icons-vue";
 import vuedraggable from "vuedraggable";
 import { uploadFile } from "@/libs/axios";
 import { getStore } from "@spring-breeze/shared";
 import { Message } from "@/utils/message";
-import OssManage from "@/views/sys/oss-manage/oss-manage";
+import OssManage from "@/views/sys/oss-manage/oss-manage.vue";
 
 import { STORAGE_KEYS } from "@/constants/storage-keys";
 defineOptions({ name: "upload-image" });
@@ -101,16 +100,22 @@ const emit = defineEmits(["callback"]);
 
 const show = ref(false);
 const uploadFileUrl = uploadFile;
-const accessToken = ref({});
+const accessToken = ref<{ accessToken?: unknown }>({});
 const showOssManager = ref(false);
-const images = ref([]);
-const selectedImage = ref([]);
+/** 图片项 */
+interface ImageItem {
+  url?: string;
+  [key: string]: unknown;
+}
+
+const images = ref<ImageItem[]>([]);
+const selectedImage = ref<unknown[]>([]);
 const viewImage = ref(false);
 const previewUrl = ref("");
 
 // 模板 ref：upload/ossManage 原名与顶层变量无冲突，但统一改名避免与后续变量互相覆盖
 const uploadRef = ref(null);
-const ossManageRef = ref(null);
+const ossManageRef = ref<{ selectImage?: boolean } | null>(null);
 
 onMounted(() => {
   accessToken.value = {
@@ -118,25 +123,25 @@ onMounted(() => {
   };
 });
 
-function draggableItemKey(item) {
-  return item?.url || item;
+function draggableItemKey(item?: ImageItem): string {
+  return String(item?.url ?? item ?? "");
 }
-function handleClickUploadImage() {
+function handleClickUploadImage(): void {
   show.value = true;
 }
-function handleView(url) {
+function handleView(url: string): void {
   previewUrl.value = url;
   viewImage.value = true;
 }
-function callback() {
+function callback(): void {
   const formatImages = images.value.map((item) => item.url);
   emit("callback", formatImages);
   show.value = false;
 }
-function handleRemoveGoodsPicture(__index) {
+function handleRemoveGoodsPicture(__index: number): void {
   images.value.splice(__index, 1);
 }
-function handleBeforeUpload(file) {
+function handleBeforeUpload(file: File): boolean {
   const okType = ["image/jpeg", "image/png", "image/jpg"].includes(file.type);
   if (!okType) {
     Message.warning("文件 " + file.name + " 的格式不正确，请选择 jpg/jpeg/png");
@@ -148,7 +153,11 @@ function handleBeforeUpload(file) {
   }
   return true;
 }
-function handleSuccessGoodsPicture(res) {
+function handleSuccessGoodsPicture(res?: {
+  result?: string;
+  data?: { result?: string };
+  message?: string;
+}): void {
   const url = res?.result ?? res?.data?.result;
   if (url) {
     images.value.push({ url });
@@ -156,24 +165,25 @@ function handleSuccessGoodsPicture(res) {
     Message.error(res?.message || "上传失败");
   }
 }
-function handleUploadError(err) {
-  Message.error(err?.message || String(err));
+function handleUploadError(err?: { message?: string } | string): void {
+  const message = typeof err === "string" ? err : (err?.message ?? "");
+  Message.error(message || "上传失败");
 }
-function confirmUrls() {
+function confirmUrls(): void {
   applySelectedImages();
   showOssManager.value = false;
 }
-function cancelOssImport() {
+function cancelOssImport(): void {
   selectedImage.value = [];
   showOssManager.value = false;
 }
-function resetOssSelection() {
+function resetOssSelection(): void {
   selectedImage.value = [];
 }
-function handleOssSelected(list) {
+function handleOssSelected(list?: unknown[]): void {
   selectedImage.value = Array.isArray(list) ? list : [];
 }
-function parseOssSelectionUrl(item) {
+function parseOssSelectionUrl(item?: unknown): string {
   if (!item) {
     return "";
   }
@@ -181,9 +191,9 @@ function parseOssSelectionUrl(item) {
     const index = item.indexOf(",");
     return index >= 0 ? item.slice(index + 1) : item;
   }
-  return item.url || "";
+  return (item as ImageItem).url || "";
 }
-function applySelectedImages() {
+function applySelectedImages(): void {
   (selectedImage.value || []).forEach((item) => {
     const url = parseOssSelectionUrl(item);
     if (url) {
@@ -191,7 +201,7 @@ function applySelectedImages() {
     }
   });
 }
-function importOSS() {
+function importOSS(): void {
   selectedImage.value = [];
   showOssManager.value = true;
   nextTick(() => {

@@ -208,7 +208,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import defaultLogo from "@/assets/logo1.png";
@@ -223,14 +222,14 @@ import { userMsg } from "@/api/index";
 import { Message } from "@/utils/message";
 import { getStore } from "@spring-breeze/shared";
 
-import { STORAGE_KEYS } from "@/constants/storage-keys";
+import { COOKIE_KEYS, STORAGE_KEYS } from "@/constants/storage-keys";
 import config from "@/config";
 const mainColor = config.mainColor;
 defineOptions({ name: "home" });
 
 const router = useRouter();
 
-const HOME_ROUTE_TARGETS = {
+const HOME_ROUTE_TARGETS: Record<string, { name?: string; path?: string }> = {
   orderList: { name: "order-list", path: "/order/order-list" },
   returnMoneyOrder: { name: "return-money-order", path: "/order/return-money-order" },
   returnGoodsOrder: { name: "return-goods-order", path: "/order/return-goods-order" },
@@ -247,48 +246,99 @@ const HOME_ROUTE_TARGETS = {
   },
 };
 
-const AFTER_SALE_RETURN_GOODS_STATUSES = ["PASS", "BUYER_RETURN"];
+const AFTER_SALE_RETURN_GOODS_STATUSES: string[] = ["PASS", "BUYER_RETURN"];
+
+/** 首页统计数据（订单概览 / 售后数 / 采购单状态数） */
+interface HomeOverview {
+  serviceScore?: number | string;
+  deliveryScore?: number | string;
+  descriptionScore?: number | string;
+  unPaidOrder?: number;
+  unDeliveredOrder?: number;
+  deliveredOrder?: number;
+  waitCheckOrder?: number;
+  applyNum?: number;
+  passNum?: number;
+  buyerReturnNum?: number;
+  waitRefundNum?: number;
+  alertQuantityNum?: number;
+  SUBMITTED?: number;
+  waitAuth?: number;
+  waitPayBill?: number;
+  paymentAmount?: number | string;
+  orderNum?: number;
+  uvNum?: number;
+  goodsNum?: number;
+  [key: string]: unknown;
+}
+
+/** 店铺与账号信息（来自 cookie） */
+interface HomeUserData {
+  nickName?: string;
+  storeLogo?: string;
+  storeName?: string;
+  storeDisable?: string;
+  serviceScore?: number | string;
+  deliveryScore?: number | string;
+  descriptionScore?: number | string;
+  [key: string]: unknown;
+}
+
+/** 文章详情 */
+interface ArticleDetail {
+  title?: string;
+  content?: string;
+  [key: string]: unknown;
+}
+
+/** 销量排行行 */
+interface SalesRankRow {
+  price?: number | string;
+  goodsName?: string;
+  [key: string]: unknown;
+}
 
 const noticeFlage = ref(false);
-const homeData = ref({});
-const overviewToday = ref({});
-const overviewYesterday = ref({});
-const topGoodsData = ref([]);
-const afterSaleNumData = ref({});
-const procurementStatusCount = ref({});
-const userData = ref({});
-const notices = ref("");
-const noticesDetail = ref({
+const homeData = ref<HomeOverview>({});
+const overviewToday = ref<HomeOverview>({});
+const overviewYesterday = ref<HomeOverview>({});
+const topGoodsData = ref<SalesRankRow[]>([]);
+const afterSaleNumData = ref<HomeOverview>({});
+const procurementStatusCount = ref<HomeOverview>({});
+const userData = ref<HomeUserData>({});
+const notices = ref<ArticleDetail[]>([]);
+const noticesDetail = ref<ArticleDetail>({
   title: "",
 });
 const IMLink = ref("");
 const load = ref(false);
 
-function navigateAfterSale(serviceStatus) {
+function navigateAfterSale(serviceStatus: string): void {
   const routeKey = AFTER_SALE_RETURN_GOODS_STATUSES.includes(serviceStatus)
     ? "return-goods-order"
     : "return-money-order";
   navigateTo(routeKey, { serviceStatus });
 }
-function navigateToProcurementAudit() {
+function navigateToProcurementAudit(): void {
   navigateTo("procurement-purchase-order-list", { status: "SUBMITTED" });
 }
-function navigateTo(key, query) {
+function navigateTo(key: string, query?: Record<string, string | number>): void {
   const target = HOME_ROUTE_TARGETS[key] || { name: key };
+  const routeQuery = query as Record<string, string | number> | undefined;
   if (target.name && router.hasRoute(target.name)) {
-    router.push({ name: target.name, query });
+    router.push({ name: target.name, query: routeQuery });
     return;
   }
   if (target.path) {
-    const resolved = router.resolve({ path: target.path, query });
+    const resolved = router.resolve({ path: target.path, query: routeQuery });
     if (resolved.matched.length > 0) {
-      router.push({ path: target.path, query });
+      router.push({ path: target.path, query: routeQuery });
       return;
     }
   }
   Message.warning("暂无权限访问该页面");
 }
-function compareText(today, yesterday) {
+function compareText(today?: number | string, yesterday?: number | string): string {
   const t = Number(today) || 0;
   const y = Number(yesterday) || 0;
   if (y === 0) {
@@ -296,10 +346,10 @@ function compareText(today, yesterday) {
   }
   const rate = (((t - y) / y) * 100).toFixed(1);
   if (t > y) return `↑ ${rate}%`;
-  if (t < y) return `↓ ${Math.abs(rate)}%`;
+  if (t < y) return `↓ ${Math.abs(Number(rate))}%`;
   return "—";
 }
-function compareClass(today, yesterday) {
+function compareClass(today?: number | string, yesterday?: number | string): string {
   const t = Number(today) || 0;
   const y = Number(yesterday) || 0;
   if (t > y) return "compare-up";
@@ -307,31 +357,32 @@ function compareClass(today, yesterday) {
   return "compare-flat";
 }
 // ElProgress 的 percentage 必须是 0-100 的数字，评分缺失/异常时兜底为 0
-function scorePercent(score) {
+function scorePercent(score?: number | string): number {
   const n = Number(score) * 20;
   return Number.isFinite(n) ? Math.min(100, Math.max(0, n)) : 0;
 }
-async function init() {
-  const userInfo = JSON.parse(Cookies.get(COOKIE_KEYS.userInfoSeller));
-  userData.value = userInfo;
+async function init(): Promise<void> {
+  const raw = Cookies.get(COOKIE_KEYS.userInfoSeller);
+  userData.value = raw ? (JSON.parse(raw) as HomeUserData) : {};
 
-  const res = await getHomeNotice();
+  const res = await getHomeNotice({});
   if (res.success) {
-    notices.value = res.result.records;
+    const page = res.result as unknown as { records?: ArticleDetail[] } | undefined;
+    notices.value = page?.records ?? [];
   }
 }
-async function clickLinkNotices(val) {
-  const res = await seeArticle(val.id);
+async function clickLinkNotices(val: ArticleDetail & { id?: string | number }): Promise<void> {
+  const res = await seeArticle(String(val.id ?? ""));
   if (res.success) {
-    noticesDetail.value = res.result;
+    noticesDetail.value = (res.result ?? {}) as unknown as ArticleDetail;
     noticeFlage.value = true;
   }
 }
-async function im() {
+async function im(): Promise<void> {
   const accessToken = getStore(STORAGE_KEYS.accessToken);
   load.value = true;
   await getIMDetailMethods();
-  const userInfo = await userMsg();
+  const userInfo = await userMsg({});
   load.value = false;
   if (userInfo.success && IMLink.value) {
     window.open(`${IMLink.value}?token=` + accessToken);
@@ -339,32 +390,32 @@ async function im() {
     Message.error("请登录后再联系客服");
   }
 }
-async function getIMDetailMethods() {
+async function getIMDetailMethods(): Promise<void> {
   const res = await getIMDetail();
   if (res.success) {
-    IMLink.value = res.result;
+    IMLink.value = String(res.result ?? "");
   }
 }
-async function getHomeData() {
-  const res = await getSellerHomeData();
+async function getHomeData(): Promise<void> {
+  const res = await getSellerHomeData({});
   if (res.success) {
-    homeData.value = res.result;
+    homeData.value = (res.result ?? {}) as unknown as HomeOverview;
   }
 }
-async function loadOverview() {
+async function loadOverview(): Promise<void> {
   const year = new Date().getFullYear();
   const [todayRes, yesterdayRes] = await Promise.all([
     getOrderOverView({ searchType: "TODAY", year }),
     getOrderOverView({ searchType: "YESTERDAY", year }),
   ]);
   if (todayRes.success) {
-    overviewToday.value = todayRes.result || {};
+    overviewToday.value = (todayRes.result ?? {}) as unknown as HomeOverview;
   }
   if (yesterdayRes.success) {
-    overviewYesterday.value = yesterdayRes.result || {};
+    overviewYesterday.value = (yesterdayRes.result ?? {}) as unknown as HomeOverview;
   }
 }
-async function loadSalesRank() {
+async function loadSalesRank(): Promise<void> {
   const year = new Date().getFullYear();
   const res = await goodsStatistics({
     searchType: "LAST_SEVEN",
@@ -372,19 +423,19 @@ async function loadSalesRank() {
     type: "NUM",
   });
   if (res.success && res.result) {
-    topGoodsData.value = res.result.slice(0, 10);
+    topGoodsData.value = (res.result as unknown as SalesRankRow[]).slice(0, 10);
   }
 }
-async function loadAfterSaleNum() {
+async function loadAfterSaleNum(): Promise<void> {
   const res = await getAfterSaleNumVO({});
   if (res.success) {
-    afterSaleNumData.value = res.result || {};
+    afterSaleNumData.value = (res.result ?? {}) as unknown as HomeOverview;
   }
 }
 async function loadProcurementStatusCount() {
   const res = await getProcurementOrderStatusCount({});
   if (res.success) {
-    procurementStatusCount.value = res.result || {};
+    procurementStatusCount.value = (res.result ?? {}) as unknown as HomeOverview;
   }
 }
 

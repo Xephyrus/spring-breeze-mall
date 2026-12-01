@@ -14,7 +14,7 @@
         <el-form-item>
           <el-button type="primary" @click="handleSearch">搜索</el-button>
           <el-button @click="resetSearch">重置</el-button>
-          <el-button type="success" @click="goDesigner()">新建</el-button>
+          <el-button type="success" @click="goDesigner('')">新建</el-button>
         </el-form-item>
       </el-form>
     </el-card>
@@ -27,7 +27,7 @@
             <el-switch
               :key="`${row.id}-${row.status}`"
               :model-value="row.status === 'ENABLED'"
-              @change="(val) => toggleStatus(row, val)"
+              @change="(val: string | number | boolean) => toggleStatus(row, Boolean(val))"
             />
           </template>
         </el-table-column>
@@ -55,7 +55,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { useRouter } from "vue-router";
 import { useTable } from "@/utils/use-table";
 import { getRequest, postRequestWithNoForm, deleteRequest } from "@/libs/axios";
@@ -78,14 +77,14 @@ const { loading, data, total, searchForm, getDataList: loadData, handleSearch, r
   }
 );
 
-function goDesigner(id) {
+function goDesigner(id: string | number): void {
   router.push({
     name: "appointment-system-form-designer",
     query: id ? { id } : {},
   });
 }
 
-function toggleStatus(row, enabled) {
+function toggleStatus(row: Record<string, unknown>, enabled: boolean): void {
   const status = enabled ? "ENABLED" : "DISABLED";
   postRequestWithNoForm("/appointment/system-forms", {
     id: row.id,
@@ -100,7 +99,7 @@ function toggleStatus(row, enabled) {
   });
 }
 
-function handleDelete(row) {
+function handleDelete(row: Record<string, unknown>): void {
   ElMessageBox.confirm("确认删除该表单？", "提示", { type: "warning" }).then(() => {
     deleteRequest(`/appointment/system-forms/${row.id}`).then((res) => {
       if (res.success) {

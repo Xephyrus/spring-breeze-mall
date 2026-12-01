@@ -9,7 +9,6 @@
   </div>
 </template>
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import {
   computed,
   onActivated,
@@ -25,6 +24,17 @@ import { loadTinymce } from "@/utils/editor/load-tinymce";
 import uploadImage from "@/views/lili-components/editor/upload-image.vue";
 
 defineOptions({ name: "Tinymce" });
+
+/** tinymce 编辑器实例（只声明页面用到的方法） */
+interface TinyMceEditor {
+  initialized?: boolean;
+  dom?: unknown;
+  insertContent: (html: string) => void;
+  getContent: () => string;
+  setContent: (html: string) => void;
+  on: (events: string, handler: (e: { state: boolean }) => void) => void;
+  destroy?: () => void;
+}
 
 const props = defineProps({
   modelValue: {
@@ -45,7 +55,7 @@ const emit = defineEmits(["update:modelValue", "input"]);
 // 引入编辑器的配置（data 中的 initEditor 与 import 同名，直接使用 import）
 const hasChange = ref(false); // 标记内容是否有更改
 const hasInit = ref(false); // 标记编辑器是否已初始化
-const pendingContent = ref(null); // 编辑器未就绪时暂存待回填内容
+const pendingContent = ref<string | null>(null); // 编辑器未就绪时暂存待回填内容
 const tinymceId =
   "tinymce-" + +new Date() + ((Math.random() * 1000).toFixed(0) + ""); // 生成唯一的编辑器 ID
 const fullscreen = ref(false); // 标记编辑器是否处于全屏模式
@@ -54,43 +64,43 @@ const bindValue = computed(() => {
   return props.modelValue ?? props.value ?? "";
 });
 
-watch(bindValue, (val) => {
+watch(bindValue, (val: string) => {
   if (!hasChange.value) {
     setContent(val || "");
   }
 });
 
-function emitContent(val) {
+function emitContent(val: string): void {
   emit("update:modelValue", val);
   emit("input", val);
 }
-function getEditor() {
-  return window.tinymce?.get(tinymceId);
+function getEditor(): TinyMceEditor | null {
+  return (window.tinymce?.get(tinymceId) ?? null) as TinyMceEditor | null;
 }
-function isEditorReady() {
+function isEditorReady(): boolean {
   const editor = getEditor();
   return !!(editor && editor.initialized && editor.dom);
 }
 // 数据返回并给富文本框插入图片
-function insertImage(arr) {
+function insertImage(arr: string[]): void {
   const editor = getEditor();
   if (!editor || !isEditorReady()) {
     return;
   }
   arr.forEach((v) => editor.insertContent(`<img  src="${v}" >`));
 }
-function init() {
+function init(): void {
   // 初始化编辑器
   initTinymce();
 }
-function initTinymce() {
+function initTinymce(): void {
   if (getEditor()) {
     return;
   }
-  window.tinymce.init({
+  window.tinymce?.init({
     selector: `#${tinymceId}`,
     convert_urls: false,
-    init_instance_callback: (editor) => {
+    init_instance_callback: (editor: TinyMceEditor) => {
       hasInit.value = true;
       const initial = pendingContent.value ?? bindValue.value;
       pendingContent.value = null;
@@ -103,9 +113,9 @@ function initTinymce() {
         emitContent(editor.getContent());
       });
     },
-    setup(editor) {
+    setup(editor: TinyMceEditor) {
       // 监听全屏状态变化
-      editor.on("FullscreenStateChanged", (e) => {
+      editor.on("FullscreenStateChanged", (e: { state: boolean }) => {
         fullscreen.value = e.state;
       });
     },
@@ -114,7 +124,7 @@ function initTinymce() {
     height: props.height,
   });
 }
-function applyContent(editor, val) {
+function applyContent(editor: TinyMceEditor, val: string): boolean {
   if (!editor || !editor.initialized || !editor.dom) {
     return false;
   }
@@ -126,7 +136,7 @@ function applyContent(editor, val) {
     return false;
   }
 }
-function setContent(value) {
+function setContent(value?: string | null): void {
   const val = value || "";
   hasChange.value = false;
   if (!isEditorReady()) {
@@ -134,7 +144,8 @@ function setContent(value) {
     return;
   }
   pendingContent.value = null;
-  applyContent(getEditor(), val);
+  const editor = getEditor();
+  if (editor) applyContent(editor, val);
   emitContent(val);
 }
 function getContent() {
@@ -149,7 +160,7 @@ function destroyTinymce() {
 
   if (tinymce) {
     // 销毁编辑器实例
-    tinymce.destroy();
+    tinymce.destroy?.();
   }
 }
 
