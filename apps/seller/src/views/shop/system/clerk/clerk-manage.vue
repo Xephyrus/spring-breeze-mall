@@ -106,7 +106,7 @@
           <el-input v-model="clerkName" disabled/>
         </el-form-item>
         <el-form-item label="超级管理员" prop="isSuper">
-          <el-radio-group v-model="editForm.isSuper">
+          <el-radio-group :model-value="editForm.isSuper" @update:model-value="(v) => (editForm.isSuper = Number(v))">
             <el-radio-button :value="1">是</el-radio-button>
             <el-radio-button :value="0">否</el-radio-button>
           </el-radio-group>
@@ -166,7 +166,7 @@
           <el-input v-model="form.password" type="password" show-password autocomplete="off" />
         </el-form-item>
         <el-form-item label="超级管理员" prop="isSuper" v-if="newMember || oldMember">
-          <el-radio-group v-model="form.isSuper">
+          <el-radio-group :model-value="form.isSuper" @update:model-value="(v) => (form.isSuper = Number(v))">
             <el-radio-button :value="1">是</el-radio-button>
             <el-radio-button :value="0">否</el-radio-button>
           </el-radio-group>

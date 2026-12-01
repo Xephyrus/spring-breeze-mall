@@ -44,7 +44,7 @@
         <div class="ctrl-row">
           <div class="ctrl-label">自动播放</div>
           <div class="ctrl-body">
-            <el-switch v-model="item.autoplay" />
+            <el-switch :model-value="item.autoplay" @update:model-value="(v) => (item.autoplay = Boolean(v))" />
           </div>
         </div>
         <div class="ctrl-row">

@@ -39,7 +39,7 @@
         </el-form-item>
         <el-form-item label="店铺分类" prop="storeCategoryPath">
           <el-cascader
-            v-model="searchForm.storeCategoryPath"
+            :model-value="searchForm.storeCategoryPath" @update:model-value="(v) => (searchForm.storeCategoryPath = String(v ?? ''))"
             :options="shopCategoryList"
             :props="shopCategoryProps"
             clearable
@@ -49,7 +49,7 @@
         </el-form-item>
         <el-form-item label="平台分类" prop="categoryPath">
           <el-cascader
-            v-model="searchForm.categoryPath"
+            :model-value="searchForm.categoryPath" @update:model-value="(v) => (searchForm.categoryPath = String(v ?? ''))"
             :options="platformCategoryList"
             :props="platformCategoryProps"
             clearable
@@ -408,7 +408,9 @@ const underForm = ref({
 const submitLoading = ref(false); // 添加或编辑提交状态
 const data = ref<GoodsRow[]>([]); // 表单数据
 const total = ref(0); // 表单数据总数
-const currentStatus = ref(props.scheduledOnly ? props.scheduledStatus : "ALL");
+const currentStatus = ref<string | number>(
+  props.scheduledOnly ? props.scheduledStatus : "ALL",
+);
 const goodsNumerData = ref<GoodsNumberData>({});
 const selectedRows = ref<GoodsRow[]>([]); // 选中的行数据
 const selectAll = ref(false); // 全选状态
@@ -541,8 +543,10 @@ function buildSearchParams(includeGoodsStatus = true): Record<string, unknown> {
   } else if (props.scheduledOnly) {
     params.goodsStatus = props.scheduledStatus;
   }
-  if (includeGoodsStatus && ["SCHEDULED_UPPER", "SCHEDULED_DOWN"].includes(currentStatus.value)) {
-    params.sort = currentStatus.value === "SCHEDULED_UPPER" ? "scheduled_upper_time" : "scheduled_down_time";
+  const statusValue = String(currentStatus.value);
+  if (includeGoodsStatus && ["SCHEDULED_UPPER", "SCHEDULED_DOWN"].includes(statusValue)) {
+    params.sort =
+      statusValue === "SCHEDULED_UPPER" ? "scheduled_upper_time" : "scheduled_down_time";
     params.order = "asc";
   }
 

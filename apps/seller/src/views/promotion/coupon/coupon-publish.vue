@@ -110,7 +110,7 @@
         <el-card shadow="never" class="type-card">
           <div class="type-heading">选择优惠券类型</div>
           <el-radio-group
-            v-model="couponKind"
+            :model-value="couponKind" @update:model-value="(v) => (couponKind = String(v ?? ''))"
             class="coupon-type-options"
             @change="(val: string | number | boolean | undefined) => changeCouponKind(String(val ?? ''))"
             aria-label="优惠券类型"
@@ -160,7 +160,7 @@
                   prop="consumeThreshold"
                 >
                   <el-input
-                    v-model="form.consumeThreshold"
+                    :model-value="form.consumeThreshold" @update:model-value="(v) => (form.consumeThreshold = Number(v))"
                     :validate-event="false"
                     @blur="formRef?.validateField?.('consumeThreshold')"
                     placeholder="请输入最低消费金额"
@@ -170,7 +170,7 @@
                   <div class="form-tip">适用商品金额达到门槛后可使用</div>
                 </el-form-item>
                 <el-form-item v-if="form.couponType === 'PRICE'" label="减免金额" prop="price">
-                  <el-input v-model="form.price" placeholder="请输入减免金额" clearable
+                  <el-input :model-value="form.price" @update:model-value="(v) => (form.price = Number(v))" placeholder="请输入减免金额" clearable
                     ><template #append>元</template></el-input
                   >
                   <div class="form-tip">最多支持两位小数</div>
@@ -203,14 +203,14 @@
               <div class="form-grid">
                 <template v-if="form.getType === 'FREE'">
                   <el-form-item label="发放数量" prop="publishNum"
-                    ><el-input v-model="form.publishNum" placeholder="请输入发放数量"
+                    ><el-input :model-value="form.publishNum" @update:model-value="(v) => (form.publishNum = Number(v))" placeholder="请输入发放数量"
                       ><template #append>张</template></el-input
                     >
                     <div class="form-tip">设为 0 表示不限发放数量</div></el-form-item
                   >
                   <el-form-item label="每人限领" prop="couponLimitNum"
                     ><el-input
-                      v-model="form.couponLimitNum"
+                      :model-value="form.couponLimitNum" @update:model-value="(v) => (form.couponLimitNum = Number(v))"
                       placeholder="请输入每人可领取张数"
                       clearable
                       ><template #append>张</template></el-input
@@ -243,7 +243,7 @@
                   <div v-if="rangeTimeType === 0" class="form-tip">有效天数为 1–365 天的整数</div>
                 </el-form-item>
                 <el-form-item label="使用范围" prop="scopeType" class="full-width"
-                  ><el-radio-group v-model="form.scopeType" class="scope-options"
+                  ><el-radio-group :model-value="form.scopeType" @update:model-value="(v) => (form.scopeType = String(v ?? ''))" class="scope-options"
                     ><el-radio-button value="ALL">全店商品</el-radio-button
                     ><el-radio-button value="PORTION_GOODS">指定商品</el-radio-button
                     ><el-radio-button value="PORTION_GOODS_CATEGORY"
@@ -332,7 +332,7 @@
                   class="full-width"
                   ><el-cascader
                     :options="goodsCategoryList"
-                    v-model="form.scopeIdGoods"
+                    :model-value="form.scopeIdGoods" @update:model-value="(v) => (form.scopeIdGoods = Array.isArray(v) ? v : [])"
                     placeholder="请选择适用的商品分类"
                     clearable
                 /></el-form-item>

@@ -21,11 +21,11 @@
               <el-input type="textarea" :rows="8" v-model="form.storeDesc" style="width: 30%"></el-input>
             </el-form-item>
             <el-form-item label="店铺楼层" prop="content" class="wangEditor">
-              <el-switch v-model="form.pageShow" @change="pageShow" />
+              <el-switch :model-value="form.pageShow" @update:model-value="(v) => (form.pageShow = Boolean(v))" @change="pageShow" />
               <span class="desc">店铺楼层装修是否开启，开启后移动端PC端将会自动展示装修的内容</span>
             </el-form-item>
             <el-form-item label="开启自提" prop="content" class="wangEditor">
-              <el-switch v-model="form.selfPickFlag" @change="changeSelfPickFlag" />
+              <el-switch :model-value="form.selfPickFlag" @update:model-value="(v) => (form.selfPickFlag = Boolean(v))" @change="changeSelfPickFlag" />
               <span class="desc">店铺是否开启自提功能</span>
             </el-form-item>
             <el-form-item>

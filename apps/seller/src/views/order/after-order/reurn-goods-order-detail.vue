@@ -148,7 +148,7 @@
             <div class="as-row">
               <span class="as-row-label">是否同意</span>
               <span class="as-row-value">
-                <el-radio-group v-model="params.serviceStatus">
+                <el-radio-group :model-value="params.serviceStatus" @update:model-value="(v) => (params.serviceStatus = String(v ?? ''))">
                   <el-radio-button value="PASS">同意</el-radio-button>
                   <el-radio-button value="REFUSE">拒绝</el-radio-button>
                 </el-radio-group>

@@ -296,7 +296,10 @@
           >
             <div class="decorate-view-title">背景颜色</div>
             <div class="decorate-view">
-              <el-color-picker v-model="item.bk_color" />
+              <el-color-picker
+                :model-value="item.bk_color"
+                @update:model-value="(v) => (item.bk_color = v ?? '')"
+              />
               <el-input v-model="item.bk_color" />
             </div>
           </div>
@@ -338,7 +341,10 @@
           >
             <div class="decorate-view-title">标题颜色</div>
             <div class="decorate-view">
-              <el-color-picker v-model="item.color" />
+              <el-color-picker
+                :model-value="item.color"
+                @update:model-value="(v) => (item.color = v ?? '')"
+              />
               <el-input v-model="item.color" />
             </div>
           </div>
@@ -358,7 +364,10 @@
           >
             <div class="decorate-view-title">小标题颜色</div>
             <div class="decorate-view">
-              <el-color-picker v-model="item.color1" />
+              <el-color-picker
+                :model-value="item.color1"
+                @update:model-value="(v) => (item.color1 = v ?? '')"
+              />
               <el-input v-model="item.color1" />
             </div>
           </div>

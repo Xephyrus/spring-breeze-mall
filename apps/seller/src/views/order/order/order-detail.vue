@@ -549,7 +549,10 @@
 
     <el-dialog v-model="fulfillModal" title="订单发货" width="1200px" append-to-body>
       <div v-if="showFulfillModeSelector" class="fulfill-mode-selector">
-        <el-radio-group v-model="fulfillForm.fulfillmentMode">
+        <el-radio-group
+        :model-value="fulfillForm.fulfillmentMode"
+        @update:model-value="(v) => (fulfillForm.fulfillmentMode = v as typeof fulfillForm.fulfillmentMode)"
+      >
           <el-radio v-if="allowOperation.fulfillWhole" label="WHOLE">整单发货</el-radio>
           <el-radio v-if="allowOperation.fulfillSplit" label="SPLIT">拆单发货</el-radio>
           <el-radio v-if="allowOperation.fulfillNoDelivery" label="NO_DELIVERY">无需配送</el-radio>
@@ -1338,7 +1341,7 @@ const fulfillForm = ref({
   logisticsId: "" as string | number,
   deliveryRemark: "",
   selectedOrderItemIds: [] as Array<string | number>,
-  deliveryNumMap: {} as Record<string, number>,
+  deliveryNumMap: {} as Record<string, number | undefined>,
 });
 const orderPackages = ref<OrderPackage[]>([]);
 

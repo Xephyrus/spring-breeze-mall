@@ -17,7 +17,7 @@
           </el-form-item>
           <el-form-item label="商品分类">
             <el-cascader
-              v-model="category"
+              :model-value="category" @update:model-value="(v) => (category = Array.isArray(v) ? v : [])"
               :options="categoryList"
               placeholder="请选择商品分类"
               clearable
@@ -139,7 +139,7 @@
           <div class="dialog-value-text">{{ selectedSku.quantity || 0 }}</div>
         </el-form-item>
         <el-form-item label="修改方向" prop="type">
-          <el-radio-group v-model="stockForm.type" @change="handleStockTypeChange">
+          <el-radio-group :model-value="stockForm.type" @update:model-value="(v) => (stockForm.type = String(v ?? ''))" @change="handleStockTypeChange">
             <el-radio value="ADD">增</el-radio>
             <el-radio value="SUB">减</el-radio>
           </el-radio-group>
@@ -216,7 +216,7 @@ interface CategoryNode {
 /** 库存增减表单 */
 interface StockForm {
   type: string;
-  quantity: number;
+  quantity?: number;
 }
 
 /** Element Plus 表单实例 */

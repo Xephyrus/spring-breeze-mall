@@ -51,7 +51,7 @@
           <div class="model-item">
             是否立即发布
             <el-switch
-              v-model="submitWay.pageShow"
+              :model-value="submitWay.pageShow" @update:model-value="(v) => (submitWay.pageShow = Boolean(v))"
               active-text="开"
               inactive-text="关"
             />

@@ -3,7 +3,7 @@
     <div class="form-item-view">
       <el-form-item label="服务模式" required>
         <div class="service-mode-field">
-          <el-checkbox-group v-model="localSettings.serviceModes">
+          <el-checkbox-group :model-value="localSettings.serviceModes" @update:model-value="(v) => (localSettings.serviceModes = (Array.isArray(v) ? v : [v]).map(String))">
             <el-checkbox :value="SERVICE_MODE.IN_STORE">到店服务</el-checkbox>
             <el-checkbox :value="SERVICE_MODE.ON_SITE">上门服务</el-checkbox>
           </el-checkbox-group>
@@ -13,14 +13,14 @@
 
       <el-form-item label="剩余可约数量" required>
         <div class="service-mode-field">
-          <el-switch v-model="localSettings.showRemainingQty" />
+          <el-switch :model-value="localSettings.showRemainingQty" @update:model-value="(v) => (localSettings.showRemainingQty = Boolean(v))" />
           <span class="field-hint block-hint">关闭后，用户无法查看各时段的剩余预约数量</span>
         </div>
       </el-form-item>
 
       <el-form-item label="可预约日期" required>
         <div class="service-mode-field">
-          <el-radio-group v-model="localSettings.bookableDateMode">
+          <el-radio-group :model-value="localSettings.bookableDateMode" @update:model-value="(v) => (localSettings.bookableDateMode = String(v ?? ''))">
             <el-radio :value="BOOKABLE_DATE_MODE.EVERY_DAY">每天</el-radio>
             <el-radio :value="BOOKABLE_DATE_MODE.CUSTOM">自定义</el-radio>
           </el-radio-group>
@@ -45,7 +45,11 @@
             </div>
           </el-form-item>
           <el-form-item class="bookable-weekdays-item" label-width="0">
-            <el-checkbox-group v-model="localSettings.bookableWeekdays" class="bookable-weekdays-group">
+            <el-checkbox-group
+        :model-value="localSettings.bookableWeekdays"
+        class="bookable-weekdays-group"
+        @update:model-value="(v) => (localSettings.bookableWeekdays = (Array.isArray(v) ? v : [v]).map(Number))"
+      >
               <el-checkbox-button
                 v-for="item in WEEKDAY_OPTIONS"
                 :key="item.value"
@@ -78,7 +82,7 @@
 
       <el-form-item label="提前预约" required>
         <div class="service-mode-field">
-          <el-radio-group v-model="localSettings.advanceMode" class="stacked-radio-group">
+          <el-radio-group :model-value="localSettings.advanceMode" @update:model-value="(v) => (localSettings.advanceMode = String(v ?? ''))" class="stacked-radio-group">
             <el-radio :value="ADVANCE_MODE.NONE">无需提前预约</el-radio>
             <el-radio :value="ADVANCE_MODE.REQUIRE_HOURS">
               <span class="radio-inline-row">
@@ -102,7 +106,7 @@
 
       <el-form-item label="取消订单" required>
         <div class="service-mode-field">
-          <el-radio-group v-model="localSettings.cancelMode" class="stacked-radio-group">
+          <el-radio-group :model-value="localSettings.cancelMode" @update:model-value="(v) => (localSettings.cancelMode = String(v ?? ''))" class="stacked-radio-group">
             <el-radio :value="CANCEL_MODE.NOT_ALLOWED">不允许取消</el-radio>
             <el-radio :value="CANCEL_MODE.ALLOW_BEFORE_HOURS">
               <span class="radio-inline-row">
@@ -126,7 +130,7 @@
 
       <el-form-item label="表单信息" required>
         <div class="service-mode-field">
-          <el-radio-group v-model="localSettings.formSubmitMode">
+          <el-radio-group :model-value="localSettings.formSubmitMode" @update:model-value="(v) => (localSettings.formSubmitMode = String(v ?? ''))">
             <el-radio :value="FORM_SUBMIT_MODE.PER_APPOINTMENT">每个预约提交一次</el-radio>
             <el-radio :value="FORM_SUBMIT_MODE.PER_ORDER">每单提交一次</el-radio>
           </el-radio-group>
@@ -169,7 +173,7 @@
     <h4 v-if="!divisionTarget">时段划分</h4>
     <div class="form-item-view slot-division-panel">
       <el-form-item label="时段划分" required>
-        <el-radio-group v-model="localDivision.slotDivisionMode">
+        <el-radio-group :model-value="localDivision.slotDivisionMode" @update:model-value="(v) => (localDivision.slotDivisionMode = String(v ?? ''))">
           <el-radio :value="SLOT_DIVISION_MODE.AUTO">自动划分</el-radio>
           <el-radio :value="SLOT_DIVISION_MODE.CUSTOM">自定义划分</el-radio>
         </el-radio-group>
@@ -255,7 +259,7 @@
             全选
           </el-checkbox>
         </div>
-        <el-checkbox-group v-model="enabledSlotKeys">
+        <el-checkbox-group :model-value="enabledSlotKeys" @update:model-value="(v) => (enabledSlotKeys = (Array.isArray(v) ? v : [v]).map(String))">
           <el-checkbox
             v-for="slot in localDivision.confirmedSlots"
             :key="slotKey(slot)"
@@ -343,7 +347,8 @@ const localDivision = ref(defaultSlotDivision());
 const enabledSlotKeys = ref<string[]>([]);
 const systemFormOptions = ref<SystemFormOption[]>([]);
 const capacityDialogVisible = ref(false);
-const capacityDraft = ref<Record<string, number>>({});
+// 数字输入允许清空，所以值是 number | undefined
+const capacityDraft = ref<Record<string, number | undefined>>({});
 const activeSkuRowKey = ref("");
 const syncing = ref(false);
 const divisionReady = ref(false);
@@ -583,7 +588,12 @@ function saveSkuCapacities(): void {
   const next: Record<string, Record<string, number>> = {
     ...((props.skuCapacities ?? {}) as Record<string, Record<string, number>>),
   };
-  next[activeSkuRowKey.value] = { ...capacityDraft.value };
+  // 数字输入清空后是 undefined，写回时只保留有值的项
+  next[activeSkuRowKey.value] = Object.fromEntries(
+    Object.entries(capacityDraft.value).filter(
+      (entry): entry is [string, number] => typeof entry[1] === "number",
+    ),
+  );
   emit("update:skuCapacities", next);
   capacityDialogVisible.value = false;
 }

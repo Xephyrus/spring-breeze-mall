@@ -116,7 +116,7 @@ const form = ref<{
   id: string | number;
   parentId: string | number;
   title: string;
-  sortOrder: number;
+  sortOrder?: number;
   status: number;
 }>({
   id: "",

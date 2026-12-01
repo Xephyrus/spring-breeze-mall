@@ -82,7 +82,7 @@
           <el-input-number v-model="createForm.sortOrder" :min="0" :max="9999" />
         </el-form-item>
         <el-form-item label="状态">
-          <el-radio-group v-model="createForm.status">
+          <el-radio-group :model-value="createForm.status" @update:model-value="(v) => (createForm.status = String(v ?? ''))">
             <el-radio value="ENABLED">开启</el-radio>
             <el-radio value="DISABLED">关闭</el-radio>
           </el-radio-group>
@@ -141,7 +141,7 @@ const createForm = ref<{
   clerkUserId: string | number;
   staffName: string;
   contactPhone: string;
-  sortOrder: number;
+  sortOrder?: number;
   status: string;
 }>({
   id: "",
@@ -169,7 +169,7 @@ function emptyForm(): {
   clerkUserId: string | number;
   staffName: string;
   contactPhone: string;
-  sortOrder: number;
+  sortOrder?: number;
   status: string;
 } {
   return {

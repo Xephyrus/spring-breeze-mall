@@ -6,7 +6,7 @@
       </el-card>
     </el-affix>
     <el-card class="card">
-      <el-tabs v-model="params.type" @tab-click="handleClickType">
+      <el-tabs :model-value="params.type" @update:model-value="(v) => (params.type = v == null ? '' : String(v))" @tab-click="handleClickType">
         <el-tab-pane label="热门商品订单数量" name="NUM">
           <el-table :data="data" stripe style="width: 100%">
             <el-table-column prop="goodsName" label="商品名称" min-width="160" />

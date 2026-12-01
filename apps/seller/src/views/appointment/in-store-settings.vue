@@ -3,15 +3,15 @@
     <el-card>
       <el-form v-loading="loading" :model="form" label-width="140px" style="max-width: 720px">
         <el-form-item label="用户预约">
-          <el-switch v-model="form.userBooking" disabled />
+          <el-switch :model-value="form.userBooking" @update:model-value="(v) => (form.userBooking = Boolean(v))" disabled />
           <span class="hint">用户预约为必要节点，不可关闭</span>
         </el-form-item>
         <el-form-item label="工单">
-          <el-switch v-model="form.workOrder" />
+          <el-switch :model-value="form.workOrder" @update:model-value="(v) => (form.workOrder = Boolean(v))" />
           <span class="hint">工单开启核销后会生成服务工单，关闭不生成工单，订单状态直接流转已收货、已服务</span>
         </el-form-item>
         <el-form-item label="结束服务">
-          <el-switch v-model="form.endService" disabled />
+          <el-switch :model-value="form.endService" @update:model-value="(v) => (form.endService = Boolean(v))" disabled />
           <span class="hint">服务人员结束服务</span>
         </el-form-item>
         <el-form-item>

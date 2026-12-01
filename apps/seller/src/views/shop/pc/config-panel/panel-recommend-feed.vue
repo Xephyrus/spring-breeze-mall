@@ -18,14 +18,18 @@
       <div class="section-title">布局样式</div>
       <div class="form-item">
         <span class="item-label">展现形态</span>
-        <el-radio-group v-model="options.layoutStyle" size="small">
+        <el-radio-group :model-value="options.layoutStyle" @update:model-value="(v) => (options.layoutStyle = v == null ? undefined : String(v))" size="small">
           <el-radio-button label="featured">精选大卡+网格 (推荐)</el-radio-button>
           <el-radio-button label="grid">标准推荐网格</el-radio-button>
         </el-radio-group>
       </div>
       <div class="form-item">
         <span class="item-label">背景色</span>
-        <el-color-picker v-model="options.backgroundColor" size="small" />
+        <el-color-picker
+        :model-value="options.backgroundColor"
+        size="small"
+        @update:model-value="(v) => (options.backgroundColor = v ?? '')"
+      />
       </div>
     </div>
 

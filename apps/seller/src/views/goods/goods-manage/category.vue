@@ -43,7 +43,7 @@
             <el-input v-model="formAdd.parentId" style="display: none" />
           </el-form-item>
           <el-form-item label="层级" prop="level" style="display: none">
-            <el-input v-model="formAdd.level" />
+            <el-input :model-value="formAdd.level" @update:model-value="(v) => (formAdd.level = Number(v))" />
           </el-form-item>
           <el-form-item label="分类名称" prop="name">
             <el-input v-model="formAdd.name" clearable />
@@ -98,7 +98,7 @@ interface CategoryForm {
   parentId: string | number;
   name: string;
   image: string;
-  sortOrder: number;
+  sortOrder?: number;
   level: number;
 }
 

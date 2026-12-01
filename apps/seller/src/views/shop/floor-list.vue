@@ -2,7 +2,7 @@
   <div class="search">
     <el-card shadow="never">
       <el-tabs
-        v-model="searchForm.pageType"
+        :model-value="searchForm.pageType" @update:model-value="(v) => (searchForm.pageType = v == null ? '' : String(v))"
         class="page-type-tabs"
         @tab-change="(name: string | number) => handleTabChange(String(name))"
       >
@@ -111,7 +111,8 @@ interface FloorForm {
   status?: boolean;
   name: string;
   pageShow?: string | boolean;
-  pageType?: string;
+  /** 绑在 el-tabs 上，TabPaneName = string | number */
+  pageType?: string | number;
   pageClientType?: string;
   [key: string]: unknown;
 }
@@ -121,7 +122,8 @@ interface FloorRow {
   id?: string | number;
   name?: string;
   pageShow?: string | boolean;
-  pageType?: string;
+  /** 绑在 el-tabs 上，TabPaneName = string | number */
+  pageType?: string | number;
   [key: string]: unknown;
 }
 

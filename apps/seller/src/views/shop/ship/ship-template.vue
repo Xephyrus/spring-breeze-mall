@@ -66,7 +66,7 @@
               <el-input v-model="form.name" maxlength="10" clearable style="width: 20%" />
             </el-form-item>
             <el-form-item label="计价方式" prop="pricingMethod">
-              <el-radio-group v-model="form.pricingMethod">
+              <el-radio-group :model-value="form.pricingMethod" @update:model-value="(v) => (form.pricingMethod = String(v ?? ''))">
                 <el-radio-button value="WEIGHT">按重量</el-radio-button>
                 <el-radio-button value="NUM">按件数</el-radio-button>
                 <el-radio-button value="FREE">包邮</el-radio-button>

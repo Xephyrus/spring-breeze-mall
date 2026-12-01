@@ -133,7 +133,7 @@
         <div class="role-item" v-for="(item, index) in saveRoleWay" :key="index">
           <div class="title">{{ item.title }}</div>
           <div class="content">
-            <el-radio-group v-model="item.isSuper">
+            <el-radio-group :model-value="item.isSuper" @update:model-value="(v) => (item.isSuper = Number(v))">
               <el-radio-button :value="1">操作数据权限</el-radio-button>
               <el-radio-button :value="0">查看权限</el-radio-button>
             </el-radio-group>

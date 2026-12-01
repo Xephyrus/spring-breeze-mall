@@ -19,7 +19,7 @@
         </el-form-item>
         <el-form-item label="店铺分类" prop="storeCategoryPath">
           <el-cascader
-            v-model="searchForm.storeCategoryPath"
+            :model-value="searchForm.storeCategoryPath" @update:model-value="(v) => (searchForm.storeCategoryPath = String(v ?? ''))"
             :options="shopCategoryList"
             :props="shopCategoryProps"
             clearable

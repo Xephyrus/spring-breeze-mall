@@ -66,7 +66,7 @@
 
     <el-card>
       <div class="order-tab">
-        <el-tabs v-model="directionTab" @tab-change="handleSearch">
+        <el-tabs :model-value="directionTab" @update:model-value="(v) => (directionTab = v == null ? '' : String(v))" @tab-change="handleSearch">
           <el-tab-pane label="全部" name="ALL" />
           <el-tab-pane label="入库" name="IN" />
           <el-tab-pane label="出库" name="OUT" />

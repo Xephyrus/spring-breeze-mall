@@ -87,7 +87,7 @@
         <el-col :span="canShowGroups ? (isComponent ? 19 : 20) : 24">
           <div class="oss-main">
             <el-checkbox-group
-              v-model="selectedOss"
+              :model-value="selectedOss" @update:model-value="(v) => (selectedOss = (Array.isArray(v) ? v : [v]).map(String))"
               @change="(val: unknown) => selectOssChange(Array.isArray(val) ? val.map(String) : [])"
             >
               <div class="oss-grid">

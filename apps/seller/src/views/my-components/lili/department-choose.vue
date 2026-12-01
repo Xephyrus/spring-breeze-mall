@@ -1,7 +1,7 @@
 <template>
   <div>
     <el-cascader
-      v-model="selectDep"
+      :model-value="selectDep" @update:model-value="(v) => (selectDep = Array.isArray(v) ? v : [])"
       :options="department"
       :props="cascaderProps"
       filterable

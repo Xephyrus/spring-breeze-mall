@@ -2,7 +2,7 @@
   <div class="search">
     <el-card shadow="never">
       <el-tabs
-        v-model="params.pageType"
+        :model-value="params.pageType" @update:model-value="(v) => (params.pageType = v == null ? '' : String(v))"
         class="page-type-tabs"
         @tab-change="(name: string | number) => handleTabChange(String(name))"
       >

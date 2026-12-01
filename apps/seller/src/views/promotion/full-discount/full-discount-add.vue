@@ -303,7 +303,7 @@
         </div>
 
         <el-form-item v-if="!isSingleReduction" label="适用范围" prop="scopeType" style="margin-top: 16px">
-          <el-radio-group v-model="form.scopeType" :disabled="fieldDisabled">
+          <el-radio-group :model-value="form.scopeType" @update:model-value="(v) => (form.scopeType = String(v ?? ''))" :disabled="fieldDisabled">
             <el-radio-button value="ALL">全品类</el-radio-button>
             <el-radio-button value="PORTION_GOODS">指定商品</el-radio-button>
           </el-radio-group>

@@ -3,7 +3,6 @@
  * 对齐 manager / buyer：指令、透传 props、装修/拖拽/编辑器自定义属性。
  */
 import { ElLoading } from "element-plus";
-import type { LooseArray, LooseValue } from "./loose";
 
 /** `data-*` / `aria-*` 允许的取值（浏览器会把它们转成字符串） */
 type AttributeValue = string | number | boolean | null | undefined;
@@ -53,7 +52,6 @@ declare module "vue" {
      * 收紧要逐处判断「是字段该放宽，还是模板该收窄」，实测需要改 100 处左右。
      * 已在 `docs/type-debt.md` 记录，按组件家族分批收敛。
      */
-    "onUpdate:modelValue"?: (...args: LooseArray) => void;
     onClick?: (e: MouseEvent) => void;
     onDblclick?: (e: MouseEvent) => void;
     onMouseenter?: (e: MouseEvent) => void;

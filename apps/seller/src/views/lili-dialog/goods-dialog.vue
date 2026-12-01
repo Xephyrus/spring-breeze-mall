@@ -64,7 +64,7 @@
             <div class="filter-row-field">
               <span class="filter-row-label">店铺分类</span>
               <el-cascader
-                v-model="filterForm.storeCategoryPath"
+                :model-value="filterForm.storeCategoryPath" @update:model-value="(v) => (filterForm.storeCategoryPath = String(v ?? ''))"
                 :options="shopCategoryList"
                 :props="shopCategoryProps"
                 placeholder="请选择店铺分类"
@@ -77,7 +77,7 @@
             <div class="filter-row-field">
               <span class="filter-row-label">平台类目</span>
               <el-cascader
-                v-model="filterForm.categoryPath"
+                :model-value="filterForm.categoryPath" @update:model-value="(v) => (filterForm.categoryPath = String(v ?? ''))"
                 :options="platformCategoryList"
                 :props="platformCategoryProps"
                 placeholder="请选择平台类目"

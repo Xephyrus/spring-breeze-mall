@@ -4,7 +4,7 @@
       <el-form inline class="goods-comparison-form">
         <div class="filter-row">
           <el-form-item label="时间类型">
-            <el-radio-group v-model="dateType" @change="onDateTypeChange">
+            <el-radio-group :model-value="dateType" @update:model-value="(v) => (dateType = String(v ?? ''))" @change="onDateTypeChange">
               <el-radio value="DAY">日</el-radio>
               <el-radio value="PERIOD">指定周期</el-radio>
             </el-radio-group>
@@ -32,7 +32,7 @@
         <div class="filter-row">
           <el-form-item label="商品分类">
             <el-cascader
-              v-model="params.categoryId"
+              :model-value="params.categoryId" @update:model-value="(v) => (params.categoryId = String(v ?? ''))"
               :options="categoryList"
               :props="categoryProps"
               clearable

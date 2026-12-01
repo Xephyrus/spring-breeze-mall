@@ -131,7 +131,7 @@
             </el-form-item>
 
             <el-form-item v-if="selected.field_type === 'CITY'" label="默认值">
-              <el-radio-group v-model="selected.city_level">
+              <el-radio-group :model-value="selected.city_level" @update:model-value="(v: string | number | boolean | undefined) => setSelectedField('city_level', v)">
                 <el-radio value="PROVINCE_CITY">省市</el-radio>
                 <el-radio value="PROVINCE_CITY_DISTRICT">省市区</el-radio>
                 <el-radio value="PROVINCE_CITY_DISTRICT_STREET">省市区街道</el-radio>
@@ -139,7 +139,7 @@
             </el-form-item>
 
             <el-form-item v-if="selected.field_type === 'TEXT'" label="内容">
-              <el-radio-group v-model="selected.content_type" class="content-type-group">
+              <el-radio-group :model-value="selected.content_type" @update:model-value="(v: string | number | boolean | undefined) => setSelectedField('content_type', v)" class="content-type-group">
                 <el-radio value="TEXT">文本</el-radio>
                 <el-radio value="MOBILE">手机号</el-radio>
                 <el-radio value="ID_CARD">身份证号</el-radio>
@@ -154,19 +154,19 @@
 
             <template v-if="['DATE', 'DATE_RANGE', 'TIME', 'TIME_RANGE'].includes(selected.field_type)">
               <el-form-item label="默认值">
-                <el-radio-group v-model="selected.default_visibility">
+                <el-radio-group :model-value="selected.default_visibility" @update:model-value="(v: string | number | boolean | undefined) => setSelectedField('default_visibility', v)">
                   <el-radio value="SHOW">显示</el-radio>
                   <el-radio value="HIDE">隐藏</el-radio>
                 </el-radio-group>
                 <div v-if="selected.default_visibility === 'SHOW'" class="sub-radios">
                   <el-radio-group
                     v-if="selected.field_type === 'DATE' || selected.field_type === 'DATE_RANGE'"
-                    v-model="selected.default_date_mode"
+                    :model-value="selected.default_date_mode" @update:model-value="(v: string | number | boolean | undefined) => setSelectedField('default_date_mode', v)"
                   >
                     <el-radio value="CURRENT_DATE">当前日期</el-radio>
                     <el-radio value="SPECIFIED_DATE">指定日期</el-radio>
                   </el-radio-group>
-                  <el-radio-group v-else v-model="selected.default_time_mode">
+                  <el-radio-group v-else :model-value="selected.default_time_mode" @update:model-value="(v: string | number | boolean | undefined) => setSelectedField('default_time_mode', v)">
                     <el-radio value="CURRENT_TIME">当前时间</el-radio>
                     <el-radio value="SPECIFIED_TIME">指定时间</el-radio>
                   </el-radio-group>
@@ -246,7 +246,7 @@
 
             <el-form-item v-if="hasRequiredSwitch(selected.field_type)" label="是否必填">
               <el-switch
-                v-model="selected.required"
+                :model-value="selected.required" @update:model-value="(v: string | number | boolean | undefined) => setSelectedRequired(v)"
                 class="required-switch"
                 inline-prompt
                 active-text="是"
@@ -334,6 +334,29 @@ const paletteIcons = {
 const selected = computed<FormField | null>(
   () => fields.value.find((item) => item.field_key === selectedKey.value) ?? null,
 );
+
+/**
+ * 写入当前字段的某个字符串属性。
+ *
+ * 模板里 `v-if="selected"` 的收窄不会带进 `@update:model-value` 的箭头函数，
+ * 所以把写操作收进这里统一判空，而不是在模板里用非空断言。
+ */
+function setSelectedField(
+  key: keyof FormField,
+  value: string | number | boolean | undefined,
+): void {
+  const field = selected.value;
+  if (!field) return;
+  (field as unknown as Record<string, unknown>)[key] =
+    value === undefined || value === null ? undefined : String(value);
+}
+
+/** `required` 是布尔开关，单独收一个 setter 避免把 Boolean 的宽载荷写进模板 */
+function setSelectedRequired(value: string | number | boolean | undefined): void {
+  const field = selected.value;
+  if (!field) return;
+  field.required = Boolean(value);
+}
 const dateRangeValue = computed<[string, string] | null>({
   get() {
     const field = selected.value;

@@ -6,7 +6,7 @@
         <span class="box-tag tag-orange">外边距</span>
         <div class="link-toggle">
           <span class="link-label">联动</span>
-          <el-switch v-model="marginLinked" size="small" />
+          <el-switch :model-value="marginLinked" @update:model-value="(v) => (marginLinked = Boolean(v))" size="small" />
         </div>
       </div>
 
@@ -46,7 +46,7 @@
           <span class="box-tag tag-green">内边距</span>
           <div class="link-toggle">
             <span class="link-label">联动</span>
-            <el-switch v-model="paddingLinked" size="small" />
+            <el-switch :model-value="paddingLinked" @update:model-value="(v) => (paddingLinked = Boolean(v))" size="small" />
           </div>
         </div>
 
@@ -91,7 +91,7 @@
         <span class="radius-title">圆角 border-radius</span>
         <div class="link-toggle">
           <span class="link-label">联动</span>
-          <el-switch v-model="radiusLinked" size="small" />
+          <el-switch :model-value="radiusLinked" @update:model-value="(v) => (radiusLinked = Boolean(v))" size="small" />
         </div>
       </div>
 

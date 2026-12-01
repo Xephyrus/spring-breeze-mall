@@ -46,7 +46,7 @@
 
           <span class="switch-label">画布视口：</span>
 
-          <el-radio-group v-model="canvasWidth" size="small">
+          <el-radio-group :model-value="canvasWidth" @update:model-value="(v) => (canvasWidth = Number(v))" size="small">
 
             <el-radio-button :label="1280">1280px</el-radio-button>
 
@@ -92,7 +92,11 @@
 
         <div class="palette-content">
 
-          <el-collapse v-model="activeCollapseGroups" class="component-collapse">
+          <el-collapse
+        :model-value="activeCollapseGroups"
+        class="component-collapse"
+        @update:model-value="(v) => (activeCollapseGroups = (Array.isArray(v) ? v : [v]).map(String))"
+      >
 
             <el-collapse-item
 

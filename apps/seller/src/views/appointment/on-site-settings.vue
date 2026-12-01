@@ -5,23 +5,23 @@
         <el-tab-pane label="上门服务流程" name="flow">
           <el-form v-loading="loading" :model="form" label-width="160px" style="max-width: 760px">
             <el-form-item label="用户预约">
-              <el-switch v-model="form.userBooking" disabled />
+              <el-switch :model-value="form.userBooking" @update:model-value="(v) => (form.userBooking = Boolean(v))" disabled />
               <span class="hint">用户预约为必要节点，不可关闭</span>
             </el-form-item>
             <el-form-item label="接单">
-              <el-switch v-model="form.acceptOrder" />
+              <el-switch :model-value="form.acceptOrder" @update:model-value="(v) => (form.acceptOrder = Boolean(v))" />
               <span class="hint">接单开启，服务人员可以抢单</span>
             </el-form-item>
             <el-form-item label="上门打卡">
-              <el-switch v-model="form.onSiteCheckin" />
+              <el-switch :model-value="form.onSiteCheckin" @update:model-value="(v) => (form.onSiteCheckin = Boolean(v))" />
               <span class="hint">上门打卡关闭之后，则无需开始服务直接进入下一环节</span>
             </el-form-item>
             <el-form-item label="服务过程留凭">
-              <el-switch v-model="form.serviceEvidence" />
+              <el-switch :model-value="form.serviceEvidence" @update:model-value="(v) => (form.serviceEvidence = Boolean(v))" />
               <span class="hint">服务过程留凭根据关联系统表单填写提交，服务过程选填可跳过，关闭则直接进入下一环节</span>
             </el-form-item>
             <el-form-item label="结束服务">
-              <el-switch v-model="form.endService" disabled />
+              <el-switch :model-value="form.endService" @update:model-value="(v) => (form.endService = Boolean(v))" disabled />
               <span class="hint">服务人员结束服务</span>
             </el-form-item>
           </el-form>
@@ -29,7 +29,7 @@
         <el-tab-pane label="服务区域" name="area" lazy>
           <el-form v-loading="loading" :model="form" label-width="140px">
             <el-form-item label="是否开启">
-              <el-switch v-model="form.serviceAreaEnabled" />
+              <el-switch :model-value="form.serviceAreaEnabled" @update:model-value="(v) => (form.serviceAreaEnabled = Boolean(v))" />
             </el-form-item>
             <el-form-item label="服务围栏">
               <service-area-fence

@@ -1,7 +1,7 @@
 <template>
   <div>
     <el-card>
-      <el-tabs v-model="searchForm.status">
+      <el-tabs :model-value="searchForm.status" @update:model-value="(v) => (searchForm.status = v == null ? '' : String(v))">
         <el-tab-pane
           v-for="(item, index) in tabs"
           :key="index"
@@ -89,7 +89,8 @@ const tabs = ref([
 interface LiveRow {
   id?: string | number;
   name?: string;
-  status?: string;
+  /** 绑在 el-tabs 上，TabPaneName = string | number */
+  status?: string | number;
   recommend?: boolean;
   [key: string]: unknown;
 }

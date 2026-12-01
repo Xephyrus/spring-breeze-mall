@@ -106,7 +106,10 @@
           <span>{{ currentOutbound?.totalQuantity }}</span>
         </el-form-item>
         <el-form-item label="审核结果" prop="pass">
-          <el-radio-group v-model="auditForm.pass">
+          <el-radio-group
+          :model-value="auditForm.pass"
+          @update:model-value="(v) => (auditForm.pass = Boolean(v))"
+        >
             <el-radio :label="true">通过（扣减库存）</el-radio>
             <el-radio :label="false">驳回</el-radio>
           </el-radio-group>

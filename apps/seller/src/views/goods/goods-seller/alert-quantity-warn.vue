@@ -17,7 +17,7 @@
           </el-form-item>
           <el-form-item label="商品分类">
             <el-cascader
-              v-model="category"
+              :model-value="category" @update:model-value="(v) => (category = Array.isArray(v) ? v : [])"
               :options="categoryList"
               placeholder="请选择商品分类"
               clearable

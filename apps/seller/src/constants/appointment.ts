@@ -81,14 +81,17 @@ export interface AppointmentSettings {
   serviceModes: string[];
   showRemainingQty: boolean;
   bookableDateMode: string;
-  bookableDays: number;
+  /** 可预约天数（数字输入允许清空，故可选） */
+  bookableDays?: number;
   bookableCustomStartDate: string;
   bookableCustomEndDate: string;
   bookableWeekdays: number[];
   advanceMode: string;
-  advanceHours: number;
+  /** 提前预约小时数（数字输入允许清空，故可选） */
+  advanceHours?: number;
   cancelMode: string;
-  cancelAheadHours: number;
+  /** 取消需提前小时数（数字输入允许清空，故可选） */
+  cancelAheadHours?: number;
   formSubmitMode: string;
   systemFormId: string | number | null;
 }
@@ -123,7 +126,8 @@ export interface AppointmentSlot {
 
 export interface SlotDivision {
   slotDivisionMode: string;
-  serviceDurationMinutes: number;
+  /** 服务时长（分钟）；数字输入允许清空 */
+  serviceDurationMinutes?: number;
   autoStartTime: string;
   autoEndTime: string;
   confirmedSlots: AppointmentSlot[];

@@ -124,7 +124,7 @@
         <div class="ctrl-row" v-if="res.options.indicatorStyle !== 'none'">
           <div class="ctrl-label">色调</div>
           <div class="ctrl-body">
-            <el-radio-group v-model="res.options.indicatorColorMode">
+            <el-radio-group :model-value="res.options.indicatorColorMode" @update:model-value="(v) => (res.options.indicatorColorMode = String(v ?? ''))">
               <el-radio value="theme">跟随主题风格</el-radio>
               <el-radio value="custom">自定义</el-radio>
             </el-radio-group>

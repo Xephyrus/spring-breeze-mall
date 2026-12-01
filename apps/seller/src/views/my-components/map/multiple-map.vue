@@ -1,6 +1,6 @@
 <template>
   <el-dialog v-model="enableMap" width="800px" :show-close="true" destroy-on-close>
-    <el-radio-group v-model="mapDefault" @change="(val: string | number | boolean | undefined) => changeMap(String(val ?? 'select'))">
+    <el-radio-group :model-value="mapDefault" @update:model-value="(v) => (mapDefault = String(v ?? ''))" @change="(val: string | number | boolean | undefined) => changeMap(String(val ?? 'select'))">
       <el-radio-button value="select">级联选择</el-radio-button>
       <el-radio-button v-if="aMapSwitch" value="map">高德地图</el-radio-button>
     </el-radio-group>

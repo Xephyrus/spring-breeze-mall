@@ -273,7 +273,7 @@
             <!-- 规格模式切换栏（对齐单/多规格设置） -->
             <div class="spec-mode-switch-bar">
               <el-checkbox
-                v-model="isMultiSpec"
+                :model-value="isMultiSpec" @update:model-value="(v) => (isMultiSpec = Boolean(v))"
                 size="large"
                 @change="(val: string | number | boolean) => handleMultiSpecChange(Boolean(val))"
               >
@@ -419,7 +419,7 @@
 
                     <!-- 首个规格项可开启规格图片 -->
                     <div v-if="$index === 0" class="spec-image-checkbox">
-                      <el-checkbox v-model="openImage" @change="changeSkuOpenImage">
+                      <el-checkbox :model-value="openImage" @update:model-value="(v) => (openImage = Boolean(v))" @change="changeSkuOpenImage">
                         添加规格图片
                       </el-checkbox>
                     </div>
@@ -547,7 +547,7 @@
             <div class="goods-section-bd">
           <div class="form-item-view">
             <el-form-item class="form-item-view-el" label="上下架" prop="release">
-              <el-radio-group v-model="baseInfoForm.release">
+              <el-radio-group :model-value="baseInfoForm.release" @update:model-value="(v) => (baseInfoForm.release = Number(v))">
                 <el-radio-button :value="1">上架</el-radio-button>
                 <el-radio-button :value="0">下架</el-radio-button>
                 <el-radio-button :value="2">定时上架</el-radio-button>

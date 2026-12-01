@@ -48,7 +48,7 @@
         </el-form-item>
         <el-form-item label="虚拟成团" prop="fictitious">
           <div class="form-field-block">
-            <el-radio-group v-model="form.fictitious">
+            <el-radio-group :model-value="form.fictitious" @update:model-value="(v) => (form.fictitious = Number(v))">
               <el-radio-button :value="1">开启</el-radio-button>
               <el-radio-button :value="0">关闭</el-radio-button>
             </el-radio-group>

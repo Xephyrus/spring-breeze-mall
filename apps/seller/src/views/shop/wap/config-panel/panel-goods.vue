@@ -51,9 +51,9 @@
         <div class="ctrl-row">
           <div class="ctrl-label">展示信息</div>
           <div class="ctrl-body">
-            <el-checkbox v-model="firstItem.showName">商品名称</el-checkbox>
-            <el-checkbox v-model="firstItem.showPrice">商品价格</el-checkbox>
-            <el-checkbox v-model="firstItem.showSales">已售数量</el-checkbox>
+            <el-checkbox :model-value="firstItem.showName" @update:model-value="(v) => (firstItem.showName = Boolean(v))">商品名称</el-checkbox>
+            <el-checkbox :model-value="firstItem.showPrice" @update:model-value="(v) => (firstItem.showPrice = Boolean(v))">商品价格</el-checkbox>
+            <el-checkbox :model-value="firstItem.showSales" @update:model-value="(v) => (firstItem.showSales = Boolean(v))">已售数量</el-checkbox>
           </div>
         </div>
       </div>
@@ -133,7 +133,7 @@
         <div class="ctrl-row">
           <div class="ctrl-label">选择方式</div>
           <div class="ctrl-body">
-            <el-radio-group v-model="firstItem.dataMode">
+            <el-radio-group :model-value="firstItem.dataMode" @update:model-value="(v) => (firstItem.dataMode = String(v ?? ''))">
               <el-radio value="category">店铺分类</el-radio>
               <el-radio value="goods">指定商品</el-radio>
               <el-radio value="brand">商品品牌</el-radio>
@@ -146,7 +146,7 @@
             <div class="ctrl-label">店铺分类</div>
             <div class="ctrl-body">
               <el-cascader
-                v-model="firstItem.categoryId"
+                :model-value="firstItem.categoryId" @update:model-value="(v) => (firstItem.categoryId = String(v ?? ''))"
                 :options="categoryTree"
                 :props="cascaderProps"
                 placeholder="全部店铺分类"
