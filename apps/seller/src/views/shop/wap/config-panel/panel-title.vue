@@ -148,11 +148,69 @@
 </template>
 
 <script lang="ts">
-import type { LooseValue } from "@/types/loose";
+import type { LiliDialogInstance, OssManageInstance } from "@/types/components";
+import { defineComponent, type PropType } from "vue";
 import ColorField from "../controls/color-field.vue";
 import SliderField from "../controls/slider-field.vue";
 import ossManage from "@/views/sys/oss-manage/oss-manage.vue";
 import ways from "@/constants/link-categories";
+
+/** 链接对象（lili-dialog 回传，字段随后端契约变化） */
+interface WapLink {
+  ___type?: string;
+  name?: string;
+  goodsName?: string;
+  memberName?: string;
+  title?: string;
+  selected?: unknown;
+  intro?: string;
+  mobileIntro?: string;
+  [key: string]: unknown;
+}
+
+/**
+ * 标题项。
+ *
+ * 除前 5 个外都是「created 之后补齐」的字段：新建组件时只写
+ * { title, title1, color, color1, bk_color, textAlign }，
+ * 其余由 created 里的 if (xxx === undefined) 逐个补默认值 —— 所以标成可选才是真实契约。
+ */
+interface TitleItem {
+  title: string;
+  title1: string;
+  color: string;
+  color1: string;
+  bk_color: string;
+  textAlign?: string;
+  moreText?: string;
+  moreUrl?: WapLink | "";
+  showMore?: boolean;
+  /** 背景类型：color / image */
+  bgType?: string;
+  bgImage?: string;
+  fontSize?: number;
+  subFontSize?: number;
+  moreFontSize?: number;
+  moreColor?: string;
+  textStyle?: string;
+}
+
+/** 面板 options（样式 + 列表） */
+interface TitleOptions {
+  paddingTop: number;
+  paddingBottom: number;
+  paddingX: number;
+  pageGap: number;
+  radiusTop: number;
+  radiusBottom: number;
+  list: TitleItem[];
+}
+
+/** 装饰器注入的数据对象 */
+interface TitleRes {
+  options: TitleOptions;
+  [key: string]: unknown;
+}
 
 const DEFAULTS = {
   paddingTop: 10,
@@ -166,12 +224,13 @@ const DEFAULTS = {
   moreColor: "#282828",
 };
 
-export default {
+export default defineComponent({
   name: "PanelTitle",
   hideDecorateTitle: true,
   components: { ColorField, SliderField, ossManage },
   props: {
-    res: { type: Object, required: true },
+    /** 装修数据（options 由装饰器注入并原地修改） */
+    res: { type: Object as PropType<TitleRes>, required: true },
   },
   data() {
     return {
@@ -218,43 +277,44 @@ export default {
     if (!item.moreColor) item.moreColor = "#282828";
   },
   methods: {
-    linkText(url) {
+    linkText(url: WapLink | ""): string {
+      // 未选链接时传进来的是空串：此时没有可展示的类型/名称
+      if (!url) return "未选择";
       const way = ways.find((e) => e.name === url.___type);
       const typeTitle = way ? way.title : "发现";
-      const name =
-        url.name || url.goodsName || url.memberName || url.title || "";
+      const name = url.name || url.goodsName || url.memberName || url.title || "";
       return name ? `${typeTitle} - ${name}` : typeTitle;
     },
     pickImage() {
       this.picModelFlag = true;
       this.$nextTick(() => {
-        const oss = (this.$refs as LooseValue).ossManage;
+        const oss = this.$refs.ossManage as unknown as OssManageInstance | undefined;
         if (!oss) return;
         oss.selectImage = true;
         oss.fileType = "pic";
         oss.changeFileType();
       });
     },
-    callbackSelected(val) {
+    callbackSelected(val: { url?: string } | null): void {
       this.picModelFlag = false;
       if (val && val.url) {
         this.item.bgImage = val.url;
       }
     },
     pickLink() {
-      const dialog = (this.$refs as LooseValue).liliDialog;
+      const dialog = this.$refs.liliDialog as unknown as LiliDialogInstance;
       dialog.clearGoodsSelected();
       dialog.goodsFlag = false;
       dialog.flag = true;
     },
-    selectedLink(val) {
+    selectedLink(val: WapLink): void {
       delete val.selected;
       delete val.intro;
       delete val.mobileIntro;
       this.item.moreUrl = val;
     },
   },
-};
+});
 </script>
 
 <style scoped lang="scss">

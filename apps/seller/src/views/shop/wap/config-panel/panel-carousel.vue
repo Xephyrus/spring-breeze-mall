@@ -184,13 +184,64 @@
 </template>
 
 <script lang="ts">
-import type { LooseValue } from "@/types/loose";
 import { Top, Bottom, Delete } from "@element-plus/icons-vue";
 import ColorField from "../controls/color-field.vue";
 import GradientField from "../controls/gradient-field.vue";
 import SliderField from "../controls/slider-field.vue";
 import ossManage from "@/views/sys/oss-manage/oss-manage.vue";
 import ways from "@/constants/link-categories";
+import type { LiliDialogInstance, OssManageInstance } from "@/types/components";
+import { defineComponent, type PropType } from "vue";
+
+/** 轮播图链接（lili-dialog 回传的对象，字段随后端契约变化） */
+interface CarouselLink {
+  ___type?: string;
+  name?: string;
+  goodsName?: string;
+  memberName?: string;
+  title?: string;
+  selected?: unknown;
+  intro?: string;
+  mobileIntro?: string;
+  [key: string]: unknown;
+}
+
+/** 轮播项 */
+interface CarouselItem {
+  /** 图片地址 */
+  img: string;
+  /** 跳转链接：未选时为空串，选中后是链接对象 */
+  url: CarouselLink | "";
+  link: string;
+  /** 图片尺寸文案，形如 750*350 */
+  size: string;
+  /** 跳转类型 */
+  model: string;
+}
+
+/** 面板读写的 options（样式 + 列表） */
+interface CarouselOptions {
+  swiperStyle: string;
+  indicatorStyle: string;
+  indicatorPosition: string;
+  indicatorColorMode: string;
+  indicatorColor: string;
+  bgColor1: string;
+  bgColor2: string;
+  paddingTop: number;
+  paddingBottom: number;
+  paddingX: number;
+  pageGap: number;
+  borderRadius: number;
+  imgRadius: number;
+  list: CarouselItem[];
+}
+
+/** 装饰器注入的数据对象 */
+interface CarouselRes {
+  options: CarouselOptions;
+  [key: string]: unknown;
+}
 
 const DEFAULTS = {
   swiperStyle: "full",
@@ -208,12 +259,13 @@ const DEFAULTS = {
   imgRadius: 7,
 };
 
-export default {
+export default defineComponent({
   name: "PanelCarousel",
   hideDecorateTitle: true,
   components: { ColorField, GradientField, SliderField, ossManage, Top, Bottom, Delete },
   props: {
-    res: { type: Object, required: true },
+    /** 装修数据（options 由装饰器注入并原地修改） */
+    res: { type: Object as PropType<CarouselRes>, required: true },
   },
   data() {
     return {
@@ -238,7 +290,7 @@ export default {
         { value: "right", title: "居右" },
       ],
       picModelFlag: false,
-      currentItem: null as LooseValue,
+      currentItem: null as CarouselItem | null,
     };
   },
   created() {
@@ -248,54 +300,54 @@ export default {
     }
   },
   methods: {
-    linkText(url) {
+    linkText(url: CarouselLink) {
       const way = ways.find((e) => e.name === url.___type);
       const typeTitle = way ? way.title : "发现";
       const name =
         url.name || url.goodsName || url.memberName || url.title || "";
       return name ? `${typeTitle} - ${name}` : typeTitle;
     },
-    pickImage(item) {
+    pickImage(item: CarouselItem) {
       this.currentItem = item;
       this.picModelFlag = true;
       this.$nextTick(() => {
-        const oss = (this.$refs as LooseValue).ossManage;
+        const oss = this.$refs.ossManage as unknown as OssManageInstance | undefined;
         if (!oss) return;
         oss.selectImage = true;
         oss.fileType = "pic";
         oss.changeFileType();
       });
     },
-    callbackSelected(val) {
+    callbackSelected(val: { url?: string } | null): void {
       this.picModelFlag = false;
-      if (val && val.url && this.currentItem) {
+      if (val?.url && this.currentItem) {
         this.currentItem.img = val.url;
       }
     },
-    pickLink(item) {
+    pickLink(item: CarouselItem) {
       this.currentItem = item;
-      const dialog = (this.$refs as LooseValue).liliDialog;
+      const dialog = this.$refs.liliDialog as unknown as LiliDialogInstance;
       dialog.clearGoodsSelected();
       dialog.goodsFlag = false;
       dialog.flag = true;
     },
-    selectedLink(val) {
+    selectedLink(val: CarouselLink) {
       if (!this.currentItem) return;
       delete val.selected;
       delete val.intro;
       delete val.mobileIntro;
       this.currentItem.url = val;
     },
-    moveItem(index, dir) {
+    moveItem(index: number, dir: number): void {
       const list = this.res.options.list;
       const target = index + dir;
       if (target < 0 || target >= list.length) return;
       list.splice(target, 1, ...list.splice(index, 1, list[target]));
     },
-    removeItem(index) {
+    removeItem(index: number): void {
       this.res.options.list.splice(index, 1);
     },
-    addItem() {
+    addItem(): void {
       this.res.options.list.push({
         img: "",
         url: "",
@@ -305,7 +357,7 @@ export default {
       });
     },
   },
-};
+});
 </script>
 
 <style scoped lang="scss">

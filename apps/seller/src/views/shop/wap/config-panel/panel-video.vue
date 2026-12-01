@@ -105,11 +105,42 @@
 </template>
 
 <script lang="ts">
-import type { LooseValue } from "@/types/loose";
+import type { OssManageInstance } from "@/types/components";
+import { defineComponent, type PropType } from "vue";
 import GradientField from "../controls/gradient-field.vue";
 import SliderField from "../controls/slider-field.vue";
 import ossManage from "@/views/sys/oss-manage/oss-manage.vue";
 
+/** 视频项 */
+interface VideoItem {
+  /** 视频地址 */
+  videoUrl: string;
+  /** 封面图 */
+  poster: string;
+  /** 是否自动播放 */
+  autoplay?: boolean;
+  /** 画面比例，形如 16:9 */
+  aspectRatio?: string;
+}
+
+/** 面板 options（样式 + 列表） */
+interface VideoOptions {
+  bgColor1: string;
+  bgColor2: string;
+  borderRadius: number;
+  imgRadius: number;
+  paddingTop: number;
+  paddingBottom: number;
+  paddingX: number;
+  pageGap: number;
+  list: VideoItem[];
+}
+
+/** 装饰器注入的数据对象 */
+interface VideoRes {
+  options: VideoOptions;
+  [key: string]: unknown;
+}
 const DEFAULTS = {
   bgColor1: "#FFFFFF",
   bgColor2: "#FFFFFF",
@@ -121,12 +152,13 @@ const DEFAULTS = {
   imgRadius: 0,
 };
 
-export default {
+export default defineComponent({
   name: "PanelVideo",
   hideDecorateTitle: true,
   components: { GradientField, SliderField, ossManage },
   props: {
-    res: { type: Object, required: true },
+    /** 装修数据（options 由装饰器注入并原地修改） */
+    res: { type: Object as PropType<VideoRes>, required: true },
   },
   data() {
     return {
@@ -159,7 +191,7 @@ export default {
       this.currentField = field;
       this.picModelFlag = true;
       this.$nextTick(() => {
-        const oss = (this.$refs as LooseValue).ossManage;
+        const oss = this.$refs.ossManage as unknown as OssManageInstance | undefined;
         if (!oss) return;
         oss.selectImage = true;
         oss.fileType = field === "videoUrl" ? "video" : "pic";
@@ -173,7 +205,7 @@ export default {
       }
     },
   },
-};
+});
 </script>
 
 <style scoped lang="scss">

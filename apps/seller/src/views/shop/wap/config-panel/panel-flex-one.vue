@@ -97,13 +97,42 @@
 </template>
 
 <script lang="ts">
-import type { LooseValue } from "@/types/loose";
+import type { HotzoneInstance, OssManageInstance } from "@/types/components";
+import { defineComponent, type PropType } from "vue";
 import ColorField from "../controls/color-field.vue";
 import SliderField from "../controls/slider-field.vue";
 import hotzone from "@/views/shop/hotzone";
 import ossManage from "@/views/sys/oss-manage/oss-manage.vue";
 import { ElMessage } from "element-plus";
 
+/** 弹性布局项（图片 + 热区） */
+interface FlexOneItem {
+  img: string;
+  url: unknown;
+  link: string;
+  size: string;
+  model: string;
+  /** 热区数据（百分比坐标数组），由热区编辑器回写 */
+  zoneInfo?: unknown[];
+}
+
+/** 面板 options */
+interface FlexOneOptions {
+  bgColor: string;
+  borderRadius: number;
+  imgRadius: number;
+  paddingTop: number;
+  paddingBottom: number;
+  paddingX: number;
+  pageGap: number;
+  list: FlexOneItem[];
+}
+
+/** 装饰器注入的数据对象 */
+interface FlexOneRes {
+  options: FlexOneOptions;
+  [key: string]: unknown;
+}
 const DEFAULTS = {
   bgColor: "#FFFFFF",
   paddingTop: 10,
@@ -114,12 +143,13 @@ const DEFAULTS = {
   imgRadius: 0,
 };
 
-export default {
+export default defineComponent({
   name: "PanelFlexOne",
   hideDecorateTitle: true,
   components: { ColorField, SliderField, hotzone, ossManage },
   props: {
-    res: { type: Object, required: true },
+    /** 装修数据（options 由装饰器注入并原地修改） */
+    res: { type: Object as PropType<FlexOneRes>, required: true },
   },
   data() {
     return {
@@ -149,7 +179,7 @@ export default {
     pickImage() {
       this.picModelFlag = true;
       this.$nextTick(() => {
-        const oss = (this.$refs as LooseValue).ossManage;
+        const oss = this.$refs.ossManage as unknown as OssManageInstance | undefined;
         if (!oss) return;
         oss.selectImage = true;
         oss.fileType = "pic";
@@ -167,13 +197,14 @@ export default {
         ElMessage.warning("请先选择照片");
         return;
       }
-      (this.$refs as LooseValue).hotzone.open(this.item);
+      const hotzone = this.$refs.hotzone as unknown as HotzoneInstance | undefined;
+      hotzone?.open(this.item);
     },
     changeZone(zoneInfo) {
       this.item.zoneInfo = zoneInfo;
     },
   },
-};
+});
 </script>
 
 <style scoped lang="scss">

@@ -151,13 +151,62 @@
 </template>
 
 <script lang="ts">
-import type { LooseValue } from "@/types/loose";
+import type { LiliDialogInstance, OssManageInstance } from "@/types/components";
+import { defineComponent, type PropType } from "vue";
 import { Top, Bottom, Delete } from "@element-plus/icons-vue";
 import ColorField from "../controls/color-field.vue";
 import GradientField from "../controls/gradient-field.vue";
 import SliderField from "../controls/slider-field.vue";
 import ossManage from "@/views/sys/oss-manage/oss-manage.vue";
 import ways from "@/constants/link-categories";
+
+/** 链接对象（lili-dialog 回传，字段随后端契约变化） */
+interface WapLink {
+  ___type?: string;
+  name?: string;
+  goodsName?: string;
+  memberName?: string;
+  title?: string;
+  selected?: unknown;
+  intro?: string;
+  mobileIntro?: string;
+  [key: string]: unknown;
+}
+
+/** 一条公告（标题 + 链接） */
+interface NoticeLine {
+  context: string;
+  url: WapLink | "";
+}
+
+/** 公告项（一个公告组件里可以有多条） */
+interface NoticeItem {
+  img: string;
+  /** 公告行列表 */
+  title: NoticeLine[];
+  color: string;
+  direction: string;
+  /** 文字对齐：新建组件时不在默认项里，由面板后续写入 */
+  textAlign?: string;
+}
+
+/** 面板 options（样式 + 列表） */
+interface NoticeOptions {
+  bgColor1: string;
+  bgColor2: string;
+  borderRadius: number;
+  paddingTop: number;
+  paddingBottom: number;
+  paddingX: number;
+  pageGap: number;
+  list: NoticeItem[];
+}
+
+/** 装饰器注入的数据对象 */
+interface NoticeRes {
+  options: NoticeOptions;
+  [key: string]: unknown;
+}
 
 const DEFAULTS = {
   bgColor1: "#FFFFFF",
@@ -170,12 +219,13 @@ const DEFAULTS = {
   itemColor: "#333333",
 };
 
-export default {
+export default defineComponent({
   name: "PanelNotice",
   hideDecorateTitle: true,
   components: { ColorField, GradientField, SliderField, ossManage, Top, Bottom, Delete },
   props: {
-    res: { type: Object, required: true },
+    /** 装修数据（options 由装饰器注入并原地修改） */
+    res: { type: Object as PropType<NoticeRes>, required: true },
   },
   data() {
     return {
@@ -191,7 +241,7 @@ export default {
         { value: "right", title: "居右" },
       ],
       picModelFlag: false,
-      currentItem: null as LooseValue,
+      currentItem: null as NoticeLine | null,
     };
   },
   computed: {
@@ -210,7 +260,7 @@ export default {
     }
   },
   methods: {
-    linkText(url) {
+    linkText(url: WapLink) {
       const way = ways.find((e) => e.name === url.___type);
       const typeTitle = way ? way.title : "发现";
       const name =
@@ -220,47 +270,47 @@ export default {
     pickImage() {
       this.picModelFlag = true;
       this.$nextTick(() => {
-        const oss = (this.$refs as LooseValue).ossManage;
+        const oss = this.$refs.ossManage as unknown as OssManageInstance | undefined;
         if (!oss) return;
         oss.selectImage = true;
         oss.fileType = "pic";
         oss.changeFileType();
       });
     },
-    callbackSelected(val) {
+    callbackSelected(val: { url?: string } | null): void {
       this.picModelFlag = false;
       if (val && val.url) {
         this.item.img = val.url;
       }
     },
-    pickLink(notice) {
+    pickLink(notice: NoticeLine): void {
       this.currentItem = notice;
-      const dialog = (this.$refs as LooseValue).liliDialog;
+      const dialog = this.$refs.liliDialog as unknown as LiliDialogInstance;
       dialog.clearGoodsSelected();
       dialog.goodsFlag = false;
       dialog.flag = true;
     },
-    selectedLink(val) {
+    selectedLink(val: WapLink): void {
       if (!this.currentItem) return;
       delete val.selected;
       delete val.intro;
       delete val.mobileIntro;
       this.currentItem.url = val;
     },
-    moveItem(index, dir) {
+    moveItem(index: number, dir: number): void {
       const list = this.item.title;
       const target = index + dir;
       if (target < 0 || target >= list.length) return;
       list.splice(target, 1, ...list.splice(index, 1, list[target]));
     },
-    removeItem(index) {
+    removeItem(index: number): void {
       this.item.title.splice(index, 1);
     },
     addItem() {
       this.item.title.push({ context: "", url: "" });
     },
   },
-};
+});
 </script>
 
 <style scoped lang="scss">

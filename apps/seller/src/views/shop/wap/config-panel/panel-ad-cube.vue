@@ -101,13 +101,58 @@
 </template>
 
 <script lang="ts">
-import type { LooseValue } from "@/types/loose";
+import type { LiliDialogInstance, OssManageInstance } from "@/types/components";
+import type { WapModelItem } from "@/types/decorate";
+import { defineComponent, type PropType } from "vue";
 import ossManage from "@/views/sys/oss-manage/oss-manage.vue";
 import ways from "@/constants/link-categories";
 import { modelData } from "@/constants/decorate-wap";
 // import ColorField from "../controls/color-field.vue";
 import GradientField from "../controls/gradient-field.vue";
 import SliderField from "../controls/slider-field.vue";
+
+/** 链接对象（lili-dialog 回传，字段随后端契约变化） */
+interface WapLink {
+  ___type?: string;
+  name?: string;
+  goodsName?: string;
+  memberName?: string;
+  title?: string;
+  selected?: unknown;
+  intro?: string;
+  mobileIntro?: string;
+  [key: string]: unknown;
+}
+
+/** 广告魔方项 */
+interface AdCubeItem {
+  img: string;
+  size: string;
+  title: string;
+  url: WapLink | "";
+}
+
+/** 面板 options（样式 + 列表） */
+interface AdCubeOptions {
+  bgColor1: string;
+  bgColor2: string;
+  borderRadius: number;
+  contentGap: number;
+  imgRadius: number;
+  paddingTop: number;
+  paddingBottom: number;
+  paddingX: number;
+  pageGap: number;
+  list: AdCubeItem[];
+}
+
+/** 装饰器注入的数据对象 */
+interface AdCubeRes {
+  options: AdCubeOptions;
+  /** 当前抽屉对应的组件类型（与 styleList 里的 type 比对） */
+  type?: string;
+  [key: string]: unknown;
+}
 
 const DEFAULTS = {
   bgColor1: "#FFFFFF",
@@ -121,12 +166,13 @@ const DEFAULTS = {
   imgRadius: 0,
 };
 
-export default {
+export default defineComponent({
   name: "PanelAdCube",
   hideDecorateTitle: true,
   components: { ossManage, GradientField, SliderField },
   props: {
-    res: { type: Object, required: true },
+    /** 装修数据（options 由装饰器注入并原地修改） */
+    res: { type: Object as PropType<AdCubeRes>, required: true },
   },
   data() {
     return {
@@ -137,7 +183,7 @@ export default {
         { key: "style", title: "样式" },
       ],
       picModelFlag: false,
-      currentItem: null as LooseValue,
+      currentItem: null as AdCubeItem | null,
     };
   },
   computed: {
@@ -150,42 +196,42 @@ export default {
     this.res.options = Object.assign({}, DEFAULTS, this.res.options);
   },
   methods: {
-    linkText(url) {
+    linkText(url: WapLink) {
       const way = ways.find((e) => e.name === url.___type);
       const typeTitle = way ? way.title : "发现";
       const name =
         url.name || url.goodsName || url.memberName || url.title || "";
       return name ? `${typeTitle} - ${name}` : typeTitle;
     },
-    changeStyle(style) {
+    changeStyle(style: WapModelItem): void {
       if (style.type === this.res.type) return;
       this.$emit("handleDrawer", style);
     },
-    pickImage(item) {
+    pickImage(item: AdCubeItem): void {
       this.currentItem = item;
       this.picModelFlag = true;
       this.$nextTick(() => {
-        const oss = (this.$refs as LooseValue).ossManage;
+        const oss = this.$refs.ossManage as unknown as OssManageInstance | undefined;
         if (!oss) return;
         oss.selectImage = true;
         oss.fileType = "pic";
         oss.changeFileType();
       });
     },
-    callbackSelected(val) {
+    callbackSelected(val: { url?: string } | null): void {
       this.picModelFlag = false;
       if (val && val.url && this.currentItem) {
         this.currentItem.img = val.url;
       }
     },
-    pickLink(item) {
+    pickLink(item: AdCubeItem): void {
       this.currentItem = item;
-      const dialog = (this.$refs as LooseValue).liliDialog;
+      const dialog = this.$refs.liliDialog as unknown as LiliDialogInstance;
       dialog.clearGoodsSelected();
       dialog.goodsFlag = false;
       dialog.flag = true;
     },
-    selectedLink(val) {
+    selectedLink(val: WapLink): void {
       if (!this.currentItem) return;
       delete val.selected;
       delete val.intro;
@@ -193,7 +239,7 @@ export default {
       this.currentItem.url = val;
     },
   },
-};
+});
 </script>
 
 <style scoped lang="scss">

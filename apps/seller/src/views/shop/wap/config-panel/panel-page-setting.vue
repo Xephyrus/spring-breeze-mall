@@ -79,12 +79,33 @@
 </template>
 
 <script lang="ts">
-import type { LooseValue } from "@/types/loose";
+import type { OssManageInstance } from "@/types/components";
+import { defineComponent, type PropType } from "vue";
 import ColorField from "../controls/color-field.vue";
 import SegmentField from "../controls/segment-field.vue";
 import ossManage from "@/views/sys/oss-manage/oss-manage.vue";
 import { Close } from "@element-plus/icons-vue";
 
+/** 页面设置：模板直接读写 res 上的这些字段 */
+interface PageSettingRes {
+  /** 模板名称 */
+  name: string;
+  /** 页面标题 */
+  title: string;
+  /** 背景设置：color / image */
+  bgType: string;
+  /** 背景色 */
+  bgColor: string;
+  /** 背景填充方式 */
+  bgFill: string;
+  /** 背景图 */
+  bgImage: string;
+  /** 顶部颜色 */
+  topColor: string;
+  /** 标题颜色 */
+  titleColor: string;
+  [key: string]: unknown;
+}
 const DEFAULTS = {
   name: "",
   title: "",
@@ -96,11 +117,12 @@ const DEFAULTS = {
   titleColor: "black",
 };
 
-export default {
+export default defineComponent({
   name: "PanelPageSetting",
   components: { ColorField, SegmentField, ossManage, Close },
   props: {
-    res: { type: Object, required: true },
+    /** 装修数据（options 由装饰器注入并原地修改） */
+    res: { type: Object as PropType<PageSettingRes>, required: true },
   },
   data() {
     return {
@@ -137,7 +159,7 @@ export default {
     pickImage() {
       this.picModelFlag = true;
       this.$nextTick(() => {
-        const oss = (this.$refs as LooseValue).ossManage;
+        const oss = this.$refs.ossManage as unknown as OssManageInstance | undefined;
         if (!oss) return;
         oss.selectImage = true;
         oss.fileType = "pic";
@@ -154,7 +176,7 @@ export default {
       this.res.bgImage = "";
     },
   },
-};
+});
 </script>
 
 <style scoped lang="scss">
