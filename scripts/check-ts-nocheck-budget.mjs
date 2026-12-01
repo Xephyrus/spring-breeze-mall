@@ -17,7 +17,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 
 /** 允许存在的 @ts-nocheck 上限（只减不增） */
-const BASELINE = 6
+const BASELINE = 4
 const ROOT = 'apps/seller/src'
 
 /** 自动生成的声明文件，其 @ts-nocheck 由工具写入，不计入债务 */

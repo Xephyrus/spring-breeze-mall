@@ -389,7 +389,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { computed, onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import {
@@ -407,11 +406,86 @@ defineOptions({ name: "add-full-discount" });
 const route = useRoute();
 const router = useRouter();
 
-const id = ref(route.query.id);
-const copyId = ref(route.query.copyId);
+/** 路由 query 统一成字符串 */
+function queryValue(raw: unknown): string {
+  return Array.isArray(raw) ? String(raw[0] ?? "") : String(raw ?? "");
+}
+
+const id = ref(queryValue(route.query.id));
+const copyId = ref(queryValue(route.query.copyId));
 const initialActivityType = String(route.query.activityType || "FULL_MINUS");
 
-function createEmptyTier(activityType) {
+/** 阶梯规则（不同活动类型的门槛字段不同，全部可选） */
+interface DiscountTier {
+  fullMinus?: number;
+  fullNum?: number;
+  fullMoney?: number;
+  fullRate?: number;
+  giftItems?: GiftItem[];
+  [key: string]: unknown;
+}
+
+/** 赠品项 */
+interface GiftItem {
+  skuId?: string | number;
+  goodsId?: string | number;
+  goodsName?: string;
+  thumbnail?: string;
+  simpleSpecs?: string;
+  goodsType?: string;
+  price?: number | string;
+  quantity?: number;
+  num?: number;
+  [key: string]: unknown;
+}
+
+/** 参与活动的商品 */
+interface DiscountGoods {
+  id?: string | number;
+  skuId?: string | number;
+  goodsId?: string | number;
+  goodsName?: string;
+  thumbnail?: string;
+  simpleSpecs?: string;
+  goodsType?: string;
+  price?: number | string;
+  quantity?: number;
+  num?: number;
+  [key: string]: unknown;
+}
+
+/** 满减活动表单 */
+interface DiscountForm {
+  id?: string | number;
+  activityType: string;
+  scopeType: string;
+  promotionName?: string;
+  promotionStatus: string;
+  description: string;
+  promotionGoodsList: DiscountGoods[];
+  ruleList: DiscountTier[];
+  rangeTime?: [Date, Date] | null;
+  startTime?: string;
+  endTime?: string;
+  createTime?: string;
+  updateTime?: string;
+  [key: string]: unknown;
+}
+
+/** liliDialog 组件实例 */
+interface LiliDialogInstance {
+  goodsData: unknown[];
+  open: (type: string) => void;
+}
+
+/** Element Plus 表单实例 */
+interface FormInstanceLike {
+  validate: (callback: (valid: boolean) => void) => void;
+  clearValidate?: () => void;
+  resetFields?: () => void;
+}
+
+function createEmptyTier(activityType: string): DiscountTier {
   if (activityType === "SINGLE_REDUCTION") return { fullMinus: 10 };
   if (activityType === "FULL_COUNT_MINUS") return { fullNum: 2, fullMinus: 10 };
   if (activityType === "FULL_RATE") {
@@ -426,7 +500,7 @@ function createEmptyTier(activityType) {
   return { fullMoney: 100, fullMinus: 10 };
 }
 
-const form = ref({
+const form = ref<DiscountForm>({
   activityType: initialActivityType,
   scopeType: initialActivityType === "SINGLE_REDUCTION" ? "PORTION_GOODS" : "ALL",
   promotionGoodsList: [],
@@ -436,8 +510,8 @@ const form = ref({
 });
 
 const submitLoading = ref(false);
-const selectedGoods = ref([]);
-const pickerTargetTierIndex = ref(null);
+const selectedGoods = ref<DiscountGoods[]>([]);
+const pickerTargetTierIndex = ref<number | null>(null);
 
 const formRule = {
   promotionName: [{ required: true, message: "活动名称不能为空" }],
@@ -445,13 +519,13 @@ const formRule = {
 };
 
 const options = {
-  disabledDate(date) {
-    return date && date.valueOf() < Date.now() - 86400000;
+  disabledDate(date?: Date): boolean {
+    return Boolean(date && date.valueOf() < Date.now() - 86400000);
   },
 };
 
-const formRef = ref(null);
-const liliDialogRef = ref(null);
+const formRef = ref<FormInstanceLike | null>(null);
+const liliDialogRef = ref<LiliDialogInstance | null>(null);
 
 const fieldDisabled = computed(() => {
   return !!id.value && form.value.promotionStatus !== "NEW";
@@ -506,25 +580,27 @@ function addTier() {
   }
 }
 
-function removeTier(index) {
+function removeTier(index: number): void {
   if (form.value.ruleList.length <= 1) return;
   form.value.ruleList.splice(index, 1);
 }
 
-function openGiftSkuPicker(tierIdx) {
+function openGiftSkuPicker(tierIdx: number): void {
+  const dialog = liliDialogRef.value;
+  if (!dialog) return;
   pickerTargetTierIndex.value = tierIdx;
   const tier = form.value.ruleList[tierIdx];
-  const currentGifts = ((tier && tier.giftItems) || [])
-    .filter((g) => g && g.skuId)
+  const currentGifts = (tier?.giftItems ?? [])
+    .filter((g) => g?.skuId)
     .map((g) => ({
       ...g,
       id: g.skuId,
     }));
-  liliDialogRef.value.goodsData = JSON.parse(JSON.stringify(currentGifts));
-  liliDialogRef.value.open("goods");
+  dialog.goodsData = JSON.parse(JSON.stringify(currentGifts));
+  dialog.open("goods");
 }
 
-function removeGiftFromTier(tier, index) {
+function removeGiftFromTier(tier: DiscountTier, index: number): void {
   if (!tier.giftItems) return;
   tier.giftItems.splice(index, 1);
 }
@@ -534,26 +610,30 @@ function removeGiftFromTier(tier, index) {
  * @param {object} giftItem 赠品项
  * @returns {string} 展示名称
  */
-function formatGiftDisplayName(giftItem) {
+function formatGiftDisplayName(giftItem?: GiftItem | null): string {
   if (giftItem?.goodsName) return giftItem.goodsName;
   return `SKU:${giftItem?.skuId || "-"}`;
 }
 
-function closeCurrentPage() {
+function closeCurrentPage(): void {
   router.back();
 }
 
-function openSkuList() {
+function openSkuList(): void {
+  const dialog = liliDialogRef.value;
+  if (!dialog) return;
   pickerTargetTierIndex.value = null;
-  const data = JSON.parse(JSON.stringify(form.value.promotionGoodsList || []));
+  const data = JSON.parse(
+    JSON.stringify(form.value.promotionGoodsList ?? []),
+  ) as DiscountGoods[];
   data.forEach((e) => {
-    e.id = e.skuId || e.id;
+    e.id = e.skuId ?? e.id;
   });
-  liliDialogRef.value.goodsData = data;
-  liliDialogRef.value.open("goods");
+  dialog.goodsData = data;
+  dialog.open("goods");
 }
 
-function normalizeDetailRules(data) {
+function normalizeDetailRules(data: DiscountForm): void {
   const type =
     data.activityType ||
     (data.fullRateFlag
@@ -563,44 +643,65 @@ function normalizeDetailRules(data) {
         : "FULL_MINUS");
   data.activityType = type;
 
-  let rules = Array.isArray(data.ruleList) && data.ruleList.length ? data.ruleList : null;
+  let rules: DiscountTier[] | null =
+    Array.isArray(data.ruleList) && data.ruleList.length ? data.ruleList : null;
   if (!rules && data.rulesJson) {
     try {
-      rules = JSON.parse(data.rulesJson);
-    } catch (e) {
+      rules = JSON.parse(String(data.rulesJson)) as DiscountTier[];
+    } catch {
       rules = null;
     }
   }
   if (!rules || !rules.length) {
     if (type === "FULL_RATE") {
-      rules = [{ fullMoney: data.fullMoney || 100, fullRate: data.fullRate || 9.0 }];
+      rules = [
+        {
+          fullMoney: Number(data.fullMoney ?? 100),
+          fullRate: Number(data.fullRate ?? 9.0),
+        },
+      ];
     } else if (type === "FULL_GIFT") {
-      const ids = String(data.giftId || "")
+      const ids = String(data.giftId ?? "")
         .split(",")
         .map((s) => s.trim())
         .filter(Boolean);
       rules = [
         {
-          fullMoney: data.fullMoney || 100,
-          giftItems: ids.map((skuId) => ({ skuId, goodsName: data.giftSkuName || "", num: 1 })),
+          fullMoney: Number(data.fullMoney ?? 100),
+          giftItems: ids.map((skuId): GiftItem => ({
+            skuId,
+            goodsName: String(data.giftSkuName ?? ""),
+            num: 1,
+          })),
         },
       ];
     } else {
-      rules = [{ fullMoney: data.fullMoney || 100, fullMinus: data.fullMinus || 10 }];
+      rules = [
+        {
+          fullMoney: Number(data.fullMoney ?? 100),
+          fullMinus: Number(data.fullMinus ?? 10),
+        },
+      ];
     }
   }
   rules.forEach((r) => {
     if (type === "FULL_GIFT") {
       // 赠品统一由商品选择器维护，过滤历史数据中的空 SKU 占位项
-      r.giftItems = (Array.isArray(r.giftItems) ? r.giftItems : []).filter((g) => g && g.skuId);
+      r.giftItems = (Array.isArray(r.giftItems) ? r.giftItems : []).filter(
+        (g) => g?.skuId,
+      );
     }
   });
-  data.ruleList = rules;
+  data.ruleList = rules ?? [];
 }
 
-function getDetail(targetId = id.value, isCopy = false) {
+function getDetail(
+  targetId: string | number = String(id.value ?? ""),
+  isCopy = false,
+): void {
   getFullDiscountById(targetId).then((res) => {
-    const data = res.result;
+    const data = res.result as unknown as DiscountForm;
+    if (!data) return;
     if (data.scopeType === "ALL") {
       data.promotionGoodsList = [];
     }
@@ -626,10 +727,13 @@ function getDetail(targetId = id.value, isCopy = false) {
         });
       }
     } else {
-      data.rangeTime = [new Date(data.startTime), new Date(data.endTime)];
+      data.rangeTime = [
+        new Date(String(data.startTime ?? "")),
+        new Date(String(data.endTime ?? "")),
+      ];
     }
     form.value = data;
-    if (data.activityType && route.query.activityType !== data.activityType) {
+    if (data.activityType && queryValue(route.query.activityType) !== data.activityType) {
       router.replace({
         query: { ...route.query, activityType: data.activityType },
       });
@@ -638,7 +742,7 @@ function getDetail(targetId = id.value, isCopy = false) {
 }
 
 /** 校验单品每件减额或阶梯规则；单品规则不带金额/件数门槛。 */
-function validateTiers(activityType, ruleList) {
+function validateTiers(activityType: string, ruleList?: DiscountTier[]): boolean {
   if (activityType === "SINGLE_REDUCTION") {
     const amount = Number(ruleList?.[0]?.fullMinus);
     if (ruleList?.length !== 1 || !Number.isFinite(amount) || amount <= 0 || amount > 99999999
@@ -646,7 +750,7 @@ function validateTiers(activityType, ruleList) {
       Message.warning("请设置有效的每件减额，最多保留两位小数");
       return false;
     }
-    if ((form.value.promotionGoodsList || []).some(goods => amount >= Number(goods.price))) {
+    if ((form.value.promotionGoodsList ?? []).some((goods) => amount >= Number(goods.price))) {
       Message.warning("每件减额必须小于所有参与SKU的售价");
       return false;
     }
@@ -743,9 +847,9 @@ function buildActivityParams() {
     params.scopeId = "";
     params.number = -1;
   } else {
-    const scopeId = [];
+    const scopeId: Array<string | number | undefined> = [];
     params.number = 1;
-    params.promotionGoodsList.forEach((e) => {
+    (params.promotionGoodsList ?? []).forEach((e: DiscountGoods) => {
       e.startTime = params.startTime;
       e.endTime = params.endTime;
       scopeId.push(e.skuId);
@@ -770,7 +874,7 @@ function buildActivityParams() {
     params.fullMinusFlag = false;
     params.fullRateFlag = false;
     params.giftFlag = true;
-    params.giftId = (firstTier.giftItems || []).map((g) => g.skuId).join(",");
+    params.giftId = (firstTier?.giftItems ?? []).map((g: GiftItem) => g.skuId).join(",");
   }
   params.rulesJson = JSON.stringify(params.ruleList);
 
@@ -784,8 +888,10 @@ function buildActivityParams() {
   return params;
 }
 
-function handleSubmit() {
-  formRef.value.validate((valid) => {
+function handleSubmit(): void {
+  const elForm = formRef.value;
+  if (!elForm) return;
+  elForm.validate((valid: boolean) => {
     if (!valid) return;
     if (!validateTiers(form.value.activityType, form.value.ruleList)) {
       return;
@@ -817,11 +923,11 @@ function handleSubmit() {
   });
 }
 
-function changeSelect(e) {
-  selectedGoods.value = e;
+function changeSelect(rows?: DiscountGoods[]): void {
+  selectedGoods.value = rows ?? [];
 }
 
-function delSelectGoods() {
+function delSelectGoods(): void {
   if (selectedGoods.value.length <= 0) {
     Message.warning("您还未选择要删除的数据");
     return;
@@ -830,19 +936,19 @@ function delSelectGoods() {
     title: "确认删除",
     content: "您确认要删除所选商品吗?",
     onOk: () => {
-      const ids = selectedGoods.value.map((e) => e.skuId || e.id);
+      const ids = selectedGoods.value.map((e) => e.skuId ?? e.id);
       form.value.promotionGoodsList = form.value.promotionGoodsList.filter(
-        (item) => !ids.includes(item.skuId)
+        (item) => !ids.includes(item.skuId),
       );
     },
   });
 }
 
-function delGoods(index) {
+function delGoods(index: number): void {
   form.value.promotionGoodsList.splice(index, 1);
 }
 
-function selectedGoodsData(item) {
+function selectedGoodsData(item?: DiscountGoods[] | null): void {
   if (pickerTargetTierIndex.value !== null) {
     const tier = form.value.ruleList[pickerTargetTierIndex.value];
     pickerTargetTierIndex.value = null;
@@ -857,13 +963,13 @@ function selectedGoodsData(item) {
         .filter((g) => g && g.skuId)
         .map((g) => [String(g.skuId), g.num || 1])
     );
-    tier.giftItems = selectedList.map((e) => {
-      const skuId = e.id || e.skuId;
+    tier.giftItems = selectedList.map((e): GiftItem => {
+      const skuId = e.id ?? e.skuId;
       return {
         skuId,
         goodsId: e.goodsId,
         goodsName: e.goodsName,
-        thumbnail: e.thumbnail || e.small,
+        thumbnail: String(e.thumbnail ?? e.small ?? ""),
         simpleSpecs: e.simpleSpecs,
         goodsType: e.goodsType,
         price: e.price,
@@ -874,8 +980,8 @@ function selectedGoodsData(item) {
     return;
   }
 
-  const list = [];
-  item.forEach((e) => {
+  const list: DiscountGoods[] = [];
+  (item ?? []).forEach((e) => {
     list.push({
       goodsName: e.goodsName,
       price: e.price,

@@ -142,7 +142,7 @@ export const afterSaleOrderPage = (params: Query) => {
 export const getAfterSaleOrderPage = afterSaleOrderPage;
 
 // 售后服务单详情
-export const afterSaleOrderDetail = (sn: Query) => {
+export const afterSaleOrderDetail = (sn: string | number) => {
   return getRequest<VoRow>(`/order/afterSale/${sn}`);
 };
 export const getAfterSaleOrderDetail = afterSaleOrderDetail;
@@ -168,22 +168,22 @@ export const editAfterSaleReason = (id: string | number, params: Query) => {
 };
 
 // 售后单商家收货信息
-export const storeAddress = (sn: Query) => {
-  return getRequest<VoRow>(`/order/afterSale/getStoreAfterSaleAddress/${sn}`);
+export const storeAddress = (sn: string | number, params: Query = {}) => {
+  return getRequest<VoRow>(`/order/afterSale/getStoreAfterSaleAddress/${sn}`, params);
 };
 
 // 售后退款
-export const refundPrice = (afterSaleSn: Query, params: Query) => {
+export const refundPrice = (afterSaleSn: string | number, params: Query) => {
   return putRequest<null>(`/order/afterSale/refund/${afterSaleSn}`, params);
 };
 
 // 商家审核
-export const afterSaleSellerReview = (sn: Query, params: Query) => {
+export const afterSaleSellerReview = (sn: string | number, params: Query) => {
   return putRequest<null>(`/order/afterSale/review/${sn}`, params);
 };
 
 // 商家确认收货
-export const afterSaleSellerConfirm = (sn: Query, params: Query) => {
+export const afterSaleSellerConfirm = (sn: string | number, params: Query) => {
   return putRequest<null>(`/order/afterSale/confirm/${sn}`, params);
 };
 
@@ -200,7 +200,7 @@ export const getSellerDeliveryTraces = (sn: Query, params: Query) => {
   return getRequest<VoRow>(`/order/afterSale/getSellerDeliveryTraces/${sn}`, params);
 };
 //售后单查询物流
-export const getAfterSaleTraces = (sn: Query, params: Query) => {
+export const getAfterSaleTraces = (sn: string | number, params: Query = {}) => {
   return getRequest<VoRow>(`/order/afterSale/getDeliveryTraces/${sn}`, params);
 };
 //获取发票列表

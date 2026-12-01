@@ -45,7 +45,7 @@
             <div class="as-goods-info">
               <a
                 class="as-goods-name"
-                @click="linkTo(afterSaleInfo.goodsId, afterSaleInfo.skuId)"
+                @click="linkTo(afterSaleInfo.goodsId ?? '', afterSaleInfo.skuId ?? '')"
                 >{{ afterSaleInfo.goodsName }}</a
               >
               <div class="as-goods-num">
@@ -94,7 +94,7 @@
             </div>
             <div class="as-row">
               <span class="as-row-label">凭证</span>
-              <span class="as-row-value" v-if="afterSaleImage == ''"
+              <span class="as-row-value" v-if="afterSaleImage.length === 0"
                 >暂无凭证</span
               >
               <span class="as-row-value as-voucher" v-else>
@@ -432,7 +432,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { computed, onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import * as API_Order from "@/api/order";
@@ -453,17 +452,86 @@ defineOptions({ name: "returnGoodsOrderDetail" });
 const route = useRoute();
 const router = useRouter();
 
+/** 售后详情（接口返回的蛇形/驼峰混用字段统一在这里声明） */
+interface AfterSaleInfo {
+  sn?: string;
+  orderSn?: string;
+  serviceType?: string;
+  serviceStatus?: string;
+  serviceName?: string;
+  storeName?: string;
+  memberName?: string;
+  goodsImage?: string;
+  goodsId?: string | number;
+  skuId?: string | number;
+  goodsName?: string;
+  specs?: string;
+  num?: number;
+  flowPrice?: number | string;
+  applyRefundPrice?: number | string;
+  actualRefundPrice?: number | null;
+  createTime?: string;
+  reason?: string;
+  problemDesc?: string;
+  afterSaleImage?: string | string[];
+  refundPoint?: number | string;
+  refundTime?: string;
+  refundWay?: string;
+  accountType?: string;
+  bankDepositName?: string;
+  bankAccountName?: string;
+  bankAccountNumber?: string;
+  tradeSn?: string;
+  auditRemark?: string;
+  showDelivery?: boolean;
+  mconsigneeAddressPath?: string;
+  mLogisticsName?: string;
+  mlogisticsName?: string;
+  mLogisticsNo?: string;
+  mlogisticsNo?: string;
+  logisticCode?: string;
+  shipper?: string;
+  afterSaleAllowOperationVO?: Record<string, boolean>;
+  [key: string]: unknown;
+}
+
+/** 商家地址信息 */
+interface StoreAddressInfo {
+  salesConsigneeMobile?: string;
+  salesConsigneeAddressPath?: string;
+  salesConsigneeDetail?: string;
+  salesConsigneeName?: string;
+  [key: string]: unknown;
+}
+
+/** 物流轨迹 */
+interface LogisticsTrace {
+  time?: string;
+  context?: string;
+  [key: string]: unknown;
+}
+
+/** 物流信息 */
+interface LogisticsInfo {
+  traces?: LogisticsTrace[];
+  [key: string]: unknown;
+}
+
 const sn = ref(""); // 订单号
 const logisticsModal = ref(false); //查询物流模态框
 
-const logisticsInfo = ref({}); //物流信息
-const afterSaleInfo = ref({}); // 售后信息
-const afterSaleImage = ref([]); //会员申诉图片
+const logisticsInfo = ref<LogisticsInfo>({}); //物流信息
+const afterSaleInfo = ref<AfterSaleInfo>({}); // 售后信息
+const afterSaleImage = ref<string[]>([]); //会员申诉图片
 const submitLoading = ref(false); // 添加或编辑提交状态
 const confirmLoading = ref(false); // 确认收货提交状态
-const storeMsg = ref({}); // 商家地址信息
+const storeMsg = ref<StoreAddressInfo>({}); // 商家地址信息
 //商家处理意见
-const params = reactive({
+const params = reactive<{
+  serviceStatus: string;
+  remark: string;
+  actualRefundPrice?: number | null;
+}>({
   serviceStatus: "PASS",
   remark: "",
 });
@@ -580,7 +648,7 @@ const timelineSteps = computed(() => {
   return buildAfterSaleTimelineSteps(afterSaleInfo.value, isRefundOnly.value);
 });
 
-function fmtPrice(v) {
+function fmtPrice(v?: number | string | null): string {
   return v === null || v === undefined || v === "" ? "0.00" : Number(v).toFixed(2);
 }
 
@@ -590,22 +658,29 @@ const specsText = computed(() => {
 });
 
 const refundWayText = computed(() => {
-  const map = { ORIGINAL: "原路退回", OFFLINE: "线下退款" };
-  return map[afterSaleInfo.value.refundWay] || afterSaleInfo.value.refundWay || "-";
+  const map: Record<string, string> = { ORIGINAL: "原路退回", OFFLINE: "线下退款" };
+  const way = afterSaleInfo.value.refundWay;
+  if (!way) return "-";
+  return map[way] || way;
 });
 
 const accountTypeText = computed(() => {
-  const map = {
+  const map: Record<string, string> = {
     ALIPAY: "支付宝",
     WECHATPAY: "微信支付",
     MEMBERWALLET: "余额",
     BANKTRANSFER: "银行卡",
   };
-  return map[afterSaleInfo.value.accountType] || "";
+  const type = afterSaleInfo.value.accountType;
+  if (!type) return "";
+  return map[type] || "";
 });
 
-function goOrderDetail() {
-  router.push({ path: "/order-detail", query: { sn: afterSaleInfo.value.orderSn } });
+function goOrderDetail(): void {
+  router.push({
+    path: "/order-detail",
+    query: { sn: String(afterSaleInfo.value.orderSn ?? "") },
+  });
 }
 
 async function copySn() {
@@ -618,34 +693,32 @@ async function copySn() {
 }
 
 // 获取售后详情
-function getDetail() {
+function getDetail(): void {
   API_Order.getAfterSaleOrderDetail(sn.value).then((res) => {
     if (res.success) {
-      afterSaleInfo.value = res.result;
-      afterSaleInfo.value.showDelivery = showDelivery(
-        afterSaleInfo.value.serviceStatus
-      );
-      afterSaleInfo.value.serviceName = filterOrderStatus(
-        afterSaleInfo.value.serviceStatus
-      );
-      afterSaleImage.value = (res.result.afterSaleImage || "").split(",");
+      const detail = (res.result ?? {}) as unknown as AfterSaleInfo;
+      afterSaleInfo.value = detail;
+      const status = String(detail.serviceStatus ?? "");
+      detail.showDelivery = showDelivery(status);
+      detail.serviceName = filterOrderStatus(status);
+      afterSaleImage.value = String(detail.afterSaleImage ?? "").split(",");
       //退货地址去掉逗号
-      if (afterSaleInfo.value.mconsigneeAddressPath)
-        afterSaleInfo.value.mconsigneeAddressPath = afterSaleInfo.value.mconsigneeAddressPath.replaceAll(
+      if (detail.mconsigneeAddressPath)
+        detail.mconsigneeAddressPath = detail.mconsigneeAddressPath.replaceAll(
           ",",
-          " "
+          " ",
         );
 
-      params.actualRefundPrice = afterSaleInfo.value.applyRefundPrice;
+      params.actualRefundPrice =
+        detail.applyRefundPrice == null ? null : Number(detail.applyRefundPrice);
       // 如果显示物流信息，展示商家地址
-      if (afterSaleInfo.value.showDelivery) {
+      if (detail.showDelivery) {
         API_Order.storeAddress(sn.value).then((resu) => {
           if (resu.success) {
-            const obj = resu.result;
-            obj.salesConsigneeAddressPath = obj.salesConsigneeAddressPath.replaceAll(
-              ",",
-              ""
-            );
+            const obj = (resu.result ?? {}) as unknown as StoreAddressInfo;
+            obj.salesConsigneeAddressPath = String(
+              obj.salesConsigneeAddressPath ?? "",
+            ).replaceAll(",", "");
             storeMsg.value = obj;
           }
         });
@@ -665,7 +738,10 @@ function refundPriceSubmit() {
     content: "请确认退款？",
     loading: true,
     onOk: () => {
-      API_Order.refundPrice(sn.value, refundPriceForm).then((res) => {
+      API_Order.refundPrice(
+        sn.value,
+        refundPriceForm as unknown as Record<string, unknown>,
+      ).then((res) => {
         Modal.remove();
         if (res.success) {
           Message.success("收款成功");
@@ -681,12 +757,12 @@ function logisticsSeller() {
   logisticsInfo.value = {};
   API_Order.getAfterSaleTraces(sn.value).then((res) => {
     if (res.success && res.result != null) {
-      logisticsInfo.value = res.result;
+      logisticsInfo.value = res.result as unknown as LogisticsInfo;
     }
   });
 }
 // 商家确认收货 / 拒收
-function sellerConfirmSubmit(type) {
+function sellerConfirmSubmit(type: string): void {
   const isPass = type === "PASS";
   Modal.confirm({
     title: isPass ? "确认收货" : "确认拒收",
@@ -722,7 +798,10 @@ function handleSubmit() {
     Message.error(reviewMsg);
     return;
   }
-  API_Order.afterSaleSellerReview(sn.value, params).then((res) => {
+  API_Order.afterSaleSellerReview(
+    sn.value,
+    params as unknown as Record<string, unknown>,
+  ).then((res) => {
     submitLoading.value = false;
     if (res.success) {
       Message.success("审核成功");
@@ -731,16 +810,16 @@ function handleSubmit() {
     }
   });
 }
-function filterOrderStatus(status) {
+function filterOrderStatus(status?: string | null): string {
   const list =
     afterSaleInfo.value.serviceType === "RETURN_MONEY"
       ? afterSaleRefundStatusList.value
       : afterSaleStatusList.value;
   const ob = list.filter((e) => e.status === status);
-  return ob.length > 0 ? ob[0].name : status;
+  return ob.length > 0 ? ob[0].name : String(status ?? "");
 }
 // 根据订单状态判断是否显示物流信息
-function showDelivery(status) {
+function showDelivery(status?: string | null): boolean {
   let flag = false;
   afterSaleStatusList.value.forEach((e, index) => {
     // 订单为买家退货，待卖家收货之后的状态，并且不是买家取消售后，展示物流信息
@@ -752,7 +831,8 @@ function showDelivery(status) {
 }
 
 onMounted(() => {
-  sn.value = route.query.sn;
+  const raw = route.query.sn;
+  sn.value = Array.isArray(raw) ? String(raw[0] ?? "") : String(raw ?? "");
   getDetail();
 });
 </script>
