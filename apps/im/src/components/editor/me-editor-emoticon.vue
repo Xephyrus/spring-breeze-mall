@@ -39,9 +39,9 @@
           class="emoji-box"
         >
           <div
-            v-if="item.emoticon_id == 0"
+            v-if="String(item.emoticon_id ?? '') === '0'"
             class="emoji-item custom-emoji"
-            @click="fileCustomEmoji.click()"
+            @click="fileCustomEmoji?.click()"
           >
             <legacy-el-icon name="el-icon-picture" />
             <span>自定义</span>
@@ -93,9 +93,10 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
 import { computed, ref } from "vue";
-import MeEditorSystemEmoticon from "@/components/editor/me-editor-system-emoticon";
+import MeEditorSystemEmoticon from "@/components/editor/me-editor-system-emoticon.vue";
 import { emojiList as emoji } from "@/utils/emojis";
 import { useEmoticonStore } from "@/stores/emoticon";
 
@@ -105,12 +106,12 @@ const emit = defineEmits(["selected"]);
 
 const emoticonStore = useEmoticonStore();
 
-const fileCustomEmoji = ref(null);
+const fileCustomEmoji = ref<HTMLInputElement | null>(null);
 
 // 系统表情包套弹出窗
 const systemEmojiBox = ref(false);
 
-const showEmoticonId = ref(-1);
+const showEmoticonId = ref<string | number>(-1);
 const showTitle = ref("QQ表情/符号表情");
 
 const page = ref(1);
@@ -132,7 +133,7 @@ const pageTotal = computed(() => {
 emoticonStore.LOAD_USER_EMOTICON();
 
 // 表情包导航翻页
-function turnPage(type) {
+function turnPage(type: LooseValue) {
   if (type == 1) {
     if (page.value == 1) return false;
     page.value--;
@@ -143,13 +144,13 @@ function turnPage(type) {
 }
 
 // 点击表情包导航
-function triggerItem(item) {
+function triggerItem(item: LooseValue) {
   showEmoticonId.value = item.emoticon_id;
   showTitle.value = item.name;
 }
 
 // 选中表情
-function clickEmoticon(emoji) {
+function clickEmoticon(emoji: LooseValue) {
   callback({
     type: 1,
     value: emoji,
@@ -157,19 +158,19 @@ function clickEmoticon(emoji) {
 }
 
 // 发送图片表情包
-function clickImageEmoticon(item) {
+function clickImageEmoticon(item: LooseValue) {
   callback({
     type: 2,
     value: item.media_id,
   });
 }
 
-function callback(data) {
+function callback(data: LooseValue) {
   emit("selected", data);
 }
 
 // 自定义上传表情
-function customUploadEmoji(e) {
+function customUploadEmoji(e: LooseValue) {
   if (e.target.files.length == 0) {
     return false;
   }
@@ -179,7 +180,7 @@ function customUploadEmoji(e) {
   });
 }
 </script>
-<style lang="less" scoped>
+<style lang="scss" scoped>
 .container {
   height: 300px;
   max-width: 500px;

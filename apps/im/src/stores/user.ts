@@ -1,6 +1,7 @@
 import { defineStore } from "pinia";
 import { setUserInfo, getUserInfo, getToken } from "@/utils/auth";
 import { defaultAvatar, defaultUserBanner } from "@/assets/images";
+import type { LooseValue } from "@/types/loose";
 import type { UserProfile } from "./types";
 
 interface UserState {
@@ -14,7 +15,8 @@ interface UserState {
   visitCardBag: string;
   /** 当前登录状态 */
   loginStatus: boolean;
-  toUser: string;
+  /** 当前会话对方（face/name/…；历史代码可能短暂赋空串） */
+  toUser: LooseValue;
 }
 
 // 判断用户是否登录（模块加载时初始化，与原 vuex user 模块行为一致）
@@ -25,7 +27,7 @@ function initState(): UserState {
     face: defaultAvatar,
     visitCardBag: defaultUserBanner,
     loginStatus: false,
-    toUser: "",
+    toUser: {},
   };
   if (getToken()) {
     const userInfo = getUserInfo() as Partial<UserProfile> & { face?: string };

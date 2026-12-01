@@ -8,7 +8,7 @@
     <pre v-html="$sanitizeHtml(html)" />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { ref } from "vue";
 import { textReplaceLink } from "@/utils/functions";
 import { textReplaceEmoji } from "@/utils/emojis";
@@ -39,15 +39,15 @@ const props = defineProps({
 const html = ref("");
 
 const text = textReplaceLink(
-  props.content,
+  String(props.content),
   props.float == "right" ? "#ffffff" : "rgb(9 149 208)"
 );
 
 html.value = textReplaceEmoji(text);
 </script>
-<style lang="less" scoped>
-@bg-left-color: #f5f5f5;
-@bg-right-color: #1ebafc;
+<style lang="scss" scoped>
+$bg-left-color: #f5f5f5;
+$bg-right-color: #1ebafc;
 
 .text-message {
   position: relative;
@@ -72,21 +72,21 @@ html.value = textReplaceEmoji(text);
 
   &.left {
     color: #3a3a3a;
-    background: @bg-left-color;
+    background: $bg-left-color;
 
     .arrow {
-      border-color: transparent @bg-left-color transparent transparent;
+      border-color: transparent $bg-left-color transparent transparent;
     }
   }
 
   &.right {
     color: #fff;
-    background: @bg-right-color;
+    background: $bg-right-color;
 
     .arrow {
       right: -10px;
       left: unset;
-      border-color: transparent transparent transparent @bg-right-color;
+      border-color: transparent transparent transparent $bg-right-color;
     }
   }
 

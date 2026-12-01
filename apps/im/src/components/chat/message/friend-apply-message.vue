@@ -18,7 +18,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref } from 'vue'
 
 defineOptions({ name: 'FriendApplyMessage' })
@@ -40,11 +40,11 @@ const datetime = ref('05/09 12:13 分')
 const remarks = ref('编辑个签，展示我的独特态度 展示我的独特态度。')
 const apply_id = ref(0)
 
-function handle(type) {
+function handle(type: number) {
   alert(type)
 }
 </script>
-<style lang="less" scoped>
+<style lang="scss" scoped>
 .apply-card {
   position: relative;
   width: 170px;
@@ -106,6 +106,7 @@ function handle(type) {
       display: -webkit-box;
       -webkit-box-orient: vertical;
       -webkit-line-clamp: 3;
+      line-clamp: 3;
       overflow: hidden;
       transform: scale(0.95);
     }

@@ -130,7 +130,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+// @ts-nocheck
 import { computed, onMounted, reactive, ref } from "vue";
 import { useTable } from "@/utils/use-table";
 import { Message, Modal } from "@/utils/message";

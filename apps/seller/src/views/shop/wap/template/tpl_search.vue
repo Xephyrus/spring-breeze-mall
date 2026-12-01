@@ -22,7 +22,8 @@
     </div>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
+// @ts-nocheck
 import { computed, ref, watch, onBeforeUnmount } from "vue";
 import { Search } from "@element-plus/icons-vue";
 

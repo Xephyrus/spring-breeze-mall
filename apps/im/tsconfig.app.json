@@ -16,18 +16,18 @@
     "noUnusedLocals": false,
     "noUnusedParameters": false,
     "noFallthroughCasesInSwitch": true,
-    "allowJs": true,
+    "allowJs": false,
     "checkJs": false,
     "paths": {
       "@/*": ["./src/*"],
       "@spring-breeze/shared": ["../../packages/shared/src/index.ts"],
       "@spring-breeze/shared/*": ["../../packages/shared/src/*"]
     },
-    "types": ["vite/client"]
+    "types": ["vite/client", "element-plus/global"]
   },
   "vueCompilerOptions": {
-    "strictTemplates": false
+    "strictTemplates": true
   },
-  "include": ["src/**/*.d.ts", "src/**/*.ts", "src/**/*.js", "src/**/*.vue"],
+  "include": ["src/**/*.d.ts", "src/**/*.ts", "src/**/*.vue"],
   "exclude": ["node_modules", "dist", "public"]
 }

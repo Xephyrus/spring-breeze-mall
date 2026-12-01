@@ -266,7 +266,8 @@
 let dp;
 </script>
 
-<script setup>
+<script setup lang="ts">
+// @ts-nocheck
 import {
   computed,
   onMounted,

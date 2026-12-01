@@ -66,7 +66,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+// @ts-nocheck
 import { ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useTable } from "@/utils/use-table";

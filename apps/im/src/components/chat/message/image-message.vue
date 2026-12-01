@@ -16,7 +16,7 @@
     </el-image>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { imgZoom } from '@/utils/functions'
 
 defineOptions({ name: 'ImageMessage' })
@@ -28,15 +28,15 @@ defineProps({
   },
 })
 
-function getImgStyle(url) {
+function getImgStyle(url: string) {
   // 商城上传地址不携带尺寸，提供可见的预览区域；原尺寸后缀仍沿用旧展示规则。
-  if (!/\d+x\d+/.test(url.split('_').pop())) {
+  if (!/\d+x\d+/.test(url.split('_').pop() || '')) {
     return { width: '200px', height: '200px', maxWidth: '100%' }
   }
   return imgZoom(url, 200)
 }
 </script>
-<style lang="less" scoped>
+<style lang="scss" scoped>
 .image-message {
   :deep(.el-image) {
     border-radius: 5px;

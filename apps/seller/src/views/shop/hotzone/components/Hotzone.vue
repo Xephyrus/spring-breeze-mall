@@ -62,7 +62,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+// @ts-nocheck
 import { ref, onMounted, getCurrentInstance } from "vue";
 import Zone from "./Zone";
 import vAddItem from "../directives/addItem";

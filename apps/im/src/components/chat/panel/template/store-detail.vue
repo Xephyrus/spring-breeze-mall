@@ -27,13 +27,15 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed } from "vue";
+import type { PropType } from "vue";
 import { defaultAvatar } from "@/assets/images";
+import type { LooseValue } from "@/types/loose";
 
 const props = defineProps({
   storeInfo: {
-    type: Object,
+    type: Object as PropType<Record<string, LooseValue>>,
     default: () => ({}),
   },
 });
@@ -54,7 +56,7 @@ const rates = computed(() => [
 ]);
 </script>
 
-<style scoped lang="less">
+<style scoped lang="scss">
 .store-card {
   width: 100%;
   box-sizing: border-box;
@@ -129,6 +131,7 @@ const rates = computed(() => [
     text-overflow: ellipsis;
     display: -webkit-box;
     -webkit-line-clamp: 2;
+    line-clamp: 2;
     -webkit-box-orient: vertical;
   }
 }

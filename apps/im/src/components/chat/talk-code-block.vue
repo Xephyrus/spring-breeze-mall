@@ -42,7 +42,7 @@
     </div>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { ref, watch } from "vue";
 import { PrismEditor } from "vue-prism-editor";
 import "vue-prism-editor/dist/prismeditor.min.css";
@@ -208,11 +208,11 @@ function close() {
   emit("close");
 }
 
-function codeChanged(val) {
+function codeChanged(val: string) {
   code.value = val;
 }
 </script>
-<style lang="less" scoped>
+<style lang="scss" scoped>
 .container {
   width: 80%;
   max-width: 800px;

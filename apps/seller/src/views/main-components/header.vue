@@ -6,7 +6,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+// @ts-nocheck
 import logoLilishopUrl from "@/assets/logo-lilishop.png";
 import { onMounted, ref } from "vue";
 import { loadSiteSettings } from "@/composables/use-site-settings";

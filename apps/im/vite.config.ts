@@ -14,7 +14,7 @@ const rootDir = path.dirname(fileURLToPath(import.meta.url));
  *
  * 与 manager/seller 的差异：
  * 1. 环境变量沿用 `VUE_APP_` 前缀（envPrefix），部署脚本无需改名；
- * 2. **保留 Less**：50 个 SFC 用 `lang="less"` 且内联 Less 变量，转 SCSS 属纯风险；
+ * 2. 样式统一 SCSS（与 manager/seller/buyer 一致），全局注入 `assets/css/variable.scss`；
  * 3. svg 图标走自研雪碧图插件（vite-plugins/svg-sprite.ts，替代停更的 vite-plugin-svg-icons）；
  * 4. element-plus 已改为**按需引入**（M4.2）：模板里的 el-* 由
  *    unplugin-vue-components 自动注册，样式随组件引入，不再全量打 CSS。
@@ -55,19 +55,19 @@ export default defineConfig(({ mode }) => {
     },
     css: {
       preprocessorOptions: {
-        less: {
-          javascriptEnabled: true,
+        scss: {
           // 等价于原 style-resources-loader：全局注入主题变量（注入自身时跳过，避免递归）
           additionalData: (content: string, filepath: string) => {
             const normalized = filepath.replace(/\\/g, "/");
             if (
               normalized.includes("node_modules") ||
-              normalized.endsWith("/assets/css/variable.less")
+              normalized.endsWith("/assets/css/variable.scss")
             ) {
               return content;
             }
-            return `@import "@/assets/css/variable.less";\n${content}`;
+            return `@import "@/assets/css/variable.scss";\n${content}`;
           },
+          silenceDeprecations: ["legacy-js-api", "import"],
         },
       },
     },

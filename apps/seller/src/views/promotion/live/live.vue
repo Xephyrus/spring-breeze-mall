@@ -67,7 +67,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+// @ts-nocheck
 import { onMounted, reactive, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import { getLiveList, whetherStar } from "@/api/promotion";

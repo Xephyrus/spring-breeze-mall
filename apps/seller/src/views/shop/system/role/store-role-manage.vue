@@ -148,7 +148,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+// @ts-nocheck
 import { nextTick, onMounted, ref } from "vue";
 import {
   getRoleList as fetchRoleList,

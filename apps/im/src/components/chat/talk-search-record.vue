@@ -30,7 +30,7 @@
             type="text"
             maxlength="30"
             placeholder="关键字搜索"
-            @keyup.enter="searchText($event)"
+            @keyup.enter="searchText()"
           />
         </div>
       </el-header>
@@ -212,7 +212,8 @@
     </el-container>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
 import { ref, reactive, onMounted } from "vue";
 import { ServeGetContacts } from "@/api/contacts";
 import { ServeFindTalkRecords } from "@/api/chat";
@@ -247,7 +248,12 @@ const title = ref("");
 
 // 侧边栏相关信息
 const broadside = ref(false);
-const contacts = reactive({
+const contacts = reactive<{
+  show: string;
+  friends: LooseValue[];
+  groups: LooseValue[];
+  [key: string]: LooseValue;
+}>({
   show: "friends",
   friends: [],
   groups: [],
@@ -260,7 +266,12 @@ const query = ref({
 });
 
 // 用户聊天记录
-const records = reactive({
+const records = reactive<{
+  record_id: number;
+  items: LooseValue[];
+  isEmpty: boolean;
+  loadStatus: number;
+}>({
   record_id: 0,
   items: [],
   isEmpty: false,
@@ -277,7 +288,14 @@ const tabType = ref([
   { name: "群投票", type: 5 },
 ]);
 
-const search = reactive({
+const search = reactive<{
+  keyword: string;
+  date: string;
+  page: number;
+  totalPage: number;
+  items: LooseValue[];
+  isShowDate: boolean;
+}>({
   keyword: "", // 关键字查询
   date: "", // 时间查询
   page: 1, // 当前分页
@@ -287,26 +305,28 @@ const search = reactive({
 });
 
 // 获取图片信息
-function getImgStyle(url) {
+function getImgStyle(url: LooseValue) {
   return imgZoom(url, 200);
 }
 
 // 获取会话记录消息名称
-function getForwardTitle(item) {
-  let arr = [...new Set(item.map((v) => v.nickname))];
+function getForwardTitle(item: LooseValue) {
+  const rows = item as Array<Record<string, LooseValue>>;
+  let arr = [...new Set(rows.map((v) => v.nickname))];
   return arr.join("、") + "的会话记录";
 }
 
 // 获取好友列表
 function loadFriends() {
   ServeGetContacts().then(({ code, data }) => {
-    if (code == 200) {
-      contacts.friends = data.map((item) => {
+    if (code == 200 && Array.isArray(data)) {
+      contacts.friends = data.map((item: LooseValue) => {
+        const row = item as Record<string, LooseValue>;
         return {
-          id: item.id,
+          id: row.id,
           type: 1,
-          avatar: item.avatar,
-          name: item.friend_remark ? item.friend_remark : item.nickname,
+          avatar: row.avatar,
+          name: row.friend_remark ? row.friend_remark : row.nickname,
         };
       });
     }
@@ -314,7 +334,7 @@ function loadFriends() {
 }
 
 // 左侧联系人菜单点击事件
-function triggerMenuItem(item) {
+function triggerMenuItem(item: LooseValue) {
   title.value = item.name;
   query.value.talk_type = item.type;
   query.value.receiver_id = item.id;
@@ -339,17 +359,23 @@ function loadChatRecord() {
     .then((res) => {
       if (res.code != 200) return;
 
-      let items = data.record_id == 0 ? [] : records.items;
+      const payload = (res.data ?? res.result ?? {}) as {
+        rows?: LooseValue[];
+        limit?: number;
+      };
+      const rows = Array.isArray(payload.rows) ? payload.rows : [];
+      let items: LooseValue[] = data.record_id == 0 ? [] : records.items;
 
-      items.push(...res.data.rows);
+      items.push(...rows);
 
       records.items = items;
-      records.loadStatus = res.data.rows.length < res.data.limit ? 2 : 0;
+      records.loadStatus = rows.length < Number(payload.limit ?? 0) ? 2 : 0;
 
       if (records.items.length == 0) {
         records.isEmpty = true;
       } else {
-        records.record_id = records.items[records.items.length - 1].id;
+        const last = records.items[records.items.length - 1] as Record<string, LooseValue>;
+        records.record_id = Number(last.id ?? 0);
       }
     })
     .catch(() => {
@@ -357,7 +383,7 @@ function loadChatRecord() {
     });
 }
 
-function triggerLoadType(type) {
+function triggerLoadType(type: LooseValue) {
   records.record_id = 0;
   query.value.msg_type = type;
   records.isEmpty = false;
@@ -392,10 +418,10 @@ onMounted(() => {
     msg_type: 0,
   };
 
-  loadChatRecord(0);
+  loadChatRecord();
 });
 </script>
-<style lang="less" scoped>
+<style lang="scss" scoped>
 :deep(.el-scrollbar__wrap ) {
   overflow-x: hidden;
 }
@@ -461,8 +487,8 @@ onMounted(() => {
   }
 
   .broadside {
-    @border: 1px solid #f9f9f9;
-    border-right: @border;
+    $border: 1px solid #f9f9f9;
+    border-right: $border;
     user-select: none;
     transition: 3s ease;
 
@@ -470,7 +496,7 @@ onMounted(() => {
       display: flex;
       flex-direction: row;
       height: 100%;
-      border-bottom: @border;
+      border-bottom: $border;
       padding: 0;
 
       > div {
@@ -597,5 +623,5 @@ onMounted(() => {
   }
 }
 
-@import "@/assets/css/talk/talk-records.less";
+@import "@/assets/css/talk/talk-records.scss";
 </style>

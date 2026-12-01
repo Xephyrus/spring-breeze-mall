@@ -3,7 +3,7 @@
     <div class="content">{{ content }}</div>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 
 defineOptions({ name: 'SystemTextMessage' })
 
@@ -11,7 +11,7 @@ defineProps({
   content: String,
 })
 </script>
-<style lang="less" scoped>
+<style lang="scss" scoped>
 .system-text-message {
   display: flex;
   justify-content: center;

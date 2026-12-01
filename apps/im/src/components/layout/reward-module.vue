@@ -25,17 +25,17 @@
     </div>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { ref } from 'vue'
 
 const isShow = ref(false)
 
 function getNum() {
-  return parseInt(localStorage.getItem('REWARD_BOX')) || 0
+  return parseInt(localStorage.getItem('REWARD_BOX') || '0') || 0
 }
 
 function close() {
-  localStorage.setItem('REWARD_BOX', getNum() + 1)
+  localStorage.setItem('REWARD_BOX', String(getNum() + 1))
   isShow.value = false
 }
 
@@ -46,7 +46,7 @@ if (getNum() <= 3) {
   }, 1000 * 30)
 }
 </script>
-<style lang="less" scoped>
+<style lang="scss" scoped>
 .reward {
   position: fixed;
   width: 550px;

@@ -89,7 +89,8 @@
     </el-container>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
 import { ref, reactive } from 'vue'
 import { VueCropper } from 'vue-cropper'
 import { ServeUploadFileStream } from '@/api/upload'
@@ -99,11 +100,11 @@ defineOptions({ name: 'AvatarCropper' })
 
 const emit = defineEmits(['close'])
 
-const cropper = ref(null)
-const fileInput = ref(null)
+const cropper = ref<LooseValue>(null)
+const fileInput = ref<HTMLInputElement | null>(null)
 
 const cusPreviewsImg = ref('')
-const previews = ref({})
+const previews = ref<Record<string, LooseValue>>({})
 const option = reactive({
   img: '',
   size: 1,
@@ -124,55 +125,56 @@ const fixed = ref(true)
 const fixedNumber = ref([1, 1])
 
 function clickUpload() {
-  fileInput.value.click()
+  fileInput.value?.click()
 }
 function clearCrop() {
   if (!cusPreviewsImg.value) return false
-  cropper.value.clearCrop()
+  cropper.value?.clearCrop()
 }
 function refreshCrop() {
   if (!cusPreviewsImg.value) return false
-  cropper.value.refresh()
+  cropper.value?.refresh()
 }
 function rotateLeft() {
   if (!cusPreviewsImg.value) return false
-  cropper.value.rotateLeft()
+  cropper.value?.rotateLeft()
 }
 function rotateRight() {
   if (!cusPreviewsImg.value) return false
-  cropper.value.rotateRight()
+  cropper.value?.rotateRight()
 }
 // 实时预览函数
 function realTime() {
-  cropper.value.getCropData(img => {
+  cropper.value?.getCropData((img: string) => {
     cusPreviewsImg.value = img
   })
 }
 
 // 上传回调事件
-function uploadImg(e, num) {
-  let file = e.target.files[0]
-  if (!/\.(gif|jpg|jpeg|png|bmp|GIF|JPG|PNG)$/.test(e.target.value)) {
+function uploadImg(e: LooseValue, num: LooseValue) {
+  const target = e.target as HTMLInputElement | null
+  if (!target?.files?.[0]) return false
+  let file = target.files[0]
+  if (!/\.(gif|jpg|jpeg|png|bmp|GIF|JPG|PNG)$/.test(target.value)) {
     ElMessage('图片类型必须是.gif,jpeg,jpg,png,bmp中的一种')
     return false
   }
 
   let reader = new FileReader()
-  reader.onload = e => {
-    let data
-    if (typeof e.target.result === 'object') {
+  reader.onload = (ev) => {
+    const result = ev.target?.result
+    if (result == null) return
+    let data: string
+    if (typeof result === 'object') {
       // 把Array Buffer转化为blob 如果是base64不需要
-      data = window.URL.createObjectURL(new Blob([e.target.result]))
+      data = window.URL.createObjectURL(new Blob([result as ArrayBuffer]))
     } else {
-      data = e.target.result
+      data = result
     }
     if (num === 1) {
       option.img = data
-    } else if (num === 2) {
-      // 历史遗留 bug：example2 从未定义，原样保留（此分支实际不可达，num 恒为 1）
-      // eslint-disable-next-line no-undef
-      example2.img = data
     }
+    // num === 2 历史分支曾写未定义的 example2，已不可达，忽略
   }
   // 转化为base64
   // reader.readAsDataURL(file)
@@ -188,7 +190,8 @@ function uploadService() {
   })
     .then(res => {
       if (res.code == 200) {
-        emit('close', 1, res.data.avatar)
+        const payload = res.data as Record<string, LooseValue> | undefined
+        emit('close', 1, payload?.avatar)
       } else {
         ElMessage('文件上传失败,请稍后再试...')
       }
@@ -199,7 +202,7 @@ function uploadService() {
 }
 </script>
 
-<style lang="less" scoped>
+<style lang="scss" scoped>
 .lum-dialog-box {
   height: 550px;
   max-width: 800px;

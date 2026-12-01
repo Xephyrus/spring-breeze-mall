@@ -145,7 +145,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+// @ts-nocheck
 import { ref, computed, watch, onMounted, onBeforeUnmount } from "vue";
 import { Search, ArrowDown } from "@element-plus/icons-vue";
 

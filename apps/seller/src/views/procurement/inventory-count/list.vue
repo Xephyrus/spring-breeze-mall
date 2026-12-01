@@ -33,7 +33,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+// @ts-nocheck
 import { ref } from "vue";
 import { useTable } from "@/utils/use-table";
 import { createInventoryCount, getInventoryCountPage } from "@/api/procurement";

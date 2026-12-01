@@ -79,7 +79,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+// @ts-nocheck
 import { onMounted, ref, watch } from "vue";
 import * as API_Shop from "@/api/shops";
 import { Message, Modal } from "@/utils/message";

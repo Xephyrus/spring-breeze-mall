@@ -5,7 +5,7 @@
   </span>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed } from "vue";
 import { avatarColor } from "@/utils/functions";
 import { defaultAvatar } from "@/assets/images";
@@ -27,7 +27,7 @@ const color = computed(() => avatarColor(String(props.name || "")));
 const onError = "this.src='" + defaultAvatar + "'";
 </script>
 
-<style lang="less" scoped>
+<style lang="scss" scoped>
 .face-wrap {
   display: block;
   width: 100%;

@@ -16,7 +16,8 @@
   </el-tabs>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
 import { computed, nextTick, onMounted, reactive, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import {
@@ -45,7 +46,7 @@ const props = defineProps({
     default: null,
   },
   id: {
-    type: String,
+    type: [String, Number],
     default: "",
   },
   goodsParams: {
@@ -59,17 +60,17 @@ const dialogueStore = useDialogueStore();
 const route = useRoute();
 
 const activeName = ref("history");
-const storeInfo = ref({});
-const memberInfo = ref({});
+const storeInfo = ref<Record<string, LooseValue>>({});
+const memberInfo = ref<Record<string, LooseValue>>({});
 const footPrintParams = reactive({
   pageSize: 20,
   pageNumber: 1,
   memberId: "",
   storeId: "",
 });
-const goodsDetail = ref({});
-const footPrintList = ref([]);
-const orderPrintList = ref([]);
+const goodsDetail = ref<Record<string, LooseValue>>({});
+const footPrintList = ref<LooseValue[]>([]);
+const orderPrintList = ref<LooseValue[]>([]);
 
 const talkItems = computed(() => talkStore.talkItems);
 const index_name = computed(() => dialogueStore.index_name);
@@ -118,7 +119,7 @@ function getStoreDetail() {
   ServeGetStoreDetail(props.toUser.userId, SIDE_REQUEST_OPTIONS)
     .then((res) => {
       if (res.success) {
-        storeInfo.value = res.result;
+        storeInfo.value = (res.result ?? {}) as Record<string, LooseValue>;
       }
     })
     .catch(() => {});
@@ -141,26 +142,38 @@ function getGoodsDetail() {
   ServeGetGoodsDetail(props.goodsParams, SIDE_REQUEST_OPTIONS)
     .then((res) => {
       if (res.success) {
-        goodsDetail.value = res.result.data;
+        const payload = res.result as Record<string, LooseValue> | undefined;
+        goodsDetail.value = (payload?.data ?? payload ?? {}) as Record<string, LooseValue>;
       }
     })
     .catch(() => {});
 }
 
-function normalizeFootPrintRecords(records = []) {
+function pageRecords(result: LooseValue): LooseValue[] {
+  const page = result as { records?: LooseValue[] } | null | undefined;
+  return Array.isArray(page?.records) ? page!.records! : [];
+}
+
+function normalizeFootPrintRecords(records: LooseValue[] = []) {
   const goodsId = props.goodsParams?.goodsId;
   return records
     .filter((item) => item != null)
-    .filter((item) => !goodsId || item.goodsId !== goodsId)
-    .map((item) => ({
-      ...item,
-      btnHide: localStorage.getItem(item.goodsId) ? 0 : 1,
-    }));
+    .filter((item) => {
+      const row = item as Record<string, LooseValue>;
+      return !goodsId || row.goodsId !== goodsId;
+    })
+    .map((item) => {
+      const row = item as Record<string, LooseValue>;
+      return {
+        ...row,
+        btnHide: localStorage.getItem(String(row.goodsId ?? "")) ? 0 : 1,
+      };
+    });
 }
 
-function normalizeOrderRecords(records = []) {
+function normalizeOrderRecords(records: LooseValue[] = []) {
   return records.map((item) => ({
-    ...item,
+    ...(item as Record<string, LooseValue>),
     btnHide: 1,
   }));
 }
@@ -174,12 +187,12 @@ function getFootPrint() {
   }
 
   if (isBuyerImMode.value) {
-    footPrintParams.memberId = props.id;
-    footPrintParams.storeId = props.toUser.userId;
+    footPrintParams.memberId = String(props.id);
+    footPrintParams.storeId = String(props.toUser.userId);
     fetchBuyerSideData();
   } else {
-    footPrintParams.memberId = props.toUser.userId;
-    footPrintParams.storeId = props.id;
+    footPrintParams.memberId = String(props.toUser.userId);
+    footPrintParams.storeId = String(props.id);
     fetchStoreSideData();
   }
 }
@@ -187,20 +200,18 @@ function getFootPrint() {
 function fetchBuyerSideData() {
   ServeGetFootPrint(footPrintParams, SIDE_REQUEST_OPTIONS)
     .then((res) => {
-      if (res?.result?.records) {
-        footPrintList.value.push(
-          ...normalizeFootPrintRecords(res.result.records)
-        );
+      const rows = pageRecords(res?.result);
+      if (rows.length) {
+        footPrintList.value.push(...normalizeFootPrintRecords(rows));
       }
     })
     .catch(() => {});
 
   ServeGetOrderPrint(footPrintParams, SIDE_REQUEST_OPTIONS)
     .then((res) => {
-      if (res?.code === 200 && res?.result?.records) {
-        orderPrintList.value.push(
-          ...normalizeOrderRecords(res.result.records)
-        );
+      const rows = pageRecords(res?.result);
+      if (res?.code === 200 && rows.length) {
+        orderPrintList.value.push(...normalizeOrderRecords(rows));
       }
     })
     .catch(() => {});
@@ -209,26 +220,25 @@ function fetchBuyerSideData() {
 function fetchStoreSideData() {
   ServeStoreGetFootPrint(footPrintParams, SIDE_REQUEST_OPTIONS)
     .then((res) => {
-      if (res?.result?.records) {
-        footPrintList.value.push(
-          ...normalizeFootPrintRecords(res.result.records)
-        );
+      const rows = pageRecords(res?.result);
+      if (rows.length) {
+        footPrintList.value.push(...normalizeFootPrintRecords(rows));
       }
     })
     .catch(() => {});
 
   ServeStoreGetOrderPrint(footPrintParams, SIDE_REQUEST_OPTIONS)
     .then((res) => {
-      if (res?.code === 200 && res?.result?.records) {
-        orderPrintList.value.push(
-          ...normalizeOrderRecords(res.result.records)
-        );
+      const rows = pageRecords(res?.result);
+      if (res?.code === 200 && rows.length) {
+        orderPrintList.value.push(...normalizeOrderRecords(rows));
       }
     })
     .catch(() => {});
 }
 
-function submitSendMessage(record, context, messageType) {
+function submitSendMessage(record: LooseValue, context: LooseValue, messageType: LooseValue) {
+  const row = record as Record<string, LooseValue>;
   SocketInstance.emit("event_talk", record);
   talkStore.UPDATE_TALK_ITEM({
     index_name: index_name.value,
@@ -237,31 +247,32 @@ function submitSendMessage(record, context, messageType) {
   const insterChat = {
     createTime: formateDateAndTimeToString(new Date()),
     fromUser: props.id,
-    toUser: record.to,
+    toUser: row.to as string | number,
     isRead: false,
-    messageType: messageType,
+    messageType: messageType as string | number,
     text: context,
     float: "right",
   };
 
   dialogueStore.PUSH_DIALOGUE(insterChat);
-  let el = document.getElementById("lumenChatPanel");
-  let isBottom =
+  const el = document.getElementById("lumenChatPanel");
+  if (!el) return;
+  const isBottom =
     Math.ceil(el.scrollTop) + el.clientHeight >= el.scrollHeight;
 
-  if (isBottom || record.to == props.id) {
+  if (isBottom || row.to == props.id) {
     nextTick(() => {
       el.scrollTop = el.scrollHeight;
     });
   } else {
     talkStore.SET_TLAK_UNREAD_MESSAGE({
-      content: context,
-      nickname: record.name,
+      content: String(context ?? ""),
+      nickname: String(row.name ?? ""),
     });
   }
 }
 
-function formateDateAndTimeToString(date) {
+function formateDateAndTimeToString(date: LooseValue) {
   var hours = date.getHours();
   var mins = date.getMinutes();
   var secs = date.getSeconds();
@@ -275,7 +286,7 @@ function formateDateAndTimeToString(date) {
   );
 }
 
-function formatDateToString(date) {
+function formatDateToString(date: LooseValue) {
   var year = date.getFullYear();
   var month = date.getMonth() + 1;
   var day = date.getDate();
@@ -285,15 +296,12 @@ function formatDateToString(date) {
 }
 </script>
 
-<style scoped lang="less">
+<style scoped lang="scss">
 :deep(.el-tabs__nav ) {
   height: 60px;
   line-height: 60px;
 }
 
-:deep(.el-tab-pane ) {
-  // margin-left: 12px;
-}
 :deep(.el-tabs__nav-scroll) {
   min-width: 0;
 }

@@ -541,7 +541,8 @@
     </template>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
+// @ts-nocheck
 import { ref, watch, nextTick, computed } from "vue";
 import { CircleClose } from "@element-plus/icons-vue";
 import { Message } from "@/utils/message";

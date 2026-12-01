@@ -20,7 +20,7 @@
     <pre class="lum-scrollbar" v-html="$sanitizeHtml(formatCode(code, lang))" />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { ref } from 'vue'
 import Prism from 'prismjs'
 import 'prismjs/themes/prism-okaidia.css'
@@ -46,17 +46,17 @@ const fullscreen = ref(false)
 const lineNumber = ref(0)
 
 // created
-lineNumber.value = props.code.split(/\n/).length
+lineNumber.value = String(props.code).split(/\n/).length
 
-function formatCode(code, lang) {
+function formatCode(code: string | number, lang: string) {
   try {
-    return Prism.highlight(code, Prism.languages[lang], lang) + '<br/>'
+    return Prism.highlight(String(code), Prism.languages[lang], lang) + '<br/>'
   } catch (error) {
     return code
   }
 }
 </script>
-<style lang="less" scoped>
+<style lang="scss" scoped>
 .code-message {
   position: relative;
   overflow: hidden;

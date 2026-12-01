@@ -207,7 +207,8 @@
 
 
 
-<script setup>
+<script setup lang="ts">
+// @ts-nocheck
 
 import { ref, computed } from 'vue';
 
@@ -225,9 +226,9 @@ const iconMap = {
   Search, User, Rank
 };
 
-import RowConfigPanel from './RowConfigPanel.vue';
+import RowConfigPanel from './row-config-panel.vue';
 
-import ComponentConfigPanel from './ComponentConfigPanel.vue';
+import ComponentConfigPanel from './component-config-panel.vue';
 
 import { COMPONENT_DEFINITIONS } from '@/constants/decorate-pc';
 
@@ -238,35 +239,35 @@ import { COMPONENT_DEFINITIONS } from '@/constants/decorate-pc';
 
 
 
-import PanelCategoryNav from './PanelCategoryNav.vue';
+import PanelCategoryNav from './panel-category-nav.vue';
 
-import PanelChannelGrid from './PanelChannelGrid.vue';
+import PanelChannelGrid from './panel-channel-grid.vue';
 
-import PanelCategoryMegaMenu from './PanelCategoryMegaMenu.vue';
+import PanelCategoryMegaMenu from './panel-category-mega-menu.vue';
 
-import PanelCarousel from './PanelCarousel.vue';
+import PanelCarousel from './panel-carousel.vue';
 
-import PanelBrandWall from './PanelBrandWall.vue';
+import PanelBrandWall from './panel-brand-wall.vue';
 
-import PanelHotZone from './PanelHotZone.vue';
+import PanelHotZone from './panel-hot-zone.vue';
 
-import PanelFreeLayout from './PanelFreeLayout.vue';
+import PanelFreeLayout from './panel-free-layout.vue';
 
-import PanelPromoGroup from './PanelPromoGroup.vue';
+import PanelPromoGroup from './panel-promo-group.vue';
 
-import PanelVideo from './PanelVideo.vue';
+import PanelVideo from './panel-video.vue';
 
-import PanelGoods from './PanelGoods.vue';
-import PanelGridFloor from './PanelGridFloor.vue';
-import PanelGoodsGrid from './PanelGoodsGrid.vue';
-import PanelChannelFloor from './PanelChannelFloor.vue';
-import PanelRecommendFeed from './PanelRecommendFeed.vue';
-
-
-import PanelTitle from './PanelTitle.vue';
+import PanelGoods from './panel-goods.vue';
+import PanelGridFloor from './panel-grid-floor.vue';
+import PanelGoodsGrid from './panel-goods-grid.vue';
+import PanelChannelFloor from './panel-channel-floor.vue';
+import PanelRecommendFeed from './panel-recommend-feed.vue';
 
 
-import PanelNotice from './PanelNotice.vue';
+import PanelTitle from './panel-title.vue';
+
+
+import PanelNotice from './panel-notice.vue';
 
 
 

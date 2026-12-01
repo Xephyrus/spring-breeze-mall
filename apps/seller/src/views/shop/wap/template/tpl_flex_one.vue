@@ -14,7 +14,8 @@
         </div>
     </div>
 </template>
-<script setup>
+<script setup lang="ts">
+// @ts-nocheck
 import { computed } from 'vue'
 const props = defineProps(['res'])
 const px = (v) => `${(Number(v) || 0) / 2}px`

@@ -3,22 +3,22 @@
  */
 import type { Component } from "vue";
 
-import TplCategoryNav from "./TplCategoryNav.vue";
-import TplChannelGrid from "./TplChannelGrid.vue";
-import TplCategoryMegaMenu from "./TplCategoryMegaMenu.vue";
-import TplCarousel from "./TplCarousel.vue";
-import TplBrandWall from "./TplBrandWall.vue";
-import TplHotZone from "./TplHotZone.vue";
-import TplFreeLayout from "./TplFreeLayout.vue";
-import TplPromoGroup from "./TplPromoGroup.vue";
-import TplVideo from "./TplVideo.vue";
-import TplGoods from "./TplGoods.vue";
-import TplGridFloor from "./TplGridFloor.vue";
-import TplGoodsGrid from "./TplGoodsGrid.vue";
-import TplChannelFloor from "./TplChannelFloor.vue";
-import TplRecommendFeed from "./TplRecommendFeed.vue";
-import TplTitle from "./TplTitle.vue";
-import TplNotice from "./TplNotice.vue";
+import TplCategoryNav from "./tpl-category-nav.vue";
+import TplChannelGrid from "./tpl-channel-grid.vue";
+import TplCategoryMegaMenu from "./tpl-category-mega-menu.vue";
+import TplCarousel from "./tpl-carousel.vue";
+import TplBrandWall from "./tpl-brand-wall.vue";
+import TplHotZone from "./tpl-hot-zone.vue";
+import TplFreeLayout from "./tpl-free-layout.vue";
+import TplPromoGroup from "./tpl-promo-group.vue";
+import TplVideo from "./tpl-video.vue";
+import TplGoods from "./tpl-goods.vue";
+import TplGridFloor from "./tpl-grid-floor.vue";
+import TplGoodsGrid from "./tpl-goods-grid.vue";
+import TplChannelFloor from "./tpl-channel-floor.vue";
+import TplRecommendFeed from "./tpl-recommend-feed.vue";
+import TplTitle from "./tpl-title.vue";
+import TplNotice from "./tpl-notice.vue";
 
 export const CANVAS_TEMPLATE_MAP: Record<string, Component> = {
   // 导航 (3)

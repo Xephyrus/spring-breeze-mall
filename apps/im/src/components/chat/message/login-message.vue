@@ -10,7 +10,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref } from 'vue'
 import { parseTime } from '@/utils/functions'
 
@@ -31,10 +31,8 @@ const reason = ref('常用设备登录')
 
 // 原 created 生命周期逻辑，setup 顶层直接执行
 ip.value = props.detail.ip
-datetime.value = parseTime(
-  props.detail.created_at,
-  '{y}年{m}月{d}日 {h}:{i}:{s}'
-)
+datetime.value =
+  parseTime(props.detail.created_at, '{y}年{m}月{d}日 {h}:{i}:{s}') || ''
 address.value = props.detail.address
 reason.value = props.detail.reason
 
@@ -78,7 +76,7 @@ function getExploreOs(userAgent = '') {
   }
 }
 </script>
-<style lang="less" scoped>
+<style lang="scss" scoped>
 .login-message {
   width: 300px;
   min-height: 50px;

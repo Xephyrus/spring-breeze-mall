@@ -241,7 +241,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+// @ts-nocheck
 import { onMounted, reactive, ref } from "vue";
 import * as API_Member from "@/api/member";
 import { Message } from "@/utils/message";

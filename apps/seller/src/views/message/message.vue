@@ -79,7 +79,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+// @ts-nocheck
 import { computed, onMounted, reactive, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import { Bell, ChatDotRound, Clock, Delete } from "@element-plus/icons-vue";

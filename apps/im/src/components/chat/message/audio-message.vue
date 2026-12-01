@@ -27,7 +27,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed, ref } from "vue";
 
 defineOptions({ name: 'AudioMessage' });
@@ -39,15 +39,15 @@ defineProps({
   },
 });
 
-function formatSeconds(value) {
+function formatSeconds(value: number | string) {
   // 语音时长格式化：<60s 显示 mm:ss，>=1h 显示 h:mm:ss
   // 原实现用 `10 > theTime > 0` 判断补零（JS 里等价于 (10>theTime) > 0，恒为 true），
   // 会把 15 秒格式化成 "0:015"；这里按总秒数重新算，顺带修掉 60 秒/60 分钟的边界问题。
-  const total = Math.max(0, parseInt(value) || 0)
+  const total = Math.max(0, parseInt(String(value)) || 0)
   const hours = Math.floor(total / 3600)
   const minutes = Math.floor((total % 3600) / 60)
   const seconds = total % 60
-  const pad2 = (n) => (n < 10 ? '0' + n : '' + n)
+  const pad2 = (n: number) => (n < 10 ? '0' + n : '' + n)
   const mmss = pad2(minutes) + ':' + pad2(seconds)
   return hours > 0 ? hours + ':' + mmss : mmss
 }
@@ -58,7 +58,7 @@ const duration = ref(0)
 const currentTime = ref(0)
 const progress = ref(0)
 
-const audio = ref(null)
+const audio = ref<HTMLAudioElement | null>(null)
 
 const getTotalDuration = computed(() => formatSeconds(duration.value))
 const getCurrDuration = computed(() => formatSeconds(currentTime.value))
@@ -68,7 +68,8 @@ function toPlay() {
     return
   }
 
-  let audioEl = audio.value
+  const audioEl = audio.value
+  if (!audioEl) return
   if (isPlay.value) {
     audioEl.pause()
   } else {
@@ -79,13 +80,15 @@ function toPlay() {
 
 // 当目前的播放位置已更改时
 function timeupdate() {
-  let audioEl = audio.value
+  const audioEl = audio.value
+  if (!audioEl) return
   currentTime.value = audioEl.currentTime
   progress.value = (audioEl.currentTime / audioEl.duration) * 100
 }
 
 // 当浏览器可以播放音频/视频时
 function canplay() {
+  if (!audio.value) return
   duration.value = audio.value.duration
   loading.value = false
 }
@@ -95,7 +98,7 @@ function ended() {
   isPlay.value = false
 }
 </script>
-<style scoped lang="less">
+<style scoped lang="scss">
 .audio-message {
   width: 200px;
   height: 60px;

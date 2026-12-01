@@ -119,7 +119,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+// @ts-nocheck
 import { onMounted, reactive, ref } from "vue";
 import { useRoute } from "vue-router";
 import { getLiveInfo } from "@/api/promotion";

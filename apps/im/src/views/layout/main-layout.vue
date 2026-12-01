@@ -43,7 +43,7 @@
     </audio>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { computed, watch } from "vue";
 import { useAppStore } from "@/stores/app";
 import { useUserStore } from "@/stores/user";
@@ -87,9 +87,9 @@ watch(unreadNum, (n, o) => {
 setApplyNum();
 
 function play () {
-  document
-    .querySelector("#audio")
-    .play()
+  const audio = document.querySelector("#audio") as HTMLAudioElement | null;
+  audio
+    ?.play()
     .catch(() => {
       console.error("消息提示音播放异常");
     });
@@ -104,7 +104,7 @@ function setApplyNum () {
   return;
 }
 </script>
-<style lang="less" >
+<style lang="scss" >
 .main-layout {
   position: fixed;
   width: 88%;

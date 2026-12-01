@@ -260,7 +260,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+// @ts-nocheck
 import { ref, watch } from "vue";
 import { Plus } from "@element-plus/icons-vue";
 import { ensureVideoItem } from "@/utils/decorate/video-style";

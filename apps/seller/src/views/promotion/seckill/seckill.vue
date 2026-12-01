@@ -108,7 +108,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+// @ts-nocheck
 import { onMounted, reactive, ref } from "vue";
 import { useRouter } from "vue-router";
 import { seckillList } from "@/api/promotion";

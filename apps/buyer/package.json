@@ -39,7 +39,6 @@
     "eslint": "catalog:",
     "eslint-plugin-vue": "catalog:",
     "globals": "catalog:",
-    "less": "catalog:",
     "vue-eslint-parser": "catalog:",
     "vite": "catalog:",
     "@vitejs/plugin-vue": "catalog:",

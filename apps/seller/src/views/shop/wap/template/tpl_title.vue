@@ -24,7 +24,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+// @ts-nocheck
 import { computed } from "vue";
 
 defineOptions({ title: "标题栏" });

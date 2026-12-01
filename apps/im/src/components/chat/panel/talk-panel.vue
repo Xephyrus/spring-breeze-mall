@@ -188,7 +188,8 @@
     <OtherLink :toUser="toUser" :id="id" :goodsParams="goodsParams" class="chat-sidebar" />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
 import {
   computed,
   getCurrentInstance,
@@ -199,11 +200,11 @@ import {
 } from "vue";
 import { textReplaceEmoji, emojistwo } from "@/utils/emojis";
 import OtherLink from "@/components/chat/panel/other-link.vue";
-import TalkSearchRecord from "@/components/chat/talk-search-record";
-import MeEditor from "@/components/editor/me-editor";
+import TalkSearchRecord from "@/components/chat/talk-search-record.vue";
+import MeEditor from "@/components/editor/me-editor.vue";
 import ImageMessage from "@/components/chat/message/image-message.vue";
-import PanelHeader from "./panel-header";
-import PanelToolbar from "./panel-toolbar";
+import PanelHeader from "./panel-header.vue";
+import PanelToolbar from "./panel-toolbar.vue";
 import SocketInstance from "@/im-server/socket-instance";
 import { SvgMentionDown } from "@/core/icons";
 import { formatTime, parseTime, copyTextToClipboard } from "@/utils/functions";
@@ -253,7 +254,7 @@ const props = defineProps({
 const emit = defineEmits(["close-talk"]);
 
 // 全局属性（$notify/$contacts/$user/$contextmenu）通过实例代理访问，行为与原 this.$xxx 一致
-const { proxy } = getCurrentInstance();
+const proxy = getCurrentInstance()!.proxy as LooseValue;
 
 const userStore = useUserStore();
 const appStore = useAppStore();
@@ -272,11 +273,7 @@ const loadRecord = reactive({
 });
 
 // 多选相关操作
-const multiSelect = ref({
-  isOpen: false,
-  items: [],
-  mode: 0,
-});
+const multiSelect = ref<{ isOpen: boolean; items: LooseValue[]; mode: number }>({ isOpen: false, items: [], mode: 0 });
 
 // 群组Box
 const group = reactive({
@@ -300,7 +297,7 @@ const tipsBoard = ref(false);
 let recordsRequestId = 0;
 
 // PanelHeader 组件实例（模板 ref="panelHeader"）
-const panelHeader = ref(null);
+const panelHeader = ref<LooseValue>(null);
 
 const talkItems = computed(() => talkStore.talkItems);
 const name = computed(() => userStore.name);
@@ -328,7 +325,7 @@ watch(
 );
 
 // 处理 Header 组件事件
-function handleHeaderEvent(event_name) {
+function handleHeaderEvent(event_name: LooseValue) {
   switch (event_name) {
     case "history":
       findChatRecord.value = true;
@@ -352,7 +349,7 @@ function handleHeaderEvent(event_name) {
 // },
 // #TODO 冗余代码
 
-function formatDateToString(date) {
+function formatDateToString(date: LooseValue) {
   var year = date.getFullYear();
   var month = date.getMonth() + 1;
   var day = date.getDate();
@@ -367,11 +364,11 @@ function formatDateToString(date) {
  * @param format 转换格式
  * @returns {*|string}
  */
-function unixToDate(unix, format) {
+function unixToDate(unix: LooseValue, format: LooseValue) {
   if (!unix) return unix;
   let _format = format || "yyyy-MM-dd hh:mm:ss";
   const d = new Date(unix);
-  const o = {
+  const o: Record<string, number> = {
     "M+": d.getMonth() + 1,
     "d+": d.getDate(),
     "h+": d.getHours(),
@@ -390,13 +387,13 @@ function unixToDate(unix, format) {
       _format = _format.replace(
         RegExp.$1,
         RegExp.$1.length === 1
-          ? o[k]
+          ? String(o[k])
           : ("00" + o[k]).substr(("" + o[k]).length)
       );
   return _format;
 }
 
-function formateDateAndTimeToString(date) {
+function formateDateAndTimeToString(date: LooseValue) {
   var hours = date.getHours();
   var mins = date.getMinutes();
   var secs = date.getSeconds();
@@ -412,18 +409,18 @@ function formateDateAndTimeToString(date) {
 // #冗余代码结束
 
 // 重新发送消息
-function againSendMessage(val) {
+function againSendMessage(val: LooseValue) {
 
   submitSendMessage(val.text, val.messageType)
 }
 
 // 发送已上传图片，复用消息发送和失败重发流程。
-function submitSendImage(url) {
+function submitSendImage(url: LooseValue) {
   submitSendMessage(url, "PICTURE");
 }
 
 // 发送文本或图片，重发保持原类型，发送图片时保留文字草稿。
-function submitSendMessage(content, messageType = "MESSAGE") {
+function submitSendMessage(content: LooseValue, messageType: LooseValue = "MESSAGE") {
   const record = {
     operation_type: "MESSAGE",
     to: props.params.receiver_id,
@@ -459,10 +456,11 @@ function submitSendMessage(content, messageType = "MESSAGE") {
   // 插入对话记录
   dialogueStore.PUSH_DIALOGUE(insterChat);
   // 获取聊天面板元素节点
-  let el = document.getElementById("lumenChatPanel");
+  const el = document.getElementById("lumenChatPanel");
+  if (!el) return;
 
   // 判断的滚动条是否在底部
-  let isBottom =
+  const isBottom =
     Math.ceil(el.scrollTop) + el.clientHeight >= el.scrollHeight;
 
   if (isBottom || record.to == id.value) {
@@ -471,14 +469,14 @@ function submitSendMessage(content, messageType = "MESSAGE") {
     });
   } else {
     talkStore.SET_TLAK_UNREAD_MESSAGE({
-      content: messageType === "PICTURE" ? "[图片]" : content,
-      nickname: record.name,
+      content: String(messageType === "PICTURE" ? "[图片]" : content ?? ""),
+      nickname: String((record as Record<string, LooseValue>).name ?? ""),
     });
   }
 }
 
 // 推送编辑事件消息
-function onKeyboardEvent(text) {
+function onKeyboardEvent(text: LooseValue) {
   talkStore.UPDATE_TALK_ITEM({
     index_name: index_name.value,
     draft_text: text,
@@ -582,7 +580,7 @@ function loadChatRecords() {
 }
 
 // 多选处理方式
-function handleMultiMode(value) {
+function handleMultiMode(value: LooseValue) {
   if (value == "close") {
     closeMultiSelect();
     return false;
@@ -623,14 +621,15 @@ function handleMultiMode(value) {
 }
 
 // 确认消息转发联系人事件
-function confirmSelectContacts(data) {
-  let user_ids = [];
-  let group_ids = [];
-  data.forEach((item) => {
-    if (item.type == 1) {
-      user_ids.push(item.id);
+function confirmSelectContacts(data: LooseValue) {
+  const user_ids: LooseValue[] = [];
+  const group_ids: LooseValue[] = [];
+  (data as LooseValue[]).forEach((item) => {
+    const row = item as Record<string, LooseValue>;
+    if (row.type == 1) {
+      user_ids.push(row.id);
     } else {
-      group_ids.push(item.id);
+      group_ids.push(row.id);
     }
   });
 
@@ -654,7 +653,7 @@ function confirmSelectContacts(data) {
 }
 
 // 处理消息时间是否显示
-function compareTime(index, datetime) {
+function compareTime(index: LooseValue, datetime: LooseValue) {
   if (datetime == undefined) {
     return false;
   }
@@ -687,12 +686,12 @@ function compareTime(index, datetime) {
 }
 
 // 查看好友用户信息
-function catFriendDetail(value) {
+function catFriendDetail(value: LooseValue) {
   proxy.$user(value);
 }
 
 // 撤回消息
-function revokeRecords(index, item) {
+function revokeRecords(index: LooseValue, item: LooseValue) {
   ServeRevokeRecords({
     record_id: item.id,
   }).then((res) => {
@@ -703,7 +702,7 @@ function revokeRecords(index, item) {
 }
 
 // 删除消息
-function removeRecords(index, item) {
+function removeRecords(index: LooseValue, item: LooseValue) {
   let receiver_id = item.receiver_id;
   if (item.talk_type == 1 && item.user_id != id.value) {
     receiver_id = item.user_id;
@@ -721,7 +720,7 @@ function removeRecords(index, item) {
 }
 
 // 从列表中删除记录
-function delRecords(arr) {
+function delRecords(arr: LooseValue) {
   dialogueStore.BATCH_DELETE_DIALOGUE(arr);
   // 原代码 return this 供链式调用 closeMultiSelect
   return { closeMultiSelect };
@@ -739,12 +738,12 @@ function closeMultiSelect() {
 }
 
 // 判断记录是否选中
-function verifyMultiSelect(records_id) {
+function verifyMultiSelect(records_id: LooseValue) {
   return multiSelect.value.items.indexOf(records_id) >= 0;
 }
 
 // 触发多选事件
-function triggerMultiSelect(records_id) {
+function triggerMultiSelect(records_id: LooseValue) {
   let i = multiSelect.value.items.indexOf(records_id);
   if (i >= 0) {
     multiSelect.value.items.splice(i, 1);
@@ -761,18 +760,19 @@ function triggerMultiSelect(records_id) {
 }
 
 // 验证是否存在选择的指定类型的消息
-function verifyMultiSelectType(type) {
+function verifyMultiSelectType(type: LooseValue) {
   return records.value.some((item) => {
     return verifyMultiSelect(item.id) && item.messageType == type;
   });
 }
 
 // 消息点击右键触发自定义菜单
-function onCopy(idx, item, event) {
-  let menus = [];
+function onCopy(idx: LooseValue, item: LooseValue, event: LooseValue) {
+  let menus: LooseValue[] = [];
   let content = "";
-  if (document.getElementById("copy_class_" + item.id)) {
-    content = document.getElementById("copy_class_" + item.id).innerText;
+  const copyEl = document.getElementById("copy_class_" + (item as Record<string, LooseValue>).id);
+  if (copyEl) {
+    content = copyEl.innerText;
   }
 
   if (content) {
@@ -857,7 +857,7 @@ function hideChatGroup() {
 }
 
 // 修改群聊免打扰状态
-function disturbChange(detail) {
+function disturbChange(detail: LooseValue) {
   talkStore.UPDATE_TALK_ITEM({
     index_name: `2_${props.params.receiver_id}`,
     is_disturb: parseInt(detail.status),
@@ -870,12 +870,12 @@ function quitGroupSuccess() {
 }
 
 // 同步群信息
-function syncGroupInfo(groupInfo) {
+function syncGroupInfo(groupInfo: LooseValue) {
   panelHeader.value.setGroupNum(groupInfo.members_num);
 }
 
 // 对话面板滚动事件
-function talkPanelScroll(e) {
+function talkPanelScroll(e: LooseValue) {
   if (e.target.scrollTop == 0 && loadRecord.status == 1) {
     loadChatRecords();
     return;
@@ -890,11 +890,12 @@ function talkPanelScroll(e) {
 
 // 聊天版本滚动到底部
 function talkPanelScrollBottom() {
-  let el = document.getElementById("lumenChatPanel");
+  const el = document.getElementById("lumenChatPanel");
+  if (!el) return;
   el.scrollTop = el.scrollHeight;
 }
 </script>
-<style lang="less" scoped>
+<style lang="scss" scoped>
 /* 固定侧栏宽度，防止 tab 内容最小宽度挤压聊天区域。 */
 .chat-main {
   flex: 1 1 0;
@@ -1261,8 +1262,8 @@ function talkPanelScrollBottom() {
   }
 }
 
-@bg-left-color: #f2f2f2;
-@bg-right-color: #409eff;
+$bg-left-color: #f2f2f2;
+$bg-right-color: #409eff;
 
 .text-message {
   position: relative;
@@ -1287,21 +1288,21 @@ function talkPanelScrollBottom() {
 
   &.left {
     color: #3a3a3a;
-    background: @bg-left-color;
+    background: $bg-left-color;
 
     .arrow {
-      border-color: transparent @bg-left-color transparent transparent;
+      border-color: transparent $bg-left-color transparent transparent;
     }
   }
 
   &.right {
     color: #fff;
-    background: @bg-right-color;
+    background: $bg-right-color;
 
     .arrow {
       right: -10px;
       left: unset;
-      border-color: transparent transparent transparent @bg-right-color;
+      border-color: transparent transparent transparent $bg-right-color;
     }
   }
 

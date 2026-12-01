@@ -181,7 +181,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+// @ts-nocheck
 import { onMounted, ref } from "vue";
 import * as API_Order from "@/api/order";
 import { uploadFile } from "@/libs/axios";

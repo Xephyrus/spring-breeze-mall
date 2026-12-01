@@ -16,7 +16,7 @@
     </div>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { ref } from 'vue'
 import { formatSize, download } from '@/utils/functions'
 
@@ -47,7 +47,7 @@ fileSize.value = formatSize(props.file.file_size)
 
 // download 直接从 @/utils/functions 导入，模板中照用
 </script>
-<style lang="less" scoped>
+<style lang="scss" scoped>
 .file-message {
   width: 250px;
   height: 85px;

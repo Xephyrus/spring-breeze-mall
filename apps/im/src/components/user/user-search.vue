@@ -34,13 +34,14 @@
     </div>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
 import { ref, nextTick, getCurrentInstance } from 'vue'
 import { ServeSearchContact } from '@/api/contacts'
 
 defineOptions({ name: 'UserSearch' })
 
-const { proxy } = getCurrentInstance()
+const proxy = getCurrentInstance()!.proxy as LooseValue
 
 const loading = ref(false)
 const isShow = ref(false)
@@ -52,7 +53,7 @@ const open = () => {
   mobile.value = ''
   isShow.value = true
   nextTick(() => {
-    document.getElementById('serach-mobile').focus()
+    document.getElementById('serach-mobile')?.focus()
   })
 }
 
@@ -70,7 +71,8 @@ const onSubmit = () => {
   })
     .then(res => {
       if (res.code == 200) {
-        proxy.$user(res.data.id)
+        const payload = res.data as { id?: string | number } | undefined
+        if (payload?.id != null) proxy.$user(payload.id)
         close()
       } else {
         error.value = true
@@ -84,7 +86,7 @@ const onSubmit = () => {
 // 父组件通过 ref 调用 open()（im/src/views/message/index.vue）
 defineExpose({ open, close })
 </script>
-<style lang="less" scoped>
+<style lang="scss" scoped>
 .lum-dialog-box {
   width: 450px;
   max-width: 450px;

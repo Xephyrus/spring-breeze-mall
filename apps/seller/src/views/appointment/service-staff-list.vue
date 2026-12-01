@@ -96,7 +96,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+// @ts-nocheck
 import { ref } from "vue";
 import { useTable } from "@/utils/use-table";
 import { getUserListData } from "@/api/index";

@@ -18,7 +18,7 @@ import "vue-virtual-scroller/dist/vue-virtual-scroller.css";
 
 import { setupContextmenu } from "@/plugins/contextmenu";
 import "@/permission";
-import "@/assets/css/global.less";
+import "@/assets/css/global.scss";
 
 const app = createApp(App);
 

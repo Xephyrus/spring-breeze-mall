@@ -464,7 +464,8 @@
 
 </template>
 
-<script setup>
+<script setup lang="ts">
+// @ts-nocheck
 
 import { ref, computed, onMounted, onUnmounted, reactive, provide, nextTick, watch } from 'vue';
 import liliDialog from '@/views/lili-dialog/index.vue';

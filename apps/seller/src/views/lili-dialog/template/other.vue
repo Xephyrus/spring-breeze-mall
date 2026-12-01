@@ -44,7 +44,8 @@
     </el-row>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
+// @ts-nocheck
 import { markRaw, ref } from "vue";
 import { useRoute } from "vue-router";
 import {

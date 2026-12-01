@@ -1,5 +1,6 @@
 import { defineStore } from "pinia";
 import { getSort, getMutipSort } from "@/utils/functions";
+import type { LooseValue } from "@/types/loose";
 import type { TalkItem } from "./types";
 
 /** 未读消息提示（顶部轻提示） */
@@ -43,10 +44,12 @@ export const useTalkStore = defineStore("talks", {
       this.items = resource.items;
     },
 
-    // 更新对话节点
-    UPDATE_TALK_ITEM(resource: { index_name: string } & Record<string, unknown>): void {
+    // 更新对话节点（index_name 允许 null：当前会话未选中时草稿清空仍会调用）
+    UPDATE_TALK_ITEM(resource: { index_name?: string | null } & Record<string, LooseValue>): void {
+      const indexName = resource.index_name;
+      if (!indexName) return;
       const index = this.items.findIndex(
-        (item) => item.userId === resource.index_name.split("_")[1]
+        (item) => item.userId === indexName.split("_")[1]
       );
       if (index >= 0) Object.assign(this.items[index], resource);
     },

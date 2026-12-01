@@ -80,7 +80,8 @@
   </el-dialog>
 </template>
 
-<script setup>
+<script setup lang="ts">
+// @ts-nocheck
 import { computed, ref } from "vue";
 import {
   downloadGoodsImportTemplate,

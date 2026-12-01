@@ -122,7 +122,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+// @ts-nocheck
 import { onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import uploadPicThumb from "@/views/my-components/lili/upload-pic-thumb";

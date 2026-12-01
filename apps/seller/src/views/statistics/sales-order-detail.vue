@@ -67,7 +67,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+// @ts-nocheck
 import { onMounted, ref } from "vue";
 import { useTable } from "@/utils/use-table";
 import * as API_Statistics from "@/api/statistics";

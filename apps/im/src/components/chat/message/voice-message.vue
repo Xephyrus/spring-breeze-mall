@@ -2,9 +2,9 @@
   <div class="voice-message"></div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 defineOptions({
   name: 'VoiceMessage',
 })
 </script>
-<style lang="less" scoped></style>
+<style lang="scss" scoped></style>

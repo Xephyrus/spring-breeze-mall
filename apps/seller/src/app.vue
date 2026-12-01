@@ -4,7 +4,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+// @ts-nocheck
 import { onMounted } from "vue";
 import Cookies from "js-cookie";
 import util from "@/libs/util";

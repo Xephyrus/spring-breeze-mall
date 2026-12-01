@@ -85,7 +85,8 @@
     </div>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
+// @ts-nocheck
 import { computed, markRaw, onMounted, ref, watch } from "vue";
 import * as API_GOODS from "@/api/goods";
 import { Box, Calendar, CreditCard, Ticket } from "@element-plus/icons-vue";
@@ -94,7 +95,7 @@ import { Message } from "@/utils/message";
 const emit = defineEmits(["change"]);
 
 const selectGoodsType = ref(false);
-// icon 直接存组件对象：<script setup> 下无 components 选项，字符串名无法在 <component :is> 中解析
+// icon 直接存组件对象：<script setup lang="ts"> 下无 components 选项，字符串名无法在 <component :is> 中解析
 const goodsTypeWay = ref([
   {
     title: "实物商品",

@@ -62,7 +62,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+// @ts-nocheck
 import { nextTick, onMounted, reactive, ref } from "vue";
 import * as API_Shop from "@/api/shops";
 import { validateMobile } from "@spring-breeze/shared";

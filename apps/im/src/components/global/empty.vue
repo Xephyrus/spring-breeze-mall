@@ -7,7 +7,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { noOncallImage } from "@/assets/images";
 
 defineOptions({
@@ -25,7 +25,7 @@ defineProps({
   },
 })
 </script>
-<style lang="less" scoped>
+<style lang="scss" scoped>
 .empty-content {
   width: 100%;
   height: 60%;

@@ -30,7 +30,8 @@
     </el-container>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
 import { ref, watch } from 'vue'
 
 defineOptions({ name: 'MeEditorImageView' })
@@ -63,14 +64,14 @@ function closeBox() {
 }
 
 // 清理切换会话后的预览，仅对有效文件读取内容。
-function loadFile(file) {
+function loadFile(file: LooseValue) {
   src.value = ''
   if (!file) return
   let reader = new FileReader()
-  fileSize.value = Math.ceil(file.size / 1024)
-  fileName.value = file.name
+  fileSize.value = String(Math.ceil(Number(file.size) / 1024))
+  fileName.value = String(file.name ?? '')
   reader.onload = () => {
-    src.value = reader.result
+    src.value = typeof reader.result === 'string' ? reader.result : ''
   }
 
   reader.readAsDataURL(file)
@@ -86,7 +87,7 @@ function uploadImage() {
 // 父组件通过 $refs.imageViewer 访问 loading / closeBox
 defineExpose({ loading, closeBox })
 </script>
-<style lang="less" scoped>
+<style lang="scss" scoped>
 .lum-dialog-box {
   width: 500px;
   max-width: 500px;

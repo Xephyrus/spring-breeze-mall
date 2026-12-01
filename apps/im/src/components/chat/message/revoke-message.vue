@@ -13,7 +13,7 @@
     </div>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { useUserStore } from "@/stores/user";
 import { formatTime as sendTime } from "@/utils/functions";
 
@@ -26,10 +26,11 @@ const userStore = useUserStore();
 defineProps({
   item: {
     type: Object,
+    required: true,
   },
 });
 </script>
-<style lang="less" scoped>
+<style lang="scss" scoped>
 .revoke-message {
   display: flex;
   justify-content: center;

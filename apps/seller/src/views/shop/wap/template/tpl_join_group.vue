@@ -27,7 +27,8 @@
     </div>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
+// @ts-nocheck
 defineProps(["res"]);
 </script>
 <style lang="scss" scoped>

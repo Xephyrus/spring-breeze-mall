@@ -1,5 +1,5 @@
 <template>
-  <el-header id="panel-header">
+  <el-header class="panel-header">
     <div class="module left-module">
       <span
         class="icon-badge"
@@ -39,8 +39,9 @@
     </div>
   </el-header>
 </template>
-<script setup>
+<script setup lang="ts">
 import { reactive, ref, watch } from 'vue'
+import type { LooseValue } from '@/types/loose'
 
 const props = defineProps({
   data: {
@@ -51,6 +52,7 @@ const props = defineProps({
         receiver_id: 0,
         params: 0,
         nickname: '',
+        is_robot: 0,
       }
     },
   },
@@ -66,11 +68,12 @@ const props = defineProps({
 
 const emit = defineEmits(['event'])
 
-const params = reactive({
+const params = reactive<Record<string, LooseValue>>({
   talk_type: 0,
   receiver_id: 0,
   params: 0,
   nickname: '',
+  is_robot: 0,
 })
 const isOnline = ref(false)
 const isKeyboard = ref(false)
@@ -97,34 +100,34 @@ watch(
 watch(
   () => props.keyboard,
   (value) => {
-    isKeyboard.value = value
+    isKeyboard.value = Boolean(value)
     setTimeout(() => {
       isKeyboard.value = false
     }, 2000)
   }
 )
 
-function setOnlineStatus(value) {
-  isOnline.value = value
+function setOnlineStatus(value: LooseValue) {
+  isOnline.value = Boolean(value)
 }
 
-function setParamsData(object) {
+function setParamsData(object: LooseValue) {
   Object.assign(params, object)
 }
 
-function setGroupNum(value) {
-  groupNum.value = value
+function setGroupNum(value: LooseValue) {
+  groupNum.value = Number(value) || 0
 }
 
-function triggerEvent(event_name) {
+function triggerEvent(event_name: LooseValue) {
   emit('event', event_name)
 }
 
 // 父组件 TalkPanel 通过 $refs.panelHeader.setGroupNum() 访问
 defineExpose({ setGroupNum })
 </script>
-<style lang="less" scoped>
-#panel-header {
+<style lang="scss" scoped>
+.panel-header {
   display: flex;
   align-items: center;
   justify-content: space-between;

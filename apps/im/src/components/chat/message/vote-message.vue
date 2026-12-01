@@ -26,7 +26,7 @@
               <p class="vote-progress">
                 <el-progress
                   :show-text="false"
-                  :percentage="parseInt(option.progress)"
+                  :percentage="parseInt(String(option.progress))"
                 />
               </p>
             </div>
@@ -38,7 +38,11 @@
         </template>
         <template v-else>
           <div class="vbody">
-            <p class="option" v-for="option in options" :key="option.value">
+            <p
+              class="option"
+              v-for="(option, index) in options"
+              :key="option.value"
+            >
               <el-checkbox
                 v-model="option.is_checked"
                 @change="toSelect2(option)"
@@ -59,12 +63,21 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, computed } from "vue";
 import { ServeConfirmVoteHandle } from "@/api/chat";
 import { useUserStore } from "@/stores/user";
+import type { LooseValue } from "@/types/loose";
 
 defineOptions({ name: "VoteMessage" });
+
+type VoteOption = {
+  value: string | number;
+  text: string;
+  is_checked: boolean | string | number;
+  num: number;
+  progress: string | number;
+};
 
 const props = defineProps({
   vote: {
@@ -82,7 +95,7 @@ const userStore = useUserStore();
 const answer_mode = ref(0);
 const title = ref("啊谁叫你打开你卡沙发那,那就是看、卡收纳是你");
 const radio_value = ref("");
-const options = ref([]);
+const options = ref<VoteOption[]>([]);
 const is_vote = ref(false);
 const answer_num = ref(0);
 const answered_num = ref(0);
@@ -102,7 +115,7 @@ function loadRefresh() {
   }, 500);
 }
 
-function updateStatistics(data) {
+function updateStatistics(data: LooseValue) {
   let count = data.count;
   options.value.forEach((option) => {
     option.num = data.options[option.value];
@@ -113,7 +126,7 @@ function updateStatistics(data) {
   });
 }
 
-function toSelect(option, index) {
+function toSelect(option: VoteOption, index: number) {
   if (answer_mode.value == 0) {
     options.value.forEach((option) => {
       option.is_checked = false;
@@ -123,7 +136,7 @@ function toSelect(option, index) {
   options.value[index].is_checked = !option.is_checked;
 }
 
-function toSelect2(option) {
+function toSelect2(option: VoteOption) {
   if (answer_mode.value == 0) {
     options.value.forEach((item) => {
       if (option.value == item.value) {
@@ -140,7 +153,7 @@ function toVote() {
     return false;
   }
 
-  let items = [];
+  const items: Array<string | number> = [];
   options.value.forEach((item) => {
     if (item.is_checked) {
       items.push(item.value);
@@ -153,20 +166,21 @@ function toVote() {
   }).then((res) => {
     if (res.code == 200) {
       is_vote.value = true;
-      updateStatistics(res.data);
+      updateStatistics(res.result);
     }
   });
 }
 
 // 原 created() 生命周期逻辑
-let user_id = userStore.id;
-let { detail, statistics, vote_users } = props.vote;
+const user_id = userStore.id;
+const vote = props.vote as LooseValue;
+const { detail, statistics, vote_users } = vote;
 
 answer_mode.value = detail.answer_mode;
 answer_num.value = detail.answer_num;
 answered_num.value = detail.answered_num;
 
-detail.answer_option.forEach((item) => {
+detail.answer_option.forEach((item: LooseValue) => {
   options.value.push({
     value: item.key,
     text: item.value,
@@ -176,13 +190,13 @@ detail.answer_option.forEach((item) => {
   });
 });
 
-is_vote.value = vote_users.some((value) => {
+is_vote.value = vote_users.some((value: LooseValue) => {
   return value == user_id;
 });
 
 updateStatistics(statistics);
 </script>
-<style lang="less" scoped>
+<style lang="scss" scoped>
 .vote-message {
   width: 300px;
   min-height: 150px;

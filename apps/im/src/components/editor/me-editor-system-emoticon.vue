@@ -39,7 +39,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
 import { ref } from 'vue'
 import { ServeFindSysEmoticon, ServeSetUserEmoticon } from '@/api/emoticon'
 import { useEmoticonStore } from '@/stores/emoticon'
@@ -50,7 +51,7 @@ const emit = defineEmits(['close'])
 
 const emoticonStore = useEmoticonStore()
 
-const items = ref([])
+const items = ref<LooseValue[]>([])
 
 function closeBox() {
   emit('close')
@@ -60,12 +61,12 @@ function closeBox() {
 function loadSysEmoticon() {
   ServeFindSysEmoticon().then(res => {
     if (res.code == 200) {
-      items.value = res.data
+      items.value = Array.isArray(res.data) ? res.data : []
     }
   })
 }
 
-function setEmoticon(index, item, type) {
+function setEmoticon(index: LooseValue, item: LooseValue, type: LooseValue) {
   ServeSetUserEmoticon({
     emoticon_id: item.id,
     type: type,
@@ -73,7 +74,7 @@ function setEmoticon(index, item, type) {
     if (res.code == 200) {
       if (type == 1) {
         items.value[index].status = 1
-        emoticonStore.APPEND_SYS_EMOTICON(res.data)
+        emoticonStore.APPEND_SYS_EMOTICON(res.data as import("@/stores/types").EmoticonGroup)
       } else {
         items.value[index].status = 0
         emoticonStore.REMOVE_SYS_EMOTICON({
@@ -86,7 +87,7 @@ function setEmoticon(index, item, type) {
 
 loadSysEmoticon()
 </script>
-<style lang="less" scoped>
+<style lang="scss" scoped>
 .lum-dialog-box {
   width: 350px;
   max-width: 350px;

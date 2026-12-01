@@ -33,7 +33,7 @@
 | **manager** 平台运营端 | 商品、订单、会员、营销、分销、直播、装修、统计、系统设置 | ✅ Vue 3.5 + TS + Vite 8（路由/菜单 kebab 已对齐） |
 | **seller** 商家端 | 商家入驻、商品、订单、结算 | ✅ Vue 3 + TS + Vite 8（路由 kebab 已对齐） |
 | **buyer** PC 买家端 | 商城前台 | ✅ Vue 3 + TS + Vite 8（路由 name/path kebab 已对齐） |
-| **im** 客服端 | 在线客服、实时会话 | ✅ Vue 3 + TS + Vite 8（路由 kebab 已对齐） |
+| **im** 客服端 | 在线客服、实时会话 | ✅ Vue 3 + TS + Vite 8 + SCSS（路由 kebab 已对齐；typecheck 0） |
 | **uniapp** 移动端 | H5 / 小程序 / App | ✅ TS 全量（214 个 SFC + 112 个 `.ts`），构建仍走 HBuilderX |
 
 ### 质量门（CI 全绿）
@@ -57,7 +57,7 @@
 | 层 | 选型 |
 |---|---|
 | 后端 | JDK 25 · Spring Boot 4.0.7 · MyBatis-Plus · Maven（`backend/mvnw`） |
-| 前端（五个端） | Vue 3.5 · TypeScript 5.9 · Vite 8 · SCSS（manager 另用 Element Plus 2.14） |
+| 前端（五个端） | Vue 3.5 · TypeScript 5.9 · Vite 8 · **统一 SCSS**（无 Less）；manager / seller / im 使用 Element Plus 2.14 |
 | 移动端 | uni-app 4.5 · uview-plus（**构建走 HBuilderX**，仓库不引 `@dcloudio/vite-plugin-uni`） |
 | 包管理 | pnpm **12.23.0**（`packageManager` 固定；workspace + catalog） |
 | 中间件 | MySQL 9.7 · Redis 8 · Elasticsearch（可选，IK 分词） |
@@ -75,7 +75,7 @@ spring-breeze-mall/
 │   ├── manager/          # 平台运营端（Vue 3 + TS + Vite 8 + Element Plus）
 │   ├── seller/           # 商家端（Vite 8 + TS）
 │   ├── buyer/            # PC 买家端（Vue 3 + TS + Vite 8）
-│   ├── im/               # IM 客服端（Vite 8）
+│   ├── im/               # IM 客服端（Vite 8 + TS + SCSS）
 │   └── uniapp/           # 移动端（uni-app）
 ├── backend/
 │   ├── framework/        # 公共框架（业务核心；商家能力也在此）
@@ -502,8 +502,8 @@ corepack pnpm ci:precheck      # 或 node scripts/check-case-sensitivity.mjs
 | [`apps/seller/MIGRATION-SELLER.md`](apps/seller/MIGRATION-SELLER.md) | seller 迁移记录（M0–M5，含菜单 SQL 与豁免说明） |
 | [`apps/seller/MIGRATION-BASELINE.md`](apps/seller/MIGRATION-BASELINE.md) | seller 迁移前基线（规模/重复面/风险） |
 | [`apps/seller/SMOKE-SELLER.md`](apps/seller/SMOKE-SELLER.md) | seller 冒烟清单（72 条可勾选） |
-| [`apps/im/MIGRATION-BASELINE.md`](apps/im/MIGRATION-BASELINE.md) | im 迁移基线与计划（含「保留 Less」的决策依据） |
-| [`apps/im/MIGRATION-IM.md`](apps/im/MIGRATION-IM.md) | im 迁移记录（含 WebSocket 验证边界） |
+| [`apps/im/MIGRATION-BASELINE.md`](apps/im/MIGRATION-BASELINE.md) | im 迁移基线（历史快照）与当前状态（已迁 SCSS、typecheck 清零） |
+| [`apps/im/MIGRATION-IM.md`](apps/im/MIGRATION-IM.md) | im 迁移记录（Vite/TS/SCSS/WebSocket 验证边界） |
 | [`apps/im/SMOKE-IM.md`](apps/im/SMOKE-IM.md) | im 冒烟清单 |
 | [`apps/buyer/MIGRATION-BUYER.md`](apps/buyer/MIGRATION-BUYER.md) | buyer 迁移记录（Vite 8 + TS + kebab） |
 | [`apps/buyer/SMOKE-BUYER.md`](apps/buyer/SMOKE-BUYER.md) | buyer 冒烟清单 |

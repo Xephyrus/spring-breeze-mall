@@ -4,7 +4,8 @@
   @since 2026-11-14
 -->
 <template><FullDiscountList default-activity-type="SINGLE_REDUCTION" /></template>
-<script setup>
+<script setup lang="ts">
+// @ts-nocheck
 import FullDiscountList from "./full-discount.vue";
 defineOptions({ name: "store-single-reduction" });
 </script>

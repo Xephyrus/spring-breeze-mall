@@ -41,7 +41,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+// @ts-nocheck
 import { reactive, ref } from "vue";
 import { useRouter } from "vue-router";
 import SetPassword from "@spring-breeze/shared/components/SetPassword.vue";

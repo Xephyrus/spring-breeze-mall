@@ -178,7 +178,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+// @ts-nocheck
 import { computed, nextTick, onMounted, reactive, ref } from "vue";
 import {
   checkClerk as fetchCheckClerk,

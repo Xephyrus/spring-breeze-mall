@@ -1,71 +1,33 @@
-# Springboot-websocket
+# @spring-breeze/im
 
-过渡阶段IM
+即时通讯前端（Vite + Vue 3 + TypeScript + SCSS + Element Plus）。
 
-前端仓库：https://gitee.com/beijing_hongye_huicheng/im
+## 代码规范
 
-后端仓库：https://gitee.com/beijing_hongye_huicheng/springboot-websocket
+前端约定对齐 [spring-equinox-mall code-style](../../../../spring-equinox-mall/docs/code-style.md) 的可落地部分，并与 `@spring-breeze/manager` 同构：
 
-部署方式：
-1、导入数据库，配置resource目录下application.yml的数据库以及redis配置文件。
+- `<script setup lang="ts">`，`defineProps` / `defineEmits` 使用类型声明
+- 禁止新增 `any`；未知数据用 `unknown` + 类型守卫（透传/历史 JSON 可用 `LooseValue`）
+- API 放在 `src/api/`，返回类型显式声明（`ResultMessage` / `PageResult` 来自 `@spring-breeze/shared`）
+- 样式使用 SCSS（全仓统一，无 Less）；`vite.config.ts` 通过 `scss.additionalData` 全局注入 `src/assets/css/variable.scss`
+- 页面级逻辑优先 composable，少挂 `globalProperties`
 
-2、maven打包
+本仓已全量 TypeScript（务实规范）：不强制调整 SFC 块顺序；超大页按需拆分。`vue-tsc`（strict + strictTemplates）/ eslint / vitest 均已通过。
 
-3、启动jar包即可。
+## 脚本
 
-4、前端程序运行，测试环境需配置根目录 .env.development文件，正式环境需配置 .env 文件。
+```powershell
+pnpm --filter @spring-breeze/im dev
+pnpm --filter @spring-breeze/im typecheck
+pnpm --filter @spring-breeze/im lint
+pnpm --filter @spring-breeze/im test
+pnpm --filter @spring-breeze/im build
+```
 
-# 参考项目
-项目前端参考：https://gitee.com/gzydong/LumenIM.git  功能更丰富，大家可以去学习一波
+开发端口见 `vite.config.ts`（默认 `8000`）。
 
+## 相关文档
 
-# IM体验
-浏览器1打开地址：http://127.0.0.1:8000/message?token=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyQ29udGV4dCI6IntcInVzZXJuYW1lXCI6XCIxMzAxMTExMTExMVwiLFwibmlja05hbWVcIjpcIuW8oOS4ieWTiOWTiOWTiFwiLFwiZmFjZVwiOlwiaHR0cHM6Ly9saWxpc2hvcC1vc3Mub3NzLWNuLWJlaWppbmcuYWxpeXVuY3MuY29tLzQ1ZDUyOGYwMjRjZTQyMzI4NzYxNjFhZmQxN2Y0ZWExLmpwZ1wiLFwiaWRcIjpcIjEzNzY0MTc2ODQxNDAzMjY5MTJcIixcImxvbmdUZXJtXCI6ZmFsc2UsXCJyb2xlXCI6XCJTVE9SRVwiLFwic3RvcmVJZFwiOlwiMTM3NjQzMzU2NTI0NzQ3MTYxNlwiLFwic3RvcmVOYW1lXCI6XCLlrrblrrbkuZBcIixcImlzU3VwZXJcIjpmYWxzZX0iLCJzdWIiOiIxMzAxMTExMTExMSIsImV4cCI6MTY0NTQ2OTk1M30.fXpCZ2YiFYqACpmxVvKjIpXovfPRDJavHjftpQzdEps
-
-浏览器2打开地址：http://127.0.0.1:8000/message?token=eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyQ29udGV4dCI6IntcInVzZXJuYW1lXCI6XCIxMzAxMTExMTExMVwiLFwibmlja05hbWVcIjpcIuW8oOS4ieWTiOWTiOWTiFwiLFwiZmFjZVwiOlwiaHR0cHM6Ly9saWxpc2hvcC1vc3Mub3NzLWNuLWJlaWppbmcuYWxpeXVuY3MuY29tLzk2N2UzMzU1Yzg0NTRiNGFhMTk1N2M1NTQ5ZTZiNzIwLnBuZ1wiLFwiaWRcIjpcIjEzNzY0MTc2ODQxNDAzMjY5MTJcIixcImxvbmdUZXJtXCI6ZmFsc2UsXCJyb2xlXCI6XCJNRU1CRVJcIixcImlzU3VwZXJcIjpmYWxzZX0iLCJzdWIiOiIxMzAxMTExMTExMSIsImV4cCI6MTY0NTQ2OTAyNn0.GEkGpKRKF3rqzHRhaPCFilPpWe37cIXTT4KnwWR4Bt0&id=1376433565247471616
-
-即可进行聊天。
-
-# NGINX配置事例
-线上NGINX配置在测试阶段出现问题，这里吧相关的配置贴出来供大家参考。
-````
-    server {
-        listen       443 ssl;
-        ssl_certificate "/etc/nginx/ssl/pickmall.cn.pem";
-        ssl_certificate_key "/etc/nginx/ssl/pickmall.cn.key";
-        ssl_session_cache shared:SSL:1m;
-        ssl_session_timeout  10m;
-        ssl_ciphers HIGH:!aNULL:!MD5;
-        ssl_prefer_server_ciphers on;
-        include /etc/nginx/default.d/*.conf;
-
-        proxy_http_version 1.1;
-        proxy_set_header Upgrade $http_upgrade;
-        proxy_set_header Connection "upgrade";
-
-        server_name  im-api.pickmall.cn;
-        location / {
-            proxy_pass http://127.0.0.1:8088;
-        }
-    }
-
-    server {
-        listen       443 ssl;
-        ssl_certificate "/etc/nginx/ssl/pickmall.cn.pem";
-        ssl_certificate_key "/etc/nginx/ssl/pickmall.cn.key";
-        ssl_session_cache shared:SSL:1m;
-        ssl_session_timeout  10m;
-        ssl_ciphers HIGH:!aNULL:!MD5;
-        ssl_prefer_server_ciphers on;
-        include /etc/nginx/default.d/*.conf;
-
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header REMOTE-HOST $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-
-            server_name  im.pickmall.cn;
-        try_files $uri $uri/ /index.html;
-        root         /home/im/im/dist;
-    }
-````
+- [MIGRATION-BASELINE.md](./MIGRATION-BASELINE.md) — 迁移前基线（历史快照）与当前状态
+- [MIGRATION-IM.md](./MIGRATION-IM.md) — 分阶段迁移记录
+- [SMOKE-IM.md](./SMOKE-IM.md) — 冒烟清单（含 typecheck / lint / build）

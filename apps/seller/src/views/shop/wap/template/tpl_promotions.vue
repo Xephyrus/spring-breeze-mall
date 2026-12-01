@@ -5,7 +5,8 @@
     </div>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
+// @ts-nocheck
 defineOptions({
   title: "两张横图",
 });

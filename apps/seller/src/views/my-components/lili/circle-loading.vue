@@ -6,7 +6,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+// @ts-nocheck
 import { Loading } from "@element-plus/icons-vue";
 
 defineOptions({ name: "circleLoading" });

@@ -109,52 +109,52 @@ request.interceptors.response.use(
   errorHandler
 );
 
-/** GET 请求 */
-export const get = <T = ResultMessage>(
+/** GET 请求；`T` 为业务载荷类型（挂在 `result` / `data` 上） */
+export const get = <T = unknown>(
   url: string,
   data: Record<string, unknown> = {},
   options: RequestOptions = {}
-): Promise<T> =>
+): Promise<ResultMessage<T>> =>
   request({
     url,
     params: data,
     method: "get",
     ...options,
-  }) as unknown as Promise<T>;
+  }) as unknown as Promise<ResultMessage<T>>;
 
-/** POST 请求（表单编码） */
-export const post = <T = ResultMessage>(
+/** POST 请求（表单编码）；`T` 为业务载荷类型 */
+export const post = <T = unknown>(
   url: string,
   data: Record<string, unknown> | unknown = {},
   options: RequestOptions = {}
-): Promise<T> =>
+): Promise<ResultMessage<T>> =>
   request({
     url,
     method: "post",
     data: qs.stringify(data as Record<string, unknown>),
     ...options,
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
-  }) as unknown as Promise<T>;
+  }) as unknown as Promise<ResultMessage<T>>;
 
-/** DELETE 请求 */
-export const del = <T = ResultMessage>(
+/** DELETE 请求；`T` 为业务载荷类型 */
+export const del = <T = unknown>(
   url: string,
   data: Record<string, unknown> | unknown = {},
   options: RequestOptions = {}
-): Promise<T> =>
+): Promise<ResultMessage<T>> =>
   request({
     url,
     method: "delete",
     data,
     ...options,
-  }) as unknown as Promise<T>;
+  }) as unknown as Promise<ResultMessage<T>>;
 
 /** 上传文件 POST 请求（默认发往买家端上传入口，可用 apiBase 覆盖） */
-export const upload = <T = ResultMessage>(
+export const upload = <T = unknown>(
   url: string,
   data: FormData | Record<string, unknown> = {},
   options: RequestOptions = {}
-): Promise<T> => {
+): Promise<ResultMessage<T>> => {
   // 默认沿用买家上传地址；客服图片显式选择 IM 服务，不将文件发往通用上传入口。
   const { apiBase = config.BASE_BUYER, ...requestOptions } = options;
   return request({
@@ -162,7 +162,7 @@ export const upload = <T = ResultMessage>(
     method: "post",
     data,
     ...requestOptions,
-  }) as unknown as Promise<T>;
+  }) as unknown as Promise<ResultMessage<T>>;
 };
 
 export default request;

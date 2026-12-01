@@ -17,11 +17,17 @@
     <talk-forward-record ref="forwardRecordsRef" />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { ref } from 'vue'
-import TalkForwardRecord from '@/components/chat/talk-forward-record'
+import TalkForwardRecord from '@/components/chat/talk-forward-record.vue'
+import type { LooseValue } from '@/types/loose'
 
 defineOptions({ name: 'ForwardMessage' })
+
+type ForwardRecordItem = {
+  nickname: string
+  text: string
+}
 
 const props = defineProps({
   forward: {
@@ -35,28 +41,28 @@ const props = defineProps({
   },
 })
 
-const forwardRecordsRef = ref(null)
+const forwardRecordsRef = ref<{ open: (id: number) => void } | null>(null)
 
 const title = ref('')
-const records = ref([])
+const records = ref<ForwardRecordItem[]>([])
 const num = ref(0)
 
 function catForwardRecords() {
-  forwardRecordsRef.value.open(props.record_id)
+  forwardRecordsRef.value?.open(props.record_id)
 }
 
-function getForwardTitle(list) {
-  let arr = [...new Set(list.map(v => v.nickname))]
+function getForwardTitle(list: ForwardRecordItem[]) {
+  let arr = [...new Set(list.map((v: ForwardRecordItem) => v.nickname))]
   return arr.join('、') + '的会话记录'
 }
 
-let forward = props.forward
+const forward = props.forward as LooseValue
 
 num.value = forward.num
 records.value = forward.list
 title.value = getForwardTitle(records.value)
 </script>
-<style lang="less" scoped>
+<style lang="scss" scoped>
 /* 会话记录消息 */
 .forward-message {
   width: 250px;

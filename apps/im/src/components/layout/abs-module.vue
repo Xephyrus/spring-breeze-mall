@@ -10,17 +10,17 @@
     </div>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { ref } from "vue";
 
 const isShow = ref(false);
 
 const getNum = () => {
-  return parseInt(sessionStorage.getItem("ABS_BOX")) || 0;
+  return parseInt(sessionStorage.getItem("ABS_BOX") || "0") || 0;
 };
 
 const close = () => {
-  sessionStorage.setItem("ABS_BOX", getNum() + 1);
+  sessionStorage.setItem("ABS_BOX", String(getNum() + 1));
   isShow.value = false;
 };
 
@@ -30,7 +30,7 @@ if (getNum() <= 2) {
   }, 1000 * 60 * 2);
 }
 </script>
-<style lang="less" scoped>
+<style lang="scss" scoped>
 .abs-module {
   position: fixed;
   width: 300px;

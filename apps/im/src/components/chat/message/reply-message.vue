@@ -2,12 +2,12 @@
   <div class="reply-message">这是回复的消息[预留]</div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 defineOptions({
   name: 'ReplyMessage',
 })
 </script>
-<style lang="less" scoped>
+<style lang="scss" scoped>
 .reply-message {
   margin-top: 5px;
   min-height: 28px;

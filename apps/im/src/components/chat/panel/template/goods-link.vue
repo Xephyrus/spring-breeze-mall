@@ -11,7 +11,7 @@
           <span style="color: red;">{{ $filters.unitPrice(goodsDetail.price, '￥') }}</span>
         </div>
         <div v-if="hide">
-          <el-button class="store-button" type="danger" v-if="btnHide == 1 && toUser.storeFlag" size="small"
+          <el-button class="store-button" type="danger" v-if="btnHide == '1' && toUser.storeFlag" size="small"
             @click="submitSendMessage()" plain>发送</el-button>
         </div>
       </div>
@@ -19,7 +19,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
 import { computed, onMounted, nextTick, ref } from "vue";
 import SocketInstance from "@/im-server/socket-instance";
 import { useUserStore } from "@/stores/user";
@@ -39,7 +40,7 @@ const props = defineProps({
   },
 });
 
-const btnHide = ref(undefined);
+const btnHide = ref<string | undefined>(undefined);
 const hide = ref(true);
 
 const talkItems = computed(() => talkStore.talkItems);
@@ -51,7 +52,7 @@ const defaultAvatar = computed(() => appStore.defaultAvatar);
 
 onMounted(() => {
   console.log(props.goodsDetail)
-  btnHide.value = localStorage.getItem('btnHide')
+  btnHide.value = localStorage.getItem('btnHide') ?? undefined
 });
 
 function toGoods () {
@@ -99,9 +100,10 @@ function submitSendMessage () {
   // 插入对话记录
   dialogueStore.PUSH_DIALOGUE(insterChat);
   // 获取聊天面板元素节点
-  let el = document.getElementById("lumenChatPanel");
+  const el = document.getElementById("lumenChatPanel");
+  if (!el) return;
   // 判断的滚动条是否在底部
-  let isBottom =
+  const isBottom =
     Math.ceil(el.scrollTop) + el.clientHeight >= el.scrollHeight;
 
   if (isBottom || record.to == id.value) {
@@ -110,16 +112,16 @@ function submitSendMessage () {
     });
   } else {
     talkStore.SET_TLAK_UNREAD_MESSAGE({
-      content: context,
-      nickname: record.name,
+      content: "[商品]",
+      nickname: String(toUser.value.name ?? toUser.value.nickname ?? ""),
     });
   }
   // 发送后隐藏按钮  0：隐藏 1：显示
-  localStorage.setItem('btnHide', 0)
+  localStorage.setItem('btnHide', "0")
   hide.value = false
 }
 
-function formateDateAndTimeToString (date) {
+function formateDateAndTimeToString(date: LooseValue) {
   var hours = date.getHours();
   var mins = date.getMinutes();
   var secs = date.getSeconds();
@@ -133,7 +135,7 @@ function formateDateAndTimeToString (date) {
   );
 }
 
-function formatDateToString (date) {
+function formatDateToString(date: LooseValue) {
   var year = date.getFullYear();
   var month = date.getMonth() + 1;
   var day = date.getDate();
@@ -143,7 +145,7 @@ function formatDateToString (date) {
 }
 </script>
 
-<style scoped lang="less">
+<style scoped lang="scss">
 .store-button {
   background-color: white;
   border-color: #F56C6C;

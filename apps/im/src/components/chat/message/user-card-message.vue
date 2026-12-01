@@ -2,7 +2,6 @@
   <!-- 用户卡片消息 - 预留 -->
   <div></div>
 </template>
-<script setup>
+<script setup lang="ts">
 defineOptions({ name: 'UserCardMessage' })
 </script>
-<style lang="less" scoped></style>

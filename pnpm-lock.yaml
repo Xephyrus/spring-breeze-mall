@@ -231,9 +231,6 @@ catalogs:
     jsdom:
       specifier: ^31.0.1
       version: 31.0.1
-    less:
-      specifier: ^4.4.2
-      version: 4.9.1
     nprogress:
       specifier: ^0.2.0
       version: 0.2.0
@@ -369,9 +366,6 @@ importers:
       jsdom:
         specifier: 'catalog:'
         version: 31.0.1
-      less:
-        specifier: 'catalog:'
-        version: 4.9.1(supports-color@7.2.0)
       typescript:
         specifier: 'catalog:'
         version: 5.9.3
@@ -466,9 +460,9 @@ importers:
       jsdom:
         specifier: 'catalog:'
         version: 31.0.1
-      less:
+      sass:
         specifier: 'catalog:'
-        version: 4.9.1(supports-color@7.2.0)
+        version: 1.108.2
       typescript:
         specifier: 'catalog:'
         version: 5.9.3
@@ -4764,6 +4758,7 @@ snapshots:
   copy-anything@3.0.5:
     dependencies:
       is-what: 4.1.16
+    optional: true
 
   cross-spawn@7.0.6:
     dependencies:
@@ -5335,7 +5330,8 @@ snapshots:
 
   is-potential-custom-element-name@1.0.1: {}
 
-  is-what@4.1.16: {}
+  is-what@4.1.16:
+    optional: true
 
   isexe@2.0.0: {}
 
@@ -5422,6 +5418,7 @@ snapshots:
       source-map: 0.6.1
     transitivePeerDependencies:
       - supports-color
+    optional: true
 
   levn@0.4.1:
     dependencies:
@@ -5717,7 +5714,8 @@ snapshots:
     dependencies:
       callsites: 3.1.0
 
-  parse-node-version@1.0.1: {}
+  parse-node-version@1.0.1:
+    optional: true
 
   parse5-parser-stream@8.1.1:
     dependencies:

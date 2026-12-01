@@ -3,7 +3,7 @@
     <use :xlink:href="iconName" />
   </svg>
 </template>
-<script setup>
+<script setup lang="ts">
 import { computed } from 'vue'
 
 defineOptions({ name: 'svg-icon' })

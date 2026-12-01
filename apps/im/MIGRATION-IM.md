@@ -10,7 +10,7 @@
 
 | 文件 | 说明 |
 |---|---|
-| `vite.config.ts` | 端口 8000、`envPrefix: "VUE_APP_"`、Less 全局变量注入、svg 雪碧图、生产 gzip、element-plus/vue 分包 |
+| `vite.config.ts` | 端口 8000、`envPrefix: "VUE_APP_"`、样式预处理器全局变量注入（M1 时为 Less，现已统一为 SCSS）、svg 雪碧图、生产 gzip、element-plus/vue 分包 |
 | `index.html` | 静态模板（去掉 `<%= %>` 与 cdn 循环），保留首屏 loading 与两个外链 CSS（iconfont / animate.css） |
 | `eslint.config.js` | 新建 flat config（此前只有 package.json 里的 `eslintConfig`，等同无规则） |
 
@@ -22,7 +22,7 @@
 | `src/config/config.js`、`src/stores/app.js` | `process.env.VUE_APP_*` → `import.meta.env.VUE_APP_*`（8 处） |
 | `src/main.js` | 去掉 `import "core-js/stable"`（Vite 不再需要 babel 垫片）；新增 `import "virtual:svg-icons-register"` |
 | `src/icons/index.js` | `require.context("./svg", ...)` → 交给 `vite-plugin-svg-icons`（symbolId 仍为 `icon-[name]`） |
-| **12 处 `~@/` 前缀** | webpack 的 `~` 前缀 Vite 不认：Less `@import`、`<img src>`、`url()` 全部改为 `@/`（6 个文件） |
+| **12 处 `~@/` 前缀** | webpack 的 `~` 前缀 Vite 不认：样式 `@import`、`<img src>`、`url()` 全部改为 `@/`（6 个文件） |
 
 ### 删除
 
@@ -313,3 +313,17 @@ Components({ dts: "src/components.d.ts", dirs: [], resolvers: [ElementPlusResolv
 - `request.ts` / `auth.ts` 保持现状，等 im 也走「多端共享 axios 约定」时再统一迁移。
 
 > 判断标准：复用应当降低维护成本，而不是把「两个端恰好同名」的函数强行合并。此处三者都属于后者。
+---
+
+## Less → SCSS 统一 + typecheck 清零（✅ 2026-12-01）
+
+对齐 manager README「样式使用 SCSS」：
+
+- 资产：ariable/global/page/talk 全部 .less → .scss；SFC <style lang="scss">
+- Vite：css.preprocessorOptions.scss.additionalData 注入 @/assets/css/variable.scss（跳过自身与 
+ode_modules）
+- 内联 Less 变量（@bg-* / @border）改为 SCSS $ 语法
+- buyer 	heme.less → 	heme.scss；workspace catalog 无 less；全仓前端统一 SCSS
+- ue-tsc（strict + strictTemplates）清零；验收：	ypecheck / lint / 	est / uild 通过
+
+详见 [MIGRATION-BASELINE.md](./MIGRATION-BASELINE.md) 顶部「状态」节。

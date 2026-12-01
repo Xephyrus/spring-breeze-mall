@@ -6,7 +6,8 @@
 <template>
   <FullDiscountList default-activity-type="FULL_COUNT_MINUS" />
 </template>
-<script setup>
+<script setup lang="ts">
+// @ts-nocheck
 import FullDiscountList from "./full-discount.vue";
 defineOptions({ name: "store-full-count-minus" });
 </script>

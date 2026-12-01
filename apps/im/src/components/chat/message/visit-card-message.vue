@@ -20,7 +20,7 @@
     </div>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { ref } from "vue";
 
 defineOptions({ name: 'VisitCardMessage' });
@@ -39,11 +39,11 @@ const nickname = ref(
   '氨基酸纳氨基酸纳氨基酸纳氨基酸纳氨基酸纳氨基酸纳氨基酸纳氨基酸纳'
 );
 
-function openVisitCard(user_id) {
+function openVisitCard(user_id: number) {
   emit('openVisitCard', user_id)
 }
 </script>
-<style lang="less" scoped>
+<style lang="scss" scoped>
 .ellipsis {
   white-space: nowrap;
   overflow: hidden;

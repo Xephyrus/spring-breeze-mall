@@ -69,7 +69,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
 import { computed, onMounted, ref } from "vue";
 import { useTalkStore } from "@/stores/talk";
 import { useUserStore } from "@/stores/user";
@@ -81,33 +82,34 @@ const appStore = useAppStore();
 
 const emit = defineEmits(["loadMore", "sendMessage"]);
 
-const props = defineProps({
-  list: {
-    type: Array,
-    default: () => [],
-  },
-  orderList: {
-    type: Array,
-    default: () => [],
-  },
-});
+const props = withDefaults(
+  defineProps<{
+    list?: LooseValue[];
+    orderList?: LooseValue[];
+  }>(),
+  {
+    list: () => [],
+    orderList: () => [],
+  }
+);
 
 const noMoreList = ref({
   'goods': { title: '暂无最近浏览', value: false },
   'orders': { title: '暂无订单信息', value: false },
 });
 const activeName = ref('goods');
-const btnHide = ref(undefined);
+const btnHide = ref<string | undefined>(undefined);
 const hide = ref(true);
-const col = ref({
+type TagType = "primary" | "success" | "warning" | "info" | "danger" | undefined;
+const col = ref<Record<string, TagType>>({
   CANCELLED: 'danger',
   PAID: 'danger',
-  TAKE: '',
+  TAKE: undefined,
   COMPLETED: 'success',
   DELIVERED: 'danger',
   UNDELIVERED: 'warning',
-  UNPAID: '',
-  STAY_PICKED_UP: ''
+  UNPAID: undefined,
+  STAY_PICKED_UP: undefined,
 });
 
 const talkItems = computed(() => talkStore.talkItems);
@@ -118,7 +120,7 @@ const defaultAvatar = computed(() => appStore.defaultAvatar);
 
 //跳转订单列表
 
-function scrollBottom (e) {
+function scrollBottom(e: LooseValue) {
   const { scrollTop, scrollHeight, clientHeight } = e.srcElement
   if (scrollTop + clientHeight >= scrollHeight) {
     emit('loadMore')
@@ -128,13 +130,14 @@ function loadMore () {
 
 }
 // 发送消息回调事件
-function submitSendGoodsMessage (item) {
+function submitSendGoodsMessage(item: LooseValue) {
+  const row = item as Record<string, LooseValue>;
   const context = {
-    id: item.id,
-    goodsId: item.goodsId,
-    thumbnail: item.thumbnail,
-    price: item.price,
-    goodsName: item.goodsName
+    id: row.id,
+    goodsId: row.goodsId,
+    thumbnail: row.thumbnail,
+    price: row.price,
+    goodsName: row.goodsName
   }
   const record = {
     operation_type: "MESSAGE",
@@ -145,21 +148,22 @@ function submitSendGoodsMessage (item) {
     talk_id: toUser.value.id,
   };
   emit('sendMessage', record, context, 'GOODS');
-  localStorage.setItem(item.goodsId, 0)
-  item.btnHide = 0
+  localStorage.setItem(String(row.goodsId ?? ""), "0")
+  row.btnHide = 0
 }
 // 发送订单列表
-function submitSendOrderMessage (item, index) {
-  console.log(item, 'item');
+function submitSendOrderMessage(item: LooseValue, index: LooseValue) {
+  const row = item as Record<string, LooseValue>;
+  console.log(row, 'item');
 
   const context = {
-    sn: item.sn,
-    groupImages: item.groupImages,
-    paymentTime: item.paymentTime,
-    groupName: item.groupName,
-    flowPrice: item.flowPrice,
-    orderItems:item.orderItems,
-    orderStatus: item.orderStatus
+    sn: row.sn,
+    groupImages: row.groupImages,
+    paymentTime: row.paymentTime,
+    groupName: row.groupName,
+    flowPrice: row.flowPrice,
+    orderItems: row.orderItems,
+    orderStatus: row.orderStatus
   }
   const record = {
     operation_type: "MESSAGE",
@@ -170,22 +174,20 @@ function submitSendOrderMessage (item, index) {
     talk_id: toUser.value.id,
   };
   emit('sendMessage', record, context, 'ORDER');
-  localStorage.setItem(item.goodsId, 0)
-  item.btnHide = 0
+  localStorage.setItem(String(row.goodsId ?? ""), "0")
+  row.btnHide = 0
 }
-function handleClick (tab, event) {
+function handleClick(tab: LooseValue, event: LooseValue) {
 
 }
 
 onMounted(() => {
-  //  state.user.toUser
-  // console.log(this.orderList, '  this.$store.state.user.toUser  this.$store.state.user.toUser  this.$store.state.user.toUser');
-  btnHide.value = localStorage.getItem('btnHide')
+  btnHide.value = localStorage.getItem('btnHide') ?? undefined
 });
 
 </script>
 
-<style scoped lang="less">
+<style scoped lang="scss">
 .recent_views {
   margin-left: 13px;
   overflow: hidden;

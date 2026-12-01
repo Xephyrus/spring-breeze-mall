@@ -170,7 +170,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+// @ts-nocheck
 import { computed, onMounted, ref } from "vue";
 import { useTable } from "@/utils/use-table";
 import { Download, UploadFilled } from "@element-plus/icons-vue";

@@ -35,7 +35,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 defineProps({
   value: {
     default: 0,
@@ -44,7 +44,7 @@ defineProps({
 
 defineEmits(["event"]);
 </script>
-<style lang="less" scoped>
+<style lang="scss" scoped>
 .multi-select {
   width: 100%;
   height: 100%;

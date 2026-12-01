@@ -93,7 +93,8 @@
   </el-card>
 </template>
 
-<script setup>
+<script setup lang="ts">
+// @ts-nocheck
 import { onMounted, ref } from "vue";
 import * as API_Shop from "@/api/shops";
 import multipleMap from "@/views/my-components/map/multiple-map";

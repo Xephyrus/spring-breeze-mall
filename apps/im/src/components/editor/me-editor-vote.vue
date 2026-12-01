@@ -19,7 +19,8 @@
         <div>
           <el-input
             size="default"
-            clear="vote-input"
+            clearable
+            class="vote-input"
             v-model.trim="title"
             placeholder="请输入投票主题，最多50字"
             :maxlength="50"
@@ -32,7 +33,8 @@
             <div class="lbox">
               <el-input
                 size="default"
-                clear="vote-input"
+                clearable
+                class="vote-input"
                 v-model.trim="option.value"
                 placeholder="请输入选项内容"
                 :maxlength="120"
@@ -69,7 +71,8 @@
     </el-container>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
 import { computed, ref } from 'vue'
 import { ServeSendVote } from '@/api/chat'
 import { ElNotification } from '@/utils/message'
@@ -112,7 +115,7 @@ const isCheck = computed(() => {
 })
 
 function submit() {
-  let items = []
+  const items: string[] = []
   const { receiver_id } = dialogueStore
   options.value.forEach(option => {
     items.push(option.value)
@@ -157,7 +160,7 @@ function addOption() {
   })
 }
 
-function removeOption(index) {
+function removeOption(index: LooseValue) {
   if (options.value.length <= 2) {
     return false
   }
@@ -165,7 +168,7 @@ function removeOption(index) {
   options.value.splice(index, 1)
 }
 </script>
-<style lang="less" scoped>
+<style lang="scss" scoped>
 .lum-dialog-box {
   height: 600px;
   max-width: 450px;

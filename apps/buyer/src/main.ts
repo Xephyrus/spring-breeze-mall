@@ -4,7 +4,7 @@ import { sanitizeHtml } from "@spring-breeze/shared";
 import { createPinia } from "pinia";
 import "./assets/styles/global.scss";
 import "./assets/styles/global-layout.scss";
-import "./assets/styles/theme.less";
+import "./assets/styles/theme.scss";
 import App from "./App.vue";
 import { router } from "./router/index";
 import { setupElementPlus } from "@/plugins/element";

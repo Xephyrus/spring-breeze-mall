@@ -12,7 +12,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 defineOptions({ name: 'Loading' })
 
 defineProps({
@@ -22,7 +22,7 @@ defineProps({
   },
 })
 </script>
-<style lang="less" scoped>
+<style lang="scss" scoped>
 .loading-content {
   width: 100%;
   height: 60%;

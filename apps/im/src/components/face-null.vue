@@ -2,7 +2,7 @@
   <i class="face-initial" :style="{ backgroundColor: color }">{{ initial }}</i>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed } from "vue";
 import { avatarColor } from "@/utils/functions";
 
@@ -18,7 +18,7 @@ const initial = computed(() => String(props.text || "").slice(0, 1) || "?");
 const color = computed(() => avatarColor(String(props.text || "")));
 </script>
 
-<style lang="less" scoped>
+<style lang="scss" scoped>
 .face-initial {
   display: flex;
   align-items: center;

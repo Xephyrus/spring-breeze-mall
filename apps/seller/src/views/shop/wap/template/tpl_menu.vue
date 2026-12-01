@@ -19,7 +19,8 @@
     </div>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
+// @ts-nocheck
 import { computed } from "vue";
 import { cubeWrapperStyle, cubeImgStyle } from "@/utils/decorate/cube-style";
 

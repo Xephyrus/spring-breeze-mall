@@ -77,21 +77,22 @@
     </el-container>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
 import { ref } from 'vue'
 import { ServeGetForwardRecords } from '@/api/chat'
 
 defineOptions({ name: 'TalkForwardRecord' })
 
 const record_id = ref(0)
-const records = ref([])
+const records = ref<LooseValue[]>([])
 const loading = ref(false)
 const isShow = ref(false)
 
 // 由父组件通过 ref 调用（如 ForwardMessage），必须暴露
-const open = id => {
+const open = (id: string | number) => {
   if (id !== record_id.value) {
-    record_id.value = id
+    record_id.value = id as number
     records.value = []
     loadRecords()
   }
@@ -110,7 +111,8 @@ const loadRecords = () => {
   })
     .then(res => {
       if (res.code == 200) {
-        records.value = res.data.rows
+        const payload = res.data as { rows?: LooseValue[] } | undefined
+        records.value = payload?.rows ?? []
       }
     })
     .finally(() => {
@@ -120,7 +122,7 @@ const loadRecords = () => {
 
 defineExpose({ open })
 </script>
-<style lang="less" scoped>
+<style lang="scss" scoped>
 .lum-dialog-mask {
   z-index: 99999;
 }
@@ -135,5 +137,5 @@ defineExpose({ open })
   overflow-x: hidden;
 }
 
-@import '@/assets/css/talk/talk-records.less';
+@import '@/assets/css/talk/talk-records.scss';
 </style>

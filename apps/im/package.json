@@ -38,7 +38,7 @@
     "eslint": "catalog:",
     "eslint-plugin-vue": "catalog:",
     "globals": "catalog:",
-    "less": "catalog:",
+    "sass": "catalog:",
     "vite": "catalog:",
     "vite-plugin-compression": "catalog:",
     "typescript": "catalog:",

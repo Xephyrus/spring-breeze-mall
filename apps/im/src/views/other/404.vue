@@ -16,7 +16,7 @@
     </div>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { ref, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
 import { SvgNotFount } from '@/core/icons'
@@ -26,18 +26,18 @@ defineOptions({ name: 'NotFoundPage' })
 const router = useRouter()
 
 const second = ref(10)
-let timer = null
+let timer: ReturnType<typeof setInterval> | null = null
 
 timer = setInterval(() => {
   second.value--
   if (second.value == 0) {
-    clearInterval(timer)
+    if (timer != null) clearInterval(timer)
     toHome()
   }
 }, 1000)
 
 onBeforeUnmount(() => {
-  clearInterval(timer)
+  if (timer != null) clearInterval(timer)
 })
 
 function toHome() {
@@ -46,7 +46,7 @@ function toHome() {
   })
 }
 </script>
-<style lang="less" scoped>
+<style lang="scss" scoped>
 .not-found {
   position: fixed;
   width: 600px;

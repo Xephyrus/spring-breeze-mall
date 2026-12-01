@@ -134,7 +134,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+// @ts-nocheck
 import { computed, ref } from "vue";
 import { useTable } from "@/utils/use-table";
 import { formatGoodsSpecs } from "@/utils/goods-specs";

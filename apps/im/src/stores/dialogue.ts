@@ -1,5 +1,9 @@
 import { defineStore } from "pinia";
+import type { LooseValue } from "@/types/loose";
 import type { TalkRecord } from "./types";
+
+/** 推送/局部更新用的松散记录（历史调用常只传部分字段） */
+export type TalkRecordInput = Partial<TalkRecord> & Record<string, LooseValue>;
 
 /** 切换会话时传入的参数 */
 export interface DialogueSwitchPayload {
@@ -70,13 +74,13 @@ export const useDialogueStore = defineStore("dialogue", {
     },
 
     // 推送单条对话记录（带上当前 ws 状态）
-    PUSH_DIALOGUE(record: TalkRecord): void {
-      const next = { ...record, webSocketStatus: this.webSocketWithOut };
+    PUSH_DIALOGUE(record: TalkRecordInput): void {
+      const next = { ...record, webSocketStatus: this.webSocketWithOut } as TalkRecord;
       this.records.push(next);
     },
 
     // 更新对话记录
-    UPDATE_DIALOGUE(resource: TalkRecord): void {
+    UPDATE_DIALOGUE(resource: TalkRecordInput): void {
       const target = this.records.find((item) => item.id === resource.id);
       if (target) Object.assign(target, resource);
     },

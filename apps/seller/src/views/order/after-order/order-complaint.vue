@@ -104,7 +104,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+// @ts-nocheck
 import { onMounted, ref, watch } from "vue";
 import { useTable } from "@/utils/use-table";
 import { useRoute } from "vue-router";

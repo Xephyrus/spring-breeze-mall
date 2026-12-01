@@ -91,7 +91,7 @@
           type="primary"
           size="small"
           :icon="$legacyIcon('el-icon-s-promotion')"
-          @click="sendMessage(detail)"
+          @click="sendMessage()"
           >发消息
         </el-button>
       </el-footer>
@@ -121,8 +121,9 @@
     </el-container>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 // import { ServeSearchUser } from "@/api/user";
+import type { LooseValue } from "@/types/loose";
 import { reactive, ref } from "vue";
 import { ServeCreateContact, ServeEditContactRemark } from "@/api/contacts";
 import { toTalk } from "@/utils/talk";
@@ -144,6 +145,7 @@ const emit = defineEmits(["close", "changeRemark"]);
 const appStore = useAppStore();
 
 const detail = reactive({
+  user_id: "" as string | number,
   mobile: "",
   nickname: "",
   avatar: "",
@@ -173,12 +175,12 @@ const contacts = ref(false);
 //   loadUserDetail();
 // }
 
-const formatGender = (value) => {
+const formatGender = (value: number) => {
   const arr = ["未知", "男", "女"];
   return arr[value] || "未知";
 };
 
-const formatMobile = (value) => {
+const formatMobile = (value: string) => {
   if (!value) return "";
   return (
     value.substr(0, 3) + " " + value.substr(3, 4) + " " + value.substr(7, 4)
@@ -258,7 +260,7 @@ const sendMessage = () => {
   toTalk(1, props.user_id);
 };
 </script>
-<style lang="less" scoped>
+<style lang="scss" scoped>
 .container {
   position: absolute;
   left: 50%;
@@ -395,6 +397,7 @@ const sendMessage = () => {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
+  line-clamp: 3;
   position: relative;
 
   .sign-arrow {

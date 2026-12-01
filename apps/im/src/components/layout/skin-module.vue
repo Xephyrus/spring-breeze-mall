@@ -2,7 +2,7 @@
   <div></div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 // 待开发
 import { ref } from "vue";
 
@@ -29,4 +29,4 @@ const skins = ref([
   },
 ]);
 </script>
-<style lang="less" scoped></style>
+<style lang="scss" scoped></style>

@@ -6,18 +6,18 @@
  */
 import type { Component } from "vue";
 
-import PanelBlank from "./PanelBlank.vue";
-import PanelLine from "./PanelLine.vue";
-import PanelRichText from "./PanelRichText.vue";
-import PanelCoupon from "./PanelCoupon.vue";
-import PanelFlexOne from "./PanelFlexOne.vue";
-import PanelCarousel from "./PanelCarousel.vue";
-import PanelAdCube from "./PanelAdCube.vue";
-import PanelSearch from "./PanelSearch.vue";
-import PanelNotice from "./PanelNotice.vue";
-import PanelVideo from "./PanelVideo.vue";
-import PanelTitle from "./PanelTitle.vue";
-import PanelGoods from "./PanelGoods.vue";
+import PanelBlank from "./panel-blank.vue";
+import PanelLine from "./panel-line.vue";
+import PanelRichText from "./panel-rich-text.vue";
+import PanelCoupon from "./panel-coupon.vue";
+import PanelFlexOne from "./panel-flex-one.vue";
+import PanelCarousel from "./panel-carousel.vue";
+import PanelAdCube from "./panel-ad-cube.vue";
+import PanelSearch from "./panel-search.vue";
+import PanelNotice from "./panel-notice.vue";
+import PanelVideo from "./panel-video.vue";
+import PanelTitle from "./panel-title.vue";
+import PanelGoods from "./panel-goods.vue";
 
 /** 图片魔方及其可选风格 */
 const adCubeTypes = [

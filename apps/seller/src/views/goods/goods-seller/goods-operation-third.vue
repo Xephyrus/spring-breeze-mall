@@ -16,7 +16,8 @@
     </div>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
+// @ts-nocheck
 import { useRouter } from "vue-router";
 
 const router = useRouter();

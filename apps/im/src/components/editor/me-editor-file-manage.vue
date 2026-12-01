@@ -77,7 +77,8 @@
   </el-container>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
 import { computed, ref } from 'vue'
 import { useDialogueStore } from '@/stores/dialogue'
 import { SvgNotData } from '@/core/icons'
@@ -118,7 +119,7 @@ const colors = ref([
   },
 ])
 
-const items = ref([])
+const items = ref<LooseValue[]>([])
 
 const total = computed(() => {
   return items.value.filter(item => {
@@ -137,13 +138,15 @@ function closeBox() {
   emit('close', false)
 }
 
-function upload(file) {
+function upload(file: LooseValue) {
   ServeFindFileSplitInfo({
     file_name: file.name,
     file_size: file.size,
   }).then(res => {
     if (res.code == 200) {
-      const { hash_name, split_size } = res.data
+      const payload = (res.data ?? {}) as Record<string, LooseValue>
+      const hash_name = payload.hash_name
+      const split_size = payload.split_size
 
       items.value.unshift({
         hashName: hash_name,
@@ -166,25 +169,25 @@ function upload(file) {
 }
 
 // 处理拆分上传文件
-function fileSlice(file, hash, eachSize) {
+function fileSlice(file: LooseValue, hash: LooseValue, eachSize: LooseValue) {
   const ext = getFileExt(file.name)
-  const splitNum = Math.ceil(file.size / eachSize) // 分片总数
-  const forms = []
+  const splitNum = Math.ceil(Number(file.size) / Number(eachSize)) // 分片总数
+  const forms: FormData[] = []
 
   // 处理每个分片的上传操作
   for (let i = 0; i < splitNum; i++) {
-    let start = i * eachSize
-    let end = Math.min(file.size, start + eachSize)
+    let start = i * Number(eachSize)
+    let end = Math.min(Number(file.size), start + Number(eachSize))
 
     // 构建表单
     const form = new FormData()
     form.append('file', file.slice(start, end))
-    form.append('name', file.name)
-    form.append('hash', hash)
-    form.append('ext', ext)
-    form.append('size', file.size)
-    form.append('split_index', i)
-    form.append('split_num', splitNum)
+    form.append('name', String(file.name ?? ''))
+    form.append('hash', String(hash ?? ''))
+    form.append('ext', String(ext ?? ''))
+    form.append('size', String(file.size ?? ''))
+    form.append('split_index', String(i))
+    form.append('split_num', String(splitNum))
     forms.push(form)
   }
 
@@ -192,7 +195,7 @@ function fileSlice(file, hash, eachSize) {
 }
 
 // 触发上传文件
-function triggerUpload(hashName) {
+function triggerUpload(hashName: LooseValue) {
   let $index = getFileIndex(hashName)
   // 历史遗留：此处判断的是不存在的字段 isDelte（原样保留）
   if ($index < 0 || items.value[$index].isDelte) {
@@ -213,9 +216,10 @@ function triggerUpload(hashName) {
         )
         if (items.value[$index].successNum == length) {
           items.value[$index].status = 2
-          if (res.data.is_file_merge) {
+          const uploadPayload = (res.data ?? {}) as Record<string, LooseValue>
+          if (uploadPayload.is_file_merge) {
             ServeSendTalkFile({
-              hash_name: res.data.hash,
+              hash_name: uploadPayload.hash,
               receiver_id: dialogueStore.receiver_id,
               talk_type: dialogueStore.talk_type,
             })
@@ -234,13 +238,13 @@ function triggerUpload(hashName) {
 }
 
 // 获取分片文件数组索引
-function getFileIndex(hashName) {
+function getFileIndex(hashName: LooseValue) {
   return items.value.findIndex(item => {
     return item.hashName === hashName
   })
 }
 
-function removeFile(hashName) {
+function removeFile(hashName: LooseValue) {
   let index = getFileIndex(hashName)
   items.value[index].isDelete = true
 }
@@ -252,7 +256,7 @@ function clear() {
 // 父组件 MeEditor 通过 ref="fileManageRef" 调用 upload/clear
 defineExpose({ upload, clear })
 </script>
-<style lang="less" scoped>
+<style lang="scss" scoped>
 .container {
   position: fixed;
   right: 0;

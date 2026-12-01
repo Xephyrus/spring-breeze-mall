@@ -75,7 +75,8 @@
 
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
+// @ts-nocheck
 import { reactive } from "vue";
 import { Message } from "@/utils/message";
 import { customRouterPush } from "@/utils/filters";

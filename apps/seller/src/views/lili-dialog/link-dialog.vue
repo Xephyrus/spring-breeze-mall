@@ -20,7 +20,8 @@
     </el-tabs>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
+// @ts-nocheck
 import { nextTick, onMounted, ref, watch } from "vue";
 import wapList from "@/constants/link-categories";
 import templateWay from "./template/index";

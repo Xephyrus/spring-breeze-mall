@@ -236,7 +236,8 @@
     </el-card>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
+// @ts-nocheck
 import { onMounted, ref, watch } from "vue";
 import * as API_Goods from "@/api/goods";
 import orderRow from "./order/order-detail";

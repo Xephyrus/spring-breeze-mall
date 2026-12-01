@@ -292,7 +292,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+// @ts-nocheck
 import { onBeforeRouteLeave, useRoute } from "vue-router";
 import { onMounted, reactive, ref, watch } from "vue";
 import * as filters from "@/utils/filters";

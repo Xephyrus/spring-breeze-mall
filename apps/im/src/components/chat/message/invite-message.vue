@@ -7,7 +7,7 @@
       <span>{{ invite.type == 1 ? '邀请了' : '将' }}</span>
       <template v-for="(user, uidx) in invite.users" :key="user.id">
         <a @click="toUser(user.id)">{{ user.nickname }}</a>
-        <em v-show="uidx < invite.users.length - 1">、</em>
+        <em v-show="Number(uidx) < invite.users.length - 1">、</em>
       </template>
       <span>{{ invite.type == 1 ? '加入了群聊' : '踢出了群聊' }}</span>
     </div>
@@ -20,7 +20,9 @@
     </div>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from '@/types/loose'
+
 defineOptions({ name: 'InviteMessage' })
 
 defineProps({
@@ -32,11 +34,11 @@ defineProps({
 
 const emit = defineEmits(['cat'])
 
-function toUser(user_id) {
+function toUser(user_id: LooseValue) {
   emit('cat', user_id)
 }
 </script>
-<style lang="less" scoped>
+<style lang="scss" scoped>
 .invite-message {
   display: flex;
   justify-content: center;

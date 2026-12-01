@@ -145,7 +145,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+// @ts-nocheck
 import { computed, onMounted, ref } from "vue";
 import { useRoute } from "vue-router";
 import * as API_Order from "@/api/order";

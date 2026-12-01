@@ -117,7 +117,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+// @ts-nocheck
 import loginBgUrl from "@/assets/login-bg.jpg";
 import loginLogoUrl from "@/assets/logo-lilishop.png";
 import { computed, reactive, ref, watch } from "vue";

@@ -1,10 +1,16 @@
 # im（客服/聊天端）迁移基线与计划
 
-> 记录时间：2026-11-28
-> 前置：manager 已完成（Vite + TS + kebab + 告警 0），seller 已完成（同上）。
-> 本文是 im 的**迁移前基线**与**分阶段计划**，尚未开始改动代码。
+> 记录时间：2026-11-28  
+> 前置：manager 已完成（Vite + TS + kebab + 告警 0），seller 已完成（同上）。  
+> 本文是 im 的**迁移前基线**与**分阶段计划**（历史快照，下列「现状」描述迁移起点）。
 
-## 1. 现状
+## 状态（2026-12-01 更新）
+
+- **构建 / 栈**：已迁 Vite + TypeScript + Element Plus 按需 + Pinia；规范见 [README.md](./README.md)（对齐 `@spring-breeze/manager`）。
+- **样式**：Less→SCSS **已完成**。全仓前端统一 SCSS（manager / seller / buyer / uniapp / im）；IM 使用 `sass` + `vite.config.ts` 全局注入 `assets/css/variable.scss`；仓库内无 `.less`、无直接 `less` 依赖。验收：`pnpm --filter @spring-breeze/im build|lint|test` 通过。
+- **Typecheck**：`pnpm --filter @spring-breeze/im typecheck` 已通过（strict + strictTemplates）。
+
+## 1. 现状（迁移前快照）
 
 | 项 | 值 |
 |---|---|
@@ -14,7 +20,7 @@
 | UI | element-plus 2.14.1（**未配按需引入**） |
 | 状态 | pinia |
 | 语言 | 纯 JS（只有 `jsconfig.json`，无 TS） |
-| 样式 | **Less**：5 个 `.less` + **50 个 `.vue` 带 `lang="less"`**，靠 `style-resources-loader` 注入 `src/assets/css/variable.less` |
+| 样式 | **Less**（起点）：5 个 `.less` + **50 个 `.vue` 带 `lang="less"`**，靠 `style-resources-loader` 注入 `src/assets/css/variable.less` → **现已全部 SCSS** |
 | dev 端口 | **8000** |
 | lint | **无配置**（`lint` 脚本是 `vue-cli-service lint`，等同没有规则） |
 | 后端 | `im-api` 8885（HTTP） + **WebSocket `ws://127.0.0.1:8885/lili/webSocket`** |
@@ -38,7 +44,7 @@
 |---|---|
 | **无后端菜单驱动** | 路由是静态的 `router/{index,contacts,settings}.js`（114 行）。kebab 命名**不需要同步数据库**，风险最低 |
 | **WebSocket 实时通讯** | 迁移后必须验证连接、断线重连、消息收发（不能用「构建通过」当验收） |
-| **Less 重度使用** | 50 个 SFC 用 `lang="less"` + 内联 Less 变量（`@border`、`@bg-left-color` 等）+ 全局 `variable.less` 注入 |
+| **Less 重度使用（起点）** | 50 个 SFC 用 `lang="less"` + 内联变量 + 全局 `variable.less` 注入 → **已迁 SCSS，与全仓统一** |
 | **未配 element-plus 按需** | 仍全量引入，迁移时可顺带按 manager/seller 的做法改按需 |
 | **无 lint 配置** | 需要新建 flat config + ratchet（从「无规则」起步） |
 | **VUE_APP_ 环境变量** | Vite 用 `envPrefix: 'VUE_APP_'` 可保留前缀，但代码里的 `process.env.X` 必须改成 `import.meta.env.X` |
@@ -47,7 +53,7 @@
 
 | # | 决策 | 理由 |
 |---|---|---|
-| 1 | **im 保留 Less，不转 SCSS** | 50 个 SFC 的 Less 变量是内联声明（`@border: 1px solid`），转 SCSS 要把 `@` 改 `$` 且处理 `~` 引入与 mixin，属纯风险无收益；Vite 原生支持 Less。**与 seller 的去 Less 不冲突**（seller 只有 1 个 15 行文件） |
+| 1 | ~~im 保留 Less，不转 SCSS~~ → **已改为与 manager 统一 SCSS** | 原决策为避险；后续为统一前端预处理器，已完成 Less→SCSS（变量 `@`→`$`、Vite `scss.additionalData` 注入 `variable.scss`） |
 | 2 | kebab 命名只改**文件名与静态路由**，无 DB 参与 | im 路由不落库 |
 | 3 | 环境变量保留 `VUE_APP_` 前缀（`envPrefix`），代码改 `import.meta.env` | 部署脚本/CI 无需重命名变量 |
 | 4 | 保持 `.env.development` 文件形态，迁移到 Vite 的 `.env.development`（同名可直接用） | 零改动 |
@@ -65,8 +71,8 @@
 |---|---|
 | `publicPath: VUE_APP_PUBLIC_PATH` | `base: env.VUE_APP_PUBLIC_PATH` |
 | `devServer.port = 8000` | `server.port` |
-| `style-resources-loader` 注入 `variable.less` | `css.preprocessorOptions.less.additionalData` |
-| `less.javascriptEnabled` | `less: { javascriptEnabled: true }`（Vite 的 less 选项） |
+| `style-resources-loader` 注入 `variable.less` | ~~`css.preprocessorOptions.less.additionalData`~~ → 现为 `scss.additionalData` 注入 `variable.scss` |
+| `less.javascriptEnabled` | ~~Less 选项~~ → 已无 Less；SCSS 用 `silenceDeprecations` 等 |
 | `<%= BASE_URL %>` / `cdn.js` 模板 | 静态 `index.html`（去掉 cdn 循环） |
 | `configureWebpack` 分包 | `build.rolldownOptions.output.codeSplitting` |
 | — | 新增 `unplugin-vue-components` + `ElementPlusResolver`（按需） |
@@ -90,6 +96,7 @@
 ### M5 · 质量门 + CI（1 个会话）
 - 新建 `eslint.config.js`（与 manager/seller 同构）+ 首测告警数写 ratchet
 - `.github/workflows/ci.yml` 增加 `im` job
+- **IM typecheck 对齐 manager**：已清零（`vue-tsc` + strictTemplates 通过）
 
 ### M6 · 回归清单 + 文档（1 个会话）
 - `apps/im/SMOKE-IM.md`：连接（ws 建连/断线重连）、会话列表、消息收发（文本/图片/语音/表情）、
@@ -103,8 +110,8 @@
 | 风险 | 对策 |
 |---|---|
 | WebSocket 在建连后断线，Vite HMR 下表现不同 | 迁移后优先验证：刷新、断网重连、切页保持连接 |
-| Less `javascriptEnabled` 在 Vite 里需显式开启 | `css.preprocessorOptions.less.javascriptEnabled = true` |
-| `variable.less` 注入路径 | 用 `additionalData` 绝对路径注入，注意不要重复注入自身 |
+| ~~Less `javascriptEnabled`~~ | 已迁 SCSS，不再适用 |
+| `variable.scss` 注入路径 | `additionalData` 注入时跳过自身与 `node_modules`，避免递归 |
 | im-api 与 WebSocket 都在 8885 | dev proxy 只配 HTTP（`/lili`），ws 直连（`ws://` 已在 env 里） |
 | 无 lint 起点，告警数可能很大 | 首测后写 ratchet，分批清（参考 seller 58 → 0 的经验） |
 | 文件重命名影响动态组件 `<component :is>` | im 有大量 `:is` 动态组件，改名时只改文件名与 import，**不动组件 `name`** |

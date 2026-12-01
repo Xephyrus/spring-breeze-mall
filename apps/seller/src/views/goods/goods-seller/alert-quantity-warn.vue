@@ -130,7 +130,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+// @ts-nocheck
 import { onMounted, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import { useTable } from "@/utils/use-table";

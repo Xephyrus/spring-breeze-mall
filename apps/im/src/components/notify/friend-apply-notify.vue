@@ -17,7 +17,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref } from 'vue'
 
 const props = defineProps({
@@ -35,7 +35,7 @@ const nickname = ref('阿萨纳斯卡')
 const content = ref('阿斯纳俺家你卡萨啊看看番按实际开发n')
 const datetime = ref('2021-06-18 23:15:12')
 </script>
-<style lang="less" scoped>
+<style lang="scss" scoped>
 .notify-box {
   width: 300px;
   min-height: 100px;

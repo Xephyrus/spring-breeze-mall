@@ -11,9 +11,9 @@ const rootDir = path.dirname(fileURLToPath(import.meta.url));
  *
  * 与 vue-cli 版本的对应关系：
  * - `css.loaderOptions.sass.additionalData` → `css.preprocessorOptions.scss.additionalData`
- *   （保持原行为：把 `assets/styles/global.scss` 注入每个 SFC 的 SCSS 块）；
- * - `css.loaderOptions.less.lessOptions.javascriptEnabled` → `preprocessorOptions.less.javascriptEnabled`；
- * - `devServer.port` → `server.port`（10000，来源 `src/config/index.js`）；
+ *   （注入 `assets/styles/variables.scss`；全局样式由 main.ts 引入）；
+ * - 样式统一 SCSS（已移除 Less）；
+ * - `devServer.port` → `server.port`（10000）；
  * - `configureWebpack.plugins` 的 CompressionPlugin → `vite-plugin-compression`（仅生产）；
  * - `chainWebpack` 的 `drop_console` → `output.minify.compress.dropConsole`（仅生产，与 seller 一致）；
  * - `publicPath` → `base`（读取 `VUE_APP_PUBLIC_PATH`）。
@@ -54,12 +54,7 @@ export default defineConfig(({ mode }) => {
             }
             return `@import "@/assets/styles/variables.scss";\n${content}`;
           },
-          sassOptions: {
-            silenceDeprecations: ["legacy-js-api", "import"],
-          },
-        },
-        less: {
-          javascriptEnabled: true,
+          silenceDeprecations: ["legacy-js-api", "import"],
         },
       },
     },

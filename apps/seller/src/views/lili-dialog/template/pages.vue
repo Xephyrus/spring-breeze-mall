@@ -12,8 +12,9 @@
 
   </div>
 </template>
-<script setup>
-// import Article from "@/views/page/article-manage/articleList.vue";
+<script setup lang="ts">
+// @ts-nocheck
+// import Article from "@/views/page/article-manage/article-list.vue";
 </script>
 <style lang="scss" scoped>
 :deep(.el-card__body) {

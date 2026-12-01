@@ -33,7 +33,8 @@
     </el-card>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
+// @ts-nocheck
 import { onMounted, ref } from "vue";
 import * as API_Goods from "@/api/goods";
 import affixTime from "@/views/lili-components/affix-time";

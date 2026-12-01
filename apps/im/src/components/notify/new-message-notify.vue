@@ -19,7 +19,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { parseTime } from '@/utils/functions'
 
 defineProps({
@@ -46,12 +46,12 @@ defineProps({
   },
 })
 
-const formatTime = (datetime) => {
-  datetime = datetime || new Date()
-  return parseTime(datetime, '{m}/{d} {h}:{i} 分')
+const formatTime = (datetime: string) => {
+  const value = datetime || new Date()
+  return parseTime(value, '{m}/{d} {h}:{i} 分')
 }
 </script>
-<style lang="less" scoped>
+<style lang="scss" scoped>
 .notify-box {
   width: 300px;
   min-height: 100px;
@@ -103,6 +103,7 @@ const formatTime = (datetime) => {
         display: -webkit-box;
         -webkit-box-orient: vertical;
         -webkit-line-clamp: 3;
+        line-clamp: 3;
         overflow: hidden;
         background: #f3f5f7;
         font-size: 13px;

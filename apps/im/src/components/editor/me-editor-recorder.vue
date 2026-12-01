@@ -140,7 +140,8 @@
     </el-container>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
 import { computed, onBeforeUnmount, ref } from 'vue'
 import Recorder from 'js-audio-recorder'
 
@@ -151,7 +152,7 @@ defineOptions({
 const emit = defineEmits(['close'])
 
 // 录音实例
-let recorder = null
+let recorder: LooseValue = null
 
 // 录音时长
 const duration = ref(0)
@@ -164,12 +165,12 @@ const animation = ref(false)
 // 当前状态
 const recorderStatus = ref(0) //0:未开始录音 1:正在录音 2:暂停录音 3:结束录音 4:播放录音 5:停止播放 6:播放结束
 
-let playTimeout = null
+let playTimeout: ReturnType<typeof setInterval> | undefined
 
 const datetime = computed(() => {
-  let hour = parseInt((duration.value / 60 / 60) % 24) //小时
-  let minute = parseInt((duration.value / 60) % 60) //分钟
-  let seconds = parseInt(duration.value % 60) //秒
+  let hour: string | number = Math.floor((duration.value / 60 / 60) % 24) //小时
+  let minute: string | number = Math.floor((duration.value / 60) % 60) //分钟
+  let seconds: string | number = Math.floor(duration.value % 60) //秒
 
   if (hour < 10) hour = `0${hour}`
   if (minute < 10) minute = `0${minute}`
@@ -178,9 +179,9 @@ const datetime = computed(() => {
   return `${hour}:${minute}:${seconds}`
 })
 const formatPlayTime = computed(() => {
-  let hour = parseInt((playTime.value / 60 / 60) % 24) //小时
-  let minute = parseInt((playTime.value / 60) % 60) //分钟
-  let seconds = parseInt(playTime.value % 60) //秒
+  let hour: string | number = Math.floor((playTime.value / 60 / 60) % 24) //小时
+  let minute: string | number = Math.floor((playTime.value / 60) % 60) //分钟
+  let seconds: string | number = Math.floor(playTime.value % 60) //秒
 
   if (hour < 10) hour = `0${hour}`
   if (minute < 10) minute = `0${minute}`
@@ -218,9 +219,8 @@ const startRecorder = () => {
   // http://recorder.api.zhuyuntao.cn/Recorder/event.html
   // https://blog.csdn.net/qq_41619796/article/details/107865602
   recorder = new Recorder()
-  recorder.onprocess = d => {
-    d = parseInt(d)
-    duration.value = d
+  recorder.onprocess = (d: LooseValue) => {
+    duration.value = parseInt(String(d), 10)
   }
 
   recorder.start().then(
@@ -228,8 +228,9 @@ const startRecorder = () => {
       recorderStatus.value = 1
       animation.value = true
     },
-    error => {
-      console.log(`${error.name} : ${error.message}`)
+    (error: LooseValue) => {
+      const err = error as { name?: string; message?: string }
+      console.log(`${err.name} : ${err.message}`)
     }
   )
 }
@@ -262,7 +263,7 @@ const playRecorder = () => {
 const pausePlayRecorder = () => {
   recorderStatus.value = 5
   recorder.pausePlay()
-  clearInterval(playTimeout)
+  if (playTimeout != null) clearInterval(playTimeout)
   animation.value = false
 }
 // 恢复录音播放
@@ -273,7 +274,7 @@ const resumePlayRecorder = () => {
   animation.value = true
 }
 // 销毁录音
-const destroyRecorder = callBack => {
+const destroyRecorder = (callBack?: LooseValue) => {
   recorder.destroy().then(() => {
     recorder = null
     if (callBack) {
@@ -291,7 +292,7 @@ const playTimeouts = () => {
     let time = parseInt(recorder.getPlayTime())
     playTime.value = time
     if (time == duration.value) {
-      clearInterval(playTimeout)
+      if (playTimeout != null) clearInterval(playTimeout)
       animation.value = false
       recorderStatus.value = 6
     }
@@ -302,7 +303,7 @@ const submit = () => {
   alert('功能研发中,敬请期待...')
 }
 </script>
-<style lang="less" scoped>
+<style lang="scss" scoped>
 .lum-dialog-box {
   width: 500px;
   max-width: 500px;

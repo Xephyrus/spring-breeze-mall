@@ -1,14 +1,15 @@
 import { post, get, upload, del } from "@/utils/request";
 import type { Query } from "@/types/api";
+import type { LooseValue } from "@/types/loose";
 import config from "@/config/config";
 
 // 获取聊天列表服务接口
-export const ServeGetTalkList = (data: Query) => {
+export const ServeGetTalkList = (data: Query = {}) => {
   return get("/im/talk/list", data);
 };
 
 // 获取聊天列表服务接口
-export const ServeGetStoreTalkList = (data: Query) => {
+export const ServeGetStoreTalkList = (data: Query = {}) => {
   return get("/im/talk/store/list", data);
 };
 
@@ -37,9 +38,16 @@ export const ServeTalkRecords = (data: Query) => {
   return get("/im/message", data);
 };
 
+/** 历史聊天记录分页载荷（消息管理器 / 转发详情等） */
+export interface TalkHistoryPage {
+  rows: LooseValue[];
+  limit: number;
+  [key: string]: LooseValue;
+}
+
 // 获取转发会话记录详情列表服务接口
 export const ServeGetForwardRecords = (data: Query) => {
-  return get("/im/talk/get-forward-records", data);
+  return get<TalkHistoryPage>("/im/talk/get-forward-records", data);
 };
 
 // 对话列表置顶服务接口
@@ -49,7 +57,7 @@ export const ServeSetNotDisturb = (data: Query) => {
 
 // 查找用户聊天记录服务接口
 export const ServeFindTalkRecords = (data: Query) => {
-  return get("/im/talk/find-chat-records", data);
+  return get<TalkHistoryPage>("/im/talk/find-chat-records", data);
 };
 
 // 搜索用户聊天记录服务接口
@@ -72,7 +80,7 @@ export const ServeSendTalkFile = (data: Query) => {
 };
 
 // 上传客服图片到独立 OSS；FormData 必须包含会话 ID，店铺及目录由后端推导。
-export const ServeSendTalkImage = (data: Query) => {
+export const ServeSendTalkImage = (data: import("@/types/api").UploadBody) => {
   return upload("/im/message/image", data, { apiBase: config.BASE_API_URL });
 };
 

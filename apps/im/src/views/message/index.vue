@@ -29,7 +29,7 @@
             <!-- 置顶栏 -->
             <el-header v-show="loadStatus == 1 && topItems.length > 0" class="subheader"
               :class="{ shadow: subHeaderShadow }" :height="subHeaderPx">
-              <div v-for="item in topItems" :key="item.index_name" class="top-item" @click="clickTab(item.index_name)"
+              <div v-for="item in topItems" :key="item.index_name" class="top-item" @click="clickTab(item.index_name, item)"
                 @contextmenu.prevent="topItemsMenu(item, $event)">
                 <el-tooltip effect="dark" placement="top-start" :content="item.name ? item.name : item.name">
                   <div class="avatar">
@@ -155,7 +155,8 @@
     <UserSearch ref="searchUsers" />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
 import {
   computed,
   getCurrentInstance,
@@ -166,10 +167,10 @@ import {
   watch,
 } from "vue";
 import { onBeforeRouteUpdate, useRoute } from "vue-router";
-import MainLayout from "@/views/layout/main-layout";
-import WelcomeModule from "@/components/layout/welcome-module";
-import TalkPanel from "@/components/chat/panel/talk-panel";
-import UserSearch from "@/components/user/user-search";
+import MainLayout from "@/views/layout/main-layout.vue";
+import WelcomeModule from "@/components/layout/welcome-module.vue";
+import TalkPanel from "@/components/chat/panel/talk-panel.vue";
+import UserSearch from "@/components/user/user-search.vue";
 import OtherLink from "@/components/chat/panel/other-link.vue";
 import {
   ServeGetTalkList,
@@ -199,8 +200,8 @@ defineOptions({ name: "MessagePage" });
 const route = useRoute();
 
 // 全局属性（$user/$contextmenu）与全局 mixin 方法（initialize/loadUserSetting）经实例代理访问
-const instance = getCurrentInstance();
-const { proxy } = instance;
+const instance = getCurrentInstance()!;
+const proxy = instance.proxy as LooseValue;
 
 const appStore = useAppStore();
 const userStore = useUserStore();
@@ -208,14 +209,14 @@ const talkStore = useTalkStore();
 const notifyStore = useNotifyStore();
 const dialogueStore = useDialogueStore();
 
-const searchUsers = ref(null);
+const searchUsers = ref<{ open: () => void } | null>(null);
 
 const activeIndex = ref(9999999); //默认样式索引
 const subHeaderShadow = ref(false);
 const launchGroupShow = ref(false);
 
 // 对话面板的传递参数
-const params = ref({
+const params = ref<Record<string, LooseValue>>({
   talk_type: 0,
   receiver_id: 0,
   nickname: "",
@@ -247,8 +248,8 @@ const {
 });
 
 // 消息未读数计时器
-let interval = null;
-const userTalkItem = ref([]);
+let interval: ReturnType<typeof setInterval> | null = null;
+const userTalkItem = ref<LooseValue[]>([]);
 
 // 原 vuex mapGetters(["topItems", "talkItems", "unreadNum", "talkNum"])
 const topItems = computed(() => talkStore.topItems);
@@ -286,7 +287,9 @@ const subHeaderPx = computed(() => {
 
 // 当前对话好友在线状态
 const isFriendOnline = computed(() => {
-  let index = findTalkIndex(index_name.value);
+  const current = index_name.value;
+  if (!current) return false;
+  let index = findTalkIndex(current);
   return index >= 0 && talks.value[index].is_online == 1;
 });
 
@@ -295,7 +298,7 @@ const isFriendOnline = computed(() => {
 // 这些依赖以显式 hooks 形式传入组合式函数，不再需要桥接，也不再需要 defineExpose。
 
 // 初始化商品参数
-function initGoodsParams(query) {
+function initGoodsParams(query: LooseValue) {
   goodsParams.value = {
     goodsId: query.goodsId || '',
     skuId: query.skuId || '',
@@ -305,7 +308,7 @@ function initGoodsParams(query) {
 }
 
 //创建会话
-async function createTalk(id) {
+async function createTalk(id: LooseValue) {
   await ServeCreateTalkList(id);
 
   await loadChatList();
@@ -333,18 +336,18 @@ function clearTalk() {
 }
 
 // 工具栏事件
-function triggerSubMenu(type) {
+function triggerSubMenu(type: LooseValue) {
   closeSubMenu();
 
   if (type == 1) {
     launchGroupShow.value = true;
   } else {
-    searchUsers.value.open();
+    searchUsers.value?.open();
   }
 }
 
 // 左侧会话列表滚动时，控制置顶栏阴影
-function onMenusScroll({ scrollTop }) {
+function onMenusScroll({ scrollTop }: { scrollTop: number }) {
   subHeaderShadow.value = scrollTop > 0;
 }
 
@@ -378,7 +381,7 @@ function loadChatList() {
 }
 
 // 切换聊天栏目
-function clickTab(id, val, index) {
+function clickTab(id: LooseValue, val: LooseValue = null, index: LooseValue = undefined) {
   if (!id) return;
   activeIndex.value = index;
   let item =
@@ -410,10 +413,11 @@ function clickTab(id, val, index) {
   });
 
   nextTick(() => {
-    if (id == index_name.value.split("_")[1]) {
+    const current = index_name.value;
+    if (current && id == current.split("_")[1]) {
       talkStore.UPDATE_TALK_ITEM({
         userId: id,
-        index_name: index_name.value,
+        index_name: current,
         unread: 0,
       });
     }
@@ -421,7 +425,7 @@ function clickTab(id, val, index) {
 }
 
 // 修改当前对话
-function changeTalk(index_name) {
+function changeTalk(index_name: LooseValue) {
   console.log("修改当前对话", index_name);
   sessionStorage.setItem("send_message_index_name", index_name);
   loadChatList();
@@ -439,7 +443,7 @@ function closeTalk() {
 }
 
 // 对话列表的右键自定义菜单
-function talkItemsMenu(item, event) {
+function talkItemsMenu(item: LooseValue, event: LooseValue) {
   let items = {
     items: [
       {
@@ -517,7 +521,7 @@ function talkItemsMenu(item, event) {
 }
 
 // 置顶栏右键菜单栏
-function topItemsMenu(item, event) {
+function topItemsMenu(item: LooseValue, event: LooseValue) {
   proxy.$contextmenu({
     items: [
       {
@@ -536,7 +540,7 @@ function topItemsMenu(item, event) {
 }
 
 // 会话列表置顶
-function topChatItem(item) {
+function topChatItem(item: LooseValue) {
   ServeTopTalkList({
     list_id: item.id,
     type: item.is_top == 0 ? 1 : 2,
@@ -551,7 +555,7 @@ function topChatItem(item) {
 }
 
 // 设置消息免打扰
-function setNotDisturb(item) {
+function setNotDisturb(item: LooseValue) {
   ServeSetNotDisturb({
     talk_type: item.talk_type,
     receiver_id: item.receiver_id,
@@ -567,7 +571,7 @@ function setNotDisturb(item) {
 }
 
 // 移除会话列表
-function delChatItem(item) {
+function delChatItem(item: LooseValue) {
   ServeDeleteTalkList({
     list_id: item.id,
   }).then(({ code }) => {
@@ -579,7 +583,7 @@ function delChatItem(item) {
 }
 
 // 解除好友关系
-function removeFriend(item) {
+function removeFriend(item: LooseValue) {
   ServeDeleteContact({
     friend_id: item.receiver_id,
   }).then(({ code }) => {
@@ -594,7 +598,7 @@ function removeFriend(item) {
 }
 
 // 修改好友备注信息
-function editFriendRemarks(item) {
+function editFriendRemarks(item: LooseValue) {
   let title = `您正在设置【${item.name}】好友的备注信息`;
 
   if (item.remark_name) {
@@ -663,7 +667,7 @@ watch(input, (val) => {
 });
 
 watch(unreadNum, (value) => {
-  clearInterval(interval);
+  if (interval != null) clearInterval(interval);
   // console.log("%c 更新未读消息", "color:#32ccbc");
   notifyStore.SET_UNREAD_NUM(value);
 
@@ -714,11 +718,11 @@ onMounted(async () => {
 
 onBeforeUnmount(() => {
   document.title = title;
-  clearInterval(interval);
+  if (interval != null) clearInterval(interval);
   clearTalk();
 });
 </script>
-<style lang="less" scoped>
+<style lang="scss" scoped>
 :deep(.el-scrollbar__wrap ) {
   overflow-x: hidden;
 }

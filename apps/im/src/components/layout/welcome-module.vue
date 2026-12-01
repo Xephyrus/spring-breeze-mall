@@ -6,9 +6,9 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 </script>
-<style lang="less" scoped>
+<style lang="scss" scoped>
 .welcome-box {
   height: 100%;
   width: 100%;

@@ -21,8 +21,8 @@
             <legacy-el-icon name="el-icon-headset" />
             <p class="tip-title">语音消息</p>
           </li> -->
-          <li role="button" tabindex="0" aria-label="发送图片" @click="restFile.click()"
-            @keydown.enter="restFile.click()" @keydown.space.prevent="restFile.click()">
+          <li role="button" tabindex="0" aria-label="发送图片" @click="restFile?.click()"
+            @keydown.enter="restFile?.click()" @keydown.space.prevent="restFile?.click()">
             <legacy-el-icon name="el-icon-picture-outline-round" />
             <p class="tip-title">图片</p>
           </li>
@@ -93,13 +93,14 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
 import { computed, reactive, ref, watch } from "vue";
-import MeEditorEmoticon from "./me-editor-emoticon";
-import MeEditorFileManage from "./me-editor-file-manage";
-import MeEditorRecorder from "./me-editor-recorder";
-import MeEditorVote from "./me-editor-vote";
-import TalkCodeBlock from "@/components/chat/talk-code-block";
+import MeEditorEmoticon from "./me-editor-emoticon.vue";
+import MeEditorFileManage from "./me-editor-file-manage.vue";
+import MeEditorRecorder from "./me-editor-recorder.vue";
+import MeEditorVote from "./me-editor-vote.vue";
+import TalkCodeBlock from "@/components/chat/talk-code-block.vue";
 import { getPasteImgs, getDragPasteImg } from "@/utils/editor";
 import { findTalk } from "@/utils/talk";
 import { ElNotification } from "@/utils/message";
@@ -121,11 +122,11 @@ const emit = defineEmits(["keyboard-event", "send", "send-image"]);
 
 const dialogueStore = useDialogueStore();
 
-const popoverEmoticon = ref(null);
-const restFile = ref(null);
-const restFile2 = ref(null);
-const textarea = ref(null);
-const fileManageRef = ref(null);
+const popoverEmoticon = ref<{ hide: () => void } | null>(null);
+const restFile = ref<HTMLInputElement | null>(null);
+const restFile2 = ref<HTMLInputElement | null>(null);
+const textarea = ref<HTMLTextAreaElement | null>(null);
+const fileManageRef = ref<{ clear: () => void; upload: (file: File) => void } | null>(null);
 
 const talkUser = computed(() => dialogueStore.index_name);
 const isGroupTalk = computed(() => dialogueStore.talk_type == 2);
@@ -164,12 +165,12 @@ watch(talkUser, (n_index_name) => {
 });
 
 // 读取对话编辑草稿信息 并赋值给当前富文本
-function getDraftText(index_name) {
+function getDraftText(index_name: LooseValue) {
   return findTalk(index_name)?.draft_text || "";
 }
 
 //复制粘贴图片回调方法
-function pasteImage(e) {
+function pasteImage(e: LooseValue) {
   let files = getPasteImgs(e);
   if (files.length == 0) return;
 
@@ -177,19 +178,19 @@ function pasteImage(e) {
 }
 
 //拖拽上传图片回调方法
-function dragPasteImage(e) {
+function dragPasteImage(e: LooseValue) {
   let files = getDragPasteImg(e);
   if (files.length == 0) return;
 
   sendImageFile(files[0]);
 }
 
-function inputEvent(e) {
+function inputEvent(e: LooseValue) {
   emit("keyboard-event", e.target.value);
 }
 
 // 键盘按下监听事件
-function keydownEvent(e) {
+function keydownEvent(e: LooseValue) {
   if (e.keyCode == 13 && editorText.value == "") {
     e.preventDefault();
   }
@@ -214,13 +215,13 @@ function keydownEvent(e) {
 }
 
 // 选择图片文件后回调方法
-function uploadImageChange(e) {
+function uploadImageChange(e: LooseValue) {
   sendImageFile(e.target.files[0]);
-  restFile.value.value = null;
+  if (restFile.value) restFile.value.value = "";
 }
 
 // 选择文件回调事件
-function uploadFileChange(e) {
+function uploadFileChange(e: LooseValue) {
   let maxsize = 100 * 1024 * 1024;
   if (e.target.files.length == 0) {
     return false;
@@ -228,7 +229,7 @@ function uploadFileChange(e) {
 
   let file = e.target.files[0];
   if (/\.(gif|jpg|jpeg|png|webp|GIF|JPG|PNG|WEBP)$/.test(file.name)) {
-    restFile2.value.value = null;
+    if (restFile2.value) restFile2.value.value = "";
     sendImageFile(file);
     return;
   }
@@ -242,12 +243,12 @@ function uploadFileChange(e) {
   }
 
   filesManager.isShow = true;
-  restFile2.value.value = null;
+  if (restFile2.value) restFile2.value.value = "";
   fileManageRef.value?.upload(file);
 }
 
 // 校验图片后直接上传并发送，无需二次确认弹窗；上传期间切换会话则放弃发送。
-async function sendImageFile(file) {
+async function sendImageFile(file: LooseValue) {
   if (!file || uploadingImage) return;
   if (!props.talkId) {
     ElNotification.warning({ message: "会话尚未就绪，请稍后重试" });
@@ -278,14 +279,16 @@ async function sendImageFile(file) {
     }
     emit("send-image", res.result);
   } catch (error) {
-    ElNotification.error({ message: error.message || "图片上传失败，请重试" });
+    const message =
+      error instanceof Error ? error.message : "图片上传失败，请重试";
+    ElNotification.error({ message });
   } finally {
     uploadingImage = false;
   }
 }
 
 // 代码块编辑器确认完成回调事件
-function confirmCodeBlock(data) {
+function confirmCodeBlock(data: LooseValue) {
   const { talk_type, receiver_id } = dialogueStore;
   ServeSendTalkCodeBlock({
     talk_type,
@@ -306,10 +309,11 @@ function confirmCodeBlock(data) {
 }
 
 // 选中表情包回调事件
-function selecteEmoticon(data) {
+function selecteEmoticon(data: LooseValue) {
   if (data.type == 1) {
     let value = editorText.value;
     let el = textarea.value;
+    if (!el) return;
     let startPos = el.selectionStart;
     let endPos = el.selectionEnd;
     let newValue =
@@ -321,7 +325,7 @@ function selecteEmoticon(data) {
 
     if (el.setSelectionRange) {
       setTimeout(() => {
-        let index = startPos + data.value.length;
+        let index = startPos + String(data.value ?? "").length;
         el.setSelectionRange(index, index);
         el.focus();
       }, 0);
@@ -335,10 +339,10 @@ function selecteEmoticon(data) {
     });
   }
 
-  popoverEmoticon.value.hide();
+  popoverEmoticon.value?.hide();
 }
 </script>
-<style scoped lang="less">
+<style scoped lang="scss">
 .editor-container {
   height: 160px;
   width: 100%;

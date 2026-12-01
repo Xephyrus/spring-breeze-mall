@@ -91,7 +91,8 @@ export const LEGACY_ICON_MAP: Record<string, Component> = {
   "el-icon-video-play": VideoPlay,
 };
 
-export function resolveLegacyIcon(name?: string | null): Component | null {
-  if (!name) return null;
-  return LEGACY_ICON_MAP[name] || null;
+/** 返回 undefined（而非 null）以兼容 Element Plus `IconPropType` */
+export function resolveLegacyIcon(name?: string | null): Component | undefined {
+  if (!name) return undefined;
+  return LEGACY_ICON_MAP[name] || undefined;
 }
