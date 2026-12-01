@@ -25,7 +25,7 @@
     "dev:manager-api": "node scripts/backend-mvnw.mjs -pl manager-api -am spring-boot:run",
     "dev:buyer-api": "node scripts/backend-mvnw.mjs -pl buyer-api -am spring-boot:run",
     "dev:im-api": "node scripts/backend-mvnw.mjs -pl im-api -am spring-boot:run",
-    "ci:precheck": "node scripts/check-case-sensitivity.mjs && node scripts/check-secrets.mjs && node scripts/check-tag-selectors.mjs && node scripts/check-vendor-patches.mjs && node scripts/check-dep-versions.mjs && node scripts/check-v-html-sanitize.mjs && node scripts/check-global-properties.mjs && node scripts/check-ts-nocheck-budget.mjs",
+    "ci:precheck": "node scripts/check-case-sensitivity.mjs && node scripts/check-secrets.mjs && node scripts/check-tag-selectors.mjs && node scripts/check-vendor-patches.mjs && node scripts/check-dep-versions.mjs && node scripts/check-v-html-sanitize.mjs && node scripts/check-global-properties.mjs && node scripts/check-ts-nocheck-budget.mjs && node scripts/check-loose-value-budget.mjs",
     "audit:frontend": "pnpm audit --registry=https://registry.npmjs.org",
     "test:shared": "pnpm --filter @spring-breeze/shared test"
   }
