@@ -66,9 +66,9 @@
           >
             <el-option
               v-for="item in roles"
-              :key="item.id"
-              :label="item.name"
-              :value="item.id"
+              :key="item.id ?? item.roleName ?? ''"
+              :label="String(item.roleName ?? item.name ?? '')"
+              :value="String(item.id ?? '')"
             />
           </el-select>
         </el-form-item>
@@ -87,7 +87,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { computed, onMounted, ref } from "vue";
 import {
   initDepartment,
@@ -102,24 +101,63 @@ import { Message, Modal } from "@/utils/message";
 
 defineOptions({ name: "store-department-manage" });
 
-const formRef = ref(null);
+const formRef = ref<FormInstanceLike | null>(null);
 const loading = ref(true);
 const modalVisible = ref(false);
 const modalType = ref(0); // 0 添加 1 编辑
 const modalTitle = ref("");
 const submitLoading = ref(false);
 const roleLoading = ref(false);
-const data = ref([]);
-const roles = ref([]);
-const selectedRole = ref([]);
-const selectedRows = ref([]);
-const form = ref({
+const data = ref<DepartmentNode[]>([]);
+const roles = ref<RoleRow[]>([]);
+const selectedRole = ref<Array<string | number>>([]);
+const selectedRows = ref<DepartmentNode[]>([]);
+const form = ref<{
+  id: string | number;
+  parentId: string | number;
+  title: string;
+  sortOrder: number;
+  status: number;
+}>({
   id: "",
   parentId: "0",
   title: "",
   sortOrder: 0,
   status: 0,
 });
+/** 部门树节点 */
+interface DepartmentNode {
+  id?: string | number;
+  parentId?: string | number;
+  title?: string;
+  sortOrder?: number;
+  status?: number;
+  children?: DepartmentNode[];
+  [key: string]: unknown;
+}
+
+/** 角色行 */
+interface RoleRow {
+  id?: string | number;
+  roleName?: string;
+  name?: string;
+  [key: string]: unknown;
+}
+
+/** 部门绑定角色 */
+interface DepartmentRoleBind {
+  roleId?: string | number;
+  departmentId?: string | number;
+  [key: string]: unknown;
+}
+
+/** Element Plus 表单实例 */
+interface FormInstanceLike {
+  validate: (callback: (valid: boolean) => void) => void;
+  clearValidate?: () => void;
+  resetFields?: () => void;
+}
+
 const formValidate = {
   title: [{ required: true, message: "名称不能为空", trigger: "blur" }],
   sortOrder: [
@@ -133,11 +171,11 @@ const formValidate = {
 };
 
 // id -> title 映射，用于展示上级部门名称
-const titleMap = computed(() => {
-  const map = {};
-  const walk = (list) => {
+const titleMap = computed<Record<string, string>>(() => {
+  const map: Record<string, string> = {};
+  const walk = (list: DepartmentNode[]): void => {
     list.forEach((item) => {
-      map[item.id] = item.title;
+      if (item.id !== undefined) map[String(item.id)] = String(item.title ?? "");
       if (item.children?.length) walk(item.children);
     });
   };
@@ -152,7 +190,7 @@ const parentOptions = computed(() => {
   return [{ id: "0", title: "一级部门", children: tree }];
 });
 
-function pruneTree(list, excludeId) {
+function pruneTree(list: DepartmentNode[], excludeId?: string | number): DepartmentNode[] {
   return list
     .filter((item) => item.id !== excludeId)
     .map((item) => ({
@@ -163,14 +201,14 @@ function pruneTree(list, excludeId) {
     }));
 }
 
-function parentTitle(row) {
+function parentTitle(row: DepartmentNode): string {
   if (row.parentId === "0" || row.parentId == null) return "-";
-  return titleMap.value[row.parentId] || "-";
+  return titleMap.value[String(row.parentId)] || "-";
 }
 
 function getList() {
   loading.value = true;
-  initDepartment()
+  initDepartment({})
     .then((res) => {
       if (res.success) {
         const list = Array.isArray(res.result) ? res.result : [];
@@ -182,7 +220,7 @@ function getList() {
     });
 }
 
-function normalizeDepartmentTree(list) {
+function normalizeDepartmentTree(list: DepartmentNode[]): DepartmentNode[] {
   return list.map((item) => {
     const node = { ...item };
     if (Array.isArray(node.children) && node.children.length > 0) {
@@ -194,7 +232,7 @@ function normalizeDepartmentTree(list) {
   });
 }
 
-function sortTree(list) {
+function sortTree(list: DepartmentNode[]): DepartmentNode[] {
   list.sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
   list.forEach((item) => {
     if (item.children?.length) sortTree(item.children);
@@ -202,24 +240,24 @@ function sortTree(list) {
   return list;
 }
 
-function onSelectionChange(rows) {
+function onSelectionChange(rows: DepartmentNode[]): void {
   selectedRows.value = rows;
 }
 
-function openAdd(parentId) {
+function openAdd(parentId?: string | number): void {
   modalType.value = 0;
   modalTitle.value = parentId === "0" ? "添加部门" : "添加子部门";
-  form.value = { id: "", parentId, title: "", sortOrder: 0, status: 0 };
+  form.value = { id: "", parentId: parentId ?? "0", title: "", sortOrder: 0, status: 0 };
   modalVisible.value = true;
 }
 
-function openEdit(row) {
+function openEdit(row: DepartmentNode): void {
   modalType.value = 1;
   modalTitle.value = "编辑部门";
   form.value = {
-    id: row.id,
+    id: row.id ?? "",
     parentId: row.parentId ?? "0",
-    title: row.title,
+    title: String(row.title ?? ""),
     sortOrder: row.sortOrder ?? 0,
     status: 0,
   };
@@ -227,21 +265,25 @@ function openEdit(row) {
   roleLoading.value = true;
   modalVisible.value = true;
   Promise.all([
-    getUserByDepartmentId(row.id),
+    getUserByDepartmentId(String(row.id ?? ""), {}),
     getRoleList({ pageNumber: 1, pageSize: 10000 }),
   ]).then(([bindRes, roleRes]) => {
     roleLoading.value = false;
     if (bindRes.result) {
-      selectedRole.value = bindRes.result.map((item) => item.roleId);
+      const binds = bindRes.result as unknown as DepartmentRoleBind[];
+      selectedRole.value = binds.map((item) => item.roleId as string | number);
     }
     if (roleRes.success) {
-      roles.value = roleRes.result.records;
+      const page = roleRes.result as unknown as { records?: RoleRow[] } | undefined;
+      roles.value = page?.records ?? [];
     }
   });
 }
 
-function handleSubmit() {
-  formRef.value.validate((valid) => {
+function handleSubmit(): void {
+  const elForm = formRef.value;
+  if (!elForm) return;
+  elForm.validate((valid: boolean) => {
     if (!valid) return;
     submitLoading.value = true;
     if (modalType.value === 0) {
@@ -259,8 +301,14 @@ function handleSubmit() {
         roleId,
       }));
       Promise.all([
-        editDepartment(form.value.id, form.value),
-        updateDepartmentRole(form.value.id, roleWay),
+        editDepartment(
+          String(form.value.id ?? ""),
+          form.value as unknown as Record<string, unknown>,
+        ),
+        updateDepartmentRole(
+          String(form.value.id ?? ""),
+          roleWay as unknown as Record<string, unknown>,
+        ),
       ]).then((res) => {
         submitLoading.value = false;
         if (res[0].success) {
@@ -273,13 +321,13 @@ function handleSubmit() {
   });
 }
 
-function delOne(row) {
+function delOne(row: DepartmentNode): void {
   Modal.confirm({
     title: "确认删除",
     content: "删除该部门将同时删除其下级所有部门，确认删除？",
     loading: true,
     onOk: () => {
-      deleteDepartment(row.id).then((res) => {
+      deleteDepartment(String(row.id ?? "")).then((res) => {
         Modal.remove();
         if (res.success) {
           Message.success("删除成功");
@@ -300,7 +348,7 @@ function delAll() {
     content: `您确认要删除所选的 ${selectedRows.value.length} 条数据及其下级所有数据?`,
     loading: true,
     onOk: () => {
-      const ids = selectedRows.value.map((e) => e.id).join(",");
+      const ids = selectedRows.value.map((e) => String(e.id ?? "")).join(",");
       deleteDepartment(ids).then((res) => {
         Modal.remove();
         if (res.success) {

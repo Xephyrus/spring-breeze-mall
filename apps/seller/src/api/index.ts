@@ -292,11 +292,11 @@ export const addDepartment = (params: Query) => {
   return postRequest<null>("/department", params);
 };
 // 删除部门
-export const deleteDepartment = (ids: Query, params: Query) => {
+export const deleteDepartment = (ids: string | number, params: Query = {}) => {
   return deleteRequest<null>(`/department/${ids}`, params);
 };
 // 编辑部门
-export const editDepartment = (ids: Query, params: Query) => {
+export const editDepartment = (ids: string | number, params: Query) => {
   return putRequest<null>(`/department/${ids}`, params);
 };
 // 加载部门子级数据

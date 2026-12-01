@@ -261,7 +261,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { ref, watch } from "vue";
 import { Plus } from "@element-plus/icons-vue";
 import { ensureVideoItem } from "@/utils/decorate/video-style";

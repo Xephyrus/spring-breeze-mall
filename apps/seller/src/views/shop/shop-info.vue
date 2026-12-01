@@ -36,8 +36,8 @@
           <el-descriptions-item label="店铺LOGO">
             <el-image
               v-if="isValid(storeInfo.storeLogo)"
-              :src="storeInfo.storeLogo"
-              :preview-src-list="[storeInfo.storeLogo]"
+              :src="String(storeInfo.storeLogo ?? '')"
+              :preview-src-list="[String(storeInfo.storeLogo ?? '')]"
               fit="cover"
               preview-teleported
               class="cert-img"
@@ -104,8 +104,8 @@
           <el-descriptions-item label="营业执照电子版">
             <el-image
               v-if="isValid(storeInfo.licencePhoto)"
-              :src="storeInfo.licencePhoto"
-              :preview-src-list="[storeInfo.licencePhoto]"
+              :src="String(logoOrFirst(storeInfo.licencePhoto))"
+              :preview-src-list="[String(logoOrFirst(storeInfo.licencePhoto))]"
               fit="cover"
               preview-teleported
               class="cert-img"
@@ -156,42 +156,91 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { computed, onMounted, ref } from "vue";
 import * as API_Shop from "@/api/shops";
 import { getGoodsCategoryAll } from "@/api/goods";
 
 defineOptions({ name: "shop-info" });
 
+/** 店铺 + 入驻详情（两个接口合并后的展示模型） */
+interface StoreInfo {
+  storeName?: string;
+  memberName?: string;
+  selfOperated?: number | boolean;
+  storeDisable?: string;
+  createTime?: string;
+  storeCenter?: string;
+  storeAddressPath?: string;
+  storeAddressDetail?: string;
+  storeLogo?: string;
+  storeDesc?: string;
+  companyName?: string;
+  companyPhone?: string;
+  companyAddressPath?: string;
+  companyAddress?: string;
+  employeeNum?: number | string;
+  registeredCapital?: number | string;
+  linkName?: string;
+  linkPhone?: string;
+  companyEmail?: string;
+  licenseNum?: string;
+  legalName?: string;
+  legalId?: string;
+  scope?: string;
+  licencePhoto?: string | string[];
+  legalPhoto?: string | string[];
+  settlementBankAccountName?: string;
+  settlementBankAccountNum?: string;
+  settlementBankBranchName?: string;
+  settlementBankJointName?: string;
+  settlementCycle?: string;
+  [key: string]: unknown;
+}
+
+/** 经营类目节点 */
+interface CategoryItem {
+  id?: string | number;
+  name?: string;
+  [key: string]: unknown;
+}
+
 const loading = ref(false);
-const storeInfo = ref({});
-const categories = ref([]);
+const storeInfo = ref<StoreInfo>({});
+const categories = ref<CategoryItem[]>([]);
 
-const isValid = (v) => v !== null && v !== undefined && v !== "" && v !== "null";
+function logoOrFirst(v?: string | string[]): string {
+  if (Array.isArray(v)) return v[0] ?? "";
+  return v ?? "";
+}
 
-function blankFilter(v) {
+const isValid = (v: unknown): boolean =>
+  v !== null && v !== undefined && v !== "" && v !== "null";
+
+function blankFilter(v: unknown): unknown {
   return isValid(v) ? v : "-";
 }
 
-function storeStatusText(status) {
-  const map = {
+function storeStatusText(status?: string | null): string {
+  const map: Record<string, string> = {
     OPEN: "营业中",
     CLOSED: "已关闭",
     APPLY: "申请开店中",
     APPLYING: "待平台审核",
     REFUSED: "审核未通过",
   };
-  return map[status] || status || "-";
+  if (!status) return "-";
+  return map[status] || status;
 }
 
-const legalPhotoList = computed(() => {
-  if (!isValid(storeInfo.value.legalPhoto)) {
+const legalPhotoList = computed<string[]>(() => {
+  const photo = storeInfo.value.legalPhoto;
+  if (!isValid(photo)) {
     return [];
   }
-  if (Array.isArray(storeInfo.value.legalPhoto)) {
-    return storeInfo.value.legalPhoto.filter(isValid);
+  if (Array.isArray(photo)) {
+    return photo.filter(isValid);
   }
-  return String(storeInfo.value.legalPhoto)
+  return String(photo)
     .split(",")
     .map((s) => s.trim())
     .filter(isValid);
@@ -201,13 +250,13 @@ const settlementCycles = computed(() => {
   if (!isValid(storeInfo.value.settlementCycle)) {
     return [];
   }
-  return String(storeInfo.value.settlementCycle)
+  return String(storeInfo.value.settlementCycle ?? "")
     .split(",")
     .map((s) => s.trim())
     .filter(Boolean);
 });
 
-async function loadData() {
+async function loadData(): Promise<void> {
   loading.value = true;
   try {
     const [baseRes, detailRes, catRes] = await Promise.allSettled([
@@ -216,17 +265,21 @@ async function loadData() {
       getGoodsCategoryAll(),
     ]);
 
-    const merged = {};
+    const merged: StoreInfo = {};
     if (baseRes.status === "fulfilled" && baseRes.value?.success && baseRes.value.result) {
-      Object.assign(merged, baseRes.value.result);
+      Object.assign(merged, baseRes.value.result as unknown as StoreInfo);
     }
     if (detailRes.status === "fulfilled" && detailRes.value?.success && detailRes.value.result) {
-      Object.assign(merged, detailRes.value.result);
+      Object.assign(merged, detailRes.value.result as unknown as StoreInfo);
     }
     storeInfo.value = merged;
 
-    if (catRes.status === "fulfilled" && catRes.value?.success && Array.isArray(catRes.value.result)) {
-      categories.value = catRes.value.result;
+    if (
+      catRes.status === "fulfilled" &&
+      catRes.value?.success &&
+      Array.isArray(catRes.value.result)
+    ) {
+      categories.value = catRes.value.result as unknown as CategoryItem[];
     }
   } finally {
     loading.value = false;
