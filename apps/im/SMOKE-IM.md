@@ -126,7 +126,7 @@ location.reload();
 | # | 命令 | 预期 | ✅ |
 |---|---|---|:--:|
 | 53 | `corepack pnpm --filter @spring-breeze/im typecheck` | 0 错误 | [ ] |
-| 54 | `corepack pnpm --filter @spring-breeze/im lint` | 0 error，warning ≤ ratchet 阈值 | [ ] |
+| 54 | `corepack pnpm --filter @spring-breeze/im lint` | 0 error / 0 warning（`--max-warnings 0`） | [ ] |
 | 55 | `corepack pnpm --filter @spring-breeze/im build` | 成功，dist 下 js+css 合计 ≈ 935 KB | [ ] |
 | 56 | 检查 `dist/assets/element-plus-*.js` | ≈ 365 KB（若接近 1000 KB 说明按需引入失效） | [ ] |
 | 57 | `apps/im/src` 下执行 `dir /s *.js` | **0 个 .js 文件**（除 `components.d.ts` 这类 .d.ts） | [ ] |

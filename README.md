@@ -44,7 +44,7 @@
 | seller | 0 错误 | 0 error / 0 warning | vitest **52**（发货 / 售后 / axios / 规格 / 组件） |
 | im | 0 错误 | 0 error / 0 warning | vitest **22**（date / request / loading） |
 | buyer | 0 错误 | 0 error / 0 warning | vitest **38**（filters / requestError / 主题 / 履约 / 组件） |
-| uniapp | **0 错误**（原 274） | 0 error / 24 warning（ratchet） | **16** 个 node 脚本 |
+| uniapp | **0 错误**（原 274） | 0 error / 0 warning（原 24，已清零） | **16** 个 node 脚本 |
 | shared | `packages/shared` 由各端 typecheck 覆盖 | — | vitest **72**（sanitize / validators / http / regexp / money / privacy / 组件） |
 | backend | — | — | framework 单测随 CI（含统计空明细、IpUtils、收银台 IDOR 等；见 `backend/TEST-DEBT.md`） |
 
@@ -63,7 +63,7 @@
 | 中间件 | MySQL 9.7 · Redis 8 · Elasticsearch（可选，IK 分词） |
 | 富文本 | TinyMCE 6.4.2（**MIT**） |
 
-> 五个前端的 `vue-tsc` 均为 **0 错误**；`eslint` 有 ratchet 上限（manager 0 / uniapp 24），只减不增。
+> 五个前端的 `vue-tsc` 均为 **0 错误**，`eslint` 全部 **0 error / 0 warning**（各端都是 `--max-warnings 0`，不再是 ratchet）。
 
 ---
 

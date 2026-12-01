@@ -59,7 +59,7 @@
 | 文件 | 内容 |
 |---|---|
 | `tsconfig.json` | 面向 typecheck 的配置：`allowJs + checkJs:false`、`noEmit`、`paths @/*`、`types: ["@dcloudio/types"]`、**`strict: false` 起步**；`exclude` 掉 `node_modules/unpackage/hybrid/uni_modules/js_sdk/scripts/patches/Custom*/static` |
-| `eslint.config.js` | ESLint 9 flat + `typescript-eslint` + `eslint-plugin-vue`；补 uni 全局（`uni`/`wx`/`plus`/`getApp`/`getCurrentPages`/`uniCloud`/`WeixinJSBridge`/`requirePlugin`/`permision`） |
+| `eslint.config.mjs` | ESLint 9 flat + `typescript-eslint` + `eslint-plugin-vue`；补 uni 全局（`uni`/`wx`/`plus`/`getApp`/`getCurrentPages`/`uniCloud`/`WeixinJSBridge`/`requirePlugin`/`permision`） |
 | `package.json` | 新增 `typecheck` / `lint` / `lint:fix` / `test`；新增 devDeps（`typescript`、`vue-tsc` 走 catalog，`eslint` 系列与其它 app 同版本） |
 
 **刻意不给 uniapp 安装 `vue`**：HBuilderX 编译期注入 Vue，`vite.config.js` 的 `@vue/*` alias 正是在防混用；装进项目反而有风险。
@@ -541,7 +541,7 @@ withDefaults(
 
 ### 10.3 加了防回归的门禁
 
-`eslint.config.js` 新增：
+`eslint.config.mjs` 新增：
 
 ```js
 "vue/block-lang": ["error", { script: { lang: "ts" } }],
@@ -557,7 +557,7 @@ withDefaults(
 
 ### 10.4 剩余 20 个 `.js`（页面局部模块）
 
-`main.js`、`vite.config.js`、`vue.config.js`、`eslint.config.js`（配置/入口，保留），
+`main.js`、`vite.config.js`、`vue.config.js`、`eslint.config.mjs`（配置/入口，保留），
 以及可继续转 TS 的页面局部模块：
 
 ```
@@ -695,7 +695,7 @@ export function hideLoading() {
 同期另把 `liveChat→live-chat`、`liveMqtt→live-mqtt`、`liveRecommend→live-recommend`、
 `liveSetting→live-setting`、`promotion_type→promotion-type`、`storeRequest→store-request` 改成 kebab。
 
-**结果：业务代码只剩 4 个 `.js`（`main.js` / `vite.config.js` / `vue.config.js` / `eslint.config.js`），
+**结果：业务代码只剩 4 个 `.js`（`main.js` / `vite.config.js` / `vue.config.js` / `eslint.config.mjs`），
 其余 `.js` 全在 `js_sdk/`（第三方）与 `scripts/`。**
 
 ### 12.2 主要错误与处理

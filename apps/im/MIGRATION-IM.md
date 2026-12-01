@@ -12,7 +12,7 @@
 |---|---|
 | `vite.config.ts` | 端口 8000、`envPrefix: "VUE_APP_"`、样式预处理器全局变量注入（M1 时为 Less，现已统一为 SCSS）、svg 雪碧图、生产 gzip、element-plus/vue 分包 |
 | `index.html` | 静态模板（去掉 `<%= %>` 与 cdn 循环），保留首屏 loading 与两个外链 CSS（iconfont / animate.css） |
-| `eslint.config.js` | 新建 flat config（此前只有 package.json 里的 `eslintConfig`，等同无规则） |
+| `eslint.config.mjs` | 新建 flat config（此前只有 package.json 里的 `eslintConfig`，等同无规则） |
 
 ### 修改
 

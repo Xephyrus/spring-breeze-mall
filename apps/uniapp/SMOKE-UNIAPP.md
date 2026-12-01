@@ -153,7 +153,7 @@
 | # | 命令 | 预期 | ✅ |
 |---|---|---|:--:|
 | 40 | `corepack pnpm --filter @spring-breeze/uniapp typecheck` | **0 错误** | [ ] |
-| 41 | `corepack pnpm --filter @spring-breeze/uniapp lint` | 0 error，warning ≤ 254 | [ ] |
+| 41 | `corepack pnpm --filter @spring-breeze/uniapp lint` | 0 error / 0 warning（`--max-warnings 0`） | [ ] |
 | 42 | `corepack pnpm --filter @spring-breeze/uniapp test` | 6 个 node 脚本全绿 | [ ] |
 | 43 | 条件编译配平检查 | 每个文件 `#ifdef/#ifndef` 数量 == `#endif` 数量 | [ ] |
 | 44 | `git diff` 里 `pages.json` | **零改动**（本轮不碰页面路径） | [ ] |

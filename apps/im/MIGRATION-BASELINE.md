@@ -94,7 +94,7 @@
 - 统一分页/列表组件：im 列表型页面少，按需引入 `<TablePager>` 即可
 
 ### M5 · 质量门 + CI（1 个会话）
-- 新建 `eslint.config.js`（与 manager/seller 同构）+ 首测告警数写 ratchet
+- 新建 `eslint.config.mjs`（与 manager/seller 同构）+ 首测告警数写 ratchet
 - `.github/workflows/ci.yml` 增加 `im` job
 - **IM typecheck 对齐 manager**：已清零（`vue-tsc` + strictTemplates 通过）
 
