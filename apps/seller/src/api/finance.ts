@@ -7,12 +7,12 @@ import type { Query } from "@/types/api";
 
 /** 导出本店流水明细 */
 export const exportStoreFlow = (params: Query) => {
-  return getRequest("/finance/store-flow/export", params, "blob");
+  return getRequest<Blob>("/finance/store-flow/export", params, "blob");
 };
 
 /** 导出本店结算单列表 */
 export const exportBillList = (params: Query) => {
-  return getRequest("/finance/bill-list/export", params, "blob");
+  return getRequest<Blob>("/finance/bill-list/export", params, "blob");
 };
 
 /** 本店周期财务汇总查询 */
@@ -22,5 +22,5 @@ export const getStoreSummary = (params: Query) => {
 
 /** 导出本店周期财务汇总 */
 export const exportStoreSummary = (params: Query) => {
-  return getRequest("/finance/report/store-summary/export", params, "blob");
+  return getRequest<Blob>("/finance/report/store-summary/export", params, "blob");
 };

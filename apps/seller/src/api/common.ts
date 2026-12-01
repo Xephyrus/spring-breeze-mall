@@ -23,7 +23,7 @@ export function getBaseSite() {
 
 // 上传文件
 export const upLoadFileMethods = (bold: Query) => {
-  return uploadFileRequest(uploadFile, bold);
+  return uploadFileRequest<string>(uploadFile, bold);
 };
 
 /**

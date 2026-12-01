@@ -9,6 +9,7 @@ import {
 } from "@/libs/axios";
 import { downloadBlob } from "@/utils/download-blob";
 import type { Query } from "@/types/api";
+import type { PageRows, VoRow } from "@/types/vo/common";
 // 获取数据字典
 export const getDictData = "/dictData/getByType/";
 // Websocket
@@ -21,44 +22,44 @@ export const getShopGoodsLabelList = () => {
 
 // 添加当前店铺分类
 export const addShopGoodsLabel = (params: Query) => {
-  return postRequest(`/goods/label`, params);
+  return postRequest<null>(`/goods/label`, params);
 };
 
 // 修改当前店铺分类
 export const editShopGoodsLabel = (params: Query) => {
-  return putRequest(`/goods/label`, params);
+  return putRequest<null>(`/goods/label`, params);
 };
 
 // 删除当前店铺分类
 export const delCategdelShopGoodsLabel = (id: string | number) => {
-  return deleteRequest(`/goods/label/${id}`);
+  return deleteRequest<null>(`/goods/label/${id}`);
 };
 
 //  根据goodsId分页获取商品列表
 export const getQueryGoodsIdGoodsList = (goodsId: string | number) => {
-  return getRequest(`/goods/goods/sku/${goodsId}/list`);
+  return getRequest<VoRow[]>(`/goods/goods/sku/${goodsId}/list`);
 };
 
 //  获取商品分页列表
 export const getGoodsSkuListDataSeller = (params: Query) => {
-  return getRequest("/goods/goods/sku/list", params);
+  return getRequest<VoRow[]>("/goods/goods/sku/list", params);
 };
 
 //  获取商品品牌分页列表
 export const getUserListData = (params: Query) => {
-  return getRequest("/goods/brand/getByPage", params);
+  return getRequest<PageRows>("/goods/brand/getByPage", params);
 };
 //  添加或修改品牌设置
 export const insertOrUpdateBrand = (params: Query) => {
-  return postRequest("/goods/brand/insertOrUpdate", params);
+  return postRequest<null>("/goods/brand/insertOrUpdate", params);
 };
 // 启用品牌
 export const enableBrand = (id: string | number, params: Query) => {
-  return postRequest(`/goods/brand/enable/${id}`, params);
+  return postRequest<null>(`/goods/brand/enable/${id}`, params);
 };
 // 禁用品牌
 export const disableBrand = (id: string | number, params: Query) => {
-  return postRequest(`/goods/brand/disable/${id}`, params);
+  return postRequest<null>(`/goods/brand/disable/${id}`, params);
 };
 //根据分类id获取关联品牌
 export const getCategoryBrandListData = (category_id: Query, params: Query) => {
@@ -66,11 +67,11 @@ export const getCategoryBrandListData = (category_id: Query, params: Query) => {
 };
 //保存获取关联品牌
 export const saveCategoryBrand = (category_id: Query, params: Query) => {
-  return postRequest(`/category/brand/${category_id}`, params);
+  return postRequest<null>(`/category/brand/${category_id}`, params);
 };
 //获取所有可用品牌
 export const getBrandListData = (params: Query) => {
-  return getRequest("/goods/brand/all", params);
+  return getRequest<VoRow[]>("/goods/brand/all", params);
 };
 
 // 获取店铺分类列表数据
@@ -80,36 +81,36 @@ export const getAllList = (id: string | number) => {
 
 //  添加商品分类
 export const insertCategory = (params: Query) => {
-  return postRequest("/goods/category/insertCategory", params);
+  return postRequest<null>("/goods/category/insertCategory", params);
 };
 //  添加商品分类
 export const updateCategory = (params: Query) => {
-  return postRequest("/goods/category/updateCategory", params);
+  return postRequest<null>("/goods/category/updateCategory", params);
 };
 //删除商品分类
 export const delCategory = (id: string | number) => {
-  return deleteRequest(`/goods/category/del/${id}`);
+  return deleteRequest<null>(`/goods/category/del/${id}`);
 };
 // 启用分类
 export const enableCategory = (id: string | number, type: string | number) => {
-  return postRequest(`/goods/category/enable/${id}`, type);
+  return postRequest<null>(`/goods/category/enable/${id}`, type);
 };
 // 禁用分类
 export const disableCategory = (id: string | number, type: string | number) => {
-  return postRequest(`/goods/category/disable/${id}`, type);
+  return postRequest<null>(`/goods/category/disable/${id}`, type);
 };
 
 //  获取商品规格分页列表
 export const getSpecListData = (params: Query) => {
-  return getRequest("/goods/spec/list", params);
+  return getRequest<VoRow[]>("/goods/spec/list", params);
 };
 //  添加或修改规格设置
 export const insertOrUpdateSpec = (params: Query) => {
-  return postRequest("/goods/spec/edit", params);
+  return postRequest<null>("/goods/spec/edit", params);
 };
 //删除gUI个
 export const delSpec = (id: string | number, params: Query) => {
-  return deleteRequest(`/goods/spec/del/${id}`, params);
+  return deleteRequest<null>(`/goods/spec/del/${id}`, params);
 };
 //  获取商品规格值列表
 // export const getSpecValuesListData = (id: string | number, params: Query) => {
@@ -117,7 +118,7 @@ export const delSpec = (id: string | number, params: Query) => {
 // };
 //  添加商品规格值
 // export const saveSpecValues = (id: string | number, params: Query) => {
-//   return postRequest(`/goods/spec-values/save/${id}`, params);
+//   return postRequest<null>(`/goods/spec-values/save/${id}`, params);
 // };
 
 // 查询某分类下的全部子分类列表
@@ -127,20 +128,20 @@ export const getGoodsCategory = (parent_id: Query) => {
 
 //  获取商品sku分页列表
 export const getGoodsSkuData = (params: Query) => {
-  return getRequest("/goods/goods/sku/list", params);
+  return getRequest<VoRow[]>("/goods/goods/sku/list", params);
 };
 
 //  获取商品分页列表
 export const getGoodsListData = (params: Query) => {
-  return getRequest("/goods/goods/list", params);
+  return getRequest<VoRow[]>("/goods/goods/list", params);
 };
 // 商品分组分页
 export const getGoodsGroupByPage = (params: Query) => {
-  return getRequest("/goods/goodsGroup/getByPage", params);
+  return getRequest<PageRows>("/goods/goodsGroup/getByPage", params);
 };
 // 设定商品分组（批量）
 export const addGoodsGroupItems = (groupId: string | number, goodsIds: Query) => {
-  return postRequest(`/goods/goodsGroup/${groupId}/goods`, {
+  return postRequest<null>(`/goods/goodsGroup/${groupId}/goods`, {
     goodsIds: Array.isArray(goodsIds) ? goodsIds.join(",") : goodsIds,
   });
 };
@@ -150,12 +151,12 @@ export const getGoodsNumerData = (params: Query) => {
 }
 //  获取待审核商品分页列表
 export const getAuthGoodsListData = (params: Query) => {
-  return getRequest("/goods/auth/list", params);
+  return getRequest<VoRow[]>("/goods/auth/list", params);
 };
 
 //  审核商品
 export const authGoods = (id: string | number, params: Query) => {
-  return putRequest(`/goods/${id}/auth`, params);
+  return putRequest<null>(`/goods/${id}/auth`, params);
 };
 
 /**
@@ -170,7 +171,7 @@ export const getGoodsCategoryLevelList = (ids: Query, params: Query) => {
 
 // 获取全部经营类目
 export const getGoodsCategoryAll = () => {
-  return getRequest(`/goods/category/all`);
+  return getRequest<VoRow[]>(`/goods/category/all`);
 };
 
 // 兼容旧页面的分类树命名
@@ -191,24 +192,24 @@ export const getCategoryParamsByGoodsId = (goodsId: string | number, categoryId:
 };
 //更新或者保存参数
 export const insertOrUpdateParams = (params: Query) => {
-  return postRequest("/goods/parameters/save", params);
+  return postRequest<null>("/goods/parameters/save", params);
 };
 //删除参数
 export const deleteParams = (id: string | number, params: Query) => {
-  return deleteRequest(`/goods/parameters/${id}`, params);
+  return deleteRequest<null>(`/goods/parameters/${id}`, params);
 };
 //更新或者保存参数组
 export const insertOrUpdateParamsGroup = (params: Query) => {
-  return postRequest("/goods/categoryParameters/save", params);
+  return postRequest<null>("/goods/categoryParameters/save", params);
 };
 //删除参数组
 export const deleteParamsGroup = (id: string | number, params: Query) => {
-  return deleteRequest(`/goods/categoryParameters/${id}`, params);
+  return deleteRequest<null>(`/goods/categoryParameters/${id}`, params);
 };
 
 //获取sku列表
 export const getSkuPage = (params: Query) => {
-  return getRequest(`/goodsSku/getByPage`, params);
+  return getRequest<PageRows>(`/goodsSku/getByPage`, params);
 };
 
 //  获取商品规格分页列表
@@ -217,40 +218,40 @@ export const getSpecListSellerData = (params: Query) => {
 };
 //  添加或修改规格设置
 export const insertSpecSeller = (params: Query) => {
-  return postRequest("/goods/spec", params);
+  return postRequest<null>("/goods/spec", params);
 };
 
 //  导出商品库存
 export const queryExportStock = (params: Query) => {
-  return getRequest(`/goods/goods/queryExportStock`, params,'blob')
+  return getRequest<Blob>(`/goods/goods/queryExportStock`, params, "blob")
 }
 
 // 下载商品库存导入模板
 export const downloadStockTemplate = () => {
-  return getRequest(`/goods/goods/downloadStockTemplate`, {}, 'blob');
+  return getRequest<Blob>(`/goods/goods/downloadStockTemplate`, {}, "blob");
 };
 
 // 上传商品库存列表
 export const importStockExcel = (params: Query) => {
-  return postRequestWithNoForm(`/goods/goods/importStockExcel`, params );
+  return postRequestWithNoForm<null>(`/goods/goods/importStockExcel`, params );
 };
 
 //  更新商品库存
 export const updateGoodsSkuStocks = (params: Query) => {
-  return putRequest("/goods/goods/update/stocks", params, {
+  return putRequest<null>("/goods/goods/update/stocks", params, {
     "Content-Type": "application/json"
   });
 };
 // 更新商品库存预警
 export const updateGoodsAlertStocks = (params: Query) => {
-  return putRequest("/goods/goods/update/alert/stocks", params, {
+  return putRequest<null>("/goods/goods/update/alert/stocks", params, {
     "Content-Type": "application/json"
   });
 };
 
 //  获取商品分页列表
 export const getGoodsListDataSeller = (params: Query) => {
-  return getRequest("/goods/goods/list", params);
+  return getRequest<VoRow[]>("/goods/goods/list", params);
 };
 //  获取商品告警分页列表
 export const getGoodsListDataByStockSeller = (params: Query) => {
@@ -262,24 +263,24 @@ export const getGoods = (id: string | number) => {
 };
 // 上架商品
 export const upGoods = (params: Query) => {
-  return putRequest(`/goods/goods/up`, params);
+  return putRequest<null>(`/goods/goods/up`, params);
 };
 // 删除商品
 export const deleteGoods = (params: Query) => {
-  return putRequest(`/goods/goods/delete`, params);
+  return putRequest<null>(`/goods/goods/delete`, params);
 };
 //  下架商品
 export const lowGoods = (params: Query) => {
-  return putRequest(`/goods/goods/under`, params);
+  return putRequest<null>(`/goods/goods/under`, params);
 };
 
 // 定时上下架商品
 export const cancelGoodsMarketSchedule = (goodsId: string | number, status: string | number) => {
-  return deleteRequest(`/goods/goods/schedule/market/${goodsId}`, { status });
+  return deleteRequest<null>(`/goods/goods/schedule/market/${goodsId}`, { status });
 };
 
 export const scheduleGoodsMarket = (params: Query) => {
-  return postRequest(`/goods/goods/schedule/market`, params, {
+  return postRequest<null>(`/goods/goods/schedule/market`, params, {
     "Content-Type": "application/json"
   });
 };
@@ -294,13 +295,13 @@ export const getCategoryBrandListDataSeller = (category_id: Query, params: Query
 };
 
 export function createGoods(params: Query) {
-  return postRequest("/goods/goods/create", params, {
+  return postRequest<null>("/goods/goods/create", params, {
     "Content-Type": "application/json"
   });
 }
 
 export function editGoods(goodsId: string | number, params: Query) {
-  return putRequest(`/goods/goods/update/${goodsId}`, params, {
+  return putRequest<null>(`/goods/goods/update/${goodsId}`, params, {
     "Content-Type": "application/json"
   });
 }
@@ -317,14 +318,14 @@ export const getDraftGoodsDetail = (id: string | number) => {
 
 // 保存草稿商品
 export function saveDraftGoods(params: Query) {
-  return postRequest("/goods/draftGoods/save", params, {
+  return postRequest<null>("/goods/draftGoods/save", params, {
     "Content-Type": "application/json"
   });
 }
 
 // 删除草稿商品
 export const deleteDraftGoods = (id: string | number) => {
-  return deleteRequest(`/goods/draftGoods/${id}`);
+  return deleteRequest<null>(`/goods/draftGoods/${id}`);
 };
 
 //查询分类绑定参数信息
@@ -334,7 +335,7 @@ export const getCategoryParamsListDataSeller = (id: string | number, params: Que
 
 //批量设置运费模板
 export const batchShipTemplate = (params: Query) => {
-  return putRequest(`/goods/goods/freight`, params);
+  return putRequest<null>(`/goods/goods/freight`, params);
 };
 
 
@@ -372,7 +373,7 @@ export const goodsStatistics = (params: Query) => {
 
 // 获取退款统计列表
 export const refundStatistics = (params: Query) => {
-  return getRequest(`/statistics/refund/order/getByPage`, params);
+  return getRequest<PageRows>(`/statistics/refund/order/getByPage`, params);
 };
 
 // 获取退款统计金额
@@ -382,12 +383,12 @@ export const refundPriceStatistics = (params: Query) => {
 
 //下载结算单
 export const downLoadGoods = () => {
-  return getRequest(`/goods/import/downLoad`, {}, 'blob')
+  return getRequest<Blob>(`/goods/import/downLoad`, {}, "blob")
 }
 
 // 上传待发货的订单列表
 export const uploadGoodsExcel = (params: Query) => {
-  return postRequestWithNoForm(`/goods/import/import`, params );
+  return postRequestWithNoForm<null>(`/goods/import/import`, params );
 };
 
 /**
@@ -395,7 +396,7 @@ export const uploadGoodsExcel = (params: Query) => {
  * @returns {Promise<void>} 成功时直接触发浏览器下载「商品导入模板.xlsx」
  */
 export const downloadGoodsImportTemplate = async () => {
-  const blob = await getRequest('/goods/import/downLoad/v2', {}, 'blob');
+  const blob = await getRequest<Blob>('/goods/import/downLoad/v2', {}, "blob");
   downloadBlob(blob, '商品导入模板.xlsx');
 };
 
@@ -407,5 +408,5 @@ export const downloadGoodsImportTemplate = async () => {
 export const importGoodsExcel = (file: Blob) => {
   const formData = new FormData();
   formData.append('files', file);
-  return uploadFileRequest('/goods/import/import/v2', formData);
+  return uploadFileRequest<string>('/goods/import/import/v2', formData);
 };
