@@ -155,7 +155,7 @@ export default {
         !res.bgColor2 || res.bgColor1 === res.bgColor2
           ? res.bgColor1
           : `linear-gradient(180deg, ${res.bgColor1}, ${res.bgColor2})`;
-      const px = (v) => `${(Number(v) || 0) / 2}px`;
+      const px = (v?: number | string | null): string => `${(Number(v) || 0) / 2}px`;
       return {
         background: bg,
         padding: `${px(res.paddingTop)} ${px(res.paddingX)} ${px(res.paddingBottom)}`,
@@ -166,7 +166,7 @@ export default {
     },
   },
   methods: {
-    thresholdText(item) {
+    thresholdText(item: { consumeThreshold?: number | string }): string {
       const t = Number(item.consumeThreshold);
       return t > 0 ? `满${item.consumeThreshold}元可用` : "无门槛使用";
     },

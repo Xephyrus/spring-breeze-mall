@@ -186,7 +186,7 @@ export default defineComponent({
         oss.changeFileType();
       });
     },
-    callbackSelected(val) {
+    callbackSelected(val: { url?: string } | null): void {
       this.picModelFlag = false;
       if (val && val.url) {
         this.item.img = val.url;
@@ -200,7 +200,7 @@ export default defineComponent({
       const hotzone = this.$refs.hotzone as unknown as HotzoneInstance | undefined;
       hotzone?.open(this.item);
     },
-    changeZone(zoneInfo) {
+    changeZone(zoneInfo: unknown[]): void {
       this.item.zoneInfo = zoneInfo;
     },
   },

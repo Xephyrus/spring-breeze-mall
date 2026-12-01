@@ -13,7 +13,6 @@
     "noEmit": true,
     "jsx": "preserve",
     "strict": true,
-    "noImplicitAny": false,
     "noUnusedLocals": false,
     "noUnusedParameters": false,
     "noFallthroughCasesInSwitch": true,

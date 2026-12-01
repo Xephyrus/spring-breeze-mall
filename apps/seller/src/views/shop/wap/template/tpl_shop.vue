@@ -274,7 +274,16 @@ export default defineComponent({
     this.loadGoodsImages();
   },
   methods: {
-    isSelf(shop) {
+    isSelf(
+      shop:
+        | {
+            name?: string;
+            storeName?: string;
+            selfOperated?: boolean | string | number;
+          }
+        | null
+        | undefined,
+    ): boolean {
       if (!shop) return false;
       return Boolean(
         shop.selfOperated === true ||

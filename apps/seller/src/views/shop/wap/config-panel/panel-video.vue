@@ -187,7 +187,7 @@ export default defineComponent({
     }
   },
   methods: {
-    pickFile(field) {
+    pickFile(field: "videoUrl" | "poster"): void {
       this.currentField = field;
       this.picModelFlag = true;
       this.$nextTick(() => {
@@ -198,10 +198,15 @@ export default defineComponent({
         oss.changeFileType();
       });
     },
-    callbackSelected(val) {
+    callbackSelected(val: { url?: string } | null): void {
       this.picModelFlag = false;
       if (val && val.url) {
-        this.item[this.currentField] = val.url;
+        // 用联合类型的 key 赋值时，TS 会把目标类型收敛成 never；显式分支更清楚
+        if (this.currentField === "videoUrl") {
+          this.item.videoUrl = val.url;
+        } else {
+          this.item.poster = val.url;
+        }
       }
     },
   },

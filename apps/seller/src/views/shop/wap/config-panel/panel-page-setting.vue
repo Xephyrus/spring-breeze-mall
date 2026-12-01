@@ -151,7 +151,7 @@ export default defineComponent({
   created() {
     Object.keys(DEFAULTS).forEach((key) => {
       if (this.res[key] === undefined) {
-        this.res[key] = DEFAULTS[key];
+        this.res[key as keyof typeof DEFAULTS] = DEFAULTS[key as keyof typeof DEFAULTS];
       }
     });
   },
@@ -166,7 +166,7 @@ export default defineComponent({
         oss.changeFileType();
       });
     },
-    callbackSelected(val) {
+    callbackSelected(val: { url?: string } | null): void {
       this.picModelFlag = false;
       if (val && val.url) {
         this.res.bgImage = val.url;

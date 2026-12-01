@@ -14,7 +14,7 @@
 </template>
 
 <script lang="ts">
-const px = (v) => `${(Number(v) || 0) / 2}px`;
+const px = (v?: number | string | null): string => `${(Number(v) || 0) / 2}px`;
 
 export default {
   name: "tpl_rich_text",

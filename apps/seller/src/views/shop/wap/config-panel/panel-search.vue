@@ -167,7 +167,7 @@ export default {
     addWord() {
       this.res.options.hotWords.push("");
     },
-    removeWord(index) {
+    removeWord(index: string | number): void {
       this.res.options.hotWords.splice(index, 1);
     },
   },
