@@ -23,6 +23,7 @@ import util from "@/libs/util";
 import { md5 } from "@/utils/md5.js";
 import * as filters from "@/utils/filters";
 import config from "@/config/index";
+import { migrateLegacyStorageKeys } from "@/constants/storage-keys";
 
 const { aMapSecurityJsCode, mainColor } = config;
 
@@ -34,6 +35,10 @@ if (aMapSecurityJsCode) {
 
 const PC_URL = BASE.PC_URL;
 const WAP_URL = BASE.WAP_URL;
+
+// 历史存储键（seller_expiration_time / sellersiteName / sellerlogoImg）先迁移到统一命名，
+// 必须在使用 getStore 之前执行，避免老用户丢登录态或店铺信息
+migrateLegacyStorageKeys();
 
 util.bootstrapDynamicRoutesFromCache();
 

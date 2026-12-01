@@ -136,6 +136,7 @@ import verify from "@/views/my-components/verify";
 import Cookies from "js-cookie";
 import { useAppStore } from "@/stores/app";
 
+import { STORAGE_KEYS } from "@/constants/storage-keys";
 const route = useRoute();
 const router = useRouter();
 const appStore = useAppStore();
@@ -199,7 +200,7 @@ watch(
   }
 );
 
-window.localStorage.setItem("menuData", "");
+window.localStorage.setItem(STORAGE_KEYS.menuData, "");
 
 function hideVerify() {
   verifyRef.value.show = false;
@@ -207,8 +208,8 @@ function hideVerify() {
 
 function afterLogin(res) {
   const accessToken = res.result.accessToken;
-  setStore("accessToken", accessToken);
-  setStore("refreshToken", res.result.refreshToken);
+  setStore(STORAGE_KEYS.accessToken, accessToken);
+  setStore(STORAGE_KEYS.refreshToken, res.result.refreshToken);
 
   userMsg()
     .then((res) => {
@@ -216,11 +217,11 @@ function afterLogin(res) {
         setStore("saveLogin", saveLogin.value);
         const profile = util.pickSellerProfile(res.result);
         if (saveLogin.value) {
-          Cookies.set("userInfoSeller", JSON.stringify(profile), {
+          Cookies.set(COOKIE_KEYS.userInfoSeller, JSON.stringify(profile), {
             expires: 7,
           });
         } else {
-          Cookies.set("userInfoSeller", JSON.stringify(profile));
+          Cookies.set(COOKIE_KEYS.userInfoSeller, JSON.stringify(profile));
         }
 
         util.initRouter();

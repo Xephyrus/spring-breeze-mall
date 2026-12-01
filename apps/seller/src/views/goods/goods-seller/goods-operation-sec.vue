@@ -648,6 +648,7 @@ import { getStore } from "@spring-breeze/shared";
 import { Message } from "@/utils/message";
 import { ElMessageBox } from "element-plus";
 
+import { STORAGE_KEYS } from "@/constants/storage-keys";
 defineOptions({ name: "goodsOperationSec" });
 
 const props = defineProps({
@@ -2456,7 +2457,7 @@ function generateSkuCode() {
 
 onMounted(() => {
   accessToken.value = {
-    accessToken: getStore("accessToken"),
+    accessToken: getStore(STORAGE_KEYS.accessToken),
   };
   GET_ShipTemplate()
   if (route.query.id || route.query.draftId) {

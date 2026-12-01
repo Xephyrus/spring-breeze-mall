@@ -76,6 +76,7 @@ import { getStore } from "@spring-breeze/shared";
 import { Message } from "@/utils/message";
 import ossManage from "@/views/sys/oss-manage/oss-manage";
 
+import { STORAGE_KEYS } from "@/constants/storage-keys";
 defineOptions({ name: "uploadPicInput" });
 
 const props = defineProps({
@@ -148,7 +149,7 @@ function confirmSelectedImage() {
 }
 function init() {
   accessToken.value = {
-    accessToken: getStore("accessToken"),
+    accessToken: getStore(STORAGE_KEYS.accessToken),
   };
 }
 function emitValue(val) {

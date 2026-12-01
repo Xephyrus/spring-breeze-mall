@@ -188,6 +188,7 @@ import { uploadFile } from "@/libs/axios";
 import { getStore } from "@spring-breeze/shared";
 import { Message } from "@/utils/message";
 
+import { STORAGE_KEYS } from "@/constants/storage-keys";
 defineOptions({ name: "receipt" });
 
 const loading = ref(true);
@@ -246,7 +247,7 @@ function canInvoicing(row) {
   );
 }
 function initUploadAccessToken() {
-  accessToken.value = { accessToken: getStore("accessToken") };
+  accessToken.value = { accessToken: getStore(STORAGE_KEYS.accessToken) };
 }
 function hasValue(value) {
   if (value === null || value === undefined) return false;

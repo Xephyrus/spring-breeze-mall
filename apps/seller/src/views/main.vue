@@ -114,6 +114,7 @@ import { getStore, setStore } from "@spring-breeze/shared";
 import { useAppStore } from "@/stores/app";
 import { useUserStore } from "@/stores/user";
 
+import { STORAGE_KEYS } from "@/constants/storage-keys";
 const route = useRoute();
 const router = useRouter();
 const appStore = useAppStore();
@@ -177,7 +178,7 @@ function loadUnreadMessageCount() {
 }
 
 async function im() {
-  const accessToken = getStore("accessToken");
+  const accessToken = getStore(STORAGE_KEYS.accessToken);
   load.value = true;
   await getIMDetailMethods();
   const userInfo = await userMsg();
@@ -226,13 +227,13 @@ function init() {
   if (pathArr.length >= 2) {
     appStore.addOpenSubmenu(pathArr[1].name);
   }
-  const cachedLogo = localStorage.getItem("sellerlogoImg");
+  const cachedLogo = localStorage.getItem(STORAGE_KEYS.sellerLogoImg);
   storeSideLogo.value =
     cachedLogo && cachedLogo !== "undefined" && cachedLogo !== "null"
       ? cachedLogo
       : defaultLogo;
   util.title(currentPageTitle.value);
-  applyFavicon(localStorage.getItem("sellerIconImg"));
+  applyFavicon(localStorage.getItem(STORAGE_KEYS.sellerIconImg));
 
   loadSiteSettings()
     .then((data) => {
@@ -240,21 +241,21 @@ function init() {
         const logo = data.storeSideLogo || data.domainLogo || "";
         const icon = data.storeSideIcon || data.domainIcon || "";
         if (logo) {
-          localStorage.setItem("sellerlogoImg", logo);
+          localStorage.setItem(STORAGE_KEYS.sellerLogoImg, logo);
           storeSideLogo.value = logo;
         }
         if (icon) {
-          localStorage.setItem("sellerIconImg", icon);
+          localStorage.setItem(STORAGE_KEYS.sellerIconImg, icon);
           applyFavicon(icon);
         }
         if (data.siteName) {
-          localStorage.setItem("sellersiteName", data.siteName);
+          localStorage.setItem(STORAGE_KEYS.sellerSiteName, data.siteName);
         }
       }
     })
     .catch(() => {});
 
-  userInfo.value = JSON.parse(Cookies.get("userInfoSeller"));
+  userInfo.value = JSON.parse(Cookies.get(COOKIE_KEYS.userInfoSeller));
   checkTag(route.name);
   loadUnreadMessageCount();
 
@@ -273,8 +274,8 @@ function handleClickUserDropdown(name) {
       Cookies.set("accessToken", "");
       userStore.logout();
       appStore.clearOpenedSubmenu();
-      setStore("accessToken", "");
-      setStore("refreshToken", "");
+      setStore(STORAGE_KEYS.accessToken, "");
+      setStore(STORAGE_KEYS.refreshToken, "");
       router.push({ path: "/login" });
     });
   }

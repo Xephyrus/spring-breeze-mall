@@ -44,6 +44,7 @@ import { getStoreMpQrcode } from "@/api/index";
 import { getBaseSite } from "@/api/common";
 import { Message } from "@/utils/message";
 
+import { COOKIE_KEYS } from "@/constants/storage-keys";
 defineOptions({ name: "store-qrcode" });
 
 const visible = ref(false);
@@ -84,7 +85,7 @@ function parseSettingValue(raw) {
 }
 function initStore() {
   try {
-    const userInfo = JSON.parse(Cookies.get("userInfoSeller") || "{}") || {};
+    const userInfo = JSON.parse(Cookies.get(COOKIE_KEYS.userInfoSeller) || "{}") || {};
     storeId.value = userInfo.id || userInfo.storeId || "";
   } catch (e) {
     storeId.value = "";

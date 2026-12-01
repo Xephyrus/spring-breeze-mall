@@ -57,6 +57,7 @@ import downloadImg from "@/assets/download.png";
 import uploadImg from "@/assets/upload.png";
 import successImg from "@/assets/success.png";
 
+import { STORAGE_KEYS } from "@/constants/storage-keys";
 const appStore = useAppStore();
 const router = useRouter();
 
@@ -82,7 +83,7 @@ const stepList = ref([
 ]);
 
 onMounted(() => {
-  accessToken.value.accessToken = getStore("accessToken");
+  accessToken.value.accessToken = getStore(STORAGE_KEYS.accessToken);
 });
 
 function handleCheckStep(val) {

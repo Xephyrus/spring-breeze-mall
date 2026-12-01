@@ -288,6 +288,7 @@ import {
 import { sellerUrl } from "@/libs/axios";
 import { getStore } from "@spring-breeze/shared";
 
+import { STORAGE_KEYS } from "@/constants/storage-keys";
 defineOptions({ name: "oss-manage" });
 
 const props = defineProps({
@@ -722,7 +723,7 @@ function handleSelectCancel() {
 // 初始化数据
 function init() {
   accessToken.value = {
-    accessToken: getStore("accessToken"),
+    accessToken: getStore(STORAGE_KEYS.accessToken),
   };
   searchForm.userEnums = activeRoleTab.value;
   searchForm.fileCategory = activeCategoryTab.value;

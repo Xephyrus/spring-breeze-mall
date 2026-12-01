@@ -6,6 +6,7 @@ import config from "@/config/index";
 import { useAppStore } from "@/stores/app";
 import type { MenuNode, MenuRoute, NavItem, OpenedTag, SellerProfile } from "@/types/menu";
 
+import { COOKIE_KEYS, STORAGE_KEYS } from "@/constants/storage-keys";
 /** 动态路由名（用于退出/切换账号时清理） */
 interface UtilApi {
   dynamicRouteNames: string[];
@@ -197,11 +198,11 @@ util.registerDynamicRoutes = function (menuData, options = {}) {
 };
 
 util.bootstrapDynamicRoutesFromCache = function () {
-  if (!Cookies.get("userInfoSeller")) {
+  if (!Cookies.get(COOKIE_KEYS.userInfoSeller)) {
     return false;
   }
   try {
-    const raw = window.localStorage.getItem("menuData");
+    const raw = window.localStorage.getItem(STORAGE_KEYS.menuData);
     if (!raw) {
       return false;
     }
@@ -215,7 +216,7 @@ util.bootstrapDynamicRoutesFromCache = function () {
 
 /** 站点名称：优先取接口下发并缓存的站点名，兜底用本地配置 */
 util.getSiteName = function () {
-  return window.localStorage.getItem("sellersiteName") || config.title;
+  return window.localStorage.getItem(STORAGE_KEYS.sellerSiteName) || config.title;
 };
 
 util.title = function (rawTitle) {
@@ -396,7 +397,7 @@ util.toDefaultPage = function (routers, name, route, next) {
 util.initRouter = function () {
   const appStore = useAppStore();
   const constRoutes: MenuRoute[] = [];
-  const userInfo = Cookies.get("userInfoSeller");
+  const userInfo = Cookies.get(COOKIE_KEYS.userInfoSeller);
   if (!userInfo) {
     return;
   }
@@ -426,12 +427,12 @@ util.initRouter = function () {
         constRoutes.filter((item) => (item.children?.length ?? 0) > 0) as never
       );
       util.initMenuData(menuData);
-      window.localStorage.setItem("menuData", JSON.stringify(menuData));
+      window.localStorage.setItem(STORAGE_KEYS.menuData, JSON.stringify(menuData));
       appStore.setAdded(true);
       return true;
     });
   } else {
-    const data = window.localStorage.getItem("menuData");
+    const data = window.localStorage.getItem(STORAGE_KEYS.menuData);
     if (!data) {
       appStore.setAdded(false);
       util.initRouter();
@@ -475,7 +476,7 @@ util.initMenuData = function (data) {
   });
   appStore.setNavList(navList);
 
-  let currNav = window.localStorage.getItem("currNav");
+  let currNav = window.localStorage.getItem(STORAGE_KEYS.currNav);
   if (!navList.some((item) => item.name === currNav)) {
     currNav = HOME_NAV_NAME;
   }
@@ -543,7 +544,7 @@ util.getFirstRouterName = function (routeName) {
   if (!routeName) {
     return null;
   }
-  const raw = window.localStorage.getItem("menuData");
+  const raw = window.localStorage.getItem(STORAGE_KEYS.menuData);
   if (!raw) {
     return null;
   }

@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { STORAGE_KEYS } from "@/constants/storage-keys";
 /**
  * seller 请求层（libs/axios.ts）的拦截器测试。
  *
@@ -109,12 +110,12 @@ describe("seller 响应拦截器（业务 code）", () => {
 
   it("code=401 清 token 并带 redirect 跳登录", async () => {
     const { setStore, getStore } = await loadModule();
-    setStore("accessToken", "old");
+    setStore(STORAGE_KEYS.accessToken, "old");
     const { ok } = ctx.responseHandlers[0];
 
     ok({ data: { code: 401, message: "未登录" } });
 
-    expect(getStore("accessToken")).toBe("");
+    expect(getStore(STORAGE_KEYS.accessToken)).toBe("");
     expect(routerPush).toHaveBeenCalledWith({ path: "/login", query: { redirect: "/goods/list" } });
     expect(messageError).toHaveBeenCalledWith("未登录");
   });
@@ -150,7 +151,7 @@ describe("seller 403 刷新 token", () => {
     const result = await err({ response: { status: 403, data: { code: 20004 } }, config });
 
     expect(ctx.serviceCalls.some((c) => String(c.url).includes("/passport/login/refresh/"))).toBe(true);
-    expect(getStore("accessToken")).toBe("new-token");
+    expect(getStore(STORAGE_KEYS.accessToken)).toBe("new-token");
     expect(config.headers.accessToken).toBe("new-token");
     expect(result).toEqual(ctx.defaultBody);
     expect(routerPush).not.toHaveBeenCalled();

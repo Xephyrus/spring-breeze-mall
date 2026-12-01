@@ -5,6 +5,7 @@ import Util from "../libs/util";
 import Cookies from "js-cookie";
 import { routers } from "./router";
 
+import { COOKIE_KEYS } from "@/constants/storage-keys";
 NProgress.configure({ showSpinner: false });
 
 export const router = createRouter({
@@ -17,7 +18,7 @@ router.beforeEach((to, from, next) => {
   Util.title(to.meta.title as string | undefined);
 
   const name = to.name as string | undefined;
-  const hasToken = Cookies.get("userInfoSeller");
+  const hasToken = Cookies.get(COOKIE_KEYS.userInfoSeller);
 
   if (!hasToken && name !== "login") {
     if (name === "forget-password") {

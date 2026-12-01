@@ -12,6 +12,7 @@ import { Message } from "@/utils/message";
 import Cookies from "js-cookie";
 import { v4 as uuidv4 } from "uuid";
 
+import { COOKIE_KEYS, STORAGE_KEYS } from "@/constants/storage-keys";
 /** 刷新 token 时挂在 config 上的内部标记 */
 type RefreshableConfig = InternalAxiosRequestConfig & {
   _isRefreshRequest?: boolean;
@@ -74,8 +75,8 @@ service.interceptors.response.use(
     switch (data?.code) {
       case 401:
         // 未登录：清除登录状态
-        Cookies.set("userInfoSeller", "");
-        setStore("accessToken", "");
+        Cookies.set(COOKIE_KEYS.userInfoSeller, "");
+        setStore(STORAGE_KEYS.accessToken, "");
         redirectLogin(data.message || "未知错误，请重新登录");
         return data as unknown as AxiosResponse;
       case 400:
@@ -107,10 +108,10 @@ service.interceptors.response.use(
         config._retryAfterRefresh = true;
         const result = await refreshToken();
         if (result === "success") {
-          config.headers.accessToken = getStore("accessToken");
+          config.headers.accessToken = getStore(STORAGE_KEYS.accessToken);
           return service(config);
         }
-        Cookies.set("userInfoSeller", "");
+        Cookies.set(COOKIE_KEYS.userInfoSeller, "");
         redirectLogin();
       } else if (response.status === 404) {
         // 刷新请求已用 _isRefreshRequest 标记隔离，这里的 404 都是真实业务请求
@@ -134,7 +135,7 @@ service.interceptors.response.use(
 let refreshTokenPromise: Promise<string> | null = null;
 function refreshToken(): Promise<string> {
   if (!refreshTokenPromise) {
-    const oldRefreshToken = getStore("refreshToken");
+    const oldRefreshToken = getStore(STORAGE_KEYS.refreshToken);
     refreshTokenPromise = service({
       method: "get",
       url: `/passport/login/refresh/${oldRefreshToken}`,
@@ -146,8 +147,8 @@ function refreshToken(): Promise<string> {
           refreshToken: string;
         }>;
         if (body.success && body.result) {
-          setStore("accessToken", body.result.accessToken);
-          setStore("refreshToken", body.result.refreshToken);
+          setStore(STORAGE_KEYS.accessToken, body.result.accessToken);
+          setStore(STORAGE_KEYS.refreshToken, body.result.refreshToken);
           return "success";
         }
         return "fail";
@@ -180,7 +181,7 @@ export const getRequest = <T = unknown>(
     method: "get",
     url: `${url}`,
     params,
-    headers: { accessToken: getStore("accessToken") },
+    headers: { accessToken: getStore(STORAGE_KEYS.accessToken) },
     responseType: "blob",
   };
   if (resBlob !== "blob") {
@@ -201,7 +202,7 @@ export const getRequestHasHeader = <T = unknown>(
     transformRequest: headers ? undefined : [formSerialize],
     headers: {
       "Content-Type": "application/x-www-form-urlencoded",
-      accessToken: getStore("accessToken"),
+      accessToken: getStore(STORAGE_KEYS.accessToken),
       ...headers,
     },
     responseType: "blob",
@@ -222,7 +223,7 @@ export const postRequest = <T = unknown>(
       : [formSerialize as unknown as (data: unknown) => unknown],
     headers: {
       "Content-Type": "application/x-www-form-urlencoded",
-      accessToken: getStore("accessToken"),
+      accessToken: getStore(STORAGE_KEYS.accessToken),
       ...headers,
     },
   }) as Promise<ResultMessage<T>>;
@@ -236,7 +237,7 @@ export const postRequestWithNoForm = <T = unknown>(
     method: "post",
     url: `${url}`,
     data: params,
-    headers: { accessToken: getStore("accessToken") },
+    headers: { accessToken: getStore(STORAGE_KEYS.accessToken) },
   }) as Promise<ResultMessage<T>>;
 
 export const putRequest = <T = unknown>(
@@ -253,7 +254,7 @@ export const putRequest = <T = unknown>(
       : [formSerialize as unknown as (data: unknown) => unknown],
     headers: {
       "Content-Type": "application/x-www-form-urlencoded",
-      accessToken: getStore("accessToken"),
+      accessToken: getStore(STORAGE_KEYS.accessToken),
       ...headers,
     },
   }) as Promise<ResultMessage<T>>;
@@ -266,7 +267,7 @@ export const putRequestWithNoForm = <T = unknown>(
     method: "put",
     url: `${url}`,
     data: params,
-    headers: { accessToken: getStore("accessToken") },
+    headers: { accessToken: getStore(STORAGE_KEYS.accessToken) },
   }) as Promise<ResultMessage<T>>;
 
 export const deleteRequest = <T = unknown>(
@@ -277,7 +278,7 @@ export const deleteRequest = <T = unknown>(
     method: "delete",
     url: `${url}`,
     params,
-    headers: { accessToken: getStore("accessToken") },
+    headers: { accessToken: getStore(STORAGE_KEYS.accessToken) },
   }) as Promise<ResultMessage<T>>;
 
 export const importRequest = <T = unknown>(
@@ -288,7 +289,7 @@ export const importRequest = <T = unknown>(
     method: "post",
     url: `${url}`,
     data: params,
-    headers: { accessToken: getStore("accessToken") },
+    headers: { accessToken: getStore(STORAGE_KEYS.accessToken) },
   }) as Promise<ResultMessage<T>>;
 
 export const uploadFileRequest = <T = unknown>(
@@ -300,7 +301,7 @@ export const uploadFileRequest = <T = unknown>(
     url: `${url}`,
     data: params,
     headers: {
-      accessToken: getStore("accessToken"),
+      accessToken: getStore(STORAGE_KEYS.accessToken),
       "Content-Type": "multipart/form-data",
     },
   }) as Promise<ResultMessage<T>>;

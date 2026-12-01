@@ -51,6 +51,7 @@ import Cookies from "js-cookie";
 import util from "@/libs/util.js";
 import { Message } from "@/utils/message";
 
+import { COOKIE_KEYS } from "@/constants/storage-keys";
 defineOptions({ name: "shop-setting" });
 
 const currentKey = ref(""); // 存储当前点击地址的key
@@ -159,7 +160,7 @@ function getShopInfo() {
       form.value = res.result;
       storeName.value = res.result.storeName;
       form.value.storeCenter = res.result.storeCenter;
-      Cookies.set("userInfoSeller", JSON.stringify(util.pickSellerProfile(res.result)));
+      Cookies.set(COOKIE_KEYS.userInfoSeller, JSON.stringify(util.pickSellerProfile(res.result)));
     }
   });
 }

@@ -93,6 +93,7 @@ import { getStore } from "@spring-breeze/shared";
 import { Message } from "@/utils/message";
 import OssManage from "@/views/sys/oss-manage/oss-manage";
 
+import { STORAGE_KEYS } from "@/constants/storage-keys";
 defineOptions({ name: "upload-image" });
 
 const emit = defineEmits(["callback"]);
@@ -112,7 +113,7 @@ const ossManageRef = ref(null);
 
 onMounted(() => {
   accessToken.value = {
-    accessToken: getStore("accessToken"),
+    accessToken: getStore(STORAGE_KEYS.accessToken),
   };
 });
 

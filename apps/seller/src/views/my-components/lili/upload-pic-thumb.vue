@@ -89,6 +89,7 @@ import { Message } from "@/utils/message";
 import vuedraggable from "vuedraggable";
 import ossManage from "@/views/sys/oss-manage/oss-manage";
 
+import { STORAGE_KEYS } from "@/constants/storage-keys";
 defineOptions({ name: "uploadPicThumb" });
 
 const props = defineProps({
@@ -202,7 +203,7 @@ function onEnd() {
 function init() {
   setData(bindValue.value, true);
   accessToken.value = {
-    accessToken: getStore("accessToken"),
+    accessToken: getStore(STORAGE_KEYS.accessToken),
   };
 }
 function handleView(url) {

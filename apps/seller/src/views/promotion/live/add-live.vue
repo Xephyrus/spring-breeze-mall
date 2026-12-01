@@ -132,6 +132,7 @@ import { Message } from "@/utils/message";
 import { getStore } from "@spring-breeze/shared";
 import { unixToDate } from "@/utils/filters";
 
+import { STORAGE_KEYS } from "@/constants/storage-keys";
 const route = useRoute();
 const router = useRouter();
 
@@ -175,7 +176,7 @@ onMounted(() => {
   if (route.query.id) {
     getLiveDetail();
   }
-  accessToken.value = { accessToken: getStore("accessToken") };
+  accessToken.value = { accessToken: getStore(STORAGE_KEYS.accessToken) };
 });
 
 function disabledDate(date) {

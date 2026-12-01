@@ -11,6 +11,7 @@ import logoLilishopUrl from "@/assets/logo-lilishop.png";
 import { onMounted, ref } from "vue";
 import { loadSiteSettings } from "@/composables/use-site-settings";
 
+import { STORAGE_KEYS } from "@/constants/storage-keys";
 const storeSideLogo = ref(logoLilishopUrl);
 
 function init() {
@@ -33,10 +34,10 @@ function getSite() {
         const logo = data.storeSideLogo || data.domainLogo || "";
         const icon = data.storeSideIcon || data.domainIcon || "";
         const expirationTime = new Date().setHours(new Date().getHours() + 1);
-        localStorage.setItem("seller_expiration_time", expirationTime);
-        localStorage.setItem("sellersiteName", data.siteName || "");
-        if (logo) localStorage.setItem("sellerlogoImg", logo);
-        if (icon) localStorage.setItem("sellerIconImg", icon);
+        localStorage.setItem(STORAGE_KEYS.sellerExpirationTime, expirationTime);
+        localStorage.setItem(STORAGE_KEYS.sellerSiteName, data.siteName || "");
+        if (logo) localStorage.setItem(STORAGE_KEYS.sellerLogoImg, logo);
+        if (icon) localStorage.setItem(STORAGE_KEYS.sellerIconImg, icon);
         localStorage.setItem("sellerCompanyName", data.companyName || "");
         localStorage.setItem("sellerCompanyUrl", data.companyUrl || "");
         storeSideLogo.value = logo || storeSideLogo.value;

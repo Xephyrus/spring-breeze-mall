@@ -12,7 +12,10 @@
   分页统一用 `PageRows`，见 `src/types/vo/common.ts`；当前 `src/api/` 下 448 处请求调用全部带泛型，
   明细见 [`API-TYPING-STATUS.md`](API-TYPING-STATUS.md)）；
 - 样式使用 SCSS；页面级逻辑优先 composable（`src/composables/`），少挂 `globalProperties`；
-- 文件名统一 kebab-case，组件 import 不带 `.js` 扩展名。
+- 文件名统一 kebab-case，组件 import 不带 `.js` 扩展名；
+- 本地存储 / cookie 键统一 camelCase，集中在 `src/constants/storage-keys.ts`，不要在业务代码里写字面量；
+  商家专属键以 `seller` 开头（历史键 `seller_expiration_time` / `sellersiteName` / `sellerlogoImg`
+  由 `migrateLegacyStorageKeys()` 在启动时迁移）。
 
 ## 脚本
 

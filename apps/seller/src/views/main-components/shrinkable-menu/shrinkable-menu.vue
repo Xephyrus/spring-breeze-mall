@@ -38,6 +38,7 @@ import { flattenNavigation, findNavigationItem } from "@/libs/seller-navigation"
 import { setStore } from "@spring-breeze/shared";
 import { useAppStore } from "@/stores/app";
 
+import { STORAGE_KEYS } from "@/constants/storage-keys";
 defineOptions({ name: "shrinkableMenu" });
 const appStore = useAppStore();
 const route = useRoute();
@@ -66,7 +67,7 @@ async function syncRouteMenu() {
   const name = activeItem.value?.topName || HOME_NAV_NAME;
   appStore.setCurrNav(name);
   appStore.updateMenulist(appStore.navigationMenus.find((top) => top.name === name)?.children || []);
-  setStore("currNav", name);
+  setStore(STORAGE_KEYS.currNav, name);
   closedSections.value = closedSections.value.filter((item) => item !== name);
   await nextTick();
   document.querySelector('.seller-navigation .nav-link.is-active')?.scrollIntoView({ block: "nearest" });

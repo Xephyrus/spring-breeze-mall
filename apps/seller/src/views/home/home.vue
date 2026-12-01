@@ -222,6 +222,7 @@ import { userMsg } from "@/api/index";
 import { Message } from "@/utils/message";
 import { getStore } from "@spring-breeze/shared";
 
+import { STORAGE_KEYS } from "@/constants/storage-keys";
 defineOptions({ name: "home" });
 
 const router = useRouter();
@@ -308,7 +309,7 @@ function scorePercent(score) {
   return Number.isFinite(n) ? Math.min(100, Math.max(0, n)) : 0;
 }
 async function init() {
-  const userInfo = JSON.parse(Cookies.get("userInfoSeller"));
+  const userInfo = JSON.parse(Cookies.get(COOKIE_KEYS.userInfoSeller));
   userData.value = userInfo;
 
   const res = await getHomeNotice();
@@ -324,7 +325,7 @@ async function clickLinkNotices(val) {
   }
 }
 async function im() {
-  const accessToken = getStore("accessToken");
+  const accessToken = getStore(STORAGE_KEYS.accessToken);
   load.value = true;
   await getIMDetailMethods();
   const userInfo = await userMsg();

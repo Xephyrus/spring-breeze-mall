@@ -12,12 +12,13 @@ import { getStore } from "@spring-breeze/shared";
 import { getCategoryTree } from "@/api/goods";
 import { useAppStore } from "@/stores/app";
 
+import { STORAGE_KEYS } from "@/constants/storage-keys";
 defineOptions({ name: "App" });
 
 const appStore = useAppStore();
 
 onMounted(() => {
-  const loggedIn = getStore("accessToken") || Cookies.get("userInfoSeller");
+  const loggedIn = getStore(STORAGE_KEYS.accessToken) || Cookies.get(COOKIE_KEYS.userInfoSeller);
   if (loggedIn) {
     util.bootstrapDynamicRoutesFromCache();
     util.initRouter();
