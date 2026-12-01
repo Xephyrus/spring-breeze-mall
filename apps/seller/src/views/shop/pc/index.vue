@@ -143,7 +143,7 @@
 
                     <el-icon :size="20" class="comp-icon">
 
-                      <component :is="iconMap[element.icon] || Grid" />
+                      <component :is="iconMap[element.icon as keyof typeof iconMap] || Grid" />
 
                     </el-icon>
 
@@ -171,7 +171,10 @@
 
           class="canvas-container"
 
-          :style="{ width: `${canvasWidth}px`, backgroundColor: pageDocument.pageStyle?.backgroundColor || '#ffffff' }"
+          :style="{
+            width: `${canvasWidth}px`,
+            backgroundColor: String(pageDocument.pageStyle?.backgroundColor || '#ffffff'),
+          }"
 
         >
 
@@ -343,7 +346,7 @@
 
                         <el-icon :size="24" class="mock-icon">
 
-                          <component :is="iconMap[getCompIcon(comp.type)] || Grid" />
+                          <component :is="iconMap[getCompIcon(comp.type) as keyof typeof iconMap] || Grid" />
 
                         </el-icon>
 
@@ -406,13 +409,13 @@
 
           ref="configPanelRef"
 
-          :selected-row="selectedRow"
+          :selected-row="(selectedRow as never)"
 
           :selected-row-index="selectedRowIndex"
 
           :total-rows="pageDocument.list.length"
 
-          :selected-component="selectedComponent"
+          :selected-component="(selectedComponent as never)"
 
           @move-row-up="() => moveRow(selectedRowIndex, -1)"
 
@@ -465,7 +468,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 
 import { ref, computed, onMounted, onUnmounted, reactive, provide, nextTick, watch } from 'vue';
 import liliDialog from '@/views/lili-dialog/index.vue';
@@ -503,6 +505,12 @@ import {
 
 } from '@/constants/decorate-pc';
 
+import type {
+  CanvasRow,
+  ComponentDefinition,
+  ComponentInstance,
+} from '@/types/decorate';
+
 import ConfigPanel from './config-panel/index.vue';
 
 import { resolveCanvasTemplate } from './template/index';
@@ -510,6 +518,11 @@ import { resolveCanvasTemplate } from './template/index';
 const route = useRoute();
 
 const router = useRouter();
+
+/** 路由 query 统一成字符串 */
+function queryValue(raw: unknown): string {
+  return Array.isArray(raw) ? String(raw[0] ?? "") : String(raw ?? "");
+}
 
 // 图标映射表
 
@@ -531,23 +544,30 @@ const activeCollapseGroups = ref(COMPONENT_GROUPS.map(g => g.key));
 
 // 页面基础信息
 
-const pageInfo = reactive({
-
-  id: '',
-
-  name: 'PC 首页装修',
-
-  pageType: 'INDEX',
-
-  pageClientType: 'PC',
-
-  pageShow: false
-
+const pageInfo = reactive<{
+  id: string | number;
+  name: string;
+  pageType: string;
+  pageClientType: string;
+  pageShow: boolean;
+}>({
+  id: "",
+  name: "PC 首页装修",
+  pageType: "INDEX",
+  pageClientType: "PC",
+  pageShow: false,
 });
 
 // 行模型 DSL 数据对象
 
-const pageDocument = ref({
+/** 页面文档（行模型 DSL 的根结构） */
+interface PageDocument {
+  version: number;
+  pageStyle: Record<string, unknown>;
+  list: CanvasRow[];
+}
+
+const pageDocument = ref<PageDocument>({
 
   version: 2,
 
@@ -563,19 +583,22 @@ const pageDocument = ref({
 
 // 当前选中状态
 
-const selectedRowId = ref(null);
+const selectedRowId = ref<string | number | null>(null);
 
-const selectedCompId = ref(null);
+const selectedCompId = ref<string | number | null>(null);
 
-const configPanelRef = ref(null);
+const configPanelRef = ref<{
+  selectComponentTab?: () => void;
+  selectRowTab?: () => void;
+} | null>(null);
 const currentConfigTab = ref('component');
 
-function isCurrentRowSelected(rowId) {
+function isCurrentRowSelected(rowId: string | number | null): boolean {
   // 只有在明确处于“行配置”标签页且未选中组件时才点亮整行边框
   return selectedRowId.value === rowId && currentConfigTab.value === 'row' && !selectedCompId.value;
 }
 
-function handleConfigTabChange(tab) {
+function handleConfigTabChange(tab: string): void {
   currentConfigTab.value = tab;
   if (tab === 'row') {
     selectedCompId.value = null;
@@ -588,13 +611,13 @@ function handleConfigTabChange(tab) {
 
 const selectedRowIndex = computed(() => {
 
-  return pageDocument.value.list.findIndex(r => r.id === selectedRowId.value);
+  return pageDocument.value.list.findIndex((r) => r.id === selectedRowId.value);
 
 });
 
 const selectedRow = computed(() => {
 
-  return pageDocument.value.list.find(r => r.id === selectedRowId.value) || null;
+  return pageDocument.value.list.find((r) => r.id === selectedRowId.value) ?? null;
 
 });
 
@@ -602,7 +625,7 @@ const selectedComponent = computed(() => {
 
   if (!selectedRow.value) return null;
 
-  return selectedRow.value.components.find(c => c.id === selectedCompId.value) || null;
+  return selectedRow.value.components.find((c) => c.id === selectedCompId.value) ?? null;
 
 });
 
@@ -665,7 +688,7 @@ function autoNormalizeRows() {
       let currentSum = 0;
       let splitIdx = -1;
       for (let c = 0; c < row.components.length; c++) {
-        const w = parseFloat(row.components[c].componentStyle?.widthRatio) || 100;
+        const w = parseFloat(String(row.components[c].componentStyle?.widthRatio ?? 100)) || 100;
         if (currentSum + w > 100.5) {
           splitIdx = c;
           break;
@@ -708,11 +731,11 @@ function autoNormalizeRows() {
       }
 
       const widthA = rowA.components.reduce((sum, c) => {
-        return sum + (parseFloat(c.componentStyle?.widthRatio) || 100);
+        return sum + (parseFloat(String(c.componentStyle?.widthRatio ?? 100)) || 100);
       }, 0);
 
       const widthB = rowB.components.reduce((sum, c) => {
-        return sum + (parseFloat(c.componentStyle?.widthRatio) || 100);
+        return sum + (parseFloat(String(c.componentStyle?.widthRatio ?? 100)) || 100);
       }, 0);
 
       // 若两行组件宽度相加 <= 100.5% (例如 50% + 50% = 100%, 33.33% + 66.67% = 100%, 33.33% + 33.33% = 66.66%)，自动合并到第一行！
@@ -762,11 +785,11 @@ function markDirty() {
 
 // 选中行
 
-function handleSelectRow(row, index) {
+function handleSelectRow(row: CanvasRow, index: number): void {
   selectedRowId.value = row.id;
   // 若当前行已有组件，优先保持组件选中，高亮选框紧贴组件宽度，绝不退化为整行框！
   if (row.components && row.components.length > 0) {
-    if (!selectedCompId.value || !row.components.some(c => c.id === selectedCompId.value)) {
+    if (!selectedCompId.value || !row.components.some((c) => c.id === selectedCompId.value)) {
       selectedCompId.value = row.components[0].id;
     }
     currentConfigTab.value = 'component';
@@ -780,7 +803,7 @@ function handleSelectRow(row, index) {
 
 // 选中组件
 
-function handleSelectComp(row, rIndex, comp) {
+function handleSelectComp(row: CanvasRow, rIndex: number, comp: ComponentInstance): void {
   selectedRowId.value = row.id;
   selectedCompId.value = comp.id;
   currentConfigTab.value = 'component';
@@ -797,22 +820,21 @@ function clearSelection() {
 
 // 规范化：确保每个组件都是独立的一行（一个组件是一行）
 
-function normalizeRows(list) {
+function normalizeRows(list: CanvasRow[]): CanvasRow[] {
   if (!Array.isArray(list)) return [];
-  const autoCompTypes = ['goodsGrid', 'gridFloor', 'bannerFloor', 'goodsBar', 'channelFloor', 'goodsList', 'recommendFeed', 'articleContent', 'brandWall', 'channelGrid', 'couponList'];
   const legacyHeights = [40, '40', 280, '280', 420, '420', 560, '560', 620, '620', 980, '980', 1270, '1270'];
-  const normalized = [];
+  const normalized: CanvasRow[] = [];
   list.forEach(r => {
     if (!r) return;
     if (Array.isArray(r.components)) {
-      r.components = r.components.filter(c => COMPONENT_DEFINITIONS.some(def => def.type === c.type));
+      r.components = r.components.filter((c) => COMPONENT_DEFINITIONS.some((def) => def.type === c.type));
       if (!r.components.length) return;
     }
     if (r.rowStyle) {
       if (r.rowStyle.height === 40 || r.rowStyle.height === "40") {
         r.rowStyle.height = "";
       }
-      const hasAutoComp = Array.isArray(r.components) && r.components.some(c => autoCompTypes.includes(c?.type));
+      const hasAutoComp = Array.isArray(r.components) && r.components.some((c) => AUTO_COMP_TYPES.includes(String(c?.type ?? "")));
       if (hasAutoComp && legacyHeights.includes(r.rowStyle.height)) {
         r.rowStyle.height = "";
       }
@@ -824,7 +846,7 @@ function normalizeRows(list) {
 
 // 拖拽克隆生成行（一个组件是一行）
 
-function handleCloneAsRow(def) {
+function handleCloneAsRow(def: ComponentDefinition): CanvasRow | null {
   markDirty();
   const newComp = createComponent(def);
   const newRow = createRow(def);
@@ -834,7 +856,7 @@ function handleCloneAsRow(def) {
 
 // 点击左侧「+」或组件卡片：追加新组件（支持同排自动合并）
 
-function handleAppendComponent(def) {
+function handleAppendComponent(def: ComponentDefinition): void {
 
   markDirty();
 
@@ -848,14 +870,14 @@ function handleAppendComponent(def) {
       selectedRow.value.rowStyle.height = def.defaultRowHeight;
     }
     selectedCompId.value = newComp.id;
-    configPanelRef.value?.selectComponentTab();
+    configPanelRef.value?.selectComponentTab?.();
     return;
   }
 
   // 2. 若当前选中的行已有组件且宽度未满 100%（例如已有 50% 频道宫格，再点击则同行放置）
   if (selectedRow.value && Array.isArray(selectedRow.value.components) && selectedRow.value.components.length > 0) {
     const usedWidth = selectedRow.value.components.reduce((sum, compItem) => {
-      return sum + (parseFloat(compItem.componentStyle?.widthRatio) || 100);
+      return sum + (parseFloat(String(compItem.componentStyle?.widthRatio ?? 100)) || 100);
     }, 0);
 
     if (usedWidth < 99) {
@@ -871,7 +893,7 @@ function handleAppendComponent(def) {
       }
       selectedRow.value.components.push(newComp);
       selectedCompId.value = newComp.id;
-      configPanelRef.value?.selectComponentTab();
+      configPanelRef.value?.selectComponentTab?.();
       Message.success('已自动添加到当前行同行展示');
       return;
     }
@@ -905,59 +927,73 @@ function handleAppendComponent(def) {
 
   selectedCompId.value = newComp.id;
 
-  configPanelRef.value?.selectComponentTab();
+  configPanelRef.value?.selectComponentTab?.();
 
 }
 
 // 新建空行
 
 
-const liliDialogRef = ref(null);
-const pendingLinkCallback = ref(null);
-const pendingGoodsCallback = ref(null);
+const liliDialogRef = ref<{
+  goodsData?: unknown[];
+  goodsFlag?: boolean;
+  flag?: boolean;
+  clearGoodsSelected?: () => void;
+  open?: (type: string) => void;
+} | null>(null);
+const pendingLinkCallback = ref<((payload: unknown) => void) | null>(null);
+const pendingGoodsCallback = ref<((payload: unknown) => void) | null>(null);
 
-function openLinkPicker(callback) {
+function openLinkPicker(callback: (payload: unknown) => void): void {
   pendingLinkCallback.value = callback;
-  if (liliDialogRef.value) {
-    liliDialogRef.value.clearGoodsSelected();
-    liliDialogRef.value.goodsFlag = false;
-    liliDialogRef.value.flag = true;
+  const dialog = liliDialogRef.value;
+  if (dialog) {
+    dialog.clearGoodsSelected?.();
+    dialog.goodsFlag = false;
+    dialog.flag = true;
   }
 }
 
-function openGoodsPicker(callback, initialSelected = []) {
+function openGoodsPicker(
+  callback: (payload: unknown) => void,
+  initialSelected: unknown[] = [],
+): void {
   pendingGoodsCallback.value = callback;
-  if (liliDialogRef.value) {
-    if (initialSelected && Array.isArray(initialSelected) && initialSelected.length) {
-      liliDialogRef.value.goodsData = initialSelected.map(item => ({ ...item }));
+  const dialog = liliDialogRef.value;
+  if (dialog) {
+    if (Array.isArray(initialSelected) && initialSelected.length) {
+      dialog.goodsData = initialSelected.map((item) => ({
+        ...(item as Record<string, unknown>),
+      }));
     } else {
-      liliDialogRef.value.clearGoodsSelected();
+      dialog.clearGoodsSelected?.();
     }
-    liliDialogRef.value.goodsFlag = true;
-    liliDialogRef.value.flag = true;
+    dialog.goodsFlag = true;
+    dialog.flag = true;
   }
 }
 
-function handleGlobalLinkSelected(val) {
+function handleGlobalLinkSelected(val: unknown): void {
   if (typeof pendingLinkCallback.value === 'function') {
-    let url = '';
+    let url = "";
     let title = '';
     if (typeof val === 'string') {
-      url = val;
+      url = String(val);
     } else if (val && typeof val === 'object') {
-      title = val.title || val.goodsName || val.name || '';
-      if (val.___type === 'goods' || val.goodsName) {
-        url = `/goods/${val.id || val.skuId || ''}`;
-      } else if (val.___type === 'category' || val.allId) {
-        url = `/goodsList?categoryId=${val.id || ''}`;
-      } else if (val.___type === 'shops' || val.storeName) {
-        url = `/shop/${val.id || ''}`;
-      } else if (val.___type === 'pages' || val.articleTitle) {
-        url = `/article/${val.id || ''}`;
-      } else if (val.___type === 'special') {
-        url = `/special/${val.id || ''}`;
-      } else if (val.___type === 'other') {
-        const typeMap = {
+      const link = val as Record<string, unknown>;
+      title = String(link.title ?? link.goodsName ?? link.name ?? "");
+      if (link.___type === "goods" || link.goodsName) {
+        url = `/goods/${String(link.id ?? link.skuId ?? "")}`;
+      } else if (link.___type === "category" || link.allId) {
+        url = `/goodsList?categoryId=${String(link.id ?? "")}`;
+      } else if (link.___type === "shops" || link.storeName) {
+        url = `/shop/${String(link.id ?? "")}`;
+      } else if (link.___type === "pages" || link.articleTitle) {
+        url = `/article/${String(link.id ?? "")}`;
+      } else if (link.___type === "special") {
+        url = `/special/${String(link.id ?? "")}`;
+      } else if (link.___type === "other") {
+        const typeMap: Record<string, string> = {
           '首页': '/',
           '购物车': '/cart',
           '我的订单': '/home/MyOrder',
@@ -984,19 +1020,24 @@ function handleGlobalLinkSelected(val) {
           msg: '/home/MsgList',
           merchantEntry: '/shopEntry'
         };
-        url = val.url || typeMap[val.title] || typeMap[val.originalType] || typeMap[val.___type] || `/${val.title || ''}`;
+        url =
+          String(link.url ?? "") ||
+          typeMap[String(link.title ?? "")] ||
+          typeMap[String(link.originalType ?? "")] ||
+          typeMap[String(link.___type ?? "")] ||
+          `/${String(link.title ?? "")}`;
       } else {
-        url = val.url || `/${val.id || ''}`;
+        url = String(link.url ?? "") || `/${String(link.id ?? "")}`;
       }
     }
-    pendingLinkCallback.value({ url, title, raw: val });
+    pendingLinkCallback.value?.({ url, title, raw: val });
     pendingLinkCallback.value = null;
   }
 }
 
-function handleGlobalGoodsSelected(val) {
+function handleGlobalGoodsSelected(val: unknown): void {
   if (typeof pendingGoodsCallback.value === 'function') {
-    pendingGoodsCallback.value(val);
+    pendingGoodsCallback.value?.(val);
     pendingGoodsCallback.value = null;
   }
 }
@@ -1005,11 +1046,16 @@ provide('openLinkPicker', openLinkPicker);
 provide('openGoodsPicker', openGoodsPicker);
 
 const picModelFlag = ref(false);
-const ossManageRef = ref(null);
-const pendingImageCallback = ref(null);
+const ossManageRef = ref<{
+  selectImage?: boolean;
+  fileType?: string;
+  changeFileType?: () => void;
+  open?: (type: string) => void;
+} | null>(null);
+const pendingImageCallback = ref<((url: string, val: unknown) => void) | null>(null);
 const currentPickerType = ref('pic');
 
-function openImagePicker(callback) {
+function openImagePicker(callback: (url: string, val: unknown) => void): void {
   currentPickerType.value = 'pic';
   pendingImageCallback.value = callback;
   picModelFlag.value = true;
@@ -1017,14 +1063,14 @@ function openImagePicker(callback) {
     if (ossManageRef.value) {
       ossManageRef.value.selectImage = true;
       ossManageRef.value.fileType = 'pic';
-      if (typeof ossManageRef.value.changeFileType === 'function') {
+      if (typeof ossManageRef.value.changeFileType === "function") {
         ossManageRef.value.changeFileType();
       }
     }
   });
 }
 
-function openVideoPicker(callback) {
+function openVideoPicker(callback: (url: string, val: unknown) => void): void {
   currentPickerType.value = 'video';
   pendingImageCallback.value = callback;
   picModelFlag.value = true;
@@ -1032,23 +1078,23 @@ function openVideoPicker(callback) {
     if (ossManageRef.value) {
       ossManageRef.value.selectImage = true;
       ossManageRef.value.fileType = 'video';
-      if (typeof ossManageRef.value.changeFileType === 'function') {
+      if (typeof ossManageRef.value.changeFileType === "function") {
         ossManageRef.value.changeFileType();
       }
     }
   });
 }
 
-function handleGlobalImageSelected(val) {
+function handleGlobalImageSelected(val: unknown): void {
   picModelFlag.value = false;
-  let url = '';
+  let url = "";
   if (typeof val === 'string') {
-    url = val;
-  } else if (val && typeof val === 'object') {
-    url = val.url || '';
+    url = String(val);
+  } else if (val && typeof val === "object") {
+    url = String((val as Record<string, unknown>).url ?? "");
   }
   if (typeof pendingImageCallback.value === 'function') {
-    pendingImageCallback.value(url, val);
+    pendingImageCallback.value?.(url, val);
     pendingImageCallback.value = null;
   }
 }
@@ -1076,7 +1122,7 @@ function handleAddNewRow() {
 
 // 行排序移动
 
-function moveRow(index, offset) {
+function moveRow(index: number, offset: number): void {
 
   markDirty();
 
@@ -1094,7 +1140,7 @@ function moveRow(index, offset) {
 
 }
 
-function moveRowTo(fromIndex, toIndex) {
+function moveRowTo(fromIndex: number, toIndex: number): void {
   if (fromIndex === undefined || fromIndex === null || fromIndex < 0) return;
   if (toIndex === undefined || toIndex === null || toIndex < 0) return;
   const list = pageDocument.value.list;
@@ -1107,7 +1153,7 @@ function moveRowTo(fromIndex, toIndex) {
   selectedRowId.value = removed.id;
 }
 
-function moveRowToExtreme(index, direction) {
+function moveRowToExtreme(index: number, direction: string): void {
 
   markDirty();
 
@@ -1129,7 +1175,7 @@ function moveRowToExtreme(index, direction) {
 
 // 复制整行
 
-function duplicateRow(index) {
+function duplicateRow(index: number): void {
 
   markDirty();
 
@@ -1139,7 +1185,7 @@ function duplicateRow(index) {
 
   clone.id = `row_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
 
-  clone.components.forEach(c => {
+  clone.components.forEach((c: ComponentInstance) => {
 
     c.id = `cmp_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
 
@@ -1153,7 +1199,7 @@ function duplicateRow(index) {
 
 // 删除行
 
-function deleteRow(index) {
+function deleteRow(index: number): void {
 
   Modal.confirm({
 
@@ -1183,18 +1229,18 @@ function deleteRow(index) {
 // 计算行剩余可用宽度百分比
 
 // 判断当前行是否能与上一行合并同行
-function canMergeWithPrev(rIndex) {
+function canMergeWithPrev(rIndex: number): boolean {
   if (rIndex <= 0) return false;
   const prevRow = pageDocument.value.list[rIndex - 1];
   const curRow = pageDocument.value.list[rIndex];
   if (!prevRow || !curRow) return false;
-  const prevW = (prevRow.components || []).reduce((s, c) => s + (parseFloat(c.componentStyle?.widthRatio) || 100), 0);
-  const curW = (curRow.components || []).reduce((s, c) => s + (parseFloat(c.componentStyle?.widthRatio) || 100), 0);
+  const prevW = (prevRow.components || []).reduce((s, c) => s + (parseFloat(String(c.componentStyle?.widthRatio ?? 100)) || 100), 0);
+  const curW = (curRow.components || []).reduce((s, c) => s + (parseFloat(String(c.componentStyle?.widthRatio ?? 100)) || 100), 0);
   return (prevW + curW) <= 101;
 }
 
 // 合并当前行至上一行
-function mergeRowWithPrev(rIndex) {
+function mergeRowWithPrev(rIndex: number): void {
   if (!canMergeWithPrev(rIndex)) return;
   markDirty();
   const prevRow = pageDocument.value.list[rIndex - 1];
@@ -1206,15 +1252,15 @@ function mergeRowWithPrev(rIndex) {
 }
 
 // 复制组件
-function handleDuplicateComp(row, cIndex, comp) {
+function handleDuplicateComp(row: CanvasRow, cIndex: number, comp: ComponentInstance): void {
   markDirty();
-  const clone = JSON.parse(JSON.stringify(comp));
+  const clone = JSON.parse(JSON.stringify(comp)) as ComponentInstance;
   clone.id = `cmp_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
 
   const usedWidth = (row.components || []).reduce((sum, c) => {
-    return sum + (parseFloat(c.componentStyle?.widthRatio) || 100);
+    return sum + (parseFloat(String(c.componentStyle?.widthRatio ?? 100)) || 100);
   }, 0);
-  const compW = parseFloat(comp.componentStyle?.widthRatio) || 100;
+  const compW = parseFloat(String(comp.componentStyle?.widthRatio ?? 100)) || 100;
 
   if (usedWidth + compW <= 101) {
     row.components.splice(cIndex + 1, 0, clone);
@@ -1236,7 +1282,7 @@ function handleDuplicateComp(row, cIndex, comp) {
 }
 
 
-function deleteComp(row, cIndex) {
+function deleteComp(row: CanvasRow, cIndex: number): void {
   markDirty();
   row.components.splice(cIndex, 1);
   if (row.components.length > 0) {
@@ -1246,7 +1292,22 @@ function deleteComp(row, cIndex) {
   }
 }
 
-function getCompIcon(type) {
+/** 需要占满整行宽度的自动组件类型 */
+const AUTO_COMP_TYPES = [
+  "goodsGrid",
+  "gridFloor",
+  "bannerFloor",
+  "goodsBar",
+  "channelFloor",
+  "goodsList",
+  "recommendFeed",
+  "articleContent",
+  "brandWall",
+  "channelGrid",
+  "couponList",
+];
+
+function getCompIcon(type: string): string {
 
   const item = COMPONENT_DEFINITIONS.find(d => d.type === type);
 
@@ -1256,11 +1317,11 @@ function getCompIcon(type) {
 
 // 计算行样式
 
-function getRowWrapperStyle(style, components = []) {
-  const hasAutoComp = Array.isArray(components) && components.some(c => ['goodsGrid', 'gridFloor', 'bannerFloor', 'goodsBar', 'channelFloor', 'goodsList', 'recommendFeed', 'articleContent', 'brandWall', 'channelGrid', 'couponList'].includes(c?.type));
+function getRowWrapperStyle(style: Record<string, unknown>, components: ComponentInstance[] = []): Record<string, string | number> {
+  const hasAutoComp = Array.isArray(components) && components.some((c) => AUTO_COMP_TYPES.includes(String(c?.type ?? "")));
   if (!style) return { width: '100%' };
 
-  const s = {};
+  const s: Record<string, string | number> = {};
 
   // 1. 宽度 (width)
   if (style.width !== undefined && style.width !== '') {
@@ -1327,17 +1388,17 @@ function getRowWrapperStyle(style, components = []) {
   return s;
 }
 
-function getRowFlexStyle(style, components = []) {
-  const hasAutoComp = Array.isArray(components) && components.some(c => ['goodsGrid', 'gridFloor', 'bannerFloor', 'goodsBar', 'channelFloor', 'goodsList', 'recommendFeed', 'articleContent', 'brandWall', 'channelGrid', 'couponList'].includes(c?.type));
+function getRowFlexStyle(style: Record<string, unknown>, components: ComponentInstance[] = []): Record<string, string | number> {
+  const hasAutoComp = Array.isArray(components) && components.some((c) => AUTO_COMP_TYPES.includes(String(c?.type ?? "")));
   if (!style) return { display: 'flex', flexDirection: 'row', flexWrap: 'nowrap', width: '100%', height: '100%' };
-  const s = {
+  const s: Record<string, string | number> = {
     display: 'flex',
-    flexDirection: 'row',
+    flexDirection: String(style.flexDirection ?? "row"),
     flexWrap: 'nowrap',
-    alignItems: style.alignItems || 'stretch',
-    justifyContent: style.justifyContent || 'flex-start',
+    alignItems: String(style.alignItems ?? "stretch"),
+    justifyContent: String(style.justifyContent ?? "flex-start"),
     width: '100%',
-    height: '100%'
+    height: String(style.height ?? "100%"),
   };
   if (style.height !== undefined && style.height !== '') {
     const h = String(style.height).trim();
@@ -1362,12 +1423,12 @@ function getRowFlexStyle(style, components = []) {
 
 // 计算组件外层样式
 
-function getCompWrapperStyle(style, rowStyle = {}, totalComps = 1, compType = '') {
+function getCompWrapperStyle(style: Record<string, unknown>, rowStyle: Record<string, unknown> = {}, totalComps = 1, compType = ""): Record<string, string | number> {
   const isAutoHeightComp = compType && ['goodsGrid', 'gridFloor', 'bannerFloor', 'goodsBar', 'channelFloor', 'goodsList', 'recommendFeed', 'articleContent', 'brandWall', 'channelGrid', 'couponList'].includes(compType);
 
   if (!style) return {};
 
-  const s = {};
+  const s: Record<string, string | number> = {};
 
   if (rowStyle?.height !== undefined && rowStyle?.height !== '') {
     const rh = String(rowStyle.height).trim();
@@ -1385,7 +1446,7 @@ function getCompWrapperStyle(style, rowStyle = {}, totalComps = 1, compType = ''
   const totalGap = (totalComps > 1 && gap > 0) ? gap * (totalComps - 1) : 0;
 
   if (style.widthRatio && style.widthRatio !== 'auto') {
-    let w = style.widthRatio;
+    let w = String(style.widthRatio);
     if (w === '16.67%' || w === '16.6%' || w === '16.7%') {
       w = totalGap > 0 ? `calc((100% - ${totalGap}px) / 6)` : 'calc(100% / 6)';
     } else if (w === '66.67%' || w === '66.6%' || w === '66.7%') {
@@ -1396,13 +1457,13 @@ function getCompWrapperStyle(style, rowStyle = {}, totalComps = 1, compType = ''
       w = totalGap > 0 ? `calc((100% - ${totalGap}px) / 2)` : '50%';
     }
     s.flex = `0 0 ${w}`;
-    s.minWidth = '0';
+    s.minWidth = "0";
 
     s.width = w;
 
     s.maxWidth = w;
 
-    s.boxSizing = 'border-box';
+    s.boxSizing = "border-box";
 
   } else {
 
@@ -1450,10 +1511,10 @@ function getCompWrapperStyle(style, rowStyle = {}, totalComps = 1, compType = ''
   }
 
   if (style.backgroundColor && style.backgroundColor !== 'transparent') {
-    let bg = style.backgroundColor;
-    if (/^rgba\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*0\s*\)$/.test(bg.trim())) {
-      bg = bg.trim().replace(/,\s*0\s*\)$/, ', 1)');
-    }
+    const rawBg = String(style.backgroundColor);
+    const bg = /^rgba\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*0\s*\)$/.test(rawBg.trim())
+      ? rawBg.trim().replace(/,\s*0\s*\)$/, ", 1)")
+      : rawBg;
     s.backgroundColor = bg;
   }
 
@@ -1475,23 +1536,23 @@ function getCompWrapperStyle(style, rowStyle = {}, totalComps = 1, compType = ''
 
 // 加载页面数据
 
-function loadPageData(id) {
+function loadPageData(id: string | number): void {
 
   API_floor.getHomeData(id).then(res => {
 
     if (res.success && res.result) {
 
-      const data = res.result;
+      const data = res.result as unknown as Record<string, unknown>;
 
-      pageInfo.id = data.id;
+      pageInfo.id = String(data.id ?? "");
 
-      pageInfo.name = data.name || 'PC 楼层装修';
+      pageInfo.name = String(data.name ?? "") || "PC 楼层装修";
 
-      pageInfo.pageType = data.pageType || 'INDEX';
+      pageInfo.pageType = String(data.pageType ?? "") || "INDEX";
 
-      pageInfo.pageClientType = data.pageClientType || 'PC';
+      pageInfo.pageClientType = String(data.pageClientType ?? "") || "PC";
 
-      pageInfo.pageShow = data.pageShow === 'OPEN';
+      pageInfo.pageShow = String(data.pageShow) === 'OPEN';
 
       if (data.pageData) {
 
@@ -1531,7 +1592,7 @@ function handleSavePage() {
 
   saveLoading.value = true;
 
-  const payload = {
+  const payload: Record<string, unknown> = {
 
     name: pageInfo.name || (pageInfo.pageType === 'SPECIAL' ? '新建PC专题页' : '新建PC首页'),
 
@@ -1549,7 +1610,7 @@ function handleSavePage() {
 
     payload.id = pageInfo.id;
 
-    API_floor.updateHome(pageInfo.id, payload)
+    API_floor.updateHome(String(pageInfo.id), payload)
 
       .then(res => {
 
@@ -1587,19 +1648,14 @@ function handleSavePage() {
 
           isDirty.value = false;
 
-          if (res.result && res.result.id) {
+        const saved = res.result as unknown as { id?: string | number };
 
-            pageInfo.id = res.result.id;
-
-            router.replace({
-
-              query: { ...route.query, id: res.result.id, mode: undefined }
-
-            });
-
+        if (saved.id) {
+            pageInfo.id = String(saved.id);
+          router.replace({
+            query: { ...route.query, id: String(saved.id), mode: undefined },
+          });
           }
-
-          Message.success('保存成功');
 
         } else {
 
@@ -1666,15 +1722,15 @@ function goBack() {
 }
 
 
-let autoSaveTimer = null;
+let autoSaveTimer: ReturnType<typeof setTimeout> | null = null;
 
 onMounted(() => {
 
-  const id = route.query.id;
+  const id = queryValue(route.query.id);
 
-  const pageType = route.query.pageType || route.query.pagetype || 'INDEX';
+  const pageType = queryValue(route.query.pageType) || queryValue(route.query.pagetype) || "INDEX";
 
-  pageInfo.pageType = pageType;
+
 
   if (id) {
 
@@ -1684,7 +1740,7 @@ onMounted(() => {
 
     pageInfo.id = '';
 
-    pageInfo.name = route.query.name || (pageType === 'SPECIAL' ? '新建PC专题页' : '新建PC首页');
+    pageInfo.name = queryValue(route.query.name) || (pageType === 'SPECIAL' ? '新建PC专题页' : '新建PC首页');
 
     pageInfo.pageShow = false;
 

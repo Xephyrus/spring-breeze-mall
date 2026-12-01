@@ -104,7 +104,7 @@
         ref="formRef"
         :model="form"
         label-position="top"
-        :rules="formRule"
+        :rules="formRule as never"
         class="coupon-form"
       >
         <el-card shadow="never" class="type-card">
@@ -112,7 +112,7 @@
           <el-radio-group
             v-model="couponKind"
             class="coupon-type-options"
-            @change="changeCouponKind"
+            @change="(val: string | number | boolean | undefined) => changeCouponKind(String(val ?? ''))"
             aria-label="优惠券类型"
           >
             <el-radio-button value="FULL_REDUCTION"
@@ -162,7 +162,7 @@
                   <el-input
                     v-model="form.consumeThreshold"
                     :validate-event="false"
-                    @blur="formRef?.validateField('consumeThreshold').catch(() => {})"
+                    @blur="formRef?.validateField?.('consumeThreshold')"
                     placeholder="请输入最低消费金额"
                     clearable
                     ><template #append>元</template></el-input
@@ -222,7 +222,7 @@
                   <el-date-picker
                     v-if="rangeTimeType === 1"
                     type="datetimerange"
-                    v-model="form.rangeTime"
+                    v-model="(form.rangeTime as never)"
                     format="YYYY-MM-DD HH:mm:ss"
                     value-format="YYYY-MM-DD HH:mm:ss"
                     start-placeholder="开始时间"
@@ -376,7 +376,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { computed, nextTick, onMounted, reactive, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { saveShopCoupon, getShopCoupon, editShopCoupon } from "@/api/promotion";
@@ -395,40 +394,123 @@ const route = useRoute();
 const router = useRouter();
 const appStore = useAppStore();
 
-const formRef = ref(null);
-const skuSelectRef = ref(null);
+/** 路由 query 统一成字符串 */
+function queryValue(raw: unknown): string {
+  return Array.isArray(raw) ? String(raw[0] ?? "") : String(raw ?? "");
+}
 
-const checkPrice = (rule, value, callback) => {
+/** 优惠券商品行 */
+interface CouponGoods {
+  id?: string | number;
+  skuId?: string | number;
+  goodsId?: string | number;
+  goodsName?: string;
+  price?: number | string;
+  originalPrice?: number | string;
+  originPrice?: number | string;
+  quantity?: number;
+  storeId?: string | number;
+  storeName?: string;
+  categoryPath?: string;
+  thumbnail?: string;
+  small?: string;
+  goodsType?: string;
+  sn?: string;
+  simpleSpecs?: string;
+  [key: string]: unknown;
+}
+
+/** 优惠券表单 */
+interface CouponForm {
+  id?: string | number;
+  storeCommission: number;
+  publishNum: number;
+  scopeType: string;
+  couponLimitNum: number;
+  couponType: string;
+  couponName: string;
+  promotionName: string;
+  getType: string;
+  promotionGoodsList: CouponGoods[];
+  scopeIdGoods: Array<string | number>;
+  scopeId?: string;
+  rangeDayType: string;
+  rangeTime: Array<Date | string>;
+  effectiveDays: number;
+  consumeThreshold?: number;
+  price?: number;
+  couponDiscount?: number;
+  startTime?: string;
+  endTime?: string;
+  [key: string]: unknown;
+}
+
+/** 分类树节点（级联选择器结构） */
+interface CategoryCascaderNode {
+  id?: string | number;
+  name?: string;
+  value?: string | number;
+  label?: string;
+  children?: CategoryCascaderNode[];
+  [key: string]: unknown;
+}
+
+/** 商品选择弹窗实例 */
+interface SkuSelectInstance {
+  open: (type: string) => void;
+  goodsData: unknown[];
+}
+
+/** Element Plus 表单实例 */
+interface FormInstanceLike {
+  validate: (callback: (valid: boolean) => void) => void;
+  clearValidate?: () => void;
+  validateField?: (props: string | string[]) => void;
+  resetFields?: () => void;
+}
+
+const formRef = ref<FormInstanceLike | null>(null);
+const skuSelectRef = ref<SkuSelectInstance | null>(null);
+
+const checkPrice = (
+  _rule: unknown,
+  value: number | string | undefined,
+  callback: (error?: Error) => void,
+) => {
   if (!value && value !== 0) {
     return callback(new Error("面额不能为空"));
   } else if (!/^(?:0|[1-9]\d*)(?:\.\d{1,2})?$/.test(String(value))) {
     callback(new Error("请输入正整数或者两位小数"));
   } else if (Number(value) <= 0) {
     callback(new Error("面额必须大于0"));
-  } else if (parseFloat(value) > 99999999) {
+  } else if (parseFloat(String(value)) > 99999999) {
     callback(new Error("面额设置超过上限值"));
   } else {
     callback();
   }
 };
-const checkWeight = (rule, value, callback) => {
+const checkWeight = (
+  _rule: unknown,
+  value: number | string | undefined,
+  callback: (error?: Error) => void,
+) => {
   if (!value && typeof value !== "number") {
     callback(new Error("消费门槛不能为空"));
   } else if (!/^(?:0|[1-9]\d*)(?:\.\d{1,2})?$/.test(String(value))) {
     callback(new Error("请输入正整数或者两位小数"));
   } else if (Number(value) <= 0) {
     callback(new Error("消费门槛必须大于0"));
-  } else if (parseFloat(value) > 99999999) {
+  } else if (parseFloat(String(value)) > 99999999) {
     callback(new Error("消费门槛设置超过上限值"));
   } else {
     callback();
   }
 };
 
-const disabled = computed(() => route.query.onlyView === "true" || route.query.onlyView === true);
+const disabled = computed(() => queryValue(route.query.onlyView) === "true");
 const couponKind = ref("FULL_REDUCTION");
 const couponTypeName = computed(() => form.value.couponType === "DISCOUNT" ? "满折优惠券" : (Number(form.value.consumeThreshold) === 0 ? "立减优惠券" : "满减优惠券"));
-function changeCouponKind(kind) {
+function changeCouponKind(kind: string): void {
   form.value.couponType = kind === "DISCOUNT" ? "DISCOUNT" : "PRICE";
   if (kind === "DIRECT_REDUCTION") {
     form.value.consumeThreshold = 0;
@@ -437,19 +519,19 @@ function changeCouponKind(kind) {
   }
   if (kind === "DISCOUNT") form.value.price = undefined;
   else form.value.couponDiscount = undefined;
-  nextTick(() => formRef.value?.clearValidate());
+  nextTick(() => formRef.value?.clearValidate?.());
 }
 
 const rangeTimeType = ref(1);
 const modalType = ref(0);
-function defaultCouponRangeTime() {
+function defaultCouponRangeTime(): string[] {
   const start = new Date();
   const end = new Date(start);
   end.setDate(end.getDate() + 7);
   return [start, end].map((date) => unixToDate(date.getTime() / 1000));
 }
 
-const form = ref({
+const form = ref<CouponForm>({
   storeCommission: 100,
   publishNum: 0,
   scopeType: "ALL",
@@ -464,11 +546,11 @@ const form = ref({
   rangeTime: route.query.id ? [] : defaultCouponRangeTime(),
   effectiveDays: 1,
 });
-const id = ref(route.query.id);
+const id = ref(queryValue(route.query.id));
 const submitLoading = ref(false);
-const selectedGoods = ref([]);
-const goodsCategoryList = ref([]);
-const formRule = reactive({
+const selectedGoods = ref<CouponGoods[]>([]);
+const goodsCategoryList = ref<CategoryCascaderNode[]>([]);
+const formRule: Record<string, unknown> = reactive({
   promotionName: [{ required: true, message: "活动名称不能为空" }],
   couponName: [{ required: true, message: "优惠券名称不能为空" }],
   price: [{ required: true, message: "请输入面额" }, { validator: checkPrice }],
@@ -492,15 +574,15 @@ const formRule = reactive({
     { required: true, message: "领取限制不能为空" },
     { pattern: regular.nonNegativeInteger, message: "请输入正整数" },
   ],
-});
+} as Record<string, unknown>);
 const options = {
-  disabledDate(date) {
-    return date && date.valueOf() < Date.now() - 86400000;
+  disabledDate(date?: Date): boolean {
+    return Boolean(date && date.valueOf() < Date.now() - 86400000);
   },
 };
 
 const scopeTypeText = computed(() => {
-  const map = {
+  const map: Record<string, string> = {
     ALL: "全品类",
     PORTION_GOODS: "指定商品",
     PORTION_GOODS_CATEGORY: "部分商品分类",
@@ -509,7 +591,8 @@ const scopeTypeText = computed(() => {
 });
 const previewAmount = computed(() => {
   const value = form.value.couponType === "DISCOUNT" ? form.value.couponDiscount : form.value.price;
-  return value !== undefined && value !== null && value !== "" && Number.isFinite(Number(value)) ? value : "—";
+  if (value === undefined || value === null) return "—";
+  return Number.isFinite(Number(value)) ? value : "—";
 });
 const previewCondition = computed(() => {
   if (couponKind.value === "DIRECT_REDUCTION") return "无消费金额门槛";
@@ -527,25 +610,31 @@ const previewValidity = computed(() => {
 });
 
 const scopeCategoryText = computed(() => {
-  const findLabel = (list, value) => {
+  const findLabel = (
+    list: CategoryCascaderNode[],
+    value: unknown,
+  ): string | null => {
     for (const item of list) {
-      if (item.value === value) return item.label;
+      if (item.value === value) return String(item.label ?? "");
       if (item.children) {
-        const hit = findLabel(item.children, value);
+        const hit: string | null = findLabel(item.children, value);
         if (hit) return hit;
       }
     }
     return null;
   };
-  return (form.value.scopeIdGoods || [])
+  return (form.value.scopeIdGoods ?? [])
     .map((path) => {
       const ids = Array.isArray(path) ? path : [path];
-      return ids.map((i) => findLabel(goodsCategoryList.value, i)).filter(Boolean).join(" / ");
+      return ids
+        .map((i) => findLabel(goodsCategoryList.value, i))
+        .filter(Boolean)
+        .join(" / ");
     })
     .filter(Boolean)
     .join("；");
 });
-function formatTime(val) {
+function formatTime(val?: Date | string | null): string {
   if (!val) return "-";
   const d = val instanceof Date ? val : new Date(val);
   return unixToDate(d.getTime() / 1000);
@@ -561,7 +650,7 @@ watch(
       rangeTimeType.value = 0;
     }
     if (rangeTimeType.value === 0) {
-      delete formRule.rangeTime;
+      formRule.rangeTime = undefined;
     }
   },
   { immediate: true }
@@ -569,12 +658,12 @@ watch(
 watch(
   () => route.query,
   (e) => {
-    id.value = e.id;
+    id.value = queryValue(e.id);
     if (id.value) {
       modalType.value = 1;
       getCoupon();
     } else {
-      formRef.value?.resetFields();
+      formRef.value?.resetFields?.();
       couponKind.value = "FULL_REDUCTION";
       changeCouponKind(couponKind.value);
       modalType.value = 0;
@@ -592,24 +681,26 @@ onMounted(async () => {
   }
 });
 
-function getCoupon() {
+function getCoupon(): void {
   getShopCoupon(id.value).then((res) => {
-    let data = res.result;
+    const data = res.result as unknown as CouponForm;
+    if (!data) return;
     if (!data.promotionGoodsList) data.promotionGoodsList = [];
     rangeTimeType.value = data.rangeDayType === "DYNAMICTIME" ? 0 : 1;
     if (data.scopeType === "PORTION_GOODS_CATEGORY") {
-      let prevCascader = data.scopeId.split(",");
-      function next(params, prev) {
+      // 每项要么是单个分类 id，要么是从根到叶的 id 路径（级联选择器的值）
+      let prevCascader: Array<string | string[]> = String(data.scopeId ?? "").split(",");
+      function next(params: CategoryCascaderNode[], prev: CategoryCascaderNode[]): void {
         for (let i = 0; i < params.length; i++) {
           const item = params[i];
           if (item.children) {
             next(item.children, [...prev, item]);
           } else {
-            if (prevCascader.includes(item.id)) {
-              prevCascader = prevCascader.map((key) => {
-                if (key === item.id) {
-                  let result = prev.map((item) => item.id);
-                  return [...result, item.id];
+            if (prevCascader.includes(String(item.id))) {
+              prevCascader = prevCascader.map((key): string | string[] => {
+                if (key === String(item.id)) {
+                  const result = prev.map((node) => String(node.id));
+                  return [...result, String(item.id)];
                 } else {
                   return key;
                 }
@@ -622,18 +713,20 @@ function getCoupon() {
       }
 
       next(goodsCategoryList.value, []);
-      data.scopeIdGoods = prevCascader;
+      data.scopeIdGoods = prevCascader as Array<string | number>;
     }
     data.rangeTime = [];
     if (data.startTime && data.endTime) {
-      data.rangeTime.push(new Date(data.startTime), new Date(data.endTime));
+      data.rangeTime = [new Date(data.startTime), new Date(data.endTime)];
     }
     form.value = data;
     couponKind.value = data.couponType === "DISCOUNT" ? "DISCOUNT" : (Number(data.consumeThreshold) === 0 ? "DIRECT_REDUCTION" : "FULL_REDUCTION");
   });
 }
-function handleSubmit() {
-  formRef.value.validate((valid) => {
+function handleSubmit(): void {
+  const elForm = formRef.value;
+  if (!elForm) return;
+  elForm.validate((valid: boolean) => {
     if (valid) {
       const params = JSON.parse(JSON.stringify(form.value));
       if (couponKind.value === "DIRECT_REDUCTION") params.consumeThreshold = 0;
@@ -645,8 +738,10 @@ function handleSubmit() {
       if (rangeTimeType.value === 1) {
         params.rangeDayType = "FIXEDTIME";
         const rangeTime = form.value.rangeTime;
-        const start = rangeTime[0] instanceof Date ? rangeTime[0] : new Date(rangeTime[0]);
-        const end = rangeTime[1] instanceof Date ? rangeTime[1] : new Date(rangeTime[1]);
+        const start =
+          rangeTime[0] instanceof Date ? rangeTime[0] : new Date(String(rangeTime[0]));
+        const end =
+          rangeTime[1] instanceof Date ? rangeTime[1] : new Date(String(rangeTime[1]));
         params.startTime = unixToDate(start.getTime() / 1000);
         params.endTime = unixToDate(end.getTime() / 1000);
         delete params.effectiveDays;
@@ -655,7 +750,7 @@ function handleSubmit() {
         delete params.rangeTime;
       }
 
-      let scopeId = [];
+      let scopeId: Array<string | number> = [];
 
       if (
         params.scopeType === "PORTION_GOODS" &&
@@ -674,14 +769,14 @@ function handleSubmit() {
       }
 
       if (params.scopeType === "PORTION_GOODS") {
-        params.promotionGoodsList.forEach((item) => {
-          scopeId.push(item.skuId);
+        (params.promotionGoodsList as CouponGoods[]).forEach((item) => {
+          scopeId.push(item.skuId as string | number);
         });
         params.scopeId = scopeId.toString();
       } else if (params.scopeType === "ALL") {
         delete params.promotionGoodsList;
       } else if (params.scopeType === "PORTION_GOODS_CATEGORY") {
-        scopeId = filterCategoryId(params.scopeIdGoods, []);
+        scopeId = filterCategoryId(params.scopeIdGoods as unknown[], []);
         params.scopeId = scopeId.toString();
         delete params.promotionGoodsList;
       }
@@ -713,23 +808,29 @@ function handleSubmit() {
     }
   });
 }
-function closeCurrentPage() {
+function closeCurrentPage(): void {
   appStore.removeTag("add-coupon");
-  localStorage.pageOpenedList = JSON.stringify(appStore.pageOpenedList);
+  localStorage.pageOpenedList = JSON.stringify(
+    (appStore as unknown as { storeOpenedList?: unknown[] }).storeOpenedList,
+  );
   router.go(-1);
 }
-function openSkuList() {
-  skuSelectRef.value.open("goods");
-  let data = JSON.parse(JSON.stringify(form.value.promotionGoodsList));
+function openSkuList(): void {
+  const picker = skuSelectRef.value;
+  if (!picker) return;
+  picker.open("goods");
+  const data = JSON.parse(
+    JSON.stringify(form.value.promotionGoodsList),
+  ) as CouponGoods[];
   data.forEach((e) => {
     e.id = e.skuId;
   });
-  skuSelectRef.value.goodsData = data;
+  picker.goodsData = data;
 }
-function changeSelect(e) {
-  selectedGoods.value = e;
+function changeSelect(rows?: CouponGoods[]): void {
+  selectedGoods.value = rows ?? [];
 }
-function delSelectGoods() {
+function delSelectGoods(): void {
   if (selectedGoods.value.length <= 0) {
     Message.warning("您还未选择要删除的数据");
     return;
@@ -738,23 +839,23 @@ function delSelectGoods() {
     title: "确认删除",
     content: "您确认要删除所选商品吗?",
     onOk: () => {
-      let ids = [];
+      const ids: Array<string | number | undefined> = [];
       selectedGoods.value.forEach(function (e) {
         ids.push(e.skuId);
       });
 
-      form.value.promotionGoodsList = form.value.promotionGoodsList.filter((item) => {
-        return !ids.includes(item.skuId);
-      });
+      form.value.promotionGoodsList = form.value.promotionGoodsList.filter(
+        (item) => !ids.includes(item.skuId),
+      );
     },
   });
 }
-function delGoods(index) {
+function delGoods(index: number): void {
   form.value.promotionGoodsList.splice(index, 1);
 }
-function selectedGoodsData(item) {
-  let list = [];
-  item.forEach((e) => {
+function selectedGoodsData(item?: CouponGoods[] | null): void {
+  const list: CouponGoods[] = [];
+  (item ?? []).forEach((e) => {
     list.push({
       goodsName: e.goodsName,
       price: e.price,
@@ -774,9 +875,9 @@ function selectedGoodsData(item) {
   });
   form.value.promotionGoodsList = list;
 }
-async function getCagetoryList() {
-  let data = await getGoodsCategoryAll();
-  goodsCategoryList.value = data.result;
+async function getCagetoryList(): Promise<void> {
+  const data = await getGoodsCategoryAll();
+  goodsCategoryList.value = (data.result ?? []) as unknown as CategoryCascaderNode[];
   goodsCategoryList.value = goodsCategoryList.value.map((item) => {
     if (item.children) {
       item.children = item.children.map((child) => {
@@ -803,12 +904,13 @@ async function getCagetoryList() {
     return { value: item.id, label: item.name, children: item.children };
   });
 }
-function filterCategoryId(list, idArr) {
+function filterCategoryId(list: unknown[], idArr: Array<string | number>): Array<string | number> {
   list.forEach((e) => {
     if (e instanceof Array) {
       filterCategoryId(e, idArr);
     } else {
-      if (!idArr.includes(e)) idArr.push(e);
+      const value = e as string | number;
+      if (!idArr.includes(value)) idArr.push(value);
     }
   });
   return idArr;

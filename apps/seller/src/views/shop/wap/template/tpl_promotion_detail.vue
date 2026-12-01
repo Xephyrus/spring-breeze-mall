@@ -30,7 +30,7 @@
         <template v-if="layoutStyle === '1'">
           <div class="pt-row" v-for="(g, i) in displayData" :key="i">
             <div class="pt-img-box" :style="imgRadiusStyle">
-              <img class="pt-img" :src="g.thumbnail ? g.thumbnail : g.goodsImage" alt />
+              <img class="pt-img" :src="g.thumbnail ? g.thumbnail : g.goodsImage" alt="" />
             </div>
             <div class="pt-info">
               <div
@@ -69,7 +69,7 @@
         <div v-else-if="layoutStyle === '2'" class="pt-grid2">
           <div class="pt-g2-item" v-for="(g, i) in displayData" :key="i">
             <div class="pt-g2-img-box" :style="imgRadiusStyle">
-              <img class="pt-img" :src="g.thumbnail ? g.thumbnail : g.goodsImage" alt />
+              <img class="pt-img" :src="g.thumbnail ? g.thumbnail : g.goodsImage" alt="" />
             </div>
             <div class="pt-g2-name-row">
               <span
@@ -98,7 +98,7 @@
         <div v-else-if="layoutStyle === '3'" class="pt-grid3">
           <div class="pt-g3-item" v-for="(g, i) in displayData" :key="i">
             <div class="pt-g3-img-box" :style="imgRadiusStyle">
-              <img class="pt-img" :src="g.thumbnail ? g.thumbnail : g.goodsImage" alt />
+              <img class="pt-img" :src="g.thumbnail ? g.thumbnail : g.goodsImage" alt="" />
               <span
                 v-if="res.showGroupTag !== false && (g.groupNum || g.joined != null)"
                 class="pt-corner-tag"
@@ -122,7 +122,7 @@
         <div v-else class="pt-scroll">
           <div class="pt-s-item" v-for="(g, i) in displayData" :key="i">
             <div class="pt-g3-img-box" :style="imgRadiusStyle">
-              <img class="pt-img" :src="g.thumbnail ? g.thumbnail : g.goodsImage" alt />
+              <img class="pt-img" :src="g.thumbnail ? g.thumbnail : g.goodsImage" alt="" />
               <span
                 v-if="res.showGroupTag !== false && (g.groupNum || g.joined != null)"
                 class="pt-corner-tag"
@@ -161,7 +161,7 @@
       <div v-if="layoutStyle === '1'" class="lv-scroll">
         <div class="lv-s-item" v-for="(item, i) in liveData" :key="i">
           <div class="lv-s-img-box" :style="imgRadiusStyle">
-            <img class="lv-img" :src="item.cover" alt />
+            <img class="lv-img" :src="item.cover" alt="" />
             <span class="lv-tag" :class="item.tagClass">{{ item.tagText }}</span>
           </div>
         </div>
@@ -170,7 +170,7 @@
       <div v-else-if="layoutStyle === '2'" class="lv-rows">
         <div class="lv-row" v-for="(item, i) in liveData" :key="i">
           <div class="lv-r-img-box" :style="imgRadiusStyle">
-            <img class="lv-img" :src="item.cover" alt />
+            <img class="lv-img" :src="item.cover" alt="" />
             <span class="lv-tag" :class="item.tagClass">{{ item.tagText }}</span>
           </div>
           <div class="lv-r-info">
@@ -184,7 +184,7 @@
       <div v-else class="lv-grid2">
         <div class="lv-g-item" v-for="(item, i) in liveData" :key="i">
           <div class="lv-g-img-box" :style="imgRadiusStyle">
-            <img class="lv-img" :src="item.cover" alt />
+            <img class="lv-img" :src="item.cover" alt="" />
             <span class="lv-tag" :class="item.tagClass">{{ item.tagText }}</span>
             <span v-if="item.startTime" class="lv-time">{{ item.startTime }}</span>
           </div>
@@ -207,7 +207,7 @@
       <div v-if="layoutStyle === '1'" class="sk-scroll" :style="gapStyle">
         <div class="sk-s-item" v-for="(g, i) in seckillData" :key="i" :style="imgRadiusStyle">
           <div class="sk-s-img-box" :style="imgRadiusStyle">
-            <img class="lv-img" :src="g.thumbnail ? g.thumbnail : g.goodsImage" alt />
+            <img class="lv-img" :src="g.thumbnail ? g.thumbnail : g.goodsImage" alt="" />
           </div>
           <div
             v-if="res.showGoodsName !== false"
@@ -223,7 +223,7 @@
       <div v-else class="sk-rows" :style="gapStyle">
         <div class="sk-row" v-for="(g, i) in seckillData" :key="i" :style="imgRadiusStyle">
           <div class="sk-r-img-box" :style="imgRadiusStyle">
-            <img class="lv-img" :src="g.thumbnail ? g.thumbnail : g.goodsImage" alt />
+            <img class="lv-img" :src="g.thumbnail ? g.thumbnail : g.goodsImage" alt="" />
           </div>
           <div class="sk-r-info">
             <div
@@ -252,7 +252,7 @@
       <div v-if="layoutStyle === '1'" class="sk-scroll" :style="gapStyle">
         <div class="sk-s-item" v-for="(g, i) in seckillData" :key="i" :style="imgRadiusStyle">
           <div class="sk-s-img-box" :style="imgRadiusStyle">
-            <img class="lv-img" :src="g.thumbnail ? g.thumbnail : g.goodsImage" alt />
+            <img class="lv-img" :src="g.thumbnail ? g.thumbnail : g.goodsImage" alt="" />
           </div>
           <div
             v-if="res.showGoodsName !== false"
@@ -268,7 +268,7 @@
       <div v-else class="sk-rows" :style="gapStyle">
         <div class="sk-row" v-for="(g, i) in seckillData" :key="i" :style="imgRadiusStyle">
           <div class="sk-r-img-box" :style="imgRadiusStyle">
-            <img class="lv-img" :src="g.thumbnail ? g.thumbnail : g.goodsImage" alt />
+            <img class="lv-img" :src="g.thumbnail ? g.thumbnail : g.goodsImage" alt="" />
           </div>
           <div class="sk-r-info">
             <div
@@ -319,8 +319,7 @@
                   <img
                     class="item-img"
                     :src="i.thumbnail ? i.thumbnail : i.goodsImage"
-                    alt
-                  />
+                    alt="" />
                 </div>
                 <div
                   v-if="res.showGoodsName !== false"
@@ -342,7 +341,6 @@
   </div>
 </template>
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { computed } from "vue";
 const SECKILL_DEMO = [
   {
@@ -515,7 +513,7 @@ const seckillCardStyle = computed(() =>
     : { background: "linear-gradient(180deg, #FF2200 0%, #FFFFFF 45%)" }
 );
 const layoutStyle = computed(() => (props.res && props.res.layoutStyle) || "1");
-const liveTagOf = (status) => {
+const liveTagOf = (status?: unknown): { text: string; cls: string } => {
   const s = String(status == null ? "" : status).toUpperCase();
   if (["LIVE", "LIVING", "1", "101"].includes(s)) {
     return { text: "直播中", cls: "lv-tag-live" };
@@ -525,7 +523,7 @@ const liveTagOf = (status) => {
   }
   return { text: "预告", cls: "lv-tag-preview" };
 };
-const fmtLiveTime = (t) => {
+const fmtLiveTime = (t?: unknown): string => {
   if (!t) return "";
   const s = String(t);
   const m = s.match(/^\d{4}-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/);
@@ -538,14 +536,15 @@ const liveData = computed(() => {
     return LIVE_DEMO;
   }
   const limit = layoutStyle.value === "2" ? 3 : 6;
-  return raw.slice(0, limit).map((item) => {
+  return (raw as Array<Record<string, unknown>>).slice(0, limit).map((item) => {
     const tag = liveTagOf(item.status != null ? item.status : item.liveStatus);
     return {
-      cover: item.cover || item.roomImg || item.shareImg || item.thumbnail || "",
-      title: item.title || item.roomName || item.goodsName || item.name || "",
-      anchorName:
-        item.anchorName || item.anchorNickname || item.nickName || "",
-      startTime: fmtLiveTime(item.startTime || item.liveTime),
+      cover: String(item.cover ?? item.roomImg ?? item.shareImg ?? item.thumbnail ?? ""),
+      title: String(item.title ?? item.roomName ?? item.goodsName ?? item.name ?? ""),
+      anchorName: String(
+        item.anchorName ?? item.anchorNickname ?? item.nickName ?? "",
+      ),
+      startTime: fmtLiveTime(item.startTime ?? item.liveTime),
       tagText: tag.text,
       tagClass: tag.cls,
     };
@@ -580,14 +579,15 @@ const ptHeadStyle = computed(() => {
   }
   return {};
 });
-const px = (v) => `${(Number(v) || 0) / 2}px`;
-const wrapperStyle = computed(() => {
+const px = (v?: unknown): string => `${(Number(v) || 0) / 2}px`;
+const wrapperStyle = computed<Record<string, string>>(() => {
   const res = props.res || {};
-  if (!styled.value) return {};
-  const bg =
+  if (!styled.value) return {} as Record<string, string>;
+  const bg = String(
     !res.bgColor2 || res.bgColor1 === res.bgColor2
       ? res.bgColor1
-      : `linear-gradient(180deg, ${res.bgColor1}, ${res.bgColor2})`;
+      : `linear-gradient(180deg, ${res.bgColor1}, ${res.bgColor2})`,
+  );
   return {
     background: bg,
     padding: `${px(res.paddingTop)} ${px(res.paddingX)} ${px(res.paddingBottom)}`,
