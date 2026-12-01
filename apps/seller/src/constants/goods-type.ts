@@ -76,8 +76,14 @@ export const CARD_KEY_FULFILL_STATUS_TEXT: Record<string, string> = {
   NOT_APPLICABLE: "不适用",
 };
 
-export function cardKeyFulfillAlertType(status?: string | null): string {
-  const map: Record<string, string> = { PENDING: "info", DELIVERED: "success", FAILED: "warning" };
+export function cardKeyFulfillAlertType(
+  status?: string | null,
+): "info" | "success" | "warning" | "error" {
+  const map: Record<string, "info" | "success" | "warning" | "error"> = {
+    PENDING: "info",
+    DELIVERED: "success",
+    FAILED: "warning",
+  };
   return (status && map[status]) || "info";
 }
 

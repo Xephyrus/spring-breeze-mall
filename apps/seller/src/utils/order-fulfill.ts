@@ -65,7 +65,7 @@ export function isNoDeliveryPackage(pkg: Record<string, unknown> | null | undefi
   return pkg.fulfillmentMode === "NO_DELIVERY" || pkg.logisticsRequired === false;
 }
 
-export function getFulfillmentModeLabel(mode: string): string {
+export function getFulfillmentModeLabel(mode?: string): string {
   return FULFILLMENT_MODE_LABEL[mode as FulfillmentMode] || mode || "-";
 }
 

@@ -54,14 +54,14 @@ export const endWorkOrderService = (id: string | number) =>
   postRequest<null>(`/appointment/work-orders/${id}/end-service`);
 
 /** 预约核销 §17 */
-export const getEnabledServiceStaff = () =>
-  getRequest<VoRow>("/appointment/service-staff/enabled");
-export const getAppointmentVerificationByOrderSn = (orderSn: Query) =>
-  getRequest<VoRow>(`/appointment/verification/order-by-sn/${orderSn}`);
+export const getEnabledServiceStaff = <T = VoRow>() =>
+  getRequest<T[]>("/appointment/service-staff/enabled");
+export const getAppointmentVerificationByOrderSn = <T = VoRow>(orderSn: string | number) =>
+  getRequest<T>(`/appointment/verification/order-by-sn/${orderSn}`);
 export const getAppointmentOrderByCode = (code: string | number) =>
   getRequest<VoRow>(`/appointment/verification/order/${code}`);
-export const verifyAppointmentCode = (params: Query) =>
-  postRequestWithNoForm<null>("/appointment/verification/verify", params);
+export const verifyAppointmentCode = <T = VoRow>(params: Query) =>
+  postRequestWithNoForm<T>("/appointment/verification/verify", params);
 
 /** 服务月历 §16 */
 export const getServiceCalendarMonth = (month: Query) =>

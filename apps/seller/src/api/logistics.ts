@@ -33,13 +33,19 @@ export const updateLogistics = (id: string | number, params: Query) => {
   return putRequest<null>(`/other/logistics/${id}`,params);
 };
 
-export const getCheckedOn = (params: Query) =>{
-  return getRequest<VoRow>(`/other/logistics/getCheckedFaceSheet`,params);
+/** 获取商家已选择物流公司并且使用电子面单列表 */
+export const getCheckedOn = <T = VoRow>(params: Query = {}) => {
+  return getRequest<T[]>(`/other/logistics/getCheckedFaceSheet`, params);
 }
 
-//获取物流设置
-export const getLogisticsSetting = () =>{
-  return getRequest<VoRow>(`/other/logistics`);
+/**
+ * 获取平台物流设置的类型（SHUNFENG / KUAIDINIAO / KUAIDI100）。
+ *
+ * 注意：不能打 `/other/logistics`（那返回的是商家物流公司列表 StoreLogisticsVO[]），
+ * 类型字符串在 `/other/logistics/setting`（后端 ResultMessage<String>）。
+ */
+export const getLogisticsSetting = () => {
+  return getRequest<string>(`/other/logistics/setting`);
 }
 
 export const getShunFengFaceSheet = (url: string | number, headers: Record<string, string>) =>{
