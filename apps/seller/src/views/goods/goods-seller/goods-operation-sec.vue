@@ -54,7 +54,12 @@
                 clearable
                 placeholder="请选择品牌"
               >
-                <el-option v-for="item in brandList" :key="item.id" :label="item.name" :value="item.id" />
+                <el-option
+                  v-for="item in brandList"
+                  :key="item.id"
+                  :label="item.name"
+                  :value="item.id ?? item.name ?? ''"
+                />
               </el-select>
               <el-button class="refresh-icon" circle link @click="refresh('brand')">
                 <el-icon><Refresh /></el-icon>
@@ -63,7 +68,12 @@
              
               <el-form-item class="form-item-view-el goods-field-with-refresh" label="计量单位" prop="goodsUnit">
               <el-select v-model="baseInfoForm.goodsUnit" class="goods-field">
-                <el-option v-for="(item, index) in goodsUnitList" :key="index" :label="item" :value="item" />
+                <el-option
+                  v-for="(item, index) in goodsUnitList"
+                  :key="index"
+                  :label="typeof item === 'string' ? item : (item.name ?? '')"
+                  :value="typeof item === 'string' ? item : (item.name ?? '')"
+                />
               </el-select>
               <el-button class="refresh-icon" circle link @click="refresh('goodsUnit')">
                 <el-icon><Refresh /></el-icon>
@@ -184,9 +194,9 @@
             <div>
               <el-form-item :label="contentImage" class="form-item-view-el">
                 <!-- {{item.url}} -->
-                <div v-for="(item, index) in listImages.images" :key="index" style="width:100%;display:flex;">
-                  <img alt="图片" :src="item.url" style="width:100px;flex:1;margin-top:10px;cursor:pointer;"
-                    @click="handleView(item.url)" />
+                <div v-for="(item, index) in listImages" :key="index" style="width:100%;display:flex;">
+                  <img alt="图片" :src="item" style="width:100px;flex:1;margin-top:10px;cursor:pointer;"
+                    @click="handleView(item)" />
                 </div>
               </el-form-item>
             </div>
@@ -262,7 +272,11 @@
             />
             <!-- 规格模式切换栏（对齐单/多规格设置） -->
             <div class="spec-mode-switch-bar">
-              <el-checkbox v-model="isMultiSpec" size="large" @change="handleMultiSpecChange">
+              <el-checkbox
+                v-model="isMultiSpec"
+                size="large"
+                @change="(val: string | number | boolean) => handleMultiSpecChange(Boolean(val))"
+              >
                 <span class="spec-checkbox-label">设置商品多规格</span>
               </el-checkbox>
             </div>
@@ -552,7 +566,12 @@
             </el-form-item>
             <el-form-item v-if="needsLogistics" class="form-item-view-el goods-field-with-refresh" label="运费模板" prop="templateId">
               <el-select v-model="baseInfoForm.templateId" class="goods-field">
-                <el-option v-for="item in logisticsTemplate" :key="item.id" :label="item.name" :value="item.id" />
+                <el-option
+                  v-for="item in logisticsTemplate"
+                  :key="item.id"
+                  :label="item.name"
+                  :value="item.id ?? item.name ?? ''"
+                />
               </el-select>
               <el-button class="refresh-icon" circle link @click="refresh('template')">
                 <el-icon><Refresh /></el-icon>
@@ -567,8 +586,8 @@
                   node-key="id"
                   :props="{ label: 'title', children: 'children' }"
                   style="text-align: left"
-                  @node-click="(data) => selectTree([data])"
-                  @check="(_, ctx) => changeSelect(ctx.checkedNodes)"
+                  @node-click="(data: OptionItem) => selectTree(data)"
+                  @check="(_node: unknown, ctx: { checkedNodes: OptionItem[] }) => changeSelect(ctx.checkedNodes)"
                 >
                   <template #empty>
                     <span class="shop-category-empty">暂无分类</span>
@@ -620,7 +639,6 @@
   </div>
 </template>
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import {
   computed,
   getCurrentInstance,
@@ -639,7 +657,7 @@ import editor from "@/views/lili-components/editor/index.vue";
 
 import { uploadFile } from "@/libs/axios";
 import { regular } from "@/utils";
-import ossManage from "@/views/sys/oss-manage/oss-manage";
+import ossManage from "@/views/sys/oss-manage/oss-manage.vue";
 import AppointmentPublishPanel from "./components/appointment-publish-panel.vue";
 import {
   defaultAppointmentSettings,
@@ -661,7 +679,10 @@ const props = defineProps({
 
 const route = useRoute();
 const router = useRouter();
-const { proxy } = getCurrentInstance();
+const instance = getCurrentInstance();
+const proxy = instance?.proxy as
+  | (Record<string, unknown> & { $refs?: Record<string, unknown> })
+  | undefined;
 
 const baseInfoFormRule = {
   goodsName: [regular.REQUIRED, regular.WHITE_SPACE, regular.VARCHAR60],
@@ -678,16 +699,166 @@ const params = {
   pageSize: 1000,
 };
 
+/** Element Plus 表单实例（只用到 validate / resetFields / clearValidate） */
+interface FormInstanceLike {
+  validate: (
+    callback: (valid: boolean, fields?: Record<string, unknown>) => void,
+  ) => Promise<boolean> | void;
+  validateField?: (prop: string | string[], callback?: () => void) => void;
+  resetFields?: () => void;
+  clearValidate?: (props?: string | string[]) => void;
+}
+
+/** 发布商品基础信息表单 */
+interface GoodsBaseInfo {
+  id?: string | number;
+  goodsId?: string | number;
+  goodsName: string;
+  salesModel: string;
+  spuSn: string;
+  goodsGalleryFiles: string[];
+  release: number;
+  scheduledUpperTime: string;
+  recommend: number;
+  storeCategoryPath: string;
+  brandId: string;
+  goodsUnit: string;
+  goodsType: string;
+  categoryPath: string;
+  categoryName: string[];
+  sellingPoint: string;
+  intro: string;
+  mobileIntro: string;
+  updateSku: boolean;
+  regeneratorSkuFlag: boolean;
+  templateId: string;
+  goodsParamsDTOList: GoodsParamGroup[];
+  goodsParams: GoodsParamGroup[];
+  goodsVideo: string;
+  price?: number | string;
+  weight?: number | string;
+  [key: string]: unknown;
+}
+
+/** 商品参数组（后端 goodsParamsDTOList） */
+interface GoodsParamGroup {
+  id?: string | number;
+  paramId?: string | number;
+  goodsParamsItemDTOList?: GoodsParamGroup[];
+  paramName?: string;
+  paramValue?: string | number;
+  required?: boolean | number;
+  isIndex?: number;
+  sort?: number;
+  options?: string[];
+  [key: string]: unknown;
+}
+
+/** 规格值 */
+interface SpecValue {
+  id?: string | number;
+  name?: string;
+  value?: string;
+  images?: string[];
+  [key: string]: unknown;
+}
+
+/** 规格（一个规格名 + 它的值列表） */
+interface SkuSpec {
+  id?: string | number;
+  name?: string;
+  spec_id?: string | number;
+  spec_values: SpecValue[];
+  [key: string]: unknown;
+}
+
+/** SKU 表格行 */
+interface SkuRow {
+  id?: string | number;
+  sn?: string;
+  price?: number | string;
+  cost?: number | string;
+  quantity?: number | string;
+  weight?: number | string;
+  alertQuantity?: number | string;
+  images?: string[];
+  spec_values?: SpecValue[];
+  _rowKey?: string;
+  _isPlaceholder?: boolean;
+  specValueIds?: string;
+  [key: string]: unknown;
+}
+
+/** SKU 表格列定义（动态列） */
+interface SkuColumn {
+  title?: string;
+  key?: string;
+  minWidth?: number;
+  slot?: string;
+  _isPlaceholder?: boolean;
+  [key: string]: unknown;
+}
+
+/** 品牌 / 分类 / 单位等下拉选项 */
+interface OptionItem {
+  id?: string | number;
+  name?: string;
+  label?: string;
+  labelName?: string;
+  value?: string | number;
+  children?: OptionItem[];
+  [key: string]: unknown;
+}
+
+/** 物流模板 */
+interface LogisticsTemplate {
+  id?: string | number;
+  name?: string;
+  [key: string]: unknown;
+}
+
+/** 图片选择器实例 */
+interface OssManageInstance {
+  selectImage?: boolean;
+}
+
+/** 预约面板实例（只用到打开容量弹窗） */
+interface AppointmentPanelInstance {
+  openSkuCapacityDialog: (row: Record<string, unknown>) => void;
+  validateRules?: () => boolean;
+  validateDivision?: () => boolean;
+  buildSubmitPayload?: () => Record<string, unknown>;
+  hydrateFromGoods?: (data: Record<string, unknown>) => void;
+  buildSkuSlotCapacities?: (
+    row: Record<string, unknown>,
+  ) => Array<{ startTime: string; endTime: string; slotCapacity: number }>;
+  getSkuRowKey?: (row: Record<string, unknown>) => string;
+}
+
+/** 富文本编辑器实例 */
+interface EditorInstance {
+  getContent?: () => string;
+  setContent?: (html: string) => void;
+  getEditor?: () => { dispatch?: (name: string, args?: unknown) => void };
+  [key: string]: unknown;
+}
+
 const openImage = ref(false);
 const total = ref(0);
-const goodsVideo = ref("");
+/** DPlayer 实例（destroy 由它提供） */
+interface VideoPlayerInstance {
+  destroy?: () => void;
+  [key: string]: unknown;
+}
+
+const goodsVideo = ref<VideoPlayerInstance | string>("");
 const showContent = ref(false);
 const loadingVideo = ref(false);
-const listImages = ref([]);
-const newSkuValues = ref([]);
+const listImages = ref<string[]>([]);
+const newSkuValues = ref<string[]>([]);
 const contentImage = ref("");
-const accessToken = ref(""); //令牌token
-const goodsParams = ref([]);
+const accessToken = ref<Record<string, unknown>>({}); //令牌token
+const goodsParams = ref<GoodsParamGroup[]>([]);
 const categoryId = ref(""); // 商品分类第三级id
 const activeTab = ref("basic");
 const scrollingByClick = ref(false);
@@ -706,15 +877,16 @@ const goodsPictureVisible = ref(false);
 //展示商品视频
 const videoPreviewVisible = ref(false);
 //选择的sku
-const selectedSku = ref({});
+const selectedSku = ref<SkuRow>({});
 
 /** 发布商品基本参数 */
-const baseInfoForm = ref({
+const baseInfoForm = ref<GoodsBaseInfo>({
   salesModel: "RETAIL",
+  goodsName: "",
   /** SPU编码（后端自动生成，只读展示） */
   spuSn: "",
   /** 商品相册列表 */
-  goodsGalleryFiles: [],
+  goodsGalleryFiles: [] as string[],
   /** 是否立即发布 1 立即上架 0 立即下架 2 定时上架 */
   release: 1,
   /** 定时上架时间（release 为 2 时必填） */
@@ -741,30 +913,33 @@ const baseInfoForm = ref({
   /** 物流模板id **/
   templateId: "",
   /** 参数组*/
-  goodsParamsDTOList: [],
+  goodsParamsDTOList: [] as GoodsParamGroup[],
   /** 商品分类中文名 */
-  categoryName: [],
+  categoryName: [] as string[],
   goodsVideo: "",
   /** 商品参数用于验证 */
-  goodsParams: [],
+  goodsParams: [] as GoodsParamGroup[],
 });
 
 // 原 Options API 中直接挂在 this 上的非响应式字段
-let goodsId;
+let goodsId: string | number | undefined;
 // 本次会话中新建成功的商品ID（含复制商品场景），用于保存失败重试时走编辑而不是重复创建
-let createdGoodsId;
-let scrollParent = null;
-let _onPublishScroll;
-let _scrollTick = false;
-let _scrollClickTimer;
+let createdGoodsId: string | number | undefined;
+/** 可滚动容器：Element 或 window（滚动指标都在这几个字段上） */
+type ScrollContainer = Element | Window;
 
-const invalidGoodsGalleryFiles = ref([]);
+let scrollParent: ScrollContainer | null = null;
+let _onPublishScroll: (() => void) | undefined;
+let _scrollTick = false;
+let _scrollClickTimer: number | undefined;
+
+const invalidGoodsGalleryFiles = ref<string[]>([]);
 const goodsPictureFallback =
   "data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22148%22%20height%3D%22148%22%20viewBox%3D%220%200%20148%20148%22%3E%3Crect%20width%3D%22148%22%20height%3D%22148%22%20fill%3D%22%23f5f7fa%22/%3E%3Ctext%20x%3D%2274%22%20y%3D%2274%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22middle%22%20font-size%3D%2212%22%20fill%3D%22%23999%22%3EImage%20unavailable%3C/text%3E%3C/svg%3E";
 /** 表格头 */
-const skuTableColumn = ref([]);
+const skuTableColumn = ref<SkuColumn[]>([]);
 /** 表格数据 */
-const skuTableData = ref([]);
+const skuTableData = ref<SkuRow[]>([]);
 // 持久化的sku数据
 // 持久化的sku数据
 /** 默认的规格参数 */
@@ -774,32 +949,32 @@ const skuTableData = ref([]);
 /** 是否开启多规格模式（默认单规格） */
 const isMultiSpec = ref(false);
 /** 单规格模式下的 SKU 数据 */
-const singleSku = ref({
+const singleSku = ref<Required<Pick<SkuRow, "id" | "sn" | "price" | "cost" | "quantity" | "weight" | "images">>>({
   id: "",
   sn: "",
   price: "",
   cost: 1,
   quantity: "",
   weight: "",
-  images: []
+  images: [],
 });
 /** 要提交的规格数据*/
-const skuInfo = ref([]);
+const skuInfo = ref<SkuSpec[]>([]);
 /** 物流模板 **/
-const logisticsTemplate = ref([]);
+const logisticsTemplate = ref<LogisticsTemplate[]>([]);
 
 /** 固定列校验提示内容 */
 const validatatxt = ref("请输入0~99999999之间的数字值");
 //参数panel展示
-const params_panel = ref([]);
+const params_panel = ref<GoodsParamGroup[]>([]);
 /** 存储未通过校验的单元格位置  */
-const validateError = ref([]);
+const validateError = ref<Array<[number, string]>>([]);
 /** 品牌列表 */
-const brandList = ref([]);
+const brandList = ref<OptionItem[]>([]);
 /** 店铺分类列表 */
-const shopCategory = ref([]);
+const shopCategory = ref<OptionItem[]>([]);
 /** 商品单位列表 */
-const goodsUnitList = ref([]);
+const goodsUnitList = ref<Array<string | { name?: string }>>([]);
 const containsSameSkuItem = ref(false);
 const containsSameSkuValue = ref(false);
 // 展示商品视频
@@ -819,20 +994,20 @@ const ignoreColumn = [
 ];
 const picModelFlag = ref(false); // 图片选择器
 const selectedFormBtnName = ref(""); // 点击图片绑定form
-const selectedImage = ref([]);
+const selectedImage = ref<Array<string | { url?: string }>>([]);
 const appointmentSettings = ref(defaultAppointmentSettings());
 const appointmentDivision = ref(defaultSlotDivision());
-const skuSlotCapacities = ref({});
+const skuSlotCapacities = ref<Record<string, Record<string, number>>>({});
 
 // 模板 ref：baseInfoForm/editor/ossManage 与顶层变量重名，模板 ref 改名避免互相覆盖
-const rootEl = ref(null);
-const sectionNav = ref(null);
-const baseInfoFormRef = ref(null);
-const editorRef = ref(null);
-const introEditorRef = ref(null);
-const appointmentPanel = ref(null);
-const tree = ref(null);
-const ossManageRef = ref(null);
+const rootEl = ref<HTMLElement | null>(null);
+const sectionNav = ref<HTMLElement | null>(null);
+const baseInfoFormRef = ref<FormInstanceLike | null>(null);
+const editorRef = ref<EditorInstance | null>(null);
+const introEditorRef = ref<EditorInstance | null>(null);
+const appointmentPanel = ref<AppointmentPanelInstance | null>(null);
+const tree = ref<unknown>(null);
+const ossManageRef = ref<OssManageInstance | null>(null);
 
 /** 卡密商品：库存只读展示 quantity，提交时 quantity 传 0（FR-S-01 / P-02） */
 const isECouponGoods = computed(() => {
@@ -887,7 +1062,7 @@ watch(showGoodsVideo, (val) => {
 });
 
 /** E_COUPON / APPOINTMENT 提交固定传 0，预约品库存走 slot_capacity */
-function resolveSubmitQuantity(sku) {
+function resolveSubmitQuantity(sku: SkuRow): number | string | undefined {
   if (isECouponGoods.value || isAppointmentGoods.value) {
     return 0;
   }
@@ -896,14 +1071,14 @@ function resolveSubmitQuantity(sku) {
 function defaultSkuQuantity() {
   return isECouponGoods.value || isAppointmentGoods.value ? 0 : "";
 }
-function openAppointmentCapacity(row) {
+function openAppointmentCapacity(row: Record<string, unknown>): void {
   appointmentPanel.value?.openSkuCapacityDialog(row);
 }
-function draggableItemKey(item) {
+function draggableItemKey(item: unknown): unknown {
   return item;
 }
 // 选择图片modal
-function handleCLickImg(val, index) {
+function handleCLickImg(val: string, index?: string | number): void {
   if (val === "goodsGalleryFiles" && (baseInfoForm.value.goodsGalleryFiles || []).length >= 5) {
     Message.warning("商品图片最多可上传5张");
     return;
@@ -921,13 +1096,13 @@ function changeSkuOpenImage() {
   skuTableData.value.forEach(item => {
     item.images = []
   })
-  if (skuInfo.value.length > 0 && skuInfo.value[0].spec_values.length > 0) {
-    skuInfo.value[0].spec_values.forEach(item => {
+  if (skuInfo.value.length > 0 && (skuInfo.value[0].spec_values ?? []).length > 0) {
+    (skuInfo.value[0].spec_values ?? []).forEach((item) => {
       item.images = []
     })
   }
 }
-function parseOssSelectionUrl(item) {
+function parseOssSelectionUrl(item?: string | { url?: string }): string {
   if (!item) return "";
   if (typeof item === "string") {
     const index = item.indexOf(",");
@@ -936,14 +1111,14 @@ function parseOssSelectionUrl(item) {
   return item.url || "";
 }
 // 当前正在上传图片的规格值对象
-let currentSpecValue = null;
-function handleCLickSpecValueImg(val) {
+let currentSpecValue: SpecValue | null = null;
+function handleCLickSpecValueImg(val: SpecValue): void {
   currentSpecValue = val;
   handleCLickImg("selectedSpecValueImage");
 }
 
 // 图片选择后回调
-function callbackSelected(val) {
+function callbackSelected(val?: { url?: string }): void {
   picModelFlag.value = false;
   if (!val?.url) {
     return;
@@ -969,7 +1144,8 @@ function callbackSelected(val) {
       Message.warning("商品图片最多可上传5张");
     }
   } else {
-    baseInfoForm.value[selectedFormBtnName.value].push(val.url);
+    const target = baseInfoForm.value[selectedFormBtnName.value];
+    if (Array.isArray(target)) target.push(val.url);
   }
 }
 function confirmUrls() {
@@ -981,14 +1157,13 @@ function confirmUrls() {
     return;
   }
   if (selectedFormBtnName.value === "selectedSkuImages") {
-    if (!selectedSku.value.images) {
-      selectedSku.value.images = [];
-    }
+    const images = selectedSku.value.images ?? [];
     urls.forEach((url) => {
-      if (selectedSku.value.images.length < 5) {
-        selectedSku.value.images.push(url);
+      if (images.length < 5) {
+        images.push(url);
       }
     });
+    selectedSku.value.images = images;
   } else if (selectedFormBtnName.value === "selectedSingleSkuImage") {
     if (urls.length > 0) {
       singleSku.value.images = [urls[0]];
@@ -1013,7 +1188,7 @@ function confirmUrls() {
   picModelFlag.value = false;
 }
 // 局部刷新
-function refresh(v) {
+function refresh(v: string): void {
   if (v === 'template') {
     GET_ShipTemplate('localRefresh');
   } else if (v === 'goodsUnit') {
@@ -1023,14 +1198,14 @@ function refresh(v) {
     getGoodsBrandList('localRefresh');
   }
 }
-function getParamOptions(options) {
+function getParamOptions(options?: string[] | null): string[] {
   if (!options) return [];
   return String(options)
     .split(",")
     .map((i) => i.trim())
     .filter((i) => i);
 }
-function selectParams(params, value, paramsIndex) {
+function selectParams(params: GoodsParamGroup, value: string, paramsIndex: number): void {
   if (!Array.isArray(baseInfoForm.value.goodsParamsDTOList)) {
     baseInfoForm.value.goodsParamsDTOList = [];
   }
@@ -1049,10 +1224,10 @@ function selectParams(params, value, paramsIndex) {
   baseInfoForm.value.goodsParams[paramsIndex].paramValue = value || '';
 
   const list = baseInfoForm.value.goodsParamsDTOList;
-  const paramId = params && params.id ? String(params.id) : "";
+  const paramId = params?.id != null ? String(params.id) : "";
   const index = list.findIndex((i) => String(i.paramId) === paramId);
 
-  if (!value && value !== 0) {
+  if (!value) {
     if (index >= 0) {
       list.splice(index, 1);
     }
@@ -1091,11 +1266,16 @@ async function initVideo() {
     });
   }
 }
-function pre() {
-  // 上一步
-  proxy.$parent.activestep--;
+function pre(): void {
+  // 上一步：父组件（goods-operation.vue）通过 defineExpose 暴露 activestep
+  const parent = proxy?.$parent as
+    | { activestep?: { value: number } }
+    | undefined;
+  if (parent?.activestep) {
+    parent.activestep.value -= 1;
+  }
 }
-function handleTabChange(name) {
+function handleTabChange(name: string | number): void {
   if (name !== "specs") {
     return;
   }
@@ -1104,7 +1284,7 @@ function handleTabChange(name) {
     introEditorRef.value?.getEditor?.()?.dispatch?.("ResizeEditor");
   });
 }
-function getScrollParent() {
+function getScrollParent(): ScrollContainer {
   const container = document.querySelector(".single-page-con");
   if (container) return container;
 
@@ -1119,7 +1299,12 @@ function getScrollParent() {
     }
     node = node.parentElement;
   }
-  return document.scrollingElement || document.documentElement || document.body || window;
+  return (
+    document.scrollingElement ||
+    document.documentElement ||
+    document.body ||
+    window
+  ) as ScrollContainer;
 }
 function bindPublishScroll() {
   unbindPublishScroll();
@@ -1153,9 +1338,13 @@ function syncActiveTabByScroll() {
   if (!scroller) return;
 
   // 滚动到底部时优先高亮最后一个 tab
-  const scrollTop = scroller.scrollTop !== undefined ? scroller.scrollTop : window.scrollY;
-  const clientHeight = scroller.clientHeight || window.innerHeight;
-  const scrollHeight = scroller.scrollHeight || document.documentElement.scrollHeight;
+  const scrollTop =
+    (scroller as Element).scrollTop !== undefined
+      ? (scroller as Element).scrollTop
+      : window.scrollY;
+  const clientHeight = (scroller as Element).clientHeight || window.innerHeight;
+  const scrollHeight =
+    (scroller as Element).scrollHeight || document.documentElement.scrollHeight;
   if (scrollTop + clientHeight >= scrollHeight - 30 && sectionTabs.value.length > 0) {
     const lastTab = sectionTabs.value[sectionTabs.value.length - 1].name;
     if (activeTab.value !== lastTab) {
@@ -1166,7 +1355,9 @@ function syncActiveTabByScroll() {
   }
 
   const navHeight = (sectionNav.value && sectionNav.value.offsetHeight) || 56;
-  const scrollerTop = scroller.getBoundingClientRect ? scroller.getBoundingClientRect().top : 0;
+  const scrollerTop = (scroller as Element).getBoundingClientRect
+    ? (scroller as Element).getBoundingClientRect().top
+    : 0;
   const marker = scrollerTop + navHeight + 20;
 
   let current = sectionTabs.value[0]?.name || "basic";
@@ -1184,11 +1375,11 @@ function syncActiveTabByScroll() {
     handleTabChange(current);
   }
 }
-function sectionNo(name) {
+function sectionNo(name: string): number | string {
   const index = sectionTabs.value.findIndex((tab) => tab.name === name);
   return index >= 0 ? index + 1 : "";
 }
-function jumpToTab(name) {
+function jumpToTab(name: string): void {
   activeTab.value = name;
   scrollingByClick.value = true;
   handleTabChange(name);
@@ -1200,20 +1391,21 @@ function jumpToTab(name) {
       return;
     }
     const navHeight = (sectionNav.value && sectionNav.value.offsetHeight) || 56;
+    const box = scroller as HTMLElement;
     if (
-      scroller &&
-      scroller.getBoundingClientRect &&
-      scroller !== window &&
-      scroller !== document.body &&
-      scroller !== document.documentElement
+      box &&
+      typeof box.getBoundingClientRect === "function" &&
+      box !== (window as unknown as HTMLElement) &&
+      box !== document.body &&
+      box !== document.documentElement
     ) {
       const top =
         el.getBoundingClientRect().top -
-        scroller.getBoundingClientRect().top +
-        scroller.scrollTop -
+        box.getBoundingClientRect().top +
+        box.scrollTop -
         navHeight -
         8;
-      scroller.scrollTo({ top: Math.max(top, 0), behavior: "smooth" });
+      box.scrollTo({ top: Math.max(top, 0), behavior: "smooth" });
     } else {
       const top = el.getBoundingClientRect().top + window.scrollY - navHeight - 8;
       window.scrollTo({ top: Math.max(top, 0), behavior: "smooth" });
@@ -1224,7 +1416,7 @@ function jumpToTab(name) {
     }, 600);
   });
 }
-function tabForInvalidFields(fields) {
+function tabForInvalidFields(fields: Record<string, unknown>): string {
   const keys = Object.keys(fields || {});
   for (const key of keys) {
     if (key === "goodsGalleryFiles" || key === "goodsVideo" || key === "intro" || key === "skuList") {
@@ -1240,31 +1432,33 @@ function tabForInvalidFields(fields) {
   return "basic";
 }
 // 预览图片
-function handleView(url) {
-  previewPicture.value = url;
+function handleView(url?: string): void {
+  previewPicture.value = url ?? "";
   visible.value = true;
 }
 // 移除已选图片
 // 查看商品大图
-function handleViewGoodsPicture(url) {
-  if (invalidGoodsGalleryFiles.value.includes(url)) {
+function handleViewGoodsPicture(url?: string): void {
+  const target = url ?? "";
+  if (invalidGoodsGalleryFiles.value.includes(target)) {
     Message.warning("图片链接已失效，请重新上传主图");
     return;
   }
-  previewGoodsPicture.value = url;
+  previewGoodsPicture.value = target;
   goodsPictureVisible.value = true;
 }
-function handleGoodsPictureError(event, url) {
-  if (!invalidGoodsGalleryFiles.value.includes(url)) {
-    invalidGoodsGalleryFiles.value.push(url);
+function handleGoodsPictureError(event: Event, url?: string): void {
+  const target = url ?? "";
+  if (!invalidGoodsGalleryFiles.value.includes(target)) {
+    invalidGoodsGalleryFiles.value.push(target);
   }
-  const img = event && event.target;
+  const img = event?.target as HTMLImageElement | null;
   if (!img || img.dataset.fallbackApplied) return;
   img.dataset.fallbackApplied = "true";
   img.src = goodsPictureFallback;
 }
 // 移除商品图片
-function handleRemoveGoodsPicture(file) {
+function handleRemoveGoodsPicture(file: string): void {
   baseInfoForm.value.goodsGalleryFiles =
     baseInfoForm.value.goodsGalleryFiles.filter((i) => i !== file);
   invalidGoodsGalleryFiles.value =
@@ -1277,7 +1471,7 @@ function assignSkuTableIndex() {
 }
 // sku图片上传成功
 
-function beforeVideoUpload(file) {
+function beforeVideoUpload(file: File): boolean {
   const allowTypes = ["avi", "wmv", "mpeg", "mp4", "mov"];
   const ext = (file.name.split(".").pop() || "").toLowerCase();
   if (!allowTypes.includes(ext)) {
@@ -1290,19 +1484,29 @@ function beforeVideoUpload(file) {
     return false;
   }
   loadingVideo.value = true;
+  return true;
 }
-function handleSuccessGoodsVideo(res, file) {
-  if (file.response) {
+
+/** el-upload 的 on-success 回调入参（file 上会挂 url / response） */
+interface UploadFileLike {
+  url?: string;
+  response?: { result?: string };
+}
+
+function handleSuccessGoodsVideo(_res: unknown, rawFile: unknown): void {
+  const file = rawFile as UploadFileLike;
+  if (file?.response?.result) {
     file.url = file.response.result;
-    baseInfoForm.value.goodsVideo = file.url;
+    baseInfoForm.value.goodsVideo = file.url ?? "";
   }
   loadingVideo.value = false;
 }
 function handleRemoveGoodsVideo() {
   baseInfoForm.value.goodsVideo = "";
   showGoodsVideo.value = false;
-  if (goodsVideo.value && typeof goodsVideo.value.destroy === "function") {
-    goodsVideo.value.destroy();
+  const player = goodsVideo.value;
+  if (player && typeof player === "object" && typeof player.destroy === "function") {
+    player.destroy();
   }
   goodsVideo.value = "";
 }
@@ -1310,16 +1514,16 @@ function handleRemoveGoodsVideo() {
 // sku图片上传前钩子
 
 /** 无品牌时后端用 0，选择器空值用空字符串，避免 el-select 直接显示 0 */
-function normalizeBrandId(id) {
+function normalizeBrandId(id?: string | number | null): string {
   if (id === 0 || id === "0" || id == null || id === "") return "";
-  return id;
+  return String(id);
 }
 
 /** 查询商品品牌列表 */
-function getGoodsBrandList(type) {
-  API_GOODS.getCategoryBrandListDataSeller(categoryId.value).then(
+function getGoodsBrandList(type?: string): void {
+  API_GOODS.getCategoryBrandListDataSeller({ categoryId: categoryId.value }, {}).then(
     (response) => {
-      brandList.value = response;
+      brandList.value = (response ?? []) as unknown as OptionItem[];
       if (type === 'localRefresh') {
         Message.success("刷新成功");
       }
@@ -1332,11 +1536,14 @@ function getGoodsBrandList(type) {
 }
 
 // 获取商品单位
-function GET_GoodsUnit(type) {
+function GET_GoodsUnit(type?: string): void {
   API_GOODS.getGoodsUnitList(params).then((res) => {
     if (res.success) {
-      goodsUnitList.value.push(...res.result.records.map((i) => i.name));
-      total.value = res.result.total;
+      const page = res.result as unknown as
+        | { records?: Array<{ name?: string }>; total?: number }
+        | undefined;
+      goodsUnitList.value.push(...(page?.records ?? []).map((i) => i.name ?? ""));
+      total.value = page?.total ?? 0;
     }
     if (type === 'localRefresh' && res.success) {
       Message.success("刷新成功");
@@ -1346,54 +1553,60 @@ function GET_GoodsUnit(type) {
   });
 }
 // 获取当前店铺分类
-function GET_ShopGoodsLabel() {
+function GET_ShopGoodsLabel(): void {
   API_GOODS.getShopGoodsLabelListSeller().then((res) => {
     if (res.success) {
       const shopCategories = !baseInfoForm.value.storeCategoryPath
         ? []
         : baseInfoForm.value.storeCategoryPath.split(",").filter(Boolean);
 
-      shopCategory.value = res.result.map((i) => {
-        i.title = i.labelName;
-        i.expand = false;
-        i.children = i.children.map((j) => {
-          j.title = j.labelName;
-          j.expand = false;
-          return j;
+      const list = (res.result ?? []) as unknown as OptionItem[];
+      shopCategory.value = list.map((item) => {
+        item.title = item.labelName;
+        item.expand = false;
+        item.children = (item.children ?? []).map((child) => {
+          child.title = child.labelName;
+          child.expand = false;
+          return child;
         });
-        return i;
+        return item;
       });
 
       nextTick(() => {
-        tree.value?.setCheckedKeys(shopCategories);
+        (tree.value as { setCheckedKeys?: (keys: string[]) => void } | null)?.setCheckedKeys?.(
+          shopCategories,
+        );
       });
     }
   });
 }
 // 编辑时获取商品信息
-async function GET_GoodData(id, draftId) {
-  let response = {};
-  if (draftId) {
-    response = await API_GOODS.getDraftGoodsDetail(draftId);
-  } else {
-    response = await API_GOODS.getGoods(id);
-    goodsId = response.result.id;
+async function GET_GoodData(id?: string | number, draftId?: string | number): Promise<void> {
+  const response: { result?: Record<string, unknown> } = draftId
+    ? ((await API_GOODS.getDraftGoodsDetail(draftId)) as unknown as {
+        result?: Record<string, unknown>;
+      })
+    : ((await API_GOODS.getGoods(id ?? "")) as unknown as {
+        result?: Record<string, unknown>;
+      });
+  if (!draftId) {
+    goodsId = response.result?.id as string | number | undefined;
   }
 
-  response.result.recommend
-    ? (response.result.recommend = 1)
-    : (response.result.recommend = 0);
+  const detail: Record<string, unknown> = response.result ?? {};
+  detail.recommend = detail.recommend ? 1 : 0;
   invalidGoodsGalleryFiles.value = [];
-  baseInfoForm.value = { ...baseInfoForm.value, ...response.result };
+  baseInfoForm.value = { ...baseInfoForm.value, ...detail };
   baseInfoForm.value.salesModel = "RETAIL";
-  baseInfoForm.value.release = !draftId && !route.query.copyId && response.result.marketEnable === "DOWN" ? 0 : 1;
+  baseInfoForm.value.release =
+    !draftId && !route.query.copyId && detail.marketEnable === "DOWN" ? 0 : 1;
   // 已设置定时上架的商品，编辑时回显为定时上架
-  if (!draftId && !route.query.copyId && response.result.scheduledUpperTime) {
+  if (!draftId && !route.query.copyId && detail.scheduledUpperTime) {
     baseInfoForm.value.release = 2;
-    baseInfoForm.value.scheduledUpperTime = response.result.scheduledUpperTime;
+    baseInfoForm.value.scheduledUpperTime = String(detail.scheduledUpperTime ?? "");
   }
   baseInfoForm.value.brandId = normalizeBrandId(baseInfoForm.value.brandId);
-  categoryId.value = response.result.categoryPath.split(",")[2];
+  categoryId.value = String(detail.categoryPath ?? "").split(",")[2] ?? "";
 
   // 如果是复制商品，需要清除ID，确保提交时作为新商品
   if (route.query.copyId) {
@@ -1402,23 +1615,20 @@ async function GET_GoodData(id, draftId) {
     baseInfoForm.value.spuSn = "";
   }
 
-  if (
-    response.result.goodsGalleryList &&
-    response.result.goodsGalleryList.length > 0
-  ) {
-    baseInfoForm.value.goodsGalleryFiles =
-      response.result.goodsGalleryList.map((i) => {
-        return i;
-      });
+  const galleryList = detail.goodsGalleryList as string[] | undefined;
+  if (galleryList?.length) {
+    baseInfoForm.value.goodsGalleryFiles = galleryList.map((item) => item);
   }
 
   if (isECouponGoods.value || isAppointmentGoods.value) {
     baseInfoForm.value.salesModel = "RETAIL";
   }
-  renderGoodsDetailSku(response.result.skuList);
+  renderGoodsDetailSku((detail.skuList ?? []) as Record<string, unknown>[]);
   nextTick(() => {
     if (isAppointmentGoods.value) {
-      appointmentPanel.value?.hydrateFromGoods(response.result);
+      (appointmentPanel.value as unknown as {
+        hydrateFromGoods?: (data: Record<string, unknown>) => void;
+      } | null)?.hydrateFromGoods?.(detail);
     }
   });
 
@@ -1429,19 +1639,23 @@ async function GET_GoodData(id, draftId) {
   GET_ShopGoodsLabel();
   GET_GoodsUnit();
 
-  if (props.firstData.category) {
-    const cateId = [];
+  const firstCategory = props.firstData.category as
+    | Array<{ name?: string; id?: string | number }>
+    | undefined;
+  if (firstCategory) {
+    const cateId: Array<string | number> = [];
     baseInfoForm.value.categoryName = [];
-    props.firstData.category.forEach((cate) => {
-      baseInfoForm.value.categoryName.push(cate.name);
-      cateId.push(cate.id);
+    firstCategory.forEach((cate) => {
+      baseInfoForm.value.categoryName.push(cate.name ?? "");
+      cateId.push(cate.id ?? "");
     });
-    categoryId.value = cateId[2];
+    categoryId.value = String(cateId[2] ?? "");
 
     baseInfoForm.value.categoryPath = cateId.toString();
   }
-  props.firstData.goodsType &&
-    (baseInfoForm.value.goodsType = props.firstData.goodsType);
+  if (props.firstData.goodsType) {
+    baseInfoForm.value.goodsType = String(props.firstData.goodsType);
+  }
 
   /** 查询商品参数 */
   GET_GoodsParams();
@@ -1468,61 +1682,64 @@ function syncIntroFromEditors() {
   }
 }
 // 渲染sku数据
-function renderGoodsDetailSku(skuList) {
-  let skus = [];
-  let skusInfo = [];
+function renderGoodsDetailSku(skuList: Record<string, unknown>[]): void {
+  const skus: SkuRow[] = [];
+  let skusInfo: SkuSpec[] = [];
   skuList.map((e) => {
-    let sku = {
-      id: e.id,
-      sn: e.sn,
-      price: e.price,
-      // cost: e.cost,
-      quantity: e.quantity,
-      // alertQuantity: e.alertQuantity,
-      weight: e.weight,
+    const sku: SkuRow = {
+      id: e.id as string | number | undefined,
+      sn: e.sn as string | undefined,
+      price: e.price as number | string | undefined,
+      quantity: e.quantity as number | string | undefined,
+      weight: e.weight as number | string | undefined,
     };
-    if (e.goodsGalleryList && e.goodsGalleryList.length >= 1) {
+    const gallery = e.goodsGalleryList as string[] | undefined;
+    if (gallery && gallery.length >= 1) {
       openImage.value = true
     } else {
       openImage.value = false
     }
-    e.specList.forEach((u) => {
-      if (u.specName === "images") {
-        sku.images = u.specImage;
+    const specList = (e.specList ?? []) as Array<{
+      specName?: string;
+      specNameId?: string | number;
+      specValue?: string;
+      specValueId?: string | number;
+      specImage?: string;
+    }>;
+    specList.forEach((u) => {
+      const specName = u.specName ?? "";
+      if (specName === "images") {
+        sku.images = u.specImage ? [u.specImage] : [];
       } else {
-        sku[u.specName] = u.specValue;
-        if (
-          !skusInfo.some((s) => s.name === u.specName) &&
-          !ignoreColumn.includes(u.specName)
-        ) {
+        sku[specName] = u.specValue;
+        if (!skusInfo.some((s) => s.name === specName) && !ignoreColumn.includes(specName)) {
           skusInfo.push({
-            name: u.specName,
+            name: specName,
             spec_id: u.specNameId,
             spec_values: [
               {
                 id: u.specValueId,
-                name: u.specName,
+                name: specName,
                 value: u.specValue || "",
-                images: e.goodsGalleryList || []
+                images: gallery ?? [],
               },
             ],
-          });
+          } as SkuSpec);
         } else {
           skusInfo = skusInfo.map((sk) => {
-            if (
-              !sk.spec_values.some((s) => s.value === u.specValue) &&
-              sk.name === u.specName
-            ) {
-              sk.spec_values.push({
+            const values = (sk.spec_values ?? []) as SpecValue[];
+            if (!values.some((s) => s.value === u.specValue) && sk.name === specName) {
+              values.push({
                 id: u.specValueId,
-                name: u.specName,
+                name: specName,
                 value: u.specValue || "",
-                images: e.goodsGalleryList || []
+                images: gallery ?? [],
               });
             }
-            if (!sk.spec_id && u.specName === "specId") {
+            if (!sk.spec_id && specName === "specId") {
               sk.spec_id = u.specValue;
             }
+            sk.spec_values = values;
             return sk;
           });
         }
@@ -1541,15 +1758,16 @@ function renderGoodsDetailSku(skuList) {
     skuTableData.value = [];
     skuTableColumn.value = [];
     if (skuList && skuList.length > 0) {
-      const first = skuList[0];
+      const first = skuList[0] as Record<string, unknown>;
+      const firstImages = (first.goodsGalleryList ?? []) as string[];
       singleSku.value = {
-        id: first.id || "",
-        sn: first.sn || generateSkuCode(),
-        price: first.price !== undefined && first.price !== null ? first.price : "",
-        cost: first.cost !== undefined && first.cost !== null ? first.cost : 1,
-        quantity: first.quantity !== undefined && first.quantity !== null ? first.quantity : "",
-        weight: first.weight !== undefined && first.weight !== null ? first.weight : "",
-        images: (first.goodsGalleryList && first.goodsGalleryList.length > 0) ? first.goodsGalleryList : []
+        id: (first.id ?? "") as string | number,
+        sn: (first.sn as string | undefined) || generateSkuCode(),
+        price: (first.price ?? "") as number | string,
+        cost: (first.cost ?? 1) as number | string,
+        quantity: (first.quantity ?? "") as number | string,
+        weight: (first.weight ?? "") as number | string,
+        images: firstImages.length > 0 ? firstImages : [],
       };
     }
   }
@@ -1565,16 +1783,15 @@ function promiseIntroEditor() {
 }
 
 /** 根据当前分类id查询商品应包含的参数 */
-function GET_GoodsParams() {
+function GET_GoodsParams(): void {
   goodsParams.value = [];
   params_panel.value = [];
-  API_GOODS.getCategoryParamsListDataSeller(categoryId.value).then(
+  API_GOODS.getCategoryParamsListDataSeller(categoryId.value, {}).then(
     (response) => {
-      const list = Array.isArray(response)
-        ? response
-        : Array.isArray(response?.result)
-          ? response.result
-          : [];
+      const raw = response as unknown;
+      const list = (Array.isArray(raw)
+        ? raw
+        : (((raw as { result?: unknown })?.result as unknown[] | undefined) ?? [])) as GoodsParamGroup[];
       if (!list.length) {
         return;
       }
@@ -1583,19 +1800,20 @@ function GET_GoodsParams() {
         baseInfoForm.value.goodsParamsDTOList = [];
       }
 
-      const mergedSelected = new Map();
-      const selectedList = [];
+      const mergedSelected = new Map<string, GoodsParamGroup>();
+      const selectedList: GoodsParamGroup[] = [];
       baseInfoForm.value.goodsParamsDTOList.forEach((item) => {
         if (!item) return;
-        if (Array.isArray(item.goodsParamsItemDTOList)) {
-          selectedList.push(...item.goodsParamsItemDTOList);
+        const children = item.goodsParamsItemDTOList;
+        if (Array.isArray(children)) {
+          selectedList.push(...children);
         } else if (item.paramId || item.paramName) {
           selectedList.push(item);
         }
       });
       selectedList.forEach((param) => {
         if (!param) return;
-        const key = param.paramId ? String(param.paramId) : param.paramName;
+        const key = param.paramId ? String(param.paramId) : String(param.paramName ?? "");
         if (!key) return;
         mergedSelected.set(key, param);
       });
@@ -1611,23 +1829,27 @@ function GET_GoodsParams() {
         };
       });
 
-      const findSelectedValue = (param) => {
+      const findSelectedValue = (param: GoodsParamGroup): string | number | undefined => {
         if (!param) return undefined;
         const byId = mergedSelected.get(String(param.id));
         if (byId) return byId.paramValue;
-        const byName = mergedSelected.get(param.paramName);
+        const byName = mergedSelected.get(String(param.paramName ?? ""));
         if (byName) return byName.paramValue;
         return undefined;
       };
 
-      const isGrouped = list[0] && Array.isArray(list[0].params);
-      const flatParams = isGrouped
-        ? list.reduce((acc, g) => {
-          if (g && Array.isArray(g.params)) {
-            acc.push(...g.params);
-          }
-          return acc;
-        }, [])
+      interface ParamGroupWithChildren extends GoodsParamGroup {
+        params?: GoodsParamGroup[];
+      }
+      const grouped = list as ParamGroupWithChildren[];
+      const isGrouped = Boolean(grouped[0] && Array.isArray(grouped[0].params));
+      const flatParams: GoodsParamGroup[] = isGrouped
+        ? grouped.reduce<GoodsParamGroup[]>((acc, group) => {
+            if (group && Array.isArray(group.params)) {
+              acc.push(...group.params);
+            }
+            return acc;
+          }, [])
         : list;
 
       goodsParams.value = flatParams
@@ -1651,9 +1873,7 @@ function GET_GoodsParams() {
 
       // 确保表单验证能正确初始化
       nextTick(() => {
-        if (baseInfoFormRef.value) {
-          baseInfoFormRef.value.clearValidate();
-        }
+        baseInfoFormRef.value?.clearValidate?.();
       });
     }
   );
@@ -1704,7 +1924,7 @@ function handleBatchApply() {
 }
 
 /** 切换多规格模式 */
-function handleMultiSpecChange(val) {
+function handleMultiSpecChange(val: boolean): void {
   if (val) {
     if (!skuInfo.value || skuInfo.value.length === 0) {
       skuInfo.value = [
@@ -1770,7 +1990,7 @@ function addSkuItem() {
 }
 
 /** 删除规格项 */
-function handleRemoveSpecItem($index, item) {
+function handleRemoveSpecItem($index: number, item: SkuSpec): void {
   if (skuInfo.value.length <= 1) {
     Message.warning("至少保留一个规格项！");
     return;
@@ -1781,7 +2001,7 @@ function handleRemoveSpecItem($index, item) {
 }
 
 /** 编辑规格项名称失焦检查 */
-function handleSpecNameChange(item, $index) {
+function handleSpecNameChange(item: SkuSpec, $index: number): void {
   const trimmed = (item.name || "").trim();
   if (!trimmed) {
     item.name = `规格${$index + 1}`;
@@ -1798,7 +2018,7 @@ function handleSpecNameChange(item, $index) {
 }
 
 /** 添加当前规格项的规格值 */
-function handleAddSpecValue($index, item) {
+function handleAddSpecValue($index: number, item: SkuSpec): void {
   const val = (newSkuValues.value[$index] || "").trim();
   if (!val) {
     Message.warning("请输入规格值");
@@ -1823,7 +2043,7 @@ function handleAddSpecValue($index, item) {
 }
 
 /** 移除当前规格值 */
-function handleRemoveSpecValue(item, vIndex) {
+function handleRemoveSpecValue(item: SkuSpec, vIndex: number): void {
   item.spec_values.splice(vIndex, 1);
   renderTableData(skuTableData.value);
 }
@@ -1839,13 +2059,13 @@ function handleRemoveSpecValue(item, vIndex) {
 /**
  * 渲染table所需要的column 和 data
  */
-function renderTableData(skus) {
+function renderTableData(skus: SkuRow[]): void {
   skuTableColumn.value = [];
-  let pushData = [];
+  const pushData: SkuColumn[] = [];
   // 渲染头部
-  skuInfo.value.forEach((sku) => {
+  skuInfo.value.forEach((spec) => {
     // 列名称
-    let columnName = sku.name;
+    const columnName = String(spec.name ?? "");
     pushData.push({
       title: columnName,
       key: columnName,
@@ -1894,21 +2114,23 @@ function renderTableData(skus) {
 
     // 如果还没有添加任何规格值，渲染一行平滑的占位行，避免出现空数据提示框
     if (newCombinations.length === 0) {
-      const prevRow = (Array.isArray(skus) && skus[0]) || {};
-      const placeholderRow = {
+      const prevRow: Record<string, unknown> = (Array.isArray(skus) && skus[0]) || {};
+      const placeholderRow: SkuRow = {
         _isPlaceholder: true,
         id: "",
         sn: "",
-        price: prevRow.price || singleSku.value.price || "",
-        weight: prevRow.weight || singleSku.value.weight || "",
-        quantity: (prevRow.quantity !== undefined && prevRow.quantity !== "")
-          ? prevRow.quantity
-          : (singleSku.value.quantity !== undefined && singleSku.value.quantity !== "" ? singleSku.value.quantity : defaultSkuQuantity()),
-        cost: prevRow.cost || singleSku.value.cost || "",
+        price: (prevRow.price as number | string) || singleSku.value.price || "",
+        weight: (prevRow.weight as number | string) || singleSku.value.weight || "",
+        quantity: (prevRow.quantity !== undefined && prevRow.quantity !== ""
+          ? (prevRow.quantity as number | string)
+          : singleSku.value.quantity !== undefined && singleSku.value.quantity !== ""
+            ? singleSku.value.quantity
+            : defaultSkuQuantity()) as number | string,
+        cost: (prevRow.cost as number | string) || singleSku.value.cost || "",
         images: baseInfoForm.value.goodsGalleryFiles || []
       };
-      skuInfo.value.forEach(info => {
-        placeholderRow[info.name] = "-";
+      skuInfo.value.forEach((info) => {
+        placeholderRow[String(info.name ?? "")] = "-";
       });
       skuTableData.value = [placeholderRow];
       assignSkuTableIndex();
@@ -1928,8 +2150,9 @@ function renderTableData(skus) {
       const existingCombination = Array.isArray(skus) && skus.find(item => {
         if (!item || item._isPlaceholder) return false;
         // 检查所有规格项是否匹配
-        return skuInfo.value.every(info => {
-          return item[info.name] === combination[info.name];
+        return skuInfo.value.every((spec) => {
+          const key = String(spec.name ?? "");
+          return item[key] === combination[key];
         });
       });
 
@@ -1970,7 +2193,7 @@ function renderTableData(skus) {
  * @param {Array} skuInfo 规格信息
  * @returns {Array} 所有可能的规格组合
  */
-function generateSkuCombinations(skuInfo) {
+function generateSkuCombinations(skuInfo: SkuSpec[]): SkuRow[] {
   if (!skuInfo || skuInfo.length === 0) {
     return [];
   }
@@ -1992,19 +2215,19 @@ function generateSkuCombinations(skuInfo) {
   }
 
   // 递归生成所有组合
-  const generateCombinations = (index, current) => {
+  const generateCombinations = (index: number, current: SpecValue[]): SkuRow[] => {
     if (index === specValues.length) {
       // 基本属性
-      const combination = {
-        images: baseInfoForm.value.goodsGalleryFiles || []
+      const combination: SkuRow = {
+        images: baseInfoForm.value.goodsGalleryFiles ?? [],
       };
 
       // 添加规格属性
-      current.forEach(spec => {
-        combination[spec.name] = spec.value;
+      current.forEach((spec) => {
+        combination[String(spec.name ?? "")] = spec.value;
 
         // 如果是第一个规格项且有图片，使用其图片
-        if (spec.name === skuInfo[0].name) {
+        if (spec.name === String(skuInfo[0]?.name ?? "")) {
           combination.images = spec.images;
         }
       });
@@ -2012,7 +2235,7 @@ function generateSkuCombinations(skuInfo) {
       return [combination];
     }
 
-    const results = [];
+    const results: SkuRow[] = [];
     for (const value of specValues[index]) {
       results.push(...generateCombinations(index + 1, [...current, value]));
     }
@@ -2023,10 +2246,10 @@ function generateSkuCombinations(skuInfo) {
 }
 
 /** 数据改变之后 抛出数据 */
-function updateSkuTable(row, item, rowIndex) {
-  let index = rowIndex;
+function updateSkuTable(row: SkuRow, item: string, rowIndex: number): void {
+  let index: number | undefined = rowIndex;
   if (index === undefined || index === null) {
-    index = row._index;
+    index = row._index as number | undefined;
   }
   if (index === undefined || index === null) {
     index = skuTableData.value.indexOf(row);
@@ -2039,9 +2262,9 @@ function updateSkuTable(row, item, rowIndex) {
   /** 进行自定义校验 判断是否是数字（小数也能通过）重量 */
   if (item === "weight") {
     if (
-      !/^[+]{0,1}(\d+)$|^[+]{0,1}(\d+\.\d+)$/.test(row[item]) ||
-      parseInt(row[item]) < 0 ||
-      parseInt(row[item]) > 99999999
+      !/^[+]{0,1}(\d+)$|^[+]{0,1}(\d+\.\d+)$/.test(String(row[item] ?? "")) ||
+      parseInt(String(row[item] ?? "")) < 0 ||
+      parseInt(String(row[item] ?? "")) > 99999999
     ) {
       // 校验未通过 加入错误存储列表中
       validateError.value.push([index, item]);
@@ -2050,9 +2273,9 @@ function updateSkuTable(row, item, rowIndex) {
     }
   } else if (item === "quantity") {
     if (
-      !/^[0-9]\d*$/.test(row[item]) ||
-      parseInt(row[item]) < 0 ||
-      parseInt(row[item]) > 99999999
+      !/^[0-9]\d*$/.test(String(row[item] ?? "")) ||
+      parseInt(String(row[item] ?? "")) < 0 ||
+      parseInt(String(row[item] ?? "")) > 99999999
     ) {
       // 库存
       validateError.value.push([index, item]);
@@ -2067,21 +2290,24 @@ function updateSkuTable(row, item, rowIndex) {
   });
 }
 // 店内分类选择
-function selectTree(v) {
-  if (v.length > 0) {
+function selectTree(v: OptionItem | OptionItem[]): void {
+  const list = Array.isArray(v) ? v : [v];
+  if (list.length > 0) {
     // 转换null为""
-    for (let attr in v[0]) {
-      if (v[0][attr] == null) {
-        v[0][attr] = "";
+    const first = list[0] as Record<string, unknown>;
+    for (const attr in first) {
+      if (first[attr] == null) {
+        first[attr] = "";
       }
     }
   }
 }
 // 店内分类选中
-function changeSelect(v) {
+function changeSelect(v: OptionItem | OptionItem[]): void {
+  const list = Array.isArray(v) ? v : [v];
   let ids = "";
-  v.forEach(function (e) {
-    ids += e.id + ",";
+  list.forEach((item) => {
+    ids += String(item.id ?? "") + ",";
   });
   ids = ids.substring(0, ids.length - 1);
 
@@ -2112,7 +2338,7 @@ function save() {
 
   // 2. 检查分类下的必填商品参数是否均已填写
   let checkFlag = false;
-  let missingParams = [];
+  const missingParams: string[] = [];
   goodsParams.value.forEach((param) => {
     if (!param || !param.required) return;
     const check = baseInfoForm.value.goodsParamsDTOList.some((paramsItem) => {
@@ -2121,7 +2347,7 @@ function save() {
     });
     if (!check) {
       checkFlag = true;
-      missingParams.push(param.paramName);
+      missingParams.push(String(param.paramName ?? ""));
     }
   });
   if (checkFlag) {
@@ -2131,10 +2357,12 @@ function save() {
   }
 
   // 3. 执行 el-form 表单校验（在校验未通过时不开启 loading，直接引导用户修改）
-  baseInfoFormRef.value.validate(async (valid, fields) => {
+  const form = baseInfoFormRef.value;
+  if (!form) return;
+  form.validate(async (valid: boolean, fields?: Record<string, unknown>) => {
     try {
       if (!valid) {
-        jumpToTab(tabForInvalidFields(fields));
+        jumpToTab(tabForInvalidFields(fields ?? {}));
         Message.error("还有必填项未做处理，请检查表单");
         return;
       }
@@ -2160,7 +2388,7 @@ function save() {
         Message.error("请上传商品图片");
         return;
       }
-      const invalidGalleryFiles = (submit.goodsGalleryFiles || []).filter((url) =>
+      const invalidGalleryFiles = ((submit.goodsGalleryFiles as string[]) || []).filter((url: string) =>
         invalidGoodsGalleryFiles.value.includes(url)
       );
       if (invalidGalleryFiles.length > 0) {
@@ -2183,15 +2411,16 @@ function save() {
       if (isAppointmentGoods.value) {
         submit.templateId = 0;
         submit.salesModel = "RETAIL";
-        if (!appointmentPanel.value?.validateRules()) {
+        const panel = appointmentPanel.value;
+        if (!panel?.validateRules?.()) {
           jumpToTab("appointment");
           return;
         }
-        if (!appointmentPanel.value?.validateDivision()) {
+        if (!panel?.validateDivision?.()) {
           jumpToTab("appointment");
           return;
         }
-        Object.assign(submit, appointmentPanel.value.buildSubmitPayload());
+        Object.assign(submit, panel.buildSubmitPayload?.() ?? {});
       }
       let flag = false;
       let paramValue = "";
@@ -2237,21 +2466,30 @@ function save() {
           }
         }
 
-        const skuCopy = {
+        const skuCopy: SkuRow & {
+          slotCapacities?: Array<{
+            startTime: string;
+            endTime: string;
+            slotCapacity: number;
+          }>;
+        } = {
           cost: 1,
           price: Number(singleSku.value.price),
           quantity: resolveSubmitQuantity(singleSku.value),
           sn: singleSku.value.sn || "",
           weight: needsLogistics.value ? Number(singleSku.value.weight || 0) : 0,
-          images: (singleSku.value.images && singleSku.value.images.length > 0)
-            ? singleSku.value.images
-            : (submit.goodsGalleryFiles || []).slice(0, 1)
+          images:
+            singleSku.value.images && singleSku.value.images.length > 0
+              ? singleSku.value.images
+              : ((submit.goodsGalleryFiles as string[]) || []).slice(0, 1),
         };
         if (singleSku.value.id) {
           skuCopy.id = singleSku.value.id;
         }
         if (isAppointmentGoods.value && appointmentPanel.value) {
-          skuCopy.slotCapacities = appointmentPanel.value.buildSkuSlotCapacities(singleSku.value);
+          skuCopy.slotCapacities = appointmentPanel.value.buildSkuSlotCapacities?.(
+            singleSku.value as unknown as Record<string, unknown>,
+          );
         }
         submit.skuList.push(skuCopy);
       } else {
@@ -2264,7 +2502,7 @@ function save() {
         let skuInfoNames = skuInfo.value.map((n) => n.name);
         let containEmptyImage = false;
         skuTableData.value.map((sku) => {
-          let skuCopy = {
+          const skuCopy: SkuRow = {
             cost: 1,
             price: sku.price,
             quantity: resolveSubmitQuantity(sku),
@@ -2277,7 +2515,8 @@ function save() {
                 containEmptyImage = true;
                 return;
               }
-              if (item.value === sku[skuInfo.value[0].name]) {
+              const firstSpecName = String(skuInfo.value[0]?.name ?? "");
+              if (item.value === sku[firstSpecName]) {
                 skuCopy.images = item.images;
               }
             });
@@ -2291,11 +2530,14 @@ function save() {
           if (sku.id) {
             skuCopy.id = sku.id;
           }
-          for (let skuInfoName of skuInfoNames) {
-            skuCopy[skuInfoName] = sku[skuInfoName];
+          for (const skuInfoName of skuInfoNames) {
+            const key = String(skuInfoName ?? "");
+            skuCopy[key] = sku[key];
           }
           if (isAppointmentGoods.value && appointmentPanel.value) {
-            skuCopy.slotCapacities = appointmentPanel.value.buildSkuSlotCapacities(sku);
+            skuCopy.slotCapacities = appointmentPanel.value.buildSkuSlotCapacities?.(
+              sku as unknown as Record<string, unknown>,
+            );
           }
           submit.skuList.push(skuCopy);
         });
@@ -2326,9 +2568,9 @@ function save() {
       }
 
       // 取第一个 SKU 或者价格最低的 SKU 的值赋给商品（SPU）价格
-      const validPrices = submit.skuList
-        .map((s) => Number(s.price))
-        .filter((p) => !isNaN(p) && p >= 0);
+      const validPrices = (submit.skuList as SkuRow[])
+        .map((item) => Number(item.price))
+        .filter((price) => !isNaN(price) && price >= 0);
       if (validPrices.length > 0) {
         submit.price = Math.min(...validPrices);
       } else if (submit.skuList[0] && submit.skuList[0].price !== undefined && !isNaN(Number(submit.skuList[0].price))) {
@@ -2339,9 +2581,7 @@ function save() {
       baseInfoForm.value.price = submit.price;
 
       if (submit.goodsGalleryFiles && submit.goodsGalleryFiles.length > 0) {
-        submit.goodsGalleryList = submit.goodsGalleryFiles.map(
-          (i) => i
-        );
+        submit.goodsGalleryList = (submit.goodsGalleryFiles as string[]).map((item) => item);
       }
       /** 参数校验 **/
       /* Object.keys(submit.goodsParamsList).forEach((item) => {
@@ -2390,7 +2630,12 @@ function save() {
             if (scheduledUpper && res.result) {
               await scheduleUpper(res.result, scheduledUpperTime);
             }
-            proxy.$parent.activestep = 2;
+            const parent = proxy?.$parent as
+              | { activestep?: { value: number } }
+              | undefined;
+            if (parent?.activestep) {
+              parent.activestep.value = 2;
+            }
             window.scrollTo(0, 0);
           }
         }
@@ -2408,13 +2653,13 @@ function save() {
     }
   });
 }
-function disabledPastDate(date) {
+function disabledPastDate(date?: Date): boolean {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
-  return date.getTime() < today.getTime();
+  return Boolean(date) && (date?.getTime() ?? 0) < today.getTime();
 }
 // 设置定时上架；失败时给出明确提示（商品已保存，仅定时未生效），不阻断保存流程
-async function scheduleUpper(id, time) {
+async function scheduleUpper(id?: string | number, time?: string): Promise<void> {
   try {
     await API_GOODS.scheduleGoodsMarket({
       goodsIds: [id],
@@ -2426,11 +2671,11 @@ async function scheduleUpper(id, time) {
     Message.warning("商品已保存，但定时上架设置失败，请在商品编辑页重新设置");
   }
 }
-function GET_ShipTemplate(type) {
+function GET_ShipTemplate(type?: string): void {
   // 获取物流模板
   API_Shop.getShipTemplate().then((res) => {
     if (res.success) {
-      logisticsTemplate.value = res.result;
+      logisticsTemplate.value = (res.result ?? []) as unknown as LogisticsTemplate[];
     }
     if (type === 'localRefresh' && res.success) {
       Message.success("刷新成功");
@@ -2441,17 +2686,17 @@ function GET_ShipTemplate(type) {
 }
 
 /** 生成SPU编码：P + yyyyMMddHHmmss + 2位随机数（与后端 GoodsCodeGenerator 规则一致） */
-function generateSpuCode() {
+function generateSpuCode(): string {
   const d = new Date();
-  const p = (n) => String(n).padStart(2, "0");
+  const p = (n: number) => String(n).padStart(2, "0");
   const ts = `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
   return "P" + ts + p(Math.floor(Math.random() * 100));
 }
 
 /** 生成SKU编码：S + yyyyMMddHHmmss + 4位随机数（与后端 GoodsCodeGenerator 规则一致） */
-function generateSkuCode() {
+function generateSkuCode(): string {
   const d = new Date();
-  const p = (n) => String(n).padStart(2, "0");
+  const p = (n: number) => String(n).padStart(2, "0");
   const ts = `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
   return "S" + ts + String(Math.floor(Math.random() * 10000)).padStart(4, "0");
 }
@@ -2463,21 +2708,28 @@ onMounted(() => {
   GET_ShipTemplate()
   if (route.query.id || route.query.draftId) {
     // 编辑商品、模板
-    GET_GoodData(route.query.id, route.query.draftId);
+    GET_GoodData(
+      route.query.id as string | undefined,
+      route.query.draftId as string | undefined,
+    );
   } else if (route.query.copyId) {
     // 复制商品
-    GET_GoodData(route.query.copyId);
+    GET_GoodData(route.query.copyId as string);
   } else if (props.firstData.tempId) {
     // 选择模板
     GET_GoodData("", props.firstData.tempId);
   } else {
     // 新增商品
-    const cateId = [];
-    (props.firstData.category || []).forEach((cate) => {
-      baseInfoForm.value.categoryName.push(cate.name);
-      cateId.push(cate.id);
+    const cateId: Array<string | number> = [];
+    const categories = (props.firstData.category ?? []) as Array<{
+      name?: string;
+      id?: string | number;
+    }>;
+    categories.forEach((cate) => {
+      baseInfoForm.value.categoryName.push(cate.name ?? "");
+      cateId.push(cate.id ?? "");
     });
-    categoryId.value = cateId[2];
+    categoryId.value = String(cateId[2] ?? "");
     baseInfoForm.value.categoryPath = cateId.toString();
     baseInfoForm.value.goodsType = props.firstData.goodsType;
     // 进入发布页即生成SPU编码，随表单提交
