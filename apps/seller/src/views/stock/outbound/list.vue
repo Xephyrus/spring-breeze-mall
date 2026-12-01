@@ -131,8 +131,8 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { computed, onMounted, reactive, ref } from "vue";
+import type { TabsPaneContext } from "element-plus";
 import { useTable } from "@/utils/use-table";
 import { Message, Modal } from "@/utils/message";
 import { customRouterPush } from "@/utils/filters";
@@ -145,11 +145,30 @@ import {
 
 defineOptions({ name: "StockOutboundList" });
 
+/** 出库单列表行（字段由后端契约决定，这里只收敛页面用到的） */
+interface OutboundRow {
+  id?: string | number;
+  outboundSn?: string;
+  totalQuantity?: number;
+  status?: string;
+  createTime?: string;
+  [key: string]: unknown;
+}
+
+/** 查询条件（与 useTable 的 form 默认值一致） */
+interface OutboundQuery {
+  outboundSn: string;
+  status: string;
+  [key: string]: unknown;
+}
+
 const searchFormRef = ref(null);
-const dateRange = ref([]);
+const dateRange = ref<string[]>([]);
 const currentStatus = ref("ALL");
 
-const STATUS_MAP = {
+type TagType = "info" | "warning" | "success" | "danger";
+
+const STATUS_MAP: Record<string, { text: string; tag: TagType }> = {
   DRAFT: { text: "草稿", tag: "info" },
   AUDITING: { text: "待审核", tag: "warning" },
   COMPLETED: { text: "已完成", tag: "success" },
@@ -166,11 +185,13 @@ const statusTabs = computed(() => [
   { title: "已作废", value: "CANCELLED" },
 ]);
 
-function statusText(status) {
-  return STATUS_MAP[status]?.text || status || "-";
+function statusText(status?: string | null): string {
+  if (!status) return "-";
+  return STATUS_MAP[status]?.text || status;
 }
 
-function statusTagType(status) {
+function statusTagType(status?: string | null): TagType {
+  if (!status) return "info";
   return STATUS_MAP[status]?.tag || "info";
 }
 
@@ -182,11 +203,11 @@ const {
   getDataList,
   handleSearch: search,
   resetSearch: reset,
-} = useTable(getStockOutboundPage, {
+} = useTable<OutboundRow, OutboundQuery>(getStockOutboundPage, {
   form: { outboundSn: "", status: "" },
   immediate: false,
   beforeRequest: (p) => {
-    const params = { ...p };
+    const params: Record<string, unknown> = { ...p };
     if (params.status === "ALL") {
       delete params.status;
     }
@@ -214,13 +235,9 @@ function resetSearch() {
   reset();
 }
 
-function onStatusTabClick(tab) {
-  const name = tab.paneName;
-  if (name === "ALL") {
-    searchForm.status = "";
-  } else {
-    searchForm.status = name;
-  }
+function onStatusTabClick(tab: TabsPaneContext) {
+  const name = tab.paneName == null ? "" : String(tab.paneName);
+  searchForm.status = name === "ALL" ? "" : name;
   searchForm.pageNumber = 1;
   getDataList();
 }
@@ -229,26 +246,26 @@ function goCreate() {
   customRouterPush({ name: "stock-outbound-operation" });
 }
 
-function goEdit(row) {
+function goEdit(row: OutboundRow) {
   customRouterPush({
     name: "stock-outbound-operation",
     query: { id: row.id },
   });
 }
 
-function goDetail(row) {
+function goDetail(row: OutboundRow) {
   customRouterPush({
     name: "stock-outbound-operation",
     query: { id: row.id, readonly: 1 },
   });
 }
 
-function handleSubmit(row) {
+function handleSubmit(row: OutboundRow) {
   Modal.confirm({
     title: "提交审核",
     content: `确认提交出库单 [${row.outboundSn}] 进行审核？`,
     onOk: () => {
-      submitStockOutbound(row.id).then((res) => {
+      submitStockOutbound(row.id ?? "").then((res) => {
         if (res.success) {
           Message.success("提交审核成功");
           getDataList();
@@ -258,12 +275,12 @@ function handleSubmit(row) {
   });
 }
 
-function handleCancel(row) {
+function handleCancel(row: OutboundRow) {
   Modal.confirm({
     title: "作废出库单",
     content: `确认作废出库单 [${row.outboundSn}]？作废后不可恢复。`,
     onOk: () => {
-      cancelStockOutbound(row.id).then((res) => {
+      cancelStockOutbound(row.id ?? "").then((res) => {
         if (res.success) {
           Message.success("作废成功");
           getDataList();
@@ -276,8 +293,13 @@ function handleCancel(row) {
 // ========== 审核弹窗相关 ==========
 const auditDialogVisible = ref(false);
 const auditLoading = ref(false);
-const auditFormRef = ref(null);
-const currentOutbound = ref(null);
+/** Element Plus 表单实例（只用到 validate） */
+interface FormInstanceLike {
+  validate: (callback: (valid: boolean) => void) => void;
+}
+
+const auditFormRef = ref<FormInstanceLike | null>(null);
+const currentOutbound = ref<OutboundRow | null>(null);
 const auditForm = reactive({
   pass: true,
   auditRemark: "",
@@ -287,7 +309,7 @@ const auditRules = {
   pass: [{ required: true, message: "请选择审核结果", trigger: "change" }],
   auditRemark: [
     {
-      validator: (rule, value, callback) => {
+      validator: (_rule: unknown, value: string, callback: (error?: Error) => void) => {
         if (auditForm.pass === false && (!value || !value.trim())) {
           callback(new Error("驳回时必须填写审核意见"));
         } else {
@@ -299,7 +321,7 @@ const auditRules = {
   ],
 };
 
-function openAuditDialog(row) {
+function openAuditDialog(row: OutboundRow) {
   currentOutbound.value = row;
   auditForm.pass = true;
   auditForm.auditRemark = "";
@@ -307,11 +329,13 @@ function openAuditDialog(row) {
 }
 
 function confirmAudit() {
-  if (!auditFormRef.value) return;
-  auditFormRef.value.validate((valid) => {
+  const form = auditFormRef.value;
+  const target = currentOutbound.value;
+  if (!form || !target) return;
+  form.validate((valid: boolean) => {
     if (!valid) return;
     auditLoading.value = true;
-    auditStockOutbound(currentOutbound.value.id, {
+    auditStockOutbound(target.id ?? "", {
       pass: auditForm.pass,
       auditRemark: auditForm.auditRemark,
     })

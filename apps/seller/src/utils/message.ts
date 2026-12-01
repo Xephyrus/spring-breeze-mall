@@ -7,6 +7,8 @@ type MessageContent = string | { content?: string } | null | undefined;
 /** 兼容 view-design 的 Message 弹窗选项 */
 export interface NoticeOptions {
   type?: "success" | "info" | "warning" | "error";
+  /** Modal.confirm 期间显示按钮 loading（Element Plus 支持） */
+  loading?: boolean;
   content?: string;
   desc?: string;
   title?: string;

@@ -223,8 +223,8 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { onMounted, ref } from "vue";
+import type { TabPaneName } from "element-plus";
 import { useTable } from "@/utils/use-table";
 import {
   getDistributionGoods,
@@ -245,7 +245,7 @@ const editVisible = ref(false);
 const editLoading = ref(false);
 const submitLoading = ref(false);
 const currentAuthStatus = ref('ALL');
-const shopCategoryList = ref([]);
+const shopCategoryList = ref<ShopCategoryOption[]>([]);
 const shopCategoryProps = {
   value: 'value',
   label: 'label',
@@ -253,28 +253,71 @@ const shopCategoryProps = {
   checkStrictly: true,
   emitPath: false,
 };
-const selectedGoodsList = ref([]);
-const editForm = ref({
-  id: '',
-  goodsName: '',
-  commission: '',
+/** 分销商品行 */
+interface DistributionGoodsRow {
+  id?: string | number;
+  goodsName?: string;
+  price?: number | string;
+  commission?: number | string;
+  commissionError?: boolean;
+  goodsType?: string;
+  authStatus?: string;
+  specs?: string;
+  thumbnail?: string;
+  storeCategoryPath?: string;
+  [key: string]: unknown;
+}
+
+/** 待提交的已选商品 */
+interface SelectedGoods {
+  skuId?: string | number;
+  goodsId?: string | number;
+  thumbnail?: string;
+  goodsName?: string;
+  specs?: string;
+  price?: number | string;
+  commission: number | string;
+  commissionError: boolean;
+}
+
+/** 店铺分类选项 */
+interface ShopCategoryOption {
+  value?: string | number;
+  label?: string;
+  children?: ShopCategoryOption[];
+}
+
+const selectedGoodsList = ref<SelectedGoods[]>([]);
+const editForm = ref<{
+  id: string | number;
+  goodsName?: string;
+  commission: string;
+  commissionError: boolean;
+}>({
+  id: "",
+  goodsName: "",
+  commission: "",
   commissionError: false,
 });
 const commissionPattern = /^[1-9]\d{0,3}(\.\d{1,2})?$/;
 
-const { loading, data, total, searchForm, getDataList, handleSearch } = useTable(
-  getDistributionGoods,
-  {
-    pageSize: 20,
-    sort: "createTime",
-    order: "desc",
-    form: { goodsName: "", storeCategoryPath: "", goodsType: "", authStatus: "" },
-  }
-);
+const { loading, data, total, searchForm, getDataList, handleSearch } = useTable<
+  DistributionGoodsRow,
+  { goodsName: string; storeCategoryPath: string; goodsType: string; authStatus: string }
+>(getDistributionGoods, {
+  pageSize: 20,
+  sort: "createTime",
+  order: "desc",
+  form: { goodsName: "", storeCategoryPath: "", goodsType: "", authStatus: "" },
+});
 
 // searchFormRef：模板 ref 改名避免与顶层变量互相覆盖
 const searchFormRef = ref(null);
-const liliDialogRef = ref(null);
+/** 选商品弹窗（liliDialog 组件实例，只用到 goodsData/open） */
+const liliDialogRef = ref<{
+  goodsData: unknown[];
+  open: (type: string) => void;
+} | null>(null);
 const editFormRef = ref(null);
 
 onMounted(() => {
@@ -296,49 +339,51 @@ function loadFilterOptions() {
     .catch(() => {});
 }
 
-function formatShopCategory(list) {
-  return (list || []).map((item) => ({
-    value: item.id,
-    label: item.labelName,
+function formatShopCategory(list: unknown): ShopCategoryOption[] {
+  return ((Array.isArray(list) ? list : []) as Array<Record<string, unknown>>).map((item) => ({
+    value: item.id as string | number | undefined,
+    label: item.labelName as string | undefined,
     children:
-      item.children && item.children.length
-        ? formatShopCategory(item.children)
+      Array.isArray(item.children) && item.children.length
+        ? formatShopCategory(item.children as unknown[])
         : undefined,
   }));
 }
 
-function goodsTypeText(value) {
+function goodsTypeText(value?: string): string {
   if (value === "PHYSICAL_GOODS") return "实物商品";
   if (value === "VIRTUAL_GOODS") return "虚拟商品";
   if (value === "E_COUPON") return "电子卡券";
   return "-";
 }
 
-function authStatusText(value) {
+function authStatusText(value?: string): string {
   if (value === "TOBEAUDITED") return "待审核";
   if (value === "REFUSE") return "审核未通过";
   return "已审核";
 }
 
-function onAuthStatusChange(name) {
-  searchForm.authStatus = name === "ALL" ? "" : name;
+function onAuthStatusChange(name: TabPaneName): void {
+  searchForm.authStatus = name === "ALL" ? "" : String(name);
   handleSearch();
 }
 
-function add() {
-  liliDialogRef.value.goodsData = [];
-  liliDialogRef.value.open("goods");
+function add(): void {
+  const dialog = liliDialogRef.value;
+  if (!dialog) return;
+  dialog.goodsData = [];
+  dialog.open("goods");
 }
 
-function selectedGoodsData(selected) {
+function selectedGoodsData(selected: Array<Record<string, unknown>>): void {
   if (!selected?.length) return;
   selectedGoodsList.value = selected.map((item) => ({
-    skuId: item.id,
-    goodsId: item.goodsId,
-    thumbnail: item.thumbnail,
-    goodsName: item.goodsName,
-    specs: item.simpleSpecs || "-",
-    price: item.price,
+    skuId: item.id as string | number | undefined,
+    goodsId: item.goodsId as string | number | undefined,
+    thumbnail: item.thumbnail as string | undefined,
+    goodsName: item.goodsName as string | undefined,
+    specs: (item.simpleSpecs as string | undefined) || "-",
+    price: item.price as number | string | undefined,
     commission: "1",
     commissionError: false,
   }));
@@ -346,7 +391,7 @@ function selectedGoodsData(selected) {
   modalTitle.value = `添加分销商品（已选${selectedGoodsList.value.length}项）`;
 }
 
-function validateRowCommission(row) {
+function validateRowCommission(row: Partial<SelectedGoods>, _index?: number): boolean {
   const valid = commissionPattern.test(String(row.commission || "").trim());
   row.commissionError = !valid;
   return valid;
@@ -362,7 +407,7 @@ function validateAllCommission() {
   return valid;
 }
 
-function removeSelectedGoods(index) {
+function removeSelectedGoods(index: number): void {
   selectedGoodsList.value.splice(index, 1);
   if (!selectedGoodsList.value.length) {
     modalVisible.value = false;
@@ -378,14 +423,17 @@ function handleSubmit() {
     return;
   }
   submitLoading.value = true;
-  const items = selectedGoodsList.value.map((item) => ({
-    skuId: item.skuId,
-    commission: Number(item.commission),
-  }));
-  distributionGoodsBatchCheck(items)
+  const items = selectedGoodsList.value
+    .filter((item): item is SelectedGoods & { skuId: string | number } => item.skuId != null)
+    .map((item) => ({
+      skuId: item.skuId,
+      commission: Number(item.commission),
+    }));
+  distributionGoodsBatchCheck(items as unknown as Record<string, unknown>)
     .then((res) => {
       if (res?.success || res?.message === "success") {
-        const addedCount = Array.isArray(res?.result) ? res.result.length : 0;
+        const result = res?.result as unknown;
+        const addedCount = Array.isArray(result) ? result.length : 0;
         if (addedCount > 0) {
           Message.success(`成功添加${addedCount}个分销商品`);
         } else {
@@ -405,13 +453,13 @@ function handleSubmit() {
 
 
 
-function remove(row) {
+function remove(row: DistributionGoodsRow): void {
   Modal.confirm({
     title: "确认删除",
     content: "您确认要删除此分销商品吗?",
     loading: true,
     onOk: () => {
-      distributionGoodsCancel(row.id).then((res) => {
+      distributionGoodsCancel(row.id ?? "").then((res) => {
         Modal.remove();
         if (res?.success) {
           Message.success("删除成功");
@@ -422,9 +470,9 @@ function remove(row) {
   });
 }
 
-function edit(row) {
+function edit(row: DistributionGoodsRow): void {
   editForm.value = {
-    id: row.id,
+    id: row.id ?? "",
     goodsName: row.goodsName,
     commission: row.commission != null ? String(row.commission) : "1",
     commissionError: false,

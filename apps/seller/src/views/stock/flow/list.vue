@@ -135,7 +135,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { computed, ref } from "vue";
 import { useTable } from "@/utils/use-table";
 import { formatGoodsSpecs } from "@/utils/goods-specs";
@@ -156,7 +155,7 @@ const flowTypeOptions = [
   { label: "手工调整", value: "MANUAL_ADJUST" },
 ];
 
-function buildSearchParams(params) {
+function buildSearchParams(params: Record<string, unknown>): Record<string, unknown> {
   const p = { ...params };
   if (dateRange.value && dateRange.value.length === 2) {
     p.startDate = dateRange.value[0];
@@ -197,9 +196,9 @@ const directionTab = computed({
 });
 
 /** 按后端库存流水枚举展示业务来源，出入库方向由独立字段表示。 */
-function flowTypeText(type) {
+function flowTypeText(type?: string | number): string {
   const item = flowTypeOptions.find((it) => it.value === type);
-  return item ? item.label : type || "-";
+  return item ? item.label : type == null ? "-" : String(type);
 }
 
 function handleSearch() {

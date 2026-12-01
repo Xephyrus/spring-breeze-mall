@@ -129,8 +129,8 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { ref, watch } from "vue";
+import type { TabPaneName } from "element-plus";
 import { useTable } from "@/utils/use-table";
 import { useRoute } from "vue-router";
 import { getDistributionOrder } from "@/api/distribution";
@@ -145,7 +145,9 @@ const route = useRoute();
 
 const timeRange = ref([]);
 const activeStatus = ref("");
-const distributionId = ref(route.query.id);
+const distributionId = ref<string | undefined>(
+  typeof route.query.id === "string" ? route.query.id : undefined,
+);
 const { loading, data, total, searchForm, getDataList, handleSearch } = useTable(
   getDistributionOrder,
   {
@@ -169,8 +171,8 @@ const { loading, data, total, searchForm, getDataList, handleSearch } = useTable
   }
 );
 
-function handleStatusChange(status) {
-  searchForm.distributionOrderStatus = status;
+function handleStatusChange(status?: TabPaneName): void {
+  searchForm.distributionOrderStatus = status == null ? "" : String(status);
   handleSearch();
 }
 
@@ -181,7 +183,9 @@ const table = ref(null);
 watch(
   () => route.query,
   (e) => {
-    distributionId.value = e.id ? e.id : undefined;
+    const raw = Array.isArray(e.id) ? e.id[0] : e.id;
+    const queryId = raw == null ? undefined : String(raw);
+    distributionId.value = queryId;
     getDataList();
   }
 );
@@ -192,7 +196,7 @@ watch(
 
 
 
-function filterStatus(status) {
+function filterStatus(status?: string): string {
   const arr = [
     { status: "NO_COMPLETED", title: "未完成" },
     { status: "COMPLETE", title: "完成" },
@@ -206,11 +210,11 @@ function filterStatus(status) {
   return "未完成";
 }
 
-function filterStatusTagType(status) {
+function filterStatusTagType(status?: string): "primary" | "success" | "warning" | "info" | "danger" {
   const arr = [
-    { status: "NO_COMPLETED", type: "warning" },
-    { status: "COMPLETE", type: "success" },
-    { status: "REFUND", type: "danger" },
+    { status: "NO_COMPLETED", type: "warning" as const },
+    { status: "COMPLETE", type: "success" as const },
+    { status: "REFUND", type: "danger" as const },
   ];
   for (let i = 0; i < arr.length; i++) {
     if (arr[i].status === status) {

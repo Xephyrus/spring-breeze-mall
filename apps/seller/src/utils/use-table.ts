@@ -16,9 +16,12 @@ export interface TablePageData<T> {
   total: number;
 }
 
-export interface UseTableOptions<T> {
-  /** 查询条件默认值（与分页/排序默认值合并） */
-  form?: Record<string, unknown>;
+export interface UseTableOptions<
+  T,
+  F extends Record<string, unknown> = Record<string, unknown>,
+> {
+  /** 查询条件默认值（与分页/排序默认值合并）；字段类型会带到 searchForm 上 */
+  form?: F;
   /** 默认每页条数 */
   pageSize?: number;
   sort?: string;
@@ -28,16 +31,20 @@ export interface UseTableOptions<T> {
   /** 从响应中取 { records, total }；返回空表示请求失败（保持原数据） */
   resolve?: (res: unknown) => TablePageData<T> | null | undefined;
   /** 请求前加工参数（返回新对象，不影响 searchForm） */
-  beforeRequest?: (params: TableSearchForm) => Record<string, unknown>;
+  beforeRequest?: (params: TableSearchForm & F) => Record<string, unknown>;
   /** 查询成功且数据已更新后回调（仅最后一次请求触发） */
   onSuccess?: (res: unknown, parsed: TablePageData<T>) => void;
 }
 
-export interface UseTableReturn<T> {
+export interface UseTableReturn<
+  T,
+  F extends Record<string, unknown> = Record<string, unknown>,
+> {
   loading: Ref<boolean>;
   data: Ref<T[]>;
   total: Ref<number>;
-  searchForm: UnwrapNestedRefs<TableSearchForm>;
+  /** 分页字段 + 调用方传入的查询条件（字段类型由 form 默认值推导） */
+  searchForm: UnwrapNestedRefs<TableSearchForm & F>;
   getDataList: () => Promise<unknown>;
   handleSearch: () => Promise<unknown>;
   resetSearch: () => Promise<unknown>;
@@ -50,12 +57,15 @@ export interface UseTableReturn<T> {
  * 与 manager 的 `utils/use-table.ts` 语义一致（只采纳最后一次请求的结果，
  * 避免快速切页时旧响应覆盖新数据）。
  */
-export function useTable<T = Record<string, unknown>>(
+export function useTable<
+  T = Record<string, unknown>,
+  F extends Record<string, unknown> = Record<string, unknown>,
+>(
   fetcher: (params: Record<string, unknown>) => Promise<ResultMessage<unknown>> | Promise<unknown>,
-  options: UseTableOptions<T> = {}
-): UseTableReturn<T> {
+  options: UseTableOptions<T, F> = {},
+): UseTableReturn<T, F> {
   const {
-    form = {},
+    form = {} as F,
     pageSize = 10,
     sort,
     order,
@@ -70,13 +80,13 @@ export function useTable<T = Record<string, unknown>>(
   const total = ref(0);
 
   const initialForm = { ...form };
-  const searchForm = reactive<TableSearchForm>({
+  const searchForm = reactive<TableSearchForm & F>({
     pageNumber: 1,
     pageSize,
     ...(sort ? { sort } : {}),
     ...(order ? { order } : {}),
     ...form,
-  });
+  } as TableSearchForm & F);
 
   // 只采纳最后一次请求的结果
   let requestId = 0;
@@ -85,7 +95,7 @@ export function useTable<T = Record<string, unknown>>(
     const current = ++requestId;
     loading.value = true;
     const params: Record<string, unknown> = beforeRequest
-      ? beforeRequest({ ...searchForm })
+      ? beforeRequest({ ...searchForm } as TableSearchForm & F)
       : { ...searchForm };
     return Promise.resolve(fetcher(params))
       .then((res) => {
