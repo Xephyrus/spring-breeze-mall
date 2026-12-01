@@ -5,16 +5,19 @@
 import { ElLoading } from "element-plus";
 import type { LooseArray, LooseValue } from "./loose";
 
+/** `data-*` / `aria-*` 允许的取值（浏览器会把它们转成字符串） */
+type AttributeValue = string | number | boolean | null | undefined;
+
 declare module "@vue/runtime-dom" {
   interface HTMLAttributes {
-    [key: `data-${string}`]: LooseValue;
-    [key: `aria-${string}`]: LooseValue;
+    [key: `data-${string}`]: AttributeValue;
+    [key: `aria-${string}`]: AttributeValue;
     "aria-value"?: string | number;
     width?: string | number;
     height?: string | number;
   }
   interface SVGAttributes {
-    [key: `data-${string}`]: LooseValue;
+    [key: `data-${string}`]: AttributeValue;
   }
 }
 
@@ -36,7 +39,7 @@ declare module "vue" {
     title?: string;
     width?: string | number;
     height?: string | number;
-    modelValue?: LooseValue;
+    modelValue?: unknown;
     "onUpdate:modelValue"?: (...args: LooseArray) => void;
     onClick?: (...args: LooseArray) => any;
     onDblclick?: (...args: LooseArray) => any;
@@ -55,15 +58,12 @@ declare module "vue" {
     onSelectedGoods?: (...args: LooseArray) => any;
     "aria-label"?: string;
     "aria-value"?: string | number;
-    type?: LooseValue;
-    size?: LooseValue;
+    type?: string | number;
+    size?: string | number;
     disabled?: boolean;
     /** vuedraggable 透传 */
     animation?: number;
     ghostClass?: string;
-    group?: LooseValue;
-    sort?: LooseValue;
-    handle?: LooseValue;
     /** 自定义富文本编辑器 */
     openXss?: boolean;
     /** 页面装修 / 选图弹窗 */
