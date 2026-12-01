@@ -297,7 +297,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { ref, inject } from 'vue';
 import GoodsDialog from '@/views/lili-dialog/goods-dialog.vue';
 import { Plus, Delete, Link, Picture, Close, Top, Bottom } from '@element-plus/icons-vue';
@@ -316,9 +315,27 @@ const props = defineProps({
 
 const defaultThumb = 'https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_1.png';
 const showGoodsModal = ref(false);
-const tempSelectedGoods = ref([]);
+const tempSelectedGoods = ref<PanelRow[]>([]);
 
 // 注入来自 pc/index.vue 的全局选择器
+
+
+/** 可编辑列表行（各面板按需扩展字段） */
+interface PanelRow {
+  id?: string | number;
+  img?: string;
+  thumbnail?: string;
+  url?: string;
+  title?: string;
+  desc?: string;
+  tag?: string;
+  goodsId?: string | number;
+  skuId?: string | number;
+  goodsName?: string;
+  price?: string | number;
+  originalPrice?: string | number;
+  [key: string]: unknown;
+}
 
 /** 图片/视频选择器注入签名 */
 type ImagePickerFn = (callback: (url: string) => void, selected?: unknown) => void;
@@ -436,15 +453,16 @@ function handleAddPromo() {
   });
 }
 
-function movePromo(index, step) {
-  const target = index + step;
+function movePromo(index: string | number, step: number): void {
+  const from = Number(index);
+  const target = from + step;
   if (target < 0 || target >= props.options.promos.length) return;
-  const item = props.options.promos.splice(index, 1)[0];
+  const item = props.options.promos.splice(from, 1)[0];
   props.options.promos.splice(target, 0, item);
 }
 
 // 5. 选择活动入口链接
-function handleSelectPromoLink(p) {
+function handleSelectPromoLink(p: PanelRow): void {
   if (openLinkPicker) {
     openLinkPicker(({ url, title }) => {
       if (url) p.url = url;
@@ -466,31 +484,31 @@ function handleSelectPromoLink(p) {
 }
 
 // 6. 商品选择
-function handleOpenGoodsPicker() {
+function handleOpenGoodsPicker(): void {
   if (typeof openGoodsPicker === 'function') {
     openGoodsPicker((selectedGoods) => {
-      applySelectedGoods(selectedGoods);
-    }, props.options.goods || []);
+      applySelectedGoods(selectedGoods as PanelRow[]);
+    }, props.options.goods ?? []);
   } else {
     tempSelectedGoods.value = Array.isArray(props.options.goods) ? [...props.options.goods] : [];
     showGoodsModal.value = true;
   }
 }
 
-function confirmGoodsSelected() {
+function confirmGoodsSelected(): void {
   applySelectedGoods(tempSelectedGoods.value);
   showGoodsModal.value = false;
 }
 
-function applySelectedGoods(selectedGoods) {
+function applySelectedGoods(selectedGoods?: PanelRow[] | null): void {
   if (Array.isArray(selectedGoods)) {
-    props.options.goods = selectedGoods.map(g => ({
-      id: g.id || g.skuId || g.goodsId,
-      goodsId: g.goodsId,
-      goodsName: g.goodsName || g.name,
-      price: g.price,
-      originalPrice: g.originalPrice || g.price,
-      thumbnail: g.thumbnail || g.pic || defaultThumb
+    props.options.goods = selectedGoods.map((g): PanelRow => ({
+      id: (g.id ?? g.skuId ?? g.goodsId) as string | number | undefined,
+      goodsId: g.goodsId as string | number | undefined,
+      goodsName: String(g.goodsName ?? g.name ?? ""),
+      price: g.price as string | number | undefined,
+      originalPrice: (g.originalPrice ?? g.price) as string | number | undefined,
+      thumbnail: String(g.thumbnail ?? g.pic ?? defaultThumb),
     }));
   }
 }

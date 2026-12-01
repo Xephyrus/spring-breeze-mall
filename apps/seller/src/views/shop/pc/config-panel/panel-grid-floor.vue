@@ -227,7 +227,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { ref, computed, inject } from 'vue';
 import GoodsDialog from '@/views/lili-dialog/goods-dialog.vue';
 import { Plus, Delete, Link, Picture, Close } from '@element-plus/icons-vue';
@@ -246,9 +245,27 @@ const props = defineProps({
 
 const defaultThumb = 'https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_1.png';
 const showGoodsModal = ref(false);
-const tempSelectedGoods = ref([]);
+const tempSelectedGoods = ref<PanelRow[]>([]);
 
 // 注入来自 pc/index.vue 的全局选择器
+
+
+/** 可编辑列表行（各面板按需扩展字段） */
+interface PanelRow {
+  id?: string | number;
+  img?: string;
+  thumbnail?: string;
+  url?: string;
+  title?: string;
+  desc?: string;
+  tag?: string;
+  goodsId?: string | number;
+  skuId?: string | number;
+  goodsName?: string;
+  price?: string | number;
+  originalPrice?: string | number;
+  [key: string]: unknown;
+}
 
 /** 图片/视频选择器注入签名 */
 type ImagePickerFn = (callback: (url: string) => void, selected?: unknown) => void;
@@ -390,7 +407,7 @@ function handleSelectPosterLink() {
 }
 
 // 4. 更换单个商品图片
-function handleSelectGoodsThumb(g) {
+function handleSelectGoodsThumb(g: PanelRow): void {
   if (openImagePicker) {
     openImagePicker((url) => {
       if (url) g.thumbnail = url;
@@ -411,7 +428,7 @@ function handleSelectGoodsThumb(g) {
 }
 
 // 5. 配置商品专属链接
-function handleSelectGoodsLink(g) {
+function handleSelectGoodsLink(g: PanelRow): void {
   if (openLinkPicker) {
     openLinkPicker(({ url, title }) => {
       if (url) g.url = url;
@@ -432,32 +449,32 @@ function handleSelectGoodsLink(g) {
   }
 }
 
-function handleOpenGoodsPicker() {
+function handleOpenGoodsPicker(): void {
   if (typeof openGoodsPicker === 'function') {
     openGoodsPicker((selectedGoods) => {
-      applySelectedGoods(selectedGoods);
-    }, props.options.goods || []);
+      applySelectedGoods(selectedGoods as PanelRow[]);
+    }, props.options.goods ?? []);
   } else {
     tempSelectedGoods.value = Array.isArray(props.options.goods) ? [...props.options.goods] : [];
     showGoodsModal.value = true;
   }
 }
 
-function confirmGoodsSelected() {
+function confirmGoodsSelected(): void {
   applySelectedGoods(tempSelectedGoods.value);
   showGoodsModal.value = false;
 }
 
-function applySelectedGoods(selectedGoods) {
+function applySelectedGoods(selectedGoods?: PanelRow[] | null): void {
   if (Array.isArray(selectedGoods)) {
-    props.options.goods = selectedGoods.map(g => ({
-      id: g.id || g.skuId || g.goodsId,
-      goodsId: g.goodsId,
-      goodsName: g.goodsName || g.name,
-      price: g.price,
-      originalPrice: g.originalPrice || g.price,
-      thumbnail: g.thumbnail || g.pic || defaultThumb,
-      url: g.url || ''
+    props.options.goods = selectedGoods.map((g): PanelRow => ({
+      id: (g.id ?? g.skuId ?? g.goodsId) as string | number | undefined,
+      goodsId: g.goodsId as string | number | undefined,
+      goodsName: String(g.goodsName ?? g.name ?? ""),
+      price: g.price as string | number | undefined,
+      originalPrice: (g.originalPrice ?? g.price) as string | number | undefined,
+      thumbnail: String(g.thumbnail ?? g.pic ?? defaultThumb),
+      url: String(g.url ?? ""),
     }));
   }
 }
