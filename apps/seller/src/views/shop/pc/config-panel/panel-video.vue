@@ -164,7 +164,6 @@ const props = defineProps({
 
 // 注入来自 pc/index.vue 的全局选择器
 
-
 /** 图片/视频选择器注入签名 */
 type ImagePickerFn = (callback: (url: string) => void, selected?: unknown) => void;
 /** 链接选择器注入签名 */

@@ -226,7 +226,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { ref, inject } from 'vue';
 import { Plus, Delete, Link, Picture, Close, Top, Bottom, Aim } from '@element-plus/icons-vue';
 import { ElMessageBox, ElMessage } from 'element-plus';
@@ -244,6 +243,23 @@ const props = defineProps({
 });
 
 // 注入来自 pc/index.vue 的全局选择器
+
+/** 热区行 */
+interface HotzoneRow {
+  title?: string;
+  url?: string;
+  link?: string;
+  type?: string;
+  left?: number;
+  top?: number;
+  width?: number;
+  height?: number;
+  leftPer?: number;
+  topPer?: number;
+  widthPer?: number;
+  heightPer?: number;
+  [key: string]: unknown;
+}
 
 /** 图片/视频选择器注入签名 */
 type ImagePickerFn = (callback: (url: string) => void, selected?: unknown) => void;
@@ -278,7 +294,7 @@ function handleSelectImage() {
 }
 
 // 2. 选择热区跳转链接
-function handleSelectLink(zone) {
+function handleSelectLink(zone: HotzoneRow): void {
   if (openLinkPicker) {
     openLinkPicker(({ url, title, raw }) => {
       if (url) zone.url = url;
@@ -302,17 +318,18 @@ function handleSelectLink(zone) {
 }
 
 // 3. 上移/下移热区
-function moveZone(index, direction) {
-  const newIdx = index + direction;
+function moveZone(index: string | number, direction: number): void {
+  const from = Number(index);
+  const newIdx = from + direction;
   if (!Array.isArray(props.options.zones)) return;
   if (newIdx < 0 || newIdx >= props.options.zones.length) return;
-  const temp = props.options.zones[index];
-  props.options.zones[index] = props.options.zones[newIdx];
+  const temp = props.options.zones[from];
+  props.options.zones[from] = props.options.zones[newIdx];
   props.options.zones[newIdx] = temp;
 }
 
 // 4. 添加热区
-function handleAddZone() {
+function handleAddZone(): void {
   if (!Array.isArray(props.options.zones)) props.options.zones = [];
   const count = props.options.zones.length;
   props.options.zones.push({
@@ -325,16 +342,21 @@ function handleAddZone() {
   });
 }
 
-const hotzoneDialogRef = ref(null);
+/** 热区绘制弹窗实例 */
+interface HotzoneDialogInstance {
+  open: (payload: { img: string; zoneInfo: HotzoneRow[] }) => void;
+}
+
+const hotzoneDialogRef = ref<HotzoneDialogInstance | null>(null);
 
 // 绘制热区弹窗打开
-function handleOpenHotzone() {
+function handleOpenHotzone(): void {
   const imgUrl = props.options.imageUrl || '';
   if (!imgUrl) {
     ElMessage.warning('请先输入或选择热区底图');
     return;
   }
-  const zoneInfo = (props.options.zones || []).map((z, idx) => {
+  const zoneInfo = ((props.options.zones ?? []) as HotzoneRow[]).map((z, idx) => {
     const leftPer = z.leftPer !== undefined ? z.leftPer : (Number(z.left) || 0) / 100;
     const topPer = z.topPer !== undefined ? z.topPer : (Number(z.top) || 0) / 100;
     const widthPer = z.widthPer !== undefined ? z.widthPer : (Number(z.width) || 20) / 100;
@@ -362,7 +384,7 @@ function handleOpenHotzone() {
 }
 
 // 热区绘制器变更回调
-function handleChangeZone(zoneList) {
+function handleChangeZone(zoneList?: HotzoneRow[] | null): void {
   if (!Array.isArray(zoneList)) return;
   props.options.zones = zoneList.map((z, idx) => {
     const leftVal = z.leftPer !== undefined ? z.leftPer * 100 : (z.left !== undefined ? z.left : 0);

@@ -89,7 +89,7 @@
 
       <div class="goods-grid-preview" v-if="options.goods?.length">
         <div v-for="(g, idx) in options.goods" :key="g.id || idx" class="grid-item-row">
-          <span class="idx-badge">{{ idx + 1 }}</span>
+          <span class="idx-badge">{{ Number(idx) + 1 }}</span>
           <div class="thumb-wrap-mini" @click="handleSelectGoodsThumb(g)" title="点击更换商品图片">
             <img :src="g.thumbnail || defaultThumb" class="g-thumb" alt="" />
             <div class="thumb-tip">换图</div>
@@ -183,7 +183,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { Delete, Link, Top, Bottom, Close } from '@element-plus/icons-vue';
 import { ref, inject } from 'vue';
 import { ElMessageBox } from 'element-plus';
@@ -204,6 +203,24 @@ const defaultThumb = 'https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goo
 
 // 注入来自 pc/index.vue 的全局选择器
 
+/** 可编辑列表行（各面板按需扩展字段） */
+interface PanelRow {
+  id?: string | number;
+  img?: string;
+  thumbnail?: string;
+  bgImg?: string;
+  url?: string;
+  title?: string;
+  goodsName?: string;
+  goodsId?: string | number;
+  skuId?: string | number;
+  thumbnailUrl?: string;
+  tag?: string;
+  time?: string;
+  text?: string;
+  [key: string]: unknown;
+}
+
 /** 图片/视频选择器注入签名 */
 type ImagePickerFn = (callback: (url: string) => void, selected?: unknown) => void;
 /** 链接选择器注入签名 */
@@ -219,7 +236,7 @@ const openLinkPicker = inject<LinkPickerFn | null>('openLinkPicker', null);
 const openGoodsPicker = inject<GoodsPickerFn | null>('openGoodsPicker', null);
 
 const fallbackModal = ref(false);
-const tempSelectedGoods = ref([]);
+const tempSelectedGoods = ref<PanelRow[]>([]);
 
 // 1. 选择更多链接
 function handleSelectMoreLink() {
@@ -243,7 +260,7 @@ function handleSelectMoreLink() {
 }
 
 // 2. 更换商品图片
-function handleSelectGoodsThumb(g) {
+function handleSelectGoodsThumb(g: PanelRow): void {
   if (openImagePicker) {
     openImagePicker((url) => {
       if (url) g.thumbnail = url;
@@ -264,7 +281,7 @@ function handleSelectGoodsThumb(g) {
 }
 
 // 3. 配置商品专属跳转链接
-function handleSelectGoodsLink(g) {
+function handleSelectGoodsLink(g: PanelRow): void {
   if (openLinkPicker) {
     openLinkPicker(({ url, title }) => {
       if (url) g.url = url;
@@ -308,42 +325,43 @@ function handleAddCustomGoods() {
 }
 
 // 5. 排序调整
-function handleMoveGoods(idx, direction) {
+function handleMoveGoods(idx: string | number, direction: number): void {
   const list = props.options.goods;
-  const target = idx + direction;
+  const from = Number(idx);
+  const target = from + direction;
   if (target < 0 || target >= list.length) return;
-  const temp = list[idx];
-  list[idx] = list[target];
+  const temp = list[from];
+  list[from] = list[target];
   list[target] = temp;
 }
 
 // 6. 从商品库选择
-function handleOpenGoodsPicker() {
+function handleOpenGoodsPicker(): void {
   if (typeof openGoodsPicker === 'function') {
     openGoodsPicker((selectedGoods) => {
-      applySelectedGoods(selectedGoods);
-    }, props.options.goods || []);
+      applySelectedGoods(selectedGoods as PanelRow[]);
+    }, props.options.goods ?? []);
   } else {
     tempSelectedGoods.value = Array.isArray(props.options.goods) ? [...props.options.goods] : [];
     fallbackModal.value = true;
   }
 }
 
-function confirmFallbackSelected() {
+function confirmFallbackSelected(): void {
   applySelectedGoods(tempSelectedGoods.value);
   fallbackModal.value = false;
 }
 
-function applySelectedGoods(selectedGoods) {
+function applySelectedGoods(selectedGoods?: PanelRow[] | null): void {
   if (Array.isArray(selectedGoods)) {
-    props.options.goods = selectedGoods.map(g => ({
-      id: g.id || g.skuId || g.goodsId,
-      goodsId: g.goodsId,
-      goodsName: g.goodsName || g.name,
-      price: g.price,
-      originalPrice: g.originalPrice || g.price,
-      thumbnail: g.thumbnail || g.pic || defaultThumb,
-      url: g.url || ''
+    props.options.goods = selectedGoods.map((g): PanelRow => ({
+      id: (g.id ?? g.skuId ?? g.goodsId) as string | number | undefined,
+      goodsId: g.goodsId as string | number | undefined,
+      goodsName: String(g.goodsName ?? g.name ?? ""),
+      price: g.price as string | number | undefined,
+      originalPrice: (g.originalPrice ?? g.price) as string | number | undefined,
+      thumbnail: String(g.thumbnail ?? g.pic ?? defaultThumb),
+      url: String(g.url ?? ""),
     }));
   }
 }

@@ -165,7 +165,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { inject } from 'vue';
 import { Plus, Delete, Close, Link, Top, Bottom } from '@element-plus/icons-vue';
 import { ElMessageBox } from 'element-plus';
@@ -183,6 +182,32 @@ const props = defineProps({
 
 // 注入全局选择器
 
+/** 可编辑列表行（各面板按需扩展字段） */
+interface PanelRow {
+  id?: string | number;
+  img?: string;
+  thumbnail?: string;
+  bgImg?: string;
+  url?: string;
+  title?: string;
+  goodsName?: string;
+  goodsId?: string | number;
+  skuId?: string | number;
+  thumbnailUrl?: string;
+  tag?: string;
+  time?: string;
+  text?: string;
+  [key: string]: unknown;
+}
+
+/** 链接选择器回调的原始对象 */
+interface LinkRaw {
+  image?: string;
+  icon?: string;
+  pic?: string;
+  [key: string]: unknown;
+}
+
 /** 图片/视频选择器注入签名 */
 type ImagePickerFn = (callback: (url: string) => void, selected?: unknown) => void;
 /** 链接选择器注入签名 */
@@ -195,13 +220,14 @@ const openLinkPicker = inject<LinkPickerFn | null>('openLinkPicker', null);
 const openImagePicker = inject<ImagePickerFn | null>('openImagePicker', null);
 
 // 1. 重新选择分类
-function handleSelectCategory(item) {
+function handleSelectCategory(item: PanelRow): void {
   if (openLinkPicker) {
     openLinkPicker(({ url, title, raw }) => {
+      const rawRow = (raw ?? {}) as LinkRaw;
       if (title) item.title = title;
       if (url) item.url = url;
-      if (raw && (raw.image || raw.icon || raw.pic)) {
-        item.img = raw.image || raw.icon || raw.pic;
+      if (rawRow.image || rawRow.icon || rawRow.pic) {
+        item.img = rawRow.image || rawRow.icon || rawRow.pic;
       }
     });
   } else {
@@ -220,7 +246,7 @@ function handleSelectCategory(item) {
 }
 
 // 2. 选择分类图标图片
-function handleSelectIcon(item) {
+function handleSelectIcon(item: PanelRow): void {
   if (openImagePicker) {
     openImagePicker((url) => {
       if (url) item.img = url;
@@ -241,7 +267,7 @@ function handleSelectIcon(item) {
 }
 
 // 3. 选择全部分类图标
-function handleSelectAllCategoryIcon() {
+function handleSelectAllCategoryIcon(): void {
   if (openImagePicker) {
     openImagePicker((url) => {
       if (url) props.options.allCategoryIcon = url;
@@ -262,7 +288,7 @@ function handleSelectAllCategoryIcon() {
 }
 
 // 4. 设置链接
-function handleSetLink(item) {
+function handleSetLink(item: PanelRow): void {
   if (openLinkPicker) {
     openLinkPicker(({ url, title }) => {
       item.url = url;
@@ -283,11 +309,12 @@ function handleSetLink(item) {
 }
 
 // 5. 上移/下移
-function moveItem(idx, direction) {
-  const target = idx + direction;
+function moveItem(idx: string | number, direction: number): void {
+  const from = Number(idx);
+  const target = from + direction;
   if (!Array.isArray(props.options.navItems)) return;
   if (target < 0 || target >= props.options.navItems.length) return;
-  const moved = props.options.navItems.splice(idx, 1)[0];
+  const moved = props.options.navItems.splice(from, 1)[0];
   props.options.navItems.splice(target, 0, moved);
 }
 
