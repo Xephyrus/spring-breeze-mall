@@ -34,10 +34,9 @@
   </div>
 </template>
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { onMounted, ref } from "vue";
 import * as API_Goods from "@/api/goods";
-import affixTime from "@/views/lili-components/affix-time";
+import affixTime from "@/views/lili-components/affix-time.vue";
 
 import config from "@/config";
 const mainColor = config.mainColor;
@@ -48,28 +47,37 @@ const params = ref({
   shopId: "",
   type: "NUM",
 });
-const data = ref([]);
+/** 热销商品统计行 */
+interface GoodsStatRow {
+  goodsName?: string;
+  num?: number;
+  price?: number | string;
+  [key: string]: unknown;
+}
+
+const data = ref<GoodsStatRow[]>([]);
 
 onMounted(() => {
   getData();
 });
 
-function handleClickType(tab) {
-  params.value.type = tab.paneName;
+function handleClickType(tab: { paneName?: string | number }): void {
+  params.value.type = String(tab.paneName ?? "");
   getData();
 }
 
-function clickBreadcrumb(item) {
+function clickBreadcrumb(item: Record<string, string>): void {
   const type = params.value.type;
-  params.value = { ...item };
+  params.value = { ...params.value, ...item };
   params.value.type = type;
   getData();
 }
 
 function getData() {
   Promise.all([API_Goods.goodsStatistics(params.value)]).then((res) => {
-    if (res[0].result) {
-      data.value = res[0].result;
+    const result = res[0]?.result as unknown;
+    if (Array.isArray(result)) {
+      data.value = result as GoodsStatRow[];
     }
   });
 }

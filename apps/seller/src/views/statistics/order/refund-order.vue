@@ -76,7 +76,6 @@
   </div>
 </template>
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { reactive } from "vue";
 import { Message } from "@/utils/message";
 import { customRouterPush } from "@/utils/filters";
@@ -86,13 +85,13 @@ const mainColor = config.mainColor;
 defineProps(["res"]);
 
 // 售后类型
-const serviceTypeList = reactive({
+const serviceTypeList: Record<string, string> = reactive({
   CANCEL: "取消",
   RETURN_GOODS: "退货",
   EXCHANGE_GOODS: "换货",
   RETURN_MONEY: "退款",
 });
-const serviceStatusList = reactive({
+const serviceStatusList: Record<string, string> = reactive({
   APPLY: "申请售后",
   PASS: "通过售后",
   REFUSE: "拒绝售后",
@@ -106,7 +105,7 @@ const serviceStatusList = reactive({
   COMPLETE: "完成售后",
 });
 
-function handleClickGoods(goodsId) {
+function handleClickGoods(goodsId?: string | number): void {
   if (!goodsId) {
     Message.warning("商品信息不存在");
     return;

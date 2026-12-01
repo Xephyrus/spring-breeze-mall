@@ -34,7 +34,7 @@
                 ? "支付宝"
                 : res.paymentMethod === "BANK_TRANSFER"
                 ? "银行卡"
-                : "" || "暂无"
+                : "暂无"
             }}</span
           >
         </div>
@@ -82,8 +82,6 @@
   </div>
 </template>
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
-import { ref } from "vue";
 import { Message } from "@/utils/message";
 import { customRouterPush } from "@/utils/filters";
 
@@ -91,7 +89,7 @@ import config from "@/config";
 const mainColor = config.mainColor;
 defineProps(["res"]);
 
-const orderStatusList = ref({
+const orderStatusList: Record<string, string> = {
   // 订单状态
   UNDELIVERED: "待发货",
   UNPAID: "未付款",
@@ -100,9 +98,9 @@ const orderStatusList = ref({
   CANCELLED: "已关闭",
   COMPLETED: "已完成",
   TAKE: "已完成",
-});
+};
 
-function handleClickGoods(goodsId) {
+function handleClickGoods(goodsId?: string | number): void {
   if (!goodsId) {
     Message.warning("商品信息不存在");
     return;

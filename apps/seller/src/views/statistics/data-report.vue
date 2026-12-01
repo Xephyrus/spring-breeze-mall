@@ -45,7 +45,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { useRouter } from "vue-router";
 import {
   ArrowRight,
@@ -101,7 +100,7 @@ const REPORT_MODULES = [
 // 图标组件为静态常量，不能放进 ref/reactive（否则 Vue 会警告组件被转成响应式对象）
 const modules = REPORT_MODULES;
 
-function goReport(name) {
+function goReport(name: string): void {
   router.push({ name });
 }
 </script>
