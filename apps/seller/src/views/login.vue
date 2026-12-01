@@ -149,7 +149,7 @@ const loading = ref(false);
 const verifyStatus = ref(false);
 const smsCodeSent = ref(false);
 const time = ref(60);
-const loginType = ref("passwordLogin");
+const loginType = ref<string | number>("passwordLogin");
 const form = reactive({
   username: "",
   password: "",

@@ -120,7 +120,7 @@ import { Message } from "@/utils/message";
 
 defineOptions({ name: "order-verification" });
 
-const activeTab = ref("verify");
+const activeTab = ref<string | number>("verify");
 const code = ref("");
 const lookingUp = ref(false);
 const submitting = ref(false);

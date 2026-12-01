@@ -382,7 +382,7 @@ interface SellerFlowRow {
   [key: string]: unknown;
 }
 
-const activeTab = ref("order");
+const activeTab = ref<string | number>("order");
 const loading = ref(false);
 const billData = ref<BillAmountRow[]>([
   {

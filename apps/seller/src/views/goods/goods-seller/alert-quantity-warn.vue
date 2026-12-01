@@ -190,7 +190,7 @@ interface StockQuery {
 }
 
 const updateStockModalVisible = ref(false);
-const activeTab = ref("warnList");
+const activeTab = ref<string | number>("warnList");
 const checkFlag = ref(false);
 const stockList = ref<StockRow[]>([]);
 const categoryList = ref<CategoryOption[]>([]);

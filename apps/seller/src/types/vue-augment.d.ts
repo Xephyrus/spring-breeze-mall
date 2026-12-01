@@ -40,7 +40,19 @@ declare module "vue" {
     width?: string | number;
     height?: string | number;
     modelValue?: unknown;
-    /** v-model 回写：各组件载荷不同（布尔/值/对象），暂时保留宽松签名，见下一步 */
+    /**
+     * v-model 回写。
+     *
+     * 这是本文件**最后一个**宽松签名，原因不是偷懒，而是 Element Plus 2.14.8
+     * 把一批组件的模型载荷类型写得比业务字段宽：
+     *   - el-switch        → string | number | boolean
+     *   - el-input-number  → number | undefined
+     *   - el-radio-group   → string | number | boolean | undefined
+     *   - el-cascader      → CascaderValue | null | undefined
+     *   - el-checkbox      → CheckboxValueType
+     * 收紧要逐处判断「是字段该放宽，还是模板该收窄」，实测需要改 100 处左右。
+     * 已在 `docs/type-debt.md` 记录，按组件家族分批收敛。
+     */
     "onUpdate:modelValue"?: (...args: LooseArray) => void;
     onClick?: (e: MouseEvent) => void;
     onDblclick?: (e: MouseEvent) => void;

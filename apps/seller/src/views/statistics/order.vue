@@ -246,7 +246,7 @@ import affixTime from "@/views/lili-components/affix-time.vue";
 
 import config from "@/config";
 const mainColor = config.mainColor;
-const orderOrRefund = ref("order"); // order | refund
+const orderOrRefund = ref<string | number>("order"); // order | refund
 const total = ref(0); // 总数
 // 订单状态
 /** 订单状态文案 */

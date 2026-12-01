@@ -164,7 +164,7 @@ interface OutboundQuery {
 
 const searchFormRef = ref(null);
 const dateRange = ref<string[]>([]);
-const currentStatus = ref("ALL");
+const currentStatus = ref<string | number>("ALL");
 
 type TagType = "info" | "warning" | "success" | "danger";
 

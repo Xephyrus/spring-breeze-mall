@@ -239,7 +239,7 @@ const { loading, data, total, searchForm, getDataList } = useTable<OrderRow, Ord
 });
 const selectDate = ref<Date[] | null>(null);
 const orderNumData = ref<OrderNumData>({});
-const currentStatus = ref("ALL");
+const currentStatus = ref<string | number>("ALL");
 
 // searchFormRef：模板 ref 改名避免与顶层变量互相覆盖
 const searchFormRef = ref(null);

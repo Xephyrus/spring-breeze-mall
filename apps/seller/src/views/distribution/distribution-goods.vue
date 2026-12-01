@@ -244,7 +244,7 @@ const modalTitle = ref("添加分销商品");
 const editVisible = ref(false);
 const editLoading = ref(false);
 const submitLoading = ref(false);
-const currentAuthStatus = ref('ALL');
+const currentAuthStatus = ref<string | number>('ALL');
 const shopCategoryList = ref<ShopCategoryOption[]>([]);
 const shopCategoryProps = {
   value: 'value',

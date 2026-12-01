@@ -257,7 +257,7 @@ interface LiliDialogInstance {
   open: (type: string) => void;
 }
 
-const tabCurrent = ref("0");
+const tabCurrent = ref<string | number>("0");
 const promotionStatus = ref("");
 const loading = ref(false);
 const submitLoading = ref(false);

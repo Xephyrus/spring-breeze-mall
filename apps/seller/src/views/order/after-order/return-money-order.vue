@@ -219,7 +219,7 @@ const searchForm = ref<RefundQuery>(createDefaultSearchForm());
 const selectDate = ref<Date[] | null>(null);
 const data = ref<RefundRow[]>([]);
 const total = ref(0);
-const currentStatus = ref("");
+const currentStatus = ref<string | number>("");
 const afterSaleNumData = ref<AfterSaleNumData>({});
 
 // searchFormRef / tableRef：模板 ref 改名避免与顶层变量互相覆盖

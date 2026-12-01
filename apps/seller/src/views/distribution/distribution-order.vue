@@ -144,7 +144,7 @@ defineOptions({ name: "distribution-order" });
 const route = useRoute();
 
 const timeRange = ref([]);
-const activeStatus = ref("");
+const activeStatus = ref<string | number>("");
 const distributionId = ref<string | undefined>(
   typeof route.query.id === "string" ? route.query.id : undefined,
 );

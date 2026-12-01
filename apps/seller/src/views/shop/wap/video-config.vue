@@ -276,7 +276,7 @@ const props = defineProps({
 
 defineEmits(["select-file"]);
 
-const activeTab = ref("content");
+const activeTab = ref<string | number>("content");
 
 ensureVideoItem(props.item);
 

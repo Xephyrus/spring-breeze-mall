@@ -226,7 +226,7 @@ const { loading, data, total, searchForm, getDataList } = useTable<
   },
 });
 const selectDate = ref<Date[] | null>(null);
-const currentStatus = ref("");
+const currentStatus = ref<string | number>("");
 const afterSaleNumData = ref<AfterSaleNumData>({});
 
 // searchFormRef：模板 ref 改名避免与顶层变量互相覆盖（原 ref="searchForm" 未被使用）

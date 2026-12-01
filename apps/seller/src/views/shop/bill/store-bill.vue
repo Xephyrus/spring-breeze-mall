@@ -140,7 +140,7 @@ const searchForm = ref<BillQuery>({
 });
 const data = ref<BillRow[]>([]);
 const total = ref(0);
-const currentStatus = ref("ALL");
+const currentStatus = ref<string | number>("ALL");
 
 const billStatusTabs = computed(() => {
   return [

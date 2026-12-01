@@ -332,7 +332,7 @@ const gradeTabs = [
   { title: "中评", value: "MODERATE" },
   { title: "差评", value: "WORSE" },
 ];
-const currentGrade = ref("");
+const currentGrade = ref<string | number>("");
 const form = reactive<{
   id: string | number;
   replyImage: string[];

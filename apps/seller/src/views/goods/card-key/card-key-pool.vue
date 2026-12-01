@@ -312,7 +312,7 @@ const goodsId = ref("");
 const goodsName = ref("");
 const skuOptions = ref<SkuOption[]>([]);
 const skuLoading = ref(false);
-const statusTab = ref("ALL");
+const statusTab = ref<string | number>("ALL");
 const stats = ref<CardKeyStats | null>(null);
 const poolLocked = ref(false);
 const loading = ref(false);
@@ -482,7 +482,7 @@ function buildListParams(): CardKeyQuery {
   if (goodsId.value) params.goodsId = goodsId.value;
   if (searchForm.cardNo) params.cardNo = searchForm.cardNo;
   if (statusTab.value && statusTab.value !== "ALL") {
-    params.status = statusTab.value;
+    // statusTab 绑在 el-tabs 上（TabPaneName = string | number），收窄成字符串再传给接口\n    params.status = String(statusTab.value);
   }
   if (importRange.value && importRange.value.length === 2) {
     params.createTimeStart = importRange.value[0];

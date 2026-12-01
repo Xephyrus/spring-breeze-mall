@@ -55,7 +55,7 @@ import { COOKIE_KEYS } from "@/constants/storage-keys";
 defineOptions({ name: "shop-setting" });
 
 const currentKey = ref(""); // 存储当前点击地址的key
-const type = ref("INFO");
+const type = ref<string | number>("INFO");
 
 const storeName = ref(""); // 店铺名称
 

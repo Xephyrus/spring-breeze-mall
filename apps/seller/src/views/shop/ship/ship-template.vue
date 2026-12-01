@@ -191,10 +191,10 @@ const appStore = useAppStore();
 interface FreightChild {
   area: string;
   areaId: string;
-  firstCompany: number;
-  firstPrice: number;
-  continuedCompany: number;
-  continuedPrice: number;
+  firstCompany?: number;
+  firstPrice?: number;
+  continuedCompany?: number;
+  continuedPrice?: number;
   selectedAll: boolean;
   [key: string]: unknown;
 }
@@ -233,7 +233,7 @@ const curItem = ref<FreightChild | null>(null); //运费模板子模板
 const shipInfo = ref<FreightTemplate[]>([]); // 运费模板数据
 const title = ref("添加运费模板"); // 模态框标题
 const operation = ref("INFO"); // 操作状态
-const currentTab = ref("INFO"); // 当前模板tab
+const currentTab = ref<string | number>("INFO"); // 当前模板tab
 // submitLoading:false,
 const saveError = ref(false); // 是否显示错误提示
 const csTab = ref(false); // 添加运费模板显示

@@ -436,7 +436,7 @@ interface CouponForm {
   scopeId?: string;
   rangeDayType: string;
   rangeTime: Array<Date | string>;
-  effectiveDays: number;
+  effectiveDays?: number;
   consumeThreshold?: number;
   price?: number;
   couponDiscount?: number;

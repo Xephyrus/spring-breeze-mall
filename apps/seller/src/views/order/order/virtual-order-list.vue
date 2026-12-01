@@ -160,7 +160,7 @@ const orderStatus = ref([
   { title: "已完成", value: "COMPLETED" },
   { title: "已关闭", value: "CANCELLED" },
 ]);
-const currentStatus = ref("");
+const currentStatus = ref<string | number>("");
 
 // searchFormRef/tableRef：模板 ref 改名避免与顶层变量互相覆盖
 const searchFormRef = ref(null);

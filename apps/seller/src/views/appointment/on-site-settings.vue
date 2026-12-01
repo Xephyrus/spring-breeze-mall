@@ -58,7 +58,7 @@ import ServiceAreaFence from "./components/service-area-fence.vue";
 
 defineOptions({ name: "appointmentOnSiteSettings" });
 
-const activeTab = ref("flow");
+const activeTab = ref<string | number>("flow");
 const loading = ref(false);
 const saving = ref(false);
 const form = ref({

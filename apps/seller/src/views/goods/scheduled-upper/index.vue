@@ -1,6 +1,6 @@
 <template>
   <div>
-    <goods-list :key="`${activeStatus}-${refreshKey}`" scheduled-only :scheduled-status="activeStatus" @edit-schedule="editSchedule" @delete-schedule="deleteSchedule">
+    <goods-list :key="`${activeStatus}-${refreshKey}`" scheduled-only :scheduled-status="String(activeStatus)" @edit-schedule="editSchedule" @delete-schedule="deleteSchedule">
       <template #scheduled-controls>
       <el-tabs v-model="activeStatus">
         <el-tab-pane label="定时上架" name="SCHEDULED_UPPER" />
@@ -94,7 +94,7 @@ interface GoodsPickerInstance {
   open: (type: string) => void;
 }
 
-const activeStatus = ref("SCHEDULED_UPPER");
+const activeStatus = ref<string | number>("SCHEDULED_UPPER");
 const refreshKey = ref(0);
 const dialogVisible = ref(false);
 const saving = ref(false);
