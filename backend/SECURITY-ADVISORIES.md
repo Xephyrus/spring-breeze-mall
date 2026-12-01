@@ -69,14 +69,40 @@
 - **后续**：如果以后要加密配置，建议直接用 K8s Secret / 配置中心下发明文，
   或改用 Spring Boot 自带的 `spring.config.import` + 外部密钥管理，不要再引入 jasypt。
 
-### 4. Jackson 2.x（2.21.4）与 Jackson 3.x（tools.jackson 3.1.4）—— 保留
+### 4. Jackson 2.x（2.21.4）与 Jackson 3.x（tools.jackson 3.1.4）—— 只保留 Redisson 需要的那份
 
-- **来源**：Jackson 3 由 Boot 4 的 `spring-boot-starter-jackson` 管理；
-  Jackson 2 由其他依赖（jjwt、部分 SDK）带入，版本由 Boot BOM / 本项目统一。
-- **状态**：扫描器给出的「修复版本」在 Maven Central 上尚不存在（2.21.5 / 3.1.5 之类未发布），
-  当前 2.21.4 / 3.1.4 已是可获取的最新版本。
-- **处置**：保持现状；升级路径是等上游发布后抬版本。因为有降级检查兜底，
-  以后只要有人把版本压回更低，CI 会直接失败。
+**现状（2026-12-02 核对）**
+
+| 项 | 状态 |
+|---|---|
+| 业务代码（framework / 三个 api） | **100 % 已迁到 Jackson 3**（`tools.jackson.*`），Jackson 2 的 databind/core 引用数 **0** |
+| Jackson 2 为什么还在依赖树里 | `org.redisson:redisson 3.52.0` 的 `JsonJacksonCodec` 用它 |
+| `com.fasterxml.jackson.annotation`（135 处） | **保留且必须保留**——Jackson 3 的注解仍在 `com.fasterxml.jackson.annotation` 包下（`jackson-annotations` 这个 jar 两个大版本共用） |
+| `jackson-datatype-jsr310` | 也是 Redisson 带进来的（`dependency:tree` 确认），不是我们声明的 |
+
+**已完成的迁移**
+
+- 主代码的自定义序列化/反序列化全部是 Jackson 3 写法：
+  `SensitiveJsonSerializer`（`tools.jackson.databind.ValueSerializer` + `BeanProperty` + `SerializationContext`）、
+  `FlexibleJsonStringDeserializer`（`tools.jackson.core.JsonParser` + `JacksonException`）、
+  `File` 的 `ToStringSerializer`、`BrandPageDTO` 的 `PropertyNamingStrategies`、`MessageOperation` 的 `@JsonDeserialize`。
+- 本轮把最后 2 个还用 Jackson 2 的测试改成 Jackson 3：
+  `GiftCardCashActivityDetailTest`、`PickupCardOrderServiceImplTest`
+  —— `new ObjectMapper().valueToTree(x)` 改成共享的 `JsonMapper.builder().build()`。
+- 项目里**没有** Jackson 2 的 `ObjectMapper` Bean、`MappingJackson2HttpMessageConverter`、
+  `Jackson2ObjectMapperBuilder`，所以 MVC 走的就是 Boot 4 默认的 Jackson 3，不存在两套并存。
+  这也解释了为什么 `Sensitive` / `File` 上挂的 Jackson 3 序列化器能生效。
+
+**为什么不能彻底去掉 Jackson 2**
+
+Redisson 的 JSON 编解码器绑定 Jackson 2。要移除只有三条路，都超出「升版本」的范围：
+
+1. 换 Redisson 的编解码器（`Kryo5Codec` / 自研 `JsonCodec`）——**会改变 Redis 里已有数据的序列化格式**，
+   缓存、分布式锁、延时队列全部受影响，需要整体迁移 + 幂等回滚方案；
+2. 等 Redisson 4.x 切到 Jackson 3；
+3. 排除 Redisson 的 jackson 传递依赖——运行时 `NoClassDefFoundError`，不能做。
+
+**处置**：保持现状；`framework/pom.xml` 里 redisson 依赖处已加注释说明「不要排除 jackson 2」。
 
 ## 三、应用层加固（2026-11-30，与依赖 CVE 并列）
 

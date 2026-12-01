@@ -114,6 +114,13 @@
             <artifactId>spring-boot-starter-data-redis</artifactId>
         </dependency>
         <!-- https://mvnrepository.com/artifact/org.redisson/redisson-spring-boot-starter -->
+        <!--
+          注意：redisson 的 JsonJacksonCodec 依赖 Jackson 2（com.fasterxml.jackson.databind），
+          而 Boot 4 / 业务代码用的是 Jackson 3（tools.jackson）。两者可以共存，但不能互相替代：
+          - 不要为了「只留一个 Jackson」把 redisson 的 jackson 传递依赖 exclude 掉，运行时会 NoClassDefFoundError；
+          - 要彻底去掉 Jackson 2 只能换 redisson 的编解码器（会改变 Redis 里已有数据的格式）或等 redisson 4.x。
+          详见 backend/SECURITY-ADVISORIES.md 第 4 条。
+        -->
         <dependency>
             <groupId>org.redisson</groupId>
             <artifactId>redisson</artifactId>
