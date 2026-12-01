@@ -10,6 +10,16 @@ export interface SiteSettings {
   website?: string;
   icp?: string;
   copyrightOwner?: string;
+  /** 店铺端 logo（后台「基础设置」里的字段名） */
+  storeSideLogo?: string;
+  /** 店铺端 favicon */
+  storeSideIcon?: string;
+  /** 平台 logo / favicon（店铺未单独设置时回落到这两个） */
+  domainLogo?: string;
+  domainIcon?: string;
+  /** 店铺静态页地址（H5 / PC） */
+  staticPageWapAddress?: string;
+  staticPageAddress?: string;
   [key: string]: unknown;
 }
 

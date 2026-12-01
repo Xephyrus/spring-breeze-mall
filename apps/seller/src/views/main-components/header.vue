@@ -7,7 +7,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import logoLilishopUrl from "@/assets/logo-lilishop.png";
 import { onMounted, ref } from "vue";
 import { loadSiteSettings } from "@/composables/use-site-settings";
@@ -18,10 +17,10 @@ const storeSideLogo = ref(logoLilishopUrl);
 function init() {
   getSite();
 }
-function applyFavicon(href) {
+function applyFavicon(href?: string | null): void {
   if (!href || href === "undefined" || href === "null") return;
   const link =
-    document.querySelector("link[rel*='icon']") ||
+    (document.querySelector("link[rel*='icon']") as HTMLLinkElement | null) ||
     document.createElement("link");
   link.type = "image/x-icon";
   link.href = href;
@@ -35,7 +34,7 @@ function getSite() {
         const logo = data.storeSideLogo || data.domainLogo || "";
         const icon = data.storeSideIcon || data.domainIcon || "";
         const expirationTime = new Date().setHours(new Date().getHours() + 1);
-        localStorage.setItem(STORAGE_KEYS.sellerExpirationTime, expirationTime);
+        localStorage.setItem(STORAGE_KEYS.sellerExpirationTime, String(expirationTime));
         localStorage.setItem(STORAGE_KEYS.sellerSiteName, data.siteName || "");
         if (logo) localStorage.setItem(STORAGE_KEYS.sellerLogoImg, logo);
         if (icon) localStorage.setItem(STORAGE_KEYS.sellerIconImg, icon);

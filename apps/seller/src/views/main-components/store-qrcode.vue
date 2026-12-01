@@ -37,7 +37,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { computed, ref } from "vue";
 import Cookies from "js-cookie";
 import vueQr from "vue-qr";
@@ -72,15 +71,15 @@ const mpQrSrc = computed(() => {
   return `data:${mime};base64,${mpQrcode.value}`;
 });
 
-function joinUrl(base, path) {
+function joinUrl(base: string | null | undefined, path: string): string {
   return String(base || "").replace(/\/$/, "") + path;
 }
-function parseSettingValue(raw) {
+function parseSettingValue(raw: unknown): Record<string, string> {
   if (!raw) return {};
-  if (typeof raw === "object") return raw;
+  if (typeof raw === "object") return raw as Record<string, string>;
   try {
-    return JSON.parse(raw);
-  } catch (e) {
+    return JSON.parse(String(raw)) as Record<string, string>;
+  } catch {
     return {};
   }
 }
@@ -101,13 +100,13 @@ function loadCodes() {
   getBaseSite()
     .then((res) => {
       const data = parseSettingValue(res && res.result && res.result.settingValue);
-      const fallback = typeof window !== "undefined" ? window.BASE || {} : {};
+      const fallback = (typeof window !== "undefined" ? window.BASE : undefined) ?? ({} as SellerBaseConfig);
       // wap/站点地址常配官网，H5、PC 店铺页用买家端域名
       wapUrl.value = fallback.WAP_URL || data.staticPageWapAddress || "";
       pcUrlBase.value = fallback.PC_URL || data.staticPageAddress || "";
     })
     .catch(() => {
-      const fallback = typeof window !== "undefined" ? window.BASE || {} : {};
+      const fallback = (typeof window !== "undefined" ? window.BASE : undefined) ?? ({} as SellerBaseConfig);
       wapUrl.value = fallback.WAP_URL || "";
       pcUrlBase.value = fallback.PC_URL || "";
     });
@@ -123,7 +122,7 @@ function loadMpQrcode() {
           mpError.value = "请先配置微信小程序";
           return;
         }
-        mpQrcode.value = res.result;
+        mpQrcode.value = String(res.result);
         mpLoaded.value = true;
         mpError.value = "";
       } else {
@@ -134,7 +133,7 @@ function loadMpQrcode() {
       mpError.value = "请先配置微信小程序";
     });
 }
-function copyText(text) {
+function copyText(text?: string | null): void {
   if (!text) return;
   const ok = () => Message.success("复制成功");
   const fail = () => Message.error("复制失败");
