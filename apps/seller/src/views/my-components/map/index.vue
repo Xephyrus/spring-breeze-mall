@@ -8,7 +8,7 @@
       <ul>
         <li v-for="(tip, index) in tips" :key="index" @click="selectAddr(tip.location)">
           <p>{{ tip.name }}</p>
-          <p>{{ tip.district + tip.address }}</p>
+          <p>{{ (tip.district ?? "") + (tip.address ?? "") }}</p>
         </li>
       </ul>
     </div>
@@ -18,7 +18,6 @@
   </div>
 </template>
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { onMounted, ref, watch } from "vue";
 import AMapLoader from "@amap/amap-jsapi-loader";
 import { getRegion } from "@/api/common";
@@ -29,38 +28,86 @@ defineOptions({ name: "map" });
 
 const emit = defineEmits(["getAddress"]);
 
+/** 搜索联想项（高德 Autocomplete 返回） */
+interface MapTip {
+  name?: string;
+  district?: string;
+  address?: string;
+  location?: { lng?: number; lat?: number };
+  [key: string]: unknown;
+}
+
+/** 高德 SDK 的构造函数（new 出来是各插件实例，这里只关心可 new） */
+type Constructable = new (first?: unknown, second?: unknown) => unknown;
+
+/** 逆地理编码结果（PositionPicker 选中后的结构） */
+interface AddressContent {
+  address?: string;
+  addr?: string;
+  addrId?: string | number;
+  regeocode?: {
+    addressComponent?: {
+      citycode?: string;
+      township?: string;
+      [key: string]: unknown;
+    };
+    [key: string]: unknown;
+  };
+  [key: string]: unknown;
+}
+
+/** 高德 SDK 实例（只用到页面上这几个方法） */
+interface AMapMapInstance {
+  addControl: (control: unknown) => void;
+  [key: string]: unknown;
+}
+
+interface PositionPickerInstance {
+  start: (position?: Array<number>) => void;
+  on: (event: string, handler: (result: unknown) => void) => void;
+}
+
+interface AutoCompleteInstance {
+  search: (
+    keyword: string,
+    callback: (status: string, result: { info?: string; tips?: MapTip[] }) => void,
+  ) => void;
+}
+
 const mapSearch = ref("");
-const map = ref(null);
-const autoComplete = ref(null);
-const geocoder = ref(null);
-const positionPicker = ref(null);
-const tips = ref([]);
-const addrContent = ref({});
+const map = ref<AMapMapInstance | null>(null);
+const autoComplete = ref<AutoCompleteInstance | null>(null);
+const geocoder = ref<unknown>(null);
+const positionPicker = ref<PositionPickerInstance | null>(null);
+const tips = ref<MapTip[]>([]);
+const addrContent = ref<AddressContent>({});
 const loading = ref(false);
 
 watch(mapSearch, (val) => {
   searchOfMap(val);
 });
 
-function ok() {
-  if (addrContent.value && addrContent.value.regeocode) {
+function ok(): void {
+  const content = addrContent.value;
+  if (content?.regeocode?.addressComponent) {
     const params = {
-      cityCode: addrContent.value.regeocode.addressComponent.citycode,
-      townName: addrContent.value.regeocode.addressComponent.township,
+      cityCode: content.regeocode.addressComponent.citycode ?? "",
+      townName: content.regeocode.addressComponent.township ?? "",
     };
     getRegion(params).then((res) => {
       if (res.success) {
-        addrContent.value.addr = res.result.name.replace(/,/g, " ");
-        addrContent.value.addrId = res.result.id;
+        const region = (res.result ?? {}) as { name?: string; id?: string | number };
+        content.addr = String(region.name ?? "").replace(/,/g, " ");
+        content.addrId = region.id;
         loading.value = false;
-        emit("getAddress", addrContent.value);
+        emit("getAddress", content);
       }
     });
   } else {
     Message.error("未获取到坐标信息！请查看高德API配置是否正确");
   }
 }
-function init() {
+function init(): void {
   AMapLoader.load({
     key: config.aMapKey,
     version: "",
@@ -76,48 +123,55 @@ function init() {
       plugins: ["misc/PositionPicker"],
     },
   })
-    .then((AMap) => {
-      map.value = new AMap.Map("map-container", {
+    .then((AMap: Record<string, Constructable>) => {
+      const mapInstance = new AMap.Map("map-container", {
         zoom: 12,
-      });
-      map.value.addControl(new AMap.ToolBar());
-      map.value.addControl(new AMap.Autocomplete());
-      map.value.addControl(new AMap.PlaceSearch());
-      map.value.addControl(new AMap.Geocoder());
+      }) as AMapMapInstance;
+      map.value = mapInstance;
+      mapInstance.addControl(new AMap.ToolBar());
+      mapInstance.addControl(new AMap.Autocomplete());
+      mapInstance.addControl(new AMap.PlaceSearch());
+      mapInstance.addControl(new AMap.Geocoder());
 
-      let autoOptions = {
+      const autoOptions = {
         city: "全国",
       };
-      autoComplete.value = new AMap.Autocomplete(autoOptions);
+      autoComplete.value = new AMap.Autocomplete(autoOptions) as AutoCompleteInstance;
       geocoder.value = new AMap.Geocoder(autoOptions);
 
-      positionPicker.value = new AMapUI.PositionPicker({
+      // AMapUI 由 SDK 的 loader 注入到全局，类型库里没有声明
+      const amapUI = (window as unknown as { AMapUI?: Record<string, Constructable> })
+        .AMapUI;
+      if (!amapUI) return;
+      const picker = new amapUI.PositionPicker({
         mode: "dragMap",
-        map: map.value,
-      });
-      positionPicker.value.start();
-      positionPicker.value.on("success", function (positionResult) {
-        addrContent.value = positionResult;
+        map: mapInstance,
+      }) as PositionPickerInstance;
+      positionPicker.value = picker;
+      picker.start();
+      picker.on("success", (positionResult) => {
+        addrContent.value = positionResult as AddressContent;
       });
     })
     .catch(() => {});
 }
-function searchOfMap(val) {
-  autoComplete.value.search(val, function (status, result) {
+function searchOfMap(val: string): void {
+  autoComplete.value?.search(val, (status, result) => {
     if (status === "complete" && result.info === "OK") {
-      tips.value = result.tips;
+      tips.value = result.tips ?? [];
     } else {
       tips.value = [];
     }
   });
 }
-function selectAddr(location) {
+
+function selectAddr(location?: MapTip["location"]): boolean | void {
   if (!location) {
     Message.warning("请选择正确点位");
     return false;
   }
-  const lnglat = [location.lng, location.lat];
-  positionPicker.value.start(lnglat);
+  const lnglat = [Number(location.lng ?? 0), Number(location.lat ?? 0)];
+  positionPicker.value?.start(lnglat);
 }
 
 onMounted(() => {

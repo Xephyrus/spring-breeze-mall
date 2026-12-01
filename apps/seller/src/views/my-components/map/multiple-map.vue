@@ -1,6 +1,6 @@
 <template>
   <el-dialog v-model="enableMap" width="800px" :show-close="true" destroy-on-close>
-    <el-radio-group v-model="mapDefault" @change="changeMap">
+    <el-radio-group v-model="mapDefault" @change="(val: string | number | boolean | undefined) => changeMap(String(val ?? 'select'))">
       <el-radio-button value="select">级联选择</el-radio-button>
       <el-radio-button v-if="aMapSwitch" value="map">高德地图</el-radio-button>
     </el-radio-group>
@@ -13,7 +13,7 @@
             class="selector-item"
           >
             <div
-              v-for="(item, index) in data[plant]"
+              v-for="(item, index) in data[plant as keyof typeof data]"
               :key="index"
               :class="{ active: chiosend[plantIndex] && chiosend[plantIndex].id == item.id }"
               class="map-item"
@@ -41,7 +41,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { onMounted, reactive, ref } from "vue";
 import { aMapSwitch } from "@/config/index";
 import mapping from "@/views/my-components/map/index.vue";
@@ -50,41 +49,59 @@ import { Message } from "@/utils/message";
 
 const emit = defineEmits(["callback"]);
 
+/** 省/市/区/街道节点 */
+interface RegionNode {
+  id?: string | number;
+  name?: string;
+  value?: string;
+  [key: string]: unknown;
+}
+
+/** 已选层级（空字符串表示未选） */
+type ChosenStep = RegionNode | "";
+
 const enableMap = ref(false);
 const mapDefault = ref("select");
-const data = reactive({
+const data = reactive<Record<"province" | "city" | "area" | "street", RegionNode[]>>({
   province: [],
   city: [],
   area: [],
   street: [],
 });
-const chiosend = ref([]);
+const chiosend = ref<ChosenStep[]>([]);
 
-// 模板 ref，对应高德地图子组件
-const map = ref(null);
+// 模板 ref，对应高德地图子组件（本组件不访问其成员，仅由子组件 emit 回传）
+const map = ref<unknown>(null);
 
 onMounted(() => {
-  chiosend.value = new Array(4).fill("");
+  chiosend.value = new Array<ChosenStep>(4).fill("");
 });
 
-function open() {
+function open(): void {
   enableMap.value = true;
   init({ id: 0 }, "province");
 }
-function changeMap(val) {
-  mapDefault.value = val;
+
+function changeMap(val: string): void {
+  mapDefault.value = String(val);
 }
-function init(val, level = "province", index) {
+
+function init(
+  val: RegionNode,
+  level: string | number = "province",
+  index?: number,
+): void {
   if (level === 0) {
     chiosend.value.splice(3, 1, val);
   } else {
-    API_Setup.getChildRegion(val.id).then((res) => {
-      if (res.result.length && val.id !== 0) {
-        chiosend.value[index] = val;
-      } else if (!res.result.length) {
-        chiosend.value[index] = val;
+    API_Setup.getChildRegion(val.id ?? "").then((res) => {
+      const list = (res.result ?? []) as unknown as RegionNode[];
+      if (list.length && val.id !== 0) {
+        chiosend.value[Number(index ?? 0)] = val;
+      } else if (!list.length) {
+        chiosend.value[Number(index ?? 0)] = val;
       }
-      data[level] = res.result;
+      data[level as "province" | "city" | "area" | "street"] = list;
       if (level === "city") {
         data.area = [];
         data.street = [];
@@ -100,19 +117,21 @@ function init(val, level = "province", index) {
     });
   }
 }
-function getAddress(center) {
+function getAddress(center: unknown): void {
   emit("callback", {
     type: mapDefault.value,
     data: center,
   });
   enableMap.value = false;
 }
-function finished() {
+function finished(): void {
   if (!chiosend.value[0]) {
     Message.error("请选择地址");
     return;
   }
-  const params = chiosend.value.filter((item) => item !== "" && item.value !== "");
+  const params = chiosend.value.filter(
+    (item): item is RegionNode => item !== "" && item.value !== "",
+  );
   enableMap.value = false;
   emit("callback", {
     type: mapDefault.value,
