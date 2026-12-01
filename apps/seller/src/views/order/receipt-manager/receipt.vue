@@ -182,7 +182,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { onMounted, ref } from "vue";
 import * as API_Order from "@/api/order";
 import { uploadFile } from "@/libs/axios";
@@ -200,26 +199,67 @@ const receiptDetailLoading = ref(false);
 const invoiceSubmitting = ref(false);
 const receiptModalMode = ref("detail");
 const uploadFileUrl = ref(uploadFile);
-const accessToken = ref({});
+const accessToken = ref<{ accessToken?: unknown }>({});
 const receiptUploadData = ref({ directoryPath: "default" }); // OSS 上传目录（与后端存储配置一致）
-const currentReceipt = ref({});
-const selectedReceiptRow = ref(null);
-const searchForm = ref({
+/** 发票申请行 / 详情 */
+interface ReceiptRow {
+  id?: string | number;
+  orderSn?: string;
+  memberName?: string;
+  orderStatus?: string;
+  receiptStatus?: number | string;
+  receiptType?: string | number;
+  invoiceKind?: string;
+  receiptTitle?: string;
+  companyName?: string;
+  personalName?: string;
+  taxpayerId?: string;
+  companyAddress?: string;
+  companyPhone?: string;
+  bankName?: string;
+  bankAccount?: string;
+  receiptContent?: string;
+  receiptPrice?: number | string;
+  receiptPhone?: string;
+  invoiceAddress?: string;
+  invoiceFileUrl?: string;
+  [key: string]: unknown;
+}
+
+/** 查询表单 */
+interface ReceiptQuery {
+  pageNumber: number;
+  pageSize: number;
+  sort: string;
+  order: string;
+  receiptStatus: string;
+  orderSn?: string;
+  memberName?: string;
+  receiptTitle?: string;
+  [key: string]: unknown;
+}
+
+const currentReceipt = ref<ReceiptRow>({});
+const selectedReceiptRow = ref<ReceiptRow | null>(null);
+const searchForm = ref<ReceiptQuery>({
   pageNumber: 1,
   pageSize: 10,
   sort: "createTime",
   order: "desc",
   receiptStatus: "",
+  orderSn: "",
+  memberName: "",
+  receiptTitle: "",
 });
-const data = ref([]);
+const data = ref<ReceiptRow[]>([]);
 const total = ref(0);
 
 // searchFormRef / tableRef：模板 ref 改名避免与顶层变量互相覆盖
 const searchFormRef = ref(null);
 const tableRef = ref(null);
 
-function orderStatusText(status) {
-  const map = {
+function orderStatusText(status?: string | null): string {
+  const map: Record<string, string> = {
     UNPAID: "未付款",
     PAID: "已付款",
     UNDELIVERED: "待发货",
@@ -228,10 +268,13 @@ function orderStatusText(status) {
     TAKE: "待核验",
     CANCELLED: "已取消",
   };
+  if (!status) return "-";
   return map[status] || status;
 }
-function orderStatusTagType(status) {
-  const map = {
+function orderStatusTagType(
+  status?: string | null,
+): "primary" | "success" | "warning" | "info" | "danger" {
+  const map: Record<string, "primary" | "success" | "warning" | "info" | "danger"> = {
     UNPAID: "danger",
     PAID: "primary",
     UNDELIVERED: "info",
@@ -240,49 +283,50 @@ function orderStatusTagType(status) {
     TAKE: "warning",
     CANCELLED: "danger",
   };
+  if (!status) return "info";
   return map[status] || "info";
 }
-function canInvoicing(row) {
+function canInvoicing(row?: ReceiptRow | null): boolean {
   if (!row) return false;
   return (
     (row.orderStatus === "COMPLETED" || row.orderStatus === "DELIVERED") &&
     Number(row.receiptStatus) === 0
   );
 }
-function initUploadAccessToken() {
+function initUploadAccessToken(): void {
   accessToken.value = { accessToken: getStore(STORAGE_KEYS.accessToken) };
 }
-function hasValue(value) {
+function hasValue(value?: unknown): boolean {
   if (value === null || value === undefined) return false;
   return String(value).trim() !== "";
 }
-function hasPrice(value) {
+function hasPrice(value?: unknown): boolean {
   return value !== null && value !== undefined && value !== "";
 }
-function formatPrice(value) {
+function formatPrice(value?: number | string | null): string {
   if (value === null || value === undefined || value === "") return "暂无";
   return `￥${value}`;
 }
-function isVatSpecialReceipt(receipt) {
+function isVatSpecialReceipt(receipt?: ReceiptRow | null): boolean {
   if (!receipt) return false;
   const receiptType = receipt.receiptType != null ? String(receipt.receiptType).trim() : "";
   return receiptType === "2" || receiptType === "增值税专用发票" || receipt.invoiceKind === "VAT_SPECIAL";
 }
-function formatReceiptType(receipt) {
+function formatReceiptType(receipt?: ReceiptRow | null): string {
   if (!receipt || (!receipt.receiptType && !receipt.invoiceKind)) return "电子普通发票";
   const receiptType = receipt.receiptType != null ? String(receipt.receiptType).trim() : "";
   if (receiptType === "电子普通发票" || receiptType === "增值税专用发票") return receiptType;
   return isVatSpecialReceipt(receipt) ? "增值税专用发票" : "电子普通发票";
 }
-function getInvoiceAddress(receipt) {
+function getInvoiceAddress(receipt?: ReceiptRow | null): string {
   if (!receipt) return "";
   return receipt.invoiceAddress || receipt.invoiceFileUrl || "";
 }
-function buildInvoicingPayload() {
+function buildInvoicingPayload(): { invoiceAddress?: string } {
   const invoiceAddress = getInvoiceAddress(currentReceipt.value);
   return invoiceAddress ? { invoiceAddress } : {};
 }
-function beforeInvoiceUpload(file) {
+function beforeInvoiceUpload(file: File): boolean {
   const allowed = ["image/jpeg", "image/jpg", "image/png", "application/pdf"];
   const okType = allowed.includes(file.type) || /\.(jpg|jpeg|png|pdf)$/i.test(file.name);
   if (!okType) {
@@ -295,7 +339,7 @@ function beforeInvoiceUpload(file) {
   }
   return true;
 }
-function handleInvoiceUploadSuccess(res) {
+function handleInvoiceUploadSuccess(res?: { success?: boolean; result?: string; message?: string }): void {
   if (res && res.success && res.result) {
     currentReceipt.value.invoiceAddress = res.result;
     if (selectedReceiptRow.value) {
@@ -306,49 +350,55 @@ function handleInvoiceUploadSuccess(res) {
     Message.error((res && res.message) || "发票上传失败");
   }
 }
-function handleInvoiceUploadError() {
+function handleInvoiceUploadError(): void {
   Message.error("发票上传失败");
 }
-function viewInvoiceFile(url) {
+function viewInvoiceFile(url?: string | null): void {
   if (!url) return;
   window.open(url, "_blank");
 }
-function init() {
+function init(): void {
   getData();
 }
-function changePage(v) {
+function changePage(v: number): void {
   searchForm.value.pageNumber = v;
   getData();
 }
-function changePageSize(v) {
+function changePageSize(v: number): void {
   searchForm.value.pageSize = v;
   getData();
 }
-function handleSearch() {
+function handleSearch(): void {
   searchForm.value.pageNumber = 1;
   getData();
 }
-function handleReset() {
+function handleReset(): void {
   searchForm.value = {
     pageNumber: 1,
     pageSize: 10,
     sort: "createTime",
     order: "desc",
     receiptStatus: "",
+    orderSn: "",
+    memberName: "",
+    receiptTitle: "",
   };
   getData();
 }
-function getData() {
+function getData(): void {
   loading.value = true;
   API_Order.getReceiptPage(searchForm.value).then((res) => {
     loading.value = false;
     if (res.success) {
-      data.value = res.result.records;
-      total.value = res.result.total;
+      const page = res.result as unknown as
+        | { records?: ReceiptRow[]; total?: number }
+        | undefined;
+      data.value = page?.records ?? [];
+      total.value = page?.total ?? 0;
     }
   });
 }
-async function openReceiptModal(row, mode = "detail") {
+async function openReceiptModal(row: ReceiptRow, mode = "detail"): Promise<void> {
   if (!row) return;
   receiptModalMode.value = mode;
   selectedReceiptRow.value = row;
@@ -356,9 +406,9 @@ async function openReceiptModal(row, mode = "detail") {
   receiptModalVisible.value = true;
   receiptDetailLoading.value = true;
   try {
-    const res = await API_Order.getReceiptDetail(row.id);
+    const res = await API_Order.getReceiptDetail(row.id ?? "");
     if (res.success && res.result) {
-      currentReceipt.value = { ...row, ...res.result };
+      currentReceipt.value = { ...row, ...(res.result as unknown as ReceiptRow) };
     } else {
       Message.warning("发票详情获取失败，已展示列表中的发票信息");
     }
@@ -368,7 +418,7 @@ async function openReceiptModal(row, mode = "detail") {
     receiptDetailLoading.value = false;
   }
 }
-async function submitInvoicing() {
+async function submitInvoicing(): Promise<void> {
   if (!selectedReceiptRow.value) return;
   if (!canInvoicing(selectedReceiptRow.value)) {
     Message.warning("当前订单状态不支持开票");
@@ -381,7 +431,7 @@ async function submitInvoicing() {
   }
   invoiceSubmitting.value = true;
   try {
-    const res = await API_Order.invoicing(selectedReceiptRow.value.id, params);
+    const res = await API_Order.invoicing(selectedReceiptRow.value.id ?? "", params);
     if (res.success) {
       Message.success("开票成功");
       receiptModalVisible.value = false;

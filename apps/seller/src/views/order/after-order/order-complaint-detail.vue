@@ -189,28 +189,60 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { onMounted, reactive, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import * as API_Order from "@/api/order";
 import { Message } from "@/utils/message";
-import uploadPicThumb from "@/views/my-components/lili/upload-pic-thumb";
+import uploadPicThumb from "@/views/my-components/lili/upload-pic-thumb.vue";
 
 defineOptions({ name: "orderComplaintDetail" });
 
 const route = useRoute();
 const router = useRouter();
 
-const emptyComplaint = () => ({
+/** 投诉沟通记录 */
+interface ComplaintCommunication {
+  owner?: string;
+  content?: string;
+  createTime?: string;
+  [key: string]: unknown;
+}
+
+/** 投诉详情 */
+interface ComplaintInfo {
+  id?: string | number;
+  orderSn?: string;
+  orderTime?: string;
+  createTime?: string;
+  orderPrice?: number | string;
+  complainStatus?: string;
+  complainTopic?: string;
+  content?: string;
+  goodsImage?: string;
+  goodsName?: string;
+  num?: number;
+  appealContent?: string;
+  appealTime?: string;
+  appealImages?: string;
+  arbitrationResult?: string;
+  consigneeName?: string;
+  consigneeAddressPath?: string;
+  consigneeMobile?: string;
+  images?: string;
+  orderComplaintCommunications: ComplaintCommunication[];
+  [key: string]: unknown;
+}
+
+const emptyComplaint = (): ComplaintInfo => ({
   id: "",
   orderComplaintCommunications: [],
 });
 
 const loading = ref(false);
 const id = ref("");
-const complaintInfo = ref(emptyComplaint());
-const images = ref([]);
-const appealImages = ref([]);
+const complaintInfo = ref<ComplaintInfo>(emptyComplaint());
+const images = ref<string[]>([]);
+const appealImages = ref<string[]>([]);
 const submitLoading = ref(false);
 const params = reactive({
   content: "",
@@ -223,20 +255,26 @@ const appeal = reactive({
 });
 
 onMounted(() => {
-  id.value = route.query.id;
+  id.value = queryId();
   getDetail();
 });
 
 watch(
   () => route.query.id,
-  (val) => {
-    id.value = val;
+  () => {
+    id.value = queryId();
     getDetail();
-  }
+  },
 );
 
-function complainStatusText(v) {
-  const map = {
+/** 路由 query 里的投诉 id（统一成字符串） */
+function queryId(): string {
+  const raw = route.query.id;
+  return Array.isArray(raw) ? String(raw[0] ?? "") : String(raw ?? "");
+}
+
+function complainStatusText(v?: string | null): string {
+  const map: Record<string, string> = {
     NEW: "新投诉",
     CANCEL: "已撤销",
     WAIT_APPEAL: "待申诉",
@@ -244,21 +282,23 @@ function complainStatusText(v) {
     WAIT_ARBITRATION: "等待仲裁",
     COMPLETE: "已完成",
   };
-  return map[v] || v || "-";
+  if (!v) return "-";
+  return map[v] || v;
 }
-function getDetail() {
+function getDetail(): void {
   if (!id.value) return;
   loading.value = true;
   API_Order.getOrderComplainDetail(id.value)
     .then((res) => {
       loading.value = false;
       if (res.success) {
-        complaintInfo.value = res.result || emptyComplaint();
-        images.value = (res.result.images || "")
+        const detail = (res.result ?? emptyComplaint()) as unknown as ComplaintInfo;
+        complaintInfo.value = detail;
+        images.value = String(detail.images ?? "")
           .split(",")
           .map((s) => s.trim())
           .filter(Boolean);
-        appealImages.value = (res.result.appealImages || "")
+        appealImages.value = String(detail.appealImages ?? "")
           .split(",")
           .map((s) => s.trim())
           .filter(Boolean);
@@ -268,10 +308,10 @@ function getDetail() {
       loading.value = false;
     });
 }
-function returnDataList() {
+function returnDataList(): void {
   router.push({ name: "order-complaint" });
 }
-function appealSubmit() {
+function appealSubmit(): void {
   if (!appeal.appealContent) {
     Message.error("请填写申诉内容");
     return;

@@ -157,7 +157,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { computed, onMounted, ref } from "vue";
 import { useTable } from "@/utils/use-table";
 import { useRoute } from "vue-router";
@@ -171,10 +170,60 @@ defineOptions({ name: "order-list" });
 
 const route = useRoute();
 
-const { loading, data, total, searchForm, getDataList } = useTable(API_Order.getOrderList, {
+/** 订单行 */
+interface OrderRow {
+  id?: string | number;
+  sn?: string;
+  orderSn?: string;
+  orderStatus?: string;
+  clientType?: string;
+  paymentMethod?: string;
+  orderPromotionType?: string;
+  createTime?: string;
+  flowPrice?: number | string;
+  orderItems?: Array<Record<string, unknown>>;
+  allowOperationVO?: Record<string, unknown>;
+  [key: string]: unknown;
+}
+
+/** 各状态订单数量 */
+interface OrderNumData {
+  waitPayNum?: number;
+  waitDeliveryNum?: number;
+  waitShipNum?: number;
+  partsDeliveredNumNum?: number;
+  deliveredNum?: number;
+  waitCheckNum?: number;
+  waitSelfPickNum?: number;
+  finishNum?: number;
+  closeNum?: number;
+  [key: string]: unknown;
+}
+
+/** 查询表单 */
+interface OrderQuery {
+  sort: string;
+  order: string;
+  startDate: string | Date;
+  endDate: string | Date;
+  orderType: string;
+  orderSn: string;
+  keywords: string;
+  goodsType: string;
+  orderStatus: string;
+  paymentMethod: string;
+  orderPromotionType: string;
+  pageNumber: number;
+  pageSize: number;
+  [key: string]: unknown;
+}
+
+const { loading, data, total, searchForm, getDataList } = useTable<OrderRow, OrderQuery>(API_Order.getOrderList, {
   pageSize: 20,
   immediate: false,
   form: {
+    pageNumber: 1,
+    pageSize: 20,
     sort: "createTime",
     order: "desc",
     startDate: "",
@@ -188,8 +237,8 @@ const { loading, data, total, searchForm, getDataList } = useTable(API_Order.get
     orderPromotionType: "",
   },
 });
-const selectDate = ref(null);
-const orderNumData = ref({});
+const selectDate = ref<Date[] | null>(null);
+const orderNumData = ref<OrderNumData>({});
 const currentStatus = ref("ALL");
 
 // searchFormRef：模板 ref 改名避免与顶层变量互相覆盖
@@ -238,7 +287,8 @@ const orderStatusWithCount = computed(() => {
 });
 
 onMounted(() => {
-  const orderStatus = route.query.orderStatus;
+  const raw = route.query.orderStatus;
+  const orderStatus = Array.isArray(raw) ? String(raw[0] ?? "") : String(raw ?? "");
   if (orderStatus) {
     currentStatus.value = orderStatus;
     searchForm.orderStatus = orderStatus;
@@ -246,24 +296,37 @@ onMounted(() => {
   init();
 });
 
-function onStatusTabClick(tab) {
-  orderStatusClick(tab.paneName);
+function onStatusTabClick(tab: { paneName?: string | number }): void {
+  orderStatusClick(String(tab.paneName ?? "ALL"));
 }
-function orderGoods(row) {
-  const items = row && row.orderItems;
+/** 订单商品行（orderItems 的元素，模板里只读展示） */
+interface OrderGoodsRow {
+  sn?: string | number;
+  image?: string;
+  name?: string;
+  specs?: string;
+  goodsPrice?: number | string;
+  num?: number;
+  afterSaleStatus?: string;
+  [key: string]: unknown;
+}
+
+function orderGoods(row?: OrderRow | null): OrderGoodsRow[] {
+  const items = row?.orderItems as OrderGoodsRow[] | undefined;
   return items && items.length ? items : [{}];
 }
-function afterSaleText(status) {
-  const map = {
+function afterSaleText(status?: string | null): string {
+  const map: Record<string, string> = {
     NOT_APPLIED: "—",
     NEW: "—",
     PART_AFTER_SALE: "部分售后",
     ALREADY_APPLIED: "售后中",
     EXPIRED: "不可售后",
   };
+  if (!status) return "—";
   return map[status] || "—";
 }
-function copyText(text) {
+function copyText(text?: string | null): void {
   if (!text) {
     return;
   }
@@ -274,7 +337,7 @@ function copyText(text) {
   }
   copyTextFallback(text, done);
 }
-function copyTextFallback(text, done) {
+function copyTextFallback(text: string, done: () => void): void {
   const input = document.createElement("textarea");
   input.value = text;
   document.body.appendChild(input);
@@ -283,32 +346,35 @@ function copyTextFallback(text, done) {
   document.body.removeChild(input);
   done();
 }
-function clientTypeText(v) {
-  const map = { H5: "移动端", PC: "PC端", WECHAT_MP: "小程序端", APP: "移动应用端" };
-  return map[v] || v || "-";
+function clientTypeText(v?: string | null): string {
+  const map: Record<string, string> = { H5: "移动端", PC: "PC端", WECHAT_MP: "小程序端", APP: "移动应用端" };
+  if (!v) return "-";
+  return map[v] || v;
 }
-function orderPromotionText(v) {
-  const map = {
+function orderPromotionText(v?: string | null): string {
+  const map: Record<string, string> = {
     NORMAL: "普通订单",
     PINTUAN: "拼团订单",
     GIFT: "赠品订单",
     POINTS: "积分订单",
     KANJIA: "砍价订单",
   };
-  return map[v] || v || "-";
+  if (!v) return "-";
+  return map[v] || v;
 }
-function paymentMethodText(v) {
-  const map = {
+function paymentMethodText(v?: string | null): string {
+  const map: Record<string, string> = {
     NOT_ACTUALLY_PAID: "-",
     WECHAT: "微信支付",
     ALIPAY: "支付宝",
     WALLET: "余额支付",
     BANK_TRANSFER: "线下转账",
   };
-  return map[v] || v || "-";
+  if (!v) return "-";
+  return map[v] || v;
 }
-function orderStatusText(v) {
-  const map = {
+function orderStatusText(v?: string | null): string {
+  const map: Record<string, string> = {
     UNPAID: "未付款",
     PAID: "已付款",
     UNDELIVERED: "待发货",
@@ -319,10 +385,13 @@ function orderStatusText(v) {
     TAKE: "待核验",
     CANCELLED: "已关闭",
   };
-  return map[v] || v || "-";
+  if (!v) return "-";
+  return map[v] || v;
 }
-function orderStatusTagType(v) {
-  const map = {
+function orderStatusTagType(
+  v?: string | null,
+): "primary" | "success" | "warning" | "info" | "danger" {
+  const map: Record<string, "primary" | "success" | "warning" | "info" | "danger"> = {
     UNPAID: "danger",
     PAID: "primary",
     UNDELIVERED: "info",
@@ -333,28 +402,29 @@ function orderStatusTagType(v) {
     TAKE: "warning",
     CANCELLED: "danger",
   };
+  if (!v) return "info";
   return map[v] || "info";
 }
-function init() {
+function init(): void {
   getDataList();
   getOrderNumData();
 }
-function changePage(v) {
+function changePage(v: number): void {
   searchForm.pageNumber = v;
   getDataList();
 }
-function changePageSize(v) {
+function changePageSize(v: number): void {
   searchForm.pageNumber = 1;
   searchForm.pageSize = v;
   getDataList();
 }
-function handleSearch() {
+function handleSearch(): void {
   searchForm.pageNumber = 1;
   searchForm.pageSize = 20;
   getDataList();
   getOrderNumData();
 }
-function selectDateRange(v) {
+function selectDateRange(v?: Date[] | null): void {
   if (v && v.length === 2) {
     searchForm.startDate = v[0];
     searchForm.endDate = v[1];
@@ -363,17 +433,17 @@ function selectDateRange(v) {
     searchForm.endDate = "";
   }
 }
-function detail(v, openFulfill = false) {
+function detail(v: OrderRow, openFulfill = false): void {
   customRouterPush({
     name: "order-detail",
     query: {
-      sn: v.sn,
+      sn: String(v.sn ?? ""),
       ...(openFulfill ? { openFulfill: "1" } : {}),
       ...(openFulfill && v.orderStatus === "PARTS_DELIVERED" ? { fulfillMode: "SPLIT" } : {}),
     },
   });
 }
-function canShip(row) {
+function canShip(row?: OrderRow | null): boolean {
   if (!row) return false;
   if (row.allowOperationVO) {
     return canShowShipButton(row.allowOperationVO, row);
@@ -381,14 +451,14 @@ function canShip(row) {
   if (isNonShippableOrder(row)) return false;
   return row.orderStatus === "UNDELIVERED" || row.orderStatus === "PARTS_DELIVERED";
 }
-async function exportOrder() {
+async function exportOrder(): Promise<void> {
   if (!searchForm.startDate || !searchForm.endDate) {
     Message.error("必须选择时间范围，搜索后进行导出！");
     return;
   }
   API_Order.exportOrder(searchForm)
     .then((res) => {
-      const blob = new Blob([res], {
+      const blob = new Blob([res as unknown as BlobPart], {
         type: "application/vnd.ms-excel;charset=utf-8",
       });
       if ("download" in document.createElement("a")) {
@@ -401,13 +471,16 @@ async function exportOrder() {
         URL.revokeObjectURL(link.href);
         document.body.removeChild(link);
       } else {
-        navigator.msSaveBlob(blob, "订单列表.xlsx");
+        // 旧版 IE/Edge 专有 API，标准库里没有声明
+        (navigator as unknown as {
+          msSaveBlob?: (blob: Blob, name: string) => void;
+        }).msSaveBlob?.(blob, "订单列表.xlsx");
       }
     })
-    .catch((err) => {});
+    .catch(() => {});
 }
-function orderStatusClick(name) {
-  if (name === "ALL" || name === "" || name === undefined) {
+function orderStatusClick(name?: string | null): void {
+  if (name === "ALL" || !name) {
     searchForm.orderStatus = "";
     currentStatus.value = "ALL";
   } else {
@@ -416,12 +489,20 @@ function orderStatusClick(name) {
   }
   getDataList();
 }
-function getOrderNumData() {
-  const { orderStatus, pageNumber, pageSize, sort, order, ...searchParams } = searchForm;
+function getOrderNumData(): void {
+  const {
+    orderStatus: _orderStatus,
+    pageNumber: _pageNumber,
+    pageSize: _pageSize,
+    sort: _sort,
+    order: _order,
+    ...searchParams
+  } = searchForm;
+  void [_orderStatus, _pageNumber, _pageSize, _sort, _order];
   API_Order.getOrderNum(searchParams)
     .then((res) => {
       if (res.success) {
-        orderNumData.value = res.result;
+        orderNumData.value = (res.result ?? {}) as unknown as OrderNumData;
       }
     })
     .catch((err) => {
