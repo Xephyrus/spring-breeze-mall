@@ -32,7 +32,7 @@
 |---|---|---|
 | **manager** 平台运营端 | 商品、订单、会员、营销、分销、直播、装修、统计、系统设置 | ✅ Vue 3.5 + TS + Vite 8（路由/菜单 kebab 已对齐） |
 | **seller** 商家端 | 商家入驻、商品、订单、结算 | ✅ Vue 3 + TS + Vite 8（SFC 全量 `lang="ts"`；`strict` 完整生效 = `strictTemplates` + `noImplicitAny` + `strictNullChecks`，`LooseValue` 已清零） |
-| **buyer** PC 买家端 | 商城前台 | ✅ Vue 3 + TS + Vite 8（SFC 全量 `lang="ts"`，路由 kebab 已对齐） |
+| **buyer** PC 买家端 | 商城前台 | ✅ Vue 3 + TS + Vite 8（SFC 全量 `lang="ts"` + `strictTemplates`；`noImplicitAny`/`strictNullChecks` 仍降级，LooseValue 清零待推进） |
 | **im** 客服端 | 在线客服、实时会话 | ✅ Vue 3 + TS + Vite 8 + SCSS（路由 kebab 已对齐；typecheck 0） |
 | **uniapp** 移动端 | H5 / 小程序 / App | ✅ TS 全量（214 个 SFC + 112 个 `.ts`），构建仍走 HBuilderX |
 
@@ -49,7 +49,7 @@
 | backend | — | — | **1044**（framework 871 + manager-api 96 + buyer-api 58 + im-api 19；10 个集成测试默认跳过，见 `backend/TEST-DEBT.md`） |
 
 
-前端 Vitest 合计约 **298** 例（四端 + shared），明细见 [`apps/TESTING.md`](apps/TESTING.md)。
+前端 Vitest 合计约 **331** 例（四端 + shared），明细见 [`apps/TESTING.md`](apps/TESTING.md)。
 
 ### 类型严格度（前端）
 
@@ -538,6 +538,7 @@ corepack pnpm ci:precheck      # 或 node scripts/check-case-sensitivity.mjs
 | [`apps/manager/SMOKE-REUSE.md`](apps/manager/SMOKE-REUSE.md) | 合并冒烟清单（78 条可勾选） |
 | [`apps/manager/LINT-DEBT.md`](apps/manager/LINT-DEBT.md) | 逐轮改造台账 |
 | [`apps/seller/MIGRATION-SELLER.md`](apps/seller/MIGRATION-SELLER.md) | seller 迁移记录（M0–M5，含菜单 SQL 与豁免说明） |
+| [`apps/seller/docs/type-debt.md`](apps/seller/docs/type-debt.md) | 前端类型债（seller 已收口；buyer 完整 strict 待推进） |
 | [`apps/seller/MIGRATION-BASELINE.md`](apps/seller/MIGRATION-BASELINE.md) | seller 迁移前基线（规模/重复面/风险） |
 | [`apps/seller/SMOKE-SELLER.md`](apps/seller/SMOKE-SELLER.md) | seller 冒烟清单（72 条可勾选） |
 | [`apps/im/MIGRATION-BASELINE.md`](apps/im/MIGRATION-BASELINE.md) | im 迁移基线（历史快照）与当前状态（已迁 SCSS、typecheck 清零） |

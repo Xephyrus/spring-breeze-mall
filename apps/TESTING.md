@@ -88,7 +88,7 @@ CI 里四个应用的 job 各有一个 `Test (vitest)` 步骤；`precheck` job �
 | `packages/shared/test/table-pager.spec.ts` 等 | `TablePager` / `PriceColorScheme` / `SetPassword` | 管理端共用组件（文件名 kebab-case） |
 | `apps/uniapp/scripts/test-goods-type.mjs` | `isECoupon` / `hasECouponInCheckout` / 卡密履约行 | 卡密结算免地址、履约明文展平；错了用户拿不到卡或被要地址 |
 
-当前各端 Vitest 用例数：manager **114**、seller **52**、im **22**、buyer **38**、shared **72**（合计约 **298**）。
+当前各端 Vitest 用例数：manager **114**、seller **85**、im **22**、buyer **38**、shared **72**（合计约 **331**）。
 
 uniapp 脚本（16）：`lottery-wheel` / `payment-success` / `goods-sku` / `order-evaluation` / `loading` / `mqtt-app-runtime` / `check-bankno` / `goods-type` / `appointment-goods` / `gift-card` / `foundation` / `display-format` / `live-setting` / `decorate-link` / `order-delivery` / `distribution-status`。
 

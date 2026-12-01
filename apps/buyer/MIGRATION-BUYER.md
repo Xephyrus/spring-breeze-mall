@@ -108,14 +108,18 @@ additionalData: (content, filepath) => {
 | M5 | 门禁接入 CI（typecheck + lint + build） |
 | M6 | `SMOKE-BUYER.md` 冒烟清单 |
 
-## M2：TypeScript 化（进行中）
+## M2：TypeScript 化（已完成基础设施 + SFC；严格模式仍有降级）
+
+> **现状摘要（相对 seller）**：基础设施 `.ts`、SFC 全量 `lang="ts"`、`allowJs: false`、`strictTemplates: true` 均已完成；
+> 仍保留 `noImplicitAny: false` / `strictNullChecks: false`，仓库内约 **497** 处 `LooseValue`（见根 README「类型严格度」与 `apps/seller/docs/type-debt.md` 的 buyer 段）。
+> 下一步可按 seller 套路清零 `LooseValue` 并打开完整 `strict`。
 
 ### 2.1 基础设施（已完成）
 
 **新增**
 | 文件 | 作用 |
 |---|---|
-| `tsconfig.json` / `tsconfig.app.json` / `tsconfig.node.json` | `strict: true` + `allowJs: true`（其余 `.js` 逐步迁移） |
+| `tsconfig.json` / `tsconfig.app.json` / `tsconfig.node.json` | 现为 `strict: true` + `allowJs: false` + `strictTemplates: true`；过渡期仍关 `noImplicitAny` / `strictNullChecks` |
 | `src/env.d.ts` | `BASE` 运行时全局（来自 `public/config.js`）、`import.meta.env`、无类型第三方包声明 |
 | `src/types/axios.d.ts` | 用 declare module 扩展 `AxiosRequestConfig`，声明 buyer 自有开关 |
 
@@ -507,4 +511,6 @@ src/utils/request.ts(13,16): error TS7016: Could not find a declaration file for
 **门禁对齐 manager**：`typecheck` / `lint` / `test` / `build` 全绿。
 仅豁免：`components/index-decorate/presets/double11Preset.js`（`tsconfig.app.json` exclude）。
 
-**follow-up**：seller wap 装修 16 个 panel/tpl 已补全 `lang="ts"`（见 seller README / MIGRATION）。
+**follow-up（已完成 / 待推进）**：
+- ✅ seller wap 装修 16 文件 `lang="ts"`，且 seller 已完整 `strict`、`LooseValue` 清零（见 seller README / `docs/type-debt.md`）。
+- ⏳ buyer：按 seller 同套路清零 `LooseValue` 并打开完整 `strict`（探针约 741 错，债务表见 `apps/seller/docs/type-debt.md`）。

@@ -46,7 +46,10 @@ wap 装修面板 10 个 + 3 个模板全部从「裸对象字面量 `export defa
 - **直播间添加商品无入口**：原 `callBackData` 依赖一个不存在的 emit，死代码已删；
   要恢复该功能需要补一个商品选择器。
 
-## buyer：尚未开始
+## buyer：SFC / strictTemplates 已齐，完整 strict 尚未开始
+
+buyer 已完成：基础设施 TS、SFC 全量 `lang="ts"`、`allowJs: false`、`strictTemplates: true`。
+尚未做的是与 seller 同级的 **LooseValue 清零 + 打开 `noImplicitAny` / `strictNullChecks`**。
 
 起点（实测）：
 

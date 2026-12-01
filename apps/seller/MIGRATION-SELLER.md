@@ -345,23 +345,26 @@ ratchet 同步收紧：`"lint": "eslint src --max-warnings 0"`（从此 CI 是�
 
 ---
 
-## M2.x · 配置收紧与 manager 对齐（✅）
+## M2.x · 配置收紧与完整 strict（✅）
 
-SFC 已全量 `lang="ts"`（含原 16 个 wap 装修 panel/tpl）后，收紧 `tsconfig.app.json`：
+SFC 已全量 `lang="ts"`（含原 16 个 wap 装修 panel/tpl）后，分步收紧并收口类型债：
 
 | 项 | 结果 |
 |---|---|
 | `allowJs` | `false`；`include` 去掉 `**/*.js`；`utils/md5.js` 靠 `md5.d.ts` 引用 |
-| `strictTemplates` | `true`；`vue-augment.d.ts` 补 vuedraggable / 装修 / 编辑器透传与 `v-loading` |
+| `strictTemplates` | `true` |
+| 完整 `strict` | ✅ 去掉 `noImplicitAny` / `strictNullChecks` 降级 |
+| `LooseValue` | ✅ 清零并删除 `types/loose.ts`；`check-loose-value-budget.mjs` 基线锁 0 |
+| `vue-augment` | ✅ 去掉万能事件；draggable / 热区 props 下沉到真实类型 |
 | 门禁 | `typecheck` / `lint` / `test` / `build` 全绿 |
 
-仍保留 `noImplicitAny: false`（装修 Options 过渡）；与 manager 的差异见 [`README.md`](./README.md)。
+过程中暴露的真 bug 与遗留功能缺口见 [`docs/type-debt.md`](./docs/type-debt.md)。与 manager 的业务差异见 [`README.md`](./README.md)。
 
 ## 待办（后续里程碑）
 
 | 里程碑 | 内容 |
 |---|---|
-| M2 | ✅ TS 渐进引入 + SFC `lang="ts"` + `allowJs`/`strictTemplates` 收紧 |
+| M2 | ✅ TS 渐进引入 + SFC `lang="ts"` + 完整 `strict` + `LooseValue` 清零 |
 | M3 | 命名统一 kebab（文件 + 路由 name/path + `li_store_menu` 同步 + 种子 SQL） |
 | M4 | 复用落地：消费 `packages/shared`、移植 `TablePager` / `useTable` |
 | M5 | 质量门收紧 + CI 增加 seller job |
