@@ -5,7 +5,11 @@
         <el-button @click="refresh">刷新</el-button>
         <el-button @click="add" type="primary">添加</el-button>
       </div>
-      <el-tabs @tab-click="handleClickType" v-model="currentTab" style="margin-top: 10px">
+      <el-tabs
+        v-model="currentTab"
+        style="margin-top: 10px"
+        @tab-click="(pane: unknown) => handleClickType(pane as { paneName?: string | number })"
+      >
         <el-tab-pane label="运费模板" name="INFO">
           <el-empty v-if="!shipInfo.length" description="暂无运费模板，点击右上角「添加」创建" />
           <table class="ncsc-default-table order m-b-30" :key="index" v-for="(item,index) in shipInfo">
@@ -22,7 +26,7 @@
                       <time class="update-time" title="最后编辑时间">{{item.updateTime}}</time>
                       <a class="action-link" @click="edit(item)">修改</a>
                       <span class="action-split">|</span>
-                      <a class="action-link" @click="remove(item.id)">删除</a>
+                      <a class="action-link" @click="remove(item.id ?? '')">删除</a>
                     </div>
                   </div>
                 </th>
@@ -153,7 +157,7 @@
               </div>
             </el-form-item>
             <el-form-item>
-              <el-button v-if="form.pricingMethod !== 'FREE'" @click="addShipTemplateChildren(index)">
+              <el-button v-if="form.pricingMethod !== 'FREE'" @click="addShipTemplateChildren()">
                 为指定城市设置运费模板
               </el-button>
               <el-button @click="handleSubmit" type="primary" style="margin-right:5px">保存
@@ -171,10 +175,9 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { ref, computed, onMounted } from "vue";
 import * as API_Shop from "@/api/shops";
-import multipleRegion from "@/views/lili-components/multiple-region";
+import multipleRegion from "@/views/lili-components/multiple-region.vue";
 import { useAppStore } from "@/stores/app";
 import { Message, Modal } from "@/utils/message";
 
@@ -184,18 +187,57 @@ defineOptions({
 
 const appStore = useAppStore();
 
+/** 运费模板子项（按地区计费） */
+interface FreightChild {
+  area: string;
+  areaId: string;
+  firstCompany: number;
+  firstPrice: number;
+  continuedCompany: number;
+  continuedPrice: number;
+  selectedAll: boolean;
+  [key: string]: unknown;
+}
+
+/** 运费模板 */
+interface FreightTemplate {
+  id?: string | number;
+  name: string;
+  pricingMethod: string;
+  updateTime?: string;
+  freightTemplateChildList?: FreightChild[];
+  [key: string]: unknown;
+}
+
+/** 地区选择组件实例 */
+interface MultipleRegionInstance {
+  open: (item: FreightChild, index: number) => void;
+  clear: () => void;
+}
+
+/** Element Plus 表单实例 */
+interface FormInstanceLike {
+  validate: (callback: (valid: boolean) => void) => void;
+}
+
+/** 地区节点（appStore.regions） */
+interface RegionNode {
+  name?: string;
+  selectedAll?: boolean;
+  [key: string]: unknown;
+}
+
 const gotop = ref(false);
-const index = ref("0");
 const selectedIndex = ref(0); //选中的地址模板下标
-const curItem = ref(""); //运费模板子模板
-const shipInfo = ref([]); // 运费模板数据
+const curItem = ref<FreightChild | null>(null); //运费模板子模板
+const shipInfo = ref<FreightTemplate[]>([]); // 运费模板数据
 const title = ref("添加运费模板"); // 模态框标题
 const operation = ref("INFO"); // 操作状态
 const currentTab = ref("INFO"); // 当前模板tab
 // submitLoading:false,
 const saveError = ref(false); // 是否显示错误提示
 const csTab = ref(false); // 添加运费模板显示
-const form = ref({
+const form = ref<FreightTemplate>({
   // 添加或编辑表单对象初始化数据
   name: "",
   pricingMethod: "WEIGHT",
@@ -218,20 +260,23 @@ const formValidate = {
   ],
 };
 
-const formRef = ref(null);
-const region = ref(null);
+const formRef = ref<FormInstanceLike | null>(null);
+const region = ref<MultipleRegionInstance | null>(null);
 
 const regions = computed(() => appStore.regions);
 
 // 初始化数据
-function init() {
+function init(): void {
   currentTab.value = "INFO";
   csTab.value = false;
   operation.value = "INFO";
   getData();
 }
 //切换tabPane
-function handleClickType(tab) {
+function handleClickType(tab: {
+  paneName?: string | number;
+  props?: { name?: string };
+}): void {
   const tabName = tab.paneName ?? tab.props?.name;
   if (tabName === "INFO") {
     getData();
@@ -239,8 +284,8 @@ function handleClickType(tab) {
   }
 }
 //添加运费模板
-function add() {
-  region.value.clear();
+function add(): void {
+  region.value?.clear();
   title.value = "添加运费模板";
   csTab.value = true;
   operation.value = "ADD";
@@ -262,12 +307,12 @@ function add() {
     ],
   };
 }
-function handleScroll() {
+function handleScroll(): void {
   let scrolltop = document.documentElement.scrollTop || document.body.scrollTop;
   scrolltop > 30 ? (gotop.value = true) : (gotop.value = false);
 }
 //修改运费模板
-function edit(item) {
+function edit(item: FreightTemplate): void {
   title.value = "修改运费模板";
   csTab.value = true;
   operation.value = "EDIT";
@@ -286,12 +331,12 @@ function edit(item) {
   }, 0);
 }
 //选择地区
-function editRegion(item, index) {
+function editRegion(item: FreightChild, index: number): void {
   selectedIndex.value = index;
   curItem.value = item;
 
-  regions.value.forEach((addr) => {
-    form.value.freightTemplateChildList.forEach((child) => {
+  (regions.value as RegionNode[]).forEach((addr) => {
+    (form.value.freightTemplateChildList ?? []).forEach((child) => {
       child.area.split(",").forEach((area) => {
         if (addr.name === area) {
           addr.selectedAll = true;
@@ -300,12 +345,12 @@ function editRegion(item, index) {
       });
     });
   });
-  appStore.shipTemplates = form.value.freightTemplateChildList;
+  appStore.shipTemplates = (form.value.freightTemplateChildList ?? []) as never[];
 
-  region.value.open(item, index);
+  region.value?.open(item, index);
 }
 //刷细数据
-function refresh() {
+function refresh(): void {
   csTab.value = false;
   operation.value = "INFO";
   currentTab.value = "INFO";
@@ -313,30 +358,36 @@ function refresh() {
   Message.success("刷新成功");
 }
 //运费模板数据
-function getData() {
+function getData(): void {
   API_Shop.getShipTemplate().then((res) => {
-    shipInfo.value = Array.isArray(res.result) ? res.result : [];
+    shipInfo.value = Array.isArray(res.result)
+      ? (res.result as unknown as FreightTemplate[])
+      : [];
   });
 }
 /**
  * 选择地址回调
  */
-function handleSelect(v) {
+function handleSelect(v: Array<Record<string, unknown>> | ""): void {
   let area = "";
   let areaId = "";
   if (v !== "") {
-    v.forEach((child) => {
+    v.forEach((raw) => {
+      const child = raw as {
+        name?: string;
+        selectedAll?: boolean;
+        selectedList?: Array<{ id?: string | number; name?: string }> | "";
+      };
       if (child.selectedList !== "") {
         // 只显示省份
 
         if (child.selectedAll) {
           area += child.name + ",";
-          form.value.freightTemplateChildList[
-            selectedIndex.value
-          ].selectedAll = true;
+          const target = form.value.freightTemplateChildList?.[selectedIndex.value];
+          if (target) target.selectedAll = true;
         }
 
-        child.selectedList.forEach((son) => {
+        (child.selectedList ?? []).forEach((son) => {
           if (child.selectedAll) {
             areaId += son.id + ",";
             return;
@@ -349,32 +400,28 @@ function handleSelect(v) {
       }
     });
   }
-  curItem.value.area = area;
-  curItem.value.areaId = areaId;
+  if (curItem.value) {
+    curItem.value.area = area;
+    curItem.value.areaId = areaId;
+  }
 }
 //添加或者修改运费模板
-function handleSubmit() {
-  const headers = {
-    "Content-Type": "application/json;charset=utf-8",
-  };
-
-  formRef.value.validate((valid) => {
+function handleSubmit(): void {
+  const elForm = formRef.value;
+  if (!elForm) return;
+  elForm.validate((valid: boolean) => {
     // const regNumber = /^\+?[1-9][0-9]*$/;
     // const regMoney =
     //   /(^[1-9]([0-9]+)?(\.[0-9]{1,2})?$)|(^(0){1}$)|(^[0-9]\.[0-9]([0-9])?$)/;
     if (valid) {
       if (form.value.pricingMethod !== "FREE") {
         //校验运费模板详细信息
-        for (
-          let i = 0;
-          i < form.value.freightTemplateChildList.length;
-          i++
-        ) {
+        const childList = form.value.freightTemplateChildList ?? [];
+        for (let i = 0; i < childList.length; i++) {
           if (
-            form.value.freightTemplateChildList[i].area === "" ||
-            form.value.freightTemplateChildList[i].firstCompany === "" ||
-            // form.value.freightTemplateChildList[i].firstPrice == "" ||
-            form.value.freightTemplateChildList[i].continuedCompany === ""
+            childList[i].area === "" ||
+            childList[i].firstCompany == null ||
+            childList[i].continuedCompany == null
             // form.value.freightTemplateChildList[i].continuedPrice == ""
           ) {
             saveError.value = true;
@@ -401,7 +448,10 @@ function handleSubmit() {
       }
 
       if (operation.value === "ADD") {
-        API_Shop.addShipTemplate(form.value, headers).then((res) => {
+        API_Shop.addShipTemplate(
+          form.value as unknown as Record<string, unknown>,
+          { "Content-Type": "application/json;charset=utf-8" },
+        ).then((res) => {
           if (res.success) {
             Message.success("新增成功");
             operation.value = "INFO";
@@ -411,7 +461,11 @@ function handleSubmit() {
           }
         });
       } else {
-        API_Shop.editShipTemplate(form.value.id, form.value, headers).then(
+        API_Shop.editShipTemplate(
+          String(form.value.id ?? ""),
+          form.value as unknown as Record<string, unknown>,
+          { "Content-Type": "application/json;charset=utf-8" },
+        ).then(
           (res) => {
             if (res.success) {
               Message.success("新增成功");
@@ -427,8 +481,8 @@ function handleSubmit() {
   });
 }
 //添加子模板
-function addShipTemplateChildren() {
-  const params = {
+function addShipTemplateChildren(): void {
+  const params: FreightChild = {
     area: "",
     areaId: "",
     firstCompany: 0,
@@ -437,18 +491,20 @@ function addShipTemplateChildren() {
     continuedPrice: 0,
     selectedAll: false,
   };
+  if (!form.value.freightTemplateChildList) form.value.freightTemplateChildList = [];
   form.value.freightTemplateChildList.push(params);
 }
 //删除一个子模板
-function removeTemplateChildren(index) {
-  if (Object.keys(form.value.freightTemplateChildList).length === 1) {
+function removeTemplateChildren(index: number): void {
+  const list = form.value.freightTemplateChildList ?? [];
+  if (list.length === 1) {
     Message.error("必须保留一个子模板");
     return;
   }
-  form.value.freightTemplateChildList.splice(index, 1);
+  list.splice(index, 1);
 }
 //删除运费模板
-function remove(id) {
+function remove(id: string | number): void {
   Modal.confirm({
     title: "确认删除",
     // 记得确认修改此处

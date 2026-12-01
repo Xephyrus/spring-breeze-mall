@@ -213,7 +213,7 @@
               <el-table-column label="补贴" prop="billPrice">
                 <template #default="{ row }">
                   <template v-if="row">
-                    <span v-if="orderSubsidyDisplay(row) === '-'">-</span>
+                    <span v-if="orderSubsidyDisplay(row) === 0 && !isPayFlow(row)">-</span>
                     <span v-else-if="isPayFlow(row)">{{ formatPrice(orderSubsidyDisplay(row)) }}</span>
                     <priceColorScheme v-else :value="negate(orderSubsidyDisplay(row))" />
                   </template>
@@ -293,7 +293,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { onBeforeRouteLeave, useRoute } from "vue-router";
 import { onMounted, reactive, ref, watch } from "vue";
 import * as filters from "@/utils/filters";
@@ -306,9 +305,86 @@ defineOptions({ name: "bill-detail" });
 
 const route = useRoute();
 
+/** 结算单详情 */
+interface BillDetail {
+  id?: string | number;
+  sn?: string;
+  billStatus?: string;
+  storeName?: string;
+  startTime?: string;
+  endTime?: string;
+  bankAccountName?: string;
+  bankAccountNumber?: string;
+  bankName?: string;
+  bankCode?: string;
+  payTime?: string | null;
+  billPrice?: number;
+  orderPrice?: number;
+  siteCouponCommission?: number;
+  pointSettlementPrice?: number;
+  kanjiaSettlementPrice?: number;
+  giftCardSubsidy?: number;
+  distributionCommission?: number;
+  commissionPrice?: number;
+  refundPrice?: number;
+  siteCouponRefundCommission?: number;
+  pointRefundSettlementPrice?: number;
+  kanjiaRefundSettlementPrice?: number;
+  giftCardRefundSubsidy?: number;
+  distributionRefundCommission?: number;
+  refundCommissionPrice?: number;
+  [key: string]: unknown;
+}
+
+/** 概览项（左侧结算单信息） */
+interface BillInfoRow {
+  name: string;
+  value: string | number;
+}
+
+/** 金额汇总项 */
+interface BillAmountRow {
+  billPrice: number;
+  orderPrice: number;
+  siteCouponCommission: number;
+  pointSettlementPrice: number;
+  kanjiaSettlementPrice: number;
+  giftCardSubsidy: number;
+  distributionCommission: number;
+  commissionPrice: number;
+  refundPrice: number;
+  siteCouponRefundCommission: number;
+  pointRefundSettlementPrice: number;
+  kanjiaRefundSettlementPrice: number;
+  giftCardRefundSubsidy: number;
+  distributionRefundCommission: number;
+  refundCommissionPrice: number;
+  [key: string]: unknown;
+}
+
+/** 账单流程步骤 */
+interface BillStatusStep {
+  status: string;
+  value: string;
+  title: string;
+  className?: string;
+}
+
+/** 订单流水行 */
+interface SellerFlowRow {
+  id?: string | number;
+  flowType?: string;
+  pointSettlementPrice?: number;
+  kanjiaSettlementPrice?: number;
+  siteCouponCommission?: number;
+  commissionPrice?: number;
+  distributionRebate?: number;
+  [key: string]: unknown;
+}
+
 const activeTab = ref("order");
 const loading = ref(false);
-const billData = ref([
+const billData = ref<BillAmountRow[]>([
   {
     billPrice: 0,
     orderPrice: 0,
@@ -327,7 +403,7 @@ const billData = ref([
     refundCommissionPrice: 0,
   },
 ]);
-const data = ref([
+const data = ref<BillInfoRow[]>([
   { name: "计算中", value: 0 },
   { name: "计算中", value: 0 },
   { name: "计算中", value: 0 },
@@ -339,9 +415,16 @@ const data = ref([
   { name: "计算中", value: 0 },
 ]);
 const id = ref("");
-const bill = ref({});
-const orderData = ref([]);
-const orderParam = reactive({
+const bill = ref<BillDetail>({});
+const orderData = ref<SellerFlowRow[]>([]);
+const orderParam = reactive<{
+  pageNumber: number;
+  pageSize: number;
+  sort: string;
+  order: string;
+  startDate: string | null;
+  endDate: string | null;
+}>({
   pageNumber: 1,
   pageSize: 20,
   sort: "id",
@@ -350,13 +433,13 @@ const orderParam = reactive({
   endDate: null,
 });
 const orderTotal = ref(0);
-const billStatusList = ref([
+const billStatusList = ref<BillStatusStep[]>([
   { status: "OUT", value: "已出账", title: "生成账单" },
   { status: "CHECK", value: "已对账", title: "商家对账" },
   { status: "PAY", value: "已付款", title: "平台付款" },
   { status: "COMPLETE", value: "已完成", title: "结算完成" },
 ]);
-const billStatusStep = ref([]);
+const billStatusStep = ref<BillStatusStep[]>([]);
 
 onMounted(() => {
   init();
@@ -365,7 +448,7 @@ onMounted(() => {
 watch(
   () => route.query.id,
   (val) => {
-    id.value = val;
+    id.value = queryId(val);
     getDetail();
   }
 );
@@ -377,41 +460,50 @@ onBeforeRouteLeave((to, from, next) => {
   next();
 });
 
-function formatPrice(value) {
+function formatPrice(value?: number | string | null): string {
   return filters.unitPrice(value, "￥");
 }
-function negate(value) {
+
+function negate(value: number): number {
   return 0 - value;
 }
-function isPayFlow(row) {
-  return row.flowType === "PAY";
+
+function isPayFlow(row?: SellerFlowRow | null): boolean {
+  return row?.flowType === "PAY";
 }
-function orderSubsidyTotal(row) {
+
+function orderSubsidyTotal(row: SellerFlowRow): number {
   return (
-    row.pointSettlementPrice + row.kanjiaSettlementPrice + row.siteCouponCommission
+    (row.pointSettlementPrice ?? 0) +
+    (row.kanjiaSettlementPrice ?? 0) +
+    (row.siteCouponCommission ?? 0)
   );
 }
-function orderSubsidyDisplay(row) {
+
+function orderSubsidyDisplay(row: SellerFlowRow): number {
   if (row.pointSettlementPrice === 0) {
-    return "-";
+    return 0;
   }
   return orderSubsidyTotal(row);
 }
-function orderCommissionDisplay(row) {
-  return row.commissionPrice === 0 ? "-" : row.commissionPrice;
+
+function orderCommissionDisplay(row: SellerFlowRow): string | number {
+  return row.commissionPrice === 0 ? "-" : (row.commissionPrice ?? 0);
 }
-function orderDistributionRebateDisplay(row) {
-  return row.distributionRebate === 0 ? "-" : row.distributionRebate;
+
+function orderDistributionRebateDisplay(row: SellerFlowRow): string | number {
+  return row.distributionRebate === 0 ? "-" : (row.distributionRebate ?? 0);
 }
-function orderExpenseTotal(row) {
-  return row.commissionPrice + row.distributionRebate;
+
+function orderExpenseTotal(row: SellerFlowRow): number {
+  return (row.commissionPrice ?? 0) + (row.distributionRebate ?? 0);
 }
 function getBillStatusStep() {
   billStatusStep.value = [];
   let current = "";
   let myCur = false;
   let myIdx = 0;
-  billStatusList.value.map((item, index) => {
+  billStatusList.value.forEach((item, index) => {
     if (item.status === bill.value.billStatus) {
       myCur = true;
       myIdx = index;
@@ -426,25 +518,26 @@ function getBillStatusStep() {
     billStatusStep.value.push({ ...item, className: current });
   });
   if (bill.value.billStatus === "COMPLETE") {
-    billStatusStep.value[billStatusStep.value.length - 1].className = "current";
+    const last = billStatusStep.value[billStatusStep.value.length - 1];
+    if (last) last.className = "current";
   }
 }
-function orderChangePage(v) {
+function orderChangePage(v: number): void {
   orderParam.pageNumber = v;
   getOrder();
 }
-function orderChangePageSize(v) {
+function orderChangePageSize(v: number): void {
   orderParam.pageNumber = 1;
   orderParam.pageSize = v;
   getOrder();
 }
-function reconciliation() {
+function reconciliation(): void {
   Modal.confirm({
     title: "确认核对结算单",
     content: "您确认要核对此结算单么?",
     loading: true,
     onOk: () => {
-      API_Shop.reconciliation(id.value).then((res) => {
+      API_Shop.reconciliation(id.value, {}).then((res) => {
         Modal.remove();
         if (res.success) {
           Message.success("账单核对成功");
@@ -454,10 +547,10 @@ function reconciliation() {
     },
   });
 }
-function download() {
+function download(): void {
   API_Shop.downloadBill(id.value)
     .then((res) => {
-      const blob = new Blob([res], {
+      const blob = new Blob([res as unknown as BlobPart], {
         type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
       });
       if ("download" in document.createElement("a")) {
@@ -470,47 +563,59 @@ function download() {
         URL.revokeObjectURL(link.href);
         document.body.removeChild(link);
       } else {
-        navigator.msSaveBlob(blob, "结算单-" + id.value + ".xlsx");
+        // 旧版 IE/Edge 专有 API，标准库里没有声明
+        (navigator as unknown as {
+          msSaveBlob?: (blob: Blob, name: string) => void;
+        }).msSaveBlob?.(blob, "结算单-" + id.value + ".xlsx");
       }
     })
-    .catch((err) => {});
+    .catch(() => {});
 }
-function init() {
-  id.value = route.query.id;
+/** 路由 query 里的结算单 id（统一成字符串） */
+function queryId(raw?: unknown): string {
+  const value = raw ?? route.query.id;
+  return Array.isArray(value) ? String(value[0] ?? "") : String(value ?? "");
+}
+
+function init(): void {
+  id.value = queryId();
   getDetail();
 }
-function getDetail() {
-  API_Shop.getBillDetail(id.value).then((res) => {
+
+function getDetail(): void {
+  API_Shop.getBillDetail(id.value, {}).then((res) => {
     if (res.success) {
-      bill.value = res.result;
+      bill.value = (res.result ?? {}) as unknown as BillDetail;
       initTable();
       getOrder();
       getBillStatusStep();
     }
   });
 }
-function initTable() {
+function initTable(): void {
   const billVal = bill.value;
-  const money = (val) => (val === null || val === undefined || val === "" ? 0 : val);
+  const money = (val?: number | null): number =>
+    val === null || val === undefined ? 0 : val;
 
   data.value[0].name = "结算单状态";
-  data.value[0].value = filters.unixSellerBillStatus(billVal.billStatus);
+  data.value[0].value = String(filters.unixSellerBillStatus(billVal.billStatus ?? ""));
   data.value[1].name = "结算单号";
-  data.value[1].value = billVal.sn;
+  data.value[1].value = billVal.sn ?? "";
   data.value[2].name = "店铺名称";
-  data.value[2].value = billVal.storeName;
+  data.value[2].value = billVal.storeName ?? "";
   data.value[3].name = "起止日期";
-  data.value[3].value = billVal.startTime + "~" + billVal.endTime;
+  data.value[3].value = `${billVal.startTime ?? ""}~${billVal.endTime ?? ""}`;
   data.value[4].name = "银行开户名";
-  data.value[4].value = billVal.bankAccountName;
+  data.value[4].value = billVal.bankAccountName ?? "";
   data.value[5].name = "银行账号";
-  data.value[5].value = billVal.bankAccountNumber;
+  data.value[5].value = billVal.bankAccountNumber ?? "";
   data.value[6].name = "开户行支行名称";
-  data.value[6].value = billVal.bankName;
+  data.value[6].value = billVal.bankName ?? "";
   data.value[7].name = "支行联行号";
-  data.value[7].value = billVal.bankCode;
+  data.value[7].value = billVal.bankCode ?? "";
   data.value[8].name = "支付时间";
-  data.value[8].value = billVal.payTime === null ? "未付款" : billVal.payTime;
+  data.value[8].value =
+    billVal.payTime === null || billVal.payTime === undefined ? "未付款" : billVal.payTime;
 
   billData.value[0].billPrice = money(billVal.billPrice);
   billData.value[0].orderPrice = money(billVal.orderPrice);
@@ -528,13 +633,16 @@ function initTable() {
   billData.value[0].distributionRefundCommission = money(billVal.distributionRefundCommission);
   billData.value[0].refundCommissionPrice = money(billVal.refundCommissionPrice);
 }
-function getOrder() {
+function getOrder(): void {
   loading.value = true;
   API_Shop.getSellerFlow(id.value, orderParam).then((res) => {
     loading.value = false;
     if (res.success) {
-      orderData.value = res.result.records;
-      orderTotal.value = res.result.total;
+      const page = res.result as unknown as
+        | { records?: SellerFlowRow[]; total?: number }
+        | undefined;
+      orderData.value = page?.records ?? [];
+      orderTotal.value = page?.total ?? 0;
     }
   });
 }
