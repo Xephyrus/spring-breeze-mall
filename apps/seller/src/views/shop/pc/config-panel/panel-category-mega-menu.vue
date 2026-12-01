@@ -151,7 +151,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { QuestionFilled, Plus, Delete, Top, Bottom } from '@element-plus/icons-vue';
 
 const props = defineProps({
@@ -214,12 +213,13 @@ function handleAddCategory() {
   });
 }
 
-function moveCat(idx, dir) {
+function moveCat(idx: string | number, dir: number): void {
   const list = props.options.categories;
-  const target = idx + dir;
+  const from = Number(idx);
+  const target = from + dir;
   if (target < 0 || target >= list.length) return;
-  const temp = list[idx];
-  list[idx] = list[target];
+  const temp = list[from];
+  list[from] = list[target];
   list[target] = temp;
 }
 </script>

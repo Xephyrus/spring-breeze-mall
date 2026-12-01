@@ -182,8 +182,17 @@ const props = defineProps({
 });
 
 // 注入全局选择器
-const openLinkPicker = inject('openLinkPicker', null);
-const openImagePicker = inject('openImagePicker', null);
+
+/** 图片/视频选择器注入签名 */
+type ImagePickerFn = (callback: (url: string) => void, selected?: unknown) => void;
+/** 链接选择器注入签名 */
+type LinkPickerFn = (
+  callback: (payload: { url?: string; title?: string; raw?: unknown }) => void,
+  selected?: unknown,
+) => void;
+
+const openLinkPicker = inject<LinkPickerFn | null>('openLinkPicker', null);
+const openImagePicker = inject<ImagePickerFn | null>('openImagePicker', null);
 
 // 1. 重新选择分类
 function handleSelectCategory(item) {

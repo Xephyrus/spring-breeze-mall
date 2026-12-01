@@ -114,7 +114,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { ref, computed, inject } from 'vue';
 import { ArrowRight, QuestionFilled } from '@element-plus/icons-vue';
 import { ElMessageBox } from 'element-plus';
@@ -244,14 +243,14 @@ const predefineColors = [
   '#0f172a'
 ];
 
-function handleColorChange(val) {
+function handleColorChange(val?: string | null): void {
   if (!val) return;
   if (/^rgba\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*0\s*\)$/.test(val)) {
     compStyle.value.backgroundColor = val.replace(/,\s*0\s*\)$/, ', 1)');
   }
 }
 
-function handleColorActiveChange(val) {
+function handleColorActiveChange(val?: string | null): void {
   if (!val) return;
   if (/^rgba\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*0\s*\)$/.test(val)) {
     compStyle.value.backgroundColor = val.replace(/,\s*0\s*\)$/, ', 1)');
@@ -266,7 +265,10 @@ function handleInputBlur() {
   }
 }
 
-const openImagePicker = inject('openImagePicker', null);
+/** 图片/视频选择器注入签名 */
+type ImagePickerFn = (callback: (url: string) => void, selected?: unknown) => void;
+
+const openImagePicker = inject<ImagePickerFn | null>('openImagePicker', null);
 
 function handleSelectImage() {
   if (openImagePicker) {

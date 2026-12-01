@@ -147,7 +147,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { inject } from 'vue';
 import { VideoCamera, Picture, Link, Close } from '@element-plus/icons-vue';
 import { ElMessageBox } from 'element-plus';
@@ -164,12 +163,22 @@ const props = defineProps({
 });
 
 // 注入来自 pc/index.vue 的全局选择器
-const openImagePicker = inject('openImagePicker', null);
-const openVideoPicker = inject('openVideoPicker', null);
-const openLinkPicker = inject('openLinkPicker', null);
+
+
+/** 图片/视频选择器注入签名 */
+type ImagePickerFn = (callback: (url: string) => void, selected?: unknown) => void;
+/** 链接选择器注入签名 */
+type LinkPickerFn = (
+  callback: (payload: { url?: string; title?: string; raw?: unknown }) => void,
+  selected?: unknown,
+) => void;
+
+const openImagePicker = inject<ImagePickerFn | null>('openImagePicker', null);
+const openVideoPicker = inject<ImagePickerFn | null>('openVideoPicker', null);
+const openLinkPicker = inject<LinkPickerFn | null>('openLinkPicker', null);
 
 // 提取 URL 中的文件名
-function getMediaName(url) {
+function getMediaName(url?: string | null): string {
   if (!url) return '';
   try {
     const cleanUrl = url.split('?')[0];

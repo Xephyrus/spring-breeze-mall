@@ -203,9 +203,20 @@ const props = defineProps({
 const defaultThumb = 'https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_1.png';
 
 // 注入来自 pc/index.vue 的全局选择器
-const openImagePicker = inject('openImagePicker', null);
-const openLinkPicker = inject('openLinkPicker', null);
-const openGoodsPicker = inject('openGoodsPicker', null);
+
+/** 图片/视频选择器注入签名 */
+type ImagePickerFn = (callback: (url: string) => void, selected?: unknown) => void;
+/** 链接选择器注入签名 */
+type LinkPickerFn = (
+  callback: (payload: { url?: string; title?: string; raw?: unknown }) => void,
+  selected?: unknown,
+) => void;
+/** 商品选择器注入签名 */
+type GoodsPickerFn = (callback: (goods: Record<string, unknown>[]) => void, selected?: unknown) => void;
+
+const openImagePicker = inject<ImagePickerFn | null>('openImagePicker', null);
+const openLinkPicker = inject<LinkPickerFn | null>('openLinkPicker', null);
+const openGoodsPicker = inject<GoodsPickerFn | null>('openGoodsPicker', null);
 
 const fallbackModal = ref(false);
 const tempSelectedGoods = ref([]);

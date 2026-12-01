@@ -191,7 +191,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { inject } from 'vue';
 import { Plus, Delete, Close, Link, Top, Bottom, QuestionFilled } from '@element-plus/icons-vue';
 import { ElMessageBox } from 'element-plus';
@@ -226,10 +225,30 @@ if (!Array.isArray(props.options.list)) {
 }
 
 // 注入全局选择器
-const openImagePicker = inject('openImagePicker', null);
-const openLinkPicker = inject('openLinkPicker', null);
 
-function handleSelectImage(slide) {
+/** 可编辑列表行（各面板按需扩展字段） */
+interface PanelRow {
+  img?: string;
+  url?: string;
+  title?: string;
+  tag?: string;
+  time?: string;
+  text?: string;
+  [key: string]: unknown;
+}
+
+/** 图片/视频选择器注入签名 */
+type ImagePickerFn = (callback: (url: string) => void, selected?: unknown) => void;
+/** 链接选择器注入签名 */
+type LinkPickerFn = (
+  callback: (payload: { url?: string; title?: string; raw?: unknown }) => void,
+  selected?: unknown,
+) => void;
+
+const openImagePicker = inject<ImagePickerFn | null>('openImagePicker', null);
+const openLinkPicker = inject<LinkPickerFn | null>('openLinkPicker', null);
+
+function handleSelectImage(slide: PanelRow): void {
   if (openImagePicker) {
     openImagePicker((url) => {
       if (url) slide.img = url;
@@ -249,7 +268,7 @@ function handleSelectImage(slide) {
   }
 }
 
-function handleSetLink(slide) {
+function handleSetLink(slide: PanelRow): void {
   if (openLinkPicker) {
     openLinkPicker(({ url, title }) => {
       slide.url = url;
@@ -270,12 +289,13 @@ function handleSetLink(slide) {
   }
 }
 
-function moveSlide(idx, dir) {
+function moveSlide(idx: string | number, dir: number): void {
   const list = props.options.list;
-  const target = idx + dir;
+  const from = Number(idx);
+  const target = from + dir;
   if (target < 0 || target >= list.length) return;
-  const temp = list[idx];
-  list[idx] = list[target];
+  const temp = list[from];
+  list[from] = list[target];
   list[target] = temp;
 }
 

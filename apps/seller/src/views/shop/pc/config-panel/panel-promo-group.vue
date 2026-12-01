@@ -160,7 +160,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { inject } from 'vue';
 import { Plus, Delete, Link, Picture, Close, Top, Bottom } from '@element-plus/icons-vue';
 import { ElMessageBox } from 'element-plus';
@@ -177,11 +176,32 @@ const props = defineProps({
 });
 
 // 注入来自 pc/index.vue 的全局选择器
-const openImagePicker = inject('openImagePicker', null);
-const openLinkPicker = inject('openLinkPicker', null);
+
+/** 可编辑列表行（各面板按需扩展字段） */
+interface PanelRow {
+  img?: string;
+  bgImg?: string;
+  url?: string;
+  title?: string;
+  tag?: string;
+  time?: string;
+  text?: string;
+  [key: string]: unknown;
+}
+
+/** 图片/视频选择器注入签名 */
+type ImagePickerFn = (callback: (url: string) => void, selected?: unknown) => void;
+/** 链接选择器注入签名 */
+type LinkPickerFn = (
+  callback: (payload: { url?: string; title?: string; raw?: unknown }) => void,
+  selected?: unknown,
+) => void;
+
+const openImagePicker = inject<ImagePickerFn | null>('openImagePicker', null);
+const openLinkPicker = inject<LinkPickerFn | null>('openLinkPicker', null);
 
 // 1. 选择卡片背景图片
-function handleSelectImage(card) {
+function handleSelectImage(card: PanelRow): void {
   if (openImagePicker) {
     openImagePicker((url) => {
       if (url) card.bgImg = url;
@@ -202,7 +222,7 @@ function handleSelectImage(card) {
 }
 
 // 2. 选择跳转链接
-function handleSelectLink(card) {
+function handleSelectLink(card: PanelRow): void {
   if (openLinkPicker) {
     openLinkPicker(({ url, title, raw }) => {
       if (url) card.url = url;
@@ -226,12 +246,13 @@ function handleSelectLink(card) {
 }
 
 // 3. 上移/下移卡片
-function moveCard(index, direction) {
-  const newIdx = index + direction;
+function moveCard(index: string | number, direction: number): void {
+  const from = Number(index);
+  const newIdx = from + direction;
   if (!Array.isArray(props.options.cards)) return;
   if (newIdx < 0 || newIdx >= props.options.cards.length) return;
-  const temp = props.options.cards[index];
-  props.options.cards[index] = props.options.cards[newIdx];
+  const temp = props.options.cards[from];
+  props.options.cards[from] = props.options.cards[newIdx];
   props.options.cards[newIdx] = temp;
 }
 

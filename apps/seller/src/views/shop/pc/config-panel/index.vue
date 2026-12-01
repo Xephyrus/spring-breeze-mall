@@ -26,8 +26,6 @@
 
     </div>
 
-
-
     <!-- 顶栏三 Tab 切换 -->
 
     <div class="panel-header-tabs">
@@ -76,8 +74,6 @@
 
     </div>
 
-
-
     <div class="panel-scroll-content">
 
       <!-- 1. 行配置 -->
@@ -111,8 +107,6 @@
 
       </div>
 
-
-
       <!-- 2. 组件配置 -->
 
       <div v-show="activeTab === 'component'">
@@ -124,8 +118,6 @@
         />
 
       </div>
-
-
 
       <!-- 3. 业务配置 -->
 
@@ -205,8 +197,6 @@
 
 </template>
 
-
-
 <script setup lang="ts">
 
 import { ref, computed } from 'vue';
@@ -231,12 +221,7 @@ import ComponentConfigPanel from './component-config-panel.vue';
 
 import { COMPONENT_DEFINITIONS } from '@/constants/decorate-pc';
 
-
-
 // 导入业务面板
-
-
-
 
 import PanelCategoryNav from './panel-category-nav.vue';
 
@@ -262,13 +247,9 @@ import PanelGoodsGrid from './panel-goods-grid.vue';
 import PanelChannelFloor from './panel-channel-floor.vue';
 import PanelRecommendFeed from './panel-recommend-feed.vue';
 
-
 import PanelTitle from './panel-title.vue';
 
-
 import PanelNotice from './panel-notice.vue';
-
-
 
 const props = defineProps({
 
@@ -306,8 +287,6 @@ const props = defineProps({
 
 });
 
-
-
 const emit = defineEmits([
 
   'move-row-up',
@@ -323,13 +302,9 @@ const emit = defineEmits([
   'tab-change'
 ]);
 
-
-
 // 默认组件配置
 
 const activeTab = ref('component');
-
-
 
 function setTab(tab: string): void {
   activeTab.value = tab;
@@ -352,8 +327,6 @@ defineExpose({
   activeTab
 });
 
-
-
 const currentSelectedTitle = computed(() => {
 
   if (props.selectedComponent) {
@@ -372,8 +345,6 @@ const currentSelectedTitle = computed(() => {
 
 });
 
-
-
 const currentSelectedIcon = computed(() => {
   if (props.selectedComponent) {
     const iconName =
@@ -384,14 +355,9 @@ const currentSelectedIcon = computed(() => {
   return Rank;
 });
 
-
-
 const panelMap = {
 
   // 结构 (3)
-
-
-
 
   // 导航 (3)
 
@@ -435,17 +401,13 @@ const panelMap = {
 
   // 营销 (1)
 
-
   // 内容 (3)
 
   titleBar: PanelTitle,
 
-
   noticeBar: PanelNotice
 
 };
-
-
 
 const businessPanelComponent = computed(() => {
 
@@ -459,8 +421,6 @@ const businessPanelComponent = computed(() => {
 
 </script>
 
-
-
 <style lang="scss" scoped>
 
 .pc-config-panel-container {
@@ -472,8 +432,6 @@ const businessPanelComponent = computed(() => {
   height: 100%;
 
   background: #ffffff;
-
-
 
   /* 顶部暗蓝选中卡片 */
 
@@ -495,15 +453,11 @@ const businessPanelComponent = computed(() => {
 
     box-sizing: border-box;
 
-
-
     .header-info {
 
       display: flex;
 
       flex-direction: column;
-
-
 
       .selected-tag {
 
@@ -514,8 +468,6 @@ const businessPanelComponent = computed(() => {
         margin-bottom: 4px;
 
       }
-
-
 
       .selected-name {
 
@@ -528,8 +480,6 @@ const businessPanelComponent = computed(() => {
       }
 
     }
-
-
 
     .header-icon-box {
 
@@ -553,8 +503,6 @@ const businessPanelComponent = computed(() => {
 
   }
 
-
-
   .panel-header-tabs {
 
     display: flex;
@@ -564,8 +512,6 @@ const businessPanelComponent = computed(() => {
     background: #ffffff;
 
     margin: 0 12px;
-
-
 
     .tab-btn {
 
@@ -587,15 +533,11 @@ const businessPanelComponent = computed(() => {
 
       transition: all 0.2s;
 
-
-
       &:hover {
 
         color: #ff6a00;
 
       }
-
-
 
       &.active {
 
@@ -611,8 +553,6 @@ const businessPanelComponent = computed(() => {
 
   }
 
-
-
   .panel-scroll-content {
 
     flex: 1;
@@ -622,8 +562,6 @@ const businessPanelComponent = computed(() => {
   }
 
 }
-
-
 
 .empty-panel {
 
@@ -637,13 +575,9 @@ const businessPanelComponent = computed(() => {
 
 }
 
-
-
 .business-wrapper {
 
   padding: 12px;
-
-
 
   .fallback-business {
 

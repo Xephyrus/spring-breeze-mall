@@ -159,7 +159,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { computed, inject } from 'vue';
 import { Plus, Delete, Top, Bottom, Link, Picture, Close } from '@element-plus/icons-vue';
 import { ElMessageBox } from 'element-plus';
@@ -176,8 +175,28 @@ const props = defineProps({
 });
 
 // 全局选择器注入
-const openImagePicker = inject('openImagePicker', null);
-const openLinkPicker = inject('openLinkPicker', null);
+
+/** 可编辑列表行（各面板按需扩展字段） */
+interface PanelRow {
+  img?: string;
+  url?: string;
+  title?: string;
+  tag?: string;
+  time?: string;
+  text?: string;
+  [key: string]: unknown;
+}
+
+/** 图片/视频选择器注入签名 */
+type ImagePickerFn = (callback: (url: string) => void, selected?: unknown) => void;
+/** 链接选择器注入签名 */
+type LinkPickerFn = (
+  callback: (payload: { url?: string; title?: string; raw?: unknown }) => void,
+  selected?: unknown,
+) => void;
+
+const openImagePicker = inject<ImagePickerFn | null>('openImagePicker', null);
+const openLinkPicker = inject<LinkPickerFn | null>('openLinkPicker', null);
 
 if (!props.options.title) props.options.title = '公告快讯';
 if (props.options.showMore === undefined) props.options.showMore = true;
@@ -203,7 +222,7 @@ if (!props.options.items && !props.options.notices) {
     { tag: '热议', title: '品质生活馆场景专区火热来袭，领券最高减100', time: '10-25', url: '/article' }
   ];
 } else if (!props.options.items && props.options.notices) {
-  props.options.items = props.options.notices.map(n => ({
+  props.options.items = (props.options.notices as PanelRow[]).map((n) => ({
     tag: n.tag || '最新',
     title: n.title || n.text || '',
     time: n.time || '10-28',
@@ -262,7 +281,7 @@ function handleSelectMoreLink() {
 }
 
 // 3. 选择单条快讯链接
-function handleSelectItemLink(item) {
+function handleSelectItemLink(item: PanelRow): void {
   if (openLinkPicker) {
     openLinkPicker(({ url, title }) => {
       if (url) item.url = url;
@@ -283,7 +302,7 @@ function handleSelectItemLink(item) {
   }
 }
 
-function handleAddItem() {
+function handleAddItem(): void {
   props.options.items.push({
     tag: '最新',
     title: '新发布商城系统通知公告',
@@ -292,11 +311,12 @@ function handleAddItem() {
   });
 }
 
-function moveItem(index, step) {
-  const target = index + step;
+function moveItem(index: string | number, step: number): void {
+  const from = Number(index);
+  const target = from + step;
   if (target < 0 || target >= props.options.items.length) return;
-  const temp = props.options.items[index];
-  props.options.items[index] = props.options.items[target];
+  const temp = props.options.items[from];
+  props.options.items[from] = props.options.items[target];
   props.options.items[target] = temp;
 }
 </script>

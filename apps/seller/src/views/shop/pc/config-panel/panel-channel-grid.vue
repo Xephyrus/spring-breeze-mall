@@ -142,13 +142,11 @@
         />
       </div>
 
-
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { inject } from 'vue';
 import { Plus, Delete, Close, Link, Top, Bottom, QuestionFilled } from '@element-plus/icons-vue';
 import { ElMessageBox } from 'element-plus';
@@ -165,17 +163,46 @@ const props = defineProps({
 });
 
 // 注入全局选择器
-const openLinkPicker = inject('openLinkPicker', null);
-const openImagePicker = inject('openImagePicker', null);
+
+/** 可编辑列表行（各面板按需扩展字段） */
+interface PanelRow {
+  img?: string;
+  url?: string;
+  title?: string;
+  tag?: string;
+  time?: string;
+  text?: string;
+  [key: string]: unknown;
+}
+
+/** 链接选择器回调的原始对象 */
+interface LinkRaw {
+  image?: string;
+  icon?: string;
+  pic?: string;
+  [key: string]: unknown;
+}
+
+/** 图片/视频选择器注入签名 */
+type ImagePickerFn = (callback: (url: string) => void, selected?: unknown) => void;
+/** 链接选择器注入签名 */
+type LinkPickerFn = (
+  callback: (payload: { url?: string; title?: string; raw?: unknown }) => void,
+  selected?: unknown,
+) => void;
+
+const openLinkPicker = inject<LinkPickerFn | null>('openLinkPicker', null);
+const openImagePicker = inject<ImagePickerFn | null>('openImagePicker', null);
 
 // 1. 选择资源 (打开链接/资源树选择器，回填名称与链接)
-function handleSelectResource(item) {
+function handleSelectResource(item: PanelRow): void {
   if (openLinkPicker) {
     openLinkPicker(({ url, title, raw }) => {
+      const rawRow = (raw ?? {}) as LinkRaw;
       if (title && !item.title) item.title = title;
       if (url) item.url = url;
-      if (raw && (raw.image || raw.icon || raw.pic) && !item.img) {
-        item.img = raw.image || raw.icon || raw.pic;
+      if ((rawRow.image || rawRow.icon || rawRow.pic) && !item.img) {
+        item.img = rawRow.image || rawRow.icon || rawRow.pic;
       }
     });
   } else {
@@ -194,7 +221,7 @@ function handleSelectResource(item) {
 }
 
 // 2. 选择图片
-function handleSelectImage(item) {
+function handleSelectImage(item: PanelRow): void {
   if (openImagePicker) {
     openImagePicker((url) => {
       if (url) item.img = url;
@@ -215,7 +242,7 @@ function handleSelectImage(item) {
 }
 
 // 3. 设置链接
-function handleSetLink(item) {
+function handleSetLink(item: PanelRow): void {
   if (openLinkPicker) {
     openLinkPicker(({ url, title }) => {
       item.url = url;
@@ -237,12 +264,13 @@ function handleSetLink(item) {
 }
 
 // 4. 上移 / 下移
-function moveItem(idx, dir) {
+function moveItem(idx: string | number, dir: number): void {
   const list = props.options.items;
-  const target = idx + dir;
+  const from = Number(idx);
+  const target = from + dir;
   if (target < 0 || target >= list.length) return;
-  const temp = list[idx];
-  list[idx] = list[target];
+  const temp = list[from];
+  list[from] = list[target];
   list[target] = temp;
 }
 

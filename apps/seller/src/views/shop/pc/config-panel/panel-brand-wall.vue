@@ -136,7 +136,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { inject } from 'vue';
 import { Plus, Delete, Close, Link, Top, Bottom, QuestionFilled } from '@element-plus/icons-vue';
 import { ElMessageBox } from 'element-plus';
@@ -164,10 +163,29 @@ if (!Array.isArray(props.options.items)) {
   ];
 }
 
-const openImagePicker = inject('openImagePicker', null);
-const openLinkPicker = inject('openLinkPicker', null);
+/** 可编辑列表行（各面板按需扩展字段） */
+interface PanelRow {
+  img?: string;
+  url?: string;
+  title?: string;
+  tag?: string;
+  time?: string;
+  text?: string;
+  [key: string]: unknown;
+}
 
-function handleSelectImage(item) {
+/** 图片/视频选择器注入签名 */
+type ImagePickerFn = (callback: (url: string) => void, selected?: unknown) => void;
+/** 链接选择器注入签名 */
+type LinkPickerFn = (
+  callback: (payload: { url?: string; title?: string; raw?: unknown }) => void,
+  selected?: unknown,
+) => void;
+
+const openImagePicker = inject<ImagePickerFn | null>('openImagePicker', null);
+const openLinkPicker = inject<LinkPickerFn | null>('openLinkPicker', null);
+
+function handleSelectImage(item: PanelRow): void {
   if (openImagePicker) {
     openImagePicker((url) => {
       if (url) item.img = url;
@@ -187,7 +205,7 @@ function handleSelectImage(item) {
   }
 }
 
-function handleSetLink(item) {
+function handleSetLink(item: PanelRow): void {
   if (openLinkPicker) {
     openLinkPicker(({ url, title }) => {
       item.url = url;
@@ -208,12 +226,13 @@ function handleSetLink(item) {
   }
 }
 
-function moveItem(idx, dir) {
+function moveItem(idx: string | number, dir: number): void {
   const list = props.options.items;
-  const target = idx + dir;
+  const from = Number(idx);
+  const target = from + dir;
   if (target < 0 || target >= list.length) return;
-  const temp = list[idx];
-  list[idx] = list[target];
+  const temp = list[from];
+  list[from] = list[target];
   list[target] = temp;
 }
 
