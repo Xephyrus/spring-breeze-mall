@@ -9,10 +9,11 @@
 
 | 指标 | 数值 |
 |---|---|
-| framework 用例 | **857+，0 失败，0 跳过**（耗时约 60-90 秒） |
-| `@Disabled` 隔离 | **0**（本轮把历史上隔离的 18 个类全部解锁） |
+| 四模块用例合计 | **1044**（framework 871 + manager-api 96 + buyer-api 58 + im-api 19），0 失败 |
+| `@Disabled` 隔离 | **0**（历史上隔离的 18 个类已全部解锁） |
+| 默认跳过的集成测试 | 21 个用例（10 个 `@SpringBootTest` 类），需 `LILI_TEST_IT=true` 才跑 |
 | 默认行为 | `mvn test` 会真的跑测试；需要跳过用 `mvn -DskipTests package` |
-| CI | `.github/workflows/backend.yml`：`backend/**` 变更即跑「四模块编译 + framework 测试」 |
+| CI | `.github/workflows/backend.yml`：`backend/**` 变更即跑「四模块编译 + **四模块测试**」 |
 | 近期补测 | `IpUtilsTest`（回环 → 局域网 IP）；`OrderStatisticsPriceDetailNullTest`（经营概况运费空 `price_detail` 不 NPE） |
 
 ## 二、历史隔离的 18 个类是怎么修好的
@@ -52,22 +53,62 @@
 
 ## 三、API 模块的测试（manager-api / buyer-api / im-api）
 
-实测 `mvnw -pl manager-api -am test` 会卡在：
+### 之前为什么只跑 framework
+
+`mvnw -pl manager-api -am test` 会**卡住**：
 
 ```
 Caused by: java.net.ConnectException: Connection timed out: connect
   at com.mysql.cj.jdbc.NativeSession.connect(...)
 ```
 
-即这些模块的测试是**集成测试**（起 Spring 上下文 + 连 MySQL / Redis），本地没有对应
-测试库或 testcontainers 环境就跑不通，所以 CI 里暂时只跑 framework。
+原因不是「需要数据库」这么简单，而是两层：
 
-后续：
+1. 测试配置里硬编码了某个开发者的局域网地址（`192.168.0.108:30306` / `:30379`）。
+   这个地址不可路由，TCP 建连要等到超时才失败——所以是**挂住几分钟**而不是快速报错。
+   实测 `mvn test` 跑了 4 小时还没结束（每次重连都再等一轮）。
+2. 少数用例是**真·集成测试**：`@SpringBootTest` + 直接查库，并断言某个环境里
+   已存在的具体数据（例如 `CartTest` 里写死了订单号 `O202102221363668802717351937`、
+   `BillTest` 断言某店铺的结算单）。换个库必然失败，它们本来也不该在通用 CI 里跑。
 
-1. manager-api 31 个 / buyer-api 13 个 / im-api 4 个测试类先本地 triage；
-2. 纯单测的搬进 framework 或标 `@Tag("unit")`；
-3. 需要 DB 的用 testcontainers（仓库已引 `org.testcontainers`，pom 注释提到 `cn.lili.it.search`）；
-4. 等这批稳定后再把 `-pl manager-api,buyer-api,im-api test` 加进 `backend.yml`。
+### 现在怎么处理（2026-12-02）
+
+| 项 | 做法 |
+|---|---|
+| 中间件地址 | 改成环境变量可覆盖、默认本机：`LILI_TEST_DB_URL` / `LILI_TEST_DB_USER` / `LILI_TEST_DB_PASSWORD` / `LILI_TEST_REDIS_HOST` / `LILI_TEST_REDIS_PORT` / `LILI_TEST_REDIS_PASSWORD`。默认 `127.0.0.1:3306` / `127.0.0.1:6379`，连不上是**快速失败**而不是超时挂死 |
+| 10 个集成测试类 | 加 `@EnabledIfEnvironmentVariable(named = "LILI_TEST_IT", matches = "(?i)true")`，**默认跳过**；需要时 `LILI_TEST_IT=true` 并指好上面的变量 |
+| 剩余用例 | 都是纯单测（mock 组件），直接跑 |
+| CI | `backend.yml` 从 `-pl framework test` 改成 `./mvnw -B test`，四模块全跑；不需要 MySQL/Redis |
+
+四模块实测（2026-12-02）：
+
+| 模块 | 用例 | 跳过 | 失败 |
+|---|---:|---:|---:|
+| framework | 871 | 0 | 0 |
+| manager-api | 96 | 14 | 0 |
+| buyer-api | 58 | 7 | 0 |
+| im-api | 19 | 0 | 0 |
+
+### 顺带修好的 2 处测试腐化
+
+这两个问题此前一直存在，只是因为测试从没跑过而没暴露：
+
+1. `manager-api/.../FullDiscountExecuteGiftOrderTest`：3 个用例还在反射调用
+   `giftOrderHandler(List, Order, OrderTypeEnum)`，而实现早已重构成
+   `giftOrderHandlerWithQuantities(List, Map<String,Integer>, Order, OrderTypeEnum)`
+   —— 报 `Method not found`。补上「每个赠品发 1 件」的数量表。
+2. `buyer-api/.../CouponPackagePublicAccessTest`：`TestConfig` 提供的是
+   `Cache<String>`，而 `BuyerSecurityConfig` 注入的是 `Cache<Object>`。
+   Spring 6 对泛型做精确匹配，`Cache<String>` 不算候选 → 整个上下文起不来。
+   改成 `Cache<Object>`。
+
+### 还想做的（没做）
+
+1. 那 10 个集成测试如果要进 CI，用 testcontainers（仓库已引 `org.testcontainers`，
+   `framework` 里有 `testcontainers-mysql` / `testcontainers-mariadb`）起临时 MySQL，
+   再把 `docker/init/mysql/lilishop.sql` 导入——约 40 秒，但能让它们真正被验证；
+2. 更省事的方向是**重写**这些用例：把「查某个已有订单」改成「先用测试自己造数据，
+   再断言结果」，这样不依赖任何预置数据，也不需要 testcontainers 里灌 8.7 MB 种子。
 
 ## 四、约定
 

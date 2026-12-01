@@ -30,6 +30,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -91,8 +92,8 @@ class FullDiscountExecuteGiftOrderTest {
         Order origin = originOrder();
         GoodsSku giftSku = giftSku();
 
-        ReflectionTestUtils.invokeMethod(execute, "giftOrderHandler",
-                List.of(giftSku), origin, OrderTypeEnum.E_COUPON);
+        ReflectionTestUtils.invokeMethod(execute, "giftOrderHandlerWithQuantities",
+                List.of(giftSku), Map.of(giftSku.getId(), 1), origin, OrderTypeEnum.E_COUPON);
 
         ArgumentCaptor<Order> captor = ArgumentCaptor.forClass(Order.class);
         verify(orderService).save(captor.capture());
@@ -122,8 +123,8 @@ class FullDiscountExecuteGiftOrderTest {
         GoodsSku giftSku = giftSku();
         giftSku.setSn("004");
 
-        ReflectionTestUtils.invokeMethod(execute, "giftOrderHandler",
-                List.of(giftSku), origin, OrderTypeEnum.E_COUPON);
+        ReflectionTestUtils.invokeMethod(execute, "giftOrderHandlerWithQuantities",
+                List.of(giftSku), Map.of(giftSku.getId(), 1), origin, OrderTypeEnum.E_COUPON);
 
         ArgumentCaptor<List<OrderItem>> itemCaptor = ArgumentCaptor.forClass(List.class);
         verify(orderItemService).saveBatch(itemCaptor.capture());
@@ -140,8 +141,8 @@ class FullDiscountExecuteGiftOrderTest {
         GoodsSku giftSku = giftSku();
         when(orderService.queryListByParams(any())).thenReturn(List.of(new Order()));
 
-        ReflectionTestUtils.invokeMethod(execute, "giftOrderHandler",
-                List.of(giftSku), origin, OrderTypeEnum.E_COUPON);
+        ReflectionTestUtils.invokeMethod(execute, "giftOrderHandlerWithQuantities",
+                List.of(giftSku), Map.of(giftSku.getId(), 1), origin, OrderTypeEnum.E_COUPON);
 
         verify(orderService, never()).save(any());
     }

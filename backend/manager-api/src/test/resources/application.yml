@@ -25,9 +25,9 @@ spring:
     type: redis
   # Redis
   redis:
-    host: 192.168.0.108
-    port: 30379
-    password: lilishop
+    host: ${LILI_TEST_REDIS_HOST:127.0.0.1}
+    port: ${LILI_TEST_REDIS_PORT:6379}
+    password: ${LILI_TEST_REDIS_PASSWORD:}
     lettuce:
       pool:
         # 连接池最大连接数（使用负值表示没有限制） 默认 8
@@ -50,9 +50,10 @@ spring:
       fail-on-empty-beans: false
 
   datasource:
-    url: jdbc:mysql://192.168.0.108:30306/lilishop?useUnicode=true&characterEncoding=utf-8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai
-    username: root
-    password: lilishop
+    # 默认本机；跑集成测试时可覆盖：LILI_TEST_DB_URL / LILI_TEST_DB_USER / LILI_TEST_DB_PASSWORD
+    url: ${LILI_TEST_DB_URL:jdbc:mysql://127.0.0.1:3306/lilishop?useUnicode=true&characterEncoding=utf-8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai}
+    username: ${LILI_TEST_DB_USER:root}
+    password: ${LILI_TEST_DB_PASSWORD:}
     driver-class-name: com.mysql.cj.jdbc.Driver
     type: com.alibaba.druid.pool.DruidDataSource
 

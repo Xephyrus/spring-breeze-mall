@@ -96,7 +96,8 @@ class CouponPackagePublicAccessTest {
 
         /** 使用模拟缓存，测试不访问Redis。 */
         @Bean
-        Cache<String> cache() { return mock(Cache.class); }
+        // 泛型必须与 BuyerSecurityConfig 的注入点一致（Cache<Object>），否则 Spring 6 的泛型匹配会判定不满足。
+        Cache<Object> cache() { return mock(Cache.class); }
 
         /** 注册实际拒绝访问响应处理器。 */
         @Bean

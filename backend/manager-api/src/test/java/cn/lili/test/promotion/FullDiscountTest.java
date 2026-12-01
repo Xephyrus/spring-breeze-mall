@@ -13,6 +13,7 @@ import cn.lili.modules.promotion.service.FullDiscountService;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -27,6 +28,8 @@ import java.util.List;
  * @since 2020/10/22
  **/
 @ExtendWith(SpringExtension.class)
+// 集成测试：断言的是某个环境里已存在的数据，默认跳过；需要时 LILI_TEST_IT=true 并指好 LILI_TEST_DB_URL
+@EnabledIfEnvironmentVariable(named = "LILI_TEST_IT", matches = "(?i)true")
 @SpringBootTest
 class FullDiscountTest {
 

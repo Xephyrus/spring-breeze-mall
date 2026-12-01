@@ -63,11 +63,16 @@ jobs:
       - name: Check dependency downgrades
         run: node backend/scripts/check-dependency-downgrades.mjs
 
-      # framework 是共享层，测试最密（170 个类 / 857 用例 / 约 1 分钟）
-      # 说明：18 个「反射注入字段已失效」的测试类已 @Disabled 隔离，见 backend/TEST-DEBT.md
-      - name: Test framework
+      # 四个模块一起跑：framework 871 例 + manager-api 96 + buyer-api 58 + im-api 19
+      # framework 是共享层、测试最密（约 1 分钟）；三个 api 模块此前从未进 CI。
+      # 说明：
+      # - 18 个「反射注入字段已失效」的测试类已 @Disabled 隔离，见 backend/TEST-DEBT.md
+      # - 10 个 @SpringBootTest 集成测试断言的是某个环境里已存在的数据，
+      #   默认由 @EnabledIfEnvironmentVariable 跳过（需要时 LILI_TEST_IT=true 并配好
+      #   LILI_TEST_DB_URL / LILI_TEST_REDIS_HOST），所以 CI 不需要 MySQL/Redis
+      - name: Test all modules
         working-directory: backend
-        run: ./mvnw -B -pl framework test
+        run: ./mvnw -B test
 
       # 失败时把 surefire 报告里的失败用例打出来，免得要翻完整日志
       - name: Summarize failures
@@ -75,9 +80,9 @@ jobs:
         working-directory: backend
         run: |
           echo "::error::backend 测试/编译失败，失败用例（节选）："
-          grep -rh "<<< FAILURE\|<<< ERROR" framework/target/surefire-reports/*.txt 2>/dev/null \
+          grep -rh "<<< FAILURE\|<<< ERROR" */target/surefire-reports/*.txt 2>/dev/null \
             | head -20 | sed 's/^/::error::/' || true
-          grep -rh "Tests run:.*Failures: [1-9]\|Tests run:.*Errors: [1-9]" framework/target/surefire-reports/*.txt 2>/dev/null \
+          grep -rh "Tests run:.*Failures: [1-9]\|Tests run:.*Errors: [1-9]" */target/surefire-reports/*.txt 2>/dev/null \
             | head -20 | sed 's/^/::error::/' || true
 
       - name: Upload surefire reports
@@ -85,5 +90,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: surefire-reports
-          path: backend/framework/target/surefire-reports
+          path: |
+            backend/framework/target/surefire-reports
+            backend/manager-api/target/surefire-reports
+            backend/buyer-api/target/surefire-reports
+            backend/im-api/target/surefire-reports
           retention-days: 7

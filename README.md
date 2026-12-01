@@ -46,7 +46,7 @@
 | buyer | 0 错误 | 0 error / 0 warning | vitest **38**（filters / requestError / 主题 / 履约 / 组件） |
 | uniapp | **0 错误**（原 274） | 0 error / 0 warning（原 24，已清零） | **16** 个 node 脚本 |
 | shared | `packages/shared` 由各端 typecheck 覆盖 | — | vitest **72**（sanitize / validators / http / regexp / money / privacy / 组件） |
-| backend | — | — | framework 单测随 CI（含统计空明细、IpUtils、收银台 IDOR 等；见 `backend/TEST-DEBT.md`） |
+| backend | — | — | **1044**（framework 871 + manager-api 96 + buyer-api 58 + im-api 19；10 个集成测试默认跳过，见 `backend/TEST-DEBT.md`） |
 
 
 前端 Vitest 合计约 **298** 例（四端 + shared），明细见 [`apps/TESTING.md`](apps/TESTING.md)。
