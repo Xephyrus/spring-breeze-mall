@@ -86,7 +86,6 @@
   </div>
 </template>
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { computed, markRaw, onMounted, ref, watch } from "vue";
 import * as API_GOODS from "@/api/goods";
 import { Box, Calendar, CreditCard, Ticket } from "@element-plus/icons-vue";
@@ -96,7 +95,7 @@ const emit = defineEmits(["change"]);
 
 const selectGoodsType = ref(false);
 // icon 直接存组件对象：<script setup lang="ts"> 下无 components 选项，字符串名无法在 <component :is> 中解析
-const goodsTypeWay = ref([
+const goodsTypeWay = ref<GoodsTypeOption[]>([
   {
     title: "实物商品",
     desc: "标准实物，物流配送",
@@ -126,16 +125,39 @@ const goodsTypeWay = ref([
     tone: "tone-appointment",
   },
 ]);
-const category = ref([
+/** 商品分类节点（getGoodsCategoryAll 返回的树） */
+interface CategoryNode {
+  id?: string | number;
+  name?: string;
+  children?: CategoryNode[];
+  [key: string]: unknown;
+}
+
+/** 已选的三级分类路径 */
+interface SelectedCategory {
+  name: string;
+  id: string | number;
+}
+
+/** 商品类型选项 */
+interface GoodsTypeOption {
+  title: string;
+  desc: string;
+  type: string;
+  icon: unknown;
+  tone: string;
+}
+
+const category = ref<SelectedCategory[]>([
   { name: "", id: "" },
   { name: "", id: "" },
   { name: "", id: "" },
 ]);
 const goodsType = ref("");
 const pendingGoodsType = ref("");
-const categoryListLevel1 = ref([]);
-const categoryListLevel2 = ref([]);
-const categoryListLevel3 = ref([]);
+const categoryListLevel1 = ref<CategoryNode[]>([]);
+const categoryListLevel2 = ref<CategoryNode[]>([]);
+const categoryListLevel3 = ref<CategoryNode[]>([]);
 
 const selectedTypeTitle = computed(() => {
   const hit = goodsTypeWay.value.find((item) => item.type === goodsType.value);
@@ -154,7 +176,7 @@ function syncGoodsTypeSelection() {
 function openGoodsTypeDialog() {
   selectGoodsType.value = true;
 }
-function handleClickGoodsType(item) {
+function handleClickGoodsType(item: GoodsTypeOption): void {
   pendingGoodsType.value = item.type;
 }
 function cancelGoodsType() {
@@ -169,30 +191,30 @@ function confirmGoodsType() {
   goodsType.value = pendingGoodsType.value;
   selectGoodsType.value = false;
 }
-function handleSelectCategory(row, index, level) {
+function handleSelectCategory(row: CategoryNode, index: number, level: number): void {
   if (level === 1) {
     category.value.forEach((cate) => {
       cate.name = "";
     });
-    category.value[0].name = row.name;
-    category.value[0].id = row.id;
-    categoryListLevel2.value = categoryListLevel1.value[index].children;
+    category.value[0].name = row.name ?? "";
+    category.value[0].id = row.id ?? "";
+    categoryListLevel2.value = categoryListLevel1.value[index]?.children ?? [];
     categoryListLevel3.value = [];
   } else if (level === 2) {
-    category.value[1].name = row.name;
-    category.value[1].id = row.id;
+    category.value[1].name = row.name ?? "";
+    category.value[1].id = row.id ?? "";
     category.value[2].name = "";
     category.value[2].id = "";
-    categoryListLevel3.value = categoryListLevel2.value[index].children;
+    categoryListLevel3.value = categoryListLevel2.value[index]?.children ?? [];
   } else {
-    category.value[2].name = row.name;
-    category.value[2].id = row.id;
+    category.value[2].name = row.name ?? "";
+    category.value[2].id = row.id ?? "";
   }
 }
-function GET_NextLevelCategory() {
+function GET_NextLevelCategory(): void {
   API_GOODS.getGoodsCategoryAll().then((res) => {
     if (res.success && res.result) {
-      categoryListLevel1.value = res.result;
+      categoryListLevel1.value = res.result as unknown as CategoryNode[];
     }
   });
 }

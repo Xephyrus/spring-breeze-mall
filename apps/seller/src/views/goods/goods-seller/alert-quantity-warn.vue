@@ -131,7 +131,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { onMounted, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import { useTable } from "@/utils/use-table";
@@ -146,7 +145,8 @@ import { Message } from "@/utils/message";
 
 defineOptions({ name: "alert-quantity-warn" });
 
-const ROUTE_TAB_MAP = {
+/** 路由名 → tab 映射 */
+const ROUTE_TAB_MAP: Record<string, string> = {
   alertQuantityWarn: "warnList",
   alertQuantityWarnList: "warnList",
   alertQuantityWarnSetting: "warnSetting",
@@ -154,16 +154,54 @@ const ROUTE_TAB_MAP = {
 
 const route = useRoute();
 
+/** 库存预警行 */
+interface StockRow {
+  id?: string | number;
+  goodsName?: string;
+  quantity?: number;
+  alertQuantity?: number;
+  categoryPath?: string;
+  [key: string]: unknown;
+}
+
+/** 分类级联选项 */
+interface CategoryOption {
+  value?: string | number;
+  label?: string;
+  children?: CategoryOption[];
+}
+
+/** 分类树节点（getGoodsCategoryAll 返回） */
+interface CategoryNode {
+  id?: string | number;
+  name?: string;
+  children?: CategoryNode[];
+  [key: string]: unknown;
+}
+
+/** useTable 查询条件 */
+interface StockQuery {
+  goodsName: string;
+  goodsId: string;
+  marketEnable: string;
+  sn: string;
+  categoryPath?: string | null;
+  [key: string]: unknown;
+}
+
 const updateStockModalVisible = ref(false);
 const activeTab = ref("warnList");
 const checkFlag = ref(false);
-const stockList = ref([]);
-const categoryList = ref([]);
-const category = ref([]);
-const selectedSku = ref({});
+const stockList = ref<StockRow[]>([]);
+const categoryList = ref<CategoryOption[]>([]);
+const category = ref<Array<string | number>>([]);
+const selectedSku = ref<StockRow>({});
 const searchFormRef = ref(null);
 
-const { loading, data, total, searchForm, getDataList, handleSearch, resetSearch } = useTable(
+const { loading, data, total, searchForm, getDataList, handleSearch, resetSearch } = useTable<
+  StockRow,
+  StockQuery
+>(
   (params) => {
     return activeTab.value === "warnList"
       ? getGoodsListDataByStockSeller(params)
@@ -200,23 +238,24 @@ onMounted(() => {
   deepGroup();
 });
 
-function applyRouteTab(name = route.name) {
-  activeTab.value = ROUTE_TAB_MAP[name] || "warnList";
+function applyRouteTab(name?: unknown): void {
+  const key = name == null ? "" : String(name);
+  activeTab.value = ROUTE_TAB_MAP[key] || "warnList";
 }
 
-function openUpdataStockModal(row) {
+function openUpdataStockModal(row: StockRow): void {
   stockList.value = [];
-  selectedSku.value = JSON.parse(JSON.stringify(row));
+  selectedSku.value = JSON.parse(JSON.stringify(row)) as StockRow;
   stockList.value.push(selectedSku.value);
   updateStockModalVisible.value = true;
 }
 
-function updateStock() {
+function updateStock(): void {
   const updateStockList = stockList.value.map((i) => ({
-    skuId: i.id,
-    quantity: i.quantity,
+    skuId: i.id ?? "",
+    quantity: i.quantity ?? 0,
   }));
-  updateGoodsSkuStocks(updateStockList).then((res) => {
+  updateGoodsSkuStocks(updateStockList as unknown as Record<string, unknown>).then((res) => {
     if (res.success) {
       updateStockModalVisible.value = false;
       Message.success("更新库存成功");
@@ -225,9 +264,12 @@ function updateStock() {
   });
 }
 
-function updateWarnStock(row) {
+function updateWarnStock(row: StockRow): void {
   if (checkFlag.value) {
-    updateGoodsAlertStocks({ skuId: row.id, alertQuantity: row.alertQuantity }).then((res) => {
+    updateGoodsAlertStocks({
+      skuId: row.id ?? "",
+      alertQuantity: row.alertQuantity ?? 0,
+    }).then((res) => {
       if (res.success) {
         Message.success("更新成功");
       }
@@ -235,11 +277,12 @@ function updateWarnStock(row) {
   }
 }
 
-function checkVal(row) {
+function checkVal(row: StockRow): void {
+  const alertQuantity = String(row.alertQuantity ?? "");
   if (
-    !/^[+]{0,1}(\d+)$|^[+]{0,1}(\d+\.\d+)$/.test(row.alertQuantity) ||
-    parseInt(row.alertQuantity) < 0 ||
-    parseInt(row.alertQuantity) > 99999999
+    !/^[+]{0,1}(\d+)$|^[+]{0,1}(\d+\.\d+)$/.test(alertQuantity) ||
+    parseInt(alertQuantity) < 0 ||
+    parseInt(alertQuantity) > 99999999
   ) {
     Message.error("请输入0~99999999之间的数字值");
     row.alertQuantity = 0;
@@ -258,16 +301,17 @@ function handleReset() {
   resetSearch();
 }
 
-function deepGroup() {
+function deepGroup(): void {
   getGoodsCategoryAll().then((res) => {
+    const result = (res.result ?? []) as unknown as CategoryNode[];
     if (res.success) {
-      categoryList.value = res.result.map((item) => ({
+      categoryList.value = result.map((item) => ({
         value: item.id,
         label: item.name,
-        children: (item.children || []).map((child) => ({
+        children: (item.children ?? []).map((child) => ({
           value: child.id,
           label: child.name,
-          children: (child.children || []).map((grandson) => ({
+          children: (child.children ?? []).map((grandson) => ({
             value: grandson.id,
             label: grandson.name,
           })),
