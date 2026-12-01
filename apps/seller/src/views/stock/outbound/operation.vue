@@ -59,7 +59,7 @@
                 v-for="item in reasonOptions"
                 :key="item.id"
                 :label="item.reason"
-                :value="item.id"
+                :value="item.id ?? item.reason ?? ''"
               />
             </el-select>
           </el-form-item>
@@ -125,7 +125,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { computed, onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { ElMessage } from "element-plus";
@@ -143,12 +142,67 @@ defineOptions({ name: "stock-outbound-operation" });
 const route = useRoute();
 const router = useRouter();
 
+/** Element Plus 表单实例 */
+interface FormInstanceLike {
+  validate: (
+    callback: (valid: boolean, fields?: Record<string, unknown>) => void,
+  ) => Promise<boolean> | void;
+}
+
+/** liliDialog 组件实例 */
+interface LiliDialogInstance {
+  goodsData: unknown[];
+  open: (type: string) => void;
+}
+
+/** 出库单商品行 */
+interface OutboundItemRow {
+  goodsId?: string | number;
+  skuId?: string | number;
+  goodsName?: string;
+  specs?: string;
+  quantity?: number;
+  unit?: string;
+  remark?: string;
+  [key: string]: unknown;
+}
+
+/** 出库单详情 */
+interface OutboundDetail {
+  id?: string | number;
+  outboundSn?: string;
+  status?: string;
+  reasonId?: string | number;
+  reasonName?: string;
+  totalQuantity?: number;
+  createBy?: string;
+  createTime?: string;
+  auditBy?: string;
+  auditTime?: string;
+  auditRemark?: string;
+  remark?: string;
+  items?: OutboundItemRow[];
+  [key: string]: unknown;
+}
+
+/** 出库原因选项 */
+interface StockReasonOption {
+  id?: string | number;
+  reason?: string;
+  [key: string]: unknown;
+}
+
 const readonly = ref(false);
 const submitLoading = ref(false);
-const formRef = ref(null);
-const liliDialogRef = ref(null);
+const formRef = ref<FormInstanceLike | null>(null);
+const liliDialogRef = ref<LiliDialogInstance | null>(null);
 
-const form = reactive({
+const form = reactive<{
+  id: string | number;
+  reasonId: string | number;
+  reasonName: string;
+  remark: string;
+}>({
   id: "",
   reasonId: "",
   reasonName: "",
@@ -159,9 +213,9 @@ const formRules = {
   reasonId: [{ required: true, message: "请选择出库原因", trigger: "change" }],
 };
 
-const items = ref([]);
-const detail = ref({});
-const reasonOptions = ref([]);
+const items = ref<OutboundItemRow[]>([]);
+const detail = ref<OutboundDetail>({});
+const reasonOptions = ref<StockReasonOption[]>([]);
 
 const pageTitle = computed(() => {
   if (readonly.value) return "出库单详情";
@@ -172,32 +226,33 @@ const totalQuantity = computed(() =>
   items.value.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0)
 );
 
-function statusText(status) {
-  const map = {
+function statusText(status?: string | null): string {
+  const map: Record<string, string> = {
     DRAFT: "草稿",
     AUDITING: "待审核",
     COMPLETED: "已完成",
     REJECTED: "已驳回",
     CANCELLED: "已作废",
   };
-  return map[status] || status || "-";
+  if (!status) return "-";
+  return map[status] || status;
 }
 
-function statusTag(status) {
-  const map = {
+function statusTag(status?: string | null): "info" | "warning" | "success" | "danger" {
+  const map: Record<string, "info" | "warning" | "success" | "danger"> = {
     DRAFT: "info",
     AUDITING: "warning",
     COMPLETED: "success",
     REJECTED: "danger",
     CANCELLED: "info",
   };
-  return map[status] || "";
+  if (!status) return "info";
+  return map[status] || "info";
 }
 
 onMounted(() => {
-  const isReadonly = route.query.readonly === "1";
-  const id = route.query.id;
-  readonly.value = isReadonly;
+  readonly.value = route.query.readonly === "1";
+  const id = queryId();
   loadReasons();
   if (id) {
     form.id = id;
@@ -205,32 +260,42 @@ onMounted(() => {
   }
 });
 
-function loadReasons() {
+/** 路由 query 里的出库单 id（统一成字符串） */
+function queryId(): string {
+  const raw = route.query.id;
+  return Array.isArray(raw) ? String(raw[0] ?? "") : String(raw ?? "");
+}
+
+function loadReasons(): void {
   getStockReasonList({ category: "OUTBOUND", pageNumber: 1, pageSize: 100 })
     .then((res) => {
       if (res.success) {
-        reasonOptions.value = res.result?.records || res.result || [];
+        const result = res.result as unknown;
+        reasonOptions.value = ((Array.isArray(result)
+          ? result
+          : ((result as { records?: StockReasonOption[] })?.records ?? [])) ??
+          []) as StockReasonOption[];
       }
     })
     .catch(() => {});
 }
 
-function handleReasonChange(val) {
-  const found = reasonOptions.value.find((item) => item.id === val);
-  form.reasonName = found ? found.reason : "";
+function handleReasonChange(val: string | number): void {
+  const found = reasonOptions.value.find((item) => String(item.id) === String(val));
+  form.reasonName = found?.reason ?? "";
 }
 
-function loadDetail(id) {
+function loadDetail(id: string | number): void {
   getStockOutboundDetail(id).then((res) => {
     if (res.success && res.result) {
-      const vo = res.result;
-      const outbound = vo.outbound || vo;
+      const vo = res.result as unknown as OutboundDetail;
+      const outbound = (vo.outbound ?? vo) as OutboundDetail;
       detail.value = outbound;
-      form.id = outbound.id;
-      form.reasonId = outbound.reasonId;
-      form.reasonName = outbound.reasonName;
-      form.remark = outbound.remark;
-      items.value = (vo.items || []).map((it) => ({
+      form.id = outbound.id ?? "";
+      form.reasonId = outbound.reasonId ?? "";
+      form.reasonName = outbound.reasonName ?? "";
+      form.remark = outbound.remark ?? "";
+      items.value = (vo.items ?? []).map((it) => ({
         goodsId: it.goodsId,
         skuId: it.skuId,
         goodsName: it.goodsName,
@@ -243,35 +308,38 @@ function loadDetail(id) {
   });
 }
 
-function openSkuPicker() {
-  if (liliDialogRef.value) {
-    liliDialogRef.value.goodsData = items.value.map((item) => ({
-      id: item.skuId,
-      goodsId: item.goodsId,
-      goodsName: item.goodsName,
-    }));
-    liliDialogRef.value.open("goods");
-  }
+function openSkuPicker(): void {
+  const dialog = liliDialogRef.value;
+  if (!dialog) return;
+  dialog.goodsData = items.value.map((item) => ({
+    id: item.skuId,
+    goodsId: item.goodsId,
+    goodsName: item.goodsName,
+  }));
+  dialog.open("goods");
 }
 
-function onGoodsSelected(selected) {
-  const existingMap = new Map(items.value.map((item) => [item.skuId, item]));
-  items.value = selected.map((sku) => {
-    const existed = existingMap.get(sku.id);
+function onGoodsSelected(selected: Record<string, unknown>[]): void {
+  const existingMap = new Map<string | number | undefined, OutboundItemRow>(
+    items.value.map((item) => [item.skuId, item]),
+  );
+  items.value = selected.map((sku): OutboundItemRow => {
+    const skuId = sku.id as string | number | undefined;
+    const existed = existingMap.get(skuId);
     if (existed) return existed;
     return {
-      goodsId: sku.goodsId,
-      skuId: sku.id,
-      goodsName: sku.goodsName,
-      specs: sku.specs || sku.simpleSpecs || "",
+      goodsId: sku.goodsId as string | number | undefined,
+      skuId,
+      goodsName: sku.goodsName as string | undefined,
+      specs: String(sku.specs ?? sku.simpleSpecs ?? ""),
       quantity: 1,
-      unit: sku.goodsUnit || "件",
+      unit: String(sku.goodsUnit ?? "件"),
       remark: "",
     };
   });
 }
 
-function removeItem(index) {
+function removeItem(index: number): void {
   items.value.splice(index, 1);
 }
 
@@ -279,16 +347,17 @@ function removeItem(index) {
  * 仅保存出库单，不触发提交或库存扣减；保存后须在列表手动提交，审核通过才生效。
  * 保存失败时保留表单，避免用户误以为保存成功。
  */
-async function handleSave() {
-  if (!formRef.value || submitLoading.value) return;
-  await formRef.value.validate(async (valid) => {
+async function handleSave(): Promise<void> {
+  const elForm = formRef.value;
+  if (!elForm || submitLoading.value) return;
+  await elForm.validate(async (valid: boolean) => {
     if (!valid || submitLoading.value) return;
     if (!items.value.length) {
       ElMessage.warning("请添加至少一种出库商品");
       return;
     }
     for (const item of items.value) {
-      if (!item.quantity || item.quantity <= 0) {
+      if (!item.quantity || Number(item.quantity) <= 0) {
         ElMessage.warning(`商品【${item.goodsName}】的出库数量必须大于 0`);
         return;
       }
@@ -317,8 +386,8 @@ async function handleSave() {
       if (!res.success) return;
       ElMessage.success("出库单保存成功，请在列表中提交审核");
       goBack();
-    } catch (e) {
-      console.error(e);
+    } catch {
+      // 失败原因由请求拦截器提示，这里保留表单便于重试
     } finally {
       submitLoading.value = false;
     }

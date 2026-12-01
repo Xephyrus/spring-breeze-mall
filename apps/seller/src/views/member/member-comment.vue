@@ -242,32 +242,90 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { onMounted, reactive, ref } from "vue";
 import * as API_Member from "@/api/member";
 import { Message } from "@/utils/message";
-import uploadPicThumb from "@/views/my-components/lili/upload-pic-thumb";
+import uploadPicThumb from "@/views/my-components/lili/upload-pic-thumb.vue";
 
 defineOptions({ name: "member-comment" });
 
-const detailInfo = ref({});
-const image = ref([]);
+/** 评价详情 */
+interface CommentDetail {
+  id?: string | number;
+  memberName?: string;
+  memberProfile?: string;
+  grade?: string;
+  createTime?: string;
+  content?: string;
+  reply?: string;
+  replyStatus?: boolean;
+  images?: string;
+  replyImage?: string;
+  goodsImage?: string;
+  goodsName?: string;
+  orderNo?: string;
+  descriptionScore?: number;
+  serviceScore?: number;
+  deliveryScore?: number;
+  [key: string]: unknown;
+}
+
+/** 评价列表行 */
+interface CommentRow {
+  id?: string | number;
+  memberName?: string;
+  memberProfile?: string;
+  goodsName?: string;
+  goodsImage?: string;
+  grade?: string;
+  createTime?: string;
+  descriptionScore?: number;
+  serviceScore?: number;
+  deliveryScore?: number;
+  [key: string]: unknown;
+}
+
+/** 查询表单 */
+interface CommentQuery {
+  pageNumber: number;
+  pageSize: number;
+  sort: string;
+  order: string;
+  startTime: string | Date;
+  endTime: string | Date;
+  memberName?: string;
+  goodsName?: string;
+  replyStatus?: string;
+  haveImage?: string;
+  status?: string;
+  grade?: string;
+  [key: string]: unknown;
+}
+
+const detailInfo = ref<CommentDetail>({});
+const image = ref<string[]>([]);
 const replyStatus = ref(false);
 const modalVisible = ref(false);
 const loading = ref(true);
 const detailLoading = ref(false);
 const content = ref("");
 
-const defaultSearchForm = () => ({
+const defaultSearchForm = (): CommentQuery => ({
   pageNumber: 1,
   pageSize: 10,
   sort: "createTime",
   order: "desc",
   startTime: "",
   endTime: "",
+  memberName: "",
+  goodsName: "",
+  replyStatus: "",
+  haveImage: "",
+  status: "",
+  grade: "",
 });
-const searchForm = ref(defaultSearchForm());
-const selectDate = ref(null);
+const searchForm = ref<CommentQuery>(defaultSearchForm());
+const selectDate = ref<Date[] | null>(null);
 const gradeTabs = [
   { title: "全部评价", value: "" },
   { title: "好评", value: "GOOD" },
@@ -275,7 +333,11 @@ const gradeTabs = [
   { title: "差评", value: "WORSE" },
 ];
 const currentGrade = ref("");
-const form = reactive({
+const form = reactive<{
+  id: string | number;
+  replyImage: string[];
+  reply: string;
+}>({
   id: "",
   replyImage: [],
   reply: "",
@@ -284,47 +346,52 @@ const formValidate = {
   reply: [{ required: true, message: "请输入回复内容", trigger: "blur" }],
 };
 const submitLoading = ref(false);
-const data = ref([]);
+const data = ref<CommentRow[]>([]);
 const total = ref(0);
 
 // searchFormRef/tableRef：模板 ref 改名避免与顶层变量互相覆盖
 const searchFormRef = ref(null);
 const tableRef = ref(null);
 // formRef：模板 ref 改名避免与顶层变量 form 互相覆盖
-const formRef = ref(null);
+interface FormInstanceLike {
+  validate: (callback: (valid: boolean) => void) => void;
+}
+
+const formRef = ref<FormInstanceLike | null>(null);
 
 onMounted(() => {
   init();
 });
 
-function init() {
+function init(): void {
   getDataList();
 }
-function changePage() {
+function changePage(): void {
   getDataList();
 }
-function changePageSize() {
+function changePageSize(): void {
   searchForm.value.pageNumber = 1;
   getDataList();
 }
-function handleSearch() {
+function handleSearch(): void {
   searchForm.value.pageNumber = 1;
   searchForm.value.pageSize = 10;
   getDataList();
 }
-function handleReset() {
+function handleReset(): void {
   searchForm.value = defaultSearchForm();
   selectDate.value = null;
   currentGrade.value = "";
   getDataList();
 }
-function onGradeTabClick(tab) {
-  currentGrade.value = tab.paneName;
-  searchForm.value.grade = tab.paneName || undefined;
+function onGradeTabClick(tab: { paneName?: string | number }): void {
+  const grade = String(tab.paneName ?? "");
+  currentGrade.value = grade;
+  searchForm.value.grade = grade || undefined;
   searchForm.value.pageNumber = 1;
   getDataList();
 }
-function selectDateRange(v) {
+function selectDateRange(v?: Date[] | null): void {
   if (v && v.length === 2) {
     searchForm.value.startTime = v[0];
     searchForm.value.endTime = v[1];
@@ -333,28 +400,33 @@ function selectDateRange(v) {
     searchForm.value.endTime = "";
   }
 }
-function avgScore(row) {
-  const scores = [row.deliveryScore, row.serviceScore, row.descriptionScore].filter(
-    (s) => typeof s === "number"
+function avgScore(row?: CommentRow | null): number {
+  const scores = [row?.deliveryScore, row?.serviceScore, row?.descriptionScore].filter(
+    (score): score is number => typeof score === "number",
   );
   if (!scores.length) return 0;
-  return scores.reduce((a, b) => a + b, 0) / scores.length;
+  return scores.reduce((sum, score) => sum + score, 0) / scores.length;
 }
-function getDataList() {
+function getDataList(): void {
   loading.value = true;
   API_Member.getMemberReview(searchForm.value)
     .then((res) => {
       if (res.success) {
-        data.value = res.result.records;
-        total.value = res.result.total;
+        const page = res.result as unknown as
+          | { records?: CommentRow[]; total?: number }
+          | undefined;
+        data.value = page?.records ?? [];
+        total.value = page?.total ?? 0;
       }
     })
     .finally(() => {
       loading.value = false;
     });
 }
-function handleSubmit() {
-  formRef.value.validate((valid) => {
+function handleSubmit(): void {
+  const elForm = formRef.value;
+  if (!elForm) return;
+  elForm.validate((valid: boolean) => {
     if (!valid) return;
     submitLoading.value = true;
     API_Member.replyMemberReview(form.id, form)
@@ -370,23 +442,24 @@ function handleSubmit() {
       });
   });
 }
-function detail(v) {
+function detail(v: CommentRow): void {
   modalVisible.value = true;
   detailInfo.value = {};
   form.reply = "";
   form.replyImage = [];
   image.value = [];
   detailLoading.value = true;
-  API_Member.getMemberInfoReview(v.id)
+  API_Member.getMemberInfoReview(v.id ?? "")
     .then((res) => {
       if (res.success) {
-        form.id = res.result.id;
-        content.value = res.result.content;
-        form.reply = res.result.reply;
-        replyStatus.value = res.result.replyStatus;
-        image.value = res.result.images ? (res.result.images || "").split(",") : [];
-        form.replyImage = res.result.replyImage ? (res.result.replyImage || "").split(",") : [];
-        detailInfo.value = res.result;
+        const info = (res.result ?? {}) as unknown as CommentDetail;
+        form.id = info.id ?? "";
+        content.value = info.content ?? "";
+        form.reply = info.reply ?? "";
+        replyStatus.value = Boolean(info.replyStatus);
+        image.value = info.images ? String(info.images).split(",") : [];
+        form.replyImage = info.replyImage ? String(info.replyImage).split(",") : [];
+        detailInfo.value = info;
       }
     })
     .finally(() => {
