@@ -38,7 +38,7 @@ export const getBillDetail = (id: string | number, params: Query) => {
 }
 
 // 获取所有物流公司
-export const getLogistics = (id: string | number, params: Query) => {
+export const getLogistics = (params: Query) => {
   return getRequest<VoRow>(`/other/logistics`, params)
 }
 //返回信息
@@ -62,7 +62,7 @@ export const editDeliverAddress = (params: Query) =>{
 }
 
 // 关闭开启物流公司
-export const logisticsUnChecked = (id: string | number, params: Query) => {
+export const logisticsUnChecked = (id: string | number, params: Query = {}) => {
   return deleteRequest<null>(`/other/logistics/${id}`, params)
 }
 // 获取商家自提点

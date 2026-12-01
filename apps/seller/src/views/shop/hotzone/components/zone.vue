@@ -61,7 +61,7 @@
     >
       <div>
         <div class="hz-edit-img">
-          <img class="show-image" :src="zoneForm.img" alt />
+          <img class="show-image" :src="zoneForm.img" alt="" />
         </div>
 
         <el-form :model="zoneForm" label-width="90px" class="hz-edit-form">
@@ -91,18 +91,64 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { ref, reactive, watch, onMounted } from "vue";
 // 自定义指令：script setup 中以 vXxx 命名的顶层变量即注册为指令
 import vChangeSize from "../directives/changeSize";
 import vDragItem from "../directives/dragItem";
-import ossManage from "@/views/sys/oss-manage/oss-manage";
+import ossManage from "@/views/sys/oss-manage/oss-manage.vue";
 import { formatLinkType } from "@/utils/filters";
 
 defineOptions({ name: "Zone" });
 
-const props = defineProps(["index", "setting"]);
-const emit = defineEmits(["changeInfo", "delItem"]);
+/** 热区配置 */
+interface ZoneSetting {
+  topPer: number;
+  leftPer: number;
+  widthPer: number;
+  heightPer: number;
+  link?: string;
+  img?: string;
+  type?: string;
+  title?: string;
+  id?: string | number;
+  goodsId?: string | number;
+  goodsName?: string;
+  name?: string;
+  storeName?: string;
+  ___path?: string;
+  ___type?: string;
+  allId?: string | number;
+  [key: string]: unknown;
+}
+
+/** 热区表单（字段随链接类型变化，用可选字段描述） */
+interface ZoneForm {
+  img: string;
+  link: string;
+  type: string;
+  title?: string;
+  id?: string | number;
+  goodsId?: string | number;
+  goodsName?: string;
+  name?: string;
+  storeName?: string;
+  ___path?: string;
+  [key: string]: unknown;
+}
+
+/** liliDialog 组件实例 */
+interface LiliDialogInstance {
+  open: (type: string) => void;
+}
+
+const props = defineProps<{
+  index: number;
+  setting: ZoneSetting;
+}>();
+const emit = defineEmits<{
+  changeInfo: [payload: { info: unknown; index: number; zoneInfo: ZoneForm }];
+  delItem: [index: number];
+}>();
 
 const zoneTop = ref("");
 const zoneLeft = ref("");
@@ -113,32 +159,32 @@ const tooSmall = ref(false);
 const showModal = ref(false);
 const picModelFlag = ref(false);
 const currentIndex = ref(0);
-const zoneForm = reactive({
+const zoneForm = reactive<ZoneForm>({
   img: "",
   link: "",
   type: "",
 });
 // 历史遗留：原 Options 写法 this.selectedNav 未在 data 声明（只赋值未读取），此处补声明仅作占位
-const selectedNav = ref(null);
+const selectedNav = ref<Record<string, unknown> | null>(null);
 
 // ossManageRef：模板 ref 与组件 import 同名，改名避免互相覆盖
-const liliDialog = ref(null);
-const ossManageRef = ref(null);
+const liliDialog = ref<LiliDialogInstance | null>(null);
+const ossManageRef = ref<unknown>(null);
 
 onMounted(() => {
   setZoneInfo(props.setting);
 });
 
-function setZoneInfo(val) {
+function setZoneInfo(val: ZoneSetting): void {
   zoneTop.value = getZoneStyle(val.topPer);
   zoneLeft.value = getZoneStyle(val.leftPer);
   zoneWidth.value = getZoneStyle(val.widthPer);
   zoneHeight.value = getZoneStyle(val.heightPer);
   tooSmall.value = val.widthPer < 0.01 && val.heightPer < 0.01;
-  zoneForm.link = val.link;
+  zoneForm.link = val.link ?? "";
   settingZone(val);
 }
-function changeInfo(info = {}) {
+function changeInfo(info: unknown = {}): void {
   const { index } = props;
 
   emit("changeInfo", {
@@ -147,67 +193,67 @@ function changeInfo(info = {}) {
     zoneInfo: zoneForm,
   });
 }
-function showModalFn(index) {
+function showModalFn(index: number): void {
   showModal.value = true;
   currentIndex.value = index;
 }
 // 选择图片回调
-function callbackSelected(item) {
+function callbackSelected(item: { url?: string }): void {
   picModelFlag.value = false;
-  zoneForm.img = item.url;
+  zoneForm.img = String(item.url ?? "");
 }
 
 // 调起选择链接弹窗
-function handleSelectLink(item, index) {
+function handleSelectLink(item?: unknown, _index?: number): void {
   // 历史遗留：selectedNav 只赋值未读取，原样保留
-  if (item) selectedNav.value = item;
-  liliDialog.value.open("link");
+  if (item) selectedNav.value = item as Record<string, unknown>;
+  liliDialog.value?.open("link");
 }
 // 已选链接
-function selectedLink(val) {
+function selectedLink(val: Record<string, unknown>): void {
   zoneForm.link = formatLinkType(val);
   settingZone(val);
   changeInfo(zoneForm);
   showModal.value = false;
 }
-function settingZone(val) {
-  zoneForm.type = val.___type || val.type;
-  zoneForm.title = val.title;
+function settingZone(val: Record<string, unknown>): void {
+  zoneForm.type = String(val.___type ?? val.type ?? "");
+  zoneForm.title = val.title == null ? undefined : String(val.title);
   switch (val.___type) {
     case "goods":
-      zoneForm.id = val.id;
-      zoneForm.goodsId = val.goodsId;
-      zoneForm.goodsName = val.goodsName;
+      zoneForm.id = val.id as string | number | undefined;
+      zoneForm.goodsId = val.goodsId as string | number | undefined;
+      zoneForm.goodsName = val.goodsName == null ? undefined : String(val.goodsName);
       break;
     case "category":
-      zoneForm.id = val.allId;
-      zoneForm.name = val.name;
+      zoneForm.id = val.allId as string | number | undefined;
+      zoneForm.name = val.name == null ? undefined : String(val.name);
       break;
     case "shops":
-      zoneForm.id = val.id;
-      zoneForm.storeName = val.storeName;
+      zoneForm.id = val.id as string | number | undefined;
+      zoneForm.storeName = val.storeName == null ? undefined : String(val.storeName);
       break;
     case "pages":
-      zoneForm.id = val.id;
-      zoneForm.___path = val.___path;
-      zoneForm.title = val.title;
+      zoneForm.id = val.id as string | number | undefined;
+      zoneForm.___path = val.___path == null ? undefined : String(val.___path);
+      zoneForm.title = val.title == null ? undefined : String(val.title);
       break;
     case "marketing":
-      zoneForm.id = val.id;
-      zoneForm.goodsId = val.goodsId;
-      zoneForm.goodsName = val.goodsName;
+      zoneForm.id = val.id as string | number | undefined;
+      zoneForm.goodsId = val.goodsId as string | number | undefined;
+      zoneForm.goodsName = val.goodsName == null ? undefined : String(val.goodsName);
       break;
     default:
       break;
   }
 }
-function cancelZone() {
+function cancelZone(): void {
   showModal.value = false;
 }
-function delItem(index) {
+function delItem(index: number): void {
   emit("delItem", index);
 }
-function getZoneStyle(val) {
+function getZoneStyle(val?: number): string {
   return `${(val || 0) * 100}%`;
 }
 

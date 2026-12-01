@@ -80,7 +80,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { onMounted, ref, watch } from "vue";
 import * as API_Shop from "@/api/shops";
 import { Message, Modal } from "@/utils/message";
@@ -102,7 +101,7 @@ const faceSheetForm = ref({
   sendSite: "",
   sendStaff: "",
 });
-const data = ref([]);
+const data = ref<Array<Record<string, unknown>>>([]);
 const openText = ref(false);
 const logisticsId = ref("");
 
@@ -113,45 +112,46 @@ watch(
   }
 );
 
-function init() {
+function init(): void {
   getDataList();
 }
-function getDataList() {
+function getDataList(): void {
   loading.value = true;
-  API_Shop.getLogistics().then((res) => {
+  API_Shop.getLogistics({}).then((res) => {
     loading.value = false;
     if (res.success) {
-      data.value = res.result;
+      data.value = (res.result ?? []) as unknown as Array<Record<string, unknown>>;
     }
   });
 }
-function open(v) {
+function open(v: Record<string, unknown>): void {
   row.value = v;
   openModal.value = true;
   openModalTitle.value = "开启信息";
   openText.value = false;
   faceSheetForm.value.faceSheetFlag = false;
 }
-function getFaceSheetInfo(v) {
+function getFaceSheetInfo(v: Record<string, unknown>): void {
   row.value = v;
-  logisticsId.value = v.logisticsId;
+  logisticsId.value = String(v.logisticsId ?? "");
   openModalTitle.value = "修改信息";
   API_Shop.getIsCheck(logisticsId.value).then((res) => {
     if (res.success) {
-      faceSheetForm.value.faceSheetFlag = res.result.faceSheetFlag;
-      openText.value = !!faceSheetForm.value.faceSheetFlag;
-      faceSheetForm.value.customerName = res.result.customerName;
-      faceSheetForm.value.customerPwd = res.result.customerPwd;
-      faceSheetForm.value.monthCode = res.result.monthCode;
-      faceSheetForm.value.sendSite = res.result.sendSite;
-      faceSheetForm.value.sendStaff = res.result.sendStaff;
-      faceSheetForm.value.payType = res.result.payType;
-      faceSheetForm.value.expType = res.result.expType;
+      const info = (res.result ?? {}) as unknown as Record<string, unknown>;
+      faceSheetForm.value.faceSheetFlag = Boolean(info.faceSheetFlag);
+      openText.value = Boolean(faceSheetForm.value.faceSheetFlag);
+      faceSheetForm.value.customerName = String(info.customerName ?? "");
+      faceSheetForm.value.customerPwd = String(info.customerPwd ?? "");
+      faceSheetForm.value.monthCode = String(info.monthCode ?? "");
+      faceSheetForm.value.sendSite = String(info.sendSite ?? "");
+      faceSheetForm.value.sendStaff = String(info.sendStaff ?? "");
+      faceSheetForm.value.payType = String(info.payType ?? "");
+      faceSheetForm.value.expType = String(info.expType ?? "");
     }
   });
   openModal.value = true;
 }
-function frontDownload(val) {
+function frontDownload(val: string): void {
   const a = document.createElement("a");
   if (val === "use") {
     a.href = "static/instructions.xlsx";
@@ -165,9 +165,13 @@ function frontDownload(val) {
   a.click();
   a.remove();
 }
-function submit() {
-  if (!row.value.selected) {
-    API_Shop.logisticsChecked(row.value.logisticsId, faceSheetForm.value).then((res) => {
+function submit(): void {
+  const current = row.value as Record<string, unknown>;
+  if (!current.selected) {
+    API_Shop.logisticsChecked(
+      String(current.logisticsId ?? ""),
+      faceSheetForm.value as unknown as Record<string, unknown>,
+    ).then((res) => {
       openModal.value = false;
       if (res.success) {
         Message.success("物流公司开启成功");
@@ -175,7 +179,10 @@ function submit() {
       }
     });
   } else {
-    API_Shop.editChecked(logisticsId.value, faceSheetForm.value).then((res) => {
+    API_Shop.editChecked(
+      logisticsId.value,
+      faceSheetForm.value as unknown as Record<string, unknown>,
+    ).then((res) => {
       if (res.success) {
         Message.success("修改成功");
         openModal.value = false;
@@ -184,13 +191,13 @@ function submit() {
     });
   }
 }
-function close(v) {
+function close(v: Record<string, unknown>): void {
   Modal.confirm({
     title: "确认关闭",
     content: "您确认关闭此物流公司?",
     loading: true,
     onOk: () => {
-      API_Shop.logisticsUnChecked(v.logisticsId).then((res) => {
+      API_Shop.logisticsUnChecked(String(v.logisticsId ?? ""), {}).then((res) => {
         Modal.remove();
         if (res.success) {
           Message.success("物流公司关闭成功");

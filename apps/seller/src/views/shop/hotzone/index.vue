@@ -12,7 +12,7 @@
     <template v-if="flag && hotzoneRes">
       <hotzone
         ref="hotzoneRef"
-        :zonesInit="hotzoneRes.zoneInfo"
+        :zonesInit="(hotzoneRes.zoneInfo ?? []) as never[]"
         :image="hotzoneRes.img ?? ''"
         @change="changeHotzone"
       />

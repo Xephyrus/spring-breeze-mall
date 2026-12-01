@@ -69,7 +69,6 @@
   </div>
 </template>
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { reactive, ref, watch, onMounted, nextTick, computed } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import * as API_Other from "@/api/other";
@@ -98,39 +97,55 @@ const way = ref([
   },
 ]);
 
-const submitWay = reactive({
+/** 路由 query 统一成字符串 */
+function queryValue(raw: unknown): string {
+  return Array.isArray(raw) ? String(raw[0] ?? "") : String(raw ?? "");
+}
+
+/** 装修页提交参数 */
+interface SubmitWay {
+  pageShow: boolean;
+  name: string;
+  pageClientType: string;
+  pageType?: string;
+  [key: string]: unknown;
+}
+
+const submitWay = reactive<SubmitWay>({
   // 表单信息
-  pageShow: route.query.type === "true" || route.query.type === true || route.query.type === "OPEN",
-  name: route.query.name || "店铺首页模板",
+  pageShow: ["true", "OPEN"].includes(queryValue(route.query.type)),
+  name: queryValue(route.query.name) || "店铺首页模板",
   pageClientType: "H5",
 });
 
 // 模板名称（优先读写 store 中的 name，便于与页面设置面板联动）
 const editingName = ref(false);
-const nameInput = ref(null);
+const nameInput = ref<HTMLInputElement | null>(null);
 const pageName = computed({
   get() {
-    const fromStore = appStore.styleStore && appStore.styleStore.name;
-    return fromStore || submitWay.name;
+    const store = appStore.styleStore as { name?: string } | undefined;
+    return store?.name || submitWay.name;
   },
   set(val) {
     submitWay.name = val;
-    if (appStore.styleStore && typeof appStore.styleStore === "object") {
-      appStore.styleStore.name = val;
+    const store = appStore.styleStore as { name?: string } | undefined;
+    if (store && typeof store === "object") {
+      store.name = val;
     }
   },
 });
-function startEditName() {
+function startEditName(): void {
   editingName.value = true;
   nextTick(() => {
-    nameInput.value?.focus();
+    (nameInput.value as HTMLInputElement | null)?.focus();
   });
 }
 
 onMounted(() => {
-  const store = appStore.styleStore;
-  if (store && typeof store === "object" && !store.name && route.query.name) {
-    store.name = route.query.name;
+  const store = appStore.styleStore as { name?: string } | undefined;
+  const routeName = queryValue(route.query.name);
+  if (store && typeof store === "object" && !store.name && routeName) {
+    store.name = routeName;
   }
   hasCache.value = !!(getStore("sellerMobilePageCache") || getStore("managerMobilePageCache"));
 });
@@ -138,7 +153,7 @@ onMounted(() => {
 watch(
   () => route.query.type,
   (val) => {
-    submitWay.pageShow = val === "true" || val === true || val === "OPEN";
+    submitWay.pageShow = ["true", "OPEN"].includes(queryValue(val));
   }
 );
 
@@ -168,7 +183,7 @@ function witeLocalStore() {
   Message.success("写入成功");
 }
 
-function clickBtn(val) {
+function clickBtn(val: { name: string; selected: boolean }): void {
   way.value.forEach((item) => {
     item.selected = false;
   });
@@ -192,7 +207,7 @@ function save() {
     Message.error("请填写模板名称");
     return false;
   }
-  const title = appStore.styleStore && appStore.styleStore.title;
+  const title = (appStore.styleStore as { title?: string } | undefined)?.title;
   if (!title || !String(title).trim()) {
     Message.error("请填写页面标题");
     return false;
@@ -208,23 +223,23 @@ function save() {
     pageShow: submitWay.pageShow ? "OPEN" : "CLOSE",
     name: pageName.value,
     pageData: JSON.stringify(appStore.styleStore),
-    pageType: route.query.pagetype || "INDEX",
+    pageType: queryValue(route.query.pagetype) || "INDEX",
   };
 
   route.query.id ? updateHome(payload) : submit(payload);
 }
 
-function updateHome(payload) {
+function updateHome(payload?: Record<string, unknown>): void {
   progress.value = false;
   num.value = 20;
   const data = payload || {
     pageData: JSON.stringify(appStore.styleStore),
     name: pageName.value,
     pageShow: submitWay.pageShow ? "OPEN" : "CLOSE",
-    pageType: submitWay.pageType || route.query.pagetype || "INDEX",
+    pageType: submitWay.pageType || queryValue(route.query.pagetype) || "INDEX",
     pageClientType: "H5",
   };
-  API_Other.updateHome(route.query.id, data)
+  API_Other.updateHome(queryValue(route.query.id), data)
     .then((res) => {
       num.value = 60;
       if (res.success) {
@@ -260,7 +275,7 @@ function goBack() {
   }
 }
 
-function submit(payload) {
+function submit(payload?: Record<string, unknown>): void {
   progress.value = false;
   num.value = 20;
   const data = payload || {
@@ -268,7 +283,7 @@ function submit(payload) {
     pageShow: submitWay.pageShow ? "OPEN" : "CLOSE",
     name: pageName.value,
     pageData: JSON.stringify(appStore.styleStore),
-    pageType: route.query.pagetype || "INDEX",
+    pageType: queryValue(route.query.pagetype) || "INDEX",
   };
   API_Other.setHomeSetup(data)
     .then((res) => {

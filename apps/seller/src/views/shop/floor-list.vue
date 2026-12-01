@@ -1,7 +1,11 @@
 <template>
   <div class="search">
     <el-card shadow="never">
-      <el-tabs v-model="searchForm.pageType" class="page-type-tabs" @tab-change="handleTabChange">
+      <el-tabs
+        v-model="searchForm.pageType"
+        class="page-type-tabs"
+        @tab-change="(name: string | number) => handleTabChange(String(name))"
+      >
         <el-tab-pane
           v-for="typeItem in pageTypes"
           :key="typeItem.type"
@@ -85,7 +89,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { computed, onMounted, reactive, ref } from "vue";
 import { useRouter } from "vue-router";
 import * as API_floor from "@/api/other";
@@ -97,7 +100,32 @@ const router = useRouter();
 
 const showModal = ref(false);
 const total = ref(0);
-const formData = ref({
+/** Element Plus 表单实例 */
+interface FormInstanceLike {
+  validate: (callback: (valid: boolean) => void) => void;
+}
+
+/** 楼层模板表单 */
+interface FloorForm {
+  id?: string | number;
+  status?: boolean;
+  name: string;
+  pageShow?: string | boolean;
+  pageType?: string;
+  pageClientType?: string;
+  [key: string]: unknown;
+}
+
+/** 楼层模板行 */
+interface FloorRow {
+  id?: string | number;
+  name?: string;
+  pageShow?: string | boolean;
+  pageType?: string;
+  [key: string]: unknown;
+}
+
+const formData = ref<FloorForm>({
   status: false,
   name: "",
 });
@@ -114,25 +142,27 @@ const pageTypes = ref([
   { type: "INDEX", title: "首页" },
   { type: "SPECIAL", title: "专题" },
 ]);
-const list = ref([]);
+const list = ref<FloorRow[]>([]);
 
 // formRef：模板 ref 改名避免与顶层变量互相覆盖
-const formRef = ref(null);
+const formRef = ref<FormInstanceLike | null>(null);
 
 onMounted(() => {
   getTemplateList();
 });
 
-function newTemplate() {
-  formRef.value.validate((valid) => {
+function newTemplate(): void {
+  const elForm = formRef.value;
+  if (!elForm) return;
+  elForm.validate((valid: boolean) => {
     if (valid) {
-      const data = formData.value;
+      const data: FloorForm = { ...formData.value };
       data.pageShow = data.status ? "OPEN" : "CLOSE";
-      delete data.status;
+      data.status = undefined;
       data.pageType = searchForm.pageType;
       data.pageClientType = "PC";
       if (data.id) {
-        API_floor.updateHome(data.id, data).then((res) => {
+        API_floor.updateHome(String(data.id), data).then((res) => {
           Message.success("编辑模板成功");
           showModal.value = false;
           getTemplateList();
@@ -150,9 +180,9 @@ function newTemplate() {
   });
 }
 
-function handleTabChange(type) {
+function handleTabChange(type?: string): void {
   searchForm.pageNumber = 1;
-  searchForm.pageType = type;
+  searchForm.pageType = type ?? "INDEX";
   getTemplateList();
 }
 
@@ -164,8 +194,12 @@ const addHref = computed(
     }).href
 );
 
-function decorateHref(val) {
-  const data = { id: val.id, pageShow: val.pageShow, pageType: searchForm.pageType };
+function decorateHref(val: FloorRow): string {
+  const data = {
+    id: String(val.id ?? ""),
+    pageShow: String(val.pageShow ?? ""),
+    pageType: searchForm.pageType,
+  };
   return router.resolve({
     name: "renovation",
     query: data,
@@ -173,29 +207,32 @@ function decorateHref(val) {
 }
 
 
-function Template(item) {
-  item.status = item.pageShow;
-  formData.value = { ...item };
+function Template(item: FloorRow): void {
+  item.status = Boolean(item.pageShow);
+  formData.value = { ...item, name: String(item.name ?? "") };
   showModal.value = true;
 }
 
 
-function changePageNum(val) {
+function changePageNum(val: number): void {
   searchForm.pageNumber = val;
   getTemplateList();
 }
-function changePageSize(val) {
+function changePageSize(val: number): void {
   searchForm.pageNumber = 1;
   searchForm.pageSize = val;
   getTemplateList();
 }
-function getTemplateList() {
+function getTemplateList(): void {
   loading.value = true;
   API_floor.getHomeList(searchForm).then((res) => {
     loading.value = false;
     if (res.success) {
-      total.value = res.result.total;
-      list.value = res.result.records;
+      const page = res.result as unknown as
+        | { records?: FloorRow[]; total?: number }
+        | undefined;
+      total.value = page?.total ?? 0;
+      list.value = page?.records ?? [];
       list.value.forEach((e) => {
         if (e.pageShow === "OPEN") {
           e.pageShow = true;
@@ -207,7 +244,9 @@ function getTemplateList() {
   });
 }
 
-function beforeRelease(row) {
+function beforeRelease(
+  row: FloorRow,
+): boolean | Promise<boolean> {
   if (row.pageShow) {
     Message.warning(
       total.value === 1
@@ -217,7 +256,7 @@ function beforeRelease(row) {
     return false;
   }
   return new Promise((resolve, reject) => {
-    API_floor.releasePageHome(row.id).then((res) => {
+    API_floor.releasePageHome(String(row.id ?? "")).then((res) => {
       if (res && res.success) {
         Message.success("发布模板成功");
         resolve(true);
@@ -230,14 +269,14 @@ function beforeRelease(row) {
     });
   });
 }
-function confirmDel(id) {
+function confirmDel(id: string | number): void {
   Modal.confirm({
     title: "提示",
     content: "删除此模板？",
     onOk: () => delTemplate(id),
   });
 }
-function delTemplate(id) {
+function delTemplate(id: string | number): void {
   API_floor.removePageHome(id).then((res) => {
     if (res.success) {
       Message.success("删除模板成功");

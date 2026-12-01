@@ -63,26 +63,42 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { ref, onMounted, getCurrentInstance } from "vue";
 import Zone from "./zone.vue";
 import vAddItem from "../directives/addItem";
 
 defineOptions({ name: "HotZone" });
 
-const props = defineProps({
-  image: {
-    type: String,
-    required: true,
-  },
-  zonesInit: {
-    type: Array,
-    default: () => [],
-  },
-  max: {
-    type: Number,
-  },
-});
+/** 热区条目（与 zone.vue 的 ZoneSetting 对应） */
+interface HotzoneItem {
+  topPer: number;
+  leftPer: number;
+  widthPer: number;
+  heightPer: number;
+  img: string;
+  link: string;
+  type: string;
+  title: string;
+  id?: string | number;
+  goodsId?: string | number;
+  goodsName?: string;
+  name?: string;
+  storeName?: string;
+  ___path?: string;
+  [key: string]: unknown;
+}
+
+/** Zone 子组件实例（父组件通过 ref 调用的两个方法） */
+interface ZoneInstance {
+  showModalFn: (index: number) => void;
+  delItem: (index: number) => void;
+}
+
+const props = defineProps<{
+  image: string;
+  zonesInit?: HotzoneItem[];
+  max?: number;
+}>();
 const emit = defineEmits([
   "choose",
   "erase",
@@ -92,21 +108,21 @@ const emit = defineEmits([
   "change",
 ]);
 
-const zones = ref([]);
-const zoneRefs = ref([]);
+const zones = ref<HotzoneItem[]>([]);
+const zoneRefs = ref<Array<ZoneInstance | null>>([]);
 const instance = getCurrentInstance();
 
 onMounted(() => {
-  zones.value = props.zonesInit.concat();
+  zones.value = (props.zonesInit ?? []).concat();
 });
 
 // v-for 内的动态 ref：按 index 收集 Zone 组件实例
-function setZoneRef(el, index) {
-  if (el) zoneRefs.value[index] = el;
+function setZoneRef(el: unknown, index: number): void {
+  if (el) zoneRefs.value[index] = el as ZoneInstance;
 }
 
-async function addHotzone() {
-  let perInfo = {
+async function addHotzone(): Promise<void> {
+  const perInfo: HotzoneItem = {
     topPer: 0.15,
     leftPer: 0.3,
     widthPer: 0.2,
@@ -116,19 +132,20 @@ async function addHotzone() {
     type: "",
     title: "",
   };
-  let images = await getImageSize(props.image);
+  const images = await getImageSize(props.image);
   if (images) {
     if (images.height >= 1000) {
-      perInfo.heightPer = convertNumberToDecimal(images.height) / (images.height / 1000);
+      perInfo.heightPer =
+        (convertNumberToDecimal(images.height) ?? 0) / (images.height / 1000);
     } else {
-      perInfo.heightPer = convertNumberToDecimal(images.height);
+      perInfo.heightPer = convertNumberToDecimal(images.height) ?? 0;
     }
-    perInfo.widthPer = convertNumberToDecimal(images.width) / 2;
+    perInfo.widthPer = (convertNumberToDecimal(images.width) ?? 0) / 2;
   }
   addItem(perInfo);
 }
 
-function convertNumberToDecimal(num) {
+function convertNumberToDecimal(num: number): number | undefined {
   if (num >= 10000) {
     return num / 100000;
   } else if (num >= 1000) {
@@ -140,7 +157,7 @@ function convertNumberToDecimal(num) {
   }
 }
 
-function getImageSize(url) {
+function getImageSize(url: string): Promise<{ width: number; height: number }> {
   return new Promise(function (resolve, reject) {
     let image = new Image();
     image.onload = function () {
@@ -156,15 +173,15 @@ function getImageSize(url) {
   });
 }
 
-function editZone(index) {
-  zoneRefs.value[index].showModalFn(index);
+function editZone(index: number): void {
+  zoneRefs.value[index]?.showModalFn(index);
 }
 
-function delZone(index) {
-  zoneRefs.value[index].delItem(index);
+function delZone(index: number): void {
+  zoneRefs.value[index]?.delItem(index);
 }
 
-function showZoneText(zone) {
+function showZoneText(zone: HotzoneItem): string {
   switch (zone.type) {
     case "goods":
       return `商品：${zone.goodsName}`;
@@ -183,45 +200,52 @@ function showZoneText(zone) {
   }
 }
 
-function changeInfo(res) {
-  let { info, index, zoneInfo } = res;
-  info = { ...zoneInfo, ...info };
+function changeInfo(res: {
+  info: unknown;
+  index: number;
+  zoneInfo: Record<string, unknown>;
+}): void {
+  const { index, zoneInfo } = res;
+  const info: Record<string, unknown> = {
+    ...zoneInfo,
+    ...(res.info as Record<string, unknown>),
+  };
   // 改变热区并发送change通知
   Object.assign(zones.value[index], info);
   hasChange("changeInfo");
-  instance.proxy.$forceUpdate();
+  instance?.proxy?.$forceUpdate();
 }
 
-function addItem(setting) {
+function addItem(setting: HotzoneItem): void {
   zones.value.push(setting);
   emit("choose");
   // this.hasChange()  不应该发送通知，mouseup判定成功才应该发
   // this.$emit('add', setting)
 }
 
-function eraseItem(index = zones.value.length - 1) {
+function eraseItem(index: number = zones.value.length - 1): void {
   zones.value.splice(index, 1);
   emit("erase", index);
 }
 
-function isOverRange() {
-  return props.max && zones.value.length > props.max;
+function isOverRange(): boolean {
+  return Boolean(props.max && zones.value.length > props.max);
 }
 
-function overRange() {
+function overRange(): void {
   const index = zones.value.length - 1;
 
   zones.value.splice(index, 1);
   emit("overRange", index);
 }
 
-function removeItem(index = zones.value.length - 1) {
+function removeItem(index: number = zones.value.length - 1): void {
   zones.value.splice(index, 1);
   hasChange("removeItem");
   emit("remove", index);
 }
 
-function changeItem(info, isAdd) {
+function changeItem(info: Record<string, unknown>, isAdd?: boolean): void {
   const index = zones.value.length - 1;
   // 改变热区并发送change通知
   Object.assign(zones.value[index], info);
@@ -229,7 +253,7 @@ function changeItem(info, isAdd) {
   isAdd && emit("add", zones.value[index]);
 }
 
-function hasChange(from) {
+function hasChange(from: string): void {
   emit("change", zones.value);
 }
 

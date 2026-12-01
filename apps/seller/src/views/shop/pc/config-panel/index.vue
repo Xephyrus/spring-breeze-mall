@@ -208,7 +208,6 @@
 
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 
 import { ref, computed } from 'vue';
 
@@ -332,7 +331,7 @@ const activeTab = ref('component');
 
 
 
-function setTab(tab) {
+function setTab(tab: string): void {
   activeTab.value = tab;
   emit('tab-change', tab);
 }
@@ -377,8 +376,10 @@ const currentSelectedTitle = computed(() => {
 
 const currentSelectedIcon = computed(() => {
   if (props.selectedComponent) {
-    const iconName = props.selectedComponent.icon || COMPONENT_DEFINITIONS.find(d => d.type === props.selectedComponent.type)?.icon;
-    return iconMap[iconName] || Grid;
+    const iconName =
+      props.selectedComponent.icon ||
+      COMPONENT_DEFINITIONS.find((d) => d.type === props.selectedComponent?.type)?.icon;
+    return (iconMap as Record<string, unknown>)[iconName ?? ""] ?? Grid;
   }
   return Rank;
 });
@@ -450,7 +451,9 @@ const businessPanelComponent = computed(() => {
 
   if (!props.selectedComponent) return null;
 
-  return panelMap[props.selectedComponent.type] || null;
+  return (
+    (panelMap as Record<string, unknown>)[props.selectedComponent.type] ?? null
+  );
 
 });
 
