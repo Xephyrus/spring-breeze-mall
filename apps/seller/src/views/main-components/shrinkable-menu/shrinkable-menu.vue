@@ -30,7 +30,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { computed, nextTick, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { House, Goods, Tickets, Wallet, Present, TrendCharts, Shop, Bell, Grid, ArrowDown, User, Box } from "@element-plus/icons-vue";
@@ -44,21 +43,45 @@ defineOptions({ name: "shrinkableMenu" });
 const appStore = useAppStore();
 const route = useRoute();
 const router = useRouter();
-const closedSections = ref([]);
+const closedSections = ref<string[]>([]);
 const allItems = computed(() => flattenNavigation(appStore.navigationMenus).filter((item) => router.hasRoute(item.name)));
-const activeItem = computed(() => findNavigationItem(allItems.value, route.name, route.query));
-const sections = computed(() => appStore.navigationMenus.map((top) => ({
-  ...top, items: allItems.value.filter((item) => item.topName === top.name),
-})).filter((top) => top.items.length));
+const activeItem = computed(() =>
+  findNavigationItem(allItems.value, String(route.name ?? ""), route.query as Record<string, unknown>),
+);
+const sections = computed(() =>
+  appStore.navigationMenus
+    .map((top) => ({
+      ...top,
+      // 侧栏文案与路由名统一成 string（MenuRoute 的 name 可能是 string | symbol）
+      name: String(top.name ?? ""),
+      title: typeof top.title === "string" ? top.title : "",
+      items: allItems.value.filter((item) => item.topName === top.name),
+    }))
+    .filter((top) => top.items.length),
+);
 
 /** 使用业务栏目图标，新增的未知栏目显示通用图标。 */
-function navIcon(item) {
-  return ({ 商品: Goods, 订单: Tickets, 财务: Wallet, 营销: Present, 统计: TrendCharts,
-    数据: TrendCharts, 设置: Shop, 店铺: Shop, 消息: Bell, 会员: User, 采购: Box })[item.title] || Grid;
+const SECTION_ICONS: Record<string, typeof Grid> = {
+  商品: Goods,
+  订单: Tickets,
+  财务: Wallet,
+  营销: Present,
+  统计: TrendCharts,
+  数据: TrendCharts,
+  设置: Shop,
+  店铺: Shop,
+  消息: Bell,
+  会员: User,
+  采购: Box,
+};
+
+/** 使用业务栏目图标，新增的未知栏目显示通用图标。 */
+function navIcon(item: { title?: string; name?: string }) {
+  return (item.title && SECTION_ICONS[item.title]) || Grid;
 }
 
 /** 各栏目独立展开收起，可同时查看多个栏目的功能，不改变当前业务页面。 */
-function toggleSection(name) {
+function toggleSection(name: string): void {
   closedSections.value = closedSections.value.includes(name)
     ? closedSections.value.filter((item) => item !== name) : [...closedSections.value, name];
 }

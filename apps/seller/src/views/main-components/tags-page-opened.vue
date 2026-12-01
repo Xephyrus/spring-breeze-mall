@@ -42,26 +42,38 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { ref, watch, onBeforeUnmount } from "vue";
-import { useRoute, useRouter } from "vue-router";
+import { useRoute, useRouter, type RouteLocationRaw } from "vue-router";
 import { useAppStore } from "@/stores/app";
+
+/** 已打开标签页（store 里的结构：name / title / argu / query / children） */
+interface TabItem {
+  name?: string;
+  title?: string | Record<string, string>;
+  argu?: Record<string, string>;
+  query?: Record<string, string>;
+  children?: TabItem[];
+  [key: string]: unknown;
+}
 
 defineOptions({ name: "tagsPageOpened" });
 
-const props = defineProps({
-  pageTagsList: Array,
-  beforePush: {
-    type: Function,
-    default: () => true,
+const props = withDefaults(
+  defineProps<{
+    pageTagsList?: TabItem[];
+    beforePush?: (item: TabItem) => boolean;
+  }>(),
+  {
+    pageTagsList: () => [],
+    beforePush: () => true,
   },
-});
+);
 
 const route = useRoute();
 const router = useRouter();
 const appStore = useAppStore();
 
-const currentPageName = ref(route.name);
+const currentPageName = ref(String(route.name ?? ""));
 const tagBodyLeft = ref(0);
 const visible = ref(false);
 const contextMenuLeft = ref(0);
@@ -71,27 +83,27 @@ const actionList = {
   clearAll: "关闭所有",
 };
 
-const scrollCon = ref(null);
-const scrollBody = ref(null);
+const scrollCon = ref<HTMLElement | null>(null);
+const scrollBody = ref<HTMLElement | null>(null);
 
-const isActive = (item) => {
-  return item.children
+const isActive = (item: TabItem): boolean =>
+  item.children?.length
     ? item.children[0].name === currentPageName.value
     : item.name === currentPageName.value;
-};
 
-const tagType = (item) => {
-  return isActive(item) ? "primary" : "info";
-};
+const tagType = (item: TabItem): "primary" | "info" => (isActive(item) ? "primary" : "info");
 
-const itemTitle = (item) => {
-  if (typeof item.title === "object") {
-    return item.title;
+const itemTitle = (item: TabItem): string => {
+  const title = item.title;
+  if (typeof title === "string") return title;
+  if (title && typeof title === "object") {
+    // i18n 标题对象：优先取 zh-CN，其次取第一个值
+    return title["zh-CN"] ?? Object.values(title)[0] ?? "";
   }
-  return item.title;
+  return "";
 };
 
-const closePage = (event, name) => {
+const closePage = (event: MouseEvent | null, name?: string): void => {
   let storeOpenedList = appStore.storeOpenedList;
   let lastPageObj = storeOpenedList[0];
   if (currentPageName.value === name) {
@@ -104,52 +116,48 @@ const closePage = (event, name) => {
       }
     }
   } else if (event && event.target) {
-    const tagWidth = event.target.parentNode?.offsetWidth || 0;
+    const target = event.target as HTMLElement;
+    const tagWidth = (target.parentNode as HTMLElement | null)?.offsetWidth || 0;
     tagBodyLeft.value = Math.min(tagBodyLeft.value + tagWidth, 0);
   }
-  appStore.removeTag(name);
+  appStore.removeTag(name ?? "");
   storeOpenedList = appStore.storeOpenedList;
-  localStorage.storeOpenedList = JSON.stringify(storeOpenedList);
-  if (currentPageName.value === name) {
-    linkTo(lastPageObj);
+  (localStorage as unknown as Record<string, string>).storeOpenedList = JSON.stringify(
+    storeOpenedList,
+  );
+  if (currentPageName.value === name && lastPageObj) {
+    linkTo(lastPageObj as TabItem);
   }
 };
 
-const linkTo = (item) => {
+const linkTo = (item: TabItem): void => {
   if (route.name === item.name) return;
-  const routerObj = { name: item.name };
+  const routerObj: RouteLocationRaw = { name: item.name };
   if (item.argu) routerObj.params = item.argu;
   if (item.query) routerObj.query = item.query;
   if (props.beforePush(item)) {
-    router.push(routerObj);
+    void router.push(routerObj);
   }
 };
 
-const handlescroll = (e) => {
+type WheelLikeEvent = Event & { wheelDelta?: number; detail?: number };
+
+const handlescroll = (e: WheelLikeEvent): void => {
   const type = e.type;
   let delta = 0;
   if (type === "DOMMouseScroll" || type === "mousewheel") {
     delta = e.wheelDelta ? e.wheelDelta : -(e.detail || 0) * 40;
   }
+  const con = scrollCon.value;
+  const body = scrollBody.value;
   let left = 0;
   if (delta > 0) {
     left = Math.min(0, tagBodyLeft.value + delta);
-  } else if (
-    scrollCon.value.offsetWidth - 100 <
-    scrollBody.value.offsetWidth
-  ) {
-    if (
-      tagBodyLeft.value <
-      -(scrollBody.value.offsetWidth - scrollCon.value.offsetWidth + 100)
-    ) {
+  } else if (con && body && con.offsetWidth - 100 < body.offsetWidth) {
+    if (tagBodyLeft.value < -(body.offsetWidth - con.offsetWidth + 100)) {
       left = tagBodyLeft.value;
     } else {
-      left = Math.max(
-        tagBodyLeft.value + delta,
-        scrollCon.value.offsetWidth -
-          scrollBody.value.offsetWidth -
-          100
-      );
+      left = Math.max(tagBodyLeft.value + delta, con.offsetWidth - body.offsetWidth - 100);
     }
   } else {
     tagBodyLeft.value = 0;
@@ -157,19 +165,19 @@ const handlescroll = (e) => {
   tagBodyLeft.value = left;
 };
 
-const handleTagsOption = (type) => {
+const handleTagsOption = (type: string): void => {
   if (type === "clearAll") {
     appStore.clearAllTags();
     router.push({ name: "home-index" });
   } else {
-    appStore.clearOtherTags(route.name);
+    appStore.clearOtherTags(String(route.name ?? ""));
   }
   tagBodyLeft.value = 0;
 };
 
-const contextMenu = (item, e) => {
+const contextMenu = (_item: TabItem, e: MouseEvent): void => {
   visible.value = true;
-  const offsetLeft = scrollCon.value.getBoundingClientRect().left;
+  const offsetLeft = scrollCon.value?.getBoundingClientRect().left ?? 0;
   contextMenuLeft.value = e.clientX - offsetLeft + 10;
   contextMenuTop.value = e.clientY - 64;
 };
@@ -181,7 +189,7 @@ const closeMenu = () => {
 watch(
   () => route.name,
   (name) => {
-    currentPageName.value = name;
+    currentPageName.value = String(name ?? "");
   }
 );
 
