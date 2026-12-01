@@ -262,7 +262,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { computed, onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import {
@@ -288,15 +287,70 @@ const props = defineProps({ scheduledOnly: { type: Boolean, default: false }, sc
 const route = useRoute();
 const router = useRouter();
 
+/** 商品列表行 */
+interface GoodsRow {
+  id?: string | number;
+  goodsName?: string;
+  skuId?: string | number;
+  goodsType?: string;
+  marketEnable?: string;
+  authFlag?: string;
+  goodsStatus?: string;
+  price?: number | string;
+  underMessage?: string;
+  [key: string]: unknown;
+}
+
+/** 查询表单 */
+interface GoodsQuery {
+  pageNumber: number;
+  pageSize: number;
+  sort: string;
+  order: string;
+  storeCategoryPath: string;
+  categoryPath: string;
+  skuName: string;
+  skuSn: string;
+  stockStatus: string;
+  stockMin: string;
+  stockMax: string;
+  priceMin: string;
+  priceMax: string;
+  goodsName?: string;
+  goodsStatus?: string;
+  goodsType?: string;
+  id?: string;
+  [key: string]: unknown;
+}
+
+/** 各状态商品数量 */
+interface GoodsNumberData {
+  upperGoodsNum?: number;
+  downGoodsNum?: number;
+  auditGoodsNum?: number;
+  refuseGoodsNum?: number;
+  [key: string]: unknown;
+}
+
+/** el-table 实例（只用到选择相关方法） */
+interface TableInstance {
+  clearSelection?: () => void;
+}
+
+/** Element Plus 表单实例 */
+interface FormInstanceLike {
+  validate: (callback: (valid: boolean) => void) => void;
+}
+
 const searchFormRef = ref(null);
-const tableRef = ref(null);
-const underFormRef = ref(null);
+const tableRef = ref<TableInstance | null>(null);
+const underFormRef = ref<FormInstanceLike | null>(null);
 
 const id = ref(""); //要操作的id
 const loading = ref(true); // 表单加载状态
 const modalVisible = ref(false); // 添加或编辑显示
-const createRange = ref([]);
-const searchForm = ref({
+const createRange = ref<string[]>([]);
+const searchForm = ref<GoodsQuery>({
   // 搜索框初始化对象
   pageNumber: 1, // 当前页数
   pageSize: 20, // 页面大小
@@ -312,8 +366,27 @@ const searchForm = ref({
   priceMin: "",
   priceMax: "",
 });
-const platformCategoryList = ref([]);
-const shopCategoryList = ref([]);
+/** 级联选择器选项（平台/店铺分类通用） */
+interface CategoryOption {
+  value?: string | number;
+  label?: string;
+  children?: CategoryOption[];
+  [key: string]: unknown;
+}
+
+/** 平台/店铺分类树节点 */
+interface CategoryNode {
+  id?: string | number;
+  name?: string;
+  label?: string;
+  labelName?: string;
+  value?: string | number;
+  children?: CategoryNode[];
+  [key: string]: unknown;
+}
+
+const platformCategoryList = ref<CategoryOption[]>([]);
+const shopCategoryList = ref<CategoryOption[]>([]);
 const platformCategoryProps = {
   value: "id",
   label: "name",
@@ -333,11 +406,11 @@ const underForm = ref({
   reason: "",
 });
 const submitLoading = ref(false); // 添加或编辑提交状态
-const data = ref([]); // 表单数据
+const data = ref<GoodsRow[]>([]); // 表单数据
 const total = ref(0); // 表单数据总数
 const currentStatus = ref(props.scheduledOnly ? props.scheduledStatus : "ALL");
-const goodsNumerData = ref({});
-const selectedRows = ref([]); // 选中的行数据
+const goodsNumerData = ref<GoodsNumberData>({});
+const selectedRows = ref<GoodsRow[]>([]); // 选中的行数据
 const selectAll = ref(false); // 全选状态
 const importDialogVisible = ref(false); // 批量导入弹窗显示状态
 
@@ -354,27 +427,37 @@ const goodsStatusWithCount = computed(() => {
 function clearTableSelection() {
   tableRef.value?.clearSelection?.();
 }
-function onStatusTabClick(tab) {
-  goodsStatusClick(tab.paneName);
+function onStatusTabClick(tab: { paneName?: string | number }): void {
+  goodsStatusClick(String(tab.paneName ?? "ALL"));
 }
-function goodsTypeText(v) {
+function goodsTypeText(v?: string | null): string {
   if (v === "PHYSICAL_GOODS") return "实物商品";
   if (v === "VIRTUAL_GOODS") return "虚拟商品";
   if (v === "E_COUPON") return "电子卡券"; // 卡密商品
   if (v === "APPOINTMENT_GOODS") return "预约商品";
   return v || "—";
 }
-function findTreeNodeLabel(tree, targetId, valueKey, labelKey) {
+function findTreeNodeLabel(
+  tree: CategoryNode[] | null | undefined,
+  targetId: string | number,
+  valueKey: string,
+  labelKey: string,
+): string {
   for (const node of tree || []) {
     if (String(node[valueKey]) === String(targetId)) {
-      return node[labelKey];
+      return String(node[labelKey] ?? "");
     }
-    const childLabel = findTreeNodeLabel(node.children, targetId, valueKey, labelKey);
+    const childLabel: string = findTreeNodeLabel(
+      node.children,
+      targetId,
+      valueKey,
+      labelKey,
+    );
     if (childLabel) return childLabel;
   }
   return "";
 }
-function platformCategoryText(path) {
+function platformCategoryText(path?: string | null): string {
   if (!path) return "—";
   const ids = String(path).split(",").filter(Boolean);
   if (!ids.length) return "—";
@@ -384,13 +467,14 @@ function platformCategoryText(path) {
   return labels.length ? labels.join(" / ") : "—";
 }
 /** 跳转卡池管理；单 SKU 商品默认取第一个 SKU（card-key-pool 需 skuId） */
-async function goCardKeyPool(row) {
+async function goCardKeyPool(row: GoodsRow): Promise<void> {
   let skuId = row.skuId;
   if (!skuId) {
     try {
-      const res = await getQueryGoodsIdGoodsList(row.id);
-      if (res.success && res.result?.length) {
-        skuId = res.result[0].id;
+      const res = await getQueryGoodsIdGoodsList(String(row.id ?? ""));
+      const list = (res.result ?? []) as unknown as Array<{ id?: string | number }>;
+      if (res.success && list.length) {
+        skuId = list[0]?.id;
       } else {
         Message.warning("该商品暂无 SKU，请先完善商品规格");
         return;
@@ -403,18 +487,18 @@ async function goCardKeyPool(row) {
   router.push({
     path: "/card-key-pool",
     query: {
-      skuId,
-      goodsId: row.id,
-      goodsName: row.goodsName,
+      skuId: String(skuId ?? ""),
+      goodsId: String(row.id ?? ""),
+      goodsName: String(row.goodsName ?? ""),
     },
   });
 }
-function marketEnableText(v) {
+function marketEnableText(v?: string | null): string {
   if (v === "DOWN") return "下架";
   if (v === "UPPER") return "上架";
   return "";
 }
-function authFlagText(v) {
+function authFlagText(v?: string | null): string {
   if (v === "TOBEAUDITED") return "待审核";
   if (v === "PASS") return "通过";
   if (v === "REFUSE") return "拒绝";
@@ -430,27 +514,27 @@ function loadFilterOptions() {
   getShopGoodsLabelListSeller()
     .then((res) => {
       if (res?.success) {
-        shopCategoryList.value = formatShopCategory(res.result || []);
+        shopCategoryList.value = formatShopCategory(res.result ?? []);
       }
     })
     .catch(() => {});
   getCategoryTree()
     .then((res) => {
       if (res?.success) {
-        platformCategoryList.value = res.result || [];
+        platformCategoryList.value = formatShopCategory(res.result ?? []);
       }
     })
     .catch(() => {});
 }
-function onStockStatusChange(value) {
+function onStockStatusChange(value: string): void {
   if (value !== "IN_STOCK") {
     searchForm.value.stockMin = "";
     searchForm.value.stockMax = "";
   }
 }
-function buildSearchParams(includeGoodsStatus = true) {
+function buildSearchParams(includeGoodsStatus = true): Record<string, unknown> {
   const { stockStatus, stockMin, stockMax, priceMin, priceMax, ...rest } = searchForm.value;
-  const params = { ...rest };
+  const params: Record<string, unknown> = { ...rest };
 
   if (!includeGoodsStatus) {
     delete params.goodsStatus;
@@ -490,23 +574,24 @@ function buildSearchParams(includeGoodsStatus = true) {
 
   return params;
 }
-function formatShopCategory(list) {
-  return (list || []).map((item) => ({
+function formatShopCategory(list: unknown): CategoryOption[] {
+  const nodes = (Array.isArray(list) ? list : []) as CategoryNode[];
+  return nodes.map((item) => ({
     value: item.id,
     label: item.labelName,
     children:
-      item.children && item.children.length
+      Array.isArray(item.children) && item.children.length
         ? formatShopCategory(item.children)
         : undefined,
   }));
 }
 // 分页 改变页码
-function changePage(v) {
+function changePage(v: number): void {
   searchForm.value.pageNumber = v;
   getDataList();
 }
 // 分页 改变页数
-function changePageSize(v) {
+function changePageSize(v: number): void {
   searchForm.value.pageSize = v;
   getDataList();
 }
@@ -523,8 +608,11 @@ function getDataList() {
   getGoodsListData(buildSearchParams()).then((res) => {
     loading.value = false;
     if (res.success) {
-      data.value = res.result.records;
-      total.value = res.result.total;
+      const page = res.result as unknown as
+        | { records?: GoodsRow[]; total?: number }
+        | undefined;
+      data.value = page?.records ?? [];
+      total.value = page?.total ?? 0;
     }
   });
 }
@@ -532,7 +620,7 @@ function getNumberData() {
   if (props.scheduledOnly) return;
   getGoodsNumerData(buildSearchParams(false)).then((res) => {
     if (res.success) {
-      goodsNumerData.value = res.result;
+      goodsNumerData.value = (res.result ?? {}) as unknown as GoodsNumberData;
     }
   })
 }
@@ -542,8 +630,8 @@ function onGoodsImported() {
   getNumberData();
 }
 // 编辑
-function edit(v) {
-  id.value = v.id;
+function edit(v: GoodsRow): void {
+  id.value = String(v.id ?? "");
   if (v.underMessage) {
     underForm.value.reason = v.underMessage;
   } else {
@@ -552,10 +640,10 @@ function edit(v) {
   modalVisible.value = true;
 }
 // 下架
-function lower() {
-  let params = {
+function lower(): void {
+  const params = {
     goodsId: id.value,
-    reason: underForm.value.reason
+    reason: underForm.value.reason,
   };
   lowGoods(params).then((res) => {
     Modal.remove();
@@ -568,14 +656,14 @@ function lower() {
   });
 }
 // 上架
-function upper(v) {
+function upper(v: GoodsRow): void {
   Modal.confirm({
     title: "确认上架",
     content: "您确认要上架 " + v.goodsName + " ?",
     loading: true,
     onOk: () => {
-       let params = {
-        goodsId: v.id
+      const params = {
+        goodsId: v.id ?? "",
       };
       upGoods(params).then((res) => {
         Modal.remove();
@@ -590,25 +678,25 @@ function upper(v) {
 }
 
 // 编辑商品
-function editGoods(v) {
+function editGoods(v: GoodsRow): void {
   customRouterPush({
     name: "goods-operation-edit",
-    query: { id: v.id },
+    query: { id: String(v.id ?? "") },
   });
 }
 
 // 复制商品
-function copyGoods(v) {
+function copyGoods(v: GoodsRow): void {
   customRouterPush({
     name: "goods-operation",
-    query: { copyId: v.id },
+    query: { copyId: String(v.id ?? "") },
   });
 }
 
 // 商品状态筛选
-function goodsStatusClick(name) {
-  if (name === "ALL" || name === "" || name === undefined || name === null) {
-    delete searchForm.value.goodsStatus;
+function goodsStatusClick(name?: string | null): void {
+  if (name === "ALL" || !name) {
+    searchForm.value.goodsStatus = undefined;
     currentStatus.value = "ALL";
   } else {
     searchForm.value.goodsStatus = name;
@@ -620,7 +708,7 @@ function goodsStatusClick(name) {
   getDataList();
 }
 
-function onSelectionChange(selection) {
+function onSelectionChange(selection: GoodsRow[]): void {
   selectedRows.value = selection;
 }
 
@@ -631,16 +719,16 @@ function batchUpper() {
     return;
   }
 
-  const goodsNames = selectedRows.value.map(item => item.goodsName).join('、');
+  const goodsNames = selectedRows.value.map((item) => item.goodsName ?? "").join("、");
   Modal.confirm({
     title: '确认批量上架',
     content: `您确认要上架以下商品吗？\n${goodsNames}`,
     loading: true,
     onOk: () => {
       // 提取所有选中商品的ID
-      const goodsIds = selectedRows.value.map(item => item.id);
+      const goodsIds = selectedRows.value.map((item) => item.id ?? "");
       const params = {
-        goodsId: goodsIds // 传递ID数组
+        goodsId: goodsIds, // 传递ID数组
       };
 
       upGoods(params).then((res) => {
@@ -666,17 +754,17 @@ function batchLower() {
     return;
   }
 
-  const goodsNames = selectedRows.value.map(item => item.goodsName).join('、');
+  const goodsNames = selectedRows.value.map((item) => item.goodsName ?? "").join("、");
   Modal.confirm({
     title: '确认批量下架',
     content: `您确认要下架以下商品吗？\n${goodsNames}`,
     loading: true,
     onOk: () => {
       // 提取所有选中商品的ID
-      const goodsIds = selectedRows.value.map(item => item.id);
+      const goodsIds = selectedRows.value.map((item) => item.id ?? "");
       const params = {
         goodsId: goodsIds, // 传递ID数组
-        reason: '批量下架操作' // 可以设置默认下架原因
+        reason: "批量下架操作", // 可以设置默认下架原因
       };
 
       lowGoods(params).then((res) => {
@@ -696,7 +784,10 @@ function batchLower() {
 }
 
 onMounted(() => {
-  const goodsStatus = route.query.goodsStatus;
+  const rawStatus = route.query.goodsStatus;
+  const goodsStatus = Array.isArray(rawStatus)
+    ? String(rawStatus[0] ?? "")
+    : String(rawStatus ?? "");
   if (goodsStatus && !props.scheduledOnly && goodsStatus !== "SCHEDULED_UPPER") {
     currentStatus.value = goodsStatus;
     searchForm.value.goodsStatus = goodsStatus;
