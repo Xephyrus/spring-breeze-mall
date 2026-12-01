@@ -112,12 +112,21 @@ export function defaultAppointmentSettings(): AppointmentSettings {
 }
 
 /** 时段划分初始值 */
+/** 已确认的一个预约时段 */
+export interface AppointmentSlot {
+  startTime: string;
+  endTime: string;
+  /** 是否启用（默认启用） */
+  slotEnabled?: boolean;
+  [key: string]: unknown;
+}
+
 export interface SlotDivision {
   slotDivisionMode: string;
   serviceDurationMinutes: number;
   autoStartTime: string;
   autoEndTime: string;
-  confirmedSlots: Array<Record<string, unknown>>;
+  confirmedSlots: AppointmentSlot[];
   customDrafts: Array<{ startTime: string; endTime: string }>;
 }
 

@@ -250,7 +250,7 @@
           <el-checkbox
             :indeterminate="slotIndeterminate"
             :model-value="allSlotsChecked"
-            @change="toggleAllSlots"
+            @change="(checked: string | number | boolean) => toggleAllSlots(Boolean(checked))"
           >
             全选
           </el-checkbox>
@@ -293,7 +293,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { computed, nextTick, onMounted, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import { getRequest } from "@/libs/axios";
@@ -309,6 +308,7 @@ import {
   defaultAppointmentSettings,
   defaultSlotDivision,
   slotKey,
+  type AppointmentSlot,
 } from "@/constants/appointment";
 
 defineOptions({ name: "AppointmentPublishPanel" });
@@ -327,12 +327,23 @@ const emit = defineEmits(["update:settings", "update:division", "update:skuCapac
 
 const router = useRouter();
 
+/** 可选工单表单 */
+interface SystemFormOption {
+  id: string | number;
+  formName?: string;
+}
+
+/** 商品 SKU 规格项 */
+interface SkuSpecInfo {
+  name: string;
+}
+
 const localSettings = ref(defaultAppointmentSettings());
 const localDivision = ref(defaultSlotDivision());
-const enabledSlotKeys = ref([]);
-const systemFormOptions = ref([]);
+const enabledSlotKeys = ref<string[]>([]);
+const systemFormOptions = ref<SystemFormOption[]>([]);
 const capacityDialogVisible = ref(false);
-const capacityDraft = ref({});
+const capacityDraft = ref<Record<string, number>>({});
 const activeSkuRowKey = ref("");
 const syncing = ref(false);
 const divisionReady = ref(false);
@@ -340,13 +351,13 @@ const divisionReady = ref(false);
 // 历史遗留：原代码读取未声明的 this.part，恒为 undefined，行为原样保留
 const part = undefined;
 
-function parseMinutes(timeStr) {
+function parseMinutes(timeStr?: string | null): number {
   if (!timeStr) return 0;
-  const [h, m] = timeStr.split(":").map(Number);
+  const [h = 0, m = 0] = timeStr.split(":").map(Number);
   return h * 60 + m;
 }
 
-function formatMinutes(total) {
+function formatMinutes(total: number): string {
   const h = Math.floor(total / 60);
   const m = total % 60;
   return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
@@ -468,10 +479,10 @@ function prepareDivisionTarget() {
     divisionReady.value = !!document.querySelector(props.divisionTarget);
   });
 }
-function isSlotEnabled(slot) {
+function isSlotEnabled(slot: AppointmentSlot): boolean {
   return slot.slotEnabled !== false;
 }
-function toggleAllSlots(checked) {
+function toggleAllSlots(checked: boolean): void {
   if (checked) {
     enabledSlotKeys.value = localDivision.value.confirmedSlots.map((s) => slotKey(s));
   } else {
@@ -482,7 +493,7 @@ function loadSystemForms() {
   getRequest("/appointment/system-forms/enabled")
     .then((res) => {
       if (res.success) {
-        systemFormOptions.value = res.result || [];
+        systemFormOptions.value = (res.result ?? []) as unknown as SystemFormOption[];
       }
     })
     .catch(() => {});
@@ -499,7 +510,7 @@ function addCustomDraft() {
   const end = endMinutes >= 24 * 60 ? "23:59" : formatMinutes(endMinutes);
   localDivision.value.customDrafts.push({ startTime: start, endTime: end });
 }
-function removeCustomDraft(index) {
+function removeCustomDraft(index: number): void {
   localDivision.value.customDrafts.splice(index, 1);
 }
 function confirmSlots() {
@@ -558,17 +569,20 @@ function confirmSlots() {
   Message.success(`已确认 ${slots.length} 个时段`);
   return true;
 }
-function openSkuCapacityDialog(skuRow) {
+function openSkuCapacityDialog(skuRow: Record<string, unknown>): void {
   activeSkuRowKey.value = getSkuRowKey(skuRow);
-  const draft = {};
+  const draft: Record<string, number> = {};
+  const capacities = (props.skuCapacities ?? {}) as Record<string, Record<string, number>>;
   activeCapacityRows.value.forEach((row) => {
-    draft[row.key] = props.skuCapacities?.[activeSkuRowKey.value]?.[row.key] ?? 0;
+    draft[row.key] = capacities[activeSkuRowKey.value]?.[row.key] ?? 0;
   });
   capacityDraft.value = draft;
   capacityDialogVisible.value = true;
 }
-function saveSkuCapacities() {
-  const next = { ...(props.skuCapacities || {}) };
+function saveSkuCapacities(): void {
+  const next: Record<string, Record<string, number>> = {
+    ...((props.skuCapacities ?? {}) as Record<string, Record<string, number>>),
+  };
   next[activeSkuRowKey.value] = { ...capacityDraft.value };
   emit("update:skuCapacities", next);
   capacityDialogVisible.value = false;
@@ -654,9 +668,12 @@ function buildSubmitPayload() {
     ...buildDivisionPayload(),
   };
 }
-function buildSkuSlotCapacities(skuRow) {
+function buildSkuSlotCapacities(
+  skuRow: Record<string, unknown>,
+): Array<{ startTime: string; endTime: string; slotCapacity: number }> {
   const rowKey = getSkuRowKey(skuRow);
-  const map = props.skuCapacities?.[rowKey] || {};
+  const capacities = (props.skuCapacities ?? {}) as Record<string, Record<string, number>>;
+  const map = capacities[rowKey] ?? {};
   return (localDivision.value.confirmedSlots || [])
     .filter((slot) => isSlotEnabled(slot))
     .map((slot) => ({
@@ -665,40 +682,61 @@ function buildSkuSlotCapacities(skuRow) {
       slotCapacity: map[slotKey(slot)] ?? 0,
     }));
 }
-function getSkuRowKey(row) {
-  return props.skuInfo
+function getSkuRowKey(row: Record<string, unknown>): string {
+  return (props.skuInfo as unknown as SkuSpecInfo[])
     .map((info) => row[info.name])
     .filter(Boolean)
     .join("::");
 }
-function hydrateFromGoods(result) {
+function hydrateFromGoods(result: Record<string, unknown>): void {
   if (result.appointmentSettings) {
     localSettings.value = { ...defaultAppointmentSettings(), ...result.appointmentSettings };
   }
   if (result.appointmentSlotTemplate) {
-    const tpl = result.appointmentSlotTemplate;
+    const tpl = result.appointmentSlotTemplate as {
+      slotDivisionMode?: string;
+      serviceDurationMinutes?: number;
+      autoStartTime?: string;
+      autoEndTime?: string;
+      slots?: AppointmentSlot[];
+    };
+    const templateSlots = tpl.slots ?? [];
     localDivision.value = {
       ...defaultSlotDivision(),
       slotDivisionMode: tpl.slotDivisionMode || SLOT_DIVISION_MODE.AUTO,
       serviceDurationMinutes: tpl.serviceDurationMinutes || 60,
       autoStartTime: tpl.autoStartTime || "08:00",
       autoEndTime: tpl.autoEndTime || "18:00",
-      confirmedSlots: tpl.slots || [],
-      customDrafts: tpl.slots?.length
-        ? tpl.slots.map((s) => ({ startTime: s.startTime, endTime: s.endTime }))
+      confirmedSlots: templateSlots,
+      customDrafts: templateSlots.length
+        ? templateSlots.map((slot) => ({
+            startTime: slot.startTime,
+            endTime: slot.endTime,
+          }))
         : defaultSlotDivision().customDrafts,
     };
-    enabledSlotKeys.value = (tpl.slots || [])
-      .filter((s) => s.slotEnabled !== false)
-      .map((s) => slotKey(s));
+    enabledSlotKeys.value = templateSlots
+      .filter((slot) => slot.slotEnabled !== false)
+      .map((slot) => slotKey(slot));
   }
-  if (result.skuList?.length) {
-    const cap = {};
-    result.skuList.forEach((sku) => {
-      const specKey = (sku.specList || []).map((s) => s.specValue).filter(Boolean).join("::");
-      const keys = [specKey, sku.id, sku.sn].filter(Boolean);
-      const slotMap = {};
-      (sku.slotCapacities || []).forEach((item) => {
+  const skuList = result.skuList as
+    | Array<{
+        id?: string | number;
+        sn?: string;
+        specList?: Array<{ specValue?: string }>;
+        slotCapacities?: Array<AppointmentSlot & { slotCapacity?: number }>;
+      }>
+    | undefined;
+  if (skuList?.length) {
+    const cap: Record<string, Record<string, number>> = {};
+    skuList.forEach((sku) => {
+      const specKey = (sku.specList ?? [])
+        .map((spec) => spec.specValue)
+        .filter(Boolean)
+        .join("::");
+      const keys = [specKey, sku.id, sku.sn].filter(Boolean).map(String);
+      const slotMap: Record<string, number> = {};
+      (sku.slotCapacities ?? []).forEach((item) => {
         slotMap[slotKey(item)] = item.slotCapacity ?? 0;
       });
       keys.forEach((key) => {
