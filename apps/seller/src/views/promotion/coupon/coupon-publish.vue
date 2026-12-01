@@ -222,7 +222,7 @@
                   <el-date-picker
                     v-if="rangeTimeType === 1"
                     type="datetimerange"
-                    v-model="(form.rangeTime as LooseValue)"
+                    v-model="(form.rangeTime as string[])"
                     format="YYYY-MM-DD HH:mm:ss"
                     value-format="YYYY-MM-DD HH:mm:ss"
                     start-placeholder="开始时间"
@@ -377,7 +377,6 @@
 
 <script setup lang="ts">
 import { computed, nextTick, onMounted, reactive, ref, watch } from "vue";
-import type { LooseValue } from "@/types/loose";
 import { useRoute, useRouter } from "vue-router";
 import { saveShopCoupon, getShopCoupon, editShopCoupon } from "@/api/promotion";
 import { getGoodsCategoryAll } from "@/api/goods";
@@ -524,6 +523,7 @@ function changeCouponKind(kind: string): void {
 }
 
 const rangeTimeType = ref(1);
+
 const modalType = ref(0);
 function defaultCouponRangeTime(): string[] {
   const start = new Date();

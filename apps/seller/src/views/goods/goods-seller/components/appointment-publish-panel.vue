@@ -293,7 +293,6 @@
 </template>
 
 <script setup lang="ts">
-import type { LooseValue } from "@/types/loose";
 import { computed, nextTick, onMounted, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import { getRequest } from "@/libs/axios";
@@ -515,7 +514,7 @@ function removeCustomDraft(index: number): void {
   localDivision.value.customDrafts.splice(index, 1);
 }
 function confirmSlots() {
-  let slots: LooseValue[] = [];
+  let slots: AppointmentSlot[] = [];
   if (localDivision.value.slotDivisionMode === SLOT_DIVISION_MODE.AUTO) {
     const duration = Number(localDivision.value.serviceDurationMinutes);
     if (!duration || duration < 15) {

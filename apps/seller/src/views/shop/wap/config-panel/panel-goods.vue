@@ -289,7 +289,8 @@
 </template>
 
 <script lang="ts">
-import type { LooseValue } from "@/types/loose";
+import type { LiliDialogInstance } from "@/types/components";
+import { defineComponent, type PropType } from "vue";
 import { Close, Plus } from "@element-plus/icons-vue";
 import GradientField from "../controls/gradient-field.vue";
 import ColorField from "../controls/color-field.vue";
@@ -311,7 +312,89 @@ const DEFAULTS = {
   borderRadius: 0,
   contentRadius: 7,
 };
-const DEFAULT_ITEM = {
+/** 装修选中的商品（lili-dialog 回传后裁剪成这 6 个字段） */
+interface PanelGoodsItem {
+  id: string | number;
+  goodsId?: string | number;
+  goodsName?: string;
+  price?: number | string;
+  thumbnail?: string;
+  buyCount?: number;
+}
+
+/** 店铺分类树节点（getShopGoodsLabelListSeller 返回） */
+interface ShopCategoryNode {
+  id: string | number;
+  labelName?: string;
+  children?: ShopCategoryNode[];
+}
+
+/** 分类级联选项（formatShopCategory 转换后） */
+interface CategoryOption {
+  value: string | number;
+  label?: string;
+  children?: CategoryOption[];
+}
+
+/** 品牌（getBrandListData 返回） */
+interface BrandItem {
+  /** 模板里用作 :key / :value，必然存在 */
+  id: string | number;
+  name?: string;
+}
+
+/** 商品组件的 options 项 */
+interface PanelGoodsItemOptions {
+  layout: string;
+  showName: boolean;
+  showPrice: boolean;
+  showSales: boolean;
+  cartShow: boolean;
+  cartStyle: string;
+  cartAction: string;
+  /** 数据来源：category / brand / store / manual */
+  dataMode: string;
+  categoryId: string;
+  brandId: string;
+  storeId: string;
+  goodsList: PanelGoodsItem[];
+  count: number;
+  sortType: string;
+  /** 老数据的兼容字段，upgradeLegacy 时删掉 */
+  titleWay?: unknown;
+  listWay?: unknown;
+}
+
+/** 面板 options（样式 + 列表） */
+interface PanelGoodsOptions {
+  list: PanelGoodsItemOptions[];
+  /** 渐变背景起止色（gradient-field 的 start / end） */
+  bgColor1: string;
+  bgColor2: string;
+  /** 商品标题颜色 */
+  titleColor: string;
+  /** 价格颜色 */
+  priceColor: string;
+  /** 销量颜色 */
+  salesColor: string;
+  /** 色调模式：theme / custom */
+  toneMode?: string;
+  paddingTop: number;
+  paddingBottom: number;
+  paddingX: number;
+  contentGap: number;
+  pageGap: number;
+  borderRadius: number;
+  contentRadius: number;
+}
+
+/** 装饰器注入的数据对象 */
+interface PanelGoodsRes {
+  options: PanelGoodsOptions;
+  [key: string]: unknown;
+}
+
+const DEFAULT_ITEM: PanelGoodsItemOptions = {
   layout: "list",
   showName: true,
   showPrice: true,
@@ -323,17 +406,18 @@ const DEFAULT_ITEM = {
   categoryId: "",
   brandId: "",
   storeId: "",
-  goodsList: [] as LooseValue[],
+  goodsList: [],
   count: 6,
   sortType: "default",
 };
 
-export default {
+export default defineComponent({
   name: "PanelGoods",
   hideDecorateTitle: true,
   components: { GradientField, ColorField, SliderField, Close, Plus },
   props: {
-    res: { type: Object, required: true },
+    /** 装修数据（options 由装饰器注入并原地修改） */
+    res: { type: Object as PropType<PanelGoodsRes>, required: true },
   },
   data() {
     return {
@@ -362,8 +446,8 @@ export default {
         checkStrictly: true,
         emitPath: false,
       },
-      categoryTree: [] as LooseValue[],
-      brandList: [] as LooseValue[],
+      categoryTree: [] as CategoryOption[],
+      brandList: [] as BrandItem[],
     };
   },
   computed: {
@@ -397,35 +481,44 @@ export default {
     this.loadBrands();
   },
   methods: {
-    formatShopCategory(list) {
-      return (list || []).map((item) => ({
+    formatShopCategory(list: ShopCategoryNode[] | null | undefined): CategoryOption[] {
+      return (list ?? []).map((item) => ({
         value: item.id,
         label: item.labelName,
-        children: item.children && item.children.length ? this.formatShopCategory(item.children) : undefined,
+        children:
+          item.children && item.children.length
+            ? this.formatShopCategory(item.children)
+            : undefined,
       }));
     },
-    loadCategories() {
+    loadCategories(): void {
       getShopGoodsLabelListSeller().then((res) => {
-        if (res && res.success) {
-          this.categoryTree = this.formatShopCategory(res.result || []);
+        if (res?.success) {
+          this.categoryTree = this.formatShopCategory(
+            (res.result ?? []) as unknown as ShopCategoryNode[],
+          );
         }
       });
     },
-    loadBrands() {
-      getBrandListData({} as LooseValue).then((res) => {
-        this.brandList = (Array.isArray(res) ? res : (res && (res as LooseValue).result) || []) as LooseValue[];
+    loadBrands(): void {
+      getBrandListData({}).then((res) => {
+        // 该接口有时直接返回数组、有时包一层 { result }，两种都兼容
+        const raw = Array.isArray(res) ? res : ((res as { result?: unknown } | null)?.result ?? []);
+        this.brandList = raw as BrandItem[];
       });
     },
-    fillItemDefaults(item) {
-      Object.keys(DEFAULT_ITEM).forEach((key) => {
+    fillItemDefaults(item: PanelGoodsItemOptions): void {
+      (Object.keys(DEFAULT_ITEM) as Array<keyof PanelGoodsItemOptions>).forEach((key) => {
         if (item[key] === undefined) {
-          item[key] = Array.isArray(DEFAULT_ITEM[key])
-            ? [...DEFAULT_ITEM[key]]
-            : DEFAULT_ITEM[key];
+          const def = DEFAULT_ITEM[key];
+          // 只有 goodsList 是数组，其余都是标量
+          (item as unknown as Record<string, unknown>)[key] = Array.isArray(def)
+            ? [...def]
+            : def;
         }
       });
     },
-    upgradeLegacy() {
+    upgradeLegacy(): void {
       const item = this.firstItem;
       delete item.titleWay;
       delete item.listWay;
@@ -434,7 +527,7 @@ export default {
       this.loadCategories();
       this.loadBrands();
     },
-    changeLayout(val) {
+    changeLayout(val: string): void {
       this.firstItem.layout = val;
       // 两列/三列不支持文字按钮，切布局时兜底
       if (
@@ -444,15 +537,15 @@ export default {
         this.firstItem.cartStyle = "plus";
       }
     },
-    pickGoods() {
-      const dialog = (this.$refs as LooseValue).liliDialogRef;
+    pickGoods(): void {
+      const dialog = this.$refs.liliDialogRef as unknown as LiliDialogInstance;
       dialog.clearGoodsSelected();
       dialog.goodsFlag = true;
       dialog.flag = true;
     },
-    onGoodsSelected(val) {
+    onGoodsSelected(val: PanelGoodsItem[] | null | undefined): void {
       if (!Array.isArray(val) || !val.length) return;
-      const list = val.map((item) => ({
+      const list: PanelGoodsItem[] = val.map((item) => ({
         id: item.id,
         goodsId: item.goodsId,
         goodsName: item.goodsName,
@@ -467,7 +560,7 @@ export default {
       this.firstItem.goodsList = merged.slice(0, 50);
     },
   },
-};
+});
 </script>
 
 <style scoped lang="scss">
