@@ -34,7 +34,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { markRaw, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import config from "@/config/index";
 import { Message } from "@/utils/message";
@@ -43,21 +42,102 @@ const OVERLAY_ID = "polygon";
 
 defineOptions({ name: "ServiceAreaFence" });
 
-const props = defineProps({
-  modelValue: {
-    type: String,
-    default: "",
-  },
-  visible: {
-    type: Boolean,
-    default: true,
-  },
-});
+/** 经纬度点 */
+interface FencePoint {
+  lat: number;
+  lng: number;
+}
+
+/** 搜索联想项 */
+interface FenceTip {
+  name?: string;
+  address?: string;
+  location?: unknown;
+}
+
+/** 已提交的围栏区域 */
+interface FenceArea {
+  id?: string | number;
+  ring: FencePoint[];
+  [key: string]: unknown;
+}
+
+/** TMap 事件对象（只用到这两个方法 + 坐标） */
+interface TMapEvent {
+  latLng?: unknown;
+  latlng?: unknown;
+  preventDefault?: () => void;
+  stopPropagation?: () => void;
+  [key: string]: unknown;
+}
+
+/** TMap 地图实例 */
+interface TMapMap {
+  on: (event: string, handler: (evt: TMapEvent) => void) => void;
+  setCenter: (center: unknown) => void;
+  setZoom: (zoom: number) => void;
+  resize?: () => void;
+  setDoubleClickZoom?: (enable: boolean) => void;
+  getCenter?: () => unknown;
+  fitBounds?: (bounds: unknown, options?: Record<string, unknown>) => void;
+  destroy?: () => void;
+  [key: string]: unknown;
+}
+
+/** TMap 几何编辑器 */
+interface TMapGeometryEditor {
+  on: (event: string, handler: (payload: unknown) => void) => void;
+  undo?: () => void;
+  setActiveOverlay?: (id: string) => void;
+  setSelectable?: (enable: boolean) => void;
+  setActionMode?: (mode: unknown) => void;
+  getSelectedList?: () => Array<{ id?: string | number }>;
+  delete?: () => void;
+  setSnapPolyStartPointOnDrawing?: (enable: boolean) => void;
+  setUndoDrawEnable?: (enable: boolean) => void;
+  setKeyboardEscEnable?: (enable: boolean) => void;
+  [key: string]: unknown;
+}
+
+/** TMap 多边形图层 */
+interface TMapMultiPolygon {
+  setGeometries: (geometries: unknown[]) => void;
+  getGeometries?: () => unknown[];
+  [key: string]: unknown;
+}
+
+/** TMap 地址联想服务 */
+interface TMapSuggestion {
+  getSuggestions: (params: { keyword: string }) => Promise<{
+    data?: Array<{ location?: unknown; title?: string; address?: string }>;
+  }>;
+}
+
+/** TMap SDK 命名空间（按需 new，类型库未提供，这里只声明用到的构造器） */
+type TMapCtor = new (...args: unknown[]) => unknown;
+interface TMapSdk {
+  Map: TMapCtor;
+  MultiPolygon: TMapCtor;
+  PolygonStyle: TMapCtor;
+  LatLng: TMapCtor;
+  LatLngBounds: TMapCtor;
+  tools: {
+    GeometryEditor: TMapCtor;
+    constants: { EDITOR_ACTION: Record<string, string | number> };
+  };
+  service: { Suggestion: TMapCtor };
+  [key: string]: unknown;
+}
+
+const props = defineProps<{
+  modelValue?: string;
+  visible?: boolean;
+}>();
 
 const emit = defineEmits(["update:modelValue"]);
 
 const keyword = ref("");
-const tips = ref([]);
+const tips = ref<FenceTip[]>([]);
 const pointCount = ref(0);
 const areaCount = ref(0);
 const drawing = ref(false);
@@ -65,26 +145,28 @@ const mode = ref("edit");
 const ready = ref(false);
 
 // 模板 ref（原 this.$refs.mapEl），与顶层变量无同名冲突，保持原名
-const mapEl = ref(null);
+const mapEl = ref<HTMLElement | null>(null);
 
 // 以下字段原本未在 data 声明、直接挂 this 上（created/mounted/方法内赋值），
 // 非响应式实例字段，这里补声明为普通变量，避免 script setup 严格模式 ReferenceError
-let map = null;
-let editor = null;
-let polygon = null;
-let suggestion = null;
-let TMap = null;
-let draftRing = [];
-let clickRing = [];
-let areas = [];
+let map: TMapMap | null = null;
+let editor: TMapGeometryEditor | null = null;
+let polygon: TMapMultiPolygon | null = null;
+let suggestion: TMapSuggestion | null = null;
+let TMap: TMapSdk | null = null;
+let draftRing: FencePoint[] = [];
+let clickRing: FencePoint[] = [];
+let areas: FenceArea[] = [];
 let booting = false;
 let alive = true;
-let observer = null;
-let mapBox = null;
-let onMapDblClick = null;
-let onMapContextMenu = null;
-let pendingRing = null;
+let observer: ResizeObserver | null = null;
+let mapBox: HTMLElement | null = null;
+let onMapDblClick: ((event: MouseEvent) => void) | null = null;
+let onMapContextMenu: ((event: MouseEvent) => void) | null = null;
+let pendingRing: FencePoint[] | null = null;
 let committedJson = "";
+/** loadTMap 的加载中 Promise（原来挂在函数属性上） */
+let tmapPending: Promise<TMapSdk> | null = null;
 
 watch(
   () => props.visible,
@@ -129,7 +211,7 @@ onBeforeUnmount(() => {
   destroyMap();
 });
 
-function scheduleInit() {
+function scheduleInit(): void {
   if (map || booting || !props.visible || !alive) {
     return;
   }
@@ -140,7 +222,7 @@ function scheduleInit() {
   initMap();
 }
 
-function initMap() {
+function initMap(): void {
   if (!config.tMapKey) {
     // 原代码写作 this.$message，但全局只注册了 $Message（小写笔误），此处按作者意图使用 Message
     Message.error("未配置腾讯地图 Key");
@@ -152,7 +234,7 @@ function initMap() {
   }
   booting = true;
   loadTMap(config.tMapKey)
-    .then((tmap) => {
+    .then((tmap: TMapSdk) => {
       if (!alive || !props.visible) {
         booting = false;
         return;
@@ -162,79 +244,89 @@ function initMap() {
         booting = false;
         return;
       }
-      TMap = markRaw(tmap);
-      map = markRaw(
-        new TMap.Map(box, {
+      const sdk = markRaw(tmap);
+      TMap = sdk;
+      const mapInstance = markRaw(
+        new sdk.Map(box, {
           zoom: 11,
-          center: new TMap.LatLng(39.90923, 116.397428),
+          center: new sdk.LatLng(39.90923, 116.397428),
           doubleClickZoom: false,
-        })
+        }) as TMapMap,
       );
-      if (typeof map.setDoubleClickZoom === "function") {
-        map.setDoubleClickZoom(false);
+      map = mapInstance;
+      if (typeof mapInstance.setDoubleClickZoom === "function") {
+        mapInstance.setDoubleClickZoom(false);
       }
       bindFinishGesture(box);
-      const polygonStyle = new TMap.PolygonStyle({
+      const polygonStyle = new sdk.PolygonStyle({
         color: "rgba(64,158,255,0.25)",
         showBorder: true,
         borderColor: "#409EFF",
         borderWidth: 2,
       });
-      polygon = markRaw(
-        new TMap.MultiPolygon({
-          map: map,
+      const polygonInstance = markRaw(
+        new sdk.MultiPolygon({
+          map: mapInstance,
           styles: {
             default: polygonStyle,
             highlight: polygonStyle,
           },
           geometries: [],
-        })
+        }) as TMapMultiPolygon,
       );
-      editor = markRaw(
-        new TMap.tools.GeometryEditor({
-          map: map,
+      polygon = polygonInstance;
+      const editorInstance = markRaw(
+        new sdk.tools.GeometryEditor({
+          map: mapInstance,
           overlayList: [
             {
               id: OVERLAY_ID,
-              overlay: polygon,
+              overlay: polygonInstance,
               drawingStyleId: "highlight",
               selectedStyleId: "highlight",
             },
           ],
-          actionMode: TMap.tools.constants.EDITOR_ACTION.INTERACT,
+          actionMode: sdk.tools.constants.EDITOR_ACTION.INTERACT,
           activeOverlayId: OVERLAY_ID,
           selectable: true,
           snappable: true,
           enableKeyboardEsc: true,
           enableUndoDraw: true,
-        })
+        }) as TMapGeometryEditor,
       );
-      if (typeof editor.setSnapPolyStartPointOnDrawing === "function") {
-        editor.setSnapPolyStartPointOnDrawing(true);
+      editor = editorInstance;
+      if (typeof editorInstance.setSnapPolyStartPointOnDrawing === "function") {
+        editorInstance.setSnapPolyStartPointOnDrawing(true);
       }
-      if (typeof editor.setUndoDrawEnable === "function") {
-        editor.setUndoDrawEnable(true);
+      if (typeof editorInstance.setUndoDrawEnable === "function") {
+        editorInstance.setUndoDrawEnable(true);
       }
-      if (typeof editor.setKeyboardEscEnable === "function") {
-        editor.setKeyboardEscEnable(true);
+      if (typeof editorInstance.setKeyboardEscEnable === "function") {
+        editorInstance.setKeyboardEscEnable(true);
       }
-      map.on("click", (event) => onMapClick(event));
-      editor.on("drawing", (evt) => onDrawing(evt));
-      editor.on("draw_complete", (geometry) => onDrawComplete(geometry));
-      editor.on("draw_error", () => {
+      mapInstance.on("click", (event) => onMapClick(event));
+      editorInstance.on("drawing", (evt) => onDrawing(evt));
+      editorInstance.on("draw_complete", (geometry) => onDrawComplete(geometry));
+      editorInstance.on("draw_error", () => {
         Message.warning("围栏不能自相交，请调整顶点后再结束");
       });
-      editor.on("adjust_complete", (geometry) => onAdjustComplete(geometry));
-      editor.on("delete_complete", (list) => onDeleteComplete(list));
-      suggestion = markRaw(new TMap.service.Suggestion({ pageSize: 8 }));
+      editorInstance.on("adjust_complete", (geometry) => onAdjustComplete(geometry));
+      editorInstance.on(
+        "delete_complete",
+        (list) => onDeleteComplete(list as unknown[]),
+      );
+      suggestion = markRaw(new sdk.service.Suggestion({ pageSize: 8 }) as TMapSuggestion);
       ready.value = true;
       booting = false;
       renderPolygons(parsePolygons(props.modelValue));
       nextTick(() => resizeMap());
     })
-    .catch((error) => {
+
+    .catch((error: unknown) => {
       destroyMap();
-      const text = String(error && error.message ? error.message : error);
+      const text = String(
+        error instanceof Error ? error.message : error,
+      );
       if (text.includes("far <= 0") || text.includes("near <= 0")) {
         return;
       }
@@ -242,7 +334,7 @@ function initMap() {
     });
 }
 
-function resizeMap() {
+function resizeMap(): void {
   const el = mapEl.value;
   if (!map || !el || el.clientWidth < 10 || el.clientHeight < 10) {
     return;
@@ -252,7 +344,7 @@ function resizeMap() {
   }
 }
 
-function search() {
+function search(): void {
   const kw = (keyword.value || "").trim();
   if (!suggestion || !kw) {
     tips.value = [];
@@ -274,7 +366,7 @@ function search() {
     });
 }
 
-function selectTip(tip) {
+function selectTip(tip: FenceTip): void {
   if (!tip || !tip.location || !map) {
     return;
   }
@@ -283,7 +375,7 @@ function selectTip(tip) {
   tips.value = [];
 }
 
-function bindFinishGesture(box) {
+function bindFinishGesture(box: HTMLElement): void {
   unbindFinishGesture();
   mapBox = box;
   onMapDblClick = (event) => {
@@ -306,7 +398,7 @@ function bindFinishGesture(box) {
   box.addEventListener("contextmenu", onMapContextMenu, true);
 }
 
-function unbindFinishGesture() {
+function unbindFinishGesture(): void {
   if (mapBox && onMapDblClick) {
     mapBox.removeEventListener("dblclick", onMapDblClick, true);
   }
@@ -318,7 +410,7 @@ function unbindFinishGesture() {
   onMapContextMenu = null;
 }
 
-function undoDrawPoint() {
+function undoDrawPoint(): void {
   if (!editor) {
     return;
   }
@@ -339,7 +431,7 @@ function undoDrawPoint() {
   document.dispatchEvent(event);
 }
 
-function onMapClick(event) {
+function onMapClick(event: TMapEvent): void {
   if (!drawing.value) {
     return;
   }
@@ -351,8 +443,9 @@ function onMapClick(event) {
   pointCount.value = pickedCount();
 }
 
-function onDrawing(evt) {
-  const ring = dedupeRing(ringFromPaths(evt && evt.geometry && evt.geometry.paths));
+function onDrawing(evt: unknown): void {
+  const payload = evt as { geometry?: { paths?: unknown } } | null;
+  const ring = dedupeRing(ringFromPaths(payload?.geometry?.paths));
   if (!ring.length) {
     return;
   }
@@ -383,11 +476,11 @@ function startDraw() {
   draftRing = [];
   clickRing = [];
   pendingRing = null;
-  editor.setActiveOverlay(OVERLAY_ID);
-  if (typeof editor.setSelectable === "function") {
+  editor.setActiveOverlay?.(OVERLAY_ID);
+  if (editor.setSelectable) {
     editor.setSelectable(false);
   }
-  editor.setActionMode(TMap.tools.constants.EDITOR_ACTION.DRAW);
+  if (TMap) editor.setActionMode?.(TMap.tools.constants.EDITOR_ACTION.DRAW);
 }
 
 function startEdit() {
@@ -409,10 +502,10 @@ function startEdit() {
   draftRing = [];
   clickRing = [];
   pendingRing = null;
-  if (typeof editor.setSelectable === "function") {
+  if (editor.setSelectable) {
     editor.setSelectable(true);
   }
-  editor.setActionMode(TMap.tools.constants.EDITOR_ACTION.INTERACT);
+  if (TMap) editor.setActionMode?.(TMap.tools.constants.EDITOR_ACTION.INTERACT);
   fitAll();
 }
 
@@ -445,13 +538,13 @@ function deleteSelected() {
     Message.warning("请先进入编辑模式并选中区域");
     return;
   }
-  const selected = typeof editor.getSelectedList === "function" ? editor.getSelectedList() || [] : [];
+  const selected = editor.getSelectedList?.() ?? [];
   if (!selected.length) {
     Message.warning("请先选中要删除的区域");
     return;
   }
-  const ids = selected.map((item) => item && item.id).filter(Boolean);
-  if (typeof editor.delete === "function") {
+  const ids = selected.map((item) => item?.id).filter(Boolean);
+  if (editor.delete) {
     editor.delete();
   }
   areas = (areas || []).filter((area) => !ids.includes(area.id));
@@ -459,7 +552,7 @@ function deleteSelected() {
   publishAreas();
 }
 
-function onDrawComplete(geometry) {
+function onDrawComplete(geometry: unknown): void {
   if (!polygon) {
     return;
   }
@@ -471,12 +564,13 @@ function onDrawComplete(geometry) {
   if (ring.length < 3) {
     return;
   }
-  appendArea((geometry && geometry.id) || "fence-" + Date.now(), ring);
+  const geo = geometry as { id?: string | number } | null;
+  appendArea(geo?.id || "fence-" + Date.now(), ring);
 }
 
-function onAdjustComplete(geometry) {
+function onAdjustComplete(geometry: unknown): void {
   const ring = ringFromGeometry(geometry);
-  const id = geometry && geometry.id;
+  const id = (geometry as { id?: string | number } | null)?.id;
   if (!id || ring.length < 3) {
     return;
   }
@@ -491,8 +585,10 @@ function onAdjustComplete(geometry) {
   publishAreas();
 }
 
-function onDeleteComplete(list) {
-  const ids = (list || []).map((item) => item && item.id).filter(Boolean);
+function onDeleteComplete(list?: unknown[] | null): void {
+  const ids = (list ?? [])
+    .map((item) => (item as { id?: string | number } | null)?.id)
+    .filter(Boolean);
   if (!ids.length) {
     return;
   }
@@ -500,7 +596,7 @@ function onDeleteComplete(list) {
   publishAreas();
 }
 
-function appendArea(id, ring) {
+function appendArea(id: string | number, ring?: FencePoint[]): void {
   const clean = dedupeRing(ring || []);
   if (clean.length < 3) {
     return;
@@ -514,25 +610,26 @@ function appendArea(id, ring) {
   clickRing = [];
   pointCount.value = 0;
   fitAll();
-  if (mode.value === "draw") {
+  if (mode.value === "draw" && editor && TMap) {
     drawing.value = true;
-    if (typeof editor.setSelectable === "function") {
+    if (editor.setSelectable) {
       editor.setSelectable(false);
     }
-    editor.setActionMode(TMap.tools.constants.EDITOR_ACTION.DRAW);
+    editor.setActionMode?.(TMap.tools.constants.EDITOR_ACTION.DRAW);
   }
 }
 
-function redrawAreas() {
-  if (!polygon || !TMap) {
+function redrawAreas(): void {
+  const sdk = TMap;
+  if (!polygon || !sdk) {
     return;
   }
   polygon.setGeometries(
     (areas || []).map((area) => ({
       id: area.id,
       styleId: "highlight",
-      paths: area.ring.map((point) => new TMap.LatLng(point.lat, point.lng)),
-    }))
+      paths: area.ring.map((point) => new sdk.LatLng(point.lat, point.lng)),
+    })),
   );
 }
 
@@ -560,7 +657,7 @@ function publishAreas() {
   }
 }
 
-function renderPolygons(polygons) {
+function renderPolygons(polygons?: unknown): void {
   if (!polygon || !TMap || !editor) {
     return;
   }
@@ -571,9 +668,9 @@ function renderPolygons(polygons) {
       // 初始化时没有进行中的绘制
     }
   }
-  areas = (polygons || []).map((ring, index) => ({
+  areas = (Array.isArray(polygons) ? polygons : []).map((ring, index) => ({
     id: "fence-" + index,
-    ring,
+    ring: ring as FencePoint[],
   }));
   redrawAreas();
   areaCount.value = areas.length;
@@ -581,28 +678,32 @@ function renderPolygons(polygons) {
   mode.value = "edit";
   drawing.value = false;
   pointCount.value = 0;
-  editor.setActiveOverlay(OVERLAY_ID);
-  if (typeof editor.setSelectable === "function") {
+  editor.setActiveOverlay?.(OVERLAY_ID);
+  if (editor.setSelectable) {
     editor.setSelectable(true);
   }
-  editor.setActionMode(TMap.tools.constants.EDITOR_ACTION.INTERACT);
+  if (TMap) editor.setActionMode?.(TMap.tools.constants.EDITOR_ACTION.INTERACT);
   fitAll();
 }
 
-function fitAll() {
-  if (!map || !TMap) {
+function fitAll(): void {
+  const sdk = TMap;
+  const mapInstance = map;
+  if (!mapInstance || !sdk) {
     return;
   }
-  const points = [];
+  const points: FencePoint[] = [];
   (areas || []).forEach((area) => {
     (area.ring || []).forEach((point) => points.push(point));
   });
   if (points.length < 2) {
     return;
   }
-  const bounds = new TMap.LatLngBounds();
-  points.forEach((point) => bounds.extend(new TMap.LatLng(point.lat, point.lng)));
-  map.fitBounds(bounds, { padding: 48 });
+  const bounds = new sdk.LatLngBounds() as {
+    extend: (point: unknown) => void;
+  };
+  points.forEach((point) => bounds.extend(new sdk.LatLng(point.lat, point.lng)));
+  mapInstance.fitBounds?.(bounds, { padding: 48 });
 }
 
 function currentJson() {
@@ -636,10 +737,25 @@ function destroyMap() {
   }
 }
 
-function ensureProcessShim() {
-  const current = window.process;
+/** 腾讯地图脚本需要 window.process（浏览器里没有） */
+interface WindowWithTMap extends Window {
+  TMap?: TMapSdk;
+  process?: {
+    env?: Record<string, string>;
+    browser?: boolean;
+    stderr?: { isTTY: boolean };
+    emitWarning?: () => void;
+  };
+}
+
+function fenceWindow(): WindowWithTMap {
+  return window as unknown as WindowWithTMap;
+}
+
+function ensureProcessShim(): void {
+  const current = fenceWindow().process;
   if (!current || typeof current !== "object") {
-    window.process = {
+    fenceWindow().process = {
       env: { NODE_ENV: "production" },
       browser: true,
       stderr: { isTTY: false },
@@ -658,12 +774,13 @@ function ensureProcessShim() {
   }
 }
 
-function loadTMap(key) {
-  if (window.TMap && window.TMap.tools && window.TMap.service) {
-    return Promise.resolve(window.TMap);
+function loadTMap(key: string): Promise<TMapSdk> {
+  const sdk = fenceWindow().TMap;
+  if (sdk?.tools && sdk?.service) {
+    return Promise.resolve(sdk);
   }
-  if (!loadTMap.pending) {
-    loadTMap.pending = new Promise((resolve, reject) => {
+  if (!tmapPending) {
+    tmapPending = new Promise<TMapSdk>((resolve, reject) => {
       ensureProcessShim();
       const script = document.createElement("script");
       script.charset = "utf-8";
@@ -672,8 +789,9 @@ function loadTMap(key) {
         "https://map.qq.com/api/gljs?v=1.exp&libraries=tools,service&key=" +
         encodeURIComponent(key);
       script.onload = () => {
-        if (window.TMap) {
-          resolve(window.TMap);
+        const loaded = fenceWindow().TMap;
+        if (loaded) {
+          resolve(loaded);
         } else {
           reject(new Error("TMap missing"));
         }
@@ -682,12 +800,12 @@ function loadTMap(key) {
       document.head.appendChild(script);
     });
   }
-  return loadTMap.pending;
+  return tmapPending;
 }
 
-function dedupeRing(ring) {
-  const result = [];
-  ring.forEach((point) => {
+function dedupeRing(ring?: FencePoint[] | null): FencePoint[] {
+  const result: FencePoint[] = [];
+  (ring ?? []).forEach((point) => {
     const last = result[result.length - 1];
     if (last && Math.abs(last.lat - point.lat) < 1e-6 && Math.abs(last.lng - point.lng) < 1e-6) {
       return;
@@ -704,33 +822,39 @@ function dedupeRing(ring) {
   return result;
 }
 
-function asArray(value) {
+function asArray(value: unknown): unknown[] {
   if (!value) {
     return [];
   }
   if (Array.isArray(value)) {
     return value;
   }
-  if (typeof value.getLength === "function" && typeof value.getAt === "function") {
-    const list = [];
-    const size = value.getLength();
+  const list = value as { getLength?: () => number; getAt?: (i: number) => unknown };
+  if (typeof list.getLength === "function" && typeof list.getAt === "function") {
+    const out: unknown[] = [];
+    const size = list.getLength();
     for (let i = 0; i < size; i += 1) {
-      list.push(value.getAt(i));
+      out.push(list.getAt(i));
     }
-    return list;
+    return out;
   }
   return [];
 }
 
-function ringFromGeometry(geometry) {
+function ringFromGeometry(geometry: unknown): FencePoint[] {
   if (!geometry) {
     return [];
   }
-  const ring = longestRing(geometry.paths || geometry.path || geometry.points || geometry);
+  const geo = geometry as {
+    paths?: unknown;
+    path?: unknown;
+    points?: unknown;
+  };
+  const ring = longestRing(geo.paths || geo.path || geo.points || geometry);
   return dedupeRing(ring);
 }
 
-function longestRing(value, depth) {
+function longestRing(value: unknown, depth = 0): FencePoint[] {
   if (!value || depth > 5) {
     return [];
   }
@@ -740,11 +864,13 @@ function longestRing(value, depth) {
   }
   const list = asArray(value);
   if (list.length) {
-    const flat = list.map(latLngOf).filter(Boolean);
+    const flat = list
+      .map((item) => latLngOf(item))
+      .filter((item): item is FencePoint => item !== null);
     if (flat.length >= 3) {
       return flat;
     }
-    let best = flat;
+    let best: FencePoint[] = flat;
     list.forEach((item) => {
       const nested = longestRing(item, (depth || 0) + 1);
       if (nested.length > best.length) {
@@ -754,31 +880,33 @@ function longestRing(value, depth) {
     return best;
   }
   if (typeof value === "object") {
-    return longestRing(value.paths || value.path || value.points, (depth || 0) + 1);
+    const obj = value as { paths?: unknown; path?: unknown; points?: unknown };
+    return longestRing(obj.paths || obj.path || obj.points, depth + 1);
   }
   return [];
 }
 
-function ringFromPaths(paths) {
+function ringFromPaths(paths: unknown): FencePoint[] {
   return dedupeRing(longestRing(paths, 0));
 }
 
-function latLngOf(point) {
+function latLngOf(point: unknown): FencePoint | null {
   if (!point || typeof point !== "object") {
     return null;
   }
   if (Array.isArray(point)) {
     return latLngFromPair(point[0], point[1]);
   }
-  const lat = readNumber(point, ["getLat", "getLatitude"], ["lat", "latitude"]);
-  const lng = readNumber(point, ["getLng", "getLongitude"], ["lng", "longitude"]);
+  const record = point as Record<string, unknown>;
+  const lat = readNumber(record, ["getLat", "getLatitude"], ["lat", "latitude"]);
+  const lng = readNumber(record, ["getLng", "getLongitude"], ["lng", "longitude"]);
   if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
     return null;
   }
   return { lat, lng };
 }
 
-function latLngFromPair(first, second) {
+function latLngFromPair(first: unknown, second: unknown): FencePoint | null {
   const a = Number(first);
   const b = Number(second);
   if (!Number.isFinite(a) || !Number.isFinite(b)) {
@@ -793,7 +921,11 @@ function latLngFromPair(first, second) {
   return { lng: a, lat: b };
 }
 
-function readNumber(point, methods, fields) {
+function readNumber(
+  point: Record<string, unknown>,
+  methods: string[],
+  fields: string[],
+): number {
   for (let i = 0; i < methods.length; i += 1) {
     const name = methods[i];
     if (typeof point[name] === "function") {
@@ -812,7 +944,7 @@ function readNumber(point, methods, fields) {
   return NaN;
 }
 
-function parsePolygons(raw) {
+function parsePolygons(raw?: string | null): FencePoint[][] {
   if (!raw) {
     return [];
   }
@@ -821,20 +953,27 @@ function parsePolygons(raw) {
     if (!data) {
       return [];
     }
-    const source = Array.isArray(data.paths) ? data.paths : Array.isArray(data.path) ? [data.path] : [];
-    return source.map(readRing).filter((ring) => ring.length >= 3);
+    const parsed = data as { paths?: unknown; path?: unknown };
+    const source: unknown[] = Array.isArray(parsed.paths)
+      ? parsed.paths
+      : Array.isArray(parsed.path)
+        ? [parsed.path]
+        : [];
+    return source
+      .map((item) => readRing(item))
+      .filter((ring) => ring.length >= 3);
   } catch (e) {
     return [];
   }
 }
 
-function readRing(path) {
+function readRing(path: unknown): FencePoint[] {
   if (!Array.isArray(path)) {
     return [];
   }
   return dedupeRing(
-    path
-      .map((point) => {
+    (path as unknown[][])
+      .map((point): FencePoint | null => {
         if (!Array.isArray(point) || point.length < 2) {
           return null;
         }
@@ -845,7 +984,7 @@ function readRing(path) {
         }
         return { lng, lat };
       })
-      .filter(Boolean)
+      .filter((item): item is FencePoint => item !== null),
   );
 }
 </script>

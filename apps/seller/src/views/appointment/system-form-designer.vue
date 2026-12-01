@@ -261,7 +261,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { computed, onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { ElMessage, ElMessageBox } from "element-plus";
@@ -301,6 +300,7 @@ import {
   hasRequiredSwitch,
   hasOptions,
 } from "@/constants/system-form";
+import type { FormField, FormFieldOption } from "@/constants/system-form";
 
 defineOptions({ name: "appointmentSystemFormDesigner" });
 
@@ -311,7 +311,7 @@ const loading = ref(false);
 const saving = ref(false);
 const formId = ref("");
 const formName = ref("");
-const fields = ref([]);
+const fields = ref<FormField[]>([]);
 const selectedKey = ref("");
 const baseline = ref("");
 const batchVisible = ref(false);
@@ -331,10 +331,10 @@ const paletteIcons = {
   IMAGE: Picture,
 };
 
-const selected = computed(
-  () => fields.value.find((item) => item.field_key === selectedKey.value) || null
+const selected = computed<FormField | null>(
+  () => fields.value.find((item) => item.field_key === selectedKey.value) ?? null,
 );
-const dateRangeValue = computed({
+const dateRangeValue = computed<[string, string] | null>({
   get() {
     const field = selected.value;
     if (!field) return null;
@@ -344,11 +344,11 @@ const dateRangeValue = computed({
   },
   set(val) {
     if (!selected.value) return;
-    selected.value.default_date_start = val?.[0] || null;
-    selected.value.default_date_end = val?.[1] || null;
+    selected.value.default_date_start = val?.[0] ?? null;
+    selected.value.default_date_end = val?.[1] ?? null;
   },
 });
-const timeRangeValue = computed({
+const timeRangeValue = computed<[string, string] | null>({
   get() {
     const field = selected.value;
     if (!field) return null;
@@ -358,8 +358,8 @@ const timeRangeValue = computed({
   },
   set(val) {
     if (!selected.value) return;
-    selected.value.default_time_start = val?.[0] || null;
-    selected.value.default_time_end = val?.[1] || null;
+    selected.value.default_time_start = val?.[0] ?? null;
+    selected.value.default_time_end = val?.[1] ?? null;
   },
 });
 
@@ -368,7 +368,8 @@ watch(selectedKey, () => {
 });
 
 onMounted(() => {
-  formId.value = route.query.id || "";
+  const raw = route.query.id;
+  formId.value = Array.isArray(raw) ? String(raw[0] ?? "") : String(raw ?? "");
   if (formId.value) {
     loadForm();
   } else {
@@ -376,16 +377,16 @@ onMounted(() => {
   }
 });
 
-function fieldTypeLabel(type) {
+function fieldTypeLabel(type: string): string {
   return FORM_FIELD_LABEL[type] || type;
 }
-function captureBaseline() {
+function captureBaseline(): void {
   baseline.value = JSON.stringify({
     formName: formName.value,
     fields: fields.value,
   });
 }
-function loadForm() {
+function loadForm(): void {
   loading.value = true;
   getRequest(`/appointment/system-forms/${formId.value}`)
     .then((res) => {
@@ -394,8 +395,12 @@ function loadForm() {
         router.push({ name: "appointment-system-forms" });
         return;
       }
-      formName.value = res.result.formName || "";
-      fields.value = parseFormSchema(res.result.formSchema);
+      const detail = res.result as unknown as {
+        formName?: string;
+        formSchema?: unknown;
+      };
+      formName.value = String(detail.formName ?? "");
+      fields.value = parseFormSchema(detail.formSchema);
       selectedKey.value = fields.value[0]?.field_key || "";
       captureBaseline();
     })
@@ -406,22 +411,22 @@ function loadForm() {
       loading.value = false;
     });
 }
-function addField(type) {
+function addField(type: string): void {
   const field = createField(type);
   fields.value.push(field);
   selectedKey.value = field.field_key;
 }
-function removeField(index) {
+function removeField(index: number): void {
   fields.value.splice(index, 1);
   selectedKey.value = fields.value[index]?.field_key || fields.value[index - 1]?.field_key || "";
 }
-function copyField(index) {
+function copyField(index: number): void {
   const source = fields.value[index];
   if (!source) return;
-  const cloned = JSON.parse(JSON.stringify(source));
+  const cloned = JSON.parse(JSON.stringify(source)) as FormField;
   cloned.field_key = createFieldKey();
   if (Array.isArray(cloned.options)) {
-    cloned.options = cloned.options.map((opt) => ({
+    cloned.options = cloned.options.map((opt): FormFieldOption => ({
       ...opt,
       value: createFieldKey(), // 避免与原字段共用 option value
     }));
@@ -429,7 +434,7 @@ function copyField(index) {
   fields.value.splice(index + 1, 0, cloned);
   selectedKey.value = cloned.field_key;
 }
-function moveField(index, step) {
+function moveField(index: number, step: number): void {
   const target = index + step;
   if (target < 0 || target >= fields.value.length) return;
   const list = [...fields.value];
@@ -437,11 +442,11 @@ function moveField(index, step) {
   list.splice(target, 0, item);
   fields.value = list;
 }
-function closeBatch() {
+function closeBatch(): void {
   batchVisible.value = false;
   batchText.value = "";
 }
-function confirmBatch() {
+function confirmBatch(): void {
   if (!selected.value) return;
   selected.value.options = batchAddOptions(selected.value.options, batchText.value, {
     radio: selected.value.field_type === "RADIO",
@@ -452,13 +457,16 @@ function handleReset() {
   ElMessageBox.confirm("将撤销本次未保存的编辑，恢复进入页面时的内容？", "重置", {
     type: "warning",
   }).then(() => {
-    const snap = JSON.parse(baseline.value || "{}");
-    formName.value = snap.formName || "";
-    fields.value = JSON.parse(JSON.stringify(snap.fields || []));
+    const snap = JSON.parse(baseline.value || "{}") as {
+      formName?: string;
+      fields?: FormField[];
+    };
+    formName.value = snap.formName ?? "";
+    fields.value = JSON.parse(JSON.stringify(snap.fields ?? [])) as FormField[];
     selectedKey.value = fields.value[0]?.field_key || "";
   }).catch(() => {});
 }
-function validate() {
+function validate(): boolean {
   if (!formName.value.trim()) {
     ElMessage.error("请填写表单名称");
     return false;
@@ -543,7 +551,7 @@ function validate() {
   }
   return true;
 }
-function handleSave() {
+function handleSave(): void {
   if (!validate()) return;
   saving.value = true;
   postRequestWithNoForm("/appointment/system-forms", {
@@ -555,7 +563,8 @@ function handleSave() {
     .then((res) => {
       if (res.success) {
         ElMessage.success("已保存并发布");
-        formId.value = res.result?.id || formId.value;
+        const saved = res.result as unknown as { id?: string | number } | undefined;
+        formId.value = saved?.id ? String(saved.id) : formId.value;
         captureBaseline();
         router.push({ name: "appointment-system-forms" });
       }
