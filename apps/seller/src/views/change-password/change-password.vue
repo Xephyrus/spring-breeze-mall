@@ -42,7 +42,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { reactive, ref } from "vue";
 import { useRouter } from "vue-router";
 import SetPassword from "@spring-breeze/shared/components/SetPassword.vue";
@@ -58,7 +57,12 @@ const router = useRouter();
 const appStore = useAppStore();
 const userStore = useUserStore();
 
-const editPasswordFormRef = ref(null);
+/** Element Plus 表单实例（只用到 validate） */
+interface FormInstanceLike {
+  validate: (callback: (valid: boolean) => void) => void;
+}
+
+const editPasswordFormRef = ref<FormInstanceLike | null>(null);
 const savePassLoading = ref(false);
 const editPasswordForm = reactive({
   oldPass: "",
@@ -66,7 +70,11 @@ const editPasswordForm = reactive({
   rePass: "",
 });
 const strength = ref("");
-const valideRePassword = (rule, value, callback) => {
+const valideRePassword = (
+  _rule: unknown,
+  value: string,
+  callback: (error?: Error) => void,
+): void => {
   if (value !== editPasswordForm.newPassword) {
     callback(new Error("两次输入密码不一致"));
   } else {
@@ -86,7 +94,7 @@ const passwordValidate = {
   ],
 };
 
-function changeInputPass(v, grade, strengthVal) {
+function changeInputPass(_v: string, _grade: number, strengthVal: string): void {
   strength.value = strengthVal;
 }
 function editPassword() {
@@ -94,7 +102,9 @@ function editPassword() {
     password: md5(editPasswordForm.oldPass),
     newPassword: md5(editPasswordForm.newPassword),
   };
-  editPasswordFormRef.value.validate((valid) => {
+  const form = editPasswordFormRef.value;
+  if (!form) return;
+  form.validate((valid: boolean) => {
     if (!valid) return;
     savePassLoading.value = true;
     changePass(params)

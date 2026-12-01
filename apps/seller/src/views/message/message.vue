@@ -80,7 +80,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { computed, onMounted, reactive, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import { Bell, ChatDotRound, Clock, Delete } from "@element-plus/icons-vue";
@@ -106,7 +105,16 @@ const params = reactive({
   order: "desc",
 });
 const total = ref(0);
-const currentMesList = ref([]);
+/** 站内消息行 */
+interface MessageRow {
+  id?: string | number;
+  title?: string;
+  content?: string;
+  createTime?: string;
+  [key: string]: unknown;
+}
+
+const currentMesList = ref<MessageRow[]>([]);
 const currentMessageType = ref("unread");
 const currentTypeIcon = computed(() => {
   const item = mesTypeList.value.find((i) => i.type === currentMessageType.value);
@@ -124,7 +132,7 @@ watch(() => route, (to) => {
   if (to.name === "message-index") getAll();
 });
 
-function contentText(html) {
+function contentText(html?: string | null): string {
   if (!html) return "";
   const div = document.createElement("div");
   div.innerHTML = html;
@@ -149,15 +157,19 @@ function refreshMessage() {
   API_Index.getMessageSendData(params).then((res) => {
     loading.value = false;
     if (res.success) {
-      currentMesList.value = res.result.records;
-      total.value = res.result.total;
+      const result = res.result as { records?: MessageRow[]; total?: number } | undefined;
+      currentMesList.value = result?.records ?? [];
+      total.value = result?.total ?? 0;
     }
   });
 }
 function refreshUnreadCount() {
   API_Index.getAllMessage(params).then((res) => {
     if (res.success) {
-      unReadCount.value = res.result.UN_READY.total;
+      const result = res.result as
+        | { UN_READY?: { total?: number; records?: MessageRow[] } }
+        | undefined;
+      unReadCount.value = result?.UN_READY?.total ?? 0;
       appStore.setUnreadMessageCount(unReadCount.value);
     }
   });
@@ -166,13 +178,16 @@ function getAll() {
   API_Index.getAllMessage(params).then((res) => {
     loading.value = false;
     if (res.success) {
-      unReadCount.value = res.result.UN_READY.total;
+      const result = res.result as
+        | { UN_READY?: { total?: number; records?: MessageRow[] } }
+        | undefined;
+      unReadCount.value = result?.UN_READY?.total ?? 0;
       appStore.setUnreadMessageCount(unReadCount.value);
-      currentMesList.value = res.result.UN_READY.records;
+      currentMesList.value = result?.UN_READY?.records ?? [];
     }
   });
 }
-function setCurrentMesType(type) {
+function setCurrentMesType(type: string): void {
   if (currentMessageType.value !== type) {
     expandedId.value = "";
   }
@@ -183,13 +198,14 @@ function setCurrentMesType(type) {
   params.pageNumber = 1;
   refreshMessage();
 }
-function toggleMessage(row) {
+function toggleMessage(row: { id?: string | number }): void {
   if (expandedId.value === row.id) {
     expandedId.value = "";
     return;
   }
-  expandedId.value = row.id;
+  expandedId.value = String(row.id ?? "");
   if (currentMessageType.value === "unread") {
+    if (row.id == null) return;
     API_Index.read(row.id).then((res) => {
       if (res.success) {
         refreshMessage();
@@ -198,8 +214,9 @@ function toggleMessage(row) {
     });
   }
 }
-function markAsRead(v) {
+function markAsRead(v: { id?: string | number }): void {
   loading.value = true;
+  if (v.id == null) return;
   API_Index.read(v.id).then((res) => {
     loading.value = false;
     if (res.success) {
@@ -208,22 +225,25 @@ function markAsRead(v) {
     }
   });
 }
-function deleteMes(v) {
+function deleteMes(v: { id?: string | number }): void {
   loading.value = true;
-  API_Index.deleteMessage(v.id).then((res) => {
+  if (v.id == null) return;
+  API_Index.deleteMessage({ id: v.id }, {}).then((res) => {
     loading.value = false;
     if (res.success) refreshMessage();
   });
 }
-function restoreMes(v) {
-  API_Index.reductionMessage(v.id).then((res) => {
+function restoreMes(v: { id?: string | number }): void {
+  if (v.id == null) return;
+  API_Index.reductionMessage({ id: v.id }, {}).then((res) => {
     loading.value = false;
     if (res.success) refreshMessage();
   });
 }
-function deleteReal(v) {
+function deleteReal(v: { id?: string | number }): void {
   loading.value = true;
-  API_Index.clearMessage(v.id).then(res => {
+  if (v.id == null) return;
+  API_Index.clearMessage({ id: v.id }, {}).then((res) => {
     loading.value = false;
     if (res.success) refreshMessage();
   });

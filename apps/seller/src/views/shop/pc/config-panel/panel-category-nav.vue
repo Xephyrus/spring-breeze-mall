@@ -521,7 +521,6 @@ function handleAddItem() {
       width: 100%;
       height: 34px;
       font-size: 12px;
-      border-dashed: true;
       border: 1px dashed #93c5fd;
       background: #f8fafc;
 
