@@ -76,7 +76,7 @@
                     :controls="false"
                     size="small"
                     style="width: 100%"
-                    @change="(val) => updateGoodsField(tabIndex, $index, 'quantity', val)"
+                    @change="(val: number | undefined) => updateGoodsField($index, 'quantity', val ?? 0)"
                   />
                 </template>
               </el-table-column>
@@ -91,13 +91,13 @@
                     :controls="false"
                     size="small"
                     style="width: 100%"
-                    @change="(val) => updateGoodsField(tabIndex, $index, 'price', val)"
+                    @change="(val: number | undefined) => updateGoodsField($index, 'price', val ?? 0)"
                   />
                 </template>
               </el-table-column>
               <el-table-column label="操作" width="90" align="right">
                 <template #default="{ row, $index }">
-                  <a v-if="row" class="link-text" @click="delGoods(tabIndex, $index, row)">删除</a>
+                  <a v-if="row" class="link-text" @click="delGoods($index, row)">删除</a>
                 </template>
               </el-table-column>
             </el-table>
@@ -190,7 +190,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { computed, onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import {
@@ -211,21 +210,72 @@ const route = useRoute();
 const router = useRouter();
 const appStore = useAppStore();
 
+/** 秒杀活动详情 */
+interface SeckillDetail {
+  id?: string | number;
+  seckillId?: string | number;
+  promotionName?: string;
+  promotionStatus?: string;
+  startTime?: string;
+  applyEndTime?: string;
+  /** 逗号分隔的整点时段，如 "0,2,4" */
+  hours?: string;
+  [key: string]: unknown;
+}
+
+/** 秒杀商品行 */
+interface SeckillGoodsRow {
+  id?: string | number;
+  skuId?: string | number;
+  goodsId?: string | number;
+  goodsName?: string;
+  sn?: string;
+  simpleSpecs?: string;
+  thumbnail?: string;
+  price?: number | string | null;
+  originalPrice?: number | string | null;
+  quantity?: number | string | null;
+  seckillId?: string | number;
+  storeId?: string | number;
+  storeName?: string;
+  goodsType?: string;
+  timeLine?: string | number;
+  promotionApplyStatus?: string;
+  [key: string]: unknown;
+}
+
+/** 按时段分组：每个整点一个 tab */
+interface SeckillSlot {
+  hour: string;
+  timeLine: string | number;
+  list: SeckillGoodsRow[];
+}
+
+/** liliDialog 组件实例（只用到 goodsData / open） */
+interface LiliDialogInstance {
+  goodsData: unknown[];
+  open: (type: string) => void;
+}
+
 const tabCurrent = ref("0");
 const promotionStatus = ref("");
 const loading = ref(false);
 const submitLoading = ref(false);
-const searchForm = reactive({
+const searchForm = reactive<{
+  pageNumber: number;
+  pageSize: number;
+  seckillId?: string;
+}>({
   pageNumber: 1,
   pageSize: 20,
 });
 const total = ref(0);
-const data = ref([]);
-const goodsList = ref([]);
-const readonlyGoodsList = ref([]);
+const data = ref<SeckillDetail[]>([]);
+const goodsList = ref<SeckillSlot[]>([]);
+const readonlyGoodsList = ref<SeckillGoodsRow[]>([]);
 
 // liliDialogRef：模板 ref 改名避免与 import 的组件同名互相覆盖
-const liliDialogRef = ref(null);
+const liliDialogRef = ref<LiliDialogInstance | null>(null);
 
 const readonly = computed(() => {
   return route.query.mode === "view" || promotionStatus.value !== "NEW";
@@ -238,22 +288,27 @@ onMounted(() => {
   init();
 });
 
-function seckillStatusText(status) {
-  const map = {
+function seckillStatusText(status?: string | null): string {
+  const map: Record<string, string> = {
     NEW: "未开始",
     START: "已开始",
     END: "已结束",
     CLOSE: "已关闭",
   };
-  return map[status] || status || "-";
+  if (!status) return "-";
+  return map[status] || status;
 }
-function seckillStatusTagType(status) {
-  const map = {
+
+function seckillStatusTagType(
+  status?: string | null,
+): "info" | "success" | "danger" | "warning" | "primary" {
+  const map: Record<string, "info" | "success" | "danger"> = {
     NEW: "info",
     START: "success",
     END: "danger",
     CLOSE: "danger",
   };
+  if (!status) return "danger";
   return map[status] || "danger";
 }
 function closeCurrentPage() {
@@ -269,15 +324,19 @@ function changePageSize() {
   searchForm.pageNumber = 1;
   getReadonlyGoodsList();
 }
-function getSeckillMsg() {
-  seckillDetail(route.query.id).then((res) => {
+function getSeckillMsg(): void {
+  const seckillId = Array.isArray(route.query.id) ? route.query.id[0] : route.query.id;
+  seckillDetail(String(seckillId ?? "")).then((res) => {
     if (res.success && res.result) {
-      data.value = [res.result];
-      promotionStatus.value = res.result.promotionStatus;
+      const detail = res.result as unknown as SeckillDetail;
+      data.value = [detail];
+      promotionStatus.value = String(detail.promotionStatus ?? "NEW");
       const tag = appStore.storeOpenedList.find((item) => item.name === "seckill-goods");
-      if (tag && res.result.promotionName) {
-        tag.title = `${res.result.promotionName}商品`;
-        localStorage.storeOpenedList = JSON.stringify(appStore.storeOpenedList);
+      if (tag && detail.promotionName) {
+        tag.title = `${detail.promotionName}商品`;
+        (localStorage as unknown as Record<string, string>).storeOpenedList = JSON.stringify(
+          appStore.storeOpenedList,
+        );
       }
       if (readonly.value) {
         getReadonlyGoodsList();
@@ -287,29 +346,29 @@ function getSeckillMsg() {
     }
   });
 }
-function getManageGoodsList() {
-  if (!data.value[0]?.hours) {
-    return;
-  }
+function getManageGoodsList(): void {
+  const hours = data.value[0]?.hours;
+  if (!hours) return;
   loading.value = true;
-  const hourValues = data.value[0].hours.split(",");
-  const hourLabels = unixHours(data.value[0].hours);
+  const hourValues = String(hours).split(",");
+  const hourLabels = unixHours(String(hours));
   goodsList.value = hourLabels.map((hour, index) => ({
     hour,
     timeLine: hourValues[index],
-    list: [],
+    list: [] as SeckillGoodsRow[],
   }));
 
   seckillGoodsList({
-    seckillId: route.query.id,
+    seckillId: String(route.query.id ?? ""),
     pageNumber: 1,
     pageSize: 1000,
   }).then((res) => {
     loading.value = false;
-    if (res.success && res.result?.records?.length) {
-      res.result.records.forEach((item) => {
+    const page = res.result as { records?: SeckillGoodsRow[]; total?: number } | undefined;
+    if (res.success && page?.records?.length) {
+      (page.records ?? []).forEach((item) => {
         const slot = goodsList.value.find(
-          (g) => String(g.timeLine) === String(item.timeLine)
+          (g) => String(g.timeLine) === String(item.timeLine),
         );
         if (slot) {
           slot.list.push(item);
@@ -318,34 +377,38 @@ function getManageGoodsList() {
     }
   });
 }
-function getReadonlyGoodsList() {
+function getReadonlyGoodsList(): void {
   loading.value = true;
-  searchForm.seckillId = route.query.id;
+  searchForm.seckillId = String(route.query.id ?? "");
   seckillGoodsList(searchForm).then((res) => {
     loading.value = false;
     if (res.success && res.result) {
-      readonlyGoodsList.value = res.result.records || [];
-      total.value = res.result.total || 0;
+      const page = res.result as { records?: SeckillGoodsRow[]; total?: number };
+      readonlyGoodsList.value = page.records ?? [];
+      total.value = page.total ?? 0;
     }
   });
 }
-function openSkuList() {
+function openSkuList(): void {
+  const dialog = liliDialogRef.value;
+  if (!dialog) return;
   const existing = goodsList.value[tabIndex.value]?.list || [];
-  liliDialogRef.value.goodsData = existing.map((item) => ({
+  dialog.goodsData = existing.map((item) => ({
     ...item,
     id: item.skuId || item.id,
   }));
-  liliDialogRef.value.open("goods");
+  dialog.open("goods");
 }
-function selectedGoodsData(selected) {
-  const timeLine = goodsList.value[tabIndex.value]?.timeLine;
+function selectedGoodsData(selected: SeckillGoodsRow[]): void {
+  const slot = goodsList.value[tabIndex.value];
+  const timeLine = slot?.timeLine;
   if (timeLine === undefined) {
     return;
   }
-  const existingMap = new Map(
-    (goodsList.value[tabIndex.value].list || []).map((item) => [item.skuId, item])
+  const existingMap = new Map<string | number | undefined, SeckillGoodsRow>(
+    (slot?.list ?? []).map((item) => [item.skuId, item]),
   );
-  const list = selected.map((item) => {
+  const list = selected.map((item): SeckillGoodsRow => {
     const existed = existingMap.get(item.id);
     if (existed) {
       return existed;
@@ -359,7 +422,7 @@ function selectedGoodsData(selected) {
       originalPrice: item.price,
       promotionApplyStatus: item.promotionApplyStatus || "",
       quantity: item.quantity,
-      seckillId: route.query.id,
+      seckillId: String(route.query.id ?? ""),
       storeId: item.storeId,
       storeName: item.storeName,
       skuId: item.id,
@@ -367,14 +430,22 @@ function selectedGoodsData(selected) {
       goodsType: item.goodsType,
     };
   });
-  goodsList.value[tabIndex.value].list = list;
+  if (slot) slot.list = list;
 }
-function updateGoodsField(tabIndex, index, field, value) {
-  if (goodsList.value[tabIndex]?.list?.[index]) {
-    goodsList.value[tabIndex].list[index][field] = value;
+
+function updateGoodsField(
+  index: number,
+  field: string,
+  value: unknown,
+): void {
+  const slot = goodsList.value[tabIndex.value];
+  const row = slot?.list[index];
+  if (row) {
+    row[field] = value;
   }
 }
-function delGoods(tabIndex, index, row) {
+
+function delGoods(index: number, row: SeckillGoodsRow): void {
   if (row.promotionApplyStatus === "PASS") {
     Modal.confirm({
       title: "确认删除",
@@ -385,7 +456,7 @@ function delGoods(tabIndex, index, row) {
           id: row.id,
         }).then((res) => {
           if (res.success) {
-            goodsList.value[tabIndex].list.splice(index, 1);
+            goodsList.value[tabIndex.value]?.list.splice(index, 1);
             Message.success("删除成功");
           }
         });
@@ -393,11 +464,11 @@ function delGoods(tabIndex, index, row) {
     });
     return;
   }
-  goodsList.value[tabIndex].list.splice(index, 1);
+  goodsList.value[tabIndex.value]?.list.splice(index, 1);
   Message.success("删除成功");
 }
-function save() {
-  const applyVos = [];
+function save(): void {
+  const applyVos: SeckillGoodsRow[] = [];
   goodsList.value.forEach((slot) => {
     slot.list.forEach((item) => {
       applyVos.push(item);
@@ -409,7 +480,7 @@ function save() {
   }
   submitLoading.value = true;
   setSeckillGoods({
-    seckillId: route.query.id,
+    seckillId: String(route.query.id ?? ""),
     applyVos,
   })
     .then((res) => {
@@ -423,13 +494,12 @@ function save() {
       submitLoading.value = false;
     });
 }
-function unixDate(time) {
-  return unixToDate(new Date(time) / 1000);
+function unixDate(time?: string | number | null): string {
+  return unixToDate(new Date(time ?? 0).getTime() / 1000);
 }
-function unixHours(item) {
-  if (!item) {
-    return [];
-  }
+
+function unixHours(item?: string | null): string[] {
+  if (!item) return [];
   return item.split(",").map((hour) => `${hour}:00`);
 }
 </script>

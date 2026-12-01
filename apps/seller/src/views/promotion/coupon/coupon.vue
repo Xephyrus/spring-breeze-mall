@@ -177,7 +177,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { nextTick, onMounted, reactive, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import {
@@ -191,45 +190,81 @@ import config from "@/config";
 const mainColor = config.mainColor;
 defineOptions({ name: "coupon" });
 
-const props = defineProps({
-  getType: {
-    type: String,
-    default: "",
+const props = withDefaults(
+  defineProps<{
+    getType?: string;
+    promotionStatus?: string;
+    selectedList?: CouponRow[];
+  }>(),
+  {
+    getType: "",
+    promotionStatus: "",
+    selectedList: () => [],
   },
-  promotionStatus: {
-    type: String,
-    default: "",
-  },
-  selectedList: {
-    type: Array,
-    default: () => [],
-  },
-});
+);
 const emit = defineEmits(["selected"]);
 
 const route = useRoute();
 const router = useRouter();
 
+/** 优惠券行 */
+interface CouponRow {
+  id?: string | number;
+  couponName?: string;
+  couponType?: string;
+  promotionStatus?: string;
+  scopeType?: string;
+  getType?: string;
+  consumeThreshold?: number | string;
+  startTime?: string;
+  endTime?: string;
+  [key: string]: unknown;
+}
+
+/** 查询表单 */
+interface CouponQuery {
+  pageNumber: number;
+  pageSize: number;
+  sort: string;
+  order: string;
+  getType: string;
+  couponName?: string;
+  couponType?: string;
+  promotionStatus?: string;
+  startTime?: number | null;
+  endTime?: number | null;
+  [key: string]: unknown;
+}
+
+/** el-table 实例（只用到选择相关方法） */
+interface TableInstance {
+  clearSelection: () => void;
+  toggleRowSelection: (row: CouponRow, selected?: boolean) => void;
+}
+
 const loading = ref(true);
-const searchForm = reactive({
+const searchForm = reactive<CouponQuery>({
   pageNumber: 1,
   pageSize: 20,
   sort: "create_time",
   order: "desc",
   getType: "",
+  couponName: "",
+  couponType: "",
+  promotionStatus: "",
 });
-const selectList = ref([]);
+const selectList = ref<CouponRow[]>([]);
 const selectCount = ref(0);
-const data = ref([]);
+const data = ref<CouponRow[]>([]);
 const total = ref(0);
-const selectDate = ref([]);
+const selectDate = ref<Date[]>([]);
 const showActionColumn = ref(true);
 const showStatusColumn = ref(true);
 const isSyncingSelection = ref(false);
 
 // searchFormRef/table：模板 ref 绑定（searchFormRef 原名 searchForm，改名避免与顶层变量互相覆盖）
 const searchFormRef = ref(null);
-const table = ref(null);
+const table = ref<TableInstance | null>(null);
 
 watch(
   () => route.fullPath,
@@ -252,51 +287,54 @@ watch(
   { deep: true }
 );
 
-function formatActivityTime(row) {
+function formatActivityTime(row: CouponRow): string {
   return formatPromotionCouponValidityHtml(row);
 }
 
-function promotionStatusText(status) {
-  const map = {
+function promotionStatusText(status?: string | null): string {
+  const map: Record<string, string> = {
     NEW: "未开始",
     START: "已开始",
     END: "已结束",
     CLOSE: "已关闭",
   };
+  if (!status) return "未知";
   return map[status] || "未知";
 }
 
 
-function scopeTypeText(type) {
-  const map = {
+function scopeTypeText(type?: string | null): string {
+  const map: Record<string, string> = {
     ALL: "全品类",
     PORTION_GOODS_CATEGORY: "商品分类",
     PORTION_SHOP_CATEGORY: "店铺分类",
     PORTION_GOODS: "指定商品",
   };
+  if (!type) return "未知";
   return map[type] || "未知";
 }
 
 
-function getTypeText(type) {
-  const map = {
+function getTypeText(type?: string | null): string {
+  const map: Record<string, string> = {
     FREE: "免费获取",
     ACTIVITY: "活动获取",
     INSIDE: "内购",
     IGAME: "游戏人生",
   };
+  if (!type) return "未知";
   return map[type] || "未知";
 }
 
 
-function couponTypeText(row) {
+function couponTypeText(row: CouponRow): string {
   if (row.couponType === "DISCOUNT") return "满折优惠券";
   if (row.couponType === "PRICE") return Number(row.consumeThreshold) === 0 ? "立减优惠券" : "满减优惠券";
   return "未知";
 }
 
 
-function isSameSelection(next, current) {
+function isSameSelection(next?: CouponRow[], current?: CouponRow[]): boolean {
   const a = next || [];
   const b = current || [];
   if (a.length !== b.length) return false;
@@ -305,7 +343,7 @@ function isSameSelection(next, current) {
   return nextIds === currentIds;
 }
 
-function syncTableSelection(selected) {
+function syncTableSelection(selected?: CouponRow[]): void {
   const tableEl = table.value;
   if (!tableEl) return;
   const nextList = selected ? [...selected] : [];
@@ -329,7 +367,7 @@ function check() {
   emit("selected", selectList.value);
 }
 
-function receivePage(id) {
+function receivePage(id?: string | number): void {
   if (id) {
     router.push({ name: "coupon-receive", query: { couponId: id } });
   } else {
@@ -349,12 +387,12 @@ function addActivityCoupon() {
   router.push({ name: "add-coupon", query: { getType: "ACTIVITY" } });
 }
 
-function changePage(v) {
+function changePage(v: number): void {
   searchForm.pageNumber = v;
   getDataList();
 }
 
-function changePageSize(v) {
+function changePageSize(v: number): void {
   searchForm.pageNumber = 1;
   searchForm.pageSize = v;
   getDataList();
@@ -370,7 +408,7 @@ function clearSelectAll() {
   table.value?.clearSelection();
 }
 
-function changeSelect(e) {
+function changeSelect(e: CouponRow[]): void {
   if (isSyncingSelection.value) return;
   selectList.value = e;
   selectCount.value = e.length;
@@ -389,8 +427,9 @@ function getDataList() {
   getShopCouponList(searchForm)
     .then((res) => {
       if (res.success) {
-        data.value = res.result.records;
-        total.value = res.result.total;
+        const page = res.result as { records?: CouponRow[]; total?: number } | undefined;
+        data.value = page?.records ?? [];
+        total.value = page?.total ?? 0;
         nextTick(() => {
           if (props.selectedList.length) {
             syncTableSelection(props.selectedList);
@@ -403,19 +442,21 @@ function getDataList() {
     });
 }
 
-function see(v, only) {
-  const data = only ? { onlyView: true, id: v.id } : { id: v.id };
-  router.push({ name: "add-coupon", query: data });
+function see(v: CouponRow, only?: string | boolean): void {
+  const query: Record<string, string> = only
+    ? { onlyView: "true", id: String(v.id ?? "") }
+    : { id: String(v.id ?? "") };
+  router.push({ name: "add-coupon", query });
 }
 
-function close(v) {
+function close(v: CouponRow): void {
   Modal.confirm({
     title: "确认关闭",
     content: "确认要关闭此优惠券么?",
     loading: true,
     onOk: () => {
       updateCouponStatus({
-        couponIds: v.id,
+        couponIds: String(v.id ?? ""),
         effectiveDays: 0,
       })
         .then((res) => {
@@ -442,7 +483,7 @@ function delAll() {
     content: "您确认要下架所选的 " + selectCount.value + " 条数据?",
     loading: true,
     onOk: () => {
-      const ids = selectList.value.map((e) => e.id);
+      const ids = selectList.value.map((e) => String(e.id ?? ""));
       updateCouponStatus({
         couponIds: ids.toString(),
         promotionStatus: "CLOSE",
