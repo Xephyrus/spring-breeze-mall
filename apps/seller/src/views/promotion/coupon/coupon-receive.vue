@@ -145,7 +145,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { ref, reactive, watch, onMounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { getCouponReceiveList } from "@/api/promotion";
@@ -167,23 +166,63 @@ const route = useRoute();
 const router = useRouter();
 const appStore = useAppStore();
 
+/** 领取记录行 */
+interface CouponReceiveRow {
+  id?: string | number;
+  memberId?: string | number;
+  memberName?: string;
+  couponName?: string;
+  couponType?: string;
+  scopeType?: string;
+  getType?: string;
+  rangeDayType?: string;
+  memberCouponStatus?: string;
+  startTime?: string;
+  endTime?: string;
+  [key: string]: unknown;
+}
+
+/** 查询表单 */
+interface CouponReceiveQuery {
+  pageNumber: number;
+  pageSize: number;
+  sort: string;
+  order: string;
+  getType: string;
+  couponId?: unknown;
+  couponName?: string;
+  memberName?: string;
+  memberCouponStatus?: string;
+  startTime?: number;
+  endTime?: number;
+  [key: string]: unknown;
+}
+
+/** Element Plus 表单实例（只用到 resetFields） */
+interface FormInstanceLike {
+  resetFields: () => void;
+}
+
 const loading = ref(true);
-const searchForm = reactive({
+const searchForm = reactive<CouponReceiveQuery>({
   pageNumber: 1,
   pageSize: 20,
   sort: "create_time",
   order: "desc",
   getType: "",
   couponId: route.query.couponId,
+  couponName: "",
+  memberName: "",
+  memberCouponStatus: "",
 });
-const selectList = ref([]);
+const selectList = ref<CouponReceiveRow[]>([]);
 const selectCount = ref(0);
-const data = ref([]);
+const data = ref<CouponReceiveRow[]>([]);
 const total = ref(0);
 const refreshTable = ref(true);
-const selectDate = ref([]);
+const selectDate = ref<Date[]>([]);
 
-const searchFormRef = ref(null);
+const searchFormRef = ref<FormInstanceLike | null>(null);
 
 watch(
   () => route.query,
@@ -225,7 +264,7 @@ function handleSearch() {
   getDataList();
 }
 
-function changeSelect(e) {
+function changeSelect(e: CouponReceiveRow[]): void {
   selectList.value = e;
   selectCount.value = e.length;
   if (searchForm.getType === "ACTIVITY") check();
@@ -237,14 +276,17 @@ function getDataList() {
     searchForm.startTime = selectDate.value[0].getTime();
     searchForm.endTime = selectDate.value[1].getTime();
   } else {
-    searchForm.startTime = null;
-    searchForm.endTime = null;
+    searchForm.startTime = undefined;
+    searchForm.endTime = undefined;
   }
   getCouponReceiveList(searchForm).then((res) => {
     loading.value = false;
     if (res.success) {
-      data.value = res.result.records;
-      total.value = res.result.total;
+      const page = res.result as
+        | { records?: CouponReceiveRow[]; total?: number }
+        | undefined;
+      data.value = page?.records ?? [];
+      total.value = page?.total ?? 0;
     }
   });
 }

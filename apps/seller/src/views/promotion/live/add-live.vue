@@ -123,12 +123,11 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import uploadPicThumb from "@/views/my-components/lili/upload-pic-thumb";
+import uploadPicThumb from "@/views/my-components/lili/upload-pic-thumb.vue";
 import { addLive, addLiveGoods, editLive, getLiveInfo, delRoomLiveGoods } from "@/api/promotion";
-import liveGoods from "./live-goods";
+import liveGoods from "./live-goods.vue";
 import { Message } from "@/utils/message";
 import { getStore } from "@spring-breeze/shared";
 import { unixToDate } from "@/utils/filters";
@@ -137,11 +136,43 @@ import { STORAGE_KEYS } from "@/constants/storage-keys";
 const route = useRoute();
 const router = useRouter();
 
+/** 直播间商品 */
+interface LiveGoodsRow {
+  id?: string | number;
+  liveGoodsId?: string | number;
+  goodsId?: string | number;
+  goodsName?: string;
+  price?: number | string;
+  [key: string]: unknown;
+}
+
+/** 直播表单（提交给 addLive / editLive） */
+interface LiveForm {
+  roomId?: string | number;
+  name: string;
+  anchorName: string;
+  anchorWechat: string;
+  feedsImg: string;
+  coverImg: string;
+  shareImg: string;
+  startTime: string | number;
+  endTime?: string | number;
+  status?: string;
+  commodityList?: string | LiveGoodsRow[];
+  updateTime?: string;
+  [key: string]: unknown;
+}
+
+/** Element Plus 表单实例（只用到 validate） */
+interface FormInstanceLike {
+  validate: (callback: (valid: boolean) => void) => void;
+}
+
 const spinShow = ref(false);
 const liveGoodsVisible = ref(false);
 const imageVisible = ref(false);
 const imageSrc = ref("");
-const accessToken = ref({});
+const accessToken = ref<{ accessToken?: unknown }>({});
 const liveStatus = ref("NEW");
 const liveRulesForm = {
   name: [
@@ -158,7 +189,7 @@ const liveRulesForm = {
   coverImg: [{ required: true, message: "直播间背景墙不能为空", trigger: "blur" }],
   shareImg: [{ required: true, message: "直播间分享图不能为空", trigger: "blur" }],
 };
-const liveForm = reactive({
+const liveForm = reactive<LiveForm>({
   name: "",
   anchorName: "",
   anchorWechat: "",
@@ -167,11 +198,11 @@ const liveForm = reactive({
   shareImg: "",
   startTime: "",
 });
-const times = ref([]);
-const liveData = ref([]);
+const times = ref<string[]>([]);
+const liveData = ref<LiveGoodsRow[]>([]);
 
 // liveFormRef：模板 ref 改名避免与 liveForm 变量互相覆盖
-const liveFormRef = ref(null);
+const liveFormRef = ref<FormInstanceLike | null>(null);
 
 onMounted(() => {
   if (route.query.id) {
@@ -180,13 +211,13 @@ onMounted(() => {
   accessToken.value = { accessToken: getStore(STORAGE_KEYS.accessToken) };
 });
 
-function disabledDate(date) {
-  return date && date.valueOf() < Date.now() - 86400000;
+function disabledDate(date?: Date): boolean {
+  return Boolean(date) && (date?.valueOf() ?? 0) < Date.now() - 86400000;
 }
 
-async function deleteGoods(val, index) {
+async function deleteGoods(val: LiveGoodsRow, index: number): Promise<void> {
   spinShow.value = true;
-  const res = await delRoomLiveGoods(liveForm.roomId, val.liveGoodsId);
+  const res = await delRoomLiveGoods(liveForm.roomId ?? "", val.liveGoodsId ?? "");
   if (res.success) {
     Message.success("删除成功!");
     liveData.value.splice(index, 1);
@@ -194,24 +225,26 @@ async function deleteGoods(val, index) {
   spinShow.value = false;
 }
 
-async function getLiveDetail() {
-  const result = await getLiveInfo(route.query.id);
+async function getLiveDetail(): Promise<void> {
+  const id = Array.isArray(route.query.id) ? route.query.id[0] : route.query.id;
+  const result = await getLiveInfo(String(id ?? ""));
   if (result.success) {
-    const data = result.result;
-    for (const key in data) {
+    const data = (result.result ?? {}) as Record<string, unknown>;
+    for (const key of Object.keys(data)) {
       liveForm[key] = data[key];
     }
-    liveData.value = data.commodityList;
+    const goods = (data.commodityList as LiveGoodsRow[] | undefined) ?? [];
+    liveData.value = goods;
     times.value = [
-      unixToDate(data.startTime, "yyyy-MM-dd hh:mm"),
-      unixToDate(data.endTime, "yyyy-MM-dd hh:mm"),
+      unixToDate(data.startTime as number, "yyyy-MM-dd hh:mm"),
+      unixToDate(data.endTime as number, "yyyy-MM-dd hh:mm"),
     ];
-    liveStatus.value = data.status;
+    liveStatus.value = String(data.status ?? "NEW");
   }
 }
 
-function onMove(code, dir) {
-  const moveComm = (curIndex, nextIndex) => {
+function onMove(code: string | number, dir: number): void {
+  const moveComm = (curIndex: number, nextIndex: number): LiveGoodsRow[] => {
     const arr = liveData.value;
     arr[curIndex] = arr.splice(nextIndex, 1, arr[curIndex])[0];
     return arr;
@@ -232,11 +265,11 @@ function onMove(code, dir) {
   });
 }
 
-function callBackData(way) {
+function callBackData(way: LiveGoodsRow): void {
   liveGoodsVisible.value = false;
   spinShow.value = true;
   addLiveGoods({
-    roomId: route.query.id,
+    roomId: route.query.id as string,
     liveGoodsId: way.liveGoodsId,
     goodsId: way.goodsId,
   }).then((res) => {
@@ -253,7 +286,7 @@ function tipsDateError() {
   );
 }
 
-function handleChangeTime(daterange) {
+function handleChangeTime(daterange?: string[]): void {
   if (!daterange || daterange.length !== 2) return;
   const siteTime = new Date().getTime() / 1000;
   const selectTime = new Date(daterange[0]).getTime() / 1000;
@@ -270,8 +303,10 @@ function handleChangeTime(daterange) {
   liveForm.endTime = endTime;
 }
 
-function createLives() {
-  liveFormRef.value.validate((valid) => {
+function createLives(): void {
+  const form = liveFormRef.value;
+  if (!form) return;
+  form.validate((valid: boolean) => {
     if (!valid) return;
     spinShow.value = true;
     if (route.query.id) {

@@ -114,7 +114,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { onMounted, reactive, ref } from "vue";
 import { useRouter } from "vue-router";
 import { getPintuanList, editPintuanStatus } from "@/api/promotion";
@@ -124,9 +123,34 @@ defineOptions({ name: "pintuan" });
 
 const router = useRouter();
 
-const selectDate = ref([]);
+/** 拼团活动行 */
+interface PintuanRow {
+  id?: string | number;
+  promotionName?: string;
+  promotionStatus?: string;
+  startTime?: string | number;
+  endTime?: string | number;
+  [key: string]: unknown;
+}
+
+/** 查询表单 */
+interface PintuanQuery {
+  pageNumber: number;
+  pageSize: number;
+  sort: string;
+  order: string;
+  promotionName: string;
+  promotionStatus: string;
+  startTime?: number | null;
+  endTime?: number | null;
+  [key: string]: unknown;
+}
+
+type TagType = "info" | "success" | "danger" | "warning" | "primary";
+
+const selectDate = ref<Date[]>([]);
 const loading = ref(true);
-const searchForm = reactive({
+const searchForm = reactive<PintuanQuery>({
   pageNumber: 1,
   pageSize: 20,
   sort: "createTime",
@@ -134,7 +158,7 @@ const searchForm = reactive({
   promotionName: "",
   promotionStatus: "",
 });
-const data = ref([]);
+const data = ref<PintuanRow[]>([]);
 const total = ref(0);
 
 // searchFormRef：模板 ref 改名避免与顶层变量互相覆盖
@@ -144,32 +168,35 @@ onMounted(() => {
   init();
 });
 
-function promotionStatusText(status) {
-  const map = {
+function promotionStatusText(status?: string | null): string {
+  const map: Record<string, string> = {
     NEW: "未开始",
     START: "已开始",
     END: "已结束",
     CLOSE: "已关闭",
   };
+  if (!status) return "未知";
   return map[status] || "未知";
 }
-function promotionStatusTagType(status) {
-  const map = {
+
+function promotionStatusTagType(status?: string | null): TagType {
+  const map: Record<string, TagType> = {
     NEW: "info",
     START: "success",
     END: "danger",
     CLOSE: "danger",
   };
+  if (!status) return "danger";
   return map[status] || "danger";
 }
 function init() {
   getDataList();
 }
-function changePage(v) {
+function changePage(v: number): void {
   searchForm.pageNumber = v;
   getDataList();
 }
-function changePageSize(v) {
+function changePageSize(v: number): void {
   searchForm.pageNumber = 1;
   searchForm.pageSize = v;
   getDataList();
@@ -191,8 +218,11 @@ function getDataList() {
   getPintuanList(searchForm)
     .then((res) => {
       if (res.success) {
-        data.value = res.result.records;
-        total.value = res.result.total;
+        const page = res.result as
+          | { records?: PintuanRow[]; total?: number }
+          | undefined;
+        data.value = page?.records ?? [];
+        total.value = page?.total ?? 0;
       }
     })
     .finally(() => {
@@ -202,13 +232,18 @@ function getDataList() {
 function newAct() {
   router.push({ name: "pintuan-edit" });
 }
-function edit(v) {
-  router.push({ name: "pintuan-edit", query: { id: v.id } });
+function edit(v: PintuanRow): void {
+  router.push({ name: "pintuan-edit", query: { id: String(v.id ?? "") } });
 }
-function manage(v, status) {
-  router.push({ name: "pintuan-goods", query: { id: v.id, status } });
+
+function manage(v: PintuanRow, status?: string): void {
+  router.push({
+    name: "pintuan-goods",
+    query: { id: String(v.id ?? ""), status: status ?? "" },
+  });
 }
-function open(v) {
+
+function open(v: PintuanRow): void {
   const sTime = new Date();
   sTime.setMinutes(sTime.getMinutes() + 10);
   const eTime = new Date(new Date().setHours(0, 0, 0, 0) + 24 * 60 * 60 * 1000 - 1);
@@ -221,7 +256,7 @@ function open(v) {
     content: "您确认要开启此拼团活动？（默认为当前时间后十分钟至当天结束）",
     loading: true,
     onOk: () => {
-      editPintuanStatus(v.id, params).then((res) => {
+      editPintuanStatus(String(v.id ?? ""), params).then((res) => {
         Modal.remove();
         if (res.success) {
           Message.success("开启活动成功");
@@ -231,13 +266,13 @@ function open(v) {
     },
   });
 }
-function close(v) {
+function close(v: PintuanRow): void {
   Modal.confirm({
     title: "确认关闭",
     content: "您确认要关闭此拼团活动?",
     loading: true,
     onOk: () => {
-      editPintuanStatus(v.id).then((res) => {
+      editPintuanStatus(String(v.id ?? ""), {}).then((res) => {
         Modal.remove();
         if (res.success) {
           Message.success("关闭活动成功");

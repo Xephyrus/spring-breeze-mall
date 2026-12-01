@@ -120,13 +120,34 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { onMounted, reactive, ref } from "vue";
 import { useRoute } from "vue-router";
 import { getLiveInfo } from "@/api/promotion";
 import { unixToDate } from "@/utils/filters";
 
 const route = useRoute();
+
+/** 直播详情（getLiveInfo 返回） */
+interface LiveDetail {
+  name?: string;
+  anchorName?: string;
+  anchorWechat?: string;
+  feedsImg?: string;
+  coverImg?: string;
+  shareImg?: string;
+  startTime?: number;
+  endTime?: number;
+  commodityList?: LiveGoodsRow[];
+  [key: string]: unknown;
+}
+
+/** 直播间商品 */
+interface LiveGoodsRow {
+  goodsId?: string | number;
+  goodsName?: string;
+  price?: number | string;
+  [key: string]: unknown;
+}
 
 const imageVisible = ref(false);
 const imageSrc = ref("");
@@ -139,9 +160,9 @@ const liveForm = reactive({
   shareImg: "",
   startTime: "",
 });
-const times = ref([]);
-const liveData = ref([]);
-const commodityList = ref("");
+const times = ref<string[]>([]);
+const liveData = ref<LiveGoodsRow[]>([]);
+const commodityList = ref<LiveGoodsRow[]>([]);
 
 // liveFormRef：模板 ref 改名避免与 liveForm 变量互相覆盖
 const liveFormRef = ref(null);
@@ -152,21 +173,26 @@ onMounted(() => {
   }
 });
 
-function handleView(src) {
+function handleView(src: string): void {
   imageVisible.value = true;
   imageSrc.value = src;
 }
-async function getLiveDetail() {
-  let result = await getLiveInfo(route.query.id);
+async function getLiveDetail(): Promise<void> {
+  const id = Array.isArray(route.query.id) ? route.query.id[0] : route.query.id;
+  const result = await getLiveInfo(String(id ?? ""));
 
   if (result.success) {
-    let data = result.result;
-    for (let key in data) {
-      liveForm[key] = data[key];
+    const data = (result.result ?? {}) as LiveDetail;
+    const form = liveForm as Record<string, unknown>;
+    for (const key of Object.keys(data)) {
+      if (key in form) {
+        form[key] = data[key];
+      }
     }
 
-    liveData.value = data.commodityList;
-    commodityList.value = data.commodityList;
+    const goods = data.commodityList ?? [];
+    liveData.value = goods;
+    commodityList.value = goods;
 
     times.value = [
       unixToDate(data.startTime, "yyyy-MM-dd hh:mm"),

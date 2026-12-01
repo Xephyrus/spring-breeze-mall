@@ -109,7 +109,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { onMounted, reactive, ref } from "vue";
 import { useRouter } from "vue-router";
 import { seckillList } from "@/api/promotion";
@@ -118,15 +117,42 @@ defineOptions({ name: "seckill" });
 
 const router = useRouter();
 
-const selectDate = ref([]);
+/** 秒杀活动行 */
+interface SeckillRow {
+  id?: string | number;
+  promotionName?: string;
+  promotionStatus?: string;
+  startTime?: string | number;
+  endTime?: string | number;
+  [key: string]: unknown;
+}
+
+/** 查询表单 */
+interface SeckillQuery {
+  pageNumber: number;
+  pageSize: number;
+  sort: string;
+  order: string;
+  promotionName?: string;
+  promotionStatus?: string;
+  startTime?: number | null;
+  endTime?: number | null;
+  [key: string]: unknown;
+}
+
+type TagType = "info" | "success" | "danger" | "warning" | "primary";
+
+const selectDate = ref<Date[]>([]);
 const loading = ref(true);
-const searchForm = reactive({
+const searchForm = reactive<SeckillQuery>({
   pageNumber: 1,
   pageSize: 20,
   sort: "createTime",
   order: "desc",
+  promotionName: "",
+  promotionStatus: "",
 });
-const data = ref([]);
+const data = ref<SeckillRow[]>([]);
 const total = ref(0);
 
 // searchFormRef：模板 ref 改名避免与顶层变量互相覆盖
@@ -136,23 +162,25 @@ onMounted(() => {
   init();
 });
 
-function promotionStatusText(status) {
-  const map = {
+function promotionStatusText(status?: string | null): string {
+  const map: Record<string, string> = {
     NEW: "未开始",
     START: "已开始",
     END: "已结束",
     CLOSE: "已关闭",
   };
+  if (!status) return "未知";
   return map[status] || "未知";
 }
 
-function promotionStatusTagType(status) {
-  const map = {
+function promotionStatusTagType(status?: string | null): TagType {
+  const map: Record<string, TagType> = {
     NEW: "info",
     START: "success",
     END: "danger",
     CLOSE: "danger",
   };
+  if (!status) return "danger";
   return map[status] || "danger";
 }
 
@@ -160,12 +188,12 @@ function init() {
   getDataList();
 }
 
-function changePage(v) {
+function changePage(v: number): void {
   searchForm.pageNumber = v;
   getDataList();
 }
 
-function changePageSize(v) {
+function changePageSize(v: number): void {
   searchForm.pageNumber = 1;
   searchForm.pageSize = v;
   getDataList();
@@ -177,12 +205,15 @@ function handleSearch() {
   getDataList();
 }
 
-function view(v) {
-  router.push({ name: "seckill-goods", query: { id: v.id, mode: "view" } });
+function view(v: SeckillRow): void {
+  router.push({
+    name: "seckill-goods",
+    query: { id: String(v.id ?? ""), mode: "view" },
+  });
 }
 
-function manage(v) {
-  router.push({ name: "seckill-goods", query: { id: v.id } });
+function manage(v: SeckillRow): void {
+  router.push({ name: "seckill-goods", query: { id: String(v.id ?? "") } });
 }
 
 function getDataList() {
@@ -197,8 +228,9 @@ function getDataList() {
   seckillList(searchForm)
     .then((res) => {
       if (res.success) {
-        data.value = res.result.records;
-        total.value = res.result.total;
+        const page = res.result as { records?: SeckillRow[]; total?: number } | undefined;
+        data.value = page?.records ?? [];
+        total.value = page?.total ?? 0;
       }
     })
     .finally(() => {

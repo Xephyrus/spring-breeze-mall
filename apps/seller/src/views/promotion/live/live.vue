@@ -68,7 +68,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { onMounted, reactive, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import { getLiveList, whetherStar } from "@/api/promotion";
@@ -86,7 +85,16 @@ const tabs = ref([
   { title: "未开始", status: "NEW" },
   { title: "已结束", status: "END" },
 ]);
-const liveData = ref([]);
+/** 直播列表行 */
+interface LiveRow {
+  id?: string | number;
+  name?: string;
+  status?: string;
+  recommend?: boolean;
+  [key: string]: unknown;
+}
+
+const liveData = ref<LiveRow[]>([]);
 
 watch(
   () => searchForm.status,
@@ -101,42 +109,45 @@ onMounted(() => {
   getStoreLives();
 });
 
-async function star(val, index) {
-  const switched = liveData.value[index].recommend;
+async function star(val: LiveRow, index: number): Promise<void> {
+  const switched = liveData.value[index]?.recommend;
   try {
     const res = await whetherStar({ id: val.id, recommend: switched });
     if (res.success) {
       getStoreLives();
       return;
     }
-    liveData.value[index].recommend = !switched;
-  } catch (e) {
-    liveData.value[index].recommend = !switched;
+    const row = liveData.value[index];
+    if (row) row.recommend = !switched;
+  } catch {
+    const row = liveData.value[index];
+    if (row) row.recommend = !switched;
   }
 }
 
-function changePageSize(val) {
+function changePageSize(val: number): void {
   searchForm.pageSize = val;
   getStoreLives();
 }
 
-function changePageNumber(val) {
+function changePageNumber(val: number): void {
   searchForm.pageNumber = val;
   getStoreLives();
 }
 
-async function getStoreLives() {
-  let result = await getLiveList(searchForm);
+async function getStoreLives(): Promise<void> {
+  const result = await getLiveList(searchForm);
   if (result.success) {
-    liveData.value = result.result.records;
-    total.value = result.result.total;
+    const page = result.result as { records?: LiveRow[]; total?: number } | undefined;
+    liveData.value = page?.records ?? [];
+    total.value = page?.total ?? 0;
   }
 }
 
-function getLiveDetail(val) {
+function getLiveDetail(val: LiveRow): void {
   router.push({
     path: "/live-detail",
-    query: { ...val, liveStatus: searchForm.status },
+    query: { ...val, liveStatus: searchForm.status } as unknown as Record<string, string>,
   });
 }
 </script>
