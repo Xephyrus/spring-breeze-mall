@@ -146,20 +146,19 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { ref, computed, watch, onMounted, onBeforeUnmount } from "vue";
 import { Search, ArrowDown } from "@element-plus/icons-vue";
 
 defineOptions({ title: "头部组件" });
 const props = defineProps(["res"]);
 
-const px = (v) => `${(Number(v) || 0) / 2}px`;
+const px = (v?: number | string | null): string => `${(Number(v) || 0) / 2}px`;
 
 // 搜索热词轮换
 const hotIndex = ref(0);
-let hotTimer = null;
+let hotTimer: ReturnType<typeof setInterval> | null = null;
 const validHotWords = computed(() =>
-  (props.res?.hotWords || []).filter((w) => w && String(w).trim())
+  ((props.res?.hotWords ?? []) as string[]).filter((w) => w && String(w).trim())
 );
 const displayHotWord = computed(() => {
   if (validHotWords.value.length) {
@@ -168,7 +167,7 @@ const displayHotWord = computed(() => {
   return props.res?.placeWords || "搜索商品名称";
 });
 
-function stopHotTimer() {
+function stopHotTimer(): void {
   if (hotTimer) {
     clearInterval(hotTimer);
     hotTimer = null;
@@ -200,7 +199,7 @@ const displayTabs = computed(() => {
 const currentSlide = ref(0);
 const previewWidth = ref(375);
 const cardPreview = ref(null);
-let bannerTimer = null;
+let bannerTimer: ReturnType<typeof setInterval> | null = null;
 
 const bannerList = computed(() =>
   Array.isArray(props.res?.list) ? props.res.list : []
@@ -229,13 +228,14 @@ const trackOffset = computed(
     activeTrackIndex.value * previewWidth.value * 0.88
 );
 
-function measureCard() {
-  if (cardPreview.value) {
-    previewWidth.value = cardPreview.value.offsetWidth || 375;
+function measureCard(): void {
+  const el = cardPreview.value as HTMLElement | null;
+  if (el) {
+    previewWidth.value = el.offsetWidth || 375;
   }
 }
 
-function startBannerTimer() {
+function startBannerTimer(): void {
   stopBannerTimer();
   if (!cardMode.value || bannerList.value.length < 2) return;
   bannerTimer = setInterval(() => {
@@ -243,14 +243,14 @@ function startBannerTimer() {
   }, 4000);
 }
 
-function stopBannerTimer() {
+function stopBannerTimer(): void {
   if (bannerTimer) {
     clearInterval(bannerTimer);
     bannerTimer = null;
   }
 }
 
-function onSlideChange(idx) {
+function onSlideChange(idx: number): void {
   currentSlide.value = idx;
 }
 

@@ -14,28 +14,28 @@
       <input
         type="text"
         v-model="localMargin[0]"
-        @input="onMarginChange(0, $event.target.value)"
+        @input="onMarginChange(0, ($event.target as HTMLInputElement).value)"
         class="num-input pos-top"
         title="外边距-上"
       />
       <input
         type="text"
         v-model="localMargin[1]"
-        @input="onMarginChange(1, $event.target.value)"
+        @input="onMarginChange(1, ($event.target as HTMLInputElement).value)"
         class="num-input pos-right"
         title="外边距-右"
       />
       <input
         type="text"
         v-model="localMargin[2]"
-        @input="onMarginChange(2, $event.target.value)"
+        @input="onMarginChange(2, ($event.target as HTMLInputElement).value)"
         class="num-input pos-bottom"
         title="外边距-下"
       />
       <input
         type="text"
         v-model="localMargin[3]"
-        @input="onMarginChange(3, $event.target.value)"
+        @input="onMarginChange(3, ($event.target as HTMLInputElement).value)"
         class="num-input pos-left"
         title="外边距-左"
       />
@@ -54,28 +54,28 @@
         <input
           type="text"
           v-model="localPadding[0]"
-          @input="onPaddingChange(0, $event.target.value)"
+          @input="onPaddingChange(0, ($event.target as HTMLInputElement).value)"
           class="num-input pos-top"
           title="内边距-上"
         />
         <input
           type="text"
           v-model="localPadding[1]"
-          @input="onPaddingChange(1, $event.target.value)"
+          @input="onPaddingChange(1, ($event.target as HTMLInputElement).value)"
           class="num-input pos-right"
           title="内边距-右"
         />
         <input
           type="text"
           v-model="localPadding[2]"
-          @input="onPaddingChange(2, $event.target.value)"
+          @input="onPaddingChange(2, ($event.target as HTMLInputElement).value)"
           class="num-input pos-bottom"
           title="内边距-下"
         />
         <input
           type="text"
           v-model="localPadding[3]"
-          @input="onPaddingChange(3, $event.target.value)"
+          @input="onPaddingChange(3, ($event.target as HTMLInputElement).value)"
           class="num-input pos-left"
           title="内边距-左"
         />
@@ -103,7 +103,7 @@
             <input
               type="text"
               v-model="localRadius[0]"
-              @input="onRadiusChange(0, $event.target.value)"
+              @input="onRadiusChange(0, ($event.target as HTMLInputElement).value)"
               class="num-input"
             />
           </div>
@@ -112,7 +112,7 @@
             <input
               type="text"
               v-model="localRadius[3]"
-              @input="onRadiusChange(3, $event.target.value)"
+              @input="onRadiusChange(3, ($event.target as HTMLInputElement).value)"
               class="num-input"
             />
           </div>
@@ -130,7 +130,7 @@
             <input
               type="text"
               v-model="localRadius[1]"
-              @input="onRadiusChange(1, $event.target.value)"
+              @input="onRadiusChange(1, ($event.target as HTMLInputElement).value)"
               class="num-input"
             />
           </div>
@@ -139,7 +139,7 @@
             <input
               type="text"
               v-model="localRadius[2]"
-              @input="onRadiusChange(2, $event.target.value)"
+              @input="onRadiusChange(2, ($event.target as HTMLInputElement).value)"
               class="num-input"
             />
           </div>
@@ -150,7 +150,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { ref, watch, computed } from 'vue';
 
 const props = defineProps({
@@ -240,12 +239,12 @@ watch(
   { deep: true }
 );
 
-function parseNum(val) {
-  const n = parseInt(val, 10);
+function parseNum(val?: string | number | null): number {
+  const n = parseInt(String(val ?? ""), 10);
   return isNaN(n) ? 0 : Math.max(0, n);
 }
 
-function onMarginChange(index, rawVal) {
+function onMarginChange(index: number, rawVal?: string | number): void {
   const num = parseNum(rawVal);
   if (marginLinked.value) {
     localMargin.value = [num, num, num, num];
@@ -256,7 +255,7 @@ function onMarginChange(index, rawVal) {
   emit('change', { type: 'margin', value: [...localMargin.value] });
 }
 
-function onPaddingChange(index, rawVal) {
+function onPaddingChange(index: number, rawVal?: string | number): void {
   const num = parseNum(rawVal);
   if (paddingLinked.value) {
     localPadding.value = [num, num, num, num];
@@ -267,7 +266,7 @@ function onPaddingChange(index, rawVal) {
   emit('change', { type: 'padding', value: [...localPadding.value] });
 }
 
-function onRadiusChange(index, rawVal) {
+function onRadiusChange(index: number, rawVal?: string | number): void {
   const num = parseNum(rawVal);
   if (radiusLinked.value) {
     localRadius.value = [num, num, num, num];
