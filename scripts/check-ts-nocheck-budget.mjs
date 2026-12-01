@@ -14,7 +14,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 
 /** 允许存在的 @ts-nocheck 上限（只减不增） */
-const BASELINE = 175
+const BASELINE = 174
 const ROOT = 'apps/seller/src'
 
 const files = []

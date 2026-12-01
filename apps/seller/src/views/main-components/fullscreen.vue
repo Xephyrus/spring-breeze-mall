@@ -10,7 +10,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { computed, onBeforeUnmount } from "vue";
 import { FullScreen, ScaleToOriginal } from "@element-plus/icons-vue";
 
@@ -59,7 +58,7 @@ function handleFullscreen() {
 function handleChange() {
   handleFullscreen();
 }
-function emitFullscreenState(isFullscreen) {
+function emitFullscreenState(isFullscreen: boolean): void {
   emit("update:modelValue", isFullscreen);
   emit("input", isFullscreen);
   emit("on-change", isFullscreen);
