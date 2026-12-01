@@ -52,7 +52,7 @@
 import { ref } from "vue";
 import { useTable } from "@/utils/use-table";
 import { getProcurementInboundPage } from "@/api/procurement";
-import { formatMoney } from "../constants";
+import { formatMoney } from "@/constants/procurement";
 import { customRouterPush } from "@/utils/filters";
 
 defineOptions({ name: "procurement-inbound-list" });

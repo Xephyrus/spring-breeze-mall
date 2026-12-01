@@ -5,8 +5,8 @@
  * 拖动过程中若与其它热区碰撞，则本次移动不生效。
  */
 import type { ObjectDirective } from "vue";
-import hotzone from "../utils/index";
-import type { HotzoneDirectiveContext } from "../types";
+import hotzone from "@/utils/hotzone-geometry";
+import type { HotzoneDirectiveContext } from "@/types/hotzone";
 
 const vHotzoneDrag: ObjectDirective<HTMLElement, unknown> = {
   mounted(el, binding) {

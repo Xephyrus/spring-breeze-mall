@@ -263,7 +263,7 @@
 <script setup>
 import { ref, watch } from "vue";
 import { Plus } from "@element-plus/icons-vue";
-import { ensureVideoItem } from "./video-style";
+import { ensureVideoItem } from "@/utils/decorate/video-style";
 
 defineOptions({ name: "VideoConfig" });
 

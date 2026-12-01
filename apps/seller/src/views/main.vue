@@ -1,5 +1,5 @@
 <style lang="scss">
-@import "./main.scss";
+@import "@/styles/layout.scss";
 </style>
 
 <template>

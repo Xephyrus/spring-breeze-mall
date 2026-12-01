@@ -5,8 +5,8 @@
  * 计算过程与新增热区一致：先用对应方向函数算增量，再做边界与重叠修正。
  */
 import type { ObjectDirective } from "vue";
-import hotzone, { type Rect } from "../utils/index";
-import type { HotzoneDirectiveContext } from "../types";
+import hotzone, { type Rect } from "@/utils/hotzone-geometry";
+import type { HotzoneDirectiveContext } from "@/types/hotzone";
 
 /** 控制点 → 计算函数（dealTL 等） */
 const POINTER_HANDLERS: Record<string, (item: Rect, moveX: number, moveY: number) => Partial<Rect>> = {

@@ -189,7 +189,7 @@ import ColorField from "../controls/ColorField.vue";
 import GradientField from "../controls/GradientField.vue";
 import SliderField from "../controls/SliderField.vue";
 import ossManage from "@/views/sys/oss-manage/oss-manage";
-import ways from "@/views/lili-dialog/wap.js";
+import ways from "@/constants/link-categories";
 
 const DEFAULTS = {
   swiperStyle: "full",
@@ -309,7 +309,7 @@ export default {
 
 <style scoped lang="scss">
 @import "@spring-breeze/shared/styles/decorate/field-common.scss";
-@import "../controls/panel-common.scss";
+@import "@/styles/decorate-panel.scss";
 .panel-carousel {
   background: #f5f7fa;
   margin: 0 -20px;

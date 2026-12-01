@@ -5,8 +5,8 @@
  * 松开鼠标时按「是否超过最小尺寸」决定新增还是丢弃。
  */
 import type { ObjectDirective } from "vue";
-import hotzone from "../utils/index";
-import type { HotzoneDirectiveContext } from "../types";
+import hotzone from "@/utils/hotzone-geometry";
+import type { HotzoneDirectiveContext } from "@/types/hotzone";
 
 const vHotzoneAdd: ObjectDirective<HTMLElement, unknown> = {
   mounted(el, binding) {

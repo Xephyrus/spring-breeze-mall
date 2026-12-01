@@ -1,5 +1,5 @@
 <style lang="scss">
-@import "./ossManage.scss";
+@import "./oss-manage.scss";
 </style>
 <template>
   <div class="search oss-manage" :class="{ 'oss-manage-picker': isComponent }">

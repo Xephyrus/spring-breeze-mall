@@ -34,7 +34,7 @@
 
 <script setup>
 import { computed } from "vue";
-import { cubeWrapperStyle, cubeImgStyle, cubeGapStyle } from "./cubeStyle";
+import { cubeWrapperStyle, cubeImgStyle, cubeGapStyle } from "@/utils/decorate/cube-style";
 
 defineOptions({ title: "文字图片模板" });
 const props = defineProps(["res"]);

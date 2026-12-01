@@ -9,7 +9,7 @@
  */
 import * as API_Other from "@/api/other";
 import type { ResultMessage } from "@spring-breeze/shared";
-import type { WapModelItem } from "../types";
+import type { WapModelItem } from "@/types/decorate";
 
 // 获取楼层装修信息
 export function initData(id: string): void {

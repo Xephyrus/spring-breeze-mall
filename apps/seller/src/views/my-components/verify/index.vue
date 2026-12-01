@@ -40,7 +40,7 @@
 <script setup>
 import { ref, watch } from "vue";
 import { Refresh, DArrowRight } from "@element-plus/icons-vue";
-import { getVerifyImg, postVerifyImg } from "./verify.js";
+import { getVerifyImg, postVerifyImg } from "@/api/verify";
 import { Message } from "@/utils/message";
 
 const props = defineProps({

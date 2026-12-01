@@ -198,7 +198,7 @@ onBeforeUnmount(() => {
 </script>
 
 <style lang="scss">
-@import "@/views/main.scss";
+@import "@/styles/layout.scss";
 .contextmenu {
   position: absolute;
   margin: 0;

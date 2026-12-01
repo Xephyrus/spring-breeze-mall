@@ -18,8 +18,8 @@ import {
   ref,
   watch,
 } from "vue";
-import { initEditor } from "@/views/lili-components/editor/config";
-import { loadTinymce } from "@/views/lili-components/editor/load-tinymce";
+import { initEditor } from "@/constants/editor/config";
+import { loadTinymce } from "@/utils/editor/load-tinymce";
 
 import uploadImage from "@/views/lili-components/editor/upload-image.vue";
 

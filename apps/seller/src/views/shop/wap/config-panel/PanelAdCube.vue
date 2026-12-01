@@ -102,8 +102,8 @@
 
 <script>
 import ossManage from "@/views/sys/oss-manage/oss-manage";
-import ways from "@/views/lili-dialog/wap.js";
-import { modelData } from "../config";
+import ways from "@/constants/link-categories";
+import { modelData } from "@/constants/decorate-wap";
 // import ColorField from "../controls/ColorField.vue";
 import GradientField from "../controls/GradientField.vue";
 import SliderField from "../controls/SliderField.vue";
@@ -196,7 +196,7 @@ export default {
 </script>
 
 <style scoped lang="scss">
-@import "../controls/panel-common.scss";
+@import "@/styles/decorate-panel.scss";
 .panel-ad-cube {
   background: #f5f7fa;
   margin: 0 -20px;

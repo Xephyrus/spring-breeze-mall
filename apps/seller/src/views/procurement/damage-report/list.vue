@@ -104,7 +104,7 @@ import {
   damageStatusText,
   damageStatusTag,
   formatMoney,
-} from "../constants";
+} from "@/constants/procurement";
 import { Message, Modal } from "@/utils/message";
 import { customRouterPush } from "@/utils/filters";
 

@@ -57,7 +57,7 @@ export default {
 </script>
 
 <style scoped lang="scss">
-@import "../controls/panel-common.scss";
+@import "@/styles/decorate-panel.scss";
 
 .panel-blank {
   background: #f5f7fa;

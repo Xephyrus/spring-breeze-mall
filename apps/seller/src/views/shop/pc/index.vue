@@ -500,11 +500,11 @@ import {
 
   createComponent
 
-} from './config.js';
+} from '@/constants/decorate-pc';
 
 import ConfigPanel from './config-panel/index.vue';
 
-import { resolveCanvasTemplate } from './template/index.js';
+import { resolveCanvasTemplate } from './template/index';
 
 const route = useRoute();
 

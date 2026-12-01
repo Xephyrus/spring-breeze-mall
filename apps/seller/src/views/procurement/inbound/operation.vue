@@ -111,7 +111,7 @@ import {
   getProcurementInboundDetail,
   getProcurementInboundItems,
 } from "@/api/procurement";
-import { procurementStatusText, formatMoney } from "../constants";
+import { procurementStatusText, formatMoney } from "@/constants/procurement";
 import { Message } from "@/utils/message";
 import { customRouterPush } from "@/utils/filters";
 

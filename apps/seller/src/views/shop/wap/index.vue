@@ -125,7 +125,7 @@ import {
 } from "@element-plus/icons-vue";
 import templates from "./template/index";
 import Draggable from "vuedraggable";
-import { modelData } from "./config";
+import { modelData } from "@/constants/decorate-wap";
 import decorate from "./decorate";
 import PanelPageSetting from "./config-panel/PanelPageSetting.vue";
 import * as API_Other from "@/api/other";

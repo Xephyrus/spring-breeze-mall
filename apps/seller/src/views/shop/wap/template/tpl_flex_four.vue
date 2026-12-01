@@ -10,7 +10,7 @@
 
 <script setup>
 import { computed } from "vue";
-import { cubeWrapperStyle, cubeImgStyle, cubeGapStyle } from "./cubeStyle";
+import { cubeWrapperStyle, cubeImgStyle, cubeGapStyle } from "@/utils/decorate/cube-style";
 
 defineOptions({ title: "四列单行图片模块" });
 const props = defineProps(["res"]);

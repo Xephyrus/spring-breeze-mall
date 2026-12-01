@@ -14,7 +14,7 @@ import type {
   ComponentGroup,
   ComponentInstance,
   RowStyle,
-} from "../types";
+} from "@/types/decorate";
 
 const ALL_COMPONENT_GROUPS: ComponentGroup[] = [
 

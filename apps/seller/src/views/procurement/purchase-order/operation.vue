@@ -141,7 +141,7 @@ import {
   procurementStatusText,
   procurementStatusTag,
   formatMoney,
-} from "../constants";
+} from "@/constants/procurement";
 import { Message } from "@/utils/message";
 import { customRouterPush } from "@/utils/filters";
 

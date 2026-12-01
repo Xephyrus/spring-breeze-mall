@@ -176,7 +176,7 @@ export default {
 </script>
 
 <style scoped lang="scss">
-@import "../controls/panel-common.scss";
+@import "@/styles/decorate-panel.scss";
 .panel-flex-one {
   background: #f5f7fa;
   margin: 0 -20px;

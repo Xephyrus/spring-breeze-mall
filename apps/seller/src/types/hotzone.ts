@@ -1,7 +1,7 @@
 /**
  * 热区编辑器的共享类型（指令与组件之间通过 `binding.instance` 传递上下文）。
  */
-import type { ZonePercent } from "./utils/index";
+import type { ZonePercent } from "@/utils/hotzone-geometry";
 
 /** 热区设置（百分比坐标 + 宽高） */
 export interface HotzoneSetting extends ZonePercent {

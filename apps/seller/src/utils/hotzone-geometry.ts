@@ -249,7 +249,7 @@ export function dealBR(itemInfo: Rect, moveX: number, moveY: number, minLimit = 
   return styleInfo;
 }
 
-/** 默认导出保留原调用方式（`import _ from "../utils"`） */
+/** 默认导出保留原调用方式（`import _ from "@/views/shop/hotzone/utils"`） */
 const hotzoneUtils = {
   MIN_LIMIT,
   DECIMAL_PLACES,

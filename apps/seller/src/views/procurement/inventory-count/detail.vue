@@ -76,7 +76,7 @@ import {
   getInventoryCountItemsPage,
   exportInventoryCountItems,
 } from "@/api/procurement";
-import { MARKET_ENABLE } from "../constants";
+import { MARKET_ENABLE } from "@/constants/procurement";
 import { downloadBlob } from "@/utils/download-blob";
 import { customRouterPush } from "@/utils/filters";
 

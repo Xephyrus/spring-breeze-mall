@@ -17,7 +17,7 @@
 
 <script setup>
 import { computed } from "vue";
-import { cubeWrapperStyle, cubeImgStyle, cubeGapStyle } from "./cubeStyle";
+import { cubeWrapperStyle, cubeImgStyle, cubeGapStyle } from "@/utils/decorate/cube-style";
 
 defineOptions({ title: "左二右一" });
 const props = defineProps(["res"]);

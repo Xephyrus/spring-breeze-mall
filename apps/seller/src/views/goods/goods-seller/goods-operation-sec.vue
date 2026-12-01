@@ -2510,7 +2510,7 @@ onBeforeUnmount(() => {
   margin-top: 4px;
   white-space: nowrap;
 }
-@import "./addGoods.scss";
+@import "./add-goods.scss";
 
 .goods-publish-page {
   .base-info-item {

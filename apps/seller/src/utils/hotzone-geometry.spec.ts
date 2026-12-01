@@ -7,7 +7,7 @@ import {
   getOffset,
   handleEgdeCollisions,
   type Rect,
-} from "./index";
+} from "@/utils/hotzone-geometry";
 
 /**
  * 热区编辑器的几何工具测试。

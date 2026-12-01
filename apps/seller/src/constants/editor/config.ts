@@ -1,5 +1,5 @@
-import plugins from "./plugins";
-import toolbar from "./toolbar";
+import plugins from "@/constants/editor/plugins";
+import toolbar from "@/constants/editor/toolbar";
 
 /** TinyMCE 初始化配置（只覆盖本项目用到的字段） */
 export interface TinymceInitOptions {

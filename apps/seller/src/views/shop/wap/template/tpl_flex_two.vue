@@ -12,7 +12,7 @@
 </template>
 <script setup>
 import { computed } from "vue";
-import { cubeWrapperStyle, cubeImgStyle, cubeGapStyle } from "./cubeStyle";
+import { cubeWrapperStyle, cubeImgStyle, cubeGapStyle } from "@/utils/decorate/cube-style";
 
 defineOptions({ title: "两张横图" });
 const props = defineProps(["res"]);

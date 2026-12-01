@@ -22,7 +22,7 @@
 </template>
 <script setup>
 import { nextTick, onMounted, ref, watch } from "vue";
-import wapList from "./wap.js";
+import wapList from "@/constants/link-categories";
 import templateWay from "./template/index";
 
 const emit = defineEmits(["selectedLink"]);

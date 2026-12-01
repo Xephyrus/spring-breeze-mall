@@ -229,7 +229,7 @@ import RowConfigPanel from './RowConfigPanel.vue';
 
 import ComponentConfigPanel from './ComponentConfigPanel.vue';
 
-import { COMPONENT_DEFINITIONS } from '../config';
+import { COMPONENT_DEFINITIONS } from '@/constants/decorate-pc';
 
 
 

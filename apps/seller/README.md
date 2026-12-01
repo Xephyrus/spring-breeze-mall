@@ -20,6 +20,26 @@
   商家专属键以 `seller` 开头（历史键 `seller_expiration_time` / `sellersiteName` / `sellerlogoImg`
   由 `migrateLegacyStorageKeys()` 在启动时迁移）。
 
+## 目录约定
+
+`src/` 按「职责」分目录，`views/` 只放页面与页面级组件：
+
+| 目录 | 放什么 | 例子 |
+|---|---|---|
+| `api/` | 后端接口封装，泛型显式声明 | `api/goods.ts`、`api/verify.ts` |
+| `constants/` | 常量、枚举、下拉数据、装修 schema | `constants/decorate-wap.ts`、`constants/editor/config.ts` |
+| `utils/` | 无副作用的纯函数 | `utils/hotzone-geometry.ts`、`utils/decorate/cube-style.ts` |
+| `types/` | 跨模块类型 | `types/decorate.ts`、`types/vo/common.ts` |
+| `composables/` | 依赖 Vue 生命周期 / 有状态的复用逻辑 | `composables/use-site-settings.ts` |
+| `styles/` | 全局与跨页面样式 | `styles/layout.scss`、`styles/decorate-panel.scss` |
+| `views/` | 页面、页面级组件，以及**仅该页面使用**的资源 | 组件注册表 `views/shop/wap/template/index.ts`、指令 `views/shop/hotzone/directives/*.ts` |
+
+判断标准：
+
+- 被 **2 个以上页面**（或跨两个一级目录）引用 → 提到 `api` / `constants` / `utils` / `types` / `styles`；
+- 只服务于单个页面或单个子系统 → 留在 `views/` 就近维护（如热区指令、装修组件注册表）；
+- 文件名一律 kebab-case（含 `.scss`）；测试与被测文件同名同目录。
+
 ## 脚本
 
 ```powershell

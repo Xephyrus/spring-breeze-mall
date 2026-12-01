@@ -35,7 +35,7 @@ import {
   getVideoWrapperStyle,
   getVideoBoxStyle,
   getAspectPadding,
-} from "../video-style";
+} from "@/utils/decorate/video-style";
 
 const props = defineProps(["res"]);
 

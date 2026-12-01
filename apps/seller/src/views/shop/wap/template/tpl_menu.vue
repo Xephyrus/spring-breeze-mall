@@ -21,7 +21,7 @@
 </template>
 <script setup>
 import { computed } from "vue";
-import { cubeWrapperStyle, cubeImgStyle } from "./cubeStyle";
+import { cubeWrapperStyle, cubeImgStyle } from "@/utils/decorate/cube-style";
 
 const props = defineProps(["res"]);
 

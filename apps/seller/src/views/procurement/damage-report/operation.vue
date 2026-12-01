@@ -165,7 +165,7 @@ import {
   getStockReasonList,
   submitDamageReport,
 } from "@/api/procurement";
-import { damageStatusText, damageStatusTag, formatMoney } from "../constants";
+import { damageStatusText, damageStatusTag, formatMoney } from "@/constants/procurement";
 import { Message } from "@/utils/message";
 import { customRouterPush } from "@/utils/filters";
 
