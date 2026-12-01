@@ -18,8 +18,7 @@
           <img
             class="item-img"
             src="https://picsum.photos/id/268/200/200"
-            alt
-          />
+            alt="" />
         </div>
         <div class="item-price">
           <span>20积分</span>
@@ -33,7 +32,7 @@
     <div v-else-if="layoutStyle === '1'" class="ig-grid2" :style="gapStyle">
       <div class="ig-g2-item" v-for="(g, i) in displayData" :key="i">
         <div class="ig-g2-img-box" :style="imgRadiusStyle">
-          <img class="ig-img" :src="g.thumbnail ? g.thumbnail : g.goodsImage" alt />
+          <img class="ig-img" :src="g.thumbnail ? g.thumbnail : g.goodsImage" alt="" />
         </div>
         <div class="ig-g2-name" :style="nameStyle">{{ g.goodsName ? g.goodsName : g.name }}</div>
         <div class="ig-price-row">
@@ -48,7 +47,7 @@
     <div v-else-if="layoutStyle === '2'" class="ig-grid3" :style="gapStyle">
       <div class="ig-g3-item" v-for="(g, i) in displayData" :key="i">
         <div class="ig-g3-img-box" :style="imgRadiusStyle">
-          <img class="ig-img" :src="g.thumbnail ? g.thumbnail : g.goodsImage" alt />
+          <img class="ig-img" :src="g.thumbnail ? g.thumbnail : g.goodsImage" alt="" />
         </div>
         <div class="ig-price ig-price-sm" :style="pointStyle">
           <span class="ig-coin ig-coin-sm">¥</span>{{ g.points != null ? g.points : 0 }}积分
@@ -60,7 +59,7 @@
     <div v-else class="ig-grid3" :style="gapStyle">
       <div class="ig-g3-item" v-for="(g, i) in displayData" :key="i">
         <div class="ig-g3-img-box" :style="imgRadiusStyle">
-          <img class="ig-img" :src="g.thumbnail ? g.thumbnail : g.goodsImage" alt />
+          <img class="ig-img" :src="g.thumbnail ? g.thumbnail : g.goodsImage" alt="" />
         </div>
         <div class="ig-price ig-price-sm" :style="pointStyle">
           <span class="ig-coin ig-coin-sm">¥</span>{{ g.points != null ? g.points : 0 }}积分
@@ -70,7 +69,6 @@
   </div>
 </template>
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { computed } from "vue";
 const INTEGRAL_DEMO = [
   {
@@ -144,7 +142,7 @@ const displayData = computed(() => {
 
 // 面板保存过样式字段才启用新样式，老数据保持原样
 const styled = computed(() => props.res && props.res.paddingTop !== undefined);
-const px = (v) => `${(Number(v) || 0) / 2}px`;
+const px = (v?: number | string | null): string => `${(Number(v) || 0) / 2}px`;
 
 const wrapperStyle = computed(() => {
   const res = props.res || {};

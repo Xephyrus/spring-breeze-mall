@@ -21,8 +21,11 @@
           >
             <template #item="{ element: model }">
               <li class="model-item">
-                <el-icon v-if="model.icon && iconMap[model.icon]" :size="22">
-                  <component :is="iconMap[model.icon]" />
+                <el-icon
+                  v-if="model.icon && iconMap[model.icon as keyof typeof iconMap]"
+                  :size="22"
+                >
+                  <component :is="iconMap[model.icon as keyof typeof iconMap]" />
                 </el-icon>
                 <span>{{ model.name }}</span>
               </li>
@@ -99,7 +102,6 @@
   </div>
 </template>
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { Modal } from "@/utils/message";
 import { ref, watch, nextTick, onMounted, computed } from "vue";
 import { useRoute, useRouter } from "vue-router";
@@ -127,7 +129,7 @@ import {
 import templates from "./template/index";
 import Draggable from "vuedraggable";
 import { modelData } from "@/constants/decorate-wap";
-import decorate from "./decorate";
+import decorate from "./decorate.vue";
 import PanelPageSetting from "./config-panel/panel-page-setting.vue";
 import * as API_Other from "@/api/other";
 import { getStore } from "@spring-breeze/shared";
@@ -135,6 +137,11 @@ import { useAppStore } from "@/stores/app";
 
 const route = useRoute();
 const router = useRouter();
+
+/** 路由 query 统一成字符串 */
+function queryValue(raw: unknown): string {
+  return Array.isArray(raw) ? String(raw[0] ?? "") : String(raw ?? "");
+}
 const appStore = useAppStore();
 
 // script setup 下 :is 无法按字符串解析局部导入，用映射表渲染组件图标
@@ -154,9 +161,32 @@ const iconMap = {
   EditPen,
 };
 
+/** 画布楼层项 */
+interface DecorateItem {
+  key?: string | number;
+  model?: string;
+  type?: string;
+  name?: string;
+  [key: string]: unknown;
+}
+
+/** 页面内容数据 */
+interface PageContentData {
+  name: string;
+  title: string;
+  bgType: string;
+  bgColor: string;
+  bgImage: string;
+  bgFill: string;
+  topColor: string;
+  titleColor: string;
+  list: DecorateItem[];
+  [key: string]: unknown;
+}
+
 const selected = ref(0); // 已选下标
 // 页面设置默认值（老数据没有这些字段，加载时合并）
-const PAGE_SETTING_DEFAULTS = {
+const PAGE_SETTING_DEFAULTS: Omit<PageContentData, "list"> = {
   name: "",
   title: "",
   bgType: "color", // color | image
@@ -166,25 +196,21 @@ const PAGE_SETTING_DEFAULTS = {
   topColor: "#ffffff",
   titleColor: "black", // black | white
 };
-function mergePageData(data) {
-  const source = data && typeof data === "object" ? data : {};
+function mergePageData(data?: Record<string, unknown> | null): PageContentData {
+  const source = (data && typeof data === "object" ? data : {}) as Record<string, unknown>;
   return {
     ...PAGE_SETTING_DEFAULTS,
     ...source,
-    list: Array.isArray(source.list) ? source.list : [],
-  };
+    list: Array.isArray(source.list) ? (source.list as DecorateItem[]) : [],
+  } as PageContentData;
 }
-const contentData = ref({
-  // 总数据
-  ...PAGE_SETTING_DEFAULTS,
-  list: [],
-});
-const decorateData = ref(""); // 装修数据
+const contentData = ref<PageContentData>(mergePageData());
+const decorateData = ref<DecorateItem | string>(""); // 装修数据
 
 watch(
   contentData,
   (val) => {
-    appStore.styleStore = val;
+    appStore.styleStore = val as never;
   },
   { deep: true, immediate: true }
 );
@@ -194,7 +220,9 @@ const canvasStyle = computed(() => {
   const d = contentData.value;
   if (d.bgType === "image" && d.bgImage) {
     const size =
-      { stretch: "100% 100%", contain: "contain", cover: "cover" }[d.bgFill] ||
+      ({ stretch: "100% 100%", contain: "contain", cover: "cover" } as Record<string, string>)[
+        d.bgFill
+      ] ||
       "100% 100%";
     return {
       backgroundImage: `url(${d.bgImage})`,
@@ -236,13 +264,15 @@ onMounted(() => {
   init();
 });
 
-function getModelKey(model) {
-  return model.type || model.name;
+function getModelKey(model: Record<string, unknown>): string {
+  return String(model.type ?? model.name ?? "");
 }
-function getContentItemKey(element) {
-  return element.key || element.model || element.type;
+
+function getContentItemKey(element: DecorateItem): string {
+  return String(element.key ?? element.model ?? element.type ?? "");
 }
-function cloneModel(model) {
+
+function cloneModel(model: Record<string, unknown>): DecorateItem {
   const key = Date.now() + "_" + Math.ceil(Math.random() * 99999);
   // 图片魔方拖入画布时默认使用「左一右二」风格
   const source =
@@ -257,7 +287,7 @@ function cloneModel(model) {
   };
 }
 // 初始化数据
-function init() {
+function init(): void {
   // 先读缓存，如果缓存有值则询问是否使用缓存
   const cache = getStore("sellerMobilePageCache") || getStore("managerMobilePageCache");
   if (cache) {
@@ -281,59 +311,64 @@ function init() {
         pageClientType: "H5",
       }).then((res) => {
         const records = (res && res.result && res.result.records) || [];
-        const active = records.find((r) => r.pageShow === "OPEN" || r.pageShow === true) || records[0];
+        const active =
+          (records as Array<Record<string, unknown>>).find(
+            (r) => r.pageShow === "OPEN" || r.pageShow === true,
+          ) ?? (records as Array<Record<string, unknown>>)[0];
         if (!active || !active.id) return;
         router.replace({
           path: route.path,
           query: {
             ...route.query,
-            id: active.id,
-            name: active.name,
-            type: active.pageShow === "OPEN" || active.pageShow === true,
+            id: String(active.id ?? ""),
+            name: String(active.name ?? ""),
+            type: active.pageShow === "OPEN" || active.pageShow === true ? "1" : "0",
           },
         });
-        API_Other.getHomeData(active.id).then((detail) => {
-          const parsed = JSON.parse(detail.result.pageData);
+        API_Other.getHomeData(String(active.id)).then((detail) => {
+          const detailData = (detail.result ?? {}) as unknown as { pageData?: string };
+          const parsed = JSON.parse(String(detailData.pageData ?? "{}"));
           contentData.value = mergePageData(parsed);
           if (!contentData.value.name) {
-            contentData.value.name = active.name || "";
+            contentData.value.name = String(active.name ?? "");
           }
           const first = contentData.value.list[0];
-          if (first && templates[first.type]) {
+          if (first && first.type && (templates as Record<string, unknown>)[first.type]) {
             handleComponent(first, 0);
           }
         });
       });
-      return false;
+      return;
     }
     // 新建页面：模板名称取路由参数
     if (!contentData.value.name) {
-      contentData.value.name = route.query.name || "店铺首页模板";
+      contentData.value.name = queryValue(route.query.name) || "店铺首页模板";
     }
-    return false;
+    return;
   }
 
-  API_Other.getHomeData(route.query.id).then((res) => {
-    const parsed = JSON.parse(res.result.pageData);
+  API_Other.getHomeData(queryValue(route.query.id)).then((res) => {
+    const data = (res.result ?? {}) as unknown as { pageData?: string; name?: string };
+    const parsed = JSON.parse(String(data.pageData ?? "{}"));
     contentData.value = mergePageData(parsed);
     if (!contentData.value.name) {
-      contentData.value.name = route.query.name || res.result.name || "";
+      contentData.value.name = queryValue(route.query.name) || String(data.name ?? "");
     }
     const first = contentData.value.list[0];
-    if (first && templates[first.type]) {
+    if (first && first.type && (templates as Record<string, unknown>)[first.type]) {
       handleComponent(first, 0);
     }
   });
 }
 
 // 中间组件拖动，右侧数据绑定不变
-function handleContentlEnd(evt) {
+function handleContentlEnd(evt: { newIndex: number }): void {
   const { newIndex } = evt;
   handleComponent(contentData.value.list[newIndex], newIndex);
 }
 
 // 关闭楼层装修
-function closeComponent(index) {
+function closeComponent(index: number): void {
   nextTick(() => {
     decorateData.value = "";
 
@@ -353,17 +388,17 @@ function closeComponent(index) {
 }
 
 // 点击楼层装修
-function handleComponent(val, index) {
+function handleComponent(val: DecorateItem, index: number): void {
   selected.value = index;
   decorateData.value = val;
 }
 // 已下线的未知组件：点击占位条直接删除
-function handleUnknownComponent(element, index) {
+function handleUnknownComponent(element: DecorateItem, index: number): void {
   console.warn(`[page-decoration] 未知组件类型: ${element.type}`);
   closeComponent(index);
 }
 // 上移/下移楼层
-function moveComponent(index, dir) {
+function moveComponent(index: number, dir: number): void {
   const target = index + dir;
   if (target < 0 || target >= contentData.value.list.length) return;
   const list = contentData.value.list;
@@ -372,7 +407,7 @@ function moveComponent(index, dir) {
   handleComponent(contentData.value.list[target], target);
 }
 // 复制楼层
-function copyComponent(index) {
+function copyComponent(index: number): void {
   const cloned = JSON.parse(JSON.stringify(contentData.value.list[index]));
   const key = Date.now() + "_" + Math.ceil(Math.random() * 99999);
   cloned.key = key;
@@ -381,12 +416,12 @@ function copyComponent(index) {
   handleComponent(contentData.value.list[index + 1], index + 1);
 }
 // 隐藏/显示楼层（渲染端跳过 hidden 楼层）
-function toggleHide(index) {
+function toggleHide(index: number): void {
   const item = contentData.value.list[index];
   item.hidden = !item.hidden;
 }
 // 右侧栏回调（广告魔方风格切换等）
-function handleDrawer(val) {
+function handleDrawer(val: DecorateItem & { options?: Record<string, unknown>; type?: string }): void {
   let newIndex = selected.value;
   decorateData.value = "";
   contentData.value.list[newIndex] = {
@@ -403,8 +438,11 @@ function handleDrawer(val) {
 }
 
 // 封装拖拽参数
-function packageModel(val, newIndex) {
-  contentData.value.list[newIndex] = "";
+function packageModel(
+  val: DecorateItem & { options?: Record<string, unknown>; type?: string },
+  newIndex: number,
+): void {
+  contentData.value.list[newIndex] = {};
   val = JSON.parse(JSON.stringify(val));
   const key = val.key || Date.now() + "_" + Math.ceil(Math.random() * 99999);
   contentData.value.list[newIndex] = {
@@ -417,7 +455,7 @@ function packageModel(val, newIndex) {
   };
 }
 // 拖动
-function handleContentlAdd(evt) {
+function handleContentlAdd(evt: { newIndex: number }): void {
   const { newIndex } = evt;
   packageModel(contentData.value.list[newIndex], newIndex);
   handleComponent(contentData.value.list[newIndex], newIndex);

@@ -75,7 +75,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { ref, computed, onMounted } from 'vue';
 import { ArrowRight } from '@element-plus/icons-vue';
 import { getGoodsCategoryAll } from '@/api/goods';
@@ -134,9 +133,8 @@ const defaultCategories = [
   { id: '8', name: '家居家装' }
 ];
 
-const systemCategories = ref([]);
 const activeIndex = ref(-1);
-const activeCategory = ref(null);
+const activeCategory = ref<CategoryNode | null>(null);
 const panelVisible = ref(false);
 
 const isCustomSource = computed(() => {
@@ -163,55 +161,68 @@ const displayCategories = computed(() => {
     }));
   }
   if (systemCategories.value && systemCategories.value.length) {
-    return systemCategories.value;
+    return systemCategories.value as CategoryNode[];
   }
   return defaultCategories;
 });
 
-const activeChildren = computed(() => {
+/** 分类节点 */
+interface CategoryNode {
+  id?: string | number;
+  name?: string;
+  title?: string;
+  children?: CategoryNode[];
+  subCategories?: Array<{ id?: string | number; name?: string; items?: Array<string | { name?: string }> }>;
+  [key: string]: unknown;
+}
+
+const systemCategories = ref<CategoryNode[]>([]);
+
+const activeChildren = computed<CategoryNode[]>(() => {
   if (!activeCategory.value) return [];
-  if (Array.isArray(activeCategory.value.children) && activeCategory.value.children.length) {
-    return activeCategory.value.children;
+  const cat = activeCategory.value as CategoryNode;
+  if (Array.isArray(cat.children) && cat.children.length) {
+    return cat.children;
   }
-  if (Array.isArray(activeCategory.value.subCategories) && activeCategory.value.subCategories.length) {
-    return activeCategory.value.subCategories.map((s, idx) => ({
+  if (Array.isArray(cat.subCategories) && cat.subCategories.length) {
+    return cat.subCategories.map((s, idx) => ({
       id: s.id || `sub_${idx}`,
       name: s.name,
-      children: (s.items || []).map((it, iIdx) => ({
+      children: (s.items ?? []).map((it, iIdx) => ({
         id: `leaf_${idx}_${iIdx}`,
-        name: typeof it === 'string' ? it : it.name
-      }))
+        name: typeof it === "string" ? it : it.name,
+      })),
     }));
   }
   return [];
 });
 
-function handleMouseEnter(idx, cat) {
+function handleMouseEnter(idx: number, cat: CategoryNode): void {
   activeIndex.value = idx;
   activeCategory.value = cat;
-  if (cat.children && cat.children.length) {
+  if (cat.children?.length) {
     panelVisible.value = true;
-  } else if (cat.subCategories && cat.subCategories.length) {
+  } else if (cat.subCategories?.length) {
     panelVisible.value = true;
   } else {
     panelVisible.value = false;
   }
 }
 
-function handlePanelEnter() {
+function handlePanelEnter(): void {
   panelVisible.value = true;
 }
 
-function handleMouseLeave() {
+function handleMouseLeave(): void {
   panelVisible.value = false;
   activeIndex.value = -1;
   activeCategory.value = null;
 }
 
-function fetchCategories() {
-  getGoodsCategoryAll(0).then(res => {
+function fetchCategories(): void {
+  getGoodsCategoryAll().then((res) => {
     if (res.success && Array.isArray(res.result) && res.result.length) {
-      systemCategories.value = res.result;
+      systemCategories.value = res.result as unknown as CategoryNode[];
     }
   }).catch(() => {
     // 降级使用默认真实分类
