@@ -94,7 +94,7 @@
         <decorate
           @handleDrawer="handleDrawer"
           v-if="decorateData"
-          :res="decorateData"
+          :res="decorateData as never"
         ></decorate>
         <PanelPageSetting v-else :res="contentData" />
       </div>
@@ -205,7 +205,7 @@ function mergePageData(data?: Record<string, unknown> | null): PageContentData {
   } as PageContentData;
 }
 const contentData = ref<PageContentData>(mergePageData());
-const decorateData = ref<DecorateItem | string>(""); // 装修数据
+const decorateData = ref<DecorateItem>({}); // 装修数据
 
 watch(
   contentData,
@@ -244,7 +244,7 @@ const titleBarStyle = computed(() => {
 // 清空楼层选中，右侧回到页面设置面板
 function showPageSetting() {
   selected.value = -1;
-  decorateData.value = "";
+  decorateData.value = {};
 }
 
 // 组件面板三类分组（drawer 标记的是图片魔方的可选风格，不进左侧组件列表）
@@ -370,7 +370,7 @@ function handleContentlEnd(evt: { newIndex: number }): void {
 // 关闭楼层装修
 function closeComponent(index: number): void {
   nextTick(() => {
-    decorateData.value = "";
+    decorateData.value = {};
 
     // 如果当前楼层不为一
     if (contentData.value.list.length > 1) {
@@ -423,7 +423,7 @@ function toggleHide(index: number): void {
 // 右侧栏回调（广告魔方风格切换等）
 function handleDrawer(val: DecorateItem & { options?: Record<string, unknown>; type?: string }): void {
   let newIndex = selected.value;
-  decorateData.value = "";
+  decorateData.value = {};
   contentData.value.list[newIndex] = {
     ...val,
     options: {

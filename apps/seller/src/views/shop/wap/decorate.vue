@@ -71,7 +71,7 @@
             class="drawer-item"
             @click="clickDrawer(item, index)"
           >
-            <img src alt />
+            <img src="" alt="" />
             <span>{{ item.name }}</span>
           </div>
         </template>
@@ -94,7 +94,7 @@
             class="drawer-item"
             @click="clickDrawer(item, index)"
           >
-            <img src alt />
+            <img src="" alt="" />
             <span>{{ item.name }}</span>
           </div>
         </template>
@@ -136,7 +136,7 @@
             :key="title_index"
           >
             <div class="decorate-view">
-              <div class="decorate-view-title">标题{{ title_index + 1 }}</div>
+              <div class="decorate-view-title">标题{{ Number(title_index) + 1 }}</div>
               <div>
                 <el-input v-model="title_item.title" />
               </div>
@@ -150,7 +150,7 @@
             <div class="decorate-view">
               <div class="decorate-view-title">绑定</div>
               <div class="decorate-view-link">
-                <div v-if="res.options.list[0].listWay.length != 0">
+                <div v-if="(res.options.list[0].listWay ?? []).length != 0">
                   <!-- 绑定商品选择器回调已选择的商品 -->
 
                   <template
@@ -173,8 +173,8 @@
                       <el-button
                         @click="
                           slotGoods(
-                            res.options.list[0].listWay,
-                            title_item.___index,
+                            res.options.list[0].listWay ?? [],
+                            title_item.___index ?? 0,
                             bindGoods,
                             'up'
                           )
@@ -226,7 +226,7 @@
           <div class="decorate-view" v-if="!res.notImg">
             <div class="decorate-view-title">选择照片</div>
             <div>
-              <img class="show-image" :src="item.img" alt />
+              <img class="show-image" :src="item.img" alt="" />
 
               <div class="tips" v-if="!res.onlyImg">
                 建议尺寸
@@ -401,11 +401,11 @@
               <span>
                 {{
                   ways.find((e) => {
-                    return item.url.___type === e.name;
+                    return item.url?.___type === e.name;
                   })
                     ? ways.find((e) => {
-                        return item.url.___type === e.name;
-                      }).title
+                        return item.url?.___type === e.name;
+                      })?.title
                     : "发现"
                 }}
                 -
@@ -497,7 +497,7 @@
         res.direction != 'horizontal'
       "
       type="primary"
-      @click="addDecorate(res.type, res)"
+      @click="addDecorate(res.type ?? '', res)"
       plain
       >添加</el-button
     >
@@ -542,24 +542,106 @@
   </div>
 </template>
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { ref, watch, nextTick, computed } from "vue";
 import { CircleClose } from "@element-plus/icons-vue";
 import { Message } from "@/utils/message";
-import ossManage from "@/views/sys/oss-manage/oss-manage";
+import ossManage from "@/views/sys/oss-manage/oss-manage.vue";
 import { modelData } from "@/constants/decorate-wap";
 import hotzone from "@/views/shop/hotzone";
 import ways from "@/constants/link-categories";
-import categoryTemplate from "@/views/lili-dialog/template/category";
-import VideoConfig from "./video-config";
+import categoryTemplate from "@/views/lili-dialog/template/category.vue";
+import VideoConfig from "./video-config.vue";
 import panelMap from "./config-panel";
 import alignTextLeft from "@/assets/align-text-left.png";
 import alignTextCenter from "@/assets/align-text-center.png";
 // eslint-disable-next-line @typescript-eslint/no-unused-vars -- 模板里以 :src="alignTextRight" 使用（嵌套 template 中，eslint-plugin-vue 未识别）
 import alignTextRight from "@/assets/align-text-right.png";
 
-const props = defineProps(["res"]);
-const emit = defineEmits(["handleDrawer"]);
+/** 装修列表项 */
+/** 装修数据里被模板读取的链接对象（链接选择器回传） */
+interface DecorateLink {
+  ___type?: string;
+  ___promotion?: string;
+  pageType?: string;
+  name?: string;
+  goodsName?: string;
+  memberName?: string;
+  title?: string;
+  url?: string;
+  id?: string | number;
+  [key: string]: unknown;
+}
+
+/** 已绑定的分类 */
+interface BoundCategory {
+  id?: string | number;
+  name?: string;
+  categoryIdWay?: string | number;
+}
+
+/**
+ * 装修列表项：字段由用户在画布上自由组合，这里只声明模板实际读取的那些，
+ * 其余保留索引签名。所有字段都是可选的，取值处按需兜底。
+ */
+interface DecorateItem {
+  img?: string;
+  url?: DecorateLink;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- 标题在画布上既可能是字符串（单标题）也可能是标题数组（多标题/公告），模板直接 v-model 绑定
+  title?: any;
+  desc?: string;
+  type?: string;
+  model?: string;
+  size?: string;
+  link?: string;
+  style?: Record<string, string>;
+  zoneInfo?: unknown[];
+  ___index?: number;
+  bindCategory?: BoundCategory;
+  options?: { list?: DecorateItem[]; [key: string]: unknown };
+  titleWay?: DecorateItem[];
+  listWay?: DecorateItem[];
+  drawer?: boolean;
+  drawerPromotions?: boolean;
+  name?: string;
+  bk_color?: string;
+  color?: string;
+  color1?: string;
+  title1?: string;
+  direction?: string;
+  textAlign?: string;
+  context?: string;
+  [key: string]: unknown;
+}
+
+/** 已选链接对象 */
+interface LinkPayload {
+  url?: unknown;
+  zoneInfo?: unknown[];
+  model?: string;
+  [key: string]: unknown;
+}
+
+/** liliDialog 组件实例 */
+interface LiliDialogInstance {
+  clearGoodsSelected: () => void;
+  goodsFlag?: boolean;
+  flag?: boolean;
+}
+
+/** 热区组件实例 */
+interface HotzoneInstance {
+  open: (val: DecorateItem) => void;
+}
+
+/** OSS 素材组件实例 */
+interface OssManageInstance {
+  selectImage?: boolean;
+  fileType?: string;
+  changeFileType?: () => void;
+}
+
+const props = defineProps<{ res: DecorateItem & { options: { list: DecorateItem[] } } }>();
+const emit = defineEmits<{ handleDrawer: [item: DecorateItem] }>();
 
 // alignTextLeft/alignTextCenter/alignTextRight、ways(选择链接的类型)、modelData(装修数据) 为 import 常量，模板中直接使用
 const picModelFlag = ref(false); //图片选择器
@@ -569,26 +651,27 @@ const textAlign = ref(
   props.res.options.list[0] ? props.res.options.list[0].textAlign : "center"
 ); //文字对齐方式
 const promotionsFlag = ref(false); //广告魔方开关
-const selectedGoods = ref(""); // 已选商品
-const selectedLinks = ref(""); // 已选链接
+const selectedGoods = ref<DecorateItem>({}); // 已选商品
+const selectedLinks = ref<LinkPayload>({}); // 已选链接
 const enableSelectCategory = ref(false); //商品是否绑定分类
-const pendingCategory = ref(null); // 选择分类弹窗草稿
+const pendingCategory = ref<DecorateItem[] | null>(null); // 选择分类弹窗草稿
 const goodsSelectedIndex = ref(0); //绑定商品分类的索引
 const pictureField = ref("img"); //图片选择器回写的字段
 
 // 新组件按 type 分发到独立配置面板；老组件走下方遗留分支
-const panelComponent = computed(
-  () => (props.res && panelMap[props.res.type]) || null
-);
+const panelComponent = computed(() => {
+  const type = props.res?.type;
+  return type ? (panelMap as Record<string, unknown>)[type] || null : null;
+});
 // 面板声明 hideDecorateTitle 时，标题行由面板自己渲染
-const hidePanelTitle = computed(
-  () => !!(panelComponent.value && panelComponent.value.hideDecorateTitle)
-);
-
+const hidePanelTitle = computed(() => {
+  const panel = panelComponent.value as { hideDecorateTitle?: boolean } | null;
+  return Boolean(panel?.hideDecorateTitle);
+});
 // hotzoneRef/ossManageRef：模板 ref 与组件 import 同名，改名避免互相覆盖
-const liliDialogRef = ref(null);
-const hotzoneRef = ref(null);
-const ossManageRef = ref(null);
+const liliDialogRef = ref<LiliDialogInstance | null>(null);
+const hotzoneRef = ref<HotzoneInstance | null>(null);
+const ossManageRef = ref<OssManageInstance | null>(null);
 
 watch(
   () => props.res,
@@ -597,43 +680,48 @@ watch(
 );
 
 // 选择分类（弹窗内暂存，确定后写回）
-function onCategorySelected(val) {
+function onCategorySelected(val: DecorateItem[]): void {
   pendingCategory.value = val;
 }
-function handleCancelCategoryModal() {
+function handleCancelCategoryModal(): void {
   pendingCategory.value = null;
   enableSelectCategory.value = false;
 }
-function handleConfirmCategoryModal() {
+function handleConfirmCategoryModal(): void {
   if (pendingCategory.value?.length) {
     confirmCategory(pendingCategory.value);
   }
   pendingCategory.value = null;
   enableSelectCategory.value = false;
 }
-function confirmCategory(val) {
-  let data = {
-    ...props.res.options.list[0].titleWay[goodsSelectedIndex.value],
+function confirmCategory(val: DecorateItem[]): void {
+  const first = props.res.options.list[0];
+  let data: DecorateItem = {
+    ...(first.titleWay?.[goodsSelectedIndex.value] ?? {}),
   };
-  let callback = {
-    id: val[0].id,
-    name: val[0].name,
-    categoryIdWay: val[0].id,
+  const callback: BoundCategory = {
+    id: val[0]?.id as string | number | undefined,
+    name: val[0]?.name as string | undefined,
+    categoryIdWay: val[0]?.id as string | number | undefined,
   };
   data = {
     ...data,
     bindCategory: callback,
   };
-  props.res.options.list[0].listWay = props.res.options.list[0].listWay.filter(
-    (item) => {
-      return item.___index !== goodsSelectedIndex.value;
-    }
+  first.listWay = (first.listWay ?? []).filter(
+    (item) => item.___index !== goodsSelectedIndex.value,
   );
-  props.res.options.list[0].titleWay[goodsSelectedIndex.value] = data;
+  if (!first.titleWay) first.titleWay = [];
+  first.titleWay[goodsSelectedIndex.value] = data;
 }
 // 商品排序
-function slotGoods(list, key, val) {
-  const newVal = [];
+function slotGoods(
+  list: DecorateItem[],
+  key: number,
+  val: DecorateItem,
+  _dir?: string,
+): void {
+  const newVal: DecorateItem[] = [];
   let newValIndex = 0;
   // 给当前点击的商品分组
   list.forEach((item, index) => {
@@ -652,61 +740,72 @@ function slotGoods(list, key, val) {
   if (list.length === newVal.length) {
     list = newVal;
   } else {
-    let newList;
-    newVal.forEach((item, index) => {
-      newList = list.filter((child) => {
-        return child.id !== item.id && child.___index !== key;
-      });
+    let newList: DecorateItem[] = [];
+    newVal.forEach((item) => {
+      newList = list.filter((child) => child.id !== item.id && child.___index !== key);
     });
     list = [...newList, ...newVal];
   }
 
-  props.res.options.list[0]["listWay"] = list;
+  props.res.options.list[0].listWay = list;
 }
 
 // 轮播图排序
-function slotBanner(val, key, index, down) {
+function slotBanner(
+  val: DecorateItem,
+  _key: DecorateItem,
+  index: number,
+  down: string,
+): void {
+  const list = (val.options?.list ?? []) as DecorateItem[];
   if (down === "down") {
-    downData(val.options.list, index);
+    downData(list, index);
   } else {
-    upData(val.options.list, index);
+    upData(list, index);
   }
 }
-function upData(arr, index) {
-  let newArr = [];
+function upData(arr: DecorateItem[], index: number): DecorateItem[] {
+  let newArr: DecorateItem[] = [];
   if (arr.length > 1 && index !== 0) {
     newArr = swapItems(arr, index, index - 1);
   }
   return newArr;
 }
-function swapItems(arr, index1, index2) {
+
+function swapItems(
+  arr: DecorateItem[],
+  index1: number,
+  index2: number,
+): DecorateItem[] {
   arr[index1] = arr.splice(index2, 1, arr[index1])[0];
   return arr;
 }
-function downData(arr, index) {
-  let newArr = [];
+
+function downData(arr: DecorateItem[], index: number): DecorateItem[] {
+  let newArr: DecorateItem[] = [];
   if (arr.length > 1 && index !== arr.length - 1) {
     newArr = swapItems(arr, index, index + 1);
   }
   return newArr;
 }
 // 改变横纵切换title内容
-function changeDirection(val, data) {
+function changeDirection(val: string, data: DecorateItem): void {
   if (val === "horizontal") {
-    const props = { ...data };
+    const snapshot = { ...data };
+    const titles = (snapshot.title ?? []) as unknown[];
     data.title = [];
-    data.title.push(props.title[0]);
+    (data.title as unknown[]).push(titles[0]);
   }
 }
 // 选择风格
-function selectStyle() {
+function selectStyle(): void {
   styleFlag.value = !styleFlag.value;
 }
-function selectPromotions() {
+function selectPromotions(): void {
   promotionsFlag.value = !promotionsFlag.value;
 }
 // 回调选择的链接
-function selectedLink(val) {
+function selectedLink(val: LinkPayload): void {
   selectedLinks.value.zoneInfo = [];
   delete val.selected;
   delete val.intro;
@@ -714,75 +813,79 @@ function selectedLink(val) {
   selectedLinks.value.url = val;
 }
 // 回调的商品信息
-function selectedGoodsData(val) {
-  if (!val) return false;
-  let data = val.map((item) => {
+function selectedGoodsData(val?: DecorateItem[] | null): void {
+  if (!val) return;
+  const data = val.map((item): DecorateItem => {
     delete item.selected;
     delete item.intro;
     delete item.mobileIntro;
     return {
-      img: item.thumbnail,
-      title: item.goodsName,
-      type: selectedGoods.value.title,
+      img: item.thumbnail as string | undefined,
+      title: item.goodsName as string | undefined,
+      type: selectedGoods.value.title as string | undefined,
       ___index: selectedGoods.value.___index,
       ...item,
     };
   });
-  props.res.options.list[0].listWay.push(...data);
+  const first = props.res.options.list[0];
+  if (!first.listWay) first.listWay = [];
+  first.listWay.push(...data);
   // 清除已经绑定的分类
-  props.res.options.list[0].titleWay[goodsSelectedIndex.value].bindCategory =
-    "";
+  const titleItem = first.titleWay?.[goodsSelectedIndex.value];
+  if (titleItem) titleItem.bindCategory = undefined;
   linkType.value = "";
 }
 // 绑定商品
-function bindGoodsId(val, index) {
+function bindGoodsId(val: DecorateItem, index: number): void {
   selectedGoods.value = val;
   goodsSelectedIndex.value = index;
   liliDialogFlag(true);
 }
 // 绑定分类
-function bindGoodsCategory(index, key) {
+function bindGoodsCategory(index: number, _key?: number): void {
   pendingCategory.value = null;
   enableSelectCategory.value = true;
   goodsSelectedIndex.value = index;
 }
 // 点击抽屉
-function clickDrawer(item, index) {
+function clickDrawer(item: DecorateItem, _index?: number): void {
   emit("handleDrawer", item);
   styleFlag.value = false;
   promotionsFlag.value = false;
 }
 // 打开图片选择器
-function liliDialogFlag(flag) {
-  liliDialogRef.value.clearGoodsSelected();
-  liliDialogRef.value.goodsFlag = flag;
-  liliDialogRef.value.flag = true;
+function liliDialogFlag(flag: boolean): void {
+  const dialog = liliDialogRef.value;
+  if (!dialog) return;
+  dialog.clearGoodsSelected();
+  dialog.goodsFlag = flag;
+  dialog.flag = true;
 }
 
-function changeTextAlign(val) {
+function changeTextAlign(val: string): void {
   props.res.options.list[0].textAlign = val;
   textAlign.value = val;
 }
 // 点击链接赋值一个唯一值，并将当前选择的模块赋值
-function clickLink(val, index, oval) {
+function clickLink(val: DecorateItem, _index?: number, _oval?: unknown): void {
   selectedLinks.value = val;
   if (val.model === "hotzone") {
     if (!val.zoneInfo) {
       val.zoneInfo = [];
     }
-    hotzoneRef.value.open(val);
+    hotzoneRef.value?.open(val);
   } else {
     liliDialogFlag(false);
   }
 }
-function changeZone(zoneInfo) {
+function changeZone(zoneInfo: unknown[]): void {
   selectedLinks.value.zoneInfo = zoneInfo;
 }
 //点击图片解析成base64
 //添加设置
-function addDecorate(type, data) {
+function addDecorate(type: string, data: DecorateItem): void {
   if (type === "notice") {
-    if (data.options.list[0].direction === "vertical") {
+    if (data.options?.list?.[0]?.direction === "vertical") {
       props.res.options.list[0].title.push({
         content: "",
       });
@@ -790,11 +893,11 @@ function addDecorate(type, data) {
       Message.error("仅纵向支持多添加");
     }
   } else {
-    let way = {
+    const way: DecorateItem = {
       img: "https://picsum.photos/id/264/200/200",
       title: "标题",
       link: "",
-      url: "",
+      url: { url: "" },
       size: props.res.options.list[0] ? props.res.options.list[0].size : "",
       model: "link",
     };
@@ -802,7 +905,7 @@ function addDecorate(type, data) {
   }
 }
 // 图片选择器回显
-function callbackSelected(val) {
+function callbackSelected(val?: { url?: string }): void {
   picModelFlag.value = false;
   if (!val?.url) return;
   if (pictureField.value === "bgImage") {
@@ -815,7 +918,7 @@ function callbackSelected(val) {
   selectedGoods.value[pictureField.value] = val.url;
 }
 // 点击选择图片
-function handleClickFile(item, index, field = "img") {
+function handleClickFile(item: DecorateItem, _index?: number, field = "img"): void {
   pictureField.value = field;
   selectedGoods.value = item;
   picModelFlag.value = true;
@@ -828,16 +931,16 @@ function handleClickFile(item, index, field = "img") {
     } else {
       oss.fileType = "pic";
     }
-    oss.changeFileType();
+    oss.changeFileType?.();
   });
 }
-function removeNotice(index) {
+function removeNotice(index: string | number): void {
   nextTick(() => {
-    props.res.options.list[0].title.splice(index, 1);
+    (props.res.options.list[0].title as unknown[]).splice(Number(index), 1);
   });
 }
 // 关闭
-function closeDecorate(index) {
+function closeDecorate(index: number): void {
   nextTick(() => {
     props.res.options.list.splice(index, 1);
   });
