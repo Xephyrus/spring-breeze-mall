@@ -86,7 +86,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { onMounted, ref } from "vue";
 import { useTable } from "@/utils/use-table";
 import * as API_Statistics from "@/api/statistics";
@@ -95,8 +94,12 @@ import { unitPrice } from "@/utils/filters";
 
 defineOptions({ name: "seller-store-performance-report" });
 
-const dateRange = ref([]);
-const defaultTime = ref([new Date(2000, 0, 1, 0, 0, 0), new Date(2000, 0, 1, 23, 59, 59)]);
+const dateRange = ref<string[]>([]);
+// el-date-picker 的 default-time 要求 [Date, Date] 元组
+const defaultTime = ref<[Date, Date]>([
+  new Date(2000, 0, 1, 0, 0, 0),
+  new Date(2000, 0, 1, 23, 59, 59),
+]);
 const { loading, data, total, searchForm: params, getDataList: loadData, handleSearch } = useTable(
   API_Statistics.getStorePerformanceReport,
   { pageSize: 20, immediate: false, beforeRequest: buildParams }
@@ -113,14 +116,14 @@ function initDefaultRange() {
   start.setDate(start.getDate() - 6);
   dateRange.value = [formatDate(start, true), formatDate(end, false)];
 }
-function formatDate(date, startOfDay) {
+function formatDate(date: Date, startOfDay: boolean): string {
   const y = date.getFullYear();
   const m = String(date.getMonth() + 1).padStart(2, "0");
   const d = String(date.getDate()).padStart(2, "0");
   return startOfDay ? `${y}-${m}-${d} 00:00:00` : `${y}-${m}-${d} 23:59:59`;
 }
-function buildParams(base = params) {
-  const p = { ...base };
+function buildParams(base: Record<string, unknown> = params): Record<string, unknown> {
+  const p: Record<string, unknown> = { ...base };
   if (dateRange.value && dateRange.value.length === 2) {
     p.startTime = dateRange.value[0];
     p.endTime = dateRange.value[1];
@@ -132,14 +135,14 @@ function handleExport() {
     downloadBlob(blob, "店铺业绩报表.xlsx");
   });
 }
-function formatMoney(val) {
+function formatMoney(val?: number | string | null): string {
   return unitPrice(val, "￥");
 }
-function formatPercent(val) {
+function formatPercent(val?: number | string | null): string {
   if (val == null || val === "") return "0%";
   return `${Number(val).toFixed(2)}%`;
 }
-function rateClass(rate) {
+function rateClass(rate?: string | null): string {
   if (!rate) return "";
   if (rate.startsWith("+")) return "trend-up";
   if (rate.startsWith("-") && rate !== "0%") return "trend-down";

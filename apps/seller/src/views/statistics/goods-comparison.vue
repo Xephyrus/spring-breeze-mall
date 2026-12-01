@@ -127,12 +127,13 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { onMounted, reactive, ref } from "vue";
 import * as API_Statistics from "@/api/statistics";
 import { getCategoryTree } from "@/api/goods";
 import { downloadBlob } from "@/utils/download-blob";
 import { unitPrice } from "@/utils/filters";
+import type { GoodsReportRow } from "@/types/report";
+import type { CategoryNode } from "@/types/vo/common";
 
 defineOptions({ name: "seller-goods-comparison-report" });
 
@@ -147,8 +148,12 @@ const CLIENT_TYPE_OPTIONS = [
 const loading = ref(false);
 const dateType = ref("DAY");
 const queryDate = ref("");
-const dateRange = ref([]);
-const defaultTime = ref([new Date(2000, 0, 1, 0, 0, 0), new Date(2000, 0, 1, 23, 59, 59)]);
+const dateRange = ref<string[]>([]);
+// el-date-picker 的 default-time 要求 [Date, Date] 元组
+const defaultTime = ref<[Date, Date]>([
+  new Date(2000, 0, 1, 0, 0, 0),
+  new Date(2000, 0, 1, 23, 59, 59),
+]);
 const params = reactive({
   pageNumber: 1,
   pageSize: 20,
@@ -157,10 +162,10 @@ const params = reactive({
   keyword: "",
   sortType: "PRICE",
 });
-const categoryList = ref([]);
+const categoryList = ref<CategoryNode[]>([]);
 const categoryProps = ref({ value: "id", label: "name", children: "children", checkStrictly: true, emitPath: false });
 const clientTypeOptions = ref(CLIENT_TYPE_OPTIONS);
-const data = ref([]);
+const data = ref<GoodsReportRow[]>([]);
 const total = ref(0);
 
 onMounted(() => {
@@ -177,7 +182,7 @@ function initDefaultRange() {
   start.setDate(start.getDate() - 6);
   dateRange.value = [formatDate(start, true), formatDate(end, false)];
 }
-function formatDay(date) {
+function formatDay(date: Date): string {
   const y = date.getFullYear();
   const m = String(date.getMonth() + 1).padStart(2, "0");
   const d = String(date.getDate()).padStart(2, "0");
@@ -195,14 +200,14 @@ function loadOptions() {
     })
     .catch(() => {});
 }
-function formatDate(date, startOfDay) {
+function formatDate(date: Date, startOfDay: boolean): string {
   const y = date.getFullYear();
   const m = String(date.getMonth() + 1).padStart(2, "0");
   const d = String(date.getDate()).padStart(2, "0");
   return startOfDay ? `${y}-${m}-${d} 00:00:00` : `${y}-${m}-${d} 23:59:59`;
 }
-function buildParams() {
-  const p = { ...params, reportDateType: dateType.value };
+function buildParams(): Record<string, unknown> {
+  const p: Record<string, unknown> = { ...params, reportDateType: dateType.value };
   if (dateType.value === "DAY") {
     if (queryDate.value) {
       p.queryDate = `${queryDate.value} 00:00:00`;
@@ -222,8 +227,9 @@ function loadData() {
   API_Statistics.getGoodsComparisonReport(buildParams()).then((res) => {
     loading.value = false;
     if (res.success) {
-      data.value = res.result.records || [];
-      total.value = res.result.total || 0;
+      const result = res.result as { records?: GoodsReportRow[]; total?: number } | undefined;
+      data.value = result?.records ?? [];
+      total.value = result?.total ?? 0;
     }
   });
 }
@@ -232,14 +238,14 @@ function handleExport() {
     downloadBlob(blob, "商品同比环比报表.xlsx");
   });
 }
-function formatMoney(val) {
+function formatMoney(val?: number | string | null): string {
   return unitPrice(val, "￥");
 }
-function formatPercent(val) {
+function formatPercent(val?: number | string | null): string {
   if (val == null || val === "") return "0%";
   return `${Number(val).toFixed(2)}%`;
 }
-function rateClass(rate) {
+function rateClass(rate?: string | null): string {
   if (!rate) return "";
   if (rate.startsWith("+")) return "trend-up";
   if (rate.startsWith("-") && rate !== "0%") return "trend-down";

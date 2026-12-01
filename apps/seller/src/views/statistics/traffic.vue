@@ -41,21 +41,22 @@
   </div>
 </template>
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { onMounted, ref, watch } from "vue";
-import affixTime from "@/views/lili-components/affix-time";
+import affixTime from "@/views/lili-components/affix-time.vue";
 import * as API_Member from "@/api/member";
+import type { Chart } from "@antv/g2";
+import type { ChartPoint, ReportQuery, TrafficRow } from "@/types/report";
 
 const uvs = ref(0);
 const pvs = ref(0);
-// G2 图表实例（原 data 中初始化为 ""）
-const orderChart = ref("");
+// G2 图表实例（首次拿到数据后才创建）
+const orderChart = ref<Chart | null>(null);
 const params = ref({
   searchType: "LAST_SEVEN",
   year: "",
   month: "",
 });
-const data = ref([]);
+const data = ref<TrafficRow[]>([]);
 
 watch(
   params,
@@ -68,8 +69,8 @@ watch(
 );
 
 function initChart() {
-  const uv = [];
-  const pv = [];
+  const uv: ChartPoint[] = [];
+  const pv: ChartPoint[] = [];
 
   data.value.forEach((item) => {
     uv.push({
@@ -88,26 +89,28 @@ function initChart() {
 
   const chartData = [...uv, ...pv];
 
-  orderChart.value.data(chartData);
-  orderChart.value.scale({
+  const chart = orderChart.value;
+  if (!chart) return;
+  chart.data(chartData);
+  chart.scale({
     activeQuantity: {
       range: [0, 1],
       nice: true,
     },
   });
-  orderChart.value.tooltip({
+  chart.tooltip({
     showCrosshairs: true,
     shared: true,
   });
 
-  orderChart.value
+  chart
     .line()
     .position("date*pv")
     .color("title")
     .label("pv")
     .shape("smooth");
 
-  orderChart.value
+  chart
     .point()
     .position("date*pv")
     .color("title")
@@ -117,23 +120,26 @@ function initChart() {
       stroke: "#fff",
       lineWidth: 1,
     });
-  orderChart.value.area().position("date*pv").color("title").shape("smooth");
+  chart.area().position("date*pv").color("title").shape("smooth");
 
-  orderChart.value.render();
+  chart.render();
 }
 
-function clickBreadcrumb(item) {
+function clickBreadcrumb(item: ReportQuery): void {
+  params.value = { ...params.value, ...item };
   params.value = JSON.parse(JSON.stringify(item));
 }
 
 function init() {
-  if (orderChart.value) orderChart.value.clear();
+  orderChart.value?.clear();
   API_Member.getStatisticsList(params.value).then(async (res) => {
-    if (res.result) {
-      data.value = res.result;
-      res.result.forEach((item) => {
-        uvs.value += item.uvNum;
-        pvs.value += item.pvNum;
+    const result = res.result as unknown;
+    if (Array.isArray(result)) {
+      const rows = result as TrafficRow[];
+      data.value = rows;
+      rows.forEach((item) => {
+        uvs.value += item.uvNum ?? 0;
+        pvs.value += item.pvNum ?? 0;
       });
 
       if (!orderChart.value) {
