@@ -8,17 +8,20 @@
  * group: 'base' | 'marketing' | 'tools'  组件面板分组（无 group 的条目不在面板显示，仅供抽屉使用）
  */
 import * as API_Other from "@/api/other";
+import type { ResultMessage } from "@spring-breeze/shared";
+import type { WapModelItem } from "../types";
 
 // 获取楼层装修信息
-export function initData(id) {
-  API_Other.getHomeData(id).then(res => {
+export function initData(id: string): void {
+  API_Other.getHomeData(id).then((res) => {
     homeData = res;
   });
 }
 
-export let homeData = {};
+/** 当前页面的装修详情（接口原样返回，含 result；未加载时为空对象） */
+export let homeData: ResultMessage<unknown> | Record<string, unknown> = {};
 
-export const modelData = [
+export const modelData: WapModelItem[] = [
   {
     "type": "flexOne",
     "name": "热区",

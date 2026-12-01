@@ -8,7 +8,15 @@
 
 
 
-const ALL_COMPONENT_GROUPS = [
+import type {
+  CanvasRow,
+  ComponentDefinition,
+  ComponentGroup,
+  ComponentInstance,
+  RowStyle,
+} from "../types";
+
+const ALL_COMPONENT_GROUPS: ComponentGroup[] = [
 
   {
 
@@ -86,7 +94,7 @@ const ALL_COMPONENT_GROUPS = [
 
 
 
-const ALL_COMPONENT_DEFINITIONS = [
+const ALL_COMPONENT_DEFINITIONS: ComponentDefinition[] = [
 
   // 1. 结构 (3个)
 
@@ -1004,10 +1012,17 @@ const ALL_COMPONENT_DEFINITIONS = [
   }
 ];
 
-export const COMPONENT_DEFINITIONS = ALL_COMPONENT_DEFINITIONS.filter(def => !["topBar","searchHeader","footerNav","userBenefits","couponList","articleContent"].includes(def.type));
-export const COMPONENT_GROUPS = ALL_COMPONENT_GROUPS.filter(group => COMPONENT_DEFINITIONS.some(def => def.group === group.key));
+export const COMPONENT_DEFINITIONS: ComponentDefinition[] = ALL_COMPONENT_DEFINITIONS.filter(
+  (def) =>
+    !["topBar", "searchHeader", "footerNav", "userBenefits", "couponList", "articleContent"].includes(
+      def.type,
+    ),
+);
+export const COMPONENT_GROUPS: ComponentGroup[] = ALL_COMPONENT_GROUPS.filter((group) =>
+  COMPONENT_DEFINITIONS.some((def) => def.group === group.key),
+);
 
-export const DEFAULT_ROW_STYLE = {
+export const DEFAULT_ROW_STYLE: RowStyle = {
   width: 1920,
   height: '',
   gap: 0,
@@ -1024,24 +1039,31 @@ export const DEFAULT_ROW_STYLE = {
 
  */
 
-export function createRow(component = null) {
+/** 组件实例（有 componentStyle）与组件定义（没有）的区分 */
+function isComponentInstance(
+  value: ComponentDefinition | ComponentInstance,
+): value is ComponentInstance {
+  return "componentStyle" in value;
+}
+
+export function createRow(component: ComponentDefinition | ComponentInstance | null = null): CanvasRow {
   const rowId = `row_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
-  const components = [];
-  let rowHeight = '';
+  const components: ComponentInstance[] = [];
+  let rowHeight: number | string = "";
 
   if (component) {
-    if (component.type && !component.componentStyle) {
+    if (isComponentInstance(component)) {
+      // 传入的是已有组件实例
+      components.push(component);
+      const def = COMPONENT_DEFINITIONS.find((d) => d.type === component.type);
+      if (def?.defaultRowHeight !== undefined && def?.defaultRowHeight !== null) {
+        rowHeight = def.defaultRowHeight;
+      }
+    } else {
       // 传入的是组件定义 def
       components.push(createComponent(component));
       if (component.defaultRowHeight !== undefined && component.defaultRowHeight !== null) {
         rowHeight = component.defaultRowHeight;
-      }
-    } else {
-      // 传入的是已有组件实例
-      components.push(component);
-      const def = COMPONENT_DEFINITIONS.find(d => d.type === component.type);
-      if (def?.defaultRowHeight !== undefined && def?.defaultRowHeight !== null) {
-        rowHeight = def.defaultRowHeight;
       }
     }
   }
@@ -1061,7 +1083,7 @@ export function createRow(component = null) {
 
  */
 
-export function createComponent(def) {
+export function createComponent(def: ComponentDefinition): ComponentInstance {
 
   const cmpId = `cmp_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
 

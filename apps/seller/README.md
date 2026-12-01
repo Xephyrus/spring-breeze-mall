@@ -37,12 +37,15 @@ pnpm --filter @spring-breeze/seller build
 | `src/constants/`（card-key / goods-type / appointment / system-form） | ✅ 已转 TS，补了 `as const` 枚举与入参类型；system-form 补 FormField / FormFieldOption 并覆盖两种历史命名 |
 | `src/views/lili-dialog/wap`、`template/index`、`hotzone/**`（含 3 个指令）、`procurement/constants`、`my-components/verify`、`lili-components/editor/*`、shop 的 template/config-panel 索引与样式模型 | ✅ 已转 TS |
 | 组件（`.vue`） | ✅ 全部 `lang="ts"` |
-| 剩余 `.js`（3 个：shop 的 pc / wap 装修配置、`utils/md5.js`） | ⏳ 装修配置是数据 schema（pc 35 KB / wap 15 KB），单独一批处理；`md5.js` 是第三方算法，按 manager 惯例保留 `.js` + `md5.d.ts` |
+| 全量 TS | ✅ `src/` 下只剩 `utils/md5.js`（第三方，配 `md5.d.ts`） |
+| 装修配置 `shop/pc/config.ts`、`shop/wap/config.ts` | ✅ 已转 TS：在 `shop/types.ts` 定义 ComponentGroup / ComponentDefinition / ComponentInstance / CanvasRow / RowStyle / WapModelItem，config 只做数据标注 |
 | `any` | ✅ 非测试代码 0 处（lint ratchet `--max-warnings 0`） |
 
+唯一保留的 `.js` 是 `utils/md5.js`（第三方 MD5 实现，按 manager 惯例保留 `.js` + `md5.d.ts`）；`public/tinymce` 等第三方静态资源不算源码。
+
 > 历史背景：曾有一次批量迁移（`.js → .ts` + PascalCase → kebab-case + Options API → `<script setup>`）
-> 在部分装修组件上被截断，导致 typecheck 4795 个错误。那批改动已完整保存到分支
-> `wip/seller-ts-migration`，`main` 上按「小步、可验证」的方式重新推进。
+> 在部分装修组件上被截断，导致 typecheck 4795 个错误。那批改动曾存到分支 `wip/seller-ts-migration`，
+> 现已删除；`main` 上按「小步、可验证」的方式重新推进并已完成。
 
 ## 与 manager 的差异
 

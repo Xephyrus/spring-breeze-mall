@@ -16,12 +16,11 @@ export const setHomeSetup = (params: Query) => {
 };
 
 /**
- * 获取页面信息
+ * 获取页面装修详情（id 拼在路径上，不是查询参数）
  *
  */
-export const getHomeData = (params: Query) => {
-
-  return getRequest(`/settings/pageData/${params}`);
+export const getHomeData = (id: string | number) => {
+  return getRequest(`/settings/pageData/${id}`);
 };
 
 
