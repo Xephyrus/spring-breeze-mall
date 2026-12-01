@@ -29,7 +29,8 @@
     </div>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
 import { onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 
@@ -39,8 +40,8 @@ const props = defineProps({
 
 const router = useRouter();
 
-const list = ref([]);
-const goodsList = ref([]);
+const list = ref<LooseValue[]>([]);
+const goodsList = ref<LooseValue[]>([]);
 const actStatus = ref(0);
 const actName = ref("限时秒杀");
 const currIndex = ref(0);

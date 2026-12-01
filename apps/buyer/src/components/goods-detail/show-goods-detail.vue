@@ -132,7 +132,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
 import { computed, onMounted, onBeforeUnmount, reactive, ref } from 'vue';
 import { Refresh } from '@element-plus/icons-vue';
 import { goodsComment, goodsCommentNum } from '@/api/member.js';
@@ -148,10 +149,10 @@ const props = defineProps({
   }
 });
 
-const tabNav = ref(null);
-const intro = ref(null);
-const comment = ref(null);
-const params = ref(null);
+const tabNav = ref<LooseValue>(null);
+const intro = ref<LooseValue>(null);
+const comment = ref<LooseValue>(null);
+const params = ref<LooseValue>(null);
 const sectionRefs = { intro, comment, params };
 
 const detailTabs = ref([
@@ -163,14 +164,14 @@ const activeDetailTab = ref('intro');
 const anchorStuck = ref(false);
 const lockScrollSpy = ref(false);
 let scrollTimer = null;
-const commentList = ref([]);
+const commentList = ref<LooseValue[]>([]);
 const commentParams = reactive({
   pageNumber: 1,
   pageSize: 10,
   grade: '',
   goodsId: ''
 });
-const commentTypeNum = ref({});
+const commentTypeNum = ref<Record<string, LooseValue>>({});
 const commentTotal = ref(0);
 
 const skuDetail = computed(() => {

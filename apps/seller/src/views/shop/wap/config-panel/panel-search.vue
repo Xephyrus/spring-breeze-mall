@@ -118,7 +118,7 @@
   </div>
 </template>
 
-<script>
+<script lang="ts">
 import ColorField from "../controls/color-field.vue";
 import GradientField from "../controls/gradient-field.vue";
 import SliderField from "../controls/slider-field.vue";

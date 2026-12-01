@@ -8,11 +8,11 @@
     </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { getIconUrl } from "@/assets/iconfont/iconMap";
-import storage from "@/plugins/storage.js";
+import storage from "@/plugins/storage";
 
 defineOptions({ name: "fixed-index" });
 
@@ -51,7 +51,7 @@ const iconList = ref([
   },
 ]);
 let isScrolling = false;
-let timeoutId = "";
+let timeoutId = 0;
 
 onMounted(() => {
   // 添加滚轮事件监听器

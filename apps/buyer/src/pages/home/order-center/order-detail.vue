@@ -467,7 +467,8 @@
 
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
 import { computed, onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { Message } from "@/utils/message";
@@ -502,19 +503,19 @@ defineOptions({ name: "order-detail" });
 const route = useRoute();
 const router = useRouter();
 
-const order = ref({}); // 订单详情数据
-const progressList = ref([]); // 订单流程
-const logistics = ref(""); // 物流数据
+const order = ref<LooseValue>({}); // 订单详情数据
+const progressList = ref<LooseValue[]>([]); // 订单流程
+const logistics = ref<LooseValue>({}); // 物流数据
 const cardKeyDialogVisible = ref(false);
-const cancelParams = reactive({
+const cancelParams = reactive<LooseValue>({
   // 取消售后参数
   orderSn: "",
   reason: "",
 });
 const cancelAvail = ref(false); // 取消订单modal控制
-const cancelReason = ref([]); // 取消订单原因
-const orderPackage = ref([]);
-const packageTraceList = ref([]);
+const cancelReason = ref<LooseValue[]>([]); // 取消订单原因
+const orderPackage = ref<LooseValue[]>([]);
+const packageTraceList = ref<LooseValue[]>([]);
 const logisticsModal = ref(false);
 
 /** 电子卡券订单：无物流/核验码，卡密数据来自 API-B-01 orderItems[].cardKeys */
@@ -664,7 +665,7 @@ function shopPage(id) {
 
 async function getDetail() {
   // 获取订单详情
-  orderDetail(route.query.sn).then(async (res) => {
+  orderDetail(String(route.query.sn ?? "") as any).then(async (res) => {
     if (res.success) {
       order.value = res.result;
       const receiptId =
@@ -704,7 +705,7 @@ function getOrderPackage(sn) {
 
 function traces() {
   // 物流信息
-  getTraces(route.query.sn).then((res) => {
+  getTraces(String(route.query.sn ?? "") as any).then((res) => {
     if (res.success) {
       logistics.value = res.result;
     }
@@ -786,7 +787,7 @@ function complain(sn, goodsIndex) {
 function handleCancelOrder(sn) {
   // 取消订单
   cancelParams.orderSn = sn;
-  afterSaleReason("CANCEL").then((res) => {
+  afterSaleReason('CANCEL' as any).then((res) => {
     if (res.success) {
       cancelReason.value = res.result;
       cancelAvail.value = true;

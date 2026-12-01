@@ -44,7 +44,8 @@
     <BaseFooter></BaseFooter>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
 import { onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { Modal } from "@/utils/message";
@@ -55,10 +56,10 @@ import { couponList, receiveCoupon } from "@/api/member.js";
 const route = useRoute();
 const router = useRouter();
 
-const list = ref([]); // 优惠券列表
+const list = ref<LooseValue[]>([]); // 优惠券列表
 const total = ref(0); // 优惠券总数
 const loading = ref(false);
-const params = reactive({
+const params = reactive<LooseValue>({
   // 请求参数
   getType: "FREE",
   pageNumber: 1,

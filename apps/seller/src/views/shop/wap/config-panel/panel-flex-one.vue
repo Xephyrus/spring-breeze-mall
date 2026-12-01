@@ -96,11 +96,12 @@
   </div>
 </template>
 
-<script>
+<script lang="ts">
+import type { LooseValue } from "@/types/loose";
 import ColorField from "../controls/color-field.vue";
 import SliderField from "../controls/slider-field.vue";
 import hotzone from "@/views/shop/hotzone";
-import ossManage from "@/views/sys/oss-manage/oss-manage";
+import ossManage from "@/views/sys/oss-manage/oss-manage.vue";
 import { ElMessage } from "element-plus";
 
 const DEFAULTS = {
@@ -148,7 +149,7 @@ export default {
     pickImage() {
       this.picModelFlag = true;
       this.$nextTick(() => {
-        const oss = this.$refs.ossManage;
+        const oss = (this.$refs as LooseValue).ossManage;
         if (!oss) return;
         oss.selectImage = true;
         oss.fileType = "pic";
@@ -166,7 +167,7 @@ export default {
         ElMessage.warning("请先选择照片");
         return;
       }
-      this.$refs.hotzone.open(this.item);
+      (this.$refs as LooseValue).hotzone.open(this.item);
     },
     changeZone(zoneInfo) {
       this.item.zoneInfo = zoneInfo;

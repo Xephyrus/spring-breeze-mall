@@ -26,7 +26,7 @@ export function filterList(params: Query = {}): Promise<BuyerResponse> {
 }
 
 // id获取商品详情
-export function goodsDetail(goodsId: Query): Promise<BuyerResponse> {
+export function goodsDetail(goodsId: string | number): Promise<BuyerResponse> {
   return request({
     url: `/buyer/goods/goods/get/${goodsId}`,
     method: Method.GET,
@@ -46,7 +46,7 @@ export function goodsSkuDetail(params: Query = {}): Promise<BuyerResponse> {
 }
 
 // 获取所有商品分类
-export function getCategory(parentId: Query): Promise<BuyerResponse> {
+export function getCategory(parentId: string | number): Promise<BuyerResponse> {
   return request({
     url: `/buyer/goods/category/get/${parentId}`,
     method: Method.GET,

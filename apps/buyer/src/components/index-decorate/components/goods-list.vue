@@ -63,7 +63,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
 import { ref, computed, onMounted, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { ElMessage } from 'element-plus';
@@ -128,14 +129,14 @@ const defaultMockGoods = [
   { id: '12', goodsName: '航空级铝镁合金静音万向轮拉杆登机箱 20英寸防刮耐磨', price: '499.00', originalPrice: '699.00', thumbnail: 'https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_7.png' }
 ];
 
-const categoryFetchedGoods = ref([]);
+const categoryFetchedGoods = ref<LooseValue[]>([]);
 const isFetching = ref(false);
 
 async function fetchGoodsByCategory() {
   if (props.options.dataSource !== 'category') return;
 
   const count = Number(props.options.goodsCount) || (props.component?.type === 'goodsCard' ? 1 : 6);
-  const params = {
+  const params: LooseValue = {
     pageNumber: 1,
     pageSize: count
   };
@@ -164,7 +165,7 @@ async function fetchGoodsByCategory() {
   try {
     isFetching.value = true;
     const res = await goodsList(params);
-    const records = res?.data?.result?.records || res?.result?.records || res?.data?.records || [];
+    const records = (res as LooseValue)?.data?.result?.records || (res.result as LooseValue)?.records || (res as LooseValue)?.data?.records || [];
     if (Array.isArray(records) && records.length > 0) {
       categoryFetchedGoods.value = records.map(item => ({
         id: item.id || item.goodsId || item.sn,

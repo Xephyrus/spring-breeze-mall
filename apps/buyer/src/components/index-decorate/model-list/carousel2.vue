@@ -30,9 +30,9 @@
       </div>
       <div class="nav-right">
         <div class="person-msg">
-          <img :src="userInfo.face" v-if="userInfo.face" alt />
+          <img :src="userInfo.face" v-if="userInfo.face" alt="" />
           <el-avatar v-else :size="80" class="mb_10"><el-icon><User /></el-icon></el-avatar>
-          <div>Hi，{{ $filters.secrecyMobile(userInfo.nickName || `欢迎来到${config.title}`) }}</div>
+          <div>Hi，{{ $filters.secrecyMobile(String(userInfo.nickName || `欢迎来到${config.title}`)) }}</div>
           <div v-if="userInfo.id">
             <el-button type="danger">会员中心</el-button>
           </div>
@@ -55,7 +55,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
 import { onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { articleList as getArticleListApi } from '@/api/common.js'
@@ -69,9 +70,9 @@ defineProps(['data'])
 
 const router = useRouter()
 
-const userInfo = ref({}) // 用户信息
-const articleList = ref([]) // 常见问题
-const params = reactive({ // 请求常见问题参数
+const userInfo = ref<LooseValue>({}) // 用户信息
+const articleList = ref<LooseValue[]>([]) // 常见问题
+const params = reactive<LooseValue>({ // 请求常见问题参数
   pageNumber: 1,
   pageSize: 10,
   type: 'ANNOUNCEMENT',
@@ -81,7 +82,7 @@ const params = reactive({ // 请求常见问题参数
 function getArticleList () { // 获取常见问题列表
   getArticleListApi(params).then(res => {
     if (res.success) {
-      articleList.value = res.result.records
+      articleList.value = (res.result as LooseValue).records
     }
   })
 }

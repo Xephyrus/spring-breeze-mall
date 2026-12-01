@@ -183,7 +183,7 @@
 </template>
 
 <script setup lang="ts">
-import { Delete, Link, Top, Bottom, Close } from '@element-plus/icons-vue';
+import { Delete, Link, Top, Bottom, Close, Plus } from '@element-plus/icons-vue';
 import { ref, inject } from 'vue';
 import { ElMessageBox } from 'element-plus';
 import GoodsDialog from '@/views/lili-dialog/goods-dialog.vue';

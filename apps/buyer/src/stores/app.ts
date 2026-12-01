@@ -1,15 +1,16 @@
 import { defineStore } from "pinia";
 import storage from "@/plugins/storage";
 import defaultLogo from "@/assets/images/logo2.png";
+import type { LooseValue } from "@/types/loose";
 
 export interface AppState {
-  navList: unknown[];
+  navList: LooseValue[];
   cartNum: number | string;
   unreadMsg: number;
   logoImg: string | undefined;
   siteName: string | undefined;
   hotWordsList: string | null | undefined;
-  category: unknown | null;
+  category: LooseValue[] | null;
 }
 
 export const useAppStore = defineStore("app", {
@@ -30,10 +31,10 @@ export const useAppStore = defineStore("app", {
     })(),
   }),
   actions: {
-    setCategory(data: unknown) {
+    setCategory(data: LooseValue[] | null) {
       this.category = data;
     },
-    setNavList(data: unknown[]) {
+    setNavList(data: LooseValue[]) {
       this.navList = data;
     },
     setCartNum(data: number | string) {

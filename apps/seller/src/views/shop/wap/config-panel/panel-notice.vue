@@ -33,7 +33,7 @@
         <div class="section-tip">最多可添加 10 个版块</div>
         <div class="notice-item" v-for="(notice, index) in item.title" :key="index">
           <div class="notice-item-head">
-            <span>版块 {{ index + 1 }}</span>
+            <span>版块 {{ Number(index) + 1 }}</span>
             <div class="img-item-ops">
               <el-icon :class="{ disabled: index === 0 }" @click="moveItem(index, -1)"><Top /></el-icon>
               <el-icon
@@ -150,12 +150,13 @@
   </div>
 </template>
 
-<script>
+<script lang="ts">
+import type { LooseValue } from "@/types/loose";
 import { Top, Bottom, Delete } from "@element-plus/icons-vue";
 import ColorField from "../controls/color-field.vue";
 import GradientField from "../controls/gradient-field.vue";
 import SliderField from "../controls/slider-field.vue";
-import ossManage from "@/views/sys/oss-manage/oss-manage";
+import ossManage from "@/views/sys/oss-manage/oss-manage.vue";
 import ways from "@/constants/link-categories";
 
 const DEFAULTS = {
@@ -190,7 +191,7 @@ export default {
         { value: "right", title: "居右" },
       ],
       picModelFlag: false,
-      currentItem: null,
+      currentItem: null as LooseValue,
     };
   },
   computed: {
@@ -219,7 +220,7 @@ export default {
     pickImage() {
       this.picModelFlag = true;
       this.$nextTick(() => {
-        const oss = this.$refs.ossManage;
+        const oss = (this.$refs as LooseValue).ossManage;
         if (!oss) return;
         oss.selectImage = true;
         oss.fileType = "pic";
@@ -234,7 +235,7 @@ export default {
     },
     pickLink(notice) {
       this.currentItem = notice;
-      const dialog = this.$refs.liliDialog;
+      const dialog = (this.$refs as LooseValue).liliDialog;
       dialog.clearGoodsSelected();
       dialog.goodsFlag = false;
       dialog.flag = true;

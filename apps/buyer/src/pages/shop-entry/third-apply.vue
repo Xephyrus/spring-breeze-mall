@@ -102,7 +102,8 @@
     <multipleMap ref="map" @callback="getAddress" />
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
 import { onBeforeUnmount, onMounted, reactive, ref } from "vue";
 import { Message } from "@/utils/message";
 import { Delete, Loading, Location, Plus, View } from '@element-plus/icons-vue';
@@ -113,7 +114,7 @@ import storage from '@/plugins/storage';
 import { buyerUrl } from '@/plugins/request.js';
 
 
-import multipleMap from "@/components/map/multiple-map";
+import multipleMap from "@/components/map/multiple-map.vue";
 
 const THIRD_APPLY_DRAFT_KEY = 'shopEntryThirdDraft';
 
@@ -132,11 +133,11 @@ const map = ref(null);
 const loading = ref(false); // 加载状态
 const uploadLoading = ref(false); // 上传加载状态
 const action = buyerUrl + '/buyer/common/upload/file'; // 上传地址
-const accessToken = reactive({}); // 验证token
+const accessToken = reactive<Record<string, LooseValue>>({}); // 验证token
 const previewPicture = ref(''); // 预览图片
 
 const visible = ref(false); // 图片预览
-const form = ref({ // 表单数据
+const form = ref<LooseValue>({ // 表单数据
   storeLogo: [],
   goodsManagementCategory: [],
   storeName: "",
@@ -157,7 +158,7 @@ const rules = { // 验证规则
   storeAddressIdPath: [{ required: true, message: '请选择店铺位置' }],
   storeAddressDetail: [{ required: true, message: '请输入店铺详细地址' }]
 };
-const categoryList = ref([]); // 分类数据
+const categoryList = ref<LooseValue[]>([]); // 分类数据
 
 function openMap() {
   map.value?.open();

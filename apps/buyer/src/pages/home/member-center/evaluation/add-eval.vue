@@ -74,7 +74,8 @@
     </UserCenterLayout>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
 import { getCurrentInstance, onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { Message, Notice } from "@/utils/message";
@@ -88,25 +89,25 @@ const route = useRoute();
 const router = useRouter();
 const instance = getCurrentInstance();
 
-const order = ref({}); // 订单详情
-const orderGoods = ref({}); // 订单商品
-const form = reactive({ // 评分展示
+const order = ref<LooseValue>({}); // 订单详情
+const orderGoods = ref<LooseValue>({}); // 订单商品
+const form = reactive<LooseValue>({ // 评分展示
   deliveryScore: 5,
   serviceScore: 5,
   descriptionScore: 5
 }); // 表单
 const visible = ref(false); // 图片预览
 const action = buyerUrl + '/buyer/common/upload/file'; // 上传地址
-const accessToken = reactive({}); // 验证token
+const accessToken = reactive<Record<string, LooseValue>>({}); // 验证token
 const previewImage = ref(''); // 预览图片地址
 const loading = ref(false); // 提交加载状态
 // el-rate SVG 通过 colors 写入 fill-color，跟随平台主题色
 const rateThemeColors = ['var(--theme-color)', 'var(--theme-color)', 'var(--theme-color)'];
 
 function getOrderDetail () { // 获取订单详情
-  orderDetail(route.query.sn).then(res => {
+  orderDetail(String(route.query.sn ?? "") as any).then(res => {
     order.value = res.result
-    orderGoods.value = res.result.orderItems[route.query.index]
+    orderGoods.value = (res.result as LooseValue).orderItems[String(route.query.index ?? "")]
     orderGoods.value['grade'] = 'GOOD'
     orderGoods.value.uploadList = []
   })

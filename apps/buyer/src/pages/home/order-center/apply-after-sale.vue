@@ -95,7 +95,8 @@
     </UserCenterLayout>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
 import { nextTick, onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { Message, Notice } from "@/utils/message";
@@ -110,16 +111,16 @@ const router = useRouter();
 
 const formRef = ref(null);
 
-const goodsData = ref([]); // 商品数据
-const reasonList = ref([]); // 售后原因列表
-const info = ref({}); // 售后信息
-const form = reactive({ // 售后数据
+const goodsData = ref<LooseValue[]>([]); // 商品数据
+const reasonList = ref<LooseValue[]>([]); // 售后原因列表
+const info = ref<LooseValue>({}); // 售后信息
+const form = reactive<LooseValue>({ // 售后数据
   serviceType: 'RETURN_GOODS',
   num: 1
 });
-const uploadList = ref([]); // 上传列表
+const uploadList = ref<LooseValue[]>([]); // 上传列表
 const action = buyerUrl + '/buyer/common/upload/file'; // 上传地址
-const accessToken = reactive({}); // 验证token
+const accessToken = reactive<Record<string, LooseValue>>({}); // 验证token
 const visible = ref(false); // 图片预览
 const previewImage = ref(''); // 预览图片url
 
@@ -151,7 +152,7 @@ const rules = { // 验证规则
 };
 
 function getInfo () { // 获取售后信息
-  afterSaleInfo(route.query.sn).then(res => {
+  afterSaleInfo(String(route.query.sn ?? "") as any).then(res => {
     if (res.success) {
       info.value = res.result
       goodsData.value.push(res.result)
@@ -179,7 +180,7 @@ function apply () { // 售后申请提交
     if (valid) {
       let params = Object.assign(info.value, form)
       params.images = uploadList.value.toString()
-      params.orderItemSn = route.query.sn
+      params.orderItemSn = String(route.query.sn ?? "")
       params.reason = reasonList.value.find(item => item.id == params.reason).reason
       applyAfterSale(params).then(res => {
         if (res.success) {

@@ -97,22 +97,14 @@
   </div>
 </template>
 
-<script>
-export default {
-  name: "goods-list",
-  beforeRouteEnter(to, from, next) {
-    window.scrollTo(0, 0);
-    next();
-  },
-};
-</script>
-
-<script setup>
-import { computed, reactive, ref, watch } from "vue";
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
+defineOptions({ name: "goods-list" });
+import {computed, reactive, ref, watch, onMounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { Message } from "@/utils/message";
 import { ArrowDown, ArrowUp } from '@element-plus/icons-vue';
-import GoodsClassNav from "@/components/nav/goods-class-nav";
+import GoodsClassNav from "@/components/nav/goods-class-nav.vue";
 import GoodsThumb from "@/components/goods/goods-thumb.vue";
 import * as apiGoods from "@/api/goods";
 import TopBar from '@/components/index-decorate/components/top-bar.vue';
@@ -123,9 +115,9 @@ const router = useRouter();
 
 const sortIndex = ref(0); // 排序状态
 const priceSortIndex = ref(4);
-const sortPriceIndex = ref(false); // 判断价格升序还是降序
+const sortPriceIndex = ref<LooseValue>(false); // 判断价格升序还是降序
 const searched = ref(false);
-const recommendList = ref([]);
+const recommendList = ref<LooseValue[]>([]);
 // 排序类型
 const goodsTool = [
   { title: "综合", en: "" },
@@ -133,11 +125,11 @@ const goodsTool = [
   { title: "评论数", en: "commentNum" },
   { title: "新品", en: "releaseTime" },
 ];
-const goodsList = ref([]); // 商品列表
+const goodsList = ref<LooseValue[]>([]); // 商品列表
 const loading = ref(false); // 加载状态
 const total = ref(0); // 列表总数
 // 请求参数
-const params = reactive({
+const params = reactive<LooseValue>({
   pageNumber: 1,
   pageSize: 20,
   categoryId: "",
@@ -158,7 +150,7 @@ watch(
   (query) => {
     const { keyword, categoryId, promotionType, promotionsId } = query;
     if (categoryId) {
-      const cateId = categoryId.split(",");
+      const cateId = String(categoryId).split(",");
       Object.assign(params, query);
       params.categoryId = cateId[cateId.length - 1];
     }
@@ -292,13 +284,15 @@ function getParams(val) {
 
 // 初始化（原 created 钩子逻辑）
 if (route.query.categoryId) {
-  const cateId = route.query.categoryId.split(",");
+  const cateId = String(route.query.categoryId ?? "").split(",");
   Object.assign(params, route.query);
   params.categoryId = cateId[cateId.length - 1];
 } else {
   Object.assign(params, route.query);
 }
 getGoodsList();
+
+onMounted(() => { window.scrollTo(0, 0); });
 </script>
 
 <style scoped lang="scss">

@@ -78,15 +78,16 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
 import { ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { Message, Modal } from "@/utils/message";
 import { Delete } from '@element-plus/icons-vue';
-import {cartGoodsAll, delCartGoods, addCartGoods, cartCount} from '@/api/cart.js'
+import {cartGoodsAll, delCartGoods, addCartGoods, cartCount} from '@/api/cart'
 import { getOrderList as fetchOrderList } from '@/api/order';
-import {couponList as fetchCouponList, receiveCoupon, tracksList as fetchTracksList, collectList as fetchCollectList, cancelCollect as apiCancelCollect} from '@/api/member.js'
-import storage from '@/plugins/storage.js'
+import {couponList as fetchCouponList, receiveCoupon, tracksList as fetchTracksList, collectList as fetchCollectList, cancelCollect as apiCancelCollect} from '@/api/member'
+import storage from '@/plugins/storage'
 import { useAppStore } from '@/stores/app'
 
 defineOptions({ name: 'Drawer' })
@@ -102,11 +103,11 @@ const router = useRouter()
 const appStore = useAppStore()
 
 const loading = ref(false) // 控制spin显隐
-const cartList = ref([]) // 购物车列表
-const couponList = ref([]) // 优惠券列表
-const orderList = ref([]) // 订单列表
-const collectList = ref([]) // 收藏列表
-const tracksList = ref([]) // 足迹列表
+const cartList = ref<LooseValue[]>([]) // 购物车列表
+const couponList = ref<LooseValue[]>([]) // 优惠券列表
+const orderList = ref<LooseValue[]>([]) // 订单列表
+const collectList = ref<LooseValue[]>([]) // 收藏列表
+const tracksList = ref<LooseValue[]>([]) // 足迹列表
 const orderStatusList = ref([ // 订单状态
   {
     name: '未付款',
@@ -162,7 +163,8 @@ function getCartList () { // 获取购物车列表
   loading.value = true
   cartGoodsAll().then(res => {
     loading.value = false
-    cartList.value = res.result.skuList
+    const result = res.result as LooseValue
+    cartList.value = result?.skuList ?? []
   })
 }
 // 删除商品
@@ -171,9 +173,9 @@ function delGoods (id) {
     if (res.success) {
       Message.success('删除成功');
       getCartList();
-      cartCount().then(res => {
-        appStore.setCartNum(res.result)
-        storage.setItem('cartNum', res.result)
+      cartCount().then(countRes => {
+        appStore.setCartNum(countRes.result as string | number)
+        storage.setItem('cartNum', String(countRes.result ?? ''))
       })
     } else {
       Message.error(res.message);
@@ -251,7 +253,8 @@ function getCouponList () { // 获取优惠券列表
   fetchCouponList(params).then(res => {
     loading.value = false
     if (res.success) {
-      couponList.value = res.result.records
+      const result = res.result as LooseValue
+      couponList.value = result?.records ?? []
     }
   }).catch(() => { loading.value = false })
 }
@@ -265,7 +268,8 @@ function getOrderList () { // 获取订单列表
   fetchOrderList(params).then(res => {
     loading.value = false
     if (res.success) {
-      orderList.value = res.result.records;
+      const result = res.result as LooseValue
+      orderList.value = result?.records ?? [];
     }
   });
 }
@@ -278,11 +282,12 @@ function getCollectList () { // 获取收藏列表
   loading.value = true
   fetchCollectList(params).then(res => {
     loading.value = false
-    collectList.value = res.result.records
+    const result = res.result as LooseValue
+    collectList.value = result?.records ?? []
   })
 }
 function cancelCollect (id) { // 取消商品收藏
-  apiCancelCollect('GOODS', id).then(res => {
+  apiCancelCollect('GOODS' as LooseValue, id).then(res => {
     if (res.success) {
       Message.success('取消收藏成功')
       getCollectList();
@@ -296,7 +301,8 @@ function getTracksList () { // 获取足迹列表
   }
   loading.value = true
   fetchTracksList(params).then(res => {
-    tracksList.value = res.result.records
+    const result = res.result as LooseValue
+    tracksList.value = result?.records ?? []
     loading.value = false
   }).catch(() => { loading.value = false })
 }

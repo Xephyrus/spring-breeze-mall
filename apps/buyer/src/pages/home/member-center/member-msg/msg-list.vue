@@ -47,7 +47,8 @@
     </UserCenterLayout>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
 import { computed, onMounted, reactive, ref } from "vue";
 import { useRouter } from "vue-router";
 import { Message, Modal } from "@/utils/message";
@@ -57,9 +58,9 @@ import { useAppStore } from "@/stores/app";
 const router = useRouter();
 const appStore = useAppStore();
 
-const messageData = ref({});
-const status = ref(['未读', '已读', '回收站']);
-const params = reactive({
+const messageData = ref<LooseValue>({});
+const status = ref<LooseValue[]>(['未读', '已读', '回收站']);
+const params = reactive<LooseValue>({
   pageNumber: 1,
   pageSize: 20,
   status: 'UN_READY'

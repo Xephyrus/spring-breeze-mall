@@ -335,13 +335,14 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
 import { computed, getCurrentInstance, nextTick, onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { Message, Modal, Spin } from "@/utils/message";
 import { ArrowDown, ArrowUp, Check, Help } from '@element-plus/icons-vue';
-import invoiceModal from "@/components/invoice-modal";
-import addressManage from "@/components/address-manage";
+import invoiceModal from "@/components/invoice-modal/index.vue";
+import addressManage from "@/components/address-manage/index.vue";
 import { memberAddress, delMemberAddress } from "@/api/address";
 import {
   cartGoodsPay,
@@ -371,25 +372,25 @@ const logoImg = computed(() => appStore.logoImg);
 const invModal = ref(null);
 const address = ref(null);
 
-const selectedStoreAddress = ref('m');
+const selectedStoreAddress = ref<LooseValue>({});
 const selectMethod = ref('');
 const stepIndex = ref(1); // 顶部步骤条状态
 const invoiceAvailable = ref(false); // 发票编辑按钮
-const showEditBtn = ref(""); // 鼠标移入显示编辑按钮
+const showEditBtn = ref<LooseValue>(""); // 鼠标移入显示编辑按钮
 const orderMark = ref(""); // 订单备注
-const remarkEditing = ref({}); // 正在填写备注的店铺
+const remarkEditing = ref<LooseValue>({}); // 正在填写备注的店铺
 const goodsType = ref(""); // 商品类型
 const storeMoreAddr = ref(false);
-const invoiceData = ref({
+const invoiceData = ref<LooseValue>({
   // 发票数据
   //receiptContent: "不开发票",
 });
-const searchForm = reactive({
+const searchForm = reactive<LooseValue>({
   pageNumber: 1,
   pageSize: 100
 });
-const shippingMethod = ref([]);
-const storeAddressList = ref([]);
+const shippingMethod = ref<LooseValue[]>([]);
+const storeAddressList = ref<LooseValue[]>([]);
 const shippingWay = [
   {
     value: "LOGISTICS",
@@ -401,24 +402,24 @@ const shippingWay = [
   },
 ];
 const selectedDeliverMethod = ref('LOGISTICS');
-const addressList = ref([]); // 地址列表
-const selectedAddress = ref({}); // 所选地址
-const goodsList = ref([]); // 商品列表
-const skuList = ref([]); // 商品sku列表
-const priceDetailDTO = ref({}); // 商品价格
+const addressList = ref<LooseValue[]>([]); // 地址列表
+const selectedAddress = ref<LooseValue>({}); // 所选地址
+const goodsList = ref<LooseValue[]>([]); // 商品列表
+const skuList = ref<LooseValue[]>([]); // 商品sku列表
+const priceDetailDTO = ref<LooseValue>({}); // 商品价格
 const totalNum = ref(0); // 购买数量
 const addrId = ref(""); // 编辑地址传入的id
 const moreAddr = ref(false); // 更多地址
 const canUseCouponNum = ref(0); // 可用优惠券数量
-const couponList = ref([]); // 可用优惠券列表
-const usedCouponId = ref([]); // 已使用优惠券id
-const selectedCoupon = ref({}); // 已选优惠券对象
+const couponList = ref<LooseValue[]>([]); // 可用优惠券列表
+const usedCouponId = ref<LooseValue[]>([]); // 已使用优惠券id
+const selectedCoupon = ref<LooseValue>({}); // 已选优惠券对象
 const storeId = ref(''); //店铺Id
-const giftCardList = ref([]); // TradeDTO.canUseGiftCards
+const giftCardList = ref<LooseValue[]>([]); // TradeDTO.canUseGiftCards
 const giftCardNoticeModal = ref(false);
-const giftCardDeductItems = ref([]); // 已选礼品卡抵扣明细（TradeDTO.giftCardDeductItems）
+const giftCardDeductItems = ref<LooseValue[]>([]); // 已选礼品卡抵扣明细（TradeDTO.giftCardDeductItems）
 const tradeGiftCardDeductTotal = ref(null); // TradeDTO.giftCardDeductTotal
-const selectedGiftCardCredentialIds = ref([]); // 已选凭证 id，与 deductItems 同步
+const selectedGiftCardCredentialIds = ref<LooseValue[]>([]); // 已选凭证 id，与 deductItems 同步
 // 各店铺备注输入框组件实例，key 为 remarkKey(shop)
 const remarkInputRefs = {};
 
@@ -490,9 +491,9 @@ function goAddressManage() {
 }
 function getAddress() {
   // 获取收货地址列表
-  memberAddress(searchForm).then((res) => {
+  (memberAddress as LooseValue)(searchForm).then((res: LooseValue) => {
     if (res.success) {
-      addressList.value = res.result?.records || [];
+      addressList.value = (res.result as LooseValue)?.records || [];
       addressList.value.forEach((e, index) => {
         if (e.id === selectedAddress.value.id && index > 2) {
           moreAddr.value = true;
@@ -507,7 +508,7 @@ function getAddress() {
 // 获取配送方式列表
 async function getDistribution() {
   try {
-    let shopRes = await shippingMethodList({ way: route.query.way });
+    let shopRes = await shippingMethodList({ way: String(route.query.way ?? '') });
     let shopList;
     if (shopRes.success) {
       shopList = shopRes.result || [];
@@ -530,7 +531,7 @@ async function getDistribution() {
 async function getStoreAddressList() {
   getStoreAddress(storeId.value, searchForm).then(res => {
     if (res.success) {
-      storeAddressList.value = res.result?.records || []
+      storeAddressList.value = (res.result as LooseValue)?.records || []
       storeAddressList.value.forEach((e, index) => {
         if (e.id === selectedAddress.value.id && index > 2) {
           storeMoreAddr.value = true;
@@ -545,7 +546,7 @@ async function getStoreAddressList() {
 function getGoodsDetail() {
   // 订单商品详情
   Spin.show();
-  cartGoodsPay({ way: route.query.way })
+  cartGoodsPay({ way: String(route.query.way ?? '') })
     .then((res) => {
       Spin.hide();
       if (res.success) {
@@ -607,7 +608,7 @@ function getGoodsDetail() {
             content.push(e.goodsSku?.goodsName || "");
           });
           Modal.warning({
-            title: "以下商品超出配送区域" || title,
+            title: title || "以下商品超出配送区域",
             content: content.toString(),
           });
         }
@@ -732,8 +733,8 @@ function isGiftCardSelected(item) {
   return id && selectedGiftCardCredentialIds.value.includes(id);
 }
 function useGiftCard(credentialId, used) {
-  const params = {
-    way: route.query.way,
+  const params: LooseValue = {
+    way: String(route.query.way ?? ''),
     used,
   };
   if (credentialId != null && credentialId !== "") {
@@ -750,7 +751,7 @@ function useGiftCard(credentialId, used) {
 }
 function getCouponNum() {
   // 获取可用优惠券数量
-  couponNum({ way: route.query.way }).then((res) => {
+  couponNum({ way: String(route.query.way ?? '') }).then((res) => {
     canUseCouponNum.value = res.result;
     if (res.result) {
       let storeArr = [];
@@ -776,7 +777,7 @@ function getCouponNum() {
         usedCouponId.value = [];
         if (couponKeys.length) {
           couponList.value.forEach((e) => {
-            if (e.id === selectedCoupon.value[couponKeys]?.memberCoupon?.id) {
+            if (e.id === selectedCoupon.value[String(couponKeys[0])]?.memberCoupon?.id) {
               usedCouponId.value.push(e.id);
             }
           });
@@ -824,7 +825,7 @@ function closeRemark(shop) {
 function selectAddress(item) {
   // 选择地址
   let params = {
-    way: route.query.way,
+    way: String(route.query.way ?? ''),
     shippingAddressId: item.id,
   };
   selectAddr(params).then((res) => {
@@ -840,7 +841,7 @@ function selectAddress(item) {
 }
 function selectStoreAddress(item) {
   // 选择自提地址
-  setStoreAddressId(item.id, route.query.way).then((res) => {
+  setStoreAddressId(item.id, String(route.query.way ?? "") as any).then((res) => {
     if (res.success) {
       Message.success("选择自提地址成功");
       selectedStoreAddress.value = item;
@@ -853,7 +854,7 @@ function selectStoreAddress(item) {
 }
 function selectDeliverMethod(item) {
   let params = {
-    way: route.query.way,
+    way: String(route.query.way ?? ''),
     shippingMethod: item.value,
   };
   setShipMethod(params).then((res) => {
@@ -919,7 +920,7 @@ function goShopPage(id) {
 function useCoupon(id, used) {
   // 使用优惠券
   let params = {
-    way: route.query.way,
+    way: String(route.query.way ?? ''),
     memberCouponId: id,
     used: used, // true 为使用， false为弃用
   };
@@ -947,7 +948,7 @@ function pay() {
   const params = {
     client: "PC",
     remark: [],
-    way: route.query.way,
+    way: String(route.query.way ?? ''),
   };
   goodsList.value.forEach((e) => {
     if (e.remark) {
@@ -972,7 +973,7 @@ function pay() {
         }
         router.push({
           path: "/payment",
-          query: { orderType: "TRADE", sn: res.result.sn },
+          query: { orderType: "TRADE", sn: (res.result as LooseValue).sn },
         });
       } else if (res.message) {
         Message.warning(res.message);

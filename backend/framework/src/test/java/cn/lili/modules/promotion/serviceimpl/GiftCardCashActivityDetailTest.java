@@ -78,15 +78,15 @@ class GiftCardCashActivityDetailTest {
         GiftCardCashActivityVO detail = service.getActivity("activity");
         JsonNode json = JSON_MAPPER.valueToTree(detail);
 
-        assertThat(json.path("id").asText()).isEqualTo("activity");
-        assertThat(json.path("giftCardName").asText()).isEqualTo("活动名称");
-        assertThat(json.path("pickupMode").asText()).isEqualTo("ONE");
+        assertThat(json.path("id").asString()).isEqualTo("activity");
+        assertThat(json.path("giftCardName").asString()).isEqualTo("活动名称");
+        assertThat(json.path("pickupMode").asString()).isEqualTo("ONE");
         assertThat(json.path("pickupCount").asInt()).isEqualTo(1);
-        assertThat(json.path("pickupSkuIds").asText()).isEqualTo("[\"sku\"]");
+        assertThat(json.path("pickupSkuIds").asString()).isEqualTo("[\"sku\"]");
         assertThat(json.path("producedQuantity").asInt()).isEqualTo(2);
         assertThat(json.path("issuedCardQuantity").asInt()).isEqualTo(2);
         assertThat(json.path("remainingStock").asInt()).isEqualTo(8);
-        assertThat(json.path("pickupGoods").path(0).path("id").asText()).isEqualTo("sku");
+        assertThat(json.path("pickupGoods").path(0).path("id").asString()).isEqualTo("sku");
         assertThat(detail).isNotSameAs(activity);
     }
 
@@ -123,7 +123,7 @@ class GiftCardCashActivityDetailTest {
         assertThat(result.getCurrent()).isEqualTo(2);
         assertThat(result.getSize()).isEqualTo(20);
         assertThat(result.getTotal()).isEqualTo(45);
-        assertThat(json.path("records").path(0).path("id").asText()).isEqualTo("activity");
+        assertThat(json.path("records").path(0).path("id").asString()).isEqualTo("activity");
         assertThat(json.path("records").path(0).path("producedQuantity").asInt()).isEqualTo(2);
         assertThat(json.path("records").path(0).path("issuedCardQuantity").asInt()).isEqualTo(2);
         assertThat(json.path("records").path(0).path("remainingStock").asInt()).isEqualTo(8);

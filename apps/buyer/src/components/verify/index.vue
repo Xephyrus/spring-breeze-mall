@@ -14,7 +14,8 @@
     </div>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
 import { ref, watch } from 'vue';
 import { Message } from "@/utils/message";
 import { Refresh, ArrowRight } from '@element-plus/icons-vue';
@@ -32,7 +33,7 @@ const emit = defineEmits(['change']);
 
 const show = ref(false); // 验证码显隐
 const type = ref('LOGIN'); // 请求类型
-const data = ref({ // 验证码数据
+const data = ref<Record<string, LooseValue>>({ // 验证码数据
   backImage: '',
   slidingImage: '',
   originalHeight: 150,

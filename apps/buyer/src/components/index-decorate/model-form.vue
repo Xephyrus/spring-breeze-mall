@@ -22,7 +22,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed } from 'vue';
 import ModelFormItem from './model-form-item.vue';
 import RowWrapper from './row-wrapper.vue';

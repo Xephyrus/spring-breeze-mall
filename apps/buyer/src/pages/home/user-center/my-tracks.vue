@@ -40,7 +40,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
 import { catchHandledRequestError } from "@/utils/requestError";
 import { onMounted, reactive, ref } from "vue";
 import { useRouter } from "vue-router";
@@ -52,11 +53,11 @@ defineOptions({ name: "MyTrack" });
 
 const router = useRouter();
 
-const list = ref([]); // 我的足迹，商品列表
+const list = ref<LooseValue[]>([]); // 我的足迹，商品列表
 const queryFailed = ref(false); // 区分加载失败与暂无记录，支持重新查询
 let listRequestVersion = 0; // 仅允许最后一次查询更新列表与加载状态
 const spinShow = ref(false); // 控制loading是否加载
-const params = reactive({
+const params = reactive<LooseValue>({
   pageNumber: 1,
   pageSize: 20,
   order: "desc",

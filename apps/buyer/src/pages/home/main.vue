@@ -143,7 +143,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
 import { computed, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import { Bell } from "@element-plus/icons-vue";
@@ -186,9 +187,9 @@ const couponCount = ref(0);
 const balance = ref(0);
 const point = ref(0);
 const gradeName = ref("-");
-const recentOrders = ref([]);
-const tracks = ref([]);
-const favorites = ref([]);
+const recentOrders = ref<LooseValue[]>([]);
+const tracks = ref<LooseValue[]>([]);
+const favorites = ref<LooseValue[]>([]);
 const ordersLoaded = ref(false);
 const tracksLoaded = ref(false);
 const favoritesLoaded = ref(false);

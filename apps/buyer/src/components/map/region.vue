@@ -9,24 +9,24 @@
     ></el-cascader>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
 import { ref, watch } from 'vue';
 import { getRegion } from '@/api/common.js';
 
 const props = defineProps(['addressId']);
 const emit = defineEmits(['selected']);
 
-const data = ref([]); // 地区数据
-const addr = ref([]); // 已选数据
+const data = ref<LooseValue[]>([]); // 地区数据
+const addr = ref<LooseValue[]>([]); // 已选数据
 
-function change (val, selectedData) { // 选择地区
+function change (val: LooseValue, selectedData?: LooseValue) { // 选择地区
   /**
    * @returns [regionId,region]
    */
-  emit('selected', [
-    val,
-    selectedData[selectedData.length - 1].__label.split('/')
-  ]);
+  const labels =
+    selectedData?.[selectedData.length - 1]?.__label?.split?.('/') || [];
+  emit('selected', [val, labels]);
 }
 
 function loadData (item, callback) { // 加载数据
@@ -113,8 +113,8 @@ async function reviewData () {
   });
   // 根据选择的数据来加载数据列表
   if (length > 0) {
-    let children = await getRegion(addrArr[0]);
-    children = handleData(children.result);
+    const regionRes = await getRegion(addrArr[0]);
+    const children = handleData(regionRes.result);
     arr0.forEach((e) => {
       if (e.value === addrArr[0]) {
         e.children = arr1 = children;
@@ -122,8 +122,8 @@ async function reviewData () {
     });
   }
   if (length > 1) {
-    let children = await getRegion(addrArr[1]);
-    children = handleData(children.result);
+    const regionRes = await getRegion(addrArr[1]);
+    const children = handleData(regionRes.result);
     arr1.forEach((e) => {
       if (e.value === addrArr[1]) {
         e.children = arr2 = children;
@@ -131,8 +131,8 @@ async function reviewData () {
     });
   }
   if (length > 2) {
-    let children = await getRegion(addrArr[2]);
-    children = handleData(children.result);
+    const regionRes = await getRegion(addrArr[2]);
+    const children = handleData(regionRes.result);
     arr2.forEach((e) => {
       if (e.value === addrArr[2]) {
         e.children = children;
@@ -143,18 +143,18 @@ async function reviewData () {
   addr.value = addrArr;
 }
 
-function handleData (data) {
+function handleData (list: LooseValue[]) {
   // 处理接口数据
-  let item = [];
-  data.forEach((child) => {
-    let obj = {
+  const item: LooseValue[] = [];
+  (list || []).forEach((child) => {
+    const obj = {
       value: child.id,
       label: child.name,
       loading: false,
-      children: []
+      children: [] as LooseValue[]
     };
 
-    if (child.level === 'street' || item.label === '香港特别行政区') {
+    if (child.level === 'street') {
       item.push({
         value: child.id,
         label: child.name

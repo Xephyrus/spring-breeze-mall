@@ -29,10 +29,10 @@
       <div class="nav-right">
         <div class="person-msg">
           <div class="user-box" @click="entryControl({ path: 'home' })">
-            <img class="user-face" :src="userInfo.face || defaultAvatar"  alt />
+            <img class="user-face" :src="userInfo.face || defaultAvatar" alt="" />
             <div class="welcome">
               Hi, {{
-                $filters.secrecyMobile(userInfo.nickName || `欢迎来到${config.title}`)
+                $filters.secrecyMobile(String(userInfo.nickName || `欢迎来到${config.title}`))
               }}
             </div>
           </div>
@@ -82,7 +82,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
 import { computed, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import { Modal } from "@/utils/message";
@@ -105,8 +106,8 @@ const displaySlides = computed(() => {
   return carouselList.value.filter((item) => item && item.img);
 });
 
-const userInfo = ref({}); // 用户信息
-const entranceList = ref([
+const userInfo = ref<LooseValue>({}); // 用户信息
+const entranceList = ref<LooseValue[]>([
   {
     icon: "collage",
     label: "宝贝收藏",
@@ -128,7 +129,7 @@ const entranceList = ref([
     path: "/home/my-tracks"
   },
 ]);
-const appendList = ref([
+const appendList = ref<LooseValue[]>([
   {
     icon: "support",
     label: "帮助中心",
@@ -150,7 +151,7 @@ const appendList = ref([
     path: "/home/msg-list"
   },
 ]);
-const recentList = ref([
+const recentList = ref<LooseValue[]>([
   {
     value: "0",
     label: "购物车"

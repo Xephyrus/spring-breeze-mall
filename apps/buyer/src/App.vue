@@ -4,7 +4,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { onMounted } from "vue";
 import { useRoute } from "vue-router";
 import storage from "@/plugins/storage";
@@ -16,22 +16,26 @@ defineOptions({ name: "App" });
 const route = useRoute();
 const appStore = useAppStore();
 
-function applySiteInfo(data) {
+function applySiteInfo(data: {
+  siteName?: string | null;
+  buyerSideLogo?: string | null;
+  buyerSideIcon?: string | null;
+}) {
   const expirationTime = new Date().setHours(new Date().getHours() + 1);
-  storage.setItem("sitelogo_expiration_time", expirationTime);
+  storage.setItem("sitelogo_expiration_time", String(expirationTime));
   storage.setItem("siteName", data.siteName);
   storage.setItem("logoImg", data.buyerSideLogo);
   storage.setItem("siteIcon", data.buyerSideIcon);
   appStore.setSiteName(data.siteName);
   appStore.setLogoImg(data.buyerSideLogo);
   if (route.meta.title === undefined) {
-    window.document.title = data.siteName;
+    window.document.title = data.siteName || "";
   }
-  let link =
-    document.querySelector("link[rel*='icon']") ||
+  const link =
+    (document.querySelector("link[rel*='icon']") as HTMLLinkElement | null) ||
     document.createElement("link");
   link.type = "image/x-icon";
-  link.href = data.buyerSideIcon;
+  link.href = data.buyerSideIcon || "";
   link.rel = "shortcut icon";
   document.getElementsByTagName("head")[0].appendChild(link);
 }

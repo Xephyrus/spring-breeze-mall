@@ -20,7 +20,8 @@
   </div>
 </template>
 
-<script>
+<script lang="ts">
+import type { LooseValue } from "@/types/loose";
 import { getArticle } from "@/api/pages";
 
 export default {
@@ -29,7 +30,7 @@ export default {
     res: { type: Object, default: () => ({}) },
   },
   data() {
-    return { articleList: [] };
+    return { articleList: [] as LooseValue[] };
   },
   computed: {
     first() {
@@ -53,7 +54,7 @@ export default {
         ? { color: this.res.titleColor }
         : {};
     },
-    wrapperStyle() {
+    wrapperStyle(): Record<string, string> {
       if (!this.styled) {
         return {
           background: this.res.bgColor || "#FFFFFF",
@@ -74,7 +75,7 @@ export default {
         padding: `${px(res.paddingTop)} ${px(res.paddingX)} ${px(res.paddingBottom)}`,
         marginBottom: px(res.pageGap),
         borderRadius: px(res.borderRadius),
-        overflow: Number(res.borderRadius) > 0 ? "hidden" : "visible",
+        overflow: Number(res.borderRadius) > 0 ? "hidden" : "visible" as string,
         display: "flex",
         flexDirection: "column",
         rowGap: px(res.contentGap),
@@ -94,7 +95,7 @@ export default {
   },
   methods: {
     loadArticles() {
-      const params = { pageNumber: 1, pageSize: this.count };
+      const params: LooseValue = { pageNumber: 1, pageSize: this.count };
       if (this.categoryId) params.categoryId = this.categoryId;
       getArticle(params)
         .then((res) => {

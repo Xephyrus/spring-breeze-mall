@@ -63,8 +63,9 @@ pnpm --filter @spring-breeze/seller build
 | `src/utils/filters`、`src/utils/promotions` | ✅ 已转 TS；`xssFilter` 改为复用 shared 的 `sanitizeHtml`，删掉 `xss` 依赖 |
 | `src/constants/`（card-key / goods-type / appointment / system-form） | ✅ 已转 TS，补了 `as const` 枚举与入参类型；system-form 补 FormField / FormFieldOption 并覆盖两种历史命名 |
 | `src/views/lili-dialog/wap`、`template/index`、`hotzone/**`（含 3 个指令）、`procurement/constants`、`my-components/verify`、`lili-components/editor/*`、shop 的 template/config-panel 索引与样式模型 | ✅ 已转 TS |
-| 组件（`.vue`） | ✅ 全部 `lang="ts"` |
-| 全量 TS | ✅ `src/` 下只剩 `utils/md5.js`（第三方，配 `md5.d.ts`） |
+| 组件（`.vue`） | ✅ 全部 `lang="ts"`（含 wap `config-panel` / `template` 原 16 个 Options 残留） |
+| 全量 TS | ✅ `src/` 下只剩 `utils/md5.js`（第三方，配 `md5.d.ts`；`allowJs: false` 下靠声明文件引用） |
+| 类型基建 | ✅ `types/loose.ts` + `types/vue-augment.d.ts`；`allowJs: false` + `strictTemplates: true`（与 manager 对齐）；`noImplicitAny: false`（装修 Options 过渡保留） |
 | 装修配置 `shop/pc/config.ts`、`shop/wap/config.ts` | ✅ 已转 TS：在 `shop/types.ts` 定义 ComponentGroup / ComponentDefinition / ComponentInstance / CanvasRow / RowStyle / WapModelItem，config 只做数据标注 |
 | `any` | ✅ 非测试代码 0 处（lint ratchet `--max-warnings 0`） |
 | `@ts-nocheck` | ✅ **0 处**（原 200，已全部还清）：历史页面分批还债，`scripts/check-ts-nocheck-budget.mjs` 卡住上限，只减不增；每处必须写理由 |

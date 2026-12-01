@@ -25,7 +25,7 @@
                 loading="lazy"
                 decoding="async"
                 alt=""
-                @error="$event.target.style.visibility = 'hidden'"
+                @error="($event as any).target.style.visibility = 'hidden'"
               />
             </div>
             <div class="goods-name" @click="linkTo(`/goods-detail?goodsId=${item.goodsId}&skuId=${item.skuId}`)">
@@ -60,7 +60,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
 import { reactive, ref, onMounted } from "vue";
 import { useRouter } from "vue-router";
 import { Message, Modal } from "@/utils/message";
@@ -71,7 +72,7 @@ defineOptions({ name: 'complain-list' });
 const router = useRouter();
 
 const loading = ref(false); // 加载状态
-const list = ref([]); // 投诉列表
+const list = ref<LooseValue[]>([]); // 投诉列表
 const statusLabel = { // 投诉状态
   NO_APPLY: '未申请',
   APPLYING: '申请中',
@@ -81,7 +82,7 @@ const statusLabel = { // 投诉状态
   NEW: '新订单'
 };
 const total = ref(0); // 投诉总数
-const params = reactive({ // 请求参数
+const params = reactive<LooseValue>({ // 请求参数
   pageNumber: 1,
   pageSize: 20
 });
@@ -101,8 +102,8 @@ function statusTagType(status) { // 投诉状态标签类型
 function getList() { // 获取投诉列表
   complainList(params).then(res => {
     if (res.success) {
-      list.value = res.result.records;
-      total.value = res.result.total
+      list.value = (res.result as LooseValue).records;
+      total.value = (res.result as LooseValue).total
     }
   })
 }

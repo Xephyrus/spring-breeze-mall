@@ -138,7 +138,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
 import { ref } from "vue";
 import ModelCarousel from "./model-list/carousel.vue";
 import ModelCarousel1 from "./model-list/carousel1.vue";
@@ -161,7 +162,7 @@ defineProps(["element", "select", "index", "data"]);
 
 const decorateImg = ref(decorateImgUrl);
 const showModal = ref(false); // 控制模态框显隐
-const selected = ref({}); // 已选数据
+const selected = ref<LooseValue>({}); // 已选数据
 </script>
 <style lang="scss" scoped>
 .model-item {

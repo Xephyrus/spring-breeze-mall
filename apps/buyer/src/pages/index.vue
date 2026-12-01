@@ -46,12 +46,13 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
 import { onMounted, onUnmounted, ref, computed } from "vue";
-import Search from '@/components/search';
-import ModelForm from '@/components/index-decorate/model-form';
-import HoverSearch from '@/components/header/hover-search';
-import fixedBar from '@/components/fixed/index';
+import Search from '@/components/search.vue';
+import ModelForm from '@/components/index-decorate/model-form.vue';
+import HoverSearch from '@/components/header/hover-search.vue';
+import fixedBar from '@/components/fixed/index.vue';
 import storage from "@/plugins/storage";
 import { indexData, getAutoCoup } from '@/api/index.js';
 import { DOUBLE11_PAGE_DOCUMENT } from '@/components/index-decorate/presets/double11Preset.js';
@@ -66,10 +67,10 @@ const props = defineProps({
   },
 });
 
-const autoCoupList = ref([]);
+const autoCoupList = ref<LooseValue[]>([]);
 const showCpmodel = ref(false);
-const modelFormData = ref({ list: [] }); // 楼层装修数据
-const topAdvert = ref({}); // 顶部广告
+const modelFormData = ref<LooseValue>({ list: [] }); // 楼层装修数据
+const topAdvert = ref<LooseValue>({}); // 顶部广告
 const showNav = ref(false); // 是否展示分类栏
 const topSearchShow = ref(false); // 滚动后顶部搜索栏展示
 const carouselLarge = ref(false); // 不同轮播分类尺寸
@@ -139,18 +140,19 @@ function getcps() {
   let datas = data.getDate();
   getAutoCoup().then(res => { //调用自动发券
     if (res.success) {
-      autoCoupList.value.push(...res.result);
+      autoCoupList.value.push(...((res.result as LooseValue[]) || []));
       let objs = {};
       autoCoupList.value = autoCoupList.value.reduce((cur, next) => {
         //对象去重
         if (next.id != undefined) {
-          objs[next.id]
-            ? ""
-            : (objs[next.id] = true && cur.push(next));
+          if (!objs[next.id]) {
+            objs[next.id] = true;
+            cur.push(next);
+          }
         }
         return cur;
       }, []);
-      if (autoCoupList.value != '' && autoCoupList.value.length > 0) {
+      if (autoCoupList.value && autoCoupList.value.length > 0) {
         showCpmodel.value = true;
       }
       storage.setItem('getTimes', datas); //存储缓存
@@ -173,7 +175,7 @@ function getIndexData() {
     indexData({ clientType: 'PC' }).then(async (res) => {
       if (res.success && res.result?.pageData) {
         try {
-          await parsePageData(res.result.pageData);
+          await parsePageData((res.result as LooseValue).pageData);
         } catch {
           modelFormData.value = DOUBLE11_PAGE_DOCUMENT;
         }

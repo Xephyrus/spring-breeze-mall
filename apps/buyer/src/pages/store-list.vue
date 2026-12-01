@@ -44,7 +44,7 @@
                 :src="store.storeLogo"
                 :alt="store.storeName"
                 loading="lazy"
-                @error="$event.target.style.visibility = 'hidden'"
+                @error="($event as any).target.style.visibility = 'hidden'"
               />
               <span v-else class="store-logo-text">{{ (store.storeName || '店').slice(0, 1) }}</span>
             </div>
@@ -182,17 +182,9 @@
   </div>
 </template>
 
-<script>
-export default {
-  name: "store-list",
-  beforeRouteEnter(to, from, next) {
-    window.scrollTo(0, 0);
-    next();
-  },
-};
-</script>
-
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
+defineOptions({ name: "store-list" });
 import { computed, reactive, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { ArrowDown, ArrowRight } from "@element-plus/icons-vue";
@@ -221,7 +213,7 @@ const sortTools = [
 const sortIndex = ref(0);
 const selfOnly = ref(false);
 
-const params = reactive({
+const params = reactive<LooseValue>({
   pageNumber: 1,
   pageSize: 10,
   storeName: route.query.keyword || "",
@@ -231,14 +223,14 @@ const params = reactive({
   order: "",
 });
 
-const storeList = ref([]);
+const storeList = ref<LooseValue[]>([]);
 const total = ref(0);
 const loading = ref(false);
 const searched = ref(false);
 // 店铺预览商品：storeId -> goods[]
-const goodsMap = reactive({});
+const goodsMap = reactive<LooseValue>({});
 // 收藏状态：storeId -> boolean
-const collectedMap = reactive({});
+const collectedMap = reactive<LooseValue>({});
 let requestSeq = 0;
 
 // 工商资质弹窗状态
@@ -417,7 +409,7 @@ async function toggleCollect(store) {
         Message.success("收藏店铺成功，可前往我的收藏查看");
       }
     }
-  } catch (err) {
+  } catch (err: LooseValue) {
     const msg = err?.message || err?.data?.message || "";
     if (msg.includes("重复收藏")) {
       collectedMap[storeId] = true;

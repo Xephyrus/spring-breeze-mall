@@ -15,7 +15,7 @@
             decoding="async"
             alt=""
             @click="goGoodsDetail(orderGoods.skuId, orderGoods.goodsId)"
-            @error="$event.target.style.visibility = 'hidden'"
+            @error="($event as any).target.style.visibility = 'hidden'"
           />
           <div class="goods-name" @click="goGoodsDetail(orderGoods.skuId, orderGoods.goodsId)">
             {{ orderGoods.goodsName }}
@@ -79,7 +79,8 @@
     </UserCenterLayout>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
 import { computed, onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { evaluationDetail } from "@/api/member.js";
@@ -87,13 +88,13 @@ import { evaluationDetail } from "@/api/member.js";
 const route = useRoute();
 const router = useRouter();
 
-const order = ref({}); // 订单详情
-const orderGoods = ref({}); // 订单商品
+const order = ref<LooseValue>({}); // 订单详情
+const orderGoods = ref<LooseValue>({}); // 订单商品
 const visible = ref(false); // 图片预览
 const previewImage = ref(""); // 预览图片链接
 const loading = ref(false); // 加载状态
 // el-rate SVG 通过 colors 写入 fill-color，跟随平台主题色
-const rateThemeColors = ref(["var(--theme-color)", "var(--theme-color)", "var(--theme-color)"]);
+const rateThemeColors = ref<LooseValue[]>(["var(--theme-color)", "var(--theme-color)", "var(--theme-color)"]);
 
 const gradeText = computed(() => {
   const map = { GOOD: '好评', MODERATE: '中评', WORSE: '差评' }
@@ -106,7 +107,7 @@ const gradeTagType = computed(() => {
 
 function getDetail() {
   // 获取评价详情
-  evaluationDetail(route.query.id).then((res) => {
+  evaluationDetail(String(route.query.id ?? "")).then((res) => {
     if (res.success) orderGoods.value = res.result;
   });
 }

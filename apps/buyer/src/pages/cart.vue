@@ -220,21 +220,13 @@
   </div>
 </template>
 
-<script>
-export default {
-  name: "cart",
-  beforeRouteEnter(to, from, next) {
-    window.scrollTo(0, 0);
-    next();
-  },
-};
-</script>
-
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
+defineOptions({ name: "cart" });
 import { computed, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import { Message, Modal } from "@/utils/message";
-import Promotion from "@/components/goods-detail/promotion";
+import Promotion from "@/components/goods-detail/promotion.vue";
 import * as APICart from "@/api/cart";
 import * as APIMember from "@/api/member";
 import { isECoupon } from "@/constants/goodsType";
@@ -246,16 +238,16 @@ const appStore = useAppStore();
 
 const logoImg = computed(() => appStore.logoImg);
 
-const couponAvailable = ref(false); // 展示优惠券
+const couponAvailable = ref<LooseValue>(false); // 展示优惠券
 const stepIndex = ref(0); // 当前处于哪一步，购物车==0，填写订单信息==1，成功提交订单==2
 const goodsTotal = ref(0); // 商品数量
 const checkedNum = ref(0); // 选中数量
 const allChecked = ref(false); // 全选
 const loading = ref(false); // 加载状态
-const cartList = ref([]); // 购物车列表
-const couponList = ref([]); // 优惠券列表
-const priceDetailDTO = ref({}); // 价格明细
-const skuList = ref([]); // sku列表
+const cartList = ref<LooseValue[]>([]); // 购物车列表
+const couponList = ref<LooseValue[]>([]); // 优惠券列表
+const priceDetailDTO = ref<LooseValue>({}); // 价格明细
+const skuList = ref<LooseValue[]>([]); // sku列表
 
 // 跳转商品详情
 function goGoodsDetail(skuId, goodsId) {
@@ -339,7 +331,7 @@ function handleCollect(goods) {
   });
 }
 // 删除商品
-function delGoods(id) {
+function delGoods(id?) {
   const idArr = [];
   if (!id) {
     const list = cartList.value;
@@ -459,7 +451,7 @@ function changeNum(val, id) {
   }
 }
 // 设置商品选中状态
-async function changeChecked(status, type, id) {
+async function changeChecked(status, type, id?) {
   const check = status ? 1 : 0;
   if (type === "all") {
     // 全选
@@ -491,9 +483,9 @@ async function getCartList() {
     let res = await APICart.cartGoodsAll();
     loading.value = false;
     if (res.success) {
-      cartList.value = res.result.cartList;
-      priceDetailDTO.value = res.result.priceDetailDTO;
-      skuList.value = res.result.skuList;
+      cartList.value = (res.result as LooseValue).cartList;
+      priceDetailDTO.value = (res.result as LooseValue).priceDetailDTO;
+      skuList.value = (res.result as LooseValue).skuList;
       checkedNum.value = 0;
       let allCheckedVal = true;
       for (let k = 0; k < cartList.value.length; k++) {
@@ -520,9 +512,11 @@ onMounted(() => {
   getCartList();
   APICart.cartCount().then((res) => {
     // 购物车商品数量
-    if (res.success) goodsTotal.value = res.result;
+    if (res.success) goodsTotal.value = res.result as number;
   });
 });
+
+onMounted(() => { window.scrollTo(0, 0); });
 </script>
 
 <style scoped lang="scss">

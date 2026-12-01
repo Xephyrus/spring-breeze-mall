@@ -86,11 +86,12 @@
       </div></el-dialog>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
-import { receiptSelect } from '@/api/cart.js';
+import { receiptSelect } from '@/api/cart';
 import { mobile, email } from "@spring-breeze/shared/regexp";
+import type { LooseValue } from '@/types/loose';
 
 defineOptions({ name: 'invoiceModal' });
 
@@ -118,7 +119,7 @@ const invoiceForm = ref({
 });
 const type = ref(1);
 
-const formRef = ref(null);
+const formRef = ref<LooseValue>(null);
 
 const formRules = computed(() => {
   const receiptPhoneRules = [
@@ -157,7 +158,7 @@ const formRules = computed(() => {
     };
   }
 
-  const rules = {
+  const rules: Record<string, LooseValue> = {
     receiptPhone: receiptPhoneRules,
     receiptEmail: receiptEmailRules
   };

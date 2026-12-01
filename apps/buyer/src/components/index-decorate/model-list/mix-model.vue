@@ -11,9 +11,9 @@
   </div>
 </template>
 
-<script setup>
-import left from './mixs/mix-goods'
-import right from './mixs/mix-brand'
+<script setup lang="ts">
+import left from "./mixs/mix-goods.vue"
+import right from "./mixs/mix-brand.vue"
 
 defineOptions({ name: "mixModel" });
 

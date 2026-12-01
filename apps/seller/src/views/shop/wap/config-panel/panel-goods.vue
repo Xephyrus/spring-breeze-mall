@@ -288,7 +288,8 @@
   </div>
 </template>
 
-<script>
+<script lang="ts">
+import type { LooseValue } from "@/types/loose";
 import { Close, Plus } from "@element-plus/icons-vue";
 import GradientField from "../controls/gradient-field.vue";
 import ColorField from "../controls/color-field.vue";
@@ -322,7 +323,7 @@ const DEFAULT_ITEM = {
   categoryId: "",
   brandId: "",
   storeId: "",
-  goodsList: [],
+  goodsList: [] as LooseValue[],
   count: 6,
   sortType: "default",
 };
@@ -361,8 +362,8 @@ export default {
         checkStrictly: true,
         emitPath: false,
       },
-      categoryTree: [],
-      brandList: [],
+      categoryTree: [] as LooseValue[],
+      brandList: [] as LooseValue[],
     };
   },
   computed: {
@@ -411,8 +412,8 @@ export default {
       });
     },
     loadBrands() {
-      getBrandListData().then((res) => {
-        this.brandList = Array.isArray(res) ? res : (res && res.result) || [];
+      getBrandListData({} as LooseValue).then((res) => {
+        this.brandList = (Array.isArray(res) ? res : (res && (res as LooseValue).result) || []) as LooseValue[];
       });
     },
     fillItemDefaults(item) {
@@ -444,7 +445,7 @@ export default {
       }
     },
     pickGoods() {
-      const dialog = this.$refs.liliDialogRef;
+      const dialog = (this.$refs as LooseValue).liliDialogRef;
       dialog.clearGoodsSelected();
       dialog.goodsFlag = true;
       dialog.flag = true;

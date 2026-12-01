@@ -20,8 +20,13 @@ function withCookieDomain(options: CookieOptions = {}): CookieOptions {
 }
 
 export default {
-  setItem: (key: string, value: string, options: CookieOptions = {}) => {
-    Cookies.set(key, value, withCookieDomain(options));
+  /** 写入 cookie；非字符串会先 String()，兼容历史调用传 number/boolean */
+  setItem: (
+    key: string,
+    value: string | number | boolean | null | undefined,
+    options: CookieOptions = {}
+  ) => {
+    Cookies.set(key, value == null ? "" : String(value), withCookieDomain(options));
   },
   getItem: (key: string): string | undefined => Cookies.get(key),
   removeItem: (key: string, options: CookieOptions = {}) => {

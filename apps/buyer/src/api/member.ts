@@ -61,7 +61,7 @@ export function withdrawalApply(params: Query = {}): Promise<BuyerResponse> {
 }
 
 // 收藏商品
-export function collectGoods(type: Query, id: string | number) {
+export function collectGoods(type: string, id: string | number) {
   return request({
     url: `/buyer/member/collection/add/${type}/${id}`,
     method: Method.POST,
@@ -70,7 +70,7 @@ export function collectGoods(type: Query, id: string | number) {
 }
 
 // 收藏店铺
-export function collectStore(type: Query, id: string | number) {
+export function collectStore(type: string, id: string | number) {
   return request({
     url: `/buyer/member/storeCollection/add/${type}/${id}`,
     method: Method.POST,
@@ -79,7 +79,7 @@ export function collectStore(type: Query, id: string | number) {
 }
 
 // 取消 收藏商品
-export function cancelCollect(type: Query, id: string | number) {
+export function cancelCollect(type: string, id: string | number) {
   return request({
     url: `/buyer/member/collection/delete/${type}/${id}`,
     method: Method.DELETE,
@@ -88,7 +88,7 @@ export function cancelCollect(type: Query, id: string | number) {
 }
 
 // 取消 收藏店铺
-export function cancelStoreCollect(type: Query, id: string | number) {
+export function cancelStoreCollect(type: string, id: string | number) {
   return request({
     url: `/buyer/member/storeCollection/delete/${type}/${id}`,
     method: Method.DELETE,
@@ -97,7 +97,7 @@ export function cancelStoreCollect(type: Query, id: string | number) {
 }
 
 // 查看是否收藏商品（后台查询，token 失效时静默失败，不弹全局登录框）
-export function isCollection(type: Query, goodsId: string | number) {
+export function isCollection(type: string, goodsId: string | number) {
   return request({
     url: `/buyer/member/collection/isCollection/${type}/${goodsId}`,
     method: Method.GET,
@@ -108,7 +108,7 @@ export function isCollection(type: Query, goodsId: string | number) {
 }
 
 // 查看是否收藏店铺（后台查询，token 失效时静默失败，不弹全局登录框）
-export function isStoreCollection(type: Query, goodsId: string | number) {
+export function isStoreCollection(type: string, goodsId: string | number) {
   return request({
     url: `/buyer/member/storeCollection/isCollection/${type}/${goodsId}`,
     method: Method.GET,

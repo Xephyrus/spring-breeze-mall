@@ -105,8 +105,8 @@ class PickupCardOrderServiceImplTest {
 
         JsonNode json = JSON_MAPPER.valueToTree(detail);
 
-        assertThat(json.path("order").path("pickupCardId").asText()).isEqualTo("card");
-        assertThat(json.path("order").path("sn").asText()).isEqualTo("order");
+        assertThat(json.path("order").path("pickupCardId").asString()).isEqualTo("card");
+        assertThat(json.path("order").path("sn").asString()).isEqualTo("order");
         assertThat(json.path("order").path("goodsPrice").asDouble()).isEqualTo(123.45D);
         assertThat(detail.getOrder().getPriceDetail()).isNull();
         assertThat(JSON_MAPPER.valueToTree(order).has("pickupCardId")).isFalse();

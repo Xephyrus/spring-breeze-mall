@@ -49,7 +49,8 @@
   </UserCenterLayout>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
 import { computed, onMounted, onBeforeUnmount, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { ElMessage, ElMessageBox } from 'element-plus';
@@ -58,7 +59,7 @@ import storage from '@/plugins/storage';
 import { getPickupCard, previewPickupCard, redeemPickupCard } from '@/api/pickupCard';
 
 const route = useRoute(), router = useRouter();
-const detail = ref({}), selected = ref([]), addresses = ref([]), addressId = ref('');
+const detail = ref<LooseValue>({}), selected = ref<LooseValue[]>([]), addresses = ref<LooseValue[]>([]), addressId = ref('');
 const loading = ref(false), busy = ref(false), error = ref(''), completed = ref(false);
 let active = true, requestVersion = 0;
 const owner = storage.getItem('userInfo') || '';
@@ -77,7 +78,7 @@ function specsText(value) {
     const specs = typeof value === 'string' ? JSON.parse(value || '{}') : value;
     const values = Array.isArray(specs) ? specs.filter(s => s && s.specName !== 'images').map(s => s.specValue) : Object.entries(specs || {}).filter(([key]) => key !== 'images').map(([, val]) => val);
     return values.filter(v => typeof v === 'string' || typeof v === 'number').join(' / ') || '默认规格';
-  } catch { return typeof value === 'string' && !/^[\s]*[\[{]/.test(value) ? value : '默认规格'; }
+  } catch { return typeof value === 'string' && !/^\s*[[{]/.test(value) ? value : '默认规格'; }
 }
 /** 地址仅用于展示，提交后仍由服务端校验当前会员归属。 */
 function addressText(address) { return `${address.name} ${address.mobile} ${address.consigneeAddressPath || ''} ${address.detail || ''}`; }
@@ -86,7 +87,7 @@ async function loadAddresses() {
   const response = await memberAddress();
   if (!sameOwner()) return;
   if (!response.success) throw new Error(response.message || '地址加载失败');
-  addresses.value = response.result?.records || response.result || [];
+  addresses.value = (response.result as LooseValue)?.records || (response.result as LooseValue) || [];
   if (!addresses.value.some(a => a.id === addressId.value)) addressId.value = (addresses.value.find(a => a.isDefault) || addresses.value[0])?.id || '';
 }
 /** 加载卡详情；离页或新请求发起后丢弃旧响应。 */
@@ -94,13 +95,13 @@ async function load() {
   const version = ++requestVersion;
   loading.value = true; error.value = '';
   try {
-    const response = await getPickupCard(route.query.id);
+    const response = await getPickupCard(String(route.query.id ?? ""));
     if (!sameOwner() || version !== requestVersion) return;
     if (!response.success) throw new Error(response.message || '提货卡加载失败');
-    detail.value = response.result;
+    detail.value = response.result as LooseValue;
     selected.value = detail.value.pickupMode === 'ALL' ? detail.value.goods.map(g => g.id) : [];
     await loadAddresses();
-  } catch (e) { if (sameOwner() && version === requestVersion) error.value = e.message || '加载失败，请重试'; }
+  } catch (e) { if (sameOwner() && version === requestVersion) error.value = (e as LooseValue).message || '加载失败，请重试'; }
   finally { if (sameOwner() && version === requestVersion) loading.value = false; }
 }
 /** 先服务端试算再确认核销，网络异常保留选项，允许幂等重试。 */
@@ -121,8 +122,8 @@ async function submit() {
   } catch (e) {
     if (sameOwner() && e !== 'cancel' && e !== 'close') {
       // 网络超时可能发生在成功提交后，查询原卡确认结果，不重复创建订单。
-      try { const status = await getPickupCard(payload.credentialId); if (sameOwner() && status.success && status.result?.tradeSn) { detail.value = status.result; completed.value = true; return; } } catch { /* 保留原错误供重试 */ }
-      ElMessage.error(e.message || '兑换结果待确认，请重试或查看订单');
+      try { const status = await getPickupCard(payload.credentialId); if (sameOwner() && status.success && (status.result as LooseValue)?.tradeSn) { detail.value = status.result as LooseValue; completed.value = true; return; } } catch { /* 保留原错误供重试 */ }
+      ElMessage.error((e as LooseValue).message || '兑换结果待确认，请重试或查看订单');
     }
   }
   finally { if (sameOwner()) busy.value = false; }

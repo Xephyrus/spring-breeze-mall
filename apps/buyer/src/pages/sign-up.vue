@@ -91,7 +91,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
 import { onMounted, reactive, ref, computed } from "vue";
 import { useRouter } from "vue-router";
 import { Message } from "@/utils/message";
@@ -99,7 +100,7 @@ import * as RegExp from "@spring-breeze/shared/regexp";
 import { md5 } from '@/plugins/md5.js';
 import * as apiLogin from '@/api/login.js';
 import { sendSms } from '@/api/common.js';
-import Verify from '@/components/verify';
+import Verify from '@/components/verify/index.vue';
 import { User, Lock, Iphone, Document } from '@element-plus/icons-vue';
 import config from '@/config';
 import { useAppStore } from '@/stores/app';
@@ -111,14 +112,14 @@ const appStore = useAppStore();
 const logoImg = computed(() => appStore.logoImg);
 
 const year = new Date().getFullYear();
-const formRegist = reactive({
+const formRegist = reactive<LooseValue>({
   // 注册表单
   mobilePhone: '',
   code: '',
   username: '',
   password: ''
 });
-const ruleInline = reactive({
+const ruleInline = reactive<LooseValue>({
   // 验证规则
   username: [{ required: true, message: '请输入用户名' }],
   password: [
@@ -192,15 +193,15 @@ function dispatchSms () {
   }).then(res => {
     if (res.success) {
       Message.success('验证码发送成功');
-      interval.value = setInterval(() => {
+      (interval as LooseValue).value = setInterval(() => {
         time.value--;
         if (time.value === 0) {
           time.value = 60;
           codeMsg.value = '重新发送';
           verifyStatus.value = false;
-          clearInterval(interval.value);
+          clearInterval(interval.value as unknown as number);
         } else {
-          codeMsg.value = time.value;
+          codeMsg.value = String(time.value);
         }
       }, 1000);
     } else {

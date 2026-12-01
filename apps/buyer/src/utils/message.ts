@@ -27,6 +27,8 @@ interface ModalConfirmOptions {
   onCancel?: () => void;
   /** 是否启用按钮 loading（配合 onOk 的异步） */
   loading?: boolean;
+  /** 是否显示关闭按钮（透传给 MessageBox） */
+  closable?: boolean;
 }
 
 /** Notice 的配置 */

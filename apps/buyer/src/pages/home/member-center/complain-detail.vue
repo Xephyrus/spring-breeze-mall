@@ -136,7 +136,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
 import { catchHandledRequestError } from "@/utils/requestError";
 import { computed, onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
@@ -148,7 +149,7 @@ import { communication } from "@/api/order";
 const route = useRoute();
 const router = useRouter();
 
-const detail = ref({}); // 投诉详情
+const detail = ref<LooseValue>({}); // 投诉详情
 const visible = ref(false); // 图片预览
 const previewImage = ref(""); // 预览图片地址
 const submitLoading = ref(false); // 回复消息loading
@@ -162,7 +163,7 @@ const statusLabel = {
   NEW: "待审核",
 };
 // 商家回复内容
-const params = reactive({
+const params = reactive<LooseValue>({
   content: "",
   complainId: "",
 });
@@ -199,7 +200,7 @@ function ownerName(owner) {
 
 function getDetail() {
   // 获取投诉详情
-  getComplainDetail(route.query.id).then((res) => {
+  getComplainDetail(String(route.query.id ?? "")).then((res) => {
     if (res.success) detail.value = res.result;
   });
 }
@@ -223,7 +224,7 @@ function handleSubmit() {
     return;
   }
   submitLoading.value = true;
-  params.complainId = route.query.id;
+  params.complainId = String(route.query.id ?? "");
   communication(params).then((res) => {
     submitLoading.value = false;
     if (res.success) {

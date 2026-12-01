@@ -262,7 +262,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
 import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { Message } from "@/utils/message";
@@ -307,19 +308,19 @@ const router = useRouter();
 
 const count = ref(1); // 商品数量
 const mediaIndex = ref(0); // 展示媒体下标（相册图片/视频）
-const currentSelceted = ref([]); // 当前商品sku
-const mediaList = ref([]); // 媒体列表：视频项在前，其后为图片字符串
-let dp = null; // DPlayer 实例，有视频时进页即创建（静音自动播放）
-const skuDetail = ref({
+const currentSelceted = ref<LooseValue[]>([]); // 当前商品sku
+const mediaList = ref<LooseValue[]>([]); // 媒体列表：视频项在前，其后为图片字符串
+let dp: LooseValue = null; // DPlayer 实例，有视频时进页即创建（静音自动播放）
+const skuDetail = ref<Record<string, LooseValue>>({
   specList: [],
 }); // sku详情
-const goodsSpecList = ref(props.detail.specs); // 商品spec
-const promotionMap = ref(createEmptyPromotionMap());
-const formatList = ref([]); // 选择商品品类的数组
+const goodsSpecList = ref<LooseValue[]>(props.detail.specs || []); // 商品spec
+const promotionMap = ref<Record<string, LooseValue>>(createEmptyPromotionMap());
+const formatList = ref<LooseValue[]>([]); // 选择商品品类的数组
 const loading = ref(false); // 立即购买loading
 const loading1 = ref(false); // 加入购物车loading
 const isCollected = ref(false); // 是否收藏
-const skuList = ref([]); // formatSku 中赋值（原 data 未声明）
+const skuList = ref<LooseValue[]>([]); // formatSku 中赋值（原 data 未声明）
 
 // startCheckout 通过字符串 key 操作对应 loading
 const loadings = { loading, loading1 };
@@ -458,7 +459,6 @@ function select(index, value) {
     let specValues = i.specValues.filter((j) => j.specName !== "images");
     for (let n = 0; n < specValues.length; n++) {
       if (specValues[n].specValue !== currentSelceted.value[n]) {
-        matched = false;
         return;
       }
     }
@@ -574,7 +574,7 @@ function startCheckout(action, loadingKey) {
     params.cartType = "VIRTUAL";
   } else if (isECouponGoods.value) {
     params.cartType = resolveECouponCartType({
-      routeWay: route.query.way,
+      routeWay: String(route.query.way || ""),
       action,
     });
   }
@@ -624,8 +624,8 @@ async function collect() {
 }
 
 // 格式化数据
-function formatSku(list) {
-  let arr = [{}];
+function formatSku(list: LooseValue[]) {
+  let arr: LooseValue[] = [{}];
   list.forEach((item, index) => {
     item.specValues.forEach((spec, specIndex) => {
       let name = spec.specName;

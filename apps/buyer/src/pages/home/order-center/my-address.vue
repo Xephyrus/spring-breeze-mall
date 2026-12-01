@@ -35,7 +35,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
 import { ref, onMounted } from "vue";
 import { useRouter } from "vue-router";
 import { Message, Modal } from "@/utils/message";
@@ -46,7 +47,7 @@ defineOptions({ name: 'my-address' });
 
 const router = useRouter();
 
-const list = ref([]); // 地址列表
+const list = ref<LooseValue[]>([]); // 地址列表
 
 function add () {
   router.push('/home/add-address');
@@ -80,7 +81,7 @@ function del (id) {
 function getAddrList () {
   memberAddress().then((res) => {
     if (res.success) {
-      list.value = res.result.records;
+      list.value = (res.result as LooseValue).records;
     }
   });
 }

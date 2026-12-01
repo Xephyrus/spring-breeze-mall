@@ -179,7 +179,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
 import { computed, onMounted, reactive, ref } from "vue";
 import { useRouter } from "vue-router";
 import { Message } from "@/utils/message";
@@ -206,12 +207,12 @@ const memberDeposit = ref(0); // 余额
 
 const modal = ref(false); // 余额充值
 const withdrawApplyModal = ref(false); // 提现申请
-const formData = reactive({
+const formData = reactive<LooseValue>({
   // 充值金额
   price: 1
 });
 // 提现金额
-const withdrawApplyFormData = reactive({
+const withdrawApplyFormData = reactive<LooseValue>({
   price: 1,
   minPrice: 1,
   type: '',
@@ -219,19 +220,19 @@ const withdrawApplyFormData = reactive({
   connectNumber: '',
 });
 // 余额日志
-const walletForm = reactive({
+const walletForm = reactive<LooseValue>({
   // 搜索框初始化对象
   pageNumber: 1,
   pageSize: 20
 });
 // 充值记录
-const rechargeForm = reactive({
+const rechargeForm = reactive<LooseValue>({
   // 搜索框初始化对象
   pageNumber: 1, // 当前页数
   pageSize: 20 // 页面大小
 });
 // 提现记录
-const withdrawApplyForm = reactive({
+const withdrawApplyForm = reactive<LooseValue>({
   // 搜索框初始化对象
   pageNumber: 1, // 当前页数
   pageSize: 20 // 页面大小
@@ -263,9 +264,9 @@ const formValidate = {
     }
   ]
 };
-const logColumnsData = ref({});
-const rechargeListData = ref({});
-const withdrawApplyColumnsListData = ref({});
+const logColumnsData = ref<LooseValue>({});
+const rechargeListData = ref<LooseValue>({});
+const withdrawApplyColumnsListData = ref<LooseValue>({});
 
 onMounted(() => {
   init();
@@ -274,8 +275,8 @@ onMounted(() => {
 // 初始化数据
 function init() {
   getMembersWallet().then((res) => {
-    frozenDeposit.value = res.result.memberFrozenWallet;
-    memberDeposit.value = res.result.memberWallet;
+    frozenDeposit.value = (res.result as LooseValue).memberFrozenWallet;
+    memberDeposit.value = (res.result as LooseValue).memberWallet;
   });
   getDepositLog(walletForm).then((res) => {
     if (res.message === 'success') {
@@ -375,7 +376,7 @@ function rechargePrice() {
         if (res.message === 'success') {
           router.push({
             path: '/payment',
-            query: {orderType: 'RECHARGE', sn: res.result.rechargeSn}
+            query: {orderType: 'RECHARGE', sn: (res.result as LooseValue).rechargeSn}
           });
         }
       });
@@ -392,8 +393,8 @@ function withdrawalApply() {
   withdrawApplyFormData.connectNumber = '';
   withdrawalSettingVO().then((res) => {
     if (res.code === 200) {
-      withdrawApplyFormData.minPrice = res.result.minPrice;
-      withdrawApplyFormData.type = res.result.type;
+      withdrawApplyFormData.minPrice = (res.result as LooseValue).minPrice;
+      withdrawApplyFormData.type = (res.result as LooseValue).type;
       withdrawApplyFormData.price = 1;
     }
   });

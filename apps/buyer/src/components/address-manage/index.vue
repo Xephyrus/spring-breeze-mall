@@ -43,10 +43,11 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, watch } from "vue";
 import { Message } from "@/utils/message";
-import multipleMap from "@/components/map/multiple-map";
+import type { LooseValue } from "@/types/loose";
+import multipleMap from "@/components/map/multiple-map.vue";
 import {
   newMemberAddress,
   editMemberAddress,
@@ -65,7 +66,7 @@ const props = defineProps({
 const emit = defineEmits(['change']);
 
 const showAddr = ref(false); // 控制模态框显隐
-const formData = ref({ // 表单数据
+const formData = ref<Record<string, LooseValue>>({ // 表单数据
   isDefault: false
 });
 const ruleInline = { // 验证规则
@@ -85,10 +86,9 @@ const ruleInline = { // 验证规则
   ]
 };
 const loading = ref(false); // 提交的加载状态
-const mapMsg = ref({}); // 地图信息
 
-const formRef = ref(null);
-const mapRef = ref(null);
+const formRef = ref<LooseValue>(null);
+const mapRef = ref<LooseValue>(null);
 
 function save () { // 保存地址
   formRef.value.validate((valid) => {
@@ -124,8 +124,8 @@ function getAddrById (id) {
   // 获取地址详情
   getAddrDetail(id).then((res) => {
     if (res.success) {
-      const data = res.result;
-      data.address = res.result.consigneeAddressPath.replace(/,/g, ' ');
+      const data = res.result as Record<string, LooseValue>;
+      data.address = String(data.consigneeAddressPath ?? "").replace(/,/g, ' ');
       formData.value = data;
     }
   });

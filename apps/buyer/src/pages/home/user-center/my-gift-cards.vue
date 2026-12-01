@@ -103,7 +103,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
 import { computed, nextTick, onMounted, reactive, ref } from "vue";
 import { useRouter } from "vue-router";
 import { Message } from "@/utils/message";
@@ -124,8 +125,8 @@ const pendingCount = ref(null);
 const loadFailed = ref(false);
 let listRequestId = 0;
 let pendingCountRequestId = 0;
-const list = ref([]);
-const params = reactive({
+const list = ref<LooseValue[]>([]);
+const params = reactive<LooseValue>({
   pageNumber: 1,
   pageSize: 20,
   sort: "createTime",
@@ -133,7 +134,7 @@ const params = reactive({
   memberCardStatus: "AVAILABLE",
 });
 const bindSubmitting = ref(false);
-const bindForm = ref({
+const bindForm = ref<LooseValue>({
   cardNo: "",
   cardSecret: "",
 });
@@ -181,7 +182,7 @@ async function refreshPendingCount() {
   try {
     const res = await getGiftCardCashMemberCardPage({ memberCardStatus: "PENDING_ACTIVATION", pageNumber: 1, pageSize: 1 });
     if (requestId === pendingCountRequestId && res.success && res.result) {
-      pendingCount.value = Number(res.result.total) || 0;
+      pendingCount.value = Number((res.result as LooseValue).total) || 0;
     }
   } catch {
     // 统计失败时保留已知数量，不将未知数量显示成零。
@@ -237,8 +238,8 @@ function getList() {
       if (requestId !== listRequestId) return;
       loading.value = false;
       if (res.success && res.result) {
-        list.value = res.result.records || [];
-        total.value = res.result.total || 0;
+        list.value = (res.result as LooseValue).records || [];
+        total.value = (res.result as LooseValue).total || 0;
         if (p.memberCardStatus === "PENDING_ACTIVATION") {
           ++pendingCountRequestId;
           pendingCount.value = Number(total.value);
@@ -311,7 +312,7 @@ function onCardPrimaryAction(item) {
       return;
     }
     activatingId.value = memberCardId;
-    activateGiftCardCashMemberCard(memberCardId)
+    activateGiftCardCashMemberCard(memberCardId as any)
       .then((res) => {
         if (res.success) {
           Message.success(res.message || "激活成功");

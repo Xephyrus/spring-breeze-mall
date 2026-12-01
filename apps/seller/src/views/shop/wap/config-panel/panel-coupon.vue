@@ -76,7 +76,7 @@
   </div>
 </template>
 
-<script>
+<script lang="ts">
 import GradientField from "../controls/gradient-field.vue";
 import SliderField from "../controls/slider-field.vue";
 

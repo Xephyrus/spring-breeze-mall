@@ -85,7 +85,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
 import { ref, computed, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { ArrowRight } from '@element-plus/icons-vue';
@@ -178,7 +179,7 @@ const fallbackCategories = [
   }
 ];
 
-const systemCategories = ref([]);
+const systemCategories = ref<LooseValue[]>([]);
 const activeIndex = ref(-1);
 const activeCategory = ref(null);
 const panelVisible = ref(false);
@@ -257,7 +258,7 @@ function handleMouseLeave() {
   activeCategory.value = null;
 }
 
-function goGoodsList(id, secondId, firstId) {
+function goGoodsList(id, secondId?, firstId?) {
   const arr = [firstId, secondId, id];
   if (!arr[1]) arr.splice(0, 2);
   if (!arr[0]) arr.shift();
@@ -272,7 +273,7 @@ function loadCategories() {
   try {
     const cached = localStorage.getItem('category');
     const exp = localStorage.getItem('category_expiration_time');
-    if (cached && exp && new Date() <= Number(exp)) {
+    if (cached && exp && new Date().getTime() <= Number(exp)) {
       const parsed = JSON.parse(cached);
       if (Array.isArray(parsed) && parsed.length) {
         systemCategories.value = parsed;
@@ -287,7 +288,7 @@ function loadCategories() {
     if (res.success && Array.isArray(res.result) && res.result.length) {
       systemCategories.value = res.result;
       const expTime = new Date().setHours(new Date().getHours() + 1);
-      localStorage.setItem('category_expiration_time', expTime);
+      localStorage.setItem('category_expiration_time', String(expTime));
       localStorage.setItem('category', JSON.stringify(res.result));
     }
   }).catch(err => {

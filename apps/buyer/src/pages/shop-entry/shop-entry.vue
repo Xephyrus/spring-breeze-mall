@@ -113,21 +113,22 @@
     </el-dialog>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
 import { onMounted, reactive, ref } from "vue";
 import { Check, Shop } from "@element-plus/icons-vue";
 import { agreement, applyStatus } from "@/api/shopentry";
-import firstApply from "./first-apply";
-import secondApply from "./second-apply";
-import thirdApply from "./third-apply";
+import firstApply from "./first-apply.vue";
+import secondApply from "./second-apply.vue";
+import thirdApply from "./third-apply.vue";
 
 const currentIndex = ref(0); // 当前步骤
 const showAgreement = ref(false); // 协议显示
 const agreementCon = ref(""); // 协议内容
 const checked = ref(false); // 选中协议
-const firstData = reactive({}); // 第一步数据
-const secondData = reactive({}); // 第二步数据
-const thirdData = reactive({}); // 第三步数据
+const firstData = reactive<Record<string, LooseValue>>({}); // 第一步数据
+const secondData = reactive<Record<string, LooseValue>>({}); // 第二步数据
+const thirdData = reactive<Record<string, LooseValue>>({}); // 第三步数据
 const storeDisable = ref(""); // APPLY OPEN 开店中 CLOSED 关闭 REFUSED 拒绝 APPLYING 申请中，审核
 const initLoading = ref(true);
 const agreementAccepted = ref(false); // 是否已同意入驻协议
@@ -201,7 +202,7 @@ function assignApplyData(data) {
 function getArticle() {
   // 入驻协议：库中无 STORE_REGISTER 文章时 result 为 null，不能直接读 content
   agreement().then((res) => {
-    agreementCon.value = res.result?.content || "";
+    agreementCon.value = (res.result as LooseValue)?.content || "";
   });
 }
 

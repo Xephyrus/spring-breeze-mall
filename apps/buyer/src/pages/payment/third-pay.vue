@@ -44,7 +44,7 @@
     <BaseFooter></BaseFooter>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { Message } from "@/utils/message";
@@ -91,7 +91,7 @@ function handlePay () {
     .then((res) => {
       payLoading.value = false;
       if (res.success && res.result) {
-        qrcode.value = res.result;
+        qrcode.value = res.result as string;
         num.value = 0;
         interval = setInterval(callback, 5000);
         return;

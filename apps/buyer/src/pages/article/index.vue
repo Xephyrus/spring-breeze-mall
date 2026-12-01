@@ -61,7 +61,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
 import { onMounted, reactive, ref } from 'vue'
 import TopBar from '@/components/index-decorate/components/top-bar.vue';
 import SearchHeader from '@/components/index-decorate/components/search-header.vue';
@@ -72,13 +73,13 @@ defineOptions({ name: 'ArticleIndex' })
 
 const route = useRoute()
 
-const list = ref([])
-const detail = ref({})
-const articleList = ref([])
+const list = ref<LooseValue[]>([])
+const detail = ref<LooseValue>({})
+const articleList = ref<LooseValue[]>([])
 const activeName = ref('')
-const openName = ref([])
+const openName = ref<LooseValue[]>([])
 const menuKey = ref(0)
-const params = reactive({ pageNumber: 1, pageSize: 20, categoryId: '', sort: 'sort' })
+const params = reactive<LooseValue>({ pageNumber: 1, pageSize: 20, categoryId: '', sort: 'sort' })
 const showList = ref(true)
 const total = ref(0)
 const categoryError = ref(false)
@@ -123,10 +124,10 @@ async function getList(id = activeName.value) {
   params.categoryId = id || ''
   try {
     const res = await fetchArticleList({ ...params }, { skipMessage: true })
-    if (!res.success || !Array.isArray(res.result?.records)) throw new Error('列表响应无效')
+    if (!res.success || !Array.isArray((res.result as LooseValue)?.records)) throw new Error("列表响应无效")
     if (requestId !== contentRequestId) return
-    articleList.value = res.result.records
-    total.value = Number(res.result.total) || 0
+    articleList.value = (res.result as LooseValue).records
+    total.value = Number((res.result as LooseValue).total) || 0
   } catch {
     if (requestId === contentRequestId) contentError.value = '文章加载失败，请稍后重试。'
   } finally {

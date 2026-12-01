@@ -20,7 +20,7 @@
         <div class="section-title">图片设置</div>
         <div class="img-item" v-for="(item, index) in res.options.list" :key="index">
           <div class="img-item-head">
-            <span>图片 {{ index + 1 }}</span>
+            <span>图片 {{ Number(index) + 1 }}</span>
             <div class="img-item-ops">
               <el-icon
                 :class="{ disabled: index === 0 }"
@@ -183,12 +183,13 @@
   </div>
 </template>
 
-<script>
+<script lang="ts">
+import type { LooseValue } from "@/types/loose";
 import { Top, Bottom, Delete } from "@element-plus/icons-vue";
 import ColorField from "../controls/color-field.vue";
 import GradientField from "../controls/gradient-field.vue";
 import SliderField from "../controls/slider-field.vue";
-import ossManage from "@/views/sys/oss-manage/oss-manage";
+import ossManage from "@/views/sys/oss-manage/oss-manage.vue";
 import ways from "@/constants/link-categories";
 
 const DEFAULTS = {
@@ -237,7 +238,7 @@ export default {
         { value: "right", title: "居右" },
       ],
       picModelFlag: false,
-      currentItem: null,
+      currentItem: null as LooseValue,
     };
   },
   created() {
@@ -258,7 +259,7 @@ export default {
       this.currentItem = item;
       this.picModelFlag = true;
       this.$nextTick(() => {
-        const oss = this.$refs.ossManage;
+        const oss = (this.$refs as LooseValue).ossManage;
         if (!oss) return;
         oss.selectImage = true;
         oss.fileType = "pic";
@@ -273,7 +274,7 @@ export default {
     },
     pickLink(item) {
       this.currentItem = item;
-      const dialog = this.$refs.liliDialog;
+      const dialog = (this.$refs as LooseValue).liliDialog;
       dialog.clearGoodsSelected();
       dialog.goodsFlag = false;
       dialog.flag = true;

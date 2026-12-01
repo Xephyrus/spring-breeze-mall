@@ -63,7 +63,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useSiteSettings } from '@/composables/useSiteSettings'
@@ -155,9 +155,6 @@ function goArticle() {
   justify-content: space-between;
 
 }
-.servece-type-info{
-
-}
 .servece-type-info ul {
   list-style: none;
 }
@@ -216,8 +213,6 @@ a{
   line-height: 13px;
   color: #333333;
 }
-
-
 
 .link-item {
   padding: 0px 8px;

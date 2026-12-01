@@ -21,7 +21,7 @@
         <div class="section-tip">当前风格：{{ res.name }}，请按布局区域配置对应图片</div>
         <div class="img-item" v-for="(item, index) in res.options.list" :key="index">
           <div class="img-item-head">
-            <span>图片 {{ index + 1 }}</span>
+            <span>图片 {{ Number(index) + 1 }}</span>
             <span class="img-size" v-if="item.size">建议尺寸 {{ item.size }}</span>
           </div>
           <div class="img-preview" v-if="item.img">
@@ -100,8 +100,9 @@
   </div>
 </template>
 
-<script>
-import ossManage from "@/views/sys/oss-manage/oss-manage";
+<script lang="ts">
+import type { LooseValue } from "@/types/loose";
+import ossManage from "@/views/sys/oss-manage/oss-manage.vue";
 import ways from "@/constants/link-categories";
 import { modelData } from "@/constants/decorate-wap";
 // import ColorField from "../controls/color-field.vue";
@@ -136,7 +137,7 @@ export default {
         { key: "style", title: "样式" },
       ],
       picModelFlag: false,
-      currentItem: null,
+      currentItem: null as LooseValue,
     };
   },
   computed: {
@@ -164,7 +165,7 @@ export default {
       this.currentItem = item;
       this.picModelFlag = true;
       this.$nextTick(() => {
-        const oss = this.$refs.ossManage;
+        const oss = (this.$refs as LooseValue).ossManage;
         if (!oss) return;
         oss.selectImage = true;
         oss.fileType = "pic";
@@ -179,7 +180,7 @@ export default {
     },
     pickLink(item) {
       this.currentItem = item;
-      const dialog = this.$refs.liliDialog;
+      const dialog = (this.$refs as LooseValue).liliDialog;
       dialog.clearGoodsSelected();
       dialog.goodsFlag = false;
       dialog.flag = true;

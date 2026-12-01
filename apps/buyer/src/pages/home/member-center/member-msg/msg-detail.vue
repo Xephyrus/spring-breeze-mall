@@ -22,7 +22,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
 import { onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { Message, Modal } from "@/utils/message";
@@ -36,11 +37,11 @@ const router = useRouter();
 
 const CACHE_KEY = 'buyer-member-message';
 
-const detail = ref({});
+const detail = ref<LooseValue>({});
 const loaded = ref(false);
 
 function loadDetail () {
-  const id = route.query.id
+  const id = String(route.query.id ?? "")
   if (!id) {
     loaded.value = true
     return
@@ -48,7 +49,7 @@ function loadDetail () {
   const cached = readCache(id)
   if (cached) detail.value = cached
   getMemberMessage(id).then(res => {
-    if (res && res.success && res.result && res.result.id) {
+    if (res && res.success && res.result && (res.result as LooseValue).id) {
       detail.value = res.result
       sessionStorage.setItem(CACHE_KEY, JSON.stringify(res.result))
     }

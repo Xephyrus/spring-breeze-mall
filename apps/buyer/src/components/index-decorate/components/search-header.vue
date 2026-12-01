@@ -74,7 +74,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
 import { ref, computed, watch, onMounted } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { Search, ShoppingCart } from '@element-plus/icons-vue';
@@ -155,7 +156,7 @@ const cartCount = computed(() => {
 });
 
 function handleSearch() {
-  const kw = (keyword.value || '').trim();
+  const kw = String(keyword.value || '').trim();
   emit('search', kw);
   if (currentSearchType.value === 'store') {
     if (route.path === '/store-list') {
@@ -192,8 +193,8 @@ function quickSearch(word) {
 function getCartList() {
   if (storage.getItem('userInfo')) {
     fetchCartCount().then((res) => {
-      appStore.setCartNum(res.result);
-      storage.setItem('cartNum', res.result);
+      appStore.setCartNum(res.result as LooseValue);
+      storage.setItem('cartNum', res.result as LooseValue);
     }).catch(() => {});
   }
 }

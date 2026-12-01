@@ -12,13 +12,13 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { onMounted } from "vue";
 
 defineOptions({ name: 'pay-done' });
 
 onMounted(() => {
-  document.querySelector('.pay-done').style.height = window.innerHeight + 'px'
+  (document.querySelector('.pay-done') as HTMLElement | null)!.style.height = window.innerHeight + 'px'
 });
 </script>
 

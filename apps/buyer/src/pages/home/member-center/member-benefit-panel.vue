@@ -25,17 +25,21 @@
     </el-dialog>
   </section>
 </template>
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
 import { computed, ref, watch } from 'vue'
-const props = defineProps({gradeDetails:{type:Array,default:()=>[]},currentGradeId:{type:String,default:''}})
-const selectedId = ref(''), detail = ref(null)
-const enabledGrades = computed(()=>props.gradeDetails.filter(item=>item.grade?.gradeState === 'OPEN'))
-const selected = computed(()=>enabledGrades.value.find(item=>item.grade.id === selectedId.value))
-const current = computed(()=>enabledGrades.value.find(item=>item.grade.id === props.currentGradeId))
-const owned = benefit => (current.value?.benefits || []).some(item=>item.id === benefit.id)
-function config(benefit) { try { return JSON.parse(benefit.benefitConfig || '{}') } catch { return {} } }
+const props = withDefaults(defineProps<{ gradeDetails?: LooseValue[]; currentGradeId?: string }>(), {
+  gradeDetails: () => [],
+  currentGradeId: '',
+})
+const selectedId = ref(''), detail = ref<LooseValue>(null)
+const enabledGrades = computed(()=>props.gradeDetails.filter((item: LooseValue)=>item.grade?.gradeState === 'OPEN'))
+const selected = computed(()=>enabledGrades.value.find((item: LooseValue)=>item.grade.id === selectedId.value))
+const current = computed(()=>enabledGrades.value.find((item: LooseValue)=>item.grade.id === props.currentGradeId))
+const owned = (benefit: LooseValue) => (current.value?.benefits || []).some((item: LooseValue)=>item.id === benefit.id)
+function config(benefit: LooseValue) { try { return JSON.parse(benefit.benefitConfig || '{}') } catch { return {} } }
 watch([()=>props.currentGradeId,enabledGrades],()=>{
-  if(!selectedId.value || !enabledGrades.value.some(item=>item.grade.id===selectedId.value)) selectedId.value=props.currentGradeId || enabledGrades.value[0]?.grade.id || ''
+  if(!selectedId.value || !enabledGrades.value.some((item: LooseValue)=>item.grade.id===selectedId.value)) selectedId.value=props.currentGradeId || enabledGrades.value[0]?.grade.id || ''
 },{immediate:true})
 </script>
 <style scoped>

@@ -59,8 +59,8 @@
         >
           <div class="img-wrap">
             <img :src="item.img" loading="lazy" decoding="async" alt="" />
-            <div class="jiaobiao" :class="'jiaobiao' + (index + 1)">
-              {{ index + 1 }}
+            <div class="jiaobiao" :class="'jiaobiao' + (Number(index) + 1)">
+              {{ Number(index) + 1 }}
             </div>
           </div>
           <p>{{ item.name }}</p>
@@ -70,7 +70,7 @@
     </div>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { ref } from 'vue'
 
 const props = defineProps({

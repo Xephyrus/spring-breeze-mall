@@ -24,7 +24,7 @@
                 loading="lazy"
                 decoding="async"
                 alt=""
-                @error="$event.target.style.visibility = 'hidden'"
+                @error="($event as any).target.style.visibility = 'hidden'"
               />
             </div>
             <div class="goods-name" @click="linkTo(`/goods-detail?goodsId=${item.goodsId}&skuId=${item.skuId}`)">
@@ -50,7 +50,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
 import { reactive, ref, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { evolutionList } from '@/api/order.js';
@@ -59,11 +60,11 @@ defineOptions({ name: 'comment-list' });
 
 const router = useRouter();
 
-const commentWay = ref([`待评价`, `待追评`, `已评价`]); // 评价分类
+const commentWay = ref<LooseValue[]>([`待评价`, `待追评`, `已评价`]); // 评价分类
 const loading = ref(false); // 加载状态
-const list = ref([]); // 评价列表
+const list = ref<LooseValue[]>([]); // 评价列表
 const total = ref(0); // 评价总数
-const params = reactive({ // 请求参数
+const params = reactive<LooseValue>({ // 请求参数
   pageNumber: 1,
   pageSize: 20
 });
@@ -71,12 +72,12 @@ const params = reactive({ // 请求参数
 function getList () { // 获取评价列表
   evolutionList(params).then(res => {
     if (res.success) {
-      const records = res.result.records;
+      const records = (res.result as LooseValue).records;
       records.forEach(element => {
         element.descriptionScore = Number(element.descriptionScore)
       });
       list.value = records;
-      total.value = res.result.total
+      total.value = (res.result as LooseValue).total
     }
   })
 }

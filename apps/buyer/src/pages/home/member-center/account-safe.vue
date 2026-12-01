@@ -77,7 +77,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
 import { computed, nextTick, onMounted, reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { Message, Modal } from "@/utils/message";
@@ -94,13 +95,13 @@ const pwdStatus = ref('');
 const connectLoading = ref(false);
 const bindModalVisible = ref(false);
 const bindSubmitLoading = ref(false);
-const connectBoundTypes = ref([]);
-const thirdAccountTypes = ref([
+const connectBoundTypes = ref<LooseValue[]>([]);
+const thirdAccountTypes = ref<LooseValue[]>([
   { type: 'WECHAT', label: '微信' }
 ]);
 const qrCodeLoading = ref(false);
 const qrCodeBase64 = ref('');
-const bindForm = reactive({
+const bindForm = reactive<LooseValue>({
   type: '',
   typeLabel: '',
   unionID: ''

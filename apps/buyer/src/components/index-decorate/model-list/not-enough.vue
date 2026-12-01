@@ -31,7 +31,7 @@
     </div>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
@@ -80,9 +80,7 @@ function handleScrollx() {
 }
 
 function toguid(path, id) {
-  var path = path;
-  var Id = id;
-  localStorage.setItem('toId', Id);
+  localStorage.setItem('toId', id);
   router.push(path);
 }
 

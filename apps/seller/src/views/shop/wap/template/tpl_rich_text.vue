@@ -13,7 +13,7 @@
   </div>
 </template>
 
-<script>
+<script lang="ts">
 const px = (v) => `${(Number(v) || 0) / 2}px`;
 
 export default {

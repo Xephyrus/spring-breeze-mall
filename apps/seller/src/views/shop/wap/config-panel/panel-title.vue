@@ -147,10 +147,11 @@
   </div>
 </template>
 
-<script>
+<script lang="ts">
+import type { LooseValue } from "@/types/loose";
 import ColorField from "../controls/color-field.vue";
 import SliderField from "../controls/slider-field.vue";
-import ossManage from "@/views/sys/oss-manage/oss-manage";
+import ossManage from "@/views/sys/oss-manage/oss-manage.vue";
 import ways from "@/constants/link-categories";
 
 const DEFAULTS = {
@@ -227,7 +228,7 @@ export default {
     pickImage() {
       this.picModelFlag = true;
       this.$nextTick(() => {
-        const oss = this.$refs.ossManage;
+        const oss = (this.$refs as LooseValue).ossManage;
         if (!oss) return;
         oss.selectImage = true;
         oss.fileType = "pic";
@@ -241,7 +242,7 @@ export default {
       }
     },
     pickLink() {
-      const dialog = this.$refs.liliDialog;
+      const dialog = (this.$refs as LooseValue).liliDialog;
       dialog.clearGoodsSelected();
       dialog.goodsFlag = false;
       dialog.flag = true;

@@ -31,8 +31,8 @@
 | 端 | 说明 | 状态 |
 |---|---|---|
 | **manager** 平台运营端 | 商品、订单、会员、营销、分销、直播、装修、统计、系统设置 | ✅ Vue 3.5 + TS + Vite 8（路由/菜单 kebab 已对齐） |
-| **seller** 商家端 | 商家入驻、商品、订单、结算 | ✅ Vue 3 + TS + Vite 8（路由 kebab 已对齐） |
-| **buyer** PC 买家端 | 商城前台 | ✅ Vue 3 + TS + Vite 8（路由 name/path kebab 已对齐） |
+| **seller** 商家端 | 商家入驻、商品、订单、结算 | ✅ Vue 3 + TS + Vite 8（SFC 全量 `lang="ts"`，`strictTemplates` 已对齐 manager） |
+| **buyer** PC 买家端 | 商城前台 | ✅ Vue 3 + TS + Vite 8（SFC 全量 `lang="ts"`，路由 kebab 已对齐） |
 | **im** 客服端 | 在线客服、实时会话 | ✅ Vue 3 + TS + Vite 8 + SCSS（路由 kebab 已对齐；typecheck 0） |
 | **uniapp** 移动端 | H5 / 小程序 / App | ✅ TS 全量（214 个 SFC + 112 个 `.ts`），构建仍走 HBuilderX |
 
@@ -41,7 +41,7 @@
 | 端 | `typecheck` | `lint` | 测试 |
 |---|---|---|---|
 | manager | 0 错误 | 0 error / 0 warning（ratchet） | vitest **114**（filters / axios / 装修 / 组件 / 售后等） |
-| seller | 0 错误 | 0 error / 0 warning | vitest **52**（发货 / 售后 / axios / 规格 / 组件） |
+| seller | 0 错误 | 0 error / 0 warning | vitest **85**（发货 / 售后 / axios / 规格 / 组件） |
 | im | 0 错误 | 0 error / 0 warning | vitest **22**（date / request / loading） |
 | buyer | 0 错误 | 0 error / 0 warning | vitest **38**（filters / requestError / 主题 / 履约 / 组件） |
 | uniapp | **0 错误**（原 274） | 0 error / 0 warning（原 24，已清零） | **16** 个 node 脚本 |

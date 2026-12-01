@@ -21,7 +21,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
 import { ref } from "vue";
 import { useRouter } from "vue-router";
 import { openLink } from "@/utils/buyerLogin";
@@ -41,7 +42,7 @@ const flag = ref(false);
 const tabIndex = ref(0);
 const current = ref(0);
 const showModal = ref(false);
-const selected = ref({}); // 已选数据
+const selected = ref<LooseValue>({}); // 已选数据
 const picModelFlag = ref(false);
 
 function handleClick(val) {

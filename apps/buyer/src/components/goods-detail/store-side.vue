@@ -65,7 +65,8 @@
   </aside>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
 import { computed, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { Message, Modal } from "@/utils/message";
@@ -100,10 +101,10 @@ const props = defineProps({
 const route = useRoute();
 const router = useRouter();
 
-const store = ref({});
+const store = ref<Record<string, LooseValue>>({});
 const logoError = ref(false);
 const collected = ref(false);
-const recommends = ref([]);
+const recommends = ref<LooseValue[]>([]);
 // 原 talkIm mixin 的 IM 链接
 const IMLink = ref("");
 
@@ -210,7 +211,7 @@ function promptLogin() {
 async function getIMDetailMethods() {
   let res = await getIMDetail();
   if (res.success) {
-    IMLink.value = res.result;
+    IMLink.value = String(res.result ?? "");
   }
 }
 

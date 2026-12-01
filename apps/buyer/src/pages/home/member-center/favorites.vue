@@ -21,7 +21,7 @@
                 loading="lazy"
                 decoding="async"
                 alt=""
-                @error="$event.target.style.visibility = 'hidden'"
+                @error="($event as any).target.style.visibility = 'hidden'"
               />
             </div>
             <div class="fav-info">
@@ -60,7 +60,7 @@
                 loading="lazy"
                 decoding="async"
                 alt=""
-                @error="$event.target.style.visibility = 'hidden'"
+                @error="($event as any).target.style.visibility = 'hidden'"
               />
             </div>
             <div class="fav-info">
@@ -84,7 +84,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
 import { computed, onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { Modal } from "@/utils/message";
@@ -102,10 +103,10 @@ const props = defineProps({
 const route = useRoute();
 const router = useRouter();
 
-const favoriteWay = ref(['收藏商品', '收藏店铺']); // 收藏分类
-const list = ref([]); // 收藏列表
+const favoriteWay = ref<LooseValue[]>(['收藏商品', '收藏店铺']); // 收藏分类
+const list = ref<LooseValue[]>([]); // 收藏列表
 const total = ref(0); // 收藏总数
-const params = reactive({ // 请求参数
+const params = reactive<LooseValue>({ // 请求参数
   pageNumber: 1,
   pageSize: 100,
   type: route.query.type || 'GOODS'
@@ -128,7 +129,7 @@ function getList() { // 获取商品收藏列表
   spinShow.value = true
   collectList(params).then(res => {
     if (res.success && res.result) {
-      list.value = res.result.records || [];
+      list.value = (res.result as LooseValue).records || [];
     }
   }).catch(() => {
     list.value = [];
@@ -141,7 +142,7 @@ function getStoreList() { // 获取店铺收藏列表
   spinShow.value = true
   storeCollectList(params).then(res => {
     if (res.success && res.result) {
-      list.value = res.result.records || [];
+      list.value = (res.result as LooseValue).records || [];
     }
   }).catch(() => {
     list.value = [];
@@ -193,7 +194,7 @@ function openItem (item) {
   buynow(item.skuId, item.goodsId)
 }
 
-function buynow(skuId, goodsId, storeId) { // 跳转详情
+function buynow(skuId, goodsId, storeId?) { // 跳转详情
   let url
   if (params.type === 'STORE') {
     url = router.resolve({

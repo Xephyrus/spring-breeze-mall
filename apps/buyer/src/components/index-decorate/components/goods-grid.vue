@@ -52,7 +52,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { ElMessage } from 'element-plus';
@@ -117,6 +118,16 @@ const customStyle = computed(() => {
       : '12px'
   };
 });
+
+const router = useRouter();
+function handleNavigate(url: LooseValue) {
+  if (!url) return;
+  if (typeof url === "string" && url.startsWith("http")) {
+    window.open(url, "_blank");
+    return;
+  }
+  router.push(String(url));
+}
 
 function addToCart(item) {
   ElMessage.success(`已将 "${item.goodsName?.slice(0, 10)}..." 加入购物车`);

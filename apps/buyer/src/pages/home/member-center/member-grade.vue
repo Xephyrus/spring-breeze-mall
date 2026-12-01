@@ -87,30 +87,31 @@
 
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
 import { computed, onMounted, reactive, ref } from 'vue'
 import MemberBenefitPanel from './member-benefit-panel.vue'
 import { memberGradeCurrent, memberGradeList, memberGradeRules } from '@/api/member.js'
 
 defineOptions({ name: 'member-grade' })
 
-const ruleList = ref([])
+const ruleList = ref<LooseValue[]>([])
 const rulesLoading = ref(false)
 const rulesDescription = ref('')
 /** 接口返回 List MemberGradeDetailVO，每项 { grade, benefits } */
-const gradeDetails = ref([])
-const gradeList = ref([])
-const currentGrade = ref({})
+const gradeDetails = ref<LooseValue[]>([])
+const gradeList = ref<LooseValue[]>([])
+const currentGrade = ref<LooseValue>({})
 const currentExperience = ref(0)
 const currentGradeId = ref('')
 const selectedRuleKey = ref('')
 const activeGradeTab = ref('rules')
 const logLoading = ref(false)
-const params = reactive({
+const params = reactive<LooseValue>({
   pageNumber: 1,
   pageSize: 20
 })
-const experienceLogs = ref({})
+const experienceLogs = ref<LooseValue>({})
 
 const rulesMap = computed(() => {
   const map = {}
@@ -185,8 +186,8 @@ function loadRules () {
   memberGradeRules()
     .then(res => {
       if (res && res.success) {
-        const items = res.result && Array.isArray(res.result.items) ? res.result.items : []
-        rulesDescription.value = (res.result && res.result.description) || ''
+        const items = res.result && Array.isArray((res.result as LooseValue).items) ? (res.result as LooseValue).items : []
+        rulesDescription.value = (res.result && (res.result as LooseValue).description) || ''
         ruleList.value = items
       }
     })
@@ -222,7 +223,7 @@ function loadGradeList () {
 
 function loadCurrent () {
   logLoading.value = true
-  const reqParams = {
+  const reqParams: LooseValue = {
     pageNumber: params.pageNumber,
     pageSize: params.pageSize
   }
@@ -230,10 +231,10 @@ function loadCurrent () {
   memberGradeCurrent(reqParams)
     .then(res => {
       if (res && res.success && res.result) {
-        currentGrade.value = res.result.grade || {}
-        currentExperience.value = res.result.experience || 0
-        currentGradeId.value = res.result.gradeId || (currentGrade.value && currentGrade.value.id) || ''
-        experienceLogs.value = res.result.experienceLogs || {}
+        currentGrade.value = (res.result as LooseValue).grade || {}
+        currentExperience.value = (res.result as LooseValue).experience || 0
+        currentGradeId.value = (res.result as LooseValue).gradeId || (currentGrade.value && currentGrade.value.id) || ''
+        experienceLogs.value = (res.result as LooseValue).experienceLogs || {}
       }
     })
     .finally(() => {

@@ -12,6 +12,14 @@ interface RuntimeBaseConfig {
 
 declare const BASE: RuntimeBaseConfig;
 
+/** 高德 AMapUI（amap-jsapi-loader 注入） */
+declare const AMapUI: {
+  PositionPicker: new (options: Record<string, unknown>) => {
+    start: () => void;
+    on: (event: string, cb: (...args: unknown[]) => void) => void;
+  };
+};
+
 interface ImportMetaEnv {
   readonly VUE_APP_PUBLIC_PATH?: string;
   readonly DEV: boolean;

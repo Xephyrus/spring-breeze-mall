@@ -478,6 +478,7 @@ src/utils/request.ts(13,16): error TS7016: Could not find a declaration file for
 |---|---|
 | M1 Vite 迁移 | ✅ |
 | M2 TypeScript 化（42 → 1 个豁免 `.js`） | ✅ |
+| M2.14 Vue SFC `lang="ts"` + 配置收紧 | ✅ |
 | M3 kebab 命名（113 文件 + 12 目录） | ✅ |
 | M4.1 `global.scss` 拆分（CSS −46%） | ✅ |
 | M4.2 shared 复用评估 | ⏭ 略（见下） |
@@ -488,3 +489,22 @@ src/utils/request.ts(13,16): error TS7016: Could not find a declaration file for
 `element-plus` 的 loading/提示、`qs` 表单序列化、`skipAuthHandler`/`needToken` 等业务开关，
 接入 `createHttpClient` 需要把这些全部做成 hooks，风险远大于收益，**明确不复用**。
 `packages/shared` 目前只在 manager / seller 侧使用。
+
+## M2.14：Vue SFC TypeScript 化（已完成）
+
+基础设施 `.ts` 齐备后，原先全部 SFC 仍是 `<script setup>` 无 `lang`（按 JS 检查）。
+按 manager / seller / im 务实路径分批加 `lang="ts"`、修 typecheck，最后收紧配置：
+
+| 批次 | 内容 |
+|---|---|
+| B0 | `types/loose.ts`（`LooseValue`）+ `types/vue-augment.d.ts` |
+| B1–B2 | `App` / 小组件 / `components/` 业务组件 |
+| B3 | `pages/` 中小页面 |
+| B4 | `components/index-decorate/**`（装修 JSON 统一 `LooseValue`） |
+| B5 | 超大页 + Options 残留改为 `script setup lang="ts"` |
+| B6 | `allowJs: false`、`strictTemplates: true`；全局组件 / `v-loading` / 历史透传属性补进 `vue-augment` |
+
+**门禁对齐 manager**：`typecheck` / `lint` / `test` / `build` 全绿。
+仅豁免：`components/index-decorate/presets/double11Preset.js`（`tsconfig.app.json` exclude）。
+
+**follow-up**：seller wap 装修 16 个 panel/tpl 已补全 `lang="ts"`（见 seller README / MIGRATION）。

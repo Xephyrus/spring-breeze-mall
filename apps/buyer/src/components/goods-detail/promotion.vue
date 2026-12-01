@@ -18,7 +18,7 @@
     </span>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { onMounted, ref } from 'vue';
 import { AlarmClock } from '@element-plus/icons-vue';
 
@@ -36,27 +36,24 @@ const end = ref(''); // 结束状态
 const hours = ref(''); // 小时
 const minutes = ref(''); // 分钟
 const seconds = ref(''); // 秒
-let interval = null; // 定时器
+let interval: ReturnType<typeof setInterval> | null = null; // 定时器
 
-function countDown (val) { // 倒计时方法
-  function addZero (i) {
-    return i < 10 ? '0' + i : i + '';
+function countDown (val: number | string) { // 倒计时方法
+  function addZero (i: number) {
+    return i < 10 ? '0' + i : String(i);
   }
-  var nowtime = new Date();
-  var endtime = new Date(val);
-  var lefttime = parseInt((endtime.getTime() - nowtime.getTime()) / 1000);
-  var h = parseInt((lefttime / (60 * 60)) % 24);
-  var m = parseInt((lefttime / 60) % 60);
-  var s = parseInt(lefttime % 60);
-  h = addZero(h);
-  m = addZero(m);
-  s = addZero(s);
-  hours.value = h;
-  minutes.value = m
-  seconds.value = s;
+  const nowtime = new Date();
+  const endtime = new Date(val);
+  const lefttime = Math.floor((endtime.getTime() - nowtime.getTime()) / 1000);
+  const h = Math.floor((lefttime / (60 * 60)) % 24);
+  const m = Math.floor((lefttime / 60) % 60);
+  const s = Math.floor(lefttime % 60);
+  hours.value = addZero(h);
+  minutes.value = addZero(m);
+  seconds.value = addZero(s);
   if (lefttime <= 0) {
     end.value = `活动已结束`;
-    clearInterval(interval)
+    if (interval != null) clearInterval(interval);
   }
 }
 

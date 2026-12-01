@@ -18,7 +18,8 @@
     </div>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
 import { onMounted, ref, watch } from "vue";
 import { Message } from "@/utils/message";
 import AMapLoader from "@amap/amap-jsapi-loader";
@@ -35,8 +36,8 @@ let map = null; // 初始化地图
 let autoComplete = null; // 初始化搜索方法
 let geocoder = null; // 初始化地理、坐标转化
 let positionPicker = null; // 地图拖拽选点
-const tips = ref([]); //搜索关键字列表
-const addrContent = ref({}); // 回显地址信息
+const tips = ref<LooseValue[]>([]); //搜索关键字列表
+const addrContent = ref<Record<string, LooseValue>>({}); // 回显地址信息
 const loading = ref(false); // 加载状态
 
 watch(mapSearch, function (val) {

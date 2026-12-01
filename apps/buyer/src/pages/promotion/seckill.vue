@@ -124,7 +124,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import { seckillByDay } from "@/api/promotion";
@@ -132,8 +133,8 @@ import SearchHeader from "@/components/index-decorate/components/search-header.v
 
 const router = useRouter();
 
-const list = ref([]); // 秒杀时段列表
-const goodsList = ref([]); // 商品列表
+const list = ref<LooseValue[]>([]); // 秒杀时段列表
+const goodsList = ref<LooseValue[]>([]); // 商品列表
 let interval = null; // 定时器
 const currIndex = ref(0); // 当前时间段的下标
 const currTime = ref("00:00:00"); // 当前显示的倒计时格式字符串
@@ -227,20 +228,18 @@ function countDown (currIndex) {
   // 倒计时：0点时间戳
   const zeroTime = new Date(new Date().toLocaleDateString()).getTime();
   const currTimeMs = new Date().getTime();
-  let actTime = 0;
   const currentHour = new Date().getHours();
   nowHour.value = currentHour;
 
+  let actTime;
   if (list.value[currIndex].timeLine > currentHour) {
     // 活动未开始：距开始时间
     actTime = zeroTime + list.value[currIndex].timeLine * 3600 * 1000;
-  } else {
+  } else if (currIndex === list.value.length - 1) {
     // 活动进行中：距结束时间
-    if (currIndex === list.value.length - 1) {
-      actTime = zeroTime + 24 * 3600 * 1000;
-    } else {
-      actTime = zeroTime + list.value[currIndex + 1].timeLine * 3600 * 1000;
-    }
+    actTime = zeroTime + 24 * 3600 * 1000;
+  } else {
+    actTime = zeroTime + list.value[currIndex + 1].timeLine * 3600 * 1000;
   }
 
   diffSeconds.value = Math.max(0, Math.floor((actTime - currTimeMs) / 1000));

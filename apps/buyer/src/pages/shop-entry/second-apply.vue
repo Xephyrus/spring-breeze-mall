@@ -42,7 +42,8 @@
     </el-form>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
 import { onBeforeUnmount, onMounted, reactive, ref } from 'vue';
 import { applySecond } from '@/api/shopentry';
 
@@ -58,7 +59,7 @@ const props = defineProps({
 
 const secondForm = ref(null);
 const loading = ref(false); // 加载状态
-const form = reactive({}); // 表单数据
+const form = reactive<Record<string, LooseValue>>({}); // 表单数据
 const rules = { // 验证规则
   settlementBankAccountName: [
     { required: true, message: '请填写银行开户名称' }

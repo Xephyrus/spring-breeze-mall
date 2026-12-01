@@ -34,7 +34,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed } from 'vue';
 import Cookies from 'js-cookie';
 import storage from '@/plugins/storage';

@@ -116,7 +116,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
 
 import { reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
@@ -131,7 +132,7 @@ import {
 import {goodsList as goodsListApi} from "@/api/goods";
 import TopBar from '@/components/index-decorate/components/top-bar.vue';
 import SearchHeader from '@/components/index-decorate/components/search-header.vue';
-import ModelForm from "@/components/index-decorate/model-form";
+import ModelForm from "@/components/index-decorate/model-form.vue";
 import storage from "@/plugins/storage";
 import {getFloorStoreData} from "@/api/index.js";
 import { seckillByDay } from "@/api/promotion";
@@ -144,9 +145,9 @@ const route = useRoute();
 const router = useRouter();
 
 // 店铺装修的内容
-const modelForm = ref({list: []}); // 楼层装修数据
+const modelForm = ref<LooseValue>({list: []}); // 楼层装修数据
 const modelFormRef = ref(null);
-const topAdvert = ref({}); // 顶部广告
+const topAdvert = ref<LooseValue>({}); // 顶部广告
 const showNav = ref(false); // 是否展示分类栏
 const topSearchShow = ref(false); // 滚动后顶部搜索栏展示
 const carouselLarge = ref(false); // 不同轮播分类尺寸
@@ -154,16 +155,16 @@ const carouselOpacity = ref(false); // 不同轮播分类样式,
 const enablePageData = ref(false); //是否显示楼层装修内容
 const basePageData = ref(false); //基础店铺信息
 const showFloorView = ref(false); // 是否展示楼层装修（有有效装修数据时为 true）
-const storeMsg = ref({}); // 店铺信息
-const cateList = ref([]); // 店铺分裂
-const goodsList = ref([]); // 商品列表
+const storeMsg = ref<LooseValue>({}); // 店铺信息
+const cateList = ref<LooseValue[]>([]); // 店铺分裂
+const goodsList = ref<LooseValue[]>([]); // 商品列表
 const total = ref(0); // 商品数量
-const params = reactive({
+const params = reactive<LooseValue>({
   // 请求参数
   pageNumber: 1,
   pageSize: 20,
   keyword: "",
-  storeId: route.query.id,
+  storeId: String(route.query.id ?? ""),
   storeCatId: "",
 });
 const cateName = ref("店铺推荐"); // 分类名称
@@ -185,7 +186,7 @@ function loadStoreGoodsView() {
 function getIndexData() {
   getFloorStoreData({
     clientType: "PC",
-    num: route.query.id,
+    num: String(route.query.id ?? ""),
     pageType: "STORE",
   })
     .then(async (res) => {
@@ -253,7 +254,7 @@ function checkStoreCollectionStatus() {
 }
 
 function getStoreMsg() {
-  const storeId = route.query.id;
+  const storeId = String(route.query.id ?? "");
   if (!storeId) {
     Message.warning("店铺不存在");
     return;
@@ -282,7 +283,7 @@ function getStoreMsg() {
 
 function getCateList() {
   // 店铺分类
-  getCateById(route.query.id).then((res) => {
+  getCateById(String(route.query.id ?? "")).then((res) => {
     if (res.success) {
       cateList.value = res.result;
     }
@@ -380,7 +381,7 @@ async function collect() {
         );
       }
     }
-  } catch (err) {
+  } catch (err: LooseValue) {
     const msg = err?.message || err?.data?.message || "";
     if (msg.includes("重复收藏")) {
       storeCollected.value = true;
@@ -411,7 +412,7 @@ function promptLogin() {
 async function getIMDetailMethods() {
   let res = await getIMDetail();
   if (res.success) {
-    IMLink.value = res.result;
+    IMLink.value = res.result as string;
   }
 }
 

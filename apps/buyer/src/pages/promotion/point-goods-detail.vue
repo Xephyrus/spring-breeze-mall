@@ -92,17 +92,9 @@
   </div>
 </template>
 
-<script>
-export default {
-  name: "point-goods-detail",
-  beforeRouteEnter(to, from, next) {
-    window.scrollTo(0, 0);
-    next();
-  },
-};
-</script>
-
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
+defineOptions({ name: "point-goods-detail" });
 import { ref, computed, onMounted, nextTick } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { Message } from "@/utils/message";
@@ -120,8 +112,8 @@ import {
 const route = useRoute();
 const router = useRouter();
 
-const goodsMsg = ref({});
-const goodsSku = ref({});
+const goodsMsg = ref<LooseValue>({});
+const goodsSku = ref<LooseValue>({});
 const isLoading = ref(false);
 const onceFlag = ref(true);
 const count = ref(1);
@@ -150,7 +142,7 @@ const isOutOfStock = computed(() => {
 
 function getGoodsDetail() {
   isLoading.value = true;
-  pointGoodsDetail(route.query.id)
+  pointGoodsDetail(String(route.query.id ?? ""))
     .then((res) => {
       isLoading.value = false;
       if (res.success) {
@@ -212,7 +204,7 @@ function changeHeight() {
   const goodsDetailCon = document.querySelector(".item-intro");
   if (!goodsDetailCon || !itemIntroGoods.value) return;
   let heightCss = window.getComputedStyle(goodsDetailCon).height;
-  heightCss = parseInt(heightCss.substr(0, heightCss.length - 2), 10) + 89;
+  heightCss = String(parseInt(heightCss.substr(0, heightCss.length - 2), 10) + 89);
   itemIntroGoods.value.style.height = heightCss + "px";
 }
 
@@ -221,6 +213,8 @@ getGoodsDetail();
 onMounted(() => {
   window.addEventListener("scroll", handleScroll);
 });
+
+onMounted(() => { window.scrollTo(0, 0); });
 </script>
 
 <style scoped lang="scss">

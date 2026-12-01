@@ -42,7 +42,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
 import { onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { Message } from "@/utils/message";
@@ -62,9 +63,9 @@ const formRef = ref(null);
 const rules = { // 验证规则
   nickName: [{required: true, message: '用户昵称不能为空'}, { max: 16, message: '用户昵称不能超过15个字符' }]
 };
-const formItem = ref({}); // 表单数据
+const formItem = ref<LooseValue>({}); // 表单数据
 const action = buyerUrl + '/buyer/common/upload/file'; // 上传接口
-const accessToken = reactive({}); // 验证token
+const accessToken = reactive<Record<string, LooseValue>>({}); // 验证token
 
 onMounted(() => {
   accessToken.accessToken = storage.getItem('accessToken');

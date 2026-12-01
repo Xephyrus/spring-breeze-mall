@@ -61,7 +61,8 @@
     </UserCenterLayout>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
 import { getCurrentInstance, onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { Message, Notice } from "@/utils/message";
@@ -75,34 +76,34 @@ const route = useRoute();
 const router = useRouter();
 const instance = getCurrentInstance();
 
-const order = ref({}); // 订单详情
-const orderGoods = ref({}); // 订单商品
-const form = reactive({ // 投诉表单
+const order = ref<LooseValue>({}); // 订单详情
+const orderGoods = ref<LooseValue>({}); // 订单商品
+const form = reactive<LooseValue>({ // 投诉表单
   complainTopic: '',
   content: ''
 }); // 表单
 const visible = ref(false); // 图片预览
 const action = ref(buyerUrl + '/buyer/common/upload/file'); // 上传地址
-const accessToken = reactive({}); // 验证token
+const accessToken = reactive<Record<string, LooseValue>>({}); // 验证token
 const previewImage = ref(''); // 图片地址
 const loading = ref(false); // 加载状态
-const reasonList = ref([]); // 投诉原因
+const reasonList = ref<LooseValue[]>([]); // 投诉原因
 
 function getOrderDetail() { // 获取订单详情
-  orderDetail(route.query.sn).then(res => {
+  orderDetail(String(route.query.sn ?? "") as any).then(res => {
     if (res.result?.order?.orderStatus === 'CANCELLED') {
       Message.warning('订单已取消，无法发起投诉');
       router.push({ name: 'my-order' });
       return;
     }
     order.value = res.result
-    orderGoods.value = res.result.orderItems[route.query.index]
+    orderGoods.value = (res.result as LooseValue).orderItems[String(route.query.index ?? "")]
     orderGoods.value.uploadList = []
   })
-  afterSaleReason('COMPLAIN').then(res => {
+  afterSaleReason('COMPLAIN' as any).then(res => {
     if (res.success) {
-      reasonList.value = res.result
-      form['complainTopic'] = res.result[0].reason
+      reasonList.value = (res.result as LooseValue[]) || []
+      form['complainTopic'] = (res.result as LooseValue[])[0].reason
       instance.proxy.$forceUpdate()
     }
   })

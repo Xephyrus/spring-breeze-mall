@@ -102,7 +102,7 @@ export function resolveECouponCartType({
 }
 
 /** 详情页 promotionMap 初始结构（切换 SKU 时完整重置） */
-export function createEmptyPromotionMap(): Record<string, unknown> {
+export function createEmptyPromotionMap(): Record<string, any> {
   return {
     SECKILL: null,
     SINGLE_REDUCTION: null,
@@ -127,8 +127,10 @@ export const CARD_KEY_FULFILL_STATUS_TEXT: Record<string, string> = {
   NOT_APPLICABLE: "不适用",
 };
 
-export function cardKeyFulfillAlertType(status?: string): string {
-  const map: Record<string, string> = {
+export function cardKeyFulfillAlertType(
+  status?: string,
+): "success" | "warning" | "info" | "error" | "primary" {
+  const map: Record<string, "success" | "warning" | "info" | "error" | "primary"> = {
     PENDING: "info",
     DELIVERED: "success",
     FAILED: "warning",

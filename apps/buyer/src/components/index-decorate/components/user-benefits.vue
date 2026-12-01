@@ -72,7 +72,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
 import { computed, onActivated, onBeforeUnmount, onDeactivated, onMounted, reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { Star, Clock, Present, Service } from '@element-plus/icons-vue';
@@ -100,7 +101,7 @@ const props = defineProps({
   }
 });
 
-const userInfo = ref({});
+const userInfo = ref<LooseValue>({});
 const isLoggedIn = ref(false);
 
 /** 读取现有登录缓存；缺少令牌时按游客展示，损坏的资料缓存不阻断首页。 */
@@ -119,14 +120,14 @@ function syncLoginState() {
 syncLoginState();
 
 // 购物车沿用顶部购物车的有效 SKU 种数；优惠券统计未使用张数，订单统计全部订单。
-const metrics = reactive({
+const metrics = reactive<LooseValue>({
   cart: { status: 'idle', value: 0 },
   coupons: { status: 'idle', value: 0 },
   orders: { status: 'idle', value: 0 }
 });
 let metricRequestId = 0;
 let metricsLoading = false;
-const hasMetricError = computed(() => Object.values(metrics).some(item => item.status === 'error'));
+const hasMetricError = computed(() => Object.values(metrics).some((item: LooseValue) => item.status === 'error'));
 
 /** 游客显示 0；已登录时区分加载、失败和真实的零值，购物车随公共状态更新。 */
 function metricText(key) {
@@ -153,17 +154,19 @@ async function loadMetrics() {
   syncLoginState();
   const requestId = ++metricRequestId;
   if (!isLoggedIn.value) {
-    Object.values(metrics).forEach(item => { item.status = 'idle'; item.value = 0; });
+    Object.values(metrics).forEach((item: LooseValue) => { item.status = 'idle'; item.value = 0; });
     return;
   }
   metricsLoading = true;
   const page = { pageNumber: 1, pageSize: 1 };
-  const queries = [
+  const queries: LooseValue[] = [
     ['cart', props.options.showCart !== false, () => cartCount()],
     ['coupons', props.options.showCoupons !== false, () => memberCouponList({ ...page, memberCouponStatus: 'NEW' })],
     ['orders', props.options.showOrders !== false, () => getOrderList({ ...page, tag: 'ALL' })]
   ];
-  await Promise.all(queries.filter(([, visible]) => visible).map(async ([key, , fetchCount]) => {
+  await Promise.all(queries.filter((q: LooseValue) => q[1]).map(async (tuple: LooseValue) => {
+    const key = tuple[0] as string;
+    const fetchCount = tuple[2] as () => Promise<LooseValue>;
     metrics[key].status = 'loading';
     try {
       const response = await fetchCount();

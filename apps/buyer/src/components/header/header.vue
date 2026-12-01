@@ -90,7 +90,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
 import { ref, computed } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { Modal } from "@/utils/message";
@@ -108,8 +109,8 @@ const route = useRoute();
 const router = useRouter();
 const appStore = useAppStore();
 
-const userInfo = ref({}); // 用户信息
-const shoppingCart = ref([]); // 购物车
+const userInfo = ref<Record<string, LooseValue>>({}); // 用户信息
+const shoppingCart = ref<LooseValue[]>([]); // 购物车
 const cartLoading = ref(false);
 const cartLoadedAt = ref(0);
 const cartCacheTime = ref(5000);
@@ -231,7 +232,8 @@ function getCartList() {
   cartLoading.value = true;
   cartGoodsAll().then((res) => {
     if (res.success) {
-      shoppingCart.value = (res.result && res.result.skuList) || [];
+      const result = res.result as LooseValue;
+      shoppingCart.value = (result && result.skuList) || [];
       appStore.setCartNum(shoppingCart.value.length);
       storage.setItem('cartNum', shoppingCart.value.length);
     }

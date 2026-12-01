@@ -38,7 +38,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { cartCount } from '@/api/cart.js';
@@ -57,11 +57,11 @@ const router = useRouter();
 const route = useRoute();
 const appStore = useAppStore();
 
-const keyword = ref(route.query.keyword || '');
+const keyword = ref(String(route.query.keyword || ''));
 const cartNum = computed(() => appStore.cartNum || 0);
 
 watch(() => route.query.keyword, (v) => {
-  keyword.value = v || '';
+  keyword.value = Array.isArray(v) ? (v[0] || '') : String(v || '');
 });
 
 const logoSrc = computed(() => {
@@ -94,8 +94,8 @@ function handleSearch() {
 function getCartList() {
   if (storage.getItem('userInfo')) {
     cartCount().then((res) => {
-      appStore.setCartNum(res.result);
-      storage.setItem('cartNum', res.result);
+      appStore.setCartNum(Number(res.result) || 0);
+      storage.setItem('cartNum', Number(res.result) || 0);
     });
   }
 }

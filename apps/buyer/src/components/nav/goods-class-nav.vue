@@ -116,7 +116,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { ArrowDown, ArrowRight, ArrowUp, Close } from '@element-plus/icons-vue';
@@ -131,14 +132,14 @@ const route = useRoute();
 const router = useRouter();
 const appStore = useAppStore();
 
-const tabBar = ref({
+const tabBar = ref<Record<string, LooseValue>>({
   name: '',
   children: [],
   first: null,
   second: null
 });
 const showTagCount = ref(5); // 展示的搜索项数量
-const tagsContent = ref([
+const tagsContent = ref<LooseValue[]>([
   // 标签
   {
     key: '品牌',
@@ -147,13 +148,13 @@ const tagsContent = ref([
     values: []
   }
 ]);
-const selectedItem = ref([]); // 已选分类集合 顶部展示
-const brandIds = ref([]); // 品牌id合集
-const params = reactive({}); // 请求参数
-const rowOverflow = ref({}); // 一行排不下时才显示更多
-const rootEl = ref(null); // 根元素，用于测量行溢出
+const selectedItem = ref<LooseValue[]>([]); // 已选分类集合 顶部展示
+const brandIds = ref<LooseValue[]>([]); // 品牌id合集
+const params = reactive<Record<string, LooseValue>>({}); // 请求参数
+const rowOverflow = ref<Record<string, LooseValue>>({}); // 一行排不下时才显示更多
+const rootEl = ref<LooseValue>(null); // 根元素，用于测量行溢出
 
-const cateList = computed(() => appStore.category || []); // 商品分类
+const cateList = computed(() => (appStore.category || []) as LooseValue[]); // 商品分类
 
 // 监听已选条件，来调用列表接口
 watch(selectedItem, (val) => {
@@ -178,7 +179,7 @@ watch(selectedItem, (val) => {
 // 监听路由
 watch(() => route.query, () => {
   if (route.query.categoryId) {
-    let cateId = route.query.categoryId.split(',')
+    let cateId = String(route.query.categoryId).split(',')
     Object.assign(params, route.query)
     params.categoryId = cateId[cateId.length - 1]
   } else {
@@ -196,7 +197,7 @@ function getNav () { // 获取商品分类，分类下展示
     }, 500)
     return
   }
-  const arr = route.query.categoryId.split(',')
+  const arr = String(route.query.categoryId).split(',')
   const source = cateList.value.find((e) => e.id === arr[0])
   if (!source) return
   const newTabBar = {
@@ -349,7 +350,7 @@ function moreOptions () {
 onMounted(() => {
   // 有分类id就根据id搜索
   if (route.query.categoryId) {
-    let cateId = route.query.categoryId.split(',')
+    let cateId = String(route.query.categoryId).split(',')
     Object.assign(params, route.query)
     params.categoryId = cateId[cateId.length - 1]
   } else {

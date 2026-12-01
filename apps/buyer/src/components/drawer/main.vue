@@ -20,14 +20,15 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Modal } from "@/utils/message";
-import storage from '@/plugins/storage.js';
+import storage from '@/plugins/storage';
 import Configuration from './config';
-import drawerPage from './drawer'
-import {cartCount} from '@/api/cart.js'
+import type { LooseValue } from "@/types/loose";
+import drawerPage from './drawer.vue'
+import {cartCount} from '@/api/cart'
 import { resolveIcon } from '@/utils/iconMap'
 import { useAppStore } from '@/stores/app'
 
@@ -39,7 +40,7 @@ const appStore = useAppStore()
 
 const resetConfig = ref(Configuration) // 菜单项
 const handleDrawer = ref(false) // 是否可展开
-const drawerData = ref('') // 菜单基础数据
+const drawerData = ref<LooseValue>({}) // 菜单基础数据
 
 // 用户信息
 const userInfo = computed(() => {
@@ -92,8 +93,8 @@ function clickBar (val) { // tabbar点击操作
 
 function getCartList () { // 获取购物车列表
   cartCount().then(res => {
-    appStore.setCartNum(res.result)
-    storage.setItem('cartNum', res.result)
+    appStore.setCartNum(res.result as string | number)
+    storage.setItem('cartNum', String(res.result ?? ''))
   })
 }
 </script>

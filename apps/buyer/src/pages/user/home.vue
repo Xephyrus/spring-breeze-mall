@@ -7,7 +7,7 @@
         <el-aside class="side-bar" width="200px">
           <el-menu
             class="side-menu"
-            :default-active="$route.name"
+            :default-active="String($route.name ?? '')"
             :default-openeds="['订单中心', '会员中心']"
             @select="onSelect"
           >
@@ -49,7 +49,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted } from "vue";
 import { useRouter } from "vue-router";
 import {

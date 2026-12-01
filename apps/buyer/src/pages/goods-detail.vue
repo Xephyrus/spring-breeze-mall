@@ -29,35 +29,27 @@
   </div>
 </template>
 
-<script>
-export default {
-  name: "goods-detail",
-  beforeRouteEnter (to, from, next) {
-    window.scrollTo(0, 0);
-    next();
-  },
-};
-</script>
-
-<script setup>
-import { ref } from "vue";
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
+defineOptions({ name: "goods-detail" });
+import {ref, onMounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { Message } from "@/utils/message";
 import storage from "@/plugins/storage.js";
 import TopBar from '@/components/index-decorate/components/top-bar.vue';
 import SearchHeader from '@/components/index-decorate/components/search-header.vue';
-import ShowGoods from "@/components/goods-detail/show-goods";
-import empty from "@/components/empty/main";
-import ShowGoodsDetail from "@/components/goods-detail/show-goods-detail";
+import ShowGoods from "@/components/goods-detail/show-goods.vue";
+import empty from "@/components/empty/main.vue";
+import ShowGoodsDetail from "@/components/goods-detail/show-goods-detail.vue";
 import { goodsSkuDetail } from "@/api/goods";
 import { getGoodsDistribution } from "@/api/member";
 
 const route = useRoute();
 const router = useRouter();
 
-const goodsMsg = ref({}); // 商品信息
+const goodsMsg = ref<LooseValue>({}); // 商品信息
 const isLoading = ref(false); // 加载状态
-const categoryBar = ref([]); // 分类
+const categoryBar = ref<LooseValue[]>([]); // 分类
 const takeDownSale = ref(false); // 是否下架
 
 // 跳转首页或商品页面
@@ -72,7 +64,7 @@ function targetClickSku (val) {
 }
 
 // 获取商品详情
-function getGoodsDetail (val) {
+function getGoodsDetail (val?) {
   isLoading.value = true;
   const params = val || route.query;
 
@@ -144,6 +136,8 @@ function goGoodsList (currIndex) {
 
 // 初始化（原 created 钩子逻辑）
 getGoodsDetail();
+
+onMounted(() => { window.scrollTo(0, 0); });
 </script>
 <style scoped lang="scss">
 .goods-detail-page {

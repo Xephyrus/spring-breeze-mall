@@ -22,7 +22,7 @@
 |---|---|
 | `vite.config.ts` | 端口 10002、`@` 及 4 个别名、SCSS 变量注入、element-plus 按需、生产 gzip、`/files` 代理、分包策略 |
 | `index.html` | 静态模板（去掉 `<%= %>` 模板变量），保留加载动画与 `/config.js` |
-| `tsconfig.json` / `tsconfig.app.json` / `tsconfig.node.json` | 与 manager 同构；M1 阶段 `allowJs: true`、`strictTemplates: false`，M2 再收紧 |
+| `tsconfig.json` / `tsconfig.app.json` / `tsconfig.node.json` | 与 manager 同构；后已收紧为 `allowJs: false`、`strictTemplates: true` |
 | `src/env.d.ts` | Vite client 类型 + `BASE` 全局 + 图片/`vue` 模块声明 |
 | `src/styles/variables.scss` | 从 `common.scss` 抽出的 5 个主题变量（`$theme_color` 等） |
 | `src/styles/theme.scss` | 原 `theme.less` 的 CSS 部分（less 变量未被引用，已移除） |
@@ -345,11 +345,23 @@ ratchet 同步收紧：`"lint": "eslint src --max-warnings 0"`（从此 CI 是�
 
 ---
 
+## M2.x · 配置收紧与 manager 对齐（✅）
+
+SFC 已全量 `lang="ts"`（含原 16 个 wap 装修 panel/tpl）后，收紧 `tsconfig.app.json`：
+
+| 项 | 结果 |
+|---|---|
+| `allowJs` | `false`；`include` 去掉 `**/*.js`；`utils/md5.js` 靠 `md5.d.ts` 引用 |
+| `strictTemplates` | `true`；`vue-augment.d.ts` 补 vuedraggable / 装修 / 编辑器透传与 `v-loading` |
+| 门禁 | `typecheck` / `lint` / `test` / `build` 全绿 |
+
+仍保留 `noImplicitAny: false`（装修 Options 过渡）；与 manager 的差异见 [`README.md`](./README.md)。
+
 ## 待办（后续里程碑）
 
 | 里程碑 | 内容 |
 |---|---|
-| M2 | TS 渐进引入：`libs` → `api` → `stores/router` → `views`（分目录批） |
+| M2 | ✅ TS 渐进引入 + SFC `lang="ts"` + `allowJs`/`strictTemplates` 收紧 |
 | M3 | 命名统一 kebab（文件 + 路由 name/path + `li_store_menu` 同步 + 种子 SQL） |
 | M4 | 复用落地：消费 `packages/shared`、移植 `TablePager` / `useTable` |
 | M5 | 质量门收紧 + CI 增加 seller job |

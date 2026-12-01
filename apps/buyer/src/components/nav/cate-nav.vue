@@ -90,7 +90,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
 import { computed, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import { getCategory } from "@/api/goods";
@@ -136,9 +137,9 @@ const appStore = useAppStore();
 
 const panel = ref(false); // 二级分类展示
 const panelIndex = ref(-1);
-const panelData = ref([]); // 二级分类数据
+const panelData = ref<LooseValue[]>([]); // 二级分类数据
 const showFirstList = ref(false); // 始终展示一级列表
-const cateList = ref([]); // 商品分类
+const cateList = ref<LooseValue[]>([]); // 商品分类
 
 // 导航列表
 const navList = computed(() => {
@@ -156,11 +157,11 @@ function showFirstLists() {
   ) {
     // this.getCate();
     // 如果缓存过期，则获取最新的信息
-    if (new Date() > localStorage.getItem("category_expiration_time")) {
+    if (new Date() > new Date(Number(localStorage.getItem("category_expiration_time")))) {
       getCate();
       return;
     }
-    cateList.value = JSON.parse(localStorage.getItem("category"));
+    cateList.value = JSON.parse(localStorage.getItem("category") || "[]");
     // Message.info(cateList)
   }
 }
@@ -175,7 +176,7 @@ function getCate() {
       // 过期时间
       var expirationTime = new Date().setHours(new Date().getHours() + 1);
       // 存放过期时间
-      localStorage.setItem("category_expiration_time", expirationTime);
+      localStorage.setItem("category_expiration_time", String(expirationTime));
       // 存放分类信息
       localStorage.setItem("category", JSON.stringify(res.result));
     }
@@ -197,7 +198,7 @@ function closePanel() {
   panelIndex.value = -1;
 }
 
-function goGoodsList(id, secondId, firstId) {
+function goGoodsList(id: LooseValue, secondId?: LooseValue, firstId?: LooseValue) {
   // 分类共有三级，传全部分类过去
   const arr = [firstId, secondId, id];
   if (!arr[1]) {
@@ -218,11 +219,11 @@ onMounted(() => {
     localStorage.getItem("category_expiration_time")
   ) {
     // 如果缓存过期，则获取最新的信息
-    if (new Date() > localStorage.getItem("category_expiration_time")) {
+    if (new Date() > new Date(Number(localStorage.getItem("category_expiration_time")))) {
       getCate();
       return;
     }
-    cateList.value = JSON.parse(localStorage.getItem("category"));
+    cateList.value = JSON.parse(localStorage.getItem("category") || "[]");
   } else {
     getCate();
   }

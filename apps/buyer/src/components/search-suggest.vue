@@ -4,7 +4,7 @@
       <div v-if="suggesting && !suggestions.length" class="suggest-empty">正在查找...</div>
       <button
         v-for="item in suggestions"
-        :key="item"
+        :key="String(item)"
         type="button"
         class="suggest-item"
         @click="$emit('pick', item)"
@@ -22,7 +22,7 @@
         <div class="suggest-tags">
           <button
             v-for="item in history"
-            :key="item"
+            :key="String(item)"
             type="button"
             class="suggest-tag"
             @click="$emit('pick', item)"
@@ -34,7 +34,7 @@
         <div class="suggest-tags">
           <button
             v-for="item in hotWords"
-            :key="item"
+            :key="String(item)"
             type="button"
             class="suggest-tag"
             @click="$emit('pick', item)"
@@ -45,20 +45,29 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 defineOptions({ name: "SearchSuggest" });
 
-const props = defineProps({
-  keyword: { type: String, default: "" },
-  history: { type: Array, default: () => [] },
-  hotWords: { type: Array, default: () => [] },
-  suggestions: { type: Array, default: () => [] },
-  suggesting: { type: Boolean, default: false },
-});
+const props = withDefaults(
+  defineProps<{
+    keyword?: string;
+    history?: string[];
+    hotWords?: string[];
+    suggestions?: string[];
+    suggesting?: boolean;
+  }>(),
+  {
+    keyword: "",
+    history: () => [],
+    hotWords: () => [],
+    suggestions: () => [],
+    suggesting: false,
+  },
+);
 
 defineEmits(["pick", "clear"]);
 
-function parts(text) {
+function parts(text: string) {
   const value = String(text || "");
   const key = props.keyword;
   if (!key) return [{ text: value, hit: false }];

@@ -25,7 +25,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ArrowRight } from "@element-plus/icons-vue";
 
 defineOptions({ name: "mix-brand" });

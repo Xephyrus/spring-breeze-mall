@@ -55,7 +55,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
 import { computed, onMounted, reactive, ref } from "vue";
 import { useRouter } from "vue-router";
 import { memberCouponList } from "@/api/member.js";
@@ -64,22 +65,22 @@ defineOptions({ name: "coupons" });
 
 const router = useRouter();
 
-const statusNameList = ref([
+const statusNameList = ref<LooseValue[]>([
   // 优惠券状态
   "未使用",
   "已使用",
   "已过期",
 ]);
-const statusList = ref(["NEW", "USED", "EXPIRE"]); // 优惠券状态
+const statusList = ref<LooseValue[]>(["NEW", "USED", "EXPIRE"]); // 优惠券状态
 const loading = ref(false); // 列表加载状态
-const params = reactive({
+const params = reactive<LooseValue>({
   // 请求参数
   pageNumber: 1,
   pageSize: 20,
   memberCouponStatus: "NEW",
 });
 const total = ref(0); // 优惠券总数
-const list = ref([]); // 优惠券列表
+const list = ref<LooseValue[]>([]); // 优惠券列表
 
 const activeStatusIndex = computed(() => {
   const index = statusList.value.indexOf(params.memberCouponStatus);

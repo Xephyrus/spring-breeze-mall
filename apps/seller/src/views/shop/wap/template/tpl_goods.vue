@@ -58,7 +58,7 @@
         <template v-for="(item, item_index) in goodsBlock.listWay" :key="item_index">
           <div v-if="isGoodsVisible(item)" class="goods-item">
             <div class="goods-img">
-              <img :src="item.img" alt />
+              <img :src="item.img" alt="" />
             </div>
             <div class="goods-desc">
               <div class="goods-title">
@@ -75,7 +75,8 @@
   </div>
 </template>
 
-<script>
+<script lang="ts">
+import type { LooseValue } from "@/types/loose";
 import { getGoodsListData } from "@/api/goods";
 
 export default {
@@ -86,7 +87,7 @@ export default {
   data() {
     return {
       selected: { index: 0, val: "" },
-      goodsData: [],
+      goodsData: [] as LooseValue[],
     };
   },
   computed: {
@@ -207,7 +208,7 @@ export default {
       if (!this.isNew || item.dataMode === "goods") {
         return;
       }
-      const params = {
+      const params: LooseValue = {
         pageNumber: 1,
         pageSize: item.count || 6,
         goodsStatus: "UPPER",
@@ -231,7 +232,7 @@ export default {
       }
       getGoodsListData(params)
         .then((res) => {
-          const records = (res && res.result && res.result.records) || [];
+          const records = (res && res.result && (res.result as LooseValue).records) || [];
           this.goodsData = records.map((g) => ({
             name: g.goodsName,
             price: g.price,

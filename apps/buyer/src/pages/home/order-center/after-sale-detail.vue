@@ -19,7 +19,7 @@
         </div>
       </div>
       <div class="goods-row">
-        <img :src="afterSale.goodsImage" loading="lazy" decoding="async" alt="" @error="$event.target.style.visibility = 'hidden'">
+        <img :src="afterSale.goodsImage" loading="lazy" decoding="async" alt="" @error="($event as any).target.style.visibility = 'hidden'">
         <div class="goods-info">
           <div class="goods-name">{{ afterSale.goodsName }}</div>
           <div class="store-line">
@@ -133,7 +133,8 @@
     </UserCenterLayout>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
 import { computed, nextTick, onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { Message, Modal } from "@/utils/message";
@@ -146,12 +147,12 @@ defineOptions({ name: 'aftersale-detail' });
 const route = useRoute();
 const router = useRouter();
 
-const afterSale = ref({}); // 售后详情数据
-const logList = ref([]); // 日志
-const reasonList = ref([]); // 售后原因列表
-const companyList = ref([]); // 物流公司列表
+const afterSale = ref<LooseValue>({}); // 售后详情数据
+const logList = ref<LooseValue[]>([]); // 日志
+const reasonList = ref<LooseValue[]>([]); // 售后原因列表
+const companyList = ref<LooseValue[]>([]); // 物流公司列表
 const logisticsShow = ref(false); // 物流信息modal
-const form = reactive({ // 物流信息数据
+const form = reactive<LooseValue>({ // 物流信息数据
   afterSaleSn: '',
   logisticsId: '',
   logisticsNo: '',
@@ -190,7 +191,7 @@ const statusTagType = computed(() => {
 });
 
 function getDetail () { // 售后详情
-  afterSaleDetail(route.query.sn).then(res => {
+  afterSaleDetail(String(route.query.sn ?? "") as any).then(res => {
     if (res.success) {
       afterSale.value = res.result;
       afterSale.value.serviceName = filterOrderStatus(afterSale.value.serviceStatus)
@@ -217,7 +218,7 @@ function getReason (type) { // 获取售后原因
   })
 }
 function getLog () { // 获取售后日志
-  afterSaleLog(route.query.sn).then(res => {
+  afterSaleLog(String(route.query.sn ?? "") as any).then(res => {
     logList.value = (res.result || []).slice().sort((a, b) => {
       return new Date(a.createTime).getTime() - new Date(b.createTime).getTime()
     })
@@ -260,7 +261,7 @@ function cancel (sn) { // 取消售后申请
 function getCompany () {
   getLogisticsCompany().then(res => {
     if (res.success) {
-      companyList.value = res.result
+      companyList.value = (res.result as LooseValue[]) || []
     }
   })
 }

@@ -5,7 +5,7 @@
     <el-icon :size="20" @click="show = false"><CircleClose /></el-icon>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { ref } from 'vue';
 import { CircleClose } from '@element-plus/icons-vue';
 

@@ -26,7 +26,8 @@
     </div></el-dialog>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
 import { onMounted, reactive, ref } from "vue";
 import { Message } from "@/utils/message";
 import config from '@/config/index'
@@ -38,13 +39,13 @@ const emit = defineEmits(['callback'])
 
 const enableMap = ref(false)
 const mapDefault = ref("select")
-const data = reactive({
+const data = reactive<Record<string, LooseValue[]>>({
   province: [], //省
   city: [], //市
   area: [], //区
   street: [], //街道
 })
-const chiosend = ref([])
+const chiosend = ref<LooseValue[]>([])
 
 onMounted(() => {
   chiosend.value = new Array(4).fill("");
@@ -52,7 +53,7 @@ onMounted(() => {
 
 function open() {
   enableMap.value = true
-  init({ id: 0 }, 'province');
+  init({ id: 0 }, 'province', 0);
 }
 
 defineExpose({ open })
@@ -61,8 +62,8 @@ function changeMap(val) {
   mapDefault.value = val
 }
 
-function init(val, level = 'province', index) {
-  if (level == 0) {
+function init(val: LooseValue, level: string | number = 'province', index = 0) {
+  if (level === 0) {
     // 说明选择到了街道，将街道id存入数组
     chiosend.value.splice(3, 1, val);
   }
@@ -74,7 +75,7 @@ function init(val, level = 'province', index) {
       else if (!res.result.length) {
         chiosend.value[index] = val
       }
-      data[level] = res.result;
+      data[level as string] = res.result;
       if (level == 'city') {
         data.area = []
         data.street = []

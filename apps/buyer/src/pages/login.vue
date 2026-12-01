@@ -105,7 +105,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
 
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
@@ -116,7 +117,7 @@ import * as apiLogin from "@/api/login.js";
 import { sendSms } from "@/api/common.js";
 import { webLogin, loginCallback } from "@/api/login.js";
 import storage from "@/plugins/storage.js";
-import verify from "@/components/verify";
+import verify from "@/components/verify/index.vue";
 import { User, Lock, Document, Iphone } from "@element-plus/icons-vue";
 import config from "@/config";
 import { useAppStore } from "@/stores/app";
@@ -138,12 +139,12 @@ const formRefs = {
 };
 
 const type = ref(true); // true 账号登录  false 验证码登录
-const formData = reactive({
+const formData = reactive<LooseValue>({
   // 登录表单
   username: "",
   password: "",
 });
-const formSms = reactive({
+const formSms = reactive<LooseValue>({
   // 手机号登录
   code: "",
   mobile: "",
@@ -191,8 +192,8 @@ function handleSubmit(name) {
           hideVerify();
           if (res.success) {
             Message.success("登录成功");
-            storage.setItem("accessToken", res.result.accessToken);
-            storage.setItem("refreshToken", res.result.refreshToken);
+            storage.setItem("accessToken", (res.result as LooseValue).accessToken);
+            storage.setItem("refreshToken", (res.result as LooseValue).refreshToken);
             storage.setItem('getTimes',0)
             apiLogin.getMemberMsg().then((res) => {
               if (res.success) {
@@ -200,8 +201,8 @@ function handleSubmit(name) {
                 let query = route.query;
                 if (query.rePath) {
                   router.push({
-                    path: query.rePath,
-                    query: JSON.parse(query.query),
+                    path: String(query.rePath ?? ""),
+                    query: JSON.parse(String(query.query ?? "{}")),
                   });
                 } else {
                   router.push("/");
@@ -239,7 +240,7 @@ function dispatchSms() {
     if (res.success) {
       Message.success("验证码发送成功");
       codeSent.value = true;
-      interval.value = setInterval(() => {
+      (interval as LooseValue).value = setInterval(() => {
         time.value--;
         if (time.value === 0) {
           time.value = 60;
@@ -248,7 +249,7 @@ function dispatchSms() {
           codeSent.value = false;
           clearInterval(interval.value);
         } else {
-          codeMsg.value = time.value;
+          codeMsg.value = String(time.value);
         }
       }, 1000);
     } else {
@@ -273,7 +274,7 @@ function verifyChange(con) {
       .login(data)
       .then((res) => {
         if (res.success) {
-          loginSuccess(res.result.accessToken,res.result.refreshToken);
+          loginSuccess((res.result as LooseValue).accessToken,(res.result as LooseValue).refreshToken);
         } else {
           Spin.hide();
           Message.error(res.message);
@@ -303,8 +304,8 @@ function loginSuccess(accessToken,refreshToken){
       let query = route.query;
       if (query.rePath) {
         router.push({
-          path: query.rePath,
-          query: JSON.parse(query.query),
+          path: String(query.rePath ?? ""),
+          query: JSON.parse(String(query.query ?? "{}")),
         });
       } else {
         router.push("/");
@@ -320,10 +321,10 @@ onBeforeUnmount(() => {
 onMounted(() => {
   let uuid = route.query.state;
   if (uuid) {
-    storage.setItem("uuid", uuid);
-    loginCallback(uuid).then((res) => {
+    storage.setItem("uuid", String(uuid ?? ""));
+    loginCallback(String(uuid ?? "") as any).then((res) => {
       if (res.success) {
-        loginSuccess(res.result.accessToken,res.result.refreshToken);
+        loginSuccess((res.result as LooseValue).accessToken,(res.result as LooseValue).refreshToken);
       }
     });
   }

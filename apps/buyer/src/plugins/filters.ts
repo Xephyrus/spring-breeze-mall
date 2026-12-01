@@ -56,6 +56,7 @@ export function goodsDisplayPrice(goods: GoodsPriceLike = {}): number | string |
 export function setupFilters(app: App): void {
   app.config.globalProperties.$filters = {
     unitPrice,
+    formatPrice,
     unixToDate,
     unitAddress,
     secrecyMobile,

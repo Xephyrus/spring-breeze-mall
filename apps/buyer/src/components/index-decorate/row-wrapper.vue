@@ -47,7 +47,8 @@
 
 
 
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
 
 import { computed } from 'vue';
 
@@ -55,17 +56,7 @@ import { resolveComponent } from './registry.js';
 
 
 
-const props = defineProps({
-
-  row: {
-
-    type: Object,
-
-    required: true
-
-  }
-
-});
+const props = defineProps<{ row: LooseValue }>();
 
 
 
@@ -75,7 +66,7 @@ const hasAutoComp = computed(() => {
 
 const rowWrapperStyle = computed(() => {
   const s = props.row.rowStyle || {};
-  const style = {};
+  const style: LooseValue = {};
 
   // 宽度 (width)
   if (s.width !== undefined && s.width !== '') {
@@ -148,7 +139,7 @@ const rowInnerFlexStyle = computed(() => {
 
   const s = props.row.rowStyle || {};
 
-  const styleObj = {
+  const styleObj: LooseValue = {
 
     display: 'flex',
 
@@ -187,12 +178,12 @@ const rowInnerFlexStyle = computed(() => {
 
 
 
-function getComponentCellStyle(style, rowStyle = {}, totalComps = 1, compType = '') {
+function getComponentCellStyle(style: LooseValue, rowStyle: LooseValue = {}, totalComps = 1, compType = '') {
   const isAutoHeightComp = compType && ['goodsGrid', 'gridFloor', 'bannerFloor', 'goodsBar', 'channelFloor', 'goodsList', 'recommendFeed', 'articleContent', 'brandWall', 'channelGrid', 'couponList'].includes(compType);
 
   if (!style) return { flex: '1 1 0%' };
 
-  const s = {};
+  const s: LooseValue = {};
 
   if (rowStyle?.height !== undefined && rowStyle?.height !== '') {
     const rh = String(rowStyle.height).trim();

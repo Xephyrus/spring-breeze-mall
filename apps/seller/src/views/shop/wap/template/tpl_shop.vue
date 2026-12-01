@@ -69,7 +69,8 @@
   </div>
 </template>
 
-<script>
+<script lang="ts">
+import type { LooseValue } from "@/types/loose";
 import { getGoodsListData } from "@/api/goods";
 
 export default {
@@ -79,7 +80,7 @@ export default {
   },
   data() {
     return {
-      goodsMap: {},
+      goodsMap: {} as Record<string, LooseValue>,
     };
   },
   computed: {
@@ -235,7 +236,7 @@ export default {
           goodsStatus: "UPPER",
         })
           .then((res) => {
-            const records = (res && res.result && res.result.records) || [];
+            const records = (res && res.result && (res.result as LooseValue).records) || [];
             this.goodsMap[shop.id] = records
               .map((goods) => ({
                 name: goods.goodsName,

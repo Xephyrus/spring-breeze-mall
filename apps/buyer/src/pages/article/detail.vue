@@ -10,7 +10,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
 import { onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { articleDetail } from "@/api/common.js";
@@ -20,7 +21,7 @@ const route = useRoute();
 const router = useRouter();
 
 const configData = ref(config);
-const detail = ref("");
+const detail = ref<LooseValue>({});
 
 function back() {
   router.push("/");
@@ -28,11 +29,11 @@ function back() {
 
 // 初始化文章
 function init() {
-  const id = route.query.id;
+  const id = String(route.query.id || "");
 
   articleDetail(id).then((res) => {
     if (res.success) {
-      detail.value = res.result;
+      detail.value = res.result as LooseValue;
     }
   });
 }

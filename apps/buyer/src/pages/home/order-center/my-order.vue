@@ -63,7 +63,7 @@
                     loading="lazy"
                     decoding="async"
                     alt=""
-                    @error="$event.target.style.visibility = 'hidden'"
+                    @error="($event as any).target.style.visibility = 'hidden'"
                   />
                 </div>
                 <div class="goods-info">
@@ -150,7 +150,7 @@
                   loading="lazy"
                   decoding="async"
                   alt=""
-                  @error="$event.target.style.visibility = 'hidden'"
+                  @error="($event as any).target.style.visibility = 'hidden'"
                 />
               </div>
               <div class="goods-info">
@@ -202,7 +202,8 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
 import { catchHandledRequestError } from "@/utils/requestError";
 import { onMounted, reactive, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
@@ -223,19 +224,19 @@ const props = defineProps({
 const route = useRoute();
 const router = useRouter();
 
-const orderList = ref([]); // 订单列表
-const params = reactive({ // 请求参数
+const orderList = ref<LooseValue[]>([]); // 订单列表
+const params = reactive<LooseValue>({ // 请求参数
   pageNumber: 1,
   pageSize: 20,
   // orderStatus: 'ALL',
   keywords: '',
   tag: 'ALL'
 });
-const cancelParams = reactive({ // 取消售后参数
+const cancelParams = reactive<LooseValue>({ // 取消售后参数
   orderSn: '',
   reason: ''
 });
-const changeWay = ref(['全部', '待付款', '待发货', '待收货/使用']);
+const changeWay = ref<LooseValue[]>(['全部', '待付款', '待发货', '待收货/使用']);
 const activeOrderTab = ref(0);
 const total = ref(0); // 数据总数
 const queryFailed = ref(false); // 区分加载失败与暂无记录，支持重新查询
@@ -243,7 +244,7 @@ let listRequestVersion = 0; // 仅允许最后一次查询更新列表与加载�
 const spinShow = ref(false); // 加载状态
 const cancelIsPickup = ref(false);
 const cancelAvail = ref(false); // 取消订单modal控制
-const cancelReason = ref([]); // 取消订单原因
+const cancelReason = ref<LooseValue[]>([]); // 取消订单原因
 
 // 退款状态枚举
 function isGiftItem(goods) {
@@ -282,7 +283,7 @@ function orderTags () {
 }
 function applyRouteTag () {
   const tags = orderTags();
-  const tag = route.query.tag;
+  const tag = String(route.query.tag ?? "");
   const index = tags.indexOf(tag);
   activeOrderTab.value = index > -1 ? index : 0;
   params.tag = tags[activeOrderTab.value];
@@ -298,7 +299,7 @@ function change (index) {
   const query = { ...route.query };
   if (index === 0) delete query.tag;
   else query.tag = params.tag;
-  const current = route.query.tag || 'ALL';
+  const current = String(route.query.tag ?? "") || 'ALL';
   if (current !== params.tag) {
     router.replace({ name: 'my-order', query });
   }
@@ -354,8 +355,8 @@ function getList () {
   getOrderList(_params).then(res => {
     if (version !== listRequestVersion) return;
     if (res.success) {
-      orderList.value = res.result.records;
-      total.value = res.result.total;
+      orderList.value = (res.result as LooseValue).records;
+      total.value = (res.result as LooseValue).total;
     }
   }).catch((error) => {
     if (version !== listRequestVersion) {
@@ -404,7 +405,7 @@ function handleCancelOrder (sn) {
   // 取消订单
   cancelIsPickup.value = !!orderList.value.find(order => order.sn === sn)?.pickupCardId;
   cancelParams.orderSn = sn;
-  afterSaleReason('CANCEL').then(res => {
+  afterSaleReason('CANCEL' as any).then(res => {
     if (res.success) {
       cancelReason.value = res.result;
       cancelAvail.value = true
@@ -462,9 +463,9 @@ function isUnpaid (order) {
   return (order.payStatus === 'UNPAID' || order.orderStatus === 'UNPAID') && order.orderStatus !== 'CANCELLED'
 }
 
-watch(() => route.query.tag, () => {
+watch(() => String(route.query.tag ?? ""), () => {
   if (props.homePage || route.name !== 'my-order') return;
-  const next = route.query.tag || 'ALL';
+  const next = String(route.query.tag ?? "") || 'ALL';
   if (params.tag === next) return;
   applyRouteTag();
   getList();

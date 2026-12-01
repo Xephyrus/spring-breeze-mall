@@ -90,11 +90,12 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type { LooseValue } from "@/types/loose";
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import storage from '@/plugins/storage.js'
-import { goodsList, hotWords } from '@/api/goods.js'
+import storage from '@/plugins/storage'
+import { goodsList, hotWords } from '@/api/goods'
 import { Search as SearchIcon } from '@element-plus/icons-vue'
 import SearchSuggest from '@/components/search-suggest.vue'
 import { useAppStore } from '@/stores/app'
@@ -156,11 +157,11 @@ function parseHotWords(raw) {
   return raw.split(',').map((item) => item.trim()).filter(Boolean)
 }
 
-const rootRef = ref(null)
+const rootRef = ref<LooseValue>(null)
 const searchData = ref('')
-const history = ref([])
+const history = ref<LooseValue[]>([])
 const panelVisible = ref(false)
-const suggestions = ref([])
+const suggestions = ref<LooseValue[]>([])
 const suggesting = ref(false)
 let suggestTimer = null
 let suggestSeq = 0
@@ -204,7 +205,7 @@ const showPanel = computed(() => {
 watch(
   () => route.query.keyword,
   (value) => {
-    searchData.value = value || ''
+    searchData.value = (Array.isArray(value) ? value[0] : value) || ''
   }
 )
 
@@ -255,11 +256,12 @@ function queueSuggest() {
 
 function fetchSuggest(keyword) {
   const seq = ++suggestSeq
-  const params = { keyword, pageNumber: 1, pageSize: 8 }
+  const params: Record<string, LooseValue> = { keyword, pageNumber: 1, pageSize: 8 }
   if (props.storeId) params.storeId = props.storeId
   goodsList(params).then((res) => {
     if (seq !== suggestSeq || keyword !== trimmedKeyword.value) return
-    const records = res && res.success ? (res.result.records || []) : []
+    const result = res?.result as LooseValue
+    const records = res && res.success ? (result?.records || []) : []
     const seen = new Set()
     const names = []
     promotionTags.value.forEach((word) => {
@@ -300,23 +302,15 @@ function search() {
   if (url == '/goods-list') {
     emit('search', keyword)
   } else {
-    const pushData = {
-      path: '/goods-list',
-      query: keyword ? { keyword } : {},
-    }
-    if (props.storeId) pushData.query.storeId = props.storeId
-
-    router.push(pushData)
+    const query: Record<string, LooseValue> = keyword ? { keyword } : {}
+    if (props.storeId) query.storeId = props.storeId
+    router.push({ path: '/goods-list', query })
   }
-}
-
-function searchStore() {
-  emit('search', trimmedKeyword.value)
 }
 
 function applyHotWords(result) {
   const list = parseHotWords(result)
-  appStore.setHotWords(list)
+  appStore.setHotWords(JSON.stringify(list))
   storage.setItem('hotWordsList', JSON.stringify(list))
 }
 
@@ -326,17 +320,20 @@ function loadHotWords() {
   }).catch(() => {
     // 热词为可选数据，失败时沿用缓存或默认热词
   })
-  storage.setItem('hotWordsReloadTime', new Date().getTime())
+  storage.setItem('hotWordsReloadTime', String(new Date().getTime()))
 }
 
 // 初始化（原 created 钩子逻辑）
-searchData.value = route.query.keyword || ''
+{
+  const kw = route.query.keyword
+  searchData.value = (Array.isArray(kw) ? kw[0] : kw) || ''
+}
 history.value = readHistory()
 
 if (!props.hover) {
   const reloadTime = storage.getItem('hotWordsReloadTime')
   const time = new Date().getTime() - 5 * 60 * 1000
-  if (!reloadTime || time > reloadTime) loadHotWords()
+  if (!reloadTime || time > Number(reloadTime)) loadHotWords()
 }
 
 onMounted(() => {
