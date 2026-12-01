@@ -146,7 +146,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { computed, onMounted, ref } from "vue";
 import { useRoute } from "vue-router";
 import * as API_Order from "@/api/order";
@@ -158,7 +157,24 @@ defineOptions({ name: "return-money-order" });
 
 const route = useRoute();
 
-const createDefaultSearchForm = () => ({
+/** 退款单查询表单 */
+interface RefundQuery {
+  pageNumber: number;
+  pageSize: number;
+  sort: string;
+  order: string;
+  startDate: string | Date;
+  endDate: string | Date;
+  serviceType: string;
+  orderSn: string;
+  memberName: string;
+  serviceStatus: string;
+  sn: string;
+  keywords: string;
+  [key: string]: unknown;
+}
+
+const createDefaultSearchForm = (): RefundQuery => ({
   pageNumber: 1,
   pageSize: 20,
   sort: "createTime",
@@ -173,14 +189,38 @@ const createDefaultSearchForm = () => ({
   keywords: "",
 });
 
+/** 退款单行 */
+interface RefundRow {
+  id?: string | number;
+  sn?: string;
+  orderSn?: string;
+  memberName?: string;
+  serviceStatus?: string;
+  createTime?: string;
+  flowPrice?: number | string;
+  [key: string]: unknown;
+}
+
+/** 各状态售后数量 */
+interface AfterSaleNumData {
+  applyNum?: number;
+  passNum?: number;
+  refuseNum?: number;
+  completeNum?: number;
+  sellerTerminationNum?: number;
+  buyerCancelNum?: number;
+  waitRefundNum?: number;
+  [key: string]: unknown;
+}
+
 const loading = ref(true);
 // searchForm 会被整体替换（handleReset），使用 ref
-const searchForm = ref(createDefaultSearchForm());
-const selectDate = ref(null);
-const data = ref([]);
+const searchForm = ref<RefundQuery>(createDefaultSearchForm());
+const selectDate = ref<Date[] | null>(null);
+const data = ref<RefundRow[]>([]);
 const total = ref(0);
 const currentStatus = ref("");
-const afterSaleNumData = ref({});
+const afterSaleNumData = ref<AfterSaleNumData>({});
 
 // searchFormRef / tableRef：模板 ref 改名避免与顶层变量互相覆盖
 const searchFormRef = ref(null);
@@ -221,7 +261,8 @@ const serviceStatusWithCount = computed(() => {
 });
 
 onMounted(() => {
-  const status = route.query.serviceStatus;
+  const raw = route.query.serviceStatus;
+  const status = Array.isArray(raw) ? String(raw[0] ?? "") : String(raw ?? "");
   if (status) {
     currentStatus.value = status;
     searchForm.value.serviceStatus = status;
@@ -229,8 +270,8 @@ onMounted(() => {
   init();
 });
 
-function serviceStatusText(status) {
-  const map = {
+function serviceStatusText(status?: string | null): string {
+  const map: Record<string, string> = {
     APPLY: "申请中",
     PASS: "通过售后",
     REFUSE: "拒绝售后",
@@ -241,10 +282,13 @@ function serviceStatusText(status) {
     COMPLETE: "完成售后",
     WAIT_REFUND: "待平台退款",
   };
-  return map[status] || status || "-";
+  if (!status) return "-";
+  return map[status] || status;
 }
-function serviceStatusTagType(status) {
-  const map = {
+function serviceStatusTagType(
+  status?: string | null,
+): "primary" | "success" | "warning" | "info" | "danger" {
+  const map: Record<string, "primary" | "success" | "warning" | "info" | "danger" | ""> = {
     APPLY: "primary",
     PASS: "info",
     REFUSE: "warning",
@@ -255,6 +299,8 @@ function serviceStatusTagType(status) {
     COMPLETE: "success",
     WAIT_REFUND: "primary",
   };
+  if (!status) return "info";
+  if (!status) return "info";
   return map[status] || "info";
 }
 function init() {
@@ -264,11 +310,11 @@ function init() {
 function changePage() {
   getDataList();
 }
-function changePageSize() {
+function changePageSize(): void {
   searchForm.value.pageNumber = 1;
   getDataList();
 }
-function handleSearch() {
+function handleSearch(): void {
   searchForm.value.pageNumber = 1;
   searchForm.value.pageSize = 20;
   getDataList();
@@ -281,8 +327,8 @@ function handleReset() {
   getDataList();
   getAfterSaleNumData();
 }
-function selectDateRange(v) {
-  if (v) {
+function selectDateRange(v?: Date[] | null): void {
+  if (v && v.length === 2) {
     searchForm.value.startDate = v[0];
     searchForm.value.endDate = v[1];
   } else {
@@ -290,40 +336,44 @@ function selectDateRange(v) {
     searchForm.value.endDate = "";
   }
 }
-function getDataList() {
+function getDataList(): void {
   loading.value = true;
   API_Order.getAfterSaleOrderPage(searchForm.value)
     .then((res) => {
       if (res.success) {
-        data.value = res.result.records;
-        total.value = res.result.total;
+        const page = res.result as unknown as
+          | { records?: RefundRow[]; total?: number }
+          | undefined;
+        data.value = page?.records ?? [];
+        total.value = page?.total ?? 0;
       }
     })
     .finally(() => {
       loading.value = false;
     });
 }
-function getAfterSaleNumData() {
-  const { serviceStatus, ...searchParams } = searchForm.value;
+function getAfterSaleNumData(): void {
+  const { serviceStatus: _serviceStatus, ...searchParams } = searchForm.value;
+  void _serviceStatus;
   API_Order.getAfterSaleNumVO(searchParams).then((res) => {
     if (res.success) {
-      afterSaleNumData.value = res.result;
+      afterSaleNumData.value = (res.result ?? {}) as unknown as AfterSaleNumData;
     }
   });
 }
-function detail(v) {
+function detail(v: RefundRow): void {
   customRouterPush({
     name: "return-goods-order-detail",
-    query: { sn: v.sn },
+    query: { sn: String(v.sn ?? "") },
   });
 }
-function onStatusTabClick(tab) {
-  serviceStatusClick(tab.paneName);
+function onStatusTabClick(tab: { paneName?: string | number }): void {
+  serviceStatusClick(String(tab.paneName ?? ""));
 }
-function serviceStatusClick(item) {
-  currentStatus.value = item;
-  if (item === "" || item === undefined) {
-    delete searchForm.value.serviceStatus;
+function serviceStatusClick(item?: string | null): void {
+  currentStatus.value = item ?? "";
+  if (!item) {
+    searchForm.value.serviceStatus = "";
   } else {
     searchForm.value.serviceStatus = item;
   }

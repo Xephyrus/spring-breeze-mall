@@ -46,7 +46,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import { UploadFilled } from "@element-plus/icons-vue";
@@ -62,10 +61,17 @@ import { STORAGE_KEYS } from "@/constants/storage-keys";
 const appStore = useAppStore();
 const router = useRouter();
 
-const file = ref("");
+/** 步骤项 */
+interface StepItem {
+  img: string;
+  title: string;
+  checked: boolean;
+}
+
+const file = ref<File | string>("");
 const action = baseUrl + "/order/order/batchDeliver";
-const accessToken = ref({});
-const stepList = ref([
+const accessToken = ref<{ accessToken?: unknown }>({});
+const stepList = ref<StepItem[]>([
   {
     img: downloadImg,
     title: "1.下载批量发货导入模板",
@@ -87,7 +93,7 @@ onMounted(() => {
   accessToken.value.accessToken = getStore(STORAGE_KEYS.accessToken);
 });
 
-function handleCheckStep(val) {
+function handleCheckStep(val: StepItem): void {
   if (val.title.search("3") === -1) {
     stepList.value.forEach((item) => {
       item.checked = false;
@@ -96,9 +102,9 @@ function handleCheckStep(val) {
   }
 }
 
-function handleUpload(uploadFile) {
+function handleUpload(uploadFile: File): boolean {
   file.value = uploadFile;
-  upload();
+  void upload();
   return false;
 }
 
@@ -112,10 +118,10 @@ function close() {
   router.go(-1);
 }
 
-async function upload() {
+async function upload(): Promise<void> {
   const fd = new FormData();
-  fd.append("files", file.value);
-  const res = await uploadDeliverExcel(fd);
+  fd.append("files", file.value as Blob);
+  const res = await uploadDeliverExcel(fd as unknown as Record<string, unknown>);
   if (res.success) {
     stepList.value.forEach((item) => {
       item.checked = false;
@@ -124,10 +130,10 @@ async function upload() {
   }
 }
 
-function downLoad() {
-  downLoadDeliverExcel()
+function downLoad(): void {
+  downLoadDeliverExcel({})
     .then((res) => {
-      const blob = new Blob([res], {
+      const blob = new Blob([res as unknown as BlobPart], {
         type: "application/vnd.ms-excel;charset=utf-8",
       });
       if ("download" in document.createElement("a")) {
@@ -140,10 +146,13 @@ function downLoad() {
         URL.revokeObjectURL(link.href);
         document.body.removeChild(link);
       } else {
-        navigator.msSaveBlob(blob, "批量发货导入模板.xls");
+        // 旧版 IE/Edge 专有 API，标准库里没有声明
+        (navigator as unknown as {
+          msSaveBlob?: (blob: Blob, name: string) => void;
+        }).msSaveBlob?.(blob, "批量发货导入模板.xls");
       }
     })
-    .catch((err) => {});
+    .catch(() => {});
 }
 </script>
 

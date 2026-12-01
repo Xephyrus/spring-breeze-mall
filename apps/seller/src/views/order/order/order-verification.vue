@@ -114,7 +114,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { reactive, ref } from "vue";
 import { confirmVerification, getVerificationRecords, previewVerification } from "@/api/order";
 import { Message } from "@/utils/message";
@@ -125,37 +124,65 @@ const activeTab = ref("verify");
 const code = ref("");
 const lookingUp = ref(false);
 const submitting = ref(false);
+/** 核销码预览里的商品行 */
+interface VerifiedGoods {
+  goodsName?: string;
+  specs?: string;
+  quantity?: number;
+  [key: string]: unknown;
+}
+
+/** 核销码预览 */
+interface VerificationPreview {
+  code: string;
+  orderSn: string;
+  goods: VerifiedGoods[];
+}
+
+/** 核销记录行 */
+interface VerificationRecord {
+  id?: string | number;
+  code?: string;
+  orderSn?: string;
+  goodsName?: string;
+  verifierName?: string;
+  verifiedTime?: string;
+  [key: string]: unknown;
+}
+
 const confirmVisible = ref(false);
-const preview = ref({
+const preview = ref<VerificationPreview>({
   code: "",
   orderSn: "",
   goods: [],
 });
 const loading = ref(false);
-const records = ref([]);
+const records = ref<VerificationRecord[]>([]);
 const total = ref(0);
 const pageNumber = ref(1);
 const pageSize = ref(20);
-const verifiedRange = ref(null);
+const verifiedRange = ref<string[] | null>(null);
 const recordQuery = reactive({
   goodsName: "",
   verifierName: "",
 });
 
-function specText(specs) {
+function specText(specs?: string | Record<string, unknown> | null): string {
   if (!specs) return "";
   try {
-    const obj = typeof specs === "string" ? JSON.parse(specs) : specs;
+    const obj = (typeof specs === "string"
+      ? JSON.parse(specs)
+      : specs) as Record<string, unknown> | null;
     if (!obj || typeof obj !== "object") return "";
     return Object.keys(obj)
       .filter((key) => key !== "images")
-      .map((key) => `${key}：${obj[key]}`)
+      .map((key) => `${key}：${String(obj[key] ?? "")}`)
       .join(" ");
-  } catch (e) {
+  } catch {
     return "";
   }
 }
-function confirmVerify() {
+function confirmVerify(): void {
   const inputCode = (code.value || "").trim();
   if (!inputCode) {
     Message.warning("请输入核销码");
@@ -166,10 +193,15 @@ function confirmVerify() {
     .then((res) => {
       lookingUp.value = false;
       if (res.success && res.result) {
+        const result = res.result as unknown as {
+          code?: string;
+          orderSn?: string;
+          goods?: VerifiedGoods[];
+        };
         preview.value = {
-          code: res.result.code || inputCode,
-          orderSn: res.result.orderSn || "",
-          goods: res.result.goods || [],
+          code: result.code || inputCode,
+          orderSn: result.orderSn || "",
+          goods: result.goods ?? [],
         };
         confirmVisible.value = true;
       }
@@ -178,7 +210,7 @@ function confirmVerify() {
       lookingUp.value = false;
     });
 }
-function submitVerify() {
+function submitVerify(): void {
   const submitCode = (preview.value.code || "").trim();
   if (!submitCode) {
     Message.warning("请输入核销码");
@@ -189,7 +221,7 @@ function submitVerify() {
     .then((res) => {
       submitting.value = false;
       if (res.success) {
-        Message.success(res.result || "核销成功");
+        Message.success(String(res.result ?? "核销成功"));
         confirmVisible.value = false;
         code.value = "";
         preview.value = { code: "", orderSn: "", goods: [] };
@@ -201,23 +233,23 @@ function submitVerify() {
       submitting.value = false;
     });
 }
-function onTabChange(name) {
+function onTabChange(name: string | number): void {
   if (name === "records") {
     loadRecords();
   }
 }
-function onSizeChange() {
+function onSizeChange(): void {
   pageNumber.value = 1;
   loadRecords();
 }
-function searchRecords() {
+function searchRecords(): void {
   pageNumber.value = 1;
   loadRecords();
 }
-function loadRecords() {
+function loadRecords(): void {
   loading.value = true;
   const range = verifiedRange.value;
-  const params = {
+  const params: Record<string, unknown> = {
     pageNumber: pageNumber.value,
     pageSize: pageSize.value,
     goodsName: (recordQuery.goodsName || "").trim(),
@@ -231,8 +263,11 @@ function loadRecords() {
     .then((res) => {
       loading.value = false;
       if (res.success) {
-        records.value = res.result.records || [];
-        total.value = res.result.total || 0;
+        const page = res.result as unknown as
+          | { records?: VerificationRecord[]; total?: number }
+          | undefined;
+        records.value = page?.records ?? [];
+        total.value = page?.total ?? 0;
       }
     })
     .catch(() => {
