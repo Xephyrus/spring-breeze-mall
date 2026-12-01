@@ -20,7 +20,7 @@
               v-for="item in reasonOptions"
               :key="item.id"
               :label="item.reason"
-              :value="item.id"
+              :value="item.id ?? item.reason ?? ''"
             />
           </el-select>
         </el-form-item>
@@ -127,7 +127,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { computed, onMounted, reactive, ref } from "vue";
 import { useRoute } from "vue-router";
 import liliDialog from "@/views/lili-dialog/index.vue";
@@ -150,15 +149,56 @@ defineOptions({ name: "procurement-purchase-order-operation" });
 
 const route = useRoute();
 
-const form = reactive({ remark: "", stockReasonId: "" });
-const items = ref([]);
-const orderDetail = ref({});
-const reasonOptions = ref([]);
+/** 采购单明细行 */
+interface PurchaseItemRow {
+  id?: string | number;
+  goodsId?: string | number;
+  skuId?: string | number;
+  goodsName?: string;
+  quantity?: number;
+  taxRate?: number;
+  retailPrice?: number;
+  unitPriceWithTax?: number;
+  [key: string]: unknown;
+}
+
+/** 采购单详情 */
+interface PurchaseOrderDetail {
+  id?: string | number;
+  orderSn?: string;
+  status?: string;
+  auditorName?: string;
+  remark?: string;
+  stockReasonId?: string | number;
+  items?: PurchaseItemRow[];
+  [key: string]: unknown;
+}
+
+/** 出入库原因选项 */
+interface StockReasonOption {
+  id?: string | number;
+  reason?: string;
+  [key: string]: unknown;
+}
+
+/** liliDialog 组件实例 */
+interface LiliDialogInstance {
+  goodsData: unknown[];
+  open: (type: string) => void;
+}
+
+const form = reactive<{ remark: string; stockReasonId: string }>({
+  remark: "",
+  stockReasonId: "",
+});
+const items = ref<PurchaseItemRow[]>([]);
+const orderDetail = ref<PurchaseOrderDetail>({});
+const reasonOptions = ref<StockReasonOption[]>([]);
 const submitLoading = ref(false);
 const readonly = ref(false);
 
 // liliDialogRef：模板 ref 改名避免与 import 的组件同名互相覆盖
-const liliDialogRef = ref(null);
+const liliDialogRef = ref<LiliDialogInstance | null>(null);
 
 const pageTitle = computed(() => {
   if (readonly.value) return "采购单详情";
@@ -173,30 +213,44 @@ const totalAmount = computed(() =>
 
 onMounted(() => {
   loadReasons();
-  if (route.query.id) {
+  const id = queryId();
+  if (id) {
     readonly.value = true;
-    loadDetail(route.query.id);
+    loadDetail(id);
   }
 });
+
+/** 路由 query 里的采购单 id（统一成字符串） */
+function queryId(): string {
+  const raw = route.query.id;
+  return Array.isArray(raw) ? String(raw[0] ?? "") : String(raw ?? "");
+}
 
 function loadReasons() {
   getStockReasonList({ category: "INBOUND", pageNumber: 1, pageSize: 100 }).then((res) => {
     if (res.success) {
-      reasonOptions.value = res.result.records || [];
+      const page = res.result as unknown as
+        | { records?: StockReasonOption[] }
+        | undefined;
+      reasonOptions.value = page?.records ?? [];
     }
   });
 }
-function calcSubtotal(row) {
+function calcSubtotal(row: PurchaseItemRow): number {
   return (Number(row.unitPriceWithTax) || 0) * (Number(row.quantity) || 0);
 }
-function recalcRow() {}
-function onQuantityBlur(row) {
-  const val = parseInt(row.quantity, 10);
+
+/** 行内数值改动后总价是 computed 自动算的，这里保留占位以便模板调用 */
+function recalcRow(_row?: PurchaseItemRow): void {}
+
+function onQuantityBlur(row: PurchaseItemRow): void {
+  const val = parseInt(String(row.quantity ?? ""), 10);
   row.quantity = Number.isNaN(val) || val < 1 ? 1 : val;
   recalcRow(row);
 }
-function onTaxRateBlur(row) {
-  const val = parseInt(row.taxRate, 10);
+
+function onTaxRateBlur(row: PurchaseItemRow): void {
+  const val = parseInt(String(row.taxRate ?? ""), 10);
   if (Number.isNaN(val) || val < 0) {
     row.taxRate = 0;
   } else if (val > 100) {
@@ -206,50 +260,55 @@ function onTaxRateBlur(row) {
   }
   recalcRow(row);
 }
-function onDecimalBlur(row, field) {
-  const val = parseFloat(row[field]);
+function onDecimalBlur(row: PurchaseItemRow, field: string): void {
+  const val = parseFloat(String(row[field] ?? ""));
   row[field] = Number.isNaN(val) || val < 0 ? 0 : Math.round(val * 100) / 100;
   recalcRow(row);
 }
-function loadDetail(id) {
+function loadDetail(id: string | number): void {
   getProcurementOrderDetail(id).then((res) => {
     if (res.success && res.result) {
-      orderDetail.value = res.result;
-      form.remark = res.result.remark || "";
-      form.stockReasonId = res.result.stockReasonId || "";
-      items.value = (res.result.items || []).map((item) => ({ ...item }));
+      const detail = res.result as unknown as PurchaseOrderDetail;
+      orderDetail.value = detail;
+      form.remark = detail.remark || "";
+      form.stockReasonId = String(detail.stockReasonId ?? "");
+      items.value = (detail.items ?? []).map((item) => ({ ...item }));
     }
   });
 }
-function openSkuPicker() {
-  liliDialogRef.value.goodsData = items.value.map((item) => ({
+function openSkuPicker(): void {
+  const dialog = liliDialogRef.value;
+  if (!dialog) return;
+  dialog.goodsData = items.value.map((item) => ({
     id: item.skuId,
     goodsId: item.goodsId,
     goodsName: item.goodsName,
     price: item.retailPrice,
   }));
-  liliDialogRef.value.open("goods");
+  dialog.open("goods");
 }
-function onGoodsSelected(selected) {
-  const map = new Map(items.value.map((item) => [item.skuId, item]));
-  items.value = selected.map((sku) => {
+function onGoodsSelected(selected: PurchaseItemRow[]): void {
+  const map = new Map<string | number | undefined, PurchaseItemRow>(
+    items.value.map((item) => [item.skuId, item]),
+  );
+  items.value = selected.map((sku): PurchaseItemRow => {
     const existed = map.get(sku.id);
     if (existed) return existed;
     return {
       goodsId: sku.goodsId,
       skuId: sku.id,
       goodsName: sku.goodsName,
-      retailPrice: sku.price || 0,
+      retailPrice: Number(sku.price) || 0,
       quantity: 1,
       taxRate: 0,
-      unitPriceWithTax: sku.cost || sku.price || 0,
+      unitPriceWithTax: Number(sku.cost ?? sku.price) || 0,
     };
   });
 }
-function removeItem(index) {
+function removeItem(index: number): void {
   items.value.splice(index, 1);
 }
-function validateItems() {
+function validateItems(): boolean {
   if (!form.stockReasonId) {
     Message.warning("请选择出入库原因");
     return false;
@@ -270,7 +329,7 @@ function validateItems() {
   }
   return true;
 }
-function handleSave(andSubmit) {
+function handleSave(andSubmit?: boolean): void {
   if (!validateItems()) return;
   submitLoading.value = true;
   const payload = {
@@ -289,7 +348,7 @@ function handleSave(andSubmit) {
   createProcurementOrder(payload)
     .then((res) => {
       if (!res.success) return;
-      const orderId = res.result.id;
+      const orderId = (res.result as unknown as PurchaseOrderDetail | null)?.id ?? "";
       if (andSubmit) {
         return submitProcurementOrder(orderId).then((subRes) => {
           if (subRes.success) {
@@ -305,8 +364,8 @@ function handleSave(andSubmit) {
       submitLoading.value = false;
     });
 }
-function handleAudit(pass) {
-  auditProcurementOrder(orderDetail.value.id, { pass, remark: "" }).then((res) => {
+function handleAudit(pass: boolean): void {
+  auditProcurementOrder(String(orderDetail.value.id ?? ""), { pass, remark: "" }).then((res) => {
     if (res.success) {
       Message.success("操作成功");
       goBack();

@@ -22,7 +22,7 @@
                 v-for="item in orderOptions"
                 :key="item.id"
                 :label="`${item.orderSn}（${procurementStatusText(item.status)}）`"
-                :value="item.id"
+                :value="item.id ?? item.orderSn ?? ''"
               />
             </el-select>
             <el-button class="ml_10" @click="loadPendingOrders">刷新</el-button>
@@ -101,10 +101,9 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { computed, onMounted, reactive, ref } from "vue";
 import { useRoute } from "vue-router";
-import uploadPicThumb from "@/views/my-components/lili/upload-pic-thumb";
+import uploadPicThumb from "@/views/my-components/lili/upload-pic-thumb.vue";
 import {
   getProcurementOrderPage,
   getProcurementOrderDetail,
@@ -122,15 +121,51 @@ const route = useRoute();
 
 const readonly = ref(false);
 const submitLoading = ref(false);
-const form = reactive({
+/** 可入库的采购单 */
+interface PurchaseOrderOption {
+  id?: string | number;
+  orderSn?: string;
+  status?: string;
+  [key: string]: unknown;
+}
+
+/** 采购单明细行（入库时逐行填数量） */
+interface InboundItemRow {
+  id?: string | number;
+  procurementOrderItemId?: string | number;
+  goodsId?: string | number;
+  skuId?: string | number;
+  goodsName?: string;
+  quantity?: number;
+  receivedQuantity?: number;
+  inboundQuantity?: number;
+  [key: string]: unknown;
+}
+
+/** 入库单详情 */
+interface InboundDetail {
+  id?: string | number;
+  inboundSn?: string;
+  procurementOrderId?: string | number;
+  totalCost?: number | string;
+  operatorName?: string;
+  inboundTime?: string;
+  certificateImages?: string | string[];
+  [key: string]: unknown;
+}
+
+const form = reactive<{
+  procurementOrderId: string;
+  certificateImages: string[];
+}>({
   procurementOrderId: "",
   certificateImages: [],
 });
-const orderOptions = ref([]);
-const items = ref([]);
-const detail = ref({});
-const inboundItems = ref([]);
-const certificateImageList = ref([]);
+const orderOptions = ref<PurchaseOrderOption[]>([]);
+const items = ref<InboundItemRow[]>([]);
+const detail = ref<InboundDetail>({});
+const inboundItems = ref<InboundItemRow[]>([]);
+const certificateImageList = ref<string[]>([]);
 
 const pageTitle = computed(() => (readonly.value ? "入库单详情" : "新建入库单"));
 const totalInboundQuantity = computed(() =>
@@ -142,23 +177,31 @@ const totalInboundQuantity = computed(() =>
 
 onMounted(() => {
   readonly.value = route.query.readonly === "1";
-  if (route.query.id) {
-    loadInboundDetail(route.query.id);
+  const id = queryValue(route.query.id);
+  const orderId = queryValue(route.query.procurementOrderId);
+  if (id) {
+    loadInboundDetail(id);
   } else {
     loadPendingOrders();
-    if (route.query.procurementOrderId) {
-      form.procurementOrderId = route.query.procurementOrderId;
-      onOrderChange(route.query.procurementOrderId);
+    if (orderId) {
+      form.procurementOrderId = orderId;
+      onOrderChange(orderId);
     }
   }
 });
 
-function remainQty(row) {
+/** 路由 query 统一成字符串（可能是数组） */
+function queryValue(raw: unknown): string {
+  return Array.isArray(raw) ? String(raw[0] ?? "") : String(raw ?? "");
+}
+
+function remainQty(row: InboundItemRow): number {
   return (row.quantity || 0) - (row.receivedQuantity || 0);
 }
-function onInboundQtyBlur(row) {
+
+function onInboundQtyBlur(row: InboundItemRow): void {
   const max = remainQty(row);
-  const val = parseInt(row.inboundQuantity, 10);
+  const val = parseInt(String(row.inboundQuantity ?? ""), 10);
   if (Number.isNaN(val) || val < 0) {
     row.inboundQuantity = 0;
   } else if (val > max) {
@@ -174,20 +217,24 @@ function loadPendingOrders() {
     status: "",
   }).then((res) => {
     if (res.success) {
-      orderOptions.value = (res.result.records || []).filter((o) =>
-        ["PENDING_INBOUND", "PARTIAL_INBOUND"].includes(o.status)
+      const page = res.result as unknown as
+        | { records?: PurchaseOrderOption[] }
+        | undefined;
+      orderOptions.value = (page?.records ?? []).filter((order) =>
+        ["PENDING_INBOUND", "PARTIAL_INBOUND"].includes(String(order.status ?? "")),
       );
     }
   });
 }
-function onOrderChange(orderId) {
+function onOrderChange(orderId: string | number): void {
   if (!orderId) {
     items.value = [];
     return;
   }
   getProcurementOrderDetail(orderId).then((res) => {
     if (res.success && res.result) {
-      items.value = (res.result.items || [])
+      const detailData = res.result as unknown as { items?: InboundItemRow[] };
+      items.value = (detailData.items ?? [])
         .filter((item) => remainQty(item) > 0)
         .map((item) => ({
           ...item,
@@ -197,18 +244,21 @@ function onOrderChange(orderId) {
     }
   });
 }
-function loadInboundDetail(id) {
+function loadInboundDetail(id: string | number): void {
   getProcurementInboundDetail(id).then((res) => {
     if (res.success) {
-      detail.value = res.result || {};
+      detail.value = (res.result ?? {}) as unknown as InboundDetail;
       certificateImageList.value = parseCertificateImages(detail.value.certificateImages);
     }
   });
   getProcurementInboundItems(id).then((res) => {
-    if (res.success) inboundItems.value = res.result || [];
+    if (res.success) {
+      inboundItems.value = (res.result ?? []) as unknown as InboundItemRow[];
+    }
   });
 }
-function parseCertificateImages(val) {
+
+function parseCertificateImages(val?: string | string[] | null): string[] {
   if (!val) return [];
   if (Array.isArray(val)) return val.filter(Boolean);
   return String(val)
@@ -216,12 +266,12 @@ function parseCertificateImages(val) {
     .map((s) => s.trim())
     .filter(Boolean);
 }
-function handleSubmit() {
+function handleSubmit(): void {
   if (!form.procurementOrderId) {
     Message.warning("请选择采购单");
     return;
   }
-  const validItems = items.value.filter((item) => item.inboundQuantity > 0);
+  const validItems = items.value.filter((item) => Number(item.inboundQuantity ?? 0) > 0);
   if (!validItems.length) {
     Message.warning("请填写本次入库数量");
     return;

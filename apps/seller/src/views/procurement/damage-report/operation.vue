@@ -77,7 +77,7 @@
               v-for="item in reasonOptions"
               :key="item.id"
               :label="item.reason"
-              :value="item.id"
+              :value="item.id ?? item.reason ?? ''"
             />
           </el-select>
         </el-form-item>
@@ -154,11 +154,10 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { computed, onMounted, reactive, ref } from "vue";
 import { useRoute } from "vue-router";
 import liliDialog from "@/views/lili-dialog/index.vue";
-import uploadPicThumb from "@/views/my-components/lili/upload-pic-thumb";
+import uploadPicThumb from "@/views/my-components/lili/upload-pic-thumb.vue";
 import {
   createDamageReport,
   getDamageReportDetail,
@@ -174,24 +173,75 @@ defineOptions({ name: "procurement-damage-report-operation" });
 
 const route = useRoute();
 
+/** 报损单明细行 */
+interface DamageItemRow {
+  id?: string | number;
+  goodsId?: string | number;
+  skuId?: string | number;
+  goodsName?: string;
+  quantity?: number;
+  unitPrice?: number;
+  amount?: number;
+  [key: string]: unknown;
+}
+
+/** 报损单详情 */
+interface DamageDetail {
+  id?: string | number;
+  sn?: string;
+  status?: string;
+  makerName?: string;
+  createBy?: string;
+  createTime?: string;
+  auditorName?: string;
+  auditTime?: string;
+  damageDate?: string;
+  damageReasonId?: string | number;
+  totalQuantity?: number;
+  totalAmount?: number;
+  remark?: string;
+  evidence?: string | string[];
+  [key: string]: unknown;
+}
+
+/** 报损原因选项 */
+interface StockReasonOption {
+  id?: string | number;
+  reason?: string;
+  [key: string]: unknown;
+}
+
+/** liliDialog 组件实例 */
+interface LiliDialogInstance {
+  goodsData: unknown[];
+  open: (type: string) => void;
+}
+
 const readonly = ref(false);
 const submitLoading = ref(false);
-const form = reactive({
+const form = reactive<{
+  damageDate: string;
+  damageReasonId: string;
+  remark: string;
+  evidence: string[];
+}>({
   damageDate: "",
   damageReasonId: "",
   remark: "",
   evidence: [],
 });
-const items = ref([]);
-const detail = ref({});
-const reasonOptions = ref([]);
-const evidenceImageList = ref([]);
-const liliDialogRef = ref(null);
+const items = ref<DamageItemRow[]>([]);
+const detail = ref<DamageDetail>({});
+const reasonOptions = ref<StockReasonOption[]>([]);
+const evidenceImageList = ref<string[]>([]);
+const liliDialogRef = ref<LiliDialogInstance | null>(null);
 
 const pageTitle = computed(() => (readonly.value ? "报损单详情" : "新建报损单"));
 const reasonText = computed(() => {
-  const reason = reasonOptions.value.find((item) => item.id === detail.value.damageReasonId);
-  return reason ? reason.reason : "-";
+  const reason = reasonOptions.value.find(
+    (item) => String(item.id) === String(detail.value.damageReasonId),
+  );
+  return reason?.reason ?? "-";
 });
 const totalQuantity = computed(() =>
   items.value.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0)
@@ -203,49 +253,63 @@ const totalAmount = computed(() =>
 onMounted(() => {
   readonly.value = route.query.readonly === "1" || !!route.query.id;
   loadReasons();
-  if (route.query.id) {
-    loadDetail(route.query.id);
+  const id = queryId();
+  if (id) {
+    loadDetail(id);
   }
 });
+
+/** 路由 query 里的报损单 id（统一成字符串） */
+function queryId(): string {
+  const raw = route.query.id;
+  return Array.isArray(raw) ? String(raw[0] ?? "") : String(raw ?? "");
+}
 
 function loadReasons() {
   getStockReasonList({ category: "DAMAGE", pageNumber: 1, pageSize: 100 }).then((res) => {
     if (res.success) {
-      reasonOptions.value = res.result.records || [];
+      const page = res.result as unknown as
+        | { records?: StockReasonOption[] }
+        | undefined;
+      reasonOptions.value = page?.records ?? [];
     }
   });
 }
-function recalcRow(row) {
+function recalcRow(row: DamageItemRow): void {
   row.amount = (Number(row.unitPrice) || 0) * (Number(row.quantity) || 0);
 }
-function onQuantityBlur(row) {
-  const val = parseInt(row.quantity, 10);
+
+function onQuantityBlur(row: DamageItemRow): void {
+  const val = parseInt(String(row.quantity ?? ""), 10);
   row.quantity = Number.isNaN(val) || val < 1 ? 1 : val;
   recalcRow(row);
 }
-function onUnitPriceBlur(row) {
-  const val = parseFloat(row.unitPrice);
+
+function onUnitPriceBlur(row: DamageItemRow): void {
+  const val = parseFloat(String(row.unitPrice ?? ""));
   row.unitPrice = Number.isNaN(val) || val < 0 ? 0 : Math.round(val * 100) / 100;
   recalcRow(row);
 }
-function loadDetail(id) {
+function loadDetail(id: string | number): void {
   getDamageReportDetail(id).then((res) => {
     if (res.success && res.result) {
-      detail.value = res.result;
-      form.damageDate = res.result.damageDate;
-      form.damageReasonId = res.result.damageReasonId;
-      form.remark = res.result.remark;
-      form.evidence = res.result.evidence;
-      evidenceImageList.value = parseEvidenceImages(res.result.evidence);
+      const data = res.result as unknown as DamageDetail;
+      detail.value = data;
+      form.damageDate = data.damageDate ?? "";
+      form.damageReasonId = String(data.damageReasonId ?? "");
+      form.remark = data.remark ?? "";
+      form.evidence = parseEvidenceImages(data.evidence);
+      evidenceImageList.value = parseEvidenceImages(data.evidence);
     }
   });
   getDamageReportItems(id).then((res) => {
     if (res.success) {
-      items.value = res.result || [];
+      items.value = (res.result ?? []) as unknown as DamageItemRow[];
     }
   });
 }
-function parseEvidenceImages(val) {
+
+function parseEvidenceImages(val?: string | string[] | null): string[] {
   if (!val) return [];
   if (Array.isArray(val)) return val.filter(Boolean);
   return String(val)
@@ -253,22 +317,27 @@ function parseEvidenceImages(val) {
     .map((s) => s.trim())
     .filter(Boolean);
 }
-function openSkuPicker() {
-  liliDialogRef.value.goodsData = items.value.map((item) => ({
+function openSkuPicker(): void {
+  const dialog = liliDialogRef.value;
+  if (!dialog) return;
+  dialog.goodsData = items.value.map((item) => ({
     id: item.skuId,
     goodsId: item.goodsId,
     goodsName: item.goodsName,
     price: item.unitPrice,
     cost: item.unitPrice,
   }));
-  liliDialogRef.value.open("goods");
+  dialog.open("goods");
 }
-function onGoodsSelected(selected) {
-  const map = new Map(items.value.map((item) => [item.skuId, item]));
-  items.value = selected.map((sku) => {
+
+function onGoodsSelected(selected: DamageItemRow[]): void {
+  const map = new Map<string | number | undefined, DamageItemRow>(
+    items.value.map((item) => [item.skuId, item]),
+  );
+  items.value = selected.map((sku): DamageItemRow => {
     const existed = map.get(sku.id);
     if (existed) return existed;
-    const unitPrice = sku.cost || sku.price || 0;
+    const unitPrice = Number(sku.cost ?? sku.price) || 0;
     return {
       goodsId: sku.goodsId,
       skuId: sku.id,
@@ -279,10 +348,10 @@ function onGoodsSelected(selected) {
     };
   });
 }
-function removeItem(index) {
+function removeItem(index: number): void {
   items.value.splice(index, 1);
 }
-function validateForm() {
+function validateForm(): boolean {
   if (!form.damageReasonId) {
     Message.warning("请选择报损原因");
     return false;
@@ -293,7 +362,7 @@ function validateForm() {
   }
   return true;
 }
-function handleSave(andSubmit) {
+function handleSave(andSubmit?: boolean): void {
   if (!validateForm()) return;
   submitLoading.value = true;
   const payload = {
@@ -312,7 +381,7 @@ function handleSave(andSubmit) {
   createDamageReport(payload)
     .then((res) => {
       if (!res.success) return;
-      const reportId = res.result.id;
+      const reportId = (res.result as unknown as DamageDetail | null)?.id ?? "";
       if (andSubmit) {
         return submitDamageReport(reportId).then((subRes) => {
           if (subRes.success) {

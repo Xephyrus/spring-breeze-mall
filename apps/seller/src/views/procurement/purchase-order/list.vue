@@ -95,7 +95,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { computed, onMounted, ref } from "vue";
 import { useTable } from "@/utils/use-table";
 import { useRoute } from "vue-router";
@@ -119,9 +118,30 @@ defineOptions({ name: "procurement-purchase-order-list" });
 
 const route = useRoute();
 
-const createRange = ref([]);
+/** 采购单行 */
+interface PurchaseOrderRow {
+  id?: string | number;
+  orderSn?: string;
+  status?: string;
+  goodsName?: string;
+  [key: string]: unknown;
+}
+
+/** 查询表单 */
+interface PurchaseOrderQuery {
+  orderSn: string;
+  goodsName: string;
+  status: string;
+  pageNumber?: number;
+  pageSize?: number;
+  startCreateTime?: string;
+  endCreateTime?: string;
+  [key: string]: unknown;
+}
+
+const createRange = ref<string[]>([]);
 const currentStatus = ref("ALL");
-const statusCountData = ref({});
+const statusCountData = ref<Record<string, number>>({});
 const {
   loading,
   data,
@@ -130,8 +150,10 @@ const {
   getDataList,
   handleSearch: search,
   resetSearch: reset,
-} = useTable(getProcurementOrderPage, {
-  form: { orderSn: "", goodsName: "", status: "" }, sort: "createTime", order: "desc",
+} = useTable<PurchaseOrderRow, PurchaseOrderQuery>(getProcurementOrderPage, {
+  form: { orderSn: "", goodsName: "", status: "" },
+  sort: "createTime",
+  order: "desc",
   immediate: false,
   beforeRequest: (p) => buildSearchParams(true, p),
 });
@@ -143,7 +165,7 @@ const statusTabs = computed(() => {
   const tabs = [{ title: "全部", value: "ALL" }];
   Object.keys(PROCUREMENT_STATUS).forEach((key) => {
     const count = statusCountData.value[key];
-    const label = PROCUREMENT_STATUS[key];
+    const label = (PROCUREMENT_STATUS as Record<string, string>)[key];
     tabs.push({
       title: count ? `${label}（${count}）` : label,
       value: key,
@@ -153,7 +175,8 @@ const statusTabs = computed(() => {
 });
 
 onMounted(() => {
-  const status = route.query.status;
+  const rawStatus = route.query.status;
+  const status = Array.isArray(rawStatus) ? String(rawStatus[0] ?? "") : String(rawStatus ?? "");
   if (status) {
     currentStatus.value = status;
     searchForm.status = status;
@@ -166,10 +189,13 @@ function init() {
   getDataList();
 }
 
-function buildSearchParams(includeStatus = true, base = searchForm) {
-  const params = { ...base };
+function buildSearchParams(
+  includeStatus = true,
+  base: PurchaseOrderQuery = searchForm,
+): Record<string, unknown> {
+  const params: Record<string, unknown> = { ...base };
   if (!includeStatus) {
-    delete params.status;
+    params.status = undefined;
   }
   if (createRange.value && createRange.value.length === 2) {
     params.startCreateTime = createRange.value[0];
@@ -190,12 +216,12 @@ function resetSearch() {
   reset();
 }
 
-function onStatusTabClick(tab) {
-  statusClick(tab.paneName);
+function onStatusTabClick(tab: { paneName?: string | number }): void {
+  statusClick(String(tab.paneName ?? "ALL"));
 }
 
-function statusClick(name) {
-  if (name === "ALL" || name === "" || name === undefined) {
+function statusClick(name?: string | null): void {
+  if (name === "ALL" || !name) {
     searchForm.status = "";
     currentStatus.value = "ALL";
   } else {
@@ -209,7 +235,7 @@ function statusClick(name) {
 function getStatusCount() {
   getProcurementOrderStatusCount(buildSearchParams(false)).then((res) => {
     if (res.success) {
-      statusCountData.value = res.result || {};
+      statusCountData.value = (res.result ?? {}) as unknown as Record<string, number>;
     }
   });
 }
@@ -223,26 +249,26 @@ function goCreate() {
   customRouterPush({ name: "procurement-purchase-order-operation" });
 }
 
-function goDetail(row) {
+function goDetail(row: PurchaseOrderRow): void {
   customRouterPush({
     name: "procurement-purchase-order-operation",
     query: { id: row.id, readonly: 1 },
   });
 }
 
-function goInbound(row) {
+function goInbound(row: PurchaseOrderRow): void {
   customRouterPush({
     name: "procurement-inbound-operation",
     query: { procurementOrderId: row.id },
   });
 }
 
-function handleSubmit(row) {
+function handleSubmit(row: PurchaseOrderRow): void {
   Modal.confirm({
     title: "确认提交",
     content: "提交后采购单将进入审核流程，是否继续？",
     onOk: () => {
-      submitProcurementOrder(row.id).then((res) => {
+      submitProcurementOrder(String(row.id ?? "")).then((res) => {
         if (res.success) {
           Message.success("提交成功");
           refreshList();
@@ -252,13 +278,13 @@ function handleSubmit(row) {
   });
 }
 
-function handleAudit(row, pass) {
+function handleAudit(row: PurchaseOrderRow, pass: boolean): void {
   const title = pass ? "审核通过" : "审核驳回";
   Modal.confirm({
     title,
     content: pass ? "确认通过该采购单？" : "确认驳回该采购单？",
     onOk: () => {
-      auditProcurementOrder(row.id, { pass, remark: "" }).then((res) => {
+      auditProcurementOrder(String(row.id ?? ""), { pass, remark: "" }).then((res) => {
         if (res.success) {
           Message.success("操作成功");
           refreshList();
@@ -268,12 +294,12 @@ function handleAudit(row, pass) {
   });
 }
 
-function handleClose(row) {
+function handleClose(row: PurchaseOrderRow): void {
   Modal.confirm({
     title: "关闭采购单",
     content: "关闭后不可继续入库，是否继续？",
     onOk: () => {
-      closeProcurementOrder(row.id).then((res) => {
+      closeProcurementOrder(String(row.id ?? "")).then((res) => {
         if (res.success) {
           Message.success("已关闭");
           refreshList();

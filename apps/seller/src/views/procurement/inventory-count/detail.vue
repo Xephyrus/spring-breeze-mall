@@ -69,7 +69,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { onMounted, ref } from "vue";
 import { useRoute } from "vue-router";
 import {
@@ -87,23 +86,53 @@ const route = useRoute();
 
 const loading = ref(false);
 const exporting = ref(false);
-const detail = ref({});
-const data = ref([]);
+/** 盘点单详情 */
+interface InventoryDetail {
+  id?: string | number;
+  sn?: string;
+  itemTotal?: number;
+  countTime?: string;
+  createTime?: string;
+  makerName?: string;
+  [key: string]: unknown;
+}
+
+/** 盘点明细行 */
+interface InventoryItem {
+  id?: string | number;
+  goodsName?: string;
+  skuName?: string;
+  systemQuantity?: number;
+  actualQuantity?: number;
+  [key: string]: unknown;
+}
+
+/** 查询表单 */
+interface InventoryQuery {
+  pageNumber: number;
+  pageSize: number;
+  goodsName: string;
+  [key: string]: unknown;
+}
+
+const detail = ref<InventoryDetail>({});
+const data = ref<InventoryItem[]>([]);
 const total = ref(0);
 const sn = ref("");
-const searchForm = ref({
+const searchForm = ref<InventoryQuery>({
   pageNumber: 1,
   pageSize: 20,
   goodsName: "",
 });
 
 onMounted(() => {
-  sn.value = route.query.sn || "";
-  const id = route.query.id;
+  const rawSn = route.query.sn;
+  sn.value = Array.isArray(rawSn) ? String(rawSn[0] ?? "") : String(rawSn ?? "");
+  const id = queryId();
   if (id) {
     getInventoryCountDetail(id).then((res) => {
       if (res.success) {
-        detail.value = res.result || {};
+        detail.value = (res.result ?? {}) as unknown as InventoryDetail;
         sn.value = detail.value.sn || sn.value;
       }
     });
@@ -111,15 +140,24 @@ onMounted(() => {
   }
 });
 
-function getDataList() {
-  const id = route.query.id;
+/** 路由里的盘点单 id（统一成字符串） */
+function queryId(): string {
+  const raw = route.query.id;
+  return Array.isArray(raw) ? String(raw[0] ?? "") : String(raw ?? "");
+}
+
+function getDataList(): void {
+  const id = queryId();
   if (!id) return;
   loading.value = true;
   getInventoryCountItemsPage(id, searchForm.value)
     .then((res) => {
       if (res.success) {
-        data.value = res.result.records || [];
-        total.value = res.result.total || 0;
+        const page = res.result as unknown as
+          | { records?: InventoryItem[]; total?: number }
+          | undefined;
+        data.value = page?.records ?? [];
+        total.value = page?.total ?? 0;
       }
     })
     .finally(() => {
@@ -138,8 +176,8 @@ function handleReset() {
   };
   getDataList();
 }
-function handleExport() {
-  const id = route.query.id;
+function handleExport(): void {
+  const id = queryId();
   if (!id) return;
   exporting.value = true;
   exportInventoryCountItems(id)

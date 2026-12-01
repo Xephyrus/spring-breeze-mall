@@ -57,9 +57,12 @@ export function procurementStatusText(status?: string | null): string {
   return PROCUREMENT_STATUS[status] || status;
 }
 
-export function procurementStatusTag(status?: string | null): string {
+export function procurementStatusTag(
+  status?: string | null,
+): "primary" | "success" | "warning" | "info" | "danger" {
   if (!status) return "info";
-  return PROCUREMENT_STATUS_TAG[status] || "info";
+  const tag = PROCUREMENT_STATUS_TAG[status];
+  return (tag as "primary" | "success" | "warning" | "info" | "danger") || "info";
 }
 
 export function damageStatusText(status?: string | null): string {
@@ -67,9 +70,12 @@ export function damageStatusText(status?: string | null): string {
   return DAMAGE_STATUS[status] || status;
 }
 
-export function damageStatusTag(status?: string | null): string {
+export function damageStatusTag(
+  status?: string | null,
+): "primary" | "success" | "warning" | "info" | "danger" {
   if (!status) return "info";
-  return DAMAGE_STATUS_TAG[status] || "info";
+  const tag = DAMAGE_STATUS_TAG[status];
+  return (tag as "primary" | "success" | "warning" | "info" | "danger") || "info";
 }
 
 /** 金额展示：空值按 0.00，其余保留两位 */

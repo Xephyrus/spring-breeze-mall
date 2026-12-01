@@ -87,7 +87,6 @@
 </template>
 
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { computed, onMounted, ref } from "vue";
 import { useTable } from "@/utils/use-table";
 import { ElMessageBox } from "element-plus";
@@ -114,9 +113,29 @@ defineOptions({ name: "procurement-damage-report-list" });
 // searchFormRef：模板 ref 改名避免与顶层变量互相覆盖
 const searchFormRef = ref(null);
 
-const dateRange = ref([]);
+/** 报损单行 */
+interface DamageRow {
+  id?: string | number;
+  sn?: string;
+  status?: string;
+  goodsName?: string;
+  quantity?: number;
+  [key: string]: unknown;
+}
+
+/** 查询表单 */
+interface DamageQuery {
+  status: string;
+  pageNumber?: number;
+  pageSize?: number;
+  startDate?: string;
+  endDate?: string;
+  [key: string]: unknown;
+}
+
+const dateRange = ref<string[]>([]);
 const currentStatus = ref("ALL");
-const statusCountData = ref({});
+const statusCountData = ref<Record<string, number>>({});
 const {
   loading,
   data,
@@ -125,7 +144,7 @@ const {
   getDataList,
   handleSearch: search,
   resetSearch: reset,
-} = useTable(getDamageReportPage, {
+} = useTable<DamageRow, DamageQuery>(getDamageReportPage, {
   form: { status: "" },
   immediate: false,
   beforeRequest: (p) => buildSearchParams(true, p),
@@ -135,7 +154,7 @@ const statusTabs = computed(() => {
   const tabs = [{ title: "全部", value: "ALL" }];
   Object.keys(DAMAGE_STATUS).forEach((key) => {
     const count = statusCountData.value[key];
-    const label = DAMAGE_STATUS[key];
+    const label = (DAMAGE_STATUS as Record<string, string>)[key];
     tabs.push({
       title: count ? `${label}（${count}）` : label,
       value: key,
@@ -153,10 +172,13 @@ function init() {
   getDataList();
 }
 
-function buildSearchParams(includeStatus = true, base = searchForm) {
-  const params = { ...base };
+function buildSearchParams(
+  includeStatus = true,
+  base: DamageQuery = searchForm,
+): Record<string, unknown> {
+  const params: Record<string, unknown> = { ...base };
   if (!includeStatus) {
-    delete params.status;
+    params.status = undefined;
   }
   if (dateRange.value && dateRange.value.length === 2) {
     params.startDate = dateRange.value[0];
@@ -177,12 +199,12 @@ function resetSearch() {
   reset();
 }
 
-function onStatusTabClick(tab) {
-  statusClick(tab.paneName);
+function onStatusTabClick(tab: { paneName?: string | number }): void {
+  statusClick(String(tab.paneName ?? "ALL"));
 }
 
-function statusClick(name) {
-  if (name === "ALL" || name === "" || name === undefined) {
+function statusClick(name?: string | null): void {
+  if (name === "ALL" || !name) {
     searchForm.status = "";
     currentStatus.value = "ALL";
   } else {
@@ -196,7 +218,7 @@ function statusClick(name) {
 function getStatusCount() {
   getDamageReportStatusCount(buildSearchParams(false)).then((res) => {
     if (res.success) {
-      statusCountData.value = res.result || {};
+      statusCountData.value = (res.result ?? {}) as unknown as Record<string, number>;
     }
   });
 }
@@ -210,19 +232,19 @@ function goCreate() {
   customRouterPush({ name: "procurement-damage-report-operation" });
 }
 
-function goDetail(row) {
+function goDetail(row: DamageRow): void {
   customRouterPush({
     name: "procurement-damage-report-operation",
     query: { id: row.id, readonly: 1 },
   });
 }
 
-function handleSubmit(row) {
+function handleSubmit(row: DamageRow): void {
   Modal.confirm({
     title: "提交报损单",
     content: "确认提交该报损单？",
     onOk: () => {
-      submitDamageReport(row.id).then((res) => {
+      submitDamageReport(String(row.id ?? "")).then((res) => {
         if (res.success) {
           Message.success("提交成功");
           refreshList();
@@ -232,12 +254,12 @@ function handleSubmit(row) {
   });
 }
 
-function handleApprove(row) {
+function handleApprove(row: DamageRow): void {
   Modal.confirm({
     title: "审核通过",
     content: "确认通过该报损单？",
     onOk: () => {
-      approveDamageReport(row.id).then((res) => {
+      approveDamageReport(String(row.id ?? "")).then((res) => {
         if (res.success) {
           Message.success("审核通过");
           refreshList();
@@ -247,14 +269,14 @@ function handleApprove(row) {
   });
 }
 
-function handleReject(row) {
+function handleReject(row: DamageRow): void {
   ElMessageBox.prompt("请输入驳回原因", "驳回报损单", {
     confirmButtonText: "确定",
     cancelButtonText: "取消",
     inputPlaceholder: "驳回原因",
   })
     .then(({ value }) => {
-      rejectDamageReport(row.id, value || "驳回").then((res) => {
+      rejectDamageReport(String(row.id ?? ""), (value || "驳回") as unknown as Record<string, unknown>).then((res) => {
         if (res.success) {
           Message.success("已驳回");
           refreshList();
@@ -264,12 +286,12 @@ function handleReject(row) {
     .catch(() => {});
 }
 
-function handleCancel(row) {
+function handleCancel(row: DamageRow): void {
   Modal.confirm({
     title: "作废报损单",
     content: "确认作废该报损单？",
     onOk: () => {
-      cancelDamageReport(row.id).then((res) => {
+      cancelDamageReport(String(row.id ?? "")).then((res) => {
         if (res.success) {
           Message.success("已作废");
           refreshList();
@@ -279,12 +301,12 @@ function handleCancel(row) {
   });
 }
 
-function handleComplete(row) {
+function handleComplete(row: DamageRow): void {
   Modal.confirm({
     title: "完成报损",
     content: "完成后将扣减库存，是否继续？",
     onOk: () => {
-      completeDamageReport(row.id).then((res) => {
+      completeDamageReport(String(row.id ?? "")).then((res) => {
         if (res.success) {
           Message.success("报损完成，库存已扣减");
           refreshList();
