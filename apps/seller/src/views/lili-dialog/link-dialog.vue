@@ -11,7 +11,7 @@
           ref="liliComponentRef"
           :is="templateWay[item.name]"
           @selected="
-            (val) => {
+            (val: LinkItem) => {
               changed = val;
             }
           "
@@ -21,14 +21,25 @@
   </div>
 </template>
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { nextTick, onMounted, ref, watch } from "vue";
 import wapList from "@/constants/link-categories";
 import templateWay from "./template/index";
 
 const emit = defineEmits(["selectedLink"]);
 
-const changed = ref("");
+/** 「选择链接」回填的链接项（字段由各 tab 组件决定） */
+interface LinkItem {
+  ___type?: string;
+  name?: string;
+  goodsName?: string;
+  memberName?: string;
+  title?: string;
+  url?: string;
+  selected?: boolean;
+  [key: string]: unknown;
+}
+
+const changed = ref<LinkItem | null>(null);
 // wap 为共享的模块级数组，保持原 data 引用同一数组的行为
 const wap = ref(wapList);
 const activeTab = ref(wapList[0]?.title || "");
@@ -38,20 +49,21 @@ const liliComponentRef = ref([]);
 watch(
   changed,
   (val) => {
-    emit("selectedLink", val[0]);
+    emit("selectedLink", val);
   },
-  { deep: true }
+  { deep: true },
 );
 
 onMounted(() => {
   nextTick(() => {
-    if (liliComponentRef.value?.[0]) {
-      liliComponentRef.value[0].type = "single";
+    const comp = (liliComponentRef.value as Array<{ type?: string }> | null)?.[0];
+    if (comp) {
+      comp.type = "single";
     }
   });
   wap.value.forEach((item) => {
     if (item) {
-      item.selected = false;
+      (item as LinkItem).selected = false;
     }
   });
 });

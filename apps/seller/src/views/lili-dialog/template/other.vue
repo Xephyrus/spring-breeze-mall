@@ -45,7 +45,6 @@
   </div>
 </template>
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { markRaw, ref } from "vue";
 import { useRoute } from "vue-router";
 import {
@@ -89,13 +88,21 @@ const linkVisible = ref(false);
 const linkPopoverVisible = ref(false);
 const selectedIndex = ref(9999999);
 
-function showLinkItem(item) {
+/** 「其他」分类里的链接项 */
+interface OtherLinkItem {
+  title?: string;
+  ___type?: string;
+  url?: string;
+  [key: string]: unknown;
+}
+
+function showLinkItem(item: OtherLinkItem): boolean {
   return (
     (item.title !== "拼团频道" && item.title !== "签到") ||
     route.name !== "renovation"
   );
 }
-function handleLink(val, index) {
+function handleLink(val: OtherLinkItem, index: number): void {
   val = { ...val, ___type: "other" };
   selectedIndex.value = index;
   if (index === linkList.value.length) {

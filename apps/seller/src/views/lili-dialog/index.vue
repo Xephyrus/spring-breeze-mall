@@ -67,10 +67,9 @@
   </el-dialog>
 </template>
 <script setup lang="ts">
-// @ts-nocheck -- 历史页面类型待补，见 apps/seller/README.md（迁移进度）
 import { computed, ref } from "vue";
-import goodsDialog from "./goods-dialog";
-import linkDialog from "./link-dialog";
+import goodsDialog from "./goods-dialog.vue";
+import linkDialog from "./link-dialog.vue";
 
 const emit = defineEmits(["closeFlag", "selectedGoodsData", "selectedLink"]);
 defineProps({
@@ -79,10 +78,21 @@ defineProps({
   authFlag: { type: String, default: "PASS" },
 });
 
+/** 已选商品（结构由 goods-dialog 回填） */
+interface SelectedGoods {
+  id?: string | number;
+  goodsId?: string | number;
+  goodsName?: string;
+  thumbnail?: string;
+  simpleSpecs?: string;
+  price?: number | string;
+  [key: string]: unknown;
+}
+
 const goodsVisible = ref(false);
 const linkVisible = ref(false);
 const goodsFlag = ref(false);
-const goodsData = ref([]);
+const goodsData = ref<SelectedGoods[]>([]);
 const linkData = ref("");
 
 // 模板 ref：原 ref="goodsDialog" 与 import 的组件同名，改名避免互相覆盖
@@ -115,10 +125,11 @@ function clickClose() {
   goodsFlag.value = false;
   emit("closeFlag", false);
 }
-function singleGoods() {
+function singleGoods(): void {
   const timer = setInterval(() => {
-    if (goodsDialogRef.value) {
-      goodsDialogRef.value.type = "single";
+    const dialog = goodsDialogRef.value as { type?: string } | null;
+    if (dialog) {
+      dialog.type = "single";
       clearInterval(timer);
     }
   }, 100);
@@ -131,7 +142,7 @@ function clickOK() {
   }
   clickClose();
 }
-function open(type, mutiple) {
+function open(type?: string, mutiple?: boolean): void {
   if (type === "goods") {
     goodsFlag.value = true;
     goodsVisible.value = true;
