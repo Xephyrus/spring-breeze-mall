@@ -110,9 +110,11 @@ interface CropperInstance {
 }
 
 const cropper = ref<CropperInstance | null>(null);
+
 const fileInput = ref<HTMLInputElement | null>(null)
 
 const cusPreviewsImg = ref('')
+
 const option = reactive({
   img: '',
   size: 1,
@@ -129,20 +131,25 @@ const option = reactive({
   centerBox: false,
   high: true,
 })
+
 const fixed = ref(true)
+
 const fixedNumber = ref([1, 1])
 
 function clickUpload() {
   fileInput.value?.click()
 }
+
 function refreshCrop() {
   if (!cusPreviewsImg.value) return false
   cropper.value?.refresh()
 }
+
 function rotateLeft() {
   if (!cusPreviewsImg.value) return false
   cropper.value?.rotateLeft()
 }
+
 function rotateRight() {
   if (!cusPreviewsImg.value) return false
   cropper.value?.rotateRight()

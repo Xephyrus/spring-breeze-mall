@@ -138,12 +138,14 @@ import { getStore } from "@spring-breeze/shared";
 import { useAppStore } from "@/stores/app";
 
 const route = useRoute();
+
 const router = useRouter();
 
 /** 路由 query 统一成字符串 */
 function queryValue(raw: unknown): string {
   return Array.isArray(raw) ? String(raw[0] ?? "") : String(raw ?? "");
 }
+
 const appStore = useAppStore();
 
 // script setup 下 :is 无法按字符串解析局部导入，用映射表渲染组件图标
@@ -198,6 +200,7 @@ const PAGE_SETTING_DEFAULTS: Omit<PageContentData, "list"> = {
   topColor: "#ffffff",
   titleColor: "black", // black | white
 };
+
 function mergePageData(data?: Record<string, unknown> | null): PageContentData {
   const source = (data && typeof data === "object" ? data : {}) as Record<string, unknown>;
   return {
@@ -206,7 +209,9 @@ function mergePageData(data?: Record<string, unknown> | null): PageContentData {
     list: Array.isArray(source.list) ? (source.list as DecorateItem[]) : [],
   } as PageContentData;
 }
+
 const contentData = ref<PageContentData>(mergePageData());
+
 const decorateData = ref<DecorateItem>({}); // 装修数据
 
 watch(
@@ -462,6 +467,7 @@ function handleContentlAdd(evt: { newIndex: number }): void {
   packageModel(contentData.value.list[newIndex], newIndex);
   handleComponent(contentData.value.list[newIndex], newIndex);
 }
+
 function handleMove() {
   return true;
 }

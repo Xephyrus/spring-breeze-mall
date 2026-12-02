@@ -65,22 +65,30 @@ const props = defineProps({
 });
 
 const talkStore = useTalkStore();
+
 const dialogueStore = useDialogueStore();
+
 const route = useRoute();
 
 const activeName = ref("history");
+
 const storeInfo = ref<StoreSummary>({});
+
 const footPrintParams = reactive({
   pageSize: 20,
   pageNumber: 1,
   memberId: "",
   storeId: "",
 });
+
 const goodsDetail = ref<ShareGoodsInfo>({});
+
 const footPrintList = ref<FootPrintRow[]>([]);
+
 const orderPrintList = ref<ChatOrderRow[]>([]);
 
 const indexName = computed(() => dialogueStore.indexName);
+
 const isBuyerImMode = computed(() => isBuyerImModeFn(route));
 
 watch(

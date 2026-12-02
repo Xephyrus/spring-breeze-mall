@@ -42,6 +42,7 @@ const data = ref<VerifyPuzzle>({ // 验证码数据
   sliderWidth: 60,
   sliderHeight: 60
 });
+
 const distance = ref(0); // 拼图移动距离
 const flag = ref(false); // 判断滑块是否按下
 const downX = ref(0); // 鼠标按下位置
@@ -98,9 +99,11 @@ function mouseUp () {
     init()
   });
 }
+
 function close () {
   show.value = false;
 }
+
 function init () { // 初始化数据
   flag.value = false;
   downX.value = 0;

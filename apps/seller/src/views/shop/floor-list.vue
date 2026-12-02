@@ -99,6 +99,7 @@ defineOptions({ name: "floor-list" });
 const router = useRouter();
 
 const showModal = ref(false);
+
 const total = ref(0);
 /** Element Plus 表单实例 */
 interface FormInstanceLike {
@@ -131,6 +132,7 @@ const formData = ref<FloorForm>({
   status: false,
   name: "",
 });
+
 const searchForm = reactive({
   pageNumber: 1,
   pageSize: 20,
@@ -139,11 +141,14 @@ const searchForm = reactive({
   pageType: "INDEX",
   pageClientType: "PC",
 });
+
 const loading = ref(false);
+
 const pageTypes = ref([
   { type: "INDEX", title: "首页" },
   { type: "SPECIAL", title: "专题" },
 ]);
+
 const list = ref<FloorRow[]>([]);
 
 // formRef：模板 ref 改名避免与顶层变量互相覆盖
@@ -220,11 +225,13 @@ function changePageNum(val: number): void {
   searchForm.pageNumber = val;
   getTemplateList();
 }
+
 function changePageSize(val: number): void {
   searchForm.pageNumber = 1;
   searchForm.pageSize = val;
   getTemplateList();
 }
+
 function getTemplateList(): void {
   loading.value = true;
   API_floor.getHomeList(searchForm).then((res) => {
@@ -271,6 +278,7 @@ function beforeRelease(
     });
   });
 }
+
 function confirmDel(id: string | number): void {
   Modal.confirm({
     title: "提示",
@@ -278,6 +286,7 @@ function confirmDel(id: string | number): void {
     onOk: () => delTemplate(id),
   });
 }
+
 function delTemplate(id: string | number): void {
   API_floor.removePageHome(id).then((res) => {
     if (res.success) {

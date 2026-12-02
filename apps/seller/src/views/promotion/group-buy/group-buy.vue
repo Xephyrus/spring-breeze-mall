@@ -149,7 +149,9 @@ interface GroupBuyQuery {
 type TagType = "info" | "success" | "danger" | "warning" | "primary";
 
 const selectDate = ref<Date[]>([]);
+
 const loading = ref(true);
+
 const searchForm = reactive<GroupBuyQuery>({
   pageNumber: 1,
   pageSize: 20,
@@ -158,7 +160,9 @@ const searchForm = reactive<GroupBuyQuery>({
   promotionName: "",
   promotionStatus: "",
 });
+
 const data = ref<GroupBuyRow[]>([]);
+
 const total = ref(0);
 
 // searchFormRef：模板 ref 改名避免与顶层变量互相覆盖
@@ -189,23 +193,28 @@ function promotionStatusTagType(status?: string | null): TagType {
   if (!status) return "danger";
   return map[status] || "danger";
 }
+
 function init() {
   getDataList();
 }
+
 function changePage(v: number): void {
   searchForm.pageNumber = v;
   getDataList();
 }
+
 function changePageSize(v: number): void {
   searchForm.pageNumber = 1;
   searchForm.pageSize = v;
   getDataList();
 }
+
 function handleSearch() {
   searchForm.pageNumber = 1;
   searchForm.pageSize = 20;
   getDataList();
 }
+
 function getDataList() {
   loading.value = true;
   if (selectDate.value && selectDate.value[0] && selectDate.value[1]) {
@@ -229,9 +238,11 @@ function getDataList() {
       loading.value = false;
     });
 }
+
 function newAct() {
   router.push({ name: "groupBuy-edit" });
 }
+
 function edit(v: GroupBuyRow): void {
   router.push({ name: "groupBuy-edit", query: { id: String(v.id ?? "") } });
 }
@@ -266,6 +277,7 @@ function open(v: GroupBuyRow): void {
     },
   });
 }
+
 function close(v: GroupBuyRow): void {
   Modal.confirm({
     title: "确认关闭",

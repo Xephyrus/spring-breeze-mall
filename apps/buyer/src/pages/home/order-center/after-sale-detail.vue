@@ -195,6 +195,7 @@ interface AfterSaleDeliveryForm {
 defineOptions({ name: 'aftersale-detail' });
 
 const route = useRoute();
+
 const router = useRouter();
 
 const afterSale = ref<AfterSaleDetail>({}); // 售后详情数据
@@ -208,11 +209,13 @@ const form = reactive<AfterSaleDeliveryForm>({ // 物流信息数据
   logisticsNo: '',
   mDeliverTime: ''
 });
+
 const rules = { // 必填校验
   logisticsId: [{ required: true, message: '请选择物流公司' }],
   logisticsNo: [{ required: true, message: '请填写物流编号' }],
   mDeliverTime: [{ required: true, message: '请选择发货时间' }]
 };
+
 const submitLoading = ref(false); // 提交加载状态
 
 const formRef = ref<FormInstance | null>(null);
@@ -220,6 +223,7 @@ const formRef = ref<FormInstance | null>(null);
 const canSubmitLogistics = computed(() => {
   return afterSale.value.serviceStatus == 'PASS' && afterSale.value.serviceType != 'RETURN_MONEY'
 });
+
 const canCancel = computed(() => {
   return afterSale.value.afterSaleAllowOperationVO && afterSale.value.afterSaleAllowOperationVO.cancel
 });
@@ -259,6 +263,7 @@ function getDetail () { // 售后详情
     }
   })
 }
+
 function getReason (type: string | number | undefined) { // 获取售后原因
   afterSaleReason(type ?? "").then(res => {
     if (res.success) {
@@ -271,6 +276,7 @@ function getReason (type: string | number | undefined) { // 获取售后原因
     }
   })
 }
+
 function getLog () { // 获取售后日志
   afterSaleLog(String(route.query.sn ?? "")).then(res => {
     logList.value = asArray<AfterSaleLogRow>(res.result).slice().sort((a, b) => {
@@ -278,10 +284,12 @@ function getLog () { // 获取售后日志
     })
   })
 }
+
 function logDesc (log: AfterSaleLogRow) {
   const operator = log.operatorName ? `操作人：${log.operatorName}` : ''
   return [operator, log.createTime].filter(Boolean).join('  ')
 }
+
 function shopPage (id?: Id) {
   if (!id) return
   router.push({
@@ -289,13 +297,16 @@ function shopPage (id?: Id) {
     query: { id }
   })
 }
+
 function filterOrderStatus (status?: string) { // 获取订单状态中文
   const ob = afterSaleStatusList.filter(e => { return e.status === status });
   if (ob.length) return ob[0].name
 }
+
 function perviewImg (img: string) { // 查看图片
   window.open(img, '_blank')
 }
+
 function cancel (sn?: string) { // 取消售后申请
   Modal.confirm({
     title: '取消',

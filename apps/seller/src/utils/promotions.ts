@@ -7,6 +7,7 @@
 import type { VNode } from "vue";
 
 type H = (type: unknown, props?: unknown, children?: unknown) => VNode;
+
 type RenderParams = { row: Record<string, unknown> };
 
 /** 活动状态标签（NEW / START / END / CLOSE） */

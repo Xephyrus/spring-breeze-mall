@@ -183,6 +183,7 @@ const params = reactive<PageQuery>({ // 请求参数
   sort: 'createTime',
   order: 'desc'
 });
+
 const total = ref(0); // 订单总数
 const queryFailed = ref(false); // 区分加载失败与暂无记录，支持重新查询
 let listRequestVersion = 0; // 仅允许最后一次查询更新列表与加载状态
@@ -196,11 +197,13 @@ const form = reactive<AfterSaleDeliveryForm>({ // 物流信息数据
   logisticsNo: '',
   mDeliverTime: ''
 });
+
 const rules = { // 必填校验
   logisticsId: [{required: true, message: '请选择物流公司'}],
   logisticsNo: [{required: true, message: '请填写物流编号'}],
   mDeliverTime: [{required: true, message: '请选择发货时间'}]
 };
+
 const submitLoading = ref(false); // 提交加载状态
 const changeWay = [
   { name: '全部', status: '' },
@@ -208,6 +211,7 @@ const changeWay = [
   { name: '通过', status: 'PASS' },
   { name: '完成售后', status: 'COMPLETE' },
 ];
+
 const activeTab = ref(0);
 
 /** el-tag 支持的语义色（与 element-plus TagProps.type 对齐） */
@@ -219,6 +223,7 @@ function goDetail(sn?: string) { // 跳转售后详情
     query: {sn}
   })
 }
+
 function cancel(sn?: string) { // 取消售后申请
   Modal.confirm({
     title: '取消',
@@ -236,6 +241,7 @@ function cancel(sn?: string) { // 取消售后申请
     }
   });
 }
+
 function goodsDetail(skuId?: Id, goodsId?: Id) {
   // 跳转商品详情
   let routeUrl = router.resolve({
@@ -251,6 +257,7 @@ function shopPage(id?: Id) {
     query: {id: id}
   });
 }
+
 function change(index: number) {
   activeTab.value = index
   params.pageNumber = 1
@@ -262,6 +269,7 @@ function change(index: number) {
   }
   getList()
 }
+
 function getList() { // 获取售后列表
   const version = ++listRequestVersion;
   queryFailed.value = false;
@@ -287,21 +295,25 @@ function getList() { // 获取售后列表
     if (version === listRequestVersion) spinShow.value = false;
   });
 }
+
 function changePageNum(val: number) { // 修改页码
   params.pageNumber = val;
   getList()
 }
+
 function changePageSize(val: number) { // 修改页数
   params.pageNumber = 1;
   params.pageSize = val;
   getList()
 }
+
 function filterOrderStatus(status?: string) { // 获取订单状态中文
   const ob = afterSaleStatusList.filter(e => {
     return e.status === status
   });
   return ob && ob[0] ? ob[0].name : status
 }
+
 function statusTagType(status?: string) { // 售后状态对应标签类型
   const map: Record<string, TagType> = {
     APPLY: 'warning', APPLYING: 'warning',

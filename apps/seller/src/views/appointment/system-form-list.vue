@@ -64,6 +64,7 @@ import { countFormFields } from "@/constants/system-form";
 defineOptions({ name: "appointmentSystemFormList" });
 
 const router = useRouter();
+
 const fieldCount = countFormFields;
 
 const { loading, data, total, searchForm, getDataList: loadData, handleSearch, resetSearch } = useTable(

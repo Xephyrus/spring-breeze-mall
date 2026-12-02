@@ -107,7 +107,9 @@ import { useAppStore } from '@/stores/app';
 defineOptions({ name: 'M-Header' });
 
 const route = useRoute();
+
 const router = useRouter();
+
 const appStore = useAppStore();
 
 const userInfo = ref<MemberInfo>({}); // 用户信息
@@ -115,14 +117,19 @@ const userInfo = ref<MemberInfo>({}); // 用户信息
 interface CartLine extends CartGoods {
   goodsSku: GoodsSku;
 }
+
 const shoppingCart = ref<CartLine[]>([]); // 购物车
 const cartLoading = ref(false);
+
 const cartLoadedAt = ref(0);
+
 const cartCacheTime = ref(5000);
 
 // 购物车商品数量
 const cartNum = computed(() => appStore.cartNum);
+
 const unreadMsg = computed(() => appStore.unreadMsg);
+
 const unreadLabel = computed(() => {
   return unreadMsg.value > 99 ? '99+' : String(unreadMsg.value);
 });

@@ -86,7 +86,9 @@ const props = defineProps({
 });
 
 const autoCoupList = ref<CouponRow[]>([]);
+
 const showCpmodel = ref(false);
+
 const modelFormData = ref<VoRow>({ list: [] }); // 楼层装修数据
 const topAdvert = ref<VoRow>({}); // 顶部广告
 const showNav = ref(false); // 是否展示分类栏

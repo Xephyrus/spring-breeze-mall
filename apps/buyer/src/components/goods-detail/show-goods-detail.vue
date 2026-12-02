@@ -182,9 +182,13 @@ const props = defineProps({
 });
 
 const tabNav = ref<HTMLElement | null>(null);
+
 const intro = ref<HTMLElement | null>(null);
+
 const comment = ref<HTMLElement | null>(null);
+
 const params = ref<HTMLElement | null>(null);
+
 const sectionRefs = { intro, comment, params };
 
 /** 详情锚点区块名：与 sectionRefs 的键、detailTabs 的 name 一一对应 */
@@ -195,23 +199,31 @@ const detailTabs = ref<Array<{ name: DetailTabName; label: string }>>([
   { name: 'comment', label: '商品评价' },
   { name: 'params', label: '商品参数' }
 ]);
+
 const activeDetailTab = ref('intro');
+
 const anchorStuck = ref(false);
+
 const lockScrollSpy = ref(false);
 let scrollTimer: number | undefined;
+
 const commentList = ref<GoodsComment[]>([]);
+
 const commentParams = reactive({
   pageNumber: 1,
   pageSize: 10,
   grade: '',
   goodsId: ''
 });
+
 const commentTypeNum = ref<CommentTypeCount>({});
+
 const commentTotal = ref(0);
 
 const skuDetail = computed(() => {
   return props.detail.data;
 });
+
 const goodsParamsList = computed<GoodsParam[]>(() => {
   const list = props.detail && Array.isArray(props.detail.goodsParamsDTOList) ? props.detail.goodsParamsDTOList : [];
   const flat: GoodsParam[] = [];
@@ -240,6 +252,7 @@ function getNavOffset () {
   const nav = tabNav.value;
   return (nav ? nav.offsetHeight : 52) + 8;
 }
+
 function scrollToSection (name: DetailTabName) {
   const el = sectionRefs[name] && sectionRefs[name].value;
   if (!el) return;
@@ -255,6 +268,7 @@ function scrollToSection (name: DetailTabName) {
   window.clearTimeout(scrollTimer);
   scrollTimer = window.setTimeout(unlock, 900);
 }
+
 function handleScroll () {
   const nav = tabNav.value;
   if (nav) {
@@ -273,15 +287,18 @@ function handleScroll () {
     activeDetailTab.value = current;
   }
 }
+
 function changePageNum (val: number) {
   commentParams.pageNumber = val;
   getList();
 }
+
 function changePageSize (val: number) {
   commentParams.pageNumber = 1;
   commentParams.pageSize = val;
   getList();
 }
+
 function getList () {
   // 评价接口需要登录，未登录时不发起请求
   if (!storage.getItem('accessToken') || !storage.getItem('userInfo')) return;
@@ -304,18 +321,22 @@ function getList () {
     // 评价统计为可选数据，加载失败时静默
   });
 }
+
 function viewByGrade (grade: string) {
   commentParams.grade = grade;
   commentParams.pageNumber = 1;
   getList();
 }
+
 function previewImg (img: string, item: GoodsComment) {
   item.previewImg = img;
   item.deg = item.deg || 0;
 }
+
 function hidePreviewImg (item: GoodsComment) {
   item.previewImg = '';
 }
+
 function rotatePreviewImg (type: number, item: GoodsComment) {
   const current = item.deg || 0;
   item.deg = type ? current + 90 : current - 90;

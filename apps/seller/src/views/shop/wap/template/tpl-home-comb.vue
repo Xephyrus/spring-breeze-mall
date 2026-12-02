@@ -150,6 +150,7 @@ import { ref, computed, watch, onMounted, onBeforeUnmount } from "vue";
 import { Search, ArrowDown } from "@element-plus/icons-vue";
 
 defineOptions({ title: "头部组件" });
+
 const props = defineProps(["res"]);
 
 const px = (v?: number | string | null): string => `${(Number(v) || 0) / 2}px`;
@@ -157,9 +158,11 @@ const px = (v?: number | string | null): string => `${(Number(v) || 0) / 2}px`;
 // 搜索热词轮换
 const hotIndex = ref(0);
 let hotTimer: ReturnType<typeof setInterval> | null = null;
+
 const validHotWords = computed(() =>
   ((props.res?.hotWords ?? []) as string[]).filter((w) => w && String(w).trim())
 );
+
 const displayHotWord = computed(() => {
   if (validHotWords.value.length) {
     return validHotWords.value[hotIndex.value % validHotWords.value.length];
@@ -190,6 +193,7 @@ watch(
 
 // 选项卡
 const activeTabIndex = ref(0);
+
 const displayTabs = computed(() => {
   const custom = Array.isArray(props.res?.tabList) ? props.res.tabList : [];
   return [{ title: "首页", isHome: true }, ...custom];
@@ -197,14 +201,18 @@ const displayTabs = computed(() => {
 
 // 轮播图
 const currentSlide = ref(0);
+
 const previewWidth = ref(375);
+
 const cardPreview = ref(null);
 let bannerTimer: ReturnType<typeof setInterval> | null = null;
 
 const bannerList = computed(() =>
   Array.isArray(props.res?.list) ? props.res.list : []
 );
+
 const cardMode = computed(() => (props.res?.swiperStyle || "card") === "card");
+
 const currentBannerImg = computed(() => {
   const list = bannerList.value;
   if (!list.length) return "";

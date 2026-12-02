@@ -11,6 +11,7 @@ import type { ResultMessage as SharedResultMessage } from "@spring-breeze/shared
 export type Query = Record<string, unknown>;
 /** 上传接口既接受普通对象也接受 FormData */
 export type UploadBody = Query | FormData;
+
 export type RequestOptions = Record<string, unknown>;
 
 /** 商品详情参数（api/goods） */

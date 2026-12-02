@@ -54,10 +54,13 @@ const props = defineProps({
 });
 
 const router = useRouter();
+
 const route = useRoute();
+
 const appStore = useAppStore();
 
 const keyword = ref(String(route.query.keyword || ''));
+
 const cartNum = computed(() => appStore.cartNum || 0);
 
 watch(() => route.query.keyword, (v) => {

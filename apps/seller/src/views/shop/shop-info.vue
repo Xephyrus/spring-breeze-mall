@@ -205,7 +205,9 @@ interface CategoryItem {
 }
 
 const loading = ref(false);
+
 const storeInfo = ref<StoreInfo>({});
+
 const categories = ref<CategoryItem[]>([]);
 
 function logoOrFirst(v?: string | string[]): string {

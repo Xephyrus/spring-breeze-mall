@@ -140,6 +140,7 @@ import {
 defineOptions({ name: "stock-outbound-operation" });
 
 const route = useRoute();
+
 const router = useRouter();
 
 /** Element Plus 表单实例 */
@@ -193,8 +194,11 @@ interface StockReasonOption {
 }
 
 const readonly = ref(false);
+
 const submitLoading = ref(false);
+
 const formRef = ref<FormInstanceLike | null>(null);
+
 const liliDialogRef = ref<LiliDialogInstance | null>(null);
 
 const form = reactive<{
@@ -214,7 +218,9 @@ const formRules = {
 };
 
 const items = ref<OutboundItemRow[]>([]);
+
 const detail = ref<OutboundDetail>({});
+
 const reasonOptions = ref<StockReasonOption[]>([]);
 
 const pageTitle = computed(() => {

@@ -68,6 +68,7 @@ const currentIdx = ref(0);
 let timer: ReturnType<typeof setInterval> | null = null;
 
 const isMini = computed(() => props.componentStyle?.widthRatio === '16.67%');
+
 const isCompact = computed(() => props.componentStyle?.widthRatio === '33.33%');
 
 const slidesList = computed(() => {

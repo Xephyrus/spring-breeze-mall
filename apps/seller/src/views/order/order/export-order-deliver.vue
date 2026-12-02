@@ -58,7 +58,9 @@ import uploadImg from "@/assets/upload.png";
 import successImg from "@/assets/success.png";
 
 import { STORAGE_KEYS } from "@/constants/storage-keys";
+
 const appStore = useAppStore();
+
 const router = useRouter();
 
 /** 步骤项 */
@@ -69,8 +71,11 @@ interface StepItem {
 }
 
 const file = ref<File | string>("");
+
 const action = baseUrl + "/order/order/batchDeliver";
+
 const accessToken = ref<{ accessToken?: unknown }>({});
+
 const stepList = ref<StepItem[]>([
   {
     img: downloadImg,

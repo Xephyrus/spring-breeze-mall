@@ -49,21 +49,29 @@ import { COOKIE_KEYS } from "@/constants/storage-keys";
 defineOptions({ name: "store-qrcode" });
 
 const visible = ref(false);
+
 const storeId = ref("");
+
 const wapUrl = ref("");
+
 const pcUrlBase = ref("");
+
 const mpQrcode = ref("");
+
 const mpError = ref("");
+
 const mpLoaded = ref(false);
 
 const h5Url = computed(() => {
   if (!storeId.value || !wapUrl.value) return "";
   return joinUrl(wapUrl.value, `/pages/product/shopPage?id=${storeId.value}`);
 });
+
 const pcUrl = computed(() => {
   if (!storeId.value || !pcUrlBase.value) return "";
   return joinUrl(pcUrlBase.value, `/merchant?id=${storeId.value}`);
 });
+
 const mpQrSrc = computed(() => {
   if (!mpQrcode.value) return "";
   const mime = String(mpQrcode.value).startsWith("/9j/")
@@ -75,6 +83,7 @@ const mpQrSrc = computed(() => {
 function joinUrl(base: string | null | undefined, path: string): string {
   return String(base || "").replace(/\/$/, "") + path;
 }
+
 function parseSettingValue(raw: unknown): Record<string, string> {
   if (!raw) return {};
   if (typeof raw === "object") return raw as Record<string, string>;
@@ -84,6 +93,7 @@ function parseSettingValue(raw: unknown): Record<string, string> {
     return {};
   }
 }
+
 function initStore() {
   try {
     const userInfo = JSON.parse(Cookies.get(COOKIE_KEYS.userInfoSeller) || "{}") || {};
@@ -92,10 +102,12 @@ function initStore() {
     storeId.value = "";
   }
 }
+
 function open() {
   initStore();
   visible.value = true;
 }
+
 function loadCodes() {
   initStore();
   getBaseSite()
@@ -113,6 +125,7 @@ function loadCodes() {
     });
   loadMpQrcode();
 }
+
 function loadMpQrcode() {
   if (!storeId.value || mpLoaded.value) return;
   mpError.value = "";
@@ -134,6 +147,7 @@ function loadMpQrcode() {
       mpError.value = "请先配置微信小程序";
     });
 }
+
 function copyText(text?: string | null): void {
   if (!text) return;
   const ok = () => Message.success("复制成功");

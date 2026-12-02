@@ -114,8 +114,11 @@ import { Message } from "@/utils/message";
 defineOptions({ name: "appointmentServiceStaffList" });
 
 const searchFormRef = ref(null);
+
 const createVisible = ref(false);
+
 const createLoading = ref(false);
+
 const clerkLoading = ref(false);
 /** 可选店员 */
 interface ClerkOption {
@@ -137,6 +140,7 @@ interface ServiceStaffRow {
 }
 
 const clerkOptions = ref<ClerkOption[]>([]);
+
 const createForm = ref<{
   id: string | number;
   clerkUserId: string | number;

@@ -78,10 +78,13 @@ import { Message } from "@/utils/message";
 import { useAppStore } from "@/stores/app";
 
 const props = defineProps(["pagetype"]);
+
 const emit = defineEmits(["selected"]);
 
 const route = useRoute();
+
 const router = useRouter();
+
 const appStore = useAppStore();
 
 const hasCache = ref(false); // 是否有缓存
@@ -120,7 +123,9 @@ const submitWay = reactive<SubmitWay>({
 
 // 模板名称（优先读写 store 中的 name，便于与页面设置面板联动）
 const editingName = ref(false);
+
 const nameInput = ref<HTMLInputElement | null>(null);
+
 const pageName = computed({
   get() {
     const store = appStore.styleStore as { name?: string } | undefined;
@@ -134,6 +139,7 @@ const pageName = computed({
     }
   },
 });
+
 function startEditName(): void {
   editingName.value = true;
   nextTick(() => {

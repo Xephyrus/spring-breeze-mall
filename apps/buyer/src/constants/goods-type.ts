@@ -44,6 +44,7 @@ export interface TradeResultLike {
 }
 
 export const E_COUPON_GOODS_TYPE = "E_COUPON";
+
 export const E_COUPON_ORDER_TYPE = "E_COUPON";
 
 /** 单次购买数量上限（O-09 默认：min(quantity, 999)） */
@@ -51,7 +52,9 @@ export const E_COUPON_MAX_BUY_NUM = 999;
 
 /** 常规立即购买（秒杀/满减/券等） */
 export const E_COUPON_CART_BUY_NOW = "BUY_NOW";
+
 export const E_COUPON_CART_POINTS = "POINTS";
+
 export const E_COUPON_CART_BARGAIN = "BARGAIN";
 
 export function isECoupon(goodsType?: string | null): boolean {

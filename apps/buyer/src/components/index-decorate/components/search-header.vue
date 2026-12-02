@@ -96,7 +96,9 @@ const props = defineProps({
 const emit = defineEmits(['search']);
 
 const router = useRouter();
+
 const route = useRoute();
+
 const appStore = useAppStore();
 
 const currentSearchType = ref(

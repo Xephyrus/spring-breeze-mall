@@ -190,12 +190,19 @@ interface StockQuery {
 }
 
 const updateStockModalVisible = ref(false);
+
 const activeTab = ref<string | number>("warnList");
+
 const checkFlag = ref(false);
+
 const stockList = ref<StockRow[]>([]);
+
 const categoryList = ref<CategoryOption[]>([]);
+
 const category = ref<Array<string | number>>([]);
+
 const selectedSku = ref<StockRow>({});
+
 const searchFormRef = ref(null);
 
 const { loading, data, total, searchForm, getDataList, handleSearch, resetSearch } = useTable<

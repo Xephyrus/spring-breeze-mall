@@ -138,13 +138,16 @@ import vueQr from "vue-qr";
 import * as filters from "@/utils/filters";
 
 import config from "@/config";
+
 const mainColor = config.mainColor;
 defineOptions({ name: "distribution-order" });
 
 const route = useRoute();
 
 const timeRange = ref([]);
+
 const activeStatus = ref<string | number>("");
+
 const distributionId = ref<string | undefined>(
   typeof route.query.id === "string" ? route.query.id : undefined,
 );
@@ -178,6 +181,7 @@ function handleStatusChange(status?: TabPaneName): void {
 
 // searchFormRef：模板 ref 改名避免与响应式变量 searchForm 互相覆盖
 const searchFormRef = ref(null);
+
 const table = ref(null);
 
 watch(

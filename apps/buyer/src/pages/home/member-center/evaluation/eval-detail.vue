@@ -101,6 +101,7 @@ interface EvalDetailRow extends OrderItem {
 }
 
 const route = useRoute();
+
 const router = useRouter();
 
 const order = ref<OrderRow>({}); // 订单详情
@@ -115,6 +116,7 @@ const rateThemeColors = ref<string[]>(["var(--theme-color)", "var(--theme-color)
 const imageList = computed(() =>
   orderGoods.value.images ? orderGoods.value.images.split(",").filter(Boolean) : []
 );
+
 const replyImageList = computed(() =>
   orderGoods.value.replyImage ? orderGoods.value.replyImage.split(",").filter(Boolean) : []
 );
@@ -126,6 +128,7 @@ const gradeText = computed(() => {
   const map: Record<string, string> = { GOOD: '好评', MODERATE: '中评', WORSE: '差评' }
   return map[asString(orderGoods.value.grade)] || '评价详情'
 });
+
 const gradeTagType = computed<TagType>(() => {
   const map: Record<string, TagType> = { GOOD: 'success', MODERATE: 'warning', WORSE: 'info' }
   return map[asString(orderGoods.value.grade)] || 'info'
@@ -137,10 +140,12 @@ function getDetail() {
     if (res.success) orderGoods.value = asVo<EvalDetailRow>(res.result);
   });
 }
+
 function hideBrokenImage(event: Event) { // 商品图加载失败时隐藏
   const target = event.target;
   if (target instanceof HTMLElement) target.style.visibility = "hidden";
 }
+
 function goGoodsDetail(skuId?: Id, goodsId?: Id) {
   // 跳转商品详情
   let routerUrl = router.resolve({
@@ -149,6 +154,7 @@ function goGoodsDetail(skuId?: Id, goodsId?: Id) {
   });
   window.open(routerUrl.href, "_blank");
 }
+
 function handleView(name: string) {
   // 预览图片
   previewImage.value = name;

@@ -131,6 +131,7 @@ import { useAppStore } from "@/stores/app";
 defineOptions({ name: "ForgetPassword" });
 
 const router = useRouter();
+
 const appStore = useAppStore();
 
 /** 站点 logo（appStore 里没有单独的 logoImg，取站点设置中的 logo） */
@@ -140,18 +141,24 @@ const logoImg = computed(() => {
 });
 
 const loading = ref(false);
+
 const loading1 = ref(false);
+
 const formFirst = reactive({
   mobile: "",
   code: "",
 });
+
 const form = reactive({
   password: "",
   oncePasd: "",
 });
+
 const year = new Date().getFullYear();
 const { website, copyrightOwner } = useSiteSettings();
+
 const step = ref(0);
+
 const ruleInline = {
   mobile: [
     { required: true, message: "请输入手机号码" },
@@ -180,13 +187,19 @@ interface VerifyInstance {
 }
 
 const verifyStatus = ref(false);
+
 const verifyType = ref("FIND_USER");
+
 const codeMsg = ref<string | number>("发送验证码");
+
 const interval = ref<ReturnType<typeof setInterval> | null>(null);
+
 const time = ref(60);
 
 const formFirstRef = ref<FormInstanceLike | null>(null);
+
 const formRef = ref<FormInstanceLike | null>(null);
+
 const verifyRef = ref<VerifyInstance | null>(null);
 
 function hideVerify(): void {

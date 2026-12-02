@@ -106,6 +106,7 @@ const defaultMockGoods = [
 ];
 
 const categoryFetchedGoods = ref<GoodsSku[]>([]);
+
 const isFetching = ref(false);
 
 async function fetchGoodsByCategory() {

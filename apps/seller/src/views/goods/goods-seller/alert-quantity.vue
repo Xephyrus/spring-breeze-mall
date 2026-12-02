@@ -227,18 +227,29 @@ interface FormInstanceLike {
 }
 
 const searchFormRef = ref(null);
+
 const tableRef = ref(null);
 
 const importModal = ref(false);
+
 const spinShow = ref(false);
+
 const categoryList = ref<CategoryOption[]>([]);
+
 const category = ref<Array<string | number>>([]);
+
 const file = ref<File | null>(null);
+
 const templateLoading = ref(false);
+
 const updateStockModalVisible = ref(false);
+
 const updateStockLoading = ref(false);
+
 const selectedSku = ref<StockRow>({});
+
 const stockFormRef = ref<FormInstanceLike | null>(null);
+
 const stockForm = ref<StockForm>({
   type: "ADD",
   quantity: 1,

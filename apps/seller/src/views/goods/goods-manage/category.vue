@@ -109,18 +109,28 @@ interface FormInstanceLike {
 }
 
 const submitLoading = ref(false);
+
 const categoryList = ref<CategoryNode[]>([]);
+
 const loading = ref(false);
+
 const modalType = ref(0);
+
 const modalVisible = ref(false);
+
 const modalTitle = ref("");
+
 const showParent = ref(false);
+
 const parentTitle = ref("");
+
 const formAdd = ref<CategoryForm>(createDefaultForm());
+
 const formValidate = {
   name: [regular.REQUIRED, regular.VARCHAR20],
   sortOrder: [regular.REQUIRED, regular.integerRule],
 };
+
 const tableData = ref<CategoryNode[]>([]);
 
 // formRef：模板 ref 改名避免与顶层变量互相覆盖
@@ -139,6 +149,7 @@ function createDefaultForm(): CategoryForm {
     level: 0,
   };
 }
+
 function normalizeCategoryTree(
   list: CategoryNode[],
   parentId: string | number = 0,
@@ -155,9 +166,11 @@ function normalizeCategoryTree(
     }
   });
 }
+
 function init() {
   getAllList();
 }
+
 function addChildren(v: CategoryNode): void {
   modalType.value = 0;
   modalTitle.value = "添加子分类";
@@ -169,6 +182,7 @@ function addChildren(v: CategoryNode): void {
   formAdd.value.parentId = v.id ?? 0;
   modalVisible.value = true;
 }
+
 function edit(v: CategoryNode): void {
   modalType.value = 1;
   modalTitle.value = "编辑";
@@ -181,6 +195,7 @@ function edit(v: CategoryNode): void {
   showParent.value = false;
   modalVisible.value = true;
 }
+
 function addParent() {
   modalType.value = 0;
   modalTitle.value = "添加一级分类";
@@ -192,6 +207,7 @@ function addParent() {
   formAdd.value.level = 0;
   modalVisible.value = true;
 }
+
 function Submit(): void {
   const elForm = formRef.value;
   if (!elForm) return;
@@ -223,6 +239,7 @@ function Submit(): void {
     }
   });
 }
+
 function remove(v: CategoryNode): void {
   Modal.confirm({
     title: "确认删除",
@@ -239,6 +256,7 @@ function remove(v: CategoryNode): void {
     },
   });
 }
+
 function getAllList() {
   loading.value = true;
   getShopGoodsLabelList()
@@ -255,6 +273,7 @@ function getAllList() {
       loading.value = false;
     });
 }
+
 function buildLabelParams(form: CategoryForm): Record<string, unknown> {
   const params: Record<string, unknown> = {
     id: form.id,

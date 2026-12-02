@@ -75,21 +75,35 @@ defineOptions({ name: 'ArticleIndex' })
 const route = useRoute()
 
 const list = ref<ArticleCategory[]>([])
+
 const detail = ref<ArticleRow>({})
+
 const articleList = ref<ArticleRow[]>([])
+
 const activeName = ref<string | number>('')
+
 const openName = ref<string[]>([])
+
 const menuKey = ref(0)
 /** 列表查询参数：分页键有默认值，收窄为必填避免模板里反复判空 */
 type ArticleQuery = PageQuery & { pageNumber: number; pageSize: number }
+
 const params = reactive<ArticleQuery>({ pageNumber: 1, pageSize: 20, categoryId: '', sort: 'sort' })
+
 const showList = ref(true)
+
 const total = ref(0)
+
 const categoryError = ref(false)
+
 const categoryLoading = ref(false)
+
 const contentError = ref('')
+
 const contentLoading = ref(false)
+
 const detailId = ref<string | number>('')
+
 let contentRequestId = 0
 
 /** 切换分类时重置分页，并使之前的列表或正文请求失效。 */

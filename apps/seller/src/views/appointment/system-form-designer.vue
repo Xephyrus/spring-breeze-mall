@@ -305,18 +305,29 @@ import type { FormField, FormFieldOption } from "@/constants/system-form";
 defineOptions({ name: "appointmentSystemFormDesigner" });
 
 const route = useRoute();
+
 const router = useRouter();
 
 const loading = ref(false);
+
 const saving = ref(false);
+
 const formId = ref("");
+
 const formName = ref("");
+
 const fields = ref<FormField[]>([]);
+
 const selectedKey = ref("");
+
 const baseline = ref("");
+
 const batchVisible = ref(false);
+
 const batchText = ref("");
+
 const palette = FORM_FIELD_PALETTE;
+
 const paletteIcons = {
   CHECKBOX: Checked,
   CITY: Location,
@@ -357,6 +368,7 @@ function setSelectedRequired(value: string | number | boolean | undefined): void
   if (!field) return;
   field.required = Boolean(value);
 }
+
 const dateRangeValue = computed<[string, string] | null>({
   get() {
     const field = selected.value;
@@ -371,6 +383,7 @@ const dateRangeValue = computed<[string, string] | null>({
     selected.value.default_date_end = val?.[1] ?? null;
   },
 });
+
 const timeRangeValue = computed<[string, string] | null>({
   get() {
     const field = selected.value;
@@ -403,12 +416,14 @@ onMounted(() => {
 function fieldTypeLabel(type: string): string {
   return FORM_FIELD_LABEL[type] || type;
 }
+
 function captureBaseline(): void {
   baseline.value = JSON.stringify({
     formName: formName.value,
     fields: fields.value,
   });
 }
+
 function loadForm(): void {
   loading.value = true;
   getRequest(`/appointment/system-forms/${formId.value}`)
@@ -434,15 +449,18 @@ function loadForm(): void {
       loading.value = false;
     });
 }
+
 function addField(type: string): void {
   const field = createField(type);
   fields.value.push(field);
   selectedKey.value = field.field_key;
 }
+
 function removeField(index: number): void {
   fields.value.splice(index, 1);
   selectedKey.value = fields.value[index]?.field_key || fields.value[index - 1]?.field_key || "";
 }
+
 function copyField(index: number): void {
   const source = fields.value[index];
   if (!source) return;
@@ -457,6 +475,7 @@ function copyField(index: number): void {
   fields.value.splice(index + 1, 0, cloned);
   selectedKey.value = cloned.field_key;
 }
+
 function moveField(index: number, step: number): void {
   const target = index + step;
   if (target < 0 || target >= fields.value.length) return;
@@ -465,10 +484,12 @@ function moveField(index: number, step: number): void {
   list.splice(target, 0, item);
   fields.value = list;
 }
+
 function closeBatch(): void {
   batchVisible.value = false;
   batchText.value = "";
 }
+
 function confirmBatch(): void {
   if (!selected.value) return;
   selected.value.options = batchAddOptions(selected.value.options, batchText.value, {
@@ -476,6 +497,7 @@ function confirmBatch(): void {
   });
   closeBatch();
 }
+
 function handleReset() {
   ElMessageBox.confirm("将撤销本次未保存的编辑，恢复进入页面时的内容？", "重置", {
     type: "warning",
@@ -489,6 +511,7 @@ function handleReset() {
     selectedKey.value = fields.value[0]?.field_key || "";
   }).catch(() => {});
 }
+
 function validate(): boolean {
   if (!formName.value.trim()) {
     ElMessage.error("请填写表单名称");
@@ -574,6 +597,7 @@ function validate(): boolean {
   }
   return true;
 }
+
 function handleSave(): void {
   if (!validate()) return;
   saving.value = true;

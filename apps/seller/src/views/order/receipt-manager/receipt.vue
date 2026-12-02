@@ -190,16 +190,24 @@ import { Message } from "@/utils/message";
 
 import { STORAGE_KEYS } from "@/constants/storage-keys";
 import config from "@/config";
+
 const mainColor = config.mainColor;
 defineOptions({ name: "receipt" });
 
 const loading = ref(true);
+
 const receiptModalVisible = ref(false);
+
 const receiptDetailLoading = ref(false);
+
 const invoiceSubmitting = ref(false);
+
 const receiptModalMode = ref("detail");
+
 const uploadFileUrl = ref(uploadFile);
+
 const accessToken = ref<{ accessToken?: unknown }>({});
+
 const receiptUploadData = ref({ directoryPath: "default" }); // OSS 上传目录（与后端存储配置一致）
 /** 发票申请行 / 详情 */
 interface ReceiptRow {
@@ -240,7 +248,9 @@ interface ReceiptQuery {
 }
 
 const currentReceipt = ref<ReceiptRow>({});
+
 const selectedReceiptRow = ref<ReceiptRow | null>(null);
+
 const searchForm = ref<ReceiptQuery>({
   pageNumber: 1,
   pageSize: 10,
@@ -251,11 +261,14 @@ const searchForm = ref<ReceiptQuery>({
   memberName: "",
   receiptTitle: "",
 });
+
 const data = ref<ReceiptRow[]>([]);
+
 const total = ref(0);
 
 // searchFormRef / tableRef：模板 ref 改名避免与顶层变量互相覆盖
 const searchFormRef = ref(null);
+
 const tableRef = ref(null);
 
 function orderStatusText(status?: string | null): string {
@@ -271,6 +284,7 @@ function orderStatusText(status?: string | null): string {
   if (!status) return "-";
   return map[status] || status;
 }
+
 function orderStatusTagType(
   status?: string | null,
 ): "primary" | "success" | "warning" | "info" | "danger" {
@@ -286,6 +300,7 @@ function orderStatusTagType(
   if (!status) return "info";
   return map[status] || "info";
 }
+
 function canInvoicing(row?: ReceiptRow | null): boolean {
   if (!row) return false;
   return (
@@ -293,39 +308,48 @@ function canInvoicing(row?: ReceiptRow | null): boolean {
     Number(row.receiptStatus) === 0
   );
 }
+
 function initUploadAccessToken(): void {
   accessToken.value = { accessToken: getStore(STORAGE_KEYS.accessToken) };
 }
+
 function hasValue(value?: unknown): boolean {
   if (value === null || value === undefined) return false;
   return String(value).trim() !== "";
 }
+
 function hasPrice(value?: unknown): boolean {
   return value !== null && value !== undefined && value !== "";
 }
+
 function formatPrice(value?: number | string | null): string {
   if (value === null || value === undefined || value === "") return "暂无";
   return `￥${value}`;
 }
+
 function isVatSpecialReceipt(receipt?: ReceiptRow | null): boolean {
   if (!receipt) return false;
   const receiptType = receipt.receiptType != null ? String(receipt.receiptType).trim() : "";
   return receiptType === "2" || receiptType === "增值税专用发票" || receipt.invoiceKind === "VAT_SPECIAL";
 }
+
 function formatReceiptType(receipt?: ReceiptRow | null): string {
   if (!receipt || (!receipt.receiptType && !receipt.invoiceKind)) return "电子普通发票";
   const receiptType = receipt.receiptType != null ? String(receipt.receiptType).trim() : "";
   if (receiptType === "电子普通发票" || receiptType === "增值税专用发票") return receiptType;
   return isVatSpecialReceipt(receipt) ? "增值税专用发票" : "电子普通发票";
 }
+
 function getInvoiceAddress(receipt?: ReceiptRow | null): string {
   if (!receipt) return "";
   return receipt.invoiceAddress || receipt.invoiceFileUrl || "";
 }
+
 function buildInvoicingPayload(): { invoiceAddress?: string } {
   const invoiceAddress = getInvoiceAddress(currentReceipt.value);
   return invoiceAddress ? { invoiceAddress } : {};
 }
+
 function beforeInvoiceUpload(file: File): boolean {
   const allowed = ["image/jpeg", "image/jpg", "image/png", "application/pdf"];
   const okType = allowed.includes(file.type) || /\.(jpg|jpeg|png|pdf)$/i.test(file.name);
@@ -339,6 +363,7 @@ function beforeInvoiceUpload(file: File): boolean {
   }
   return true;
 }
+
 function handleInvoiceUploadSuccess(res?: { success?: boolean; result?: string; message?: string }): void {
   if (res && res.success && res.result) {
     currentReceipt.value.invoiceAddress = res.result;
@@ -350,28 +375,35 @@ function handleInvoiceUploadSuccess(res?: { success?: boolean; result?: string; 
     Message.error((res && res.message) || "发票上传失败");
   }
 }
+
 function handleInvoiceUploadError(): void {
   Message.error("发票上传失败");
 }
+
 function viewInvoiceFile(url?: string | null): void {
   if (!url) return;
   window.open(url, "_blank");
 }
+
 function init(): void {
   getData();
 }
+
 function changePage(v: number): void {
   searchForm.value.pageNumber = v;
   getData();
 }
+
 function changePageSize(v: number): void {
   searchForm.value.pageSize = v;
   getData();
 }
+
 function handleSearch(): void {
   searchForm.value.pageNumber = 1;
   getData();
 }
+
 function handleReset(): void {
   searchForm.value = {
     pageNumber: 1,
@@ -385,6 +417,7 @@ function handleReset(): void {
   };
   getData();
 }
+
 function getData(): void {
   loading.value = true;
   API_Order.getReceiptPage(searchForm.value).then((res) => {
@@ -398,6 +431,7 @@ function getData(): void {
     }
   });
 }
+
 async function openReceiptModal(row: ReceiptRow, mode = "detail"): Promise<void> {
   if (!row) return;
   receiptModalMode.value = mode;
@@ -418,6 +452,7 @@ async function openReceiptModal(row: ReceiptRow, mode = "detail"): Promise<void>
     receiptDetailLoading.value = false;
   }
 }
+
 async function submitInvoicing(): Promise<void> {
   if (!selectedReceiptRow.value) return;
   if (!canInvoicing(selectedReceiptRow.value)) {

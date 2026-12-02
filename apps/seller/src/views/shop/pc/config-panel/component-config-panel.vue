@@ -127,6 +127,7 @@ const props = defineProps({
 });
 
 const expandSize = ref(true);
+
 const expandBg = ref(true);
 
 const layoutOptions = computed(() => {

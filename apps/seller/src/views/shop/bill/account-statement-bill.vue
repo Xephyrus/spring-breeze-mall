@@ -93,6 +93,7 @@ import { onBeforeRouteLeave, useRouter } from "vue-router";
 import * as API_Shop from "@/api/shops";
 
 import config from "@/config";
+
 const mainColor = config.mainColor;
 defineOptions({ name: "account-statement-bill" });
 
@@ -122,6 +123,7 @@ interface BillQuery {
 }
 
 const loading = ref(true);
+
 const searchForm = ref<BillQuery>({
   pageNumber: 1,
   pageSize: 20,
@@ -130,7 +132,9 @@ const searchForm = ref<BillQuery>({
   startDate: "",
   endDate: "",
 });
+
 const data = ref<BillRow[]>([]);
+
 const total = ref(0);
 
 // searchFormRef：模板 ref 改名避免与顶层变量互相覆盖
@@ -161,22 +165,27 @@ function billStatusTagType(
   if (!v) return "success";
   return map[v] || "success";
 }
+
 function init(): void {
   getDataList();
 }
+
 function changePage(v: number): void {
   searchForm.value.pageNumber = v;
   getDataList();
 }
+
 function changePageSize(v: number): void {
   searchForm.value.pageNumber = 1;
   searchForm.value.pageSize = v;
   getDataList();
 }
+
 function handleSearch(): void {
   searchForm.value.pageNumber = 1;
   getDataList();
 }
+
 function handleReset(): void {
   searchForm.value = {
     pageNumber: 1,
@@ -188,6 +197,7 @@ function handleReset(): void {
   };
   getDataList();
 }
+
 function getDataList(): void {
   loading.value = true;
   searchForm.value.billStatus = "OUT";
@@ -202,6 +212,7 @@ function getDataList(): void {
     }
   });
 }
+
 function detail(v: BillRow): void {
   router.push({
     name: "bill-detail",

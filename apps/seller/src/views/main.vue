@@ -115,9 +115,13 @@ import { useAppStore } from "@/stores/app";
 import { useUserStore } from "@/stores/user";
 
 import { COOKIE_KEYS, STORAGE_KEYS } from "@/constants/storage-keys";
+
 const route = useRoute();
+
 const router = useRouter();
+
 const appStore = useAppStore();
+
 const userStore = useUserStore();
 
 const sliceNum = ref(5);
@@ -129,13 +133,19 @@ interface MainUserInfo {
 }
 
 const userInfo = ref<MainUserInfo>({});
+
 const storeSideLogo = ref(defaultLogo);
+
 const IMLink = ref("");
+
 const load = ref(false);
 
 const loading = computed(() => appStore.loading);
+
 const unreadMessageCount = computed(() => appStore.unreadMessageCount);
+
 const pageTagsList = computed(() => appStore.storeOpenedList);
+
 const currentPageTitle = computed(() => {
   if (route.name === "full-discount-detail") {
     const type = route.query?.activityType;
@@ -148,7 +158,9 @@ const currentPageTitle = computed(() => {
   }
   return route.meta.title || pageTagsList.value.find((item) => item.name === route.name)?.title || '工作台';
 });
+
 const navigationItems = computed(() => flattenNavigation(appStore.navigationMenus || []));
+
 const currentPathParts = computed(() => {
   const matched = findNavigationItem(
     navigationItems.value,
@@ -165,6 +177,7 @@ const currentPathParts = computed(() => {
     : ["商家后台", currentPageTitle.value];
   return rawParts.filter((part, idx, arr) => part && part !== arr[idx - 1]);
 });
+
 const lang = computed(() => appStore.lang);
 
 /**

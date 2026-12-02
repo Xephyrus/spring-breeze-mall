@@ -253,6 +253,7 @@ const title = ref("");
 
 // 侧边栏相关信息
 const broadside = ref(false);
+
 const contacts = reactive<{
   show: string;
   friends: SearchContact[];

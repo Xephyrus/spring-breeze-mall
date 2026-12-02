@@ -133,6 +133,7 @@ interface FlexOneRes {
   options: FlexOneOptions;
   [key: string]: unknown;
 }
+
 const DEFAULTS = {
   bgColor: "#FFFFFF",
   paddingTop: 10,

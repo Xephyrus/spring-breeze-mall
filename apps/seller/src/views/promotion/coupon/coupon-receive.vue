@@ -151,6 +151,7 @@ import { getCouponReceiveList } from "@/api/promotion";
 import { useAppStore } from "@/stores/app";
 
 import config from "@/config";
+
 const mainColor = config.mainColor;
 defineOptions({ name: "coupon-recevie" });
 
@@ -160,10 +161,13 @@ defineProps({
     default: "",
   },
 });
+
 const emit = defineEmits(["selected"]);
 
 const route = useRoute();
+
 const router = useRouter();
+
 const appStore = useAppStore();
 
 /** 领取记录行 */
@@ -204,6 +208,7 @@ interface FormInstanceLike {
 }
 
 const loading = ref(true);
+
 const searchForm = reactive<CouponReceiveQuery>({
   pageNumber: 1,
   pageSize: 20,
@@ -215,11 +220,17 @@ const searchForm = reactive<CouponReceiveQuery>({
   memberName: "",
   memberCouponStatus: "",
 });
+
 const selectList = ref<CouponReceiveRow[]>([]);
+
 const selectCount = ref(0);
+
 const data = ref<CouponReceiveRow[]>([]);
+
 const total = ref(0);
+
 const refreshTable = ref(true);
+
 const selectDate = ref<Date[]>([]);
 
 const searchFormRef = ref<FormInstanceLike | null>(null);

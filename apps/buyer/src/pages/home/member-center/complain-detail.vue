@@ -148,6 +148,7 @@ import { asVo } from "@/types/vo/common";
 import type { ComplainRow, Id } from "@/types/vo/common";
 
 const route = useRoute();
+
 const router = useRouter();
 
 /** 投诉详情（详情接口额外返回商品图） */
@@ -188,6 +189,7 @@ const statusText = computed(() => {
   const status = detail.value.complainStatus;
   return status ? statusLabel[status] || status : "";
 });
+
 const statusTagType = computed(() => {
   const status = detail.value.complainStatus;
   if (!status) return "info";
@@ -201,12 +203,15 @@ const statusTagType = computed(() => {
   };
   return map[status] || "info";
 });
+
 const images = computed(() =>
   detail.value.images ? detail.value.images.split(",").filter(Boolean) : []
 );
+
 const appealImages = computed(() =>
   detail.value.appealImages ? detail.value.appealImages.split(",").filter(Boolean) : []
 );
+
 const communications = computed(() =>
   Array.isArray(detail.value.orderComplaintCommunications)
     ? detail.value.orderComplaintCommunications
@@ -223,6 +228,7 @@ function getDetail() {
     if (res.success) detail.value = asVo<ComplainDetailRow>(res.result);
   });
 }
+
 function goGoodsDetail(skuId?: Id, goodsId?: Id) {
   // 跳转商品详情
   let routerUrl = router.resolve({
@@ -231,6 +237,7 @@ function goGoodsDetail(skuId?: Id, goodsId?: Id) {
   });
   window.open(routerUrl.href, "_blank");
 }
+
 function handleView(name: string) {
   // 预览图片
   previewImage.value = name;

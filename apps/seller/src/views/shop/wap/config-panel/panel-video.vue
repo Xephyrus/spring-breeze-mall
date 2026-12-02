@@ -141,6 +141,7 @@ interface VideoRes {
   options: VideoOptions;
   [key: string]: unknown;
 }
+
 const DEFAULTS = {
   bgColor1: "#FFFFFF",
   bgColor2: "#FFFFFF",

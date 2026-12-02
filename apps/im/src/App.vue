@@ -15,7 +15,9 @@ defineOptions({ name: "App" });
 
 // 用于点击当前页的router时，刷新当前页
 const showView = ref(true);
+
 let beforeUnload = 0;
+
 let handlerDelta = 0;
 
 function refreshView() {

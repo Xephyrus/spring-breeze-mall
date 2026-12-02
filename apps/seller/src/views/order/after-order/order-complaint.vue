@@ -157,6 +157,7 @@ function complainStatusText(v?: string | null): string {
   if (!v) return "-";
   return map[v] || v;
 }
+
 function complainStatusTagType(v?: string | null): "primary" | "success" | "warning" | "info" | "danger" {
   const map: Record<string, string> = {
     NEW: "primary",
@@ -169,23 +170,28 @@ function complainStatusTagType(v?: string | null): "primary" | "success" | "warn
   if (!v) return "info";
   return (map[v] as "primary" | "success" | "warning" | "info" | "danger") || "info";
 }
+
 function init() {
   getDataList();
 }
+
 function changePage(v: number): void {
   searchForm.pageNumber = v;
   getDataList();
 }
+
 function changePageSize(v: number): void {
   searchForm.pageNumber = 1;
   searchForm.pageSize = v;
   getDataList();
 }
+
 function handleSearch() {
   searchForm.pageNumber = 1;
   searchForm.pageSize = 20;
   getDataList();
 }
+
 function detail(v: { id?: string | number }): void {
   customRouterPush({
     name: "order-complaint-detail",

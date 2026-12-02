@@ -120,6 +120,7 @@ const props = defineProps({
     default: false,
   },
 });
+
 const emit = defineEmits(["update:modelValue", "input", "on-change", "uploadchange"]);
 
 /** 上传列表项（el-upload 的 fileList 结构） */
@@ -133,11 +134,17 @@ interface UploadItem {
 }
 
 const accessToken = ref<{ accessToken?: unknown }>({});
+
 const uploadList = ref<UploadItem[]>([]);
+
 const viewImage = ref(false);
+
 const imgUrl = ref("");
+
 const picModelFlag = ref(false);
+
 const selectedFormBtnName = ref("");
+
 const selectedImage = ref<Array<string | { url?: string }>>([]);
 
 // 模板 ref：与 import 名 ossManage 重名，改名避免互相覆盖
@@ -171,6 +178,7 @@ function handleCLickImg(val: string): void {
     }
   });
 }
+
 function parseOssSelectionUrl(item?: string | { url?: string }): string {
   if (!item) return "";
   if (typeof item === "string") {
@@ -179,6 +187,7 @@ function parseOssSelectionUrl(item?: string | { url?: string }): string {
   }
   return item.url || "";
 }
+
 function callbackSelected(val?: UploadItem): void {
   if (props.multiple) {
     return;
@@ -193,6 +202,7 @@ function callbackSelected(val?: UploadItem): void {
   uploadList.value.push({ ...val, status: "finished" } as UploadItem);
   returnValue();
 }
+
 function confirmUrls() {
   if (selectedImage.value.length) {
     selectedImage.value.forEach((element) => {
@@ -206,28 +216,34 @@ function confirmUrls() {
   picModelFlag.value = false;
   returnValue();
 }
+
 function onEnd() {
   returnValue();
 }
+
 function init() {
   setData(bindValue.value as string | UploadItem[] | undefined, true);
   accessToken.value = {
     accessToken: getStore(STORAGE_KEYS.accessToken),
   };
 }
+
 function handleView(url?: string): void {
   imgUrl.value = url ?? "";
   viewImage.value = true;
 }
+
 function handleRemove(file: UploadItem): void {
   uploadList.value = uploadList.value.filter((i) => i.url !== file.url);
   returnValue();
 }
+
 function emitValue(val: string | string[] | UploadItem[]): void {
   emit("update:modelValue", val);
   emit("input", val);
   emit("on-change", val);
 }
+
 function returnValue() {
   if (!uploadList.value || uploadList.value.length < 1) {
     const empty = props.multiple ? [] : "";
@@ -244,6 +260,7 @@ function returnValue() {
     );
   }
 }
+
 function setData(v?: string | UploadItem[] | null, init = false): void {
   if (typeof v === "string") {
     if (props.multiple) {

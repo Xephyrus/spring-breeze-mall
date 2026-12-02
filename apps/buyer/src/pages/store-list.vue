@@ -199,6 +199,7 @@ import { asPage, asVo } from "@/types/vo/common";
 import type { GoodsSku, Id, PageQuery, StoreRow } from "@/types/vo/common";
 
 const route = useRoute();
+
 const router = useRouter();
 
 // 每个店铺预览的商品数量
@@ -220,7 +221,9 @@ const sortTools = [
   { title: "收藏数", value: "collectionNum" },
   { title: "服务评分", value: "serviceScore" },
 ];
+
 const sortIndex = ref(0);
+
 const selfOnly = ref<boolean | string | number>(false);
 
 /** 店铺列表查询参数（接口额外使用 storeName / storeDisable / selfOperated） */
@@ -241,33 +244,43 @@ const params = reactive<StoreListQuery>({
 });
 
 const storeList = ref<StoreRow[]>([]);
+
 const total = ref(0);
+
 const loading = ref(false);
+
 const searched = ref(false);
 // 店铺预览商品：storeId -> goods[]
 const goodsMap = reactive<Record<string, GoodsSku[]>>({});
 // 收藏状态：storeId -> boolean
 const collectedMap = reactive<Record<string, boolean>>({});
+
 let requestSeq = 0;
 
 // 模板中按店铺取数据：store.id 可选，统一转成映射 key，避免 undefined 作索引
 function storeIdKey(store: StoreRow): string {
   return store.id == null ? "" : String(store.id);
 }
+
 function storeGoods(store: StoreRow): GoodsSku[] {
   return goodsMap[storeIdKey(store)] || [];
 }
+
 function hasStoreGoods(store: StoreRow): boolean {
   return goodsMap[storeIdKey(store)] !== undefined;
 }
+
 function isStoreCollected(store: StoreRow): boolean {
   return Boolean(collectedMap[storeIdKey(store)]);
 }
 
 // 工商资质弹窗状态
 const licenceDialogVisible = ref(false);
+
 const licenceLoading = ref(false);
+
 const currentStore = ref<StoreRow | null>(null);
+
 const licenceData = ref<StoreLicenceInfo | null>(null);
 
 const emptyTitle = computed(() =>

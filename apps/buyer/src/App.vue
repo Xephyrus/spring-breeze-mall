@@ -14,6 +14,7 @@ import { useAppStore } from "@/stores/app";
 defineOptions({ name: "App" });
 
 const route = useRoute();
+
 const appStore = useAppStore();
 
 function applySiteInfo(data: {

@@ -236,16 +236,24 @@ import { getShopGoodsLabelListSeller } from "@/api/goods";
 import { Message, Modal } from "@/utils/message";
 
 import config from "@/config";
+
 const mainColor = config.mainColor;
 defineOptions({ name: "distribution-goods" });
 
 const modalVisible = ref(false);
+
 const modalTitle = ref("添加分销商品");
+
 const editVisible = ref(false);
+
 const editLoading = ref(false);
+
 const submitLoading = ref(false);
+
 const currentAuthStatus = ref<string | number>('ALL');
+
 const shopCategoryList = ref<ShopCategoryOption[]>([]);
+
 const shopCategoryProps = {
   value: 'value',
   label: 'label',
@@ -288,6 +296,7 @@ interface ShopCategoryOption {
 }
 
 const selectedGoodsList = ref<SelectedGoods[]>([]);
+
 const editForm = ref<{
   id: string | number;
   goodsName?: string;
@@ -299,6 +308,7 @@ const editForm = ref<{
   commission: "",
   commissionError: false,
 });
+
 const commissionPattern = /^[1-9]\d{0,3}(\.\d{1,2})?$/;
 
 const { loading, data, total, searchForm, getDataList, handleSearch } = useTable<
@@ -318,6 +328,7 @@ const liliDialogRef = ref<{
   goodsData: unknown[];
   open: (type: string) => void;
 } | null>(null);
+
 const editFormRef = ref(null);
 
 onMounted(() => {

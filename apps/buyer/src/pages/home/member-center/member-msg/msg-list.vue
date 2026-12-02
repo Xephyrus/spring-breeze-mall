@@ -57,10 +57,13 @@ import { asPage, asVo } from "@/types/vo/common";
 import type { Id, MemberMessage, PageData, PageQuery } from "@/types/vo/common";
 
 const router = useRouter();
+
 const appStore = useAppStore();
 
 const messageData = ref<PageData<MemberMessage>>({});
+
 const status = ref<string[]>(['未读', '已读', '回收站']);
+
 const params = reactive<PageQuery & { status: string }>({
   pageNumber: 1,
   pageSize: 20,
@@ -80,19 +83,23 @@ function statusChange (index: number) {
   params.pageNumber = 1
   getList()
 }
+
 function changePage (v: number) {
   params.pageNumber = v;
   getList();
 }
+
 function changePageSize (v: number) {
   params.pageNumber = 1
   params.pageSize = v;
   getList();
 }
+
 function openDetail (row: MemberMessage) {
   sessionStorage.setItem('buyer-member-message', JSON.stringify(row))
   router.push({ name: 'msg-detail', query: { id: row.id } })
 }
+
 function getList () {
   memberMsgList(params).then(res => {
     if (res.success) {
@@ -103,6 +110,7 @@ function getList () {
     }
   })
 }
+
 function setRead (id?: Id) {
   if (id == null) return;
   readMemberMsg(id).then(res => {
@@ -111,6 +119,7 @@ function setRead (id?: Id) {
     }
   })
 }
+
 function removeMessage (id?: Id) {
   if (id == null) return;
   Modal.confirm({

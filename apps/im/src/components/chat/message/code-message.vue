@@ -43,6 +43,7 @@ const props = defineProps({
 })
 
 const fullscreen = ref(false)
+
 const lineNumber = ref(0)
 
 // created

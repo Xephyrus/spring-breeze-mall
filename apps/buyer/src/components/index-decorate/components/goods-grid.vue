@@ -119,6 +119,7 @@ const customStyle = computed(() => {
 });
 
 const router = useRouter();
+
 function handleNavigate(url: string | number | null | undefined) {
   if (!url) return;
   if (typeof url === "string" && url.startsWith("http")) {

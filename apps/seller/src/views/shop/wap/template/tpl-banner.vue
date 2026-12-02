@@ -58,10 +58,13 @@
 import { ref, computed, watch, onBeforeUnmount } from "vue";
 
 defineOptions({ title: "导航栏" });
+
 const props = defineProps(["res"]);
 
 const current = ref(0);
+
 const previewWidth = ref(0);
+
 const cardPreview = ref(null);
 let timer: ReturnType<typeof setInterval> | null = null;
 
@@ -69,7 +72,9 @@ let timer: ReturnType<typeof setInterval> | null = null;
 const customIndicator = computed(
   () => props.res && props.res.indicatorStyle !== undefined
 );
+
 const cardMode = computed(() => props.res && props.res.swiperStyle === "card");
+
 const indicatorColor = computed(() =>
   props.res.indicatorColorMode === "custom" && props.res.indicatorColor
     ? props.res.indicatorColor
@@ -79,6 +84,7 @@ const indicatorColor = computed(() =>
 const trackOffset = computed(
   () => previewWidth.value * 0.09 - current.value * previewWidth.value * 0.82
 );
+
 const wrapperStyle = computed(() => {
   const res = props.res || {};
   if (res.paddingTop === undefined) return {};
@@ -95,6 +101,7 @@ const wrapperStyle = computed(() => {
     marginBottom: px(res.pageGap),
   };
 });
+
 const boxStyle = computed(() => {
   const res = props.res || {};
   if (res.imgRadius === undefined) return {};

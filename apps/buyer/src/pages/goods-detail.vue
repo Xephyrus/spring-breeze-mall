@@ -47,6 +47,7 @@ import type { CategoryNode, GoodsSku } from "@/types/vo/common";
 import type { Query } from "@/types/api";
 
 const route = useRoute();
+
 const router = useRouter();
 
 const goodsMsg = ref<GoodsSku>({}); // 商品信息（含 data 包装）

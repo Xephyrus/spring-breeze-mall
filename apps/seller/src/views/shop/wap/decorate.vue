@@ -667,6 +667,7 @@ interface OssManageInstance {
 }
 
 const props = defineProps<{ res: DecorateItem & { options: { list: DecorateItem[] } } }>();
+
 const emit = defineEmits<{ handleDrawer: [item: DecorateItem] }>();
 
 // alignTextLeft/alignTextCenter/alignTextRight、ways(选择链接的类型)、modelData(装修数据) 为 import 常量，模板中直接使用
@@ -696,7 +697,9 @@ const hidePanelTitle = computed(() => {
 });
 // hotzoneRef/ossManageRef：模板 ref 与组件 import 同名，改名避免互相覆盖
 const liliDialogRef = ref<LiliDialogInstance | null>(null);
+
 const hotzoneRef = ref<HotzoneInstance | null>(null);
+
 const ossManageRef = ref<OssManageInstance | null>(null);
 
 watch(
@@ -709,10 +712,12 @@ watch(
 function onCategorySelected(val: DecorateItem[]): void {
   pendingCategory.value = val;
 }
+
 function handleCancelCategoryModal(): void {
   pendingCategory.value = null;
   enableSelectCategory.value = false;
 }
+
 function handleConfirmCategoryModal(): void {
   if (pendingCategory.value?.length) {
     confirmCategory(pendingCategory.value);
@@ -720,6 +725,7 @@ function handleConfirmCategoryModal(): void {
   pendingCategory.value = null;
   enableSelectCategory.value = false;
 }
+
 function confirmCategory(val: DecorateItem[]): void {
   const first = props.res.options.list[0];
   let data: DecorateItem = {
@@ -790,6 +796,7 @@ function slotBanner(
     upData(list, index);
   }
 }
+
 function upData(arr: DecorateItem[], index: number): DecorateItem[] {
   let newArr: DecorateItem[] = [];
   if (arr.length > 1 && index !== 0) {
@@ -827,6 +834,7 @@ function changeDirection(val: string, data: DecorateItem): void {
 function selectStyle(): void {
   styleFlag.value = !styleFlag.value;
 }
+
 function selectPromotions(): void {
   promotionsFlag.value = !promotionsFlag.value;
 }
@@ -904,6 +912,7 @@ function clickLink(val: DecorateItem, _index?: number, _oval?: unknown): void {
     liliDialogFlag(false);
   }
 }
+
 function changeZone(zoneInfo: unknown[]): void {
   selectedLinks.value.zoneInfo = zoneInfo;
 }

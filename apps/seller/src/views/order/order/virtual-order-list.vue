@@ -134,6 +134,7 @@ import { Message, Modal } from "@/utils/message";
 import { customRouterPush } from "@/utils/filters";
 
 import config from "@/config";
+
 const mainColor = config.mainColor;
 defineOptions({ name: "fictitiousOrderList" });
 
@@ -151,7 +152,9 @@ const { loading, data, total, searchForm, getDataList } = useTable(API_Order.get
     orderStatus: "",
   },
 });
+
 const selectDate = ref(null);
+
 const orderStatus = ref([
   { title: "全部", value: "" },
   { title: "未付款", value: "UNPAID" },
@@ -160,10 +163,12 @@ const orderStatus = ref([
   { title: "已完成", value: "COMPLETED" },
   { title: "已关闭", value: "CANCELLED" },
 ]);
+
 const currentStatus = ref<string | number>("");
 
 // searchFormRef/tableRef：模板 ref 改名避免与顶层变量互相覆盖
 const searchFormRef = ref(null);
+
 const tableRef = ref(null);
 
 onMounted(() => {
@@ -173,29 +178,35 @@ onMounted(() => {
 function init() {
   getDataList();
 }
+
 function changePage() {
   getDataList();
 }
+
 function changePageSize() {
   searchForm.pageNumber = 1;
   getDataList();
 }
+
 function handleSearch() {
   searchForm.pageNumber = 1;
   searchForm.pageSize = 20;
   getDataList();
 }
+
 function changeSort(e: { prop: string | null; order: string | null }): void {
   searchForm.sort = e.prop ?? "";
   searchForm.order = e.order === "ascending" ? "asc" : e.order === "descending" ? "desc" : "";
   getDataList();
 }
+
 function selectDateRange(v?: string[] | null): void {
   if (v && v.length === 2) {
     searchForm.startDate = v[0];
     searchForm.endDate = v[1];
   }
 }
+
 function confirmPrice(v: { sn?: string }): void {
   Modal.confirm({
     title: "确认收款",
@@ -212,6 +223,7 @@ function confirmPrice(v: { sn?: string }): void {
     },
   });
 }
+
 function detail(v: { sn?: string; orderType?: string }): void {
   const sn = v.sn;
   customRouterPush({
@@ -219,6 +231,7 @@ function detail(v: { sn?: string; orderType?: string }): void {
     query: { sn: sn, orderType: v.orderType },
   });
 }
+
 function onStatusTabClick(tab: { paneName?: string | number }): void {
   const item = String(tab.paneName ?? "");
   currentStatus.value = item;

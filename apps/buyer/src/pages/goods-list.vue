@@ -112,12 +112,15 @@ import { asPage } from "@/types/vo/common";
 import type { GoodsSku, Id, PageQuery } from "@/types/vo/common";
 
 const route = useRoute();
+
 const router = useRouter();
 
 const sortIndex = ref(0); // 排序状态
 const priceSortIndex = ref(4);
+
 const sortPriceIndex = ref<false | "asc" | "desc">(false); // 判断价格升序还是降序
 const searched = ref(false);
+
 const recommendList = ref<GoodsSku[]>([]);
 // 排序类型
 const goodsTool = [
@@ -126,6 +129,7 @@ const goodsTool = [
   { title: "评论数", en: "commentNum" },
   { title: "新品", en: "releaseTime" },
 ];
+
 const goodsList = ref<GoodsSku[]>([]); // 商品列表
 const loading = ref(false); // 加载状态
 const total = ref(0); // 列表总数

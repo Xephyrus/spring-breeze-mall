@@ -128,7 +128,9 @@ const props = defineProps({
 const emit = defineEmits(['search'])
 
 const route = useRoute()
+
 const router = useRouter()
+
 const appStore = useAppStore()
 
 const HISTORY_KEY = 'buyerSearchHistory'
@@ -163,10 +165,15 @@ function parseHotWords(raw: unknown): string[] {
 }
 
 const rootRef = ref<HTMLElement | null>(null)
+
 const searchData = ref('')
+
 const history = ref<string[]>([])
+
 const panelVisible = ref(false)
+
 const suggestions = ref<string[]>([])
+
 const suggesting = ref(false)
 let suggestTimer: number | undefined
 let suggestSeq = 0
@@ -189,7 +196,9 @@ const searchTypes = [
 const searchType = ref(route.path === '/store-list' ? 'store' : 'goods')
 // 店铺内搜索（传了 storeId）只能搜本店商品，不展示切换
 const showTypeSwitch = computed(() => !props.storeId && props.useClass !== 'fixed-show')
+
 const isStoreMode = computed(() => searchType.value === 'store' && !props.storeId)
+
 const placeholderText = computed(() => (isStoreMode.value ? '输入你想查找的店铺' : '输入你想查找的商品'))
 
 function switchType(type: string) {

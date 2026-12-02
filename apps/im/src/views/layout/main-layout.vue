@@ -59,11 +59,15 @@ defineProps({
 });
 
 const notifyStore = useNotifyStore();
+
 const settingsStore = useSettingsStore();
 
 const unreadNum = computed(() => notifyStore.unreadNum);
+
 const notifyCueTone = computed(() => settingsStore.notifyCueTone);
+
 const themeMode = computed(() => settingsStore.themeMode);
+
 const themeBagImg = computed(() => settingsStore.themeBagImg);
 
 watch(unreadNum, (n, o) => {

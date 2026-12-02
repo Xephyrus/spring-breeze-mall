@@ -27,6 +27,7 @@ const router = useRouter();
 function backPage() {
   router.go(-1);
 }
+
 function goHome() {
   router.push({
     name: "home-index",

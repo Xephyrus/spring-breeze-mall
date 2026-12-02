@@ -228,6 +228,7 @@ interface RegionNode {
 }
 
 const gotop = ref(false);
+
 const selectedIndex = ref(0); //选中的地址模板下标
 const curItem = ref<FreightChild | null>(null); //运费模板子模板
 const shipInfo = ref<FreightTemplate[]>([]); // 运费模板数据
@@ -242,6 +243,7 @@ const form = ref<FreightTemplate>({
   name: "",
   pricingMethod: "WEIGHT",
 });
+
 const formValidate = {
   name: [
     {
@@ -261,6 +263,7 @@ const formValidate = {
 };
 
 const formRef = ref<FormInstanceLike | null>(null);
+
 const region = ref<MultipleRegionInstance | null>(null);
 
 const regions = computed(() => appStore.regions);
@@ -307,6 +310,7 @@ function add(): void {
     ],
   };
 }
+
 function handleScroll(): void {
   let scrolltop = document.documentElement.scrollTop || document.body.scrollTop;
   scrolltop > 30 ? (gotop.value = true) : (gotop.value = false);

@@ -138,33 +138,48 @@ import Cookies from "js-cookie";
 import { useAppStore } from "@/stores/app";
 
 import { COOKIE_KEYS, STORAGE_KEYS } from "@/constants/storage-keys";
+
 const route = useRoute();
+
 const router = useRouter();
+
 const appStore = useAppStore();
 
 const loginBg = loginBgUrl;
+
 const loginLogo = loginLogoUrl;
+
 const saveLogin = ref(true);
+
 const sendCodeLoading = ref(false);
+
 const loading = ref(false);
+
 const verifyStatus = ref(false);
+
 const smsCodeSent = ref(false);
+
 const time = ref(60);
+
 const loginType = ref<string | number>("passwordLogin");
+
 const form = reactive({
   username: "",
   password: "",
   mobile: "",
   code: "",
 });
+
 const formSms = reactive({
   mobile: "",
   code: "",
 });
+
 const rules = {
   username: [{ required: true, message: "账号不能为空", trigger: "blur" }],
   password: [{ required: true, message: "密码不能为空", trigger: "blur" }],
 };
+
 const ruleInline = {
   mobile: [
     { required: true, message: "请输入手机号码" },
@@ -202,12 +217,15 @@ const codeMsg = ref<string | number>("发送验证码");
 let interval: ReturnType<typeof setInterval> | null = null;
 
 const usernameLoginFormRef = ref<FormInstanceLike | null>(null);
+
 const formSmsRef = ref<FormInstanceLike | null>(null);
+
 const verifyRef = ref<VerifyInstance | null>(null);
 
 const isMobileValid = computed(() => {
   return RegExp.mobile.test(formSms.mobile);
 });
+
 const canSubmitLogin = computed(() => {
   if (loginType.value === "passwordLogin") {
     return !!(form.username.trim() && form.password.trim());

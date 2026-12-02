@@ -300,6 +300,7 @@ import * as API_Shop from "@/api/shops";
 import { Message, Modal } from "@/utils/message";
 
 import config from "@/config";
+
 const mainColor = config.mainColor;
 defineOptions({ name: "bill-detail" });
 
@@ -383,7 +384,9 @@ interface SellerFlowRow {
 }
 
 const activeTab = ref<string | number>("order");
+
 const loading = ref(false);
+
 const billData = ref<BillAmountRow[]>([
   {
     billPrice: 0,
@@ -403,6 +406,7 @@ const billData = ref<BillAmountRow[]>([
     refundCommissionPrice: 0,
   },
 ]);
+
 const data = ref<BillInfoRow[]>([
   { name: "计算中", value: 0 },
   { name: "计算中", value: 0 },
@@ -414,9 +418,13 @@ const data = ref<BillInfoRow[]>([
   { name: "计算中", value: 0 },
   { name: "计算中", value: 0 },
 ]);
+
 const id = ref("");
+
 const bill = ref<BillDetail>({});
+
 const orderData = ref<SellerFlowRow[]>([]);
+
 const orderParam = reactive<{
   pageNumber: number;
   pageSize: number;
@@ -432,13 +440,16 @@ const orderParam = reactive<{
   startDate: null,
   endDate: null,
 });
+
 const orderTotal = ref(0);
+
 const billStatusList = ref<BillStatusStep[]>([
   { status: "OUT", value: "已出账", title: "生成账单" },
   { status: "CHECK", value: "已对账", title: "商家对账" },
   { status: "PAY", value: "已付款", title: "平台付款" },
   { status: "COMPLETE", value: "已完成", title: "结算完成" },
 ]);
+
 const billStatusStep = ref<BillStatusStep[]>([]);
 
 onMounted(() => {
@@ -498,6 +509,7 @@ function orderDistributionRebateDisplay(row: SellerFlowRow): string | number {
 function orderExpenseTotal(row: SellerFlowRow): number {
   return (row.commissionPrice ?? 0) + (row.distributionRebate ?? 0);
 }
+
 function getBillStatusStep() {
   billStatusStep.value = [];
   let current = "";
@@ -522,15 +534,18 @@ function getBillStatusStep() {
     if (last) last.className = "current";
   }
 }
+
 function orderChangePage(v: number): void {
   orderParam.pageNumber = v;
   getOrder();
 }
+
 function orderChangePageSize(v: number): void {
   orderParam.pageNumber = 1;
   orderParam.pageSize = v;
   getOrder();
 }
+
 function reconciliation(): void {
   Modal.confirm({
     title: "确认核对结算单",
@@ -547,6 +562,7 @@ function reconciliation(): void {
     },
   });
 }
+
 function download(): void {
   API_Shop.downloadBill(id.value)
     .then((res) => {
@@ -592,6 +608,7 @@ function getDetail(): void {
     }
   });
 }
+
 function initTable(): void {
   const billVal = bill.value;
   const money = (val?: number | null): number =>
@@ -633,6 +650,7 @@ function initTable(): void {
   billData.value[0].distributionRefundCommission = money(billVal.distributionRefundCommission);
   billData.value[0].refundCommissionPrice = money(billVal.refundCommissionPrice);
 }
+
 function getOrder(): void {
   loading.value = true;
   API_Shop.getSellerFlow(id.value, orderParam).then((res) => {

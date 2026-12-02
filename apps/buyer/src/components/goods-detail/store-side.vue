@@ -100,11 +100,15 @@ const props = defineProps({
 });
 
 const route = useRoute();
+
 const router = useRouter();
 
 const store = ref<StoreRow>({});
+
 const logoError = ref(false);
+
 const collected = ref(false);
+
 const recommends = ref<GoodsSku[]>([]);
 // 原 talkIm mixin 的 IM 链接
 const IMLink = ref("");
@@ -112,6 +116,7 @@ const IMLink = ref("");
 const storeName = computed(() => {
   return store.value.storeName || props.storeNameFallback || "店铺";
 });
+
 const storeInitial = computed(() => {
   return storeName.value.slice(0, 1);
 });

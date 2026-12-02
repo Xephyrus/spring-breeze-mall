@@ -58,6 +58,7 @@ import { User } from '@element-plus/icons-vue';
 defineOptions({ name: 'Profile' });
 
 const route = useRoute();
+
 const router = useRouter();
 
 const formRef = ref<FormInstance | null>(null);
@@ -65,6 +66,7 @@ const formRef = ref<FormInstance | null>(null);
 const rules = { // 验证规则
   nickName: [{required: true, message: '用户昵称不能为空'}, { max: 16, message: '用户昵称不能超过15个字符' }]
 };
+
 const formItem = ref<MemberInfo>({}); // 表单数据
 const action = buyerUrl + '/buyer/common/upload/file'; // 上传接口
 const accessToken = reactive<TokenPair>({}); // 验证token
@@ -95,10 +97,12 @@ function loadUserInfo () {
     redirectToLogin();
   });
 }
+
 function applyUserInfo (userInfo: unknown) {
   formItem.value = { ...asVo<MemberInfo>(userInfo) };
   formItem.value.birthday = normalizeBirthday(formItem.value.birthday);
 }
+
 function redirectToLogin () {
   router.push({
     path: '/login',
@@ -108,6 +112,7 @@ function redirectToLogin () {
     },
   });
 }
+
 function normalizeBirthday (value: MemberInfo["birthday"]): string | Date {
   if (!value) return ''
   if (value instanceof Date) return value
@@ -120,6 +125,7 @@ function normalizeBirthday (value: MemberInfo["birthday"]): string | Date {
   }
   return ''
 }
+
 function formatBirthday (value: MemberInfo["birthday"]): string | null {
   if (!value) return null
   if (typeof value === 'string') {
@@ -133,6 +139,7 @@ function formatBirthday (value: MemberInfo["birthday"]): string | null {
   const dd = String(d.getDate()).padStart(2, '0')
   return `${yyyy}-${mm}-${dd}`
 }
+
 function save () { // 保存
   const form = formRef.value;
   if (!form) return;
@@ -154,6 +161,7 @@ function save () { // 保存
     }
   })
 }
+
 function handleSuccess (res: { result?: string }, _file: UploadFile) { // 上传成功
   formItem.value.face = res.result
 }

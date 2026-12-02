@@ -107,21 +107,32 @@ interface GradeRuleRow extends VoRow {
 }
 
 const ruleList = ref<GradeRuleRow[]>([])
+
 const rulesLoading = ref(false)
+
 const rulesDescription = ref('')
 /** 接口返回 List MemberGradeDetailVO，每项 { grade, benefits } */
 const gradeDetails = ref<MemberGradeDetail[]>([])
+
 const gradeList = ref<MemberGrade[]>([])
+
 const currentGrade = ref<MemberGrade>({})
+
 const currentExperience = ref(0)
+
 const currentGradeId = ref('')
+
 const selectedRuleKey = ref('')
+
 const activeGradeTab = ref('rules')
+
 const logLoading = ref(false)
+
 const params = reactive<PageQuery>({
   pageNumber: 1,
   pageSize: 20
 })
+
 const experienceLogs = ref<PageData<VoRow>>({})
 
 const rulesMap = computed(() => {

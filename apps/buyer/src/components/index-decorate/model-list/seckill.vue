@@ -52,16 +52,25 @@ interface SeckillTimeLine {
 }
 
 const list = ref<SeckillTimeLine[]>([]);
+
 const goodsList = ref<SeckillGoods[]>([]);
+
 const actStatus = ref(0);
+
 const actName = ref("限时秒杀");
+
 const currIndex = ref(0);
+
 const currHour = ref("00");
+
 const diffSeconds = ref(0);
 // 倒计时展示值：不足 10 的补零后为字符串，其余沿用数字
 const hours = ref<string | number>(0);
+
 const minutes = ref<string | number>(0);
+
 const seconds = ref<string | number>(0);
+
 const interval = ref<number | undefined>(undefined); // 倒计时定时器（未启动时为 undefined）
 
 watch(currIndex, (val) => {

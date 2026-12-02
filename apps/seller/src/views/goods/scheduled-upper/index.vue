@@ -95,21 +95,30 @@ interface GoodsPickerInstance {
 }
 
 const activeStatus = ref<string | number>("SCHEDULED_UPPER");
+
 const refreshKey = ref(0);
+
 const dialogVisible = ref(false);
+
 const saving = ref(false);
+
 const editing = ref(false);
+
 const goodsPicker = ref<GoodsPickerInstance | null>(null);
+
 const selectedGoods = ref<SelectedGoods[]>([]);
+
 const selectedProducts = computed(() => [
   ...new Map(selectedGoods.value.map((goods) => [goods.goodsId, goods])).values(),
 ]);
+
 const form = ref<ScheduleForm>({
   status: "UPPER",
   goodsIds: [],
   triggerTime: "",
   reason: "",
 });
+
 const dialogTitle = computed(() => `${editing.value ? '编辑' : '添加'}定时${form.value.status === 'UPPER' ? '上架' : '下架'}`);
 
 function openSchedule(status: string): void {

@@ -86,6 +86,7 @@ import { Message } from "@/utils/message";
 import { customRouterPush } from "@/utils/filters";
 
 import config from "@/config";
+
 const mainColor = config.mainColor;
 defineProps(["res"]);
 

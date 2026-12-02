@@ -31,7 +31,9 @@ import { Message } from "@/utils/message";
 defineOptions({ name: "appointmentInStoreSettings" });
 
 const loading = ref(false);
+
 const saving = ref(false);
+
 const form = ref({
   userBooking: true,
   workOrder: true,

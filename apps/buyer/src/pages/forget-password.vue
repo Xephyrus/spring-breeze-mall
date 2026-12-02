@@ -122,7 +122,9 @@ import { useAppStore } from '@/stores/app';
 defineOptions({ name: 'ForgetPassword' });
 
 const router = useRouter();
+
 const appStore = useAppStore();
+
 const logoImg = computed(() => appStore.logoImg);
 
 const loading = ref(false); // 加载状态
@@ -132,10 +134,12 @@ const formFirst = reactive<SmsLoginForm>({ // 手机验证码表单
   mobile: '',
   code: ''
 });
+
 const form = reactive<LoginForm & { oncePasd?: string }>({ // 密码
   password: '',
   oncePasd: ''
 });
+
 const year = new Date().getFullYear(); // 当前年份
 const step = ref(0); // 步骤
 const ruleInline = {
@@ -151,6 +155,7 @@ const ruleInline = {
   code: [{ required: true, message: '请输入手机验证码' }],
   password: [{required: true, message: '密码不能为空'}, {pattern: RegExp.password, message: '密码不能少于6位'}]
 };
+
 const verifyStatus = ref(false); // 图片验证状态
 const verifyType = ref('FIND_USER'); // 图片验证类型
 const codeMsg = ref('发送验证码'); // 验证码文字
@@ -164,7 +169,9 @@ interface VerifyInstance {
 }
 
 const formFirstRef = ref<FormInstance | null>(null);
+
 const formRef = ref<FormInstance | null>(null);
+
 const verifyRef = ref<VerifyInstance | null>(null);
 
 function hideVerify() {

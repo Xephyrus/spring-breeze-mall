@@ -66,6 +66,7 @@ const emit = defineEmits(['content']);
 
 
 const obtain = ref(null);
+
 const topSearchShow = ref(true); //展示 导航条
 const open = ref(false); // 图钉是否吸顶
 const currentIndex = ref(0); // 当前分类下标

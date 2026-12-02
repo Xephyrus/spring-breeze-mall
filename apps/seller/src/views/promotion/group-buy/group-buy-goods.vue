@@ -158,13 +158,19 @@ import { promotionPriceMin } from "@/constants/goods-type";
 import { Message, Modal } from "@/utils/message";
 
 import config from "@/config";
+
 const mainColor = config.mainColor;
+
 const route = useRoute();
+
 const router = useRouter();
 
 const loading = ref(false);
+
 const submitLoading = ref(false);
+
 const promotionStatus = ref("");
+
 const searchForm = reactive({
   pageNumber: 1,
   pageSize: 20,
@@ -210,13 +216,18 @@ interface TableInstance {
 }
 
 const data = ref<GroupBuyDetail[]>([]);
+
 const total = ref(0);
+
 const goodsData = ref<GroupBuyGoodsRow[]>([]);
+
 const selectList = ref<GroupBuyGoodsRow[]>([]);
+
 const selectCount = ref(0);
 
 // liliDialogRef：模板 ref 改名避免与 import 的组件同名互相覆盖
 const liliDialogRef = ref<LiliDialogInstance | null>(null);
+
 const table = ref<TableInstance | null>(null);
 
 const readonly = computed(() => {

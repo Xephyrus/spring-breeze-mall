@@ -111,8 +111,11 @@ export const FORM_FIELD_LABEL: Record<string, string> = Object.fromEntries(
 export const OPTION_MAX = 20;
 /** 标题/选项/提示语均最多十字 */
 export const FIELD_LABEL_MAX = 10;
+
 export const OPTION_LABEL_MAX = 10;
+
 export const HINT_TEXT_MAX = 10;
+
 export const RADIO_OPTION_MAX_LEN = OPTION_LABEL_MAX;
 
 /** 生成字段 / 选项的唯一 key */

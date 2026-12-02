@@ -131,13 +131,21 @@ interface GiftCardRecord extends GiftCardRow {
 const router = useRouter();
 
 const statusTab = ref<string | number>("AVAILABLE");
+
 const loading = ref(false);
+
 const total = ref(0);
+
 const pendingCount = ref<number | null>(null);
+
 const loadFailed = ref(false);
+
 let listRequestId = 0;
+
 let pendingCountRequestId = 0;
+
 const list = ref<GiftCardRecord[]>([]);
+
 const params = reactive<PageQuery>({
   pageNumber: 1,
   pageSize: 20,
@@ -145,17 +153,23 @@ const params = reactive<PageQuery>({
   order: "desc",
   memberCardStatus: "AVAILABLE",
 });
+
 const bindSubmitting = ref(false);
+
 const bindForm = ref<GiftCardRow>({
   cardNo: "",
   cardSecret: "",
 });
+
 const bindRules = {
   cardNo: [{ required: true, message: "请输入卡号", trigger: "blur" }],
   cardSecret: [{ required: true, message: "请输入兑换码", trigger: "blur" }],
 };
+
 const noticeModal = ref(false);
+
 const activatingId = ref("");
+
 const bindFormRef = ref<FormInstance | null>(null);
 
 const primaryActionLabel = computed(() => {
@@ -167,16 +181,20 @@ const primaryActionLabel = computed(() => {
   }
   return "不可用";
 });
+
 const primaryActionDisabled = computed(() => {
   return statusTab.value === "UNAVAILABLE";
 });
+
 const pendingActivateLocked = computed(() => {
   return statusTab.value === "PENDING_ACTIVATION" && !!activatingId.value;
 });
+
 const statusChipLabel = computed(() => {
   const map: Record<string, string> = { AVAILABLE: "可用", UNAVAILABLE: "不可用", PENDING_ACTIVATION: "待激活" };
   return map[String(statusTab.value)] || "";
 });
+
 const emptyDescription = computed(() => {
   const map: Record<string, string> = {
     AVAILABLE: "暂无可用礼品卡，可输入卡号和兑换码添加",

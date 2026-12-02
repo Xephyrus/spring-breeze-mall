@@ -198,6 +198,7 @@ import uploadPicThumb from "@/views/my-components/lili/upload-pic-thumb.vue";
 defineOptions({ name: "orderComplaintDetail" });
 
 const route = useRoute();
+
 const router = useRouter();
 
 /** 投诉沟通记录 */
@@ -239,15 +240,22 @@ const emptyComplaint = (): ComplaintInfo => ({
 });
 
 const loading = ref(false);
+
 const id = ref("");
+
 const complaintInfo = ref<ComplaintInfo>(emptyComplaint());
+
 const images = ref<string[]>([]);
+
 const appealImages = ref<string[]>([]);
+
 const submitLoading = ref(false);
+
 const params = reactive({
   content: "",
   complainId: "",
 });
+
 const appeal = reactive({
   orderComplaintId: "",
   appealContent: "",
@@ -285,6 +293,7 @@ function complainStatusText(v?: string | null): string {
   if (!v) return "-";
   return map[v] || v;
 }
+
 function getDetail(): void {
   if (!id.value) return;
   loading.value = true;
@@ -308,9 +317,11 @@ function getDetail(): void {
       loading.value = false;
     });
 }
+
 function returnDataList(): void {
   router.push({ name: "order-complaint" });
 }
+
 function appealSubmit(): void {
   if (!appeal.appealContent) {
     Message.error("请填写申诉内容");
@@ -338,6 +349,7 @@ function appealSubmit(): void {
       submitLoading.value = false;
     });
 }
+
 function handleSubmit() {
   if (!params.content) {
     Message.error("请填写对话内容");

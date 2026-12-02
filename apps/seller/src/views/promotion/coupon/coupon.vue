@@ -187,6 +187,7 @@ import { formatPromotionCouponValidityHtml } from "@/utils/promotions";
 import { Message, Modal } from "@/utils/message";
 
 import config from "@/config";
+
 const mainColor = config.mainColor;
 defineOptions({ name: "coupon" });
 
@@ -202,9 +203,11 @@ const props = withDefaults(
     selectedList: () => [],
   },
 );
+
 const emit = defineEmits(["selected"]);
 
 const route = useRoute();
+
 const router = useRouter();
 
 /** 优惠券行 */
@@ -243,6 +246,7 @@ interface TableInstance {
 }
 
 const loading = ref(true);
+
 const searchForm = reactive<CouponQuery>({
   pageNumber: 1,
   pageSize: 20,
@@ -253,17 +257,26 @@ const searchForm = reactive<CouponQuery>({
   couponType: "",
   promotionStatus: "",
 });
+
 const selectList = ref<CouponRow[]>([]);
+
 const selectCount = ref(0);
+
 const data = ref<CouponRow[]>([]);
+
 const total = ref(0);
+
 const selectDate = ref<Date[]>([]);
+
 const showActionColumn = ref(true);
+
 const showStatusColumn = ref(true);
+
 const isSyncingSelection = ref(false);
 
 // searchFormRef/table：模板 ref 绑定（searchFormRef 原名 searchForm，改名避免与顶层变量互相覆盖）
 const searchFormRef = ref(null);
+
 const table = ref<TableInstance | null>(null);
 
 watch(

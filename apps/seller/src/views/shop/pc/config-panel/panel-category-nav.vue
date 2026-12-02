@@ -217,6 +217,7 @@ type LinkPickerFn = (
 ) => void;
 
 const openLinkPicker = inject<LinkPickerFn | null>('openLinkPicker', null);
+
 const openImagePicker = inject<ImagePickerFn | null>('openImagePicker', null);
 
 // 1. 重新选择分类

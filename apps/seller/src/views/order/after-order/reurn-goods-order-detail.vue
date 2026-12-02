@@ -450,6 +450,7 @@ import {
 defineOptions({ name: "returnGoodsOrderDetail" });
 
 const route = useRoute();
+
 const router = useRouter();
 
 /** 售后详情（接口返回的蛇形/驼峰混用字段统一在这里声明） */
@@ -539,6 +540,7 @@ const params = reactive<{
 const refundPriceForm = reactive({
   remark: "",
 });
+
 const afterSaleRefundStatusList = ref([
   {
     name: "退款申请",
@@ -569,6 +571,7 @@ const afterSaleRefundStatusList = ref([
     status: "WAIT_REFUND",
   },
 ]);
+
 const afterSaleStatusList = ref([
   // 售后状态列表
   {
@@ -612,9 +615,11 @@ const afterSaleStatusList = ref([
 const isRefundOnly = computed(() => {
   return afterSaleInfo.value.serviceType === "RETURN_MONEY";
 });
+
 const sectionTitle = computed(() => {
   return isRefundOnly.value ? "退款申请" : "退货申请";
 });
+
 const buyerLogisticsName = computed(() => {
   const info = afterSaleInfo.value;
   return (
@@ -624,6 +629,7 @@ const buyerLogisticsName = computed(() => {
     "-"
   );
 });
+
 const buyerLogisticsNo = computed(() => {
   const info = afterSaleInfo.value;
   return (
@@ -633,6 +639,7 @@ const buyerLogisticsNo = computed(() => {
     "-"
   );
 });
+
 const canConfirmReceipt = computed(() => {
   return canConfirmAfterSaleReceipt(afterSaleInfo.value);
 });
@@ -810,6 +817,7 @@ function handleSubmit() {
     }
   });
 }
+
 function filterOrderStatus(status?: string | null): string {
   const list =
     afterSaleInfo.value.serviceType === "RETURN_MONEY"

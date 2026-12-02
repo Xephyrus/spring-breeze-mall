@@ -150,6 +150,7 @@ const entranceList = ref<EntranceItem[]>([
     path: "/home/my-tracks"
   },
 ]);
+
 const appendList = ref<EntranceItem[]>([
   {
     icon: "support",
@@ -172,6 +173,7 @@ const appendList = ref<EntranceItem[]>([
     path: "/home/msg-list"
   },
 ]);
+
 const recentList = ref<VoRow[]>([
   {
     value: "0",

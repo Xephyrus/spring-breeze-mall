@@ -106,15 +106,23 @@ const props = defineProps({
   },
   maxlength: Number,
 });
+
 const emit = defineEmits(["update:modelValue", "input", "on-change"]);
+
 const attrs = useAttrs();
 
 const accessToken = ref<{ accessToken?: unknown }>({});
+
 const currentValue = ref(props.modelValue ?? props.value ?? "");
+
 const viewImage = ref(false);
+
 const picModalFlag = ref(false);
+
 const selectedFormBtnName = ref("");
+
 const picIndex = ref<string | number>("");
+
 const selectedImage = ref<string[]>([]);
 
 // 模板 ref：ossManage 与 import 组件同名，改名避免互相覆盖
@@ -132,16 +140,19 @@ function handleCLickImg(val: string, index?: string | number): void {
     }
   });
 }
+
 function callbackSelected(val?: { url?: string }): void {
   if (val?.url) {
     selectedImage.value = [val.url];
   }
 }
+
 function handleOssSelected(list?: string[]): void {
   selectedImage.value = (list || [])
     .map((item) => item.split(",")[1])
     .filter((url): url is string => Boolean(url));
 }
+
 function confirmSelectedImage() {
   if (!selectedImage.value.length) {
     Message.warning("请选择图片");
@@ -152,21 +163,25 @@ function confirmSelectedImage() {
   picIndex.value = "";
   emitValue(currentValue.value);
 }
+
 function init() {
   accessToken.value = {
     accessToken: getStore(STORAGE_KEYS.accessToken),
   };
 }
+
 function emitValue(val: string): void {
   emit("update:modelValue", val);
   emit("input", val);
   emit("on-change", val);
 }
+
 function handleChange(): void {
   emitValue(currentValue.value);
   const rollback = attrs.rollback as (() => void) | undefined;
   rollback?.();
 }
+
 function setCurrentValue(value?: string | null): void {
   if (value === currentValue.value) {
     return;

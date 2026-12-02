@@ -161,6 +161,7 @@ import * as API_Order from "@/api/order";
 import { customRouterPush } from "@/utils/filters";
 
 import config from "@/config";
+
 const mainColor = config.mainColor;
 defineOptions({ name: "after-sale-order" });
 
@@ -225,8 +226,11 @@ const { loading, data, total, searchForm, getDataList } = useTable<
     keywords: "",
   },
 });
+
 const selectDate = ref<Date[] | null>(null);
+
 const currentStatus = ref<string | number>("");
+
 const afterSaleNumData = ref<AfterSaleNumData>({});
 
 // searchFormRef：模板 ref 改名避免与顶层变量互相覆盖（原 ref="searchForm" 未被使用）
@@ -289,6 +293,7 @@ function serviceStatusText(status?: string | null): string {
   if (!status) return "-";
   return map[status] || status;
 }
+
 function serviceStatusTagType(
   status?: string | null,
 ): "primary" | "success" | "warning" | "info" | "danger" {
@@ -306,23 +311,28 @@ function serviceStatusTagType(
   if (!status) return "info";
   return map[status] || "info";
 }
+
 function init() {
   getDataList();
   getAfterSaleNumData();
 }
+
 function changePage() {
   getDataList();
 }
+
 function changePageSize(): void {
   searchForm.pageNumber = 1;
   getDataList();
 }
+
 function handleSearch(): void {
   searchForm.pageNumber = 1;
   searchForm.pageSize = 20;
   getDataList();
   getAfterSaleNumData();
 }
+
 function selectDateRange(v?: Date[] | null): void {
   if (v && v.length === 2) {
     searchForm.startDate = v[0];
@@ -332,6 +342,7 @@ function selectDateRange(v?: Date[] | null): void {
     searchForm.endDate = "";
   }
 }
+
 function getAfterSaleNumData(): void {
   const { serviceStatus: _serviceStatus, ...searchParams } = searchForm;
   void _serviceStatus;
@@ -341,12 +352,14 @@ function getAfterSaleNumData(): void {
     }
   });
 }
+
 function detail(v: AfterSaleRow): void {
   customRouterPush({
     name: "return-goods-order-detail",
     query: { sn: String(v.sn ?? "") },
   });
 }
+
 function onStatusTabClick(tab: { paneName?: string | number }): void {
   serviceStatusClick(String(tab.paneName ?? ""));
 }

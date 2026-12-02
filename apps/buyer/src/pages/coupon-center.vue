@@ -55,11 +55,13 @@ import { asPage } from "@/types/vo/common";
 import type { CouponRow, PageQuery } from "@/types/vo/common";
 
 const route = useRoute();
+
 const router = useRouter();
 
 const list = ref<CouponRow[]>([]); // 优惠券列表
 const total = ref(0); // 优惠券总数
 const loading = ref(false);
+
 const params = reactive<PageQuery>({
   // 请求参数
   getType: "FREE",

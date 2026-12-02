@@ -87,10 +87,15 @@ import { Message, Modal } from "@/utils/message";
 defineOptions({ name: "logistics" });
 
 const row = ref({});
+
 const openModal = ref(false);
+
 const loading = ref(true);
+
 const openModalTitle = ref("开启信息");
+
 const ruleValidate = ref({});
+
 const faceSheetForm = ref({
   faceSheetFlag: false,
   customerName: "",
@@ -101,8 +106,11 @@ const faceSheetForm = ref({
   sendSite: "",
   sendStaff: "",
 });
+
 const data = ref<Array<Record<string, unknown>>>([]);
+
 const openText = ref(false);
+
 const logisticsId = ref("");
 
 watch(
@@ -115,6 +123,7 @@ watch(
 function init(): void {
   getDataList();
 }
+
 function getDataList(): void {
   loading.value = true;
   API_Shop.getLogistics({}).then((res) => {
@@ -124,6 +133,7 @@ function getDataList(): void {
     }
   });
 }
+
 function open(v: Record<string, unknown>): void {
   row.value = v;
   openModal.value = true;
@@ -131,6 +141,7 @@ function open(v: Record<string, unknown>): void {
   openText.value = false;
   faceSheetForm.value.faceSheetFlag = false;
 }
+
 function getFaceSheetInfo(v: Record<string, unknown>): void {
   row.value = v;
   logisticsId.value = String(v.logisticsId ?? "");
@@ -151,6 +162,7 @@ function getFaceSheetInfo(v: Record<string, unknown>): void {
   });
   openModal.value = true;
 }
+
 function frontDownload(val: string): void {
   const a = document.createElement("a");
   if (val === "use") {
@@ -165,6 +177,7 @@ function frontDownload(val: string): void {
   a.click();
   a.remove();
 }
+
 function submit(): void {
   const current = row.value as Record<string, unknown>;
   if (!current.selected) {
@@ -191,6 +204,7 @@ function submit(): void {
     });
   }
 }
+
 function close(v: Record<string, unknown>): void {
   Modal.confirm({
     title: "确认关闭",

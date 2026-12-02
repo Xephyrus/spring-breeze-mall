@@ -79,14 +79,21 @@ interface PickupCardDetail {
 }
 
 const route = useRoute(), router = useRouter();
+
 const detail = ref<PickupCardDetail>({}), selected = ref<Id[]>([]), addresses = ref<AddressRow[]>([]), addressId = ref<Id | ''>('');
+
 const loading = ref(false), busy = ref(false), error = ref(''), completed = ref(false);
+
 let active = true, requestVersion = 0;
+
 const owner = storage.getItem('userInfo') || '';
 /** 账号切换后丢弃旧请求结果，避免展示上一个账号的卡和地址。 */
 function sameOwner() { return active && owner === (storage.getItem('userInfo') || ''); }
+
 const canSubmit = computed(() => selected.value.length === detail.value.pickupCount && !!addressId.value && !loading.value && !detail.value.goods?.some(g => selected.value.includes(g.id) && !g.available));
+
 const ruleText = computed(() => detail.value.pickupMode === 'ALL' ? '兑换以下全部商品' : `从以下商品任选 ${detail.value.pickupCount || 1} 种`);
+
 const selectionHint = computed(() => {
   const remaining = (detail.value.pickupCount || 0) - selected.value.length;
   if (remaining > 0) return `还需选择 ${remaining} 种商品`;

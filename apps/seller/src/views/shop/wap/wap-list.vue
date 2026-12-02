@@ -71,10 +71,12 @@ import * as API_Other from "@/api/other";
 const router = useRouter();
 
 const loading = ref(false);
+
 const pageTypes = ref([
   { type: "INDEX", title: "首页" },
   { type: "SPECIAL", title: "专题" },
 ]);
+
 const params = reactive({
   pageNumber: 1,
   pageSize: 20,
@@ -83,7 +85,9 @@ const params = reactive({
   pageType: "INDEX",
   pageClientType: "H5",
 });
+
 const total = ref(0);
+
 const list = ref<Array<Record<string, unknown>>>([]);
 
 onMounted(() => {

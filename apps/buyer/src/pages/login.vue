@@ -127,7 +127,9 @@ import { useAppStore } from "@/stores/app";
 defineOptions({ name: "Login" });
 
 const route = useRoute();
+
 const router = useRouter();
+
 const appStore = useAppStore();
 
 const logoImg = computed(() => appStore.logoImg);
@@ -139,8 +141,11 @@ interface VerifyInstance {
 }
 
 const formInlineRef = ref<FormInstance | null>(null);
+
 const formSmsRef = ref<FormInstance | null>(null);
+
 const verifyRef = ref<VerifyInstance | null>(null);
+
 const formRefs = {
   formInline: formInlineRef,
   formSms: formSmsRef,
@@ -152,11 +157,13 @@ const formData = reactive<LoginForm>({
   username: "",
   password: "",
 });
+
 const formSms = reactive<SmsLoginForm>({
   // 手机号登录
   code: "",
   mobile: "",
 });
+
 const verifyStatus = ref(false); // 是否图片验证通过
 const codeSent = ref(false); // 是否已成功发送短信验证码
 const ruleInline = {
@@ -175,6 +182,7 @@ const ruleInline = {
   ],
   code: [{required: true, message: "请输入手机验证码"}],
 };
+
 const codeMsg = ref("发送验证码"); // 验证码文字
 const interval = ref<ReturnType<typeof setInterval> | undefined>(undefined); // 定时器
 const time = ref(60); // 倒计时
@@ -244,6 +252,7 @@ function sendCode() {
   }
   verifyRef.value?.init();
 }
+
 function dispatchSms() {
   sendSms({
     mobile: formSms.mobile,
@@ -272,6 +281,7 @@ function dispatchSms() {
     verifyStatus.value = false;
   });
 }
+
 function verifyChange(con: unknown) {
   // 拼图验证码回显：组件 change 事件回传 { status, distance }
   if (!asObject(con).status) return;
@@ -302,11 +312,13 @@ function verifyChange(con: unknown) {
     dispatchSms();
   }
 }
+
 function handleWebLogin(loginType: string) {
   // webLogin 的形参声明为 Query，实现却是把值直接拼进 URL；
   // 这里按真实用法传一个可字符串化的查询对象，避免断言绕过类型
   webLogin(loginType);
 }
+
 function loginSuccess(accessToken?: string, refreshToken?: string) {
   Message.success("登录成功");
   storage.setItem("accessToken", accessToken);

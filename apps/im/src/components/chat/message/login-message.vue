@@ -24,9 +24,13 @@ const props = defineProps({
 })
 
 const datetime = ref('')
+
 const ip = ref('')
+
 const address = ref('')
+
 const platform = ref('')
+
 const reason = ref('常用设备登录')
 
 // 原 created 生命周期逻辑，setup 顶层直接执行

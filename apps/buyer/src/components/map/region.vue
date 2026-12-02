@@ -18,6 +18,7 @@ import { asArray, asDict, asString } from "@/types/vo/common";
 import type { VoRow } from "@/types/vo/common";
 
 const props = defineProps<{ addressId?: string }>();
+
 const emit = defineEmits(['selected']);
 
 const data = ref<VoRow[]>([]); // 地区数据（级联节点）

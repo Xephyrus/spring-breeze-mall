@@ -90,12 +90,17 @@ interface AddressPicked {
 }
 
 const formRef = ref<FormInstanceLike | null>(null);
+
 const mapRef = ref<MapPickerInstance | null>(null);
 
 const loading = ref(true);
+
 const modalType = ref(0);
+
 const modalVisible = ref(false);
+
 const modalTitle = ref("");
+
 const searchForm = reactive({
   pageNumber: 1,
   pageSize: 10,
@@ -121,6 +126,7 @@ const form = ref<PickupAddressForm>({
   longitude: "",
   latitude: "",
 });
+
 const formValidate = {
   addressName: [{ required: true, message: "请输入地址名称", trigger: "blur" }],
   longitude: [{ required: true, message: "请输入地址经度", trigger: "blur" }],
@@ -131,8 +137,11 @@ const formValidate = {
   ],
   address: [{ required: true, message: " ", trigger: "blur" }],
 };
+
 const submitLoading = ref(false);
+
 const data = ref<Array<Record<string, unknown>>>([]);
+
 const total = ref(0);
 
 /** 打开地图选点弹窗 */
@@ -143,14 +152,17 @@ function openMapPicker(): void {
 function init(): void {
   getDataList();
 }
+
 function changePage(v: number): void {
   searchForm.pageNumber = v;
   getDataList();
 }
+
 function changePageSize(v: number): void {
   searchForm.pageSize = v;
   getDataList();
 }
+
 function getAddress(val: AddressPicked): void {
   const data = val.data as
     | Array<{ name?: string; center?: string }>
@@ -165,6 +177,7 @@ function getAddress(val: AddressPicked): void {
     form.value.center = `${picked.position?.lng ?? ""},${picked.position?.lat ?? ""}`;
   }
 }
+
 function getDataList(): void {
   loading.value = true;
   API_Shop.getShopAddress(searchForm).then((res) => {
@@ -178,6 +191,7 @@ function getDataList(): void {
     }
   });
 }
+
 function resetForm(): void {
   form.value = {
     addressName: "",
@@ -186,6 +200,7 @@ function resetForm(): void {
     mobile: "",
   };
 }
+
 function add(): void {
   modalType.value = 0;
   modalTitle.value = "添加自提地址";
@@ -195,6 +210,7 @@ function add(): void {
     formRef.value?.resetFields?.();
   });
 }
+
 function edit(v: Record<string, unknown>): void {
   modalType.value = 1;
   modalVisible.value = true;
@@ -207,6 +223,7 @@ function edit(v: Record<string, unknown>): void {
   form.value.longitude = String(v.center ?? "").split(",")[0];
   form.value.latitude = String(v.center ?? "").split(",")[1];
 }
+
 function handleSubmit(): void {
   const elForm = formRef.value;
   if (!elForm) return;
@@ -237,6 +254,7 @@ function handleSubmit(): void {
     }
   });
 }
+
 function deleteSubmit(v: Record<string, unknown>): void {
   Modal.confirm({
     title: "确认删除",

@@ -51,6 +51,7 @@ import type { ShopEntryForm } from '@/types/vo/common';
 const SECOND_APPLY_DRAFT_KEY = 'shopEntrySecondDraft';
 
 const emit = defineEmits(['change']);
+
 const props = defineProps({
   content: {
     default: () => ({}),
@@ -59,6 +60,7 @@ const props = defineProps({
 });
 
 const secondForm = ref<FormInstance | null>(null);
+
 const loading = ref(false); // 加载状态
 const form = reactive<ShopEntryForm>({}); // 表单数据
 const rules = { // 验证规则

@@ -130,7 +130,9 @@ defineOptions({ name: 'GoodsClassNav' });
 const emit = defineEmits(['getParams']);
 
 const route = useRoute();
+
 const router = useRouter();
+
 const appStore = useAppStore();
 
 const tabBar = ref<CategoryNode & { first?: CategoryNode | null; second?: CategoryNode | null }>({
@@ -139,6 +141,7 @@ const tabBar = ref<CategoryNode & { first?: CategoryNode | null; second?: Catego
   first: null,
   second: null
 });
+
 const showTagCount = ref(5); // 展示的搜索项数量
 
 /**
@@ -173,6 +176,7 @@ const tagsContent = ref<FilterTag[]>([
     values: []
   }
 ]);
+
 const selectedItem = ref<SelectedItem[]>([]); // 已选分类集合 顶部展示
 const brandIds = ref<Id[]>([]); // 品牌id合集
 const params = reactive<PageQuery>({}); // 请求参数

@@ -197,8 +197,11 @@ const fallbackCategories = [
 ];
 
 const systemCategories = ref<MegaMenuCategory[]>([]);
+
 const activeIndex = ref(-1);
+
 const activeCategory = ref<MegaMenuCategory | null>(null);
+
 const panelVisible = ref(false);
 
 const isCustomSource = computed(() => {

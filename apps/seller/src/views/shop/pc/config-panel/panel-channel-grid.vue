@@ -192,6 +192,7 @@ type LinkPickerFn = (
 ) => void;
 
 const openLinkPicker = inject<LinkPickerFn | null>('openLinkPicker', null);
+
 const openImagePicker = inject<ImagePickerFn | null>('openImagePicker', null);
 
 // 1. 选择资源 (打开链接/资源树选择器，回填名称与链接)

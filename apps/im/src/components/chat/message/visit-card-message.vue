@@ -28,12 +28,15 @@ defineOptions({ name: 'VisitCardMessage' });
 const emit = defineEmits(['openVisitCard']);
 
 const friendId = ref(0);
+
 const avatar = ref(
   'http://im-serve0.gzydong.club/static/image/sys-head/2019012107542668696.jpg'
 );
+
 const sign = ref(
   '这个社会，是赢家通吃，输者一无所有，社会，永远都是只以成败论英雄。'
 );
+
 const nickname = ref(
   '氨基酸纳氨基酸纳氨基酸纳氨基酸纳氨基酸纳氨基酸纳氨基酸纳氨基酸纳'
 );

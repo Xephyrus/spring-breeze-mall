@@ -49,6 +49,7 @@ const item = computed(() => {
 const styled = computed(() => props.res && props.res.paddingTop !== undefined);
 // 画布 375px ≈ 750rpx，预览按一半像素呈现
 const px = (v?: number | string | null): string => `${(Number(v) || 0) / 2}px`;
+
 const wrapperStyle = computed<Record<string, string>>(() => {
   const res = props.res || {};
   if (!styled.value) return getVideoWrapperStyle(item.value);
@@ -65,6 +66,7 @@ const wrapperStyle = computed<Record<string, string>>(() => {
     boxSizing: "border-box",
   };
 });
+
 const boxStyle = computed(() => {
   if (!styled.value) return getVideoBoxStyle(item.value);
   return {
@@ -74,6 +76,7 @@ const boxStyle = computed(() => {
     width: "100%",
   };
 });
+
 const aspectPadding = computed(() => getAspectPadding(item.value.aspectRatio));
 </script>
 <style lang="scss" scoped>

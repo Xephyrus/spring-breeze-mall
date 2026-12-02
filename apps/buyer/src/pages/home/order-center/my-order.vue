@@ -260,6 +260,7 @@ const props = defineProps({
 });
 
 const route = useRoute();
+
 const router = useRouter();
 
 const orderList = ref<MyOrderRow[]>([]); // 订单列表（含售后混排字段）
@@ -270,17 +271,22 @@ const params = reactive<OrderListQuery>({ // 请求参数
   keywords: '',
   tag: 'ALL'
 });
+
 const cancelParams = reactive<{ orderSn: string; reason?: string | number | boolean }>({ // 取消售后参数
   orderSn: '',
   reason: ''
 });
+
 const changeWay = ref<string[]>(['全部', '待付款', '待发货', '待收货/使用']);
+
 const activeOrderTab = ref(0);
+
 const total = ref(0); // 数据总数
 const queryFailed = ref(false); // 区分加载失败与暂无记录，支持重新查询
 let listRequestVersion = 0; // 仅允许最后一次查询更新列表与加载状态
 const spinShow = ref(false); // 加载状态
 const cancelIsPickup = ref(false);
+
 const cancelAvail = ref(false); // 取消订单modal控制
 const cancelReason = ref<CancelReasonRow[]>([]); // 取消订单原因
 
@@ -289,6 +295,7 @@ function isGiftItem(goods?: MyOrderItem) {
   if (!goods) return false;
   return goods.promotionType === 'GIFT' || (Number(goods.flowPrice) === 0 && goods.promotionType === 'GIFT');
 }
+
 function refundPriceList(status?: string) {
   switch (status) {
     case 'ALL_REFUND':
@@ -303,11 +310,13 @@ function refundPriceList(status?: string) {
       return "";
   }
 }
+
 function canShowRefundTag (order?: MyOrderRow, goods?: MyOrderItem) {
   // 未支付订单未发生资金交易，不展示退款标签
   if (!order || order.payStatus !== 'PAID') return false;
   return !!refundPriceList(goods?.isRefund);
 }
+
 function goodsDetail (skuId?: Id, goodsId?: Id) {
   // 跳转商品详情
   let routeUrl = router.resolve({
@@ -316,9 +325,11 @@ function goodsDetail (skuId?: Id, goodsId?: Id) {
   });
   window.open(routeUrl.href, '_blank');
 }
+
 function orderTags () {
   return ['ALL', 'WAIT_PAY', 'WAIT_SHIP', 'WAIT_USE'];
 }
+
 function applyRouteTag () {
   const tags = orderTags();
   const tag = String(route.query.tag ?? "");
@@ -350,12 +361,15 @@ function shopPage (id?: Id) {
     query: { id: id }
   });
 }
+
 function orderDetail (sn?: string) {
   router.push({ name: 'order-detail', query: {sn} });
 }
+
 function goAfterSaleDetail (sn?: string) {
   router.push({ name: 'after-sale-detail', query: { sn } });
 }
+
 function received (sn?: string) { // 确认收货
   // sureReceived 的入参类型是通用 Query，这里实际拼进 URL 的是订单号
   sureReceived(String(sn ?? "")).then(res => {
@@ -365,9 +379,11 @@ function received (sn?: string) { // 确认收货
     }
   })
 }
+
 function goPay (sn?: string) { // 去支付
   router.push({path: '/payment', query: {orderType: 'ORDER', sn}});
 }
+
 function delOrder (sn?: string) { // 删除订单
   Modal.confirm({
     title: '删除订单',
@@ -384,6 +400,7 @@ function delOrder (sn?: string) { // 删除订单
     onCancel: () => {}
   });
 }
+
 function getList () {
   const version = ++listRequestVersion;
   queryFailed.value = false;
@@ -412,15 +429,18 @@ function getList () {
     if (version === listRequestVersion) spinShow.value = false;
   });
 }
+
 function changePageNum (val: number) { // 修改页码
   params.pageNumber = val;
   getList()
 }
+
 function changePageSize (val: number) { // 修改页数
   params.pageNumber = 1;
   params.pageSize = val;
   getList()
 }
+
 function handleCancelOrder (sn?: string) {
   // 取消订单
   cancelIsPickup.value = !!orderList.value.find(order => order.sn === sn)?.pickupCardId;
@@ -433,6 +453,7 @@ function handleCancelOrder (sn?: string) {
     }
   })
 }
+
 function sureCancel () { // 确定取消
   cancelOrder(cancelParams).then(res => {
     if (res.success) {
@@ -442,14 +463,17 @@ function sureCancel () { // 确定取消
     }
   })
 }
+
 function filterOrderStatus (status?: string) { // 获取订单状态中文
   const ob = orderStatusList.filter(e => { return e.status === status });
   return ob && ob[0] ? ob[0].name : status
 }
+
 function filterAfterSaleStatus (status?: string) {
   const ob = afterSaleStatusList.filter(e => e.status === status);
   return ob && ob[0] ? ob[0].name : status
 }
+
 function statusTagType (status?: string) { // 订单/售后状态对应标签类型
   const map: Record<string, TagType> = {
     UNPAID: 'warning', WAIT_PAY: 'warning', PAID: 'warning',
@@ -461,6 +485,7 @@ function statusTagType (status?: string) { // 订单/售后状态对应标签类
   }
   return (status ? map[status] : undefined) ?? 'info'
 }
+
 function paymentLabel (order: MyOrderRow) {
   const map: Record<string, string> = {
     WECHAT: '微信支付',
@@ -480,6 +505,7 @@ function paymentLabel (order: MyOrderRow) {
   }
   return ''
 }
+
 function isUnpaid (order: MyOrderRow) {
   return (order.payStatus === 'UNPAID' || order.orderStatus === 'UNPAID') && order.orderStatus !== 'CANCELLED'
 }

@@ -245,7 +245,9 @@ import refundRow from "./order/refund-order.vue";
 import affixTime from "@/views/lili-components/affix-time.vue";
 
 import config from "@/config";
+
 const mainColor = config.mainColor;
+
 const orderOrRefund = ref<string | number>("order"); // order | refund
 const total = ref(0); // 总数
 // 订单状态
@@ -372,6 +374,7 @@ const refundParams = ref({
   storeId: "",
   year: "",
 });
+
 const showRecords = ref(false);
 
 //

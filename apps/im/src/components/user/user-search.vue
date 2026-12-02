@@ -44,8 +44,11 @@ defineOptions({ name: 'UserSearch' })
 const proxy = getCurrentInstance()!.proxy as ComponentPublicInstance
 
 const loading = ref(false)
+
 const isShow = ref(false)
+
 const mobile = ref('')
+
 const error = ref(false)
 
 // 显示窗口

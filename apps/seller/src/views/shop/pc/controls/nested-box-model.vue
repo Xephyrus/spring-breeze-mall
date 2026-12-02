@@ -175,7 +175,9 @@ const emit = defineEmits(['update:margin', 'update:padding', 'update:radius', 'c
 
 // 联动开关：默认关闭
 const marginLinked = ref(false);
+
 const paddingLinked = ref(false);
+
 const radiusLinked = ref(false);
 
 watch(marginLinked, val => {
@@ -206,7 +208,9 @@ watch(radiusLinked, val => {
 });
 
 const localMargin = ref([...(props.margin || [0, 0, 0, 0])]);
+
 const localPadding = ref([...(props.padding || [0, 0, 0, 0])]);
+
 const localRadius = ref([...(props.radius || [0, 0, 0, 0])]);
 
 watch(

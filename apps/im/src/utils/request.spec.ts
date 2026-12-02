@@ -34,7 +34,9 @@ interface RejectionLike {
 }
 
 type RequestHandler = (config: RequestConfig) => RequestConfig;
+
 type ResponseHandler = (response: ResponseLike) => ResponseLike;
+
 type ErrorHandler = (error: RejectionLike) => never | Promise<never>;
 
 /** axios 实例（mock）：可调用 + interceptors + defaults */
@@ -77,6 +79,7 @@ vi.mock("@/config/config", () => ({
 }));
 
 const removeAll = vi.fn();
+
 const getToken = vi.fn(() => "im-token");
 vi.mock("@/utils/auth", () => ({
   getToken: () => getToken(),
@@ -84,6 +87,7 @@ vi.mock("@/utils/auth", () => ({
 }));
 
 const messageBox = vi.fn(() => Promise.resolve());
+
 const notification = vi.fn();
 vi.mock("element-plus", () => ({
   ElMessageBox: (...args: unknown[]) => messageBox(...(args as [])),

@@ -218,7 +218,9 @@ interface LiliDialogInstance {
 }
 
 const readonly = ref(false);
+
 const submitLoading = ref(false);
+
 const form = reactive<{
   damageDate: string;
   damageReasonId: string;
@@ -230,22 +232,30 @@ const form = reactive<{
   remark: "",
   evidence: [],
 });
+
 const items = ref<DamageItemRow[]>([]);
+
 const detail = ref<DamageDetail>({});
+
 const reasonOptions = ref<StockReasonOption[]>([]);
+
 const evidenceImageList = ref<string[]>([]);
+
 const liliDialogRef = ref<LiliDialogInstance | null>(null);
 
 const pageTitle = computed(() => (readonly.value ? "报损单详情" : "新建报损单"));
+
 const reasonText = computed(() => {
   const reason = reasonOptions.value.find(
     (item) => String(item.id) === String(detail.value.damageReasonId),
   );
   return reason?.reason ?? "-";
 });
+
 const totalQuantity = computed(() =>
   items.value.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0)
 );
+
 const totalAmount = computed(() =>
   items.value.reduce((sum, item) => sum + (Number(item.amount) || 0), 0)
 );
@@ -275,6 +285,7 @@ function loadReasons() {
     }
   });
 }
+
 function recalcRow(row: DamageItemRow): void {
   row.amount = (Number(row.unitPrice) || 0) * (Number(row.quantity) || 0);
 }
@@ -290,6 +301,7 @@ function onUnitPriceBlur(row: DamageItemRow): void {
   row.unitPrice = Number.isNaN(val) || val < 0 ? 0 : Math.round(val * 100) / 100;
   recalcRow(row);
 }
+
 function loadDetail(id: string | number): void {
   getDamageReportDetail(id).then((res) => {
     if (res.success && res.result) {
@@ -317,6 +329,7 @@ function parseEvidenceImages(val?: string | string[] | null): string[] {
     .map((s) => s.trim())
     .filter(Boolean);
 }
+
 function openSkuPicker(): void {
   const dialog = liliDialogRef.value;
   if (!dialog) return;
@@ -348,9 +361,11 @@ function onGoodsSelected(selected: DamageItemRow[]): void {
     };
   });
 }
+
 function removeItem(index: number): void {
   items.value.splice(index, 1);
 }
+
 function validateForm(): boolean {
   if (!form.damageReasonId) {
     Message.warning("请选择报损原因");
@@ -362,6 +377,7 @@ function validateForm(): boolean {
   }
   return true;
 }
+
 function handleSave(andSubmit?: boolean): void {
   if (!validateForm()) return;
   submitLoading.value = true;
@@ -397,6 +413,7 @@ function handleSave(andSubmit?: boolean): void {
       submitLoading.value = false;
     });
 }
+
 function goBack() {
   customRouterPush({ name: "procurement-damage-report-list" });
 }

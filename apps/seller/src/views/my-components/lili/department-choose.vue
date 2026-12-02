@@ -36,6 +36,7 @@ interface DepartmentNode {
 }
 
 const department = ref<DepartmentNode[]>([]);
+
 const cascaderProps = ref({
   value: "value",
   label: "label",
@@ -53,14 +54,17 @@ function initDepartmentData() {
     }
   });
 }
+
 function handleChangeDep(value?: unknown): void {
   const path = Array.isArray(value) ? value : [];
   const departmentId = path.length ? path[path.length - 1] : "";
   emit("on-change", departmentId ?? "");
 }
+
 function clearSelect() {
   selectDep.value = [];
 }
+
 function filterData(data: DepartmentNode[]): void {
   data.forEach((node) => {
     node.value = node.id;

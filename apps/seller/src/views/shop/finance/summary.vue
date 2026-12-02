@@ -48,6 +48,7 @@ interface StoreSummary {
 }
 
 const dateRange = ref<Date[]>([]);
+
 const summary = ref<StoreSummary | null>(null);
 
 onMounted(() => {

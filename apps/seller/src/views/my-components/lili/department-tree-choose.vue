@@ -55,10 +55,13 @@ const props = defineProps({
     default: "点击选择部门",
   },
 });
+
 const emit = defineEmits(["on-change", "on-clear"]);
 
 const depLoading = ref(false);
+
 const departmentTitle = ref("");
+
 const searchKey = ref("");
 
 /** 部门节点（initDepartment / searchDepartment 返回的树） */
@@ -74,8 +77,11 @@ interface DepartmentNode {
 }
 
 const dataDep = ref<DepartmentNode[]>([]);
+
 const cloneDep = ref<DepartmentNode[]>([]);
+
 const departmentId = ref<Array<string | number>>([]);
+
 const treeProps = {
   label: "title",
   children: "children",
@@ -97,6 +103,7 @@ function initDepartmentData() {
       depLoading.value = false;
     });
 }
+
 function searchDep() {
   if (searchKey.value) {
     depLoading.value = true;
@@ -123,6 +130,7 @@ function searchDep() {
     dataDep.value = JSON.parse(JSON.stringify(cloneDep.value));
   }
 }
+
 function selectTree(node?: DepartmentNode | null): void {
   if (!node) {
     emit("on-change", null);
@@ -137,6 +145,7 @@ function selectTree(node?: DepartmentNode | null): void {
     departmentTitle: departmentTitle.value,
   });
 }
+
 function clearSelect() {
   departmentId.value = [];
   departmentTitle.value = "";
@@ -148,6 +157,7 @@ function clearSelect() {
   }
   emit("on-clear");
 }
+
 function setData(ids: string | number, title: string): void {
   departmentTitle.value = title;
   if (props.multiple) {

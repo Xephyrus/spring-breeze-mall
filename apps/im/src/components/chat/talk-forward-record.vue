@@ -85,8 +85,11 @@ import { ServeGetForwardRecords } from '@/api/chat'
 defineOptions({ name: 'TalkForwardRecord' })
 
 const recordId = ref(0)
+
 const records = ref<ForwardRecord[]>([])
+
 const loading = ref(false)
+
 const isShow = ref(false)
 
 // 由父组件通过 ref 调用（如 ForwardMessage），必须暴露

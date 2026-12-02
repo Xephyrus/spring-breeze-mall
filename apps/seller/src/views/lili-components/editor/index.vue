@@ -50,6 +50,7 @@ const props = defineProps({
     default: "500px",
   },
 });
+
 const emit = defineEmits(["update:modelValue", "input"]);
 
 // 引入编辑器的配置（data 中的 initEditor 与 import 同名，直接使用 import）
@@ -74,9 +75,11 @@ function emitContent(val: string): void {
   emit("update:modelValue", val);
   emit("input", val);
 }
+
 function getEditor(): TinyMceEditor | null {
   return (window.tinymce?.get(tinymceId) ?? null) as TinyMceEditor | null;
 }
+
 function isEditorReady(): boolean {
   const editor = getEditor();
   return !!(editor && editor.initialized && editor.dom);
@@ -89,10 +92,12 @@ function insertImage(arr: string[]): void {
   }
   arr.forEach((v) => editor.insertContent(`<img  src="${v}" >`));
 }
+
 function init(): void {
   // 初始化编辑器
   initTinymce();
 }
+
 function initTinymce(): void {
   if (getEditor()) {
     return;
@@ -124,6 +129,7 @@ function initTinymce(): void {
     height: props.height,
   });
 }
+
 function applyContent(editor: TinyMceEditor, val: string): boolean {
   if (!editor || !editor.initialized || !editor.dom) {
     return false;
@@ -136,6 +142,7 @@ function applyContent(editor: TinyMceEditor, val: string): boolean {
     return false;
   }
 }
+
 function setContent(value?: string | null): void {
   const val = value || "";
   hasChange.value = false;
@@ -148,6 +155,7 @@ function setContent(value?: string | null): void {
   if (editor) applyContent(editor, val);
   emitContent(val);
 }
+
 function getContent() {
   const editor = getEditor();
   if (!editor || !editor.initialized) {
@@ -155,6 +163,7 @@ function getContent() {
   }
   return editor.getContent();
 }
+
 function destroyTinymce() {
   const tinymce = getEditor();
 

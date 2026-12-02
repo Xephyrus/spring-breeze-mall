@@ -34,6 +34,7 @@ const firstRef = ref<{ selectGoodsType?: boolean } | null>(null);
 
 /** 当前激活步骤*/
 const activestep = ref(0);
+
 const firstData = ref<Record<string, unknown>>({}); // 第一步传递的数据
 
 // 子组件 goodsOperationSec 通过 $parent.activestep-- 回退一步

@@ -327,6 +327,7 @@ const props = defineProps({
     default: "",
   },
 });
+
 const emit = defineEmits(["update:settings", "update:division", "update:skuCapacities"]);
 
 const router = useRouter();
@@ -343,14 +344,21 @@ interface SkuSpecInfo {
 }
 
 const localSettings = ref(defaultAppointmentSettings());
+
 const localDivision = ref(defaultSlotDivision());
+
 const enabledSlotKeys = ref<string[]>([]);
+
 const systemFormOptions = ref<SystemFormOption[]>([]);
+
 const capacityDialogVisible = ref(false);
 // 数字输入允许清空，所以值是 number | undefined
 const capacityDraft = ref<Record<string, number | undefined>>({});
+
 const activeSkuRowKey = ref("");
+
 const syncing = ref(false);
+
 const divisionReady = ref(false);
 
 // 历史遗留：原代码读取未声明的 this.part，恒为 undefined，行为原样保留
@@ -371,6 +379,7 @@ function formatMinutes(total: number): string {
 const bookableDateHint = computed(() => {
   return "设置预约服务的可预约日期。例如：周六、周天不选中，则在可预约日期中的周一到周五可用。";
 });
+
 const customDateRange = computed({
   get() {
     const { bookableCustomStartDate, bookableCustomEndDate } = localSettings.value;
@@ -389,6 +398,7 @@ const customDateRange = computed({
     }
   },
 });
+
 const autoTimeRange = computed({
   get() {
     if (localDivision.value.autoStartTime && localDivision.value.autoEndTime) {
@@ -403,6 +413,7 @@ const autoTimeRange = computed({
     }
   },
 });
+
 const activeCapacityRows = computed(() => {
   return localDivision.value.confirmedSlots
     .filter((slot) => isSlotEnabled(slot))
@@ -411,10 +422,12 @@ const activeCapacityRows = computed(() => {
       label: `${slot.startTime}-${slot.endTime}`,
     }));
 });
+
 const allSlotsChecked = computed(() => {
   const enabled = localDivision.value.confirmedSlots.filter((s) => isSlotEnabled(s));
   return enabled.length > 0 && enabled.length === enabledSlotKeys.value.length;
 });
+
 const slotIndeterminate = computed(() => {
   const enabled = localDivision.value.confirmedSlots.filter((s) => isSlotEnabled(s));
   return enabledSlotKeys.value.length > 0 && enabledSlotKeys.value.length < enabled.length;
@@ -484,9 +497,11 @@ function prepareDivisionTarget() {
     divisionReady.value = !!document.querySelector(props.divisionTarget);
   });
 }
+
 function isSlotEnabled(slot: AppointmentSlot): boolean {
   return slot.slotEnabled !== false;
 }
+
 function toggleAllSlots(checked: boolean): void {
   if (checked) {
     enabledSlotKeys.value = localDivision.value.confirmedSlots.map((s) => slotKey(s));
@@ -494,6 +509,7 @@ function toggleAllSlots(checked: boolean): void {
     enabledSlotKeys.value = [];
   }
 }
+
 function loadSystemForms() {
   getRequest("/appointment/system-forms/enabled")
     .then((res) => {
@@ -503,11 +519,13 @@ function loadSystemForms() {
     })
     .catch(() => {});
 }
+
 function goAddSystemForm() {
   // 主布局无 keep-alive，新开页避免发品表单被销毁
   const route = router.resolve({ name: "appointment-system-form-designer" });
   window.open(route.href, "_blank");
 }
+
 function addCustomDraft() {
   const last = localDivision.value.customDrafts[localDivision.value.customDrafts.length - 1];
   const start = last?.endTime || "08:00";
@@ -515,9 +533,11 @@ function addCustomDraft() {
   const end = endMinutes >= 24 * 60 ? "23:59" : formatMinutes(endMinutes);
   localDivision.value.customDrafts.push({ startTime: start, endTime: end });
 }
+
 function removeCustomDraft(index: number): void {
   localDivision.value.customDrafts.splice(index, 1);
 }
+
 function confirmSlots() {
   let slots: AppointmentSlot[] = [];
   if (localDivision.value.slotDivisionMode === SLOT_DIVISION_MODE.AUTO) {
@@ -574,6 +594,7 @@ function confirmSlots() {
   Message.success(`已确认 ${slots.length} 个时段`);
   return true;
 }
+
 function openSkuCapacityDialog(skuRow: Record<string, unknown>): void {
   activeSkuRowKey.value = getSkuRowKey(skuRow);
   const draft: Record<string, number> = {};
@@ -584,6 +605,7 @@ function openSkuCapacityDialog(skuRow: Record<string, unknown>): void {
   capacityDraft.value = draft;
   capacityDialogVisible.value = true;
 }
+
 function saveSkuCapacities(): void {
   const next: Record<string, Record<string, number>> = {
     ...((props.skuCapacities ?? {}) as Record<string, Record<string, number>>),
@@ -597,6 +619,7 @@ function saveSkuCapacities(): void {
   emit("update:skuCapacities", next);
   capacityDialogVisible.value = false;
 }
+
 function validateRules() {
   const s = localSettings.value;
   if (!s.serviceModes?.length) {
@@ -630,6 +653,7 @@ function validateRules() {
   }
   return true;
 }
+
 function validateDivision() {
   const enabledSlots = (localDivision.value.confirmedSlots || []).filter((slot) =>
     isSlotEnabled(slot)
@@ -640,6 +664,7 @@ function validateDivision() {
   }
   return true;
 }
+
 function validate() {
   if (part === "rules") {
     return validateRules();
@@ -649,11 +674,13 @@ function validate() {
   }
   return validateRules() && validateDivision();
 }
+
 function buildSettingsPayload() {
   return {
     appointmentSettings: { ...localSettings.value },
   };
 }
+
 function buildDivisionPayload() {
   const enabledSlots = (localDivision.value.confirmedSlots || []).filter((slot) =>
     isSlotEnabled(slot)
@@ -672,12 +699,14 @@ function buildDivisionPayload() {
     },
   };
 }
+
 function buildSubmitPayload() {
   return {
     ...buildSettingsPayload(),
     ...buildDivisionPayload(),
   };
 }
+
 function buildSkuSlotCapacities(
   skuRow: Record<string, unknown>,
 ): Array<{ startTime: string; endTime: string; slotCapacity: number }> {
@@ -692,12 +721,14 @@ function buildSkuSlotCapacities(
       slotCapacity: map[slotKey(slot)] ?? 0,
     }));
 }
+
 function getSkuRowKey(row: Record<string, unknown>): string {
   return (props.skuInfo as unknown as SkuSpecInfo[])
     .map((info) => row[info.name])
     .filter(Boolean)
     .join("::");
 }
+
 function hydrateFromGoods(result: Record<string, unknown>): void {
   if (result.appointmentSettings) {
     localSettings.value = { ...defaultAppointmentSettings(), ...result.appointmentSettings };

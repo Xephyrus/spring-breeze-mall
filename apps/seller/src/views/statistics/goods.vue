@@ -39,7 +39,9 @@ import * as API_Goods from "@/api/goods";
 import affixTime from "@/views/lili-components/affix-time.vue";
 
 import config from "@/config";
+
 const mainColor = config.mainColor;
+
 const params = ref({
   searchType: "LAST_SEVEN",
   year: "",

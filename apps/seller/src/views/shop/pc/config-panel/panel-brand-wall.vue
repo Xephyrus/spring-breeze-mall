@@ -183,6 +183,7 @@ type LinkPickerFn = (
 ) => void;
 
 const openImagePicker = inject<ImagePickerFn | null>('openImagePicker', null);
+
 const openLinkPicker = inject<LinkPickerFn | null>('openLinkPicker', null);
 
 function handleSelectImage(item: PanelRow): void {

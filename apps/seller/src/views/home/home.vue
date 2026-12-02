@@ -224,6 +224,7 @@ import { getStore } from "@spring-breeze/shared";
 
 import { COOKIE_KEYS, STORAGE_KEYS } from "@/constants/storage-keys";
 import config from "@/config";
+
 const mainColor = config.mainColor;
 defineOptions({ name: "home" });
 
@@ -299,18 +300,29 @@ interface SalesRankRow {
 }
 
 const noticeFlage = ref(false);
+
 const homeData = ref<HomeOverview>({});
+
 const overviewToday = ref<HomeOverview>({});
+
 const overviewYesterday = ref<HomeOverview>({});
+
 const topGoodsData = ref<SalesRankRow[]>([]);
+
 const afterSaleNumData = ref<HomeOverview>({});
+
 const procurementStatusCount = ref<HomeOverview>({});
+
 const userData = ref<HomeUserData>({});
+
 const notices = ref<ArticleDetail[]>([]);
+
 const noticesDetail = ref<ArticleDetail>({
   title: "",
 });
+
 const IMLink = ref("");
+
 const load = ref(false);
 
 function navigateAfterSale(serviceStatus: string): void {
@@ -319,9 +331,11 @@ function navigateAfterSale(serviceStatus: string): void {
     : "return-money-order";
   navigateTo(routeKey, { serviceStatus });
 }
+
 function navigateToProcurementAudit(): void {
   navigateTo("procurement-purchase-order-list", { status: "SUBMITTED" });
 }
+
 function navigateTo(key: string, query?: Record<string, string | number>): void {
   const target = HOME_ROUTE_TARGETS[key] || { name: key };
   const routeQuery = query as Record<string, string | number> | undefined;
@@ -338,6 +352,7 @@ function navigateTo(key: string, query?: Record<string, string | number>): void 
   }
   Message.warning("暂无权限访问该页面");
 }
+
 function compareText(today?: number | string, yesterday?: number | string): string {
   const t = Number(today) || 0;
   const y = Number(yesterday) || 0;
@@ -349,6 +364,7 @@ function compareText(today?: number | string, yesterday?: number | string): stri
   if (t < y) return `↓ ${Math.abs(Number(rate))}%`;
   return "—";
 }
+
 function compareClass(today?: number | string, yesterday?: number | string): string {
   const t = Number(today) || 0;
   const y = Number(yesterday) || 0;
@@ -361,6 +377,7 @@ function scorePercent(score?: number | string): number {
   const n = Number(score) * 20;
   return Number.isFinite(n) ? Math.min(100, Math.max(0, n)) : 0;
 }
+
 async function init(): Promise<void> {
   const raw = Cookies.get(COOKIE_KEYS.userInfoSeller);
   userData.value = raw ? (JSON.parse(raw) as HomeUserData) : {};
@@ -371,6 +388,7 @@ async function init(): Promise<void> {
     notices.value = page?.records ?? [];
   }
 }
+
 async function clickLinkNotices(val: ArticleDetail & { id?: string | number }): Promise<void> {
   const res = await seeArticle(String(val.id ?? ""));
   if (res.success) {
@@ -378,6 +396,7 @@ async function clickLinkNotices(val: ArticleDetail & { id?: string | number }): 
     noticeFlage.value = true;
   }
 }
+
 async function im(): Promise<void> {
   const accessToken = getStore(STORAGE_KEYS.accessToken);
   load.value = true;
@@ -390,18 +409,21 @@ async function im(): Promise<void> {
     Message.error("请登录后再联系客服");
   }
 }
+
 async function getIMDetailMethods(): Promise<void> {
   const res = await getIMDetail();
   if (res.success) {
     IMLink.value = String(res.result ?? "");
   }
 }
+
 async function getHomeData(): Promise<void> {
   const res = await getSellerHomeData({});
   if (res.success) {
     homeData.value = (res.result ?? {}) as unknown as HomeOverview;
   }
 }
+
 async function loadOverview(): Promise<void> {
   const year = new Date().getFullYear();
   const [todayRes, yesterdayRes] = await Promise.all([
@@ -415,6 +437,7 @@ async function loadOverview(): Promise<void> {
     overviewYesterday.value = (yesterdayRes.result ?? {}) as unknown as HomeOverview;
   }
 }
+
 async function loadSalesRank(): Promise<void> {
   const year = new Date().getFullYear();
   const res = await goodsStatistics({
@@ -426,12 +449,14 @@ async function loadSalesRank(): Promise<void> {
     topGoodsData.value = (res.result as unknown as SalesRankRow[]).slice(0, 10);
   }
 }
+
 async function loadAfterSaleNum(): Promise<void> {
   const res = await getAfterSaleNumVO({});
   if (res.success) {
     afterSaleNumData.value = (res.result ?? {}) as unknown as HomeOverview;
   }
 }
+
 async function loadProcurementStatusCount() {
   const res = await getProcurementOrderStatusCount({});
   if (res.success) {

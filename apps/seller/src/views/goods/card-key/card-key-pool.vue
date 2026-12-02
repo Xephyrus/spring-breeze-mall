@@ -249,6 +249,7 @@ import { Message, Modal } from "@/utils/message";
 defineOptions({ name: "cardKeyPool" });
 
 const route = useRoute();
+
 const router = useRouter();
 
 /** 卡密行 */
@@ -308,39 +309,61 @@ interface FormInstanceLike {
 }
 
 const skuId = ref("");
+
 const goodsId = ref("");
+
 const goodsName = ref("");
+
 const skuOptions = ref<SkuOption[]>([]);
+
 const skuLoading = ref(false);
+
 const statusTab = ref<string | number>("ALL");
+
 const stats = ref<CardKeyStats | null>(null);
+
 const poolLocked = ref(false);
+
 const loading = ref(false);
+
 const exportLoading = ref(false);
+
 const templateLoading = ref(false);
+
 const data = ref<CardKeyRow[]>([]);
+
 const total = ref(0);
+
 const importRange = ref<string[]>([]);
+
 const searchForm = reactive({
   cardNo: "",
   pageNumber: 1,
   pageSize: 20,
 });
+
 const importModal = ref(false);
+
 const importResultVisible = ref(false);
+
 const importResult = ref<CardKeyImportResult>({});
+
 const addVisible = ref(false);
+
 const addLoading = ref(false);
+
 const addForm = ref({
   cardNo: "",
   cardSecret: "",
 });
+
 const addRules = {
   cardNo: [{ required: true, message: "卡号不能为空", trigger: "blur" }],
   cardSecret: [{ required: true, message: "卡密不能为空", trigger: "blur" }],
 };
 
 const searchFormRef = ref(null);
+
 const addFormRef = ref<FormInstanceLike | null>(null);
 
 const statusTabsWithCount = computed(() => {

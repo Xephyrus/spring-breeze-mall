@@ -103,6 +103,7 @@ import { Message } from "@/utils/message";
 defineOptions({ name: "address-manage" });
 
 const currentKey = ref("");
+
 const submitLoading = ref(false);
 
 /** 发货/退货地址表单 */
@@ -183,6 +184,7 @@ interface AddressPicked {
 }
 
 const formRef = ref<FormInstanceLike | null>(null);
+
 const mapRef = ref<MapPickerInstance | null>(null);
 
 /**

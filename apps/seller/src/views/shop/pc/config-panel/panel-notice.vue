@@ -196,6 +196,7 @@ type LinkPickerFn = (
 ) => void;
 
 const openImagePicker = inject<ImagePickerFn | null>('openImagePicker', null);
+
 const openLinkPicker = inject<LinkPickerFn | null>('openLinkPicker', null);
 
 if (!props.options.title) props.options.title = '公告快讯';

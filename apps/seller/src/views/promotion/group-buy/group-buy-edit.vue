@@ -144,6 +144,7 @@ import { Message } from "@/utils/message";
 import { unixToDate } from "@/utils/filters";
 
 const route = useRoute();
+
 const router = useRouter();
 
 /** 拼团商品行（提交时的 promotionGoodsList） */
@@ -191,6 +192,7 @@ interface LiliDialogInstance {
 }
 
 const id = ref(route.query.id);
+
 const form = ref<GroupBuyForm>({
   promotionName: "",
   promotionTitle: "",
@@ -201,6 +203,7 @@ const form = ref<GroupBuyForm>({
   endTime: "",
   rangeTime: [],
 });
+
 const formValidate = ref({
   promotionName: [{ required: true, message: "活动名称不能为空", trigger: "blur" }],
   requiredNum: [
@@ -221,7 +224,9 @@ const formValidate = ref({
   ],
   rangeTime: [{ required: true, message: "请选择活动时间", trigger: "change" }],
 });
+
 const submitLoading = ref(false);
+
 const options = ref({
   disabledDate(date?: Date): boolean {
     return Boolean(date) && (date?.valueOf() ?? 0) < Date.now() - 86400000;
@@ -229,7 +234,9 @@ const options = ref({
 });
 
 const formRef = ref<FormInstanceLike | null>(null);
+
 const liliDialogRef = ref<LiliDialogInstance | null>(null);
+
 const goodsData = ref<GroupBuyGoods[]>([]);
 
 onMounted(() => {
@@ -362,6 +369,7 @@ function handleSubmit(): void {
     }
   });
 }
+
 function getDetail(): void {
   const detailId = Array.isArray(id.value) ? id.value[0] : id.value;
   getGroupBuyDetail(String(detailId ?? "")).then((res) => {

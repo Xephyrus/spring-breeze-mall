@@ -198,12 +198,17 @@ const route = useRoute();
 
 // 全局属性（$user/$contextmenu）与全局 mixin 方法（initialize/loadUserSetting）经实例代理访问
 const instance = getCurrentInstance()!;
+
 const proxy = instance.proxy as ComponentPublicInstance;
 
 const appStore = useAppStore();
+
 const userStore = useUserStore();
+
 const talkStore = useTalkStore();
+
 const notifyStore = useNotifyStore();
+
 const dialogueStore = useDialogueStore();
 
 const activeIndex = ref(9999999); //默认样式索引
@@ -250,21 +255,29 @@ const {
 
 // 消息未读数计时器
 let interval: ReturnType<typeof setInterval> | null = null;
+
 const userTalkItem = ref<FormattedTalkItem[]>([]);
 
 // 原 vuex mapGetters(["topItems", "talkItems", "unreadNum", "talkNum"])
 const topItems = computed(() => talkStore.topItems);
+
 const talkItems = computed(() => talkStore.talkItems);
+
 const unreadNum = computed(() => talkStore.unreadNum);
+
 const talkNum = computed(() => talkStore.talkNum);
 
 // 原 vuex mapState
 // 注意：不能命名为 face——会与全局注册的 <face> 组件绑定冲突，
 // 模板里的 <face> 标签会被解析成这个 computed 的值（头像 base64 字符串）当作标签名渲染
 const userFace = computed(() => userStore.face);
+
 const name = computed(() => userStore.name);
+
 const talks = computed(() => talkStore.items);
+
 const indexName = computed(() => dialogueStore.indexName);
+
 const monitorFriendsStatus = computed(() => notifyStore.friendStatus);
 // 原模板中的 $store.state.defaultAvatar（根级 state）
 const defaultAvatar = computed(() => appStore.defaultAvatar);

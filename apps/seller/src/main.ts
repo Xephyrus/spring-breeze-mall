@@ -25,6 +25,7 @@ if (aMapSecurityJsCode) {
 }
 
 const PC_URL = BASE.PC_URL;
+
 const WAP_URL = BASE.WAP_URL;
 
 // 历史存储键（seller_expiration_time / sellersiteName / sellerlogoImg）先迁移到统一命名，

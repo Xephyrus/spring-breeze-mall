@@ -41,10 +41,15 @@ interface TreeInstance {
 }
 
 const treeRef = ref<TreeInstance | null>(null);
+
 const switched = ref(false);
+
 const spinShow = ref(false);
+
 const data = ref<RegionNode[]>([]);
+
 const selectedWay = ref<Array<{ name?: string; id?: string | number }>>([]);
+
 const treeProps = reactive({
   label: "title",
   children: "children",

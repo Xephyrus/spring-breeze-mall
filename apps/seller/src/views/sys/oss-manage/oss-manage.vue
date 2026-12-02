@@ -315,10 +315,12 @@ const props = defineProps({
     default: false,
   },
 });
+
 const emit = defineEmits(["callback", "selected"]);
 
 // 加载失败的图片 id 集合：裂图时用图标占位代替浏览器默认裂图样式
 const imgFailIds = ref(new Set());
+
 function onImgError(item: OssFileRow): void {
   imgFailIds.value.add(item.id);
 }
@@ -336,6 +338,7 @@ const groupFormValidate = ref<GroupForm>({
   parentId: "0",
   directoryName: "",
 });
+
 const groupRuleValidate = {
   directoryName: [
     {
@@ -345,6 +348,7 @@ const groupRuleValidate = {
     },
   ],
 };
+
 const enableGroup = ref(false); // 是否展示分组
 const selectImage = ref(false); //是否是选择
 /** 素材文件行 */
@@ -391,6 +395,7 @@ const pendingVideoUrl = ref(""); // 待播放视频地址
 const modalTitle = ref(""); // 添加或编辑标题
 const activeRoleTab = ref("STORE"); // 商家固定为 STORE，与素材 ownerId（storeId）一致
 const activeCategoryTab = ref("IMAGE");
+
 const searchForm = reactive<{
   name: string;
   fileKey: string;
@@ -415,6 +420,7 @@ const searchForm = reactive<{
   sort: "createTime", // 默认排序字段
   order: "desc", // 默认排序方式
 });
+
 const oldKey = ref(""); // 请求参数
 const form = ref<{ id?: string | number; name: string; fileKey: string }>({
   // 表单
@@ -422,12 +428,14 @@ const form = ref<{ id?: string | number; name: string; fileKey: string }>({
   name: "",
   fileKey: "",
 });
+
 const file = ref<OssFileRow>({}); // 文件数据
 // 表单验证规则
 const formValidate = {
   name: [{required: true, message: "不能为空", trigger: "blur"}],
   fileKey: [{required: true, message: "不能为空", trigger: "blur"}],
 };
+
 const submitLoading = ref(false); // 添加或编辑提交状态
 const selectList = ref<OssFileRow[]>([]); // 多选数据
 const selectCount = ref(0); // 多选计数
@@ -437,10 +445,15 @@ const pageSizeOpts = ref([5, 10, 20]); // 页码展示项
 const list = ref<OssFileRow[]>([]); // 列表
 //树结构
 const treeData = ref<OssGroupNode[]>([]);
+
 const treeDataDefault = ref<OssGroupNode[]>([]);
+
 const treeRenderKey = ref(0);
+
 const selectedGroupData = ref("");
+
 const insertOrUpdate = ref("insert");
+
 const groupLoading = ref(false);
 // 图片列表
 /** 已选素材的 "id,url" 键（与模板 includes 的判断口径一致） */
@@ -448,8 +461,11 @@ const selectedOss = ref<string[]>([]);
 
 // 模板 ref：up/form/formValidate 与顶层变量重名，改名避免互相覆盖
 const upRef = ref(null);
+
 const formRef = ref<FormInstanceLike | null>(null);
+
 const formValidateRef = ref<FormInstanceLike | null>(null);
+
 const dplayerRef = ref(null);
 
 watch(selectImage, (val) => {
@@ -500,10 +516,12 @@ const canShowGroups = computed(() => {
 const canUploadImages = computed(() => {
   return activeRoleTab.value === "STORE" && activeCategoryTab.value !== "FILE";
 });
+
 const uploadAccept = computed(() => {
   if (activeCategoryTab.value === "VIDEO") return "video/*";
   return "image/*";
 });
+
 const uploadButtonText = computed(() => {
   const textMap: Record<string, string> = {
     IMAGE: "上传图片",
@@ -511,6 +529,7 @@ const uploadButtonText = computed(() => {
   };
   return textMap[activeCategoryTab.value] || "上传图片";
 });
+
 const uploadData = computed<Record<string, string>>(() => {
   const data: Record<string, string> = {
     userEnums: activeRoleTab.value,
@@ -552,11 +571,13 @@ function beforeUpload(file: File): boolean {
   }
   return true;
 }
+
 function handleTreeNodeClick(data?: OssGroupNode): void {
   if (data) {
     handleCateChange([data]);
   }
 }
+
 function onTreeDropdownCommand(cmd: string, data: OssGroupNode | string): void {
   selectedGroupData.value = typeof data === "string" ? data : String(data?.id ?? "");
   if (cmd === "edit") {
@@ -565,6 +586,7 @@ function onTreeDropdownCommand(cmd: string, data: OssGroupNode | string): void {
     handleContextMenuDelete(data as OssGroupNode);
   }
 }
+
 function handleCategoryTabChange(name: string): void {
   activeCategoryTab.value = name;
   searchForm.fileCategory = name;
@@ -581,6 +603,7 @@ function handleCategoryTabChange(name: string): void {
   updateTreeDataByRole();
   getDataList();
 }
+
 function updateTreeDataByRole(): void {
   const rootTitleMap: Record<string, string> = {
     IMAGE: "全部图片",
@@ -603,6 +626,7 @@ function updateTreeDataByRole(): void {
   ];
   treeRenderKey.value += 1;
 }
+
 function filterTreeByRole(tree: OssGroupNode[] = [], role?: string): OssGroupNode[] {
   if (!tree?.length) return [];
   return tree
@@ -630,6 +654,7 @@ function selectOssChange(e: string[]): void {
     emit("selected", e);
   }
 }
+
 function handleCardClick(item: OssFileRow, event?: MouseEvent): void {
   if (!(props.isComponent && selectImage.value)) return;
   const target = event?.target as HTMLElement | null;
@@ -680,6 +705,7 @@ async function handleContextMenuDelete(val?: OssGroupNode | null): Promise<void>
       }
   }).catch(() => {});
 }
+
 async function submitAddGroup(): Promise<void> {
   const elForm = formValidateRef.value;
   if (!elForm) return;
@@ -709,6 +735,7 @@ async function submitAddGroup(): Promise<void> {
     }
   });
 }
+
 function handleClickAddGroup(): void {
   insertOrUpdate.value = "insert";
   groupFormValidate.value = {
@@ -777,6 +804,7 @@ function handleCateChange(data?: OssGroupNode[]): void {
     selectedOss.value = [];
   }
 }
+
 function handleSelectConfirm() {
   if (!selectedOss.value.length) {
     ElMessage.warning("请选择图片");
@@ -785,6 +813,7 @@ function handleSelectConfirm() {
   const last = selectedOss.value[selectedOss.value.length - 1];
   emit("callback", { url: last.split(",")[1] });
 }
+
 function handleSelectCancel() {
   selectedOss.value = [];
   emit("callback", { url: "" });
@@ -879,6 +908,7 @@ function getDataList(_type: string | null = null): void {
       loading.value = false;
     });
 }
+
 function isImageFile(row?: OssFileRow | null): boolean {
   return row?.fileCategory === "IMAGE" || Boolean(row?.fileType?.includes("image"));
 }
@@ -893,6 +923,7 @@ function isPdfFile(row?: OssFileRow | null): boolean {
     Boolean(row?.name?.toLowerCase().endsWith(".pdf"))
   );
 }
+
 function previewFile(item: OssFileRow): void {
   if (isVideoFile(item)) {
     showVideo(item);
@@ -902,6 +933,7 @@ function previewFile(item: OssFileRow): void {
     showFile(item);
   }
 }
+
 function prepareFileMeta(v: OssFileRow): void {
   file.value = v;
   file.value.msize = `${((Number(v.fileSize ?? 0) * 1.0) / (1024 * 1024)).toFixed(2)} MB`;

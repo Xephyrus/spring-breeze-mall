@@ -92,6 +92,7 @@ import { secrecyMobile } from '@/plugins/filters.js'
 defineOptions({ name: 'modifyPwd' });
 
 const route = useRoute();
+
 const router = useRouter();
 
 /** 短信验证表单 */
@@ -102,21 +103,26 @@ type VerifyForm = {
 
 // 1为修改    2为设置     3为提交校验的下一步
 const status = ref<string | number>("");
+
 const mobile = ref('');
+
 const showPwd = ref(false); // 显示密码
 const formData = reactive<VerifyForm>({ // 验证表单
   picture: '',
   msg: ''
 });
+
 const formDataUpdate = reactive<LoginForm & { newPassword?: string; againPassword?: string }>({ // 直接输入新密码表单
   newPassword: '',
   againPassword: ''
 });
+
 const formRegister = reactive<LoginForm & { againPassword?: string; newPassword?: string }>({ // 第三步 新密码表单
   password: '',
   againPassword: '',
   newPassword: ''
 });
+
 const ruleInLines = { // 验证规则
   picture: [
     {required: true, message: '请输入图片验证码', trigger: 'blur'}
@@ -125,6 +131,7 @@ const ruleInLines = { // 验证规则
     {required: true, message: '请输入短信验证码', trigger: 'blur'}
   ]
 };
+
 const ruleIn = { // 验证规则
   newPassword: [
     {required: true, message: '请输入新密码', trigger: 'blur'},
@@ -135,6 +142,7 @@ const ruleIn = { // 验证规则
     {type: 'string', min: 6, message: '密码不能少于6位'}
   ]
 };
+
 const ruleInline = { // 验证规则
   password: [
     {required: true, message: '请输入旧密码', trigger: 'blur'}
@@ -150,7 +158,9 @@ const ruleInline = { // 验证规则
 };
 
 const formDataRef = ref<FormInstance | null>(null);
+
 const formRegisterRef = ref<FormInstance | null>(null);
+
 const formDataUpdateRef = ref<FormInstance | null>(null);
 
 const displayMobile = computed(() => {

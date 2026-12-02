@@ -69,7 +69,9 @@ const props = defineProps({
 const emit = defineEmits(["confirm", "close"]);
 
 const language = ref("");
+
 const code = ref("");
+
 const options = ref([
   {
     value: "css",
@@ -164,6 +166,7 @@ const options = ref([
     label: "shell",
   },
 ]);
+
 const isFullScreen = ref(false);
 
 watch(

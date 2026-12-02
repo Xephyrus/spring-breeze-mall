@@ -91,8 +91,11 @@ import { Message } from "@/utils/message";
 defineOptions({ name: "appointmentWorkOrderList" });
 
 const route = useRoute();
+
 const searchFormRef = ref(null);
+
 const statusTab = ref<string | number>("ALL");
+
 const statusCounts = ref<Record<string, number>>({});
 
 const statusTabs = ref<Array<{ value: string; label: string }>>([

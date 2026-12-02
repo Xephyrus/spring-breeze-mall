@@ -34,11 +34,13 @@ import type { MemberMessage } from '@/types/vo/common';
 defineOptions({ name: 'msg-detail' });
 
 const route = useRoute();
+
 const router = useRouter();
 
 const CACHE_KEY = 'buyer-member-message';
 
 const detail = ref<MemberMessage>({});
+
 const loaded = ref(false);
 
 function loadDetail () {

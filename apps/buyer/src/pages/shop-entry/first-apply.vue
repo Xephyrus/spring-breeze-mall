@@ -211,6 +211,7 @@ import multipleMap from "@/components/map/multiple-map.vue";
 import storage from '@/plugins/storage';
 import { buyerUrl } from '@/plugins/request.js';
 import type { ShopEntryForm, VoRow } from '@/types/vo/common';
+
 const FIRST_APPLY_DRAFT_KEY = 'shopEntryFirstDraft';
 
 /** 地区选择器返回的单个地区节点（multiple-map 组件按层级给出） */
@@ -239,6 +240,7 @@ interface UploadResponse {
 }
 
 const emit = defineEmits(['change']);
+
 const props = defineProps({
   content: {
     default: () => ({}),
@@ -247,6 +249,7 @@ const props = defineProps({
 });
 
 const firstFormRef = ref<FormInstance | null>(null);
+
 const map = ref<{ open: () => void } | null>(null);
 
 const action = buyerUrl + '/buyer/common/upload/file'; // 上传地址
@@ -273,6 +276,7 @@ const form = ref<ShopEntryForm>({ // 表单数据
   legalPhoto: [],
   licencePhoto: []
 });
+
 const rules = { // 验证规则
   companyName: [{ required: true, message: '请填写公司名称' }],
   companyAddressIdPath: [{ required: true, message: '请选择公司所在地' }],
@@ -308,6 +312,7 @@ const rules = { // 验证规则
     { required: true, message: '请输入法人证件号' }
   ]
 };
+
 const uploadLoading1 = ref(false); // 上传loading
 const uploadLoading = ref(false); // 上传loading
 const contentInitialized = ref(false);
@@ -372,6 +377,7 @@ function beforeUpload1 (file: File) {
   }
   return validateUploadFile(file);
 }
+
 function validateUploadFile (file: File) {
   const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif'];
   const isAllowedType = allowedTypes.includes(file.type);
@@ -429,12 +435,14 @@ function handleRemove (index: number, listName: 'licencePhoto' | 'legalPhoto') {
   const list = form.value[listName];
   if (Array.isArray(list)) list.splice(index, 1);
 }
+
 function normalizeLicencePhoto (value: string | string[] | undefined) {
   if (Array.isArray(value)) {
     return value.length ? value[0] : '';
   }
   return value ? String(value).split(',').filter(Boolean)[0] || '' : '';
 }
+
 function initFormFromContent(content?: Record<string, unknown>) {
   if (!content || !Object.keys(content).length) return;
   form.value = JSON.parse(JSON.stringify(content));
@@ -446,6 +454,7 @@ function initFormFromContent(content?: Record<string, unknown>) {
     : [];
   contentInitialized.value = true;
 }
+
 function restoreDraft() {
   const draft = sessionStorage.getItem(FIRST_APPLY_DRAFT_KEY);
   if (!draft) return;
@@ -464,6 +473,7 @@ function restoreDraft() {
     sessionStorage.removeItem(FIRST_APPLY_DRAFT_KEY);
   }
 }
+
 function saveDraft() {
   sessionStorage.setItem(FIRST_APPLY_DRAFT_KEY, JSON.stringify(form.value));
 }

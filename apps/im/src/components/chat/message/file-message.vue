@@ -36,8 +36,11 @@ const props = defineProps({
 })
 
 const fileId = ref(0)
+
 const ext = ref('')
+
 const fileName = ref('')
+
 const fileSize = ref('')
 
 // 原 created 钩子

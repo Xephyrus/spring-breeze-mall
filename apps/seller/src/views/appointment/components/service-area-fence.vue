@@ -115,6 +115,7 @@ interface TMapSuggestion {
 
 /** TMap SDK 命名空间（按需 new，类型库未提供，这里只声明用到的构造器） */
 type TMapCtor = new (...args: unknown[]) => unknown;
+
 interface TMapSdk {
   Map: TMapCtor;
   MultiPolygon: TMapCtor;
@@ -137,11 +138,17 @@ const props = defineProps<{
 const emit = defineEmits(["update:modelValue"]);
 
 const keyword = ref("");
+
 const tips = ref<FenceTip[]>([]);
+
 const pointCount = ref(0);
+
 const areaCount = ref(0);
+
 const drawing = ref(false);
+
 const mode = ref("edit");
+
 const ready = ref(false);
 
 // 模板 ref（原 this.$refs.mapEl），与顶层变量无同名冲突，保持原名
@@ -157,13 +164,16 @@ let TMap: TMapSdk | null = null;
 let draftRing: FencePoint[] = [];
 let clickRing: FencePoint[] = [];
 let areas: FenceArea[] = [];
+
 let booting = false;
+
 let alive = true;
 let observer: ResizeObserver | null = null;
 let mapBox: HTMLElement | null = null;
 let onMapDblClick: ((event: MouseEvent) => void) | null = null;
 let onMapContextMenu: ((event: MouseEvent) => void) | null = null;
 let pendingRing: FencePoint[] | null = null;
+
 let committedJson = "";
 /** loadTMap 的加载中 Promise（原来挂在函数属性上） */
 let tmapPending: Promise<TMapSdk> | null = null;

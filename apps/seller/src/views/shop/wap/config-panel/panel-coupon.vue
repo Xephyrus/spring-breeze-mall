@@ -92,6 +92,7 @@ const DEFAULTS = {
   pageGap: 0,
   borderRadius: 0,
 };
+
 const DEFAULT_ITEM = { title: "优惠券", count: 5 };
 
 export default {

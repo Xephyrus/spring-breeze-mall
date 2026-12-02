@@ -18,6 +18,7 @@ import { asVo } from "@/types/vo/common";
 import type { ArticleRow } from "@/types/vo/common";
 
 const route = useRoute();
+
 const router = useRouter();
 
 const detail = ref<ArticleRow>({});

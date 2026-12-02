@@ -81,6 +81,7 @@ defineOptions({ name: "PanelRichText", hideDecorateTitle: true });
 const props = defineProps<{ res: WapFloor<RichTextOptions> }>();
 
 const defaults = DEFAULTS;
+
 const activeTab = ref<"content" | "style">("content");
 const tabs: Array<{ key: "content" | "style"; title: string }> = [
   { key: "content", title: "内容" },

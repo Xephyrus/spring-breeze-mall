@@ -74,13 +74,16 @@ import { getDraftGoodsListData, deleteDraftGoods } from "@/api/goods";
 import { Message, Modal } from "@/utils/message";
 
 import config from "@/config";
+
 const mainColor = config.mainColor;
 defineOptions({ name: "goods" });
 
 const route = useRoute();
+
 const router = useRouter();
 
 const searchFormRef = ref(null);
+
 const tableRef = ref(null);
 
 const { loading, data, total, searchForm, getDataList, handleSearch, resetSearch } = useTable(

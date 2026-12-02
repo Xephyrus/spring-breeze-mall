@@ -49,9 +49,11 @@ const props = defineProps({
     type: String,
   },
 });
+
 const emit = defineEmits(["change"]);
 
 const show = ref(false);
+
 const type = ref("LOGIN");
 
 /** 滑块组件内部渲染用的图片与尺寸（接口字段映射后的结构） */
@@ -75,10 +77,15 @@ const data = ref<SliderData>({
   sliderHeight: 60,
   randomY: 0,
 });
+
 const distance = ref(0);
+
 const flag = ref(false);
+
 const downX = ref(0);
+
 const bgColor = ref("#04ad11");
+
 const verifyText = ref("拖动滑块解锁");
 
 watch(
@@ -93,6 +100,7 @@ function mouseDown(e: MouseEvent): void {
   downX.value = e.clientX;
   flag.value = true;
 }
+
 function mouseMove(e: MouseEvent): void {
   if (flag.value) {
     const offset = e.clientX - downX.value;
@@ -105,6 +113,7 @@ function mouseMove(e: MouseEvent): void {
     }
   }
 }
+
 function mouseUp(): boolean | void {
   if (!flag.value) return false;
   flag.value = false;
@@ -133,6 +142,7 @@ function mouseUp(): boolean | void {
       init();
     });
 }
+
 function init() {
   flag.value = false;
   downX.value = 0;

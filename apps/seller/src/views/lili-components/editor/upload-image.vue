@@ -99,8 +99,11 @@ defineOptions({ name: "upload-image" });
 const emit = defineEmits(["callback"]);
 
 const show = ref(false);
+
 const uploadFileUrl = uploadFile;
+
 const accessToken = ref<{ accessToken?: unknown }>({});
+
 const showOssManager = ref(false);
 /** 图片项 */
 interface ImageItem {
@@ -109,12 +112,16 @@ interface ImageItem {
 }
 
 const images = ref<ImageItem[]>([]);
+
 const selectedImage = ref<unknown[]>([]);
+
 const viewImage = ref(false);
+
 const previewUrl = ref("");
 
 // 模板 ref：upload/ossManage 原名与顶层变量无冲突，但统一改名避免与后续变量互相覆盖
 const uploadRef = ref(null);
+
 const ossManageRef = ref<{ selectImage?: boolean } | null>(null);
 
 onMounted(() => {
@@ -126,21 +133,26 @@ onMounted(() => {
 function draggableItemKey(item?: ImageItem): string {
   return String(item?.url ?? item ?? "");
 }
+
 function handleClickUploadImage(): void {
   show.value = true;
 }
+
 function handleView(url: string): void {
   previewUrl.value = url;
   viewImage.value = true;
 }
+
 function callback(): void {
   const formatImages = images.value.map((item) => item.url);
   emit("callback", formatImages);
   show.value = false;
 }
+
 function handleRemoveGoodsPicture(__index: number): void {
   images.value.splice(__index, 1);
 }
+
 function handleBeforeUpload(file: File): boolean {
   const okType = ["image/jpeg", "image/png", "image/jpg"].includes(file.type);
   if (!okType) {
@@ -153,6 +165,7 @@ function handleBeforeUpload(file: File): boolean {
   }
   return true;
 }
+
 function handleSuccessGoodsPicture(res?: {
   result?: string;
   data?: { result?: string };
@@ -165,24 +178,30 @@ function handleSuccessGoodsPicture(res?: {
     Message.error(res?.message || "上传失败");
   }
 }
+
 function handleUploadError(err?: { message?: string } | string): void {
   const message = typeof err === "string" ? err : (err?.message ?? "");
   Message.error(message || "上传失败");
 }
+
 function confirmUrls(): void {
   applySelectedImages();
   showOssManager.value = false;
 }
+
 function cancelOssImport(): void {
   selectedImage.value = [];
   showOssManager.value = false;
 }
+
 function resetOssSelection(): void {
   selectedImage.value = [];
 }
+
 function handleOssSelected(list?: unknown[]): void {
   selectedImage.value = Array.isArray(list) ? list : [];
 }
+
 function parseOssSelectionUrl(item?: unknown): string {
   if (!item) {
     return "";
@@ -193,6 +212,7 @@ function parseOssSelectionUrl(item?: unknown): string {
   }
   return (item as ImageItem).url || "";
 }
+
 function applySelectedImages(): void {
   (selectedImage.value || []).forEach((item) => {
     const url = parseOssSelectionUrl(item);
@@ -201,6 +221,7 @@ function applySelectedImages(): void {
     }
   });
 }
+
 function importOSS(): void {
   selectedImage.value = [];
   showOssManager.value = true;

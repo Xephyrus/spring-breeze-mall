@@ -112,25 +112,34 @@ import {
 } from "@/constants/goods-type";
 
 const route = useRoute();
+
 const router = useRouter();
 
 const goodsMsg = ref<PointGoodsRow>({});
+
 const goodsSku = ref<GoodsSku>({});
+
 const isLoading = ref(false);
+
 const onceFlag = ref(true);
+
 const count = ref(1);
+
 const loading = ref(false);
+
 const itemIntroGoods = ref<HTMLElement | null>(null);
 
 const isECouponSku = computed(() => {
   return isECoupon(goodsSku.value.goodsType);
 });
+
 const displayStock = computed(() => {
   if (isECouponSku.value) {
     return getECouponStock(goodsSku.value);
   }
   return Number(goodsSku.value.quantity) || 0;
 });
+
 const quantityMax = computed(() => {
   if (isECouponSku.value) {
     return getECouponMaxBuyNum(goodsSku.value);
@@ -138,6 +147,7 @@ const quantityMax = computed(() => {
   const qty = Number(goodsSku.value.quantity) || 0;
   return qty > 0 ? qty : 1;
 });
+
 const isOutOfStock = computed(() => {
   return displayStock.value <= 0;
 });

@@ -152,8 +152,11 @@ let interval: ReturnType<typeof setInterval> | null = null; // 定时器
 const currIndex = ref(0); // 当前时间段的下标
 const currTime = ref("00:00:00"); // 当前显示的倒计时格式字符串
 const countdownHours = ref("00");
+
 const countdownMinutes = ref("00");
+
 const countdownSeconds = ref("00");
+
 const diffSeconds = ref(0); // 倒计时时间戳差值
 const nowHour = ref(new Date().getHours()); // 当前小时数
 

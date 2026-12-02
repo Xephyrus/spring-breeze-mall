@@ -12,11 +12,13 @@ import { onMounted, ref } from "vue";
 import { loadSiteSettings } from "@/composables/use-site-settings";
 
 import { STORAGE_KEYS } from "@/constants/storage-keys";
+
 const storeSideLogo = ref(logoLilishopUrl);
 
 function init() {
   getSite();
 }
+
 function applyFavicon(href?: string | null): void {
   if (!href || href === "undefined" || href === "null") return;
   const link =
@@ -27,6 +29,7 @@ function applyFavicon(href?: string | null): void {
   link.rel = "shortcut icon";
   document.getElementsByTagName("head")[0].appendChild(link);
 }
+
 function getSite() {
   loadSiteSettings()
     .then((data) => {

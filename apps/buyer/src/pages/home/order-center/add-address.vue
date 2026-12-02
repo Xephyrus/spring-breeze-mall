@@ -53,15 +53,18 @@ import {
 defineOptions({ name: "add-address" });
 
 const route = useRoute();
+
 const router = useRouter();
 
 const formRef = ref<FormInstance | null>(null);
+
 const mapRef = ref<InstanceType<typeof multipleMap> | null>(null);
 
 const formData = ref<AddressRow>({
   // 添加地址表单
   isDefault: false,
 });
+
 const ruleInline = {
   // 验证规则
   name: [{ required: true, message: "请输入姓名", trigger: "blur" }],
@@ -78,6 +81,7 @@ const ruleInline = {
     },
   ],
 };
+
 const loading = ref(false); // 加载状态
 
 /** 地区选择器返回的单个地区节点（multiple-map 组件按层级给出） */
@@ -135,6 +139,7 @@ function save() {
     }
   });
 }
+
 function getAddrById(id: Id) {
   // 获取地址详情
   getAddrDetail(id).then((res) => {
@@ -145,6 +150,7 @@ function getAddrById(id: Id) {
     }
   });
 }
+
 function getAddress(val: MapCallbackPayload) {
   // 获取地图选择信息
   if (val.type === "select") {

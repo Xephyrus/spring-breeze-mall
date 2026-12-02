@@ -45,7 +45,9 @@ const props = defineProps({
 const forwardRecordsRef = ref<{ open: (id: number) => void } | null>(null)
 
 const title = ref('')
+
 const records = ref<ForwardRecordItem[]>([])
+
 const num = ref(0)
 
 function catForwardRecords() {

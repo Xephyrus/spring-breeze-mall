@@ -69,6 +69,7 @@ defineOptions({ name: "PanelLine", hideDecorateTitle: true });
 const props = defineProps<{ res: WapFloor<LineOptions> }>();
 
 const defaults = DEFAULTS;
+
 const lineStyleOptions = [
         { label: "虚线", value: "dashed" },
         { label: "实线", value: "solid" },

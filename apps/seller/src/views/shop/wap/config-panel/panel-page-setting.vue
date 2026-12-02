@@ -106,6 +106,7 @@ interface PageSettingRes {
   titleColor: string;
   [key: string]: unknown;
 }
+
 const DEFAULTS = {
   name: "",
   title: "",

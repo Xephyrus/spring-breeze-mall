@@ -244,7 +244,9 @@ const props = defineProps({
 });
 
 const defaultThumb = 'https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_1.png';
+
 const showGoodsModal = ref(false);
+
 const tempSelectedGoods = ref<PanelRow[]>([]);
 
 // 注入来自 pc/index.vue 的全局选择器
@@ -278,7 +280,9 @@ type LinkPickerFn = (
 type GoodsPickerFn = (callback: (goods: Record<string, unknown>[]) => void, selected?: unknown) => void;
 
 const openImagePicker = inject<ImagePickerFn | null>('openImagePicker', null);
+
 const openLinkPicker = inject<LinkPickerFn | null>('openLinkPicker', null);
+
 const openGoodsPicker = inject<GoodsPickerFn | null>('openGoodsPicker', null);
 
 // 初始化缺省 options

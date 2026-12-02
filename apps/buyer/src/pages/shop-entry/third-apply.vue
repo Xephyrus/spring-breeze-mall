@@ -156,6 +156,7 @@ const props = defineProps({
 });
 
 const thirdFormRef = ref<FormInstance | null>(null);
+
 const map = ref<{ open: () => void } | null>(null);
 
 const loading = ref(false); // 加载状态
@@ -170,6 +171,7 @@ interface ThirdApplyForm extends ShopEntryForm {
   storeAddressDetail?: string;
   storeCenter?: string;
 }
+
 const form = ref<ThirdApplyForm>({ // 表单数据
   storeLogo: [],
   goodsManagementCategory: [],
@@ -180,6 +182,7 @@ const form = ref<ThirdApplyForm>({ // 表单数据
   storeAddressPath: "",
   storeCenter: "",
 });
+
 const rules = { // 验证规则
   goodsManagementCategory: [
     { required: true, message: '请选择店铺经营类目' }
@@ -191,6 +194,7 @@ const rules = { // 验证规则
   storeAddressIdPath: [{ required: true, message: '请选择店铺位置' }],
   storeAddressDetail: [{ required: true, message: '请输入店铺详细地址' }]
 };
+
 const categoryList = ref<CategoryNode[]>([]); // 分类数据
 
 function openMap() {
@@ -229,6 +233,7 @@ function beforeUpload (file: File) {
   }
   return validateUploadFile(file);
 }
+
 function validateUploadFile (file: File) {
   const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif'];
   const isAllowedType = allowedTypes.includes(file.type);
@@ -299,9 +304,11 @@ function getCategoryList () {
     }
   });
 }
+
 function normalizeCategoryId (id?: string | number) {
   return id == null ? '' : String(id);
 }
+
 function syncCategorySelection () {
   if (!Array.isArray(form.value.goodsManagementCategory)) {
     form.value.goodsManagementCategory = [];
@@ -311,6 +318,7 @@ function syncCategorySelection () {
     (id) => normalizeCategoryId(id)
   );
 }
+
 function createEmptyForm () {
   return {
     storeLogo: [],
@@ -323,6 +331,7 @@ function createEmptyForm () {
     storeCenter: "",
   };
 }
+
 function initFormFromContent (content?: Record<string, unknown>) {
   const src = content && Object.keys(content).length
     ? JSON.parse(JSON.stringify(content))
@@ -341,6 +350,7 @@ function initFormFromContent (content?: Record<string, unknown>) {
     if (form.value[key] == null) form.value[key] = "";
   });
 }
+
 function restoreDraft () {
   const draft = sessionStorage.getItem(THIRD_APPLY_DRAFT_KEY);
   if (!draft) return;
@@ -358,6 +368,7 @@ function restoreDraft () {
     sessionStorage.removeItem(THIRD_APPLY_DRAFT_KEY);
   }
 }
+
 function saveDraft () {
   sessionStorage.setItem(THIRD_APPLY_DRAFT_KEY, JSON.stringify(form.value));
 }

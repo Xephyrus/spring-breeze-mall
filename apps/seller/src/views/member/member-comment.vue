@@ -303,11 +303,17 @@ interface CommentQuery {
 }
 
 const detailInfo = ref<CommentDetail>({});
+
 const image = ref<string[]>([]);
+
 const replyStatus = ref(false);
+
 const modalVisible = ref(false);
+
 const loading = ref(true);
+
 const detailLoading = ref(false);
+
 const content = ref("");
 
 const defaultSearchForm = (): CommentQuery => ({
@@ -324,15 +330,20 @@ const defaultSearchForm = (): CommentQuery => ({
   status: "",
   grade: "",
 });
+
 const searchForm = ref<CommentQuery>(defaultSearchForm());
+
 const selectDate = ref<Date[] | null>(null);
+
 const gradeTabs = [
   { title: "全部评价", value: "" },
   { title: "好评", value: "GOOD" },
   { title: "中评", value: "MODERATE" },
   { title: "差评", value: "WORSE" },
 ];
+
 const currentGrade = ref<string | number>("");
+
 const form = reactive<{
   id: string | number;
   replyImage: string[];
@@ -342,15 +353,20 @@ const form = reactive<{
   replyImage: [],
   reply: "",
 });
+
 const formValidate = {
   reply: [{ required: true, message: "请输入回复内容", trigger: "blur" }],
 };
+
 const submitLoading = ref(false);
+
 const data = ref<CommentRow[]>([]);
+
 const total = ref(0);
 
 // searchFormRef/tableRef：模板 ref 改名避免与顶层变量互相覆盖
 const searchFormRef = ref(null);
+
 const tableRef = ref(null);
 // formRef：模板 ref 改名避免与顶层变量 form 互相覆盖
 interface FormInstanceLike {
@@ -366,24 +382,29 @@ onMounted(() => {
 function init(): void {
   getDataList();
 }
+
 function changePage(): void {
   getDataList();
 }
+
 function changePageSize(): void {
   searchForm.value.pageNumber = 1;
   getDataList();
 }
+
 function handleSearch(): void {
   searchForm.value.pageNumber = 1;
   searchForm.value.pageSize = 10;
   getDataList();
 }
+
 function handleReset(): void {
   searchForm.value = defaultSearchForm();
   selectDate.value = null;
   currentGrade.value = "";
   getDataList();
 }
+
 function onGradeTabClick(tab: { paneName?: string | number }): void {
   const grade = String(tab.paneName ?? "");
   currentGrade.value = grade;
@@ -391,6 +412,7 @@ function onGradeTabClick(tab: { paneName?: string | number }): void {
   searchForm.value.pageNumber = 1;
   getDataList();
 }
+
 function selectDateRange(v?: Date[] | null): void {
   if (v && v.length === 2) {
     searchForm.value.startTime = v[0];
@@ -400,6 +422,7 @@ function selectDateRange(v?: Date[] | null): void {
     searchForm.value.endTime = "";
   }
 }
+
 function avgScore(row?: CommentRow | null): number {
   const scores = [row?.deliveryScore, row?.serviceScore, row?.descriptionScore].filter(
     (score): score is number => typeof score === "number",
@@ -407,6 +430,7 @@ function avgScore(row?: CommentRow | null): number {
   if (!scores.length) return 0;
   return scores.reduce((sum, score) => sum + score, 0) / scores.length;
 }
+
 function getDataList(): void {
   loading.value = true;
   API_Member.getMemberReview(searchForm.value)
@@ -423,6 +447,7 @@ function getDataList(): void {
       loading.value = false;
     });
 }
+
 function handleSubmit(): void {
   const elForm = formRef.value;
   if (!elForm) return;
@@ -442,6 +467,7 @@ function handleSubmit(): void {
       });
   });
 }
+
 function detail(v: CommentRow): void {
   modalVisible.value = true;
   detailInfo.value = {};

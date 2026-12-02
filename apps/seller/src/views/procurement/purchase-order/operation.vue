@@ -191,10 +191,15 @@ const form = reactive<{ remark: string; stockReasonId: string }>({
   remark: "",
   stockReasonId: "",
 });
+
 const items = ref<PurchaseItemRow[]>([]);
+
 const orderDetail = ref<PurchaseOrderDetail>({});
+
 const reasonOptions = ref<StockReasonOption[]>([]);
+
 const submitLoading = ref(false);
+
 const readonly = ref(false);
 
 // liliDialogRef：模板 ref 改名避免与 import 的组件同名互相覆盖
@@ -204,9 +209,11 @@ const pageTitle = computed(() => {
   if (readonly.value) return "采购单详情";
   return route.query.id ? "编辑采购单" : "新建采购单";
 });
+
 const totalQuantity = computed(() =>
   items.value.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0)
 );
+
 const totalAmount = computed(() =>
   items.value.reduce((sum, item) => sum + calcSubtotal(item), 0)
 );
@@ -236,6 +243,7 @@ function loadReasons() {
     }
   });
 }
+
 function calcSubtotal(row: PurchaseItemRow): number {
   return (Number(row.unitPriceWithTax) || 0) * (Number(row.quantity) || 0);
 }
@@ -260,11 +268,13 @@ function onTaxRateBlur(row: PurchaseItemRow): void {
   }
   recalcRow(row);
 }
+
 function onDecimalBlur(row: PurchaseItemRow, field: string): void {
   const val = parseFloat(String(row[field] ?? ""));
   row[field] = Number.isNaN(val) || val < 0 ? 0 : Math.round(val * 100) / 100;
   recalcRow(row);
 }
+
 function loadDetail(id: string | number): void {
   getProcurementOrderDetail(id).then((res) => {
     if (res.success && res.result) {
@@ -276,6 +286,7 @@ function loadDetail(id: string | number): void {
     }
   });
 }
+
 function openSkuPicker(): void {
   const dialog = liliDialogRef.value;
   if (!dialog) return;
@@ -287,6 +298,7 @@ function openSkuPicker(): void {
   }));
   dialog.open("goods");
 }
+
 function onGoodsSelected(selected: PurchaseItemRow[]): void {
   const map = new Map<string | number | undefined, PurchaseItemRow>(
     items.value.map((item) => [item.skuId, item]),
@@ -305,9 +317,11 @@ function onGoodsSelected(selected: PurchaseItemRow[]): void {
     };
   });
 }
+
 function removeItem(index: number): void {
   items.value.splice(index, 1);
 }
+
 function validateItems(): boolean {
   if (!form.stockReasonId) {
     Message.warning("请选择出入库原因");
@@ -329,6 +343,7 @@ function validateItems(): boolean {
   }
   return true;
 }
+
 function handleSave(andSubmit?: boolean): void {
   if (!validateItems()) return;
   submitLoading.value = true;
@@ -364,6 +379,7 @@ function handleSave(andSubmit?: boolean): void {
       submitLoading.value = false;
     });
 }
+
 function handleAudit(pass: boolean): void {
   auditProcurementOrder(String(orderDetail.value.id ?? ""), { pass, remark: "" }).then((res) => {
     if (res.success) {
@@ -372,6 +388,7 @@ function handleAudit(pass: boolean): void {
     }
   });
 }
+
 function goBack() {
   customRouterPush({ name: "procurement-purchase-order-list" });
 }

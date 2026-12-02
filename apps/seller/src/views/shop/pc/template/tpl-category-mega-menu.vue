@@ -134,7 +134,9 @@ const defaultCategories = [
 ];
 
 const activeIndex = ref(-1);
+
 const activeCategory = ref<CategoryNode | null>(null);
+
 const panelVisible = ref(false);
 
 const isCustomSource = computed(() => {

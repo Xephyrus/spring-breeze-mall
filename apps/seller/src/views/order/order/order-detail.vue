@@ -1009,10 +1009,12 @@ import { WORK_ORDER_STATUS_LABEL, parseFormAnswerGroups } from "@/constants/appo
 import { Message } from "@/utils/message";
 
 import config from "@/config";
+
 const mainColor = config.mainColor;
 defineOptions({ name: "orderDetail" });
 
 const route = useRoute();
+
 const router = useRouter();
 
 /** 路由 query 统一成字符串 */
@@ -1036,36 +1038,57 @@ interface TableInstanceLike {
 }
 
 const modifyRemarkFormRef = ref<FormInstanceLike | null>(null);
+
 const addressFormRef = ref<FormInstanceLike | null>(null);
+
 const faceSheetFormRef = ref<FormInstanceLike | null>(null);
+
 const appointmentTakeFormRef = ref<FormInstanceLike | null>(null);
+
 const orderTakeFormRef = ref<FormInstanceLike | null>(null);
+
 const fulfillFormRef = ref<FormInstanceLike | null>(null);
+
 const fulfillTable = ref<TableInstanceLike | null>(null);
+
 const map = ref<MultipleMapInstance | null>(null);
 
 const typeList = ref<DiscountPriceItem[]>([]);
+
 const printHiddenFlag = ref(false);
+
 const loading = ref(false);
+
 const logisticsType = ref("KUAIDINIAO");
+
 const someJSONdata = ref("");
+
 const faceSheetForm = reactive({
   logisticsId: "",
 });
+
 const faceSheetFormValidate = {
   logisticsId: [{ required: true, message: "请选择物流公司" }],
 };
+
 const logisticsModal = ref(false);
+
 const faceSheetModal = ref(false);
+
 const logisticsInfo = ref<PackageTraces>({
   shipper: "",
 });
+
 const packageTraceList = ref<OrderPackage[]>([]);
+
 const sellerRemarkModal = ref(false);
+
 const addr = ref("");
+
 const regionId = ref("");
 
 const orderLogModal = ref(false);
+
 const checkedLogistics = ref<LogisticsOption[]>([]); //选中的物流公司集合
 const allowOperation = ref<Record<string, boolean>>({}); //订单可才做选项
 const sn = ref(""); //订单编号
@@ -1329,12 +1352,17 @@ const orderInfo = ref<OrderInfo>({
     priceDetailDTO: {},
   },
 });
+
 const modifyRemarkForm = reactive({
   sellerRemark: "",
 });
+
 const fulfillModal = ref(false);
+
 const fulfillSubmitting = ref(false);
+
 const autoOpenFulfill = ref(true);
+
 const fulfillForm = ref({
   fulfillmentMode: "WHOLE" as FulfillmentMode,
   logisticsNo: "",
@@ -1343,14 +1371,19 @@ const fulfillForm = ref({
   selectedOrderItemIds: [] as Array<string | number>,
   deliveryNumMap: {} as Record<string, number | undefined>,
 });
+
 const orderPackages = ref<OrderPackage[]>([]);
 
 const addressModal = ref(false);
+
 const printModal = ref(false);
+
 const orderTakeModal = ref(false);
+
 const orderTakeForm = reactive({
   qrCode: "",
 });
+
 const appointmentVerification = ref<AppointmentVerification>({
   codes: [],
   totalCount: 0,
@@ -1358,16 +1391,21 @@ const appointmentVerification = ref<AppointmentVerification>({
   workOrderStatus: "",
   workOrderVisible: false,
 });
+
 const enabledStaffList = ref<ServiceStaffOption[]>([]);
+
 const appointmentTakeForm = ref({
   staffId: "",
   code: "",
 });
+
 const appointmentVerifyLoading = ref(false);
+
 const appointmentTakeValidate = {
   staffId: [{ required: true, message: "请选择服务人员", trigger: "change" }],
   code: [{ required: true, message: "核销码不能为空", trigger: "blur" }],
 };
+
 const orderTakeValidate = {
   qrCode: [{ required: true, message: "订单核销码不能为空", trigger: "blur" }],
 };
@@ -1379,10 +1417,12 @@ const addressForm = reactive({
   consigneeAddressPath: "",
   consigneeAddressIdPath: "",
 });
+
 const fulfillRules = {
   logisticsNo: [{ required: true, message: "发货单号不能为空", trigger: "change" }],
   logisticsId: [{ required: true, message: "请选择物流公司", trigger: "change" }],
 };
+
 const addressRule = {
   consigneeName: [
     { required: true, message: "收货人姓名不能为空", trigger: "blur" },
@@ -1407,15 +1447,18 @@ const isECouponOrder = computed(() => {
   const t = orderInfo.value?.order?.orderType;
   return t === "E_COUPON" || route.query.orderType === "E_COUPON";
 });
+
 const isVirtualOrder = computed(() => {
   const t = orderInfo.value?.order?.orderType;
   return t === "VIRTUAL" || route.query.orderType === "VIRTUAL";
 });
+
 const isAppointmentOrder = computed(() => {
   const t = orderInfo.value?.order?.orderType;
   // 详情未回时用路由 query 兜底
   return t === "APPOINTMENT" || route.query.orderType === "APPOINTMENT";
 });
+
 const isNonPhysicalOrder = computed(() => {
   return isVirtualOrder.value || isECouponOrder.value || isAppointmentOrder.value;
 });
@@ -1430,10 +1473,12 @@ const showInvoice = computed(() => {
   if (order.needReceipt === true) return true;
   return showDelivery.value;
 });
+
 const appointmentWorkOrderStatusText = computed(() => {
   const status = appointmentVerification.value.workOrderStatus;
   return (status && WORK_ORDER_STATUS_LABEL[status]) || status || "—";
 });
+
 const appointmentSlotText = computed(() => {
   const v = appointmentVerification.value || {};
   if (!v.slotDate) return "";
@@ -1441,27 +1486,33 @@ const appointmentSlotText = computed(() => {
   const slot = v.slotStartTime && v.slotEndTime ? `${v.slotStartTime}-${v.slotEndTime}` : "";
   return [date, slot].filter(Boolean).join(" ");
 });
+
 const appointmentFormGroups = computed(() => {
   return parseFormAnswerGroups(appointmentVerification.value?.formAnswerJson);
 });
+
 const hasCardKeySection = computed(() => {
   return orderHasCardKeySection({
     orderItems: data.value,
     isECouponOrder: isECouponOrder.value,
   });
 });
+
 const cardKeyFulfillLines = computed(() => {
   return collectCardKeyFulfillLines(data.value);
 });
+
 const canShip = computed(() => {
   return canShowShipButton(allowOperation.value, orderInfo.value?.order);
 });
+
 const showFulfillModeSelector = computed(() => {
   return canShowFulfillModeSelector(
     orderInfo.value?.order?.orderStatus,
     allowOperation.value || {}
   );
 });
+
 const deliverableOrderItems = computed(() => {
   return filterDeliverableOrderItems(
     data.value || [],
@@ -1469,6 +1520,7 @@ const deliverableOrderItems = computed(() => {
     getRemainingDeliveryNum
   );
 });
+
 const canOrderTake = computed(() => {
   if (isAppointmentOrder.value) {
     const order = orderInfo.value?.order;
@@ -1509,6 +1561,7 @@ onBeforeRouteLeave((to, _from, next) => {
 function lineCardKeyRows(line: CardKeyFulfillLine): Array<Record<string, unknown>> {
   return line.cardKeys || [];
 }
+
 function copyText(text?: unknown, label = "内容"): void {
   if (!text) return;
   if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -1537,6 +1590,7 @@ function fallbackCopyText(text: string, label = "内容"): void {
 function copySn() {
   copyText(orderInfo.value?.order?.sn, "订单号");
 }
+
 function copyCardKey(row: Record<string, unknown>): void {
   const text = `卡号：${row.cardNo || ""}\n卡密：${row.cardSecret || ""}`;
   if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -1560,6 +1614,7 @@ function isGiftItem(row: Record<string, unknown>): boolean {
     .split(",")
     .includes("GIFT");
 }
+
 function getPromotionText(row: Record<string, unknown>): string {
   let resultText = "";
   if (row && row.promotionType) {
@@ -1581,11 +1636,13 @@ function getOrderItemId(item: Record<string, unknown>): string | number | undefi
   if (id == null || id === "") return undefined;
   return typeof id === "string" || typeof id === "number" ? id : String(id);
 }
+
 function getLogisticsId(item: LogisticsOption): string | number {
   const id = item?.logisticsId ?? item?.id;
   if (id == null || id === "") return "";
   return typeof id === "string" || typeof id === "number" ? id : String(id);
 }
+
 function getLogisticsName(item: LogisticsOption): string {
   const name =
     item?.logisticsName ?? item?.name ?? item?.logisticsCompany ?? item?.logisticsId ?? item?.id;
@@ -1601,6 +1658,7 @@ function parseOrderItemSpecs(specs?: unknown): Record<string, unknown> {
     return {};
   }
 }
+
 function getShippedPackageNum(item: OrderItemLine): number {
   if (item != null && item.deliverNumber != null) {
     const direct = Number(item.deliverNumber);
@@ -1618,6 +1676,7 @@ function getShippedPackageNum(item: OrderItemLine): number {
   });
   return total;
 }
+
 function isPackageItemMatch(orderItem: Record<string, unknown>, pkgItem: OrderPackageItem): boolean {
   const orderKeys = [
     getOrderItemId(orderItem),
@@ -1638,6 +1697,7 @@ function isPackageItemMatch(orderItem: Record<string, unknown>, pkgItem: OrderPa
     .map(String);
   return pkgKeys.some((key) => orderKeys.includes(key));
 }
+
 function getPackageItemThumb(item: OrderPackageItem): string {
   if (item && item.thumbnail) {
     return item.thumbnail;
@@ -1645,6 +1705,7 @@ function getPackageItemThumb(item: OrderPackageItem): string {
   const match = (data.value || []).find((row) => isPackageItemMatch(row, item));
   return match?.image || match?.goodsImage || "";
 }
+
 function getPackageItemSpecsText(item: OrderPackageItem): string {
   const match = (data.value || []).find((row) => isPackageItemMatch(row, item));
   if (!match || !match.specs) return "";
@@ -1659,9 +1720,11 @@ function getPackageItemSpecsText(item: OrderPackageItem): string {
     return "";
   }
 }
+
 function getFulfillmentTagType(mode?: string): "primary" | "success" | "warning" | "info" | "danger" {
   return resolveFulfillmentTagType(mode);
 }
+
 function hasPackageTraces(pkg: OrderPackage): boolean {
   const traces = pkg?.traces?.traces;
   return Array.isArray(traces) && traces.length > 0;
@@ -1671,9 +1734,11 @@ function getLatestTrace(pkg: OrderPackage): LogisticsTrace | null {
   if (!hasPackageTraces(pkg)) return null;
   return pkg.traces?.traces?.[0] ?? null;
 }
+
 function getRemainingDeliveryNum(item: Record<string, unknown>): number {
   return resolveRemainingDeliveryNum(item, getShippedPackageNum(item));
 }
+
 function initFulfillNumMap() {
   const deliveryMap: Record<string, number> = {};
   deliverableOrderItems.value.forEach((item) => {
@@ -1684,6 +1749,7 @@ function initFulfillNumMap() {
   });
   fulfillForm.value.deliveryNumMap = deliveryMap;
 }
+
 function refreshFulfillAfterSubmit() {
   fulfillModal.value = false;
   loading.value = true;
@@ -1711,6 +1777,7 @@ function refreshFulfillAfterSubmit() {
     });
   });
 }
+
 function handleFulfillNumChange(row: OrderItemLine, value?: number | string): void {
   const id = getOrderItemId(row);
   if (!id) return;
@@ -1723,9 +1790,11 @@ function handleFulfillNumChange(row: OrderItemLine, value?: number | string): vo
     });
   }
 }
+
 function isPartDeliveryRowSelectable(row: OrderItemLine): boolean {
   return getRemainingDeliveryNum(row) > 0;
 }
+
 function handleFulfillSelectionChange(selection: OrderItemLine[]): void {
   const selectedIds: Array<string | number> = [];
   selection.forEach((item) => {
@@ -1738,6 +1807,7 @@ function handleFulfillSelectionChange(selection: OrderItemLine[]): void {
   });
   fulfillForm.value.selectedOrderItemIds = selectedIds;
 }
+
 function resetFulfillForm(clearMode = true) {
   const mode = clearMode
     ? resolveDefaultFulfillmentMode(
@@ -1758,6 +1828,7 @@ function resetFulfillForm(clearMode = true) {
     fulfillTable.value?.clearSelection?.();
   });
 }
+
 function openFulfill(presetMode?: string): void {
   resetFulfillForm(true);
   if (presetMode === "SPLIT" || route.query.fulfillMode === "SPLIT") {
@@ -1773,9 +1844,11 @@ function openFulfill(presetMode?: string): void {
   getCheckedLogistics();
   getOrderPackages();
 }
+
 function buildFulfillPayload() {
   return buildFulfillPayloadFromForm(fulfillForm.value);
 }
+
 function submitFulfill() {
   const mode = fulfillForm.value.fulfillmentMode;
   const payload = buildFulfillPayload();
@@ -1793,6 +1866,7 @@ function submitFulfill() {
     doSubmitFulfill(payload);
   }
 }
+
 function doSubmitFulfill(payload: Record<string, unknown>): void {
   fulfillSubmitting.value = true;
   API_Order.orderFulfill(sn.value, payload)
@@ -1808,6 +1882,7 @@ function doSubmitFulfill(payload: Record<string, unknown>): void {
       fulfillSubmitting.value = false;
     });
 }
+
 function getCheckedLogistics() {
   API_Order.getLogisticsChecked<LogisticsOption>().then((res) => {
     if (res.success) {
@@ -1815,6 +1890,7 @@ function getCheckedLogistics() {
     }
   });
 }
+
 function getOrderPackages() {
   return API_Order.getPackage<OrderPackage>(sn.value).then((res) => {
     if (res.success) {
@@ -1853,10 +1929,12 @@ function getDataDetail () {
     }
   });
 }
+
 function modifyRemark () {
   modifyRemarkForm.sellerRemark = orderInfo.value.order.sellerRemark || "";
   sellerRemarkModal.value = true;
 }
+
 function modifyRemarkSubmit () {
   modifyRemarkFormRef.value?.validate((valid: boolean) => {
     if (valid) {
@@ -1870,6 +1948,7 @@ function modifyRemarkSubmit () {
     }
   });
 }
+
 function checkLogistics () {
   logisticsModal.value = true;
   if (orderPackages.value.length > 0) {
@@ -1878,6 +1957,7 @@ function checkLogistics () {
     logistics();
   }
 }
+
 function logisticsList () {
   API_Order.getPackage<OrderPackage>(sn.value).then((res) => {
     if (res.success && res.result != null) {
@@ -1885,6 +1965,7 @@ function logisticsList () {
     }
   });
 }
+
 function logistics () {
   API_Order.getTraces<PackageTraces>(sn.value).then((res) => {
     if (res.success && res.result != null) {
@@ -1892,6 +1973,7 @@ function logistics () {
     }
   });
 }
+
 function toPrint () {
   API_Logistics.getCheckedOn<LogisticsOption>().then((res) => {
     if (res.success && res.result) {
@@ -1900,6 +1982,7 @@ function toPrint () {
     }
   });
 }
+
 function sfPrint () {
   API_Order.getOrderFaceSheet(sn.value, faceSheetForm).then((res) => {
     if (res.success && res.result?.url) {
@@ -1929,6 +2012,7 @@ function sfPrint () {
     }
   });
 }
+
 function toPrints(printWindow: Window | null): void {
   faceSheetModal.value = false;
   if (!someJSONdata.value) {
@@ -1947,6 +2031,7 @@ function toPrints(printWindow: Window | null): void {
   getDataDetail();
   getOrderPackages();
 }
+
 function submitFaceSheet () {
   faceSheetFormRef.value?.validate((valid: boolean) => {
     if (valid) {
@@ -1967,6 +2052,7 @@ function submitFaceSheet () {
     }
   });
 }
+
 function getLogisticsSetting () {
   API_Logistics.getLogisticsSetting().then((res) => {
     if (res.success) {
@@ -1993,6 +2079,7 @@ function getContentPrice () {
   });
   typeList.value = merged;
 }
+
 function selectedRegion(val: RegionSelectPayload): void {
   if (val?.type === "select") {
     const list = Array.isArray(val.data) ? val.data : [];
@@ -2021,6 +2108,7 @@ function orderLog () {
 function handelCancel () {
   orderLogModal.value = false;
 }
+
 function loadAppointmentVerification() {
   getAppointmentVerificationByOrderSn<AppointmentVerification>(sn.value)
     .then((res) => {
@@ -2030,6 +2118,7 @@ function loadAppointmentVerification() {
     })
     .catch(() => {});
 }
+
 function loadEnabledStaff() {
   getEnabledServiceStaff<ServiceStaffOption>()
     .then((res) => {
@@ -2039,6 +2128,7 @@ function loadEnabledStaff() {
     })
     .catch(() => {});
 }
+
 function orderTake() {
   if (isAppointmentOrder.value) {
     appointmentTakeForm.value = { staffId: "", code: "" };
@@ -2056,6 +2146,7 @@ function orderTake() {
     orderTakeFormRef.value?.clearValidate?.();
   });
 }
+
 function appointmentVerifySubmit() {
   appointmentTakeFormRef.value?.validate((valid: boolean) => {
     if (!valid) return;
@@ -2088,6 +2179,7 @@ function appointmentVerifySubmit() {
       });
   });
 }
+
 function orderTakeSubmit() {
   orderTakeFormRef.value?.validate((valid: boolean) => {
     if (!valid) return;
@@ -2104,12 +2196,15 @@ function orderTakeSubmit() {
 function printOrder () {
   printModal.value = true;
 }
+
 function printHiddenInfo () {
   printHiddenFlag.value = !printHiddenFlag.value;
 }
+
 function printCancel () {
   // printHiddenFlag.value = false;
 }
+
 function handlePrintInvoice() {
   printElement("printInfo", "发货单");
 }

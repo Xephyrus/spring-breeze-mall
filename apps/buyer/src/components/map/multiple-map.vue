@@ -39,13 +39,16 @@ import type { RegionNode, VoRow } from "@/types/vo/common";
 const emit = defineEmits(['callback'])
 
 const enableMap = ref(false)
+
 const mapDefault = ref<string | number | boolean | undefined>("select")
+
 const data = reactive<Record<string, RegionNode[]>>({
   province: [], //省
   city: [], //市
   area: [], //区
   street: [], //街道
 })
+
 const chiosend = ref<VoRow[]>([])
 
 onMounted(() => {

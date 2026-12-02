@@ -143,7 +143,9 @@ interface SeckillQuery {
 type TagType = "info" | "success" | "danger" | "warning" | "primary";
 
 const selectDate = ref<Date[]>([]);
+
 const loading = ref(true);
+
 const searchForm = reactive<SeckillQuery>({
   pageNumber: 1,
   pageSize: 20,
@@ -152,7 +154,9 @@ const searchForm = reactive<SeckillQuery>({
   promotionName: "",
   promotionStatus: "",
 });
+
 const data = ref<SeckillRow[]>([]);
+
 const total = ref(0);
 
 // searchFormRef：模板 ref 改名避免与顶层变量互相覆盖

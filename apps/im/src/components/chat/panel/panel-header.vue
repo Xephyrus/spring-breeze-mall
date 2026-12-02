@@ -82,8 +82,11 @@ const params = reactive<HeaderParams>({
   nickname: '',
   isRobot: 0,
 })
+
 const isOnline = ref(false)
+
 const isKeyboard = ref(false)
+
 const groupNum = ref(0)
 
 // created 钩子

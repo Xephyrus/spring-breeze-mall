@@ -48,14 +48,17 @@ import type { Chart } from "@antv/g2";
 import type { ChartPoint, ReportQuery, TrafficRow } from "@/types/report";
 
 const uvs = ref(0);
+
 const pvs = ref(0);
 // G2 图表实例（首次拿到数据后才创建）
 const orderChart = ref<Chart | null>(null);
+
 const params = ref({
   searchType: "LAST_SEVEN",
   year: "",
   month: "",
 });
+
 const data = ref<TrafficRow[]>([]);
 
 watch(

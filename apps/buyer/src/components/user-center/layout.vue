@@ -59,6 +59,7 @@ const props = defineProps({
 const emit = defineEmits(["tab-change", "more"]);
 
 const router = useRouter();
+
 const slots = useSlots();
 
 const showToolbar = computed(() => {

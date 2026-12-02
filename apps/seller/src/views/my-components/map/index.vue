@@ -75,12 +75,19 @@ interface AutoCompleteInstance {
 }
 
 const mapSearch = ref("");
+
 const map = ref<AMapMapInstance | null>(null);
+
 const autoComplete = ref<AutoCompleteInstance | null>(null);
+
 const geocoder = ref<unknown>(null);
+
 const positionPicker = ref<PositionPickerInstance | null>(null);
+
 const tips = ref<MapTip[]>([]);
+
 const addrContent = ref<AddressContent>({});
+
 const loading = ref(false);
 
 watch(mapSearch, (val) => {
@@ -107,6 +114,7 @@ function ok(): void {
     Message.error("未获取到坐标信息！请查看高德API配置是否正确");
   }
 }
+
 function init(): void {
   AMapLoader.load({
     key: config.aMapKey,
@@ -155,6 +163,7 @@ function init(): void {
     })
     .catch(() => {});
 }
+
 function searchOfMap(val: string): void {
   autoComplete.value?.search(val, (status, result) => {
     if (status === "complete" && result.info === "OK") {

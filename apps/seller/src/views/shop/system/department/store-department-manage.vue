@@ -102,16 +102,26 @@ import { Message, Modal } from "@/utils/message";
 defineOptions({ name: "store-department-manage" });
 
 const formRef = ref<FormInstanceLike | null>(null);
+
 const loading = ref(true);
+
 const modalVisible = ref(false);
+
 const modalType = ref(0); // 0 添加 1 编辑
 const modalTitle = ref("");
+
 const submitLoading = ref(false);
+
 const roleLoading = ref(false);
+
 const data = ref<DepartmentNode[]>([]);
+
 const roles = ref<RoleRow[]>([]);
+
 const selectedRole = ref<Array<string | number>>([]);
+
 const selectedRows = ref<DepartmentNode[]>([]);
+
 const form = ref<{
   id: string | number;
   parentId: string | number;

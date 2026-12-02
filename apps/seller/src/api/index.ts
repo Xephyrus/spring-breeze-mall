@@ -357,6 +357,7 @@ export const saveRoleMenu = (id: string | number, params: Query) => {
 export const getAllRoleList = (params: Query) => {
   return getRequest<unknown>("/role", params);
 };
+
 export const checkClerk = (mobile: Query) => {
   return postRequest<null>(`/clerk/${mobile}/check`);
 };

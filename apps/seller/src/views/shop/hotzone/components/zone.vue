@@ -145,20 +145,30 @@ const props = defineProps<{
   index: number;
   setting: ZoneSetting;
 }>();
+
 const emit = defineEmits<{
   changeInfo: [payload: { info: unknown; index: number; zoneInfo: ZoneForm }];
   delItem: [index: number];
 }>();
 
 const zoneTop = ref("");
+
 const zoneLeft = ref("");
+
 const zoneWidth = ref("");
+
 const zoneHeight = ref("");
+
 const hideZone = ref(false);
+
 const tooSmall = ref(false);
+
 const showModal = ref(false);
+
 const picModelFlag = ref(false);
+
 const currentIndex = ref(0);
+
 const zoneForm = reactive<ZoneForm>({
   img: "",
   link: "",
@@ -169,6 +179,7 @@ const selectedNav = ref<Record<string, unknown> | null>(null);
 
 // ossManageRef：模板 ref 与组件 import 同名，改名避免互相覆盖
 const liliDialog = ref<LiliDialogInstance | null>(null);
+
 const ossManageRef = ref<unknown>(null);
 
 onMounted(() => {
@@ -184,6 +195,7 @@ function setZoneInfo(val: ZoneSetting): void {
   zoneForm.link = val.link ?? "";
   settingZone(val);
 }
+
 function changeInfo(info: unknown = {}): void {
   const { index } = props;
 
@@ -193,6 +205,7 @@ function changeInfo(info: unknown = {}): void {
     zoneInfo: zoneForm,
   });
 }
+
 function showModalFn(index: number): void {
   showModal.value = true;
   currentIndex.value = index;
@@ -216,6 +229,7 @@ function selectedLink(val: Record<string, unknown>): void {
   changeInfo(zoneForm);
   showModal.value = false;
 }
+
 function settingZone(val: Record<string, unknown>): void {
   zoneForm.type = String(val.___type ?? val.type ?? "");
   zoneForm.title = val.title == null ? undefined : String(val.title);
@@ -247,12 +261,15 @@ function settingZone(val: Record<string, unknown>): void {
       break;
   }
 }
+
 function cancelZone(): void {
   showModal.value = false;
 }
+
 function delItem(index: number): void {
   emit("delItem", index);
 }
+
 function getZoneStyle(val?: number): string {
   return `${(val || 0) * 100}%`;
 }

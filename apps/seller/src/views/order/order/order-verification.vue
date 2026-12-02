@@ -121,8 +121,11 @@ import { Message } from "@/utils/message";
 defineOptions({ name: "order-verification" });
 
 const activeTab = ref<string | number>("verify");
+
 const code = ref("");
+
 const lookingUp = ref(false);
+
 const submitting = ref(false);
 /** 核销码预览里的商品行 */
 interface VerifiedGoods {
@@ -151,17 +154,25 @@ interface VerificationRecord {
 }
 
 const confirmVisible = ref(false);
+
 const preview = ref<VerificationPreview>({
   code: "",
   orderSn: "",
   goods: [],
 });
+
 const loading = ref(false);
+
 const records = ref<VerificationRecord[]>([]);
+
 const total = ref(0);
+
 const pageNumber = ref(1);
+
 const pageSize = ref(20);
+
 const verifiedRange = ref<string[] | null>(null);
+
 const recordQuery = reactive({
   goodsName: "",
   verifierName: "",
@@ -182,6 +193,7 @@ function specText(specs?: string | Record<string, unknown> | null): string {
     return "";
   }
 }
+
 function confirmVerify(): void {
   const inputCode = (code.value || "").trim();
   if (!inputCode) {
@@ -210,6 +222,7 @@ function confirmVerify(): void {
       lookingUp.value = false;
     });
 }
+
 function submitVerify(): void {
   const submitCode = (preview.value.code || "").trim();
   if (!submitCode) {
@@ -233,19 +246,23 @@ function submitVerify(): void {
       submitting.value = false;
     });
 }
+
 function onTabChange(name: string | number): void {
   if (name === "records") {
     loadRecords();
   }
 }
+
 function onSizeChange(): void {
   pageNumber.value = 1;
   loadRecords();
 }
+
 function searchRecords(): void {
   pageNumber.value = 1;
   loadRecords();
 }
+
 function loadRecords(): void {
   loading.value = true;
   const range = verifiedRange.value;

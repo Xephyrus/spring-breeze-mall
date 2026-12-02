@@ -60,12 +60,19 @@ function formatMonth(date: Date): string {
 }
 
 const loading = ref(false);
+
 const currentMonth = ref(formatMonth(new Date()));
+
 const monthDays = ref<CalendarDay[]>([]);
+
 const dayVisible = ref(false);
+
 const dayLoading = ref(false);
+
 const activeDate = ref("");
+
 const dayStatus = ref("ALL");
+
 const dayRows = ref<CalendarDayRow[]>([]);
 
 const monthLabel = computed(() => currentMonth.value);
@@ -78,12 +85,14 @@ function goToday(): void {
   currentMonth.value = formatMonth(new Date());
   loadMonth();
 }
+
 function changeMonth(delta: number): void {
   const [y, m] = currentMonth.value.split("-").map(Number);
   const date = new Date(y, m - 1 + delta, 1);
   currentMonth.value = formatMonth(date);
   loadMonth();
 }
+
 function loadMonth(): void {
   loading.value = true;
   getServiceCalendarMonth({ month: currentMonth.value })
@@ -102,12 +111,14 @@ function loadMonth(): void {
       loading.value = false;
     });
 }
+
 function openDay(date: string): void {
   activeDate.value = date;
   dayStatus.value = "ALL";
   dayVisible.value = true;
   loadDay();
 }
+
 function loadDay(): void {
   if (!activeDate.value) return;
   dayLoading.value = true;

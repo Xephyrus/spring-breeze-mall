@@ -102,6 +102,7 @@ const props = defineProps({
 })
 
 const router = useRouter()
+
 const appStore = useAppStore()
 
 const loading = ref(false) // 控制spin显隐
@@ -185,10 +186,12 @@ function delGoods (id?: Id) {
     }
   });
 }
+
 function filterOrderStatus (status?: string) { // 获取订单状态中文
   const matched = orderStatusList.value.find(e => e.status === status);
   return matched?.name ?? ''
 }
+
 function receive (item: CouponRow) { // 领取优惠券
   if (item.id == null) return; // 缺 couponId 的券无法领取
   // receiveCoupon 的形参在 api 层被声明成 Query，实际拼进 URL 的是一个 couponId
@@ -218,6 +221,7 @@ function receive (item: CouponRow) { // 领取优惠券
     }
   })
 }
+
 function useScope (type?: string, storeName?: string) { // 判断优惠券使用范围
   let shop = '平台';
   let goods = '全部商品'
@@ -236,6 +240,7 @@ function useScope (type?: string, storeName?: string) { // 判断优惠券使用
   }
   return `${shop}${goods}可用`
 }
+
 function addToCart (id?: Id) { // 添加商品到购物车
   if (id == null) return; // 缺 skuId 的脏数据不下发加购
   const params = {
@@ -252,6 +257,7 @@ function addToCart (id?: Id) { // 添加商品到购物车
     }
   }).catch(() => { loading.value = false });
 }
+
 function getCouponList () { // 获取优惠券列表
   // loading.value = true;
   const params = {
@@ -266,6 +272,7 @@ function getCouponList () { // 获取优惠券列表
     }
   }).catch(() => { loading.value = false })
 }
+
 function getOrderList () { // 获取订单列表
   loading.value = true
   const params = {
@@ -281,6 +288,7 @@ function getOrderList () { // 获取订单列表
     }
   });
 }
+
 function getCollectList () { // 获取收藏列表
   const params = {
     pageNumber: 1,
@@ -294,6 +302,7 @@ function getCollectList () { // 获取收藏列表
     collectList.value = (result?.records as CollectRow[]) ?? []
   })
 }
+
 function cancelCollect (id?: Id) { // 取消商品收藏
   if (id == null) return; // 缺 skuId 时无法取消收藏
   apiCancelCollect('GOODS', id).then(res => {
@@ -303,6 +312,7 @@ function cancelCollect (id?: Id) { // 取消商品收藏
     }
   })
 }
+
 function getTracksList () { // 获取足迹列表
   const params = {
     pageNumber: 1,

@@ -81,6 +81,7 @@ import { useAppStore } from "@/stores/app";
 defineOptions({ name: "Home" });
 
 const router = useRouter();
+
 const appStore = useAppStore();
 
 const MENU_ICONS: Record<string, Component> = {

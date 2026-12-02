@@ -115,6 +115,7 @@ const props = defineProps({
 });
 
 const route = useRoute();
+
 const router = useRouter();
 
 const favoriteWay = ref<string[]>(['收藏商品', '收藏店铺']); // 收藏分类
@@ -124,6 +125,7 @@ const params = reactive<PageQuery & { type: string }>({ // 请求参数
   pageSize: 100,
   type: asString(route.query.type, 'GOODS')
 });
+
 const spinShow = ref(false); // 加载状态
 
 const activeTabIndex = computed(() => {

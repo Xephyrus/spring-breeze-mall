@@ -87,6 +87,7 @@ const statusLabel: Record<string, string> = { // 投诉状态
   CANCEL: '已取消',
   NEW: '新订单'
 };
+
 const total = ref(0); // 投诉总数
 const params = reactive<PageQuery>({ // 请求参数
   pageNumber: 1,

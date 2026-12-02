@@ -147,14 +147,18 @@ const CLIENT_TYPE_OPTIONS = [
 ];
 
 const loading = ref(false);
+
 const dateType = ref("DAY");
+
 const queryDate = ref("");
+
 const dateRange = ref<string[]>([]);
 // el-date-picker 的 default-time 要求 [Date, Date] 元组
 const defaultTime = ref<[Date, Date]>([
   new Date(2000, 0, 1, 0, 0, 0),
   new Date(2000, 0, 1, 23, 59, 59),
 ]);
+
 const params = reactive({
   pageNumber: 1,
   pageSize: 20,
@@ -163,10 +167,15 @@ const params = reactive({
   keyword: "",
   sortType: "PRICE",
 });
+
 const categoryList = ref<CategoryNode[]>([]);
+
 const categoryProps = ref({ value: "id", label: "name", children: "children", checkStrictly: true, emitPath: false });
+
 const clientTypeOptions = ref(CLIENT_TYPE_OPTIONS);
+
 const data = ref<GoodsReportRow[]>([]);
+
 const total = ref(0);
 
 onMounted(() => {
@@ -183,17 +192,20 @@ function initDefaultRange() {
   start.setDate(start.getDate() - 6);
   dateRange.value = [formatDate(start, true), formatDate(end, false)];
 }
+
 function formatDay(date: Date): string {
   const y = date.getFullYear();
   const m = String(date.getMonth() + 1).padStart(2, "0");
   const d = String(date.getDate()).padStart(2, "0");
   return `${y}-${m}-${d}`;
 }
+
 function onDateTypeChange() {
   if (dateType.value === "DAY" && !queryDate.value) {
     queryDate.value = formatDay(new Date());
   }
 }
+
 function loadOptions() {
   getCategoryTree()
     .then((res) => {
@@ -201,12 +213,14 @@ function loadOptions() {
     })
     .catch(() => {});
 }
+
 function formatDate(date: Date, startOfDay: boolean): string {
   const y = date.getFullYear();
   const m = String(date.getMonth() + 1).padStart(2, "0");
   const d = String(date.getDate()).padStart(2, "0");
   return startOfDay ? `${y}-${m}-${d} 00:00:00` : `${y}-${m}-${d} 23:59:59`;
 }
+
 function buildParams(): Record<string, unknown> {
   const p: Record<string, unknown> = { ...params, reportDateType: dateType.value };
   if (dateType.value === "DAY") {
@@ -219,10 +233,12 @@ function buildParams(): Record<string, unknown> {
   }
   return p;
 }
+
 function handleSearch() {
   params.pageNumber = 1;
   loadData();
 }
+
 function loadData() {
   loading.value = true;
   API_Statistics.getGoodsComparisonReport(buildParams()).then((res) => {
@@ -234,18 +250,22 @@ function loadData() {
     }
   });
 }
+
 function handleExport() {
   API_Statistics.exportGoodsComparisonReport(buildParams()).then((blob) => {
     downloadBlob(blob, "商品同比环比报表.xlsx");
   });
 }
+
 function formatMoney(val?: number | string | null): string {
   return unitPrice(val, "￥");
 }
+
 function formatPercent(val?: number | string | null): string {
   if (val == null || val === "") return "0%";
   return `${Number(val).toFixed(2)}%`;
 }
+
 function rateClass(rate?: string | null): string {
   if (!rate) return "";
   if (rate.startsWith("+")) return "trend-up";

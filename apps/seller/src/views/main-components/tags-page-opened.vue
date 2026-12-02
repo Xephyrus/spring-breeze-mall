@@ -70,20 +70,28 @@ const props = withDefaults(
 );
 
 const route = useRoute();
+
 const router = useRouter();
+
 const appStore = useAppStore();
 
 const currentPageName = ref(String(route.name ?? ""));
+
 const tagBodyLeft = ref(0);
+
 const visible = ref(false);
+
 const contextMenuLeft = ref(0);
+
 const contextMenuTop = ref(0);
+
 const actionList = {
   others: "关闭其他",
   clearAll: "关闭所有",
 };
 
 const scrollCon = ref<HTMLElement | null>(null);
+
 const scrollBody = ref<HTMLElement | null>(null);
 
 const isActive = (item: TabItem): boolean =>

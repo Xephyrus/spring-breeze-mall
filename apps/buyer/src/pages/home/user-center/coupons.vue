@@ -72,6 +72,7 @@ const statusNameList = ref<string[]>([
   "已使用",
   "已过期",
 ]);
+
 const statusList = ref<string[]>(["NEW", "USED", "EXPIRE"]); // 优惠券状态
 const loading = ref(false); // 列表加载状态
 const params = reactive<PageQuery>({
@@ -80,6 +81,7 @@ const params = reactive<PageQuery>({
   pageSize: 20,
   memberCouponStatus: "NEW",
 });
+
 const total = ref(0); // 优惠券总数
 const list = ref<CouponRow[]>([]); // 优惠券列表
 

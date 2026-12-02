@@ -36,14 +36,18 @@ import { ref, watch } from 'vue'
 defineOptions({ name: 'MeEditorImageView' })
 
 const emit = defineEmits(['close', 'update:show', 'confirm'])
+
 const props = defineProps({
   show: Boolean,
   file: File,
 })
 
 const src = ref('')
+
 const fileSize = ref('')
+
 const fileName = ref('')
+
 const loading = ref(false)
 
 watch(

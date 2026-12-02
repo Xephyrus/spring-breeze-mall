@@ -133,7 +133,9 @@ import { getStore } from "@spring-breeze/shared";
 import { unixToDate } from "@/utils/filters";
 
 import { STORAGE_KEYS } from "@/constants/storage-keys";
+
 const route = useRoute();
+
 const router = useRouter();
 
 /** 直播间商品 */
@@ -169,11 +171,17 @@ interface FormInstanceLike {
 }
 
 const spinShow = ref(false);
+
 const liveGoodsVisible = ref(false);
+
 const imageVisible = ref(false);
+
 const imageSrc = ref("");
+
 const accessToken = ref<{ accessToken?: unknown }>({});
+
 const liveStatus = ref("NEW");
+
 const liveRulesForm = {
   name: [
     { required: true, message: "请输入直播标题", trigger: "blur" },
@@ -189,6 +197,7 @@ const liveRulesForm = {
   coverImg: [{ required: true, message: "直播间背景墙不能为空", trigger: "blur" }],
   shareImg: [{ required: true, message: "直播间分享图不能为空", trigger: "blur" }],
 };
+
 const liveForm = reactive<LiveForm>({
   name: "",
   anchorName: "",
@@ -198,7 +207,9 @@ const liveForm = reactive<LiveForm>({
   shareImg: "",
   startTime: "",
 });
+
 const times = ref<string[]>([]);
+
 const liveData = ref<LiveGoodsRow[]>([]);
 
 // liveFormRef：模板 ref 改名避免与 liveForm 变量互相覆盖

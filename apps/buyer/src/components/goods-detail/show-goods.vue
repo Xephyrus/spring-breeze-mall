@@ -306,6 +306,7 @@ const props = defineProps({
 const emit = defineEmits(["handleClickSku"]);
 
 const route = useRoute();
+
 const router = useRouter();
 
 const count = ref(1); // 商品数量
@@ -316,6 +317,7 @@ const countInput = computed<number | undefined>({
     count.value = val ?? 1;
   },
 });
+
 const mediaIndex = ref(0); // 展示媒体下标（相册图片/视频）
 const currentSelceted = ref<string[]>([]); // 当前已选规格值（按规格分组下标存放）
 const mediaList = ref<MediaItem[]>([]); // 媒体列表：视频项在前，图片统一为 { type, url }
@@ -372,6 +374,7 @@ const skuDetail = ref<GoodsSku>({
 }); // sku详情
 const goodsSpecList = ref<SpecGroupRow[]>(props.detail.specs || []); // 商品spec
 const promotionMap = ref<PromotionMap>(createEmptyPromotionMap() as PromotionMap);
+
 const formatList = ref<SpecGroup[]>([]); // 选择商品品类的数组
 const loading = ref(false); // 立即购买loading
 const loading1 = ref(false); // 加入购物车loading
@@ -382,7 +385,9 @@ const skuList = ref<GoodsSku[]>([]); // formatSku 中赋值（原 data 未声明
 const loadings = { loading, loading1 };
 
 const currentMedia = computed(() => mediaList.value[mediaIndex.value] || null);
+
 const isCurrentVideo = computed(() => currentMedia.value?.type === "video");
+
 const hasVideo = computed(() =>
   mediaList.value.some((item) => item?.type === "video")
 );

@@ -61,13 +61,16 @@ interface RegionNode {
 type ChosenStep = RegionNode | "";
 
 const enableMap = ref(false);
+
 const mapDefault = ref("select");
+
 const data = reactive<Record<"province" | "city" | "area" | "street", RegionNode[]>>({
   province: [],
   city: [],
   area: [],
   street: [],
 });
+
 const chiosend = ref<ChosenStep[]>([]);
 
 // 模板 ref，对应高德地图子组件（本组件不访问其成员，仅由子组件 emit 回传）
@@ -117,6 +120,7 @@ function init(
     });
   }
 }
+
 function getAddress(center: unknown): void {
   emit("callback", {
     type: mapDefault.value,
@@ -124,6 +128,7 @@ function getAddress(center: unknown): void {
   });
   enableMap.value = false;
 }
+
 function finished(): void {
   if (!chiosend.value[0]) {
     Message.error("请选择地址");

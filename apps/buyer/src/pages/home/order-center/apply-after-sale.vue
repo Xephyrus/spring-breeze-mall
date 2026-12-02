@@ -128,6 +128,7 @@ interface AfterSaleReasonRow {
 }
 
 const route = useRoute();
+
 const router = useRouter();
 
 const formRef = ref<FormInstance | null>(null);
@@ -139,6 +140,7 @@ const form = reactive<AfterSaleApplyForm>({ // 售后数据
   serviceType: 'RETURN_GOODS',
   num: 1
 });
+
 const uploadList = ref<string[]>([]); // 上传列表
 const action = buyerUrl + '/buyer/common/upload/file'; // 上传地址
 const accessToken = reactive<VoRow>({}); // 验证token
@@ -164,6 +166,7 @@ const checkNum: FormItemRule["validator"] = (_rule, value, callback) => {
     callback();
   }
 };
+
 const rules = { // 验证规则
   num: [{ validator: checkNum }],
   reason: [{ required: true, message: '请选择提交原因' }],
@@ -192,11 +195,13 @@ function getInfo () { // 获取售后信息
     }
   })
 }
+
 function getReason (type: unknown) { // 获取售后原因；serviceType 由 radio-group 给出（string / number / boolean）
   afterSaleReason(type == null ? "" : String(type)).then(res => {
     if (res.success) reasonList.value = asArray<AfterSaleReasonRow>(res.result)
   })
 }
+
 function changeReason (type: unknown) { // 改变售后原因列表
   form.reason = undefined
   getReason(type)
@@ -204,6 +209,7 @@ function changeReason (type: unknown) { // 改变售后原因列表
     formRef.value?.clearValidate('reason')
   })
 }
+
 function apply () { // 售后申请提交
   formRef.value?.validate(valid => {
     if (valid) {
@@ -222,16 +228,20 @@ function apply () { // 售后申请提交
     }
   })
 }
+
 function handleView (name: string) { // 预览图片
   previewImage.value = name;
   visible.value = true;
 }
+
 function handleRemove (index: number) { // 移除图片
   uploadList.value.splice(index, 1)
 }
+
 function handleSuccess (res: UploadResponse, file: unknown) { // 上传成功回调
   uploadList.value.push(asString(res.result))
 }
+
 function handleBeforeUpload () { // 上传之前钩子函数
   const check = uploadList.value.length < 6;
   if (!check) {

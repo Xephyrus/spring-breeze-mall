@@ -24,6 +24,7 @@ const DEFAULT_THEME: ThemeSetting = {
 };
 
 const STORAGE_KEY = "theme_setting";
+
 const EXPIRATION_KEY = "theme_setting_expiration_time";
 
 export function getDefaultTheme(): ThemeSetting {

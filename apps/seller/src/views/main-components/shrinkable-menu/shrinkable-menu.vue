@@ -40,14 +40,21 @@ import { useAppStore } from "@/stores/app";
 
 import { STORAGE_KEYS } from "@/constants/storage-keys";
 defineOptions({ name: "shrinkableMenu" });
+
 const appStore = useAppStore();
+
 const route = useRoute();
+
 const router = useRouter();
+
 const closedSections = ref<string[]>([]);
+
 const allItems = computed(() => flattenNavigation(appStore.navigationMenus).filter((item) => router.hasRoute(item.name)));
+
 const activeItem = computed(() =>
   findNavigationItem(allItems.value, String(route.name ?? ""), route.query as Record<string, unknown>),
 );
+
 const sections = computed(() =>
   appStore.navigationMenus
     .map((top) => ({

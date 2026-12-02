@@ -152,6 +152,7 @@ import * as API_Order from "@/api/order";
 import { customRouterPush } from "@/utils/filters";
 
 import config from "@/config";
+
 const mainColor = config.mainColor;
 defineOptions({ name: "return-money-order" });
 
@@ -216,14 +217,20 @@ interface AfterSaleNumData {
 const loading = ref(true);
 // searchForm 会被整体替换（handleReset），使用 ref
 const searchForm = ref<RefundQuery>(createDefaultSearchForm());
+
 const selectDate = ref<Date[] | null>(null);
+
 const data = ref<RefundRow[]>([]);
+
 const total = ref(0);
+
 const currentStatus = ref<string | number>("");
+
 const afterSaleNumData = ref<AfterSaleNumData>({});
 
 // searchFormRef / tableRef：模板 ref 改名避免与顶层变量互相覆盖
 const searchFormRef = ref(null);
+
 const tableRef = ref(null);
 
 const serviceStatusWithCount = computed(() => {
@@ -285,6 +292,7 @@ function serviceStatusText(status?: string | null): string {
   if (!status) return "-";
   return map[status] || status;
 }
+
 function serviceStatusTagType(
   status?: string | null,
 ): "primary" | "success" | "warning" | "info" | "danger" {
@@ -303,23 +311,28 @@ function serviceStatusTagType(
   if (!status) return "info";
   return map[status] || "info";
 }
+
 function init() {
   getDataList();
   getAfterSaleNumData();
 }
+
 function changePage() {
   getDataList();
 }
+
 function changePageSize(): void {
   searchForm.value.pageNumber = 1;
   getDataList();
 }
+
 function handleSearch(): void {
   searchForm.value.pageNumber = 1;
   searchForm.value.pageSize = 20;
   getDataList();
   getAfterSaleNumData();
 }
+
 function handleReset() {
   searchForm.value = createDefaultSearchForm();
   selectDate.value = null;
@@ -327,6 +340,7 @@ function handleReset() {
   getDataList();
   getAfterSaleNumData();
 }
+
 function selectDateRange(v?: Date[] | null): void {
   if (v && v.length === 2) {
     searchForm.value.startDate = v[0];
@@ -336,6 +350,7 @@ function selectDateRange(v?: Date[] | null): void {
     searchForm.value.endDate = "";
   }
 }
+
 function getDataList(): void {
   loading.value = true;
   API_Order.getAfterSaleOrderPage(searchForm.value)
@@ -352,6 +367,7 @@ function getDataList(): void {
       loading.value = false;
     });
 }
+
 function getAfterSaleNumData(): void {
   const { serviceStatus: _serviceStatus, ...searchParams } = searchForm.value;
   void _serviceStatus;
@@ -361,15 +377,18 @@ function getAfterSaleNumData(): void {
     }
   });
 }
+
 function detail(v: RefundRow): void {
   customRouterPush({
     name: "return-goods-order-detail",
     query: { sn: String(v.sn ?? "") },
   });
 }
+
 function onStatusTabClick(tab: { paneName?: string | number }): void {
   serviceStatusClick(String(tab.paneName ?? ""));
 }
+
 function serviceStatusClick(item?: string | null): void {
   currentStatus.value = item ?? "";
   if (!item) {

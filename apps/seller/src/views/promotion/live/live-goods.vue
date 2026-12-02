@@ -150,7 +150,9 @@ interface LiveGoodsRow {
 }
 
 const imageVisible = ref(false);
+
 const imageSrc = ref("");
+
 const liveForm = reactive({
   name: "",
   anchorName: "",
@@ -160,8 +162,11 @@ const liveForm = reactive({
   shareImg: "",
   startTime: "",
 });
+
 const times = ref<string[]>([]);
+
 const liveData = ref<LiveGoodsRow[]>([]);
+
 const commodityList = ref<LiveGoodsRow[]>([]);
 
 // liveFormRef：模板 ref 改名避免与 liveForm 变量互相覆盖
@@ -177,6 +182,7 @@ function handleView(src: string): void {
   imageVisible.value = true;
   imageSrc.value = src;
 }
+
 async function getLiveDetail(): Promise<void> {
   const id = Array.isArray(route.query.id) ? route.query.id[0] : route.query.id;
   const result = await getLiveInfo(String(id ?? ""));

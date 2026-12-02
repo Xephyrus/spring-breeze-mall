@@ -25,6 +25,7 @@ const props = defineProps({
     default: false,
   },
 });
+
 const emit = defineEmits(["update:modelValue", "input", "on-change"]);
 
 const showFullScreenBtn = computed(() => {
@@ -55,14 +56,17 @@ function handleFullscreen() {
     }
   }
 }
+
 function handleChange() {
   handleFullscreen();
 }
+
 function emitFullscreenState(isFullscreen: boolean): void {
   emit("update:modelValue", isFullscreen);
   emit("input", isFullscreen);
   emit("on-change", isFullscreen);
 }
+
 function onFullscreenChange() {
   const isFullscreen = !!(
     document.fullscreenElement ||

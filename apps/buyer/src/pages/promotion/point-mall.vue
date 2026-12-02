@@ -69,9 +69,11 @@ import SearchHeader from '@/components/index-decorate/components/search-header.v
 import { useRoute, useRouter } from "vue-router";
 import { pointGoods, pointGoodsCategory } from "@/api/promotion.js";
 import PointsCouponMall from './points-coupon-mall.vue';
+
 const mallTab = ref<string | number>('goods');
 
 const route = useRoute();
+
 const router = useRouter();
 
 const goodsList = ref<PointGoodsRow[]>([]); // 积分商品列表
@@ -85,6 +87,7 @@ const params = reactive<PageQuery>({
   pageSize: 20,
   pointsGoodsCategoryId: "",
 });
+
 const total = ref(0); // 商品总数
 const cateId = ref(""); // 店铺分类id
 

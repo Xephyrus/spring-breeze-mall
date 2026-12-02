@@ -103,7 +103,9 @@ const route = useRoute();
 
 const invoice = ref<string | number | boolean | undefined>(1); // 1 电子普通发票 2 增值税专用发票
 const invoiceAvailable = ref(false);
+
 const loading = ref(false);
+
 const invoiceForm = ref({
   receiptTitle: '',
   personalName: '',
@@ -117,6 +119,7 @@ const invoiceForm = ref({
   bankName: '',
   bankAccount: ''
 });
+
 const type = ref<string | number | boolean | undefined>(1);
 
 const formRef = ref<FormInstance | null>(null);

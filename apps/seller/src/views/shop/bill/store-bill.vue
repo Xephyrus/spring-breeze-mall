@@ -99,6 +99,7 @@ import { downloadBlob } from "@/utils/download-blob";
 import { customRouterPush } from "@/utils/filters";
 
 import config from "@/config";
+
 const mainColor = config.mainColor;
 defineOptions({ name: "store-bill" });
 
@@ -130,6 +131,7 @@ interface BillQuery {
 }
 
 const loading = ref(true);
+
 const searchForm = ref<BillQuery>({
   pageNumber: 1,
   pageSize: 10,
@@ -138,8 +140,11 @@ const searchForm = ref<BillQuery>({
   startDate: "",
   endDate: "",
 });
+
 const data = ref<BillRow[]>([]);
+
 const total = ref(0);
+
 const currentStatus = ref<string | number>("ALL");
 
 const billStatusTabs = computed(() => {
@@ -166,21 +171,26 @@ function billStatusClick(name?: string | null): void {
   searchForm.value.pageNumber = 1;
   getDataList();
 }
+
 function init(): void {
   getDataList();
 }
+
 function changePage(): void {
   getDataList();
 }
+
 function changePageSize(): void {
   searchForm.value.pageNumber = 1;
   getDataList();
 }
+
 function handleSearch(): void {
   searchForm.value.pageNumber = 1;
   searchForm.value.pageSize = 10;
   getDataList();
 }
+
 function handleReset(): void {
   const { billStatus } = searchForm.value;
   searchForm.value = {
@@ -196,6 +206,7 @@ function handleReset(): void {
   }
   getDataList();
 }
+
 function getDataList(): void {
   loading.value = true;
   API_Shop.getBillPage(searchForm.value).then((res) => {
@@ -209,12 +220,14 @@ function getDataList(): void {
     }
   });
 }
+
 function detail(v: BillRow): void {
   customRouterPush({
     name: "bill-detail",
     query: { id: String(v.id ?? "") },
   });
 }
+
 function handleExport(): void {
   const params = { ...searchForm.value };
   API_Finance.exportBillList(params).then((blob) => {

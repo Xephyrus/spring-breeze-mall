@@ -78,6 +78,7 @@ import { useUserStore } from "@/stores/user";
 import { useAppStore } from "@/stores/app";
 
 const userStore = useUserStore();
+
 const appStore = useAppStore();
 
 const emit = defineEmits(["loadMore", "sendMessage"]);
@@ -97,9 +98,13 @@ const noMoreList = ref({
   'goods': { title: '暂无最近浏览', value: false },
   'orders': { title: '暂无订单信息', value: false },
 });
+
 const activeName = ref('goods');
+
 const btnHide = ref<string | undefined>(undefined);
+
 type TagType = "primary" | "success" | "warning" | "info" | "danger" | undefined;
+
 const col = ref<Record<string, TagType>>({
   CANCELLED: 'danger',
   PAID: 'danger',
@@ -112,6 +117,7 @@ const col = ref<Record<string, TagType>>({
 });
 
 const id = computed(() => userStore.id);
+
 const toUser = computed(() => userStore.toUser);
 // 图片加载失败时的默认图（onerror 属性值）
 const defaultAvatar = computed(() => appStore.defaultAvatar);

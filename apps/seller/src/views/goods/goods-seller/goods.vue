@@ -278,13 +278,16 @@ import { customRouterPush } from "@/utils/filters";
 import GoodsImportDialog from "./components/goods-import-dialog.vue";
 
 import config from "@/config";
+
 const mainColor = config.mainColor;
 defineOptions({ name: "goods" });
+
 const emit = defineEmits(["edit-schedule", "delete-schedule"]);
 
 const props = defineProps({ scheduledOnly: { type: Boolean, default: false }, scheduledStatus: { type: String, default: "SCHEDULED_UPPER" } });
 
 const route = useRoute();
+
 const router = useRouter();
 
 /** 商品列表行 */
@@ -343,13 +346,16 @@ interface FormInstanceLike {
 }
 
 const searchFormRef = ref(null);
+
 const tableRef = ref<TableInstance | null>(null);
+
 const underFormRef = ref<FormInstanceLike | null>(null);
 
 const id = ref(""); //要操作的id
 const loading = ref(true); // 表单加载状态
 const modalVisible = ref(false); // 添加或编辑显示
 const createRange = ref<string[]>([]);
+
 const searchForm = ref<GoodsQuery>({
   // 搜索框初始化对象
   pageNumber: 1, // 当前页数
@@ -386,7 +392,9 @@ interface CategoryNode {
 }
 
 const platformCategoryList = ref<CategoryOption[]>([]);
+
 const shopCategoryList = ref<CategoryOption[]>([]);
+
 const platformCategoryProps = {
   value: "id",
   label: "name",
@@ -394,6 +402,7 @@ const platformCategoryProps = {
   checkStrictly: true,
   emitPath: false,
 };
+
 const shopCategoryProps = {
   value: "value",
   label: "label",
@@ -401,17 +410,21 @@ const shopCategoryProps = {
   checkStrictly: true,
   emitPath: false,
 };
+
 const underForm = ref({
   // 下架原因
   reason: "",
 });
+
 const submitLoading = ref(false); // 添加或编辑提交状态
 const data = ref<GoodsRow[]>([]); // 表单数据
 const total = ref(0); // 表单数据总数
 const currentStatus = ref<string | number>(
   props.scheduledOnly ? props.scheduledStatus : "ALL",
 );
+
 const goodsNumerData = ref<GoodsNumberData>({});
+
 const selectedRows = ref<GoodsRow[]>([]); // 选中的行数据
 const selectAll = ref(false); // 全选状态
 const importDialogVisible = ref(false); // 批量导入弹窗显示状态
@@ -429,9 +442,11 @@ const goodsStatusWithCount = computed(() => {
 function clearTableSelection() {
   tableRef.value?.clearSelection?.();
 }
+
 function onStatusTabClick(tab: { paneName?: string | number }): void {
   goodsStatusClick(String(tab.paneName ?? "ALL"));
 }
+
 function goodsTypeText(v?: string | null): string {
   if (v === "PHYSICAL_GOODS") return "实物商品";
   if (v === "VIRTUAL_GOODS") return "虚拟商品";
@@ -439,6 +454,7 @@ function goodsTypeText(v?: string | null): string {
   if (v === "APPOINTMENT_GOODS") return "预约商品";
   return v || "—";
 }
+
 function findTreeNodeLabel(
   tree: CategoryNode[] | null | undefined,
   targetId: string | number,
@@ -459,6 +475,7 @@ function findTreeNodeLabel(
   }
   return "";
 }
+
 function platformCategoryText(path?: string | null): string {
   if (!path) return "—";
   const ids = String(path).split(",").filter(Boolean);
@@ -495,11 +512,13 @@ async function goCardKeyPool(row: GoodsRow): Promise<void> {
     },
   });
 }
+
 function marketEnableText(v?: string | null): string {
   if (v === "DOWN") return "下架";
   if (v === "UPPER") return "上架";
   return "";
 }
+
 function authFlagText(v?: string | null): string {
   if (v === "TOBEAUDITED") return "待审核";
   if (v === "PASS") return "通过";
@@ -512,6 +531,7 @@ function init() {
   getDataList();
   getNumberData();
 }
+
 function loadFilterOptions() {
   getShopGoodsLabelListSeller()
     .then((res) => {
@@ -528,12 +548,14 @@ function loadFilterOptions() {
     })
     .catch(() => {});
 }
+
 function onStockStatusChange(value: string): void {
   if (value !== "IN_STOCK") {
     searchForm.value.stockMin = "";
     searchForm.value.stockMax = "";
   }
 }
+
 function buildSearchParams(includeGoodsStatus = true): Record<string, unknown> {
   const { stockStatus, stockMin, stockMax, priceMin, priceMax, ...rest } = searchForm.value;
   const params: Record<string, unknown> = { ...rest };
@@ -578,6 +600,7 @@ function buildSearchParams(includeGoodsStatus = true): Record<string, unknown> {
 
   return params;
 }
+
 function formatShopCategory(list: unknown): CategoryOption[] {
   const nodes = (Array.isArray(list) ? list : []) as CategoryNode[];
   return nodes.map((item) => ({
@@ -620,6 +643,7 @@ function getDataList() {
     }
   });
 }
+
 function getNumberData() {
   if (props.scheduledOnly) return;
   getGoodsNumerData(buildSearchParams(false)).then((res) => {

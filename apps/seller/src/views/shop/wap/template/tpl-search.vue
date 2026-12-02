@@ -31,9 +31,11 @@ const props = defineProps(["res"]);
 // 搜索热词轮播：有热词时按切换时间轮换展示，否则展示提示文字
 const hotIndex = ref(0);
 let hotTimer: ReturnType<typeof setInterval> | null = null;
+
 const validWords = computed(() =>
   ((props.res.hotWords ?? []) as string[]).filter((w) => w && w.trim())
 );
+
 const displayText = computed(() => {
   if (validWords.value.length) {
     return validWords.value[hotIndex.value % validWords.value.length];
@@ -68,6 +70,7 @@ onBeforeUnmount(stopHot);
 const styled = computed(() => props.res && props.res.paddingX !== undefined);
 // 画布 375px ≈ 750rpx，预览按一半像素呈现
 const px = (v?: number | string | null): string => `${(Number(v) || 0) / 2}px`;
+
 const wrapperStyle = computed(() => {
   const res = props.res || {};
   if (!styled.value) return {};
@@ -82,6 +85,7 @@ const wrapperStyle = computed(() => {
     overflow: Number(res.borderRadius) > 0 ? "hidden" : "visible",
   };
 });
+
 const boxStyle = computed(() => {
   const res = props.res || {};
   if (!styled.value) return {};

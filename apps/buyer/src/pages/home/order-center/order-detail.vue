@@ -517,6 +517,7 @@ import {
 defineOptions({ name: "order-detail" });
 
 const route = useRoute();
+
 const router = useRouter();
 
 /** 详情接口壳：含 order / orderItems / allowOperation 等 */
@@ -529,20 +530,25 @@ interface CancelParams {
   orderSn: string;
   reason: string;
 }
+
 const cancelParams = reactive<CancelParams>({
   // 取消售后参数
   orderSn: "",
   reason: "",
 });
+
 const cancelAvail = ref(false); // 取消订单modal控制
 /** 取消原因选项 */
 interface CancelReasonOption {
   id?: Id;
   reason?: string;
 }
+
 const cancelReason = ref<CancelReasonOption[]>([]); // 取消订单原因
 const orderPackage = ref<OrderPackage[]>([]);
+
 const packageTraceList = ref<LogisticsTrace[]>([]);
+
 const logisticsModal = ref(false);
 
 /** 发货包裹里的物流轨迹行 */
@@ -562,7 +568,9 @@ const allowOperation = computed<OrderAllowOperation>(() => order.value.allowOper
 
 /** 电子卡券订单：无物流/核验码，卡密数据来自 API-B-01 orderItems[].cardKeys */
 const isECouponOrder = computed(() => checkECouponOrder(order.value?.order?.orderType));
+
 const isVirtualOrder = computed(() => order.value?.order?.orderType === "VIRTUAL");
+
 const isNonPhysicalOrder = computed(() => isVirtualOrder.value || isECouponOrder.value);
 /** 是否展示卡密区块（仅当前订单 orderItems） */
 const hasCardKeySection = computed(() =>
@@ -571,19 +579,25 @@ const hasCardKeySection = computed(() =>
     isECouponOrder: isECouponOrder.value,
   })
 );
+
 const cardKeyFulfillLines = computed(() => collectCardKeyFulfillLines(order.value.orderItems));
+
 const ecouponCardKeyRows = computed(() => flattenOrderCardKeys(order.value.orderItems, false));
 /** 商家以无需配送方式发货（包裹 fulfillmentMode=NO_DELIVERY） */
 const isNoDeliveryOrder = computed(() => checkNoDeliveryOrder(orderPackage.value));
+
 const displayDeliveryMethodValue = computed(() => {
   if (isNoDeliveryOrder.value) return "无需配送";
   return order.value?.deliveryMethodValue || "-";
 });
+
 const noDeliveryPackages = computed(() => (orderPackage.value || []).filter(isNoDeliveryPackage));
+
 const noDeliveryRemark = computed(() => {
   const pkg = noDeliveryPackages.value.find((p) => p.deliveryRemark);
   return pkg?.deliveryRemark || "";
 });
+
 const noDeliveryShipTime = computed(() => {
   const pkg = noDeliveryPackages.value[0];
   return pkg?.logisticsTime || "";

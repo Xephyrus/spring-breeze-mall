@@ -235,6 +235,7 @@ import storage from "@/plugins/storage.js";
 import { useAppStore } from "@/stores/app";
 
 const router = useRouter();
+
 const appStore = useAppStore();
 
 const logoImg = computed(() => appStore.logoImg);

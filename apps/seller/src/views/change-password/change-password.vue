@@ -54,7 +54,9 @@ import { useUserStore } from "@/stores/user";
 defineOptions({ name: "change-password" });
 
 const router = useRouter();
+
 const appStore = useAppStore();
+
 const userStore = useUserStore();
 
 /** Element Plus 表单实例（只用到 validate） */
@@ -63,13 +65,17 @@ interface FormInstanceLike {
 }
 
 const editPasswordFormRef = ref<FormInstanceLike | null>(null);
+
 const savePassLoading = ref(false);
+
 const editPasswordForm = reactive({
   oldPass: "",
   newPassword: "",
   rePass: "",
 });
+
 const strength = ref("");
+
 const valideRePassword = (
   _rule: unknown,
   value: string,
@@ -81,6 +87,7 @@ const valideRePassword = (
     callback();
   }
 };
+
 const passwordValidate = {
   oldPass: [{ required: true, message: "请输入原密码", trigger: "blur" }],
   newPassword: [
@@ -97,6 +104,7 @@ const passwordValidate = {
 function changeInputPass(_v: string, _grade: number, strengthVal: string): void {
   strength.value = strengthVal;
 }
+
 function editPassword() {
   const params = {
     password: md5(editPasswordForm.oldPass),
@@ -124,6 +132,7 @@ function editPassword() {
       });
   });
 }
+
 function cancelEditPass() {
   appStore.removeTag("change-password");
   localStorage.storeOpenedList = JSON.stringify(appStore.storeOpenedList);

@@ -30,7 +30,9 @@ const props = defineProps({
 const avatar = ref(
   'https://cube.elemecdn.com/0/88/03b0d39583f48206768a7534e55bcpng.png'
 )
+
 const content = ref('阿斯纳俺家你卡萨啊看看番按实际开发n')
+
 const datetime = ref('2021-06-18 23:15:12')
 </script>
 <style lang="scss" scoped>

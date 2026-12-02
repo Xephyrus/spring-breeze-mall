@@ -143,11 +143,13 @@ import { getMemberMsg } from "@/api/login";
 defineOptions({ name: "merchant" });
 
 const route = useRoute();
+
 const router = useRouter();
 
 // 店铺装修的内容
 const modelForm = ref<VoRow>({list: []}); // 楼层装修数据
 const modelFormRef = ref(null);
+
 const topAdvert = ref<VoRow>({}); // 顶部广告
 const showNav = ref(false); // 是否展示分类栏
 const topSearchShow = ref(false); // 滚动后顶部搜索栏展示
@@ -166,6 +168,7 @@ const params = reactive<PageQuery>({
   storeId: String(route.query.id ?? ""),
   storeCatId: "",
 });
+
 const cateName = ref("店铺推荐"); // 分类名称
 const storeCollected = ref(false); // 是否收藏
 // 原 talkIm mixin 的 IM 链接

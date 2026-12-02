@@ -2,7 +2,9 @@ import JsBase64 from "js-base64";
 import type { UserProfile, UserSettings } from "@/stores/types";
 
 const USER_TOKEN = "LILI-TOKEN";
+
 const USER_INFO = "LILI-USERINFO";
+
 const USER_SETTING = "LILI-SETTING";
 
 /** 设置用户授权 token */

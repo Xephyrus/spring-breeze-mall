@@ -129,6 +129,7 @@ export function getSCLoginCode(params: Query = {}): Promise<BuyerResponse> {
     params
   });
 }
+
 export function sCLogin(token: Query, params: Query) {
   return request({
     url: `/buyer/passport/member/session_login/`+token,

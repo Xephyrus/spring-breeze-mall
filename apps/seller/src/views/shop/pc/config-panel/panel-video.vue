@@ -173,7 +173,9 @@ type LinkPickerFn = (
 ) => void;
 
 const openImagePicker = inject<ImagePickerFn | null>('openImagePicker', null);
+
 const openVideoPicker = inject<ImagePickerFn | null>('openVideoPicker', null);
+
 const openLinkPicker = inject<LinkPickerFn | null>('openLinkPicker', null);
 
 // 提取 URL 中的文件名

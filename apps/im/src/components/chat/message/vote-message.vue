@@ -94,11 +94,17 @@ const props = defineProps({
 const userStore = useUserStore();
 
 const answerMode = ref(0);
+
 const title = ref("啊谁叫你打开你卡沙发那,那就是看、卡收纳是你");
+
 const options = ref<VoteOption[]>([]);
+
 const isVote = ref(false);
+
 const answerNum = ref(0);
+
 const answeredNum = ref(0);
+
 const refresh = ref(false);
 
 const isUserVote = computed(() => {

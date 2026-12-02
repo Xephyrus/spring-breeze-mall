@@ -153,10 +153,15 @@ const category = ref<SelectedCategory[]>([
   { name: "", id: "" },
   { name: "", id: "" },
 ]);
+
 const goodsType = ref("");
+
 const pendingGoodsType = ref("");
+
 const categoryListLevel1 = ref<CategoryNode[]>([]);
+
 const categoryListLevel2 = ref<CategoryNode[]>([]);
+
 const categoryListLevel3 = ref<CategoryNode[]>([]);
 
 const selectedTypeTitle = computed(() => {
@@ -173,16 +178,20 @@ watch(selectGoodsType, (val) => {
 function syncGoodsTypeSelection() {
   pendingGoodsType.value = goodsType.value;
 }
+
 function openGoodsTypeDialog() {
   selectGoodsType.value = true;
 }
+
 function handleClickGoodsType(item: GoodsTypeOption): void {
   pendingGoodsType.value = item.type;
 }
+
 function cancelGoodsType() {
   syncGoodsTypeSelection();
   selectGoodsType.value = false;
 }
+
 function confirmGoodsType() {
   if (!pendingGoodsType.value) {
     Message.error("请选择商品类型");
@@ -191,6 +200,7 @@ function confirmGoodsType() {
   goodsType.value = pendingGoodsType.value;
   selectGoodsType.value = false;
 }
+
 function handleSelectCategory(row: CategoryNode, index: number, level: number): void {
   if (level === 1) {
     category.value.forEach((cate) => {
@@ -211,6 +221,7 @@ function handleSelectCategory(row: CategoryNode, index: number, level: number): 
     category.value[2].id = row.id ?? "";
   }
 }
+
 function GET_NextLevelCategory(): void {
   API_GOODS.getGoodsCategoryAll().then((res) => {
     if (res.success && res.result) {
@@ -218,6 +229,7 @@ function GET_NextLevelCategory(): void {
     }
   });
 }
+
 function next() {
   window.scrollTo(0, 0);
   if (!goodsType.value) {

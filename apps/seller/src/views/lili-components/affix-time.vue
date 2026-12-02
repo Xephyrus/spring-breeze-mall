@@ -74,16 +74,21 @@ interface SelectedWay {
 }
 
 const props = defineProps(["closeShop"]);
+
 const emit = defineEmits(["selected"]);
 
 const month = ref("");
+
 const selectedWay = ref<SelectedWay>({
   title: "过去7天",
   selected: true,
   searchType: "LAST_SEVEN",
 });
+
 const storeId = ref("");
+
 const dates = ref<DateOption[]>([]);
+
 const params = reactive({
   pageNumber: 1,
   pageSize: 100,
@@ -97,8 +102,11 @@ const DEFAULT_DATE_WAYS: SelectedWay[] = [
 ];
 
 const dateList = ref<SelectedWay[]>(DEFAULT_DATE_WAYS.map((item) => ({ ...item })));
+
 const originDateList = ref<SelectedWay[]>(DEFAULT_DATE_WAYS.map((item) => ({ ...item })));
+
 const shopTotal = ref(0);
+
 const shopsData = ref<ShopOption[]>([]);
 
 function getShopList(): void {
@@ -110,10 +118,12 @@ function getShopList(): void {
     }
   });
 }
+
 function changeshop() {
   selectedWay.value.storeId = storeId.value;
   emit("selected", selectedWay.value);
 }
+
 function getFiveYears(): void {
   const getYear = new Date().getFullYear();
   const lastFiveYear = getYear - 5;
@@ -129,6 +139,7 @@ function getFiveYears(): void {
   }
   dates.value = dateArr.reverse();
 }
+
 function changeSelect(e?: string): void {
   month.value = e ?? "";
   if (month.value) {
@@ -152,6 +163,7 @@ function changeSelect(e?: string): void {
     clickBreadcrumb(current);
   }
 }
+
 function clickBreadcrumb(item?: SelectedWay): void {
   if (!item) return;
   let currentIndex = 0;

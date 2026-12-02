@@ -93,8 +93,11 @@ const emit = defineEmits(['close'])
 const dialogueStore = useDialogueStore()
 
 const loading = ref(false)
+
 const mode = ref(0)
+
 const title = ref('')
+
 const options = ref([
   {
     value: '',

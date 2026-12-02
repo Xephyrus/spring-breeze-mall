@@ -140,7 +140,9 @@ interface PurchaseOrderQuery {
 }
 
 const createRange = ref<string[]>([]);
+
 const currentStatus = ref<string | number>("ALL");
+
 const statusCountData = ref<Record<string, number>>({});
 const {
   loading,

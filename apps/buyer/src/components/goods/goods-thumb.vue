@@ -23,8 +23,11 @@ const props = defineProps({
 });
 
 const rootEl = ref<HTMLElement | null>(null);
+
 const currentSrc = ref("");
+
 const loaded = ref(false);
+
 const error = ref(false);
 let observer: IntersectionObserver | null = null;
 

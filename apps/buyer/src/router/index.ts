@@ -5,57 +5,101 @@ import Index from "@/pages/index.vue";
 import config from "@/config";
 
 const Login = () => import("@/pages/login.vue");
+
 const SignUp = () => import("@/pages/sign-up.vue");
+
 const ForgetPassword = () => import("@/pages/forget-password.vue");
+
 const GoodsList = () => import("@/pages/goods-list.vue");
+
 const GoodsDetail = () => import("@/pages/goods-detail.vue");
+
 const PointGoodsDetail = () => import("@/pages/promotion/point-goods-detail.vue");
+
 const ShoppingCart = () => import("@/pages/shopping-cart.vue");
+
 const Cart = () => import("@/pages/cart.vue");
+
 const Pay = () => import("@/pages/payment/pay.vue");
+
 const PayDone = () => import("@/pages/payment/pay-done.vue");
+
 const PayMent = () => import("@/pages/payment/pay-ment.vue");
+
 const ThirdPay = () => import("@/pages/payment/third-pay.vue");
+
 const Coupon = () => import("@/pages/coupon-center.vue");
+
 const seckill = () => import("@/pages/promotion/seckill.vue");
+
 const article = () => import("@/pages/article/index.vue");
+
 const articleDetail = () => import("@/pages/article/detail.vue");
+
 const PointMall = () => import("@/pages/promotion/point-mall.vue");
 
 const MyOrder = () => import("@/pages/home/order-center/my-order.vue");
+
 const OrderDetail = () => import("@/pages/home/order-center/order-detail.vue");
+
 const MyAddress = () => import("@/pages/home/order-center/my-address.vue");
+
 const AddAddress = () => import("@/pages/home/order-center/add-address.vue");
+
 const Complain = () => import("@/pages/home/order-center/complain.vue");
+
 const AfterSale = () => import("@/pages/home/order-center/after-sale.vue");
+
 const AfterSaleDetail = () => import("@/pages/home/order-center/after-sale-detail.vue");
+
 const ApplyAfterSale = () => import("@/pages/home/order-center/apply-after-sale.vue");
 
 const Profile = () => import("@/pages/home/member-center/profile.vue");
+
 const AccountSafe = () => import("@/pages/home/member-center/account-safe.vue");
+
 const ModifyPwd = () => import("@/pages/home/member-center/modify-pwd.vue");
+
 const Favorites = () => import("@/pages/home/member-center/favorites.vue");
+
 const CommentList = () => import("@/pages/home/member-center/comment-list.vue");
+
 const AddEval = () => import("@/pages/home/member-center/evaluation/add-eval.vue");
+
 const EvalDetail = () => import("@/pages/home/member-center/evaluation/eval-detail.vue");
+
 const ComplainList = () => import("@/pages/home/member-center/complain-list.vue");
+
 const ComplainDetail = () => import("@/pages/home/member-center/complain-detail.vue");
+
 const Point = () => import("@/pages/home/member-center/point.vue");
+
 const MemberGrade = () => import("@/pages/home/member-center/member-grade.vue");
+
 const MsgList = () => import("@/pages/home/member-center/member-msg/msg-list.vue");
+
 const MsgDetail = () => import("@/pages/home/member-center/member-msg/msg-detail.vue");
 
 const Coupons = () => import("@/pages/home/user-center/coupons.vue");
+
 const MyTracks = () => import("@/pages/home/user-center/my-tracks.vue");
+
 const MoneyManagement = () => import("@/pages/home/user-center/money-management.vue");
+
 const MyGiftCards = () => import("@/pages/home/user-center/my-gift-cards.vue");
 
 const Home = () => import("@/pages/user/home.vue");
+
 const UserCenter = () => import("@/pages/home/main.vue");
+
 const Merchant = () => import("@/pages/merchant.vue");
+
 const StoreList = () => import("@/pages/store-list.vue");
+
 const NotFound = () => import("@/pages/not-found.vue");
+
 const topic = () => import("@/pages/topic.vue");
+
 const ShopEntry = () => import("@/pages/shop-entry/shop-entry.vue");
 
 const { title } = config;

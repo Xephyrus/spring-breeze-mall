@@ -316,10 +316,15 @@ const emit = defineEmits(["close-talk"]);
 const proxy = getCurrentInstance()!.proxy as ComponentPublicInstance;
 
 const userStore = useUserStore();
+
 const appStore = useAppStore();
+
 const talkStore = useTalkStore();
+
 const notifyStore = useNotifyStore();
+
 const settingsStore = useSettingsStore();
+
 const dialogueStore = useDialogueStore();
 
 // 记录加载相关参数
@@ -361,11 +366,17 @@ let recordsRequestId = 0;
 const name = computed(() => userStore.name);
 // 不能命名为 face：会遮蔽 <face> 组件解析，头像 URL 会被当作标签名渲染
 const userFace = computed(() => userStore.face);
+
 const unreadMessage = computed(() => talkStore.unreadMessage);
+
 const inputEvent = computed(() => notifyStore.inputEvent);
+
 const id = computed(() => userStore.id);
+
 const records = computed(() => dialogueStore.records);
+
 const indexName = computed(() => dialogueStore.indexName);
+
 const toUser = computed(() => userStore.toUser);
 // 商品/订单图片加载失败时的默认图（onerror 属性值）
 const defaultAvatar = computed(() => appStore.defaultAvatar);

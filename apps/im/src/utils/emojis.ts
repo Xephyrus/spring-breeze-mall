@@ -121,6 +121,7 @@ const symbol: string[] = [
 ];
 
 const emojisKeys = Object.keys(emojis);
+
 export const emojiList = {
   symbol,
   emojis
@@ -140,4 +141,5 @@ export function textReplaceEmoji (content?: string): string {
     return emojis[$1];
   });
 }
+
 export const emojistwo = Object.keys(emojis)

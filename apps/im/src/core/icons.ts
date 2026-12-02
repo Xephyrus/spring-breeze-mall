@@ -20,8 +20,13 @@ function createSvgIcon(name: string): Component {
 }
 
 export const SvgMentionDown = createSvgIcon("mention-down");
+
 export const SvgNotFount = createSvgIcon("not-fount");
+
 export const SvgNote = createSvgIcon("note");
+
 export const SvgNoteBook = createSvgIcon("note-book");
+
 export const SvgNotData = createSvgIcon("not-data");
+
 export const SvgZhuangFa = createSvgIcon("zhuangfa");

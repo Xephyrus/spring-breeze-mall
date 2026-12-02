@@ -129,6 +129,7 @@ const props = defineProps({
 });
 
 const defaultThumb = 'https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_1.png';
+
 const activeTagIdx = ref(0);
 
 const subCategories = computed(() => {

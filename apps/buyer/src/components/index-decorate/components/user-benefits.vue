@@ -84,6 +84,7 @@ import { getOrderList } from '@/api/order';
 import { useAppStore } from '@/stores/app';
 
 const router = useRouter();
+
 const appStore = useAppStore();
 
 const props = defineProps({
@@ -102,11 +103,13 @@ const props = defineProps({
 });
 
 type MetricState = { status: string; value: number };
+
 type MetricKey = 'cart' | 'coupons' | 'orders';
 /** 计数类接口返回：购物车 result 直接是数量，分页接口用 result.total */
 type BuyerCountRes = { success?: boolean; result?: unknown };
 
 const userInfo = ref<MemberInfo>({});
+
 const isLoggedIn = ref(false);
 
 /** 读取现有登录缓存；缺少令牌时按游客展示，损坏的资料缓存不阻断首页。 */
@@ -130,8 +133,11 @@ const metrics = reactive<Record<MetricKey, MetricState>>({
   coupons: { status: 'idle', value: 0 },
   orders: { status: 'idle', value: 0 }
 });
+
 let metricRequestId = 0;
+
 let metricsLoading = false;
+
 const hasMetricError = computed(() => Object.values(metrics).some((item) => item.status === 'error'));
 
 /** 游客显示 0；已登录时区分加载、失败和真实的零值，购物车随公共状态更新。 */
@@ -212,9 +218,11 @@ onBeforeUnmount(invalidateMetrics);
 const displayAvatar = computed(() => isLoggedIn.value
   ? userInfo.value.face
   : props.options.avatar);
+
 const welcomeText = computed(() => isLoggedIn.value
   ? `你好，${userInfo.value.nickName || userInfo.value.username || '会员'}`
   : (props.options.welcomeText || '欢迎来到商城'));
+
 const subtitle = computed(() => isLoggedIn.value
   ? '查看我的订单与专属权益'
   : (props.options.subtitle || '登录后查看专属权益'));

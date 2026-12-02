@@ -23,6 +23,7 @@ type RefreshableConfig = InternalAxiosRequestConfig & {
 export const sellerUrl = import.meta.env.DEV
   ? BASE.API_DEV.seller
   : BASE.API_PROD.seller;
+
 export const baseUrl = sellerUrl + BASE.PREFIX;
 /** 文件上传接口 */
 export const uploadFile = sellerUrl + "/store/common/upload/file";
@@ -133,6 +134,7 @@ service.interceptors.response.use(
 
 /** 刷新 token 单例 Promise：并发 403 时共享同一次刷新，避免重复请求与轮询 */
 let refreshTokenPromise: Promise<string> | null = null;
+
 function refreshToken(): Promise<string> {
   if (!refreshTokenPromise) {
     const oldRefreshToken = getStore(STORAGE_KEYS.refreshToken);

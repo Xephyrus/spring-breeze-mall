@@ -35,7 +35,9 @@ import { useAppStore } from '@/stores/app'
 defineOptions({ name: 'Main' })
 
 const route = useRoute()
+
 const router = useRouter()
+
 const appStore = useAppStore()
 
 const resetConfig = ref(Configuration) // 菜单项

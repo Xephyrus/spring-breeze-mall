@@ -400,10 +400,12 @@ import { Message, Modal } from "@/utils/message";
 import { unixToDate } from "@/utils/filters";
 
 import config from "@/config";
+
 const mainColor = config.mainColor;
 defineOptions({ name: "add-full-discount" });
 
 const route = useRoute();
+
 const router = useRouter();
 
 /** 路由 query 统一成字符串 */
@@ -412,7 +414,9 @@ function queryValue(raw: unknown): string {
 }
 
 const id = ref(queryValue(route.query.id));
+
 const copyId = ref(queryValue(route.query.copyId));
+
 const initialActivityType = String(route.query.activityType || "FULL_MINUS");
 
 /** 阶梯规则（不同活动类型的门槛字段不同，全部可选） */
@@ -510,7 +514,9 @@ const form = ref<DiscountForm>({
 });
 
 const submitLoading = ref(false);
+
 const selectedGoods = ref<DiscountGoods[]>([]);
+
 const pickerTargetTierIndex = ref<number | null>(null);
 
 const formRule = {
@@ -525,6 +531,7 @@ const options = {
 };
 
 const formRef = ref<FormInstanceLike | null>(null);
+
 const liliDialogRef = ref<LiliDialogInstance | null>(null);
 
 const fieldDisabled = computed(() => {
@@ -532,6 +539,7 @@ const fieldDisabled = computed(() => {
 });
 
 const isSingleReduction = computed(() => form.value.activityType === "SINGLE_REDUCTION");
+
 const isCountMinus = computed(() => form.value.activityType === "FULL_COUNT_MINUS");
 
 const activityTypeLabel = computed(() => {

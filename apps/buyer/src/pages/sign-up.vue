@@ -110,10 +110,13 @@ import { useAppStore } from '@/stores/app';
 defineOptions({ name: 'sign-up' });
 
 const router = useRouter();
+
 const appStore = useAppStore();
+
 const logoImg = computed(() => appStore.logoImg);
 
 const year = new Date().getFullYear();
+
 const formRegist = reactive<LoginForm & { mobilePhone?: string; code?: string }>({
   // 注册表单
   mobilePhone: '',
@@ -121,6 +124,7 @@ const formRegist = reactive<LoginForm & { mobilePhone?: string; code?: string }>
   username: '',
   password: ''
 });
+
 const ruleInline = {
   // 验证规则
   username: [{ required: true, message: '请输入用户名' }],
@@ -138,6 +142,7 @@ const ruleInline = {
   ],
   code: [{ required: true, message: '请输入手机验证码' }]
 };
+
 const verifyStatus = ref(false); // 是否验证通过
 const verifyType = ref('REGISTER'); // 验证状态
 const codeMsg = ref('发送验证码'); // 提示文字
@@ -151,6 +156,7 @@ interface VerifyInstance {
   init: () => void;
   close: () => void;
 }
+
 const verify = ref<VerifyInstance | null>(null);
 
 function hideVerify() {

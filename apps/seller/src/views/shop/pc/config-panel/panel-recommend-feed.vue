@@ -135,11 +135,14 @@ const props = defineProps<{
 }>();
 
 const defaultThumb = 'https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_1.png';
+
 const showModal = ref(false);
+
 const openGoodsPicker = inject<((callback: (goods: FeedGoods[]) => void, selected?: FeedGoods[]) => void) | null>(
   'openGoodsPicker',
   null,
 );
+
 const tempSelectedGoods = ref<FeedGoods[]>([]);
 
 if (!props.options.title) props.options.title = '猜你喜欢';

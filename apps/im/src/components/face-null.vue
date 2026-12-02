@@ -15,6 +15,7 @@ const props = defineProps({
 
 // 无头像时用「底色 + 首字」本地生成，替代原来的 dicebear 外链
 const initial = computed(() => String(props.text || "").slice(0, 1) || "?");
+
 const color = computed(() => avatarColor(String(props.text || "")));
 </script>
 

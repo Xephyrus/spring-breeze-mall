@@ -17,6 +17,7 @@ import storage from "@/plugins/storage";
 defineOptions({ name: "fixed-index" });
 
 const route = useRoute();
+
 const router = useRouter();
 
 const iconList = ref([
@@ -50,7 +51,9 @@ const iconList = ref([
     path:"back"
   },
 ]);
+
 let isScrolling = false;
+
 let timeoutId = 0;
 
 onMounted(() => {
@@ -76,6 +79,7 @@ function scrollToTop() {
     isScrolling = false;
   }
 }
+
 function isLoggedIn () {
   const rawUserInfo = storage.getItem('userInfo');
   if (rawUserInfo) {
@@ -87,6 +91,7 @@ function isLoggedIn () {
   }
   return !!storage.getItem('accessToken');
 }
+
 function goLogin (rePath: string) {
   router.push({
     path: '/login',
@@ -96,6 +101,7 @@ function goLogin (rePath: string) {
     },
   });
 }
+
 function handleClickIcon (val: { path: string; requireLogin?: boolean }) {
   if (val.path === 'back') {
     scrollToTop();

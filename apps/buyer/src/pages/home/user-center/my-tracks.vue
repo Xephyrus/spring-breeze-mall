@@ -64,6 +64,7 @@ const params = reactive<PageQuery>({
   order: "desc",
   sort: "updateTime",
 });
+
 const total = ref(0);
 
 function goodsDetail(skuId?: Id, goodsId?: Id) {

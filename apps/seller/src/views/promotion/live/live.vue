@@ -75,11 +75,13 @@ import { getLiveList, whetherStar } from "@/api/promotion";
 const router = useRouter();
 
 const total = ref(0);
+
 const searchForm = reactive({
   pageSize: 20,
   pageNumber: 1,
   status: "NEW",
 });
+
 const tabs = ref([
   { title: "直播中", status: "START" },
   { title: "未开始", status: "NEW" },

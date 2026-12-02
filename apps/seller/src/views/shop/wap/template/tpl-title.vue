@@ -28,6 +28,7 @@
 import { computed } from "vue";
 
 defineOptions({ title: "标题栏" });
+
 const props = defineProps(["res"]);
 
 const item = computed(() => props.res?.list?.[0] || {});
@@ -36,6 +37,7 @@ const item = computed(() => props.res?.list?.[0] || {});
 const styled = computed(() => props.res && props.res.paddingTop !== undefined);
 
 const px = (v?: number | string | null): string => `${(Number(v) || 0) / 2}px`;
+
 const wrapperStyle = computed<Record<string, string>>(() => {
   const res = props.res || {};
   if (!styled.value) return {} as Record<string, string>;
@@ -49,6 +51,7 @@ const wrapperStyle = computed<Record<string, string>>(() => {
     boxSizing: "border-box",
   };
 });
+
 const barStyle = computed(() => {
   const it = item.value;
   if (it.bgType === "image" && it.bgImage) {
@@ -60,16 +63,19 @@ const barStyle = computed(() => {
   }
   return { backgroundColor: it.bk_color || "#FFFFFF" };
 });
+
 const mainStyle = computed(() => ({
   color: item.value.color || "#282828",
   fontSize: `${Number(item.value.fontSize) || 20}px`,
   fontWeight: item.value.textStyle === "bold" ? "bold" : "normal",
   fontStyle: item.value.textStyle === "italic" ? "italic" : "normal",
 }));
+
 const subStyle = computed(() => ({
   color: item.value.color1 || "#282828",
   fontSize: `${Number(item.value.subFontSize) || 14}px`,
 }));
+
 const moreStyle = computed(() => ({
   color: item.value.moreColor || "#282828",
   fontSize: `${Number(item.value.moreFontSize) || 12}px`,

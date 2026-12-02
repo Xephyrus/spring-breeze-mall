@@ -177,6 +177,7 @@ const datetime = computed(() => {
 
   return `${hour}:${minute}:${seconds}`
 })
+
 const formatPlayTime = computed(() => {
   let hour: string | number = Math.floor((playTime.value / 60 / 60) % 24) //小时
   let minute: string | number = Math.floor((playTime.value / 60) % 60) //分钟
@@ -281,6 +282,7 @@ const destroyRecorder = (callBack?: () => void) => {
     }
   })
 }
+
 const playTimeouts = () => {
   playTimeout = setInterval(() => {
     const time = Math.trunc(recorder?.getPlayTime() ?? 0)

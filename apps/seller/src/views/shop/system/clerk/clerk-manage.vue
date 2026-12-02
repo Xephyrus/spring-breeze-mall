@@ -250,14 +250,21 @@ interface FormInstanceLike {
 }
 
 const searchFormRef = ref(null);
+
 const tableRef = ref(null);
+
 const dep = ref(null);
+
 const editFormRef = ref<FormInstanceLike | null>(null);
+
 const editDepTree = ref<DepartmentTreeInstance | null>(null);
+
 const addForm = ref<FormInstanceLike | null>(null);
+
 const addDepTree = ref<DepartmentTreeInstance | null>(null);
 
 const open = ref(0);
+
 const loading = ref(true); // 加载状态
 const selectCount = ref(0); // 已选数量
 const selectList = ref<ClerkRow[]>([]); // 已选数据列表
@@ -278,9 +285,11 @@ const searchForm = reactive<{
   sort: "createTime",
   order: "desc",
 });
+
 const modalType = ref(0); // 新增编辑标识
 const userModalVisible = ref(false); // 用户modal显隐
 const userEditModalVisible = ref(false);
+
 const modalTitle = ref(""); // modal标题
 const form = ref<{
   id?: string | number;
@@ -315,12 +324,17 @@ const editForm = reactive<{
   departmentId: "",
   departmentTitle: "",
 });
+
 const mobile = ref("");
+
 const clerkName = ref("");
 
 const newMember = ref(false);
+
 const oldMember = ref(false);
+
 const memberCheck = ref(false);
+
 const roleList = ref<RoleRow[]>([]); // 角色列表
 const errorPass = ref(""); // 错误提示
 const formValidate = { // 验证规则
@@ -335,6 +349,7 @@ const formValidate = { // 验证规则
     {validator: validateMobile, trigger: "blur"}
   ]
 };
+
 const submitLoading = ref(false); // 提交状态
 const data = ref<ClerkRow[]>([]); // 用户数据
 const total = ref(0); // 总数
@@ -354,6 +369,7 @@ const addFormRules = computed<Record<string, unknown>>(() => {
 function init(): void {
   getUserList();
 }
+
 function checkClerks(): void {
   open.value = String(form.value.mobile ?? "").length;
 
@@ -441,6 +457,7 @@ function changePageSize(v: number): void {
   searchForm.pageNumber = 1;
   getUserList();
 }
+
 function getUserList(): void {
   // 多条件搜索用户列表
   loading.value = true;
@@ -511,6 +528,7 @@ function resetPass(): void {
     }
   });
 }
+
 function updateSubmit(): void {
   submitLoading.value = true;
 

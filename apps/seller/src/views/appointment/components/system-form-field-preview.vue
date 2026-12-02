@@ -124,10 +124,12 @@ const isInlineOptions = computed(() => {
     "TIME_RANGE",
   ].includes(props.field.field_type);
 });
+
 const imageSlotCount = computed(() => {
   const n = Number(props.field.max_upload_count);
   return Math.min(10, Math.max(1, Number.isFinite(n) ? n : 1));
 });
+
 const optionListStacked = computed(() => {
   // 一行放不下两个选项时改为纵向堆叠
   const labels = ((props.field.options ?? []) as Array<{ label?: string }>).map(
@@ -145,9 +147,11 @@ const optionListStacked = computed(() => {
   }
   return false;
 });
+
 const showDefault = computed(() => {
   return props.field.default_visibility === "SHOW";
 });
+
 const singleDefault = computed(() => {
   if (!showDefault.value) return "";
   if (props.field.field_type === "DATE") {
@@ -159,12 +163,14 @@ const singleDefault = computed(() => {
     ? props.field.default_time
     : nowTimeText();
 });
+
 const dateRangeText = computed(() => {
   if (rangeStart.value && rangeEnd.value) {
     return `${rangeStart.value} - ${rangeEnd.value}`;
   }
   return props.field.hint_text || "请选择";
 });
+
 const rangeStart = computed(() => {
   if (!showDefault.value) return "";
   if (props.field.field_type === "DATE_RANGE") {
@@ -176,6 +182,7 @@ const rangeStart = computed(() => {
     ? props.field.default_time_start
     : nowTimeText();
 });
+
 const rangeEnd = computed(() => {
   if (!showDefault.value) return "";
   if (props.field.field_type === "DATE_RANGE") {

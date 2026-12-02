@@ -237,8 +237,11 @@ const { loading, data, total, searchForm, getDataList } = useTable<OrderRow, Ord
     orderPromotionType: "",
   },
 });
+
 const selectDate = ref<Date[] | null>(null);
+
 const orderNumData = ref<OrderNumData>({});
+
 const currentStatus = ref<string | number>("ALL");
 
 // searchFormRef：模板 ref 改名避免与顶层变量互相覆盖
@@ -315,6 +318,7 @@ function orderGoods(row?: OrderRow | null): OrderGoodsRow[] {
   const items = row?.orderItems as OrderGoodsRow[] | undefined;
   return items && items.length ? items : [{}];
 }
+
 function afterSaleText(status?: string | null): string {
   const map: Record<string, string> = {
     NOT_APPLIED: "—",
@@ -326,6 +330,7 @@ function afterSaleText(status?: string | null): string {
   if (!status) return "—";
   return map[status] || "—";
 }
+
 function copyText(text?: string | null): void {
   if (!text) {
     return;
@@ -337,6 +342,7 @@ function copyText(text?: string | null): void {
   }
   copyTextFallback(text, done);
 }
+
 function copyTextFallback(text: string, done: () => void): void {
   const input = document.createElement("textarea");
   input.value = text;
@@ -346,11 +352,13 @@ function copyTextFallback(text: string, done: () => void): void {
   document.body.removeChild(input);
   done();
 }
+
 function clientTypeText(v?: string | null): string {
   const map: Record<string, string> = { H5: "移动端", PC: "PC端", WECHAT_MP: "小程序端", APP: "移动应用端" };
   if (!v) return "-";
   return map[v] || v;
 }
+
 function orderPromotionText(v?: string | null): string {
   const map: Record<string, string> = {
     NORMAL: "普通订单",
@@ -362,6 +370,7 @@ function orderPromotionText(v?: string | null): string {
   if (!v) return "-";
   return map[v] || v;
 }
+
 function paymentMethodText(v?: string | null): string {
   const map: Record<string, string> = {
     NOT_ACTUALLY_PAID: "-",
@@ -373,6 +382,7 @@ function paymentMethodText(v?: string | null): string {
   if (!v) return "-";
   return map[v] || v;
 }
+
 function orderStatusText(v?: string | null): string {
   const map: Record<string, string> = {
     UNPAID: "未付款",
@@ -388,6 +398,7 @@ function orderStatusText(v?: string | null): string {
   if (!v) return "-";
   return map[v] || v;
 }
+
 function orderStatusTagType(
   v?: string | null,
 ): "primary" | "success" | "warning" | "info" | "danger" {
@@ -405,25 +416,30 @@ function orderStatusTagType(
   if (!v) return "info";
   return map[v] || "info";
 }
+
 function init(): void {
   getDataList();
   getOrderNumData();
 }
+
 function changePage(v: number): void {
   searchForm.pageNumber = v;
   getDataList();
 }
+
 function changePageSize(v: number): void {
   searchForm.pageNumber = 1;
   searchForm.pageSize = v;
   getDataList();
 }
+
 function handleSearch(): void {
   searchForm.pageNumber = 1;
   searchForm.pageSize = 20;
   getDataList();
   getOrderNumData();
 }
+
 function selectDateRange(v?: Date[] | null): void {
   if (v && v.length === 2) {
     searchForm.startDate = v[0];
@@ -433,6 +449,7 @@ function selectDateRange(v?: Date[] | null): void {
     searchForm.endDate = "";
   }
 }
+
 function detail(v: OrderRow, openFulfill = false): void {
   customRouterPush({
     name: "order-detail",
@@ -443,6 +460,7 @@ function detail(v: OrderRow, openFulfill = false): void {
     },
   });
 }
+
 function canShip(row?: OrderRow | null): boolean {
   if (!row) return false;
   if (row.allowOperationVO) {
@@ -451,6 +469,7 @@ function canShip(row?: OrderRow | null): boolean {
   if (isNonShippableOrder(row)) return false;
   return row.orderStatus === "UNDELIVERED" || row.orderStatus === "PARTS_DELIVERED";
 }
+
 async function exportOrder(): Promise<void> {
   if (!searchForm.startDate || !searchForm.endDate) {
     Message.error("必须选择时间范围，搜索后进行导出！");
@@ -479,6 +498,7 @@ async function exportOrder(): Promise<void> {
     })
     .catch(() => {});
 }
+
 function orderStatusClick(name?: string | null): void {
   if (name === "ALL" || !name) {
     searchForm.orderStatus = "";
@@ -489,6 +509,7 @@ function orderStatusClick(name?: string | null): void {
   }
   getDataList();
 }
+
 function getOrderNumData(): void {
   const {
     orderStatus: _orderStatus,

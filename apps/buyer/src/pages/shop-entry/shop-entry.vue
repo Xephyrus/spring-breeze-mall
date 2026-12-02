@@ -132,6 +132,7 @@ const secondData = reactive<ShopEntryForm>({}); // 第二步数据
 const thirdData = reactive<ShopEntryForm>({}); // 第三步数据
 const storeDisable = ref(""); // APPLY OPEN 开店中 CLOSED 关闭 REFUSED 拒绝 APPLYING 申请中，审核
 const initLoading = ref(true);
+
 const agreementAccepted = ref(false); // 是否已同意入驻协议
 
 const steps = [

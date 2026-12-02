@@ -205,9 +205,13 @@ import { unixToDate } from "@/utils/filters";
 import { useAppStore } from "@/stores/app";
 
 import config from "@/config";
+
 const mainColor = config.mainColor;
+
 const route = useRoute();
+
 const router = useRouter();
+
 const appStore = useAppStore();
 
 /** 秒杀活动详情 */
@@ -258,9 +262,13 @@ interface LiliDialogInstance {
 }
 
 const tabCurrent = ref<string | number>("0");
+
 const promotionStatus = ref("");
+
 const loading = ref(false);
+
 const submitLoading = ref(false);
+
 const searchForm = reactive<{
   pageNumber: number;
   pageSize: number;
@@ -269,9 +277,13 @@ const searchForm = reactive<{
   pageNumber: 1,
   pageSize: 20,
 });
+
 const total = ref(0);
+
 const data = ref<SeckillDetail[]>([]);
+
 const goodsList = ref<SeckillSlot[]>([]);
+
 const readonlyGoodsList = ref<SeckillGoodsRow[]>([]);
 
 // liliDialogRef：模板 ref 改名避免与 import 的组件同名互相覆盖
@@ -280,6 +292,7 @@ const liliDialogRef = ref<LiliDialogInstance | null>(null);
 const readonly = computed(() => {
   return route.query.mode === "view" || promotionStatus.value !== "NEW";
 });
+
 const tabIndex = computed(() => {
   return Number(tabCurrent.value) || 0;
 });
@@ -311,19 +324,24 @@ function seckillStatusTagType(
   if (!status) return "danger";
   return map[status] || "danger";
 }
+
 function closeCurrentPage() {
   router.back();
 }
+
 function init() {
   getSeckillMsg();
 }
+
 function changePage() {
   getReadonlyGoodsList();
 }
+
 function changePageSize() {
   searchForm.pageNumber = 1;
   getReadonlyGoodsList();
 }
+
 function getSeckillMsg(): void {
   const seckillId = Array.isArray(route.query.id) ? route.query.id[0] : route.query.id;
   seckillDetail(String(seckillId ?? "")).then((res) => {
@@ -346,6 +364,7 @@ function getSeckillMsg(): void {
     }
   });
 }
+
 function getManageGoodsList(): void {
   const hours = data.value[0]?.hours;
   if (!hours) return;
@@ -377,6 +396,7 @@ function getManageGoodsList(): void {
     }
   });
 }
+
 function getReadonlyGoodsList(): void {
   loading.value = true;
   searchForm.seckillId = String(route.query.id ?? "");
@@ -389,6 +409,7 @@ function getReadonlyGoodsList(): void {
     }
   });
 }
+
 function openSkuList(): void {
   const dialog = liliDialogRef.value;
   if (!dialog) return;
@@ -399,6 +420,7 @@ function openSkuList(): void {
   }));
   dialog.open("goods");
 }
+
 function selectedGoodsData(selected: SeckillGoodsRow[]): void {
   const slot = goodsList.value[tabIndex.value];
   const timeLine = slot?.timeLine;
@@ -467,6 +489,7 @@ function delGoods(index: number, row: SeckillGoodsRow): void {
   goodsList.value[tabIndex.value]?.list.splice(index, 1);
   Message.success("删除成功");
 }
+
 function save(): void {
   const applyVos: SeckillGoodsRow[] = [];
   goodsList.value.forEach((slot) => {
@@ -494,6 +517,7 @@ function save(): void {
       submitLoading.value = false;
     });
 }
+
 function unixDate(time?: string | number | null): string {
   return unixToDate(new Date(time ?? 0).getTime() / 1000);
 }

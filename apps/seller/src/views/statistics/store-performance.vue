@@ -116,12 +116,14 @@ function initDefaultRange() {
   start.setDate(start.getDate() - 6);
   dateRange.value = [formatDate(start, true), formatDate(end, false)];
 }
+
 function formatDate(date: Date, startOfDay: boolean): string {
   const y = date.getFullYear();
   const m = String(date.getMonth() + 1).padStart(2, "0");
   const d = String(date.getDate()).padStart(2, "0");
   return startOfDay ? `${y}-${m}-${d} 00:00:00` : `${y}-${m}-${d} 23:59:59`;
 }
+
 function buildParams(base: Record<string, unknown> = params): Record<string, unknown> {
   const p: Record<string, unknown> = { ...base };
   if (dateRange.value && dateRange.value.length === 2) {
@@ -130,18 +132,22 @@ function buildParams(base: Record<string, unknown> = params): Record<string, unk
   }
   return p;
 }
+
 function handleExport() {
   API_Statistics.exportStorePerformanceReport(buildParams()).then((blob) => {
     downloadBlob(blob, "店铺业绩报表.xlsx");
   });
 }
+
 function formatMoney(val?: number | string | null): string {
   return unitPrice(val, "￥");
 }
+
 function formatPercent(val?: number | string | null): string {
   if (val == null || val === "") return "0%";
   return `${Number(val).toFixed(2)}%`;
 }
+
 function rateClass(rate?: string | null): string {
   if (!rate) return "";
   if (rate.startsWith("+")) return "trend-up";

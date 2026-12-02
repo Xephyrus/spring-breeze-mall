@@ -134,6 +134,7 @@ const props = defineProps({
 });
 
 const router = useRouter();
+
 const appStore = useAppStore();
 
 /** 分类节点：接口/缓存下发的一级、二级分类都带 id，children 为下级分类 */
@@ -144,6 +145,7 @@ interface CateItem extends CategoryNode {
 
 const panel = ref(false); // 二级分类展示
 const panelIndex = ref(-1);
+
 const panelData = ref<CateItem[]>([]); // 二级分类数据
 const showFirstList = ref(false); // 始终展示一级列表
 const cateList = ref<CateItem[]>([]); // 商品分类

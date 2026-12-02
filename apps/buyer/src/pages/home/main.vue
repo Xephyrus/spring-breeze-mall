@@ -168,6 +168,7 @@ import { orderStatusList } from "./enumeration.js";
 defineOptions({ name: "UserCenterHome" });
 
 const router = useRouter();
+
 const appStore = useAppStore();
 
 /** 最近订单商品：接口部分字段名为 name（非 goodsName） */
@@ -186,23 +187,39 @@ function recordsOf<T>(res: BuyerResponse | null): T[] {
 }
 
 const displayName = ref("会员");
+
 const waitPay = ref(0);
+
 const waitShip = ref(0);
+
 const waitReceive = ref(0);
+
 const afterSale = ref(0);
+
 const couponCount = ref(0);
+
 const balance = ref(0);
+
 const point = ref(0);
+
 const gradeName = ref("-");
+
 const recentOrders = ref<OrderRow[]>([]);
+
 const tracks = ref<CollectRow[]>([]);
+
 const favorites = ref<CollectRow[]>([]);
+
 const ordersLoaded = ref(false);
+
 const tracksLoaded = ref(false);
+
 const favoritesLoaded = ref(false);
 
 const unreadMsg = computed(() => appStore.unreadMsg);
+
 const unreadLabel = computed(() => (unreadMsg.value > 99 ? "99+" : String(unreadMsg.value)));
+
 const orderStats = computed(() => [
   { key: "pay", label: "待付款", count: waitPay.value, action: () => goOrder("WAIT_PAY") },
   { key: "ship", label: "待发货", count: waitShip.value, action: () => goOrder("WAIT_SHIP") },

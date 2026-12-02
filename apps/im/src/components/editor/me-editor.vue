@@ -113,6 +113,7 @@ import {
 } from "@/api/chat";
 
 defineOptions({ name: "MeEditor" });
+
 const props = defineProps({
   // 后端 li_im_talk.id；不使用接收方 ID 代替会话 ID，避免图片存入错误会话。
   talkId: { type: [String, Number], default: "" },
@@ -123,9 +124,13 @@ const emit = defineEmits(["keyboard-event", "send", "send-image"]);
 const dialogueStore = useDialogueStore();
 
 const popoverEmoticon = ref<{ hide: () => void } | null>(null);
+
 const restFile = ref<HTMLInputElement | null>(null);
+
 const restFile2 = ref<HTMLInputElement | null>(null);
+
 const textarea = ref<HTMLTextAreaElement | null>(null);
+
 const fileManageRef = ref<{ clear: () => void; upload: (file: File) => void } | null>(null);
 
 const talkUser = computed(() => dialogueStore.indexName);

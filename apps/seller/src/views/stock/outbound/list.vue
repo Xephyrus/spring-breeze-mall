@@ -166,7 +166,9 @@ interface OutboundQuery {
 }
 
 const searchFormRef = ref(null);
+
 const dateRange = ref<string[]>([]);
+
 const currentStatus = ref<string | number>("ALL");
 
 type TagType = "info" | "warning" | "success" | "danger";
@@ -295,6 +297,7 @@ function handleCancel(row: OutboundRow) {
 
 // ========== 审核弹窗相关 ==========
 const auditDialogVisible = ref(false);
+
 const auditLoading = ref(false);
 /** Element Plus 表单实例（只用到 validate） */
 interface FormInstanceLike {
@@ -302,7 +305,9 @@ interface FormInstanceLike {
 }
 
 const auditFormRef = ref<FormInstanceLike | null>(null);
+
 const currentOutbound = ref<OutboundRow | null>(null);
+
 const auditForm = reactive({
   pass: true,
   auditRemark: "",

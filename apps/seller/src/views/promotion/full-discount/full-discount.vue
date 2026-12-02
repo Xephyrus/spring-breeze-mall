@@ -142,6 +142,7 @@ const props = defineProps({
 });
 
 const route = useRoute();
+
 const router = useRouter();
 
 const currentActivityType = computed(() => {
@@ -214,9 +215,13 @@ interface FullDiscountQuery {
 type TagType = "info" | "success" | "danger" | "warning" | "primary";
 
 const selectDate = ref<Date[]>([]);
+
 const total = ref(0);
+
 const loading = ref(false);
+
 let queryVersion = 0;
+
 const searchForm = reactive<FullDiscountQuery>({
   pageNumber: 1,
   pageSize: 20,
@@ -225,7 +230,9 @@ const searchForm = reactive<FullDiscountQuery>({
   promotionName: "",
   promotionStatus: "",
 });
+
 const data = ref<FullDiscountRow[]>([]);
+
 const searchFormRef = ref(null);
 
 watch(currentActivityType, () => {

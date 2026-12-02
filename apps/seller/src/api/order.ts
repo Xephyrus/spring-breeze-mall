@@ -75,18 +75,21 @@ export const editOrderConsignee = (sn: string | number, params: Query) => {
 export const getComplainPage = (params: Query) => {
   return getRequest<unknown>(`/order/complain`, params);
 };
+
 export const getOrderComplain = getComplainPage;
 
 //获取投诉详情
 export const getComplainDetail = (id: string | number) => {
   return getRequest<unknown>(`/order/complain/${id}`);
 };
+
 export const getOrderComplainDetail = getComplainDetail;
 
 //添加交易投诉对话
 export const addOrderComplaint = (params: Query) => {
   return postRequest<null>(`/order/complain/communication`, params);
 };
+
 export const addOrderCommunication = addOrderComplaint;
 
 // 更新投诉状态
@@ -147,12 +150,14 @@ export const getVerificationRecords = (params: Query) => {
 export const afterSaleOrderPage = (params: Query) => {
   return getRequest<unknown>(`/order/afterSale/page`, params);
 };
+
 export const getAfterSaleOrderPage = afterSaleOrderPage;
 
 // 售后服务单详情
 export const afterSaleOrderDetail = (sn: string | number) => {
   return getRequest<unknown>(`/order/afterSale/${sn}`);
 };
+
 export const getAfterSaleOrderDetail = afterSaleOrderDetail;
 
 // 获取售后原因分页列表

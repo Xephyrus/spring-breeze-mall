@@ -89,14 +89,17 @@ import { useAppStore } from "@/stores/app";
 defineOptions({ name: "message-index" });
 
 const route = useRoute();
+
 const appStore = useAppStore();
 
 const loading = ref(true);
+
 const mesTypeList = ref([
   { type: "unread", title: "未读消息", icon: Bell },
   { type: "read", title: "已读消息", icon: ChatDotRound },
   { type: "recycleBin", title: "回收站", icon: Delete },
 ]);
+
 const params = reactive({
   status: "UN_READY",
   pageNumber: 1,
@@ -104,6 +107,7 @@ const params = reactive({
   sort: "createTime",
   order: "desc",
 });
+
 const total = ref(0);
 /** 站内消息行 */
 interface MessageRow {
@@ -115,13 +119,18 @@ interface MessageRow {
 }
 
 const currentMesList = ref<MessageRow[]>([]);
+
 const currentMessageType = ref("unread");
+
 const currentTypeIcon = computed(() => {
   const item = mesTypeList.value.find((i) => i.type === currentMessageType.value);
   return item ? item.icon : Bell;
 });
+
 const expandedId = ref("");
+
 const unReadCount = ref(0);
+
 const noDataText = ref("暂无未读消息");
 
 onMounted(() => {
@@ -143,9 +152,11 @@ function contentText(html?: string | null): string {
 function changePage() {
   refreshMessage();
 }
+
 function changePageSize() {
   refreshMessage();
 }
+
 function refreshMessage() {
   let status;
   const type = currentMessageType.value;
@@ -163,6 +174,7 @@ function refreshMessage() {
     }
   });
 }
+
 function refreshUnreadCount() {
   API_Index.getAllMessage(params).then((res) => {
     if (res.success) {
@@ -174,6 +186,7 @@ function refreshUnreadCount() {
     }
   });
 }
+
 function getAll() {
   API_Index.getAllMessage(params).then((res) => {
     loading.value = false;
@@ -187,6 +200,7 @@ function getAll() {
     }
   });
 }
+
 function setCurrentMesType(type: string): void {
   if (currentMessageType.value !== type) {
     expandedId.value = "";
@@ -198,6 +212,7 @@ function setCurrentMesType(type: string): void {
   params.pageNumber = 1;
   refreshMessage();
 }
+
 function toggleMessage(row: { id?: string | number }): void {
   if (expandedId.value === row.id) {
     expandedId.value = "";
@@ -214,6 +229,7 @@ function toggleMessage(row: { id?: string | number }): void {
     });
   }
 }
+
 function markAsRead(v: { id?: string | number }): void {
   loading.value = true;
   if (v.id == null) return;
@@ -225,6 +241,7 @@ function markAsRead(v: { id?: string | number }): void {
     }
   });
 }
+
 function deleteMes(v: { id?: string | number }): void {
   loading.value = true;
   if (v.id == null) return;
@@ -233,6 +250,7 @@ function deleteMes(v: { id?: string | number }): void {
     if (res.success) refreshMessage();
   });
 }
+
 function restoreMes(v: { id?: string | number }): void {
   if (v.id == null) return;
   API_Index.reductionMessage({ id: v.id }, {}).then((res) => {
@@ -240,6 +258,7 @@ function restoreMes(v: { id?: string | number }): void {
     if (res.success) refreshMessage();
   });
 }
+
 function deleteReal(v: { id?: string | number }): void {
   loading.value = true;
   if (v.id == null) return;

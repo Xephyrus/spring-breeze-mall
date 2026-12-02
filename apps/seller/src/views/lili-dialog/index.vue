@@ -90,9 +90,13 @@ interface SelectedGoods {
 }
 
 const goodsVisible = ref(false);
+
 const linkVisible = ref(false);
+
 const goodsFlag = ref(false);
+
 const goodsData = ref<SelectedGoods[]>([]);
+
 const linkData = ref("");
 
 // 模板 ref：原 ref="goodsDialog" 与 import 的组件同名，改名避免互相覆盖
@@ -119,12 +123,14 @@ const flag = computed({
 function clearGoodsSelected() {
   goodsData.value = [];
 }
+
 function clickClose() {
   goodsVisible.value = false;
   linkVisible.value = false;
   goodsFlag.value = false;
   emit("closeFlag", false);
 }
+
 function singleGoods(): void {
   const timer = setInterval(() => {
     const dialog = goodsDialogRef.value as { type?: string } | null;
@@ -134,6 +140,7 @@ function singleGoods(): void {
     }
   }, 100);
 }
+
 function clickOK() {
   if (goodsVisible.value) {
     emit("selectedGoodsData", goodsData.value);
@@ -142,6 +149,7 @@ function clickOK() {
   }
   clickClose();
 }
+
 function open(type?: string, mutiple?: boolean): void {
   if (type === "goods") {
     goodsFlag.value = true;

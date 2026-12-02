@@ -53,12 +53,17 @@ import vueQr from 'vue-qr';
 import { payCallback, pay } from '@/api/pay.js';
 
 const route = useRoute();
+
 const router = useRouter();
 
 const qrcode = ref('');
+
 const params = ref(route.query);
+
 const num = ref(0);
+
 const payLoading = ref(false);
+
 const payError = ref('');
 let interval: ReturnType<typeof setInterval> | null = null;
 

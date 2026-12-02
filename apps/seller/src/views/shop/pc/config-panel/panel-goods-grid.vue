@@ -232,10 +232,13 @@ type LinkPickerFn = (
 type GoodsPickerFn = (callback: (goods: Record<string, unknown>[]) => void, selected?: unknown) => void;
 
 const openImagePicker = inject<ImagePickerFn | null>('openImagePicker', null);
+
 const openLinkPicker = inject<LinkPickerFn | null>('openLinkPicker', null);
+
 const openGoodsPicker = inject<GoodsPickerFn | null>('openGoodsPicker', null);
 
 const fallbackModal = ref(false);
+
 const tempSelectedGoods = ref<PanelRow[]>([]);
 
 // 1. 选择更多链接

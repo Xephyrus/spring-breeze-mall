@@ -98,13 +98,19 @@ interface ThirdAccountType {
 }
 
 const connectLoading = ref(false);
+
 const bindModalVisible = ref(false);
+
 const bindSubmitLoading = ref(false);
+
 const connectBoundTypes = ref<string[]>([]);
+
 const thirdAccountTypes = ref<ThirdAccountType[]>([
   { type: 'WECHAT', label: '微信' }
 ]);
+
 const qrCodeLoading = ref(false);
+
 const qrCodeBase64 = ref('');
 /** 绑定第三方账户表单 */
 type BindForm = {
@@ -112,6 +118,7 @@ type BindForm = {
   typeLabel: string;
   unionID: string;
 };
+
 const bindForm = reactive<BindForm>({
   type: '',
   typeLabel: '',
@@ -119,11 +126,13 @@ const bindForm = reactive<BindForm>({
 });
 
 const wechatConnect = computed(() => thirdAccountTypes.value[0]);
+
 const qrCodeSrc = computed(() => {
   if (!qrCodeBase64.value) return ''
   if (qrCodeBase64.value.startsWith('data:image')) return qrCodeBase64.value
   return `data:image/png;base64,${qrCodeBase64.value}`
 });
+
 const bindModalOkText = computed(() => {
   if (bindForm.type === 'WECHAT') return '我已完成绑定'
   return '确定'
@@ -146,6 +155,7 @@ function getPwdStatus () {}
 function isBound (type: string) {
   return connectBoundTypes.value.includes(type)
 }
+
 function refreshConnectBinds () {
   connectLoading.value = true
   return getThirdAccountBindList()
@@ -158,6 +168,7 @@ function refreshConnectBinds () {
       connectLoading.value = false
     })
 }
+
 function openBindModal (item: ThirdAccountType) {
   bindForm.type = item.type
   bindForm.typeLabel = item.label
@@ -168,6 +179,7 @@ function openBindModal (item: ThirdAccountType) {
     fetchWechatQrCode()
   }
 }
+
 function resetBindForm () {
   bindForm.type = ''
   bindForm.typeLabel = ''
@@ -176,6 +188,7 @@ function resetBindForm () {
   qrCodeBase64.value = ''
   bindSubmitLoading.value = false
 }
+
 function fetchWechatQrCode () {
   if (bindForm.type !== 'WECHAT') return
   const rawUserInfo = storage.getItem('userInfo')
@@ -203,6 +216,7 @@ function fetchWechatQrCode () {
       qrCodeLoading.value = false
     })
 }
+
 function submitBind () {
   if (bindSubmitLoading.value) return
   if (bindForm.type === 'WECHAT' && !bindForm.unionID) {
@@ -249,6 +263,7 @@ function submitBind () {
       bindSubmitLoading.value = false
     })
 }
+
 function confirmUnbind (item: ThirdAccountType) {
   Modal.confirm({
     title: '解绑确认',

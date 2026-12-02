@@ -34,8 +34,11 @@ import { v4 as uuid } from 'uuid';
 import Storage from '@/plugins/storage';
 import { getMemberMsg } from '@/api/login';
 import { listPointsCoupons, exchangePointsCoupon } from '@/api/points-coupon';
+
 const rows = ref<CouponRow[]>([]), pageNumber = ref(1), total = ref(0), loading = ref(false), failed = ref(false), busy = ref<string | number>('');
+
 const balance = ref<number | null>(null);
+
 let version = 0, alive = true;
 /** 账户标识用于隔离异步结果和重试请求号。 */
 function account() {

@@ -46,7 +46,9 @@ interface MockAxiosInstance {
 }
 
 type RequestHandler = (config: RequestConfig) => RequestConfig;
+
 type ResponseHandler = (response: ResponseLike) => ResponseLike;
+
 type ErrorHandler = (error: RejectionLike) => never | Promise<never>;
 
 type Ctx = {

@@ -71,6 +71,7 @@ const showAddr = ref(false); // 控制模态框显隐
 const formData = ref<AddressRow>({ // 表单数据
   isDefault: false
 });
+
 const ruleInline = { // 验证规则
   name: [{ required: true, message: '请输入收件人姓名', trigger: 'blur' }],
   address: [{ required: true, message: '请输入地址', trigger: 'change' }],
@@ -87,9 +88,11 @@ const ruleInline = { // 验证规则
     }
   ]
 };
+
 const loading = ref(false); // 提交的加载状态
 
 const formRef = ref<FormInstance | null>(null);
+
 const mapRef = ref<{ open: () => void } | null>(null);
 
 function save () { // 保存地址

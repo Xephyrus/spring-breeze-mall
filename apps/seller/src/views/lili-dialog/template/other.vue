@@ -78,14 +78,18 @@ const linkList = ref([
   { title: "砍价", icon: markRaw(Share), ___type: "bargain" },
   { title: "积分商城", icon: markRaw(ShoppingBag), ___type: "point" },
 ]);
+
 const linkItem = ref({
   title: "外部链接",
   icon: markRaw(Link),
   ___type: "link",
   url: "",
 });
+
 const linkVisible = ref(false);
+
 const linkPopoverVisible = ref(false);
+
 const selectedIndex = ref(9999999);
 
 /** 「其他」分类里的链接项 */
@@ -102,6 +106,7 @@ function showLinkItem(item: OtherLinkItem): boolean {
     route.name !== "renovation"
   );
 }
+
 function handleLink(val: OtherLinkItem, index: number): void {
   val = { ...val, ___type: "other" };
   selectedIndex.value = index;

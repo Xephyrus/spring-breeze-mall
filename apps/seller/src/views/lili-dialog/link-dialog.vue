@@ -42,6 +42,7 @@ interface LinkItem {
 const changed = ref<LinkItem | null>(null);
 // wap 为共享的模块级数组，保持原 data 引用同一数组的行为
 const wap = ref(wapList);
+
 const activeTab = ref<string | number>(wapList[0]?.title || "");
 // v-for 内模板 ref 收集为数组
 const liliComponentRef = ref([]);

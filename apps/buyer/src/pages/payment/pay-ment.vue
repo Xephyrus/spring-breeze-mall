@@ -44,14 +44,21 @@ import { asVo } from "@/types/vo/common";
 import type { PayTradeDetail } from "@/types/vo/common";
 
 const route = useRoute();
+
 const router = useRouter();
 
 const payDetail = ref<PayTradeDetail>({});
+
 const support = ref<NonNullable<PayTradeDetail["support"]>>([]);
+
 const walletValue = ref(0);
+
 const endTime = ref(0);
+
 const endText = ref('订单已超时取消');
+
 const isStart = ref(false);
+
 const now = ref(Date.now());
 let countdownTimer: ReturnType<typeof setInterval> | null = null;
 

@@ -593,6 +593,7 @@ const configPanelRef = ref<{
   selectComponentTab?: () => void;
   selectRowTab?: () => void;
 } | null>(null);
+
 const currentConfigTab = ref('component');
 
 function isCurrentRowSelected(rowId: string | number | null): boolean {
@@ -943,7 +944,9 @@ const liliDialogRef = ref<{
   clearGoodsSelected?: () => void;
   open?: (type: string) => void;
 } | null>(null);
+
 const pendingLinkCallback = ref<((payload: unknown) => void) | null>(null);
+
 const pendingGoodsCallback = ref<((payload: unknown) => void) | null>(null);
 
 function openLinkPicker(callback: (payload: unknown) => void): void {
@@ -1048,13 +1051,16 @@ provide('openLinkPicker', openLinkPicker);
 provide('openGoodsPicker', openGoodsPicker);
 
 const picModelFlag = ref(false);
+
 const ossManageRef = ref<{
   selectImage?: boolean;
   fileType?: string;
   changeFileType?: () => void;
   open?: (type: string) => void;
 } | null>(null);
+
 const pendingImageCallback = ref<((url: string, val: unknown) => void) | null>(null);
+
 const currentPickerType = ref('pic');
 
 function openImagePicker(callback: (url: string, val: unknown) => void): void {
@@ -1108,6 +1114,7 @@ function handleImageDialogClose() {
 
 provide('openImagePicker', openImagePicker);
 provide('openVideoPicker', openVideoPicker);
+
 function handleAddNewRow() {
 
   markDirty();

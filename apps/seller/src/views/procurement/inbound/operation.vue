@@ -120,6 +120,7 @@ defineOptions({ name: "procurement-inbound-operation" });
 const route = useRoute();
 
 const readonly = ref(false);
+
 const submitLoading = ref(false);
 /** 可入库的采购单 */
 interface PurchaseOrderOption {
@@ -161,13 +162,19 @@ const form = reactive<{
   procurementOrderId: "",
   certificateImages: [],
 });
+
 const orderOptions = ref<PurchaseOrderOption[]>([]);
+
 const items = ref<InboundItemRow[]>([]);
+
 const detail = ref<InboundDetail>({});
+
 const inboundItems = ref<InboundItemRow[]>([]);
+
 const certificateImageList = ref<string[]>([]);
 
 const pageTitle = computed(() => (readonly.value ? "入库单详情" : "新建入库单"));
+
 const totalInboundQuantity = computed(() =>
   (inboundItems.value || []).reduce(
     (sum, item) => sum + (Number(item.inboundQuantity) || 0),
@@ -210,6 +217,7 @@ function onInboundQtyBlur(row: InboundItemRow): void {
     row.inboundQuantity = val;
   }
 }
+
 function loadPendingOrders() {
   getProcurementOrderPage({
     pageNumber: 1,
@@ -226,6 +234,7 @@ function loadPendingOrders() {
     }
   });
 }
+
 function onOrderChange(orderId: string | number): void {
   if (!orderId) {
     items.value = [];
@@ -244,6 +253,7 @@ function onOrderChange(orderId: string | number): void {
     }
   });
 }
+
 function loadInboundDetail(id: string | number): void {
   getProcurementInboundDetail(id).then((res) => {
     if (res.success) {
@@ -266,6 +276,7 @@ function parseCertificateImages(val?: string | string[] | null): string[] {
     .map((s) => s.trim())
     .filter(Boolean);
 }
+
 function handleSubmit(): void {
   if (!form.procurementOrderId) {
     Message.warning("请选择采购单");
@@ -300,6 +311,7 @@ function handleSubmit(): void {
       submitLoading.value = false;
     });
 }
+
 function goBack() {
   customRouterPush({ name: "procurement-inbound-list" });
 }

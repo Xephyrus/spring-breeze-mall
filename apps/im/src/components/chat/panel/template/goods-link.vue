@@ -29,8 +29,11 @@ import { useDialogueStore } from "@/stores/dialogue";
 import { useTalkStore } from "@/stores/talk";
 
 const userStore = useUserStore();
+
 const appStore = useAppStore();
+
 const dialogueStore = useDialogueStore();
+
 const talkStore = useTalkStore();
 
 const props = defineProps({
@@ -41,10 +44,13 @@ const props = defineProps({
 });
 
 const btnHide = ref<string | undefined>(undefined);
+
 const hide = ref(true);
 
 const id = computed(() => userStore.id);
+
 const indexName = computed(() => dialogueStore.indexName);
+
 const toUser = computed(() => userStore.toUser);
 // 图片加载失败时的默认图（onerror 属性值）
 const defaultAvatar = computed(() => appStore.defaultAvatar);

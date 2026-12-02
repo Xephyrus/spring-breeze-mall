@@ -38,15 +38,22 @@ interface BenefitRow extends MemberBenefit {
   benefitDesc?: string;
   benefitType?: string;
 }
+
 interface EnabledGradeDetail extends MemberGradeDetail {
   grade: MemberGrade;
   benefits?: BenefitRow[];
 }
+
 const selectedId = ref<Id | undefined>(undefined), detail = ref<BenefitRow | null>(null)
+
 const enabledGrades = computed<EnabledGradeDetail[]>(() => props.gradeDetails.filter((item): item is EnabledGradeDetail => item.grade?.gradeState === 'OPEN'))
+
 const selected = computed(()=>enabledGrades.value.find((item)=>item.grade?.id === selectedId.value))
+
 const current = computed(()=>enabledGrades.value.find((item)=>item.grade?.id === props.currentGradeId))
+
 const owned = (benefit: MemberBenefit) => (current.value?.benefits || []).some((item)=>item.id === benefit.id)
+
 function config(benefit: MemberBenefit) { try { return JSON.parse(benefit.benefitConfig || '{}') } catch { return {} } }
 watch([()=>props.currentGradeId,enabledGrades],()=>{
   if(!selectedId.value || !enabledGrades.value.some((item)=>item.grade.id===selectedId.value)) selectedId.value=props.currentGradeId || enabledGrades.value[0]?.grade.id || ''

@@ -53,14 +53,19 @@ function formatSeconds(value: number | string) {
 }
 
 const loading = ref(true)
+
 const isPlay = ref(false)
+
 const duration = ref(0)
+
 const currentTime = ref(0)
+
 const progress = ref(0)
 
 const audio = ref<HTMLAudioElement | null>(null)
 
 const getTotalDuration = computed(() => formatSeconds(duration.value))
+
 const getCurrDuration = computed(() => formatSeconds(currentTime.value))
 
 function toPlay() {

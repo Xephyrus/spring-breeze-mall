@@ -85,6 +85,7 @@ defineOptions({ name: "procurement-inventory-count-detail" });
 const route = useRoute();
 
 const loading = ref(false);
+
 const exporting = ref(false);
 /** 盘点单详情 */
 interface InventoryDetail {
@@ -116,9 +117,13 @@ interface InventoryQuery {
 }
 
 const detail = ref<InventoryDetail>({});
+
 const data = ref<InventoryItem[]>([]);
+
 const total = ref(0);
+
 const sn = ref("");
+
 const searchForm = ref<InventoryQuery>({
   pageNumber: 1,
   pageSize: 20,
@@ -164,10 +169,12 @@ function getDataList(): void {
       loading.value = false;
     });
 }
+
 function handleSearch() {
   searchForm.value.pageNumber = 1;
   getDataList();
 }
+
 function handleReset() {
   searchForm.value = {
     pageNumber: 1,
@@ -176,6 +183,7 @@ function handleReset() {
   };
   getDataList();
 }
+
 function handleExport(): void {
   const id = queryId();
   if (!id) return;
@@ -188,6 +196,7 @@ function handleExport(): void {
       exporting.value = false;
     });
 }
+
 function goBack() {
   customRouterPush({ name: "procurement-inventory-count-list" });
 }

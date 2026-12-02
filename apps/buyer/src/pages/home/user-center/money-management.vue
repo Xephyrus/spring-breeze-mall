@@ -216,15 +216,18 @@ interface WithdrawRecord extends WithdrawRow {
 const router = useRouter();
 
 const formDataRef = ref<FormInstance | null>(null);
+
 const withdrawApplyFormDataRef = ref<FormInstance | null>(null);
 
 const activeWalletTab = ref("log");
+
 const walletTabs = ["余额日志", "充值记录", "提现记录"]; // 钱包页签
 const walletTabKeys = ["log", "recharge", "withdrawApply"]; // 页签对应标识
 const activeWalletTabIndex = computed(() => {
   const index = walletTabKeys.indexOf(activeWalletTab.value);
   return index > -1 ? index : 0;
 });
+
 const frozenDeposit = ref(0); // 冻结余额
 const memberDeposit = ref(0); // 余额
 
@@ -277,6 +280,7 @@ const withdrawApplyFormValidate = {
     {required: true, message: '请输入第三方登录账号'},
   ],
 };
+
 const formValidate = {
   price: [
     {required: true, message: '请输入大于等于1小于9999的合法充值金额'},
@@ -287,8 +291,11 @@ const formValidate = {
     }
   ]
 };
+
 const logColumnsData = ref<PageData<WalletLogRow>>({});
+
 const rechargeListData = ref<PageData<RechargeRecord>>({});
+
 const withdrawApplyColumnsListData = ref<PageData<WithdrawRecord>>({});
 
 onMounted(() => {
@@ -308,6 +315,7 @@ function init() {
     }
   });
 }
+
 function tabPaneChange(v: string) {
   activeWalletTab.value = v;
   if (v === 'recharge') {
@@ -340,14 +348,17 @@ function getWithdrawApplyData() {
     }
   });
 }
+
 function rechargeStatusText (status?: string): string {
   const map: Record<string, string> = { PAID: '已付款', UNPAID: '未付款', CANCEL: '已取消' }
   return (status && map[status]) || status || '—'
 }
+
 function rechargeWayText (way?: string): string {
   const map: Record<string, string> = { ALIPAY: '支付宝', WECHAT: '微信', BANK_TRANSFER: '线下转账' }
   return (way && map[way]) || way || '—'
 }
+
 function withdrawStatusText (status?: string): string {
   const map: Record<string, string> = {
     APPLY: '申请中',
@@ -362,6 +373,7 @@ function changePage(v: number) {
   walletForm.pageNumber = v;
   init();
 }
+
 function changePageSize(v: number) {
   walletForm.pageNumber = 1;
   walletForm.pageSize = v;
@@ -372,6 +384,7 @@ function rechargeChangePage(v: number) {
   rechargeForm.pageNumber = v;
   getRechargeData();
 }
+
 function rechargeChangePageSize(v: number) {
   rechargeForm.pageNumber = 1;
   rechargeForm.pageSize = v;
@@ -382,6 +395,7 @@ function withdrawChangePage(v: number) {
   withdrawApplyForm.pageNumber = v;
   getWithdrawApplyData();
 }
+
 function withdrawChangePageSize(v: number) {
   withdrawApplyForm.pageNumber = 1;
   withdrawApplyForm.pageSize = v;
