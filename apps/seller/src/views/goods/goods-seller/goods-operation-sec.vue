@@ -2676,6 +2676,18 @@ function checkRequiredParams(): boolean {
   return false;
 }
 
+/** 商品单位有效性检查：单位不在可选列表里时清空并中止，返回 true 表示应中止 */
+function checkGoodsUnit(submit: { goodsUnit?: string }): boolean {
+  if (goodsUnitList.value && !goodsUnitList.value.find((i) => i === baseInfoForm.value.goodsUnit)) {
+    submit.goodsUnit = "";
+    Message.error("商品单位不存在");
+    jumpToTab("basic");
+    return true;
+  }
+
+  return false;
+}
+
 function save() {
   // 防重复提交：若当前已有请求处于 loading 状态，则直接拦截
   if (submitLoading.value) return;
@@ -2755,16 +2767,7 @@ function save() {
         return;
       }
 
-      // 8. 商品单位有效性检查
-      if (
-        goodsUnitList.value &&
-        !goodsUnitList.value.find((i) => i === baseInfoForm.value.goodsUnit)
-      ) {
-        submit.goodsUnit = "";
-        Message.error("商品单位不存在");
-        jumpToTab("basic");
-        return;
-      }
+      if (checkGoodsUnit(submit)) return;
 
       // 9. 组装 SKU 列表数据
       submit.skuList = [];
