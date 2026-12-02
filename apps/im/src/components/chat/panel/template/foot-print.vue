@@ -1,7 +1,8 @@
 <template>
   <div class="box" @scroll="scrollBottom">
     <div class="tab">
-      <el-tabs v-model="activeName" @tab-click="handleClick" type="card" :stretch=true>
+      <el-tabs :model-value="activeName"
+       @update:model-value="(v) => (activeName = String(v ?? ''))" @tab-click="handleClick" type="card" :stretch=true>
         <el-tab-pane label="最近浏览" name="goods">
           <dl v-if='list.length' class='base-list'>
             <dd :key="index"  @click="linkToGoods(item.goodsId, item.id)" v-for="(item,index) in list">

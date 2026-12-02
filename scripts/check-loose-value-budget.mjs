@@ -59,10 +59,10 @@ const BUDGETS = {
     "as any": 0,
   },
   "apps/im/src": {
-    "LooseValue/LooseArray": 214,
+    "LooseValue/LooseArray": 183,
     LooseRecord: 0,
     "[key: string]: any": 0,
-    ": any": 8,
+    ": any": 0,
     "as any": 0,
   },
 };

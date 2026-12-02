@@ -1,9 +1,10 @@
 <template>
-  <el-tabs v-model="activeName" @tab-click="handleClick" :stretch=true>
+  <el-tabs :model-value="activeName"
+       @update:model-value="(v) => (activeName = String(v ?? ''))" @tab-click="handleClick" :stretch=true>
     <el-tab-pane :label="toUser.storeFlag ? '正在咨询' : '他的足迹'" name="history">
       <div>
-        <GoodsLink :goodsDetail="goodsDetail" v-if="toUser.userId === goodsDetail.storeId"
-          @sendMessage="submitSendMessage" />
+        <!-- GoodsLink 只负责展示商品，不 emit 事件（发送消息由 FootPrint 触发） -->
+        <GoodsLink :goodsDetail="goodsDetail" v-if="toUser.userId === goodsDetail.storeId" />
         <FootPrint :list="footPrintList" @loadMore="loadMoreFootPrint()" :orderList="orderPrintList"
           @sendMessage="submitSendMessage" />
       </div>

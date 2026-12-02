@@ -144,7 +144,7 @@
         <el-main class="main-box ov-hidden full-height no-padding flex">
           <WelcomeModule class="flex-8" v-if="index_name == null" />
           <TalkPanel v-else class="full-height flex-8" :params="params" :goodsParams="goodsParams"
-            :is-online="isFriendOnline" @change-talk="changeTalk" @close-talk="closeTalk" />
+            :is-online="isFriendOnline" @close-talk="closeTalk" />
           <!-- <OtherLink :toUser="toUser" :goodsParams="goodsParams" :id="id" class="flex-4"/> -->
         </el-main>
       </el-container>

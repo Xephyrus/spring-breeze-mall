@@ -8,22 +8,66 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
  * 这些分支一旦写错，表现是「客服端聊天页被反复弹窗 / 无限 reload」。
  */
 
+/** 请求配置（测试只关心 url / headers 这几个字段） */
+interface RequestConfig {
+  url?: string;
+  method?: string;
+  params?: Record<string, string | number>;
+  headers?: Record<string, string | number>;
+  /** 调用方可传的跳登录弹窗开关（utils/request.ts 自己读的） */
+  skipAuthDialog?: boolean;
+}
+
+/** 响应对象 */
+interface ResponseLike {
+  data?: Record<string, unknown>;
+  status?: number;
+  config?: RequestConfig;
+}
+
+/** 失败回调收到的拒绝原因 */
+interface RejectionLike {
+  response?: { status?: number; data?: Record<string, unknown> };
+  config?: RequestConfig;
+  message?: string;
+  code?: string | number;
+}
+
+type RequestHandler = (config: RequestConfig) => RequestConfig;
+type ResponseHandler = (response: ResponseLike) => ResponseLike;
+type ErrorHandler = (error: RejectionLike) => never | Promise<never>;
+
+/** axios 实例（mock）：可调用 + interceptors + defaults */
+interface MockAxiosInstance {
+  (): Promise<{ data: { success: boolean } }>;
+  interceptors: {
+    request: { use: (ok: RequestHandler, err: ErrorHandler) => void };
+    response: { use: (ok: ResponseHandler, err: ErrorHandler) => void };
+  };
+  defaults: Record<string, unknown>;
+}
+
 type Ctx = {
-  requestHandlers: Array<{ ok: (c: any) => any; err: (e: any) => any }>;
-  responseHandlers: Array<{ ok: (r: any) => any; err: (e: any) => any }>;
+  requestHandlers: Array<{ ok: RequestHandler; err: ErrorHandler }>;
+  responseHandlers: Array<{ ok: ResponseHandler; err: ErrorHandler }>;
 };
 
 const ctx: Ctx = { requestHandlers: [], responseHandlers: [] };
 
 vi.mock("axios", () => {
   const create = vi.fn(() => {
-    const service: any = vi.fn(async () => ({ data: { success: true } }));
-    service.interceptors = {
-      request: { use: (ok: any, err: any) => ctx.requestHandlers.push({ ok, err }) },
-      response: { use: (ok: any, err: any) => ctx.responseHandlers.push({ ok, err }) },
+    const service = vi.fn(async () => ({ data: { success: true } }));
+    const instance = service as unknown as MockAxiosInstance;
+    instance.interceptors = {
+      request: {
+        use: (ok: RequestHandler, err: ErrorHandler) => ctx.requestHandlers.push({ ok, err }),
+      },
+      response: {
+        use: (ok: ResponseHandler, err: ErrorHandler) => ctx.responseHandlers.push({ ok, err }),
+      },
     };
-    service.defaults = {};
-    return service;
+    instance.defaults = {};
+    return instance;
   });
   return { default: { create }, AxiosError: class AxiosError extends Error {} };
 });
@@ -42,8 +86,8 @@ vi.mock("@/utils/auth", () => ({
 const messageBox = vi.fn(() => Promise.resolve());
 const notification = vi.fn();
 vi.mock("element-plus", () => ({
-  ElMessageBox: (...args: any[]) => messageBox(...(args as [])),
-  ElNotification: (...args: any[]) => notification(...(args as [])),
+  ElMessageBox: (...args: unknown[]) => messageBox(...(args as [])),
+  ElNotification: (...args: unknown[]) => notification(...(args as [])),
 }));
 
 async function loadModule(token = "im-token") {
@@ -58,7 +102,11 @@ async function loadModule(token = "im-token") {
   await import("./request");
 }
 
-function httpError(status: number, data: any = {}, config: any = {}) {
+function httpError(
+  status: number,
+  data: Record<string, unknown> = {},
+  config: Partial<RequestConfig> = {},
+) {
   return { response: { status, data }, config: { headers: {}, ...config } };
 }
 
@@ -73,7 +121,7 @@ describe("im 请求拦截器", () => {
     const { ok } = ctx.requestHandlers[0];
 
     const cfg = ok.call(null, { headers: {} });
-    expect(cfg.headers.accessToken).toBe("im-token");
+    expect(cfg.headers?.accessToken).toBe("im-token");
   });
 
   it("没有 token 时不写 accessToken 头", async () => {
@@ -81,7 +129,7 @@ describe("im 请求拦截器", () => {
     const { ok } = ctx.requestHandlers[0];
 
     const cfg = ok.call(null, { headers: {} });
-    expect(cfg.headers.accessToken).toBeUndefined();
+    expect(cfg.headers?.accessToken).toBeUndefined();
   });
 });
 

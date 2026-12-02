@@ -10,7 +10,7 @@
       <el-main class="main no-padding vote-from">
         <div class="vote-title">投票方式</div>
         <div>
-          <el-radio-group v-model="mode">
+          <el-radio-group :model-value="mode" @update:model-value="(v) => (mode = Number(v))">
             <el-radio :label="0">单选</el-radio>
             <el-radio :label="1">多选</el-radio>
           </el-radio-group>

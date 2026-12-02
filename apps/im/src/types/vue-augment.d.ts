@@ -1,29 +1,37 @@
 /**
  * Vue / Element Plus 类型补齐（strictTemplates 下必需）。
- * 对齐 apps/manager/src/types/vue-augment.d.ts 的思路。
+ *
+ * 原则：只补「框架类型里确实缺的」，且给出真实类型 —— 不用 `any` 糊。
+ * 对齐 apps/manager、apps/seller、apps/buyer 的同一套约定。
  */
 import type { Directive } from "vue";
-import type { LooseArray, LooseValue } from "./loose";
+import { ElNotification } from "element-plus";
+
+/** `data-*` / `aria-*` 允许的取值（浏览器会把它们转成字符串） */
+type AttributeValue = string | number | boolean | null | undefined;
+
+/** 图片/媒体加载失败：原生 error 事件 */
+type MediaErrorHandler = ((e: Event) => void) | string;
 
 declare module "@vue/runtime-dom" {
   interface HTMLAttributes {
-    [key: `data-${string}`]: LooseValue;
+    [key: `data-${string}`]: AttributeValue;
     type?: string;
     width?: string | number;
     height?: string | number;
     id?: string;
     /** 历史模板里常见的原生 onerror 绑定 */
-    onerror?: LooseValue;
+    onerror?: MediaErrorHandler;
   }
   interface ImgHTMLAttributes {
-    onerror?: LooseValue;
+    onerror?: MediaErrorHandler;
   }
   interface AudioHTMLAttributes {
     type?: string;
   }
   interface SVGAttributes {
     "xlink:href"?: string;
-    onerror?: LooseValue;
+    onerror?: MediaErrorHandler;
   }
 }
 
@@ -38,14 +46,19 @@ declare module "vue" {
     /** packages/shared sanitizeHtml（若已挂载） */
     $sanitizeHtml?: typeof import("@spring-breeze/shared").sanitizeHtml;
     /** main.ts 挂载的跳转助手（模板里直接调用） */
-    linkToGoods: (goodsId: LooseValue, skuId: LooseValue) => void;
-    linkToStore: (storeId: LooseValue) => void;
-    linkToOrders: (sn: LooseValue) => void;
-    /** 历史全局挂载（plugins / mixin），模板与 getCurrentInstance().proxy 仍会用到 */
-    $contacts: LooseValue;
-    $user: LooseValue;
-    $contextmenu: LooseValue;
-    $notify: LooseValue;
+    linkToGoods: (goodsId: string, skuId: string) => void;
+    linkToStore: (storeId: string) => void;
+    linkToOrders: (sn: string) => void;
+    /** plugins/message.ts：ElNotification 本体 */
+    $notify: typeof ElNotification;
+    /** components/user/user-card：挂载用户名片弹窗 */
+    $user: (userId: string | number, options?: { editRemarkCallbak?: (data: unknown) => void }) => void;
+    /** plugins/contextmenu.ts：右键菜单 */
+    $contextmenu: (
+      options:
+        | import("@/plugins/contextmenu").ContextmenuOptions
+        | import("@/plugins/contextmenu").ContextmenuItem[],
+    ) => void;
   }
 
   interface GlobalDirectives {
@@ -61,27 +74,24 @@ declare module "vue" {
     width?: string | number;
     height?: string | number;
     id?: string;
-    type?: LooseValue;
-    modelValue?: LooseValue;
-    "onUpdate:modelValue"?: (...args: LooseArray) => void;
-    onClick?: (...args: LooseArray) => void;
-    onDblclick?: (...args: LooseArray) => void;
-    onMouseenter?: (...args: LooseArray) => void;
-    onMouseleave?: (...args: LooseArray) => void;
-    onContextmenu?: (...args: LooseArray) => void;
-    onKeyup?: (...args: LooseArray) => void;
-    onKeydown?: (...args: LooseArray) => void;
-    onChange?: (...args: LooseArray) => void;
-    onChangeTalk?: (...args: LooseArray) => void;
-    onSendMessage?: (...args: LooseArray) => void;
-    onCloseTalk?: (...args: LooseArray) => void;
-    "onClose-talk"?: (...args: LooseArray) => void;
-    onEvent?: (...args: LooseArray) => void;
-    onSubmit?: (...args: LooseArray) => void;
-    onEnd?: (...args: LooseArray) => void;
+    type?: string | number;
+    /** v-model 的值：具体类型由各组件自己声明，这里只兜「未知」 */
+    modelValue?: unknown;
+    /** vuedraggable 透传 */
     animation?: number;
     ghostClass?: string;
     disabled?: boolean;
+
+    // ---- 原生 DOM 事件（透传到组件根元素，运行时有效；给出真实 Event 子类型）----
+    onClick?: (e: MouseEvent) => void;
+    onDblclick?: (e: MouseEvent) => void;
+    onMouseenter?: (e: MouseEvent) => void;
+    onMouseleave?: (e: MouseEvent) => void;
+    onContextmenu?: (e: MouseEvent) => void;
+    onKeyup?: (e: KeyboardEvent) => void;
+    onKeydown?: (e: KeyboardEvent) => void;
+    onFocusout?: (e: FocusEvent) => void;
+    onSubmit?: (e: Event) => void;
   }
 
   interface GlobalComponents {
@@ -94,8 +104,8 @@ declare module "vue" {
     FaceNull: (typeof import("@/components/face-null.vue"))["default"];
     face: (typeof import("@/components/face.vue"))["default"];
     "face-null": (typeof import("@/components/face-null.vue"))["default"];
-    /** main.ts 注册的虚拟滚动 */
-    RecycleScroller: LooseValue;
+    /** main.ts 注册的虚拟滚动（vue-virtual-scroller） */
+    RecycleScroller: (typeof import("vue-virtual-scroller"))["RecycleScroller"];
 
     /** core/global-component.ts 按 name 注册的消息气泡（Pascal + kebab） */
     AudioMessage: (typeof import("@/components/chat/message/audio-message.vue"))["default"];
@@ -132,3 +142,5 @@ declare module "vue" {
 }
 
 declare module "prismjs";
+
+export {};
