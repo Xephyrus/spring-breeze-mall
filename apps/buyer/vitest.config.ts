@@ -26,12 +26,12 @@ export default defineConfig({
         additionalData: (content: string, filepath: string) => {
           const normalized = filepath.replace(/\\/g, "/");
           if (
-            normalized.endsWith("/assets/styles/variables.scss") ||
-            normalized.endsWith("/assets/styles/global.scss")
+            normalized.endsWith("/styles/variables.scss") ||
+            normalized.endsWith("/styles/global.scss")
           ) {
             return content;
           }
-          return `@import "@/assets/styles/variables.scss";\n${content}`;
+          return `@import "@/styles/variables.scss";\n${content}`;
         },
       },
     },

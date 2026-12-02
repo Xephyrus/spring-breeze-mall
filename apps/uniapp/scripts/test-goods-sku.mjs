@@ -109,8 +109,8 @@ test('缺失规格、SKU 不匹配或详情缺少 ID 时不绕过购买校验', 
 test('数字与字符串 SKU ID 兼容，拼团购买保留订单类型', () => {
   const vm = mount(detail('123'), [{ skuId: 123, specValues: [] }])
   try {
-    vm.state.buyType.value = 'PINTUAN'
+    vm.state.buyType.value = 'GROUP_BUY'
     vm.state.addToCartOrBuy('buy')
-    assert.equal(vm.requests[0].cartType, 'PINTUAN')
+    assert.equal(vm.requests[0].cartType, 'GROUP_BUY')
   } finally { vm.stop() }
 })

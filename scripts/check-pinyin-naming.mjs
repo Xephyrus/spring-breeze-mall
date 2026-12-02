@@ -43,7 +43,6 @@ const SKIP_DIRS = new Set([
   "CustomStartPage",
   "CustomStoryboard",
   "patches",
-  "scripts",
   "static",
   "target",
   "coverage",

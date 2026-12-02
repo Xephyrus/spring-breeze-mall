@@ -15,7 +15,7 @@ const { paymentSuccessUrl, paymentPromotionUrl, paymentReturnUrl, navigatePaymen
   await import('../utils/payment-success.ts');
 const { resolveDecorateLink, navigateDecorateLink } = await import('../utils/decorate-link.ts');
 
-const url=paymentSuccessUrl({sn:'SN&injected=1',orderType:'ORDER',paymentMethod:'WECHAT',orderPromotionType:'PINTUAN'});
+const url=paymentSuccessUrl({sn:'SN&injected=1',orderType:'ORDER',paymentMethod:'WECHAT',orderPromotionType:'GROUP_BUY'});
 assert.ok(url.includes('sn=SN%26injected%3D1'));
 assert.ok(url.includes('orderType=ORDER'));
 assert.ok(!url.includes('payPrice'));
@@ -26,7 +26,7 @@ assert.equal(paymentPromotionUrl({targetType:'GOODS',targetId:'sku',goodsId:'goo
 assert.equal(paymentPromotionUrl({targetType:'SPECIAL',targetId:'a&b'}),'/pages/tabbar/special/special?id=a%26b');
 assert.equal(paymentPromotionUrl({targetType:'COUPON_PACKAGE',targetId:'pack'}),'/pages/promotion/coupon-pack?id=pack');
 assert.equal(paymentPromotionUrl({targetType:'SECKILL'}),'/pages/promotion/seckill');
-assert.equal(paymentPromotionUrl({targetType:'PINTUAN'}),'/pages/promotion/joinGroup');
+assert.equal(paymentPromotionUrl({targetType:'GROUP_BUY'}),'/pages/promotion/joinGroup');
 assert.equal(paymentPromotionUrl(null),'');
 assert.equal(paymentReturnUrl('https://shop.example/pages/cart/payment/payOrder?order_sn=1','https://shop.example','/pages/cart/payment/success?sn=1'),'https://shop.example/pages/cart/payment/success?sn=1');
 assert.equal(paymentReturnUrl('https://shop.example/#/pages/cart/payment/payOrder?order_sn=1','https://shop.example','/pages/cart/payment/success?sn=1'),'https://shop.example/#/pages/cart/payment/success?sn=1');
@@ -39,7 +39,7 @@ const expectedOther = {
   home:'/pages/tabbar/home/index',cart:'/pages/tabbar/cart/cartList',order:'/pages/order/myOrder?status=0',user:'/pages/tabbar/user/my',
   userInfo:'/pages/mine/set/personMsg',afterSale:'/pages/order/myOrder?status=5',myCoupons:'/pages/cart/coupon/myCoupon',collection:'/pages/mine/myCollect',
   msg:'/pages/mine/msgTips/main',merchantEntry:'/pages/passport/entry/seller/index',coupon:'/pages/cart/coupon/couponCenter',
-  seckill:'/pages/promotion/seckill',group:'/pages/promotion/joinGroup',sign:'/pages/mine/signIn',live:'/pages/promotion/lives',kanjia:'/pages/promotion/bargain/list',point:'/pages/promotion/point/pointList',
+  seckill:'/pages/promotion/seckill',group:'/pages/promotion/joinGroup',sign:'/pages/mine/signIn',live:'/pages/promotion/lives',bargain:'/pages/promotion/bargain/list',point:'/pages/promotion/point/pointList',
 };
 // 按pages.json的root/path顺序检查所有目标均指向已注册页面，避免只验证拼接字符串。
 const registered=new Set();let root='';
