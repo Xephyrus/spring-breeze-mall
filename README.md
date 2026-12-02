@@ -592,6 +592,7 @@ corepack pnpm ci:precheck      # 或 node scripts/check-case-sensitivity.mjs
 | [`docs/type-governance.md`](docs/type-governance.md) | **前端类型治理口径**：四端数字、三类边界判定、已回退的尝试、新代码要求 |
 | [`docs/naming-convention.md`](docs/naming-convention.md) | **前端命名规范**：camelCase 规则、四类保留下划线的例外（落库 JSON / TinyMCE 配置 / 第三方协议）、`check-naming.mjs` 闸门与路线图 |
 | [`docs/project-layout.md`](docs/project-layout.md) | **前端目录与文件规范**：kebab-case 例外清单、样式只放 `styles/` 或与组件同名、目录职责表、`check-file-naming.mjs` 闸门 |
+| [`docs/pinyin-rename-plan.md`](docs/pinyin-rename-plan.md) | **拼音清除计划**（后端 + DB + 前端联合改造）：范围实测、6 个可独立交付的切片、兼容与回滚策略 |
 | [`apps/seller/docs/type-debt.md`](apps/seller/docs/type-debt.md) | 前端类型债（seller 已收口；buyer 完整 strict 待推进） |
 | [`apps/seller/MIGRATION-BASELINE.md`](apps/seller/MIGRATION-BASELINE.md) | seller 迁移前基线（规模/重复面/风险） |
 | [`apps/seller/SMOKE-SELLER.md`](apps/seller/SMOKE-SELLER.md) | seller 冒烟清单（72 条可勾选） |
