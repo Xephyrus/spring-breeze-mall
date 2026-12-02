@@ -20,7 +20,7 @@
 </template>
 
 <script setup lang="ts">
-import type { LooseValue } from "@/types/loose";
+
 import { computed, onMounted, nextTick, ref } from "vue";
 import SocketInstance from "@/im-server/socket-instance";
 import { useUserStore } from "@/stores/user";
@@ -121,27 +121,22 @@ function submitSendMessage () {
   hide.value = false
 }
 
-function formateDateAndTimeToString(date: LooseValue) {
-  var hours = date.getHours();
-  var mins = date.getMinutes();
-  var secs = date.getSeconds();
-  var msecs = date.getMilliseconds();
-  if (hours < 10) hours = "0" + hours;
-  if (mins < 10) mins = "0" + mins;
-  if (secs < 10) secs = "0" + secs;
-  if (msecs < 10) secs = "0" + msecs;
+function formateDateAndTimeToString(date: Date): string {
+  const pad = (n: number): string => (n < 10 ? "0" + n : String(n));
   return (
-    formatDateToString(date) + " " + hours + ":" + mins + ":" + secs
+    formatDateToString(date) +
+    " " +
+    pad(date.getHours()) +
+    ":" +
+    pad(date.getMinutes()) +
+    ":" +
+    pad(date.getSeconds())
   );
 }
 
-function formatDateToString(date: LooseValue) {
-  var year = date.getFullYear();
-  var month = date.getMonth() + 1;
-  var day = date.getDate();
-  if (month < 10) month = "0" + month;
-  if (day < 10) day = "0" + day;
-  return year + "-" + month + "-" + day;
+function formatDateToString(date: Date): string {
+  const pad = (n: number): string => (n < 10 ? "0" + n : String(n));
+  return date.getFullYear() + "-" + pad(date.getMonth() + 1) + "-" + pad(date.getDate());
 }
 </script>
 

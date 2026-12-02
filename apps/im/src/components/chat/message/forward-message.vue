@@ -21,7 +21,7 @@
 import { ref } from 'vue'
 import type { PropType } from "vue";
 import TalkForwardRecord from '@/components/chat/talk-forward-record.vue'
-import type { LooseValue } from '@/types/loose'
+import type { ForwardPayload } from '@/types/vo'
 
 defineOptions({ name: 'ForwardMessage' })
 
@@ -32,11 +32,11 @@ type ForwardRecordItem = {
 
 const props = defineProps({
   forward: {
-    type: Object,
+    type: Object as PropType<ForwardPayload>,
     required: true,
   },
   record_id: {
-    type: Number,
+    type: [Number, String],
     required: true,
     default: 0,
   },
@@ -49,18 +49,19 @@ const records = ref<ForwardRecordItem[]>([])
 const num = ref(0)
 
 function catForwardRecords() {
-  forwardRecordsRef.value?.open(props.record_id)
+  forwardRecordsRef.value?.open(Number(props.record_id))
 }
 
 function getForwardTitle(list: ForwardRecordItem[]) {
-  let arr = [...new Set(list.map((v: ForwardRecordItem) => v.nickname))]
-  return arr.join('、') + '的会话记录'
+  const names = [...new Set(list.map((v) => v.nickname))].filter(Boolean)
+  return names.join('、') + '的会话记录'
 }
 
-const forward = props.forward as LooseValue
-
-num.value = forward.num
-records.value = forward.list
+num.value = Number(props.forward.num ?? 0)
+records.value = (props.forward.list ?? []).map((row) => ({
+  nickname: row.nickname ?? "",
+  text: row.text ?? "",
+}))
 title.value = getForwardTitle(records.value)
 </script>
 <style lang="scss" scoped>

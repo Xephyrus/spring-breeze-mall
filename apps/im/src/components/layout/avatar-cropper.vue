@@ -90,7 +90,7 @@
   </div>
 </template>
 <script setup lang="ts">
-import type { LooseValue } from "@/types/loose";
+import { asObject, asString } from "@/types/vo";
 import { ref, reactive } from 'vue'
 import { VueCropper } from 'vue-cropper'
 import { ServeUploadFileStream } from '@/api/upload'
@@ -100,11 +100,20 @@ defineOptions({ name: 'AvatarCropper' })
 
 const emit = defineEmits(['close'])
 
-const cropper = ref<LooseValue>(null)
+/** vue-cropper 暴露的方法（只列实际用到的） */
+interface CropperInstance {
+  clearCrop: () => void;
+  refresh: () => void;
+  rotateLeft: () => void;
+  rotateRight: () => void;
+  getCropData: (cb: (data: string) => void) => void;
+}
+
+const cropper = ref<CropperInstance | null>(null);
 const fileInput = ref<HTMLInputElement | null>(null)
 
 const cusPreviewsImg = ref('')
-const previews = ref<Record<string, LooseValue>>({})
+const previews = ref<Record<string, string>>({})
 const option = reactive({
   img: '',
   size: 1,
@@ -151,8 +160,8 @@ function realTime() {
 }
 
 // 上传回调事件
-function uploadImg(e: LooseValue, num: LooseValue) {
-  const target = e.target as HTMLInputElement | null
+function uploadImg(e: Event, num: number) {
+  const target = e.target instanceof HTMLInputElement ? e.target : null
   if (!target?.files?.[0]) return false
   let file = target.files[0]
   if (!/\.(gif|jpg|jpeg|png|bmp|GIF|JPG|PNG)$/.test(target.value)) {
@@ -190,8 +199,8 @@ function uploadService() {
   })
     .then(res => {
       if (res.code == 200) {
-        const payload = res.data as Record<string, LooseValue> | undefined
-        emit('close', 1, payload?.avatar)
+        const payload = asObject(res.data);
+        emit("close", 1, asString(payload.avatar));
       } else {
         ElMessage('文件上传失败,请稍后再试...')
       }

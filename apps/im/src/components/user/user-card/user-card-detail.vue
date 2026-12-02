@@ -123,7 +123,6 @@
 </template>
 <script setup lang="ts">
 // import { ServeSearchUser } from "@/api/user";
-import type { LooseValue } from "@/types/loose";
 import { reactive, ref } from "vue";
 import { ServeCreateContact, ServeEditContactRemark } from "@/api/contacts";
 import { toTalk } from "@/utils/talk";

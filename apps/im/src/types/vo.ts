@@ -217,10 +217,72 @@ export interface SearchRecord {
   vote?: VotePayload;
 }
 
-/** 群投票载荷（搜索面板只用来展示标题） */
+/** 投票选项定义（后端是 { key, value } 形式） */
+export interface VoteAnswerOption {
+  key?: string | number;
+  value?: string;
+}
+
+/** 群投票的题目信息 */
+export interface VoteDetail {
+  /** 0 单选 / 1 多选 */
+  answer_mode?: number;
+  /** 可选项数 */
+  answer_num?: number;
+  /** 已参与人数 */
+  answered_num?: number;
+  answer_option?: VoteAnswerOption[];
+}
+
+/** 投票统计：count 为总票数，options 是「选项 key → 票数」 */
+export interface VoteStatistics {
+  count?: number;
+  options?: Record<string, number>;
+}
+
+/** 群投票载荷 */
 export interface VotePayload {
   title?: string;
-  options?: Array<{ option?: string; count?: number }>;
+  detail?: VoteDetail;
+  statistics?: VoteStatistics;
+  /** 已投票用户 id 列表 */
+  vote_users?: Array<string | number>;
+}
+
+
+/** 群邀请消息里的用户 */
+export interface InviteUser {
+  id?: Id;
+  nickname?: string;
+}
+
+/** 群邀请消息（入群 / 退群 / 踢人）载荷 */
+export interface InvitePayload {
+  /** 1 邀请入群 / 2 主动退群 / 3 踢出群聊 */
+  type?: number;
+  operate_user?: InviteUser;
+  users?: InviteUser[];
+}
+
+/** 合并转发消息载荷 */
+export interface ForwardPayload {
+  num?: number;
+  list?: Array<{ nickname?: string; text?: string }>;
+}
+
+
+/** 系统表情包分组（编辑器「添加表情包」列表） */
+export interface SysEmoticonGroup {
+  id?: Id;
+  name?: string;
+  /** 封面 / 首张图 */
+  url?: string;
+  /** 列表里展示的封面（后端字段名是 icon） */
+  icon?: string;
+  /** 0 未添加 / 1 已添加 */
+  status?: number;
+  count?: number;
+  emoticon_list?: Array<{ url?: string; media_id?: string }>;
 }
 
 /**

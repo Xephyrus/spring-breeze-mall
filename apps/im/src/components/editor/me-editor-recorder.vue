@@ -141,7 +141,6 @@
   </div>
 </template>
 <script setup lang="ts">
-import type { LooseValue } from "@/types/loose";
 import { computed, onBeforeUnmount, ref } from 'vue'
 import Recorder from 'js-audio-recorder'
 
@@ -152,7 +151,7 @@ defineOptions({
 const emit = defineEmits(['close'])
 
 // 录音实例
-let recorder: LooseValue = null
+let recorder: Recorder | null = null
 
 // 录音时长
 const duration = ref(0)
@@ -219,8 +218,8 @@ const startRecorder = () => {
   // http://recorder.api.zhuyuntao.cn/Recorder/event.html
   // https://blog.csdn.net/qq_41619796/article/details/107865602
   recorder = new Recorder()
-  recorder.onprocess = (d: LooseValue) => {
-    duration.value = parseInt(String(d), 10)
+  recorder.onprocess = (d: number) => {
+    duration.value = Number(d)
   }
 
   recorder.start().then(
@@ -228,7 +227,7 @@ const startRecorder = () => {
       recorderStatus.value = 1
       animation.value = true
     },
-    (error: LooseValue) => {
+    (error: unknown) => {
       const err = error as { name?: string; message?: string }
       console.log(`${err.name} : ${err.message}`)
     }
@@ -236,46 +235,46 @@ const startRecorder = () => {
 }
 // 暂停录音
 const pauseRecorder = () => {
-  recorder.pause()
+  recorder?.pause()
   recorderStatus.value = 2
   animation.value = false
 }
 // 继续录音
 const resumeRecorder = () => {
   recorderStatus.value = 1
-  recorder.resume()
+  recorder?.resume()
   animation.value = true
 }
 // 结束录音
 const stopRecorder = () => {
   recorderStatus.value = 3
-  recorder.stop()
+  recorder?.stop()
   animation.value = false
 }
 // 录音播放
 const playRecorder = () => {
   recorderStatus.value = 4
-  recorder.play()
+  recorder?.play()
   playTimeouts()
   animation.value = true
 }
 // 暂停录音播放
 const pausePlayRecorder = () => {
   recorderStatus.value = 5
-  recorder.pausePlay()
+  recorder?.pausePlay()
   if (playTimeout != null) clearInterval(playTimeout)
   animation.value = false
 }
 // 恢复录音播放
 const resumePlayRecorder = () => {
   recorderStatus.value = 4
-  recorder.resumePlay()
+  recorder?.resumePlay()
   playTimeouts()
   animation.value = true
 }
 // 销毁录音
-const destroyRecorder = (callBack?: LooseValue) => {
-  recorder.destroy().then(() => {
+const destroyRecorder = (callBack?: () => void) => {
+  recorder?.destroy().then(() => {
     recorder = null
     if (callBack) {
       callBack()
@@ -284,12 +283,12 @@ const destroyRecorder = (callBack?: LooseValue) => {
 }
 // 获取录音文件大小（单位：字节）
 const recorderSize = () => {
-  return recorder.fileSize
+  return recorder?.fileSize ?? 0
 }
 
 const playTimeouts = () => {
   playTimeout = setInterval(() => {
-    let time = parseInt(recorder.getPlayTime())
+    const time = Math.trunc(recorder?.getPlayTime() ?? 0)
     playTime.value = time
     if (time == duration.value) {
       if (playTimeout != null) clearInterval(playTimeout)

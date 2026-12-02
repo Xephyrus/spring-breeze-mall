@@ -73,7 +73,7 @@ const BUDGETS = {
     "as any": 0,
   },
   "apps/im/src": {
-    "LooseValue/LooseArray": 34,
+    "LooseValue/LooseArray": 0,
     LooseRecord: 0,
     VoRow: 0,
     asDict: 0,
@@ -89,7 +89,6 @@ const GENERATED = new Set([
   "apps/manager/src/components.d.ts",
   "apps/im/src/components.d.ts",
   // im / manager 的 loose 别名定义本身，由基线里的使用点负责收敛
-  "apps/im/src/types/loose.ts",
   "apps/manager/src/types/loose.d.ts",
 ]);
 

@@ -8,7 +8,7 @@
           <el-tag type="danger" v-if="storeInfo.selfOperated" size="small">自营</el-tag>
         </div>
         <div class="store-actions">
-          <el-button @click="linkToStore(storeInfo.id)" size="small" plain>进入店铺</el-button>
+          <el-button @click="linkToStore(String(storeInfo.id ?? ''))" size="small" plain>进入店铺</el-button>
         </div>
       </div>
     </div>
@@ -29,13 +29,13 @@
 
 <script setup lang="ts">
 import { computed } from "vue";
-import type { PropType } from "vue";
 import { defaultAvatar } from "@/assets/images";
-import type { LooseValue } from "@/types/loose";
+import type { PropType } from "vue";
+import type { StoreSummary } from "@/types/vo";
 
 const props = defineProps({
   storeInfo: {
-    type: Object as PropType<Record<string, LooseValue>>,
+    type: Object as PropType<StoreSummary>,
     default: () => ({}),
   },
 });

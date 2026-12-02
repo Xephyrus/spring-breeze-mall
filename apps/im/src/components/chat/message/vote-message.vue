@@ -67,7 +67,8 @@
 import { ref, computed } from "vue";
 import { ServeConfirmVoteHandle } from "@/api/chat";
 import { useUserStore } from "@/stores/user";
-import type { LooseValue } from "@/types/loose";
+import type { PropType } from "vue";
+import { asVo, type VotePayload, type VoteStatistics } from "@/types/vo";
 
 defineOptions({ name: "VoteMessage" });
 
@@ -81,7 +82,7 @@ type VoteOption = {
 
 const props = defineProps({
   vote: {
-    type: Object,
+    type: Object as PropType<VotePayload>,
     required: true,
   },
   record_id: {
@@ -115,13 +116,15 @@ function loadRefresh() {
   }, 500);
 }
 
-function updateStatistics(data: LooseValue) {
-  let count = data.count;
+function updateStatistics(data: VoteStatistics) {
+  const count = Number(data.count ?? 0);
+  const counts = data.options ?? {};
   options.value.forEach((option) => {
-    option.num = data.options[option.value];
+    const num = Number(counts[String(option.value)] ?? 0);
+    option.num = num;
 
     if (count > 0) {
-      option.progress = (data.options[option.value] / count) * 100;
+      option.progress = (num / count) * 100;
     }
   });
 }
@@ -166,35 +169,34 @@ function toVote() {
   }).then((res) => {
     if (res.code == 200) {
       is_vote.value = true;
-      updateStatistics(res.result);
+      updateStatistics(asVo<VoteStatistics>(res.result));
     }
   });
 }
 
 // 原 created() 生命周期逻辑
 const user_id = userStore.id;
-const vote = props.vote as LooseValue;
-const { detail, statistics, vote_users } = vote;
+const { detail, statistics, vote_users } = props.vote;
 
-answer_mode.value = detail.answer_mode;
-answer_num.value = detail.answer_num;
-answered_num.value = detail.answered_num;
+answer_mode.value = Number(detail?.answer_mode ?? 0);
+answer_num.value = Number(detail?.answer_num ?? 0);
+answered_num.value = Number(detail?.answered_num ?? 0);
 
-detail.answer_option.forEach((item: LooseValue) => {
+for (const item of detail?.answer_option ?? []) {
   options.value.push({
-    value: item.key,
-    text: item.value,
+    value: item.key ?? "",
+    text: item.value ?? "",
     is_checked: false,
     num: 0,
     progress: "00.0",
   });
-});
+}
 
-is_vote.value = vote_users.some((value: LooseValue) => {
+is_vote.value = (vote_users ?? []).some((value) => {
   return value == user_id;
 });
 
-updateStatistics(statistics);
+updateStatistics(statistics ?? {});
 </script>
 <style lang="scss" scoped>
 .vote-message {

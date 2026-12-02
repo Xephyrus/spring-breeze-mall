@@ -40,7 +40,7 @@
 </template>
 
 <script setup lang="ts">
-import type { LooseValue } from "@/types/loose";
+import { asArray, type SysEmoticonGroup } from "@/types/vo";
 import { ref } from 'vue'
 import { ServeFindSysEmoticon, ServeSetUserEmoticon } from '@/api/emoticon'
 import { useEmoticonStore } from '@/stores/emoticon'
@@ -51,7 +51,7 @@ const emit = defineEmits(['close'])
 
 const emoticonStore = useEmoticonStore()
 
-const items = ref<LooseValue[]>([])
+const items = ref<SysEmoticonGroup[]>([])
 
 function closeBox() {
   emit('close')
@@ -61,24 +61,24 @@ function closeBox() {
 function loadSysEmoticon() {
   ServeFindSysEmoticon().then(res => {
     if (res.code == 200) {
-      items.value = Array.isArray(res.data) ? res.data : []
+      items.value = asArray<SysEmoticonGroup>(res.data)
     }
   })
 }
 
-function setEmoticon(index: LooseValue, item: LooseValue, type: LooseValue) {
+function setEmoticon(index: number, item: SysEmoticonGroup, type: number) {
   ServeSetUserEmoticon({
     emoticon_id: item.id,
     type: type,
   }).then(res => {
     if (res.code == 200) {
       if (type == 1) {
-        items.value[index].status = 1
+        if (items.value[index]) items.value[index].status = 1;
         emoticonStore.APPEND_SYS_EMOTICON(res.data as import("@/stores/types").EmoticonGroup)
       } else {
-        items.value[index].status = 0
+        if (items.value[index]) items.value[index].status = 0;
         emoticonStore.REMOVE_SYS_EMOTICON({
-          emoticon_id: item.id,
+        emoticon_id: String(item.id ?? ""),
         })
       }
     }

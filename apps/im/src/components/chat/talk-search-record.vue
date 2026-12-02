@@ -173,7 +173,7 @@
                     <!-- 会话记录消息 -->
                     <forward-message
                       v-else-if="record.msg_type == 3"
-                      :forward="(record.forward ?? []) as unknown as Record<string, unknown>[]"
+                      :forward="{ list: record.forward ?? [] }"
                       :record_id="Number(record.id ?? 0)"
                     />
 

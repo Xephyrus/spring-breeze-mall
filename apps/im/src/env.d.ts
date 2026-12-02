@@ -36,5 +36,4 @@ declare module "prismjs";
 declare module "virtual:svg-icons-register";
 declare module "vue-virtual-scroller";
 declare module "vue-cropper";
-declare module "js-audio-recorder";
 declare module "vue-prism-editor";

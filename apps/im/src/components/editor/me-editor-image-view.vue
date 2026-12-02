@@ -31,7 +31,6 @@
   </div>
 </template>
 <script setup lang="ts">
-import type { LooseValue } from "@/types/loose";
 import { ref, watch } from 'vue'
 
 defineOptions({ name: 'MeEditorImageView' })
@@ -64,12 +63,12 @@ function closeBox() {
 }
 
 // 清理切换会话后的预览，仅对有效文件读取内容。
-function loadFile(file: LooseValue) {
+function loadFile(file: File | null | undefined) {
   src.value = ''
   if (!file) return
   let reader = new FileReader()
-  fileSize.value = String(Math.ceil(Number(file.size) / 1024))
-  fileName.value = String(file.name ?? '')
+  fileSize.value = String(Math.ceil(file.size / 1024))
+  fileName.value = file.name
   reader.onload = () => {
     src.value = typeof reader.result === 'string' ? reader.result : ''
   }

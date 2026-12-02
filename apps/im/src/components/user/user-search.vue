@@ -35,13 +35,13 @@
   </div>
 </template>
 <script setup lang="ts">
-import type { LooseValue } from "@/types/loose";
+import type { ComponentPublicInstance } from "vue";
 import { ref, nextTick, getCurrentInstance } from 'vue'
 import { ServeSearchContact } from '@/api/contacts'
 
 defineOptions({ name: 'UserSearch' })
 
-const proxy = getCurrentInstance()!.proxy as LooseValue
+const proxy = getCurrentInstance()!.proxy as ComponentPublicInstance
 
 const loading = ref(false)
 const isShow = ref(false)

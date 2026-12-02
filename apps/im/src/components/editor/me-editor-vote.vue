@@ -72,7 +72,6 @@
   </div>
 </template>
 <script setup lang="ts">
-import type { LooseValue } from "@/types/loose";
 import { computed, ref } from 'vue'
 import { ServeSendVote } from '@/api/chat'
 import { ElNotification } from '@/utils/message'
@@ -160,7 +159,7 @@ function addOption() {
   })
 }
 
-function removeOption(index: LooseValue) {
+function removeOption(index: number) {
   if (options.value.length <= 2) {
     return false
   }
