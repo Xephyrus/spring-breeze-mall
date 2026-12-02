@@ -187,3 +187,55 @@ const searchFormRef = ref(null); // ← vue-tsc 认为"未读取"
   产出大量误报，反而掩盖真问题
 - 将来要清理这三端，得先解决"模板 ref 计数"问题（升级 vue-tsc 或改用
   `defineTemplateRef`/`useTemplateRef` 这类显式 API），再谈自动化
+## 七、长函数怎么拆：四段法
+
+存量里有 10 个超过 100 行的函数（`scripts/check-fn-length.mjs` 守着），
+最长的一个 441 行。拆的时候不必凭直觉，按下面四段找边界，通常一次就能拆干净：
+
+| 段 | 特征 | 拆成 |
+|---|---|---|
+| 前置校验 | 「不满足就提示并中止」，无副作用 | `checkXxx(): boolean` |
+| 参数组装 | 从多个 ref / 表单里读值，拼成请求体 | `buildXxxPayload(): Payload` |
+| 提交 | 调一个或几个 API，处理 loading | `submitXxx(payload)` |
+| 后处理 | 跳转、刷新列表、关闭弹窗 | `afterXxxSuccess()` |
+
+### 实例：`save()` 从 338 行拆起
+
+原文自带 `// 1.` `// 2.` `// 3.` 编号 —— 写的人其实已经知道能分段。第一步只抽最安全的
+那两段（纯校验，无副作用，typecheck 就能覆盖）：
+
+```ts
+/** 规格项 / 规格值查重；命中时跳转价格页并提示，返回 true 表示应中止提交 */
+function checkSkuDuplicates(): boolean { … }
+
+/** 分类下的必填商品参数是否都已填写 */
+function checkRequiredParams(): boolean { … }
+
+function save() {
+  if (submitLoading.value) return;
+
+  if (checkSkuDuplicates()) return;
+  if (checkRequiredParams()) return;
+
+  form.validate(async (valid, fields) => { … });
+}
+```
+
+> 注意：抽成 `: boolean` 之后，内部的提前返回要写 `return true`（表示「中止」），
+> 不能保留裸 `return;` —— 否则返回值语义和签名对不上。
+
+### 顺序建议
+
+先拆**纯校验**，再拆**组装**，最后才动**提交**那段。原因：
+- 纯校验没有副作用，拆错会被 typecheck 或测试发现
+- 提交段与十几个局部变量耦合，拆错表现为「参数漏传」「跳转顺序错」，
+  typecheck 抓不到，只能靠人工核对
+
+## 八、重复实现优先于长函数
+
+`autoNormalizeRows()` 在 manager 与 seller 各有一份 104 行的实现，逐行比对只有 6 行差异
+且全是等价写法（`?? ""` vs `?? 100`、参数名不同）。
+
+**发现这种重复时，先对齐再考虑抽取**：对齐成本极低，能立刻消除「改一边忘另一边」的风险；
+抽取到 `packages/shared` 需要先把组件内状态（`rows` / `createRow` / `selectedId` 等）
+改成显式参数，是独立的一次重构，不要顺手做。
