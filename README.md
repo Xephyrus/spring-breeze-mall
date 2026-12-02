@@ -57,16 +57,22 @@
 |---|---|---|---|---|
 | seller | 完整（无降级开关） | ✅ | **0**（`[key: string]: any` / `: any` / `as any` 全为 0） | **0** |
 | buyer | 完整（无降级开关） | ✅ | **0** | **0** |
-| manager | 完整 | ✅ | `LooseValue` 32 + `LooseRecord` 42 + `: any` 12（`vue-augment` 已清零） | — |
-| im | 完整 | ✅ | `LooseValue` 183（`vue-augment` 已清零，`: any` 为 0） | — |
+| manager | 完整 | ✅ | `LooseValue` 23 + `LooseRecord` 35（均为后端 DTO / 装修 JSON 边界）；`VoRow` 59 属 api 边界；`: any` / `as any` / `[key: string]: any` / `asDict` 全为 **0** | — |
+| im | 完整 | ✅ | **0**（`LooseValue` 214→0，`types/loose.ts` 已删除；`vue-augment` 已清零） | — |
 
-seller 与 buyer 的类型改造都已收口：`LooseValue` 清零、`vue-augment` 的组件事件全局声明删除
-（只留原生 DOM 事件，带真实 `Event` 子类型）、`strict` / `strictNullChecks` / `strictTemplates`
-全部生效。buyer 还把 49 个领域 VO 与 `VoRow` 的 `[key: string]: any` 换成了 `unknown`，
+**seller 与 im 两端已无任何万能类型**（`LooseValue` / `LooseRecord` / `VoRow` / `asDict` /
+`[key: string]: any` / `: any` / `as any` 全部为 0）；`vue-augment` 的组件事件全局声明已删除
+（只留原生 DOM 事件，带真实 `Event` 子类型）、`strict` / `strictNullChecks` /
+`strictTemplates` 全部生效。buyer 把 49 个领域 VO 与 `VoRow` 的 `[key: string]: any` 换成 `unknown`，
 并把 15 处 `as unknown as Query` 通过修正 API 签名清零。
 
-`scripts/check-loose-value-budget.mjs` 已接入 `ci:precheck`，按**每种写法**各锁一条只减不增的基线。
-两端的改造记录与遗留项见 [`apps/seller/docs/type-debt.md`](apps/seller/docs/type-debt.md)、
+口径是**业务类型必须有形状；后端下发的整套 DTO / 页面 JSON 允许宽；「宽」只允许 `unknown`，不允许 `any`**。
+`scripts/check-loose-value-budget.mjs` 已接入 `ci:precheck`，按**7 种写法 × 4 个端 = 28 条基线**
+逐条检查，且**只降不升**（实际值低于基线也会失败，强制收紧）。
+
+完整口径、三类边界的判定标准、**已主动回退的尝试及原因**见
+[`docs/type-governance.md`](docs/type-governance.md)；分端改造记录见
+[`apps/seller/docs/type-debt.md`](apps/seller/docs/type-debt.md)、
 [`apps/buyer/docs/type-debt.md`](apps/buyer/docs/type-debt.md)。
 ---
 
@@ -542,6 +548,7 @@ corepack pnpm ci:precheck      # 或 node scripts/check-case-sensitivity.mjs
 | [`apps/manager/SMOKE-REUSE.md`](apps/manager/SMOKE-REUSE.md) | 合并冒烟清单（78 条可勾选） |
 | [`apps/manager/LINT-DEBT.md`](apps/manager/LINT-DEBT.md) | 逐轮改造台账 |
 | [`apps/seller/MIGRATION-SELLER.md`](apps/seller/MIGRATION-SELLER.md) | seller 迁移记录（M0–M5，含菜单 SQL 与豁免说明） |
+| [`docs/type-governance.md`](docs/type-governance.md) | **前端类型治理口径**：四端数字、三类边界判定、已回退的尝试、新代码要求 |
 | [`apps/seller/docs/type-debt.md`](apps/seller/docs/type-debt.md) | 前端类型债（seller 已收口；buyer 完整 strict 待推进） |
 | [`apps/seller/MIGRATION-BASELINE.md`](apps/seller/MIGRATION-BASELINE.md) | seller 迁移前基线（规模/重复面/风险） |
 | [`apps/seller/SMOKE-SELLER.md`](apps/seller/SMOKE-SELLER.md) | seller 冒烟清单（72 条可勾选） |
