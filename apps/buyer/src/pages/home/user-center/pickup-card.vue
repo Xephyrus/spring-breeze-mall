@@ -51,7 +51,7 @@
 
 <script setup lang="ts">
 import { asDict, asPage, asVo } from "@/types/vo/common";
-import type { AddressRow, Id, VoRow } from "@/types/vo/common";
+import type { AddressRow, Id } from "@/types/vo/common";
 import { computed, onMounted, onBeforeUnmount, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { ElMessage, ElMessageBox } from 'element-plus';
@@ -59,8 +59,27 @@ import { memberAddress } from '@/api/address';
 import storage from '@/plugins/storage';
 import { getPickupCard, previewPickupCard, redeemPickupCard } from '@/api/pickupCard';
 
+/** 提货卡候选商品（接口字段随 SKU 直出，缺字段时按空处理） */
+interface PickupGoods {
+  id: Id;
+  goodsName?: string;
+  thumbnail?: string;
+  specs?: unknown;
+  storeName?: string;
+  available?: boolean;
+}
+/** 提货卡详情 / 兑换状态 */
+interface PickupCardDetail {
+  credentialId?: Id;
+  giftCardName?: string;
+  tradeSn?: string;
+  pickupMode?: string;
+  pickupCount?: number;
+  goods?: PickupGoods[];
+}
+
 const route = useRoute(), router = useRouter();
-const detail = ref<VoRow>({}), selected = ref<Id[]>([]), addresses = ref<AddressRow[]>([]), addressId = ref<Id | ''>('');
+const detail = ref<PickupCardDetail>({}), selected = ref<Id[]>([]), addresses = ref<AddressRow[]>([]), addressId = ref<Id | ''>('');
 const loading = ref(false), busy = ref(false), error = ref(''), completed = ref(false);
 let active = true, requestVersion = 0;
 const owner = storage.getItem('userInfo') || '';
@@ -74,7 +93,7 @@ const selectionHint = computed(() => {
   return addressId.value ? '商品已选齐，请核对收货地址' : '请选择收货地址';
 });
 /** 兼容键值及旧数组规格，过滤图片元数据，避免展示原始 JSON。 */
-function specsText(value) {
+function specsText(value: unknown) {
   try {
     const specs = typeof value === 'string' ? JSON.parse(value || '{}') : value;
     const values = Array.isArray(specs) ? specs.filter(s => s && s.specName !== 'images').map(s => s.specValue) : Object.entries(specs || {}).filter(([key]) => key !== 'images').map(([, val]) => val);
@@ -82,7 +101,7 @@ function specsText(value) {
   } catch { return typeof value === 'string' && !/^\s*[[{]/.test(value) ? value : '默认规格'; }
 }
 /** 地址仅用于展示，提交后仍由服务端校验当前会员归属。 */
-function addressText(address) { return `${address.name} ${address.mobile} ${address.consigneeAddressPath || ''} ${address.detail || ''}`; }
+function addressText(address: AddressRow) { return `${address.name} ${address.mobile} ${address.consigneeAddressPath || ''} ${address.detail || ''}`; }
 /** 刷新地址，保留仍存在的选择。 */
 async function loadAddresses() {
   const response = await memberAddress();
@@ -100,7 +119,7 @@ async function load() {
     const response = await getPickupCard(String(route.query.id ?? ""));
     if (!sameOwner() || version !== requestVersion) return;
     if (!response.success) throw new Error(response.message || '提货卡加载失败');
-    detail.value = asVo<VoRow>(response.result);
+    detail.value = asVo<PickupCardDetail>(response.result);
     selected.value = detail.value.pickupMode === 'ALL' ? (detail.value.goods || []).map((g) => g.id) : [];
     await loadAddresses();
   } catch (e) { if (sameOwner() && version === requestVersion) error.value = (e as Error).message || '加载失败，请重试'; }
@@ -110,7 +129,7 @@ async function load() {
 async function submit() {
   if (busy.value || !canSubmit.value || !sameOwner()) return;
   busy.value = true;
-  const payload = { credentialId: detail.value.credentialId, skuIds: [...selected.value], addressId: addressId.value };
+  const payload = { credentialId: String(detail.value.credentialId ?? ""), skuIds: [...selected.value], addressId: addressId.value };
   try {
     const preview = await previewPickupCard(payload);
     if (!sameOwner()) return;
@@ -124,7 +143,7 @@ async function submit() {
   } catch (e) {
     if (sameOwner() && e !== 'cancel' && e !== 'close') {
       // 网络超时可能发生在成功提交后，查询原卡确认结果，不重复创建订单。
-      try { const status = await getPickupCard(payload.credentialId); if (sameOwner() && status.success && asDict(status.result)?.tradeSn) { detail.value = asVo<VoRow>(status.result); completed.value = true; return; } } catch { /* 保留原错误供重试 */ }
+      try { const status = await getPickupCard(payload.credentialId); if (sameOwner() && status.success && asDict(status.result)?.tradeSn) { detail.value = asVo<PickupCardDetail>(status.result); completed.value = true; return; } } catch { /* 保留原错误供重试 */ }
       ElMessage.error((e as Error).message || '兑换结果待确认，请重试或查看订单');
     }
   }

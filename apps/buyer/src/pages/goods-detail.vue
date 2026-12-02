@@ -42,7 +42,7 @@ import empty from "@/components/empty/main.vue";
 import ShowGoodsDetail from "@/components/goods-detail/show-goods-detail.vue";
 import { goodsSkuDetail } from "@/api/goods";
 import { getGoodsDistribution } from "@/api/member";
-import { asArray, asDict, asVo } from "@/types/vo/common";
+import { asVo } from "@/types/vo/common";
 import type { CategoryNode, GoodsSku } from "@/types/vo/common";
 
 const route = useRoute();
@@ -92,9 +92,9 @@ function getGoodsDetail (val?) {
       isLoading.value = false;
       if (res.success) {
 
-        const result = asDict(res.result);
-        const cateName = result.categoryName;
-        const cateId = String(result.data?.categoryPath ?? "").split(",");
+        const detail = asVo<GoodsSku>(res.result);
+        const cateName = detail.categoryName;
+        const cateId = String(detail.data?.categoryPath ?? "").split(",");
         const cateArr: CategoryNode[] = [];
         cateId.forEach((e, index) => {
           // 插入分类id和name
@@ -104,7 +104,6 @@ function getGoodsDetail (val?) {
           });
         });
         categoryBar.value = cateArr;
-        const detail = asVo<GoodsSku>(res.result);
         // 详情模板统一从 data 读取，接口未带介绍时补空串，避免模板取空
         if (detail.data && !detail.data.intro) {
           detail.data.intro = ''

@@ -14,7 +14,7 @@ export type RegionNode = {
   name?: string;
   level?: string;
   children?: RegionNode[];
-  [key: string]: any;
+  [key: string]: unknown;
 };
 
 /** 分类树节点 */
@@ -24,7 +24,7 @@ export type CategoryNode = {
   level?: number | string;
   parentId?: Id;
   children?: CategoryNode[];
-  [key: string]: any;
+  [key: string]: unknown;
 };
 
 /** 商品详情媒体项 */
@@ -32,7 +32,7 @@ export interface MediaItem {
   type?: "image" | "video" | string;
   url?: string;
   poster?: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 /** SKU 规格选项 */
@@ -40,7 +40,7 @@ export interface SpecOption {
   name?: string;
   value?: string;
   values?: Array<string | SpecOption>;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 /** 促销条目（秒杀 / 满减等） */
@@ -52,7 +52,7 @@ export interface PromotionEntry {
   fullMoney?: string | number;
   title?: string;
   promotionName?: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 /** 商品页促销映射 */
@@ -103,12 +103,12 @@ export interface GoodsSku {
     original?: string;
     small?: string;
     thumbnail?: string;
-    [key: string]: any;
+    [key: string]: unknown;
   }>;
   specs?: SpecOption[] | Record<string, unknown> | Array<Record<string, unknown>>;
   specList?: SpecOption[];
   data?: GoodsSku;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 /** 购物车行 */
@@ -126,7 +126,7 @@ export interface CartGoods {
   subTotal?: string | number;
   errorMessage?: string;
   isCollected?: boolean | number | string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 /** 购物车店铺分组 */
@@ -140,7 +140,7 @@ export interface CartShop {
   remark?: string;
   deliveryMethod?: string;
   promotionNotice?: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 /** 价格明细 */
@@ -152,7 +152,7 @@ export interface PriceDetail {
   flowPrice?: string | number;
   payPoint?: string | number;
   billPrice?: string | number;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 /** 卡密行 */
@@ -160,7 +160,7 @@ export interface CardKeyRow {
   cardNo?: string;
   cardSecret?: string;
   allocatedTime?: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 /** 订单商品行 */
@@ -183,7 +183,7 @@ export interface OrderItem {
   promotionType?: string;
   cardKeys?: CardKeyRow[];
   cardKeyFulfillStatus?: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 /** 订单可操作项 */
@@ -192,7 +192,7 @@ export interface OrderAllowOperation {
   rog?: boolean;
   cancel?: boolean;
   showLogistics?: boolean;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 /** 订单日志 */
@@ -200,11 +200,13 @@ export interface OrderLog {
   createTime?: string;
   message?: string;
   messageType?: string | number;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 /** 发货包裹 */
 export interface OrderPackage {
+  /** 包裹内的商品行 */
+  orderPackageItemList?: OrderPackageItem[];
   logisticsNo?: string;
   logisticsCode?: string;
   logisticsName?: string;
@@ -212,14 +214,22 @@ export interface OrderPackage {
   deliveryRemark?: string;
   fulfillmentMode?: string;
   traces?: LogisticsTrace[];
-  [key: string]: any;
+  [key: string]: unknown;
+}
+
+/** 发货包裹里的商品行 */
+export interface OrderPackageItem {
+  goodsName?: string;
+  logisticsTime?: string;
+  deliverNumber?: number | string;
+  [key: string]: unknown;
 }
 
 /** 物流轨迹点 */
 export interface LogisticsTrace {
   AcceptTime?: string;
   AcceptStation?: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 /** 物流详情 */
@@ -227,11 +237,13 @@ export interface LogisticsInfo {
   traces?: LogisticsTrace[];
   shipper?: string;
   logisticCode?: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 /** 订单（嵌套 order 对象 / 列表行） */
 export interface OrderRow {
+  /** 价格明细（运费 / 优惠券 / 礼品卡 / 改价） */
+  priceDetailDTO?: PriceDetail;
   id?: Id;
   sn?: string;
   orderStatus?: string;
@@ -268,7 +280,7 @@ export interface OrderRow {
   verificationCode?: string;
   storeAddressPath?: string;
   storeAddressMobile?: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 /**
@@ -302,7 +314,7 @@ export interface OrderDetail {
   allowOperation?: OrderAllowOperation;
   allowOperationVO?: OrderAllowOperation;
   receipt?: InvoiceRow;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 /** 优惠券 */
@@ -323,7 +335,7 @@ export interface CouponRow {
   getType?: string;
   platformFlag?: boolean | string | number;
   disabled?: boolean | number | string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 /** 收货地址 */
@@ -341,7 +353,7 @@ export interface AddressRow {
   isDefault?: boolean | number | string;
   lat?: string | number;
   lon?: string | number;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 /** 收藏 / 足迹 */
@@ -355,7 +367,7 @@ export interface CollectRow {
   price?: string | number;
   storeId?: Id;
   storeName?: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 /** 店铺 */
@@ -368,7 +380,7 @@ export interface StoreRow {
   selfOperated?: boolean | number | string;
   collectionNum?: number;
   goodsNum?: number;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 /** 售后 */
@@ -387,7 +399,7 @@ export interface AfterSaleRow {
   storeId?: Id;
   storeName?: string;
   createTime?: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 /** 交易投诉 */
@@ -403,7 +415,7 @@ export interface ComplainRow {
   appealImages?: string;
   orderComplaintCommunications?: Array<Record<string, any>>;
   createTime?: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 /** 收银台交易详情 */
@@ -411,15 +423,16 @@ export interface PayTradeDetail {
   price?: string | number;
   walletValue?: string | number;
   autoCancel?: number | string;
-  support?: Array<string | { name?: string; way?: string; [key: string]: any }>;
-  [key: string]: any;
+  /** 可用支付方式：字符串（ALIPAY / WECHAT / WALLET）或带名称与渠道的对象 */
+  support?: Array<string | { name?: string; way?: string; [key: string]: unknown }>;
+  [key: string]: unknown;
 }
 
 /** 会员积分汇总 */
 export interface PointSummary {
   point?: string | number;
   totalPoint?: string | number;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 /** 会员消息 */
@@ -430,7 +443,7 @@ export interface MemberMessage {
   createTime?: string;
   status?: string | number;
   read?: boolean | number | string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 /** 发票 */
@@ -451,7 +464,7 @@ export interface InvoiceRow {
   invoiceKind?: string;
   invoiceAddress?: string;
   invoiceFileUrl?: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 /** 会员资料 / 用户信息 */
@@ -465,7 +478,7 @@ export interface MemberInfo {
   birthday?: string | Date | number | null;
   region?: string;
   regionId?: string | string[];
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 /** 店铺入驻表单（三步共用松散字段，逐步收窄） */
@@ -495,7 +508,7 @@ export interface ShopEntryForm {
   storeLogo?: string | string[];
   storeDesc?: string;
   goodsManagementCategory?: string | string[];
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 /** 装修楼层 / 行 */
@@ -506,7 +519,7 @@ export interface DecorateRow {
   componentStyle?: Record<string, unknown>;
   rowStyle?: Record<string, unknown>;
   children?: DecorateRow[];
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 /** 会员等级 */
@@ -517,7 +530,7 @@ export interface MemberGrade {
   gradeSort?: number | string;
   requiredExperience?: number | string;
   gradeState?: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export interface MemberBenefit {
@@ -527,13 +540,13 @@ export interface MemberBenefit {
   benefitConfig?: string;
   icon?: string;
   description?: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export interface MemberGradeDetail {
   grade?: MemberGrade;
   benefits?: MemberBenefit[];
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 /** 文章 / 分类 */
@@ -543,7 +556,7 @@ export interface ArticleRow {
   content?: string;
   categoryId?: Id;
   sort?: number | string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export interface ArticleCategory {
@@ -551,14 +564,14 @@ export interface ArticleCategory {
   articleCategoryName?: string;
   name?: string;
   children?: ArticleCategory[];
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 /** 物流公司 */
 export interface LogisticsCompany {
   id?: Id;
   name?: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 /** 礼品卡 */
@@ -570,7 +583,7 @@ export interface GiftCardRow {
   memberCardStatus?: string;
   tradeSn?: string;
   createTime?: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 /** 积分商品（列表顶层字段；详情才有 goodsSku） */
@@ -585,7 +598,7 @@ export interface PointGoodsRow {
   originalPrice?: string | number;
   pointsGoodsCategoryId?: Id;
   goodsSku?: GoodsSku;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 /** 钱包 / 充值 / 提现列表行 */
@@ -594,7 +607,7 @@ export interface WalletLogRow {
   money?: string | number;
   detail?: string;
   createTime?: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export interface RechargeRow {
@@ -604,7 +617,7 @@ export interface RechargeRow {
   rechargeWay?: string;
   payStatus?: string;
   createTime?: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export interface WithdrawRow {
@@ -612,7 +625,7 @@ export interface WithdrawRow {
   applyMoney?: string | number;
   applyStatus?: string;
   createTime?: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 /** 分页列表壳（模板常读 records / total） */
@@ -622,7 +635,7 @@ export interface PageData<T = unknown> {
   pages?: number;
   current?: number;
   size?: number;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 /** 分页查询参数（表单 / 列表） */
@@ -632,27 +645,27 @@ export interface PageQuery {
   sort?: string;
   order?: string;
   keywords?: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 /** 登录 / 短信表单 */
 export interface LoginForm {
   username?: string;
   password?: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export interface SmsLoginForm {
   mobile?: string;
   code?: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 /** Token 对 */
 export interface TokenPair {
   accessToken?: string;
   refreshToken?: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 /** 验证码拼图数据 */
@@ -663,7 +676,7 @@ export interface VerifyPuzzle {
   originalWidth?: number;
   sliderWidth?: number;
   sliderHeight?: number;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 /** 装修 / 选中项（链接与展示） */
@@ -671,5 +684,5 @@ export interface DecorateSelected {
   url?: string;
   name?: string;
   img?: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }

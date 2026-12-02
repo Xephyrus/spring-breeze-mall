@@ -33,10 +33,16 @@ const props = withDefaults(defineProps<{ gradeDetails?: MemberGradeDetail[]; cur
   currentGradeId: '',
 })
 // 模板里只消费已开启且确实带 grade 的等级，用类型谓词把它收窄成非可选
-interface EnabledGradeDetail extends MemberGradeDetail {
-  grade: MemberGrade
+interface BenefitRow extends MemberBenefit {
+  benefitLogo?: string;
+  benefitDesc?: string;
+  benefitType?: string;
 }
-const selectedId = ref<Id | undefined>(undefined), detail = ref<MemberBenefit | null>(null)
+interface EnabledGradeDetail extends MemberGradeDetail {
+  grade: MemberGrade;
+  benefits?: BenefitRow[];
+}
+const selectedId = ref<Id | undefined>(undefined), detail = ref<BenefitRow | null>(null)
 const enabledGrades = computed<EnabledGradeDetail[]>(() => props.gradeDetails.filter((item): item is EnabledGradeDetail => item.grade?.gradeState === 'OPEN'))
 const selected = computed(()=>enabledGrades.value.find((item)=>item.grade?.id === selectedId.value))
 const current = computed(()=>enabledGrades.value.find((item)=>item.grade?.id === props.currentGradeId))

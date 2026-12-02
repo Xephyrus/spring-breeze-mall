@@ -26,7 +26,7 @@
   </section>
 </template>
 <script setup lang="ts">
-import { asDict, asPage } from "@/types/vo/common";
+import { asDict, asNumber, asPage } from "@/types/vo/common";
 import type { CouponRow } from "@/types/vo/common";
 import { onMounted, onBeforeUnmount, ref } from 'vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
@@ -35,7 +35,7 @@ import Storage from '@/plugins/storage';
 import { getMemberMsg } from '@/api/login';
 import { listPointsCoupons, exchangePointsCoupon } from '@/api/pointsCoupon';
 const rows = ref<CouponRow[]>([]), pageNumber = ref(1), total = ref(0), loading = ref(false), failed = ref(false), busy = ref('');
-const balance = ref(null);
+const balance = ref<number | null>(null);
 let version = 0, alive = true;
 /** 账户标识用于隔离异步结果和重试请求号。 */
 function account() {
@@ -61,7 +61,7 @@ async function refreshBalance() {
   const owner = account();
   balance.value = null;
   if (!owner) return;
-  try { const res = await getMemberMsg(); if (alive && owner === account() && res.success) balance.value = asDict(res.result).point || 0; }
+  try { const res = await getMemberMsg(); if (alive && owner === account() && res.success) balance.value = asNumber(asDict(res.result).point, 0); }
   catch { /* 余额不可用时仍由兑换接口校验。 */ }
 }
 /** 确认积分后兑换；不确定结果保留sessionStorage请求号，刷新或重试也不会再次扣款。 */

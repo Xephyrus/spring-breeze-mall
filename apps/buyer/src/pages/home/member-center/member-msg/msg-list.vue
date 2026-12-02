@@ -61,7 +61,7 @@ const appStore = useAppStore();
 
 const messageData = ref<PageData<MemberMessage>>({});
 const status = ref<string[]>(['未读', '已读', '回收站']);
-const params = reactive<PageQuery>({
+const params = reactive<PageQuery & { status: string }>({
   pageNumber: 1,
   pageSize: 20,
   status: 'UN_READY'

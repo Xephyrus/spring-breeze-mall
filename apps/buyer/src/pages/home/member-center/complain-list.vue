@@ -70,10 +70,15 @@ import { complainList, clearComplain } from '@/api/member.js';
 
 defineOptions({ name: 'complain-list' });
 
+/** 投诉列表行（列表额外带商品图） */
+interface ComplainRowView extends ComplainRow {
+  goodsImage?: string;
+}
+
 const router = useRouter();
 
 const loading = ref(false); // 加载状态
-const list = ref<ComplainRow[]>([]); // 投诉列表
+const list = ref<ComplainRowView[]>([]); // 投诉列表
 const statusLabel: Record<string, string> = { // 投诉状态
   NO_APPLY: '未申请',
   APPLYING: '申请中',
@@ -116,7 +121,7 @@ function hideBrokenImage(event: Event) { // 商品图加载失败时隐藏
 function getList() { // 获取投诉列表
   complainList(params).then(res => {
     if (res.success) {
-      const page = asPage<ComplainRow>(res.result);
+      const page = asPage<ComplainRowView>(res.result);
       list.value = page.records;
       total.value = page.total
     }

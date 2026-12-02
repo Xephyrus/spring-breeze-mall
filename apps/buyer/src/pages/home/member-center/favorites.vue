@@ -21,7 +21,7 @@
                 loading="lazy"
                 decoding="async"
                 alt=""
-                @error="($event as any).target.style.visibility = 'hidden'"
+                @error="hideBrokenImage"
               />
             </div>
             <div class="fav-info">
@@ -60,7 +60,7 @@
                 loading="lazy"
                 decoding="async"
                 alt=""
-                @error="($event as any).target.style.visibility = 'hidden'"
+                @error="hideBrokenImage"
               />
             </div>
             <div class="fav-info">
@@ -85,14 +85,27 @@
 </template>
 
 <script setup lang="ts">
-import { asPage } from "@/types/vo/common";
-import type { CollectRow, PageQuery, StoreRow, VoRow } from "@/types/vo/common";
+import { asPage, asString } from "@/types/vo/common";
+import type { Id, PageQuery } from "@/types/vo/common";
 import { computed, onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { Modal } from "@/utils/message";
 import { collectList, cancelCollect, storeCollectList, cancelStoreCollect } from '@/api/member.js'
 
 defineOptions({ name: 'favorites' });
+
+/** 收藏行：商品收藏复用商品字段，店铺收藏复用店铺字段 */
+interface FavoriteRow {
+  id?: Id;
+  skuId?: Id;
+  goodsId?: Id;
+  image?: string;
+  storeLogo?: string;
+  goodsName?: string;
+  storeName?: string;
+  price?: string | number;
+  selfOperated?: boolean | number | string;
+}
 
 const props = defineProps({
   homePage: {
@@ -105,18 +118,24 @@ const route = useRoute();
 const router = useRouter();
 
 const favoriteWay = ref<string[]>(['收藏商品', '收藏店铺']); // 收藏分类
-const list = ref<Array<CollectRow | StoreRow | VoRow>>([]); // 收藏列表（商品/店铺切换）
+const list = ref<FavoriteRow[]>([]); // 收藏列表（商品/店铺切换）
 const total = ref(0); // 收藏总数
-const params = reactive<PageQuery>({ // 请求参数
+const params = reactive<PageQuery & { type: string }>({ // 请求参数
   pageNumber: 1,
   pageSize: 100,
-  type: route.query.type || 'GOODS'
+  type: asString(route.query.type, 'GOODS')
 });
 const spinShow = ref(false); // 加载状态
 
 const activeTabIndex = computed(() => {
   return params.type === 'STORE' ? 1 : 0;
 });
+
+/** 图片加载失败时隐藏，避免出现破图 */
+function hideBrokenImage(event: Event) {
+  const target = event.target;
+  if (target instanceof HTMLElement) target.style.visibility = 'hidden';
+}
 
 function loadFavorites() {
   if (params.type === 'STORE') {
@@ -130,7 +149,7 @@ function getList() { // 获取商品收藏列表
   spinShow.value = true
   collectList(params).then(res => {
     if (res.success && res.result) {
-      list.value = asPage<CollectRow>(res.result).records || [];
+      list.value = asPage<FavoriteRow>(res.result).records || [];
     }
   }).catch(() => {
     list.value = [];
@@ -143,7 +162,7 @@ function getStoreList() { // 获取店铺收藏列表
   spinShow.value = true
   storeCollectList(params).then(res => {
     if (res.success && res.result) {
-      list.value = asPage<StoreRow>(res.result).records || [];
+      list.value = asPage<FavoriteRow>(res.result).records || [];
     }
   }).catch(() => {
     list.value = [];

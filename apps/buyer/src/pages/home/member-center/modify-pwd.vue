@@ -74,7 +74,7 @@
 
 <script setup lang="ts">
 import { asVo } from "@/types/vo/common";
-import type { LoginForm, MemberInfo, VoRow } from "@/types/vo/common";
+import type { LoginForm, MemberInfo } from "@/types/vo/common";
 import type { FormInstance } from "element-plus";
 import { computed, onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
@@ -94,11 +94,17 @@ defineOptions({ name: 'modifyPwd' });
 const route = useRoute();
 const router = useRouter();
 
+/** 短信验证表单 */
+type VerifyForm = {
+  picture: string;
+  msg: string;
+};
+
 // 1为修改    2为设置     3为提交校验的下一步
 const status = ref<string | number>("");
 const mobile = ref('');
 const showPwd = ref(false); // 显示密码
-const formData = reactive<VoRow>({ // 验证表单
+const formData = reactive<VerifyForm>({ // 验证表单
   picture: '',
   msg: ''
 });

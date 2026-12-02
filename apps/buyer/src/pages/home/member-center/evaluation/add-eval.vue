@@ -76,7 +76,7 @@
 </template>
 <script setup lang="ts">
 import { asDict, asVo } from "@/types/vo/common";
-import type { OrderItem, OrderRow, VoRow } from "@/types/vo/common";
+import type { OrderItem, OrderRow } from "@/types/vo/common";
 import type { Query } from "@/types/api";
 import { getCurrentInstance, onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
@@ -87,20 +87,38 @@ import { addEvaluation } from '@/api/member.js';
 import { buyerUrl } from '@/plugins/request.js';
 import storage from '@/plugins/storage';
 
+/** 订单详情（详情接口把下单时间放在 order.paymentTime） */
+interface EvalOrder extends OrderRow {
+  order?: { paymentTime?: string };
+}
+/** 待评价的订单商品 */
+interface EvalOrderGoods extends OrderItem {
+  /** el-radio-group 的 modelValue 是 string | number | boolean */
+  grade?: string | number | boolean;
+  content?: string;
+  uploadList: string[];
+}
+/** 物流 / 服务 / 描述评分表单 */
+type RateForm = {
+  deliveryScore: number;
+  serviceScore: number;
+  descriptionScore: number;
+};
+
 const route = useRoute();
 const router = useRouter();
 const instance = getCurrentInstance();
 
-const order = ref<OrderRow>({}); // 订单详情
-const orderGoods = ref<OrderItem | VoRow>({}); // 订单商品
-const form = reactive<VoRow>({ // 评分展示
+const order = ref<EvalOrder>({}); // 订单详情
+const orderGoods = ref<EvalOrderGoods>({ uploadList: [] }); // 订单商品
+const form = reactive<RateForm>({ // 评分展示
   deliveryScore: 5,
   serviceScore: 5,
   descriptionScore: 5
 }); // 表单
 const visible = ref(false); // 图片预览
 const action = buyerUrl + '/buyer/common/upload/file'; // 上传地址
-const accessToken = reactive<VoRow>({}); // 验证token
+const accessToken = reactive<{ accessToken: string }>({ accessToken: '' }); // 验证token
 const previewImage = ref(''); // 预览图片地址
 const loading = ref(false); // 提交加载状态
 // el-rate SVG 通过 colors 写入 fill-color，跟随平台主题色
@@ -110,9 +128,9 @@ function getOrderDetail () { // 获取订单详情
   // orderDetail 的形参虽声明为 Query，但实现是把它直接拼进 URL 路径，
   // 这里实际传的是订单号字符串，故按真实用法做边界断言。
   orderDetail(String(route.query.sn ?? "") as unknown as Query).then(res => {
-    order.value = asVo<OrderRow>(res.result)
+    order.value = asVo<EvalOrder>(res.result)
     const items = asDict(res.result).orderItems
-    orderGoods.value = (items && items[String(route.query.index ?? "")]) || {}
+    orderGoods.value = (items && items[String(route.query.index ?? "")]) || { uploadList: [] }
     orderGoods.value['grade'] = 'GOOD'
     orderGoods.value.uploadList = []
   })
@@ -144,7 +162,7 @@ function save () { // 保存评价
     serviceScore: form.serviceScore,
     deliveryScore: form.deliveryScore,
     grade: goods.grade,
-    content: goods.content.trim(),
+    content: String(goods.content ?? '').trim(),
     images: goods.uploadList.length ? goods.uploadList.join(',') : ''
   }
   addEvaluation(params).then(res => {
@@ -196,7 +214,7 @@ function handleBeforeUpload () { // 上传之前钩子
 
 onMounted(() => {
   window.scrollTo(0, 0)
-  accessToken.accessToken = storage.getItem('accessToken');
+  accessToken.accessToken = storage.getItem('accessToken') ?? '';
   getOrderDetail()
 })
 </script>

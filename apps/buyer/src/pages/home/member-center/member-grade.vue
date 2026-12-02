@@ -91,12 +91,22 @@
 import { computed, onMounted, reactive, ref } from 'vue'
 import MemberBenefitPanel from './member-benefit-panel.vue'
 import { memberGradeCurrent, memberGradeList, memberGradeRules } from '@/api/member.js'
-import { asDict, asVo } from '@/types/vo/common'
+import { asDict, asString, asVo } from '@/types/vo/common'
 import type { MemberGrade, MemberGradeDetail, PageData, PageQuery, VoRow } from '@/types/vo/common'
 
 defineOptions({ name: 'member-grade' })
 
-const ruleList = ref<VoRow[]>([])
+/** 经验值规则行（含当前会员完成情况） */
+interface GradeRuleRow extends VoRow {
+  ruleKey?: string
+  ruleName?: string
+  value?: number | string
+  maxValue?: number | string
+  gainedExperience?: number | string
+  completed?: boolean
+}
+
+const ruleList = ref<GradeRuleRow[]>([])
 const rulesLoading = ref(false)
 const rulesDescription = ref('')
 /** 接口返回 List MemberGradeDetailVO，每项 { grade, benefits } */
@@ -115,9 +125,9 @@ const params = reactive<PageQuery>({
 const experienceLogs = ref<PageData<VoRow>>({})
 
 const rulesMap = computed(() => {
-  const map = {}
+  const map: Record<string, string> = {}
   ruleList.value.forEach(item => {
-    map[item.ruleKey] = item.ruleName
+    map[asString(item.ruleKey)] = asString(item.ruleName)
   })
   return map
 })
@@ -190,7 +200,7 @@ function loadRules () {
         const result = asDict(res.result)
         const items = Array.isArray(result.items) ? result.items : []
         rulesDescription.value = (result.description as string) || ''
-        ruleList.value = items as VoRow[]
+        ruleList.value = items as GradeRuleRow[]
       }
     })
     .finally(() => {
@@ -257,12 +267,13 @@ function changePageSize (val) {
   loadCurrent()
 }
 
-function getRuleName (ruleKey) {
+function getRuleName (ruleKey?: unknown) {
   if (!ruleKey) return '-'
-  return rulesMap.value[ruleKey] || ruleKey
+  const key = asString(ruleKey)
+  return rulesMap.value[key] || key
 }
 
-function getRuleDesc (ruleKey) {
+function getRuleDesc (ruleKey?: string) {
   const map = {
     CONSUME: '客户消费1元可获取经验值，向下取整',
     REGISTER: '会员注册成功后可获取经验值',

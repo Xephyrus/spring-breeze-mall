@@ -44,9 +44,9 @@
       <div class="order-card">
         <h3>评价内容</h3>
         <p class="eval-text">{{ orderGoods.content || '暂无评价内容' }}</p>
-        <div class="image-list" v-if="orderGoods.images">
+        <div class="image-list" v-if="imageList.length">
           <img
-            v-for="(img, index) in orderGoods.images.split(',')"
+            v-for="(img, index) in imageList"
             :key="index"
             :src="img"
             loading="lazy"
@@ -60,9 +60,9 @@
       <div class="order-card" v-if="orderGoods.reply || orderGoods.replyImage">
         <h3>商家回复</h3>
         <p class="eval-text" v-if="orderGoods.reply">{{ orderGoods.reply }}</p>
-        <div class="image-list" v-if="orderGoods.replyImage">
+        <div class="image-list" v-if="replyImageList.length">
           <img
-            v-for="(img, index) in orderGoods.replyImage.split(',')"
+            v-for="(img, index) in replyImageList"
             :key="index"
             :src="img"
             loading="lazy"
@@ -80,36 +80,61 @@
   </div>
 </template>
 <script setup lang="ts">
-import type { OrderItem, OrderRow, VoRow } from "@/types/vo/common";
-import { asVo } from "@/types/vo/common";
+import type { OrderItem, OrderRow } from "@/types/vo/common";
+import { asString, asVo } from "@/types/vo/common";
 import { computed, onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { evaluationDetail } from "@/api/member.js";
+
+/** 评价详情（接口按订单商品直出评分、图片与商家回复） */
+interface EvalDetailRow extends OrderItem {
+  grade?: string;
+  content?: string;
+  goodsImage?: string;
+  images?: string;
+  reply?: string;
+  replyImage?: string;
+  createTime?: string;
+  deliveryScore?: number | string;
+  serviceScore?: number | string;
+  descriptionScore?: number | string;
+}
 
 const route = useRoute();
 const router = useRouter();
 
 const order = ref<OrderRow>({}); // 订单详情
-const orderGoods = ref<OrderItem | VoRow>({}); // 订单商品 / 评价详情
+const orderGoods = ref<EvalDetailRow>({}); // 订单商品 / 评价详情
 const visible = ref(false); // 图片预览
 const previewImage = ref(""); // 预览图片链接
 const loading = ref(false); // 加载状态
 // el-rate SVG 通过 colors 写入 fill-color，跟随平台主题色
 const rateThemeColors = ref<string[]>(["var(--theme-color)", "var(--theme-color)", "var(--theme-color)"]);
 
+/** 图片字段是逗号分隔字符串，拆成数组供模板遍历 */
+const imageList = computed(() =>
+  orderGoods.value.images ? orderGoods.value.images.split(",").filter(Boolean) : []
+);
+const replyImageList = computed(() =>
+  orderGoods.value.replyImage ? orderGoods.value.replyImage.split(",").filter(Boolean) : []
+);
+
+/** el-tag 的 type 只接受固定的语义色 */
+type TagType = 'success' | 'warning' | 'info';
+
 const gradeText = computed(() => {
-  const map = { GOOD: '好评', MODERATE: '中评', WORSE: '差评' }
-  return map[orderGoods.value.grade] || '评价详情'
+  const map: Record<string, string> = { GOOD: '好评', MODERATE: '中评', WORSE: '差评' }
+  return map[asString(orderGoods.value.grade)] || '评价详情'
 });
-const gradeTagType = computed(() => {
-  const map = { GOOD: 'success', MODERATE: 'warning', WORSE: 'info' }
-  return map[orderGoods.value.grade] || 'info'
+const gradeTagType = computed<TagType>(() => {
+  const map: Record<string, TagType> = { GOOD: 'success', MODERATE: 'warning', WORSE: 'info' }
+  return map[asString(orderGoods.value.grade)] || 'info'
 });
 
 function getDetail() {
   // 获取评价详情
   evaluationDetail(String(route.query.id ?? "")).then((res) => {
-    if (res.success) orderGoods.value = asVo<OrderItem | VoRow>(res.result);
+    if (res.success) orderGoods.value = asVo<EvalDetailRow>(res.result);
   });
 }
 function hideBrokenImage(event: Event) { // 商品图加载失败时隐藏

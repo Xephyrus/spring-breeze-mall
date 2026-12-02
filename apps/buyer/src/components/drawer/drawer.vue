@@ -79,7 +79,7 @@
 </template>
 
 <script setup lang="ts">
-import { asDict, asPage } from "@/types/vo/common";
+import { asDict, asString } from "@/types/vo/common";
 import type { CartGoods, CollectRow, CouponRow, Id, OrderRow } from "@/types/vo/common";
 import { ref, watch } from 'vue'
 import type { Query } from "@/types/api";
@@ -207,7 +207,8 @@ function receive (item: CouponRow) { // 领取优惠券
             router.push({path: '/merchant', query: {id: item.storeId}})
           } else {
             if (item.scopeType === 'PORTION_GOODS_CATEGORY') {
-              router.push({path: '/goods-list', query: {categoryId: item.scopeId}})
+              // scopeId 未在 CouponRow 上声明，取值为分类 id（数字/字符串均可入路由）
+              router.push({path: '/goods-list', query: {categoryId: asString(item.scopeId)}})
             } else {
               router.push({path: '/goods-list'})
             }

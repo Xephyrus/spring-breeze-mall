@@ -144,7 +144,7 @@
                 </span>
                 <span class="goods-price">{{ $filters.unitPrice(goods.purchasePrice, "￥") }}</span>
                 <span>{{ goods.num }}</span>
-                <span>{{ goods.goodsSku?.quantity > 0 ? "有货" : "无货" }}</span>
+                <span>{{ (goods.goodsSku?.quantity ?? 0) > 0 ? "有货" : "无货" }}</span>
                 <span class="goods-price">{{ $filters.unitPrice(goods.subTotal, "￥") }}</span>
               </div>
               <!-- 随单实物赠品行 -->
@@ -360,7 +360,7 @@ import { isECoupon, shouldSkipPaymentPage } from "@/constants/goodsType";
 import type { TradeResultLike } from "@/constants/goodsType";
 import { useAppStore } from "@/stores/app";
 import type { Query } from "@/types/api";
-import { asObject, asPage, asVo, asDict } from "@/types/vo/common";
+import { asArray, asObject, asPage, asVo, asDict } from "@/types/vo/common";
 import type {
   AddressRow,
   CartGoods,
@@ -387,7 +387,38 @@ const logoImg = computed(() => appStore.logoImg);
 const invModal = ref<InstanceType<typeof invoiceModal> | null>(null);
 const address = ref<InstanceType<typeof addressManage> | null>(null);
 
-const selectedStoreAddress = ref<VoRow>({});
+/** 自提点（getStoreAddress 返回行） */
+interface StoreAddressRow {
+  id?: Id;
+  addressName?: string;
+  mobile?: string;
+  address?: string;
+  detail?: string;
+}
+
+/** 随单实物赠品行 */
+interface PayGiftItem {
+  skuId?: Id;
+  goodsId?: Id;
+  thumbnail?: string;
+  image?: string;
+  goodsName?: string;
+  name?: string;
+  num?: number;
+}
+
+/** 结算页店铺分组：接口额外返回已勾选 sku 列表与赠品列表 */
+interface PayCartShop extends CartShop {
+  checkedSkuList?: CartGoods[];
+  giftItemList?: PayGiftItem[];
+}
+
+/** 优惠券包装（平台券 / 店铺券均包一层 memberCoupon） */
+interface CouponWrapper {
+  memberCoupon?: CouponRow;
+}
+
+const selectedStoreAddress = ref<StoreAddressRow>({});
 const selectMethod = ref('');
 const stepIndex = ref(1); // 顶部步骤条状态
 const invoiceAvailable = ref(false); // 发票编辑按钮
@@ -405,7 +436,7 @@ const searchForm = reactive<Query>({
   pageSize: 100
 });
 const shippingMethod = ref<Array<{ value: string; label: string }>>([]);
-const storeAddressList = ref<VoRow[]>([]);
+const storeAddressList = ref<StoreAddressRow[]>([]);
 const shippingWay = [
   {
     value: "LOGISTICS",
@@ -419,7 +450,7 @@ const shippingWay = [
 const selectedDeliverMethod = ref('LOGISTICS');
 const addressList = ref<AddressRow[]>([]); // 地址列表
 const selectedAddress = ref<AddressRow>({}); // 所选地址
-const goodsList = ref<CartShop[]>([]); // 商品列表
+const goodsList = ref<PayCartShop[]>([]); // 商品列表
 const skuList = ref<CartGoods[]>([]); // 商品sku列表
 const priceDetailDTO = ref<PriceDetail>({}); // 商品价格
 const totalNum = ref(0); // 购买数量
@@ -428,7 +459,7 @@ const moreAddr = ref(false); // 更多地址
 const canUseCouponNum = ref(0); // 可用优惠券数量
 const couponList = ref<CouponRow[]>([]); // 可用优惠券列表
 const usedCouponId = ref<IdList>([]); // 已使用优惠券id
-const selectedCoupon = ref<Record<string, VoRow>>({}); // 已选优惠券对象（id → 券）
+const selectedCoupon = ref<Record<string, CouponWrapper>>({}); // 已选优惠券对象（id → 券）
 const storeId = ref(''); //店铺Id
 const giftCardList = ref<GiftCardRow[]>([]); // TradeDTO.canUseGiftCards
 const giftCardNoticeModal = ref(false);
@@ -546,7 +577,7 @@ async function getDistribution() {
 async function getStoreAddressList() {
   getStoreAddress(storeId.value, searchForm).then(res => {
     if (res.success) {
-      storeAddressList.value = asPage<VoRow>(res.result).records
+      storeAddressList.value = asPage<StoreAddressRow>(res.result).records
       storeAddressList.value.forEach((e, index) => {
         if (e.id === selectedAddress.value.id && index > 2) {
           storeMoreAddr.value = true;
@@ -566,11 +597,9 @@ function getGoodsDetail() {
       Spin.hide();
       if (res.success) {
         const result = asDict(res.result);
-        if (
-          !result.checkedSkuList ||
-          result.checkedSkuList.length === 0
-        ) {
-          const firstSku = result.skuList?.[0];
+        const checkedSkuList = asArray<CartGoods>(result.checkedSkuList);
+        if (checkedSkuList.length === 0) {
+          const firstSku = asArray<CartGoods>(result.skuList)[0];
           if (firstSku) {
             Modal.warning({
               title: "购物车存在无效商品！",
@@ -587,39 +616,35 @@ function getGoodsDetail() {
           });
           return;
         }
-        goodsList.value = result.cartList || [];
-        priceDetailDTO.value = result.priceDetailDTO || {};
-        skuList.value = result.skuList || [];
+        goodsList.value = asArray<PayCartShop>(result.cartList);
+        priceDetailDTO.value = asVo<PriceDetail>(result.priceDetailDTO);
+        skuList.value = asArray<CartGoods>(result.skuList);
         if (skuList.value[0]?.goodsSku) {
           goodsType.value = skuList.value[0].goodsSku.goodsType ?? "";
         }
         storeId.value = String(goodsList.value[0]?.storeId ?? '')
         if (result.receiptVO) {
-          invoiceData.value = result.receiptVO;
+          invoiceData.value = asVo<InvoiceRow>(result.receiptVO);
         }
-        let notSupArea = result.notSupportFreight;
+        const notSupArea = asArray<CartGoods>(result.notSupportFreight);
         selectedCoupon.value = {};
-        const platformCouponId = result.platformCoupon?.memberCoupon?.id;
+        const platformCoupon = asVo<CouponWrapper>(result.platformCoupon);
+        const platformCouponId = platformCoupon.memberCoupon?.id;
         if (platformCouponId)
-          selectedCoupon.value[platformCouponId] = result.platformCoupon;
-        if (
-          result.storeCoupons &&
-          Object.keys(result.storeCoupons)[0]
-        ) {
-          let storeMemberCouponsId = Object.keys(
-            result.storeCoupons
-          )[0];
-          let storeCouponId =
-            result.storeCoupons[storeMemberCouponsId]?.memberCoupon?.id;
+          selectedCoupon.value[platformCouponId] = platformCoupon;
+        const storeCoupons = asObject(result.storeCoupons);
+        const storeMemberCouponsId = Object.keys(storeCoupons)[0];
+        if (storeMemberCouponsId) {
+          const storeCoupon = asVo<CouponWrapper>(storeCoupons[storeMemberCouponsId]);
+          const storeCouponId = storeCoupon.memberCoupon?.id;
           if (storeCouponId)
-            selectedCoupon.value[storeCouponId] =
-              result.storeCoupons[storeMemberCouponsId];
+            selectedCoupon.value[storeCouponId] = storeCoupon;
         }
-        if (notSupArea) {
+        if (notSupArea.length) {
           const content: string[] = [];
           let title = "";
           notSupArea.forEach((e) => {
-            title = e.errorMessage;
+            title = e.errorMessage ?? "";
             content.push(e.goodsSku?.goodsName || "");
           });
           Modal.warning({
@@ -628,7 +653,7 @@ function getGoodsDetail() {
           });
         }
         if (result.memberAddress) {
-          selectedAddress.value = result.memberAddress;
+          selectedAddress.value = asVo<AddressRow>(result.memberAddress);
         }
         getAddress();
         getStoreAddressList();
@@ -637,7 +662,7 @@ function getGoodsDetail() {
           totalNum.value += skuList.value[i].num || 0;
         }
         usedCouponId.value = [];
-        couponList.value = result.canUseCoupons || [];
+        couponList.value = asArray<CouponRow>(result.canUseCoupons);
         const couponKeys = Object.keys(selectedCoupon.value);
         if (couponKeys.length) {
           couponList.value.forEach((e) => {
@@ -922,7 +947,7 @@ function delAddress(item) {
     onCancel: () => { },
   });
 }
-function getShopGifts(shop) {
+function getShopGifts(shop: PayCartShop): PayGiftItem[] {
   if (!shop) return [];
   if (Array.isArray(shop.giftItemList) && shop.giftItemList.length > 0) {
     return shop.giftItemList;

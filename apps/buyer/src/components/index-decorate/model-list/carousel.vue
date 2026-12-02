@@ -107,7 +107,15 @@ const displaySlides = computed(() => {
 });
 
 const userInfo = ref<MemberInfo>({}); // 用户信息
-const entranceList = ref<VoRow[]>([
+
+/** 快捷入口项：icon 为 iconMap 的键名，path 为站内路由 */
+interface EntranceItem {
+  icon: string;
+  label: string;
+  path: string;
+}
+
+const entranceList = ref<EntranceItem[]>([
   {
     icon: "collage",
     label: "宝贝收藏",
@@ -129,7 +137,7 @@ const entranceList = ref<VoRow[]>([
     path: "/home/my-tracks"
   },
 ]);
-const appendList = ref<VoRow[]>([
+const appendList = ref<EntranceItem[]>([
   {
     icon: "support",
     label: "帮助中心",

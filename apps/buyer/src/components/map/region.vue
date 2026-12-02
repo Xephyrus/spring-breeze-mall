@@ -14,7 +14,7 @@
 import type { CascaderValue } from "element-plus";
 import { ref, watch } from 'vue';
 import { getRegion } from '@/api/common.js';
-import { asArray, asDict } from "@/types/vo/common";
+import { asArray, asDict, asString } from "@/types/vo/common";
 import type { VoRow } from "@/types/vo/common";
 
 const props = defineProps<{ addressId?: string }>();
@@ -32,8 +32,10 @@ function change (val: unknown, selectedData?: VoRow[]) { // 选择地区
   /**
    * @returns [regionId,region]
    */
-  const labels =
-    selectedData?.[selectedData.length - 1]?.__label?.split?.('/') || [];
+  const lastNode = selectedData?.[selectedData.length - 1];
+  // el-cascader 把级联文案放在节点的 __label 上（可能是任意结构），先收成字符串再切分
+  const label = asString(lastNode?.__label);
+  const labels = label ? label.split('/') : [];
   emit('selected', [val, labels]);
 }
 

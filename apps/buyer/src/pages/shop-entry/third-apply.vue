@@ -139,7 +139,12 @@ const accessToken = reactive<VoRow>({}); // 验证token
 const previewPicture = ref(''); // 预览图片
 
 const visible = ref(false); // 图片预览
-const form = ref<ShopEntryForm>({ // 表单数据
+/** 第三步表单：在通用入驻表单上补店铺地址 / 地图位置字段 */
+interface ThirdApplyForm extends ShopEntryForm {
+  storeAddressDetail?: string;
+  storeCenter?: string;
+}
+const form = ref<ThirdApplyForm>({ // 表单数据
   storeLogo: [],
   goodsManagementCategory: [],
   storeName: "",
@@ -239,8 +244,9 @@ function handleView (item) {
   visible.value = true;
 }
 // 删除图片
-function handleRemove (index, listName) {
-  form.value[listName].splice(index, 1);
+function handleRemove (index: number, listName: 'storeLogo') {
+  const list = form.value[listName];
+  if (Array.isArray(list)) list.splice(index, 1);
 }
 // 选择坐标回调
 function getAddress (val) {

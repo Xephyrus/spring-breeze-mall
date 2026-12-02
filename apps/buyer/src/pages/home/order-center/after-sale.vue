@@ -144,8 +144,29 @@ import { Message, Modal } from "@/utils/message";
 import {afterSaleList, cancelAfterSale} from '@/api/member.js';
 import {afterSaleDelivery, getLogisticsCompany} from '@/api/order.js';
 import {afterSaleStatusList} from '../enumeration.js'
-import { asArray, asPage } from '@/types/vo/common'
-import type { AfterSaleRow, LogisticsCompany, PageQuery, VoRow } from '@/types/vo/common'
+import { asArray, asPage, asString } from '@/types/vo/common'
+import type { AfterSaleRow, LogisticsCompany, PageQuery } from '@/types/vo/common'
+
+/** 售后可操作项（后端按状态返回的按钮开关） */
+interface AfterSaleAllowOperation {
+  cancel?: boolean;
+  [key: string]: unknown;
+}
+
+/** 售后列表行：领域售后行 + 页面实际读取的展示字段 */
+interface AfterSaleListItem extends AfterSaleRow {
+  goodsImage?: string;
+  flowPrice?: string | number;
+  afterSaleAllowOperationVO?: AfterSaleAllowOperation;
+}
+
+/** 提交物流表单：字段与接口一致，组件才能拿到确定类型 */
+interface AfterSaleDeliveryForm {
+  afterSaleSn: string;
+  logisticsId: string;
+  logisticsNo: string;
+  mDeliverTime: string;
+}
 
 defineOptions({ name: 'after-sale' });
 
@@ -153,7 +174,7 @@ const router = useRouter();
 
 const formRef = ref<FormInstance | null>(null);
 
-const orderList = ref<AfterSaleRow[]>([]); // 订单列表
+const orderList = ref<AfterSaleListItem[]>([]); // 订单列表
 const params = reactive<PageQuery>({ // 请求参数
   pageNumber: 1,
   pageSize: 20,
@@ -168,8 +189,8 @@ let listRequestVersion = 0; // 仅允许最后一次查询更新列表与加载�
 const spinShow = ref(false); // 加载状态
 const companyList = ref<LogisticsCompany[]>([]); // 物流公司列表
 const logisticsShow = ref(false); // 物流信息modal
-const singleOrder = ref<AfterSaleRow>({}); // 单独的售后信息
-const form = reactive<VoRow>({ // 物流信息数据
+const singleOrder = ref<AfterSaleListItem>({}); // 单独的售后信息
+const form = reactive<AfterSaleDeliveryForm>({ // 物流信息数据
   afterSaleSn: '',
   logisticsId: '',
   logisticsNo: '',
@@ -245,7 +266,7 @@ function getList() { // 获取售后列表
   afterSaleList(paramsData).then(res => {
     if (version !== listRequestVersion) return;
     if (res.success) {
-      const page = asPage<AfterSaleRow>(res.result);
+      const page = asPage<AfterSaleListItem>(res.result);
       orderList.value = page.records;
       total.value = page.total;
     }
@@ -311,7 +332,7 @@ function submitDelivery() {
   });
 }
 // 提交物流modal
-function openModal(row) {
+function openModal(row: AfterSaleListItem) {
   singleOrder.value = row;
   logisticsShow.value = true;
   if (!companyList.value.length) {
@@ -319,7 +340,7 @@ function openModal(row) {
   }
   nextTick(() => {
     formRef.value?.resetFields();
-    form.afterSaleSn = row.sn;
+    form.afterSaleSn = asString(row.sn);
   });
 }
 

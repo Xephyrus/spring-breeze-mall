@@ -78,7 +78,6 @@
 </template>
 
 <script setup lang="ts">
-import type { VoRow } from "@/types/vo/common";
 import { computed, nextTick, onMounted, reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { Message, Modal } from "@/utils/message";
@@ -101,7 +100,13 @@ const thirdAccountTypes = ref<Array<{ type: string; label: string }>>([
 ]);
 const qrCodeLoading = ref(false);
 const qrCodeBase64 = ref('');
-const bindForm = reactive<VoRow>({
+/** 绑定第三方账户表单 */
+type BindForm = {
+  type: string;
+  typeLabel: string;
+  unionID: string;
+};
+const bindForm = reactive<BindForm>({
   type: '',
   typeLabel: '',
   unionID: ''

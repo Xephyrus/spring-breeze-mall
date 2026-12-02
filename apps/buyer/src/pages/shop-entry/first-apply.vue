@@ -400,8 +400,9 @@ function handleView (item) {
   visible.value = true;
 }
 // 删除图片
-function handleRemove (index, listName) {
-  form.value[listName].splice(index, 1);
+function handleRemove (index: number, listName: 'licencePhoto' | 'legalPhoto') {
+  const list = form.value[listName];
+  if (Array.isArray(list)) list.splice(index, 1);
 }
 function normalizeLicencePhoto (value) {
   if (Array.isArray(value)) {

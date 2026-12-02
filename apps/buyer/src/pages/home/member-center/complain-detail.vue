@@ -145,12 +145,25 @@ import { View } from "@element-plus/icons-vue";
 import { getComplainDetail } from "@/api/member.js";
 import { communication } from "@/api/order";
 import { asVo } from "@/types/vo/common";
-import type { ComplainRow, VoRow } from "@/types/vo/common";
+import type { ComplainRow } from "@/types/vo/common";
 
 const route = useRoute();
 const router = useRouter();
 
-const detail = ref<ComplainRow>({}); // 投诉详情
+/** 投诉详情（详情接口额外返回商品图） */
+interface ComplainDetailRow extends ComplainRow {
+  goodsImage?: string;
+  appealTime?: string;
+  appealContent?: string;
+  arbitrationResult?: string;
+}
+/** 商家回复表单 */
+type ReplyForm = {
+  content: string;
+  complainId: string;
+};
+
+const detail = ref<ComplainDetailRow>({}); // 投诉详情
 const visible = ref(false); // 图片预览
 const previewImage = ref(""); // 预览图片地址
 const submitLoading = ref(false); // 回复消息loading
@@ -164,7 +177,7 @@ const statusLabel: Record<string, string> = {
   NEW: "待审核",
 };
 // 商家回复内容
-const params = reactive<VoRow>({
+const params = reactive<ReplyForm>({
   content: "",
   complainId: "",
 });
@@ -205,7 +218,7 @@ function ownerName(owner) {
 function getDetail() {
   // 获取投诉详情
   getComplainDetail(String(route.query.id ?? "")).then((res) => {
-    if (res.success) detail.value = asVo<ComplainRow>(res.result);
+    if (res.success) detail.value = asVo<ComplainDetailRow>(res.result);
   });
 }
 function goGoodsDetail(skuId, goodsId) {

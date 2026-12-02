@@ -130,12 +130,24 @@ import { useRouter } from "vue-router";
 import { seckillByDay } from "@/api/promotion";
 import SearchHeader from "@/components/index-decorate/components/search-header.vue";
 import { asArray } from "@/types/vo/common";
-import type { GoodsSku, VoRow } from "@/types/vo/common";
+import type { GoodsSku, Id } from "@/types/vo/common";
 
 const router = useRouter();
 
-const list = ref<VoRow[]>([]); // 秒杀时段列表
-const goodsList = ref<GoodsSku[]>([]); // 商品列表
+/** 秒杀商品（列表接口额外返回 goodsImage / salesNum） */
+interface SeckillGoods extends GoodsSku {
+  goodsImage?: string;
+  salesNum?: number;
+}
+
+/** 秒杀场次（timeLine 为整点小时数） */
+interface SeckillSessionRow {
+  timeLine: number;
+  seckillGoodsList?: SeckillGoods[];
+}
+
+const list = ref<SeckillSessionRow[]>([]); // 秒杀时段列表
+const goodsList = ref<SeckillGoods[]>([]); // 商品列表
 let interval: ReturnType<typeof setInterval> | null = null; // 定时器
 const currIndex = ref(0); // 当前时间段的下标
 const currTime = ref("00:00:00"); // 当前显示的倒计时格式字符串
@@ -188,14 +200,14 @@ function getListByDay () {
   // 当天秒杀活动；result 可能为空数组（当天无活动），需判空避免取下标 0 报错
   seckillByDay().then((res) => {
     if (res.success && res.result && asArray(res.result).length) {
-      list.value = asArray<VoRow>(res.result);
-      goodsList.value = (list.value[0].seckillGoodsList as GoodsSku[]) || [];
+      list.value = asArray<SeckillSessionRow>(res.result);
+      goodsList.value = list.value[0].seckillGoodsList || [];
       countDown(currIndex.value);
     }
   });
 }
 
-function goGoodsDetail (skuId, goodsId) {
+function goGoodsDetail (skuId?: Id, goodsId?: Id) {
   // 跳转商品详情
   const routeUrl = router.resolve({
     path: "/goods-detail",
@@ -205,32 +217,32 @@ function goGoodsDetail (skuId, goodsId) {
 }
 
 // 已售占比。没有库存时按售罄展示
-function salePercent (item) {
+function salePercent (item: SeckillGoods) {
   if (!item.quantity || item.quantity <= 0) return 100;
-  return Math.min(100, Math.ceil((item.salesNum / item.quantity) * 100));
+  return Math.min(100, Math.ceil(((item.salesNum ?? 0) / item.quantity) * 100));
 }
 
 // 场次已开始，且销量达到库存
-function isSoldOut (item) {
+function isSoldOut (item: SeckillGoods) {
   if (!list.value[currIndex.value]) return false;
-  return nowHour.value >= list.value[currIndex.value].timeLine && item.quantity <= item.salesNum;
+  return nowHour.value >= list.value[currIndex.value].timeLine && (item.quantity ?? 0) <= (item.salesNum ?? 0);
 }
 
 // 场次已开始且未售罄才可抢
-function canBuy (item) {
+function canBuy (item: SeckillGoods) {
   if (!list.value[currIndex.value]) return false;
   return nowHour.value >= list.value[currIndex.value].timeLine && !isSoldOut(item);
 }
 
 // 按钮文案：未开始 / 已售罄 / 立即抢购
-function buyText (item) {
+function buyText (item: SeckillGoods) {
   if (!list.value[currIndex.value]) return "即将开始";
   if (nowHour.value < list.value[currIndex.value].timeLine) return "即将开始";
   if (isSoldOut(item)) return "已售罄";
   return "立即抢购";
 }
 
-function countDown (currIndex) {
+function countDown (currIndex: number) {
   if (!list.value[currIndex]) return;
   // 倒计时：0点时间戳
   const zeroTime = new Date(new Date().toLocaleDateString()).getTime();

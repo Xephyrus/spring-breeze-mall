@@ -30,7 +30,7 @@
   </div>
 </template>
 <script setup lang="ts">
-import type { GoodsSku, VoRow } from "@/types/vo/common";
+import type { GoodsSku } from "@/types/vo/common";
 import { onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 
@@ -40,8 +40,19 @@ const props = defineProps({
 
 const router = useRouter();
 
-const list = ref<VoRow[]>([]);
-const goodsList = ref<GoodsSku[]>([]);
+/** 秒杀商品行：接口在 GoodsSku 基础上多下发 goodsImage */
+interface SeckillGoods extends GoodsSku {
+  goodsImage?: string;
+}
+
+/** 秒杀时段：timeLine 为整点小时数，goods 为该时段的商品 */
+interface SeckillTimeLine {
+  timeLine: number;
+  seckillGoodsList?: SeckillGoods[];
+}
+
+const list = ref<SeckillTimeLine[]>([]);
+const goodsList = ref<SeckillGoods[]>([]);
 const actStatus = ref(0);
 const actName = ref("限时秒杀");
 const currIndex = ref(0);
@@ -103,7 +114,7 @@ function countDown(index) {
       actTime = zeroTime + list.value[index + 1].timeLine * 3600 * 1000;
     }
   }
-  currHour.value = list.value[currIndex.value].timeLine;
+  currHour.value = String(list.value[currIndex.value].timeLine);
   diffSeconds.value = Math.floor((actTime - currTime) / 1000);
   interval.value = setInterval(() => {
     diffSeconds.value--;

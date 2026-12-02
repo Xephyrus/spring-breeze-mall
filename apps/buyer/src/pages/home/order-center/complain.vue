@@ -62,8 +62,8 @@
   </div>
 </template>
 <script setup lang="ts">
-import { asDict, asArray, asVo } from "@/types/vo/common";
-import type { ComplainRow, OrderItem, VoRow } from "@/types/vo/common";
+import { asArray, asString, asVo } from "@/types/vo/common";
+import type { ComplainRow, Id, OrderItem, OrderRow, VoRow } from "@/types/vo/common";
 import { getCurrentInstance, onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { Message, Notice } from "@/utils/message";
@@ -74,13 +74,33 @@ import { afterSaleReason, handleComplain } from '@/api/member.js';
 import { buyerUrl } from '@/plugins/request.js';
 import storage from '@/plugins/storage';
 
+/** 投诉页订单详情：orderItems 是按索引（query.index）组织的对象 */
+interface ComplainOrderDetail {
+  order?: OrderRow;
+  orderItems?: Record<string, OrderItem>;
+  [key: string]: unknown;
+}
+
+/** 订单商品行 + 本页上传凭证列表 */
+interface ComplainOrderGoods extends OrderItem {
+  uploadList: string[];
+}
+
+/** 投诉原因行 */
+interface ComplainReasonRow {
+  id?: Id;
+  /** 投诉主题文案，作为 el-select 的 value 必须存在 */
+  reason: string;
+  [key: string]: unknown;
+}
+
 const route = useRoute();
 const router = useRouter();
 const instance = getCurrentInstance();
 
 /** 投诉页接口壳：含 order / orderItems */
-const order = ref<VoRow>({}); // 订单详情
-const orderGoods = ref<OrderItem>({}); // 订单商品
+const order = ref<ComplainOrderDetail>({}); // 订单详情
+const orderGoods = ref<ComplainOrderGoods>({ uploadList: [] }); // 订单商品
 const form = reactive<ComplainRow>({ // 投诉表单
   complainTopic: '',
   content: ''
@@ -90,26 +110,26 @@ const action = ref(buyerUrl + '/buyer/common/upload/file'); // 上传地址
 const accessToken = reactive<VoRow>({}); // 验证token
 const previewImage = ref(''); // 图片地址
 const loading = ref(false); // 加载状态
-const reasonList = ref<VoRow[]>([]); // 投诉原因
+const reasonList = ref<ComplainReasonRow[]>([]); // 投诉原因
 
 function getOrderDetail() { // 获取订单详情
   // orderDetail 的入参类型是通用 Query（被多个页面共用），这里实际拼进 URL 的是订单号
   orderDetail(String(route.query.sn ?? "") as unknown as Query).then(res => {
-    const detail = asDict(res.result);
-    if (asDict(detail.order).orderStatus === 'CANCELLED') {
+    const detail = asVo<ComplainOrderDetail>(res.result);
+    if (detail.order?.orderStatus === 'CANCELLED') {
       Message.warning('订单已取消，无法发起投诉');
       router.push({ name: 'my-order' });
       return;
     }
     order.value = detail
-    const items = asDict(detail.orderItems)
-    orderGoods.value = asVo<OrderItem>(items[String(route.query.index ?? "")])
+    const items = detail.orderItems ?? {}
+    orderGoods.value = asVo<ComplainOrderGoods>(items[String(route.query.index ?? "")])
     orderGoods.value.uploadList = []
   })
   afterSaleReason('COMPLAIN').then(res => {
     if (res.success) {
-      reasonList.value = asArray<VoRow>(res.result) || []
-      form['complainTopic'] = asArray<VoRow>(res.result)[0].reason
+      reasonList.value = asArray<ComplainReasonRow>(res.result) || []
+      form.complainTopic = asString(reasonList.value[0]?.reason)
       instance?.proxy?.$forceUpdate()
     }
   })

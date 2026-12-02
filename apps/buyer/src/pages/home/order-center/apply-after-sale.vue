@@ -25,7 +25,7 @@
         <el-form-item label="提交原因" prop="reason">
           <el-select
             v-model="form.reason"
-            :key="form.serviceType"
+            :key="String(form.serviceType)"
             style="width:260px"
             placeholder="请选择提交原因"
           >
@@ -97,7 +97,7 @@
 </template>
 <script setup lang="ts">
 import { asArray, asVo } from "@/types/vo/common";
-import type { AfterSaleRow, OrderItem, VoRow } from "@/types/vo/common";
+import type { AfterSaleRow, Id, OrderItem, VoRow } from "@/types/vo/common";
 import { nextTick, onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import type { FormInstance } from "element-plus";
@@ -108,15 +108,34 @@ import { buyerUrl } from '@/plugins/request.js';
 import storage from '@/plugins/storage';
 import * as RegExp from "@spring-breeze/shared/regexp"
 
+/** 售后申请表单（服务类别 / 数量 / 原因 / 凭证描述 / 银行卡信息） */
+interface AfterSaleApplyForm {
+  /** el-radio-group 的 v-model 值为 string | number | boolean | undefined */
+  serviceType?: string | number | boolean;
+  num?: number | string;
+  reason?: string | number;
+  problemDesc?: string;
+  bankDepositName?: string;
+  bankAccountName?: string;
+  bankAccountNumber?: string;
+}
+
+/** 售后原因行 */
+interface AfterSaleReasonRow {
+  id?: Id;
+  reason?: string;
+  [key: string]: unknown;
+}
+
 const route = useRoute();
 const router = useRouter();
 
 const formRef = ref<FormInstance | null>(null);
 
 const goodsData = ref<OrderItem[]>([]); // 商品数据
-const reasonList = ref<VoRow[]>([]); // 售后原因列表
+const reasonList = ref<AfterSaleReasonRow[]>([]); // 售后原因列表
 const info = ref<AfterSaleRow>({}); // 售后信息
-const form = reactive<VoRow>({ // 售后数据
+const form = reactive<AfterSaleApplyForm>({ // 售后数据
   serviceType: 'RETURN_GOODS',
   num: 1
 });
@@ -167,7 +186,7 @@ function getInfo () { // 获取售后信息
 }
 function getReason (type) { // 获取售后原因
   afterSaleReason(type).then(res => {
-    if (res.success) reasonList.value = asArray<VoRow>(res.result)
+    if (res.success) reasonList.value = asArray<AfterSaleReasonRow>(res.result)
   })
 }
 function changeReason (type) { // 改变售后原因列表

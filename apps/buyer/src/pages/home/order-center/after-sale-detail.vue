@@ -134,8 +134,8 @@
   </div>
 </template>
 <script setup lang="ts">
-import { asArray, asDict, asVo } from "@/types/vo/common";
-import type { AfterSaleRow, LogisticsCompany, VoRow } from "@/types/vo/common";
+import { asArray, asString, asVo } from "@/types/vo/common";
+import type { AfterSaleRow, Id, LogisticsCompany } from "@/types/vo/common";
 import { computed, nextTick, onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import type { FormInstance } from "element-plus";
@@ -144,17 +144,65 @@ import { afterSaleDetail, afterSaleLog, afterSaleReason, cancelAfterSale } from 
 import { afterSaleDelivery, getLogisticsCompany } from '@/api/order.js';
 import { afterSaleStatusList } from '../enumeration.js'
 
+/** 售后可操作项（后端按状态返回的按钮开关） */
+interface AfterSaleAllowOperation {
+  cancel?: boolean;
+  [key: string]: unknown;
+}
+
+/** 售后详情：领域售后行 + 详情面板实际读取的字段 */
+interface AfterSaleDetail extends AfterSaleRow {
+  serviceName?: string;
+  goodsImage?: string;
+  refundWay?: string;
+  actualRefundPrice?: string | number;
+  bankDepositName?: string;
+  bankAccountName?: string;
+  bankAccountNumber?: string;
+  reason?: string | number;
+  reasonName?: string;
+  problemDesc?: string;
+  /** 逗号分隔的凭证图 */
+  afterSaleImage?: string;
+  afterSaleAllowOperationVO?: AfterSaleAllowOperation;
+}
+
+/** 售后日志行 */
+interface AfterSaleLogRow {
+  id?: Id;
+  message?: string;
+  operatorName?: string;
+  createTime?: string;
+  reason?: string;
+  [key: string]: unknown;
+}
+
+/** 售后原因行 */
+interface AfterSaleReasonRow {
+  id?: Id;
+  reason?: string;
+  [key: string]: unknown;
+}
+
+/** 提交物流表单：字段与接口一致，组件才能拿到确定类型 */
+interface AfterSaleDeliveryForm {
+  afterSaleSn: string;
+  logisticsId: string;
+  logisticsNo: string;
+  mDeliverTime: string;
+}
+
 defineOptions({ name: 'aftersale-detail' });
 
 const route = useRoute();
 const router = useRouter();
 
-const afterSale = ref<AfterSaleRow>({}); // 售后详情数据
-const logList = ref<VoRow[]>([]); // 日志
-const reasonList = ref<VoRow[]>([]); // 售后原因列表
+const afterSale = ref<AfterSaleDetail>({}); // 售后详情数据
+const logList = ref<AfterSaleLogRow[]>([]); // 日志
+const reasonList = ref<AfterSaleReasonRow[]>([]); // 售后原因列表
 const companyList = ref<LogisticsCompany[]>([]); // 物流公司列表
 const logisticsShow = ref(false); // 物流信息modal
-const form = reactive<VoRow>({ // 物流信息数据
+const form = reactive<AfterSaleDeliveryForm>({ // 物流信息数据
   afterSaleSn: '',
   logisticsId: '',
   logisticsNo: '',
@@ -199,14 +247,14 @@ const statusTagType = computed<TagType>(() => {
 function getDetail () { // 售后详情
   afterSaleDetail(String(route.query.sn ?? "")).then(res => {
     if (res.success) {
-      afterSale.value = asVo<AfterSaleRow>(res.result);
+      afterSale.value = asVo<AfterSaleDetail>(res.result);
       afterSale.value.serviceName = filterOrderStatus(afterSale.value.serviceStatus)
       // 如果是原因id，则调接口查询原因中文释义
       const pattern3 = new RegExp('[0-9]+');
-      if (pattern3.test(afterSale.value.reason)) {
+      if (pattern3.test(asString(afterSale.value.reason))) {
         getReason(afterSale.value.serviceType)
       } else {
-        afterSale.value['reasonName'] = afterSale.value.reason
+        afterSale.value.reasonName = asString(afterSale.value.reason)
       }
     }
   })
@@ -214,10 +262,10 @@ function getDetail () { // 售后详情
 function getReason (type) { // 获取售后原因
   afterSaleReason(type).then(res => {
     if (res.success) {
-      reasonList.value = asArray(res.result)
+      reasonList.value = asArray<AfterSaleReasonRow>(res.result)
       reasonList.value.forEach(e => {
         if (e.id === afterSale.value.reason) {
-          afterSale.value['reasonName'] = e.reason
+          afterSale.value.reasonName = e.reason
         }
       })
     }
@@ -225,8 +273,8 @@ function getReason (type) { // 获取售后原因
 }
 function getLog () { // 获取售后日志
   afterSaleLog(String(route.query.sn ?? "")).then(res => {
-    logList.value = asArray<VoRow>(res.result).slice().sort((a, b) => {
-      return new Date(a.createTime).getTime() - new Date(b.createTime).getTime()
+    logList.value = asArray<AfterSaleLogRow>(res.result).slice().sort((a, b) => {
+      return new Date(asString(a.createTime)).getTime() - new Date(asString(b.createTime)).getTime()
     })
   })
 }
@@ -293,7 +341,7 @@ function openModal () {
   }
   nextTick(() => {
     formRef.value?.resetFields();
-    form.afterSaleSn = afterSale.value.sn;
+    form.afterSaleSn = asString(afterSale.value.sn);
   });
 }
 

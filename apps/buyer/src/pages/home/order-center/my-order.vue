@@ -204,7 +204,8 @@
 
 <script setup lang="ts">
 import { asArray, asPage } from "@/types/vo/common";
-import type { OrderRow, PageQuery, VoRow } from "@/types/vo/common";
+import type { Id, OrderRow, PageQuery } from "@/types/vo/common";
+import type { OrderAllowOperation } from "@/types/vo/domain";
 import { catchHandledRequestError } from "@/utils/requestError";
 import { onMounted, reactive, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
@@ -212,6 +213,28 @@ import { Message, Modal } from "@/utils/message";
 import { getOrderList, sureReceived, cancelOrder, delOrder as deleteOrder } from '@/api/order';
 import { afterSaleReason } from '@/api/member';
 import { orderStatusList, afterSaleStatusList } from '../enumeration.js'
+
+/** 订单列表行：订单行 + 售后混排字段 */
+interface MyOrderRow extends OrderRow {
+  isAfterSale?: boolean;
+  serviceSn?: string;
+  serviceStatus?: string;
+  allowOperationVO?: OrderAllowOperation;
+}
+
+/** 列表查询参数：固定 tag，其余沿用通用分页查询 */
+interface OrderListQuery extends PageQuery {
+  tag: string;
+  orderStatus?: string;
+  commentStatus?: string;
+}
+
+/** 取消订单原因 */
+interface CancelReasonRow {
+  id?: Id;
+  reason?: string;
+  [key: string]: unknown;
+}
 
 defineOptions({ name: 'my-order' });
 
@@ -225,15 +248,15 @@ const props = defineProps({
 const route = useRoute();
 const router = useRouter();
 
-const orderList = ref<OrderRow[]>([]); // 订单列表（含售后混排字段）
-const params = reactive<PageQuery>({ // 请求参数
+const orderList = ref<MyOrderRow[]>([]); // 订单列表（含售后混排字段）
+const params = reactive<OrderListQuery>({ // 请求参数
   pageNumber: 1,
   pageSize: 20,
   // orderStatus: 'ALL',
   keywords: '',
   tag: 'ALL'
 });
-const cancelParams = reactive<VoRow>({ // 取消售后参数
+const cancelParams = reactive<{ orderSn: string; reason?: string | number | boolean }>({ // 取消售后参数
   orderSn: '',
   reason: ''
 });
@@ -245,7 +268,7 @@ let listRequestVersion = 0; // 仅允许最后一次查询更新列表与加载�
 const spinShow = ref(false); // 加载状态
 const cancelIsPickup = ref(false);
 const cancelAvail = ref(false); // 取消订单modal控制
-const cancelReason = ref<VoRow[]>([]); // 取消订单原因
+const cancelReason = ref<CancelReasonRow[]>([]); // 取消订单原因
 
 // 退款状态枚举
 function isGiftItem(goods) {
@@ -356,7 +379,7 @@ function getList () {
   getOrderList(_params).then(res => {
     if (version !== listRequestVersion) return;
     if (res.success) {
-      const page = asPage<OrderRow>(res.result);
+      const page = asPage<MyOrderRow>(res.result);
       orderList.value = page.records || [];
       total.value = page.total || 0;
     }
@@ -409,9 +432,9 @@ function handleCancelOrder (sn) {
   cancelParams.orderSn = sn;
   afterSaleReason('CANCEL').then(res => {
     if (res.success) {
-      cancelReason.value = asArray<VoRow>(res.result);
+      cancelReason.value = asArray<CancelReasonRow>(res.result);
       cancelAvail.value = true
-      cancelParams.reason = cancelReason.value[0].reason
+      cancelParams.reason = cancelReason.value[0]?.reason ?? ''
     }
   })
 }

@@ -187,10 +187,31 @@ import { Message } from "@/utils/message";
 import {getDepositLog, getMembersWallet, getRecharge, getWithdrawApply, recharge as apiRecharge, withdrawalApply as apiWithdrawalApply} from '@/api/member';
 import {withdrawalSettingVO} from "@/api/pay";
 import { Edit } from '@element-plus/icons-vue';
-import { asDict, asVo } from '@/types/vo/common';
-import type { PageData, PageQuery, RechargeRow, VoRow, WalletLogRow, WithdrawRow } from '@/types/vo/common';
+import { asDict, asNumber, asString, asVo } from '@/types/vo/common';
+import type { PageData, PageQuery, RechargeRow, WalletLogRow, WithdrawRow } from '@/types/vo/common';
 
 defineOptions({ name: 'money-management' });
+
+/** 充值金额表单（el-input v-model 需要 string | number） */
+type RechargeForm = { price: string | number };
+/** 提现申请表单 */
+type WithdrawForm = {
+  price: string | number;
+  minPrice: string | number;
+  type: string;
+  realName: string;
+  connectNumber: string;
+};
+/** 充值记录行补充展示字段 */
+interface RechargeRecord extends RechargeRow {
+  payTime?: string;
+}
+/** 提现记录行补充展示字段 */
+interface WithdrawRecord extends WithdrawRow {
+  sn?: string;
+  inspectTime?: string;
+  inspectRemark?: string;
+}
 
 const router = useRouter();
 
@@ -209,12 +230,12 @@ const memberDeposit = ref(0); // 余额
 
 const modal = ref(false); // 余额充值
 const withdrawApplyModal = ref(false); // 提现申请
-const formData = reactive<VoRow>({
+const formData = reactive<RechargeForm>({
   // 充值金额
   price: 1
 });
 // 提现金额
-const withdrawApplyFormData = reactive<VoRow>({
+const withdrawApplyFormData = reactive<WithdrawForm>({
   price: 1,
   minPrice: 1,
   type: '',
@@ -267,8 +288,8 @@ const formValidate = {
   ]
 };
 const logColumnsData = ref<PageData<WalletLogRow>>({});
-const rechargeListData = ref<PageData<RechargeRow>>({});
-const withdrawApplyColumnsListData = ref<PageData<WithdrawRow>>({});
+const rechargeListData = ref<PageData<RechargeRecord>>({});
+const withdrawApplyColumnsListData = ref<PageData<WithdrawRecord>>({});
 
 onMounted(() => {
   init();
@@ -307,7 +328,7 @@ function handleTabChange(index) {
 function getRechargeData() {
   getRecharge(rechargeForm).then((res) => {
     if (res.message === 'success') {
-      rechargeListData.value = asVo<PageData<RechargeRow>>(res.result);
+      rechargeListData.value = asVo<PageData<RechargeRecord>>(res.result);
     }
   });
 }
@@ -315,7 +336,7 @@ function getRechargeData() {
 function getWithdrawApplyData() {
   getWithdrawApply(withdrawApplyForm).then((res) => {
     if (res.message === 'success') {
-      withdrawApplyColumnsListData.value = asVo<PageData<WithdrawRow>>(res.result);
+      withdrawApplyColumnsListData.value = asVo<PageData<WithdrawRecord>>(res.result);
     }
   });
 }
@@ -397,8 +418,8 @@ function withdrawalApply() {
   withdrawalSettingVO().then((res) => {
     if (res.code === 200) {
       const setting = asDict(res.result);
-      withdrawApplyFormData.minPrice = setting.minPrice;
-      withdrawApplyFormData.type = setting.type;
+      withdrawApplyFormData.minPrice = asNumber(setting.minPrice, 1);
+      withdrawApplyFormData.type = asString(setting.type);
       withdrawApplyFormData.price = 1;
     }
   });

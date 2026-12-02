@@ -6,6 +6,8 @@
  * - `VoRow` 仅作过渡兜底；B5b 打开 `noImplicitAny` 前继续收窄参数与局部变量。
  */
 
+import type { Id } from "./domain";
+
 export type {
   AddressRow,
   AfterSaleRow,
@@ -57,7 +59,7 @@ export type {
  * 通用行兜底（迁移期）。
  * 索引暂用 `any`；新代码优先具体 domain VO。B5a 已清零页内 `DynRow` 引用。
  */
-export type VoRow = { id?: string | number; [key: string]: any };
+export type VoRow = { id?: string | number; [key: string]: unknown };
 
 /** 通用分页壳（对齐后端 Mybatis-Plus PageResult） */
 export interface PageRows<T = unknown> {
@@ -101,8 +103,16 @@ export function asArray<T = unknown>(value: unknown): T[] {
  * 迁移期动态对象（内部仍是 any）。
  * 有真实 VO 后换成 `asVo<T>`，不要长期依赖。
  */
-export function asDict(value: unknown): Record<string, any> {
-  return asObject(value) as Record<string, any>;
+export function asDict(value: unknown): Record<string, unknown> {
+  return asObject(value);
+}
+
+/** 把 unknown 收成 id（字符串或数字），其它形态返回 undefined */
+export function asId(value: unknown): Id | undefined {
+  if (typeof value === "string" || typeof value === "number") return value;
+  if (value == null) return undefined;
+  const inner = asObject(value).id;
+  return typeof inner === "string" || typeof inner === "number" ? inner : undefined;
 }
 
 export function asString(value: unknown, fallback = ""): string {

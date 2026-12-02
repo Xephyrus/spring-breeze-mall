@@ -114,7 +114,7 @@
   </div>
 </template>
 <script setup lang="ts">
-import { asDict } from "@/types/vo/common";
+import { asDict, asString } from "@/types/vo/common";
 import type { ShopEntryForm } from "@/types/vo/common";
 import { onMounted, reactive, ref } from "vue";
 import { Check, Shop } from "@element-plus/icons-vue";
@@ -203,7 +203,7 @@ function assignApplyData(data) {
 function getArticle() {
   // 入驻协议：库中无 STORE_REGISTER 文章时 result 为 null，不能直接读 content
   agreement().then((res) => {
-    agreementCon.value = asDict(res.result)?.content || "";
+    agreementCon.value = asString(asDict(res.result).content);
   });
 }
 

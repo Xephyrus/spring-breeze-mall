@@ -14,10 +14,10 @@
           <div
             class="status-actions"
             v-if="
-              order.allowOperationVO.pay ||
-              order.allowOperationVO.rog ||
-              order.allowOperationVO.cancel ||
-              order.allowOperationVO.showLogistics ||
+              allowOperation.pay ||
+              allowOperation.rog ||
+              allowOperation.cancel ||
+              allowOperation.showLogistics ||
               orderPackage.length > 0 ||
               logistics
             "
@@ -26,20 +26,20 @@
               type="primary"
               @click="goPay(order.order.sn)"
               size="small"
-              v-if="order.allowOperationVO.pay"
+              v-if="allowOperation.pay"
               >去支付</el-button>
             <el-button
               type="primary"
               @click="received(order.order.sn)"
               size="small"
-              v-if="order.allowOperationVO.rog"
+              v-if="allowOperation.rog"
               >确认收货</el-button>
             <el-button
               @click="handleCancelOrder(order.order.sn)"
-              v-if="order.allowOperationVO.cancel"
+              v-if="allowOperation.cancel"
               size="small"
               >取消订单</el-button>
-            <el-button v-if="order.allowOperationVO.showLogistics || orderPackage.length > 0 || logistics" type="info" @click="logisticsList()" size="small">查看物流</el-button>
+            <el-button v-if="allowOperation.showLogistics || orderPackage.length > 0 || logistics" type="info" @click="logisticsList()" size="small">查看物流</el-button>
           </div>
         </div>
       </div>
@@ -68,7 +68,7 @@
       </div>
       <div class="info-row">
         <span class="info-label">手机号码</span>
-        <span class="info-value">{{ $filters.secrecyMobile( order.order.consigneeMobile ) }}</span>
+        <span class="info-value">{{ $filters.secrecyMobile( order.order.consigneeMobile ?? "" ) }}</span>
       </div>
       <div class="info-row">
         <span class="info-label">收货地址</span>
@@ -154,49 +154,49 @@
         </div>
         <div class="info-row">
           <span class="info-label">发票抬头</span>
-          <span class="info-value">{{ formatReceiptHeaderType(order.receipt) }}</span>
+          <span class="info-value">{{ formatReceiptHeaderType(invoice) }}</span>
         </div>
-        <div class="info-row" v-if="isPersonalReceipt(order.receipt) && order.receipt.personalName">
+        <div class="info-row" v-if="isPersonalReceipt(invoice) && invoice.personalName">
           <span class="info-label">个人名称</span>
-          <span class="info-value">{{ order.receipt.personalName }}</span>
+          <span class="info-value">{{ invoice.personalName }}</span>
         </div>
-        <div class="info-row" v-if="order.receipt.companyName">
+        <div class="info-row" v-if="invoice.companyName">
           <span class="info-label">单位名称</span>
-          <span class="info-value">{{ order.receipt.companyName }}</span>
+          <span class="info-value">{{ invoice.companyName }}</span>
         </div>
-        <div class="info-row" v-if="order.receipt.taxpayerId">
+        <div class="info-row" v-if="invoice.taxpayerId">
           <span class="info-label">纳税人识别号</span>
-          <span class="info-value">{{ order.receipt.taxpayerId }}</span>
+          <span class="info-value">{{ invoice.taxpayerId }}</span>
         </div>
-        <div class="info-row" v-if="order.receipt.companyAddress">
+        <div class="info-row" v-if="invoice.companyAddress">
           <span class="info-label">单位地址</span>
-          <span class="info-value">{{ order.receipt.companyAddress }}</span>
+          <span class="info-value">{{ invoice.companyAddress }}</span>
         </div>
-        <div class="info-row" v-if="order.receipt.companyPhone">
+        <div class="info-row" v-if="invoice.companyPhone">
           <span class="info-label">单位电话</span>
-          <span class="info-value">{{ order.receipt.companyPhone }}</span>
+          <span class="info-value">{{ invoice.companyPhone }}</span>
         </div>
-        <div class="info-row" v-if="order.receipt.bankName">
+        <div class="info-row" v-if="invoice.bankName">
           <span class="info-label">开户银行</span>
-          <span class="info-value">{{ order.receipt.bankName }}</span>
+          <span class="info-value">{{ invoice.bankName }}</span>
         </div>
-        <div class="info-row" v-if="order.receipt.bankAccount">
+        <div class="info-row" v-if="invoice.bankAccount">
           <span class="info-label">银行账号</span>
-          <span class="info-value">{{ order.receipt.bankAccount }}</span>
+          <span class="info-value">{{ invoice.bankAccount }}</span>
         </div>
         <div class="info-row">
           <span class="info-label">发票内容</span>
-          <span class="info-value">{{ order.receipt.receiptContent }}</span>
+          <span class="info-value">{{ invoice.receiptContent }}</span>
         </div>
-        <div class="info-row" v-if="order.receipt.receiptPhone">
+        <div class="info-row" v-if="invoice.receiptPhone">
           <span class="info-label">收票人手机</span>
-          <span class="info-value">{{ order.receipt.receiptPhone }}</span>
+          <span class="info-value">{{ invoice.receiptPhone }}</span>
         </div>
-        <div class="info-row" v-if="order.receipt.receiptEmail">
+        <div class="info-row" v-if="invoice.receiptEmail">
           <span class="info-label">收票人邮箱</span>
-          <span class="info-value">{{ order.receipt.receiptEmail }}</span>
+          <span class="info-value">{{ invoice.receiptEmail }}</span>
         </div>
-        <div v-if="Number(order.receipt.receiptStatus) === 1" class="receipt-action">
+        <div v-if="Number(invoice.receiptStatus) === 1" class="receipt-action">
           <el-button size="small" type="primary" @click="viewReceiptInvoice(order.receipt)">
             查看发票
           </el-button>
@@ -285,7 +285,7 @@
               <span class="unit-price">
                 {{ $filters.unitPrice(goods.goodsPrice, "￥") }} × {{ goods.num }}
               </span>
-              <span class="subtotal">{{ $filters.unitPrice((goods.goodsPrice * goods.num), "￥") }}</span>
+              <span class="subtotal">{{ $filters.unitPrice((asNumber(goods.goodsPrice) * asNumber(goods.num)), "￥") }}</span>
             </template>
           </div>
           <div class="goods-actions">
@@ -330,19 +330,19 @@
         <div v-if="!isECouponOrder">
           <span>运费：</span><span>+{{ $filters.unitPrice(order.order.freightPrice, "￥") }}</span><br />
         </div>
-        <div v-if="order.order.priceDetailDTO.couponPrice">
+        <div v-if="priceDetail.couponPrice">
           <span>优惠券：</span><span
-            >-{{ $filters.unitPrice(order.order.priceDetailDTO.couponPrice || 0, "￥") }}</span>
+            >-{{ $filters.unitPrice(priceDetail.couponPrice || 0, "￥") }}</span>
         </div>
-        <div v-if="order.order.priceDetailDTO.giftCardPrice">
+        <div v-if="priceDetail.giftCardPrice">
           <span>礼品卡抵扣：</span><span
-            >-{{ $filters.unitPrice(order.order.priceDetailDTO.giftCardPrice || 0, "￥") }}</span>
+            >-{{ $filters.unitPrice(priceDetail.giftCardPrice || 0, "￥") }}</span>
         </div>
         <div v-if="order.order.discountPrice">
           <span>活动优惠：</span><span>-{{ $filters.unitPrice(order.order.discountPrice, "￥") }}</span>
         </div>
-        <div v-if="order.order.priceDetailDTO.updatePrice">
-          <span>修改价格：</span><span>{{ $filters.unitPrice(order.order.priceDetailDTO.updatePrice, "￥") }}</span>
+        <div v-if="priceDetail.updatePrice">
+          <span>修改价格：</span><span>{{ $filters.unitPrice(priceDetail.updatePrice, "￥") }}</span>
         </div>
         <div>
           <span>应付金额：</span>
@@ -356,7 +356,8 @@
     >
       <el-alert v-if="order.order?.pickupCardId" title="此订单使用提货卡兑换，取消不退还提货权益，无法再次兑换。" type="warning" :closable="false" style="margin-bottom:16px" />
       <el-radio-group
-        v-model="cancelParams.reason"
+        :model-value="cancelParams.reason"
+        @update:model-value="(v) => (cancelParams.reason = String(v ?? ''))"
       >
         <el-radio :label="item.reason" v-for="item in cancelReason" :key="item.id">
           {{ item.reason }}
@@ -413,8 +414,8 @@
               </li>
             </ul>
             <div v-if="!isNoDeliveryPackage(packageItem)" class="div-express-log" style="overflow: hidden;">
-              <ul class="express-log" v-if="packageItem.traces && packageItem.traces.traces">
-                <li v-for="(item, index) in packageItem.traces.traces" :key="index">
+              <ul class="express-log" v-if="packageTraceRows(packageItem).length">
+                <li v-for="(item, index) in packageTraceRows(packageItem)" :key="index">
                   <span class="time">{{ item.AcceptTime || item.acceptTime }}</span>
                   <span class="detail">{{ item.AcceptStation || item.remark }}</span>
                 </li>
@@ -468,9 +469,20 @@
   </div>
 </template>
 <script setup lang="ts">
-import { asDict, asArray, asPage, asVo } from "@/types/vo/common";
+import { asDict, asArray, asId, asNumber, asObject, asPage, asString, asVo } from "@/types/vo/common";
 import type { Query } from "@/types/api";
-import type { VoRow } from "@/types/vo/common";
+import type {
+  InvoiceRow,
+  LogisticsInfo,
+  PriceDetail,
+  LogisticsTrace,
+  OrderAllowOperation,
+  OrderDetail,
+  OrderLog,
+  OrderPackage,
+  OrderPackageItem,
+} from "@/types/vo/domain";
+import type { Id } from "@/types/vo/domain";
 import { computed, onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { Message } from "@/utils/message";
@@ -506,20 +518,45 @@ const route = useRoute();
 const router = useRouter();
 
 /** 详情接口壳：含 order / orderItems / allowOperation 等 */
-const order = ref<VoRow>({}); // 订单详情数据
-const progressList = ref<VoRow[]>([]); // 订单流程
-const logistics = ref<VoRow>({}); // 物流数据
+const order = ref<OrderDetail>({}); // 订单详情数据
+const progressList = ref<OrderLog[]>([]); // 订单流程
+const logistics = ref<LogisticsInfo>({}); // 物流数据
 const cardKeyDialogVisible = ref(false);
-const cancelParams = reactive<VoRow>({
+/** 取消订单参数（页面自用，不是接口行） */
+interface CancelParams {
+  orderSn: string;
+  reason: string;
+}
+const cancelParams = reactive<CancelParams>({
   // 取消售后参数
   orderSn: "",
   reason: "",
 });
 const cancelAvail = ref(false); // 取消订单modal控制
-const cancelReason = ref<VoRow[]>([]); // 取消订单原因
-const orderPackage = ref<VoRow[]>([]);
-const packageTraceList = ref<VoRow[]>([]);
+/** 取消原因选项 */
+interface CancelReasonOption {
+  id?: Id;
+  reason?: string;
+}
+const cancelReason = ref<CancelReasonOption[]>([]); // 取消订单原因
+const orderPackage = ref<OrderPackage[]>([]);
+const packageTraceList = ref<LogisticsTrace[]>([]);
 const logisticsModal = ref(false);
+
+/** 发货包裹里的物流轨迹行 */
+function packageTraceRows(pkg: OrderPackage): LogisticsTrace[] {
+  const detail = asObject(pkg.traces);
+  return asArray<LogisticsTrace>(detail.traces);
+}
+
+/** 价格明细；没有时给空对象，模板里不必逐处判空 */
+const priceDetail = computed<PriceDetail>(() => order.value.order?.priceDetailDTO ?? {});
+
+/** 发票信息；没开票时给空对象，模板里不必逐处判空 */
+const invoice = computed<InvoiceRow>(() => order.value.receipt ?? {});
+
+/** 当前订单允许的操作；接口没给就当“什么都不允许” */
+const allowOperation = computed<OrderAllowOperation>(() => order.value.allowOperationVO ?? {});
 
 /** 电子卡券订单：无物流/核验码，卡密数据来自 API-B-01 orderItems[].cardKeys */
 const isECouponOrder = computed(() => checkECouponOrder(order.value?.order?.orderType));
@@ -561,7 +598,8 @@ const statusTagType = computed(() => {
     COMPLETED: "success",
     CANCELLED: "info",
   };
-  return map[order.value?.order?.orderStatus] || "info";
+  const status = order.value?.order?.orderStatus;
+  return (status ? map[status] : "") || "info";
 });
 
 function lineCardKeyRows(line) {
@@ -673,20 +711,21 @@ async function getDetail() {
     if (res.success) {
       order.value = asDict(res.result);
       const receiptId =
-        (asDict(asDict(res.result).order).receiptId) ||
-        asDict(res.result).receiptId ||
-        (asDict(asDict(res.result).receipt).id);
-      if (receiptId) {
+        asId(asDict(asDict(res.result).order).receiptId) ??
+        asId(asDict(res.result).receiptId) ??
+        asId(asDict(asDict(res.result).receipt).id);
+      if (receiptId != null) {
         const receiptRes = await receiptDetail(receiptId);
         if (receiptRes && receiptRes.success && receiptRes.result) {
-          order.value["receipt"] = receiptRes.result;
+          order.value.receipt = asVo<InvoiceRow>(receiptRes.result);
         }
       }
-      progressList.value = asArray<VoRow>(asDict(res.result).orderLogs).slice().sort((a, b) => {
-        return new Date(a.createTime).getTime() - new Date(b.createTime).getTime();
+      progressList.value = asArray<OrderLog>(asDict(res.result).orderLogs).slice().sort((a, b) => {
+        return new Date(asString(a.createTime)).getTime() - new Date(asString(b.createTime)).getTime();
       });
-      if (order.value.order.deliveryMethod === 'LOGISTICS') {
-        getOrderPackage(order.value.order.sn);
+      const orderRow = order.value.order;
+      if (orderRow?.deliveryMethod === "LOGISTICS") {
+        getOrderPackage(orderRow.sn ?? "");
       }
     }
   });
@@ -712,7 +751,7 @@ function traces() {
   // getTraces 的入参类型是通用 Query（被多个页面共用），这里实际拼进 URL 的是订单号
   getTraces(String(route.query.sn ?? "") as unknown as Query).then((res) => {
     if (res.success) {
-      logistics.value = asVo<VoRow>(res.result);
+      logistics.value = asVo<LogisticsInfo>(res.result);
     }
   });
 }
@@ -796,7 +835,7 @@ function handleCancelOrder(sn) {
     if (res.success) {
       cancelReason.value = asArray(res.result);
       cancelAvail.value = true;
-      cancelParams.reason = cancelReason.value[0].reason;
+      cancelParams.reason = cancelReason.value[0]?.reason ?? "";
     }
   });
 }

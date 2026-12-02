@@ -26,7 +26,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { Modal } from "@/utils/message";
 import storage from '@/plugins/storage';
 import Configuration from './config';
-import type { VoRow } from "@/types/vo/common";
+import type { DrawerMenuItem } from './config';
 import drawerPage from './drawer.vue'
 import {cartCount} from '@/api/cart'
 import { resolveIcon } from '@/utils/iconMap'
@@ -40,7 +40,7 @@ const appStore = useAppStore()
 
 const resetConfig = ref(Configuration) // 菜单项
 const handleDrawer = ref(false) // 是否可展开
-const drawerData = ref<VoRow>({}) // 菜单基础数据
+const drawerData = ref<Partial<DrawerMenuItem>>({}) // 菜单基础数据
 
 // 用户信息
 const userInfo = computed(() => {
@@ -56,7 +56,7 @@ function showCartNum (item: { title?: string }) { // 获取购物车数量
   }
 }
 
-function clickBar (val: { title?: string; path?: string; [key: string]: unknown }) { // tabbar点击操作
+function clickBar (val: DrawerMenuItem) { // tabbar点击操作
   if (!userInfo.value) {
     Modal.confirm({
       title: '请登录',

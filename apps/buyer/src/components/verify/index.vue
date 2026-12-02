@@ -19,6 +19,7 @@ import { ref, watch } from 'vue';
 import { Message } from "@/utils/message";
 import { Refresh, ArrowRight } from '@element-plus/icons-vue';
 import { getVerifyImg, postVerifyImg } from './verify.js';
+import { asVo } from '@/types/vo/common';
 import type { VerifyPuzzle } from '@/types/vo/common';
 
 const props = defineProps({
@@ -108,7 +109,8 @@ function init () { // 初始化数据
   verifyText.value = '拖动滑块解锁';
   getVerifyImg(type.value).then(res => {
     if (res.result) {
-      data.value = res.result;
+      // 接口边界：拼图数据为后端统一下发结构，按 VerifyPuzzle 收窄
+      data.value = asVo<VerifyPuzzle>(res.result);
       show.value = true;
     } else {
       Message.warning('请求失败请重试！')

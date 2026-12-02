@@ -44,7 +44,7 @@
           <div class="remarks-box" v-for="(item, index) in commentList" :key="index">
             <div class="remarks-user">
               <el-avatar :src="item.memberProfile" :size="40" />
-              <span class="remarks-user-name">{{ $filters.secrecyMobile(item.memberName) }}</span>
+              <span class="remarks-user-name">{{ $filters.secrecyMobile(item.memberName || '') }}</span>
             </div>
             <div class="remarks-content-box">
               <el-rate
@@ -138,10 +138,41 @@ import { Refresh } from '@element-plus/icons-vue';
 import { goodsComment, goodsCommentNum } from '@/api/member.js';
 import storage from '@/plugins/storage.js';
 import StoreSide from './store-side.vue';
-import { asPage, asDict } from "@/types/vo/common";
-import type { VoRow } from "@/types/vo/common";
+import { asPage, asVo } from "@/types/vo/common";
+import type { Id } from "@/types/vo/common";
 
 defineOptions({ name: 'ShowGoodsDetail' });
+
+/** 商品参数项（goodsParamsDTOList 展开后的叶子节点） */
+interface GoodsParam {
+  paramId?: Id;
+  paramName?: string;
+  paramValue?: string;
+  sort?: number | string;
+}
+
+/** 评价统计（好评 / 中评 / 差评数量） */
+interface CommentTypeCount {
+  all?: number;
+  good?: number;
+  moderate?: number;
+  worse?: number;
+}
+
+/** 商品评价行；previewImg / deg 为页面内预览交互的本地状态 */
+interface GoodsComment {
+  memberProfile?: string;
+  memberName?: string;
+  descriptionScore?: string | number;
+  content?: string;
+  images?: string;
+  reply?: string;
+  replyImage?: string;
+  goodsName?: string;
+  createTime?: string;
+  previewImg?: string;
+  deg?: number;
+}
 
 const props = defineProps({
   detail: {
@@ -165,22 +196,22 @@ const activeDetailTab = ref('intro');
 const anchorStuck = ref(false);
 const lockScrollSpy = ref(false);
 let scrollTimer: number | undefined;
-const commentList = ref<VoRow[]>([]);
+const commentList = ref<GoodsComment[]>([]);
 const commentParams = reactive({
   pageNumber: 1,
   pageSize: 10,
   grade: '',
   goodsId: ''
 });
-const commentTypeNum = ref<VoRow>({});
+const commentTypeNum = ref<CommentTypeCount>({});
 const commentTotal = ref(0);
 
 const skuDetail = computed(() => {
   return props.detail.data;
 });
-const goodsParamsList = computed(() => {
+const goodsParamsList = computed<GoodsParam[]>(() => {
   const list = props.detail && Array.isArray(props.detail.goodsParamsDTOList) ? props.detail.goodsParamsDTOList : [];
-  const flat: VoRow[] = [];
+  const flat: GoodsParam[] = [];
 
   list.forEach((item) => {
     if (!item) return;
@@ -254,7 +285,7 @@ function getList () {
   commentParams.goodsId = skuDetail.value.goodsId;
   goodsComment(commentParams).then(res => {
     if (res.success) {
-      const page = asPage<VoRow>(res.result);
+      const page = asPage<GoodsComment>(res.result);
       commentList.value = page.records || [];
       commentTotal.value = page.total || 0;
     }
@@ -263,7 +294,8 @@ function getList () {
   });
   goodsCommentNum(skuDetail.value.goodsId).then(res => {
     if (res.success) {
-      commentTypeNum.value = asDict(res.result);
+      // 接口边界：评价统计为后端松散结构，按 CommentTypeCount 收窄
+      commentTypeNum.value = asVo<CommentTypeCount>(res.result);
     }
   }).catch(() => {
     // 评价统计为可选数据，加载失败时静默
@@ -274,14 +306,14 @@ function viewByGrade (grade) {
   commentParams.pageNumber = 1;
   getList();
 }
-function previewImg (img, item) {
+function previewImg (img: string, item: GoodsComment) {
   item.previewImg = img;
   item.deg = item.deg || 0;
 }
-function hidePreviewImg (item) {
+function hidePreviewImg (item: GoodsComment) {
   item.previewImg = '';
 }
-function rotatePreviewImg (type, item) {
+function rotatePreviewImg (type: number, item: GoodsComment) {
   const current = item.deg || 0;
   item.deg = type ? current + 90 : current - 90;
 }

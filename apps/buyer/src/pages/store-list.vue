@@ -223,10 +223,17 @@ const sortTools = [
 const sortIndex = ref(0);
 const selfOnly = ref<boolean | string | number>(false);
 
-const params = reactive<PageQuery>({
+/** 店铺列表查询参数（接口额外使用 storeName / storeDisable / selfOperated） */
+interface StoreListQuery extends PageQuery {
+  storeName?: string;
+  storeDisable?: string;
+  selfOperated?: boolean;
+}
+
+const params = reactive<StoreListQuery>({
   pageNumber: 1,
   pageSize: 10,
-  storeName: route.query.keyword || "",
+  storeName: typeof route.query.keyword === "string" ? route.query.keyword : "",
   // 买家端只展示营业中的店铺
   storeDisable: "OPEN",
   sort: "",
@@ -271,7 +278,7 @@ watch(
   () => route.query.keyword,
   (keyword) => {
     if (route.path !== "/store-list") return;
-    params.storeName = keyword || "";
+    params.storeName = typeof keyword === "string" ? keyword : "";
     params.pageNumber = 1;
     getStoreList();
   }

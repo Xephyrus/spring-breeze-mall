@@ -117,8 +117,8 @@
 </template>
 
 <script setup lang="ts">
-import { asDict, asArray, asPage } from "@/types/vo/common";
-import type { CategoryNode, Id, PageQuery, VoRow } from "@/types/vo/common";
+import { asDict, asArray, asString } from "@/types/vo/common";
+import type { CategoryNode, Id, PageQuery } from "@/types/vo/common";
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { ArrowDown, ArrowRight, ArrowUp, Close } from '@element-plus/icons-vue';
@@ -140,7 +140,31 @@ const tabBar = ref<CategoryNode & { first?: CategoryNode | null; second?: Catego
   second: null
 });
 const showTagCount = ref(5); // 展示的搜索项数量
-const tagsContent = ref<VoRow[]>([
+
+/**
+ * 筛选项取值：品牌维度下发 { name, value }，其他维度下发纯字符串，
+ * 展示时统一经 filterValueLabel 收敛成文案。
+ */
+interface FilterValue {
+  name?: string;
+  value?: Id;
+}
+
+/** 一组筛选项（品牌 / 规格 / 价格等） */
+interface FilterTag {
+  key: string;
+  more: boolean;
+  show: boolean;
+  values: FilterValue[];
+}
+
+/** 顶部已选条件 */
+interface SelectedItem {
+  type: string;
+  name: string;
+}
+
+const tagsContent = ref<FilterTag[]>([
   // 标签
   {
     key: '品牌',
@@ -149,7 +173,7 @@ const tagsContent = ref<VoRow[]>([
     values: []
   }
 ]);
-const selectedItem = ref<VoRow[]>([]); // 已选分类集合 顶部展示
+const selectedItem = ref<SelectedItem[]>([]); // 已选分类集合 顶部展示
 const brandIds = ref<Id[]>([]); // 品牌id合集
 const params = reactive<PageQuery>({}); // 请求参数
 const rowOverflow = ref<Record<string, boolean>>({}); // 一行排不下时才显示更多
@@ -241,13 +265,13 @@ function cateClick (item, index) { // 点选分类
   }
 }
 
-function isGroupSelected (index) {
+function isGroupSelected (index: number) {
   const group = tagsContent.value[index];
   if (!group) return false;
   return selectedItem.value.some((selected) => selected.type === group.key);
 }
 
-function selectAll (index) {
+function selectAll (index: number) {
   const group = tagsContent.value[index];
   if (!group) return;
   const selectedIndex = selectedItem.value.findIndex((selected) => selected.type === group.key);
@@ -255,26 +279,33 @@ function selectAll (index) {
   cancelSelected(selectedItem.value[selectedIndex], selectedIndex);
 }
 
-function selectBrand (item, index) {
-  const type = tagsContent.value[index].key;
+/** 筛选项取值可能是字符串，也可能是 { name, value }，统一取展示文案 */
+function filterValueLabel (item: unknown): string {
+  if (typeof item === 'string' || typeof item === 'number') return String(item);
+  return asString(asDict(item).name);
+}
+
+function selectBrand (item: unknown, index: number) {
+  const type = asString(tagsContent.value[index]?.key);
   if (selectedItem.value.some((selected) => selected.type === type)) {
     return;
   }
+  const name = filterValueLabel(item);
   selectedItem.value.push({
     type,
-    name: item
+    name
   });
   tagsContent.value[index].show = false;
   if (index === 0) {
-    appendBrandIdsByNames([item]);
+    appendBrandIdsByNames([name]);
   }
 }
 
-function cancelSelected (item, index) {
+function cancelSelected (item: SelectedItem, index: number) {
   // 顶部栏 取消已选中的项
   selectedItem.value.splice(index, 1);
 
-  tagsContent.value.forEach((tag, index) => {
+  tagsContent.value.forEach((tag) => {
     if (tag.key === item.type) {
       tag.show = true;
       tag.more = false;
@@ -285,7 +316,7 @@ function cancelSelected (item, index) {
   }
 }
 
-function moreBrand (index) {
+function moreBrand (index: number) {
   // 更多按钮
   const flag = !tagsContent.value[index].more
   tagsContent.value[index]['more'] = flag
@@ -312,28 +343,32 @@ function measureRows () {
   if (changed) rowOverflow.value = next
 }
 
-function appendBrandIdsByNames (names) {
+function appendBrandIdsByNames (names: string[]) {
   const selectedNames = names || [];
-  const brands = tagsContent.value[0] && tagsContent.value[0].values ? tagsContent.value[0].values : [];
+  const brands = tagsContent.value[0]?.values ?? [];
   brands.forEach((val) => {
-    if (selectedNames.includes(val.name) && val.value && !brandIds.value.includes(val.value)) {
-      brandIds.value.push(val.value);
+    const name = asString(val.name);
+    const id = val.value;
+    if (selectedNames.includes(name) && id != null && !brandIds.value.includes(id)) {
+      brandIds.value.push(id);
     }
   });
 }
 
-function getFilterList (params) {
+function getFilterList (params: PageQuery) {
   // 筛选、分类  列表
   APIGoods.filterList(params).then((res) => {
     if (res.success) {
       const data = asDict(res.result);
       const hiddenKeys = new Set(selectedItem.value.map((item) => item.type));
-      tagsContent.value = [{
+      const brandTag: FilterTag = {
         key: '品牌',
         more: false,
         show: !hiddenKeys.has('品牌'),
-        values: data.brands || []
-      }].concat(data.paramOptions || []);
+        values: asArray<FilterValue>(data.brands)
+      };
+      // paramOptions 为其他筛选维度，字段结构与 FilterTag 一致（接口边界收窄）
+      tagsContent.value = [brandTag].concat(asArray<FilterTag>(data.paramOptions));
       tagsContent.value.forEach((item) => {
         item.show = !hiddenKeys.has(item.key);
         item.more = false;

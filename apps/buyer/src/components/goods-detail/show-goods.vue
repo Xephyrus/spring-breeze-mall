@@ -105,34 +105,34 @@
         <!-- 独立促销与优惠模块 -->
         <div class="goods-promotions-box" v-if="hasPromotions">
           <!-- 优惠券展示 -->
-          <div class="promo-item-row" v-if="promotionMap['COUPON'] && promotionMap['COUPON'].length">
+          <div class="promo-item-row" v-if="couponPromotions.length">
             <span class="promo-title">优惠券</span>
             <div class="coupon-tags">
               <span
                 class="item-coupon"
-                v-for="(item, index) in promotionMap['COUPON'].slice(0, 6)"
+                v-for="(item, index) in couponPromotions.slice(0, 6)"
                 :key="index"
                 @click="handleReceiveCoupon(item.id)"
               >
                 <span v-if="item.couponType == 'PRICE'"
-                  >{{ item.consumeThreshold > 0 ? '满' + item.consumeThreshold + '减' + item.price : '无门槛，立减' + item.price + '元' }}</span>
+                  >{{ asNumber(item.consumeThreshold) > 0 ? '满' + item.consumeThreshold + '减' + item.price : '无门槛，立减' + item.price + '元' }}</span>
                 <span v-if="item.couponType == 'DISCOUNT'"
                   >满{{ item.consumeThreshold }}打{{
                     item.couponDiscount
                   }}折</span>
               </span>
 
-              <div class="dropdown" v-if="promotionMap['COUPON'].length > 6">
+              <div class="dropdown" v-if="couponPromotions.length > 6">
                 <span class="dropdown-more">展开更多 ▾</span>
                 <div class="dropdown-content">
                   <span
                     class="item-coupon"
-                    v-for="(item, index) in promotionMap['COUPON'].slice(6, promotionMap['COUPON'].length)"
+                    v-for="(item, index) in couponPromotions.slice(6)"
                     :key="index"
                     @click="handleReceiveCoupon(item.id)"
                   >
                     <span v-if="item.couponType == 'PRICE'"
-                      >{{ item.consumeThreshold > 0 ? '满' + item.consumeThreshold + '减' + item.price : '无门槛，立减' + item.price + '元' }}</span>
+                      >{{ asNumber(item.consumeThreshold) > 0 ? '满' + item.consumeThreshold + '减' + item.price : '无门槛，立减' + item.price + '元' }}</span>
                     <span v-if="item.couponType == 'DISCOUNT'"
                       >满{{ item.consumeThreshold }}打{{
                         item.couponDiscount
@@ -263,8 +263,8 @@
 </template>
 
 <script setup lang="ts">
-import { asArray, asDict, asPage } from "@/types/vo/common";
-import type { GoodsSku, MediaItem, PromotionMap, SpecOption, VoRow } from "@/types/vo/common";
+import { asArray, asNumber, asString } from "@/types/vo/common";
+import type { GoodsSku, Id, MediaItem, PromotionMap, SpecOption } from "@/types/vo/common";
 import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { Message } from "@/utils/message";
@@ -316,7 +316,7 @@ const countInput = computed<number | undefined>({
   },
 });
 const mediaIndex = ref(0); // 展示媒体下标（相册图片/视频）
-const currentSelceted = ref<SpecOption[]>([]); // 当前商品sku
+const currentSelceted = ref<string[]>([]); // 当前已选规格值（按规格分组下标存放）
 const mediaList = ref<MediaItem[]>([]); // 媒体列表：视频项在前，图片统一为 { type, url }
 /** DPlayer 实例（dplayer 包无类型声明，此处只约定本页用到的三个方法） */
 interface DPlayerInstance {
@@ -324,13 +324,45 @@ interface DPlayerInstance {
   pause: () => void;
   destroy: () => void;
 }
+/** 规格值（后端 specValues 元素） */
+interface SpecValueRow {
+  specName?: string;
+  specValue?: string;
+}
+
+/** 商品规格分组（后端 specs 元素）：带 specValues 列表与库存 quantity */
+interface SpecGroupRow extends SpecOption {
+  specValues?: SpecValueRow[];
+  quantity?: number;
+}
+
+/** 规格取值项（选择区一行一个取值） */
+interface SpecValueItem {
+  value: string;
+  quantity?: number;
+}
+
+/** 格式化后的规格分组（规格名 + 取值列表） */
+interface SpecGroup {
+  name?: string;
+  values?: SpecValueItem[];
+}
+
+/** 优惠券促销项：promotionMap.COUPON 位下实际下发券结构 */
+interface CouponPromotion {
+  id?: Id;
+  couponType?: string;
+  consumeThreshold?: string | number;
+  price?: string | number;
+  couponDiscount?: string | number;
+}
 let dp: DPlayerInstance | null = null; // DPlayer 实例，有视频时进页即创建（静音自动播放）
 const skuDetail = ref<GoodsSku>({
   specList: [],
 }); // sku详情
-const goodsSpecList = ref<SpecOption[]>(props.detail.specs || []); // 商品spec
+const goodsSpecList = ref<SpecGroupRow[]>(props.detail.specs || []); // 商品spec
 const promotionMap = ref<PromotionMap>(createEmptyPromotionMap() as PromotionMap);
-const formatList = ref<VoRow[]>([]); // 选择商品品类的数组
+const formatList = ref<SpecGroup[]>([]); // 选择商品品类的数组
 const loading = ref(false); // 立即购买loading
 const loading1 = ref(false); // 加入购物车loading
 const isCollected = ref(false); // 是否收藏
@@ -364,6 +396,9 @@ const hasPromotions = computed(() => {
   const hasFullDiscount = !!promotionMap.value?.FULL_DISCOUNT || !!promotionMap.value?.SINGLE_REDUCTION;
   return hasCoupon || hasFullDiscount;
 });
+
+/** 优惠券位的数据：COUPON 位实际下发券结构，按 CouponPromotion 收窄 */
+const couponPromotions = computed<CouponPromotion[]>(() => asArray<CouponPromotion>(promotionMap.value.COUPON));
 
 
 /** 卡密商品：禁加购，仅立即购买；库存读 quantity（M-02 起支持促销） */
@@ -465,12 +500,12 @@ function syncCountWithQuantity() {
 
 function changeCount(val) {}
 
-function select(index, value) {
+function select(index: number, value: string) {
   // 选择规格
   currentSelceted.value[index] = value;
   const selectedSkuId = goodsSpecList.value.find((i) => {
     let matched = true;
-    let specValues = i.specValues.filter((j) => j.specName !== "images");
+    let specValues = asArray<SpecValueRow>(i.specValues).filter((j) => j.specName !== "images");
     for (let n = 0; n < specValues.length; n++) {
       if (specValues[n].specValue !== currentSelceted.value[n]) {
         return;
@@ -641,20 +676,20 @@ async function collect() {
 }
 
 // 格式化数据
-function formatSku(list: SpecOption[]) {
-  let arr: VoRow[] = [{}];
-  list.forEach((item, index) => {
-    item.specValues.forEach((spec, specIndex) => {
-      let name = spec.specName;
-      let values = {
-        value: spec.specValue,
+function formatSku(list: SpecGroupRow[]) {
+  const arr: SpecGroup[] = [{}];
+  list.forEach((item) => {
+    asArray<SpecValueRow>(item.specValues).forEach((spec) => {
+      const name = asString(spec.specName);
+      const values: SpecValueItem = {
+        value: asString(spec.specValue),
         quantity: item.quantity,
       };
       if (name === "images") {
         return;
       }
 
-      arr.forEach((arrItem, arrIndex) => {
+      arr.forEach((arrItem) => {
         if (
           arrItem.name === name &&
           arrItem.values &&
@@ -663,12 +698,10 @@ function formatSku(list: SpecOption[]) {
           arrItem.values.push(values);
         }
 
-        let keys = arr.map((key) => {
-          return key.name;
-        });
+        const keys = arr.map((key) => key.name);
         if (!keys.includes(name)) {
           arr.push({
-            name: name,
+            name,
             values: [values],
           });
         }
@@ -678,12 +711,12 @@ function formatSku(list: SpecOption[]) {
   arr.shift();
   formatList.value = arr;
 
-  let cur = list.filter((i) => i.skuId === route.query.skuId)[0];
+  const cur = list.filter((i) => i.skuId === route.query.skuId)[0];
   if (cur) {
-    cur.specValues
+    asArray<SpecValueRow>(cur.specValues)
       .filter((i) => i.specName !== "images")
       .forEach((value, _index) => {
-        currentSelceted.value[_index] = value.specValue;
+        currentSelceted.value[_index] = asString(value.specValue);
       });
   }
   skuList.value = list;

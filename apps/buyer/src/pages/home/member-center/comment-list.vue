@@ -24,7 +24,7 @@
                 loading="lazy"
                 decoding="async"
                 alt=""
-                @error="($event as any).target.style.visibility = 'hidden'"
+                @error="hideBrokenImage"
               />
             </div>
             <div class="goods-name" @click="linkTo(`/goods-detail?goodsId=${item.goodsId}&skuId=${item.skuId}`)">
@@ -52,28 +52,47 @@
 
 <script setup lang="ts">
 import { asPage } from "@/types/vo/common";
-import type { PageQuery, VoRow } from "@/types/vo/common";
+import type { Id, PageQuery, VoRow } from "@/types/vo/common";
 import { reactive, ref, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { evolutionList } from '@/api/order.js';
 
 defineOptions({ name: 'comment-list' });
 
+/** 评价列表行（评价接口按订单商品直出字段） */
+interface CommentRow extends VoRow {
+  orderNo?: string;
+  goodsId?: Id;
+  skuId?: Id;
+  goodsImage?: string;
+  goodsName?: string;
+  grade?: string;
+  content?: string;
+  createTime?: string;
+  descriptionScore?: number | string;
+}
+
 const router = useRouter();
 
 const commentWay = ref<string[]>([`待评价`, `待追评`, `已评价`]); // 评价分类
 const loading = ref(false); // 加载状态
-const list = ref<VoRow[]>([]); // 评价列表
+const list = ref<CommentRow[]>([]); // 评价列表
 const total = ref(0); // 评价总数
 const params = reactive<PageQuery>({ // 请求参数
   pageNumber: 1,
   pageSize: 20
 });
 
+/** 商品图加载失败时隐藏，避免出现破图 */
+function hideBrokenImage(event: Event) {
+  const target = event.target;
+  if (target instanceof HTMLElement) target.style.visibility = 'hidden';
+}
+
 function getList () { // 获取评价列表
   evolutionList(params).then(res => {
     if (res.success) {
-      const page = asPage<VoRow>(res.result);
+      const page = asPage<CommentRow>(res.result);
       const records = page.records || [];
       records.forEach(element => {
         element.descriptionScore = Number(element.descriptionScore)

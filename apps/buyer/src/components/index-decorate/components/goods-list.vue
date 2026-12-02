@@ -64,7 +64,7 @@
 </template>
 
 <script setup lang="ts">
-import { asPage } from "@/types/vo/common";
+import { asPage, asString } from "@/types/vo/common";
 import type { GoodsSku, PageQuery } from "@/types/vo/common";
 import { ref, computed, onMounted, watch } from 'vue';
 import { useRouter } from 'vue-router';
@@ -170,12 +170,13 @@ async function fetchGoodsByCategory() {
     const records = loose?.data?.result?.records || asPage<GoodsSku>(res.result).records || loose?.data?.records || [];
     if (Array.isArray(records) && records.length > 0) {
       categoryFetchedGoods.value = records.map(item => ({
-        id: item.id || item.goodsId || item.sn,
+        id: item.id || item.goodsId || asString(item.sn),
         goodsId: item.goodsId || item.id,
         goodsName: item.goodsName || item.name,
         price: item.price,
         originalPrice: item.originalPrice || item.price,
-        thumbnail: item.thumbnail || item.pic || defaultThumb
+        // pic / sn 等字段由各端接口差异下发，按字符串收窄后再兜底默认图
+        thumbnail: item.thumbnail || asString(item.pic) || defaultThumb
       }));
     }
   } catch (err) {
