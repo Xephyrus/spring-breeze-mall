@@ -14,7 +14,6 @@
 import { onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { articleDetail } from "@/api/common.js";
-import config from "@/config/index";
 import { asVo } from "@/types/vo/common";
 import type { ArticleRow } from "@/types/vo/common";
 

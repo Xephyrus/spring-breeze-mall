@@ -23,7 +23,7 @@ import path from "node:path";
 
 const APP_ROOT = "apps";
 /** 各端允许的真·未使用数量：全部为 0 */
-const BUDGETS = { manager: 0, seller: 0, im: 0, buyer: 18 };
+const BUDGETS = { manager: 0, seller: 0, im: 0, buyer: 0 };
 const DIAG = /^(src\/[^(]+)\((\d+),\d+\): error TS61\d\d: '([^']+)' is declared but/;
 
 function runVueTsc(app) {

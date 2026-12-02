@@ -49,7 +49,6 @@ const router = useRouter();
 const payDetail = ref<PayTradeDetail>({});
 const support = ref<NonNullable<PayTradeDetail["support"]>>([]);
 const walletValue = ref(0);
-const qrcode = ref('');
 const endTime = ref(0);
 const endText = ref('订单已超时取消');
 const isStart = ref(false);
@@ -83,7 +82,7 @@ function getTradeDetail() {
         router.replace('/pay-done');
       }
     }
-  }).catch((err) => {
+  }).catch(() => {
     router.push({name: 'my-order'});
   });
 }

@@ -62,7 +62,7 @@ onMounted(() => {
 });
 
 // 筛选出当前分类下的商品
-function handleClickLabel(val: unknown, index: string | number) {
+function handleClickLabel(_val: unknown, index: string | number) {
   current.value = String(index);
 }
 </script>

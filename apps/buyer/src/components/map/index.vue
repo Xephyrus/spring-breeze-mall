@@ -30,7 +30,6 @@ defineOptions({ name: "map" });
 
 const emit = defineEmits(["getAddress"]);
 
-const showMap = ref(false); // 地图显隐
 const mapSearch = ref(""); // 地图搜索
 
 /** 高德经纬度（SDK 回传 lng/lat） */
@@ -92,7 +91,6 @@ interface AMapNamespace {
 
 let map: AMapMapInstance | null = null; // 初始化地图
 let autoComplete: AMapAutoCompleteInstance | null = null; // 初始化搜索方法
-let geocoder: unknown = null; // 初始化地理、坐标转化（SDK 实例，本页仅创建不读取）
 let positionPicker: AMapPositionPicker | null = null; // 地图拖拽选点
 const tips = ref<AMapSearchTip[]>([]); //搜索关键字列表
 const addrContent = ref<AMapAddrContent>({}); // 回显地址信息
@@ -157,7 +155,6 @@ function init() {
         city: "全国",
       };
       autoComplete = new AMap.Autocomplete(autoOptions); // 搜索
-      geocoder = new AMap.Geocoder(autoOptions);
 
       positionPicker = new AMapUI.PositionPicker({
         // 拖拽选点

@@ -154,12 +154,8 @@ function goToPay() {
   router.push('/cart');
 }
 
-function myInfo() { // 跳转会员中心
-  router.push('/home');
-}
-
 function signOutFun() { // 退出登录
-  logout().then(res => {
+  logout().then(() => {
     storage.removeItem('accessToken');
     storage.removeItem('refreshToken');
     storage.removeItem('userInfo');

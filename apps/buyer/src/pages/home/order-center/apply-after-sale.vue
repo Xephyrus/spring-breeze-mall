@@ -153,7 +153,7 @@ interface UploadResponse {
 }
 
 // 校验提交数量：类型由 FormItemRule 的 validator 签名推导
-const checkNum: FormItemRule["validator"] = (rule, value, callback) => {
+const checkNum: FormItemRule["validator"] = (_rule, value, callback) => {
   if (value === '') {
     callback(new Error('请填写提交数量'));
   } else if (value > (info.value.num ?? 0)) {

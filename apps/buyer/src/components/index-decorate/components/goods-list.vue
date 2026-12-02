@@ -172,10 +172,6 @@ watch(
   }
 );
 
-const isGoodsCard = computed(() => {
-  return props.component?.type === 'goodsCard' || props.options?.type === 'goodsCard';
-});
-
 const actualColumns = computed(() => {
   let baseCols = Number(props.options?.columns) || 6;
   const ratio = props.componentStyle?.widthRatio || '100%';

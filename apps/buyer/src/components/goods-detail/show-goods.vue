@@ -507,7 +507,7 @@ function syncCountWithQuantity() {
   }
 }
 
-function changeCount(val: unknown) {}
+function changeCount(_val: unknown) {}
 
 function select(index: number, value: string) {
   // 选择规格

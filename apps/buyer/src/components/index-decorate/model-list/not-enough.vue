@@ -34,7 +34,6 @@
 <script setup lang="ts">
 import { onMounted, ref, watch } from 'vue';
 import type { PropType } from 'vue';
-import { useRouter } from 'vue-router';
 
 /** 锚点导航项 */
 interface NotEnoughNavItem {
@@ -65,7 +64,6 @@ const props = defineProps({
 
 const emit = defineEmits(['content']);
 
-const router = useRouter();
 
 const obtain = ref(null);
 const topSearchShow = ref(true); //展示 导航条

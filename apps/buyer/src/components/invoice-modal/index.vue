@@ -129,7 +129,7 @@ const formRules = computed(() => {
   // 收票人邮箱可选：仅校验格式；提示文案须与手机区分，避免误用「请填写收票人手机」
   const receiptEmailRules = [
     {
-      validator (rule: unknown, val: unknown, cb: (error?: string | Error) => void) {
+      validator (_rule: unknown, val: unknown, cb: (error?: string | Error) => void) {
         const s = val != null ? String(val).trim() : '';
         if (!s) {
           cb();

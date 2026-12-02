@@ -444,7 +444,6 @@ const priceDetailDTO = ref<PriceDetail>({}); // 商品价格
 const totalNum = ref(0); // 购买数量
 const addrId = ref(""); // 编辑地址传入的id
 const moreAddr = ref(false); // 更多地址
-const canUseCouponNum = ref(0); // 可用优惠券数量
 const couponList = ref<CouponRow[]>([]); // 可用优惠券列表
 const usedCouponId = ref<IdList>([]); // 已使用优惠券id
 const selectedCoupon = ref<Record<string, CouponWrapper>>({}); // 已选优惠券对象（id → 券）
