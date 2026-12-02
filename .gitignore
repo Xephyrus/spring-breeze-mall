@@ -81,3 +81,14 @@ apps/seller/public/tinymce/
 # Python 缓存（本仓库是 Node/Java 项目，这里只做防止误提交）
 __pycache__/
 *.pyc
+# 一次性脚本与临时输出（禁止提交；由 scripts/check-no-temp-files.mjs 把关）
+/tmp-*
+/temp-*
+/scratch-*
+/probe*.txt
+/typecheck*.txt
+/lint-*.txt
+*.tmp
+*.bak
+*.orig
+.git-msg*

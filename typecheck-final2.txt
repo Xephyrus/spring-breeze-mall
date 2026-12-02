@@ -1,1 +1,0 @@
-$ vue-tsc --noEmit -p tsconfig.app.json --pretty false
