@@ -3,6 +3,14 @@ import toobar from "./toolbar";
 
 // tinymce 6.4.2：从 public/tinymce 静态目录加载（index.html 里引入主脚本）
 const localCDN = window.location.origin + import.meta.env.BASE_URL + "tinymce";
+
+/**
+ * TinyMCE 初始化参数，会被整对象展开进 `tinymce.init({...})`。
+ *
+ * 键名必须用 TinyMCE 自己的写法（`base_url`、`content_style` 这类 snake_case），
+ * 不是本项目的命名风格，也不要往这里加驼峰的业务字段 —— 它们会被 TinyMCE 当成
+ * 未知选项静默忽略。图片上传的大小与类型限制在 `upload-image.vue` 里做。
+ */
 export const initEditor = {
   base_url: localCDN,
   height: "400px",
@@ -24,8 +32,6 @@ export const initEditor = {
   end_container_on_empty_block: true, // enter键 分块
   powerpaste_word_import: "merge", // 是否保留word粘贴样式  clean | merge
   advlist_bullet_styles: "square", // 无序列表 有序列表
-  maxSize: "2097152", // 设置图片大小
-  accept: "image/jpeg, image/png", // 设置图片上传规则
   paste_data_images:false,
   browser_spellcheck: true, // 拼写检查
   branding: false,

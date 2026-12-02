@@ -13,8 +13,6 @@ export interface TinymceInitOptions {
   end_container_on_empty_block: boolean;
   powerpaste_word_import: "clean" | "merge";
   advlist_bullet_styles: string;
-  maxSize: string;
-  accept: string;
   paste_data_images: boolean;
   browser_spellcheck: boolean;
   branding: boolean;
@@ -37,8 +35,6 @@ export const initEditor: TinymceInitOptions = {
   end_container_on_empty_block: true, // enter 键分块
   powerpaste_word_import: "merge", // 是否保留 word 粘贴样式 clean | merge
   advlist_bullet_styles: "square", // 无序列表 / 有序列表
-  maxSize: "2097152", // 图片大小上限
-  accept: "image/jpeg, image/png", // 图片上传规则
   paste_data_images: false,
   browser_spellcheck: true, // 拼写检查
   branding: false, // 去水印
