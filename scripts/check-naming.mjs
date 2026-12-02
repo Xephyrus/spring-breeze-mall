@@ -35,7 +35,7 @@ const SNAKE_RE =
  * 每完成一个阶段就调低；目标见 docs/naming-convention.md 的路线图。
  */
 const BUDGETS = {
-  "apps/manager/src": 28,
+  "apps/manager/src": 0,
   "apps/seller/src": 13,
   "apps/buyer/src": 1,
   "apps/im/src": 0,
@@ -117,6 +117,18 @@ const FORM_SCHEMA_KEYS = new Set([
   "spec_values",
 ]);
 
+/**
+ * MinIO 设置键：后端 `OssSetting` 的 Java 字段名就是 `m_endpoint` 这一套，
+ * 会原样落到系统设置表里。改名要同时改 Java 字段 + 迁移存量设置，属数据迁移范畴。
+ */
+const MINIO_SETTING_KEYS = new Set([
+  "m_accessKey",
+  "m_bucketName",
+  "m_endpoint",
+  "m_frontUrl",
+  "m_secretKey",
+]);
+
 /** 装修页楼层 JSON：画布上的楼层配置会被原样存进页面 JSON */
 const DECORATION_KEYS = new Set(["ad_drawer", "bk_color", "tpl_activity_list", "tpl_ad_list", "city_level"]);
 
@@ -144,6 +156,10 @@ const CONTRACT_KEYS = [
   {
     prefix: "apps/seller/src/views/shop/wap/",
     keys: DECORATION_KEYS,
+  },
+  {
+    prefix: "apps/manager/src/views/sys/setting-manage/setting/oss-setting.vue",
+    keys: MINIO_SETTING_KEYS,
   },
 ];
 

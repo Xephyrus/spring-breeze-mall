@@ -12,10 +12,10 @@
       destroy-on-close
     >
       <el-form ref="auditForm" :model="goodsAuditForm" label-width="100px">
-        <el-form-item label="审核结果" prop="auth_flag">
+        <el-form-item label="审核结果" prop="authFlag">
           <el-radio-group
-            :model-value="goodsAuditForm.auth_flag"
-            @update:model-value="(v: string | number | boolean | undefined) => (goodsAuditForm.auth_flag = Number(v ?? 1))"
+            :model-value="goodsAuditForm.authFlag"
+            @update:model-value="(v: string | number | boolean | undefined) => (goodsAuditForm.authFlag = Number(v ?? 1))"
           >
             <el-radio :value="1">审核通过</el-radio>
             <el-radio :value="2">审核拒绝</el-radio>
@@ -386,7 +386,7 @@ const activeTab = ref("basic");
 const slotCapacityVisible = ref(false);
 const currentSlotCapacities = ref<Array<Record<string, unknown>>>([]);
 const goodsAuditForm = reactive({
-  auth_flag: 1,
+  authFlag: 1,
 });
 const auditModalVisible = ref(false);
 const auditSubmitLoading = ref(false);
@@ -633,7 +633,7 @@ function handleViewGoodsPicture(url: string) {
   goodsPictureVisible.value = true;
 }
 function openAuditModal() {
-  goodsAuditForm.auth_flag = 1;
+  goodsAuditForm.authFlag = 1;
   auditSubmitLoading.value = false;
   auditModalVisible.value = true;
 }
@@ -642,7 +642,7 @@ function submitAudit() {
   auditSubmitLoading.value = true;
   const formData = new FormData();
   formData.append("goodsIds", goods.value.id);
-  formData.append("authFlag", goodsAuditForm.auth_flag === 1 ? "PASS" : "REFUSE");
+  formData.append("authFlag", goodsAuditForm.authFlag === 1 ? "PASS" : "REFUSE");
   authGoods(formData)
     .then((res) => {
       if (res.success) {

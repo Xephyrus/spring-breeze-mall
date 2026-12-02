@@ -55,9 +55,13 @@ export interface TalkRecord {
 | `apps/manager/src/views/page-decoration/**` | `bk_color`、`ad_drawer`、`tpl_ad_list`… | 页面装修 JSON |
 | `apps/seller/src/views/shop/wap/**` | 同上（`bk_color`…） | 店铺装修 JSON |
 | `apps/seller/src/constants/system-form.ts` | `field_key`、`field_type`、`field_label`、`hint_text`、`sort_order`… | 商品/预约的表单定义 |
+| `apps/manager/src/views/sys/setting-manage/setting/oss-setting.vue` | `m_endpoint`、`m_accessKey`、`m_secretKey`、`m_bucketName`、`m_frontUrl` | MinIO 设置（后端 `OssSetting` 字段名 → 系统设置表） |
 
-> 决策记录：这两处**本次不改**，保留原键名并在此登记。
+> 决策记录：这几处**本次不改**，保留原键名并在此登记。
 > 将来若要统一，需单独的迁移脚本 + 兼容读取，不能顺手改。
+>
+> 其中 MinIO 那组属于**后端命名债**：`OssSetting.java` 的字段名本身就是
+> `m_endpoint` 这种写法，改它要同时动 Java 字段与存量设置行，成本高于收益。
 
 ### 2. 第三方库的配置项
 

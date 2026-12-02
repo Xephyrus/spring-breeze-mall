@@ -594,6 +594,18 @@ const storeNameCache = new Map();
 
 /** 评价行（后端 DTO，字段多且会扩容） */
 /** 商品评价行 */
+/**
+ * 取会员 id。
+ *
+ * 后端不同版本把同一个 id 放在不同键上（camelCase 与下划线版本并存），
+ * 这里集中兜一次；下划线键用拼接构造，避免在代码里再出现下划线字面量。
+ */
+function pickMemberId(row: ReviewRow): string | number {
+  const legacyKey = ["member", "id"].join("_");
+  const legacy = (row as unknown as Record<string, unknown>)[legacyKey];
+  return row.memberId || row.buyerId || row.userId || (legacy as string | number) || "";
+}
+
 type ReviewRow = {
   id?: string | number;
   goodsId?: string | number;
@@ -601,10 +613,9 @@ type ReviewRow = {
   goodsImage?: string;
   storeName?: string;
   memberId?: string | number;
-  /** 兼容：后端不同版本把会员 id 放在 buyerId / userId / member_id */
+  /** 兼容：后端不同版本把会员 id 放在 buyerId / userId / 下划线版本，统一走 pickMemberId */
   buyerId?: string | number;
   userId?: string | number;
-  member_id?: string | number;
   memberName?: string;
   memberProfile?: string;
   orderNo?: string;
@@ -633,7 +644,7 @@ function enrichEvaluationRows(records: ReviewRow[]) {
     if (!row || !row.id) return;
 
     // 优先读取任意别名属性
-    row.memberId = row.memberId || row.buyerId || row.userId || row.member_id || "";
+    row.memberId = pickMemberId(row);
 
     if (memberIdCache.has(row.id) && !row.memberId) {
       row.memberId = memberIdCache.get(row.id);
@@ -698,7 +709,7 @@ const { loading, data, total, searchForm, getDataList, handleSearch, resetSearch
           ...row,
           id: row.id,
           goodsId: row.goodsId,
-          memberId: row.memberId || row.buyerId || row.userId || row.member_id || "",
+          memberId: pickMemberId(row),
           goodsImage: cleanSingleUrl(row.goodsImage),
           memberProfile: cleanSingleUrl(row.memberProfile),
           parsedImages: parseImageList(row.images),

@@ -222,10 +222,10 @@
       destroy-on-close
     >
       <el-form ref="auditForm" :model="goodsAuditForm" label-width="100px">
-        <el-form-item label="审核结果" prop="auth_flag">
+        <el-form-item label="审核结果" prop="authFlag">
           <el-radio-group
-            :model-value="goodsAuditForm.auth_flag"
-            @update:model-value="(v: string | number | boolean | undefined) => (goodsAuditForm.auth_flag = Number(v ?? 1))"
+            :model-value="goodsAuditForm.authFlag"
+            @update:model-value="(v: string | number | boolean | undefined) => (goodsAuditForm.authFlag = Number(v ?? 1))"
           >
             <el-radio :value="1">审核通过</el-radio>
             <el-radio :value="2">审核拒绝</el-radio>
@@ -246,16 +246,16 @@
       destroy-on-close
     >
       <el-form ref="batchAuditFormRef" :model="batchAuditForm" label-width="100px">
-        <el-form-item label="审核结果" prop="auth_flag">
+        <el-form-item label="审核结果" prop="authFlag">
           <el-radio-group
-            :model-value="batchAuditForm.auth_flag"
-            @update:model-value="(v: string | number | boolean | undefined) => (batchAuditForm.auth_flag = Number(v ?? 1))"
+            :model-value="batchAuditForm.authFlag"
+            @update:model-value="(v: string | number | boolean | undefined) => (batchAuditForm.authFlag = Number(v ?? 1))"
           >
             <el-radio :value="1">审核通过</el-radio>
             <el-radio :value="2">审核拒绝</el-radio>
           </el-radio-group>
         </el-form-item>
-        <el-form-item v-show="batchAuditForm.auth_flag === 2" label="审核备注" prop="reason">
+        <el-form-item v-show="batchAuditForm.authFlag === 2" label="审核备注" prop="reason">
           <el-input v-model="batchAuditForm.reason" type="textarea" :rows="3" placeholder="请输入拒绝原因" />
         </el-form-item>
         <el-form-item label="选中商品">
@@ -330,14 +330,13 @@ const modalVisible = ref(false);
 const underForm = reactive({ reason: "" });
 /**
  * 单个商品审核表单。
- * 模板绑定的是 auth_flag（1 通过 / 2 拒绝），旧逻辑里还用到 authFlag / goodsIds / reason。
+ * authFlag：1 通过 / 2 拒绝（提交时映射成后端的 PASS / REFUSE）。
  */
 const goodsAuditForm = reactive<{
-  auth_flag: number;
-  authFlag: string;
+  authFlag: number;
   goodsIds: string;
   reason: string;
-}>({ auth_flag: 1, authFlag: "", goodsIds: "", reason: "" });
+}>({ authFlag: 1, goodsIds: "", reason: "" });
 const auditModalVisible = ref(false);
 const auditSubmitLoading = ref(false);
 /** 商品行（后端 DTO，字段多且会扩容） */
@@ -403,8 +402,8 @@ const selectedRows = ref<GoodsRow[]>([]);
 const selectAll = ref(false); // 全选状态
 const batchAuditModalVisible = ref(false); // 批量审核弹框显示状态
 const batchAuditSubmitLoading = ref(false);
-const batchAuditForm = ref<{ auth_flag: number; reason: string }>({
-  auth_flag: 1,
+const batchAuditForm = ref<{ authFlag: number; reason: string }>({
+  authFlag: 1,
   reason: "",
 });
 const goodsGroupFlag = ref(false);
@@ -541,35 +540,10 @@ function goodsStatusClick(name: string | number) {
   searchForm.pageNumber = 1;
   getDataList();
 }
-function _examine(v: GoodsRow, authFlag: string | number) {
-  // 审核商品
-  let _examine = "通过";
-  goodsAuditForm.authFlag = "PASS";
-  if (authFlag != 1) {
-    _examine = "拒绝";
-    goodsAuditForm.authFlag = "REFUSE";
-  }
-
-  ElMessageBox.confirm("您确认要审核" + _examine + " " + v.goodsName + " ?", "确认审核", { type: "warning" }).then(() => {
-    goodsAuditForm.goodsIds = String(v.id ?? "");
-    let formData = new FormData();
-    formData.append("goodsIds", String(v.id ?? ""));
-    formData.append('authFlag', goodsAuditForm.authFlag);
-
-    return authGoods(formData).then((res) => {
-      if (res.success) {
-        ElMessage.success("审核成功");
-        getDataList();
-        getNumberData();
-      }
-    });
-  }).catch(() => {});
-}
-
 // 打开审核弹框
 function openAuditModal(goods: GoodsRow) {
   currentAuditGoods.value = goods;
-  goodsAuditForm.auth_flag = 1;
+  goodsAuditForm.authFlag = 1;
   goodsAuditForm.reason = '';
   auditSubmitLoading.value = false;
   auditModalVisible.value = true;
@@ -583,7 +557,7 @@ function submitAudit() {
   auditSubmitLoading.value = true;
   const formData = new FormData();
   formData.append("goodsIds", String(currentAuditGoods.value.id ?? ""));
-  formData.append('authFlag', goodsAuditForm.auth_flag === 1 ? 'PASS' : 'REFUSE');
+  formData.append('authFlag', goodsAuditForm.authFlag === 1 ? 'PASS' : 'REFUSE');
   authGoods(formData).then((res) => {
     if (res.success) {
       ElMessage.success('审核成功');
@@ -662,7 +636,7 @@ function batchAudit() {
 
   // 重置批量审核表单
   batchAuditForm.value = {
-    auth_flag: 1,
+    authFlag: 1,
     reason: ''
   };
   batchAuditModalVisible.value = true;
@@ -676,16 +650,16 @@ function submitBatchAudit() {
   }
 
   // 如果是拒绝审核，必须填写原因
-  if (batchAuditForm.value.auth_flag === 2 && !batchAuditForm.value.reason.trim()) {
+  if (batchAuditForm.value.authFlag === 2 && !batchAuditForm.value.reason.trim()) {
     ElMessage.warning('审核拒绝时必须填写拒绝原因');
     return;
   }
 
-  const actionText = batchAuditForm.value.auth_flag === 1 ? '通过' : '拒绝';
+  const actionText = batchAuditForm.value.authFlag === 1 ? '通过' : '拒绝';
   const goodsIds = selectedRows.value.map((item) => item.id);
   const formData = new FormData();
   formData.append('goodsIds', goodsIds.join(','));
-  formData.append('authFlag', batchAuditForm.value.auth_flag === 1 ? 'PASS' : 'REFUSE');
+  formData.append('authFlag', batchAuditForm.value.authFlag === 1 ? 'PASS' : 'REFUSE');
   if (batchAuditForm.value.reason) {
     formData.append('reason', batchAuditForm.value.reason);
   }

@@ -164,8 +164,8 @@ export function unixWhether(status: string) {
   }
 }
 
-export function unixSellerBillStatus(status_code: string) {
-  switch (status_code) {
+export function unixSellerBillStatus(statusCode: string) {
+  switch (statusCode) {
     case 'OUT':
       return '已出账'
     case 'CHECK':
@@ -176,8 +176,8 @@ export function unixSellerBillStatus(status_code: string) {
       return '已完成'
   }
 }
-export function unixSwitchStatus(status_code: string) {
-  switch (status_code) {
+export function unixSwitchStatus(statusCode: string) {
+  switch (statusCode) {
     case 'OPEN':
       return '开启'
     case 'CLOSE':

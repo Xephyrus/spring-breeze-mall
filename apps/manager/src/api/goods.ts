@@ -34,30 +34,30 @@ export const disableBrand = (id: string | number, params?: Record<string, unknow
     return putRequest<null>(`/goods/brand/disable/${id}`, params)
 }
 //根据分类id获取关联品牌
-export const getCategoryBrandListData = (category_id: string | number, params?: Record<string, unknown>) => {
-    return getRequest<VoRow[]>(`/goods/categoryBrand/${category_id}`, params)
+export const getCategoryBrandListData = (categoryId: string | number, params?: Record<string, unknown>) => {
+    return getRequest<VoRow[]>(`/goods/categoryBrand/${categoryId}`, params)
 }
 //保存获取关联品牌
-export const saveCategoryBrand = (category_id: string | number, params?: Record<string, unknown>) => {
-    return postRequest<null>(`/goods/categoryBrand/${category_id}`, params)
+export const saveCategoryBrand = (categoryId: string | number, params?: Record<string, unknown>) => {
+    return postRequest<null>(`/goods/categoryBrand/${categoryId}`, params)
 }
 // 根据品牌id获取关联分类
-export const getBrandCategoryListData = (brand_id: string | number, params?: Record<string, unknown>) => {
-    return getRequest<VoRow[]>(`/goods/categoryBrand/${brand_id}`, params)
+export const getBrandCategoryListData = (brandId: string | number, params?: Record<string, unknown>) => {
+    return getRequest<VoRow[]>(`/goods/categoryBrand/${brandId}`, params)
 }
 // 保存品牌分类关联
-export const saveBrandCategory = (brand_id: Id, categoryIds: Id | Id[]) => {
-    return postRequest<null>(`/goods/categoryBrand/${brand_id}`, categoryIds, {
+export const saveBrandCategory = (brandId: Id, categoryIds: Id | Id[]) => {
+    return postRequest<null>(`/goods/categoryBrand/${brandId}`, categoryIds, {
       "Content-Type": "application/json"
     })
 }
 
-export const getParameterCategoryListData = (parameter_id: string | number, params?: Record<string, unknown>) => {
-    return getRequest<GoodsParameterRow[]>(`/goods/parameters/category/${parameter_id}`, params)
+export const getParameterCategoryListData = (parameterId: string | number, params?: Record<string, unknown>) => {
+    return getRequest<GoodsParameterRow[]>(`/goods/parameters/category/${parameterId}`, params)
 }
 
-export const saveParameterCategory = (parameter_id: Id, categoryIds: Id | Id[]) => {
-    return postRequest<null>(`/goods/parameters/category/${parameter_id}`, categoryIds, {
+export const saveParameterCategory = (parameterId: Id, categoryIds: Id | Id[]) => {
+    return postRequest<null>(`/goods/parameters/category/${parameterId}`, categoryIds, {
       "Content-Type": "application/json"
     })
 }
@@ -68,8 +68,8 @@ export const getBrandListData = (params?: Record<string, unknown>) => {
 }
 
 //获取分类列表数据
-export const getAllCategoryList = (parent_id: Id) => {
-  return getRequest<VoRow[]>(`/goods/category/${parent_id}/all-children`)
+export const getAllCategoryList = (parentId: Id) => {
+  return getRequest<VoRow[]>(`/goods/category/${parentId}/all-children`)
 }
 
 //获取分类列表数据
@@ -95,8 +95,8 @@ export const disableCategory = (id: Id, params: Record<string, unknown> | string
 }
 
 // 查询某分类下的全部子分类列表
-export const getGoodsCategory = (parent_id: Id) => {
-    return getRequest<VoRow[]>(`/goods/category/${parent_id}/all-children`)
+export const getGoodsCategory = (parentId: Id) => {
+    return getRequest<VoRow[]>(`/goods/category/${parentId}/all-children`)
 }
 
 //  上架商品
