@@ -113,14 +113,6 @@ function handleNavigate(url?: string) {
   }
 }
 
-function handleNavigateGoods(g: { url?: string; id?: string | number; goodsId?: string | number }) {
-  if (g.url) {
-    handleNavigate(g.url);
-    return;
-  }
-  router.push(`/goods/${g.id || 1}`);
-}
-
 const props = defineProps({
   component: {
     type: Object,

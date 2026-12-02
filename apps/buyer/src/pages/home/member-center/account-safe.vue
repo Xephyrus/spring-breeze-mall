@@ -97,7 +97,6 @@ interface ThirdAccountType {
   label: string;
 }
 
-const pwdStatus = ref('');
 const connectLoading = ref(false);
 const bindModalVisible = ref(false);
 const bindSubmitLoading = ref(false);
@@ -130,10 +129,6 @@ const bindModalOkText = computed(() => {
   return '确定'
 });
 
-// 设置支付密码
-function goModifyPwd () {
-  router.push({name: 'modify-pwd', query: { status: 2 }})
-}
 function modifyPwd () { // 修改密码
   router.push({name: 'modify-pwd', query: { status: 1 }})
 }

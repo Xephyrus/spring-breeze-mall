@@ -68,11 +68,7 @@ const emit = defineEmits(['content']);
 const router = useRouter();
 
 const obtain = ref(null);
-const screenHeight = ref(document.body.clientHeight);
-const scrollHieght = ref(0);
 const topSearchShow = ref(true); //展示 导航条
-const topIndex = ref(0); // 当前滚动条位置 （取整）
-const scrollTops = ref(0);
 const open = ref(false); // 图钉是否吸顶
 const currentIndex = ref(0); // 当前分类下标
 const conData = ref<NotEnoughFloor>(props.data); // 装修数据
@@ -98,11 +94,6 @@ function handleScrollx() {
   //     if(scrollTops.value < -660){ // 超过隐藏
   //       topSearchShow.value = false;
   // }
-}
-
-function toguid(path: string, id: string | number) {
-  localStorage.setItem('toId', String(id));
-  router.push(path);
 }
 
 function change(value: unknown) { //获取是否获取到图钉

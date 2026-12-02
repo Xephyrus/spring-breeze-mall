@@ -21,7 +21,6 @@ import type { ArticleRow } from "@/types/vo/common";
 const route = useRoute();
 const router = useRouter();
 
-const configData = ref(config);
 const detail = ref<ArticleRow>({});
 
 function back() {

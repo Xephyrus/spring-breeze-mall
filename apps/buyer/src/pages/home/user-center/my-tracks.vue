@@ -75,14 +75,6 @@ function goodsDetail(skuId?: Id, goodsId?: Id) {
   window.open(routeUrl.href, "_blank");
 }
 
-// 跳转店铺首页
-function shopPage(id?: Id) {
-  router.push({
-    path: "/merchant",
-    query: { id: id },
-  });
-}
-
 function clearAll() {
   // 清除全部足迹
   Modal.confirm({

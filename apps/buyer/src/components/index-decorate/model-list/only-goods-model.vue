@@ -22,10 +22,10 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from "vue";
+
 import { useRouter } from "vue-router";
 import { openLink } from "@/utils/buyer-login";
-import type { DecorateSelected } from "@/types/vo/common";
+
 
 defineOptions({ name: "onlyGoodsList" });
 
@@ -38,12 +38,6 @@ defineProps({
 
 const router = useRouter();
 
-const flag = ref(false);
-const tabIndex = ref(0);
-const current = ref(0);
-const showModal = ref(false);
-const selected = ref<DecorateSelected>({}); // 已选数据
-const picModelFlag = ref(false);
 
 function handleClick(val: { url?: string; [key: string]: unknown }) {
   openLink(val.url ?? "", router); // 未配置链接时 openLink 内部直接返回

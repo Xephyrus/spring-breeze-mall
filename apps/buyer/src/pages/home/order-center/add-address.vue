@@ -43,7 +43,7 @@ import type { FormInstance } from "element-plus";
 import multipleMap from "@/components/map/multiple-map.vue";
 import * as RegExp from "@spring-breeze/shared/regexp";
 import { asId, asVo } from "@/types/vo/common";
-import type { AddressRow, Id, VoRow } from "@/types/vo/common";
+import type { AddressRow, Id } from "@/types/vo/common";
 import {
   newMemberAddress,
   editMemberAddress,
@@ -79,7 +79,6 @@ const ruleInline = {
   ],
 };
 const loading = ref(false); // 加载状态
-const mapMsg = ref<VoRow>({}); // 地图信息
 
 /** 地区选择器返回的单个地区节点（multiple-map 组件按层级给出） */
 interface MapRegionNode {

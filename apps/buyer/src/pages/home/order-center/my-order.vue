@@ -204,7 +204,7 @@
 
 <script setup lang="ts">
 import { asArray, asPage, asString } from "@/types/vo/common";
-import type { AfterSaleRow, Id, OrderItem, OrderRow, PageQuery } from "@/types/vo/common";
+import type { Id, OrderItem, OrderRow, PageQuery } from "@/types/vo/common";
 import type { OrderAllowOperation } from "@/types/vo/domain";
 
 import { catchHandledRequestError } from "@/utils/request-error";
@@ -411,27 +411,6 @@ function getList () {
   }).finally(() => {
     if (version === listRequestVersion) spinShow.value = false;
   });
-}
-function mapAfterSaleOrder (item: AfterSaleRow) {
-  return {
-    ...item,
-    isAfterSale: true,
-    serviceSn: item.sn,
-    sn: item.orderSn,
-    orderStatus: item.serviceStatus,
-    flowPrice: item.applyRefundPrice,
-    orderItems: [
-      {
-        image: item.goodsImage,
-        name: item.goodsName,
-        skuId: item.skuId,
-        goodsId: item.goodsId,
-        goodsPrice: item.flowPrice,
-        num: item.num,
-      },
-    ],
-    allowOperationVO: {},
-  }
 }
 function changePageNum (val: number) { // 修改页码
   params.pageNumber = val;

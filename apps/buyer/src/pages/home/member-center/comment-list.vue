@@ -74,7 +74,6 @@ interface CommentRow extends VoRow {
 
 const router = useRouter();
 
-const commentWay = ref<string[]>([`待评价`, `待追评`, `已评价`]); // 评价分类
 const loading = ref(false); // 加载状态
 const list = ref<CommentRow[]>([]); // 评价列表
 const total = ref(0); // 评价总数

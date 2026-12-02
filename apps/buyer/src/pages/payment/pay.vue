@@ -343,19 +343,9 @@ import { ArrowDown, ArrowUp, Check, Help } from '@element-plus/icons-vue';
 import invoiceModal from "@/components/invoice-modal/index.vue";
 import addressManage from "@/components/address-manage/index.vue";
 import { memberAddress, delMemberAddress } from "@/api/address";
-import {
-  cartGoodsPay,
-  createTrade,
-  selectAddr,
-  selectCoupon,
-  selectGiftCard,
-  setShipMethod,
-  setStoreAddressId,
-  shippingMethodList,
-  couponNum,
-} from "@/api/cart";
+import { cartGoodsPay, createTrade, selectAddr, selectCoupon, selectGiftCard, setShipMethod, setStoreAddressId, shippingMethodList } from "@/api/cart";
 import { getStoreAddress } from "@/api/shopentry.js"
-import { canUseCouponList } from "@/api/member.js";
+
 import { isECoupon, shouldSkipPaymentPage } from "@/constants/goods-type";
 import type { TradeResultLike } from "@/constants/goods-type";
 import { useAppStore } from "@/stores/app";
@@ -421,9 +411,7 @@ interface CouponWrapper {
 const selectedStoreAddress = ref<StoreAddressRow>({});
 const selectMethod = ref<AddressRow | null>(null);
 const stepIndex = ref(1); // 顶部步骤条状态
-const invoiceAvailable = ref(false); // 发票编辑按钮
 const showEditBtn = ref<string | number>(""); // 鼠标移入：地址用 index，配送方式用 value
-const orderMark = ref(""); // 订单备注
 const remarkEditing = ref<Record<string, boolean>>({}); // 正在填写备注的店铺
 const goodsType = ref(""); // 商品类型
 const storeMoreAddr = ref(false);
@@ -795,56 +783,6 @@ function useGiftCard(credentialId: Id | undefined, used: boolean) {
   }).catch((err) => {
     // 网络/登录异常已由 request 层统一提示
     console.warn("选择礼品卡失败", err);
-  });
-}
-function getCouponNum() {
-  // 获取可用优惠券数量
-  couponNum({ way: String(route.query.way ?? '') }).then((res) => {
-    canUseCouponNum.value = Number(res.result) || 0;
-    if (res.result) {
-      const storeArr: Id[] = [];
-      const skuArr: Id[] = [];
-      goodsList.value.forEach((e) => {
-        const storeId = e.storeId;
-        if (storeId != null) storeArr.push(storeId);
-        e.skuList?.forEach((i) => {
-          const skuId = i.goodsSku?.id;
-          if (skuId != null) skuArr.push(skuId);
-        });
-      });
-      let params = {
-        pageNumber: 1,
-        pageSize: 100,
-        memberCouponStatus: "NEW",
-        scopeId: skuArr.toString(),
-        storeId: storeArr.toString(),
-        totalPrice: priceDetailDTO.value.goodsPrice,
-      };
-      canUseCouponList(params).then((res) => {
-        // 可用优惠券列表
-        if (res.success) couponList.value = asPage<CouponRow>(res.result).records;
-        const couponKeys = Object.keys(selectedCoupon.value);
-        usedCouponId.value = [];
-        if (couponKeys.length) {
-          couponList.value.forEach((e) => {
-            const couponId = e.id;
-            if (couponId == null) return;
-            if (couponId === selectedCoupon.value[String(couponKeys[0])]?.memberCoupon?.id) {
-              usedCouponId.value.push(couponId);
-            }
-          });
-          nextTick(() => {
-            instance?.proxy?.$forceUpdate();
-          });
-        }
-      }).catch((err) => {
-        // 网络/登录异常已由 request 层统一提示
-        console.warn("获取可用优惠券列表失败", err);
-      });
-    }
-  }).catch((err) => {
-    // 网络/登录异常已由 request 层统一提示
-    console.warn("获取可用优惠券数量失败", err);
   });
 }
 function remarkKey(shop: PayCartShop): string {

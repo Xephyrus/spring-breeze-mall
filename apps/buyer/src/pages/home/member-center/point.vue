@@ -52,7 +52,6 @@ defineOptions({ name: "Point" });
 
 const logData = ref<PageData<VoRow>>({}); // 积分日志
 const pointObj = ref<PointSummary>({}); // 积分明细
-const loading = ref(false); // 请求接口加载框
 const params = reactive<PageQuery>({ // 积分列表请求参数
   pageNumber: 1,
   pageSize: 20

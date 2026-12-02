@@ -119,7 +119,6 @@ const router = useRouter();
 
 const favoriteWay = ref<string[]>(['收藏商品', '收藏店铺']); // 收藏分类
 const list = ref<FavoriteRow[]>([]); // 收藏列表（商品/店铺切换）
-const total = ref(0); // 收藏总数
 const params = reactive<PageQuery & { type: string }>({ // 请求参数
   pageNumber: 1,
   pageSize: 100,

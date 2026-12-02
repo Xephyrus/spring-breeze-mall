@@ -103,16 +103,6 @@ import { ElMessage } from 'element-plus';
 
 const router = useRouter();
 
-function handleNavigate(url?: string) {
-  const target = url ? String(url).trim() : '/goods';
-  if (!target) return;
-  if (/^https?:\/\//i.test(target)) {
-    window.open(target, '_blank');
-  } else {
-    router.push(target);
-  }
-}
-
 const props = defineProps({
   component: {
     type: Object,

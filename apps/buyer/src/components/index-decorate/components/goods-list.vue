@@ -73,31 +73,6 @@ import { goodsList } from '@/api/goods';
 
 const router = useRouter();
 
-function handleNavigateGoods(g: { url?: string; id?: string | number; goodsId?: string | number }) {
-  if (g.url) {
-    const url = String(g.url).trim();
-    if (/^https?:\/\//i.test(url)) {
-      window.open(url, '_blank');
-      return;
-    }
-    router.push(url);
-    return;
-  }
-  router.push({
-    path: '/goods-detail',
-    query: { skuId: g.id, goodsId: g.goodsId || g.id }
-  });
-}
-
-function handleNavigateMore() {
-  const url = props.options?.moreUrl || (props.options?.categoryId ? `/goods-list?categoryId=${props.options.categoryId}` : '/goods-list');
-  if (/^https?:\/\//i.test(url)) {
-    window.open(url, '_blank');
-  } else {
-    router.push(url);
-  }
-}
-
 const props = defineProps({
   component: {
     type: Object,

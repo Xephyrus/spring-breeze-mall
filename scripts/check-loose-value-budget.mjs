@@ -53,7 +53,7 @@ const BUDGETS = {
   "apps/buyer/src": {
     "LooseValue/LooseArray": 0,
     LooseRecord: 0,
-    VoRow: 59,
+    VoRow: 57,
     asDict: 65,
     "[key: string]: any": 0,
     ": any": 0,

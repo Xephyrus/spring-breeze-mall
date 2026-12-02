@@ -24,9 +24,6 @@ defineOptions({ name: 'modelCarousel1' })
 
 const props = defineProps(['data'])
 
-const showModal = ref(false) // modal显隐
-const selected = ref(null) // 已选数据
-const picModelFlag = ref(false) // 选择图片modal
 const bgColor = ref('#fff') // 轮播背景色
 
 onMounted(() => {
