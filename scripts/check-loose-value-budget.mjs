@@ -11,6 +11,11 @@
  *
  * 边界处确实需要「什么都能放」时，用 `unknown` 再在使用处收窄，或写真实联合类型。
  *
+ * **api 边界例外**：后端返回的 JSON 形状随版本变化，逐个接口写 VO 不划算，
+ * 允许统一用 `types/vo` 里的 `ApiPayload`（= `Record<string, unknown>`）标返回类型，
+ * 调用方需要具体形状时用 `asVo<T>` / `asPage<T>` 收窄。
+ * 这条例外**只覆盖 api 边界**；领域 VO、组件 props、store 状态仍然禁止万能类型。
+ *
  * 用法：node scripts/check-loose-value-budget.mjs
  */
 import fs from "node:fs";

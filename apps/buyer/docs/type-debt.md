@@ -87,8 +87,22 @@
 |---|---:|---:|
 | `LooseValue` / `LooseArray` | 0 | 0 |
 | `[key: string]: any` | 0 | 0 |
-| `: any` | 12（axios 测试桩 11 + decorate 1，收尾批次清） | **0** |
+| `: any` | 0 | **0** |
 | `as any` | 0 | 0 |
+| `VoRow`（行类型兜底） | 0 | 59 |
+| `asDict` | 0 | 66 |
+
+## 七之二、API 返回类型：允许宽松（规则）
+
+后端返回的 JSON 形状随版本扩容，逐个接口写 VO 成本高、收益低。所以约定：
+
+- **api 边界**统一用 `types/vo/common.ts` 里的 `ApiPayload`（= `Record<string, unknown>`）标返回类型；
+- 调用方需要具体形状时，用 `asVo<T>` / `asPage<T>` / `asArray<T>` 收窄；
+- 这条例外**只覆盖 api 边界**。领域 VO、组件 props、store 状态仍然禁止万能类型 ——
+  那是真正被到处读写、也最该有约束的地方。
+
+`VoRow` 之所以仍被 ratchet 计数（buyer 59 / manager 59），是因为它不止用在 api 边界，
+还被当成「行的通用类型」用在业务代码里；这类用法要按模块换成领域 VO。
 
 ## 八、还欠的（都不影响现在的正确性）
 

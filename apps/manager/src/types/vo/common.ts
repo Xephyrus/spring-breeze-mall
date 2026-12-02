@@ -76,3 +76,16 @@ export type PageRows<T = VoRow> = {
 };
 
 export type VoRow = { id?: string | number; [key: string]: unknown };
+
+/**
+ * API 返回值的宽松类型（**全仓唯一允许的宽松点**）。
+ *
+ * 后端返回的 JSON 形状由契约决定、且会随版本扩容，逐个接口写 VO 成本高、收益低。
+ * 所以 **api 边界**统一用它：
+ * - 允许按需读取任意字段（读出来是 `unknown`，不会静默变成 any）；
+ * - 需要具体形状时，调用方用 `asVo<T>` / `asPage<T>` / `asArray<T>` 收窄。
+ *
+ * 注意：它只用于 api 边界。业务类型（领域 VO、组件 props、store 状态）仍然禁止万能类型 ——
+ * 那是真正会被到处读写、也最该有约束的地方。
+ */
+export type ApiPayload = Record<string, unknown>;
