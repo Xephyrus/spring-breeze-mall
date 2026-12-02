@@ -159,6 +159,36 @@ export interface FileMergeInfo {
   hash?: string;
 }
 
+
+/** 合并转发里的文件信息 */
+export interface ForwardRecordFile {
+  /** 1 图片 / 2 音频 / 3 视频 / 4 其它文件 */
+  file_type?: number;
+  file_url?: string;
+  file_name?: string;
+  file_size?: number;
+}
+
+/** 合并转发里的代码块 */
+export interface ForwardRecordCode {
+  code?: string;
+  code_lang?: string;
+}
+
+/** 合并转发里的一条消息 */
+export interface ForwardRecord {
+  id?: Id;
+  avatar?: string;
+  nickname?: string;
+  nickname_remarks?: string;
+  created_at?: string;
+  /** 1 文本 / 2 文件 / 4 代码块 */
+  msg_type?: number;
+  content?: string;
+  file?: ForwardRecordFile;
+  code_block?: ForwardRecordCode;
+}
+
 /**
  * API 返回值的宽松类型（**全仓唯一允许的宽松点**）。
  *

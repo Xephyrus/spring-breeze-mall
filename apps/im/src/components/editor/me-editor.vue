@@ -115,7 +115,7 @@ import {
 defineOptions({ name: "MeEditor" });
 const props = defineProps({
   // 后端 li_im_talk.id；不使用接收方 ID 代替会话 ID，避免图片存入错误会话。
-  talkId: { type: String, default: "" },
+  talkId: { type: [String, Number], default: "" },
 });
 
 const emit = defineEmits(["keyboard-event", "send", "send-image"]);
@@ -272,7 +272,7 @@ async function sendImageFile(file: File) {
   try {
     const fileData = new FormData();
     fileData.append("file", file);
-    fileData.append("talkId", targetTalkId);
+    fileData.append("talkId", String(targetTalkId ?? ""));
     const res = await ServeSendTalkImage(fileData);
     if (res.code !== 200 || typeof res.result !== "string" || !/^https?:\/\//i.test(res.result)) {
       throw new Error(res.message || "图片上传失败，请重试");

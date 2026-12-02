@@ -41,21 +41,28 @@
 </template>
 <script setup lang="ts">
 import { reactive, ref, watch } from 'vue'
-import type { LooseValue } from '@/types/loose'
+import type { PropType } from 'vue'
+
+/** 面板头部需要的会话参数（由 TalkPanel 传入） */
+interface HeaderParams {
+  talk_type: number;
+  receiver_id: string | number;
+  params?: number;
+  nickname: string;
+  is_robot?: number | string;
+}
 
 const props = defineProps({
   data: {
-    type: Object,
-    default: () => {
-      return {
-        talk_type: 0,
-        receiver_id: 0,
-        params: 0,
-        nickname: '',
-        is_robot: 0,
-      }
+    type: Object as PropType<HeaderParams>,
+    default: (): HeaderParams => ({
+      talk_type: 0,
+      receiver_id: 0,
+      params: 0,
+      nickname: '',
+      is_robot: 0,
+    }),
     },
-  },
   online: {
     type: Boolean,
     default: false,
@@ -68,7 +75,7 @@ const props = defineProps({
 
 const emit = defineEmits(['event'])
 
-const params = reactive<Record<string, LooseValue>>({
+const params = reactive<HeaderParams>({
   talk_type: 0,
   receiver_id: 0,
   params: 0,
@@ -107,19 +114,19 @@ watch(
   }
 )
 
-function setOnlineStatus(value: LooseValue) {
+function setOnlineStatus(value: boolean) {
   isOnline.value = Boolean(value)
 }
 
-function setParamsData(object: LooseValue) {
+function setParamsData(object: HeaderParams) {
   Object.assign(params, object)
 }
 
-function setGroupNum(value: LooseValue) {
+function setGroupNum(value: number | string) {
   groupNum.value = Number(value) || 0
 }
 
-function triggerEvent(event_name: LooseValue) {
+function triggerEvent(event_name: 'history' | 'notice' | 'setting') {
   emit('event', event_name)
 }
 

@@ -27,8 +27,9 @@ const props = defineProps({
     type: Object,
     required: true,
   },
+  // 消息 id：后端既有数字也有字符串
   record_id: {
-    type: Number,
+    type: [Number, String],
     required: true,
     default: 0,
   },

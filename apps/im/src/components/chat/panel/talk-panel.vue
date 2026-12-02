@@ -224,19 +224,27 @@ import {
 
 defineOptions({ name: "TalkEditorPanel" });
 
+/** 对话参数（与 PanelHeader 的 HeaderParams 同形） */
+interface TalkPanelParams {
+  /** 消息来源（1：好友私信 2：群聊） */
+  talk_type: number;
+  /** 消息接收者 id（好友 id 或群聊 id） */
+  receiver_id: string | number;
+  nickname: string;
+  talkId?: string | number;
+  is_robot?: number | string;
+  clickFlag?: boolean;
+}
+
 const props = defineProps({
   // 对话相关参数
   params: {
-    type: Object,
-    default: function () {
-      return {
-        // 消息来源（1：好友私信 2:群聊）
-        talk_type: 0,
-        // 消息接收者ID（好友ID或者群聊ID）
-        receiver_id: 0,
-        nickname: "",
-      };
-    },
+    type: Object as PropType<TalkPanelParams>,
+    default: (): TalkPanelParams => ({
+      talk_type: 0,
+      receiver_id: 0,
+      nickname: "",
+    }),
   },
   goodsParams: {
     type: Object,
@@ -308,7 +316,7 @@ function orderText(record: TalkRecord): SharedOrderPayload {
 }
 
 import { asVo } from "@/types/vo";
-import type { ComponentPublicInstance } from "vue";
+import type { ComponentPublicInstance, PropType } from "vue";
 import type { TalkRecord } from "@/stores/types";
 import { asArray, asId, asObject } from "@/types/vo";
 

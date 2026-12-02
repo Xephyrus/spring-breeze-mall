@@ -14,7 +14,7 @@ export interface TalkRecord {
   isRead: boolean;
   /** 历史数据里既有数字枚举也有字符串枚举 */
   messageType: string | number;
-  talkId?: string;
+  talkId?: string | number;
   /** MESSAGE/PICTURE 为 string；GOODS/ORDER 等为对象 */
   text: unknown;
   float: string;

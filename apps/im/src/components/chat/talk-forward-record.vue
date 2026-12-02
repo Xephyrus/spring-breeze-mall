@@ -40,33 +40,33 @@
 
               <!-- 文件 - 图片消息 -->
               <image-message
-                v-else-if="record.msg_type == 2 && record.file.file_type == 1"
-                :src="record.file.file_url"
+                v-else-if="record.msg_type == 2 && record.file?.file_type == 1"
+                :src="record.file?.file_url"
               />
 
               <!-- 文件 - 音频消息 -->
               <audio-message
-                v-else-if="record.msg_type == 2 && record.file.file_type == 2"
-                :src="record.file.file_url"
+                v-else-if="record.msg_type == 2 && record.file?.file_type == 2"
+                :src="record.file?.file_url"
               />
 
               <!-- 文件 - 视频消息 -->
               <video-message
-                v-else-if="record.msg_type == 2 && record.file.file_type == 3"
+                v-else-if="record.msg_type == 2 && record.file?.file_type == 3"
               />
 
               <!-- 文件 - 其它格式文件 -->
               <file-message
-                v-else-if="record.msg_type == 2 && record.file.file_type == 4"
-                :file="record.file"
+                v-else-if="record.msg_type == 2 && record.file?.file_type == 4"
+                :file="record.file ?? {}"
                 :record_id="record.id"
               />
 
               <!-- 代码块消息 -->
               <code-message
                 v-else-if="record.msg_type == 4"
-                :code="record.code_block.code"
-                :lang="record.code_block.code_lang"
+                :code="record.code_block?.code"
+                :lang="record.code_block?.code_lang"
               />
 
               <div v-else class="other-message">未知消息类型</div>
@@ -78,14 +78,14 @@
   </div>
 </template>
 <script setup lang="ts">
-import type { LooseValue } from "@/types/loose";
+import { asArray, asVo, type ForwardRecord } from "@/types/vo";
 import { ref } from 'vue'
 import { ServeGetForwardRecords } from '@/api/chat'
 
 defineOptions({ name: 'TalkForwardRecord' })
 
 const record_id = ref(0)
-const records = ref<LooseValue[]>([])
+const records = ref<ForwardRecord[]>([])
 const loading = ref(false)
 const isShow = ref(false)
 
@@ -111,8 +111,8 @@ const loadRecords = () => {
   })
     .then(res => {
       if (res.code == 200) {
-        const payload = res.data as { rows?: LooseValue[] } | undefined
-        records.value = payload?.rows ?? []
+        const payload = res.data as { rows?: unknown } | undefined
+        records.value = asArray<ForwardRecord>(payload?.rows)
       }
     })
     .finally(() => {

@@ -1,9 +1,9 @@
 import { defineStore } from "pinia";
-import type { LooseValue } from "@/types/loose";
 import type { TalkRecord } from "./types";
 
 /** 推送/局部更新用的松散记录（历史调用常只传部分字段） */
-export type TalkRecordInput = Partial<TalkRecord> & Record<string, LooseValue>;
+/** 插入对话记录时的入参：TalkRecord 的宽松版本（字段可选） */
+export type TalkRecordInput = Partial<TalkRecord>;
 
 /** 切换会话时传入的参数 */
 export interface DialogueSwitchPayload {
