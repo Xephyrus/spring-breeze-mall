@@ -104,7 +104,7 @@ export function confirmReceipt(orderSn) {
  * @param {*} parentOrderSn
  * @param {*} skuId
  */
-export function getPinTuanShare(parentOrderSn,skuId) {
+export function getGroupBuyShare(parentOrderSn,skuId) {
   return http.request({
     url: `promotion/group-buy/share`,
     method: Method.GET,

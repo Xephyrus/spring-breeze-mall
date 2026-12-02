@@ -144,3 +144,17 @@ corepack pnpm ci:precheck
 - `scripts/check-naming.mjs`：本规范的执行者
 - `scripts/check-file-naming.mjs`：文件/目录命名与样式归置的执行者
 - `scripts/check-loose-value-budget.mjs`：类型严格度的执行者（同构的 ratchet 模式）
+## 八、术语表（中英对照）
+
+拼音命名已全量清除（后端 1046 处 + 前端 394 处），由 `scripts/check-pinyin-naming.mjs` 守住。
+新增涉及这些业务的功能时，按此表命名：
+
+| 中文 | 允许的英文（各层） | 禁止 |
+|---|---|---|
+| 拼团 | `groupBuy` / `GroupBuy` / `GROUP_BUY`；URL 与文件名 `group-buy`；表 `li_group_buy` | `pintuan` / `PinTuan` / `PINTUAN` |
+| 砍价 | `bargain` / `Bargain` / `BARGAIN`；URL 与文件名 `bargain`；表 `li_bargain_activity` | `kanjia` / `kanJia` / `KANJIA` |
+
+> 为什么用 `group buy` / `bargain`：它们是跨境电商（AliExpress、Pinduoduo 英文版）的既有术语，
+> 与项目里 `seckill` / `coupon` / `full-discount` 是同一套词汇。
+>
+> 匹配用**子串**而不是整词：`\bPINTUAN\b` 抓不到 `CART_PINTUAN_NOT_EXIST_ERROR`。

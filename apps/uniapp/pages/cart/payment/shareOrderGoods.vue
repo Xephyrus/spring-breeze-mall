@@ -91,7 +91,7 @@ import { ref, computed, watch, onMounted } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import { useStore } from '@/store'
 import { getGoods } from '@/api/goods'
-import { getPinTuanShare } from '@/api/order'
+import { getGroupBuyShare } from '@/api/order'
 import shares from '@/components/m-share/index.vue'
 import storage from '@/utils/storage'
 import popupGoods from '@/components/m-buy/goods.vue'
@@ -179,7 +179,7 @@ function closePopupBuy() {
 }
 
 async function init(sn: string, sku: string) {
-  const res = await getPinTuanShare(sn, sku)
+  const res = await getGroupBuyShare(sn, sku)
   if (res.data.success && res.data.result.promotionGoods) {
     flag.value = true
     data.value = res.data.result
