@@ -136,7 +136,7 @@ export function textReplaceEmoji (content?: string): string {
   if (!content) {
     return ""
   }
-  return content.replace(new RegExp(`(${regEmoji})`, 'gi'), ($0, $1) => {
+  return content.replace(new RegExp(`(${regEmoji})`, 'gi'), (_$0, $1) => {
     return emojis[$1];
   });
 }

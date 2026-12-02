@@ -43,7 +43,6 @@ const props = defineProps({
 const btnHide = ref<string | undefined>(undefined);
 const hide = ref(true);
 
-const talkItems = computed(() => talkStore.talkItems);
 const id = computed(() => userStore.id);
 const indexName = computed(() => dialogueStore.indexName);
 const toUser = computed(() => userStore.toUser);
@@ -55,13 +54,6 @@ onMounted(() => {
   btnHide.value = localStorage.getItem('btnHide') ?? undefined
 });
 
-function toGoods () {
-  alert("toGoods")
-}
-function toMessage () {
-  alert(JSON.stringify(toUser.value))
-  alert("toMessage")
-}
 // 回车键发送消息回调事件
 function submitSendMessage () {
   console.log("发送");

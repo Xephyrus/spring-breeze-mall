@@ -97,7 +97,6 @@
 import type {
   EmoticonMediaItem,
   EmoticonSelectedPayload,
-  EmoticonTab,
 } from "@/types/vo";
 import { computed, ref } from "vue";
 import MeEditorSystemEmoticon from "@/components/editor/me-editor-system-emoticon.vue";
@@ -116,42 +115,11 @@ const fileCustomEmoji = ref<HTMLInputElement | null>(null);
 const systemEmojiBox = ref(false);
 
 const showEmoticonId = ref<string | number>(-1);
-const showTitle = ref("QQ表情/符号表情");
-
-const page = ref(1);
-const pageSize = ref(13);
 
 const emojiItem = computed(() => emoticonStore.items);
 
-const showItems = computed(() => {
-  let start = (page.value - 1) * pageSize.value;
-  let end = start + pageSize.value;
-  return emojiItem.value.slice(start, end);
-});
-
-const pageTotal = computed(() => {
-  return emojiItem.value.length / pageSize.value;
-});
-
 // 原 created 钩子
 emoticonStore.LOAD_USER_EMOTICON();
-
-// 表情包导航翻页
-function turnPage(type: number) {
-  if (type == 1) {
-    if (page.value == 1) return false;
-    page.value--;
-  } else {
-    if (page.value >= pageTotal.value) return false;
-    page.value++;
-  }
-}
-
-// 点击表情包导航
-function triggerItem(item: EmoticonTab) {
-  showEmoticonId.value = item.emoticonId ?? -1;
-  showTitle.value = item.name ?? "QQ表情/符号表情";
-}
 
 // 选中表情
 function clickEmoticon(emoji: string) {

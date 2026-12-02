@@ -1,0 +1,145 @@
+# 代码风格：可读性优先
+
+> 命名规范见 [`naming-convention.md`](naming-convention.md)，目录规范见 [`project-layout.md`](project-layout.md)。
+> 本文管**排版与代码形态** —— 目标是让人扫一眼就能读懂，而不是把屏幕填满。
+
+---
+
+## 一、为什么单独定这份规范
+
+`apps/im` 里曾经出现过这些问题，都不是"能不能跑"的问题，而是**读起来费劲**：
+
+| 现象 | 实际例子 |
+|---|---|
+| 死代码长期堆积 | `talk-panel.vue` 里 `onCopy` 一个函数 **85 行**，从未被调用 |
+| 导入即不用 | `import { asVo }`、`import OtherLink`、`import { ContextMenuEntry }` |
+| 声明即不用 | `const userId = ref(0)`、`const page = ref(1)` |
+| 工具替换留下的字面量 `\n` | `clickTab: (id, data, index) =>\n clickTab(...)` 被拼成一行 |
+| 一行塞多件事 | 对象属性、语句、注释挤在一起，改一处要看半天 |
+
+这些问题的共同点：**不影响运行，但持续消耗每个读代码的人**。所以单独立规范、并让工具兜住能兜的部分。
+
+## 二、硬规则（可检查）
+
+### 1. 未使用的代码零容忍
+
+- **局部变量、参数、导入、类型**只要没用到，就删。
+- `apps/im` 已开启 `noUnusedLocals` / `noUnusedParameters`，`typecheck` 会直接失败。
+- 其它端尚未开启（历史包袱），但**新代码不要留**；迁移到该端时同步开启。
+
+```ts
+// ✗ 导入即不用
+import { asVo } from "@/types/vo";
+
+// ✗ 声明即不用
+const userId = ref(0);
+
+// ✓ 需要保留但确实不用（回调签名占位）
+emit(_event: string, data: unknown) {}
+```
+
+> 用 `_` 前缀表示"签名要求但我不使用"，TS 与 ESLint 都默认放行。
+
+### 2. 不要保留注释掉的代码
+
+要留就留能解释"为什么"的注释，不要留死代码——需要时从 git 历史找。
+
+```ts
+// ✗
+// const oldHandler = () => { ... };
+// editor.on("init", oldHandler);
+
+// ✓ 说明约束，而不是留尸体
+// TinyMCE 在容器进入 DOM 之前 init 会拿到空节点（表现为编辑区塌陷），所以放到 onMounted
+```
+
+### 3. 禁止字面量 `\n`
+
+自动化替换容易把换行写成字符 `\n`，看起来像一行、实际少了一个换行，读代码时非常刺眼。
+**出现即视为错误**，改回真正的换行。
+
+## 三、排版规则（评审时检查）
+
+### 1. 一个对象，一行一个属性
+
+```ts
+// ✗ 挤在一起
+const channels = { COUPON_CENTER: "coupon", SECKILL: "seckill", GROUP_BUY: "group" };
+
+// ✓ 多属性就换行
+const channels = {
+  COUPON_CENTER: "coupon",
+  SECKILL: "seckill",
+  GROUP_BUY: "group",
+};
+```
+
+> 例外：三元表达式里的 `{ a: 1 }` 这类**单属性**对象可以内联。
+
+### 2. 声明之间留空行，相关的聚在一起
+
+```ts
+// ✗
+const page = ref(1);
+const pageSize = ref(13);
+const emojiItem = computed(() => emoticonStore.items);
+const pageTotal = computed(() => emojiItem.value.length / pageSize.value);
+
+// ✓
+const page = ref(1);
+const pageSize = ref(13);
+
+const emojiItem = computed(() => emoticonStore.items);
+const pageTotal = computed(() => emojiItem.value.length / pageSize.value);
+```
+
+### 3. 一行只做一件事
+
+```ts
+// ✗
+if (!id) return; if (!name) return; const x = 1;
+
+// ✓
+if (!id) return;
+if (!name) return;
+```
+
+### 4. 函数超过 ~50 行或嵌套超过 3 层，就抽出去
+
+`onCopy` 那 85 行如果当初拆成「取消息」→「拼文案」→「写剪贴板」三步，就不会沉淀成一坨。
+判断标准很朴素：**能不能用一句话说清这个函数在干什么**。说不清就拆。
+
+### 5. 注释紧贴被注释的代码
+
+中间隔了空行或别的语句，读者就不知道注释在说谁。删除代码时**一并删除它的注释**。
+
+### 6. 模板里不要堆积长表达式
+
+```vue
+<!-- ✗ -->
+<span v-if="a && b || c && !d || e.f === 'x' && g.length">{{ h ? i : j }}</span>
+
+<!-- ✓ 抽成 computed，命名表达意图 -->
+<span v-if="shouldShowBadge">{{ badgeText }}</span>
+```
+
+## 四、自动化程度
+
+| 规则 | 是否已自动检查 |
+|---|---|
+| 未使用代码 | ✅ im 的 `typecheck`（`noUnusedLocals`/`noUnusedParameters`） |
+| 字面量 `\n` | 人工评审（可 grep `\\n` 复核） |
+| 一行一属性 / 空行 / 一行一事 | 人工评审 |
+| 函数长度 / 嵌套深度 | 人工评审 |
+
+> 为什么排版规则不做自动检查：项目里存量代码量大，加 ESLint 排版规则会一次产出上千条告警，
+> 要么被迫关闭、要么被迫大范围格式化（冲掉 git blame）。所以**存量靠评审、新代码按本规范写**，
+> 等某个端整体重构时再一次性格式化。
+
+## 五、给其它端的落地建议
+
+`apps/im` 已经完成清理并开启检查。其余端建议按同样顺序推进：
+
+1. 打开 `noUnusedLocals` / `noUnusedParameters`，看错误清单规模
+2. 逐文件清理（注意：`vue-tsc` 会正确识别模板里的使用，所以报出来的都是真死代码）
+3. 清理完成后把开关留在配置里，防止回潮

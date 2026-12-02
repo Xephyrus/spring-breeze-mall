@@ -113,7 +113,6 @@ const cropper = ref<CropperInstance | null>(null);
 const fileInput = ref<HTMLInputElement | null>(null)
 
 const cusPreviewsImg = ref('')
-const previews = ref<Record<string, string>>({})
 const option = reactive({
   img: '',
   size: 1,
@@ -135,10 +134,6 @@ const fixedNumber = ref([1, 1])
 
 function clickUpload() {
   fileInput.value?.click()
-}
-function clearCrop() {
-  if (!cusPreviewsImg.value) return false
-  cropper.value?.clearCrop()
 }
 function refreshCrop() {
   if (!cusPreviewsImg.value) return false

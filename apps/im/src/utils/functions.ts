@@ -171,7 +171,7 @@ export function parseTime(
     a: date.getDay(),
   };
 
-  return format.replace(/{([ymdhisa])+}/g, (result: string, key: string) => {
+  return format.replace(/{([ymdhisa])+}/g, (_result: string, key: string) => {
     const value = formatObj[key];
     // Note: getDay() returns 0 on Sunday
     if (key === "a") {

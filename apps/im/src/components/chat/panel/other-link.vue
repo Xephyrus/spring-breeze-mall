@@ -80,7 +80,6 @@ const goodsDetail = ref<ShareGoodsInfo>({});
 const footPrintList = ref<FootPrintRow[]>([]);
 const orderPrintList = ref<ChatOrderRow[]>([]);
 
-const talkItems = computed(() => talkStore.talkItems);
 const indexName = computed(() => dialogueStore.indexName);
 const isBuyerImMode = computed(() => isBuyerImModeFn(route));
 

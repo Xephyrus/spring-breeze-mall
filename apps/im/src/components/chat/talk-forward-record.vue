@@ -78,7 +78,7 @@
   </div>
 </template>
 <script setup lang="ts">
-import { asArray, asVo, type ForwardRecord } from "@/types/vo";
+import { asArray, type ForwardRecord } from "@/types/vo";
 import { ref } from 'vue'
 import { ServeGetForwardRecords } from '@/api/chat'
 

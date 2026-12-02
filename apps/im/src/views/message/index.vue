@@ -173,21 +173,16 @@ import MainLayout from "@/views/layout/main-layout.vue";
 import WelcomeModule from "@/components/layout/welcome-module.vue";
 import TalkPanel from "@/components/chat/panel/talk-panel.vue";
 import UserSearch from "@/components/user/user-search.vue";
-import OtherLink from "@/components/chat/panel/other-link.vue";
 import {
   ServeGetTalkList,
-  ServeDeleteTalkList,
   ServeTopTalkList,
-  ServeSetNotDisturb,
   ServeCreateTalkList,
 } from "@/api/chat";
-import { ServeDeleteContact, ServeEditContactRemark } from "@/api/contacts";
 import { beautifyTime } from "@/utils/functions";
 import { textReplaceEmoji } from "@/utils/emojis";
 import { formatTalkItem, findTalkIndex, getCacheIndexName } from "@/utils/talk";
 import { setToken } from "@/utils/auth";
 import { syncImTokenFromRoute } from "@/utils/im-mode";
-import { ElMessageBox, ElNotification } from "@/utils/message";
 import { useAppStore } from "@/stores/app";
 import { useUserStore } from "@/stores/user";
 import { useTalkStore } from "@/stores/talk";
@@ -211,12 +206,8 @@ const talkStore = useTalkStore();
 const notifyStore = useNotifyStore();
 const dialogueStore = useDialogueStore();
 
-const searchUsers = ref<{ open: () => void } | null>(null);
-
 const activeIndex = ref(9999999); //默认样式索引
 const subHeaderShadow = ref(false);
-const launchGroupShow = ref(false);
-
 // 对话面板的传递参数
 /** 对话面板参数（传给 TalkPanel） */
 interface DialogueParams {
@@ -243,19 +234,17 @@ const goodsParams = ref({
 // 查询关键词
 const input = ref("");
 
-// header 工具菜单
-const subMenu = ref(false);
-
 // 会话初始化 / 列表加载（原 main-mixin 改组合式函数）
 // loadStatus[0:加载中;1:加载完成] 由组合式函数持有，模板与下方 loadChatList 直接读写
 const {
   loadStatus,
   initialize: initializeChat,
   loadUserSetting: loadUserSettingWithHooks,
-  loadStoreChatList: loadStoreChatListWithHooks,
 } = useChatSession({
   createTalk: (id) => createTalk(id),
-  // 组合式函数传进来的 data 是 unknown（来自会话列表行），这里收成会话项\n  clickTab: (id, data, index) =>\n    clickTab(id, (data ?? null) as FormattedTalkItem | null, index),
+  // 组合式函数传进来的 data 是 unknown（来自会话列表行），这里收成会话项
+  clickTab: (id, data, index) =>
+    clickTab(id, (data ?? null) as FormattedTalkItem | null, index),
   getGoodsParams: () => goodsParams.value,
 });
 
@@ -275,12 +264,8 @@ const talkNum = computed(() => talkStore.talkNum);
 const userFace = computed(() => userStore.face);
 const name = computed(() => userStore.name);
 const talks = computed(() => talkStore.items);
-const id = computed(() => userStore.id);
 const indexName = computed(() => dialogueStore.indexName);
 const monitorFriendsStatus = computed(() => notifyStore.friendStatus);
-const myUnreadNum = computed(() => notifyStore.unreadNum);
-const toUser = computed(() => userStore.toUser);
-
 // 原模板中的 $store.state.defaultAvatar（根级 state）
 const defaultAvatar = computed(() => appStore.defaultAvatar);
 
@@ -326,11 +311,6 @@ async function createTalk(id: string | number) {
   await loadChatList();
 }
 
-// header 功能栏隐藏事件
-function closeSubMenu() {
-  subMenu.value = false;
-}
-
 // 清除当前对话
 function clearTalk() {
   params.value = {
@@ -345,17 +325,6 @@ function clearTalk() {
     receiverId: 0,
     isRobot: 0,
   });
-}
-
-// 工具栏事件
-function triggerSubMenu(type: number) {
-  closeSubMenu();
-
-  if (type == 1) {
-    launchGroupShow.value = true;
-  } else {
-    searchUsers.value?.open();
-  }
 }
 
 // 左侧会话列表滚动时，控制置顶栏阴影
@@ -438,13 +407,6 @@ function clickTab(
   });
 }
 
-// 修改当前对话
-function changeTalk(indexName: string) {
-  console.log("修改当前对话", indexName);
-  sessionStorage.setItem("send_message_index_name", indexName);
-  loadChatList();
-}
-
 // 关闭当前对话及刷新对话列表
 function closeTalk() {
   dialogueStore.UPDATE_DIALOGUE_MESSAGE({
@@ -454,84 +416,6 @@ function closeTalk() {
   });
 
   loadChatList();
-}
-
-// 对话列表的右键自定义菜单
-function talkItemsMenu(item: FormattedTalkItem, event: MouseEvent) {
-  let items = {
-    items: [
-      {
-        label: "好友信息",
-        icon: "el-icon-user",
-        disabled: item.talkType == 2 || item.isRobot == 1,
-        onClick: () => {
-          proxy.$user(item.receiverId);
-        },
-      },
-      {
-        label: "修改备注",
-        icon: "el-icon-edit-outline",
-        disabled: item.talkType == 2 || item.isRobot == 1,
-        onClick: () => {
-          editFriendRemarks(item);
-        },
-      },
-      {
-        label: !item.top ? "会话置顶" : "取消置顶",
-        icon: "el-icon-top",
-        onClick: () => {
-          topChatItem(item);
-        },
-      },
-      {
-        label: item.isDisturb == 0 ? "消息免打扰" : "开启消息提示",
-        icon:
-          item.isDisturb == 0
-            ? "el-icon-close-notification"
-            : "el-icon-bell",
-        disabled: item.isRobot == 1,
-        onClick: () => {
-          setNotDisturb(item);
-        },
-      },
-      {
-        label: "移除会话",
-        icon: "el-icon-remove-outline",
-        divided: true,
-        onClick: () => {
-          delChatItem(item);
-        },
-      },
-      {
-        label: item.talkType == 1 ? "删除好友" : "退出群聊",
-        icon: "el-icon-delete",
-        disabled: item.isRobot == 1,
-        onClick: () => {
-          let title = item.talkType == 1 ? "删除好友" : "退出群聊";
-          ElMessageBox.confirm(
-            `此操作将 <span style="color:red;font-size:16px;">${title}</span>, 是否继续?`,
-            "提示",
-            {
-              confirmButtonText: "确定",
-              cancelButtonText: "取消",
-              type: "warning",
-              center: true,
-              dangerouslyUseHTMLString: true,
-            }
-          ).then(() => {
-            if (item.talkType == 1) {
-              removeFriend(item);
-            }
-          });
-        },
-      },
-    ],
-    event: event,
-    zIndex: 3,
-  };
-
-  proxy.$contextmenu(items);
-  return false;
 }
 
 // 置顶栏右键菜单栏
@@ -566,99 +450,6 @@ function topChatItem(item: FormattedTalkItem) {
       });
     }
   });
-}
-
-// 设置消息免打扰
-function setNotDisturb(item: FormattedTalkItem) {
-  ServeSetNotDisturb({
-    talkType: item.talkType,
-    receiverId: item.receiverId,
-    isDisturb: item.isDisturb == 0 ? 1 : 0,
-  }).then(({ code }) => {
-    if (code == 200) {
-      talkStore.UPDATE_TALK_ITEM({
-        indexName: item.indexName,
-        isDisturb: item.isDisturb == 0 ? 1 : 0,
-      });
-    }
-  });
-}
-
-// 移除会话列表
-function delChatItem(item: FormattedTalkItem) {
-  ServeDeleteTalkList({
-    listId: item.id,
-  }).then(({ code }) => {
-    if (code == 200) {
-      clearTalk();
-      talkStore.REMOVE_TALK_ITEM(item.indexName);
-    }
-  });
-}
-
-// 解除好友关系
-function removeFriend(item: FormattedTalkItem) {
-  ServeDeleteContact({
-    friendId: item.receiverId,
-  }).then(({ code }) => {
-    if (code == 200) {
-      if (indexName.value == item.indexName) {
-        clearTalk();
-      }
-
-      talkStore.REMOVE_TALK_ITEM(item.indexName);
-    }
-  });
-}
-
-// 修改好友备注信息
-function editFriendRemarks(item: FormattedTalkItem) {
-  let title = `您正在设置【${item.name}】好友的备注信息`;
-
-  if (item.remarkName) {
-    title += `，当前备注为【${item.remarkName}】`;
-  }
-
-  ElMessageBox.prompt(title, "修改备注", {
-    confirmButtonText: "确定",
-    cancelButtonText: "取消",
-    customClass: "border-radius0",
-    inputPlaceholder: "请设置好友备注信息",
-    inputValue: item.remarkName ? item.remarkName : item.name,
-    inputValidator (val) {
-      return val == null || val == "" ? "好友备注不能为空" : true;
-    },
-  })
-    .then(({ value }) => {
-      if (value == item.remarkName) {
-        return false;
-      }
-
-      ServeEditContactRemark({
-        friendId: item.receiverId,
-        remarks: value,
-      }).then((res) => {
-        if (res.code == 200) {
-          talkStore.UPDATE_TALK_ITEM({
-            indexName: item.indexName,
-            remarkName: value,
-          });
-
-          ElNotification({
-            title: "成功",
-            message: "好友备注修改成功...",
-            type: "success",
-          });
-        } else {
-          ElNotification({
-            title: "消息",
-            message: "好友备注修改失败，请稍后再试...",
-            type: "warning",
-          });
-        }
-      });
-    })
-    .catch(() => { });
 }
 
 watch(talkItems, (val) => {
@@ -703,7 +494,7 @@ watch(monitorFriendsStatus, (value) => {
   });
 });
 
-onBeforeRouteUpdate((to, from, next) => {
+onBeforeRouteUpdate((to, _from, next) => {
   syncImTokenFromRoute(to, setToken);
   let indexName = getCacheIndexName();
   if (indexName) clickTab(indexName);

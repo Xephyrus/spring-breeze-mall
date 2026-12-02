@@ -226,9 +226,8 @@ import { computed, ref, reactive, onMounted  } from "vue";
 import { ServeGetContacts } from "@/api/contacts";
 import { ServeFindTalkRecords } from "@/api/chat";
 // 只保留实际使用的 imgZoom（原 import 里 formatSize/download 未被使用，删除时连带丢过这两个）
-import { imgZoom } from "@/utils/functions";
+
 import { ElNotification } from "@/utils/message";
-import { useUserStore } from "@/stores/user";
 
 defineOptions({ name: "TalkSearchRecord" });
 
@@ -247,11 +246,9 @@ const props = defineProps({
 
 const emit = defineEmits(["close"]);
 
-const userStore = useUserStore();
 
 const fullscreen = ref(false);
 
-const userId = ref(userStore.id);
 const title = ref("");
 
 // 侧边栏相关信息
@@ -315,17 +312,6 @@ const search = reactive<{
 const contactList = computed<SearchContact[]>(() =>
   contacts.show === "groups" ? contacts.groups : contacts.friends,
 );
-
-// 获取图片信息
-function getImgStyle(url: string) {
-  return imgZoom(url, 200);
-}
-
-// 获取会话记录消息名称
-function getForwardTitle(item: SearchRecord[]): string {
-  const names = [...new Set(item.map((row) => row.nickname ?? ""))].filter(Boolean);
-  return names.join("、") + "的会话记录";
-}
 
 // 获取好友列表
 function loadFriends() {

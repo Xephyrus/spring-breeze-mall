@@ -293,7 +293,7 @@ class WsSocket {
   }
 
   /** 推送消息 */
-  emit(event: string, data: unknown): void {
+  emit(_event: string, data: unknown): void {
     if (this.connect && this.connect.readyState === 1) {
       this.connect.send(JSON.stringify(data));
     } else {

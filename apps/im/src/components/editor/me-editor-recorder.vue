@@ -281,11 +281,6 @@ const destroyRecorder = (callBack?: () => void) => {
     }
   })
 }
-// 获取录音文件大小（单位：字节）
-const recorderSize = () => {
-  return recorder?.fileSize ?? 0
-}
-
 const playTimeouts = () => {
   playTimeout = setInterval(() => {
     const time = Math.trunc(recorder?.getPlayTime() ?? 0)

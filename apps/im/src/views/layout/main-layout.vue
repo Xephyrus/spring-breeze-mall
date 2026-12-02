@@ -45,11 +45,9 @@
 </template>
 <script setup lang="ts">
 import { computed, watch } from "vue";
-import { useAppStore } from "@/stores/app";
-import { useUserStore } from "@/stores/user";
+
 import { useNotifyStore } from "@/stores/notify";
 import { useSettingsStore } from "@/stores/settings";
-import { ServeFindFriendApplyNum } from "@/api/contacts";
 
 defineOptions({ name: "MainLayout" });
 
@@ -60,19 +58,10 @@ defineProps({
   },
 });
 
-const appStore = useAppStore();
-const userStore = useUserStore();
 const notifyStore = useNotifyStore();
 const settingsStore = useSettingsStore();
 
-// 不能命名为 face：会遮蔽 <face> 组件解析，头像 URL 会被当作标签名渲染
-const userFace = computed(() => userStore.face);
-const name = computed(() => userStore.name);
-const id = computed(() => userStore.id);
-const defaultAvatar = computed(() => appStore.defaultAvatar);
-const socketStatus = computed(() => appStore.socketStatus);
 const unreadNum = computed(() => notifyStore.unreadNum);
-const applyNum = computed(() => notifyStore.applyNum);
 const notifyCueTone = computed(() => settingsStore.notifyCueTone);
 const themeMode = computed(() => settingsStore.themeMode);
 const themeBagImg = computed(() => settingsStore.themeBagImg);
@@ -93,10 +82,6 @@ function play () {
     .catch(() => {
       console.error("消息提示音播放异常");
     });
-}
-
-function logout () {
-  userStore.ACT_USER_LOGOUT();
 }
 
 function setApplyNum () {

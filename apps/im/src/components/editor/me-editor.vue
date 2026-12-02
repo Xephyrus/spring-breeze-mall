@@ -129,8 +129,6 @@ const textarea = ref<HTMLTextAreaElement | null>(null);
 const fileManageRef = ref<{ clear: () => void; upload: (file: File) => void } | null>(null);
 
 const talkUser = computed(() => dialogueStore.indexName);
-const isGroupTalk = computed(() => dialogueStore.talkType == 2);
-
 // 当前编辑的内容
 const editorText = ref("");
 

@@ -73,11 +73,10 @@
 <script setup lang="ts">
 import type { ChatOrderRow, FootPrintRow } from "@/types/vo";
 import { computed, onMounted, ref } from "vue";
-import { useTalkStore } from "@/stores/talk";
+
 import { useUserStore } from "@/stores/user";
 import { useAppStore } from "@/stores/app";
 
-const talkStore = useTalkStore();
 const userStore = useUserStore();
 const appStore = useAppStore();
 
@@ -100,7 +99,6 @@ const noMoreList = ref({
 });
 const activeName = ref('goods');
 const btnHide = ref<string | undefined>(undefined);
-const hide = ref(true);
 type TagType = "primary" | "success" | "warning" | "info" | "danger" | undefined;
 const col = ref<Record<string, TagType>>({
   CANCELLED: 'danger',
@@ -113,7 +111,6 @@ const col = ref<Record<string, TagType>>({
   STAY_PICKED_UP: undefined,
 });
 
-const talkItems = computed(() => talkStore.talkItems);
 const id = computed(() => userStore.id);
 const toUser = computed(() => userStore.toUser);
 // 图片加载失败时的默认图（onerror 属性值）
@@ -128,9 +125,6 @@ function scrollBottom(e: Event) {
   if (scrollTop + clientHeight >= scrollHeight) {
     emit('loadMore')
   }
-}
-function loadMore () {
-
 }
 // 发送消息回调事件
 function submitSendGoodsMessage(item: FootPrintRow) {
@@ -155,7 +149,7 @@ function submitSendGoodsMessage(item: FootPrintRow) {
 }
 
 // 发送订单列表
-function submitSendOrderMessage(item: ChatOrderRow, index: number) {
+function submitSendOrderMessage(item: ChatOrderRow, _index: number) {
   const row = item;
 
   const context = {

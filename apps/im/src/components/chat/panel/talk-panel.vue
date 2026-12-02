@@ -205,21 +205,19 @@ import ImageMessage from "@/components/chat/message/image-message.vue";
 import PanelHeader from "./panel-header.vue";
 import PanelToolbar from "./panel-toolbar.vue";
 import SocketInstance from "@/im-server/socket-instance";
-import { SvgMentionDown } from "@/core/icons";
-import { formatTime, parseTime, copyTextToClipboard } from "@/utils/functions";
+
+import { formatTime, parseTime } from "@/utils/functions";
 import { useUserStore } from "@/stores/user";
 import { useAppStore } from "@/stores/app";
 import { useTalkStore } from "@/stores/talk";
 import { useNotifyStore } from "@/stores/notify";
 import { useSettingsStore } from "@/stores/settings";
 import { useDialogueStore } from "@/stores/dialogue";
-import { useEmoticonStore } from "@/stores/emoticon";
 
 import {
   ServeTalkRecords,
   ServeForwardRecords,
   ServeRemoveRecords,
-  ServeRevokeRecords,
 } from "@/api/chat";
 
 defineOptions({ name: "TalkEditorPanel" });
@@ -257,14 +255,6 @@ const props = defineProps({
     default: false,
   },
 });
-
-/** 右键菜单项（plugins/contextmenu 的入参形状） */
-interface ContextMenuEntry {
-  label: string;
-  icon: string;
-  customClass?: string;
-  onClick: () => void;
-}
 
 /** 分享商品消息的载荷 */
 interface SharedGoodsPayload {
@@ -331,7 +321,6 @@ const talkStore = useTalkStore();
 const notifyStore = useNotifyStore();
 const settingsStore = useSettingsStore();
 const dialogueStore = useDialogueStore();
-const emoticonStore = useEmoticonStore();
 
 // 记录加载相关参数
 const loadRecord = reactive({
@@ -369,10 +358,6 @@ const tipsBoard = ref(false);
 // 防止并发请求导致 loading 状态错乱
 let recordsRequestId = 0;
 
-// PanelHeader 组件实例（模板 ref="panelHeader"）
-const panelHeader = ref<{ setGroupNum: (n: number) => void } | null>(null);
-
-const talkItems = computed(() => talkStore.talkItems);
 const name = computed(() => userStore.name);
 // 不能命名为 face：会遮蔽 <face> 组件解析，头像 URL 会被当作标签名渲染
 const userFace = computed(() => userStore.face);
@@ -572,8 +557,6 @@ function onKeyboardEvent(text: string) {
   });
 }
 
-
-
 function resetRecordState() {
   loadRecord.minRecord = 0;
   loadRecord.pageNumber = 0;
@@ -765,45 +748,11 @@ function catFriendDetail(value: string | number) {
   proxy.$user(value);
 }
 
-// 撤回消息
-function revokeRecords(index: number, item: TalkRecord) {
-  ServeRevokeRecords({
-    recordId: item.id,
-  }).then((res) => {
-    if (res.code == 200) {
-      dialogueStore.UPDATE_DIALOGUE({ id: item.id, isRevoke: 1 });
-    }
-  });
-}
-
-// 删除消息
-function removeRecords(index: number, item: TalkRecord) {
-  let receiverId = item.receiverId;
-  if (item.talkType == 1 && item.userId != id.value) {
-    receiverId = item.userId;
-  }
-
-  ServeRemoveRecords({
-    talkType: item.talkType,
-    receiverId: receiverId,
-    recordId: String(item.id ?? ""),
-  }).then((res) => {
-    if (res.code == 200) {
-      dialogueStore.DELETE_DIALOGUE(index);
-    }
-  });
-}
-
 // 从列表中删除记录
 function delRecords(arr: (string | number)[]) {
   dialogueStore.BATCH_DELETE_DIALOGUE(arr);
   // 原代码 return this 供链式调用 closeMultiSelect
   return { closeMultiSelect };
-}
-
-// 开启多选模式
-function openMultiSelect() {
-  multiSelect.value.isOpen = true;
 }
 
 // 关闭多选模式
@@ -841,114 +790,6 @@ function verifyMultiSelectType(type: string | number) {
   return records.value.some((item) => {
     return verifyMultiSelect(item.id) && item.messageType == type;
   });
-}
-
-// 消息点击右键触发自定义菜单
-function onCopy(idx: number, item: TalkRecord, event: MouseEvent) {
-  const menus: ContextMenuEntry[] = [];
-  let content = "";
-  const copyEl = document.getElementById("copy_class_" + String(item.id ?? ""));
-  if (copyEl) {
-    content = copyEl.innerText;
-  }
-
-  if (content) {
-    menus.push({
-      label: "复制",
-      icon: "el-icon-document-copy",
-      customClass: "cus-contextmenu-item",
-      onClick: () => {
-        copyTextToClipboard(content);
-      },
-    });
-  }
-
-  if (item.userId == id.value) {
-    let time =
-      new Date().getTime() - Date.parse(item.createTime.replace(/-/g, "/"));
-    if (Math.floor(time / 1000 / 60) < 2) {
-      menus.push({
-        label: "撤回",
-        icon: "el-icon-s-flag",
-        customClass: "cus-contextmenu-item",
-        onClick: () => {
-          revokeRecords(idx, item);
-        },
-      });
-    }
-  }
-
-  menus.push({
-    label: "删除",
-    icon: "el-icon-delete",
-    customClass: "cus-contextmenu-item",
-    onClick: () => {
-      removeRecords(idx, item);
-    },
-  });
-
-  menus.push({
-    label: "引用",
-    icon: "el-icon-connection",
-    customClass: "cus-contextmenu-item",
-    onClick: () => { },
-  });
-
-  menus.push({
-    label: "多选",
-    icon: "el-icon-finished",
-    customClass: "cus-contextmenu-item",
-    onClick: () => {
-      openMultiSelect();
-    },
-  });
-
-  // 判断是否是图片消息
-  if (item.messageType == 2 && asObject(item.file).fileType == 1) {
-    menus.push({
-      label: "收藏",
-      icon: "el-icon-picture",
-      customClass: "cus-contextmenu-item",
-      onClick: () => {
-        emoticonStore.SAVE_USER_EMOTICON({
-          recordId: String(item.id ?? ""),
-        });
-      },
-    });
-  }
-
-  proxy.$contextmenu({
-    items: menus,
-    event,
-    customClass: "cus-contextmenu",
-    zIndex: 3,
-    minWidth: 120,
-  });
-
-  closeMultiSelect();
-  event.preventDefault();
-}
-
-function hideChatGroup() {
-  group.panel = false;
-}
-
-// 修改群聊免打扰状态
-function disturbChange(detail: { status: string }) {
-  talkStore.UPDATE_TALK_ITEM({
-    indexName: `2_${props.params.receiverId}`,
-    isDisturb: parseInt(detail.status),
-  });
-}
-
-// 退出群聊回调事件
-function quitGroupSuccess() {
-  emit("close-talk");
-}
-
-// 同步群信息
-function syncGroupInfo(groupInfo: { membersNum: number }) {
-  panelHeader.value?.setGroupNum(groupInfo.membersNum);
 }
 
 // 对话面板滚动事件
@@ -1150,7 +991,6 @@ function talkPanelScrollBottom() {
     color: black;
   }
 }
-
 
 // .base {
 //   margin-top: 5px;

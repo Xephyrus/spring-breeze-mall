@@ -27,7 +27,6 @@ defineOptions({ name: 'VisitCardMessage' });
 
 const emit = defineEmits(['openVisitCard']);
 
-const userId = ref(0);
 const friendId = ref(0);
 const avatar = ref(
   'http://im-serve0.gzydong.club/static/image/sys-head/2019012107542668696.jpg'
