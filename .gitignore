@@ -77,3 +77,7 @@ apps/uniapp/patches/.tmp-*.patch
 # TinyMCE 静态资源由 packages/shared/static/tinymce 同步生成（见 sync-tinymce.mjs）
 apps/manager/public/tinymce/
 apps/seller/public/tinymce/
+
+# Python 缓存（本仓库是 Node/Java 项目，这里只做防止误提交）
+__pycache__/
+*.pyc
