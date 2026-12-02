@@ -35,7 +35,7 @@ const BUDGETS = {
   "apps/seller/src": {
     "LooseValue/LooseArray": 0,
     "[key: string]: any": 0,
-    ": any": 12,
+    ": any": 0,
     "as any": 0,
   },
   "apps/buyer/src": {

@@ -10,12 +10,51 @@ import { STORAGE_KEYS } from "@/constants/storage-keys";
  * 做法同 manager：mock 掉 axios.create，拿到拦截器手动调用。
  */
 
+/** 拦截器里流转的请求配置（只描述测试用到的字段） */
+interface RequestConfig {
+  url?: string;
+  method?: string;
+  params?: Record<string, string | number>;
+  headers?: Record<string, string | number>;
+  /** 刷新请求的内部标记（libs/axios.ts 自己挂的） */
+  _isRefreshRequest?: boolean;
+}
+
+/** 拦截器里流转的响应对象 */
+interface ResponseLike {
+  data?: Record<string, unknown>;
+  status?: number;
+  config?: RequestConfig;
+}
+
+/** response 拦截器的失败回调收到的拒绝原因 */
+interface RejectionLike {
+  response?: { status?: number; data?: { code?: number; message?: string } };
+  config?: RequestConfig;
+  message?: string;
+  code?: string | number;
+}
+
+/** axios 实例（mock）：可调用，并带 interceptors / defaults */
+interface MockAxiosInstance {
+  (config: RequestConfig): Promise<unknown>;
+  interceptors: {
+    request: { use: (ok: RequestHandler, err: ErrorHandler) => void };
+    response: { use: (ok: ResponseHandler, err: ErrorHandler) => void };
+  };
+  defaults: Record<string, unknown>;
+}
+
+type RequestHandler = (config: RequestConfig) => RequestConfig;
+type ResponseHandler = (response: ResponseLike) => ResponseLike;
+type ErrorHandler = (error: RejectionLike) => never | Promise<never>;
+
 type Ctx = {
-  requestHandlers: Array<{ ok: (c: any) => any; err: (e: any) => any }>;
-  responseHandlers: Array<{ ok: (r: any) => any; err: (e: any) => any }>;
-  serviceCalls: any[];
-  refreshImpl: ((config: any) => Promise<any>) | null;
-  defaultBody: any;
+  requestHandlers: Array<{ ok: RequestHandler; err: ErrorHandler }>;
+  responseHandlers: Array<{ ok: ResponseHandler; err: ErrorHandler }>;
+  serviceCalls: RequestConfig[];
+  refreshImpl: ((config: RequestConfig) => Promise<unknown>) | null;
+  defaultBody: unknown;
 };
 
 const ctx: Ctx = {
@@ -28,19 +67,24 @@ const ctx: Ctx = {
 
 vi.mock("axios", () => {
   const create = vi.fn(() => {
-    const service: any = vi.fn(async (config: any) => {
+    const service = vi.fn(async (config: RequestConfig) => {
       ctx.serviceCalls.push(config);
       if (ctx.refreshImpl && String(config.url).includes("/passport/login/refresh/")) {
         return ctx.refreshImpl(config);
       }
       return ctx.defaultBody;
     });
-    service.interceptors = {
-      request: { use: (ok: any, err: any) => ctx.requestHandlers.push({ ok, err }) },
-      response: { use: (ok: any, err: any) => ctx.responseHandlers.push({ ok, err }) },
+    const instance = service as unknown as MockAxiosInstance;
+    instance.interceptors = {
+      request: {
+        use: (ok: RequestHandler, err: ErrorHandler) => ctx.requestHandlers.push({ ok, err }),
+      },
+      response: {
+        use: (ok: ResponseHandler, err: ErrorHandler) => ctx.responseHandlers.push({ ok, err }),
+      },
     };
-    service.defaults = {};
-    return service;
+    instance.defaults = {};
+    return instance;
   });
   return { default: { create }, AxiosError: class AxiosError extends Error {} };
 });
@@ -73,7 +117,7 @@ async function loadModule() {
   return { getStore, setStore };
 }
 
-function forbiddenError(config: any = {}) {
+function forbiddenError(config: Partial<RequestConfig> = {}) {
   return {
     response: { status: 403, data: { code: 20004, message: "令牌无效" } },
     config: { method: "get", url: "/a", headers: {}, ...config },
@@ -88,12 +132,12 @@ describe("seller 请求拦截器", () => {
     const { ok } = ctx.requestHandlers[0];
 
     const getConfig = ok.call(null, { method: "get", params: { page: 2 }, headers: {} });
-    expect(getConfig.params._t).toBeTypeOf("number");
-    expect(getConfig.params.page).toBe(2);
+    expect(getConfig.params?._t).toBeTypeOf("number");
+    expect(getConfig.params?.page).toBe(2);
 
     const postConfig = ok.call(null, { method: "post", headers: {} });
     expect(postConfig.params).toBeUndefined();
-    expect(postConfig.headers.uuid).toMatch(/^[0-9a-f-]{36}$/);
+    expect(postConfig.headers?.uuid).toMatch(/^[0-9a-f-]{36}$/);
   });
 
   it("请求配置错误时提示「请求超时」", async () => {
@@ -147,12 +191,12 @@ describe("seller 403 刷新 token", () => {
     const { getStore } = await loadModule();
     const { err } = ctx.responseHandlers[0];
 
-    const config: any = { method: "get", url: "/a", headers: {} };
+    const config: RequestConfig = { url: "/a", headers: {} };
     const result = await err({ response: { status: 403, data: { code: 20004 } }, config });
 
     expect(ctx.serviceCalls.some((c) => String(c.url).includes("/passport/login/refresh/"))).toBe(true);
     expect(getStore(STORAGE_KEYS.accessToken)).toBe("new-token");
-    expect(config.headers.accessToken).toBe("new-token");
+    expect(config.headers?.accessToken).toBe("new-token");
     expect(result).toEqual(ctx.defaultBody);
     expect(routerPush).not.toHaveBeenCalled();
   });
@@ -161,7 +205,7 @@ describe("seller 403 刷新 token", () => {
     await loadModule();
     const { err } = ctx.responseHandlers[0];
 
-    let release: (v: any) => void = () => {};
+    let release: (value: unknown) => void = () => {};
     ctx.refreshImpl = () =>
       new Promise((resolve) => {
         release = resolve;

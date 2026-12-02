@@ -138,7 +138,10 @@
             <div class="decorate-view">
               <div class="decorate-view-title">标题{{ Number(title_index) + 1 }}</div>
               <div>
-                <el-input v-model="title_item.title" />
+                <el-input
+                  :model-value="menuTitle(title_item)"
+                  @update:model-value="(v) => setMenuTitle(title_item, v)"
+                />
               </div>
             </div>
             <div class="decorate-view">
@@ -164,9 +167,9 @@
                     "
                     class="title-item wes-2"
                   >
-                    <el-tooltip placement="left" :content="bindGoods.title">
+                    <el-tooltip placement="left" :content="menuTitle(bindGoods)">
                       <div class="title-goodsName">
-                        {{ bindGoods.title }}
+                        {{ menuTitle(bindGoods) }}
                       </div>
                     </el-tooltip>
                     <div class="title-btn">
@@ -328,7 +331,11 @@
           >
             <div class="decorate-view-title">菜单标题</div>
             <div>
-              <el-input v-model="item.title" style="width: 200px" />
+              <el-input
+                :model-value="menuTitle(item)"
+                style="width: 200px"
+                @update:model-value="(v) => setMenuTitle(item, v)"
+              />
             </div>
           </div>
           <div
@@ -378,7 +385,7 @@
             <div class="decorate-view-title">公告内容</div>
             <div>
               <div
-                v-for="(t, tindex) in item.title"
+                v-for="(t, tindex) in noticeLines(item)"
                 :key="tindex"
                 class="decorate-notice"
               >
@@ -588,6 +595,12 @@ interface BoundCategory {
   categoryIdWay?: string | number;
 }
 
+/** 一条公告 */
+interface DecorateNoticeLine {
+  context: string;
+  url?: DecorateLink | "";
+}
+
 /**
  * 装修列表项：字段由用户在画布上自由组合，这里只声明模板实际读取的那些，
  * 其余保留索引签名。所有字段都是可选的，取值处按需兜底。
@@ -595,8 +608,12 @@ interface BoundCategory {
 interface DecorateItem {
   img?: string;
   url?: DecorateLink;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- 标题在画布上既可能是字符串（单标题）也可能是标题数组（多标题/公告），模板直接 v-model 绑定
-  title?: any;
+  /**
+   * 标题有两种形态，模板按 `res.type` 分支使用：
+   * - 菜单 / 标题组件：字符串，直接 `v-model` 绑定
+   * - 公告组件：公告行数组（每行含 context 与可选链接）
+   */
+  title?: string | DecorateNoticeLine[];
   desc?: string;
   type?: string;
   model?: string;
@@ -895,8 +912,8 @@ function changeZone(zoneInfo: unknown[]): void {
 function addDecorate(type: string, data: DecorateItem): void {
   if (type === "notice") {
     if (data.options?.list?.[0]?.direction === "vertical") {
-      props.res.options.list[0].title.push({
-        content: "",
+      noticeLines(props.res.options.list[0]).push({
+        context: "",
       });
     } else {
       Message.error("仅纵向支持多添加");
@@ -943,9 +960,23 @@ function handleClickFile(item: DecorateItem, _index?: number, field = "img"): vo
     oss.changeFileType?.();
   });
 }
+/** 菜单 / 标题组件的标题（公告组件里 title 是数组，这里返回空串） */
+function menuTitle(item: DecorateItem | null | undefined): string {
+  return typeof item?.title === "string" ? item.title : "";
+}
+
+function setMenuTitle(item: DecorateItem, value: string | number): void {
+  item.title = String(value);
+}
+
+/** 公告行（仅公告组件才有；其它组件的 title 是字符串） */
+function noticeLines(item: DecorateItem | null | undefined): DecorateNoticeLine[] {
+  return item && Array.isArray(item.title) ? item.title : [];
+}
+
 function removeNotice(index: string | number): void {
   nextTick(() => {
-    (props.res.options.list[0].title as unknown[]).splice(Number(index), 1);
+    noticeLines(props.res.options.list[0]).splice(Number(index), 1);
   });
 }
 // 关闭
