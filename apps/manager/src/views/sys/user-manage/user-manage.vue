@@ -198,7 +198,6 @@ const loading = ref(true);
 const selectCount = ref(0);
 const selectList = ref<UserRow[]>([]);
 // 未在 data 声明、原直接挂在 this 上的字段
-let _exportData: UserRow[] = [];
 const searchForm = reactive({
   username: "",
   departmentId: "",
@@ -468,7 +467,6 @@ function remove(v: UserRow) {
 }
 
 function showSelect(e: UserRow[]) {
-  _exportData = e;
   selectList.value = e;
   selectCount.value = e.length;
 }

@@ -135,7 +135,6 @@ const zoneForm = reactive<ZoneLink>({
 });
 
 // 未在原 data 中声明、直接挂载在 this 上的遗留字段（仅赋值，未被读取）
-let _selectedNav: HotzoneSetting | undefined;
 
 /** 链接选择弹窗：只需要它能按模式打开 */
 const liliDialogRef = ref<{ open: (mode: string) => void } | null>(null);
@@ -184,8 +183,7 @@ function callbackSelected(item: { url?: string }) {
 }
 
 // 调起选择链接弹窗
-function handleSelectLink(item?: HotzoneSetting, _index?: number) {
-  if (item) _selectedNav = item;
+function handleSelectLink(_item?: HotzoneSetting, _index?: number) {
   liliDialogRef.value?.open("link");
 }
 // 已选链接

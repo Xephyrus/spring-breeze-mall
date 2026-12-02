@@ -140,7 +140,7 @@ onMounted(() => {
   init();
 });
 
-onBeforeRouteLeave((to, from) => {
+onBeforeRouteLeave((_to, from) => {
   from.meta.keepAlive = false;
 });
 

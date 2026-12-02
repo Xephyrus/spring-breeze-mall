@@ -154,16 +154,6 @@ function binl2hex(binarray: number[]): string {
 /*
  * Convert an array of little-endian words to a base64 encoded string.
  */
-function _binl2b64(binarray: number[]): string {
-  const tab = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
-  let str = ""
-  for (let i = 0; i < binarray.length * 32; i += 6) {
-    str += tab.charAt(((binarray[i >> 5] << (i % 32)) & 0x3F) |
-      ((binarray[i >> 5 + 1] >> (32 - i % 32)) & 0x3F))
-  }
-  return str
-}
-
 /*
  * Convert an 8-bit character string to a sequence of 16-word blocks, stored
  * as an array, and append appropriate padding for MD4/5 calculation.
@@ -184,17 +174,6 @@ function str2binl(str: string): number[] {
  * Convert a wide-character string to a sequence of 16-word blocks, stored as
  * an array, and append appropriate padding for MD4/5 calculation.
  */
-function _strw2binl(str: string): number[] {
-  const nblk = ((str.length + 4) >> 5) + 1 // number of 16-word blocks
-  const blks = new Array<number>(nblk * 16).fill(0)
-  let i
-  for (i = 0; i < str.length; i++)
-    blks[i >> 1] |= str.charCodeAt(i) << ((i % 2) * 16)
-  blks[i >> 1] |= 0x80 << ((i % 2) * 16)
-  blks[nblk * 16 - 2] = str.length * 16
-  return blks
-}
-
 /*
  * External interface
  */

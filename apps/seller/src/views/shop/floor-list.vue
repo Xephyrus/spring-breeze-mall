@@ -164,13 +164,13 @@ function newTemplate(): void {
       data.pageType = searchForm.pageType;
       data.pageClientType = "PC";
       if (data.id) {
-        API_floor.updateHome(String(data.id), data).then((res) => {
+        API_floor.updateHome(String(data.id), data).then(() => {
           Message.success("编辑模板成功");
           showModal.value = false;
           getTemplateList();
         });
       } else {
-        API_floor.setHomeSetup(data).then((res) => {
+        API_floor.setHomeSetup(data).then(() => {
           Message.success("新建模板成功");
           showModal.value = false;
           getTemplateList();

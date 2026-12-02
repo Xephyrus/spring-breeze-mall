@@ -404,7 +404,6 @@ let dp: import("dplayer").default | null = null;
 import { normalizeMediaUrl } from "@/utils/media-url";
 import {
   computed,
-  getCurrentInstance,
   onMounted,
   reactive,
   ref,
@@ -520,8 +519,6 @@ const allowImage = computed(() => {
   return true;
 });
 
-const instance = getCurrentInstance();
-const _proxy = instance?.proxy ?? null;
 
 // 目录分组
 const groupFormValidate = ref({

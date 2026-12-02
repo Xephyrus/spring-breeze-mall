@@ -52,8 +52,6 @@ const hasInit = ref(false); // 标记编辑器是否已初始化
 const tinymceId =
   "tinymce-" + +new Date() + ((Math.random() * 1000).toFixed(0) + ""); // 生成唯一的编辑器 ID
 const fullscreen = ref(false); // 标记编辑器是否处于全屏模式
-const _content = ref(""); // 编辑器内容
-
 const editorContent = computed(() => {
   return props.modelValue ?? props.value ?? "";
 });

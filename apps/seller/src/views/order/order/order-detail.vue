@@ -1487,7 +1487,7 @@ const canOrderTake = computed(() => {
 
 watch(
   () => route.query,
-  (to, from) => {
+  (to, _from) => {
     router.go(0);
   }
 );
@@ -1499,7 +1499,7 @@ onMounted(() => {
   getOrderPackages();
 });
 
-onBeforeRouteLeave((to, from, next) => {
+onBeforeRouteLeave((to, _from, next) => {
   if (to.name === "order-list" || to.name === "virtualOrderList") {
     to.meta.keepAlive = true;
   }

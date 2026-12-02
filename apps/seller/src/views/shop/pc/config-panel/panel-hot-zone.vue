@@ -296,7 +296,7 @@ function handleSelectImage() {
 // 2. 选择热区跳转链接
 function handleSelectLink(zone: HotzoneRow): void {
   if (openLinkPicker) {
-    openLinkPicker(({ url, title, raw }) => {
+    openLinkPicker(({ url, title }) => {
       if (url) zone.url = url;
       if (!zone.title && title) {
         zone.title = title;

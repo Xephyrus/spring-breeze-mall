@@ -253,7 +253,7 @@ function changeItem(info: Record<string, unknown>, isAdd?: boolean): void {
   isAdd && emit("add", zones.value[index]);
 }
 
-function hasChange(from: string): void {
+function hasChange(_from: string): void {
   emit("change", zones.value);
 }
 

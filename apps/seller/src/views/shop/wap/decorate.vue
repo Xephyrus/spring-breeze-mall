@@ -701,7 +701,7 @@ const ossManageRef = ref<OssManageInstance | null>(null);
 
 watch(
   () => props.res,
-  (val) => {},
+  () => {},
   { deep: true }
 );
 

@@ -461,29 +461,6 @@ const orderChart = ref<Chart | null>(null);
 
 const overViewList = ref<Record<string, unknown>>({});
 
-// 时间
-const _dateList = ref([
-  {
-    title: "今天",
-    selected: false,
-    value: "TODAY",
-  },
-  {
-    title: "昨天",
-    selected: false,
-    value: "YESTERDAY",
-  },
-  {
-    title: "过去7天",
-    selected: true,
-    value: "LAST_SEVEN",
-  },
-  {
-    title: "过去30天",
-    selected: false,
-    value: "LAST_THIRTY",
-  },
-]);
 // 订单传参
 const orderParams = ref<StatsQuery>({
   searchType: "LAST_SEVEN",
@@ -492,12 +469,6 @@ const orderParams = ref<StatsQuery>({
   memberId: "",
 });
 const overViewParams = ref<StatsQuery>({
-  month: "",
-  searchType: "LAST_SEVEN",
-  storeId: "",
-  year: "",
-});
-const _defaultParams = ref<StatsQuery>({
   month: "",
   searchType: "LAST_SEVEN",
   storeId: "",

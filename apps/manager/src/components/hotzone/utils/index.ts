@@ -234,7 +234,7 @@ _.dealTL = (itemInfo: ZoneInfo, moveX: number, moveY: number, minLimit: number =
   return styleInfo;
 };
 
-_.dealTC = (itemInfo: ZoneInfo, moveX: number, moveY: number, minLimit: number = _.MIN_LIMIT) => {
+_.dealTC = (itemInfo: ZoneInfo, _moveX: number, moveY: number, minLimit: number = _.MIN_LIMIT) => {
   let styleInfo: ZoneStyle = {};
   const height = itemInfo.height - moveY;
 
@@ -269,7 +269,7 @@ _.dealTR = (itemInfo: ZoneInfo, moveX: number, moveY: number, minLimit: number =
   return styleInfo;
 };
 
-_.dealCL = (itemInfo: ZoneInfo, moveX: number, moveY: number, minLimit: number = _.MIN_LIMIT) => {
+_.dealCL = (itemInfo: ZoneInfo, moveX: number, _moveY: number, minLimit: number = _.MIN_LIMIT) => {
   const styleInfo: ZoneStyle = {};
   const width = itemInfo.width - moveX;
 
@@ -283,7 +283,7 @@ _.dealCL = (itemInfo: ZoneInfo, moveX: number, moveY: number, minLimit: number =
   return styleInfo;
 };
 
-_.dealCR = (itemInfo: ZoneInfo, moveX: number, moveY: number, minLimit: number = _.MIN_LIMIT) => {
+_.dealCR = (itemInfo: ZoneInfo, moveX: number, _moveY: number, minLimit: number = _.MIN_LIMIT) => {
   const styleInfo: ZoneStyle = {};
   const width = itemInfo.width + moveX;
 
@@ -317,7 +317,7 @@ _.dealBL = (itemInfo: ZoneInfo, moveX: number, moveY: number, minLimit: number =
   return styleInfo;
 };
 
-_.dealBC = (itemInfo: ZoneInfo, moveX: number, moveY: number, minLimit: number = _.MIN_LIMIT) => {
+_.dealBC = (itemInfo: ZoneInfo, _moveX: number, moveY: number, minLimit: number = _.MIN_LIMIT) => {
   const styleInfo: ZoneStyle = {};
   const height = itemInfo.height + moveY;
 

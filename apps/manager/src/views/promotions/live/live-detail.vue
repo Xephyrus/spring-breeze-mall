@@ -130,7 +130,6 @@ import { useRoute } from "vue-router";
 import type { FormInstance, FormRules } from "element-plus";
 import { getLiveInfo } from "@/api/promotion";
 import { unixToDate } from "@/utils/filters";
-import { getStore } from "@spring-breeze/shared";
 
 type LiveFormModel = {
   name: string;
@@ -195,17 +194,11 @@ function handleChangeTime(_val: string[] | null) {
 function createLives() {
   // no-op
 }
-// 历史遗留：_accessToken、_liveStatus 未在 data 声明，原代码直接挂到 this 上且从未读取
-let _accessToken: { _accessToken: unknown } | undefined;
-let _liveStatus: string | number | undefined;
 
 onMounted(() => {
   if (route.query.id) {
     getLiveDetail();
   }
-  _accessToken = {
-    _accessToken: getStore("_accessToken"),
-  };
 });
 
 function handleView(src: string) {
@@ -228,7 +221,6 @@ async function getLiveDetail() {
       unixToDate(data.startTime, "yyyy-MM-dd hh:mm"),
       unixToDate(data.endTime, "yyyy-MM-dd hh:mm"),
     ];
-    _liveStatus = data.status;
   }
 }
 </script>

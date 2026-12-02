@@ -106,8 +106,6 @@ import { downloadBlob } from "@/utils/download-blob";
 import { customRouterPush } from "@/utils/filters";
 import { ElMessage } from "element-plus";
 import type { FormInstance, TableInstance, TabPaneName } from "element-plus";
-import { Modal } from "@/utils/message";
-import { deleteRequest } from "@/libs/axios";
 
 defineOptions({ name: "bill" });
 
@@ -236,23 +234,6 @@ function handleBatchDownload() {
     downloadBlob(res as unknown as Blob, "结算单批量下载.zip");
   });
 }
-
-function _remove(v: BillRow) {
-  Modal.confirm({
-    title: "确认删除",
-    content: "您确认要删除 " + v.name + " ?",
-    onOk: () => {
-      deleteRequest("/bill/delByIds/" + v.id).then((res) => {
-        Modal.remove();
-        if (res.success) {
-          ElMessage.success("操作成功");
-          getDataList();
-        }
-      });
-    },
-  });
-}
-
 
 onMounted(() => {
   init();

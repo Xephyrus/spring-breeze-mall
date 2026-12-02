@@ -224,7 +224,7 @@ function handleSelectImage(card: PanelRow): void {
 // 2. 选择跳转链接
 function handleSelectLink(card: PanelRow): void {
   if (openLinkPicker) {
-    openLinkPicker(({ url, title, raw }) => {
+    openLinkPicker(({ url, title }) => {
       if (url) card.url = url;
       if (!card.title && title) {
         card.title = title;

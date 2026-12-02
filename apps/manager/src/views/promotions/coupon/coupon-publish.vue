@@ -409,7 +409,7 @@ const skuSelectRef = ref<{
   goodsData?: CouponGoodsItem[];
 } | null>(null);
 
-const checkPrice = (rule: unknown, value: unknown, callback: (error?: Error) => void) => {
+const checkPrice = (_rule: unknown, value: unknown, callback: (error?: Error) => void) => {
   if (!value && value !== 0) {
     return callback(new Error("面额不能为空"));
   } else if (!/^(?:0|[1-9]\d*)(?:\.\d{1,2})?$/.test(String(value ?? ""))) {
@@ -422,7 +422,7 @@ const checkPrice = (rule: unknown, value: unknown, callback: (error?: Error) => 
     callback();
   }
 };
-const checkWeight = (rule: unknown, value: unknown, callback: (error?: Error) => void) => {
+const checkWeight = (_rule: unknown, value: unknown, callback: (error?: Error) => void) => {
   if (!value && typeof value !== "number") {
     callback(new Error("消费门槛不能为空"));
   } else if (!/^(?:0|[1-9]\d*)(?:\.\d{1,2})?$/.test(String(value ?? ""))) {

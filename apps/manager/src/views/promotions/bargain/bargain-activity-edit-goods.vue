@@ -362,7 +362,7 @@ function promotionStatusTagType(status: string | undefined): TagType {
   return map[String(status ?? "")] ?? "info";
 }
 
-const checkSettlementPrice = (rule: unknown, value: unknown, callback: (error?: Error) => void) => {
+const checkSettlementPrice = (_rule: unknown, value: unknown, callback: (error?: Error) => void) => {
   if (!value && value !== 0) {
     return callback(new Error("结算金额不能为空"));
   }
@@ -375,7 +375,7 @@ const checkSettlementPrice = (rule: unknown, value: unknown, callback: (error?: 
   }
 };
 
-const checkLowestPrice = (rule: unknown, value: unknown, callback: (error?: Error) => void) => {
+const checkLowestPrice = (_rule: unknown, value: unknown, callback: (error?: Error) => void) => {
   if (!value && value !== 0) {
     return callback(new Error("最低可砍金额不能为空"));
   }
@@ -388,7 +388,7 @@ const checkLowestPrice = (rule: unknown, value: unknown, callback: (error?: Erro
   }
 };
 
-const checkHighestPrice = (rule: unknown, value: unknown, callback: (error?: Error) => void) => {
+const checkHighestPrice = (_rule: unknown, value: unknown, callback: (error?: Error) => void) => {
   if (!value && value !== 0) {
     return callback(new Error("最高可砍金额不能为空"));
   }

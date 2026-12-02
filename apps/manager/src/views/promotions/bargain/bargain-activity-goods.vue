@@ -197,8 +197,6 @@ const searchForm = reactive<BargainSearchForm>({
 });
 const data = ref<BargainGoodsRow[]>([]);
 const total = ref(0);
-const _selectCoupon = ref<unknown[]>([]);
-
 watch(
   () => route.fullPath,
   (to: string) => {

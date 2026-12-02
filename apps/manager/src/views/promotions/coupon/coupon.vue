@@ -196,7 +196,6 @@ import { useRoute, useRouter } from "vue-router";
 import {
   getPlatformCouponList,
   updatePlatformCouponStatus,
-  deletePlatformCoupon,
 } from "@/api/promotion";
 import {
   formatPromotionCouponValidityHtml,
@@ -505,26 +504,6 @@ function close(v: unknown) {
           Modal.remove();
           if (res.success) {
             ElMessage.success("优惠券已关闭");
-            getDataList();
-          }
-        })
-        .catch(() => {
-          Modal.remove();
-        });
-    },
-  });
-}
-function _remove(v: unknown) {
-  const row = asRow(v);
-  Modal.confirm({
-    title: "确认删除",
-    content: "确认要删除此优惠券么?",
-    onOk: () => {
-      deletePlatformCoupon(row.id!)
-        .then((res) => {
-          Modal.remove();
-          if (res.success) {
-            ElMessage.success("优惠券已删除");
             getDataList();
           }
         })

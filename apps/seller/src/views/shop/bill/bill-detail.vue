@@ -453,7 +453,7 @@ watch(
   }
 );
 
-onBeforeRouteLeave((to, from, next) => {
+onBeforeRouteLeave((to, _from, next) => {
   if (to.name === "account-statement-bill" || to.name === "store-bill") {
     to.meta.keepAlive = true;
   }

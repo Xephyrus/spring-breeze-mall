@@ -182,10 +182,6 @@ const goods = ref<ConfigWithId & {
   selfOperatedGoodsCheck: "OPEN",
 });
 // 历史遗留：_wechat/_qq/_weibo/_alipay 未在 data 中声明，直接挂 this，且模板中无对应表单项
-let _wechat: unknown;
-let _qq: unknown;
-let _weibo: unknown;
-let _alipay: unknown;
 const baseValidate = {
   siteName: [{ required: true, message: "不能为空", trigger: "blur" }],
   icp: [{ required: true, message: "不能为空", trigger: "blur" }],
@@ -284,9 +280,6 @@ const pointForm = ref<FormInstance | null>(null);
 const orderForm = ref<FormInstance | null>(null);
 const goodsForm = ref<FormInstance | null>(null);
 // 历史遗留：以下表单 ref 在模板中不存在，对应 save 方法也从未被模板调用
-const _wechatForm = ref<FormInstance | null>(null);
-const _qqForm = ref<FormInstance | null>(null);
-const _alipayForm = ref<FormInstance | null>(null);
 
 function init() {
   initBase();
@@ -350,9 +343,6 @@ function initWeibo() {
   getParams("_weibo").then((res) => {
     if (res.success) {
       loading.value = false;
-      if (res.result) {
-        _weibo = res.result;
-      }
     }
   });
 }
@@ -361,9 +351,6 @@ function initWechat() {
   getParams("_wechat").then((res) => {
     if (res.success) {
       loading.value = false;
-      if (res.result) {
-        _wechat = res.result;
-      }
     }
   });
 }
@@ -372,9 +359,6 @@ function initQQ() {
   getParams("_qq").then((res) => {
     if (res.success) {
       loading.value = false;
-      if (res.result) {
-        _qq = res.result;
-      }
     }
   });
 }
@@ -383,9 +367,6 @@ function initAlipay() {
   getParams("_alipay").then((res) => {
     if (res.success) {
       loading.value = false;
-      if (res.result) {
-        _alipay = res.result;
-      }
     }
   });
 }

@@ -693,9 +693,6 @@ const infoResult = ref<Record<string, unknown>>({}); // 店铺详情
 const picIndex = ref(-1);
 const currentAddress = ref(""); //当前选中的地址
 
-// 历史遗留：_regionClick 中未在 data 声明、直接挂到 this 上的字段
-let _showRegion = false;
-let _regionId = "";
 
 /** 省市区选择器回传的一个节点 */
 type RegionNode = {
@@ -744,11 +741,6 @@ function selectMember() {
   memberModalFlag.value = true;
 }
 
-//修改地址
-function _regionClick() {
-  _showRegion = true;
-  _regionId = "";
-}
 //删除所选择的结算日
 function removesettlementCycle(name: string) {
   settlementCycle.value = settlementCycle.value.filter((i) => i !== name);

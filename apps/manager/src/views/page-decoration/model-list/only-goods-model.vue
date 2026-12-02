@@ -125,7 +125,7 @@ function cloneList(list: unknown) {
 }
 
 // 删除商品
-function delGoods(val: unknown, i: number) {
+function delGoods(_val: unknown, i: number) {
   draftList.value.splice(i, 1);
 }
 

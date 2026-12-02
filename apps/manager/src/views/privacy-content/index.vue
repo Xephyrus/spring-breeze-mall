@@ -108,7 +108,6 @@ defineProps({
 const loading = ref(false);
 const modalVisible = ref(false);
 const treeDataDefault = ref<TreeNode[]>([]);
-const _list = ref<TreeNode[]>([]);
 const treeData = ref<TreeNode[]>([]);
 const submitLoading = ref(false);
 const modalTitle = ref("");
@@ -132,7 +131,6 @@ const data = ref<PrivacyRow[]>([
   { name: "隐私策略", type: "PRIVACY_POLICY" },
 ]);
 
-let _modalType = 0;
 
 const formRef = ref<FormInstance | null>(null);
 const editorRef = ref<{ clear: () => void } | null>(null);
@@ -176,7 +174,6 @@ function getTree(tree: TreeNode[] = []): TreeNode[] {
 
 function edit(row: unknown) {
   const privacy = row as PrivacyRow;
-  _modalType = 1;
   modalTitle.value = "编辑协议";
   form.article = {
     openStatus: false,

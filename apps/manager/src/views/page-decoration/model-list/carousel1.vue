@@ -136,7 +136,7 @@ function handleSelectModel() {
   showModal.value = true;
 }
 // 自动切换时改变背景色
-function autoChange(oVal: unknown, val: unknown) {
+function autoChange(_oVal: unknown, val: unknown) {
   bgColor.value = props.data.options.list[Number(val)]?.bgColor ?? "";
 }
 // 添加轮播图片和链接
