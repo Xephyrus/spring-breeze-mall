@@ -73,7 +73,7 @@ const BUDGETS = {
     "as any": 0,
   },
   "apps/im/src": {
-    "LooseValue/LooseArray": 176,
+    "LooseValue/LooseArray": 143,
     LooseRecord: 0,
     VoRow: 0,
     asDict: 0,

@@ -189,7 +189,6 @@
   </div>
 </template>
 <script setup lang="ts">
-import type { LooseValue } from "@/types/loose";
 import {
   computed,
   getCurrentInstance,
@@ -251,6 +250,14 @@ const props = defineProps({
   },
 });
 
+/** 右键菜单项（plugins/contextmenu 的入参形状） */
+interface ContextMenuEntry {
+  label: string;
+  icon: string;
+  customClass?: string;
+  onClick: () => void;
+}
+
 /** 分享商品消息的载荷 */
 interface SharedGoodsPayload {
   goodsId?: string | number;
@@ -301,12 +308,14 @@ function orderText(record: TalkRecord): SharedOrderPayload {
 }
 
 import { asVo } from "@/types/vo";
+import type { ComponentPublicInstance } from "vue";
 import type { TalkRecord } from "@/stores/types";
+import { asArray, asId, asObject } from "@/types/vo";
 
 const emit = defineEmits(["close-talk"]);
 
 // 全局属性（$notify/$contacts/$user/$contextmenu）通过实例代理访问，行为与原 this.$xxx 一致
-const proxy = getCurrentInstance()!.proxy as LooseValue;
+const proxy = getCurrentInstance()!.proxy as ComponentPublicInstance;
 
 const userStore = useUserStore();
 const appStore = useAppStore();
@@ -325,7 +334,11 @@ const loadRecord = reactive({
 });
 
 // 多选相关操作
-const multiSelect = ref<{ isOpen: boolean; items: LooseValue[]; mode: number }>({ isOpen: false, items: [], mode: 0 });
+const multiSelect = ref<{ isOpen: boolean; items: (string | number)[]; mode: number }>({
+  isOpen: false,
+  items: [],
+  mode: 0,
+});
 
 // 群组Box
 const group = reactive({
@@ -349,7 +362,7 @@ const tipsBoard = ref(false);
 let recordsRequestId = 0;
 
 // PanelHeader 组件实例（模板 ref="panelHeader"）
-const panelHeader = ref<LooseValue>(null);
+const panelHeader = ref<{ setGroupNum: (n: number) => void } | null>(null);
 
 const talkItems = computed(() => talkStore.talkItems);
 const name = computed(() => userStore.name);
@@ -377,7 +390,7 @@ watch(
 );
 
 // 处理 Header 组件事件
-function handleHeaderEvent(event_name: LooseValue) {
+function handleHeaderEvent(event_name: string) {
   switch (event_name) {
     case "history":
       findChatRecord.value = true;
@@ -401,13 +414,9 @@ function handleHeaderEvent(event_name: LooseValue) {
 // },
 // #TODO 冗余代码
 
-function formatDateToString(date: LooseValue) {
-  var year = date.getFullYear();
-  var month = date.getMonth() + 1;
-  var day = date.getDate();
-  if (month < 10) month = "0" + month;
-  if (day < 10) day = "0" + day;
-  return year + "-" + month + "-" + day;
+function formatDateToString(date: Date): string {
+  const pad = (n: number): string => (n < 10 ? "0" + n : String(n));
+  return date.getFullYear() + "-" + pad(date.getMonth() + 1) + "-" + pad(date.getDate());
 }
 
 /**
@@ -416,7 +425,7 @@ function formatDateToString(date: LooseValue) {
  * @param format 转换格式
  * @returns {*|string}
  */
-function unixToDate(unix: LooseValue, format: LooseValue) {
+function unixToDate(unix: number | string, format?: string) {
   if (!unix) return unix;
   let _format = format || "yyyy-MM-dd hh:mm:ss";
   const d = new Date(unix);
@@ -445,34 +454,33 @@ function unixToDate(unix: LooseValue, format: LooseValue) {
   return _format;
 }
 
-function formateDateAndTimeToString(date: LooseValue) {
-  var hours = date.getHours();
-  var mins = date.getMinutes();
-  var secs = date.getSeconds();
-  var msecs = date.getMilliseconds();
-  if (hours < 10) hours = "0" + hours;
-  if (mins < 10) mins = "0" + mins;
-  if (secs < 10) secs = "0" + secs;
-  if (msecs < 10) secs = "0" + msecs;
+function formateDateAndTimeToString(date: Date): string {
+  const pad = (n: number): string => (n < 10 ? "0" + n : String(n));
   return (
-    formatDateToString(date) + " " + hours + ":" + mins + ":" + secs
+    formatDateToString(date) +
+    " " +
+    pad(date.getHours()) +
+    ":" +
+    pad(date.getMinutes()) +
+    ":" +
+    pad(date.getSeconds())
   );
 }
 // #冗余代码结束
 
 // 重新发送消息
-function againSendMessage(val: LooseValue) {
+function againSendMessage(val: TalkRecord) {
 
   submitSendMessage(val.text, val.messageType)
 }
 
 // 发送已上传图片，复用消息发送和失败重发流程。
-function submitSendImage(url: LooseValue) {
+function submitSendImage(url: string) {
   submitSendMessage(url, "PICTURE");
 }
 
 // 发送文本或图片，重发保持原类型，发送图片时保留文字草稿。
-function submitSendMessage(content: LooseValue, messageType: LooseValue = "MESSAGE") {
+function submitSendMessage(content: unknown, messageType: string | number = "MESSAGE") {
   const record = {
     operation_type: "MESSAGE",
     to: props.params.receiver_id,
@@ -522,13 +530,13 @@ function submitSendMessage(content: LooseValue, messageType: LooseValue = "MESSA
   } else {
     talkStore.SET_TLAK_UNREAD_MESSAGE({
       content: String(messageType === "PICTURE" ? "[图片]" : content ?? ""),
-      nickname: String((record as Record<string, LooseValue>).name ?? ""),
+      nickname: String(asObject(record).name ?? ""),
     });
   }
 }
 
 // 推送编辑事件消息
-function onKeyboardEvent(text: LooseValue) {
+function onKeyboardEvent(text: string) {
   talkStore.UPDATE_TALK_ITEM({
     index_name: index_name.value,
     draft_text: text,
@@ -632,7 +640,7 @@ function loadChatRecords() {
 }
 
 // 多选处理方式
-function handleMultiMode(value: LooseValue) {
+function handleMultiMode(value: string) {
   if (value == "close") {
     closeMultiSelect();
     return false;
@@ -652,6 +660,11 @@ function handleMultiMode(value: LooseValue) {
       return false;
     }
 
+    if (typeof proxy.$contacts !== "function") {
+      // 全仓没有注册 $contacts（见 types/vue-augment.d.ts 的说明），先明确提示而不是静默崩
+      proxy.$notify({ title: "消息转发", message: "联系人选择器暂未接入" });
+      return false;
+    }
     proxy.$contacts({
       confirm: confirmSelectContacts,
     });
@@ -673,15 +686,16 @@ function handleMultiMode(value: LooseValue) {
 }
 
 // 确认消息转发联系人事件
-function confirmSelectContacts(data: LooseValue) {
-  const user_ids: LooseValue[] = [];
-  const group_ids: LooseValue[] = [];
-  (data as LooseValue[]).forEach((item) => {
-    const row = item as Record<string, LooseValue>;
+function confirmSelectContacts(data: unknown) {
+  const user_ids: (string | number)[] = [];
+  const group_ids: (string | number)[] = [];
+  asArray<Record<string, unknown>>(data).forEach((row) => {
+    const id = asId(row.id);
+    if (id == null) return;
     if (row.type == 1) {
-      user_ids.push(row.id);
+      user_ids.push(id);
     } else {
-      group_ids.push(row.id);
+      group_ids.push(id);
     }
   });
 
@@ -705,7 +719,7 @@ function confirmSelectContacts(data: LooseValue) {
 }
 
 // 处理消息时间是否显示
-function compareTime(index: LooseValue, datetime: LooseValue) {
+function compareTime(index: number, datetime: number | string | undefined) {
   if (datetime == undefined) {
     return false;
   }
@@ -717,7 +731,7 @@ function compareTime(index: LooseValue, datetime: LooseValue) {
     return false;
   }
 
-  datetime = datetime.replace(/-/g, "/");
+  datetime = String(datetime).replace(/-/g, "/");
   let time = Math.floor(Date.parse(datetime) / 1000);
   let currTime = Math.floor(new Date().getTime() / 1000);
 
@@ -729,7 +743,8 @@ function compareTime(index: LooseValue, datetime: LooseValue) {
     return true;
   }
 
-  let nextDate = records.value[index + 1].createTime.replace(/-/g, "/");
+  const nextRaw = records.value[index + 1]?.createTime;
+  const nextDate = String(nextRaw ?? "").replace(/-/g, "/");
 
   return !(
     parseTime(new Date(datetime), "{y}-{m}-{d} {h}:{i}") ==
@@ -738,12 +753,12 @@ function compareTime(index: LooseValue, datetime: LooseValue) {
 }
 
 // 查看好友用户信息
-function catFriendDetail(value: LooseValue) {
+function catFriendDetail(value: string | number) {
   proxy.$user(value);
 }
 
 // 撤回消息
-function revokeRecords(index: LooseValue, item: LooseValue) {
+function revokeRecords(index: number, item: TalkRecord) {
   ServeRevokeRecords({
     record_id: item.id,
   }).then((res) => {
@@ -754,7 +769,7 @@ function revokeRecords(index: LooseValue, item: LooseValue) {
 }
 
 // 删除消息
-function removeRecords(index: LooseValue, item: LooseValue) {
+function removeRecords(index: number, item: TalkRecord) {
   let receiver_id = item.receiver_id;
   if (item.talk_type == 1 && item.user_id != id.value) {
     receiver_id = item.user_id;
@@ -763,7 +778,7 @@ function removeRecords(index: LooseValue, item: LooseValue) {
   ServeRemoveRecords({
     talk_type: item.talk_type,
     receiver_id: receiver_id,
-    record_id: item.id.toString(),
+    record_id: String(item.id ?? ""),
   }).then((res) => {
     if (res.code == 200) {
       dialogueStore.DELETE_DIALOGUE(index);
@@ -772,7 +787,7 @@ function removeRecords(index: LooseValue, item: LooseValue) {
 }
 
 // 从列表中删除记录
-function delRecords(arr: LooseValue) {
+function delRecords(arr: (string | number)[]) {
   dialogueStore.BATCH_DELETE_DIALOGUE(arr);
   // 原代码 return this 供链式调用 closeMultiSelect
   return { closeMultiSelect };
@@ -790,13 +805,15 @@ function closeMultiSelect() {
 }
 
 // 判断记录是否选中
-function verifyMultiSelect(records_id: LooseValue) {
+function verifyMultiSelect(records_id: string | number | undefined) {
+  if (records_id == null) return false;
   return multiSelect.value.items.indexOf(records_id) >= 0;
 }
 
 // 触发多选事件
-function triggerMultiSelect(records_id: LooseValue) {
-  let i = multiSelect.value.items.indexOf(records_id);
+function triggerMultiSelect(records_id: string | number | undefined) {
+  if (records_id == null) return false;
+  const i = multiSelect.value.items.indexOf(records_id);
   if (i >= 0) {
     multiSelect.value.items.splice(i, 1);
   } else {
@@ -812,17 +829,17 @@ function triggerMultiSelect(records_id: LooseValue) {
 }
 
 // 验证是否存在选择的指定类型的消息
-function verifyMultiSelectType(type: LooseValue) {
+function verifyMultiSelectType(type: string | number) {
   return records.value.some((item) => {
     return verifyMultiSelect(item.id) && item.messageType == type;
   });
 }
 
 // 消息点击右键触发自定义菜单
-function onCopy(idx: LooseValue, item: LooseValue, event: LooseValue) {
-  let menus: LooseValue[] = [];
+function onCopy(idx: number, item: TalkRecord, event: MouseEvent) {
+  const menus: ContextMenuEntry[] = [];
   let content = "";
-  const copyEl = document.getElementById("copy_class_" + (item as Record<string, LooseValue>).id);
+  const copyEl = document.getElementById("copy_class_" + String(item.id ?? ""));
   if (copyEl) {
     content = copyEl.innerText;
   }
@@ -879,14 +896,14 @@ function onCopy(idx: LooseValue, item: LooseValue, event: LooseValue) {
   });
 
   // 判断是否是图片消息
-  if (item.messageType == 2 && item.file.file_type == 1) {
+  if (item.messageType == 2 && asObject(item.file).file_type == 1) {
     menus.push({
       label: "收藏",
       icon: "el-icon-picture",
       customClass: "cus-contextmenu-item",
       onClick: () => {
         emoticonStore.SAVE_USER_EMOTICON({
-          record_id: item.id,
+          record_id: String(item.id ?? ""),
         });
       },
     });
@@ -909,7 +926,7 @@ function hideChatGroup() {
 }
 
 // 修改群聊免打扰状态
-function disturbChange(detail: LooseValue) {
+function disturbChange(detail: { status: string }) {
   talkStore.UPDATE_TALK_ITEM({
     index_name: `2_${props.params.receiver_id}`,
     is_disturb: parseInt(detail.status),
@@ -922,19 +939,21 @@ function quitGroupSuccess() {
 }
 
 // 同步群信息
-function syncGroupInfo(groupInfo: LooseValue) {
-  panelHeader.value.setGroupNum(groupInfo.members_num);
+function syncGroupInfo(groupInfo: { members_num: number }) {
+  panelHeader.value?.setGroupNum(groupInfo.members_num);
 }
 
 // 对话面板滚动事件
-function talkPanelScroll(e: LooseValue) {
-  if (e.target.scrollTop == 0 && loadRecord.status == 1) {
+function talkPanelScroll(e: Event) {
+  const target = e.target;
+  if (!(target instanceof HTMLElement)) return;
+  if (target.scrollTop == 0 && loadRecord.status == 1) {
     loadChatRecords();
     return;
   }
 
-  const height = e.target.scrollTop + e.target.clientHeight + 5;
-  tipsBoard.value = height < e.target.scrollHeight;
+  const height = target.scrollTop + target.clientHeight + 5;
+  tipsBoard.value = height < target.scrollHeight;
   if (tipsBoard.value == false && unreadMessage.value.num > 0) {
     talkStore.CLEAR_TLAK_UNREAD_MESSAGE();
   }

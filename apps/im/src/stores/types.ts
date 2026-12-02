@@ -26,6 +26,13 @@ export interface TalkRecord {
   name?: string;
   face?: string;
   is_revoke?: number | string | boolean;
+  /** 会话类型（1=私聊 2=群聊），后端推送常用 snake_case */
+  talk_type?: number | string;
+  /** 接收方 / 发送方 id（部分推送用 snake_case） */
+  receiver_id?: string | number;
+  user_id?: string | number;
+  /** 图片/文件消息的元信息（file_type 等） */
+  file?: unknown;
   content?: string;
 }
 

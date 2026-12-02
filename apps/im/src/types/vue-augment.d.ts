@@ -53,6 +53,13 @@ declare module "vue" {
     $notify: typeof ElNotification;
     /** components/user/user-card：挂载用户名片弹窗 */
     $user: (userId: string | number, options?: { editRemarkCallbak?: (data: unknown) => void }) => void;
+    /**
+     * 联系人选择器（多选转发用）。
+     *
+     * 注意：全仓**没有找到它的注册点**（plugins 与 core 都没有 globalProperties.$contacts），
+     * 这里如实标成可选；调用处必须先判空，否则运行时会抛 TypeError。
+     */
+    $contacts?: (options: { confirm: (data: unknown) => void }) => void;
     /** plugins/contextmenu.ts：右键菜单 */
     $contextmenu: (
       options:

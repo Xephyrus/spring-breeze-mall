@@ -27,6 +27,14 @@ export function asArray<T = unknown>(value: unknown): T[] {
 }
 
 /** 把 unknown 收成字符串 */
+/** 把 unknown 收成 id（字符串或数字） */
+export function asId(value: unknown): string | number | undefined {
+  if (typeof value === "string" || typeof value === "number") return value;
+  if (value == null) return undefined;
+  const inner = asObject(value).id;
+  return typeof inner === "string" || typeof inner === "number" ? inner : undefined;
+}
+
 export function asString(value: unknown, fallback = ""): string {
   if (value == null) return fallback;
   return String(value);
