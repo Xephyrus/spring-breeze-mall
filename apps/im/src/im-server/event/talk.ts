@@ -215,7 +215,7 @@ export default class Talk extends Base {
     }
 
     const nowTime = parseTime(new Date()) as string;
-    const msgText = this.getTalkText() || record.text;
+    const msgText = String(this.getTalkText() || record.text || "");
     talkStore.UPDATE_TALK_ITEM({
       index_name: this.getIndexName(),
       msg_text: msgText,

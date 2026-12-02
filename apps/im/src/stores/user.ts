@@ -1,8 +1,8 @@
 import { defineStore } from "pinia";
 import { setUserInfo, getUserInfo, getToken } from "@/utils/auth";
 import { defaultAvatar, defaultUserBanner } from "@/assets/images";
-import type { LooseValue } from "@/types/loose";
 import type { UserProfile } from "./types";
+import type { FormattedTalkItem } from "@/utils/talk";
 
 interface UserState {
   /** 用户ID */
@@ -16,7 +16,8 @@ interface UserState {
   /** 当前登录状态 */
   loginStatus: boolean;
   /** 当前会话对方（face/name/…；历史代码可能短暂赋空串） */
-  toUser: LooseValue;
+  /** 当前正在聊天的对象（好友/群资料，字段随会话类型变化） */
+  toUser: Partial<FormattedTalkItem>;
 }
 
 // 判断用户是否登录（模块加载时初始化，与原 vuex user 模块行为一致）

@@ -39,7 +39,7 @@ export interface TalkRecord {
 /** 会话列表项 */
 export interface TalkItem {
   index_name: string;
-  userId: string;
+  userId: string | number;
   /** 兼容老字段：部分接口把会话对端 id 放在 id 上 */
   id?: string | number;
   nickname?: string;

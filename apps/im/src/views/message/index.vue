@@ -403,7 +403,7 @@ function clickTab(
   const found = talks.value.find((talk) => talk.userId == id);
   const item: FormattedTalkItem | null = found ?? val ?? null;
   // 点击当前栏目存储当前用户的信息
-  userStore.toUser = val || found;
+  userStore.toUser = val || found || {};
 
   const nickname = item?.name ?? "";
   const talkId = item?.id || val?.id;

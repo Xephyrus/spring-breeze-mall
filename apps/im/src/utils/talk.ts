@@ -33,6 +33,8 @@ export interface FormattedTalkItem extends TalkItem {
   is_disturb?: number;
   /** 好友备注名 */
   remark_name?: string;
+  /** 是否店铺客服会话（由后端会话参数带出） */
+  storeFlag?: boolean;
 }
 
 /** 格式化聊天对话列表数据 */

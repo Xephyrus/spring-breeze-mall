@@ -1,7 +1,7 @@
 /**
  * im 端的领域类型（会话 / 消息 / 联系人等）。
  *
- * 之前 `types/loose.ts` 用 `LooseValue = any` 兜底，等于关闭检查；
+ * 之前 `types/loose.ts` 用一个等于 `any` 的别名兜底，等于关闭检查；
  * 这里给出真实形状，字段只能来自后端契约与页面实际用法。
  * API 边界的 `unknown` 用本文件的 `asVo` / `asArray` 等收窄。
  */

@@ -1,6 +1,5 @@
 import { post, get, upload, del } from "@/utils/request";
 import type { Query } from "@/types/api";
-import type { LooseValue } from "@/types/loose";
 import config from "@/config/config";
 
 // 获取聊天列表服务接口
@@ -40,9 +39,9 @@ export const ServeTalkRecords = (data: Query) => {
 
 /** 历史聊天记录分页载荷（消息管理器 / 转发详情等） */
 export interface TalkHistoryPage {
-  rows: LooseValue[];
+  rows: unknown[];
   limit: number;
-  [key: string]: LooseValue;
+  [key: string]: unknown;
 }
 
 // 获取转发会话记录详情列表服务接口

@@ -1,10 +1,9 @@
 import { post, get } from '@/utils/request'
 import type { Query } from "@/types/api";
-import type { LooseValue } from "@/types/loose";
 
 // 获取好友列表服务接口
 export const ServeGetContacts = (data: Query = {}) => {
-  return get<LooseValue[]>('/contacts/list', data)
+  return get<unknown[]>('/contacts/list', data)
 }
 
 // 解除好友关系服务接口
