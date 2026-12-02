@@ -48,7 +48,8 @@
 
 
 <script setup lang="ts">
-import type { LooseValue } from "@/types/loose";
+import { asArray, asDict, asPage } from "@/types/vo/common";
+import type { DynRow } from "@/types/vo/common";
 
 import { computed } from 'vue';
 
@@ -56,7 +57,7 @@ import { resolveComponent } from './registry.js';
 
 
 
-const props = defineProps<{ row: LooseValue }>();
+const props = defineProps<{ row: DynRow }>();
 
 
 
@@ -66,7 +67,7 @@ const hasAutoComp = computed(() => {
 
 const rowWrapperStyle = computed(() => {
   const s = props.row.rowStyle || {};
-  const style: LooseValue = {};
+  const style: DynRow = {};
 
   // 宽度 (width)
   if (s.width !== undefined && s.width !== '') {
@@ -139,7 +140,7 @@ const rowInnerFlexStyle = computed(() => {
 
   const s = props.row.rowStyle || {};
 
-  const styleObj: LooseValue = {
+  const styleObj: DynRow = {
 
     display: 'flex',
 
@@ -178,12 +179,12 @@ const rowInnerFlexStyle = computed(() => {
 
 
 
-function getComponentCellStyle(style: LooseValue, rowStyle: LooseValue = {}, totalComps = 1, compType = '') {
+function getComponentCellStyle(style: DynRow, rowStyle: DynRow = {}, totalComps = 1, compType = '') {
   const isAutoHeightComp = compType && ['goodsGrid', 'gridFloor', 'bannerFloor', 'goodsBar', 'channelFloor', 'goodsList', 'recommendFeed', 'articleContent', 'brandWall', 'channelGrid', 'couponList'].includes(compType);
 
   if (!style) return { flex: '1 1 0%' };
 
-  const s: LooseValue = {};
+  const s: DynRow = {};
 
   if (rowStyle?.height !== undefined && rowStyle?.height !== '') {
     const rh = String(rowStyle.height).trim();

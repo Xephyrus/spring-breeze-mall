@@ -39,16 +39,16 @@
 </template>
 
 <script setup lang="ts">
-import type { LooseValue } from "@/types/loose";
 defineOptions({ name: "shopping-cart" });
 import { onMounted, ref } from "vue";
 import TopBar from '@/components/index-decorate/components/top-bar.vue';
 import SearchHeader from '@/components/index-decorate/components/search-header.vue';
 import { useRoute } from "vue-router";
+import type { DynRow } from "@/types/vo/common";
 
 const route = useRoute();
 
-const detail = ref<LooseValue>({}); // 商品详情
+const detail = ref<DynRow>({}); // 商品详情
 
 onMounted(() => {
   const { skuId, goodsId, thumbnail, goodsName } = route.query;

@@ -51,7 +51,8 @@
 </template>
 
 <script setup lang="ts">
-import type { LooseValue } from "@/types/loose";
+import { asArray, asDict, asPage } from "@/types/vo/common";
+import type { DynRow } from "@/types/vo/common";
 import { reactive, ref, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { evolutionList } from '@/api/order.js';
@@ -60,11 +61,11 @@ defineOptions({ name: 'comment-list' });
 
 const router = useRouter();
 
-const commentWay = ref<LooseValue[]>([`待评价`, `待追评`, `已评价`]); // 评价分类
+const commentWay = ref<DynRow[]>([`待评价`, `待追评`, `已评价`]); // 评价分类
 const loading = ref(false); // 加载状态
-const list = ref<LooseValue[]>([]); // 评价列表
+const list = ref<DynRow[]>([]); // 评价列表
 const total = ref(0); // 评价总数
-const params = reactive<LooseValue>({ // 请求参数
+const params = reactive<DynRow>({ // 请求参数
   pageNumber: 1,
   pageSize: 20
 });
@@ -72,12 +73,12 @@ const params = reactive<LooseValue>({ // 请求参数
 function getList () { // 获取评价列表
   evolutionList(params).then(res => {
     if (res.success) {
-      const records = (res.result as LooseValue).records;
+      const records = asDict(res.result).records;
       records.forEach(element => {
         element.descriptionScore = Number(element.descriptionScore)
       });
       list.value = records;
-      total.value = (res.result as LooseValue).total
+      total.value = asDict(res.result).total
     }
   })
 }

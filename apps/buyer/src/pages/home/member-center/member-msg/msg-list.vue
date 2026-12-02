@@ -48,20 +48,20 @@
   </div>
 </template>
 <script setup lang="ts">
-import type { LooseValue } from "@/types/loose";
 import { computed, onMounted, reactive, ref } from "vue";
 import { useRouter } from "vue-router";
 import { Message, Modal } from "@/utils/message";
 import {memberMsgList, readMemberMsg, delMemberMsg} from '@/api/member.js'
 import { useAppStore } from "@/stores/app";
-import { asObject, asPage, asArray, asVo } from "@/types/vo/common";
+import { asObject, asPage, asArray, asVo, asDict } from "@/types/vo/common";
+import type { DynRow } from "@/types/vo/common";
 
 const router = useRouter();
 const appStore = useAppStore();
 
-const messageData = ref<LooseValue>({});
-const status = ref<LooseValue[]>(['未读', '已读', '回收站']);
-const params = reactive<LooseValue>({
+const messageData = ref<DynRow>({});
+const status = ref<DynRow[]>(['未读', '已读', '回收站']);
+const params = reactive<DynRow>({
   pageNumber: 1,
   pageSize: 20,
   status: 'UN_READY'

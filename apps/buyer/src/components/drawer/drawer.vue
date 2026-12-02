@@ -79,7 +79,8 @@
 </template>
 
 <script setup lang="ts">
-import type { LooseValue } from "@/types/loose";
+import { asArray, asDict, asPage } from "@/types/vo/common";
+import type { DynRow } from "@/types/vo/common";
 import { ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { Message, Modal } from "@/utils/message";
@@ -103,11 +104,11 @@ const router = useRouter()
 const appStore = useAppStore()
 
 const loading = ref(false) // 控制spin显隐
-const cartList = ref<LooseValue[]>([]) // 购物车列表
-const couponList = ref<LooseValue[]>([]) // 优惠券列表
-const orderList = ref<LooseValue[]>([]) // 订单列表
-const collectList = ref<LooseValue[]>([]) // 收藏列表
-const tracksList = ref<LooseValue[]>([]) // 足迹列表
+const cartList = ref<DynRow[]>([]) // 购物车列表
+const couponList = ref<DynRow[]>([]) // 优惠券列表
+const orderList = ref<DynRow[]>([]) // 订单列表
+const collectList = ref<DynRow[]>([]) // 收藏列表
+const tracksList = ref<DynRow[]>([]) // 足迹列表
 const orderStatusList = ref([ // 订单状态
   {
     name: '未付款',
@@ -163,7 +164,7 @@ function getCartList () { // 获取购物车列表
   loading.value = true
   cartGoodsAll().then(res => {
     loading.value = false
-    const result = res.result as LooseValue
+    const result = res.result as DynRow
     cartList.value = result?.skuList ?? []
   })
 }
@@ -253,7 +254,7 @@ function getCouponList () { // 获取优惠券列表
   fetchCouponList(params).then(res => {
     loading.value = false
     if (res.success) {
-      const result = res.result as LooseValue
+      const result = res.result as DynRow
       couponList.value = result?.records ?? []
     }
   }).catch(() => { loading.value = false })
@@ -268,7 +269,7 @@ function getOrderList () { // 获取订单列表
   fetchOrderList(params).then(res => {
     loading.value = false
     if (res.success) {
-      const result = res.result as LooseValue
+      const result = res.result as DynRow
       orderList.value = result?.records ?? [];
     }
   });
@@ -282,12 +283,12 @@ function getCollectList () { // 获取收藏列表
   loading.value = true
   fetchCollectList(params).then(res => {
     loading.value = false
-    const result = res.result as LooseValue
+    const result = res.result as DynRow
     collectList.value = result?.records ?? []
   })
 }
 function cancelCollect (id) { // 取消商品收藏
-  apiCancelCollect('GOODS' as LooseValue, id).then(res => {
+  apiCancelCollect('GOODS', id).then(res => {
     if (res.success) {
       Message.success('取消收藏成功')
       getCollectList();
@@ -301,7 +302,7 @@ function getTracksList () { // 获取足迹列表
   }
   loading.value = true
   fetchTracksList(params).then(res => {
-    const result = res.result as LooseValue
+    const result = res.result as DynRow
     tracksList.value = result?.records ?? []
     loading.value = false
   }).catch(() => { loading.value = false })

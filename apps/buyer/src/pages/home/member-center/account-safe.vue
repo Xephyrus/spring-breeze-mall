@@ -78,7 +78,8 @@
 </template>
 
 <script setup lang="ts">
-import type { LooseValue } from "@/types/loose";
+import { asArray, asDict, asPage } from "@/types/vo/common";
+import type { DynRow } from "@/types/vo/common";
 import { computed, nextTick, onMounted, reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { Message, Modal } from "@/utils/message";
@@ -95,13 +96,13 @@ const pwdStatus = ref('');
 const connectLoading = ref(false);
 const bindModalVisible = ref(false);
 const bindSubmitLoading = ref(false);
-const connectBoundTypes = ref<LooseValue[]>([]);
-const thirdAccountTypes = ref<LooseValue[]>([
+const connectBoundTypes = ref<DynRow[]>([]);
+const thirdAccountTypes = ref<DynRow[]>([
   { type: 'WECHAT', label: '微信' }
 ]);
 const qrCodeLoading = ref(false);
 const qrCodeBase64 = ref('');
-const bindForm = reactive<LooseValue>({
+const bindForm = reactive<DynRow>({
   type: '',
   typeLabel: '',
   unionID: ''

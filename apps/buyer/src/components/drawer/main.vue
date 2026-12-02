@@ -26,7 +26,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { Modal } from "@/utils/message";
 import storage from '@/plugins/storage';
 import Configuration from './config';
-import type { LooseValue } from "@/types/loose";
+import type { DynRow } from "@/types/vo/common";
 import drawerPage from './drawer.vue'
 import {cartCount} from '@/api/cart'
 import { resolveIcon } from '@/utils/iconMap'
@@ -40,7 +40,7 @@ const appStore = useAppStore()
 
 const resetConfig = ref(Configuration) // 菜单项
 const handleDrawer = ref(false) // 是否可展开
-const drawerData = ref<LooseValue>({}) // 菜单基础数据
+const drawerData = ref<DynRow>({}) // 菜单基础数据
 
 // 用户信息
 const userInfo = computed(() => {

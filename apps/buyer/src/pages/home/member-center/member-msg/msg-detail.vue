@@ -23,12 +23,13 @@
 </template>
 
 <script setup lang="ts">
-import type { LooseValue } from "@/types/loose";
 import { onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { Message, Modal } from "@/utils/message";
 import { delMemberMsg, getMemberMessage, readMemberMsg } from '@/api/member.js';
 import { refreshUnreadMessage } from '@/utils/unreadMessage';
+import { asDict } from '@/types/vo/common';
+import type { DynRow } from '@/types/vo/common';
 
 defineOptions({ name: 'msg-detail' });
 
@@ -37,7 +38,7 @@ const router = useRouter();
 
 const CACHE_KEY = 'buyer-member-message';
 
-const detail = ref<LooseValue>({});
+const detail = ref<DynRow>({});
 const loaded = ref(false);
 
 function loadDetail () {
@@ -49,9 +50,10 @@ function loadDetail () {
   const cached = readCache(id)
   if (cached) detail.value = cached
   getMemberMessage(id).then(res => {
-    if (res && res.success && res.result && (res.result as LooseValue).id) {
-      detail.value = res.result
-      sessionStorage.setItem(CACHE_KEY, JSON.stringify(res.result))
+    const result = asDict(res.result)
+    if (res && res.success && res.result && result.id) {
+      detail.value = result
+      sessionStorage.setItem(CACHE_KEY, JSON.stringify(result))
     }
   }).catch((err) => {
     console.warn('获取消息详情失败', err)

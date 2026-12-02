@@ -263,7 +263,8 @@
 </template>
 
 <script setup lang="ts">
-import type { LooseValue } from "@/types/loose";
+import { asArray, asDict, asPage } from "@/types/vo/common";
+import type { DynRow } from "@/types/vo/common";
 import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { Message } from "@/utils/message";
@@ -308,19 +309,19 @@ const router = useRouter();
 
 const count = ref(1); // 商品数量
 const mediaIndex = ref(0); // 展示媒体下标（相册图片/视频）
-const currentSelceted = ref<LooseValue[]>([]); // 当前商品sku
-const mediaList = ref<LooseValue[]>([]); // 媒体列表：视频项在前，其后为图片字符串
-let dp: LooseValue = null; // DPlayer 实例，有视频时进页即创建（静音自动播放）
-const skuDetail = ref<Record<string, LooseValue>>({
+const currentSelceted = ref<DynRow[]>([]); // 当前商品sku
+const mediaList = ref<DynRow[]>([]); // 媒体列表：视频项在前，其后为图片字符串
+let dp: DynRow = null; // DPlayer 实例，有视频时进页即创建（静音自动播放）
+const skuDetail = ref<DynRow>({
   specList: [],
 }); // sku详情
-const goodsSpecList = ref<LooseValue[]>(props.detail.specs || []); // 商品spec
-const promotionMap = ref<Record<string, LooseValue>>(createEmptyPromotionMap());
-const formatList = ref<LooseValue[]>([]); // 选择商品品类的数组
+const goodsSpecList = ref<DynRow[]>(props.detail.specs || []); // 商品spec
+const promotionMap = ref<DynRow>(createEmptyPromotionMap());
+const formatList = ref<DynRow[]>([]); // 选择商品品类的数组
 const loading = ref(false); // 立即购买loading
 const loading1 = ref(false); // 加入购物车loading
 const isCollected = ref(false); // 是否收藏
-const skuList = ref<LooseValue[]>([]); // formatSku 中赋值（原 data 未声明）
+const skuList = ref<DynRow[]>([]); // formatSku 中赋值（原 data 未声明）
 
 // startCheckout 通过字符串 key 操作对应 loading
 const loadings = { loading, loading1 };
@@ -624,8 +625,8 @@ async function collect() {
 }
 
 // 格式化数据
-function formatSku(list: LooseValue[]) {
-  let arr: LooseValue[] = [{}];
+function formatSku(list: DynRow[]) {
+  let arr: DynRow[] = [{}];
   list.forEach((item, index) => {
     item.specValues.forEach((spec, specIndex) => {
       let name = spec.specName;

@@ -56,32 +56,32 @@
 </template>
 
 <script setup lang="ts">
-import type { LooseValue } from "@/types/loose";
 import { computed, onMounted, reactive, ref } from "vue";
 import { useRouter } from "vue-router";
 import { memberCouponList } from "@/api/member.js";
-import { asObject, asPage, asArray, asVo } from "@/types/vo/common";
+import { asObject, asPage, asArray, asVo, asDict } from "@/types/vo/common";
+import type { DynRow } from "@/types/vo/common";
 
 defineOptions({ name: "coupons" });
 
 const router = useRouter();
 
-const statusNameList = ref<LooseValue[]>([
+const statusNameList = ref<DynRow[]>([
   // 优惠券状态
   "未使用",
   "已使用",
   "已过期",
 ]);
-const statusList = ref<LooseValue[]>(["NEW", "USED", "EXPIRE"]); // 优惠券状态
+const statusList = ref<DynRow[]>(["NEW", "USED", "EXPIRE"]); // 优惠券状态
 const loading = ref(false); // 列表加载状态
-const params = reactive<LooseValue>({
+const params = reactive<DynRow>({
   // 请求参数
   pageNumber: 1,
   pageSize: 20,
   memberCouponStatus: "NEW",
 });
 const total = ref(0); // 优惠券总数
-const list = ref<LooseValue[]>([]); // 优惠券列表
+const list = ref<DynRow[]>([]); // 优惠券列表
 
 const activeStatusIndex = computed(() => {
   const index = statusList.value.indexOf(params.memberCouponStatus);

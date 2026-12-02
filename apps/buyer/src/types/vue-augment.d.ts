@@ -1,6 +1,6 @@
 /**
  * Vue / Element Plus 类型补齐（strictTemplates 下必需）。
- * 对齐 seller：禁止 LooseValue；原生事件用真实 Event 类型；组件专属 props 下沉到组件。
+ * 对齐 seller：原生事件用真实 Event 类型；组件专属 props 下沉到组件。
  */
 import { ElLoading } from "element-plus";
 

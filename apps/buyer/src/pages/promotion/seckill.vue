@@ -125,17 +125,17 @@
 </template>
 
 <script setup lang="ts">
-import type { LooseValue } from "@/types/loose";
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import { seckillByDay } from "@/api/promotion";
 import SearchHeader from "@/components/index-decorate/components/search-header.vue";
-import { asObject, asPage, asArray, asVo } from "@/types/vo/common";
+import { asObject, asPage, asArray, asVo, asDict } from "@/types/vo/common";
+import type { DynRow } from "@/types/vo/common";
 
 const router = useRouter();
 
-const list = ref<LooseValue[]>([]); // 秒杀时段列表
-const goodsList = ref<LooseValue[]>([]); // 商品列表
+const list = ref<DynRow[]>([]); // 秒杀时段列表
+const goodsList = ref<DynRow[]>([]); // 商品列表
 let interval = null; // 定时器
 const currIndex = ref(0); // 当前时间段的下标
 const currTime = ref("00:00:00"); // 当前显示的倒计时格式字符串

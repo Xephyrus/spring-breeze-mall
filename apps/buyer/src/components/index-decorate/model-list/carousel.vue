@@ -83,7 +83,8 @@
 </template>
 
 <script setup lang="ts">
-import type { LooseValue } from "@/types/loose";
+import { asArray, asDict, asPage } from "@/types/vo/common";
+import type { DynRow } from "@/types/vo/common";
 import { computed, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import { Modal } from "@/utils/message";
@@ -106,8 +107,8 @@ const displaySlides = computed(() => {
   return carouselList.value.filter((item) => item && item.img);
 });
 
-const userInfo = ref<LooseValue>({}); // 用户信息
-const entranceList = ref<LooseValue[]>([
+const userInfo = ref<DynRow>({}); // 用户信息
+const entranceList = ref<DynRow[]>([
   {
     icon: "collage",
     label: "宝贝收藏",
@@ -129,7 +130,7 @@ const entranceList = ref<LooseValue[]>([
     path: "/home/my-tracks"
   },
 ]);
-const appendList = ref<LooseValue[]>([
+const appendList = ref<DynRow[]>([
   {
     icon: "support",
     label: "帮助中心",
@@ -151,7 +152,7 @@ const appendList = ref<LooseValue[]>([
     path: "/home/msg-list"
   },
 ]);
-const recentList = ref<LooseValue[]>([
+const recentList = ref<DynRow[]>([
   {
     value: "0",
     label: "购物车"

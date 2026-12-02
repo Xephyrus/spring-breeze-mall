@@ -117,8 +117,8 @@
 </template>
 
 <script setup lang="ts">
-import { asDict } from "@/types/vo/common";
-import type { LooseValue } from "@/types/loose";
+import { asDict, asArray, asPage } from "@/types/vo/common";
+import type { DynRow } from "@/types/vo/common";
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { ArrowDown, ArrowRight, ArrowUp, Close } from '@element-plus/icons-vue';
@@ -133,14 +133,14 @@ const route = useRoute();
 const router = useRouter();
 const appStore = useAppStore();
 
-const tabBar = ref<Record<string, LooseValue>>({
+const tabBar = ref<DynRow>({
   name: '',
   children: [],
   first: null,
   second: null
 });
 const showTagCount = ref(5); // 展示的搜索项数量
-const tagsContent = ref<LooseValue[]>([
+const tagsContent = ref<DynRow[]>([
   // 标签
   {
     key: '品牌',
@@ -149,13 +149,13 @@ const tagsContent = ref<LooseValue[]>([
     values: []
   }
 ]);
-const selectedItem = ref<LooseValue[]>([]); // 已选分类集合 顶部展示
-const brandIds = ref<LooseValue[]>([]); // 品牌id合集
-const params = reactive<Record<string, LooseValue>>({}); // 请求参数
-const rowOverflow = ref<Record<string, LooseValue>>({}); // 一行排不下时才显示更多
-const rootEl = ref<LooseValue>(null); // 根元素，用于测量行溢出
+const selectedItem = ref<DynRow[]>([]); // 已选分类集合 顶部展示
+const brandIds = ref<DynRow[]>([]); // 品牌id合集
+const params = reactive<DynRow>({}); // 请求参数
+const rowOverflow = ref<DynRow>({}); // 一行排不下时才显示更多
+const rootEl = ref<DynRow>(null); // 根元素，用于测量行溢出
 
-const cateList = computed(() => (appStore.category || []) as LooseValue[]); // 商品分类
+const cateList = computed(() => (appStore.category || []) as DynRow[]); // 商品分类
 
 // 监听已选条件，来调用列表接口
 watch(selectedItem, (val) => {

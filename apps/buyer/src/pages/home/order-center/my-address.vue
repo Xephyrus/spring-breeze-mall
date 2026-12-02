@@ -36,18 +36,19 @@
 </template>
 
 <script setup lang="ts">
-import type { LooseValue } from "@/types/loose";
 import { ref, onMounted } from "vue";
 import { useRouter } from "vue-router";
 import { Message, Modal } from "@/utils/message";
 import { Delete, Edit } from '@element-plus/icons-vue';
 import { memberAddress, delMemberAddress } from '@/api/address.js';
+import { asPage } from '@/types/vo/common';
+import type { DynRow } from '@/types/vo/common';
 
 defineOptions({ name: 'my-address' });
 
 const router = useRouter();
 
-const list = ref<LooseValue[]>([]); // 地址列表
+const list = ref<DynRow[]>([]); // 地址列表
 
 function add () {
   router.push('/home/add-address');
@@ -81,7 +82,7 @@ function del (id) {
 function getAddrList () {
   memberAddress().then((res) => {
     if (res.success) {
-      list.value = (res.result as LooseValue).records;
+      list.value = asPage<DynRow>(res.result).records;
     }
   });
 }

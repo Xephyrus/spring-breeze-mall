@@ -93,7 +93,6 @@
 </template>
 
 <script setup lang="ts">
-import type { LooseValue } from "@/types/loose";
 defineOptions({ name: "point-goods-detail" });
 import { ref, computed, onMounted, nextTick } from "vue";
 import { useRoute, useRouter } from "vue-router";
@@ -102,7 +101,8 @@ import TopBar from '@/components/index-decorate/components/top-bar.vue';
 import SearchHeader from '@/components/index-decorate/components/search-header.vue';
 import { addCartGoods } from "@/api/cart.js";
 import { pointGoodsDetail } from "@/api/promotion";
-import { asObject, asPage, asArray, asVo } from "@/types/vo/common";
+import { asObject, asPage, asArray, asVo, asDict } from "@/types/vo/common";
+import type { DynRow } from "@/types/vo/common";
 import {
   isECoupon,
   getECouponStock,
@@ -113,8 +113,8 @@ import {
 const route = useRoute();
 const router = useRouter();
 
-const goodsMsg = ref<LooseValue>({});
-const goodsSku = ref<LooseValue>({});
+const goodsMsg = ref<DynRow>({});
+const goodsSku = ref<DynRow>({});
 const isLoading = ref(false);
 const onceFlag = ref(true);
 const count = ref(1);

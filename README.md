@@ -32,7 +32,7 @@
 |---|---|---|
 | **manager** 平台运营端 | 商品、订单、会员、营销、分销、直播、装修、统计、系统设置 | ✅ Vue 3.5 + TS + Vite 8（路由/菜单 kebab 已对齐） |
 | **seller** 商家端 | 商家入驻、商品、订单、结算 | ✅ Vue 3 + TS + Vite 8（SFC 全量 `lang="ts"`；`strict` 完整生效 = `strictTemplates` + `noImplicitAny` + `strictNullChecks`，`LooseValue` 已清零） |
-| **buyer** PC 买家端 | 商城前台 | ✅ Vue 3 + TS + Vite 8（SFC 全量 `lang="ts"` + `strictTemplates`；`noImplicitAny`/`strictNullChecks` 仍降级，LooseValue 清零待推进） |
+| **buyer** PC 买家端 | 商城前台 | ✅ Vue 3 + TS + Vite 8（SFC 全量 `lang="ts"` + `strictTemplates`；`LooseValue` 已清零；`noImplicitAny`/`strictNullChecks` 仍降级） |
 | **im** 客服端 | 在线客服、实时会话 | ✅ Vue 3 + TS + Vite 8 + SCSS（路由 kebab 已对齐；typecheck 0） |
 | **uniapp** 移动端 | H5 / 小程序 / App | ✅ TS 全量（214 个 SFC + 112 个 `.ts`），构建仍走 HBuilderX |
 
@@ -56,15 +56,14 @@
 | 端 | `strict` | `strictTemplates` | `LooseValue`（= `any` 的别名） | 严格模式探针错误 |
 |---|---|---|---|---|
 | seller | 完整（无降级开关） | ✅ | **0**（已删 `types/loose.ts`） | **0** |
-| buyer | 不完整（`noImplicitAny` / `strictNullChecks` 为 false） | ✅ | **339** 处 / 75 文件（ratchet 已锁） | ~741 |
+| buyer | 不完整（`noImplicitAny` / `strictNullChecks` 为 false） | ✅ | **0**（已删 `types/loose.ts`） | ~741 |
 | manager | 完整 | ✅ | 58 处 / 14 文件 | — |
 | im | 完整 | ✅ | 241 处 / 30 文件 | — |
 
 seller 的类型改造已收口：`LooseValue` 清零、`vue-augment` 的 18 个万能事件删除、
 严格模式探针 0 错。`scripts/check-loose-value-budget.mjs` 已接入 `ci:precheck`：
-seller 基线 **0**，buyer 基线 **339**（只减不增）。buyer 已完成 B1（`vue-augment`）与
-B2（`api.ts` 默认 `unknown` + `types/vo` 收窄助手），并开始清支付/会员/订单等高频页；
-完整 strict 与剩余 LooseValue 清零仍按 `type-debt.md` 推进。
+seller / buyer 的 `LooseValue` 基线均为 **0**（已删各自 `types/loose.ts`）。buyer 仍保留
+`noImplicitAny` / `strictNullChecks` 降级，打开完整 `strict` 见 `type-debt.md` B5。
 债务与遗留功能缺口见 [`apps/seller/docs/type-debt.md`](apps/seller/docs/type-debt.md)。
 ---
 

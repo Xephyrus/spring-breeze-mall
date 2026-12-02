@@ -66,7 +66,6 @@
 </template>
 
 <script setup lang="ts">
-import type { LooseValue } from "@/types/loose";
 import { computed, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { Message, Modal } from "@/utils/message";
@@ -77,6 +76,7 @@ import { getIMDetail } from "@/api/common";
 import { getMemberMsg } from "@/api/login";
 import storage from "@/plugins/storage.js";
 import { asObject, asPage, asArray, asVo, asDict } from "@/types/vo/common";
+import type { DynRow } from "@/types/vo/common";
 
 defineOptions({ name: "StoreSide" });
 
@@ -102,10 +102,10 @@ const props = defineProps({
 const route = useRoute();
 const router = useRouter();
 
-const store = ref<Record<string, LooseValue>>({});
+const store = ref<DynRow>({});
 const logoError = ref(false);
 const collected = ref(false);
-const recommends = ref<LooseValue[]>([]);
+const recommends = ref<DynRow[]>([]);
 // 原 talkIm mixin 的 IM 链接
 const IMLink = ref("");
 

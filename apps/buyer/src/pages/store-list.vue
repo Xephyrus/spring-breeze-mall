@@ -183,7 +183,6 @@
 </template>
 
 <script setup lang="ts">
-import type { LooseValue } from "@/types/loose";
 defineOptions({ name: "store-list" });
 import { computed, reactive, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
@@ -196,7 +195,8 @@ import SearchHeader from '@/components/index-decorate/components/search-header.v
 import { shopList, getLicencePhoto } from "@/api/shopentry";
 import { goodsList as goodsListApi } from "@/api/goods";
 import { cancelStoreCollect, collectStore, isStoreCollection } from "@/api/member";
-import { asObject, asPage, asArray, asVo } from "@/types/vo/common";
+import { asObject, asPage, asArray, asVo, asDict } from "@/types/vo/common";
+import type { DynRow } from "@/types/vo/common";
 
 const route = useRoute();
 const router = useRouter();
@@ -214,7 +214,7 @@ const sortTools = [
 const sortIndex = ref(0);
 const selfOnly = ref<boolean | string | number>(false);
 
-const params = reactive<LooseValue>({
+const params = reactive<DynRow>({
   pageNumber: 1,
   pageSize: 10,
   storeName: route.query.keyword || "",
@@ -224,14 +224,14 @@ const params = reactive<LooseValue>({
   order: "",
 });
 
-const storeList = ref<LooseValue[]>([]);
+const storeList = ref<DynRow[]>([]);
 const total = ref(0);
 const loading = ref(false);
 const searched = ref(false);
 // 店铺预览商品：storeId -> goods[]
-const goodsMap = reactive<LooseValue>({});
+const goodsMap = reactive<DynRow>({});
 // 收藏状态：storeId -> boolean
-const collectedMap = reactive<LooseValue>({});
+const collectedMap = reactive<DynRow>({});
 let requestSeq = 0;
 
 // 工商资质弹窗状态
@@ -410,7 +410,7 @@ async function toggleCollect(store) {
         Message.success("收藏店铺成功，可前往我的收藏查看");
       }
     }
-  } catch (err: LooseValue) {
+  } catch (err: DynRow) {
     const msg = err?.message || err?.data?.message || "";
     if (msg.includes("重复收藏")) {
       collectedMap[storeId] = true;

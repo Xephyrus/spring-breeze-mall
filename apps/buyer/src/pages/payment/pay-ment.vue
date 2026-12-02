@@ -36,17 +36,17 @@
   </div>
 </template>
 <script setup lang="ts">
-import type { LooseValue } from "@/types/loose";
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { tradeDetail, pay } from '@/api/pay.js';
 import { Message, Modal } from "@/utils/message";
+import type { DynRow } from "@/types/vo/common";
 
 const route = useRoute();
 const router = useRouter();
 
-const payDetail = ref<LooseValue>({});
-const support = ref<LooseValue[]>([]);
+const payDetail = ref<DynRow>({});
+const support = ref<DynRow[]>([]);
 const walletValue = ref(0);
 const qrcode = ref('');
 const endTime = ref(0);

@@ -37,12 +37,12 @@
 </template>
 
 <script setup lang="ts">
-import type { LooseValue } from "@/types/loose";
 import { onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import multipleMap from "@/components/map/multiple-map.vue";
 import * as RegExp from "@spring-breeze/shared/regexp";
 import { asObject, asPage, asArray, asVo, asDict } from "@/types/vo/common";
+import type { DynRow } from "@/types/vo/common";
 import {
   newMemberAddress,
   editMemberAddress,
@@ -57,7 +57,7 @@ const router = useRouter();
 const formRef = ref(null);
 const mapRef = ref(null);
 
-const formData = ref<LooseValue>({
+const formData = ref<DynRow>({
   // 添加地址表单
   isDefault: false,
 });
@@ -78,7 +78,7 @@ const ruleInline = {
   ],
 };
 const loading = ref(false); // 加载状态
-const mapMsg = ref<LooseValue>({}); // 地图信息
+const mapMsg = ref<DynRow>({}); // 地图信息
 
 // 保存地址
 function save() {

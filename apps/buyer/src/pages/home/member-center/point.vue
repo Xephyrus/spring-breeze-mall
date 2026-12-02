@@ -43,16 +43,17 @@
   </div>
 </template>
 <script setup lang="ts">
-import type { LooseValue } from "@/types/loose";
+import { asArray, asDict, asPage } from "@/types/vo/common";
+import type { DynRow } from "@/types/vo/common";
 import { onMounted, reactive, ref } from "vue";
 import { memberPoint, memberPointHistory } from '@/api/member.js'
 
 defineOptions({ name: "Point" });
 
-const logData = ref<LooseValue>({}); // 积分日志
-const pointObj = ref<LooseValue>({}); // 积分明细
+const logData = ref<DynRow>({}); // 积分日志
+const pointObj = ref<DynRow>({}); // 积分明细
 const loading = ref(false); // 请求接口加载框
-const params = reactive<LooseValue>({ // 积分列表请求参数
+const params = reactive<DynRow>({ // 积分列表请求参数
   pageNumber: 1,
   pageSize: 20
 });

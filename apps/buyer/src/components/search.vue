@@ -91,7 +91,8 @@
 </template>
 
 <script setup lang="ts">
-import type { LooseValue } from "@/types/loose";
+import { asArray, asDict, asPage } from "@/types/vo/common";
+import type { DynRow } from "@/types/vo/common";
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import storage from '@/plugins/storage'
@@ -157,11 +158,11 @@ function parseHotWords(raw) {
   return raw.split(',').map((item) => item.trim()).filter(Boolean)
 }
 
-const rootRef = ref<LooseValue>(null)
+const rootRef = ref<DynRow>(null)
 const searchData = ref('')
-const history = ref<LooseValue[]>([])
+const history = ref<DynRow[]>([])
 const panelVisible = ref(false)
-const suggestions = ref<LooseValue[]>([])
+const suggestions = ref<DynRow[]>([])
 const suggesting = ref(false)
 let suggestTimer = null
 let suggestSeq = 0
@@ -256,11 +257,11 @@ function queueSuggest() {
 
 function fetchSuggest(keyword) {
   const seq = ++suggestSeq
-  const params: Record<string, LooseValue> = { keyword, pageNumber: 1, pageSize: 8 }
+  const params: Record<string, DynRow> = { keyword, pageNumber: 1, pageSize: 8 }
   if (props.storeId) params.storeId = props.storeId
   goodsList(params).then((res) => {
     if (seq !== suggestSeq || keyword !== trimmedKeyword.value) return
-    const result = res?.result as LooseValue
+    const result = res?.result as DynRow
     const records = res && res.success ? (result?.records || []) : []
     const seen = new Set()
     const names = []
@@ -302,7 +303,7 @@ function search() {
   if (url == '/goods-list') {
     emit('search', keyword)
   } else {
-    const query: Record<string, LooseValue> = keyword ? { keyword } : {}
+    const query: Record<string, DynRow> = keyword ? { keyword } : {}
     if (props.storeId) query.storeId = props.storeId
     router.push({ path: '/goods-list', query })
   }

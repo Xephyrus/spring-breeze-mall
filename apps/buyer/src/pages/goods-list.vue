@@ -98,7 +98,6 @@
 </template>
 
 <script setup lang="ts">
-import type { LooseValue } from "@/types/loose";
 defineOptions({ name: "goods-list" });
 import {computed, reactive, ref, watch, onMounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
@@ -109,16 +108,17 @@ import GoodsThumb from "@/components/goods/goods-thumb.vue";
 import * as apiGoods from "@/api/goods";
 import TopBar from '@/components/index-decorate/components/top-bar.vue';
 import SearchHeader from '@/components/index-decorate/components/search-header.vue';
-import { asObject, asPage, asArray, asVo } from "@/types/vo/common";
+import { asObject, asPage, asArray, asVo, asDict } from "@/types/vo/common";
+import type { DynRow } from "@/types/vo/common";
 
 const route = useRoute();
 const router = useRouter();
 
 const sortIndex = ref(0); // 排序状态
 const priceSortIndex = ref(4);
-const sortPriceIndex = ref<LooseValue>(false); // 判断价格升序还是降序
+const sortPriceIndex = ref<DynRow>(false); // 判断价格升序还是降序
 const searched = ref(false);
-const recommendList = ref<LooseValue[]>([]);
+const recommendList = ref<DynRow[]>([]);
 // 排序类型
 const goodsTool = [
   { title: "综合", en: "" },
@@ -126,11 +126,11 @@ const goodsTool = [
   { title: "评论数", en: "commentNum" },
   { title: "新品", en: "releaseTime" },
 ];
-const goodsList = ref<LooseValue[]>([]); // 商品列表
+const goodsList = ref<DynRow[]>([]); // 商品列表
 const loading = ref(false); // 加载状态
 const total = ref(0); // 列表总数
 // 请求参数
-const params = reactive<LooseValue>({
+const params = reactive<DynRow>({
   pageNumber: 1,
   pageSize: 20,
   categoryId: "",

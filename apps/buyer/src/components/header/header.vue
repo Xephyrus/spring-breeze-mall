@@ -91,7 +91,8 @@
 </template>
 
 <script setup lang="ts">
-import type { LooseValue } from "@/types/loose";
+import { asArray, asDict, asPage } from "@/types/vo/common";
+import type { DynRow } from "@/types/vo/common";
 import { ref, computed } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { Modal } from "@/utils/message";
@@ -109,8 +110,8 @@ const route = useRoute();
 const router = useRouter();
 const appStore = useAppStore();
 
-const userInfo = ref<Record<string, LooseValue>>({}); // 用户信息
-const shoppingCart = ref<LooseValue[]>([]); // 购物车
+const userInfo = ref<DynRow>({}); // 用户信息
+const shoppingCart = ref<DynRow[]>([]); // 购物车
 const cartLoading = ref(false);
 const cartLoadedAt = ref(0);
 const cartCacheTime = ref(5000);
@@ -232,7 +233,7 @@ function getCartList() {
   cartLoading.value = true;
   cartGoodsAll().then((res) => {
     if (res.success) {
-      const result = res.result as LooseValue;
+      const result = res.result as DynRow;
       shoppingCart.value = (result && result.skuList) || [];
       appStore.setCartNum(shoppingCart.value.length);
       storage.setItem('cartNum', shoppingCart.value.length);

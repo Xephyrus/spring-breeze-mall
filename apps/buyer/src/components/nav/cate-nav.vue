@@ -91,8 +91,8 @@
 </template>
 
 <script setup lang="ts">
-import type { LooseValue } from "@/types/loose";
-import { asArray } from "@/types/vo/common";
+import { asArray, asDict, asPage } from "@/types/vo/common";
+import type { DynRow } from "@/types/vo/common";
 import { computed, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import { getCategory } from "@/api/goods";
@@ -138,9 +138,9 @@ const appStore = useAppStore();
 
 const panel = ref(false); // 二级分类展示
 const panelIndex = ref(-1);
-const panelData = ref<LooseValue[]>([]); // 二级分类数据
+const panelData = ref<DynRow[]>([]); // 二级分类数据
 const showFirstList = ref(false); // 始终展示一级列表
-const cateList = ref<LooseValue[]>([]); // 商品分类
+const cateList = ref<DynRow[]>([]); // 商品分类
 
 // 导航列表
 const navList = computed(() => {
@@ -199,7 +199,7 @@ function closePanel() {
   panelIndex.value = -1;
 }
 
-function goGoodsList(id: LooseValue, secondId?: LooseValue, firstId?: LooseValue) {
+function goGoodsList(id: DynRow, secondId?: DynRow, firstId?: DynRow) {
   // 分类共有三级，传全部分类过去
   const arr = [firstId, secondId, id];
   if (!arr[1]) {

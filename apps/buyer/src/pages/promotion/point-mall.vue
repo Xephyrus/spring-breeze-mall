@@ -61,7 +61,8 @@
   </div>
 </template>
 <script setup lang="ts">
-import type { LooseValue } from "@/types/loose";
+import { asArray, asDict, asPage } from "@/types/vo/common";
+import type { DynRow } from "@/types/vo/common";
 import { onMounted, reactive, ref } from "vue";
 import TopBar from '@/components/index-decorate/components/top-bar.vue';
 import SearchHeader from '@/components/index-decorate/components/search-header.vue';
@@ -73,13 +74,13 @@ const mallTab = ref<string | number>('goods');
 const route = useRoute();
 const router = useRouter();
 
-const goodsList = ref<LooseValue[]>([]); // 积分商品列表
-const cateList = ref<LooseValue[]>([{ // 商品分类
+const goodsList = ref<DynRow[]>([]); // 积分商品列表
+const cateList = ref<DynRow[]>([{ // 商品分类
   name: "全部分类",
   id: 0,
 }]); // 积分分类列表
 // 商品列表请求参数
-const params = reactive<LooseValue>({
+const params = reactive<DynRow>({
   pageNumber: 1,
   pageSize: 20,
   pointsGoodsCategoryId: "",
@@ -107,8 +108,8 @@ function itemGoodsName(item) {
 function getList() {
   pointGoods(params).then((res) => {
     if (res.success) {
-      goodsList.value = (res.result as LooseValue).records;
-      total.value = (res.result as LooseValue).total;
+      goodsList.value = asDict(res.result).records;
+      total.value = asDict(res.result).total;
     }
   });
 }
@@ -117,7 +118,7 @@ function getList() {
 function getCate() {
   pointGoodsCategory(params).then((res) => {
     if (res.success) {
-      cateList.value.push(...(res.result as LooseValue).records);
+      cateList.value.push(...asDict(res.result).records);
     }
   });
 }

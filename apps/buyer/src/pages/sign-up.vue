@@ -92,7 +92,8 @@
 </template>
 
 <script setup lang="ts">
-import type { LooseValue } from "@/types/loose";
+import { asArray, asDict, asPage } from "@/types/vo/common";
+import type { DynRow } from "@/types/vo/common";
 import { onMounted, reactive, ref, computed } from "vue";
 import { useRouter } from "vue-router";
 import { Message } from "@/utils/message";
@@ -112,14 +113,14 @@ const appStore = useAppStore();
 const logoImg = computed(() => appStore.logoImg);
 
 const year = new Date().getFullYear();
-const formRegist = reactive<LooseValue>({
+const formRegist = reactive<DynRow>({
   // 注册表单
   mobilePhone: '',
   code: '',
   username: '',
   password: ''
 });
-const ruleInline = reactive<LooseValue>({
+const ruleInline = reactive<DynRow>({
   // 验证规则
   username: [{ required: true, message: '请输入用户名' }],
   password: [
@@ -193,7 +194,7 @@ function dispatchSms () {
   }).then(res => {
     if (res.success) {
       Message.success('验证码发送成功');
-      (interval as LooseValue).value = setInterval(() => {
+      (interval as DynRow).value = setInterval(() => {
         time.value--;
         if (time.value === 0) {
           time.value = 60;

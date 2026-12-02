@@ -46,36 +46,33 @@ wap 装修面板 10 个 + 3 个模板全部从「裸对象字面量 `export defa
 - **直播间添加商品无入口**：原 `callBackData` 依赖一个不存在的 emit，死代码已删；
   要恢复该功能需要补一个商品选择器。
 
-## buyer：进行中（对齐 seller 完整 strict）
+## buyer：LooseValue 已清零；完整 strict 待开
 
 buyer 已完成：基础设施 TS、SFC 全量 `lang="ts"`、`allowJs: false`、`strictTemplates: true`、
+`api.ts` 默认 `unknown`、`types/vo` 收窄助手、`LooseValue` **清零并删除** `types/loose.ts`、
 `typecheck` / `lint` / `test` / `build` 门禁全绿。
 
-尚未完成：与 seller 同级的 **LooseValue 清零 + 打开 `noImplicitAny` / `strictNullChecks`**。
+尚未完成：打开 `noImplicitAny` / `strictNullChecks`（探针约 **741** 错）。
 
-**硬约束（推进时）**：禁止新增 `LooseValue` / `LooseArray` / `type Xxx = any`；边界用 `unknown` + 收窄或真实 VO。
-ratchet：`scripts/check-loose-value-budget.mjs` 对 `apps/buyer/src` 设可递减基线（当前 **339**），只减不增。
+迁移期兜底：`DynRow`（=`any`）与 `asDict` 仍用于表单 / 动态行；新代码优先具体 VO。
+ratchet：`scripts/check-loose-value-budget.mjs` 对 buyer / seller 基线均为 **0**。
 
 | 指标 | 数值 |
 |---|---:|
-| `LooseValue` / `LooseArray` | **339** 处 / **75** 文件 |
+| `LooseValue` / `LooseArray` | **0**（已删 `types/loose.ts`） |
 | 严格模式探针错误（打开两个降级开关） | ~741 |
 | `strict` 降级开关 | 2 个（`noImplicitAny: false` + `strictNullChecks: false`） |
-| `types/loose.ts` | 仍保留（buyer 过渡用） |
-| `vue-augment` | ✅ 已去 LooseValue；原生事件用真实 Event；去掉全局 `onUpdate:modelValue` |
+| `vue-augment` | ✅ 已去万能事件；去掉全局 `onUpdate:modelValue` |
 | `api.ts` / `types/vo` | ✅ 默认 `unknown`；`asObject` / `asPage` / `asArray` / `asDict` / `DynRow` |
 
-### buyer 建议批次（对齐 seller）
+### buyer 批次
 
 | 批次 | 内容 | 状态 |
 |---|---|---|
 | B0 | ratchet 纳入 buyer 基线 + 本文档说明 | ✅ |
 | B1 | `vue-augment` 去 LooseValue / 万能事件；相关 v-model 收窄 | ✅ |
 | B2 | `api.ts` 默认 `unknown` + 高频 VO / 收窄助手 | ✅ |
-| B3 | pages：支付/购物车 → 订单/售后 → 会员/用户 → 其余 | ⏳ 进行中 |
-| B4 | components + index-decorate | ⏳ |
+| B3 | pages：支付/购物车 → 订单/售后 → 会员/用户 → 其余 | ✅ |
+| B4 | components + index-decorate | ✅ |
 | B5 | 打开完整 `strict`（`noImplicitAny` + `strictNullChecks`） | ⏳ |
-| B6 | 删 `loose.ts`、buyer 基线锁 0、文档与门禁 | ⏳ |
-
-> 说明：曾尝试机械批量剥离 `LooseValue`，会在未配套收窄的前提下把 typecheck 拉爆（数百错）。
-> 后续按页面/组件分批替换，每批保持 `typecheck` 为 0 后再递减 ratchet。
+| B6 | 删 `loose.ts`、buyer 基线锁 0、文档与门禁 | ✅ |

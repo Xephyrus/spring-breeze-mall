@@ -56,7 +56,8 @@
 </template>
 
 <script setup lang="ts">
-import type { LooseValue } from "@/types/loose";
+import { asArray, asDict, asPage } from "@/types/vo/common";
+import type { DynRow } from "@/types/vo/common";
 import { onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { articleList as getArticleListApi } from '@/api/common.js'
@@ -70,9 +71,9 @@ defineProps(['data'])
 
 const router = useRouter()
 
-const userInfo = ref<LooseValue>({}) // 用户信息
-const articleList = ref<LooseValue[]>([]) // 常见问题
-const params = reactive<LooseValue>({ // 请求常见问题参数
+const userInfo = ref<DynRow>({}) // 用户信息
+const articleList = ref<DynRow[]>([]) // 常见问题
+const params = reactive<DynRow>({ // 请求常见问题参数
   pageNumber: 1,
   pageSize: 10,
   type: 'ANNOUNCEMENT',
@@ -82,7 +83,7 @@ const params = reactive<LooseValue>({ // 请求常见问题参数
 function getArticleList () { // 获取常见问题列表
   getArticleListApi(params).then(res => {
     if (res.success) {
-      articleList.value = (res.result as LooseValue).records
+      articleList.value = asDict(res.result).records
     }
   })
 }

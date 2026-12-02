@@ -27,26 +27,26 @@
 </template>
 
 <script setup lang="ts">
-import type { LooseValue } from "@/types/loose";
 import { onMounted, reactive, ref } from "vue";
 import { Message } from "@/utils/message";
 import config from '@/config/index'
 const aMapSwitch = config.aMapSwitch
 import mapping from "@/components/map/index.vue";
 import * as API_Setup from "@/api/common.js";
-import { asObject, asPage, asArray, asVo } from "@/types/vo/common";
+import { asObject, asPage, asArray, asVo, asDict } from "@/types/vo/common";
+import type { DynRow } from "@/types/vo/common";
 
 const emit = defineEmits(['callback'])
 
 const enableMap = ref(false)
 const mapDefault = ref<string | number | boolean>("select")
-const data = reactive<Record<string, LooseValue[]>>({
+const data = reactive<Record<string, DynRow[]>>({
   province: [], //省
   city: [], //市
   area: [], //区
   street: [], //街道
 })
-const chiosend = ref<LooseValue[]>([])
+const chiosend = ref<DynRow[]>([])
 
 onMounted(() => {
   chiosend.value = new Array(4).fill("");
@@ -63,7 +63,7 @@ function changeMap(val) {
   mapDefault.value = val
 }
 
-function init(val: LooseValue, level: string | number = 'province', index = 0) {
+function init(val: DynRow, level: string | number = 'province', index = 0) {
   if (level === 0) {
     // 说明选择到了街道，将街道id存入数组
     chiosend.value.splice(3, 1, val);

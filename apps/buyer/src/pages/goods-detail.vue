@@ -30,7 +30,6 @@
 </template>
 
 <script setup lang="ts">
-import type { LooseValue } from "@/types/loose";
 defineOptions({ name: "goods-detail" });
 import {ref, onMounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
@@ -44,13 +43,14 @@ import ShowGoodsDetail from "@/components/goods-detail/show-goods-detail.vue";
 import { goodsSkuDetail } from "@/api/goods";
 import { getGoodsDistribution } from "@/api/member";
 import { asObject, asPage, asArray, asVo, asDict } from "@/types/vo/common";
+import type { DynRow } from "@/types/vo/common";
 
 const route = useRoute();
 const router = useRouter();
 
-const goodsMsg = ref<LooseValue>({}); // 商品信息
+const goodsMsg = ref<DynRow>({}); // 商品信息
 const isLoading = ref(false); // 加载状态
-const categoryBar = ref<LooseValue[]>([]); // 分类
+const categoryBar = ref<DynRow[]>([]); // 分类
 const takeDownSale = ref(false); // 是否下架
 
 // 跳转首页或商品页面

@@ -75,7 +75,8 @@
   </div>
 </template>
 <script setup lang="ts">
-import type { LooseValue } from "@/types/loose";
+import { asArray, asDict, asPage } from "@/types/vo/common";
+import type { DynRow } from "@/types/vo/common";
 import { getCurrentInstance, onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { Message, Notice } from "@/utils/message";
@@ -89,16 +90,16 @@ const route = useRoute();
 const router = useRouter();
 const instance = getCurrentInstance();
 
-const order = ref<LooseValue>({}); // 订单详情
-const orderGoods = ref<LooseValue>({}); // 订单商品
-const form = reactive<LooseValue>({ // 评分展示
+const order = ref<DynRow>({}); // 订单详情
+const orderGoods = ref<DynRow>({}); // 订单商品
+const form = reactive<DynRow>({ // 评分展示
   deliveryScore: 5,
   serviceScore: 5,
   descriptionScore: 5
 }); // 表单
 const visible = ref(false); // 图片预览
 const action = buyerUrl + '/buyer/common/upload/file'; // 上传地址
-const accessToken = reactive<Record<string, LooseValue>>({}); // 验证token
+const accessToken = reactive<DynRow>({}); // 验证token
 const previewImage = ref(''); // 预览图片地址
 const loading = ref(false); // 提交加载状态
 // el-rate SVG 通过 colors 写入 fill-color，跟随平台主题色
@@ -107,7 +108,7 @@ const rateThemeColors = ['var(--theme-color)', 'var(--theme-color)', 'var(--them
 function getOrderDetail () { // 获取订单详情
   orderDetail(String(route.query.sn ?? "") as any).then(res => {
     order.value = res.result
-    orderGoods.value = (res.result as LooseValue).orderItems[String(route.query.index ?? "")]
+    orderGoods.value = asDict(res.result).orderItems[String(route.query.index ?? "")]
     orderGoods.value['grade'] = 'GOOD'
     orderGoods.value.uploadList = []
   })

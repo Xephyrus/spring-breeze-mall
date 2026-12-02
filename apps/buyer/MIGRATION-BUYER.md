@@ -111,9 +111,8 @@ additionalData: (content, filepath) => {
 ## M2：TypeScript 化（已完成基础设施 + SFC；严格模式仍有降级）
 
 > **现状摘要（相对 seller）**：基础设施 `.ts`、SFC 全量 `lang="ts"`、`allowJs: false`、`strictTemplates: true` 均已完成；
-> 仍保留 `noImplicitAny: false` / `strictNullChecks: false`，仓库内 **339** 处 `LooseValue` / 75 文件
->（`api.ts` 默认 `unknown` + `types/vo` 收窄助手已落地；见 `apps/seller/docs/type-debt.md`）。
-> 下一步继续分批清零业务侧 `LooseValue` 并打开完整 `strict`（勿机械整仓剥离）。
+> `LooseValue` **已清零**并删除 `types/loose.ts`；`api.ts` 默认 `unknown` + `types/vo` 收窄助手已落地。
+> 仍保留 `noImplicitAny: false` / `strictNullChecks: false`（探针约 741 错，见 `apps/seller/docs/type-debt.md` B5）。
 
 ### 2.1 基础设施（已完成）
 
@@ -514,7 +513,6 @@ src/utils/request.ts(13,16): error TS7016: Could not find a declaration file for
 
 **follow-up（已完成 / 待推进）**：
 - ✅ seller wap 装修 16 文件 `lang="ts"`，且 seller 已完整 `strict`、`LooseValue` 清零（见 seller README / `docs/type-debt.md`）。
-- ✅ buyer LooseValue ratchet：`check-loose-value-budget.mjs` 基线 **339**（接入 `ci:precheck`）。
-- ✅ buyer B1：`vue-augment` 去 LooseValue / 万能事件，相关页面 v-model 收窄。
-- ✅ buyer B2：`api.ts` 默认 `unknown` + `types/vo/common`（`asObject` / `asPage` / `DynRow` 等）。
-- ⏳ buyer B3+：继续分批清零业务侧 `LooseValue` 并打开完整 `strict`（探针约 741 错；见 `apps/seller/docs/type-debt.md`）。
+- ✅ buyer LooseValue ratchet：`check-loose-value-budget.mjs` 基线 **0**（接入 `ci:precheck`）。
+- ✅ buyer B1–B4 / B6：`vue-augment`、`api.ts` unknown、`types/vo`、pages/components 清零，并删除 `types/loose.ts`。
+- ⏳ buyer B5：打开完整 `strict`（`noImplicitAny` + `strictNullChecks`，探针约 741 错；见 `apps/seller/docs/type-debt.md`）。

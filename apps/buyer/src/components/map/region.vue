@@ -10,19 +10,19 @@
   </div>
 </template>
 <script setup lang="ts">
-import type { LooseValue } from "@/types/loose";
 import type { CascaderValue } from "element-plus";
 import { ref, watch } from 'vue';
 import { getRegion } from '@/api/common.js';
 import { asObject, asPage, asArray, asVo, asDict } from "@/types/vo/common";
+import type { DynRow } from "@/types/vo/common";
 
 const props = defineProps(['addressId']);
 const emit = defineEmits(['selected']);
 
-const data = ref<LooseValue[]>([]); // 地区数据
+const data = ref<DynRow[]>([]); // 地区数据
 const addr = ref<CascaderValue>([]); // 已选路径（对齐 el-cascader modelValue）
 
-function change (val: LooseValue, selectedData?: LooseValue) { // 选择地区
+function change (val: DynRow, selectedData?: DynRow) { // 选择地区
   /**
    * @returns [regionId,region]
    */
@@ -148,15 +148,15 @@ async function reviewData () {
   addr.value = addrArr;
 }
 
-function handleData (list: LooseValue[]) {
+function handleData (list: DynRow[]) {
   // 处理接口数据
-  const item: LooseValue[] = [];
+  const item: DynRow[] = [];
   (list || []).forEach((child) => {
     const obj = {
       value: child.id,
       label: child.name,
       loading: false,
-      children: [] as LooseValue[]
+      children: [] as DynRow[]
     };
 
     if (child.level === 'street') {

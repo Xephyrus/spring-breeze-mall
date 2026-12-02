@@ -26,14 +26,15 @@
   </section>
 </template>
 <script setup lang="ts">
-import type { LooseValue } from "@/types/loose";
+import { asArray, asDict, asPage } from "@/types/vo/common";
+import type { DynRow } from "@/types/vo/common";
 import { onMounted, onBeforeUnmount, ref } from 'vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { v4 as uuid } from 'uuid';
 import Storage from '@/plugins/storage';
 import { getMemberMsg } from '@/api/login';
 import { listPointsCoupons, exchangePointsCoupon } from '@/api/pointsCoupon';
-const rows = ref<LooseValue[]>([]), pageNumber = ref(1), total = ref(0), loading = ref(false), failed = ref(false), busy = ref('');
+const rows = ref<DynRow[]>([]), pageNumber = ref(1), total = ref(0), loading = ref(false), failed = ref(false), busy = ref('');
 const balance = ref(null);
 let version = 0, alive = true;
 /** 账户标识用于隔离异步结果和重试请求号。 */
@@ -49,7 +50,7 @@ async function load() {
     const res = await listPointsCoupons({ pageNumber: pageNumber.value, pageSize: 12 });
     if (!alive || current !== version || owner !== account()) return;
     if (!res.success) throw new Error(res.message);
-    rows.value = (res.result as LooseValue).records || []; total.value = (res.result as LooseValue).total || 0;
+    rows.value = asDict(res.result).records || []; total.value = asDict(res.result).total || 0;
   } catch { if (alive && current === version && owner === account()) { rows.value = []; total.value = 0; failed.value = true; } }
   finally { if (alive && current === version) loading.value = false; }
 }
@@ -60,7 +61,7 @@ async function refreshBalance() {
   const owner = account();
   balance.value = null;
   if (!owner) return;
-  try { const res = await getMemberMsg(); if (alive && owner === account() && res.success) balance.value = (res.result as LooseValue).point || 0; }
+  try { const res = await getMemberMsg(); if (alive && owner === account() && res.success) balance.value = asDict(res.result).point || 0; }
   catch { /* 余额不可用时仍由兑换接口校验。 */ }
 }
 /** 确认积分后兑换；不确定结果保留sessionStorage请求号，刷新或重试也不会再次扣款。 */
@@ -80,7 +81,7 @@ async function exchange(item) {
     if (res.success) {
       sessionStorage.removeItem(key); ElMessage.success('兑换成功，已放入我的优惠券'); await Promise.all([load(), refreshBalance()]);
     } else { sessionStorage.removeItem(key); ElMessage.warning(res.message || '兑换失败，请重试'); await load(); }
-  } catch (error: LooseValue) {
+  } catch (error: DynRow) {
     // 服务端明确拒绝可结束本请求；超时或网络失败保留请求号，下一次先查询原结果。
     if (error?.response?.data?.success === false && owner === account()) sessionStorage.removeItem(`points-coupon:${owner}:${item.id}`);
   } finally { if (alive) busy.value = ''; }

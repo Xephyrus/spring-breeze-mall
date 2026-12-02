@@ -118,7 +118,7 @@
 
 <script setup lang="ts">
 import { asDict, asPage, asArray } from "@/types/vo/common";
-import type { LooseValue } from "@/types/loose";
+import type { DynRow } from "@/types/vo/common";
 
 import { reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
@@ -146,9 +146,9 @@ const route = useRoute();
 const router = useRouter();
 
 // 店铺装修的内容
-const modelForm = ref<LooseValue>({list: []}); // 楼层装修数据
+const modelForm = ref<DynRow>({list: []}); // 楼层装修数据
 const modelFormRef = ref(null);
-const topAdvert = ref<LooseValue>({}); // 顶部广告
+const topAdvert = ref<DynRow>({}); // 顶部广告
 const showNav = ref(false); // 是否展示分类栏
 const topSearchShow = ref(false); // 滚动后顶部搜索栏展示
 const carouselLarge = ref(false); // 不同轮播分类尺寸
@@ -156,11 +156,11 @@ const carouselOpacity = ref(false); // 不同轮播分类样式,
 const enablePageData = ref(false); //是否显示楼层装修内容
 const basePageData = ref(false); //基础店铺信息
 const showFloorView = ref(false); // 是否展示楼层装修（有有效装修数据时为 true）
-const storeMsg = ref<LooseValue>({}); // 店铺信息
-const cateList = ref<LooseValue[]>([]); // 店铺分裂
-const goodsList = ref<LooseValue[]>([]); // 商品列表
+const storeMsg = ref<DynRow>({}); // 店铺信息
+const cateList = ref<DynRow[]>([]); // 店铺分裂
+const goodsList = ref<DynRow[]>([]); // 商品列表
 const total = ref(0); // 商品数量
-const params = reactive<LooseValue>({
+const params = reactive<DynRow>({
   // 请求参数
   pageNumber: 1,
   pageSize: 20,
@@ -382,7 +382,7 @@ async function collect() {
         );
       }
     }
-  } catch (err: LooseValue) {
+  } catch (err: DynRow) {
     const msg = err?.message || err?.data?.message || "";
     if (msg.includes("重复收藏")) {
       storeCollected.value = true;

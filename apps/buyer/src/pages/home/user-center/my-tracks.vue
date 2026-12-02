@@ -41,7 +41,6 @@
 </template>
 
 <script setup lang="ts">
-import type { LooseValue } from "@/types/loose";
 import { catchHandledRequestError } from "@/utils/requestError";
 import { onMounted, reactive, ref } from "vue";
 import { useRouter } from "vue-router";
@@ -49,16 +48,17 @@ import { Message, Modal } from "@/utils/message";
 import { Delete } from '@element-plus/icons-vue';
 import { tracksList, clearTracks, clearTracksById } from "@/api/member";
 import { asObject, asPage, asArray, asVo } from "@/types/vo/common";
+import type { DynRow } from "@/types/vo/common";
 
 defineOptions({ name: "MyTrack" });
 
 const router = useRouter();
 
-const list = ref<LooseValue[]>([]); // 我的足迹，商品列表
+const list = ref<DynRow[]>([]); // 我的足迹，商品列表
 const queryFailed = ref(false); // 区分加载失败与暂无记录，支持重新查询
 let listRequestVersion = 0; // 仅允许最后一次查询更新列表与加载状态
 const spinShow = ref(false); // 控制loading是否加载
-const params = reactive<LooseValue>({
+const params = reactive<DynRow>({
   pageNumber: 1,
   pageSize: 20,
   order: "desc",

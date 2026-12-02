@@ -30,7 +30,8 @@
   </div>
 </template>
 <script setup lang="ts">
-import type { LooseValue } from "@/types/loose";
+import { asArray, asDict, asPage } from "@/types/vo/common";
+import type { DynRow } from "@/types/vo/common";
 import { onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 
@@ -40,8 +41,8 @@ const props = defineProps({
 
 const router = useRouter();
 
-const list = ref<LooseValue[]>([]);
-const goodsList = ref<LooseValue[]>([]);
+const list = ref<DynRow[]>([]);
+const goodsList = ref<DynRow[]>([]);
 const actStatus = ref(0);
 const actName = ref("限时秒杀");
 const currIndex = ref(0);

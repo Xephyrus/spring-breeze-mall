@@ -104,7 +104,8 @@
 </template>
 
 <script setup lang="ts">
-import type { LooseValue } from "@/types/loose";
+import { asArray, asDict, asPage } from "@/types/vo/common";
+import type { DynRow } from "@/types/vo/common";
 import { computed, onMounted, reactive, ref } from "vue";
 import { useRouter } from "vue-router";
 import { Message } from "@/utils/message";
@@ -125,12 +126,12 @@ const logoImg = computed(() => appStore.logoImg);
 
 const loading = ref(false); // 加载状态
 const loading1 = ref(false); // 第二步加载状态
-const formFirst = reactive<LooseValue>({ // 手机验证码表单
+const formFirst = reactive<DynRow>({ // 手机验证码表单
   // 注册表单
   mobile: '',
   code: ''
 });
-const form = reactive<LooseValue>({ // 密码
+const form = reactive<DynRow>({ // 密码
   password: '',
   oncePasd: ''
 });
@@ -223,7 +224,7 @@ function sendCode () { // 发送验证码
     sendSms(params).then(res => {
       if (res.success) {
         Message.success('验证码发送成功');
-        (interval as LooseValue).value = setInterval(() => {
+        (interval as DynRow).value = setInterval(() => {
           time.value--;
           if (time.value === 0) {
             time.value = 60;

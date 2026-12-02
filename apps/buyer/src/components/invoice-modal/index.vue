@@ -91,7 +91,7 @@ import { computed, nextTick, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { receiptSelect } from '@/api/cart';
 import { mobile, email } from "@spring-breeze/shared/regexp";
-import type { LooseValue } from '@/types/loose';
+import type { FormInstance, FormRules } from 'element-plus';
 
 defineOptions({ name: 'invoiceModal' });
 
@@ -119,7 +119,7 @@ const invoiceForm = ref({
 });
 const type = ref<string | number | boolean>(1);
 
-const formRef = ref<LooseValue>(null);
+const formRef = ref<FormInstance | null>(null);
 
 const formRules = computed(() => {
   const receiptPhoneRules = [
@@ -158,7 +158,7 @@ const formRules = computed(() => {
     };
   }
 
-  const rules: Record<string, LooseValue> = {
+  const rules: FormRules = {
     receiptPhone: receiptPhoneRules,
     receiptEmail: receiptEmailRules
   };

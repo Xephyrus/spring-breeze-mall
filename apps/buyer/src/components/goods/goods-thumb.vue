@@ -6,7 +6,6 @@
 </template>
 
 <script setup lang="ts">
-import type { LooseValue } from "@/types/loose";
 import { onBeforeUnmount, onMounted, ref, watch } from "vue";
 import defaultImg from "@/assets/images/default.png";
 
@@ -23,7 +22,7 @@ const props = defineProps({
   },
 });
 
-const rootEl = ref<LooseValue>(null);
+const rootEl = ref<HTMLElement | null>(null);
 const currentSrc = ref("");
 const loaded = ref(false);
 const error = ref(false);

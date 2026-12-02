@@ -104,7 +104,8 @@
 </template>
 
 <script setup lang="ts">
-import type { LooseValue } from "@/types/loose";
+import { asArray, asDict, asPage } from "@/types/vo/common";
+import type { DynRow } from "@/types/vo/common";
 import { computed, nextTick, onMounted, reactive, ref } from "vue";
 import { useRouter } from "vue-router";
 import { Message } from "@/utils/message";
@@ -125,8 +126,8 @@ const pendingCount = ref(null);
 const loadFailed = ref(false);
 let listRequestId = 0;
 let pendingCountRequestId = 0;
-const list = ref<LooseValue[]>([]);
-const params = reactive<LooseValue>({
+const list = ref<DynRow[]>([]);
+const params = reactive<DynRow>({
   pageNumber: 1,
   pageSize: 20,
   sort: "createTime",
@@ -134,7 +135,7 @@ const params = reactive<LooseValue>({
   memberCardStatus: "AVAILABLE",
 });
 const bindSubmitting = ref(false);
-const bindForm = ref<LooseValue>({
+const bindForm = ref<DynRow>({
   cardNo: "",
   cardSecret: "",
 });
@@ -182,7 +183,7 @@ async function refreshPendingCount() {
   try {
     const res = await getGiftCardCashMemberCardPage({ memberCardStatus: "PENDING_ACTIVATION", pageNumber: 1, pageSize: 1 });
     if (requestId === pendingCountRequestId && res.success && res.result) {
-      pendingCount.value = Number((res.result as LooseValue).total) || 0;
+      pendingCount.value = Number(asDict(res.result).total) || 0;
     }
   } catch {
     // 统计失败时保留已知数量，不将未知数量显示成零。
@@ -238,8 +239,8 @@ function getList() {
       if (requestId !== listRequestId) return;
       loading.value = false;
       if (res.success && res.result) {
-        list.value = (res.result as LooseValue).records || [];
-        total.value = (res.result as LooseValue).total || 0;
+        list.value = asDict(res.result).records || [];
+        total.value = asDict(res.result).total || 0;
         if (p.memberCardStatus === "PENDING_ACTIVATION") {
           ++pendingCountRequestId;
           pendingCount.value = Number(total.value);

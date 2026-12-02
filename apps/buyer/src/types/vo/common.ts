@@ -4,15 +4,17 @@
  */
 
 /**
- * 通用行：未收敛模块的兜底。
+ * 通用行：未收敛模块的对象兜底。
  * 迁移期用 `any` 索引以兼容模板深属性；有真实 VO 后应换成具体接口。
  */
 export type VoRow = { id?: string | number; [key: string]: any };
 
 /**
- * 动态行别名（同 VoRow）。禁止再引入 LooseValue；新代码优先具体 VO。
+ * 动态值别名（迁移期 = any）。
+ * 用于表单字段、分页参数、接口行、原始类型混用处。
+ * 新代码优先具体 VO / Query / string|number。
  */
-export type DynRow = VoRow;
+export type DynRow = any;
 
 /** 通用分页壳（对齐后端 Mybatis-Plus PageResult） */
 export interface PageRows<T = unknown> {

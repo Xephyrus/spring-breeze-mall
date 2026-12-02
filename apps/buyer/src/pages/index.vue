@@ -47,8 +47,8 @@
 </template>
 
 <script setup lang="ts">
-import type { LooseValue } from "@/types/loose";
-import { asDict, asArray } from "@/types/vo/common";
+import { asDict, asArray, asPage } from "@/types/vo/common";
+import type { DynRow } from "@/types/vo/common";
 import { onMounted, onUnmounted, ref, computed } from "vue";
 import Search from '@/components/search.vue';
 import ModelForm from '@/components/index-decorate/model-form.vue';
@@ -68,10 +68,10 @@ const props = defineProps({
   },
 });
 
-const autoCoupList = ref<LooseValue[]>([]);
+const autoCoupList = ref<DynRow[]>([]);
 const showCpmodel = ref(false);
-const modelFormData = ref<LooseValue>({ list: [] }); // 楼层装修数据
-const topAdvert = ref<LooseValue>({}); // 顶部广告
+const modelFormData = ref<DynRow>({ list: [] }); // 楼层装修数据
+const topAdvert = ref<DynRow>({}); // 顶部广告
 const showNav = ref(false); // 是否展示分类栏
 const topSearchShow = ref(false); // 滚动后顶部搜索栏展示
 const carouselLarge = ref(false); // 不同轮播分类尺寸
@@ -141,7 +141,7 @@ function getcps() {
   let datas = data.getDate();
   getAutoCoup().then(res => { //调用自动发券
     if (res.success) {
-      autoCoupList.value.push(...((res.result as LooseValue[]) || []));
+      autoCoupList.value.push(...(asArray<DynRow>(res.result) || []));
       let objs = {};
       autoCoupList.value = autoCoupList.value.reduce((cur, next) => {
         //对象去重

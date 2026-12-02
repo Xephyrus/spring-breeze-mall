@@ -96,8 +96,8 @@
   </div>
 </template>
 <script setup lang="ts">
-import { asArray } from "@/types/vo/common";
-import type { LooseValue } from "@/types/loose";
+import { asArray, asDict, asPage } from "@/types/vo/common";
+import type { DynRow } from "@/types/vo/common";
 import { nextTick, onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { Message, Notice } from "@/utils/message";
@@ -112,16 +112,16 @@ const router = useRouter();
 
 const formRef = ref(null);
 
-const goodsData = ref<LooseValue[]>([]); // 商品数据
-const reasonList = ref<LooseValue[]>([]); // 售后原因列表
-const info = ref<LooseValue>({}); // 售后信息
-const form = reactive<LooseValue>({ // 售后数据
+const goodsData = ref<DynRow[]>([]); // 商品数据
+const reasonList = ref<DynRow[]>([]); // 售后原因列表
+const info = ref<DynRow>({}); // 售后信息
+const form = reactive<DynRow>({ // 售后数据
   serviceType: 'RETURN_GOODS',
   num: 1
 });
-const uploadList = ref<LooseValue[]>([]); // 上传列表
+const uploadList = ref<DynRow[]>([]); // 上传列表
 const action = buyerUrl + '/buyer/common/upload/file'; // 上传地址
-const accessToken = reactive<Record<string, LooseValue>>({}); // 验证token
+const accessToken = reactive<DynRow>({}); // 验证token
 const visible = ref(false); // 图片预览
 const previewImage = ref(''); // 预览图片url
 

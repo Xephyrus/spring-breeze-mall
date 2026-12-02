@@ -133,13 +133,13 @@
 </template>
 
 <script setup lang="ts">
-import type { LooseValue } from "@/types/loose";
 import { computed, onMounted, onBeforeUnmount, reactive, ref } from 'vue';
 import { Refresh } from '@element-plus/icons-vue';
 import { goodsComment, goodsCommentNum } from '@/api/member.js';
 import storage from '@/plugins/storage.js';
 import StoreSide from './store-side.vue';
-import { asObject, asPage, asArray, asVo } from "@/types/vo/common";
+import { asObject, asPage, asArray, asVo, asDict } from "@/types/vo/common";
+import type { DynRow } from "@/types/vo/common";
 
 defineOptions({ name: 'ShowGoodsDetail' });
 
@@ -150,10 +150,10 @@ const props = defineProps({
   }
 });
 
-const tabNav = ref<LooseValue>(null);
-const intro = ref<LooseValue>(null);
-const comment = ref<LooseValue>(null);
-const params = ref<LooseValue>(null);
+const tabNav = ref<DynRow>(null);
+const intro = ref<DynRow>(null);
+const comment = ref<DynRow>(null);
+const params = ref<DynRow>(null);
 const sectionRefs = { intro, comment, params };
 
 const detailTabs = ref([
@@ -165,14 +165,14 @@ const activeDetailTab = ref('intro');
 const anchorStuck = ref(false);
 const lockScrollSpy = ref(false);
 let scrollTimer = null;
-const commentList = ref<LooseValue[]>([]);
+const commentList = ref<DynRow[]>([]);
 const commentParams = reactive({
   pageNumber: 1,
   pageSize: 10,
   grade: '',
   goodsId: ''
 });
-const commentTypeNum = ref<Record<string, LooseValue>>({});
+const commentTypeNum = ref<DynRow>({});
 const commentTotal = ref(0);
 
 const skuDetail = computed(() => {

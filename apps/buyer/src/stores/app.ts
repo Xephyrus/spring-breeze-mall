@@ -1,16 +1,17 @@
+import { asArray, asDict, asPage } from "@/types/vo/common";
+import type { DynRow } from "@/types/vo/common";
 import { defineStore } from "pinia";
 import storage from "@/plugins/storage";
 import defaultLogo from "@/assets/images/logo2.png";
-import type { LooseValue } from "@/types/loose";
 
 export interface AppState {
-  navList: LooseValue[];
+  navList: DynRow[];
   cartNum: number | string;
   unreadMsg: number;
   logoImg: string | undefined;
   siteName: string | undefined;
   hotWordsList: string | null | undefined;
-  category: LooseValue[] | null;
+  category: DynRow[] | null;
 }
 
 export const useAppStore = defineStore("app", {
@@ -31,10 +32,10 @@ export const useAppStore = defineStore("app", {
     })(),
   }),
   actions: {
-    setCategory(data: LooseValue[] | null) {
+    setCategory(data: DynRow[] | null) {
       this.category = data;
     },
-    setNavList(data: LooseValue[]) {
+    setNavList(data: DynRow[]) {
       this.navList = data;
     },
     setCartNum(data: number | string) {

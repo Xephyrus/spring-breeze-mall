@@ -86,11 +86,11 @@
 </template>
 
 <script setup lang="ts">
-import type { LooseValue } from "@/types/loose";
 import { ref, computed, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { ArrowRight } from '@element-plus/icons-vue';
 import { getCategory } from '@/api/goods';
+import type { DynRow } from '@/types/vo/common';
 
 const props = defineProps({
   options: {
@@ -179,7 +179,7 @@ const fallbackCategories = [
   }
 ];
 
-const systemCategories = ref<LooseValue[]>([]);
+const systemCategories = ref<DynRow[]>([]);
 const activeIndex = ref(-1);
 const activeCategory = ref(null);
 const panelVisible = ref(false);

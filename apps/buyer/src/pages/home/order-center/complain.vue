@@ -62,8 +62,8 @@
   </div>
 </template>
 <script setup lang="ts">
-import { asDict } from "@/types/vo/common";
-import type { LooseValue } from "@/types/loose";
+import { asDict, asArray, asPage } from "@/types/vo/common";
+import type { DynRow } from "@/types/vo/common";
 import { getCurrentInstance, onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { Message, Notice } from "@/utils/message";
@@ -77,18 +77,18 @@ const route = useRoute();
 const router = useRouter();
 const instance = getCurrentInstance();
 
-const order = ref<LooseValue>({}); // 订单详情
-const orderGoods = ref<LooseValue>({}); // 订单商品
-const form = reactive<LooseValue>({ // 投诉表单
+const order = ref<DynRow>({}); // 订单详情
+const orderGoods = ref<DynRow>({}); // 订单商品
+const form = reactive<DynRow>({ // 投诉表单
   complainTopic: '',
   content: ''
 }); // 表单
 const visible = ref(false); // 图片预览
 const action = ref(buyerUrl + '/buyer/common/upload/file'); // 上传地址
-const accessToken = reactive<Record<string, LooseValue>>({}); // 验证token
+const accessToken = reactive<DynRow>({}); // 验证token
 const previewImage = ref(''); // 图片地址
 const loading = ref(false); // 加载状态
-const reasonList = ref<LooseValue[]>([]); // 投诉原因
+const reasonList = ref<DynRow[]>([]); // 投诉原因
 
 function getOrderDetail() { // 获取订单详情
   orderDetail(String(route.query.sn ?? "") as any).then(res => {
@@ -103,8 +103,8 @@ function getOrderDetail() { // 获取订单详情
   })
   afterSaleReason('COMPLAIN' as any).then(res => {
     if (res.success) {
-      reasonList.value = (res.result as LooseValue[]) || []
-      form['complainTopic'] = (res.result as LooseValue[])[0].reason
+      reasonList.value = asArray<DynRow>(res.result) || []
+      form['complainTopic'] = asArray<DynRow>(res.result)[0].reason
       instance.proxy.$forceUpdate()
     }
   })

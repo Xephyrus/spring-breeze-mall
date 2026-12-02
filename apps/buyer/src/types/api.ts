@@ -2,7 +2,7 @@
  * buyer 端 api 层通用类型。
  *
  * 后端接口返回体是统一结构：`{ success, code, message, result }`。
- * 默认泛型为 `unknown`（禁止 LooseValue）；调用处传具体 VO 或在使用处收窄。
+ * 默认泛型为 `unknown`；调用处传具体 VO 或在使用处收窄。
  */
 export interface BuyerResponse<T = unknown> {
   success: boolean;

@@ -53,7 +53,6 @@
 </template>
 
 <script setup lang="ts">
-import type { LooseValue } from "@/types/loose";
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { ElMessage } from 'element-plus';
@@ -120,7 +119,7 @@ const customStyle = computed(() => {
 });
 
 const router = useRouter();
-function handleNavigate(url: LooseValue) {
+function handleNavigate(url: string | number | null | undefined) {
   if (!url) return;
   if (typeof url === "string" && url.startsWith("http")) {
     window.open(url, "_blank");
