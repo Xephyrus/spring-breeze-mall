@@ -58,7 +58,7 @@
             <el-main class="no-padding">
               <el-scrollbar class="full-height" tag="section" :native="false">
                 <div
-                  v-for="item in contacts[contacts.show]"
+                  v-for="item in contactList"
                   class="contacts-item pointer"
                   :class="{
                     selected:
@@ -141,54 +141,54 @@
                     <!-- 文件 - 图片消息 -->
                     <image-message
                       v-else-if="
-                        record.msg_type == 2 && record.file.file_type == 1
+                        record.msg_type == 2 && record.file?.file_type == 1
                       "
-                      :src="record.file.file_url"
+                      :src="record.file?.file_url"
                     />
 
                     <!-- 文件 - 音频消息 -->
                     <audio-message
                       v-else-if="
-                        record.msg_type == 2 && record.file.file_type == 2
+                        record.msg_type == 2 && record.file?.file_type == 2
                       "
-                      :src="record.file.file_url"
+                      :src="record.file?.file_url"
                     />
 
                     <!-- 文件 - 视频消息 -->
                     <video-message
                       v-else-if="
-                        record.msg_type == 2 && record.file.file_type == 3
+                        record.msg_type == 2 && record.file?.file_type == 3
                       "
                     />
 
                     <!-- 文件 - 其它格式文件 -->
                     <file-message
                       v-else-if="
-                        record.msg_type == 2 && record.file.file_type == 4
+                        record.msg_type == 2 && record.file?.file_type == 4
                       "
-                      :file="record.file"
-                      :record_id="record.id"
+                      :file="record.file ?? {}"
+                      :record_id="Number(record.id ?? 0)"
                     />
 
                     <!-- 会话记录消息 -->
                     <forward-message
                       v-else-if="record.msg_type == 3"
-                      :forward="record.forward"
-                      :record_id="record.id"
+                      :forward="(record.forward ?? []) as unknown as Record<string, unknown>[]"
+                      :record_id="Number(record.id ?? 0)"
                     />
 
                     <!-- 代码块消息 -->
                     <code-message
                       v-else-if="record.msg_type == 4"
-                      :code="record.code_block.code"
-                      :lang="record.code_block.code_lang"
+                      :code="record.code_block?.code"
+                      :lang="record.code_block?.code_lang"
                     />
 
                     <!-- 投票消息 -->
                     <vote-message
                       v-else-if="record.msg_type == 5"
-                      :record_id="record.id"
-                      :vote="record.vote"
+                      :record_id="Number(record.id ?? 0)"
+                      :vote="(record.vote ?? {}) as unknown as Record<string, unknown>"
                     />
 
                     <div v-else class="other-message">未知消息类型</div>
@@ -213,8 +213,16 @@
   </div>
 </template>
 <script setup lang="ts">
-import type { LooseValue } from "@/types/loose";
-import { ref, reactive, onMounted } from "vue";
+import {
+  asArray,
+  asNumber,
+  asString,
+  asId,
+  asVo,
+  type SearchContact,
+  type SearchRecord,
+} from "@/types/vo";
+import { computed, ref, reactive, onMounted  } from "vue";
 import { ServeGetContacts } from "@/api/contacts";
 import { ServeFindTalkRecords } from "@/api/chat";
 // 只保留实际使用的 imgZoom（原 import 里 formatSize/download 未被使用，删除时连带丢过这两个）
@@ -250,9 +258,8 @@ const title = ref("");
 const broadside = ref(false);
 const contacts = reactive<{
   show: string;
-  friends: LooseValue[];
-  groups: LooseValue[];
-  [key: string]: LooseValue;
+  friends: SearchContact[];
+  groups: SearchContact[];
 }>({
   show: "friends",
   friends: [],
@@ -268,7 +275,7 @@ const query = ref({
 // 用户聊天记录
 const records = reactive<{
   record_id: number;
-  items: LooseValue[];
+  items: SearchRecord[];
   isEmpty: boolean;
   loadStatus: number;
 }>({
@@ -293,7 +300,7 @@ const search = reactive<{
   date: string;
   page: number;
   totalPage: number;
-  items: LooseValue[];
+  items: SearchRecord[];
   isShowDate: boolean;
 }>({
   keyword: "", // 关键字查询
@@ -304,40 +311,41 @@ const search = reactive<{
   isShowDate: false,
 });
 
+/** 当前选中的联系人分组列表 */
+const contactList = computed<SearchContact[]>(() =>
+  contacts.show === "groups" ? contacts.groups : contacts.friends,
+);
+
 // 获取图片信息
-function getImgStyle(url: LooseValue) {
+function getImgStyle(url: string) {
   return imgZoom(url, 200);
 }
 
 // 获取会话记录消息名称
-function getForwardTitle(item: LooseValue) {
-  const rows = item as Array<Record<string, LooseValue>>;
-  let arr = [...new Set(rows.map((v) => v.nickname))];
-  return arr.join("、") + "的会话记录";
+function getForwardTitle(item: SearchRecord[]): string {
+  const names = [...new Set(item.map((row) => row.nickname ?? ""))].filter(Boolean);
+  return names.join("、") + "的会话记录";
 }
 
 // 获取好友列表
 function loadFriends() {
   ServeGetContacts().then(({ code, data }) => {
     if (code == 200 && Array.isArray(data)) {
-      contacts.friends = data.map((item: LooseValue) => {
-        const row = item as Record<string, LooseValue>;
-        return {
-          id: row.id,
-          type: 1,
-          avatar: row.avatar,
-          name: row.friend_remark ? row.friend_remark : row.nickname,
-        };
-      });
+      contacts.friends = asArray<Record<string, unknown>>(data).map((row) => ({
+        id: asId(row.id),
+        type: 1,
+        avatar: asString(row.avatar),
+        name: asString(row.friend_remark || row.nickname),
+      }));
     }
   });
 }
 
 // 左侧联系人菜单点击事件
-function triggerMenuItem(item: LooseValue) {
-  title.value = item.name;
+function triggerMenuItem(item: SearchContact) {
+  title.value = item.name ?? "";
   query.value.talk_type = item.type;
-  query.value.receiver_id = item.id;
+  query.value.receiver_id = asNumber(item.id);
   showBox.value = 0;
 
   triggerLoadType(0);
@@ -359,12 +367,11 @@ function loadChatRecord() {
     .then((res) => {
       if (res.code != 200) return;
 
-      const payload = (res.data ?? res.result ?? {}) as {
-        rows?: LooseValue[];
-        limit?: number;
-      };
-      const rows = Array.isArray(payload.rows) ? payload.rows : [];
-      let items: LooseValue[] = data.record_id == 0 ? [] : records.items;
+      const payload = asVo<{ rows?: unknown; limit?: number }>(
+        res.data ?? res.result,
+      );
+      const rows = asArray<SearchRecord>(payload.rows);
+      const items: SearchRecord[] = data.record_id == 0 ? [] : records.items;
 
       items.push(...rows);
 
@@ -374,8 +381,8 @@ function loadChatRecord() {
       if (records.items.length == 0) {
         records.isEmpty = true;
       } else {
-        const last = records.items[records.items.length - 1] as Record<string, LooseValue>;
-        records.record_id = Number(last.id ?? 0);
+        const last = records.items[records.items.length - 1];
+        records.record_id = asNumber(last?.id);
       }
     })
     .catch(() => {
@@ -383,7 +390,7 @@ function loadChatRecord() {
     });
 }
 
-function triggerLoadType(type: LooseValue) {
+function triggerLoadType(type: number) {
   records.record_id = 0;
   query.value.msg_type = type;
   records.isEmpty = false;

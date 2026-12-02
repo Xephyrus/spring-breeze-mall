@@ -189,6 +189,40 @@ export interface ForwardRecord {
   code_block?: ForwardRecordCode;
 }
 
+
+/** 搜索面板左侧的联系人（好友 / 群组统一结构） */
+export interface SearchContact {
+  id?: Id;
+  /** 1 好友 / 2 群组 */
+  type: number;
+  avatar?: string;
+  name?: string;
+}
+
+/** 搜索到的一条聊天记录（比合并转发多 forward / vote 两类） */
+export interface SearchRecord {
+  id?: Id;
+  avatar?: string;
+  nickname?: string;
+  nickname_remarks?: string;
+  created_at?: string;
+  /** 1 文本 / 2 文件 / 3 合并转发 / 4 代码块 / 5 群投票 */
+  msg_type?: number;
+  content?: string;
+  file?: ForwardRecordFile;
+  code_block?: ForwardRecordCode;
+  /** 合并转发：里面是一组消息 */
+  forward?: SearchRecord[];
+  /** 群投票载荷 */
+  vote?: VotePayload;
+}
+
+/** 群投票载荷（搜索面板只用来展示标题） */
+export interface VotePayload {
+  title?: string;
+  options?: Array<{ option?: string; count?: number }>;
+}
+
 /**
  * API 返回值的宽松类型（**全仓唯一允许的宽松点**）。
  *

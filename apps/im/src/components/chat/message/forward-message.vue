@@ -19,6 +19,7 @@
 </template>
 <script setup lang="ts">
 import { ref } from 'vue'
+import type { PropType } from "vue";
 import TalkForwardRecord from '@/components/chat/talk-forward-record.vue'
 import type { LooseValue } from '@/types/loose'
 
