@@ -5,8 +5,6 @@
  * 属上游历史风格），因此统一用「必填核心字段 + 索引签名」的方式声明，
  * 既给出可用的类型提示，又不因为后端多返回字段就报错。
  */
-import type { LooseValue } from "@/types/loose";
-
 /** 聊天记录（对话气泡）—— text 可能是纯文本，也可能是商品/订单等结构化 JSON */
 export interface TalkRecord {
   id?: string | number;
@@ -18,21 +16,33 @@ export interface TalkRecord {
   messageType: string | number;
   talkId?: string;
   /** MESSAGE/PICTURE 为 string；GOODS/ORDER 等为对象 */
-  text: LooseValue;
+  text: unknown;
   float: string;
   /** 前端本地标记：该条消息是否因断网未发送成功 */
   webSocketStatus?: boolean;
-  invite?: LooseValue;
+  invite?: unknown;
+  /** 群邀请里携带的对端信息（部分推送直接平铺在记录上） */
+  userId?: string | number;
+  name?: string;
+  face?: string;
   is_revoke?: number | string | boolean;
   content?: string;
-  [key: string]: LooseValue;
 }
 
 /** 会话列表项 */
 export interface TalkItem {
   index_name: string;
   userId: string;
+  /** 兼容老字段：部分接口把会话对端 id 放在 id 上 */
+  id?: string | number;
   nickname?: string;
+  /** 会话对端昵称 / 头像（列表接口与推送都会带） */
+  name?: string;
+  face?: string;
+  /** 好友在线状态（来自推送，不持久化） */
+  is_online?: number | boolean;
+  /** 本地草稿 */
+  draft_text?: string;
   unread: number;
   msg_text?: string;
   lastTalkTime?: number | string;
@@ -40,7 +50,6 @@ export interface TalkItem {
   lastMessageType?: string;
   updated_at?: number | string;
   is_top?: number;
-  [key: string]: LooseValue;
 }
 
 /** 好友登录状态推送 */
@@ -70,19 +79,18 @@ export interface EmoticonGroup {
   emoticon_id?: string;
   name?: string;
   list?: EmoticonItem[];
-  [key: string]: LooseValue;
 }
 
 /** 单个表情 */
 export interface EmoticonItem {
   emoticon_id?: string;
   url?: string;
-  [key: string]: LooseValue;
+  /** 兼容老数据：部分表情用 src 而不是 url */
+  src?: string;
 }
 
 /** 便签标签 */
 export interface NoteTag {
   id?: string;
   name?: string;
-  [key: string]: LooseValue;
 }

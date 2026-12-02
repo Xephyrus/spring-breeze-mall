@@ -34,7 +34,7 @@
                 <el-tooltip effect="dark" placement="top-start" :content="item.name ? item.name : item.name">
                   <div class="avatar">
                     <span v-show="!item.face">
-                      {{ (item.name ? item.name : item.name).substr(0, 1) }}
+                      {{ (item.name ?? "").substr(0, 1) }}
                     </span>
                     <img v-show="item.face" :src="item.face" :onerror="defaultAvatar" v-if="item.face" />
                     <face-null :text="item.name" v-else></face-null>
@@ -659,7 +659,7 @@ watch(input, (val) => {
     let str = ["", ...keyword, ""].join(".*");
     let reg = new RegExp(str);
     userTalkItem.value = talkItems.value.filter((item) =>
-      reg.test(item.name)
+      reg.test(item.name ?? "")
     );
   } else {
     userTalkItem.value = talkItems.value;

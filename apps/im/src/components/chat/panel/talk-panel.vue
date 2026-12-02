@@ -21,7 +21,7 @@
           <div v-for="(item, idx) in records" :key="idx">
             <!-- 群消息 -->
             <div v-if="item.messageType == 9" class="message-box">
-              <invite-message @cat="catFriendDetail" :invite="item.invite" />
+              <invite-message @cat="catFriendDetail" :invite="inviteOf(item)" />
             </div>
 
             <!-- 撤回消息 -->
@@ -62,10 +62,10 @@
                         right: item.float == 'right',
                       }">
                       <div class="arrow"></div>
-                      <pre v-if="!emojistwo.includes(item.text)" v-html="$sanitizeHtml(item.text)" />
-                      <pre v-if="emojistwo.includes(item.text)" v-html="$sanitizeHtml(textReplaceEmoji(item.text))" />
+                      <pre v-if="!emojistwo.includes(textOf(item))" v-html="$sanitizeHtml(textOf(item))" />
+                      <pre v-if="emojistwo.includes(textOf(item))" v-html="$sanitizeHtml(textReplaceEmoji(textOf(item)))" />
                     </div>
-                    <ImageMessage v-if="item.messageType === 'PICTURE'" :src="item.text" />
+                    <ImageMessage v-if="item.messageType === 'PICTURE'" :src="textOf(item)" />
                   </div>
                    <div v-if="item.webSocketStatus" class="tips">网络异常发送失败，请重新发送。</div>
 
@@ -73,18 +73,18 @@
                     left: item.float == 'left',
                     right: item.float == 'right',
                   }">
-                    <div class="base" @click="linkToGoods(item.text.goodsId, item.text.id)">
+                    <div class="base" @click="linkToGoods(String(goodsText(item).goodsId ?? ''), String(goodsText(item).id ?? ''))">
                       <div>
-                        <img :src="item.text.thumbnail" :onerror="defaultAvatar" class="image" />
+                        <img :src="goodsText(item).thumbnail" :onerror="defaultAvatar" class="image" />
                       </div>
                       <div>
                         <div class="goods_name">
-                          <el-tooltip class="item" effect="dark" :content="item.text.goodsName" placement="top-start">
-                            <a> {{ item.text.goodsName }} </a>
+                          <el-tooltip class="item" effect="dark" :content="goodsText(item).goodsName" placement="top-start">
+                            <a> {{ goodsText(item).goodsName }} </a>
                           </el-tooltip>
                         </div>
                         <div class="price">
-                          <span>{{ $filters.unitPrice(item.text.price, '￥') }}</span>
+                          <span>{{ $filters.unitPrice(goodsText(item).price, '￥') }}</span>
                         </div>
                       </div>
                     </div>
@@ -92,16 +92,16 @@
                   <div v-if="item.messageType == 'ORDER' && item.text != null" class="oderStyle" :class="{
                     left: item.float == 'left',
                     right: item.float == 'right',
-                  }" @click="linkToOrders(item.text.sn)">
+                  }" @click="linkToOrders(orderText(item).sn ?? '')">
                   
                     <div class="oedersn">
-                      <el-tooltip class="item" effect="dark" :content="item.text.sn" placement="top-start">
-                        <a> 订单号:{{ item.text.sn }} </a>
+                      <el-tooltip class="item" effect="dark" :content="orderText(item).sn" placement="top-start">
+                        <a> 订单号:{{ orderText(item).sn }} </a>
                       </el-tooltip>
                     </div>
                     <div class="goods-shared-box">
                      
-                      <div class="goods-item" v-for="(order,orderIndex) in item.text.orderItems" :key="orderIndex">
+                      <div class="goods-item" v-for="(order,orderIndex) in orderText(item).orderItems ?? []" :key="orderIndex">
                         <img :src="order.image" :onerror="defaultAvatar" style="height: 100px;width: 100px;" />
                         <div>
                           <span class="orderGoodsName">{{ order.name }}</span>
@@ -111,19 +111,19 @@
                         </div>
                       </div>
                       <div class="shared-goods">
-                      <div class="orderGoodsTime">{{ item.text.paymentTime }}</div>
+                      <div class="orderGoodsTime">{{ orderText(item).paymentTime }}</div>
                       <span class="orderFlowPrice">
-                        订单金额：<span>{{ $filters.unitPrice(item.text.flowPrice, '￥') }}</span>
+                        订单金额：<span>{{ $filters.unitPrice(orderText(item).flowPrice, '￥') }}</span>
                       </span> 
                       <div class="order-status">
                         <el-tag 
                           size="small"
-                          :type="item.text.orderStatus == 'CANCELLED' || item.text.orderStatus == 'UNPAID' || item.text.orderStatus == ' TAKE' ? 'info' : 'danger'">{{
-                            item.text.orderStatus == 'CANCELLED' ? '已取消' : item.text.orderStatus == 'UNPAID' ? '未付款' :
-                              item.text.orderStatus ==
-                                'PAID' ? '已付款' : item.text.orderStatus == 'UNDELIVERED' ? '待发货' : item.text.orderStatus ==
+                          :type="orderText(item).orderStatus == 'CANCELLED' || orderText(item).orderStatus == 'UNPAID' || orderText(item).orderStatus == ' TAKE' ? 'info' : 'danger'">{{
+                            orderText(item).orderStatus == 'CANCELLED' ? '已取消' : orderText(item).orderStatus == 'UNPAID' ? '未付款' :
+                              orderText(item).orderStatus ==
+                                'PAID' ? '已付款' : orderText(item).orderStatus == 'UNDELIVERED' ? '待发货' : orderText(item).orderStatus ==
                                   'DELIVERED'
-                                  ? '已发货' : item.text.orderStatus == ' COMPLETED' ? '已完成' : item.text.orderStatus == ' TAKE' ?
+                                  ? '已发货' : orderText(item).orderStatus == ' COMPLETED' ? '已完成' : orderText(item).orderStatus == ' TAKE' ?
                                     '待校验' : ''
                           }}</el-tag>
                       </div>
@@ -250,6 +250,58 @@ const props = defineProps({
     default: false,
   },
 });
+
+/** 分享商品消息的载荷 */
+interface SharedGoodsPayload {
+  goodsId?: string | number;
+  id?: string | number;
+  thumbnail?: string;
+  goodsName?: string;
+  price?: number | string;
+}
+
+/** 分享订单消息里的商品行 */
+interface SharedOrderItem {
+  image?: string;
+  name?: string;
+  goodsPrice?: number | string;
+}
+
+/** 分享订单消息的载荷 */
+interface SharedOrderPayload {
+  sn?: string;
+  orderItems?: SharedOrderItem[];
+  paymentTime?: string;
+  flowPrice?: number | string;
+  orderStatus?: string;
+}
+
+/** 文本类消息的正文（MESSAGE 是字符串，PICTURE 是图片地址） */
+function textOf(record: TalkRecord): string {
+  return typeof record.text === "string" ? record.text : "";
+}
+
+/**
+ * 分享商品的载荷。
+ *
+ * text 的类型随 messageType 变化（MESSAGE / PICTURE 是字符串，GOODS / ORDER 是对象），
+ * 所以统一收成 unknown，再按消息类型在模板分支里走各自的访问器。
+ */
+function goodsText(record: TalkRecord): SharedGoodsPayload {
+  return asVo<SharedGoodsPayload>(record.text);
+}
+
+/** 群邀请消息的载荷（invite-message 组件的 prop 形状） */
+function inviteOf(record: TalkRecord): Record<string, unknown> {
+  return asVo<Record<string, unknown>>(record.invite);
+}
+
+function orderText(record: TalkRecord): SharedOrderPayload {
+  return asVo<SharedOrderPayload>(record.text);
+}
+
+import { asVo } from "@/types/vo";
+import type { TalkRecord } from "@/stores/types";
 
 const emit = defineEmits(["close-talk"]);
 
