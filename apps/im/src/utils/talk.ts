@@ -27,6 +27,12 @@ export interface FormattedTalkItem extends TalkItem {
   is_online: number;
   talk_type: number;
   receiver_id: string | number;
+  /** 机器人会话标记 */
+  is_robot?: number | string;
+  /** 免打扰标记：0 正常 / 1 免打扰 */
+  is_disturb?: number;
+  /** 好友备注名 */
+  remark_name?: string;
 }
 
 /** 格式化聊天对话列表数据 */

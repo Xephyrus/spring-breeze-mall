@@ -1,3 +1,4 @@
+import type { FormattedTalkItem } from "@/utils/talk";
 import { defineStore } from "pinia";
 import { getSort, getMutipSort } from "@/utils/functions";
 import type { LooseValue } from "@/types/loose";
@@ -13,7 +14,7 @@ interface UnreadMessage {
 export const useTalkStore = defineStore("talks", {
   state: (): {
     /** 用户对话列表 */
-    items: TalkItem[];
+    items: FormattedTalkItem[];
     /** 最后一条未读消息 */
     unreadMessage: UnreadMessage;
     /** 对话列表重载状态 */
@@ -29,9 +30,10 @@ export const useTalkStore = defineStore("talks", {
   }),
   getters: {
     // 过滤所有置顶对话列表
-    topItems: (state): TalkItem[] => state.items.filter((item) => item.is_top === 1),
+    topItems: (state): FormattedTalkItem[] =>
+    state.items.filter((item) => item.is_top === 1),
     // 原 vuex getter，注意：sort 会原地修改 items 数组（历史行为，原样保留）
-    talkItems: (state): TalkItem[] =>
+    talkItems: (state): FormattedTalkItem[] =>
       state.items.sort(getMutipSort([getSort((a: TalkItem, b: TalkItem) => (a.lastTalkTime ?? 0) > (b.lastTalkTime ?? 0))])),
     // 消息未读数总计
     unreadNum: (state): number =>
@@ -40,7 +42,7 @@ export const useTalkStore = defineStore("talks", {
   },
   actions: {
     // 设置对话列表
-    SET_TALK_ITEMS(resource: { items: TalkItem[] }): void {
+    SET_TALK_ITEMS(resource: { items: FormattedTalkItem[] }): void {
       this.items = resource.items;
     },
 
@@ -55,7 +57,7 @@ export const useTalkStore = defineStore("talks", {
     },
 
     // 新增对话节点
-    PUSH_TALK_ITEM(resource: TalkItem): void {
+    PUSH_TALK_ITEM(resource: FormattedTalkItem): void {
       this.items.push(resource);
     },
 
@@ -75,7 +77,7 @@ export const useTalkStore = defineStore("talks", {
         ) {
           item.unread = (item.unread ?? 0) + 1;
           item.msg_text = resource.msg_text;
-          item.lastTalkTime = resource.updated_at;
+          item.lastTalkTime = resource.updated_at ?? item.lastTalkTime;
           item.lastTalkMessage = resource.msg_text;
           if (resource.lastMessageType) {
             item.lastMessageType = resource.lastMessageType;

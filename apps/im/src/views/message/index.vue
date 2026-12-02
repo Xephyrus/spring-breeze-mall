@@ -156,7 +156,9 @@
   </div>
 </template>
 <script setup lang="ts">
-import type { LooseValue } from "@/types/loose";
+import type { ComponentPublicInstance } from "vue";
+import type { LocationQuery } from "vue-router";
+import type { FormattedTalkItem } from "@/utils/talk";
 import {
   computed,
   getCurrentInstance,
@@ -201,7 +203,7 @@ const route = useRoute();
 
 // 全局属性（$user/$contextmenu）与全局 mixin 方法（initialize/loadUserSetting）经实例代理访问
 const instance = getCurrentInstance()!;
-const proxy = instance.proxy as LooseValue;
+const proxy = instance.proxy as ComponentPublicInstance;
 
 const appStore = useAppStore();
 const userStore = useUserStore();
@@ -216,7 +218,17 @@ const subHeaderShadow = ref(false);
 const launchGroupShow = ref(false);
 
 // 对话面板的传递参数
-const params = ref<Record<string, LooseValue>>({
+/** 对话面板参数（传给 TalkPanel） */
+interface DialogueParams {
+  talk_type: number;
+  receiver_id: string | number;
+  nickname: string;
+  clickFlag: boolean;
+  talkId?: string | number;
+  is_robot?: number | string;
+}
+
+const params = ref<DialogueParams>({
   talk_type: 0,
   receiver_id: 0,
   nickname: "",
@@ -243,13 +255,13 @@ const {
   loadStoreChatList: loadStoreChatListWithHooks,
 } = useChatSession({
   createTalk: (id) => createTalk(id),
-  clickTab: (id, data, index) => clickTab(id, data, index),
+  // 组合式函数传进来的 data 是 unknown（来自会话列表行），这里收成会话项\n  clickTab: (id, data, index) =>\n    clickTab(id, (data ?? null) as FormattedTalkItem | null, index),
   getGoodsParams: () => goodsParams.value,
 });
 
 // 消息未读数计时器
 let interval: ReturnType<typeof setInterval> | null = null;
-const userTalkItem = ref<LooseValue[]>([]);
+const userTalkItem = ref<FormattedTalkItem[]>([]);
 
 // 原 vuex mapGetters(["topItems", "talkItems", "unreadNum", "talkNum"])
 const topItems = computed(() => talkStore.topItems);
@@ -298,17 +310,17 @@ const isFriendOnline = computed(() => {
 // 这些依赖以显式 hooks 形式传入组合式函数，不再需要桥接，也不再需要 defineExpose。
 
 // 初始化商品参数
-function initGoodsParams(query: LooseValue) {
+function initGoodsParams(query: LocationQuery) {
   goodsParams.value = {
-    goodsId: query.goodsId || '',
-    skuId: query.skuId || '',
+    goodsId: String(query.goodsId ?? ""),
+    skuId: String(query.skuId ?? ""),
   };
 
   console.log('初始化商品参数:', goodsParams.value);
 }
 
 //创建会话
-async function createTalk(id: LooseValue) {
+async function createTalk(id: string | number) {
   await ServeCreateTalkList(id);
 
   await loadChatList();
@@ -336,7 +348,7 @@ function clearTalk() {
 }
 
 // 工具栏事件
-function triggerSubMenu(type: LooseValue) {
+function triggerSubMenu(type: number) {
   closeSubMenu();
 
   if (type == 1) {
@@ -370,7 +382,7 @@ function loadChatList() {
         );
         const takeData = takeIndex >= 0 ? talkItems.value[takeIndex] : null;
         if (takeData) {
-          clickTab(targetId, takeData, takeIndex);
+          clickTab(String(targetId), takeData, takeIndex);
         }
       }
     })
@@ -381,26 +393,28 @@ function loadChatList() {
 }
 
 // 切换聊天栏目
-function clickTab(id: LooseValue, val: LooseValue = null, index: LooseValue = undefined) {
+function clickTab(
+  id: string | number,
+  val: FormattedTalkItem | null = null,
+  index?: number,
+) {
   if (!id) return;
-  activeIndex.value = index;
-  let item =
-    talks.value.find((item) => {
-      return item.userId == id;
-    }) || val || {};
+  activeIndex.value = index ?? 9999999;
+  const found = talks.value.find((talk) => talk.userId == id);
+  const item: FormattedTalkItem | null = found ?? val ?? null;
   // 点击当前栏目存储当前用户的信息
-  userStore.toUser = val || item;
+  userStore.toUser = val || found;
 
-  let nickname = item.name;
-  const talkId = item.id || val?.id;
+  const nickname = item?.name ?? "";
+  const talkId = item?.id || val?.id;
 
   if (!talkId) return;
 
   params.value = {
     talk_type: 1,
-    receiver_id: item.userId || id,
+    receiver_id: item?.userId ?? id,
     nickname,
-    is_robot: item.is_robot,
+    is_robot: item?.is_robot,
     talkId,
     clickFlag: true
   };
@@ -408,8 +422,8 @@ function clickTab(id: LooseValue, val: LooseValue = null, index: LooseValue = un
   // 更新信息
   dialogueStore.UPDATE_DIALOGUE_MESSAGE({
     talk_type: 1,
-    receiver_id: item.userId,
-    is_robot: item.is_robot,
+    receiver_id: item?.userId ?? id,
+    is_robot: Number(item?.is_robot ?? 0),
   });
 
   nextTick(() => {
@@ -425,7 +439,7 @@ function clickTab(id: LooseValue, val: LooseValue = null, index: LooseValue = un
 }
 
 // 修改当前对话
-function changeTalk(index_name: LooseValue) {
+function changeTalk(index_name: string) {
   console.log("修改当前对话", index_name);
   sessionStorage.setItem("send_message_index_name", index_name);
   loadChatList();
@@ -443,7 +457,7 @@ function closeTalk() {
 }
 
 // 对话列表的右键自定义菜单
-function talkItemsMenu(item: LooseValue, event: LooseValue) {
+function talkItemsMenu(item: FormattedTalkItem, event: MouseEvent) {
   let items = {
     items: [
       {
@@ -521,7 +535,7 @@ function talkItemsMenu(item: LooseValue, event: LooseValue) {
 }
 
 // 置顶栏右键菜单栏
-function topItemsMenu(item: LooseValue, event: LooseValue) {
+function topItemsMenu(item: FormattedTalkItem, event: MouseEvent) {
   proxy.$contextmenu({
     items: [
       {
@@ -540,7 +554,7 @@ function topItemsMenu(item: LooseValue, event: LooseValue) {
 }
 
 // 会话列表置顶
-function topChatItem(item: LooseValue) {
+function topChatItem(item: FormattedTalkItem) {
   ServeTopTalkList({
     list_id: item.id,
     type: item.is_top == 0 ? 1 : 2,
@@ -555,7 +569,7 @@ function topChatItem(item: LooseValue) {
 }
 
 // 设置消息免打扰
-function setNotDisturb(item: LooseValue) {
+function setNotDisturb(item: FormattedTalkItem) {
   ServeSetNotDisturb({
     talk_type: item.talk_type,
     receiver_id: item.receiver_id,
@@ -571,7 +585,7 @@ function setNotDisturb(item: LooseValue) {
 }
 
 // 移除会话列表
-function delChatItem(item: LooseValue) {
+function delChatItem(item: FormattedTalkItem) {
   ServeDeleteTalkList({
     list_id: item.id,
   }).then(({ code }) => {
@@ -583,7 +597,7 @@ function delChatItem(item: LooseValue) {
 }
 
 // 解除好友关系
-function removeFriend(item: LooseValue) {
+function removeFriend(item: FormattedTalkItem) {
   ServeDeleteContact({
     friend_id: item.receiver_id,
   }).then(({ code }) => {
@@ -598,7 +612,7 @@ function removeFriend(item: LooseValue) {
 }
 
 // 修改好友备注信息
-function editFriendRemarks(item: LooseValue) {
+function editFriendRemarks(item: FormattedTalkItem) {
   let title = `您正在设置【${item.name}】好友的备注信息`;
 
   if (item.remark_name) {
