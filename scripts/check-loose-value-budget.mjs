@@ -1,77 +1,78 @@
 #!/usr/bin/env node
 /**
- * 检查：`LooseValue` / `LooseArray`（= `any` 的别名）不能重新出现。
+ * 检查：`LooseValue` / `LooseArray`（= `any` 的别名）只减不增。
  *
- * 背景：Cursor 曾用 `type LooseValue = any` 把 strictTemplates 报出来的类型错误
- * 一次性「抹平」（seller 81 处、buyer 478 处）。这种别名比直接写 `any` 更危险 ——
- * 名字看起来像正经类型，实际上把模板检查整个关掉了。
- *
- * seller 已经清零并删掉了 `types/loose.ts`，这里加一道 ratchet 把成果锁住：
- * - 再出现任何 `LooseValue` / `LooseArray` → 失败；
- * - 也不要新增同类的 `type XxxValue = any` 包装。
+ * seller 已清零（基线 0）；buyer 仍在过渡期，用可递减基线锁住，禁止回潮。
+ * 不要新增同类的 `type XxxValue = any` 包装。
  *
  * 用法：node scripts/check-loose-value-budget.mjs
  */
-import fs from 'node:fs'
-import path from 'node:path'
+import fs from "node:fs";
+import path from "node:path";
 
-/** 允许出现的次数上限（只减不增；seller 已到 0） */
-const BASELINE = 0
+/** 各端允许的上限（只减不增） */
+const BUDGETS = {
+  "apps/seller/src": 0,
+  "apps/buyer/src": 477,
+};
 
-/** 参与统计的前端项目 */
-const ROOTS = ['apps/seller/src']
+const GENERATED = new Set([
+  "apps/seller/src/components.d.ts",
+  "apps/buyer/src/components.d.ts",
+]);
 
-/** 自动生成的声明文件不参与统计 */
-const GENERATED = new Set(['apps/seller/src/components.d.ts'])
-
-const files = []
-const walk = (dir) => {
+function walk(dir, out = []) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    const full = path.join(dir, entry.name)
+    const full = path.join(dir, entry.name);
     if (entry.isDirectory()) {
-      if (['node_modules', 'dist', 'public'].includes(entry.name)) continue
-      walk(full)
+      if (["node_modules", "dist", "public"].includes(entry.name)) continue;
+      walk(full, out);
     } else if (/\.(ts|d\.ts|vue)$/.test(entry.name)) {
-      files.push(full)
+      out.push(full);
     }
+  }
+  return out;
+}
+
+function countHits(root) {
+  if (!fs.existsSync(root)) return [];
+  const hits = [];
+  for (const file of walk(root)) {
+    const normalized = file.split(path.sep).join("/");
+    if (GENERATED.has(normalized)) continue;
+    const lines = fs.readFileSync(file, "utf8").split(/\r?\n/);
+    lines.forEach((line, index) => {
+      const code = line.replace(/\/\/.*$/, "").replace(/\/\*.*?\*\//g, "");
+      if (/\bLoose(Value|Array)\b/.test(code)) {
+        hits.push({ file: normalized, line: index + 1, text: line.trim() });
+      }
+    });
+  }
+  return hits;
+}
+
+let failed = false;
+for (const [root, baseline] of Object.entries(BUDGETS)) {
+  const hits = countHits(root);
+  const label = root;
+  if (hits.length > baseline) {
+    failed = true;
+    console.error(
+      `✗ ${label}: LooseValue/LooseArray ${hits.length} 处，上限 ${baseline}。\n` +
+        "  别名就是 any。请给真实类型；边界用 unknown 并在使用处收窄。\n",
+    );
+    for (const hit of hits.slice(0, 40)) {
+      console.error(`  ${hit.file}:${hit.line}  ${hit.text}`);
+    }
+    if (hits.length > 40) console.error(`  … 另有 ${hits.length - 40} 处`);
+  } else if (hits.length < baseline) {
+    failed = true;
+    console.error(
+      `✗ ${label}: 实际 ${hits.length} 处，比基线 ${baseline} 少 —— 请把 BUDGETS['${root}'] 调成 ${hits.length}。`,
+    );
+  } else {
+    console.log(`✓ ${label}: LooseValue/LooseArray ${hits.length} 处（上限 ${baseline}）`);
   }
 }
 
-for (const root of ROOTS) {
-  if (fs.existsSync(root)) walk(root)
-}
-
-const hits = []
-for (const file of files) {
-  const normalized = file.split(path.sep).join('/')
-  if (GENERATED.has(normalized)) continue
-  const lines = fs.readFileSync(file, 'utf8').split(/\r?\n/)
-  lines.forEach((line, index) => {
-    // 注释里提到名字不算违规（本仓库的说明性注释会讲到这段历史）
-    const code = line.replace(/\/\/.*$/, '').replace(/\/\*.*?\*\//g, '')
-    if (/\bLoose(Value|Array)\b/.test(code)) {
-      hits.push({ file: normalized, line: index + 1, text: line.trim() })
-    }
-  })
-}
-
-if (hits.length > BASELINE) {
-  console.error(
-    `✗ LooseValue / LooseArray 出现 ${hits.length} 处，上限 ${BASELINE} 处。\n` +
-      '  这个别名就是 any，会把模板类型检查关掉。请给真实类型；\n' +
-      '  确实没法收窄的边界，用 `unknown` 并在使用处收窄。\n',
-  )
-  for (const hit of hits) {
-    console.error(`  ${hit.file}:${hit.line}  ${hit.text}`)
-  }
-  process.exit(1)
-}
-
-if (hits.length < BASELINE) {
-  console.error(
-    `✗ 实际 ${hits.length} 处，比基线 ${BASELINE} 还少 —— 请把脚本里的 BASELINE 调成 ${hits.length}。`,
-  )
-  process.exit(1)
-}
-
-console.log(`✓ LooseValue / LooseArray: ${hits.length} 处（上限 ${BASELINE}）`)
+if (failed) process.exit(1);

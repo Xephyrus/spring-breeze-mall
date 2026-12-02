@@ -18,7 +18,7 @@
 | `"onUpdate:modelValue"` 全局兜底 | **已删**（删后暴露的 127 处真实类型不匹配已全部修完） |
 | `strict` 降级开关 | **0**（`noImplicitAny` / `strictNullChecks` 都跟随 `strict: true`） |
 | 严格模式错误 | **0** |
-| ratchet | `scripts/check-loose-value-budget.mjs`，基线锁 0，已接入 `ci:precheck` |
+| ratchet | `scripts/check-loose-value-budget.mjs`，seller 基线锁 **0**，已接入 `ci:precheck` |
 
 ### seller 的 `defineComponent` 覆盖
 
@@ -46,32 +46,35 @@ wap 装修面板 10 个 + 3 个模板全部从「裸对象字面量 `export defa
 - **直播间添加商品无入口**：原 `callBackData` 依赖一个不存在的 emit，死代码已删；
   要恢复该功能需要补一个商品选择器。
 
-## buyer：SFC / strictTemplates 已齐，完整 strict 尚未开始
+## buyer：进行中（对齐 seller 完整 strict）
 
-buyer 已完成：基础设施 TS、SFC 全量 `lang="ts"`、`allowJs: false`、`strictTemplates: true`。
-尚未做的是与 seller 同级的 **LooseValue 清零 + 打开 `noImplicitAny` / `strictNullChecks`**。
+buyer 已完成：基础设施 TS、SFC 全量 `lang="ts"`、`allowJs: false`、`strictTemplates: true`、
+`typecheck` / `lint` / `test` / `build` 门禁全绿。
 
-起点（实测）：
+尚未完成：与 seller 同级的 **LooseValue 清零 + 打开 `noImplicitAny` / `strictNullChecks`**。
+
+**硬约束（推进时）**：禁止新增 `LooseValue` / `LooseArray` / `type Xxx = any`；边界用 `unknown` + 收窄或真实 VO。
+ratchet：`scripts/check-loose-value-budget.mjs` 对 `apps/buyer/src` 设可递减基线（当前 **477**），只减不增。
 
 | 指标 | 数值 |
 |---|---:|
-| `LooseValue` / `LooseArray` | 497 处 / 82 个文件 |
-| 严格模式错误（打开两个开关） | 741 |
+| `LooseValue` / `LooseArray` | **477** 处 / **82** 文件 |
+| 严格模式探针错误（打开两个降级开关） | ~741 |
 | `strict` 降级开关 | 2 个（`noImplicitAny: false` + `strictNullChecks: false`） |
+| `types/loose.ts` | 仍保留（buyer 过渡用） |
+| `vue-augment` | 仍含 `LooseValue` 事件/属性兜底（未对齐 seller） |
 
-分布（严格模式错误按目录）：
+### buyer 建议批次（对齐 seller，尚未全部落地）
 
-| 目录 | 错误数 |
-|---|---:|
-| `pages/home` | 251 |
-| `pages`（顶层页） | 136 |
-| `components/index-decorate` | 73 |
-| `pages/payment` | 60 |
-| `components/goods-detail` | 48 |
-| `pages/shop-entry` | 43 |
-| `components/map` | 27 |
-| `components/nav` | 25 |
-| `pages/promotion` | 21 |
-| 其余 | 57 |
+| 批次 | 内容 | 状态 |
+|---|---|---|
+| B0 | ratchet 纳入 buyer 基线 + 本文档说明 | ✅ |
+| B1 | `vue-augment` 去 LooseValue / 万能事件；必要时补 `draggable.ts` | ⏳ |
+| B2 | `api.ts` 默认 `unknown` + 高频 VO / 收窄助手 | ⏳ |
+| B3 | pages：支付/购物车 → 订单/售后 → 会员/用户 → 其余 | ⏳ |
+| B4 | components + index-decorate | ⏳ |
+| B5 | 打开完整 `strict`（`noImplicitAny` + `strictNullChecks`） | ⏳ |
+| B6 | 删 `loose.ts`、buyer 基线锁 0、文档与门禁 | ⏳ |
 
-计划按 seller 的同一套路子分 5 批：payment → cart/order → member → goods/components → index-decorate。
+> 说明：曾尝试机械批量剥离 `LooseValue`，会在未配套收窄的前提下把 typecheck 拉爆（数百错）。
+> 后续按页面/组件分批替换，每批保持 `typecheck` 为 0 后再递减 ratchet。
