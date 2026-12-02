@@ -95,16 +95,16 @@
 import { useTable } from "@/utils/use-table";
 import { ref } from "vue";
 import { useRouter } from "vue-router";
-import { getPintuanList, updatePintuanStatus } from "@/api/promotion";
+import { getGroupBuyList, updateGroupBuyStatus } from "@/api/promotion";
 import { ElMessage } from "element-plus";
 import type { FormInstance } from "element-plus";
 import { Modal } from "@/utils/message";
 
-defineOptions({ name: "pintuan" });
+defineOptions({ name: "GroupBuy" });
 
 type PromotionStatus = "NEW" | "START" | "END" | "CLOSE" | string;
 
-type PintuanRow = {
+type GroupBuyRow = {
   id?: string | number;
   promotionName?: string;
   promotionStatus?: PromotionStatus;
@@ -116,8 +116,8 @@ type PintuanRow = {
 
 
 
-function asRow(row: unknown): PintuanRow {
-  return row as PintuanRow;
+function asRow(row: unknown): GroupBuyRow {
+  return row as GroupBuyRow;
 }
 
 const router = useRouter();
@@ -136,7 +136,7 @@ const {
   handleCurrentChange,
   handleSizeChange,
   handleSearch,
-} = useTable<PintuanRow>(getPintuanList, {
+} = useTable<GroupBuyRow>(getGroupBuyList, {
   form: { sort: "createTime", order: "desc", promotionName: "", promotionStatus: "" },
   pageSize: 20,
   beforeRequest: (params: Record<string, unknown>) => {
@@ -172,7 +172,7 @@ function promotionStatusTagType(status: PromotionStatus | undefined): "info" | "
 }
 function view(v: unknown) {
   const row = asRow(v);
-  router.push({ name: "pintuan-goods", query: { id: String(row.id) } });
+  router.push({ name: "group-buy-goods", query: { id: String(row.id) } });
 }
 function close(v: unknown) {
   const row = asRow(v);
@@ -180,7 +180,7 @@ function close(v: unknown) {
     title: "确认关闭",
     content: "您确认要关闭此拼团活动?",
     onOk: () => {
-      updatePintuanStatus(row.id!).then((res) => {
+      updateGroupBuyStatus(row.id!).then((res) => {
         Modal.remove();
         if (res.success) {
           ElMessage.success("操作成功");

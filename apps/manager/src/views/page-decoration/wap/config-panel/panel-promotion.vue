@@ -16,7 +16,7 @@
     </div>
 
     <template v-if="activeTab === 'content'">
-      <div class="panel-card" v-if="!isPintuan">
+      <div class="panel-card" v-if="!isGroupBuy">
         <div class="section-title">图标设置</div>
         <div class="section-tip">支持上传 1 张图片，建议 124*32px</div>
         <div class="icon-row">
@@ -28,7 +28,7 @@
         </div>
       </div>
 
-      <div class="panel-card" v-if="isPintuan">
+      <div class="panel-card" v-if="isGroupBuy">
         <div class="section-title">头部设置</div>
         <div class="ctrl-row">
           <div class="ctrl-label">选择风格</div>
@@ -88,7 +88,7 @@
         </template>
       </div>
 
-      <div class="panel-card" v-if="!isPintuan">
+      <div class="panel-card" v-if="!isGroupBuy">
         <div class="section-title">标题设置</div>
         <div class="ctrl-row">
           <div class="ctrl-label">标题内容</div>
@@ -96,11 +96,11 @@
             <el-input
               v-model="firstItem.title1"
               maxlength="10"
-              :placeholder="isSeckill ? '邀请你的好友来参与' : (isKanjia ? '邀请好友来砍价' : '精彩抢先看')"
+              :placeholder="isSeckill ? '邀请你的好友来参与' : (isBargain ? '邀请好友来砍价' : '精彩抢先看')"
             />
           </div>
         </div>
-        <div class="ctrl-row" v-if="!isLive && !isSeckill && !isKanjia">
+        <div class="ctrl-row" v-if="!isLive && !isSeckill && !isBargain">
           <div class="ctrl-label">更多链接</div>
           <div class="ctrl-body">
             <span class="link-text" v-if="local.moreUrl && local.moreUrl.___type">
@@ -118,13 +118,13 @@
           <div class="ctrl-body">
             <el-checkbox v-model="local.showGoodsName">商品名称</el-checkbox>
             <el-checkbox v-model="local.showGoodsPrice">商品价格</el-checkbox>
-            <template v-if="isPintuan">
+            <template v-if="isGroupBuy">
               <el-checkbox v-model="local.showGroupTag">活动标签</el-checkbox>
               <el-checkbox v-model="local.showOriginalPrice">商品原价</el-checkbox>
             </template>
           </div>
         </div>
-        <div class="ctrl-row" v-if="isPintuan">
+        <div class="ctrl-row" v-if="isGroupBuy">
           <div class="ctrl-label">拼团按钮</div>
           <div class="ctrl-body">
             <el-radio-group v-model="local.showGroupBtn">
@@ -137,12 +137,12 @@
     </template>
 
     <template v-else>
-      <div class="panel-card" v-if="isPintuan || isLive || isSeckill || isKanjia">
+      <div class="panel-card" v-if="isGroupBuy || isLive || isSeckill || isBargain">
         <div class="section-title">布局设置</div>
         <div class="ctrl-row">
           <div class="ctrl-label">展示样式</div>
           <div class="ctrl-body">
-            <div class="seg layout-seg" :class="{ 'layout-seg-3': isLive && !isPintuan }">
+            <div class="seg layout-seg" :class="{ 'layout-seg-3': isLive && !isGroupBuy }">
               <div
                 v-for="opt in layoutOptions"
                 :key="opt.value"
@@ -171,7 +171,7 @@
           :default-value="defaults.titleColor"
         />
         <color-field
-          v-if="!isSeckill && !isKanjia"
+          v-if="!isSeckill && !isBargain"
           v-model="local.moreColor"
           label="更多按钮颜色"
           :default-value="defaults.moreColor"
@@ -314,7 +314,7 @@ const pickTarget = ref("icon");
 const firstItem = computed(() => {
       return (local.list && local.list?.[0]) || {};
     });
-const isPintuan = computed(() => {
+const isGroupBuy = computed(() => {
       return props.res.promotionsType === "PINTUAN" || firstItem.value.type === "PINTUAN";
     });
 const isLive = computed(() => {
@@ -325,20 +325,20 @@ const isSeckill = computed(() => {
         props.res.promotionsType === "SECKILL" || firstItem.value.type === "SECKILL"
       );
     });
-const isKanjia = computed(() => {
+const isBargain = computed(() => {
       return (
         props.res.promotionsType === "KANJIA" || firstItem.value.type === "KANJIA"
       );
     });
 const layoutOptions = computed(() => {
-      if (isLive.value && !isPintuan.value) {
+      if (isLive.value && !isGroupBuy.value) {
         return [
           { value: "1", title: "单行" },
           { value: "2", title: "多行" },
           { value: "3", title: "双排" },
         ];
       }
-      if ((isSeckill.value || isKanjia) && !isPintuan.value) {
+      if ((isSeckill.value || isBargain) && !isGroupBuy.value) {
         return [
           { value: "1", title: "样式一" },
           { value: "2", title: "样式二" },

@@ -478,7 +478,7 @@ const MP_KEYWORD_LABELS = {
   WARM_REMIND: "温馨提醒",
   LOGISTICS_TIME: "发货时间",
   COMPLETE_TIME: "完成时间",
-  PINTUAN_TIME: "成团时间",
+  GROUP_BUY_TIME: "成团时间",
   REMARK: "温馨提示",
   LOGISTICS_NAME: "快递公司",
   LOGISTICS_NO: "快递单号",

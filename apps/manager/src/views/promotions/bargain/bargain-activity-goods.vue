@@ -138,16 +138,16 @@
 <script setup lang="ts">
 import { getCurrentInstance, onMounted, reactive, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { getKanJiaGoodsList } from "@/api/promotion";
+import { getBargainGoodsList } from "@/api/promotion";
 import type { FormInstance, TableInstance } from "element-plus";
 
-defineOptions({ name: "kanjia-activity-goods" });
+defineOptions({ name: "BargainActivityGoods" });
 
 defineEmits(["selected"]);
 
 type PromotionStatus = "NEW" | "START" | "END" | "CLOSE" | string;
 
-type KanjiaGoodsRow = {
+type BargainGoodsRow = {
   id?: string | number;
   goodsId?: string | number;
   skuId?: string | number;
@@ -162,7 +162,7 @@ type KanjiaGoodsRow = {
   promotionStatus?: PromotionStatus;
 };
 
-type KanjiaSearchForm = {
+type BargainSearchForm = {
   pageNumber: number;
   pageSize: number;
   sort: string;
@@ -174,8 +174,8 @@ type KanjiaSearchForm = {
 };
 
 
-function asRow(row: unknown): KanjiaGoodsRow {
-  return row as KanjiaGoodsRow;
+function asRow(row: unknown): BargainGoodsRow {
+  return row as BargainGoodsRow;
 }
 
 const route = useRoute();
@@ -187,7 +187,7 @@ const tableRef = ref<TableInstance | null>(null);
 
 const selectDate = ref<Date[] | string[]>([]);
 const loading = ref(true);
-const searchForm = reactive<KanjiaSearchForm>({
+const searchForm = reactive<BargainSearchForm>({
   pageNumber: 1,
   pageSize: 20,
   sort: "createTime",
@@ -195,7 +195,7 @@ const searchForm = reactive<KanjiaSearchForm>({
   goodsName: "",
   promotionStatus: "",
 });
-const data = ref<KanjiaGoodsRow[]>([]);
+const data = ref<BargainGoodsRow[]>([]);
 const total = ref(0);
 const _selectCoupon = ref<unknown[]>([]);
 
@@ -275,7 +275,7 @@ function getDataList() {
     searchForm.startTime = null;
     searchForm.endTime = null;
   }
-  getKanJiaGoodsList(searchForm)
+  getBargainGoodsList(searchForm)
     .then((res) => {
       if (res.success && res.result) {
         data.value = res.result.records ?? [];

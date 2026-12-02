@@ -1,5 +1,5 @@
 <template>
-  <div class="pintuan-goods-page">
+  <div class="group-buy-goods-page">
     <!-- 顶部标题与返回栏 -->
     <el-card shadow="never" class="header-card">
       <div class="page-header-row">
@@ -7,15 +7,15 @@
           <div class="header-title">
             <span>拼团活动商品管理</span>
             <el-tag
-              v-if="pintuanInfo.promotionStatus"
-              :type="promotionStatusTagType(pintuanInfo.promotionStatus)"
+              v-if="groupBuyInfo.promotionStatus"
+              :type="promotionStatusTagType(groupBuyInfo.promotionStatus)"
               size="small"
               effect="plain"
               class="status-tag"
             >
-              {{ promotionStatusText(pintuanInfo.promotionStatus) }}
+              {{ promotionStatusText(groupBuyInfo.promotionStatus) }}
             </el-tag>
-            <span v-if="pintuanId" class="activity-id font-mono">ID: {{ pintuanId }}</span>
+            <span v-if="groupBuyId" class="activity-id font-mono">ID: {{ groupBuyId }}</span>
           </div>
         </div>
         <div class="header-right">
@@ -33,67 +33,67 @@
 
       <el-descriptions :column="3" border class="custom-descriptions">
         <el-descriptions-item label="活动名称">
-          <span class="font-semibold text-dark">{{ pintuanInfo.promotionName || "-" }}</span>
+          <span class="font-semibold text-dark">{{ groupBuyInfo.promotionName || "-" }}</span>
         </el-descriptions-item>
 
         <el-descriptions-item label="活动状态">
           <el-tag
-            v-if="pintuanInfo.promotionStatus"
-            :type="promotionStatusTagType(pintuanInfo.promotionStatus)"
+            v-if="groupBuyInfo.promotionStatus"
+            :type="promotionStatusTagType(groupBuyInfo.promotionStatus)"
             size="small"
             effect="dark"
           >
-            {{ promotionStatusText(pintuanInfo.promotionStatus) }}
+            {{ promotionStatusText(groupBuyInfo.promotionStatus) }}
           </el-tag>
           <span v-else>-</span>
         </el-descriptions-item>
 
         <el-descriptions-item label="所属店铺">
-          <span class="text-secondary">{{ pintuanInfo.storeName || "全平台 / 自营" }}</span>
+          <span class="text-secondary">{{ groupBuyInfo.storeName || "全平台 / 自营" }}</span>
         </el-descriptions-item>
 
         <el-descriptions-item label="活动开始时间">
-          <span class="font-mono text-dark">{{ pintuanInfo.startTime || "-" }}</span>
+          <span class="font-mono text-dark">{{ groupBuyInfo.startTime || "-" }}</span>
         </el-descriptions-item>
 
         <el-descriptions-item label="活动结束时间">
-          <span class="font-mono text-dark">{{ pintuanInfo.endTime || "-" }}</span>
+          <span class="font-mono text-dark">{{ groupBuyInfo.endTime || "-" }}</span>
         </el-descriptions-item>
 
         <el-descriptions-item label="成团人数">
           <span class="font-mono text-dark">
-            {{ pintuanInfo.requiredNum ? `${pintuanInfo.requiredNum} 人` : "-" }}
+            {{ groupBuyInfo.requiredNum ? `${groupBuyInfo.requiredNum} 人` : "-" }}
           </span>
         </el-descriptions-item>
 
         <el-descriptions-item label="限购数量">
           <span class="font-mono text-dark">
-            {{ (pintuanInfo.limitNum ?? 0) > 0 ? `${pintuanInfo.limitNum} 件` : "不限购" }}
+            {{ (groupBuyInfo.limitNum ?? 0) > 0 ? `${groupBuyInfo.limitNum} 件` : "不限购" }}
           </span>
         </el-descriptions-item>
 
         <el-descriptions-item label="虚拟成团">
           <el-tag
-            v-if="pintuanInfo.fictitious != null"
-            :type="pintuanInfo.fictitious ? 'success' : 'info'"
+            v-if="groupBuyInfo.fictitious != null"
+            :type="groupBuyInfo.fictitious ? 'success' : 'info'"
             size="small"
             effect="plain"
           >
-            {{ pintuanInfo.fictitious ? "已开启" : "未开启" }}
+            {{ groupBuyInfo.fictitious ? "已开启" : "未开启" }}
           </el-tag>
           <span v-else>-</span>
         </el-descriptions-item>
 
         <el-descriptions-item label="活动ID">
-          <span class="font-mono text-secondary">{{ pintuanId || "-" }}</span>
+          <span class="font-mono text-secondary">{{ groupBuyId || "-" }}</span>
         </el-descriptions-item>
 
         <el-descriptions-item
-          v-if="pintuanInfo.pintuanRule"
+          v-if="groupBuyInfo.pintuanRule"
           label="规则说明"
           :span="3"
         >
-          <span class="text-secondary rule-desc">{{ pintuanInfo.pintuanRule }}</span>
+          <span class="text-secondary rule-desc">{{ groupBuyInfo.pintuanRule }}</span>
         </el-descriptions-item>
       </el-descriptions>
     </el-card>
@@ -177,7 +177,7 @@
         <!-- 拼团价格 -->
         <el-table-column label="拼团价格" width="130" align="right">
           <template #default="{ row }">
-            <span v-if="row" class="pintuan-price font-mono font-semibold">
+            <span v-if="row" class="group-buy-price font-mono font-semibold">
               {{ $filters.unitPrice(row.price, "￥") }}
             </span>
           </template>
@@ -256,7 +256,7 @@
 import { useTable } from "@/utils/use-table";
 import { onMounted, ref, computed, getCurrentInstance } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { getPintuanGoodsList, getPintuanDetail } from "@/api/promotion";
+import { getGroupBuyGoodsList, getGroupBuyDetail } from "@/api/promotion";
 import vueQr from "vue-qr";
 
 const route = useRoute();
@@ -265,7 +265,7 @@ const { proxy } = getCurrentInstance() || {};
 
 type PromotionStatus = "NEW" | "START" | "END" | "CLOSE" | string;
 
-type PintuanInfo = {
+type GroupBuyInfo = {
   id?: string | number;
   promotionName?: string;
   promotionStatus?: PromotionStatus;
@@ -278,7 +278,7 @@ type PintuanInfo = {
   pintuanRule?: string;
 };
 
-type PintuanGoodsRow = {
+type GroupBuyGoodsRow = {
   id?: string | number;
   goodsId?: string | number;
   skuId?: string | number;
@@ -287,7 +287,7 @@ type PintuanGoodsRow = {
 
 
 
-const pintuanInfo = ref<PintuanInfo>({});
+const groupBuyInfo = ref<GroupBuyInfo>({});
 // 分页 / loading / total / 查询 交给 useTable；列表仍叫 goodsData，模板不用改。
 const {
   loading,
@@ -297,20 +297,20 @@ const {
   getDataList,
   handleCurrentChange,
   handleSizeChange,
-} = useTable<PintuanGoodsRow>(getPintuanGoodsList, {
+} = useTable<GroupBuyGoodsRow>(getGroupBuyGoodsList, {
   form: { pintuanId: "" },
   pageSize: 20,
   beforeRequest: (params: Record<string, unknown>) => {
-    params.pintuanId = pintuanId.value;
+    params.pintuanId = groupBuyId.value;
     return params;
   },
 });
 
-const pintuanId = computed(() => {
+const groupBuyId = computed(() => {
   const q = route.query.id;
   if (Array.isArray(q)) return String(q[0] || "");
   if (q != null && q !== "") return String(q);
-  return pintuanInfo.value.id != null ? String(pintuanInfo.value.id) : "";
+  return groupBuyInfo.value.id != null ? String(groupBuyInfo.value.id) : "";
 });
 
 function promotionStatusText(status: PromotionStatus | undefined) {
@@ -369,22 +369,22 @@ function back() {
 }
 
 function refreshGoods() {
-  // 没有 pintuanId 时不发请求（原逻辑）
-  if (!pintuanId.value) return;
+  // 没有 groupBuyId 时不发请求（原逻辑）
+  if (!groupBuyId.value) return;
   return getDataList();
 }
 
-function getPintuanMsg() {
-  if (!pintuanId.value) return;
-  getPintuanDetail(pintuanId.value).then((res) => {
+function getGroupBuyMsg() {
+  if (!groupBuyId.value) return;
+  getGroupBuyDetail(groupBuyId.value).then((res) => {
     if (res && res.success && res.result) {
-      pintuanInfo.value = res.result;
+      groupBuyInfo.value = res.result;
     }
   });
 }
 
 function init() {
-  getPintuanMsg();
+  getGroupBuyMsg();
   refreshGoods();
 }
 
@@ -394,7 +394,7 @@ onMounted(() => {
 </script>
 
 <style lang="scss" scoped>
-.pintuan-goods-page {
+.group-buy-goods-page {
   padding: 16px 20px;
   background-color: #f0f2f5;
   min-height: 100vh;
@@ -596,7 +596,7 @@ onMounted(() => {
         font-size: 13px;
       }
 
-      .pintuan-price {
+      .group-buy-price {
         color: #f56c6c;
         font-size: 14px;
       }

@@ -49,49 +49,49 @@ export const getAllPromotion = (params?: Record<string, unknown>) => {
 };
 
 // 获取拼团数据
-export const getPintuanList = (params: ApiParams) => {
+export const getGroupBuyList = (params: ApiParams) => {
   return getRequest("/promotion/pintuan", params);
 };
 
 // 获取拼团详情
-export const getPintuanDetail = (id: Id) => {
+export const getGroupBuyDetail = (id: Id) => {
   return getRequest(`/promotion/pintuan/${id}`);
 };
 
 // 获取拼团商品数据
-export const getPintuanGoodsList = (params: ApiParams) => {
+export const getGroupBuyGoodsList = (params: ApiParams) => {
   return getRequest<PageRows>(`/promotion/pintuan/goods/${params.pintuanId}`, params);
 };
 
 // 关闭拼团活动
-export const updatePintuanStatus = (pintuanId: string | number, params?: Record<string, unknown>) => {
+export const updateGroupBuyStatus = (pintuanId: string | number, params?: Record<string, unknown>) => {
   return putRequest<null>(`/promotion/pintuan/status/${pintuanId}`, params);
 };
 
 // 修改砍价活动商品
-export const saveKanJiaActivityGoods = (params: ApiParams) => {
+export const saveBargainActivityGoods = (params: ApiParams) => {
   return postRequest<null>("/promotion/kanJiaGoods", params, {
     "Content-type": "application/json"
   });
 };
 // 修改砍价活动商品
-export const editKanJiaActivityGoods = (params: ApiParams) => {
+export const editBargainActivityGoods = (params: ApiParams) => {
   return putRequest<null>("/promotion/kanJiaGoods", params, {
     "Content-type": "application/json"
   });
 };
 // 获取砍价活动商品
-export const getKanJiaGoodsList = (params: ApiParams) => {
+export const getBargainGoodsList = (params: ApiParams) => {
   return getRequest(`/promotion/kanJiaGoods`, params);
 };
 
 //删除砍价活动商品
-export const delKanJiaGoods = (ids: Id | Id[]) => {
+export const delBargainGoods = (ids: Id | Id[]) => {
   return deleteRequest<null>(`/promotion/kanJiaGoods/${ids}`);
 };
 
 // 砍价活动商品详情
-export const getKanJiaActivityGoodsById = (id: Id) => {
+export const getBargainActivityGoodsById = (id: Id) => {
   return getRequest(`/promotion/kanJiaGoods/${id}`);
 };
 

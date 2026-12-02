@@ -287,13 +287,13 @@ export const otherRouter = {
       path: "promotions/add-kan-jia-activity-goods",
       title: "添加砍价活动",
       name: "add-kan-jia-activity-goods",
-      component: () => import("@/views/promotions/kanjia/kanjia-activity-add-goods.vue")
+      component: () => import("@/views/promotions/bargain/bargain-activity-add-goods.vue")
     },
     {
       path: "promotions/edit-kan-jia-activity-goods",
       title: "修改砍价活动",
       name: "edit-kan-jia-activity-goods",
-      component: () => import("@/views/promotions/kanjia/kanjia-activity-edit-goods.vue")
+      component: () => import("@/views/promotions/bargain/bargain-activity-edit-goods.vue")
     },
     {
       path: "promotions/manager-coupon",
@@ -376,13 +376,13 @@ export const otherRouter = {
       path: "promotions/manager-pintuan",
       title: "平台拼团",
       name: "manager-pintuan",
-      component: () => import("@/views/promotions/pintuan/pintuan.vue")
+      component: () => import("@/views/promotions/group-buy/group-buy.vue")
     },
     {
-      path: "promotions/pintuan/pintuan-goods",
+      path: "promotions/group-buy/group-buy-goods",
       title: "拼团商品",
-      name: "pintuan-goods",
-      component: () => import("@/views/promotions/pintuan/pintuan-goods.vue")
+      name: "group-buy-goods",
+      component: () => import("@/views/promotions/group-buy/group-buy-goods.vue")
     },
     {
       path: "promotions/full-discount-detail",

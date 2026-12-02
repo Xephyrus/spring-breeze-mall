@@ -1,5 +1,5 @@
 <template>
-  <div class="kanjia-add-page">
+  <div class="bargain-add-page">
     <!-- 顶部标题与返回栏 -->
     <el-card shadow="never" class="header-card">
       <div class="page-header-row">
@@ -32,7 +32,7 @@
         <el-form-item
           label="活动时间"
           prop="rangeTime"
-          class="kanjia-activity-time-form-item"
+          class="bargain-activity-time-form-item"
         >
           <el-date-picker
             v-model="form.rangeTime"
@@ -87,7 +87,7 @@
           <el-table
             v-if="form.promotionGoodsList.length"
             scrollbar-always-on
-            class="kanjia-goods-table"
+            class="bargain-goods-table"
             :data="form.promotionGoodsList"
             style="width: 100%"
             empty-text="暂未添加商品，请点击右上角【选择商品】按钮添加"
@@ -160,7 +160,7 @@
                   :min="0"
                   :precision="2"
                   :controls="false"
-                  class="kanjia-goods-input"
+                  class="bargain-goods-input"
                   placeholder="结算价"
                 />
               </template>
@@ -175,7 +175,7 @@
                   :min="0"
                   :precision="2"
                   :controls="false"
-                  class="kanjia-goods-input"
+                  class="bargain-goods-input"
                   placeholder="最低可砍"
                 />
               </template>
@@ -190,7 +190,7 @@
                   :min="0"
                   :precision="2"
                   :controls="false"
-                  class="kanjia-goods-input"
+                  class="bargain-goods-input"
                   placeholder="最高可砍"
                 />
               </template>
@@ -205,7 +205,7 @@
                   :min="1"
                   :precision="0"
                   :controls="false"
-                  class="kanjia-goods-input"
+                  class="bargain-goods-input"
                   placeholder="活动库存"
                 />
               </template>
@@ -260,7 +260,7 @@ import type { FormRefLike } from "@/types/el-refs";
 import { nextTick, reactive, ref } from "vue";
 import { ArrowLeft, Plus, ShoppingBag } from "@element-plus/icons-vue";
 import { useRouter } from "vue-router";
-import { saveKanJiaActivityGoods } from "@/api/promotion";
+import { saveBargainActivityGoods } from "@/api/promotion";
 import { regular } from "@/utils/index";
 import skuSelect from "@/components/lili-dialog/index.vue";
 import { isECoupon } from "@/constants/goods-type";
@@ -268,7 +268,7 @@ import { ElMessage } from "element-plus";
 import { unixToDate } from "@/utils/filters";
 import { useAppStore } from "@/stores/app";
 
-defineOptions({ name: "add-kanjia-activity-goods" });
+defineOptions({ name: "BargainActivityAddGoods" });
 
 const router = useRouter();
 const appStore = useAppStore();
@@ -286,7 +286,7 @@ function getDefaultActivityTime() {
  * 存储类型约定：价格与库存统一用 number（el-input-number 的写回值），
  * 需要"格式校验"的地方再转字符串，避免字段在 string/number 之间摇摆。
  */
-type KanjiaGoods = {
+type BargainGoods = {
   goodsId: string | number;
   skuId: string | number;
   goodsName: string;
@@ -306,7 +306,7 @@ type KanjiaGoods = {
 };
 
 const form = reactive<{
-  promotionGoodsList: KanjiaGoods[];
+  promotionGoodsList: BargainGoods[];
   /** 活动时间（value-format 指定后 picker 写回的就是字符串） */
   rangeTime: string[];
 }>({
@@ -448,7 +448,7 @@ function handleSubmit() {
     }
 
     submitLoading.value = true;
-    saveKanJiaActivityGoods(params)
+    saveBargainActivityGoods(params)
       .then((res) => {
         if (res && res.success) {
           ElMessage.success("砍价活动添加成功");
@@ -463,8 +463,8 @@ function handleSubmit() {
 
 function closeCurrentPage() {
   if (appStore?.removeTag) {
-    appStore.removeTag("add-kanjia-activity-goods");
-    appStore.removeTag("add-kan-jia-goods");
+    appStore.removeTag("add-kan-jia-activity-goods");
+    appStore.removeTag("edit-kan-jia-activity-goods");
   }
   if (localStorage?.pageOpenedList && appStore?.pageOpenedList) {
     localStorage.pageOpenedList = JSON.stringify(appStore.pageOpenedList);
@@ -544,7 +544,7 @@ function selectedGoodsData(item: SkuRow[]) {
 </script>
 
 <style lang="scss" scoped>
-.kanjia-add-page {
+.bargain-add-page {
   padding: 12px 20px 24px;
   max-width: 1640px;
   margin: 0 auto;
@@ -684,7 +684,7 @@ function selectedGoodsData(item: SkuRow[]) {
       }
     }
 
-    .kanjia-goods-table {
+    .bargain-goods-table {
       :deep(th.el-table__cell) {
         background-color: var(--el-fill-color-light);
         color: var(--el-text-color-secondary);
@@ -726,7 +726,7 @@ function selectedGoodsData(item: SkuRow[]) {
         margin-top: 2px;
       }
 
-      .kanjia-goods-input {
+      .bargain-goods-input {
         width: 100%;
       }
     }
@@ -751,8 +751,8 @@ function selectedGoodsData(item: SkuRow[]) {
 
   .page-description { margin: 8px 0 0; color: var(--el-text-color-secondary); font-size: 13px; }
   .section-number { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 28px; height: 28px; border-radius: 7px; background: var(--el-color-primary-light-9); color: var(--el-color-primary); font-size: 12px; font-weight: 500; }
-  .kanjia-activity-time-form-item { margin: 16px 0 0 36px; }
-  .kanjia-activity-time-form-item :deep(.el-form-item__content) { min-width: 0; }
+  .bargain-activity-time-form-item { margin: 16px 0 0 36px; }
+  .bargain-activity-time-form-item :deep(.el-form-item__content) { min-width: 0; }
   :deep(.activity-date-picker.el-date-editor) { flex: 0 1 520px; width: 520px; max-width: 100%; }
   .goods-empty { width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 230px; border: 1px dashed var(--el-border-color); border-radius: 8px; background: var(--el-fill-color-lighter); padding: 24px 20px; text-align: center; }
   .empty-icon { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 16px; color: var(--el-color-primary); background: var(--el-color-primary-light-9); margin-bottom: 16px; }
@@ -770,8 +770,8 @@ function selectedGoodsData(item: SkuRow[]) {
     padding: 8px 8px 20px;
     .page-header-row, .card-header-bar { flex-wrap: wrap; gap: 16px; }
     .info-card :deep(.el-card__body) { padding: 16px; }
-    .kanjia-activity-time-form-item { margin-left: 0; }
-    .kanjia-activity-time-form-item :deep(.el-form-item__label) { width: 80px !important; }
+    .bargain-activity-time-form-item { margin-left: 0; }
+    .bargain-activity-time-form-item :deep(.el-form-item__label) { width: 80px !important; }
     .header-title-group { flex-wrap: wrap; }
     .footer-card :deep(.el-card__body) { padding: 14px 16px; }
   }

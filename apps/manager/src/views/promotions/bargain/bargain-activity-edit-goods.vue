@@ -1,5 +1,5 @@
 <template>
-  <div class="kanjia-edit-page">
+  <div class="bargain-edit-page">
     <!-- 顶部标题与返回栏 -->
     <el-card shadow="never" class="header-card">
       <div class="page-header-row">
@@ -196,7 +196,7 @@
           <el-form-item
             label="活动时间"
             prop="rangeTime"
-            class="kanjia-activity-time-form-item"
+            class="bargain-activity-time-form-item"
           >
             <el-date-picker
               v-model="form.rangeTime"
@@ -235,14 +235,14 @@
 import type { FormRefLike } from "@/types/el-refs";
 import { ref, onMounted, computed } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { getKanJiaActivityGoodsById, editKanJiaActivityGoods } from "@/api/promotion";
+import { getBargainActivityGoodsById, editBargainActivityGoods } from "@/api/promotion";
 import { regular } from "@/utils/index";
 import { isECoupon } from "@/constants/goods-type";
 import { ElMessage } from "element-plus";
 import { unixToDate } from "@/utils/filters";
 import { useAppStore } from "@/stores/app";
 
-defineOptions({ name: "editKanjiaActivityGoods" });
+defineOptions({ name: "BargainActivityEditGoods" });
 
 const route = useRoute();
 const router = useRouter();
@@ -275,7 +275,7 @@ type GoodsSku = {
  * 存储类型约定（与 add-goods 保持一致）：
  * 价格与库存统一 number，时间用 string[]（picker 配了 value-format）。
  */
-type KanjiaEditForm = {
+type BargainEditForm = {
   purchasePrice: number;
   goodsSku: GoodsSku;
   /** 活动时间 [开始, 结束] */
@@ -302,7 +302,7 @@ type KanjiaEditForm = {
   [key: string]: unknown;
 };
 
-const form = ref<KanjiaEditForm>({
+const form = ref<BargainEditForm>({
   purchasePrice: 0,
   goodsSku: {},
   rangeTime: [],
@@ -435,12 +435,12 @@ const formRef = ref<FormRefLike | null>(null);
 
 onMounted(() => {
   if (id.value) {
-    getKanJiaActivityGoods();
+    getBargainActivityGoods();
   }
 });
 
-function getKanJiaActivityGoods() {
-  getKanJiaActivityGoodsById(id.value).then((res) => {
+function getBargainActivityGoods() {
+  getBargainActivityGoodsById(id.value).then((res) => {
     if (res && res.success && res.result) {
       form.value = {
         ...res.result,
@@ -515,7 +515,7 @@ function handleSubmit() {
     }
 
     submitLoading.value = true;
-    editKanJiaActivityGoods(params)
+    editBargainActivityGoods(params)
       .then((res) => {
         if (res && res.success) {
           ElMessage.success("砍价活动修改成功");
@@ -530,7 +530,7 @@ function handleSubmit() {
 
 function closeCurrentPage() {
   if (appStore?.removeTag) {
-    appStore.removeTag("add-kan-jia-goods");
+    appStore.removeTag("add-kan-jia-activity-goods");
     appStore.removeTag("edit-kan-jia-activity-goods");
   }
   if (localStorage?.pageOpenedList && appStore?.pageOpenedList) {
@@ -541,7 +541,7 @@ function closeCurrentPage() {
 </script>
 
 <style lang="scss" scoped>
-.kanjia-edit-page {
+.bargain-edit-page {
   padding: 16px 20px;
   background-color: #f0f2f5;
   min-height: 100vh;
@@ -687,7 +687,7 @@ function closeCurrentPage() {
     .edit-form {
       padding: 8px 12px;
 
-      .kanjia-activity-time-form-item {
+      .bargain-activity-time-form-item {
         :deep(.el-date-editor) {
           width: 380px !important;
           max-width: 380px;
