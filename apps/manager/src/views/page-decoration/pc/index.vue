@@ -634,7 +634,7 @@ function autoNormalizeRows() {
       let currentSum = 0;
       let splitIdx = -1;
       for (let c = 0; c < row.components.length; c++) {
-        const w = parseFloat(String(row.components[c].componentStyle?.widthRatio ?? "")) || 100;
+        const w = parseFloat(String(row.components[c].componentStyle?.widthRatio ?? 100)) || 100;
         if (currentSum + w > 100.5) {
           splitIdx = c;
           break;
@@ -648,7 +648,7 @@ function autoNormalizeRows() {
         const newRow = createRow();
         newRow.components = overflowComps;
         rows.splice(i + 1, 0, newRow);
-        if (overflowComps.some((item) => item.id === selectedCompId.value)) {
+        if (overflowComps.some((c) => c.id === selectedCompId.value)) {
           selectedRowId.value = newRow.id;
         }
         modified = true;
@@ -677,11 +677,11 @@ function autoNormalizeRows() {
       }
 
       const widthA = rowA.components.reduce((sum: number, c) => {
-        return sum + (parseFloat(String(c.componentStyle?.widthRatio ?? "")) || 100);
+        return sum + (parseFloat(String(c.componentStyle?.widthRatio ?? 100)) || 100);
       }, 0);
 
       const widthB = rowB.components.reduce((sum: number, c) => {
-        return sum + (parseFloat(String(c.componentStyle?.widthRatio ?? "")) || 100);
+        return sum + (parseFloat(String(c.componentStyle?.widthRatio ?? 100)) || 100);
       }, 0);
 
       // 若两行组件宽度相加 <= 100.5% (例如 50% + 50% = 100%, 33.33% + 66.67% = 100%, 33.33% + 33.33% = 66.66%)，自动合并到第一行！
@@ -1131,7 +1131,7 @@ function handleDuplicateComp(row: PcRow, cIndex: number, comp: PcComponent) {
   clone.id = `cmp_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
 
   const usedWidth = sumWidthRatio(row.components);
-  const compW = parseFloat(String(comp.componentStyle?.widthRatio ?? "")) || 100;
+  const compW = parseFloat(String(comp.componentStyle?.widthRatio ?? 100)) || 100;
 
   if (usedWidth + compW <= 101) {
     row.components.splice(cIndex + 1, 0, clone);
