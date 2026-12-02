@@ -94,7 +94,11 @@
 </template>
 
 <script setup lang="ts">
-import type { LooseValue } from "@/types/loose";
+import type {
+  EmoticonMediaItem,
+  EmoticonSelectedPayload,
+  EmoticonTab,
+} from "@/types/vo";
 import { computed, ref } from "vue";
 import MeEditorSystemEmoticon from "@/components/editor/me-editor-system-emoticon.vue";
 import { emojiList as emoji } from "@/utils/emojis";
@@ -133,7 +137,7 @@ const pageTotal = computed(() => {
 emoticonStore.LOAD_USER_EMOTICON();
 
 // 表情包导航翻页
-function turnPage(type: LooseValue) {
+function turnPage(type: number) {
   if (type == 1) {
     if (page.value == 1) return false;
     page.value--;
@@ -144,13 +148,13 @@ function turnPage(type: LooseValue) {
 }
 
 // 点击表情包导航
-function triggerItem(item: LooseValue) {
-  showEmoticonId.value = item.emoticon_id;
-  showTitle.value = item.name;
+function triggerItem(item: EmoticonTab) {
+  showEmoticonId.value = item.emoticon_id ?? -1;
+  showTitle.value = item.name ?? "QQ表情/符号表情";
 }
 
 // 选中表情
-function clickEmoticon(emoji: LooseValue) {
+function clickEmoticon(emoji: string) {
   callback({
     type: 1,
     value: emoji,
@@ -158,26 +162,24 @@ function clickEmoticon(emoji: LooseValue) {
 }
 
 // 发送图片表情包
-function clickImageEmoticon(item: LooseValue) {
-  callback({
-    type: 2,
-    value: item.media_id,
-  });
+function clickImageEmoticon(item: EmoticonMediaItem) {
+  const mediaId = item.media_id;
+  if (!mediaId) return;
+  callback({ type: 2, value: mediaId });
 }
 
-function callback(data: LooseValue) {
+function callback(data: EmoticonSelectedPayload) {
   emit("selected", data);
 }
 
 // 自定义上传表情
-function customUploadEmoji(e: LooseValue) {
-  if (e.target.files.length == 0) {
-    return false;
-  }
+function customUploadEmoji(e: Event) {
+  const input = e.target;
+  if (!(input instanceof HTMLInputElement)) return;
+  const file = input.files?.[0];
+  if (!file) return;
 
-  emoticonStore.UPLOAD_USER_EMOTICON({
-    file: e.target.files[0],
-  });
+  emoticonStore.UPLOAD_USER_EMOTICON({ file });
 }
 </script>
 <style lang="scss" scoped>

@@ -94,7 +94,7 @@
 </template>
 
 <script setup lang="ts">
-import type { LooseValue } from "@/types/loose";
+import type { EmoticonSelectedPayload } from "@/types/vo";
 import { computed, reactive, ref, watch } from "vue";
 import MeEditorEmoticon from "./me-editor-emoticon.vue";
 import MeEditorFileManage from "./me-editor-file-manage.vue";
@@ -161,36 +161,38 @@ const interval = ref(1000);
 
 watch(talkUser, (n_index_name) => {
   fileManageRef.value?.clear();
-  editorText.value = getDraftText(n_index_name);
+  editorText.value = getDraftText(n_index_name ?? "");
 });
 
 // 读取对话编辑草稿信息 并赋值给当前富文本
-function getDraftText(index_name: LooseValue) {
+function getDraftText(index_name: string) {
   return findTalk(index_name)?.draft_text || "";
 }
 
 //复制粘贴图片回调方法
-function pasteImage(e: LooseValue) {
-  let files = getPasteImgs(e);
+function pasteImage(e: ClipboardEvent) {
+  const files = getPasteImgs(e);
   if (files.length == 0) return;
 
   sendImageFile(files[0]);
 }
 
 //拖拽上传图片回调方法
-function dragPasteImage(e: LooseValue) {
-  let files = getDragPasteImg(e);
+function dragPasteImage(e: DragEvent) {
+  const files = getDragPasteImg(e);
   if (files.length == 0) return;
 
   sendImageFile(files[0]);
 }
 
-function inputEvent(e: LooseValue) {
-  emit("keyboard-event", e.target.value);
+function inputEvent(e: Event) {
+  const target = e.target;
+  if (!(target instanceof HTMLTextAreaElement)) return;
+  emit("keyboard-event", target.value);
 }
 
 // 键盘按下监听事件
-function keydownEvent(e: LooseValue) {
+function keydownEvent(e: KeyboardEvent) {
   if (e.keyCode == 13 && editorText.value == "") {
     e.preventDefault();
   }
@@ -215,19 +217,21 @@ function keydownEvent(e: LooseValue) {
 }
 
 // 选择图片文件后回调方法
-function uploadImageChange(e: LooseValue) {
-  sendImageFile(e.target.files[0]);
+function uploadImageChange(e: Event) {
+  const input = e.target;
+  if (!(input instanceof HTMLInputElement)) return;
+  const file = input.files?.[0];
+  if (file) sendImageFile(file);
   if (restFile.value) restFile.value.value = "";
 }
 
 // 选择文件回调事件
-function uploadFileChange(e: LooseValue) {
-  let maxsize = 100 * 1024 * 1024;
-  if (e.target.files.length == 0) {
-    return false;
-  }
-
-  let file = e.target.files[0];
+function uploadFileChange(e: Event) {
+  const maxsize = 100 * 1024 * 1024;
+  const input = e.target;
+  if (!(input instanceof HTMLInputElement)) return false;
+  const file = input.files?.[0];
+  if (!file) return false;
   if (/\.(gif|jpg|jpeg|png|webp|GIF|JPG|PNG|WEBP)$/.test(file.name)) {
     if (restFile2.value) restFile2.value.value = "";
     sendImageFile(file);
@@ -248,7 +252,7 @@ function uploadFileChange(e: LooseValue) {
 }
 
 // 校验图片后直接上传并发送，无需二次确认弹窗；上传期间切换会话则放弃发送。
-async function sendImageFile(file: LooseValue) {
+async function sendImageFile(file: File) {
   if (!file || uploadingImage) return;
   if (!props.talkId) {
     ElNotification.warning({ message: "会话尚未就绪，请稍后重试" });
@@ -288,7 +292,7 @@ async function sendImageFile(file: LooseValue) {
 }
 
 // 代码块编辑器确认完成回调事件
-function confirmCodeBlock(data: LooseValue) {
+function confirmCodeBlock(data: { code: string; language: string }) {
   const { talk_type, receiver_id } = dialogueStore;
   ServeSendTalkCodeBlock({
     talk_type,
@@ -309,7 +313,7 @@ function confirmCodeBlock(data: LooseValue) {
 }
 
 // 选中表情包回调事件
-function selecteEmoticon(data: LooseValue) {
+function selecteEmoticon(data: EmoticonSelectedPayload) {
   if (data.type == 1) {
     let value = editorText.value;
     let el = textarea.value;

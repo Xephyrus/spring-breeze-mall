@@ -63,11 +63,11 @@
           </div>
         </div>
         <div v-show="file.status == 2 || file.status == 3" class="file-means">
-          <div class="btns" @click="removeFile(file.hashName)">删除</div>
+          <div class="btns" @click="removeFile(file.hashName ?? '')">删除</div>
           <div
             v-show="file.status == 3"
             class="btns"
-            @click="triggerUpload(file.hashName)"
+            @click="triggerUpload(file.hashName ?? '')"
           >
             继续上传
           </div>
@@ -78,7 +78,14 @@
 </template>
 
 <script setup lang="ts">
-import type { LooseValue } from "@/types/loose";
+import {
+  asNumber,
+  asString,
+  asVo,
+  type FileMergeInfo,
+  type FileSplitInfo,
+  type UploadFileItem,
+} from "@/types/vo";
 import { computed, ref } from 'vue'
 import { useDialogueStore } from '@/stores/dialogue'
 import { SvgNotData } from '@/core/icons'
@@ -119,7 +126,7 @@ const colors = ref([
   },
 ])
 
-const items = ref<LooseValue[]>([])
+const items = ref<UploadFileItem[]>([])
 
 const total = computed(() => {
   return items.value.filter(item => {
@@ -138,15 +145,15 @@ function closeBox() {
   emit('close', false)
 }
 
-function upload(file: LooseValue) {
+function upload(file: File) {
   ServeFindFileSplitInfo({
     file_name: file.name,
     file_size: file.size,
   }).then(res => {
     if (res.code == 200) {
-      const payload = (res.data ?? {}) as Record<string, LooseValue>
-      const hash_name = payload.hash_name
-      const split_size = payload.split_size
+      const payload = asVo<FileSplitInfo>(res.data);
+      const hash_name = asString(payload.hash_name);
+      const split_size = asNumber(payload.split_size);
 
       items.value.unshift({
         hashName: hash_name,
@@ -156,7 +163,7 @@ function upload(file: LooseValue) {
         progress: 0,
         filesize: formatSize(file.size),
         filetype: file.type || '未知',
-        datetime: parseTime(new Date(), '{m}-{d} {h}:{i}'),
+        datetime: parseTime(new Date(), '{m}-{d} {h}:{i}') ?? '',
         ext: getFileExt(file.name),
         forms: fileSlice(file, hash_name, split_size),
         successNum: 0,
@@ -169,7 +176,7 @@ function upload(file: LooseValue) {
 }
 
 // 处理拆分上传文件
-function fileSlice(file: LooseValue, hash: LooseValue, eachSize: LooseValue) {
+function fileSlice(file: File, hash: string, eachSize: number): FormData[] {
   const ext = getFileExt(file.name)
   const splitNum = Math.ceil(Number(file.size) / Number(eachSize)) // 分片总数
   const forms: FormData[] = []
@@ -195,28 +202,31 @@ function fileSlice(file: LooseValue, hash: LooseValue, eachSize: LooseValue) {
 }
 
 // 触发上传文件
-function triggerUpload(hashName: LooseValue) {
-  let $index = getFileIndex(hashName)
+function triggerUpload(hashName: string) {
+  let $index = getFileIndex(hashName);
   // 历史遗留：此处判断的是不存在的字段 isDelte（原样保留）
-  if ($index < 0 || items.value[$index].isDelte) {
-    return
+  if ($index < 0 || items.value[$index]?.isDelte) {
+    return;
   }
 
-  let i = items.value[$index].successNum
-  let form = items.value[$index].forms[i]
-  let length = items.value[$index].forms.length
-  items.value[$index].status = 1
+  const entry = items.value[$index];
+  const forms = entry.forms ?? [];
+  const i = entry.successNum ?? 0;
+  const form = forms[i];
+  if (!form) return;
+  const length = forms.length;
+  entry.status = 1;
   ServeFileSubareaUpload(form)
     .then(res => {
       if (res.code == 200) {
-        $index = getFileIndex(hashName)
-        items.value[$index].successNum++
-        items.value[$index].progress = Math.floor(
-          (items.value[$index].successNum / length) * 100
-        )
-        if (items.value[$index].successNum == length) {
-          items.value[$index].status = 2
-          const uploadPayload = (res.data ?? {}) as Record<string, LooseValue>
+        $index = getFileIndex(hashName);
+        const current = items.value[$index];
+        if (!current) return;
+        current.successNum = (current.successNum ?? 0) + 1;
+        current.progress = Math.floor((current.successNum / length) * 100);
+        if (current.successNum == length) {
+          current.status = 2;
+          const uploadPayload = asVo<FileMergeInfo>(res.data);
           if (uploadPayload.is_file_merge) {
             ServeSendTalkFile({
               hash_name: uploadPayload.hash,
@@ -238,15 +248,16 @@ function triggerUpload(hashName: LooseValue) {
 }
 
 // 获取分片文件数组索引
-function getFileIndex(hashName: LooseValue) {
+function getFileIndex(hashName: string) {
   return items.value.findIndex(item => {
     return item.hashName === hashName
   })
 }
 
-function removeFile(hashName: LooseValue) {
-  let index = getFileIndex(hashName)
-  items.value[index].isDelete = true
+function removeFile(hashName: string) {
+  const index = getFileIndex(hashName);
+  if (index < 0) return;
+  items.value[index].isDelete = true;
 }
 
 function clear() {

@@ -106,6 +106,59 @@ export interface FootPrintRow {
   btnHide?: number;
 }
 
+
+/** 表情包分组（聊天表情面板左侧导航） */
+export interface EmoticonTab {
+  emoticon_id?: string;
+  name?: string;
+}
+
+/** 图片表情（有 media_id，发送时用 id 而不是文本） */
+export interface EmoticonMediaItem {
+  media_id?: string;
+  url?: string;
+}
+
+/** 选中表情后抛给编辑器的事件载荷 */
+export interface EmoticonSelectedPayload {
+  /** 1 = 文本表情，2 = 图片表情 */
+  type: 1 | 2;
+  value: string;
+}
+
+
+/** 分片上传列表里的一项（聊天里发文件时左侧进度面板） */
+export interface UploadFileItem {
+  /** 后端返回的文件哈希，用来定位同一条记录 */
+  hashName?: string;
+  originalFile?: File;
+  filename?: string;
+  /** 0 等待上传 / 1 上传中 / 2 上传完成 / 3 网络异常 */
+  status?: number;
+  progress?: number;
+  filesize?: string;
+  filetype?: string;
+  datetime?: string;
+  ext?: string;
+  forms?: FormData[];
+  successNum?: number;
+  isDelete?: boolean;
+  /** 历史遗留字段（代码里判断的是 isDelte 这个拼写） */
+  isDelte?: boolean;
+}
+
+/** 分片信息接口返回 */
+export interface FileSplitInfo {
+  hash_name?: string;
+  split_size?: number;
+}
+
+/** 分片上传接口返回 */
+export interface FileMergeInfo {
+  is_file_merge?: boolean;
+  hash?: string;
+}
+
 /**
  * API 返回值的宽松类型（**全仓唯一允许的宽松点**）。
  *
