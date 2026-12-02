@@ -688,6 +688,21 @@ async function getStoreAddressList() {
     });
 }
 
+/** 初始化已选优惠券：平台券 + 店铺券（服务端已按最优匹配给出） */
+function initSelectedCoupons(result: Record<string, unknown>): void {
+  selectedCoupon.value = {};
+  const platformCoupon = asVo<CouponWrapper>(result.platformCoupon);
+  const platformCouponId = platformCoupon.memberCoupon?.id;
+  if (platformCouponId) selectedCoupon.value[platformCouponId] = platformCoupon;
+  const storeCoupons = asObject(result.storeCoupons);
+  const storeMemberCouponsId = Object.keys(storeCoupons)[0];
+  if (storeMemberCouponsId) {
+    const storeCoupon = asVo<CouponWrapper>(storeCoupons[storeMemberCouponsId]);
+    const storeCouponId = storeCoupon.memberCoupon?.id;
+    if (storeCouponId) selectedCoupon.value[storeCouponId] = storeCoupon;
+  }
+}
+
 function getGoodsDetail() {
   // 订单商品详情
   Spin.show();
@@ -723,17 +738,8 @@ function getGoodsDetail() {
           invoiceData.value = asVo<InvoiceRow>(result.receiptVO);
         }
         const notSupArea = asArray<CartGoods>(result.notSupportFreight);
-        selectedCoupon.value = {};
-        const platformCoupon = asVo<CouponWrapper>(result.platformCoupon);
-        const platformCouponId = platformCoupon.memberCoupon?.id;
-        if (platformCouponId) selectedCoupon.value[platformCouponId] = platformCoupon;
-        const storeCoupons = asObject(result.storeCoupons);
-        const storeMemberCouponsId = Object.keys(storeCoupons)[0];
-        if (storeMemberCouponsId) {
-          const storeCoupon = asVo<CouponWrapper>(storeCoupons[storeMemberCouponsId]);
-          const storeCouponId = storeCoupon.memberCoupon?.id;
-          if (storeCouponId) selectedCoupon.value[storeCouponId] = storeCoupon;
-        }
+        initSelectedCoupons(result);
+
         if (notSupArea.length) {
           const content: string[] = [];
           let title = "";
