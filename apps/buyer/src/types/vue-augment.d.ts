@@ -1,19 +1,21 @@
 /**
  * Vue / Element Plus 类型补齐（strictTemplates 下必需）。
- * 对齐 apps/manager 与 apps/im 的 vue-augment 思路。
+ * 对齐 seller：禁止 LooseValue；原生事件用真实 Event 类型；组件专属 props 下沉到组件。
  */
 import { ElLoading } from "element-plus";
-import type { LooseArray, LooseValue } from "./loose";
+
+/** `data-*` / `aria-*` 允许的取值 */
+type AttributeValue = string | number | boolean | null | undefined;
 
 declare module "@vue/runtime-dom" {
   interface HTMLAttributes {
-    [key: `data-${string}`]: LooseValue;
-    [key: `aria-${string}`]: LooseValue;
+    [key: `data-${string}`]: AttributeValue;
+    [key: `aria-${string}`]: AttributeValue;
     type?: string;
     width?: string | number;
     height?: string | number;
     id?: string;
-    onerror?: LooseValue;
+    onerror?: ((e: Event) => void) | null;
     /** 历史布局 / 第三方属性 */
     justify?: string;
     nctype?: string;
@@ -21,16 +23,16 @@ declare module "@vue/runtime-dom" {
     alt?: string;
   }
   interface ImgHTMLAttributes {
-    onerror?: LooseValue;
+    onerror?: ((e: Event) => void) | null;
     mode?: string;
   }
   interface LiHTMLAttributes {
     alt?: string;
   }
   interface SVGAttributes {
-    [key: `data-${string}`]: LooseValue;
+    [key: `data-${string}`]: AttributeValue;
     "xlink:href"?: string;
-    onerror?: LooseValue;
+    onerror?: ((e: Event) => void) | null;
     "p-id"?: string | number;
     /** 图标 SVG 导出残留属性 */
     t?: string | number;
@@ -53,10 +55,10 @@ declare module "vue" {
     $filters: BuyerFilters;
     /** packages/shared sanitizeHtml（main.ts 已挂载） */
     $sanitizeHtml: typeof import("@spring-breeze/shared").sanitizeHtml;
-    Cookies: LooseValue;
+    Cookies: typeof import("js-cookie");
     $inputMaxLength: number | string;
     linkTo: (url: string) => void;
-    connectCs: (...args: LooseArray) => void;
+    connectCs: (...args: unknown[]) => void;
     /** Element Plus loading 指令在 proxy 上的访问 */
     vLoading: typeof ElLoading.directive;
   }
@@ -70,38 +72,42 @@ declare module "vue" {
     width?: string | number;
     height?: string | number;
     id?: string;
-    type?: LooseValue;
-    modelValue?: LooseValue;
-    "onUpdate:modelValue"?: (...args: LooseArray) => void;
-    onClick?: (...args: LooseArray) => void;
-    onDblclick?: (...args: LooseArray) => void;
-    onMouseenter?: (...args: LooseArray) => void;
-    onMouseleave?: (...args: LooseArray) => void;
-    onContextmenu?: (...args: LooseArray) => void;
-    onKeyup?: (...args: LooseArray) => void;
-    onKeydown?: (...args: LooseArray) => void;
-    onChange?: (...args: LooseArray) => void;
-    onInput?: (...args: LooseArray) => void;
-    onSubmit?: (...args: LooseArray) => void;
-    onEnd?: (...args: LooseArray) => void;
-    onFocusout?: (...args: LooseArray) => void;
+    type?: string | number;
+    modelValue?: unknown;
+    /**
+     * 不在全局声明 onUpdate:modelValue（对齐 seller）。
+     * Element Plus 各组件模型载荷不同，全局兜底会掩盖真实不匹配。
+     */
+    onClick?: (e: MouseEvent) => void;
+    onDblclick?: (e: MouseEvent) => void;
+    onMouseenter?: (e: MouseEvent) => void;
+    onMouseleave?: (e: MouseEvent) => void;
+    onContextmenu?: (e: MouseEvent) => void;
+    onKeyup?: (e: KeyboardEvent) => void;
+    onKeydown?: (e: KeyboardEvent) => void;
+    onChange?: (value: unknown) => void;
+    onInput?: (value: unknown) => void;
+    onSubmit?: (e: Event) => void;
+    onEnd?: (...args: unknown[]) => void;
+    onFocusout?: (e: FocusEvent) => void;
     animation?: number;
     ghostClass?: string;
     disabled?: boolean;
-    /** 历史 Element / iView 残留透传（strictTemplates 下需声明） */
-    size?: LooseValue;
-    fix?: LooseValue;
-    format?: LooseValue;
-    number?: LooseValue;
-    buttonStyle?: LooseValue;
-    offsetTop?: LooseValue;
-    offset?: LooseValue;
-    data?: LooseValue;
-    loadData?: LooseValue;
-    mode?: LooseValue;
-    alt?: LooseValue;
+    size?: string | number;
+    fix?: string | number | boolean;
+    /** el-upload 历史透传：允许字符串或扩展名数组 */
+    format?: string | string[];
+    number?: boolean | number;
+    buttonStyle?: string;
+    offsetTop?: number;
+    offset?: number;
+    /** iView Cascader 残留：`:data` / `:load-data` */
+    data?: unknown;
+    loadData?: unknown;
+    mode?: string;
+    alt?: string;
     "aria-label"?: string;
-    [key: `aria-${string}`]: LooseValue;
+    [key: `aria-${string}`]: AttributeValue;
   }
 
   /** components/global.ts 注册的全局组件 */

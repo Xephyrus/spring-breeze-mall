@@ -38,7 +38,7 @@ import * as API_Setup from "@/api/common.js";
 const emit = defineEmits(['callback'])
 
 const enableMap = ref(false)
-const mapDefault = ref("select")
+const mapDefault = ref<string | number | boolean>("select")
 const data = reactive<Record<string, LooseValue[]>>({
   province: [], //省
   city: [], //市

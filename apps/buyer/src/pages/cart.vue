@@ -242,7 +242,7 @@ const couponAvailable = ref<LooseValue>(false); // 展示优惠券
 const stepIndex = ref(0); // 当前处于哪一步，购物车==0，填写订单信息==1，成功提交订单==2
 const goodsTotal = ref(0); // 商品数量
 const checkedNum = ref(0); // 选中数量
-const allChecked = ref(false); // 全选
+const allChecked = ref<boolean | string | number>(false); // 全选
 const loading = ref(false); // 加载状态
 const cartList = ref<LooseValue[]>([]); // 购物车列表
 const couponList = ref<LooseValue[]>([]); // 优惠券列表

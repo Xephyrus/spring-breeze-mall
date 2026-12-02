@@ -211,7 +211,7 @@ const sortTools = [
   { title: "服务评分", value: "serviceScore" },
 ];
 const sortIndex = ref(0);
-const selfOnly = ref(false);
+const selfOnly = ref<boolean | string | number>(false);
 
 const params = reactive<LooseValue>({
   pageNumber: 1,

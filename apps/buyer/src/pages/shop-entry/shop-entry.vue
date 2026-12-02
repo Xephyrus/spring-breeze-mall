@@ -125,7 +125,7 @@ import thirdApply from "./third-apply.vue";
 const currentIndex = ref(0); // 当前步骤
 const showAgreement = ref(false); // 协议显示
 const agreementCon = ref(""); // 协议内容
-const checked = ref(false); // 选中协议
+const checked = ref<boolean | string | number>(false); // 选中协议
 const firstData = reactive<Record<string, LooseValue>>({}); // 第一步数据
 const secondData = reactive<Record<string, LooseValue>>({}); // 第二步数据
 const thirdData = reactive<Record<string, LooseValue>>({}); // 第三步数据

@@ -118,7 +118,7 @@ defineOptions({ name: "my-gift-cards" });
 
 const router = useRouter();
 
-const statusTab = ref("AVAILABLE");
+const statusTab = ref<string | number>("AVAILABLE");
 const loading = ref(false);
 const total = ref(0);
 const pendingCount = ref(null);

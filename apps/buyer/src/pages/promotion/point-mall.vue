@@ -68,7 +68,7 @@ import SearchHeader from '@/components/index-decorate/components/search-header.v
 import { useRoute, useRouter } from "vue-router";
 import { pointGoods, pointGoodsCategory } from "@/api/promotion.js";
 import PointsCouponMall from './points-coupon-mall.vue';
-const mallTab = ref('goods');
+const mallTab = ref<string | number>('goods');
 
 const route = useRoute();
 const router = useRouter();

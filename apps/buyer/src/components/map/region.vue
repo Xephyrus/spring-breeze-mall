@@ -11,6 +11,7 @@
 </template>
 <script setup lang="ts">
 import type { LooseValue } from "@/types/loose";
+import type { CascaderValue } from "element-plus";
 import { ref, watch } from 'vue';
 import { getRegion } from '@/api/common.js';
 
@@ -18,7 +19,7 @@ const props = defineProps(['addressId']);
 const emit = defineEmits(['selected']);
 
 const data = ref<LooseValue[]>([]); // 地区数据
-const addr = ref<LooseValue[]>([]); // 已选数据
+const addr = ref<CascaderValue>([]); // 已选路径（对齐 el-cascader modelValue）
 
 function change (val: LooseValue, selectedData?: LooseValue) { // 选择地区
   /**

@@ -111,9 +111,9 @@ additionalData: (content, filepath) => {
 ## M2：TypeScript 化（已完成基础设施 + SFC；严格模式仍有降级）
 
 > **现状摘要（相对 seller）**：基础设施 `.ts`、SFC 全量 `lang="ts"`、`allowJs: false`、`strictTemplates: true` 均已完成；
-> 仍保留 `noImplicitAny: false` / `strictNullChecks: false`，仓库内 **477** 处 `LooseValue` / 82 文件
->（`scripts/check-loose-value-budget.mjs` 已锁 buyer 基线，见根 README「类型严格度」与 `apps/seller/docs/type-debt.md`）。
-> 下一步按 seller 套路分批清零 `LooseValue` 并打开完整 `strict`（勿机械整仓剥离）。
+> 仍保留 `noImplicitAny: false` / `strictNullChecks: false`，仓库内 **441** 处 `LooseValue` / 82 文件
+>（`scripts/check-loose-value-budget.mjs` 已锁 buyer 基线；`vue-augment` 已去 LooseValue，见 `apps/seller/docs/type-debt.md`）。
+> 下一步按 seller 套路分批清零业务侧 `LooseValue` 并打开完整 `strict`（勿机械整仓剥离）。
 
 ### 2.1 基础设施（已完成）
 
@@ -514,5 +514,6 @@ src/utils/request.ts(13,16): error TS7016: Could not find a declaration file for
 
 **follow-up（已完成 / 待推进）**：
 - ✅ seller wap 装修 16 文件 `lang="ts"`，且 seller 已完整 `strict`、`LooseValue` 清零（见 seller README / `docs/type-debt.md`）。
-- ✅ buyer LooseValue ratchet：`check-loose-value-budget.mjs` 基线 **477**（接入 `ci:precheck`）。
-- ⏳ buyer：按 seller 同套路分批清零 `LooseValue` 并打开完整 `strict`（探针约 741 错；批次 B1–B6 见 `apps/seller/docs/type-debt.md`）。
+- ✅ buyer LooseValue ratchet：`check-loose-value-budget.mjs` 基线 **441**（接入 `ci:precheck`）。
+- ✅ buyer B1：`vue-augment` 去 LooseValue / 万能事件，相关页面 v-model 收窄。
+- ⏳ buyer：按 seller 同套路分批清零业务侧 `LooseValue` 并打开完整 `strict`（探针约 741 错；批次 B2–B6 见 `apps/seller/docs/type-debt.md`）。

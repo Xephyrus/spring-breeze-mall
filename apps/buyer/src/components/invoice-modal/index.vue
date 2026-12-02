@@ -101,7 +101,7 @@ const emit = defineEmits(['change']);
 
 const route = useRoute();
 
-const invoice = ref(1); // 1 电子普通发票 2 增值税专用发票
+const invoice = ref<string | number | boolean>(1); // 1 电子普通发票 2 增值税专用发票
 const invoiceAvailable = ref(false);
 const loading = ref(false);
 const invoiceForm = ref({
@@ -109,7 +109,7 @@ const invoiceForm = ref({
   personalName: '',
   companyName: '',
   taxpayerId: '',
-  receiptContent: '商品明细',
+  receiptContent: '商品明细' as string | number | boolean,
   receiptPhone: '',
   receiptEmail: '',
   companyAddress: '',
@@ -117,7 +117,7 @@ const invoiceForm = ref({
   bankName: '',
   bankAccount: ''
 });
-const type = ref(1);
+const type = ref<string | number | boolean>(1);
 
 const formRef = ref<LooseValue>(null);
 
