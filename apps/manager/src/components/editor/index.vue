@@ -58,7 +58,7 @@ const editorContent = computed(() => {
   return props.modelValue ?? props.value ?? "";
 });
 
-watch(editorContent, (val: LooseValue) => {
+watch(editorContent, (val: string) => {
   if (!hasChange.value && hasInit.value) {
     // 当内容有更改且编辑器已初始化时，更新编辑器的内容
     nextTick(() => {
@@ -68,7 +68,7 @@ watch(editorContent, (val: LooseValue) => {
   }
 });
 
-function emitContent(_content: LooseValue) {
+function emitContent(_content: string) {
   emit("update:modelValue", _content);
   emit("input", _content);
   if (props.imagePicker && _content) {
@@ -76,9 +76,9 @@ function emitContent(_content: LooseValue) {
   }
 }
 // 数据返回并给富文本框插入图片
-function insertImage(arr: LooseValue) {
-  arr.forEach((v: LooseValue) =>
-    window.tinymce!.get(tinymceId)!.insertContent(`<img  src="${v}" >`)
+function insertImage(arr: string[]) {
+  arr.forEach((url) =>
+    window.tinymce!.get(tinymceId)!.insertContent(`<img  src="${url}" >`),
   );
 }
 function init() {
@@ -89,7 +89,7 @@ function initTinymce() {
   window.tinymce!.init({
     selector: `#${tinymceId}`,
     convert_urls: false!,
-    init_instance_callback: (editor: LooseValue) => {
+    init_instance_callback: (editor: TinyMceEditor) => {
       if (editorContent.value) {
         // 如果有初始值，则设置编辑器的内容为初始值
         nextTick(() => editor.setContent(editorContent.value));
@@ -102,10 +102,10 @@ function initTinymce() {
         emitContent(editor.getContent());
       });
     },
-    setup(editor: LooseValue) {
+    setup(editor: TinyMceEditor) {
       // 监听全屏状态变化
-      editor.on("FullscreenStateChanged", (e: LooseValue) => {
-        fullscreen.value = e.state;
+      editor.on("FullscreenStateChanged", (e: { state?: boolean }) => {
+        fullscreen.value = Boolean(e.state);
       });
     },
     ...initEditor,
@@ -117,7 +117,7 @@ function getEditor() {
   // 获取 tinymce 实例（原组件无此方法，为对齐 seller 版暴露能力而新增）
   return window.tinymce?.get(tinymceId);
 }
-function setContent(value: LooseValue) {
+function setContent(value: string) {
   // 设置编辑器的内容
   window.tinymce!.get(tinymceId)!.setContent(value);
 }

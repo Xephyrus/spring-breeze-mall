@@ -481,7 +481,45 @@ const id = ref("");
 const activeTab = ref("basic");
 const categories = ref<CategoryNode[]>([]);
 const loading = ref(true);
-const storeInfo = ref<LooseRecord>({});
+/** 店铺资料（入驻审核 / 店铺详情页展示的字段） */
+interface StoreProfile {
+  storeName?: string;
+  storeLogo?: string;
+  storeDesc?: string;
+  storeCenter?: string;
+  storeAddressPath?: string;
+  storeAddressDetail?: string;
+  storeDisable?: string;
+  selfOperated?: number | boolean | string;
+  /** 经营类目 id 列表（逗号分隔字符串） */
+  goodsManagementCategory?: string;
+  companyName?: string;
+  companyPhone?: string;
+  companyEmail?: string;
+  legalName?: string;
+  legalId?: string;
+  /** 营业执照图（多张） */
+  legalPhoto?: string[];
+  licencePhoto?: string;
+  licenseNum?: string;
+  linkName?: string;
+  linkPhone?: string;
+  registeredCapital?: string | number;
+  scope?: string;
+  employeeNum?: number | string;
+  settlementBankAccountName?: string;
+  settlementBankAccountNum?: string;
+  settlementBankBranchName?: string;
+  settlementBankJointName?: string;
+  /** 结算周期（逗号分隔） */
+  settlementCycle?: string;
+  memberName?: string;
+  createTime?: string;
+  value?: string | number;
+  [key: string]: unknown;
+}
+
+const storeInfo = ref<StoreProfile>({});
 const storeEnabled = ref(false);
 const storeStatusChanging = ref(false);
 const checkAllGroup = ref<Array<string | number>>([]);
@@ -673,14 +711,14 @@ function storeInfoChange(v: string | number | undefined) {
 }
 function getStoreInfo() {
   API_Store.getShopDetailData(id.value).then((res) => {
-    storeInfo.value = (res.result ?? {}) as LooseRecord;
+    storeInfo.value = (res.result ?? {}) as StoreProfile;
     storeEnabled.value = storeInfo.value.storeDisable === "OPEN";
     if (storeInfo.value.goodsManagementCategory != null) {
       checkAllGroup.value = storeInfo.value.goodsManagementCategory
         .split(",")
         .filter(Boolean);
     }
-    storeInfo.value.legalPhoto = (storeInfo.value.legalPhoto || "")
+  storeInfo.value.legalPhoto = String(storeInfo.value.legalPhoto ?? "")
       .split(",")
       .filter(Boolean);
   });
