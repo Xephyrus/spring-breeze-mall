@@ -220,7 +220,7 @@
               <template v-else>{{ item.discount }}折</template>
             </div>
             <div class="pay-coupon-info">
-              <p>{{ item.consumeThreshold > 0 ? '满' + item.consumeThreshold + '元可用' : '无门槛使用' }}</p>
+              <p>{{ Number(item.consumeThreshold) > 0 ? '满' + item.consumeThreshold + '元可用' : '无门槛使用' }}</p>
               <p>使用范围：{{ useScope(item.scopeType, item.storeName) }}</p>
               <p>有效期：{{ item.endTime }}</p>
             </div>
@@ -286,13 +286,13 @@
         <div>
           <span>{{ totalNum }}件商品，总商品金额：</span><span>{{ $filters.unitPrice(priceDetailDTO.goodsPrice, "￥") }}</span>
         </div>
-        <div v-if="priceDetailDTO.freightPrice > 0">
+        <div v-if="Number(priceDetailDTO.freightPrice) > 0">
           <span>运费：</span><span>{{ $filters.unitPrice(priceDetailDTO.freightPrice, "￥") }}</span>
         </div>
-        <div v-if="priceDetailDTO.discountPrice > 0">
+        <div v-if="Number(priceDetailDTO.discountPrice) > 0">
           <span>优惠金额：</span><span>-{{ $filters.unitPrice(priceDetailDTO.discountPrice, "￥") }}</span>
         </div>
-        <div v-if="priceDetailDTO.couponPrice > 0">
+        <div v-if="Number(priceDetailDTO.couponPrice) > 0">
           <span>优惠券金额：</span><span>-{{ $filters.unitPrice(priceDetailDTO.couponPrice, "￥") }}</span>
         </div>
         <div v-if="giftCardDeductAmount > 0">
@@ -360,7 +360,17 @@ import { isECoupon, shouldSkipPaymentPage } from "@/constants/goodsType";
 import { useAppStore } from "@/stores/app";
 import type { Query } from "@/types/api";
 import { asObject, asPage, asVo, asDict } from "@/types/vo/common";
-import type { DynRow, IdList } from "@/types/vo/common";
+import type {
+  AddressRow,
+  CartGoods,
+  CartShop,
+  CouponRow,
+  GiftCardRow,
+  IdList,
+  InvoiceRow,
+  PriceDetail,
+  VoRow,
+} from "@/types/vo/common";
 
 defineOptions({ name: "pay" });
 
@@ -374,7 +384,7 @@ const logoImg = computed(() => appStore.logoImg);
 const invModal = ref(null);
 const address = ref(null);
 
-const selectedStoreAddress = ref<DynRow>({});
+const selectedStoreAddress = ref<VoRow>({});
 const selectMethod = ref('');
 const stepIndex = ref(1); // 顶部步骤条状态
 const invoiceAvailable = ref(false); // 发票编辑按钮
@@ -383,7 +393,7 @@ const orderMark = ref(""); // 订单备注
 const remarkEditing = ref<Record<string, boolean>>({}); // 正在填写备注的店铺
 const goodsType = ref(""); // 商品类型
 const storeMoreAddr = ref(false);
-const invoiceData = ref<DynRow>({
+const invoiceData = ref<InvoiceRow>({
   // 发票数据
   //receiptContent: "不开发票",
 });
@@ -392,7 +402,7 @@ const searchForm = reactive<Query>({
   pageSize: 100
 });
 const shippingMethod = ref<Array<{ value: string; label: string }>>([]);
-const storeAddressList = ref<DynRow[]>([]);
+const storeAddressList = ref<VoRow[]>([]);
 const shippingWay = [
   {
     value: "LOGISTICS",
@@ -404,22 +414,22 @@ const shippingWay = [
   },
 ];
 const selectedDeliverMethod = ref('LOGISTICS');
-const addressList = ref<DynRow[]>([]); // 地址列表
-const selectedAddress = ref<DynRow>({}); // 所选地址
-const goodsList = ref<DynRow[]>([]); // 商品列表
-const skuList = ref<DynRow[]>([]); // 商品sku列表
-const priceDetailDTO = ref<DynRow>({}); // 商品价格
+const addressList = ref<AddressRow[]>([]); // 地址列表
+const selectedAddress = ref<AddressRow>({}); // 所选地址
+const goodsList = ref<CartShop[]>([]); // 商品列表
+const skuList = ref<CartGoods[]>([]); // 商品sku列表
+const priceDetailDTO = ref<PriceDetail>({}); // 商品价格
 const totalNum = ref(0); // 购买数量
 const addrId = ref(""); // 编辑地址传入的id
 const moreAddr = ref(false); // 更多地址
 const canUseCouponNum = ref(0); // 可用优惠券数量
-const couponList = ref<DynRow[]>([]); // 可用优惠券列表
+const couponList = ref<CouponRow[]>([]); // 可用优惠券列表
 const usedCouponId = ref<IdList>([]); // 已使用优惠券id
-const selectedCoupon = ref<DynRow>({}); // 已选优惠券对象
+const selectedCoupon = ref<Record<string, VoRow>>({}); // 已选优惠券对象（id → 券）
 const storeId = ref(''); //店铺Id
-const giftCardList = ref<DynRow[]>([]); // TradeDTO.canUseGiftCards
+const giftCardList = ref<GiftCardRow[]>([]); // TradeDTO.canUseGiftCards
 const giftCardNoticeModal = ref(false);
-const giftCardDeductItems = ref<DynRow[]>([]); // 已选礼品卡抵扣明细（TradeDTO.giftCardDeductItems）
+const giftCardDeductItems = ref<VoRow[]>([]); // 已选礼品卡抵扣明细（TradeDTO.giftCardDeductItems）
 const tradeGiftCardDeductTotal = ref<number | string | null>(null); // TradeDTO.giftCardDeductTotal
 const selectedGiftCardCredentialIds = ref<IdList>([]); // 已选凭证 id，与 deductItems 同步
 // 各店铺备注输入框组件实例，key 为 remarkKey(shop)
@@ -495,7 +505,7 @@ function getAddress() {
   // 获取收货地址列表
   memberAddress(searchForm).then((res) => {
     if (res.success) {
-      addressList.value = asPage<DynRow>(res.result).records;
+      addressList.value = asPage<AddressRow>(res.result).records;
       addressList.value.forEach((e, index) => {
         if (e.id === selectedAddress.value.id && index > 2) {
           moreAddr.value = true;
@@ -533,7 +543,7 @@ async function getDistribution() {
 async function getStoreAddressList() {
   getStoreAddress(storeId.value, searchForm).then(res => {
     if (res.success) {
-      storeAddressList.value = asPage<DynRow>(res.result).records
+      storeAddressList.value = asPage<VoRow>(res.result).records
       storeAddressList.value.forEach((e, index) => {
         if (e.id === selectedAddress.value.id && index > 2) {
           storeMoreAddr.value = true;
@@ -580,7 +590,7 @@ function getGoodsDetail() {
         if (skuList.value[0]?.goodsSku) {
           goodsType.value = skuList.value[0].goodsSku.goodsType;
         }
-        storeId.value = goodsList.value[0]?.storeId || ''
+        storeId.value = String(goodsList.value[0]?.storeId ?? '')
         if (result.receiptVO) {
           invoiceData.value = result.receiptVO;
         }
@@ -774,7 +784,7 @@ function getCouponNum() {
       };
       canUseCouponList(params).then((res) => {
         // 可用优惠券列表
-        if (res.success) couponList.value = asPage<DynRow>(res.result).records;
+        if (res.success) couponList.value = asPage<CouponRow>(res.result).records;
         const couponKeys = Object.keys(selectedCoupon.value);
         usedCouponId.value = [];
         if (couponKeys.length) {

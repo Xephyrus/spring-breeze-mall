@@ -68,7 +68,7 @@
         <!-- 限时秒杀 -->
         <Promotion
           v-if="promotionMap['SECKILL']"
-          :time="promotionMap['SECKILL'].endTime"
+          :time="Number(promotionMap['SECKILL'].endTime)"
         ></Promotion>
         <!-- 商品详细 价格 -->
         <div class="item-detail-price-row">
@@ -264,7 +264,7 @@
 
 <script setup lang="ts">
 import { asArray, asDict, asPage } from "@/types/vo/common";
-import type { DynRow } from "@/types/vo/common";
+import type { GoodsSku, MediaItem, PromotionMap, SpecOption, VoRow } from "@/types/vo/common";
 import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { Message } from "@/utils/message";
@@ -309,19 +309,19 @@ const router = useRouter();
 
 const count = ref(1); // 商品数量
 const mediaIndex = ref(0); // 展示媒体下标（相册图片/视频）
-const currentSelceted = ref<DynRow[]>([]); // 当前商品sku
-const mediaList = ref<DynRow[]>([]); // 媒体列表：视频项在前，其后为图片字符串
-let dp: DynRow = null; // DPlayer 实例，有视频时进页即创建（静音自动播放）
-const skuDetail = ref<DynRow>({
+const currentSelceted = ref<SpecOption[]>([]); // 当前商品sku
+const mediaList = ref<MediaItem[]>([]); // 媒体列表：视频项在前，图片统一为 { type, url }
+let dp: any = null; // DPlayer 实例，有视频时进页即创建（静音自动播放）
+const skuDetail = ref<GoodsSku>({
   specList: [],
 }); // sku详情
-const goodsSpecList = ref<DynRow[]>(props.detail.specs || []); // 商品spec
-const promotionMap = ref<DynRow>(createEmptyPromotionMap());
-const formatList = ref<DynRow[]>([]); // 选择商品品类的数组
+const goodsSpecList = ref<SpecOption[]>(props.detail.specs || []); // 商品spec
+const promotionMap = ref<PromotionMap>(createEmptyPromotionMap() as PromotionMap);
+const formatList = ref<VoRow[]>([]); // 选择商品品类的数组
 const loading = ref(false); // 立即购买loading
 const loading1 = ref(false); // 加入购物车loading
 const isCollected = ref(false); // 是否收藏
-const skuList = ref<DynRow[]>([]); // formatSku 中赋值（原 data 未声明）
+const skuList = ref<GoodsSku[]>([]); // formatSku 中赋值（原 data 未声明）
 
 // startCheckout 通过字符串 key 操作对应 loading
 const loadings = { loading, loading1 };
@@ -329,11 +329,11 @@ const loadings = { loading, loading1 };
 const currentMedia = computed(() => mediaList.value[mediaIndex.value] || null);
 const isCurrentVideo = computed(() => currentMedia.value?.type === "video");
 const hasVideo = computed(() =>
-  mediaList.value.some((item) => item.type === "video")
+  mediaList.value.some((item) => item?.type === "video")
 );
 // 视频两侧用封面的高斯模糊填充，避免竖视频出现黑边
 const videoBgStyle = computed(() => {
-  const video = mediaList.value.find((item) => item.type === "video");
+  const video = mediaList.value.find((item) => item?.type === "video");
   return video && video.poster
     ? { backgroundImage: `url("${video.poster}")` }
     : {};
@@ -342,7 +342,7 @@ const videoBgStyle = computed(() => {
 const currentImg = computed(() => {
   const item = currentMedia.value;
   if (!item) return "";
-  return item.type === "video" ? item.poster : item.url || item;
+  return item.type === "video" ? (item.poster || "") : (item.url || "");
 });
 
 /** 是否包含 PC 支持的促销/优惠（优惠券、满减/满折/满赠、单品立减） */
@@ -422,9 +422,9 @@ function switchMedia(index) {
   }
 }
 
-// 缩略图：视频用封面，图片兼容字符串与 { url } 两种形态
-function mediaThumb(item) {
-  return item.type === "video" ? item.poster : item.url || item;
+// 缩略图：视频用封面，图片用 url
+function mediaThumb(item: MediaItem) {
+  return item.type === "video" ? item.poster : item.url;
 }
 
 function destroyVideo() {
@@ -625,8 +625,8 @@ async function collect() {
 }
 
 // 格式化数据
-function formatSku(list: DynRow[]) {
-  let arr: DynRow[] = [{}];
+function formatSku(list: SpecOption[]) {
+  let arr: VoRow[] = [{}];
   list.forEach((item, index) => {
     item.specValues.forEach((spec, specIndex) => {
       let name = spec.specName;
@@ -718,7 +718,7 @@ function swiperGoodsImg() {
     : skuDetail.value.original
       ? [skuDetail.value.original]
       : [];
-  mediaList.value = [...images];
+  mediaList.value = images.map((url) => ({ type: "image", url }));
   if (skuDetail.value.goodsVideo) {
     mediaList.value.unshift({
       type: "video",

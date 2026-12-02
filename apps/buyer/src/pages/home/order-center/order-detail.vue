@@ -469,7 +469,7 @@
 </template>
 <script setup lang="ts">
 import { asDict, asArray, asPage } from "@/types/vo/common";
-import type { DynRow } from "@/types/vo/common";
+import type { VoRow } from "@/types/vo/common";
 import { computed, onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { Message } from "@/utils/message";
@@ -504,19 +504,20 @@ defineOptions({ name: "order-detail" });
 const route = useRoute();
 const router = useRouter();
 
-const order = ref<DynRow>({}); // 订单详情数据
-const progressList = ref<DynRow[]>([]); // 订单流程
-const logistics = ref<DynRow>({}); // 物流数据
+/** 详情接口壳：含 order / orderItems / allowOperation 等 */
+const order = ref<VoRow>({}); // 订单详情数据
+const progressList = ref<VoRow[]>([]); // 订单流程
+const logistics = ref<VoRow>({}); // 物流数据
 const cardKeyDialogVisible = ref(false);
-const cancelParams = reactive<DynRow>({
+const cancelParams = reactive<VoRow>({
   // 取消售后参数
   orderSn: "",
   reason: "",
 });
 const cancelAvail = ref(false); // 取消订单modal控制
-const cancelReason = ref<DynRow[]>([]); // 取消订单原因
-const orderPackage = ref<DynRow[]>([]);
-const packageTraceList = ref<DynRow[]>([]);
+const cancelReason = ref<VoRow[]>([]); // 取消订单原因
+const orderPackage = ref<VoRow[]>([]);
+const packageTraceList = ref<VoRow[]>([]);
 const logisticsModal = ref(false);
 
 /** 电子卡券订单：无物流/核验码，卡密数据来自 API-B-01 orderItems[].cardKeys */

@@ -138,8 +138,8 @@ import { Refresh } from '@element-plus/icons-vue';
 import { goodsComment, goodsCommentNum } from '@/api/member.js';
 import storage from '@/plugins/storage.js';
 import StoreSide from './store-side.vue';
-import { asObject, asPage, asArray, asVo, asDict } from "@/types/vo/common";
-import type { DynRow } from "@/types/vo/common";
+import { asPage, asDict } from "@/types/vo/common";
+import type { VoRow } from "@/types/vo/common";
 
 defineOptions({ name: 'ShowGoodsDetail' });
 
@@ -150,10 +150,10 @@ const props = defineProps({
   }
 });
 
-const tabNav = ref<DynRow>(null);
-const intro = ref<DynRow>(null);
-const comment = ref<DynRow>(null);
-const params = ref<DynRow>(null);
+const tabNav = ref<HTMLElement | null>(null);
+const intro = ref<HTMLElement | null>(null);
+const comment = ref<HTMLElement | null>(null);
+const params = ref<HTMLElement | null>(null);
 const sectionRefs = { intro, comment, params };
 
 const detailTabs = ref([
@@ -165,14 +165,14 @@ const activeDetailTab = ref('intro');
 const anchorStuck = ref(false);
 const lockScrollSpy = ref(false);
 let scrollTimer = null;
-const commentList = ref<DynRow[]>([]);
+const commentList = ref<VoRow[]>([]);
 const commentParams = reactive({
   pageNumber: 1,
   pageSize: 10,
   grade: '',
   goodsId: ''
 });
-const commentTypeNum = ref<DynRow>({});
+const commentTypeNum = ref<VoRow>({});
 const commentTotal = ref(0);
 
 const skuDetail = computed(() => {
@@ -254,15 +254,16 @@ function getList () {
   commentParams.goodsId = skuDetail.value.goodsId;
   goodsComment(commentParams).then(res => {
     if (res.success) {
-      commentList.value = asPage(res.result).records;
-      commentTotal.value = asPage(res.result).total;
+      const page = asPage<VoRow>(res.result);
+      commentList.value = page.records || [];
+      commentTotal.value = page.total || 0;
     }
   }).catch(() => {
     // 评价为可选数据，加载失败时静默
   });
   goodsCommentNum(skuDetail.value.goodsId).then(res => {
     if (res.success) {
-      commentTypeNum.value = res.result;
+      commentTypeNum.value = asDict(res.result);
     }
   }).catch(() => {
     // 评价统计为可选数据，加载失败时静默

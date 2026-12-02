@@ -75,13 +75,13 @@
                       >￥{{ item.price }}</span>
                     <span v-if="item.couponType === 'DISCOUNT'"
                       >{{ item.couponDiscount }}折</span>
-                    <span>{{ item.consumeThreshold > 0 ? '满' + item.consumeThreshold + '元可用' : '无门槛使用' }}</span>
+                    <span>{{ Number(item.consumeThreshold) > 0 ? '满' + item.consumeThreshold + '元可用' : '无门槛使用' }}</span>
                     <el-button
                       class="coupon-btn"
                       size="small"
                       type="primary"
                       @click="receiveShopCoupon(item)"
-                      :disabled="item.disabled"
+                      :disabled="!!item.disabled"
                       >{{ item.disabled ? "已领取" : "领取" }}</el-button
                     >
                   </div>
@@ -222,7 +222,7 @@
 
 <script setup lang="ts">
 import { asDict, asPage } from "@/types/vo/common";
-import type { DynRow } from "@/types/vo/common";
+import type { CartGoods, CartShop, CouponRow, PriceDetail } from "@/types/vo/common";
 defineOptions({ name: "cart" });
 import { computed, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
@@ -245,10 +245,10 @@ const goodsTotal = ref(0); // 商品数量
 const checkedNum = ref(0); // 选中数量
 const allChecked = ref<boolean | string | number>(false); // 全选
 const loading = ref(false); // 加载状态
-const cartList = ref<DynRow[]>([]); // 购物车列表
-const couponList = ref<DynRow[]>([]); // 优惠券列表
-const priceDetailDTO = ref<DynRow>({}); // 价格明细
-const skuList = ref<DynRow[]>([]); // sku列表
+const cartList = ref<CartShop[]>([]); // 购物车列表
+const couponList = ref<CouponRow[]>([]); // 优惠券列表
+const priceDetailDTO = ref<PriceDetail>({}); // 价格明细
+const skuList = ref<CartGoods[]>([]); // sku列表
 
 // 跳转商品详情
 function goGoodsDetail(skuId, goodsId) {
@@ -485,9 +485,9 @@ async function getCartList() {
     loading.value = false;
     if (res.success) {
       const result = asDict(res.result);
-      cartList.value = (result.cartList as DynRow[]) || [];
-      priceDetailDTO.value = (result.priceDetailDTO as DynRow) || {};
-      skuList.value = (result.skuList as DynRow[]) || [];
+      cartList.value = (result.cartList as CartShop[]) || [];
+      priceDetailDTO.value = (result.priceDetailDTO as PriceDetail) || {};
+      skuList.value = (result.skuList as CartGoods[]) || [];
       checkedNum.value = 0;
       let allCheckedVal = true;
       for (let k = 0; k < cartList.value.length; k++) {

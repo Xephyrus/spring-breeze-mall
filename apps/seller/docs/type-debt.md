@@ -137,3 +137,10 @@ ratchet：`scripts/check-loose-value-budget.mjs` 对 buyer / seller 基线均为
 | `components/index-decorate/components/user-benefits.vue` | `MemberInfo` + metrics 本地类型 |
 | `pages/home/order-center/my-order.vue` | `OrderRow` / `PageQuery` |
 | `pages/goods-detail.vue` | `GoodsSku` / `CategoryNode` |
+| `pages/home/order-center/order-detail.vue` | `VoRow`（详情壳） |
+| `pages/cart.vue` | `CartShop` / `CartGoods` / `CouponRow` / `PriceDetail` |
+| `pages/payment/pay.vue` | `AddressRow` / `CartShop` / `PriceDetail` / `GiftCardRow` 等 |
+| `components/goods-detail/show-goods.vue` | `GoodsSku` / `MediaItem` / `PromotionMap` / `SpecOption` |
+| `components/goods-detail/show-goods-detail.vue` | DOM `HTMLElement` + `VoRow` 评价 |
+
+**B5a 进度**：业务页 / 组件中的 `DynRow` 引用已清零；`types/vo/common.ts` 仍保留别名供过渡。下一步 B5b 打开 `noImplicitAny` / `strictNullChecks`。
