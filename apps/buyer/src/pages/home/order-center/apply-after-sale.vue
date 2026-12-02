@@ -96,8 +96,8 @@
   </div>
 </template>
 <script setup lang="ts">
-import { asArray, asDict, asPage } from "@/types/vo/common";
-import type { DynRow } from "@/types/vo/common";
+import { asArray, asVo } from "@/types/vo/common";
+import type { AfterSaleRow, OrderItem, VoRow } from "@/types/vo/common";
 import { nextTick, onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { Message, Notice } from "@/utils/message";
@@ -112,16 +112,16 @@ const router = useRouter();
 
 const formRef = ref(null);
 
-const goodsData = ref<DynRow[]>([]); // 商品数据
-const reasonList = ref<DynRow[]>([]); // 售后原因列表
-const info = ref<DynRow>({}); // 售后信息
-const form = reactive<DynRow>({ // 售后数据
+const goodsData = ref<OrderItem[]>([]); // 商品数据
+const reasonList = ref<VoRow[]>([]); // 售后原因列表
+const info = ref<AfterSaleRow>({}); // 售后信息
+const form = reactive<VoRow>({ // 售后数据
   serviceType: 'RETURN_GOODS',
   num: 1
 });
-const uploadList = ref<DynRow[]>([]); // 上传列表
+const uploadList = ref<string[]>([]); // 上传列表
 const action = buyerUrl + '/buyer/common/upload/file'; // 上传地址
-const accessToken = reactive<DynRow>({}); // 验证token
+const accessToken = reactive<VoRow>({}); // 验证token
 const visible = ref(false); // 图片预览
 const previewImage = ref(''); // 预览图片url
 
@@ -155,8 +155,8 @@ const rules = { // 验证规则
 function getInfo () { // 获取售后信息
   afterSaleInfo(String(route.query.sn ?? "") as any).then(res => {
     if (res.success) {
-      info.value = res.result
-      goodsData.value.push(res.result)
+      info.value = asVo<AfterSaleRow>(res.result)
+      goodsData.value.push(asVo<OrderItem>(res.result))
       if (!info.value.returnGoods && info.value.returnMoney) {
         form.serviceType = 'RETURN_MONEY'
       }
@@ -166,7 +166,7 @@ function getInfo () { // 获取售后信息
 }
 function getReason (type) { // 获取售后原因
   afterSaleReason(type).then(res => {
-    if (res.success) reasonList.value = asArray(res.result)
+    if (res.success) reasonList.value = asArray<VoRow>(res.result)
   })
 }
 function changeReason (type) { // 改变售后原因列表

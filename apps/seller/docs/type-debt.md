@@ -121,3 +121,12 @@ ratchet：`scripts/check-loose-value-budget.mjs` 对 buyer / seller 基线均为
 | `pages/home/order-center/after-sale-detail.vue` | `AfterSaleRow` / `LogisticsCompany` |
 | `pages/home/main.vue` | `OrderRow` / `CollectRow` |
 | `pages/home/member-center/favorites.vue` 等 | `CollectRow` / `StoreRow` / domain VO |
+| `pages/promotion/seckill.vue` | `VoRow` / `GoodsSku` |
+| `pages/promotion/points-coupon-mall.vue` | `CouponRow` |
+| `pages/promotion/point-goods-detail.vue` | `PointGoodsRow` / `GoodsSku` |
+| `pages/home/user-center/pickup-card.vue` | `VoRow` / `AddressRow` / `Id` |
+| `pages/home/order-center/complain.vue` | `ComplainRow` / `OrderItem` |
+| `pages/home/order-center/apply-after-sale.vue` | `AfterSaleRow` / `OrderItem` |
+| `components/goods-detail/store-side.vue` | `StoreRow` / `GoodsSku` |
+| `components/nav/goods-class-nav.vue` | `CategoryNode` / `PageQuery` |
+| `components/index-decorate/components/*` | `CategoryNode` / `GoodsSku` |

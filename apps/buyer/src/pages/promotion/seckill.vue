@@ -129,13 +129,13 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import { seckillByDay } from "@/api/promotion";
 import SearchHeader from "@/components/index-decorate/components/search-header.vue";
-import { asObject, asPage, asArray, asVo, asDict } from "@/types/vo/common";
-import type { DynRow } from "@/types/vo/common";
+import { asArray } from "@/types/vo/common";
+import type { GoodsSku, VoRow } from "@/types/vo/common";
 
 const router = useRouter();
 
-const list = ref<DynRow[]>([]); // 秒杀时段列表
-const goodsList = ref<DynRow[]>([]); // 商品列表
+const list = ref<VoRow[]>([]); // 秒杀时段列表
+const goodsList = ref<GoodsSku[]>([]); // 商品列表
 let interval = null; // 定时器
 const currIndex = ref(0); // 当前时间段的下标
 const currTime = ref("00:00:00"); // 当前显示的倒计时格式字符串
@@ -182,8 +182,8 @@ function getListByDay () {
   // 当天秒杀活动；result 可能为空数组（当天无活动），需判空避免取下标 0 报错
   seckillByDay().then((res) => {
     if (res.success && res.result && asArray(res.result).length) {
-      list.value = asArray(res.result);
-      goodsList.value = list.value[0].seckillGoodsList || [];
+      list.value = asArray<VoRow>(res.result);
+      goodsList.value = (list.value[0].seckillGoodsList as GoodsSku[]) || [];
       countDown(currIndex.value);
     }
   });

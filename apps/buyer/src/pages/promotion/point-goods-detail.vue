@@ -101,8 +101,8 @@ import TopBar from '@/components/index-decorate/components/top-bar.vue';
 import SearchHeader from '@/components/index-decorate/components/search-header.vue';
 import { addCartGoods } from "@/api/cart.js";
 import { pointGoodsDetail } from "@/api/promotion";
-import { asObject, asPage, asArray, asVo, asDict } from "@/types/vo/common";
-import type { DynRow } from "@/types/vo/common";
+import { asDict, asVo } from "@/types/vo/common";
+import type { GoodsSku, PointGoodsRow } from "@/types/vo/common";
 import {
   isECoupon,
   getECouponStock,
@@ -113,8 +113,8 @@ import {
 const route = useRoute();
 const router = useRouter();
 
-const goodsMsg = ref<DynRow>({});
-const goodsSku = ref<DynRow>({});
+const goodsMsg = ref<PointGoodsRow>({});
+const goodsSku = ref<GoodsSku>({});
 const isLoading = ref(false);
 const onceFlag = ref(true);
 const count = ref(1);
@@ -147,8 +147,8 @@ function getGoodsDetail() {
     .then((res) => {
       isLoading.value = false;
       if (res.success) {
-        goodsMsg.value = res.result;
-        goodsSku.value = asObject(res.result).goodsSku || {};
+        goodsMsg.value = asVo<PointGoodsRow>(res.result);
+        goodsSku.value = asVo<GoodsSku>(asDict(res.result).goodsSku) || {};
         syncCountWithQuantity();
       } else {
         Message.error(res.message);

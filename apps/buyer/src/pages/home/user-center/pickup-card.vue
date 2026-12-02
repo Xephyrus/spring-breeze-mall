@@ -50,8 +50,8 @@
 </template>
 
 <script setup lang="ts">
-import { asArray, asDict, asPage } from "@/types/vo/common";
-import type { DynRow } from "@/types/vo/common";
+import { asDict, asPage, asVo } from "@/types/vo/common";
+import type { AddressRow, Id, VoRow } from "@/types/vo/common";
 import { computed, onMounted, onBeforeUnmount, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { ElMessage, ElMessageBox } from 'element-plus';
@@ -60,7 +60,7 @@ import storage from '@/plugins/storage';
 import { getPickupCard, previewPickupCard, redeemPickupCard } from '@/api/pickupCard';
 
 const route = useRoute(), router = useRouter();
-const detail = ref<DynRow>({}), selected = ref<DynRow[]>([]), addresses = ref<DynRow[]>([]), addressId = ref('');
+const detail = ref<VoRow>({}), selected = ref<Id[]>([]), addresses = ref<AddressRow[]>([]), addressId = ref<Id | ''>('');
 const loading = ref(false), busy = ref(false), error = ref(''), completed = ref(false);
 let active = true, requestVersion = 0;
 const owner = storage.getItem('userInfo') || '';
@@ -88,7 +88,8 @@ async function loadAddresses() {
   const response = await memberAddress();
   if (!sameOwner()) return;
   if (!response.success) throw new Error(response.message || '地址加载失败');
-  addresses.value = (response.result as DynRow)?.records || (response.result as DynRow) || [];
+  const page = asPage<AddressRow>(response.result);
+  addresses.value = page.records?.length ? page.records : (Array.isArray(response.result) ? response.result as AddressRow[] : []);
   if (!addresses.value.some(a => a.id === addressId.value)) addressId.value = (addresses.value.find(a => a.isDefault) || addresses.value[0])?.id || '';
 }
 /** 加载卡详情；离页或新请求发起后丢弃旧响应。 */
@@ -99,10 +100,10 @@ async function load() {
     const response = await getPickupCard(String(route.query.id ?? ""));
     if (!sameOwner() || version !== requestVersion) return;
     if (!response.success) throw new Error(response.message || '提货卡加载失败');
-    detail.value = response.result as DynRow;
-    selected.value = detail.value.pickupMode === 'ALL' ? detail.value.goods.map(g => g.id) : [];
+    detail.value = asVo<VoRow>(response.result);
+    selected.value = detail.value.pickupMode === 'ALL' ? (detail.value.goods || []).map((g) => g.id) : [];
     await loadAddresses();
-  } catch (e) { if (sameOwner() && version === requestVersion) error.value = (e as DynRow).message || '加载失败，请重试'; }
+  } catch (e) { if (sameOwner() && version === requestVersion) error.value = (e as Error).message || '加载失败，请重试'; }
   finally { if (sameOwner() && version === requestVersion) loading.value = false; }
 }
 /** 先服务端试算再确认核销，网络异常保留选项，允许幂等重试。 */
@@ -123,8 +124,8 @@ async function submit() {
   } catch (e) {
     if (sameOwner() && e !== 'cancel' && e !== 'close') {
       // 网络超时可能发生在成功提交后，查询原卡确认结果，不重复创建订单。
-      try { const status = await getPickupCard(payload.credentialId); if (sameOwner() && status.success && (status.result as DynRow)?.tradeSn) { detail.value = status.result as DynRow; completed.value = true; return; } } catch { /* 保留原错误供重试 */ }
-      ElMessage.error((e as DynRow).message || '兑换结果待确认，请重试或查看订单');
+      try { const status = await getPickupCard(payload.credentialId); if (sameOwner() && status.success && asDict(status.result)?.tradeSn) { detail.value = asVo<VoRow>(status.result); completed.value = true; return; } } catch { /* 保留原错误供重试 */ }
+      ElMessage.error((e as Error).message || '兑换结果待确认，请重试或查看订单');
     }
   }
   finally { if (sameOwner()) busy.value = false; }

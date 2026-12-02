@@ -75,8 +75,6 @@
 </template>
 
 <script setup lang="ts">
-import { asArray, asDict, asPage } from "@/types/vo/common";
-import type { DynRow } from "@/types/vo/common";
 import { ref, computed, watch, onMounted } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { Search, ShoppingCart } from '@element-plus/icons-vue';
@@ -194,8 +192,9 @@ function quickSearch(word) {
 function getCartList() {
   if (storage.getItem('userInfo')) {
     fetchCartCount().then((res) => {
-      appStore.setCartNum(res.result as DynRow);
-      storage.setItem('cartNum', res.result as DynRow);
+      const num = (res.result as number | string) ?? 0;
+      appStore.setCartNum(num);
+      storage.setItem('cartNum', num);
     }).catch(() => {});
   }
 }

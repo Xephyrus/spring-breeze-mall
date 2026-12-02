@@ -118,7 +118,7 @@
 
 <script setup lang="ts">
 import { asDict, asArray, asPage } from "@/types/vo/common";
-import type { DynRow } from "@/types/vo/common";
+import type { CategoryNode, Id, PageQuery, VoRow } from "@/types/vo/common";
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { ArrowDown, ArrowRight, ArrowUp, Close } from '@element-plus/icons-vue';
@@ -133,14 +133,14 @@ const route = useRoute();
 const router = useRouter();
 const appStore = useAppStore();
 
-const tabBar = ref<DynRow>({
+const tabBar = ref<CategoryNode & { first?: CategoryNode | null; second?: CategoryNode | null }>({
   name: '',
   children: [],
   first: null,
   second: null
 });
 const showTagCount = ref(5); // 展示的搜索项数量
-const tagsContent = ref<DynRow[]>([
+const tagsContent = ref<VoRow[]>([
   // 标签
   {
     key: '品牌',
@@ -149,13 +149,13 @@ const tagsContent = ref<DynRow[]>([
     values: []
   }
 ]);
-const selectedItem = ref<DynRow[]>([]); // 已选分类集合 顶部展示
-const brandIds = ref<DynRow[]>([]); // 品牌id合集
-const params = reactive<DynRow>({}); // 请求参数
-const rowOverflow = ref<DynRow>({}); // 一行排不下时才显示更多
-const rootEl = ref<DynRow>(null); // 根元素，用于测量行溢出
+const selectedItem = ref<VoRow[]>([]); // 已选分类集合 顶部展示
+const brandIds = ref<Id[]>([]); // 品牌id合集
+const params = reactive<PageQuery>({}); // 请求参数
+const rowOverflow = ref<Record<string, boolean>>({}); // 一行排不下时才显示更多
+const rootEl = ref<HTMLElement | null>(null); // 根元素，用于测量行溢出
 
-const cateList = computed(() => (appStore.category || []) as DynRow[]); // 商品分类
+const cateList = computed(() => (appStore.category || []) as CategoryNode[]); // 商品分类
 
 // 监听已选条件，来调用列表接口
 watch(selectedItem, (val) => {
@@ -294,12 +294,13 @@ function moreBrand (index) {
 
 function measureRows () {
   if (!rootEl.value) return
-  const next = {}
-  const brand = rootEl.value.querySelector('.brand ul')
+  const next: Record<string, boolean> = {}
+  const brand = rootEl.value.querySelector('.brand ul') as HTMLElement | null
   if (brand && brand.offsetParent) {
     next[0] = !!(tagsContent.value[0] && tagsContent.value[0].more) || brand.scrollHeight > brand.clientHeight + 1
   }
-  rootEl.value.querySelectorAll('.other .list').forEach((list) => {
+  rootEl.value.querySelectorAll('.other .list').forEach((node) => {
+    const list = node as HTMLElement
     if (!list.offsetParent) return
     const index = Number(list.dataset.index)
     const tag = tagsContent.value[index]

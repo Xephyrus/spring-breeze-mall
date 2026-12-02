@@ -75,8 +75,8 @@ import { cancelStoreCollect, collectStore, isStoreCollection } from "@/api/membe
 import { getIMDetail } from "@/api/common";
 import { getMemberMsg } from "@/api/login";
 import storage from "@/plugins/storage.js";
-import { asObject, asPage, asArray, asVo, asDict } from "@/types/vo/common";
-import type { DynRow } from "@/types/vo/common";
+import { asDict, asPage, asVo } from "@/types/vo/common";
+import type { GoodsSku, StoreRow } from "@/types/vo/common";
 
 defineOptions({ name: "StoreSide" });
 
@@ -102,10 +102,10 @@ const props = defineProps({
 const route = useRoute();
 const router = useRouter();
 
-const store = ref<DynRow>({});
+const store = ref<StoreRow>({});
 const logoError = ref(false);
 const collected = ref(false);
-const recommends = ref<DynRow[]>([]);
+const recommends = ref<GoodsSku[]>([]);
 // 原 talkIm mixin 的 IM 链接
 const IMLink = ref("");
 
@@ -142,7 +142,7 @@ function formatScore(value) {
 
 function loadStore(id) {
   getStoreById(id).then((res) => {
-    if (res.success && res.result) store.value = res.result;
+    if (res.success && res.result) store.value = asVo<StoreRow>(res.result);
   }).catch((err) => {
     console.warn('获取店铺信息失败', err);
   });
@@ -157,7 +157,7 @@ function loadRecommend(id) {
     sort: "buyCount",
     order: "desc",
   }).then((res) => {
-    const records = (res.success && res.result && asPage(res.result).records) || [];
+    const records = (res.success && res.result && asPage<GoodsSku>(res.result).records) || [];
     recommends.value = records
       .filter((item) => String(asDict(item).goodsId) !== String(props.goodsId))
       .slice(0, 4);

@@ -62,8 +62,8 @@
   </div>
 </template>
 <script setup lang="ts">
-import { asDict, asArray, asPage } from "@/types/vo/common";
-import type { DynRow } from "@/types/vo/common";
+import { asDict, asArray, asVo } from "@/types/vo/common";
+import type { ComplainRow, OrderItem, VoRow } from "@/types/vo/common";
 import { getCurrentInstance, onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { Message, Notice } from "@/utils/message";
@@ -77,34 +77,37 @@ const route = useRoute();
 const router = useRouter();
 const instance = getCurrentInstance();
 
-const order = ref<DynRow>({}); // 订单详情
-const orderGoods = ref<DynRow>({}); // 订单商品
-const form = reactive<DynRow>({ // 投诉表单
+/** 投诉页接口壳：含 order / orderItems */
+const order = ref<VoRow>({}); // 订单详情
+const orderGoods = ref<OrderItem>({}); // 订单商品
+const form = reactive<ComplainRow>({ // 投诉表单
   complainTopic: '',
   content: ''
 }); // 表单
 const visible = ref(false); // 图片预览
 const action = ref(buyerUrl + '/buyer/common/upload/file'); // 上传地址
-const accessToken = reactive<DynRow>({}); // 验证token
+const accessToken = reactive<VoRow>({}); // 验证token
 const previewImage = ref(''); // 图片地址
 const loading = ref(false); // 加载状态
-const reasonList = ref<DynRow[]>([]); // 投诉原因
+const reasonList = ref<VoRow[]>([]); // 投诉原因
 
 function getOrderDetail() { // 获取订单详情
   orderDetail(String(route.query.sn ?? "") as any).then(res => {
-    if (asDict(asDict(res.result).order).orderStatus === 'CANCELLED') {
+    const detail = asDict(res.result);
+    if (asDict(detail.order).orderStatus === 'CANCELLED') {
       Message.warning('订单已取消，无法发起投诉');
       router.push({ name: 'my-order' });
       return;
     }
-    order.value = asDict(res.result)
-    orderGoods.value = asDict(asDict(res.result).orderItems)[String(route.query.index ?? "")]
+    order.value = detail
+    const items = asDict(detail.orderItems)
+    orderGoods.value = asVo<OrderItem>(items[String(route.query.index ?? "")])
     orderGoods.value.uploadList = []
   })
   afterSaleReason('COMPLAIN' as any).then(res => {
     if (res.success) {
-      reasonList.value = asArray<DynRow>(res.result) || []
-      form['complainTopic'] = asArray<DynRow>(res.result)[0].reason
+      reasonList.value = asArray<VoRow>(res.result) || []
+      form['complainTopic'] = asArray<VoRow>(res.result)[0].reason
       instance.proxy.$forceUpdate()
     }
   })
