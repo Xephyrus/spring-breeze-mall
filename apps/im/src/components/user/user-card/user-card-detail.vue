@@ -41,10 +41,10 @@
             <label>性别</label>
             <span>{{ formatGender(detail.gender) }}</span>
           </div>
-          <div v-show="detail.friend_status == 2" class="card-row">
+          <div v-show="detail.friendStatus == 2" class="card-row">
             <label>备注</label>
             <span v-if="editRemark.isShow == false">{{
-              detail.nickname_remark ? detail.nickname_remark : "暂无备注"
+              detail.nicknameRemark ? detail.nicknameRemark : "暂无备注"
             }}</span>
             <span v-else>
               <input
@@ -68,12 +68,12 @@
         </div>
       </el-main>
       <el-footer
-        v-show="detail.friend_status !== 0"
+        v-show="detail.friendStatus !== 0"
         class="no-padding footer"
         height="50px"
       >
         <el-button
-          v-if="detail.friend_status == 1 && detail.friend_apply == 0"
+          v-if="detail.friendStatus == 1 && detail.friendApply == 0"
           type="primary"
           size="small"
           :icon="$legacyIcon('el-icon-circle-plus-outline')"
@@ -81,13 +81,13 @@
           >添加好友
         </el-button>
         <el-button
-          v-else-if="detail.friend_apply == 1"
+          v-else-if="detail.friendApply == 1"
           type="primary"
           size="small"
           >已发送好友申请，请耐心等待...
         </el-button>
         <el-button
-          v-else-if="detail.friend_status == 2"
+          v-else-if="detail.friendStatus == 2"
           type="primary"
           size="small"
           :icon="$legacyIcon('el-icon-s-promotion')"
@@ -133,7 +133,7 @@ import { useAppStore } from "@/stores/app";
 defineOptions({ name: "UserCardDetail" });
 
 const props = defineProps({
-  user_id: {
+  userId: {
     type: Number,
     default: 0,
   },
@@ -144,14 +144,14 @@ const emit = defineEmits(["close", "changeRemark"]);
 const appStore = useAppStore();
 
 const detail = reactive({
-  user_id: "" as string | number,
+  userId: "" as string | number,
   mobile: "",
   nickname: "",
   avatar: "",
   motto: "",
-  friend_status: 0,
-  friend_apply: 0,
-  nickname_remark: "",
+  friendStatus: 0,
+  friendApply: 0,
+  nicknameRemark: "",
   bag: defaultUserBanner,
   gender: 0,
 });
@@ -195,16 +195,16 @@ const close = () => {
 // 点击编辑备注信息
 const clickEditRemark = () => {
   editRemark.isShow = true;
-  editRemark.text = detail.nickname_remark;
+  editRemark.text = detail.nicknameRemark;
 };
 
 // 获取用户信息
 // const loadUserDetail = () => {
 //   ServeSearchUser({
-//     user_id: props.user_id,
+//     userId: props.userId,
 //   }).then((res) => {
 //     if (res.code == 200) {
-//       detail.user_id = res.data.id;
+//       detail.userId = res.data.id;
 //       Object.assign(detail, res.data);
 //     }
 //   });
@@ -214,13 +214,13 @@ const clickEditRemark = () => {
 const sendApply = () => {
   if (apply.text == "") return;
   ServeCreateContact({
-    friend_id: detail.user_id,
+    friendId: detail.userId,
     remark: apply.text,
   }).then((res) => {
     if (res.code == 200) {
       apply.isShow = false;
       apply.text = "";
-      detail.friend_apply = 1;
+      detail.friendApply = 1;
     } else {
       ElMessage.error("发送好友申请失败,请稍后再试...");
     }
@@ -230,11 +230,11 @@ const sendApply = () => {
 // 编辑好友备注信息
 const editRemarkSubmit = () => {
   let data = {
-    friend_id: detail.user_id,
+    friendId: detail.userId,
     remarks: editRemark.text,
   };
 
-  if (data.remarks == detail.nickname_remark) {
+  if (data.remarks == detail.nicknameRemark) {
     editRemark.isShow = false;
     return;
   }
@@ -242,7 +242,7 @@ const editRemarkSubmit = () => {
   ServeEditContactRemark(data).then((res) => {
     if (res.code == 200) {
       editRemark.isShow = false;
-      detail.nickname_remark = data.remarks;
+      detail.nicknameRemark = data.remarks;
       emit("changeRemark", data);
     }
   });
@@ -256,7 +256,7 @@ const closeApply = () => {
 // 发送好友消息
 const sendMessage = () => {
   close();
-  toTalk(1, props.user_id);
+  toTalk(1, props.userId);
 };
 </script>
 <style lang="scss" scoped>

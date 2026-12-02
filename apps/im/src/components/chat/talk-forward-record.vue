@@ -23,50 +23,50 @@
               <div class="msg-header">
                 <span class="name">
                   {{
-                    record.nickname_remarks
-                      ? record.nickname_remarks
+                    record.nicknameRemarks
+                      ? record.nicknameRemarks
                       : record.nickname
                   }}
                 </span>
                 <el-divider direction="vertical" />
-                <span class="time">{{ record.created_at }}</span>
+                <span class="time">{{ record.createdAt }}</span>
               </div>
 
               <!-- 文本消息 -->
               <text-message
-                v-if="record.msg_type == 1"
+                v-if="record.msgType == 1"
                 :content="record.content"
               />
 
               <!-- 文件 - 图片消息 -->
               <image-message
-                v-else-if="record.msg_type == 2 && record.file?.file_type == 1"
-                :src="record.file?.file_url"
+                v-else-if="record.msgType == 2 && record.file?.fileType == 1"
+                :src="record.file?.fileUrl"
               />
 
               <!-- 文件 - 音频消息 -->
               <audio-message
-                v-else-if="record.msg_type == 2 && record.file?.file_type == 2"
-                :src="record.file?.file_url"
+                v-else-if="record.msgType == 2 && record.file?.fileType == 2"
+                :src="record.file?.fileUrl"
               />
 
               <!-- 文件 - 视频消息 -->
               <video-message
-                v-else-if="record.msg_type == 2 && record.file?.file_type == 3"
+                v-else-if="record.msgType == 2 && record.file?.fileType == 3"
               />
 
               <!-- 文件 - 其它格式文件 -->
               <file-message
-                v-else-if="record.msg_type == 2 && record.file?.file_type == 4"
+                v-else-if="record.msgType == 2 && record.file?.fileType == 4"
                 :file="record.file ?? {}"
-                :record_id="record.id"
+                :recordId="record.id"
               />
 
               <!-- 代码块消息 -->
               <code-message
-                v-else-if="record.msg_type == 4"
-                :code="record.code_block?.code"
-                :lang="record.code_block?.code_lang"
+                v-else-if="record.msgType == 4"
+                :code="record.codeBlock?.code"
+                :lang="record.codeBlock?.codeLang"
               />
 
               <div v-else class="other-message">未知消息类型</div>
@@ -84,15 +84,15 @@ import { ServeGetForwardRecords } from '@/api/chat'
 
 defineOptions({ name: 'TalkForwardRecord' })
 
-const record_id = ref(0)
+const recordId = ref(0)
 const records = ref<ForwardRecord[]>([])
 const loading = ref(false)
 const isShow = ref(false)
 
 // 由父组件通过 ref 调用（如 ForwardMessage），必须暴露
 const open = (id: string | number) => {
-  if (id !== record_id.value) {
-    record_id.value = id as number
+  if (id !== recordId.value) {
+    recordId.value = id as number
     records.value = []
     loadRecords()
   }
@@ -107,7 +107,7 @@ const close = () => {
 const loadRecords = () => {
   loading.value = true
   ServeGetForwardRecords({
-    record_id: record_id.value,
+    recordId: recordId.value,
   })
     .then(res => {
       if (res.code == 200) {

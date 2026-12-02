@@ -34,12 +34,12 @@
 
         <div
           v-for="item in emojiItem.slice(1)"
-          v-show="item.emoticon_id == showEmoticonId"
-          :key="item.emoticon_id"
+          v-show="item.emoticonId == showEmoticonId"
+          :key="item.emoticonId"
           class="emoji-box"
         >
           <div
-            v-if="String(item.emoticon_id ?? '') === '0'"
+            v-if="String(item.emoticonId ?? '') === '0'"
             class="emoji-item custom-emoji"
             @click="fileCustomEmoji?.click()"
           >
@@ -149,7 +149,7 @@ function turnPage(type: number) {
 
 // 点击表情包导航
 function triggerItem(item: EmoticonTab) {
-  showEmoticonId.value = item.emoticon_id ?? -1;
+  showEmoticonId.value = item.emoticonId ?? -1;
   showTitle.value = item.name ?? "QQ表情/符号表情";
 }
 
@@ -163,7 +163,7 @@ function clickEmoticon(emoji: string) {
 
 // 发送图片表情包
 function clickImageEmoticon(item: EmoticonMediaItem) {
-  const mediaId = item.media_id;
+  const mediaId = item.mediaId;
   if (!mediaId) return;
   callback({ type: 2, value: mediaId });
 }

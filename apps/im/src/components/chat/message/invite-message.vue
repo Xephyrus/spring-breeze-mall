@@ -1,8 +1,8 @@
 <template>
   <div class="invite-message">
     <div v-if="invite.type == 1 || invite.type == 3" class="system-msg">
-      <a @click="toUser(invite.operate_user?.id)">
-        {{ invite.operate_user?.nickname }}
+      <a @click="toUser(invite.operateUser?.id)">
+        {{ invite.operateUser?.nickname }}
       </a>
       <span>{{ invite.type == 1 ? '邀请了' : '将' }}</span>
       <template v-for="(user, uidx) in invite.users ?? []" :key="user.id">
@@ -13,8 +13,8 @@
     </div>
 
     <div v-else-if="invite.type == 2" class="system-msg">
-      <a @click="toUser(invite.operate_user?.id)">
-        {{ invite.operate_user?.nickname }}
+      <a @click="toUser(invite.operateUser?.id)">
+        {{ invite.operateUser?.nickname }}
       </a>
       <span>退出了群聊</span>
     </div>
@@ -35,9 +35,9 @@ defineProps({
 
 const emit = defineEmits(['cat'])
 
-function toUser(user_id: Id | undefined) {
-  if (user_id == null) return
-  emit('cat', user_id)
+function toUser(userId: Id | undefined) {
+  if (userId == null) return
+  emit('cat', userId)
 }
 </script>
 <style lang="scss" scoped>

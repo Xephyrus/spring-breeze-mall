@@ -7,28 +7,28 @@ export type TalkRecordInput = Partial<TalkRecord>;
 
 /** 切换会话时传入的参数 */
 export interface DialogueSwitchPayload {
-  talk_type: number | string;
-  receiver_id: number | string;
-  is_robot?: number | string;
+  talkType: number | string;
+  receiverId: number | string;
+  isRobot?: number | string;
 }
 
 export const useDialogueStore = defineStore("dialogue", {
   state: (): {
     /** 对话来源[1:私聊;2:群聊] */
-    talk_type: number;
+    talkType: number;
     /** 接收者ID */
-    receiver_id: number;
-    is_robot: number;
+    receiverId: number;
+    isRobot: number;
     /** 聊天记录 */
     records: TalkRecord[];
     /** ws 是否掉线（无输出状态） */
     webSocketWithOut: boolean;
-    /** 对话索引（talk_type + '_' + receiver_id） */
-    index_name: string | null;
+    /** 对话索引（talkType + '_' + receiverId） */
+    indexName: string | null;
   } => ({
-    talk_type: 0,
-    receiver_id: 0,
-    is_robot: 0,
+    talkType: 0,
+    receiverId: 0,
+    isRobot: 0,
     records: [
       {
         id: "",
@@ -42,7 +42,7 @@ export const useDialogueStore = defineStore("dialogue", {
       },
     ],
     webSocketWithOut: false,
-    index_name: null,
+    indexName: null,
   }),
   actions: {
     // 设置 ws 状态
@@ -53,15 +53,15 @@ export const useDialogueStore = defineStore("dialogue", {
     // 更新对话（切换会话时清空并重置索引）
     UPDATE_DIALOGUE_MESSAGE(resource: DialogueSwitchPayload): void {
       this.records = [];
-      this.talk_type = parseInt(String(resource.talk_type));
-      this.receiver_id = parseInt(String(resource.receiver_id));
-      this.is_robot = parseInt(String(resource.is_robot ?? 0));
+      this.talkType = parseInt(String(resource.talkType));
+      this.receiverId = parseInt(String(resource.receiverId));
+      this.isRobot = parseInt(String(resource.isRobot ?? 0));
 
       /**
-       * receiver_id 就是好友 id
-       * 比如 a 和 b 聊天，receiver_id = b 的 id
+       * receiverId 就是好友 id
+       * 比如 a 和 b 聊天，receiverId = b 的 id
        */
-      this.index_name = (resource.talk_type || 1) + "_" + resource.receiver_id;
+      this.indexName = (resource.talkType || 1) + "_" + resource.receiverId;
     },
 
     // 数组头部压入对话记录

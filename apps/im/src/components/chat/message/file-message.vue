@@ -11,7 +11,7 @@
       </div>
     </div>
     <div class="footer">
-      <a @click="download(record_id)">下载</a>
+      <a @click="download(recordId)">下载</a>
       <a>在线预览</a>
     </div>
   </div>
@@ -28,23 +28,23 @@ const props = defineProps({
     required: true,
   },
   // 消息 id：后端既有数字也有字符串
-  record_id: {
+  recordId: {
     type: [Number, String],
     required: true,
     default: 0,
   },
 })
 
-const file_id = ref(0)
+const fileId = ref(0)
 const ext = ref('')
 const fileName = ref('')
 const fileSize = ref('')
 
 // 原 created 钩子
-file_id.value = props.file.id
+fileId.value = props.file.id
 ext.value = props.file.file_suffix.toUpperCase()
 fileName.value = props.file.original_name
-fileSize.value = formatSize(props.file.file_size)
+fileSize.value = formatSize(props.file.fileSize)
 
 // download 直接从 @/utils/functions 导入，模板中照用
 </script>

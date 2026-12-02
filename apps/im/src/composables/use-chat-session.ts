@@ -193,7 +193,7 @@ export function useChatSession(hooks: ChatSessionHooks = {}) {
   const talkNum = computed(() => talkStore.talkNum);
 
   /** 当前打开会话的索引名 */
-  const currentIndexName = computed(() => dialogueStore.index_name);
+  const currentIndexName = computed(() => dialogueStore.indexName);
 
   return {
     loadStatus: loadStatus as Ref<number>,

@@ -30,7 +30,7 @@ export const useTalkStore = defineStore("talks", {
   getters: {
     // 过滤所有置顶对话列表
     topItems: (state): FormattedTalkItem[] =>
-    state.items.filter((item) => item.is_top === 1),
+      state.items.filter((item) => item.top === true),
     // 原 vuex getter，注意：sort 会原地修改 items 数组（历史行为，原样保留）
     talkItems: (state): FormattedTalkItem[] =>
       state.items.sort(getMutipSort([getSort((a: TalkItem, b: TalkItem) => (a.lastTalkTime ?? 0) > (b.lastTalkTime ?? 0))])),
@@ -45,13 +45,13 @@ export const useTalkStore = defineStore("talks", {
       this.items = resource.items;
     },
 
-    // 更新对话节点（index_name 允许 null：当前会话未选中时草稿清空仍会调用）
+    // 更新对话节点（indexName 允许 null：当前会话未选中时草稿清空仍会调用）
     UPDATE_TALK_ITEM(
-    resource: Partial<Omit<FormattedTalkItem, "index_name">> & {
-      index_name?: string | null;
+    resource: Partial<Omit<FormattedTalkItem, "indexName">> & {
+      indexName?: string | null;
     },
   ): void {
-      const indexName = resource.index_name;
+      const indexName = resource.indexName;
       if (!indexName) return;
       const index = this.items.findIndex(
         (item) => item.userId === indexName.split("_")[1]
@@ -66,7 +66,7 @@ export const useTalkStore = defineStore("talks", {
 
     // 移除对话节点
     REMOVE_TALK_ITEM(indexName: string): void {
-      const index = this.items.findIndex((item) => item.index_name === indexName);
+      const index = this.items.findIndex((item) => item.indexName === indexName);
       if (index >= 0) this.items.splice(index, 1);
     },
 
@@ -74,19 +74,18 @@ export const useTalkStore = defineStore("talks", {
     UPDATE_TALK_MESSAGE(resource: TalkItem & Record<string, unknown>): void {
       this.items.forEach((item) => {
         if (
-          item.index_name === resource.index_name ||
+          item.indexName === resource.indexName ||
           // eslint-disable-next-line eqeqeq -- 前后端 id 类型不一致（string vs number），需宽松比较
-          item.userId == String(resource.index_name).split("_")[1]
+          item.userId == String(resource.indexName).split("_")[1]
         ) {
           item.unread = (item.unread ?? 0) + 1;
-          item.msg_text = resource.msg_text;
-          item.lastTalkTime = resource.updated_at ?? item.lastTalkTime;
-          item.lastTalkMessage = resource.msg_text;
+          item.msgText = resource.msgText;
+          item.lastTalkTime = resource.lastTalkTime ?? item.lastTalkTime;
+          item.lastTalkMessage = resource.msgText;
           if (resource.lastMessageType) {
             item.lastMessageType = resource.lastMessageType;
           }
-          item.updated_at = resource.updated_at;
-        }
+          }
       });
     },
 

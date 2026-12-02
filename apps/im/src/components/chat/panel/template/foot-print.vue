@@ -142,12 +142,12 @@ function submitSendGoodsMessage(item: FootPrintRow) {
     goodsName: item.goodsName,
   };
   const record = {
-    operation_type: "MESSAGE",
+    operationType: "MESSAGE",
     to: toUser.value.userId,
     from: id.value,
-    message_type: "GOODS",
+    messageType: "GOODS",
     context: context,
-    talk_id: toUser.value.id,
+    talkId: toUser.value.id,
   };
   emit('sendMessage', record, context, 'GOODS');
   localStorage.setItem(String(item.goodsId ?? ""), "0");
@@ -168,12 +168,12 @@ function submitSendOrderMessage(item: ChatOrderRow, index: number) {
     orderStatus: row.orderStatus
   }
   const record = {
-    operation_type: "MESSAGE",
+    operationType: "MESSAGE",
     to: toUser.value.userId,
     from: id.value,
-    message_type: "ORDER",
+    messageType: "ORDER",
     context: context,
-    talk_id: toUser.value.id,
+    talkId: toUser.value.id,
   };
   emit('sendMessage', record, context, 'ORDER');
   localStorage.setItem(String(item.sn ?? ""), "0");

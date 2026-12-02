@@ -1,14 +1,14 @@
 <template>
   <div class="revoke-message">
     <div class="content">
-      <span v-if="userStore.id == item.user_id">
-        你撤回了一条消息 | {{ sendTime(item.created_at) }}
+      <span v-if="userStore.id == item.userId">
+        你撤回了一条消息 | {{ sendTime(item.createdAt) }}
       </span>
-      <span v-else-if="item.talk_type == 1">
-        对方撤回了一条消息 | {{ sendTime(item.created_at) }}
+      <span v-else-if="item.talkType == 1">
+        对方撤回了一条消息 | {{ sendTime(item.createdAt) }}
       </span>
       <span v-else>
-        "{{ item.nickname }}" 撤回了一条消息 | {{ sendTime(item.created_at) }}
+        "{{ item.nickname }}" 撤回了一条消息 | {{ sendTime(item.createdAt) }}
       </span>
     </div>
   </div>

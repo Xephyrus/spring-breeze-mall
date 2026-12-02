@@ -38,7 +38,7 @@ const avatar = ref(
 const nickname = ref('独特态度')
 const datetime = ref('05/09 12:13 分')
 const remarks = ref('编辑个签，展示我的独特态度 展示我的独特态度。')
-const apply_id = ref(0)
+const applyId = ref(0)
 
 function handle(type: number) {
   alert(type)

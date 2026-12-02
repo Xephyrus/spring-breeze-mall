@@ -7,7 +7,7 @@
     <div class="rbox">
       <div class="xheader">
         <p class="title">
-          {{ talk_type == 1 ? '私信消息通知' : '群聊消息通知' }}
+          {{ talkType == 1 ? '私信消息通知' : '群聊消息通知' }}
         </p>
         <p class="time"><legacy-el-icon name="el-icon-time" /> {{ formatTime(datetime) }}</p>
       </div>
@@ -28,7 +28,7 @@ defineProps({
     default:
       'https://cube.elemecdn.com/0/88/03b0d39583f48206768a7534e55bcpng.png',
   },
-  talk_type: {
+  talkType: {
     type: Number,
     default: 1,
   },

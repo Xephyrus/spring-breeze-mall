@@ -109,13 +109,13 @@ export interface FootPrintRow {
 
 /** 表情包分组（聊天表情面板左侧导航） */
 export interface EmoticonTab {
-  emoticon_id?: string;
+  emoticonId?: string;
   name?: string;
 }
 
-/** 图片表情（有 media_id，发送时用 id 而不是文本） */
+/** 图片表情（有 mediaId，发送时用 id 而不是文本） */
 export interface EmoticonMediaItem {
-  media_id?: string;
+  mediaId?: string;
   url?: string;
 }
 
@@ -149,13 +149,13 @@ export interface UploadFileItem {
 
 /** 分片信息接口返回 */
 export interface FileSplitInfo {
-  hash_name?: string;
-  split_size?: number;
+  hashName?: string;
+  splitSize?: number;
 }
 
 /** 分片上传接口返回 */
 export interface FileMergeInfo {
-  is_file_merge?: boolean;
+  isFileMerge?: boolean;
   hash?: string;
 }
 
@@ -163,16 +163,16 @@ export interface FileMergeInfo {
 /** 合并转发里的文件信息 */
 export interface ForwardRecordFile {
   /** 1 图片 / 2 音频 / 3 视频 / 4 其它文件 */
-  file_type?: number;
-  file_url?: string;
-  file_name?: string;
-  file_size?: number;
+  fileType?: number;
+  fileUrl?: string;
+  fileName?: string;
+  fileSize?: number;
 }
 
 /** 合并转发里的代码块 */
 export interface ForwardRecordCode {
   code?: string;
-  code_lang?: string;
+  codeLang?: string;
 }
 
 /** 合并转发里的一条消息 */
@@ -180,13 +180,13 @@ export interface ForwardRecord {
   id?: Id;
   avatar?: string;
   nickname?: string;
-  nickname_remarks?: string;
-  created_at?: string;
+  nicknameRemarks?: string;
+  createdAt?: string;
   /** 1 文本 / 2 文件 / 4 代码块 */
-  msg_type?: number;
+  msgType?: number;
   content?: string;
   file?: ForwardRecordFile;
-  code_block?: ForwardRecordCode;
+  codeBlock?: ForwardRecordCode;
 }
 
 
@@ -204,13 +204,13 @@ export interface SearchRecord {
   id?: Id;
   avatar?: string;
   nickname?: string;
-  nickname_remarks?: string;
-  created_at?: string;
+  nicknameRemarks?: string;
+  createdAt?: string;
   /** 1 文本 / 2 文件 / 3 合并转发 / 4 代码块 / 5 群投票 */
-  msg_type?: number;
+  msgType?: number;
   content?: string;
   file?: ForwardRecordFile;
-  code_block?: ForwardRecordCode;
+  codeBlock?: ForwardRecordCode;
   /** 合并转发：里面是一组消息 */
   forward?: SearchRecord[];
   /** 群投票载荷 */
@@ -226,12 +226,12 @@ export interface VoteAnswerOption {
 /** 群投票的题目信息 */
 export interface VoteDetail {
   /** 0 单选 / 1 多选 */
-  answer_mode?: number;
+  answerMode?: number;
   /** 可选项数 */
-  answer_num?: number;
+  answerNum?: number;
   /** 已参与人数 */
-  answered_num?: number;
-  answer_option?: VoteAnswerOption[];
+  answeredNum?: number;
+  answerOption?: VoteAnswerOption[];
 }
 
 /** 投票统计：count 为总票数，options 是「选项 key → 票数」 */
@@ -246,7 +246,7 @@ export interface VotePayload {
   detail?: VoteDetail;
   statistics?: VoteStatistics;
   /** 已投票用户 id 列表 */
-  vote_users?: Array<string | number>;
+  voteUsers?: Array<string | number>;
 }
 
 
@@ -260,7 +260,7 @@ export interface InviteUser {
 export interface InvitePayload {
   /** 1 邀请入群 / 2 主动退群 / 3 踢出群聊 */
   type?: number;
-  operate_user?: InviteUser;
+  operateUser?: InviteUser;
   users?: InviteUser[];
 }
 
@@ -282,7 +282,7 @@ export interface SysEmoticonGroup {
   /** 0 未添加 / 1 已添加 */
   status?: number;
   count?: number;
-  emoticon_list?: Array<{ url?: string; media_id?: string }>;
+  emoticonList?: Array<{ url?: string; mediaId?: string }>;
 }
 
 /**

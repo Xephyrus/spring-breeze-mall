@@ -9,8 +9,8 @@ import type { Query } from "@/types/api";
 interface EmoticonResponse {
   code?: number;
   data?: {
-    collect_emoticon?: EmoticonItem[];
-    sys_emoticon?: EmoticonGroup[];
+    collectEmoticon?: EmoticonItem[];
+    sysEmoticon?: EmoticonGroup[];
   };
   [key: string]: unknown;
 }
@@ -28,8 +28,8 @@ export const useEmoticonStore = defineStore("emoticon", {
       ServeFindUserEmoticon().then((raw) => {
         const res = raw as unknown as EmoticonResponse;
         if (res.code === 200) {
-          const collect = res.data?.collect_emoticon ?? [];
-          const sys = res.data?.sys_emoticon ?? [];
+          const collect = res.data?.collectEmoticon ?? [];
+          const sys = res.data?.sysEmoticon ?? [];
 
           this.items = this.items.slice(0, 2);
 
@@ -43,9 +43,9 @@ export const useEmoticonStore = defineStore("emoticon", {
     },
 
     // 收藏用户表情包
-    SAVE_USER_EMOTICON(resoure: { record_id: string }): void {
+    SAVE_USER_EMOTICON(resoure: { recordId: string }): void {
       ServeCollectEmoticon({
-        record_id: resoure.record_id,
+        recordId: resoure.recordId,
       })
         .then((raw) => {
           const res = raw as unknown as EmoticonResponse;
@@ -95,7 +95,7 @@ export const useEmoticonStore = defineStore("emoticon", {
 
     // 移除系统表情包
     REMOVE_SYS_EMOTICON(resoure: EmoticonItem): void {
-      const index = this.items.findIndex((item) => item.emoticon_id === resoure.emoticon_id);
+      const index = this.items.findIndex((item) => item.emoticonId === resoure.emoticonId);
       if (index >= 0) this.items.splice(index, 1);
     },
   },

@@ -19,7 +19,7 @@ export const useNotifyStore = defineStore("notify", {
       // 登录状态[0:下线;1:在线;]
       status: 0,
       // 好友ID
-      friend_id: 0,
+      friendId: 0,
     },
   }),
   actions: {

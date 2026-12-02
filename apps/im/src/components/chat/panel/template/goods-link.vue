@@ -45,7 +45,7 @@ const hide = ref(true);
 
 const talkItems = computed(() => talkStore.talkItems);
 const id = computed(() => userStore.id);
-const index_name = computed(() => dialogueStore.index_name);
+const indexName = computed(() => dialogueStore.indexName);
 const toUser = computed(() => userStore.toUser);
 // 图片加载失败时的默认图（onerror 属性值）
 const defaultAvatar = computed(() => appStore.defaultAvatar);
@@ -67,18 +67,18 @@ function submitSendMessage () {
   console.log("发送");
   const context = props.goodsDetail
   const record = {
-    operation_type: "MESSAGE",
+    operationType: "MESSAGE",
     to: toUser.value.userId,
     from: id.value,
-    message_type: "GOODS",
+    messageType: "GOODS",
     context: context,
-    talk_id: toUser.value.id,
+    talkId: toUser.value.id,
   };
   SocketInstance.emit("event_talk", record);
 
   talkStore.UPDATE_TALK_ITEM({
-    index_name: index_name.value,
-    draft_text: "",
+    indexName: indexName.value,
+    draftText: "",
   });
 
 

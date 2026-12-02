@@ -3,16 +3,16 @@
     <div class="module left-module">
       <span
         class="icon-badge"
-        v-show="params.is_robot == 0"
-        :class="{ 'red-color': params.talk_type == 1 }"
+        v-show="params.isRobot == 0"
+        :class="{ 'red-color': params.talkType == 1 }"
       >
-        {{ params.talk_type == 1 ? '好友' : '群组' }}
+        {{ params.talkType == 1 ? '好友' : '群组' }}
       </span>
       <span class="nickname">{{ params.nickname }}</span>
-      <span v-show="params.talk_type == 2" class="num">({{ groupNum }})</span>
+      <span v-show="params.talkType == 2" class="num">({{ groupNum }})</span>
     </div>
 
-    <div v-show="params.talk_type == 1 && params.is_robot == 0" class="module center-module">
+    <div v-show="params.talkType == 1 && params.isRobot == 0" class="module center-module">
       <p class="online">
         <span v-show="isOnline" class="online-status"></span>
         <span>{{ isOnline ? '在线' : '离线' }}</span>
@@ -22,17 +22,17 @@
 
     <div class="module right-module" >
       <el-tooltip content="历史消息" placement="top">
-        <p v-show="params.is_robot == 0">
+        <p v-show="params.isRobot == 0">
           <legacy-el-icon name="el-icon-time" @click="triggerEvent('history')" />
         </p>
       </el-tooltip>
       <el-tooltip content="群公告" placement="top">
-        <p v-show="params.talk_type == 2">
+        <p v-show="params.talkType == 2">
           <i class="iconfont icon-gonggao2" @click="triggerEvent('notice')" />
         </p>
       </el-tooltip>
       <el-tooltip content="群设置" placement="top">
-        <p v-show="params.talk_type == 2">
+        <p v-show="params.talkType == 2">
           <legacy-el-icon name="el-icon-setting" @click="triggerEvent('setting')" />
         </p>
       </el-tooltip>
@@ -45,22 +45,22 @@ import type { PropType } from 'vue'
 
 /** 面板头部需要的会话参数（由 TalkPanel 传入） */
 interface HeaderParams {
-  talk_type: number;
-  receiver_id: string | number;
+  talkType: number;
+  receiverId: string | number;
   params?: number;
   nickname: string;
-  is_robot?: number | string;
+  isRobot?: number | string;
 }
 
 const props = defineProps({
   data: {
     type: Object as PropType<HeaderParams>,
     default: (): HeaderParams => ({
-      talk_type: 0,
-      receiver_id: 0,
+      talkType: 0,
+      receiverId: 0,
       params: 0,
       nickname: '',
-      is_robot: 0,
+      isRobot: 0,
     }),
     },
   online: {
@@ -76,11 +76,11 @@ const props = defineProps({
 const emit = defineEmits(['event'])
 
 const params = reactive<HeaderParams>({
-  talk_type: 0,
-  receiver_id: 0,
+  talkType: 0,
+  receiverId: 0,
   params: 0,
   nickname: '',
-  is_robot: 0,
+  isRobot: 0,
 })
 const isOnline = ref(false)
 const isKeyboard = ref(false)
@@ -126,8 +126,8 @@ function setGroupNum(value: number | string) {
   groupNum.value = Number(value) || 0
 }
 
-function triggerEvent(event_name: 'history' | 'notice' | 'setting') {
-  emit('event', event_name)
+function triggerEvent(eventName: 'history' | 'notice' | 'setting') {
+  emit('event', eventName)
 }
 
 // 父组件 TalkPanel 通过 $refs.panelHeader.setGroupNum() 访问

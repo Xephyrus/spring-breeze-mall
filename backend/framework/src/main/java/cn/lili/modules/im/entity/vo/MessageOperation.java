@@ -4,7 +4,6 @@ import cn.lili.common.utils.StringUtils;
 import cn.lili.modules.im.entity.enums.MessageTypeEnum;
 import cn.lili.modules.im.entity.enums.OperationType;
 import com.fasterxml.jackson.annotation.JsonAlias;
-import com.fasterxml.jackson.annotation.JsonProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -23,8 +22,7 @@ import tools.jackson.databind.annotation.JsonDeserialize;
 public class MessageOperation {
 
     @Schema(description = "操作类型")
-    @JsonProperty("operation_type")
-    @JsonAlias({"operationType", "operation_type"})
+    @JsonAlias("operation_type")
     private OperationType operationType;
 
     @Schema(description = "接收方ID")
@@ -34,13 +32,11 @@ public class MessageOperation {
     private String from;
 
     @Schema(description = "聊天会话ID")
-    @JsonProperty("talk_id")
-    @JsonAlias({"talkId", "talk_id"})
+    @JsonAlias("talk_id")
     private String talkId;
 
     @Schema(description = "消息类型")
-    @JsonProperty("message_type")
-    @JsonAlias({"messageType", "message_type"})
+    @JsonAlias("message_type")
     private MessageTypeEnum messageType;
 
     @Schema(description = "消息内容")

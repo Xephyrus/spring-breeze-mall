@@ -147,16 +147,16 @@ function closeBox() {
 
 function upload(file: File) {
   ServeFindFileSplitInfo({
-    file_name: file.name,
-    file_size: file.size,
+    fileName: file.name,
+    fileSize: file.size,
   }).then(res => {
     if (res.code == 200) {
       const payload = asVo<FileSplitInfo>(res.data);
-      const hash_name = asString(payload.hash_name);
-      const split_size = asNumber(payload.split_size);
+      const hashName = asString(payload.hashName);
+      const splitSize = asNumber(payload.splitSize);
 
       items.value.unshift({
-        hashName: hash_name,
+        hashName: hashName,
         originalFile: file,
         filename: file.name,
         status: 0, // 文件上传状态 0:等待上传 1:上传中 2:上传完成 3:网络异常
@@ -165,12 +165,12 @@ function upload(file: File) {
         filetype: file.type || '未知',
         datetime: parseTime(new Date(), '{m}-{d} {h}:{i}') ?? '',
         ext: getFileExt(file.name),
-        forms: fileSlice(file, hash_name, split_size),
+        forms: fileSlice(file, hashName, splitSize),
         successNum: 0,
         isDelete: false,
       })
 
-      triggerUpload(hash_name)
+      triggerUpload(hashName)
     }
   })
 }
@@ -227,11 +227,11 @@ function triggerUpload(hashName: string) {
         if (current.successNum == length) {
           current.status = 2;
           const uploadPayload = asVo<FileMergeInfo>(res.data);
-          if (uploadPayload.is_file_merge) {
+          if (uploadPayload.isFileMerge) {
             ServeSendTalkFile({
-              hash_name: uploadPayload.hash,
-              receiver_id: dialogueStore.receiver_id,
-              talk_type: dialogueStore.talk_type,
+              hashName: uploadPayload.hash,
+              receiverId: dialogueStore.receiverId,
+              talkType: dialogueStore.talkType,
             })
           }
         } else {

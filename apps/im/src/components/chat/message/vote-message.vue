@@ -4,9 +4,9 @@
       <div class="vote-from">
         <div class="vheader">
           <p>
-            {{ answer_mode == 1 ? "[多选投票]" : "[单选投票]" }}
+            {{ answerMode == 1 ? "[多选投票]" : "[单选投票]" }}
             <legacy-el-icon
-              v-show="is_vote"
+              v-show="isVote"
               class="pointer"
               :name="refresh ? 'el-icon-loading' : 'el-icon-refresh'"
               title="刷新投票结果"
@@ -16,7 +16,7 @@
           <p>{{ title }}</p>
         </div>
 
-        <template v-if="is_vote">
+        <template v-if="isVote">
           <div class="vbody">
             <div class="vote-view" v-for="option in options" :key="option.value">
               <p class="vote-option">{{ option.value }}. {{ option.text }}</p>
@@ -32,8 +32,8 @@
             </div>
           </div>
           <div class="vfooter vote-view">
-            <p>应参与人数：{{ answer_num }} 人</p>
-            <p>实际参与人数：{{ answered_num }} 人</p>
+            <p>应参与人数：{{ answerNum }} 人</p>
+            <p>实际参与人数：{{ answeredNum }} 人</p>
           </div>
         </template>
         <template v-else>
@@ -44,7 +44,7 @@
               :key="option.value"
             >
               <el-checkbox
-                v-model="option.is_checked"
+                v-model="option.isChecked"
                 @change="toSelect2(option)"
               />
               <span @click="toSelect(option, index)" style="margin-left: 10px">
@@ -75,7 +75,7 @@ defineOptions({ name: "VoteMessage" });
 type VoteOption = {
   value: string | number;
   text: string;
-  is_checked: boolean | string | number;
+  isChecked: boolean | string | number;
   num: number;
   progress: string | number;
 };
@@ -85,7 +85,7 @@ const props = defineProps({
     type: Object as PropType<VotePayload>,
     required: true,
   },
-  record_id: {
+  recordId: {
     type: Number,
     required: true,
   },
@@ -93,18 +93,18 @@ const props = defineProps({
 
 const userStore = useUserStore();
 
-const answer_mode = ref(0);
+const answerMode = ref(0);
 const title = ref("啊谁叫你打开你卡沙发那,那就是看、卡收纳是你");
-const radio_value = ref("");
+const radioValue = ref("");
 const options = ref<VoteOption[]>([]);
-const is_vote = ref(false);
-const answer_num = ref(0);
-const answered_num = ref(0);
+const isVote = ref(false);
+const answerNum = ref(0);
+const answeredNum = ref(0);
 const refresh = ref(false);
 
 const isUserVote = computed(() => {
   return options.value.some((iten) => {
-    return iten.is_checked;
+    return iten.isChecked;
   });
 });
 
@@ -130,22 +130,22 @@ function updateStatistics(data: VoteStatistics) {
 }
 
 function toSelect(option: VoteOption, index: number) {
-  if (answer_mode.value == 0) {
+  if (answerMode.value == 0) {
     options.value.forEach((option) => {
-      option.is_checked = false;
+      option.isChecked = false;
     });
   }
 
-  options.value[index].is_checked = !option.is_checked;
+  options.value[index].isChecked = !option.isChecked;
 }
 
 function toSelect2(option: VoteOption) {
-  if (answer_mode.value == 0) {
+  if (answerMode.value == 0) {
     options.value.forEach((item) => {
       if (option.value == item.value) {
-        item.is_checked = option.is_checked;
+        item.isChecked = option.isChecked;
       } else {
-        item.is_checked = false;
+        item.isChecked = false;
       }
     });
   }
@@ -158,42 +158,42 @@ function toVote() {
 
   const items: Array<string | number> = [];
   options.value.forEach((item) => {
-    if (item.is_checked) {
+    if (item.isChecked) {
       items.push(item.value);
     }
   });
 
   ServeConfirmVoteHandle({
-    record_id: props.record_id,
+    recordId: props.recordId,
     options: items.join(","),
   }).then((res) => {
     if (res.code == 200) {
-      is_vote.value = true;
+      isVote.value = true;
       updateStatistics(asVo<VoteStatistics>(res.result));
     }
   });
 }
 
 // 原 created() 生命周期逻辑
-const user_id = userStore.id;
-const { detail, statistics, vote_users } = props.vote;
+const userId = userStore.id;
+const { detail, statistics, voteUsers } = props.vote;
 
-answer_mode.value = Number(detail?.answer_mode ?? 0);
-answer_num.value = Number(detail?.answer_num ?? 0);
-answered_num.value = Number(detail?.answered_num ?? 0);
+answerMode.value = Number(detail?.answerMode ?? 0);
+answerNum.value = Number(detail?.answerNum ?? 0);
+answeredNum.value = Number(detail?.answeredNum ?? 0);
 
-for (const item of detail?.answer_option ?? []) {
+for (const item of detail?.answerOption ?? []) {
   options.value.push({
     value: item.key ?? "",
     text: item.value ?? "",
-    is_checked: false,
+    isChecked: false,
     num: 0,
     progress: "00.0",
   });
 }
 
-is_vote.value = (vote_users ?? []).some((value) => {
-  return value == user_id;
+isVote.value = (voteUsers ?? []).some((value) => {
+  return value == userId;
 });
 
 updateStatistics(statistics ?? {});

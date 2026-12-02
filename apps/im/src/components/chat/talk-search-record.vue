@@ -4,7 +4,7 @@
       <el-header height="60px" class="header">
         <p>消息管理器</p>
         <p class="title">
-          <span>{{ query.talk_type == 1 ? "好友" : "群" }}【{{ title }}】</span>
+          <span>{{ query.talkType == 1 ? "好友" : "群" }}【{{ title }}】</span>
         </p>
         <p class="tools">
           <i
@@ -62,8 +62,8 @@
                   class="contacts-item pointer"
                   :class="{
                     selected:
-                      query.talk_type == item.type &&
-                      query.receiver_id == item.id,
+                      query.talkType == item.type &&
+                      query.receiverId == item.id,
                   }"
                   :key="item.id"
                   @click="triggerMenuItem(item)"
@@ -87,7 +87,7 @@
               <span
                 v-for="tab in tabType"
                 :key="tab.type"
-                :class="{ active: query.msg_type == tab.type }"
+                :class="{ active: query.msgType == tab.type }"
                 @click="triggerLoadType(tab.type)"
                 >{{ tab.name }}
               </span>
@@ -123,71 +123,71 @@
                     <div class="msg-header">
                       <span class="name">
                         {{
-                          record.nickname_remarks
-                            ? record.nickname_remarks
+                          record.nicknameRemarks
+                            ? record.nicknameRemarks
                             : record.nickname
                         }}
                       </span>
                       <el-divider direction="vertical" />
-                      <span class="time">{{ record.created_at }}</span>
+                      <span class="time">{{ record.createdAt }}</span>
                     </div>
 
                     <!-- 文本消息 -->
                     <text-message
-                      v-if="record.msg_type == 1"
+                      v-if="record.msgType == 1"
                       :content="record.content"
                     />
 
                     <!-- 文件 - 图片消息 -->
                     <image-message
                       v-else-if="
-                        record.msg_type == 2 && record.file?.file_type == 1
+                        record.msgType == 2 && record.file?.fileType == 1
                       "
-                      :src="record.file?.file_url"
+                      :src="record.file?.fileUrl"
                     />
 
                     <!-- 文件 - 音频消息 -->
                     <audio-message
                       v-else-if="
-                        record.msg_type == 2 && record.file?.file_type == 2
+                        record.msgType == 2 && record.file?.fileType == 2
                       "
-                      :src="record.file?.file_url"
+                      :src="record.file?.fileUrl"
                     />
 
                     <!-- 文件 - 视频消息 -->
                     <video-message
                       v-else-if="
-                        record.msg_type == 2 && record.file?.file_type == 3
+                        record.msgType == 2 && record.file?.fileType == 3
                       "
                     />
 
                     <!-- 文件 - 其它格式文件 -->
                     <file-message
                       v-else-if="
-                        record.msg_type == 2 && record.file?.file_type == 4
+                        record.msgType == 2 && record.file?.fileType == 4
                       "
                       :file="record.file ?? {}"
-                      :record_id="Number(record.id ?? 0)"
+                      :recordId="Number(record.id ?? 0)"
                     />
 
                     <!-- 会话记录消息 -->
                     <forward-message
-                      v-else-if="record.msg_type == 3"
+                      v-else-if="record.msgType == 3"
                       :forward="{ list: record.forward ?? [] }"
-                      :record_id="Number(record.id ?? 0)"
+                      :recordId="Number(record.id ?? 0)"
                     />
 
                     <!-- 代码块消息 -->
                     <code-message
-                      v-else-if="record.msg_type == 4"
-                      :code="record.code_block?.code"
-                      :lang="record.code_block?.code_lang"
+                      v-else-if="record.msgType == 4"
+                      :code="record.codeBlock?.code"
+                      :lang="record.codeBlock?.codeLang"
                     />
 
                     <!-- 投票消息 -->
                     <vote-message
-                      v-else-if="record.msg_type == 5"
-                      :record_id="Number(record.id ?? 0)"
+                      v-else-if="record.msgType == 5"
+                      :recordId="Number(record.id ?? 0)"
                       :vote="(record.vote ?? {}) as unknown as Record<string, unknown>"
                     />
 
@@ -237,8 +237,8 @@ const props = defineProps({
     type: Object,
     default: () => {
       return {
-        talk_type: 0,
-        receiver_id: 0,
+        talkType: 0,
+        receiverId: 0,
         title: "",
       };
     },
@@ -251,7 +251,7 @@ const userStore = useUserStore();
 
 const fullscreen = ref(false);
 
-const user_id = ref(userStore.id);
+const userId = ref(userStore.id);
 const title = ref("");
 
 // 侧边栏相关信息
@@ -267,19 +267,19 @@ const contacts = reactive<{
 });
 
 const query = ref({
-  talk_type: 0,
-  receiver_id: 0,
-  msg_type: 0,
+  talkType: 0,
+  receiverId: 0,
+  msgType: 0,
 });
 
 // 用户聊天记录
 const records = reactive<{
-  record_id: number;
+  recordId: number;
   items: SearchRecord[];
   isEmpty: boolean;
   loadStatus: number;
 }>({
-  record_id: 0,
+  recordId: 0,
   items: [],
   isEmpty: false,
   loadStatus: 0,
@@ -344,8 +344,8 @@ function loadFriends() {
 // 左侧联系人菜单点击事件
 function triggerMenuItem(item: SearchContact) {
   title.value = item.name ?? "";
-  query.value.talk_type = item.type;
-  query.value.receiver_id = asNumber(item.id);
+  query.value.talkType = item.type;
+  query.value.receiverId = asNumber(item.id);
   showBox.value = 0;
 
   triggerLoadType(0);
@@ -354,10 +354,10 @@ function triggerMenuItem(item: SearchContact) {
 // 加载历史记录
 function loadChatRecord() {
   let data = {
-    talk_type: query.value.talk_type,
-    receiver_id: query.value.receiver_id,
-    record_id: records.record_id,
-    msg_type: query.value.msg_type,
+    talkType: query.value.talkType,
+    receiverId: query.value.receiverId,
+    recordId: records.recordId,
+    msgType: query.value.msgType,
   };
 
   if (records.loadStatus == 1) return;
@@ -371,7 +371,7 @@ function loadChatRecord() {
         res.data ?? res.result,
       );
       const rows = asArray<SearchRecord>(payload.rows);
-      const items: SearchRecord[] = data.record_id == 0 ? [] : records.items;
+      const items: SearchRecord[] = data.recordId == 0 ? [] : records.items;
 
       items.push(...rows);
 
@@ -382,7 +382,7 @@ function loadChatRecord() {
         records.isEmpty = true;
       } else {
         const last = records.items[records.items.length - 1];
-        records.record_id = asNumber(last?.id);
+        records.recordId = asNumber(last?.id);
       }
     })
     .catch(() => {
@@ -391,8 +391,8 @@ function loadChatRecord() {
 }
 
 function triggerLoadType(type: number) {
-  records.record_id = 0;
-  query.value.msg_type = type;
+  records.recordId = 0;
+  query.value.msgType = type;
   records.isEmpty = false;
   records.items = [];
 
@@ -420,9 +420,9 @@ loadFriends();
 onMounted(() => {
   title.value = props.params.title;
   query.value = {
-    talk_type: props.params.talk_type,
-    receiver_id: props.params.receiver_id,
-    msg_type: 0,
+    talkType: props.params.talkType,
+    receiverId: props.params.receiverId,
+    msgType: 0,
   };
 
   loadChatRecord();

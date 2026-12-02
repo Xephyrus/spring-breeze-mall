@@ -117,12 +117,12 @@ export function getImageInfo(imgsrc: string): { width: number; height: number } 
 }
 
 /** 文件下载 */
-export function download(cr_id: string | number): void {
+export function download(crId: string | number): void {
   const api = config.BASE_API_URL;
   const token = getToken();
   try {
     const link = document.createElement("a");
-    link.href = `${api}/download/user-chat-file?cr_id=${cr_id}&token=${token}`;
+    link.href = `${api}/download/user-chat-file?crId=${crId}&token=${token}`;
     link.click();
   } catch {
     // ignore download trigger failures

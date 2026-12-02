@@ -12,14 +12,14 @@ export default class Revoke extends Base {
 
   handle(): boolean {
     if (
-      !this.isTalk(this.resource.talk_type, this.resource.receiver_id, this.resource.sender_id)
+      !this.isTalk(this.resource.talkType, this.resource.receiverId, this.resource.senderId)
     ) {
       return false;
     }
 
     useDialogueStore().UPDATE_DIALOGUE({
-      id: String(this.resource.record_id),
-      is_revoke: 1,
+      id: String(this.resource.recordId),
+      isRevoke: 1,
     } as never);
     return true;
   }

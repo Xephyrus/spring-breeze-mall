@@ -81,7 +81,7 @@ const footPrintList = ref<FootPrintRow[]>([]);
 const orderPrintList = ref<ChatOrderRow[]>([]);
 
 const talkItems = computed(() => talkStore.talkItems);
-const index_name = computed(() => dialogueStore.index_name);
+const indexName = computed(() => dialogueStore.indexName);
 const isBuyerImMode = computed(() => isBuyerImModeFn(route));
 
 watch(
@@ -239,8 +239,8 @@ function submitSendMessage(record: unknown, context: unknown, messageType: strin
   const row = asObject(record);
   SocketInstance.emit("event_talk", record);
   talkStore.UPDATE_TALK_ITEM({
-    index_name: index_name.value,
-    draft_text: "",
+    indexName: indexName.value,
+    draftText: "",
   });
   const insterChat = {
     createTime: formateDateAndTimeToString(new Date()),

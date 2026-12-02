@@ -25,7 +25,7 @@
             </div>
 
             <!-- 撤回消息 -->
-            <div v-else-if="item.is_revoke == 1" class="message-box">
+            <div v-else-if="item.isRevoke == 1" class="message-box">
               <revoke-message :item="item" />
             </div>
 
@@ -178,8 +178,8 @@
     <!-- 消息管理器 -->
     <transition name="el-fade-in-linear">
       <TalkSearchRecord v-if="findChatRecord" :params="{
-        talk_type: params.talk_type,
-        receiver_id: params.receiver_id,
+        talkType: params.talkType,
+        receiverId: params.receiverId,
         title: params.nickname,
       }" @close="findChatRecord = false" />
     </transition>
@@ -227,12 +227,12 @@ defineOptions({ name: "TalkEditorPanel" });
 /** 对话参数（与 PanelHeader 的 HeaderParams 同形） */
 interface TalkPanelParams {
   /** 消息来源（1：好友私信 2：群聊） */
-  talk_type: number;
+  talkType: number;
   /** 消息接收者 id（好友 id 或群聊 id） */
-  receiver_id: string | number;
+  receiverId: string | number;
   nickname: string;
   talkId?: string | number;
-  is_robot?: number | string;
+  isRobot?: number | string;
   clickFlag?: boolean;
 }
 
@@ -241,8 +241,8 @@ const props = defineProps({
   params: {
     type: Object as PropType<TalkPanelParams>,
     default: (): TalkPanelParams => ({
-      talk_type: 0,
-      receiver_id: 0,
+      talkType: 0,
+      receiverId: 0,
       nickname: "",
     }),
   },
@@ -380,7 +380,7 @@ const unreadMessage = computed(() => talkStore.unreadMessage);
 const inputEvent = computed(() => notifyStore.inputEvent);
 const id = computed(() => userStore.id);
 const records = computed(() => dialogueStore.records);
-const index_name = computed(() => dialogueStore.index_name);
+const indexName = computed(() => dialogueStore.indexName);
 const toUser = computed(() => userStore.toUser);
 // 商品/订单图片加载失败时的默认图（onerror 属性值）
 const defaultAvatar = computed(() => appStore.defaultAvatar);
@@ -398,8 +398,8 @@ watch(
 );
 
 // 处理 Header 组件事件
-function handleHeaderEvent(event_name: string) {
-  switch (event_name) {
+function handleHeaderEvent(eventName: string) {
+  switch (eventName) {
     case "history":
       findChatRecord.value = true;
       break;
@@ -490,12 +490,12 @@ function submitSendImage(url: string) {
 // 发送文本或图片，重发保持原类型，发送图片时保留文字草稿。
 function submitSendMessage(content: unknown, messageType: string | number = "MESSAGE") {
   const record = {
-    operation_type: "MESSAGE",
-    to: props.params.receiver_id,
+    operationType: "MESSAGE",
+    to: props.params.receiverId,
     from: id.value,
-    message_type: messageType,
+    messageType: messageType,
     context: content,
-    talk_id: props.params.talkId,
+    talkId: props.params.talkId,
   };
   // if (record.messageType == 'MESSAGE"') {
   //   record.text = textReplaceEmoji(record.content)
@@ -503,8 +503,8 @@ function submitSendMessage(content: unknown, messageType: string | number = "MES
   SocketInstance.emit("event_talk", record);
 
   talkStore.UPDATE_TALK_ITEM({
-    index_name: index_name.value,
-    ...(messageType === "MESSAGE" ? { draft_text: "" } : {}),
+    indexName: indexName.value,
+    ...(messageType === "MESSAGE" ? { draftText: "" } : {}),
   });
 
   /**
@@ -516,7 +516,7 @@ function submitSendMessage(content: unknown, messageType: string | number = "MES
     toUser: record.to,
     isRead: false,
     messageType,
-    talkId: record.talk_id,
+    talkId: record.talkId,
     text: content,
     float: "right",
   };
@@ -546,12 +546,12 @@ function submitSendMessage(content: unknown, messageType: string | number = "MES
 // 推送编辑事件消息
 function onKeyboardEvent(text: string) {
   talkStore.UPDATE_TALK_ITEM({
-    index_name: index_name.value,
-    draft_text: text,
+    indexName: indexName.value,
+    draftText: text,
   });
 
   // 判断当前对话是否属于私聊信息
-  if (props.params.talk_type == 2 || !props.isOnline) return;
+  if (props.params.talkType == 2 || !props.isOnline) return;
 
   // 判断是否推送键盘输入事件消息
   if (!settingsStore.keyboardEventNotify) {
@@ -567,8 +567,8 @@ function onKeyboardEvent(text: string) {
 
   // 调用父类Websocket组件发送消息
   SocketInstance.emit("event_keyboard", {
-    sender_id: id.value,
-    receiver_id: props.params.receiver_id,
+    senderId: id.value,
+    receiverId: props.params.receiverId,
   });
 }
 
@@ -599,7 +599,7 @@ function loadChatRecords() {
     loadRecord.pageNumber = loadRecord.pageNumber + 1;
   }
 
-  const user_id = id.value;
+  const userId = id.value;
   const data = {
     pageNumber: loadRecord.pageNumber,
     pageSize: loadRecord.pageSize,
@@ -621,7 +621,7 @@ function loadChatRecords() {
       let key = new Date().getTime();
       item.float = "center";
       if (item.toUser > 0) {
-        item.float = item.fromUser == user_id ? "right" : "left";
+        item.float = item.fromUser == userId ? "right" : "left";
       }
       if (item.messageType == 'GOODS') {
         item.text = JSON.parse(item.text);
@@ -682,9 +682,9 @@ function handleMultiMode(value: string) {
     // 批量删除
     let ids = multiSelect.value.items;
     ServeRemoveRecords({
-      talk_type: props.params.talk_type,
-      receiver_id: props.params.receiver_id,
-      record_id: ids.join(","),
+      talkType: props.params.talkType,
+      receiverId: props.params.receiverId,
+      recordId: ids.join(","),
     }).then((res) => {
       if (res.code == 200) {
         delRecords(ids).closeMultiSelect();
@@ -695,25 +695,25 @@ function handleMultiMode(value: string) {
 
 // 确认消息转发联系人事件
 function confirmSelectContacts(data: unknown) {
-  const user_ids: (string | number)[] = [];
-  const group_ids: (string | number)[] = [];
+  const userIds: (string | number)[] = [];
+  const groupIds: (string | number)[] = [];
   asArray<Record<string, unknown>>(data).forEach((row) => {
     const id = asId(row.id);
     if (id == null) return;
     if (row.type == 1) {
-      user_ids.push(id);
+      userIds.push(id);
     } else {
-      group_ids.push(id);
+      groupIds.push(id);
     }
   });
 
   ServeForwardRecords({
-    forward_mode: multiSelect.value.mode,
-    talk_type: props.params.talk_type,
-    receiver_id: props.params.receiver_id,
-    records_ids: multiSelect.value.items,
-    receive_user_ids: user_ids,
-    receive_group_ids: group_ids,
+    forwardMode: multiSelect.value.mode,
+    talkType: props.params.talkType,
+    receiverId: props.params.receiverId,
+    recordsIds: multiSelect.value.items,
+    receiveUserIds: userIds,
+    receiveGroupIds: groupIds,
   }).then((res) => {
     if (res.code == 200) {
       closeMultiSelect();
@@ -735,7 +735,7 @@ function compareTime(index: number, datetime: number | string | undefined) {
     datetime = unixToDate(datetime, "yyyy-MM-dd hh:mm");
   }
 
-  if (records.value[index].is_revoke == 1) {
+  if (records.value[index].isRevoke == 1) {
     return false;
   }
 
@@ -768,25 +768,25 @@ function catFriendDetail(value: string | number) {
 // 撤回消息
 function revokeRecords(index: number, item: TalkRecord) {
   ServeRevokeRecords({
-    record_id: item.id,
+    recordId: item.id,
   }).then((res) => {
     if (res.code == 200) {
-      dialogueStore.UPDATE_DIALOGUE({ id: item.id, is_revoke: 1 });
+      dialogueStore.UPDATE_DIALOGUE({ id: item.id, isRevoke: 1 });
     }
   });
 }
 
 // 删除消息
 function removeRecords(index: number, item: TalkRecord) {
-  let receiver_id = item.receiver_id;
-  if (item.talk_type == 1 && item.user_id != id.value) {
-    receiver_id = item.user_id;
+  let receiverId = item.receiverId;
+  if (item.talkType == 1 && item.userId != id.value) {
+    receiverId = item.userId;
   }
 
   ServeRemoveRecords({
-    talk_type: item.talk_type,
-    receiver_id: receiver_id,
-    record_id: String(item.id ?? ""),
+    talkType: item.talkType,
+    receiverId: receiverId,
+    recordId: String(item.id ?? ""),
   }).then((res) => {
     if (res.code == 200) {
       dialogueStore.DELETE_DIALOGUE(index);
@@ -813,15 +813,15 @@ function closeMultiSelect() {
 }
 
 // 判断记录是否选中
-function verifyMultiSelect(records_id: string | number | undefined) {
-  if (records_id == null) return false;
-  return multiSelect.value.items.indexOf(records_id) >= 0;
+function verifyMultiSelect(recordsId: string | number | undefined) {
+  if (recordsId == null) return false;
+  return multiSelect.value.items.indexOf(recordsId) >= 0;
 }
 
 // 触发多选事件
-function triggerMultiSelect(records_id: string | number | undefined) {
-  if (records_id == null) return false;
-  const i = multiSelect.value.items.indexOf(records_id);
+function triggerMultiSelect(recordsId: string | number | undefined) {
+  if (recordsId == null) return false;
+  const i = multiSelect.value.items.indexOf(recordsId);
   if (i >= 0) {
     multiSelect.value.items.splice(i, 1);
   } else {
@@ -832,7 +832,7 @@ function triggerMultiSelect(records_id: string | number | undefined) {
       });
       return false;
     }
-    multiSelect.value.items.push(records_id);
+    multiSelect.value.items.push(recordsId);
   }
 }
 
@@ -863,7 +863,7 @@ function onCopy(idx: number, item: TalkRecord, event: MouseEvent) {
     });
   }
 
-  if (item.user_id == id.value) {
+  if (item.userId == id.value) {
     let time =
       new Date().getTime() - Date.parse(item.createTime.replace(/-/g, "/"));
     if (Math.floor(time / 1000 / 60) < 2) {
@@ -904,14 +904,14 @@ function onCopy(idx: number, item: TalkRecord, event: MouseEvent) {
   });
 
   // 判断是否是图片消息
-  if (item.messageType == 2 && asObject(item.file).file_type == 1) {
+  if (item.messageType == 2 && asObject(item.file).fileType == 1) {
     menus.push({
       label: "收藏",
       icon: "el-icon-picture",
       customClass: "cus-contextmenu-item",
       onClick: () => {
         emoticonStore.SAVE_USER_EMOTICON({
-          record_id: String(item.id ?? ""),
+          recordId: String(item.id ?? ""),
         });
       },
     });
@@ -936,8 +936,8 @@ function hideChatGroup() {
 // 修改群聊免打扰状态
 function disturbChange(detail: { status: string }) {
   talkStore.UPDATE_TALK_ITEM({
-    index_name: `2_${props.params.receiver_id}`,
-    is_disturb: parseInt(detail.status),
+    indexName: `2_${props.params.receiverId}`,
+    isDisturb: parseInt(detail.status),
   });
 }
 
@@ -947,8 +947,8 @@ function quitGroupSuccess() {
 }
 
 // 同步群信息
-function syncGroupInfo(groupInfo: { members_num: number }) {
-  panelHeader.value?.setGroupNum(groupInfo.members_num);
+function syncGroupInfo(groupInfo: { membersNum: number }) {
+  panelHeader.value?.setGroupNum(groupInfo.membersNum);
 }
 
 // 对话面板滚动事件

@@ -68,7 +68,7 @@ function loadSysEmoticon() {
 
 function setEmoticon(index: number, item: SysEmoticonGroup, type: number) {
   ServeSetUserEmoticon({
-    emoticon_id: item.id,
+    emoticonId: item.id,
     type: type,
   }).then(res => {
     if (res.code == 200) {
@@ -78,7 +78,7 @@ function setEmoticon(index: number, item: SysEmoticonGroup, type: number) {
       } else {
         if (items.value[index]) items.value[index].status = 0;
         emoticonStore.REMOVE_SYS_EMOTICON({
-        emoticon_id: String(item.id ?? ""),
+        emoticonId: String(item.id ?? ""),
         })
       }
     }

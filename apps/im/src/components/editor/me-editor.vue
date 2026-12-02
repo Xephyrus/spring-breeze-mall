@@ -128,8 +128,8 @@ const restFile2 = ref<HTMLInputElement | null>(null);
 const textarea = ref<HTMLTextAreaElement | null>(null);
 const fileManageRef = ref<{ clear: () => void; upload: (file: File) => void } | null>(null);
 
-const talkUser = computed(() => dialogueStore.index_name);
-const isGroupTalk = computed(() => dialogueStore.talk_type == 2);
+const talkUser = computed(() => dialogueStore.indexName);
+const isGroupTalk = computed(() => dialogueStore.talkType == 2);
 
 // 当前编辑的内容
 const editorText = ref("");
@@ -159,14 +159,14 @@ const sendtime = ref(0);
 // 发送间隔时间（默认1秒）
 const interval = ref(1000);
 
-watch(talkUser, (n_index_name) => {
+watch(talkUser, (nIndexName) => {
   fileManageRef.value?.clear();
-  editorText.value = getDraftText(n_index_name ?? "");
+  editorText.value = getDraftText(nIndexName ?? "");
 });
 
 // 读取对话编辑草稿信息 并赋值给当前富文本
-function getDraftText(index_name: string) {
-  return findTalk(index_name)?.draft_text || "";
+function getDraftText(indexName: string) {
+  return findTalk(indexName)?.draftText || "";
 }
 
 //复制粘贴图片回调方法
@@ -293,10 +293,10 @@ async function sendImageFile(file: File) {
 
 // 代码块编辑器确认完成回调事件
 function confirmCodeBlock(data: { code: string; language: string }) {
-  const { talk_type, receiver_id } = dialogueStore;
+  const { talkType, receiverId } = dialogueStore;
   ServeSendTalkCodeBlock({
-    talk_type,
-    receiver_id,
+    talkType,
+    receiverId,
     code: data.code,
     lang: data.language,
   }).then((res) => {
@@ -335,11 +335,11 @@ function selecteEmoticon(data: EmoticonSelectedPayload) {
       }, 0);
     }
   } else {
-    const { talk_type, receiver_id } = dialogueStore;
+    const { talkType, receiverId } = dialogueStore;
     ServeSendEmoticon({
-      talk_type,
-      receiver_id,
-      emoticon_id: data.value,
+      talkType,
+      receiverId,
+      emoticonId: data.value,
     });
   }
 

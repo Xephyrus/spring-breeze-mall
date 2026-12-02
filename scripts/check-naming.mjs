@@ -38,7 +38,7 @@ const BUDGETS = {
   "apps/manager/src": 28,
   "apps/seller/src": 13,
   "apps/buyer/src": 1,
-  "apps/im/src": 269,
+  "apps/im/src": 0,
   "apps/uniapp": 22,
 };
 

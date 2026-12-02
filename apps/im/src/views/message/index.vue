@@ -29,7 +29,7 @@
             <!-- 置顶栏 -->
             <el-header v-show="loadStatus == 1 && topItems.length > 0" class="subheader"
               :class="{ shadow: subHeaderShadow }" :height="subHeaderPx">
-              <div v-for="item in topItems" :key="item.index_name" class="top-item" @click="clickTab(item.index_name, item)"
+              <div v-for="item in topItems" :key="item.indexName" class="top-item" @click="clickTab(item.indexName, item)"
                 @contextmenu.prevent="topItemsMenu(item, $event)">
                 <el-tooltip effect="dark" placement="top-start" :content="item.name ? item.name : item.name">
                   <div class="avatar">
@@ -41,7 +41,7 @@
                   </div>
                 </el-tooltip>
 
-                <div class="name" :class="{ active: index_name === item.id }">
+                <div class="name" :class="{ active: indexName === item.id }">
                   {{ item.name ? item.name : item.name }}
                 </div>
               </div>
@@ -81,7 +81,7 @@
                     <div class="avatar-box">
                       <face :text="item.face" v-if="item.face"></face>
                       <face-null :text="item.name" v-else></face-null>
-                      <div v-show="item.is_top == 0" class="top-mask" @click.stop="topChatItem(item)">
+                      <div v-show="!item.top" class="top-mask" @click.stop="topChatItem(item)">
                         <legacy-el-icon name="el-icon-top" />
                       </div>
                     </div>
@@ -89,21 +89,21 @@
                       <div class="title">
                         <div class="card-name">
                           <p class="nickname">
-                            {{ item.remark_name ? item.remark_name : item.name }}
+                            {{ item.remarkName ? item.remarkName : item.name }}
                           </p>
                           <div v-show="item.unread" class="larkc-tag">
                             {{ item.unread }}条未读
                           </div>
-                          <div v-show="item.is_top" class="larkc-tag top">
+                          <div v-show="item.top" class="larkc-tag top">
                             TOP
                           </div>
-                          <div v-show="item.is_robot" class="larkc-tag top">
+                          <div v-show="item.isRobot" class="larkc-tag top">
                             BOT
                           </div>
-                          <div v-show="item.talk_type == 2" class="larkc-tag group">
+                          <div v-show="item.talkType == 2" class="larkc-tag group">
                             群组
                           </div>
-                          <div v-show="item.is_disturb" class="larkc-tag disturb">
+                          <div v-show="item.isDisturb" class="larkc-tag disturb">
                             <i class="iconfont icon-xiaoximiandarao" />
                           </div>
                         </div>
@@ -118,18 +118,18 @@
                         <span v-else-if="item.lastMessageType === 'ORDERS' || item.lastMessageType === 'ORDER'">[订单链接]</span>
                       </div>
                       <div class="content">
-                        <template v-if="index_name != item.index_name && item.draft_text">
+                        <template v-if="indexName != item.indexName && item.draftText">
                           <span class="draft-color">[草稿]</span>
-                          <span>{{ item.draft_text }}</span>
+                          <span>{{ item.draftText }}</span>
                         </template>
                         <template v-else>
-                          <template v-if="item.is_robot == 0">
-                            <span v-if="item.talk_type == 1" :class="{ 'online-color': item.is_online == 1 }">
-                              [{{ item.is_online == 1 ? "在线" : "离线" }}]
+                          <template v-if="item.isRobot == 0">
+                            <span v-if="item.talkType == 1" :class="{ 'online-color': item.isOnline == 1 }">
+                              [{{ item.isOnline == 1 ? "在线" : "离线" }}]
                             </span>
                             <span v-else>[群消息]</span>
                           </template>
-                          <span>{{ item.msg_text }}</span>
+                          <span>{{ item.msgText }}</span>
                         </template>
                       </div>
                     </div>
@@ -142,7 +142,7 @@
 
         <!-- 聊天面板容器 -->
         <el-main class="main-box ov-hidden full-height no-padding flex">
-          <WelcomeModule class="flex-8" v-if="index_name == null" />
+          <WelcomeModule class="flex-8" v-if="indexName == null" />
           <TalkPanel v-else class="full-height flex-8" :params="params" :goodsParams="goodsParams"
             :is-online="isFriendOnline" @close-talk="closeTalk" />
           <!-- <OtherLink :toUser="toUser" :goodsParams="goodsParams" :id="id" class="flex-4"/> -->
@@ -220,17 +220,17 @@ const launchGroupShow = ref(false);
 // 对话面板的传递参数
 /** 对话面板参数（传给 TalkPanel） */
 interface DialogueParams {
-  talk_type: number;
-  receiver_id: string | number;
+  talkType: number;
+  receiverId: string | number;
   nickname: string;
   clickFlag: boolean;
   talkId?: string | number;
-  is_robot?: number | string;
+  isRobot?: number | string;
 }
 
 const params = ref<DialogueParams>({
-  talk_type: 0,
-  receiver_id: 0,
+  talkType: 0,
+  receiverId: 0,
   nickname: "",
   clickFlag: true,
 });
@@ -276,7 +276,7 @@ const userFace = computed(() => userStore.face);
 const name = computed(() => userStore.name);
 const talks = computed(() => talkStore.items);
 const id = computed(() => userStore.id);
-const index_name = computed(() => dialogueStore.index_name);
+const indexName = computed(() => dialogueStore.indexName);
 const monitorFriendsStatus = computed(() => notifyStore.friendStatus);
 const myUnreadNum = computed(() => notifyStore.unreadNum);
 const toUser = computed(() => userStore.toUser);
@@ -299,10 +299,10 @@ const subHeaderPx = computed(() => {
 
 // 当前对话好友在线状态
 const isFriendOnline = computed(() => {
-  const current = index_name.value;
+  const current = indexName.value;
   if (!current) return false;
   let index = findTalkIndex(current);
-  return index >= 0 && talks.value[index].is_online == 1;
+  return index >= 0 && talks.value[index].isOnline == 1;
 });
 
 // 说明：原实现把 createTalk / loadChatList / clickTab / goodsParams / talkNum / loadStatus
@@ -334,16 +334,16 @@ function closeSubMenu() {
 // 清除当前对话
 function clearTalk() {
   params.value = {
-    talk_type: 0,
-    receiver_id: 0,
+    talkType: 0,
+    receiverId: 0,
     nickname: "",
     clickFlag: true
   };
 
   dialogueStore.UPDATE_DIALOGUE_MESSAGE({
-    talk_type: 0,
-    receiver_id: 0,
-    is_robot: 0,
+    talkType: 0,
+    receiverId: 0,
+    isRobot: 0,
   });
 }
 
@@ -411,27 +411,27 @@ function clickTab(
   if (!talkId) return;
 
   params.value = {
-    talk_type: 1,
-    receiver_id: item?.userId ?? id,
+    talkType: 1,
+    receiverId: item?.userId ?? id,
     nickname,
-    is_robot: item?.is_robot,
+    isRobot: item?.isRobot,
     talkId,
     clickFlag: true
   };
 
   // 更新信息
   dialogueStore.UPDATE_DIALOGUE_MESSAGE({
-    talk_type: 1,
-    receiver_id: item?.userId ?? id,
-    is_robot: Number(item?.is_robot ?? 0),
+    talkType: 1,
+    receiverId: item?.userId ?? id,
+    isRobot: Number(item?.isRobot ?? 0),
   });
 
   nextTick(() => {
-    const current = index_name.value;
+    const current = indexName.value;
     if (current && id == current.split("_")[1]) {
       talkStore.UPDATE_TALK_ITEM({
         userId: id,
-        index_name: current,
+        indexName: current,
         unread: 0,
       });
     }
@@ -439,18 +439,18 @@ function clickTab(
 }
 
 // 修改当前对话
-function changeTalk(index_name: string) {
-  console.log("修改当前对话", index_name);
-  sessionStorage.setItem("send_message_index_name", index_name);
+function changeTalk(indexName: string) {
+  console.log("修改当前对话", indexName);
+  sessionStorage.setItem("send_message_index_name", indexName);
   loadChatList();
 }
 
 // 关闭当前对话及刷新对话列表
 function closeTalk() {
   dialogueStore.UPDATE_DIALOGUE_MESSAGE({
-    talk_type: 0,
-    receiver_id: 0,
-    is_robot: 0,
+    talkType: 0,
+    receiverId: 0,
+    isRobot: 0,
   });
 
   loadChatList();
@@ -463,33 +463,33 @@ function talkItemsMenu(item: FormattedTalkItem, event: MouseEvent) {
       {
         label: "好友信息",
         icon: "el-icon-user",
-        disabled: item.talk_type == 2 || item.is_robot == 1,
+        disabled: item.talkType == 2 || item.isRobot == 1,
         onClick: () => {
-          proxy.$user(item.receiver_id);
+          proxy.$user(item.receiverId);
         },
       },
       {
         label: "修改备注",
         icon: "el-icon-edit-outline",
-        disabled: item.talk_type == 2 || item.is_robot == 1,
+        disabled: item.talkType == 2 || item.isRobot == 1,
         onClick: () => {
           editFriendRemarks(item);
         },
       },
       {
-        label: item.is_top == 0 ? "会话置顶" : "取消置顶",
+        label: !item.top ? "会话置顶" : "取消置顶",
         icon: "el-icon-top",
         onClick: () => {
           topChatItem(item);
         },
       },
       {
-        label: item.is_disturb == 0 ? "消息免打扰" : "开启消息提示",
+        label: item.isDisturb == 0 ? "消息免打扰" : "开启消息提示",
         icon:
-          item.is_disturb == 0
+          item.isDisturb == 0
             ? "el-icon-close-notification"
             : "el-icon-bell",
-        disabled: item.is_robot == 1,
+        disabled: item.isRobot == 1,
         onClick: () => {
           setNotDisturb(item);
         },
@@ -503,11 +503,11 @@ function talkItemsMenu(item: FormattedTalkItem, event: MouseEvent) {
         },
       },
       {
-        label: item.talk_type == 1 ? "删除好友" : "退出群聊",
+        label: item.talkType == 1 ? "删除好友" : "退出群聊",
         icon: "el-icon-delete",
-        disabled: item.is_robot == 1,
+        disabled: item.isRobot == 1,
         onClick: () => {
-          let title = item.talk_type == 1 ? "删除好友" : "退出群聊";
+          let title = item.talkType == 1 ? "删除好友" : "退出群聊";
           ElMessageBox.confirm(
             `此操作将 <span style="color:red;font-size:16px;">${title}</span>, 是否继续?`,
             "提示",
@@ -519,7 +519,7 @@ function talkItemsMenu(item: FormattedTalkItem, event: MouseEvent) {
               dangerouslyUseHTMLString: true,
             }
           ).then(() => {
-            if (item.talk_type == 1) {
+            if (item.talkType == 1) {
               removeFriend(item);
             }
           });
@@ -539,7 +539,7 @@ function topItemsMenu(item: FormattedTalkItem, event: MouseEvent) {
   proxy.$contextmenu({
     items: [
       {
-        label: item.is_top == 0 ? "会话置顶" : "取消置顶",
+        label: !item.top ? "会话置顶" : "取消置顶",
         icon: "el-icon-top",
         onClick: () => {
           topChatItem(item);
@@ -556,13 +556,13 @@ function topItemsMenu(item: FormattedTalkItem, event: MouseEvent) {
 // 会话列表置顶
 function topChatItem(item: FormattedTalkItem) {
   ServeTopTalkList({
-    list_id: item.id,
-    type: item.is_top == 0 ? 1 : 2,
+    listId: item.id,
+    type: !item.top ? 1 : 2,
   }).then(({ code }) => {
     if (code == 200) {
       talkStore.UPDATE_TALK_ITEM({
-        index_name: item.index_name,
-        is_top: item.is_top == 0 ? 1 : 0,
+        indexName: item.indexName,
+        top: !item.top,
       });
     }
   });
@@ -571,14 +571,14 @@ function topChatItem(item: FormattedTalkItem) {
 // 设置消息免打扰
 function setNotDisturb(item: FormattedTalkItem) {
   ServeSetNotDisturb({
-    talk_type: item.talk_type,
-    receiver_id: item.receiver_id,
-    is_disturb: item.is_disturb == 0 ? 1 : 0,
+    talkType: item.talkType,
+    receiverId: item.receiverId,
+    isDisturb: item.isDisturb == 0 ? 1 : 0,
   }).then(({ code }) => {
     if (code == 200) {
       talkStore.UPDATE_TALK_ITEM({
-        index_name: item.index_name,
-        is_disturb: item.is_disturb == 0 ? 1 : 0,
+        indexName: item.indexName,
+        isDisturb: item.isDisturb == 0 ? 1 : 0,
       });
     }
   });
@@ -587,11 +587,11 @@ function setNotDisturb(item: FormattedTalkItem) {
 // 移除会话列表
 function delChatItem(item: FormattedTalkItem) {
   ServeDeleteTalkList({
-    list_id: item.id,
+    listId: item.id,
   }).then(({ code }) => {
     if (code == 200) {
       clearTalk();
-      talkStore.REMOVE_TALK_ITEM(item.index_name);
+      talkStore.REMOVE_TALK_ITEM(item.indexName);
     }
   });
 }
@@ -599,14 +599,14 @@ function delChatItem(item: FormattedTalkItem) {
 // 解除好友关系
 function removeFriend(item: FormattedTalkItem) {
   ServeDeleteContact({
-    friend_id: item.receiver_id,
+    friendId: item.receiverId,
   }).then(({ code }) => {
     if (code == 200) {
-      if (index_name.value == item.index_name) {
+      if (indexName.value == item.indexName) {
         clearTalk();
       }
 
-      talkStore.REMOVE_TALK_ITEM(item.index_name);
+      talkStore.REMOVE_TALK_ITEM(item.indexName);
     }
   });
 }
@@ -615,8 +615,8 @@ function removeFriend(item: FormattedTalkItem) {
 function editFriendRemarks(item: FormattedTalkItem) {
   let title = `您正在设置【${item.name}】好友的备注信息`;
 
-  if (item.remark_name) {
-    title += `，当前备注为【${item.remark_name}】`;
+  if (item.remarkName) {
+    title += `，当前备注为【${item.remarkName}】`;
   }
 
   ElMessageBox.prompt(title, "修改备注", {
@@ -624,24 +624,24 @@ function editFriendRemarks(item: FormattedTalkItem) {
     cancelButtonText: "取消",
     customClass: "border-radius0",
     inputPlaceholder: "请设置好友备注信息",
-    inputValue: item.remark_name ? item.remark_name : item.name,
+    inputValue: item.remarkName ? item.remarkName : item.name,
     inputValidator (val) {
       return val == null || val == "" ? "好友备注不能为空" : true;
     },
   })
     .then(({ value }) => {
-      if (value == item.remark_name) {
+      if (value == item.remarkName) {
         return false;
       }
 
       ServeEditContactRemark({
-        friend_id: item.receiver_id,
+        friendId: item.receiverId,
         remarks: value,
       }).then((res) => {
         if (res.code == 200) {
           talkStore.UPDATE_TALK_ITEM({
-            index_name: item.index_name,
-            remark_name: value,
+            indexName: item.indexName,
+            remarkName: value,
           });
 
           ElNotification({
@@ -698,15 +698,15 @@ watch(unreadNum, (value) => {
 // 监听好友在线状态
 watch(monitorFriendsStatus, (value) => {
   talkStore.UPDATE_TALK_ITEM({
-    index_name: `1_${value.friend_id}`,
-    is_online: value.status,
+    indexName: `1_${value.friendId}`,
+    isOnline: value.status,
   });
 });
 
 onBeforeRouteUpdate((to, from, next) => {
   syncImTokenFromRoute(to, setToken);
-  let index_name = getCacheIndexName();
-  if (index_name) clickTab(index_name);
+  let indexName = getCacheIndexName();
+  if (indexName) clickTab(indexName);
   // 更新商品参数
   initGoodsParams(to.query);
   next();

@@ -17,14 +17,14 @@ export interface TalkResource extends SocketResource {
   toUser?: string | number;
   userId?: string | number;
   messageType?: string;
-  msg_type?: string;
+  msgType?: string;
   content?: string;
   text?: string;
   avatar?: string;
   nickname?: string;
-  group_avatar?: string;
-  group_name?: string;
-  created_at?: string;
+  groupAvatar?: string;
+  groupName?: string;
+  createdAt?: string;
   name?: string;
   float?: string;
 }
@@ -38,27 +38,27 @@ export default class Talk extends Base {
   resource: TalkResource;
 
   /** 发送者 ID */
-  sender_id: string | number = 0;
+  senderId: string | number = 0;
 
   /** 接收者 ID */
-  receiver_id: string | number = 0;
+  receiverId: string | number = 0;
 
   /** 聊天类型[1:私聊;2:群聊;] */
-  talk_type = 0;
+  talkType = 0;
 
   constructor(resource: TalkResource) {
     super();
-    this.sender_id = resource.fromUser ?? 0;
-    this.receiver_id = resource.toUser ?? 0;
+    this.senderId = resource.fromUser ?? 0;
+    this.receiverId = resource.toUser ?? 0;
     // 后端推送的 messageType 是消息内容类型（MESSAGE/PICTURE/GOODS/ORDERS），私聊会话类型固定为 1
-    this.talk_type = Number(resource.talk_type) || 1;
+    this.talkType = Number(resource.talkType) || 1;
 
     this.resource = resource;
 
     // 判断发送者是否已在当前用户列表中，不在则触发一次用户信息刷新
     const bridge = getAppBridge();
     // eslint-disable-next-line eqeqeq -- 前后端 id 类型不一致（string vs number），需宽松比较
-    if (this.sender_id && !useTalkStore().items.some((item) => item.userId == this.sender_id)) {
+    if (this.senderId && !useTalkStore().items.some((item) => item.userId == this.senderId)) {
       (bridge.loadUserSetting as (type: string) => void)("update");
     }
   }
@@ -66,17 +66,17 @@ export default class Talk extends Base {
   /** 判断消息发送者是否是我自己 */
   isCurrSender(): boolean {
     // eslint-disable-next-line eqeqeq -- 前后端 id 类型不一致（string vs number），需宽松比较
-    return this.sender_id == this.getAccountId();
+    return this.senderId == this.getAccountId();
   }
 
   /** 获取对话索引 */
   getIndexName(): string {
-    if (this.talk_type === 2) {
-      return `${this.talk_type}_${this.receiver_id}`;
+    if (this.talkType === 2) {
+      return `${this.talkType}_${this.receiverId}`;
     }
 
-    const receiver_id = this.isCurrSender() ? this.receiver_id : this.sender_id;
-    return `${this.talk_type}_${receiver_id}`;
+    const receiverId = this.isCurrSender() ? this.receiverId : this.senderId;
+    return `${this.talkType}_${receiverId}`;
   }
 
   /** 消息气泡的浮动方式：center / right / left */
@@ -92,7 +92,7 @@ export default class Talk extends Base {
 
   /** 获取消息内容类型（MESSAGE/PICTURE/GOODS/ORDERS） */
   getMessageType(): string {
-    return this.resource.messageType || this.resource.msg_type || "MESSAGE";
+    return this.resource.messageType || this.resource.msgType || "MESSAGE";
   }
 
   /** 获取会话列表左侧展示的文案（图片/商品/订单用占位文案） */
@@ -125,7 +125,7 @@ export default class Talk extends Base {
     }
 
     // 正在和该好友对话 → 直接插入气泡；否则只更新会话列表
-    if (this.isTalk(1, this.receiver_id, this.sender_id)) {
+    if (this.isTalk(1, this.receiverId, this.senderId)) {
       this.insertTalkRecord();
     } else {
       this.updateTalkItem();
@@ -136,14 +136,14 @@ export default class Talk extends Base {
   showMessageNocice(): void {
     let avatar = this.resource.avatar;
     let nickname = this.resource.nickname ?? "";
-    const talk_type = this.resource.talk_type;
-    let receiver_id = this.receiver_id;
+    const talkType = this.resource.talkType;
+    let receiverId = this.receiverId;
 
-    if (talk_type === 2) {
-      avatar = this.resource.group_avatar;
-      nickname += `【 ${this.resource.group_name ?? ""} 】`;
+    if (talkType === 2) {
+      avatar = this.resource.groupAvatar;
+      nickname += `【 ${this.resource.groupName ?? ""} 】`;
     } else {
-      receiver_id = this.sender_id;
+      receiverId = this.senderId;
     }
 
     const bridge = getAppBridge();
@@ -151,34 +151,34 @@ export default class Talk extends Base {
     this.$notify({
       message: bridge.$createElement(NewMessageNotify as unknown as Component, {
         avatar,
-        talk_type,
+        talkType,
         nickname,
         content: this.getTalkText(),
-        datetime: this.resource.created_at,
+        datetime: this.resource.createdAt,
       }),
       customClass: "im-notify",
       duration: 3000,
       position: "top-right",
       onClick: function (this: { close: () => void }) {
         this.close();
-        toTalk(talk_type ?? 1, receiver_id);
+        toTalk(talkType ?? 1, receiverId);
       },
     });
   }
 
   /** 加载对接节点（收到陌生人的消息时把会话补进列表） */
   addTalkItem(): void {
-    let receiver_id = this.sender_id;
-    const talk_type = this.talk_type;
+    let receiverId = this.senderId;
+    const talkType = this.talkType;
 
     // eslint-disable-next-line eqeqeq -- 前后端 id 类型不一致（string vs number），需宽松比较
-    if (talk_type == 1 && this.receiver_id != this.getAccountId()) {
-      receiver_id = this.receiver_id;
-    } else if (talk_type === 2) {
-      receiver_id = this.receiver_id;
+    if (talkType == 1 && this.receiverId != this.getAccountId()) {
+      receiverId = this.receiverId;
+    } else if (talkType === 2) {
+      receiverId = this.receiverId;
     }
 
-    ServeCreateTalkList(receiver_id).then((raw) => {
+    ServeCreateTalkList(receiverId).then((raw) => {
       const { code, data } = raw as { code?: number; data?: Record<string, unknown> };
       if (code === 200 && data) {
         useTalkStore().PUSH_TALK_ITEM(formatTalkItem(data));
@@ -217,20 +217,19 @@ export default class Talk extends Base {
     const nowTime = parseTime(new Date()) as string;
     const msgText = String(this.getTalkText() || record.text || "");
     talkStore.UPDATE_TALK_ITEM({
-      index_name: this.getIndexName(),
-      msg_text: msgText,
+      indexName: this.getIndexName(),
+      msgText: msgText,
       lastTalkMessage: msgText,
       lastTalkTime: nowTime,
       lastMessageType: this.getMessageType(),
-      updated_at: nowTime,
     });
 
     // 清除该会话未读数
     // eslint-disable-next-line eqeqeq -- 前后端 id 类型不一致（string vs number），需宽松比较
-    if (this.talk_type == 1 && this.getAccountId() !== this.sender_id) {
+    if (this.talkType == 1 && this.getAccountId() !== this.senderId) {
       ServeClearTalkUnreadNum({
-        talk_type: 1,
-        receiver_id: this.sender_id,
+        talkType: 1,
+        receiverId: this.senderId,
       });
     }
   }
@@ -240,10 +239,10 @@ export default class Talk extends Base {
     useNotifyStore().INCR_UNREAD_NUM();
 
     useTalkStore().UPDATE_TALK_MESSAGE({
-      index_name: this.getIndexName(),
-      msg_text: this.getTalkText(),
+      indexName: this.getIndexName(),
+      msgText: this.getTalkText(),
       lastMessageType: this.getMessageType(),
-      updated_at: parseTime(new Date()) as string,
+      updatedAt: parseTime(new Date()) as string,
     } as never);
   }
 }

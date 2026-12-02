@@ -82,7 +82,7 @@ defineOptions({
 })
 
 const props = defineProps({
-  group_id: {
+  groupId: {
     type: [String, Number],
     default: 0,
   },
@@ -115,7 +115,7 @@ const isCheck = computed(() => {
 
 function submit() {
   const items: string[] = []
-  const { receiver_id } = dialogueStore
+  const { receiverId } = dialogueStore
   options.value.forEach(option => {
     items.push(option.value)
   })
@@ -123,7 +123,7 @@ function submit() {
   loading.value = true
 
   ServeSendVote({
-    receiver_id,
+    receiverId,
     mode: mode.value,
     title: title.value,
     options: items,

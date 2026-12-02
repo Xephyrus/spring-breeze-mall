@@ -39,8 +39,8 @@ const nickname = ref(
   '氨基酸纳氨基酸纳氨基酸纳氨基酸纳氨基酸纳氨基酸纳氨基酸纳氨基酸纳'
 );
 
-function openVisitCard(user_id: number) {
-  emit('openVisitCard', user_id)
+function openVisitCard(userId: number) {
+  emit('openVisitCard', userId)
 }
 </script>
 <style lang="scss" scoped>

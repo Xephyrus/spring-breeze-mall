@@ -18,7 +18,7 @@ export interface UserCardOptions {
 /** 全局 $user(userId, options)：动态挂载一个用户名片弹窗 */
 export default {
   install(app: App): void {
-    function user(user_id: string | number, options: UserCardOptions = {}): void {
+    function user(userId: string | number, options: UserCardOptions = {}): void {
       const container = document.createElement("div");
       document.body.appendChild(container);
 
@@ -26,7 +26,7 @@ export default {
         render() {
           // UserCardDetail 仍是 JS 组件，props 无类型声明；这里显式断言避免 h() 重载报错
           return h(UserCardDetail as Component, {
-            user_id,
+            userId,
             onClose: () => {
               cardApp.unmount();
               document.body.removeChild(container);

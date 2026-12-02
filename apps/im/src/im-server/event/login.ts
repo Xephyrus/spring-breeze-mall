@@ -13,7 +13,7 @@ export default class Login extends Base {
   handle(): void {
     useNotifyStore().ACT_UPDATE_FRIEND_STATUS({
       status: Number(this.resource.status),
-      friend_id: parseInt(String(this.resource.user_id)),
+      friendId: parseInt(String(this.resource.userId)),
     });
   }
 }

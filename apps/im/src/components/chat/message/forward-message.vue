@@ -35,7 +35,7 @@ const props = defineProps({
     type: Object as PropType<ForwardPayload>,
     required: true,
   },
-  record_id: {
+  recordId: {
     type: [Number, String],
     required: true,
     default: 0,
@@ -49,7 +49,7 @@ const records = ref<ForwardRecordItem[]>([])
 const num = ref(0)
 
 function catForwardRecords() {
-  forwardRecordsRef.value?.open(Number(props.record_id))
+  forwardRecordsRef.value?.open(Number(props.recordId))
 }
 
 function getForwardTitle(list: ForwardRecordItem[]) {

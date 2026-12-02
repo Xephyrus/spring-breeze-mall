@@ -4,9 +4,9 @@ import { useUserStore } from "./user";
 
 // 原 vuex 根级别 state/mutation/getter
 export const useAppStore = defineStore("app", {
-  state: (): { socketStatus: boolean; website_name?: string; defaultAvatar: string } => ({
+  state: (): { socketStatus: boolean; websiteName?: string; defaultAvatar: string } => ({
     socketStatus: false,
-    website_name: import.meta.env.VUE_APP_WEBSITE_NAME,
+    websiteName: import.meta.env.VUE_APP_WEBSITE_NAME,
     // 头像加载失败后的默认头像
     defaultAvatar: "this.src='" + defaultAvatar + "'",
   }),
