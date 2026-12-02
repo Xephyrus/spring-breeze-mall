@@ -41,8 +41,8 @@ import { onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import multipleMap from "@/components/map/multiple-map.vue";
 import * as RegExp from "@spring-breeze/shared/regexp";
-import { asObject, asPage, asArray, asVo, asDict } from "@/types/vo/common";
-import type { DynRow } from "@/types/vo/common";
+import { asVo } from "@/types/vo/common";
+import type { AddressRow, VoRow } from "@/types/vo/common";
 import {
   newMemberAddress,
   editMemberAddress,
@@ -57,7 +57,7 @@ const router = useRouter();
 const formRef = ref(null);
 const mapRef = ref(null);
 
-const formData = ref<DynRow>({
+const formData = ref<AddressRow>({
   // 添加地址表单
   isDefault: false,
 });
@@ -78,7 +78,7 @@ const ruleInline = {
   ],
 };
 const loading = ref(false); // 加载状态
-const mapMsg = ref<DynRow>({}); // 地图信息
+const mapMsg = ref<VoRow>({}); // 地图信息
 
 // 保存地址
 function save() {
@@ -118,7 +118,7 @@ function getAddrById(id) {
   // 获取地址详情
   getAddrDetail(id).then((res) => {
     if (res.success) {
-      const data = asDict(res.result);
+      const data = asVo<AddressRow>(res.result);
       data.address = String(data.consigneeAddressPath ?? "").replace(/,/g, " ");
       formData.value = data;
     }

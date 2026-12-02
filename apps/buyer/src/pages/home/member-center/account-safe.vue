@@ -78,8 +78,7 @@
 </template>
 
 <script setup lang="ts">
-import { asArray, asDict, asPage } from "@/types/vo/common";
-import type { DynRow } from "@/types/vo/common";
+import type { VoRow } from "@/types/vo/common";
 import { computed, nextTick, onMounted, reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { Message, Modal } from "@/utils/message";
@@ -96,13 +95,13 @@ const pwdStatus = ref('');
 const connectLoading = ref(false);
 const bindModalVisible = ref(false);
 const bindSubmitLoading = ref(false);
-const connectBoundTypes = ref<DynRow[]>([]);
-const thirdAccountTypes = ref<DynRow[]>([
+const connectBoundTypes = ref<string[]>([]);
+const thirdAccountTypes = ref<Array<{ type: string; label: string }>>([
   { type: 'WECHAT', label: '微信' }
 ]);
 const qrCodeLoading = ref(false);
 const qrCodeBase64 = ref('');
-const bindForm = reactive<DynRow>({
+const bindForm = reactive<VoRow>({
   type: '',
   typeLabel: '',
   unionID: ''

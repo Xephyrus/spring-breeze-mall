@@ -114,8 +114,8 @@
   </div>
 </template>
 <script setup lang="ts">
-import { asArray, asDict, asPage } from "@/types/vo/common";
-import type { DynRow } from "@/types/vo/common";
+import { asDict } from "@/types/vo/common";
+import type { ShopEntryForm } from "@/types/vo/common";
 import { onMounted, reactive, ref } from "vue";
 import { Check, Shop } from "@element-plus/icons-vue";
 import { agreement, applyStatus } from "@/api/shopentry";
@@ -127,9 +127,9 @@ const currentIndex = ref(0); // 当前步骤
 const showAgreement = ref(false); // 协议显示
 const agreementCon = ref(""); // 协议内容
 const checked = ref<boolean | string | number>(false); // 选中协议
-const firstData = reactive<DynRow>({}); // 第一步数据
-const secondData = reactive<DynRow>({}); // 第二步数据
-const thirdData = reactive<DynRow>({}); // 第三步数据
+const firstData = reactive<ShopEntryForm>({}); // 第一步数据
+const secondData = reactive<ShopEntryForm>({}); // 第二步数据
+const thirdData = reactive<ShopEntryForm>({}); // 第三步数据
 const storeDisable = ref(""); // APPLY OPEN 开店中 CLOSED 关闭 REFUSED 拒绝 APPLYING 申请中，审核
 const initLoading = ref(true);
 const agreementAccepted = ref(false); // 是否已同意入驻协议

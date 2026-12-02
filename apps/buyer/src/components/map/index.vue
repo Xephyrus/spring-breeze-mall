@@ -24,8 +24,8 @@ import { Message } from "@/utils/message";
 import AMapLoader from "@amap/amap-jsapi-loader";
 import { handleRegion } from "@/api/address.js";
 import config from "@/config/index";
-import { asObject, asPage, asArray, asVo, asDict } from "@/types/vo/common";
-import type { DynRow } from "@/types/vo/common";
+import { asDict } from "@/types/vo/common";
+import type { VoRow } from "@/types/vo/common";
 
 defineOptions({ name: "map" });
 
@@ -37,8 +37,8 @@ let map = null; // 初始化地图
 let autoComplete = null; // 初始化搜索方法
 let geocoder = null; // 初始化地理、坐标转化
 let positionPicker = null; // 地图拖拽选点
-const tips = ref<DynRow[]>([]); //搜索关键字列表
-const addrContent = ref<DynRow>({}); // 回显地址信息
+const tips = ref<VoRow[]>([]); //搜索关键字列表
+const addrContent = ref<VoRow>({}); // 回显地址信息
 const loading = ref(false); // 加载状态
 
 watch(mapSearch, function (val) {

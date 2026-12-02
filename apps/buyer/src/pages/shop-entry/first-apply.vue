@@ -209,7 +209,7 @@ import * as RegExp from "@spring-breeze/shared/regexp";
 import multipleMap from "@/components/map/multiple-map.vue";
 import storage from '@/plugins/storage';
 import { buyerUrl } from '@/plugins/request.js';
-import type { DynRow } from '@/types/vo/common';
+import type { ShopEntryForm, VoRow } from '@/types/vo/common';
 const FIRST_APPLY_DRAFT_KEY = 'shopEntryFirstDraft';
 
 const emit = defineEmits(['change']);
@@ -224,12 +224,12 @@ const firstFormRef = ref(null);
 const map = ref(null);
 
 const action = buyerUrl + '/buyer/common/upload/file'; // 上传地址
-const accessToken = reactive<DynRow>({}); // 验证token
+const accessToken = reactive<VoRow>({}); // 验证token
 const visible = ref(false); // 预览图片
 const loading = ref(false); // 加载状态
 
 const previewPicture = ref(''); // 预览图片url
-const form = ref<DynRow>({ // 表单数据
+const form = ref<ShopEntryForm>({ // 表单数据
   companyName: '',
   companyAddressIdPath: '',
   companyAddressPath: '',

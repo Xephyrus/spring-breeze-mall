@@ -13,16 +13,16 @@
 import type { CascaderValue } from "element-plus";
 import { ref, watch } from 'vue';
 import { getRegion } from '@/api/common.js';
-import { asObject, asPage, asArray, asVo, asDict } from "@/types/vo/common";
-import type { DynRow } from "@/types/vo/common";
+import { asArray, asDict } from "@/types/vo/common";
+import type { VoRow } from "@/types/vo/common";
 
 const props = defineProps(['addressId']);
 const emit = defineEmits(['selected']);
 
-const data = ref<DynRow[]>([]); // 地区数据
+const data = ref<VoRow[]>([]); // 地区数据（级联节点）
 const addr = ref<CascaderValue>([]); // 已选路径（对齐 el-cascader modelValue）
 
-function change (val: DynRow, selectedData?: DynRow) { // 选择地区
+function change (val: CascaderValue, selectedData?: VoRow[]) { // 选择地区
   /**
    * @returns [regionId,region]
    */
@@ -148,15 +148,15 @@ async function reviewData () {
   addr.value = addrArr;
 }
 
-function handleData (list: DynRow[]) {
+function handleData (list: VoRow[]) {
   // 处理接口数据
-  const item: DynRow[] = [];
+  const item: VoRow[] = [];
   (list || []).forEach((child) => {
     const obj = {
       value: child.id,
       label: child.name,
       loading: false,
-      children: [] as DynRow[]
+      children: [] as VoRow[]
     };
 
     if (child.level === 'street') {

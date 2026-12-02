@@ -144,8 +144,7 @@
 </template>
 
 <script setup lang="ts">
-import { asArray, asDict, asPage } from "@/types/vo/common";
-import type { DynRow } from "@/types/vo/common";
+import type { CollectRow, OrderRow } from "@/types/vo/common";
 import { computed, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import { Bell } from "@element-plus/icons-vue";
@@ -188,9 +187,9 @@ const couponCount = ref(0);
 const balance = ref(0);
 const point = ref(0);
 const gradeName = ref("-");
-const recentOrders = ref<DynRow[]>([]);
-const tracks = ref<DynRow[]>([]);
-const favorites = ref<DynRow[]>([]);
+const recentOrders = ref<OrderRow[]>([]);
+const tracks = ref<CollectRow[]>([]);
+const favorites = ref<CollectRow[]>([]);
 const ordersLoaded = ref(false);
 const tracksLoaded = ref(false);
 const favoritesLoaded = ref(false);

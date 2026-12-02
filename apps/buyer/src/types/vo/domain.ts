@@ -491,7 +491,8 @@ export interface ShopEntryForm {
   settlementBankBranchName?: string;
   settlementBankJointName?: string;
   storeName?: string;
-  storeLogo?: string;
+  /** 表单阶段多为 string[]，提交前再拼成逗号串 */
+  storeLogo?: string | string[];
   storeDesc?: string;
   goodsManagementCategory?: string | string[];
   [key: string]: any;
@@ -557,6 +558,33 @@ export interface ArticleCategory {
 export interface LogisticsCompany {
   id?: Id;
   name?: string;
+  [key: string]: any;
+}
+
+/** 礼品卡 */
+export interface GiftCardRow {
+  id?: Id;
+  cardNo?: string;
+  cardSecret?: string;
+  faceValue?: string | number;
+  memberCardStatus?: string;
+  tradeSn?: string;
+  createTime?: string;
+  [key: string]: any;
+}
+
+/** 积分商品（列表顶层字段；详情才有 goodsSku） */
+export interface PointGoodsRow {
+  id?: Id;
+  goodsId?: Id;
+  skuId?: Id;
+  goodsName?: string;
+  thumbnail?: string;
+  points?: string | number;
+  activePrice?: string | number;
+  originalPrice?: string | number;
+  pointsGoodsCategoryId?: Id;
+  goodsSku?: GoodsSku;
   [key: string]: any;
 }
 

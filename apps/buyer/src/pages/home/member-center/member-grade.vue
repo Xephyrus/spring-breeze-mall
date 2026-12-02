@@ -91,28 +91,28 @@
 import { computed, onMounted, reactive, ref } from 'vue'
 import MemberBenefitPanel from './member-benefit-panel.vue'
 import { memberGradeCurrent, memberGradeList, memberGradeRules } from '@/api/member.js'
-import { asDict } from '@/types/vo/common'
-import type { DynRow } from '@/types/vo/common'
+import { asDict, asVo } from '@/types/vo/common'
+import type { MemberGrade, MemberGradeDetail, PageData, PageQuery, VoRow } from '@/types/vo/common'
 
 defineOptions({ name: 'member-grade' })
 
-const ruleList = ref<DynRow[]>([])
+const ruleList = ref<VoRow[]>([])
 const rulesLoading = ref(false)
 const rulesDescription = ref('')
 /** 接口返回 List MemberGradeDetailVO，每项 { grade, benefits } */
-const gradeDetails = ref<DynRow[]>([])
-const gradeList = ref<DynRow[]>([])
-const currentGrade = ref<DynRow>({})
+const gradeDetails = ref<MemberGradeDetail[]>([])
+const gradeList = ref<MemberGrade[]>([])
+const currentGrade = ref<MemberGrade>({})
 const currentExperience = ref(0)
 const currentGradeId = ref('')
 const selectedRuleKey = ref('')
 const activeGradeTab = ref('rules')
 const logLoading = ref(false)
-const params = reactive<DynRow>({
+const params = reactive<PageQuery>({
   pageNumber: 1,
   pageSize: 20
 })
-const experienceLogs = ref<DynRow>({})
+const experienceLogs = ref<PageData<VoRow>>({})
 
 const rulesMap = computed(() => {
   const map = {}
@@ -190,7 +190,7 @@ function loadRules () {
         const result = asDict(res.result)
         const items = Array.isArray(result.items) ? result.items : []
         rulesDescription.value = (result.description as string) || ''
-        ruleList.value = items
+        ruleList.value = items as VoRow[]
       }
     })
     .finally(() => {
@@ -206,16 +206,17 @@ function loadGradeList () {
         gradeDetails.value = raw
           .map((item) => {
             if (!item) return null
-            if (item.grade != null) {
+            const row = asVo<MemberGradeDetail>(item)
+            if (row.grade != null) {
               return {
-                grade: item.grade,
-                benefits: Array.isArray(item.benefits) ? item.benefits : []
+                grade: row.grade,
+                benefits: Array.isArray(row.benefits) ? row.benefits : []
               }
             }
-            return { grade: item, benefits: [] }
+            return { grade: asVo<MemberGrade>(item), benefits: [] }
           })
-          .filter(Boolean)
-        gradeList.value = gradeDetails.value.map((d) => d.grade).filter(Boolean)
+          .filter(Boolean) as MemberGradeDetail[]
+        gradeList.value = gradeDetails.value.map((d) => d.grade).filter(Boolean) as MemberGrade[]
       } else {
         gradeDetails.value = []
         gradeList.value = []
@@ -225,7 +226,7 @@ function loadGradeList () {
 
 function loadCurrent () {
   logLoading.value = true
-  const reqParams: DynRow = {
+  const reqParams: PageQuery = {
     pageNumber: params.pageNumber,
     pageSize: params.pageSize
   }
@@ -234,10 +235,10 @@ function loadCurrent () {
     .then(res => {
       if (res && res.success && res.result) {
         const result = asDict(res.result)
-        currentGrade.value = (result.grade as DynRow) || {}
+        currentGrade.value = asVo<MemberGrade>(result.grade) || {}
         currentExperience.value = Number(result.experience) || 0
         currentGradeId.value = String(result.gradeId || currentGrade.value?.id || '')
-        experienceLogs.value = (result.experienceLogs as DynRow) || {}
+        experienceLogs.value = asVo<PageData<VoRow>>(result.experienceLogs) || {}
       }
     })
     .finally(() => {

@@ -51,8 +51,8 @@
 </template>
 
 <script setup lang="ts">
-import { asArray, asDict, asPage } from "@/types/vo/common";
-import type { DynRow } from "@/types/vo/common";
+import { asPage } from "@/types/vo/common";
+import type { PageQuery, VoRow } from "@/types/vo/common";
 import { reactive, ref, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { evolutionList } from '@/api/order.js';
@@ -61,11 +61,11 @@ defineOptions({ name: 'comment-list' });
 
 const router = useRouter();
 
-const commentWay = ref<DynRow[]>([`待评价`, `待追评`, `已评价`]); // 评价分类
+const commentWay = ref<string[]>([`待评价`, `待追评`, `已评价`]); // 评价分类
 const loading = ref(false); // 加载状态
-const list = ref<DynRow[]>([]); // 评价列表
+const list = ref<VoRow[]>([]); // 评价列表
 const total = ref(0); // 评价总数
-const params = reactive<DynRow>({ // 请求参数
+const params = reactive<PageQuery>({ // 请求参数
   pageNumber: 1,
   pageSize: 20
 });
@@ -73,12 +73,13 @@ const params = reactive<DynRow>({ // 请求参数
 function getList () { // 获取评价列表
   evolutionList(params).then(res => {
     if (res.success) {
-      const records = asDict(res.result).records;
+      const page = asPage<VoRow>(res.result);
+      const records = page.records || [];
       records.forEach(element => {
         element.descriptionScore = Number(element.descriptionScore)
       });
       list.value = records;
-      total.value = asDict(res.result).total
+      total.value = page.total
     }
   })
 }

@@ -91,8 +91,8 @@
 </template>
 
 <script setup lang="ts">
-import { asArray, asDict, asPage } from "@/types/vo/common";
-import type { DynRow } from "@/types/vo/common";
+import { asArray } from "@/types/vo/common";
+import type { CategoryNode, Id } from "@/types/vo/common";
 import { computed, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import { getCategory } from "@/api/goods";
@@ -138,9 +138,9 @@ const appStore = useAppStore();
 
 const panel = ref(false); // 二级分类展示
 const panelIndex = ref(-1);
-const panelData = ref<DynRow[]>([]); // 二级分类数据
+const panelData = ref<CategoryNode[]>([]); // 二级分类数据
 const showFirstList = ref(false); // 始终展示一级列表
-const cateList = ref<DynRow[]>([]); // 商品分类
+const cateList = ref<CategoryNode[]>([]); // 商品分类
 
 // 导航列表
 const navList = computed(() => {
@@ -172,8 +172,8 @@ function getCate() {
   if (props.hover) return false;
   getCategory(0).then((res) => {
     if (res.success) {
-      cateList.value = asArray(res.result);
-      appStore.setCategory(asArray(res.result));
+      cateList.value = asArray<CategoryNode>(res.result);
+      appStore.setCategory(asArray<CategoryNode>(res.result));
       // 过期时间
       var expirationTime = new Date().setHours(new Date().getHours() + 1);
       // 存放过期时间
@@ -199,7 +199,7 @@ function closePanel() {
   panelIndex.value = -1;
 }
 
-function goGoodsList(id: DynRow, secondId?: DynRow, firstId?: DynRow) {
+function goGoodsList(id: Id, secondId?: Id, firstId?: Id) {
   // 分类共有三级，传全部分类过去
   const arr = [firstId, secondId, id];
   if (!arr[1]) {

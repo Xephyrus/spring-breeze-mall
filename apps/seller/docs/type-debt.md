@@ -106,3 +106,18 @@ ratchet：`scripts/check-loose-value-budget.mjs` 对 buyer / seller 基线均为
 | `pages/home/member-center/complain-list.vue` | `ComplainRow` |
 | `pages/home/member-center/complain-detail.vue` | `ComplainRow` |
 | `pages/home/user-center/money-management.vue` | `WalletLogRow` / `RechargeRow` / `WithdrawRow` |
+| `components/header/header.vue` | `MemberInfo` / `CartGoods` |
+| `components/search.vue` | `string[]` 历史与建议 |
+| `components/nav/cate-nav.vue` | `CategoryNode` |
+| `components/map/index.vue` | `VoRow` |
+| `components/drawer/main.vue` | `VoRow` |
+| `components/index-decorate/model-form-item.vue` 等 | `DecorateSelected` |
+| `components/index-decorate/model-list/carousel2.vue` | `MemberInfo` / `ArticleRow` |
+| `components/index-decorate/model-list/seckill.vue` | `VoRow` / `GoodsSku` |
+| `pages/shop-entry/*` | `ShopEntryForm` / `CategoryNode` |
+| `pages/home/user-center/my-gift-cards.vue` | `GiftCardRow` / `PageQuery` |
+| `pages/promotion/point-mall.vue` | `PointGoodsRow` / `CategoryNode` |
+| `pages/store-list.vue` | `StoreRow` / `GoodsSku` / `PageQuery` |
+| `pages/home/order-center/after-sale-detail.vue` | `AfterSaleRow` / `LogisticsCompany` |
+| `pages/home/main.vue` | `OrderRow` / `CollectRow` |
+| `pages/home/member-center/favorites.vue` 等 | `CollectRow` / `StoreRow` / domain VO |

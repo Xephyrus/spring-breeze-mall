@@ -104,8 +104,8 @@
 </template>
 
 <script setup lang="ts">
-import { asArray, asDict, asPage } from "@/types/vo/common";
-import type { DynRow } from "@/types/vo/common";
+import { asDict, asPage } from "@/types/vo/common";
+import type { GiftCardRow, PageQuery } from "@/types/vo/common";
 import { computed, nextTick, onMounted, reactive, ref } from "vue";
 import { useRouter } from "vue-router";
 import { Message } from "@/utils/message";
@@ -126,8 +126,8 @@ const pendingCount = ref(null);
 const loadFailed = ref(false);
 let listRequestId = 0;
 let pendingCountRequestId = 0;
-const list = ref<DynRow[]>([]);
-const params = reactive<DynRow>({
+const list = ref<GiftCardRow[]>([]);
+const params = reactive<PageQuery>({
   pageNumber: 1,
   pageSize: 20,
   sort: "createTime",
@@ -135,7 +135,7 @@ const params = reactive<DynRow>({
   memberCardStatus: "AVAILABLE",
 });
 const bindSubmitting = ref(false);
-const bindForm = ref<DynRow>({
+const bindForm = ref<GiftCardRow>({
   cardNo: "",
   cardSecret: "",
 });
@@ -239,8 +239,9 @@ function getList() {
       if (requestId !== listRequestId) return;
       loading.value = false;
       if (res.success && res.result) {
-        list.value = asDict(res.result).records || [];
-        total.value = asDict(res.result).total || 0;
+        const page = asPage<GiftCardRow>(res.result);
+        list.value = page.records || [];
+        total.value = page.total || 0;
         if (p.memberCardStatus === "PENDING_ACTIVATION") {
           ++pendingCountRequestId;
           pendingCount.value = Number(total.value);

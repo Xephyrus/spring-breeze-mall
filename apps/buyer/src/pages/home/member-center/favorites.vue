@@ -85,8 +85,8 @@
 </template>
 
 <script setup lang="ts">
-import { asArray, asDict, asPage } from "@/types/vo/common";
-import type { DynRow } from "@/types/vo/common";
+import { asPage } from "@/types/vo/common";
+import type { CollectRow, PageQuery, StoreRow, VoRow } from "@/types/vo/common";
 import { computed, onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { Modal } from "@/utils/message";
@@ -104,10 +104,10 @@ const props = defineProps({
 const route = useRoute();
 const router = useRouter();
 
-const favoriteWay = ref<DynRow[]>(['收藏商品', '收藏店铺']); // 收藏分类
-const list = ref<DynRow[]>([]); // 收藏列表
+const favoriteWay = ref<string[]>(['收藏商品', '收藏店铺']); // 收藏分类
+const list = ref<Array<CollectRow | StoreRow | VoRow>>([]); // 收藏列表（商品/店铺切换）
 const total = ref(0); // 收藏总数
-const params = reactive<DynRow>({ // 请求参数
+const params = reactive<PageQuery>({ // 请求参数
   pageNumber: 1,
   pageSize: 100,
   type: route.query.type || 'GOODS'
@@ -130,7 +130,7 @@ function getList() { // 获取商品收藏列表
   spinShow.value = true
   collectList(params).then(res => {
     if (res.success && res.result) {
-      list.value = asDict(res.result).records || [];
+      list.value = asPage<CollectRow>(res.result).records || [];
     }
   }).catch(() => {
     list.value = [];
@@ -143,7 +143,7 @@ function getStoreList() { // 获取店铺收藏列表
   spinShow.value = true
   storeCollectList(params).then(res => {
     if (res.success && res.result) {
-      list.value = asDict(res.result).records || [];
+      list.value = asPage<StoreRow>(res.result).records || [];
     }
   }).catch(() => {
     list.value = [];

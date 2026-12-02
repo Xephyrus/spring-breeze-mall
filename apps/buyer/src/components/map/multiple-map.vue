@@ -33,23 +33,23 @@ import config from '@/config/index'
 const aMapSwitch = config.aMapSwitch
 import mapping from "@/components/map/index.vue";
 import * as API_Setup from "@/api/common.js";
-import { asObject, asPage, asArray, asVo, asDict } from "@/types/vo/common";
-import type { DynRow } from "@/types/vo/common";
+import { asArray } from "@/types/vo/common";
+import type { RegionNode, VoRow } from "@/types/vo/common";
 
 const emit = defineEmits(['callback'])
 
 const enableMap = ref(false)
 const mapDefault = ref<string | number | boolean>("select")
-const data = reactive<Record<string, DynRow[]>>({
+const data = reactive<Record<string, RegionNode[]>>({
   province: [], //省
   city: [], //市
   area: [], //区
   street: [], //街道
 })
-const chiosend = ref<DynRow[]>([])
+const chiosend = ref<VoRow[]>([])
 
 onMounted(() => {
-  chiosend.value = new Array(4).fill("");
+  chiosend.value = [{}, {}, {}, {}];
 })
 
 function open() {
@@ -63,7 +63,7 @@ function changeMap(val) {
   mapDefault.value = val
 }
 
-function init(val: DynRow, level: string | number = 'province', index = 0) {
+function init(val: RegionNode | VoRow, level: string | number = 'province', index = 0) {
   if (level === 0) {
     // 说明选择到了街道，将街道id存入数组
     chiosend.value.splice(3, 1, val);
@@ -80,14 +80,14 @@ function init(val: DynRow, level: string | number = 'province', index = 0) {
       if (level == 'city') {
         data.area = []
         data.street = []
-        chiosend.value.splice(1, 3, "", "", "");
+        chiosend.value.splice(1, 3, {}, {}, {});
       }
       if (level == 'area') {
         data.street = []
-        chiosend.value.splice(2, 2, "", "");
+        chiosend.value.splice(2, 2, {}, {});
       }
       if (level == 'street') {
-        chiosend.value.splice(3, 1, "");
+        chiosend.value.splice(3, 1, {});
       }
     });
   }
@@ -107,7 +107,7 @@ function finished() {
     Message.error("请选择地址")
     return
   }
-  const params = chiosend.value.filter((item) => item !== "" && item.value !== "");
+  const params = chiosend.value.filter((item) => item && item.id != null && item.id !== "");
   enableMap.value = false;
   emit('callback', {
     type: mapDefault.value,

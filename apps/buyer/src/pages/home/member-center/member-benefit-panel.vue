@@ -27,17 +27,17 @@
 </template>
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import type { DynRow } from '@/types/vo/common'
-const props = withDefaults(defineProps<{ gradeDetails?: DynRow[]; currentGradeId?: string }>(), {
+import type { Id, MemberBenefit, MemberGradeDetail } from '@/types/vo/common'
+const props = withDefaults(defineProps<{ gradeDetails?: MemberGradeDetail[]; currentGradeId?: Id }>(), {
   gradeDetails: () => [],
   currentGradeId: '',
 })
-const selectedId = ref(''), detail = ref<DynRow | null>(null)
+const selectedId = ref<Id>(''), detail = ref<MemberBenefit | null>(null)
 const enabledGrades = computed(()=>props.gradeDetails.filter((item)=>item.grade?.gradeState === 'OPEN'))
-const selected = computed(()=>enabledGrades.value.find((item)=>item.grade.id === selectedId.value))
-const current = computed(()=>enabledGrades.value.find((item)=>item.grade.id === props.currentGradeId))
-const owned = (benefit: DynRow) => (current.value?.benefits || []).some((item: DynRow)=>item.id === benefit.id)
-function config(benefit: DynRow) { try { return JSON.parse(benefit.benefitConfig || '{}') } catch { return {} } }
+const selected = computed(()=>enabledGrades.value.find((item)=>item.grade?.id === selectedId.value))
+const current = computed(()=>enabledGrades.value.find((item)=>item.grade?.id === props.currentGradeId))
+const owned = (benefit: MemberBenefit) => (current.value?.benefits || []).some((item)=>item.id === benefit.id)
+function config(benefit: MemberBenefit) { try { return JSON.parse(benefit.benefitConfig || '{}') } catch { return {} } }
 watch([()=>props.currentGradeId,enabledGrades],()=>{
   if(!selectedId.value || !enabledGrades.value.some((item)=>item.grade.id===selectedId.value)) selectedId.value=props.currentGradeId || enabledGrades.value[0]?.grade.id || ''
 },{immediate:true})

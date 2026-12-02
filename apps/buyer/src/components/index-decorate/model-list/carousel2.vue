@@ -56,8 +56,8 @@
 </template>
 
 <script setup lang="ts">
-import { asArray, asDict, asPage } from "@/types/vo/common";
-import type { DynRow } from "@/types/vo/common";
+import { asPage } from "@/types/vo/common";
+import type { ArticleRow, MemberInfo, PageQuery } from "@/types/vo/common";
 import { onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { articleList as getArticleListApi } from '@/api/common.js'
@@ -71,9 +71,9 @@ defineProps(['data'])
 
 const router = useRouter()
 
-const userInfo = ref<DynRow>({}) // 用户信息
-const articleList = ref<DynRow[]>([]) // 常见问题
-const params = reactive<DynRow>({ // 请求常见问题参数
+const userInfo = ref<MemberInfo>({}) // 用户信息
+const articleList = ref<ArticleRow[]>([]) // 常见问题
+const params = reactive<PageQuery>({ // 请求常见问题参数
   pageNumber: 1,
   pageSize: 10,
   type: 'ANNOUNCEMENT',
@@ -83,7 +83,7 @@ const params = reactive<DynRow>({ // 请求常见问题参数
 function getArticleList () { // 获取常见问题列表
   getArticleListApi(params).then(res => {
     if (res.success) {
-      articleList.value = asDict(res.result).records
+      articleList.value = asPage<ArticleRow>(res.result).records || []
     }
   })
 }

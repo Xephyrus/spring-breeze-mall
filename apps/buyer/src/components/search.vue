@@ -91,8 +91,7 @@
 </template>
 
 <script setup lang="ts">
-import { asArray, asDict, asPage } from "@/types/vo/common";
-import type { DynRow } from "@/types/vo/common";
+import { asDict } from "@/types/vo/common";
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import storage from '@/plugins/storage'
@@ -158,11 +157,11 @@ function parseHotWords(raw) {
   return raw.split(',').map((item) => item.trim()).filter(Boolean)
 }
 
-const rootRef = ref<DynRow>(null)
+const rootRef = ref<HTMLElement | null>(null)
 const searchData = ref('')
-const history = ref<DynRow[]>([])
+const history = ref<string[]>([])
 const panelVisible = ref(false)
-const suggestions = ref<DynRow[]>([])
+const suggestions = ref<string[]>([])
 const suggesting = ref(false)
 let suggestTimer = null
 let suggestSeq = 0
@@ -257,12 +256,12 @@ function queueSuggest() {
 
 function fetchSuggest(keyword) {
   const seq = ++suggestSeq
-  const params: Record<string, DynRow> = { keyword, pageNumber: 1, pageSize: 8 }
+  const params: Record<string, string | number> = { keyword, pageNumber: 1, pageSize: 8 }
   if (props.storeId) params.storeId = props.storeId
   goodsList(params).then((res) => {
     if (seq !== suggestSeq || keyword !== trimmedKeyword.value) return
-    const result = res?.result as DynRow
-    const records = res && res.success ? (result?.records || []) : []
+    const result = asDict(res?.result)
+    const records = res && res.success ? ((result.records as Array<{ goodsName?: string }>) || []) : []
     const seen = new Set()
     const names = []
     promotionTags.value.forEach((word) => {
@@ -303,7 +302,7 @@ function search() {
   if (url == '/goods-list') {
     emit('search', keyword)
   } else {
-    const query: Record<string, DynRow> = keyword ? { keyword } : {}
+    const query: Record<string, string> = keyword ? { keyword } : {}
     if (props.storeId) query.storeId = props.storeId
     router.push({ path: '/goods-list', query })
   }

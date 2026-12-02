@@ -195,8 +195,8 @@ import SearchHeader from '@/components/index-decorate/components/search-header.v
 import { shopList, getLicencePhoto } from "@/api/shopentry";
 import { goodsList as goodsListApi } from "@/api/goods";
 import { cancelStoreCollect, collectStore, isStoreCollection } from "@/api/member";
-import { asObject, asPage, asArray, asVo, asDict } from "@/types/vo/common";
-import type { DynRow } from "@/types/vo/common";
+import { asPage } from "@/types/vo/common";
+import type { GoodsSku, PageQuery, StoreRow } from "@/types/vo/common";
 
 const route = useRoute();
 const router = useRouter();
@@ -214,7 +214,7 @@ const sortTools = [
 const sortIndex = ref(0);
 const selfOnly = ref<boolean | string | number>(false);
 
-const params = reactive<DynRow>({
+const params = reactive<PageQuery>({
   pageNumber: 1,
   pageSize: 10,
   storeName: route.query.keyword || "",
@@ -224,14 +224,14 @@ const params = reactive<DynRow>({
   order: "",
 });
 
-const storeList = ref<DynRow[]>([]);
+const storeList = ref<StoreRow[]>([]);
 const total = ref(0);
 const loading = ref(false);
 const searched = ref(false);
 // 店铺预览商品：storeId -> goods[]
-const goodsMap = reactive<DynRow>({});
+const goodsMap = reactive<Record<string, GoodsSku[]>>({});
 // 收藏状态：storeId -> boolean
-const collectedMap = reactive<DynRow>({});
+const collectedMap = reactive<Record<string, boolean>>({});
 let requestSeq = 0;
 
 // 工商资质弹窗状态
@@ -336,8 +336,9 @@ function getStoreList() {
     .then((res) => {
       if (seq !== requestSeq) return;
       if (res.success) {
-        storeList.value = asPage(res.result).records || [];
-        total.value = asPage(res.result).total || 0;
+        const page = asPage<StoreRow>(res.result);
+        storeList.value = page.records || [];
+        total.value = page.total || 0;
         loadStoreExtras(storeList.value);
       }
     })
@@ -369,7 +370,7 @@ function loadStoreExtras(list) {
         order: "desc",
       })
         .then((res) => {
-          goodsMap[storeId] = res && res.success ? asPage(res.result).records || [] : [];
+          goodsMap[storeId] = res && res.success ? asPage<GoodsSku>(res.result).records || [] : [];
         })
         .catch(() => {
           goodsMap[storeId] = [];
@@ -410,8 +411,9 @@ async function toggleCollect(store) {
         Message.success("收藏店铺成功，可前往我的收藏查看");
       }
     }
-  } catch (err: DynRow) {
-    const msg = err?.message || err?.data?.message || "";
+  } catch (err: unknown) {
+    const e = err as { message?: string; data?: { message?: string } };
+    const msg = e.message || e.data?.message || "";
     if (msg.includes("重复收藏")) {
       collectedMap[storeId] = true;
     }

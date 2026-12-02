@@ -25,7 +25,7 @@
 import { ref } from "vue";
 import { useRouter } from "vue-router";
 import { openLink } from "@/utils/buyerLogin";
-import type { DynRow } from "@/types/vo/common";
+import type { DecorateSelected } from "@/types/vo/common";
 
 defineOptions({ name: "onlyGoodsList" });
 
@@ -42,7 +42,7 @@ const flag = ref(false);
 const tabIndex = ref(0);
 const current = ref(0);
 const showModal = ref(false);
-const selected = ref<DynRow>({}); // 已选数据
+const selected = ref<DecorateSelected>({}); // 已选数据
 const picModelFlag = ref(false);
 
 function handleClick(val) {

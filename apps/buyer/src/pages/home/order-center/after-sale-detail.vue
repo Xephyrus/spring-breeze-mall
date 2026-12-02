@@ -134,8 +134,8 @@
   </div>
 </template>
 <script setup lang="ts">
-import { asArray, asDict, asPage } from "@/types/vo/common";
-import type { DynRow } from "@/types/vo/common";
+import { asArray, asDict } from "@/types/vo/common";
+import type { AfterSaleRow, LogisticsCompany, VoRow } from "@/types/vo/common";
 import { computed, nextTick, onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { Message, Modal } from "@/utils/message";
@@ -148,12 +148,12 @@ defineOptions({ name: 'aftersale-detail' });
 const route = useRoute();
 const router = useRouter();
 
-const afterSale = ref<DynRow>({}); // 售后详情数据
-const logList = ref<DynRow[]>([]); // 日志
-const reasonList = ref<DynRow[]>([]); // 售后原因列表
-const companyList = ref<DynRow[]>([]); // 物流公司列表
+const afterSale = ref<AfterSaleRow>({}); // 售后详情数据
+const logList = ref<VoRow[]>([]); // 日志
+const reasonList = ref<VoRow[]>([]); // 售后原因列表
+const companyList = ref<LogisticsCompany[]>([]); // 物流公司列表
 const logisticsShow = ref(false); // 物流信息modal
-const form = reactive<DynRow>({ // 物流信息数据
+const form = reactive<VoRow>({ // 物流信息数据
   afterSaleSn: '',
   logisticsId: '',
   logisticsNo: '',
@@ -262,7 +262,7 @@ function cancel (sn) { // 取消售后申请
 function getCompany () {
   getLogisticsCompany().then(res => {
     if (res.success) {
-      companyList.value = asArray<DynRow>(res.result) || []
+      companyList.value = asArray<LogisticsCompany>(res.result) || []
     }
   })
 }

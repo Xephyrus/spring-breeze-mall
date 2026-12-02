@@ -154,7 +154,7 @@ import onlyGoodsModel from "./model-list/only-goods-model.vue";
 import mixModel from "./model-list/mix-model.vue";
 import forYour from "./model-list/for-your.vue";
 import decorateImgUrl from "@/assets/images/decorate.png";
-import type { DynRow } from "@/types/vo/common";
+import type { DecorateSelected } from "@/types/vo/common";
 
 defineOptions({ name: "modelFormItem" });
 
@@ -162,7 +162,7 @@ defineProps(["element", "select", "index", "data"]);
 
 const decorateImg = ref(decorateImgUrl);
 const showModal = ref(false); // 控制模态框显隐
-const selected = ref<DynRow>({}); // 已选数据
+const selected = ref<DecorateSelected>({}); // 已选数据
 </script>
 <style lang="scss" scoped>
 .model-item {

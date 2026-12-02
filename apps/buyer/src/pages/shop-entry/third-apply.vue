@@ -115,7 +115,7 @@ import { buyerUrl } from '@/plugins/request.js';
 
 import multipleMap from "@/components/map/multiple-map.vue";
 import { asObject, asPage, asArray, asVo, asDict } from "@/types/vo/common";
-import type { DynRow } from "@/types/vo/common";
+import type { CategoryNode, ShopEntryForm, VoRow } from "@/types/vo/common";
 
 const THIRD_APPLY_DRAFT_KEY = 'shopEntryThirdDraft';
 
@@ -134,11 +134,11 @@ const map = ref(null);
 const loading = ref(false); // 加载状态
 const uploadLoading = ref(false); // 上传加载状态
 const action = buyerUrl + '/buyer/common/upload/file'; // 上传地址
-const accessToken = reactive<DynRow>({}); // 验证token
+const accessToken = reactive<VoRow>({}); // 验证token
 const previewPicture = ref(''); // 预览图片
 
 const visible = ref(false); // 图片预览
-const form = ref<DynRow>({ // 表单数据
+const form = ref<ShopEntryForm>({ // 表单数据
   storeLogo: [],
   goodsManagementCategory: [],
   storeName: "",
@@ -159,7 +159,7 @@ const rules = { // 验证规则
   storeAddressIdPath: [{ required: true, message: '请选择店铺位置' }],
   storeAddressDetail: [{ required: true, message: '请输入店铺详细地址' }]
 };
-const categoryList = ref<DynRow[]>([]); // 分类数据
+const categoryList = ref<CategoryNode[]>([]); // 分类数据
 
 function openMap() {
   map.value?.open();
