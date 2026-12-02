@@ -1,5 +1,4 @@
-
-import request, {Method, buyerUrl} from '@/plugins/request.js';
+import request, { Method, buyerUrl } from "@/plugins/request.js";
 import type { Query, BuyerResponse } from "@/types/api";
 
 /**
@@ -7,10 +6,10 @@ import type { Query, BuyerResponse } from "@/types/api";
  */
 export function regist(params: Query = {}): Promise<BuyerResponse> {
   return request({
-    url: '/buyer/passport/member/register',
+    url: "/buyer/passport/member/register",
     method: Method.POST,
     needToken: false,
-    data: params
+    data: params,
   });
 }
 
@@ -19,11 +18,11 @@ export function regist(params: Query = {}): Promise<BuyerResponse> {
  */
 export function login(params: Query = {}): Promise<BuyerResponse> {
   return request({
-    url: '/buyer/passport/member/userLogin',
+    url: "/buyer/passport/member/userLogin",
     method: Method.POST,
     needToken: false,
     data: params,
-    headers: { 'clientType': 'PC' }
+    headers: { clientType: "PC" },
   });
 }
 
@@ -32,11 +31,11 @@ export function login(params: Query = {}): Promise<BuyerResponse> {
  */
 export function smsLogin(params: Query = {}): Promise<BuyerResponse> {
   return request({
-    url: '/buyer/passport/member/smsLogin',
+    url: "/buyer/passport/member/smsLogin",
     method: Method.POST,
     needToken: false,
     data: params,
-    headers: { 'clientType': 'PC' }
+    headers: { clientType: "PC" },
   });
 }
 
@@ -45,10 +44,10 @@ export function smsLogin(params: Query = {}): Promise<BuyerResponse> {
  */
 export function getMemberMsg(params: Query = {}): Promise<BuyerResponse> {
   return request({
-    url: '/buyer/passport/member',
+    url: "/buyer/passport/member",
     method: Method.GET,
     needToken: true,
-    params
+    params,
   });
 }
 
@@ -56,7 +55,7 @@ export function getMemberMsg(params: Query = {}): Promise<BuyerResponse> {
  * 第三方登录 支付宝，微博，qq,微信
  */
 export function webLogin(type: string): void {
-  window.open(`${buyerUrl}/buyer/passport/connect/connect/login/web/${type}`, 'blank');
+  window.open(`${buyerUrl}/buyer/passport/connect/connect/login/web/${type}`, "blank");
 }
 
 /**
@@ -66,33 +65,33 @@ export function loginCallback(uuid: string): Promise<BuyerResponse> {
   return request({
     url: `/buyer/passport/connect/connect/result?state=${uuid}`,
     method: Method.GET,
-    needToken: false
+    needToken: false,
   });
 }
 
-export function getThirdAccountBindList () {
+export function getThirdAccountBindList() {
   return request({
-    url: '/buyer/passport/connect/bind/list',
+    url: "/buyer/passport/connect/bind/list",
     method: Method.GET,
-    needToken: true
+    needToken: true,
   });
 }
 
 export function bindThirdAccount(data: Query): Promise<BuyerResponse> {
   return request({
-    url: '/buyer/passport/connect/bind',
+    url: "/buyer/passport/connect/bind",
     method: Method.POST,
     needToken: true,
-    data
+    data,
   });
 }
 
 export function unbindThirdAccount(data: Query): Promise<BuyerResponse> {
   return request({
-    url: '/buyer/passport/connect/bind/unbind',
+    url: "/buyer/passport/connect/bind/unbind",
     method: Method.POST,
     needToken: true,
-    data
+    data,
   });
 }
 
@@ -104,7 +103,7 @@ export function validateCode(params: Query = {}): Promise<BuyerResponse> {
     url: `/buyer/passport/member/resetByMobile`,
     method: Method.POST,
     needToken: false,
-    params
+    params,
   });
 }
 
@@ -116,7 +115,7 @@ export function resetPassword(params: Query = {}): Promise<BuyerResponse> {
     url: `/buyer/passport/member/resetPassword`,
     method: Method.POST,
     needToken: false,
-    params
+    params,
   });
 }
 
@@ -126,28 +125,28 @@ export function getSCLoginCode(params: Query = {}): Promise<BuyerResponse> {
     method: Method.POST,
     needToken: false,
     loading: false,
-    params
+    params,
   });
 }
 
 export function sCLogin(token: Query, params: Query) {
   return request({
-    url: `/buyer/passport/member/session_login/`+token,
+    url: `/buyer/passport/member/session_login/` + token,
     method: Method.POST,
     needToken: false,
     loading: false,
     skipMessage: true,
     // 长轮询后端最长挂起 20s，需大于该值，避免 axios 10s 默认超时把二维码请求掐断
     timeout: 25000,
-    params
+    params,
   });
 }
 
 export function getWechatH5QrCode(params: Query = {}): Promise<BuyerResponse> {
   return request({
-    url: '/buyer/other/wechat/h5/qrcode',
+    url: "/buyer/other/wechat/h5/qrcode",
     method: Method.GET,
     needToken: true,
-    params
-  })
+    params,
+  });
 }

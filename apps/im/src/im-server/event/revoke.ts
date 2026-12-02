@@ -11,9 +11,7 @@ export default class Revoke extends Base {
   }
 
   handle(): boolean {
-    if (
-      !this.isTalk(this.resource.talkType, this.resource.receiverId, this.resource.senderId)
-    ) {
+    if (!this.isTalk(this.resource.talkType, this.resource.receiverId, this.resource.senderId)) {
       return false;
     }
 

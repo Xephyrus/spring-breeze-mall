@@ -1,14 +1,16 @@
 // 统一请求路径前缀在libs/axios.js中修改
-import type { Member, PageResult } from '@spring-breeze/shared';
-import {
-  getRequest,
-  putRequest,
-  postRequest,
-  deleteRequest,
-} from "@/libs/axios";
-import type { ApiParams, Id } from '@/types/api';
-import type { PageRows, VoRow } from '@/types/vo/common';
-import type { MemberEvaluation, MemberGradeInfo, MemberGroupInfo, MemberInfo, MemberPointsStatistics, MemberWallet } from '@/types/vo/member';
+import type { Member, PageResult } from "@spring-breeze/shared";
+import { getRequest, putRequest, postRequest, deleteRequest } from "@/libs/axios";
+import type { ApiParams, Id } from "@/types/api";
+import type { PageRows, VoRow } from "@/types/vo/common";
+import type {
+  MemberEvaluation,
+  MemberGradeInfo,
+  MemberGroupInfo,
+  MemberInfo,
+  MemberPointsStatistics,
+  MemberWallet,
+} from "@/types/vo/member";
 
 //   获取分页
 export const getMember = (params?: Record<string, unknown>) => {
@@ -128,7 +130,9 @@ export const getHistoryPointData = (params?: Record<string, unknown>) => {
 };
 
 export const queryMemberPointsStatistics = () => {
-  return getRequest<MemberPointsStatistics>(`/member/memberPointsHistory/queryMemberPointsStatistics`);
+  return getRequest<MemberPointsStatistics>(
+    `/member/memberPointsHistory/queryMemberPointsStatistics`,
+  );
 };
 //查询会员的收货地址
 export const getMemberAddressData = (id: string | number, params?: Record<string, unknown>) => {
@@ -207,7 +211,7 @@ export const setMemberUserGroups = (memberId: Id, groupIds: Id | Id[]) => {
 export const setMembersUserGroups = (memberIds: Id | Id[], groupIds: Id | Id[]) => {
   const userIds = Array.isArray(memberIds) ? memberIds : memberIds ? [memberIds] : [];
   const ids = Array.isArray(groupIds) ? groupIds : groupIds ? [groupIds] : [];
-  return postRequest<null>('/member/memberGroup/users/groups', {
+  return postRequest<null>("/member/memberGroup/users/groups", {
     memberIds: userIds.join(","),
     groupIds: ids.join(","),
   });
@@ -272,6 +276,8 @@ export const getMemberBenefitTypes = () => {
   return getRequest<VoRow[]>("/member/benefit/types");
 };
 
-export const getMemberBenefitDeliveries = (params: ApiParams) => getRequest('/member/benefit/deliveries', params);
+export const getMemberBenefitDeliveries = (params: ApiParams) =>
+  getRequest("/member/benefit/deliveries", params);
 
-export const retryMemberBenefitDelivery = (id: Id) => postRequest<null>('/member/benefit/deliveries/' + id + '/retry');
+export const retryMemberBenefitDelivery = (id: Id) =>
+  postRequest<null>("/member/benefit/deliveries/" + id + "/retry");

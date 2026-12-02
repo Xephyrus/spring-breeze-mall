@@ -12,15 +12,13 @@ describe("formatPromotionCouponValidityHtml", () => {
   });
 
   it("活动获取：领取后 N 天有效", () => {
-    expect(
-      formatPromotionCouponValidityHtml({ getType: "ACTIVITY", effectiveDays: 7 })
-    ).toBe("领取后7天有效");
-    expect(
-      formatPromotionCouponValidityHtml({ getType: "ACTIVITY", effectiveDays: "3" })
-    ).toBe("领取后3天有效");
-    expect(
-      formatPromotionCouponValidityHtml({ getType: "ACTIVITY", effectiveDays: 0 })
-    ).toBe("-");
+    expect(formatPromotionCouponValidityHtml({ getType: "ACTIVITY", effectiveDays: 7 })).toBe(
+      "领取后7天有效",
+    );
+    expect(formatPromotionCouponValidityHtml({ getType: "ACTIVITY", effectiveDays: "3" })).toBe(
+      "领取后3天有效",
+    );
+    expect(formatPromotionCouponValidityHtml({ getType: "ACTIVITY", effectiveDays: 0 })).toBe("-");
   });
 
   it("有起止时间时优先展示（含 br）", () => {
@@ -28,7 +26,7 @@ describe("formatPromotionCouponValidityHtml", () => {
       formatPromotionCouponValidityHtml({
         startTime: "2026-01-01",
         endTime: "2026-01-31",
-      })
+      }),
     ).toBe("2026-01-01<br/>2026-01-31");
   });
 
@@ -37,7 +35,7 @@ describe("formatPromotionCouponValidityHtml", () => {
       formatPromotionCouponValidityHtml({
         getType: "ACTIVITY",
         rangeDayType: "DYNAMICTIME",
-      })
+      }),
     ).toBe("长期有效");
   });
 });

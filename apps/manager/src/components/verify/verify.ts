@@ -1,6 +1,4 @@
-
-import {managerApiUrl, getRequestWithNoToken, postRequestWithNoToken} from '@/libs/axios';
-
+import { managerApiUrl, getRequestWithNoToken, postRequestWithNoToken } from "@/libs/axios";
 
 // 获取拼图验证
 /** 拼图验证的类型枚举，见后端 VerificationEnums */
@@ -16,5 +14,8 @@ export type VerifyParams = {
 };
 
 export const postVerifyImg = (params: VerifyParams) => {
-  return postRequestWithNoToken(`${managerApiUrl}/manager/common/slider/${params.verificationEnums}`, params);
+  return postRequestWithNoToken(
+    `${managerApiUrl}/manager/common/slider/${params.verificationEnums}`,
+    params,
+  );
 };

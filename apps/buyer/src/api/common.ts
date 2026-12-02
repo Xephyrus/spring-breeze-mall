@@ -1,4 +1,4 @@
-import request, {Method, buyerUrl} from '@/plugins/request.js';
+import request, { Method, buyerUrl } from "@/plugins/request.js";
 import type { Query, RequestOptions, BuyerResponse } from "@/types/api";
 
 /**
@@ -8,7 +8,7 @@ export function getVerifyImg(verificationEnums: Query): Promise<BuyerResponse> {
   return request({
     url: `${buyerUrl}/buyer/common/slider/${verificationEnums}`,
     method: Method.GET,
-    needToken: false
+    needToken: false,
   });
 }
 /**
@@ -19,7 +19,7 @@ export function postVerifyImg(params: Query = {}): Promise<BuyerResponse> {
     url: `${buyerUrl}/buyer/common/slider/${params.verificationEnums}`,
     method: Method.POST,
     needToken: false,
-    params
+    params,
   });
 }
 /**
@@ -30,7 +30,7 @@ export function sendSms(params: Query = {}): Promise<BuyerResponse> {
     url: `${buyerUrl}/buyer/common/sms/${params.verificationEnums}/${params.mobile}`,
     method: Method.GET,
     needToken: false,
-    params
+    params,
   });
 }
 
@@ -40,7 +40,7 @@ export function getRegion(id: string | number): Promise<BuyerResponse> {
     url: `${buyerUrl}/buyer/common/region/item/${id}`,
     needToken: true,
     method: Method.GET,
-    loading: false
+    loading: false,
   });
 }
 
@@ -54,7 +54,7 @@ export function articleList(params: Query, options: RequestOptions = {}) {
     url: `/buyer/other/article`,
     method: Method.GET,
     params,
-    skipMessage: options.skipMessage
+    skipMessage: options.skipMessage,
   });
 }
 
@@ -66,7 +66,7 @@ export function articleCateList(options: RequestOptions = {}) {
   return request({
     url: `/buyer/other/article/articleCategory/list`,
     method: Method.GET,
-    skipMessage: options.skipMessage
+    skipMessage: options.skipMessage,
   });
 }
 
@@ -75,33 +75,32 @@ export function articleDetail(id: string | number, options: RequestOptions = {})
   return request({
     url: `/buyer/other/article/get/${id}`,
     method: Method.GET,
-    skipMessage: options.skipMessage
+    skipMessage: options.skipMessage,
   });
 }
-
-
-
 
 // 获取IM接口前缀
-export function getIMDetail () {
+export function getIMDetail() {
   return request({
     url: `${buyerUrl}/buyer/common/IM`,
-    method: Method.GET
+    method: Method.GET,
   });
 }
 
-
 //获取图片logo
-export function getBaseSite(){
-  return request ({
-    url:`${buyerUrl}/buyer/common/site`,
+export function getBaseSite() {
+  return request({
+    url: `${buyerUrl}/buyer/common/site`,
     method: Method.GET,
-    needToken: false
-  })
+    needToken: false,
+  });
 }
 
 // 获取主题色配置
-export function getThemeSetting(): Promise<{ success?: boolean; result?: { settingValue?: string } }> {
+export function getThemeSetting(): Promise<{
+  success?: boolean;
+  result?: { settingValue?: string };
+}> {
   return request({
     url: `${buyerUrl}/buyer/common/site/theme`,
     method: Method.GET,

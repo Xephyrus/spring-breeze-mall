@@ -5,7 +5,10 @@ type ElWithClickOutside = HTMLElement & {
   __clickOutsideHandler__?: (e: MouseEvent) => void;
 };
 
-function onClickOutside(el: ElWithClickOutside, binding: DirectiveBinding<(e: MouseEvent) => void>): void {
+function onClickOutside(
+  el: ElWithClickOutside,
+  binding: DirectiveBinding<(e: MouseEvent) => void>,
+): void {
   const handler = (e: MouseEvent) => {
     const target = e.target as Node | null;
     if (target && !el.contains(target)) {

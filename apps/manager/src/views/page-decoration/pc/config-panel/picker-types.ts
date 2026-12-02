@@ -10,7 +10,7 @@ export type OpenImagePicker = (callback: (url: string) => void) => void;
 
 /** 链接选择：回调给地址、标题，raw 是原始节点（分类/商品等） */
 export type OpenLinkPicker = (
-  callback: (picked: { url?: string; title?: string; raw?: Record<string, unknown> }) => void
+  callback: (picked: { url?: string; title?: string; raw?: Record<string, unknown> }) => void,
 ) => void;
 
 /**
@@ -29,7 +29,7 @@ export type PickedGoods = Record<string, unknown>;
  */
 export type OpenGoodsPicker = (
   callback: (goods: PickedGoods[]) => void,
-  initialSelected?: PickedGoods[]
+  initialSelected?: PickedGoods[],
 ) => void;
 
 /** 视频选择：回调直接给视频地址 */

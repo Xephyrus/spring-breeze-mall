@@ -75,7 +75,10 @@ const vHotzoneDrag: ObjectDirective<HTMLElement, unknown> = {
             height: setting.heightPer * container.height,
           };
           for (let i = 0; i < currentZones.length; i++) {
-            if (currentIndex !== i && hotzone.handleEgdeCollisions(currentZones[i], changeSetting)) {
+            if (
+              currentIndex !== i &&
+              hotzone.handleEgdeCollisions(currentZones[i], changeSetting)
+            ) {
               collision = true;
               break;
             }

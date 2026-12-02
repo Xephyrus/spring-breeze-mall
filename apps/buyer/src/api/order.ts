@@ -1,8 +1,6 @@
 import type { Query, BuyerResponse } from "@/types/api";
 import type { Id } from "@/types/vo/domain";
-import request, {
-  Method
-} from '@/plugins/request.js';
+import request, { Method } from "@/plugins/request.js";
 
 // 查询会员订单列表
 export function getOrderList(params: Query = {}): Promise<BuyerResponse> {
@@ -10,7 +8,7 @@ export function getOrderList(params: Query = {}): Promise<BuyerResponse> {
     url: `/buyer/order/order`,
     method: Method.GET,
     needToken: true,
-    params
+    params,
   });
 }
 
@@ -22,7 +20,7 @@ export function orderDetail(orderSn: Id): Promise<BuyerResponse> {
   return request({
     url: `/buyer/order/order/${orderSn}`,
     method: Method.GET,
-    needToken: true
+    needToken: true,
   });
 }
 
@@ -36,7 +34,7 @@ export function cancelOrder(params: Query = {}): Promise<BuyerResponse> {
     url: `/buyer/order/order/${params.orderSn}/cancel`,
     method: Method.POST,
     needToken: true,
-    params
+    params,
   });
 }
 
@@ -48,7 +46,7 @@ export function delOrder(orderSn: Id): Promise<BuyerResponse> {
   return request({
     url: `/buyer/order/order/${orderSn}`,
     method: Method.DELETE,
-    needToken: true
+    needToken: true,
   });
 }
 
@@ -60,7 +58,7 @@ export function sureReceived(orderSn: Id): Promise<BuyerResponse> {
   return request({
     url: `/buyer/order/order/${orderSn}/receiving`,
     method: Method.POST,
-    needToken: true
+    needToken: true,
   });
 }
 
@@ -72,7 +70,7 @@ export function getTraces(orderSn: Id): Promise<BuyerResponse> {
   return request({
     url: `/buyer/order/order/getTraces/${orderSn}`,
     method: Method.POST,
-    needToken: true
+    needToken: true,
   });
 }
 
@@ -85,7 +83,7 @@ export function evolutionList(params: Query = {}): Promise<BuyerResponse> {
     url: `/buyer/member/evaluation`,
     method: Method.GET,
     needToken: true,
-    params
+    params,
   });
 }
 
@@ -95,7 +93,7 @@ export function communication(params: Query = {}): Promise<BuyerResponse> {
     url: `/buyer/order/complain/communication`,
     method: Method.POST,
     needToken: true,
-    params
+    params,
   });
 }
 
@@ -105,16 +103,16 @@ export function afterSaleDelivery(params: Query = {}): Promise<BuyerResponse> {
     url: `/buyer/order/afterSale/delivery/${params.afterSaleSn}`,
     method: Method.POST,
     needToken: true,
-    params
+    params,
   });
 }
 // 获取退货可选物流公司
-export function getLogisticsCompany () {
+export function getLogisticsCompany() {
   return request({
     url: `/buyer/other/logistics`,
     method: Method.GET,
     needToken: true,
-    params: { pageNumber: 1, pageSize: 200, disabled: 'OPEN' }
+    params: { pageNumber: 1, pageSize: 200, disabled: "OPEN" },
   });
 }
 
@@ -124,8 +122,8 @@ export const getPackage = (sn: string) => {
     url: `/buyer/order/order/getPackage/${sn}`,
     method: Method.GET,
     needToken: true,
-  })
-}
+  });
+};
 
 //查询物流
 export const getTracesList = (sn: string, _params: Query = {}) => {
@@ -133,5 +131,5 @@ export const getTracesList = (sn: string, _params: Query = {}) => {
     url: `/buyer/order/order/getTracesList/${sn}`,
     method: Method.GET,
     needToken: true,
-  })
+  });
 };

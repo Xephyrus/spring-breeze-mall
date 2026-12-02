@@ -1,7 +1,11 @@
 import { h } from "vue";
 import router from "@/router";
 import { useTalkStore } from "@/stores/talk";
-import { loadChatListInJs, loadStoreChatList, loadUserSetting } from "@/composables/use-chat-session";
+import {
+  loadChatListInJs,
+  loadStoreChatList,
+  loadUserSetting,
+} from "@/composables/use-chat-session";
 
 export { setRefreshView, refreshView } from "@/utils/view-refresh";
 

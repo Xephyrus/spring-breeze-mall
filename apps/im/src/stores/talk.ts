@@ -29,11 +29,14 @@ export const useTalkStore = defineStore("talks", {
   }),
   getters: {
     // 过滤所有置顶对话列表
-    topItems: (state): FormattedTalkItem[] =>
-      state.items.filter((item) => item.top === true),
+    topItems: (state): FormattedTalkItem[] => state.items.filter((item) => item.top === true),
     // 原 vuex getter，注意：sort 会原地修改 items 数组（历史行为，原样保留）
     talkItems: (state): FormattedTalkItem[] =>
-      state.items.sort(getMutipSort([getSort((a: TalkItem, b: TalkItem) => (a.lastTalkTime ?? 0) > (b.lastTalkTime ?? 0))])),
+      state.items.sort(
+        getMutipSort([
+          getSort((a: TalkItem, b: TalkItem) => (a.lastTalkTime ?? 0) > (b.lastTalkTime ?? 0)),
+        ]),
+      ),
     // 消息未读数总计
     unreadNum: (state): number =>
       state.items.reduce((total, item) => total + parseInt(String(item.unread ?? 0)), 0),
@@ -47,15 +50,13 @@ export const useTalkStore = defineStore("talks", {
 
     // 更新对话节点（indexName 允许 null：当前会话未选中时草稿清空仍会调用）
     UPDATE_TALK_ITEM(
-    resource: Partial<Omit<FormattedTalkItem, "indexName">> & {
-      indexName?: string | null;
-    },
-  ): void {
+      resource: Partial<Omit<FormattedTalkItem, "indexName">> & {
+        indexName?: string | null;
+      },
+    ): void {
       const indexName = resource.indexName;
       if (!indexName) return;
-      const index = this.items.findIndex(
-        (item) => item.userId === indexName.split("_")[1]
-      );
+      const index = this.items.findIndex((item) => item.userId === indexName.split("_")[1]);
       if (index >= 0) Object.assign(this.items[index], resource);
     },
 
@@ -85,7 +86,7 @@ export const useTalkStore = defineStore("talks", {
           if (resource.lastMessageType) {
             item.lastMessageType = resource.lastMessageType;
           }
-          }
+        }
       });
     },
 

@@ -57,18 +57,13 @@ export function flattenNavigation(menus: MenuRoute[]): NavigationItem[] {
           topName: String(top.name ?? ""),
           topTitle: String(top.title ?? ""),
           groupTitle: String(group.title ?? ""),
-        }))
-    )
+        })),
+    ),
   );
 }
 
 const FULL_DISCOUNT_DETAIL_MENUS: Record<string, string[]> = {
-  SINGLE_REDUCTION: [
-    "store-single-reduction",
-    "single-reduction",
-    "full-discount",
-    "full-cut",
-  ],
+  SINGLE_REDUCTION: ["store-single-reduction", "single-reduction", "full-discount", "full-cut"],
   FULL_COUNT_MINUS: ["store-full-count-minus", "full-count-minus", "full-discount", "full-cut"],
   FULL_GIFT: ["store-full-gift", "full-gift", "full-discount", "full-cut"],
   FULL_RATE: ["store-full-rate", "full-rate", "full-discount", "full-cut"],
@@ -77,7 +72,7 @@ const FULL_DISCOUNT_DETAIL_MENUS: Record<string, string[]> = {
 
 function resolveDetailMenuCandidates(
   routeName: string,
-  routeQuery: Record<string, unknown> = {}
+  routeQuery: Record<string, unknown> = {},
 ): string[] {
   if (routeName === "full-discount-detail") {
     const type = routeQuery.activityType;
@@ -92,7 +87,7 @@ function resolveDetailMenuCandidates(
 export function findNavigationItem(
   items: NavigationItem[],
   routeName: string,
-  routeQuery: Record<string, unknown> = {}
+  routeQuery: Record<string, unknown> = {},
 ): NavigationItem | null {
   return (
     items.find((item) => item.name === routeName) ||
@@ -104,10 +99,7 @@ export function findNavigationItem(
 }
 
 /** 按菜单、分组和栏目检索，空格分隔的关键词须全部匹配 */
-export function searchNavigation(
-  items: NavigationItem[],
-  keyword: string
-): NavigationItem[] {
+export function searchNavigation(items: NavigationItem[], keyword: string): NavigationItem[] {
   const terms = keyword.trim().toLowerCase().split(/\s+/).filter(Boolean);
   return items.filter((item) => {
     const text = `${item.topTitle} ${item.groupTitle} ${item.title}`.toLowerCase();

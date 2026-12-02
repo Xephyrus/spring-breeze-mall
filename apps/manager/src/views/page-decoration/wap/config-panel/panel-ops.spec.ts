@@ -49,10 +49,10 @@ describe("formatDecorateLinkText / applySelectedLink", () => {
 
   it("按 ___type 取标题，拼名称；未知类型回退「发现」或自定义", () => {
     expect(formatDecorateLinkText({ ___type: "goods", goodsName: "耳机" }, ways)).toBe(
-      "商品 - 耳机"
+      "商品 - 耳机",
     );
     expect(formatDecorateLinkText({ ___type: "shops", title: "旗舰店" }, ways)).toBe(
-      "店铺 - 旗舰店"
+      "店铺 - 旗舰店",
     );
     expect(formatDecorateLinkText({ ___type: "other" }, ways)).toBe("发现");
     expect(formatDecorateLinkText(null, ways)).toBe("发现");
@@ -67,7 +67,7 @@ describe("formatDecorateLinkText / applySelectedLink", () => {
         intro: "x",
         mobileIntro: "y",
         goodsName: "耳机",
-      })
+      }),
     ).toEqual({ ___type: "goods", goodsName: "耳机" });
   });
 

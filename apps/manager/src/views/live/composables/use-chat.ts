@@ -57,7 +57,10 @@ type ImChatInstance = {
   on: (event: string, handler: (payload: unknown) => void) => void;
   off: (event: string, handler: (payload: unknown) => void) => void;
   setLogLevel: (level: number) => void;
-  login: (options: { userID: string; userSig: string }) => Promise<{ data: { repeatLogin?: boolean } }>;
+  login: (options: {
+    userID: string;
+    userSig: string;
+  }) => Promise<{ data: { repeatLogin?: boolean } }>;
   logout?: () => Promise<unknown>;
   updateMyProfile: (profile: Record<string, unknown>) => Promise<unknown>;
   joinGroup: (options: { groupID: string; type: string }) => Promise<unknown>;
@@ -82,7 +85,7 @@ function errorMessage(error: unknown, fallback: string) {
 export function useChat(
   liveId: MaybeRef<string | number | undefined>,
   userInfo: AdminUserInfo | null | undefined,
-  liveDetail: MaybeRef<LiveDetailLike | undefined>
+  liveDetail: MaybeRef<LiveDetailLike | undefined>,
 ) {
   const chat = ref<ImChatInstance | null>(null);
   const groupID = ref("");
@@ -449,7 +452,7 @@ export function useChat(
       if (isAtBottom.value) {
         scrollToBottom(true);
       }
-    }
+    },
   );
 
   function checkIfAtBottom(scrollDetail: ScrollDetail) {

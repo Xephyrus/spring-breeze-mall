@@ -52,7 +52,10 @@ declare module "vue" {
     /** plugins/message.ts：ElNotification 本体 */
     $notify: typeof ElNotification;
     /** components/user/user-card：挂载用户名片弹窗 */
-    $user: (userId: string | number, options?: { editRemarkCallbak?: (data: unknown) => void }) => void;
+    $user: (
+      userId: string | number,
+      options?: { editRemarkCallbak?: (data: unknown) => void },
+    ) => void;
     /**
      * 联系人选择器（多选转发用）。
      *

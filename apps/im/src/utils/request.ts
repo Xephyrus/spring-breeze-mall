@@ -43,7 +43,8 @@ const errorHandler = (error: AxiosError<ResultMessage>): Promise<never> => {
       removeAll();
       location.reload();
     } else if (response.status === 403) {
-      const cfg = error.config as (InternalAxiosRequestConfig & { skipAuthDialog?: boolean }) | undefined;
+      const cfg = error.config as
+        (InternalAxiosRequestConfig & { skipAuthDialog?: boolean }) | undefined;
       if (cfg?.skipAuthDialog) {
         return Promise.reject(error);
       }
@@ -104,16 +105,13 @@ request.interceptors.request.use((cfg: InternalAxiosRequestConfig) => {
 }, errorHandler);
 
 // 响应拦截器：直接返回后端 body
-request.interceptors.response.use(
-  (response: AxiosResponse) => response.data,
-  errorHandler
-);
+request.interceptors.response.use((response: AxiosResponse) => response.data, errorHandler);
 
 /** GET 请求；`T` 为业务载荷类型（挂在 `result` / `data` 上） */
 export const get = <T = unknown>(
   url: string,
   data: Record<string, unknown> = {},
-  options: RequestOptions = {}
+  options: RequestOptions = {},
 ): Promise<ResultMessage<T>> =>
   request({
     url,
@@ -126,7 +124,7 @@ export const get = <T = unknown>(
 export const post = <T = unknown>(
   url: string,
   data: Record<string, unknown> | unknown = {},
-  options: RequestOptions = {}
+  options: RequestOptions = {},
 ): Promise<ResultMessage<T>> =>
   request({
     url,
@@ -140,7 +138,7 @@ export const post = <T = unknown>(
 export const del = <T = unknown>(
   url: string,
   data: Record<string, unknown> | unknown = {},
-  options: RequestOptions = {}
+  options: RequestOptions = {},
 ): Promise<ResultMessage<T>> =>
   request({
     url,
@@ -153,7 +151,7 @@ export const del = <T = unknown>(
 export const upload = <T = unknown>(
   url: string,
   data: FormData | Record<string, unknown> = {},
-  options: RequestOptions = {}
+  options: RequestOptions = {},
 ): Promise<ResultMessage<T>> => {
   // 默认沿用买家上传地址；客服图片显式选择 IM 服务，不将文件发往通用上传入口。
   const { apiBase = config.BASE_BUYER, ...requestOptions } = options;

@@ -67,7 +67,7 @@ export default {
           styleInfo,
           container,
           ctx.$parent?.zones ?? [],
-          currentIndex
+          currentIndex,
         );
 
         Object.assign(zone.style, {

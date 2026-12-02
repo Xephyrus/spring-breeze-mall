@@ -57,11 +57,17 @@ app.component("priceColorScheme", PriceColorScheme);
 // linkTo / wapLinkTo（历史页面用得多，迁移见 README）。
 app.config.globalProperties.$filters = filters;
 
-app.config.globalProperties.linkTo = function (goodsId: string | number, skuId: string | number): void {
+app.config.globalProperties.linkTo = function (
+  goodsId: string | number,
+  skuId: string | number,
+): void {
   window.open(`${PC_URL}/goodsDetail?skuId=${skuId}&goodsId=${goodsId}`, "_blank");
 };
 
-app.config.globalProperties.wapLinkTo = function (goodsId: string | number, skuId: string | number): string {
+app.config.globalProperties.wapLinkTo = function (
+  goodsId: string | number,
+  skuId: string | number,
+): string {
   return `${WAP_URL}/pages/product/goods?id=${skuId}&goodsId=${goodsId}`;
 };
 

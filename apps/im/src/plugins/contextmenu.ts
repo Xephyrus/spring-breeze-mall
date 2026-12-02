@@ -102,7 +102,7 @@ export function showContextmenu(options: ContextmenuOptions | ContextmenuItem[])
             }
             nodes.push(renderMenuItem(item, close));
             return nodes;
-          })
+          }),
         );
     },
   });
@@ -116,7 +116,7 @@ function renderMenuItem(item: ContextmenuItem, close: () => void): VNode {
     "div",
     {
       class: ["im-contextmenu-item", item.customClass, item.disabled ? "is-disabled" : ""].filter(
-        Boolean
+        Boolean,
       ),
       onClick: (e: MouseEvent) => {
         e.stopPropagation();
@@ -125,7 +125,7 @@ function renderMenuItem(item: ContextmenuItem, close: () => void): VNode {
         close();
       },
     },
-    [item.icon ? h(LegacyElIcon, { name: item.icon }) : null, h("span", item.label)]
+    [item.icon ? h(LegacyElIcon, { name: item.icon }) : null, h("span", item.label)],
   );
 }
 

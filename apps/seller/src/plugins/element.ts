@@ -18,6 +18,6 @@ export function setupElementPlus(app: App): void {
       size: "default",
     },
     app,
-    true
+    true,
   );
 }

@@ -42,10 +42,7 @@ app.component("RecycleScroller", VueVirtualScroller.RecycleScroller);
 
 app.config.globalProperties.$filters = filters;
 app.config.globalProperties.linkToGoods = function (goodsId: string, skuId: string) {
-  window.open(
-    `${config.PC_URL}goodsDetail?skuId=${skuId}&goodsId=${goodsId}`,
-    "_blank"
-  );
+  window.open(`${config.PC_URL}goodsDetail?skuId=${skuId}&goodsId=${goodsId}`, "_blank");
 };
 app.config.globalProperties.linkToStore = function (storeId: string) {
   window.open(`${config.PC_URL}merchant?id=${storeId}`, "_blank");

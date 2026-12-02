@@ -193,7 +193,7 @@ export function printElement(elementId: string, title: string = "打印发货单
         padding-top: 6px;
         border-top: 1px solid #e5e7eb;
       }
-    </style></head><body>${el.innerHTML}</body></html>`
+    </style></head><body>${el.innerHTML}</body></html>`,
   );
   doc.close();
   iframe.contentWindow!.focus();

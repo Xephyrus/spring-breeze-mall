@@ -1,11 +1,6 @@
-import {
-  getRequest,
-  putRequest,
-  deleteRequest,
-  postRequest
-} from '@/libs/axios';
-import type { ApiParams, Id } from '@/types/api';
-import type { PageRows, VoRow } from '@/types/vo/common';
+import { getRequest, putRequest, deleteRequest, postRequest } from "@/libs/axios";
+import type { ApiParams, Id } from "@/types/api";
+import type { PageRows, VoRow } from "@/types/vo/common";
 
 // 查询站内信信息
 export const getMessageData = (params: ApiParams) => {
@@ -13,19 +8,18 @@ export const getMessageData = (params: ApiParams) => {
 };
 //修改站内信模板
 export const editNoticeMessage = (id: string | number, params?: Record<string, unknown>) => {
-  return putRequest<null>(`/setting/noticeMessage/${id}`, params)
-}
+  return putRequest<null>(`/setting/noticeMessage/${id}`, params);
+};
 
 //微信消息同步
 export const wechatMessageSync = (params?: Record<string, unknown>) => {
-  return getRequest("/wechat/wechatMessage/init", params)
-}
+  return getRequest("/wechat/wechatMessage/init", params);
+};
 
 //微信消息码同步
 export const wechatMPMessageSync = (params?: Record<string, unknown>) => {
-  return getRequest("/wechat/wechatMPMessage/init", params)
-}
-
+  return getRequest("/wechat/wechatMPMessage/init", params);
+};
 
 // 查询站内信模板信息
 export const getNoticeMessageData = (params: ApiParams) => {
@@ -121,25 +115,25 @@ export const getLogisticsAll = () => {
 
 // 验证码源文件添加
 export const createVerification = (params?: Record<string, unknown>) => {
-  return postRequest<null>(`/other/verificationSource`, params)
-}
+  return postRequest<null>(`/other/verificationSource`, params);
+};
 // 验证码源文件修改
 export const updateVerification = (id: string | number, params?: Record<string, unknown>) => {
-  return putRequest<null>(`/other/verificationSource/${id}`, params)
-}
+  return putRequest<null>(`/other/verificationSource/${id}`, params);
+};
 // 验证码源文件删除
 export const deleteVerification = (id: string | number) => {
-  return deleteRequest<null>(`/other/verificationSource/${id}`)
-}
+  return deleteRequest<null>(`/other/verificationSource/${id}`);
+};
 // 验证码源文件列表
 export const verificationPage = (params?: Record<string, unknown>) => {
-  return getRequest(`/other/verificationSource`, params)
-}
+  return getRequest(`/other/verificationSource`, params);
+};
 
 //获取通知类站内信
 export const getNoticeMessageDetail = (id: string | number, params?: Record<string, unknown>) => {
-  return getRequest(`/setting/noticeMessage/${id}`, params)
-}
+  return getRequest(`/setting/noticeMessage/${id}`, params);
+};
 
 // 统一消息模板聚合分页（站内信 + 短信 + 微信服务号 + 小程序订阅）
 export const getMessageTemplateAggregatePage = (params: ApiParams) => {
@@ -171,13 +165,9 @@ export const updateWechatMpMessageTemplate = (params: ApiParams) => {
   return putRequest<null>("/setting/messageTemplate/wechat-mp", params);
 };
 
-
 // -------------------------------------------------------------
 // 补充缺失的系统配置、版本及验证码 API
 // -------------------------------------------------------------
-
-
-
 
 // 支付支持方式表单 (PAYMENT_SUPPORT.vue)
 export const getPaymentSupportForm = () => {

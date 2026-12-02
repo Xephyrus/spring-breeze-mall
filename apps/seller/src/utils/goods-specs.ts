@@ -32,7 +32,7 @@ export function formatGoodsSpecs(specs: unknown): string {
         key !== "images" &&
         item != null &&
         ["string", "number", "boolean"].includes(typeof item) &&
-        String(item).trim() !== ""
+        String(item).trim() !== "",
     )
     .map(([key, item]) => `${key}：${String(item).trim()}`)
     .join("，");

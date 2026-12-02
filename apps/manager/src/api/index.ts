@@ -10,10 +10,10 @@ import {
   postRequestWithNoTokenData,
   postRequestWithNoForm,
   managerUrl,
-  managerApiUrl
+  managerApiUrl,
 } from "@/libs/axios";
-import type { ApiParams, Id } from '@/types/api';
-import type { PageRows, VoRow } from '@/types/vo/common';
+import type { ApiParams, Id } from "@/types/api";
+import type { PageRows, VoRow } from "@/types/vo/common";
 
 // 文件上传接口
 export const uploadFile = managerApiUrl + "/manager/common/upload/file";
@@ -22,9 +22,8 @@ export const ws = managerUrl + "/ws";
 
 //获取所有city
 export const getAllCity = (params?: Record<string, unknown>) => {
-  return getRequest(managerApiUrl + '/manager/common/region/allCity', params)
-}
-
+  return getRequest(managerApiUrl + "/manager/common/region/allCity", params);
+};
 
 // 获取首页查询数据
 export const homeStatistics = (params?: Record<string, unknown>) => {
@@ -39,7 +38,6 @@ export const hotGoods = (params?: Record<string, unknown>) => {
 export const hotShops = (params?: Record<string, unknown>) => {
   return getRequest<VoRow[]>("/statistics/index/storeStatistics", params);
 };
-
 
 // 通知提示信息
 export const getNoticePage = (params?: Record<string, unknown>) => {
@@ -135,7 +133,12 @@ function buildUserRegisterFormBody(params: ApiParams = {}) {
   appendField("email", params.email);
   appendField("avatar", params.avatar);
   appendField("description", params.description);
-  if (params.departmentId !== undefined && params.departmentId !== null && params.departmentId !== "" && params.departmentId !== 0) {
+  if (
+    params.departmentId !== undefined &&
+    params.departmentId !== null &&
+    params.departmentId !== "" &&
+    params.departmentId !== 0
+  ) {
     appendField("departmentId", params.departmentId);
   }
   if (params.isSuper !== undefined && params.isSuper !== null) {
@@ -256,7 +259,6 @@ export const deleteRole = (ids: string | number, params?: Record<string, unknown
 
 /****************************** 角色结束 */
 
-
 /****************************** 权限 */
 // 获取全部权限数据
 export const getAllPermissionList = (params?: Record<string, unknown>) => {
@@ -287,7 +289,6 @@ export const searchPermission = (params?: Record<string, unknown>) => {
 };
 
 /****************************** 权限结束 */
-
 
 /****************************** 店铺权限 */
 // 获取全部权限数据
@@ -320,7 +321,6 @@ export const searchStorePermission = (params?: Record<string, unknown>) => {
 
 /****************************** 权限结束 */
 
-
 // 分页获取日志数据
 export const getLogListData = (params?: Record<string, unknown>) => {
   return getRequest("/setting/log/getAllByPage", params);
@@ -333,7 +333,6 @@ export const deleteLog = (ids: string | number, params?: Record<string, unknown>
 export const deleteAllLog = (params?: Record<string, unknown>) => {
   return deleteRequest<null>("/setting/log", params);
 };
-
 
 // 分页获取消息数据
 export const getMessageData = (params?: Record<string, unknown>) => {
@@ -515,7 +514,7 @@ export const setHotWords = (params?: Record<string, unknown>) => {
 
 // 删除热搜词
 export const deleteHotWords = (params?: Record<string, unknown>) => {
-  return deleteRequest<null>(`/hotwords/hotwords`,params);
+  return deleteRequest<null>(`/hotwords/hotwords`, params);
 };
 
 // 获取热搜词
@@ -525,32 +524,30 @@ export const getHotWords = () => {
 
 // 获取热词统计
 export const getHotWordsStatistics = (params?: Record<string, unknown>) => {
-  return getRequest(`/hotwords/hotwords/statistics`,params);
+  return getRequest(`/hotwords/hotwords/statistics`, params);
 };
 
 // 获取历史热词
 export const getHotWordsHistory = (params?: Record<string, unknown>) => {
-  return getRequest(`/hotwords/hotwords/history`,params);
+  return getRequest(`/hotwords/hotwords/history`, params);
 };
 
 // 获取文件目录列表
 export const getFileDirectory = () => {
-  return getRequest(managerApiUrl+`/manager/common/fileDirectory`);
+  return getRequest(managerApiUrl + `/manager/common/fileDirectory`);
 };
 
 // 添加文件目录
 export const addFileDirectory = (params?: Record<string, unknown>) => {
-  return postRequestWithNoForm(managerApiUrl+`/manager/common/fileDirectory`,params);
+  return postRequestWithNoForm(managerApiUrl + `/manager/common/fileDirectory`, params);
 };
-
 
 // 修改文件目录
 export const updateFileDirectory = (params?: Record<string, unknown>) => {
-  return putRequestWithNoForm(managerApiUrl+`/manager/common/fileDirectory`,params);
+  return putRequestWithNoForm(managerApiUrl + `/manager/common/fileDirectory`, params);
 };
-
 
 // 删除文件目录
 export const delFileDirectory = (id: string | number) => {
-  return deleteRequest<null>(managerApiUrl+`/manager/common/fileDirectory/${id}`);
+  return deleteRequest<null>(managerApiUrl + `/manager/common/fileDirectory/${id}`);
 };

@@ -39,8 +39,7 @@ export type ZoneRatio = {
 
 /** 鼠标事件或触摸事件：只需要能取到页面坐标 */
 export type PointerLike =
-  | { pageX: number; pageY: number }
-  | { touches?: ArrayLike<{ pageX: number; pageY: number }> };
+  { pageX: number; pageY: number } | { touches?: ArrayLike<{ pageX: number; pageY: number }> };
 
 /** 需要相对定位的容器元素 */
 export type OffsetContainer = {
@@ -49,14 +48,7 @@ export type OffsetContainer = {
 
 /** 八个拖拽方向的键名（供指令按 dataset.pointer 动态取方法） */
 export type DealDirectionKey =
-  | "dealTL"
-  | "dealTC"
-  | "dealTR"
-  | "dealCL"
-  | "dealCR"
-  | "dealBL"
-  | "dealBC"
-  | "dealBR";
+  "dealTL" | "dealTC" | "dealTR" | "dealCL" | "dealCR" | "dealBL" | "dealBC" | "dealBR";
 /** 工具对象结构 */
 export type HotzoneUtil = {
   /** 热区最小边长 */
@@ -65,7 +57,10 @@ export type HotzoneUtil = {
   DECIMAL_PLACES: number;
   getMultiple: (decimalPlaces?: number) => number;
   decimalPoint: (val?: number) => number;
-  getOffset: (elem?: { clientWidth?: number; clientHeight?: number }) => { width: number; height: number };
+  getOffset: (elem?: { clientWidth?: number; clientHeight?: number }) => {
+    width: number;
+    height: number;
+  };
   getPageX: (e: PointerLike) => number;
   getPageY: (e: PointerLike) => number;
   getDistanceX: (e: PointerLike, container: OffsetContainer) => number;
@@ -77,7 +72,7 @@ export type HotzoneUtil = {
     styleInfo: ZoneStyle,
     container: ContainerSize,
     zones: ZoneRatio[],
-    currentIndex?: number
+    currentIndex?: number,
   ) => ZoneInfo;
   dealTL: (itemInfo: ZoneInfo, moveX: number, moveY: number, minLimit?: number) => ZoneStyle;
   dealTC: (itemInfo: ZoneInfo, moveX: number, moveY: number, minLimit?: number) => ZoneStyle;
@@ -119,14 +114,12 @@ _.getOffset = (elem: { clientWidth?: number; clientHeight?: number } = {}) => ({
 /**
  * 取页面横坐标（兼容触摸事件）
  */
-_.getPageX = (e: PointerLike) =>
-  'pageX' in e ? e.pageX : (e.touches?.[0]?.pageX ?? 0);
+_.getPageX = (e: PointerLike) => ("pageX" in e ? e.pageX : (e.touches?.[0]?.pageX ?? 0));
 
 /**
  * 取页面纵坐标（兼容触摸事件）
  */
-_.getPageY = (e: PointerLike) =>
-  'pageY' in e ? e.pageY : (e.touches?.[0]?.pageY ?? 0);
+_.getPageY = (e: PointerLike) => ("pageY" in e ? e.pageY : (e.touches?.[0]?.pageY ?? 0));
 
 /**
  * 取鼠标点击点相对容器的横坐标
@@ -146,12 +139,7 @@ _.handleEgdeCollisions = (rect1: ZoneInfo, rect2: ZoneInfo) => {
   const r1 = { left: rect1.left + rect1.width, top: rect1.top + rect1.height };
   const l2 = { left: rect2.left, top: rect2.top };
   const r2 = { left: rect2.left + rect2.width, top: rect2.top + rect2.height };
-  return !(
-    l1.left > r2.left ||
-    l2.left > r1.left ||
-    l1.top > r2.top ||
-    l2.top > r1.top
-  );
+  return !(l1.left > r2.left || l2.left > r1.left || l1.top > r2.top || l2.top > r1.top);
 };
 
 /**
@@ -162,7 +150,7 @@ _.dealEdgeValue = (
   styleInfo: ZoneStyle,
   container: ContainerSize,
   zones: ZoneRatio[],
-  currentIndex: number = zones.length - 1
+  currentIndex: number = zones.length - 1,
 ) => {
   const left = styleInfo.left;
   if (left !== undefined && left < 0) {

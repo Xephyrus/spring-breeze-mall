@@ -131,7 +131,10 @@ const MINIO_SETTING_KEYS = new Set([
 ]);
 
 /** 装修页楼层 JSON：画布上的楼层配置会被原样存进页面 JSON */
-const DECORATION_KEYS = new Set(["ad_drawer", "bk_color", "tpl_activity_list", "tpl_ad_list", "city_level"]);
+const DECORATION_KEYS = new Set(["ad_drawer", "bk_color", "bg_img", "tpl_activity_list", "tpl_ad_list", "city_level"]);
+
+/** prettier 会把 'bk_color': 1 的引号去掉，比较前先归一化 */
+const stripQuote = (s) => s.replace(/^['"]|['"]$/g, '');
 
 const CONTRACT_KEYS = [
   {
@@ -160,6 +163,10 @@ const CONTRACT_KEYS = [
   },
   {
     prefix: "apps/seller/src/views/shop/wap/",
+    keys: DECORATION_KEYS,
+  },
+  {
+    prefix: "apps/seller/src/constants/decorate-wap.ts",
     keys: DECORATION_KEYS,
   },
   {
@@ -194,7 +201,7 @@ function stripComments(source) {
 }
 
 function isContractKey(file, key) {
-  return CONTRACT_KEYS.some((rule) => file.startsWith(rule.prefix) && rule.keys.has(key));
+  return CONTRACT_KEYS.some((rule) => file.startsWith(rule.prefix) && rule.keys.has(stripQuote(key)));
 }
 
 function scan() {

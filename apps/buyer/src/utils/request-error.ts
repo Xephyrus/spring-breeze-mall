@@ -37,7 +37,10 @@ interface UnhandledRejectionLike {
  * 覆盖未返回 Promise 的事件回调及 Vue 异步钩子；只有已提示的请求异常免于重复报错。
  * 未登记异常沿用已有 Vue 错误处理，无处理器时重新抛出供开发环境定位。
  */
-export function setupRequestErrorHandling(app: App, target: UnhandledRejectionLike = window as unknown as UnhandledRejectionLike): void {
+export function setupRequestErrorHandling(
+  app: App,
+  target: UnhandledRejectionLike = window as unknown as UnhandledRejectionLike,
+): void {
   target.addEventListener("unhandledrejection", (event) => {
     if (isHandledRequestError(event.reason)) event.preventDefault();
   });

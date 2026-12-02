@@ -66,8 +66,7 @@ export function isECouponOrder(orderType?: string | null): boolean {
 }
 
 /** 详情页提示：卡密交付后不支持买家售后（FR-B-04） */
-export const E_COUPON_AFTER_SALE_HINT =
-  "卡密交付后不支持买家售后，请确认商品信息后再购买。";
+export const E_COUPON_AFTER_SALE_HINT = "卡密交付后不支持买家售后，请确认商品信息后再购买。";
 
 export function eCouponAfterSaleHint(): string {
   return E_COUPON_AFTER_SALE_HINT;
@@ -147,7 +146,7 @@ export function formatCardKeyFulfillStatus(status?: string): string {
 
 /** 传入的是「履约行」（带 status / message），不是原始订单行 */
 export function resolveCardKeyFulfillMessage(
-  line?: Pick<CardKeyFulfillLine, "status" | "message"> | null
+  line?: Pick<CardKeyFulfillLine, "status" | "message"> | null,
 ): string {
   if (line && line.message) return String(line.message);
   return formatCardKeyFulfillStatus(line?.status);
@@ -164,9 +163,7 @@ export function isCardKeyFulfillApplicable(item?: CardKeyItemLike | null): boole
 function normalizeCardKeyFulfillLine(source: CardKeyItemLike): CardKeyFulfillLine {
   const status =
     source.cardKeyFulfillStatus ||
-    (source.cardKeyDelivered
-      ? CARD_KEY_FULFILL_STATUS.DELIVERED
-      : CARD_KEY_FULFILL_STATUS.PENDING);
+    (source.cardKeyDelivered ? CARD_KEY_FULFILL_STATUS.DELIVERED : CARD_KEY_FULFILL_STATUS.PENDING);
   const cardKeys =
     status === CARD_KEY_FULFILL_STATUS.DELIVERED && source.cardKeyDelivered
       ? source.cardKeys || []
@@ -183,7 +180,7 @@ function normalizeCardKeyFulfillLine(source: CardKeyItemLike): CardKeyFulfillLin
 
 /** 汇总当前订单 orderItems 中的卡密履约行（不含满赠子单；赠品卡密在赠品子单详情单独查看） */
 export function collectCardKeyFulfillLines(
-  orderItems: CardKeyItemLike[] = []
+  orderItems: CardKeyItemLike[] = [],
 ): CardKeyFulfillLine[] {
   const lines: CardKeyFulfillLine[] = [];
   (orderItems || []).forEach((item) => {
@@ -202,13 +199,13 @@ export function orderHasCardKeySection({
   return (orderItems || []).some(
     (item) =>
       item.goodsType === E_COUPON_GOODS_TYPE ||
-      (Array.isArray(item.cardKeys) && item.cardKeys.length > 0)
+      (Array.isArray(item.cardKeys) && item.cardKeys.length > 0),
   );
 }
 
 export function flattenCardKeyFulfillLines(
   lines: CardKeyFulfillLine[] = [],
-  withGoodsName = false
+  withGoodsName = false,
 ): Array<Record<string, unknown>> {
   const rows: Array<Record<string, unknown>> = [];
   (lines || []).forEach((line) => {
@@ -228,7 +225,7 @@ export function orderHasCardKeyContent(orderItems?: CardKeyItemLike[]): boolean 
 /** 扁平化当前订单 orderItems 卡密 */
 export function flattenOrderCardKeys(
   orderItems?: CardKeyItemLike[],
-  withGoodsName = false
+  withGoodsName = false,
 ): Array<Record<string, unknown>> {
   const lines = collectCardKeyFulfillLines(orderItems);
   if (lines.some((line) => line.status)) {
@@ -245,10 +242,7 @@ export function flattenOrderCardKeys(
 }
 
 /** createTrade 后是否无需进入收银台（积分单 / 0 元 / 服务端已标记） */
-export function shouldSkipPaymentPage(
-  tradeResult?: TradeResultLike | null,
-  way?: string
-): boolean {
+export function shouldSkipPaymentPage(tradeResult?: TradeResultLike | null, way?: string): boolean {
   if (!tradeResult) return false;
   if (way === E_COUPON_CART_POINTS) return true;
   if (tradeResult.needPay === false || tradeResult.paid === true) return true;

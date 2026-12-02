@@ -1,9 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  getFulfillmentModeLabel,
-  isNoDeliveryOrder,
-  isNoDeliveryPackage,
-} from "./order-fulfill";
+import { getFulfillmentModeLabel, isNoDeliveryOrder, isNoDeliveryPackage } from "./order-fulfill";
 
 /**
  * 买家端履约展示：无需配送判断与发货方式文案。
@@ -23,13 +19,10 @@ describe("isNoDeliveryOrder", () => {
     expect(isNoDeliveryOrder(null)).toBe(false);
     expect(isNoDeliveryOrder([])).toBe(false);
     expect(
-      isNoDeliveryOrder([
-        { fulfillmentMode: "NO_DELIVERY" },
-        { logisticsRequired: false },
-      ])
+      isNoDeliveryOrder([{ fulfillmentMode: "NO_DELIVERY" }, { logisticsRequired: false }]),
     ).toBe(true);
     expect(
-      isNoDeliveryOrder([{ fulfillmentMode: "NO_DELIVERY" }, { fulfillmentMode: "WHOLE" }])
+      isNoDeliveryOrder([{ fulfillmentMode: "NO_DELIVERY" }, { fulfillmentMode: "WHOLE" }]),
     ).toBe(false);
   });
 });

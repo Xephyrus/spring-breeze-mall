@@ -1,6 +1,10 @@
 import { ElMessage } from "element-plus";
 //表单中必填
-export function validateRequired(_rule: unknown, value: unknown, callback: (error?: Error) => void) {
+export function validateRequired(
+  _rule: unknown,
+  value: unknown,
+  callback: (error?: Error) => void,
+) {
   if (value !== undefined && value !== null && value !== "") {
     callback();
   } else {

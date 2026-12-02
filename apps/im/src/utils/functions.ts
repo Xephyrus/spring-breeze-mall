@@ -135,10 +135,7 @@ export function download(crId: string | number): void {
  * @param time  Date / 字符串 / 数字时间戳
  * @param cFormat 形如 `{y}-{m}-{d} {h}:{i}:{s}` 的模板
  */
-export function parseTime(
-  time?: Date | string | number | null,
-  cFormat?: string
-): string | null {
+export function parseTime(time?: Date | string | number | null, cFormat?: string): string | null {
   if (time === undefined) {
     return null;
   }
@@ -208,7 +205,7 @@ export function param2Obj(url: string): Record<string, string> {
         .replace(/&/g, '","')
         .replace(/=/g, '":"')
         .replace(/\+/g, " ") +
-      '"}'
+      '"}',
   ) as Record<string, string>;
 }
 
@@ -220,7 +217,7 @@ export function param(json?: Record<string, unknown> | null): string {
       if (json[key] === undefined) return "";
 
       return encodeURIComponent(key) + "=" + encodeURIComponent(String(json[key]));
-    })
+    }),
   ).join("&");
 }
 
@@ -424,7 +421,7 @@ export function textReplaceLink(text: string, color = "#409eff"): string {
   const exp = /(\b(https?|ftp|file):\/\/[-A-Z0-9+&@#/%?=~_|!:,.;]*[-A-Z0-9+&@#/%=~_|])/gi;
   return text.replace(
     exp,
-    `<a href='$1' target="_blank" style="color:${color};text-decoration: revert;">$1</a >`
+    `<a href='$1' target="_blank" style="color:${color};text-decoration: revert;">$1</a >`,
   );
 }
 
@@ -432,7 +429,7 @@ export function textReplaceLink(text: string, color = "#409eff"): string {
 export function debounce<A extends unknown[]>(
   func: (...args: A) => void,
   wait: number,
-  immediate?: boolean
+  immediate?: boolean,
 ): (...args: A) => void {
   let timeout: ReturnType<typeof setTimeout> | null = null;
 

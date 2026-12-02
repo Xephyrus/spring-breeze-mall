@@ -83,8 +83,10 @@ service.interceptors.request.use(
       try {
         const jwtData = JSON.parse(
           decodeURIComponent(
-            escape(window.atob(String(accessToken).split(".")[1].replace(/-/g, "+").replace(/_/g, "/")))
-          )
+            escape(
+              window.atob(String(accessToken).split(".")[1].replace(/-/g, "+").replace(/_/g, "/")),
+            ),
+          ),
         ) as { exp: number };
         const expired = jwtData.exp < Math.round(Number(new Date()) / 1000);
         if (expired) {
@@ -108,13 +110,13 @@ service.interceptors.request.use(
 
     return config;
   },
-  (error) => Promise.reject(error)
+  (error) => Promise.reject(error),
 );
 
 /** 保留请求配置、状态与错误码，供页面判断业务失败并定位原因。 */
 function buildRejectError(
   error: AxiosError<BuyerResponse>,
-  errorData: { message?: string } = {}
+  errorData: { message?: string } = {},
 ): Error {
   const message =
     errorData.message ||
@@ -193,13 +195,13 @@ const onRejected = async (error: AxiosError<BuyerResponse>): Promise<unknown> =>
       error.response?.data?.code === 20004)
   ) {
     return service(
-      await refresh((error.config || errorResponse.config) as AxiosRequestConfigWithFlags)
+      await refresh((error.config || errorResponse.config) as AxiosRequestConfigWithFlags),
     );
   }
   if (!axios.isAxiosError(error) || axios.isCancel(error)) return Promise.reject(error);
   const rejected = buildRejectError(
     error,
-    errorResponse.status === 404 ? { ...errorData, message: "请求的资源不存在" } : errorData
+    errorResponse.status === 404 ? { ...errorData, message: "请求的资源不存在" } : errorData,
   );
   if (!error.config?.skipMessage && axios.isAxiosError(error) && !axios.isCancel(error)) {
     Message.error(rejected.message);
@@ -210,7 +212,7 @@ const onRejected = async (error: AxiosError<BuyerResponse>): Promise<unknown> =>
 
 service.interceptors.response.use(
   onFulfilled as unknown as (response: AxiosResponse) => AxiosResponse,
-  onRejected
+  onRejected,
 );
 
 interface LoadingTarget {
@@ -241,7 +243,7 @@ export type RequestMethod = (typeof Method)[keyof typeof Method];
 type AxiosRequestConfigWithFlags = import("axios").InternalAxiosRequestConfig;
 
 export default function request<T = BuyerResponse>(
-  options: import("axios").AxiosRequestConfig
+  options: import("axios").AxiosRequestConfig,
 ): Promise<T> {
   return service(options) as unknown as Promise<T>;
 }

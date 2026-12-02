@@ -53,7 +53,6 @@ export type MemberGroupInfo = {
   [key: string]: unknown;
 };
 
-
 /** 积分统计 */
 export type MemberPointsStatistics = {
   totalPoint?: number;
@@ -73,7 +72,6 @@ export type MemberAddressRow = {
   isDefault?: number;
   [key: string]: unknown;
 };
-
 
 /** 会员商品评价详情 */
 export type MemberEvaluation = {

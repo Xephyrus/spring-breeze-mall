@@ -26,8 +26,7 @@ export function formatDate(date: Date, fmt: string): string {
 
   for (const k in o) {
     if (new RegExp("(" + k + ")").test(fmt)) {
-      const value =
-        RegExp.$1.length === 1 ? o[k] : ("00" + o[k]).substr(("" + o[k]).length);
+      const value = RegExp.$1.length === 1 ? o[k] : ("00" + o[k]).substr(("" + o[k]).length);
       fmt = fmt.replace(RegExp.$1, String(value));
     }
   }
@@ -44,10 +43,7 @@ export function formatDate(date: Date, fmt: string): string {
  * @param timestamp 时间戳（毫秒），形如 1550789954260
  * @param mustIncludeTime true 表示输出一定包含「时间:分钟」
  */
-export function formatDateShort(
-  timestamp: number | string,
-  mustIncludeTime?: boolean
-): string {
+export function formatDateShort(timestamp: number | string, mustIncludeTime?: boolean): string {
   const currentDate = new Date();
   const srcTimestamp = parseInt(String(timestamp));
   const srcDate = new Date(srcTimestamp);
@@ -90,10 +86,7 @@ export function formatDateShort(
       beforeYesterdayDate.setDate(beforeYesterdayDate.getDate() - 2);
 
       // 用目标日期的「月/日」跟「昨天」比较最准确（用时间戳差值判断会误判跨天场景）
-      if (
-        srcMonth === yesterdayDate.getMonth() + 1 &&
-        srcDateD === yesterdayDate.getDate()
-      ) {
+      if (srcMonth === yesterdayDate.getMonth() + 1 && srcDateD === yesterdayDate.getDate()) {
         ret = "昨天" + timeExtraStr;
       } else if (
         srcMonth === beforeYesterdayDate.getMonth() + 1 &&
@@ -106,15 +99,7 @@ export function formatDateShort(
 
         // 7*24 小时以内显示星期几
         if (deltaHour <= 7 * 24) {
-          const weekday = [
-            "星期日",
-            "星期一",
-            "星期二",
-            "星期三",
-            "星期四",
-            "星期五",
-            "星期六",
-          ];
+          const weekday = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
           ret = weekday[srcDate.getDay()] + timeExtraStr;
         } else {
           ret = formatDate(srcDate, "yyyy/M/d") + timeExtraStr;

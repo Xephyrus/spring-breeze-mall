@@ -72,7 +72,9 @@ describe("validateFulfillForm", () => {
   it("整单发货必须有物流公司与运单号", () => {
     expect(validateFulfillForm("WHOLE", {})).toBe("请选择物流公司");
     expect(validateFulfillForm("WHOLE", { logisticsId: 1 })).toBe("请填写运单号");
-    expect(validateFulfillForm("WHOLE", { logisticsId: 1, logisticsNo: "   " })).toBe("请填写运单号");
+    expect(validateFulfillForm("WHOLE", { logisticsId: 1, logisticsNo: "   " })).toBe(
+      "请填写运单号",
+    );
     expect(validateFulfillForm("WHOLE", { logisticsId: 1, logisticsNo: "SF1" })).toBeNull();
   });
 
@@ -80,15 +82,17 @@ describe("validateFulfillForm", () => {
     const base = { logisticsId: 1, logisticsNo: "SF1" };
     expect(validateFulfillForm("SPLIT", base)).toBe("请至少选择一个商品");
     expect(validateFulfillForm("SPLIT", { ...base, items: [{ deliveryNum: 0 }] })).toBe(
-      "发货数量必须大于0"
+      "发货数量必须大于0",
     );
     expect(validateFulfillForm("SPLIT", { ...base, items: [{ deliveryNum: 2 }] })).toBeNull();
   });
 
   it("无需配送不能填物流信息，备注有长度上限", () => {
-    expect(validateFulfillForm("NO_DELIVERY", { logisticsNo: "SF1" })).toBe("无需配送不能填写物流信息");
+    expect(validateFulfillForm("NO_DELIVERY", { logisticsNo: "SF1" })).toBe(
+      "无需配送不能填写物流信息",
+    );
     expect(validateFulfillForm("NO_DELIVERY", { deliveryRemark: "a".repeat(501) })).toBe(
-      "备注不能超过500字"
+      "备注不能超过500字",
     );
     expect(validateFulfillForm("NO_DELIVERY", { deliveryRemark: "正常备注" })).toBeNull();
   });
@@ -123,9 +127,7 @@ describe("发货方式文案与默认值", () => {
 
 describe("buildFulfillItems / buildFulfillPayload", () => {
   it("只保留数量大于 0 的勾选项", () => {
-    expect(
-      buildFulfillItems(["a", "b", "c"], { a: 2, b: 0, c: "3" })
-    ).toEqual([
+    expect(buildFulfillItems(["a", "b", "c"], { a: 2, b: 0, c: "3" })).toEqual([
       { orderItemId: "a", deliveryNum: 2 },
       { orderItemId: "c", deliveryNum: 3 },
     ]);
@@ -138,7 +140,7 @@ describe("buildFulfillItems / buildFulfillPayload", () => {
         logisticsId: 9,
         logisticsNo: "SF1",
         deliveryRemark: "忽略",
-      })
+      }),
     ).toEqual({
       fulfillmentMode: "WHOLE",
       logisticsId: 9,
@@ -150,7 +152,7 @@ describe("buildFulfillItems / buildFulfillPayload", () => {
         fulfillmentMode: "NO_DELIVERY",
         deliveryRemark: "  自提  ",
         logisticsId: 1,
-      })
+      }),
     ).toEqual({
       fulfillmentMode: "NO_DELIVERY",
       deliveryRemark: "自提",
@@ -163,7 +165,7 @@ describe("buildFulfillItems / buildFulfillPayload", () => {
         logisticsNo: "YT1",
         selectedOrderItemIds: ["x"],
         deliveryNumMap: { x: 1 },
-      })
+      }),
     ).toEqual({
       fulfillmentMode: "SPLIT",
       logisticsId: 1,
@@ -179,14 +181,14 @@ describe("发货弹窗 UI 分支", () => {
       canShowFulfillModeSelector("PARTS_DELIVERED", {
         fulfillWhole: true,
         fulfillSplit: true,
-      })
+      }),
     ).toBe(false);
     expect(canShowFulfillModeSelector("UNDELIVERED", { fulfillWhole: true })).toBe(false);
     expect(
       canShowFulfillModeSelector("UNDELIVERED", {
         fulfillWhole: true,
         fulfillNoDelivery: true,
-      })
+      }),
     ).toBe(true);
   });
 
@@ -220,8 +222,8 @@ describe("发货弹窗 UI 分支", () => {
       filterDeliverableOrderItems(
         rows,
         (r) => r.id,
-        (r) => r.remain
-      )
+        (r) => r.remain,
+      ),
     ).toEqual([{ id: "a", remain: 1 }]);
   });
 });

@@ -1,17 +1,13 @@
-import index from './index.vue' //首页
+import index from "./index.vue"; //首页
 
-import advertising from './advertising.vue' //全屏活动
-import alertAdvertising from './alert-advertising.vue' //弹窗活动
-
-
+import advertising from "./advertising.vue"; //全屏活动
+import alertAdvertising from "./alert-advertising.vue"; //弹窗活动
 
 const templates = {
-	index,
+  index,
 
-	advertising,
-	alertAdvertising
-}
+  advertising,
+  alertAdvertising,
+};
 
-
-
-export default  templates
+export default templates;

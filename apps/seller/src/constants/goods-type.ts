@@ -15,10 +15,7 @@ export const APPOINTMENT_GOODS_TYPE = "APPOINTMENT_GOODS";
 
 /** 已知商品类型（后端可能还有其它值，函数入参按 string 处理） */
 export type KnownGoodsType =
-  | typeof E_COUPON_GOODS_TYPE
-  | typeof APPOINTMENT_GOODS_TYPE
-  | "VIRTUAL_GOODS"
-  | "PHYSICAL_GOODS";
+  typeof E_COUPON_GOODS_TYPE | typeof APPOINTMENT_GOODS_TYPE | "VIRTUAL_GOODS" | "PHYSICAL_GOODS";
 
 const GOODS_TYPE_LABEL: Record<string, string> = {
   E_COUPON: "电子卡券",
@@ -134,9 +131,7 @@ export function isCardKeyFulfillApplicable(item?: CardKeyOrderItem | null): bool
 function normalizeCardKeyFulfillLine(source: CardKeyOrderItem): CardKeyFulfillLine {
   const status =
     source.cardKeyFulfillStatus ||
-    (source.cardKeyDelivered
-      ? CARD_KEY_FULFILL_STATUS.DELIVERED
-      : CARD_KEY_FULFILL_STATUS.PENDING);
+    (source.cardKeyDelivered ? CARD_KEY_FULFILL_STATUS.DELIVERED : CARD_KEY_FULFILL_STATUS.PENDING);
   const cardKeys =
     status === CARD_KEY_FULFILL_STATUS.DELIVERED && source.cardKeyDelivered
       ? source.cardKeys || []
@@ -166,10 +161,12 @@ export function collectCardKeyFulfillLines(
   return lines;
 }
 
-export function orderHasCardKeySection(params: {
-  orderItems?: CardKeyOrderItem[];
-  isECouponOrder?: boolean;
-} = {}): boolean {
+export function orderHasCardKeySection(
+  params: {
+    orderItems?: CardKeyOrderItem[];
+    isECouponOrder?: boolean;
+  } = {},
+): boolean {
   const { orderItems, isECouponOrder } = params;
   if (isECouponOrder) return true;
   if (collectCardKeyFulfillLines(orderItems).length > 0) return true;

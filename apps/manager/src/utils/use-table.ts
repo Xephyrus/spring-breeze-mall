@@ -24,10 +24,7 @@ type Fetcher = (params: TableForm) => Promise<unknown> | unknown;
 /**
  * 分页列表通用逻辑：loading / data / total / searchForm / 查询 / 重置 / 刷新。
  */
-export function useTable<T = LooseValue>(
-  fetcher: Fetcher,
-  options: UseTableOptions<T> = {}
-) {
+export function useTable<T = LooseValue>(fetcher: Fetcher, options: UseTableOptions<T> = {}) {
   const {
     form = {},
     pageSize = 10,

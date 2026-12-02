@@ -7,11 +7,7 @@ export type ValidateCallback = (error?: Error) => void;
  * Element Plus 表单校验函数签名。
  * rule 是规则本身，这里用不到，但签名要保留（EP 会按三参调用）。
  */
-export type RuleValidator = (
-  rule: unknown,
-  value: unknown,
-  callback: ValidateCallback
-) => void;
+export type RuleValidator = (rule: unknown, value: unknown, callback: ValidateCallback) => void;
 
 /** 把任意表单值转成字符串，避免 null/undefined 参与正则 */
 function toText(value: unknown): string {

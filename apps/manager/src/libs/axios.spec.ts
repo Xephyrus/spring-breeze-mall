@@ -85,12 +85,10 @@ vi.mock("axios", () => {
     const mockService = service as unknown as MockService;
     mockService.interceptors = {
       request: {
-        use: (ok: RequestHandler, err: RequestHandler) =>
-          ctx.requestHandlers.push({ ok, err }),
+        use: (ok: RequestHandler, err: RequestHandler) => ctx.requestHandlers.push({ ok, err }),
       },
       response: {
-        use: (ok: ResponseHandler, err: ResponseHandler) =>
-          ctx.responseHandlers.push({ ok, err }),
+        use: (ok: ResponseHandler, err: ResponseHandler) => ctx.responseHandlers.push({ ok, err }),
       },
     };
     mockService.defaults = {};
@@ -123,11 +121,18 @@ async function loadModule() {
   ctx.serviceCalls = [];
   ctx.services = [];
   ctx.refreshImpl = null;
-  ctx.defaultBody = { success: true, result: { accessToken: "new-token", refreshToken: "new-refresh" } };
+  ctx.defaultBody = {
+    success: true,
+    result: { accessToken: "new-token", refreshToken: "new-refresh" },
+  };
   await import("./axios");
   const { ElMessage } = await import("element-plus");
   const { getStore, setStore } = await import("@spring-breeze/shared");
-  return { ElMessage: ElMessage as unknown as { error: ReturnType<typeof vi.fn> }, getStore, setStore };
+  return {
+    ElMessage: ElMessage as unknown as { error: ReturnType<typeof vi.fn> },
+    getStore,
+    setStore,
+  };
 }
 
 function forbiddenError(config: Partial<RequestConfigLike> = {}) {
@@ -219,7 +224,9 @@ describe("403 刷新 token", () => {
     const config: RequestConfigLike = { method: "get", url: "/a", headers: {} };
     const result = await err({ response: { status: 403, data: { code: 20004 } }, config });
 
-    expect(ctx.serviceCalls.some((c) => String(c.url).includes("/passport/user/refresh/"))).toBe(true);
+    expect(ctx.serviceCalls.some((c) => String(c.url).includes("/passport/user/refresh/"))).toBe(
+      true,
+    );
     expect(getStore("accessToken")).toBe("new-token");
     expect(getStore("refreshToken")).toBe("new-refresh");
     // 重放的那次请求带上新 token
@@ -246,7 +253,9 @@ describe("403 刷新 token", () => {
     releaseRefresh({ success: true, result: { accessToken: "t", refreshToken: "r" } });
     await Promise.all([first, second]);
 
-    const refreshCalls = ctx.serviceCalls.filter((c) => String(c.url).includes("/passport/user/refresh/"));
+    const refreshCalls = ctx.serviceCalls.filter((c) =>
+      String(c.url).includes("/passport/user/refresh/"),
+    );
     expect(refreshCalls).toHaveLength(1);
   });
 
@@ -294,7 +303,9 @@ describe("网络层错误", () => {
     const { ElMessage } = await loadModule();
     const { err } = ctx.responseHandlers[0];
 
-    await expect(err({ response: { status: 404, data: {} }, config: { headers: {} } })).rejects.toBeTruthy();
+    await expect(
+      err({ response: { status: 404, data: {} }, config: { headers: {} } }),
+    ).rejects.toBeTruthy();
     expect(ElMessage.error).toHaveBeenCalledWith("请求的资源不存在");
   });
 });

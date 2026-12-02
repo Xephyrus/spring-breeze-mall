@@ -81,7 +81,7 @@ app.config.globalProperties.linkTo = function (goodsId: string | number, skuId?:
 
 app.config.globalProperties.wapLinkTo = function (
   goodsId: string | number,
-  skuId?: string | number
+  skuId?: string | number,
 ) {
   if (skuId) {
     return `${WAP_URL}/pages/product/goods?id=${skuId}&goodsId=${goodsId}`;

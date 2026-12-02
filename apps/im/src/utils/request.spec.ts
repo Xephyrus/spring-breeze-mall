@@ -117,7 +117,10 @@ function httpError(
 describe("im 请求拦截器", () => {
   beforeEach(() => {
     localStorage.clear();
-    vi.spyOn(window, "location", "get").mockReturnValue({ ...window.location, reload: vi.fn() } as never);
+    vi.spyOn(window, "location", "get").mockReturnValue({
+      ...window.location,
+      reload: vi.fn(),
+    } as never);
   });
 
   it("有 token 时注入 accessToken 头", async () => {
@@ -185,7 +188,9 @@ describe("im 响应拦截器", () => {
     const { err } = ctx.responseHandlers[0];
 
     await expect(err(httpError(400, { message: "参数不合法" }))).rejects.toBeTruthy();
-    expect(notification).toHaveBeenCalledWith(expect.objectContaining({ message: "参数不合法", type: "error" }));
+    expect(notification).toHaveBeenCalledWith(
+      expect.objectContaining({ message: "参数不合法", type: "error" }),
+    );
   });
 
   it("400 无 message 时给默认文案", async () => {

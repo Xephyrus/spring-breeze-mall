@@ -1,14 +1,8 @@
 // 统一请求路径前缀在libs/axios.js中修改
-import type { Coupon, PageResult } from '@spring-breeze/shared';
-import {
-  getRequest,
-  postRequest,
-  putRequest,
-  deleteRequest,
-  importRequest
-} from "@/libs/axios";
-import type { ApiParams, Id } from '@/types/api';
-import type { PageRows } from '@/types/vo/common';
+import type { Coupon, PageResult } from "@spring-breeze/shared";
+import { getRequest, postRequest, putRequest, deleteRequest, importRequest } from "@/libs/axios";
+import type { ApiParams, Id } from "@/types/api";
+import type { PageRows } from "@/types/vo/common";
 
 // 获取秒杀活动申请列表
 
@@ -26,7 +20,6 @@ export const addCouponActivity = (params: ApiParams) => {
   return postRequest<null>(`/promotion/couponActivity/addCouponActivity`, params);
 };
 
-
 // 获取店铺直播间列表
 export const getLiveList = (params: ApiParams) => {
   return getRequest("/broadcast/studio", params);
@@ -39,7 +32,10 @@ export const getLiveInfo = (studioId: Id) => {
 
 // 获取当前进行中的促销活动商品
 
-export const getPromotionGoods = (promotionId: string | number, params?: Record<string, unknown>) => {
+export const getPromotionGoods = (
+  promotionId: string | number,
+  params?: Record<string, unknown>,
+) => {
   return getRequest(`/promotion/${promotionId}/goods`, params);
 };
 
@@ -64,20 +60,23 @@ export const getGroupBuyGoodsList = (params: ApiParams) => {
 };
 
 // 关闭拼团活动
-export const updateGroupBuyStatus = (groupBuyId: string | number, params?: Record<string, unknown>) => {
+export const updateGroupBuyStatus = (
+  groupBuyId: string | number,
+  params?: Record<string, unknown>,
+) => {
   return putRequest<null>(`/promotion/group-buy/status/${groupBuyId}`, params);
 };
 
 // 修改砍价活动商品
 export const saveBargainActivityGoods = (params: ApiParams) => {
   return postRequest<null>("/promotion/bargain-goods", params, {
-    "Content-type": "application/json"
+    "Content-type": "application/json",
   });
 };
 // 修改砍价活动商品
 export const editBargainActivityGoods = (params: ApiParams) => {
   return putRequest<null>("/promotion/bargain-goods", params, {
-    "Content-type": "application/json"
+    "Content-type": "application/json",
   });
 };
 // 获取砍价活动商品
@@ -98,13 +97,13 @@ export const getBargainActivityGoodsById = (id: Id) => {
 // 保存平台优惠券
 export const savePlatformCoupon = (params: ApiParams) => {
   return postRequest<null>("/promotion/coupon", params, {
-    "Content-type": "application/json"
+    "Content-type": "application/json",
   });
 };
 // 修改平台优惠券
 export const editPlatformCoupon = (params: ApiParams) => {
   return putRequest<null>("/promotion/coupon", params, {
-    "Content-type": "application/json"
+    "Content-type": "application/json",
   });
 };
 
@@ -134,11 +133,10 @@ export const deleteMemberReceiveCoupon = (id: Id) => {
   return putRequest<null>(`/promotion/coupon/member/cancellation/${id}`);
 };
 
-
 // 保存平台优惠券
 export const saveActivityCoupon = (params: ApiParams) => {
   return postRequest<null>("/promotion/couponActivity", params, {
-    "Content-type": "application/json"
+    "Content-type": "application/json",
   });
 };
 // 获取活动优惠券列表
@@ -158,7 +156,6 @@ export const getCouponPackageQrCode = (id: string | number, params?: Record<stri
 export const closeActivity = (id: Id) => {
   return deleteRequest<null>(`/promotion/couponActivity/${id}`);
 };
-
 
 //  更新优惠券活动
 export const updateCouponActivity = (params: ApiParams) => {
@@ -197,7 +194,7 @@ export const saveSeckill = (params: ApiParams) => {
 // 修改秒杀活动
 export const updateSeckill = (params: ApiParams) => {
   return putRequest("/promotion/seckill", params, {
-    "Content-type": "application/json"
+    "Content-type": "application/json",
   });
 };
 
@@ -226,8 +223,8 @@ export const getFullDiscountById = (id: Id) => {
 
 // 开启、关闭满额活动
 export const updateFullDiscount = (id: Id, _promotionStatus: string) => {
-  return putRequest<null>(`/promotion/fullDiscount/status/${id}`)
-}
+  return putRequest<null>(`/promotion/fullDiscount/status/${id}`);
+};
 
 // 积分商品列表
 export const getPointsGoodsList = (params: ApiParams) => {
@@ -242,14 +239,14 @@ export const getPointsGoodsById = (id: Id) => {
 // 添加积分商品
 export const addPointsGoods = (params: ApiParams) => {
   return postRequest<null>(`/promotion/pointsGoods`, params, {
-    "Content-type": "application/json"
+    "Content-type": "application/json",
   });
 };
 
 // 修改积分商品
 export const updatePointsGoods = (params: ApiParams) => {
   return putRequest<null>(`/promotion/pointsGoods`, params, {
-    "Content-type": "application/json"
+    "Content-type": "application/json",
   });
 };
 // 修改积分商品状态
@@ -291,7 +288,6 @@ export const getCouponReceiveList = (params?: Record<string, unknown>) => {
   return getRequest<PageRows>("/promotion/coupon/received", params);
 };
 
-
 // 现金礼品卡活动分页
 export const getGiftCardCashActivityPage = (params?: Record<string, unknown>) => {
   return getRequest<PageRows>("/promotion/giftCardCash/activity", params);
@@ -310,26 +306,32 @@ export const getGiftCardCashActivity = (id: string | number) => {
 };
 
 // 更新礼品卡活动
-export const updateGiftCardCashActivity = (id: string | number, params?: Record<string, unknown>) => {
+export const updateGiftCardCashActivity = (
+  id: string | number,
+  params?: Record<string, unknown>,
+) => {
   return putRequest<null>(`/promotion/giftCardCash/activity/${id}`, params, {
     "Content-type": "application/json",
   });
 };
 
 // 活动下批量制卡
-export const giftCardCashBatchCreate = (activityId: string | number, params?: Record<string, unknown>) => {
-  return postRequest<null>(
-    `/promotion/giftCardCash/activity/${activityId}/batchCreate`,
-    params,
-    {
-      "Content-type": "application/json",
-    }
-  );
+export const giftCardCashBatchCreate = (
+  activityId: string | number,
+  params?: Record<string, unknown>,
+) => {
+  return postRequest<null>(`/promotion/giftCardCash/activity/${activityId}/batchCreate`, params, {
+    "Content-type": "application/json",
+  });
 };
 
 /** 导出指定制卡批次的全部卡号、卡密，不受页面筛选和分页限制。 */
 export const exportGiftCardCashCreateBatch = (createBatchId: Id) => {
-  return getRequest<Blob>(`/promotion/giftCardCash/createBatch/${encodeURIComponent(createBatchId)}/export`, {}, "blob");
+  return getRequest<Blob>(
+    `/promotion/giftCardCash/createBatch/${encodeURIComponent(createBatchId)}/export`,
+    {},
+    "blob",
+  );
 };
 
 // 下载批量发卡 Excel 模板
@@ -339,10 +341,7 @@ export const downloadGiftCardCashIssueTemplate = () => {
 
 // 按活动上传 Excel 批量发卡（multipart：file）
 export const giftCardCashIssueImportByActivity = (activityId: Id, formData: FormData) => {
-  return importRequest(
-    `/promotion/giftCardCash/activity/${activityId}/issueImport`,
-    formData
-  );
+  return importRequest(`/promotion/giftCardCash/activity/${activityId}/issueImport`, formData);
 };
 
 // 制卡批次分页

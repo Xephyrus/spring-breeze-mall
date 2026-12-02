@@ -17,21 +17,16 @@ export const initEditor = {
   language: "zh-Hans",
   menubar: "file edit  view format table", // 菜单:指定应该出现哪些菜单
   toolbar: toobar, // 分组工具栏控件
-  plugins:plugins, // 插件(比如: advlist | link | image | preview等)
+  plugins: plugins, // 插件(比如: advlist | link | image | preview等)
   // 插入日期/时间：下拉里的选项就是 insertdatetime_formats 的每一项
   // （不显式配置时默认是英文格式，且菜单可能为空）
-  insertdatetime_formats: [
-    "%Y-%m-%d %H:%M:%S",
-    "%Y-%m-%d",
-    "%H:%M:%S",
-    "%Y年%m月%d日",
-  ],
+  insertdatetime_formats: ["%Y-%m-%d %H:%M:%S", "%Y-%m-%d", "%H:%M:%S", "%Y年%m月%d日"],
   insertdatetime_timeformat: "%H:%M:%S",
   insertdatetime_dateformat: "%Y-%m-%d",
   object_resizing: false, // 是否禁用表格图片大小调整
   end_container_on_empty_block: true, // enter键 分块
   advlist_bullet_styles: "square", // 无序列表 有序列表
-  paste_data_images:false,
+  paste_data_images: false,
   browser_spellcheck: true, // 拼写检查
   branding: false,
   // 编辑器自身不再拖拽调整大小，尺寸交给外层容器控制

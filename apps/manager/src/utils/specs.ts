@@ -30,7 +30,7 @@ type SkuSpecItem = { specName?: string; specValue?: unknown };
 
 export function formatSkuSpecs(
   specs: string | SkuSpecItem[] | Record<string, unknown> | null | undefined,
-  simpleSpecs: string | null | undefined
+  simpleSpecs: string | null | undefined,
 ): string {
   if (typeof simpleSpecs === "string" && simpleSpecs.trim()) return simpleSpecs.trim();
   let parsed: unknown = specs;

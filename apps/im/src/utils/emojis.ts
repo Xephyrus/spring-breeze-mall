@@ -110,36 +110,87 @@ const emojis: Record<string, string> = {
 };
 
 /**
-* 符号表情
-*/
+ * 符号表情
+ */
 const symbol: string[] = [
-  "😠", "😩", "😲", "😞", "😵", "😰", "😒", "😍", "😤", "😜", "😝", "😋", "😘", "😚", "😷",
-  "😳", "😃", "😅", "😆", "😁", "😂", "😊", "☺", "😄", "😢",
-  "😭", "😨", "😣", "😡", "😌", "😖", "😔", "😱", "😪", "😏", "😓", "😥", "😫", "😉",
-  "✊", "✋", "✌", "👊", "👍", "☝", "👆", "👇", "👈", "👉",
-  "👋", "👏", "👌", "👎"
+  "😠",
+  "😩",
+  "😲",
+  "😞",
+  "😵",
+  "😰",
+  "😒",
+  "😍",
+  "😤",
+  "😜",
+  "😝",
+  "😋",
+  "😘",
+  "😚",
+  "😷",
+  "😳",
+  "😃",
+  "😅",
+  "😆",
+  "😁",
+  "😂",
+  "😊",
+  "☺",
+  "😄",
+  "😢",
+  "😭",
+  "😨",
+  "😣",
+  "😡",
+  "😌",
+  "😖",
+  "😔",
+  "😱",
+  "😪",
+  "😏",
+  "😓",
+  "😥",
+  "😫",
+  "😉",
+  "✊",
+  "✋",
+  "✌",
+  "👊",
+  "👍",
+  "☝",
+  "👆",
+  "👇",
+  "👈",
+  "👉",
+  "👋",
+  "👏",
+  "👌",
+  "👎",
 ];
 
 const emojisKeys = Object.keys(emojis);
 
 export const emojiList = {
   symbol,
-  emojis
-}
+  emojis,
+};
 
-const regEmoji = emojisKeys.map((value) => '|\\' + value).join('').replace('|', '')
+const regEmoji = emojisKeys
+  .map((value) => "|\\" + value)
+  .join("")
+  .replace("|", "");
 /**
-* 替换表情文字
-* 
-* @param {String} content 需要替换的字符串
-*/
-export function textReplaceEmoji (content?: string): string {
+ * 替换表情文字
+ *
+ * @param {String} content 需要替换的字符串
+ */
+export function textReplaceEmoji(content?: string): string {
   if (!content) {
-    return ""
+    return "";
   }
-  return content.replace(new RegExp(`(${regEmoji})`, 'gi'), (_$0, $1) => {
+  return content.replace(new RegExp(`(${regEmoji})`, "gi"), (_$0, $1) => {
     return emojis[$1];
   });
 }
 
-export const emojistwo = Object.keys(emojis)
+export const emojistwo = Object.keys(emojis);

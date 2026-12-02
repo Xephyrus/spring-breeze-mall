@@ -1,16 +1,14 @@
 import type { Query, BuyerResponse } from "@/types/api";
-import request, {
-  Method
-} from '@/plugins/request.js';
+import request, { Method } from "@/plugins/request.js";
 
 /**
  * 获取当天限时抢购信息
  */
 export function seckillByDay(params: Query = {}): Promise<BuyerResponse> {
   return request({
-    url: '/buyer/promotion/seckill',
+    url: "/buyer/promotion/seckill",
     method: Method.GET,
-    params
+    params,
   });
 }
 
@@ -20,7 +18,7 @@ export function seckillByDay(params: Query = {}): Promise<BuyerResponse> {
 export function seckillByTimeline(timeline: Query): Promise<BuyerResponse> {
   return request({
     url: `/buyer/promotion/seckill/${timeline}`,
-    method: Method.GET
+    method: Method.GET,
   });
 }
 
@@ -32,7 +30,7 @@ export function pointGoodsCategory(params: Query = {}): Promise<BuyerResponse> {
     url: `/buyer/promotion/pointsGoods/category`,
     method: Method.GET,
     needToken: true,
-    params
+    params,
   });
 }
 
@@ -44,7 +42,7 @@ export function pointGoods(params: Query = {}): Promise<BuyerResponse> {
     url: `/buyer/promotion/pointsGoods`,
     method: Method.GET,
     needToken: true,
-    params
+    params,
   });
 }
 /**
@@ -54,7 +52,7 @@ export function pointGoodsDetail(id: string | number): Promise<BuyerResponse> {
   return request({
     url: `/buyer/promotion/pointsGoods/${id}`,
     method: Method.GET,
-    needToken: true
+    needToken: true,
   });
 }
 
@@ -63,10 +61,10 @@ export function pointGoodsDetail(id: string | number): Promise<BuyerResponse> {
  */
 export function getGiftCardCashMemberCardPage(params: Query = {}): Promise<BuyerResponse> {
   return request({
-    url: '/buyer/promotion/giftCardCash/memberCard',
+    url: "/buyer/promotion/giftCardCash/memberCard",
     method: Method.GET,
     needToken: true,
-    params
+    params,
   });
 }
 
@@ -75,32 +73,34 @@ export function getGiftCardCashMemberCardPage(params: Query = {}): Promise<Buyer
  */
 export function bindGiftCardCashMemberCard(data: Query): Promise<BuyerResponse> {
   return request({
-    url: '/buyer/promotion/giftCardCash/memberCard/bind',
+    url: "/buyer/promotion/giftCardCash/memberCard/bind",
     method: Method.POST,
     needToken: true,
-    headers: { 'Content-Type': 'application/json' },
-    data
+    headers: { "Content-Type": "application/json" },
+    data,
   });
 }
 
 /**
  * 激活礼品卡
  */
-export function activateGiftCardCashMemberCard(memberCardId: string | number): Promise<BuyerResponse> {
+export function activateGiftCardCashMemberCard(
+  memberCardId: string | number,
+): Promise<BuyerResponse> {
   return request({
     url: `/buyer/promotion/giftCardCash/memberCard/${memberCardId}/activate`,
     method: Method.POST,
-    needToken: true
+    needToken: true,
   });
 }
 
 /**
  * 下单页可用礼品卡列表
  */
-export function getAvailableGiftCardCashMemberCards () {
+export function getAvailableGiftCardCashMemberCards() {
   return request({
-    url: '/buyer/promotion/giftCardCash/memberCard/available',
+    url: "/buyer/promotion/giftCardCash/memberCard/available",
     method: Method.GET,
-    needToken: true
+    needToken: true,
   });
 }

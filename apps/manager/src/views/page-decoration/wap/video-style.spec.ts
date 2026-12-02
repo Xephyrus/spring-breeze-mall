@@ -38,19 +38,19 @@ describe("getVideoGradient", () => {
   it("按方向生成渐变，未知方向回退水平", () => {
     const style = { bgColorStart: "#111", bgColorEnd: "#222" };
     expect(getVideoGradient({ ...style, bgGradientDir: "horizontal" })).toBe(
-      "linear-gradient(to right, #111, #222)"
+      "linear-gradient(to right, #111, #222)",
     );
     expect(getVideoGradient({ ...style, bgGradientDir: "vertical" })).toBe(
-      "linear-gradient(to bottom, #111, #222)"
+      "linear-gradient(to bottom, #111, #222)",
     );
     expect(getVideoGradient({ ...style, bgGradientDir: "skewLeft" })).toBe(
-      "linear-gradient(135deg, #111, #222)"
+      "linear-gradient(135deg, #111, #222)",
     );
     expect(getVideoGradient({ ...style, bgGradientDir: "skewRight" })).toBe(
-      "linear-gradient(45deg, #111, #222)"
+      "linear-gradient(45deg, #111, #222)",
     );
     expect(getVideoGradient({ ...style, bgGradientDir: "nope" })).toBe(
-      "linear-gradient(to right, #111, #222)"
+      "linear-gradient(to right, #111, #222)",
     );
   });
 });

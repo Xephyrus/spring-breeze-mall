@@ -12,7 +12,6 @@ export function getTopicData(id: string | number): Promise<BuyerResponse> {
   });
 }
 
-
 // 获取首页楼层装修数据
 export function indexData(params: Query = {}): Promise<BuyerResponse> {
   return request({
@@ -24,7 +23,7 @@ export function indexData(params: Query = {}): Promise<BuyerResponse> {
 }
 
 // 获取自动发券
-export function getAutoCoup(){
+export function getAutoCoup() {
   return request({
     url: "/buyer/promotion/coupon/activity",
     method: Method.GET,

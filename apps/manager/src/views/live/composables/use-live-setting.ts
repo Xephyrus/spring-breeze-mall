@@ -54,13 +54,10 @@ export function resolveImConfigFromDetail(detail: Record<string, unknown> | null
   }
 
   const sdkRaw = detail.sdkAppId ?? detail.imSdkAppId ?? detail.imSdkAppid;
-  const sdkAppId =
-    sdkRaw == null || sdkRaw === "" ? 0 : Number(sdkRaw);
+  const sdkAppId = sdkRaw == null || sdkRaw === "" ? 0 : Number(sdkRaw);
 
-  const secretKey =
-    detail.imSdkSecretKey ?? detail.sdkSecretKey ?? detail.secretKey ?? "";
-  const userSig =
-    detail.userSig ?? detail.imUserSig ?? detail.adminUserSig ?? "";
+  const secretKey = detail.imSdkSecretKey ?? detail.sdkSecretKey ?? detail.secretKey ?? "";
+  const userSig = detail.userSig ?? detail.imUserSig ?? detail.adminUserSig ?? "";
 
   return {
     sdkAppId: Number.isNaN(sdkAppId) ? 0 : sdkAppId,

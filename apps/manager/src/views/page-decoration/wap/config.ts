@@ -33,7 +33,7 @@ export const modelData = [
       tabActiveColor: "#E93323",
       tabList: [
         { title: "精选", dataType: "category", value: "" },
-        { title: "靓丽美妆", dataType: "category", value: "" }
+        { title: "靓丽美妆", dataType: "category", value: "" },
       ],
       swiperStyle: "card",
       indicatorStyle: "round",
@@ -47,24 +47,24 @@ export const modelData = [
           url: "",
           link: "",
           size: "750*332",
-          model: "link"
+          model: "link",
         },
         {
           img: "https://i.loli.net/2020/12/05/12kleCgrSLfKoQs.png",
           url: "",
           link: "",
           size: "750*332",
-          model: "link"
+          model: "link",
         },
         {
           img: "https://i.loli.net/2021/05/14/ZlzcCdnpejtN9gL.png",
           url: "",
           link: "",
           size: "750*332",
-          model: "link"
-        }
-      ]
-    }
+          model: "link",
+        },
+      ],
+    },
   },
 
   {
@@ -83,10 +83,10 @@ export const modelData = [
           url: "",
           link: "",
           size: "750*280",
-          model: "hotzone"
-        }
-      ]
-    }
+          model: "hotzone",
+        },
+      ],
+    },
   },
   {
     type: "carousel",
@@ -104,24 +104,24 @@ export const modelData = [
           url: "",
           link: "",
           size: "750*350",
-          model: "link"
+          model: "link",
         },
         {
           img: "https://i.loli.net/2020/12/05/12kleCgrSLfKoQs.png",
           url: "",
           link: "",
           size: "750*350",
-          model: "link"
+          model: "link",
         },
         {
           img: "https://i.loli.net/2021/05/14/ZlzcCdnpejtN9gL.png",
           url: "",
           link: "",
           size: "750*350",
-          model: "link"
-        }
-      ]
-    }
+          model: "link",
+        },
+      ],
+    },
   },
   {
     type: "leftOneRightTwo",
@@ -138,24 +138,24 @@ export const modelData = [
           url: "",
           link: "",
           size: "335*335",
-          model: "link"
+          model: "link",
         },
         {
           img: "https://i.loli.net/2021/05/14/kdB3AE9ay4c1SnN.png",
           url: "",
           link: "",
           size: "335*177",
-          model: "link"
+          model: "link",
         },
         {
           img: "https://i.loli.net/2021/05/14/FmDr9ksiXeEqYLU.png",
           url: "",
           link: "",
           size: "335*177",
-          model: "link"
-        }
-      ]
-    }
+          model: "link",
+        },
+      ],
+    },
   },
   {
     type: "title",
@@ -171,16 +171,16 @@ export const modelData = [
         {
           title: "标题",
           color: "#282828",
-          title1: '副标题',
+          title1: "副标题",
           color1: "#999999",
           bk_color: "#FFFFFF",
           textAlign: "left",
           link: "",
-          url: '',
-          model: "link"
-        }
-      ]
-    }
+          url: "",
+          model: "link",
+        },
+      ],
+    },
   },
   {
     type: "leftTwoRightOne",
@@ -196,24 +196,24 @@ export const modelData = [
           url: "",
           link: "",
           size: "335*177",
-          model: "link"
+          model: "link",
         },
         {
           img: "https://i.loli.net/2021/05/14/FmDr9ksiXeEqYLU.png",
           url: "",
           link: "",
           size: "335*177",
-          model: "link"
+          model: "link",
         },
         {
           img: "https://i.loli.net/2021/05/14/dtNvI5UxchXn8gz.png",
           url: "",
           link: "",
           size: "335*335",
-          model: "link"
-        }
-      ]
-    }
+          model: "link",
+        },
+      ],
+    },
   },
   {
     type: "flexThree",
@@ -229,24 +229,24 @@ export const modelData = [
           url: "",
           link: "",
           size: "226*226 (1:1)",
-          model: "link"
+          model: "link",
         },
         {
           img: "https://i.loli.net/2021/05/14/dtNvI5UxchXn8gz.png",
           url: "",
           link: "",
           size: "226*226 (1:1)",
-          model: "link"
+          model: "link",
         },
         {
           img: "https://i.loli.net/2021/05/14/dtNvI5UxchXn8gz.png",
           url: "",
           link: "",
           size: "226*226 (1:1)",
-          model: "link"
-        }
-      ]
-    }
+          model: "link",
+        },
+      ],
+    },
   },
   {
     type: "flexTwo",
@@ -262,17 +262,17 @@ export const modelData = [
           url: "",
           link: "",
           size: "335*220",
-          model: "link"
+          model: "link",
         },
         {
           img: "https://i.loli.net/2021/05/14/dtNvI5UxchXn8gz.png",
           url: "",
           link: "",
           size: "335*220",
-          model: "link"
-        }
-      ]
-    }
+          model: "link",
+        },
+      ],
+    },
   },
   {
     type: "topOneBottomTwo",
@@ -288,24 +288,24 @@ export const modelData = [
           url: "",
           link: "",
           size: "710*170",
-          model: "link"
+          model: "link",
         },
         {
           img: "https://i.loli.net/2021/05/14/dtNvI5UxchXn8gz.png",
           url: "",
           link: "",
           size: "335*170",
-          model: "link"
+          model: "link",
         },
         {
           img: "https://i.loli.net/2021/05/14/dtNvI5UxchXn8gz.png",
           url: "",
           link: "",
           size: "335*170",
-          model: "link"
-        }
-      ]
-    }
+          model: "link",
+        },
+      ],
+    },
   },
   {
     type: "topTwoBottomOne",
@@ -321,24 +321,24 @@ export const modelData = [
           url: "",
           link: "",
           size: "335*170",
-          model: "link"
+          model: "link",
         },
         {
           img: "https://i.loli.net/2021/05/14/dtNvI5UxchXn8gz.png",
           url: "",
           link: "",
           size: "335*170",
-          model: "link"
+          model: "link",
         },
         {
           img: "https://i.loli.net/2021/05/14/dtNvI5UxchXn8gz.png",
           url: "",
           link: "",
           size: "710*170",
-          model: "link"
-        }
-      ]
-    }
+          model: "link",
+        },
+      ],
+    },
   },
   {
     type: "flexFive",
@@ -354,38 +354,38 @@ export const modelData = [
           url: "",
           link: "",
           size: "75*75（1:1）",
-          model: "link"
+          model: "link",
         },
         {
           img: "https://i.loli.net/2021/05/14/dtNvI5UxchXn8gz.png",
           url: "",
           link: "",
           size: "75*75（1:1）",
-          model: "link"
+          model: "link",
         },
         {
           img: "https://i.loli.net/2021/05/14/dtNvI5UxchXn8gz.png",
           url: "",
           link: "",
           size: "75*75（1:1）",
-          model: "link"
+          model: "link",
         },
         {
           img: "https://i.loli.net/2021/05/14/dtNvI5UxchXn8gz.png",
           url: "",
           link: "",
           size: "75*75（1:1）",
-          model: "link"
+          model: "link",
         },
         {
           img: "https://i.loli.net/2021/05/14/dtNvI5UxchXn8gz.png",
           url: "",
           link: "",
           size: "75*75（1:1）",
-          model: "link"
-        }
-      ]
-    }
+          model: "link",
+        },
+      ],
+    },
   },
   {
     type: "flexFour",
@@ -401,31 +401,31 @@ export const modelData = [
           url: "",
           link: "",
           size: "88*88（1:1）",
-          model: "link"
+          model: "link",
         },
         {
           img: "https://i.loli.net/2021/05/14/dtNvI5UxchXn8gz.png",
           url: "",
           link: "",
           size: "88*88（1:1）",
-          model: "link"
+          model: "link",
         },
         {
           img: "https://i.loli.net/2021/05/14/dtNvI5UxchXn8gz.png",
           url: "",
           link: "",
           size: "88*88（1:1）",
-          model: "link"
+          model: "link",
         },
         {
           img: "https://i.loli.net/2021/05/14/dtNvI5UxchXn8gz.png",
           url: "",
           link: "",
           size: "88*88（1:1）",
-          model: "link"
-        }
-      ]
-    }
+          model: "link",
+        },
+      ],
+    },
   },
   {
     type: "textPicture",
@@ -444,7 +444,7 @@ export const modelData = [
           link: "",
           title: "文字",
           size: "88*88（1:1）",
-          model: "link"
+          model: "link",
         },
         {
           img: "https://i.loli.net/2021/05/14/dtNvI5UxchXn8gz.png",
@@ -452,7 +452,7 @@ export const modelData = [
           link: "",
           title: "文字",
           size: "88*88（1:1）",
-          model: "link"
+          model: "link",
         },
         {
           img: "https://i.loli.net/2021/05/14/dtNvI5UxchXn8gz.png",
@@ -460,7 +460,7 @@ export const modelData = [
           link: "",
           title: "文字",
           size: "88*88（1:1）",
-          model: "link"
+          model: "link",
         },
         {
           img: "https://i.loli.net/2021/05/14/dtNvI5UxchXn8gz.png",
@@ -468,10 +468,10 @@ export const modelData = [
           link: "",
           title: "文字",
           size: "88*88（1:1）",
-          model: "link"
-        }
-      ]
-    }
+          model: "link",
+        },
+      ],
+    },
   },
 
   {
@@ -490,10 +490,10 @@ export const modelData = [
           url: "",
           link: "",
           size: "375*375",
-          model: "link"
-        }
-      ]
-    }
+          model: "link",
+        },
+      ],
+    },
   },
   {
     type: "menu",
@@ -510,7 +510,7 @@ export const modelData = [
           link: "",
           title: "标题",
           size: "88*88 (1:1)",
-          model: "link"
+          model: "link",
         },
         {
           img: "https://i.loli.net/2020/12/05/JXR5K3sbIeENjqH.png",
@@ -518,7 +518,7 @@ export const modelData = [
           link: "",
           title: "标题",
           size: "88*88 (1:1)",
-          model: "link"
+          model: "link",
         },
         {
           img: "https://i.loli.net/2020/12/05/KlZfnCFIdEV231Y.png",
@@ -526,7 +526,7 @@ export const modelData = [
           link: "",
           title: "标题",
           size: "88*88 (1:1)",
-          model: "link"
+          model: "link",
         },
         {
           img: "https://i.loli.net/2020/12/05/GfmMyN2wrUVIlci.png",
@@ -534,10 +534,10 @@ export const modelData = [
           link: "",
           title: "标题",
           size: "88*88 (1:1)",
-          model: "link"
-        }
-      ]
-    }
+          model: "link",
+        },
+      ],
+    },
   },
   {
     type: "search",
@@ -551,10 +551,10 @@ export const modelData = [
     options: {
       list: [
         {
-          title: "搜索"
-        }
-      ]
-    }
+          title: "搜索",
+        },
+      ],
+    },
   },
   {
     type: "notice",
@@ -572,10 +572,10 @@ export const modelData = [
           color: "#666",
           bk_color: "#FFF",
           direction: "horizontal",
-          img: 'http://files.sxcfx.cn/upload/20220318/71e5d27aca82aeedf647052e1e4ceaaa.png'
-        }
-      ]
-    }
+          img: "http://files.sxcfx.cn/upload/20220318/71e5d27aca82aeedf647052e1e4ceaaa.png",
+        },
+      ],
+    },
   },
   {
     notAdd: true,
@@ -607,7 +607,7 @@ export const modelData = [
               originalPrice: 9999,
               thumbnail: "/demo/apple-phone.png",
               groupNum: 2,
-              joined: 3
+              joined: 3,
             },
             {
               goodsName: "Xiaomi 15 5G智能手机 12GB+256GB 白色",
@@ -615,7 +615,7 @@ export const modelData = [
               originalPrice: 4299,
               thumbnail: "/demo/xiaomi-phone.png",
               groupNum: 2,
-              joined: 8
+              joined: 8,
             },
             {
               goodsName: "vivo X200 5G智能手机 12GB+256GB 宝石蓝",
@@ -623,7 +623,7 @@ export const modelData = [
               originalPrice: 4599,
               thumbnail: "/demo/vivo-phone.png",
               groupNum: 2,
-              joined: 5
+              joined: 5,
             },
             {
               goodsName: "iPhone 16 5G智能手机 128GB 群青色",
@@ -631,7 +631,7 @@ export const modelData = [
               originalPrice: 6499,
               thumbnail: "/demo/apple-phone.png",
               groupNum: 2,
-              joined: 12
+              joined: 12,
             },
             {
               goodsName: "Redmi K80 5G智能手机 12GB+256GB 玄夜黑",
@@ -639,7 +639,7 @@ export const modelData = [
               originalPrice: 2799,
               thumbnail: "/demo/xiaomi-phone.png",
               groupNum: 2,
-              joined: 21
+              joined: 21,
             },
             {
               goodsName: "vivo S20 5G智能手机 8GB+256GB 凤羽金",
@@ -647,12 +647,12 @@ export const modelData = [
               originalPrice: 2599,
               thumbnail: "/demo/vivo-phone.png",
               groupNum: 2,
-              joined: 16
-            }
-          ]
-        }
-      ]
-    }
+              joined: 16,
+            },
+          ],
+        },
+      ],
+    },
   },
   {
     notAdd: true,
@@ -682,25 +682,25 @@ export const modelData = [
               title: "直播标题直播标题直播标题直播标题",
               anchorName: "樱桃小丸子",
               status: "LIVE",
-              cover: "/demo/apple-phone.png"
+              cover: "/demo/apple-phone.png",
             },
             {
               title: "直播标题直播标题直播标题直播标题",
               anchorName: "樱桃小丸子",
               status: "REPLAY",
-              cover: "/demo/xiaomi-phone.png"
+              cover: "/demo/xiaomi-phone.png",
             },
             {
               title: "直播标题直播标题直播标题直播标题",
               anchorName: "樱桃小丸子",
               status: "PREVIEW",
               startTime: "7/29 10:00",
-              cover: "/demo/vivo-phone.png"
-            }
-          ]
-        }
-      ]
-    }
+              cover: "/demo/vivo-phone.png",
+            },
+          ],
+        },
+      ],
+    },
   },
   {
     notAdd: true,
@@ -729,27 +729,27 @@ export const modelData = [
             {
               goodsName: "一家很有品的店",
               price: 234,
-              thumbnail: "/demo/apple-phone.png"
+              thumbnail: "/demo/apple-phone.png",
             },
             {
               goodsName: "一家很有品的店",
               price: 177,
-              thumbnail: "/demo/xiaomi-phone.png"
+              thumbnail: "/demo/xiaomi-phone.png",
             },
             {
               goodsName: "一家很有品的店",
               price: 177,
-              thumbnail: "/demo/vivo-phone.png"
+              thumbnail: "/demo/vivo-phone.png",
             },
             {
               goodsName: "一家很有品的店",
               price: 234,
-              thumbnail: "/demo/apple-phone.png"
-            }
-          ]
-        }
-      ]
-    }
+              thumbnail: "/demo/apple-phone.png",
+            },
+          ],
+        },
+      ],
+    },
   },
   {
     notAdd: true,
@@ -779,30 +779,30 @@ export const modelData = [
               goodsName: "一家很有品的店",
               price: 234,
               purchasePrice: 99,
-              thumbnail: "/demo/apple-phone.png"
+              thumbnail: "/demo/apple-phone.png",
             },
             {
               goodsName: "一家很有品的店",
               price: 177,
               purchasePrice: 77,
-              thumbnail: "/demo/xiaomi-phone.png"
+              thumbnail: "/demo/xiaomi-phone.png",
             },
             {
               goodsName: "一家很有品的店",
               price: 177,
               purchasePrice: 77,
-              thumbnail: "/demo/vivo-phone.png"
+              thumbnail: "/demo/vivo-phone.png",
             },
             {
               goodsName: "一家很有品的店",
               price: 234,
               purchasePrice: 99,
-              thumbnail: "/demo/apple-phone.png"
-            }
-          ]
-        }
-      ]
-    }
+              thumbnail: "/demo/apple-phone.png",
+            },
+          ],
+        },
+      ],
+    },
   },
   {
     type: "video",
@@ -844,7 +844,7 @@ export const modelData = [
           },
         },
       ],
-    }
+    },
   },
   {
     type: "blank",
@@ -856,8 +856,8 @@ export const modelData = [
       bgColor: "#f5f5f5",
       height: 10,
       paddingX: 0,
-      pageGap: 0
-    }
+      pageGap: 0,
+    },
   },
   {
     type: "line",
@@ -871,8 +871,8 @@ export const modelData = [
       lineStyle: "dashed",
       lineHeight: 1,
       paddingX: 0,
-      pageGap: 0
-    }
+      pageGap: 0,
+    },
   },
   {
     type: "richText",
@@ -885,8 +885,8 @@ export const modelData = [
       bgColor: "#FFFFFF",
       paddingX: 12,
       pageGap: 0,
-      borderRadius: 0
-    }
+      borderRadius: 0,
+    },
   },
   {
     type: "integral",
@@ -905,30 +905,30 @@ export const modelData = [
               goodsName: "一家很有品的店",
               points: 200,
               originalPrice: 234,
-              thumbnail: "/demo/apple-phone.png"
+              thumbnail: "/demo/apple-phone.png",
             },
             {
               goodsName: "一家很有品的店",
               points: 150,
               originalPrice: 177,
-              thumbnail: "/demo/xiaomi-phone.png"
+              thumbnail: "/demo/xiaomi-phone.png",
             },
             {
               goodsName: "一家很有品的店",
               points: 150,
               originalPrice: 177,
-              thumbnail: "/demo/vivo-phone.png"
+              thumbnail: "/demo/vivo-phone.png",
             },
             {
               goodsName: "一家很有品的店",
               points: 200,
               originalPrice: 234,
-              thumbnail: "/demo/apple-phone.png"
-            }
-          ]
-        }
-      ]
-    }
+              thumbnail: "/demo/apple-phone.png",
+            },
+          ],
+        },
+      ],
+    },
   },
   {
     type: "coupon",
@@ -948,40 +948,40 @@ export const modelData = [
               couponType: "PRICE",
               price: 70,
               consumeThreshold: 500,
-              storeName: "platform"
+              storeName: "platform",
             },
             {
               id: 2,
               couponType: "PRICE",
               price: 50,
               consumeThreshold: 300,
-              storeName: "platform"
+              storeName: "platform",
             },
             {
               id: 3,
               couponType: "PRICE",
               price: 30,
               consumeThreshold: 200,
-              storeName: "platform"
+              storeName: "platform",
             },
             {
               id: 4,
               couponType: "PRICE",
               price: 20,
               consumeThreshold: 100,
-              storeName: "platform"
+              storeName: "platform",
             },
             {
               id: 5,
               couponType: "PRICE",
               price: 10,
               consumeThreshold: 0,
-              storeName: "platform"
-            }
-          ]
-        }
-      ]
-    }
+              storeName: "platform",
+            },
+          ],
+        },
+      ],
+    },
   },
   {
     type: "article",
@@ -994,8 +994,8 @@ export const modelData = [
       bgColor: "#FFFFFF",
       paddingX: 0,
       pageGap: 0,
-      borderRadius: 0
-    }
+      borderRadius: 0,
+    },
   },
   {
     type: "shop",
@@ -1008,8 +1008,8 @@ export const modelData = [
       bgColor: "#FFFFFF",
       paddingX: 0,
       pageGap: 0,
-      borderRadius: 0
-    }
+      borderRadius: 0,
+    },
   },
   {
     type: "goods",
@@ -1036,8 +1036,8 @@ export const modelData = [
           storeId: "",
           goodsList: [],
           count: 6,
-          sortType: "default"
-        }
+          sortType: "default",
+        },
       ],
       bgColor1: "#FFFFFF",
       bgColor2: "#FFFFFF",
@@ -1051,7 +1051,7 @@ export const modelData = [
       contentGap: 10,
       pageGap: 0,
       borderRadius: 0,
-      contentRadius: 7
-    }
+      contentRadius: 7,
+    },
   },
 ];

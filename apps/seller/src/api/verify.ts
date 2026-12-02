@@ -41,5 +41,8 @@ export function getVerifyImg(
 
 /** 提交拼图验证结果 */
 export function postVerifyImg(params: VerifyParams): Promise<ResultMessage<null>> {
-  return postRequestWithNoToken(`${sellerUrl}/store/common/slider/${params.verificationEnums}`, params);
+  return postRequestWithNoToken(
+    `${sellerUrl}/store/common/slider/${params.verificationEnums}`,
+    params,
+  );
 }

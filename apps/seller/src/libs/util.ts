@@ -20,14 +20,17 @@ interface UtilApi {
   title(title?: string): void;
   oneOf<T>(ele: T, targetArr: T[]): boolean;
   getRouterObjByName(routers: MenuRoute[] | undefined, name: string): MenuRoute | null;
-  handleTitle(vm: unknown, item: MenuRoute | MenuNode | null | undefined): string | Record<string, string>;
+  handleTitle(
+    vm: unknown,
+    item: MenuRoute | MenuNode | null | undefined,
+  ): string | Record<string, string>;
   setCurrentPath(name: string): OpenedTag[];
   openNewPage(name: string, argu?: unknown, query?: unknown): void;
   toDefaultPage(
     routers: MenuRoute[],
     name: string | undefined,
     route: { replace(location: { name?: string }): unknown },
-    next: () => void
+    next: () => void,
   ): void;
   initRouter(): void;
   initAllMenuData(constRoutes: MenuRoute[], data: MenuNode[]): void;
@@ -88,17 +91,13 @@ util.clearDynamicRoutes = function () {
       router.removeRoute(name);
     }
   });
-  util.dynamicRouteNames = util.dynamicRouteNames.filter(
-    (name) => !STATIC_ROUTE_NAMES.has(name)
-  );
+  util.dynamicRouteNames = util.dynamicRouteNames.filter((name) => !STATIC_ROUTE_NAMES.has(name));
 };
 
 util.resolveRouteComponent = function (menu) {
   const routeKey =
     menu.frontRoute ||
-    (typeof menu.component === "string" &&
-    menu.component &&
-    menu.component !== "main"
+    (typeof menu.component === "string" && menu.component && menu.component !== "main"
       ? menu.component
       : "");
   return routeKey ? (lazyLoading(routeKey) as () => Promise<unknown>) : null;
@@ -221,9 +220,7 @@ util.getSiteName = function () {
 
 util.title = function (rawTitle) {
   const siteName = util.getSiteName();
-  const title = rawTitle
-    ? `${rawTitle} - ${siteName}商家后台`
-    : `${siteName} 商家后台`;
+  const title = rawTitle ? `${rawTitle} - ${siteName}商家后台` : `${siteName} 商家后台`;
   window.document.title = title;
 };
 
@@ -283,7 +280,9 @@ util.setCurrentPath = function (name) {
   if (name === "home-index") {
     currentPathArr = [
       {
-        title: String(util.handleTitle(null, util.getRouterObjByName(appStore.routers, "home-index"))),
+        title: String(
+          util.handleTitle(null, util.getRouterObjByName(appStore.routers, "home-index")),
+        ),
         path: "",
         name: "home-index",
       },
@@ -291,7 +290,9 @@ util.setCurrentPath = function (name) {
   } else if ((name.indexOf("_index") >= 0 || isOtherRouter) && name !== "home-index") {
     currentPathArr = [
       {
-        title: String(util.handleTitle(null, util.getRouterObjByName(appStore.routers, "home-index"))),
+        title: String(
+          util.handleTitle(null, util.getRouterObjByName(appStore.routers, "home-index")),
+        ),
         path: "/home",
         name: "home-index",
       },
@@ -322,7 +323,11 @@ util.setCurrentPath = function (name) {
       const childObj = currentPathObj.children?.filter((child) => child.name === name)[0];
       currentPathArr = [
         { title: "首页", path: "/home", name: "home-index" },
-        { title: String(currentPathObj.title ?? ""), path: "", name: currentPathObj.name as string },
+        {
+          title: String(currentPathObj.title ?? ""),
+          path: "",
+          name: currentPathObj.name as string,
+        },
         {
           title: String(childObj?.title ?? ""),
           path: `${currentPathObj.path ?? ""}/${childObj?.path ?? ""}`,
@@ -375,11 +380,7 @@ util.toDefaultPage = function (routers, name, route, next) {
   let i = 0;
   let notHandle = true;
   while (i < len) {
-    if (
-      routers[i].name === name &&
-      routers[i].children &&
-      routers[i].redirect === undefined
-    ) {
+    if (routers[i].name === name && routers[i].children && routers[i].redirect === undefined) {
       route.replace({
         name: routers[i].children?.[0]?.name,
       });
@@ -424,7 +425,7 @@ util.initRouter = function () {
       util.initAllMenuData(constRoutes, menuData);
       util.registerDynamicRoutes(menuData);
       appStore.updateAppRouter(
-        constRoutes.filter((item) => (item.children?.length ?? 0) > 0) as never
+        constRoutes.filter((item) => (item.children?.length ?? 0) > 0) as never,
       );
       util.initMenuData(menuData);
       window.localStorage.setItem(STORAGE_KEYS.menuData, JSON.stringify(menuData));
@@ -486,8 +487,7 @@ util.initMenuData = function (data) {
   appStore.tagsList = appStore.routers.flatMap((item) => item.children ?? []) as never;
 
   appStore.updateMenulist(
-    (appStore.navigationMenus.find((item) => item.name === currNav)?.children ??
-      []) as never
+    (appStore.navigationMenus.find((item) => item.name === currNav)?.children ?? []) as never,
   );
 };
 

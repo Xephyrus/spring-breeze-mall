@@ -1,4 +1,11 @@
-import {managerApiUrl, getRequest, getRequestWithNoToken, postRequestWithNoToken,uploadFileRequest,uploadFile} from '@/libs/axios';
+import {
+  managerApiUrl,
+  getRequest,
+  getRequestWithNoToken,
+  postRequestWithNoToken,
+  uploadFileRequest,
+  uploadFile,
+} from "@/libs/axios";
 
 // 通过id获取子地区
 export const getChildRegion = (id: string | number) => {
@@ -17,9 +24,11 @@ export const getVerifyImg = (verificationEnums: string | number) => {
 
 // 拼图验证
 export const postVerifyImg = (params?: Record<string, unknown>) => {
-  return postRequestWithNoToken(`${managerApiUrl}/manager/common/slider/${params!.verificationEnums}`!, params);
+  return postRequestWithNoToken(
+    `${managerApiUrl}/manager/common/slider/${params!.verificationEnums}`!,
+    params,
+  );
 };
-
 
 // 获取系统基础信息（登录页等场景无需 token）
 export const getBaseSite = () => {
@@ -27,6 +36,6 @@ export const getBaseSite = () => {
 };
 
 // 上传文件
-export const upLoadFile = (bold: File | Blob) =>{
-  return uploadFileRequest(uploadFile,bold);
-}
+export const upLoadFile = (bold: File | Blob) => {
+  return uploadFileRequest(uploadFile, bold);
+};

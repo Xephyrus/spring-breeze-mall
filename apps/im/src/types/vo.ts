@@ -46,7 +46,6 @@ export function asNumber(value: unknown, fallback = 0): number {
   return Number.isFinite(n) ? n : fallback;
 }
 
-
 /** 店铺资料（客服端聊天右侧「店铺信息」） */
 export interface StoreSummary {
   id?: Id;
@@ -106,7 +105,6 @@ export interface FootPrintRow {
   btnHide?: number;
 }
 
-
 /** 表情包分组（聊天表情面板左侧导航） */
 export interface EmoticonTab {
   emoticonId?: string;
@@ -125,7 +123,6 @@ export interface EmoticonSelectedPayload {
   type: 1 | 2;
   value: string;
 }
-
 
 /** 分片上传列表里的一项（聊天里发文件时左侧进度面板） */
 export interface UploadFileItem {
@@ -159,7 +156,6 @@ export interface FileMergeInfo {
   hash?: string;
 }
 
-
 /** 合并转发里的文件信息 */
 export interface ForwardRecordFile {
   /** 1 图片 / 2 音频 / 3 视频 / 4 其它文件 */
@@ -188,7 +184,6 @@ export interface ForwardRecord {
   file?: ForwardRecordFile;
   codeBlock?: ForwardRecordCode;
 }
-
 
 /** 搜索面板左侧的联系人（好友 / 群组统一结构） */
 export interface SearchContact {
@@ -249,7 +244,6 @@ export interface VotePayload {
   voteUsers?: Array<string | number>;
 }
 
-
 /** 群邀请消息里的用户 */
 export interface InviteUser {
   id?: Id;
@@ -269,7 +263,6 @@ export interface ForwardPayload {
   num?: number;
   list?: Array<{ nickname?: string; text?: string }>;
 }
-
 
 /** 系统表情包分组（编辑器「添加表情包」列表） */
 export interface SysEmoticonGroup {

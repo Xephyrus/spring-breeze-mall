@@ -118,4 +118,3 @@ export function formatPromotionCouponValidityHtml(row?: PromotionCouponRow | nul
   }
   return "-";
 }
-

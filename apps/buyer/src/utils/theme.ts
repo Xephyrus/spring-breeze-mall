@@ -89,7 +89,7 @@ let pendingThemeRequest: Promise<ThemeSetting> | null = null;
 
 /** 拉取并应用主题色；并发调用共用一个请求，失败时回退到缓存或默认主题。 */
 export async function fetchAndApplyTheme(
-  requestFn: () => Promise<ThemeResponse>
+  requestFn: () => Promise<ThemeResponse>,
 ): Promise<ThemeSetting> {
   const cachedTheme = loadCachedTheme();
   if (cachedTheme) {
@@ -111,10 +111,7 @@ export async function fetchAndApplyTheme(
         return normalized;
       }
     } catch (error) {
-      console.warn(
-        "[theme] 主题色加载失败，请确认 buyer-api 已启动且站点主题配置可用",
-        error
-      );
+      console.warn("[theme] 主题色加载失败，请确认 buyer-api 已启动且站点主题配置可用", error);
     } finally {
       pendingThemeRequest = null;
     }

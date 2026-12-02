@@ -41,4 +41,4 @@ export const otherLinkOptions = [
   { title: "小程序直播", icon: markRaw(VideoCamera), url: "/live", ___type: "live" },
   { title: "砍价", icon: markRaw(Share), url: "/bargain", ___type: "bargain" },
   { title: "积分商城", icon: markRaw(ShoppingBag), url: "/point", ___type: "point" },
- ];
+];

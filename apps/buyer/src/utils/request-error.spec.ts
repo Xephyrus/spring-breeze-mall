@@ -30,9 +30,11 @@ describe("markHandledRequestError / isHandledRequestError", () => {
 
   it("登记时打上供开发服务器识别的 Symbol 标记", () => {
     const error = markHandledRequestError(new Error("x"));
-    expect((error as unknown as Record<symbol, unknown>)[Symbol.for("lilishop.buyer.handledRequestError")]).toBe(
-      true
-    );
+    expect(
+      (error as unknown as Record<symbol, unknown>)[
+        Symbol.for("lilishop.buyer.handledRequestError")
+      ],
+    ).toBe(true);
   });
 });
 
@@ -78,7 +80,8 @@ describe("setupRequestErrorHandling", () => {
     const app = { config: { errorHandler: previous } } as never;
     setupRequestErrorHandling(app as never, { addEventListener: vi.fn() } as never);
 
-    const handler = (app as unknown as { config: { errorHandler: (e: unknown) => void } }).config.errorHandler;
+    const handler = (app as unknown as { config: { errorHandler: (e: unknown) => void } }).config
+      .errorHandler;
 
     handler(markHandledRequestError(new Error("接口失败")));
     expect(previous).not.toHaveBeenCalled();
@@ -91,7 +94,8 @@ describe("setupRequestErrorHandling", () => {
   it("Vue errorHandler：没有原处理器时重新抛出，便于开发环境定位", () => {
     const app = { config: {} } as never;
     setupRequestErrorHandling(app as never, { addEventListener: vi.fn() } as never);
-    const handler = (app as unknown as { config: { errorHandler: (e: unknown) => void } }).config.errorHandler;
+    const handler = (app as unknown as { config: { errorHandler: (e: unknown) => void } }).config
+      .errorHandler;
 
     expect(() => handler(new Error("boom"))).toThrow("boom");
   });

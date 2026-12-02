@@ -31,20 +31,17 @@ class SocketInstance {
   socket: WsSocket;
 
   constructor() {
-    this.socket = new WsSocket(
-      () => `${config.BASE_WS_URL}/${getToken() ?? ""}`,
-      {
-        onError: () => {
-          console.log("Websocket 连接失败回调方法");
-        },
-        onOpen: () => {
-          this.updateSocketStatus(true);
-        },
-        onClose: () => {
-          this.updateSocketStatus(false);
-        },
-      }
-    );
+    this.socket = new WsSocket(() => `${config.BASE_WS_URL}/${getToken() ?? ""}`, {
+      onError: () => {
+        console.log("Websocket 连接失败回调方法");
+      },
+      onOpen: () => {
+        this.updateSocketStatus(true);
+      },
+      onClose: () => {
+        this.updateSocketStatus(false);
+      },
+    });
 
     this.registerEvents();
   }

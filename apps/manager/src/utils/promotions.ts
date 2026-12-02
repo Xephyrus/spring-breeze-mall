@@ -1,4 +1,3 @@
-
 /**
  * 平台优惠券「活动时间 / 有效期」文案（活动获取券：effectiveDays 为领取后有效天数）
  */
@@ -16,7 +15,7 @@ export type PromotionValidityRow = {
  * 返回值可能含 <br/>，调用方用 v-html 输出。
  */
 export function formatPromotionCouponValidityHtml(
-  row: PromotionValidityRow | null | undefined
+  row: PromotionValidityRow | null | undefined,
 ): string {
   if (!row) return "-";
   if (row.getType === "ACTIVITY") {

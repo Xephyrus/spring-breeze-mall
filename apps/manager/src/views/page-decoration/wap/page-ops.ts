@@ -75,7 +75,7 @@ export function mergePageData(data: Partial<ContentData> | null | undefined): Co
  */
 export function resolveInsertModel(
   model: ComponentModel,
-  catalog: ComponentModel[]
+  catalog: ComponentModel[],
 ): ComponentModel {
   if (model.type !== "tpl_ad_list") return model;
   const fallback = catalog.find((item) => item.type === "leftOneRightTwo");
@@ -90,7 +90,7 @@ function makeFloorKey(now = Date.now(), rand = Math.ceil(Math.random() * 99999))
 export function cloneModel(
   model: ComponentModel,
   catalog: ComponentModel[],
-  key = makeFloorKey()
+  key = makeFloorKey(),
 ): ComponentModel {
   const source = resolveInsertModel(model, catalog);
   const cloned = JSON.parse(JSON.stringify(source)) as ComponentModel;
@@ -105,7 +105,7 @@ export function cloneModel(
 export function packageFloorModel(
   val: ComponentModel,
   catalog: ComponentModel[],
-  key = makeFloorKey()
+  key = makeFloorKey(),
 ): WapComponent {
   const source = JSON.parse(JSON.stringify(resolveInsertModel(val, catalog))) as ComponentModel;
   const floorKey = source.key || key;
@@ -123,7 +123,7 @@ export function packageFloorModel(
 export function copyFloorAt(
   list: WapComponent[],
   index: number,
-  key = makeFloorKey()
+  key = makeFloorKey(),
 ): { list: WapComponent[]; selected: number } {
   const next = list.slice();
   const cloned = JSON.parse(JSON.stringify(next[index])) as WapComponent;
@@ -137,7 +137,7 @@ export function copyFloorAt(
 export function moveFloorAt(
   list: WapComponent[],
   index: number,
-  dir: number
+  dir: number,
 ): { list: WapComponent[]; selected: number } | null {
   const target = index + dir;
   if (target < 0 || target >= list.length) return null;
@@ -153,7 +153,9 @@ export function toggleFloorHidden(item: WapComponent): boolean {
 }
 
 /** 画布背景样式 */
-export function buildCanvasStyle(d: Pick<PageSetting, "bgType" | "bgImage" | "bgFill" | "bgColor">): CSSProperties {
+export function buildCanvasStyle(
+  d: Pick<PageSetting, "bgType" | "bgImage" | "bgFill" | "bgColor">,
+): CSSProperties {
   if (d.bgType === "image" && d.bgImage) {
     const size =
       ({ stretch: "100% 100%", contain: "contain", cover: "cover" } as Record<string, string>)[
@@ -170,9 +172,7 @@ export function buildCanvasStyle(d: Pick<PageSetting, "bgType" | "bgImage" | "bg
 }
 
 /** 画布顶部标题栏样式 */
-export function buildTitleBarStyle(
-  d: Pick<PageSetting, "topColor" | "titleColor">
-): CSSProperties {
+export function buildTitleBarStyle(d: Pick<PageSetting, "topColor" | "titleColor">): CSSProperties {
   return {
     background: d.topColor || "#ffffff",
     color: d.titleColor === "black" ? "#000" : "#fff",
@@ -182,7 +182,7 @@ export function buildTitleBarStyle(
 /** 左侧组件库分组（drawer 风格不进面板） */
 export function buildModelGroups(
   catalog: ComponentModel[],
-  groups: ModelGroup[] = DEFAULT_MODEL_GROUPS
+  groups: ModelGroup[] = DEFAULT_MODEL_GROUPS,
 ) {
   return groups.map((group) => ({
     ...group,

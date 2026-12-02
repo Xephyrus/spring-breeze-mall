@@ -16,10 +16,7 @@ export interface TablePageData<T> {
   total: number;
 }
 
-export interface UseTableOptions<
-  T,
-  F extends Record<string, unknown> = Record<string, unknown>,
-> {
+export interface UseTableOptions<T, F extends Record<string, unknown> = Record<string, unknown>> {
   /** 查询条件默认值（与分页/排序默认值合并）；字段类型会带到 searchForm 上 */
   form?: F;
   /** 默认每页条数 */
@@ -36,10 +33,7 @@ export interface UseTableOptions<
   onSuccess?: (res: unknown, parsed: TablePageData<T>) => void;
 }
 
-export interface UseTableReturn<
-  T,
-  F extends Record<string, unknown> = Record<string, unknown>,
-> {
+export interface UseTableReturn<T, F extends Record<string, unknown> = Record<string, unknown>> {
   loading: Ref<boolean>;
   data: Ref<T[]>;
   total: Ref<number>;

@@ -111,7 +111,10 @@ async function loadModule() {
   ctx.responseHandlers = [];
   ctx.serviceCalls = [];
   ctx.refreshImpl = null;
-  ctx.defaultBody = { success: true, result: { accessToken: "new-token", refreshToken: "new-refresh" } };
+  ctx.defaultBody = {
+    success: true,
+    result: { accessToken: "new-token", refreshToken: "new-refresh" },
+  };
   messageError.mockReset();
   routerPush.mockReset();
   await import("./axios");
@@ -196,7 +199,9 @@ describe("seller 403 刷新 token", () => {
     const config: RequestConfig = { url: "/a", headers: {} };
     const result = await err({ response: { status: 403, data: { code: 20004 } }, config });
 
-    expect(ctx.serviceCalls.some((c) => String(c.url).includes("/passport/login/refresh/"))).toBe(true);
+    expect(ctx.serviceCalls.some((c) => String(c.url).includes("/passport/login/refresh/"))).toBe(
+      true,
+    );
     expect(getStore(STORAGE_KEYS.accessToken)).toBe("new-token");
     expect(config.headers?.accessToken).toBe("new-token");
     expect(result).toEqual(ctx.defaultBody);
@@ -249,7 +254,9 @@ describe("seller 网络层错误", () => {
     await loadModule();
     const { err } = ctx.responseHandlers[0];
 
-    await expect(err({ response: { status: 404, data: {} }, config: { headers: {} } })).rejects.toBeTruthy();
+    await expect(
+      err({ response: { status: 404, data: {} }, config: { headers: {} } }),
+    ).rejects.toBeTruthy();
     expect(messageError).toHaveBeenCalledWith("请求的资源不存在");
 
     messageError.mockReset();

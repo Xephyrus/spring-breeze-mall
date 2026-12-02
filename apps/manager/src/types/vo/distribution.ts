@@ -73,4 +73,3 @@ export type RelationLog = {
   operatorName?: string;
   [key: string]: unknown;
 };
-

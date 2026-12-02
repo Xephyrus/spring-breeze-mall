@@ -78,10 +78,7 @@ describe("canMerge / mergeRowWithPrev", () => {
   });
 
   it("下标 0 或越界不可合并", () => {
-    const list = [
-      row("p", [comp("a", "x", "50%")]),
-      row("c", [comp("b", "x", "50%")]),
-    ];
+    const list = [row("p", [comp("a", "x", "50%")]), row("c", [comp("b", "x", "50%")])];
     expect(canMergeWithPrev(list, 0)).toBe(false);
     expect(canMergeWithPrev(list, 1)).toBe(true);
   });
@@ -102,10 +99,7 @@ describe("canMerge / mergeRowWithPrev", () => {
   });
 
   it("不可合并时返回 null", () => {
-    const list = [
-      row("p", [comp("a", "x")]),
-      row("c", [comp("b", "y")]),
-    ];
+    const list = [row("p", [comp("a", "x")]), row("c", [comp("b", "y")])];
     expect(mergeRowWithPrev(list, 1)).toBeNull();
   });
 });

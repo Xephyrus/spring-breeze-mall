@@ -271,26 +271,21 @@ export function normalizeField(raw: unknown, index = 0): FormField {
   const type = normalizeType(firstValue(r.field_type, r.fieldType, r.type));
   const field = createField(type);
 
-  field.field_key =
-    firstString(r.field_key, r.fieldKey, r.id, r.key) ?? field.field_key;
+  field.field_key = firstString(r.field_key, r.fieldKey, r.id, r.key) ?? field.field_key;
   field.field_label =
     firstString(r.field_label, r.fieldLabel, r.label, r.title) ?? field.field_label;
   if (r.required != null) {
     field.required = Boolean(r.required);
   }
-  if (
-    r.hint_text != null ||
-    r.hintText != null ||
-    r.hint != null ||
-    r.placeholder != null
-  ) {
+  if (r.hint_text != null || r.hintText != null || r.hint != null || r.placeholder != null) {
     field.hint_text = firstString(r.hint_text, r.hintText, r.hint, r.placeholder) ?? "";
   }
   if (field.options) {
     field.options = normalizeOptions(r.options);
   }
   if (r.default_option_index != null || r.defaultOptionIndex != null) {
-    field.default_option_index = Number(firstValue(r.default_option_index, r.defaultOptionIndex)) || 0;
+    field.default_option_index =
+      Number(firstValue(r.default_option_index, r.defaultOptionIndex)) || 0;
   }
   const cityLevel = firstString(r.city_level, r.cityLevel);
   if (cityLevel) field.city_level = cityLevel;
@@ -318,8 +313,7 @@ export function normalizeField(raw: unknown, index = 0): FormField {
   const timeEnd = firstString(r.default_time_end, r.defaultTimeEnd);
   if (timeEnd) field.default_time_end = timeEnd;
   if (r.rich_text_content != null || r.richTextContent != null || r.content != null) {
-    field.rich_text_content =
-      firstString(r.rich_text_content, r.richTextContent, r.content) ?? "";
+    field.rich_text_content = firstString(r.rich_text_content, r.richTextContent, r.content) ?? "";
   }
   if (r.max_upload_count != null || r.maxUploadCount != null) {
     const count = Number(firstValue(r.max_upload_count, r.maxUploadCount)) || 1;

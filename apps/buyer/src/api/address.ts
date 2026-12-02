@@ -1,12 +1,10 @@
 import type { Query, BuyerResponse } from "@/types/api";
-import request, {
-  Method, buyerUrl
-} from '@/plugins/request.js';
+import request, { Method, buyerUrl } from "@/plugins/request.js";
 
 // 会员收货地址列表
 export function memberAddress(params: Query = {}): Promise<BuyerResponse> {
   return request({
-    url: '/buyer/member/address',
+    url: "/buyer/member/address",
     needToken: true,
     method: Method.GET,
     params,
@@ -16,22 +14,22 @@ export function memberAddress(params: Query = {}): Promise<BuyerResponse> {
 // 添加收货地址
 export function newMemberAddress(params: Query = {}): Promise<BuyerResponse> {
   return request({
-    url: '/buyer/member/address',
+    url: "/buyer/member/address",
     needToken: true,
     method: Method.POST,
     data: params,
-    loading: false
+    loading: false,
   });
 }
 
 // 编辑收货地址
 export function editMemberAddress(params: Query = {}): Promise<BuyerResponse> {
   return request({
-    url: '/buyer/member/address',
+    url: "/buyer/member/address",
     needToken: true,
     method: Method.PUT,
     params,
-    loading: false
+    loading: false,
   });
 }
 
@@ -41,7 +39,7 @@ export function delMemberAddress(id: string | number): Promise<BuyerResponse> {
     url: `/buyer/member/address/delById/${id}`,
     needToken: true,
     method: Method.DELETE,
-    loading: false
+    loading: false,
   });
 }
 
@@ -50,7 +48,7 @@ export function getAddrDetail(id: string | number): Promise<BuyerResponse> {
   return request({
     url: `/buyer/member/address/get/${id}`,
     needToken: true,
-    method: Method.GET
+    method: Method.GET,
   });
 }
 
@@ -60,6 +58,6 @@ export function handleRegion(params: Query = {}): Promise<BuyerResponse> {
     url: `${buyerUrl}/buyer/common/region/region`,
     needToken: true,
     method: Method.GET,
-    params
+    params,
   });
 }

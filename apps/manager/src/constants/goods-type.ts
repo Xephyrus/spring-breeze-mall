@@ -26,7 +26,9 @@ export function goodsTypeLabel(goodsType: string | undefined) {
   return (map as Record<string, string>)[String(goodsType ?? "")] || goodsType || "—";
 }
 
-export function goodsTypeTagType(goodsType: string | undefined): "primary" | "success" | "warning" | "info" | "danger" {
+export function goodsTypeTagType(
+  goodsType: string | undefined,
+): "primary" | "success" | "warning" | "info" | "danger" {
   if (goodsType === E_COUPON_GOODS_TYPE) return "warning";
   if (goodsType === APPOINTMENT_GOODS_TYPE) return "success";
   if (goodsType === "VIRTUAL_GOODS") return "info";

@@ -9,7 +9,10 @@ import hotzone, { type Rect } from "@/utils/hotzone-geometry";
 import type { HotzoneDirectiveContext } from "@/types/hotzone";
 
 /** 控制点 → 计算函数（dealTL 等） */
-const POINTER_HANDLERS: Record<string, (item: Rect, moveX: number, moveY: number) => Partial<Rect>> = {
+const POINTER_HANDLERS: Record<
+  string,
+  (item: Rect, moveX: number, moveY: number) => Partial<Rect>
+> = {
   dealTL: hotzone.dealTL,
   dealTC: hotzone.dealTC,
   dealTR: hotzone.dealTR,
@@ -59,7 +62,13 @@ const vHotzoneResize: ObjectDirective<HTMLElement, unknown> = {
         preY = hotzone.getPageY(ev);
 
         const styleInfo = handler(itemInfo, moveX, moveY);
-        itemInfo = hotzone.dealEdgeValue(itemInfo, styleInfo, container, ctx.$parent.zones, currentIndex);
+        itemInfo = hotzone.dealEdgeValue(
+          itemInfo,
+          styleInfo,
+          container,
+          ctx.$parent.zones,
+          currentIndex,
+        );
 
         Object.assign(zone.style, {
           top: `${itemInfo.top}px`,

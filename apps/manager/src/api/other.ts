@@ -1,20 +1,14 @@
 // 统一请求路径前缀在libs/axios.js中修改
-import {
-  getRequest,
-  postRequest,
-  putRequest,
-  deleteRequest
-} from "@/libs/axios";
-import type { ApiParams } from '@/types/api';
-import type { PageRows } from '@/types/vo/common';
-import type { PageDataDetail } from '@/types/vo/page';
+import { getRequest, postRequest, putRequest, deleteRequest } from "@/libs/axios";
+import type { ApiParams } from "@/types/api";
+import type { PageRows } from "@/types/vo/common";
+import type { PageDataDetail } from "@/types/vo/page";
 
 /**
  * 楼层装修设置
  *
  */
 export const setHomeSetup = (params: ApiParams) => {
-
   return postRequest("/other/pageData/add", params);
 };
 
@@ -33,23 +27,19 @@ export const getHomeData = (id: string | number) => {
   return getRequest<PageDataDetail>(`/other/pageData/${id}?t=${Date.now()}`);
 };
 
-
 /**
  * 查询楼层装修列表
  *
  */
 export const getHomeList = (params: ApiParams) => {
-
   return getRequest<PageRows>("/other/pageData/pageDataList", params);
 };
-
 
 /**
  * 修改楼层装修
  *
  */
 export const updateHome = (id: string | number, params?: Record<string, unknown>) => {
-
   return putRequest(`/other/pageData/update/${id}`, params);
 };
 
@@ -58,17 +48,14 @@ export const updateHome = (id: string | number, params?: Record<string, unknown>
  *
  */
 export const removePageHome = (id: string | number) => {
-
   return deleteRequest<null>(`/other/pageData/remove/${id}`);
 };
-
 
 /**
  * 发布页面
  *
  */
 export const releasePageHome = (id: string | number) => {
-
   return putRequest<null>(`/other/pageData/release/${id}`);
 };
 

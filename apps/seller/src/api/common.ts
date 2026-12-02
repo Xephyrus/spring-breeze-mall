@@ -29,6 +29,9 @@ export const upLoadFileMethods = (bold: Query) => {
 /**
  * 发送短信验证码
  */
-export function sendSms (params: Query) {
-  return getRequest<unknown>(`${sellerUrl}/store/common/sms/${params.verificationEnums}/${params.mobile}`,params);
+export function sendSms(params: Query) {
+  return getRequest<unknown>(
+    `${sellerUrl}/store/common/sms/${params.verificationEnums}/${params.mobile}`,
+    params,
+  );
 }

@@ -1,5 +1,5 @@
 import { getRequest } from "@/libs/axios";
-import type { PageRows, VoRow } from '@/types/vo/common';
+import type { PageRows, VoRow } from "@/types/vo/common";
 
 /** 营业概况 */
 export const getBusinessOverview = (params?: Record<string, unknown>) => {

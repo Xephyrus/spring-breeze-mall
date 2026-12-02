@@ -24,7 +24,7 @@ export default {
   setItem: (
     key: string,
     value: string | number | boolean | null | undefined,
-    options: CookieOptions = {}
+    options: CookieOptions = {},
   ) => {
     Cookies.set(key, value == null ? "" : String(value), withCookieDomain(options));
   },

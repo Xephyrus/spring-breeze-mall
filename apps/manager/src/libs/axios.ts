@@ -16,9 +16,7 @@ type RefreshableConfig = InternalAxiosRequestConfig & {
   _retryAfterRefresh?: boolean;
 };
 
-export const managerApiUrl = import.meta.env.DEV
-  ? BASE.API_DEV.manager
-  : BASE.API_PROD.manager;
+export const managerApiUrl = import.meta.env.DEV ? BASE.API_DEV.manager : BASE.API_PROD.manager;
 
 export const managerUrl = managerApiUrl + BASE.PREFIX;
 
@@ -69,7 +67,7 @@ service.interceptors.request.use(
   (err: unknown) => {
     ElMessage.error("请求超时");
     return Promise.reject(err);
-  }
+  },
 );
 
 service.interceptors.response.use(
@@ -124,13 +122,11 @@ service.interceptors.response.use(
       }
     } else {
       ElMessage.error(
-        axiosError.code === "ECONNABORTED"
-          ? "请求超时，请稍后重试"
-          : "网络异常，请检查网络连接"
+        axiosError.code === "ECONNABORTED" ? "请求超时，请稍后重试" : "网络异常，请检查网络连接",
       );
     }
     return Promise.reject(error);
-  }
+  },
 );
 
 let refreshTokenPromise: Promise<"success" | "fail"> | null = null;
@@ -168,7 +164,7 @@ function refreshToken() {
 export const getRequest = <T = LooseValue>(
   url: string,
   params?: Record<string, unknown>,
-  resBlob?: string
+  resBlob?: string,
 ) => {
   const accessToken = getStore("accessToken");
   const data: AxiosRequestConfig = {
@@ -204,7 +200,7 @@ export const postRequest = <T = LooseValue>(
   url: string,
   params?: Record<string, unknown> | unknown,
   headers?: Record<string, string>,
-  timeout: number = 8000
+  timeout: number = 8000,
 ) => {
   const accessToken = getStore("accessToken");
   return service({
@@ -217,7 +213,7 @@ export const postRequest = <T = LooseValue>(
       : [
           function (data: Record<string, unknown>) {
             let ret = "";
-            for (const it in (data as Record<string, unknown>)) {
+            for (const it in data as Record<string, unknown>) {
               ret +=
                 encodeURIComponent(it) +
                 "=" +
@@ -251,7 +247,7 @@ export const postRequestWithNoForm = <T = LooseValue>(url: string, params?: unkn
 export const putRequest = <T = LooseValue>(
   url: string,
   params?: Record<string, unknown> | unknown,
-  headers?: Record<string, string>
+  headers?: Record<string, string>,
 ) => {
   const accessToken = getStore("accessToken");
   return service({
@@ -263,7 +259,7 @@ export const putRequest = <T = LooseValue>(
       : [
           function (data: Record<string, unknown>) {
             let ret = "";
-            for (const it in (data as Record<string, unknown>)) {
+            for (const it in data as Record<string, unknown>) {
               ret +=
                 encodeURIComponent(it) +
                 "=" +
@@ -333,7 +329,7 @@ export const uploadFileRequest = <T = LooseValue>(url: string, params?: unknown)
 
 export const getRequestWithNoToken = <T = LooseValue>(
   url: string,
-  params?: Record<string, unknown>
+  params?: Record<string, unknown>,
 ) => {
   return service({
     method: "get",
@@ -344,7 +340,7 @@ export const getRequestWithNoToken = <T = LooseValue>(
 
 export const postRequestWithNoToken = <T = LooseValue>(
   url: string,
-  params?: Record<string, unknown>
+  params?: Record<string, unknown>,
 ) => {
   return service({
     method: "post",

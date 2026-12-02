@@ -7,12 +7,7 @@
  * @author Mike
  * @date 2026-07-31
  */
-import {
-  getRequest,
-  postRequestWithNoForm,
-  putRequest,
-  uploadFileRequest,
-} from "@/libs/axios";
+import { getRequest, postRequestWithNoForm, putRequest, uploadFileRequest } from "@/libs/axios";
 import { downloadBlob } from "@/utils/download-blob";
 import type { Query } from "@/types/api";
 

@@ -14,11 +14,13 @@ export function refreshUnreadMessage(): Promise<number> {
     useAppStore().setUnreadMsg(0);
     return Promise.resolve(0);
   }
-  return (memberMsgList({
-    pageNumber: 1,
-    pageSize: 1,
-    status: "UN_READY",
-  }) as unknown as Promise<UnreadMessageResult>)
+  return (
+    memberMsgList({
+      pageNumber: 1,
+      pageSize: 1,
+      status: "UN_READY",
+    }) as unknown as Promise<UnreadMessageResult>
+  )
     .then((res) => {
       const total = res && res.success ? Number(res.result && res.result.total) || 0 : 0;
       useAppStore().setUnreadMsg(total);

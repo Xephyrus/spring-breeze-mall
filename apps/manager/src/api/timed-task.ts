@@ -1,5 +1,5 @@
-import { managerApiUrl, getRequest, postRequest, putRequestWithNoForm } from '@/libs/axios';
-import type { Id } from '@/types/api';
+import { managerApiUrl, getRequest, postRequest, putRequestWithNoForm } from "@/libs/axios";
+import type { Id } from "@/types/api";
 
 // 获取定时任务列表
 export const getTimedTaskList = () => {

@@ -98,9 +98,7 @@ describe("resolveInsertModel / cloneModel / packageFloorModel", () => {
     expect(cloned.type).toBe("leftOneRightTwo");
     expect(cloned.key).toBe("k1");
     expect(cloned.model).toBe("leftOneRightTwo_k1");
-    expect(cloned.options).not.toBe(
-      catalog.find((m) => m.type === "leftOneRightTwo")!.options
-    );
+    expect(cloned.options).not.toBe(catalog.find((m) => m.type === "leftOneRightTwo")!.options);
   });
 
   it("packageFloorModel 与 clone 同样解析魔方", () => {
@@ -151,7 +149,9 @@ describe("copyFloorAt / moveFloorAt / toggleFloorHidden", () => {
 
 describe("buildCanvasStyle / buildTitleBarStyle / buildModelGroups", () => {
   it("纯色背景与图片背景（含 fill 映射）", () => {
-    expect(buildCanvasStyle({ bgType: "color", bgColor: "#eee", bgImage: "", bgFill: "stretch" })).toEqual({
+    expect(
+      buildCanvasStyle({ bgType: "color", bgColor: "#eee", bgImage: "", bgFill: "stretch" }),
+    ).toEqual({
       backgroundColor: "#eee",
     });
     expect(
@@ -160,7 +160,7 @@ describe("buildCanvasStyle / buildTitleBarStyle / buildModelGroups", () => {
         bgImage: "https://x/a.png",
         bgFill: "cover",
         bgColor: "#111",
-      })
+      }),
     ).toMatchObject({
       backgroundImage: "url(https://x/a.png)",
       backgroundSize: "cover",

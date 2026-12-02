@@ -1,14 +1,7 @@
 // 统一请求路径前缀在libs/axios.js中修改
-import {
-  getRequest,
-  postRequest,
-  putRequest,
-  deleteRequest,
-} from "@/libs/axios";
-import type { ApiParams, Id } from '@/types/api';
-import type { PageRows } from '@/types/vo/common';
-
-
+import { getRequest, postRequest, putRequest, deleteRequest } from "@/libs/axios";
+import type { ApiParams, Id } from "@/types/api";
+import type { PageRows } from "@/types/vo/common";
 
 // 分页获取物流公司
 export const getLogisticsPage = (params: ApiParams) => {
@@ -45,7 +38,5 @@ export const getLogisticsDetail = (id: Id) => {
 };
 // 编辑
 export const updateLogistics = (id: string | number, params?: Record<string, unknown>) => {
-  return putRequest(`/other/logistics/${id}`,params);
+  return putRequest(`/other/logistics/${id}`, params);
 };
-
-

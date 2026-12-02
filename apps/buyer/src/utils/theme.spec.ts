@@ -45,7 +45,11 @@ describe("cacheTheme / loadCachedTheme", () => {
 
 describe("applyThemeToDocument", () => {
   it("写入 CSS 变量（含 danger 映射）", () => {
-    applyThemeToDocument({ themeColor: "#abcabc", lightColor: "#111111", aiderLightColor: "#222222" });
+    applyThemeToDocument({
+      themeColor: "#abcabc",
+      lightColor: "#111111",
+      aiderLightColor: "#222222",
+    });
     const style = document.documentElement.style;
     expect(style.getPropertyValue("--theme-color")).toBe("#abcabc");
     expect(style.getPropertyValue("--el-color-primary")).toBe("#abcabc");

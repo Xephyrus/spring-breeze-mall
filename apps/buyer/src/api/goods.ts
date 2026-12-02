@@ -1,27 +1,25 @@
 import type { Query, BuyerResponse } from "@/types/api";
-import request, {
-  Method
-} from '@/plugins/request.js';
+import request, { Method } from "@/plugins/request.js";
 
 // 商品列表
 export function goodsList(params: Query = {}): Promise<BuyerResponse> {
   return request({
-    url: '/buyer/goods/goods/search',
+    url: "/buyer/goods/goods/search",
     method: Method.GET,
     needToken: false,
     optionalToken: true,
-    params
+    params,
   });
 }
 
 // 商品分类 筛选条件  品牌， 尺寸等
 export function filterList(params: Query = {}): Promise<BuyerResponse> {
   return request({
-    url: '/buyer/goods/goods/search/related',
+    url: "/buyer/goods/goods/search/related",
     method: Method.GET,
     needToken: false,
     optionalToken: true,
-    params
+    params,
   });
 }
 
@@ -30,7 +28,7 @@ export function goodsDetail(goodsId: string | number): Promise<BuyerResponse> {
   return request({
     url: `/buyer/goods/goods/get/${goodsId}`,
     method: Method.GET,
-    needToken: false
+    needToken: false,
   });
 }
 
@@ -41,7 +39,7 @@ export function goodsSkuDetail(params: Query = {}): Promise<BuyerResponse> {
     method: Method.GET,
     needToken: false,
     optionalToken: true,
-    params
+    params,
   });
 }
 
@@ -50,7 +48,7 @@ export function getCategory(parentId: string | number): Promise<BuyerResponse> {
   return request({
     url: `/buyer/goods/category/get/${parentId}`,
     method: Method.GET,
-    needToken: false
+    needToken: false,
   });
 }
 
@@ -63,6 +61,6 @@ export function hotWords(params: Query = {}): Promise<BuyerResponse> {
     url: `/buyer/goods/goods/hot-words`,
     method: Method.GET,
     needToken: false,
-    params
+    params,
   });
 }

@@ -16,7 +16,7 @@ export function isStoreImMode(route?: Pick<RouteLocationNormalized, "query">): b
 /** 从 URL query 同步 token（宿主页面跳转时带上 ?token=xxx） */
 export function syncImTokenFromRoute(
   route: Pick<RouteLocationNormalized, "query"> | undefined,
-  setTokenFn: (token: string) => void
+  setTokenFn: (token: string) => void,
 ): void {
   const token = route?.query?.token;
   if (typeof token === "string" && token) {

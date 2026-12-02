@@ -3,8 +3,8 @@
  * 导出类接口返回 blob，需配合 downloadBlob 触发浏览器下载。
  */
 import { getRequest, postBlobRequest } from "@/libs/axios";
-import type { Id } from '@/types/api';
-import type { VoRow } from '@/types/vo/common';
+import type { Id } from "@/types/api";
+import type { VoRow } from "@/types/vo/common";
 
 /** 导出支付流水（筛选条件同 paymentLog 列表） */
 export const exportPaymentFlow = (params?: Record<string, unknown>) => {

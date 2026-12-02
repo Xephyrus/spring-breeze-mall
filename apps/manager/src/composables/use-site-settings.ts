@@ -37,10 +37,16 @@ export function loadSiteSettings() {
 export function useSiteSettings() {
   onMounted(loadSiteSettings);
   const siteName = computed(() => settings.value?.siteName || config.title);
-  const companyName = computed(() => settings.value ? settings.value.companyName || "" : config.company?.name || "");
-  const companyUrl = computed(() => settings.value ? settings.value.companyUrl || "" : config.company?.href || "");
-  const website = computed(() => settings.value ? settings.value.website || "" : config.website || "");
-  const icp = computed(() => settings.value ? settings.value.icp || "" : config.icpMessage || "");
+  const companyName = computed(() =>
+    settings.value ? settings.value.companyName || "" : config.company?.name || "",
+  );
+  const companyUrl = computed(() =>
+    settings.value ? settings.value.companyUrl || "" : config.company?.href || "",
+  );
+  const website = computed(() =>
+    settings.value ? settings.value.website || "" : config.website || "",
+  );
+  const icp = computed(() => (settings.value ? settings.value.icp || "" : config.icpMessage || ""));
   const copyrightOwner = computed(() => settings.value?.copyrightOwner?.trim() || siteName.value);
   return { settings, siteName, companyName, companyUrl, website, icp, copyrightOwner };
 }

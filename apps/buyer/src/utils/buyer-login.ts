@@ -27,12 +27,7 @@ function isExternalLink(url: string): boolean {
  * 装修器回填的 `goodsDetail` / `pointGoodsDetail` 属于这种。
  */
 function isRouteName(url: string): boolean {
-  return (
-    url.charAt(0) !== "/" &&
-    !isExternalLink(url) &&
-    !url.includes("?") &&
-    !url.includes("#")
-  );
+  return url.charAt(0) !== "/" && !isExternalLink(url) && !url.includes("?") && !url.includes("#");
 }
 
 function normalizeInternal(url: string): string {

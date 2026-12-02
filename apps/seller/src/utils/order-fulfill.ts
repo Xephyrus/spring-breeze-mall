@@ -22,7 +22,7 @@ export function isNonShippableOrder(order: Record<string, unknown> = {}): boolea
 
 export function canShowShipButton(
   allowOperation: Record<string, unknown> = {},
-  order: Record<string, unknown> = {}
+  order: Record<string, unknown> = {},
 ): boolean {
   return Boolean(allowOperation.ship) && !isNonShippableOrder(order);
 }
@@ -34,10 +34,7 @@ export const FULFILLMENT_MODE_LABEL: Record<FulfillmentMode, string> = {
 };
 
 /** 校验发货表单，返回错误文案；通过返回 null */
-export function validateFulfillForm(
-  mode: FulfillmentMode,
-  form: FulfillForm
-): string | null {
+export function validateFulfillForm(mode: FulfillmentMode, form: FulfillForm): string | null {
   if (mode === "WHOLE" || mode === "SPLIT") {
     if (!form.logisticsId) return "请选择物流公司";
     if (!form.logisticsNo || !String(form.logisticsNo).trim()) return "请填写运单号";
@@ -72,7 +69,7 @@ export function getFulfillmentModeLabel(mode?: string): string {
 /** 根据订单状态与可操作项推导默认发货方式 */
 export function resolveDefaultFulfillmentMode(
   allowOperation: Record<string, unknown> = {},
-  orderStatus?: string
+  orderStatus?: string,
 ): FulfillmentMode | null {
   if (orderStatus === "PARTS_DELIVERED") {
     return allowOperation.fulfillSplit ? "SPLIT" : null;
@@ -86,7 +83,7 @@ export function resolveDefaultFulfillmentMode(
 /** 拆单发货：从勾选 id + 数量 map 生成 items（过滤无效数量） */
 export function buildFulfillItems(
   selectedOrderItemIds: Array<string | number> = [],
-  deliveryNumMap: Record<string, unknown> = {}
+  deliveryNumMap: Record<string, unknown> = {},
 ): Array<{ orderItemId: string | number; deliveryNum: number }> {
   return selectedOrderItemIds
     .map((orderItemId) => ({
@@ -118,10 +115,7 @@ export function buildFulfillPayload(form: {
     if (remark) payload.deliveryRemark = remark;
   }
   if (mode === "SPLIT") {
-    payload.items = buildFulfillItems(
-      form.selectedOrderItemIds || [],
-      form.deliveryNumMap || {}
-    );
+    payload.items = buildFulfillItems(form.selectedOrderItemIds || [], form.deliveryNumMap || {});
   }
   return payload;
 }
@@ -133,12 +127,16 @@ export function buildFulfillPayload(form: {
 /** 可选发货方式多于 1 个且非部分发货时，展示方式选择器 */
 export function canShowFulfillModeSelector(
   orderStatus: string | undefined,
-  allowOperation: Record<string, unknown> = {}
+  allowOperation: Record<string, unknown> = {},
 ): boolean {
   if (orderStatus === "PARTS_DELIVERED") return false;
-  return [allowOperation.fulfillWhole, allowOperation.fulfillSplit, allowOperation.fulfillNoDelivery].filter(
-    Boolean
-  ).length > 1;
+  return (
+    [
+      allowOperation.fulfillWhole,
+      allowOperation.fulfillSplit,
+      allowOperation.fulfillNoDelivery,
+    ].filter(Boolean).length > 1
+  );
 }
 
 /** 整单/拆单需要物流字段；无需配送不需要 */
@@ -174,7 +172,7 @@ export function getFulfillmentTagType(mode?: string): "info" | "warning" | "prim
  */
 export function getRemainingDeliveryNum(
   item: { remainDeliverNumber?: unknown; num?: unknown } | null | undefined,
-  shippedNum = 0
+  shippedNum = 0,
 ): number {
   if (item != null && item.remainDeliverNumber != null && item.remainDeliverNumber !== "") {
     const remain = Number(item.remainDeliverNumber);
@@ -188,7 +186,7 @@ export function getRemainingDeliveryNum(
 export function filterDeliverableOrderItems<T>(
   items: T[] | null | undefined,
   getId: (item: T) => unknown,
-  getRemaining: (item: T) => number
+  getRemaining: (item: T) => number,
 ): T[] {
   return (items || []).filter((item) => Boolean(getId(item)) && getRemaining(item) > 0);
 }

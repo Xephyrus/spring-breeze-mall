@@ -32,8 +32,7 @@ export function loadSiteSettings(): Promise<SiteSettings | null> {
     pendingRequest = getBaseSite()
       .then((res) => {
         // 后端返回 result.settingValue 是 JSON 字符串；api 层未声明具体结构，这里收窄后解析
-        const settingValue = (res.result as { settingValue?: string } | undefined)
-          ?.settingValue;
+        const settingValue = (res.result as { settingValue?: string } | undefined)?.settingValue;
         if (res.success && settingValue) {
           settings.value = JSON.parse(settingValue) as SiteSettings;
         }
@@ -61,21 +60,15 @@ export function useSiteSettings(): UseSiteSettings {
   onMounted(loadSiteSettings);
   const siteName = computed(() => settings.value?.siteName || config.title);
   const companyName = computed(() =>
-    settings.value
-      ? settings.value.companyName || ""
-      : config.company?.name || ""
+    settings.value ? settings.value.companyName || "" : config.company?.name || "",
   );
   const companyUrl = computed(() =>
-    settings.value ? settings.value.companyUrl || "" : config.company?.href || ""
+    settings.value ? settings.value.companyUrl || "" : config.company?.href || "",
   );
   const website = computed(() =>
-    settings.value ? settings.value.website || "" : config.website || ""
+    settings.value ? settings.value.website || "" : config.website || "",
   );
-  const icp = computed(() =>
-    settings.value ? settings.value.icp || "" : config.icpMessage || ""
-  );
-  const copyrightOwner = computed(
-    () => settings.value?.copyrightOwner?.trim() || siteName.value
-  );
+  const icp = computed(() => (settings.value ? settings.value.icp || "" : config.icpMessage || ""));
+  const copyrightOwner = computed(() => settings.value?.copyrightOwner?.trim() || siteName.value);
   return { settings, siteName, companyName, companyUrl, website, icp, copyrightOwner };
 }

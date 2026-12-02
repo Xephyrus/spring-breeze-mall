@@ -1,40 +1,38 @@
 import type { Query, BuyerResponse } from "@/types/api";
 import type { Id } from "@/types/vo/domain";
-import request, {
-  Method
-} from '@/plugins/request.js';
+import request, { Method } from "@/plugins/request.js";
 
 /**
  * 清空购物车
  */
-export function clearCart () {
+export function clearCart() {
   return request({
-    url: '/buyer/trade/carts',
+    url: "/buyer/trade/carts",
     method: Method.DELETE,
-    needToken: true
+    needToken: true,
   });
 }
 
 /**
  * 获取购物车页面购物车详情
  */
-export function cartGoodsAll () {
+export function cartGoodsAll() {
   return request({
-    url: '/buyer/trade/carts/all',
+    url: "/buyer/trade/carts/all",
     method: Method.GET,
     needToken: true,
-    loading: false
+    loading: false,
   });
 }
 
 /**
  * 获取购物车商品数量
  */
-export function cartCount () {
+export function cartCount() {
   return request({
-    url: '/buyer/trade/carts/count',
+    url: "/buyer/trade/carts/count",
     method: Method.GET,
-    needToken: true
+    needToken: true,
   });
 }
 
@@ -43,10 +41,10 @@ export function cartCount () {
  */
 export function cartGoodsPay(params: Query = {}): Promise<BuyerResponse> {
   return request({
-    url: '/buyer/trade/carts/checked',
+    url: "/buyer/trade/carts/checked",
     method: Method.GET,
     needToken: true,
-    params
+    params,
   });
 }
 
@@ -57,10 +55,10 @@ export function cartGoodsPay(params: Query = {}): Promise<BuyerResponse> {
  */
 export function addCartGoods(params: Query = {}): Promise<BuyerResponse> {
   return request({
-    url: '/buyer/trade/carts',
+    url: "/buyer/trade/carts",
     method: Method.POST,
     needToken: true,
-    params
+    params,
   });
 }
 
@@ -72,11 +70,11 @@ export function addCartGoods(params: Query = {}): Promise<BuyerResponse> {
  */
 export function createTrade(data: Query): Promise<BuyerResponse> {
   return request({
-    url: '/buyer/trade/carts/create/trade',
+    url: "/buyer/trade/carts/create/trade",
     method: Method.POST,
     needToken: true,
-    headers: {'Content-Type': 'application/json'},
-    data
+    headers: { "Content-Type": "application/json" },
+    data,
   });
 }
 
@@ -88,10 +86,10 @@ export function createTrade(data: Query): Promise<BuyerResponse> {
  */
 export function selectCoupon(params: Query = {}): Promise<BuyerResponse> {
   return request({
-    url: '/buyer/trade/carts/select/coupon',
+    url: "/buyer/trade/carts/select/coupon",
     method: Method.GET,
     needToken: true,
-    params
+    params,
   });
 }
 
@@ -103,10 +101,10 @@ export function selectCoupon(params: Query = {}): Promise<BuyerResponse> {
  */
 export function selectGiftCard(params: Query = {}): Promise<BuyerResponse> {
   return request({
-    url: '/buyer/trade/carts/select/giftCard',
+    url: "/buyer/trade/carts/select/giftCard",
     method: Method.GET,
     needToken: true,
-    params
+    params,
   });
 }
 
@@ -115,10 +113,10 @@ export function selectGiftCard(params: Query = {}): Promise<BuyerResponse> {
  */
 export function couponNum(params: Query = {}): Promise<BuyerResponse> {
   return request({
-    url: '/buyer/trade/carts/coupon/num',
+    url: "/buyer/trade/carts/coupon/num",
     method: Method.GET,
     needToken: true,
-    params
+    params,
   });
 }
 /**
@@ -131,7 +129,7 @@ export function selectAddr(params: Query = {}): Promise<BuyerResponse> {
     url: `/buyer/trade/carts/shippingAddress`,
     method: Method.GET,
     needToken: true,
-    params
+    params,
   });
 }
 
@@ -144,7 +142,7 @@ export function setCheckedAll(params: Query = {}): Promise<BuyerResponse> {
     url: `/buyer/trade/carts/sku/checked`,
     method: Method.POST,
     needToken: true,
-    params
+    params,
   });
 }
 
@@ -158,7 +156,7 @@ export function setCheckedSeller(params: Query = {}): Promise<BuyerResponse> {
     url: `/buyer/trade/carts/store/${params.storeId}`,
     method: Method.POST,
     needToken: true,
-    params
+    params,
   });
 }
 
@@ -172,7 +170,7 @@ export function setCheckedGoods(params: Query = {}): Promise<BuyerResponse> {
     url: `/buyer/trade/carts/sku/checked/${params.skuId}`,
     method: Method.POST,
     needToken: true,
-    params
+    params,
   });
 }
 
@@ -186,7 +184,7 @@ export function setCartGoodsNum(params: Query = {}): Promise<BuyerResponse> {
     url: `/buyer/trade/carts/sku/num/${params.skuId}`,
     method: Method.POST,
     needToken: true,
-    params
+    params,
   });
 }
 
@@ -199,7 +197,7 @@ export function delCartGoods(params: Query = {}): Promise<BuyerResponse> {
     url: `/buyer/trade/carts/sku/remove`,
     method: Method.DELETE,
     needToken: true,
-    params
+    params,
   });
 }
 
@@ -213,7 +211,7 @@ export function shippingMethod(params: Query = {}): Promise<BuyerResponse> {
     url: `/buyer/trade/carts/shippingMethod`,
     method: Method.GET,
     needToken: true,
-    params
+    params,
   });
 }
 
@@ -227,14 +225,14 @@ export function receiptSelect(params: Query = {}): Promise<BuyerResponse> {
     url: `/buyer/trade/carts/select/receipt`,
     method: Method.GET,
     needToken: true,
-    params
+    params,
   });
 }
 
 /**
  * 获取全部配送方式
  */
- export function shippingMethodList(params: Query = {}): Promise<BuyerResponse> {
+export function shippingMethodList(params: Query = {}): Promise<BuyerResponse> {
   return request({
     url: `/buyer/trade/carts/shippingMethodList`,
     method: Method.GET,
@@ -246,7 +244,7 @@ export function receiptSelect(params: Query = {}): Promise<BuyerResponse> {
 /**
  * 获取全部配送方式
  */
- export function storeAddressList(params: Query = {}): Promise<BuyerResponse> {
+export function storeAddressList(params: Query = {}): Promise<BuyerResponse> {
   return request({
     url: `/buyer/store/address/shippingMethodList`,
     method: Method.GET,
@@ -259,7 +257,7 @@ export function receiptSelect(params: Query = {}): Promise<BuyerResponse> {
  * 设置自提地址ID
  * @param addressId
  */
- export function setStoreAddressId(storeAddressId: Id, way: string) {
+export function setStoreAddressId(storeAddressId: Id, way: string) {
   return request({
     url: `/buyer/trade/carts/storeAddress?storeAddressId=${storeAddressId}&way=${way}`,
     method: Method.GET,
@@ -271,7 +269,7 @@ export function receiptSelect(params: Query = {}): Promise<BuyerResponse> {
  * 提交配送方式
  * @param params
  */
- export function setShipMethod(params: Query = {}): Promise<BuyerResponse> {
+export function setShipMethod(params: Query = {}): Promise<BuyerResponse> {
   return request({
     url: "/buyer/trade/carts/shippingMethod",
     method: Method.PUT,

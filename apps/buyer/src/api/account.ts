@@ -6,48 +6,48 @@
 //   importRequest,
 //   getRequestWithNoToken
 // } from '@/axios/index.js';
-import request, {Method} from '@/plugins/request.js'
+import request, { Method } from "@/plugins/request.js";
 import type { Query, BuyerResponse } from "@/types/api";
 
 // 获取密码状态
 export function getPwdStatus(params: Query = {}): Promise<BuyerResponse> {
   return request({
-    url: '/buyer/passport/member/wallet/check',
+    url: "/buyer/passport/member/wallet/check",
     method: Method.GET,
     needToken: true,
-    params
-  })
+    params,
+  });
 }
 
 // 设置密码
 export function setPwd(params: Query = {}): Promise<BuyerResponse> {
   return request({
-    url: '/buyer/passport/member/wallet/set-password',
+    url: "/buyer/passport/member/wallet/set-password",
     method: Method.POST,
     needToken: true,
-    data: params
-  })
+    data: params,
+  });
 }
 
 // 设置支付密码
 export function setUpdatePwdOrdinary(params: Query = {}): Promise<BuyerResponse> {
   return request({
-    url: '/buyer/passport/member/wallet/update-password/ordinary',
+    url: "/buyer/passport/member/wallet/update-password/ordinary",
     method: Method.GET,
     needToken: true,
-    data: params
-  })
+    data: params,
+  });
 }
 
 // 修改会员资料
 export function editMemberInfo(params: Query = {}): Promise<BuyerResponse> {
   return request({
-    url: '/buyer/passport/member/editOwn',
+    url: "/buyer/passport/member/editOwn",
     method: Method.PUT,
     needToken: true,
     data: params,
-    loading: false
-  })
+    loading: false,
+  });
 }
 
 // 修改密码
@@ -58,15 +58,15 @@ export function editPwd(params: Query = {}): Promise<BuyerResponse> {
     needToken: true,
     data: params,
     loading: false,
-    skipMessage: true
-  })
+    skipMessage: true,
+  });
 }
 
 // 获取密码状态
-export function logout () {
+export function logout() {
   return request({
-    url: '/buyer/passport/member/logout',
+    url: "/buyer/passport/member/logout",
     method: Method.POST,
-    needToken: true
-  })
+    needToken: true,
+  });
 }

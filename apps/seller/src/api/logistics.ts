@@ -4,11 +4,9 @@ import {
   postRequest,
   putRequest,
   deleteRequest,
-  getRequestHasHeader
+  getRequestHasHeader,
 } from "@/libs/axios";
 import type { Query } from "@/types/api";
-
-
 
 import type { PageRows } from "@/types/vo/common";
 // 分页获取物流公司
@@ -21,7 +19,7 @@ export const delLogistics = (id: string | number) => {
 };
 // 添加
 export const addLogistics = (params: Query) => {
-  return postRequest<null>(`/other/logistics/save`,params);
+  return postRequest<null>(`/other/logistics/save`, params);
 };
 // 通过id查询详情
 export const getLogisticsDetail = (id: string | number) => {
@@ -29,13 +27,13 @@ export const getLogisticsDetail = (id: string | number) => {
 };
 // 编辑
 export const updateLogistics = (id: string | number, params: Query) => {
-  return putRequest<null>(`/other/logistics/${id}`,params);
+  return putRequest<null>(`/other/logistics/${id}`, params);
 };
 
 /** 获取商家已选择物流公司并且使用电子面单列表 */
 export const getCheckedOn = <T = unknown>(params: Query = {}) => {
   return getRequest<T[]>(`/other/logistics/getCheckedFaceSheet`, params);
-}
+};
 
 /**
  * 获取平台物流设置的类型（SHUNFENG / KUAIDINIAO / KUAIDI100）。
@@ -45,10 +43,8 @@ export const getCheckedOn = <T = unknown>(params: Query = {}) => {
  */
 export const getLogisticsSetting = () => {
   return getRequest<string>(`/other/logistics/setting`);
-}
+};
 
-export const getShunFengFaceSheet = (url: string | number, headers: Record<string, string>) =>{
+export const getShunFengFaceSheet = (url: string | number, headers: Record<string, string>) => {
   return getRequestHasHeader(`${url}`, undefined, headers);
-}
-
-
+};

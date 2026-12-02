@@ -20,9 +20,7 @@ type RefreshableConfig = InternalAxiosRequestConfig & {
 };
 
 /** 统一请求路径前缀（Vite：用 import.meta.env.DEV 替代 process.env.NODE_ENV） */
-export const sellerUrl = import.meta.env.DEV
-  ? BASE.API_DEV.seller
-  : BASE.API_PROD.seller;
+export const sellerUrl = import.meta.env.DEV ? BASE.API_DEV.seller : BASE.API_PROD.seller;
 
 export const baseUrl = sellerUrl + BASE.PREFIX;
 /** 文件上传接口 */
@@ -65,7 +63,7 @@ service.interceptors.request.use(
   (err: unknown) => {
     Message.error("请求超时");
     return Promise.reject(err);
-  }
+  },
 );
 
 // http response 拦截器
@@ -123,13 +121,11 @@ service.interceptors.response.use(
     } else {
       // 断网/超时等无响应的错误
       Message.error(
-        axiosError.code === "ECONNABORTED"
-          ? "请求超时，请稍后重试"
-          : "网络异常，请检查网络连接"
+        axiosError.code === "ECONNABORTED" ? "请求超时，请稍后重试" : "网络异常，请检查网络连接",
       );
     }
     return Promise.reject(error);
-  }
+  },
 );
 
 /** 刷新 token 单例 Promise：并发 403 时共享同一次刷新，避免重复请求与轮询 */
@@ -177,7 +173,7 @@ type Params = Record<string, unknown> | undefined;
 export const getRequest = <T = unknown>(
   url: string,
   params?: Params,
-  resBlob?: string
+  resBlob?: string,
 ): Promise<ResultMessage<T>> => {
   const data: AxiosRequestConfig = {
     method: "get",
@@ -195,7 +191,7 @@ export const getRequest = <T = unknown>(
 export const getRequestHasHeader = <T = unknown>(
   url: string,
   params?: Params,
-  headers?: Record<string, string>
+  headers?: Record<string, string>,
 ): Promise<ResultMessage<T>> => {
   return service({
     method: "get",
@@ -214,7 +210,7 @@ export const getRequestHasHeader = <T = unknown>(
 export const postRequest = <T = unknown>(
   url: string,
   params?: unknown,
-  headers?: Record<string, string>
+  headers?: Record<string, string>,
 ): Promise<ResultMessage<T>> =>
   service({
     method: "post",
@@ -233,7 +229,7 @@ export const postRequest = <T = unknown>(
 /** 不带 form 表单、不走 transformRequest */
 export const postRequestWithNoForm = <T = unknown>(
   url: string,
-  params?: unknown
+  params?: unknown,
 ): Promise<ResultMessage<T>> =>
   service({
     method: "post",
@@ -245,7 +241,7 @@ export const postRequestWithNoForm = <T = unknown>(
 export const putRequest = <T = unknown>(
   url: string,
   params?: unknown,
-  headers?: Record<string, string>
+  headers?: Record<string, string>,
 ): Promise<ResultMessage<T>> =>
   service({
     method: "put",
@@ -263,7 +259,7 @@ export const putRequest = <T = unknown>(
 
 export const putRequestWithNoForm = <T = unknown>(
   url: string,
-  params?: unknown
+  params?: unknown,
 ): Promise<ResultMessage<T>> =>
   service({
     method: "put",
@@ -274,7 +270,7 @@ export const putRequestWithNoForm = <T = unknown>(
 
 export const deleteRequest = <T = unknown>(
   url: string,
-  params?: Params
+  params?: Params,
 ): Promise<ResultMessage<T>> =>
   service({
     method: "delete",
@@ -285,7 +281,7 @@ export const deleteRequest = <T = unknown>(
 
 export const importRequest = <T = unknown>(
   url: string,
-  params?: unknown
+  params?: unknown,
 ): Promise<ResultMessage<T>> =>
   service({
     method: "post",
@@ -296,7 +292,7 @@ export const importRequest = <T = unknown>(
 
 export const uploadFileRequest = <T = unknown>(
   url: string,
-  params?: unknown
+  params?: unknown,
 ): Promise<ResultMessage<T>> =>
   service({
     method: "post",
@@ -313,21 +309,21 @@ export const uploadFileRequest = <T = unknown>(
  */
 export const getRequestWithNoToken = <T = unknown>(
   url: string,
-  params?: Params
+  params?: Params,
 ): Promise<ResultMessage<T>> =>
   service({ method: "get", url: `${url}`, params }) as Promise<ResultMessage<T>>;
 
 /** 无需 token 验证的请求，避免旧 token 过期导致请求失败 */
 export const postRequestWithNoToken = <T = unknown>(
   url: string,
-  params?: Params
+  params?: Params,
 ): Promise<ResultMessage<T>> =>
   service({ method: "post", url: `${url}`, params }) as Promise<ResultMessage<T>>;
 
 /** 无需 token 验证的请求，避免旧 token 过期导致请求失败 */
 export const postRequestWithNoTokenData = <T = unknown>(
   url: string,
-  params?: unknown
+  params?: unknown,
 ): Promise<ResultMessage<T>> =>
   service({
     method: "post",

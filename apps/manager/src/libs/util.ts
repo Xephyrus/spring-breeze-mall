@@ -61,37 +61,22 @@ type RouterUtil = {
   /** 路由 name 可能是 string | number | symbol（vue-router 的 RouteRecordName） */
   isSameRoutePage(
     a?: { name?: unknown; path?: string },
-    b?: { name?: unknown; path?: string }
+    b?: { name?: unknown; path?: string },
   ): boolean;
-  findOpenedPageIndex(
-    pageOpenedList: OpenedPage[],
-    name?: unknown,
-    path?: string
-  ): number;
+  findOpenedPageIndex(pageOpenedList: OpenedPage[], name?: unknown, path?: string): number;
   clearDynamicRoutes(): void;
-  collectLeafRoutes(
-    routes: MenuDataNode[],
-    result?: RouteLeaf[],
-    parentPath?: string
-  ): RouteLeaf[];
-  registerDynamicRoutes(
-    menuData: unknown,
-    options?: { rematch?: boolean }
-  ): void;
+  collectLeafRoutes(routes: MenuDataNode[], result?: RouteLeaf[], parentPath?: string): RouteLeaf[];
+  registerDynamicRoutes(menuData: unknown, options?: { rematch?: boolean }): void;
   bootstrapDynamicRoutesFromCache(): boolean;
   title(title?: string): void;
   oneOf<T>(ele: T, targetArr: readonly T[]): boolean;
-  openNewPage(
-    name: string,
-    argu?: Record<string, unknown>,
-    query?: Record<string, unknown>
-  ): void;
+  openNewPage(name: string, argu?: Record<string, unknown>, query?: Record<string, unknown>): void;
   toDefaultPage(
     routers: MenuDataNode[],
     name: string,
     /** 注意：调用方传的是 router 实例（原实现调 route.replace） */
     route: Router,
-    next: () => void
+    next: () => void,
   ): void;
   initRouter(): void;
   initAllMenuData(constRoutes: MenuDataNode[], data: MenuDataNode[]): void;
@@ -111,7 +96,7 @@ util.normalizeRoutePath = function (path?: string) {
 
 util.isSameRoutePage = function (
   a?: { name?: unknown; path?: string },
-  b?: { name?: unknown; path?: string }
+  b?: { name?: unknown; path?: string },
 ) {
   if (!a || !b) return false;
   if (a.name && b.name && String(a.name) === String(b.name)) return true;
@@ -120,16 +105,12 @@ util.isSameRoutePage = function (
   return !!(pathA && pathB && pathA === pathB);
 };
 
-util.findOpenedPageIndex = function (
-  pageOpenedList: OpenedPage[],
-  name?: unknown,
-  path?: string
-) {
+util.findOpenedPageIndex = function (pageOpenedList: OpenedPage[], name?: unknown, path?: string) {
   const normalizedPath = util.normalizeRoutePath(path);
   return pageOpenedList.findIndex(
     (item) =>
       item.name === name ||
-      (normalizedPath && util.normalizeRoutePath(item.path) === normalizedPath)
+      (normalizedPath && util.normalizeRoutePath(item.path) === normalizedPath),
   );
 };
 
@@ -147,7 +128,7 @@ util.clearDynamicRoutes = function () {
 util.collectLeafRoutes = function (
   routes: MenuDataNode[],
   result: RouteLeaf[] = [],
-  parentPath = ""
+  parentPath = "",
 ) {
   routes.forEach((route) => {
     let segment = route.path != null ? String(route.path) : "";
@@ -157,11 +138,7 @@ util.collectLeafRoutes = function (
 
     if (hasChildren) {
       util.collectLeafRoutes(route.children as MenuDataNode[], result, fullPath);
-    } else if (
-      route.name &&
-      route.component &&
-      !String(route.name).endsWith("__layout")
-    ) {
+    } else if (route.name && route.component && !String(route.name).endsWith("__layout")) {
       result.push({
         path: fullPath || segment || route.name,
         name: route.name,
@@ -174,10 +151,7 @@ util.collectLeafRoutes = function (
 };
 
 /** Vue Router 4：动态路由必须挂到 otherRouter（见 router.ts）下，且刷新/热更新后需重新注册 */
-util.registerDynamicRoutes = function (
-  menuData: unknown,
-  options: { rematch?: boolean } = {}
-) {
+util.registerDynamicRoutes = function (menuData: unknown, options: { rematch?: boolean } = {}) {
   const router = getRouter();
   if (!router) return;
   const { rematch = true } = options;
@@ -193,11 +167,7 @@ util.registerDynamicRoutes = function (
     const base = String(top.path || "").replace(/^\//, "");
     if (top.children && top.children.length) {
       util.collectLeafRoutes(top.children, leaves, base);
-    } else if (
-      top.name &&
-      top.component &&
-      !String(top.name).endsWith("__layout")
-    ) {
+    } else if (top.name && top.component && !String(top.name).endsWith("__layout")) {
       leaves.push({
         path: base || top.name,
         name: top.name,
@@ -225,10 +195,7 @@ util.registerDynamicRoutes = function (
     if (router.hasRoute("other-router")) {
       router.addRoute("other-router", record);
     } else {
-      console.warn(
-        "[router] 父路由 otherRouter 不存在，按顶级路由注册:",
-        leaf.name
-      );
+      console.warn("[router] 父路由 otherRouter 不存在，按顶级路由注册:", leaf.name);
       router.addRoute({
         ...record,
         path: "/" + String(routePath).replace(/^\/+/, ""),
@@ -247,12 +214,7 @@ util.registerDynamicRoutes = function (
     util.dynamicRouteNames.push("error-404");
   }
 
-  if (
-    rematch &&
-    pendingUnmatched &&
-    pendingPath &&
-    pendingPath !== "/login"
-  ) {
+  if (rematch && pendingUnmatched && pendingPath && pendingPath !== "/login") {
     const resolved = router.resolve(pendingPath);
     if (resolved.matched.length > 0) {
       router.replace(pendingPath).catch(() => {});
@@ -291,7 +253,7 @@ util.oneOf = function <T>(ele: T, targetArr: readonly T[]) {
 util.openNewPage = function (
   name: string,
   argu?: Record<string, unknown>,
-  query?: Record<string, unknown>
+  query?: Record<string, unknown>,
 ) {
   const appStore = useAppStore();
   const pageOpenedList = appStore.pageOpenedList as OpenedPage[];
@@ -343,18 +305,14 @@ util.toDefaultPage = function (
   routers: MenuDataNode[],
   name: string,
   route: Router,
-  next: () => void
+  next: () => void,
 ) {
   const len = routers.length;
   let i = 0;
   let notHandle = true;
   while (i < len) {
     const item = routers[i];
-    if (
-      item.name == name &&
-      item.children &&
-      item.redirect == undefined
-    ) {
+    if (item.name == name && item.children && item.redirect == undefined) {
       void route.replace({ name: item.children[0].name });
       notHandle = false;
       next();
@@ -390,13 +348,17 @@ util.initRouter = function () {
 
         // 格式化数据，设置 空children 为 null
         for (let i = 0; i < menuData.length; i++) {
-          const t = ((menuData[i] as { children?: Array<{ children?: Array<{ children?: unknown }> }> }).children ?? []) as Array<{ children?: Array<{ children?: unknown }> }>;
+          const t = ((
+            menuData[i] as { children?: Array<{ children?: Array<{ children?: unknown }> }> }
+          ).children ?? []) as Array<{ children?: Array<{ children?: unknown }> }>;
           for (let k = 0; k < t.length; k++) {
             const tt = t[k].children || [];
             for (let z = 0; z < tt.length; z++) {
               tt[z].children = null;
               // 给所有三级路由添加字段，显示一级菜单name，方便点击页签时的选中筛选
-              (tt[z] as { firstRouterName?: unknown }).firstRouterName = (menuData[i] as { name?: unknown }).name;
+              (tt[z] as { firstRouterName?: unknown }).firstRouterName = (
+                menuData[i] as { name?: unknown }
+              ).name;
             }
           }
         }
@@ -404,7 +366,7 @@ util.initRouter = function () {
         util.initAllMenuData(constRoutes, menuData);
         util.registerDynamicRoutes(menuData);
         appStore.updateAppRouter(
-          constRoutes.filter((item) => item.children && item.children.length > 0)
+          constRoutes.filter((item) => item.children && item.children.length > 0),
         );
         util.initMenuData(menuData);
         // 缓存数据 修改加载标识
@@ -444,9 +406,7 @@ util.initMenuData = function (data: MenuDataNode[]) {
   const menuRoutes: MenuDataNode[] = [];
   let menuData = data;
   // 顶部菜单 —— 首页固定置顶
-  const navList: Array<{ name?: string; title?: string }> = [
-    { name: "home-index", title: "首页" },
-  ];
+  const navList: Array<{ name?: string; title?: string }> = [{ name: "home-index", title: "首页" }];
   menuData.forEach((e) => {
     navList.push({ name: e.name, title: e.title });
   });
@@ -484,9 +444,7 @@ util.initMenuData = function (data: MenuDataNode[]) {
   }
   util.initRouterNode(menuRoutes, menuData);
   // 刷新界面菜单
-  appStore.updateMenulist(
-    menuRoutes.filter((item) => (item.children || []).length > 0) as never
-  );
+  appStore.updateMenulist(menuRoutes.filter((item) => (item.children || []).length > 0) as never);
 
   const tagsList: MenuTag[] = [];
   (appStore.routers as MenuTag[]).map((item) => {

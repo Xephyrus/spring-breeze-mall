@@ -47,6 +47,6 @@ export const ServeGetGoodsDetail = (data: Query, options: RequestOptions = {}) =
   return get(
     `${config.BASE_BUYER}/buyer/goods/goods/sku/${data.goodsId}/${data.skuId}`,
     {},
-    options
+    options,
   );
 };

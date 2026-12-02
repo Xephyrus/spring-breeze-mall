@@ -57,7 +57,7 @@ export default class Talk extends Base {
 
     // 判断发送者是否已在当前用户列表中，不在则触发一次用户信息刷新
     const bridge = getAppBridge();
-    // eslint-disable-next-line eqeqeq -- 前后端 id 类型不一致（string vs number），需宽松比较
+    /* eslint-disable eqeqeq -- 前后端 id 类型不一致（string vs number），需宽松比较 */
     if (this.senderId && !useTalkStore().items.some((item) => item.userId == this.senderId)) {
       (bridge.loadUserSetting as (type: string) => void)("update");
     }
@@ -65,7 +65,6 @@ export default class Talk extends Base {
 
   /** 判断消息发送者是否是我自己 */
   isCurrSender(): boolean {
-    // eslint-disable-next-line eqeqeq -- 前后端 id 类型不一致（string vs number），需宽松比较
     return this.senderId == this.getAccountId();
   }
 
@@ -83,10 +82,8 @@ export default class Talk extends Base {
   getFloatType(): string {
     const userId = this.resource.userId;
 
-    // eslint-disable-next-line eqeqeq -- 前后端 id 类型不一致（string vs number），需宽松比较
     if (userId == 0) return "center";
 
-    // eslint-disable-next-line eqeqeq -- 前后端 id 类型不一致（string vs number），需宽松比较
     return userId == this.getAccountId() ? "right" : "left";
   }
 
@@ -171,7 +168,6 @@ export default class Talk extends Base {
     let receiverId = this.senderId;
     const talkType = this.talkType;
 
-    // eslint-disable-next-line eqeqeq -- 前后端 id 类型不一致（string vs number），需宽松比较
     if (talkType == 1 && this.receiverId != this.getAccountId()) {
       receiverId = this.receiverId;
     } else if (talkType === 2) {
@@ -198,16 +194,18 @@ export default class Talk extends Base {
     const el = document.getElementById("lumenChatPanel");
 
     // 判断滚动条是否在底部
-    const isBottom = el
-      ? Math.ceil(el.scrollTop) + el.clientHeight >= el.scrollHeight
-      : false;
+    const isBottom = el ? Math.ceil(el.scrollTop) + el.clientHeight >= el.scrollHeight : false;
 
-    // eslint-disable-next-line eqeqeq -- 前后端 id 类型不一致（string vs number），需宽松比较
-    if (isBottom || record.userId == this.getAccountId() || record.fromUser == this.getAccountId()) {
+    if (
+      isBottom ||
+      record.userId == this.getAccountId() ||
+      record.fromUser == this.getAccountId()
+    ) {
       nextTick(() => {
         if (el) el.scrollTop = el.scrollHeight;
       });
-    } else {
+    }
+    /* eslint-enable eqeqeq */ else {
       talkStore.SET_TLAK_UNREAD_MESSAGE({
         content: this.getTalkText(),
         nickname: String(record.name ?? ""),
@@ -225,8 +223,7 @@ export default class Talk extends Base {
     });
 
     // 清除该会话未读数
-    // eslint-disable-next-line eqeqeq -- 前后端 id 类型不一致（string vs number），需宽松比较
-    if (this.talkType == 1 && this.getAccountId() !== this.senderId) {
+    if (Number(this.talkType) === 1 && this.getAccountId() !== this.senderId) {
       ServeClearTalkUnreadNum({
         talkType: 1,
         receiverId: this.senderId,

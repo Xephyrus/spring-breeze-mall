@@ -7,8 +7,7 @@ const viewModules = import.meta.glob("../views/**/*.vue") as Record<string, Asyn
 
 // 独立营销页面使用明确导入，保证新目录加入开发服务时能建立模块依赖。
 const VIEW_LOADERS: Record<string, AsyncView> = {
-  "promotions/lottery/LotteryManage": () =>
-    import("@/views/promotions/lottery/lottery-manage.vue"),
+  "promotions/lottery/LotteryManage": () => import("@/views/promotions/lottery/lottery-manage.vue"),
 };
 
 /**
@@ -65,8 +64,7 @@ const VIEW_ALIASES: Record<string, string> = {
   "promotions/edit-bargain-activity-goods": "promotions/bargain/bargain-activity-edit-goods",
   "promotions/manager-coupon": "promotions/coupon/coupon",
   "promotions/gift-card-cash": "promotions/gift-card-cash/gift-card-cash-activity",
-  "promotions/add-gift-card-cash-activity":
-    "promotions/gift-card-cash/gift-card-cash-activity-add",
+  "promotions/add-gift-card-cash-activity": "promotions/gift-card-cash/gift-card-cash-activity-add",
   "promotions/edit-gift-card-cash-activity":
     "promotions/gift-card-cash/gift-card-cash-activity-add",
   "promotions/gift-card-cash-records": "promotions/gift-card-cash/gift-card-cash-records",

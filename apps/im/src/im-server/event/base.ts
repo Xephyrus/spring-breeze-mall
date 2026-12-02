@@ -49,7 +49,7 @@ export default class Base {
   isTalk(
     talkType?: number | string,
     senderId?: number | string,
-    receiverId?: number | string
+    receiverId?: number | string,
   ): boolean {
     const params = this.getTalkParams();
 

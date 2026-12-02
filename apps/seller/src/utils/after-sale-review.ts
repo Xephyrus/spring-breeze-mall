@@ -54,7 +54,7 @@ export function canConfirmAfterSaleReceipt(
   info: {
     serviceStatus?: string;
     afterSaleAllowOperationVO?: { rog?: boolean } | null;
-  } = {}
+  } = {},
 ): boolean {
   const vo = info.afterSaleAllowOperationVO;
   if (vo && vo.rog) return true;
@@ -100,7 +100,7 @@ export function buildAfterSaleTimelineSteps(
     mDeliverTime?: string;
     refundTime?: string;
   } = {},
-  isRefundOnly = false
+  isRefundOnly = false,
 ): AfterSaleTimelineStep[] {
   if (!info.serviceStatus) return [];
   const abnormalNames: Record<string, string> = {

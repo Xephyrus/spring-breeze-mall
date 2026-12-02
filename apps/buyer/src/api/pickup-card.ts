@@ -4,11 +4,30 @@ import type { Query } from "@/types/api";
  * @author Bulbasaur
  * @since 2026-11-05
  */
-import request, { Method } from '@/plugins/request.js';
+import request, { Method } from "@/plugins/request.js";
 
 /** 查询当前会员的卡规则及候选 SKU。 */
-export const getPickupCard = (id: string | number) => request({ url: `/buyer/promotion/pickupCard/${encodeURIComponent(String(id))}`, method: Method.GET, needToken: true });
+export const getPickupCard = (id: string | number) =>
+  request({
+    url: `/buyer/promotion/pickupCard/${encodeURIComponent(String(id))}`,
+    method: Method.GET,
+    needToken: true,
+  });
 /** 服务端校验商品与地址，返回零现金试算。 */
-export const previewPickupCard = (data: Query) => request({ url: '/buyer/promotion/pickupCard/preview', method: Method.POST, needToken: true, headers: { 'Content-Type': 'application/json' }, data: { ...data, client: 'PC' } });
+export const previewPickupCard = (data: Query) =>
+  request({
+    url: "/buyer/promotion/pickupCard/preview",
+    method: Method.POST,
+    needToken: true,
+    headers: { "Content-Type": "application/json" },
+    data: { ...data, client: "PC" },
+  });
 /** 一次兑换；重试返回同一卡已创建的交易。 */
-export const redeemPickupCard = (data: Query) => request({ url: '/buyer/promotion/pickupCard/redeem', method: Method.POST, needToken: true, headers: { 'Content-Type': 'application/json' }, data: { ...data, client: 'PC' } });
+export const redeemPickupCard = (data: Query) =>
+  request({
+    url: "/buyer/promotion/pickupCard/redeem",
+    method: Method.POST,
+    needToken: true,
+    headers: { "Content-Type": "application/json" },
+    data: { ...data, client: "PC" },
+  });

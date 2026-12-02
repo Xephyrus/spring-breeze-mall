@@ -167,7 +167,7 @@ class WsSocket {
     const delay = this.nextDelay();
     this.retryCount += 1;
     this.showDisconnectedTip(
-      `正在重新连接（第 ${this.retryCount}/${maxAttempts} 次，${Math.round(delay / 1000)} 秒后重试）`
+      `正在重新连接（第 ${this.retryCount}/${maxAttempts} 次，${Math.round(delay / 1000)} 秒后重试）`,
     );
     useDialogueStore().SET_WS_STATUS(true);
 
@@ -211,7 +211,7 @@ class WsSocket {
       if (new RegExp("(" + k + ")").test(_format)) {
         _format = _format.replace(
           RegExp.$1,
-          RegExp.$1.length === 1 ? String(o[k]) : ("00" + o[k]).substr(("" + o[k]).length)
+          RegExp.$1.length === 1 ? String(o[k]) : ("00" + o[k]).substr(("" + o[k]).length),
         );
       }
     }

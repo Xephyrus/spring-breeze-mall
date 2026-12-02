@@ -25,7 +25,7 @@ describe("formatGoodsSpecs", () => {
         images: ["a.png"],
         备注: "",
         nested: { a: 1 },
-      })
+      }),
     ).toBe("颜色：红，尺码：L");
   });
 

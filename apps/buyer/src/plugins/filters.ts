@@ -25,7 +25,7 @@ export function unixToDate(unix?: number | null, format?: string): string {
     if (new RegExp("(" + k + ")").test(_format)) {
       _format = _format.replace(
         RegExp.$1,
-        RegExp.$1.length === 1 ? String(o[k]) : ("00" + o[k]).substr(("" + o[k]).length)
+        RegExp.$1.length === 1 ? String(o[k]) : ("00" + o[k]).substr(("" + o[k]).length),
       );
     }
   }

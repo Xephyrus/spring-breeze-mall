@@ -7,7 +7,7 @@
 /** 遍历对象（任意结构，回调返回 false 时中断） */
 export function objForEach(
   obj: Record<string, unknown>,
-  fn: (this: Record<string, unknown>, key: string, value: unknown) => unknown
+  fn: (this: Record<string, unknown>, key: string, value: unknown) => unknown,
 ): void {
   for (const key in obj) {
     if (Object.prototype.hasOwnProperty.call(obj, key)) {
@@ -22,7 +22,7 @@ export function objForEach(
 /** 遍历类数组 */
 export function arrForEach(
   fakeArr: ArrayLike<unknown>,
-  fn: (this: ArrayLike<unknown>, item: unknown, index: number) => unknown
+  fn: (this: ArrayLike<unknown>, item: unknown, index: number) => unknown,
 ): void {
   const length = fakeArr.length || 0;
   for (let i = 0; i < length; i++) {
@@ -83,7 +83,7 @@ export function getPasteText(e: ClipboardLikeEvent): string {
 export function getPasteHtml(
   e: ClipboardLikeEvent,
   filterStyle?: boolean,
-  ignoreImg?: boolean
+  ignoreImg?: boolean,
 ): string | undefined {
   const clipboardData = resolveClipboardData(e);
   // pasteText 两个分支都会赋值；pasteHtml 在旧浏览器分支保持空串

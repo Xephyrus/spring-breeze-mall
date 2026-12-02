@@ -2,9 +2,10 @@
  * 运营端预约服务 API
  */
 import { getRequest, postRequestWithNoForm, putRequestWithNoForm } from "@/libs/axios";
-import type { PageRows } from '@/types/vo/common';
+import type { PageRows } from "@/types/vo/common";
 
-export const getManagerWorkOrderPage = (params?: Record<string, unknown>) => getRequest<PageRows>("/appointment/work-orders", params);
+export const getManagerWorkOrderPage = (params?: Record<string, unknown>) =>
+  getRequest<PageRows>("/appointment/work-orders", params);
 
 export const getAppointmentOrderSettings = () => getRequest("/appointment/settings");
 

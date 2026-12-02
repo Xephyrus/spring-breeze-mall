@@ -22,7 +22,22 @@ export const AUTO_HEIGHT_COMP_TYPES = [
 ] as const;
 
 /** 历史遗留的固定行高（数字/字符串都要清掉） */
-export const LEGACY_ROW_HEIGHTS = [40, "40", 280, "280", 420, "420", 560, "560", 620, "620", 980, "980", 1270, "1270"] as const;
+export const LEGACY_ROW_HEIGHTS = [
+  40,
+  "40",
+  280,
+  "280",
+  420,
+  "420",
+  560,
+  "560",
+  620,
+  "620",
+  980,
+  "980",
+  1270,
+  "1270",
+] as const;
 
 /** 合计组件 widthRatio；缺省按 100 */
 export function sumWidthRatio(components: PcComponent[] | null | undefined): number {
@@ -49,9 +64,7 @@ export function normalizeRows(list: PcRow[] | null | undefined): PcRow[] {
       }
       const hasAutoComp =
         Array.isArray(r.components) &&
-        r.components.some((c) =>
-          (AUTO_HEIGHT_COMP_TYPES as readonly string[]).includes(c?.type)
-        );
+        r.components.some((c) => (AUTO_HEIGHT_COMP_TYPES as readonly string[]).includes(c?.type));
       if (hasAutoComp && legacy.has(String(r.rowStyle.height))) {
         r.rowStyle.height = "";
       }
@@ -62,7 +75,10 @@ export function normalizeRows(list: PcRow[] | null | undefined): PcRow[] {
 }
 
 /** 两行宽度合计 ≤ 101 时可同行合并 */
-export function canMergeRows(prevRow: PcRow | null | undefined, curRow: PcRow | null | undefined): boolean {
+export function canMergeRows(
+  prevRow: PcRow | null | undefined,
+  curRow: PcRow | null | undefined,
+): boolean {
   if (!prevRow || !curRow) return false;
   return sumWidthRatio(prevRow.components) + sumWidthRatio(curRow.components) <= 101;
 }
@@ -79,7 +95,7 @@ export function canMergeWithPrev(list: PcRow[], rIndex: number): boolean {
  */
 export function mergeRowWithPrev(
   list: PcRow[],
-  rIndex: number
+  rIndex: number,
 ): { list: PcRow[]; selectedRowId: string } | null {
   if (!canMergeWithPrev(list, rIndex)) return null;
   const next = list.slice();

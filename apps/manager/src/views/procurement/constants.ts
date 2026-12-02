@@ -48,7 +48,9 @@ export const STOCK_REASON_CATEGORY = {
 };
 
 export function stockReasonCategoryText(category: string | undefined) {
-  return (STOCK_REASON_CATEGORY as Record<string, string>)[String(category ?? "")] || category || "-";
+  return (
+    (STOCK_REASON_CATEGORY as Record<string, string>)[String(category ?? "")] || category || "-"
+  );
 }
 
 export function procurementStatusText(status: string | undefined) {
@@ -78,7 +80,7 @@ export function formatMoney(val: string | number | null | undefined) {
 export function exportCsv(
   filename: string,
   headers: string[],
-  rows: Array<Array<string | number | null | undefined>>
+  rows: Array<Array<string | number | null | undefined>>,
 ) {
   const escape = (v: string | number | null | undefined) => {
     const s = v == null ? "" : String(v);

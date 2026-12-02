@@ -16,8 +16,8 @@ import type { Query } from "@/types/api";
 import type { PageRows } from "@/types/vo/common";
 //获取所有city
 export const getAllCity = (params: Query) => {
-  return getRequest<unknown>(sellerUrl+'/store/common/region/allCity', params)
-}
+  return getRequest<unknown>(sellerUrl + "/store/common/region/allCity", params);
+};
 
 // 获取全部权限数据
 export const getCurrentPermissionList = (params?: Query) => {
@@ -32,7 +32,6 @@ export const getHomeNotice = (_params: Query) => {
 export const getSellerHomeData = (params: Query) => {
   return getRequest<unknown>("/statistics/index", params);
 };
-
 
 // 登陆
 export const login = (params: Query) => {
@@ -55,8 +54,8 @@ export const userInfo = (params: Query) => {
 };
 // 获取登录信息
 export const userMsg = (params: Query) => {
-  return getRequest<unknown>('/settings/storeSettings', params)
-}
+  return getRequest<unknown>("/settings/storeSettings", params);
+};
 
 /** 当前店铺首页小程序葵花码 */
 export const getStoreMpQrcode = () => {
@@ -239,7 +238,6 @@ export const getFileListData = (params: Query) => {
   return getRequest<unknown>(`${sellerUrl}/store/common/file`, params);
 };
 
-
 // 复制文件
 export const copyFile = (params: Query) => {
   return postRequest<null>(`${sellerUrl}/store/common/file/copy`, params);
@@ -257,14 +255,10 @@ export const aliDownloadFile = (fKey: Query, params: Query) => {
   return getRequest<unknown>(`${sellerUrl}/store/common/file/ali/download/${fKey}`, params);
 };
 
-
 // base64上传
 export const base64Upload = (params: Query) => {
   return postRequest<null>("/store/common/upload/file", params);
 };
-
-
-
 
 // 添加商品计量单位
 export const addGoodsUnit = (params: Query) => {
@@ -381,7 +375,7 @@ export const getClerk = (id: string | number) => {
 };
 
 export const editOtherUser = (id: string | number, params: Query) => {
-  return putRequest<null>(`/clerk/${id}`,params);
+  return putRequest<null>(`/clerk/${id}`, params);
 };
 
 // /**
@@ -391,23 +385,22 @@ export const editOtherUser = (id: string | number, params: Query) => {
 //   return getRequest<unknown>("/permission/department/search", params);
 // };
 
-
 // 获取文件目录列表
 export const getFileDirectory = () => {
-  return getRequest<unknown>(sellerUrl+`/store/common/fileDirectory`);
+  return getRequest<unknown>(sellerUrl + `/store/common/fileDirectory`);
 };
 
 // 添加文件目录
 export const addFileDirectory = (params: Query) => {
-  return postRequestWithNoForm<null>(sellerUrl+`/store/common/fileDirectory`,params);
+  return postRequestWithNoForm<null>(sellerUrl + `/store/common/fileDirectory`, params);
 };
 
 // 修改文件目录
 export const updateFileDirectory = (params: Query) => {
-  return putRequestWithNoForm<null>(sellerUrl+`/store/common/fileDirectory`,params);
+  return putRequestWithNoForm<null>(sellerUrl + `/store/common/fileDirectory`, params);
 };
 
 // 删除文件目录
 export const delFileDirectory = (id: string | number) => {
-  return deleteRequest<null>(sellerUrl+`/store/common/fileDirectory/${id}`);
+  return deleteRequest<null>(sellerUrl + `/store/common/fileDirectory/${id}`);
 };

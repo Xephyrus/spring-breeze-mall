@@ -77,7 +77,7 @@ export default {
               topPer: 0,
               heightPer: 1,
             }),
-            true
+            true,
           );
         } else if (container.width < _.MIN_LIMIT && itemInfo.height > _.MIN_LIMIT) {
           ctx.changeItem(
@@ -85,7 +85,7 @@ export default {
               leftPer: 0,
               widthPer: 1,
             }),
-            true
+            true,
           );
         } else if (itemInfo.width > _.MIN_LIMIT && itemInfo.height > _.MIN_LIMIT) {
           ctx.changeItem(perInfo, true);

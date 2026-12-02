@@ -522,7 +522,14 @@ export type WapFlexOneOptions = {
   contentRadius?: number;
   bgColor?: string;
   imgRadius?: number;
-  list: Array<{ img?: string; url?: string; link?: string; title?: string; size?: string; zoneInfo?: unknown }>;
+  list: Array<{
+    img?: string;
+    url?: string;
+    link?: string;
+    title?: string;
+    size?: string;
+    zoneInfo?: unknown;
+  }>;
 };
 
 /** H5 积分商品 */
@@ -964,7 +971,7 @@ export function isPcComponentType(type: string | undefined): type is PcComponent
 /** 取 H5 组件的 options（带类型收窄） */
 export function getWapOptions<K extends WapComponentType>(
   component: { type?: string; options?: unknown } | null | undefined,
-  type: K
+  type: K,
 ): WapOptionsMap[K] | null {
   if (!component || component.type !== type || !component.options) return null;
   return component.options as WapOptionsMap[K];
@@ -973,7 +980,7 @@ export function getWapOptions<K extends WapComponentType>(
 /** 取 PC 组件的 options（带类型收窄） */
 export function getPcOptions<K extends PcComponentType>(
   component: { type?: string; options?: unknown } | null | undefined,
-  type: K
+  type: K,
 ): PcOptionsMap[K] | null {
   if (!component || component.type !== type || !component.options) return null;
   return component.options as PcOptionsMap[K];
@@ -982,7 +989,7 @@ export function getPcOptions<K extends PcComponentType>(
 /** H5 页面里按 key 找组件 */
 export function findWapComponent(
   pageData: WapPageData | null | undefined,
-  key: string
+  key: string,
 ): WapComponent | undefined {
   return pageData?.list.find((item) => item.key === key);
 }
@@ -990,7 +997,7 @@ export function findWapComponent(
 /** PC 页面里按 id 找组件（穿透行） */
 export function findPcComponent(
   pageData: PcPageData | null | undefined,
-  id: string
+  id: string,
 ): { component: PcComponent; row: PcRow; index: number } | undefined {
   for (const row of pageData?.list ?? []) {
     const index = row.components.findIndex((item) => item.id === id);
@@ -1005,9 +1012,11 @@ export function findPcComponent(
  */
 export function parsePageData<TPage extends PcPageData | WapPageData>(
   pageDataRaw: string | null | undefined,
-  clientType: "PC" | "H5"
+  clientType: "PC" | "H5",
 ): TPage {
-  const fallback = (clientType === "PC" ? { version: 2, list: [] } : { list: [] }) as unknown as TPage;
+  const fallback = (clientType === "PC"
+    ? { version: 2, list: [] }
+    : { list: [] }) as unknown as TPage;
   if (!pageDataRaw) return fallback;
   try {
     const parsed = JSON.parse(pageDataRaw) as TPage;

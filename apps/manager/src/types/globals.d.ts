@@ -1,28 +1,25 @@
 import type { ResultMessage } from "@spring-breeze/shared";
-import type { LooseRecord } from './loose';
+import type { LooseRecord } from "./loose";
 
 declare module "vue" {
   interface ComponentCustomProperties {
     getRequest: (
       url: string,
       params?: Record<string, unknown>,
-      resBlob?: string
+      resBlob?: string,
     ) => Promise<ResultMessage>;
     postRequest: (
       url: string,
       params?: unknown,
       headers?: Record<string, string>,
-      timeout?: number
+      timeout?: number,
     ) => Promise<ResultMessage>;
     putRequest: (
       url: string,
       params?: unknown,
-      headers?: Record<string, string>
+      headers?: Record<string, string>,
     ) => Promise<ResultMessage>;
-    deleteRequest: (
-      url: string,
-      params?: Record<string, unknown>
-    ) => Promise<ResultMessage>;
+    deleteRequest: (url: string, params?: Record<string, unknown>) => Promise<ResultMessage>;
     importRequest: (url: string, params?: unknown) => Promise<ResultMessage>;
     uploadFileRequest: (url: string, params?: unknown) => Promise<ResultMessage>;
     setStore: (name: string, content: unknown) => void;
@@ -38,4 +35,3 @@ declare module "vue" {
 }
 
 export {};
-

@@ -37,8 +37,7 @@ export interface SellerConfig {
   };
 }
 
-const mapConfig: InjectedMapConfig =
-  (typeof window !== "undefined" && window.BASE?.MAP) || {};
+const mapConfig: InjectedMapConfig = (typeof window !== "undefined" && window.BASE?.MAP) || {};
 
 const config: SellerConfig = {
   title: "lilishop", // 配置显示在浏览器标签的 title

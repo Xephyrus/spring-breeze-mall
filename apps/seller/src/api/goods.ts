@@ -5,7 +5,7 @@ import {
   putRequest,
   deleteRequest,
   postRequestWithNoForm,
-  uploadFileRequest
+  uploadFileRequest,
 } from "@/libs/axios";
 import { downloadBlob } from "@/utils/download-blob";
 import type { Query } from "@/types/api";
@@ -147,8 +147,8 @@ export const addGoodsGroupItems = (groupId: string | number, goodsIds: Query) =>
 };
 // 获取商品数量
 export const getGoodsNumerData = (params: Query) => {
-    return getRequest<unknown>('/goods/goods/goodsNumber', params)
-}
+  return getRequest<unknown>("/goods/goods/goodsNumber", params);
+};
 //  获取待审核商品分页列表
 export const getAuthGoodsListData = (params: Query) => {
   return getRequest<unknown[]>("/goods/auth/list", params);
@@ -187,7 +187,10 @@ export const getCategoryParamsListData = (id: string | number, params: Query) =>
   return getRequest<unknown>(`/goods/categoryParameters/${id}`, params);
 };
 //查询商品绑定参数信息
-export const getCategoryParamsByGoodsId = (goodsId: string | number, categoryId: string | number) => {
+export const getCategoryParamsByGoodsId = (
+  goodsId: string | number,
+  categoryId: string | number,
+) => {
   return getRequest<unknown>(`/goods/parameters/${goodsId}/${categoryId}`);
 };
 //更新或者保存参数
@@ -223,8 +226,8 @@ export const insertSpecSeller = (params: Query) => {
 
 //  导出商品库存
 export const queryExportStock = (params: Query) => {
-  return getRequest<Blob>(`/goods/goods/queryExportStock`, params, "blob")
-}
+  return getRequest<Blob>(`/goods/goods/queryExportStock`, params, "blob");
+};
 
 // 下载商品库存导入模板
 export const downloadStockTemplate = () => {
@@ -233,19 +236,19 @@ export const downloadStockTemplate = () => {
 
 // 上传商品库存列表
 export const importStockExcel = (params: Query) => {
-  return postRequestWithNoForm<null>(`/goods/goods/importStockExcel`, params );
+  return postRequestWithNoForm<null>(`/goods/goods/importStockExcel`, params);
 };
 
 //  更新商品库存
 export const updateGoodsSkuStocks = (params: Query) => {
   return putRequest<null>("/goods/goods/update/stocks", params, {
-    "Content-Type": "application/json"
+    "Content-Type": "application/json",
   });
 };
 // 更新商品库存预警
 export const updateGoodsAlertStocks = (params: Query) => {
   return putRequest<null>("/goods/goods/update/alert/stocks", params, {
-    "Content-Type": "application/json"
+    "Content-Type": "application/json",
   });
 };
 
@@ -281,13 +284,13 @@ export const cancelGoodsMarketSchedule = (goodsId: string | number, status: stri
 
 export const scheduleGoodsMarket = (params: Query) => {
   return postRequest<null>(`/goods/goods/schedule/market`, params, {
-    "Content-Type": "application/json"
+    "Content-Type": "application/json",
   });
 };
 
 // 获取商品单位列表
 export const getGoodsUnitList = (params: Query) => {
-  return getRequest<unknown>(`/goods/goodsUnit`,params);
+  return getRequest<unknown>(`/goods/goodsUnit`, params);
 };
 //根据分类id获取关联品牌
 export const getCategoryBrandListDataSeller = (categoryId: Query, params: Query) => {
@@ -296,13 +299,13 @@ export const getCategoryBrandListDataSeller = (categoryId: Query, params: Query)
 
 export function createGoods(params: Query) {
   return postRequest<null>("/goods/goods/create", params, {
-    "Content-Type": "application/json"
+    "Content-Type": "application/json",
   });
 }
 
 export function editGoods(goodsId: string | number, params: Query) {
   return putRequest<null>(`/goods/goods/update/${goodsId}`, params, {
-    "Content-Type": "application/json"
+    "Content-Type": "application/json",
   });
 }
 
@@ -319,7 +322,7 @@ export const getDraftGoodsDetail = (id: string | number) => {
 // 保存草稿商品
 export function saveDraftGoods(params: Query) {
   return postRequest<null>("/goods/draftGoods/save", params, {
-    "Content-Type": "application/json"
+    "Content-Type": "application/json",
   });
 }
 
@@ -337,7 +340,6 @@ export const getCategoryParamsListDataSeller = (id: string | number, params: Que
 export const batchShipTemplate = (params: Query) => {
   return putRequest<null>(`/goods/goods/freight`, params);
 };
-
 
 // 获取订单统计图表
 export const getOrderChart = (params: Query) => {
@@ -383,12 +385,12 @@ export const refundPriceStatistics = (params: Query) => {
 
 //下载结算单
 export const downLoadGoods = () => {
-  return getRequest<Blob>(`/goods/import/downLoad`, {}, "blob")
-}
+  return getRequest<Blob>(`/goods/import/downLoad`, {}, "blob");
+};
 
 // 上传待发货的订单列表
 export const uploadGoodsExcel = (params: Query) => {
-  return postRequestWithNoForm<null>(`/goods/import/import`, params );
+  return postRequestWithNoForm<null>(`/goods/import/import`, params);
 };
 
 /**
@@ -396,8 +398,8 @@ export const uploadGoodsExcel = (params: Query) => {
  * @returns {Promise<void>} 成功时直接触发浏览器下载「商品导入模板.xlsx」
  */
 export const downloadGoodsImportTemplate = async () => {
-  const blob = await getRequest<Blob>('/goods/import/downLoad/v2', {}, "blob");
-  downloadBlob(blob, '商品导入模板.xlsx');
+  const blob = await getRequest<Blob>("/goods/import/downLoad/v2", {}, "blob");
+  downloadBlob(blob, "商品导入模板.xlsx");
 };
 
 /**
@@ -407,6 +409,6 @@ export const downloadGoodsImportTemplate = async () => {
  */
 export const importGoodsExcel = (file: Blob) => {
   const formData = new FormData();
-  formData.append('files', file);
-  return uploadFileRequest<string>('/goods/import/import/v2', formData);
+  formData.append("files", file);
+  return uploadFileRequest<string>("/goods/import/import/v2", formData);
 };

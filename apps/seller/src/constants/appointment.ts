@@ -162,9 +162,7 @@ export interface AppointmentAnswerRow {
  * 兼容两种历史结构：`{ fields: [...], answers: [...] }` 与直接 map。
  * 返回按「每次预约」分组的答案行，空值行会被过滤。
  */
-export function parseFormAnswerGroups(
-  formAnswerJson: unknown,
-): AppointmentAnswerRow[][] {
+export function parseFormAnswerGroups(formAnswerJson: unknown): AppointmentAnswerRow[][] {
   if (!formAnswerJson) return [];
   let data: unknown = formAnswerJson;
   if (typeof data === "string") {

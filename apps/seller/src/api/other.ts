@@ -1,10 +1,5 @@
 // 统一请求路径前缀在libs/axios.js中修改
-import {
-  getRequest,
-  postRequest,
-  putRequest,
-  deleteRequest,
-} from "@/libs/axios";
+import { getRequest, postRequest, putRequest, deleteRequest } from "@/libs/axios";
 import type { Query } from "@/types/api";
 
 /**
@@ -23,22 +18,19 @@ export const getHomeData = (id: string | number) => {
   return getRequest<unknown>(`/settings/pageData/${id}`);
 };
 
-
 /**
  * 查询楼层装修
  *
  */
 export const getHomeList = (params: Query) => {
   return getRequest<unknown>(`/settings/pageData/${params.pageClientType}/pageDataList`, params);
-
 };
-
 
 /**
  * 修改楼层装修
  *
  */
- export const updateHome = (id: string | number, params: Query) => {
+export const updateHome = (id: string | number, params: Query) => {
   return putRequest<null>(`/settings/pageData/update/${id}`, params);
 };
 
@@ -50,7 +42,6 @@ export const removePageHome = (id: string | number) => {
   return deleteRequest<null>(`/settings/pageData/removePageData/${id}`);
 };
 
-
 /**
  * 发布页面
  *
@@ -58,4 +49,3 @@ export const removePageHome = (id: string | number) => {
 export const releasePageHome = (id: string | number) => {
   return putRequest<null>(`/settings/pageData/release/${id}`);
 };
-

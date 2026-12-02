@@ -1,5 +1,11 @@
 // 统一请求路径前缀在libs/axios.js中修改
-import { getRequest, postRequest, putRequest, deleteRequest, postRequestWithNoForm } from "@/libs/axios";
+import {
+  getRequest,
+  postRequest,
+  putRequest,
+  deleteRequest,
+  postRequestWithNoForm,
+} from "@/libs/axios";
 import type { Query } from "@/types/api";
 
 import type { PageRows } from "@/types/vo/common";
@@ -28,12 +34,12 @@ export interface FaceSheetResult {
 
 //获取电子面单
 export const getOrderFaceSheet = (orderSn: string | number, params: Query) => {
-  return postRequest<FaceSheetResult>(`/order/order/${orderSn}/createElectronicsFaceSheet`, params)
-}
+  return postRequest<FaceSheetResult>(`/order/order/${orderSn}/createElectronicsFaceSheet`, params);
+};
 
 // 上传待发货的订单列表
 export const uploadDeliverExcel = (params: Query) => {
-  return postRequestWithNoForm<null>(`/order/order/batchDeliver`, params );
+  return postRequestWithNoForm<null>(`/order/order/batchDeliver`, params);
 };
 
 // 获取普通订单列表
@@ -43,7 +49,7 @@ export const getOrderList = (params: Query) => {
 
 //  导出订单列表
 export const exportOrder = (params: Query) => {
-  return getRequest<Blob>(`/order/order/queryExportOrder`, params, "blob")
+  return getRequest<Blob>(`/order/order/queryExportOrder`, params, "blob");
 };
 
 // 获取普通订单详细信息
@@ -55,7 +61,6 @@ export const getOrderDetail = <T = unknown>(sn: string | number) => {
 export const orderPay = (sn: Query) => {
   return postRequest<null>(`/order/order/${sn}/pay`);
 };
-
 
 // 修改订单备注
 export const modifyOrderRemark = (sn: string | number, params: Query) => {
@@ -234,19 +239,19 @@ export const invoicing = (id: string | number, params: Query) => {
 //查询包裹列表
 export const getPackage = <T = unknown>(orderSn: string | number) => {
   return getRequest<T[]>(`/order/order/getPackage/${orderSn}`);
-}
+};
 
 //查询物流
 export const getTracesList = (sn: Query) => {
   return getRequest<unknown>(`/order/order/getTracesList/${sn}`);
-}
+};
 
 // 获取订单数量统计
 export const getOrderNum = (params: Query) => {
   return getRequest<unknown>(`/order/order/orderNum`, params);
-}
+};
 
 // 获取售后数量统计
 export const getAfterSaleNumVO = (params: Query) => {
   return getRequest<unknown>(`/order/afterSale/afterSaleNumVO`, params);
-}
+};

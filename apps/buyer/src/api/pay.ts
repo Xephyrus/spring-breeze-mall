@@ -1,7 +1,5 @@
 import type { Query, BuyerResponse } from "@/types/api";
-import request, {
-  Method
-} from '@/plugins/request.js';
+import request, { Method } from "@/plugins/request.js";
 
 /**
  * 获取支付详情
@@ -11,10 +9,10 @@ import request, {
  */
 export function tradeDetail(params: Query = {}): Promise<BuyerResponse> {
   return request({
-    url: '/buyer/payment/cashier/tradeDetail',
+    url: "/buyer/payment/cashier/tradeDetail",
     needToken: true,
     method: Method.GET,
-    params
+    params,
   });
 }
 
@@ -45,7 +43,7 @@ export function payCallback(params: Query = {}): Promise<BuyerResponse> {
     url: `/buyer/payment/cashier/result`,
     needToken: true,
     method: Method.GET,
-    params
+    params,
   });
 }
 
@@ -59,6 +57,6 @@ export function withdrawalSettingVO(params: Query = {}): Promise<BuyerResponse> 
     url: `/buyer/wallet/wallet/withdrawalSettingVO`,
     needToken: true,
     method: Method.GET,
-    params
+    params,
   });
 }

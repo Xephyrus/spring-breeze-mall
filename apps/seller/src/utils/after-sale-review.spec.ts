@@ -25,21 +25,21 @@ describe("validateAfterSaleReview", () => {
         remark: "同意",
         serviceStatus: "PASS",
         actualRefundPrice: "",
-      })
+      }),
     ).toBe("请输入退款金额");
     expect(
       validateAfterSaleReview({
         remark: "同意",
         serviceStatus: "PASS",
         actualRefundPrice: 10,
-      })
+      }),
     ).toBeNull();
     expect(
       validateAfterSaleReview({
         remark: "拒绝",
         serviceStatus: "REFUSE",
         actualRefundPrice: "",
-      })
+      }),
     ).toBeNull();
   });
 });
@@ -82,20 +82,20 @@ describe("售后详情 UI 分支", () => {
   it("时间线：异常两步；仅退款 / 退货退款 active 映射", () => {
     const refused = buildAfterSaleTimelineSteps(
       { serviceStatus: "REFUSE", createTime: "t0" },
-      false
+      false,
     );
     expect(refused).toHaveLength(2);
     expect(refused[1]).toMatchObject({ name: "商家拒绝", state: "abnormal" });
 
     const refundOnly = buildAfterSaleTimelineSteps(
       { serviceStatus: "PASS", createTime: "t0" },
-      true
+      true,
     );
     expect(refundOnly.map((s) => s.state)).toEqual(["done", "active", "todo"]);
 
     const returnGoods = buildAfterSaleTimelineSteps(
       { serviceStatus: "BUYER_RETURN", createTime: "t0", mDeliverTime: "t1" },
-      false
+      false,
     );
     expect(returnGoods).toHaveLength(5);
     expect(returnGoods[2].state).toBe("active");
@@ -103,7 +103,7 @@ describe("售后详情 UI 分支", () => {
 
     const done = buildAfterSaleTimelineSteps(
       { serviceStatus: "COMPLETE", createTime: "t0", refundTime: "t2" },
-      true
+      true,
     );
     expect(done.every((s) => s.state === "done")).toBe(true);
   });

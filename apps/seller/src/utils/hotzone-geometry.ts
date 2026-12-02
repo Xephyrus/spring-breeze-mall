@@ -154,7 +154,12 @@ export function dealEdgeValue(
 }
 
 /** 左上角拖拽 */
-export function dealTL(itemInfo: Rect, moveX: number, moveY: number, minLimit = MIN_LIMIT): Partial<Rect> {
+export function dealTL(
+  itemInfo: Rect,
+  moveX: number,
+  moveY: number,
+  minLimit = MIN_LIMIT,
+): Partial<Rect> {
   const styleInfo: Partial<Rect> = {};
   const width = itemInfo.width - moveX;
   const height = itemInfo.height - moveY;
@@ -169,7 +174,12 @@ export function dealTL(itemInfo: Rect, moveX: number, moveY: number, minLimit = 
 }
 
 /** 上边中点拖拽 */
-export function dealTC(itemInfo: Rect, _moveX: number, moveY: number, minLimit = MIN_LIMIT): Partial<Rect> {
+export function dealTC(
+  itemInfo: Rect,
+  _moveX: number,
+  moveY: number,
+  minLimit = MIN_LIMIT,
+): Partial<Rect> {
   const height = itemInfo.height - moveY;
   if (height >= Math.min(minLimit, itemInfo.height)) {
     return { height, top: itemInfo.top + moveY };
@@ -178,7 +188,12 @@ export function dealTC(itemInfo: Rect, _moveX: number, moveY: number, minLimit =
 }
 
 /** 右上角拖拽 */
-export function dealTR(itemInfo: Rect, moveX: number, moveY: number, minLimit = MIN_LIMIT): Partial<Rect> {
+export function dealTR(
+  itemInfo: Rect,
+  moveX: number,
+  moveY: number,
+  minLimit = MIN_LIMIT,
+): Partial<Rect> {
   const styleInfo: Partial<Rect> = {};
   const width = itemInfo.width + moveX;
   const height = itemInfo.height - moveY;
@@ -193,7 +208,12 @@ export function dealTR(itemInfo: Rect, moveX: number, moveY: number, minLimit = 
 }
 
 /** 左边中点拖拽 */
-export function dealCL(itemInfo: Rect, moveX: number, _moveY: number, minLimit = MIN_LIMIT): Partial<Rect> {
+export function dealCL(
+  itemInfo: Rect,
+  moveX: number,
+  _moveY: number,
+  minLimit = MIN_LIMIT,
+): Partial<Rect> {
   const width = itemInfo.width - moveX;
   if (width >= Math.min(minLimit, itemInfo.width)) {
     return { width, left: itemInfo.left + moveX };
@@ -202,7 +222,12 @@ export function dealCL(itemInfo: Rect, moveX: number, _moveY: number, minLimit =
 }
 
 /** 右边中点拖拽 */
-export function dealCR(itemInfo: Rect, moveX: number, _moveY: number, minLimit = MIN_LIMIT): Partial<Rect> {
+export function dealCR(
+  itemInfo: Rect,
+  moveX: number,
+  _moveY: number,
+  minLimit = MIN_LIMIT,
+): Partial<Rect> {
   const width = itemInfo.width + moveX;
   if (width >= Math.min(minLimit, itemInfo.width)) {
     return { width };
@@ -211,7 +236,12 @@ export function dealCR(itemInfo: Rect, moveX: number, _moveY: number, minLimit =
 }
 
 /** 左下角拖拽 */
-export function dealBL(itemInfo: Rect, moveX: number, moveY: number, minLimit = MIN_LIMIT): Partial<Rect> {
+export function dealBL(
+  itemInfo: Rect,
+  moveX: number,
+  moveY: number,
+  minLimit = MIN_LIMIT,
+): Partial<Rect> {
   const styleInfo: Partial<Rect> = {};
   const width = itemInfo.width - moveX;
   const height = itemInfo.height + moveY;
@@ -226,7 +256,12 @@ export function dealBL(itemInfo: Rect, moveX: number, moveY: number, minLimit = 
 }
 
 /** 下边中点拖拽 */
-export function dealBC(itemInfo: Rect, _moveX: number, moveY: number, minLimit = MIN_LIMIT): Partial<Rect> {
+export function dealBC(
+  itemInfo: Rect,
+  _moveX: number,
+  moveY: number,
+  minLimit = MIN_LIMIT,
+): Partial<Rect> {
   const height = itemInfo.height + moveY;
   if (height >= Math.min(minLimit, itemInfo.height)) {
     return { height };
@@ -235,7 +270,12 @@ export function dealBC(itemInfo: Rect, _moveX: number, moveY: number, minLimit =
 }
 
 /** 右下角拖拽（新建热区时用：宽高同时增大） */
-export function dealBR(itemInfo: Rect, moveX: number, moveY: number, minLimit = MIN_LIMIT): Partial<Rect> {
+export function dealBR(
+  itemInfo: Rect,
+  moveX: number,
+  moveY: number,
+  minLimit = MIN_LIMIT,
+): Partial<Rect> {
   const styleInfo: Partial<Rect> = {};
   const width = itemInfo.width + moveX;
   const height = itemInfo.height + moveY;

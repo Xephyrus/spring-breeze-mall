@@ -64,14 +64,26 @@ describe("dealEdgeValue", () => {
 
   it("left 为负时顶回 0，并同步修正宽度", () => {
     const item = rect(10, 10, 100, 100);
-    const result = dealEdgeValue(item, { left: -20 }, container, [{ leftPer: 0.5, topPer: 0.5 }], 0);
+    const result = dealEdgeValue(
+      item,
+      { left: -20 },
+      container,
+      [{ leftPer: 0.5, topPer: 0.5 }],
+      0,
+    );
     expect(result.left).toBe(0);
     expect(result.width).toBe(110);
   });
 
   it("右侧超出画布时截断宽度", () => {
     const item = rect(300, 10, 100, 100);
-    const result = dealEdgeValue(item, { width: 200 }, container, [{ leftPer: 0.9, topPer: 0.5 }], 0);
+    const result = dealEdgeValue(
+      item,
+      { width: 200 },
+      container,
+      [{ leftPer: 0.9, topPer: 0.5 }],
+      0,
+    );
     expect(result.width).toBe(75);
   });
 
@@ -88,7 +100,13 @@ describe("dealEdgeValue", () => {
 
   it("只有一个热区时不做碰撞检测", () => {
     const item = rect(0, 0, 100, 100);
-    const result = dealEdgeValue(item, { width: 120 }, container, [{ leftPer: 0.9, topPer: 0.9 }], 0);
+    const result = dealEdgeValue(
+      item,
+      { width: 120 },
+      container,
+      [{ leftPer: 0.9, topPer: 0.9 }],
+      0,
+    );
     expect(result.width).toBe(120);
   });
 });

@@ -77,7 +77,7 @@ export const useAppStore = defineStore("app", {
     initCachePage() {
       if (localStorage.cachePage) {
         this.cachePage = JSON.parse(localStorage.cachePage).filter(
-          (name: string) => !removedPageNames.has(name)
+          (name: string) => !removedPageNames.has(name),
         );
         localStorage.cachePage = JSON.stringify(this.cachePage);
       }
@@ -128,7 +128,7 @@ export const useAppStore = defineStore("app", {
     setOpenedList() {
       this.pageOpenedList = localStorage.pageOpenedList
         ? JSON.parse(localStorage.pageOpenedList).filter(
-            (page: OpenedPage) => !removedPageNames.has(page.name)
+            (page: OpenedPage) => !removedPageNames.has(page.name),
           )
         : [otherRouter.children[0]];
       localStorage.pageOpenedList = JSON.stringify(this.pageOpenedList);

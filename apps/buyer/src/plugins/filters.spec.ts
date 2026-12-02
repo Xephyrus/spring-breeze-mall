@@ -68,20 +68,28 @@ describe("secrecyMobile", () => {
 describe("goodsDisplayPrice", () => {
   it("有单品立减且活动价大于 0 时用活动价", () => {
     expect(
-      goodsDisplayPrice({ promotionMap: { "SINGLE_REDUCTION-1": {} }, promotionPrice: 88, price: 100 })
+      goodsDisplayPrice({
+        promotionMap: { "SINGLE_REDUCTION-1": {} },
+        promotionPrice: 88,
+        price: 100,
+      }),
     ).toBe(88);
   });
 
   it("没有单品立减时用原价", () => {
-    expect(goodsDisplayPrice({ promotionMap: { FULL_MINUS: {} }, promotionPrice: 88, price: 100 })).toBe(
-      100
-    );
+    expect(
+      goodsDisplayPrice({ promotionMap: { FULL_MINUS: {} }, promotionPrice: 88, price: 100 }),
+    ).toBe(100);
   });
 
   it("活动价非法（0 / 空）时回落到原价", () => {
-    expect(goodsDisplayPrice({ promotionMap: { "SINGLE_REDUCTION-1": {} }, promotionPrice: 0, price: 100 })).toBe(
-      100
-    );
+    expect(
+      goodsDisplayPrice({
+        promotionMap: { "SINGLE_REDUCTION-1": {} },
+        promotionPrice: 0,
+        price: 100,
+      }),
+    ).toBe(100);
     expect(goodsDisplayPrice({ price: 100 })).toBe(100);
   });
 

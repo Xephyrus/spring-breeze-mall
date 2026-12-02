@@ -12,7 +12,7 @@ const PLACEHOLDER =
       "<rect width='64' height='64' fill='#f5f7fa' stroke='none'/>" +
       "<rect x='14' y='18' width='36' height='28' rx='3'/>" +
       "<circle cx='25' cy='28' r='3'/>" +
-      "<path d='M14 42l10-9 8 7 6-5 12 9'/></svg>"
+      "<path d='M14 42l10-9 8 7 6-5 12 9'/></svg>",
   );
 
 export function setupImgFallback() {
@@ -27,6 +27,6 @@ export function setupImgFallback() {
       img.dataset.fallbackApplied = "1";
       img.src = PLACEHOLDER;
     },
-    true
+    true,
   );
 }

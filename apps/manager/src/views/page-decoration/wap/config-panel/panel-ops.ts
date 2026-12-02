@@ -19,9 +19,7 @@ export type DecorateLink = {
 export type LinkWay = { name?: string; title?: string };
 
 /** 保证 options.list 是数组（老数据缺字段时补空数组，不覆盖已有条目） */
-export function ensureOptionsList<T>(
-  options: { list?: T[] | null } | null | undefined
-): T[] {
+export function ensureOptionsList<T>(options: { list?: T[] | null } | null | undefined): T[] {
   return Array.isArray(options?.list) ? options.list : [];
 }
 
@@ -47,7 +45,7 @@ export function removeListItem<T>(list: T[], index: number): boolean {
 export function formatDecorateLinkText(
   url: DecorateLink | null | undefined,
   ways: LinkWay[] = [],
-  fallbackTitle = "发现"
+  fallbackTitle = "发现",
 ): string {
   if (!url) return fallbackTitle;
   const way = ways.find((e) => e.name === url.___type);
@@ -71,7 +69,7 @@ export function cleanDecorateLink(val: DecorateLink): DecorateLink {
  */
 export function applySelectedLink<T extends { url?: DecorateLink }>(
   item: T | null | undefined,
-  val: DecorateLink | null | undefined
+  val: DecorateLink | null | undefined,
 ): DecorateLink | null {
   if (!item || !val) return null;
   const next = cleanDecorateLink(val);
@@ -84,7 +82,7 @@ export function applySelectedLink<T extends { url?: DecorateLink }>(
  */
 export function applySelectedMoreUrl<T extends { moreUrl?: DecorateLink }>(
   item: T | null | undefined,
-  val: DecorateLink | null | undefined
+  val: DecorateLink | null | undefined,
 ): DecorateLink | null {
   if (!item || !val) return null;
   const next = cleanDecorateLink(val);

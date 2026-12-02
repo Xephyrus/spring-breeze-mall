@@ -1,63 +1,63 @@
-import request, {Method} from '@/plugins/request.js';
+import request, { Method } from "@/plugins/request.js";
 import type { Query, BuyerResponse } from "@/types/api";
 import type { Id } from "@/types/vo/domain";
 
 // 查询账户余额
-export function getMembersWallet () {
+export function getMembersWallet() {
   return request({
-    url: '/buyer/wallet/wallet',
+    url: "/buyer/wallet/wallet",
     method: Method.GET,
-    needToken: true
+    needToken: true,
   });
 }
 
 // 查询余额列表
 export function getDepositLog(params: Query = {}): Promise<BuyerResponse> {
   return request({
-    url: '/buyer/wallet/log',
+    url: "/buyer/wallet/log",
     method: Method.GET,
     needToken: true,
-    params
+    params,
   });
 }
 
 // 查询充值记录
 export function getRecharge(params: Query = {}): Promise<BuyerResponse> {
   return request({
-    url: '/buyer/wallet/recharge',
+    url: "/buyer/wallet/recharge",
     method: Method.GET,
     needToken: true,
-    params
+    params,
   });
 }
 
 // 查询提现记录
 export function getWithdrawApply(params: Query = {}): Promise<BuyerResponse> {
   return request({
-    url: '/buyer/member/withdrawApply',
+    url: "/buyer/member/withdrawApply",
     method: Method.GET,
     needToken: true,
-    params
+    params,
   });
 }
 
 // 在线充值
 export function recharge(params: Query = {}): Promise<BuyerResponse> {
   return request({
-    url: '/buyer/trade/recharge',
+    url: "/buyer/trade/recharge",
     method: Method.POST,
     needToken: true,
-    data: params
+    data: params,
   });
 }
 
 // 提现
 export function withdrawalApply(params: Query = {}): Promise<BuyerResponse> {
   return request({
-    url: '/buyer/wallet/wallet/withdrawal',
+    url: "/buyer/wallet/wallet/withdrawal",
     method: Method.POST,
     needToken: true,
-    data: params
+    data: params,
   });
 }
 
@@ -66,7 +66,7 @@ export function collectGoods(type: string, id: string | number) {
   return request({
     url: `/buyer/member/collection/add/${type}/${id}`,
     method: Method.POST,
-    needToken: true
+    needToken: true,
   });
 }
 
@@ -75,7 +75,7 @@ export function collectStore(type: string, id: string | number) {
   return request({
     url: `/buyer/member/storeCollection/add/${type}/${id}`,
     method: Method.POST,
-    needToken: true
+    needToken: true,
   });
 }
 
@@ -84,7 +84,7 @@ export function cancelCollect(type: string, id: string | number) {
   return request({
     url: `/buyer/member/collection/delete/${type}/${id}`,
     method: Method.DELETE,
-    needToken: true
+    needToken: true,
   });
 }
 
@@ -93,7 +93,7 @@ export function cancelStoreCollect(type: string, id: string | number) {
   return request({
     url: `/buyer/member/storeCollection/delete/${type}/${id}`,
     method: Method.DELETE,
-    needToken: true
+    needToken: true,
   });
 }
 
@@ -104,7 +104,7 @@ export function isCollection(type: string, goodsId: string | number) {
     method: Method.GET,
     needToken: true,
     skipAuthHandler: true,
-    skipMessage: true
+    skipMessage: true,
   });
 }
 
@@ -115,7 +115,7 @@ export function isStoreCollection(type: string, goodsId: string | number) {
     method: Method.GET,
     needToken: true,
     skipAuthHandler: true,
-    skipMessage: true
+    skipMessage: true,
   });
 }
 
@@ -125,7 +125,7 @@ export function collectList(params: Query = {}): Promise<BuyerResponse> {
     url: `/buyer/member/collection/${params.type}`,
     method: Method.GET,
     needToken: true,
-    params
+    params,
   });
 }
 
@@ -135,7 +135,7 @@ export function storeCollectList(params: Query = {}): Promise<BuyerResponse> {
     url: `/buyer/member/storeCollection/${params.type}`,
     method: Method.GET,
     needToken: true,
-    params
+    params,
   });
 }
 
@@ -147,7 +147,7 @@ export function goodsComment(params: Query = {}): Promise<BuyerResponse> {
     needToken: true,
     skipAuthHandler: true,
     skipMessage: true,
-    params
+    params,
   });
 }
 
@@ -158,7 +158,7 @@ export function goodsCommentNum(goodsId: Query): Promise<BuyerResponse> {
     method: Method.GET,
     needToken: true,
     skipAuthHandler: true,
-    skipMessage: true
+    skipMessage: true,
   });
 }
 
@@ -168,7 +168,7 @@ export function addEvaluation(params: Query = {}): Promise<BuyerResponse> {
     url: `/buyer/member/evaluation`,
     method: Method.POST,
     needToken: true,
-    data: params
+    data: params,
   });
 }
 
@@ -177,16 +177,16 @@ export function evaluationDetail(id: string | number): Promise<BuyerResponse> {
   return request({
     url: `/buyer/member/evaluation/get/${id}`,
     method: Method.GET,
-    needToken: true
+    needToken: true,
   });
 }
 
 // 发票分页列表
-export function receiptList () {
+export function receiptList() {
   return request({
     url: `/buyer/trade/receipt`,
     method: Method.GET,
-    needToken: true
+    needToken: true,
   });
 }
 
@@ -195,7 +195,7 @@ export function receiptDetail(id: string | number): Promise<BuyerResponse> {
   return request({
     url: `/buyer/trade/receipt/${id}`,
     method: Method.GET,
-    needToken: true
+    needToken: true,
   });
 }
 
@@ -205,7 +205,7 @@ export function saveReceipt(params: Query = {}): Promise<BuyerResponse> {
     url: `/buyer/trade/receipt`,
     method: Method.POST,
     needToken: true,
-    params
+    params,
   });
 }
 
@@ -216,7 +216,7 @@ export function couponList(params: Query = {}): Promise<BuyerResponse> {
     method: Method.GET,
     needToken: true,
     loading: false,
-    params
+    params,
   });
 }
 
@@ -226,7 +226,7 @@ export function memberCouponList(params: Query = {}): Promise<BuyerResponse> {
     url: `/buyer/promotion/coupon/getCoupons`,
     method: Method.GET,
     needToken: true,
-    params
+    params,
   });
 }
 
@@ -236,7 +236,7 @@ export function canUseCouponList(params: Query = {}): Promise<BuyerResponse> {
     url: `/buyer/promotion/coupon/canUse`,
     method: Method.GET,
     needToken: true,
-    params
+    params,
   });
 }
 
@@ -245,7 +245,7 @@ export function receiveCoupon(couponId: Id): Promise<BuyerResponse> {
   return request({
     url: `/buyer/promotion/coupon/receive/${couponId}`,
     method: Method.GET,
-    needToken: true
+    needToken: true,
   });
 }
 
@@ -255,7 +255,7 @@ export function afterSaleList(params: Query = {}): Promise<BuyerResponse> {
     url: `/buyer/order/afterSale/page`,
     method: Method.GET,
     needToken: true,
-    params
+    params,
   });
 }
 
@@ -264,7 +264,7 @@ export function afterSaleInfo(sn: string | number): Promise<BuyerResponse> {
   return request({
     url: `/buyer/order/afterSale/applyAfterSaleInfo/${sn}`,
     method: Method.GET,
-    needToken: true
+    needToken: true,
   });
 }
 
@@ -273,7 +273,7 @@ export function afterSaleReason(serviceType: string | number): Promise<BuyerResp
   return request({
     url: `/buyer/order/afterSale/get/afterSaleReason/${serviceType}`,
     method: Method.GET,
-    needToken: true
+    needToken: true,
   });
 }
 // 获取申请售后详情
@@ -281,7 +281,7 @@ export function afterSaleDetail(sn: string | number): Promise<BuyerResponse> {
   return request({
     url: `/buyer/order/afterSale/get/${sn}`,
     method: Method.GET,
-    needToken: true
+    needToken: true,
   });
 }
 // 售后日志
@@ -289,7 +289,7 @@ export function afterSaleLog(sn: string | number): Promise<BuyerResponse> {
   return request({
     url: `/buyer/order/afterSale/get/getAfterSaleLog/${sn}`,
     method: Method.GET,
-    needToken: true
+    needToken: true,
   });
 }
 
@@ -299,7 +299,7 @@ export function applyAfterSale(params: Query = {}): Promise<BuyerResponse> {
     url: `/buyer/order/afterSale/save/${params.orderItemSn}`,
     method: Method.POST,
     needToken: true,
-    params
+    params,
   });
 }
 
@@ -309,7 +309,7 @@ export function cancelAfterSale(afterSaleSn: Id): Promise<BuyerResponse> {
     url: `/buyer/order/afterSale/cancel/${afterSaleSn}`,
     method: Method.POST,
     needToken: true,
-    loading: false
+    loading: false,
   });
 }
 
@@ -319,7 +319,7 @@ export function handleComplain(data: Query): Promise<BuyerResponse> {
     url: `/buyer/order/complain`,
     method: Method.POST,
     needToken: true,
-    data
+    data,
   });
 }
 // 分页获取我的投诉列表
@@ -328,7 +328,7 @@ export function complainList(params: Query = {}): Promise<BuyerResponse> {
     url: `/buyer/order/complain`,
     method: Method.GET,
     needToken: true,
-    params
+    params,
   });
 }
 
@@ -339,7 +339,7 @@ export function getComplainDetail(id: string | number): Promise<BuyerResponse> {
   return request({
     url: `/buyer/order/complain/${id}`,
     method: Method.GET,
-    needToken: true
+    needToken: true,
   });
 }
 
@@ -350,7 +350,7 @@ export function clearComplain(id: string | number): Promise<BuyerResponse> {
   return request({
     url: `/buyer/order/complain/status/${id}`,
     method: Method.PUT,
-    needToken: true
+    needToken: true,
   });
 }
 
@@ -364,18 +364,18 @@ export function tracksList(params: Query = {}): Promise<BuyerResponse> {
     url: `/buyer/member/footprint`,
     method: Method.GET,
     needToken: true,
-    params
+    params,
   });
 }
 
 /**
  * 清空足迹
  */
-export function clearTracks () {
+export function clearTracks() {
   return request({
     url: `/buyer/member/footprint`,
     method: Method.DELETE,
-    needToken: true
+    needToken: true,
   });
 }
 
@@ -387,7 +387,7 @@ export function clearTracksById(ids: Id): Promise<BuyerResponse> {
   return request({
     url: `/buyer/member/footprint/delByIds/${ids}`,
     method: Method.DELETE,
-    needToken: true
+    needToken: true,
   });
 }
 
@@ -399,7 +399,7 @@ export function memberPoint(params: Query = {}): Promise<BuyerResponse> {
     url: `/buyer/member/memberPointsHistory/getMemberPointsHistoryVO`,
     method: Method.GET,
     needToken: true,
-    params
+    params,
   });
 }
 
@@ -411,7 +411,7 @@ export function memberPointHistory(params: Query = {}): Promise<BuyerResponse> {
     url: `/buyer/member/memberPointsHistory/getByPage`,
     method: Method.GET,
     needToken: true,
-    params
+    params,
   });
 }
 
@@ -420,24 +420,24 @@ export function memberGradeCurrent(params: Query = {}): Promise<BuyerResponse> {
     url: `/buyer/member/memberGrade/current`,
     method: Method.GET,
     needToken: true,
-    params
-  })
+    params,
+  });
 }
 
-export function memberGradeRules () {
+export function memberGradeRules() {
   return request({
     url: `/buyer/member/memberGrade/rules`,
     method: Method.GET,
-    needToken: true
-  })
+    needToken: true,
+  });
 }
 
-export function memberGradeList () {
+export function memberGradeList() {
   return request({
     url: `/buyer/member/memberGrade/list`,
     method: Method.GET,
-    needToken: true
-  })
+    needToken: true,
+  });
 }
 /**
  * 分页获取会员站内信
@@ -448,7 +448,7 @@ export function memberMsgList(params: Query = {}): Promise<BuyerResponse> {
     url: `/buyer/message/member`,
     method: Method.GET,
     needToken: true,
-    params
+    params,
   });
 }
 /**
@@ -461,7 +461,7 @@ export function getMemberMessage(id: string | number): Promise<BuyerResponse> {
     url: `/buyer/message/member/${id}`,
     method: Method.GET,
     needToken: true,
-    skipMessage: true
+    skipMessage: true,
   });
 }
 
@@ -469,7 +469,7 @@ export function readMemberMsg(id: string | number): Promise<BuyerResponse> {
   return request({
     url: `/buyer/message/member/${id}`,
     method: Method.PUT,
-    needToken: true
+    needToken: true,
   });
 }
 /**
@@ -480,7 +480,7 @@ export function delMemberMsg(id: string | number): Promise<BuyerResponse> {
   return request({
     url: `/buyer/message/member/${id}`,
     method: Method.DELETE,
-    needToken: true
+    needToken: true,
   });
 }
 
@@ -492,6 +492,6 @@ export function getGoodsDistribution(distributionId: Id): Promise<BuyerResponse>
   return request({
     url: `/buyer/distribution/distribution/bindingDistribution/${distributionId}`,
     method: Method.GET,
-    needToken: true
+    needToken: true,
   });
 }

@@ -17,7 +17,7 @@ import tpl_integral from "./tpl-integral.vue";
 import tpl_spike from "./tpl-spike.vue";
 import tpl_group from "./tpl-group.vue";
 import tpl_ad_list from "./tpl-view-list.vue";
-import tpl_activity_list from './tpl-view-list.vue';
+import tpl_activity_list from "./tpl-view-list.vue";
 // import tpl_hot_area from './tpl-hot-area.vue';
 import tpl_video from "./tpl-video.vue";
 import tpl_goods from "./tpl-goods.vue";

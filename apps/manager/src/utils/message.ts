@@ -45,7 +45,9 @@ function normalize(content: unknown): string {
 }
 
 function normalizeModalContent(content: unknown): string {
-  return normalize(content).replace(/<\/?p>/gi, "").trim();
+  return normalize(content)
+    .replace(/<\/?p>/gi, "")
+    .trim();
 }
 
 export type ConfirmOptions = {
