@@ -42,15 +42,15 @@ import empty from "@/components/empty/main.vue";
 import ShowGoodsDetail from "@/components/goods-detail/show-goods-detail.vue";
 import { goodsSkuDetail } from "@/api/goods";
 import { getGoodsDistribution } from "@/api/member";
-import { asObject, asPage, asArray, asVo, asDict } from "@/types/vo/common";
-import type { DynRow } from "@/types/vo/common";
+import { asArray, asDict, asVo } from "@/types/vo/common";
+import type { CategoryNode, GoodsSku } from "@/types/vo/common";
 
 const route = useRoute();
 const router = useRouter();
 
-const goodsMsg = ref<DynRow>({}); // 商品信息
+const goodsMsg = ref<GoodsSku>({}); // 商品信息（含 data 包装）
 const isLoading = ref(false); // 加载状态
-const categoryBar = ref<DynRow[]>([]); // 分类
+const categoryBar = ref<CategoryNode[]>([]); // 分类
 const takeDownSale = ref(false); // 是否下架
 
 // 跳转首页或商品页面
@@ -103,8 +103,8 @@ function getGoodsDetail (val?) {
             name: cateName ? cateName[index] : "",
           });
         });
-        categoryBar.value = cateArr;
-        goodsMsg.value = res.result;
+        categoryBar.value = cateArr as CategoryNode[];
+        goodsMsg.value = asVo<GoodsSku>(res.result);
         if (!goodsMsg.value.data.intro) {
           goodsMsg.value.data.intro = ''
         }

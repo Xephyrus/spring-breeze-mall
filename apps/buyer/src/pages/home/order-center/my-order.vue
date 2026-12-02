@@ -203,8 +203,8 @@
 </template>
 
 <script setup lang="ts">
-import { asArray, asDict, asPage } from "@/types/vo/common";
-import type { DynRow } from "@/types/vo/common";
+import { asArray, asPage } from "@/types/vo/common";
+import type { OrderRow, PageQuery, VoRow } from "@/types/vo/common";
 import { catchHandledRequestError } from "@/utils/requestError";
 import { onMounted, reactive, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
@@ -225,19 +225,19 @@ const props = defineProps({
 const route = useRoute();
 const router = useRouter();
 
-const orderList = ref<DynRow[]>([]); // 订单列表
-const params = reactive<DynRow>({ // 请求参数
+const orderList = ref<OrderRow[]>([]); // 订单列表（含售后混排字段）
+const params = reactive<PageQuery>({ // 请求参数
   pageNumber: 1,
   pageSize: 20,
   // orderStatus: 'ALL',
   keywords: '',
   tag: 'ALL'
 });
-const cancelParams = reactive<DynRow>({ // 取消售后参数
+const cancelParams = reactive<VoRow>({ // 取消售后参数
   orderSn: '',
   reason: ''
 });
-const changeWay = ref<DynRow[]>(['全部', '待付款', '待发货', '待收货/使用']);
+const changeWay = ref<string[]>(['全部', '待付款', '待发货', '待收货/使用']);
 const activeOrderTab = ref(0);
 const total = ref(0); // 数据总数
 const queryFailed = ref(false); // 区分加载失败与暂无记录，支持重新查询
@@ -245,7 +245,7 @@ let listRequestVersion = 0; // 仅允许最后一次查询更新列表与加载�
 const spinShow = ref(false); // 加载状态
 const cancelIsPickup = ref(false);
 const cancelAvail = ref(false); // 取消订单modal控制
-const cancelReason = ref<DynRow[]>([]); // 取消订单原因
+const cancelReason = ref<VoRow[]>([]); // 取消订单原因
 
 // 退款状态枚举
 function isGiftItem(goods) {
@@ -356,8 +356,9 @@ function getList () {
   getOrderList(_params).then(res => {
     if (version !== listRequestVersion) return;
     if (res.success) {
-      orderList.value = asDict(res.result).records;
-      total.value = asDict(res.result).total;
+      const page = asPage<OrderRow>(res.result);
+      orderList.value = page.records || [];
+      total.value = page.total || 0;
     }
   }).catch((error) => {
     if (version !== listRequestVersion) {
@@ -408,7 +409,7 @@ function handleCancelOrder (sn) {
   cancelParams.orderSn = sn;
   afterSaleReason('CANCEL' as any).then(res => {
     if (res.success) {
-      cancelReason.value = asArray(res.result);
+      cancelReason.value = asArray<VoRow>(res.result);
       cancelAvail.value = true
       cancelParams.reason = cancelReason.value[0].reason
     }

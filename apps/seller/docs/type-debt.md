@@ -135,3 +135,5 @@ ratchet：`scripts/check-loose-value-budget.mjs` 对 buyer / seller 基线均为
 | `components/index-decorate/row-wrapper.vue` | `DecorateRow` / `VoRow` |
 | `components/index-decorate/model-list/carousel.vue` | `MemberInfo` / `VoRow` |
 | `components/index-decorate/components/user-benefits.vue` | `MemberInfo` + metrics 本地类型 |
+| `pages/home/order-center/my-order.vue` | `OrderRow` / `PageQuery` |
+| `pages/goods-detail.vue` | `GoodsSku` / `CategoryNode` |
