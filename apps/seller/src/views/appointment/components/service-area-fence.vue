@@ -250,6 +250,24 @@ function scheduleInit(): void {
   initMap();
 }
 
+/** 创建地图实例并绑定基础交互；TMap / map 是模块级状态，在这里统一赋值 */
+function createMapInstance(sdk: TMapSdk, box: HTMLElement): TMapMap {
+  const mapInstance = markRaw(
+    new sdk.Map(box, {
+      zoom: 11,
+      center: new sdk.LatLng(39.90923, 116.397428),
+      doubleClickZoom: false,
+    }) as TMapMap,
+  );
+  map = mapInstance;
+  if (typeof mapInstance.setDoubleClickZoom === "function") {
+    mapInstance.setDoubleClickZoom(false);
+  }
+  bindFinishGesture(box);
+
+  return map as TMapMap;
+}
+
 function initMap(): void {
   if (!config.tMapKey) {
     // 原代码写作 this.$message，但全局只注册了 $Message（小写笔误），此处按作者意图使用 Message
@@ -274,18 +292,7 @@ function initMap(): void {
       }
       const sdk = markRaw(tmap);
       TMap = sdk;
-      const mapInstance = markRaw(
-        new sdk.Map(box, {
-          zoom: 11,
-          center: new sdk.LatLng(39.90923, 116.397428),
-          doubleClickZoom: false,
-        }) as TMapMap,
-      );
-      map = mapInstance;
-      if (typeof mapInstance.setDoubleClickZoom === "function") {
-        mapInstance.setDoubleClickZoom(false);
-      }
-      bindFinishGesture(box);
+      const mapInstance = createMapInstance(sdk, box);
       const polygonStyle = new sdk.PolygonStyle({
         color: "rgba(64,158,255,0.25)",
         showBorder: true,
