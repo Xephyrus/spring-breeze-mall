@@ -109,7 +109,7 @@ import {
   getECouponStock,
   getECouponMaxBuyNum,
   E_COUPON_CART_POINTS,
-} from "@/constants/goodsType";
+} from "@/constants/goods-type";
 
 const route = useRoute();
 const router = useRouter();

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { InfoFilled, ShoppingCart } from "@element-plus/icons-vue";
-import { resolveIcon } from "./iconMap";
+import { resolveIcon } from "./icon-map";
 
 /**
  * 旧 iView type → EP 图标；未知 type 必须落到 InfoFilled，否则空图标空白。

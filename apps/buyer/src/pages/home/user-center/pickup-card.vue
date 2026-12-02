@@ -57,7 +57,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { memberAddress } from '@/api/address';
 import storage from '@/plugins/storage';
-import { getPickupCard, previewPickupCard, redeemPickupCard } from '@/api/pickupCard';
+import { getPickupCard, previewPickupCard, redeemPickupCard } from '@/api/pickup-card';
 
 /** 提货卡候选商品（接口字段随 SKU 直出，缺字段时按空处理） */
 interface PickupGoods {

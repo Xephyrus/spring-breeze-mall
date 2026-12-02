@@ -3,7 +3,7 @@ import {
   getFulfillmentModeLabel,
   isNoDeliveryOrder,
   isNoDeliveryPackage,
-} from "./orderFulfill";
+} from "./order-fulfill";
 
 /**
  * 买家端履约展示：无需配送判断与发货方式文案。

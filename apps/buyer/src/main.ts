@@ -1,10 +1,10 @@
-import { setupRequestErrorHandling } from "@/utils/requestError";
+import { setupRequestErrorHandling } from "@/utils/request-error";
 import { createApp } from "vue";
 import { sanitizeHtml } from "@spring-breeze/shared";
 import { createPinia } from "pinia";
-import "./assets/styles/global.scss";
-import "./assets/styles/global-layout.scss";
-import "./assets/styles/theme.scss";
+import "@/styles/global.scss";
+import "@/styles/global-layout.scss";
+import "@/styles/theme.scss";
 import App from "./App.vue";
 import { router } from "./router/index";
 import { setupElementPlus } from "@/plugins/element";
@@ -15,7 +15,7 @@ import storage from "@/plugins/storage";
 import { fetchAndApplyTheme } from "@/utils/theme";
 import { getThemeSetting } from "@/api/common";
 import config from "@/config";
-import { openLink } from "@/utils/buyerLogin";
+import { openLink } from "@/utils/buyer-login";
 
 const { aMapSecurityJsCode, inputMaxLength } = config;
 

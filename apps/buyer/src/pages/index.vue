@@ -56,7 +56,7 @@ import HoverSearch from '@/components/header/hover-search.vue';
 import fixedBar from '@/components/fixed/index.vue';
 import storage from "@/plugins/storage";
 import { indexData, getAutoCoup } from '@/api/index.js';
-import { DOUBLE11_PAGE_DOCUMENT } from '@/components/index-decorate/presets/double11Preset.js';
+import { DOUBLE11_PAGE_DOCUMENT } from '@/components/index-decorate/presets/double11-preset.js';
 import { seckillByDay } from '@/api/promotion';
 
 defineOptions({ name: "Index" });
@@ -277,7 +277,7 @@ onUnmounted(() => {
 </script>
 
 <style scoped lang="scss">
- @import '../assets/styles/coupon.scss';
+ @import '@/styles/coupon.scss';
 .container {
   @include sub_background_color($light_background_color);
 }

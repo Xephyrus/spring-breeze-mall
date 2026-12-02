@@ -4,7 +4,7 @@ import {
   isHandledRequestError,
   markHandledRequestError,
   setupRequestErrorHandling,
-} from "./requestError";
+} from "./request-error";
 
 /**
  * buyer 请求异常兜底的单元测试。

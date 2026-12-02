@@ -171,7 +171,7 @@ onMounted(() => {
 });
 </script>
 <style lang="scss" scoped>
-@import "../assets/styles/coupon.scss";
+@import "@/styles/coupon.scss";
 
 .coupon-center {
   background: #f5f5f5;

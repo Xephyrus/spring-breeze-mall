@@ -41,7 +41,7 @@
 </template>
 
 <script setup lang="ts">
-import { catchHandledRequestError } from "@/utils/requestError";
+import { catchHandledRequestError } from "@/utils/request-error";
 import { onMounted, reactive, ref } from "vue";
 import { useRouter } from "vue-router";
 import { Message, Modal } from "@/utils/message";

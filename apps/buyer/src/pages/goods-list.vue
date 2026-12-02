@@ -298,7 +298,7 @@ onMounted(() => { window.scrollTo(0, 0); });
 </script>
 
 <style scoped lang="scss">
-@import "../assets/styles/goods-list.scss";
+@import "@/styles/goods-list.scss";
 .cate-nav{
   margin-top: 10px;
 }

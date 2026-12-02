@@ -27,7 +27,7 @@ import { onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { Message, Modal } from "@/utils/message";
 import { delMemberMsg, getMemberMessage, readMemberMsg } from '@/api/member.js';
-import { refreshUnreadMessage } from '@/utils/unreadMessage';
+import { refreshUnreadMessage } from '@/utils/unread-message';
 import { asVo } from '@/types/vo/common';
 import type { MemberMessage } from '@/types/vo/common';
 

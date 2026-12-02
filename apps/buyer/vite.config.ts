@@ -11,7 +11,7 @@ const rootDir = path.dirname(fileURLToPath(import.meta.url));
  *
  * 与 vue-cli 版本的对应关系：
  * - `css.loaderOptions.sass.additionalData` → `css.preprocessorOptions.scss.additionalData`
- *   （注入 `assets/styles/variables.scss`；全局样式由 main.ts 引入）；
+ *   （注入 `styles/variables.scss`；全局样式由 main.ts 引入）；
  * - 样式统一 SCSS（已移除 Less）；
  * - `devServer.port` → `server.port`（10000）；
  * - `configureWebpack.plugins` 的 CompressionPlugin → `vite-plugin-compression`（仅生产）；
@@ -48,11 +48,11 @@ export default defineConfig(({ mode }) => {
             const normalized = filepath.replace(/\\/g, "/");
             if (
               normalized.includes("node_modules") ||
-              normalized.endsWith("/assets/styles/variables.scss")
+              normalized.endsWith("/styles/variables.scss")
             ) {
               return content;
             }
-            return `@import "@/assets/styles/variables.scss";\n${content}`;
+            return `@import "@/styles/variables.scss";\n${content}`;
           },
           silenceDeprecations: ["legacy-js-api", "import"],
         },

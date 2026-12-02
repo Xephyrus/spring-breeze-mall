@@ -183,7 +183,7 @@ onMounted(() => {
 </script>
 
 <style scoped lang="scss">
-@import "../../../assets/styles/coupon.scss";
+@import "@/styles/coupon.scss";
 
 .coupon-list {
   gap: 16px;

@@ -8,7 +8,7 @@
 import { onMounted } from "vue";
 import { useRoute } from "vue-router";
 import storage from "@/plugins/storage";
-import { loadSiteSettings } from "@/composables/useSiteSettings";
+import { loadSiteSettings } from "@/composables/use-site-settings";
 import { useAppStore } from "@/stores/app";
 
 defineOptions({ name: "App" });

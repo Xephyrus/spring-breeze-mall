@@ -11,7 +11,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { getIconUrl } from "@/assets/iconfont/iconMap";
+import { getIconUrl } from "@/assets/iconfont/icon-map";
 import storage from "@/plugins/storage";
 
 defineOptions({ name: "fixed-index" });

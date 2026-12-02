@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { shouldOpenNewTab } from "./buyerLogin";
+import { shouldOpenNewTab } from "./buyer-login";
 
 /**
  * 装修/列表跳转：商品详情外链新开，其它站内当前页。

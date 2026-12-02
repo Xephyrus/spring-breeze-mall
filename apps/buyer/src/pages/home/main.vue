@@ -161,7 +161,7 @@ import {
   memberPoint,
   tracksList,
 } from "@/api/member";
-import { refreshUnreadMessage } from "@/utils/unreadMessage";
+import { refreshUnreadMessage } from "@/utils/unread-message";
 import { useAppStore } from "@/stores/app";
 import { orderStatusList } from "./enumeration.js";
 

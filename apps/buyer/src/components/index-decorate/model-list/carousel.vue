@@ -90,7 +90,7 @@ import { Modal } from "@/utils/message";
 import storage from "@/plugins/storage";
 import config from "@/config";
 import defaultAvatar from "@/assets/images/default.png";
-import { getIconUrl } from "@/assets/iconfont/iconMap";
+import { getIconUrl } from "@/assets/iconfont/icon-map";
 
 defineOptions({ name: "modelCarousel" });
 

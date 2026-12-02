@@ -66,7 +66,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { useSiteSettings } from '@/composables/useSiteSettings'
+import { useSiteSettings } from '@/composables/use-site-settings'
 
 defineOptions({ name: 'Footer' })
 

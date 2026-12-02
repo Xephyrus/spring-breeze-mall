@@ -75,7 +75,7 @@ import menuList from "./menu";
 import { asVo } from "@/types/vo/common";
 import type { MemberInfo } from "@/types/vo/common";
 import Storage from "@/plugins/storage.js";
-import { refreshUnreadMessage } from "@/utils/unreadMessage";
+import { refreshUnreadMessage } from "@/utils/unread-message";
 import { useAppStore } from "@/stores/app";
 
 defineOptions({ name: "Home" });

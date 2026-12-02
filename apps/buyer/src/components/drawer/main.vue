@@ -29,7 +29,7 @@ import Configuration from './config';
 import type { DrawerMenuItem } from './config';
 import drawerPage from './drawer.vue'
 import {cartCount} from '@/api/cart'
-import { resolveIcon } from '@/utils/iconMap'
+import { resolveIcon } from '@/utils/icon-map'
 import { useAppStore } from '@/stores/app'
 
 defineOptions({ name: 'Main' })

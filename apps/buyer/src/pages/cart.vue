@@ -230,7 +230,7 @@ import { Message, Modal } from "@/utils/message";
 import Promotion from "@/components/goods-detail/promotion.vue";
 import * as APICart from "@/api/cart";
 import * as APIMember from "@/api/member";
-import { isECoupon } from "@/constants/goodsType";
+import { isECoupon } from "@/constants/goods-type";
 import storage from "@/plugins/storage.js";
 import { useAppStore } from "@/stores/app";
 

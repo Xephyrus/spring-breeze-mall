@@ -137,7 +137,7 @@
 </template>
 
 <script setup lang="ts">
-import { catchHandledRequestError } from "@/utils/requestError";
+import { catchHandledRequestError } from "@/utils/request-error";
 import { computed, onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { Message } from "@/utils/message";

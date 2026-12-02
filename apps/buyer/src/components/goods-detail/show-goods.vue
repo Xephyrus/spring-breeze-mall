@@ -281,7 +281,7 @@ import {
 } from "@/api/member.js";
 import { addCartGoods } from "@/api/cart.js";
 import playIcon from "@/assets/iconfont/play.svg";
-/** 卡密商品（E_COUPON）判定与库存工具，见 @/constants/goodsType */
+/** 卡密商品（E_COUPON）判定与库存工具，见 @/constants/goods-type */
 import {
   isECoupon,
   getECouponStock,
@@ -291,7 +291,7 @@ import {
   eCouponAfterSaleHint,
   E_COUPON_CART_BUY_NOW,
   E_COUPON_CART_POINTS,
-} from "@/constants/goodsType";
+} from "@/constants/goods-type";
 
 defineOptions({ name: "ShowGoods" });
 

@@ -184,7 +184,7 @@ function changePageSize(val: number) {
 .mall-tabs :deep(.el-tabs__nav-wrap::after) {
   display: none;
 }
-@import '../../assets/styles/goods-list.scss';
+@import '@/styles/goods-list.scss';
 .goods-list,
 .page-size {
   width: 100%;

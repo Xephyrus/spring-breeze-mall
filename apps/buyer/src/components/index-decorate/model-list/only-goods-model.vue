@@ -24,7 +24,7 @@
 <script setup lang="ts">
 import { ref } from "vue";
 import { useRouter } from "vue-router";
-import { openLink } from "@/utils/buyerLogin";
+import { openLink } from "@/utils/buyer-login";
 import type { DecorateSelected } from "@/types/vo/common";
 
 defineOptions({ name: "onlyGoodsList" });

@@ -318,7 +318,7 @@ function getTracksList () { // 获取足迹列表
 </script>
 
 <style scoped lang="scss">
-@import '../../assets/styles/coupon.scss';
+@import '@/styles/coupon.scss';
 @import './drawer.scss';
 .coupon-item{
   overflow: hidden;

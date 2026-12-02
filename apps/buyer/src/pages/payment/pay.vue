@@ -356,8 +356,8 @@ import {
 } from "@/api/cart";
 import { getStoreAddress } from "@/api/shopentry.js"
 import { canUseCouponList } from "@/api/member.js";
-import { isECoupon, shouldSkipPaymentPage } from "@/constants/goodsType";
-import type { TradeResultLike } from "@/constants/goodsType";
+import { isECoupon, shouldSkipPaymentPage } from "@/constants/goods-type";
+import type { TradeResultLike } from "@/constants/goods-type";
 import { useAppStore } from "@/stores/app";
 import type { Query } from "@/types/api";
 import { asArray, asObject, asPage, asVo, asDict } from "@/types/vo/common";

@@ -101,7 +101,7 @@ import storage from '@/plugins/storage.js';
 import {cartGoodsAll} from '@/api/cart.js';
 import {logout} from '@/api/account.js';
 import config from '@/config';
-import { refreshUnreadMessage } from '@/utils/unreadMessage';
+import { refreshUnreadMessage } from '@/utils/unread-message';
 import { useAppStore } from '@/stores/app';
 
 defineOptions({ name: 'M-Header' });

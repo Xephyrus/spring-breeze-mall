@@ -1,5 +1,5 @@
 import axios, { type AxiosError, type AxiosInstance, type AxiosResponse } from "axios";
-import { markHandledRequestError, isHandledRequestError } from "@/utils/requestError";
+import { markHandledRequestError, isHandledRequestError } from "@/utils/request-error";
 import { ElLoading } from "element-plus";
 import { Message, Modal } from "@/utils/message";
 import Storage from "./storage";

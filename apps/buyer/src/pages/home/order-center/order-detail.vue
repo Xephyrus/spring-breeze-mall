@@ -485,7 +485,7 @@ import type {
   OrderPackageItem,
 } from "@/types/vo/domain";
 import type { Id } from "@/types/vo/domain";
-import type { CardKeyFulfillLine } from "@/constants/goodsType";
+import type { CardKeyFulfillLine } from "@/constants/goods-type";
 import { computed, onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { Message } from "@/utils/message";
@@ -504,12 +504,12 @@ import {
   flattenOrderCardKeys,
   cardKeyFulfillAlertType,
   resolveCardKeyFulfillMessage,
-} from "@/constants/goodsType";
+} from "@/constants/goods-type";
 import {
   isNoDeliveryPackage,
   isNoDeliveryOrder as checkNoDeliveryOrder,
   getFulfillmentModeLabel,
-} from "@/utils/orderFulfill";
+} from "@/utils/order-fulfill";
 
 /**
  * 订单详情：E_COUPON 展示 orderItems[].cardKeys，屏蔽售后/物流（FR-B-03 / FR-B-04）。

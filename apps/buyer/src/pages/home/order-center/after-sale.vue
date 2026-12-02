@@ -136,7 +136,7 @@
 </template>
 
 <script setup lang="ts">
-import { catchHandledRequestError } from "@/utils/requestError";
+import { catchHandledRequestError } from "@/utils/request-error";
 import { nextTick, onMounted, reactive, ref } from "vue";
 import { useRouter } from "vue-router";
 import type { FormInstance } from "element-plus";
