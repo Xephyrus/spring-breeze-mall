@@ -53,18 +53,21 @@
 
 ### 类型严格度（前端）
 
-| 端 | `strict` | `strictTemplates` | `LooseValue`（= `any` 的别名） | 严格模式探针错误 |
+| 端 | `strict` | `strictTemplates` | 类型兜底（`LooseValue` / `[key: string]: any` / `: any` / `as any`） | 严格模式探针错误 |
 |---|---|---|---|---|
-| seller | 完整（无降级开关） | ✅ | **0**（已删 `types/loose.ts`） | **0** |
-| buyer | 不完整（`noImplicitAny` / `strictNullChecks` 为 false） | ✅ | **0**（已删 `types/loose.ts`） | ~741 |
-| manager | 完整 | ✅ | 58 处 / 14 文件 | — |
-| im | 完整 | ✅ | 241 处 / 30 文件 | — |
+| seller | 完整（无降级开关） | ✅ | 12 处 `: any`（axios 测试桩 11 + decorate 1） | **0** |
+| buyer | 完整（无降级开关） | ✅ | **0** | **0** |
+| manager | 完整 | ✅ | 58 处 `LooseValue` / 14 文件 | — |
+| im | 完整 | ✅ | 241 处 `LooseValue` / 30 文件 | — |
 
-seller 的类型改造已收口：`LooseValue` 清零、`vue-augment` 的 18 个万能事件删除、
-严格模式探针 0 错。`scripts/check-loose-value-budget.mjs` 已接入 `ci:precheck`：
-seller / buyer 的 `LooseValue` 基线均为 **0**（已删各自 `types/loose.ts`）。buyer 仍保留
-`noImplicitAny` / `strictNullChecks` 降级，打开完整 `strict` 见 `type-debt.md` B5。
-债务与遗留功能缺口见 [`apps/seller/docs/type-debt.md`](apps/seller/docs/type-debt.md)。
+seller 与 buyer 的类型改造都已收口：`LooseValue` 清零、`vue-augment` 的组件事件全局声明删除
+（只留原生 DOM 事件，带真实 `Event` 子类型）、`strict` / `strictNullChecks` / `strictTemplates`
+全部生效。buyer 还把 49 个领域 VO 与 `VoRow` 的 `[key: string]: any` 换成了 `unknown`，
+并把 15 处 `as unknown as Query` 通过修正 API 签名清零。
+
+`scripts/check-loose-value-budget.mjs` 已接入 `ci:precheck`，按**每种写法**各锁一条只减不增的基线。
+两端的改造记录与遗留项见 [`apps/seller/docs/type-debt.md`](apps/seller/docs/type-debt.md)、
+[`apps/buyer/docs/type-debt.md`](apps/buyer/docs/type-debt.md)。
 ---
 
 ## 技术栈
