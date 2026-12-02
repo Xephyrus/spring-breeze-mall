@@ -61,8 +61,8 @@
 </template>
 
 <script setup lang="ts">
-import { asArray, asDict, asPage } from "@/types/vo/common";
-import type { DynRow } from "@/types/vo/common";
+import { asPage } from "@/types/vo/common";
+import type { ComplainRow, PageQuery } from "@/types/vo/common";
 import { reactive, ref, onMounted } from "vue";
 import { useRouter } from "vue-router";
 import { Message, Modal } from "@/utils/message";
@@ -73,7 +73,7 @@ defineOptions({ name: 'complain-list' });
 const router = useRouter();
 
 const loading = ref(false); // 加载状态
-const list = ref<DynRow[]>([]); // 投诉列表
+const list = ref<ComplainRow[]>([]); // 投诉列表
 const statusLabel = { // 投诉状态
   NO_APPLY: '未申请',
   APPLYING: '申请中',
@@ -83,7 +83,7 @@ const statusLabel = { // 投诉状态
   NEW: '新订单'
 };
 const total = ref(0); // 投诉总数
-const params = reactive<DynRow>({ // 请求参数
+const params = reactive<PageQuery>({ // 请求参数
   pageNumber: 1,
   pageSize: 20
 });
@@ -103,8 +103,9 @@ function statusTagType(status) { // 投诉状态标签类型
 function getList() { // 获取投诉列表
   complainList(params).then(res => {
     if (res.success) {
-      list.value = asDict(res.result).records;
-      total.value = asDict(res.result).total
+      const page = asPage<ComplainRow>(res.result);
+      list.value = page.records;
+      total.value = page.total
     }
   })
 }

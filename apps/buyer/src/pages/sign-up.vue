@@ -92,8 +92,7 @@
 </template>
 
 <script setup lang="ts">
-import { asArray, asDict, asPage } from "@/types/vo/common";
-import type { DynRow } from "@/types/vo/common";
+import type { LoginForm } from "@/types/vo/common";
 import { onMounted, reactive, ref, computed } from "vue";
 import { useRouter } from "vue-router";
 import { Message } from "@/utils/message";
@@ -113,14 +112,14 @@ const appStore = useAppStore();
 const logoImg = computed(() => appStore.logoImg);
 
 const year = new Date().getFullYear();
-const formRegist = reactive<DynRow>({
+const formRegist = reactive<LoginForm & { mobilePhone?: string; code?: string }>({
   // 注册表单
   mobilePhone: '',
   code: '',
   username: '',
   password: ''
 });
-const ruleInline = reactive<DynRow>({
+const ruleInline = {
   // 验证规则
   username: [{ required: true, message: '请输入用户名' }],
   password: [
@@ -136,11 +135,11 @@ const ruleInline = reactive<DynRow>({
     }
   ],
   code: [{ required: true, message: '请输入手机验证码' }]
-});
+};
 const verifyStatus = ref(false); // 是否验证通过
 const verifyType = ref('REGISTER'); // 验证状态
 const codeMsg = ref('发送验证码'); // 提示文字
-const interval = ref(''); // 定时器
+const interval = ref<ReturnType<typeof setInterval> | null>(null); // 定时器
 const time = ref(60); // 倒计时
 
 const formRegistRef = ref(null);
@@ -194,13 +193,13 @@ function dispatchSms () {
   }).then(res => {
     if (res.success) {
       Message.success('验证码发送成功');
-      (interval as DynRow).value = setInterval(() => {
+      interval.value = setInterval(() => {
         time.value--;
         if (time.value === 0) {
           time.value = 60;
           codeMsg.value = '重新发送';
           verifyStatus.value = false;
-          clearInterval(interval.value as unknown as number);
+          if (interval.value != null) clearInterval(interval.value);
         } else {
           codeMsg.value = String(time.value);
         }

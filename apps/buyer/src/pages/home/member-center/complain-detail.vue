@@ -144,12 +144,13 @@ import { Message } from "@/utils/message";
 import { View } from "@element-plus/icons-vue";
 import { getComplainDetail } from "@/api/member.js";
 import { communication } from "@/api/order";
-import type { DynRow } from "@/types/vo/common";
+import { asVo } from "@/types/vo/common";
+import type { ComplainRow, VoRow } from "@/types/vo/common";
 
 const route = useRoute();
 const router = useRouter();
 
-const detail = ref<DynRow>({}); // 投诉详情
+const detail = ref<ComplainRow>({}); // 投诉详情
 const visible = ref(false); // 图片预览
 const previewImage = ref(""); // 预览图片地址
 const submitLoading = ref(false); // 回复消息loading
@@ -163,7 +164,7 @@ const statusLabel = {
   NEW: "待审核",
 };
 // 商家回复内容
-const params = reactive<DynRow>({
+const params = reactive<VoRow>({
   content: "",
   complainId: "",
 });
@@ -201,7 +202,7 @@ function ownerName(owner) {
 function getDetail() {
   // 获取投诉详情
   getComplainDetail(String(route.query.id ?? "")).then((res) => {
-    if (res.success) detail.value = res.result;
+    if (res.success) detail.value = asVo<ComplainRow>(res.result);
   });
 }
 function goGoodsDetail(skuId, goodsId) {

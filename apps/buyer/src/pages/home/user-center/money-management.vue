@@ -104,9 +104,9 @@
         </div>
         <div class="wallet-row" v-for="(row, index) in logColumnsData.records" :key="row.id || index">
           <div class="wallet-time">{{ row.createTime }}</div>
-          <div class="wallet-money" :class="row.money > 0 ? 'is-plus' : 'is-minus'">
-            <span v-if="row.money > 0">{{ $filters.unitPrice(row.money, '+ ¥') }}</span>
-            <span v-else-if="row.money < 0">{{ $filters.unitPrice(0 - row.money, '- ¥') }}</span>
+          <div class="wallet-money" :class="Number(row.money) > 0 ? 'is-plus' : 'is-minus'">
+            <span v-if="Number(row.money) > 0">{{ $filters.unitPrice(row.money, '+ ¥') }}</span>
+            <span v-else-if="Number(row.money) < 0">{{ $filters.unitPrice(0 - Number(row.money), '- ¥') }}</span>
           </div>
           <div class="wallet-detail">{{ row.detail }}</div>
         </div>
@@ -186,8 +186,8 @@ import { Message } from "@/utils/message";
 import {getDepositLog, getMembersWallet, getRecharge, getWithdrawApply, recharge as apiRecharge, withdrawalApply as apiWithdrawalApply} from '@/api/member';
 import {withdrawalSettingVO} from "@/api/pay";
 import { Edit } from '@element-plus/icons-vue';
-import { asDict } from '@/types/vo/common';
-import type { DynRow } from '@/types/vo/common';
+import { asDict, asVo } from '@/types/vo/common';
+import type { PageData, PageQuery, RechargeRow, VoRow, WalletLogRow, WithdrawRow } from '@/types/vo/common';
 
 defineOptions({ name: 'money-management' });
 
@@ -208,12 +208,12 @@ const memberDeposit = ref(0); // 余额
 
 const modal = ref(false); // 余额充值
 const withdrawApplyModal = ref(false); // 提现申请
-const formData = reactive<DynRow>({
+const formData = reactive<VoRow>({
   // 充值金额
   price: 1
 });
 // 提现金额
-const withdrawApplyFormData = reactive<DynRow>({
+const withdrawApplyFormData = reactive<VoRow>({
   price: 1,
   minPrice: 1,
   type: '',
@@ -221,19 +221,19 @@ const withdrawApplyFormData = reactive<DynRow>({
   connectNumber: '',
 });
 // 余额日志
-const walletForm = reactive<DynRow>({
+const walletForm = reactive<PageQuery>({
   // 搜索框初始化对象
   pageNumber: 1,
   pageSize: 20
 });
 // 充值记录
-const rechargeForm = reactive<DynRow>({
+const rechargeForm = reactive<PageQuery>({
   // 搜索框初始化对象
   pageNumber: 1, // 当前页数
   pageSize: 20 // 页面大小
 });
 // 提现记录
-const withdrawApplyForm = reactive<DynRow>({
+const withdrawApplyForm = reactive<PageQuery>({
   // 搜索框初始化对象
   pageNumber: 1, // 当前页数
   pageSize: 20 // 页面大小
@@ -265,9 +265,9 @@ const formValidate = {
     }
   ]
 };
-const logColumnsData = ref<DynRow>({});
-const rechargeListData = ref<DynRow>({});
-const withdrawApplyColumnsListData = ref<DynRow>({});
+const logColumnsData = ref<PageData<WalletLogRow>>({});
+const rechargeListData = ref<PageData<RechargeRow>>({});
+const withdrawApplyColumnsListData = ref<PageData<WithdrawRow>>({});
 
 onMounted(() => {
   init();
@@ -282,7 +282,7 @@ function init() {
   });
   getDepositLog(walletForm).then((res) => {
     if (res.message === 'success') {
-      logColumnsData.value = asDict(res.result);
+      logColumnsData.value = asVo<PageData<WalletLogRow>>(res.result);
     }
   });
 }
@@ -306,7 +306,7 @@ function handleTabChange(index) {
 function getRechargeData() {
   getRecharge(rechargeForm).then((res) => {
     if (res.message === 'success') {
-      rechargeListData.value = asDict(res.result);
+      rechargeListData.value = asVo<PageData<RechargeRow>>(res.result);
     }
   });
 }
@@ -314,7 +314,7 @@ function getRechargeData() {
 function getWithdrawApplyData() {
   getWithdrawApply(withdrawApplyForm).then((res) => {
     if (res.message === 'success') {
-      withdrawApplyColumnsListData.value = asDict(res.result);
+      withdrawApplyColumnsListData.value = asVo<PageData<WithdrawRow>>(res.result);
     }
   });
 }

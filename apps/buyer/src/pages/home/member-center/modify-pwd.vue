@@ -73,8 +73,8 @@
 </template>
 
 <script setup lang="ts">
-import { asArray, asDict, asPage } from "@/types/vo/common";
-import type { DynRow } from "@/types/vo/common";
+import { asVo } from "@/types/vo/common";
+import type { LoginForm, MemberInfo, VoRow } from "@/types/vo/common";
 import { computed, onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { Message } from "@/utils/message";
@@ -94,18 +94,18 @@ const route = useRoute();
 const router = useRouter();
 
 // 1为修改    2为设置     3为提交校验的下一步
-const status = ref<DynRow>("");
+const status = ref<string | number>("");
 const mobile = ref('');
 const showPwd = ref(false); // 显示密码
-const formData = reactive<DynRow>({ // 验证表单
+const formData = reactive<VoRow>({ // 验证表单
   picture: '',
   msg: ''
 });
-const formDataUpdate = reactive<DynRow>({ // 直接输入新密码表单
+const formDataUpdate = reactive<LoginForm & { newPassword?: string; againPassword?: string }>({ // 直接输入新密码表单
   newPassword: '',
   againPassword: ''
 });
-const formRegister = reactive<DynRow>({ // 第三步 新密码表单
+const formRegister = reactive<LoginForm & { againPassword?: string; newPassword?: string }>({ // 第三步 新密码表单
   password: '',
   againPassword: '',
   newPassword: ''
@@ -165,7 +165,7 @@ function loadMobile () {
   getMemberMsg().then(res => {
     if (res.success && res.result) {
       storage.setItem('userInfo', JSON.stringify(res.result));
-      mobile.value = asDict(res.result).mobile || '';
+      mobile.value = asVo<MemberInfo>(res.result).mobile || '';
     }
   }).catch((err) => {
     console.warn('获取会员信息失败', err);
@@ -247,7 +247,8 @@ function setPassword () {
 }
 
 onMounted(() => {
-  status.value = route.query.status as DynRow
+  const q = route.query.status;
+  status.value = Array.isArray(q) ? String(q[0] ?? "") : (q as string | number | undefined) ?? ""
   loadMobile()
 });
 </script>

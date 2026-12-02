@@ -40,13 +40,14 @@ import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { tradeDetail, pay } from '@/api/pay.js';
 import { Message, Modal } from "@/utils/message";
-import type { DynRow } from "@/types/vo/common";
+import { asVo } from "@/types/vo/common";
+import type { PayTradeDetail } from "@/types/vo/common";
 
 const route = useRoute();
 const router = useRouter();
 
-const payDetail = ref<DynRow>({});
-const support = ref<DynRow[]>([]);
+const payDetail = ref<PayTradeDetail>({});
+const support = ref<NonNullable<PayTradeDetail["support"]>>([]);
 const walletValue = ref(0);
 const qrcode = ref('');
 const endTime = ref(0);
@@ -72,11 +73,11 @@ function getTradeDetail() {
   params.clientType = 'PC'
   tradeDetail(params).then(res => {
     if (res.success) {
-      payDetail.value = res.result;
-      endTime.value = payDetail.value.autoCancel
+      payDetail.value = asVo<PayTradeDetail>(res.result);
+      endTime.value = Number(payDetail.value.autoCancel) || 0
       isStart.value = true
-      support.value = payDetail.value.support
-      walletValue.value = payDetail.value.walletValue
+      support.value = payDetail.value.support || []
+      walletValue.value = Number(payDetail.value.walletValue) || 0
       const price = Number(payDetail.value.price);
       if (!Number.isNaN(price) && price <= 0) {
         router.replace('/pay-done');
@@ -92,7 +93,7 @@ function handlePay(way) {
   // 余额支付则直接跳转
   if (way === 'WALLET') {
     // 如果待支付金额大于余额，则报错
-    if (payDetail.value.price > walletValue.value) {
+    if (Number(payDetail.value.price) > walletValue.value) {
       Message.error('余额不足以支付当前订单，如需充值请前往会员中心');
       return;
     }
@@ -100,7 +101,7 @@ function handlePay(way) {
   const params = route.query;
   params.paymentMethod = way;
   params.paymentClient = 'NATIVE';
-  params.price = payDetail.value.price;
+  params.price = String(payDetail.value.price ?? '');
   if (way === 'WALLET') {
     Modal.confirm({
       title: '支付确认',

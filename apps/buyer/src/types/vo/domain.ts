@@ -390,6 +390,38 @@ export interface AfterSaleRow {
   [key: string]: any;
 }
 
+/** 交易投诉 */
+export interface ComplainRow {
+  id?: Id;
+  sn?: string;
+  orderSn?: string;
+  complainStatus?: string;
+  complainTopic?: string;
+  content?: string;
+  /** 接口多为逗号分隔字符串 */
+  images?: string;
+  appealImages?: string;
+  orderComplaintCommunications?: Array<Record<string, any>>;
+  createTime?: string;
+  [key: string]: any;
+}
+
+/** 收银台交易详情 */
+export interface PayTradeDetail {
+  price?: string | number;
+  walletValue?: string | number;
+  autoCancel?: number | string;
+  support?: Array<string | { name?: string; way?: string; [key: string]: any }>;
+  [key: string]: any;
+}
+
+/** 会员积分汇总 */
+export interface PointSummary {
+  point?: string | number;
+  totalPoint?: string | number;
+  [key: string]: any;
+}
+
 /** 会员消息 */
 export interface MemberMessage {
   id?: Id;

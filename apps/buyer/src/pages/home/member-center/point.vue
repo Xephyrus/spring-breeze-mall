@@ -43,30 +43,30 @@
   </div>
 </template>
 <script setup lang="ts">
-import { asArray, asDict, asPage } from "@/types/vo/common";
-import type { DynRow } from "@/types/vo/common";
+import { asVo } from "@/types/vo/common";
+import type { PageData, PageQuery, PointSummary, VoRow } from "@/types/vo/common";
 import { onMounted, reactive, ref } from "vue";
 import { memberPoint, memberPointHistory } from '@/api/member.js'
 
 defineOptions({ name: "Point" });
 
-const logData = ref<DynRow>({}); // 积分日志
-const pointObj = ref<DynRow>({}); // 积分明细
+const logData = ref<PageData<VoRow>>({}); // 积分日志
+const pointObj = ref<PointSummary>({}); // 积分明细
 const loading = ref(false); // 请求接口加载框
-const params = reactive<DynRow>({ // 积分列表请求参数
+const params = reactive<PageQuery>({ // 积分列表请求参数
   pageNumber: 1,
   pageSize: 20
 });
 
 function getHistory() { // 获取积分历史
   memberPointHistory(params).then(res => {
-    logData.value = res.result;
+    logData.value = asVo<PageData<VoRow>>(res.result);
   })
 }
 
 function getPoint() { // 获取积分详情
   memberPoint().then(res => {
-    if (res.success) pointObj.value = res.result
+    if (res.success) pointObj.value = asVo<PointSummary>(res.result)
   })
 }
 
