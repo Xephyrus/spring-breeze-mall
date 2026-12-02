@@ -101,9 +101,9 @@ const shareTitle = (): string => {
     shareTitle = `[好友推荐]${props.goodsName}快来跟我一起看看吧`
   } else if (props.type == "shops") {
     shareTitle = `[好友发现]${props.goodsName}快来跟我一起看看吧`
-  } else if (props.type == "pintuan") {
+  } else if (props.type == "groupBuy") {
     shareTitle = `[好友邀请]${props.goodsName}快来跟我一起抢购吧!`
-  } else if (props.type == "kanjia") {
+  } else if (props.type == "bargain") {
     shareTitle = `[好友邀请]请快来帮我砍一刀${props.goodsName}`
   }
   return shareTitle

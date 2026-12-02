@@ -50,10 +50,10 @@ public class PlatformPeriodReportVO {
     private Double refundPointSubsidy;
 
     @Schema(description = "砍价补贴")
-    private Double kanjiaSubsidy;
+    private Double bargainSubsidy;
 
     @Schema(description = "退砍价补贴")
-    private Double refundKanjiaSubsidy;
+    private Double refundBargainSubsidy;
 
     @Schema(description = "分销支出")
     private Double distributionExpense;

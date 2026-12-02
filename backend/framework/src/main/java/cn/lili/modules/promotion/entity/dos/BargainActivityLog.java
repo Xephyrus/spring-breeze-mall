@@ -23,19 +23,19 @@ public class BargainActivityLog extends BaseEntity {
     private static final long serialVersionUID = 3977352717995562783L;
 
     @Schema(description = "砍价活动参与记录id")
-    private String kanjiaActivityId;
+    private String bargainActivityId;
 
     @Schema(description = "砍价客户id")
-    private String kanjiaMemberId;
+    private String bargainMemberId;
 
     @Schema(description = "砍价客户名称")
-    private String kanjiaMemberName;
+    private String bargainMemberName;
 
     @Schema(description = "砍价客户头像")
-    private String kanjiaMemberFace;
+    private String bargainMemberFace;
 
     @Schema(description = "砍价金额")
-    private Double kanjiaPrice;
+    private Double bargainPrice;
 
     @Schema(description = "剩余购买金额")
     private Double surplusPrice;

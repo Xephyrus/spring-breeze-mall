@@ -100,7 +100,7 @@ public class StoreFlow extends BaseIdEntity {
     private Double pointSettlementPrice;
 
     @Schema(description = "砍价活动商品结算价格")
-    private Double kanjiaSettlementPrice;
+    private Double bargainSettlementPrice;
 
     @Schema(description = "平台优惠券 使用金额")
     private Double siteCouponPrice;
@@ -213,7 +213,7 @@ public class StoreFlow extends BaseIdEntity {
         if (CharSequenceUtil.isNotEmpty(promotionType)) {
             //如果为砍价活动，填写砍价结算价
             if (promotionType.equals(OrderPromotionTypeEnum.BARGAIN.name())) {
-                this.setKanjiaSettlementPrice(item.getPriceDetailDTO().getSettlementPrice());
+                this.setBargainSettlementPrice(item.getPriceDetailDTO().getSettlementPrice());
             }
             //如果为积分活动，填写积分结算价
             else if (promotionType.equals(OrderPromotionTypeEnum.POINTS.name())) {

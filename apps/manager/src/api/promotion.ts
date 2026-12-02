@@ -50,49 +50,49 @@ export const getAllPromotion = (params?: Record<string, unknown>) => {
 
 // 获取拼团数据
 export const getGroupBuyList = (params: ApiParams) => {
-  return getRequest("/promotion/pintuan", params);
+  return getRequest("/promotion/group-buy", params);
 };
 
 // 获取拼团详情
 export const getGroupBuyDetail = (id: Id) => {
-  return getRequest(`/promotion/pintuan/${id}`);
+  return getRequest(`/promotion/group-buy/${id}`);
 };
 
 // 获取拼团商品数据
 export const getGroupBuyGoodsList = (params: ApiParams) => {
-  return getRequest<PageRows>(`/promotion/pintuan/goods/${params.pintuanId}`, params);
+  return getRequest<PageRows>(`/promotion/group-buy/goods/${params.groupBuyId}`, params);
 };
 
 // 关闭拼团活动
-export const updateGroupBuyStatus = (pintuanId: string | number, params?: Record<string, unknown>) => {
-  return putRequest<null>(`/promotion/pintuan/status/${pintuanId}`, params);
+export const updateGroupBuyStatus = (groupBuyId: string | number, params?: Record<string, unknown>) => {
+  return putRequest<null>(`/promotion/group-buy/status/${groupBuyId}`, params);
 };
 
 // 修改砍价活动商品
 export const saveBargainActivityGoods = (params: ApiParams) => {
-  return postRequest<null>("/promotion/kanJiaGoods", params, {
+  return postRequest<null>("/promotion/bargain-goods", params, {
     "Content-type": "application/json"
   });
 };
 // 修改砍价活动商品
 export const editBargainActivityGoods = (params: ApiParams) => {
-  return putRequest<null>("/promotion/kanJiaGoods", params, {
+  return putRequest<null>("/promotion/bargain-goods", params, {
     "Content-type": "application/json"
   });
 };
 // 获取砍价活动商品
 export const getBargainGoodsList = (params: ApiParams) => {
-  return getRequest(`/promotion/kanJiaGoods`, params);
+  return getRequest(`/promotion/bargain-goods`, params);
 };
 
 //删除砍价活动商品
 export const delBargainGoods = (ids: Id | Id[]) => {
-  return deleteRequest<null>(`/promotion/kanJiaGoods/${ids}`);
+  return deleteRequest<null>(`/promotion/bargain-goods/${ids}`);
 };
 
 // 砍价活动商品详情
 export const getBargainActivityGoodsById = (id: Id) => {
-  return getRequest(`/promotion/kanJiaGoods/${id}`);
+  return getRequest(`/promotion/bargain-goods/${id}`);
 };
 
 // 保存平台优惠券

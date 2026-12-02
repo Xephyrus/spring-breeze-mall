@@ -40,7 +40,7 @@ public class PromotionServiceImpl implements PromotionService {
     private PromotionGoodsService promotionGoodsService;
 
     @Autowired
-    private BargainActivityGoodsService kanjiaActivityGoodsService;
+    private BargainActivityGoodsService bargainActivityGoodsService;
 
     /**
      * 获取当前进行的所有促销活动信息（满额活动按子类型拆分为 FULL_MINUS、FULL_RATE、FULL_GIFT 供装修组件选择，同时保留 FULL_DISCOUNT 兼容）
@@ -125,7 +125,7 @@ public class PromotionServiceImpl implements PromotionService {
     public void removeByGoodsIds(String goodsIdsJsonStr) {
         List<String> goodsIds = JSON.parseArray(goodsIdsJsonStr, String.class);
         promotionGoodsService.deletePromotionGoodsByGoods(goodsIds);
-        kanjiaActivityGoodsService.deleteByGoodsIds(goodsIds);
+        bargainActivityGoodsService.deleteByGoodsIds(goodsIds);
     }
 
     @Override

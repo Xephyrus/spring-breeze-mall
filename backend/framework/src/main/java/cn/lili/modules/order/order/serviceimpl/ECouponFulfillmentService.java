@@ -68,7 +68,7 @@ public class ECouponFulfillmentService {
                 orderSn, order.getOrderStatus(), order.getOrderPromotionType());
         if (CardKeyTradeSupport.isGiftECouponOrder(order)) {
             fulfillGift(order);
-        } else if (CardKeyTradeSupport.isPintuanECouponOrder(order)) {
+        } else if (CardKeyTradeSupport.isGroupBuyECouponOrder(order)) {
             log.info("电子卡券拼团订单等待成团，orderSn={}", orderSn);
         } else if (CardKeyTradeSupport.isPurchaseTypeOrder(order)) {
             fulfillPurchase(orderSn);

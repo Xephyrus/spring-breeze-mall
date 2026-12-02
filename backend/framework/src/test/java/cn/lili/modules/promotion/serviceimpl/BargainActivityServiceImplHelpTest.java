@@ -49,29 +49,29 @@ import static org.mockito.Mockito.when;
 @SuppressWarnings("unchecked")
 class BargainActivityServiceImplHelpTest {
 
-    private BargainActivityServiceImpl kanjiaActivityService;
-    private BargainActivityGoodsService kanjiaActivityGoodsService;
-    private BargainActivityLogService kanjiaActivityLogService;
+    private BargainActivityServiceImpl bargainActivityService;
+    private BargainActivityGoodsService bargainActivityGoodsService;
+    private BargainActivityLogService bargainActivityLogService;
     private MemberService memberService;
     private RedissonClient redissonClient;
     private RLock rLock;
-    private BargainActivityMapper kanJiaActivityMapper;
+    private BargainActivityMapper bargainActivityMapper;
 
     @BeforeEach
     void setUp() throws InterruptedException {
-        kanjiaActivityService = spy(new BargainActivityServiceImpl());
-        kanjiaActivityGoodsService = mock(BargainActivityGoodsService.class);
-        kanjiaActivityLogService = mock(BargainActivityLogService.class);
+        bargainActivityService = spy(new BargainActivityServiceImpl());
+        bargainActivityGoodsService = mock(BargainActivityGoodsService.class);
+        bargainActivityLogService = mock(BargainActivityLogService.class);
         memberService = mock(MemberService.class);
         redissonClient = mock(RedissonClient.class);
         rLock = mock(RLock.class);
-        kanJiaActivityMapper = mock(BargainActivityMapper.class);
+        bargainActivityMapper = mock(BargainActivityMapper.class);
 
-        ReflectionTestUtils.setField(kanjiaActivityService, "kanjiaActivityGoodsService", kanjiaActivityGoodsService);
-        ReflectionTestUtils.setField(kanjiaActivityService, "kanjiaActivityLogService", kanjiaActivityLogService);
-        ReflectionTestUtils.setField(kanjiaActivityService, "memberService", memberService);
-        ReflectionTestUtils.setField(kanjiaActivityService, "redissonClient", redissonClient);
-        ReflectionTestUtils.setField(kanjiaActivityService, "baseMapper", kanJiaActivityMapper);
+        ReflectionTestUtils.setField(bargainActivityService, "bargainActivityGoodsService", bargainActivityGoodsService);
+        ReflectionTestUtils.setField(bargainActivityService, "bargainActivityLogService", bargainActivityLogService);
+        ReflectionTestUtils.setField(bargainActivityService, "memberService", memberService);
+        ReflectionTestUtils.setField(bargainActivityService, "redissonClient", redissonClient);
+        ReflectionTestUtils.setField(bargainActivityService, "baseMapper", bargainActivityMapper);
 
         when(redissonClient.getLock(anyString())).thenReturn(rLock);
         when(rLock.tryLock(anyLong(), anyLong(), any(TimeUnit.class))).thenReturn(true);
@@ -93,7 +93,7 @@ class BargainActivityServiceImplHelpTest {
     private BargainActivity mockActivity() {
         BargainActivity activity = new BargainActivity();
         activity.setId("act_1");
-        activity.setKanjiaActivityGoodsId("goods_1");
+        activity.setBargainActivityGoodsId("goods_1");
         activity.setStatus(PromotionsStatusEnum.START.name());
         activity.setSurplusPrice(100.0);
         return activity;
@@ -109,22 +109,22 @@ class BargainActivityServiceImplHelpTest {
 
     @Test
     @DisplayName("正常帮砍成功：记录帮砍日志并更新活动剩余金额")
-    void helpKanJia_success() {
+    void helpBargain_success() {
         try (MockedStatic<UserContext> userContextMock = mockStatic(UserContext.class)) {
             userContextMock.when(UserContext::getCurrentUser).thenReturn(mockUser());
 
-            doReturn(mockActivity()).when(kanjiaActivityService).getById("act_1");
-            doReturn(true).when(kanjiaActivityService).updateById(any(BargainActivity.class));
+            doReturn(mockActivity()).when(bargainActivityService).getById("act_1");
+            doReturn(true).when(bargainActivityService).updateById(any(BargainActivity.class));
             when(memberService.getById("10001")).thenReturn(mockMember());
-            when(kanjiaActivityGoodsService.getById("goods_1")).thenReturn(mockGoods());
-            when(kanjiaActivityLogService.count(any(LambdaQueryWrapper.class))).thenReturn(0L);
+            when(bargainActivityGoodsService.getById("goods_1")).thenReturn(mockGoods());
+            when(bargainActivityLogService.count(any(LambdaQueryWrapper.class))).thenReturn(0L);
 
             BargainActivityLog createdLog = new BargainActivityLog();
             createdLog.setId("1");
             createdLog.setSurplusPrice(90.0);
-            when(kanjiaActivityLogService.addKanJiaActivityLog(any(BargainActivityDTO.class))).thenReturn(createdLog);
+            when(bargainActivityLogService.addBargainActivityLog(any(BargainActivityDTO.class))).thenReturn(createdLog);
 
-            BargainActivityLog result = kanjiaActivityService.helpKanJia("act_1");
+            BargainActivityLog result = bargainActivityService.helpBargain("act_1");
 
             assertThat(result).isNotNull();
             assertThat(result.getSurplusPrice()).isEqualTo(90.0);
@@ -134,12 +134,12 @@ class BargainActivityServiceImplHelpTest {
 
     @Test
     @DisplayName("并发重复点击：获取锁失败时抛出 PROMOTION_LOG_EXIST 异常")
-    void helpKanJia_lockFailed_throwsException() throws InterruptedException {
+    void helpBargain_lockFailed_throwsException() throws InterruptedException {
         try (MockedStatic<UserContext> userContextMock = mockStatic(UserContext.class)) {
             userContextMock.when(UserContext::getCurrentUser).thenReturn(mockUser());
             when(rLock.tryLock(anyLong(), anyLong(), any(TimeUnit.class))).thenReturn(false);
 
-            assertThatThrownBy(() -> kanjiaActivityService.helpKanJia("act_1"))
+            assertThatThrownBy(() -> bargainActivityService.helpBargain("act_1"))
                     .isInstanceOf(ServiceException.class)
                     .extracting("resultCode")
                     .isEqualTo(ResultCode.PROMOTION_LOG_EXIST);
@@ -148,16 +148,16 @@ class BargainActivityServiceImplHelpTest {
 
     @Test
     @DisplayName("已参与帮砍：再次帮砍时检查 count > 0 抛出 PROMOTION_LOG_EXIST 异常")
-    void helpKanJia_alreadyHelped_throwsException() {
+    void helpBargain_alreadyHelped_throwsException() {
         try (MockedStatic<UserContext> userContextMock = mockStatic(UserContext.class)) {
             userContextMock.when(UserContext::getCurrentUser).thenReturn(mockUser());
 
-            doReturn(mockActivity()).when(kanjiaActivityService).getById("act_1");
+            doReturn(mockActivity()).when(bargainActivityService).getById("act_1");
             when(memberService.getById("10001")).thenReturn(mockMember());
-            when(kanjiaActivityGoodsService.getById("goods_1")).thenReturn(mockGoods());
-            when(kanjiaActivityLogService.count(any(LambdaQueryWrapper.class))).thenReturn(1L);
+            when(bargainActivityGoodsService.getById("goods_1")).thenReturn(mockGoods());
+            when(bargainActivityLogService.count(any(LambdaQueryWrapper.class))).thenReturn(1L);
 
-            assertThatThrownBy(() -> kanjiaActivityService.helpKanJia("act_1"))
+            assertThatThrownBy(() -> bargainActivityService.helpBargain("act_1"))
                     .isInstanceOf(ServiceException.class)
                     .extracting("resultCode")
                     .isEqualTo(ResultCode.PROMOTION_LOG_EXIST);
@@ -168,18 +168,18 @@ class BargainActivityServiceImplHelpTest {
 
     @Test
     @DisplayName("数据库唯一索引兜底：触发 DuplicateKeyException 转换为 PROMOTION_LOG_EXIST 异常")
-    void helpKanJia_duplicateKeyException_convertsToFriendlyException() {
+    void helpBargain_duplicateKeyException_convertsToFriendlyException() {
         try (MockedStatic<UserContext> userContextMock = mockStatic(UserContext.class)) {
             userContextMock.when(UserContext::getCurrentUser).thenReturn(mockUser());
 
-            doReturn(mockActivity()).when(kanjiaActivityService).getById("act_1");
+            doReturn(mockActivity()).when(bargainActivityService).getById("act_1");
             when(memberService.getById("10001")).thenReturn(mockMember());
-            when(kanjiaActivityGoodsService.getById("goods_1")).thenReturn(mockGoods());
-            when(kanjiaActivityLogService.count(any(LambdaQueryWrapper.class))).thenReturn(0L);
-            when(kanjiaActivityLogService.addKanJiaActivityLog(any(BargainActivityDTO.class)))
+            when(bargainActivityGoodsService.getById("goods_1")).thenReturn(mockGoods());
+            when(bargainActivityLogService.count(any(LambdaQueryWrapper.class))).thenReturn(0L);
+            when(bargainActivityLogService.addBargainActivityLog(any(BargainActivityDTO.class)))
                     .thenThrow(new DuplicateKeyException("Duplicate entry"));
 
-            assertThatThrownBy(() -> kanjiaActivityService.helpKanJia("act_1"))
+            assertThatThrownBy(() -> bargainActivityService.helpBargain("act_1"))
                     .isInstanceOf(ServiceException.class)
                     .extracting("resultCode")
                     .isEqualTo(ResultCode.PROMOTION_LOG_EXIST);

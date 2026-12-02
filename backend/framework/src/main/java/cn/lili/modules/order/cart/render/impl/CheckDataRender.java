@@ -224,10 +224,10 @@ public class CheckDataRender implements CartRenderStep {
             }
             //判断拼团商品的限购数量
             if (tradeDTO.getSkuList().get(0).getPromotionMap() != null && !tradeDTO.getSkuList().get(0).getPromotionMap().isEmpty()) {
-                Optional<Map.Entry<String, Object>> pintuanPromotions = tradeDTO.getSkuList().get(0).getPromotionMap().entrySet().stream().filter(i -> i.getKey().contains(PromotionTypeEnum.GROUP_BUY.name())).findFirst();
-                if (pintuanPromotions.isPresent()) {
-                    GroupBuy pintuan = JSON.parseObject(JSON.toJSONString(pintuanPromotions.get().getValue()), GroupBuy.class);
-                    Integer limitNum = pintuan.getLimitNum();
+                Optional<Map.Entry<String, Object>> groupBuyPromotions = tradeDTO.getSkuList().get(0).getPromotionMap().entrySet().stream().filter(i -> i.getKey().contains(PromotionTypeEnum.GROUP_BUY.name())).findFirst();
+                if (groupBuyPromotions.isPresent()) {
+                    GroupBuy groupBuy = JSON.parseObject(JSON.toJSONString(groupBuyPromotions.get().getValue()), GroupBuy.class);
+                    Integer limitNum = groupBuy.getLimitNum();
                     for (CartSkuVO cartSkuVO : tradeDTO.getSkuList()) {
                         if (limitNum != 0 && cartSkuVO.getNum() > limitNum) {
                             throw new ServiceException(ResultCode.PINTUAN_LIMIT_NUM_ERROR);

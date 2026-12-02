@@ -27,21 +27,21 @@ public class PromotionTimeTriggerExecutor implements TimeTriggerExecutor {
     @Autowired
     private OrderService orderService;
     @Autowired
-    private GroupBuyService pintuanService;
+    private GroupBuyService groupBuyService;
 
 
     @Override
     public void execute(Object object) {
         //拼团订单消息
-        GroupBuyOrderMessage pintuanOrderMessage = JSONUtil.toBean(JSONUtil.parseObj(object), GroupBuyOrderMessage.class);
-        if (pintuanOrderMessage != null && pintuanOrderMessage.getPintuanId() != null) {
-            log.info("拼团订单信息消费：{}", pintuanOrderMessage);
+        GroupBuyOrderMessage groupBuyOrderMessage = JSONUtil.toBean(JSONUtil.parseObj(object), GroupBuyOrderMessage.class);
+        if (groupBuyOrderMessage != null && groupBuyOrderMessage.getGroupBuyId() != null) {
+            log.info("拼团订单信息消费：{}", groupBuyOrderMessage);
             //拼团订单自动处理
-            orderService.agglomeratePintuanOrder(pintuanOrderMessage.getPintuanId(), pintuanOrderMessage.getOrderSn());
+            orderService.agglomerateGroupBuyOrder(groupBuyOrderMessage.getGroupBuyId(), groupBuyOrderMessage.getOrderSn());
         }
-        GroupBuy pintuan = pintuanService.getById(pintuanOrderMessage.getPintuanId());
-        if (pintuan != null && pintuan.getId() != null) {
-            this.orderService.checkFictitiousOrder(pintuan.getId(), pintuan.getRequiredNum(), pintuan.getFictitious());
+        GroupBuy groupBuy = groupBuyService.getById(groupBuyOrderMessage.getGroupBuyId());
+        if (groupBuy != null && groupBuy.getId() != null) {
+            this.orderService.checkFictitiousOrder(groupBuy.getId(), groupBuy.getRequiredNum(), groupBuy.getFictitious());
         }
     }
 

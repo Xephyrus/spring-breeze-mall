@@ -19,7 +19,7 @@ const otherLinks = {
   group: { title: '拼团频道', url: '/pages/promotion/joinGroup' },
   sign: { title: '签到', url: '/pages/mine/signIn' },
   live: { title: '小程序直播', url: '/pages/promotion/lives', live: true },
-  kanjia: { title: '砍价', url: '/pages/promotion/bargain/list' },
+  bargain: { title: '砍价', url: '/pages/promotion/bargain/list' },
   point: { title: '积分商城', url: '/pages/promotion/point/pointList' },
   shopList: { title: '店铺列表', url: '/pages/product/shopList' },
 };

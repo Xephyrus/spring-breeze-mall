@@ -40,7 +40,7 @@ public class GroupBuy extends BasePromotions {
     private Boolean fictitious;
 
     @Schema(description = "拼团规则")
-    private String pintuanRule;
+    private String groupBuyRule;
 
 
 }

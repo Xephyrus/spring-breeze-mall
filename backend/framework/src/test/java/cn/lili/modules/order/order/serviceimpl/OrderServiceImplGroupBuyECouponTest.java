@@ -38,7 +38,7 @@ class OrderServiceImplGroupBuyECouponTest {
     private OrderServiceImpl orderService;
     private ECouponFulfillmentService eCouponFulfillmentService;
     private ECouponOrderLifecycleSupport eCouponOrderLifecycleSupport;
-    private GroupBuyMapper pintuanMapper;
+    private GroupBuyMapper groupBuyMapper;
 
     /**
      * 初始化当前用例的模拟依赖及测试数据。
@@ -49,9 +49,9 @@ class OrderServiceImplGroupBuyECouponTest {
         ReflectionTestUtils.setField(orderService, "pickupCardOrderService", org.mockito.Mockito.mock(cn.lili.modules.promotion.service.PickupCardOrderService.class));
         eCouponFulfillmentService = mock(ECouponFulfillmentService.class);
         eCouponOrderLifecycleSupport = mock(ECouponOrderLifecycleSupport.class);
-        pintuanMapper = mock(GroupBuyMapper.class);
-        ReflectionTestUtils.setField(orderService, "orderPintuanSupport",
-                new OrderGroupBuySupport(pintuanMapper, mock(TimeTrigger.class), mock(RocketmqCustomProperties.class),
+        groupBuyMapper = mock(GroupBuyMapper.class);
+        ReflectionTestUtils.setField(orderService, "orderGroupBuySupport",
+                new OrderGroupBuySupport(groupBuyMapper, mock(TimeTrigger.class), mock(RocketmqCustomProperties.class),
                         eCouponFulfillmentService, eCouponOrderLifecycleSupport, mock(OrderStatusSupport.class)));
     }
 
@@ -59,12 +59,12 @@ class OrderServiceImplGroupBuyECouponTest {
      * 验证卡密拼团成功后确认预占并完成履约。
      */
     @Test
-    void pintuanOrderSuccessConfirmsReservationForECoupon() {
+    void groupBuyOrderSuccessConfirmsReservationForECoupon() {
         Order order = new Order();
         order.setSn("PT-E001");
         order.setOrderType(OrderTypeEnum.E_COUPON.name());
 
-        orderService.pintuanOrderSuccess(List.of(order));
+        orderService.groupBuyOrderSuccess(List.of(order));
 
         verify(eCouponFulfillmentService).confirmReservationAndComplete("PT-E001");
     }
@@ -73,18 +73,18 @@ class OrderServiceImplGroupBuyECouponTest {
      * 验证卡密拼团失败后释放预占并退款。
      */
     @Test
-    void agglomeratePintuanOrderFailedReleasesReservationAndRefundsECoupon() {
-        GroupBuy pintuan = new GroupBuy();
-        pintuan.setFictitious(false);
-        pintuan.setRequiredNum(2);
-        when(pintuanMapper.selectById("p1")).thenReturn(pintuan);
+    void agglomerateGroupBuyOrderFailedReleasesReservationAndRefundsECoupon() {
+        GroupBuy groupBuy = new GroupBuy();
+        groupBuy.setFictitious(false);
+        groupBuy.setRequiredNum(2);
+        when(groupBuyMapper.selectById("p1")).thenReturn(groupBuy);
 
-        Order order = pintuanECouponOrder("PT-F001", "PT-PARENT");
+        Order order = groupBuyECouponOrder("PT-F001", "PT-PARENT");
         doReturn(List.of(order)).when(orderService).list(any(LambdaQueryWrapper.class));
         doReturn(true).when(eCouponOrderLifecycleSupport).cancel(
                 eq("PT-F001"), eq("拼团人数不足，拼团失败！"), eq(true));
 
-        orderService.agglomeratePintuanOrder("p1", "PT-PARENT");
+        orderService.agglomerateGroupBuyOrder("p1", "PT-PARENT");
 
         verify(eCouponFulfillmentService).releaseReservation("PT-F001");
         verify(eCouponOrderLifecycleSupport).cancel("PT-F001", "拼团人数不足，拼团失败！", true);
@@ -97,7 +97,7 @@ class OrderServiceImplGroupBuyECouponTest {
      * @param parentOrderSn 主订单编号
      * @return 关联拼团主订单的卡密订单
      */
-    private Order pintuanECouponOrder(String sn, String parentOrderSn) {
+    private Order groupBuyECouponOrder(String sn, String parentOrderSn) {
         Order order = new Order();
         order.setSn(sn);
         order.setParentOrderSn(parentOrderSn);

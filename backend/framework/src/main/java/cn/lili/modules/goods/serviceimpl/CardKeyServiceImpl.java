@@ -301,8 +301,8 @@ public class CardKeyServiceImpl extends ServiceImpl<CardKeyMapper, CardKey> impl
     }
 
     @Override
-    public boolean isPintuanECouponOrder(Order order) {
-        return CardKeyTradeSupport.isPintuanECouponOrder(order);
+    public boolean isGroupBuyECouponOrder(Order order) {
+        return CardKeyTradeSupport.isGroupBuyECouponOrder(order);
     }
 
     @Override

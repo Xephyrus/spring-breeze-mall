@@ -71,7 +71,7 @@ public class TradeServiceImpl extends ServiceImpl<TradeMapper, Trade> implements
     @Autowired
     private MemberCouponService memberCouponService;
     @Autowired
-    private BargainActivityService kanjiaActivityService;
+    private BargainActivityService bargainActivityService;
     @Autowired
     private CardKeyService cardKeyService;
     @Autowired
@@ -97,7 +97,7 @@ public class TradeServiceImpl extends ServiceImpl<TradeMapper, Trade> implements
         //添加订单
         orderService.intoDB(tradeDTO);
         //砍价订单处理
-        kanjiaPretreatment(tradeDTO);
+        bargainPretreatment(tradeDTO);
         //写入缓存，给消费者调用
         cache.put(key, JSONUtil.toJsonStr(tradeDTO));
         applicationEventPublisher.publishEvent(new TransactionCommitSendMQEvent("订单创建消息", rocketmqCustomProperties.getOrderTopic(),
@@ -280,10 +280,10 @@ public class TradeServiceImpl extends ServiceImpl<TradeMapper, Trade> implements
      *
      * @param tradeDTO 购物车视图
      */
-    private void kanjiaPretreatment(TradeDTO tradeDTO) {
+    private void bargainPretreatment(TradeDTO tradeDTO) {
         if (tradeDTO.getCartTypeEnum().equals(CartTypeEnum.BARGAIN)) {
-            String kanjiaId = tradeDTO.getSkuList().get(0).getKanjiaId();
-            kanjiaActivityService.endKanjiaActivity(kanjiaId);
+            String bargainId = tradeDTO.getSkuList().get(0).getBargainId();
+            bargainActivityService.endBargainActivity(bargainId);
         }
     }
 }

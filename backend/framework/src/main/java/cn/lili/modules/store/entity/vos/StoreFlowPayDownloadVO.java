@@ -60,7 +60,7 @@ public class StoreFlowPayDownloadVO {
     private Double pointSettlementPrice;
 
     @Schema(description = "砍价活动商品结算价格")
-    private Double kanjiaSettlementPrice;
+    private Double bargainSettlementPrice;
 
     @Schema(description = "最终结算金额")
     private Double billPrice;

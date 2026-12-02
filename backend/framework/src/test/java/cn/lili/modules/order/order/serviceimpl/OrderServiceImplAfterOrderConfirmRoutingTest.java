@@ -73,19 +73,19 @@ class OrderServiceImplAfterOrderConfirmRoutingTest {
         verify(orderService, never()).virtualOrderConfirm(any());
     }
 
-    /** 拼团 E_COUPON 进入 reserveByOrder + checkPintuanOrder。 */
+    /** 拼团 E_COUPON 进入 reserveByOrder + checkGroupBuyOrder。 */
     @Test
-    void afterOrderConfirmRoutesPintuanECouponToReserveAndCheckPintuan() {
+    void afterOrderConfirmRoutesGroupBuyECouponToReserveAndCheckGroupBuy() {
         Order order = eCouponOrder("PT-001", OrderPromotionTypeEnum.GROUP_BUY);
         order.setPromotionId("act-1");
         doReturn(order).when(orderService).getBySn("PT-001");
-        doNothing().when(orderService).checkPintuanOrder(eq("act-1"), eq("PT-001"));
+        doNothing().when(orderService).checkGroupBuyOrder(eq("act-1"), eq("PT-001"));
 
         orderService.afterOrderConfirm("PT-001");
 
         verify(eCouponFulfillmentService).reserveByOrder("PT-001");
         verify(eCouponFulfillmentService, never()).fulfillAfterPayment(any());
-        verify(orderService).checkPintuanOrder("act-1", "PT-001");
+        verify(orderService).checkGroupBuyOrder("act-1", "PT-001");
     }
 
     /** 履约门禁不满足（订单已取消）时跳过卡券履约。 */

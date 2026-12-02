@@ -111,10 +111,10 @@ public interface OrderService extends IService<Order> {
     /**
      * 父级拼团订单分组
      *
-     * @param pintuanId 拼团id
+     * @param groupBuyId 拼团id
      * @return 拼团订单信息
      */
-    List<Order> queryListByPromotion(String pintuanId);
+    List<Order> queryListByPromotion(String groupBuyId);
 
 
     /**
@@ -350,10 +350,10 @@ public interface OrderService extends IService<Order> {
     /**
      * 自动成团订单处理
      *
-     * @param pintuanId     拼团活动id
+     * @param groupBuyId     拼团活动id
      * @param parentOrderSn 拼团订单sn
      */
-    void agglomeratePintuanOrder(String pintuanId, String parentOrderSn);
+    void agglomerateGroupBuyOrder(String groupBuyId, String parentOrderSn);
 
     /**
      * 获取待发货订单编号列表
@@ -401,12 +401,12 @@ public interface OrderService extends IService<Order> {
     /**
      * 检查是否开始虚拟成团
      *
-     * @param pintuanId   拼团活动id
+     * @param groupBuyId   拼团活动id
      * @param requiredNum 成团人数
      * @param fictitious  是否开启成团
      * @return 是否成功
      */
-    boolean checkFictitiousOrder(String pintuanId, Integer requiredNum, Boolean fictitious);
+    boolean checkFictitiousOrder(String groupBuyId, Integer requiredNum, Boolean fictitious);
 
     /**
      * 统一发货（整单 / 拆单 / 无需配送）

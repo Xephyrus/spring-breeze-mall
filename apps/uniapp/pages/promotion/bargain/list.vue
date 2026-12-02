@@ -6,7 +6,7 @@
       <!-- 砍价列表 -->
       <div class="box">
         <!-- 已砍的商品 -->
-        <goodsTemplate type="kanJia" v-if="bargainList.length!=0" :res="bargainList" />
+        <goodsTemplate type="bargain" v-if="bargainList.length!=0" :res="bargainList" />
         <div class="bargain empty" v-else>
           <u-empty text="暂无活动" mode="list"></u-empty>
         </div>
@@ -76,7 +76,7 @@ page {
 </style>
 <style lang="scss" scoped>
 .wrapper {
-  background: url("https://lili-system.oss-cn-beijing.aliyuncs.com/kanjia.png");
+  background: url("https://lili-system.oss-cn-beijing.aliyuncs.com/bargain.png");
   background-repeat: no-repeat;
   background-size: 100% 100%;
   height: 506rpx;

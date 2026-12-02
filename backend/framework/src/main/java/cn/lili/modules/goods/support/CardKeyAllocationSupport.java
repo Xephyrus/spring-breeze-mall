@@ -80,7 +80,7 @@ public class CardKeyAllocationSupport {
      */
     public void reserveByOrder(String orderSn) {
         Order order = orders.selectForUpdateBySn(orderSn);
-        if (!CardKeyTradeSupport.isPintuanECouponOrder(order)) {
+        if (!CardKeyTradeSupport.isGroupBuyECouponOrder(order)) {
             return;
         }
         if (!CardKeyTradeSupport.isECouponFulfillmentEligible(order)) {
@@ -101,7 +101,7 @@ public class CardKeyAllocationSupport {
      */
     public boolean confirmReservation(String orderSn) {
         Order order = orders.selectForUpdateBySn(orderSn);
-        if (!CardKeyTradeSupport.isPintuanECouponOrder(order)) {
+        if (!CardKeyTradeSupport.isGroupBuyECouponOrder(order)) {
             return false;
         }
         List<CardKey> reserved = cards.selectReservedByOrder(orderSn);

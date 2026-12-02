@@ -75,7 +75,7 @@ const linkList = ref([
   { title: "秒杀频道", icon: markRaw(Promotion), ___type: "seckill" },
   { title: "领券中心", icon: markRaw(PriceTag), ___type: "coupon" },
   { title: "签到", icon: markRaw(Sunny), ___type: "sign" },
-  { title: "砍价", icon: markRaw(Share), ___type: "kanjia" },
+  { title: "砍价", icon: markRaw(Share), ___type: "bargain" },
   { title: "积分商城", icon: markRaw(ShoppingBag), ___type: "point" },
 ]);
 const linkItem = ref({

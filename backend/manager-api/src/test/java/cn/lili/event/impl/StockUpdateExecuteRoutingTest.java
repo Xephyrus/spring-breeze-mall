@@ -79,8 +79,8 @@ class StockUpdateExecuteRoutingTest {
         ReflectionTestUtils.setField(stockUpdateExecute, "quantityScript", quantityScript);
         ReflectionTestUtils.setField(stockUpdateExecute, "goodsSkuService", goodsSkuService);
         ReflectionTestUtils.setField(stockUpdateExecute, "promotionGoodsService", promotionGoodsService);
-        ReflectionTestUtils.setField(stockUpdateExecute, "kanjiaActivityService", mock(BargainActivityService.class));
-        ReflectionTestUtils.setField(stockUpdateExecute, "kanjiaActivityGoodsService", mock(BargainActivityGoodsService.class));
+        ReflectionTestUtils.setField(stockUpdateExecute, "bargainActivityService", mock(BargainActivityService.class));
+        ReflectionTestUtils.setField(stockUpdateExecute, "bargainActivityGoodsService", mock(BargainActivityGoodsService.class));
         ReflectionTestUtils.setField(stockUpdateExecute, "pointsGoodsService", mock(PointsGoodsService.class));
 
         when(stringRedisTemplate.opsForValue()).thenReturn(valueOperations);

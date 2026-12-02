@@ -22,10 +22,10 @@ public interface BargainActivityService extends IService<BargainActivity> {
     /**
      * 获取砍价活动
      *
-     * @param kanJiaActivitySearchParams 砍价活动搜索参数
+     * @param bargainActivitySearchParams 砍价活动搜索参数
      * @return 砍价活动
      */
-    BargainActivity getKanjiaActivity(BargainActivitySearchParams kanJiaActivitySearchParams);
+    BargainActivity getBargainActivity(BargainActivitySearchParams bargainActivitySearchParams);
 
     /**
      * 获取砍价活动
@@ -33,10 +33,10 @@ public interface BargainActivityService extends IService<BargainActivity> {
      * 有值说明是已参加的砍价活动
      * 没有值说明是未参加的砍价活动
      *
-     * @param kanJiaActivitySearchParams 砍价活动搜索参数
+     * @param bargainActivitySearchParams 砍价活动搜索参数
      * @return 砍价活动
      */
-    BargainActivityVO getKanjiaActivityVO(BargainActivitySearchParams kanJiaActivitySearchParams);
+    BargainActivityVO getBargainActivityVO(BargainActivitySearchParams bargainActivitySearchParams);
 
     /**
      * 发起人发起砍价活动
@@ -49,26 +49,26 @@ public interface BargainActivityService extends IService<BargainActivity> {
     /**
      * 帮砍
      *
-     * @param kanJiaActivityId 活动id
+     * @param bargainActivityId 活动id
      * @return 砍价详细
      */
-    BargainActivityLog helpKanJia(String kanJiaActivityId);
+    BargainActivityLog helpBargain(String bargainActivityId);
 
     /**
      * 根据条件查询我参与的砍价活动
      *
-     * @param kanJiaActivityQuery 砍价活动查询条件
+     * @param bargainActivityQuery 砍价活动查询条件
      * @param page                分页对象
      * @return 我参与的砍价活动信息
      */
-    IPage<BargainActivity> getForPage(BargainActivityQuery kanJiaActivityQuery, PageVO page);
+    IPage<BargainActivity> getForPage(BargainActivityQuery bargainActivityQuery, PageVO page);
 
 
     /**
      * 结束砍价活动
      *
-     * @param kanjiaId 砍价活动id
+     * @param bargainId 砍价活动id
      * @return 是否更新成功
      */
-    boolean endKanjiaActivity(String kanjiaId);
+    boolean endBargainActivity(String bargainId);
 }

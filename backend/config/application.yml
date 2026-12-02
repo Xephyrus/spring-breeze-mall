@@ -148,7 +148,7 @@ ignored:
     - /buyer/passport/member/app_confirm
     - /buyer/passport/member/logout
     # 拼团活动
-    - /buyer/promotion/pintuan/**
+    - /buyer/promotion/group-buy/**
     # 秒杀活动
     - /buyer/promotion/seckill/**
     # 积分商品

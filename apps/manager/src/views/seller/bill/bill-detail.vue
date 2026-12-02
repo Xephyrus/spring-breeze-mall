@@ -64,9 +64,9 @@
                 <span v-if="row">{{ formatPrice(row.pointSettlementPrice) }}</span>
               </template>
             </el-table-column>
-            <el-table-column label="砍价商品补贴" prop="kanjiaSettlementPrice" align="center" width="160">
+            <el-table-column label="砍价商品补贴" prop="bargainSettlementPrice" align="center" width="160">
               <template #default="{ row }">
-                <span v-if="row">{{ formatPrice(row.kanjiaSettlementPrice) }}</span>
+                <span v-if="row">{{ formatPrice(row.bargainSettlementPrice) }}</span>
               </template>
             </el-table-column>
             <el-table-column label="礼品卡补贴" prop="giftCardSubsidy" align="center" width="160">
@@ -129,14 +129,14 @@
             </el-table-column>
             <el-table-column
               label="退单返还砍价商品补贴"
-              prop="kanjiaRefundSettlementPrice"
+              prop="bargainRefundSettlementPrice"
               align="center"
               width="160"
             >
               <template #default="{ row }">
                 <priceColorScheme
                   v-if="row"
-                  :value="negate(row.kanjiaRefundSettlementPrice)"
+                  :value="negate(row.bargainRefundSettlementPrice)"
                   :color="$mainColor"
                 />
               </template>
@@ -311,14 +311,14 @@ const billData = ref([
     orderPrice: 0,
     siteCouponCommission: 0,
     pointSettlementPrice: 0,
-    kanjiaSettlementPrice: 0,
+    bargainSettlementPrice: 0,
     giftCardSubsidy: 0,
     distributionCommission: 0,
     commissionPrice: 0,
     refundPrice: 0,
     siteCouponRefundCommission: 0,
     pointRefundSettlementPrice: 0,
-    kanjiaRefundSettlementPrice: 0,
+    bargainRefundSettlementPrice: 0,
     giftCardRefundSubsidy: 0,
     distributionRefundCommission: 0,
     refundCommissionPrice: 0,
@@ -366,7 +366,7 @@ function isPayFlow(row: BillFlowRow) {
 }
 function orderSubsidyTotal(row: BillFlowRow) {
   return (
-    (row.pointSettlementPrice || 0) + (row.kanjiaSettlementPrice || 0) + (row.siteCouponCommission || 0)
+    (row.pointSettlementPrice || 0) + (row.bargainSettlementPrice || 0) + (row.siteCouponCommission || 0)
   );
 }
 function orderSubsidyDisplay(row: BillFlowRow) {
@@ -495,14 +495,14 @@ function initTable() {
   billData.value[0].orderPrice = money(billValue.orderPrice);
   billData.value[0].siteCouponCommission = money(billValue.siteCouponCommission);
   billData.value[0].pointSettlementPrice = money(billValue.pointSettlementPrice);
-  billData.value[0].kanjiaSettlementPrice = money(billValue.kanjiaSettlementPrice);
+  billData.value[0].bargainSettlementPrice = money(billValue.bargainSettlementPrice);
   billData.value[0].giftCardSubsidy = money(billValue.giftCardSubsidy);
   billData.value[0].distributionCommission = money(billValue.distributionCommission);
   billData.value[0].commissionPrice = money(billValue.commissionPrice);
   billData.value[0].refundPrice = money(billValue.refundPrice);
   billData.value[0].siteCouponRefundCommission = money(billValue.siteCouponRefundCommission);
   billData.value[0].pointRefundSettlementPrice = money(billValue.pointRefundSettlementPrice);
-  billData.value[0].kanjiaRefundSettlementPrice = money(billValue.kanjiaRefundSettlementPrice);
+  billData.value[0].bargainRefundSettlementPrice = money(billValue.bargainRefundSettlementPrice);
   billData.value[0].giftCardRefundSubsidy = money(billValue.giftCardRefundSubsidy);
   billData.value[0].distributionRefundCommission = money(billValue.distributionRefundCommission);
   billData.value[0].refundCommissionPrice = money(billValue.refundCommissionPrice);

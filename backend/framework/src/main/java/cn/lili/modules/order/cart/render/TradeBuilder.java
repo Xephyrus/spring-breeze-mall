@@ -69,7 +69,7 @@ public class TradeBuilder {
         if (isSingle(checkedWay)) {
             renderCartBySteps(tradeDTO, RenderStepStatement.checkedSingleRender);
         } else if (checkedWay.equals(CartTypeEnum.GROUP_BUY)) {
-            renderCartBySteps(tradeDTO, RenderStepStatement.pintuanTradeRender);
+            renderCartBySteps(tradeDTO, RenderStepStatement.groupBuyTradeRender);
         } else {
             renderCartBySteps(tradeDTO, RenderStepStatement.checkedRender);
         }
@@ -81,7 +81,7 @@ public class TradeBuilder {
      * 创建一笔交易
      * 1.构造交易
      * 2.创建交易
-     * <p>E_COUPON 按 cartType 复用标准 tradeRender / pintuanTradeRender / singleTradeRender。
+     * <p>E_COUPON 按 cartType 复用标准 tradeRender / groupBuyTradeRender / singleTradeRender。
      *
      * @param tradeDTO 交易模型
      * @return 交易信息
@@ -94,7 +94,7 @@ public class TradeBuilder {
         if (isSingle(tradeDTO.getCartTypeEnum())) {
             renderCartBySteps(tradeDTO, RenderStepStatement.singleTradeRender);
         } else if (tradeDTO.getCartTypeEnum().equals(CartTypeEnum.GROUP_BUY)) {
-            renderCartBySteps(tradeDTO, RenderStepStatement.pintuanTradeRender);
+            renderCartBySteps(tradeDTO, RenderStepStatement.groupBuyTradeRender);
         } else {
             renderCartBySteps(tradeDTO, RenderStepStatement.tradeRender);
         }

@@ -18,7 +18,7 @@ public class GroupBuyOrderMessage {
     /**
      * 拼团活动id
      */
-    private String pintuanId;
+    private String groupBuyId;
 
     /**
      * 父拼团订单sn

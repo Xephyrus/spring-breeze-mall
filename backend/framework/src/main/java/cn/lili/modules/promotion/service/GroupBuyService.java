@@ -19,10 +19,10 @@ public interface GroupBuyService extends AbstractPromotionsService<GroupBuy> {
     /**
      * 获取当前拼团的客户
      *
-     * @param pintuanId 拼图id
+     * @param groupBuyId 拼图id
      * @return 当前拼团的客户列表
      */
-    List<GroupBuyMemberVO> getPintuanMember(String pintuanId);
+    List<GroupBuyMemberVO> getGroupBuyMember(String groupBuyId);
 
     /**
      * 查询拼团活动详情
@@ -30,7 +30,7 @@ public interface GroupBuyService extends AbstractPromotionsService<GroupBuy> {
      * @param id 拼团ID
      * @return 拼团活动详情
      */
-    GroupBuyVO getPintuanVO(String id);
+    GroupBuyVO getGroupBuyVO(String id);
 
     /**
      * 获取拼团分享信息
@@ -39,7 +39,7 @@ public interface GroupBuyService extends AbstractPromotionsService<GroupBuy> {
      * @param skuId         商品skuId
      * @return 拼团分享信息
      */
-    GroupBuyShareVO getPintuanShareInfo(String parentOrderSn, String skuId);
+    GroupBuyShareVO getGroupBuyShareInfo(String parentOrderSn, String skuId);
 
 
 }

@@ -27,20 +27,20 @@ import static org.mockito.Mockito.*;
 class SkuPromotionQuerySupportTest {
     private final PromotionGoodsMapper bindings = mock(PromotionGoodsMapper.class);
     private final CouponMapper coupons = mock(CouponMapper.class);
-    private final GroupBuyMapper pintuans = mock(GroupBuyMapper.class);
+    private final GroupBuyMapper groupBuys = mock(GroupBuyMapper.class);
     private final FullDiscountMapper discounts = mock(FullDiscountMapper.class);
     private final SeckillMapper seckills = mock(SeckillMapper.class);
     private final SeckillApplyMapper applications = mock(SeckillApplyMapper.class);
     private final PointsGoodsMapper points = mock(PointsGoodsMapper.class);
     private final GoodsSkuReadSupport skus = mock(GoodsSkuReadSupport.class);
-    private final SkuPromotionQuerySupport support = new SkuPromotionQuerySupport(bindings, coupons, pintuans,
+    private final SkuPromotionQuerySupport support = new SkuPromotionQuerySupport(bindings, coupons, groupBuys,
             discounts, seckills, applications, points, skus);
 
     /** 验证缺少SKU时不查询促销绑定或活动实体。 */
     @Test
     void missingSkuReturnsEmptyMapWithoutPromotionReads() {
         assertThat(support.getGoodsSkuPromotionMap("store", "missing")).isEmpty();
-        verifyNoInteractions(bindings, coupons, pintuans, discounts, seckills, applications, points);
+        verifyNoInteractions(bindings, coupons, groupBuys, discounts, seckills, applications, points);
     }
 
     /** 验证促销绑定限定店铺及平台，并保留SKU、全店和分类三种适用范围。 */
@@ -85,7 +85,7 @@ class SkuPromotionQuerySupportTest {
         when(coupons.selectById("coupon")).thenReturn(coupon);
         assertThat(support.wrapperPromotionMapList(List.of(retired, couponBinding)))
                 .containsOnlyKeys("COUPON-coupon").containsEntry("COUPON-coupon", coupon);
-        verifyNoInteractions(seckills, applications, discounts, pintuans, points);
+        verifyNoInteractions(seckills, applications, discounts, groupBuys, points);
     }
 
     /** 验证秒杀存在对应SKU申请时，以商品促销绑定的起止时间构建索引元数据。 */

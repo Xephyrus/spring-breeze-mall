@@ -30,16 +30,16 @@ import java.util.List;
  **/
 @Tag(name = "买家端,拼团接口")
 @RestController
-@RequestMapping("/buyer/promotion/pintuan")
+@RequestMapping("/buyer/promotion/group-buy")
 public class GroupBuyBuyerController {
     @Autowired
     private PromotionGoodsService promotionGoodsService;
     @Autowired
-    private GroupBuyService pintuanService;
+    private GroupBuyService groupBuyService;
 
     @Operation(summary = "获取拼团商品")
     @GetMapping
-    public ResultMessage<IPage<PromotionGoods>> getPintuanCategory(String goodsName, String categoryPath, PageVO pageVo) {
+    public ResultMessage<IPage<PromotionGoods>> getGroupBuyCategory(String goodsName, String categoryPath, PageVO pageVo) {
         PromotionGoodsSearchParams searchParams = new PromotionGoodsSearchParams();
         searchParams.setGoodsName(goodsName);
         searchParams.setPromotionType(PromotionTypeEnum.GROUP_BUY.name());
@@ -50,15 +50,15 @@ public class GroupBuyBuyerController {
 
 
     @Operation(summary = "获取当前拼团活动的未成团的客户")
-    @GetMapping("/{pintuanId}/members")
-    public ResultMessage<List<GroupBuyMemberVO>> getPintuanMember(@PathVariable String pintuanId) {
-        return ResultUtil.data(pintuanService.getPintuanMember(pintuanId));
+    @GetMapping("/{groupBuyId}/members")
+    public ResultMessage<List<GroupBuyMemberVO>> getGroupBuyMember(@PathVariable String groupBuyId) {
+        return ResultUtil.data(groupBuyService.getGroupBuyMember(groupBuyId));
     }
 
     @Operation(summary = "获取当前拼团订单的拼团分享信息")
     @GetMapping("/share")
     public ResultMessage<GroupBuyShareVO> share(String parentOrderSn, String skuId) {
-        return ResultUtil.data(pintuanService.getPintuanShareInfo(parentOrderSn, skuId));
+        return ResultUtil.data(groupBuyService.getGroupBuyShareInfo(parentOrderSn, skuId));
     }
 
 }

@@ -318,8 +318,8 @@ public class FinanceExportServiceImpl implements FinanceExportService {
         map.put("退单退回平台优惠券补贴", bill.getSiteCouponRefundCommission());
         map.put("积分商品补贴", bill.getPointSettlementPrice());
         map.put("退单退回积分商品补贴", bill.getPointRefundSettlementPrice());
-        map.put("砍价商品补贴", bill.getKanjiaSettlementPrice());
-        map.put("退单退回砍价补贴", bill.getKanjiaRefundSettlementPrice());
+        map.put("砍价商品补贴", bill.getBargainSettlementPrice());
+        map.put("退单退回砍价补贴", bill.getBargainRefundSettlementPrice());
         map.put("礼品卡平台补贴", bill.getGiftCardSubsidy());
         map.put("退单退回礼品卡补贴", bill.getGiftCardRefundSubsidy());
         map.put("最终结算金额", bill.getBillPrice());
@@ -371,7 +371,7 @@ public class FinanceExportServiceImpl implements FinanceExportService {
         writer.addHeaderAlias("siteCouponPrice", "平台优惠券");
         writer.addHeaderAlias("distributionRebate", "分销金额");
         writer.addHeaderAlias("pointSettlementPrice", "积分结算金额");
-        writer.addHeaderAlias("kanjiaSettlementPrice", "砍价结算金额");
+        writer.addHeaderAlias("bargainSettlementPrice", "砍价结算金额");
         writer.addHeaderAlias("paymentName", "支付方式");
         writer.addHeaderAlias("transactionId", "第三方流水号");
         writer.addHeaderAlias("billPrice", refund ? "结算金额" : "应结金额");

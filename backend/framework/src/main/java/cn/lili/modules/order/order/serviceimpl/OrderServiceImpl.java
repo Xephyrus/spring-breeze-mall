@@ -120,7 +120,7 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
     @Autowired
     private OrderVerificationSupport orderVerificationSupport;
     @Autowired
-    private OrderGroupBuySupport orderPintuanSupport;
+    private OrderGroupBuySupport orderGroupBuySupport;
     @Autowired
     private OrderStatusSupport orderStatusSupport;
     @Autowired
@@ -168,8 +168,8 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
      *
      * @return 拼团订单支持组件
      */
-    public OrderGroupBuySupport getOrderPintuanSupport() {
-        return orderPintuanSupport;
+    public OrderGroupBuySupport getOrderGroupBuySupport() {
+        return orderGroupBuySupport;
     }
 
     public OrderStatusSupport getOrderStatusSupport() {
@@ -222,8 +222,8 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
     }
 
     @Override
-    public List<Order> queryListByPromotion(String pintuanId) {
-        return getOrderQuerySupport().queryListByPromotion(pintuanId, this.baseMapper);
+    public List<Order> queryListByPromotion(String groupBuyId) {
+        return getOrderQuerySupport().queryListByPromotion(groupBuyId, this.baseMapper);
     }
 
     @Override
@@ -289,7 +289,7 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
                     && CardKeyTradeSupport.isECouponFulfillmentEligible(order)) {
                 eCouponFulfillmentService.reserveByOrder(orderSn);
             }
-            this.checkPintuanOrder(order.getPromotionId(), parentOrderSn);
+            this.checkGroupBuyOrder(order.getPromotionId(), parentOrderSn);
             return;
         }
         if (cn.lili.modules.order.order.entity.enums.OrderTypeEnum.E_COUPON.name().equals(order.getOrderType())) {
@@ -430,8 +430,8 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void agglomeratePintuanOrder(String pintuanId, String parentOrderSn) {
-        getOrderPintuanSupport().agglomeratePintuanOrder(pintuanId, parentOrderSn, this);
+    public void agglomerateGroupBuyOrder(String groupBuyId, String parentOrderSn) {
+        getOrderGroupBuySupport().agglomerateGroupBuyOrder(groupBuyId, parentOrderSn, this);
     }
 
     @Override
@@ -462,8 +462,8 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public boolean checkFictitiousOrder(String pintuanId, Integer requiredNum, Boolean fictitious) {
-        return getOrderPintuanSupport().checkFictitiousOrder(pintuanId, requiredNum, fictitious, this);
+    public boolean checkFictitiousOrder(String groupBuyId, Integer requiredNum, Boolean fictitious) {
+        return getOrderGroupBuySupport().checkFictitiousOrder(groupBuyId, requiredNum, fictitious, this);
     }
 
     @Override
@@ -481,21 +481,21 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
         getOrderQuerySupport().countLiveOrderData(liveRoomVO, this);
     }
 
-    public void fictitiousPintuan(Map.Entry<String, List<Order>> entry, Integer requiredNum) {
-        getOrderPintuanSupport().fictitiousPintuan(entry, requiredNum, this);
+    public void fictitiousGroupBuy(Map.Entry<String, List<Order>> entry, Integer requiredNum) {
+        getOrderGroupBuySupport().fictitiousGroupBuy(entry, requiredNum, this);
     }
 
     public void orderStatusMessage(Order order) {
         getOrderStatusSupport().orderStatusMessage(order, this);
     }
 
-    public void checkPintuanOrder(String pintuanId, String parentOrderSn) {
-        getOrderPintuanSupport().checkPintuanOrder(pintuanId, parentOrderSn, this);
+    public void checkGroupBuyOrder(String groupBuyId, String parentOrderSn) {
+        getOrderGroupBuySupport().checkGroupBuyOrder(groupBuyId, parentOrderSn, this);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public void pintuanOrderSuccess(List<Order> orderList) {
-        getOrderPintuanSupport().pintuanOrderSuccess(orderList, this);
+    public void groupBuyOrderSuccess(List<Order> orderList) {
+        getOrderGroupBuySupport().groupBuyOrderSuccess(orderList, this);
     }
 
     @Transactional(rollbackFor = Exception.class)

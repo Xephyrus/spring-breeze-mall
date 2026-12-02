@@ -25,6 +25,6 @@ public interface BargainActivityGoodsMapper extends BaseMapper<BargainActivityGo
      * @return 砍价商品VO分页
      */
     @Select("SELECT * FROM li_bargain_activity_goods ${ew.customSqlSegment}")
-    IPage<BargainActivityGoodsListVO> kanjiaActivityGoodsVOPage(IPage<BargainActivityGoods> page, @Param(Constants.WRAPPER) Wrapper<BargainActivityGoods> queryWrapper);
+    IPage<BargainActivityGoodsListVO> bargainActivityGoodsVOPage(IPage<BargainActivityGoods> page, @Param(Constants.WRAPPER) Wrapper<BargainActivityGoods> queryWrapper);
 
 }

@@ -60,9 +60,9 @@ import java.util.function.Supplier;
 public class BargainActivityServiceImpl extends ServiceImpl<BargainActivityMapper, BargainActivity> implements BargainActivityService {
 
     @Autowired
-    private BargainActivityGoodsService kanjiaActivityGoodsService;
+    private BargainActivityGoodsService bargainActivityGoodsService;
     @Autowired
-    private BargainActivityLogService kanjiaActivityLogService;
+    private BargainActivityLogService bargainActivityLogService;
     @Autowired
     private MemberService memberService;
     @Autowired
@@ -73,36 +73,36 @@ public class BargainActivityServiceImpl extends ServiceImpl<BargainActivityMappe
     private PlatformTransactionManager transactionManager;
 
     @Override
-    public BargainActivity getKanjiaActivity(BargainActivitySearchParams kanJiaActivitySearchParams) {
-        return this.getOne(kanJiaActivitySearchParams.wrapper());
+    public BargainActivity getBargainActivity(BargainActivitySearchParams bargainActivitySearchParams) {
+        return this.getOne(bargainActivitySearchParams.wrapper());
     }
 
     @Override
-    public BargainActivityVO getKanjiaActivityVO(BargainActivitySearchParams kanJiaActivitySearchParams) {
+    public BargainActivityVO getBargainActivityVO(BargainActivitySearchParams bargainActivitySearchParams) {
         AuthUser authUser = Objects.requireNonNull(UserContext.getCurrentUser());
-        BargainActivity kanjiaActivity = this.getKanjiaActivity(kanJiaActivitySearchParams);
-        BargainActivityVO kanjiaActivityVO = new BargainActivityVO();
+        BargainActivity bargainActivity = this.getBargainActivity(bargainActivitySearchParams);
+        BargainActivityVO bargainActivityVO = new BargainActivityVO();
         //判断是否参与活动
-        if (kanjiaActivity == null) {
-            return kanjiaActivityVO;
+        if (bargainActivity == null) {
+            return bargainActivityVO;
         }
-        BeanUtil.copyProperties(kanjiaActivity, kanjiaActivityVO);
+        BeanUtil.copyProperties(bargainActivity, bargainActivityVO);
 
         //判断是否发起了砍价活动,如果发起可参与活动
-        kanjiaActivityVO.setLaunch(true);
+        bargainActivityVO.setLaunch(true);
         //如果已发起砍价判断用户是否可以砍价
-        BargainActivityLog kanjiaActivityLog = kanjiaActivityLogService.getOne(new LambdaQueryWrapper<BargainActivityLog>()
-                .eq(BargainActivityLog::getKanjiaActivityId, kanjiaActivity.getId())
-                .eq(BargainActivityLog::getKanjiaMemberId, authUser.getId()));
-        if (kanjiaActivityLog == null) {
-            kanjiaActivityVO.setHelp(true);
+        BargainActivityLog bargainActivityLog = bargainActivityLogService.getOne(new LambdaQueryWrapper<BargainActivityLog>()
+                .eq(BargainActivityLog::getBargainActivityId, bargainActivity.getId())
+                .eq(BargainActivityLog::getBargainMemberId, authUser.getId()));
+        if (bargainActivityLog == null) {
+            bargainActivityVO.setHelp(true);
         }
         //判断活动已通过并且是当前用户发起的砍价则可以进行购买
-        if (kanjiaActivity.getStatus().equals(BargainStatusEnum.SUCCESS.name()) &&
-                kanjiaActivity.getMemberId().equals(UserContext.getCurrentUser().getId())) {
-            kanjiaActivityVO.setPass(true);
+        if (bargainActivity.getStatus().equals(BargainStatusEnum.SUCCESS.name()) &&
+                bargainActivity.getMemberId().equals(UserContext.getCurrentUser().getId())) {
+            bargainActivityVO.setPass(true);
         }
-        return kanjiaActivityVO;
+        return bargainActivityVO;
     }
 
     @Override
@@ -110,52 +110,52 @@ public class BargainActivityServiceImpl extends ServiceImpl<BargainActivityMappe
     public BargainActivityLog add(String id) {
         AuthUser authUser = Objects.requireNonNull(UserContext.getCurrentUser());
         //根据skuId查询当前sku是否参与活动并且是在活动进行中
-        BargainActivityGoods kanJiaActivityGoods = kanjiaActivityGoodsService.getById(id);
+        BargainActivityGoods bargainActivityGoods = bargainActivityGoodsService.getById(id);
         //只有砍价商品存在且已经开始的活动才可以发起砍价
-        if (kanJiaActivityGoods == null || !kanJiaActivityGoods.getPromotionStatus().equals(PromotionsStatusEnum.START.name())) {
+        if (bargainActivityGoods == null || !bargainActivityGoods.getPromotionStatus().equals(PromotionsStatusEnum.START.name())) {
             throw new ServiceException(ResultCode.PROMOTION_STATUS_END);
         }
-        BargainActivityLog kanjiaActivityLog = new BargainActivityLog();
+        BargainActivityLog bargainActivityLog = new BargainActivityLog();
         //获取客户信息
         Member member = memberService.getById(authUser.getId());
         //校验此活动是否已经发起过
         QueryWrapper<BargainActivity> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("kanjia_activity_goods_id", kanJiaActivityGoods.getId());
+        queryWrapper.eq("bargain_activity_goods_id", bargainActivityGoods.getId());
         queryWrapper.eq("member_id", member.getId());
         if (this.count(queryWrapper) > 0) {
             throw new ServiceException(ResultCode.KANJIA_ACTIVITY_MEMBER_ERROR);
         }
-        BargainActivity kanJiaActivity = new BargainActivity();
+        BargainActivity bargainActivity = new BargainActivity();
         //获取商品信息
-        GoodsSku goodsSku = goodsSkuService.getCanPromotionGoodsSkuByIdFromCache(kanJiaActivityGoods.getSkuId());
+        GoodsSku goodsSku = goodsSkuService.getCanPromotionGoodsSkuByIdFromCache(bargainActivityGoods.getSkuId());
         if (goodsSku != null) {
-            kanJiaActivity.setSkuId(kanJiaActivityGoods.getSkuId());
-            kanJiaActivity.setGoodsName(goodsSku.getGoodsName());
-            kanJiaActivity.setKanjiaActivityGoodsId(kanJiaActivityGoods.getId());
-            kanJiaActivity.setThumbnail(goodsSku.getThumbnail());
-            kanJiaActivity.setMemberId(UserContext.getCurrentUser().getId());
-            kanJiaActivity.setMemberName(member.getUsername());
-            kanJiaActivity.setStatus(BargainStatusEnum.START.name());
+            bargainActivity.setSkuId(bargainActivityGoods.getSkuId());
+            bargainActivity.setGoodsName(goodsSku.getGoodsName());
+            bargainActivity.setBargainActivityGoodsId(bargainActivityGoods.getId());
+            bargainActivity.setThumbnail(goodsSku.getThumbnail());
+            bargainActivity.setMemberId(UserContext.getCurrentUser().getId());
+            bargainActivity.setMemberName(member.getUsername());
+            bargainActivity.setStatus(BargainStatusEnum.START.name());
             //剩余砍价金额 开始 是商品金额
-            kanJiaActivity.setSurplusPrice(goodsSku.getPrice());
+            bargainActivity.setSurplusPrice(goodsSku.getPrice());
             //砍价最低购买金额
-            kanJiaActivity.setPurchasePrice(kanJiaActivityGoods.getPurchasePrice());
+            bargainActivity.setPurchasePrice(bargainActivityGoods.getPurchasePrice());
             //保存我的砍价活动
-            boolean result = this.save(kanJiaActivity);
+            boolean result = this.save(bargainActivity);
 
             //因为发起砍价就是自己给自己砍一刀，所以要添加砍价记录信息
             if (result) {
-                kanjiaActivityLog = this.helpKanJia(kanJiaActivity.getId());
+                bargainActivityLog = this.helpBargain(bargainActivity.getId());
             }
         }
-        return kanjiaActivityLog;
+        return bargainActivityLog;
     }
 
 
     @Override
-    public BargainActivityLog helpKanJia(String kanjiaActivityId) {
+    public BargainActivityLog helpBargain(String bargainActivityId) {
         AuthUser authUser = Objects.requireNonNull(UserContext.getCurrentUser());
-        RLock lock = redissonClient.getLock("KANJIA_ACTIVITY_LOCK:" + kanjiaActivityId);
+        RLock lock = redissonClient.getLock("KANJIA_ACTIVITY_LOCK:" + bargainActivityId);
         boolean locked = false;
         try {
             // 等待3秒，leaseTime=-1启用看门狗自动续期，避免长时间业务执行锁提前失效
@@ -168,47 +168,47 @@ public class BargainActivityServiceImpl extends ServiceImpl<BargainActivityMappe
                 //获取客户信息
                 Member member = memberService.getById(authUser.getId());
                 //根据砍价发起活动id查询砍价活动信息
-                BargainActivity kanjiaActivity = this.getById(kanjiaActivityId);
+                BargainActivity bargainActivity = this.getById(bargainActivityId);
                 //判断活动非空或非正在进行中的活动
-                if (kanjiaActivity == null || !kanjiaActivity.getStatus().equals(PromotionsStatusEnum.START.name())) {
+                if (bargainActivity == null || !bargainActivity.getStatus().equals(PromotionsStatusEnum.START.name())) {
                     throw new ServiceException(ResultCode.PROMOTION_STATUS_END);
                 } else if (member == null) {
                     throw new ServiceException(ResultCode.USER_NOT_EXIST);
                 }
                 //根据skuId查询当前sku是否参与活动并且是在活动进行中
-                BargainActivityGoods kanJiaActivityGoods = kanjiaActivityGoodsService.getById(kanjiaActivity.getKanjiaActivityGoodsId());
-                if (kanJiaActivityGoods == null) {
+                BargainActivityGoods bargainActivityGoods = bargainActivityGoodsService.getById(bargainActivity.getBargainActivityGoodsId());
+                if (bargainActivityGoods == null) {
                     throw new ServiceException(ResultCode.PROMOTION_STATUS_END);
                 }
                 //判断是否已参与
                 LambdaQueryWrapper<BargainActivityLog> lambdaQueryWrapper = new LambdaQueryWrapper<BargainActivityLog>()
-                        .eq(BargainActivityLog::getKanjiaActivityId, kanjiaActivityId)
-                        .eq(BargainActivityLog::getKanjiaMemberId, member.getId());
-                if (kanjiaActivityLogService.count(lambdaQueryWrapper) > 0) {
+                        .eq(BargainActivityLog::getBargainActivityId, bargainActivityId)
+                        .eq(BargainActivityLog::getBargainMemberId, member.getId());
+                if (bargainActivityLogService.count(lambdaQueryWrapper) > 0) {
                     throw new ServiceException(ResultCode.PROMOTION_LOG_EXIST);
                 }
 
                 //添加砍价记录
-                BargainActivityDTO kanjiaActivityDTO = new BargainActivityDTO();
-                kanjiaActivityDTO.setKanjiaActivityGoodsId(kanjiaActivity.getKanjiaActivityGoodsId());
-                kanjiaActivityDTO.setKanjiaActivityId(kanjiaActivityId);
+                BargainActivityDTO bargainActivityDTO = new BargainActivityDTO();
+                bargainActivityDTO.setBargainActivityGoodsId(bargainActivity.getBargainActivityGoodsId());
+                bargainActivityDTO.setBargainActivityId(bargainActivityId);
                 //获取砍价金额
-                Double price = this.getKanjiaPrice(kanJiaActivityGoods, kanjiaActivity.getSurplusPrice());
-                kanjiaActivityDTO.setKanjiaPrice(price);
+                Double price = this.getBargainPrice(bargainActivityGoods, bargainActivity.getSurplusPrice());
+                bargainActivityDTO.setBargainPrice(price);
                 //计算剩余金额
-                kanjiaActivityDTO.setSurplusPrice(CurrencyUtil.sub(kanjiaActivity.getSurplusPrice(), price));
-                kanjiaActivityDTO.setKanjiaMemberId(member.getId());
-                kanjiaActivityDTO.setKanjiaMemberName(member.getUsername());
-                kanjiaActivityDTO.setKanjiaMemberFace(member.getFace());
-                BargainActivityLog kanjiaActivityLog = kanjiaActivityLogService.addKanJiaActivityLog(kanjiaActivityDTO);
+                bargainActivityDTO.setSurplusPrice(CurrencyUtil.sub(bargainActivity.getSurplusPrice(), price));
+                bargainActivityDTO.setBargainMemberId(member.getId());
+                bargainActivityDTO.setBargainMemberName(member.getUsername());
+                bargainActivityDTO.setBargainMemberFace(member.getFace());
+                BargainActivityLog bargainActivityLog = bargainActivityLogService.addBargainActivityLog(bargainActivityDTO);
 
                 //如果可砍金额为0的话说明活动成功了
-                if (Double.doubleToLongBits(kanjiaActivityDTO.getSurplusPrice()) == Double.doubleToLongBits(0D)) {
-                    kanjiaActivity.setStatus(BargainStatusEnum.SUCCESS.name());
+                if (Double.doubleToLongBits(bargainActivityDTO.getSurplusPrice()) == Double.doubleToLongBits(0D)) {
+                    bargainActivity.setStatus(BargainStatusEnum.SUCCESS.name());
                 }
-                kanjiaActivity.setSurplusPrice(kanjiaActivityLog.getSurplusPrice());
-                this.updateById(kanjiaActivity);
-                return kanjiaActivityLog;
+                bargainActivity.setSurplusPrice(bargainActivityLog.getSurplusPrice());
+                this.updateById(bargainActivity);
+                return bargainActivityLog;
             });
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
@@ -226,45 +226,45 @@ public class BargainActivityServiceImpl extends ServiceImpl<BargainActivityMappe
 
 
     @Override
-    public IPage<BargainActivity> getForPage(BargainActivityQuery kanjiaActivityQuery, PageVO page) {
-        QueryWrapper<BargainActivity> queryWrapper = kanjiaActivityQuery.wrapper();
+    public IPage<BargainActivity> getForPage(BargainActivityQuery bargainActivityQuery, PageVO page) {
+        QueryWrapper<BargainActivity> queryWrapper = bargainActivityQuery.wrapper();
         return this.page(PageUtil.initPage(page), queryWrapper);
     }
 
     /**
      * 结束砍价活动
      *
-     * @param kanjiaId 砍价活动id
+     * @param bargainId 砍价活动id
      * @return 是否更新成功
      */
     @Override
-    public boolean endKanjiaActivity(String kanjiaId) {
+    public boolean endBargainActivity(String bargainId) {
         return this.update(new LambdaUpdateWrapper<BargainActivity>()
-                .eq(BargainActivity::getId, kanjiaId)
+                .eq(BargainActivity::getId, bargainId)
                 .set(BargainActivity::getStatus, BargainStatusEnum.END.name()));
     }
 
     /**
      * 随机获取砍一刀价格
      *
-     * @param kanjiaActivityGoods 砍价商品信息
+     * @param bargainActivityGoods 砍价商品信息
      * @param surplusPrice        剩余可砍金额
      * @return 砍一刀价格
      */
-    private Double getKanjiaPrice(BargainActivityGoods kanjiaActivityGoods, Double surplusPrice) {
+    private Double getBargainPrice(BargainActivityGoods bargainActivityGoods, Double surplusPrice) {
 
         //如果剩余砍价金额小于最低砍价金额则返回0
-        if (kanjiaActivityGoods.getLowestPrice() > surplusPrice) {
+        if (bargainActivityGoods.getLowestPrice() > surplusPrice) {
             return surplusPrice;
         }
 
         //如果金额相等则直接返回
-        if (kanjiaActivityGoods.getLowestPrice().equals(kanjiaActivityGoods.getHighestPrice())) {
-            return kanjiaActivityGoods.getLowestPrice();
+        if (bargainActivityGoods.getLowestPrice().equals(bargainActivityGoods.getHighestPrice())) {
+            return bargainActivityGoods.getLowestPrice();
         }
         //获取随机砍价金额
-        BigDecimal bigDecimal = RandomUtil.randomBigDecimal(Convert.toBigDecimal(kanjiaActivityGoods.getLowestPrice()),
-                Convert.toBigDecimal(kanjiaActivityGoods.getHighestPrice()));
+        BigDecimal bigDecimal = RandomUtil.randomBigDecimal(Convert.toBigDecimal(bargainActivityGoods.getLowestPrice()),
+                Convert.toBigDecimal(bargainActivityGoods.getHighestPrice()));
 
         if (bigDecimal.setScale(2, RoundingMode.UP).doubleValue() > surplusPrice) {
             return surplusPrice;

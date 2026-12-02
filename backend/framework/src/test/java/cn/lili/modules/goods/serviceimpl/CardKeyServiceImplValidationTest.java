@@ -77,7 +77,7 @@ class CardKeyServiceImplValidationTest {
 
     /** 砍价型 E_COUPON 视为购买型订单。 */
     @Test
-    void isPurchaseTypeOrderReturnsTrueForKanjiaECoupon() {
+    void isPurchaseTypeOrderReturnsTrueForBargainECoupon() {
         Order order = new Order();
         order.setOrderType(OrderTypeEnum.E_COUPON.name());
         order.setOrderPromotionType(OrderPromotionTypeEnum.BARGAIN.name());
@@ -117,12 +117,12 @@ class CardKeyServiceImplValidationTest {
      * 验证卡密拼团订单被正确识别。
      */
     @Test
-    void isPintuanECouponOrderReturnsTrueForPintuanOrder() {
+    void isGroupBuyECouponOrderReturnsTrueForGroupBuyOrder() {
         Order order = new Order();
         order.setOrderType(OrderTypeEnum.E_COUPON.name());
         order.setOrderPromotionType(OrderPromotionTypeEnum.GROUP_BUY.name());
 
-        assertThat(cardKeyService.isPintuanECouponOrder(order)).isTrue();
+        assertThat(cardKeyService.isGroupBuyECouponOrder(order)).isTrue();
         assertThat(cardKeyService.isPurchaseTypeOrder(order)).isFalse();
     }
 
@@ -188,7 +188,7 @@ class CardKeyServiceImplValidationTest {
      * 验证卡密交易支持拼团结算类型。
      */
     @Test
-    void validateTradeAllowsPintuanCartType() {
+    void validateTradeAllowsGroupBuyCartType() {
         CardKeyServiceImpl service = buildServiceWithPoolStock(10);
         TradeDTO tradeDTO = buildECouponTrade(CartTypeEnum.GROUP_BUY, 1);
 

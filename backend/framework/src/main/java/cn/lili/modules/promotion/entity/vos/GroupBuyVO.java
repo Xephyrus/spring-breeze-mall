@@ -24,7 +24,7 @@ public class GroupBuyVO extends GroupBuy {
 
     private List<PromotionGoods> promotionGoodsList;
 
-    public GroupBuyVO(GroupBuy pintuan) {
-        BeanUtils.copyProperties(pintuan, this);
+    public GroupBuyVO(GroupBuy groupBuy) {
+        BeanUtils.copyProperties(groupBuy, this);
     }
 }

@@ -108,10 +108,10 @@ public class Bill extends BaseIdEntity {
     private Double pointRefundSettlementPrice;
 
     @Schema(description = "砍价商品结算价格")
-    private Double kanjiaSettlementPrice;
+    private Double bargainSettlementPrice;
 
     @Schema(description = "退货砍价补贴返还")
-    private Double kanjiaRefundSettlementPrice;
+    private Double bargainRefundSettlementPrice;
 
     @Schema(description = "礼品卡平台补贴（结算周期内）")
     private Double giftCardSubsidy;
@@ -128,7 +128,7 @@ public class Bill extends BaseIdEntity {
      * - distributionCommission(分销返现支出) + distributionRefundCommission(分销订单退还，返现佣金返还)
      * + siteCouponCommission(平台优惠券补贴) - siteCouponRefundCommission(退货平台优惠券补贴返还)
      * + giftCardSubsidy(礼品卡平台补贴) - giftCardRefundSubsidy(退货礼品卡补贴返还)
-     * + kanjiaSettlementPrice(砍价商品结算价格) + pointSettlementPrice(pointSettlementPrice)
+     * + bargainSettlementPrice(砍价商品结算价格) + pointSettlementPrice(pointSettlementPrice)
      */
     @Schema(description = "最终结算金额")
     private Double billPrice;

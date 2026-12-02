@@ -65,14 +65,14 @@
           <div class="bargain-title">帮忙砍</div>
           <div class="user-item flex" v-for="(item, index) in logData" :key="index">
             <div>
-              <u-image width="75rpx" shape="circle" height="75rpx" :src="item.kanjiaMemberFace"></u-image>
+              <u-image width="75rpx" shape="circle" height="75rpx" :src="item.bargainMemberFace"></u-image>
             </div>
             <div class="user-config flex">
               <div class="user-name">
-                <div>{{ noPassByName(item.kanjiaMemberName) }}</div>
+                <div>{{ noPassByName(item.bargainMemberName) }}</div>
                 <div>使出吃的奶劲儿</div>
               </div>
-              <div class="save">砍掉：<text>￥{{ unitPrice(item.kanjiaPrice) }}</text></div>
+              <div class="save">砍掉：<text>￥{{ unitPrice(item.bargainPrice) }}</text></div>
             </div>
           </div>
         </div>
@@ -100,7 +100,7 @@
             ref="uCountToRef"
             font-size="100"
             :color="lightColor"
-            :end-val="kanjiaPrice"
+            :end-val="bargainPrice"
             :decimals="2"
             :autoplay="autoplay"
           ></u-count-to>
@@ -123,7 +123,7 @@
       <shares
         @close="closeShare"
         :link="share()"
-        type="kanjia"
+        type="bargain"
         :thumbnail="bargainDetail.thumbnail"
         :goodsName="bargainDetail.goodsName"
         v-if="shareFlage"
@@ -184,7 +184,7 @@ const bargainDetail = ref<any>({})
 const Bargaining = ref(false)
 const helpBargainFlage = ref(false)
 const autoplay = ref(false)
-const kanjiaPrice = ref(0)
+const bargainPrice = ref(0)
 const totalPercent = ref(0)
 const activityData = ref<any>({})
 const cutPrice = ref<number | string>(0)
@@ -196,7 +196,7 @@ const logData = ref<any[]>([])
 const logParams = ref({
   pageNumber: 1,
   pageSize: 20,
-  kanJiaActivityId: '',
+  bargainActivityId: '',
 })
 
 const goodsSpec = ref<any>({})
@@ -210,7 +210,7 @@ const uCountToRef = ref<any>(null)
 onLoad((options) => {
   routerVal.value = options || {}
   if (options?.activityId) {
-    params.value.kanjiaActivityId = options.activityId
+    params.value.bargainActivityId = options.activityId
   }
 })
 
@@ -246,9 +246,9 @@ watch(
         bargainDetail.value.price - activityData.value.surplusPrice
       ).toFixed(2)
 
-      logParams.value.kanJiaActivityId = val.id
+      logParams.value.bargainActivityId = val.id
 
-      if (params.value.kanjiaActivityId && val.help) {
+      if (params.value.bargainActivityId && val.help) {
         helpBargainFlage.value = true
       }
 
@@ -313,8 +313,8 @@ async function init() {
   if (res.data.success) {
     bargainDetail.value = res.data.result.goodsSku
     bargains.value = res.data.result
-    if (!params.value.kanjiaActivityId) {
-      params.value.kanjiaActivityGoodsId = routerVal.value.id
+    if (!params.value.bargainActivityId) {
+      params.value.bargainActivityGoodsId = routerVal.value.id
     }
     activity()
   }
@@ -339,10 +339,10 @@ async function getBargainLogList() {
 }
 
 async function handleClickHelpBargain() {
-  const res = await helpBargain(params.value.kanjiaActivityId)
+  const res = await helpBargain(params.value.bargainActivityId)
   if (res.data.success) {
     helpBargainFlage.value = false
-    kanjiaPrice.value = res.data.result.kanjiaPrice
+    bargainPrice.value = res.data.result.bargainPrice
     Bargaining.value = true
     init()
   } else {
@@ -353,7 +353,7 @@ async function handleClickHelpBargain() {
 async function openActivity() {
   const res = await openBargain({ id: routerVal.value.id })
   if (res.data.success) {
-    kanjiaPrice.value = res.data.result.kanjiaPrice
+    bargainPrice.value = res.data.result.bargainPrice
     Bargaining.value = true
     init()
   }
@@ -393,7 +393,7 @@ page {
 }
 
 .wrapper-box {
-  background: url('https://lili-system.oss-cn-beijing.aliyuncs.com/kanjia.png') no-repeat top center;
+  background: url('https://lili-system.oss-cn-beijing.aliyuncs.com/bargain.png') no-repeat top center;
   background-size: 100% 506rpx;
   width: 100%;
   box-sizing: border-box;

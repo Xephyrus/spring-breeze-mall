@@ -134,7 +134,7 @@ ignored:
     - /buyer/passport/member/app_scanner        # App 扫码登录扫描确认
     - /buyer/passport/member/app_confirm        # App 扫码确认登录
     - /buyer/passport/member/logout             # 登出退出登录
-    - /buyer/promotion/pintuan/**               # 拼团营销活动浏览
+    - /buyer/promotion/group-buy/**               # 拼团营销活动浏览
     - /buyer/promotion/seckill/**               # 秒杀营销活动浏览
     - /buyer/promotion/pointsGoods/**           # 积分商城商品浏览
     - /buyer/promotion/coupon                   # 领券中心公开优惠券列表

@@ -230,15 +230,15 @@ function getDataList() {
     });
 }
 function newAct() {
-  router.push({ name: "pintuan-edit" });
+  router.push({ name: "groupBuy-edit" });
 }
 function edit(v: GroupBuyRow): void {
-  router.push({ name: "pintuan-edit", query: { id: String(v.id ?? "") } });
+  router.push({ name: "groupBuy-edit", query: { id: String(v.id ?? "") } });
 }
 
 function manage(v: GroupBuyRow, status?: string): void {
   router.push({
-    name: "pintuan-goods",
+    name: "groupBuy-goods",
     query: { id: String(v.id ?? ""), status: status ?? "" },
   });
 }

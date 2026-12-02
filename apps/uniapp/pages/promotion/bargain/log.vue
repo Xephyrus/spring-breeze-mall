@@ -71,7 +71,7 @@ async function init() {
 
 function navigateToBargainDetail(val: any) {
   uni.navigateTo({
-    url: `/pages/promotion/bargain/detail?id=${val.kanjiaActivityGoodsId}`,
+    url: `/pages/promotion/bargain/detail?id=${val.bargainActivityGoodsId}`,
   })
 }
 </script>

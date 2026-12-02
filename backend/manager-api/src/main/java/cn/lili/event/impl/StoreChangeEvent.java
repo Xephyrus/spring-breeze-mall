@@ -34,7 +34,7 @@ public class StoreChangeEvent implements StoreSettingChangeEvent {
      * 砍价活动商品
      */
     @Autowired
-    private BargainActivityGoodsService kanjiaActivityGoodsService;
+    private BargainActivityGoodsService bargainActivityGoodsService;
 
     /**
      * 积分商品
@@ -70,7 +70,7 @@ public class StoreChangeEvent implements StoreSettingChangeEvent {
      * 拼团
      */
     @Autowired
-    private GroupBuyService pintuanService;
+    private GroupBuyService groupBuyService;
 
     /**
      * 秒杀活动
@@ -154,7 +154,7 @@ public class StoreChangeEvent implements StoreSettingChangeEvent {
         //修改优惠券活动中店铺名称
         couponActivityService.update(storeNameWrapper(store.getId(), store.getStoreName()));
         //修改砍价活动商品中店铺名称
-        kanjiaActivityGoodsService.update(storeNameWrapper(store.getId(), store.getStoreName()));
+        bargainActivityGoodsService.update(storeNameWrapper(store.getId(), store.getStoreName()));
         //修改积分商品中店铺名称
         pointsGoodsService.update(storeNameWrapper(store.getId(), store.getStoreName()));
         //修改促销商品中店铺名称
@@ -166,7 +166,7 @@ public class StoreChangeEvent implements StoreSettingChangeEvent {
         //修改满优惠活动中店铺名称
         fullDiscountService.update(storeNameWrapper(store.getId(), store.getStoreName()));
         //修改拼团中店铺名称
-        pintuanService.update(storeNameWrapper(store.getId(), store.getStoreName()));
+        groupBuyService.update(storeNameWrapper(store.getId(), store.getStoreName()));
         //修改秒杀活动中店铺名称
         seckillApplyService.update(storeNameWrapper(store.getId(), store.getStoreName()));
         //修改发票中店铺名称

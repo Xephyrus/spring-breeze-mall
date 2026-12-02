@@ -89,11 +89,11 @@
         </el-descriptions-item>
 
         <el-descriptions-item
-          v-if="groupBuyInfo.pintuanRule"
+          v-if="groupBuyInfo.groupBuyRule"
           label="规则说明"
           :span="3"
         >
-          <span class="text-secondary rule-desc">{{ groupBuyInfo.pintuanRule }}</span>
+          <span class="text-secondary rule-desc">{{ groupBuyInfo.groupBuyRule }}</span>
         </el-descriptions-item>
       </el-descriptions>
     </el-card>
@@ -275,7 +275,7 @@ type GroupBuyInfo = {
   fictitious?: boolean | string | number | null;
   startTime?: string;
   endTime?: string;
-  pintuanRule?: string;
+  groupBuyRule?: string;
 };
 
 type GroupBuyGoodsRow = {
@@ -298,10 +298,10 @@ const {
   handleCurrentChange,
   handleSizeChange,
 } = useTable<GroupBuyGoodsRow>(getGroupBuyGoodsList, {
-  form: { pintuanId: "" },
+  form: { groupBuyId: "" },
   pageSize: 20,
   beforeRequest: (params: Record<string, unknown>) => {
-    params.pintuanId = groupBuyId.value;
+    params.groupBuyId = groupBuyId.value;
     return params;
   },
 });
@@ -364,7 +364,7 @@ function back() {
   if (window.history.length > 1) {
     router.go(-1);
   } else {
-    router.push({ name: "manager-pintuan" });
+    router.push({ name: "manager-groupBuy" });
   }
 }
 

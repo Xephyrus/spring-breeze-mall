@@ -24,7 +24,7 @@ public class BargainActivity extends BaseEntity {
     private static final long serialVersionUID = -1583030890805926292L;
 
     @Schema(description = "砍价商品id")
-    private String kanjiaActivityGoodsId;
+    private String bargainActivityGoodsId;
 
     @Schema(description = "发起砍价活动客户id")
     private String memberId;

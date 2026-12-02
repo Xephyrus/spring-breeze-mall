@@ -19,6 +19,6 @@ import lombok.EqualsAndHashCode;
 public class BargainActivityDTO extends BargainActivityLog {
 
     @Schema(description = "砍价商品Id")
-    private String kanjiaActivityGoodsId;
+    private String bargainActivityGoodsId;
 
 }

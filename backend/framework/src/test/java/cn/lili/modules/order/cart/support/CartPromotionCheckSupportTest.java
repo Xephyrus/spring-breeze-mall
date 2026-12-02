@@ -38,7 +38,7 @@ class CartPromotionCheckSupportTest {
 
     private GoodsSkuService goodsSkuService;
     private CardKeyService cardKeyService;
-    private BargainActivityService kanjiaActivityService;
+    private BargainActivityService bargainActivityService;
     private PointsGoodsService pointsGoodsService;
     private MemberService memberService;
     private CartPromotionCheckSupport checkSupport;
@@ -47,11 +47,11 @@ class CartPromotionCheckSupportTest {
     void setUp() {
         goodsSkuService = mock(GoodsSkuService.class);
         cardKeyService = mock(CardKeyService.class);
-        kanjiaActivityService = mock(BargainActivityService.class);
+        bargainActivityService = mock(BargainActivityService.class);
         pointsGoodsService = mock(PointsGoodsService.class);
         memberService = mock(MemberService.class);
         checkSupport = new CartPromotionCheckSupport(
-                goodsSkuService, cardKeyService, kanjiaActivityService, pointsGoodsService, memberService);
+                goodsSkuService, cardKeyService, bargainActivityService, pointsGoodsService, memberService);
     }
 
     /**
@@ -138,7 +138,7 @@ class CartPromotionCheckSupportTest {
      */
     @Test
     @DisplayName("拼团活动超过限购数抛出CART_PINTUAN_LIMIT_ERROR")
-    void shouldThrowWhenPintuanLimitExceeded() {
+    void shouldThrowWhenGroupBuyLimitExceeded() {
         GoodsSku sku = new GoodsSku();
         sku.setId("PT-1");
         sku.setGoodsType(GoodsTypeEnum.PHYSICAL_GOODS.name());

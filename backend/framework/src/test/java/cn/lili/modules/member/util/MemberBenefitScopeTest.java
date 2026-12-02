@@ -32,7 +32,7 @@ class MemberBenefitScopeTest {
         for (var steps : new cn.lili.modules.order.cart.entity.enums.RenderStepEnums[][] {
                 RenderStepStatement.cartRender, RenderStepStatement.checkedRender, RenderStepStatement.tradeRender,
                 RenderStepStatement.checkedSingleRender, RenderStepStatement.singleTradeRender,
-                RenderStepStatement.pintuanTradeRender}) {
+                RenderStepStatement.groupBuyTradeRender}) {
             assertThat(Arrays.stream(steps).map(Enum::name)).doesNotContain("MEMBER_BENEFIT");
         }
     }

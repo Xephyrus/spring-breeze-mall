@@ -373,9 +373,9 @@ export const otherRouter = {
       component: () => import("@/views/promotions/coupon-activity/coupon-info.vue")
     },
     {
-      path: "promotions/manager-pintuan",
+      path: "promotions/manager-groupBuy",
       title: "平台拼团",
-      name: "manager-pintuan",
+      name: "manager-groupBuy",
       component: () => import("@/views/promotions/group-buy/group-buy.vue")
     },
     {

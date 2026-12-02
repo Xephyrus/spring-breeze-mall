@@ -20,17 +20,17 @@ public interface BargainActivityLogService extends IService<BargainActivityLog> 
     /**
      * 根据砍价参与记录id查询砍价记录
      *
-     * @param kanJiaActivityLogQuery 砍价活动帮砍信息
+     * @param bargainActivityLogQuery 砍价活动帮砍信息
      * @param pageVO                 分页信息
      * @return 砍价日志
      */
-    IPage<BargainActivityLog> getForPage(BargainActivityLogQuery kanJiaActivityLogQuery, PageVO pageVO);
+    IPage<BargainActivityLog> getForPage(BargainActivityLogQuery bargainActivityLogQuery, PageVO pageVO);
 
     /**
      * 砍一刀
      *
-     * @param kanJiaActivityDTO 砍价记录
+     * @param bargainActivityDTO 砍价记录
      * @return
      */
-    BargainActivityLog addKanJiaActivityLog(BargainActivityDTO kanJiaActivityDTO);
+    BargainActivityLog addBargainActivityLog(BargainActivityDTO bargainActivityDTO);
 }

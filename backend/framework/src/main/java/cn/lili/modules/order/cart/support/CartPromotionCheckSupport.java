@@ -45,7 +45,7 @@ public class CartPromotionCheckSupport {
     private CardKeyService cardKeyService;
 
     @Autowired
-    private BargainActivityService kanjiaActivityService;
+    private BargainActivityService bargainActivityService;
 
     @Autowired
     private PointsGoodsService pointsGoodsService;
@@ -58,12 +58,12 @@ public class CartPromotionCheckSupport {
 
     public CartPromotionCheckSupport(GoodsSkuService goodsSkuService,
                                      CardKeyService cardKeyService,
-                                     BargainActivityService kanjiaActivityService,
+                                     BargainActivityService bargainActivityService,
                                      PointsGoodsService pointsGoodsService,
                                      MemberService memberService) {
         this.goodsSkuService = goodsSkuService;
         this.cardKeyService = cardKeyService;
-        this.kanjiaActivityService = kanjiaActivityService;
+        this.bargainActivityService = bargainActivityService;
         this.pointsGoodsService = pointsGoodsService;
         this.memberService = memberService;
     }
@@ -135,9 +135,9 @@ public class CartPromotionCheckSupport {
     public void checkCart(CartTypeEnum cartTypeEnum, CartSkuVO cartSkuVO, String skuId, Integer num) {
         this.checkSetGoodsQuantity(cartSkuVO, skuId, num);
         if (cartTypeEnum.equals(CartTypeEnum.GROUP_BUY)) {
-            checkPintuan(cartSkuVO);
+            checkGroupBuy(cartSkuVO);
         } else if (cartTypeEnum.equals(CartTypeEnum.BARGAIN)) {
-            checkKanjia(cartSkuVO);
+            checkBargain(cartSkuVO);
         } else if (cartTypeEnum.equals(CartTypeEnum.POINTS)) {
             checkPoint(cartSkuVO);
         }
@@ -148,14 +148,14 @@ public class CartPromotionCheckSupport {
      *
      * @param cartSkuVO 购物车SKU信息
      */
-    private void checkPintuan(CartSkuVO cartSkuVO) {
+    private void checkGroupBuy(CartSkuVO cartSkuVO) {
         if (cartSkuVO.getPromotionMap() != null && !cartSkuVO.getPromotionMap().isEmpty()) {
-            Optional<Map.Entry<String, Object>> pintuanPromotions = cartSkuVO.getPromotionMap().entrySet().stream()
+            Optional<Map.Entry<String, Object>> groupBuyPromotions = cartSkuVO.getPromotionMap().entrySet().stream()
                     .filter(i -> i.getKey().contains(PromotionTypeEnum.GROUP_BUY.name()))
                     .findFirst();
-            if (pintuanPromotions.isPresent()) {
-                JSONObject promotionsObj = JSON.parseObject(JSON.toJSONString(pintuanPromotions.get().getValue()));
-                cartSkuVO.setPintuanId(promotionsObj.get("id").toString());
+            if (groupBuyPromotions.isPresent()) {
+                JSONObject promotionsObj = JSON.parseObject(JSON.toJSONString(groupBuyPromotions.get().getValue()));
+                cartSkuVO.setGroupBuyId(promotionsObj.get("id").toString());
                 Integer limitNum = promotionsObj.getInteger("limitNum");
                 if (limitNum != 0 && cartSkuVO.getNum() > limitNum) {
                     throw new ServiceException(ResultCode.CART_PINTUAN_LIMIT_ERROR);
@@ -169,27 +169,27 @@ public class CartPromotionCheckSupport {
      *
      * @param cartSkuVO 购物车SKU信息
      */
-    private void checkKanjia(CartSkuVO cartSkuVO) {
+    private void checkBargain(CartSkuVO cartSkuVO) {
         if (cartSkuVO.getPromotionMap() != null && !cartSkuVO.getPromotionMap().isEmpty()) {
-            Optional<Map.Entry<String, Object>> kanjiaPromotions = cartSkuVO.getPromotionMap().entrySet().stream()
+            Optional<Map.Entry<String, Object>> bargainPromotions = cartSkuVO.getPromotionMap().entrySet().stream()
                     .filter(i -> i.getKey().contains(PromotionTypeEnum.BARGAIN.name()))
                     .findFirst();
-            if (kanjiaPromotions.isPresent()) {
-                JSONObject promotionsObj = JSON.parseObject(JSON.toJSONString(kanjiaPromotions.get().getValue()));
-                BargainActivitySearchParams kanjiaActivitySearchParams = new BargainActivitySearchParams();
-                kanjiaActivitySearchParams.setKanjiaActivityGoodsId(promotionsObj.getString("id"));
-                kanjiaActivitySearchParams.setMemberId(UserContext.getCurrentUser().getId());
-                kanjiaActivitySearchParams.setStatus(BargainStatusEnum.SUCCESS.name());
-                BargainActivity kanjiaActivity = kanjiaActivityService.getKanjiaActivity(kanjiaActivitySearchParams);
+            if (bargainPromotions.isPresent()) {
+                JSONObject promotionsObj = JSON.parseObject(JSON.toJSONString(bargainPromotions.get().getValue()));
+                BargainActivitySearchParams bargainActivitySearchParams = new BargainActivitySearchParams();
+                bargainActivitySearchParams.setBargainActivityGoodsId(promotionsObj.getString("id"));
+                bargainActivitySearchParams.setMemberId(UserContext.getCurrentUser().getId());
+                bargainActivitySearchParams.setStatus(BargainStatusEnum.SUCCESS.name());
+                BargainActivity bargainActivity = bargainActivityService.getBargainActivity(bargainActivitySearchParams);
 
-                if (kanjiaActivity == null) {
+                if (bargainActivity == null) {
                     throw new ServiceException(ResultCode.KANJIA_ACTIVITY_NOT_FOUND_ERROR);
-                } else if (!BargainStatusEnum.SUCCESS.name().equals(kanjiaActivity.getStatus())) {
-                    cartSkuVO.setKanjiaId(kanjiaActivity.getId());
+                } else if (!BargainStatusEnum.SUCCESS.name().equals(bargainActivity.getStatus())) {
+                    cartSkuVO.setBargainId(bargainActivity.getId());
                     cartSkuVO.setPurchasePrice(0D);
                     throw new ServiceException(ResultCode.KANJIA_ACTIVITY_NOT_PASS_ERROR);
                 }
-                cartSkuVO.setKanjiaId(kanjiaActivity.getId());
+                cartSkuVO.setBargainId(bargainActivity.getId());
                 cartSkuVO.setNum(1);
             }
         }

@@ -111,7 +111,7 @@ public class CardKeyTradeSupport {
                 && PayStatusEnum.PAID.name().equals(order.getPayStatus())) {
             return CardKeyFulfillStatusEnum.DELIVERED;
         }
-        if (isPintuanECouponOrder(order)) {
+        if (isGroupBuyECouponOrder(order)) {
             return CardKeyFulfillStatusEnum.PENDING;
         }
         if (PayStatusEnum.PAID.name().equals(order.getPayStatus())
@@ -136,7 +136,7 @@ public class CardKeyTradeSupport {
         if (CardKeyFulfillStatusEnum.DELIVERED.equals(status)) {
             return null;
         }
-        if (isPintuanECouponOrder(order)) {
+        if (isGroupBuyECouponOrder(order)) {
             return "拼团成功后发放卡密";
         }
         if (isGiftECouponOrder(order)) {
@@ -355,7 +355,7 @@ public class CardKeyTradeSupport {
     /**
      * 判断是否为拼团电子卡券订单。
      */
-    public static boolean isPintuanECouponOrder(Order order) {
+    public static boolean isGroupBuyECouponOrder(Order order) {
         return order != null
                 && OrderTypeEnum.E_COUPON.name().equals(order.getOrderType())
                 && OrderPromotionTypeEnum.GROUP_BUY.name().equals(order.getOrderPromotionType());

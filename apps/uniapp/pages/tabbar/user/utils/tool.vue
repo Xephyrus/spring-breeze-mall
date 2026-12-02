@@ -72,7 +72,7 @@
         </view>
 
         <view class="service-grid-item" @click="navigateTo('/pages/promotion/bargain/log')">
-          <image class="grid-icon" src="/static/mine/kanjia.png" mode="aspectFit"></image>
+          <image class="grid-icon" src="/static/mine/bargain.png" mode="aspectFit"></image>
           <text class="grid-label">砍价记录</text>
         </view>
 

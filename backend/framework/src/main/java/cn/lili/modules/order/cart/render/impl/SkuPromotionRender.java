@@ -45,10 +45,10 @@ public class SkuPromotionRender implements CartRenderStep {
 
 
     @Autowired
-    private BargainActivityService kanjiaActivityService;
+    private BargainActivityService bargainActivityService;
 
     @Autowired
-    private BargainActivityGoodsService kanjiaActivityGoodsService;
+    private BargainActivityGoodsService bargainActivityGoodsService;
 
     @Autowired
     private PointsGoodsService pointsGoodsService;
@@ -143,20 +143,20 @@ public class SkuPromotionRender implements CartRenderStep {
             case BARGAIN:
                 for (CartVO cartVO : tradeDTO.getCartList()) {
                     for (CartSkuVO cartSkuVO : cartVO.getCheckedSkuList()) {
-                        BargainActivitySearchParams kanjiaActivitySearchParams = new BargainActivitySearchParams();
-                        kanjiaActivitySearchParams.setGoodsSkuId(cartSkuVO.getGoodsSku().getId());
-                        kanjiaActivitySearchParams.setMemberId(Objects.requireNonNull(UserContext.getCurrentUser()).getId());
-                        kanjiaActivitySearchParams.setKanjiaActivityId(cartSkuVO.getKanjiaId());
-                        kanjiaActivitySearchParams.setStatus(BargainStatusEnum.SUCCESS.name());
-                        BargainActivityVO kanjiaActivityVO = kanjiaActivityService.getKanjiaActivityVO(kanjiaActivitySearchParams);
+                        BargainActivitySearchParams bargainActivitySearchParams = new BargainActivitySearchParams();
+                        bargainActivitySearchParams.setGoodsSkuId(cartSkuVO.getGoodsSku().getId());
+                        bargainActivitySearchParams.setMemberId(Objects.requireNonNull(UserContext.getCurrentUser()).getId());
+                        bargainActivitySearchParams.setBargainActivityId(cartSkuVO.getBargainId());
+                        bargainActivitySearchParams.setStatus(BargainStatusEnum.SUCCESS.name());
+                        BargainActivityVO bargainActivityVO = bargainActivityService.getBargainActivityVO(bargainActivitySearchParams);
                         //可以砍价金额购买，则处理信息
-                        if (Boolean.TRUE.equals(kanjiaActivityVO.getPass())) {
-                            cartSkuVO.setKanjiaId(kanjiaActivityVO.getId());
-                            cartSkuVO.setPurchasePrice(kanjiaActivityVO.getPurchasePrice());
-                            cartSkuVO.setSubTotal(kanjiaActivityVO.getPurchasePrice());
-                            cartSkuVO.getPriceDetailDTO().setGoodsPrice(kanjiaActivityVO.getPurchasePrice());
+                        if (Boolean.TRUE.equals(bargainActivityVO.getPass())) {
+                            cartSkuVO.setBargainId(bargainActivityVO.getId());
+                            cartSkuVO.setPurchasePrice(bargainActivityVO.getPurchasePrice());
+                            cartSkuVO.setSubTotal(bargainActivityVO.getPurchasePrice());
+                            cartSkuVO.getPriceDetailDTO().setGoodsPrice(bargainActivityVO.getPurchasePrice());
                         }
-                        PromotionSkuVO promotionSkuVO = new PromotionSkuVO(PromotionTypeEnum.BARGAIN.name(), cartSkuVO.getKanjiaId());
+                        PromotionSkuVO promotionSkuVO = new PromotionSkuVO(PromotionTypeEnum.BARGAIN.name(), cartSkuVO.getBargainId());
                         cartSkuVO.getPriceDetailDTO().getJoinPromotion().add(promotionSkuVO);
 
                         //记录优惠由来
@@ -175,7 +175,7 @@ public class SkuPromotionRender implements CartRenderStep {
             case GROUP_BUY:
                 for (CartVO cartVO : tradeDTO.getCartList()) {
                     for (CartSkuVO cartSkuVO : cartVO.getCheckedSkuList()) {
-                        PromotionSkuVO promotionSkuVO = new PromotionSkuVO(PromotionTypeEnum.GROUP_BUY.name(), cartSkuVO.getPintuanId());
+                        PromotionSkuVO promotionSkuVO = new PromotionSkuVO(PromotionTypeEnum.GROUP_BUY.name(), cartSkuVO.getGroupBuyId());
                         cartSkuVO.getPriceDetailDTO().getJoinPromotion().add(promotionSkuVO);
 
                         //记录优惠由来
@@ -272,7 +272,7 @@ public class SkuPromotionRender implements CartRenderStep {
             PromotionTypeEnum promotionTypeEnum = PromotionTypeEnum.valueOf(promotionSkuVO.getPromotionType());
             switch (promotionTypeEnum) {
                 case BARGAIN:
-                    quantity = kanjiaActivityGoodsService.getKanjiaGoodsBySkuId(cartSkuVO.getGoodsSku().getId()).getStock();
+                    quantity = bargainActivityGoodsService.getBargainGoodsBySkuId(cartSkuVO.getGoodsSku().getId()).getStock();
                     break;
                 case POINTS_GOODS:
                     quantity = pointsGoodsService.getPointsGoodsDetailBySkuId(cartSkuVO.getGoodsSku().getId()).getActiveStock();

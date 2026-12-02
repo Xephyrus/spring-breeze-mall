@@ -25,7 +25,7 @@ public class SkuPromotionQuerySupport {
     private static final String SKU_ID_COLUMN = "sku_id";
     private final PromotionGoodsMapper promotionGoodsMapper;
     private final CouponMapper couponMapper;
-    private final GroupBuyMapper pintuanMapper;
+    private final GroupBuyMapper groupBuyMapper;
     private final FullDiscountMapper fullDiscountMapper;
     private final SeckillMapper seckillMapper;
     private final SeckillApplyMapper seckillApplyMapper;
@@ -37,7 +37,7 @@ public class SkuPromotionQuerySupport {
      *
      * @param promotionGoodsMapper 促销商品绑定存储
      * @param couponMapper 优惠券存储
-     * @param pintuanMapper 拼团活动存储
+     * @param groupBuyMapper 拼团活动存储
      * @param fullDiscountMapper 满额活动存储
      * @param seckillMapper 秒杀活动存储
      * @param seckillApplyMapper 秒杀SKU申请存储
@@ -46,7 +46,7 @@ public class SkuPromotionQuerySupport {
      */
     public SkuPromotionQuerySupport(PromotionGoodsMapper promotionGoodsMapper,
             CouponMapper couponMapper,
-            GroupBuyMapper pintuanMapper,
+            GroupBuyMapper groupBuyMapper,
             FullDiscountMapper fullDiscountMapper,
             SeckillMapper seckillMapper,
             SeckillApplyMapper seckillApplyMapper,
@@ -54,7 +54,7 @@ public class SkuPromotionQuerySupport {
             GoodsSkuReadSupport skuReads) {
         this.promotionGoodsMapper = promotionGoodsMapper;
         this.couponMapper = couponMapper;
-        this.pintuanMapper = pintuanMapper;
+        this.groupBuyMapper = groupBuyMapper;
         this.fullDiscountMapper = fullDiscountMapper;
         this.seckillMapper = seckillMapper;
         this.seckillApplyMapper = seckillApplyMapper;
@@ -133,8 +133,8 @@ public class SkuPromotionQuerySupport {
                     promotionMap.put(esPromotionKey, coupon);
                     break;
                 case GROUP_BUY:
-                    GroupBuy pintuan = pintuanMapper.selectById(promotionGoods.getPromotionId());
-                    promotionMap.put(esPromotionKey, pintuan);
+                    GroupBuy groupBuy = groupBuyMapper.selectById(promotionGoods.getPromotionId());
+                    promotionMap.put(esPromotionKey, groupBuy);
                     break;
                 case FULL_DISCOUNT:
                     FullDiscount fullDiscount = fullDiscountMapper.selectById(promotionGoods.getPromotionId());

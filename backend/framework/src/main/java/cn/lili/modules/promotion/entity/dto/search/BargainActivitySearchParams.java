@@ -20,7 +20,7 @@ public class BargainActivitySearchParams extends BasePromotionsSearchParams {
     private String id;
 
     @Schema(description = "砍价商品SkuID")
-    private String kanjiaActivityGoodsId;
+    private String bargainActivityGoodsId;
 
     @Schema(description = "客户ID", hidden = true)
     private String memberId;
@@ -29,7 +29,7 @@ public class BargainActivitySearchParams extends BasePromotionsSearchParams {
     private String status;
 
     @Schema(description = "邀请活动ID，有值说明是被邀请人")
-    private String kanjiaActivityId;
+    private String bargainActivityId;
 
     @Schema(description = "规格商品ID", hidden = true)
     private String goodsSkuId;
@@ -38,8 +38,8 @@ public class BargainActivitySearchParams extends BasePromotionsSearchParams {
     public <T> QueryWrapper<T> wrapper() {
         QueryWrapper<T> queryWrapper = new QueryWrapper<>();
 
-        queryWrapper.eq(StrUtil.isNotEmpty(kanjiaActivityId), "id", kanjiaActivityId);
-        queryWrapper.eq(StrUtil.isNotEmpty(kanjiaActivityGoodsId), "kanjia_activity_goods_id", kanjiaActivityGoodsId);
+        queryWrapper.eq(StrUtil.isNotEmpty(bargainActivityId), "id", bargainActivityId);
+        queryWrapper.eq(StrUtil.isNotEmpty(bargainActivityGoodsId), "bargain_activity_goods_id", bargainActivityGoodsId);
         queryWrapper.eq(StrUtil.isNotEmpty(goodsSkuId), "sku_id", goodsSkuId);
         queryWrapper.eq(StrUtil.isNotEmpty(memberId), "member_id", memberId);
         queryWrapper.eq(StrUtil.isNotEmpty(status), "status", status);

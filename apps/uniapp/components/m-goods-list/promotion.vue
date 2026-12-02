@@ -56,7 +56,7 @@ const props = withDefaults(defineProps<{
 
 // 促销列表跳转：拼团/秒杀 PromotionGoods 用 skuId；砍价走活动详情
 function onItemClick(item: any) {
-	if (props.type == 'kanJia') {
+	if (props.type == 'bargain') {
 		uni.navigateTo({
 			url: `/pages/promotion/bargain/detail?id=${item.id}`,
 		})

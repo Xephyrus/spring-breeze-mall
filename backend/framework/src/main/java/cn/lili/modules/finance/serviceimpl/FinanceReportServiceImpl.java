@@ -131,8 +131,8 @@ public class FinanceReportServiceImpl implements FinanceReportService {
         return List.of(row.getPeriod(), row.getGmv(), row.getRefundAmount(), row.getNetGmv(),
                 row.getCommissionIncome(), row.getRefundCommission(), row.getCouponSubsidy(),
                 row.getRefundCouponSubsidy(), row.getGiftCardSubsidy(), row.getRefundGiftCardSubsidy(),
-                row.getPointSubsidy(), row.getRefundPointSubsidy(), row.getKanjiaSubsidy(),
-                row.getRefundKanjiaSubsidy(), row.getDistributionExpense(), row.getRefundDistribution(),
+                row.getPointSubsidy(), row.getRefundPointSubsidy(), row.getBargainSubsidy(),
+                row.getRefundBargainSubsidy(), row.getDistributionExpense(), row.getRefundDistribution(),
                 row.getStoreSettlementTotal());
     }
 

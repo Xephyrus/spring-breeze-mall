@@ -39,7 +39,7 @@ import java.util.stream.Collectors;
 @Component
 public class OrderGroupBuySupport {
 
-    private final GroupBuyMapper pintuanMapper;
+    private final GroupBuyMapper groupBuyMapper;
     private final TimeTrigger timeTrigger;
     private final RocketmqCustomProperties rocketmqCustomProperties;
     private final ECouponFulfillmentService eCouponFulfillmentService;
@@ -49,30 +49,30 @@ public class OrderGroupBuySupport {
     /**
      * 按主键查询拼团配置，统一通过必需的Mapper读取，避免Service与Mapper备用路径。
      *
-     * @param pintuanId 拼团活动ID
+     * @param groupBuyId 拼团活动ID
      * @return 拼团配置，不存在时为null
      */
-    private GroupBuy getPintuanById(String pintuanId) {
-        return pintuanMapper.selectById(pintuanId);
+    private GroupBuy getGroupBuyById(String groupBuyId) {
+        return groupBuyMapper.selectById(groupBuyId);
     }
 
     /**
      * 注入必需的拼团存储、调度及订单协作组件，卡券履约不经过完整卡密服务。
      *
-     * @param pintuanMapper 拼团配置Mapper
+     * @param groupBuyMapper 拼团配置Mapper
      * @param timeTrigger 延时任务调度器
      * @param rocketmqCustomProperties 消息主题配置
      * @param eCouponFulfillmentService 电子卡券履约编排服务
      * @param eCouponOrderLifecycleSupport 电子卡券订单生命周期组件
      * @param orderStatusSupport 订单状态流转支持类
      */
-    public OrderGroupBuySupport(GroupBuyMapper pintuanMapper,
+    public OrderGroupBuySupport(GroupBuyMapper groupBuyMapper,
                                TimeTrigger timeTrigger,
                                RocketmqCustomProperties rocketmqCustomProperties,
                                ECouponFulfillmentService eCouponFulfillmentService,
                                ECouponOrderLifecycleSupport eCouponOrderLifecycleSupport,
                                OrderStatusSupport orderStatusSupport) {
-        this.pintuanMapper = pintuanMapper;
+        this.groupBuyMapper = groupBuyMapper;
         this.timeTrigger = timeTrigger;
         this.rocketmqCustomProperties = rocketmqCustomProperties;
         this.eCouponFulfillmentService = eCouponFulfillmentService;
@@ -83,14 +83,14 @@ public class OrderGroupBuySupport {
     /**
      * 获取拼团关联的同组已支付订单列表
      *
-     * @param pintuanId     拼团活动ID
+     * @param groupBuyId     拼团活动ID
      * @param parentOrderSn 拼团父单编号
      * @param orderService  订单服务接口
      * @return 关联的已支付订单列表
      */
-    public List<Order> getPintuanOrder(String pintuanId, String parentOrderSn, OrderService orderService) {
+    public List<Order> getGroupBuyOrder(String groupBuyId, String parentOrderSn, OrderService orderService) {
         LambdaQueryWrapper<Order> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(Order::getPromotionId, pintuanId)
+        queryWrapper.eq(Order::getPromotionId, groupBuyId)
                 .eq(Order::getOrderPromotionType, OrderPromotionTypeEnum.GROUP_BUY.name())
                 .eq(Order::getPayStatus, PayStatusEnum.PAID.name());
         queryWrapper.and(i -> i.eq(Order::getSn, parentOrderSn)
@@ -102,49 +102,49 @@ public class OrderGroupBuySupport {
     /**
      * 聚合判定拼团订单状态（根据是否开启虚拟成团自动流转成功或失败）
      *
-     * @param pintuanId     拼团活动ID
+     * @param groupBuyId     拼团活动ID
      * @param parentOrderSn 拼团父单编号
      * @param orderService  订单服务接口
      */
-    public void agglomeratePintuanOrder(String pintuanId, String parentOrderSn, OrderService orderService) {
-        GroupBuy pintuan = getPintuanById(pintuanId);
-        List<Order> list = getPintuanOrder(pintuanId, parentOrderSn, orderService);
-        if (Boolean.TRUE.equals(pintuan.getFictitious()) && pintuan.getRequiredNum() > list.size()) {
-            pintuanOrderSuccess(list, orderService);
-        } else if (Boolean.FALSE.equals(pintuan.getFictitious()) && pintuan.getRequiredNum() > list.size()) {
-            pintuanOrderFailed(parentOrderSn, orderService);
+    public void agglomerateGroupBuyOrder(String groupBuyId, String parentOrderSn, OrderService orderService) {
+        GroupBuy groupBuy = getGroupBuyById(groupBuyId);
+        List<Order> list = getGroupBuyOrder(groupBuyId, parentOrderSn, orderService);
+        if (Boolean.TRUE.equals(groupBuy.getFictitious()) && groupBuy.getRequiredNum() > list.size()) {
+            groupBuyOrderSuccess(list, orderService);
+        } else if (Boolean.FALSE.equals(groupBuy.getFictitious()) && groupBuy.getRequiredNum() > list.size()) {
+            groupBuyOrderFailed(parentOrderSn, orderService);
         }
     }
 
     /**
      * 校验开团或参团订单状态，判定是否满足成团人数或需要设定延时任务
      *
-     * @param pintuanId     拼团活动ID
+     * @param groupBuyId     拼团活动ID
      * @param parentOrderSn 拼团父单编号
      * @param orderService  订单服务接口
      */
-    public void checkPintuanOrder(String pintuanId, String parentOrderSn, OrderService orderService) {
-        GroupBuy pintuan = getPintuanById(pintuanId);
-        List<Order> list = getPintuanOrder(pintuanId, parentOrderSn, orderService);
+    public void checkGroupBuyOrder(String groupBuyId, String parentOrderSn, OrderService orderService) {
+        GroupBuy groupBuy = getGroupBuyById(groupBuyId);
+        List<Order> list = getGroupBuyOrder(groupBuyId, parentOrderSn, orderService);
         int count = list.size();
         if (count == 1) {
-            GroupBuyOrderMessage pintuanOrderMessage = new GroupBuyOrderMessage();
+            GroupBuyOrderMessage groupBuyOrderMessage = new GroupBuyOrderMessage();
             long startTime = DateUtil.offsetHour(new Date(), 24).getTime();
-            if (DateUtil.compare(DateUtil.offsetHour(pintuan.getStartTime(), 24), pintuan.getEndTime()) > 0) {
-                startTime = pintuan.getEndTime().getTime();
+            if (DateUtil.compare(DateUtil.offsetHour(groupBuy.getStartTime(), 24), groupBuy.getEndTime()) > 0) {
+                startTime = groupBuy.getEndTime().getTime();
             }
-            pintuanOrderMessage.setOrderSn(parentOrderSn);
-            pintuanOrderMessage.setPintuanId(pintuanId);
+            groupBuyOrderMessage.setOrderSn(parentOrderSn);
+            groupBuyOrderMessage.setGroupBuyId(groupBuyId);
             TimeTriggerMsg timeTriggerMsg = new TimeTriggerMsg(TimeExecuteConstant.PROMOTION_EXECUTOR,
                     startTime,
-                    pintuanOrderMessage,
-                    DelayQueueTools.wrapperUniqueKey(DelayTypeEnums.PINTUAN_ORDER, (pintuanId + parentOrderSn)),
+                    groupBuyOrderMessage,
+                    DelayQueueTools.wrapperUniqueKey(DelayTypeEnums.PINTUAN_ORDER, (groupBuyId + parentOrderSn)),
                     rocketmqCustomProperties.getPromotionTopic());
 
             this.timeTrigger.addDelay(timeTriggerMsg);
         }
-        if (pintuan.getRequiredNum() <= count) {
-            pintuanOrderSuccess(list, orderService);
+        if (groupBuy.getRequiredNum() <= count) {
+            groupBuyOrderSuccess(list, orderService);
         }
     }
 
@@ -154,7 +154,7 @@ public class OrderGroupBuySupport {
      * @param orderList    待处理成团订单列表
      * @param orderService 订单服务接口
      */
-    public void pintuanOrderSuccess(List<Order> orderList, OrderService orderService) {
+    public void groupBuyOrderSuccess(List<Order> orderList, OrderService orderService) {
         for (Order order : orderList) {
             if (OrderTypeEnum.VIRTUAL.name().equals(order.getOrderType())) {
                 orderStatusSupport.virtualOrderConfirm(order.getSn(), orderService);
@@ -172,7 +172,7 @@ public class OrderGroupBuySupport {
      * @param parentOrderSn 拼团父单编号
      * @param orderService  订单服务接口
      */
-    public void pintuanOrderFailed(String parentOrderSn, OrderService orderService) {
+    public void groupBuyOrderFailed(String parentOrderSn, OrderService orderService) {
         List<Order> list = orderService.list(new LambdaQueryWrapper<Order>()
                 .eq(Order::getParentOrderSn, parentOrderSn).or().eq(Order::getSn, parentOrderSn));
         for (Order order : list) {
@@ -192,18 +192,18 @@ public class OrderGroupBuySupport {
     /**
      * 检查并执行虚拟成团补单流程
      *
-     * @param pintuanId    拼团活动ID
+     * @param groupBuyId    拼团活动ID
      * @param requiredNum  成团人数
      * @param fictitious   是否开启虚拟成团
      * @param orderService 订单服务接口
      * @return 是否成功触发成团处理
      */
-    public boolean checkFictitiousOrder(String pintuanId, Integer requiredNum, Boolean fictitious, OrderService orderService) {
-        List<Order> list = orderService.queryListByPromotion(pintuanId);
+    public boolean checkFictitiousOrder(String groupBuyId, Integer requiredNum, Boolean fictitious, OrderService orderService) {
+        List<Order> list = orderService.queryListByPromotion(groupBuyId);
         Map<String, List<Order>> map = list.stream().collect(Collectors.groupingBy(Order::getParentOrderSn));
         for (Map.Entry<String, List<Order>> entry : map.entrySet()) {
             if (Boolean.TRUE.equals(fictitious)) {
-                fictitiousPintuan(entry, requiredNum, orderService);
+                fictitiousGroupBuy(entry, requiredNum, orderService);
             } else {
                 for (Order order : entry.getValue()) {
                     if (OrderTypeEnum.E_COUPON.name().equals(order.getOrderType())) {
@@ -225,7 +225,7 @@ public class OrderGroupBuySupport {
      * @param requiredNum  所需人数
      * @param orderService 订单服务接口
      */
-    public void fictitiousPintuan(Map.Entry<String, List<Order>> entry, Integer requiredNum, OrderService orderService) {
+    public void fictitiousGroupBuy(Map.Entry<String, List<Order>> entry, Integer requiredNum, OrderService orderService) {
         Map<String, List<Order>> listMap = entry.getValue().stream().collect(Collectors.groupingBy(Order::getPayStatus));
         List<Order> unpaidOrders = listMap.get(PayStatusEnum.UNPAID.name());
         if (unpaidOrders != null && !unpaidOrders.isEmpty()) {

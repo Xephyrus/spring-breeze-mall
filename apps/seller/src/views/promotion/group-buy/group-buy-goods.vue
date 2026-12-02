@@ -283,7 +283,7 @@ function getGroupBuyMsg(): void {
 function getDataList(): void {
   loading.value = true;
   const params = {
-    pintuanId: String(route.query.id ?? ""),
+    groupBuyId: String(route.query.id ?? ""),
     pageNumber: readonly.value ? searchForm.pageNumber : 1,
     pageSize: readonly.value ? searchForm.pageSize : 1000,
   };

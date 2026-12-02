@@ -74,7 +74,7 @@ class MemberPriceRenderChainTest {
     static Stream<org.junit.jupiter.params.provider.Arguments> chains() {
         return Stream.of(RenderStepStatement.cartRender,RenderStepStatement.checkedRender,
                 RenderStepStatement.checkedSingleRender,RenderStepStatement.singleTradeRender,
-                RenderStepStatement.pintuanTradeRender,RenderStepStatement.tradeRender,
+                RenderStepStatement.groupBuyTradeRender,RenderStepStatement.tradeRender,
                 RenderStepStatement.eCouponCheckedRender,RenderStepStatement.eCouponTradeRender)
                 .map(steps -> org.junit.jupiter.params.provider.Arguments.of((Object) steps));
     }

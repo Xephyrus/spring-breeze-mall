@@ -57,34 +57,34 @@ export const addLiveGoods = (params: Query) => {
 
 // 获取拼团列表
 export const getGroupBuyList = (params: Query) => {
-    return getRequest<unknown>('/promotion/pintuan', params)
+    return getRequest<unknown>('/promotion/group-buy', params)
 }
 // 新建 拼团
 export const saveGroupBuy = (params: Query) => {
-    return postRequest<null>('/promotion/pintuan', params, { 'Content-type': 'application/json' })
+    return postRequest<null>('/promotion/group-buy', params, { 'Content-type': 'application/json' })
 }
 // 编辑 拼团
 export const editGroupBuy = (params: Query) => {
-    return putRequest<null>('/promotion/pintuan', params, { 'Content-type': 'application/json' })
+    return putRequest<null>('/promotion/group-buy', params, { 'Content-type': 'application/json' })
 }
 // 手动开启拼团活动
-export const editGroupBuyStatus = (pintuanId: string | number, params: Query) => {
-    return putRequest<null>(`/promotion/pintuan/status/${pintuanId}`, params)
+export const editGroupBuyStatus = (groupBuyId: string | number, params: Query) => {
+    return putRequest<null>(`/promotion/group-buy/status/${groupBuyId}`, params)
 }
 
 // 删除拼团活动
-export const deleteGroupBuy = (pintuanId: string | number) => {
-    return deleteRequest<null>(`/promotion/pintuan/${pintuanId}`)
+export const deleteGroupBuy = (groupBuyId: string | number) => {
+    return deleteRequest<null>(`/promotion/group-buy/${groupBuyId}`)
 }
 
 // 根据id获取拼团信息
 export const getGroupBuyDetail = (id: string | number) => {
-    return getRequest<unknown>(`/promotion/pintuan/${id}`)
+    return getRequest<unknown>(`/promotion/group-buy/${id}`)
 }
 
 // 获取拼团商品列表
 export const getGroupBuyGoodsList = (params: Query) => {
-    return getRequest<unknown>(`/promotion/pintuan/goods/${params.pintuanId}`, params)
+    return getRequest<unknown>(`/promotion/group-buy/goods/${params.groupBuyId}`, params)
 }
 
 // 新增优惠券

@@ -29,27 +29,27 @@ import java.util.Arrays;
  **/
 @RestController
 @Tag(name = "管理端,砍价促销接口")
-@RequestMapping("/manager/promotion/kanJiaGoods")
+@RequestMapping("/manager/promotion/bargain-goods")
 public class BargainActivityGoodsManagerController {
 
     @Autowired
-    private BargainActivityGoodsService kanJiaActivityGoodsService;
+    private BargainActivityGoodsService bargainActivityGoodsService;
 
     @Operation(description = "添加砍价活动")
-    @Parameter(name = "kanJiaActivityGoodsOperationDTO", description = "砍价活动商品操作DTO", required = true)
+    @Parameter(name = "bargainActivityGoodsOperationDTO", description = "砍价活动商品操作DTO", required = true)
     @PostMapping
-    public ResultMessage<Object> add(@RequestBody BargainActivityGoodsOperationDTO kanJiaActivityGoodsOperationDTO) {
-        kanJiaActivityGoodsService.add(kanJiaActivityGoodsOperationDTO);
+    public ResultMessage<Object> add(@RequestBody BargainActivityGoodsOperationDTO bargainActivityGoodsOperationDTO) {
+        bargainActivityGoodsService.add(bargainActivityGoodsOperationDTO);
         return ResultUtil.success();
     }
 
 
     @Operation(description = "获取砍价活动分页")
-    @Parameter(name = "kanJiaParams", description = "砍价活动查询参数")
+    @Parameter(name = "bargainParams", description = "砍价活动查询参数")
     @Parameter(name = "page", description = "分页参数")
     @GetMapping
-    public ResultMessage<IPage<BargainActivityGoods>> getKanJiaActivityPage(BargainActivityGoodsParams kanJiaParams, PageVO page) {
-        return ResultUtil.data(kanJiaActivityGoodsService.pageFindAll(kanJiaParams, page));
+    public ResultMessage<IPage<BargainActivityGoods>> getBargainActivityPage(BargainActivityGoodsParams bargainParams, PageVO page) {
+        return ResultUtil.data(bargainActivityGoodsService.pageFindAll(bargainParams, page));
     }
 
 
@@ -57,16 +57,16 @@ public class BargainActivityGoodsManagerController {
     @Parameter(name = "id", description = "砍价活动商品ID", required = true)
     @GetMapping("/{id}")
     public ResultMessage<Object> getPointsGoodsDetail(@PathVariable("id") String goodsId) {
-        BargainActivityGoodsDTO kanJiaActivityGoodsDTO = kanJiaActivityGoodsService.getKanjiaGoodsDetail(goodsId);
-        return ResultUtil.data(kanJiaActivityGoodsDTO);
+        BargainActivityGoodsDTO bargainActivityGoodsDTO = bargainActivityGoodsService.getBargainGoodsDetail(goodsId);
+        return ResultUtil.data(bargainActivityGoodsDTO);
     }
 
 
     @Operation(description = "修改砍价商品")
-    @Parameter(name = "kanJiaActivityGoodsDTO", description = "砍价活动商品DTO", required = true)
+    @Parameter(name = "bargainActivityGoodsDTO", description = "砍价活动商品DTO", required = true)
     @PutMapping
-    public ResultMessage<Object> updatePointsGoods(@RequestBody BargainActivityGoodsDTO kanJiaActivityGoodsDTO) {
-        if (!kanJiaActivityGoodsService.updateKanjiaActivityGoods(kanJiaActivityGoodsDTO)) {
+    public ResultMessage<Object> updatePointsGoods(@RequestBody BargainActivityGoodsDTO bargainActivityGoodsDTO) {
+        if (!bargainActivityGoodsService.updateBargainActivityGoods(bargainActivityGoodsDTO)) {
             return ResultUtil.error(ResultCode.KANJIA_GOODS_UPDATE_ERROR);
         }
         return ResultUtil.success();
@@ -77,7 +77,7 @@ public class BargainActivityGoodsManagerController {
     @Parameter(name = "ids", description = "砍价活动商品ID列表，多个用逗号分隔", required = true)
     @DeleteMapping("/{ids}")
     public ResultMessage<Object> delete(@PathVariable String ids) {
-        if (kanJiaActivityGoodsService.removePromotions(Arrays.asList(ids.split(",")))) {
+        if (bargainActivityGoodsService.removePromotions(Arrays.asList(ids.split(",")))) {
             return ResultUtil.success();
         }
         throw new ServiceException(ResultCode.KANJIA_GOODS_DELETE_ERROR);

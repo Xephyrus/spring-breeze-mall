@@ -71,7 +71,7 @@ public interface StoreFlowMapper extends BaseMapper<StoreFlow> {
             ",IFNULL(SUM( site_coupon_commission ),0) AS siteCouponRefundCommission" +
             ",IFNULL(SUM( gift_card_subsidy_price ),0) AS giftCardRefundSubsidy" +
             ",IFNULL(SUM( point_settlement_price ),0) AS pointSettlementPrice " +
-            ",IFNULL(SUM( kanjia_settlement_price ),0) AS kanjiaSettlementPrice " +
+            ",IFNULL(SUM( bargain_settlement_price ),0) AS bargainSettlementPrice " +
             ",IFNULL(SUM( bill_price ),0) AS billPrice " +
             "FROM li_store_flow ${ew.customSqlSegment}")
     Bill getRefundBill(@Param(Constants.WRAPPER) QueryWrapper<Bill> queryWrapper);
@@ -89,7 +89,7 @@ public interface StoreFlowMapper extends BaseMapper<StoreFlow> {
             ",IFNULL(SUM( site_coupon_commission ),0) AS siteCouponCommission" +
             ",IFNULL(SUM( gift_card_subsidy_price ),0) AS giftCardSubsidy" +
             ",IFNULL(SUM( point_settlement_price ),0) AS pointSettlementPrice " +
-            ",IFNULL(SUM( kanjia_settlement_price ),0) AS kanjiaSettlementPrice " +
+            ",IFNULL(SUM( bargain_settlement_price ),0) AS bargainSettlementPrice " +
             ",IFNULL(SUM( bill_price ),0) AS billPrice " +
             "FROM li_store_flow ${ew.customSqlSegment}")
     Bill getOrderBill(@Param(Constants.WRAPPER) QueryWrapper<Bill> queryWrapper);

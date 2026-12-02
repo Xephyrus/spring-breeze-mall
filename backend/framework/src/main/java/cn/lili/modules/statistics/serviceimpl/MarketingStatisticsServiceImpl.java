@@ -37,11 +37,11 @@ public class MarketingStatisticsServiceImpl implements MarketingStatisticsServic
     @Autowired
     private SeckillService seckillService;
     @Autowired
-    private GroupBuyService pintuanService;
+    private GroupBuyService groupBuyService;
     @Autowired
     private FullDiscountService fullDiscountService;
     @Autowired
-    private BargainActivityGoodsService kanjiaActivityGoodsService;
+    private BargainActivityGoodsService bargainActivityGoodsService;
     @Autowired
     private PointsGoodsService pointsGoodsService;
     @Autowired
@@ -53,12 +53,12 @@ public class MarketingStatisticsServiceImpl implements MarketingStatisticsServic
         MarketingOverviewVO vo = new MarketingOverviewVO();
         vo.setCouponActiveNum(countActive(couponService, now));
         vo.setSeckillActiveNum(countActive(seckillService, now));
-        vo.setPintuanActiveNum(countActive(pintuanService, now));
+        vo.setGroupBuyActiveNum(countActive(groupBuyService, now));
         vo.setFullDiscountActiveNum(countActive(fullDiscountService, now));
         vo.setFullMinusActiveNum(countActiveFullDiscountByType(now, FullDiscountTypeEnum.FULL_MINUS));
         vo.setFullRateActiveNum(countActiveFullDiscountByType(now, FullDiscountTypeEnum.FULL_RATE));
         vo.setFullGiftActiveNum(countActiveFullDiscountByType(now, FullDiscountTypeEnum.FULL_GIFT));
-        vo.setKanjiaActiveNum(countActive(kanjiaActivityGoodsService, now));
+        vo.setBargainActiveNum(countActive(bargainActivityGoodsService, now));
         vo.setPointsGoodsActiveNum(countActive(pointsGoodsService, now));
 
         List<Coupon> coupons = couponService.list();

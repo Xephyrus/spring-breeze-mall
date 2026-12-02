@@ -30,10 +30,10 @@ import java.util.Arrays;
  **/
 @RestController
 @Tag(name = "管理端,平台拼团接口")
-@RequestMapping("/manager/promotion/pintuan")
+@RequestMapping("/manager/promotion/group-buy")
 public class GroupBuyManagerController {
     @Autowired
-    private GroupBuyService pintuanService;
+    private GroupBuyService groupBuyService;
     @Autowired
     private PromotionGoodsService promotionGoodsService;
 
@@ -41,37 +41,37 @@ public class GroupBuyManagerController {
     @Parameter(name = "id", description = "拼团活动ID", required = true)
     @GetMapping("/{id}")
     public ResultMessage<GroupBuyVO> get(@PathVariable String id) {
-        GroupBuyVO pintuan = pintuanService.getPintuanVO(id);
-        return ResultUtil.data(pintuan);
+        GroupBuyVO groupBuy = groupBuyService.getGroupBuyVO(id);
+        return ResultUtil.data(groupBuy);
     }
 
     @Operation(summary = "根据条件分页查询拼团活动列表")
     @Parameter(name = "queryParam", description = "拼团活动查询参数")
     @Parameter(name = "pageVo", description = "分页参数")
     @GetMapping
-    public ResultMessage<IPage<GroupBuy>> getPintuanByPage(GroupBuySearchParams queryParam, PageVO pageVo) {
-        IPage<GroupBuy> pintuanIPage = pintuanService.pageFindAll(queryParam, pageVo);
-        return ResultUtil.data(pintuanIPage);
+    public ResultMessage<IPage<GroupBuy>> getGroupBuyByPage(GroupBuySearchParams queryParam, PageVO pageVo) {
+        IPage<GroupBuy> groupBuyIPage = groupBuyService.pageFindAll(queryParam, pageVo);
+        return ResultUtil.data(groupBuyIPage);
     }
 
     @Operation(summary = "根据条件分页查询拼团活动商品列表")
-    @Parameter(name = "pintuanId", description = "拼团活动ID", required = true)
+    @Parameter(name = "groupBuyId", description = "拼团活动ID", required = true)
     @Parameter(name = "pageVo", description = "分页参数")
-    @GetMapping("/goods/{pintuanId}")
-    public ResultMessage<IPage<PromotionGoods>> getPintuanGoodsByPage(@PathVariable String pintuanId, PageVO pageVo) {
+    @GetMapping("/goods/{groupBuyId}")
+    public ResultMessage<IPage<PromotionGoods>> getGroupBuyGoodsByPage(@PathVariable String groupBuyId, PageVO pageVo) {
         PromotionGoodsSearchParams searchParams = new PromotionGoodsSearchParams();
-        searchParams.setPromotionId(pintuanId);
+        searchParams.setPromotionId(groupBuyId);
         searchParams.setPromotionType(PromotionTypeEnum.GROUP_BUY.name());
         return ResultUtil.data(promotionGoodsService.pageFindAll(searchParams, pageVo));
     }
 
     @Operation(summary = "操作拼团活动状态")
-    @Parameter(name = "pintuanIds", description = "拼团活动ID列表，多个ID用逗号分隔", required = true)
+    @Parameter(name = "groupBuyIds", description = "拼团活动ID列表，多个ID用逗号分隔", required = true)
     @Parameter(name = "startTime", description = "拼团开始时间")
     @Parameter(name = "endTime", description = "拼团结束时间")
-    @PutMapping("/status/{pintuanIds}")
-    public ResultMessage<String> openPintuan(@PathVariable String pintuanIds, Long startTime, Long endTime) {
-        if (pintuanService.updateStatus(Arrays.asList(pintuanIds.split(",")), startTime, endTime)) {
+    @PutMapping("/status/{groupBuyIds}")
+    public ResultMessage<String> openGroupBuy(@PathVariable String groupBuyIds, Long startTime, Long endTime) {
+        if (groupBuyService.updateStatus(Arrays.asList(groupBuyIds.split(",")), startTime, endTime)) {
             return ResultUtil.success(ResultCode.PINTUAN_MANUAL_OPEN_SUCCESS);
         }
         throw new ServiceException(ResultCode.PINTUAN_MANUAL_OPEN_ERROR);

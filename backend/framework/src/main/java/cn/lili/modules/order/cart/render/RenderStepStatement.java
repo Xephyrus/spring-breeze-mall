@@ -72,7 +72,7 @@ public class RenderStepStatement {
      * 交易创建前渲染
      * 渲染购物车 生成SN 》分销人员佣金渲染 》平台佣金渲染
      */
-    public static RenderStepEnums[] pintuanTradeRender = {
+    public static RenderStepEnums[] groupBuyTradeRender = {
             RenderStepEnums.CHECK_DATA,
             RenderStepEnums.PAID_MEMBER,
             RenderStepEnums.SKU_PROMOTION,

@@ -20,14 +20,14 @@ public class BargainActivityLogQuery {
     private static final long serialVersionUID = -1583030890805926292L;
 
     @Schema(description = "砍价发起活动id")
-    private String kanJiaActivityId;
+    private String bargainActivityId;
 
 
     public <T> QueryWrapper<T> wrapper() {
         QueryWrapper<T> queryWrapper = new QueryWrapper<>();
 
-        if (CharSequenceUtil.isNotEmpty(kanJiaActivityId)) {
-            queryWrapper.like("kanjia_activity_id", kanJiaActivityId);
+        if (CharSequenceUtil.isNotEmpty(bargainActivityId)) {
+            queryWrapper.like("bargain_activity_id", bargainActivityId);
         }
         queryWrapper.eq("delete_flag", false);
         queryWrapper.orderByDesc("create_time");

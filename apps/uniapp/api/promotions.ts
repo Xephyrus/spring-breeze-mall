@@ -37,9 +37,9 @@ export function getLiveDetail(roomId) {
 /**
  * 获取当前拼团活动的未成团的会员
  */
-export function getPromotionGroupMember(pintuanId) {
+export function getPromotionGroupMember(groupBuyId) {
   return http.request({
-    url: `promotion/pintuan/${pintuanId}/members`,
+    url: `promotion/group-buy/${groupBuyId}/members`,
     method: Method.GET,
   });
 }
@@ -47,7 +47,7 @@ export function getPromotionGroupMember(pintuanId) {
 /** 获取拼团列表 */
 export function getAssembleList(params) {
   return http.request({
-    url: "promotion/pintuan",
+    url: "promotion/group-buy",
     method: Method.GET,
     loading: false,
     params,
@@ -127,7 +127,7 @@ export function getAllCoupons(params) {
  */
 export function getBargainList(params) {
   return http.request({
-    url: "/promotion/kanjiaGoods",
+    url: "/promotion/bargain-goods",
     method: Method.GET,
     params,
   });
@@ -139,7 +139,7 @@ export function getBargainList(params) {
  */
 export function getBargainDetail(id) {
   return http.request({
-    url: `/promotion/kanjiaGoods/${id}`,
+    url: `/promotion/bargain-goods/${id}`,
     method: Method.GET,
   });
 }
@@ -150,7 +150,7 @@ export function getBargainDetail(id) {
  */
 export function getBargainActivity(params) {
   return http.request({
-    url: `/promotion/kanjiaGoods/getKanjiaActivity`,
+    url: `/promotion/bargain-goods/getBargainActivity`,
     method: Method.POST,
     params,
   });
@@ -162,7 +162,7 @@ export function getBargainActivity(params) {
  */
 export function openBargain(params) {
   return http.request({
-    url: `/promotion/kanjiaGoods`,
+    url: `/promotion/bargain-goods`,
     method: Method.POST,
     header: { "content-type": "application/x-www-form-urlencoded" },
     data: params,
@@ -174,7 +174,7 @@ export function openBargain(params) {
  */
 export function getBargainLog(params) {
   return http.request({
-    url: `/promotion/kanjiaGoods/getKanjiaActivity/logs`,
+    url: `/promotion/bargain-goods/getBargainActivity/logs`,
     method: Method.GET,
     data: params,
   });
@@ -184,9 +184,9 @@ export function getBargainLog(params) {
 /**
  * 分页获取砍价活动-帮砍记录
  */
- export function helpBargain(kanJiaActivityId) {
+ export function helpBargain(bargainActivityId) {
   return http.request({
-    url: `promotion/kanjiaGoods/help/${kanJiaActivityId}`,
+    url: `promotion/bargain-goods/help/${bargainActivityId}`,
     method: Method.POST,
   });
 }
@@ -196,7 +196,7 @@ export function getBargainLog(params) {
  */
 export function getMineBargainLog(params) {
   return http.request({
-    url: `/promotion/kanjiaGoods/kanjiaActivity/mine/`,
+    url: `/promotion/bargain-goods/bargainActivity/mine/`,
     method: Method.GET,
     params
   });

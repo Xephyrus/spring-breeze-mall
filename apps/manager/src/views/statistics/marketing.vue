@@ -67,11 +67,11 @@ const overview = ref<Record<string, string | number | null | undefined>>({});
 const activityMetrics = ref([
   { key: "couponActiveNum", label: "进行中优惠券" },
   { key: "seckillActiveNum", label: "进行中秒杀" },
-  { key: "pintuanActiveNum", label: "进行中拼团" },
+  { key: "groupBuyActiveNum", label: "进行中拼团" },
   { key: "fullMinusActiveNum", label: "进行中满减" },
   { key: "fullRateActiveNum", label: "进行中满折" },
   { key: "fullGiftActiveNum", label: "进行中满赠" },
-  { key: "kanjiaActiveNum", label: "进行中砍价商品" },
+  { key: "bargainActiveNum", label: "进行中砍价商品" },
   { key: "pointsGoodsActiveNum", label: "进行中积分商品" },
 ]);
 const couponMetrics = ref([

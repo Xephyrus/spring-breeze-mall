@@ -49,7 +49,7 @@ class OrderECouponTradeTypeTest {
      * 验证卡密拼团订单保留卡密订单类型而不归入普通虚拟订单。
      */
     @Test
-    void pintuanECouponSetsOrderTypeECouponNotVirtual() {
+    void groupBuyECouponSetsOrderTypeECouponNotVirtual() {
         TradeDTO tradeDTO = new TradeDTO(CartTypeEnum.GROUP_BUY);
         tradeDTO.setSn("T-PT");
         CartSkuVO cartSkuVO = eCouponLine(1);

@@ -25,19 +25,19 @@ public interface BargainActivityGoodsService extends AbstractPromotionsService<B
     /**
      * 添加砍价活动商品
      *
-     * @param kanJiaActivityGoodsDTOS 砍价商品
+     * @param bargainActivityGoodsDTOS 砍价商品
      * @return 是否添加成功
      */
-    Boolean add(BargainActivityGoodsOperationDTO kanJiaActivityGoodsDTOS);
+    Boolean add(BargainActivityGoodsOperationDTO bargainActivityGoodsDTOS);
 
     /**
      * 查询砍价活动商品分页信息
      *
-     * @param kanJiaActivityGoodsParams 砍价活动商品
+     * @param bargainActivityGoodsParams 砍价活动商品
      * @param pageVO                    分页信息
      * @return 砍价商品
      */
-    IPage<BargainActivityGoodsListVO> kanjiaGoodsVOPage(BargainActivityGoodsParams kanJiaActivityGoodsParams, PageVO pageVO);
+    IPage<BargainActivityGoodsListVO> bargainGoodsVOPage(BargainActivityGoodsParams bargainActivityGoodsParams, PageVO pageVO);
 
     /**
      * 查询砍价活动商品
@@ -45,7 +45,7 @@ public interface BargainActivityGoodsService extends AbstractPromotionsService<B
      * @param goodsId 砍价活动商品id
      * @return 砍价活动商品信息
      */
-    BargainActivityGoodsDTO getKanjiaGoodsDetail(String goodsId);
+    BargainActivityGoodsDTO getBargainGoodsDetail(String goodsId);
 
     /**
      * 根据SkuId获取正在进行中的砍价商品
@@ -53,7 +53,7 @@ public interface BargainActivityGoodsService extends AbstractPromotionsService<B
      * @param skuId 商品规格Id
      * @return 砍价商品
      */
-    BargainActivityGoods getKanjiaGoodsBySkuId(String skuId);
+    BargainActivityGoods getBargainGoodsBySkuId(String skuId);
 
     /**
      * 查询砍价活动商品VO
@@ -61,15 +61,15 @@ public interface BargainActivityGoodsService extends AbstractPromotionsService<B
      * @param id 砍价活动商品ID
      * @return 砍价活动商品
      */
-    BargainActivityGoodsVO getKanJiaGoodsVO(String id);
+    BargainActivityGoodsVO getBargainGoodsVO(String id);
 
     /**
      * 修改看见商品信息
      *
-     * @param kanjiaActivityGoodsDTO 砍价商品信息
+     * @param bargainActivityGoodsDTO 砍价商品信息
      * @return 是否修改成功
      */
-    boolean updateKanjiaActivityGoods(BargainActivityGoodsDTO kanjiaActivityGoodsDTO);
+    boolean updateBargainActivityGoods(BargainActivityGoodsDTO bargainActivityGoodsDTO);
 
     /**
      * 根据商品id删除促销活动

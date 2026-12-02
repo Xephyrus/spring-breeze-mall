@@ -70,11 +70,11 @@ public class CartSkuVO extends CartBase {
     private Boolean isShip;
 
     @Schema(description = "拼团id 如果是拼团购买 此值为拼团活动id，" +
-            "当pintuanId为空，则表示普通购买（或者拼团商品，单独购买）")
-    private String pintuanId;
+            "当groupBuyId为空，则表示普通购买（或者拼团商品，单独购买）")
+    private String groupBuyId;
 
     @Schema(description = "砍价ID")
-    private String kanjiaId;
+    private String bargainId;
 
     @Schema(description = "积分兑换ID")
     private String pointsId;

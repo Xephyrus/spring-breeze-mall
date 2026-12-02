@@ -16,6 +16,6 @@ public class GroupBuyShareVO {
 
     private PromotionGoods promotionGoods;
 
-    private List<GroupBuyMemberVO> pintuanMemberVOS;
+    private List<GroupBuyMemberVO> groupBuyMemberVOS;
 
 }

@@ -125,7 +125,7 @@ public interface CardKeyService {
     /**
      * 是否为拼团 E_COUPON 订单。
      */
-    boolean isPintuanECouponOrder(Order order);
+    boolean isGroupBuyECouponOrder(Order order);
 
     /**
      * E_COUPON 支付后履约门禁：orderType=E_COUPON、payStatus=PAID、orderStatus=PAID。

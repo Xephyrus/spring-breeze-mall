@@ -59,8 +59,8 @@ class CardKeyServiceImplFulfillTest {
      * 验证拼团订单付款后等待成团再交付卡密。
      */
     @Test
-    void fulfillAfterPaymentWaitsForPintuanGroup() {
-        Order order = pintuanOrder(OrderStatusEnum.PAID.name());
+    void fulfillAfterPaymentWaitsForGroupBuyGroup() {
+        Order order = groupBuyOrder(OrderStatusEnum.PAID.name());
         when(orders.selectForUpdateBySn("PT-001")).thenReturn(order);
 
         fulfillment.fulfillAfterPayment("PT-001");
@@ -132,7 +132,7 @@ class CardKeyServiceImplFulfillTest {
      * 验证砍价卡密订单完成付款后履约流程。
      */
     @Test
-    void fulfillAfterPaymentCompletesKanjiaOrder() {
+    void fulfillAfterPaymentCompletesBargainOrder() {
         Order order = purchaseTypeOrder(OrderStatusEnum.PAID.name());
         order.setOrderPromotionType(OrderPromotionTypeEnum.BARGAIN.name());
         when(orders.selectForUpdateBySn("O001")).thenReturn(order);
@@ -223,7 +223,7 @@ class CardKeyServiceImplFulfillTest {
      * @param status 订单状态
      * @return 拼团卡密订单
      */
-    private Order pintuanOrder(String status) {
+    private Order groupBuyOrder(String status) {
         Order order = purchaseTypeOrder(status);
         order.setSn("PT-001");
         order.setOrderPromotionType(OrderPromotionTypeEnum.GROUP_BUY.name());

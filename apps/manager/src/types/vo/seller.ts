@@ -21,14 +21,14 @@ export type BillDetail = {
   orderPrice?: number;
   siteCouponCommission?: number;
   pointSettlementPrice?: number;
-  kanjiaSettlementPrice?: number;
+  bargainSettlementPrice?: number;
   giftCardSubsidy?: number;
   distributionCommission?: number;
   commissionPrice?: number;
   refundPrice?: number;
   siteCouponRefundCommission?: number;
   pointRefundSettlementPrice?: number;
-  kanjiaRefundSettlementPrice?: number;
+  bargainRefundSettlementPrice?: number;
   giftCardRefundSubsidy?: number;
   distributionRefundCommission?: number;
   refundCommissionPrice?: number;
@@ -39,7 +39,7 @@ export type BillDetail = {
 export type BillFlowRow = {
   flowType?: string;
   pointSettlementPrice?: number;
-  kanjiaSettlementPrice?: number;
+  bargainSettlementPrice?: number;
   siteCouponCommission?: number;
   commissionPrice?: number;
   distributionRebate?: number;

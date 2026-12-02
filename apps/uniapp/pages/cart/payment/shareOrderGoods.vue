@@ -58,8 +58,8 @@
       ></u-count-down>
     </div>
 
-    <div class="user-list" v-if="data.pintuanMemberVOS">
-      <div class="user-item" v-for="(item,index) in data.pintuanMemberVOS" :key="index">
+    <div class="user-list" v-if="data.groupBuyMemberVOS">
+      <div class="user-item" v-for="(item,index) in data.groupBuyMemberVOS" :key="index">
         <span class="master" v-if="item.orderSn == ''">团长</span>
         <image class="img" :src="item.face" alt="" />
       </div>
@@ -78,7 +78,7 @@
     <shares
       @close="closeShare"
       :link="shareLink"
-      type="pintuan"
+      type="groupBuy"
       :thumbnail="data.promotionGoods.thumbnail"
       :goodsName="data.promotionGoods.goodsName"
       v-if="shareFlag"
@@ -193,8 +193,8 @@ async function init(sn: string, sku: string) {
     isOver.value = timeStamp.value <= 0
 
     master.value =
-      res.data.result.pintuanMemberVOS.length != 0 &&
-      res.data.result.pintuanMemberVOS.filter((item: any) => item.orderSn == '')[0]
+      res.data.result.groupBuyMemberVOS.length != 0 &&
+      res.data.result.groupBuyMemberVOS.filter((item: any) => item.orderSn == '')[0]
 
     if (
       (storage.getUserInfo as any)(routers.value.sku, routers.value.goodsId).id ==
@@ -210,7 +210,7 @@ async function init(sn: string, sku: string) {
     }
 
     if (storage.getUserInfo().id) {
-      const bought = res.data.result.pintuanMemberVOS.filter(
+      const bought = res.data.result.groupBuyMemberVOS.filter(
         (item: any) => item.memberId == storage.getUserInfo().id
       )
       isBuy.value = bought.length != 0

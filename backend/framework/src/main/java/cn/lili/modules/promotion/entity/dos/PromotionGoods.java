@@ -135,14 +135,14 @@ public class PromotionGoods extends BaseEntity {
     }
 
 
-    public PromotionGoods(BargainActivityGoodsDTO kanjiaActivityGoodsDTO) {
-        if (kanjiaActivityGoodsDTO != null) {
-            BeanUtil.copyProperties(kanjiaActivityGoodsDTO, this, "id");
-            BeanUtil.copyProperties(kanjiaActivityGoodsDTO.getGoodsSku(), this, "id");
-            this.setQuantity(kanjiaActivityGoodsDTO.getStock());
-            this.setPromotionId(kanjiaActivityGoodsDTO.getId());
+    public PromotionGoods(BargainActivityGoodsDTO bargainActivityGoodsDTO) {
+        if (bargainActivityGoodsDTO != null) {
+            BeanUtil.copyProperties(bargainActivityGoodsDTO, this, "id");
+            BeanUtil.copyProperties(bargainActivityGoodsDTO.getGoodsSku(), this, "id");
+            this.setQuantity(bargainActivityGoodsDTO.getStock());
+            this.setPromotionId(bargainActivityGoodsDTO.getId());
             this.setPromotionType(PromotionTypeEnum.BARGAIN.name());
-            this.setTitle(PromotionTypeEnum.BARGAIN.name() + "-" + kanjiaActivityGoodsDTO.getGoodsName());
+            this.setTitle(PromotionTypeEnum.BARGAIN.name() + "-" + bargainActivityGoodsDTO.getGoodsName());
             this.setScopeType(PromotionsScopeTypeEnum.PORTION_GOODS.name());
             this.setPromotionType(PromotionTypeEnum.BARGAIN.name());
         }

@@ -83,7 +83,7 @@ ignored:
     - /buyer/passport/member/app_scanner
     - /buyer/passport/member/app_confirm
     - /buyer/passport/member/logout
-    - /buyer/promotion/pintuan/**
+    - /buyer/promotion/group-buy/**
     - /buyer/promotion/seckill/**
     - /buyer/promotion/pointsGoods/**
     - /buyer/promotion/coupon

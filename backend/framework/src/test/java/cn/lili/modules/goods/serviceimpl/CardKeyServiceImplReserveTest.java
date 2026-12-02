@@ -84,7 +84,7 @@ class CardKeyServiceImplReserveTest {
      */
     @Test
     void reserveByOrderMarksCardsReserved() {
-        Order order = pintuanOrder("PT-001");
+        Order order = groupBuyOrder("PT-001");
         OrderItem orderItem = orderItem("PT-001", "item-1", "sku-1", 1);
         CardKey cardKey = unusedCard("card-1", "sku-1");
         GoodsSku sku = eCouponSku("sku-1");
@@ -107,7 +107,7 @@ class CardKeyServiceImplReserveTest {
      */
     @Test
     void confirmReservationMarksAllocatedWithoutCompletingOrder() {
-        Order order = pintuanOrder("PT-002");
+        Order order = groupBuyOrder("PT-002");
         CardKey reserved = reservedCard("card-2", "sku-1", "PT-002");
 
         when(orders.selectForUpdateBySn("PT-002")).thenReturn(order);
@@ -126,7 +126,7 @@ class CardKeyServiceImplReserveTest {
      */
     @Test
     void confirmReservationReturnsFalseWhenNothingToConfirm() {
-        when(orders.selectForUpdateBySn("PT-003")).thenReturn(pintuanOrder("PT-003"));
+        when(orders.selectForUpdateBySn("PT-003")).thenReturn(groupBuyOrder("PT-003"));
         when(cards.selectReservedByOrder("PT-003")).thenReturn(List.of());
         when(cards.selectCount(any(Wrapper.class))).thenReturn(0L);
 
@@ -139,7 +139,7 @@ class CardKeyServiceImplReserveTest {
     @Test
     void releaseReservationReturnsCardsToUnused() {
         CardKey reserved = reservedCard("card-3", "sku-1", "PT-004");
-        when(orders.selectForUpdateBySn("PT-004")).thenReturn(pintuanOrder("PT-004"));
+        when(orders.selectForUpdateBySn("PT-004")).thenReturn(groupBuyOrder("PT-004"));
         when(cards.selectReservedByOrder("PT-004")).thenReturn(List.of(reserved));
 
         allocationSupport.releaseReservation("PT-004");
@@ -154,7 +154,7 @@ class CardKeyServiceImplReserveTest {
      */
     @Test
     void reserveByOrderFailsWhenPoolInsufficient() {
-        Order order = pintuanOrder("PT-005");
+        Order order = groupBuyOrder("PT-005");
         OrderItem orderItem = orderItem("PT-005", "item-1", "sku-1", 2);
         GoodsSku sku = eCouponSku("sku-1");
 
@@ -174,7 +174,7 @@ class CardKeyServiceImplReserveTest {
      * @param sn 订单编号
      * @return 卡密拼团订单测试数据
      */
-    private Order pintuanOrder(String sn) {
+    private Order groupBuyOrder(String sn) {
         Order order = new Order();
         order.setSn(sn);
         order.setOrderType(OrderTypeEnum.E_COUPON.name());

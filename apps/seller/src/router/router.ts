@@ -167,15 +167,15 @@ export const otherRouter: MenuRoute = {
       component: () => import("@/views/promotion/seckill/seckill-goods.vue")
     },
     {
-      path: "pintuan-goods",
+      path: "groupBuy-goods",
       title: "拼团商品",
-      name: "pintuan-goods",
+      name: "groupBuy-goods",
       component: () => import("@/views/promotion/group-buy/group-buy-goods.vue")
     },
     {
-      path: "pintuan-edit",
+      path: "groupBuy-edit",
       title: "新增拼团",
-      name: "pintuan-edit",
+      name: "groupBuy-edit",
       component: () => import("@/views/promotion/group-buy/group-buy-edit.vue")
     },
     {

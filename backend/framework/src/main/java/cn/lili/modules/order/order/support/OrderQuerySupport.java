@@ -213,14 +213,14 @@ public class OrderQuerySupport {
     /**
      * 根据拼团活动ID获取已支付拼团订单列表
      *
-     * @param pintuanId   拼团活动ID
+     * @param groupBuyId   拼团活动ID
      * @param orderMapper 订单持久层映射器
      * @return 拼团订单列表
      */
-    public List<Order> queryListByPromotion(String pintuanId, OrderMapper orderMapper) {
+    public List<Order> queryListByPromotion(String groupBuyId, OrderMapper orderMapper) {
         LambdaQueryWrapper<Order> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.eq(Order::getOrderPromotionType, PromotionTypeEnum.GROUP_BUY.name());
-        queryWrapper.eq(Order::getPromotionId, pintuanId);
+        queryWrapper.eq(Order::getPromotionId, groupBuyId);
         queryWrapper.nested(i -> i.eq(Order::getPayStatus, PayStatusEnum.PAID.name())
                 .or(j -> j.eq(Order::getOrderStatus, OrderStatusEnum.PAID.name())));
         queryWrapper.ne(Order::getOrderStatus, OrderStatusEnum.CANCELLED.name());
