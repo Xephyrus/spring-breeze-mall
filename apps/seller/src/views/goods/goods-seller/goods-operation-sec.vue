@@ -2626,22 +2626,25 @@ function changeSelect(v: OptionItem | OptionItem[]): void {
  * 保存/发布商品
  * 包含表单校验、业务逻辑预校验、SKU组装及接口提交全流程
  */
-function save() {
-  // 防重复提交：若当前已有请求处于 loading 状态，则直接拦截
-  if (submitLoading.value) return;
-
+/** 规格项 / 规格值查重；命中时跳转到价格页并提示，返回 true 表示应中止提交 */
+function checkSkuDuplicates(): boolean {
   // 1. 规格项与规格值查重校验
   if (containsSameSkuItem.value) {
     jumpToTab("price");
     Message.error("存在重复规格项！");
-    return;
+    return true;
   }
   if (containsSameSkuValue.value) {
     jumpToTab("price");
     Message.error("存在重复规格值！");
-    return;
+    return true;
   }
 
+  return false;
+}
+
+/** 分类下的必填商品参数是否都已填写；缺失时跳转到基本信息页并提示 */
+function checkRequiredParams(): boolean {
   // 2. 检查分类下的必填商品参数是否均已填写
   let checkFlag = false;
   const missingParams: string[] = [];
@@ -2659,8 +2662,19 @@ function save() {
   if (checkFlag) {
     jumpToTab("basic");
     Message.error(`以下参数为必填项：${missingParams.join("、")}`);
-    return;
+    return true;
   }
+
+  return false;
+}
+
+function save() {
+  // 防重复提交：若当前已有请求处于 loading 状态，则直接拦截
+  if (submitLoading.value) return;
+
+  // 前置校验（规格查重、必填参数）抽到独立函数，save 只负责串联流程
+  if (checkSkuDuplicates()) return;
+  if (checkRequiredParams()) return;
 
   // 3. 执行 el-form 表单校验（在校验未通过时不开启 loading，直接引导用户修改）
   const form = baseInfoFormRef.value;
