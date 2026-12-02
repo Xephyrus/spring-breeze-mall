@@ -50,11 +50,11 @@ class OrderECouponTradeTypeTest {
      */
     @Test
     void pintuanECouponSetsOrderTypeECouponNotVirtual() {
-        TradeDTO tradeDTO = new TradeDTO(CartTypeEnum.PINTUAN);
+        TradeDTO tradeDTO = new TradeDTO(CartTypeEnum.GROUP_BUY);
         tradeDTO.setSn("T-PT");
         CartSkuVO cartSkuVO = eCouponLine(1);
         Map<String, Object> promotionMap = new HashMap<>();
-        promotionMap.put("PINTUAN-activity-1", "promo");
+        promotionMap.put("GROUP_BUY-activity-1", "promo");
         cartSkuVO.setPromotionMap(promotionMap);
         CartVO cartVO = new CartVO(cartSkuVO);
         cartVO.setSkuList(List.of(cartSkuVO));
@@ -65,7 +65,7 @@ class OrderECouponTradeTypeTest {
         Order order = new Order(cartVO, tradeDTO);
 
         assertThat(order.getOrderType()).isEqualTo(OrderTypeEnum.E_COUPON.name());
-        assertThat(order.getOrderPromotionType()).isEqualTo(OrderPromotionTypeEnum.PINTUAN.name());
+        assertThat(order.getOrderPromotionType()).isEqualTo(OrderPromotionTypeEnum.GROUP_BUY.name());
         assertThat(order.getDeliveryMethod()).isEqualTo(DeliveryMethodEnum.VIRTUAL.name());
         assertThat(order.getFreightPrice()).isZero();
     }

@@ -584,7 +584,7 @@ export const modelData = [
     drawerPromotions: true,
     group: "marketing",
     type: "promotionDetail",
-    promotionsType: "PINTUAN",
+    promotionsType: "GROUP_BUY",
     name: "拼团活动",
     icon: "UserFilled",
     subBkColor: "#e1212b",
@@ -594,7 +594,7 @@ export const modelData = [
     options: {
       list: [
         {
-          type: "PINTUAN",
+          type: "GROUP_BUY",
           title: "超值拼团",
           title1: "惊喜折扣",
           bk_color: "#e1212b",
@@ -758,7 +758,7 @@ export const modelData = [
     drawerPromotions: true,
     group: "marketing",
     type: "promotionDetail",
-    promotionsType: "KANJIA",
+    promotionsType: "BARGAIN",
     name: "砍价活动",
     icon: "Scissor",
     subBkColor: "#e1212b",
@@ -769,7 +769,7 @@ export const modelData = [
       layoutStyle: "1",
       list: [
         {
-          type: "KANJIA",
+          type: "BARGAIN",
           title: "砍价免费拿",
           title1: "邀请好友来砍价",
           bk_color: "#e1212b",

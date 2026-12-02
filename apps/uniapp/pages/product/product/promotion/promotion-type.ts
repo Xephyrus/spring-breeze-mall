@@ -6,7 +6,7 @@ const promotion = [
   },
   {
     title: "砍价活动",
-    value: "KANJIA",
+    value: "BARGAIN",
   },
   {
     title: "团购",
@@ -22,7 +22,7 @@ const promotion = [
   },
   {
     title: "拼团",
-    value: "PINTUAN",
+    value: "GROUP_BUY",
   },
   {
     title: "优惠券",

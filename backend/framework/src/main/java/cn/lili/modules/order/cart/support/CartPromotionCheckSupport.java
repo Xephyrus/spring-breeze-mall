@@ -134,9 +134,9 @@ public class CartPromotionCheckSupport {
      */
     public void checkCart(CartTypeEnum cartTypeEnum, CartSkuVO cartSkuVO, String skuId, Integer num) {
         this.checkSetGoodsQuantity(cartSkuVO, skuId, num);
-        if (cartTypeEnum.equals(CartTypeEnum.PINTUAN)) {
+        if (cartTypeEnum.equals(CartTypeEnum.GROUP_BUY)) {
             checkPintuan(cartSkuVO);
-        } else if (cartTypeEnum.equals(CartTypeEnum.KANJIA)) {
+        } else if (cartTypeEnum.equals(CartTypeEnum.BARGAIN)) {
             checkKanjia(cartSkuVO);
         } else if (cartTypeEnum.equals(CartTypeEnum.POINTS)) {
             checkPoint(cartSkuVO);
@@ -151,7 +151,7 @@ public class CartPromotionCheckSupport {
     private void checkPintuan(CartSkuVO cartSkuVO) {
         if (cartSkuVO.getPromotionMap() != null && !cartSkuVO.getPromotionMap().isEmpty()) {
             Optional<Map.Entry<String, Object>> pintuanPromotions = cartSkuVO.getPromotionMap().entrySet().stream()
-                    .filter(i -> i.getKey().contains(PromotionTypeEnum.PINTUAN.name()))
+                    .filter(i -> i.getKey().contains(PromotionTypeEnum.GROUP_BUY.name()))
                     .findFirst();
             if (pintuanPromotions.isPresent()) {
                 JSONObject promotionsObj = JSON.parseObject(JSON.toJSONString(pintuanPromotions.get().getValue()));
@@ -172,7 +172,7 @@ public class CartPromotionCheckSupport {
     private void checkKanjia(CartSkuVO cartSkuVO) {
         if (cartSkuVO.getPromotionMap() != null && !cartSkuVO.getPromotionMap().isEmpty()) {
             Optional<Map.Entry<String, Object>> kanjiaPromotions = cartSkuVO.getPromotionMap().entrySet().stream()
-                    .filter(i -> i.getKey().contains(PromotionTypeEnum.KANJIA.name()))
+                    .filter(i -> i.getKey().contains(PromotionTypeEnum.BARGAIN.name()))
                     .findFirst();
             if (kanjiaPromotions.isPresent()) {
                 JSONObject promotionsObj = JSON.parseObject(JSON.toJSONString(kanjiaPromotions.get().getValue()));

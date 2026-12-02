@@ -75,7 +75,7 @@ public class CartController {
     }
 
     @Operation(summary = "获取购物车可用优惠券数量")
-    @Parameter(name = "way", description = "购物车购买：CART/立即购买：BUY_NOW/拼团购买：PINTUAN / 积分购买：POINT ", required = true)
+    @Parameter(name = "way", description = "购物车购买：CART/立即购买：BUY_NOW/拼团购买：GROUP_BUY / 积分购买：POINT ", required = true)
     @GetMapping("/coupon/num")
     public ResultMessage<Long> cartCouponNum(String way) {
         return ResultUtil.data(this.cartService.getCanUseCoupon(CartTypeEnum.valueOf(way)));
@@ -138,7 +138,7 @@ public class CartController {
     }
 
     @Operation(summary = "获取结算页面购物车详情")
-    @Parameter(name = "way", description = "购物车购买：CART/立即购买：BUY_NOW/拼团购买：PINTUAN / 积分购买：POINT", required = true)
+    @Parameter(name = "way", description = "购物车购买：CART/立即购买：BUY_NOW/拼团购买：GROUP_BUY / 积分购买：POINT", required = true)
     @GetMapping("/checked")
     public ResultMessage<TradeDTO> cartChecked(@NotNull(message = "读取选中列表") String way) {
         try {
@@ -223,7 +223,7 @@ public class CartController {
     }
 
     @Operation(summary = "选择发票")
-    @Parameter(name = "way", description = "购物车购买：CART/立即购买：BUY_NOW/拼团购买：PINTUAN / 积分购买：POINT ", required = true)
+    @Parameter(name = "way", description = "购物车购买：CART/立即购买：BUY_NOW/拼团购买：GROUP_BUY / 积分购买：POINT ", required = true)
     @Parameter(name = "receiptVO", description = "发票信息 ", required = true)
     @GetMapping("/select/receipt")
     public ResultMessage<Object> selectReceipt(String way, ReceiptVO receiptVO) {
@@ -232,7 +232,7 @@ public class CartController {
     }
 
     @Operation(summary = "选择优惠券")
-    @Parameter(name = "way", description = "购物车购买：CART/立即购买：BUY_NOW/拼团购买：PINTUAN / 积分购买：POINT ", required = true)
+    @Parameter(name = "way", description = "购物车购买：CART/立即购买：BUY_NOW/拼团购买：GROUP_BUY / 积分购买：POINT ", required = true)
     @Parameter(name = "memberCouponId", description = "优惠券id ", required = true)
     @Parameter(name = "used", description = "使用true 弃用false ", required = true)
     @GetMapping("/select/coupon")
@@ -242,7 +242,7 @@ public class CartController {
     }
 
     @Operation(summary = "选择礼品卡")
-    @Parameter(name = "way", description = "购物车购买：CART/立即购买：BUY_NOW/拼团购买：PINTUAN / 积分购买：POINT ", required = true)
+    @Parameter(name = "way", description = "购物车购买：CART/立即购买：BUY_NOW/拼团购买：GROUP_BUY / 积分购买：POINT ", required = true)
     @Parameter(name = "credentialId", description = "礼品卡凭证id（used=false且不传则清空全部）")
     @Parameter(name = "used", description = "使用true 弃用false ", required = true)
     @GetMapping("/select/giftCard")

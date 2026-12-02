@@ -19,7 +19,7 @@ export function paymentReturnUrl(currentUrl, origin, pagePath) {
 /** 将服务端核验的目标还原成装修标准数据，兼容旧频道和券包配置，不透传客户端URL。 */
 function promotionLink(promotion) {
   if (!promotion) return null;
-  const channels = { COUPON_CENTER: 'coupon', SECKILL: 'seckill', PINTUAN: 'group' };
+  const channels = { COUPON_CENTER: 'coupon', SECKILL: 'seckill', GROUP_BUY: 'group' };
   if (promotion.targetType === 'OTHER' || channels[promotion.targetType]) return { ___type: 'other', originalType: channels[promotion.targetType] || promotion.targetId };
   const type = { GOODS: 'goods', CATEGORY: 'category', STORE: 'shops', ARTICLE: 'pages', SPECIAL: 'special', COUPON_PACKAGE: 'couponPackage' }[promotion.targetType];
   return type && promotion.targetId ? { ___type: type, id: promotion.targetId, goodsId: promotion.goodsId, title: promotion.targetName } : null;

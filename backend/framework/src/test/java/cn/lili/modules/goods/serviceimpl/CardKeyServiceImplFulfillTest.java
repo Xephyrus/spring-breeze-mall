@@ -134,7 +134,7 @@ class CardKeyServiceImplFulfillTest {
     @Test
     void fulfillAfterPaymentCompletesKanjiaOrder() {
         Order order = purchaseTypeOrder(OrderStatusEnum.PAID.name());
-        order.setOrderPromotionType(OrderPromotionTypeEnum.KANJIA.name());
+        order.setOrderPromotionType(OrderPromotionTypeEnum.BARGAIN.name());
         when(orders.selectForUpdateBySn("O001")).thenReturn(order);
         when(lifecycle.complete("O001")).thenReturn(true);
 
@@ -226,7 +226,7 @@ class CardKeyServiceImplFulfillTest {
     private Order pintuanOrder(String status) {
         Order order = purchaseTypeOrder(status);
         order.setSn("PT-001");
-        order.setOrderPromotionType(OrderPromotionTypeEnum.PINTUAN.name());
+        order.setOrderPromotionType(OrderPromotionTypeEnum.GROUP_BUY.name());
         return order;
     }
 

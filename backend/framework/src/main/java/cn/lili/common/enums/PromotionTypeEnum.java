@@ -16,7 +16,7 @@ public enum PromotionTypeEnum {
     /**
      * 促销枚举
      */
-    PINTUAN("拼团"),
+    GROUP_BUY("拼团"),
     SECKILL("秒杀"),
     COUPON("优惠券"),
     PLATFORM_COUPON("平台优惠券"),
@@ -26,19 +26,19 @@ public enum PromotionTypeEnum {
     @Deprecated
     MEMBER_BENEFIT("会员折扣"),
     POINTS_GOODS("积分商品"),
-    KANJIA("砍价"),
+    BARGAIN("砍价"),
     COUPON_ACTIVITY("优惠券活动");
 
     /**
      * 有促销库存的活动类型
      */
-    public static final PromotionTypeEnum[] haveStockPromotion = new PromotionTypeEnum[]{PINTUAN, SECKILL, KANJIA, POINTS_GOODS};
+    public static final PromotionTypeEnum[] haveStockPromotion = new PromotionTypeEnum[]{GROUP_BUY, SECKILL, BARGAIN, POINTS_GOODS};
 
     /**
      * 同 SKU 互斥的单品促销类型（不可时间重叠）
      */
     public static final PromotionTypeEnum[] exclusiveSkuPromotion = new PromotionTypeEnum[]{
-            SECKILL, PINTUAN, KANJIA
+            SECKILL, GROUP_BUY, BARGAIN
     };
 
     /**
@@ -89,14 +89,14 @@ public enum PromotionTypeEnum {
 
     /**
      * 判断订单类型是否可售后
-     * POINTS\KANJIA 两种促销类型的订单不可进行售后
+     * POINTS\BARGAIN 两种促销类型的订单不可进行售后
      * @return true 可售后 false 不可售后
      */
     public static boolean isCanAfterSale(String promotionType) {
         if (!isValid(promotionType)) {
             return true;
         }
-        EnumSet<PromotionTypeEnum> noAfterSale = EnumSet.of(PromotionTypeEnum.KANJIA, PromotionTypeEnum.POINTS_GOODS);
+        EnumSet<PromotionTypeEnum> noAfterSale = EnumSet.of(PromotionTypeEnum.BARGAIN, PromotionTypeEnum.POINTS_GOODS);
         return !noAfterSale.contains(PromotionTypeEnum.valueOf(promotionType));
     }
 }

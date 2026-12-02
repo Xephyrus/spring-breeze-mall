@@ -64,6 +64,6 @@ class PaidMemberRenderTest {
      */
     @Test void validMemberGetsUnitPriceAndPlatformSnapshot(){render.render(trade);assertThat(item.getPurchasePrice()).isEqualTo(88D);assertThat(item.getUtilPrice()).isEqualTo(88D);assertThat(item.getSubTotal()).isEqualTo(176D);var p=item.getPriceDetailDTO();assertThat(p.getPaidMemberSubsidy()).isEqualTo(24D);assertThat(p.getFlowPrice()).isEqualTo(176D);assertThat(p.getBillPrice()).isEqualTo(200D);}
     @Test void expiredOrMissingMembershipKeepsOrdinaryPrice(){when(members.active("member")).thenReturn(null);render.render(trade);assertThat(item.getPurchasePrice()).isEqualTo(100D);assertThat(item.getPriceDetailDTO().getPaidMemberSubsidy()).isZero();}
-    @Test void dedicatedActivityOrdersNeverUseMemberDiscount(){trade.setCartTypeEnum(CartTypeEnum.PINTUAN);render.render(trade);assertThat(item.getPurchasePrice()).isEqualTo(100D);verify(members,never()).active(anyString());}
+    @Test void dedicatedActivityOrdersNeverUseMemberDiscount(){trade.setCartTypeEnum(CartTypeEnum.GROUP_BUY);render.render(trade);assertThat(item.getPurchasePrice()).isEqualTo(100D);verify(members,never()).active(anyString());}
     @Test void existingSingleItemPromotionIsNotStacked(){item.setPurchasePrice(70D);render.render(trade);assertThat(item.getPurchasePrice()).isEqualTo(70D);assertThat(item.getPriceDetailDTO().getPaidMemberSubsidy()).isZero();}
 }

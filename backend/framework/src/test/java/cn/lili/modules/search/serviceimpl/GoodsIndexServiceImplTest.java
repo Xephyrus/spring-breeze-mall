@@ -63,7 +63,7 @@ class GoodsIndexServiceImplTest {
         var promotions = mock(SkuPromotionQuerySupport.class);
         when(category.getCategoryNamesByPath("cat-1")).thenReturn(List.of("食品", "零食"));
         when(promotions.getGoodsSkuPromotionMap("store-1", "sku-1")).thenReturn(fullDiscountPromotionMap("promo-1"));
-        when(promotions.getValidPromotionsGoodsPrice("sku-1", List.of("SECKILL", "PINTUAN"))).thenReturn(8.5D);
+        when(promotions.getValidPromotionsGoodsPrice("sku-1", List.of("SECKILL", "GROUP_BUY"))).thenReturn(8.5D);
         var service = new GoodsIndexServiceImpl();
         ReflectionTestUtils.setField(service, "categoryService", category);
         ReflectionTestUtils.setField(service, "skuPromotionQueries", promotions);

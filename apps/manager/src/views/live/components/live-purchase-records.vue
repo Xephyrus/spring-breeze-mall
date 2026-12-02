@@ -166,10 +166,10 @@ function clientTypeDotClass(v: string | undefined) {
 function orderPromotionText(v: string | undefined) {
   const map: Record<string, string> = {
     NORMAL: "普通订单",
-    PINTUAN: "拼团订单",
+    GROUP_BUY: "拼团订单",
     GIFT: "赠品订单",
     POINTS: "积分订单",
-    KANJIA: "砍价订单",
+    BARGAIN: "砍价订单",
   };
   return map[v ?? ""] || v || "-";
 }

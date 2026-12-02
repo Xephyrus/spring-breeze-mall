@@ -136,7 +136,7 @@
                 <el-option label="普通订单" value="NORMAL" />
                 <el-option label="虚拟订单" value="VIRTUAL" />
                 <el-option label="赠品订单" value="GIFT" />
-                <el-option label="拼团订单" value="PINTUAN" />
+                <el-option label="拼团订单" value="GROUP_BUY" />
               </el-select>
             </el-form-item>
             <el-form-item label="订单来源" prop="clientType">
@@ -521,7 +521,7 @@ function orderTypeText(v?: string) {
     NORMAL: "普通订单",
     VIRTUAL: "虚拟订单",
     GIFT: "赠品订单",
-    PINTUAN: "拼团订单",
+    GROUP_BUY: "拼团订单",
   };
   return v ? map[v] || v : "";
 }

@@ -283,7 +283,7 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
         if (order == null) {
             return;
         }
-        if (cn.lili.modules.order.order.entity.enums.OrderPromotionTypeEnum.PINTUAN.name().equals(order.getOrderPromotionType())) {
+        if (cn.lili.modules.order.order.entity.enums.OrderPromotionTypeEnum.GROUP_BUY.name().equals(order.getOrderPromotionType())) {
             String parentOrderSn = cn.hutool.core.text.CharSequenceUtil.isEmpty(order.getParentOrderSn()) ? orderSn : order.getParentOrderSn();
             if (cn.lili.modules.order.order.entity.enums.OrderTypeEnum.E_COUPON.name().equals(order.getOrderType())
                     && CardKeyTradeSupport.isECouponFulfillmentEligible(order)) {

@@ -79,7 +79,7 @@ public class GroupBuyStoreController {
         PromotionGoodsSearchParams searchParams = new PromotionGoodsSearchParams();
         searchParams.setStoreId(currentUser.getStoreId());
         searchParams.setPromotionId(pintuanId);
-        searchParams.setPromotionType(PromotionTypeEnum.PINTUAN.name());
+        searchParams.setPromotionType(PromotionTypeEnum.GROUP_BUY.name());
         IPage<PromotionGoods> page = promotionGoodsService.pageFindAll(searchParams, pageVo);
         List<String> skuIds = page.getRecords().stream().map(PromotionGoods::getSkuId).filter(Objects::nonNull).collect(Collectors.toList());
         if (!skuIds.isEmpty()) {

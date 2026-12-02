@@ -83,7 +83,7 @@ public class OrderSearchParams extends PageVO {
      * @see OrderTypeEnum
      * @see cn.lili.modules.order.order.entity.enums.OrderPromotionTypeEnum
      */
-    @Schema(description = "订单类型", allowableValues = "NORMAL,VIRTUAL,GIFT,PINTUAN,POINT")
+    @Schema(description = "订单类型", allowableValues = "NORMAL,VIRTUAL,GIFT,GROUP_BUY,POINT")
     private String orderType;
 
     @Schema(description = "支付方式")

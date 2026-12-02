@@ -46,7 +46,7 @@ public class CashierParam {
     @Schema(description = "剩余余额")
     private Double walletValue;
 
-    @Schema(description = "订单促销类型(NORMAL/PINTUAN等)")
+    @Schema(description = "订单促销类型(NORMAL/GROUP_BUY等)")
     private String orderPromotionType;
 
     public String getDetail() {

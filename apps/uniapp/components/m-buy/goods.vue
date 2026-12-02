@@ -9,7 +9,7 @@
 					</view>
 					<view class="goods-skus">
 						<!-- 有活动商品价格 -->
-						<view class="goods-price" v-if="goodsDetail.promotionPrice && ((isGroup && buyType === 'PINTUAN') || !isGroup)">
+						<view class="goods-price" v-if="goodsDetail.promotionPrice && ((isGroup && buyType === 'GROUP_BUY') || !isGroup)">
 							<span v-if="goodsDetail.promotionPrice && !pointDetail">
 								￥
 								<span class="goods-price-promotionShow goods-price-bigshow">{{ goodsFormatPrice(goodsDetail.promotionPrice)[0] }}</span>
@@ -179,7 +179,7 @@ const maxBuyNum = computed(() => {
 // 电子卡券/预约商品禁止加购
 const showAddToCart = computed(() => {
 	return (
-		buyType.value != 'PINTUAN' &&
+		buyType.value != 'GROUP_BUY' &&
 		!isVirtualGoods(props.goodsDetail?.goodsType) &&
 		!isECoupon(props.goodsDetail?.goodsType) &&
 		!isAppointmentGoods(props.goodsDetail?.goodsType)
@@ -195,7 +195,7 @@ watch(num, (val) => {
 
 watch(() => props.isGroup, (val) => {
 	if (val) {
-		buyType.value = 'PINTUAN'
+		buyType.value = 'GROUP_BUY'
 	}
 }, { immediate: true })
 
@@ -260,7 +260,7 @@ const handleClickSpec = (val: any, index: number, specValue: any) => {
 }
 
 /**
- * 活动页/父组件直接调用购买（POINTS / KANJIA 等显式 cartType）
+ * 活动页/父组件直接调用购买（POINTS / BARGAIN 等显式 cartType）
  */
 const buy = (data: any) => {
 	hideLoading()
@@ -281,10 +281,10 @@ const buy = (data: any) => {
 	})
 }
 
-/** 解析 cartType：拼团 PINTUAN；核销 VIRTUAL；其余含 E_COUPON 为 BUY_NOW */
+/** 解析 cartType：拼团 GROUP_BUY；核销 VIRTUAL；其余含 E_COUPON 为 BUY_NOW */
 function resolveCartType() {
-	if (buyType.value === 'PINTUAN') {
-		return 'PINTUAN'
+	if (buyType.value === 'GROUP_BUY') {
+		return 'GROUP_BUY'
 	}
 	if (isVirtualGoods(props.goodsDetail?.goodsType)) {
 		return 'VIRTUAL'

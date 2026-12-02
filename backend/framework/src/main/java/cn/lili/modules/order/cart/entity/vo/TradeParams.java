@@ -19,7 +19,7 @@ public class TradeParams implements Serializable {
 
     private static final long serialVersionUID = -8383072817737513063L;
 
-    @Schema(description = "购物车购买：CART/立即购买：BUY_NOW/拼团购买：PINTUAN / 积分购买：POINT")
+    @Schema(description = "购物车购买：CART/立即购买：BUY_NOW/拼团购买：GROUP_BUY / 积分购买：POINT")
     private String way;
 
     /**

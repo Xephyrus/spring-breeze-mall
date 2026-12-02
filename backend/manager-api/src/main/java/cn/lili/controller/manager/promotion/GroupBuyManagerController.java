@@ -61,7 +61,7 @@ public class GroupBuyManagerController {
     public ResultMessage<IPage<PromotionGoods>> getPintuanGoodsByPage(@PathVariable String pintuanId, PageVO pageVo) {
         PromotionGoodsSearchParams searchParams = new PromotionGoodsSearchParams();
         searchParams.setPromotionId(pintuanId);
-        searchParams.setPromotionType(PromotionTypeEnum.PINTUAN.name());
+        searchParams.setPromotionType(PromotionTypeEnum.GROUP_BUY.name());
         return ResultUtil.data(promotionGoodsService.pageFindAll(searchParams, pageVo));
     }
 

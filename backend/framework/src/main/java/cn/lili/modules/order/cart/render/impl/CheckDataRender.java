@@ -212,7 +212,7 @@ public class CheckDataRender implements CartRenderStep {
     private void preCalibration(TradeDTO tradeDTO) {
 
         //拼团订单预校验
-        if (tradeDTO.getCartTypeEnum().equals(CartTypeEnum.PINTUAN)) {
+        if (tradeDTO.getCartTypeEnum().equals(CartTypeEnum.GROUP_BUY)) {
             //拼团判定，不能参与自己创建的拼团
             if (tradeDTO.getParentOrderSn() != null) {
                 //订单接收
@@ -224,7 +224,7 @@ public class CheckDataRender implements CartRenderStep {
             }
             //判断拼团商品的限购数量
             if (tradeDTO.getSkuList().get(0).getPromotionMap() != null && !tradeDTO.getSkuList().get(0).getPromotionMap().isEmpty()) {
-                Optional<Map.Entry<String, Object>> pintuanPromotions = tradeDTO.getSkuList().get(0).getPromotionMap().entrySet().stream().filter(i -> i.getKey().contains(PromotionTypeEnum.PINTUAN.name())).findFirst();
+                Optional<Map.Entry<String, Object>> pintuanPromotions = tradeDTO.getSkuList().get(0).getPromotionMap().entrySet().stream().filter(i -> i.getKey().contains(PromotionTypeEnum.GROUP_BUY.name())).findFirst();
                 if (pintuanPromotions.isPresent()) {
                     GroupBuy pintuan = JSON.parseObject(JSON.toJSONString(pintuanPromotions.get().getValue()), GroupBuy.class);
                     Integer limitNum = pintuan.getLimitNum();

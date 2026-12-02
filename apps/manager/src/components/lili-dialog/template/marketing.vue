@@ -141,10 +141,10 @@ function typeOption(type: string) {
       return { title: "满赠活动", methodsed: run("FULL_GIFT") };
     case "FULL_DISCOUNT":
       return { title: "满减活动", methodsed: run("FULL_DISCOUNT") };
-    case "PINTUAN":
-      return { title: "拼团", methodsed: run("PINTUAN") };
-    case "KANJIA":
-      return { title: "砍价", methodsed: run("KANJIA") };
+    case "GROUP_BUY":
+      return { title: "拼团", methodsed: run("GROUP_BUY") };
+    case "BARGAIN":
+      return { title: "砍价", methodsed: run("BARGAIN") };
     case "SECKILL":
       return { title: "秒杀", methodsed: run("SECKILL") };
     case "POINTS_GOODS":

@@ -4,7 +4,7 @@
  *
  * 卡密商品（电子卡券 E_COUPON）类型与订单工具。
  *
- * 与 VIRTUAL_GOODS / VIRTUAL 核销商品区分：E_COUPON 走 BUY_NOW/PINTUAN/POINTS/KANJIA，
+ * 与 VIRTUAL_GOODS / VIRTUAL 核销商品区分：E_COUPON 走 BUY_NOW/GROUP_BUY/POINTS/BARGAIN，
  * 支付后 COMPLETED + cardKeys；禁加购、免地址；M-02 支持全量促销；不支持买家售后。
  * 需求见 lilishop/docs/requirements/card-key-goods-v4.md
  */

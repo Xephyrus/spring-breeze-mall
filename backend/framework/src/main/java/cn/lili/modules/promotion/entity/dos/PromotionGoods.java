@@ -141,10 +141,10 @@ public class PromotionGoods extends BaseEntity {
             BeanUtil.copyProperties(kanjiaActivityGoodsDTO.getGoodsSku(), this, "id");
             this.setQuantity(kanjiaActivityGoodsDTO.getStock());
             this.setPromotionId(kanjiaActivityGoodsDTO.getId());
-            this.setPromotionType(PromotionTypeEnum.KANJIA.name());
-            this.setTitle(PromotionTypeEnum.KANJIA.name() + "-" + kanjiaActivityGoodsDTO.getGoodsName());
+            this.setPromotionType(PromotionTypeEnum.BARGAIN.name());
+            this.setTitle(PromotionTypeEnum.BARGAIN.name() + "-" + kanjiaActivityGoodsDTO.getGoodsName());
             this.setScopeType(PromotionsScopeTypeEnum.PORTION_GOODS.name());
-            this.setPromotionType(PromotionTypeEnum.KANJIA.name());
+            this.setPromotionType(PromotionTypeEnum.BARGAIN.name());
         }
     }
 }

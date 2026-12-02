@@ -266,13 +266,13 @@ function renderOrderTag(orderPromotionType: string) {
 	switch (orderPromotionType) {
 		case 'NORMAL':
 			return ''
-		case 'PINTUAN':
+		case 'GROUP_BUY':
 			return '拼团订单'
 		case 'GIFT':
 			return '赠品订单'
 		case 'POINTS':
 			return '积分订单'
-		case 'KANJIA':
+		case 'BARGAIN':
 			return '砍价订单'
 		default:
 			return ''
@@ -281,13 +281,13 @@ function renderOrderTag(orderPromotionType: string) {
 
 function renderOrderTagType(orderPromotionType: string) {
 	switch (orderPromotionType) {
-		case 'PINTUAN':
+		case 'GROUP_BUY':
 			return 'error'
 		case 'GIFT':
 			return 'primary'
 		case 'POINTS':
 			return 'info'
-		case 'KANJIA':
+		case 'BARGAIN':
 			return 'warning'
 		default:
 			return 'info'

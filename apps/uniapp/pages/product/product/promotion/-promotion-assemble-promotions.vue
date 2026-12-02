@@ -6,7 +6,7 @@
         v-if="
           promotion.__key == 'SECKILL' ||
           promotion.__key == 'GROUPBUY' ||
-          promotion.__key == 'PINTUAN'
+          promotion.__key == 'GROUP_BUY'
         "
       >
         <view class="group-wrapper">
@@ -61,7 +61,7 @@
                   </view>
                 </view>
 
-                <view class="u-group-flex-left" v-if="promotion.__key == 'PINTUAN'">
+                <view class="u-group-flex-left" v-if="promotion.__key == 'GROUP_BUY'">
                   <span
                     class="u-group-flex-left-span"
                     v-if="detail.promotionPrice != undefined"
@@ -80,7 +80,7 @@
                   </view>
                 </view>
                 <!--  拼团右侧 -->
-                <view class="u-group-flex-right" v-if="promotion.__key == 'PINTUAN'">
+                <view class="u-group-flex-right" v-if="promotion.__key == 'GROUP_BUY'">
                   <span class="group-bag">{{ promotion.requiredNum }}人拼团 </span>
                   <span class="group-bag">限购{{ promotion.limitNum }}件</span>
                 </view>

@@ -1177,7 +1177,7 @@ function getPromotionText(row: Record<string, unknown>) {
   if (row && row.promotionType) {
     const type = String(row.promotionType).split(",");
     if (type.indexOf("GIFT") !== -1) resultText += "满赠赠品 ";
-    if (type.indexOf("PINTUAN") !== -1) resultText += "拼团 ";
+    if (type.indexOf("GROUP_BUY") !== -1) resultText += "拼团 ";
     if (type.indexOf("SECKILL") !== -1) resultText += "秒杀 ";
     if (type.indexOf("COUPON") !== -1) resultText += "优惠券 ";
     if (type.indexOf("FULL_DISCOUNT") !== -1) resultText += "满减 ";

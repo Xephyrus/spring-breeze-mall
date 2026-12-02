@@ -95,7 +95,7 @@ public class GroupBuyServiceImpl extends AbstractPromotionsServiceImpl<GroupBuyM
         OrderSearchParams searchParams = new OrderSearchParams();
         searchParams.setOrderStatus(OrderStatusEnum.PAID.name());
         searchParams.setPromotionId(pintuanId);
-        searchParams.setOrderPromotionType(PromotionTypeEnum.PINTUAN.name());
+        searchParams.setOrderPromotionType(PromotionTypeEnum.GROUP_BUY.name());
         searchParams.setParentOrderSn("");
         searchParams.setMemberId("");
         List<Order> orders = orderService.queryListByParams(searchParams);
@@ -145,11 +145,11 @@ public class GroupBuyServiceImpl extends AbstractPromotionsServiceImpl<GroupBuyM
         GroupBuyShareVO pintuanShareVO = new GroupBuyShareVO();
         pintuanShareVO.setPintuanMemberVOS(new ArrayList<>());
         //查找团长订单和已和当前拼团订单拼团的订单
-        List<Order> orders = orderService.queryListByPromotion(PromotionTypeEnum.PINTUAN.name(), PayStatusEnum.PAID.name(), parentOrderSn, parentOrderSn);
+        List<Order> orders = orderService.queryListByPromotion(PromotionTypeEnum.GROUP_BUY.name(), PayStatusEnum.PAID.name(), parentOrderSn, parentOrderSn);
         this.setPintuanOrderInfo(orders, pintuanShareVO, skuId);
         //如果为根据团员订单sn查询拼团订单信息时，找到团长订单sn，然后找到所有参与到同一拼团的订单信息
         if (!orders.isEmpty() && pintuanShareVO.getPromotionGoods() == null) {
-            List<Order> parentOrders = orderService.queryListByPromotion(PromotionTypeEnum.PINTUAN.name(), PayStatusEnum.PAID.name(), orders.get(0).getParentOrderSn(), orders.get(0).getParentOrderSn());
+            List<Order> parentOrders = orderService.queryListByPromotion(PromotionTypeEnum.GROUP_BUY.name(), PayStatusEnum.PAID.name(), orders.get(0).getParentOrderSn(), orders.get(0).getParentOrderSn());
             this.setPintuanOrderInfo(parentOrders, pintuanShareVO, skuId);
         }
         return pintuanShareVO;
@@ -202,7 +202,7 @@ public class GroupBuyServiceImpl extends AbstractPromotionsServiceImpl<GroupBuyM
      */
     @Override
     public PromotionTypeEnum getPromotionType() {
-        return PromotionTypeEnum.PINTUAN;
+        return PromotionTypeEnum.GROUP_BUY;
     }
 
     /**
@@ -239,7 +239,7 @@ public class GroupBuyServiceImpl extends AbstractPromotionsServiceImpl<GroupBuyM
     }
 
     private void setMemberVONum(GroupBuyMemberVO memberVO, Integer requiredNum, String orderSn) {
-        long count = this.orderService.queryCountByPromotion(PromotionTypeEnum.PINTUAN.name(), PayStatusEnum.PAID.name(), orderSn, orderSn);
+        long count = this.orderService.queryCountByPromotion(PromotionTypeEnum.GROUP_BUY.name(), PayStatusEnum.PAID.name(), orderSn, orderSn);
         Order order = orderService.getBySn(orderSn);
         long toBoGrouped = requiredNum - count;
         if(order.getOrderStatus().equals(OrderStatusEnum.UNDELIVERED.name())){
@@ -259,7 +259,7 @@ public class GroupBuyServiceImpl extends AbstractPromotionsServiceImpl<GroupBuyM
     private void updatePintuanPromotionGoods(GroupBuyVO pintuan) {
 
         if (pintuan.getPromotionGoodsList() != null && !pintuan.getPromotionGoodsList().isEmpty()) {
-            List<PromotionGoods> promotionGoods = PromotionTools.promotionGoodsInit(pintuan.getPromotionGoodsList(), pintuan, PromotionTypeEnum.PINTUAN);
+            List<PromotionGoods> promotionGoods = PromotionTools.promotionGoodsInit(pintuan.getPromotionGoodsList(), pintuan, PromotionTypeEnum.GROUP_BUY);
             for (PromotionGoods promotionGood : promotionGoods) {
                 if (goodsSkuService.getCanPromotionGoodsSkuByIdFromCache(promotionGood.getSkuId()) == null) {
                     log.error("商品[" + promotionGood.getGoodsName() + "]不存在或处于不可售卖状态！");
@@ -268,7 +268,7 @@ public class GroupBuyServiceImpl extends AbstractPromotionsServiceImpl<GroupBuyM
                 //查询是否在同一时间段参与了拼团活动
                 Integer count = promotionGoodsService.findInnerOverlapPromotionGoods(PromotionTypeEnum.SECKILL.name(), promotionGood.getSkuId(), pintuan.getStartTime(), pintuan.getEndTime(), pintuan.getId());
                 //查询是否在同一时间段参与了限时抢购活动
-                count += promotionGoodsService.findInnerOverlapPromotionGoods(PromotionTypeEnum.PINTUAN.name(), promotionGood.getSkuId(), pintuan.getStartTime(), pintuan.getEndTime(), pintuan.getId());
+                count += promotionGoodsService.findInnerOverlapPromotionGoods(PromotionTypeEnum.GROUP_BUY.name(), promotionGood.getSkuId(), pintuan.getStartTime(), pintuan.getEndTime(), pintuan.getId());
                 if (count > 0) {
                     log.error("商品[" + promotionGood.getGoodsName() + "]已经在重叠的时间段参加了秒杀活动或拼团活动，不能参加拼团活动");
                     throw new ServiceException("商品[" + promotionGood.getGoodsName() + "]已经在重叠的时间段参加了秒杀活动或拼团活动，不能参加拼团活动");
@@ -276,7 +276,7 @@ public class GroupBuyServiceImpl extends AbstractPromotionsServiceImpl<GroupBuyM
             }
             PromotionGoodsSearchParams searchParams = new PromotionGoodsSearchParams();
             searchParams.setPromotionId(pintuan.getId());
-            searchParams.setPromotionType(PromotionTypeEnum.PINTUAN.name());
+            searchParams.setPromotionType(PromotionTypeEnum.GROUP_BUY.name());
             promotionGoodsService.deletePromotionGoods(searchParams);
             promotionGoodsService.saveOrUpdateBatch(promotionGoods);
         }

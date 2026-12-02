@@ -9,7 +9,7 @@ export function modelNavigateTo(item) {
       case 'POINTS_GOODS':
         uni.navigateTo({ url: '/pages/promotion/point/detail?id=' + val.promotionId });
         break;
-      case 'KANJIA':
+      case 'BARGAIN':
         uni.navigateTo({ url: '/pages/promotion/bargain/detail?id=' + val.promotionId });
         break;
       case 'COUPON':

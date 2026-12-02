@@ -102,7 +102,7 @@ class OrderServiceImplGroupBuyECouponTest {
         order.setSn(sn);
         order.setParentOrderSn(parentOrderSn);
         order.setOrderType(OrderTypeEnum.E_COUPON.name());
-        order.setOrderPromotionType(OrderPromotionTypeEnum.PINTUAN.name());
+        order.setOrderPromotionType(OrderPromotionTypeEnum.GROUP_BUY.name());
         return order;
     }
 }

@@ -53,7 +53,7 @@ watch(
     if (res && res.length != 0) {
       Object.keys(res).forEach((item) => {
         const key = item.split('-')
-        if (key && key[0] == 'PINTUAN') {
+        if (key && key[0] == 'GROUP_BUY') {
           getAssembleInfo(item)
         }
       })

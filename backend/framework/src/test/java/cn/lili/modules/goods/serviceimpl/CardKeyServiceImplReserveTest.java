@@ -178,7 +178,7 @@ class CardKeyServiceImplReserveTest {
         Order order = new Order();
         order.setSn(sn);
         order.setOrderType(OrderTypeEnum.E_COUPON.name());
-        order.setOrderPromotionType(OrderPromotionTypeEnum.PINTUAN.name());
+        order.setOrderPromotionType(OrderPromotionTypeEnum.GROUP_BUY.name());
         order.setOrderStatus(OrderStatusEnum.PAID.name());
         order.setPayStatus(PayStatusEnum.PAID.name());
         order.setMemberId("member-1");

@@ -281,7 +281,7 @@ public class TradeServiceImpl extends ServiceImpl<TradeMapper, Trade> implements
      * @param tradeDTO 购物车视图
      */
     private void kanjiaPretreatment(TradeDTO tradeDTO) {
-        if (tradeDTO.getCartTypeEnum().equals(CartTypeEnum.KANJIA)) {
+        if (tradeDTO.getCartTypeEnum().equals(CartTypeEnum.BARGAIN)) {
             String kanjiaId = tradeDTO.getSkuList().get(0).getKanjiaId();
             kanjiaActivityService.endKanjiaActivity(kanjiaId);
         }

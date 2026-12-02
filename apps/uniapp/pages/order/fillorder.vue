@@ -607,7 +607,7 @@ onShow(async () => {
     if (!isECouponCheckout.value && !isAppointmentCheckout.value) {
       await getDistribution()
     }
-    if (routerVal.value.way == 'PINTUAN') {
+    if (routerVal.value.way == 'GROUP_BUY') {
       isAssemble.value = true
       routerVal.value.parentOrder = JSON.parse(
         decodeURIComponent(routerVal.value.parentOrder)

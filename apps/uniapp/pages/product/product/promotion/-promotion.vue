@@ -19,7 +19,7 @@
                 <div class="promotion_col" v-if="item.split('-')[0] == promotionItem.value && item.split('-')[0] == 'SINGLE_REDUCTION'">
                   <view class="flex"><view class="deg_tag">单品立减</view><view class="text proText">每件立减{{ formatNumber(res[item].fullMinus) }}元</view></view>
                 </div>
-				<div class="promotion_col" v-if="item.split('-')[0] == promotionItem.value && item.split('-')[0] == 'PINTUAN'">
+				<div class="promotion_col" v-if="item.split('-')[0] == promotionItem.value && item.split('-')[0] == 'GROUP_BUY'">
 					<!-- 拼团 -->
 					<div class="flex">
 						<view class="deg_tag">{{ promotionItem.title }}</view>
@@ -33,7 +33,7 @@
 						<div class="text proText">{{ res[item].promotionName }}</div>
 					</div>
 				</div>
-				<div class="promotion_col" v-if="item.split('-')[0] == promotionItem.value && item.split('-')[0] == 'KANJIA'">
+				<div class="promotion_col" v-if="item.split('-')[0] == promotionItem.value && item.split('-')[0] == 'BARGAIN'">
 					<!-- 砍价活动 -->
 					<div class="flex">
 						<view class="deg_tag">{{ promotionItem.title }}</view>

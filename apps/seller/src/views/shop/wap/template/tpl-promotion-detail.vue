@@ -497,10 +497,10 @@ const props = defineProps(["res"]);
 // 面板保存过样式字段才启用新样式，老数据保持原样
 const styled = computed(() => props.res && props.res.paddingTop !== undefined);
 const firstItem = computed(() => (props.res.list && props.res.list[0]) || {});
-const isGroupBuy = computed(() => firstItem.value.type === "PINTUAN");
+const isGroupBuy = computed(() => firstItem.value.type === "GROUP_BUY");
 const isLive = computed(() => firstItem.value.type === "LIVE");
 const isSeckill = computed(() => firstItem.value.type === "SECKILL");
-const isBargain = computed(() => firstItem.value.type === "KANJIA");
+const isBargain = computed(() => firstItem.value.type === "BARGAIN");
 const seckillData = computed(() => {
   const raw = (firstItem.value && firstItem.value.data) || [];
   const data = raw.length ? raw : (isBargain.value ? BARGAIN_DEMO : SECKILL_DEMO);

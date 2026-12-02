@@ -221,7 +221,7 @@ class StockUpdateExecuteRoutingTest {
         OrderItem orderItem = new OrderItem();
         orderItem.setSkuId("sku-1");
         orderItem.setNum(1);
-        orderItem.setPromotionType("PINTUAN");
+        orderItem.setPromotionType("GROUP_BUY");
         orderItem.setPromotionId("act-1");
 
         OrderDetailVO detail = new OrderDetailVO();

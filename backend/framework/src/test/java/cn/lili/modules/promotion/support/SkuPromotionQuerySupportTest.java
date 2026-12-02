@@ -65,12 +65,12 @@ class SkuPromotionQuerySupportTest {
     @Test
     void priceQueryRetainsSkuTypeAndStartedWindow() {
         when(bindings.selectPromotionsGoodsPrice(any())).thenReturn(8.5D);
-        assertThat(support.getValidPromotionsGoodsPrice("sku", List.of("SECKILL", "PINTUAN"))).isEqualTo(8.5D);
+        assertThat(support.getValidPromotionsGoodsPrice("sku", List.of("SECKILL", "GROUP_BUY"))).isEqualTo(8.5D);
         ArgumentCaptor<Wrapper<PromotionGoods>> captured = ArgumentCaptor.forClass(Wrapper.class);
         verify(bindings).selectPromotionsGoodsPrice(captured.capture());
         var query = (QueryWrapper<PromotionGoods>) captured.getValue();
         assertThat(query.getCustomSqlSegment()).contains("sku_id", "promotion_type", "start_time", "end_time");
-        assertThat(query.getParamNameValuePairs()).containsValue("sku").containsValue("SECKILL").containsValue("PINTUAN");
+        assertThat(query.getParamNameValuePairs()).containsValue("sku").containsValue("SECKILL").containsValue("GROUP_BUY");
     }
 
     /** 验证退役促销类型被忽略，仍支持的优惠券沿用类型加活动ID的映射键和实体内容。 */

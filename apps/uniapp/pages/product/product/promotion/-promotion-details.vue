@@ -25,7 +25,7 @@
         <view class="deg_tag">单品立减</view>
         <text class="pro-text">每件立减{{ formatNumber(res[prom].fullMinus) }}元，可与满足条件的满额/多件优惠及优惠券叠加</text>
       </view>
-      <view v-if="getPromType(prom) == 'PINTUAN'">
+      <view v-if="getPromType(prom) == 'GROUP_BUY'">
         <view class="res_prom_item" v-if="res[prom].requiredNum">
           <view class="deg_tag">拼团</view>
           <text class="pro-text">
@@ -52,7 +52,7 @@
         </view>
       </view>
 
-      <view v-if="getPromType(prom) == 'KANJIA'">
+      <view v-if="getPromType(prom) == 'BARGAIN'">
         <view class="res_prom_item">
           <view class="deg_tag">砍价活动</view>
           <text class="pro-text">
@@ -76,7 +76,7 @@ const props = defineProps<{
 const promotionKeys = computed(() => {
   if (!props.res || typeof props.res !== 'object') return []
   return Object.keys(props.res).filter((key) =>
-    ['SINGLE_REDUCTION', 'FULL_DISCOUNT', 'PINTUAN', 'SECKILL', 'POINTS_GOODS', 'KANJIA'].includes(getPromType(key))
+    ['SINGLE_REDUCTION', 'FULL_DISCOUNT', 'GROUP_BUY', 'SECKILL', 'POINTS_GOODS', 'BARGAIN'].includes(getPromType(key))
   )
 })
 
@@ -143,7 +143,7 @@ function handClickToJoinPromotion(val: string) {
   const type = getPromType(val)
   const promotionMap: Record<string, string> = {
     POINTS_GOODS: `/pages/promotion/point/detail?id=${props.res[val].id}`,
-    KANJIA: `/pages/promotion/bargain/detail?id=${props.res[val].id}`,
+    BARGAIN: `/pages/promotion/bargain/detail?id=${props.res[val].id}`,
   }
   const url = promotionMap[type]
   if (url) {

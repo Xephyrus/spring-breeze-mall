@@ -68,7 +68,7 @@ public class TradeBuilder {
         }
         if (isSingle(checkedWay)) {
             renderCartBySteps(tradeDTO, RenderStepStatement.checkedSingleRender);
-        } else if (checkedWay.equals(CartTypeEnum.PINTUAN)) {
+        } else if (checkedWay.equals(CartTypeEnum.GROUP_BUY)) {
             renderCartBySteps(tradeDTO, RenderStepStatement.pintuanTradeRender);
         } else {
             renderCartBySteps(tradeDTO, RenderStepStatement.checkedRender);
@@ -93,7 +93,7 @@ public class TradeBuilder {
         }
         if (isSingle(tradeDTO.getCartTypeEnum())) {
             renderCartBySteps(tradeDTO, RenderStepStatement.singleTradeRender);
-        } else if (tradeDTO.getCartTypeEnum().equals(CartTypeEnum.PINTUAN)) {
+        } else if (tradeDTO.getCartTypeEnum().equals(CartTypeEnum.GROUP_BUY)) {
             renderCartBySteps(tradeDTO, RenderStepStatement.pintuanTradeRender);
         } else {
             renderCartBySteps(tradeDTO, RenderStepStatement.tradeRender);
@@ -112,7 +112,7 @@ public class TradeBuilder {
     private boolean isSingle(CartTypeEnum checkedWay) {
         //拼团   积分   砍价商品
 
-        return (checkedWay.equals(CartTypeEnum.POINTS) || checkedWay.equals(CartTypeEnum.KANJIA));
+        return (checkedWay.equals(CartTypeEnum.POINTS) || checkedWay.equals(CartTypeEnum.BARGAIN));
     }
 
     /**

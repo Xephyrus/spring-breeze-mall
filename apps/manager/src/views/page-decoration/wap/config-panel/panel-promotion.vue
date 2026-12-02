@@ -315,7 +315,7 @@ const firstItem = computed(() => {
       return (local.list && local.list?.[0]) || {};
     });
 const isGroupBuy = computed(() => {
-      return props.res.promotionsType === "PINTUAN" || firstItem.value.type === "PINTUAN";
+      return props.res.promotionsType === "GROUP_BUY" || firstItem.value.type === "GROUP_BUY";
     });
 const isLive = computed(() => {
       return props.res.promotionsType === "LIVE" || firstItem.value.type === "LIVE";
@@ -327,7 +327,7 @@ const isSeckill = computed(() => {
     });
 const isBargain = computed(() => {
       return (
-        props.res.promotionsType === "KANJIA" || firstItem.value.type === "KANJIA"
+        props.res.promotionsType === "BARGAIN" || firstItem.value.type === "BARGAIN"
       );
     });
 const layoutOptions = computed(() => {
@@ -389,7 +389,7 @@ function selectedLink(val: { ___type?: string; url?: string; title?: string; [ke
  * 促销类型不同，默认值也不同（秒杀/砍价用 SECKILL_DEFAULTS，其余用 DEFAULTS）
  */
 const panelDefaults =
-  ["SECKILL", "KANJIA"].includes(props.res.promotionsType ?? "")
+  ["SECKILL", "BARGAIN"].includes(props.res.promotionsType ?? "")
     ? SECKILL_DEFAULTS
     : DEFAULTS;
 

@@ -24,7 +24,7 @@ public enum OrderPromotionTypeEnum {
     /**
      * 拼团订单
      */
-    PINTUAN,
+    GROUP_BUY,
     /**
      * 积分订单
      */
@@ -32,7 +32,7 @@ public enum OrderPromotionTypeEnum {
     /**
      * 砍价订单
      */
-    KANJIA;
+    BARGAIN;
 
     /**
      * 判断促销类型是否有效
@@ -48,14 +48,14 @@ public enum OrderPromotionTypeEnum {
 
     /**
      * 判断订单类型是否可售后
-     * GIFT\POINTS\KANJIA 三种促销类型的订单不可进行售后
+     * GIFT\POINTS\BARGAIN 三种促销类型的订单不可进行售后
      * @return true 可售后 false 不可售后
      */
     public static boolean isCanAfterSale(String orderPromotionType) {
         if (!isValid(orderPromotionType)) {
             return true;
         }
-        EnumSet<OrderPromotionTypeEnum> noAfterSale = EnumSet.of(OrderPromotionTypeEnum.GIFT, OrderPromotionTypeEnum.POINTS, OrderPromotionTypeEnum.KANJIA);
+        EnumSet<OrderPromotionTypeEnum> noAfterSale = EnumSet.of(OrderPromotionTypeEnum.GIFT, OrderPromotionTypeEnum.POINTS, OrderPromotionTypeEnum.BARGAIN);
         return !noAfterSale.contains(OrderPromotionTypeEnum.valueOf(orderPromotionType));
     }
 }

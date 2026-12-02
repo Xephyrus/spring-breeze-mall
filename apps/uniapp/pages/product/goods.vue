@@ -395,7 +395,7 @@ watch(isGroup, (val) => {
   if (val) {
     const timer = setInterval(() => {
       if (popupGoodsRef.value) {
-        (popupGoodsRef.value as any).buyType = "PINTUAN"
+        (popupGoodsRef.value as any).buyType = "GROUP_BUY"
       }
       clearInterval(timer)
     }, 100)
@@ -510,7 +510,7 @@ async function init(id: any, goodsId: any, distributionId = "", shareId = "") {
 
   PromotionList.value &&
     Object.keys(PromotionList.value).forEach((item: string) => {
-      if (item.indexOf("PINTUAN") == 0) {
+      if (item.indexOf("GROUP_BUY") == 0) {
         isGroup.value = true
       }
       if (item.indexOf("SECKILL") == 0) {
@@ -554,7 +554,7 @@ function closePopupBuy(val: any) {
 }
 
 function toAssembleBuyNow(order: any) {
-  shutMask(4, "PINTUAN", order)
+  shutMask(4, "GROUP_BUY", order)
 }
 
 function reluchToCart() {
@@ -692,12 +692,12 @@ function shutMask(flag: any, buyFlag?: any, type?: any) {
         break
       case 4:
         buyMask.value = true
-        if (buyFlag == "PINTUAN") {
+        if (buyFlag == "GROUP_BUY") {
           if (type.orderSn && popupGoodsRef.value) {
             (popupGoodsRef.value as any).parentOrder = type
           }
           if (popupGoodsRef.value) {
-            (popupGoodsRef.value as any).buyType = "PINTUAN"
+            (popupGoodsRef.value as any).buyType = "GROUP_BUY"
           }
         }
         if (buyFlag == "buy") {

@@ -219,7 +219,7 @@ public class OrderQuerySupport {
      */
     public List<Order> queryListByPromotion(String pintuanId, OrderMapper orderMapper) {
         LambdaQueryWrapper<Order> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(Order::getOrderPromotionType, PromotionTypeEnum.PINTUAN.name());
+        queryWrapper.eq(Order::getOrderPromotionType, PromotionTypeEnum.GROUP_BUY.name());
         queryWrapper.eq(Order::getPromotionId, pintuanId);
         queryWrapper.nested(i -> i.eq(Order::getPayStatus, PayStatusEnum.PAID.name())
                 .or(j -> j.eq(Order::getOrderStatus, OrderStatusEnum.PAID.name())));

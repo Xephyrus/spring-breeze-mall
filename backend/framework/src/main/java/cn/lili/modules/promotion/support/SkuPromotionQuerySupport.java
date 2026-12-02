@@ -132,7 +132,7 @@ public class SkuPromotionQuerySupport {
                     Coupon coupon = couponMapper.selectById(promotionGoods.getPromotionId());
                     promotionMap.put(esPromotionKey, coupon);
                     break;
-                case PINTUAN:
+                case GROUP_BUY:
                     GroupBuy pintuan = pintuanMapper.selectById(promotionGoods.getPromotionId());
                     promotionMap.put(esPromotionKey, pintuan);
                     break;

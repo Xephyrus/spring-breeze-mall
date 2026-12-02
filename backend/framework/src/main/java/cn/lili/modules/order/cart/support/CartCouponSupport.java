@@ -154,7 +154,7 @@ public class CartCouponSupport {
             GoodsSku goodsSku = goodsSkuService.getGoodsSkuByIdFromCache(cartSkuVO.getGoodsSku().getId());
             if (cartSkuVO.getPromotionMap() != null && !cartSkuVO.getPromotionMap().isEmpty()
                     && cartSkuVO.getPromotionMap().keySet().stream().anyMatch(
-                    i -> i.contains(PromotionTypeEnum.PINTUAN.name()) || i.contains(PromotionTypeEnum.SECKILL.name()))) {
+                    i -> i.contains(PromotionTypeEnum.GROUP_BUY.name()) || i.contains(PromotionTypeEnum.SECKILL.name()))) {
                 double amount = CurrencyUtil.mul(cartSkuVO.getPurchasePrice(), cartSkuVO.getNum());
                 cartPrice = CurrencyUtil.add(cartPrice, amount);
                 skuPrice.put(cartSkuVO.getGoodsSku().getId(), amount);

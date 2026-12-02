@@ -212,7 +212,7 @@ public class StoreFlow extends BaseIdEntity {
         //兼容为空，以及普通订单操作
         if (CharSequenceUtil.isNotEmpty(promotionType)) {
             //如果为砍价活动，填写砍价结算价
-            if (promotionType.equals(OrderPromotionTypeEnum.KANJIA.name())) {
+            if (promotionType.equals(OrderPromotionTypeEnum.BARGAIN.name())) {
                 this.setKanjiaSettlementPrice(item.getPriceDetailDTO().getSettlementPrice());
             }
             //如果为积分活动，填写积分结算价

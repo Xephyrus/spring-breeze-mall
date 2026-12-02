@@ -155,13 +155,13 @@ const goodsPicker = ref<GoodsPickerInstance | null>(null),
   previewError = ref(false);
 // 仅在管理端演示&quot;排除已购商品&quot;时使用，不随配置保存
 const simulateMemberId=ref('');
-const targets=[{value:'COUPON_CENTER',label:'领券中心'},{value:'GOODS',label:'商品详情'},{value:'SPECIAL',label:'移动端专题'},{value:'COUPON_PACKAGE',label:'优惠券礼包'},{value:'SECKILL',label:'秒杀频道'},{value:'PINTUAN',label:'拼团频道'},{value:'CATEGORY',label:'商品分类'},{value:'STORE',label:'店铺'},{value:'ARTICLE',label:'文章'}];
+const targets=[{value:'COUPON_CENTER',label:'领券中心'},{value:'GOODS',label:'商品详情'},{value:'SPECIAL',label:'移动端专题'},{value:'COUPON_PACKAGE',label:'优惠券礼包'},{value:'SECKILL',label:'秒杀频道'},{value:'GROUP_BUY',label:'拼团频道'},{value:'CATEGORY',label:'商品分类'},{value:'STORE',label:'店铺'},{value:'ARTICLE',label:'文章'}];
 /** el-tree-select 需要 label / children（value 由运行时读取 id），写成变量避开对象字面量的多余属性检查 */
 const categoryTreeProps = { label: 'name', value: 'id', children: 'children' };
 const channelTypes: Record<string, string> = {
   COUPON_CENTER: 'coupon',
   SECKILL: 'seckill',
-  PINTUAN: 'group',
+  GROUP_BUY: 'group',
 };
 const targetName=computed(()=>targetSelection.value?.goodsName || targetSelection.value?.storeName || targetSelection.value?.promotionName || targetSelection.value?.name || targetSelection.value?.title || '尚未选择');
 let request = 0, previewRequest = 0, previewTimer: ReturnType<typeof setTimeout> | undefined;

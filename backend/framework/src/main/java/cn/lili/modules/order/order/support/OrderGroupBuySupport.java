@@ -91,7 +91,7 @@ public class OrderGroupBuySupport {
     public List<Order> getPintuanOrder(String pintuanId, String parentOrderSn, OrderService orderService) {
         LambdaQueryWrapper<Order> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.eq(Order::getPromotionId, pintuanId)
-                .eq(Order::getOrderPromotionType, OrderPromotionTypeEnum.PINTUAN.name())
+                .eq(Order::getOrderPromotionType, OrderPromotionTypeEnum.GROUP_BUY.name())
                 .eq(Order::getPayStatus, PayStatusEnum.PAID.name());
         queryWrapper.and(i -> i.eq(Order::getSn, parentOrderSn)
                 .or(j -> j.eq(Order::getParentOrderSn, parentOrderSn)));

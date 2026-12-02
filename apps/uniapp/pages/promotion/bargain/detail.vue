@@ -304,7 +304,7 @@ function getGoodsDetail() {
     skuId: bargainDetail.value.id,
     id: routerVal.value.id,
     num: 1,
-    cartType: 'KANJIA',
+    cartType: 'BARGAIN',
   })
 }
 

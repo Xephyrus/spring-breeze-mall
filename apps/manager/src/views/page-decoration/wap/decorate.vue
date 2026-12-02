@@ -457,7 +457,7 @@
                   <span v-if="item.url.___promotion == 'FULL_GIFT'">
                     满赠
                   </span>
-                  <span v-if="item.url.___promotion == 'PINTUAN'"> 拼团 </span>
+                  <span v-if="item.url.___promotion == 'GROUP_BUY'"> 拼团 </span>
                   {{ item.url.title || item.url.goodsName }}</span>
                 <!-- 当选择完活动之后的其他回调 -->
                 <span v-if="item.url.___type == 'pages'">

@@ -23,7 +23,7 @@ public enum CartTypeEnum {
     /**
      * 拼团
      */
-    PINTUAN,
+    GROUP_BUY,
     /**
      * 积分
      */
@@ -31,7 +31,7 @@ public enum CartTypeEnum {
     /**
      * 砍价商品
      */
-    KANJIA;
+    BARGAIN;
 
     public String getPrefix() {
         return "{" + this.name() + "}_";

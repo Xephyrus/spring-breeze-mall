@@ -358,7 +358,7 @@ public class CardKeyTradeSupport {
     public static boolean isPintuanECouponOrder(Order order) {
         return order != null
                 && OrderTypeEnum.E_COUPON.name().equals(order.getOrderType())
-                && OrderPromotionTypeEnum.PINTUAN.name().equals(order.getOrderPromotionType());
+                && OrderPromotionTypeEnum.GROUP_BUY.name().equals(order.getOrderPromotionType());
     }
 
     /**
@@ -374,7 +374,7 @@ public class CardKeyTradeSupport {
         String promotionType = order.getOrderPromotionType();
         return OrderPromotionTypeEnum.NORMAL.name().equals(promotionType)
                 || OrderPromotionTypeEnum.POINTS.name().equals(promotionType)
-                || OrderPromotionTypeEnum.KANJIA.name().equals(promotionType);
+                || OrderPromotionTypeEnum.BARGAIN.name().equals(promotionType);
     }
 
     /**

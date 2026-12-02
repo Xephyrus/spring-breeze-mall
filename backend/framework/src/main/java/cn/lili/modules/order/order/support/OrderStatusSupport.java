@@ -141,7 +141,7 @@ public class OrderStatusSupport {
      */
     public Order cancel(String orderSn, String reason, OrderService orderService) {
         Order order = OperationalJudgment.judgment(orderService.getBySn(orderSn));
-        if (OrderPromotionTypeEnum.PINTUAN.name().equals(order.getOrderPromotionType())
+        if (OrderPromotionTypeEnum.GROUP_BUY.name().equals(order.getOrderPromotionType())
                 && !CharSequenceUtil.equalsAny(order.getOrderStatus(), OrderStatusEnum.TAKE.name(),
                 OrderStatusEnum.UNDELIVERED.name(), OrderStatusEnum.STAY_PICKED_UP.name())) {
             throw new ServiceException(ResultCode.ORDER_CAN_NOT_CANCEL);

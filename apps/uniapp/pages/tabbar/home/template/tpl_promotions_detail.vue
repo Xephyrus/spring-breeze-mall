@@ -20,7 +20,7 @@
           <text class="pt-success">{{ firstItem.groupSuccess }}</text>
         </template>
         <view class="pt-space"></view>
-        <view class="pt-more" @click="goToDetail('PINTUAN')">{{ "更多 >" }}</view>
+        <view class="pt-more" @click="goToDetail('GROUP_BUY')">{{ "更多 >" }}</view>
       </view>
       <view class="pt-body">
         <!-- 样式一：纵向商品行 -->
@@ -374,7 +374,7 @@
         <text class="sk-divider"></text>
         <text class="sk-head-sub" :style="titleStyle">{{ firstItem.title1 || "邀请好友来砍价" }}</text>
         <view class="sk-space"></view>
-        <text class="sk-go" @click="goToDetail('KANJIA')">{{ "GO >" }}</text>
+        <text class="sk-go" @click="goToDetail('BARGAIN')">{{ "GO >" }}</text>
       </view>
       <!-- 样式一：横向滑动 -->
       <scroll-view
@@ -530,10 +530,10 @@ const displayList = computed(() => {
 const styled = computed(() => props.res && props.res.paddingTop !== undefined);
 const options = computed(() => props.res || {});
 const firstItem = computed(() => (props.res?.list && props.res.list[0]) || {});
-const isGroupBuy = computed(() => firstItem.value.type === "PINTUAN");
+const isGroupBuy = computed(() => firstItem.value.type === "GROUP_BUY");
 const isLive = computed(() => firstItem.value.type === "LIVE");
 const isSeckill = computed(() => firstItem.value.type === "SECKILL");
-const isBargain = computed(() => firstItem.value.type === "KANJIA");
+const isBargain = computed(() => firstItem.value.type === "BARGAIN");
 function isRealGoods(item: any) {
   if (!item) return false;
   const img = item.thumbnail || item.goodsImage || "";
@@ -708,7 +708,7 @@ onMounted(() => {
     if (ele.type === "LIVE") return;
     // #endif
     switch (ele.type) {
-      case "PINTUAN":
+      case "GROUP_BUY":
         // 不依赖装修保存的静态数据，始终展示当前进行中的拼团商品
         ele.data = [];
         API_Promotions.getAssembleList({ ...params, pageSize: 6 })
@@ -756,7 +756,7 @@ onMounted(() => {
           .catch(() => {});
         break;
       // #endif
-      case "KANJIA":
+      case "BARGAIN":
         // 不依赖装修保存的静态数据，始终展示当前进行中的砍价商品
         ele.data = [];
         API_Promotions.getBargainList(params)
@@ -783,7 +783,7 @@ function goToDetail(type: string) {
         url: `/pages/promotion/seckill`,
       });
       break;
-    case "PINTUAN":
+    case "GROUP_BUY":
       uni.navigateTo({
         url: `/pages/promotion/joinGroup`,
       });
@@ -795,7 +795,7 @@ function goToDetail(type: string) {
       });
       break;
     // #endif
-    case "KANJIA":
+    case "BARGAIN":
       uni.navigateTo({
         url: `/pages/promotion/bargain/list`,
       });

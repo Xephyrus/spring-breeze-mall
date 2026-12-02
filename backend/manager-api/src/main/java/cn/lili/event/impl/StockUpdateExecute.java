@@ -308,14 +308,14 @@ public class StockUpdateExecute implements OrderStatusChangeEvent {
                                 String cacheKey = PromotionGoodsService.getPromotionGoodsStockCacheKey(promotionTypeEnum, promotionId, orderItem.getSkuId());
 
                                 switch (promotionTypeEnum) {
-                                    case KANJIA:
+                                    case BARGAIN:
                                         cache.put(cacheKey, kanjiaActivityGoodsService.getKanjiaGoodsBySkuId(orderItem.getSkuId()).getStock());
                                         return;
                                     case POINTS_GOODS:
                                         cache.put(cacheKey, pointsGoodsService.getPointsGoodsDetailBySkuId(orderItem.getSkuId()).getActiveStock());
                                         return;
                                     case SECKILL:
-                                    case PINTUAN:
+                                    case GROUP_BUY:
                                         cache.put(cacheKey, promotionGoodsService.getPromotionGoodsStock(promotionTypeEnum, promotionId, orderItem.getSkuId()));
                                         return;
                                     default:
@@ -391,7 +391,7 @@ public class StockUpdateExecute implements OrderStatusChangeEvent {
                             .findFirst()
                             .ifPresent(promotionTypeEnum -> {
                                 String promotionId = orderItem.getPromotionId().split(",")[currentIndex];
-                                if (promotionTypeEnum.equals(PromotionTypeEnum.KANJIA)) {
+                                if (promotionTypeEnum.equals(PromotionTypeEnum.BARGAIN)) {
                                     BargainActivity kanjiaActivity = kanjiaActivityService.getById(promotionId);
                                     BargainActivityGoodsDTO kanjiaActivityGoodsDTO =
                                             kanjiaActivityGoodsService.getKanjiaGoodsDetail(kanjiaActivity.getKanjiaActivityGoodsId());
@@ -511,7 +511,7 @@ public class StockUpdateExecute implements OrderStatusChangeEvent {
                                 String promotionId = orderItem.getPromotionId().split(",")[currentIndex];
 
                                 //修改砍价商品库存
-                                if (promotionTypeEnum.equals(PromotionTypeEnum.KANJIA)) {
+                                if (promotionTypeEnum.equals(PromotionTypeEnum.BARGAIN)) {
                                     BargainActivity kanjiaActivity = kanjiaActivityService.getById(promotionId);
                                     BargainActivityGoodsDTO kanjiaActivityGoodsDTO = kanjiaActivityGoodsService.getKanjiaGoodsDetail(kanjiaActivity.getKanjiaActivityGoodsId());
 
@@ -618,7 +618,7 @@ public class StockUpdateExecute implements OrderStatusChangeEvent {
                                 //修改砍价商品库存
                                 String promotionId = orderItem.getPromotionId().split(",")[currentIndex];
                                 //修改砍价商品库存
-                                if (promotionTypeEnum.equals(PromotionTypeEnum.KANJIA)) {
+                                if (promotionTypeEnum.equals(PromotionTypeEnum.BARGAIN)) {
                                     BargainActivity kanjiaActivity = kanjiaActivityService.getById(promotionId);
                                     BargainActivityGoodsDTO kanjiaActivityGoodsDTO = kanjiaActivityGoodsService.getKanjiaGoodsDetail(kanjiaActivity.getKanjiaActivityGoodsId());
 

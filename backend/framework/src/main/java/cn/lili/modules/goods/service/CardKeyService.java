@@ -113,7 +113,7 @@ public interface CardKeyService {
     void softDeletePoolOnSkuRemove(String skuId);
 
     /**
-     * 是否为可走卡池的购买型 E_COUPON 订单（NORMAL / POINTS / KANJIA，且无 parentOrderSn）。
+     * 是否为可走卡池的购买型 E_COUPON 订单（NORMAL / POINTS / BARGAIN，且无 parentOrderSn）。
      */
     boolean isPurchaseTypeOrder(Order order);
 

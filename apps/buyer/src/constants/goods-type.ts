@@ -2,7 +2,7 @@
  * 卡密商品（E_COUPON / 电子卡券）— 买家端公共常量与工具。
  *
  * 与 VIRTUAL_GOODS（核销型虚拟）区分：E_COUPON 常规促销走 BUY_NOW，
- * 特殊活动走 POINTS / KANJIA；禁止 CART / VIRTUAL。
+ * 特殊活动走 POINTS / BARGAIN；禁止 CART / VIRTUAL。
  *
  * 本文件由 `goodsType.js` 就地补类型，函数体逻辑保持原样。
  */
@@ -52,7 +52,7 @@ export const E_COUPON_MAX_BUY_NUM = 999;
 /** 常规立即购买（秒杀/满减/券等） */
 export const E_COUPON_CART_BUY_NOW = "BUY_NOW";
 export const E_COUPON_CART_POINTS = "POINTS";
-export const E_COUPON_CART_BARGAIN = "KANJIA";
+export const E_COUPON_CART_BARGAIN = "BARGAIN";
 
 export function isECoupon(goodsType?: string | null): boolean {
   return goodsType === E_COUPON_GOODS_TYPE;
@@ -96,7 +96,7 @@ export function resolveECouponCartType({
   if (action === E_COUPON_CART_BARGAIN) return E_COUPON_CART_BARGAIN;
   if (action === E_COUPON_CART_BUY_NOW) return E_COUPON_CART_BUY_NOW;
   const way = routeWay ? String(routeWay).toUpperCase() : "";
-  if (way === "KANJIA") return E_COUPON_CART_BARGAIN;
+  if (way === "BARGAIN") return E_COUPON_CART_BARGAIN;
   if (way === "POINT" || way === "POINTS") return E_COUPON_CART_POINTS;
   return E_COUPON_CART_BUY_NOW;
 }
@@ -108,7 +108,7 @@ export function createEmptyPromotionMap(): Record<string, any> {
     SINGLE_REDUCTION: null,
     FULL_DISCOUNT: null,
     COUPON: [],
-    KANJIA: null,
+    BARGAIN: null,
   };
 }
 

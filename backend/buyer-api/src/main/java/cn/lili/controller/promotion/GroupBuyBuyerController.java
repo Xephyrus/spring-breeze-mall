@@ -42,7 +42,7 @@ public class GroupBuyBuyerController {
     public ResultMessage<IPage<PromotionGoods>> getPintuanCategory(String goodsName, String categoryPath, PageVO pageVo) {
         PromotionGoodsSearchParams searchParams = new PromotionGoodsSearchParams();
         searchParams.setGoodsName(goodsName);
-        searchParams.setPromotionType(PromotionTypeEnum.PINTUAN.name());
+        searchParams.setPromotionType(PromotionTypeEnum.GROUP_BUY.name());
         searchParams.setPromotionStatus(PromotionsStatusEnum.START.name());
         searchParams.setCategoryPath(categoryPath);
         return ResultUtil.data(promotionGoodsService.pageFindAll(searchParams, pageVo));

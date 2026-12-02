@@ -79,8 +79,8 @@ public class CommissionRender implements CartRenderStep {
                     }
                 }
                 //如果砍价订单 计算金额，单独操作订单结算金额和商家结算字段
-                else if (tradeDTO.getCartTypeEnum().equals(CartTypeEnum.KANJIA) && tradeDTO.getSkuList().get(0).getPromotionMap() != null && !tradeDTO.getSkuList().get(0).getPromotionMap().isEmpty()) {
-                    Optional<Map.Entry<String, Object>> kanjiaPromotions = tradeDTO.getSkuList().get(0).getPromotionMap().entrySet().stream().filter(i -> i.getKey().contains(PromotionTypeEnum.KANJIA.name())).findFirst();
+                else if (tradeDTO.getCartTypeEnum().equals(CartTypeEnum.BARGAIN) && tradeDTO.getSkuList().get(0).getPromotionMap() != null && !tradeDTO.getSkuList().get(0).getPromotionMap().isEmpty()) {
+                    Optional<Map.Entry<String, Object>> kanjiaPromotions = tradeDTO.getSkuList().get(0).getPromotionMap().entrySet().stream().filter(i -> i.getKey().contains(PromotionTypeEnum.BARGAIN.name())).findFirst();
                     if (kanjiaPromotions.isPresent()) {
                         BargainActivityGoods kanjiaActivityGoods = JSON.parseObject(JSON.toJSONString(kanjiaPromotions.get().getValue()) , BargainActivityGoods.class);
 

@@ -169,10 +169,10 @@ const props = defineProps({
 
 const PROMOTION_OPTIONS = [
   { label: "普通订单", value: "NORMAL" },
-  { label: "拼团订单", value: "PINTUAN" },
+  { label: "拼团订单", value: "GROUP_BUY" },
   { label: "赠品订单", value: "GIFT" },
   { label: "积分订单", value: "POINTS" },
-  { label: "砍价订单", value: "KANJIA" },
+  { label: "砍价订单", value: "BARGAIN" },
 ];
 
 const ORDER_TYPE_OPTIONS = [
@@ -301,10 +301,10 @@ function orderPromotionText(v: string | undefined) {
 function orderPromotionTagType(v: string | undefined): "primary" | "success" | "warning" | "info" | "danger" {
   const map: Record<string, "primary" | "success" | "warning" | "info" | "danger"> = {
     NORMAL: "primary",
-    PINTUAN: "danger",
+    GROUP_BUY: "danger",
     GIFT: "success",
     POINTS: "info",
-    KANJIA: "warning",
+    BARGAIN: "warning",
   };
   return map[String(v ?? "")] ?? "info";
 }

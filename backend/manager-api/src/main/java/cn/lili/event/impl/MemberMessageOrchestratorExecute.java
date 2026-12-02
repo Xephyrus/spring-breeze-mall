@@ -76,7 +76,7 @@ public class MemberMessageOrchestratorExecute implements TradeEvent, OrderStatus
                     nodeEnum = NoticeMessageNodeEnum.ORDER_COMPLETE;
                     break;
                 case UNDELIVERED:
-                    if (OrderPromotionTypeEnum.PINTUAN.name().equals(order.getOrderPromotionType())) {
+                    if (OrderPromotionTypeEnum.GROUP_BUY.name().equals(order.getOrderPromotionType())) {
                         nodeEnum = NoticeMessageNodeEnum.PINTUAN_SUCCESS;
                     }
                     break;

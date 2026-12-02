@@ -398,7 +398,7 @@ public class GoodsSearchServiceImpl implements GoodsSearchService {
             return;
         }
         Double promotionPrice = skuPromotionQueries.getValidPromotionsGoodsPrice(index.getId(),
-                Arrays.asList(PromotionTypeEnum.SECKILL.name(), PromotionTypeEnum.PINTUAN.name()));
+                Arrays.asList(PromotionTypeEnum.SECKILL.name(), PromotionTypeEnum.GROUP_BUY.name()));
         if (promotionPrice != null) {
             index.setPromotionPrice(promotionPrice);
         }

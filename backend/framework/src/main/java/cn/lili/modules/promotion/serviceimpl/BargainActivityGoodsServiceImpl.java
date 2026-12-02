@@ -88,11 +88,11 @@ public class BargainActivityGoodsServiceImpl extends AbstractPromotionsServiceIm
                 BeanUtils.copyProperties(kanjiaActivityGoods, promotionGoods);
                 promotionGoods.setQuantity(kanjiaActivityGoods.getStock());
                 promotionGoods.setPromotionId(kanjiaActivityGoods.getId());
-                promotionGoods.setPromotionType(PromotionTypeEnum.KANJIA.name());
-                promotionGoods.setTitle(PromotionTypeEnum.KANJIA.name() + "-" + kanjiaActivityGoods.getGoodsName());
+                promotionGoods.setPromotionType(PromotionTypeEnum.BARGAIN.name());
+                promotionGoods.setTitle(PromotionTypeEnum.BARGAIN.name() + "-" + kanjiaActivityGoods.getGoodsName());
                 promotionGoods.setScopeType(PromotionsScopeTypeEnum.PORTION_GOODS.name());
                 promotionGoods.setScopeId(kanjiaActivityGoods.getSkuId());
-                promotionGoods.setPromotionType(PromotionTypeEnum.KANJIA.name());
+                promotionGoods.setPromotionType(PromotionTypeEnum.BARGAIN.name());
                 promotionGoodsList.add(promotionGoods);
             }
             boolean saveBatch = this.promotionGoodsService.saveBatch(promotionGoodsList);
@@ -293,6 +293,6 @@ public class BargainActivityGoodsServiceImpl extends AbstractPromotionsServiceIm
      */
     @Override
     public PromotionTypeEnum getPromotionType() {
-        return PromotionTypeEnum.KANJIA;
+        return PromotionTypeEnum.BARGAIN;
     }
 }

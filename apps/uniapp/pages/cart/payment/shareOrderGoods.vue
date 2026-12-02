@@ -129,7 +129,7 @@ watch(isGroup, (val) => {
   if (val) {
     const timer = setInterval(() => {
       if (popupGoodsRef.value) {
-        popupGoodsRef.value.buyType = 'PINTUAN'
+        popupGoodsRef.value.buyType = 'GROUP_BUY'
       }
       clearInterval(timer)
     }, 100)
@@ -167,7 +167,7 @@ function toBuy() {
   }
   popupGoodsRef.value.isMask = true
   popupGoodsRef.value.isClose = true
-  popupGoodsRef.value.buyType = 'PINTUAN'
+  popupGoodsRef.value.buyType = 'GROUP_BUY'
 }
 
 function share() {
@@ -235,7 +235,7 @@ function getGoodsDetail(val: { id: string; goodsId: string }) {
     PromotionList.value = response.data.result.promotionMap
     if (PromotionList.value) {
       Object.keys(PromotionList.value).forEach((item) => {
-        if (item.indexOf('PINTUAN') == 0) {
+        if (item.indexOf('GROUP_BUY') == 0) {
           isGroup.value = true
         }
       })

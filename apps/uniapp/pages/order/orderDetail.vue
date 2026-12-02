@@ -181,7 +181,7 @@
             v-if="showCancelBtn"
             @click="onCancel(order.sn)">取消订单</view>
           <view class="customer-service" v-if="allowOperation.showLogistics" @click="handleClickDeliver()">查看物流</view>
-          <view class="customer-service" v-if="order.orderStatus != 'UNPAID' && order.orderPromotionType == 'PINTUAN'"
+          <view class="customer-service" v-if="order.orderStatus != 'UNPAID' && order.orderPromotionType == 'GROUP_BUY'"
             @click="ByUserMessage(order)">查看拼团信息</view>
             <view class="customer-service"
             @click="contact(order.storeId)">联系客服</view>

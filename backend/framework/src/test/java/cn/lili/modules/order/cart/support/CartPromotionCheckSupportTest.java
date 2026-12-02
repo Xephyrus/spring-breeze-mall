@@ -143,13 +143,13 @@ class CartPromotionCheckSupportTest {
         sku.setId("PT-1");
         sku.setGoodsType(GoodsTypeEnum.PHYSICAL_GOODS.name());
         Map<String, Object> promotionMap = Map.of(
-                PromotionTypeEnum.PINTUAN.name() + "-1",
+                PromotionTypeEnum.GROUP_BUY.name() + "-1",
                 Map.of("id", "PT-ACT-1", "limitNum", 2)
         );
         CartSkuVO cartSkuVO = new CartSkuVO(sku, promotionMap);
 
         when(goodsSkuService.getStock("PT-1")).thenReturn(10);
-        assertThatThrownBy(() -> checkSupport.checkCart(CartTypeEnum.PINTUAN, cartSkuVO, "PT-1", 3))
+        assertThatThrownBy(() -> checkSupport.checkCart(CartTypeEnum.GROUP_BUY, cartSkuVO, "PT-1", 3))
                 .isInstanceOf(ServiceException.class)
                 .extracting(e -> ((ServiceException) e).getResultCode())
                 .isEqualTo(ResultCode.CART_PINTUAN_LIMIT_ERROR);

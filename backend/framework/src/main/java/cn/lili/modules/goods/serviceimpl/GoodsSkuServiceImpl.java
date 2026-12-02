@@ -261,7 +261,7 @@ public class GoodsSkuServiceImpl extends ServiceImpl<GoodsSkuMapper, GoodsSku> i
             }).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
 
             Optional<Map.Entry<String, Object>> containsPromotion =
-                    promotionMap.entrySet().stream().filter(i -> i.getKey().contains(PromotionTypeEnum.SECKILL.name()) || i.getKey().contains(PromotionTypeEnum.PINTUAN.name())).findFirst();
+                    promotionMap.entrySet().stream().filter(i -> i.getKey().contains(PromotionTypeEnum.SECKILL.name()) || i.getKey().contains(PromotionTypeEnum.GROUP_BUY.name())).findFirst();
             if (containsPromotion.isPresent()) {
                 JSONObject jsonObject = JSON.parseObject(String.valueOf(containsPromotion.get().getValue()));
                 PromotionGoodsSearchParams searchParams = new PromotionGoodsSearchParams();

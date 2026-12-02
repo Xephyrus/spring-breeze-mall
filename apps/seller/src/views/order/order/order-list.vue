@@ -29,7 +29,7 @@
         <el-form-item label="订单类型" prop="orderType">
           <el-select v-model="searchForm.orderPromotionType" placeholder="请选择" clearable>
             <el-option label="普通订单" value="NORMAL" />
-            <el-option label="拼团订单" value="PINTUAN" />
+            <el-option label="拼团订单" value="GROUP_BUY" />
             <el-option label="赠品订单" value="GIFT" />
             <el-option label="积分订单" value="POINTS" />
           </el-select>
@@ -354,10 +354,10 @@ function clientTypeText(v?: string | null): string {
 function orderPromotionText(v?: string | null): string {
   const map: Record<string, string> = {
     NORMAL: "普通订单",
-    PINTUAN: "拼团订单",
+    GROUP_BUY: "拼团订单",
     GIFT: "赠品订单",
     POINTS: "积分订单",
-    KANJIA: "砍价订单",
+    BARGAIN: "砍价订单",
   };
   if (!v) return "-";
   return map[v] || v;

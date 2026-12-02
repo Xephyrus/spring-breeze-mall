@@ -76,7 +76,7 @@ class OrderServiceImplAfterOrderConfirmRoutingTest {
     /** 拼团 E_COUPON 进入 reserveByOrder + checkPintuanOrder。 */
     @Test
     void afterOrderConfirmRoutesPintuanECouponToReserveAndCheckPintuan() {
-        Order order = eCouponOrder("PT-001", OrderPromotionTypeEnum.PINTUAN);
+        Order order = eCouponOrder("PT-001", OrderPromotionTypeEnum.GROUP_BUY);
         order.setPromotionId("act-1");
         doReturn(order).when(orderService).getBySn("PT-001");
         doNothing().when(orderService).checkPintuanOrder(eq("act-1"), eq("PT-001"));

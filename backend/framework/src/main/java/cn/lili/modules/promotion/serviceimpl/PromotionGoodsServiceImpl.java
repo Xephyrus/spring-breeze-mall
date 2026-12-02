@@ -346,7 +346,7 @@ public class PromotionGoodsServiceImpl extends ServiceImpl<PromotionGoodsMapper,
         if (key.contains(PromotionTypeEnum.SECKILL.name())) {
             return true;
         }
-        return key.contains(PromotionTypeEnum.PINTUAN.name()) && CartTypeEnum.PINTUAN.name().equals(cartType);
+        return key.contains(PromotionTypeEnum.GROUP_BUY.name()) && CartTypeEnum.GROUP_BUY.name().equals(cartType);
     }
 
 }

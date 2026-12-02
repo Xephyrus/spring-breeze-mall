@@ -80,7 +80,7 @@ class CardKeyServiceImplValidationTest {
     void isPurchaseTypeOrderReturnsTrueForKanjiaECoupon() {
         Order order = new Order();
         order.setOrderType(OrderTypeEnum.E_COUPON.name());
-        order.setOrderPromotionType(OrderPromotionTypeEnum.KANJIA.name());
+        order.setOrderPromotionType(OrderPromotionTypeEnum.BARGAIN.name());
         order.setParentOrderSn(null);
 
         assertThat(cardKeyService.isPurchaseTypeOrder(order)).isTrue();
@@ -120,7 +120,7 @@ class CardKeyServiceImplValidationTest {
     void isPintuanECouponOrderReturnsTrueForPintuanOrder() {
         Order order = new Order();
         order.setOrderType(OrderTypeEnum.E_COUPON.name());
-        order.setOrderPromotionType(OrderPromotionTypeEnum.PINTUAN.name());
+        order.setOrderPromotionType(OrderPromotionTypeEnum.GROUP_BUY.name());
 
         assertThat(cardKeyService.isPintuanECouponOrder(order)).isTrue();
         assertThat(cardKeyService.isPurchaseTypeOrder(order)).isFalse();
@@ -190,7 +190,7 @@ class CardKeyServiceImplValidationTest {
     @Test
     void validateTradeAllowsPintuanCartType() {
         CardKeyServiceImpl service = buildServiceWithPoolStock(10);
-        TradeDTO tradeDTO = buildECouponTrade(CartTypeEnum.PINTUAN, 1);
+        TradeDTO tradeDTO = buildECouponTrade(CartTypeEnum.GROUP_BUY, 1);
 
         assertDoesNotThrow(() -> service.validateTradeForECoupon(tradeDTO));
     }

@@ -1553,7 +1553,7 @@ function copyCardKey(row: Record<string, unknown>): void {
     Message.success("已复制到剪贴板");
   }
 }
-/** 是否赠品：promotionType 是逗号分隔的促销类型串，"PINTUAN,GIFT" 这类组合促销也算赠品 */
+/** 是否赠品：promotionType 是逗号分隔的促销类型串，"GROUP_BUY,GIFT" 这类组合促销也算赠品 */
 function isGiftItem(row: Record<string, unknown>): boolean {
   if (!row) return false;
   return String(row.promotionType || "")
@@ -1566,7 +1566,7 @@ function getPromotionText(row: Record<string, unknown>): string {
     // 后端 promotionType 是逗号分隔的促销类型串
     const type = String(row.promotionType).split(",");
     if (type.indexOf("GIFT") !== -1) resultText += "满赠赠品 ";
-    if (type.indexOf("PINTUAN") !== -1) resultText += "拼团 ";
+    if (type.indexOf("GROUP_BUY") !== -1) resultText += "拼团 ";
     if (type.indexOf("SECKILL") !== -1) resultText += "秒杀 ";
     if (type.indexOf("COUPON") !== -1) resultText += "优惠券 ";
     if (type.indexOf("FULL_DISCOUNT") !== -1) resultText += "满减 ";

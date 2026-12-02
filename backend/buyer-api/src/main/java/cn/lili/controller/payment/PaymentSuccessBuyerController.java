@@ -190,7 +190,7 @@ public class PaymentSuccessBuyerController {
         switch (targetType) {
             case "COUPON_CENTER" -> promotion.setTargetName("领券中心");
             case "SECKILL" -> promotion.setTargetName("秒杀频道");
-            case "PINTUAN" -> promotion.setTargetName("拼团频道");
+            case "GROUP_BUY" -> promotion.setTargetName("拼团频道");
             case "GOODS" -> {
                 Goods goods = goodsService.getById(targetId);
                 if (goods != null) {

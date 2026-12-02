@@ -99,7 +99,7 @@ public class GoodsIndexServiceImpl implements GoodsIndexService {
             return;
         }
         Double promotionPrice = skuPromotionQueries.getValidPromotionsGoodsPrice(goodsIndex.getId(),
-                Arrays.asList(PromotionTypeEnum.SECKILL.name(), PromotionTypeEnum.PINTUAN.name()));
+                Arrays.asList(PromotionTypeEnum.SECKILL.name(), PromotionTypeEnum.GROUP_BUY.name()));
         if (promotionPrice != null) {
             goodsIndex.setPromotionPrice(promotionPrice);
         }

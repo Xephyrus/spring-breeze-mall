@@ -237,7 +237,7 @@ public class CartServiceImpl implements CartService {
     /**
      * 获取可使用的优惠券数量
      *
-     * @param checkedWay 购物车购买：CART/立即购买：BUY_NOW/拼团购买：PINTUAN / 积分购买：POINT
+     * @param checkedWay 购物车购买：CART/立即购买：BUY_NOW/拼团购买：GROUP_BUY / 积分购买：POINT
      * @return 可使用的优惠券数量
      */
     @Override

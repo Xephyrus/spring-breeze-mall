@@ -557,7 +557,7 @@ function getCardData() {
                 {
                   Object.keys(sku.promotionMap).forEach((pro: string, proIndex: number) => {
                     pro = pro.split('-')[0]
-                    if (pro == "PINTUAN" ) {
+                    if (pro == "GROUP_BUY" ) {
                        Object.keys(sku.promotionMap).splice(proIndex, 1);
                     }
                   })

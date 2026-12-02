@@ -32,7 +32,7 @@ export function getCartNum() {
 
 /**
  * 获取购物车可用优惠券数量
- * @param way 购物车购买：CART/立即购买：BUY_NOW/拼团购买：PINTUAN / 积分购买：POINT
+ * @param way 购物车购买：CART/立即购买：BUY_NOW/拼团购买：GROUP_BUY / 积分购买：POINT
  */
 export function getCartCouponNum(way) {
   return http.request({
@@ -171,7 +171,7 @@ export function setAddressId(addressId,way) {
 
 /**
  * 选择礼品卡
- * @param way 购物车购买：CART/立即购买：BUY_NOW/拼团：PINTUAN / 积分：POINTS / 砍价：KANJIA
+ * @param way 购物车购买：CART/立即购买：BUY_NOW/拼团：GROUP_BUY / 积分：POINTS / 砍价：BARGAIN
  * @param credentialId 礼品卡凭证 id；used=false 且不传则清空全部
  */
 export function selectGiftCard(params) {
