@@ -92,7 +92,7 @@ onMounted(() => {
 </script>
 
 <style scoped lang="scss">
-@import "../controls/panel-common.scss";
+@import "../controls/shared.scss";
 
 .panel-blank {
   background: #f5f7fa;

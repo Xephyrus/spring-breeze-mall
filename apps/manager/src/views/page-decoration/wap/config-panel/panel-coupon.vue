@@ -164,7 +164,7 @@ const firstItem = computed<CouponItem>(() => local.list?.[0] ?? {});
 
 <style scoped lang="scss">
 @import "@spring-breeze/shared/styles/decorate/field-common.scss";
-@import "../controls/panel-common.scss";
+@import "../controls/shared.scss";
 
 .panel-coupon {
   background: #f5f7fa;

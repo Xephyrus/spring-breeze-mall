@@ -127,7 +127,7 @@ function handleLink(val: OtherLinkItem, index: number) {
 }
 </script>
 <style lang="scss" scoped>
-@import "../style.scss";
+@import "../shared.scss";
 .link-list {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

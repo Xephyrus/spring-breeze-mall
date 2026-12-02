@@ -244,7 +244,7 @@ onMounted(() => {
 </script>
 
 <style scoped lang="scss">
-@import "../controls/panel-common.scss";
+@import "../controls/shared.scss";
 .panel-ad-cube {
   background: #f5f7fa;
   margin: 0 -20px;

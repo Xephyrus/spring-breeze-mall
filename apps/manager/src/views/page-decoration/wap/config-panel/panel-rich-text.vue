@@ -149,7 +149,7 @@ const tabs = ref<Array<{ key: "content" | "style"; title: string }>>([
 </script>
 
 <style scoped lang="scss">
-@import "../controls/panel-common.scss";
+@import "../controls/shared.scss";
 
 .panel-rich-text {
   background: #f5f7fa;

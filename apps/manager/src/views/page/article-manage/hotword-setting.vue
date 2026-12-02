@@ -122,7 +122,7 @@ function init() {
 </script>
 
 <style lang="scss" scoped>
-@import "./style.scss";
+@import "./shared.scss";
 
 .item-label {
   border-bottom: 1px solid #ededed;

@@ -14,9 +14,9 @@ import SECURITY_SETTING from "./setting/security-setting.vue";
 import ALIPAY_PAYMENT from "./pay/alipay-payment.vue";
 import WECHAT_PAYMENT from "./pay/wechat-payment.vue";
 import PAYMENT_SUPPORT from "./pay/payment-support.vue";
-import WECHAT_CONNECT from "./authLogin/wechat-connect.vue";
-import QQ_CONNECT from "./authLogin/qq-connect.vue";
-import CONNECT_SETTING from "./authLogin/connect-setting.vue";
+import WECHAT_CONNECT from "./auth-login/wechat-connect.vue";
+import QQ_CONNECT from "./auth-login/qq-connect.vue";
+import CONNECT_SETTING from "./auth-login/connect-setting.vue";
 
 export default {
   BASE_SETTING: markRaw(BASE_SETTING),

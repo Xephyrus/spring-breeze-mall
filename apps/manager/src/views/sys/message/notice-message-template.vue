@@ -767,7 +767,7 @@ onMounted(() => {
 </script>
 
 <style lang="scss">
-@import "sms.scss";
+@import "notice-message-template.scss";
 </style>
 <style lang="scss" scoped>
 .ops a {

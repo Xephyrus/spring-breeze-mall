@@ -132,7 +132,7 @@ init();
 </script>
 
 <style lang="scss" scoped>
-@import "./style.scss";
+@import "./shared.scss";
 :deep(.el-form-item__content){
   align-items: flex-start;
   padding-bottom: 5px;

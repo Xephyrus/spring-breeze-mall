@@ -425,7 +425,7 @@ onMounted(() => {
 
 <style scoped lang="scss">
 @import "@spring-breeze/shared/styles/decorate/field-common.scss";
-@import "../controls/panel-common.scss";
+@import "../controls/shared.scss";
 
 .panel-promotion {
   background: #f5f7fa;

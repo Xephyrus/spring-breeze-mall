@@ -198,7 +198,7 @@ function init() {
 init();
 </script>
 <style scoped lang="scss">
-@import "./style.scss";
+@import "./shared.scss";
 
 .setting-page {
   padding: 16px 0;

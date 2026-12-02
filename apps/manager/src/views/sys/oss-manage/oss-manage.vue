@@ -1,5 +1,5 @@
 <style lang="scss">
-@import "./ossManage.scss";
+@import "./oss-manage.scss";
 
 .modal-footer {
   text-align: center;

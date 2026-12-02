@@ -182,7 +182,7 @@ init();
 </script>
 
 <style lang="scss" scoped>
-@import "./style.scss";
+@import "./shared.scss";
 
 .label-item {
   display: flex;

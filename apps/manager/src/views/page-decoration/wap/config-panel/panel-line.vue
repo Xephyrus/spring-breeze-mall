@@ -107,7 +107,7 @@ const defaults = DEFAULTS;
 </script>
 
 <style scoped lang="scss">
-@import "../controls/panel-common.scss";
+@import "../controls/shared.scss";
 
 .panel-line {
   background: #f5f7fa;

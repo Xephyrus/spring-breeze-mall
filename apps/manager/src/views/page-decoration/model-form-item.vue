@@ -266,23 +266,23 @@
 
 <script setup lang="ts">
 import { computed, ref, nextTick } from "vue";
-import ModelCarousel from "./modelList/carousel.vue";
-import ModelCarousel1 from "./modelList/carousel1.vue";
-import ModelCarousel2 from "./modelList/carousel2.vue";
-import FirstPageAdvert from "./modelList/first-page-advert.vue";
-import NewGoodsSort from "./modelList/new-goods-sort.vue";
-import Recommend from "./modelList/recommend.vue";
-import NotEnough from "./modelList/not-enough.vue";
-import Seckill from "./modelList/seckill.vue";
-import goodsType from "./modelList/goods-and-type.vue";
+import ModelCarousel from "./model-list/carousel.vue";
+import ModelCarousel1 from "./model-list/carousel1.vue";
+import ModelCarousel2 from "./model-list/carousel2.vue";
+import FirstPageAdvert from "./model-list/first-page-advert.vue";
+import NewGoodsSort from "./model-list/new-goods-sort.vue";
+import Recommend from "./model-list/recommend.vue";
+import NotEnough from "./model-list/not-enough.vue";
+import Seckill from "./model-list/seckill.vue";
+import goodsType from "./model-list/goods-and-type.vue";
 import ossManage from "@/views/sys/oss-manage/oss-manage.vue";
 
-import mixModel from "./modelList/mix-model.vue";
-import forYour from "./modelList/for-your.vue";
-import onlyGoodsModel from "./modelList/only-goods-model.vue";
+import mixModel from "./model-list/mix-model.vue";
+import forYour from "./model-list/for-your.vue";
+import onlyGoodsModel from "./model-list/only-goods-model.vue";
 
-import oneRowThreeColumns from "./modelList/one-row-three-columns.vue";
-import seckillOnlyAlbum from "./modelList/seckill-only-album.vue";
+import oneRowThreeColumns from "./model-list/one-row-three-columns.vue";
+import seckillOnlyAlbum from "./model-list/seckill-only-album.vue";
 import discountAdvertBg from "@/assets/nav/decorate.png";
 import { Modal } from "@/utils/message";
 import { formatLinkType } from "@/utils/filters";

@@ -194,7 +194,7 @@ function callbackSelected(val: { url?: string }) {
 }
 </script>
 <style scoped lang="scss">
-@import "./style.scss";
+@import "./shared.scss";
 @import "./decorate.scss";
 .decorate-radio {
   margin: 10px 0;

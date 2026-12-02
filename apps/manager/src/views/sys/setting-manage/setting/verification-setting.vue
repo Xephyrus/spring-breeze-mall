@@ -116,7 +116,7 @@ init();
 </script>
 
 <style lang="scss" scoped>
-@import "./style.scss";
+@import "./shared.scss";
 
 :deep(.el-form-item__label) {
   white-space: nowrap !important;

@@ -839,5 +839,5 @@ onMounted(() => {
 });
 </script>
 <style lang="scss" scoped>
-@import "shopDetail.scss";
+@import "shop-detail.scss";
 </style>

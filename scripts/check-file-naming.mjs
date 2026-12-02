@@ -35,7 +35,7 @@ const APPS = [
  * 里（130 条 path），改名要逐条核对跳转 URL，单独立项处理。
  */
 const BUDGETS = {
-  "apps/manager/src": { files: 0, dirs: 2, styles: 9 },
+  "apps/manager/src": { files: 0, dirs: 0, styles: 0 },
   "apps/seller/src": { files: 35, dirs: 0, styles: 3 },
   "apps/buyer/src": { files: 11, dirs: 0, styles: 0 },
   "apps/im/src": { files: 0, dirs: 0, styles: 7 },

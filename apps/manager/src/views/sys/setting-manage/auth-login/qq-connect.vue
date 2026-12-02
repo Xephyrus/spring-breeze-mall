@@ -94,7 +94,7 @@ init();
 </script>
 
 <style lang="scss" scoped>
-@import "../setting/style.scss";
+@import "../setting/shared.scss";
 .pay-title {
   text-align: center;
   margin: 10px 0;

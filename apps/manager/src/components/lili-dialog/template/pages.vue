@@ -220,7 +220,7 @@ function onSelectionChange(rows: ArticleRow[]) {
 </script>
 
 <style lang="scss" scoped>
-@import "../style.scss";
+@import "../shared.scss";
 .content {
   overflow: hidden;
   flex: 1;
