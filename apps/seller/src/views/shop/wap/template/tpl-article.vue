@@ -74,7 +74,7 @@ type ArticleQuery = {
 
 
 export default defineComponent({
-  name: "tpl_article",
+  name: "TplArticle",
   props: {
     /** 装修数据（选项 + 样式字段） */
     res: { type: Object as PropType<ArticleRes>, default: () => ({}) },

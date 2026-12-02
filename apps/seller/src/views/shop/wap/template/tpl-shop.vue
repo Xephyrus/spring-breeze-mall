@@ -133,7 +133,7 @@ interface TplShopRes extends TplShopOptions {
 import { getGoodsListData } from "@/api/goods";
 
 export default defineComponent({
-  name: "tpl_shop",
+  name: "TplShop",
   props: {
     /** 装修数据（选项 + 样式字段） */
     res: { type: Object as PropType<TplShopRes>, default: () => ({}) },

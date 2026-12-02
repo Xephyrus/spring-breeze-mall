@@ -65,7 +65,7 @@
 <script setup lang="ts">
 import { ref, onMounted, getCurrentInstance } from "vue";
 import Zone from "./zone.vue";
-import vAddItem from "../directives/addItem";
+import vAddItem from "../directives/add-item";
 
 defineOptions({ name: "HotZone" });
 

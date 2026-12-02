@@ -69,7 +69,7 @@ onMounted(() => {
 });
 </script>
 <style scoped lang="scss">
-@import "./style.scss";
+@import "./shared.scss";
 .wap-content-list {
   display: flex;
   flex-wrap: wrap;

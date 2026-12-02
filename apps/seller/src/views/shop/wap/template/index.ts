@@ -6,37 +6,37 @@
  */
 import type { Component } from "vue";
 
-import tplBanner from "./tpl_banner.vue";
-import tplTitle from "./tpl_title.vue";
-import tplLeftOneRightTwo from "./tpl_left_one_right_two.vue";
-import tplLeftTwoRightOne from "./tpl_left_two_right_one.vue";
-import tplTopOneBottomTwo from "./tpl_top_one_bottom_two.vue";
-import tplTopTwoBottomOne from "./tpl_top_two_bottom_one.vue";
-import tplFlexOne from "./tpl_flex_one.vue";
-import tplFlexTwo from "./tpl_flex_two.vue";
-import tplFlexThree from "./tpl_flex_three.vue";
-import tplFlexFive from "./tpl_flex_five.vue";
-import tplFlexFour from "./tpl_flex_four.vue";
-import tplTextPicture from "./tpl_text_picture.vue";
-import tplMenu from "./tpl_menu.vue";
-import tplSearch from "./tpl_search.vue";
-import tplPromotionDetail from "./tpl_promotion_detail.vue";
-import tplIntegral from "./tpl_integral.vue";
-import tplSpike from "./tpl_spike.vue";
-import tplGroup from "./tpl_group.vue";
-import tplViewList from "./tpl_view_list.vue";
-// import tplHotArea from "./tpl_hot_area.vue";
-import tplVideo from "./tpl_video.vue";
-import tplGoods from "./tpl_goods.vue";
-import tplNotice from "./tpl_notice.vue";
-import tplPromotions from "./tpl_promotions.vue";
-import tplBlank from "./tpl_blank.vue";
-import tplLine from "./tpl_line.vue";
-import tplRichText from "./tpl_rich_text.vue";
-import tplCoupon from "./tpl_coupon.vue";
-import tplArticle from "./tpl_article.vue";
-import tplShop from "./tpl_shop.vue";
-import tplHomeComb from "./tpl_home_comb.vue";
+import tplBanner from "./tpl-banner.vue";
+import tplTitle from "./tpl-title.vue";
+import tplLeftOneRightTwo from "./tpl-left-one-right-two.vue";
+import tplLeftTwoRightOne from "./tpl-left-two-right-one.vue";
+import tplTopOneBottomTwo from "./tpl-top-one-bottom-two.vue";
+import tplTopTwoBottomOne from "./tpl-top-two-bottom-one.vue";
+import tplFlexOne from "./tpl-flex-one.vue";
+import tplFlexTwo from "./tpl-flex-two.vue";
+import tplFlexThree from "./tpl-flex-three.vue";
+import tplFlexFive from "./tpl-flex-five.vue";
+import tplFlexFour from "./tpl-flex-four.vue";
+import tplTextPicture from "./tpl-text-picture.vue";
+import tplMenu from "./tpl-menu.vue";
+import tplSearch from "./tpl-search.vue";
+import tplPromotionDetail from "./tpl-promotion-detail.vue";
+import tplIntegral from "./tpl-integral.vue";
+import tplSpike from "./tpl-spike.vue";
+import tplGroup from "./tpl-group.vue";
+import tplViewList from "./tpl-view-list.vue";
+// import tplHotArea from "./tpl-hot-area.vue";
+import tplVideo from "./tpl-video.vue";
+import tplGoods from "./tpl-goods.vue";
+import tplNotice from "./tpl-notice.vue";
+import tplPromotions from "./tpl-promotions.vue";
+import tplBlank from "./tpl-blank.vue";
+import tplLine from "./tpl-line.vue";
+import tplRichText from "./tpl-rich-text.vue";
+import tplCoupon from "./tpl-coupon.vue";
+import tplArticle from "./tpl-article.vue";
+import tplShop from "./tpl-shop.vue";
+import tplHomeComb from "./tpl-home-comb.vue";
 
 const wapTemplateMap: Record<string, Component> = {
   homeComb: tplHomeComb,

@@ -1,17 +1,15 @@
 <template>
   <div
-    class="tpl-line"
+    class="tpl-rich-text"
     :style="{
-      background: lineBg,
-      padding: `0 ${px(res.paddingX ?? 0)}`,
+      background: richBg,
+      padding: `0 ${px(res.paddingX ?? 12)}`,
       marginBottom: px(res.pageGap ?? 0),
+      borderRadius: px(res.borderRadius ?? 0),
+      overflow: 'hidden',
     }"
   >
-    <div
-      :style="{
-        borderTop: `${Math.max(1, (Number(res.lineHeight ?? 1) || 1) / 2)}px ${res.lineStyle ?? 'dashed'} ${res.lineColor ?? '#979797'}`,
-      }"
-    ></div>
+    <div class="rich-content" v-html="$sanitizeHtml(res.content ?? '')"></div>
   </div>
 </template>
 
@@ -19,7 +17,7 @@
 const px = (v?: number | string | null): string => `${(Number(v) || 0) / 2}px`;
 
 export default {
-  name: "tpl_line",
+  name: "TplRichText",
   props: {
     res: { type: Object, default: () => ({}) },
   },
@@ -27,7 +25,7 @@ export default {
     px,
   },
   computed: {
-    lineBg() {
+    richBg() {
       const res = this.res || {};
       if (res.bgColor1 !== undefined) {
         return !res.bgColor2 || res.bgColor1 === res.bgColor2
@@ -39,3 +37,12 @@ export default {
   },
 };
 </script>
+
+<style scoped lang="scss">
+.rich-content {
+  :deep(img) {
+    max-width: 100%;
+    height: auto;
+  }
+}
+</style>

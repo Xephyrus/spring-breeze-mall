@@ -33,7 +33,7 @@ function gotoBack(): void {
 }
 </script>
 <style lang="scss" scoped>
-@import "./add-goods.scss";
+@import "./shared.scss";
 
 .success {
   a {

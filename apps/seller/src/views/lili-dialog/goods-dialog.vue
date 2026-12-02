@@ -574,7 +574,7 @@ onBeforeUnmount(() => {
 defineExpose({ type });
 </script>
 <style scoped lang="scss">
-@import "./style.scss";
+@import "./shared.scss";
 
 .wrapper {
   height: 100%;

@@ -246,7 +246,7 @@ onMounted(() => {
 defineExpose({ selectGoodsType });
 </script>
 <style lang="scss" scoped>
-@import "./add-goods.scss";
+@import "./shared.scss";
 
 .footer {
   display: flex;

@@ -56,5 +56,5 @@ onMounted(() => {
 });
 </script>
 <style lang="scss" scoped>
-@import "./add-goods.scss";
+@import "./shared.scss";
 </style>

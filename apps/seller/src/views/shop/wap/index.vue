@@ -467,7 +467,7 @@ function handleMove() {
 }
 </script>
 <style scoped lang="scss">
-@import "./style.scss";
+@import "./shared.scss";
 
 // 页面设置：画布容器支持悬浮入口、画布背景可透出到拖拽区
 .model-view-content {

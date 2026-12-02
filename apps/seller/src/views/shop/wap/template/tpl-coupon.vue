@@ -114,7 +114,7 @@
 
 <script lang="ts">
 export default {
-  name: "tpl_coupon",
+  name: "TplCoupon",
   props: {
     res: { type: Object, default: () => ({}) },
   },

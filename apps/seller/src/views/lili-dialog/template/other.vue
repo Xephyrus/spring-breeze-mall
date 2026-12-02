@@ -117,7 +117,7 @@ function handleLink(val: OtherLinkItem, index: number): void {
 // （link-dialog.vue 的 $refs["lili-component"][0].type 写入指向首个 tab 的 goods-dialog，与本组件无关）
 </script>
 <style lang="scss" scoped>
-@import "../style.scss";
+@import "../shared.scss";
 .card {
   display: flex;
   align-items: center;
