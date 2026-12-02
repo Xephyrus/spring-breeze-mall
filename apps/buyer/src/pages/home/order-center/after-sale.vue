@@ -50,7 +50,7 @@
                   loading="lazy"
                   decoding="async"
                   alt=""
-                  @error="($event as any).target.style.visibility = 'hidden'"
+                  @error="($event.target as HTMLElement).style.visibility = 'hidden'"
                 />
               </div>
               <div class="goods-info">
@@ -109,7 +109,7 @@
         <el-form ref="formRef" :model="form" label-position="left" label-width="100px" :rules="rules">
           <el-form-item label="物流公司" prop="logisticsId">
             <el-select v-model="form.logisticsId" placeholder="请选择物流公司">
-              <el-option v-for="item in companyList" :value="item.id" :key="item.id">{{ item.name }}</el-option>
+              <el-option v-for="item in companyList" :value="item.id ?? ''" :key="item.id">{{ item.name }}</el-option>
             </el-select>
           </el-form-item>
           <el-form-item label="物流单号" prop="logisticsNo">
@@ -139,6 +139,7 @@
 import { catchHandledRequestError } from "@/utils/requestError";
 import { nextTick, onMounted, reactive, ref } from "vue";
 import { useRouter } from "vue-router";
+import type { FormInstance } from "element-plus";
 import { Message, Modal } from "@/utils/message";
 import {afterSaleList, cancelAfterSale} from '@/api/member.js';
 import {afterSaleDelivery, getLogisticsCompany} from '@/api/order.js';
@@ -150,7 +151,7 @@ defineOptions({ name: 'after-sale' });
 
 const router = useRouter();
 
-const formRef = ref(null);
+const formRef = ref<FormInstance | null>(null);
 
 const orderList = ref<AfterSaleRow[]>([]); // 订单列表
 const params = reactive<PageQuery>({ // 请求参数

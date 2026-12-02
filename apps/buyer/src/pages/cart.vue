@@ -60,7 +60,7 @@
                 }}</span>
               <span
                 class="shop-coupon"
-                v-if="shop.couponList.length"
+                v-if="shop.couponList?.length"
                 :class="couponAvailable === index ? 'shop-coupon-show' : ''"
                 @click.stop="showCoupon(shop.id, index)"
               >
@@ -96,19 +96,19 @@
                 <el-checkbox
                   v-model="goods.checked"
                   @change="
-                    changeChecked(goods.checked, 'goods', goods.goodsSku.id)
+                    changeChecked(goods.checked, 'goods', goods.goodsSku?.id)
                   "
                 ></el-checkbox>
               </div>
               <div
                 class="goods-title"
                 @click="
-                  goGoodsDetail(goods.goodsSku.id, goods.goodsSku.goodsId)
+                  goGoodsDetail(goods.goodsSku?.id, goods.goodsSku?.goodsId)
                 "
               >
                 <img
                   :src="
-                    goods.goodsSku.thumbnail ||
+                    goods.goodsSku?.thumbnail ||
                     '../assets/images/goods-detail/item-detail-1.jpg'
                   "
                   loading="lazy"
@@ -116,7 +116,7 @@
                 />
                 <div>
                   <p>
-                    {{ goods.goodsSku.goodsName }}
+                    {{ goods.goodsSku?.goodsName }}
                   </p>
                   <div class="promotion" v-if="getSeckill(goods)">
                     <span>秒杀</span>
@@ -144,10 +144,10 @@
                   :min="1"
                   size="small"
                   v-model="goods.num"
-                  @change="changeNum(goods.num, goods.goodsSku.id)"
+                  @change="changeNum(goods.num, goods.goodsSku?.id)"
                 ></el-input-number>
                 <div class="cart-qty-stock">
-                  {{ goods.goodsSku.quantity > 0 ? "有货" : "无货" }}
+                  {{ (goods.goodsSku?.quantity ?? 0) > 0 ? "有货" : "无货" }}
                 </div>
               </div>
               <div class="width_150 cart-col-subtotal">
@@ -158,7 +158,7 @@
                   <el-button
                     size="small"
                     class="cart-del-btn"
-                    @click="delGoods(goods.goodsSku.id)"
+                    @click="delGoods(goods.goodsSku?.id)"
                     >删除</el-button
                   >
                   <el-button
@@ -172,7 +172,7 @@
               </div>
               <div class="error-goods" v-if="goods.errorMessage">
                 <div>{{ goods.errorMessage }}</div>
-                <el-button type="primary" @click="delGoods(goods.goodsSku.id)"
+                <el-button type="primary" @click="delGoods(goods.goodsSku?.id)"
                   >删除</el-button
                 >
               </div>
@@ -222,7 +222,7 @@
 
 <script setup lang="ts">
 import { asDict, asPage } from "@/types/vo/common";
-import type { CartGoods, CartShop, CouponRow, PriceDetail } from "@/types/vo/common";
+import type { CartGoods, CartShop, CouponRow, Id, PriceDetail } from "@/types/vo/common";
 defineOptions({ name: "cart" });
 import { computed, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
@@ -268,7 +268,7 @@ function goShopPage(id) {
 // 同步购物车商品收藏状态
 async function syncCartCollectionStatus() {
   if (!storage.getItem("userInfo") || !cartList.value.length) return;
-  const skuIds = [];
+  const skuIds: Id[] = [];
   cartList.value.forEach((shop) => {
     (shop.skuList || []).forEach((goods) => {
       goods.isCollected = false;
@@ -332,14 +332,15 @@ function handleCollect(goods) {
   });
 }
 // 删除商品
-function delGoods(id?) {
-  const idArr = [];
+function delGoods(id?: Id) {
+  const idArr: Id[] = [];
   if (!id) {
     const list = cartList.value;
     list.forEach((shop) => {
-      shop.skuList.forEach((goods) => {
+      shop.skuList?.forEach((goods) => {
         if (goods.checked) {
-          idArr.push(goods.goodsSku.id);
+          const skuId = goods.goodsSku?.id;
+          if (skuId != null) idArr.push(skuId);
         }
       });
     });
@@ -492,12 +493,12 @@ async function getCartList() {
       let allCheckedVal = true;
       for (let k = 0; k < cartList.value.length; k++) {
         let shop = cartList.value[k];
-        let list = await APIMember.couponList({ storeId: shop.storeId });
-        shop.couponList.push(...asPage(list.result).records);
+        const list = await APIMember.couponList({ storeId: shop.storeId });
+        shop.couponList = [...(shop.couponList ?? []), ...asPage<CouponRow>(list.result).records];
       }
       for (let i = 0; i < skuList.value.length; i++) {
         if (skuList.value[i].checked) {
-          checkedNum.value += skuList.value[i].num;
+          checkedNum.value += skuList.value[i].num ?? 0;
         } else {
           allCheckedVal = false;
         }

@@ -19,7 +19,7 @@
         </div>
       </div>
       <div class="goods-row">
-        <img :src="afterSale.goodsImage" loading="lazy" decoding="async" alt="" @error="($event as any).target.style.visibility = 'hidden'">
+        <img :src="afterSale.goodsImage" loading="lazy" decoding="async" alt="" @error="($event.target as HTMLElement).style.visibility = 'hidden'">
         <div class="goods-info">
           <div class="goods-name">{{ afterSale.goodsName }}</div>
           <div class="store-line">
@@ -107,7 +107,7 @@
         <el-form ref="formRef" :model="form" label-position="left" label-width="100px" :rules="rules">
           <el-form-item label="物流公司" prop="logisticsId">
             <el-select v-model="form.logisticsId" placeholder="请选择物流公司">
-              <el-option v-for="item in companyList" :value="item.id" :key="item.id">{{ item.name }}</el-option>
+              <el-option v-for="item in companyList" :value="item.id ?? ''" :key="item.id">{{ item.name }}</el-option>
             </el-select>
           </el-form-item>
           <el-form-item label="物流单号" prop="logisticsNo">
@@ -134,10 +134,11 @@
   </div>
 </template>
 <script setup lang="ts">
-import { asArray, asDict } from "@/types/vo/common";
+import { asArray, asDict, asVo } from "@/types/vo/common";
 import type { AfterSaleRow, LogisticsCompany, VoRow } from "@/types/vo/common";
 import { computed, nextTick, onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
+import type { FormInstance } from "element-plus";
 import { Message, Modal } from "@/utils/message";
 import { afterSaleDetail, afterSaleLog, afterSaleReason, cancelAfterSale } from '@/api/member.js';
 import { afterSaleDelivery, getLogisticsCompany } from '@/api/order.js';
@@ -166,7 +167,7 @@ const rules = { // 必填校验
 };
 const submitLoading = ref(false); // 提交加载状态
 
-const formRef = ref(null);
+const formRef = ref<FormInstance | null>(null);
 
 const canSubmitLogistics = computed(() => {
   return afterSale.value.serviceStatus == 'PASS' && afterSale.value.serviceType != 'RETURN_MONEY'
@@ -175,8 +176,11 @@ const canCancel = computed(() => {
   return afterSale.value.afterSaleAllowOperationVO && afterSale.value.afterSaleAllowOperationVO.cancel
 });
 
-const statusTagType = computed(() => {
-  const map = {
+/** el-tag 支持的语义色（与 element-plus TagProps.type 对齐） */
+type TagType = "primary" | "success" | "warning" | "info" | "danger";
+
+const statusTagType = computed<TagType>(() => {
+  const map: Record<string, TagType> = {
     APPLY: 'warning',
     PASS: 'success',
     REFUSE: 'info',
@@ -188,13 +192,14 @@ const statusTagType = computed(() => {
     COMPLETE: 'success',
     WAIT_REFUND: 'warning'
   };
-  return map[afterSale.value.serviceStatus] || 'info';
+  const status = afterSale.value.serviceStatus;
+  return (status ? map[status] : undefined) ?? 'info';
 });
 
 function getDetail () { // 售后详情
-  afterSaleDetail(String(route.query.sn ?? "") as any).then(res => {
+  afterSaleDetail(String(route.query.sn ?? "")).then(res => {
     if (res.success) {
-      afterSale.value = res.result;
+      afterSale.value = asVo<AfterSaleRow>(res.result);
       afterSale.value.serviceName = filterOrderStatus(afterSale.value.serviceStatus)
       // 如果是原因id，则调接口查询原因中文释义
       const pattern3 = new RegExp('[0-9]+');
@@ -219,8 +224,8 @@ function getReason (type) { // 获取售后原因
   })
 }
 function getLog () { // 获取售后日志
-  afterSaleLog(String(route.query.sn ?? "") as any).then(res => {
-    logList.value = asArray<Record<string, any>>(res.result).slice().sort((a, b) => {
+  afterSaleLog(String(route.query.sn ?? "")).then(res => {
+    logList.value = asArray<VoRow>(res.result).slice().sort((a, b) => {
       return new Date(a.createTime).getTime() - new Date(b.createTime).getTime()
     })
   })

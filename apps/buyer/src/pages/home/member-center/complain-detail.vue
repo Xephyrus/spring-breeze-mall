@@ -155,7 +155,7 @@ const visible = ref(false); // 图片预览
 const previewImage = ref(""); // 预览图片地址
 const submitLoading = ref(false); // 回复消息loading
 // 状态
-const statusLabel = {
+const statusLabel: Record<string, string> = {
   NO_APPLY: "未申请",
   APPLYING: "申请中",
   COMPLETE: "已完成",
@@ -169,11 +169,14 @@ const params = reactive<VoRow>({
   complainId: "",
 });
 
-const statusText = computed(
-  () => statusLabel[detail.value.complainStatus] || detail.value.complainStatus || ""
-);
+const statusText = computed(() => {
+  const status = detail.value.complainStatus;
+  return status ? statusLabel[status] || status : "";
+});
 const statusTagType = computed(() => {
-  const map = {
+  const status = detail.value.complainStatus;
+  if (!status) return "info";
+  const map: Record<string, "success" | "warning" | "info"> = {
     COMPLETE: "success",
     APPLYING: "warning",
     NEW: "warning",
@@ -181,7 +184,7 @@ const statusTagType = computed(() => {
     EXPIRED: "info",
     NO_APPLY: "info",
   };
-  return map[detail.value.complainStatus] || "info";
+  return map[status] || "info";
 });
 const images = computed(() =>
   detail.value.images ? detail.value.images.split(",").filter(Boolean) : []

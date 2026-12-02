@@ -4,13 +4,13 @@
       <ul>
         <li v-for="(goods,goodsIndex) in cartList" :key="goodsIndex">
           <div>
-            <img :src="goods.goodsSku.thumbnail" loading="lazy" decoding="async" width="90" height="90" alt="">
+            <img :src="goods.goodsSku?.thumbnail" loading="lazy" decoding="async" width="90" height="90" alt="">
           </div>
           <div>
-            <p class="hover-color" @click="linkTo(`/goods-detail?skuId=${goods.goodsSku.id}&goodsId=${goods.goodsSku.goodsId}`)">{{goods.goodsSku.goodsName}}</p>
-            <p class="price">{{ $filters.unitPrice(goods.goodsSku.price, '￥') }}<span>&nbsp; x{{goods.num}}</span></p>
+            <p class="hover-color" @click="linkTo(`/goods-detail?skuId=${goods.goodsSku?.id}&goodsId=${goods.goodsSku?.goodsId}`)">{{goods.goodsSku?.goodsName}}</p>
+            <p class="price">{{ $filters.unitPrice(goods.goodsSku?.price, '￥') }}<span>&nbsp; x{{goods.num}}</span></p>
           </div>
-          <span class="del hover-color" @click="delGoods(goods.goodsSku.id)">删除</span>
+          <span class="del hover-color" @click="delGoods(goods.goodsSku?.id)">删除</span>
         </li>
       </ul>
       <el-button size="large" class="mt_10" type="primary" @click="linkTo('/cart')" style="width:100%">去购物车结算</el-button>
@@ -80,8 +80,9 @@
 
 <script setup lang="ts">
 import { asDict, asPage } from "@/types/vo/common";
-import type { CartGoods, CollectRow, CouponRow, OrderRow } from "@/types/vo/common";
+import type { CartGoods, CollectRow, CouponRow, Id, OrderRow } from "@/types/vo/common";
 import { ref, watch } from 'vue'
+import type { Query } from "@/types/api";
 import { useRouter } from 'vue-router'
 import { Message, Modal } from "@/utils/message";
 import { Delete } from '@element-plus/icons-vue';
@@ -169,7 +170,8 @@ function getCartList () { // 获取购物车列表
   })
 }
 // 删除商品
-function delGoods (id) {
+function delGoods (id?: Id) {
+  if (id == null) return; // 购物车行缺 skuId 时无法删除
   delCartGoods({ skuIds: id }).then((res) => {
     if (res.success) {
       Message.success('删除成功');
@@ -183,12 +185,14 @@ function delGoods (id) {
     }
   });
 }
-function filterOrderStatus (status) { // 获取订单状态中文
-  const ob = orderStatusList.value.filter(e => { return e.status === status });
-  return ob[0].name
+function filterOrderStatus (status?: string) { // 获取订单状态中文
+  const matched = orderStatusList.value.find(e => e.status === status);
+  return matched?.name ?? ''
 }
-function receive (item) { // 领取优惠券
-  receiveCoupon(item.id).then(res => {
+function receive (item: CouponRow) { // 领取优惠券
+  if (item.id == null) return; // 缺 couponId 的券无法领取
+  // receiveCoupon 的形参在 api 层被声明成 Query，实际拼进 URL 的是一个 couponId
+  receiveCoupon(String(item.id) as unknown as Query).then(res => {
     if (res.success) {
       Modal.confirm({
         title: '领取优惠券',
@@ -213,10 +217,11 @@ function receive (item) { // 领取优惠券
     }
   })
 }
-function useScope (type, storeName) { // 判断优惠券使用范围
+function useScope (type?: string, storeName?: string) { // 判断优惠券使用范围
   let shop = '平台';
   let goods = '全部商品'
-  if (storeName !== 'platform') shop = storeName
+  // 店铺券展示店铺名；平台券（storeName 为 platform 或未下发）仍展示「平台」
+  if (storeName && storeName !== 'platform') shop = storeName
   switch (type) {
     case 'ALL':
       goods = '全部商品'
@@ -230,7 +235,8 @@ function useScope (type, storeName) { // 判断优惠券使用范围
   }
   return `${shop}${goods}可用`
 }
-function addToCart (id) { // 添加商品到购物车
+function addToCart (id?: Id) { // 添加商品到购物车
+  if (id == null) return; // 缺 skuId 的脏数据不下发加购
   const params = {
     num: 1,
     skuId: id
@@ -287,7 +293,8 @@ function getCollectList () { // 获取收藏列表
     collectList.value = (result?.records as CollectRow[]) ?? []
   })
 }
-function cancelCollect (id) { // 取消商品收藏
+function cancelCollect (id?: Id) { // 取消商品收藏
+  if (id == null) return; // 缺 skuId 时无法取消收藏
   apiCancelCollect('GOODS', id).then(res => {
     if (res.success) {
       Message.success('取消收藏成功')

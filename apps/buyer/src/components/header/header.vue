@@ -25,7 +25,7 @@
             <div>
               <el-avatar class="person-icon" :src="userInfo.face" :size="24" />
               <span class="username">{{ $filters.secrecyMobile(
-                  userInfo.nickName ? userInfo.nickName : userInfo.username ) }}</span>
+                  userInfo.nickName || userInfo.username || '' ) }}</span>
             </div>
             <transition name='fade'>
               <!-- 下拉菜单通过父级 hover 的 CSS 控制显隐，transition 内无需 v-if/v-show -->
@@ -92,7 +92,7 @@
 
 <script setup lang="ts">
 import { asDict } from "@/types/vo/common";
-import type { CartGoods, MemberInfo } from "@/types/vo/common";
+import type { CartGoods, GoodsSku, MemberInfo } from "@/types/vo/common";
 import { ref, computed } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { Modal } from "@/utils/message";
@@ -111,7 +111,11 @@ const router = useRouter();
 const appStore = useAppStore();
 
 const userInfo = ref<MemberInfo>({}); // 用户信息
-const shoppingCart = ref<CartGoods[]>([]); // 购物车
+/** 购物车行：接口下发的 skuList 每行都带 goodsSku（无 sku 的行不会出现） */
+interface CartLine extends CartGoods {
+  goodsSku: GoodsSku;
+}
+const shoppingCart = ref<CartLine[]>([]); // 购物车
 const cartLoading = ref(false);
 const cartLoadedAt = ref(0);
 const cartCacheTime = ref(5000);
@@ -124,7 +128,7 @@ const unreadLabel = computed(() => {
 });
 
 if (storage.getItem('userInfo')) {
-  userInfo.value = JSON.parse(storage.getItem('userInfo'));
+  userInfo.value = JSON.parse(storage.getItem('userInfo') || '{}');
   refreshUnreadMessage();
 }
 
@@ -234,7 +238,7 @@ function getCartList() {
   cartGoodsAll().then((res) => {
     if (res.success) {
       const result = asDict(res.result);
-      shoppingCart.value = (result.skuList as CartGoods[]) || [];
+      shoppingCart.value = (result.skuList as CartLine[]) || [];
       appStore.setCartNum(shoppingCart.value.length);
       storage.setItem('cartNum', shoppingCart.value.length);
     }

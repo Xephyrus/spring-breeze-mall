@@ -50,11 +50,11 @@ const diffSeconds = ref(0);
 const hours = ref(0);
 const minutes = ref(0);
 const seconds = ref(0);
-const interval = ref(null);
+const interval = ref<number | undefined>(undefined); // 倒计时定时器（未启动时为 undefined）
 
 watch(currIndex, (val) => {
   clearInterval(interval.value);
-  interval.value = null;
+  interval.value = undefined;
   countDown(val);
   goodsList.value = list.value[val]?.seckillGoodsList || [];
 });
@@ -68,7 +68,7 @@ watch(diffSeconds, (val) => {
   seconds.value = filteTime(s);
   if (val <= 0) {
     clearInterval(interval.value);
-    interval.value = null;
+    interval.value = undefined;
   }
   function filteTime(time) {
     return time < 10 ? "0" + time : time;

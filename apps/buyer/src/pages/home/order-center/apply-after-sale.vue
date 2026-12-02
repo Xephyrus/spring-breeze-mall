@@ -33,7 +33,7 @@
               v-for="item in reasonList"
               :key="item.id"
               :label="item.reason"
-              :value="item.id"
+              :value="item.id ?? ''"
             />
           </el-select>
         </el-form-item>
@@ -100,6 +100,7 @@ import { asArray, asVo } from "@/types/vo/common";
 import type { AfterSaleRow, OrderItem, VoRow } from "@/types/vo/common";
 import { nextTick, onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
+import type { FormInstance } from "element-plus";
 import { Message, Notice } from "@/utils/message";
 import { Camera, Delete, View } from '@element-plus/icons-vue';
 import { afterSaleReason, afterSaleInfo, applyAfterSale } from '@/api/member.js'
@@ -110,7 +111,7 @@ import * as RegExp from "@spring-breeze/shared/regexp"
 const route = useRoute();
 const router = useRouter();
 
-const formRef = ref(null);
+const formRef = ref<FormInstance | null>(null);
 
 const goodsData = ref<OrderItem[]>([]); // 商品数据
 const reasonList = ref<VoRow[]>([]); // 售后原因列表
@@ -128,7 +129,7 @@ const previewImage = ref(''); // 预览图片url
 const checkNum = (rule, value, callback) => {
   if (value === '') {
     callback(new Error('请填写提交数量'));
-  } else if (value > info.value.num) {
+  } else if (value > (info.value.num ?? 0)) {
     callback(new Error('提交数量不能大于购买数量'));
   } else if (!RegExp.positiveInteger.test(value)) {
     callback(new Error('提交数量必须为正整数'));
@@ -153,7 +154,7 @@ const rules = { // 验证规则
 };
 
 function getInfo () { // 获取售后信息
-  afterSaleInfo(String(route.query.sn ?? "") as any).then(res => {
+  afterSaleInfo(String(route.query.sn ?? "")).then(res => {
     if (res.success) {
       info.value = asVo<AfterSaleRow>(res.result)
       goodsData.value.push(asVo<OrderItem>(res.result))
@@ -177,12 +178,14 @@ function changeReason (type) { // 改变售后原因列表
   })
 }
 function apply () { // 售后申请提交
-  formRef.value.validate(valid => {
+  formRef.value?.validate(valid => {
     if (valid) {
       let params = Object.assign(info.value, form)
       params.images = uploadList.value.toString()
       params.orderItemSn = String(route.query.sn ?? "")
-      params.reason = reasonList.value.find(item => item.id == params.reason).reason
+      // 原因下拉可能被清空，取不到时保留原值
+      const reason = reasonList.value.find(item => item.id == params.reason)
+      params.reason = reason?.reason
       applyAfterSale(params).then(res => {
         if (res.success) {
           Message.success('售后申请提交成功，请到售后订单查看！')

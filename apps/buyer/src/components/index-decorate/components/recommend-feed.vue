@@ -224,7 +224,7 @@ const customStyle = computed(() => {
   };
 });
 
-function addToCart(item) {
+function addToCart(item: { goodsName?: string }) {
   ElMessage.success(`已将 "${item.goodsName?.slice(0, 10)}..." 加入购物车`);
 }
 

@@ -468,7 +468,8 @@
   </div>
 </template>
 <script setup lang="ts">
-import { asDict, asArray, asPage } from "@/types/vo/common";
+import { asDict, asArray, asPage, asVo } from "@/types/vo/common";
+import type { Query } from "@/types/api";
 import type { VoRow } from "@/types/vo/common";
 import { computed, onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
@@ -667,7 +668,8 @@ function shopPage(id) {
 
 async function getDetail() {
   // 获取订单详情
-  orderDetail(String(route.query.sn ?? "") as any).then(async (res) => {
+  // orderDetail 的入参类型是通用 Query（被多个页面共用），这里实际拼进 URL 的是订单号
+  orderDetail(String(route.query.sn ?? "") as unknown as Query).then(async (res) => {
     if (res.success) {
       order.value = asDict(res.result);
       const receiptId =
@@ -680,7 +682,7 @@ async function getDetail() {
           order.value["receipt"] = receiptRes.result;
         }
       }
-      progressList.value = asArray<Record<string, any>>(asDict(res.result).orderLogs).slice().sort((a, b) => {
+      progressList.value = asArray<VoRow>(asDict(res.result).orderLogs).slice().sort((a, b) => {
         return new Date(a.createTime).getTime() - new Date(b.createTime).getTime();
       });
       if (order.value.order.deliveryMethod === 'LOGISTICS') {
@@ -707,9 +709,10 @@ function getOrderPackage(sn) {
 
 function traces() {
   // 物流信息
-  getTraces(String(route.query.sn ?? "") as any).then((res) => {
+  // getTraces 的入参类型是通用 Query（被多个页面共用），这里实际拼进 URL 的是订单号
+  getTraces(String(route.query.sn ?? "") as unknown as Query).then((res) => {
     if (res.success) {
-      logistics.value = res.result;
+      logistics.value = asVo<VoRow>(res.result);
     }
   });
 }
@@ -789,7 +792,7 @@ function complain(sn, goodsIndex) {
 function handleCancelOrder(sn) {
   // 取消订单
   cancelParams.orderSn = sn;
-  afterSaleReason('CANCEL' as any).then((res) => {
+  afterSaleReason('CANCEL').then((res) => {
     if (res.success) {
       cancelReason.value = asArray(res.result);
       cancelAvail.value = true;

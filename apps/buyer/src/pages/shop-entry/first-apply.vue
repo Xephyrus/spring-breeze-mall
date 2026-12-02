@@ -98,7 +98,7 @@
       <el-form-item prop="licencePhoto" label="营业执照电子版">
         <div class="upload-wrap">
           <el-upload
-            v-if="form.licencePhoto.length < 1"
+            v-if="(form.licencePhoto?.length ?? 0) < 1"
             :show-file-list="false"
             :on-success="handleSuccess"
             accept=".jpg,.jpeg,.png,.gif"
@@ -151,7 +151,7 @@
       <el-form-item prop="legalPhoto" label="法人证件电子版">
         <div class="upload-wrap">
           <el-upload
-            v-if="form.legalPhoto.length < 2"
+            v-if="(form.legalPhoto?.length ?? 0) < 2"
             :show-file-list="false"
             :on-success="handleSuccess1"
             :before-upload="beforeUpload1"
@@ -202,6 +202,7 @@
 </template>
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
+import type { FormInstance } from "element-plus";
 import { Message } from "@/utils/message";
 import { Delete, Loading, Location, Plus, View } from '@element-plus/icons-vue';
 import { applyFirst } from '@/api/shopentry';
@@ -220,8 +221,8 @@ const props = defineProps({
   }
 });
 
-const firstFormRef = ref(null);
-const map = ref(null);
+const firstFormRef = ref<FormInstance | null>(null);
+const map = ref<{ open: () => void } | null>(null);
 
 const action = buyerUrl + '/buyer/common/upload/file'; // 上传地址
 const accessToken = reactive<VoRow>({}); // 验证token
@@ -305,11 +306,11 @@ function getAddress(val){
 
 // 下一步
 function next () {
-  firstFormRef.value.validate((valid) => {
+  firstFormRef.value?.validate((valid) => {
     if (valid) {
       loading.value = true;
       let params = JSON.parse(JSON.stringify(form.value));
-      params.legalPhoto = form.value.legalPhoto.toString();
+      params.legalPhoto = (form.value.legalPhoto ?? []).toString();
       params.licencePhoto = normalizeLicencePhoto(form.value.licencePhoto);
       applyFirst(params)
         .then((res) => {
@@ -329,7 +330,7 @@ function next () {
 // 上传之前
 function beforeUpload (file) {
   uploadLoading.value = true;
-  if (form.value.licencePhoto.length >= 1) {
+  if ((form.value.licencePhoto?.length ?? 0) >= 1) {
     Message.warning('最多上传一张图片')
     uploadLoading.value = false;
     return false;
@@ -339,7 +340,7 @@ function beforeUpload (file) {
 // 上传之前
 function beforeUpload1 (file) {
   uploadLoading1.value = true;
-  if (form.value.legalPhoto.length >= 2) {
+  if ((form.value.legalPhoto?.length ?? 0) >= 2) {
     Message.warning('最多上传两张图片')
     uploadLoading1.value = false;
     return false;
@@ -377,7 +378,7 @@ function handleSuccess (res, file) {
 function handleSuccess1 (res, file) {
   uploadLoading1.value = false;
   if (res && res.success && res.result) {
-    form.value.legalPhoto.push(res.result);
+    (form.value.legalPhoto ??= []).push(res.result);
   } else {
     Message.error(res && res.message ? res.message : '上传失败，请重试');
   }

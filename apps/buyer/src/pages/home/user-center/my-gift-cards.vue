@@ -108,6 +108,7 @@ import { asDict, asPage } from "@/types/vo/common";
 import type { GiftCardRow, PageQuery } from "@/types/vo/common";
 import { computed, nextTick, onMounted, reactive, ref } from "vue";
 import { useRouter } from "vue-router";
+import type { FormInstance } from "element-plus";
 import { Message } from "@/utils/message";
 import {
   getGiftCardCashMemberCardPage,
@@ -122,7 +123,7 @@ const router = useRouter();
 const statusTab = ref<string | number>("AVAILABLE");
 const loading = ref(false);
 const total = ref(0);
-const pendingCount = ref(null);
+const pendingCount = ref<number | null>(null);
 const loadFailed = ref(false);
 let listRequestId = 0;
 let pendingCountRequestId = 0;
@@ -145,7 +146,7 @@ const bindRules = {
 };
 const noticeModal = ref(false);
 const activatingId = ref("");
-const bindFormRef = ref(null);
+const bindFormRef = ref<FormInstance | null>(null);
 
 const primaryActionLabel = computed(() => {
   if (statusTab.value === "PENDING_ACTIVATION") {
@@ -278,7 +279,7 @@ function resetBindForm() {
 }
 
 function submitBind() {
-  bindFormRef.value.validate((valid) => {
+  bindFormRef.value?.validate((valid) => {
     if (!valid) {
       return;
     }
@@ -314,7 +315,7 @@ function onCardPrimaryAction(item) {
       return;
     }
     activatingId.value = memberCardId;
-    activateGiftCardCashMemberCard(memberCardId as any)
+    activateGiftCardCashMemberCard(memberCardId)
       .then((res) => {
         if (res.success) {
           Message.success(res.message || "激活成功");

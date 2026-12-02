@@ -24,7 +24,7 @@ import { Message } from "@/utils/message";
 import AMapLoader from "@amap/amap-jsapi-loader";
 import { handleRegion } from "@/api/address.js";
 import config from "@/config/index";
-import { asDict } from "@/types/vo/common";
+import { asDict, asVo } from "@/types/vo/common";
 import type { VoRow } from "@/types/vo/common";
 
 defineOptions({ name: "map" });
@@ -33,10 +33,29 @@ const emit = defineEmits(["getAddress"]);
 
 const showMap = ref(false); // 地图显隐
 const mapSearch = ref(""); // 地图搜索
-let map = null; // 初始化地图
-let autoComplete = null; // 初始化搜索方法
+
+/** 高德 Map 实例（SDK 由 loader 动态注入，仅声明实际用到的能力） */
+interface AMapMapInstance {
+  addControl(control: unknown): void;
+}
+
+/** 高德 Autocomplete 实例：search 回调契约按 JSAPI 文档声明 */
+interface AMapAutoCompleteInstance {
+  search(
+    keyword: string,
+    callback: (status: string, result: { info?: string; tips?: VoRow[] }) => void
+  ): void;
+}
+
+/** AMapUI PositionPicker；env.d.ts 只声明了无参 start，实际支持传入拖拽选点坐标 */
+type AMapPositionPicker = InstanceType<typeof AMapUI.PositionPicker> & {
+  start(position?: number[]): void;
+};
+
+let map: AMapMapInstance | null = null; // 初始化地图
+let autoComplete: AMapAutoCompleteInstance | null = null; // 初始化搜索方法
 let geocoder = null; // 初始化地理、坐标转化
-let positionPicker = null; // 地图拖拽选点
+let positionPicker: AMapPositionPicker | null = null; // 地图拖拽选点
 const tips = ref<VoRow[]>([]); //搜索关键字列表
 const addrContent = ref<VoRow>({}); // 回显地址信息
 const loading = ref(false); // 加载状态
@@ -85,13 +104,14 @@ function init() {
     },
   })
     .then((AMap) => {
-      map = new AMap.Map("map-container", {
+      const mapInstance: AMapMapInstance = new AMap.Map("map-container", {
         zoom: 12,
       });
-      map.addControl(new AMap.ToolBar());
-      map.addControl(new AMap.Autocomplete());
-      map.addControl(new AMap.PlaceSearch());
-      map.addControl(new AMap.Geocoder());
+      map = mapInstance;
+      mapInstance.addControl(new AMap.ToolBar());
+      mapInstance.addControl(new AMap.Autocomplete());
+      mapInstance.addControl(new AMap.PlaceSearch());
+      mapInstance.addControl(new AMap.Geocoder());
 
       // 实例化Autocomplete
       let autoOptions = {
@@ -103,7 +123,7 @@ function init() {
       positionPicker = new AMapUI.PositionPicker({
         // 拖拽选点
         mode: "dragMap",
-        map: map,
+        map: mapInstance,
       });
       positionPicker.start();
       /**
@@ -112,8 +132,8 @@ function init() {
        * 需要字段可以查找
        *
        */
-      positionPicker.on("success", function (positionResult) {
-        addrContent.value = positionResult;
+      positionPicker.on("success", function (positionResult: unknown) {
+        addrContent.value = asVo<VoRow>(positionResult);
       });
     })
     .catch((e) => {
@@ -121,26 +141,26 @@ function init() {
     });
 }
 
-function searchOfMap(val) {
+function searchOfMap(val: string) {
   // 地图搜索
-  autoComplete.search(val, function (status, result) {
+  autoComplete?.search(val, function (status, result) {
     // 搜索成功时，result即是对应的匹配数据
     if (status == "complete" && result.info == "OK") {
-      tips.value = result.tips;
+      tips.value = result.tips ?? [];
     } else {
       tips.value = [];
     }
   });
 }
 
-function selectAddr(location) {
+function selectAddr(location?: VoRow) {
   // 选择坐标
   if (!location) {
     Message.warning("请选择正确点位");
     return false;
   }
   const lnglat = [location.lng, location.lat];
-  positionPicker.start(lnglat);
+  positionPicker?.start(lnglat);
 }
 
 onMounted(() => {

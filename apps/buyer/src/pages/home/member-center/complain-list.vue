@@ -25,7 +25,7 @@
                 loading="lazy"
                 decoding="async"
                 alt=""
-                @error="($event as any).target.style.visibility = 'hidden'"
+                @error="hideBrokenImage"
               />
             </div>
             <div class="goods-name" @click="linkTo(`/goods-detail?goodsId=${item.goodsId}&skuId=${item.skuId}`)">
@@ -33,7 +33,7 @@
             </div>
           </div>
           <div class="complain-cell">
-            <el-tag size="small" :type="statusTagType(item.complainStatus)">{{ statusLabel[item.complainStatus] || item.complainStatus }}</el-tag>
+            <el-tag size="small" :type="statusTagType(item.complainStatus)">{{ statusText(item.complainStatus) }}</el-tag>
           </div>
           <div class="complain-topic">{{ item.complainTopic }}</div>
           <div class="complain-content">{{ item.content }}</div>
@@ -74,7 +74,7 @@ const router = useRouter();
 
 const loading = ref(false); // 加载状态
 const list = ref<ComplainRow[]>([]); // 投诉列表
-const statusLabel = { // 投诉状态
+const statusLabel: Record<string, string> = { // 投诉状态
   NO_APPLY: '未申请',
   APPLYING: '申请中',
   COMPLETE: '已完成',
@@ -88,8 +88,16 @@ const params = reactive<PageQuery>({ // 请求参数
   pageSize: 20
 });
 
-function statusTagType(status) { // 投诉状态标签类型
-  const map = {
+function statusText(status?: string) { // 投诉状态文案
+  return status ? statusLabel[status] || status : '';
+}
+
+// el-tag 的 type 只接受固定的语义色，避免把任意 string 传进去
+type TagType = 'success' | 'warning' | 'info' | 'danger' | 'primary';
+
+function statusTagType(status?: string): TagType { // 投诉状态标签类型
+  if (!status) return 'info';
+  const map: Record<string, TagType> = {
     COMPLETE: 'success',
     APPLYING: 'warning',
     NEW: 'warning',
@@ -98,6 +106,11 @@ function statusTagType(status) { // 投诉状态标签类型
     NO_APPLY: 'info'
   };
   return map[status] || 'info';
+}
+
+function hideBrokenImage(event: Event) { // 商品图加载失败时隐藏
+  const target = event.target;
+  if (target instanceof HTMLElement) target.style.visibility = 'hidden';
 }
 
 function getList() { // 获取投诉列表

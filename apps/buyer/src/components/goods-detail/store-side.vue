@@ -157,7 +157,7 @@ function loadRecommend(id) {
     sort: "buyCount",
     order: "desc",
   }).then((res) => {
-    const records = (res.success && res.result && asPage<GoodsSku>(res.result).records) || [];
+    const records = res.success ? asPage<GoodsSku>(res.result).records : [];
     recommends.value = records
       .filter((item) => String(asDict(item).goodsId) !== String(props.goodsId))
       .slice(0, 4);

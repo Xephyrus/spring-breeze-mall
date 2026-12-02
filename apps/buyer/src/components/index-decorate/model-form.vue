@@ -52,11 +52,11 @@ const pageContainerStyle = computed(() => {
 const renderList = computed(() => {
   const list = props.data?.list || [];
   return list.filter(
-    (el) => el && el.key && !isBuiltinModule(el.type)
+    (el: { key?: string; type?: string }) => el && el.key && !isBuiltinModule(el.type)
   );
 });
 
-function isBuiltinModule(type) {
+function isBuiltinModule(type?: string) {
   return type === 'topAdvert' || type === 'navBar';
 }
 </script>

@@ -73,7 +73,7 @@ import { goodsList } from '@/api/goods';
 
 const router = useRouter();
 
-function handleNavigateGoods(g) {
+function handleNavigateGoods(g: { url?: string; id?: string | number; goodsId?: string | number }) {
   if (g.url) {
     const url = String(g.url).trim();
     if (/^https?:\/\//i.test(url)) {
@@ -243,7 +243,7 @@ const sampleGoods = computed(() => {
   return defaultMockGoods.slice(0, count);
 });
 
-function addToCart(item) {
+function addToCart(item: { goodsName?: string }) {
   ElMessage.success(`已将 "${item.goodsName?.slice(0, 10)}..." 加入购物车`);
 }
 </script>

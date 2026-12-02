@@ -77,6 +77,7 @@
 <script setup lang="ts">
 import { asDict, asVo } from "@/types/vo/common";
 import type { OrderItem, OrderRow, VoRow } from "@/types/vo/common";
+import type { Query } from "@/types/api";
 import { getCurrentInstance, onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { Message, Notice } from "@/utils/message";
@@ -106,7 +107,9 @@ const loading = ref(false); // 提交加载状态
 const rateThemeColors = ['var(--theme-color)', 'var(--theme-color)', 'var(--theme-color)'];
 
 function getOrderDetail () { // 获取订单详情
-  orderDetail(String(route.query.sn ?? "") as any).then(res => {
+  // orderDetail 的形参虽声明为 Query，但实现是把它直接拼进 URL 路径，
+  // 这里实际传的是订单号字符串，故按真实用法做边界断言。
+  orderDetail(String(route.query.sn ?? "") as unknown as Query).then(res => {
     order.value = asVo<OrderRow>(res.result)
     const items = asDict(res.result).orderItems
     orderGoods.value = (items && items[String(route.query.index ?? "")]) || {}
@@ -173,12 +176,12 @@ function handleView (name) { // 预览图片
 
 function handleRemove (index) { // 移除图片
   orderGoods.value.uploadList.splice(index, 1)
-  instance.proxy.$forceUpdate()
+  instance?.proxy?.$forceUpdate()
 }
 
 function handleSuccess (res, file) { // 上传成功回调
   orderGoods.value.uploadList.push(res.result)
-  instance.proxy.$forceUpdate()
+  instance?.proxy?.$forceUpdate()
 }
 
 function handleBeforeUpload () { // 上传之前钩子

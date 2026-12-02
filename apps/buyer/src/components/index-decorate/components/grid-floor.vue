@@ -103,7 +103,7 @@ import { ElMessage } from 'element-plus';
 
 const router = useRouter();
 
-function handleNavigate(url) {
+function handleNavigate(url?: string) {
   const target = url ? String(url).trim() : '/goods';
   if (!target) return;
   if (/^https?:\/\//i.test(target)) {
@@ -113,7 +113,7 @@ function handleNavigate(url) {
   }
 }
 
-function handleNavigateGoods(g) {
+function handleNavigateGoods(g: { url?: string; id?: string | number; goodsId?: string | number }) {
   if (g.url) {
     handleNavigate(g.url);
     return;
@@ -207,7 +207,7 @@ const customStyle = computed(() => {
   };
 });
 
-function addToCart(item) {
+function addToCart(item: { goodsName?: string }) {
   ElMessage.success(`已将 "${item.goodsName?.slice(0, 10)}..." 加入购物车`);
 }
 </script>

@@ -18,7 +18,7 @@
     <div class="only-goods-list flex-j-sb" v-if="paramData.options">
       <div
         class="only-goods-list-item "
-        v-for="(item, index) in paramData.options.list.filter((client) => {
+        v-for="(item, index) in paramData.options.list.filter((client: { ___index?: string | number }) => {
           return client.___index == current;
         })"
         :key="index"
@@ -62,8 +62,8 @@ onMounted(() => {
 });
 
 // 筛选出当前分类下的商品
-function handleClickLabel(val, index) {
-  current.value = index;
+function handleClickLabel(val: unknown, index: string | number) {
+  current.value = String(index);
 }
 </script>
 

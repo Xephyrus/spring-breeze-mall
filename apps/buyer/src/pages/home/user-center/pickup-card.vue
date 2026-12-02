@@ -34,7 +34,7 @@
           <section class="pickup-address">
             <div class="pickup-section-title"><h3>收货地址</h3><div><el-button link :disabled="busy" @click="router.push({name: 'my-address'})">管理地址</el-button><el-button link :disabled="busy" @click="loadAddresses">刷新</el-button></div></div>
             <el-select v-model="addressId" placeholder="请选择收货地址" :disabled="busy" aria-label="收货地址" class="pickup-address-select">
-              <el-option v-for="address in addresses" :key="address.id" :value="address.id" :label="addressText(address)" />
+              <el-option v-for="address in addresses" :key="address.id" :value="address.id ?? ''" :label="addressText(address)" />
             </el-select>
             <p v-if="!addresses.length" class="pickup-address-empty">还没有收货地址，请先添加地址后刷新。</p>
           </section>

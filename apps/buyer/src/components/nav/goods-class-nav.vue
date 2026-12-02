@@ -20,7 +20,7 @@
           <div class="bar">
             {{ tabBar.second.name }} <el-icon><ArrowDown /></el-icon>
             <ul>
-              <li v-for="item in tabBar.first.children" :key="item.id" @click="cateClick(item, 3)">
+              <li v-for="item in tabBar.first?.children" :key="item.id" @click="cateClick(item, 3)">
                 {{ item.name }}
               </li>
             </ul>
@@ -159,7 +159,7 @@ const cateList = computed(() => (appStore.category || []) as CategoryNode[]); //
 
 // 监听已选条件，来调用列表接口
 watch(selectedItem, (val) => {
-  let classification = [];
+  const classification: string[] = [];
   params.brandId = ''
   params.prop = ''
   val.forEach((item) => {
@@ -206,8 +206,8 @@ function getNav () { // 获取商品分类，分类下展示
     name: source.name,
     parentId: source.parentId,
     children: source.children || [],
-    first: null,
-    second: null,
+    first: null as CategoryNode | null,
+    second: null as CategoryNode | null,
   }
   if (arr.length > 1) {
     newTabBar.first = newTabBar.children.find((e) => e.id === arr[1]) || null

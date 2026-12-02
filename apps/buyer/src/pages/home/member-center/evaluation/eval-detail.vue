@@ -15,7 +15,7 @@
             decoding="async"
             alt=""
             @click="goGoodsDetail(orderGoods.skuId, orderGoods.goodsId)"
-            @error="($event as any).target.style.visibility = 'hidden'"
+            @error="hideBrokenImage"
           />
           <div class="goods-name" @click="goGoodsDetail(orderGoods.skuId, orderGoods.goodsId)">
             {{ orderGoods.goodsName }}
@@ -81,6 +81,7 @@
 </template>
 <script setup lang="ts">
 import type { OrderItem, OrderRow, VoRow } from "@/types/vo/common";
+import { asVo } from "@/types/vo/common";
 import { computed, onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { evaluationDetail } from "@/api/member.js";
@@ -108,8 +109,12 @@ const gradeTagType = computed(() => {
 function getDetail() {
   // 获取评价详情
   evaluationDetail(String(route.query.id ?? "")).then((res) => {
-    if (res.success) orderGoods.value = res.result;
+    if (res.success) orderGoods.value = asVo<OrderItem | VoRow>(res.result);
   });
+}
+function hideBrokenImage(event: Event) { // 商品图加载失败时隐藏
+  const target = event.target;
+  if (target instanceof HTMLElement) target.style.visibility = "hidden";
 }
 function goGoodsDetail(skuId, goodsId) {
   // 跳转商品详情

@@ -136,7 +136,7 @@ const router = useRouter();
 
 const list = ref<VoRow[]>([]); // 秒杀时段列表
 const goodsList = ref<GoodsSku[]>([]); // 商品列表
-let interval = null; // 定时器
+let interval: ReturnType<typeof setInterval> | null = null; // 定时器
 const currIndex = ref(0); // 当前时间段的下标
 const currTime = ref("00:00:00"); // 当前显示的倒计时格式字符串
 const countdownHours = ref("00");
@@ -145,6 +145,14 @@ const countdownSeconds = ref("00");
 const diffSeconds = ref(0); // 倒计时时间戳差值
 const nowHour = ref(new Date().getHours()); // 当前小时数
 
+/** 清理倒计时定时器（未启动 / 已清理时也安全） */
+function clearTimer() {
+  if (interval !== null) {
+    clearInterval(interval);
+  }
+  interval = null;
+}
+
 // 当前选中场次是否处于开抢中
 const isCurrentSessionActive = computed(() => {
   if (!list.value.length || !list.value[currIndex.value]) return false;
@@ -152,8 +160,7 @@ const isCurrentSessionActive = computed(() => {
 });
 
 watch(currIndex, (val) => {
-  clearInterval(interval);
-  interval = null;
+  clearTimer();
   nowHour.value = new Date().getHours();
   countDown(val);
   goodsList.value = list.value[val]?.seckillGoodsList || [];
@@ -161,8 +168,7 @@ watch(currIndex, (val) => {
 
 watch(diffSeconds, (val) => {
   if (val <= 0) {
-    clearInterval(interval);
-    interval = null;
+    clearTimer();
     countdownHours.value = "00";
     countdownMinutes.value = "00";
     countdownSeconds.value = "00";
@@ -254,7 +260,7 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
-  clearInterval(interval);
+  clearTimer();
 });
 </script>
 

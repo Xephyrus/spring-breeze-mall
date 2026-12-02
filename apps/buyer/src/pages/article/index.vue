@@ -80,7 +80,9 @@ const articleList = ref<ArticleRow[]>([])
 const activeName = ref('')
 const openName = ref<string[]>([])
 const menuKey = ref(0)
-const params = reactive<PageQuery>({ pageNumber: 1, pageSize: 20, categoryId: '', sort: 'sort' })
+/** 列表查询参数：分页键有默认值，收窄为必填避免模板里反复判空 */
+type ArticleQuery = PageQuery & { pageNumber: number; pageSize: number }
+const params = reactive<ArticleQuery>({ pageNumber: 1, pageSize: 20, categoryId: '', sort: 'sort' })
 const showList = ref(true)
 const total = ref(0)
 const categoryError = ref(false)

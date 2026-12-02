@@ -3,7 +3,7 @@
  *
  * - 具体业务形状优先从 `./domain` 引入（或经本文件再导出）。
  * - API 边界：`unknown` → `asObject` / `asPage` / `asArray` / `asVo` / `asDict`。
- * - `DynRow` / `VoRow` 仅作过渡；打开完整 strict 前按页替换为 domain 类型。
+ * - `VoRow` 仅作过渡兜底；B5b 打开 `noImplicitAny` 前继续收窄参数与局部变量。
  */
 
 export type {
@@ -55,15 +55,9 @@ export type {
 
 /**
  * 通用行兜底（迁移期）。
- * 索引暂用 `any`，避免模板深属性在未开 strictNullChecks 时被 unknown 拖垮。
+ * 索引暂用 `any`；新代码优先具体 domain VO。B5a 已清零页内 `DynRow` 引用。
  */
 export type VoRow = { id?: string | number; [key: string]: any };
-
-/**
- * 动态值别名（迁移期 = any）。
- * 表单 / 分页参数 / 未建模接口行仍可用；新代码优先 domain VO。
- */
-export type DynRow = any;
 
 /** 通用分页壳（对齐后端 Mybatis-Plus PageResult） */
 export interface PageRows<T = unknown> {

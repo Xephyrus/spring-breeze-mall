@@ -80,8 +80,8 @@
           <div class="order-info">
             <div class="order-name">
               {{ firstItem(order).name }}
-              <span v-if="order.orderItems.length > 1" class="order-more">
-                等{{ order.orderItems.length }}件
+              <span v-if="(order.orderItems?.length ?? 0) > 1" class="order-more">
+                等{{ order.orderItems?.length }}件
               </span>
             </div>
             <div class="order-meta">{{ order.createTime }} · {{ order.storeName }}</div>
@@ -144,7 +144,8 @@
 </template>
 
 <script setup lang="ts">
-import type { CollectRow, OrderRow } from "@/types/vo/common";
+import type { CollectRow, MemberGradeDetail, OrderRow, PointSummary } from "@/types/vo/common";
+import { asVo } from "@/types/vo/common";
 import { computed, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import { Bell } from "@element-plus/icons-vue";
@@ -257,7 +258,9 @@ function loadSummary() {
       waitReceive.value = totalOf(receive);
       afterSale.value = totalOf(afterSaleRes);
       couponCount.value = totalOf(coupon);
-      balance.value = wallet && wallet.success ? wallet.result.memberWallet || 0 : 0;
+      // 钱包 / 积分 / 等级接口的 result 是 unknown，边界处收窄为具体 VO
+      const walletInfo = wallet && wallet.success ? asVo<{ memberWallet?: string | number }>(wallet.result) : null;
+      balance.value = Number(walletInfo?.memberWallet) || 0;
 
       recentOrders.value = recordsOf(recent).filter((order) => order && order.sn);
       ordersLoaded.value = true;
@@ -266,9 +269,9 @@ function loadSummary() {
       favorites.value = recordsOf(favoritesRes);
       favoritesLoaded.value = true;
 
-      point.value = pointRes && pointRes.success && pointRes.result ? pointRes.result.point || 0 : 0;
-      const grade = gradeRes && gradeRes.success && gradeRes.result ? gradeRes.result.grade : null;
-      gradeName.value = grade && grade.gradeName ? grade.gradeName : "暂无等级";
+      point.value = pointRes && pointRes.success ? Number(asVo<PointSummary>(pointRes.result).point) || 0 : 0;
+      const grade = gradeRes && gradeRes.success ? asVo<MemberGradeDetail>(gradeRes.result).grade : undefined;
+      gradeName.value = grade?.gradeName ? grade.gradeName : "暂无等级";
     }
   );
 }

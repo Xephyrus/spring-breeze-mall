@@ -33,8 +33,9 @@ onMounted(() => {
   bgColor.value = props.data.options.list[0].bgColor
 })
 
-// 自动切换时改变背景色
-function autoChange(index) {
+// 自动切换时改变背景色（el-carousel 的 change 回传当前下标）
+function autoChange(value: unknown) {
+  const index = typeof value === 'number' ? value : 0
   bgColor.value = props.data.options.list[index].bgColor
 }
 </script>

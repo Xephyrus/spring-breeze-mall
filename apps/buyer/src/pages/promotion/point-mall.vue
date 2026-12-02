@@ -16,7 +16,7 @@
           placeholder="全部分类"
           @change="selectCate"
         >
-          <el-option v-for="cate in cateList" :key="cate.id" :label="cate.name" :value="cate.id" />
+          <el-option v-for="cate in cateList" :key="cate.id" :label="cate.name" :value="cate.id ?? ''" />
         </el-select>
       </div>
       <PointsCouponMall v-if="mallTab === 'coupons'" />

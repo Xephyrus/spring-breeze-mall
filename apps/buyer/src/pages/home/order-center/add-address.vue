@@ -9,7 +9,7 @@
         <el-form-item label="收件地区" prop="address">
           <span>{{ formData.address || '暂无地址' }}</span>
 
-          <el-button type="default" style="margin-left: 10px;" size="small" @click="mapRef.open()">选择</el-button>
+          <el-button type="default" style="margin-left: 10px;" size="small" @click="mapRef?.open()">选择</el-button>
         </el-form-item>
         <el-form-item label="详细地址" prop="detail">
           <el-input v-model="formData.detail" placeholder="请输入详细地址" style="width: 600px"></el-input>
@@ -39,6 +39,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
+import type { FormInstance } from "element-plus";
 import multipleMap from "@/components/map/multiple-map.vue";
 import * as RegExp from "@spring-breeze/shared/regexp";
 import { asVo } from "@/types/vo/common";
@@ -54,8 +55,8 @@ defineOptions({ name: "add-address" });
 const route = useRoute();
 const router = useRouter();
 
-const formRef = ref(null);
-const mapRef = ref(null);
+const formRef = ref<FormInstance | null>(null);
+const mapRef = ref<InstanceType<typeof multipleMap> | null>(null);
 
 const formData = ref<AddressRow>({
   // 添加地址表单
@@ -82,7 +83,7 @@ const mapMsg = ref<VoRow>({}); // 地图信息
 
 // 保存地址
 function save() {
-  formRef.value.validate((valid) => {
+  formRef.value?.validate((valid) => {
     if (valid) {
       const params = JSON.parse(JSON.stringify(formData.value));
       params.consigneeAddressPath = params.address.replace(/\s/g, ",");

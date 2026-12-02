@@ -108,6 +108,8 @@
 <script setup lang="ts">
 import { asVo } from "@/types/vo/common";
 import type { LoginForm, MemberInfo, SmsLoginForm, TokenPair } from "@/types/vo/common";
+import type { Query } from "@/types/api";
+import type { FormInstance } from "element-plus";
 
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
@@ -131,9 +133,15 @@ const appStore = useAppStore();
 
 const logoImg = computed(() => appStore.logoImg);
 
-const formInlineRef = ref(null);
-const formSmsRef = ref(null);
-const verifyRef = ref(null);
+// 拼图验证码组件通过 defineExpose 暴露的可调用方法
+interface VerifyInstance {
+  init: () => void;
+  close: () => void;
+}
+
+const formInlineRef = ref<FormInstance | null>(null);
+const formSmsRef = ref<FormInstance | null>(null);
+const verifyRef = ref<VerifyInstance | null>(null);
 const formRefs = {
   formInline: formInlineRef,
   formSms: formSmsRef,
@@ -169,7 +177,7 @@ const ruleInline = {
   code: [{required: true, message: "请输入手机验证码"}],
 };
 const codeMsg = ref("发送验证码"); // 验证码文字
-const interval = ref(null); // 定时器
+const interval = ref<ReturnType<typeof setInterval> | undefined>(undefined); // 定时器
 const time = ref(60); // 倒计时
 const year = new Date().getFullYear();
 
@@ -178,8 +186,10 @@ function hideVerify() {
 }
 
 // 登录
-function handleSubmit(name) {
-  formRefs[name].value.validate((valid) => {
+function handleSubmit(name: keyof typeof formRefs) {
+  const form = formRefs[name].value;
+  if (!form) return;
+  form.validate((valid) => {
     if (valid) {
       if (type.value) {
         verifyRef.value?.init();
@@ -224,11 +234,12 @@ function handleSubmit(name) {
 // 发送手机验证码
 function sendCode() {
   if (time.value !== 60) return;
-  if (formSms.mobile === "") {
+  const mobile = formSms.mobile;
+  if (!mobile) {
     Message.warning("请先填写手机号");
     return;
   }
-  if (!RegExp.mobile.test(formSms.mobile)) {
+  if (!RegExp.mobile.test(mobile)) {
     Message.warning("请输入正确的手机号");
     return;
   }
@@ -325,7 +336,9 @@ onMounted(() => {
   let uuid = route.query.state;
   if (uuid) {
     storage.setItem("uuid", String(uuid ?? ""));
-    loginCallback(String(uuid ?? "") as any).then((res) => {
+    // loginCallback 的形参虽声明为 Query，但实现是把它直接拼进 URL 查询串，
+    // 这里实际传的是 state 字符串，故按真实用法做边界断言。
+    loginCallback(String(uuid ?? "") as unknown as Query).then((res) => {
       if (res.success) {
         const tokens = asVo<TokenPair>(res.result);
         loginSuccess(tokens.accessToken, tokens.refreshToken);
@@ -336,9 +349,9 @@ onMounted(() => {
 
 watch(type, (v) => {
   if (v) {
-    formInlineRef.value.resetFields();
+    formInlineRef.value?.resetFields();
   } else {
-    formSmsRef.value.resetFields();
+    formSmsRef.value?.resetFields();
   }
   verifyStatus.value = false;
   codeSent.value = false;

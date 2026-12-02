@@ -4,13 +4,13 @@
       <div class="card-header">
         <div class="cardTitle">
           <span :style="{ fontSize: `${_Size}px` }">{{ _Title }}</span>
-          <div v-if="_Tabs" class="cardTabs">
+          <div v-if="tabList.length" class="cardTabs">
             <div
               @click="tabsChange(index)"
               :class="{ active: isActive == index }"
               class="cardTabsItem"
               :style="{ fontSize: `${_Size - 2}px` }"
-              v-for="(item, index) in _Tabs"
+              v-for="(item, index) in tabList"
               :key="index"
             >
               {{ item }}
@@ -27,8 +27,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from "vue";
+import { computed, ref, watch } from "vue";
 import { useRouter } from "vue-router";
+import { asArray } from "@/types/vo/common";
 
 defineOptions({ name: "index" });
 
@@ -63,6 +64,9 @@ const emit = defineEmits(["_Change"]);
 
 const router = useRouter();
 
+// _Tabs 是运行时宽松 prop（type: null），这里收敛成页签标题数组供模板渲染
+const tabList = computed<string[]>(() => asArray<string>(props._Tabs));
+
 const isActive = ref(props._ActiveTab);
 
 watch(
@@ -78,7 +82,7 @@ function callBack() {
   }
 }
 
-function tabsChange(index) {
+function tabsChange(index: number) {
   isActive.value = index;
   emit("_Change", index);
 }

@@ -136,16 +136,23 @@ const props = defineProps({
 const router = useRouter();
 const appStore = useAppStore();
 
+/** 分类节点：接口/缓存下发的一级、二级分类都带 id，children 为下级分类 */
+interface CateItem extends CategoryNode {
+  id: Id;
+  children?: CateItem[];
+}
+
 const panel = ref(false); // 二级分类展示
 const panelIndex = ref(-1);
-const panelData = ref<CategoryNode[]>([]); // 二级分类数据
+const panelData = ref<CateItem[]>([]); // 二级分类数据
 const showFirstList = ref(false); // 始终展示一级列表
-const cateList = ref<CategoryNode[]>([]); // 商品分类
+const cateList = ref<CateItem[]>([]); // 商品分类
 
 // 导航列表
 const navList = computed(() => {
-  if (storage.getItem("navList")) {
-    return JSON.parse(storage.getItem("navList"));
+  const cached = storage.getItem("navList");
+  if (cached) {
+    return JSON.parse(cached);
   }
   return { list: [] };
 });
@@ -172,7 +179,7 @@ function getCate() {
   if (props.hover) return false;
   getCategory(0).then((res) => {
     if (res.success) {
-      cateList.value = asArray<CategoryNode>(res.result);
+      cateList.value = asArray<CateItem>(res.result);
       appStore.setCategory(asArray<CategoryNode>(res.result));
       // 过期时间
       var expirationTime = new Date().setHours(new Date().getHours() + 1);
@@ -190,7 +197,7 @@ function showDetail(index) {
   // 展示全部分类
   panel.value = true;
   panelIndex.value = index;
-  panelData.value = cateList.value[index].children;
+  panelData.value = cateList.value[index].children ?? [];
 }
 
 function closePanel() {

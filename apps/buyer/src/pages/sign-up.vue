@@ -93,6 +93,7 @@
 
 <script setup lang="ts">
 import type { LoginForm } from "@/types/vo/common";
+import type { FormInstance } from "element-plus";
 import { onMounted, reactive, ref, computed } from "vue";
 import { useRouter } from "vue-router";
 import { Message } from "@/utils/message";
@@ -142,8 +143,14 @@ const codeMsg = ref('发送验证码'); // 提示文字
 const interval = ref<ReturnType<typeof setInterval> | null>(null); // 定时器
 const time = ref(60); // 倒计时
 
-const formRegistRef = ref(null);
-const verify = ref(null);
+const formRegistRef = ref<FormInstance | null>(null);
+
+// 拼图验证码组件通过 defineExpose 暴露的可调用方法
+interface VerifyInstance {
+  init: () => void;
+  close: () => void;
+}
+const verify = ref<VerifyInstance | null>(null);
 
 function hideVerify() {
   verify.value?.close?.();
@@ -151,7 +158,9 @@ function hideVerify() {
 
 // 注册
 function handleRegist () {
-  formRegistRef.value.validate((valid) => {
+  const form = formRegistRef.value;
+  if (!form) return;
+  form.validate((valid) => {
     if (!valid) {
       return;
     }
@@ -175,11 +184,12 @@ function handleRegist () {
 // 发送短信验证码
 function sendCode () {
   if (time.value !== 60) return;
-  if (formRegist.mobilePhone === '') {
+  const mobilePhone = formRegist.mobilePhone;
+  if (!mobilePhone) {
     Message.warning('请先填写手机号');
     return;
   }
-  if (!RegExp.mobile.test(formRegist.mobilePhone)) {
+  if (!RegExp.mobile.test(mobilePhone)) {
     Message.warning('请输入正确的手机号');
     return;
   }
@@ -221,7 +231,7 @@ function verifyChange (con) {
 }
 
 onMounted(() => {
-  formRegistRef.value.resetFields();
+  formRegistRef.value?.resetFields();
 });
 </script>
 <style scoped lang="scss">

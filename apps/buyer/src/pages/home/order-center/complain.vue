@@ -69,6 +69,7 @@ import { useRoute, useRouter } from "vue-router";
 import { Message, Notice } from "@/utils/message";
 import { Camera, Delete, View } from '@element-plus/icons-vue';
 import { orderDetail } from '@/api/order.js';
+import type { Query } from "@/types/api";
 import { afterSaleReason, handleComplain } from '@/api/member.js';
 import { buyerUrl } from '@/plugins/request.js';
 import storage from '@/plugins/storage';
@@ -92,7 +93,8 @@ const loading = ref(false); // 加载状态
 const reasonList = ref<VoRow[]>([]); // 投诉原因
 
 function getOrderDetail() { // 获取订单详情
-  orderDetail(String(route.query.sn ?? "") as any).then(res => {
+  // orderDetail 的入参类型是通用 Query（被多个页面共用），这里实际拼进 URL 的是订单号
+  orderDetail(String(route.query.sn ?? "") as unknown as Query).then(res => {
     const detail = asDict(res.result);
     if (asDict(detail.order).orderStatus === 'CANCELLED') {
       Message.warning('订单已取消，无法发起投诉');
@@ -104,11 +106,11 @@ function getOrderDetail() { // 获取订单详情
     orderGoods.value = asVo<OrderItem>(items[String(route.query.index ?? "")])
     orderGoods.value.uploadList = []
   })
-  afterSaleReason('COMPLAIN' as any).then(res => {
+  afterSaleReason('COMPLAIN').then(res => {
     if (res.success) {
       reasonList.value = asArray<VoRow>(res.result) || []
       form['complainTopic'] = asArray<VoRow>(res.result)[0].reason
-      instance.proxy.$forceUpdate()
+      instance?.proxy?.$forceUpdate()
     }
   })
 }
@@ -149,12 +151,12 @@ function handleView(name) { // 预览图片
 
 function handleRemove(index) { // 移除图片
   orderGoods.value.uploadList.splice(index, 1)
-  instance.proxy.$forceUpdate()
+  instance?.proxy?.$forceUpdate()
 }
 
 function handleSuccess(res, file) { // 上传成功回调
   orderGoods.value.uploadList.push(res.result)
-  instance.proxy.$forceUpdate()
+  instance?.proxy?.$forceUpdate()
 }
 
 function handleBeforeUpload() { // 上传之前钩子函数

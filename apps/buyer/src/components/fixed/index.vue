@@ -87,7 +87,7 @@ function isLoggedIn () {
   }
   return !!storage.getItem('accessToken');
 }
-function goLogin (rePath) {
+function goLogin (rePath: string) {
   router.push({
     path: '/login',
     query: {
@@ -96,7 +96,7 @@ function goLogin (rePath) {
     },
   });
 }
-function handleClickIcon (val) {
+function handleClickIcon (val: { path: string; requireLogin?: boolean }) {
   if (val.path === 'back') {
     scrollToTop();
     return;

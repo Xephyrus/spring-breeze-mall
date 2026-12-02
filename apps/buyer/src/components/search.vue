@@ -163,7 +163,7 @@ const history = ref<string[]>([])
 const panelVisible = ref(false)
 const suggestions = ref<string[]>([])
 const suggesting = ref(false)
-let suggestTimer = null
+let suggestTimer: number | undefined
 let suggestSeq = 0
 
 const logoImg = computed(() => appStore.logoImg)
@@ -262,8 +262,8 @@ function fetchSuggest(keyword) {
     if (seq !== suggestSeq || keyword !== trimmedKeyword.value) return
     const result = asDict(res?.result)
     const records = res && res.success ? ((result.records as Array<{ goodsName?: string }>) || []) : []
-    const seen = new Set()
-    const names = []
+    const seen = new Set<string>()
+    const names: string[] = []
     promotionTags.value.forEach((word) => {
       if (word && String(word).toLowerCase().includes(keyword.toLowerCase()) && !seen.has(word)) {
         seen.add(word)

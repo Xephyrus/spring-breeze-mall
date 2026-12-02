@@ -27,13 +27,17 @@
 </template>
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import type { Id, MemberBenefit, MemberGradeDetail } from '@/types/vo/common'
+import type { Id, MemberBenefit, MemberGrade, MemberGradeDetail } from '@/types/vo/common'
 const props = withDefaults(defineProps<{ gradeDetails?: MemberGradeDetail[]; currentGradeId?: Id }>(), {
   gradeDetails: () => [],
   currentGradeId: '',
 })
-const selectedId = ref<Id>(''), detail = ref<MemberBenefit | null>(null)
-const enabledGrades = computed(()=>props.gradeDetails.filter((item)=>item.grade?.gradeState === 'OPEN'))
+// 模板里只消费已开启且确实带 grade 的等级，用类型谓词把它收窄成非可选
+interface EnabledGradeDetail extends MemberGradeDetail {
+  grade: MemberGrade
+}
+const selectedId = ref<Id | undefined>(undefined), detail = ref<MemberBenefit | null>(null)
+const enabledGrades = computed<EnabledGradeDetail[]>(() => props.gradeDetails.filter((item): item is EnabledGradeDetail => item.grade?.gradeState === 'OPEN'))
 const selected = computed(()=>enabledGrades.value.find((item)=>item.grade?.id === selectedId.value))
 const current = computed(()=>enabledGrades.value.find((item)=>item.grade?.id === props.currentGradeId))
 const owned = (benefit: MemberBenefit) => (current.value?.benefits || []).some((item)=>item.id === benefit.id)

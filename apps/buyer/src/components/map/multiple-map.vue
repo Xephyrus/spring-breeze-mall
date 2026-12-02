@@ -39,7 +39,7 @@ import type { RegionNode, VoRow } from "@/types/vo/common";
 const emit = defineEmits(['callback'])
 
 const enableMap = ref(false)
-const mapDefault = ref<string | number | boolean>("select")
+const mapDefault = ref<string | number | boolean | undefined>("select")
 const data = reactive<Record<string, RegionNode[]>>({
   province: [], //省
   city: [], //市
@@ -59,8 +59,8 @@ function open() {
 
 defineExpose({ open })
 
-function changeMap(val) {
-  mapDefault.value = val
+function changeMap(val: unknown) {
+  mapDefault.value = val == null ? '' : String(val)
 }
 
 function init(val: RegionNode | VoRow, level: string | number = 'province', index = 0) {
@@ -69,7 +69,7 @@ function init(val: RegionNode | VoRow, level: string | number = 'province', inde
     chiosend.value.splice(3, 1, val);
   }
   else {
-    API_Setup.getRegion(val.id).then((res) => {
+    API_Setup.getRegion(val.id ?? 0).then((res) => {
       if (asArray(res.result).length && val.id !== 0) {
         chiosend.value[index] = val
       }
@@ -93,7 +93,7 @@ function init(val: RegionNode | VoRow, level: string | number = 'province', inde
   }
 }
 
-function getAddress(center) {
+function getAddress(center: VoRow | string) {
   emit('callback', {
     type: mapDefault.value,
     data: center

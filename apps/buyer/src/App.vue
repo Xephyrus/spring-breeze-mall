@@ -23,11 +23,11 @@ function applySiteInfo(data: {
 }) {
   const expirationTime = new Date().setHours(new Date().getHours() + 1);
   storage.setItem("sitelogo_expiration_time", String(expirationTime));
-  storage.setItem("siteName", data.siteName);
-  storage.setItem("logoImg", data.buyerSideLogo);
-  storage.setItem("siteIcon", data.buyerSideIcon);
-  appStore.setSiteName(data.siteName);
-  appStore.setLogoImg(data.buyerSideLogo);
+  storage.setItem("siteName", data.siteName || "");
+  storage.setItem("logoImg", data.buyerSideLogo || "");
+  storage.setItem("siteIcon", data.buyerSideIcon || "");
+  appStore.setSiteName(data.siteName || "");
+  appStore.setLogoImg(data.buyerSideLogo || "");
   if (route.meta.title === undefined) {
     window.document.title = data.siteName || "";
   }

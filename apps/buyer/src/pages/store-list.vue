@@ -44,7 +44,7 @@
                 :src="store.storeLogo"
                 :alt="store.storeName"
                 loading="lazy"
-                @error="($event as any).target.style.visibility = 'hidden'"
+                @error="hideBrokenImage"
               />
               <span v-else class="store-logo-text">{{ (store.storeName || '店').slice(0, 1) }}</span>
             </div>
@@ -80,10 +80,10 @@
                 </button>
                 <button
                   class="btn-collect"
-                  :class="{ 'is-collected': collectedMap[store.id] }"
+                  :class="{ 'is-collected': isStoreCollected(store) }"
                   @click="toggleCollect(store)"
                 >
-                  {{ collectedMap[store.id] ? '已收藏' : '+ 收藏' }}
+                  {{ isStoreCollected(store) ? '已收藏' : '+ 收藏' }}
                 </button>
               </div>
             </div>
@@ -91,9 +91,9 @@
 
           <!-- 店铺热销商品 -->
           <div class="store-goods">
-            <template v-if="goodsMap[store.id] && goodsMap[store.id].length">
+            <template v-if="storeGoods(store).length">
               <div
-                v-for="goods in goodsMap[store.id]"
+                v-for="goods in storeGoods(store)"
                 :key="goods.id"
                 class="store-goods-item"
                 @click="goGoodsDetail(goods.id, goods.goodsId)"
@@ -105,7 +105,7 @@
                 <div class="store-goods-price">{{ $filters.unitPrice(goods.price, '￥') }}</div>
               </div>
             </template>
-            <div v-else-if="goodsMap[store.id]" class="store-goods-empty">
+            <div v-else-if="hasStoreGoods(store)" class="store-goods-empty">
               店铺暂无在售商品，<span @click="goShopPage(store.id)">去店铺逛逛 ›</span>
             </div>
             <template v-else>
@@ -195,14 +195,23 @@ import SearchHeader from '@/components/index-decorate/components/search-header.v
 import { shopList, getLicencePhoto } from "@/api/shopentry";
 import { goodsList as goodsListApi } from "@/api/goods";
 import { cancelStoreCollect, collectStore, isStoreCollection } from "@/api/member";
-import { asPage } from "@/types/vo/common";
-import type { GoodsSku, PageQuery, StoreRow } from "@/types/vo/common";
+import { asPage, asVo } from "@/types/vo/common";
+import type { GoodsSku, Id, PageQuery, StoreRow } from "@/types/vo/common";
 
 const route = useRoute();
 const router = useRouter();
 
 // 每个店铺预览的商品数量
 const PREVIEW_GOODS_SIZE = 5;
+
+/** 工商资质信息（getLicencePhoto 接口返回） */
+interface StoreLicenceInfo {
+  companyName?: string;
+  companyAddressPath?: string;
+  companyAddress?: string;
+  scope?: string;
+  licencePhoto?: string;
+}
 
 // 排序项（字段由后端 camel2Underline 转为列名）
 const sortTools = [
@@ -234,11 +243,25 @@ const goodsMap = reactive<Record<string, GoodsSku[]>>({});
 const collectedMap = reactive<Record<string, boolean>>({});
 let requestSeq = 0;
 
+// 模板中按店铺取数据：store.id 可选，统一转成映射 key，避免 undefined 作索引
+function storeIdKey(store: StoreRow): string {
+  return store.id == null ? "" : String(store.id);
+}
+function storeGoods(store: StoreRow): GoodsSku[] {
+  return goodsMap[storeIdKey(store)] || [];
+}
+function hasStoreGoods(store: StoreRow): boolean {
+  return goodsMap[storeIdKey(store)] !== undefined;
+}
+function isStoreCollected(store: StoreRow): boolean {
+  return Boolean(collectedMap[storeIdKey(store)]);
+}
+
 // 工商资质弹窗状态
 const licenceDialogVisible = ref(false);
 const licenceLoading = ref(false);
-const currentStore = ref(null);
-const licenceData = ref(null);
+const currentStore = ref<StoreRow | null>(null);
+const licenceData = ref<StoreLicenceInfo | null>(null);
 
 const emptyTitle = computed(() =>
   params.storeName ? `没有找到与“${params.storeName}”相关的店铺` : "暂无店铺"
@@ -255,11 +278,11 @@ watch(
 );
 
 // 格式化地区展示（如 "北京市,东城区" -> "北京市东城区"）
-function formatRegion(path) {
+function formatRegion(path?: string) {
   if (!path) return "暂未填写";
   const parts = String(path).split(/[,，\s]+/).filter(Boolean);
   if (!parts.length) return "暂未填写";
-  const deduped = [];
+  const deduped: string[] = [];
   parts.forEach((p) => {
     if (!deduped.length || deduped[deduped.length - 1] !== p) {
       deduped.push(p);
@@ -269,7 +292,8 @@ function formatRegion(path) {
 }
 
 // 打开工商资质信息弹窗
-function openLicence(store) {
+function openLicence(store: StoreRow) {
+  if (store.id == null) return;
   currentStore.value = store;
   licenceData.value = null;
   licenceDialogVisible.value = true;
@@ -277,7 +301,7 @@ function openLicence(store) {
   getLicencePhoto(store.id)
     .then((res) => {
       if (res && res.success && res.result) {
-        licenceData.value = res.result;
+        licenceData.value = asVo<StoreLicenceInfo>(res.result);
       } else {
         licenceData.value = null;
       }
@@ -291,7 +315,7 @@ function openLicence(store) {
 }
 
 // 搜索框（店铺模式）回调：写入 URL，便于刷新 / 回退
-function handleSearch(keyword) {
+function handleSearch(keyword?: string) {
   const value = keyword || "";
   if (value === (route.query.keyword || "")) {
     params.storeName = value;
@@ -302,7 +326,7 @@ function handleSearch(keyword) {
   router.push({ path: "/store-list", query: value ? { keyword: value } : {} });
 }
 
-function changeSort(index) {
+function changeSort(index: number) {
   sortIndex.value = index;
   const { value } = sortTools[index];
   params.sort = value;
@@ -316,7 +340,7 @@ function changeSelfOnly() {
   getStoreList();
 }
 
-function changePageSize(size) {
+function changePageSize(size: number) {
   params.pageSize = size;
   params.pageNumber = 1;
   getStoreList();
@@ -356,7 +380,7 @@ function getStoreList() {
 }
 
 // 加载每个店铺的预览商品与收藏状态（失败不影响列表展示）
-function loadStoreExtras(list) {
+function loadStoreExtras(list: StoreRow[]) {
   const logged = !!storage.getItem("userInfo");
   list.forEach((store) => {
     const storeId = store.id;
@@ -388,8 +412,9 @@ function loadStoreExtras(list) {
   });
 }
 
-async function toggleCollect(store) {
+async function toggleCollect(store: StoreRow) {
   const storeId = store.id;
+  if (storeId == null) return;
   if (!storage.getItem("userInfo")) {
     Message.warning("请先登录");
     router.push("/login");
@@ -420,7 +445,15 @@ async function toggleCollect(store) {
   }
 }
 
-function escapeHtml(str) {
+// 店铺 logo 加载失败时隐藏图片（EventTarget 先收窄为 HTMLImageElement 再改样式）
+function hideBrokenImage(event: Event) {
+  const target = event.target;
+  if (target instanceof HTMLImageElement) {
+    target.style.visibility = "hidden";
+  }
+}
+
+function escapeHtml(str: string) {
   return String(str)
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
@@ -430,7 +463,7 @@ function escapeHtml(str) {
 }
 
 // 店铺名关键词高亮（先转义，避免 XSS）
-function highlight(name) {
+function highlight(name?: string) {
   const text = escapeHtml(name || "");
   const keyword = (params.storeName || "").trim();
   if (!keyword) return text;
@@ -438,7 +471,7 @@ function highlight(name) {
   return text.replace(new RegExp(escapedKeyword, "gi"), (m) => `<em class="hl">${m}</em>`);
 }
 
-function goShopPage(id) {
+function goShopPage(id?: Id) {
   if (!id) {
     Message.warning("店铺信息不存在");
     return;
@@ -446,7 +479,7 @@ function goShopPage(id) {
   router.push({ path: "/merchant", query: { id } });
 }
 
-function goGoodsDetail(skuId, goodsId) {
+function goGoodsDetail(skuId?: Id, goodsId?: Id) {
   const location = { path: "/goods-detail", query: { skuId, goodsId } };
   window.open(router.resolve(location).href, "_blank");
 }

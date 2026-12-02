@@ -105,6 +105,7 @@
 
 <script setup lang="ts">
 import type { LoginForm, SmsLoginForm } from "@/types/vo/common";
+import type { FormInstance } from "element-plus";
 import { computed, onMounted, reactive, ref } from "vue";
 import { useRouter } from "vue-router";
 import { Message } from "@/utils/message";
@@ -155,9 +156,15 @@ const codeMsg = ref('发送验证码'); // 验证码文字
 const interval = ref<ReturnType<typeof setInterval> | null>(null); // 定时器
 const time = ref(60); // 倒计时时间
 
-const formFirstRef = ref(null);
-const formRef = ref(null);
-const verifyRef = ref(null);
+// 拼图验证码组件通过 defineExpose 暴露的可调用方法
+interface VerifyInstance {
+  init: () => void;
+  close: () => void;
+}
+
+const formFirstRef = ref<FormInstance | null>(null);
+const formRef = ref<FormInstance | null>(null);
+const verifyRef = ref<VerifyInstance | null>(null);
 
 function hideVerify() {
   verifyRef.value?.close?.();
@@ -165,7 +172,9 @@ function hideVerify() {
 
 // 提交短信验证码，修改密码
 function next () {
-  formFirstRef.value.validate((valid) => {
+  const firstForm = formFirstRef.value;
+  if (!firstForm) return;
+  firstForm.validate((valid) => {
     if (valid) {
       loading.value = true;
       let data = JSON.parse(JSON.stringify(formFirst));
@@ -183,7 +192,9 @@ function next () {
 }
 
 function handleSubmit () { // 提交密码
-  formRef.value.validate(valid => {
+  const pwdForm = formRef.value;
+  if (!pwdForm) return;
+  pwdForm.validate(valid => {
     if (valid) {
       let params = JSON.parse(JSON.stringify(form));
       if (params.password !== params.oncePasd) {
@@ -255,7 +266,7 @@ function verifyBtnClick () {
 
 onMounted(() => {
   (document.querySelector('.forget-password') as HTMLElement | null)!.style.height = window.innerHeight + 'px'
-  formFirstRef.value.resetFields();
+  formFirstRef.value?.resetFields();
 });
 </script>
 

@@ -31,7 +31,7 @@
                 <el-menu-item
                   v-for="(chlidren, i) in menu.menus"
                   :key="i"
-                  :index="chlidren.path"
+                  :index="chlidren.path ?? ''"
                 >
                   <el-icon><component :is="menuIcon(chlidren.icon)" /></el-icon>
                   <span>{{ chlidren.title }}</span>
@@ -72,6 +72,8 @@ import {
   Warning,
 } from '@element-plus/icons-vue';
 import menuList from "./menu";
+import { asVo } from "@/types/vo/common";
+import type { MemberInfo } from "@/types/vo/common";
 import Storage from "@/plugins/storage.js";
 import { refreshUnreadMessage } from "@/utils/unreadMessage";
 import { useAppStore } from "@/stores/app";
@@ -101,11 +103,18 @@ const MENU_ICONS = {
   Warning,
 };
 
-const userInfo = computed(() => {
-  if (Storage.getItem("userInfo")) {
-    return JSON.parse(Storage.getItem("userInfo"));
+const userInfo = computed<MemberInfo>(() => {
+  const raw = Storage.getItem("userInfo");
+  if (!raw) {
+    return {};
   }
-  return {};
+  try {
+    // 缓存内容是登录时写入的用户快照，按 MemberInfo 收窄
+    return asVo<MemberInfo>(JSON.parse(raw));
+  } catch {
+    // 缓存被写坏时按未登录处理，避免整页渲染失败
+    return {};
+  }
 });
 
 const unreadMsg = computed(() => appStore.unreadMsg);

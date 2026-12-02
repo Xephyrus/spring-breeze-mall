@@ -86,7 +86,7 @@ export function bindGiftCardCashMemberCard(data: Query): Promise<BuyerResponse> 
 /**
  * 激活礼品卡
  */
-export function activateGiftCardCashMemberCard(memberCardId: Query): Promise<BuyerResponse> {
+export function activateGiftCardCashMemberCard(memberCardId: string | number): Promise<BuyerResponse> {
   return request({
     url: `/buyer/promotion/giftCardCash/memberCard/${memberCardId}/activate`,
     method: Method.POST,

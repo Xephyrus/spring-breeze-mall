@@ -20,7 +20,7 @@
         v-for="(item, index) in conData.options.list[currentIndex]"
         :key="index"
         class="hover-pointer"
-        @click="linkTo(item.url)"
+        @click="linkTo(item.url ?? '')"
       >
         <img :src="item.img" loading="lazy" decoding="async" width="210" height="210" :alt="item.name" />
         <p>{{ item.name }}</p>
@@ -33,12 +33,33 @@
 </template>
 <script setup lang="ts">
 import { onMounted, ref, watch } from 'vue';
+import type { PropType } from 'vue';
 import { useRouter } from 'vue-router';
+
+/** 锚点导航项 */
+interface NotEnoughNavItem {
+  title?: string;
+  desc?: string;
+}
+/** 楼层商品卡片 */
+interface NotEnoughGoods {
+  url?: string;
+  img?: string;
+  name?: string;
+  price?: string | number;
+}
+/** 楼层配置：navList 是锚点导航，list 是与导航一一对应的分组商品 */
+interface NotEnoughFloor {
+  options: {
+    navList: NotEnoughNavItem[];
+    list: NotEnoughGoods[][];
+  };
+}
 
 const props = defineProps({
   data: {
-    type: Object,
-    default: null,
+    type: Object as PropType<NotEnoughFloor>,
+    default: () => ({ options: { navList: [], list: [] } }),
   },
 });
 
@@ -52,9 +73,9 @@ const scrollHieght = ref(0);
 const topSearchShow = ref(true); //展示 导航条
 const topIndex = ref(0); // 当前滚动条位置 （取整）
 const scrollTops = ref(0);
-const open = ref('');
+const open = ref(false); // 图钉是否吸顶
 const currentIndex = ref(0); // 当前分类下标
-const conData = ref(props.data); // 装修数据
+const conData = ref<NotEnoughFloor>(props.data); // 装修数据
 const showContent = ref(true); // 是否展示内容
 
 watch(
@@ -79,23 +100,23 @@ function handleScrollx() {
   // }
 }
 
-function toguid(path, id) {
-  localStorage.setItem('toId', id);
+function toguid(path: string, id: string | number) {
+  localStorage.setItem('toId', String(id));
   router.push(path);
 }
 
-function change(status) { //获取是否获取到图钉
-  open.value = status
+function change(value: unknown) { //获取是否获取到图钉
+  open.value = value === true
 }
 
 function gotoDemo() { // 跳转到demo的位置
   if (open.value) { // 获取到图钉之后在跳转当前位置
-    document.querySelector("#demo").scrollIntoView(true);
+    document.querySelector("#demo")?.scrollIntoView(true);
   }
   //scrollIntoView()可以在所有的HTML元素上调用，通过滚动浏览器窗口或某个容器元素
 }
 
-function changeCurr(index) {
+function changeCurr(index: number) {
   // 选择分类
   currentIndex.value = index;
 }

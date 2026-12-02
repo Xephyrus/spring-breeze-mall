@@ -211,9 +211,9 @@
           <li
             v-for="(item, index) in couponList"
             class="pay-coupon"
-            :class="{ 'is-used': usedCouponId.includes(item.id) }"
+            :class="{ 'is-used': isCouponUsed(item.id) }"
             :key="index"
-            @click="useCoupon(item.id, !usedCouponId.includes(item.id))"
+            @click="useCoupon(item.id, !isCouponUsed(item.id))"
           >
             <div class="pay-coupon-price">
               <template v-if="item.couponType === 'PRICE'">￥{{ $filters.unitPrice(item.price) }}</template>
@@ -357,6 +357,7 @@ import {
 import { getStoreAddress } from "@/api/shopentry.js"
 import { canUseCouponList } from "@/api/member.js";
 import { isECoupon, shouldSkipPaymentPage } from "@/constants/goodsType";
+import type { TradeResultLike } from "@/constants/goodsType";
 import { useAppStore } from "@/stores/app";
 import type { Query } from "@/types/api";
 import { asObject, asPage, asVo, asDict } from "@/types/vo/common";
@@ -366,6 +367,7 @@ import type {
   CartShop,
   CouponRow,
   GiftCardRow,
+  Id,
   IdList,
   InvoiceRow,
   PriceDetail,
@@ -381,8 +383,9 @@ const instance = getCurrentInstance();
 
 const logoImg = computed(() => appStore.logoImg);
 
-const invModal = ref(null);
-const address = ref(null);
+// 模板 ref：子组件通过 defineExpose 暴露 show() / invoiceAvailable
+const invModal = ref<InstanceType<typeof invoiceModal> | null>(null);
+const address = ref<InstanceType<typeof addressManage> | null>(null);
 
 const selectedStoreAddress = ref<VoRow>({});
 const selectMethod = ref('');
@@ -524,7 +527,7 @@ async function getDistribution() {
     let shopList;
     if (shopRes.success) {
       shopList = shopRes.result || [];
-      let way = [];
+      let way: Array<{ value: string; label: string }> = [];
       shippingWay.forEach((item) => {
         shopList.forEach((child) => {
           if (item.value == child) {
@@ -588,7 +591,7 @@ function getGoodsDetail() {
         priceDetailDTO.value = result.priceDetailDTO || {};
         skuList.value = result.skuList || [];
         if (skuList.value[0]?.goodsSku) {
-          goodsType.value = skuList.value[0].goodsSku.goodsType;
+          goodsType.value = skuList.value[0].goodsSku.goodsType ?? "";
         }
         storeId.value = String(goodsList.value[0]?.storeId ?? '')
         if (result.receiptVO) {
@@ -613,7 +616,7 @@ function getGoodsDetail() {
               result.storeCoupons[storeMemberCouponsId];
         }
         if (notSupArea) {
-          let content = [];
+          const content: string[] = [];
           let title = "";
           notSupArea.forEach((e) => {
             title = e.errorMessage;
@@ -638,15 +641,17 @@ function getGoodsDetail() {
         const couponKeys = Object.keys(selectedCoupon.value);
         if (couponKeys.length) {
           couponList.value.forEach((e) => {
+            const couponId = e.id;
+            if (couponId == null) return;
             if (
-              selectedCoupon.value[e.id] &&
-              e.id === selectedCoupon.value[e.id]?.memberCoupon?.id
+              selectedCoupon.value[couponId] &&
+              couponId === selectedCoupon.value[couponId]?.memberCoupon?.id
             ) {
-              usedCouponId.value.push(e.id);
+              usedCouponId.value.push(couponId);
             }
           });
           nextTick(() => {
-            instance.proxy.$forceUpdate();
+            instance?.proxy?.$forceUpdate();
           });
         }
         giftCardDeductItems.value = Array.isArray(result.giftCardDeductItems)
@@ -766,12 +771,14 @@ function getCouponNum() {
   couponNum({ way: String(route.query.way ?? '') }).then((res) => {
     canUseCouponNum.value = Number(res.result) || 0;
     if (res.result) {
-      let storeArr = [];
-      let skuArr = [];
+      const storeArr: Id[] = [];
+      const skuArr: Id[] = [];
       goodsList.value.forEach((e) => {
-        storeArr.push(e.storeId);
+        const storeId = e.storeId;
+        if (storeId != null) storeArr.push(storeId);
         e.skuList?.forEach((i) => {
-          skuArr.push(i.goodsSku?.id);
+          const skuId = i.goodsSku?.id;
+          if (skuId != null) skuArr.push(skuId);
         });
       });
       let params = {
@@ -789,12 +796,14 @@ function getCouponNum() {
         usedCouponId.value = [];
         if (couponKeys.length) {
           couponList.value.forEach((e) => {
-            if (e.id === selectedCoupon.value[String(couponKeys[0])]?.memberCoupon?.id) {
-              usedCouponId.value.push(e.id);
+            const couponId = e.id;
+            if (couponId == null) return;
+            if (couponId === selectedCoupon.value[String(couponKeys[0])]?.memberCoupon?.id) {
+              usedCouponId.value.push(couponId);
             }
           });
           nextTick(() => {
-            instance.proxy.$forceUpdate();
+            instance?.proxy?.$forceUpdate();
           });
         }
       }).catch((err) => {
@@ -853,7 +862,9 @@ function selectAddress(item) {
 }
 function selectStoreAddress(item) {
   // 选择自提地址
-  setStoreAddressId(item.id, String(route.query.way ?? "") as any).then((res) => {
+  // 接口签名把 way 声明为 Query，但实现是拼进 URL 的字符串（见 api/cart.ts），
+  // 在 API 边界用 unknown 断言桥接签名与实际类型，不改请求行为
+  setStoreAddressId(item.id, String(route.query.way ?? "") as unknown as Query).then((res) => {
     if (res.success) {
       Message.success("选择自提地址成功");
       selectedStoreAddress.value = item;
@@ -879,10 +890,14 @@ function selectDeliverMethod(item) {
     console.warn("切换配送方式失败", err);
   });
 }
+// 优惠券是否已选用（id 可能缺失，缺省视为未选用）
+function isCouponUsed(id: Id | undefined): boolean {
+  return id != null && usedCouponId.value.includes(id);
+}
 function editAddress(id) {
   // 编辑地址
   addrId.value = id;
-  address.value.show();
+  address.value?.show();
 }
 function addrChange() {
   // 添加，编辑地址回显
@@ -929,8 +944,9 @@ function goShopPage(id) {
     query: { id: id },
   });
 }
-function useCoupon(id, used) {
+function useCoupon(id: Id | undefined, used: boolean) {
   // 使用优惠券
+  if (id == null) return;
   let params = {
     way: String(route.query.way ?? ''),
     memberCouponId: id,
@@ -945,33 +961,34 @@ function useCoupon(id, used) {
 }
 function editInvoice() {
   // 编辑发票信息
+  if (!invModal.value) return;
   invModal.value.invoiceAvailable = true;
 }
 function getInvMsg(item) {
   // 获取发票信息
   if (item) {
     init();
-    invModal.value.invoiceAvailable = false;
+    if (invModal.value) invModal.value.invoiceAvailable = false;
   }
 }
 
 function pay() {
   // 结算
-  const params = {
-    client: "PC",
-    remark: [],
-    way: String(route.query.way ?? ''),
-  };
+  const remarks: Array<{ remark: string; storeId?: Id }> = [];
   goodsList.value.forEach((e) => {
     if (e.remark) {
-      params.remark.push({
+      remarks.push({
         remark: e.remark,
         storeId: e.storeId,
       });
     }
   });
 
-  if (!params.remark.length) delete params.remark;
+  const params: Query = {
+    client: "PC",
+    way: String(route.query.way ?? ''),
+  };
+  if (remarks.length) params.remark = remarks;
 
   Spin.show();
   createTrade(params)
@@ -979,7 +996,7 @@ function pay() {
       Spin.hide();
       if (res.success) {
         const way = params.way;
-        if (shouldSkipPaymentPage(asVo(res.result), way)) {
+        if (shouldSkipPaymentPage(asVo<TradeResultLike>(res.result), String(way ?? ""))) {
           router.push("/pay-done");
           return;
         }

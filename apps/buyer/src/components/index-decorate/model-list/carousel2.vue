@@ -57,7 +57,7 @@
 
 <script setup lang="ts">
 import { asPage } from "@/types/vo/common";
-import type { ArticleRow, MemberInfo, PageQuery } from "@/types/vo/common";
+import type { ArticleRow, Id, MemberInfo, PageQuery } from "@/types/vo/common";
 import { onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { articleList as getArticleListApi } from '@/api/common.js'
@@ -88,15 +88,17 @@ function getArticleList () { // 获取常见问题列表
   })
 }
 
-function goArticle (id) { // 跳转文章详情
+function goArticle (id?: Id) { // 跳转文章详情
+  if (id == null) return // 缺文章 id 时不跳转
   router.push({
     path: '/article',
-    query: {id}
+    query: {id: String(id)}
   });
 }
 
 onMounted(() => {
-  if (storage.getItem('userInfo')) userInfo.value = JSON.parse(storage.getItem('userInfo'));
+  const raw = storage.getItem('userInfo');
+  if (raw) userInfo.value = JSON.parse(raw);
   getArticleList()
 })
 </script>

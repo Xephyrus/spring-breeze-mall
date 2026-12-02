@@ -296,8 +296,9 @@ function getGoodsList() {
   goodsListApi(params)
     .then((res) => {
       if (res.success) {
-        goodsList.value = asPage(res.result).records;
-        total.value = asPage(res.result).total;
+        const page = asPage<GoodsSku>(res.result);
+        goodsList.value = page.records;
+        total.value = page.total;
       }
     })
     .catch((err) => {

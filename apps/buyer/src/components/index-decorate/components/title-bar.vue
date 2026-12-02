@@ -52,7 +52,7 @@ const props = defineProps({
   }
 });
 
-function handleNavigate(url) {
+function handleNavigate(url?: string) {
   if (!url) return;
   if (/^https?:\/\//i.test(url)) {
     window.open(url, '_blank');

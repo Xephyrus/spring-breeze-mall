@@ -95,7 +95,7 @@ function getGoodsDetail (val?) {
         const result = asDict(res.result);
         const cateName = result.categoryName;
         const cateId = String(result.data?.categoryPath ?? "").split(",");
-        const cateArr = [];
+        const cateArr: CategoryNode[] = [];
         cateId.forEach((e, index) => {
           // 插入分类id和name
           cateArr.push({
@@ -103,11 +103,13 @@ function getGoodsDetail (val?) {
             name: cateName ? cateName[index] : "",
           });
         });
-        categoryBar.value = cateArr as CategoryNode[];
-        goodsMsg.value = asVo<GoodsSku>(res.result);
-        if (!goodsMsg.value.data.intro) {
-          goodsMsg.value.data.intro = ''
+        categoryBar.value = cateArr;
+        const detail = asVo<GoodsSku>(res.result);
+        // 详情模板统一从 data 读取，接口未带介绍时补空串，避免模板取空
+        if (detail.data && !detail.data.intro) {
+          detail.data.intro = ''
         }
+        goodsMsg.value = detail;
       } else {
         Message.error(res.message);
         isLoading.value = false
@@ -123,10 +125,11 @@ function getGoodsDetail (val?) {
 
 function goGoodsList (currIndex) {
   // 跳转商品列表
-  const arr = [];
+  // 面包屑前缀类目 id 拼成列表查询的 categoryId（与原有拼接结果保持一致）
+  const arr: string[] = [];
   categoryBar.value.forEach((e, index) => {
     if (index <= currIndex) {
-      arr.push(e.id);
+      arr.push(String(e.id ?? ""));
     }
   });
   return {

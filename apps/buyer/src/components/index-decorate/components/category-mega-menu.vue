@@ -90,7 +90,24 @@ import { ref, computed, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { ArrowRight } from '@element-plus/icons-vue';
 import { getCategory } from '@/api/goods';
-import type { CategoryNode } from '@/types/vo/common';
+import type { Id } from '@/types/vo/common';
+
+/** 旧版配置的二级分类：items 为字符串或对象形式的末级分类 */
+interface MegaMenuSubCategory {
+  id?: Id;
+  name?: string;
+  items?: Array<string | { name?: string }>;
+}
+
+/** 装修分类节点：children 为二级分类，subCategories 为旧版二级容器 */
+interface MegaMenuCategory {
+  id?: Id;
+  name?: string;
+  title?: string;
+  parentId?: Id;
+  children?: MegaMenuCategory[];
+  subCategories?: MegaMenuSubCategory[];
+}
 
 const props = defineProps({
   options: {
@@ -179,9 +196,9 @@ const fallbackCategories = [
   }
 ];
 
-const systemCategories = ref<CategoryNode[]>([]);
+const systemCategories = ref<MegaMenuCategory[]>([]);
 const activeIndex = ref(-1);
-const activeCategory = ref(null);
+const activeCategory = ref<MegaMenuCategory | null>(null);
 const panelVisible = ref(false);
 
 const isCustomSource = computed(() => {
@@ -203,7 +220,7 @@ const isCustomSource = computed(() => {
   return false;
 });
 
-const displayCategories = computed(() => {
+const displayCategories = computed<MegaMenuCategory[]>(() => {
   if (isCustomSource.value && Array.isArray(props.options?.categories) && props.options.categories.length) {
     return props.options.categories.map(c => ({
       ...c,
@@ -217,15 +234,16 @@ const displayCategories = computed(() => {
 });
 
 const activeChildren = computed(() => {
-  if (!activeCategory.value) return [];
-  if (Array.isArray(activeCategory.value.children) && activeCategory.value.children.length) {
-    return activeCategory.value.children;
+  const category = activeCategory.value; // 提前取值，闭包内仍能保持非空收窄
+  if (!category) return [];
+  if (Array.isArray(category.children) && category.children.length) {
+    return category.children;
   }
-  if (Array.isArray(activeCategory.value.subCategories) && activeCategory.value.subCategories.length) {
-    return activeCategory.value.subCategories.map((s, idx) => ({
+  if (Array.isArray(category.subCategories) && category.subCategories.length) {
+    return category.subCategories.map((s, idx) => ({
       id: s.id || `sub_${idx}`,
       name: s.name,
-      parentId: activeCategory.value.id,
+      parentId: category.id,
       children: (s.items || []).map((it, iIdx) => ({
         id: `leaf_${idx}_${iIdx}`,
         name: typeof it === 'string' ? it : it.name,
@@ -236,7 +254,7 @@ const activeChildren = computed(() => {
   return [];
 });
 
-function handleMouseEnter(idx, cat) {
+function handleMouseEnter(idx: number, cat: MegaMenuCategory) {
   activeIndex.value = idx;
   activeCategory.value = cat;
   if (cat.children && cat.children.length) {
@@ -258,8 +276,8 @@ function handleMouseLeave() {
   activeCategory.value = null;
 }
 
-function goGoodsList(id, secondId?, firstId?) {
-  const arr = [firstId, secondId, id];
+function goGoodsList(id?: Id, secondId?: Id, firstId?: Id) {
+  const arr: Array<Id | undefined> = [firstId, secondId, id];
   if (!arr[1]) arr.splice(0, 2);
   if (!arr[0]) arr.shift();
   router.push({

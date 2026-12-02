@@ -259,7 +259,7 @@ export function afterSaleList(params: Query = {}): Promise<BuyerResponse> {
 }
 
 // 获取申请售后页面信息
-export function afterSaleInfo(sn: Query): Promise<BuyerResponse> {
+export function afterSaleInfo(sn: string | number): Promise<BuyerResponse> {
   return request({
     url: `/buyer/order/afterSale/applyAfterSaleInfo/${sn}`,
     method: Method.GET,
@@ -268,7 +268,7 @@ export function afterSaleInfo(sn: Query): Promise<BuyerResponse> {
 }
 
 // 获取申请售后、投诉原因
-export function afterSaleReason(serviceType: Query): Promise<BuyerResponse> {
+export function afterSaleReason(serviceType: string | number): Promise<BuyerResponse> {
   return request({
     url: `/buyer/order/afterSale/get/afterSaleReason/${serviceType}`,
     method: Method.GET,
@@ -276,7 +276,7 @@ export function afterSaleReason(serviceType: Query): Promise<BuyerResponse> {
   });
 }
 // 获取申请售后详情
-export function afterSaleDetail(sn: Query): Promise<BuyerResponse> {
+export function afterSaleDetail(sn: string | number): Promise<BuyerResponse> {
   return request({
     url: `/buyer/order/afterSale/get/${sn}`,
     method: Method.GET,
@@ -284,7 +284,7 @@ export function afterSaleDetail(sn: Query): Promise<BuyerResponse> {
   });
 }
 // 售后日志
-export function afterSaleLog(sn: Query): Promise<BuyerResponse> {
+export function afterSaleLog(sn: string | number): Promise<BuyerResponse> {
   return request({
     url: `/buyer/order/afterSale/get/getAfterSaleLog/${sn}`,
     method: Method.GET,

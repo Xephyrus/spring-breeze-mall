@@ -60,7 +60,7 @@ const params = ref(route.query);
 const num = ref(0);
 const payLoading = ref(false);
 const payError = ref('');
-let interval = null;
+let interval: ReturnType<typeof setInterval> | null = null;
 
 const payWayName = computed(() => {
   return params.value.paymentMethod === 'ALIPAY' ? '支付宝' : '微信';

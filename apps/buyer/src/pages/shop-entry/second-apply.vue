@@ -44,6 +44,7 @@
 </template>
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, reactive, ref } from 'vue';
+import type { FormInstance } from 'element-plus';
 import { applySecond } from '@/api/shopentry';
 import type { ShopEntryForm } from '@/types/vo/common';
 
@@ -57,7 +58,7 @@ const props = defineProps({
   }
 });
 
-const secondForm = ref(null);
+const secondForm = ref<FormInstance | null>(null);
 const loading = ref(false); // 加载状态
 const form = reactive<ShopEntryForm>({}); // 表单数据
 const rules = { // 验证规则
@@ -77,7 +78,7 @@ const rules = { // 验证规则
 
 // 下一步
 function next() {
-  secondForm.value.validate((valid) => {
+  secondForm.value?.validate((valid) => {
     if (valid) {
       loading.value = true;
       applySecond(form)

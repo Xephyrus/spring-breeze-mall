@@ -101,7 +101,7 @@ const emit = defineEmits(['change']);
 
 const route = useRoute();
 
-const invoice = ref<string | number | boolean>(1); // 1 电子普通发票 2 增值税专用发票
+const invoice = ref<string | number | boolean | undefined>(1); // 1 电子普通发票 2 增值税专用发票
 const invoiceAvailable = ref(false);
 const loading = ref(false);
 const invoiceForm = ref({
@@ -109,7 +109,7 @@ const invoiceForm = ref({
   personalName: '',
   companyName: '',
   taxpayerId: '',
-  receiptContent: '商品明细' as string | number | boolean,
+  receiptContent: '商品明细' as string | number | boolean | undefined,
   receiptPhone: '',
   receiptEmail: '',
   companyAddress: '',
@@ -117,7 +117,7 @@ const invoiceForm = ref({
   bankName: '',
   bankAccount: ''
 });
-const type = ref<string | number | boolean>(1);
+const type = ref<string | number | boolean | undefined>(1);
 
 const formRef = ref<FormInstance | null>(null);
 
@@ -249,8 +249,12 @@ async function save () {
     invoiceForm.value.receiptContent = '商品明细';
   }
 
-  return await new Promise(resolve => {
-    formRef.value.validate(valid => resolve(valid));
+  // 提交按钮只在表单已渲染时可点，这里判空只为收窄类型（缺表单时不做校验直接通过）
+  const form = formRef.value;
+  if (!form) return true;
+
+  return await new Promise<boolean>(resolve => {
+    form.validate(valid => resolve(valid));
   });
 }
 

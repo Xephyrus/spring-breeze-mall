@@ -50,13 +50,13 @@ const userInfo = computed(() => {
 // 购物车商品数量
 const cartNum = computed(() => appStore.cartNum)
 
-function showCartNum (item) { // 获取购物车数量
+function showCartNum (item: { title?: string }) { // 获取购物车数量
   if (userInfo.value && item.title === '购物车') {
     getCartList()
   }
 }
 
-function clickBar (val) { // tabbar点击操作
+function clickBar (val: { title?: string; path?: string; [key: string]: unknown }) { // tabbar点击操作
   if (!userInfo.value) {
     Modal.confirm({
       title: '请登录',

@@ -54,7 +54,7 @@ const endTime = ref(0);
 const endText = ref('订单已超时取消');
 const isStart = ref(false);
 const now = ref(Date.now());
-let countdownTimer = null;
+let countdownTimer: ReturnType<typeof setInterval> | null = null;
 
 const countdownText = computed(() => {
   if (!isStart.value || !endTime.value) return '';

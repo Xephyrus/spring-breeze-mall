@@ -228,7 +228,7 @@ function entryControl(val) {
 
 onMounted(() => {
   if (storage.getItem("userInfo"))
-    userInfo.value = JSON.parse(storage.getItem("userInfo"));
+    userInfo.value = JSON.parse(storage.getItem("userInfo") || "{}");
 });
 </script>
 

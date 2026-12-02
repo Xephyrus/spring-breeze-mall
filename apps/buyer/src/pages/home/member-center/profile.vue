@@ -45,6 +45,7 @@
 <script setup lang="ts">
 import { asVo } from "@/types/vo/common";
 import type { MemberInfo, TokenPair } from "@/types/vo/common";
+import type { FormInstance } from "element-plus";
 import { onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { Message } from "@/utils/message";
@@ -59,7 +60,7 @@ defineOptions({ name: 'Profile' });
 const route = useRoute();
 const router = useRouter();
 
-const formRef = ref(null);
+const formRef = ref<FormInstance | null>(null);
 
 const rules = { // 验证规则
   nickName: [{required: true, message: '用户昵称不能为空'}, { max: 16, message: '用户昵称不能超过15个字符' }]
@@ -133,7 +134,9 @@ function formatBirthday (value) {
   return `${yyyy}-${mm}-${dd}`
 }
 function save () { // 保存
-  formRef.value.validate(valid => {
+  const form = formRef.value;
+  if (!form) return;
+  form.validate(valid => {
     if (valid) {
       let params = {
         birthday: formatBirthday(formItem.value.birthday),

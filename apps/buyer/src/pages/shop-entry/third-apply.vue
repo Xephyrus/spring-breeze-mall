@@ -13,7 +13,7 @@
       <el-form-item prop="storeLogo" label="店铺logo">
         <div class="upload-wrap">
           <el-upload
-            v-if="form.storeLogo.length < 1"
+            v-if="(form.storeLogo?.length ?? 0) < 1"
             :show-file-list="false"
             :on-success="handleSuccess"
             accept=".jpg,.jpeg,.png,.gif"
@@ -104,6 +104,7 @@
 </template>
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, reactive, ref } from "vue";
+import type { FormInstance } from "element-plus";
 import { Message } from "@/utils/message";
 import { Delete, Loading, Location, Plus, View } from '@element-plus/icons-vue';
 import { applyThird } from '@/api/shopentry';
@@ -128,8 +129,8 @@ const props = defineProps({
   }
 });
 
-const thirdFormRef = ref(null);
-const map = ref(null);
+const thirdFormRef = ref<FormInstance | null>(null);
+const map = ref<{ open: () => void } | null>(null);
 
 const loading = ref(false); // 加载状态
 const uploadLoading = ref(false); // 上传加载状态
@@ -167,12 +168,12 @@ function openMap() {
 
 // 下一步
 function next () {
-  thirdFormRef.value.validate((valid) => {
+  thirdFormRef.value?.validate((valid) => {
     if (valid) {
       loading.value = true;
       let params = JSON.parse(JSON.stringify(form.value));
-      params.storeLogo = form.value.storeLogo.toString();
-      params.goodsManagementCategory = form.value.goodsManagementCategory.toString();
+      params.storeLogo = String(form.value.storeLogo ?? '');
+      params.goodsManagementCategory = String(form.value.goodsManagementCategory ?? '');
       applyThird(params)
         .then((res) => {
           loading.value = false;
@@ -190,7 +191,7 @@ function next () {
 // 上传之前
 function beforeUpload (file) {
   uploadLoading.value = true;
-  if (form.value.storeLogo.length >= 1) {
+  if ((form.value.storeLogo?.length ?? 0) >= 1) {
     Message.warning('最多上传一张图片')
     uploadLoading.value = false;
     return false;

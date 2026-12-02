@@ -103,7 +103,8 @@ const props = defineProps({
 
 type MetricState = { status: string; value: number };
 type MetricKey = 'cart' | 'coupons' | 'orders';
-type BuyerCountRes = { success?: boolean; result?: any };
+/** 计数类接口返回：购物车 result 直接是数量，分页接口用 result.total */
+type BuyerCountRes = { success?: boolean; result?: unknown };
 
 const userInfo = ref<MemberInfo>({});
 const isLoggedIn = ref(false);
@@ -134,7 +135,7 @@ let metricsLoading = false;
 const hasMetricError = computed(() => Object.values(metrics).some((item) => item.status === 'error'));
 
 /** 游客显示 0；已登录时区分加载、失败和真实的零值，购物车随公共状态更新。 */
-function metricText(key) {
+function metricText(key: MetricKey) {
   if (!isLoggedIn.value) return 0;
   const metric = metrics[key];
   if (metric.status === 'loading' || metric.status === 'idle') return '…';
@@ -143,7 +144,7 @@ function metricText(key) {
 }
 
 /** 将装修默认的历史地址映射到现有列表，保留商家配置的其他自定义链接。 */
-function metricUrl(key) {
+function metricUrl(key: MetricKey) {
   const isCoupon = key === 'coupons';
   const configured = isCoupon ? props.options.couponUrl : props.options.orderUrl;
   const legacy = isCoupon ? '/member/coupon' : '/member/order';
@@ -174,7 +175,11 @@ async function loadMetrics() {
     metrics[key].status = 'loading';
     try {
       const response = await fetchCount();
-      const raw = key === 'cart' ? response?.result : response?.result?.total;
+      const result = response?.result;
+      // 购物车接口 result 就是数量；分页接口取 result.total
+      const raw = key === 'cart'
+        ? result
+        : (typeof result === 'object' && result !== null && 'total' in result ? result.total : undefined);
       const count = Number(raw);
       if (!response?.success || raw == null || !Number.isSafeInteger(count) || count < 0) {
         throw new Error('无效的数量响应');
@@ -214,7 +219,7 @@ const subtitle = computed(() => isLoggedIn.value
   ? '查看我的订单与专属权益'
   : (props.options.subtitle || '登录后查看专属权益'));
 
-function handleNavigate(url) {
+function handleNavigate(url?: string) {
   if (!url) return;
   if (/^https?:\/\//i.test(url)) {
     window.open(url, '_blank');
@@ -237,8 +242,8 @@ const iconMap = {
   Service
 };
 
-function getServiceIcon(iconName) {
-  return iconMap[iconName] || Service;
+function getServiceIcon(iconName?: string) {
+  return (iconName && iconMap[iconName as keyof typeof iconMap]) || Service;
 }
 
 const displayServices = computed(() => {
@@ -249,13 +254,13 @@ const displayServices = computed(() => {
 });
 
 /** 兼容装修中保存的旧默认入口，仅修正已知地址，不覆盖其他自定义链接。 */
-function normalizeService(service) {
-  const legacyRoutes = {
+function normalizeService(service: { name?: string; url?: string; icon?: string; [key: string]: unknown }) {
+  const legacyRoutes: Record<string, string> = {
     '/member/favorites': '/home/favorites',
     '/member/footprint': '/home/my-tracks',
     '/couponCenter': '/coupon'
   };
-  const url = legacyRoutes[service.url] || service.url;
+  const url = (service.url && legacyRoutes[service.url]) || service.url;
   let name = service.name;
   if (name === '红包' && url === '/coupon') name = '领券';
   if (name === '客服' && url === '/article') name = '帮助';

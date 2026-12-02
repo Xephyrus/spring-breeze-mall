@@ -55,7 +55,8 @@
                 :min="1"
                 :max="quantityMax"
                 :disabled="isOutOfStock"
-                v-model="count"
+                :model-value="count"
+                @update:model-value="onCountChange"
               />
               <span class="inventory"> 库存{{ displayStock }}</span>
             </div>
@@ -119,7 +120,7 @@ const isLoading = ref(false);
 const onceFlag = ref(true);
 const count = ref(1);
 const loading = ref(false);
-const itemIntroGoods = ref(null);
+const itemIntroGoods = ref<HTMLElement | null>(null);
 
 const isECouponSku = computed(() => {
   return isECoupon(goodsSku.value.goodsType);
@@ -159,6 +160,11 @@ function getGoodsDetail() {
       isLoading.value = false;
       router.push("/");
     });
+}
+
+/** 输入框清空时组件回传 undefined，按最小购买量 1 处理 */
+function onCountChange(val: number | undefined) {
+  count.value = val ?? 1;
 }
 
 function syncCountWithQuantity() {

@@ -75,6 +75,7 @@
 <script setup lang="ts">
 import { asVo } from "@/types/vo/common";
 import type { LoginForm, MemberInfo, VoRow } from "@/types/vo/common";
+import type { FormInstance } from "element-plus";
 import { computed, onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { Message } from "@/utils/message";
@@ -142,9 +143,9 @@ const ruleInline = { // 验证规则
   ]
 };
 
-const formDataRef = ref(null);
-const formRegisterRef = ref(null);
-const formDataUpdateRef = ref(null);
+const formDataRef = ref<FormInstance | null>(null);
+const formRegisterRef = ref<FormInstance | null>(null);
+const formDataUpdateRef = ref<FormInstance | null>(null);
 
 const displayMobile = computed(() => {
   if (!mobile.value) return '未绑定手机号';
@@ -182,9 +183,18 @@ function normalizePwdError (message) {
 
 // 修改
 function handleRegist () {
-  formRegisterRef.value.validate((valid) => {
+  const form = formRegisterRef.value;
+  if (!form) return;
+  form.validate((valid) => {
     if (valid) {
       const {newPassword, againPassword, password} = formRegister
+      // 表单规则已要求必填，这里收窄类型并杜绝空值提交
+      if (!newPassword || !againPassword || !password) {
+        Message.error({
+          content: '请完整填写密码'
+        });
+        return
+      }
       if (newPassword !== againPassword) {
         Message.error({
           content: '新密码和确认密码不一致'
@@ -210,7 +220,9 @@ function handleRegist () {
 
 // 提交验证
 function submitRegister () {
-  formDataRef.value.validate((valid) => {
+  const form = formDataRef.value;
+  if (!form) return;
+  form.validate((valid) => {
     if (valid) {
       showPwd.value = true
     }
@@ -219,10 +231,12 @@ function submitRegister () {
 
 // 设置密码
 function setPassword () {
-  formDataUpdateRef.value.validate((valid) => {
+  const form = formDataUpdateRef.value;
+  if (!form) return;
+  form.validate((valid) => {
     if (valid) {
       const {newPassword, againPassword} = formDataUpdate
-      if (newPassword === '') {
+      if (!newPassword) {
         Message.error({
           content: '请输入密码'
         });

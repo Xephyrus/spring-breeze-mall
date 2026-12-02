@@ -200,7 +200,7 @@
                   :min="1"
                   :max="quantityMax"
                   :disabled="isOutOfStock"
-                  v-model="count"
+                  v-model="countInput"
                   :precision="0"
                   @blur="changeCount"
                 ></el-input-number>
@@ -308,10 +308,23 @@ const route = useRoute();
 const router = useRouter();
 
 const count = ref(1); // 商品数量
+// el-input-number 清空输入时会回传 undefined，对外仍保持 number 数量
+const countInput = computed<number | undefined>({
+  get: () => count.value,
+  set: (val) => {
+    count.value = val ?? 1;
+  },
+});
 const mediaIndex = ref(0); // 展示媒体下标（相册图片/视频）
 const currentSelceted = ref<SpecOption[]>([]); // 当前商品sku
 const mediaList = ref<MediaItem[]>([]); // 媒体列表：视频项在前，图片统一为 { type, url }
-let dp: any = null; // DPlayer 实例，有视频时进页即创建（静音自动播放）
+/** DPlayer 实例（dplayer 包无类型声明，此处只约定本页用到的三个方法） */
+interface DPlayerInstance {
+  play: () => void;
+  pause: () => void;
+  destroy: () => void;
+}
+let dp: DPlayerInstance | null = null; // DPlayer 实例，有视频时进页即创建（静音自动播放）
 const skuDetail = ref<GoodsSku>({
   specList: [],
 }); // sku详情
@@ -455,7 +468,7 @@ function changeCount(val) {}
 function select(index, value) {
   // 选择规格
   currentSelceted.value[index] = value;
-  let selectedSkuId = goodsSpecList.value.find((i) => {
+  const selectedSkuId = goodsSpecList.value.find((i) => {
     let matched = true;
     let specValues = i.specValues.filter((j) => j.specName !== "images");
     for (let n = 0; n < specValues.length; n++) {
@@ -467,6 +480,7 @@ function select(index, value) {
       return i;
     }
   });
+  if (!selectedSkuId) return; // 该组合没有对应 SKU 时不切换
   emit("handleClickSku", {
     skuId: selectedSkuId.skuId,
     goodsId: skuDetail.value.goodsId,
@@ -609,14 +623,16 @@ async function collect() {
     return;
   }
   // 收藏商品
+  const skuId = skuDetail.value.id;
+  if (skuId == null) return; // 未加载出 SKU 时不发收藏请求
   if (isCollected.value) {
-    let cancel = await cancelCollect("GOODS", skuDetail.value.id);
+    let cancel = await cancelCollect("GOODS", skuId);
     if (cancel.success) {
       Message.success("取消收藏成功");
       isCollected.value = false;
     }
   } else {
-    let collect = await collectGoods("GOODS", skuDetail.value.id);
+    let collect = await collectGoods("GOODS", skuId);
     if (collect.code === 200) {
       isCollected.value = true;
       Message.success("收藏商品成功,可以前往个人中心我的收藏查看");
@@ -731,8 +747,9 @@ function swiperGoodsImg() {
 
 onMounted(() => {
   // 用户登录才会判断是否收藏（须同时有 token，避免残留 userInfo 触发 401 跳转登录）
-  if (storage.getItem("accessToken") && storage.getItem("userInfo")) {
-    isCollection("GOODS", skuDetail.value.id).then((res) => {
+  const skuId = skuDetail.value.id;
+  if (storage.getItem("accessToken") && storage.getItem("userInfo") && skuId != null) {
+    isCollection("GOODS", skuId).then((res) => {
       if (res.success && res.result) {
         isCollected.value = true;
       }
@@ -743,7 +760,7 @@ onMounted(() => {
 
   formatSku(goodsSpecList.value);
   // promotion();
-  document.title = skuDetail.value.goodsName;
+  document.title = skuDetail.value.goodsName ?? "";
 });
 
 onBeforeUnmount(() => {

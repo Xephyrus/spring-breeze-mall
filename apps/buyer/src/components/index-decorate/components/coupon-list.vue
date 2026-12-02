@@ -88,7 +88,7 @@ const coupons = computed(() => {
   return defaultCoupons.slice(0, count);
 });
 
-function handleClaim(cp) {
+function handleClaim(cp: { price?: string | number }) {
   ElMessage.success(`领取成功！￥${cp.price} 优惠券已放入您的卡券包`);
 }
 </script>

@@ -63,7 +63,7 @@
                     loading="lazy"
                     decoding="async"
                     alt=""
-                    @error="($event as any).target.style.visibility = 'hidden'"
+                    @error="($event.target as HTMLElement).style.visibility = 'hidden'"
                   />
                 </div>
                 <div class="goods-info">
@@ -150,7 +150,7 @@
                   loading="lazy"
                   decoding="async"
                   alt=""
-                  @error="($event as any).target.style.visibility = 'hidden'"
+                  @error="($event.target as HTMLElement).style.visibility = 'hidden'"
                 />
               </div>
               <div class="goods-info">
@@ -407,7 +407,7 @@ function handleCancelOrder (sn) {
   // 取消订单
   cancelIsPickup.value = !!orderList.value.find(order => order.sn === sn)?.pickupCardId;
   cancelParams.orderSn = sn;
-  afterSaleReason('CANCEL' as any).then(res => {
+  afterSaleReason('CANCEL').then(res => {
     if (res.success) {
       cancelReason.value = asArray<VoRow>(res.result);
       cancelAvail.value = true

@@ -182,6 +182,7 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from "vue";
 import { useRouter } from "vue-router";
+import type { FormInstance } from "element-plus";
 import { Message } from "@/utils/message";
 import {getDepositLog, getMembersWallet, getRecharge, getWithdrawApply, recharge as apiRecharge, withdrawalApply as apiWithdrawalApply} from '@/api/member';
 import {withdrawalSettingVO} from "@/api/pay";
@@ -193,8 +194,8 @@ defineOptions({ name: 'money-management' });
 
 const router = useRouter();
 
-const formDataRef = ref(null);
-const withdrawApplyFormDataRef = ref(null);
+const formDataRef = ref<FormInstance | null>(null);
+const withdrawApplyFormDataRef = ref<FormInstance | null>(null);
 
 const activeWalletTab = ref("log");
 const walletTabs = ["余额日志", "充值记录", "提现记录"]; // 钱包页签
@@ -372,7 +373,7 @@ function recharge() {
 }
 // 在线充值
 function rechargePrice() {
-  formDataRef.value.validate((valid) => {
+  formDataRef.value?.validate((valid) => {
     if (valid) {
       apiRecharge(formData).then((res) => {
         if (res.message === 'success') {
@@ -404,7 +405,7 @@ function withdrawalApply() {
 }
 // 提现
 function withdrawal() {
-  withdrawApplyFormDataRef.value.validate((valid) => {
+  withdrawApplyFormDataRef.value?.validate((valid) => {
     if (valid) {
       apiWithdrawalApply(withdrawApplyFormData).then((res) => {
         if (res && res.success) {

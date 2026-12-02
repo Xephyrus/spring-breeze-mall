@@ -67,7 +67,7 @@ const customStyle = computed(() => {
   };
 });
 
-function handleClickZone(zone) {
+function handleClickZone(zone: { url?: string; link?: string }) {
   const url = (zone?.url || zone?.link) ? String(zone.url || zone.link).trim() : '';
   if (!url) return;
   if (/^https?:\/\//i.test(url)) {

@@ -48,17 +48,18 @@ const bgColor = ref('#04ad11'); // 滑动背景颜色
 const verifyText = ref('拖动滑块解锁'); // 文字提示
 
 // 鼠标按下事件，开始拖动滑块
-function mouseDown (e) {
+function mouseDown (e: MouseEvent) {
   downX.value = e.clientX;
   flag.value = true;
 }
 // 鼠标移动事件，计算距离
-function mouseMove (e) {
+function mouseMove (e: MouseEvent) {
   if (flag.value) {
     let offset = e.clientX - downX.value;
+    const max = (data.value.originalWidth ?? 300) - 43;
 
-    if (offset > data.value.originalWidth - 43) {
-      distance.value = data.value.originalWidth - 43;
+    if (offset > max) {
+      distance.value = max;
     } else if (offset < 0) {
       distance.value = 0;
     } else {
@@ -119,7 +120,7 @@ function init () { // 初始化数据
 defineExpose({ init, close });
 
 watch(() => props.verifyType, (v) => {
-  type.value = v;
+  type.value = v || 'LOGIN';
 }, { immediate: true });
 </script>
 <style lang="scss" scoped>

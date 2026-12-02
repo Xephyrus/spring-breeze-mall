@@ -79,7 +79,7 @@ const customStyle = computed(() => {
   };
 });
 
-function handleClickCard(card) {
+function handleClickCard(card: { url?: string }) {
   const url = card?.url ? String(card.url).trim() : '';
   if (!url) return;
   if (/^https?:\/\//i.test(url)) {

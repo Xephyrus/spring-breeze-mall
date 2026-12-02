@@ -45,8 +45,8 @@ const showModal = ref(false);
 const selected = ref<DecorateSelected>({}); // 已选数据
 const picModelFlag = ref(false);
 
-function handleClick(val) {
-  openLink(val.url, router);
+function handleClick(val: { url?: string; [key: string]: unknown }) {
+  openLink(val.url ?? "", router); // 未配置链接时 openLink 内部直接返回
 }
 </script>
 

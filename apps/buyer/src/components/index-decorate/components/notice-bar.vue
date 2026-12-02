@@ -87,7 +87,7 @@ const props = defineProps({
   }
 });
 
-function handleNavigate(url) {
+function handleNavigate(url?: string) {
   if (!url) return;
   if (/^https?:\/\//i.test(url)) {
     window.open(url, '_blank');
@@ -122,7 +122,7 @@ const noticeList = computed(() => {
 });
 
 const currentIndex = ref(0);
-let timer = null;
+let timer: ReturnType<typeof setInterval> | null = null;
 
 function startTimer() {
   if (timer) clearInterval(timer);
@@ -147,7 +147,7 @@ onUnmounted(() => {
   stopTimer();
 });
 
-function getTagClass(tag) {
+function getTagClass(tag?: string) {
   if (tag === '活动') return 'tag-promo';
   if (tag === '通知') return 'tag-notice';
   if (tag === '热议') return 'tag-hot';

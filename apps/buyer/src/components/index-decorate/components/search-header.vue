@@ -116,7 +116,7 @@ watch(
   }
 );
 
-function switchSearchType(type) {
+function switchSearchType(type: string) {
   currentSearchType.value = type;
 }
 
@@ -184,7 +184,7 @@ function handleSearch() {
   }
 }
 
-function quickSearch(word) {
+function quickSearch(word: string) {
   keyword.value = word;
   handleSearch();
 }

@@ -3,7 +3,8 @@
     <el-cascader
       :data="data"
       :load-data="loadData"
-      v-model="addr"
+      :model-value="addr"
+      @update:model-value="updateAddr"
       @change="change"
       style="width: 300px"
     ></el-cascader>
@@ -16,13 +17,18 @@ import { getRegion } from '@/api/common.js';
 import { asArray, asDict } from "@/types/vo/common";
 import type { VoRow } from "@/types/vo/common";
 
-const props = defineProps(['addressId']);
+const props = defineProps<{ addressId?: string }>();
 const emit = defineEmits(['selected']);
 
 const data = ref<VoRow[]>([]); // 地区数据（级联节点）
 const addr = ref<CascaderValue>([]); // 已选路径（对齐 el-cascader modelValue）
 
-function change (val: CascaderValue, selectedData?: VoRow[]) { // 选择地区
+/** el-cascader 清空时回传 null/undefined，统一收敛成空路径 */
+function updateAddr (val: CascaderValue | null | undefined) {
+  addr.value = val ?? [];
+}
+
+function change (val: unknown, selectedData?: VoRow[]) { // 选择地区
   /**
    * @returns [regionId,region]
    */
@@ -64,23 +70,17 @@ function loadData (item, callback) { // 加载数据
 
 async function init () { // 初始化地图数据
   let res = await getRegion(0);
-  let arr = [];
+  const arr: VoRow[] = [];
   asArray(res.result).forEach((raw) => {
     const item = asDict(raw);
-    let obj;
     // 台湾省做处理
-    if (item.name === '台湾省') {
-      obj = {
-        value: item.id,
-        label: item.name
-      };
-    } else {
-      obj = {
-        value: item.id,
-        label: item.name,
-        loading: false,
-        children: []
-      };
+    const obj: VoRow = {
+      value: item.id,
+      label: item.name
+    };
+    if (item.name !== '台湾省') {
+      obj.loading = false;
+      obj.children = [];
     }
     arr.push(obj);
   });
@@ -90,29 +90,23 @@ async function init () { // 初始化地图数据
 
 async function reviewData () {
   // 数据回显
-  let addrArr = JSON.parse(JSON.stringify(props.addressId.split(',')));
-  let length = addrArr.length;
+  const addrArr = (props.addressId ?? '').split(',').filter(Boolean);
+  const length = addrArr.length;
   let res = await getRegion(0);
-  let arr0 = [];
-  let arr1 = [];
-  let arr2 = [];
+  const arr0: VoRow[] = [];
+  let arr1: VoRow[] = [];
+  let arr2: VoRow[] = [];
   // 第一级数据
   asArray(res.result).forEach((raw) => {
     const item = asDict(raw);
-    let obj;
     // 台湾省做处理
-    if (item.name === '台湾省') {
-      obj = {
-        value: item.id,
-        label: item.name
-      };
-    } else {
-      obj = {
-        value: item.id,
-        label: item.name,
-        loading: false,
-        children: []
-      };
+    const obj: VoRow = {
+      value: item.id,
+      label: item.name
+    };
+    if (item.name !== '台湾省') {
+      obj.loading = false;
+      obj.children = [];
     }
     arr0.push(obj);
   });

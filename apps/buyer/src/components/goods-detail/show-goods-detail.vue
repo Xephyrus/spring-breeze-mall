@@ -164,7 +164,7 @@ const detailTabs = ref([
 const activeDetailTab = ref('intro');
 const anchorStuck = ref(false);
 const lockScrollSpy = ref(false);
-let scrollTimer = null;
+let scrollTimer: number | undefined;
 const commentList = ref<VoRow[]>([]);
 const commentParams = reactive({
   pageNumber: 1,
@@ -180,7 +180,7 @@ const skuDetail = computed(() => {
 });
 const goodsParamsList = computed(() => {
   const list = props.detail && Array.isArray(props.detail.goodsParamsDTOList) ? props.detail.goodsParamsDTOList : [];
-  const flat = [];
+  const flat: VoRow[] = [];
 
   list.forEach((item) => {
     if (!item) return;

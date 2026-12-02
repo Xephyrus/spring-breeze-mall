@@ -91,12 +91,14 @@ function goBack () {
 }
 
 function removeMessage () {
+  const id = detail.value.id;
+  if (!id) return;
   Modal.confirm({
     title: '确认删除',
     content: '确认要删除此消息?',
     loading: true,
     onOk: () =>
-      delMemberMsg(detail.value.id).then((res) => {
+      delMemberMsg(id).then((res) => {
         if (res.success) {
           Message.success('消息已成功放入回收站')
           refreshUnreadMessage()

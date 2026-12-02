@@ -26,9 +26,9 @@ const rootEl = ref<HTMLElement | null>(null);
 const currentSrc = ref("");
 const loaded = ref(false);
 const error = ref(false);
-let observer = null;
+let observer: IntersectionObserver | null = null;
 
-function isValidUrl(url) {
+function isValidUrl(url: unknown) {
   if (!url || typeof url !== "string") return false;
   const s = url.trim().toLowerCase();
   if (
@@ -78,7 +78,7 @@ function observe() {
     },
     { rootMargin: "160px 0px" }
   );
-  observer.observe(rootEl.value);
+  if (rootEl.value) observer.observe(rootEl.value);
 }
 
 function onError() {

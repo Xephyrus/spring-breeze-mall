@@ -13,7 +13,7 @@
         </el-form-item>
         <el-form-item label="收件地区" prop="address">
           {{ formData.address || '暂无地址' }}
-          <el-button type="primary" style="margin-left: 10px;" size="small" @click="mapRef.open()">选择</el-button>
+          <el-button type="primary" style="margin-left: 10px;" size="small" @click="mapRef?.open()">选择</el-button>
         </el-form-item>
         <el-form-item label="详细地址" prop="detail">
           <el-input v-model="formData.detail" style="width: 600px"></el-input>
@@ -45,8 +45,9 @@
 
 <script setup lang="ts">
 import { asVo } from "@/types/vo/common";
-import type { AddressRow } from "@/types/vo/common";
+import type { AddressRow, Id, VoRow } from "@/types/vo/common";
 import { ref, watch } from "vue";
+import type { FormInstance } from "element-plus";
 import { Message } from "@/utils/message";
 import multipleMap from "@/components/map/multiple-map.vue";
 import {
@@ -88,11 +89,11 @@ const ruleInline = { // 验证规则
 };
 const loading = ref(false); // 提交的加载状态
 
-const formRef = ref(null);
-const mapRef = ref(null);
+const formRef = ref<FormInstance | null>(null);
+const mapRef = ref<{ open: () => void } | null>(null);
 
 function save () { // 保存地址
-  formRef.value.validate((valid) => {
+  formRef.value?.validate((valid: boolean) => {
     if (valid) {
       const params = JSON.parse(JSON.stringify(formData.value));
       params.consigneeAddressPath = params.address.replace(/\s/g, ',');
@@ -121,7 +122,7 @@ function save () { // 保存地址
   });
 }
 
-function getAddrById (id) {
+function getAddrById (id: Id) {
   // 获取地址详情
   getAddrDetail(id).then((res) => {
     if (res.success) {
@@ -132,22 +133,39 @@ function getAddrById (id) {
   });
 }
 
-function getAddress (val) {
+/** 高德地图选点结果（multiple-map 在 type === 'map' 时回传单个对象） */
+interface MapPickedAddress {
+  addr?: string;
+  addrId?: Id;
+  address?: string;
+  position?: { lat?: string | number; lng?: string | number };
+}
+
+/** 地图组件 callback 载荷：地区选择是节点数组，地图选点是单个选点对象 */
+interface MapSelectionPayload {
+  type?: string;
+  data?: VoRow[] | MapPickedAddress;
+}
+
+function getAddress (val: MapSelectionPayload) {
    // 获取地图选择信息
    if(val.type === 'select'){
-    const paths = val.data.map(item => item.name).join(',')
-    const ids = val.data.map(item => item.id).join(',')
-    formData.value['address'] = paths
-    formData.value['consigneeAddressIdPath'] = ids
-    const coord = val.data[val.data.length - 1].center.split(',')
+    const selected = Array.isArray(val.data) ? val.data : [];
+    const paths = selected.map((item) => item.name).join(',')
+    const ids = selected.map((item) => item.id).join(',')
+    formData.value.address = paths
+    formData.value.consigneeAddressIdPath = ids
+    const coord = String(selected[selected.length - 1]?.center ?? '').split(',')
     formData.value.lat = coord[1]
     formData.value.lon = coord[0]
   }else{
-    formData.value["address"] = val.data.addr;
-    formData.value["consigneeAddressIdPath"] = val.data.addrId;
-    formData.value["detail"] = val.data.address;
-    formData.value.lat = val.data.position.lat;
-    formData.value.lon = val.data.position.lng;
+    const picked = val.data;
+    if (!picked || Array.isArray(picked)) return;
+    formData.value.address = picked.addr;
+    formData.value.consigneeAddressIdPath = picked.addrId == null ? '' : String(picked.addrId);
+    formData.value.detail = picked.address;
+    formData.value.lat = picked.position?.lat;
+    formData.value.lon = picked.position?.lng;
   }
 
 }
@@ -169,7 +187,7 @@ watch(
       getAddrById(v);
     } else {
       formData.value = {isDefault: false}
-      formRef.value.resetFields();
+      formRef.value?.resetFields();
     }
   }
 );

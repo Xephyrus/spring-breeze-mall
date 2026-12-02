@@ -128,7 +128,7 @@ function handleNavigate(url: string | number | null | undefined) {
   router.push(String(url));
 }
 
-function addToCart(item) {
+function addToCart(item: { goodsName?: string }) {
   ElMessage.success(`已将 "${item.goodsName?.slice(0, 10)}..." 加入购物车`);
 }
 </script>
