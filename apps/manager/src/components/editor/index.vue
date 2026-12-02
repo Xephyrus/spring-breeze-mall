@@ -88,7 +88,7 @@ function init() {
 function initTinymce() {
   window.tinymce!.init({
     selector: `#${tinymceId}`,
-    convert_urls: false!,
+    convert_urls: false,
     init_instance_callback: (editor: TinyMceEditor) => {
       if (editorContent.value) {
         // 如果有初始值，则设置编辑器的内容为初始值

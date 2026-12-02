@@ -30,7 +30,6 @@ export const initEditor = {
   insertdatetime_dateformat: "%Y-%m-%d",
   object_resizing: false, // 是否禁用表格图片大小调整
   end_container_on_empty_block: true, // enter键 分块
-  powerpaste_word_import: "merge", // 是否保留word粘贴样式  clean | merge
   advlist_bullet_styles: "square", // 无序列表 有序列表
   paste_data_images:false,
   browser_spellcheck: true, // 拼写检查

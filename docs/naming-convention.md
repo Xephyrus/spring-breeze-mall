@@ -78,6 +78,13 @@ tinymce.init({
 
 登记位置：`apps/manager/src/components/editor/`、`apps/seller/src/constants/editor/`。
 
+> **这条例外容易被误用**：该对象里只能放 TinyMCE 自己的选项，不能夹带业务字段。
+> 曾经有过 `maxSize`、`accept` 两个驼峰键（看着像命名不统一，实际是历史遗留的**死字段**：
+> TinyMCE 不认识、全仓也没人读），以及 `powerpaste_word_import`（依赖付费插件 powerpaste，
+> 未随包提供）。三者都已被静默忽略，现已删除。
+>
+> 判定办法：在 `public/tinymce/**/*.js` 里搜这个键名，搜不到就说明 TinyMCE 不认它。
+
 ### 3. 第三方协议字段
 
 后端往微信模板消息、支付宝、微信支付塞的参数（`order_sn`、`total_fee`、`trade_no`…），

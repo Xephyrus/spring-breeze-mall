@@ -11,7 +11,6 @@ export interface TinymceInitOptions {
   plugins: string[];
   object_resizing: boolean;
   end_container_on_empty_block: boolean;
-  powerpaste_word_import: "clean" | "merge";
   advlist_bullet_styles: string;
   paste_data_images: boolean;
   browser_spellcheck: boolean;
@@ -33,7 +32,6 @@ export const initEditor: TinymceInitOptions = {
   plugins, // 插件（如 advlist / link / image / preview）
   object_resizing: false, // 是否禁用表格图片大小调整
   end_container_on_empty_block: true, // enter 键分块
-  powerpaste_word_import: "merge", // 是否保留 word 粘贴样式 clean | merge
   advlist_bullet_styles: "square", // 无序列表 / 有序列表
   paste_data_images: false,
   browser_spellcheck: true, // 拼写检查
