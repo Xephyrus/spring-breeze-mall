@@ -344,10 +344,15 @@ type OaSettingForm = {
 type TemplateKeyword = Record<string, unknown>;
 
 const loading = ref(false);
+
 const saving = ref(false);
+
 const activeTab = ref<string | number>("MEMBER");
+
 const syncOaLoading = ref(false);
+
 const syncMpLoading = ref(false);
+
 const total = ref(0);
 
 const searchForm = ref({
@@ -359,21 +364,28 @@ const tableRows = ref<TemplateRow[]>([]);
 
 // 弹窗状态与表单对象
 const noticeModalVisible = ref(false);
+
 const formNotice = ref<TemplateForm>({ id: "", sceneName: "", title: "", content: "", status: "CLOSE" });
 
 const smsModalVisible = ref(false);
+
 const formSms = ref<TemplateForm>({ id: "", sceneName: "", smsTemplateCode: "", content: "", status: "CLOSE" });
 
 const oaModalVisible = ref(false);
+
 const formOa = ref<TemplateForm>({ id: "", sceneName: "", code: "", content: "", enable: false });
 
 const mpModalVisible = ref(false);
+
 const formMp = ref<TemplateForm>({ id: "", sceneName: "", code: "", content: "", enable: false });
 
 // 公众号通知设置（SettingEnum.WECHAT_OFFICIAL_ACCOUNT_SETTING）
 const OA_SETTING_KEY = "WECHAT_OFFICIAL_ACCOUNT_SETTING";
+
 const oaSettingLoading = ref(false);
+
 const oaSettingSaving = ref(false);
+
 const emptyOaSetting = () => ({
   enabled: false,
   accountName: "",
@@ -382,6 +394,7 @@ const emptyOaSetting = () => ({
   encodingAesKey: "",
   subscribeReply: "",
 });
+
 const oaSettingForm = ref<OaSettingForm>(emptyOaSetting());
 
 async function loadOaSetting() {

@@ -103,7 +103,9 @@ import { getArticle, getArticleCategory } from "@/api/pages";
 const emit = defineEmits(["selected"]);
 
 const loading = ref(false);
+
 const total = ref(0);
+
 const params = reactive({
   pageNumber: 1,
   pageSize: 20,
@@ -133,8 +135,11 @@ type TableInstance = {
 };
 
 const data = ref<ArticleRow[]>([]);
+
 const categories = ref<CategoryOption[]>([]);
+
 const tableRef = ref<TableInstance | null>(null);
+
 const selectedArticle = ref<ArticleRow | null>(null);
 
 onMounted(() => {

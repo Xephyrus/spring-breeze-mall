@@ -102,6 +102,7 @@ const props = defineProps({
     default: 10,
   },
 });
+
 const emit = defineEmits(["update:modelValue", "input", "on-change", "uploadchange"]);
 
 /** 已上传的图片项：el-upload 的 file 结构 + 后端返回的 url */
@@ -116,9 +117,13 @@ type UploadItem = {
 };
 
 const accessToken = ref<Record<string, string>>({});
+
 const uploadFileUrl = uploadFile;
+
 const uploadList = ref<UploadItem[]>([]);
+
 const viewImage = ref(false);
+
 const imgUrl = ref("");
 
 // el-upload 模板 ref
@@ -145,23 +150,28 @@ watch(
 function draggableItemKey(item: UploadItem) {
   return item.url || item.uid || item.name;
 }
+
 function onEnd() {
   returnValue();
 }
+
 function init() {
   setData(bindValue.value, true);
   accessToken.value = {
     accessToken: getStore("accessToken"),
   };
 }
+
 function handleView(url?: string) {
   imgUrl.value = url ?? "";
   viewImage.value = true;
 }
+
 function handleRemove(file: UploadItem) {
   uploadList.value = uploadList.value.filter((item) => item.url !== file.url);
   returnValue();
 }
+
 function handleSuccess(
   response: unknown,
   uploading: UploadFile
@@ -179,9 +189,11 @@ function handleSuccess(
     ElMessage.error(res.message);
   }
 }
+
 function handleError(error: unknown) {
   ElMessage.error(String(error));
 }
+
 function handleBeforeUpload(file: UploadRawFile) {
   const okType = ["image/jpeg", "image/png", "image/gif", "image/jpg"].includes(file.type);
   if (!okType) {
@@ -198,11 +210,13 @@ function handleBeforeUpload(file: UploadRawFile) {
   }
   return true;
 }
+
 function emitValue(val: unknown) {
   emit("update:modelValue", val);
   emit("input", val);
   emit("on-change", val);
 }
+
 function returnValue() {
   if (!uploadList.value || uploadList.value.length < 1) {
     const empty = props.multiple ? [] : "";
@@ -215,6 +229,7 @@ function returnValue() {
     emitValue(uploadList.value.map((item) => item.url));
   }
 }
+
 function setData(v: unknown, init?: boolean) {
   if (typeof v == "string") {
     if (props.multiple) {

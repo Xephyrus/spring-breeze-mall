@@ -140,7 +140,9 @@ defineOptions({ name: "setting-manage" });
 const route = useRoute();
 
 const tabName = ref("base");
+
 const loading = ref(false);
+
 const saveLoading = ref(false);
 /** 保存时会写入 id（后端按 id 区分配置块） */
 type ConfigWithId = { id?: string };
@@ -156,6 +158,7 @@ const base = ref<ConfigWithId & {
   logo: "",
   sellerLogo: "",
 });
+
 const point = ref<ConfigWithId & {
   register: string;
   login: string;
@@ -165,6 +168,7 @@ const point = ref<ConfigWithId & {
   login: "",
   money: "",
 });
+
 const order = ref<ConfigWithId & {
   autoCancel: string;
   autoReceive: string;
@@ -174,6 +178,7 @@ const order = ref<ConfigWithId & {
   autoReceive: "",
   autoComplete: "",
 });
+
 const goods = ref<ConfigWithId & {
   goodsCheck: string;
   selfOperatedGoodsCheck: string;
@@ -188,6 +193,7 @@ const baseValidate = {
   logo: [{ required: true, message: "不能为空", trigger: "blur" }],
   sellerLogo: [{ required: true, message: "不能为空", trigger: "blur" }],
 };
+
 const pointValidate = {
   register: [
     {
@@ -229,6 +235,7 @@ const pointValidate = {
     },
   ],
 };
+
 const orderValidate = {
   autoCancel: [
     {
@@ -270,14 +277,18 @@ const orderValidate = {
     },
   ],
 };
+
 const goodsValidate = {};
 
 /** el-form 实例里我们只用 validate */
 type FormInstance = { validate: (cb: (valid: boolean) => void) => Promise<boolean> };
 
 const baseForm = ref<FormInstance | null>(null);
+
 const pointForm = ref<FormInstance | null>(null);
+
 const orderForm = ref<FormInstance | null>(null);
+
 const goodsForm = ref<FormInstance | null>(null);
 // 历史遗留：以下表单 ref 在模板中不存在，对应 save 方法也从未被模板调用
 
@@ -291,6 +302,7 @@ function init() {
   initWeibo();
   initAlipay();
 }
+
 function initBase() {
   loading.value = true;
   getParams("base").then((res) => {
@@ -302,6 +314,7 @@ function initBase() {
     }
   });
 }
+
 function initPoint() {
   loading.value = true;
   getParams("point").then((res) => {
@@ -313,6 +326,7 @@ function initPoint() {
     }
   });
 }
+
 function initOrder() {
   loading.value = true;
   getParams("order").then((res) => {
@@ -324,6 +338,7 @@ function initOrder() {
     }
   });
 }
+
 function initGoods() {
   loading.value = true;
   getParams("goods").then((res) => {
@@ -338,6 +353,7 @@ function initGoods() {
     }
   });
 }
+
 function initWeibo() {
   loading.value = true;
   getParams("_weibo").then((res) => {
@@ -346,6 +362,7 @@ function initWeibo() {
     }
   });
 }
+
 function initWechat() {
   loading.value = true;
   getParams("_wechat").then((res) => {
@@ -354,6 +371,7 @@ function initWechat() {
     }
   });
 }
+
 function initQQ() {
   loading.value = true;
   getParams("_qq").then((res) => {
@@ -362,6 +380,7 @@ function initQQ() {
     }
   });
 }
+
 function initAlipay() {
   loading.value = true;
   getParams("_alipay").then((res) => {
@@ -370,6 +389,7 @@ function initAlipay() {
     }
   });
 }
+
 function saveBase() {
   baseForm.value?.validate((valid: boolean) => {
     if (valid) {
@@ -384,6 +404,7 @@ function saveBase() {
     }
   });
 }
+
 function savePoint() {
   pointForm.value?.validate((valid: boolean) => {
     if (valid) {
@@ -398,6 +419,7 @@ function savePoint() {
     }
   });
 }
+
 function saveOrder() {
   orderForm.value?.validate((valid: boolean) => {
     if (valid) {
@@ -412,6 +434,7 @@ function saveOrder() {
     }
   });
 }
+
 function saveGoods() {
   goodsForm.value?.validate((valid: boolean) => {
     if (valid) {

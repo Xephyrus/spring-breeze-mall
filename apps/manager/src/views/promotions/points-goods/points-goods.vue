@@ -204,6 +204,7 @@ const mallTab = ref<string | number>('goods');
 
 // 模板 ref，与 data 字段同名会互相覆盖，改为 searchFormRef / tableRef
 const searchFormRef = ref<FormInstance | null>(null);
+
 const tableRef = ref<TableInstance | null>(null);
 
 const { loading, data, total, searchForm, getDataList } = useTable(
@@ -214,6 +215,7 @@ const { loading, data, total, searchForm, getDataList } = useTable(
     form: { sort: "createTime", order: "desc" },
   }
 );
+
 const statusList = ref([
   { label: "未开始", value: "NEW" },
   { label: "已开始", value: "START" },
@@ -241,6 +243,7 @@ function promotionStatusText(status: PromotionStatus | undefined) {
   };
   return map[status ?? ""] || "未知";
 }
+
 function promotionStatusTagType(status: PromotionStatus | undefined): "info" | "success" | "danger" | "warning" | "primary" {
   const map: Record<string, "info" | "success" | "danger"> = {
     NEW: "info",
@@ -250,21 +253,26 @@ function promotionStatusTagType(status: PromotionStatus | undefined): "info" | "
   };
   return map[status ?? ""] || "danger";
 }
+
 function init() {
   getDataList();
 }
+
 function addPointsGoods() {
   router.push({ name: "add-points-goods" });
 }
+
 function changePage(v: number) {
   searchForm.pageNumber = v;
   getDataList();
 }
+
 function changePageSize(v: number) {
   searchForm.pageNumber = 1;
   searchForm.pageSize = v;
   getDataList();
 }
+
 function handleSearch() {
   searchForm.pageNumber = 1;
   searchForm.pageSize = 20;
@@ -274,9 +282,11 @@ function handleSearch() {
   }
   getDataList();
 }
+
 function edit(id: string | number | undefined) {
   router.push({ name: "edit-points-goods", query: { id: String(id ?? "") } });
 }
+
 function statusChanged(
   id: string | number | undefined,
   status: string,

@@ -105,7 +105,9 @@ type StoreItem = { id?: string | number; storeName?: string };
 
 /** 公共选择器实例 */
 type GoodsPickerInstance = { open: (mode: string) => void; goodsData?: GoodsItem[] };
+
 type LinkPickerInstance = { open: (mode: string) => void };
+
 type StorePickerInstance = { open: (selected: StoreItem[]) => void };
 
 /** 付费成功页配置 */
@@ -137,7 +139,9 @@ type PaymentSuccessConfig = {
 };
 
 const defaults = () => ({ goodsEnabled:true, goodsTitle:'为你推荐', goodsSource:'AUTO', goodsSort:'NEW', goodsLimit:12, excludePurchased:true, categoryId:'', storeIds:[], skuIds:[], promotionEnabled:false, image:'', startTime:null, endTime:null, targetType:'COUPON_CENTER', targetId:'' });
+
 const form = reactive<PaymentSuccessConfig>(defaults() as PaymentSuccessConfig);
+
 const tab = ref<TabPaneName>('goods'),
   loading = ref(false),
   loadError = ref(false),
@@ -145,7 +149,9 @@ const tab = ref<TabPaneName>('goods'),
   categories = ref<CategoryNode[]>([]),
   selectedGoods = ref<GoodsItem[]>([]),
   selectedStores = ref<StoreItem[]>([]);
+
 const previewAmount=128;
+
 const goodsPicker = ref<GoodsPickerInstance | null>(null),
   targetPicker = ref<LinkPickerInstance | null>(null),
   storePicker = ref<StorePickerInstance | null>(null),
@@ -155,6 +161,7 @@ const goodsPicker = ref<GoodsPickerInstance | null>(null),
   previewError = ref(false);
 // 仅在管理端演示&quot;排除已购商品&quot;时使用，不随配置保存
 const simulateMemberId=ref('');
+
 const targets=[{value:'COUPON_CENTER',label:'领券中心'},{value:'GOODS',label:'商品详情'},{value:'SPECIAL',label:'移动端专题'},{value:'COUPON_PACKAGE',label:'优惠券礼包'},{value:'SECKILL',label:'秒杀频道'},{value:'GROUP_BUY',label:'拼团频道'},{value:'CATEGORY',label:'商品分类'},{value:'STORE',label:'店铺'},{value:'ARTICLE',label:'文章'}];
 /** el-tree-select 需要 label / children（value 由运行时读取 id），写成变量避开对象字面量的多余属性检查 */
 const categoryTreeProps = { label: 'name', value: 'id', children: 'children' };
@@ -163,13 +170,16 @@ const channelTypes: Record<string, string> = {
   SECKILL: 'seckill',
   GROUP_BUY: 'group',
 };
+
 const targetName=computed(()=>targetSelection.value?.goodsName || targetSelection.value?.storeName || targetSelection.value?.promotionName || targetSelection.value?.name || targetSelection.value?.title || '尚未选择');
+
 let request = 0, previewRequest = 0, previewTimer: ReturnType<typeof setTimeout> | undefined;
 let savedSchedule: {
   startTime: number | null;
   endTime: number | null;
   promotionEnabled: boolean;
 } = { startTime: null, endTime: null, promotionEnabled: false };
+
 const range=computed({get:()=>form.startTime && form.endTime ? [beijingTime(form.startTime),beijingTime(form.endTime)] : [],set:(value: string[] | null)=>{const start=value?.[0] ? Date.parse(value[0].replace(' ','T')+'+08:00') : null;const end=value?.[1] ? Date.parse(value[1].replace(' ','T')+'+08:00') : null;if(!scheduleAllowed(start,end)){ElMessage.warning('推广有效时间必须晚于当前时间，请重新选择');return;}form.startTime=start;form.endTime=end;}});
 
 /** 日历禁用北京时间今天之前的日期，同一天的历史时分秒在确认及保存时再次校验。 */

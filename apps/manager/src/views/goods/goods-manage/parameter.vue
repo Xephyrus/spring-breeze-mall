@@ -79,6 +79,7 @@ const router = useRouter();
 import type { FormRefLike, TableRefLike } from "@/types/el-refs";
 
 const searchFormRef = ref<FormRefLike | null>(null);
+
 const tableRef = ref<TableRefLike | null>(null);
 
 const { loading, data, total, searchForm, getDataList, handleSearch, resetSearch } = useTable(

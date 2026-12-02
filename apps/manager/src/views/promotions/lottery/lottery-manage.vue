@@ -82,19 +82,33 @@ type LotteryFormExpose = {
 };
 
 const mode = ref<string | number>('activities');
+
 const activityRows = ref<LotteryActivityRow[]>([]);
+
 const recordRows = ref<LotteryRecordRow[]>([]);
+
 const total = ref(0);
+
 const pageNumber = ref(1);
+
 const pageSize = ref(20);
+
 const loading = ref(false);
+
 const failed = ref(false);
+
 const drawer = ref(false);
+
 const busy = ref(false);
+
 const editingActivity = ref<LotteryActivityRow | null>(null);
+
 const editor = ref<LotteryFormExpose | null>(null);
+
 const router = useRouter();
+
 const readOnly = ref(false);
+
 let version = 0;
 
 /** 查询当前筛选，旧响应不得覆盖新视图。 */

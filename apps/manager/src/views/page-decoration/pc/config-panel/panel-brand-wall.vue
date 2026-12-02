@@ -198,6 +198,7 @@ if (!Array.isArray(local.items)) {
 }
 
 const openImagePicker = inject<OpenImagePicker | null>('openImagePicker', null);
+
 const openLinkPicker = inject<OpenLinkPicker | null>('openLinkPicker', null);
 
 /** 条目：{ title / url / img } 三件套之一 */

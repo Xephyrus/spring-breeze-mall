@@ -202,24 +202,38 @@ type ApiResult<T = unknown> = { success?: boolean; result?: T };
 type PageResult<T> = { records?: T[]; total?: number };
 
 const activeTab = ref<TabPaneName>("overview");
+
 const params = ref<StatsParams>({
   searchType: "LAST_SEVEN",
   year: "",
   month: "",
   storeId: "",
 });
+
 const overview = ref<MetricMap>({});
+
 const overviewV2 = ref<MetricMap>({});
+
 const distributorRank = ref<RankItem[]>([]);
+
 const goodsRank = ref<RankItem[]>([]);
+
 const behaviorData = ref<BehaviorRow[]>([]);
+
 const behaviorTotal = ref(0);
+
 const behaviorLoading = ref(false);
+
 const behaviorPage = ref({ pageNumber: 1, pageSize: 20 });
+
 const goodsData = ref<GoodsRow[]>([]);
+
 const goodsTotal = ref(0);
+
 const goodsLoading = ref(false);
+
 const goodsPage = ref({ pageNumber: 1, pageSize: 20 });
+
 const metricDefs = ref([
   { key: "distributorNum", label: "分销员数", tip: "已通过审核的分销员数量" },
   { key: "applyNum", label: "待审核分销员", tip: "申请中待审核的分销员数量" },
@@ -229,6 +243,7 @@ const metricDefs = ref([
   { key: "pendingCommission", label: "待结算佣金", isMoney: true, tip: "周期内待结算的佣金" },
   { key: "cashAmount", label: "提现金额", isMoney: true, tip: "周期内分销员提现金额" },
 ]);
+
 const todayMetricDefs = ref([
   { key: "todayNewDistributorCount", label: "今日新增分销员" },
   { key: "todayNewSubDistributorCount", label: "今日新增下级分销员" },
@@ -236,6 +251,7 @@ const todayMetricDefs = ref([
   { key: "todayPaidCustomerCount", label: "今日成交客户数" },
   { key: "todayCommissionAmount", label: "今日支出佣金", isMoney: true },
 ]);
+
 const totalMetricDefs = ref([
   { key: "totalDistributorCount", label: "累计分销员数" },
   { key: "totalSubDistributorCount", label: "累计下级分销员数" },
@@ -266,6 +282,7 @@ function clickBreadcrumb(item: StatsParams) {
     storeId: item.storeId || "",
   };
 }
+
 function onTabChange(name: string | number) {
   if (name === "behavior") {
     loadBehavior();
@@ -273,15 +290,18 @@ function onTabChange(name: string | number) {
     loadGoods();
   }
 }
+
 function formatNumber(val: number | string | null | undefined) {
   if (val == null || val === "") return 0;
   const num = Number(val);
   return Number.isNaN(num) ? 0 : Math.round(num);
 }
+
 function formatRate(val: number | string | null | undefined) {
   if (val == null || val === "") return "-";
   return `${(Number(val) * 100).toFixed(2)}%`;
 }
+
 async function loadOverviewData() {
   const query = { ...params.value };
   const [overviewRes, distributorRes, goodsRes, overviewV2Res] = await Promise.all([
@@ -303,6 +323,7 @@ async function loadOverviewData() {
     overviewV2.value = overviewV2Res.result || {};
   }
 }
+
 function loadBehavior() {
   behaviorLoading.value = true;
   getDistributionBehaviorV2({
@@ -316,10 +337,12 @@ function loadBehavior() {
     }
   });
 }
+
 function onBehaviorSizeChange() {
   behaviorPage.value.pageNumber = 1;
   loadBehavior();
 }
+
 function loadGoods() {
   goodsLoading.value = true;
   getDistributionGoodsV2({
@@ -333,6 +356,7 @@ function loadGoods() {
     }
   });
 }
+
 function onGoodsSizeChange() {
   goodsPage.value.pageNumber = 1;
   loadGoods();

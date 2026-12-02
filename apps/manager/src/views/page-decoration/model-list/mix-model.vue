@@ -213,16 +213,20 @@ type MixModule = {
 };
 
 const current = ref<MixModule | null>({ data: { image: {}, badge: {}, list: [] } });
+
 const picModelFlag = ref(false);
+
 const selectedData = ref(""); //选中的数据
 const goodsIndex = ref(0); // 商品索引
 const align = ref("");
+
 const defaultCallbackImageType = ref("");
 
 const liliDialogRef = ref<{
   open: (mode: string) => void;
   singleGoods?: () => void;
 } | null>(null);
+
 const ossManageRef = ref<{ selectImage?: boolean } | null>(null);
 
 function cloneModule(module: MixModule): MixModule {

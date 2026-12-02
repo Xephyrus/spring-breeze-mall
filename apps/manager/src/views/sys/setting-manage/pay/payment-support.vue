@@ -48,6 +48,7 @@ const clientIcons: Record<string, string> = {
   WECHAT_MP: iconWechatMp,
   H5: iconH5,
 };
+
 type PaymentSupportItem = { client: string; supports: string[] };
 
 const formValidate = ref<PaymentSupportItem[]>([]);
@@ -56,6 +57,7 @@ const payWay: Record<string, string> = {
   WECHAT: "微信支付",
   WALLET: "余额支付",
 };
+
 const supportForm = ref<{ payments?: string[] }>({});
 
 const paymentOptions = computed(() => supportForm.value.payments || []);
@@ -72,6 +74,7 @@ function togglePay(row: PaymentSupportItem, payment: string, checked: string | n
     })
     .catch(() => {});
 }
+
 function setupSetting() {
   setSetting(props.type, { paymentSupportItems: formValidate.value }).then((res) => {
     if (res.success) {
@@ -81,6 +84,7 @@ function setupSetting() {
     }
   });
 }
+
 function init() {
   const setting = JSON.parse(props.res || "{}") as { paymentSupportItems?: PaymentSupportItem[] };
   const items = setting.paymentSupportItems;

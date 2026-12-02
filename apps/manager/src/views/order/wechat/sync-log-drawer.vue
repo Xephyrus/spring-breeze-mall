@@ -44,7 +44,9 @@ import { getWechatOrderLogs } from "@/api/order";
 import { wechatSyncLabel, wechatSyncTag } from "@/utils/wechat-order-sync";
 
 const props = defineProps({ modelValue: Boolean, orderSn: { type: String, default: "" } });
+
 const emit = defineEmits(["update:modelValue"]);
+
 const failed = ref(false);
 // 抽屉内列表：immediate false（打开抽屉时才加载），失败态由本组件维护
 const {

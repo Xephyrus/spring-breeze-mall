@@ -114,6 +114,7 @@ defineProps({
     default: false,
   },
 });
+
 const emit = defineEmits(["callbacked"]);
 
 const router = useRouter();
@@ -143,10 +144,13 @@ type SearchForm = {
 
 // 模板 el-form 的 ref（原 ref="searchForm"，与 data 同名会互相覆盖，改名为 searchFormRef）
 const searchFormRef = ref<FormInstance | null>(null);
+
 const table = ref<TableInstance | null>(null);
 
 const selectedIndex = ref(99999);
+
 const loading = ref(true);
+
 const searchForm = ref<SearchForm>({
   pageNumber: 1,
   pageSize: 20,
@@ -155,9 +159,13 @@ const searchForm = ref<SearchForm>({
   categoryId: "",
   title: "",
 });
+
 const searchTreeValue = ref("");
+
 const treeData = ref<TreeOption[]>([]);
+
 const data = ref<ArticleRow[]>([]);
+
 const total = ref(0);
 
 watch(
@@ -179,10 +187,12 @@ function init() {
   getDataList();
   getAllList(0);
 }
+
 function selectRow(row: ArticleRow, index: number) {
   selectedIndex.value = index;
   emit("callbacked", row);
 }
+
 function handleCateChange(data: TreeOption | null) {
   if (!data) return;
   const { value, title } = data;
@@ -190,30 +200,36 @@ function handleCateChange(data: TreeOption | null) {
     value === "0" || value === 0 ? "" : (value ?? "");
   searchTreeValue.value = title || "";
 }
+
 function changeSwitch(v: ArticleRow) {
   const params = { status: v.openStatus };
   updateArticleStatus(String(v.id ?? ""), params).then(() => {});
 }
+
 function decodeEntities(str: string | undefined | null) {
   if (!str) return "";
   const txt = document.createElement("textarea");
   txt.innerHTML = str;
   return txt.value;
 }
+
 function changePage(v: number) {
   searchForm.value.pageNumber = v;
   getDataList();
 }
+
 function changePageSize(v: number) {
   searchForm.value.pageNumber = 1;
   searchForm.value.pageSize = v;
   getDataList();
 }
+
 function handleSearch() {
   searchForm.value.pageNumber = 1;
   searchForm.value.pageSize = 20;
   getDataList();
 }
+
 function getAllList(_parent_id?: string | number) {
   loading.value = true;
   getArticleCategory().then((res) => {
@@ -231,6 +247,7 @@ function getAllList(_parent_id?: string | number) {
     }
   });
 }
+
 function getTree(tree: CategoryNode[] = []): TreeOption[] {
   const arr: TreeOption[] = [];
   if (!!tree && tree.length !== 0) {
@@ -245,6 +262,7 @@ function getTree(tree: CategoryNode[] = []): TreeOption[] {
   }
   return arr;
 }
+
 function buildArticleSearchParams() {
   const params: Record<string, unknown> = { ...searchForm.value };
   const categoryId = params.categoryId;
@@ -259,6 +277,7 @@ function buildArticleSearchParams() {
   }
   return params;
 }
+
 function getDataList() {
   loading.value = true;
   getArticle(buildArticleSearchParams())
@@ -272,12 +291,15 @@ function getDataList() {
       loading.value = false;
     });
 }
+
 function add() {
   router.push({ name: "article-edit" });
 }
+
 function edit(row: ArticleRow) {
   router.push({ name: "article-edit", query: { id: row.id } });
 }
+
 function remove(v: ArticleRow) {
   Modal.confirm({
     title: "确认删除",

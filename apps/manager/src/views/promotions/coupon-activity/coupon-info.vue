@@ -194,12 +194,17 @@ type MemberRow = {
 
 
 const route = useRoute();
+
 const router = useRouter();
+
 const appStore = useAppStore();
 
 const id = route.query.id as string;
+
 const couponActivity = ref<CouponActivityInfo>({});
+
 const couponData = ref<CouponItemRow[]>([]);
+
 const memberData = ref<MemberRow[]>([]);
 
 onMounted(() => {

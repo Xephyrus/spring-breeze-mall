@@ -345,6 +345,7 @@ const props = defineProps({
     default: false,
   },
 });
+
 const emit = defineEmits(["callback"]);
 
 /** Element Plus 校验回调 */
@@ -424,11 +425,17 @@ type MemberForm = {
 // 模板 el-form/el-table 的模板 ref（原 ref="searchForm"/"addMemberForm"/"form" 等与 data 同名会互相覆盖，
 // 改名为 xxxRef；ossManage 与 import 同名，改名 ossManageRef）
 const searchFormRef = ref<FormInstance | null>(null);
+
 const table = ref<TableInstance | null>(null);
+
 const addMemberFormRef = ref<FormInstance | null>(null);
+
 const formRef = ref<FormInstance | null>(null);
+
 const walletIncreaseFormRef = ref<FormInstance | null>(null);
+
 const memberPointFormRef = ref<FormInstance | null>(null);
+
 const memberGroupFormRef = ref<FormInstance | null>(null);
 /** 素材库：只需要打开选择态 */
 const ossManageRef = ref<{ selectImage?: boolean } | null>(null);
@@ -436,8 +443,11 @@ const ossManageRef = ref<{ selectImage?: boolean } | null>(null);
 const mapRef = ref<{ open: () => void } | null>(null);
 
 const descTitle = ref("");
+
 const descFlag = ref(false);
+
 const addFlag = ref(false);
+
 const addMemberForm = ref({
   mobile: "",
   _username: "",
@@ -482,10 +492,15 @@ const {
     syncTableSelection();
   },
 });
+
 const picModelFlag = ref(false);
+
 const form = ref<MemberForm>({});
+
 const walletIncreaseFlag = ref(false);
+
 const walletIncreaseLoading = ref(false);
+
 const walletIncreaseForm = ref<{
   memberId: string | number;
   rechargeMoney: number | null | undefined;
@@ -493,6 +508,7 @@ const walletIncreaseForm = ref<{
   memberId: "",
   rechargeMoney: null,
 });
+
 const walletIncreaseRule = ref({
   rechargeMoney: [
     { required: true, type: "number", message: "请输入充值金额", trigger: "change" },
@@ -508,8 +524,11 @@ const walletIncreaseRule = ref({
     },
   ],
 });
+
 const memberPointFlag = ref(false);
+
 const memberPointLoading = ref(false);
+
 const memberPointForm = ref<{
   memberId: string | number;
   point: number | null | undefined;
@@ -519,17 +538,25 @@ const memberPointForm = ref<{
   point: null,
   type: "INCREASE",
 });
+
 const selectedRows = ref<MemberRow[]>([]);
+
 const memberGroupFlag = ref(false);
+
 const memberGroupLoading = ref(false);
+
 const memberGroupForm = ref<{ groupId: string | number }>({
   groupId: "",
 });
+
 const memberGroupRule = ref({
   groupId: [{ required: true, message: "请选择会员分组", trigger: "change" }],
 });
+
 const memberGroupList = ref<MemberGroupOption[]>([]);
+
 const memberGradeList = ref<MemberGroupOption[]>([]);
+
 const memberPointRule = ref({
   type: [{ required: true, message: "请选择类型", trigger: "change" }],
   point: [
@@ -546,6 +573,7 @@ const memberPointRule = ref({
     },
   ],
 });
+
 const addRule = ref({
   mobile: [
     { required: true, message: "请输入手机号码" },
@@ -554,7 +582,9 @@ const addRule = ref({
   _username: [{ required: true, message: "请输入客户名称" }],
   password: [{ required: true, message: "请输入密码" }],
 });
+
 const ruleValidate = ref<Record<string, FormItemRule[]>>({});
+
 const selectMember = ref<MemberRow[]>([]);
 
 watch(
@@ -572,6 +602,7 @@ function handleMoreCommand(name: string, row: MemberRow) {
   if (name === "increaseWallet") openWalletIncrease(row);
   if (name === "updatePoint") openMemberPoint(row);
 }
+
 function onSelectionChange(selection: MemberRow[]) {
   if (props.selectedMember && props.checkboxSelect) {
     selectMember.value = selection || [];
@@ -579,9 +610,11 @@ function onSelectionChange(selection: MemberRow[]) {
   }
   selectedRows.value = selection || [];
 }
+
 function getSelection() {
   return selectMember.value || [];
 }
+
 function syncTableSelection() {
   if (!props.selectedMember || !props.checkboxSelect) {
     return;
@@ -595,6 +628,7 @@ function syncTableSelection() {
     });
   });
 }
+
 function openSetMemberGroup() {
   memberGroupFlag.value = true;
   memberGroupLoading.value = false;
@@ -604,6 +638,7 @@ function openSetMemberGroup() {
   });
   loadMemberGroupList();
 }
+
 function loadMemberGroupList() {
   API_Member.getMemberGroupByPage({ pageNumber: 1, pageSize: 1000 }).then((res) => {
     if (res && res.success && res.result) {
@@ -611,6 +646,7 @@ function loadMemberGroupList() {
     }
   });
 }
+
 function loadMemberGradeList() {
   API_Member.getMemberGradeByPage({ pageNumber: 1, pageSize: 1000 }).then((res) => {
     if (res && res.success && res.result) {
@@ -618,9 +654,11 @@ function loadMemberGradeList() {
     }
   });
 }
+
 function clearSelection() {
   table.value?.clearSelection();
 }
+
 function submitSetMemberGroup() {
   if (selectedRows.value.length === 0) {
     ElMessage.warning("请先选择会员");
@@ -658,6 +696,7 @@ function submitSetMemberGroup() {
       });
   });
 }
+
 function callback(val: MemberRow) {
   selectMember.value.forEach((item) => {
     item.___selected = false;
@@ -675,6 +714,7 @@ function callback(val: MemberRow) {
   }
   emit("callback", val);
 }
+
 function init(list: MemberRow[]) {
   list.forEach((item) => {
     if (selectMember.value.length != 0) {
@@ -689,17 +729,20 @@ function init(list: MemberRow[]) {
   });
   data.value = list;
 }
+
 function handleStatusChange(name: TabPaneName) {
   const status = String(name);
   searchForm.disabled = status === "ALL" ? "" : status;
   searchForm.pageNumber = 1;
   getData();
 }
+
 function editPerm(row: MemberRow) {
   descTitle.value = `查看用户 ${row._username ?? row.nickName ?? ""}`;
   descFlag.value = true;
   getMemberInfo(row.id ?? "");
 }
+
 function addMember() {
   addMemberForm.value = {
     mobile: "",
@@ -711,6 +754,7 @@ function addMember() {
     addMemberFormRef.value?.clearValidate?.();
   });
 }
+
 function getMemberInfo(id: string | number) {
   API_Member.getMemberInfoData(id).then((res) => {
     if (res.result) {
@@ -718,6 +762,7 @@ function getMemberInfo(id: string | number) {
     }
   });
 }
+
 function openPicSelector() {
   picModelFlag.value = true;
   nextTick(() => {
@@ -726,10 +771,12 @@ function openPicSelector() {
     }
   });
 }
+
 function callbackSelected(val: { url?: string }) {
   picModelFlag.value = false;
   form.value.face = val.url;
 }
+
 function addMemberSubmit() {
   addMemberFormRef.value?.validate((valid: boolean) => {
     if (!valid) return;
@@ -767,9 +814,11 @@ function selectedRegion(val: { type?: string; data?: unknown }) {
   form.value.region = picked.addr ?? "";
   form.value.regionId = picked.addrId ?? "";
 }
+
 function detail(row: MemberRow) {
   customRouterPush({ name: "member-detail", query: { id: row.id } });
 }
+
 function disabled(row: MemberRow) {
   const action = row.disabled ? "禁用" : "启用";
   const params = {
@@ -785,6 +834,7 @@ function disabled(row: MemberRow) {
     });
   }).catch(() => {});
 }
+
 function openWalletIncrease(row: MemberRow) {
   walletIncreaseLoading.value = false;
   walletIncreaseForm.value = { memberId: row.id ?? "", rechargeMoney: null };
@@ -793,6 +843,7 @@ function openWalletIncrease(row: MemberRow) {
     walletIncreaseFormRef.value?.resetFields?.();
   });
 }
+
 function submitWalletIncrease() {
   walletIncreaseFormRef.value?.validate((valid: boolean) => {
     if (!valid) return;
@@ -815,6 +866,7 @@ function submitWalletIncrease() {
       });
   });
 }
+
 function openMemberPoint(row: MemberRow) {
   memberPointLoading.value = false;
   memberPointForm.value = { memberId: row.id ?? "", point: null, type: "INCREASE" };
@@ -823,6 +875,7 @@ function openMemberPoint(row: MemberRow) {
     memberPointFormRef.value?.resetFields?.();
   });
 }
+
 function submitMemberPoint() {
   memberPointFormRef.value?.validate((valid: boolean) => {
     if (!valid) return;
@@ -846,6 +899,7 @@ function submitMemberPoint() {
       });
   });
 }
+
 function handleSubmitModal() {
   const { nickName, sex, _username, face, newPassword, id, regionId, region } = form.value;
   const time = form.value.birthday ? new Date(form.value.birthday) : null;

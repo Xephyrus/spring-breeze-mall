@@ -102,8 +102,11 @@ import { QuestionFilled } from "@element-plus/icons-vue";
 import { Chart } from "@antv/g2";
 
 type MetricDef = { key: string; label: string; isMoney: boolean; tip: string };
+
 type MetricValue = { current?: number | string; rate?: string; trend?: string };
+
 type TrendItem = { date?: string | number; newlyAdded?: number | string };
+
 type BreadcrumbItem = {
   searchType?: string;
   year?: string;
@@ -120,7 +123,9 @@ const params = ref<Record<string, string>>({
   month: "",
   storeId: "",
 });
+
 const overview = ref<Record<string, MetricValue>>({});
+
 type AnalysisData = {
   activeMemberNum?: number | string;
   repurchaseRate?: number | string | null;
@@ -128,10 +133,15 @@ type AnalysisData = {
   oldCustomerRatio?: number | string | null;
   [key: string]: unknown;
 };
+
 const analysis = ref<AnalysisData>({});
+
 const genderList = ref<Record<string, unknown>[]>([]);
+
 const regionList = ref<Record<string, unknown>[]>([]);
+
 const trendChart = ref<Chart | null>(null);
+
 const metricDefs = ref<MetricDef[]>([
   {
     key: "totalMemberNum",

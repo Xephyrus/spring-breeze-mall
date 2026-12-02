@@ -211,6 +211,7 @@ onMounted(() => {
 
 // 注入来自 pc/index.vue 的全局选择器
 const openImagePicker = inject<OpenImagePicker | null>('openImagePicker', null);
+
 const openLinkPicker = inject<OpenLinkPicker | null>('openLinkPicker', null);
 
 // 1. 选择卡片背景图片

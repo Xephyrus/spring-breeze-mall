@@ -272,10 +272,15 @@ type SkuSelectExpose = {
 const skuSelectRef = ref<SkuSelectExpose | null>(null);
 
 const planSaveLoading = ref(false);
+
 const editorReady = ref(true);
+
 const planForm = ref<PlanForm>(buildDefaultPlan());
+
 const recruitFields = ref<RecruitField[]>([]);
+
 const recruitGoodsList = ref<RecruitGoods[]>([]);
+
 const fieldTypeOptions = ref(FIELD_TYPE_OPTIONS);
 
 onMounted(() => {
@@ -346,6 +351,7 @@ function normalizeFields(fields: RecruitField[] | undefined) {
     required: item.required !== false,
   }));
 }
+
 function addRecruitField() {
   if (recruitFields.value.length >= MAX_RECRUIT_FIELDS) {
     ElMessage.warning("最多添加5个字段");
@@ -353,9 +359,11 @@ function addRecruitField() {
   }
   recruitFields.value.push(buildDefaultField());
 }
+
 function removeRecruitField(index: number) {
   recruitFields.value.splice(index, 1);
 }
+
 function validateRecruitFields() {
   if (!planForm.value.requireApplyInfo) {
     return true;
@@ -373,6 +381,7 @@ function validateRecruitFields() {
   }
   return true;
 }
+
 function validateJoinConditions() {
   if (planForm.value.joinConditionType !== "CONDITIONAL") {
     return true;
@@ -400,6 +409,7 @@ function validateJoinConditions() {
   }
   return true;
 }
+
 function openGoodsSelect() {
   skuSelectRef.value?.open("goods");
   const data = recruitGoodsList.value.map((item) => ({
@@ -416,6 +426,7 @@ function openGoodsSelect() {
     skuSelectRef.value.goodsData = data;
   }
 }
+
 function selectedGoodsData(items: Array<{
   id?: string | number;
   goodsId?: string | number;
@@ -438,9 +449,11 @@ function selectedGoodsData(items: Array<{
     thumbnail: item.small || item.thumbnail || "",
   }));
 }
+
 function removeRecruitGoods(index: number) {
   recruitGoodsList.value.splice(index, 1);
 }
+
 function buildSavePayload() {
   const fields = planForm.value.requireApplyInfo
     ? recruitFields.value.map((field, index: number) => ({
@@ -474,6 +487,7 @@ function buildSavePayload() {
     fields,
   };
 }
+
 function applyPlanResult(result: PlanForm) {
   planForm.value = { ...buildDefaultPlan(), ...result };
   recruitFields.value = normalizeFields(result.fields);
@@ -487,6 +501,7 @@ function applyPlanResult(result: PlanForm) {
     price: item.price,
   }));
 }
+
 function loadPlan() {
   getCurrentRecruitPlan().then((res) => {
     if (res.success && res.result) {
@@ -494,6 +509,7 @@ function loadPlan() {
     }
   });
 }
+
 function savePlan() {
   if (!validateRecruitFields() || !validateJoinConditions()) {
     return;

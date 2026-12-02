@@ -119,6 +119,7 @@ defineEmits<{
   "quantity-change": [which: FormWhich, index: number, value: number];
   "remove-coupon": [which: FormWhich, index: number];
 }>();
+
 const typeLabel = computed(
   () =>
     props.typeOptions.find((item) => item.value === form.value.benefitType)

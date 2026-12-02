@@ -151,18 +151,26 @@ declare const BASE: { WAP_URL?: string } | undefined;
 const searchFormRef = ref<FormInstance | null>(null);
 
 const loading = ref(false);
+
 const data = ref<LiveRow[]>([]);
+
 const total = ref(0);
+
 const activeStatus = ref<TabPaneName>("");
+
 const searchForm = reactive({
   pageNumber: 1,
   pageSize: 20,
   title: "",
   storeName: "",
 });
+
 const shareVisible = ref(false);
+
 const shareTitle = ref("");
+
 const shareH5Url = ref("");
+
 const wapUrl = ref("");
 
 onMounted(() => {
@@ -174,10 +182,12 @@ function liveStatusText(status: string | undefined) {
   const map: Record<string, string> = { NEW: "未开始", LIVING: "直播中", ENDED: "已结束" };
   return map[status ?? ""] || "未知";
 }
+
 function liveStatusTagType(status: string | undefined): "primary" | "success" | "warning" | "info" | "danger" {
   const map: Record<string, "primary" | "success" | "warning" | "info" | "danger"> = { NEW: "info", LIVING: "success", ENDED: "warning" };
   return map[status ?? ""] || "info";
 }
+
 function buildParams() {
   const params: Record<string, unknown> = {
     pageNumber: searchForm.pageNumber,
@@ -188,6 +198,7 @@ function buildParams() {
   if (activeStatus.value) params.liveStatus = activeStatus.value;
   return params;
 }
+
 function getData() {
   loading.value = true;
   queryLivePage(buildParams())
@@ -202,33 +213,41 @@ function getData() {
       loading.value = false;
     });
 }
+
 function handleSearch() {
   searchForm.pageNumber = 1;
   getData();
 }
+
 function handleReset() {
   searchForm.title = "";
   searchForm.storeName = "";
   searchForm.pageNumber = 1;
   getData();
 }
+
 function handleTabChange() {
   searchForm.pageNumber = 1;
   getData();
 }
+
 function changePageSize() {
   searchForm.pageNumber = 1;
   getData();
 }
+
 function handleAdd() {
   router.push({ path: "/live-add" });
 }
+
 function _handleView(row: LiveRow) {
   router.push({ path: "/live-manage-detail", query: { id: row.id } });
 }
+
 function handleEdit(row: LiveRow) {
   router.push({ path: "/live-edit", query: { id: row.id } });
 }
+
 function handleControl(row: LiveRow) {
   const route = router.resolve({
     path: "/live-control-panel",
@@ -236,20 +255,24 @@ function handleControl(row: LiveRow) {
   });
   window.open(route.href, "_blank");
 }
+
 function buildH5ShareUrl(liveId: string | number | undefined) {
   // 历史遗留：BASE 未定义，wapUrl 为空时会抛 ReferenceError，保持原样
   const base = (wapUrl.value || BASE?.WAP_URL || localStorage.getItem("website") || config.website || "").replace(/\/?$/, "/");
   return `${base}pages/promotion/live/room?id=${liveId}`;
 }
+
 function handleShare(row: LiveRow) {
   shareTitle.value = row.title || "";
   shareH5Url.value = buildH5ShareUrl(row.id);
   shareVisible.value = true;
 }
+
 function copyShareUrl() {
   if (!shareH5Url.value) return;
   copyText(shareH5Url.value);
 }
+
 function copyText(text: string) {
   const onSuccess = () => ElMessage.success("链接已复制");
   const onFail = () => ElMessage.error("复制失败，请手动复制");
@@ -266,6 +289,7 @@ function copyText(text: string) {
 
   copyTextFallback(text) ? onSuccess() : onFail();
 }
+
 function copyTextFallback(text: string) {
   const textArea = document.createElement("textarea");
   textArea.value = text;
@@ -283,6 +307,7 @@ function copyTextFallback(text: string) {
   document.body.removeChild(textArea);
   return ok;
 }
+
 function handleStart(row: LiveRow) {
   if (row.liveStatus === "LIVING") {
     ElMessage.warning("直播间已在直播中");
@@ -305,6 +330,7 @@ function handleStart(row: LiveRow) {
     },
   });
 }
+
 function handleEnd(row: LiveRow) {
   if (row.liveStatus !== "LIVING") {
     ElMessage.warning("仅直播中的直播间可以结束");
@@ -323,6 +349,7 @@ function handleEnd(row: LiveRow) {
     },
   });
 }
+
 function loadWapSetting() {
   getSetting("BASE_SETTING")
     .then((res) => {

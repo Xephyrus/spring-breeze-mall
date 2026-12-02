@@ -275,11 +275,15 @@ type Payload = {
 };
 
 const route = useRoute();
+
 const router = useRouter();
+
 const appStore = useAppStore();
 
 const detailLoading = ref(false);
+
 const submitLoading = ref(false);
+
 const activityDetail = ref<ActivityDetail>({});
 
 const form = reactive<ActivityForm>({
@@ -295,8 +299,11 @@ const form = reactive<ActivityForm>({
 });
 
 const formRef = ref<FormInstance | null>(null);
+
 const pickupGoods = ref<PickupGoodsRow[]>([]);
+
 const pickupSelector = ref<SkuSelectExpose | null>(null);
+
 const coreLocked = computed(() => Number(activityDetail.value.stockTotal || 0) - Number(activityDetail.value.remainingStock ?? activityDetail.value.stockTotal ?? 0) > 0);
 /** 复用公共 SKU 选择器，取消不改变已确认商品。 */
 function openPickupGoods() {

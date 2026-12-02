@@ -555,16 +555,22 @@ import {
 defineOptions({ name: "afterSaleOrderDetail" });
 
 const route = useRoute();
+
 const router = useRouter();
 
 const sn = ref("");
+
 const logisticsModal = ref(false);
 // 这三个对象承载接口返回的整条售后单/物流数据，字段非常多且后端会扩容，
 // 逐一声明不划算，这里保留宽松类型，只把「函数入参/映射表」收窄。
 const logisticsInfo = ref<LooseRecord>({});
+
 const afterSaleInfo = ref<LooseRecord>({});
+
 const afterSaleImage = ref<string[]>([]);
+
 const submitLoading = ref(false);
+
 const storeMsg = ref<LooseRecord>({});
 
 const params = reactive({

@@ -258,6 +258,7 @@ if (!Array.isArray(local.list)) {
 
 // 注入全局选择器
 const openImagePicker = inject<OpenImagePicker | null>('openImagePicker', null);
+
 const openLinkPicker = inject<OpenLinkPicker | null>('openLinkPicker', null);
 
 /** 条目：{ title / url / img } 三件套之一 */

@@ -180,7 +180,9 @@ const local = reactive<PanelOptions>({ ...(props.options ?? {}) });
 
 // 注入来自 pc/index.vue 的全局选择器
 const openImagePicker = inject<OpenImagePicker | null>('openImagePicker', null);
+
 const openVideoPicker = inject<OpenVideoPicker | null>('openVideoPicker', null);
+
 const openLinkPicker = inject<OpenLinkPicker | null>('openLinkPicker', null);
 
 // 提取 URL 中的文件名

@@ -243,15 +243,19 @@ const props = defineProps({
     default: false,
   },
 });
+
 const emit = defineEmits(["selected"]);
 
 const route = useRoute();
+
 const router = useRouter();
 
 const searchFormRef = ref<FormInstance | null>(null);
+
 const table = ref<TableInstance | null>(null);
 
 const selectList = ref<CouponRow[]>([]);
+
 const selectCount = ref(0);
 // 分页 / loading / data / total / 查询 交给 useTable（searchForm 由 ref 变 reactive，脚本里的 .value 已同步去掉）
 const {
@@ -286,9 +290,13 @@ const {
     });
   },
 });
+
 const selectDate = ref<Date[]>([]);
+
 const showActionColumn = ref(true);
+
 const showStatusColumn = ref(true);
+
 const isSyncingSelection = ref(false);
 
 const getTypeFilterOptions = computed(() => {
@@ -301,6 +309,7 @@ const getTypeFilterOptions = computed(() => {
   }
   return all;
 });
+
 const promotionStatusFilterOptions = computed(() => {
   const all = [
     { label: "未开始", value: "NEW" },
@@ -313,7 +322,9 @@ const promotionStatusFilterOptions = computed(() => {
   }
   return all;
 });
+
 const isGetTypeFilterLocked = computed(() => !!props.getType);
+
 const isPromotionStatusFilterLocked = computed(() => !!props.promotionStatus);
 
 watch(
@@ -340,6 +351,7 @@ watch(
 function formatActivityTime(row: unknown) {
   return formatPromotionCouponValidityHtml(row as PromotionValidityRow);
 }
+
 function promotionStatusText(status: string | undefined) {
   const map: Record<string, string> = {
     NEW: "未开始",
@@ -349,6 +361,7 @@ function promotionStatusText(status: string | undefined) {
   };
   return map[status ?? ""] || "未知";
 }
+
 function promotionStatusTagType(
   status: string | undefined
 ): "info" | "success" | "danger" | "warning" {
@@ -360,6 +373,7 @@ function promotionStatusTagType(
   };
   return map[status ?? ""] || "danger";
 }
+
 function scopeTypeText(type: string | undefined) {
   const map: Record<string, string> = {
     ALL: "全品类",
@@ -369,6 +383,7 @@ function scopeTypeText(type: string | undefined) {
   };
   return map[type ?? ""] || "未知";
 }
+
 function scopeTypeTagType(
   type: string | undefined
 ): "info" | "success" | "danger" | "warning" | "primary" {
@@ -380,6 +395,7 @@ function scopeTypeTagType(
   };
   return map[type ?? ""] || "danger";
 }
+
 function getTypeText(type: string | undefined) {
   const map: Record<string, string> = {
     FREE: "免费获取",
@@ -389,6 +405,7 @@ function getTypeText(type: string | undefined) {
   };
   return map[type ?? ""] || "未知";
 }
+
 function getTypeTagType(
   type: string | undefined
 ): "danger" | "warning" | "success" | "info" | "primary" | undefined {
@@ -400,6 +417,7 @@ function getTypeTagType(
   };
   return map[type ?? ""] || undefined;
 }
+
 function couponTypeText(row: unknown) {
   const r = asRow(row);
   if (r.couponType === "DISCOUNT") return "满折优惠券";
@@ -407,6 +425,7 @@ function couponTypeText(row: unknown) {
     return Number(r.consumeThreshold) === 0 ? "立减优惠券" : "满减优惠券";
   return "未知";
 }
+
 function couponTypeTagType(
   type: string | undefined
 ): "primary" | "info" | "success" | "warning" | "danger" | undefined {
@@ -416,6 +435,7 @@ function couponTypeTagType(
   };
   return map[type ?? ""] || undefined;
 }
+
 function isSameSelection(next: CouponRow[] | undefined | null, current: CouponRow[]) {
   const a = next || [];
   const b = current || [];
@@ -430,6 +450,7 @@ function isSameSelection(next: CouponRow[] | undefined | null, current: CouponRo
     .join(",");
   return nextIds === currentIds;
 }
+
 function syncTableSelection(selected: CouponRow[] | undefined | null) {
   const tableEl = table.value;
   if (!tableEl) return;
@@ -451,12 +472,15 @@ function syncTableSelection(selected: CouponRow[] | undefined | null) {
     });
   });
 }
+
 function check() {
   emit("selected", selectList.value);
 }
+
 function getSelection() {
   return [...selectList.value];
 }
+
 function receivePage(id?: string | number) {
   if (id) {
     router.push({ name: "coupon-receive", query: { couponId: String(id) } });
@@ -464,9 +488,11 @@ function receivePage(id?: string | number) {
     router.push({ name: "coupon-receive" });
   }
 }
+
 function init() {
   getDataList();
 }
+
 function add() {
   router.push({ name: "add-platform-coupon" });
 }
@@ -474,15 +500,18 @@ function add() {
 function addActivityCoupon() {
   router.push({ name: "add-platform-coupon", query: { getType: "ACTIVITY" } });
 }
+
 function clearSelectAll() {
   table.value?.clearSelection();
 }
+
 function changeSelect(e: CouponRow[]) {
   if (isSyncingSelection.value) return;
   selectList.value = e;
   selectCount.value = e.length;
   if (props.getType === "ACTIVITY" && !props.manualConfirm) check();
 }
+
 function see(v: unknown, only?: string) {
   const row = asRow(v);
   const query = only
@@ -490,6 +519,7 @@ function see(v: unknown, only?: string) {
     : { id: String(row.id ?? "") };
   router.push({ name: "edit-platform-coupon", query });
 }
+
 function close(v: unknown) {
   const row = asRow(v);
   Modal.confirm({
@@ -513,6 +543,7 @@ function close(v: unknown) {
     },
   });
 }
+
 function delAll() {
   if (selectCount.value <= 0) {
     ElMessage.warning("您还未选择要下架的优惠券");

@@ -64,6 +64,7 @@ export const NUMBER = {
     pattern: /^([+-])?\d{0,10}$/,
     message:'请输入数字'
 }
+
 export const VARCHAR5 = {
   pattern:/^.{1,5}$/,
   message:'长度应该限制在1-5个字符'
@@ -83,6 +84,7 @@ export const URL200 = {
   pattern:/[a-zA-z]+:\/\/[^\s]{1,190}/,
   message:'请输入长度不超过200的URL地址'
 }
+
 export const REQUIRED = {
   required: true,
   message:'请填写参数'

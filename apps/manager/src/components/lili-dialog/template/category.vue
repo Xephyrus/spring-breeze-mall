@@ -59,6 +59,7 @@ function loadCategoryFromCache(): CategoryNode[] | null {
     return null;
   }
 }
+
 function applyCategoryList(category: CategoryNode[] | null | undefined) {
   if (!Array.isArray(category)) {
     categoryList.value = [];
@@ -102,6 +103,7 @@ function handleClickthirdChild(item: CategoryNode, index: number) {
   emit("selected", [item]);
   thirdIndex.value = index;
 }
+
 function init() {
   const cached = loadCategoryFromCache();
   if (cached) {

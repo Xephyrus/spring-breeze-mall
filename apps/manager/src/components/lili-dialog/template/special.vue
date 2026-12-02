@@ -77,7 +77,9 @@ type TableInstance = {
 };
 
 const loading = ref(true);
+
 const data = ref<SpecialRow[]>([]);
+
 const params = reactive({
   sort: "createTime",
   order: "desc",
@@ -86,19 +88,24 @@ const params = reactive({
   pageSize: 20,
   pageType: "SPECIAL",
 });
+
 const total = ref(0);
+
 const tableRef = ref<TableInstance | null>(null);
+
 const selectedSpecial = ref<SpecialRow | null>(null);
 
 function changePageNum(val: number) {
   params.pageNumber = val;
   init();
 }
+
 function changePageSize(val: number) {
   params.pageNumber = 1;
   params.pageSize = val;
   init();
 }
+
 async function init() {
   loading.value = true;
   params.pageClientType = route.name === "renovation" ? "PC" : "H5";

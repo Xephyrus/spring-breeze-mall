@@ -377,26 +377,39 @@ defineOptions({ name: "goodsDetail" });
 const route = useRoute();
 
 const loading = ref(false);
+
 const goods = ref<LooseRecord>({});
+
 const brandList = ref<Array<Record<string, unknown>>>([]);
+
 const previewGoodsPicture = ref("");
+
 const goodsPictureVisible = ref(false);
+
 const skuData = ref<Array<Record<string, unknown>>>([]);
+
 const activeTab = ref("basic");
+
 const slotCapacityVisible = ref(false);
+
 const currentSlotCapacities = ref<Array<Record<string, unknown>>>([]);
+
 const goodsAuditForm = reactive({
   authFlag: 1,
 });
+
 const auditModalVisible = ref(false);
+
 const auditSubmitLoading = ref(false);
 
 const isAppointmentGoods = computed(() => {
   return goods.value.goodsType === "APPOINTMENT_GOODS";
 });
+
 const needsLogistics = computed(() => {
   return goods.value.goodsType === "PHYSICAL_GOODS";
 });
+
 const sectionTabs = computed(() => {
   const tabs = [
     { name: "basic", label: "基础信息" },
@@ -411,6 +424,7 @@ const sectionTabs = computed(() => {
   );
   return tabs;
 });
+
 const categoryText = computed(() => {
   const names = goods.value.categoryName;
   if (!names || !names.length) return "—";
@@ -435,15 +449,19 @@ const displayGoodsParams = computed(() => {
   });
   return flat;
 });
+
 const appointmentSettings = computed(() => {
   return goods.value.appointmentSettings || null;
 });
+
 const appointmentSlotTemplate = computed(() => {
   return goods.value.appointmentSlotTemplate || null;
 });
+
 const appointmentSlots = computed(() => {
   return appointmentSlotTemplate.value?.slots || [];
 });
+
 const bookableDateText = computed(() => {
   const s = appointmentSettings.value;
   if (!s) return "—";
@@ -459,11 +477,13 @@ const bookableDateText = computed(() => {
   if (s.bookableDateMode === "EVERY_DAY") return "每天";
   return "—";
 });
+
 const bookableDaysText = computed(() => {
   const s = appointmentSettings.value;
   if (!s || s.bookableDays == null) return "—";
   return `对用户展示 ${s.bookableDays} 天内的可预约日期`;
 });
+
 const advanceBookingText = computed(() => {
   const s = appointmentSettings.value;
   if (!s) return "—";
@@ -473,6 +493,7 @@ const advanceBookingText = computed(() => {
   }
   return "—";
 });
+
 const cancelRuleText = computed(() => {
   const s = appointmentSettings.value;
   if (!s) return "—";
@@ -482,6 +503,7 @@ const cancelRuleText = computed(() => {
   }
   return "—";
 });
+
 const formSubmitText = computed(() => {
   const s = appointmentSettings.value;
   if (!s) return "—";
@@ -500,6 +522,7 @@ function sectionNo(name: string) {
   const index = sectionTabs.value.findIndex((tab) => tab.name === name);
   return index >= 0 ? index + 1 : "";
 }
+
 function parseParamsJson(paramsJson: string | undefined) {
   if (!paramsJson) return [];
   try {
@@ -518,6 +541,7 @@ function parseParamsJson(paramsJson: string | undefined) {
     return [];
   }
 }
+
 function jumpToTab(name: string) {
   activeTab.value = name;
   nextTick(() => {
@@ -525,11 +549,13 @@ function jumpToTab(name: string) {
     el?.scrollIntoView({ behavior: "smooth", block: "start" });
   });
 }
+
 function loadBrandList() {
   getBrandListData().then((res) => {
     brandList.value = Array.isArray(res) ? res : res?.result || [];
   });
 }
+
 function initGoods(id: string | number) {
   if (!id) return;
   loading.value = true;
@@ -555,11 +581,13 @@ function initGoods(id: string | number) {
       loading.value = false;
     });
 }
+
 function brandText(brandId: string | number) {
   if (!brandId || brandId === "0") return "—";
   const brand = brandList.value.find((item) => String(item.id) === String(brandId));
   return brand?.name || brandId;
 }
+
 function goodsTypeText(v: string | undefined) {
   if (v === "PHYSICAL_GOODS") return "实物商品";
   if (v === "VIRTUAL_GOODS") return "虚拟商品";
@@ -567,6 +595,7 @@ function goodsTypeText(v: string | undefined) {
   if (v === "APPOINTMENT_GOODS") return "预约商品";
   return v || "—";
 }
+
 function normalizeSlotCapacities(caps: Array<Record<string, unknown>> | undefined) {
   if (!Array.isArray(caps) || !caps.length) return [];
   return caps.map((item) => ({
@@ -575,38 +604,46 @@ function normalizeSlotCapacities(caps: Array<Record<string, unknown>> | undefine
     capacity: item.slotCapacity ?? item.capacity ?? 0,
   }));
 }
+
 function hasSlotCapacities(row: { slotCapacities?: Array<Record<string, unknown>> | null }) {
   return slotCapacityCount(row) > 0;
 }
+
 function slotCapacityCount(row: { slotCapacities?: Array<Record<string, unknown>> | null }) {
   return normalizeSlotCapacities(row?.slotCapacities ?? undefined).length;
 }
+
 function openSlotCapacityDialog(row: { slotCapacities?: Array<Record<string, unknown>> | null }) {
   currentSlotCapacities.value = normalizeSlotCapacities(row?.slotCapacities ?? undefined);
   slotCapacityVisible.value = true;
 }
+
 function formatSlotCapacity(capacity: unknown) {
   const value = Number(capacity);
   if (!value) return "不限制";
   return String(value);
 }
+
 function marketEnableText(v: string | undefined) {
   if (v === "UPPER") return "上架";
   if (v === "DOWN") return "下架";
   return "—";
 }
+
 function authFlagText(v: string | undefined) {
   if (v === "TOBEAUDITED") return "待审核";
   if (v === "PASS") return "通过";
   if (v === "REFUSE") return "拒绝";
   return v || "—";
 }
+
 function authFlagTagType(v: string | undefined) {
   if (v === "PASS") return "success";
   if (v === "TOBEAUDITED") return "warning";
   if (v === "REFUSE") return "danger";
   return "info";
 }
+
 function formatServiceModes(modes: string[] | undefined) {
   if (!modes || !modes.length) return "—";
   const map: Record<string, string> = {
@@ -615,6 +652,7 @@ function formatServiceModes(modes: string[] | undefined) {
   };
   return modes.map((m) => map[m] || m).join("、");
 }
+
 function formatWeekdays(weekdays: Array<string | number> | undefined) {
   if (!Array.isArray(weekdays) || !weekdays.length) return "";
   const map: Record<string, string> = {
@@ -628,15 +666,18 @@ function formatWeekdays(weekdays: Array<string | number> | undefined) {
   };
   return weekdays.map((d) => map[String(d)] || String(d)).join("、");
 }
+
 function handleViewGoodsPicture(url: string) {
   previewGoodsPicture.value = url;
   goodsPictureVisible.value = true;
 }
+
 function openAuditModal() {
   goodsAuditForm.authFlag = 1;
   auditSubmitLoading.value = false;
   auditModalVisible.value = true;
 }
+
 function submitAudit() {
   if (!goods.value.id) return;
   auditSubmitLoading.value = true;

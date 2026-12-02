@@ -161,6 +161,7 @@ const {
     return params;
   },
 });
+
 const selectDate = ref<(string | Date | number)[]>([]);
 
 function activityTypeText(type: string | undefined) {
@@ -171,9 +172,11 @@ function activityTypeText(type: string | undefined) {
   };
   return map[type ?? ""] || "精准发券";
 }
+
 function activityScopeText(scope: string | undefined) {
   return scope === "DESIGNATED" ? "指定会员" : "全部会员";
 }
+
 function couponFrequencyText(freq: string | undefined) {
   const map: Record<string, string> = {
     DAY: "每日",
@@ -182,6 +185,7 @@ function couponFrequencyText(freq: string | undefined) {
   };
   return map[freq ?? ""] || "/";
 }
+
 function formatActivityTime(row: unknown) {
   const r = asRow(row);
   if (r.startTime && r.endTime) {
@@ -189,6 +193,7 @@ function formatActivityTime(row: unknown) {
   }
   return "/";
 }
+
 function promotionStatusText(status: PromotionStatus | undefined) {
   const map: Record<string, string> = {
     NEW: "未开始",
@@ -198,6 +203,7 @@ function promotionStatusText(status: PromotionStatus | undefined) {
   };
   return map[status ?? ""] || "未知";
 }
+
 function promotionStatusTagType(
   status: PromotionStatus | undefined
 ): "info" | "success" | "danger" | "warning" {
@@ -209,9 +215,13 @@ function promotionStatusTagType(
   };
   return map[status ?? ""] || "danger";
 }
+
 const qrCodeDialogVisible = ref(false);
+
 const qrCodeLoading = ref(false);
+
 let qrCodeRequestId = 0;
+
 const qrCodeInfo = reactive({
   activityId: "",
   h5Url: "",
@@ -278,22 +288,26 @@ function addRegistered() {
     query: { couponActivityType: "REGISTERED" },
   });
 }
+
 function addSpecify() {
   router.push({
     name: "add-coupon-activity",
     query: { couponActivityType: "SPECIFY" },
   });
 }
+
 function addAutoCoupon() {
   router.push({
     name: "add-coupon-activity",
     query: { couponActivityType: "AUTO_COUPON" },
   });
 }
+
 function info(v: unknown) {
   const row = asRow(v);
   router.push({ name: "coupon-activity-info", query: { id: String(row.id ?? "") } });
 }
+
 function remove(v: unknown) {
   const row = asRow(v);
   Modal.confirm({

@@ -121,6 +121,7 @@ onMounted(() => {
  * 这里给一个随视口变化的像素值（tinymce 只接受具体尺寸）。
  */
 const editorHeight = ref("420px");
+
 function syncEditorHeight() {
   editorHeight.value = `${Math.max(360, window.innerHeight - 320)}px`;
 }
@@ -139,6 +140,7 @@ onUnmounted(() => {
 const defaults = DEFAULTS;
 
 const activeTab = ref<"content" | "style">("content");
+
 const tabs = ref<Array<{ key: "content" | "style"; title: string }>>([
   { key: "content", title: "内容" },
   { key: "style", title: "样式" },

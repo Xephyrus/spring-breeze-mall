@@ -19,7 +19,9 @@ type RefreshableConfig = InternalAxiosRequestConfig & {
 export const managerApiUrl = import.meta.env.DEV
   ? BASE.API_DEV.manager
   : BASE.API_PROD.manager;
+
 export const managerUrl = managerApiUrl + BASE.PREFIX;
+
 export const uploadFile = managerApiUrl + "/manager/common/upload/file";
 
 const service = axios.create({
@@ -132,6 +134,7 @@ service.interceptors.response.use(
 );
 
 let refreshTokenPromise: Promise<"success" | "fail"> | null = null;
+
 function refreshToken() {
   if (!refreshTokenPromise) {
     const oldRefreshToken = getStore("refreshToken");

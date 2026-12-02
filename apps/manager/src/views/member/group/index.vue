@@ -214,6 +214,7 @@ function viewGroupMembers(row: GroupRow) {
 }
 
 const addForm = ref<FormInstance | null>(null);
+
 const editForm = ref<FormInstance | null>(null);
 
 // 分页 / loading / data / total / 查询 交给 useTable
@@ -250,9 +251,13 @@ const {
     });
   },
 });
+
 const addFlag = ref(false);
+
 const editFlag = ref(false);
+
 const submitAddLoading = ref(false);
+
 const submitEditLoading = ref(false);
 
 const formAdd = ref({

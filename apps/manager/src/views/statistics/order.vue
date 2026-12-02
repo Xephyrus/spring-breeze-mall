@@ -375,6 +375,7 @@ import affixTime from "@/components/affix-time.vue";
 const router = useRouter();
 
 type ChartPoint = { createTime: string; price?: number; title?: string };
+
 type OrderRow = {
   sn?: string;
   orderStatus?: string;
@@ -457,6 +458,7 @@ const transactionList = ref([
 ]);
 
 const chartList = ref<ChartPoint[]>([]);
+
 const orderChart = ref<Chart | null>(null);
 
 const overViewList = ref<Record<string, unknown>>({});
@@ -468,12 +470,14 @@ const orderParams = ref<StatsQuery>({
   shopId: "",
   memberId: "",
 });
+
 const overViewParams = ref<StatsQuery>({
   month: "",
   searchType: "LAST_SEVEN",
   storeId: "",
   year: "",
 });
+
 const refundParams = ref<StatsParams>({
   pageNumber: 1,
   pageSize: 20,
@@ -481,6 +485,7 @@ const refundParams = ref<StatsParams>({
   storeId: "",
   year: "",
 });
+
 const showRecords = ref(false);
 
 watch(
@@ -515,6 +520,7 @@ function goDetail(row: OrderRow) {
   const path = orderOrRefund.value === "order" ? "order-detail" : "after-order-detail";
   router.push({ path, query: { sn: sn != null ? String(sn) : "" } });
 }
+
 function initOrderChart() {
   if (!orderChart.value) return;
   const points = chartList.value;
@@ -564,6 +570,7 @@ async function initOrderOverViewList() {
     overViewList.value = (res.result || {}) as Record<string, unknown>;
   }
 }
+
 async function initOrderChartList(_name?: string) {
   if (orderChart.value) orderChart.value.clear();
   const res = await API_Goods.getOrderChart(orderParams.value);
@@ -584,6 +591,7 @@ async function initOrderChartList(_name?: string) {
     initOrderChart();
   }
 }
+
 async function getOrderList() {
   let res: { success?: boolean; result?: { records?: OrderRow[]; total?: number } };
   if (orderOrRefund.value === "order") {

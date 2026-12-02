@@ -42,6 +42,7 @@ const route = useRoute();
 type ApiResult<T = unknown> = { success?: boolean; result?: T };
 
 const detail = ref<Record<string, unknown>>({});
+
 const items = ref<InboundItem[]>([]);
 
 const totalInboundQuantity = computed(() => {

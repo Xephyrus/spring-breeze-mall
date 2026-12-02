@@ -136,10 +136,15 @@ defineOptions({ name: "sensitive-words" });
 const SETTING_KEY = "SENSITIVE_WORDS_SETTING";
 
 const activeTab = ref<string | number>("words");
+
 const loading = ref(true);
+
 const modalType = ref(0);
+
 const modalVisible = ref(false);
+
 const modalTitle = ref("");
+
 const searchForm = reactive({
   pageNumber: 1,
   pageSize: 20,
@@ -147,6 +152,7 @@ const searchForm = reactive({
   order: "desc",
   sensitiveWord: "",
 });
+
 type SensitiveRow = {
   id?: string | number;
   sensitiveWord?: string;
@@ -162,6 +168,7 @@ type SensitiveForm = {
 const form = ref<SensitiveForm>({
   sensitiveWord: "",
 });
+
 const formValidate = reactive({
   sensitiveWord: [
     {
@@ -171,26 +178,37 @@ const formValidate = reactive({
     },
   ],
 });
+
 const submitLoading = ref(false);
+
 const selectList = ref<SensitiveRow[]>([]);
+
 const selectCount = ref(0);
+
 const data = ref<SensitiveRow[]>([]);
+
 const total = ref(0);
 // 补充声明：原代码未在 data 声明，直接挂载 this 上
 let id: string | number | null = null;
 
 const table = ref<TableInstance | null>(null);
+
 const formRef = ref<FormInstance | null>(null);
 
 // 开关设置
 const sideKey = ref("func");
+
 const settingLoading = ref(false);
+
 const settingSaving = ref(false);
+
 const settingLoaded = ref(false);
+
 const settingForm = reactive<{ enabled: boolean; disabledGroups: string[] }>({
   enabled: true,
   disabledGroups: [],
 });
+
 const sensitiveGroups = [
   { key: "MEMBER", name: "会员信息", desc: "用户昵称、收货地址信息" },
   { key: "EVALUATION", name: "产品评价", desc: "用户发布评论信息" },
@@ -205,11 +223,13 @@ const sensitiveGroups = [
 function init() {
   getDataList();
 }
+
 function clickTab(name: TabPaneName) {
   if (name === "switch" && !settingLoaded.value) {
     loadSetting();
   }
 }
+
 function loadSetting() {
   settingLoading.value = true;
   getSetting(SETTING_KEY)
@@ -241,6 +261,7 @@ function loadSetting() {
       settingLoaded.value = true;
     });
 }
+
 function toggleGroup(key: string, enabled: boolean | string | number) {
   const index = settingForm.disabledGroups.indexOf(key);
   if (enabled && index > -1) {
@@ -249,6 +270,7 @@ function toggleGroup(key: string, enabled: boolean | string | number) {
     settingForm.disabledGroups.push(key);
   }
 }
+
 function saveSetting() {
   settingSaving.value = true;
   setSetting(SETTING_KEY, {
@@ -266,23 +288,28 @@ function saveSetting() {
       settingSaving.value = false;
     });
 }
+
 function changePage(v: number) {
   searchForm.pageNumber = v;
   getDataList();
   clearSelectAll();
 }
+
 function changePageSize(v: number) {
   searchForm.pageNumber = 1;
   searchForm.pageSize = v;
   getDataList();
 }
+
 function clearSelectAll() {
   table.value?.clearSelection();
 }
+
 function changeSelect(e: SensitiveRow[]) {
   selectList.value = e;
   selectCount.value = e.length;
 }
+
 function getDataList() {
   loading.value = true;
   getSensitiveWordsPage(searchForm)
@@ -296,6 +323,7 @@ function getDataList() {
       loading.value = false;
     });
 }
+
 function handleSubmit() {
   formRef.value?.validate((valid: boolean) => {
     if (valid) {
@@ -323,6 +351,7 @@ function handleSubmit() {
     }
   });
 }
+
 function add() {
   modalType.value = 0;
   modalTitle.value = "添加";
@@ -330,6 +359,7 @@ function add() {
   formRef.value?.resetFields();
   modalVisible.value = true;
 }
+
 function detail(v: SensitiveRow) {
   modalType.value = 1;
   id = v.id ?? null;
@@ -337,6 +367,7 @@ function detail(v: SensitiveRow) {
   modalVisible.value = true;
   form.value.sensitiveWord = v.sensitiveWord || "";
 }
+
 function remove(v: SensitiveRow) {
   Modal.confirm({
     title: "确认删除",
@@ -352,6 +383,7 @@ function remove(v: SensitiveRow) {
     },
   });
 }
+
 function delAll() {
   if (selectCount.value <= 0) {
     ElMessage.warning("您还未选择要删除的数据");

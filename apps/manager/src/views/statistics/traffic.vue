@@ -68,14 +68,17 @@ type TrafficParams = {
 
 
 const uvs = ref(0);
+
 const pvs = ref(0);
 // G2 图表实例（原 data 中初始化为 ""）
 const orderChart = ref<Chart | null>(null);
+
 const params = ref<TrafficParams>({
   searchType: "LAST_SEVEN",
   year: "",
   month: "",
 });
+
 const data = ref<TrafficRow[]>([]);
 
 watch(

@@ -293,29 +293,47 @@ type PurchaseRecordsExpose = { refresh: () => void };
 const route = useRoute();
 
 const purchaseRecords = ref<PurchaseRecordsExpose | null>(null);
+
 const hlsContainer = ref<HTMLElement | null>(null);
 
 const loading = ref(false);
+
 const liveId = ref("");
+
 const videoUrl = ref("");
+
 const wapUrl = ref("");
+
 const aspectRatio = ref("16:9");
+
 const chatTab = ref<TabPaneName>("chat");
+
 const statsTab = ref<TabPaneName>("general");
+
 const manageTab = ref<TabPaneName>("comment");
+
 const liveDetail = ref<LiveDetail>({});
+
 const orderStats = ref<OrderStats>({});
+
 const onlineUserList = ref<OnlineUser[]>([]);
+
 const onlineLoading = ref(false);
+
 const onlinePagination = reactive({
   pageNumber: 1,
   pageSize: 10,
   total: 0,
 });
+
 const nowTick = ref(Date.now());
+
 const durationTimer = ref<ReturnType<typeof setInterval> | null>(null);
+
 const pollTimer = ref<ReturnType<typeof setInterval> | null>(null);
+
 const hlsHttpFallbackUsed = ref(false);
+
 const lastHlsPullUrl = ref("");
 
 let hlsInstance: Hls | null = null;
@@ -325,33 +343,42 @@ let _hlsVideoClickHandler: ((ev: Event) => void) | null = null;
 const liveStatus = computed(() => {
   return liveDetail.value.liveStatus || liveDetail.value.status || "";
 });
+
 const isLiving = computed(() => {
   return liveStatus.value === "LIVING";
 });
+
 const shouldPlayStream = computed(() => {
   return isLiving.value && !!videoUrl.value;
 });
+
 const showPlayerCover = computed(() => {
   return !shouldPlayStream.value;
 });
+
 const cumulativeViewers = computed(() => {
   return Number(liveDetail.value.actualViewNumber ?? 0);
 });
+
 const currentViewers = computed(() => {
   return cumulativeViewers.value;
 });
+
 const commentPeopleNumber = computed(() => {
   return Number(liveDetail.value.commentPeopleNumber ?? 0);
 });
+
 const interactionRate = computed(() => {
   if (!cumulativeViewers.value) return "0.00%";
   return `${((commentPeopleNumber.value / cumulativeViewers.value) * 100).toFixed(2)}%`;
 });
+
 const dealConversionRate = computed(() => {
   if (!cumulativeViewers.value) return "0%";
   const dealCount = Number(orderStats.value.dealUserCount ?? 0);
   return `${((dealCount / cumulativeViewers.value) * 100).toFixed(0)}%`;
 });
+
 const liveDuration = computed(() => {
   void nowTick.value;
   const startMs = parseDateTime(liveDetail.value.startTime);
@@ -414,6 +441,7 @@ function parseDateTime(value: string | number | null | undefined) {
   }
   return null;
 }
+
 function formatDuration(ms: number) {
   const totalSeconds = Math.max(0, Math.floor(ms / 1000));
   const hours = Math.floor(totalSeconds / 3600);
@@ -422,27 +450,32 @@ function formatDuration(ms: number) {
   const pad = (n: number) => String(n).padStart(2, "0");
   return `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
 }
+
 function startDurationTimer() {
   stopDurationTimer();
   durationTimer.value = setInterval(() => {
     nowTick.value = Date.now();
   }, 1000);
 }
+
 function stopDurationTimer() {
   if (durationTimer.value) {
     clearInterval(durationTimer.value);
     durationTimer.value = null;
   }
 }
+
 function formatTime(time: string | number | null | undefined) {
   if (!time) return "-";
   if (typeof time === "string" && time.includes("-")) return time;
   const ts = typeof time === "number" ? (time > 1e12 ? time / 1000 : time) : time;
   return unixToDate(ts);
 }
+
 function formatAmount(val: string | number | null | undefined) {
   return Number(val || 0).toFixed(2);
 }
+
 function liveStatusText(status: string | undefined) {
   const map: Record<string, string> = {
     NEW: "未开始",
@@ -452,6 +485,7 @@ function liveStatusText(status: string | undefined) {
   };
   return map[status ?? ""] || "未知";
 }
+
 function liveStatusTagType(
   status: string | undefined
 ): "success" | "warning" | "info" | "danger" {
@@ -463,6 +497,7 @@ function liveStatusTagType(
   };
   return map[status ?? ""] || "info";
 }
+
 function startPolling() {
   stopPolling();
   if (!isLiving.value) return;
@@ -470,18 +505,21 @@ function startPolling() {
     loadDetail(false);
   }, 5000);
 }
+
 function stopPolling() {
   if (pollTimer.value) {
     clearInterval(pollTimer.value);
     pollTimer.value = null;
   }
 }
+
 function refreshAll() {
   loadDetail();
   loadOrderStats();
   purchaseRecords.value?.refresh();
   if (chatTab.value === "online") loadOnlineUsers();
 }
+
 function buildHlsPlayUrl(url: string, useHttpFallback = false) {
   if (!url) return "";
   const httpUrl =
@@ -490,6 +528,7 @@ function buildHlsPlayUrl(url: string, useHttpFallback = false) {
       : url;
   return httpUrl.replace(".flv", ".m3u8");
 }
+
 function syncH5Player(retry = 0) {
   const shouldPlay = shouldPlayStream.value;
   if (!shouldPlay) {
@@ -522,6 +561,7 @@ function syncH5Player(retry = 0) {
     initH5HlsPlayer();
   });
 }
+
 function ensureH5VideoPlaying(video: HTMLVideoElement | null) {
   if (!video) return Promise.resolve();
   const tryPlay = (muted: boolean) => {
@@ -534,6 +574,7 @@ function ensureH5VideoPlaying(video: HTMLVideoElement | null) {
       console.warn("[HLS] 自动播放被阻止，请点击画面播放");
     });
 }
+
 async function initH5HlsPlayer(useHttpFallback = false) {
   const originalUrl = videoUrl.value;
   const container = hlsContainer.value;
@@ -626,6 +667,7 @@ async function initH5HlsPlayer(useHttpFallback = false) {
     ElMessage.error("当前浏览器不支持 HLS 播放");
   }
 }
+
 function destroyH5HlsPlayer() {
   if (hlsInstance) {
     hlsInstance.destroy();
@@ -644,6 +686,7 @@ function destroyH5HlsPlayer() {
     container.innerHTML = "";
   }
 }
+
 function loadDetail(showLoading = true) {
   if (showLoading) loading.value = true;
   getLiveInfo(liveId.value)
@@ -660,6 +703,7 @@ function loadDetail(showLoading = true) {
       if (showLoading) loading.value = false;
     });
 }
+
 function loadOrderStats() {
   getLiveOrderStatistics(liveId.value).then((res) => {
     if (res.success) {
@@ -667,6 +711,7 @@ function loadOrderStats() {
     }
   });
 }
+
 function loadOnlineUsers() {
   onlineLoading.value = true;
   liveUserList({
@@ -685,10 +730,12 @@ function loadOnlineUsers() {
       onlineLoading.value = false;
     });
 }
+
 function buildShareUrl() {
   const base = (wapUrl.value || BASE?.WAP_URL || localStorage.getItem("website") || config.website || "").replace(/\/?$/, "/");
   return `${base}pages/promotion/live/room?id=${liveId.value}`;
 }
+
 function handleShare() {
   const url = buildShareUrl();
   if (!url) {
@@ -697,6 +744,7 @@ function handleShare() {
   }
   copyText(url, "分享链接");
 }
+
 function copyText(text: string | undefined | null, label = "内容") {
   if (!text) {
     ElMessage.warning(`${label}为空，无法复制`);
@@ -705,6 +753,7 @@ function copyText(text: string | undefined | null, label = "内容") {
   navigator.clipboard.writeText(text);
   ElMessage.success(`${label}已复制`);
 }
+
 function handleStart() {
   Modal.confirm({
     title: "确认开播",
@@ -719,6 +768,7 @@ function handleStart() {
     },
   });
 }
+
 function handleEnd() {
   Modal.confirm({
     title: "确认结束",

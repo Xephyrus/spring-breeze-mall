@@ -93,6 +93,7 @@ function asRow(row: unknown): GoodsUnitRow {
 }
 
 const modalVisible = ref(false);
+
 const modalTitle = ref("");
 // 分页 / loading / data / total / 查询 / 重置 统一交给 useTable
 // （sort/order 通过 form 初始值传入，和原来一致）
@@ -108,17 +109,23 @@ const {
   form: { sort: "createTime", order: "desc", name: "" },
   pageSize: 20,
 });
+
 const form = ref<GoodsUnitForm>({
   name: "",
 });
+
 const formValidate = reactive<FormRules>({
   name: [regular.REQUIRED, regular.VARCHAR5],
 });
+
 const submitLoading = ref(false);
+
 const selectList = ref<GoodsUnitRow[]>([]);
+
 const selectCount = ref(0);
 
 const table = ref<TableInstance | null>(null);
+
 const formRef = ref<FormInstance | null>(null);
 
 // 未在 data 中声明、原代码直接挂载到 this 上的字段
@@ -127,10 +134,12 @@ let id: string | number | null = null;
 function clearSelectAll() {
   table.value?.clearSelection();
 }
+
 function changeSelect(e: GoodsUnitRow[]) {
   selectList.value = e;
   selectCount.value = e.length;
 }
+
 function handleSubmit() {
   formRef.value?.validate((valid: boolean) => {
     if (valid) {
@@ -163,12 +172,14 @@ function handleSubmit() {
     }
   });
 }
+
 function add() {
   modalTitle.value = "添加";
   form.value = { name: "" };
   formRef.value?.resetFields();
   modalVisible.value = true;
 }
+
 function edit(v: unknown) {
   const row = asRow(v);
   id = row.id ?? null;
@@ -176,6 +187,7 @@ function edit(v: unknown) {
   modalVisible.value = true;
   form.value.name = row.name;
 }
+
 function remove(v: unknown) {
   const row = asRow(v);
   Modal.confirm({
@@ -192,6 +204,7 @@ function remove(v: unknown) {
     },
   });
 }
+
 function delAll() {
   if (selectCount.value <= 0) {
     ElMessage.warning("您还未选择要删除的数据");

@@ -271,6 +271,7 @@ import { useAppStore } from "@/stores/app";
 defineOptions({ name: "BargainActivityAddGoods" });
 
 const router = useRouter();
+
 const appStore = useAppStore();
 
 function getDefaultActivityTime() {
@@ -358,6 +359,7 @@ const options = {
 };
 
 const formRef = ref<FormRefLike | null>(null);
+
 const skuSelectRef = ref<{
   open?: (mode: string) => void;
   goodsData?: SkuRow[];

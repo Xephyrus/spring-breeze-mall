@@ -253,6 +253,7 @@ function handleAddGuideGroup() {
   if (!Array.isArray(local.guideGroups)) local.guideGroups = [];
   local.guideGroups.push({ title: '新服务指南', links: [{ text: '常见问题', url: '/article' }] });
 }
+
 function handleSetIcpLink() {
   if (openLinkPicker) {
     openLinkPicker(({ url }) => {

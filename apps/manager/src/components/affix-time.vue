@@ -56,6 +56,7 @@ defineProps<{ closeShop?: boolean }>();
 const emit = defineEmits(["selected"]);
 
 const month = ref("");
+
 type TimeWay = {
   title: string;
   selected: boolean;
@@ -75,26 +76,33 @@ const selectedWay = ref<TimeWay>({
   selected: true,
   searchType: "LAST_SEVEN",
 });
+
 const storeId = ref("");
+
 const dates = ref<YearMonth[]>([]);
+
 const params = ref({
   pageNumber: 1,
   pageSize: 100,
   storeName: "",
 });
+
 const dateList = ref([
   { title: "今天", selected: false, searchType: "TODAY" },
   { title: "昨天", selected: false, searchType: "YESTERDAY" },
   { title: "过去7天", selected: true, searchType: "LAST_SEVEN" },
   { title: "过去30天", selected: false, searchType: "LAST_THIRTY" },
 ]);
+
 const originDateList = ref([
   { title: "今天", selected: false, searchType: "TODAY" },
   { title: "昨天", selected: false, searchType: "YESTERDAY" },
   { title: "过去7天", selected: true, searchType: "LAST_SEVEN" },
   { title: "过去30天", selected: false, searchType: "LAST_THIRTY" },
 ]);
+
 const shopTotal = ref(0);
+
 const shopsData = ref<ShopOption[]>([]);
 
 onMounted(() => {
@@ -111,10 +119,12 @@ function getShopList() {
     }
   });
 }
+
 function changeshop() {
   selectedWay.value.storeId = storeId.value;
   emit("selected", selectedWay.value);
 }
+
 function getFiveYears() {
   const getYear = new Date().getFullYear();
   const lastFiveYear = getYear - 5;
@@ -130,6 +140,7 @@ function getFiveYears() {
   }
   dates.value = list.reverse();
 }
+
 function changeSelect(e: string) {
   month.value = e;
   if (month.value) {
@@ -153,6 +164,7 @@ function changeSelect(e: string) {
     clickBreadcrumb(current);
   }
 }
+
 function clickBreadcrumb(item?: TimeWay) {
   if (!item) return;
   let currentIndex = -1;

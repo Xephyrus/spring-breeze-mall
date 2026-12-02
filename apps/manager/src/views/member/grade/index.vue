@@ -272,22 +272,37 @@ function syncOrderedBenefitIds(prevOrder: Array<string | number>, selected: unkn
 
 // 模板 el-form 的 ref（ref="addForm" / ref="editForm"）
 const addForm = ref<FormInstance | null>(null);
+
 const editForm = ref<FormInstance | null>(null);
 
 const loading = ref(true);
+
 const data = ref<GradeRow[]>([]);
+
 const addFlag = ref(false);
+
 const editFlag = ref(false);
+
 const submitAddLoading = ref(false);
+
 const submitEditLoading = ref(false);
+
 const formAdd = ref<GradeForm>(buildDefaultForm());
+
 const formEdit = ref<GradeForm>(buildDefaultForm());
+
 const addBenefitOrder = ref<string[]>([]);
+
 const editBenefitOrder = ref<string[]>([]);
+
 const benefitOptions = ref<BenefitOption[]>([]);
+
 const benefitTypeOptions = ref<BenefitTypeOption[]>([]);
+
 const benefitOptionsLoading = ref(false);
+
 const editDetailLoading = ref(false);
+
 const rules = ref({
   gradeName: [{ required: true, message: "请输入等级名称", trigger: "blur" }],
   gradeImage: [{ required: true, message: "请上传等级图标", trigger: "change" }],
@@ -303,12 +318,15 @@ function benefitOptionLabel(b?: BenefitOption) {
   const typeText = opt ? opt.description : b.benefitType || "";
   return typeText ? `${name}（${typeText}）` : name;
 }
+
 function onAddBenefitIdsChange(val: unknown) {
   addBenefitOrder.value = syncOrderedBenefitIds(addBenefitOrder.value, val);
 }
+
 function onEditBenefitIdsChange(val: unknown) {
   editBenefitOrder.value = syncOrderedBenefitIds(editBenefitOrder.value, val);
 }
+
 function loadBenefitTypes() {
   API_Member.getMemberBenefitTypes().then((res) => {
     if (res && res.success && Array.isArray(res.result)) {
@@ -318,6 +336,7 @@ function loadBenefitTypes() {
     }
   });
 }
+
 function loadBenefitOptions() {
   benefitOptionsLoading.value = true;
   const pageSize = 500;
@@ -360,12 +379,14 @@ function loadBenefitOptions() {
       benefitOptionsLoading.value = false;
     });
 }
+
 function parseBenefitIdsFromString(str?: string) {
   return String(str || "")
     .split(",")
     .map((s) => s.trim())
     .filter(Boolean);
 }
+
 function fillEditFormFromGrade(grade: GradeRow, benefitsOrderedIds?: Array<string | number>) {
   formEdit.value = {
     id: grade.id || "",
@@ -381,11 +402,13 @@ function fillEditFormFromGrade(grade: GradeRow, benefitsOrderedIds?: Array<strin
   };
   editBenefitOrder.value = (benefitsOrderedIds || []).map((id) => String(id));
 }
+
 function init() {
   getData();
   loadBenefitTypes();
   loadBenefitOptions();
 }
+
 function getData() {
   loading.value = true;
   API_Member.getMemberGradeByPage().then((res) => {
@@ -395,6 +418,7 @@ function getData() {
     }
   });
 }
+
 function openAdd() {
   addFlag.value = true;
   submitAddLoading.value = false;
@@ -407,6 +431,7 @@ function openAdd() {
     addBenefitOrder.value = [];
   });
 }
+
 function submitAdd() {
   addForm.value?.validate((valid: boolean) => {
     if (!valid) return;
@@ -477,6 +502,7 @@ function openEdit(row: GradeRow) {
       fillEditFormFromGrade(row, parseBenefitIdsFromString(row.benefitIds));
     });
 }
+
 function submitEdit() {
   editForm.value?.validate((valid: boolean) => {
     if (!valid) return;
@@ -504,6 +530,7 @@ function submitEdit() {
       });
   });
 }
+
 function onGradeStateSwitch(row: GradeRow, checked: boolean) {
   const nextState = checked ? "OPEN" : "CLOSE";
   const prevState = row.gradeState;
@@ -526,6 +553,7 @@ function onGradeStateSwitch(row: GradeRow, checked: boolean) {
       });
   }).catch(() => {});
 }
+
 function remove(row: GradeRow) {
   ElMessageBox.confirm("确定删除该客户等级？", "提示", { type: "warning" }).then(() => {
     API_Member.deleteMemberGrade(gradeIdOf(row)).then((res) => {

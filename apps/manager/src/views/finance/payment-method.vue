@@ -46,7 +46,9 @@ type PaymentRow = {
 
 
 const loading = ref(false);
+
 const dateRange = ref<string[]>([]);
+
 const data = ref<PaymentRow[]>([]);
 
 const paymentNameMap: Record<string, string> = {
@@ -72,6 +74,7 @@ function buildParams() {
   }
   return p;
 }
+
 function loadData() {
   loading.value = true;
   API_Finance.getPaymentMethodReport(buildParams()).then((res) => {
@@ -79,6 +82,7 @@ function loadData() {
     if (res.success) data.value = res.result || [];
   });
 }
+
 function handleExport() {
   API_Finance.exportPaymentMethodReport(buildParams()).then((res) => {
     downloadBlob(res as unknown as Blob, "支付方式汇总.xlsx");

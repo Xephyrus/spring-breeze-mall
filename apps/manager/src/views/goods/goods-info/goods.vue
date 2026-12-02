@@ -307,7 +307,9 @@ import { ElMessage, ElMessageBox } from "element-plus";
 import { unitPrice, customRouterPush } from "@/utils/filters";
 
 defineOptions({ name: "goods" });
+
 const emit = defineEmits(["delete-schedule"]);
+
 const props = defineProps({
   scheduledStatus: { type: String, default: "SCHEDULED_UPPER" },
   scheduledOnly: { type: Boolean, default: false },
@@ -319,14 +321,21 @@ const props = defineProps({
 type FormRef = { resetFields?: () => void; validate?: (cb: (ok: boolean) => void) => Promise<boolean> };
 
 const searchFormRef = ref<FormRef | null>(null);
+
 const table = ref<{ clearSelection?: () => void } | null>(null);
+
 const underFormRef = ref<FormRef | null>(null);
+
 const auditForm = ref<FormRef | null>(null);
+
 const batchAuditFormRef = ref<FormRef | null>(null);
+
 const goodsGroupFormRef = ref<FormRef | null>(null);
 
 const id = ref("");
+
 const modalVisible = ref(false);
+
 const underForm = reactive({ reason: "" });
 /**
  * 单个商品审核表单。
@@ -337,7 +346,9 @@ const goodsAuditForm = reactive<{
   goodsIds: string;
   reason: string;
 }>({ authFlag: 1, goodsIds: "", reason: "" });
+
 const auditModalVisible = ref(false);
+
 const auditSubmitLoading = ref(false);
 /** 商品行（后端 DTO，字段多且会扩容） */
 /** 商品列表行（审核 / 批量上下架用到的字段） */
@@ -359,7 +370,9 @@ type GoodsRow = {
 };
 
 const currentAuditGoods = ref<GoodsRow | null>(null);
+
 const submitLoading = ref(false);
+
 const currentStatus = ref(props.scheduledOnly ? props.scheduledStatus : "ALL");
 
 const { loading, data, total, searchForm, getDataList, handleSearch, resetSearch: _resetSearch } = useTable(
@@ -399,19 +412,26 @@ const { loading, data, total, searchForm, getDataList, handleSearch, resetSearch
 const goodsNumerData = ref<Record<string, unknown>>({});
 /** 选中的行数据（后端商品行，字段多） */
 const selectedRows = ref<GoodsRow[]>([]);
+
 const selectAll = ref(false); // 全选状态
 const batchAuditModalVisible = ref(false); // 批量审核弹框显示状态
 const batchAuditSubmitLoading = ref(false);
+
 const batchAuditForm = ref<{ authFlag: number; reason: string }>({
   authFlag: 1,
   reason: "",
 });
+
 const goodsGroupFlag = ref(false);
+
 const goodsGroupLoading = ref(false);
+
 const goodsGroupList = ref<GoodsRow[]>([]);
+
 const goodsGroupForm = ref({
   groupId: ""
 });
+
 const goodsGroupRule = reactive({
   groupId: [{ required: true, message: "请选择商品分组", trigger: "change" }]
 });
@@ -429,11 +449,13 @@ const goodsStatusWithCount = computed(() => {
 function clearTableSelection() {
   table.value?.clearSelection?.();
 }
+
 function onStatusTabClick(tab: { paneName?: string | number; props?: { name?: string | number } }) {
   const status = tab.paneName ?? tab.props?.name;
   if (status === undefined) return;
   goodsStatusClick(status);
 }
+
 function goodsTypeText(v: string | undefined) {
   if (v === "PHYSICAL_GOODS") return "实物商品";
   if (v === "VIRTUAL_GOODS") return "虚拟商品";
@@ -441,11 +463,13 @@ function goodsTypeText(v: string | undefined) {
   if (v === "APPOINTMENT_GOODS") return "预约商品";
   return v || "—";
 }
+
 function marketEnableText(v: string | undefined) {
   if (v === "DOWN") return "下架";
   if (v === "UPPER") return "上架";
   return "";
 }
+
 function authFlagText(v: string | undefined) {
   if (v === "TOBEAUDITED") return "待审核";
   if (v === "PASS") return "通过";
@@ -679,6 +703,7 @@ function submitBatchAudit() {
     batchAuditSubmitLoading.value = false;
   });
 }
+
 function loadGoodsGroupList() {
   getGoodsGroupByPage({ pageNumber: 1, pageSize: 1000 }).then((res) => {
     if (res && res.success && res.result) {
@@ -686,6 +711,7 @@ function loadGoodsGroupList() {
     }
   });
 }
+
 function openSetGoodsGroup() {
   if (selectedRows.value.length === 0) {
     ElMessage.warning("请先选择商品");
@@ -699,6 +725,7 @@ function openSetGoodsGroup() {
   });
   loadGoodsGroupList();
 }
+
 function submitSetGoodsGroup() {
   goodsGroupFormRef.value?.validate?.((valid: boolean) => {
     if (!valid) return;

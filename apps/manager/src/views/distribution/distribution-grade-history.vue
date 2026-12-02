@@ -104,7 +104,9 @@ type HistoryParams = Record<string, unknown> & {
 
 
 const searchFormRef = ref<FormInstance | null>(null);
+
 const upgradeTimeRange = ref<string[]>([]);
+
 const gradeOptions = ref<Array<{ value: string | number; label?: string }>>([]);
 
 const { loading, data, total, searchForm, getDataList, handleSearch, resetSearch } = useTable(

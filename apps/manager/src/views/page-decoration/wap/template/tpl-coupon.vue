@@ -125,12 +125,15 @@ const props = defineProps({
 const firstItem = computed(() => {
       return (props.res.list && props.res.list[0]) || {};
     });
+
 const title = computed(() => {
       return firstItem.value.title || "";
     });
+
 const layoutStyle = computed(() => {
       return (props.res && props.res.layoutStyle) || "1";
     });
+
 const displayData = computed(() => {
       const data = firstItem.value.data || [];
       return data.slice(0, firstItem.value.count || 5);
@@ -142,6 +145,7 @@ const scrollGap = computed(() => {
       if (!styled.value) return {};
       return { columnGap: `${(Number(props.res.contentGap) || 0) / 2}px` };
     });
+
 const wrapperStyle = computed(() => {
       if (!styled.value) {
         return {

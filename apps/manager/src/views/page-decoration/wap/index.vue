@@ -165,7 +165,9 @@ import {
 } from "./page-ops";
 
 const route = useRoute();
+
 const router = useRouter();
+
 const appStore = useAppStore();
 
 // script setup 下 :is 无法按字符串解析局部导入，用映射表渲染组件图标
@@ -255,6 +257,7 @@ function getModelKey(model: ComponentModel): string {
   if (typeof model.type === "string") return model.type;
   return typeof model.name === "string" ? model.name : "";
 }
+
 function getContentItemKey(element: WapComponent) {
   return element.key || element.model || element.type;
 }
@@ -496,6 +499,7 @@ function handleContentlAdd(evt: { newIndex?: number }) {
   packageModel(contentData.value.list[newIndex], newIndex);
   handleComponent(contentData.value.list[newIndex], newIndex);
 }
+
 function handleMove() {
   return true;
 }

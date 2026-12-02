@@ -83,10 +83,15 @@ type ReasonForm = {
 
 
 const activeTab = ref<TabPaneName>("RETURN_MONEY");
+
 const modalVisible = ref(false);
+
 const modalTitle = ref("");
+
 const submitLoading = ref(false);
+
 const form = reactive<ReasonForm>({ reason: "" });
+
 const formValidate = reactive({
   reason: [{ required: true, message: "请输入售后原因", trigger: "blur" }],
 });
@@ -109,24 +114,28 @@ const formRef = ref<FormInstance | null>(null);
 function onTabClick(tab: { paneName?: TabPaneName | string }) {
   handleClickType(String(tab.paneName ?? ""));
 }
+
 function handleClickType(v: string) {
   searchForm.pageNumber = 1;
   searchForm.pageSize = 20;
   searchForm.serviceType = v;
   getDataList();
 }
+
 function add() {
   form.reason = "";
   delete form.id;
   modalVisible.value = true;
   modalTitle.value = "添加售后原因";
 }
+
 function edit(v: ReasonRow) {
   form.reason = v.reason || "";
   form.id = v.id;
   modalVisible.value = true;
   modalTitle.value = "修改售后原因";
 }
+
 function handleSubmit() {
   form.serviceType = searchForm.serviceType;
   formRef.value?.validate((valid: boolean) => {
@@ -155,6 +164,7 @@ function handleSubmit() {
     }
   });
 }
+
 function remove(v: ReasonRow) {
   ElMessageBox.confirm("确认要删除此售后原因?", "确认删除", { type: "warning" }).then(() => {
     API_Order.delAfterSaleReason(v.id ?? "").then((res) => {

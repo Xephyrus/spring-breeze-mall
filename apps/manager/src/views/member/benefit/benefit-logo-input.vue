@@ -9,6 +9,7 @@ import UploadPicInput from '@/components/lili/upload-pic-input.vue';
 import { nextTick } from 'vue';
 import { ElMessage, useFormItem } from 'element-plus';
 defineProps({modelValue:{type:String,default:''}});
+
 const emit = defineEmits(['update:modelValue']);
 const { formItem } = useFormItem();
 /** UploadPicInput 的 beforeSelect 载荷（OssItem） */
@@ -25,6 +26,7 @@ function validateSelection(item: SelectPayload) {
   }
   return true;
 }
+
 async function updateLogo(value?: string) {
   emit('update:modelValue', value);
   await nextTick();

@@ -123,20 +123,24 @@ const { loading, data, total, searchForm, getDataList } = useTable(
 function init() {
   getDataList();
 }
+
 function changePage(v: number) {
   searchForm.pageNumber = v;
   getDataList();
 }
+
 function changePageSize(v: number) {
   searchForm.pageNumber = 1;
   searchForm.pageSize = v;
   getDataList();
 }
+
 function handleSearch() {
   searchForm.pageNumber = 1;
   searchForm.pageSize = 20;
   getDataList();
 }
+
 function selectDateRange(v: [string, string] | []) {
   if (v && v[0] && v[1]) {
     searchForm.startDate = v[0];

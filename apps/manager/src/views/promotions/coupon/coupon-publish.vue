@@ -374,7 +374,9 @@ import skuSelect from "@/components/lili-dialog/index.vue";
 defineOptions({ name: "edit-platform-coupon" });
 
 const route = useRoute();
+
 const router = useRouter();
+
 const appStore = useAppStore();
 
 const formRef = ref<FormRefLike | null>(null);
@@ -422,6 +424,7 @@ const checkPrice = (_rule: unknown, value: unknown, callback: (error?: Error) =>
     callback();
   }
 };
+
 const checkWeight = (_rule: unknown, value: unknown, callback: (error?: Error) => void) => {
   if (!value && typeof value !== "number") {
     callback(new Error("消费门槛不能为空"));
@@ -441,6 +444,7 @@ const isOnlyView = computed(() => {
   const v = Array.isArray(raw) ? raw[0] : raw;
   return v === "true";
 });
+
 const disabled = computed(() => isOnlyView.value);
 
 /** 门槛输入失焦时单独校验该字段（表单实例可能还没挂载） */
@@ -456,7 +460,9 @@ const rangeTimePickerValue = computed(
 );
 
 const couponKind = ref("FULL_REDUCTION");
+
 const couponTypeName = computed(() => form.value.couponType === "DISCOUNT" ? "满折优惠券" : (Number(form.value.consumeThreshold) === 0 ? "立减优惠券" : "满减优惠券"));
+
 function changeCouponKind(kind: string) {
   form.value.couponType = kind === "DISCOUNT" ? "DISCOUNT" : "PRICE";
   if (kind === "DIRECT_REDUCTION") {
@@ -470,7 +476,9 @@ function changeCouponKind(kind: string) {
 }
 
 const rangeTimeType = ref(1);
+
 const modalType = ref(0);
+
 function defaultCouponRangeTime() {
   const start = new Date();
   const end = new Date(start);
@@ -532,9 +540,13 @@ const form = ref<CouponForm>({
   couponLimit: 1,
   remark: "",
 });
+
 const id = ref(route.query.id);
+
 const submitLoading = ref(false);
+
 const selectedGoods = ref<CouponGoodsItem[]>([]);
+
 const goodsCategoryList = ref<CategoryTreeNode[]>([]);
 
 const formRule = reactive({
@@ -578,14 +590,17 @@ const previewAmount = computed(() => {
   const value = form.value.couponType === "DISCOUNT" ? form.value.couponDiscount : form.value.price;
   return value !== undefined && value !== null && value !== "" && Number.isFinite(Number(value)) ? value : "—";
 });
+
 const previewCondition = computed(() => {
   if (couponKind.value === "DIRECT_REDUCTION") return "无消费金额门槛";
   return Number(form.value.consumeThreshold) > 0 ? "满 " + form.value.consumeThreshold + " 元可用" : "达到指定消费金额后可用";
 });
+
 const previewScope = computed(() => {
   if (form.value.scopeType === "PORTION_GOODS") return "指定商品可用 · 已选 " + form.value.promotionGoodsList.length + " 件";
   return form.value.scopeType === "ALL" ? "全平台商品通用" : "指定商品分类可用";
 });
+
 const previewValidity = computed(() => {
   if (rangeTimeType.value === 0) return "领取当天起 " + (form.value.effectiveDays || "—") + " 天内有效";
   const range = form.value.rangeTime;

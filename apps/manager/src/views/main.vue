@@ -102,20 +102,31 @@ type ManagerUserInfo = {
 };
 
 const route = useRoute();
+
 const router = useRouter();
+
 const appStore = useAppStore();
+
 const userStore = useUserStore();
+
 const settingStore = useSettingStore();
 
 const sliceNum = ref(5);
+
 const userInfo = ref<ManagerUserInfo | null>(null);
+
 const tipsMessage = ref<unknown>("");
+
 const domainLogo = ref("");
 
 const setting = computed(() => settingStore.setting);
+
 const loading = computed(() => appStore.loading);
+
 const menuList = computed(() => appStore.menuList || []);
+
 const pageTagsList = computed(() => appStore.pageOpenedList);
+
 const avatarPath = computed(() => localStorage.avatorImgPath);
 
 function init() {

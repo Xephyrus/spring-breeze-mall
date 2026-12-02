@@ -339,10 +339,13 @@ type MemberRow = {
   nickName?: string;
   username?: string;
 };
+
 type PointRow = Record<string, unknown>;
 
 const memberSearchFormRef = ref<FormInstance | null>(null);
+
 const searchFormRef = ref<FormInstance | null>(null);
+
 const table = ref<TableInstance | null>(null);
 
 const activeTab = ref<TabPaneName>("pointList");
@@ -386,6 +389,7 @@ const {
     return params;
   },
 });
+
 const pointsStatistics = ref({
   totalPoint: 0,
   unUsedPoint: 0,

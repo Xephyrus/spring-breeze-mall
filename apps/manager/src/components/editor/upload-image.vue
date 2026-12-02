@@ -96,6 +96,7 @@ import type { UploadRawFile } from "element-plus";
 import OssManage from "@/views/sys/oss-manage/oss-manage.vue";
 
 defineOptions({ name: "upload-image" });
+
 const props = defineProps({ useImagePicker: { type: Boolean, default: false } });
 
 const emit = defineEmits(["callback"]);
@@ -107,12 +108,19 @@ type ImageItem = { url?: string };
 type OssSelection = string | ImageItem | null | undefined;
 
 const show = ref(false);
+
 const uploadFileUrl = uploadFile;
+
 const accessToken = ref<Record<string, string>>({});
+
 const showOssManager = ref(false);
+
 const images = ref<ImageItem[]>([]);
+
 const selectedImage = ref<OssSelection[]>([]);
+
 const viewImage = ref(false);
+
 const previewUrl = ref("");
 
 // 模板 ref：upload/ossManage 原名与顶层变量无冲突，但统一改名避免与后续变量互相覆盖
@@ -128,6 +136,7 @@ onMounted(() => {
 function draggableItemKey(item: ImageItem | string) {
   return typeof item === "string" ? item : item?.url ?? "";
 }
+
 function handleClickUploadImage() {
   if (props.useImagePicker) {
     importOSS();
@@ -135,18 +144,22 @@ function handleClickUploadImage() {
   }
   show.value = true;
 }
+
 function handleView(url?: string) {
   previewUrl.value = url ?? "";
   viewImage.value = true;
 }
+
 function callback() {
   const formatImages = images.value.map((item) => item.url);
   emit("callback", formatImages);
   show.value = false;
 }
+
 function handleRemoveGoodsPicture(__index: number) {
   images.value.splice(__index, 1);
 }
+
 function handleBeforeUpload(file: UploadRawFile) {
   const okType = ["image/jpeg", "image/png", "image/jpg"].includes(file.type);
   if (!okType) {
@@ -159,6 +172,7 @@ function handleBeforeUpload(file: UploadRawFile) {
   }
   return true;
 }
+
 function handleSuccessGoodsPicture(response: unknown) {
   const res = response as { result?: string; data?: { result?: string }; message?: string };
   const url = res?.result ?? res?.data?.result;
@@ -168,10 +182,12 @@ function handleSuccessGoodsPicture(response: unknown) {
     ElMessage.error(res?.message || "上传失败");
   }
 }
+
 function handleUploadError(err: unknown) {
   const message = (err as { message?: string })?.message;
   ElMessage.error(message || String(err));
 }
+
 function confirmUrls() {
   if (props.useImagePicker) {
     const urls = [...new Set(selectedImage.value.map(parseOssSelectionUrl).filter(Boolean))];
@@ -185,16 +201,20 @@ function confirmUrls() {
   }
   showOssManager.value = false;
 }
+
 function cancelOssImport() {
   selectedImage.value = [];
   showOssManager.value = false;
 }
+
 function resetOssSelection() {
   selectedImage.value = [];
 }
+
 function handleOssSelected(list: unknown) {
   selectedImage.value = Array.isArray(list) ? (list as OssSelection[]) : [];
 }
+
 function parseOssSelectionUrl(item: OssSelection): string {
   if (!item) {
     return "";
@@ -205,6 +225,7 @@ function parseOssSelectionUrl(item: OssSelection): string {
   }
   return item.url ?? "";
 }
+
 function applySelectedImages() {
   (selectedImage.value || []).forEach((item) => {
     const url = parseOssSelectionUrl(item);
@@ -213,6 +234,7 @@ function applySelectedImages() {
     }
   });
 }
+
 function importOSS() {
   selectedImage.value = [];
   showOssManager.value = true;

@@ -205,31 +205,45 @@ type ApiResult<T = unknown> = {
 type PageResult = { records?: LiveRow[]; total?: number };
 
 const activeTab = ref<TabPaneName>("message");
+
 const searchKeyword = ref("");
+
 const messageLoading = ref(false);
+
 const userLoading = ref(false);
+
 const blockLoading = ref(false);
+
 const messageList = ref<LiveRow[]>([]);
+
 const userList = ref<LiveRow[]>([]);
+
 const blockList = ref<LiveRow[]>([]);
+
 const messagePagination = reactive({
   pageNumber: 1,
   pageSize: 10,
   total: 0,
 });
+
 const userPagination = reactive({
   pageNumber: 1,
   pageSize: 10,
   total: 0,
 });
+
 const blockPagination = reactive({
   pageNumber: 1,
   pageSize: 10,
   total: 0,
 });
+
 const blockDialogVisible = ref(false);
+
 const blockTarget = ref<LiveRow | null>(null);
+
 const blockReason = ref("");
+
 const blockSubmitting = ref(false);
 
 watch(

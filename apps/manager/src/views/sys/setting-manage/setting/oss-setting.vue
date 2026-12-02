@@ -137,6 +137,7 @@ const formValidate = ref<OssSettingForm>({ // 表单数据
   tencentCOSBucket: "",
   tencentCOSEndPoint: "",
 });
+
 const result = ref<Record<string, string>>({});
 
 // 模板 ref：与 data 的 formValidate 同名会互相覆盖，改名 formValidateRef

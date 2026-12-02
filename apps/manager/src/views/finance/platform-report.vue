@@ -66,8 +66,11 @@ type ReportRow = {
 
 
 const loading = ref(false);
+
 const dateRange = ref<string[]>([]);
+
 const params = ref<ReportParams>({ granularity: "DAY" });
+
 const data = ref<ReportRow[]>([]);
 
 onMounted(() => {
@@ -82,6 +85,7 @@ function buildParams() {
   }
   return p;
 }
+
 function loadData() {
   loading.value = true;
   API_Finance.getPlatformReport(buildParams()).then((res) => {
@@ -89,6 +93,7 @@ function loadData() {
     if (res.success) data.value = (res.result ?? []) as unknown as typeof data.value;
   });
 }
+
 function handleExport() {
   API_Finance.exportPlatformReport(buildParams()).then((res) => {
     downloadBlob(res as unknown as Blob, "平台经营报表.xlsx");

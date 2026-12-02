@@ -48,7 +48,9 @@ const hasCache = ref(false);
 type ModelItem = Record<string, unknown>;
 
 const modelForm = ref<{ list: ModelItem[] }>({ list: [] });
+
 const submitLoading = ref(false);
+
 const isHiddenBar = ref(true);
 
 // modelFormRef：模板 ref 与 data 的 modelForm 同名会互相覆盖，改名避免冲突
@@ -78,6 +80,7 @@ function getModelKey(model: ModelItem): string {
   if (typeof model.type === "string") return model.type;
   return typeof model.name === "string" ? model.name : "";
 }
+
 function cloneModel(model: ModelItem) {
   const key = Date.now() + "_" + Math.ceil(Math.random() * 99999);
   const cloned = JSON.parse(JSON.stringify(model));
@@ -87,10 +90,12 @@ function cloneModel(model: ModelItem) {
     model: cloned.type + "_" + key,
   };
 }
+
 function clearCache(){
   setStore('managerPCPageCache', '')
   ElMessage.success('清除成功')
 }
+
 function witeLocalStore(){
   const data ={...modelForm.value}
   if (modelFormRef.value?.navList) data.list.unshift(modelFormRef.value.navList);
@@ -98,9 +103,11 @@ function witeLocalStore(){
   setStore('managerPCPageCache', data)
   ElMessage.success('写入成功')
 }
+
 function saveTemplate() {
   submitTemplate(route.query.pageShow ? 'OPEN' : 'CLOSE')
 }
+
 function submitTemplate(pageShow: "OPEN" | "CLOSE") {
   submitLoading.value = true
   const form = JSON.parse(JSON.stringify(modelForm.value))
@@ -120,9 +127,11 @@ function submitTemplate(pageShow: "OPEN" | "CLOSE") {
     }
   });
 }
+
 function resetTemplate() {
   getTemplateItem(queryId());
 }
+
 function applyPageData(raw: unknown) {
   const empty: { list: ModelItem[] } = { list: [] };
   // 缓存里可能是 JSON 字符串，也可能是对象；页面数据同理
@@ -161,6 +170,7 @@ function queryId(): string {
   const raw = route.query.id;
   return String(Array.isArray(raw) ? raw[0] ?? "" : raw ?? "");
 }
+
 function getTemplateItem(id: string | number) {
   API_floor.getHomeData(id).then((res) => {
     if (res.success) {

@@ -140,13 +140,16 @@ const emit = defineEmits<{ "update:options": [patch: Partial<PanelOptions>] }>()
 const local = reactive<PanelOptions>({ ...(props.options ?? {}) });
 
 const defaultThumb = 'https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_1.png';
+
 const showModal = ref(false);
 /** 全局商品选择器回调 */
 type GoodsPickerHandler = (
   cb: (rows: Array<Record<string, unknown>>) => void,
   initialSelected?: Array<Record<string, unknown>>,
 ) => void;
+
 const openGoodsPicker = inject<GoodsPickerHandler | null>('openGoodsPicker', null);
+
 const tempSelectedGoods = ref<Array<Record<string, unknown>>>([]);
 
 if (!local.title) local.title = '猜你喜欢';

@@ -101,6 +101,7 @@ type BaseSettingForm = {
 type SettingApiResult = { success?: boolean; message?: string; result?: unknown };
 /** 素材库回调（url 可能是空串，其余字段透传） */
 type OssPickPayload = { url?: string; [key: string]: unknown };
+
 type OssManageExpose = { selectImage: boolean };
 
 const props = defineProps({
@@ -115,6 +116,7 @@ const props = defineProps({
 const { proxy } = getCurrentInstance()!;
 
 const picModelFlag = ref(false);
+
 const formValidate = ref<BaseSettingForm>({
   buyerSideLogo: "",
   buyerSideIcon: "",
@@ -131,12 +133,16 @@ const formValidate = ref<BaseSettingForm>({
   staticPageWapAddress: "",
   website: "",
 });
+
 const selected = ref("");
+
 const ruleValidate = reactive<FormRules>({});
+
 const result = ref<Record<string, string>>({});
 
 // 模板 ref：formValidate/ossManage 与顶层变量重名，改名避免互相覆盖
 const formValidateRef = ref<FormInstance | null>(null);
+
 const ossManageRef = ref<OssManageExpose | null>(null);
 
 function onClickImg(item: string) {
@@ -148,6 +154,7 @@ function onClickImg(item: string) {
     }
   });
 }
+
 function submit(name: string) {
   handleSubmit(proxy, name)
     .then(() => {
@@ -155,10 +162,12 @@ function submit(name: string) {
     })
     .catch(() => {});
 }
+
 function callbackSelected(val: OssPickPayload) {
   picModelFlag.value = false;
   formValidate.value[selected.value] = val.url ?? "";
 }
+
 function setupSetting() {
   formValidate.value.buyerSideLogo = formValidate.value.domainLogo;
   formValidate.value.storeSideLogo = formValidate.value.domainLogo;
@@ -175,6 +184,7 @@ function setupSetting() {
     }
   });
 }
+
 function init() {
   const parsed = JSON.parse(String(props.res || "{}")) as Record<string, string>;
   result.value = parsed;

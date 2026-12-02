@@ -137,11 +137,13 @@ if (!local.list[0]) {
 }
 
 const defaults = ref<Partial<PanelOptions>>(DEFAULTS);
+
 type ArticleCategoryNode = {
   id?: string | number;
   articleCategoryName?: string;
   children?: ArticleCategoryNode[];
 };
+
 type CategoryOption = { id: string; name: string };
 
 /** 文章分类是树结构，下拉里要拍平；子级用全角空格缩进，保留层级感 */
@@ -168,7 +170,9 @@ getArticleCategory().then((res: { success?: boolean; result?: ArticleCategoryNod
     categories.value = flattenCategories(res.result ?? []);
   }
 });
+
 const activeTab = ref("content");
+
 const tabs = ref([
         { key: "content", title: "内容" },
         { key: "style", title: "样式" },

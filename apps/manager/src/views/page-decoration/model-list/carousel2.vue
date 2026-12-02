@@ -231,12 +231,14 @@ const props = defineProps<{
 const data = computed(() => props.data);
 
 const instance = getCurrentInstance();
+
 const proxy = instance?.proxy ?? null;
 
 const showModal = ref(false); // modal显隐
 const selected = ref<{ img?: string; url?: unknown } | null>(null); // 已选数据
 const picModelFlag = ref(false); // 选择图片modal
 const userInfo = reactive<Record<string, unknown>>({});
+
 const articleList = ref([
   { title: "促销计算规则" },
   { title: "商家申请开店" },
@@ -275,6 +277,7 @@ function handleSelectLink(item: { img?: string; url?: unknown }) {
   liliDialogRef.value?.open("link");
   selected.value = item;
 }
+
 function callbackSelected(item: { url?: string }) {
   // 选择图片回调
   picModelFlag.value = false;
@@ -285,6 +288,7 @@ function callbackSelected(item: { url?: string }) {
 function handleDel(index: number) {
   data.value.options.list.splice(index, 1);
 }
+
 function selectedLink(val: { ___type?: string; url?: string; [key: string]: unknown }) {
   // 选择链接回调
   if (!selected.value) return;

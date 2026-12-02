@@ -64,13 +64,16 @@ type OtherLinkItem = {
 };
 
 const linkList = ref<OtherLinkItem[]>([...otherLinkOptions] as OtherLinkItem[]);
+
 const linkItem = ref({
   title: "自定义链接",
   icon: markRaw(Link),
   ___type: "link",
   url: "",
 });
+
 const linkVisible = ref(true);
+
 const selectedIndex = ref(9999999);
 
 // 原 created 钩子
@@ -93,6 +96,7 @@ function showLinkItem(item: OtherLinkItem) {
     route.name !== "renovation"
   );
 }
+
 function handleLink(val: OtherLinkItem, index: number) {
   if (val.title === "自定义链接" || val.title === "外部链接") {
     ElMessageBox.prompt("请输入链接地址（支持站内相对路径如 /cart 或外部网址如 https://...）：", "自定义链接", {

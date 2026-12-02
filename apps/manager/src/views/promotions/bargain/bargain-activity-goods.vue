@@ -179,14 +179,18 @@ function asRow(row: unknown): BargainGoodsRow {
 }
 
 const route = useRoute();
+
 const router = useRouter();
 const { proxy } = getCurrentInstance()!;
 
 const searchFormRef = ref<FormInstance | null>(null);
+
 const tableRef = ref<TableInstance | null>(null);
 
 const selectDate = ref<Date[] | string[]>([]);
+
 const loading = ref(true);
+
 const searchForm = reactive<BargainSearchForm>({
   pageNumber: 1,
   pageSize: 20,
@@ -195,7 +199,9 @@ const searchForm = reactive<BargainSearchForm>({
   goodsName: "",
   promotionStatus: "",
 });
+
 const data = ref<BargainGoodsRow[]>([]);
+
 const total = ref(0);
 watch(
   () => route.fullPath,
@@ -223,6 +229,7 @@ function promotionStatusText(status: PromotionStatus | undefined) {
   };
   return map[status ?? ""] || "未知";
 }
+
 function promotionStatusTagType(
   status: PromotionStatus | undefined
 ): "info" | "success" | "danger" | "warning" | "primary" {
@@ -234,26 +241,32 @@ function promotionStatusTagType(
   };
   return map[status ?? ""] || "danger";
 }
+
 function init() {
   getDataList();
 }
+
 function add() {
   router.push({ name: "add-kan-jia-activity-goods" });
 }
+
 function changePage(v: number) {
   searchForm.pageNumber = v;
   getDataList();
 }
+
 function changePageSize(v: number) {
   searchForm.pageNumber = 1;
   searchForm.pageSize = v;
   getDataList();
 }
+
 function handleSearch() {
   searchForm.pageNumber = 1;
   searchForm.pageSize = 20;
   getDataList();
 }
+
 function changeSort(data: { prop: string | null; order: string | null }) {
   if (!data.order) {
     searchForm.sort = "createTime";
@@ -264,6 +277,7 @@ function changeSort(data: { prop: string | null; order: string | null }) {
   }
   getDataList();
 }
+
 function getDataList() {
   loading.value = true;
   if (selectDate.value && selectDate.value[0] && selectDate.value[1]) {
@@ -284,6 +298,7 @@ function getDataList() {
       loading.value = false;
     });
 }
+
 function edit(v: unknown, type?: string) {
   const row = asRow(v);
   const params: Record<string, string | boolean> = { id: String(row.id ?? "") };

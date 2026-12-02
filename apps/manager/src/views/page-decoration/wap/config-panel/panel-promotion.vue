@@ -303,33 +303,42 @@ const DEFAULTS: Record<string, unknown> = {};
 const SECKILL_DEFAULTS: Record<string, unknown> = {};
 
 const defaults = ref<Record<string, string>>(DEFAULTS as Record<string, string>);
+
 const activeTab = ref("content");
+
 const tabs = ref([
         { key: "content", title: "内容" },
         { key: "style", title: "样式" },
       ]);
+
 const picModelFlag = ref(false);
+
 const pickTarget = ref("icon");
 
 const firstItem = computed(() => {
       return (local.list && local.list?.[0]) || {};
     });
+
 const isGroupBuy = computed(() => {
       return props.res.promotionsType === "GROUP_BUY" || firstItem.value.type === "GROUP_BUY";
     });
+
 const isLive = computed(() => {
       return props.res.promotionsType === "LIVE" || firstItem.value.type === "LIVE";
     });
+
 const isSeckill = computed(() => {
       return (
         props.res.promotionsType === "SECKILL" || firstItem.value.type === "SECKILL"
       );
     });
+
 const isBargain = computed(() => {
       return (
         props.res.promotionsType === "BARGAIN" || firstItem.value.type === "BARGAIN"
       );
     });
+
 const layoutOptions = computed(() => {
       if (isLive.value && !isGroupBuy.value) {
         return [

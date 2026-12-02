@@ -336,7 +336,9 @@ type DistributorPick = {
 const route = useRoute();
 
 const searchFormRef = ref<FormInstance | null>(null);
+
 const rebindFormRef = ref<FormInstance | null>(null);
+
 const unbindFormRef = ref<FormInstance | null>(null);
 
 const bindTimeRange = ref<string[]>([]);
@@ -356,18 +358,31 @@ const {
   pageSize: 20,
   beforeRequest: (base) => cleanParams(base as Record<string, unknown>),
 });
+
 const detailVisible = ref(false);
+
 const detailLoading = ref(false);
+
 const detail = ref<RelationRow | null>(null);
+
 const logVisible = ref(false);
+
 const logLoading = ref(false);
+
 const logList = ref<RelationLog[]>([]);
+
 const logTarget = ref<RelationRow | null>(null);
+
 const rebindVisible = ref(false);
+
 const distributorSelectorVisible = ref(false);
+
 const unbindVisible = ref(false);
+
 const rebindLoading = ref(false);
+
 const unbindLoading = ref(false);
+
 const rebindForm = ref({
   memberId: "",
   memberNickname: "",
@@ -378,12 +393,14 @@ const rebindForm = ref({
   distributionMobile: "",
   reason: "",
 });
+
 const unbindForm = ref({
   memberId: "",
   memberNickname: "",
   memberMobile: "",
   reason: "",
 });
+
 const rebindRules = reactive({
   distributionId: [{
     required: true,
@@ -417,23 +434,28 @@ function applyRouteQuery() {
   searchForm.distributionId = query.distributionId ? String(query.distributionId) : "";
   searchForm.distributionMobile = query.distributionMobile ? String(query.distributionMobile) : "";
 }
+
 function formatInvalidTime(row: RelationRow | null | undefined) {
   return row?.invalidTime || "-";
 }
+
 function formatDetailInvalidTime(d: RelationRow | null | undefined) {
   if (!d || isRelationEffective(d)) return "-";
   return d.invalidTime || "-";
 }
+
 function formatDetailInvalidReason(d: RelationRow | null | undefined) {
   if (!d || isRelationEffective(d)) return "-";
   return d.invalidReason || "客户关系失效";
 }
+
 function isRelationEffective(row: RelationRow | null | undefined) {
   if (!row) return false;
   if (row.relationEffective === true) return true;
   if (row.relationEffective === false) return false;
   return !["EXPIRED", "UNBOUND"].includes(row.relationStatus || "");
 }
+
 function cleanParams(input: Record<string, unknown>): Record<string, unknown> {
   const params = { ...input } as Record<string, unknown>;
   if (!params.memberMobile) delete params.memberMobile;
@@ -457,6 +479,7 @@ function cleanParams(input: Record<string, unknown>): Record<string, unknown> {
   }
   return params;
 }
+
 function openDetail(row: RelationRow) {
   detailVisible.value = true;
   detailLoading.value = true;
@@ -470,6 +493,7 @@ function openDetail(row: RelationRow) {
     detailLoading.value = false;
   });
 }
+
 function openLogs(row: RelationRow) {
   logVisible.value = true;
   logTarget.value = row;
@@ -484,6 +508,7 @@ function openLogs(row: RelationRow) {
     logLoading.value = false;
   });
 }
+
 function formatDistributorCell(
   nickname: string | undefined,
   mobile: string | undefined,
@@ -494,6 +519,7 @@ function formatDistributorCell(
   if (mobile) return `${name}\n${mobile}`;
   return String(name ?? "-");
 }
+
 function openRebind(row: RelationRow) {
   rebindForm.value = {
     memberId: String(row.memberId ?? ""),
@@ -507,6 +533,7 @@ function openRebind(row: RelationRow) {
   };
   rebindVisible.value = true;
 }
+
 function onDistributorSelected(row: DistributorPick) {
   rebindForm.value.distributionId = String(row.id ?? "");
   rebindForm.value.distributionNickname = row.nickname || "";
@@ -515,6 +542,7 @@ function onDistributorSelected(row: DistributorPick) {
     rebindFormRef.value?.validateField("distributionId");
   });
 }
+
 function clearSelectedDistributor() {
   rebindForm.value.distributionId = "";
   rebindForm.value.distributionNickname = "";
@@ -523,6 +551,7 @@ function clearSelectedDistributor() {
     rebindFormRef.value?.validateField("distributionId");
   });
 }
+
 function openUnbind(row: RelationRow) {
   unbindForm.value = {
     memberId: String(row.memberId ?? ""),
@@ -532,6 +561,7 @@ function openUnbind(row: RelationRow) {
   };
   unbindVisible.value = true;
 }
+
 function submitRebind() {
   rebindFormRef.value?.validate((valid: boolean) => {
     if (!valid) return;
@@ -556,6 +586,7 @@ function submitRebind() {
     });
   });
 }
+
 function submitUnbind() {
   unbindLoading.value = true;
   unbindCustomerRelation({

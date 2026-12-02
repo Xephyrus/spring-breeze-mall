@@ -65,14 +65,20 @@ type HotWordsForm = {
 const formRef = ref<FormInstance | null>(null);
 
 const submitLoading = ref(false);
+
 const modalTitle = ref("");
+
 const loading = ref(true);
+
 const modalVisible = ref(false);
+
 const form = ref<HotWordsForm>({
   keywords: "",
   point: 0,
 });
+
 const data = ref<string[]>([]);
+
 const formValidate = reactive({
   keywords: [regular.REQUIRED, regular.VARCHAR20],
   point: [regular.REQUIRED, regular.NUMBER],
@@ -81,6 +87,7 @@ const formValidate = reactive({
 function init() {
   getDataList();
 }
+
 function getDataList() {
   loading.value = true;
   getHotWords().then((res) => {
@@ -90,6 +97,7 @@ function getDataList() {
     }
   });
 }
+
 function handleSubmit() {
   formRef.value?.validate((valid: boolean) => {
     if (valid) {
@@ -105,12 +113,14 @@ function handleSubmit() {
     }
   });
 }
+
 function add(words: string | undefined = undefined) {
   modalTitle.value = "设置热词";
   form.value.keywords = words || "";
   form.value.point = 1;
   modalVisible.value = true;
 }
+
 function deleteWords(words: string) {
   Modal.confirm({
     title: "是否确定删除热词",

@@ -21,12 +21,15 @@ import { cubeWrapperStyle, cubeImgStyle, cubeGapStyle } from "./cube-style";
 import type { CubeStyleRes, WapTemplateRes } from "../../types";
 
 defineOptions({ title: "上一下二" });
+
 const props = defineProps<{
   res: WapTemplateRes & CubeStyleRes & { list?: Array<{ img?: string }> };
 }>();
 
 const wrapperStyle = computed(() => cubeWrapperStyle(props.res));
+
 const imgStyle = computed(() => cubeImgStyle(props.res));
+
 const gapStyle = computed(() => cubeGapStyle(props.res));
 </script>
 <style lang="scss" scoped>

@@ -545,7 +545,9 @@ type ComponentDefinition = {
 
 /** 全局选择器的回调 */
 type LinkSelectedCallback = (payload: Record<string, unknown>) => void;
+
 type GoodsSelectedCallback = (rows: Array<Record<string, unknown>>) => void;
+
 type ImageSelectedCallback = (url: string) => void;
 
 import { resolveCanvasTemplate } from './template/index';
@@ -620,6 +622,7 @@ const configPanelRef = ref<{
   /** 由配置面板暴露：切到"行配置"tab */
   selectRowTab?: () => void;
 } | null>(null);
+
 const currentConfigTab = ref('component');
 
 function isCurrentRowSelected(rowId: string | null) {
@@ -948,7 +951,9 @@ const liliDialogRef = ref<{
   /** 清空已选商品（lili-dialog 暴露） */
   clearGoodsSelected: () => void;
 } | null>(null);
+
 const pendingLinkCallback = ref<LinkSelectedCallback | null>(null);
+
 const pendingGoodsCallback = ref<GoodsSelectedCallback | null>(null);
 
 function openLinkPicker(callback: LinkSelectedCallback) {
@@ -1043,8 +1048,11 @@ provide('openLinkPicker', openLinkPicker);
 provide('openGoodsPicker', openGoodsPicker);
 
 const picModelFlag = ref(false);
+
 const ossManageRef = ref<{ selectImage?: boolean } | null>(null);
+
 const pendingImageCallback = ref<ImageSelectedCallback | null>(null);
+
 const currentPickerType = ref('pic');
 
 function openImagePicker(callback: ImageSelectedCallback) {
@@ -1088,6 +1096,7 @@ function handleImageDialogClose() {
 
 provide('openImagePicker', openImagePicker);
 provide('openVideoPicker', openVideoPicker);
+
 function handleAddNewRow() {
 
   markDirty();

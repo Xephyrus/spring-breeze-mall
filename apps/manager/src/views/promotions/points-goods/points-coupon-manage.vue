@@ -121,15 +121,25 @@ function asRow(row: unknown): PointsCouponRow {
 }
 
 const rows = ref<PointsCouponRow[]>([]);
+
 const total = ref(0);
+
 const pageNumber = ref(1);
+
 const pageSize = ref(20);
+
 const loading = ref(false);
+
 const failed = ref(false);
+
 const drawer = ref(false);
+
 const saving = ref(false);
+
 const picker = ref(false);
+
 const statusBusy = ref(false);
+
 const form = ref<PointsCouponRow>({
   name: '',
   couponId: '',
@@ -140,10 +150,15 @@ const form = ref<PointsCouponRow>({
   endTime: '',
   exchanged: 0,
 });
+
 const formRef = ref<FormInstance | null>(null);
+
 const couponPicker = ref<CouponPickerExpose | null>(null);
+
 const selected = ref<CouponPickItem[]>([]);
+
 const originalStartTime = ref('');
+
 let version = 0;
 const rules: FormRules = Object.fromEntries(
   ['name', 'couponId', 'points', 'total', 'memberLimit', 'startTime', 'endTime'].map((key) => [

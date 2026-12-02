@@ -158,10 +158,15 @@ import {
 defineOptions({ name: "department-manage" });
 
 const loading = ref(true);
+
 const submitLoading = ref(false);
+
 const userLoading = ref(false);
+
 const modalVisible = ref(false);
+
 const modalTitle = ref("");
+
 const isEditMode = ref(false);
 
 /** 部门树节点（后端返回，children 递归） */
@@ -177,14 +182,21 @@ type DepartmentForm = {
 };
 
 const data = ref<DepartmentNode[]>([]);
+
 const users = ref<Array<Record<string, unknown>>>([]);
+
 const selectedRole = ref<Array<string | number>>([]);
+
 const selectList = ref<DepartmentNode[]>([]);
+
 const selectCount = ref(0);
+
 const searchQuery = ref("");
+
 const isAllExpanded = ref(true);
 
 const tableRef = ref<TableRefLike | null>(null);
+
 const formRef = ref<FormRefLike | null>(null);
 
 const form = ref<DepartmentForm>({

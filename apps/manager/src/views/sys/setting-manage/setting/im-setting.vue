@@ -57,6 +57,7 @@ const formValidate = ref<ImSettingForm>({ // 表单数据
   imageOssAccessKeyId: "",
   imageOssAccessKeySecret: "",
 });
+
 const result = ref<Partial<ImSettingForm>>({});
 
 // 模板 ref 与 data 同名会互相覆盖，改名 formValidateRef 并同步改 script

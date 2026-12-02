@@ -617,6 +617,7 @@ function applyPanelOptions(patch: Record<string, unknown>) {
   if (!res.value.options) res.value.options = { list: [] };
   Object.assign(res.value.options, patch);
 }
+
 const emit = defineEmits(["handleDrawer"]);
 
 // alignTextLeft/alignTextCenter/alignTextRight、ways(选择链接的类型)、modelData(装修数据) 为 import 常量，模板中直接使用
@@ -633,6 +634,7 @@ const selectedGoods = ref<WapLegacyOptionItem>({}); // 已选商品
 const selectedLinks = ref<Record<string, unknown>>({}); // 已选链接
 /** 正在配置链接的内容项下标（写回时用它定位，避免只靠对象引用） */
 const linkTargetIndex = ref(0);
+
 const enableSelectCategory = ref(false); //商品是否绑定分类
 const pendingCategory = ref<CategoryChoice[] | null>(null); // 选择分类弹窗草稿
 const goodsSelectedIndex = ref(0); //绑定商品分类的索引
@@ -660,7 +662,9 @@ const hidePanelTitle = computed(
 
 // hotzoneRef/ossManageRef：模板 ref 与组件 import 同名，改名避免互相覆盖
 const liliDialogRef = ref<LiliDialogInstance | null>(null);
+
 const hotzoneRef = ref<HotzoneInstance | null>(null);
+
 const ossManageRef = ref<OssManageInstance | null>(null);
 
 watch(
@@ -673,10 +677,12 @@ watch(
 function onCategorySelected(val: CategoryChoice[]) {
   pendingCategory.value = val;
 }
+
 function handleCancelCategoryModal() {
   pendingCategory.value = null;
   enableSelectCategory.value = false;
 }
+
 function handleConfirmCategoryModal() {
   if (pendingCategory.value?.length) {
     confirmCategory(pendingCategory.value);
@@ -684,6 +690,7 @@ function handleConfirmCategoryModal() {
   pendingCategory.value = null;
   enableSelectCategory.value = false;
 }
+
 function confirmCategory(val: CategoryChoice[]) {
   const first = props.res.options.list[0];
   if (!first || !val[0]) return;
@@ -755,6 +762,7 @@ function slotBanner(
     upData(val.options.list, index);
   }
 }
+
 function upData(arr: Array<Record<string, unknown>>, index: number) {
   let newArr: Array<Record<string, unknown>> = [];
   if (arr.length > 1 && index !== 0) {
@@ -762,6 +770,7 @@ function upData(arr: Array<Record<string, unknown>>, index: number) {
   }
   return newArr;
 }
+
 function swapItems(
   arr: Array<Record<string, unknown>>,
   index1: number,
@@ -770,6 +779,7 @@ function swapItems(
   arr[index1] = arr.splice(index2, 1, arr[index1])[0];
   return arr;
 }
+
 function downData(arr: Array<Record<string, unknown>>, index: number) {
   let newArr: Array<Record<string, unknown>> = [];
   if (arr.length > 1 && index !== arr.length - 1) {
@@ -789,6 +799,7 @@ function changeDirection(val: string, data: WapLegacyOptionItem) {
 function selectStyle() {
   styleFlag.value = !styleFlag.value;
 }
+
 function selectPromotions() {
   promotionsFlag.value = !promotionsFlag.value;
 }
@@ -886,6 +897,7 @@ function clickLink(val: WapLegacyOptionItem, _index: number, _oval: unknown) {
     liliDialogFlag(false);
   }
 }
+
 function changeZone(zoneInfo: unknown[]) {
   selectedLinks.value.zoneInfo = zoneInfo;
 }
@@ -941,6 +953,7 @@ function handleClickFile(item: WapLegacyOptionItem, _index: number, field = "img
     oss.selectImage = true;
   });
 }
+
 function removeNotice(index: number) {
   nextTick(() => {
     const title = props.res.options.list[0].title;

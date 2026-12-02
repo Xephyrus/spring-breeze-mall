@@ -81,7 +81,9 @@ const props = defineProps(["pagetype"]);
 defineEmits(["selected"]);
 
 const route = useRoute();
+
 const router = useRouter();
+
 const appStore = useAppStore();
 
 const hasCache = ref(false); // 是否有缓存
@@ -109,6 +111,7 @@ const way = ref([
 
 // 页面名称编辑态
 const editingName = ref(false);
+
 const nameInput = ref<{ focus?: () => void } | null>(null);
 
 // 进入页面名称编辑态并聚焦输入框

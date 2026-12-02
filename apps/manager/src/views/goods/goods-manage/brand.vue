@@ -240,19 +240,31 @@ type ApiResult<T = unknown> = {
 type OssExpose = { selectImage?: boolean };
 
 const instance = getCurrentInstance();
+
 const proxy = instance?.proxy as { $forceUpdate?: () => void } | null;
 
 const modalType = ref(0);
+
 const modalVisible = ref(false);
+
 const modalTitle = ref("");
+
 const picModelFlag = ref(false);
+
 const categoryModalVisible = ref(false);
+
 const categoryModalTitle = ref("关联分类");
+
 const categoryTreeLoading = ref(false);
+
 const categoryTreeData = ref<CategoryTreeNode[]>([]);
+
 const categoryTreeKey = ref(0);
+
 const categorySubmitLoading = ref(false);
+
 const currentBrandId = ref<string | number>("");
+
 const selectedCategoryIds = ref<(string | number)[]>([]);
 
 const form = ref<BrandForm>({
@@ -260,14 +272,18 @@ const form = ref<BrandForm>({
   logo: "",
   deleteFlag: "",
 });
+
 const formValidate = reactive({
   name: [regular.REQUIRED, regular.VARCHAR20],
   logo: [regular.REQUIRED, regular.URL200],
 });
+
 const submitLoading = ref(false);
 
 const searchFormRef = ref<FormInstance | null>(null);
+
 const formRef = ref<FormInstance | null>(null);
+
 const ossManageRef = ref<OssExpose | null>(null);
 
 const { loading, data, total, searchForm, getDataList, handleSearch, resetSearch } = useTable(

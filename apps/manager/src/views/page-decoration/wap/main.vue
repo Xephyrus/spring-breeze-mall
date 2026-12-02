@@ -30,6 +30,7 @@ const pageMap: Record<string, Component> = {
 const route = useRoute();
 
 const name = ref("index");
+
 const pagetype = ref("INDEX");
 
 onMounted(() => {

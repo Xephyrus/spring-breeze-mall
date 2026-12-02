@@ -80,6 +80,7 @@ defineOptions({ name: "floorList" });
 const router = useRouter();
 
 const total = ref(0);
+
 const searchForm = reactive({
   pageNumber: 1,
   pageSize: 20,
@@ -88,7 +89,9 @@ const searchForm = reactive({
   pageType: "INDEX",
   pageClientType: "PC",
 });
+
 const loading = ref(false);
+
 const pageTypes = ref([
   { type: "INDEX", title: "首页" },
   { type: "SPECIAL", title: "专题" },
@@ -152,11 +155,13 @@ function changePageNum(val: number) {
   searchForm.pageNumber = val;
   getTemplateList();
 }
+
 function changePageSize(val: number) {
   searchForm.pageNumber = 1;
   searchForm.pageSize = val;
   getTemplateList();
 }
+
 function getTemplateList() {
   loading.value = true;
   API_floor.getHomeList(searchForm).then((res) => {

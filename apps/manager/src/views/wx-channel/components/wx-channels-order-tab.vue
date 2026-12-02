@@ -68,6 +68,7 @@ import { getWxChannelsOrderPage } from "@/api/index";
 defineOptions({ name: "WxChannelsOrderTab" });
 
 type OrderRow = Record<string, unknown>;
+
 type SearchForm = {
   channelOrderSn: string;
   memberNickName: string;
@@ -84,10 +85,15 @@ const sceneList = ref([
   { label: "直播", value: "LIVE" },
   { label: "橱窗", value: "WINDOW" },
 ]);
+
 const loading = ref(false);
+
 const total = ref(0);
+
 const data = ref<OrderRow[]>([]);
+
 const selectDate = ref<string[] | null>(null);
+
 const searchForm = reactive<SearchForm>({
   channelOrderSn: "",
   memberNickName: "",
@@ -108,6 +114,7 @@ function sceneLabel(val: string | undefined) {
   const map: Record<string, string> = { LIVE: "直播", WINDOW: "橱窗" };
   return map[val ?? ""] || val || "-";
 }
+
 function sceneTagType(val: string | undefined): "primary" | "success" | "warning" | "info" | "danger" {
   const map: Record<string, "primary" | "success" | "warning" | "info" | "danger"> = {
     LIVE: "warning",
@@ -115,6 +122,7 @@ function sceneTagType(val: string | undefined): "primary" | "success" | "warning
   };
   return map[val ?? ""] || "info";
 }
+
 function selectDateRange(v: string[] | null) {
   if (!v || v.length !== 2) {
     searchForm.startTime = null;
@@ -126,19 +134,23 @@ function selectDateRange(v: string[] | null) {
   searchForm.startTime = Number.isFinite(start) ? start : null;
   searchForm.endTime = Number.isFinite(end) ? end : null;
 }
+
 function handleSearch() {
   searchForm.pageNumber = 1;
   loadPage();
 }
+
 function changePage(pageNumber: number) {
   searchForm.pageNumber = pageNumber;
   loadPage();
 }
+
 function changePageSize(pageSize: number) {
   searchForm.pageSize = pageSize;
   searchForm.pageNumber = 1;
   loadPage();
 }
+
 function loadPage() {
   loading.value = true;
   const params: Record<string, unknown> = { ...searchForm };

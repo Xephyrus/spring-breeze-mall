@@ -27,6 +27,7 @@ type RegionNode = {
 type RegionApiItem = { id: string | number; name: string; level?: string };
 
 const props = defineProps<{ addressId?: string }>();
+
 const emit = defineEmits(["selected"]);
 
 const data = ref<RegionNode[]>([]);

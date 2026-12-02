@@ -129,10 +129,15 @@ const props = withDefaults(
 );
 
 const loading = ref(false);
+
 const goodsList = ref<LiveGoodsRow[]>([]);
+
 const selectedIds = ref<Array<string | number>>([]);
+
 const popularityVisible = ref(false);
+
 const currentGoods = ref<LiveGoodsRow | null>(null);
+
 const popularityForm = reactive<{ popularity: number | null | undefined }>({
   popularity: 0,
 });

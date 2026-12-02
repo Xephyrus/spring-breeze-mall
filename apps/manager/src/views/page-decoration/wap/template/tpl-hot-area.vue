@@ -26,7 +26,9 @@ interface HotAreaItem {
 const props = defineProps<{ res: { list: HotAreaItem[] } }>();
 
 const res = computed(() => props.res);
+
 const hotzoneImage = computed(() => res.value.list[0]?.img ?? "");
+
 const hotzoneZones = computed<HotzoneSetting[]>(() => res.value.list[0]?.zoneInfo ?? []);
 
 function changeHotzone(info: HotzoneSetting[]) {

@@ -273,6 +273,7 @@ const picModelFlag = ref(false); // 图片选择
 
 // ossManageRef：模板 ref 与组件 import 同名，改名避免互相覆盖
 const liliDialogRef = ref<{ open: (mode: string) => void; singleGoods?: () => void; clearGoodsSelected?: () => void } | null>(null);
+
 const ossManageRef = ref<{ selectImage?: boolean } | null>(null);
 
 function cloneItem(item: Record<string, unknown>): Record<string, unknown> {
@@ -288,11 +289,13 @@ function handleSelectModel(item: Record<string, unknown>, isEdit?: boolean) {
     showModal.value = true;
   }
 }
+
 function handleSelectLink(_item?: unknown, _index?: number | string) {
   // 调起选择链接弹窗
   if (!liliDialogRef.value) return;
   liliDialogRef.value.open("link");
 }
+
 function handleSelectGoods(_item?: unknown) {
   // 调起选择商品
   if (!liliDialogRef.value) return;
@@ -313,6 +316,7 @@ function selectedGoodsData(val: Array<Record<string, unknown>>) {
   selected.value.name = String(goods.goodsName ?? "");
   selected.value.url = `/goodsDetail?skuId=${goods.id ?? ""}&goodsId=${goods.goodsId ?? ""}`;
 }
+
 function handleSelectImg() {
   // 选择图片
   picModelFlag.value = true;
@@ -328,11 +332,13 @@ function callbackSelected(val: { url?: string }) {
   if (!val?.url) return;
   selected.value.img = val.url;
 }
+
 function handleCancelModal() {
   editTarget.value = null;
   selected.value = {};
   showModal.value = false;
 }
+
 function handleConfirmModal() {
   if (editTarget.value) {
     Object.assign(editTarget.value, cloneItem(selected.value));
@@ -341,11 +347,13 @@ function handleConfirmModal() {
   selected.value = {};
   showModal.value = false;
 }
+
 function handleCancelModal1() {
   editTarget.value = null;
   selected.value = {};
   showModal1.value = false;
 }
+
 function handleConfirmModal1() {
   if (editTarget.value) {
     Object.assign(editTarget.value, cloneItem(selected.value));

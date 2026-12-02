@@ -64,6 +64,7 @@ const enableMap = ref(false);
 /** mapDefault 取 "select"（手动逐级选）或 "map"（地图选点） */
 /** el-radio-group 的值域是 string | number | boolean（这里只用 "select"/"map"） */
 const mapDefault = ref<string | number | boolean | undefined>("select");
+
 const data = reactive<{
   province: RegionNode[];
   city: RegionNode[];
@@ -75,6 +76,7 @@ const data = reactive<{
   area: [],
   street: [],
 });
+
 const chiosend = ref<RegionChoice[]>([]);
 
 // 模板 ref，对应高德地图子组件
@@ -89,9 +91,11 @@ function open() {
   enableMap.value = true;
   init({ id: 0 }, "province", 0);
 }
+
 function changeMap(val: string | number | boolean | undefined) {
   mapDefault.value = val ?? "select";
 }
+
 function init(val: { id?: string | number }, level: string | number = "province", index?: number) {
   if (level == 0) {
     chiosend.value.splice(3, 1, val);
@@ -122,6 +126,7 @@ function init(val: { id?: string | number }, level: string | number = "province"
     });
   }
 }
+
 function getAddress(center: unknown) {
   emit("callback", {
     type: mapDefault.value,
@@ -129,6 +134,7 @@ function getAddress(center: unknown) {
   });
   enableMap.value = false;
 }
+
 function finished() {
   if (!chiosend.value[0]) {
     ElMessage.error("请选择地址");

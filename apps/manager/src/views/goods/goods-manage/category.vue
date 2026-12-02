@@ -161,16 +161,27 @@ type ApiResult<T = unknown> = {
 };
 
 const submitLoading = ref(false);
+
 const categoryList = ref<CategoryNode[]>([]);
+
 const loading = ref(false);
+
 const categoryId = ref("");
+
 const modalType = ref(0);
+
 const modalVisible = ref(false);
+
 const modalBrandVisible = ref(false);
+
 const modalTitle = ref("");
+
 const showParent = ref(false);
+
 const parentTitle = ref("");
+
 const modalBrandTitle = ref("");
+
 const formAdd = reactive<CategoryForm>({
   parentId: "",
   name: "",
@@ -180,18 +191,23 @@ const formAdd = reactive<CategoryForm>({
   commissionRate: 0,
   level: 0,
 });
+
 const brandForm = reactive<{ categoryBrands: (string | number)[] }>({
   categoryBrands: [],
 });
+
 const brandWay = ref<BrandItem[]>([]);
+
 const formValidate = reactive({
   commissionRate: [regular.REQUIRED, regular.integerRule],
   name: [regular.REQUIRED, regular.VARCHAR20],
   sortOrder: [regular.REQUIRED, regular.integerRule],
 });
+
 const tableData = ref<CategoryNode[]>([]);
 
 const formRef = ref<FormInstance | null>(null);
+
 const brandFormRef = ref<FormInstance | null>(null);
 
 function normalizeCategoryTree(list: CategoryNode[] | undefined): void {

@@ -216,7 +216,9 @@ import { useAppStore } from "@/stores/app";
 defineOptions({ name: "seckill-goods" });
 
 const route = useRoute();
+
 const router = useRouter();
+
 const appStore = useAppStore();
 
 type PromotionStatus = "NEW" | "START" | "END" | "CLOSE" | string;
@@ -247,6 +249,7 @@ function asRow(row: unknown): SeckillGoodsRow {
 }
 
 const seckillId = String(route.query.id || "");
+
 const seckillInfo = ref<SeckillInfo>({});
 // 分页 / loading / total / 查询 交给 useTable；列表仍叫 goodsList，模板不用改。
 const {

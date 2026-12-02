@@ -90,6 +90,7 @@ const serviceTypeList = reactive({
   EXCHANGE_GOODS: "换货",
   RETURN_MONEY: "退款",
 });
+
 const serviceStatusList = reactive({
   APPLY: "申请售后",
   PASS: "通过售后",
@@ -108,10 +109,12 @@ function serviceTypeLabel(key: string | undefined) {
   if (!key) return "";
   return (serviceTypeList as Record<string, string>)[key] || key;
 }
+
 function serviceStatusLabel(key: string | undefined) {
   if (!key) return "";
   return (serviceStatusList as Record<string, string>)[key] || key;
 }
+
 function handleClickGoods(id: string | number | undefined) {
   router.push({
     query: { id: id != null ? String(id) : "" },

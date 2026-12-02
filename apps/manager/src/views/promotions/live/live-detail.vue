@@ -172,7 +172,9 @@ const route = useRoute();
 const liveFormRef = ref<FormInstance | null>(null);
 
 const imageVisible = ref(false);
+
 const imageSrc = ref("");
+
 const liveForm = reactive<LiveFormModel>({
   name: "",
   anchorName: "",
@@ -182,8 +184,11 @@ const liveForm = reactive<LiveFormModel>({
   shareImg: "",
   startTime: "",
 });
+
 const times = ref<string[]>([]);
+
 const liveData = ref<LiveGoodsRow[]>([]);
+
 const commodityList = ref<LiveGoodsRow[] | string>("");
 // 历史遗留：模板引用了 liveRulesForm，但原 Options API 中从未声明/赋值（:rules 实际为 undefined）
 const liveRulesForm: FormRules | undefined = undefined;
@@ -191,6 +196,7 @@ const liveRulesForm: FormRules | undefined = undefined;
 function handleChangeTime(_val: string[] | null) {
   // no-op
 }
+
 function createLives() {
   // no-op
 }
@@ -205,6 +211,7 @@ function handleView(src: string) {
   imageVisible.value = true;
   imageSrc.value = src;
 }
+
 async function getLiveDetail() {
   const result = (await getLiveInfo(route.query.id as string)) as LiveInfoResult;
 

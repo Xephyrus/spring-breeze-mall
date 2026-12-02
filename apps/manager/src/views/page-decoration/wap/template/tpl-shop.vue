@@ -99,21 +99,27 @@ const goodsMap = ref<Record<string, unknown>>({});
 const first = computed(() => {
       return (props.res.list && props.res.list[0]) || {};
     });
+
 const title = computed(() => {
       return first.value.title || "";
     });
+
 const headIcon = computed(() => {
       return first.value.icon || "";
     });
+
 const hasMore = computed(() => {
       return !!first.value.moreUrl;
     });
+
 const showLogo = computed(() => {
       return first.value.showLogo !== false;
     });
+
 const showName = computed(() => {
       return first.value.showName !== false;
     });
+
 const shopStyle = computed(() => {
       return first.value.shopStyle || "one";
     });
@@ -169,26 +175,31 @@ const previewShops = computed<ShopPreview[]>(() => {
   }
   return DEMO_SHOPS;
 });
+
 const titleStyle = computed(() => {
       return styled.value && props.res.titleColor
         ? { color: props.res.titleColor }
         : {};
     });
+
 const nameStyle = computed(() => {
       return styled.value && props.res.nameColor
         ? { color: props.res.nameColor }
         : {};
     });
+
 const moreStyle = computed(() => {
       return styled.value && props.res.moreColor
         ? { color: props.res.moreColor }
         : {};
     });
+
 const logoStyle = computed(() => {
       return styled.value
         ? { borderRadius: `${(Number(props.res.imgRadius) || 0) / 2}px` }
         : {};
     });
+
 const wrapperStyle = computed(() => {
       if (!styled.value) {
         return {

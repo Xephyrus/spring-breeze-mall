@@ -27,7 +27,9 @@ import { useAppStore } from "@/stores/app";
 defineOptions({ name: "pageBreadcrumb" });
 
 const route = useRoute();
+
 const router = useRouter();
+
 const appStore = useAppStore();
 
 const stripLayout = (name: string | undefined | null) =>

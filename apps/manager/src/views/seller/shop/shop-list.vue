@@ -168,10 +168,12 @@ const {
   },
   pageSize: 20,
 });
+
 const selectedShop = ref(false);
 
 // 模板 ref（原 ref="searchForm" / ref="table"，script 内未使用，仅改名避免与 data 同名覆盖）
 const searchFormRef = ref<FormInstance | null>(null);
+
 const tableRef = ref<TableInstance | null>(null);
 
 function storeDisableText(v: string | undefined) {

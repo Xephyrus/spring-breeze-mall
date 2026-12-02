@@ -65,6 +65,7 @@ const way: Record<string, string> = {
   WECHAT_MP: "微信小程序",
   PC: "WEB网页",
 };
+
 const formValidate = ref<WechatConnectItem[]>([]);
 
 const formValidateRef = ref(null);

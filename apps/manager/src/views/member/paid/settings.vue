@@ -133,6 +133,7 @@ type RichEditorInstance = {
 
 /** 选择器实例 */
 type StoreSelectorInstance = { open: (selected: ResourceItem[]) => void };
+
 type GoodsSelectorInstance = { open: (mode: string) => void; goodsData?: ResourceItem[] };
 
 const form = reactive<PaidConfigForm>({
@@ -141,6 +142,7 @@ const form = reactive<PaidConfigForm>({
   recommendedSkuIds: [],
   benefitIds: [],
 });
+
 const loading = ref(false),
   loaded = ref(false),
   loadError = ref(false),
@@ -149,18 +151,24 @@ const loading = ref(false),
   benefitOptions = ref<Array<{ id?: string | number; benefitName?: string }>>([]),
   stores = reactive<Record<string, ResourceItem>>({}),
   goods = reactive<Record<string, ResourceItem>>({});
+
 const descriptionEditor = ref<RichEditorInstance | null>(null),
   agreementEditor = ref<RichEditorInstance | null>(null),
   goodsPicker = ref<GoodsSelectorInstance | null>(null),
   discountPicking = ref(false);
+
 const discountQuery = computed(() => discountPicking.value ? { storeScope: form.storeScope, storeIds: form.storeIds.join(',') } : {});
+
 const filteredDiscountRules = computed(() =>
   form.goodsRules.filter((rule) => storeAllowed(goods[rule.skuId]))
 );
+
 function fullscreenEditor(editor: RichEditorInstance | null) {
   editor?.getEditor?.()?.execCommand?.('mceFullScreen');
 }
+
 let target = '';
+
 function remember(rows: ResourceItem[], type: 'STORE' | 'SKU') {
   const cache = type === 'STORE' ? stores : goods;
   rows.forEach((row) => {
@@ -168,9 +176,11 @@ function remember(rows: ResourceItem[], type: 'STORE' | 'SKU') {
     cache[key] = { ...cache[key], ...row };
   });
 }
+
 function remove(field: 'recommendedSkuIds' | 'benefitIds' | 'storeIds', id: string | number) {
   form[field] = (form[field] as Array<string | number>).filter((value) => value !== id) as never;
 }
+
 async function openPicker(value: 'stores' | 'discount' | 'recommended') {
   target = value;
   if (value === 'stores') {
@@ -188,6 +198,7 @@ async function openPicker(value: 'stores' | 'discount' | 'recommended') {
     goodsPicker.value.open('goods');
   }
 }
+
 async function selected(rows: ResourceItem[]) {
   remember(rows, target === 'stores' ? 'STORE' : 'SKU');
   if (target === 'stores') { form.storeIds = rows.map((row) => String(row.id)); return; }
@@ -204,10 +215,13 @@ async function selected(rows: ResourceItem[]) {
   const missing = rows.filter((row) => !Object.hasOwn(row, 'categoryName') || !Object.hasOwn(row, 'brandName'));
     if (missing.length) { try { await hydrate('SKU', missing.map((row) => String(row.id))); } catch { ElMessage.warning('商品分类和品牌加载失败，可刷新页面重试'); } }
 }
+
 async function save() { saving.value = true; try { await reconcileDiscounts(); const res = await savePaidConfig({...form}); if (res.success) ElMessage.success('付费会员设置已保存'); } finally { saving.value = false; } }
+
 function storeAllowed(sku?: ResourceItem) {
   return !!sku && (form.storeScope === 'SELF' ? sku.storeSelfOperated === true : form.storeIds.map(String).includes(String(sku.storeId)));
 }
+
 async function reconcileDiscounts() {
   const missing = form.goodsRules.filter((rule) => !Object.hasOwn(goods[rule.skuId] || {}, 'storeSelfOperated'));
   if (missing.length) await hydrate('SKU', missing.map((rule) => rule.skuId));
@@ -218,9 +232,11 @@ watch(() => [form.storeScope, ...form.storeIds], () => {
   if (loading.value || !loaded.value) return;
   reconcileDiscounts().catch(() => ElMessage.error('商品商家信息加载失败，请重试'));
 }, { flush: 'sync' });
+
 async function hydrate(type: 'SKU' | 'STORE', ids: Array<string | number>) {
   for (let i=0; i<ids.length; i+=100) { const res = await getPaidResources(type, ids.slice(i,i+100)); if (!res.success) throw new Error('resources'); remember(res.result, type); }
 }
+
 async function loadSettings() {
   loading.value = true; loaded.value = false; loadError.value = false;
   try {

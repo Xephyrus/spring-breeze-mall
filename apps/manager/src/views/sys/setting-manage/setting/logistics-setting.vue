@@ -71,7 +71,9 @@ type LogisticsSettingForm = {
 };
 
 const ruleValidate = reactive<FormRules>({});
+
 const result = ref<Partial<LogisticsSettingForm>>({});
+
 const formValidate = ref<LogisticsSettingForm>({
   type: "",
   kdniaoEbusinessID: "",
@@ -96,6 +98,7 @@ function submit(name: string) {
     })
     .catch(() => {});
 }
+
 function setupSetting() {
   setSetting(props.type, formValidate.value).then((res) => {
     if (res.success) {
@@ -105,6 +108,7 @@ function setupSetting() {
     }
   });
 }
+
 function init() {
   result.value = JSON.parse(props.res || "{}") as Partial<LogisticsSettingForm>;
   formValidate.value = { ...formValidate.value, ...result.value };

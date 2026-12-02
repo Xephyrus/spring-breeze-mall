@@ -204,15 +204,23 @@ type CashForm = {
 
 
 const route = useRoute();
+
 const searchFormRef = ref<FormInstance | null>(null);
+
 const table = ref<TableInstance | null>(null);
 
 const tabStatus = ref<TabPaneName>("");
+
 const applyCount = ref(0);
+
 const drawerVisible = ref(false);
+
 const drawerTitle = ref("");
+
 const result = ref<string | number | boolean | undefined>("VIA_AUDITING");
+
 const handleStatus = ref("edit");
+
 const form = ref<CashForm>({
   sn: "",
   distributionId: "",
@@ -222,6 +230,7 @@ const form = ref<CashForm>({
   settlementBankAccountName: "",
   settlementBankAccountNum: "",
 });
+
 const submitLoading = ref(false);
 
 const applyCountLabel = computed(() => {

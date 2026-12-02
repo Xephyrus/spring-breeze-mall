@@ -108,6 +108,7 @@ import { ElMessage } from "element-plus";
 defineOptions({ name: "parameterEdit" });
 
 const route = useRoute();
+
 const router = useRouter();
 
 /** Element Plus 校验回调 */
@@ -275,18 +276,29 @@ const buildFormState = (source: ParamPayload | undefined, parameterId?: string |
 };
 
 const formRef = ref<FormInstance | null>(null);
+
 const categoryTree = ref<TreeInstance | null>(null);
 
 const submitLoading = ref(false);
+
 const modalType = ref(0);
+
 const categoryModalVisible = ref(false);
+
 const categoryModalTitle = ref("关联分类");
+
 const categoryTreeLoading = ref(false);
+
 const categoryTreeData = ref<CategoryNode[]>([]);
+
 const categoryTreeSource = ref<CategoryNode[]>([]);
+
 const categoryIdNameMap = ref<Record<string, string>>({});
+
 const categoryTreeKey = ref(0);
+
 const selectedCategoryIds = ref<string[]>([]);
+
 const form = ref<ParamForm>({
   paramName: "",
   options: [{ value: "" }],
@@ -295,6 +307,7 @@ const form = ref<ParamForm>({
   sort: 0,
   categoryIds: [],
 });
+
 const formValidate = reactive({
   paramName: [regular.REQUIRED, regular.VARCHAR5],
   options: [{ required: true, validator: validateOptions, trigger: "change" }],
@@ -315,6 +328,7 @@ const formValidate = reactive({
 const id = computed(() =>
   route.query && route.query.id ? String(route.query.id) : ""
 );
+
 const selectedCategoryNamesText = computed(() => {
   if (!Array.isArray(categoryTreeSource.value) || categoryTreeSource.value.length === 0) return "";
   const selectedSet = new Set(toStringArray(selectedCategoryIds.value));
@@ -358,11 +372,13 @@ watch(
 function back() {
   router.push({ name: "goods-parameter" });
 }
+
 function syncCategoryIds(ids: unknown) {
   const categoryIds = toStringArray(ids);
   selectedCategoryIds.value = categoryIds;
   form.value.categoryIds = categoryIds;
 }
+
 function touchOptionsValidate() {
   nextTick(() => {
     const formEl = formRef.value;
@@ -372,15 +388,18 @@ function touchOptionsValidate() {
     }
   });
 }
+
 function addOptionRow() {
   if (!Array.isArray(form.value.options)) form.value.options = [];
   form.value.options.push({ value: "" });
 }
+
 function removeOptionRow(index: number) {
   if (!Array.isArray(form.value.options)) form.value.options = [];
   form.value.options.splice(index, 1);
   touchOptionsValidate();
 }
+
 function buildCategoryTreeNodes(list: CategoryNode[]): Array<{ id?: string | number; title?: string; children: unknown[] }> {
   if (!Array.isArray(list) || list.length === 0) return [];
   return list.map((item) => ({
@@ -389,6 +408,7 @@ function buildCategoryTreeNodes(list: CategoryNode[]): Array<{ id?: string | num
     children: buildCategoryTreeNodes(item.children ?? []),
   }));
 }
+
 async function loadDetail(parameterId: string | number) {
   if (!parameterId) return;
   const res = await getGoodsParamsDetail(parameterId).catch(() => null);
@@ -397,6 +417,7 @@ async function loadDetail(parameterId: string | number) {
   form.value = buildFormState(dto, parameterId);
   selectedCategoryIds.value = [...form.value.categoryIds];
 }
+
 async function openCategoryModal() {
   categoryModalVisible.value = true;
   categoryTreeLoading.value = true;
@@ -416,6 +437,7 @@ async function openCategoryModal() {
     categoryTreeLoading.value = false;
   }
 }
+
 function onCategoryTreeCheckChange(
   _data: CategoryNode,
   checkedInfo: { checkedKeys?: Array<string | number>; checkedNodes?: unknown[] }
@@ -428,6 +450,7 @@ function onCategoryTreeCheckChange(
     }
   });
 }
+
 function initForm() {
   if (id.value) {
     modalType.value = 1;
@@ -450,6 +473,7 @@ function initForm() {
     syncCategoryIds([]);
   }
 }
+
 function handleSubmit() {
   formRef.value?.validate((valid: boolean) => {
     if (!valid) return;

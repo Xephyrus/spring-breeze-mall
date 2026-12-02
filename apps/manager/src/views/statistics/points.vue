@@ -101,9 +101,13 @@ type PointsIdentityRow = {
 type ApiResult<T> = { success?: boolean; result?: T };
 
 const overview = ref<PointsOverview>({});
+
 const distributionList = ref<PointsDistributionRow[]>([]);
+
 const sourceList = ref<PointsSourceRow[]>([]);
+
 const identityList = ref<PointsIdentityRow[]>([]);
+
 const metricDefs = ref([
   {
     key: "totalIssued",

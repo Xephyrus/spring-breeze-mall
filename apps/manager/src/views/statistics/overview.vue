@@ -141,6 +141,7 @@ const params = ref({
   month: "",
   storeId: "",
 });
+
 type MetricValue = {
   current?: number | string | null;
   rate?: string;
@@ -172,8 +173,11 @@ type CompositionData = {
 };
 
 const overview = ref<Record<string, MetricValue>>({});
+
 const sourceList = ref<SourceItem[]>([]);
+
 const composition = ref<CompositionData>({});
+
 const metricDefs = ref<MetricDef[]>([
   {
     key: "income",

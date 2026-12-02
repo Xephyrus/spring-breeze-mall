@@ -45,6 +45,7 @@ import { ref, computed, onMounted, onBeforeUnmount, watch } from "vue";
 import { ArrowLeft, ArrowRight } from "@element-plus/icons-vue";
 
 type Slide = { title?: string; img?: string; url?: string };
+
 type CarouselOptions = {
   list?: Slide[];
   banners?: Array<{ title?: string; image?: string; img?: string; url?: string; link?: string }>;
@@ -78,6 +79,7 @@ const currentIdx = ref(0);
 let timer: ReturnType<typeof setInterval> | null = null;
 
 const isMini = computed(() => props.componentStyle?.widthRatio === "16.67%");
+
 const isCompact = computed(() => props.componentStyle?.widthRatio === "33.33%");
 
 const slidesList = computed<Slide[]>(() => {

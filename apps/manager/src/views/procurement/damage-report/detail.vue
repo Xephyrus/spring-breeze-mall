@@ -55,6 +55,7 @@ const route = useRoute();
 
 
 const detail = ref<DamageDetail>({});
+
 const items = ref<DamageItem[]>([]);
 
 onMounted(() => {

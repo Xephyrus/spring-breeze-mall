@@ -42,6 +42,7 @@ type ResponseLike = {
 };
 
 type RequestHandler = (config: RequestConfigLike) => RequestConfigLike;
+
 type ResponseHandler = (res: ResponseLike) => unknown;
 
 type Ctx = {

@@ -200,6 +200,7 @@ onMounted(() => {
 
 // 注入全局选择器
 const openLinkPicker = inject<OpenLinkPicker | null>('openLinkPicker', null);
+
 const openImagePicker = inject<OpenImagePicker | null>('openImagePicker', null);
 
 // 1. 选择资源 (打开链接/资源树选择器，回填名称与链接)

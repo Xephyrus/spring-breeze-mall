@@ -50,6 +50,7 @@ type SettingApiResult = { success?: boolean; message?: string; result?: unknown 
 const props = defineProps(["res", "type"]);
 
 const ruleValidate = reactive<FormRules>({});
+
 const formValidate = ref<ConnectForm>({
   pc: "",
   wap: "",
@@ -67,6 +68,7 @@ function submit(name: string) {
     })
     .catch(() => {});
 }
+
 function setupSetting() {
   setSetting(props.type, formValidate.value).then((res: SettingApiResult) => {
     if (res.success) {
@@ -76,6 +78,7 @@ function setupSetting() {
     }
   });
 }
+
 function init() {
   const setting = JSON.parse(props.res || "{}") as Record<string, string>;
   formValidate.value = {

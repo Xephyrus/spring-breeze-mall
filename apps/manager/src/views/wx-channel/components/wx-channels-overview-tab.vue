@@ -87,11 +87,14 @@ type SearchForm = {
 
 
 const loading = ref(false);
+
 const selectDate = ref<string[] | null>(null);
+
 const searchForm = reactive<SearchForm>({
   startTime: null,
   endTime: null,
 });
+
 const summary = reactive({
   totalSales: 0,
   liveSales: 0,

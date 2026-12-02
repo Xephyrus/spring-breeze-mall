@@ -225,19 +225,29 @@ function asRow(row: unknown): MenuNode {
 const appStore = useAppStore();
 
 const loading = ref(true);
+
 const submitLoading = ref(false);
+
 const modalVisible = ref(false);
+
 const modalTitle = ref("");
+
 const isEditMode = ref(false);
+
 const parentTitle = ref("");
 
 const data = ref<MenuNode[]>([]);
+
 const selectList = ref<MenuNode[]>([]);
+
 const selectCount = ref(0);
+
 const searchQuery = ref("");
+
 const isAllExpanded = ref(true);
 
 const tableRef = ref<TableInstance | null>(null);
+
 const formRef = ref<FormInstance | null>(null);
 
 const form = ref<MenuForm>({

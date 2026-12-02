@@ -98,6 +98,7 @@ function submit(name: string) {
     })
     .catch(() => {});
 }
+
 function setupSetting() {
   setSetting(props.type, formValidate.value).then((res: SettingApiResult) => {
     if (res.success) {

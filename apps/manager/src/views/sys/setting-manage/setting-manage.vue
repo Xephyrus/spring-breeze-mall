@@ -27,7 +27,9 @@ import templateSetting from "./template";
 const route = useRoute();
 
 type SettingTab = { type: string; name: string };
+
 type ApiResult = { success?: boolean; result?: unknown };
+
 type TemplateMap = Record<string, unknown>;
 
 const selected = ref<string | number>(""); // 已选
@@ -88,6 +90,7 @@ const setting = ref<SettingTab[]>([
     name: "安全设置",
   },
 ]);
+
 const authLogin = ref<SettingTab[]>([
   // 登录设置
   { type: "CONNECT_SETTING", name: "登录设置" },
@@ -96,6 +99,7 @@ const authLogin = ref<SettingTab[]>([
   // QQ设置
   { type: "QQ_CONNECT", name: "QQ设置" },
 ]);
+
 const pay = ref<SettingTab[]>([
   //支付宝支付设置
   { type: "PAYMENT_SUPPORT", name: "支付开启/关闭" },
@@ -104,6 +108,7 @@ const pay = ref<SettingTab[]>([
   //微信支付设置
   { type: "WECHAT_PAYMENT", name: "微信支付设置" },
 ]);
+
 const tabWay = ref<SettingTab[]>([]); // tab数据
 const settingRequestSeq = ref(0);
 

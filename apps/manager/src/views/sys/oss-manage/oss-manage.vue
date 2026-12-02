@@ -527,6 +527,7 @@ const groupFormValidate = ref({
   parentId: "0",
   directoryName: "",
 });
+
 const groupRuleValidate = {
   directoryName: [
     {
@@ -536,7 +537,9 @@ const groupRuleValidate = {
     },
   ],
 };
+
 const enableGroup = ref(false);
+
 const selectImage = ref(false);
 /**
  * 上传请求头。
@@ -549,17 +552,27 @@ const selectImage = ref(false);
 const accessToken = computed<Record<string, string>>(() => ({
   accessToken: getStore("accessToken") || "",
 }));
+
 const loading = ref(false);
 /** 上传文件类型：pic / video */
 const fileType = ref<string>("pic");
+
 const modalVisible = ref(false);
+
 const videoVisible = ref(false);
+
 const fileVisible = ref(false);
+
 const videoTitle = ref("");
+
 const fileTitle = ref("");
+
 const pendingVideoUrl = ref("");
+
 const modalTitle = ref("");
+
 const activeRoleTab = ref<string>("MANAGER");
+
 const activeCategoryTab = ref<string>("IMAGE");
 
 const searchForm = reactive<OssSearchForm>({
@@ -575,28 +588,39 @@ const searchForm = reactive<OssSearchForm>({
 });
 
 const oldKey = ref("");
+
 const form = ref<{ id?: string | number; name: string; fileKey: string }>({
   name: "",
   fileKey: "",
 });
+
 const file = ref<Record<string, unknown>>({});
+
 const formValidate = {
   name: [{ required: true, message: "不能为空", trigger: "blur" }],
   fileKey: [{ required: true, message: "不能为空", trigger: "blur" }],
 };
+
 const submitLoading = ref(false);
+
 const selectList = ref<OssFile[]>([]);
+
 const selectCount = ref(0);
 
 const data = ref<OssFile[]>([]);
+
 const total = ref(0);
 
 const treeData = ref<OssTreeNode[]>([]);
+
 const treeDataDefault = ref<OssTreeNode[]>([]);
+
 const treeRenderKey = ref(0);
 /** 当前选中的目录分组（点开右键菜单时写入） */
 const selectedGroupData = ref<OssTreeNode | null>(null);
+
 const insertOrUpdate = ref("insert");
+
 const groupLoading = ref(false);
 
 /** 已选素材的 key（id,url 拼成的字符串） */
@@ -604,13 +628,18 @@ const selectedOss = ref<string[]>([]);
 
 // 大图全屏浏览
 const imageViewerVisible = ref(false);
+
 const previewImageList = ref<Array<{ url?: string; name?: string }>>([]);
+
 const previewImageIndex = ref(0);
 
 // DOM refs
 const upRef = ref(null);
+
 const formRef = ref<{ validate?: (cb: (valid: boolean) => void) => Promise<boolean> } | null>(null);
+
 const formValidateRef = ref<{ validate?: (cb: (valid: boolean) => void) => Promise<boolean> } | null>(null);
+
 const dplayerRef = ref(null);
 
 // 全选与半选联动

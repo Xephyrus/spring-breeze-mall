@@ -391,15 +391,23 @@ type UsageRow = {
 };
 
 const route = useRoute();
+
 const router = useRouter();
+
 const appStore = useAppStore();
 
 const activeTab = ref<TabPaneName>("createBatch");
+
 const activityId = ref("");
+
 const giftCardName = ref("");
+
 const createLoading = ref(false);
+
 const createTotal = ref(0);
+
 const createData = ref<Record<string, unknown>[]>([]);
+
 const createSearchForm = reactive<CreateSearchForm>({
   pageNumber: 1,
   pageSize: 20,
@@ -412,9 +420,13 @@ const createSearchForm = reactive<CreateSearchForm>({
   createTimeRange: [],
   expireTimeRange: [],
 });
+
 const issueLoading = ref(false);
+
 const issueTotal = ref(0);
+
 const issueData = ref<Record<string, unknown>[]>([]);
+
 const issueSearchForm = reactive<IssueSearchForm>({
   pageNumber: 1,
   pageSize: 20,
@@ -427,10 +439,15 @@ const issueSearchForm = reactive<IssueSearchForm>({
   createTimeRange: [],
   expireTimeRange: [],
 });
+
 const usageLoading = ref(false);
+
 const usageTotal = ref(0);
+
 const usageData = ref<UsageRow[]>([]);
+
 let usageRequestId = 0;
+
 const usageSearchForm = reactive<UsageSearchForm>({
   pageNumber: 1,
   pageSize: 20,

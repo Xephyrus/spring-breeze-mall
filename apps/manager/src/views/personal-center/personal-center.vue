@@ -79,15 +79,18 @@ type UserForm = {
 
 
 const router = useRouter();
+
 const appStore = useAppStore();
 
 const userFormRef = ref<FormInstance | null>(null);
+
 const activeName = ref("基本信息"); // 激活的tab
 const userForm = ref<UserForm>({ // 用户信息
   avatar: "",
   nickName: "",
   username: ""
 });
+
 const saveLoading = ref(false); //loading 状态
 const currMenu = ref("基本信息"); // 当前菜单
 

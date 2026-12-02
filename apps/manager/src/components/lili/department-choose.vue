@@ -39,7 +39,9 @@ function onValueChange(val: CascaderValue | null | undefined) {
   selectDep.value = Array.isArray(val) ? (val as Array<string | number>) : [];
   handleChangeDep(selectDep.value);
 }
+
 const department = ref<DepartmentNode[]>([]);
+
 const cascaderProps = ref({
   value: "value",
   label: "label",
@@ -57,6 +59,7 @@ function initDepartmentData() {
     }
   });
 }
+
 function handleChangeDep(value?: Array<string | number> | null) {
   let departmentId: string | number = "";
   if (value && value.length > 0) {
@@ -64,9 +67,11 @@ function handleChangeDep(value?: Array<string | number> | null) {
   }
   emit("on-change", departmentId);
 }
+
 function clearSelect() {
   selectDep.value = [];
 }
+
 function filterData(data: DepartmentNode[]) {
   data.forEach((node) => {
     node.value = node.id;

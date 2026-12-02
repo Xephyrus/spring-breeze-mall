@@ -114,6 +114,7 @@ function asRow(row: unknown): SalesOrderDetailRow {
 }
 
 const dateRange = ref<string[]>([]);
+
 const defaultTime = ref<[Date, Date]>([
   new Date(2000, 0, 1, 0, 0, 0),
   new Date(2000, 0, 1, 23, 59, 59),
@@ -127,6 +128,7 @@ const { loading, data, total, searchForm: params, getDataList: loadData, handleS
     beforeRequest: buildParams,
   }
 );
+
 const shops = ref<ShopOption[]>([]);
 
 onMounted(() => {
@@ -141,12 +143,14 @@ function initDefaultRange() {
   start.setDate(start.getDate() - 6);
   dateRange.value = [formatDate(start, true), formatDate(end, false)];
 }
+
 function formatDate(date: Date, startOfDay: boolean) {
   const y = date.getFullYear();
   const m = String(date.getMonth() + 1).padStart(2, "0");
   const d = String(date.getDate()).padStart(2, "0");
   return startOfDay ? `${y}-${m}-${d} 00:00:00` : `${y}-${m}-${d} 23:59:59`;
 }
+
 function loadShops() {
   getShopListData({ pageNumber: 1, pageSize: 200 }).then((res) => {
     const result = res as ShopPageResult;
@@ -158,6 +162,7 @@ function loadShops() {
     }
   });
 }
+
 function buildParams(base: ReportParams = params as ReportParams) {
   const p: ReportParams = { ...base };
   if (dateRange.value && dateRange.value.length === 2) {
@@ -166,14 +171,17 @@ function buildParams(base: ReportParams = params as ReportParams) {
   }
   return p;
 }
+
 function handleExport() {
   API_Statistics.exportSalesOrderDetailReport(buildParams()).then((res) => {
     downloadBlob(res as unknown as Blob, "销售订单明细报表.xlsx");
   });
 }
+
 function formatMoney(val: number | string | undefined) {
   return unitPrice(val, "￥");
 }
+
 function clientTypeText(val: string | undefined) {
   const map: Record<string, string> = {
     H5: "移动端",

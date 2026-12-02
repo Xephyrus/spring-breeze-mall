@@ -376,28 +376,43 @@ type MessageRow = {
 };
 
 const activeTab = ref<TabPaneName>("MESSAGE");
+
 const checkUserList = ref(false);
+
 const memberSelectSnapshot = ref<MemberRow[]>([]);
+
 const selectedMember = ref<MemberRow[]>([]);
+
 const loading = ref(true);
+
 const modalVisible = ref(false);
+
 const modalTitle = ref("");
+
 const messageModalVisible = ref(false);
+
 const messageModalTitle = ref("");
+
 const messageDetailModalVisible = ref(false);
+
 const shopShow = ref(false);
+
 const memberShow = ref(false);
+
 const shopList = ref<ShopRow[]>([]);
+
 const searchForm = reactive({
   pageNumber: 1,
   pageSize: 20,
   sort: "createTime",
   order: "desc",
 });
+
 const messageFormValidate = {
   title: [regular.REQUIRED, regular.VARCHAR20],
   content: [regular.REQUIRED, regular.VARCHAR255],
 };
+
 const searchMessageForm = reactive<{
   pageNumber: number;
   pageSize: number;
@@ -407,6 +422,7 @@ const searchMessageForm = reactive<{
   pageNumber: 1,
   pageSize: 20,
 });
+
 const searchShopMessageForm = reactive<{
   pageNumber: number;
   pageSize: number;
@@ -417,6 +433,7 @@ const searchShopMessageForm = reactive<{
   pageNumber: 1,
   pageSize: 20,
 });
+
 const searchMemberMessageForm = reactive<{
   pageNumber: number;
   pageSize: number;
@@ -427,6 +444,7 @@ const searchMemberMessageForm = reactive<{
   pageNumber: 1,
   pageSize: 20,
 });
+
 const form = ref<{
   id?: string | number;
   noticeNode: string;
@@ -439,6 +457,7 @@ const form = ref<{
   noticeNode: "",
   noticeTitle: "",
 });
+
 const messageSendForm = ref<{
   /** el-radio-group 的值域 */
   messageRange: string | number | boolean | undefined;
@@ -453,29 +472,42 @@ const messageSendForm = ref<{
   userIds: [],
   userNames: [],
 });
+
 const formValidate = {
   noticeNode: [{ required: true, message: "请输入通知节点", trigger: "blur" }],
   noticeTitle: [{ required: true, message: "请输入通知标题", trigger: "blur" }],
   noticeContent: [{ required: true, message: "请输通知内容", trigger: "blur" }],
 };
+
 const submitLoading = ref(false);
+
 const noticeData = ref<NoticeRow[]>([]);
+
 const noticeDataTotal = ref(0);
+
 const messageData = ref<MessageRow[]>([]);
+
 const messageDataTotal = ref(0);
+
 const shopMessageData = ref<MessageRow[]>([]);
+
 const shopMessageDataTotal = ref(0);
+
 const memberMessageData = ref<MessageRow[]>([]);
+
 const memberMessageDataTotal = ref(0);
 
 // 模板 ref 与 data 重名（searchForm/form/messageSendForm），改名避免互相覆盖
 const searchFormRef = ref<FormInstance | null>(null);
+
 const formRef = ref<FormInstance | null>(null);
+
 const messageSendFormRef = ref<FormInstance | null>(null);
 
 function init() {
   getMessage();
 }
+
 function callbackSelectUser(val: MemberRow) {
   const findUser = selectedMember.value.find((item) => item.id === val.id);
   if (!findUser) {
@@ -489,16 +521,19 @@ function callbackSelectUser(val: MemberRow) {
   }
   reSelectMember();
 }
+
 function delUser(index: number) {
   selectedMember.value.splice(index, 1);
   reSelectMember();
 }
+
 function reSelectMember() {
   form.value.memberDTOS = selectedMember.value.map((item) => ({
     nickName: item.nickName,
     id: item.id,
   }));
 }
+
 function getShopList() {
   loading.value = true;
   API_Shop.getShopList().then((res) => {
@@ -509,19 +544,23 @@ function getShopList() {
   });
   loading.value = false;
 }
+
 function addVip() {
   memberSelectSnapshot.value = JSON.parse(JSON.stringify(selectedMember.value));
   checkUserList.value = true;
 }
+
 function cancelMemberSelect() {
   selectedMember.value = JSON.parse(JSON.stringify(memberSelectSnapshot.value));
   reSelectMember();
   checkUserList.value = false;
 }
+
 function confirmMemberSelect() {
   reSelectMember();
   checkUserList.value = false;
 }
+
 function paneChange(v: string | number) {
   if (v == "SETTING") {
     getNoticeMessage();
@@ -530,57 +569,69 @@ function paneChange(v: string | number) {
     getMessage();
   }
 }
+
 function changePage(v: number) {
   searchForm.pageNumber = v;
   getNoticeMessage();
 }
+
 function changePageSize(v: number) {
   searchForm.pageNumber = 1;
   searchForm.pageSize = v;
   getNoticeMessage();
 }
+
 function handleSearch() {
   searchMessageForm.pageNumber = 1;
   getMessage();
 }
+
 function messageChangePageSize(v: number) {
   searchMessageForm.pageSize = v;
   searchMessageForm.pageNumber = 1;
   getMessage();
 }
+
 function messageChangePage(v: number) {
   searchMessageForm.pageNumber = v;
   getMessage();
 }
+
 function memberMessageChangePageSize(v: number) {
   searchMemberMessageForm.pageSize = v;
   searchMemberMessageForm.pageNumber = 1;
   messageDetail();
 }
+
 function memberMessageChangePage(v: number) {
   searchMemberMessageForm.pageNumber = v;
   messageDetail();
 }
+
 function memberMessageChangeSort(e: { prop?: string | null; order?: string | null }) {
   searchMemberMessageForm.sort = e.prop;
   searchMemberMessageForm.order =
     e.order === "ascending" ? "asc" : e.order === "descending" ? "desc" : "";
   messageDetail();
 }
+
 function shopMessageChangePageSize(v: number) {
   searchShopMessageForm.pageSize = v;
   messageDetail();
 }
+
 function shopMessageChangePage(v: number) {
   searchShopMessageForm.pageNumber = v;
   messageDetail();
 }
+
 function shopMessageChangeSort(e: { prop?: string | null; order?: string | null }) {
   searchShopMessageForm.sort = e.prop;
   searchShopMessageForm.order =
     e.order === "ascending" ? "asc" : e.order === "descending" ? "desc" : "";
   messageDetail();
 }
+
 function onShopIdsChange(ids: Array<string | number>) {
   messageSendForm.value.userIds = ids || [];
   messageSendForm.value.userNames = (ids || [])
@@ -590,6 +641,7 @@ function onShopIdsChange(ids: Array<string | number>) {
     })
     .filter((name): name is string => Boolean(name));
 }
+
 function removeMessage(id: string | number) {
   ElMessageBox.confirm("您确认删除此站内信 ?", "确认删除", { type: "warning" }).then(() => {
       API_Setting.deleteMessage(id).then((res) => {
@@ -600,6 +652,7 @@ function removeMessage(id: string | number) {
       });
   }).catch(() => {});
 }
+
 function sendMessage() {
   messageModalVisible.value = true;
   messageModalTitle.value = "发送站内信";
@@ -615,6 +668,7 @@ function sendMessage() {
     userNames: [],
   };
 }
+
 function sendMessageSubmit() {
   const userIds: Array<string | number> = [];
   const userNames: string[] = [];
@@ -645,11 +699,13 @@ function sendMessageSubmit() {
     }
   });
 }
+
 function selectObject() {
   messageSendForm.value.messageRange = "ALL";
   shopShow.value = false;
   memberShow.value = false;
 }
+
 function selectShop(v: string | number | boolean | undefined) {
   if (v == "APPOINT") {
     getShopList();
@@ -666,6 +722,7 @@ function selectShop(v: string | number | boolean | undefined) {
     selectedMember.value = [];
   }
 }
+
 function getMessage() {
   loading.value = true;
   API_Other.getMessagePage(searchMessageForm).then((res) => {
@@ -677,6 +734,7 @@ function getMessage() {
   });
   loading.value = false;
 }
+
 function getNoticeMessage() {
   loading.value = true;
   API_Setting.getNoticeMessageData(searchForm).then((res) => {
@@ -688,6 +746,7 @@ function getNoticeMessage() {
   });
   loading.value = false;
 }
+
 function handleSubmit() {
   formRef.value?.validate((valid: boolean) => {
     if (valid) {
@@ -706,6 +765,7 @@ function handleSubmit() {
     }
   });
 }
+
 function messageDetail() {
   if (messageSendForm.value.messageClient == "member") {
     API_Other.getMemberMessage(searchMemberMessageForm).then((res) => {
@@ -723,6 +783,7 @@ function messageDetail() {
     });
   }
 }
+
 function detail(v: MessageRow) {
   // 详情只用来展示标题/内容，字段是 MessageRow 的子集
   messageSendForm.value = v as unknown as typeof messageSendForm.value;
@@ -735,6 +796,7 @@ function detail(v: MessageRow) {
   messageDetailModalVisible.value = true;
   modalTitle.value = "消息详情";
 }
+
 function edit(v: NoticeRow) {
   API_Setting.getNoticeMessageDetail(v.id as string).then((res) => {
     if (res.success) {
@@ -744,6 +806,7 @@ function edit(v: NoticeRow) {
     }
   });
 }
+
 function disable(v: NoticeRow) {
   API_Setting.updateMessageStatus(v.id as string, "CLOSE").then((res) => {
     if (res.success) {
@@ -752,6 +815,7 @@ function disable(v: NoticeRow) {
     }
   });
 }
+
 function enable(v: NoticeRow) {
   API_Setting.updateMessageStatus(v.id as string, "OPEN").then((res) => {
     if (res.success) {

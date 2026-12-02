@@ -230,7 +230,9 @@ type ForYouOptions = {
 };
 
 const draftOptions = ref<ForYouOptions | null>(null);
+
 const picModelFlag = ref(false);
+
 const selectedData = ref(""); //选中的数据
 const goodsIndex = ref(0); // 商品索引
 const defaultCallbackImageType = ref("");
@@ -242,6 +244,7 @@ const ossManageRef = ref<{ selectImage?: boolean } | null>(null);
 function cloneOptions(options: unknown) {
   return JSON.parse(JSON.stringify(options || {}));
 }
+
 function handleSelectImg(type: string, index?: number | string) {
   defaultCallbackImageType.value = type;
   goodsIndex.value = Number(index ?? 0);
@@ -261,6 +264,7 @@ function handleSelectGoods(val: string, index?: number | string) {
   selectedData.value = val;
   goodsIndex.value = Number(index ?? 0);
 }
+
 function handleSelectLink(val: string, index?: number | string) {
   // 调起选择链接弹窗
   if (!liliDialogRef.value) return;
@@ -300,14 +304,17 @@ function selectedLink(val: { ___type?: string; url?: string; title?: string; nam
     if (row) row.url = formatLinkType(val);
   }
 }
+
 function handleSelectModel() {
   draftOptions.value = cloneOptions(props.data.options);
   showModal.value = true;
 }
+
 function handleCancelModal() {
   draftOptions.value = null;
   showModal.value = false;
 }
+
 function handleConfirmModal() {
   if (draftOptions.value) {
     const saved = cloneOptions(draftOptions.value);

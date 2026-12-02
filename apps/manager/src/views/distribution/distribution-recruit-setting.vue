@@ -77,6 +77,7 @@ interface RecruitSettingForm {
 
 
 const formRef = ref<FormInstance | null>(null);
+
 const form = ref<RecruitSettingForm>({
   recruitOpen: true,
   applyMode: "MANUAL_APPLY",

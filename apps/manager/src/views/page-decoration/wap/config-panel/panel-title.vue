@@ -226,16 +226,20 @@ const DEFAULTS: Record<string, unknown> = {};
 // 这里显式声明为空对象：不臆造设计默认值，仅保证面板可正常加载。
 
 const defaults = ref<Record<string, string>>(DEFAULTS as Record<string, string>);
+
 const activeTab = ref("content");
+
 const tabs = ref([
         { key: "content", title: "内容" },
         { key: "style", title: "样式" },
       ]);
+
 const textStyleOptions = ref([
         { value: "normal", title: "正常" },
         { value: "italic", title: "斜体" },
         { value: "bold", title: "加粗" },
       ]);
+
 const picModelFlag = ref(false);
 
 const item = computed(() => {

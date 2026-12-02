@@ -343,6 +343,7 @@
 <script setup lang="ts">
 import { hasPanelStyle } from "./panel-style";
 import { computed } from "vue";
+
 const SECKILL_DEMO = [
   {
     goodsName: "iPhone 16 Pro 256GB 黑色钛金属",
@@ -497,11 +498,17 @@ const props = defineProps(["res"]);
 
 // 面板保存过样式字段才启用新样式，老数据保持原样
 const styled = computed(() => hasPanelStyle(props.res));
+
 const firstItem = computed(() => (props.res.list && props.res.list[0]) || {});
+
 const isGroupBuy = computed(() => firstItem.value.type === "GROUP_BUY");
+
 const isLive = computed(() => firstItem.value.type === "LIVE");
+
 const isSeckill = computed(() => firstItem.value.type === "SECKILL");
+
 const isBargain = computed(() => firstItem.value.type === "BARGAIN");
+
 const seckillData = computed(() => {
   const raw = (firstItem.value && firstItem.value.data) || [];
   const data = raw.length ? raw : (isBargain.value ? BARGAIN_DEMO : SECKILL_DEMO);
@@ -513,7 +520,9 @@ const seckillCardStyle = computed(() =>
     ? {}
     : { background: "linear-gradient(180deg, #FF2200 0%, #FFFFFF 45%)" }
 );
+
 const layoutStyle = computed(() => (props.res && props.res.layoutStyle) || "1");
+
 const liveTagOf = (status: string | number | undefined) => {
   const s = String(status == null ? "" : status).toUpperCase();
   if (["LIVE", "LIVING", "1", "101"].includes(s)) {
@@ -524,6 +533,7 @@ const liveTagOf = (status: string | number | undefined) => {
   }
   return { text: "预告", cls: "lv-tag-preview" };
 };
+
 const fmtLiveTime = (t: string | number | undefined) => {
   if (!t) return "";
   const s = String(t);
@@ -531,6 +541,7 @@ const fmtLiveTime = (t: string | number | undefined) => {
   if (m) return `${Number(m[1])}/${Number(m[2])} ${m[3]}:${m[4]}`;
   return s;
 };
+
 const liveData = computed(() => {
   const raw = (firstItem.value && firstItem.value.data) || [];
   if (!raw.length) {
@@ -554,6 +565,7 @@ const liveData = computed(() => {
     };
   });
 });
+
 const displayData = computed(() => {
   const raw = (firstItem.value && firstItem.value.data) || [];
   const data = raw.length ? raw : GROUP_BUY_DEMO;
@@ -562,9 +574,11 @@ const displayData = computed(() => {
   }
   return data.slice(0, 4);
 });
+
 const headTitleImage = computed(() =>
   props.res.headTitleType === "image" ? props.res.headTitleImage : ""
 );
+
 const ptHeadStyle = computed(() => {
   const res = props.res || {};
   if (res.headBgType === "image" && res.headBgImage) {
@@ -583,7 +597,9 @@ const ptHeadStyle = computed(() => {
   }
   return {};
 });
+
 const px = (v: unknown) => `${(Number(v) || 0) / 2}px`;
+
 const wrapperStyle = computed(() => {
   const res = props.res || {};
   if (!styled.value) return {};
@@ -599,18 +615,23 @@ const wrapperStyle = computed(() => {
     overflow: Number(res.borderRadius) > 0 ? "hidden" : "visible",
   };
 });
+
 const gapStyle = computed(() =>
   styled.value ? { gap: px(props.res.contentGap) } : {}
 );
+
 const moreStyle = computed(() =>
   styled.value && props.res.moreColor ? { color: props.res.moreColor } : {}
 );
+
 const titleStyle = computed(() =>
   styled.value && props.res.titleColor ? { color: props.res.titleColor } : {}
 );
+
 const nameStyle = computed(() =>
   styled.value && props.res.nameColor ? { color: props.res.nameColor } : {}
 );
+
 const imgRadiusStyle = computed(() =>
   styled.value ? { borderRadius: px(props.res.imgRadius), overflow: "hidden" } : {}
 );

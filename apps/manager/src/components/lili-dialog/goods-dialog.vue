@@ -156,6 +156,7 @@ const props = defineProps({
     default: () => [],
   },
 });
+
 const emit = defineEmits(["selected"]);
 
 /** 商品选择行（列表接口返回的 SKU 行，附带选择器内部标记） */
@@ -189,9 +190,13 @@ type GoodsTableExpose = {
 };
 
 const type = ref("multiple");
+
 const selectedList = ref<GoodsRow[]>([]);
+
 const skuList = ref<CascaderNode[]>([]);
+
 const total = ref(0);
+
 const goodsParams = reactive({
   pageNumber: 1,
   pageSize: 15,
@@ -209,10 +214,15 @@ const goodsParams = reactive({
  * 这样既能用真实类型，又不需要 any。
  */
 const category = ref<CascaderValue>([]);
+
 const goodsData = ref<GoodsRow[]>([]);
+
 const loading = ref(false);
+
 const tableRef = ref<GoodsTableExpose>();
+
 let syncingSelection = false;
+
 let querySequence = 0;
 
 function onCategoryChange(val: CascaderValue | null | undefined) {

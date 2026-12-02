@@ -182,9 +182,11 @@ export const getCategoryParametersGroupPage = (params?: Record<string, unknown>)
 export const getCategoryParamsByGoodsId = (goodsId: Id, categoryId: Id) => {
     return getRequest(`/goods/parameters/${goodsId}/${categoryId}`)
 }
+
 export const getGoodsParamsPage = (params?: Record<string, unknown>) => {
     return getRequest(`/goods/parameters`, params)
 }
+
 export const getGoodsParamsDetail = (id: string | number, params?: Record<string, unknown>) => {
     return getRequest<GoodsParamsDTO>(`/goods/parameters/${id}`, params)
 }

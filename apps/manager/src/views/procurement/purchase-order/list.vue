@@ -55,6 +55,7 @@ import { PROCUREMENT_STATUS, procurementStatusText, procurementStatusTag, format
 defineOptions({ name: "manager-procurement-order-list" });
 
 const route = useRoute();
+
 const router = useRouter();
 
 const { loading, data, total, searchForm, getDataList, handleSearch } = useTable(

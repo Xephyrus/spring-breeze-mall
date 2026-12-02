@@ -43,6 +43,7 @@ const formValidate = ref<GoodsSettingForm>({
 });
 // 校验规则（只做属性合并）
 const ruleValidate = reactive<FormRules>({});
+
 const result = ref<Partial<GoodsSettingForm>>({});
 
 // 模板 ref 与 data 变量 formValidate 同名会互相覆盖，改名 formValidateRef
@@ -59,6 +60,7 @@ function submit(name: string) {
     }
   });
 }
+
 function setupSetting() {
   setSetting(props.type, formValidate.value).then((res) => {
     if (res.success) {
@@ -68,6 +70,7 @@ function setupSetting() {
     }
   });
 }
+
 function init() {
   result.value = JSON.parse(props.res || "{}") as Partial<GoodsSettingForm>;
   const toBooleanText = (value: unknown) => String(value === true || value === "true");

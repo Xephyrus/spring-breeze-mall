@@ -95,16 +95,19 @@ function asLive(row: unknown): LiveRow {
 const router = useRouter();
 
 const total = ref(0);
+
 const searchForm = reactive<LiveSearchForm>({
   pageSize: 20,
   pageNumber: 1,
   status: "NEW",
 });
+
 const tabs = ref([
   { title: "直播中", status: "START" },
   { title: "未开始", status: "NEW" },
   { title: "已结束", status: "END" },
 ]);
+
 const liveData = ref<LiveRow[]>([]);
 
 watch(
@@ -125,12 +128,15 @@ async function star(val: unknown, index: number) {
   await whetherStar({ id: asLive(val).id, recommend: switched });
   getStoreLives();
 }
+
 function changePageSize() {
   getStoreLives();
 }
+
 function changePageNumber() {
   getStoreLives();
 }
+
 async function getStoreLives() {
   const result = (await getLiveList(searchForm)) as PageResult;
   if (result.success && result.result) {
@@ -138,6 +144,7 @@ async function getStoreLives() {
     total.value = result.result.total ?? 0;
   }
 }
+
 function getLiveDetail(val: unknown) {
   const row = asLive(val);
   router.push({

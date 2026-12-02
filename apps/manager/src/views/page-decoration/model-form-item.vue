@@ -324,6 +324,7 @@ const picModelFlag = ref(false); // 图片选择器
 
 // 模板 ref，与 import 同名会互相覆盖，故加 Ref 后缀
 const liliDialogRef = ref<{ open: (mode: string) => void } | null>(null);
+
 const ossManageRef = ref<{ selectImage?: boolean; fileType?: string } | null>(null);
 
 function cloneItem(item: Record<string, unknown>): FormItem {
@@ -348,6 +349,7 @@ function handleModelDelete() {
     },
   });
 }
+
 function handleSelectLink(_item?: unknown, _index?: number) {
   // 调起选择链接弹窗
   liliDialogRef.value?.open("link");
@@ -374,11 +376,13 @@ function callbackSelected(val: { url?: string }) {
   if (!val?.url) return;
   selected.value.img = val.url;
 }
+
 function handleCancelModal() {
   editTarget.value = null;
   selected.value = {};
   showModal.value = false;
 }
+
 function handleConfirmModal() {
   if (editTarget.value) {
     Object.assign(editTarget.value, cloneItem(selected.value));

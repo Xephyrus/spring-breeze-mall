@@ -111,9 +111,11 @@ type FeedbackRow = {
 
 // 模板 el-table / el-form 的模板 ref（对应原 $refs.table / $refs.formValidate）
 const table = ref<TableInstance | null>(null);
+
 const formValidate = ref<FormInstance | null>(null);
 
 const form = ref<FeedbackDetail>({});
+
 const detailVisible = ref(false);
 // 分页 / loading / data / total 统一交给 useTable
 const {

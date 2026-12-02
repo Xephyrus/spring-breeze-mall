@@ -217,21 +217,35 @@ defineOptions({ name: "orderList" });
 const route = useRoute();
 
 const searchFormRef = ref<FormRefLike | null>(null);
+
 const tableRef = ref<TableRefLike | null>(null);
 
 const loading = ref(true);
+
 const loadError = ref(false);
+
 let listRequestSeq = 0;
+
 let countRequestSeq = 0;
+
 const exporting = ref(false);
+
 const promotionOptions = ref(PROMOTION_OPTIONS);
+
 const orderTypeOptions = ref(ORDER_TYPE_OPTIONS);
+
 const paymentOptions = ref(PAYMENT_OPTIONS);
+
 const searchForm = ref(emptySearchForm());
+
 const selectDate = ref<string[] | null>(null);
+
 const data = ref<Array<Record<string, unknown>>>([]);
+
 const total = ref(0);
+
 const orderNumData = ref<Record<string, number>>({});
+
 const currentStatus = ref<string>("ALL");
 
 function applyRouteQuery() {
@@ -286,18 +300,22 @@ function orderGoods(row: { orderItems?: unknown } | null | undefined): OrderGood
   const items = row?.orderItems;
   return Array.isArray(items) ? (items as OrderGoodsItem[]) : [];
 }
+
 function clientTypeText(v: string | undefined) {
   const map: Record<string, string> = { H5: "移动端", PC: "PC端", WECHAT_MP: "小程序端", APP: "移动应用端" };
   return map[String(v ?? "")] || v || "—";
 }
+
 function orderTypeText(v: string | undefined) {
   const found = ORDER_TYPE_OPTIONS.find((item) => item.value === v);
   return found ? found.label : v || "—";
 }
+
 function orderPromotionText(v: string | undefined) {
   const found = PROMOTION_OPTIONS.find((item) => item.value === v);
   return found ? found.label : v || "—";
 }
+
 function orderPromotionTagType(v: string | undefined): "primary" | "success" | "warning" | "info" | "danger" {
   const map: Record<string, "primary" | "success" | "warning" | "info" | "danger"> = {
     NORMAL: "primary",
@@ -308,6 +326,7 @@ function orderPromotionTagType(v: string | undefined): "primary" | "success" | "
   };
   return map[String(v ?? "")] ?? "info";
 }
+
 function deliveryMethodText(v: string | undefined) {
   const map: Record<string, string> = {
     SELF_PICK_UP: "自提",
@@ -317,6 +336,7 @@ function deliveryMethodText(v: string | undefined) {
   };
   return map[String(v ?? "")] || v || "—";
 }
+
 function paymentMethodText(v: string | undefined) {
   const map: Record<string, string> = {
     NOT_ACTUALLY_PAID: "—",
@@ -327,6 +347,7 @@ function paymentMethodText(v: string | undefined) {
   };
   return map[String(v ?? "")] || v || "—";
 }
+
 function orderStatusText(v: string | undefined) {
   const map: Record<string, string> = {
     UNPAID: "未付款",
@@ -341,6 +362,7 @@ function orderStatusText(v: string | undefined) {
   };
   return map[String(v ?? "")] || v || "—";
 }
+
 function orderStatusTagType(v: string | undefined): "primary" | "success" | "warning" | "info" | "danger" {
   const map: Record<string, "primary" | "success" | "warning" | "info" | "danger"> = {
     UNPAID: "danger",
@@ -355,24 +377,29 @@ function orderStatusTagType(v: string | undefined): "primary" | "success" | "war
   };
   return map[String(v ?? "")] ?? "info";
 }
+
 function init() {
   getDataList();
   getOrderNumData();
 }
+
 function changePage(v: number) {
   searchForm.value.pageNumber = v;
   getDataList();
 }
+
 function changePageSize(v: number) {
   searchForm.value.pageNumber = 1;
   searchForm.value.pageSize = v;
   getDataList();
 }
+
 function handleSearch() {
   searchForm.value.pageNumber = 1;
   getDataList();
   getOrderNumData();
 }
+
 function handleReset() {
   const pageSize = searchForm.value.pageSize;
   searchForm.value = emptySearchForm(pageSize);
@@ -380,6 +407,7 @@ function handleReset() {
   currentStatus.value = "ALL";
   init();
 }
+
 function selectDateRange(v: [string, string] | []) {
   if (v && v.length === 2) {
     searchForm.value.startDate = v[0];
@@ -389,6 +417,7 @@ function selectDateRange(v: [string, string] | []) {
     searchForm.value.endDate = "";
   }
 }
+
 function countParams() {
   const params = listParams();
   delete params.orderStatus;
@@ -398,12 +427,14 @@ function countParams() {
   delete params.order;
   return params;
 }
+
 function listParams() {
   const params: Record<string, unknown> = { ...searchForm.value };
   if (props.fixedClientType) params.clientType = props.fixedClientType;
   if (props.fixedPaymentMethod) params.paymentMethod = props.fixedPaymentMethod;
   return params;
 }
+
 function getDataList() {
   const requestId = ++listRequestSeq;
   loading.value = true;
@@ -429,12 +460,14 @@ function getDataList() {
       if (requestId === listRequestSeq) loading.value = false;
     });
 }
+
 function detail(v: { sn?: string | number }) {
   customRouterPush({
     name: "order-detail",
     query: { sn: v.sn },
   });
 }
+
 async function exportOrder() {
   if (!props.allowExport) return;
   if (!searchForm.value.startDate || !searchForm.value.endDate) {
@@ -471,6 +504,7 @@ async function exportOrder() {
       exporting.value = false;
     });
 }
+
 function orderStatusClick(name: string | number | undefined) {
   if (name === "ALL" || name === "" || name === undefined) {
     searchForm.value.orderStatus = "";
@@ -482,6 +516,7 @@ function orderStatusClick(name: string | number | undefined) {
   searchForm.value.pageNumber = 1;
   getDataList();
 }
+
 function getOrderNumData() {
   const requestId = ++countRequestSeq;
   const fetchCount = props.wechatSync ? API_Order.getWechatOrderNum : API_Order.getOrderNum;

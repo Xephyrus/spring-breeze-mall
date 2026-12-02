@@ -35,6 +35,7 @@ const props = defineProps({
 });
 
 const isMini = computed(() => props.componentStyle?.widthRatio === '16.67%');
+
 const isCompact = computed(() => props.componentStyle?.widthRatio === '33.33%');
 </script>
 

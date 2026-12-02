@@ -51,7 +51,9 @@ const defaultConfig = (): WxChannelsConfig => ({
 });
 
 const loading = ref(false);
+
 const submitLoading = ref(false);
+
 const configObject = ref(defaultConfig());
 
 function normalizeConfig(val: unknown): Record<string, unknown> {

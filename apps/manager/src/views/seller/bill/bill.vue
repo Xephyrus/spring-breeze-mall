@@ -119,9 +119,13 @@ type BillRow = {
 
 
 const loading = ref(true);
+
 const selectDate = ref<string[]>([]);
+
 const defaultTime = ref<[Date, Date]>([new Date(2000, 0, 1, 0, 0, 0), new Date(2000, 0, 1, 23, 59, 59)]);
+
 const activeStatus = ref<TabPaneName>("");
+
 const searchForm = reactive({
   pageNumber: 1,
   pageSize: 20,
@@ -133,13 +137,18 @@ const searchForm = reactive({
   startDate: null as string | null,
   endDate: null as string | null,
 });
+
 const selectList = ref<BillRow[]>([]);
+
 const selectCount = ref(0);
+
 const data = ref<BillRow[]>([]);
+
 const total = ref(0);
 
 // 模板 ref（原 script 未使用 $refs，仅保留占位避免模板 ref 与响应式数据同名互相覆盖）
 const searchFormRef = ref<FormInstance | null>(null);
+
 const tableRef = ref<TableInstance | null>(null);
 
 function billStatusText(v: string | undefined) {

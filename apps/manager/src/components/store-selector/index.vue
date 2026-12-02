@@ -35,7 +35,9 @@ const props = defineProps({
   size: { type: [String, Number], default: '1080px' },
   tableHeight: { type: String, default: '' },
 });
+
 const emit = defineEmits(['selected']);
+
 type StoreRow = Store & { selfOperated?: unknown };
 
 /** el-table 实例：本组件只用到这几个方法 */
@@ -43,11 +45,17 @@ type StoreTableInstance = {
   clearSelection: () => void;
   toggleRowSelection: (row: StoreRow, selected?: boolean) => void;
 };
+
 const visible = ref(false), keyword = ref(''), rows = ref<StoreRow[]>([]), total = ref(0), page = ref(1), loading = ref(false), error = ref(false), table = ref<StoreTableInstance>();
+
 const storeSelection = ref<Record<string, StoreRow>>({});
+
 const selectedStores = computed(() => Object.values(storeSelection.value));
+
 let request = 0;
+
 const selfOperated = (row: StoreRow) => [true, 1, 'true', '1'].includes(row.selfOperated as never);
+
 const storeStatus = (value?: string) => {
   const map: Record<string, string> = {
     OPEN: '营业中',
@@ -59,25 +67,31 @@ const storeStatus = (value?: string) => {
   };
   return (value && map[value]) || value || '—';
 };
+
 async function syncStores() {
   await nextTick();
   if (!table.value) return;
   table.value.clearSelection();
   rows.value.forEach((row) => { if (storeSelection.value[String(row.id)]) table.value?.toggleRowSelection(row, true); });
 }
+
 function notifyEmbedded() { if (props.embedded) emit('selected', selectedStores.value.map((row) => ({ ...row }))); }
+
 function chooseSingle(row: StoreRow) { storeSelection.value = { [String(row.id)]: { ...row } }; notifyEmbedded(); }
+
 function selectStore(selected: StoreRow[], row: StoreRow) {
   const key = String(row.id);
   if (selected.some((item) => String(item.id) === key)) storeSelection.value[key] = row;
   else delete storeSelection.value[key];
   notifyEmbedded();
 }
+
 function selectPage(selected: StoreRow[]) {
   const ids = new Set(selected.map((row) => String(row.id)));
   rows.value.forEach((row) => { if (ids.has(String(row.id))) storeSelection.value[String(row.id)] = row; else delete storeSelection.value[String(row.id)]; });
   notifyEmbedded();
 }
+
 function toggleStore(row: StoreRow, column?: { type?: string } | null) {
   if (column?.type === 'selection') return;
   if (!props.multiple) { chooseSingle(row); return; }
@@ -86,6 +100,7 @@ function toggleStore(row: StoreRow, column?: { type?: string } | null) {
   syncStores();
   notifyEmbedded();
 }
+
 async function load() {
   const id = ++request; loading.value = true; error.value = false;
   try {
@@ -98,8 +113,11 @@ async function load() {
   } catch { if (id === request) { error.value = true; rows.value = []; total.value = 0; } }
   finally { if (id === request) loading.value = false; }
 }
+
 function search() { page.value = 1; load(); }
+
 function reset() { keyword.value = ''; search(); }
+
 async function open(selected: StoreRow[] = props.selectedWay as StoreRow[]) {
   request++; keyword.value = ''; rows.value = []; total.value = 0; page.value = 1; error.value = false;
   setSelection(selected);
@@ -107,6 +125,7 @@ async function open(selected: StoreRow[] = props.selectedWay as StoreRow[]) {
   await nextTick(); table.value?.clearSelection();
   await load();
 }
+
 function setSelection(selected: unknown) {
   const list = (Array.isArray(selected) ? selected : []) as StoreRow[];
   const valid = list.filter((row) => row && row.id != null);
@@ -114,6 +133,7 @@ function setSelection(selected: unknown) {
     (props.multiple ? valid : valid.slice(0, 1)).map((row) => [String(row.id), { ...row }])
   );
 }
+
 function confirm() { emit('selected', selectedStores.value.map((row) => ({ ...row }))); visible.value = false; }
 watch(() => props.selectedWay, (selected) => { if (props.embedded) { setSelection(selected); syncStores(); } }, { deep: true });
 watch(() => props.queryParams, () => { if (visible.value) search(); }, { deep: true });

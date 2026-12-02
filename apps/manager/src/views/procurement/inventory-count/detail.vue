@@ -46,10 +46,15 @@ type CountItem = {
 
 
 const loading = ref(false);
+
 const exporting = ref(false);
+
 const data = ref<CountItem[]>([]);
+
 const total = ref(0);
+
 const sn = ref("");
+
 const searchForm = reactive({ pageNumber: 1, pageSize: 20 });
 
 onMounted(() => {
@@ -72,6 +77,7 @@ function getDataList() {
       loading.value = false;
     });
 }
+
 function handleExport() {
   const id = String(route.query.id || "");
   if (!id) return;

@@ -170,7 +170,9 @@ import type { FormInstance, TabPaneName } from "element-plus";
 import { useAppStore } from "@/stores/app";
 
 const route = useRoute();
+
 const router = useRouter();
+
 const appStore = useAppStore();
 
 type CredentialRow = {
@@ -223,11 +225,17 @@ const ISSUE_STATUS_LABEL: Record<string, string> = {
 defineOptions({ name: "GiftCardCashBatchCredentials" });
 
 const activityId = ref("");
+
 const createBatchId = ref("");
+
 const issueBatchId = ref("");
+
 const giftCardName = ref("");
+
 const batchRemark = ref("");
+
 const lifecycleTab = ref("all");
+
 const statusTabList = ref([
   { key: "all", label: "全部", status: "" },
   { key: "unredeemed", label: "未兑换", status: "UNISSUED" },
@@ -237,12 +245,19 @@ const statusTabList = ref([
   { key: "expired", label: "已过期", status: "EXPIRED" },
   { key: "redeemed", label: "已提货", status: "REDEEMED" },
 ]);
+
 const redeemDateRange = ref<string[]>([]);
+
 const activateDateRange = ref<string[]>([]);
+
 const loading = ref(false);
+
 const exporting = ref(false);
+
 const total = ref(0);
+
 const data = ref<CredentialRow[]>([]);
+
 const searchForm = reactive({
   pageNumber: 1,
   pageSize: 20,
@@ -254,20 +269,25 @@ const searchForm = reactive({
   activateMemberField: "nickName",
   activateMemberKeyword: "",
 });
+
 const searchFormRef = ref<FormInstance | null>(null);
 
 const isIssueBatchMode = computed(() => {
   return !!issueBatchId.value;
 });
+
 const hasBatchId = computed(() => {
   return !!(createBatchId.value || issueBatchId.value);
 });
+
 const batchTypeLabel = computed(() => {
   return isIssueBatchMode.value ? "发卡批次" : "制卡批次";
 });
+
 const batchSourceLabel = computed(() => {
   return isIssueBatchMode.value ? "发卡记录" : "制卡记录";
 });
+
 const batchIdDisplay = computed(() => {
   return isIssueBatchMode.value ? issueBatchId.value : createBatchId.value;
 });
@@ -302,20 +322,25 @@ watch(
 function hasValue(value: unknown) {
   return value !== null && value !== undefined && value !== "";
 }
+
 function formatStatus(status: string | undefined) {
   return STATUS_LABEL[status ?? ""] || status || "—";
 }
+
 function formatIssueStatus(status: string | undefined) {
   return ISSUE_STATUS_LABEL[status ?? ""] || status || "—";
 }
+
 function formatIssueBatchId(row: CredentialRow) {
   const id = row.issueBatchId ?? issueBatchId.value;
   return id != null && id !== "" ? String(id) : "—";
 }
+
 function formatActivationTime(row: CredentialRow) {
   const t = row.activationTime || row.activateTime || row.bindTime;
   return t != null && t !== "" ? String(t) : "—";
 }
+
 function onRouteQueryChange() {
   initFromRoute();
   if (activityId.value && hasBatchId.value) {
@@ -323,6 +348,7 @@ function onRouteQueryChange() {
     loadList();
   }
 }
+
 function initFromRoute() {
   const q = route.query || {};
   activityId.value = (q.activityId && String(q.activityId)) || "";
@@ -331,6 +357,7 @@ function initFromRoute() {
   giftCardName.value = (q.giftCardName && String(q.giftCardName)) || "";
   batchRemark.value = (q.batchRemark && String(q.batchRemark)) || "";
 }
+
 function closePage() {
   appStore.removeTag("gift-card-cash-batch-credentials");
   localStorage.pageOpenedList = JSON.stringify(appStore.pageOpenedList);
@@ -360,6 +387,7 @@ async function handleExport() {
     exporting.value = false;
   }
 }
+
 function formatMemberText(name: string | undefined | null, mobile: string | undefined | null) {
   const n = name != null && name !== "" ? String(name) : "";
   const m = mobile != null && mobile !== "" ? String(mobile) : "";
@@ -368,6 +396,7 @@ function formatMemberText(name: string | undefined | null, mobile: string | unde
   }
   return n || m || "—";
 }
+
 function formatIssueMember(row: CredentialRow) {
   return formatMemberText(
     row.issueMemberNickName ||
@@ -378,6 +407,7 @@ function formatIssueMember(row: CredentialRow) {
     row.issueMemberMobile || row.exchangeMemberMobile || row.memberMobile
   );
 }
+
 function formatActivationMember(row: CredentialRow) {
   return formatMemberText(
     row.activationMemberNickName ||
@@ -387,6 +417,7 @@ function formatActivationMember(row: CredentialRow) {
     row.activationMemberMobile || row.activateMemberMobile
   );
 }
+
 function onLifecycleTab(key: TabPaneName) {
   if (lifecycleTab.value === key) {
     return;
@@ -395,19 +426,23 @@ function onLifecycleTab(key: TabPaneName) {
   searchForm.pageNumber = 1;
   loadList();
 }
+
 function handleSearch() {
   searchForm.pageNumber = 1;
   loadList();
 }
+
 function changePage(v: number) {
   searchForm.pageNumber = v;
   loadList();
 }
+
 function changePageSize(v: number) {
   searchForm.pageNumber = 1;
   searchForm.pageSize = v;
   loadList();
 }
+
 function formatDayStart(d: string | Date | null | undefined) {
   if (!d) {
     return "";
@@ -421,6 +456,7 @@ function formatDayStart(d: string | Date | null | undefined) {
   const day = String(x.getDate()).padStart(2, "0");
   return `${y}-${m}-${day} 00:00:00`;
 }
+
 function formatDayEnd(d: string | Date | null | undefined) {
   if (!d) {
     return "";
@@ -434,6 +470,7 @@ function formatDayEnd(d: string | Date | null | undefined) {
   const day = String(x.getDate()).padStart(2, "0");
   return `${y}-${m}-${day} 23:59:59`;
 }
+
 function appendMemberSearch(
   params: Record<string, unknown>,
   kind: string,
@@ -456,6 +493,7 @@ function appendMemberSearch(
     params.activationMemberNickName = kw;
   }
 }
+
 function appendDateRange(
   params: Record<string, unknown>,
   kind: string,
@@ -482,6 +520,7 @@ function appendDateRange(
     }
   }
 }
+
 function loadList() {
   if (!activityId.value || !hasBatchId.value) {
     return;

@@ -301,10 +301,12 @@ type ImagePickerHandler = (callback: (url?: string) => void) => void;
 
 /** 全局链接选择器：回调里拿到 url / title / 原始数据 */
 type LinkPickerPayload = { url?: string; title?: string; _raw?: unknown };
+
 type LinkPickerHandler = (callback: (picked: LinkPickerPayload) => void) => void;
 
 // 注入来自 pc/index.vue 的全局选择器
 const openImagePicker = inject<ImagePickerHandler | null>('openImagePicker', null);
+
 const openLinkPicker = inject<LinkPickerHandler | null>('openLinkPicker', null);
 
 // 1. 选择大图

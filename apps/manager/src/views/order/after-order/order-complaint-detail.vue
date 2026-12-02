@@ -676,6 +676,7 @@ import {
 defineOptions({ name: "orderComplaintDetail" });
 
 const route = useRoute();
+
 const router = useRouter();
 
 /** 协商对话条目 */
@@ -753,10 +754,15 @@ const emptyComplaint = (): ComplaintInfo => ({
 });
 
 const loading = ref(false);
+
 const id = ref("");
+
 const complaintInfo = ref(emptyComplaint());
+
 const images = ref<string[]>([]);
+
 const appealImages = ref<string[]>([]);
+
 const submitLoading = ref(false);
 
 // 对话回复参数
@@ -767,6 +773,7 @@ const params = reactive({
 
 // 仲裁弹窗与参数
 const arbitrationDialogVisible = ref(false);
+
 const arbitrationParams = reactive({
   arbitrationResult: "",
 });

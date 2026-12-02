@@ -537,9 +537,11 @@ type FeaturedTableExpose = {
 };
 
 const formRef = ref<FormInstance>();
+
 const featuredPickerTable = ref<FeaturedTableExpose>();
 
 const activeTab = ref<string | number>("base");
+
 const saving = reactive({
   base: false,
   customer: false,
@@ -548,32 +550,49 @@ const saving = reactive({
   poster: false,
   inviteCard: false,
 });
+
 const form = ref<BaseSettingForm>({ ...DEFAULT_FORM });
+
 const formRule = reactive({
   isOpen: [regular.REQUIRED],
   distributorName: [regular.REQUIRED, regular.VARCHAR20],
 });
+
 const customerForm = ref<CustomerSettingForm>({
   bindMode: "SHORT_TERM",
   permanentBindMode: "PAID_WITHIN_DAYS",
   permanentPaidDays: 1,
   shortTermBindDays: 7,
 });
+
 const settlementForm = ref<SettlementSettingForm>({
   selfPurchaseCommissionMode: "SELF",
 });
+
 const posterForm = ref<PosterSettingForm>({ ...DEFAULT_POSTER_FORM });
+
 const inviteCardForm = ref<PosterSettingForm>({ ...DEFAULT_INVITE_CARD_FORM });
+
 const featuredForm = ref<FeaturedSettingForm>({ ...DEFAULT_FEATURED_FORM });
+
 const defaultSortOptions = ref(DEFAULT_SORT_OPTIONS);
+
 const featuredCustomGoods = ref<FeaturedGoodsItem[]>([]);
+
 const featuredPickerVisible = ref(false);
+
 const featuredPickerLoading = ref(false);
+
 const featuredPickerList = ref<FeaturedGoodsItem[]>([]);
+
 const featuredPickerTotal = ref(0);
+
 const featuredPickerDraft = ref<FeaturedGoodsItem[]>([]);
+
 const featuredPickerSelection = ref<FeaturedGoodsItem[]>([]);
+
 const syncingFeaturedPickerSelection = ref(false);
+
 const featuredPickerSearch = reactive({
   goodsName: "",
   authStatus: "PASS",
@@ -584,9 +603,11 @@ const featuredPickerSearch = reactive({
 const featuredGoodsLimit = computed(() => {
   return featuredForm.value.displayCount === 10 ? 10 : 5;
 });
+
 const featuredGoodsOverLimit = computed(() => {
   return featuredForm.value.sourceMode === "CUSTOM" && featuredCustomGoods.value.length > featuredGoodsLimit.value;
 });
+
 const featuredDisplayCountDesc = computed(() => {
   if (featuredForm.value.sourceMode === "CUSTOM") {
     return `最多选择 ${featuredGoodsLimit.value} 个，分销员端按顺序展示。`;
@@ -615,6 +636,7 @@ function init() {
   loadCustomerSetting();
   loadSettlementSetting();
 }
+
 function loadBaseSetting() {
   getSetting("DISTRIBUTION_SETTING").then((res) => {
     if (!res.success || !res.result) {
@@ -629,6 +651,7 @@ function loadBaseSetting() {
     };
   });
 }
+
 function loadPosterSetting() {
   getDistributionPromotionPosterSetting().then((res) => {
     if (!res.success || !res.result) {
@@ -644,6 +667,7 @@ function loadPosterSetting() {
     };
   });
 }
+
 function submitPoster() {
   const slogan = (posterForm.value.slogan || "").trim();
   if (!slogan) {
@@ -667,6 +691,7 @@ function submitPoster() {
       saving.poster = false;
     });
 }
+
 function loadInviteCardSetting() {
   getDistributionInviteCardSetting().then((res) => {
     if (!res.success || !res.result) {
@@ -682,6 +707,7 @@ function loadInviteCardSetting() {
     };
   });
 }
+
 function submitInviteCard() {
   const slogan = (inviteCardForm.value.slogan || "").trim();
   if (!slogan) {
@@ -705,6 +731,7 @@ function submitInviteCard() {
       saving.inviteCard = false;
     });
 }
+
 function loadFeaturedSetting() {
   getDistributionFeaturedGoodsSetting().then((res) => {
     if (!res.success || !res.result) {
@@ -724,6 +751,7 @@ function loadFeaturedSetting() {
     featuredCustomGoods.value = Array.isArray(result.customGoods) ? [...result.customGoods] : [];
   });
 }
+
 function loadCustomerSetting() {
   getDistributionCustomerSetting().then((res) => {
     if (res.success && res.result) {
@@ -732,6 +760,7 @@ function loadCustomerSetting() {
     }
   });
 }
+
 function normalizePermanentPaidDays() {
   const days = Number(customerForm.value.permanentPaidDays);
   if (!Number.isFinite(days) || days < 1) {
@@ -740,11 +769,13 @@ function normalizePermanentPaidDays() {
     customerForm.value.permanentPaidDays = Math.floor(days);
   }
 }
+
 function onPermanentPaidDaysChange(value?: number | null) {
   if (value == null || value < 1) {
     customerForm.value.permanentPaidDays = 1;
   }
 }
+
 function loadSettlementSetting() {
   getDistributionSettlementSetting().then((res) => {
     if (res.success && res.result) {
@@ -752,10 +783,12 @@ function loadSettlementSetting() {
     }
   });
 }
+
 function openFeaturedGoodsPicker() {
   featuredPickerDraft.value = featuredCustomGoods.value.map((item) => ({ ...item }));
   featuredPickerVisible.value = true;
 }
+
 function loadFeaturedPickerGoods() {
   featuredPickerLoading.value = true;
   syncingFeaturedPickerSelection.value = true;
@@ -776,6 +809,7 @@ function loadFeaturedPickerGoods() {
       });
     });
 }
+
 function syncFeaturedPickerSelection() {
   const table = featuredPickerTable.value;
   if (!table) {
@@ -791,14 +825,17 @@ function syncFeaturedPickerSelection() {
     }
   });
 }
+
 function searchFeaturedPickerGoods() {
   featuredPickerSearch.pageNumber = 1;
   loadFeaturedPickerGoods();
 }
+
 function onFeaturedPickerPageSizeChange() {
   featuredPickerSearch.pageNumber = 1;
   loadFeaturedPickerGoods();
 }
+
 function onFeaturedPickerSelectionChange(selection: FeaturedGoodsItem[] | null) {
   if (syncingFeaturedPickerSelection.value) {
     return;
@@ -823,6 +860,7 @@ function onFeaturedPickerSelectionChange(selection: FeaturedGoodsItem[] | null) 
   featuredPickerDraft.value = [...remaining, ...added];
   featuredPickerSelection.value = selection ?? [];
 }
+
 function toFeaturedGoodsItem(item: FeaturedGoodsItem): FeaturedGoodsItem {
   return {
     id: item.id,
@@ -836,10 +874,12 @@ function toFeaturedGoodsItem(item: FeaturedGoodsItem): FeaturedGoodsItem {
     storeName: item.storeName,
   };
 }
+
 function featuredGoodsLimitMessage() {
   const limit = featuredGoodsLimit.value;
   return `主推商品数量为${limit}时，最多选择${limit}个自定义商品`;
 }
+
 function confirmFeaturedPicker() {
   const next = featuredPickerDraft.value.filter((item) => item.skuId);
   if (!next.length) {
@@ -855,9 +895,11 @@ function confirmFeaturedPicker() {
   featuredPickerVisible.value = false;
   featuredPickerSelection.value = [];
 }
+
 function removeFeaturedGoods(index: number) {
   featuredCustomGoods.value.splice(index, 1);
 }
+
 function buildFeaturedPayload() {
   return {
     defaultSort: featuredForm.value.defaultSort,
@@ -873,6 +915,7 @@ function buildFeaturedPayload() {
         : undefined,
   };
 }
+
 function submitFeatured() {
   if (featuredForm.value.sourceMode === "CUSTOM" && !featuredCustomGoods.value.length) {
     ElMessage.warning("请至少选择一个自定义主推商品");
@@ -894,6 +937,7 @@ function submitFeatured() {
       saving.featured = false;
     });
 }
+
 function buildBasePayload() {
   return {
     isOpen: form.value.isOpen,
@@ -903,6 +947,7 @@ function buildBasePayload() {
     parentAttributionMode: form.value.parentAttributionMode,
   };
 }
+
 function submitBase() {
   formRef.value?.validate((valid: boolean) => {
     if (!valid) return;
@@ -919,6 +964,7 @@ function submitBase() {
       });
   });
 }
+
 function submitCustomer() {
   normalizePermanentPaidDays();
   if (
@@ -941,6 +987,7 @@ function submitCustomer() {
       saving.customer = false;
     });
 }
+
 function submitSettlement() {
   saving.settlement = true;
   putDistributionSettlementSetting(settlementForm.value)

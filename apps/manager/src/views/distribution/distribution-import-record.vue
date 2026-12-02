@@ -70,13 +70,16 @@ function statusLabel(status: string | undefined) {
   if (!status) return "-";
   return map[status] || status || "-";
 }
+
 function changePage() {
   getDataList();
 }
+
 function changePageSize() {
   searchForm.pageNumber = 1;
   getDataList();
 }
+
 function downloadFailList(row: unknown) {
   const r = asRow(row);
   if (!r || !r.failCount) return;

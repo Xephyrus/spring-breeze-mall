@@ -56,14 +56,18 @@ import { ElMessage } from "element-plus";
 import type { FormInstance, FormRules } from "element-plus";
 
 type HotWordItem = { keywords: string; score: number | undefined };
+
 type HotWordsForm = {
   saveNum: number | undefined;
   hotWordsSettingItems: HotWordItem[];
 };
+
 type ApiResult = { success?: boolean; result?: HotWordsForm };
 
 const formRef = ref<FormInstance | null>(null);
+
 const ruleValidate = ref<FormRules>({});
+
 const formValidate = ref<HotWordsForm>({
   saveNum: 1,
   hotWordsSettingItems: [
@@ -86,6 +90,7 @@ function addSetItem() {
     });
   }
 }
+
 function submit(_name?: string) {
   formRef.value?.validate((valid: boolean) => {
     if (valid) {
@@ -95,6 +100,7 @@ function submit(_name?: string) {
     }
   });
 }
+
 function setupSetting() {
   setSetting("HOT_WORDS", formValidate.value).then((res) => {
     if (res.success) {
@@ -105,6 +111,7 @@ function setupSetting() {
     init();
   });
 }
+
 async function init() {
   const res = (await getSetting("HOT_WORDS")) as ApiResult;
   if (res.success && res.result) {

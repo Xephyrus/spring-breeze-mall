@@ -282,12 +282,16 @@ const emit = defineEmits<{ "update:options": [patch: Partial<PanelOptions>] }>()
 const local = reactive<PanelOptions>({ ...(props.options ?? {}) });
 
 const defaultThumb = 'https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_1.png';
+
 const showGoodsModal = ref(false);
+
 const tempSelectedGoods = ref<PickedGoods[]>([]);
 
 // 注入来自 pc/index.vue 的全局选择器
 const openImagePicker = inject<OpenImagePicker | null>('openImagePicker', null);
+
 const openLinkPicker = inject<OpenLinkPicker | null>('openLinkPicker', null);
+
 const openGoodsPicker = inject<OpenGoodsPicker | null>('openGoodsPicker', null);
 
 // 初始化缺省 options

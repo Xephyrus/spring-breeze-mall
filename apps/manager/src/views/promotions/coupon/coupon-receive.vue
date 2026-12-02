@@ -176,10 +176,13 @@ function asRow(row: unknown): CouponReceiveRow {
 const emit = defineEmits(["selected"]);
 
 const route = useRoute();
+
 const router = useRouter();
+
 const appStore = useAppStore();
 
 const selectList = ref<CouponReceiveRow[]>([]);
+
 const selectCount = ref(0);
 // 分页 / loading / data / total / 查询 统一交给 useTable；
 // 日期区间 → startTime/endTime 的转换放在 beforeRequest 里
@@ -212,7 +215,9 @@ const {
     return params;
   },
 });
+
 const refreshTable = ref(true);
+
 const selectDate = ref<Date[]>([]);
 
 // 历史遗留：原代码读取未定义属性 this.couponId，恒为 falsy，原样保留
@@ -221,6 +226,7 @@ const couponId: undefined = undefined;
 const getType: undefined = undefined;
 
 const searchFormRef = ref<FormInstance | null>(null);
+
 const tableRef = ref<TableInstance | null>(null);
 
 watch(

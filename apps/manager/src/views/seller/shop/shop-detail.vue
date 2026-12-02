@@ -478,8 +478,11 @@ defineOptions({ name: "member" });
 const route = useRoute();
 
 const id = ref("");
+
 const activeTab = ref("basic");
+
 const categories = ref<CategoryNode[]>([]);
+
 const loading = ref(true);
 /** 店铺资料（入驻审核 / 店铺详情页展示的字段） */
 interface StoreProfile {
@@ -520,13 +523,21 @@ interface StoreProfile {
 }
 
 const storeInfo = ref<StoreProfile>({});
+
 const storeEnabled = ref(false);
+
 const storeStatusChanging = ref(false);
+
 const checkAllGroup = ref<Array<string | number>>([]);
+
 const orderSelectDate = ref<string[] | null>(null);
+
 const afterSaleSelectDate = ref<string[] | null>(null);
+
 const orderData = ref<ShopListRow[]>([]);
+
 const orderTotal = ref(0);
+
 const orderSearchForm = reactive({
   pageNumber: 1,
   pageSize: 20,
@@ -543,8 +554,11 @@ const orderSearchForm = reactive({
   startDate: "",
   endDate: "",
 });
+
 const afterSaleData = ref<ShopListRow[]>([]);
+
 const afterSaleTotal = ref(0);
+
 const afterSaleSearchForm = reactive({
   pageNumber: 1,
   pageSize: 20,
@@ -558,9 +572,13 @@ const afterSaleSearchForm = reactive({
   startDate: "",
   endDate: "",
 });
+
 const clerkData = ref<ShopListRow[]>([]);
+
 const clerkTotal = ref(0);
+
 const clerkLoading = ref(false);
+
 const clerkSearchForm = reactive({
   pageNumber: 1,
   pageSize: 20,
@@ -570,7 +588,9 @@ const clerkSearchForm = reactive({
 
 // 模板 ref（原 Options API 中未在 script 使用，保留）
 const clerkSearchFormRef = ref<FormRefLike | null>(null);
+
 const searchFormRef = ref<FormRefLike | null>(null);
+
 const afterSaleSearchFormRef = ref<FormRefLike | null>(null);
 
 const displayCategories = computed(() => {
@@ -582,11 +602,13 @@ const displayCategories = computed(() => {
     (item) => item?.id != null && selected.has(String(item.id))
   );
 });
+
 const storeAddress = computed(() => {
   const path = isValid(storeInfo.value.storeAddressPath) ? storeInfo.value.storeAddressPath : "";
   const detail = isValid(storeInfo.value.storeAddressDetail) ? storeInfo.value.storeAddressDetail : "";
   return path || detail ? `${path} ${detail}`.trim() : "暂未完善";
 });
+
 const returnAddress = computed(() => {
   const s = storeInfo.value;
   const consignee = [s.salesConsigneeName, s.salesConsigneeMobile].filter(isValid).join(" ");
@@ -594,6 +616,7 @@ const returnAddress = computed(() => {
   const text = `${consignee} ${addr}`.trim();
   return text || "暂未完善";
 });
+
 const companyAddress = computed(() => {
   const s = storeInfo.value;
   if (!isValid(s.companyAddressPath) && !isValid(s.companyAddress)) {
@@ -603,6 +626,7 @@ const companyAddress = computed(() => {
     isValid(s.companyAddress) ? s.companyAddress : ""
   }`.trim();
 });
+
 const settlementCycles = computed(() => {
   if (!storeInfo.value.settlementCycle) {
     return [];
@@ -613,6 +637,7 @@ const settlementCycles = computed(() => {
 function blankFilter(v: unknown) {
   return isValid(v) ? v : "-";
 }
+
 function orderTypeText(v: string | undefined) {
   const map: Record<string, string> = {
     NORMAL: "普通订单",
@@ -622,6 +647,7 @@ function orderTypeText(v: string | undefined) {
   };
   return map[String(v ?? "")] || v || "";
 }
+
 function clientTypeText(v: string | undefined) {
   const map: Record<string, string> = {
     H5: "移动端",
@@ -631,6 +657,7 @@ function clientTypeText(v: string | undefined) {
   };
   return map[String(v ?? "")] || v || "";
 }
+
 function orderStatusText(v: string | undefined) {
   const map: Record<string, string> = {
     UNPAID: "未付款",
@@ -643,6 +670,7 @@ function orderStatusText(v: string | undefined) {
   };
   return map[String(v ?? "")] || v || "";
 }
+
 function payStatusText(v: string | undefined) {
   const map: Record<string, string> = {
     UNPAID: "未付款",
@@ -650,6 +678,7 @@ function payStatusText(v: string | undefined) {
   };
   return map[String(v ?? "")] || v || "";
 }
+
 function groupAfterSaleStatusText(v: string | undefined) {
   const map: Record<string, string> = {
     NEW: "未申请",
@@ -659,6 +688,7 @@ function groupAfterSaleStatusText(v: string | undefined) {
   };
   return map[String(v ?? "")] || v || "";
 }
+
 function groupComplainStatusText(v: string | undefined) {
   const map: Record<string, string> = {
     NEW: "未申请",
@@ -670,6 +700,7 @@ function groupComplainStatusText(v: string | undefined) {
   };
   return map[String(v ?? "")] || v || "";
 }
+
 function serviceTypeText(type: string | undefined) {
   const map: Record<string, string> = {
     RETURN_MONEY: "退款",
@@ -678,6 +709,7 @@ function serviceTypeText(type: string | undefined) {
   };
   return map[String(type ?? "")] || type || "";
 }
+
 function serviceStatusText(status: string | undefined) {
   const map: Record<string, string> = {
     APPLY: "申请中",
@@ -694,10 +726,12 @@ function serviceStatusText(status: string | undefined) {
   };
   return map[String(status ?? "")] || status || "";
 }
+
 function init() {
   getStoreInfo();
   getCategories();
 }
+
 function storeInfoChange(v: string | number | undefined) {
   if (v == "order") {
     getOrderData();
@@ -709,6 +743,7 @@ function storeInfoChange(v: string | number | undefined) {
     getClerkData();
   }
 }
+
 function getStoreInfo() {
   API_Store.getShopDetailData(id.value).then((res) => {
     storeInfo.value = (res.result ?? {}) as StoreProfile;
@@ -723,6 +758,7 @@ function getStoreInfo() {
       .filter(Boolean);
   });
 }
+
 function shopStatusChange(v: string | number | boolean) {
   storeStatusChanging.value = true;
   const request = v ? API_Store.enableBrand(id.value) : API_Store.disableShop(id.value);
@@ -742,6 +778,7 @@ function shopStatusChange(v: string | number | boolean) {
       storeStatusChanging.value = false;
     });
 }
+
 function getOrderData() {
   loading.value = true;
   orderSearchForm.storeId = id.value;
@@ -754,6 +791,7 @@ function getOrderData() {
   });
   loading.value = false;
 }
+
 function getAfterSaleData() {
   loading.value = true;
   afterSaleSearchForm.storeId = id.value;
@@ -766,6 +804,7 @@ function getAfterSaleData() {
   });
   loading.value = false;
 }
+
 function getCategories() {
   getCategoryTree().then((res) => {
     if (res.success) {
@@ -773,15 +812,18 @@ function getCategories() {
     }
   });
 }
+
 function afterSaleChangePage(v: number) {
   afterSaleSearchForm.pageNumber = v;
   getAfterSaleData();
 }
+
 function afterSaleChangePageSize(v: number) {
   afterSaleSearchForm.pageSize = v;
   afterSaleSearchForm.pageNumber = 1;
   getAfterSaleData();
 }
+
 function getClerkData() {
   clerkLoading.value = true;
   API_Store.getShopClerkPage(id.value, clerkSearchForm)
@@ -795,24 +837,29 @@ function getClerkData() {
       clerkLoading.value = false;
     });
 }
+
 function clerkChangePage(v: number) {
   clerkSearchForm.pageNumber = v;
   getClerkData();
 }
+
 function clerkChangePageSize(v: number) {
   clerkSearchForm.pageSize = v;
   clerkSearchForm.pageNumber = 1;
   getClerkData();
 }
+
 function orderChangePage(v: number) {
   orderSearchForm.pageNumber = v;
   getOrderData();
 }
+
 function orderChangePageSize(v: number) {
   orderSearchForm.pageSize = v;
   orderSearchForm.pageNumber = 1;
   getOrderData();
 }
+
 function selectDateRange(v: [string, string] | []) {
   if (v && v.length === 2) {
     orderSearchForm.startDate = v[0];
@@ -822,6 +869,7 @@ function selectDateRange(v: [string, string] | []) {
     orderSearchForm.endDate = "";
   }
 }
+
 function selectAfterSaleDateRange(v: [string, string] | []) {
   if (v && v.length === 2) {
     afterSaleSearchForm.startDate = v[0];

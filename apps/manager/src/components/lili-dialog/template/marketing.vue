@@ -87,15 +87,22 @@ type PromotionRow = Record<string, unknown> & {
 };
 
 const totals = ref("");
+
 const loading = ref(true);
+
 const promotionList = ref<Record<string, PromotionRow[] | PromotionRow | undefined>>({});
+
 const selectedIndex = ref(0);
+
 const promotions = ref("");
+
 const index = ref(999);
+
 const params = ref({
   pageNumber: 1,
   pageSize: 20,
 });
+
 const showPromotionList = ref<PromotionRow[]>([]);
 
 const promotionKeys = computed(() => {
@@ -122,11 +129,13 @@ function seckillStatusText(v?: string) {
   if (v === "PASS") return "通过";
   return "拒绝";
 }
+
 function sortGoods(type: string) {
   loading.value = false;
   const bucket = promotionList.value[type];
   showPromotionList.value = Array.isArray(bucket) ? bucket : [];
 }
+
 function typeOption(type: string) {
   const run = (kind: string) => (_id?: unknown) => {
     showPromotionList.value = [];
@@ -153,6 +162,7 @@ function typeOption(type: string) {
       return { title: "", methodsed: (_id?: unknown) => {} };
   }
 }
+
 function selectedPromotion(payload: { row: PromotionRow; index: number }) {
   const row = payload.row;
   row.___type = "marketing";
@@ -160,6 +170,7 @@ function selectedPromotion(payload: { row: PromotionRow; index: number }) {
   emit("selected", [row]);
   index.value = payload.index;
 }
+
 async function init() {
   const res = await getAllPromotion();
   if (res.success) {
@@ -169,6 +180,7 @@ async function init() {
     loading.value = false;
   }
 }
+
 function getPromotion(res: { result?: Record<string, PromotionRow[] | PromotionRow> }) {
   if (res.result) {
     promotionList.value = res.result;
@@ -180,6 +192,7 @@ function getPromotion(res: { result?: Record<string, PromotionRow[] | PromotionR
     }
   }
 }
+
 function clickPromotion(val: string, i: number) {
   promotions.value = val;
   selectedIndex.value = i;

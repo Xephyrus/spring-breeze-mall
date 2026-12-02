@@ -102,6 +102,7 @@ type ApiListResult<T> = {
 };
 
 const dateRange = ref<string[]>([]);
+
 const defaultTime = ref<[Date, Date]>([
   new Date(2000, 0, 1, 0, 0, 0),
   new Date(2000, 0, 1, 23, 59, 59),
@@ -115,6 +116,7 @@ const { loading, data, total, searchForm: params, getDataList: loadData, handleS
     beforeRequest: buildParams,
   }
 );
+
 const shops = ref<ShopOption[]>([]);
 
 onMounted(() => {

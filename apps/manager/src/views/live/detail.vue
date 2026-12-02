@@ -54,12 +54,15 @@ import LiveGoods from "./components/live-goods.vue";
 defineOptions({ name: "live-detail" });
 
 const route = useRoute();
+
 const router = useRouter();
 
 
 
 const loading = ref(false);
+
 const liveId = ref("");
+
 const detail = ref<LiveDetail>({});
 
 const liveStatus = computed(() => {
@@ -80,10 +83,12 @@ function formatTime(time: string | number | undefined | null) {
   if (!time) return "-";
   return unixToDate(time);
 }
+
 function liveStatusText(status: string | undefined) {
   const map: Record<string, string> = { NEW: "未开始", LIVING: "直播中", ENDED: "已结束" };
   return map[status ?? ""] || "未知";
 }
+
 function liveStatusTagType(status: string | undefined): "primary" | "success" | "warning" | "info" | "danger" {
   const map: Record<string, "primary" | "success" | "warning" | "info" | "danger"> = {
     NEW: "info",
@@ -92,6 +97,7 @@ function liveStatusTagType(status: string | undefined): "primary" | "success" | 
   };
   return map[status ?? ""] || "info";
 }
+
 function loadDetail() {
   loading.value = true;
   getLiveInfo(liveId.value)
@@ -106,6 +112,7 @@ function loadDetail() {
       handleBack();
     });
 }
+
 function handleBack() {
   router.push({ path: "/live-list" });
 }

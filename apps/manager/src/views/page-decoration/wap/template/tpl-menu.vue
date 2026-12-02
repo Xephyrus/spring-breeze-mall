@@ -28,11 +28,15 @@ const props = defineProps(["res"]);
 
 // 面板保存过样式字段才启用自定义样式，老数据保持原样
 const styled = computed(() => hasPanelStyle(props.res));
+
 const wrapperStyle = computed(() => cubeWrapperStyle(props.res));
+
 const imgStyle = computed(() => cubeImgStyle(props.res));
+
 const listStyle = computed(() =>
   styled.value ? { rowGap: `${(Number(props.res.contentGap) || 0) / 2}px` } : {}
 );
+
 const titleStyle = computed(() =>
   styled.value && props.res.textColor ? { color: props.res.textColor } : {}
 );
@@ -41,11 +45,15 @@ const titleStyle = computed(() =>
 const isSingle = computed(
   () => styled.value && props.res.menuDisplay === "single"
 );
+
 const cols = computed(() => (styled.value ? Number(props.res.menuCols) || 4 : 4));
+
 const rows = computed(() => Number(props.res.menuRows) || 3);
+
 const itemStyle = computed(() =>
   styled.value ? { flex: `0 0 ${100 / cols.value}%` } : {}
 );
+
 const visibleList = computed(() => {
   const list = props.res.list || [];
   if (!styled.value) return list;

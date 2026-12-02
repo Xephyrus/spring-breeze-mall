@@ -131,6 +131,7 @@ const props = defineProps({
 const component = computed(() => props.component as LooseRecord | null);
 
 const expandSize = ref(true);
+
 const expandBg = ref(true);
 
 const layoutOptions = computed(() => {

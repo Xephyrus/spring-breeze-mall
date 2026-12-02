@@ -100,7 +100,9 @@ type DraftGoods = {
 };
 
 const draftList = ref<DraftGoods[]>([]);
+
 const picModelFlag = ref(false);
+
 const current = ref(0);
 
 const liliDialogRef = ref<{
@@ -110,6 +112,7 @@ const liliDialogRef = ref<{
   open?: (mode?: string) => void;
   clearGoodsSelected?: () => void;
 } | null>(null);
+
 const ossManageRef = ref<{ selectImage?: boolean } | null>(null);
 
 function cloneList(list: unknown) {
@@ -143,11 +146,13 @@ function selectedLink(val: { url?: string; title?: string; ___type?: string }) {
   item.type =
     val.___type === "other" && val.url === "" ? "link" : "other";
 }
+
 function handleSelectLink(index: number) {
   // 调起选择链接弹窗
   liliDialogRef.value?.open?.("link");
   current.value = index;
 }
+
 function handleSelectImg(index: number) {
   // 选择图片
   current.value = index;
@@ -158,10 +163,12 @@ function handleSelectImg(index: number) {
     }
   });
 }
+
 function handleCancelModal() {
   draftList.value = [];
   showModal.value = false;
 }
+
 function handleConfirmModal() {
   const saved = cloneList(draftList.value);
   data.value.options.list.splice(0, data.value.options.list.length, ...saved);

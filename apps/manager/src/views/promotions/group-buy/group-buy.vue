@@ -161,6 +161,7 @@ function promotionStatusText(status: PromotionStatus | undefined) {
   };
   return map[status ?? ""] || "未知";
 }
+
 function promotionStatusTagType(status: PromotionStatus | undefined): "info" | "success" | "danger" | "warning" | "primary" {
   const map: Record<string, "info" | "success" | "danger"> = {
     NEW: "info",
@@ -170,10 +171,12 @@ function promotionStatusTagType(status: PromotionStatus | undefined): "info" | "
   };
   return map[status ?? ""] || "danger";
 }
+
 function view(v: unknown) {
   const row = asRow(v);
   router.push({ name: "group-buy-goods", query: { id: String(row.id) } });
 }
+
 function close(v: unknown) {
   const row = asRow(v);
   Modal.confirm({

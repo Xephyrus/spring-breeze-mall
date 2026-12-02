@@ -126,6 +126,7 @@ export const getMemberNum = (params?: Record<string, unknown>) => {
 export const getHistoryPointData = (params?: Record<string, unknown>) => {
   return getRequest<PageRows>(`/member/memberPointsHistory/getByPage`, params);
 };
+
 export const queryMemberPointsStatistics = () => {
   return getRequest<MemberPointsStatistics>(`/member/memberPointsHistory/queryMemberPointsStatistics`);
 };
@@ -161,15 +162,19 @@ export const updateMemberPoint = (params?: Record<string, unknown>) => {
 export const getMemberGroupByPage = (params?: Record<string, unknown>) => {
   return getRequest<PageRows>("/member/memberGroup/getByPage", params);
 };
+
 export const getMemberGroup = (id: string | number) => {
   return getRequest<MemberGroupInfo>(`/member/memberGroup/get/${id}`);
 };
+
 export const addMemberGroup = (params?: Record<string, unknown>) => {
   return postRequest(`/member/memberGroup`, params);
 };
+
 export const updateMemberGroup = (id: string | number, params?: Record<string, unknown>) => {
   return putRequest(`/member/memberGroup/update/${id}`, params);
 };
+
 export const deleteMemberGroup = (id: string | number) => {
   return deleteRequest(`/member/memberGroup/delete/${id}`);
 };
@@ -212,21 +217,27 @@ export const setMembersUserGroups = (memberIds: Id | Id[], groupIds: Id | Id[]) 
 export const getMemberGradeByPage = (params?: Record<string, unknown>) => {
   return getRequest<PageRows>("/member/memberGrade/getByPage", params);
 };
+
 export const getMemberGrade = (id: string | number) => {
   return getRequest<MemberGradeInfo>(`/member/memberGrade/get/${id}`);
 };
+
 export const addMemberGrade = (params?: Record<string, unknown>) => {
   return postRequest<null>(`/member/memberGrade`, params);
 };
+
 export const updateMemberGrade = (id: string | number, params?: Record<string, unknown>) => {
   return putRequest<null>(`/member/memberGrade/update/${id}`, params);
 };
+
 export const updateMemberGradeState = (id: Id, state: string) => {
   return putRequest<null>(`/member/memberGrade/state/${id}?state=${state}`);
 };
+
 export const deleteMemberGrade = (id: string | number) => {
   return deleteRequest<null>(`/member/memberGrade/delete/${id}`);
 };
+
 export const getMemberExperienceByPage = (params?: Record<string, unknown>) => {
   return getRequest<PageRows>(`/member/memberGrade/experience/getByPage`, params);
 };
@@ -262,4 +273,5 @@ export const getMemberBenefitTypes = () => {
 };
 
 export const getMemberBenefitDeliveries = (params: ApiParams) => getRequest('/member/benefit/deliveries', params);
+
 export const retryMemberBenefitDelivery = (id: Id) => postRequest<null>('/member/benefit/deliveries/' + id + '/retry');

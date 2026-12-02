@@ -19,9 +19,11 @@ import { hasPanelStyle } from "./panel-style";
 import { ref, computed, watch, onBeforeUnmount } from "vue";
 
 defineOptions({ title: "公告" });
+
 const props = defineProps(["res"]);
 
 const item = computed(() => props.res?.list?.[0] || {});
+
 const texts = computed(() => {
   const titles = item.value?.title;
   if (!Array.isArray(titles)) return [];
@@ -32,6 +34,7 @@ const texts = computed(() => {
 const styled = computed(() => hasPanelStyle(props.res));
 
 const px = (v: unknown) => `${(Number(v) || 0) / 2}px`;
+
 const wrapperStyle = computed(() => {
   const res = props.res || {};
   if (!styled.value) return {};
@@ -47,14 +50,17 @@ const wrapperStyle = computed(() => {
     overflow: Number(res.borderRadius) > 0 ? "hidden" : "visible",
   };
 });
+
 const barStyle = computed(() =>
   styled.value ? {} : { backgroundColor: item.value.bk_color }
 );
+
 const alignValue = computed(() =>
   styled.value ? item.value.textAlign || "left" : "left"
 );
 
 const index = ref(0);
+
 const context = ref("");
 let timer: ReturnType<typeof setInterval> | null = null;
 

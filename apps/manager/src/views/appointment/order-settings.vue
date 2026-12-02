@@ -33,7 +33,9 @@ type OrderSettingsForm = {
 
 
 const loading = ref(false);
+
 const saving = ref(false);
+
 const form = ref<OrderSettingsForm>({
   serviceStartRemindMemberHours: 2,
   inStoreNoShowAutoCompleteHours: 24,
@@ -55,6 +57,7 @@ function loadData() {
       loading.value = false;
     });
 }
+
 function handleSave() {
   saving.value = true;
   saveAppointmentOrderSettings(form.value)

@@ -245,13 +245,16 @@ import { useAppStore } from "@/stores/app";
 defineOptions({ name: "BargainActivityEditGoods" });
 
 const route = useRoute();
+
 const router = useRouter();
+
 const appStore = useAppStore();
 
 const id = computed(() => {
   const raw = route.query.id;
   return String(Array.isArray(raw) ? raw[0] ?? "" : raw ?? "");
 });
+
 const onlyView = computed(() => {
   const raw = route.query.onlyView;
   const v = Array.isArray(raw) ? raw[0] : raw;

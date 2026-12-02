@@ -61,15 +61,21 @@ const props = withDefaults(
     placeholder: "点击选择部门",
   }
 );
+
 const emit = defineEmits(["on-change", "on-clear"]);
 
 const depLoading = ref(false);
+
 const departmentTitle = ref("");
+
 const searchKey = ref("");
+
 const dataDep = ref<DepartmentNode[]>([]);
+
 const cloneDep = ref<DepartmentNode[]>([]);
 /** 已选部门 id（多选时是数组，单选时只有一个元素） */
 const departmentId = ref<Array<string | number>>([]);
+
 const treeProps = {
   label: "title",
   children: "children",
@@ -88,6 +94,7 @@ function initDepartmentData() {
       depLoading.value = false;
     });
 }
+
 function searchDep() {
   if (searchKey.value) {
     dataDep.value = cloneDep.value.filter(
@@ -97,6 +104,7 @@ function searchDep() {
     dataDep.value = JSON.parse(JSON.stringify(cloneDep.value));
   }
 }
+
 function selectTree(node?: DepartmentNode | null) {
   if (!node) {
     emit("on-change", null);
@@ -111,6 +119,7 @@ function selectTree(node?: DepartmentNode | null) {
     departmentTitle: departmentTitle.value,
   });
 }
+
 function clearSelect() {
   departmentId.value = [];
   departmentTitle.value = "";

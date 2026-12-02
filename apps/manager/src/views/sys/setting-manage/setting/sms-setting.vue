@@ -99,6 +99,7 @@ const props = defineProps<{ res?: string; type?: string }>();
 
 // handleSubmit 通过 vm.$refs 访问表单实例（getCurrentInstance 可能为 null，这里兜底）
 const instance = getCurrentInstance();
+
 const proxy = instance?.proxy ?? null;
 
 /** 从后端读回来的原始设置（全部字符串化） */

@@ -86,6 +86,7 @@ const router = useRouter();
 type BillRow = { id?: string | number; [key: string]: unknown };
 
 const searchFormRef = ref<FormInstance | null>(null);
+
 const table = ref<TableInstance | null>(null);
 
 // 分页 / loading / data / total / 查询 交给 useTable；
@@ -112,29 +113,37 @@ const {
     return params;
   },
 });
+
 const selectDate = ref<string[] | null>(null);
+
 const selectList = ref<BillRow[]>([]);
+
 const selectCount = ref(0);
 
 function billStatusText(v: string | undefined) {
   const map: Record<string, string> = { OUT: "已出账", CHECK: "已对账", COMPLETE: "已付款" };
   return map[v ?? ""] || "已付款";
 }
+
 function billStatusTagType(v: string | undefined): "primary" | "success" | "warning" | "info" | "danger" {
   const map: Record<string, "primary" | "success" | "warning" | "info" | "danger"> = { OUT: "primary", CHECK: "warning", COMPLETE: "success" };
   return map[v ?? ""] || "success";
 }
+
 function onPageChange(page: number) {
   handleCurrentChange(page);
   clearSelectAll();
 }
+
 function clearSelectAll() {
   table.value?.clearSelection();
 }
+
 function changeSelect(e: BillRow[]) {
   selectList.value = e;
   selectCount.value = e.length;
 }
+
 function selectDateRange(v: string[] | null) {
   if (v && v.length === 2) {
     searchForm.startDate = v[0];
@@ -144,12 +153,14 @@ function selectDateRange(v: string[] | null) {
     searchForm.endDate = "";
   }
 }
+
 function detail(v: BillRow) {
   router.push({
     name: "bill-detail",
     query: { id: v.id },
   });
 }
+
 function handleExportList() {
   const params: Record<string, unknown> = { ...searchForm };
   delete params.billStatus;
@@ -157,6 +168,7 @@ function handleExportList() {
     downloadBlob(res as unknown as Blob, "结算单列表.xlsx");
   });
 }
+
 function handleBatchDownload() {
   if (selectCount.value <= 0) {
     ElMessage.warning("请先选择结算单");

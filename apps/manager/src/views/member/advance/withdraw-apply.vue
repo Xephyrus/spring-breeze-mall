@@ -274,17 +274,25 @@ type WithdrawRow = {
 };
 
 type TagType = "primary" | "success" | "warning" | "info" | "danger";
+
 type ApiResult = { success?: boolean; message?: string };
 
 const route = useRoute();
+
 const searchFormRef = ref<FormInstance | null>(null);
+
 const table = ref<TableInstance | null>(null);
+
 const selectDate = ref<string[] | null>(null);
 
 const audit = ref("");
+
 const roleModalVisible = ref(false);
+
 const queryModalVisible = ref(false);
+
 const submitLoading = ref(false);
+
 const showList = ref<WithdrawRow>({});
 
 const { loading, data, total, searchForm, getDataList, handleSearch, resetSearch } = useTable(

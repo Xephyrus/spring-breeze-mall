@@ -70,11 +70,17 @@ import { Modal } from "@/utils/message";
 defineOptions({ name: "lili-components" });
 
 const submitLoading = ref(false);
+
 const loading = ref(false);
+
 const modalType = ref(0);
+
 const modalVisible = ref(false);
+
 const modalTitle = ref("");
+
 const showParent = ref(false);
+
 const parentTitle = ref("");
 import type { FormInstance, FormRules } from "element-plus";
 
@@ -95,10 +101,12 @@ const formAdd = ref<CategoryForm>({
   level: 0,
   articleCategoryName: "",
 });
+
 const formValidate = ref<FormRules>({
   articleCategoryName: [regular.REQUIRED],
   sort: [regular.REQUIRED, regular.integerRule],
 });
+
 const tableData = ref<CategoryRow[]>([]);
 
 // 模板 el-form 的 ref（原 ref="form"，避免与顶层变量重名，改名为 formRef）
@@ -111,6 +119,7 @@ function asRow(row: unknown): CategoryRow {
 function init() {
   getAllList();
 }
+
 function addChildren(v: unknown) {
   const row = asRow(v);
   modalType.value = 0;
@@ -123,6 +132,7 @@ function addChildren(v: unknown) {
   formAdd.value.parentId = row.id ?? "";
   modalVisible.value = true;
 }
+
 function edit(v: unknown) {
   const row = asRow(v);
   modalType.value = 1;
@@ -135,6 +145,7 @@ function edit(v: unknown) {
   showParent.value = false;
   modalVisible.value = true;
 }
+
 function addParent() {
   modalType.value = 0;
   modalTitle.value = "添加一级分类";
@@ -145,6 +156,7 @@ function addParent() {
   formAdd.value.parentId = 0;
   modalVisible.value = true;
 }
+
 function Submit() {
   formRef.value?.validate((valid: boolean) => {
     if (!valid) return;
@@ -178,6 +190,7 @@ function Submit() {
     }
   });
 }
+
 function remove(v: unknown) {
   const row = asRow(v);
   Modal.confirm({
@@ -194,6 +207,7 @@ function remove(v: unknown) {
     },
   });
 }
+
 function getAllList() {
   loading.value = true;
   getArticleCategory()

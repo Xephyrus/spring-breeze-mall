@@ -50,7 +50,9 @@ type CategoryRow = {
 
 
 const forceRefresh = ref<boolean | string | number>(false);
+
 const loading = ref(false);
+
 const data = ref<CategoryRow[]>([]);
 
 function qualificationLabel(val: number | string | undefined) {

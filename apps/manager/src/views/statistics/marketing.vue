@@ -63,7 +63,9 @@ const params = ref<MarketingParams>({
   month: "",
   storeId: "",
 });
+
 const overview = ref<Record<string, string | number | null | undefined>>({});
+
 const activityMetrics = ref([
   { key: "couponActiveNum", label: "进行中优惠券" },
   { key: "seckillActiveNum", label: "进行中秒杀" },
@@ -74,6 +76,7 @@ const activityMetrics = ref([
   { key: "bargainActiveNum", label: "进行中砍价商品" },
   { key: "pointsGoodsActiveNum", label: "进行中积分商品" },
 ]);
+
 const couponMetrics = ref([
   {
     key: "couponPublishNum",
@@ -116,11 +119,13 @@ function clickBreadcrumb(item: AffixTimeItem) {
     endTime: item.endTime || "",
   };
 }
+
 function formatNumber(val: string | number | null | undefined) {
   if (val == null || val === "") return 0;
   const num = Number(val);
   return Number.isNaN(num) ? 0 : Math.round(num);
 }
+
 async function loadData() {
   const res = await API_Statistics.getMarketingOverview({ ...params.value });
   if (res && res.success) {

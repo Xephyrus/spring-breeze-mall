@@ -20,6 +20,7 @@ import zhCn from "element-plus/es/locale/lang/zh-cn";
 defineOptions({ name: "App" });
 
 const route = useRoute();
+
 const appStore = useAppStore();
 
 onUpdated(() => {

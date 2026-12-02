@@ -49,10 +49,13 @@ const props = defineProps({
     type: String,
   },
 });
+
 const emit = defineEmits(["change"]);
 
 const show = ref(false);
+
 const type = ref("LOGIN");
+
 const data = ref({
   backImage: "",
   slidingImage: "",
@@ -62,10 +65,15 @@ const data = ref({
   sliderHeight: 60,
   randomY: 0,
 });
+
 const distance = ref(0);
+
 const flag = ref(false);
+
 const downX = ref(0);
+
 const bgColor = ref("#04ad11");
+
 const verifyText = ref("拖动滑块解锁");
 
 watch(
@@ -80,6 +88,7 @@ function mouseDown(e: MouseEvent) {
   downX.value = e.clientX;
   flag.value = true;
 }
+
 function mouseMove(e: MouseEvent) {
   if (flag.value) {
     const offset = e.clientX - downX.value;
@@ -92,6 +101,7 @@ function mouseMove(e: MouseEvent) {
     }
   }
 }
+
 function mouseUp() {
   if (!flag.value) return false;
   flag.value = false;
@@ -120,6 +130,7 @@ function mouseUp() {
       init();
     });
 }
+
 function init() {
   flag.value = false;
   downX.value = 0;

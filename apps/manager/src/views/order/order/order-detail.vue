@@ -849,19 +849,27 @@ import {
 defineOptions({ name: "orderDetail" });
 
 const route = useRoute();
+
 const router = useRouter();
 
 const orderCancelFormRef = ref<FormRefLike | null>(null);
+
 const addressFormRef = ref<FormRefLike | null>(null);
+
 const map = ref<{ open?: () => void } | null>(null);
 
 const printHiddenFlag = ref(false);
+
 const loading = ref(false);
+
 const addr = ref("");
+
 let regionId = "";
 
 const allowOperation = ref<Record<string, unknown>>({});
+
 const refs = getCurrentInstance()?.refs ?? {};
+
 const sn = ref("");
 /**
  * 订单详情。
@@ -889,10 +897,13 @@ const orderInfo = ref<OrderDetailInfo>({
   },
   orderLogs: [],
 });
+
 const appointmentExt = ref<Record<string, unknown>>({});
+
 const orderLogDrawer = ref(false);
 
 const orderCancelForm = reactive({ reason: "" });
+
 const orderCancelModal = ref(false);
 
 
@@ -901,9 +912,13 @@ const orderCancelValidate = {
 };
 
 const addressModal = ref(false);
+
 const printModal = ref(false);
+
 const platformRefundModal = ref(false);
+
 const noShowRefundModal = ref(false);
+
 const refundLoading = ref(false);
 
 const platformRefundForm = ref({
@@ -911,6 +926,7 @@ const platformRefundForm = ref({
   refundAmount: 0,
   reason: "",
 });
+
 const noShowRefundForm = ref({
   refundAmount: 0,
   reason: "",
@@ -984,14 +1000,17 @@ const isECouponOrder = computed(() => {
   const t = orderInfo.value?.order?.orderType;
   return t === "E_COUPON" || route.query.orderType === "E_COUPON";
 });
+
 const isVirtualOrder = computed(() => {
   const t = orderInfo.value?.order?.orderType;
   return t === "VIRTUAL" || route.query.orderType === "VIRTUAL";
 });
+
 const isAppointmentOrder = computed(() => {
   const t = orderInfo.value?.order?.orderType;
   return t === "APPOINTMENT" || route.query.orderType === "APPOINTMENT";
 });
+
 const isNonPhysicalOrder = computed(() => {
   return isVirtualOrder.value || isECouponOrder.value || isAppointmentOrder.value;
 });
@@ -1047,11 +1066,13 @@ const canPlatformRefund = computed(() => {
   const order = orderInfo.value?.order;
   return order && order.payStatus === "PAID" && order.orderStatus !== "CANCELLED";
 });
+
 const canNoShowRefund = computed(() => canPlatformRefund.value);
 
 const ecouponCardKeyDelivered = computed(() => {
   return (data.value || []).some((item) => item.cardKeyDelivered);
 });
+
 const ecouponCardKeyRows = computed(() => {
   const rows: Array<Record<string, unknown>> = [];
   (data.value || []).forEach((item) => {

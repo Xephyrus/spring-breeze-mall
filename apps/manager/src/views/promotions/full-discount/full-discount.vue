@@ -163,6 +163,7 @@ const props = defineProps({
 });
 
 const route = useRoute();
+
 const router = useRouter();
 
 const currentActivityType = computed(() => {
@@ -183,12 +184,17 @@ const currentActivityType = computed(() => {
 });
 
 const searchFormRef = ref<FormInstance | null>(null);
+
 const tableRef = ref<TableInstance | null>(null);
 
 const selectDate = ref<Date[]>([]);
+
 const total = ref(0);
+
 const loading = ref(false);
+
 let queryVersion = 0;
+
 const searchForm = reactive<FullDiscountSearchForm>({
   pageNumber: 1,
   pageSize: 20,
@@ -199,6 +205,7 @@ const searchForm = reactive<FullDiscountSearchForm>({
   startTime: null,
   endTime: null,
 });
+
 const data = ref<FullDiscountRow[]>([]);
 
 watch(currentActivityType, () => {
@@ -271,6 +278,7 @@ function promotionStatusText(status: PromotionStatus | undefined) {
   };
   return map[status ?? ""] || "未知";
 }
+
 function promotionStatusTagType(
   status: PromotionStatus | undefined
 ): "info" | "success" | "danger" | "warning" {
@@ -282,9 +290,11 @@ function promotionStatusTagType(
   };
   return map[status ?? ""] || "danger";
 }
+
 function init() {
   getDataList();
 }
+
 function openOrClose(row: unknown) {
   const r = asRow(row);
   if (r.promotionStatus === "NEW" || r.promotionStatus === "START") {
@@ -303,18 +313,22 @@ function openOrClose(row: unknown) {
     });
   }
 }
+
 function changePage() {
   getDataList();
 }
+
 function changePageSize() {
   searchForm.pageNumber = 1;
   getDataList();
 }
+
 function handleSearch() {
   searchForm.pageNumber = 1;
   searchForm.pageSize = 20;
   getDataList();
 }
+
 function getDataList() {
   const version = ++queryVersion;
   loading.value = true;
@@ -341,6 +355,7 @@ function getDataList() {
     if (version === queryVersion) loading.value = false;
   });
 }
+
 function view(row: unknown) {
   const r = asRow(row);
   router.push({

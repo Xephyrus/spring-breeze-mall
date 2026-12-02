@@ -460,16 +460,23 @@ type ListParams = {
 
 
 const route = useRoute();
+
 const router = useRouter();
 
 const searchFormRef = ref<FormInstance | null>(null);
+
 const table = ref<TableInstance | null>(null);
+
 const editFormRef = ref<FormInstance | null>(null);
+
 const createFormRef = ref<FormInstance | null>(null);
+
 const batchGradeFormRef = ref<FormInstance | null>(null);
 
 const currentDistributionStatus = ref<TabPaneName>("ALL");
+
 const joinTimeRange = ref<string[]>([]);
+
 const gradeOptions = ref<GradeOption[]>([]);
 // 分页 / loading / data / total / 查询 交给 useTable；
 // 原来的 buildParams() 逻辑整体搬进 beforeRequest，参数与原来完全一致
@@ -487,11 +494,17 @@ const {
   pageSize: 20,
   beforeRequest: (base) => buildParams(base as Record<string, unknown>),
 });
+
 const detailVisible = ref(false);
+
 const detailLoading = ref(false);
+
 const detail = ref<DistributionDetail | null>(null);
+
 const editVisible = ref(false);
+
 const editLoading = ref(false);
+
 const editForm = ref({
   id: "",
   mobile: "",
@@ -499,18 +512,23 @@ const editForm = ref({
   inviterMobile: "",
   gradeId: "",
 });
+
 const editRules = {
   nickname: [{ required: true, message: "请输入昵称", trigger: "blur" }],
   gradeId: [{ required: true, message: "请选择分销等级", trigger: "change" }],
 };
+
 const createVisible = ref(false);
+
 const createLoading = ref(false);
+
 const createForm = ref({
   nickname: "",
   mobile: "",
   inviterMobile: "",
   gradeId: "",
 });
+
 const createRules = {
   nickname: [{ required: true, message: "请输入昵称", trigger: "blur" }],
   mobile: [
@@ -519,18 +537,29 @@ const createRules = {
   ],
   gradeId: [{ required: true, message: "请选择分销等级", trigger: "change" }],
 };
+
 const selectedRows = ref<DistributionRow[]>([]);
+
 const batchGradeVisible = ref(false);
+
 const batchGradeLoading = ref(false);
+
 const exportLoading = ref(false);
+
 const templateLoading = ref(false);
+
 const importVisible = ref(false);
+
 const importLoading = ref(false);
+
 const importFile = ref<File | null>(null);
+
 const importFileName = ref("");
+
 const batchGradeForm = reactive({
   gradeId: "",
 });
+
 const batchGradeRules = {
   gradeId: [{ required: true, message: "请选择分销等级", trigger: "change" }],
 };
@@ -547,6 +576,7 @@ function applyRouteQuery() {
   const query = route.query || {};
   searchForm.inviterMobile = query.inviterMobile ? String(query.inviterMobile) : "";
 }
+
 function openCustomerRelationPage() {
   if (!detail.value) return;
   const resolved = router.resolve({
@@ -558,6 +588,7 @@ function openCustomerRelationPage() {
   });
   window.open(resolved.href, "_blank");
 }
+
 function openInviteeDistributionPage() {
   if (!detail.value) return;
   const resolved = router.resolve({
@@ -568,6 +599,7 @@ function openInviteeDistributionPage() {
   });
   window.open(resolved.href, "_blank");
 }
+
 function loadGradeOptions() {
   getDistributionGrades().then((res) => {
     if (res.success) {
@@ -577,6 +609,7 @@ function loadGradeOptions() {
     }
   });
 }
+
 function statusLabel(status: string | undefined) {
   const map: Record<string, string> = {
     PASS: "审核通过",
@@ -586,6 +619,7 @@ function statusLabel(status: string | undefined) {
   };
   return map[status ?? ""] || status || "-";
 }
+
 function formatMoney(value: number | string | null | undefined) {
   const num = Number(value);
   if (Number.isNaN(num)) return "0.00";
@@ -597,17 +631,21 @@ function onStatusTabChange() {
   clearSelectAll();
   getDataList();
 }
+
 function onPageChange(page: number) {
   handleCurrentChange(page);
   clearSelectAll();
 }
+
 function changeSelect(selection: DistributionRow[]) {
   selectedRows.value = selection || [];
 }
+
 function clearSelectAll() {
   selectedRows.value = [];
   table.value?.clearSelection();
 }
+
 function openBatchGrade() {
   if (!selectedRows.value.length) {
     ElMessage.warning("请先选择分销员");
@@ -616,11 +654,13 @@ function openBatchGrade() {
   batchGradeForm.gradeId = "";
   batchGradeVisible.value = true;
 }
+
 function resetBatchGradeForm() {
   batchGradeLoading.value = false;
   batchGradeForm.gradeId = "";
   batchGradeFormRef.value?.clearValidate();
 }
+
 function submitBatchGrade() {
   batchGradeFormRef.value?.validate((valid: boolean) => {
     if (!valid) return;
@@ -643,6 +683,7 @@ function submitBatchGrade() {
       });
   });
 }
+
 function handleExport() {
   exportLoading.value = true;
   const { pageNumber: _pn, pageSize: _ps, ...params } = buildParams({ ...searchForm });
@@ -672,6 +713,7 @@ function handleExport() {
       exportLoading.value = false;
     });
 }
+
 function downloadImportTemplate() {
   templateLoading.value = true;
   downloadDistributionImportTemplate()
@@ -686,19 +728,23 @@ function downloadImportTemplate() {
       templateLoading.value = false;
     });
 }
+
 function openImportDialog() {
   importVisible.value = true;
 }
+
 function resetImportDialog() {
   importLoading.value = false;
   importFile.value = null;
   importFileName.value = "";
 }
+
 function onImportBeforeUpload(file: File) {
   importFile.value = file;
   importFileName.value = file.name;
   return false;
 }
+
 function submitImport() {
   if (!importFile.value) {
     ElMessage.warning("请先选择文件");
@@ -723,11 +769,13 @@ function submitImport() {
       importLoading.value = false;
     });
 }
+
 function goImportRecord() {
   router.push({
     path: "/distribution-import-record",
   });
 }
+
 function buildParams(base: Record<string, unknown>): ListParams {
   const params: ListParams = {
     pageNumber: base.pageNumber as number,
@@ -749,6 +797,7 @@ function buildParams(base: Record<string, unknown>): ListParams {
   }
   return params;
 }
+
 function openDetail(row: DistributionRow) {
   detailVisible.value = true;
   detailLoading.value = true;
@@ -764,6 +813,7 @@ function openDetail(row: DistributionRow) {
       detailLoading.value = false;
     });
 }
+
 function openCreate() {
   createForm.value = {
     nickname: "",
@@ -773,6 +823,7 @@ function openCreate() {
   };
   createVisible.value = true;
 }
+
 function resetCreateForm() {
   createLoading.value = false;
   createForm.value = {
@@ -783,6 +834,7 @@ function resetCreateForm() {
   };
   createFormRef.value?.clearValidate();
 }
+
 function submitCreate() {
   createFormRef.value?.validate((valid: boolean) => {
     if (!valid) return;
@@ -806,6 +858,7 @@ function submitCreate() {
       });
   });
 }
+
 function openEdit(row: DistributionRow) {
   editForm.value = {
     id: String(row.id ?? ""),
@@ -816,6 +869,7 @@ function openEdit(row: DistributionRow) {
   };
   editVisible.value = true;
 }
+
 function resolveGradeOptionId(gradeRef: string | number | undefined) {
   if (!gradeRef || !gradeOptions.value.length) return gradeRef || "";
   const direct = gradeOptions.value.find((item) => item.id === gradeRef);
@@ -823,6 +877,7 @@ function resolveGradeOptionId(gradeRef: string | number | undefined) {
   const bySort = gradeOptions.value.find((item) => String(item.sortOrder) === String(gradeRef));
   return bySort ? bySort.id : gradeRef;
 }
+
 function resetEditForm() {
   editLoading.value = false;
   editForm.value = {
@@ -834,6 +889,7 @@ function resetEditForm() {
   };
   editFormRef.value?.clearValidate();
 }
+
 function submitEdit() {
   editFormRef.value?.validate((valid: boolean) => {
     if (!valid) return;
@@ -856,6 +912,7 @@ function submitEdit() {
       });
   });
 }
+
 function audit(row: DistributionRow, status: string) {
   const text = status === "PASS" ? "通过" : "拒绝";
   Modal.confirm({
@@ -872,6 +929,7 @@ function audit(row: DistributionRow, status: string) {
     },
   });
 }
+
 function retreat(row: DistributionRow) {
   Modal.confirm({
     title: "清退确认",
@@ -886,6 +944,7 @@ function retreat(row: DistributionRow) {
     },
   });
 }
+
 function resume(row: DistributionRow) {
   Modal.confirm({
     title: "恢复确认",

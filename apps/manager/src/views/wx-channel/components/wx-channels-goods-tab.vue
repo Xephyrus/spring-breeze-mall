@@ -60,6 +60,7 @@ const statusList = ref([
   { label: "审核中", value: "PENDING" },
   { label: "已拒绝", value: "REJECTED" },
 ]);
+
 type GoodsRow = {
   goodsImage?: string;
   goodsName?: string;
@@ -73,8 +74,11 @@ type GoodsRow = {
 
 
 const loading = ref(false);
+
 const total = ref(0);
+
 const data = ref<GoodsRow[]>([]);
+
 const searchForm = reactive({
   goodsName: "",
   status: "",
@@ -90,6 +94,7 @@ function statusLabel(val: string | undefined) {
   };
   return map[val ?? ""] || val || "-";
 }
+
 function statusTagType(
   val: string | undefined
 ): "success" | "warning" | "danger" | "info" {
@@ -100,19 +105,23 @@ function statusTagType(
   };
   return map[val ?? ""] || "info";
 }
+
 function handleSearch() {
   searchForm.pageNumber = 1;
   loadPage();
 }
+
 function changePage(pageNumber: number) {
   searchForm.pageNumber = pageNumber;
   loadPage();
 }
+
 function changePageSize(pageSize: number) {
   searchForm.pageSize = pageSize;
   searchForm.pageNumber = 1;
   loadPage();
 }
+
 function loadPage() {
   loading.value = true;
   getWxChannelsGoodsPage({ ...searchForm })

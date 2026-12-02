@@ -205,55 +205,87 @@ type PermTreeExpose = {
 type SortChangePayload = { prop?: string | null; order?: string | null };
 
 const tableRef = ref<TableInstance>();
+
 const roleFormRef = ref<FormInstance>();
+
 const permTreeRef = ref<PermTreeExpose>();
 
 const superModelLoading = ref(false);
+
 const selectIsSuperModel = ref(false);
+
 const rolePermsWay = ref<RolePermission[]>([]);
+
 const openLevel = ref("0");
+
 const loading = ref(true);
+
 const treeLoading = ref(true);
+
 const submitPermLoading = ref(false);
+
 const sortColumn = ref("");
+
 const sortType = ref("desc");
+
 const modalType = ref(0);
+
 const roleModalVisible = ref(false);
+
 const permModalVisible = ref(false);
+
 const modalTitle = ref("");
+
 const roleForm = ref<RoleForm>({
   name: "",
   description: "",
 });
+
 const roleFormValidate = {
   name: [{ required: true, message: "角色名称不能为空", trigger: "blur" }],
 };
+
 const submitLoading = ref(false);
+
 const selectList = ref<RoleRow[]>([]);
+
 const selectCount = ref(0);
+
 const data = ref<RoleRow[]>([]);
+
 const pageNumber = ref(1);
+
 const pageSize = ref(20);
+
 const total = ref(0);
+
 const permData = ref<PermissionNode[]>([]);
+
 const editRolePermId = ref("");
+
 const saveRoleWay = ref<RolePermissionPayload[]>([]);
+
 const permTreeKey = ref(0);
+
 const permCheckedKeys = ref<Array<string | number>>([]);
+
 const permExpandedKeys = ref<Array<string | number>>([]);
 
 function init() {
   getRoleList();
   getPermList();
 }
+
 function changePage() {
   getRoleList();
   clearSelectAll();
 }
+
 function changePageSize() {
   pageNumber.value = 1;
   getRoleList();
 }
+
 function changeSort(e: SortChangePayload) {
   sortColumn.value = e.prop ?? "";
   sortType.value = e.order === "ascending" ? "asc" : e.order === "descending" ? "desc" : "";
@@ -262,6 +294,7 @@ function changeSort(e: SortChangePayload) {
   }
   getRoleList();
 }
+
 function setRole(val?: string | number) {
   let enable: string | number | boolean | undefined;
   val == "onlyView" ? (enable = 0) : (enable = 1);
@@ -269,6 +302,7 @@ function setRole(val?: string | number) {
     item.isSuper = enable;
   });
 }
+
 function getRoleList() {
   loading.value = true;
   let params = {
@@ -285,6 +319,7 @@ function getRoleList() {
     }
   });
 }
+
 function getPermList() {
   treeLoading.value = true;
   getAllPermissionList().then((res) => {
@@ -295,6 +330,7 @@ function getPermList() {
     treeLoading.value = false;
   });
 }
+
 function deleteDisableNode(permData: PermissionNode[]) {
   permData.forEach(function (e) {
     if (e.status == -1) {
@@ -306,6 +342,7 @@ function deleteDisableNode(permData: PermissionNode[]) {
     }
   });
 }
+
 function submitRole() {
   roleFormRef.value?.validate((valid: boolean) => {
     if (valid) {
@@ -334,6 +371,7 @@ function submitRole() {
     }
   });
 }
+
 function addRole() {
   modalType.value = 0;
   modalTitle.value = "添加角色";
@@ -347,6 +385,7 @@ function addRole() {
     roleFormRef.value?.clearValidate();
   });
 }
+
 function edit(v: RoleRow) {
   modalType.value = 1;
   modalTitle.value = "编辑角色";
@@ -362,6 +401,7 @@ function edit(v: RoleRow) {
     roleFormRef.value?.clearValidate();
   });
 }
+
 function remove(v: RoleRow) {
   ElMessageBox.confirm("您确认要删除角色 " + v.name + " ?", "确认删除", { type: "warning" }).then(() => {
       deleteRole(String(v.id ?? "")).then((res) => {
@@ -372,13 +412,16 @@ function remove(v: RoleRow) {
       });
   }).catch(() => {});
 }
+
 function clearSelectAll() {
   tableRef.value?.clearSelection();
 }
+
 function changeSelect(e: RoleRow[]) {
   selectList.value = e;
   selectCount.value = e.length;
 }
+
 function delAll() {
   if (selectCount.value <= 0) {
     ElMessage.warning("您还未选择要删除的数据");
@@ -399,6 +442,7 @@ function delAll() {
       });
   }).catch(() => {});
 }
+
 async function editPerm(v: RoleRow) {
   permData.value.forEach((item) => {
     if (item.children?.length) {
@@ -431,6 +475,7 @@ async function editPerm(v: RoleRow) {
   permTreeKey.value += 1;
   permModalVisible.value = true;
 }
+
 function collectCheckedKeys(permData: PermissionNode[], rolePerms?: RolePermission[]) {
   const keys: Array<string | number> = [];
   const walk = (nodes: PermissionNode[]) => {
@@ -448,6 +493,7 @@ function collectCheckedKeys(permData: PermissionNode[], rolePerms?: RolePermissi
   walk(permData);
   return keys;
 }
+
 function hasPerm(p: PermissionNode, rolePerms?: RolePermission[]) {
   if (!rolePerms) return false;
   let flag = false;
@@ -460,6 +506,7 @@ function hasPerm(p: PermissionNode, rolePerms?: RolePermission[]) {
   }
   return flag;
 }
+
 function submitPermEdit() {
   saveRoleWay.value = [];
   selectIsSuperModel.value = true;
@@ -479,6 +526,7 @@ function submitPermEdit() {
     saveRoleWay.value = way;
   });
 }
+
 function saveRole() {
   superModelLoading.value = true;
   saveRoleMenu(editRolePermId.value, saveRoleWay.value).then((res) => {
@@ -493,6 +541,7 @@ function saveRole() {
     }
   });
 }
+
 function computeExpandedKeys(level: string) {
   const keys: Array<string | number> = [];
   const walk = (nodes: PermissionNode[], depth: number) => {
@@ -514,6 +563,7 @@ function computeExpandedKeys(level: string) {
   }
   return keys;
 }
+
 function changeOpen(v: string) {
   permExpandedKeys.value = computeExpandedKeys(v);
   permTreeKey.value += 1;

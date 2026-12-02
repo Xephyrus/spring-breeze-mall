@@ -87,6 +87,7 @@ type SettingApiResult = { success?: boolean; message?: string; result?: unknown 
 const props = defineProps(["res", "type"]);
 
 const ruleValidate = reactive<FormRules>({});
+
 const formValidate = ref<WechatPaymentForm>({
   jsapiAppId: "",
   nativeAppId: "",

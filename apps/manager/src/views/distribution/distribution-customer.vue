@@ -204,10 +204,13 @@ type LabelItem = { value: string; label: string };
 
 // 模板 el-form 的 ref（原 ref="searchForm"/"logSearchForm"，与 data 同名会互相覆盖，改名为 searchFormRef/logSearchFormRef）
 const searchFormRef = ref<FormInstance | null>(null);
+
 const logSearchFormRef = ref<FormInstance | null>(null);
+
 const rebindFormRef = ref<FormInstance | null>(null);
 
 const activeTab = ref<TabPaneName>("customer");
+
 const logDateRange = ref<string[]>([]);
 // 一页两表：客户列表 + 绑定日志，各自一个 useTable（互不干扰）
 const {
@@ -266,16 +269,22 @@ const {
     return params;
   },
 });
+
 const rebindVisible = ref(false);
+
 const rebindSubmitting = ref(false);
+
 const distributorLoading = ref(false);
+
 const distributorOptions = ref<DistributorOption[]>([]);
+
 const rebindForm = ref({
   memberId: "" as string | number,
   memberLabel: "",
   distributionId: "" as string | number,
   remark: "",
 });
+
 const rebindRules = {
   distributionId: [{ required: true, message: "请选择分销员", trigger: "change" }],
 };
@@ -284,10 +293,12 @@ function bindSourceLabel(value: string | undefined) {
   const item = (bindSourceList as LabelItem[]).find((i) => i.value === value);
   return item ? item.label : value;
 }
+
 function bindChangeTypeLabel(value: string | undefined) {
   const item = (bindChangeTypeList as LabelItem[]).find((i) => i.value === value);
   return item ? item.label : value;
 }
+
 function handleTabChange(name: TabPaneName) {
   if (name === "log" && logData.value.length === 0) {
     getLogList();
@@ -298,6 +309,7 @@ function handleLogSearch() {
   logSearchForm.pageNumber = 1;
   getLogList();
 }
+
 function openRebind(row: CustomerRow) {
   rebindForm.value = {
     memberId: row.memberId ?? "",
@@ -308,6 +320,7 @@ function openRebind(row: CustomerRow) {
   distributorOptions.value = [];
   rebindVisible.value = true;
 }
+
 function searchDistributor(query: string) {
   if (!query) {
     distributorOptions.value = [];
@@ -328,6 +341,7 @@ function searchDistributor(query: string) {
     }
   });
 }
+
 function submitRebind() {
   rebindFormRef.value?.validate((valid: boolean) => {
     if (!valid) return;
@@ -348,6 +362,7 @@ function submitRebind() {
     });
   });
 }
+
 function viewMemberLog(row: CustomerRow) {
   activeTab.value = "log";
   logSearchForm.memberId = row.memberId ?? "";

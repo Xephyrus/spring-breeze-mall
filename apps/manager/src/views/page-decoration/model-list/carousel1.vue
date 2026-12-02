@@ -149,6 +149,7 @@ function handleSelectLink(item: Record<string, unknown>) {
   liliDialogRef.value?.open?.("link");
   selected.value = item;
 }
+
 function callbackSelected(item: { url?: string }) {
   // 选择图片回调
   picModelFlag.value = false;
@@ -159,6 +160,7 @@ function callbackSelected(item: { url?: string }) {
 function handleDel(index: number) {
   data.value.options.list.splice(index, 1);
 }
+
 function selectedLink(val: { url?: string; title?: string; ___type?: string }) {
   // 选择链接回调
   if (!selected.value) return;

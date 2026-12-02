@@ -48,6 +48,7 @@ type HotzonePayload = {
 type HotzoneInstance = { open?: (val: HotzonePayload) => void };
 
 const flag = ref(false);
+
 const hotzoneRes = ref<HotzonePayload | null>(null);
 
 // hotzoneRef：模板 ref 与组件 import 同名，改名避免互相覆盖

@@ -107,14 +107,21 @@ const props = withDefaults(
     readonly: false,
   }
 );
+
 const emit = defineEmits(["update:modelValue", "input", "on-change"]);
+
 const attrs = useAttrs();
 
 const accessToken = ref<Record<string, string>>({});
+
 const currentValue = ref(props.modelValue ?? props.value ?? "");
+
 const viewImage = ref(false);
+
 const picModalFlag = ref(false);
+
 const selectedFormBtnName = ref("");
+
 const picIndex = ref<string | number>("");
 
 // 模板 ref：ossManage 与 import 组件同名，改名避免互相覆盖
@@ -131,6 +138,7 @@ function handleCLickImg(val: string, index?: string | number) {
     }
   });
 }
+
 function handleOssCallback(item: OssItem) {
   if (item?.url && props.beforeSelect && props.beforeSelect(item) === false) return;
   picModalFlag.value = false;
@@ -139,25 +147,30 @@ function handleOssCallback(item: OssItem) {
   picIndex.value = "";
   emitValue(currentValue.value);
 }
+
 function resetPicModal() {
   selectedFormBtnName.value = "";
   picIndex.value = "";
 }
+
 function init() {
   accessToken.value = {
     accessToken: getStore("accessToken"),
   };
 }
+
 function emitValue(val?: string) {
   emit("update:modelValue", val);
   emit("input", val);
   emit("on-change", val);
 }
+
 function handleChange() {
   emitValue(currentValue.value);
   const rollback = (attrs as { rollback?: () => void }).rollback;
   rollback?.();
 }
+
 function setCurrentValue(value?: string) {
   if (value === currentValue.value) {
     return;

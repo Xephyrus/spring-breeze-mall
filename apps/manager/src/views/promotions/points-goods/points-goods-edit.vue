@@ -290,19 +290,24 @@ type ApiResult<T = unknown> = {
 type PageResult = { records?: CategoryItem[]; total?: number };
 
 const route = useRoute();
+
 const router = useRouter();
+
 const appStore = useAppStore();
 
 const id = computed(() => {
   const q = route.query.id;
   return Array.isArray(q) ? q[0] || "" : q || "";
 });
+
 const onlyView = computed(() => {
   return String(route.query.onlyView ?? "") === "true";
 });
 
 const pointsGoodsCategoryId = ref<string | number>("");
+
 const pointsGoodsCategoryName = ref("");
+
 const form = ref<PointsEditForm>({
   promotionName: "",
   applyEndTime: "",
@@ -315,6 +320,7 @@ const form = ref<PointsEditForm>({
 });
 
 const categoryList = ref<CategoryItem[]>([]);
+
 const submitLoading = ref(false);
 
 const formRule = {

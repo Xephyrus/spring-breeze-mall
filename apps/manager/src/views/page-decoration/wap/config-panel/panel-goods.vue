@@ -422,23 +422,29 @@ const DEFAULT_ITEM: Record<string, unknown> = {};
 // 这里显式声明为空对象：不臆造设计默认值，仅保证面板可正常加载。
 
 const defaults = ref(DEFAULTS);
+
 const activeTab = ref("content");
+
 const tabs = ref([
         { key: "content", title: "内容" },
         { key: "style", title: "样式" },
       ]);
+
 const legacy = ref(false);
+
 const layoutOptions = ref([
         { value: "card", label: "卡片" },
         { value: "list", label: "列表" },
         { value: "three", label: "三列" },
         { value: "big", label: "大图" },
       ]);
+
 const sortOptions = ref([
         { value: "default", label: "综合" },
         { value: "sales", label: "销量" },
         { value: "price", label: "价格" },
       ]);
+
 const cascaderProps = ref({
         label: "name",
         value: "id",
@@ -453,7 +459,9 @@ type CategoryOption = { id?: string | number; name?: string; children?: Category
 type OptionItem = { id?: string | number; name?: string; storeName?: string };
 
 const categoryTree = ref<CategoryOption[]>([]);
+
 const brandList = ref<OptionItem[]>([]);
+
 const storeList = ref<OptionItem[]>([]);
 
 const firstItem = computed(() => {
@@ -549,6 +557,7 @@ const local = reactive<PanelOptions>({
 if (!Array.isArray(local.list) || !local.list?.[0]) {
   local.list = [{ ...DEFAULT_ITEM, goodsList: [] }];
 }
+
 const item = firstItem;
 // 老数据（没有 layout 但有 titleWay）标记 legacy，并跳过新版默认值补全
 // 原本这段在 IIFE 里用 return 提前退出，提到顶层后改成 if/else，语义不变

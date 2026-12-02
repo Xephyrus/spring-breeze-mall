@@ -149,15 +149,23 @@ const CLIENT_TYPE_OPTIONS = [
 
 type ApiResult<T = unknown> = { success?: boolean; result?: T };
 type PageResult<T> = { records?: T[]; total?: number };
+
 type TreeNode = { id?: string | number; name?: string; children?: TreeNode[] };
+
 type ShopItem = { id?: string | number; storeName?: string };
+
 type ReportRow = Record<string, unknown>;
 
 const loading = ref(false);
+
 const dateType = ref<string | number | boolean | undefined>("DAY");
+
 const queryDate = ref("");
+
 const dateRange = ref<string[]>([]);
+
 const defaultTime = ref<[Date, Date]>([new Date(2000, 0, 1, 0, 0, 0), new Date(2000, 0, 1, 23, 59, 59)]);
+
 const params = reactive<{
   pageNumber: number;
   pageSize: number;
@@ -177,12 +185,19 @@ const params = reactive<{
   keyword: "",
   sortType: "PRICE",
 });
+
 const categoryList = ref<TreeNode[]>([]);
+
 const categoryProps = ref({ value: "id", label: "name", children: "children", checkStrictly: true, emitPath: false });
+
 const brandList = ref<BrandItem[]>([]);
+
 const clientTypeOptions = ref(CLIENT_TYPE_OPTIONS);
+
 const data = ref<ReportRow[]>([]);
+
 const total = ref(0);
+
 const shops = ref<ShopItem[]>([]);
 
 onMounted(() => {
@@ -199,17 +214,20 @@ function initDefaultRange() {
   start.setDate(start.getDate() - 6);
   dateRange.value = [formatDate(start, true), formatDate(end, false)];
 }
+
 function formatDay(date: Date) {
   const y = date.getFullYear();
   const m = String(date.getMonth() + 1).padStart(2, "0");
   const d = String(date.getDate()).padStart(2, "0");
   return `${y}-${m}-${d}`;
 }
+
 function onDateTypeChange() {
   if (dateType.value === "DAY" && !queryDate.value) {
     queryDate.value = formatDay(new Date());
   }
 }
+
 function loadOptions() {
   getCategoryTree().then((res) => {
     if (res.success) categoryList.value = res.result || [];
@@ -221,12 +239,14 @@ function loadOptions() {
     if (res.success) shops.value = res.result?.records || [];
   });
 }
+
 function formatDate(date: Date, startOfDay: boolean) {
   const y = date.getFullYear();
   const m = String(date.getMonth() + 1).padStart(2, "0");
   const d = String(date.getDate()).padStart(2, "0");
   return startOfDay ? `${y}-${m}-${d} 00:00:00` : `${y}-${m}-${d} 23:59:59`;
 }
+
 function buildParams() {
   const p: Record<string, unknown> = { ...params, reportDateType: dateType.value };
   if (dateType.value === "DAY") {
@@ -239,10 +259,12 @@ function buildParams() {
   }
   return p;
 }
+
 function handleSearch() {
   params.pageNumber = 1;
   loadData();
 }
+
 function loadData() {
   loading.value = true;
   API_Statistics.getGoodsComparisonReport(buildParams()).then((res: ApiResult<PageResult<ReportRow>>) => {
@@ -253,18 +275,22 @@ function loadData() {
     }
   });
 }
+
 function handleExport() {
   API_Statistics.exportGoodsComparisonReport(buildParams()).then((res) => {
     downloadBlob(res as unknown as Blob, "商品同比环比报表.xlsx");
   });
 }
+
 function formatMoney(val: number | string | null | undefined) {
   return unitPrice(val, "￥");
 }
+
 function formatPercent(val: number | string | null | undefined) {
   if (val == null || val === "") return "0%";
   return `${Number(val).toFixed(2)}%`;
 }
+
 function rateClass(rate: string | undefined) {
   if (!rate) return "";
   if (rate.startsWith("+")) return "trend-up";

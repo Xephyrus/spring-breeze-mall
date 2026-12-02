@@ -102,9 +102,13 @@ const buildDefaultFormAdd = (): CategoryForm => ({
 const formRef = ref<FormInstance | null>(null);
 
 const submitLoading = ref(false);
+
 const modalType = ref(0);
+
 const modalVisible = ref(false);
+
 const modalTitle = ref("");
+
 const formAdd = ref<CategoryForm>(buildDefaultFormAdd());
 // 分页 / loading / total / 查询 交给 useTable；列表仍叫 tableData，模板不用改。
 // 递归排序逻辑放在 resolve 里，行为与原来一致。
@@ -128,6 +132,7 @@ const {
     };
   },
 });
+
 const formValidate = reactive<FormRules>({
   name: [{ required: true, message: "商品分类名称不能为空", trigger: "blur" }],
 });
@@ -149,6 +154,7 @@ function edit(v: unknown) {
   };
   modalVisible.value = true;
 }
+
 function addParent() {
   modalType.value = 0;
   modalTitle.value = "添加积分商品分类";
@@ -158,6 +164,7 @@ function addParent() {
     formRef.value?.clearValidate();
   });
 }
+
 function Submit() {
   formRef.value?.validate((valid: boolean) => {
     if (!valid) return;
@@ -186,6 +193,7 @@ function Submit() {
     }
   });
 }
+
 function remove(v: unknown) {
   const row = asCategory(v);
   Modal.confirm({

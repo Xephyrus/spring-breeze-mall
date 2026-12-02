@@ -53,11 +53,15 @@ type SeckillSettingResult = {
 };
 
 const router = useRouter();
+
 const appStore = useAppStore();
 
 const templateShow = ref(false);
+
 const submitLoading = ref(false);
+
 const times = ref<SeckillTimeSlot[]>([]);
+
 const form = reactive({
   seckillRule: "",
 });

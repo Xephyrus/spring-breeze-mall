@@ -119,6 +119,7 @@ function ok() {
   }
 
 }
+
 function init() {
   AMapLoader.load({
     key: config.aMapKey, // 申请好的Web端开发者Key，首次调用 load 时必填
@@ -169,6 +170,7 @@ function init() {
     })
     .catch(() => {});
 }
+
 function searchOfMap(val: string) {
   // 地图搜索
   autoComplete.value?.search(val, function (status: string, result: AMapSearchResult) {
@@ -180,6 +182,7 @@ function searchOfMap(val: string) {
     }
   });
 }
+
 function selectAddr(location?: { lng: number; lat: number }) {
   // 选择坐标
   if (!location) {

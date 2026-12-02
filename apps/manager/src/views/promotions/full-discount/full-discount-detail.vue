@@ -234,16 +234,20 @@ type GiftSku = {
 
 
 const route = useRoute();
+
 const router = useRouter();
+
 const appStore = useAppStore();
 
 const id = ref(route.query.id);
+
 const form = ref<FullDiscountDetail>({
   activityType: "FULL_MINUS",
   scopeType: "ALL",
   promotionGoodsList: [],
   ruleList: [],
 });
+
 const giftList = ref<GiftSku[]>([]);
 
 const activityTypeTitle = computed(() => {

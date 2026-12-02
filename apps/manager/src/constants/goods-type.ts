@@ -5,6 +5,7 @@
  * @date 2026-08-02
  */
 export const E_COUPON_GOODS_TYPE = "E_COUPON";
+
 export const APPOINTMENT_GOODS_TYPE = "APPOINTMENT_GOODS";
 
 export function isECoupon(goodsType: string | undefined) {

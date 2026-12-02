@@ -211,9 +211,11 @@ type SearchForm = {
 type TagType = "primary" | "success" | "warning" | "info" | "danger";
 
 const searchFormRef = ref<FormInstance | null>(null);
+
 const table = ref<TableInstance | null>(null);
 
 const loading = ref(true);
+
 const searchForm = reactive<SearchForm>({
   pageNumber: 1,
   pageSize: 20,
@@ -229,10 +231,15 @@ const searchForm = reactive<SearchForm>({
   keywords: "",
   serviceType: "",
 });
+
 const selectDate = ref<string[] | null>(null);
+
 const data = ref<AfterSaleRow[]>([]);
+
 const total = ref(0);
+
 const currentStatus = ref<TabPaneName>("");
+
 const afterSaleNumData = ref<AfterSaleNum>({});
 
 const serviceStatusWithCount = computed(() => {
@@ -285,6 +292,7 @@ function serviceTypeText(type: string | undefined) {
   };
   return map[type ?? ""] || type || "-";
 }
+
 function serviceTypeTagType(type: string | undefined): TagType {
   const map: Record<string, TagType> = {
     RETURN_MONEY: "primary",
@@ -293,6 +301,7 @@ function serviceTypeTagType(type: string | undefined): TagType {
   };
   return map[type ?? ""] || "info";
 }
+
 function serviceStatusText(status: string | undefined) {
   const map: Record<string, string> = {
     APPLY: "申请中",
@@ -307,6 +316,7 @@ function serviceStatusText(status: string | undefined) {
   };
   return map[status ?? ""] || status || "-";
 }
+
 function serviceStatusTagType(status: string | undefined): TagType {
   const map: Record<string, TagType> = {
     APPLY: "primary",
@@ -321,23 +331,28 @@ function serviceStatusTagType(status: string | undefined): TagType {
   };
   return map[status ?? ""] || "info";
 }
+
 function init() {
   getDataList();
   getAfterSaleNumData();
 }
+
 function changePage() {
   getDataList();
 }
+
 function changePageSize() {
   searchForm.pageNumber = 1;
   getDataList();
 }
+
 function handleSearch() {
   searchForm.pageNumber = 1;
   searchForm.pageSize = 20;
   getDataList();
   getAfterSaleNumData();
 }
+
 function selectDateRange(v: string[] | null) {
   if (v && v.length === 2) {
     searchForm.startDate = v[0];
@@ -347,6 +362,7 @@ function selectDateRange(v: string[] | null) {
     searchForm.endDate = "";
   }
 }
+
 function getDataList() {
   loading.value = true;
   API_Order.getAfterSaleOrderPage(searchForm).then((res) => {
@@ -357,6 +373,7 @@ function getDataList() {
     }
   });
 }
+
 function getAfterSaleNumData() {
   const { _serviceStatus: _status, ...searchParams } = searchForm;
   API_Order.getAfterSaleNumVO(searchParams).then((res) => {
@@ -365,15 +382,18 @@ function getAfterSaleNumData() {
     }
   });
 }
+
 function detail(v: AfterSaleRow) {
   customRouterPush({
     name: "after-order-detail",
     query: { sn: v.sn },
   });
 }
+
 function onStatusTabClick(tab: { paneName?: TabPaneName | string }) {
   serviceStatusClick(String(tab.paneName ?? ""));
 }
+
 function serviceStatusClick(item: string) {
   currentStatus.value = item;
   if (item === "" || item === undefined) {

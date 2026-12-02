@@ -80,6 +80,7 @@ type CouponPickerExpose = {
 type SaveResult = { success?: boolean; result?: unknown };
 
 const props = defineProps({ activity: { type: Object, default: null }, showActions: { type: Boolean, default: true }, readOnly: { type: Boolean, default: false } });
+
 const emit = defineEmits(['saved', 'cancel']);
 
 function asPrize(row: unknown): LotteryPrize {
@@ -98,10 +99,15 @@ const form = ref<LotteryFormModel>(
         prizes: [newPrize(), { name: '谢谢参与', type: 'THANKS', weight: 9000, points: 0, total: 0 }],
       }
 );
+
 const saving = ref(false);
+
 const picker = ref(false);
+
 const couponPicker = ref<CouponPickerExpose | null>(null);
+
 const selected = ref<CouponPickItem[]>([]);
+
 let pickIndex = 0;
 
 /** 创建积分奖草稿。 */

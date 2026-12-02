@@ -43,6 +43,7 @@ const props = defineProps({
     default: "500px",
   },
 });
+
 const emit = defineEmits(["update:modelValue", "input"]);
 const { formItem } = useFormItem();
 
@@ -79,10 +80,12 @@ function insertImage(arr: string[]) {
     window.tinymce!.get(tinymceId)!.insertContent(`<img  src="${url}" >`),
   );
 }
+
 function init() {
   // 初始化编辑器
   initTinymce();
 }
+
 function initTinymce() {
   window.tinymce!.init({
     selector: `#${tinymceId}`,
@@ -111,18 +114,22 @@ function initTinymce() {
     height: props.height,
   });
 }
+
 function getEditor() {
   // 获取 tinymce 实例（原组件无此方法，为对齐 seller 版暴露能力而新增）
   return window.tinymce?.get(tinymceId);
 }
+
 function setContent(value: string) {
   // 设置编辑器的内容
   window.tinymce!.get(tinymceId)!.setContent(value);
 }
+
 function getContent() {
   // 获取编辑器的内容
   return window.tinymce!.get(tinymceId)!.getContent();
 }
+
 function destroyTinymce() {
   const tinymce = window.tinymce!.get(tinymceId);
 

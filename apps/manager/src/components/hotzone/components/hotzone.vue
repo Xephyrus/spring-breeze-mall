@@ -81,6 +81,7 @@ const props = defineProps<{
   zonesInit?: HotzoneSetting[];
   max?: number;
 }>();
+
 const emit = defineEmits([
   "choose",
   "erase",
@@ -91,7 +92,9 @@ const emit = defineEmits([
 ]);
 
 const zones = ref<HotzoneSetting[]>([]);
+
 const zoneRefs = ref<ZoneInstance[]>([]);
+
 const instance = getCurrentInstance();
 
 onMounted(() => {

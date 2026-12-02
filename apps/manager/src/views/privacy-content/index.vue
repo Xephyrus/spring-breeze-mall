@@ -106,11 +106,17 @@ defineProps({
 });
 
 const loading = ref(false);
+
 const modalVisible = ref(false);
+
 const treeDataDefault = ref<TreeNode[]>([]);
+
 const treeData = ref<TreeNode[]>([]);
+
 const submitLoading = ref(false);
+
 const modalTitle = ref("");
+
 const form = reactive({
   type: "",
   article: {
@@ -123,6 +129,7 @@ const form = reactive({
   } as PrivacyArticle,
   id: "" as string | number,
 });
+
 const data = ref<PrivacyRow[]>([
   { name: "店铺入驻协议", type: "STORE_REGISTER" },
   { name: "用户协议", type: "USER_AGREEMENT" },
@@ -133,6 +140,7 @@ const data = ref<PrivacyRow[]>([
 
 
 const formRef = ref<FormInstance | null>(null);
+
 const editorRef = ref<{ clear: () => void } | null>(null);
 
 function init() {

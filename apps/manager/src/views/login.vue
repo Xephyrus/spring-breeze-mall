@@ -99,6 +99,7 @@ import { useAppStore } from "@/stores/app";
 import { useSiteSettings } from "@/composables/use-site-settings";
 
 type LoginTokens = { accessToken: string; refreshToken: string };
+
 type ManagerUserInfo = { avatar?: string };
 
 type VerifyExpose = {
@@ -107,11 +108,14 @@ type VerifyExpose = {
 };
 
 const router = useRouter();
+
 const appStore = useAppStore();
 
 const year = ref(new Date().getFullYear());
 const { copyrightOwner } = useSiteSettings();
+
 const loading = ref(false);
+
 const form = reactive({
   username: "",
   password: "",
@@ -124,6 +128,7 @@ const rules: FormRules = {
 };
 
 const usernameLoginFormRef = ref<FormInstance>();
+
 const verifyRef = ref<VerifyExpose>();
 
 function hideVerify() {

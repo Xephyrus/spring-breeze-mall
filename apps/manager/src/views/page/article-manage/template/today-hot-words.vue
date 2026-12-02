@@ -65,15 +65,20 @@ type HotWordForm = { keywords: string; point: number | undefined };
 const appStore = useAppStore();
 
 const submitLoading = ref(false);
+
 const modalTitle = ref("");
+
 const loading = ref(true);
+
 const modalVisible = ref(false);
 
 const form = reactive<HotWordForm>({
   keywords: "",
   point: 0,
 });
+
 const data = ref<string[]>([]);
+
 const formValidate = {
   keywords: [regular.REQUIRED, regular.VARCHAR20],
   point: [regular.REQUIRED, regular.NUMBER],

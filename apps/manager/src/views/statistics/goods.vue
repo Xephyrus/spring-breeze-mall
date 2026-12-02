@@ -116,10 +116,15 @@ const params = ref<StatsParams>({
   month: "",
   storeId: "",
 });
+
 const overview = ref<Record<string, MetricValue>>({});
+
 const refundRank = ref<RankItem[]>([]);
+
 const salesRank = ref<RankItem[]>([]);
+
 const categoryRank = ref<RankItem[]>([]);
+
 const metricDefs = ref<MetricDef[]>([
   {
     key: "netSalesAmount",

@@ -262,11 +262,14 @@ const DEFAULT_ITEM: Record<string, unknown> = {};
 // 这里显式声明为空对象：不臆造设计默认值，仅保证面板可正常加载。
 
 const defaults = ref<Record<string, string>>(DEFAULTS as Record<string, string>);
+
 const activeTab = ref("content");
+
 const tabs = ref([
         { key: "content", title: "内容" },
         { key: "style", title: "样式" },
       ]);
+
 const picModelFlag = ref(false);
 
 const firstItem = computed(() => {
@@ -340,6 +343,7 @@ const local = reactive<PanelOptions>({
 if (!Array.isArray(local.list) || !local.list?.[0]) {
   local.list = [{ ...DEFAULT_ITEM }];
 }
+
 const item = firstItem;
 if (item.value.showLogo === undefined) item.value.showLogo = true;
 if (item.value.showName === undefined) item.value.showName = true;

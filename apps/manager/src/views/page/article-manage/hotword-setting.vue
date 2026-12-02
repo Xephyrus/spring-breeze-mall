@@ -65,6 +65,7 @@ const formValidateRef = ref<FormInstance | null>(null);
 const formRefs: Record<string, typeof formValidateRef> = { formValidate: formValidateRef };
 
 const ruleValidate = ref<FormRules>({});
+
 const formValidate = ref<HotWordForm>({
   saveNum: 1,
   hotWordsSettingItems: [
@@ -87,6 +88,7 @@ function addSetItem() {
     });
   }
 }
+
 function submit(name: string) {
   const target = formRefs[name]?.value;
   if (!target) return;
@@ -98,6 +100,7 @@ function submit(name: string) {
     }
   });
 }
+
 function setupSetting() {
   setSetting(props.type || "HOT_WORDS", formValidate.value).then((res) => {
     if (res.success) {
@@ -107,6 +110,7 @@ function setupSetting() {
     }
   });
 }
+
 function init() {
   if (!props.res) {
     return;

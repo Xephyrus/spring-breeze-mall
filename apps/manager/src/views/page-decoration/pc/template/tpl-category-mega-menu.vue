@@ -145,8 +145,11 @@ type MegaCategoryNode = {
 };
 
 const systemCategories = ref<MegaCategoryNode[]>([]);
+
 const activeIndex = ref(-1);
+
 const activeCategory = ref<MegaCategoryNode | null>(null);
+
 const panelVisible = ref(false);
 
 const isCustomSource = computed(() => {

@@ -186,19 +186,24 @@ export const getPaymentSupportForm = () => {
 
 // 验证码源管理别名 (slider.vue)
 export const addVerification = createVerification;
+
 export const editVerification = updateVerification;
+
 export const delVerification = deleteVerification;
 
 // APP版本管理 (appVersion.vue)
 export const appVersionPage = (params?: Record<string, unknown>) => {
   return getRequest(`/other/appVersion`, params);
 };
+
 export const addVersion = (params?: Record<string, unknown>) => {
   return postRequest<null>(`/other/appVersion`, params);
 };
+
 export const editVersion = (params?: Record<string, unknown>, id?: Id) => {
   return putRequest<null>(`/other/appVersion/${id}`, params);
 };
+
 export const deleteVersion = (id: string | number) => {
   return deleteRequest<null>(`/other/appVersion/${id}`);
 };

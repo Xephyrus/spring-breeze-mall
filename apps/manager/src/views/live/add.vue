@@ -118,10 +118,13 @@ function buildEndTime(startTime: string, hours = 24) {
 const router = useRouter();
 
 const formRef = ref<FormInstance | null>(null);
+
 const ossManageRef = ref<OssManageExpose | null>(null);
 
 const picModelFlag = ref(false);
+
 const submitting = ref(false);
+
 const form = reactive<LiveForm>({
   title: "",
   displayMode: "0",
@@ -142,6 +145,7 @@ const validateTitle: FormItemRule["validator"] = (_rule, value, callback) => {
   }
   callback();
 };
+
 const rules = {
   title: [
     { required: true, message: "请输入直播标题", trigger: "blur" },
@@ -160,6 +164,7 @@ function openCoverPicker() {
     }
   });
 }
+
 function callbackSelected(val: { url?: string } | null | undefined) {
   picModelFlag.value = false;
   if (val?.url) {
@@ -167,6 +172,7 @@ function callbackSelected(val: { url?: string } | null | undefined) {
     formRef.value?.validateField("coverImg");
   }
 }
+
 function handleSubmit() {
   formRef.value?.validate((valid: boolean) => {
     if (!valid) return;
@@ -198,6 +204,7 @@ function handleSubmit() {
       });
   });
 }
+
 function handleBack() {
   router.push({ path: "/live-list" });
 }

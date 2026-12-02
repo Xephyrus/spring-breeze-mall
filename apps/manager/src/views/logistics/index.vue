@@ -133,9 +133,11 @@ const defaultForm = (): LogisticsForm => ({
 const normalizeStandBy = (value: unknown) => (value === true || value === "true" ? "true" : "false");
 
 const table = ref<TableInstance | null>(null);
+
 const formRef = ref<FormInstance | null>(null);
 
 const modalVisible = ref(false);
+
 const modalTitle = ref("");
 // 分页 / loading / data / total / 查询 交给 useTable；
 // 行的 switch / standBy 字段加工放在 resolve 里，行为与原来一致
@@ -161,7 +163,9 @@ const {
     return { records, total: r.result?.total || 0 };
   },
 });
+
 const form = ref(defaultForm());
+
 const formValidate = reactive({
   name: [
     {
@@ -178,7 +182,9 @@ const formValidate = reactive({
     },
   ],
 });
+
 const submitLoading = ref(false);
+
 const id = ref<string | number>("");
 
 function changeSwitch(row: LogisticsRow) {
@@ -196,6 +202,7 @@ function changeSwitch(row: LogisticsRow) {
     }
   });
 }
+
 function handleSubmit() {
   formRef.value?.validate((valid: boolean) => {
     if (!valid) return;
@@ -232,6 +239,7 @@ function handleSubmit() {
     }
   });
 }
+
 function add() {
   modalTitle.value = "添加";
   form.value = defaultForm();
@@ -240,6 +248,7 @@ function add() {
   });
   modalVisible.value = true;
 }
+
 function detail(v: LogisticsRow) {
   id.value = v.id ?? "";
   modalTitle.value = "修改";
@@ -251,6 +260,7 @@ function detail(v: LogisticsRow) {
   };
   modalVisible.value = true;
 }
+
 function remove(v: LogisticsRow) {
   Modal.confirm({
     title: "确认删除",

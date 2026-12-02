@@ -43,8 +43,11 @@ import { wechatSyncOptions, wechatSyncLabel, wechatSyncTag } from "@/utils/wecha
 defineOptions({ name: "wechatOrderList" });
 
 const orderListRef = ref<{ reload?: () => void } | null>(null);
+
 const retryingSn = ref("");
+
 const logVisible = ref(false);
+
 const logOrderSn = ref("");
 
 /** 展示当前订单所在微信支付流水的审计日志。 */

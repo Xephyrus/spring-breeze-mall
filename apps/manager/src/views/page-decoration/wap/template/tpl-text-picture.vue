@@ -38,12 +38,15 @@ import { cubeWrapperStyle, cubeImgStyle, cubeGapStyle } from "./cube-style";
 import type { CubeStyleRes, WapTemplateRes } from "../../types";
 
 defineOptions({ title: "文字图片模板" });
+
 const props = defineProps<{
   res: WapTemplateRes & CubeStyleRes & { list?: Array<{ title?: string; img?: string }> };
 }>();
 
 const wrapperStyle = computed(() => cubeWrapperStyle(props.res));
+
 const imgStyle = computed(() => cubeImgStyle(props.res));
+
 const gapStyle = computed(() => cubeGapStyle(props.res));
 </script>
 <style lang="scss" scoped>

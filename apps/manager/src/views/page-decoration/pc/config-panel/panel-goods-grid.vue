@@ -255,17 +255,22 @@ const defaultThumb = 'https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goo
 // 注入来自 pc/index.vue 的全局选择器
 /** 全局选择器回调类型 */
 type ImagePicker = (cb: (url: string) => void) => void;
+
 type LinkPicker = (cb: (payload: { url?: string; title?: string }) => void) => void;
+
 type GoodsPicker = (
   cb: (rows: Array<Record<string, unknown>>) => void,
   initialSelected?: Array<Record<string, unknown>>,
 ) => void;
 
 const openImagePicker = inject<ImagePicker | null>('openImagePicker', null);
+
 const openLinkPicker = inject<LinkPicker | null>('openLinkPicker', null);
+
 const openGoodsPicker = inject<GoodsPicker | null>('openGoodsPicker', null);
 
 const fallbackModal = ref(false);
+
 const tempSelectedGoods = ref<Array<Record<string, unknown>>>([]);
 
 // 1. 选择更多链接

@@ -175,6 +175,7 @@ export function unixSellerBillStatus(statusCode: string) {
       return '已完成'
   }
 }
+
 export function unixSwitchStatus(statusCode: string) {
   switch (statusCode) {
     case 'OPEN':

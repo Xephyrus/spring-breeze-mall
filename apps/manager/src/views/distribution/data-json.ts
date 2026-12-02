@@ -87,4 +87,5 @@ export const orderStatusList = [
 
 // 兼容别名导出
 export const bindStatusList = relationStatusList;
+
 export const bindChangeTypeList = customerRelationChangeTypeList;

@@ -37,6 +37,7 @@ const templatesWay = ref([
   { template: "statisticsHotWords", label: "热词统计" },
   { template: "setupHotWords", label: "设置热词" },
 ]);
+
 const currentTemplate = ref<string>("todayHotWords");
 </script>
 

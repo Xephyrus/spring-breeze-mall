@@ -138,11 +138,17 @@ const defaultForm = (): SliderForm => ({
 });
 
 const modalVisible = ref(false);
+
 const modalTitle = ref("");
+
 const loading = ref(true);
+
 const modalType = ref(0);
+
 const submitLoading = ref(false);
+
 const form = ref(defaultForm());
+
 const formValidate = reactive({
   name: [
     {
@@ -159,6 +165,7 @@ const formValidate = reactive({
     },
   ],
 });
+
 const searchForm = reactive<{
   pageNumber: number;
   pageSize: number;
@@ -172,7 +179,9 @@ const searchForm = reactive<{
   order: "desc",
   type: "RESOURCE",
 });
+
 const data = ref<SliderRow[]>([]);
+
 const total = ref(0);
 
 const formRef = ref<FormInstance | null>(null);

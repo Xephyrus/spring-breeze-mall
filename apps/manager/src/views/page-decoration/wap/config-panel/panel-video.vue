@@ -185,13 +185,18 @@ onMounted(() => {
 const DEFAULTS: Record<string, unknown> = {};
 
 const defaults = ref<Record<string, string>>(DEFAULTS as Record<string, string>);
+
 const activeTab = ref("content");
+
 const tabs = ref([
         { key: "content", title: "内容" },
         { key: "style", title: "样式" },
       ]);
+
 const aspectOptions = ref(["16:9", "4:3", "1:1"]);
+
 const picModelFlag = ref(false);
+
 const currentField = ref("videoUrl");
 
 const item = computed(() => {

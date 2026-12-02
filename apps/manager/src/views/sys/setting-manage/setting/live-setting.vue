@@ -108,6 +108,7 @@ const OPTIONAL_FIELDS: Array<keyof LiveSettingForm> = ["mpPushDomain", "callBack
 const props = defineProps(["res", "type"]);
 
 const ruleValidate = ref<FormRules>({});
+
 const formValidate = ref<LiveSettingForm>({ ...DEFAULT_FORM });
 
 // 模板 ref 与 data 字段同名陷阱：模板 ref 改名为 formValidateRef，通过映射表支持 submit(name) 动态取值

@@ -116,9 +116,11 @@ type LiveDetail = Partial<LiveForm> & { status?: string; endTime?: string };
 type OssManageExpose = { selectImage?: boolean };
 
 const route = useRoute();
+
 const router = useRouter();
 
 const formRef = ref<FormInstance | null>(null);
+
 const ossManageRef = ref<OssManageExpose | null>(null);
 
 function getCharLength(str: string | undefined | null) {
@@ -170,10 +172,15 @@ const validateTitle: FormItemRule["validator"] = (_rule, value, callback) => {
 };
 
 const picModelFlag = ref(false);
+
 const loading = ref(false);
+
 const submitting = ref(false);
+
 const liveId = ref("");
+
 const endTime = ref("");
+
 const form = reactive<LiveForm>({
   title: "",
   displayMode: "0",
@@ -182,6 +189,7 @@ const form = reactive<LiveForm>({
   liveIntroduce: "",
   liveStatus: "NEW",
 });
+
 const rules = reactive({
   title: [
     { required: true, message: "请输入直播标题", trigger: "blur" },
@@ -206,10 +214,12 @@ function liveStatusText(status: string | undefined) {
   const map: Record<string, string> = { NEW: "未开始", LIVING: "直播中", ENDED: "已结束" };
   return map[status ?? ""] || "未知";
 }
+
 function liveStatusTagType(status: string | undefined): "primary" | "success" | "warning" | "info" | "danger" {
   const map: Record<string, "primary" | "success" | "warning" | "info" | "danger"> = { NEW: "info", LIVING: "success", ENDED: "warning" };
   return map[status ?? ""] || "info";
 }
+
 function openCoverPicker() {
   picModelFlag.value = true;
   nextTick(() => {
@@ -218,6 +228,7 @@ function openCoverPicker() {
     }
   });
 }
+
 function callbackSelected(val: { url?: string } | null | undefined) {
   picModelFlag.value = false;
   if (val?.url) {
@@ -225,6 +236,7 @@ function callbackSelected(val: { url?: string } | null | undefined) {
     formRef.value?.validateField("coverImg");
   }
 }
+
 function loadDetail() {
   loading.value = true;
   getLiveInfo(liveId.value)
@@ -245,6 +257,7 @@ function loadDetail() {
       loading.value = false;
     });
 }
+
 function handleSubmit() {
   formRef.value?.validate((valid: boolean) => {
     if (!valid) return;
@@ -279,6 +292,7 @@ function handleSubmit() {
       });
   });
 }
+
 function handleBack() {
   router.push({ path: "/live-list" });
 }

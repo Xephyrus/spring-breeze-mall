@@ -285,6 +285,7 @@ import PanelNotice from './panel-notice.vue';
  * 用精确类型反而会让 `selectedRow`（PcRow | null）赋值失败。
  */
 type PanelRowLike = LooseRecord;
+
 type PanelComponentLike = LooseRecord;
 
 const props = withDefaults(
@@ -302,6 +303,7 @@ const props = withDefaults(
  * 这里做一次显式转换，避免把 null 传进去。
  */
 const rowForPanel = computed(() => props.selectedRow ?? undefined);
+
 const componentForPanel = computed(() => props.selectedComponent ?? undefined);
 
 /**

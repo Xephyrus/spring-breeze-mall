@@ -46,7 +46,9 @@ type SettlementRow = {
 
 
 const loading = ref(false);
+
 const dateRange = ref<string[]>([]);
+
 const data = ref<SettlementRow[]>([]);
 
 onMounted(() => {
@@ -61,6 +63,7 @@ function buildParams() {
   }
   return p;
 }
+
 function loadData() {
   loading.value = true;
   API_Finance.getStoreSettlementReport(buildParams()).then((res) => {
@@ -68,6 +71,7 @@ function loadData() {
     if (res.success) data.value = res.result || [];
   });
 }
+
 function handleExport() {
   API_Finance.exportStoreSettlementReport(buildParams()).then((res) => {
     downloadBlob(res as unknown as Blob, "店铺结算汇总.xlsx");

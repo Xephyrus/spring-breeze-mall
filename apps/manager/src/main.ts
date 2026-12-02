@@ -34,6 +34,7 @@ if (aMapSecurityJsCode) {
 }
 
 const PC_URL = BASE.PC_URL;
+
 const WAP_URL = BASE.WAP_URL;
 
 // 刷新深链（如 /member/user-manage）前先从缓存注册动态路由

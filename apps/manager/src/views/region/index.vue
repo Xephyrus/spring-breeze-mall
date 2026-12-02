@@ -57,8 +57,11 @@ type RegionRow = {
 type MessageHandle = { close: () => void };
 
 const loading = ref(false);
+
 const asyncLoading = ref(false);
+
 const num = ref(10);
+
 const tableData = ref<RegionRow[]>([]);
 const levelMap: Record<string, string> = {
   country: "国家",

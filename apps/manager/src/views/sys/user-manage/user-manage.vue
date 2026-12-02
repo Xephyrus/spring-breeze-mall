@@ -195,7 +195,9 @@ type PageRecords<T> = { records?: T[]; total?: number };
 type SortChangePayload = { prop?: string | null; order?: string | null };
 
 const loading = ref(true);
+
 const selectCount = ref(0);
+
 const selectList = ref<UserRow[]>([]);
 // 未在 data 声明、原直接挂在 this 上的字段
 const searchForm = reactive({
@@ -207,9 +209,13 @@ const searchForm = reactive({
   sort: "createTime",
   order: "desc",
 });
+
 const modalType = ref(0);
+
 const userModalVisible = ref(false);
+
 const modalTitle = ref("");
+
 const form = ref<UserForm>({
   username: "",
   nickName: "",
@@ -222,8 +228,11 @@ const form = ref<UserForm>({
   departmentId: 0,
   departmentTitle: "",
 });
+
 const roleList = ref<RoleBrief[]>([]);
+
 const errorPass = ref("");
+
 const formValidate = reactive({
   username: [{ required: true, message: "用户名不能为空", trigger: "blur" }],
   password: [{ required: true, message: "密码不能为空", trigger: "blur" }],
@@ -236,14 +245,21 @@ const formValidate = reactive({
     { type: "email", message: "邮箱格式不正确" },
   ],
 });
+
 const submitLoading = ref(false);
+
 const data = ref<UserRow[]>([]);
+
 const total = ref(0);
 
 const searchFormRef = ref<FormInstance>();
+
 const depRef = ref<InstanceType<typeof departmentChoose> | null>(null);
+
 const tableRef = ref<TableInstance>();
+
 const formRef = ref<FormInstance>();
+
 const depTreeRef = ref<DepartmentTreeExpose>();
 
 function init() {

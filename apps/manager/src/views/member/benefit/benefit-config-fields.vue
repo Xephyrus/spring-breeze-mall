@@ -37,6 +37,7 @@ import type { BenefitForm } from './types';
 
 /** 与 BenefitFormFields 共享同一个表单对象（对象型 v-model） */
 const form = defineModel<BenefitForm>("form", { required: true });
+
 const typeDescription = computed(() => ({
   GRADE_BADGE: '展示会员的等级徽章。请在下方配置权益图标和介绍，并在客户等级中关联使用。',
   EXCLUSIVE_CUSTOMER_SERVICE: '展示会员专属客服权益。会员可通过商城现有客服入口联系，具体服务内容请在权益介绍中说明。',

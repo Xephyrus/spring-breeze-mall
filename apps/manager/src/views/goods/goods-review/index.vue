@@ -512,15 +512,22 @@ import { ElMessage, ElMessageBox } from "element-plus";
 defineOptions({ name: "goods-review" });
 
 const searchFormRef = ref<{ resetFields?: () => void } | null>(null);
+
 const table = ref<{ clearSelection?: () => void } | null>(null);
 
 /** 当前查看的评价详情（含商品/会员/订单信息，形状同列表行） */
 const infoData = ref<ReviewRow>({});
+
 const infoFlag = ref(false);
+
 const infoLoading = ref(false);
+
 const infoTitle = ref("");
+
 const currentReviewId = ref("");
+
 const detailStatusReady = ref(false);
+
 const dateRange = ref<[string, string] | []>([]);
 
 /** 从任意形态（字符串/对象/JSON 文本）里提取单个图片地址 */
@@ -590,6 +597,7 @@ function parseImageList(value: unknown): string[] {
 }
 
 const memberIdCache = new Map();
+
 const storeNameCache = new Map();
 
 /** 评价行（后端 DTO，字段多且会扩容） */

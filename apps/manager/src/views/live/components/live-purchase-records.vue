@@ -110,7 +110,9 @@ type LiveOrder = {
 
 
 const loading = ref(false);
+
 const orderList = ref<LiveOrder[]>([]);
+
 const pagination = reactive({
   pageNumber: 1,
   pageSize: 5,
@@ -132,15 +134,18 @@ onMounted(() => {
 function refresh() {
   loadData();
 }
+
 function formatTime(time: string | number | null | undefined) {
   if (!time) return "-";
   if (typeof time === "string" && time.includes("-")) return time;
   const ts = typeof time === "number" ? (time > 1e12 ? time / 1000 : time) : time;
   return unixToDate(ts);
 }
+
 function formatPrice(val: string | number | null | undefined) {
   return unitPrice(val, "￥");
 }
+
 function getOrderItems(order: LiveOrder): OrderItem[] {
   if (order.orderItems?.length) return order.orderItems;
   if (order.groupGoodsId) {
@@ -155,14 +160,17 @@ function getOrderItems(order: LiveOrder): OrderItem[] {
   }
   return [];
 }
+
 function clientTypeText(v: string | undefined) {
   const map: Record<string, string> = { H5: "移动端", PC: "PC端", WECHAT_MP: "小程序端", APP: "移动应用端" };
   return map[v ?? ""] || v || "-";
 }
+
 function clientTypeDotClass(v: string | undefined) {
   const map: Record<string, string> = { H5: "warning", PC: "primary", WECHAT_MP: "success", APP: "info" };
   return map[v ?? ""] || "info";
 }
+
 function orderPromotionText(v: string | undefined) {
   const map: Record<string, string> = {
     NORMAL: "普通订单",
@@ -173,6 +181,7 @@ function orderPromotionText(v: string | undefined) {
   };
   return map[v ?? ""] || v || "-";
 }
+
 function orderStatusText(v: string | undefined) {
   const map: Record<string, string> = {
     UNPAID: "未付款",
@@ -187,6 +196,7 @@ function orderStatusText(v: string | undefined) {
   };
   return map[v ?? ""] || v || "-";
 }
+
 function orderStatusDotClass(v: string | undefined) {
   const map: Record<string, string> = {
     UNPAID: "danger",
@@ -201,15 +211,18 @@ function orderStatusDotClass(v: string | undefined) {
   };
   return map[v ?? ""] || "info";
 }
+
 function copySn(sn: string | undefined) {
   if (!sn) return;
   navigator.clipboard.writeText(sn);
   ElMessage.success("订单编号已复制");
 }
+
 function onPageSizeChange() {
   pagination.pageNumber = 1;
   loadData();
 }
+
 function loadData() {
   if (!props.liveId) return;
   loading.value = true;

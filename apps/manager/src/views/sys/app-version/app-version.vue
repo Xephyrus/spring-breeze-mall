@@ -165,9 +165,13 @@ import * as API_Setting from "@/api/setting";
 defineOptions({ name: "appVersion" });
 
 const queryModalVisible = ref(false);
+
 const queryModalTitle = ref("查看更新信息");
+
 const modalVisible = ref(false);
+
 const modalTitle = ref("");
+
 const modalType = ref(0);
 // 分页 / loading / data / total / 查询 交给 useTable
 const {
@@ -207,13 +211,16 @@ const form = ref<AppVersionForm>({
   content: "",
   versionUpdateDate: "",
 });
+
 const versionUpdateDate = ref("");
+
 const formValidate = reactive({
   version: [{ required: true, message: "版本号不能为空", trigger: "blur" }],
   versionName: [{ required: true, message: "版本名称不能为空", trigger: "blur" }],
   downloadUrl: [{ required: true, message: "下载地址不能为空", trigger: "blur" }],
   versionUpdateDate: [{ required: true, message: "更新时间不能为空" }],
 });
+
 const submitLoading = ref(false);
 
 const formRef = ref<FormInstance | null>(null);

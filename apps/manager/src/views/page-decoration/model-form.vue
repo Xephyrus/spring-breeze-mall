@@ -182,7 +182,9 @@ const props = defineProps<{ data: LooseRecord }>();
 const data = computed(() => props.data);
 
 const picModelFlag = ref(false);
+
 const showModal = ref(false);
+
 const showModalNav = ref(false);
 /** 导航项 */
 type NavItem = { title?: string; url?: string; type?: string; img?: string };
@@ -191,8 +193,11 @@ type NavItem = { title?: string; url?: string; type?: string; img?: string };
 type TopAdvert = { img?: string; size?: string; url?: string; type?: string; bgColor?: string | null };
 
 const navListBackup = ref<Record<string, unknown> | null>(null);
+
 const draftTopAdvert = ref<TopAdvert | null>(null);
+
 const selectedNav = ref<NavItem | null>(null);
+
 const topAdvert = ref({
   type: "topAdvert",
   img: "",
@@ -200,7 +205,9 @@ const topAdvert = ref({
   bgColor: "#de000d",
   size: "1200*80",
 });
+
 const currentIndex = ref(0);
+
 const navList = ref({
   type: "navBar",
   list: [
@@ -213,6 +220,7 @@ const navList = ref({
 });
 
 const liliDialogRef = ref<{ open: (mode: string) => void } | null>(null);
+
 const ossManageRef = ref<{ selectImage?: boolean; fileType?: string } | null>(null);
 
 // 父组件 renovation.vue 通过 $refs.modelForm 读取并整体赋值 navList / topAdvert

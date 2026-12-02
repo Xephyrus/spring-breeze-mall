@@ -52,6 +52,7 @@ defineOptions({ name: "manager-procurement-order-detail" });
 const route = useRoute();
 
 const detail = ref<LooseRecord>({});
+
 const reasonOptions = ref<Array<{ id?: string | number; reason?: string; name?: string }>>([]);
 
 const stockReasonText = computed(() => {

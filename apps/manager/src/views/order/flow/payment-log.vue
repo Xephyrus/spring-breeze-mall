@@ -123,13 +123,16 @@ const { loading, data, total, searchForm, getDataList } = useTable(
 function init() {
   getDataList();
 }
+
 function changePage() {
   getDataList();
 }
+
 function changePageSize() {
   searchForm.pageNumber = 1;
   getDataList();
 }
+
 function handleSearch() {
   searchForm.pageNumber = 1;
   searchForm.pageSize = 20;

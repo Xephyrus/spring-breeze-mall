@@ -293,12 +293,15 @@ const defaultForm = (): ExperienceForm => ({
 });
 
 const loading = ref(false);
+
 const submitLoading = ref(false);
+
 const form = ref(defaultForm());
 
 function formatInputValue(v: number | string | null | undefined) {
   return v == null ? "" : String(v);
 }
+
 function getRawInputValue(v: unknown) {
   if (v && typeof v === "object" && "target" in v) {
     const target = (v as { target?: { value?: unknown } }).target;
@@ -306,6 +309,7 @@ function getRawInputValue(v: unknown) {
   }
   return v;
 }
+
 function updateRuleEnabled(index: number, enabled: boolean | string | number) {
   const item = form.value.items[index] || defaultRuleItem(RULE_OPTIONS[index] || { ruleKey: "", ruleName: "" });
   form.value.items[index] = {
@@ -313,6 +317,7 @@ function updateRuleEnabled(index: number, enabled: boolean | string | number) {
     enabled: !!enabled,
   };
 }
+
 function updateRuleValue(index: number, v: unknown) {
   const raw = getRawInputValue(v);
   const next = Number(raw);
@@ -322,6 +327,7 @@ function updateRuleValue(index: number, v: unknown) {
     value: Number.isFinite(next) ? next : null,
   };
 }
+
 function commitRuleValue(index: number) {
   const item = form.value.items[index] || defaultRuleItem(RULE_OPTIONS[index] || { ruleKey: "", ruleName: "" });
   const next = Number(item.value);
@@ -336,6 +342,7 @@ function commitRuleValue(index: number) {
     value,
   };
 }
+
 function updateRuleMaxValue(index: number, v: unknown) {
   const raw = getRawInputValue(v);
   const item = form.value.items[index] || defaultRuleItem(RULE_OPTIONS[index] || { ruleKey: "", ruleName: "" });
@@ -352,6 +359,7 @@ function updateRuleMaxValue(index: number, v: unknown) {
     maxValue: Number.isFinite(next) ? next : null,
   };
 }
+
 function commitRuleMaxValue(index: number) {
   const item = form.value.items[index] || defaultRuleItem(RULE_OPTIONS[index] || { ruleKey: "", ruleName: "" });
   if (item.maxValue == null) {
@@ -367,6 +375,7 @@ function commitRuleMaxValue(index: number) {
     maxValue: Number.isFinite(next) && next >= 1 ? Math.floor(next) : null,
   };
 }
+
 function normalizeConfig(val: unknown): ExperienceConfig {
   if (!val) return {};
   if (typeof val === "string") {
@@ -379,6 +388,7 @@ function normalizeConfig(val: unknown): ExperienceConfig {
   if (typeof val === "object") return val as ExperienceConfig;
   return {};
 }
+
 function normalizeItems(items: RuleItem[] | undefined): RuleItem[] {
   const map: Record<string, RuleItem> = {};
   if (Array.isArray(items)) {
@@ -398,6 +408,7 @@ function normalizeItems(items: RuleItem[] | undefined): RuleItem[] {
     };
   });
 }
+
 function loadData() {
   loading.value = true;
   getSetting("EXPERIENCE_SETTING")
@@ -416,6 +427,7 @@ function loadData() {
       loading.value = false;
     });
 }
+
 function validateForm() {
   const invalid = form.value.items.find((item) => {
     const v = Number(item.value);
@@ -432,6 +444,7 @@ function validateForm() {
   }
   return true;
 }
+
 function submit() {
   if (!validateForm()) return;
   const payload = {

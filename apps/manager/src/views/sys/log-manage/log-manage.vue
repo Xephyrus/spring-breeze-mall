@@ -98,6 +98,7 @@ const {
 
 // 模板 ref：searchForm 与 reactive 数据同名，改名避免互相覆盖；table 未被 script 使用，仅为保留模板 ref 声明
 const searchFormRef = ref<FormInstance | null>(null);
+
 const tableRef = ref<TableInstance | null>(null);
 
 function selectDateRange(v: string[] | null) {
@@ -109,6 +110,7 @@ function selectDateRange(v: string[] | null) {
     searchForm.endDate = "";
   }
 }
+
 function handleSearch() {
   searchForm.pageNumber = 1;
   if (selectDate.value && selectDate.value.length === 2) {

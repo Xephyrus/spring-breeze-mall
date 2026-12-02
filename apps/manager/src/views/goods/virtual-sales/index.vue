@@ -263,19 +263,29 @@ type SkuRow = {
 };
 
 const searchFormRef = ref<FormRefLike | null>(null);
+
 const tableRef = ref<TableRefLike | null>(null);
 
 const loading = ref(true);
+
 const editModalVisible = ref(false);
+
 const modalSubmitting = ref(false);
+
 const modalMode = ref("single");
+
 const currentSku = ref<SkuRow | null>(null);
+
 const currentIndex = ref(-1);
+
 const selectedRows = ref<SkuRow[]>([]);
+
 const salesTab = ref<string>("all");
+
 const editForm = reactive({
   virtualSales: 0 as number | undefined,
 });
+
 const searchForm = ref({
   pageNumber: 1,
   pageSize: 20,
@@ -286,32 +296,40 @@ const searchForm = ref({
   sn: "",
   storeName: "",
 });
+
 const data = ref<SkuRow[]>([]);
+
 const total = ref(0);
+
 let dataRequestId = 0;
 
 function init() {
   getDataList();
 }
+
 function changePage(v: number) {
   searchForm.value.pageNumber = v;
   getDataList();
 }
+
 function changePageSize(v: number) {
   searchForm.value.pageNumber = 1;
   searchForm.value.pageSize = v;
   getDataList();
 }
+
 function handleSearch() {
   searchForm.value.pageNumber = 1;
   getDataList();
 }
+
 function handleSalesTabChange() {
   searchForm.value.pageNumber = 1;
   selectedRows.value = [];
   tableRef.value?.clearSelection?.();
   getDataList();
 }
+
 function handleReset() {
   searchForm.value = {
     pageNumber: 1,
@@ -325,6 +343,7 @@ function handleReset() {
   };
   getDataList();
 }
+
 function changeSort(raw: unknown) {
   const data = (raw ?? {}) as { column?: { property?: string }; prop?: string; order?: string | null };
   const { column, prop, order } = data as {
@@ -342,9 +361,11 @@ function changeSort(raw: unknown) {
   }
   getDataList();
 }
+
 function handleSelectionChange(selection: SkuRow[]) {
   selectedRows.value = selection;
 }
+
 function getDataList() {
   const requestId = ++dataRequestId;
   loading.value = true;
@@ -385,12 +406,14 @@ function getDataList() {
       if (requestId === dataRequestId) loading.value = false;
     });
 }
+
 function getVirtualSalesValue(row: SkuRow) {
   const field = VIRTUAL_SALES_FIELDS.find(
     (item) => row[item] !== undefined && row[item] !== null && row[item] !== ""
   );
   return field ? Number(row[field]) || 0 : 0;
 }
+
 function openVirtualSalesModal(row: SkuRow, index: number) {
   modalMode.value = "single";
   currentSku.value = { ...row };
@@ -398,6 +421,7 @@ function openVirtualSalesModal(row: SkuRow, index: number) {
   editForm.virtualSales = getVirtualSalesValue(row);
   editModalVisible.value = true;
 }
+
 function openBatchVirtualSalesModal() {
   if (!selectedRows.value.length) {
     ElMessage.warning("请先选择要设置的商品规格");
@@ -409,14 +433,17 @@ function openBatchVirtualSalesModal() {
   editForm.virtualSales = 0;
   editModalVisible.value = true;
 }
+
 function handleCancelVirtualSales() {
   if (modalSubmitting.value) return;
   resetVirtualSalesModal();
 }
+
 function handleBeforeCloseVirtualSales(done: () => void) {
   if (modalSubmitting.value) return;
   done();
 }
+
 function resetVirtualSalesModal() {
   editModalVisible.value = false;
   modalMode.value = "single";
@@ -424,6 +451,7 @@ function resetVirtualSalesModal() {
   currentIndex.value = -1;
   editForm.virtualSales = 0;
 }
+
 function handleSubmitVirtualSales() {
   const virtualSales = Number(editForm.virtualSales);
   if (!Number.isInteger(virtualSales) || virtualSales < 0) {
@@ -466,6 +494,7 @@ function handleSubmitVirtualSales() {
       modalSubmitting.value = false;
     });
 }
+
 function handleBatchSubmitVirtualSales(virtualSales: number) {
   const skuIds = selectedRows.value.map((item) => item.id).filter((id): id is string | number => id !== undefined);
   if (!skuIds.length) {
@@ -500,6 +529,7 @@ function handleBatchSubmitVirtualSales(virtualSales: number) {
       modalSubmitting.value = false;
     });
 }
+
 function getTotalSales(row: SkuRow) {
   return (Number(row.buyCount) || 0) + (Number(row.virtualSalesInput) || 0);
 }

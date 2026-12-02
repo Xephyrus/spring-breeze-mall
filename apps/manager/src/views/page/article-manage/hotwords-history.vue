@@ -36,8 +36,11 @@ type HotWordPoint = Record<string, unknown>;
 const params = ref<{ date: string }>({
   date: "",
 });
+
 const hotWordsChart = ref<Chart | null>(null);
+
 const hotWordsData = ref<HotWordPoint[]>([]);
+
 const endMonth = ref<string | null>(null);
 
 // 原 created
@@ -51,10 +54,12 @@ function disabledDate(date: Date) {
   }
   return date && date > new Date();
 }
+
 function getDate(monthStr: string) {
   const [year, month] = monthStr.split("-");
   return new Date(Number(year), Number(month), 0);
 }
+
 async function search(val: string | undefined = undefined) {
   if (val) {
     params.value.date = val;
@@ -74,6 +79,7 @@ async function search(val: string | undefined = undefined) {
     }
   }
 }
+
 function init() {
   const chart = new Chart({
     container: "container",

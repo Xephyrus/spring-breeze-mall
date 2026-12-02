@@ -16,10 +16,13 @@ import { computed } from "vue";
 import { cubeWrapperStyle, cubeImgStyle, cubeGapStyle } from "./cube-style";
 
 defineOptions({ title: "两张横图" });
+
 const props = defineProps<{ res: WapTemplateRes & CubeStyleRes & { list?: Array<{ img?: string }> } }>();
 
 const wrapperStyle = computed(() => cubeWrapperStyle(props.res));
+
 const imgStyle = computed(() => cubeImgStyle(props.res));
+
 const gapStyle = computed(() => cubeGapStyle(props.res));
 </script>
 <style lang="scss" scoped>

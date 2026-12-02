@@ -45,7 +45,9 @@ const params = ref<HotWordParams>({
 });
 // G2 Chart 实例不做深度响应式（避免 Proxy 包装破坏图表内部状态）
 const hotWordsChart = shallowRef<Chart | null>(null);
+
 const hotWordsData = ref<HotWordStat[]>([]);
+
 const hasData = ref(true);
 
 // 历史遗留：原 watch 监听的 year 从未在 data 中声明，此处补齐声明以保留监听行为

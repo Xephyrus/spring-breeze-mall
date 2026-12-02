@@ -33,6 +33,7 @@ type LedgerRow = {
 
 
 const loading = ref(false);
+
 const data = ref<LedgerRow[]>([]);
 
 onMounted(() => {
@@ -46,6 +47,7 @@ function loadData() {
     if (res.success) data.value = res.result || [];
   });
 }
+
 function handleExport() {
   API_Finance.exportSettlementLedger({}).then((res) => {
     downloadBlob(res as unknown as Blob, "结算台账.xlsx");

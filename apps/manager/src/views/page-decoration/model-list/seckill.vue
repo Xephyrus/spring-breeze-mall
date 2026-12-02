@@ -52,6 +52,7 @@ type SeckillSlot = { time?: string | number };
 const options = ref(props.data.options); // 当前数据
 const actStatus = ref(0); // 0 未开始  1 进行中   2 已结束
 const actName = ref("限时秒杀");
+
 const currHour = ref<string | number>(0); // 当前秒杀场
 const diffSeconds = ref(0); // 倒计时秒数
 /** 展示用的补零字符串；归零时也会被赋 number，故放宽 */

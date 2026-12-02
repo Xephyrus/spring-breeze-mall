@@ -106,6 +106,7 @@ const boxStyle = computed<CSSProperties>(() => {
     width: "100%",
   };
 });
+
 const aspectPadding = computed(() => getAspectPadding(item.value.aspectRatio));
 </script>
 <style lang="scss" scoped>

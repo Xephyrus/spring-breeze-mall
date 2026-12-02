@@ -106,9 +106,11 @@ const props = defineProps({
         default: null
     }
 });
+
 const emit = defineEmits(['content']);
 
 const currentIndex = ref(0);
+
 const conData = ref(props.data);
 /** 导航项 */
 type NavItem = {
@@ -133,11 +135,17 @@ type GoodsItem = {
 };
 
 const selected = ref<NavItem & GoodsItem>({});
+
 const editTarget = ref<(NavItem & GoodsItem) | null>(null);
+
 const showModal = ref(false);
+
 const showGoodsModal = ref(false);
+
 const showContent = ref(true);
+
 const draftNavList = ref<NavItem[]>([]);
+
 const draftGoodsList = ref<GoodsItem[]>([]);
 
 const liliDialogRef = ref<{
@@ -156,22 +164,27 @@ watch(conData, function(val: unknown){
 function cloneList(list: NavItem[]) {
     return JSON.parse(JSON.stringify(list || []));
 }
+
 function cloneItem<T extends Record<string, unknown>>(item: T): T {
     return JSON.parse(JSON.stringify(item || {}));
 }
+
 function changeCurr(index: number){
     currentIndex.value = index;
 }
+
 function handleSelectModel () {
     draftNavList.value = cloneList(conData.value.options.navList);
     draftGoodsList.value = cloneList(conData.value.options.list);
     showModal.value = true;
 }
+
 function handleSelectGoods(item: GoodsItem) {
     editTarget.value = item;
     selected.value = cloneItem(item);
     showGoodsModal.value = true;
 }
+
 function handleOpenGoodsPicker() {
     if (!liliDialogRef.value) return;
     liliDialogRef.value.open('goods');
@@ -181,6 +194,7 @@ function handleOpenGoodsPicker() {
         }
     }, 500);
 }
+
 function selectedGoodsData(val: unknown){
     const list = Array.isArray(val) ? (val as GoodsItem[]) : [];
     if (!list.length) return;
@@ -190,20 +204,24 @@ function selectedGoodsData(val: unknown){
     selected.value.name = goods.goodsName;
     selected.value.url = `/goodsDetail?skuId=${goods.id}&goodsId=${goods.goodsId}`;
 }
+
 function handleDelNav(index: number){
     draftNavList.value.splice(index,1);
     draftGoodsList.value.splice(index,1);
 }
+
 function handleAddNav(){
     // 导航项与商品项一一对应（handleDelNav 也是按下标同时删）
     draftNavList.value.push({ title:'', desc:'' });
     draftGoodsList.value.push({ img:'', name:'', price:0, url:'' });
 }
+
 function handleCancelModal() {
     draftNavList.value = [];
     draftGoodsList.value = [];
     showModal.value = false;
 }
+
 function handleConfirmModal() {
     conData.value.options.navList = cloneList(draftNavList.value);
     conData.value.options.list = cloneList(draftGoodsList.value);
@@ -215,11 +233,13 @@ function handleConfirmModal() {
     });
     showModal.value = false;
 }
+
 function handleCancelGoodsModal() {
     editTarget.value = null;
     selected.value = {};
     showGoodsModal.value = false;
 }
+
 function handleConfirmGoodsModal() {
     if (editTarget.value) {
         Object.assign(editTarget.value, cloneItem(selected.value));

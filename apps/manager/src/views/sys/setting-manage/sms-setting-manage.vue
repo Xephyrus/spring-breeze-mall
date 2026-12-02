@@ -59,9 +59,13 @@ const formRef = ref<FormInstance | null>(null);
 const submitLoading = ref(false);
 // data 中原有的 template 字段即上方 import 的模块本身，顶层导入已可直接访问，不再重复声明
 const selected = ref("");
+
 const modalTitle = ref("设置");
+
 const modalVisible = ref(false);
+
 const form = ref<SmsForm>({});
+
 const formValidate = reactive<FormRules>({});
 
 function init() {

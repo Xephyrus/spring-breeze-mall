@@ -340,9 +340,11 @@ function setOption(key: string, value: string) {
 
 // 全局选择器注入
 type ImagePicker = (cb: (url: string) => void) => void;
+
 type LinkPicker = (cb: (payload: { url?: string; title?: string }) => void) => void;
 
 const openImagePicker = inject<ImagePicker | null>('openImagePicker', null);
+
 const openLinkPicker = inject<LinkPicker | null>('openLinkPicker', null);
 
 // 初始化缺省配置

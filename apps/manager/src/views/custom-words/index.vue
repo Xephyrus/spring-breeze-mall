@@ -80,21 +80,29 @@ type CustomWordRow = {
 
 
 const table = ref<TableInstance | null>(null);
+
 const formRef = ref<FormInstance | null>(null);
 
 const modalType = ref(0);
+
 const modalVisible = ref(false);
+
 const modalTitle = ref("");
+
 const currentId = ref("");
 
 const form = ref<{ name: string }>({
   name: "",
 });
+
 const formValidate = reactive({
   name: [regular.REQUIRED, regular.VARCHAR20],
 });
+
 const submitLoading = ref(false);
+
 const selectList = ref<CustomWordRow[]>([]);
+
 const selectCount = ref(0);
 
 const { loading, data, total, searchForm, getDataList } = useTable(

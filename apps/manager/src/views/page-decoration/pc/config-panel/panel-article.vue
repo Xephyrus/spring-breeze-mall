@@ -174,7 +174,9 @@ if (!local.textAlign) local.textAlign = 'left';
 if (!local.content) local.content = defaultArticleHtml;
 
 const editMode = ref('rich');
+
 const openEditorDialog = ref(false);
+
 const tempContent = ref(local.content || defaultArticleHtml);
 
 watch(openEditorDialog, (val: unknown) => {

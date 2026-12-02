@@ -17,6 +17,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 const props = defineProps(['res'])
+
 const px = (v: unknown) => `${(Number(v) || 0) / 2}px`
 const wrapperBg = computed(() => {
     const r = props.res || {}

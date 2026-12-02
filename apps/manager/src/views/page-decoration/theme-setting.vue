@@ -247,7 +247,9 @@ const PRESET_THEMES = [
 ];
 
 const loading = ref(false);
+
 const saveLoading = ref(false);
+
 const presetThemes = ref(PRESET_THEMES);
 // form 在 loadSetting 中被整体替换，使用 ref
 const form = ref<LooseRecord>({
@@ -299,6 +301,7 @@ function isActivePreset(item: { themeColor?: string; aiderLightColor?: string; p
       String(item.aiderLightColor ?? "").toLowerCase()
   );
 }
+
 function selectPreset(item: {
   themeColor?: string;
   aiderLightColor?: string;
@@ -309,6 +312,7 @@ function selectPreset(item: {
   form.value.themeColor = item.themeColor;
   form.value.aiderLightColor = item.aiderLightColor;
 }
+
 function loadSetting() {
   loading.value = true;
   getSetting(SETTING_KEY)
@@ -326,6 +330,7 @@ function loadSetting() {
       loading.value = false;
     });
 }
+
 function submit() {
   if (!form.value.themeColor || !form.value.aiderLightColor) {
     ElMessage.error("请选择主题色和辅助色");

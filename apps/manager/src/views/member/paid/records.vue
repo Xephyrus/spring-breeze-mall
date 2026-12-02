@@ -23,6 +23,7 @@ import { useRouter } from 'vue-router';
 import { ElMessage } from 'element-plus';
 import { getPaidOrders } from '@/api/paid-member';
 defineOptions({name:'paidMemberRecords'});
+
 const router=useRouter(), query=reactive({keyword:'',memberId:'',status:'',pageNumber:1,pageSize:20});
 /** 付费会员订单行 */
 type PaidOrderRow = {
@@ -41,11 +42,16 @@ type PaidOrderRow = {
 };
 
 const rows = ref<PaidOrderRow[]>([]), total = ref(0), loading = ref(false), exporting = ref(false);
+
 let request=0;
+
 const time = (value?: string | number | null) =>
   value ? new Date(String(value).replace(/-/g, '/')).getTime() : 0;
+
 function status(row: PaidOrderRow) { const map: Record<string, string> = { UNPAID: '未支付', PAID: '已支付', CANCELLED: '已取消' }; const key = row.status ?? ''; return key === 'UNPAID' && time(row.payDeadline) < Date.now() ? '已超时' : (map[key] || key); }
+
 function membership(row: PaidOrderRow) { return row.status !== 'PAID' ? '未开通' : time(row.startTime)>Date.now() ? '待生效' : time(row.endTime)<=Date.now() ? '已到期' : '有效'; }
+
 function name(row: PaidOrderRow) {
   try {
     const parsed = JSON.parse(row.configSnapshot ?? '') as { name?: string };
@@ -54,8 +60,11 @@ function name(row: PaidOrderRow) {
     return '付费会员';
   }
 }
+
 async function load() { const id=++request;loading.value=true;try {const res=await getPaidOrders({...query});if(id===request && res.success){rows.value=res.result.records||[];total.value=res.result.total||0;}} finally {if(id===request)loading.value=false;} }
+
 function search(){query.pageNumber=1;load();} function reset(){query.keyword='';query.memberId='';query.status='';search();}
+
 async function exportRecords() {
   exporting.value=true;
   try {

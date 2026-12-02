@@ -55,12 +55,17 @@ type NavItem = {
 };
 
 const route = useRoute();
+
 const router = useRouter();
+
 const appStore = useAppStore();
 
 const menuList = computed(() => appStore.menuList as MenuItem[]);
+
 const navList = computed(() => appStore.navList as NavItem[]);
+
 const currNav = computed(() => appStore.currNav);
+
 const activeMenuName = computed(() => {
   if (route.name === "full-discount-detail") {
     const type = route.query?.activityType;

@@ -205,6 +205,7 @@ const local = reactive<PanelOptions>({ ...(props.options ?? {}) });
 
 // 全局选择器注入
 const openImagePicker = inject<OpenImagePicker | null>('openImagePicker', null);
+
 const openLinkPicker = inject<OpenLinkPicker | null>('openLinkPicker', null);
 
 if (!local.title) local.title = '公告快讯';

@@ -72,6 +72,7 @@
 <script setup lang="ts">
 import { hasPanelStyle } from "./panel-style";
 import { computed } from "vue";
+
 const INTEGRAL_DEMO = [
   {
     goodsName: "小米小爱音箱 Play 增强版 智能红外遥控",
@@ -117,8 +118,11 @@ const props = defineProps(["res"]);
 const title = computed(
   () => (props.res.list && props.res.list[0] && props.res.list[0].title) || "积分兑好礼"
 );
+
 const firstItem = computed(() => (props.res.list && props.res.list[0]) || {});
+
 const layoutStyle = computed(() => props.res.layoutStyle || "1");
+
 const count = computed(() => {
   const c = firstItem.value?.count ?? props.res?.count;
   if (c !== undefined && c !== null && !isNaN(Number(c)) && Number(c) > 0) {
@@ -144,6 +148,7 @@ const displayData = computed(() => {
 
 // 面板保存过样式字段才启用新样式，老数据保持原样
 const styled = computed(() => hasPanelStyle(props.res));
+
 const px = (v: unknown) => `${(Number(v) || 0) / 2}px`;
 
 const wrapperStyle = computed(() => {
@@ -201,17 +206,21 @@ const headTitleStyle = computed(() => {
 const moreStyle = computed(() =>
   styled.value ? { color: props.res.moreColor || "#999999" } : {}
 );
+
 const pointStyle = computed(() =>
   styled.value && props.res.pointColor ? { color: props.res.pointColor } : {}
 );
+
 const nameStyle = computed(() =>
   styled.value && props.res.nameColor ? { color: props.res.nameColor } : {}
 );
+
 const gapStyle = computed(() => {
   if (!styled.value) return {};
   const gap = px(props.res.contentGap ?? 10);
   return { gap, "--ig-gap": gap };
 });
+
 const imgRadiusStyle = computed(() =>
   styled.value ? { borderRadius: px(props.res.imgRadius), overflow: "hidden" } : {}
 );

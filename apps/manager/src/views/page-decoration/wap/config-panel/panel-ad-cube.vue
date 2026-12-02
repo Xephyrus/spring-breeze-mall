@@ -163,12 +163,16 @@ const DEFAULTS: Record<string, unknown> = {};
 // 这里显式声明为空对象：不臆造设计默认值，仅保证面板可正常加载。
 
 const defaults = ref<Record<string, string>>(DEFAULTS as Record<string, string>);
+
 const activeTab = ref("content");
+
 const tabs = ref([
         { key: "content", title: "内容" },
         { key: "style", title: "样式" },
       ]);
+
 const picModelFlag = ref(false);
+
 const currentItem = ref<CubeCell | null>(null);
 
 /** 图片魔方的可选风格：config 里用 drawer 标记的那批组件 */

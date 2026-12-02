@@ -83,6 +83,7 @@ const goodsData = ref<GoodsPayload[]>([]); // 选择的商品
 const linkData = ref(""); // 选择的链接
 /** 链接面板实例：点确定时兜底取选中项 */
 const linkDialogRef = ref<{ getSelected?: () => unknown } | null>(null);
+
 const flag = ref(false); // modal显隐
 
 // 模板 ref：原 ref="goodsDialog" 与 import 的组件同名，改名避免互相覆盖

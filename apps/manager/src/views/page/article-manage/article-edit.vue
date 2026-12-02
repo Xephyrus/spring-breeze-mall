@@ -91,13 +91,19 @@ const validateArticleContent: FormItemRule["validator"] = (_rule, value, callbac
 defineOptions({ name: "articleEdit" });
 
 const route = useRoute();
+
 const router = useRouter();
 
 const formRef = ref<FormInstance | null>(null);
+
 const editor = ref<EditorExpose | null>(null);
+
 const loading = ref(false);
+
 const submitLoading = ref(false);
+
 const treeData = ref<TreeOption[]>([]);
+
 const form = ref<ArticleForm>({
   openStatus: false,
   title: "",
@@ -106,6 +112,7 @@ const form = ref<ArticleForm>({
   content: "",
   id: "",
 });
+
 const formValidate = ref({
   title: [{ required: true, message: "请输入文章标题", trigger: "blur" }],
   categoryId: [{ required: true, message: "请选择文章分类", trigger: "change" }],
@@ -128,6 +135,7 @@ function getTree(tree: CategoryNode[] = []): TreeOption[] {
   }
   return arr;
 }
+
 function getCategoryTree() {
   getArticleCategory().then((res) => {
     if (res.success) {
@@ -135,6 +143,7 @@ function getCategoryTree() {
     }
   });
 }
+
 function getDetail(id: string | number) {
   loading.value = true;
   seeArticle(id)
@@ -152,6 +161,7 @@ function getDetail(id: string | number) {
       loading.value = false;
     });
 }
+
 function handleSubmit() {
   if (editor.value?.getContent) {
     form.value.content = editor.value.getContent();
@@ -172,6 +182,7 @@ function handleSubmit() {
       });
   });
 }
+
 function goBack() {
   router.back();
 }

@@ -176,7 +176,9 @@ import { unixToDate } from "@/utils/filters";
 defineOptions({ name: "add-coupon-activity" });
 
 type MemberItem = { id?: string | number; nickName?: string };
+
 type CouponItem = { id?: string | number; couponName?: string; [key: string]: unknown };
+
 type CouponActivityItem = { num: number | string; couponId: string | number };
 
 type ActivityForm = {
@@ -197,7 +199,9 @@ type PickerExpose = {
 };
 
 const router = useRouter();
+
 const route = useRoute();
+
 const appStore = useAppStore();
 
 const options = reactive({
@@ -205,11 +209,17 @@ const options = reactive({
     return date && date.valueOf() < Date.now() - 86400000;
   },
 });
+
 const showCouponSelect = ref(false);
+
 const tempCouponList = ref<CouponItem[]>([]);
+
 const checkUserList = ref(false);
+
 const memberSelectSnapshot = ref<MemberItem[]>([]);
+
 const selectedMember = ref<MemberItem[]>([]);
+
 const form = reactive<ActivityForm>({
   promotionName: "",
   activityScope: "ALL",
@@ -235,8 +245,11 @@ watch(
   },
   { immediate: true }
 );
+
 const submitLoading = ref(false);
+
 const selectCouponList = ref<CouponItem[]>([]);
+
 const formRule = reactive<Partial<Record<string, FormItemRule[]>>>({
   promotionName: [{ required: true, message: "活动名称不能为空" }],
   rangeTime: [
@@ -257,7 +270,9 @@ const formRule = reactive<Partial<Record<string, FormItemRule[]>>>({
 
 // 模板 ref 与 data 同名陷阱：form/couponPicker/memberLayout 改名加 Ref 后缀
 const formRef = ref<FormInstance | null>(null);
+
 const couponPickerRef = ref<PickerExpose | null>(null);
+
 const memberLayoutRef = ref<PickerExpose | null>(null);
 
 function scopeTypeText(type: string | undefined) {

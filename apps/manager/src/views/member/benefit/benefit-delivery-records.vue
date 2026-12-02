@@ -32,6 +32,7 @@ import { useRouter } from 'vue-router';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { getMemberBenefitDeliveries, retryMemberBenefitDelivery } from '@/api/member';
 defineOptions({ name: 'memberBenefitDeliveries' });
+
 const router = useRouter();
 /** 发放记录行 */
 type DeliveryRow = {
@@ -48,15 +49,20 @@ const loading = ref(false),
   retrying = ref('');
 
 const query = reactive({memberId:'',status:'',pageNumber:1,pageSize:20});
+
 const statuses = {SUCCESS:'成功',FAILED:'失败',PENDING:'待发放'};
+
 async function load() {
   loading.value = true;
   try { const res = await getMemberBenefitDeliveries({ ...query }); if(res.success) { rows.value = res.result.records || []; total.value = res.result.total || 0; } }
   catch { ElMessage.error('发放明细加载失败，请重新搜索'); }
   finally { loading.value = false; }
 }
+
 function search() { query.pageNumber = 1; load(); }
+
 function reset() { query.memberId = ''; query.status = ''; search(); }
+
 async function retry(row: DeliveryRow) {
   try { await ElMessageBox.confirm('按原发放配置补发此权益，系统会检查会员当前资格。', '重试权益发放'); }
   catch { return; }

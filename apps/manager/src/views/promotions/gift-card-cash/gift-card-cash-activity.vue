@@ -263,9 +263,11 @@ type SearchForm = {
 
 
 const searchFormRef = ref<FormInstance | null>(null);
+
 const batchFormRef = ref<FormInstance | null>(null);
 
 const loading = ref(false);
+
 const searchForm = reactive<SearchForm>({
   pageNumber: 1,
   pageSize: 20,
@@ -273,10 +275,15 @@ const searchForm = reactive<SearchForm>({
   order: "desc",
   giftCardName: "",
 });
+
 const data = ref<ActivityRow[]>([]);
+
 const total = ref(0);
+
 const batchCreateVisible = ref(false);
+
 const batchCreateSubmitting = ref(false);
+
 const batchCtx = ref<BatchCtx>({
   id: "",
   giftCardName: "",
@@ -284,19 +291,27 @@ const batchCtx = ref<BatchCtx>({
   remainingStock: null,
   headroom: null,
 });
+
 const batchForm = reactive<{ quantity: number | null | undefined; batchRemark: string }>({
   quantity: null,
   batchRemark: "",
 });
+
 const batchFormRule = ref<Partial<Record<string, FormItemRule[]>>>({});
+
 const batchIssueVisible = ref(false);
+
 const issueTemplateDownloading = ref(false);
+
 const issueImportSubmitting = ref(false);
+
 const issueCtx = ref({
   id: "" as string | number,
   giftCardName: "",
 });
+
 const issueFile = ref<File | null>(null);
+
 const issueFileName = ref("");
 
 const batchQuantityMax = computed(() => {
@@ -321,6 +336,7 @@ function cardTypeText(type: string | undefined) {
   const map: Record<string, string> = { CASH: "现金卡", PICKUP: "提货卡" };
   return map[type ?? ""] || type || "-";
 }
+
 function validateBatchQuantity(_rule: unknown, value: unknown, callback: (e?: Error) => void) {
   if (value === null || value === undefined || value === "") {
     callback(new Error("请填写制卡张数"));
@@ -342,12 +358,14 @@ function validateBatchQuantity(_rule: unknown, value: unknown, callback: (e?: Er
   }
   callback();
 }
+
 function fmtInt(n: number | string | null | undefined) {
   if (n === null || n === undefined || n === "") {
     return "-";
   }
   return n;
 }
+
 function isFixedValidityExpired(row: ActivityRow) {
   if (!row || !row.validityType || row.validEndTime == null || row.validEndTime === "") {
     return false;
@@ -369,6 +387,7 @@ function isFixedValidityExpired(row: ActivityRow) {
   }
   return end.getTime() < Date.now();
 }
+
 function formatValidity(row: ActivityRow) {
   if (!row || !row.validityType) {
     return "-";
@@ -413,6 +432,7 @@ function formatValidity(row: ActivityRow) {
 function addActivity(cardType: string) {
   router.push({ name: "add-gift-card-cash-activity", query: { cardType } });
 }
+
 function goEdit(row: ActivityRow) {
   if (!canEdit(row)) {
     return;
@@ -422,12 +442,14 @@ function goEdit(row: ActivityRow) {
     query: { id: row.id },
   });
 }
+
 function goView(row: ActivityRow) {
   router.push({
     name: "edit-gift-card-cash-activity",
     query: { id: row.id, onlyView: "true" },
   });
 }
+
 function goRecords(row: ActivityRow) {
   router.push({
     name: "gift-card-cash-records",
@@ -437,6 +459,7 @@ function goRecords(row: ActivityRow) {
     },
   });
 }
+
 function getRemainingStock(row: ActivityRow) {
   if (!row || row.remainingStock === null || row.remainingStock === undefined || row.remainingStock === "") {
     return 0;
@@ -447,24 +470,30 @@ function getRemainingStock(row: ActivityRow) {
   }
   return Math.max(0, Math.floor(n));
 }
+
 function hasRemainingStock(row: ActivityRow) {
   return getRemainingStock(row) >= 1;
 }
+
 function canEdit(row: ActivityRow) {
   return hasRemainingStock(row);
 }
+
 function getBatchCreateHeadroom(row: ActivityRow) {
   return getRemainingStock(row);
 }
+
 function canBatchCreate(row: ActivityRow) {
   return hasRemainingStock(row);
 }
+
 function canBatchIssue(row: ActivityRow) {
   if (isFixedValidityExpired(row)) {
     return false;
   }
   return hasRemainingStock(row);
 }
+
 function openBatchIssue(row: ActivityRow) {
   if (!canBatchIssue(row)) {
     return;
@@ -477,10 +506,12 @@ function openBatchIssue(row: ActivityRow) {
   issueFileName.value = "";
   batchIssueVisible.value = true;
 }
+
 function onBatchIssueClosed() {
   issueFile.value = null;
   issueFileName.value = "";
 }
+
 function downloadIssueTemplate() {
   issueTemplateDownloading.value = true;
   downloadGiftCardCashIssueTemplate()
@@ -538,11 +569,13 @@ function downloadIssueTemplate() {
       issueTemplateDownloading.value = false;
     });
 }
+
 function onIssueImportBeforeUpload(file: File) {
   issueFile.value = file;
   issueFileName.value = file.name;
   return false;
 }
+
 function submitIssueImport() {
   if (!issueCtx.value.id) {
     return;
@@ -571,6 +604,7 @@ function submitIssueImport() {
       issueImportSubmitting.value = false;
     });
 }
+
 function openBatchCreate(row: ActivityRow) {
   if (!canBatchCreate(row)) {
     return;
@@ -587,9 +621,11 @@ function openBatchCreate(row: ActivityRow) {
   batchForm.batchRemark = "";
   batchCreateVisible.value = true;
 }
+
 function onBatchCreateClosed() {
   batchFormRef.value?.resetFields();
 }
+
 function submitBatchCreate() {
   if (!batchFormRef.value) {
     return;
@@ -621,17 +657,21 @@ function submitBatchCreate() {
       });
   });
 }
+
 function changePage() {
   getDataList();
 }
+
 function changePageSize() {
   searchForm.pageNumber = 1;
   getDataList();
 }
+
 function handleSearch() {
   searchForm.pageNumber = 1;
   getDataList();
 }
+
 function getDataList() {
   loading.value = true;
   const params: SearchForm = { ...searchForm };

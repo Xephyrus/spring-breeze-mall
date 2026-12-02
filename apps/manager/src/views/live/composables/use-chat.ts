@@ -4,6 +4,7 @@ import { resolveImConfigFromDetail } from "./use-live-setting";
 import { genTestUserSig } from "../utils/generate-test-user-sig";
 
 const MAX_MESSAGE_COUNT = 100;
+
 const ADMIN_IM_USER_ID = "admin";
 
 /** 直播间详情：本组合式函数只透传给 resolveImConfigFromDetail */

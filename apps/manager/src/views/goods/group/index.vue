@@ -183,9 +183,13 @@ const {
   form: { groupName: "" },
   pageSize: 20,
 });
+
 const addFlag = ref(false);
+
 const editFlag = ref(false);
+
 const submitAddLoading = ref(false);
+
 const submitEditLoading = ref(false);
 
 const formAdd = ref({
@@ -208,6 +212,7 @@ const rulesEdit = reactive({
 });
 
 const addFormRef = ref<FormInstance | null>(null);
+
 const editFormRef = ref<FormInstance | null>(null);
 
 

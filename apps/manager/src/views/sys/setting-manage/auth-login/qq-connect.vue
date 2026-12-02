@@ -63,6 +63,7 @@ const way: Record<string, string> = {
   WECHAT_MP: "小程序端",
   PC: "PC端",
 };
+
 const formValidate = ref<QqConnectItem[]>([]);
 
 // 模板 ref 原名 formValidate，与 data 字段重名会互相覆盖，改名避免冲突
@@ -79,6 +80,7 @@ function setupSetting() {
       }
   });
 }
+
 function init() {
   const setting = JSON.parse(props.res || "{}");
   const items = setting.qqConnectSettingItemList;

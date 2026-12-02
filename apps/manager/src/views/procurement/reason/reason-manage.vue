@@ -88,7 +88,9 @@ type ReasonRow = {
 
 
 const submitLoading = ref(false);
+
 const modalVisible = ref(false);
+
 const modalTitle = ref("添加原因");
 // 分页 / loading / data / total / 查询 / 重置 统一交给 useTable
 const {
@@ -105,6 +107,7 @@ const {
   form: { reason: "", category: "" },
   pageSize: 10,
 });
+
 const form = ref({ id: "" as string | number, reason: "", category: "INBOUND" });
 
 const formRef = ref<FormInstance | null>(null);

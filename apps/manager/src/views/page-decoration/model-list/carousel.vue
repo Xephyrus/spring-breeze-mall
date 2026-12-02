@@ -164,6 +164,7 @@ const selected = ref<CarouselItem | null>(null); // 已选数据
 const draftList = ref<CarouselItem[]>([]); // 弹窗编辑草稿
 const picModelFlag = ref(false); // 选择图片modal
 const userInfo = ref<{ face?: string; nickName?: string; id?: string | number }>({});
+
 const articleList = ref([
   { title: "促销计算规则" },
   { title: "商家申请开店" },
@@ -173,19 +174,23 @@ const articleList = ref([
 
 // ossManageRef：模板 ref 与组件 import 同名，改名避免互相覆盖
 const liliDialogRef = ref<{ open: (mode: string) => void } | null>(null);
+
 const ossManageRef = ref<{ selectImage?: boolean } | null>(null);
 
 function cloneList(list: CarouselItem[]) {
   return JSON.parse(JSON.stringify(list || []));
 }
+
 function handleSelectModel() {
   draftList.value = cloneList(props.data.options.list);
   showModal.value = true;
 }
+
 function handleCancelModal() {
   draftList.value = [];
   showModal.value = false;
 }
+
 function handleConfirmModal() {
   data.value.options.list.splice(
     0,
@@ -199,20 +204,24 @@ function handleConfirmModal() {
 function handleAdd() {
   draftList.value.push({ img: "", url: "", type: "" });
 }
+
 function handleSelectLink(item: CarouselItem) {
   // 选择链接
   liliDialogRef.value?.open("link");
   selected.value = item;
 }
+
 function callbackSelected(item: { url?: string }) {
   // 选择图片回调
   picModelFlag.value = false;
   if (!item?.url || !selected.value) return;
   selected.value.img = item.url;
 }
+
 function handleDel(index: number) {
   draftList.value.splice(index, 1);
 }
+
 function selectedLink(val: { ___type?: string; url?: string; title?: string; name?: string; goodsName?: string; [key: string]: unknown }) {
   // 选择链接回调
   if (!selected.value) return;

@@ -80,6 +80,7 @@ const props = defineProps({
     default: "",
   },
 });
+
 const emit = defineEmits(["update:modelValue", "confirm"]);
 
 const loading = ref(false);
@@ -99,9 +100,11 @@ type DistributorRow = {
 };
 
 const data = ref<DistributorRow[]>([]);
+
 const total = ref(0);
 /** el-table 的单选/el-radio 的值域是 string | number | boolean | undefined */
 const selectedId = ref<string | number | boolean | undefined>("");
+
 const selectedRow = ref<DistributorRow | null>(null);
 
 watch(
@@ -124,6 +127,7 @@ function resetState() {
   selectedId.value = "";
   selectedRow.value = null;
 }
+
 function buildParams() {
   const params: Record<string, unknown> = {
     pageNumber: searchForm.value.pageNumber,
@@ -134,6 +138,7 @@ function buildParams() {
   if (searchForm.value.nickname) params.nickname = searchForm.value.nickname;
   return params;
 }
+
 function getDataList() {
   loading.value = true;
   getDistributionMemberPage(buildParams())
@@ -154,35 +159,43 @@ function getDataList() {
       loading.value = false;
     });
 }
+
 function handleSearch() {
   searchForm.value.pageNumber = 1;
   getDataList();
 }
+
 function changePageSize() {
   searchForm.value.pageNumber = 1;
   getDataList();
 }
+
 function handleRowClick(row?: DistributorRow) {
   if (!row) return;
+
   selectedRow.value = row;
   selectedId.value = row.id ?? "";
 }
+
+// 表格当前行变化与点击行是同一件事：选中并记录 id
 function handleCurrentChange(row?: DistributorRow | null) {
-  if (!row) return;
-  selectedRow.value = row;
-  selectedId.value = row.id ?? "";
+  handleRowClick(row ?? undefined);
 }
+
 function handleRadioChange(row: DistributorRow) {
   selectedRow.value = row;
 }
+
 function handleClose() {
   emit("update:modelValue", false);
 }
+
 function handleConfirm() {
   if (!selectedRow.value) {
     ElMessage.warning("请选择分销员");
     return;
   }
+
   emit("confirm", selectedRow.value);
   handleClose();
 }

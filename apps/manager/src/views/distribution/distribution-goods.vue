@@ -218,12 +218,17 @@ type AuditForm = { authStatus: string; authRemark: string };
 /** 商品搜索条件 */
 
 const searchFormRef = ref<FormRefLike | null>(null);
+
 const table = ref<TableRefLike | null>(null);
 
 const currentAuthStatus = ref<string>("ALL");
+
 const auditModalVisible = ref(false);
+
 const auditLoading = ref(false);
+
 const auditTargetIds = ref<Array<string | number>>([]);
+
 const auditForm = ref<AuditForm>({
   authStatus: "PASS",
   authRemark: "",
@@ -242,7 +247,9 @@ const {
   form: { sort: "createTime", order: "desc", goodsName: "", storeName: "", categoryId: "", brandId: "", authStatus: "" },
   pageSize: 20,
 });
+
 const categoryList = ref<Array<Record<string, unknown>>>([]);
+
 const categoryProps = reactive({
   value: "id",
   label: "name",
@@ -250,8 +257,11 @@ const categoryProps = reactive({
   checkStrictly: true,
   emitPath: false,
 });
+
 const brandList = ref<Array<Record<string, unknown>>>([]);
+
 const selectList = ref<DistributionGoodsRow[]>([]);
+
 const selectCount = ref(0);
 
 const hasPendingAuditSelection = computed(() =>
@@ -263,22 +273,26 @@ function authStatusText(value: string | undefined) {
   if (value === "REFUSE") return "审核未通过";
   return "已审核";
 }
+
 function authStatusTagType(value: string | undefined): "primary" | "success" | "warning" | "info" | "danger" {
   if (value === "TOBEAUDITED") return "warning";
   if (value === "REFUSE") return "danger";
   return "success";
 }
+
 function onAuthStatusChange(name: string | number | undefined) {
   searchForm.authStatus = name === "ALL" ? "" : String(name);
   searchForm.pageNumber = 1;
   getDataList();
   clearSelectAll();
 }
+
 function openAudit(row: DistributionGoodsRow) {
   if (row.id !== undefined) auditTargetIds.value = [row.id];
   auditForm.value = { authStatus: "PASS", authRemark: "" };
   auditModalVisible.value = true;
 }
+
 function openBatchAudit() {
   const pendingRows = selectList.value.filter((item) => item.authStatus === "TOBEAUDITED");
   if (!pendingRows.length) {
@@ -289,6 +303,7 @@ function openBatchAudit() {
   auditForm.value = { authStatus: "PASS", authRemark: "" };
   auditModalVisible.value = true;
 }
+
 function submitAudit() {
   if (auditForm.value.authStatus === "REFUSE" && !auditForm.value.authRemark.trim()) {
     ElMessage.warning("请填写驳回原因");
@@ -312,12 +327,14 @@ function submitAudit() {
       auditLoading.value = false;
     });
 }
+
 function goodsTypeText(value: string | undefined) {
   if (value === "PHYSICAL_GOODS") return "实物商品";
   if (value === "VIRTUAL_GOODS") return "虚拟商品";
   if (value === "E_COUPON") return "电子卡券";
   return "-";
 }
+
 function loadFilterOptions() {
   getCategoryTree().then((res) => {
     if (res.success) {
@@ -333,13 +350,16 @@ function onPageChange(page: number) {
   handleCurrentChange(page);
   clearSelectAll();
 }
+
 function clearSelectAll() {
   table.value?.clearSelection?.();
 }
+
 function changeSelect(e: DistributionGoodsRow[]) {
   selectList.value = e;
   selectCount.value = e.length;
 }
+
 function remove(v: DistributionGoodsRow) {
   Modal.confirm({
     title: "确认下架",
@@ -355,6 +375,7 @@ function remove(v: DistributionGoodsRow) {
     },
   });
 }
+
 function delAll() {
   if (selectCount.value <= 0) {
     ElMessage.warning("您还未选择要下架的数据");

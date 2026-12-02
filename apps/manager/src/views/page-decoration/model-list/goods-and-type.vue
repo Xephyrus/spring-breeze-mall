@@ -150,7 +150,9 @@ const data = computed(() => props.data);
 
 /** el-tabs 的 name 是字符串 */
 const tabIndex = ref<string>("0");
+
 const current = ref(0);
+
 const showModal = ref(false);
 /** 标签（分类）项 */
 type LabelItem = {
@@ -180,6 +182,7 @@ type PanelOptions = {
 };
 
 const draftOptions = ref<PanelOptions | null>(null);
+
 const tabCurrentlyIndex = ref(0); // 选项卡索引
 
 const liliDialogRef = ref<{
@@ -270,10 +273,12 @@ function selectedLink(val: { ___type?: string; url?: string; title?: string; nam
   item.url = formatLinkType(val);
   item.type = val.___type === "other" && val.url === "" ? "link" : "other";
 }
+
 function handleCancelModal() {
   draftOptions.value = null;
   showModal.value = false;
 }
+
 function handleConfirmModal() {
   if (draftOptions.value) {
     const saved = cloneOptions(draftOptions.value);

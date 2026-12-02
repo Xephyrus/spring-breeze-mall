@@ -100,6 +100,7 @@ const props = defineProps({
 const data = computed(() => props.data as LooseRecord);
 
 const current = ref(0);
+
 const showModal = ref(false);
 /** 草稿商品（模板会写 img/title/desc） */
 type DraftGoods = {

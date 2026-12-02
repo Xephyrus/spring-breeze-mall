@@ -77,12 +77,14 @@ const {
 } = useChat(toRef(props, "liveId"), userInfo, toRef(props, "liveDetail"));
 
 const initializing = ref(false);
+
 const chatInited = ref(false);
 
 /** 腾讯云 IM 群组：优先后端字段，否则用直播间 ID（与旧版中控台一致） */
 const imGroupId = computed(() => {
   return props.liveDetail?.imGroupId || props.liveDetail?.groupId || props.liveId || "";
 });
+
 const canInitChat = computed(() => {
   const { sdkAppId, secretKey, userSig } = resolveImConfigFromDetail(props.liveDetail);
   return !!(imGroupId.value && sdkAppId && (userSig || secretKey));

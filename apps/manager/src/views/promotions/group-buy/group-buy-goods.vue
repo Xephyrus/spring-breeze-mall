@@ -260,6 +260,7 @@ import { getGroupBuyGoodsList, getGroupBuyDetail } from "@/api/promotion";
 import vueQr from "vue-qr";
 
 const route = useRoute();
+
 const router = useRouter();
 const { proxy } = getCurrentInstance() || {};
 

@@ -104,17 +104,27 @@ import type { HotzoneSetting } from "../types";
 defineOptions({ name: "Zone" });
 
 const props = defineProps<{ index: number; setting: HotzoneSetting }>();
+
 const emit = defineEmits(["changeInfo", "delItem"]);
 
 const zoneTop = ref("");
+
 const zoneLeft = ref("");
+
 const zoneWidth = ref("");
+
 const zoneHeight = ref("");
+
 const hideZone = ref(false);
+
 const tooSmall = ref(false);
+
 const showModal = ref(false);
+
 const picModelFlag = ref(false);
+
 const currentIndex = ref(0);
+
 type ZoneLink = Record<string, unknown> & {
   img?: string;
   link?: string;
@@ -128,6 +138,7 @@ type ZoneLink = Record<string, unknown> & {
   storeName?: string;
   ___path?: string;
 };
+
 const zoneForm = reactive<ZoneLink>({
   img: "",
   link: "",
@@ -155,6 +166,7 @@ function setZoneInfo(val: HotzoneSetting) {
   zoneForm.link = val.link;
   settingZone(val);
 }
+
 function handlehideZone(isHide = true) {
   if (hideZone.value === isHide) {
     return;
@@ -162,6 +174,7 @@ function handlehideZone(isHide = true) {
 
   hideZone.value = isHide;
 }
+
 function changeInfo(info: Partial<ZoneLink> = {}) {
   const index = props.index;
 
@@ -171,6 +184,7 @@ function changeInfo(info: Partial<ZoneLink> = {}) {
     zoneInfo: zoneForm,
   });
 }
+
 function showModalFn(index: number) {
   showModal.value = true;
   currentIndex.value = index;
@@ -192,6 +206,7 @@ function selectedLink(val: HotzoneSetting) {
   settingZone(val);
   changeInfo(zoneForm);
 }
+
 function settingZone(val: HotzoneSetting) {
   // 链接弹窗回传的字段比较松散（___type / allId / ___path 都不在 HotzoneSetting 里），
   // 这里集中收窄一次，后续分支就不用逐个断言
@@ -233,16 +248,20 @@ function settingZone(val: HotzoneSetting) {
       break;
   }
 }
+
 function saveZone() {
   showModal.value = false;
   changeInfo(zoneForm);
 }
+
 function cancelZone() {
   showModal.value = false;
 }
+
 function delItem(index: number) {
   emit("delItem", index);
 }
+
 function getZoneStyle(val?: number) {
   return `${(val || 0) * 100}%`;
 }

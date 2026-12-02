@@ -136,7 +136,9 @@ defineOptions({ name: "walletLog" });
 type WalletRow = { memberId?: string | number };
 
 const searchFormRef = ref<FormInstance | null>(null);
+
 const table = ref<TableInstance | null>(null);
+
 const selectDate = ref<string[] | null>(null);
 
 const { loading, data, total, searchForm, getDataList, handleSearch, resetSearch } = useTable(

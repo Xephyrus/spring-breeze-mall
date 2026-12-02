@@ -247,6 +247,7 @@ import * as API_Goods from "@/api/goods";
 // @antv/g2 体积较大（约 589KB），改为首次画图时按需加载，避免拖慢首页首屏
 type G2Chart = import("@antv/g2").Chart;
 let g2ChartCtor: typeof import("@antv/g2").Chart | null = null;
+
 async function getChartCtor() {
   if (!g2ChartCtor) {
     const g2 = await import("@antv/g2");
@@ -301,20 +302,31 @@ type HotItem = {
 
 
 type RangeOption = { title: string; searchType: string };
+
 type MonthOption = { value: string; label: string };
 
 const router = useRouter();
+
 const appStore = useAppStore();
 
 const topHotGoodsData = ref<HotItem[]>([]);
+
 const topHotShopsData = ref<HotItem[]>([]);
+
 const awaitTodoData = ref<AwaitTodo>({});
+
 const homeData = ref<HomeStats>({});
+
 const pvChart = ref<G2Chart | null>(null);
+
 const orderChart = ref<G2Chart | null>(null);
+
 const historyMemberChart = ref<G2Chart | null>(null);
+
 const rangeKey = ref("LAST_SEVEN");
+
 const rangeMonth = ref("");
+
 const rangeOptions = ref<RangeOption[]>([
   { title: "今天", searchType: "TODAY" },
   { title: "昨天", searchType: "YESTERDAY" },

@@ -64,6 +64,7 @@ function destroyCharts() {
     }
   });
 }
+
 function withProportion(list: DepositRawItem[] | undefined | null): DepositBucket[] {
   const rows = list || [];
   const total = rows.reduce((sum, item) => sum + (Number(item.memberNum) || 0), 0);
@@ -77,6 +78,7 @@ function withProportion(list: DepositRawItem[] | undefined | null): DepositBucke
     };
   });
 }
+
 function renderBarChart(
   chartKey: ChartKey,
   containerId: string,
@@ -128,6 +130,7 @@ function renderBarChart(
     charts[chartKey] = chart;
   });
 }
+
 async function loadData() {
   const [balanceRes, timesRes, amountRes] = (await Promise.all([
     API_Statistics.getDepositBalanceDistribution(),

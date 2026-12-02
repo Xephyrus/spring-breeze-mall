@@ -164,18 +164,24 @@ function asRow(row: unknown): SeckillRow {
 const router = useRouter();
 
 const searchFormRef = ref<FormInstance | null>(null);
+
 const table = ref<TableInstance | null>(null);
 
 const activeTab = ref<string | number>("list");
+
 const selectDate = ref<Date[] | string[]>([]);
+
 const loading = ref(true);
+
 const searchForm = ref<SeckillSearchForm>({
   pageNumber: 1,
   pageSize: 20,
   sort: "createTime",
   order: "desc",
 });
+
 const data = ref<SeckillRow[]>([]);
+
 const total = ref(0);
 
 function promotionStatusText(status: PromotionStatus | undefined) {
@@ -187,6 +193,7 @@ function promotionStatusText(status: PromotionStatus | undefined) {
   };
   return map[status ?? ""] || "未知";
 }
+
 function promotionStatusTagType(
   status: PromotionStatus | undefined
 ): "info" | "success" | "danger" | "warning" | "primary" {
@@ -198,31 +205,38 @@ function promotionStatusTagType(
   };
   return map[status ?? ""] || "danger";
 }
+
 function init() {
   getDataList();
 }
+
 function changePage(v: number) {
   searchForm.value.pageNumber = v;
   getDataList();
 }
+
 function changePageSize(v: number) {
   searchForm.value.pageNumber = 1;
   searchForm.value.pageSize = v;
   getDataList();
 }
+
 function handleSearch() {
   searchForm.value.pageNumber = 1;
   searchForm.value.pageSize = 20;
   getDataList();
 }
+
 function edit(v: unknown) {
   const row = asRow(v);
   router.push({ name: "manager-seckill-add", query: { id: String(row.id) } });
 }
+
 function manage(v: unknown) {
   const row = asRow(v);
   router.push({ name: "seckill-goods", query: { id: String(row.id) } });
 }
+
 function off(v: unknown) {
   const row = asRow(v);
   Modal.confirm({
@@ -238,6 +252,7 @@ function off(v: unknown) {
     },
   });
 }
+
 function getDataList() {
   loading.value = true;
   if (selectDate.value && selectDate.value[0] && selectDate.value[1]) {

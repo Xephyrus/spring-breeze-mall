@@ -215,6 +215,7 @@ if (!Array.isArray(local.hotWords)) {
 }
 
 const openImagePicker = inject<OpenImagePicker | null>('openImagePicker', null);
+
 const openLinkPicker = inject<OpenLinkPicker | null>('openLinkPicker', null);
 
 function handleSelectLogo() {

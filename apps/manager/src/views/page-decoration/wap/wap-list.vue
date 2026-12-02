@@ -74,10 +74,12 @@ import { unixToDate } from "@/utils/filters";
 const router = useRouter();
 
 const loading = ref(false);
+
 const pageTypes = ref([
   { type: "INDEX", title: "首页" },
   { type: "SPECIAL", title: "专题" },
 ]);
+
 const params = reactive({
   pageNumber: 1,
   pageSize: 20,
@@ -86,6 +88,7 @@ const params = reactive({
   pageType: "INDEX",
   pageClientType: "H5",
 });
+
 const total = ref(0);
 /** 页面模板行 */
 type WapRow = { id?: string | number; name?: string; pageData?: string; [key: string]: unknown };
@@ -120,6 +123,7 @@ function changePageNum(val: number) {
   params.pageNumber = val;
   init();
 }
+
 function beforeRelease(row: WapRow) {
   if (row.pageShow) {
     ElMessage.warning(
@@ -143,12 +147,14 @@ function beforeRelease(row: WapRow) {
     });
   });
 }
+
 function formatTime(time: string | number | Date | undefined) {
   if (!time) return "—";
   const ts = new Date(time).getTime();
   if (Number.isNaN(ts)) return time;
   return unixToDate(ts / 1000);
 }
+
 function init() {
   loading.value = true;
   API_Other.getHomeList(params).then((res) => {
@@ -162,6 +168,7 @@ function init() {
     total.value = res.result.total;
   });
 }
+
 function editHref(val: WapRow) {
   const { href } = router.resolve({
     path: "/floor-list/main",
@@ -174,6 +181,7 @@ function editHref(val: WapRow) {
   });
   return href;
 }
+
 const addHref = computed(
   () =>
     router.resolve({
@@ -181,11 +189,13 @@ const addHref = computed(
       query: { pagetype: params.pageType, mode: "add" },
     }).href
 );
+
 function changePageSize(v: number) {
   params.pageNumber = 1;
   params.pageSize = v;
   init();
 }
+
 function confirmDel(row: WapRow) {
   Modal.confirm({
     title: "提示",
@@ -193,6 +203,7 @@ function confirmDel(row: WapRow) {
     onOk: () => handleDel(row),
   });
 }
+
 function handleDel(val: WapRow) {
   loading.value = true;
   API_Other.removePageHome(String(val.id ?? "")).then((res) => {

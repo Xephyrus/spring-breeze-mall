@@ -26,6 +26,7 @@ import { cancelGoodsMarketSchedule } from "@/api/goods";
 defineOptions({ name: "goodsScheduledUpper" });
 
 const activeStatus = ref<string>("SCHEDULED_UPPER");
+
 const refreshKey = ref(0);
 
 async function deleteSchedule(row: { id?: string | number; goodsName?: string }) {

@@ -181,13 +181,17 @@ type ApiResult = {
 const route = useRoute();
 
 const searchFormRef = ref<FormInstance | null>(null);
+
 const table = ref<TableInstance | null>(null);
 
 const timeRange = ref<string[]>([]);
+
 const shopList = ref<ShopOption[]>([]);
+
 const distributionId = ref<string | number | LocationQueryValue | LocationQueryValue[] | undefined>(
   route.query.id
 );
+
 const currentStatus = ref<TabPaneName>("ALL");
 // 分页 / loading / data / total / 查询 交给 useTable；
 // distributionId 注入与时间区间转换放在 beforeRequest，行为与原来一致
@@ -235,6 +239,7 @@ function init() {
   // 列表由 useTable 的 immediate 负责，这里只加载店铺下拉
   getShopList();
 }
+
 function onStatusTabChange(name: TabPaneName) {
   currentStatus.value = name;
   const key = String(name);
@@ -243,6 +248,7 @@ function onStatusTabChange(name: TabPaneName) {
   searchForm.pageNumber = 1;
   getDataList();
 }
+
 function getShopList(val?: string) {
   const params = {
     pageNumber: 1,
@@ -253,9 +259,11 @@ function getShopList(val?: string) {
     shopList.value = res.result?.records || [];
   });
 }
+
 function searchChange(val: string) {
   getShopList(val);
 }
+
 function filterStatus(status: string | undefined) {
   const map: Record<string, string> = {
     NO_COMPLETED: "未完成",
@@ -264,6 +272,7 @@ function filterStatus(status: string | undefined) {
   };
   return map[status ?? ""] || "未完成";
 }
+
 function filterStatusTagType(
   status: string | undefined
 ): "success" | "warning" | "info" | "danger" {
@@ -274,6 +283,7 @@ function filterStatusTagType(
   };
   return map[status ?? ""] || "warning";
 }
+
 function formatCommission(amount: string | number | null | undefined) {
   if (amount === null || amount === undefined || amount === "") {
     return "-";

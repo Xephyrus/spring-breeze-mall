@@ -121,8 +121,11 @@ import { Modal } from "@/utils/message";
 defineOptions({ name: "distributionGrade" });
 
 const MAX_GRADE_COUNT = 5;
+
 const GRADE_VALUE_OPTIONS = [1, 2, 3, 4, 5];
+
 const BASE_GRADE_VALUE = 1;
+
 const BASE_GRADE_NAME = "普通分销员";
 
 type GradeRow = {
@@ -181,7 +184,9 @@ const buildDefaultRow = (sortOrder: number | null = null): GradeRow => {
 };
 
 const loading = ref(true);
+
 const saveLoading = ref(false);
+
 const data = ref<GradeRow[]>([]);
 
 function normalizeRow(row: Partial<GradeRow>, index: number): GradeRow {
@@ -210,19 +215,24 @@ function normalizeRow(row: Partial<GradeRow>, index: number): GradeRow {
   }
   return normalized;
 }
+
 function isBaseGrade(row: GradeRow) {
   return row && row.sortOrder === BASE_GRADE_VALUE;
 }
+
 function getSortedRows() {
   return data.value.slice().sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
 }
+
 function getGradeLabel(row: GradeRow) {
   return row.gradeName && row.gradeName.trim() ? row.gradeName.trim() : `等级值${row.sortOrder}`;
 }
+
 function getNextGradeValue() {
   const used = new Set(data.value.map((item) => item.sortOrder));
   return GRADE_VALUE_OPTIONS.find((value) => value !== BASE_GRADE_VALUE && !used.has(value)) || null;
 }
+
 function getDataList() {
   loading.value = true;
   getDistributionGrades().then((res: ApiResult<Partial<GradeRow>[]>) => {
@@ -235,6 +245,7 @@ function getDataList() {
     }
   });
 }
+
 function addRow() {
   if (data.value.length >= MAX_GRADE_COUNT) {
     ElMessage.warning("最多添加5个分销等级");
@@ -247,6 +258,7 @@ function addRow() {
   }
   data.value.push(buildDefaultRow(nextGradeValue));
 }
+
 function validateGradeProgression() {
   const rows = getSortedRows();
   for (let i = 1; i < rows.length; i++) {
@@ -287,6 +299,7 @@ function validateGradeProgression() {
   }
   return true;
 }
+
 function validateRows() {
   if (!data.value.length) {
     ElMessage.warning("请至少添加一个分销等级");
@@ -331,6 +344,7 @@ function validateRows() {
   }
   return validateGradeProgression() && validateCrossRates();
 }
+
 function validateCrossRates() {
   let maxGoods = 0;
   let maxInvite = 0;
@@ -354,6 +368,7 @@ function validateCrossRates() {
   }
   return true;
 }
+
 function buildPayload(row: GradeRow) {
   const base = isBaseGrade(row);
   return {
@@ -370,6 +385,7 @@ function buildPayload(row: GradeRow) {
     inviteCommissionRate: toFraction(row.inviteCommissionRate),
   };
 }
+
 async function saveAll() {
   if (!validateRows()) {
     return;
@@ -390,6 +406,7 @@ async function saveAll() {
     saveLoading.value = false;
   }
 }
+
 function remove(row: GradeRow, index: number) {
   if (isBaseGrade(row)) {
     ElMessage.warning("默认分销等级不能删除");

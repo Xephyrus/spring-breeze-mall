@@ -138,17 +138,27 @@ const props = withDefaults(
 );
 
 const table = ref<CouponTableInstance | null>(null);
+
 const pickerTable = ref<CouponTableInstance | null>(null);
 
 const loading = ref(false);
+
 const couponList = ref<LiveCouponRow[]>([]);
+
 const selectedIds = ref<Array<string | number>>([]);
+
 const pickerVisible = ref(false);
+
 const pickerLoading = ref(false);
+
 const pickerSubmitting = ref(false);
+
 const pickerList = ref<PlatformCouponRow[]>([]);
+
 const pickerTotal = ref(0);
+
 const pickerSelected = ref<PlatformCouponRow[]>([]);
+
 const pickerSearch = reactive({
   pageNumber: 1,
   pageSize: 10,
@@ -198,6 +208,7 @@ function promotionStatusText(status?: string) {
 function promotionStatusTagType(status?: string) {
   return (status && PROMOTION_STATUS_TAG[status]) || "info";
 }
+
 function loadCoupons() {
   if (!props.liveId) return;
   loading.value = true;
@@ -212,17 +223,20 @@ function loadCoupons() {
       loading.value = false;
     });
 }
+
 function handleSelectionChange(rows: LiveCouponRow[]) {
   selectedIds.value = (rows || [])
     .map((row) => row.id)
     .filter((id): id is string | number => id !== undefined);
 }
+
 function openCouponSelector() {
   pickerVisible.value = true;
   pickerSelected.value = [];
   pickerSearch.pageNumber = 1;
   loadPickerCoupons();
 }
+
 function loadPickerCoupons() {
   pickerLoading.value = true;
   getPlatformCouponList(pickerSearch)
@@ -238,13 +252,16 @@ function loadPickerCoupons() {
       pickerLoading.value = false;
     });
 }
+
 function onPickerPageSizeChange() {
   pickerSearch.pageNumber = 1;
   loadPickerCoupons();
 }
+
 function handlePickerSelectionChange(rows: PlatformCouponRow[]) {
   pickerSelected.value = rows || [];
 }
+
 function buildLiveCouponPayload(item: PlatformCouponRow) {
   return {
     couponId: item.id,
@@ -256,6 +273,7 @@ function buildLiveCouponPayload(item: PlatformCouponRow) {
     recommend: false,
   };
 }
+
 function confirmPicker() {
   if (!pickerSelected.value.length) {
     ElMessage.warning("请选择优惠券");
@@ -283,6 +301,7 @@ function confirmPicker() {
       pickerSubmitting.value = false;
     });
 }
+
 function handleRemove(record: LiveCouponRow) {
   Modal.confirm({
     title: "确认移除",
@@ -299,6 +318,7 @@ function handleRemove(record: LiveCouponRow) {
     },
   });
 }
+
 function handleBatchRemove() {
   Modal.confirm({
     title: "确认批量移除",
@@ -315,6 +335,7 @@ function handleBatchRemove() {
     },
   });
 }
+
 function handleRecommend(record: LiveCouponRow) {
   setRecommendLiveCoupon(idOf(record)).then((res) => {
     if (res.success) {
@@ -323,6 +344,7 @@ function handleRecommend(record: LiveCouponRow) {
     }
   });
 }
+
 function handleCancelRecommend(record: LiveCouponRow) {
   cancelRecommendLiveCoupon(idOf(record)).then((res) => {
     if (res.success) {

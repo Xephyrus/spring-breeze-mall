@@ -54,16 +54,21 @@ defineOptions({ name: "change-password" });
 
 
 const router = useRouter();
+
 const appStore = useAppStore();
+
 const userStore = useUserStore();
 
 const editPasswordFormRef = ref<FormInstance | null>(null);
+
 const savePassLoading = ref(false);
+
 const editPasswordForm = reactive({
   oldPassword: "",
   newPassword: "",
   rePassword: "",
 });
+
 const strength = ref("");
 const valideRePassword: FormItemRule["validator"] = (_rule, value, callback) => {
   if (value !== editPasswordForm.newPassword) {

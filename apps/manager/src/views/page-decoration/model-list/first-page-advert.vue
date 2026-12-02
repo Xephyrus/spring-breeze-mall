@@ -152,6 +152,7 @@ const editTarget = ref<AdvertItem | null>(null); // 确认后写回的原数据
 const picModelFlag = ref(false); // 图片选择器
 
 const liliDialogRef = ref<{ open: (mode: string) => void } | null>(null);
+
 const ossManageRef = ref<{ selectImage?: boolean } | null>(null);
 
 function cloneItem(item: AdvertItem) {
@@ -163,6 +164,7 @@ function handleSelectModel(item: AdvertItem) {
   selected.value = cloneItem(item);
   showModal.value = true;
 }
+
 function handleSelectLink(_item?: unknown, _index?: number) {
   // 调起选择链接弹窗
   liliDialogRef.value?.open("link");
@@ -173,6 +175,7 @@ function selectedLink(val: { ___type?: string; url?: string; title?: string; nam
   selected.value.type =
     val.___type === "other" && val.url === "" ? "link" : "other";
 }
+
 function handleSelectImg() {
   // 选择图片
   picModelFlag.value = true;
@@ -188,11 +191,13 @@ function callbackSelected(val: { url?: string }) {
   if (!val?.url) return;
   selected.value.img = val.url;
 }
+
 function handleCancelModal() {
   editTarget.value = null;
   selected.value = {};
   showModal.value = false;
 }
+
 function handleConfirmModal() {
   if (editTarget.value) {
     Object.assign(editTarget.value, cloneItem(selected.value));

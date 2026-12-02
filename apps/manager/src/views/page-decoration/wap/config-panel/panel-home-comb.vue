@@ -503,27 +503,33 @@ const DEFAULTS: Record<string, string> = {};
 // 这里显式声明为空对象：不臆造设计默认值，仅保证面板可正常加载。
 
 const defaults = ref(DEFAULTS);
+
 const activeSub = ref("search");
+
 const subTabs = ref([
         { key: "search", title: "搜索框" },
         { key: "tabs", title: "选项卡" },
         { key: "banner", title: "轮播图" },
       ]);
+
 const textAlignOptions = ref([
         { value: "left", title: "居左" },
         { value: "center", title: "居中" },
         { value: "right", title: "居右" },
       ]);
+
 const indicatorStyleOptions = ref([
         { value: "round", title: "圆形" },
         { value: "line", title: "直线" },
         { value: "none", title: "无" },
       ]);
+
 const indicatorPositionOptions = ref([
         { value: "left", title: "居左" },
         { value: "center", title: "居中" },
         { value: "right", title: "居右" },
       ]);
+
 const cascaderProps = ref({
         value: "id",
         label: "name",
@@ -531,16 +537,21 @@ const cascaderProps = ref({
         emitPath: false,
         checkStrictly: true,
       });
+
 const categoryTree = ref<Array<Record<string, unknown>>>([]);
+
 const specialList = ref<Array<Record<string, unknown>>>([]);
+
 const picModelFlag = ref(false);
 /** 当前要写入的目标：Logo 字段名，或某张轮播图 */
 type PicTarget =
   | { type: "logo"; key: string }
   | { type: "banner"; item: Record<string, unknown> };
+
 const picTarget = ref<PicTarget | null>(null);
 // 链接选择器与当前正在配置的轮播项：用 ref 变量，不再读 $refs / 挂到 this 上
 const linkDialogRef = ref<{ openPicker: (mode?: "link" | "goods") => void } | null>(null);
+
 const currentBannerItem = ref<Record<string, unknown> | null>(null);
 
 function loadSelectData() {

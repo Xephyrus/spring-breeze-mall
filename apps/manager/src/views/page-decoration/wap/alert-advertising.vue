@@ -98,6 +98,7 @@ import * as API_Other from "@/api/other";
 import { useAppStore } from "@/stores/app";
 
 const route = useRoute();
+
 const appStore = useAppStore();
 
 /** 页面详情（接口返回的原始对象） */
@@ -117,6 +118,7 @@ const result = ref<Partial<PageDataResult>>({});
 const pageShowTagType = computed<"success" | "danger">(() =>
   result.value.pageShow === "OPEN" ? "success" : "danger"
 );
+
 const picModelFlag = ref(false); //图片选择器
 //全屏广告
 const advertising = ref<Array<{ img?: string; size?: string; config?: unknown }>>([
@@ -125,6 +127,7 @@ const advertising = ref<Array<{ img?: string; size?: string; config?: unknown }>
     size: "612*836",
   },
 ]);
+
 const linkType = ref(""); // 选择类型
 const selectedLinks = reactive<Record<string, unknown>>({});
 

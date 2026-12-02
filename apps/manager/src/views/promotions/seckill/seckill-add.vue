@@ -101,7 +101,9 @@ type SeckillAddForm = {
 
 
 const route = useRoute();
+
 const router = useRouter();
+
 const appStore = useAppStore();
 
 const form = ref<SeckillAddForm>({
@@ -112,9 +114,13 @@ const form = ref<SeckillAddForm>({
   seckillRule: "",
   promotionStatus: "NEW",
 });
+
 const id = route.query.id;
+
 const periodTime = ref<number | null | undefined>(null);
+
 const showAddPeriod = ref(false);
+
 const submitLoading = ref(false);
 const formRule: FormRules = {
   promotionName: [{ required: true, message: "请填写活动名称" }],

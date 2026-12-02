@@ -95,6 +95,7 @@ const route = useRoute();
 import type { FormRefLike, TableRefLike } from "@/types/el-refs";
 
 const searchFormRef = ref<FormRefLike | null>(null);
+
 const table = ref<TableRefLike | null>(null);
 
 const { loading, data, total, searchForm, getDataList, handleSearch, resetSearch } = useTable(

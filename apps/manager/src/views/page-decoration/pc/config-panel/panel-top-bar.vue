@@ -239,6 +239,7 @@ const props = defineProps<{
 const emit = defineEmits<{ "update:options": [patch: Partial<TopBarOptions>] }>();
 
 const expandContent = ref(true);
+
 const expandStyle = ref(true);
 
 /**
@@ -275,6 +276,7 @@ onMounted(() => {
 });
 
 type LinkPickerHandler = (callback: (data: { url?: string; title?: string }) => void) => void;
+
 const openLinkPicker = inject<LinkPickerHandler | null>("openLinkPicker", null);
 
 function handleSetLink(field: keyof TopBarOptions, title: string, currentVal?: string) {

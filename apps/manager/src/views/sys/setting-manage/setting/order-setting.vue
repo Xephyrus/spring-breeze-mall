@@ -67,6 +67,7 @@ type OrderSettingForm = {
 };
 
 const ruleValidate = reactive<FormRules>({});
+
 const formValidate = ref<OrderSettingForm>({
   autoCancel: "",
   autoEvaluation: "",
@@ -75,6 +76,7 @@ const formValidate = ref<OrderSettingForm>({
   closeComplaint: "",
   wechatOrderAutoUploadEnabled: true,
 });
+
 const result = ref<Record<string, unknown>>({});
 
 // 模板 ref 与 data 同名会互相覆盖，改名 formValidateRef 并同步改 script
@@ -87,6 +89,7 @@ function submit(name: string) {
     })
     .catch(() => {});
 }
+
 function setupSetting() {
   setSetting(props.type, formValidate.value).then((res) => {
     if (res.success) {
@@ -96,6 +99,7 @@ function setupSetting() {
     }
   });
 }
+
 function init() {
   result.value = JSON.parse(props.res || "{}") as Record<string, unknown>;
   Object.keys(result.value).forEach((item) => {

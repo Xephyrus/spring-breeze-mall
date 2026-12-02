@@ -381,6 +381,7 @@ import type { TabPaneName } from "element-plus";
 defineOptions({ name: "memberDetail" });
 
 const route = useRoute();
+
 const router = useRouter();
 
 // 模板 el-form 的 ref（原 ref="addressForm"，与 data 同名会互相覆盖，改名为 addressFormRef）
@@ -398,6 +399,7 @@ type RegionPickerInstance = { open: () => void };
 
 /** 各 tab 的列表行 */
 type PointRow = { createTime?: string; point?: number; ruleKey?: string; content?: string; [key: string]: unknown };
+
 type OrderRow = {
   sn?: string;
   orderSn?: string;
@@ -411,6 +413,7 @@ type OrderRow = {
 };
 
 type WalletRow = { createTime?: string; serviceType?: string; money?: number; [key: string]: unknown };
+
 type ReceiptRow = { receiptNo?: string; orderSn?: string; createTime?: string; [key: string]: unknown };
 
 const addressFormRef = ref<FormInstance | null>(null);
@@ -418,13 +421,21 @@ const addressFormRef = ref<FormInstance | null>(null);
 const map = ref<RegionPickerInstance | null>(null);
 
 const id = ref("");
+
 const activeTab = ref<TabPaneName>("point");
+
 const loading = ref(true);
+
 const addressLoading = ref(false);
+
 const memberInfo = ref<MemberInfo>({});
+
 const memberWalletInfo = ref<MemberWallet>({});
+
 const addressModalTitle = ref("");
+
 const addressModalVisible = ref(false);
+
 const addressForm = reactive({
   id: "",
   memberId: "" as string | number,
@@ -440,8 +451,11 @@ const addressForm = reactive({
   lat: "",
   lon: "",
 });
+
 const selectDate = ref<[string, string] | null>(null);
+
 const submitLoading = ref(false);
+
 const addressFormValidate = reactive({
   name: [{ required: true, message: "收货人姓名不能为空" }],
   mobile: [
@@ -454,14 +468,20 @@ const addressFormValidate = reactive({
   consigneeAddressPath: [{ required: true, message: "收货人地址不能为空" }],
   detail: [{ required: true, message: "收货人详细地址不能为空" }],
 });
+
 const pointData = ref<PointRow[]>([]);
+
 const pointTotal = ref(0);
+
 const pointSearchForm = ref<{ pageNumber: number; pageSize: number; memberId?: string | number }>({
   pageNumber: 1,
   pageSize: 20,
 });
+
 const orderData = ref<OrderRow[]>([]);
+
 const orderTotal = ref(0);
+
 const orderSearchForm = ref<{
   pageNumber: number;
   pageSize: number;
@@ -480,12 +500,16 @@ const orderSearchForm = ref<{
   orderSn: "",
   orderType: "",
 });
+
 const addressData = ref<MemberAddressRow[]>([]);
+
 const addressTotal = ref(0);
+
 const addressSearchForm = ref<{ pageNumber: number; pageSize: number; memberId?: string | number }>({
   pageNumber: 1,
   pageSize: 20,
 });
+
 const walletSearchForm = ref<{
   pageNumber: number;
   pageSize: number;
@@ -498,8 +522,11 @@ const walletSearchForm = ref<{
   sort: "createTime",
   order: "desc",
 });
+
 const walletData = ref<WalletRow[]>([]);
+
 const walletTotal = ref(0);
+
 const receiptRecordSearchForm = ref<{
   pageNumber: number;
   pageSize: number;
@@ -513,7 +540,9 @@ const receiptRecordSearchForm = ref<{
   sort: "createTime",
   order: "desc",
 });
+
 const receiptRecordData = ref<ReceiptRow[]>([]);
+
 const receiptRecordTotal = ref(0);
 
 function orderTypeText(v?: string) {
@@ -525,6 +554,7 @@ function orderTypeText(v?: string) {
   };
   return v ? map[v] || v : "";
 }
+
 function clientTypeText(v?: string) {
   const map: Record<string, string> = {
     H5: "移动端",
@@ -534,6 +564,7 @@ function clientTypeText(v?: string) {
   };
   return v ? map[v] || v : "";
 }
+
 function orderStatusText(v?: string) {
   const map: Record<string, string> = {
     UNPAID: "未付款",
@@ -546,6 +577,7 @@ function orderStatusText(v?: string) {
   };
   return v ? map[v] || v : "";
 }
+
 function payStatusText(v?: string) {
   const map: Record<string, string> = {
     UNPAID: "未付款",
@@ -553,6 +585,7 @@ function payStatusText(v?: string) {
   };
   return v ? map[v] || v : "";
 }
+
 function groupAfterSaleStatusText(v?: string) {
   const map: Record<string, string> = {
     NEW: "未申请",
@@ -562,6 +595,7 @@ function groupAfterSaleStatusText(v?: string) {
   };
   return v ? map[v] || v : "";
 }
+
 function groupComplainStatusText(v?: string) {
   const map: Record<string, string> = {
     NEW: "未申请",
@@ -573,6 +607,7 @@ function groupComplainStatusText(v?: string) {
   };
   return v ? map[v] || v : "";
 }
+
 function walletServiceTypeText(type?: string) {
   if (type === "WALLET_WITHDRAWAL") return "余额提现";
   if (type === "WALLET_PAY") return "余额支付";
@@ -580,10 +615,12 @@ function walletServiceTypeText(type?: string) {
   if (type === "WALLET_RECHARGE") return "余额充值";
   return "佣金提成";
 }
+
 function init() {
   getMemberInfo();
   getPointData();
 }
+
 function memberInfoChange(v: TabPaneName) {
   if (v == "point") {
     getPointData();
@@ -604,11 +641,13 @@ function memberInfoChange(v: TabPaneName) {
     getReceiptRecordData();
   }
 }
+
 function getMemberInfo() {
   API_Member.getMemberInfoData(id.value).then((res) => {
     memberInfo.value = (res.result ?? {}) as unknown as typeof memberInfo.value;
   });
 }
+
 function memberStatusChange(v: string | number | boolean) {
   let params = {
     memberIds: [id.value],
@@ -616,6 +655,7 @@ function memberStatusChange(v: string | number | boolean) {
   };
   API_Member.updateMemberStatus(params).then(() => {});
 }
+
 function getMemberWalletData() {
   loading.value = true;
   let params = {
@@ -629,6 +669,7 @@ function getMemberWalletData() {
   });
   loading.value = false;
 }
+
 function getDepositLogData() {
   loading.value = true;
   walletSearchForm.value.memberId = id.value;
@@ -641,6 +682,7 @@ function getDepositLogData() {
   });
   loading.value = false;
 }
+
 function getReceiptRecordData() {
   loading.value = true;
   receiptRecordSearchForm.value.pageNumber = 1;
@@ -655,6 +697,7 @@ function getReceiptRecordData() {
   });
   loading.value = false;
 }
+
 function getOrderData() {
   loading.value = true;
   orderSearchForm.value.pageNumber = 1;
@@ -669,12 +712,14 @@ function getOrderData() {
   });
   loading.value = false;
 }
+
 function orderDetail(v: OrderRow) {
   router.push({
     name: "order-detail",
     query: { sn: String(v.sn ?? v.orderSn ?? "") },
   });
 }
+
 function getPointData() {
   loading.value = true;
   pointSearchForm.value.memberId = id.value;
@@ -687,6 +732,7 @@ function getPointData() {
   });
   loading.value = false;
 }
+
 function addressSubmit() {
   addressForm.memberId = id.value;
   addressFormRef.value?.validate((valid: boolean) => {
@@ -745,6 +791,7 @@ function getAddress(val: { type?: string; data?: unknown }) {
     addressForm.lon = picked.position?.lng ?? "";
   }
 }
+
 function getAddressData() {
   addressLoading.value = true;
   API_Member.getMemberAddressData(id.value, addressSearchForm.value)
@@ -758,42 +805,51 @@ function getAddressData() {
       addressLoading.value = false;
     });
 }
+
 function pointChangePage(v: number) {
   pointSearchForm.value.pageNumber = v;
   getPointData();
 }
+
 function pointChangePageSize(v: number) {
   pointSearchForm.value.pageNumber = 1;
   pointSearchForm.value.pageSize = v;
   getPointData();
 }
+
 function addressChangePage(v: number) {
   addressSearchForm.value.pageNumber = v;
   getAddressData();
 }
+
 function addressChangePageSize(v: number) {
   addressSearchForm.value.pageNumber = 1;
   addressSearchForm.value.pageSize = v;
   getAddressData();
 }
+
 function walletChangePage(v: number) {
   walletSearchForm.value.pageNumber = v;
   getDepositLogData();
 }
+
 function walletChangePageSize(v: number) {
   walletSearchForm.value.pageNumber = 1;
   walletSearchForm.value.pageSize = v;
   getDepositLogData();
 }
+
 function orderChangePage(v: number) {
   orderSearchForm.value.pageNumber = v;
   getOrderData();
 }
+
 function orderChangePageSize(v: number) {
   orderSearchForm.value.pageNumber = 1;
   orderSearchForm.value.pageSize = v;
   getOrderData();
 }
+
 function selectDateRange(v: [string, string] | null) {
   if (v && v.length === 2) {
     orderSearchForm.value.startDate = v[0];

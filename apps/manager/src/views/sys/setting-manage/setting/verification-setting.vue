@@ -54,6 +54,7 @@ const props = defineProps(["res", "type"]);
 const { proxy } = getCurrentInstance()!;
 
 const formValidateRef = ref<FormInstance | null>(null);
+
 const formValidate = ref<VerificationForm>({
   effectiveTime: 300,
   watermark: "LILI-SHOP",

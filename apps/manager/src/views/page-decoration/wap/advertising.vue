@@ -94,6 +94,7 @@ import * as API_Other from "@/api/other";
 import { useAppStore } from "@/stores/app";
 
 const route = useRoute();
+
 const appStore = useAppStore();
 
 /** 页面详情（接口返回的原始对象） */
@@ -108,6 +109,7 @@ type PageDataResult = {
 };
 
 const result = ref<Partial<PageDataResult>>({});
+
 const picModelFlag = ref(false); //图片选择器
 const type = ref("full"); // 是否全屏
 
@@ -119,7 +121,9 @@ const advertising = ref<Array<{ img?: string; size?: string; config?: unknown }>
     size: "750*1624",
   },
 ]);
+
 const selectedLinks = reactive<Record<string, unknown>>({});
+
 const linkType = ref(""); // 选择类型
 
 /** 链接选择弹窗实例 */
@@ -135,6 +139,7 @@ type OssManageInstance = {
 };
 
 const liliDialogRef = ref<LiliDialogInstance | null>(null);
+
 const ossManageRef = ref<OssManageInstance | null>(null);
 
 watch(

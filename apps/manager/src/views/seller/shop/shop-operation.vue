@@ -445,19 +445,26 @@ import type { ApiResult } from "@/types/api";
 defineOptions({ name: "shop-operation" });
 
 const route = useRoute();
+
 const router = useRouter();
 
 const shopFormRef = ref<FormRefLike | null>(null);
+
 const ossManageRef = ref<{ selectImage?: boolean } | null>(null);
+
 const memberLayoutRef = ref<{ show?: () => void } | null>(null);
+
 const map = ref<{ open?: () => void } | null>(null);
 
 const shopId = ref(String(route.query.shopId ?? "")); // 店铺id
 const isRead = ref(false); // 是否只读，只有在店铺通过审核才可修改
 const selectedFormBtnName = ref(""); // 点击图片绑定form
 const loading = ref(false);
+
 const auditModel = ref(false);
+
 const auditModalLoading = ref(false);
+
 const picModelFlag = ref(false); // 图片选择器
 const address = ref(""); // 地址
 const returnAddress = ref(""); // 退货地址
@@ -529,6 +536,7 @@ const shopValidate = reactive({
     },
   ],
 });
+
 const indeterminate = ref(true); // 复选框全选样式
 const checkAll = ref(false); // 全选
 const checkAllGroup = ref<Array<string | number>>([]); // 全选数组
@@ -685,12 +693,14 @@ const shopForm = ref<ShopForm>({
   storeDesc: "",
   ddCode: "",
 });
+
 const categories = ref<Array<{ id?: string | number; name?: string }>>([]); // 分类
 
 /** 店铺详情（后端 DTO，字段很多且会扩容，边界处保留宽类型） */
 const infoResult = ref<Record<string, unknown>>({}); // 店铺详情
 /** 图片下标（-1 表示该字段不是数组） */
 const picIndex = ref(-1);
+
 const currentAddress = ref(""); //当前选中的地址
 
 
@@ -808,11 +818,13 @@ function init() {
     getShopDetail();
   }
 }
+
 function next() {
   // 下一步
   let index = tabNameList.value.indexOf(tabName.value) + 1;
   tabName.value = tabNameList.value[index];
 }
+
 function prev() {
   // 上一步
   let index = tabNameList.value.indexOf(tabName.value) - 1;
@@ -961,6 +973,7 @@ function getCategories() {
     }
   });
 }
+
 function auditHandler() {
   auditModel.value = true;
 }

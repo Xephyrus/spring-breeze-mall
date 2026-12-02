@@ -64,6 +64,7 @@ const item = computed<TitleItem>(() => props.res?.list?.[0] || {});
 const styled = computed(() => hasPanelStyle(props.res));
 
 const px = (v: unknown) => `${(Number(v) || 0) / 2}px`;
+
 const wrapperStyle = computed<CSSProperties>(() => {
   const res = props.res || {};
   if (!styled.value) return {};
@@ -77,6 +78,7 @@ const wrapperStyle = computed<CSSProperties>(() => {
     boxSizing: "border-box",
   };
 });
+
 const barStyle = computed<CSSProperties>(() => {
   const it = item.value;
   if (it.bgType === "image" && it.bgImage) {
@@ -88,16 +90,19 @@ const barStyle = computed<CSSProperties>(() => {
   }
   return { backgroundColor: it.bk_color || "#FFFFFF" };
 });
+
 const mainStyle = computed<CSSProperties>(() => ({
   color: item.value.color || "#282828",
   fontSize: `${Number(item.value.fontSize) || 20}px`,
   fontWeight: item.value.textStyle === "bold" ? "bold" : "normal",
   fontStyle: item.value.textStyle === "italic" ? "italic" : "normal",
 }));
+
 const subStyle = computed<CSSProperties>(() => ({
   color: item.value.color1 || "#282828",
   fontSize: `${Number(item.value.subFontSize) || 14}px`,
 }));
+
 const moreStyle = computed<CSSProperties>(() => ({
   color: item.value.moreColor || "#282828",
   fontSize: `${Number(item.value.moreFontSize) || 12}px`,

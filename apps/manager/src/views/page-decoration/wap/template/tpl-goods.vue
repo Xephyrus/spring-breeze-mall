@@ -87,6 +87,7 @@ const props = defineProps({
   });
 
 const selected = ref({ index: 0, val: "" });
+
 const goodsData = ref<Array<Record<string, unknown>>>([]);
 
 const first = computed(() => {
@@ -94,46 +95,59 @@ const first = computed(() => {
     });
 /** 新版标记：面板写入过 layout 字段（老数据没有该字段，走 legacy 样式） */
 const isNew = computed(() => first.value.layout !== undefined);
+
 const layout = computed(() => {
       return first.value.layout || "list";
     });
+
 const showName = computed(() => {
       return first.value.showName !== false;
     });
+
 const showPrice = computed(() => {
       return first.value.showPrice !== false;
     });
+
 const showSales = computed(() => {
       return first.value.showSales !== false;
     });
+
 const cartShow = computed(() => {
       return first.value.cartShow !== false;
     });
+
 const cartStyle = computed(() => {
       return first.value.cartStyle || "plus";
     });
+
 const themePrice = computed(() => {
       return "#FF5C58";
     });
+
 const priceColor = computed(() => {
       return props.res.toneMode === "custom" && props.res.priceColor
         ? props.res.priceColor
         : themePrice;
     });
+
 const priceStyle = computed(() => {
       return { color: priceColor.value };
     });
+
 const nameStyle = computed(() => {
       return props.res.titleColor ? { color: props.res.titleColor } : {};
     });
+
 const salesStyle = computed(() => {
       return props.res.salesColor ? { color: props.res.salesColor } : {};
     });
+
 const cartStyleObj = computed(() => {
       return { background: priceColor.value };
     });
 /** 设计稿按 2 倍图切，展示时统一折半 */
 const px = (v: unknown) => `${(Number(v) || 0) / 2}px`;
+
 const wrapperStyle = computed(() => {
       const res = props.res;
       if (!isNew.value) {
@@ -151,14 +165,17 @@ const wrapperStyle = computed(() => {
         overflow: Number(res.borderRadius) > 0 ? "hidden" : "visible",
       };
     });
+
 const listStyle = computed(() => {
       const gap = px(props.res.contentGap ?? 10);
       return { gap, "--g-gap": gap };
     });
+
 const itemStyle = computed(() => {
       const r = px(props.res.contentRadius);
       return { borderRadius: r, overflow: Number(props.res.contentRadius) > 0 ? "hidden" : "visible" };
     });
+
 const displayGoods = computed(() => {
       if (first.value.dataMode === "goods") {
         return (first.value.goodsList || []).map((g: Record<string, unknown>) => ({
@@ -170,6 +187,7 @@ const displayGoods = computed(() => {
       }
       return goodsData.value;
     });
+
 const goodsBlock = computed(() => {
       return props.res && props.res.list && props.res.list[0] ? props.res.list[0] : null;
     });

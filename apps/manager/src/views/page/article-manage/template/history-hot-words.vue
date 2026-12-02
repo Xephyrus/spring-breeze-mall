@@ -31,6 +31,7 @@ import { unixToDate } from "@/utils/filters";
 const params = reactive({
   date: "",
 });
+
 type HotWordPoint = { keywords?: string; score?: number };
 
 type ApiResult = {
@@ -39,8 +40,11 @@ type ApiResult = {
 };
 
 const hotWordsChart = ref<Chart | null>(null);
+
 const hotWordsData = ref<HotWordPoint[]>([]);
+
 const hasData = ref(true);
+
 const endMonth = ref<string | null>(null);
 
 const yesterday = new Date(Date.now() - 24 * 60 * 60 * 1000);
@@ -53,10 +57,12 @@ function disabledDate(date: Date) {
   }
   return date && date > new Date();
 }
+
 function getDate(monthStr: string) {
   const [year, month] = monthStr.split("-");
   return new Date(Number(year), Number(month), 0);
 }
+
 async function search(val: string | undefined = undefined) {
   if (val) {
     params.date = val;
@@ -71,6 +77,7 @@ async function search(val: string | undefined = undefined) {
     }
   }
 }
+
 function init() {
   const chart = new Chart({
     container: "container",

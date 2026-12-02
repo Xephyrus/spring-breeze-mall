@@ -70,6 +70,7 @@ import { setSetting } from "@/api/index";
 import { handleSubmit } from "./validate";
 
 type PointSettingItem = { day?: number | null; point?: number | null };
+
 type PointSettingForm = {
   consumer: string;
   register: string;
@@ -84,6 +85,7 @@ type SettingApiResult = { success?: boolean; message?: string; result?: unknown 
 const props = defineProps(["res", "type"]);
 
 const ruleValidate = reactive<FormRules>({});
+
 const formValidate = ref<PointSettingForm>({
   consumer: "",
   register: "",
@@ -91,6 +93,7 @@ const formValidate = ref<PointSettingForm>({
   signIn: "",
   pointSettingItems: [],
 });
+
 const result = ref<Record<string, unknown>>({});
 
 // 模板 ref 与 data 同名会互相覆盖，改名 formValidateRef
@@ -104,6 +107,7 @@ function submit(name: string) {
     })
     .catch(() => {});
 }
+
 function setupSetting() {
   setSetting(props.type, formValidate.value).then((res: SettingApiResult) => {
     if (res.success) {
@@ -113,9 +117,11 @@ function setupSetting() {
     }
   });
 }
+
 function delSign(_item: PointSettingItem, index: number) {
   formValidate.value.pointSettingItems.splice(index, 1);
 }
+
 function addSign() {
   if (formValidate.value.pointSettingItems.length >= 4) {
     ElMessage.error("最多设置4项签到设置",
@@ -127,6 +133,7 @@ function addSign() {
     day: formValidate.value.pointSettingItems.length,
   });
 }
+
 function init() {
   result.value = JSON.parse(props.res || "{}") as Record<string, unknown>;
   Object.keys(result.value).forEach((item) => {

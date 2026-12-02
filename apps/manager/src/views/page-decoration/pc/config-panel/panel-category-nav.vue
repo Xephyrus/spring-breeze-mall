@@ -221,6 +221,7 @@ onMounted(() => {
 
 // 注入全局选择器
 const openLinkPicker = inject<OpenLinkPicker | null>('openLinkPicker', null);
+
 const openImagePicker = inject<OpenImagePicker | null>('openImagePicker', null);
 
 // 1. 重新选择分类

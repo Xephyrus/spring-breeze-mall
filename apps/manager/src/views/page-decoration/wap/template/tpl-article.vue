@@ -55,8 +55,11 @@ const props = defineProps<{ res: ArticleRes }>();
 const articleList = ref<ArticleItem[]>([]);
 
 const first = computed<ArticleConfig>(() => props.res.list?.[0] ?? {});
+
 const title = computed(() => first.value.title || "");
+
 const count = computed(() => first.value.count || 3);
+
 const categoryId = computed(() => first.value.categoryId || "");
 
 // 面板保存过样式字段才启用自定义样式，老数据保持原样

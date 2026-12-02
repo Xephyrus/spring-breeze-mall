@@ -309,6 +309,7 @@ const liliDialogRef = ref<{
   goodsData?: Array<Record<string, unknown>>;
   clearGoodsSelected?: () => void;
 } | null>(null);
+
 const ossManageRef = ref<{ selectImage?: boolean } | null>(null);
 
 function cloneItem(item: Record<string, unknown>): ItemDraft {
@@ -324,10 +325,12 @@ function handleSelectModel(item: Record<string, unknown>, isRight?: boolean) {
     showModal.value = true;
   }
 }
+
 function handleSelectLink() {
   // 调起选择链接弹窗
   liliDialogRef.value?.open("link");
 }
+
 function handleSelectGoods(item?: SortGoods | "") {
   if (item) {
     editTarget.value = item;
@@ -361,6 +364,7 @@ function selectedGoodsData(val: Array<Record<string, unknown>>) {
     selected.value = {};
   }
 }
+
 function handleSelectImg() {
   // 选择图片
   picModelFlag.value = true;
@@ -376,11 +380,13 @@ function callbackSelected(val: { url?: string }) {
   if (!val?.url) return;
   selected.value.img = val.url;
 }
+
 function handleCancelModal() {
   editTarget.value = null;
   selected.value = {};
   showModal.value = false;
 }
+
 function handleConfirmModal() {
   if (editTarget.value) {
     Object.assign(editTarget.value, cloneItem(selected.value));
@@ -389,11 +395,13 @@ function handleConfirmModal() {
   selected.value = {};
   showModal.value = false;
 }
+
 function handleCancelModal1() {
   editTarget.value = null;
   selected.value = {};
   showModal1.value = false;
 }
+
 function handleConfirmModal1() {
   if (editTarget.value) {
     Object.assign(editTarget.value, cloneItem(selected.value));

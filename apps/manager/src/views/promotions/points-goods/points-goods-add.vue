@@ -213,18 +213,24 @@ type SkuSelectExpose = {
 };
 
 const router = useRouter();
+
 const appStore = useAppStore();
 
 const formRef = ref<FormInstance | null>(null);
+
 const skuSelectRef = ref<SkuSelectExpose | null>(null);
 
 const form = reactive<PointsAddForm>({
   rangeTime: null,
   promotionGoodsList: [],
 });
+
 const promotionGoodsList = ref<PointsGoodsItem[]>([]);
+
 const categoryList = ref<CategoryItem[]>([]);
+
 const submitLoading = ref(false);
+
 const selectedGoods = ref<PointsGoodsItem[]>([]);
 const formRule: Partial<Record<string, FormItemRule[]>> = {
   rangeTime: [
@@ -241,6 +247,7 @@ const formRule: Partial<Record<string, FormItemRule[]>> = {
     },
   ],
 };
+
 const options = {
   disabledDate(date: Date) {
     return date && date.valueOf() < Date.now() - 86400000;
