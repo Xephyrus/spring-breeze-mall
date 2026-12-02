@@ -14,14 +14,53 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
  * 注意：响应拦截器会把 `response.data` 解包后返回，所以 refresh 请求的 mock 直接返回业务体。
  */
 
+/** 请求配置（拦截器会往里塞 headers，所以保留索引签名） */
+type RequestConfigLike = {
+  url?: string;
+  method?: string;
+  params?: Record<string, unknown>;
+  headers: Record<string, unknown>;
+  /** 内部标记：本次请求是刷 token 用的 */
+  _isRefreshRequest?: boolean;
+};
+
+/** 拦截器收到的「响应」：只用到 response.status / response.data 与 config */
+/** 业务体（响应拦截器解包前的形态） */
+type BusinessBody = {
+  code?: number | string;
+  message?: string;
+  success?: boolean;
+  result?: unknown;
+};
+
+type ResponseLike = {
+  data?: BusinessBody;
+  response?: { status?: number; data?: BusinessBody };
+  config?: RequestConfigLike;
+  /** axios 自身的错误码（超时 / 网络异常） */
+  code?: string;
+};
+
+type RequestHandler = (config: RequestConfigLike) => RequestConfigLike;
+type ResponseHandler = (res: ResponseLike) => unknown;
+
 type Ctx = {
-  requestHandlers: Array<{ ok: (c: any) => any; err: (e: any) => any }>;
-  responseHandlers: Array<{ ok: (r: any) => any; err: (e: any) => any }>;
-  serviceCalls: any[];
+  requestHandlers: Array<{ ok: RequestHandler; err: RequestHandler }>;
+  responseHandlers: Array<{ ok: ResponseHandler; err: ResponseHandler }>;
+  serviceCalls: RequestConfigLike[];
   /** 每次 create 出来的实例（用来改写刷新请求的返回值） */
-  services: any[];
-  defaultBody: any;
-  refreshImpl: ((config: any) => Promise<any>) | null;
+  services: MockService[];
+  defaultBody: Record<string, unknown>;
+  refreshImpl: ((config: RequestConfigLike) => Promise<unknown>) | null;
+};
+
+/** vi.fn 出来的 axios 实例，只保留测试用到的成员 */
+type MockService = ((config: RequestConfigLike) => Promise<unknown>) & {
+  interceptors: {
+    request: { use: (ok: RequestHandler, err: RequestHandler) => void };
+    response: { use: (ok: ResponseHandler, err: ResponseHandler) => void };
+  };
+  defaults: Record<string, unknown>;
 };
 
 const ctx: Ctx = {
@@ -35,19 +74,26 @@ const ctx: Ctx = {
 
 vi.mock("axios", () => {
   const create = vi.fn(() => {
-    const service: any = vi.fn(async (config: any) => {
+    const service = vi.fn(async (config: RequestConfigLike) => {
       ctx.serviceCalls.push(config);
       if (ctx.refreshImpl && String(config.url).includes("/passport/user/refresh/")) {
         return ctx.refreshImpl(config);
       }
       return ctx.defaultBody;
     });
-    service.interceptors = {
-      request: { use: (ok: any, err: any) => ctx.requestHandlers.push({ ok, err }) },
-      response: { use: (ok: any, err: any) => ctx.responseHandlers.push({ ok, err }) },
+    const mockService = service as unknown as MockService;
+    mockService.interceptors = {
+      request: {
+        use: (ok: RequestHandler, err: RequestHandler) =>
+          ctx.requestHandlers.push({ ok, err }),
+      },
+      response: {
+        use: (ok: ResponseHandler, err: ResponseHandler) =>
+          ctx.responseHandlers.push({ ok, err }),
+      },
     };
-    service.defaults = {};
-    ctx.services.push(service);
+    mockService.defaults = {};
+    ctx.services.push(mockService);
     return service;
   });
   return {
@@ -83,7 +129,7 @@ async function loadModule() {
   return { ElMessage: ElMessage as unknown as { error: ReturnType<typeof vi.fn> }, getStore, setStore };
 }
 
-function forbiddenError(config: any = {}) {
+function forbiddenError(config: Partial<RequestConfigLike> = {}) {
   return {
     response: { status: 403, data: { code: 20004, message: "令牌无效" } },
     config: { method: "get", url: "/a", headers: {}, ...config },
@@ -101,8 +147,8 @@ describe("请求拦截器", () => {
     const { ok } = ctx.requestHandlers[0];
 
     const getConfig = ok.call(null, { method: "get", params: { page: 1 }, headers: {} });
-    expect(getConfig.params._t).toBeTypeOf("number");
-    expect(getConfig.params.page).toBe(1);
+    expect(getConfig.params?._t).toBeTypeOf("number");
+    expect(getConfig.params?.page).toBe(1);
 
     const postConfig = ok.call(null, { method: "post", headers: {} });
     expect(postConfig.params).toBeUndefined();
@@ -169,7 +215,7 @@ describe("403 刷新 token", () => {
     const { getStore } = await loadModule();
     const { err } = ctx.responseHandlers[0];
 
-    const config: any = { method: "get", url: "/a", headers: {} };
+    const config: RequestConfigLike = { method: "get", url: "/a", headers: {} };
     const result = await err({ response: { status: 403, data: { code: 20004 } }, config });
 
     expect(ctx.serviceCalls.some((c) => String(c.url).includes("/passport/user/refresh/"))).toBe(true);
@@ -186,7 +232,7 @@ describe("403 刷新 token", () => {
     const { err } = ctx.responseHandlers[0];
 
     // 让刷新请求挂起，确保两个 403 真正并发命中同一个 refreshTokenPromise
-    let releaseRefresh: (value: any) => void = () => {};
+    let releaseRefresh: (value: Record<string, unknown>) => void = () => {};
     ctx.refreshImpl = () =>
       new Promise((resolve) => {
         releaseRefresh = resolve;

@@ -69,7 +69,7 @@ const BUDGETS = {
     VoRow: 59,
     asDict: 0,
     "[key: string]: any": 0,
-    ": any": 12,
+    ": any": 0,
     "as any": 0,
   },
   "apps/im/src": {
