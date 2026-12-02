@@ -37,7 +37,7 @@ const SNAKE_RE =
 const BUDGETS = {
   "apps/manager/src": 0,
   "apps/seller/src": 0,
-  "apps/buyer/src": 1,
+  "apps/buyer/src": 0,
   "apps/im/src": 0,
   "apps/uniapp": 22,
 };
