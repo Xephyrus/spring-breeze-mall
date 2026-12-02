@@ -138,6 +138,9 @@ corepack pnpm ci:precheck
 
 ## 七、相关文档
 
+- [`docs/project-layout.md`](project-layout.md)：**文件与目录**命名、样式文件放哪里
+  （本篇管标识符，如 `talkType`；那篇管文件和目录，如 `talk-panel.vue`）
 - [`docs/type-governance.md`](type-governance.md)：类型严格度治理（万能类型、边界判定）
 - `scripts/check-naming.mjs`：本规范的执行者
+- `scripts/check-file-naming.mjs`：文件/目录命名与样式归置的执行者
 - `scripts/check-loose-value-budget.mjs`：类型严格度的执行者（同构的 ratchet 模式）
