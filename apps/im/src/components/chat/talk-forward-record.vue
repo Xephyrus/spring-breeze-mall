@@ -137,5 +137,5 @@ defineExpose({ open })
   overflow-x: hidden;
 }
 
-@import '@/assets/css/talk/talk-records.scss';
+@import '@/styles/talk/talk-records.scss';
 </style>

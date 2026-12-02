@@ -38,7 +38,7 @@ const BUDGETS = {
   "apps/manager/src": { files: 0, dirs: 0, styles: 0 },
   "apps/seller/src": { files: 0, dirs: 0, styles: 0 },
   "apps/buyer/src": { files: 0, dirs: 0, styles: 0 },
-  "apps/im/src": { files: 0, dirs: 0, styles: 7 },
+  "apps/im/src": { files: 0, dirs: 0, styles: 0 },
   "apps/uniapp": { files: 111, dirs: 7, styles: 23 },
 };
 
