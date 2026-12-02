@@ -64,8 +64,8 @@ export const savePageData = (params: Query) => {
     return postRequest<null>('/page/insertOrUpdate', params)
 }
 //获取分类列表数据
-export const getArticleCategory = (parent_id: Query) => {
-  return getRequest<unknown>(`/article-category/${parent_id}/all-children`)
+export const getArticleCategory = (parentId: Query) => {
+  return getRequest<unknown>(`/article-category/${parentId}/all-children`)
 }
 //文章分类添加
 export const saveArticleCategory = (params: Query) => {

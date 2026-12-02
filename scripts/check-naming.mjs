@@ -36,7 +36,7 @@ const SNAKE_RE =
  */
 const BUDGETS = {
   "apps/manager/src": 0,
-  "apps/seller/src": 13,
+  "apps/seller/src": 0,
   "apps/buyer/src": 1,
   "apps/im/src": 0,
   "apps/uniapp": 22,
@@ -95,6 +95,7 @@ const TINYMCE_KEYS = new Set([
 
 /** 表单设计器 schema：字段定义会被原样存进商品/预约表单 */
 const FORM_SCHEMA_KEYS = new Set([
+  "city_level",
   "content_type",
   "default_date",
   "default_date_end",
@@ -139,6 +140,10 @@ const CONTRACT_KEYS = [
   },
   {
     prefix: "apps/seller/src/constants/editor/",
+    keys: TINYMCE_KEYS,
+  },
+  {
+    prefix: "apps/seller/src/views/lili-components/editor/",
     keys: TINYMCE_KEYS,
   },
   {

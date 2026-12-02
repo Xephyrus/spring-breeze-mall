@@ -767,7 +767,7 @@ interface SpecValue {
 interface SkuSpec {
   id?: string | number;
   name?: string;
-  spec_id?: string | number;
+  specId?: string | number;
   spec_values: SpecValue[];
   [key: string]: unknown;
 }
@@ -966,7 +966,7 @@ const logisticsTemplate = ref<LogisticsTemplate[]>([]);
 /** 固定列校验提示内容 */
 const validatatxt = ref("请输入0~99999999之间的数字值");
 //参数panel展示
-const params_panel = ref<GoodsParamGroup[]>([]);
+const paramsPanel = ref<GoodsParamGroup[]>([]);
 /** 存储未通过校验的单元格位置  */
 const validateError = ref<Array<[number, string]>>([]);
 /** 品牌列表 */
@@ -1716,7 +1716,7 @@ function renderGoodsDetailSku(skuList: Record<string, unknown>[]): void {
         if (!skusInfo.some((s) => s.name === specName) && !ignoreColumn.includes(specName)) {
           skusInfo.push({
             name: specName,
-            spec_id: u.specNameId,
+            specId: u.specNameId,
             spec_values: [
               {
                 id: u.specValueId,
@@ -1737,8 +1737,8 @@ function renderGoodsDetailSku(skuList: Record<string, unknown>[]): void {
                 images: gallery ?? [],
               });
             }
-            if (!sk.spec_id && specName === "specId") {
-              sk.spec_id = u.specValue;
+            if (!sk.specId && specName === "specId") {
+              sk.specId = u.specValue;
             }
             sk.spec_values = values;
             return sk;
@@ -1786,7 +1786,7 @@ function promiseIntroEditor() {
 /** 根据当前分类id查询商品应包含的参数 */
 function GET_GoodsParams(): void {
   goodsParams.value = [];
-  params_panel.value = [];
+  paramsPanel.value = [];
   API_GOODS.getCategoryParamsListDataSeller(categoryId.value, {}).then(
     (response) => {
       const raw = response as unknown;

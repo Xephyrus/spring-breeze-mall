@@ -62,12 +62,12 @@ export const disableBrand = (id: string | number, params: Query) => {
   return postRequest<null>(`/goods/brand/disable/${id}`, params);
 };
 //根据分类id获取关联品牌
-export const getCategoryBrandListData = (category_id: Query, params: Query) => {
-  return getRequest<unknown>(`/category/brand/${category_id}`, params);
+export const getCategoryBrandListData = (categoryId: Query, params: Query) => {
+  return getRequest<unknown>(`/category/brand/${categoryId}`, params);
 };
 //保存获取关联品牌
-export const saveCategoryBrand = (category_id: Query, params: Query) => {
-  return postRequest<null>(`/category/brand/${category_id}`, params);
+export const saveCategoryBrand = (categoryId: Query, params: Query) => {
+  return postRequest<null>(`/category/brand/${categoryId}`, params);
 };
 //获取所有可用品牌
 export const getBrandListData = (params: Query) => {
@@ -122,8 +122,8 @@ export const delSpec = (id: string | number, params: Query) => {
 // };
 
 // 查询某分类下的全部子分类列表
-export const getGoodsCategory = (parent_id: Query) => {
-  return getRequest<unknown>(`/goods/category/${parent_id}/all-children`);
+export const getGoodsCategory = (parentId: Query) => {
+  return getRequest<unknown>(`/goods/category/${parentId}/all-children`);
 };
 
 //  获取商品sku分页列表
@@ -290,8 +290,8 @@ export const getGoodsUnitList = (params: Query) => {
   return getRequest<unknown>(`/goods/goodsUnit`,params);
 };
 //根据分类id获取关联品牌
-export const getCategoryBrandListDataSeller = (category_id: Query, params: Query) => {
-  return getRequest<unknown>(`/goods/category/${category_id}/brands`, params);
+export const getCategoryBrandListDataSeller = (categoryId: Query, params: Query) => {
+  return getRequest<unknown>(`/goods/category/${categoryId}/brands`, params);
 };
 
 export function createGoods(params: Query) {
