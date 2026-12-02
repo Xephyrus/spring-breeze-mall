@@ -1,5 +1,5 @@
 <template>
-  <div class="pintuan-goods">
+  <div class="group-buy-goods">
     <el-card>
       <h4>活动详情</h4>
       <el-descriptions v-if="data.length" border :column="3" class="activity-desc">
@@ -151,7 +151,7 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { getPintuanGoodsList, getPintuanDetail, editPintuan } from "@/api/promotion";
+import { getGroupBuyGoodsList, getGroupBuyDetail, editGroupBuy } from "@/api/promotion";
 import liliDialog from "@/views/lili-dialog/index.vue";
 import vueQr from "vue-qr";
 import { promotionPriceMin } from "@/constants/goods-type";
@@ -170,7 +170,7 @@ const searchForm = reactive({
   pageSize: 20,
 });
 /** 拼团活动详情 */
-interface PintuanDetail {
+interface GroupBuyDetail {
   id?: string | number;
   promotionName?: string;
   promotionStatus?: string;
@@ -182,7 +182,7 @@ interface PintuanDetail {
 }
 
 /** 拼团商品行 */
-interface PintuanGoodsRow {
+interface GroupBuyGoodsRow {
   skuId?: string | number;
   goodsId?: string | number;
   goodsName?: string;
@@ -209,10 +209,10 @@ interface TableInstance {
   clearSelection: () => void;
 }
 
-const data = ref<PintuanDetail[]>([]);
+const data = ref<GroupBuyDetail[]>([]);
 const total = ref(0);
-const goodsData = ref<PintuanGoodsRow[]>([]);
-const selectList = ref<PintuanGoodsRow[]>([]);
+const goodsData = ref<GroupBuyGoodsRow[]>([]);
+const selectList = ref<GroupBuyGoodsRow[]>([]);
 const selectCount = ref(0);
 
 // liliDialogRef：模板 ref 改名避免与 import 的组件同名互相覆盖
@@ -256,7 +256,7 @@ function closeCurrentPage() {
 }
 
 function init() {
-  getPintuanMsg();
+  getGroupBuyMsg();
 }
 
 function changePage() {
@@ -268,11 +268,11 @@ function changePageSize() {
   getDataList();
 }
 
-function getPintuanMsg(): void {
+function getGroupBuyMsg(): void {
   const detailId = Array.isArray(route.query.id) ? route.query.id[0] : route.query.id;
-  getPintuanDetail(String(detailId ?? "")).then((res) => {
+  getGroupBuyDetail(String(detailId ?? "")).then((res) => {
     if (res.success && res.result) {
-      const detail = res.result as unknown as PintuanDetail;
+      const detail = res.result as unknown as GroupBuyDetail;
       data.value = [detail];
       promotionStatus.value = String(detail.promotionStatus ?? "NEW");
       getDataList();
@@ -287,10 +287,10 @@ function getDataList(): void {
     pageNumber: readonly.value ? searchForm.pageNumber : 1,
     pageSize: readonly.value ? searchForm.pageSize : 1000,
   };
-  getPintuanGoodsList(params).then((res) => {
+  getGroupBuyGoodsList(params).then((res) => {
     loading.value = false;
     if (res.success && res.result) {
-      const page = res.result as { records?: PintuanGoodsRow[]; total?: number };
+      const page = res.result as { records?: GroupBuyGoodsRow[]; total?: number };
       const serverRecords = page.records ?? [];
       goodsData.value = readonly.value ? serverRecords : mergeGoodsData(serverRecords);
       total.value = page.total ?? 0;
@@ -298,7 +298,7 @@ function getDataList(): void {
   });
 }
 
-function mergeGoodsData(serverRecords: PintuanGoodsRow[]): PintuanGoodsRow[] {
+function mergeGoodsData(serverRecords: GroupBuyGoodsRow[]): GroupBuyGoodsRow[] {
   const localMap = new Map(goodsData.value.map((item) => [item.skuId, item]));
   const serverSkuIds = new Set(serverRecords.map((item) => item.skuId));
 
@@ -316,7 +316,7 @@ function mergeGoodsData(serverRecords: PintuanGoodsRow[]): PintuanGoodsRow[] {
 function openSkuList(): void {
   const dialog = liliDialogRef.value;
   if (!dialog) return;
-  const picked = JSON.parse(JSON.stringify(goodsData.value)) as PintuanGoodsRow[];
+  const picked = JSON.parse(JSON.stringify(goodsData.value)) as GroupBuyGoodsRow[];
   picked.forEach((item) => {
     item.id = item.skuId;
   });
@@ -324,11 +324,11 @@ function openSkuList(): void {
   dialog.open("goods");
 }
 
-function selectedGoodsData(selected: PintuanGoodsRow[]): void {
-  const existingMap = new Map<string | number | undefined, PintuanGoodsRow>(
+function selectedGoodsData(selected: GroupBuyGoodsRow[]): void {
+  const existingMap = new Map<string | number | undefined, GroupBuyGoodsRow>(
     goodsData.value.map((item) => [item.skuId, item]),
   );
-  goodsData.value = selected.map((item): PintuanGoodsRow => {
+  goodsData.value = selected.map((item): GroupBuyGoodsRow => {
     const existed = existingMap.get(item.id);
     if (existed) {
       return existed;
@@ -356,7 +356,7 @@ function updateGoodsPrice(index: number, value: number | string): void {
   }
 }
 
-function changeSelect(selection: PintuanGoodsRow[]): void {
+function changeSelect(selection: GroupBuyGoodsRow[]): void {
   selectList.value = selection;
   selectCount.value = selection.length;
 }
@@ -407,7 +407,7 @@ function save() {
     endTime: params.endTime,
   }));
   submitLoading.value = true;
-  editPintuan(params).then((res) => {
+  editGroupBuy(params).then((res) => {
     submitLoading.value = false;
     if (res.success) {
       Message.success("修改拼团商品成功");

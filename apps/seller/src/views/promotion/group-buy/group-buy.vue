@@ -116,15 +116,15 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref } from "vue";
 import { useRouter } from "vue-router";
-import { getPintuanList, editPintuanStatus } from "@/api/promotion";
+import { getGroupBuyList, editGroupBuyStatus } from "@/api/promotion";
 import { Message, Modal } from "@/utils/message";
 
-defineOptions({ name: "pintuan" });
+defineOptions({ name: "GroupBuy" });
 
 const router = useRouter();
 
 /** 拼团活动行 */
-interface PintuanRow {
+interface GroupBuyRow {
   id?: string | number;
   promotionName?: string;
   promotionStatus?: string;
@@ -134,7 +134,7 @@ interface PintuanRow {
 }
 
 /** 查询表单 */
-interface PintuanQuery {
+interface GroupBuyQuery {
   pageNumber: number;
   pageSize: number;
   sort: string;
@@ -150,7 +150,7 @@ type TagType = "info" | "success" | "danger" | "warning" | "primary";
 
 const selectDate = ref<Date[]>([]);
 const loading = ref(true);
-const searchForm = reactive<PintuanQuery>({
+const searchForm = reactive<GroupBuyQuery>({
   pageNumber: 1,
   pageSize: 20,
   sort: "createTime",
@@ -158,7 +158,7 @@ const searchForm = reactive<PintuanQuery>({
   promotionName: "",
   promotionStatus: "",
 });
-const data = ref<PintuanRow[]>([]);
+const data = ref<GroupBuyRow[]>([]);
 const total = ref(0);
 
 // searchFormRef：模板 ref 改名避免与顶层变量互相覆盖
@@ -215,11 +215,11 @@ function getDataList() {
     searchForm.startTime = null;
     searchForm.endTime = null;
   }
-  getPintuanList(searchForm)
+  getGroupBuyList(searchForm)
     .then((res) => {
       if (res.success) {
         const page = res.result as
-          | { records?: PintuanRow[]; total?: number }
+          | { records?: GroupBuyRow[]; total?: number }
           | undefined;
         data.value = page?.records ?? [];
         total.value = page?.total ?? 0;
@@ -232,18 +232,18 @@ function getDataList() {
 function newAct() {
   router.push({ name: "pintuan-edit" });
 }
-function edit(v: PintuanRow): void {
+function edit(v: GroupBuyRow): void {
   router.push({ name: "pintuan-edit", query: { id: String(v.id ?? "") } });
 }
 
-function manage(v: PintuanRow, status?: string): void {
+function manage(v: GroupBuyRow, status?: string): void {
   router.push({
     name: "pintuan-goods",
     query: { id: String(v.id ?? ""), status: status ?? "" },
   });
 }
 
-function open(v: PintuanRow): void {
+function open(v: GroupBuyRow): void {
   const sTime = new Date();
   sTime.setMinutes(sTime.getMinutes() + 10);
   const eTime = new Date(new Date().setHours(0, 0, 0, 0) + 24 * 60 * 60 * 1000 - 1);
@@ -256,7 +256,7 @@ function open(v: PintuanRow): void {
     content: "您确认要开启此拼团活动？（默认为当前时间后十分钟至当天结束）",
     loading: true,
     onOk: () => {
-      editPintuanStatus(String(v.id ?? ""), params).then((res) => {
+      editGroupBuyStatus(String(v.id ?? ""), params).then((res) => {
         Modal.remove();
         if (res.success) {
           Message.success("开启活动成功");
@@ -266,13 +266,13 @@ function open(v: PintuanRow): void {
     },
   });
 }
-function close(v: PintuanRow): void {
+function close(v: GroupBuyRow): void {
   Modal.confirm({
     title: "确认关闭",
     content: "您确认要关闭此拼团活动?",
     loading: true,
     onOk: () => {
-      editPintuanStatus(String(v.id ?? ""), {}).then((res) => {
+      editGroupBuyStatus(String(v.id ?? ""), {}).then((res) => {
         Modal.remove();
         if (res.success) {
           Message.success("关闭活动成功");

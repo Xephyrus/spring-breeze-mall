@@ -1,7 +1,7 @@
 <template>
   <div class="layout" :style="wrapperStyle">
     <!-- 拼团：红橙渐变头部 + 左图右文商品行（参考 CRMEB） -->
-    <div v-if="isPintuan" class="pt-card">
+    <div v-if="isGroupBuy" class="pt-card">
       <div class="pt-head" :style="ptHeadStyle">
         <img
           v-if="headTitleImage"
@@ -239,7 +239,7 @@
       </div>
     </div>
     <!-- 砍价：沿用秒杀风格（红渐变头部 + 横滑/列表），价格显示最低砍价 -->
-    <div v-else-if="isKanjia" class="sk-card" :style="seckillCardStyle">
+    <div v-else-if="isBargain" class="sk-card" :style="seckillCardStyle">
       <div class="sk-head">
         <img v-if="res.icon" class="sk-head-icon" :src="res.icon" alt="" />
         <span v-else class="sk-head-title" :style="titleStyle">{{ firstItem.title || "砍价免费拿" }}</span>
@@ -381,7 +381,7 @@ const SECKILL_DEMO = [
   },
 ];
 
-const PINTUAN_DEMO = [
+const GROUP_BUY_DEMO = [
   {
     goodsName: "iPhone 16 Pro 5G智能手机 256GB 白色钛金属",
     price: 7999,
@@ -432,7 +432,7 @@ const PINTUAN_DEMO = [
   },
 ];
 
-const KANJIA_DEMO = [
+const BARGAIN_DEMO = [
   {
     goodsName: "米家智能空气炸锅 6.5L 嫩烤大容量",
     purchasePrice: 0,
@@ -497,13 +497,13 @@ const props = defineProps(["res"]);
 // 面板保存过样式字段才启用新样式，老数据保持原样
 const styled = computed(() => props.res && props.res.paddingTop !== undefined);
 const firstItem = computed(() => (props.res.list && props.res.list[0]) || {});
-const isPintuan = computed(() => firstItem.value.type === "PINTUAN");
+const isGroupBuy = computed(() => firstItem.value.type === "PINTUAN");
 const isLive = computed(() => firstItem.value.type === "LIVE");
 const isSeckill = computed(() => firstItem.value.type === "SECKILL");
-const isKanjia = computed(() => firstItem.value.type === "KANJIA");
+const isBargain = computed(() => firstItem.value.type === "KANJIA");
 const seckillData = computed(() => {
   const raw = (firstItem.value && firstItem.value.data) || [];
-  const data = raw.length ? raw : (isKanjia.value ? KANJIA_DEMO : SECKILL_DEMO);
+  const data = raw.length ? raw : (isBargain.value ? BARGAIN_DEMO : SECKILL_DEMO);
   return layoutStyle.value === "2" ? data.slice(0, 4) : data.slice(0, 6);
 });
 // 老数据未保存过样式时，给个红→白渐变兜底背景
@@ -552,7 +552,7 @@ const liveData = computed(() => {
 });
 const displayData = computed(() => {
   const raw = (firstItem.value && firstItem.value.data) || [];
-  const data = raw.length ? raw : PINTUAN_DEMO;
+  const data = raw.length ? raw : GROUP_BUY_DEMO;
   if (layoutStyle.value === "3" || layoutStyle.value === "4") {
     return data.slice(0, 6);
   }

@@ -170,13 +170,13 @@ export const otherRouter: MenuRoute = {
       path: "pintuan-goods",
       title: "拼团商品",
       name: "pintuan-goods",
-      component: () => import("@/views/promotion/pintuan/pintuan-goods.vue")
+      component: () => import("@/views/promotion/group-buy/group-buy-goods.vue")
     },
     {
       path: "pintuan-edit",
       title: "新增拼团",
       name: "pintuan-edit",
-      component: () => import("@/views/promotion/pintuan/pintuan-edit.vue")
+      component: () => import("@/views/promotion/group-buy/group-buy-edit.vue")
     },
     {
       path: "order-detail",

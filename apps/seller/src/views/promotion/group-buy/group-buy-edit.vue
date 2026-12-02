@@ -1,5 +1,5 @@
 <template>
-  <div class="new-pintuan">
+  <div class="new-group-buy">
     <el-card>
       <el-form ref="formRef" :model="form" label-width="130px" :rules="formValidate">
         <el-form-item label="活动名称" prop="promotionName">
@@ -20,7 +20,7 @@
           <div class="form-field-block">
             <el-date-picker
               v-model="form.rangeTime"
-              class="pintuan-range-picker"
+              class="group-buy-range-picker"
               type="datetimerange"
               format="YYYY-MM-DD HH:mm:ss"
               start-placeholder="开始时间"
@@ -137,7 +137,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { savePintuan, editPintuan, getPintuanDetail } from "@/api/promotion";
+import { saveGroupBuy, editGroupBuy, getGroupBuyDetail } from "@/api/promotion";
 import liliDialog from "@/views/lili-dialog/index.vue";
 import { promotionPriceMin } from "@/constants/goods-type";
 import { Message } from "@/utils/message";
@@ -147,7 +147,7 @@ const route = useRoute();
 const router = useRouter();
 
 /** 拼团商品行（提交时的 promotionGoodsList） */
-interface PintuanGoods {
+interface GroupBuyGoods {
   skuId?: string | number;
   goodsId?: string | number;
   goodsName?: string;
@@ -166,7 +166,7 @@ interface PintuanGoods {
 }
 
 /** 拼团活动表单 */
-interface PintuanForm {
+interface GroupBuyForm {
   id?: string | number;
   promotionName: string;
   promotionTitle: string;
@@ -191,7 +191,7 @@ interface LiliDialogInstance {
 }
 
 const id = ref(route.query.id);
-const form = ref<PintuanForm>({
+const form = ref<GroupBuyForm>({
   promotionName: "",
   promotionTitle: "",
   requiredNum: "",
@@ -230,7 +230,7 @@ const options = ref({
 
 const formRef = ref<FormInstanceLike | null>(null);
 const liliDialogRef = ref<LiliDialogInstance | null>(null);
-const goodsData = ref<PintuanGoods[]>([]);
+const goodsData = ref<GroupBuyGoods[]>([]);
 
 onMounted(() => {
   if (id.value) {
@@ -248,7 +248,7 @@ function closeCurrentPage() {
 function openSkuList(): void {
   const dialog = liliDialogRef.value;
   if (!dialog) return;
-  const picked = JSON.parse(JSON.stringify(goodsData.value)) as PintuanGoods[];
+  const picked = JSON.parse(JSON.stringify(goodsData.value)) as GroupBuyGoods[];
   picked.forEach((item) => {
     item.id = item.skuId;
   });
@@ -256,11 +256,11 @@ function openSkuList(): void {
   dialog.open("goods");
 }
 
-function selectedGoodsData(selected: PintuanGoods[]): void {
-  const existingMap = new Map<string | number | undefined, PintuanGoods>(
+function selectedGoodsData(selected: GroupBuyGoods[]): void {
+  const existingMap = new Map<string | number | undefined, GroupBuyGoods>(
     goodsData.value.map((item) => [item.skuId, item]),
   );
-  goodsData.value = selected.map((item): PintuanGoods => {
+  goodsData.value = selected.map((item): GroupBuyGoods => {
     const existed = existingMap.get(item.id);
     if (existed) {
       return existed;
@@ -336,7 +336,7 @@ function handleSubmit(): void {
     }
     if (!id.value) {
       delete params.id;
-      savePintuan(params)
+      saveGroupBuy(params)
         .then((res) => {
           if (res.success) {
             Message.success("拼团活动添加成功");
@@ -348,7 +348,7 @@ function handleSubmit(): void {
           submitLoading.value = false;
         });
     } else {
-      editPintuan(params)
+      editGroupBuy(params)
         .then((res) => {
           if (res.success) {
             Message.success("编辑成功");
@@ -364,13 +364,13 @@ function handleSubmit(): void {
 }
 function getDetail(): void {
   const detailId = Array.isArray(id.value) ? id.value[0] : id.value;
-  getPintuanDetail(String(detailId ?? "")).then((res) => {
+  getGroupBuyDetail(String(detailId ?? "")).then((res) => {
     if (res.success) {
       const data = (res.result ?? {}) as Record<string, unknown>;
-      goodsData.value = (data.promotionGoodsList as PintuanGoods[] | undefined) ?? [];
+      goodsData.value = (data.promotionGoodsList as GroupBuyGoods[] | undefined) ?? [];
       delete data.promotionGoodsList;
       form.value = {
-        ...(data as unknown as PintuanForm),
+        ...(data as unknown as GroupBuyForm),
         rangeTime: [
           new Date(data.startTime as string | number),
           new Date(data.endTime as string | number),
@@ -383,12 +383,12 @@ function getDetail(): void {
 </script>
 
 <style lang="scss" scoped>
-.new-pintuan {
+.new-group-buy {
   :deep(.el-form-item__label) {
     color: #000;
   }
 
-  :deep(.pintuan-range-picker.el-date-editor--datetimerange) {
+  :deep(.group-buy-range-picker.el-date-editor--datetimerange) {
     width: 400px;
     max-width: 100%;
     flex-grow: 0;
