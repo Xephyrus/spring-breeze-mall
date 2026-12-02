@@ -549,6 +549,7 @@ corepack pnpm ci:precheck      # 或 node scripts/check-case-sensitivity.mjs
 | [`apps/manager/LINT-DEBT.md`](apps/manager/LINT-DEBT.md) | 逐轮改造台账 |
 | [`apps/seller/MIGRATION-SELLER.md`](apps/seller/MIGRATION-SELLER.md) | seller 迁移记录（M0–M5，含菜单 SQL 与豁免说明） |
 | [`docs/type-governance.md`](docs/type-governance.md) | **前端类型治理口径**：四端数字、三类边界判定、已回退的尝试、新代码要求 |
+| [`docs/naming-convention.md`](docs/naming-convention.md) | **前端命名规范**：camelCase 规则、四类保留下划线的例外（落库 JSON / TinyMCE 配置 / 第三方协议）、`check-naming.mjs` 闸门与路线图 |
 | [`apps/seller/docs/type-debt.md`](apps/seller/docs/type-debt.md) | 前端类型债（seller 已收口；buyer 完整 strict 待推进） |
 | [`apps/seller/MIGRATION-BASELINE.md`](apps/seller/MIGRATION-BASELINE.md) | seller 迁移前基线（规模/重复面/风险） |
 | [`apps/seller/SMOKE-SELLER.md`](apps/seller/SMOKE-SELLER.md) | seller 冒烟清单（72 条可勾选） |

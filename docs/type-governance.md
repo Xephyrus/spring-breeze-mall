@@ -144,3 +144,10 @@ node scripts/check-loose-value-budget.mjs
 # 全量门禁（含 lint / test / build / 基线）
 corepack pnpm ci:precheck
 ```
+
+## 七、配套文档
+
+| 文档 | 管什么 |
+|---|---|
+| [`docs/naming-convention.md`](naming-convention.md) | **命名**：camelCase 规范、四类例外（落库 JSON / 第三方配置 / 第三方协议 / 数据来源）、`check-naming.mjs` 闸门 |
+| 本文 | **类型严格度**：万能类型的口径、三类边界、已回退的尝试 |
