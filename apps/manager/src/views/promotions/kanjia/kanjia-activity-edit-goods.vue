@@ -260,7 +260,14 @@ const onlyView = computed(() => {
 
 const submitLoading = ref(false);
 /** 商品 sku（详情接口返回，字段多） */
-type GoodsSku = LooseRecord;
+/** 砍价活动绑定的商品/规格 */
+type GoodsSku = {
+  goodsType?: string;
+  price?: string | number;
+  quantity?: string | number;
+  storeName?: string;
+  thumbnail?: string;
+};
 
 /**
  * 砍价活动商品表单。

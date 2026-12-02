@@ -357,7 +357,7 @@
             <span class="switch-label">页面展示：</span>
             <el-switch
               v-if="detailStatusReady"
-              v-model="infoData.status"
+              v-model="(infoData.status as string | number | boolean)"
               active-value="OPEN"
               inactive-value="CLOSE"
               inline-prompt
@@ -514,7 +514,8 @@ defineOptions({ name: "goods-review" });
 const searchFormRef = ref<{ resetFields?: () => void } | null>(null);
 const table = ref<{ clearSelection?: () => void } | null>(null);
 
-const infoData = ref<LooseRecord>({});
+/** 当前查看的评价详情（含商品/会员/订单信息，形状同列表行） */
+const infoData = ref<ReviewRow>({});
 const infoFlag = ref(false);
 const infoLoading = ref(false);
 const infoTitle = ref("");
@@ -592,7 +593,39 @@ const memberIdCache = new Map();
 const storeNameCache = new Map();
 
 /** 评价行（后端 DTO，字段多且会扩容） */
-type ReviewRow = LooseRecord;
+/** 商品评价行 */
+type ReviewRow = {
+  id?: string | number;
+  goodsId?: string | number;
+  goodsName?: string;
+  goodsImage?: string;
+  storeName?: string;
+  memberId?: string | number;
+  /** 兼容：后端不同版本把会员 id 放在 buyerId / userId / member_id */
+  buyerId?: string | number;
+  userId?: string | number;
+  member_id?: string | number;
+  memberName?: string;
+  memberProfile?: string;
+  orderNo?: string;
+  content?: string;
+  /** 评价图片（逗号分隔字符串） */
+  images?: string;
+  /** 模板用的解析后图片数组 */
+  parsedImages?: string[];
+  reply?: string;
+  replyImage?: string;
+  /** 模板用的解析后回复图片数组 */
+  parsedReplyImages?: string[];
+  /** 评分：描述 / 服务 / 时效 */
+  descriptionScore?: number | string;
+  serviceScore?: number | string;
+  deliveryScore?: number | string;
+  grade?: number | string;
+  status?: number | string;
+  top?: number | boolean;
+  createTime?: string;
+};
 
 function enrichEvaluationRows(records: ReviewRow[]) {
   if (!records || !records.length) return;
@@ -616,11 +649,11 @@ function enrichEvaluationRows(records: ReviewRow[]) {
           if (res && res.result) {
             const detail = res.result;
             if (detail.memberId && !row.memberId) {
-              row.memberId = detail.memberId;
+  row.memberId = String(detail.memberId ?? "");
               memberIdCache.set(row.id, detail.memberId);
             }
             if (detail.storeName && !row.storeName) {
-              row.storeName = detail.storeName;
+  row.storeName = String(detail.storeName ?? "");
               storeNameCache.set(row.id, detail.storeName);
             }
             if (detail.goodsName && !row.goodsName) {
@@ -630,7 +663,7 @@ function enrichEvaluationRows(records: ReviewRow[]) {
               row.goodsImage = cleanSingleUrl(detail.goodsImage);
             }
             if (detail.orderNo && !row.orderNo) {
-              row.orderNo = detail.orderNo;
+  row.orderNo = String(detail.orderNo ?? "");
             }
           }
         })
@@ -756,7 +789,7 @@ function changeSwitch(row: ReviewRow) {
 
 function updateTop(v: ReviewRow) {
   const top = !v.top;
-  API_Member.updateMemberReviewTop(v.id, { top }).then((res) => {
+  API_Member.updateMemberReviewTop(String(v.id ?? ""), { top }).then((res) => {
     if (res.success) {
       data.value = data.value.map((item) => {
         if (item.goodsId !== v.goodsId) {
@@ -774,17 +807,17 @@ function updateTop(v: ReviewRow) {
 }
 
 function info(v: ReviewRow) {
-  currentReviewId.value = v.id;
+  currentReviewId.value = String(v.id ?? "");
   detailStatusReady.value = false;
   infoData.value = {};
   infoFlag.value = true;
   infoLoading.value = true;
   infoTitle.value = `客户 ${v.memberName || "用户"} 的评价详情`;
-  API_Member.getMemberInfoReview(v.id)
+  API_Member.getMemberInfoReview(String(v.id ?? ""))
     .then((res) => {
       infoLoading.value = false;
       if (res && res.result) {
-        const item = res.result;
+        const item = res.result as ReviewRow;
         infoData.value = {
           ...item,
           goodsImage: cleanSingleUrl(item.goodsImage),
@@ -815,7 +848,7 @@ function remove(v: ReviewRow) {
     cancelButtonText: "取消",
   })
     .then(() => {
-      return API_Member.delMemberReview(v.id).then(() => {
+      return API_Member.delMemberReview(String(v.id ?? "")).then(() => {
         ElMessage.success("删除成功");
         getDataList();
       });

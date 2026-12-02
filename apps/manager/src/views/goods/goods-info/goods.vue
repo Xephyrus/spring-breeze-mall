@@ -59,7 +59,7 @@
               v-for="item in goodsGroupList"
               :key="item.id"
               :label="item.groupName"
-              :value="item.id"
+              :value="String(item.id ?? '')"
             />
           </el-select>
         </el-form-item>
@@ -278,7 +278,7 @@
               v-for="item in goodsGroupList"
               :key="item.id"
               :label="item.groupName"
-              :value="item.id"
+              :value="String(item.id ?? '')"
             />
           </el-select>
         </el-form-item>
@@ -341,7 +341,23 @@ const goodsAuditForm = reactive<{
 const auditModalVisible = ref(false);
 const auditSubmitLoading = ref(false);
 /** 商品行（后端 DTO，字段多且会扩容） */
-type GoodsRow = LooseRecord;
+/** 商品列表行（审核 / 批量上下架用到的字段） */
+type GoodsRow = {
+  id?: string | number;
+  goodsName?: string;
+  /** 商品类型：NORMAL 实物 / VIRTUAL 虚拟 */
+  goodsType?: string;
+  /** 上架状态 */
+  marketEnable?: string | boolean | number;
+  /** 审核状态 */
+  authFlag?: string | number;
+  /** 商品分组名 */
+  groupName?: string;
+  /** 下架原因 */
+  underMessage?: string;
+  price?: string | number;
+  original?: string | number;
+};
 
 const currentAuditGoods = ref<GoodsRow | null>(null);
 const submitLoading = ref(false);
@@ -459,7 +475,7 @@ function getNumberData() {
 }
 // 编辑
 function edit(v: GoodsRow) {
-  id.value = v.id;
+  id.value = String(v.id ?? "");
   if (v.underMessage) {
     underForm.reason = v.underMessage;
   } else {
@@ -535,9 +551,9 @@ function _examine(v: GoodsRow, authFlag: string | number) {
   }
 
   ElMessageBox.confirm("您确认要审核" + _examine + " " + v.goodsName + " ?", "确认审核", { type: "warning" }).then(() => {
-    goodsAuditForm.goodsIds=v.id;
+    goodsAuditForm.goodsIds = String(v.id ?? "");
     let formData = new FormData();
-    formData.append('goodsIds', v.id);
+    formData.append("goodsIds", String(v.id ?? ""));
     formData.append('authFlag', goodsAuditForm.authFlag);
 
     return authGoods(formData).then((res) => {
@@ -566,7 +582,7 @@ function submitAudit() {
   }
   auditSubmitLoading.value = true;
   const formData = new FormData();
-  formData.append('goodsIds', currentAuditGoods.value.id);
+  formData.append("goodsIds", String(currentAuditGoods.value.id ?? ""));
   formData.append('authFlag', goodsAuditForm.auth_flag === 1 ? 'PASS' : 'REFUSE');
   authGoods(formData).then((res) => {
     if (res.success) {
@@ -714,7 +730,7 @@ function submitSetGoodsGroup() {
     if (!valid) return;
     const goodsIds = selectedRows.value.map((item) => item.id);
     goodsGroupLoading.value = true;
-    addGoodsGroupItems(goodsGroupForm.value.groupId, goodsIds).then((res) => {
+    addGoodsGroupItems(goodsGroupForm.value.groupId ?? "", goodsIds.filter((id): id is string | number => id != null)).then((res) => {
       goodsGroupLoading.value = false;
       if (res && res.success) {
         ElMessage.success("设置成功");

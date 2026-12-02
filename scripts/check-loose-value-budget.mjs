@@ -64,8 +64,8 @@ const BUDGETS = {
    * 先把当前值钉住：只允许减少，不允许新增。
    */
   "apps/manager/src": {
-    "LooseValue/LooseArray": 24,
-    LooseRecord: 40,
+    "LooseValue/LooseArray": 23,
+    LooseRecord: 35,
     VoRow: 59,
     asDict: 0,
     "[key: string]: any": 0,

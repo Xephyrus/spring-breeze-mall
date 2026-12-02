@@ -646,7 +646,7 @@ function getCoupon() {
   getPlatformCoupon(String(id.value ?? "")).then((res) => {
     // 详情接口返回「表单字段 + 适用范围 + 时间」等一批字段，比 CouponForm 宽，
     // 这里在**数据边界**保留宽类型，逐字段类型化意义不大（后端会扩容）。
-    const data = res.result as unknown as LooseRecord;
+    const data = (res.result ?? {}) as Record<string, unknown>;
     if (!data) return;
     if (!data.promotionGoodsList) data.promotionGoodsList = [];
     rangeTimeType.value = data.rangeDayType === "DYNAMICTIME" ? 0 : 1;
@@ -679,11 +679,11 @@ function getCoupon() {
       next(goodsCategoryList.value, []);
       data.scopeIdGoods = prevCascader;
     }
-    data.rangeTime = [];
+    const rangeTime: Date[] = [];
     if (data.startTime && data.endTime) {
-      data.rangeTime.push(new Date(data.startTime), new Date(data.endTime));
+      rangeTime.push(new Date(String(data.startTime)), new Date(String(data.endTime)));
     }
-    form.value = data as unknown as CouponForm;
+    data.rangeTime = rangeTime;
     couponKind.value = data.couponType === "DISCOUNT" ? "DISCOUNT" : (Number(data.consumeThreshold) === 0 ? "DIRECT_REDUCTION" : "FULL_REDUCTION");
   });
 }

@@ -821,8 +821,8 @@ onMounted(() => {
 watch(
   () => route.query.activityId,
   // route.query 的值类型是 LocationQueryValue | LocationQueryValue[]，
-  // 与 watch 的重载签名不兼容，这里保留 any（原因见 apps/manager/ANY-AUDIT.md）
-  (id: LooseValue) => {
+  // 与 watch 的重载签名不兼容，这里只看「有没有值」，用 unknown 更贴事实
+  (id: unknown) => {
     initFromRoute();
     if (id && activeTab.value === "createBatch") {
       loadCreateBatchList();
