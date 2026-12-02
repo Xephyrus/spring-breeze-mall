@@ -128,7 +128,7 @@ export const getPackage = (sn: string) => {
 }
 
 //查询物流
-export const getTracesList = (sn: string, params: Query = {}) => {
+export const getTracesList = (sn: string, _params: Query = {}) => {
   return request({
     url: `/buyer/order/order/getTracesList/${sn}`,
     method: Method.GET,

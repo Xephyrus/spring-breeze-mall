@@ -24,7 +24,7 @@ export const getCurrentPermissionList = (params?: Query) => {
   return getRequest<unknown>("/menu/memberMenu", params);
 };
 // 登陆
-export const getHomeNotice = (params: Query) => {
+export const getHomeNotice = (_params: Query) => {
   return getRequest<PageRows>("/other/article/getByPage?type=STORE_ARTICLE&pageSize=15");
 };
 

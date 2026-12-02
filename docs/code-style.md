@@ -163,3 +163,27 @@ manager / seller / buyer，结果**三次都删坏了代码**，记录了原因�
    尤其要检查两处 —— `<template>` 里是否用到、是否被 `.vue` 引用（导出符号）。
 
 所以其它三端的清理只能逐个文件人工做，不能一把梭。
+### 实测结论（三端）
+
+按 `noUnusedLocals` 统计：manager 155、seller 70、buyer 85。逐条核对后发现
+**绝大多数是误报**，真实死代码只有 7 处（4 个未使用参数 + 2 个未被读取的变量 + 1 个未使用的局部数组）。
+
+误报的主要来源是**模板引用**：
+
+```vue
+<el-form ref="searchFormRef" />
+```
+```ts
+const searchFormRef = ref(null); // ← vue-tsc 认为"未读取"
+```
+
+`ref="xxx"` 是字符串，不构成对变量的引用，`vue-tsc` 统计不到，于是把这类
+"只被模板 ref 使用"的变量判成未使用。批量删除会直接把模板 ref 打断
+（表现为 `Property 'xxx' does not exist`）。
+
+**所以：**
+- `apps/im` 的 501 行是逐条确认后删的（那里没有这种模板 ref 用法）
+- 其余三端目前只修了 7 处真实问题，`noUnusedLocals` 没有开启 —— 开了也只会
+  产出大量误报，反而掩盖真问题
+- 将来要清理这三端，得先解决"模板 ref 计数"问题（升级 vue-tsc 或改用
+  `defineTemplateRef`/`useTemplateRef` 这类显式 API），再谈自动化

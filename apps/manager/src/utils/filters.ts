@@ -60,7 +60,7 @@ export function clientTypeWay(val: string) {
 
 
 
-let _timer: number | null, flag: boolean;
+let flag: boolean;
 /**
  * 节流原理：在一定时间内，只能触发一次
  *
@@ -74,8 +74,7 @@ let _timer: number | null, flag: boolean;
 		if (!flag) {
 			flag = true;
 			// 如果是立即执行，则在wait毫秒内开始时执行
-			typeof func === 'function' && func();
-			_timer = setTimeout(() => {
+			typeof func === 'function' && func(); setTimeout(() => {
 				flag = false;
 			}, wait);
 		}
@@ -83,7 +82,7 @@ let _timer: number | null, flag: boolean;
 		if (!flag) {
 			flag = true
 			// 如果是非立即执行，则在wait毫秒内的结束处执行
-			_timer = setTimeout(() => {
+			setTimeout(() => {
 				flag = false
 				typeof func === 'function' && func();
 			}, wait);
@@ -230,7 +229,6 @@ export type DecorLinkItem = {
 };
 
 export function formatLinkType(item: DecorLinkItem): string {
-  const _types = ['goods', 'category', 'shops', 'marketing', 'pages', 'other','special'] // 所有跳转的分类 依次为 商品、分类、店铺、活动、页面、其他
   let url = '';
   switch (item.___type) {
     case 'goods':

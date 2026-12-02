@@ -13,7 +13,7 @@ export const router = createRouter({
   routes: routers,
 });
 
-router.beforeEach((to, from, next) => {
+router.beforeEach((to, _from, next) => {
   NProgress.start();
   Util.title(to.meta.title as string | undefined);
 
