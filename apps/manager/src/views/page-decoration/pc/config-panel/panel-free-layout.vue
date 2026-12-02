@@ -48,7 +48,7 @@ watch(
   () => {
     emit("update:options", { ...local });
   },
-  { deep: true }
+  { deep: true },
 );
 
 onMounted(() => {

@@ -1,5 +1,8 @@
 <template>
-  <div class="gift-card-activity-page" :class="{ 'pickup-page': form.cardType === 'PICKUP', 'view-page': onlyView }">
+  <div
+    class="gift-card-activity-page"
+    :class="{ 'pickup-page': form.cardType === 'PICKUP', 'view-page': onlyView }"
+  >
     <!-- 礼品卡基础信息卡片 -->
     <el-card shadow="never" v-loading="detailLoading" class="info-card">
       <template #header>
@@ -11,7 +14,7 @@
                 v-if="onlyView || isEditMode"
                 size="small"
                 effect="plain"
-                :type="onlyView ? 'info' : (isEditMode ? 'warning' : 'primary')"
+                :type="onlyView ? 'info' : isEditMode ? 'warning' : 'primary'"
                 class="mode-tag"
               >
                 {{ onlyView ? "查看模式" : "编辑模式" }}
@@ -61,12 +64,14 @@
           </el-descriptions-item>
         </el-descriptions>
         <template v-if="form.cardType === 'PICKUP'">
-          <p>兑换规则：{{ ({ ONE: '任选一种', ALL: '全部兑换', ANY: '任选 ' + form.pickupCount + ' 种' } as Record<string, string>)[String(form.pickupMode)] }}，每种一件</p>
+          <p>兑换规则：{{ pickupRuleText }}，每种一件</p>
           <el-table :data="pickupGoods">
             <el-table-column prop="id" label="SKU ID" />
             <el-table-column prop="goodsName" label="商品" />
             <el-table-column label="规格" min-width="160" show-overflow-tooltip>
-              <template #default="{ row }">{{ formatSkuSpecs(row.specs, row.simpleSpecs) }}</template>
+              <template #default="{ row }">
+                {{ formatSkuSpecs(row.specs, row.simpleSpecs) }}
+              </template>
             </el-table-column>
             <el-table-column prop="storeName" label="店铺" />
           </el-table>
@@ -115,21 +120,44 @@
                 <el-radio value="ALL">全部兑换</el-radio>
                 <el-radio value="ANY">任选 N 种</el-radio>
               </el-radio-group>
-              <el-input-number v-if="form.pickupMode === 'ANY'" v-model="form.pickupCount" :min="1" :max="50" :precision="0" :controls="false" :disabled="coreLocked" style="width:100px;margin-left:12px" />
+              <el-input-number
+                v-if="form.pickupMode === 'ANY'"
+                v-model="form.pickupCount"
+                :min="1"
+                :max="50"
+                :precision="0"
+                :controls="false"
+                :disabled="coreLocked"
+                style="width: 100px; margin-left: 12px"
+              />
             </el-form-item>
             <el-form-item label="兑换商品" required class="full-row">
               <el-button :disabled="coreLocked" @click="openPickupGoods">选择商品</el-button>
               <span class="input-tip-text">最多 50 个 SKU，每种一件，每卡一次兑完</span>
             </el-form-item>
-            <el-table :data="pickupGoods" border class="full-row" style="margin-bottom:4px">
+            <el-table :data="pickupGoods" border class="full-row" style="margin-bottom: 4px">
               <el-table-column prop="id" label="SKU ID" min-width="160" />
               <el-table-column prop="goodsName" label="商品名称" min-width="220" />
               <el-table-column label="规格" min-width="160" show-overflow-tooltip>
-                <template #default="{ row }">{{ formatSkuSpecs(row.specs, row.simpleSpecs) }}</template>
+                <template #default="{ row }">
+                  {{ formatSkuSpecs(row.specs, row.simpleSpecs) }}
+                </template>
               </el-table-column>
               <el-table-column prop="storeName" label="店铺" min-width="140" />
-              <el-table-column label="销售价（元）" width="130"><template #default="{row}">{{ row.price }}</template></el-table-column>
-              <el-table-column label="操作" width="90"><template #default="{row}"><el-button link :disabled="coreLocked" @click="pickupGoods = pickupGoods.filter(g => g.id !== row.id)">移除</el-button></template></el-table-column>
+              <el-table-column label="销售价（元）" width="130">
+                <template #default="{ row }">{{ row.price }}</template>
+              </el-table-column>
+              <el-table-column label="操作" width="90">
+                <template #default="{ row }">
+                  <el-button
+                    link
+                    :disabled="coreLocked"
+                    @click="pickupGoods = pickupGoods.filter((g) => g.id !== row.id)"
+                  >
+                    移除
+                  </el-button>
+                </template>
+              </el-table-column>
             </el-table>
           </template>
           <el-form-item label="总库存" prop="stockTotal" class="stock-form-item">
@@ -147,7 +175,11 @@
 
           <el-form-item label="有效期限" required class="validity-form-item full-row">
             <div class="validity-control">
-              <el-radio-group v-model="form.validityType" :disabled="coreLocked" class="validity-radio-group">
+              <el-radio-group
+                v-model="form.validityType"
+                :disabled="coreLocked"
+                class="validity-radio-group"
+              >
                 <el-radio value="LONG_TERM">长期有效</el-radio>
                 <el-radio value="AFTER_ACTIVATE_MONTHS">激活后有效</el-radio>
                 <el-radio value="FIXED_UNTIL">指定到期</el-radio>
@@ -167,36 +199,34 @@
                 </div>
               </div>
               <div v-else-if="form.validityType === 'FIXED_UNTIL'" class="validity-detail">
-              <el-date-picker
-                v-model="form.validEndTime"
-                type="datetime"
-                format="YYYY-MM-DD HH:mm:ss"
-                value-format="YYYY-MM-DD HH:mm:ss"
-                placeholder="选择有效截止时间"
-                clearable
-                :disabled="coreLocked"
-                class="validity-date-control"
-              />
+                <el-date-picker
+                  v-model="form.validEndTime"
+                  type="datetime"
+                  format="YYYY-MM-DD HH:mm:ss"
+                  value-format="YYYY-MM-DD HH:mm:ss"
+                  placeholder="选择有效截止时间"
+                  clearable
+                  :disabled="coreLocked"
+                  class="validity-date-control"
+                />
               </div>
             </div>
           </el-form-item>
         </el-form>
       </template>
       <div class="footer-actions">
-        <el-button
-          v-if="!onlyView"
-          type="primary"
-          :loading="submitLoading"
-          @click="handleSubmit"
-        >
-          {{ isEditMode ? "保存修改" : (form.cardType === "PICKUP" ? "创建提货卡" : "创建现金卡") }}
+        <el-button v-if="!onlyView" type="primary" :loading="submitLoading" @click="handleSubmit">
+          {{ isEditMode ? "保存修改" : form.cardType === "PICKUP" ? "创建提货卡" : "创建现金卡" }}
         </el-button>
         <el-button @click="closeCurrentPage">{{ onlyView ? "返回" : "取消" }}</el-button>
       </div>
     </el-card>
 
-    <lili-dialog ref="pickupSelector" :query-params="{ goodsType: 'PHYSICAL_GOODS', marketEnable: 'UPPER', authFlag: 'PASS' }" @selectedGoodsData="confirmPickupGoods" />
-
+    <lili-dialog
+      ref="pickupSelector"
+      :query-params="{ goodsType: 'PHYSICAL_GOODS', marketEnable: 'UPPER', authFlag: 'PASS' }"
+      @selectedGoodsData="confirmPickupGoods"
+    />
   </div>
 </template>
 
@@ -260,7 +290,6 @@ type SkuSelectExpose = {
   goodsData: PickupGoodsRow[];
 };
 
-
 type Payload = {
   giftCardName: string;
   cardType: string;
@@ -304,7 +333,12 @@ const pickupGoods = ref<PickupGoodsRow[]>([]);
 
 const pickupSelector = ref<SkuSelectExpose | null>(null);
 
-const coreLocked = computed(() => Number(activityDetail.value.stockTotal || 0) - Number(activityDetail.value.remainingStock ?? activityDetail.value.stockTotal ?? 0) > 0);
+const coreLocked = computed(
+  () =>
+    Number(activityDetail.value.stockTotal || 0) -
+      Number(activityDetail.value.remainingStock ?? activityDetail.value.stockTotal ?? 0) >
+    0,
+);
 /** 复用公共 SKU 选择器，取消不改变已确认商品。 */
 function openPickupGoods() {
   if (!pickupSelector.value) return;
@@ -316,11 +350,8 @@ function confirmPickupGoods(rows: PickupGoodsRow[]) {
   if (rows.length > 50) return ElMessage.warning("最多选择 50 个 SKU");
   pickupGoods.value = Array.from(
     new Map(
-      rows.map((row) => [
-        String(row.id || row.skuId),
-        { ...row, id: String(row.id || row.skuId) },
-      ])
-    ).values()
+      rows.map((row) => [String(row.id || row.skuId), { ...row, id: String(row.id || row.skuId) }]),
+    ).values(),
   );
 }
 
@@ -430,10 +461,8 @@ const loadDetail = (id: string | number) => {
       form.pickupMode = d.pickupMode || "ONE";
       form.pickupCount = d.pickupCount || 1;
       pickupGoods.value = d.pickupGoods || [];
-      form.faceValue =
-        d.faceValue !== null && d.faceValue !== undefined ? String(d.faceValue) : "";
-      form.stockTotal =
-        d.stockTotal !== null && d.stockTotal !== undefined ? d.stockTotal : null;
+      form.faceValue = d.faceValue !== null && d.faceValue !== undefined ? String(d.faceValue) : "";
+      form.stockTotal = d.stockTotal !== null && d.stockTotal !== undefined ? d.stockTotal : null;
       form.validityType = d.validityType || "LONG_TERM";
       const endDate = parseDetailDate(d.validEndTime);
       form.validEndTime = endDate ? unixToDate(endDate.getTime() / 1000) : null;
@@ -503,9 +532,7 @@ const buildPayload = (): Payload => {
   };
   if (payload.validityType === "FIXED_UNTIL") {
     const endDate = new Date(String(form.validEndTime));
-    payload.validEndTime = Number.isNaN(endDate.getTime())
-      ? form.validEndTime
-      : endDate.getTime();
+    payload.validEndTime = Number.isNaN(endDate.getTime()) ? form.validEndTime : endDate.getTime();
   }
   if (payload.validityType === "AFTER_ACTIVATE_MONTHS") {
     payload.validMonthsAfterActivate = form.validMonthsAfterActivate ?? null;
@@ -564,7 +591,7 @@ watch(
     if (v !== "AFTER_ACTIVATE_MONTHS") {
       form.validMonthsAfterActivate = null;
     }
-  }
+  },
 );
 
 watch(
@@ -572,7 +599,7 @@ watch(
   (type) => {
     const t = Array.isArray(type) ? type[0] : type;
     if (!route.query.id) form.cardType = t === "PICKUP" ? "PICKUP" : "CASH";
-  }
+  },
 );
 
 watch(
@@ -582,7 +609,7 @@ watch(
       const sid = Array.isArray(id) ? String(id[0] || "") : String(id);
       if (sid) loadDetail(sid);
     }
-  }
+  },
 );
 
 onMounted(() => {
@@ -593,63 +620,243 @@ onMounted(() => {
     if (sid) loadDetail(sid);
   }
 });
+
+/** 兑换规则说明：模式 + 数量拼成一句话（模板里不再写类型断言） */
+const pickupRuleText = computed(() => {
+  const ruleByMode: Record<string, string> = {
+    ONE: "任选一种",
+    ALL: "全部兑换",
+    ANY: `任选 ${form.pickupCount} 种`,
+  };
+
+  return ruleByMode[String(form.pickupMode)] ?? "";
+});
 </script>
 
 <style lang="scss" scoped>
 .gift-card-activity-page {
   padding: 28px 24px;
   box-sizing: border-box;
-  .info-card { width: 100%; max-width: 1040px; margin: 0 auto; border: 1px solid var(--el-border-color-extra-light); border-radius: 8px; }
-  .info-card :deep(.el-card__header) { padding: 30px 40px 0; border-bottom: 0; }
-  .info-card :deep(.el-card__body) { padding: 28px 40px 32px; }
-  .page-header-row { max-width: 640px; margin: 0 auto; }
-  .header-title { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; color: var(--el-text-color-primary); font-size: 20px; font-weight: 600; line-height: 28px; }
-  .mode-tag { font-weight: normal; }
-  .activity-id { color: var(--el-text-color-secondary); font-size: 12px; font-weight: normal; }
-  .edit-form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px 20px; max-width: 640px; margin: 0 auto; }
-  .full-row { grid-column: 1 / -1; }
-  .edit-form :deep(.el-form-item) { min-width: 0; margin: 0; }
-  .edit-form :deep(.el-form-item__label) { margin-bottom: 10px; padding: 0; font-size: 14px; line-height: 20px; color: var(--el-text-color-regular); }
-  .edit-form :deep(.el-form-item__content) { min-width: 0; }
-  .edit-form :deep(.el-input__wrapper) { border-radius: 5px; }
-  .form-control { width: 100%; max-width: 100%; }
-  .input-tip-text { margin-left: 12px; font-size: 12px; color: var(--el-text-color-secondary); }
-  .unit-control { display: flex; align-items: stretch; }
-  .unit-control :deep(.el-input-number) { flex: 1; width: 0; min-width: 0; }
-  .unit-control :deep(.el-input__wrapper) { border-radius: 5px 0 0 5px; }
-  .unit-control :deep(.el-input__inner) { text-align: left; }
-  .unit-addon { display: flex; align-items: center; flex-shrink: 0; padding: 0 14px; border: 1px solid var(--el-border-color); border-left: 0; border-radius: 0 5px 5px 0; color: var(--el-text-color-regular); background: var(--el-fill-color-light); box-sizing: border-box; font-size: 14px; }
-  .validity-control { width: 100%; min-width: 0; }
-  .validity-radio-group { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; width: 100%; }
-  .validity-radio-group :deep(.el-radio) { display: flex; justify-content: center; height: 48px; margin: 0; padding: 0 12px; border: 1px solid var(--el-border-color); border-radius: 6px; box-sizing: border-box; transition: border-color .15s, background-color .15s; }
-  .validity-radio-group :deep(.el-radio:hover:not(.is-disabled)) { border-color: var(--el-color-primary-light-5); }
-  .validity-radio-group :deep(.el-radio.is-checked) { border-color: var(--el-color-primary); background: var(--el-color-primary-light-9); }
-  .validity-radio-group :deep(.el-radio__label) { font-size: 14px; }
-  .validity-detail { display: flex; margin-top: 12px; padding: 16px; background: #f7f9fc; border: 1px solid var(--el-border-color-extra-light); border-radius: 6px; }
-  .month-control { width: 200px; max-width: 100%; }
-  .validity-date-control { width: 100%; max-width: 360px; }
-  .footer-actions { display: flex; flex-wrap: wrap; gap: 12px; max-width: 640px; margin: 32px auto 0; padding-top: 24px; border-top: 1px solid var(--el-border-color-lighter); }
-  .footer-actions :deep(.el-button) { min-width: 88px; height: 36px; border-radius: 5px; }
-  .footer-actions :deep(.el-button + .el-button) { margin-left: 0; }
-  .font-mono { font-variant-numeric: tabular-nums; }
-  .font-semibold { font-weight: 600; }
-  .text-dark { color: var(--el-text-color-primary); }
-  .text-secondary { color: var(--el-text-color-regular); }
-  .custom-descriptions :deep(.el-descriptions__label) { width: 130px; font-weight: normal; }
-  .price-highlight { color: var(--el-text-color-primary); }
-  &.pickup-page .info-card { max-width: 1200px; }
-  &.pickup-page .page-header-row, &.pickup-page .edit-form, &.pickup-page .footer-actions { max-width: none; }
-  &.pickup-page .stock-form-item { max-width: 420px; }
+  .info-card {
+    width: 100%;
+    max-width: 1040px;
+    margin: 0 auto;
+    border: 1px solid var(--el-border-color-extra-light);
+    border-radius: 8px;
+  }
+  .info-card :deep(.el-card__header) {
+    padding: 30px 40px 0;
+    border-bottom: 0;
+  }
+  .info-card :deep(.el-card__body) {
+    padding: 28px 40px 32px;
+  }
+  .page-header-row {
+    max-width: 640px;
+    margin: 0 auto;
+  }
+  .header-title {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    color: var(--el-text-color-primary);
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 28px;
+  }
+  .mode-tag {
+    font-weight: normal;
+  }
+  .activity-id {
+    color: var(--el-text-color-secondary);
+    font-size: 12px;
+    font-weight: normal;
+  }
+  .edit-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 24px 20px;
+    max-width: 640px;
+    margin: 0 auto;
+  }
+  .full-row {
+    grid-column: 1 / -1;
+  }
+  .edit-form :deep(.el-form-item) {
+    min-width: 0;
+    margin: 0;
+  }
+  .edit-form :deep(.el-form-item__label) {
+    margin-bottom: 10px;
+    padding: 0;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--el-text-color-regular);
+  }
+  .edit-form :deep(.el-form-item__content) {
+    min-width: 0;
+  }
+  .edit-form :deep(.el-input__wrapper) {
+    border-radius: 5px;
+  }
+  .form-control {
+    width: 100%;
+    max-width: 100%;
+  }
+  .input-tip-text {
+    margin-left: 12px;
+    font-size: 12px;
+    color: var(--el-text-color-secondary);
+  }
+  .unit-control {
+    display: flex;
+    align-items: stretch;
+  }
+  .unit-control :deep(.el-input-number) {
+    flex: 1;
+    width: 0;
+    min-width: 0;
+  }
+  .unit-control :deep(.el-input__wrapper) {
+    border-radius: 5px 0 0 5px;
+  }
+  .unit-control :deep(.el-input__inner) {
+    text-align: left;
+  }
+  .unit-addon {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    padding: 0 14px;
+    border: 1px solid var(--el-border-color);
+    border-left: 0;
+    border-radius: 0 5px 5px 0;
+    color: var(--el-text-color-regular);
+    background: var(--el-fill-color-light);
+    box-sizing: border-box;
+    font-size: 14px;
+  }
+  .validity-control {
+    width: 100%;
+    min-width: 0;
+  }
+  .validity-radio-group {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    width: 100%;
+  }
+  .validity-radio-group :deep(.el-radio) {
+    display: flex;
+    justify-content: center;
+    height: 48px;
+    margin: 0;
+    padding: 0 12px;
+    border: 1px solid var(--el-border-color);
+    border-radius: 6px;
+    box-sizing: border-box;
+    transition:
+      border-color 0.15s,
+      background-color 0.15s;
+  }
+  .validity-radio-group :deep(.el-radio:hover:not(.is-disabled)) {
+    border-color: var(--el-color-primary-light-5);
+  }
+  .validity-radio-group :deep(.el-radio.is-checked) {
+    border-color: var(--el-color-primary);
+    background: var(--el-color-primary-light-9);
+  }
+  .validity-radio-group :deep(.el-radio__label) {
+    font-size: 14px;
+  }
+  .validity-detail {
+    display: flex;
+    margin-top: 12px;
+    padding: 16px;
+    background: #f7f9fc;
+    border: 1px solid var(--el-border-color-extra-light);
+    border-radius: 6px;
+  }
+  .month-control {
+    width: 200px;
+    max-width: 100%;
+  }
+  .validity-date-control {
+    width: 100%;
+    max-width: 360px;
+  }
+  .footer-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    max-width: 640px;
+    margin: 32px auto 0;
+    padding-top: 24px;
+    border-top: 1px solid var(--el-border-color-lighter);
+  }
+  .footer-actions :deep(.el-button) {
+    min-width: 88px;
+    height: 36px;
+    border-radius: 5px;
+  }
+  .footer-actions :deep(.el-button + .el-button) {
+    margin-left: 0;
+  }
+  .font-mono {
+    font-variant-numeric: tabular-nums;
+  }
+  .font-semibold {
+    font-weight: 600;
+  }
+  .text-dark {
+    color: var(--el-text-color-primary);
+  }
+  .text-secondary {
+    color: var(--el-text-color-regular);
+  }
+  .custom-descriptions :deep(.el-descriptions__label) {
+    width: 130px;
+    font-weight: normal;
+  }
+  .price-highlight {
+    color: var(--el-text-color-primary);
+  }
+  &.pickup-page .info-card {
+    max-width: 1200px;
+  }
+  &.pickup-page .page-header-row,
+  &.pickup-page .edit-form,
+  &.pickup-page .footer-actions {
+    max-width: none;
+  }
+  &.pickup-page .stock-form-item {
+    max-width: 420px;
+  }
 }
 @media (max-width: 760px) {
   .gift-card-activity-page {
     padding: 16px 12px;
-    .info-card :deep(.el-card__header) { padding: 24px 20px 0; }
-    .info-card :deep(.el-card__body) { padding: 24px 20px; }
-    .edit-form { grid-template-columns: minmax(0, 1fr); }
-    .validity-radio-group { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-    .validity-radio-group :deep(.el-radio) { justify-content: flex-start; height: 40px; }
-    .validity-detail { padding: 12px; }
+    .info-card :deep(.el-card__header) {
+      padding: 24px 20px 0;
+    }
+    .info-card :deep(.el-card__body) {
+      padding: 24px 20px;
+    }
+    .edit-form {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .validity-radio-group {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 8px;
+    }
+    .validity-radio-group :deep(.el-radio) {
+      justify-content: flex-start;
+      height: 40px;
+    }
+    .validity-detail {
+      padding: 12px;
+    }
   }
 }
 </style>

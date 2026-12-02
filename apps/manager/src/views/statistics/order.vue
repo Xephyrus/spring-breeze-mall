@@ -9,13 +9,9 @@
     <el-card class="card">
       <div>
         <h4>交易概况</h4>
-        <div class="flex" style="align-items: flex-start;">
+        <div class="flex" style="align-items: flex-start">
           <div class="transactionList">
-            <div
-              class="transaction-item"
-              v-for="(item, index) in transactionList"
-              :key="index"
-            >
+            <div class="transaction-item" v-for="(item, index) in transactionList" :key="index">
               <h4>{{ item.label }}</h4>
               <div class="transaction-card" v-if="item.label == '转换'">
                 <div class="card-item">
@@ -294,7 +290,8 @@
             <el-table-column label="价格" min-width="110">
               <template #default="{ row }">
                 <span v-if="row" :style="{ color: $mainColor }">
-                  {{ $filters.unitPrice(row.flowPrice, "￥") }}</span>
+                  {{ $filters.unitPrice(row.flowPrice, "￥") }}
+                </span>
               </template>
             </el-table-column>
             <el-table-column label="操作" width="80" align="center">
@@ -321,7 +318,12 @@
                 />
               </template>
             </el-table-column>
-            <el-table-column prop="goodsName" label="商品名称" min-width="140" show-overflow-tooltip />
+            <el-table-column
+              prop="goodsName"
+              label="商品名称"
+              min-width="140"
+              show-overflow-tooltip
+            />
             <el-table-column prop="storeName" label="商家名称" min-width="120" />
             <el-table-column label="售后单类型" min-width="100">
               <template #default="{ row }">
@@ -341,7 +343,8 @@
             <el-table-column label="申请退款金额" min-width="120">
               <template #default="{ row }">
                 <span v-if="row" :style="{ color: $mainColor }">
-                  {{ $filters.unitPrice(row.applyRefundPrice, "￥") }}</span>
+                  {{ $filters.unitPrice(row.applyRefundPrice, "￥") }}
+                </span>
               </template>
             </el-table-column>
             <el-table-column prop="reason" label="申请原因" min-width="120" show-overflow-tooltip />
@@ -358,7 +361,13 @@
           </el-table>
         </el-tab-pane>
       </el-tabs>
-      <TablePager v-model:page="refundParams.pageNumber" v-model:size="refundParams.pageSize" :total="total" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[20, 50, 100]" />
+      <TablePager
+        v-model:page="refundParams.pageNumber"
+        v-model:size="refundParams.pageSize"
+        :total="total"
+        layout="total, sizes, prev, pager, next, jumper"
+        :page-sizes="[20, 50, 100]"
+      />
     </el-card>
   </div>
 </template>
@@ -493,7 +502,7 @@ watch(
   () => {
     getOrderList();
   },
-  { deep: true, immediate: true }
+  { deep: true, immediate: true },
 );
 watch(orderOrRefund, () => {
   showRecords.value = false;
@@ -505,14 +514,14 @@ watch(
   () => {
     initOrderChartList();
   },
-  { deep: true }
+  { deep: true },
 );
 watch(
   overViewParams,
   () => {
     initOrderOverViewList();
   },
-  { deep: true }
+  { deep: true },
 );
 
 function goDetail(row: OrderRow) {
@@ -750,7 +759,9 @@ onMounted(() => {
 
 .funnel-tier {
   cursor: pointer;
-  transition: transform 0.2s ease, filter 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    filter 0.2s ease;
 
   &:hover {
     filter: brightness(1.04);

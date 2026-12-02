@@ -4,7 +4,11 @@
       <el-form inline class="goods-comparison-form">
         <div class="filter-row">
           <el-form-item label="时间类型">
-            <el-radio-group :model-value="dateType" @update:model-value="(v) => (dateType = String(v ?? ''))" @change="onDateTypeChange">
+            <el-radio-group
+              :model-value="dateType"
+              @update:model-value="(v) => (dateType = String(v ?? ''))"
+              @change="onDateTypeChange"
+            >
               <el-radio value="DAY">日</el-radio>
               <el-radio value="PERIOD">指定周期</el-radio>
             </el-radio-group>
@@ -32,7 +36,8 @@
         <div class="filter-row">
           <el-form-item label="商品分类">
             <el-cascader
-              :model-value="params.categoryId" @update:model-value="(v) => (params.categoryId = String(v ?? ''))"
+              :model-value="params.categoryId"
+              @update:model-value="(v) => (params.categoryId = String(v ?? ''))"
               :options="categoryList"
               :props="categoryProps"
               clearable
@@ -42,13 +47,28 @@
             />
           </el-form-item>
           <el-form-item label="商品名称">
-            <el-input v-model="params.keyword" clearable placeholder="商品名称" style="width: 160px" />
+            <el-input
+              v-model="params.keyword"
+              clearable
+              placeholder="商品名称"
+              style="width: 160px"
+            />
           </el-form-item>
         </div>
         <div class="filter-row">
           <el-form-item label="订单来源">
-            <el-select v-model="params.clientType" clearable placeholder="全部来源" style="width: 140px">
-              <el-option v-for="item in clientTypeOptions" :key="item.value" :label="item.label" :value="item.value" />
+            <el-select
+              v-model="params.clientType"
+              clearable
+              placeholder="全部来源"
+              style="width: 140px"
+            >
+              <el-option
+                v-for="item in clientTypeOptions"
+                :key="item.value"
+                :label="item.label"
+                :value="item.value"
+              />
             </el-select>
           </el-form-item>
         </div>
@@ -170,7 +190,13 @@ const params = reactive({
 
 const categoryList = ref<CategoryNode[]>([]);
 
-const categoryProps = ref({ value: "id", label: "name", children: "children", checkStrictly: true, emitPath: false });
+const categoryProps = ref({
+  value: "id",
+  label: "name",
+  children: "children",
+  checkStrictly: true,
+  emitPath: false,
+});
 
 const clientTypeOptions = ref(CLIENT_TYPE_OPTIONS);
 

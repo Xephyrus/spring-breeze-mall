@@ -1,471 +1,569 @@
 <template>
   <div class="order-detail" v-if="order.order">
     <UserCenterLayout>
-    <div class="panel">
-      <div class="status-head">
-        <div class="status-main">
-          <el-tag :type="statusTagType" effect="dark">{{ order.orderStatusValue }}</el-tag>
-          <p class="status-sn">订单号：{{ order.order.sn }}</p>
-        </div>
-        <div class="status-side">
-          <div class="operation-time">
-            操作时间：{{ order.order.updateTime || order.order.createTime }}
+      <div class="panel">
+        <div class="status-head">
+          <div class="status-main">
+            <el-tag :type="statusTagType" effect="dark">{{ order.orderStatusValue }}</el-tag>
+            <p class="status-sn">订单号：{{ order.order.sn }}</p>
           </div>
-          <div
-            class="status-actions"
-            v-if="
-              allowOperation.pay ||
-              allowOperation.rog ||
-              allowOperation.cancel ||
-              allowOperation.showLogistics ||
-              orderPackage.length > 0 ||
-              logistics
-            "
-          >
-            <el-button
-              type="primary"
-              @click="goPay(order.order.sn)"
-              size="small"
-              v-if="allowOperation.pay"
-              >去支付</el-button>
-            <el-button
-              type="primary"
-              @click="received(order.order.sn)"
-              size="small"
-              v-if="allowOperation.rog"
-              >确认收货</el-button>
-            <el-button
-              @click="handleCancelOrder(order.order.sn)"
-              v-if="allowOperation.cancel"
-              size="small"
-              >取消订单</el-button>
-            <el-button v-if="allowOperation.showLogistics || orderPackage.length > 0 || logistics" type="info" @click="logisticsList()" size="small">查看物流</el-button>
+          <div class="status-side">
+            <div class="operation-time">
+              操作时间：{{ order.order.updateTime || order.order.createTime }}
+            </div>
+            <div
+              class="status-actions"
+              v-if="
+                allowOperation.pay ||
+                allowOperation.rog ||
+                allowOperation.cancel ||
+                allowOperation.showLogistics ||
+                orderPackage.length > 0 ||
+                logistics
+              "
+            >
+              <el-button
+                type="primary"
+                @click="goPay(order.order.sn)"
+                size="small"
+                v-if="allowOperation.pay"
+              >
+                去支付
+              </el-button>
+              <el-button
+                type="primary"
+                @click="received(order.order.sn)"
+                size="small"
+                v-if="allowOperation.rog"
+              >
+                确认收货
+              </el-button>
+              <el-button
+                @click="handleCancelOrder(order.order.sn)"
+                v-if="allowOperation.cancel"
+                size="small"
+              >
+                取消订单
+              </el-button>
+              <el-button
+                v-if="allowOperation.showLogistics || orderPackage.length > 0 || logistics"
+                type="info"
+                @click="logisticsList()"
+                size="small"
+              >
+                查看物流
+              </el-button>
+            </div>
           </div>
         </div>
+        <el-steps
+          v-if="progressList.length"
+          class="progress"
+          :active="progressList.length - 1"
+          direction="vertical"
+        >
+          <el-step
+            :title="progress.message"
+            :description="progress.createTime"
+            v-for="(progress, index) in progressList"
+            :key="index"
+          ></el-step>
+        </el-steps>
       </div>
-      <el-steps
-        v-if="progressList.length"
-        class="progress"
-        :active="progressList.length - 1"
-        direction="vertical"
-      >
-        <el-step
-          :title="progress.message"
-          :description="progress.createTime"
-          v-for="(progress, index) in progressList"
-          :key="index"
-        ></el-step>
-      </el-steps>
-    </div>
-    <p class="verificationCode" v-if="order.order.verificationCode && !isECouponOrder">
-      核验码：<span>{{ order.order.verificationCode }}</span>
-    </p>
-    <div class="panel" v-if="order.order.deliveryMethod === 'LOGISTICS' && !isNonPhysicalOrder">
-      <h3>收货人信息</h3>
-      <div class="info-row">
-        <span class="info-label">收货人</span>
-        <span class="info-value">{{ order.order.consigneeName }}</span>
-      </div>
-      <div class="info-row">
-        <span class="info-label">手机号码</span>
-        <span class="info-value">{{ $filters.secrecyMobile( order.order.consigneeMobile ?? "" ) }}</span>
-      </div>
-      <div class="info-row">
-        <span class="info-label">收货地址</span>
-        <span class="info-value">
-          {{ $filters.unitAddress(order.order.consigneeAddressPath) }}
-          {{ order.order.consigneeDetail }}
-        </span>
-      </div>
-    </div>
-    <div class="panel" v-if="order.order.deliveryMethod === 'SELF_PICK_UP'">
-      <h3>自提点信息</h3>
-      <div class="info-row">
-        <span class="info-label">自提点名称</span>
-        <span class="info-value">{{ order.order.storeAddressPath }}</span>
-      </div>
-      <div class="info-row">
-        <span class="info-label">联系方式</span>
-        <span class="info-value">{{ order.order.storeAddressMobile }}</span>
-      </div>
-    </div>
-    <div class="panel">
-      <h3>付款信息</h3>
-      <div class="info-row">
-        <span class="info-label">支付方式</span>
-        <span class="info-value">{{ order.paymentMethodValue }}</span>
-      </div>
-      <div class="info-row">
-        <span class="info-label">付款状态</span>
-        <span class="info-value">{{ order.payStatusValue }}</span>
-      </div>
-    </div>
-    <div class="panel" v-if="!order.order.verificationCode && !isNonPhysicalOrder">
-      <h3>配送信息</h3>
-      <div class="info-row">
-        <span class="info-label">配送方式</span>
-        <span class="info-value">{{ displayDeliveryMethodValue }}</span>
-      </div>
-      <div class="info-row" v-if="order.order.deliveryMethod === 'LOGISTICS' && !isNoDeliveryOrder">
-        <span class="info-label">配送状态</span>
-        <span class="info-value">{{ order.deliverStatusValue }}</span>
-      </div>
-      <template v-if="isNoDeliveryOrder">
-        <div class="info-row" v-if="noDeliveryShipTime">
-          <span class="info-label">发货时间</span>
-          <span class="info-value">{{ noDeliveryShipTime }}</span>
+      <p class="verificationCode" v-if="order.order.verificationCode && !isECouponOrder">
+        核验码：
+        <span>{{ order.order.verificationCode }}</span>
+      </p>
+      <div class="panel" v-if="order.order.deliveryMethod === 'LOGISTICS' && !isNonPhysicalOrder">
+        <h3>收货人信息</h3>
+        <div class="info-row">
+          <span class="info-label">收货人</span>
+          <span class="info-value">{{ order.order.consigneeName }}</span>
         </div>
-        <div class="info-row" v-if="noDeliveryRemark">
-          <span class="info-label">配送说明</span>
-          <span class="info-value">{{ noDeliveryRemark }}</span>
+        <div class="info-row">
+          <span class="info-label">手机号码</span>
+          <span class="info-value">
+            {{ $filters.secrecyMobile(order.order.consigneeMobile ?? "") }}
+          </span>
         </div>
-      </template>
-      <template v-else>
-        <div class="info-row" v-if="logistics">
-          <span class="info-label">物流信息</span>
-          <span class="info-value">{{ logistics.shipper || "暂无物流信息" }}</span>
+        <div class="info-row">
+          <span class="info-label">收货地址</span>
+          <span class="info-value">
+            {{ $filters.unitAddress(order.order.consigneeAddressPath) }}
+            {{ order.order.consigneeDetail }}
+          </span>
         </div>
-        <div class="info-row" v-if="logistics">
-          <span class="info-label">物流单号</span>
-          <span class="info-value">{{ logistics.logisticCode || "暂无物流单号" }}</span>
+      </div>
+      <div class="panel" v-if="order.order.deliveryMethod === 'SELF_PICK_UP'">
+        <h3>自提点信息</h3>
+        <div class="info-row">
+          <span class="info-label">自提点名称</span>
+          <span class="info-value">{{ order.order.storeAddressPath }}</span>
         </div>
-        <div class="info-row" v-if="logistics">
-          <span class="info-label">订单日志</span>
-          <div class="info-value">
-            <div class="div-express-log">
-              <div class="express-log">
-                <div v-for="(item, index) in logistics.traces" :key="index">
-                  <span class="time">{{ item.AcceptTime }}</span>
-                  <span class="detail">{{ item.AcceptStation }}</span>
+        <div class="info-row">
+          <span class="info-label">联系方式</span>
+          <span class="info-value">{{ order.order.storeAddressMobile }}</span>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>付款信息</h3>
+        <div class="info-row">
+          <span class="info-label">支付方式</span>
+          <span class="info-value">{{ order.paymentMethodValue }}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">付款状态</span>
+          <span class="info-value">{{ order.payStatusValue }}</span>
+        </div>
+      </div>
+      <div class="panel" v-if="!order.order.verificationCode && !isNonPhysicalOrder">
+        <h3>配送信息</h3>
+        <div class="info-row">
+          <span class="info-label">配送方式</span>
+          <span class="info-value">{{ displayDeliveryMethodValue }}</span>
+        </div>
+        <div
+          class="info-row"
+          v-if="order.order.deliveryMethod === 'LOGISTICS' && !isNoDeliveryOrder"
+        >
+          <span class="info-label">配送状态</span>
+          <span class="info-value">{{ order.deliverStatusValue }}</span>
+        </div>
+        <template v-if="isNoDeliveryOrder">
+          <div class="info-row" v-if="noDeliveryShipTime">
+            <span class="info-label">发货时间</span>
+            <span class="info-value">{{ noDeliveryShipTime }}</span>
+          </div>
+          <div class="info-row" v-if="noDeliveryRemark">
+            <span class="info-label">配送说明</span>
+            <span class="info-value">{{ noDeliveryRemark }}</span>
+          </div>
+        </template>
+        <template v-else>
+          <div class="info-row" v-if="logistics">
+            <span class="info-label">物流信息</span>
+            <span class="info-value">{{ logistics.shipper || "暂无物流信息" }}</span>
+          </div>
+          <div class="info-row" v-if="logistics">
+            <span class="info-label">物流单号</span>
+            <span class="info-value">{{ logistics.logisticCode || "暂无物流单号" }}</span>
+          </div>
+          <div class="info-row" v-if="logistics">
+            <span class="info-label">订单日志</span>
+            <div class="info-value">
+              <div class="div-express-log">
+                <div class="express-log">
+                  <div v-for="(item, index) in logistics.traces" :key="index">
+                    <span class="time">{{ item.AcceptTime }}</span>
+                    <span class="detail">{{ item.AcceptStation }}</span>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
-        </div>
-      </template>
-    </div>
-    <div class="panel" v-if="order.order.payStatus === 'PAID'">
-      <h3>发票信息</h3>
-      <!-- 以 li_receipt 为准：needReceipt 可能为 null/false 导致有 receipt 仍显示「未开发票」 -->
-      <template v-if="hasValidReceipt()">
-        <div class="info-row">
-          <span class="info-label">发票类型</span>
-          <span class="info-value">{{ formatReceiptType(order.receipt) }}</span>
-        </div>
-        <div class="info-row">
-          <span class="info-label">发票抬头</span>
-          <span class="info-value">{{ formatReceiptHeaderType(invoice) }}</span>
-        </div>
-        <div class="info-row" v-if="isPersonalReceipt(invoice) && invoice.personalName">
-          <span class="info-label">个人名称</span>
-          <span class="info-value">{{ invoice.personalName }}</span>
-        </div>
-        <div class="info-row" v-if="invoice.companyName">
-          <span class="info-label">单位名称</span>
-          <span class="info-value">{{ invoice.companyName }}</span>
-        </div>
-        <div class="info-row" v-if="invoice.taxpayerId">
-          <span class="info-label">纳税人识别号</span>
-          <span class="info-value">{{ invoice.taxpayerId }}</span>
-        </div>
-        <div class="info-row" v-if="invoice.companyAddress">
-          <span class="info-label">单位地址</span>
-          <span class="info-value">{{ invoice.companyAddress }}</span>
-        </div>
-        <div class="info-row" v-if="invoice.companyPhone">
-          <span class="info-label">单位电话</span>
-          <span class="info-value">{{ invoice.companyPhone }}</span>
-        </div>
-        <div class="info-row" v-if="invoice.bankName">
-          <span class="info-label">开户银行</span>
-          <span class="info-value">{{ invoice.bankName }}</span>
-        </div>
-        <div class="info-row" v-if="invoice.bankAccount">
-          <span class="info-label">银行账号</span>
-          <span class="info-value">{{ invoice.bankAccount }}</span>
-        </div>
-        <div class="info-row">
-          <span class="info-label">发票内容</span>
-          <span class="info-value">{{ invoice.receiptContent }}</span>
-        </div>
-        <div class="info-row" v-if="invoice.receiptPhone">
-          <span class="info-label">收票人手机</span>
-          <span class="info-value">{{ invoice.receiptPhone }}</span>
-        </div>
-        <div class="info-row" v-if="invoice.receiptEmail">
-          <span class="info-label">收票人邮箱</span>
-          <span class="info-value">{{ invoice.receiptEmail }}</span>
-        </div>
-        <div v-if="Number(invoice.receiptStatus) === 1" class="receipt-action">
-          <el-button size="small" type="primary" @click="viewReceiptInvoice(order.receipt)">
-            查看发票
-          </el-button>
-        </div>
-      </template>
-      <div v-else class="empty-text">未开发票</div>
-    </div>
-    <!-- 卡密信息（当前订单 orderItems；满赠赠品卡密在赠品子单详情查看） -->
-    <div class="panel ecoupon-card-keys" v-if="hasCardKeySection">
-      <h3>卡密信息</h3>
-      <div
-        v-for="line in cardKeyFulfillLines"
-        :key="line.key"
-        class="ecoupon-fulfill-block"
-      >
-        <el-alert
-          v-if="line.status !== 'DELIVERED'"
-          :type="cardKeyFulfillAlertType(line.status)"
-          show-icon
-          :closable="false"
-          :title="resolveCardKeyFulfillMessage(line)"
-          class="mb_10"
-        />
-        <template v-else-if="line.cardKeys.length">
-          <div class="ecoupon-card-keys-mobile">
-            <el-button type="primary" @click="cardKeyDialogVisible = true">查看卡密</el-button>
-          </div>
-          <div class="ecoupon-card-keys-pc">
-            <el-table border :data="lineCardKeyRows(line)" style="width: 100%">
-              <el-table-column type="index" label="序号" width="60" align="center" />
-              <el-table-column prop="cardNo" label="卡号" min-width="140" show-overflow-tooltip />
-              <el-table-column prop="cardSecret" label="卡密" min-width="120" show-overflow-tooltip />
-              <el-table-column prop="allocatedTime" label="发卡时间" width="170" />
-              <el-table-column label="操作" width="120" align="center">
-                <template #default="{ row }">
-                  <el-button v-if="row" link type="primary" @click="copyCardKey(row)">复制</el-button>
-                </template>
-              </el-table-column>
-            </el-table>
-          </div>
         </template>
       </div>
-      <el-button
-        v-if="ecouponCardKeyRows.length"
-        class="mt_10 ecoupon-card-keys-pc"
-        size="small"
-        @click="copyAllCardKeys"
-      >
-        复制全部卡密
-      </el-button>
-    </div>
-
-    <!-- 订单商品 -->
-    <div class="panel goods-panel">
-      <div class="shop-name">
-        <span @click="shopPage(order.order.storeId)">{{order.order.storeName}}</span>
+      <div class="panel" v-if="order.order.payStatus === 'PAID'">
+        <h3>发票信息</h3>
+        <!-- 以 li_receipt 为准：needReceipt 可能为 null/false 导致有 receipt 仍显示「未开发票」 -->
+        <template v-if="hasValidReceipt()">
+          <div class="info-row">
+            <span class="info-label">发票类型</span>
+            <span class="info-value">{{ formatReceiptType(order.receipt) }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">发票抬头</span>
+            <span class="info-value">{{ formatReceiptHeaderType(invoice) }}</span>
+          </div>
+          <div class="info-row" v-if="isPersonalReceipt(invoice) && invoice.personalName">
+            <span class="info-label">个人名称</span>
+            <span class="info-value">{{ invoice.personalName }}</span>
+          </div>
+          <div class="info-row" v-if="invoice.companyName">
+            <span class="info-label">单位名称</span>
+            <span class="info-value">{{ invoice.companyName }}</span>
+          </div>
+          <div class="info-row" v-if="invoice.taxpayerId">
+            <span class="info-label">纳税人识别号</span>
+            <span class="info-value">{{ invoice.taxpayerId }}</span>
+          </div>
+          <div class="info-row" v-if="invoice.companyAddress">
+            <span class="info-label">单位地址</span>
+            <span class="info-value">{{ invoice.companyAddress }}</span>
+          </div>
+          <div class="info-row" v-if="invoice.companyPhone">
+            <span class="info-label">单位电话</span>
+            <span class="info-value">{{ invoice.companyPhone }}</span>
+          </div>
+          <div class="info-row" v-if="invoice.bankName">
+            <span class="info-label">开户银行</span>
+            <span class="info-value">{{ invoice.bankName }}</span>
+          </div>
+          <div class="info-row" v-if="invoice.bankAccount">
+            <span class="info-label">银行账号</span>
+            <span class="info-value">{{ invoice.bankAccount }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">发票内容</span>
+            <span class="info-value">{{ invoice.receiptContent }}</span>
+          </div>
+          <div class="info-row" v-if="invoice.receiptPhone">
+            <span class="info-label">收票人手机</span>
+            <span class="info-value">{{ invoice.receiptPhone }}</span>
+          </div>
+          <div class="info-row" v-if="invoice.receiptEmail">
+            <span class="info-label">收票人邮箱</span>
+            <span class="info-value">{{ invoice.receiptEmail }}</span>
+          </div>
+          <div v-if="Number(invoice.receiptStatus) === 1" class="receipt-action">
+            <el-button size="small" type="primary" @click="viewReceiptInvoice(order.receipt)">
+              查看发票
+            </el-button>
+          </div>
+        </template>
+        <div v-else class="empty-text">未开发票</div>
       </div>
-      <div class="goods-list">
-        <div class="goods-row" v-for="(goods, goodsIndex) in order.orderItems" :key="goodsIndex">
-          <img
-            class="goods-thumb"
-            @click="goodsDetail(goods.skuId, goods.goodsId)"
-            :src="goods.image"
-            loading="lazy"
-            decoding="async"
-            alt=""
+      <!-- 卡密信息（当前订单 orderItems；满赠赠品卡密在赠品子单详情查看） -->
+      <div class="panel ecoupon-card-keys" v-if="hasCardKeySection">
+        <h3>卡密信息</h3>
+        <div v-for="line in cardKeyFulfillLines" :key="line.key" class="ecoupon-fulfill-block">
+          <el-alert
+            v-if="line.status !== 'DELIVERED'"
+            :type="cardKeyFulfillAlertType(line.status)"
+            show-icon
+            :closable="false"
+            :title="resolveCardKeyFulfillMessage(line)"
+            class="mb_10"
           />
-          <div class="goods-info">
-            <p
-              @click="goodsDetail(goods.skuId, goods.goodsId)"
-              class="hover-color goods-name"
-            >
-              <el-tag v-if="isGiftItem(goods)" size="small" type="danger" effect="plain" class="mr_5">赠品</el-tag>
-              {{ goods.goodsName }}
-            </p>
-            <p class="goods-sn">货号：{{ goods.id }}</p>
-          </div>
-          <div class="goods-price">
-            <template v-if="isGiftItem(goods)">
-              <span class="unit-price gift-original-price">
-                {{ $filters.unitPrice(goods.goodsPrice, "￥") }}
-              </span>
-              <span class="subtotal gift-subtotal">赠品 (¥0.00 × {{ goods.num }})</span>
-            </template>
-            <template v-else>
-              <span class="unit-price">
-                {{ $filters.unitPrice(goods.goodsPrice, "￥") }} × {{ goods.num }}
-              </span>
-              <span class="subtotal">{{ $filters.unitPrice((asNumber(goods.goodsPrice) * asNumber(goods.num)), "￥") }}</span>
-            </template>
-          </div>
-          <div class="goods-actions">
-            <template v-if="!isGiftItem(goods)">
-              <el-button
-                v-if="canEvaluateGoods(goods)"
-                size="small"
-                @click="comment(order.order.sn, goodsIndex)"
-              >评价</el-button>
-              <el-button
-                v-if="
-                  order.order?.orderStatus !== 'CANCELLED' &&
-                  order.order?.payStatus === 'PAID' &&
-                  goods.complainStatus == 'NO_APPLY'
-                "
-                @click="complain(order.order.sn, goodsIndex)"
-                type="danger"
-                size="small"
-                >投诉</el-button
-              >
-              <el-button
-                v-if="canApplyGoodsAfterSale(goods)"
-                @click="applyAfterSale(goods.sn)"
-                size="small"
-                >申请售后</el-button
-              >
-            </template>
-            <template v-else>
-              <span class="gift-action-tip">随单赠送，不支持售后</span>
-            </template>
-          </div>
+          <template v-else-if="line.cardKeys.length">
+            <div class="ecoupon-card-keys-mobile">
+              <el-button type="primary" @click="cardKeyDialogVisible = true">查看卡密</el-button>
+            </div>
+            <div class="ecoupon-card-keys-pc">
+              <el-table border :data="lineCardKeyRows(line)" style="width: 100%">
+                <el-table-column type="index" label="序号" width="60" align="center" />
+                <el-table-column prop="cardNo" label="卡号" min-width="140" show-overflow-tooltip />
+                <el-table-column
+                  prop="cardSecret"
+                  label="卡密"
+                  min-width="120"
+                  show-overflow-tooltip
+                />
+                <el-table-column prop="allocatedTime" label="发卡时间" width="170" />
+                <el-table-column label="操作" width="120" align="center">
+                  <template #default="{ row }">
+                    <el-button v-if="row" link type="primary" @click="copyCardKey(row)">
+                      复制
+                    </el-button>
+                  </template>
+                </el-table-column>
+              </el-table>
+            </div>
+          </template>
         </div>
+        <el-button
+          v-if="ecouponCardKeyRows.length"
+          class="mt_10 ecoupon-card-keys-pc"
+          size="small"
+          @click="copyAllCardKeys"
+        >
+          复制全部卡密
+        </el-button>
       </div>
-      <!-- 订单价格 -->
-      <div class="order-price">
-        <div>
-          <span>商品件数：</span><span>{{ order.order.goodsNum }}件</span>
-        </div>
-        <div>
-          <span>商品总价：</span><span>{{ $filters.unitPrice(order.order.goodsPrice, "￥") }}</span><br />
-        </div>
-        <div v-if="!isECouponOrder">
-          <span>运费：</span><span>+{{ $filters.unitPrice(order.order.freightPrice, "￥") }}</span><br />
-        </div>
-        <div v-if="priceDetail.couponPrice">
-          <span>优惠券：</span><span
-            >-{{ $filters.unitPrice(priceDetail.couponPrice || 0, "￥") }}</span>
-        </div>
-        <div v-if="priceDetail.giftCardPrice">
-          <span>礼品卡抵扣：</span><span
-            >-{{ $filters.unitPrice(priceDetail.giftCardPrice || 0, "￥") }}</span>
-        </div>
-        <div v-if="order.order.discountPrice">
-          <span>活动优惠：</span><span>-{{ $filters.unitPrice(order.order.discountPrice, "￥") }}</span>
-        </div>
-        <div v-if="priceDetail.updatePrice">
-          <span>修改价格：</span><span>{{ $filters.unitPrice(priceDetail.updatePrice, "￥") }}</span>
-        </div>
-        <div>
-          <span>应付金额：</span>
-          <span class="actrual-price">{{ $filters.unitPrice(order.order.flowPrice, "￥") }}</span>
-        </div>
-      </div>
-    </div>
-    <el-dialog
-      v-model="cancelAvail"
-      title="请选择取消订单原因"
-    >
-      <el-alert v-if="order.order?.pickupCardId" title="此订单使用提货卡兑换，取消不退还提货权益，无法再次兑换。" type="warning" :closable="false" style="margin-bottom:16px" />
-      <el-radio-group
-        :model-value="cancelParams.reason"
-        @update:model-value="(v) => (cancelParams.reason = String(v ?? ''))"
-      >
-        <el-radio :label="item.reason" v-for="item in cancelReason" :key="item.id">
-          {{ item.reason }}
-        </el-radio>
-      </el-radio-group>
-      <template #footer>
-        <div style="text-align: right">
-          <el-button @click="cancelAvail = false">取消</el-button>
-          <el-button type="primary" @click="sureCancel">确定</el-button>
-        </div>
-      </template>
-    </el-dialog>
 
-    <!--查询物流-->
-    <el-dialog v-model="logisticsModal" width="40%">
-      <template #header><p><span>查询物流</span></p></template>
-      <div class="layui-layer-wrap">
-        <dl>
-          <dt>订单号：</dt>
-          <dd><div class="text-box">{{ order.order.sn }}</div></dd>
-        </dl>
-      </div>
-      <template v-if="orderPackage.length > 0">
-      <div v-for="(packageItem, packageIndex) in orderPackage" :key="packageIndex">
-        <div class="layui-layer-wrap">
-          <dl><dt>发货方式：</dt>
-            <dd><div class="text-box">{{ getFulfillmentModeLabel(packageItem.fulfillmentMode) }}</div></dd>
-          </dl>
-          <template v-if="isNoDeliveryPackage(packageItem)">
-            <dl><dt>配送方式：</dt>
-              <dd><div class="text-box">无需配送</div></dd>
-            </dl>
-            <dl v-if="packageItem.logisticsTime"><dt>发货时间：</dt>
-              <dd><div class="text-box">{{ packageItem.logisticsTime }}</div></dd>
-            </dl>
-            <dl v-if="packageItem.deliveryRemark"><dt>配送说明：</dt>
-              <dd><div class="text-box">{{ packageItem.deliveryRemark }}</div></dd>
-            </dl>
-          </template>
-          <template v-else>
-          <dl><dt>物流公司：</dt>
-            <dd><div class="text-box">{{ packageItem.logisticsName }}</div></dd>
-          </dl>
-          <dl><dt>快递单号：</dt>
-            <dd><div nctype="ordersSn" class="text-box">{{ packageItem.logisticsNo }}</div></dd>
-          </dl>
-          </template>
-          <div class="div-express-log">
-            <ul class="express-log express-log-name">
-              <li v-for="(item, index) in packageItem.orderPackageItemList" :key="index">
-                <span class="time" style="width: 50%;"><span>商品名称：</span><span>{{ item.goodsName }}</span></span>
-                <span class="time" style="width: 30%;"><span>发货时间：</span><span>{{ item.logisticsTime }}</span></span>
-                <span class="time" style="width: 20%;"><span>发货数量：</span><span>{{ item.deliverNumber }}</span></span>
-              </li>
-            </ul>
-            <div v-if="!isNoDeliveryPackage(packageItem)" class="div-express-log" style="overflow: hidden;">
-              <ul class="express-log" v-if="packageTraceRows(packageItem).length">
-                <li v-for="(item, index) in packageTraceRows(packageItem)" :key="index">
-                  <span class="time">{{ item.AcceptTime || item.acceptTime }}</span>
-                  <span class="detail">{{ item.AcceptStation || item.remark }}</span>
-                </li>
-              </ul>
-              <ul class="express-log" v-else><li>暂无物流信息</li></ul>
+      <!-- 订单商品 -->
+      <div class="panel goods-panel">
+        <div class="shop-name">
+          <span @click="shopPage(order.order.storeId)">{{ order.order.storeName }}</span>
+        </div>
+        <div class="goods-list">
+          <div class="goods-row" v-for="(goods, goodsIndex) in order.orderItems" :key="goodsIndex">
+            <img
+              class="goods-thumb"
+              @click="goodsDetail(goods.skuId, goods.goodsId)"
+              :src="goods.image"
+              loading="lazy"
+              decoding="async"
+              alt=""
+            />
+            <div class="goods-info">
+              <p @click="goodsDetail(goods.skuId, goods.goodsId)" class="hover-color goods-name">
+                <el-tag
+                  v-if="isGiftItem(goods)"
+                  size="small"
+                  type="danger"
+                  effect="plain"
+                  class="mr_5"
+                >
+                  赠品
+                </el-tag>
+                {{ goods.goodsName }}
+              </p>
+              <p class="goods-sn">货号：{{ goods.id }}</p>
+            </div>
+            <div class="goods-price">
+              <template v-if="isGiftItem(goods)">
+                <span class="unit-price gift-original-price">
+                  {{ $filters.unitPrice(goods.goodsPrice, "￥") }}
+                </span>
+                <span class="subtotal gift-subtotal">赠品 (¥0.00 × {{ goods.num }})</span>
+              </template>
+              <template v-else>
+                <span class="unit-price">
+                  {{ $filters.unitPrice(goods.goodsPrice, "￥") }} × {{ goods.num }}
+                </span>
+                <span class="subtotal">
+                  {{ $filters.unitPrice(asNumber(goods.goodsPrice) * asNumber(goods.num), "￥") }}
+                </span>
+              </template>
+            </div>
+            <div class="goods-actions">
+              <template v-if="!isGiftItem(goods)">
+                <el-button
+                  v-if="canEvaluateGoods(goods)"
+                  size="small"
+                  @click="comment(order.order.sn, goodsIndex)"
+                >
+                  评价
+                </el-button>
+                <el-button
+                  v-if="
+                    order.order?.orderStatus !== 'CANCELLED' &&
+                    order.order?.payStatus === 'PAID' &&
+                    goods.complainStatus == 'NO_APPLY'
+                  "
+                  @click="complain(order.order.sn, goodsIndex)"
+                  type="danger"
+                  size="small"
+                >
+                  投诉
+                </el-button>
+                <el-button
+                  v-if="canApplyGoodsAfterSale(goods)"
+                  @click="applyAfterSale(goods.sn)"
+                  size="small"
+                >
+                  申请售后
+                </el-button>
+              </template>
+              <template v-else>
+                <span class="gift-action-tip">随单赠送，不支持售后</span>
+              </template>
             </div>
           </div>
         </div>
-      </div>
-      </template>
-      <div v-if = "orderPackage.length == 0 && logistics">
-        <div class="layui-layer-wrap">
-          <dl>
-            <dt>物流公司：</dt>
-            <dd><div class="text-box">{{ logistics.shipper }}</div></dd>
-          </dl>
-          <dl>
-            <dt>快递单号：</dt>
-            <dd><div nctype="ordersSn" class="text-box">{{ logistics.logisticCode }}</div></dd>
-          </dl>
-          <div class="div-express-log">
-            <ul class="express-log" v-if="logistics && logistics.traces">
-              <li v-for="(item, index) in logistics.traces" :key="index">
-                <span class="time">{{ item.AcceptTime }}</span>
-                <span class="detail">{{ item.AcceptStation }}</span>
-              </li>
-            </ul>
-            <ul class="express-log" v-else><li>暂无物流信息</li></ul>
+        <!-- 订单价格 -->
+        <div class="order-price">
+          <div>
+            <span>商品件数：</span>
+            <span>{{ order.order.goodsNum }}件</span>
+          </div>
+          <div>
+            <span>商品总价：</span>
+            <span>{{ $filters.unitPrice(order.order.goodsPrice, "￥") }}</span>
+            <br />
+          </div>
+          <div v-if="!isECouponOrder">
+            <span>运费：</span>
+            <span>+{{ $filters.unitPrice(order.order.freightPrice, "￥") }}</span>
+            <br />
+          </div>
+          <div v-if="priceDetail.couponPrice">
+            <span>优惠券：</span>
+            <span>-{{ $filters.unitPrice(priceDetail.couponPrice || 0, "￥") }}</span>
+          </div>
+          <div v-if="priceDetail.giftCardPrice">
+            <span>礼品卡抵扣：</span>
+            <span>-{{ $filters.unitPrice(priceDetail.giftCardPrice || 0, "￥") }}</span>
+          </div>
+          <div v-if="order.order.discountPrice">
+            <span>活动优惠：</span>
+            <span>-{{ $filters.unitPrice(order.order.discountPrice, "￥") }}</span>
+          </div>
+          <div v-if="priceDetail.updatePrice">
+            <span>修改价格：</span>
+            <span>{{ $filters.unitPrice(priceDetail.updatePrice, "￥") }}</span>
+          </div>
+          <div>
+            <span>应付金额：</span>
+            <span class="actrual-price">{{ $filters.unitPrice(order.order.flowPrice, "￥") }}</span>
           </div>
         </div>
       </div>
-      <template #footer><div style="text-align: right">
-        <el-button @click="logisticsModal = false">取消</el-button>
-      </div></template>
-    </el-dialog>
+      <el-dialog v-model="cancelAvail" title="请选择取消订单原因">
+        <el-alert
+          v-if="order.order?.pickupCardId"
+          title="此订单使用提货卡兑换，取消不退还提货权益，无法再次兑换。"
+          type="warning"
+          :closable="false"
+          style="margin-bottom: 16px"
+        />
+        <el-radio-group
+          :model-value="cancelParams.reason"
+          @update:model-value="(v) => (cancelParams.reason = String(v ?? ''))"
+        >
+          <el-radio :label="item.reason" v-for="item in cancelReason" :key="item.id">
+            {{ item.reason }}
+          </el-radio>
+        </el-radio-group>
+        <template #footer>
+          <div style="text-align: right">
+            <el-button @click="cancelAvail = false">取消</el-button>
+            <el-button type="primary" @click="sureCancel">确定</el-button>
+          </div>
+        </template>
+      </el-dialog>
 
-    <!-- 移动端查看卡密 -->
-    <el-dialog v-model="cardKeyDialogVisible" title="卡密信息" width="92%" class="card-key-mobile-dialog">
-      <div v-for="(row, idx) in ecouponCardKeyRows" :key="idx" class="card-key-mobile-item">
-        <p><strong>卡号：</strong>{{ row.cardNo }}</p>
-        <p><strong>卡密：</strong>{{ row.cardSecret }}</p>
-        <el-button size="small" link type="primary" @click="copyCardKey(row)">复制</el-button>
-      </div>
-      <template #footer>
-        <el-button @click="copyAllCardKeys">复制全部</el-button>
-        <el-button type="primary" @click="cardKeyDialogVisible = false">关闭</el-button>
-      </template>
-    </el-dialog>
+      <!--查询物流-->
+      <el-dialog v-model="logisticsModal" width="40%">
+        <template #header>
+          <p><span>查询物流</span></p>
+        </template>
+        <div class="layui-layer-wrap">
+          <dl>
+            <dt>订单号：</dt>
+            <dd>
+              <div class="text-box">{{ order.order.sn }}</div>
+            </dd>
+          </dl>
+        </div>
+        <template v-if="orderPackage.length > 0">
+          <div v-for="(packageItem, packageIndex) in orderPackage" :key="packageIndex">
+            <div class="layui-layer-wrap">
+              <dl>
+                <dt>发货方式：</dt>
+                <dd>
+                  <div class="text-box">
+                    {{ getFulfillmentModeLabel(packageItem.fulfillmentMode) }}
+                  </div>
+                </dd>
+              </dl>
+              <template v-if="isNoDeliveryPackage(packageItem)">
+                <dl>
+                  <dt>配送方式：</dt>
+                  <dd><div class="text-box">无需配送</div></dd>
+                </dl>
+                <dl v-if="packageItem.logisticsTime">
+                  <dt>发货时间：</dt>
+                  <dd>
+                    <div class="text-box">{{ packageItem.logisticsTime }}</div>
+                  </dd>
+                </dl>
+                <dl v-if="packageItem.deliveryRemark">
+                  <dt>配送说明：</dt>
+                  <dd>
+                    <div class="text-box">{{ packageItem.deliveryRemark }}</div>
+                  </dd>
+                </dl>
+              </template>
+              <template v-else>
+                <dl>
+                  <dt>物流公司：</dt>
+                  <dd>
+                    <div class="text-box">{{ packageItem.logisticsName }}</div>
+                  </dd>
+                </dl>
+                <dl>
+                  <dt>快递单号：</dt>
+                  <dd>
+                    <div nctype="ordersSn" class="text-box">{{ packageItem.logisticsNo }}</div>
+                  </dd>
+                </dl>
+              </template>
+              <div class="div-express-log">
+                <ul class="express-log express-log-name">
+                  <li v-for="(item, index) in packageItem.orderPackageItemList" :key="index">
+                    <span class="time" style="width: 50%">
+                      <span>商品名称：</span>
+                      <span>{{ item.goodsName }}</span>
+                    </span>
+                    <span class="time" style="width: 30%">
+                      <span>发货时间：</span>
+                      <span>{{ item.logisticsTime }}</span>
+                    </span>
+                    <span class="time" style="width: 20%">
+                      <span>发货数量：</span>
+                      <span>{{ item.deliverNumber }}</span>
+                    </span>
+                  </li>
+                </ul>
+                <div
+                  v-if="!isNoDeliveryPackage(packageItem)"
+                  class="div-express-log"
+                  style="overflow: hidden"
+                >
+                  <ul class="express-log" v-if="packageTraceRows(packageItem).length">
+                    <li v-for="(item, index) in packageTraceRows(packageItem)" :key="index">
+                      <span class="time">{{ item.AcceptTime || item.acceptTime }}</span>
+                      <span class="detail">{{ item.AcceptStation || item.remark }}</span>
+                    </li>
+                  </ul>
+                  <ul class="express-log" v-else>
+                    <li>暂无物流信息</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </template>
+        <div v-if="orderPackage.length == 0 && logistics">
+          <div class="layui-layer-wrap">
+            <dl>
+              <dt>物流公司：</dt>
+              <dd>
+                <div class="text-box">{{ logistics.shipper }}</div>
+              </dd>
+            </dl>
+            <dl>
+              <dt>快递单号：</dt>
+              <dd>
+                <div nctype="ordersSn" class="text-box">{{ logistics.logisticCode }}</div>
+              </dd>
+            </dl>
+            <div class="div-express-log">
+              <ul class="express-log" v-if="logistics && logistics.traces">
+                <li v-for="(item, index) in logistics.traces" :key="index">
+                  <span class="time">{{ item.AcceptTime }}</span>
+                  <span class="detail">{{ item.AcceptStation }}</span>
+                </li>
+              </ul>
+              <ul class="express-log" v-else>
+                <li>暂无物流信息</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <template #footer>
+          <div style="text-align: right">
+            <el-button @click="logisticsModal = false">取消</el-button>
+          </div>
+        </template>
+      </el-dialog>
+
+      <!-- 移动端查看卡密 -->
+      <el-dialog
+        v-model="cardKeyDialogVisible"
+        title="卡密信息"
+        width="92%"
+        class="card-key-mobile-dialog"
+      >
+        <div v-for="(row, idx) in ecouponCardKeyRows" :key="idx" class="card-key-mobile-item">
+          <p>
+            <strong>卡号：</strong>
+            {{ row.cardNo }}
+          </p>
+          <p>
+            <strong>卡密：</strong>
+            {{ row.cardSecret }}
+          </p>
+          <el-button size="small" link type="primary" @click="copyCardKey(row)">复制</el-button>
+        </div>
+        <template #footer>
+          <el-button @click="copyAllCardKeys">复制全部</el-button>
+          <el-button type="primary" @click="cardKeyDialogVisible = false">关闭</el-button>
+        </template>
+      </el-dialog>
     </UserCenterLayout>
-
   </div>
 </template>
 <script setup lang="ts">
@@ -488,13 +586,7 @@ import type { CardKeyFulfillLine } from "@/constants/goods-type";
 import { computed, onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { Message } from "@/utils/message";
-import {
-  orderDetail,
-  getTraces,
-  sureReceived,
-  cancelOrder,
-  getPackage
-} from "@/api/order.js";
+import { orderDetail, getTraces, sureReceived, cancelOrder, getPackage } from "@/api/order.js";
 import { afterSaleReason, receiptDetail } from "@/api/member";
 import {
   isECouponOrder as checkECouponOrder,
@@ -577,7 +669,7 @@ const hasCardKeySection = computed(() =>
   orderHasCardKeySection({
     orderItems: order.value.orderItems,
     isECouponOrder: isECouponOrder.value,
-  })
+  }),
 );
 
 const cardKeyFulfillLines = computed(() => collectCardKeyFulfillLines(order.value.orderItems));
@@ -684,11 +776,11 @@ function formatReceiptHeaderType(receipt?: InvoiceRow) {
 function hasValidReceipt() {
   const receipt = order.value && order.value.receipt;
   if (!receipt) return false;
-  const content = receipt.receiptContent ? String(receipt.receiptContent).trim() : '';
-  const title = receipt.receiptTitle ? String(receipt.receiptTitle).trim() : '';
-  const taxpayerId = receipt.taxpayerId ? String(receipt.taxpayerId).trim() : '';
+  const content = receipt.receiptContent ? String(receipt.receiptContent).trim() : "";
+  const title = receipt.receiptTitle ? String(receipt.receiptTitle).trim() : "";
+  const taxpayerId = receipt.taxpayerId ? String(receipt.taxpayerId).trim() : "";
   // 后端有时会返回占位 receipt（如 receiptContent=不开发票），这里过滤掉
-  if (content === '不开发票') return false;
+  if (content === "不开发票") return false;
   return Boolean(content || title || taxpayerId);
 }
 
@@ -739,9 +831,13 @@ async function getDetail() {
           order.value.receipt = asVo<InvoiceRow>(receiptRes.result);
         }
       }
-      progressList.value = asArray<OrderLog>(asDict(res.result).orderLogs).slice().sort((a, b) => {
-        return new Date(asString(a.createTime)).getTime() - new Date(asString(b.createTime)).getTime();
-      });
+      progressList.value = asArray<OrderLog>(asDict(res.result).orderLogs)
+        .slice()
+        .sort((a, b) => {
+          return (
+            new Date(asString(a.createTime)).getTime() - new Date(asString(b.createTime)).getTime()
+          );
+        });
       const orderRow = order.value.order;
       if (orderRow?.deliveryMethod === "LOGISTICS") {
         getOrderPackage(orderRow.sn ?? "");
@@ -751,18 +847,20 @@ async function getDetail() {
 }
 
 function getOrderPackage(sn: string) {
-  getPackage(sn).then(res => {
-    if (res.success) {
-      orderPackage.value = Array.isArray(res.result) ? res.result : [];
-      if (!orderPackage.value.length) {
+  getPackage(sn)
+    .then((res) => {
+      if (res.success) {
+        orderPackage.value = Array.isArray(res.result) ? res.result : [];
+        if (!orderPackage.value.length) {
+          traces();
+        }
+      } else {
         traces();
       }
-    } else {
+    })
+    .catch(() => {
       traces();
-    }
-  }).catch(() => {
-    traces();
-  });
+    });
 }
 
 function traces() {
@@ -806,14 +904,19 @@ function goPay(sn?: string) {
 
 function isGiftItem(goods?: OrderItem) {
   if (!goods) return false;
-  return goods.promotionType === 'GIFT' || (Number(goods.flowPrice) === 0 && goods.promotionType === 'GIFT');
+  return (
+    goods.promotionType === "GIFT" ||
+    (Number(goods.flowPrice) === 0 && goods.promotionType === "GIFT")
+  );
 }
 
 /** 订单完成且商品尚未评价时显示入口；赠品沿用原有不单独评价的规则。 */
 function canEvaluateGoods(goods?: OrderItem) {
-  return !isGiftItem(goods) &&
-    order.value.order?.orderStatus === 'COMPLETED' &&
-    goods?.commentStatus === 'UNFINISHED';
+  return (
+    !isGiftItem(goods) &&
+    order.value.order?.orderStatus === "COMPLETED" &&
+    goods?.commentStatus === "UNFINISHED"
+  );
 }
 
 /**
@@ -823,13 +926,16 @@ function canEvaluateGoods(goods?: OrderItem) {
 function canApplyGoodsAfterSale(goods?: OrderItem) {
   const currentOrder = order.value.order;
   const afterSaleStatus = goods?.afterSaleStatus;
-  return !isGiftItem(goods) && !isECouponOrder.value &&
-    currentOrder?.payStatus === 'PAID' &&
-    currentOrder.orderStatus !== 'CANCELLED' &&
+  return (
+    !isGiftItem(goods) &&
+    !isECouponOrder.value &&
+    currentOrder?.payStatus === "PAID" &&
+    currentOrder.orderStatus !== "CANCELLED" &&
     !currentOrder.pickupCardId &&
-    goods?.isRefund !== 'ALL_REFUND' &&
+    goods?.isRefund !== "ALL_REFUND" &&
     afterSaleStatus != null &&
-    ['NOT_APPLIED', 'PART_AFTER_SALE'].includes(afterSaleStatus);
+    ["NOT_APPLIED", "PART_AFTER_SALE"].includes(afterSaleStatus)
+  );
 }
 
 function applyAfterSale(sn?: string) {
@@ -853,7 +959,7 @@ function complain(sn?: string, goodsIndex?: number) {
 function handleCancelOrder(sn?: string) {
   // 取消订单
   cancelParams.orderSn = sn ?? "";
-  afterSaleReason('CANCEL').then((res) => {
+  afterSaleReason("CANCEL").then((res) => {
     if (res.success) {
       cancelReason.value = asArray(res.result);
       cancelAvail.value = true;
@@ -1220,17 +1326,17 @@ onMounted(() => {
 .layui-layer-wrap > .div-express-log {
   max-height: 300px;
 }
-:deep(.layui-layer-wrap > .div-express-log::-webkit-scrollbar){
+:deep(.layui-layer-wrap > .div-express-log::-webkit-scrollbar) {
   width: 1px;
   height: 5px;
 }
-:deep(.layui-layer-wrap > .div-express-log::-webkit-scrollbar-thumb){
+:deep(.layui-layer-wrap > .div-express-log::-webkit-scrollbar-thumb) {
   border-radius: 1em;
-  background-color: rgba(50,50,50,.3);
+  background-color: rgba(50, 50, 50, 0.3);
 }
-:deep(.layui-layer-wrap > .div-express-log::-webkit-scrollbar-track){
+:deep(.layui-layer-wrap > .div-express-log::-webkit-scrollbar-track) {
   border-radius: 1em;
-  background-color: rgba(50,50,50,.1);
+  background-color: rgba(50, 50, 50, 0.1);
 }
 
 .div-express-log {
@@ -1268,7 +1374,7 @@ onMounted(() => {
 .express-log-name {
   li {
     display: flex;
-    span  {
+    span {
       display: flex;
     }
   }

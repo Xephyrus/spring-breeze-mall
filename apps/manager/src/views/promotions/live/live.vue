@@ -52,7 +52,15 @@
       </el-table>
 
       <div class="mt_10 page" style="display: flex; justify-content: flex-end; margin: 20px 0">
-        <TablePager v-model:page="searchForm.pageNumber" v-model:size="searchForm.pageSize" :total="total" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[20, 50, 100]" @current-change="changePageNumber" @size-change="changePageSize" />
+        <TablePager
+          v-model:page="searchForm.pageNumber"
+          v-model:size="searchForm.pageSize"
+          :total="total"
+          layout="total, sizes, prev, pager, next, jumper"
+          :page-sizes="[20, 50, 100]"
+          @current-change="changePageNumber"
+          @size-change="changePageSize"
+        />
       </div>
     </el-card>
   </div>
@@ -116,7 +124,7 @@ watch(
     liveData.value = [];
     getStoreLives();
   },
-  { deep: true }
+  { deep: true },
 );
 
 onMounted(() => {

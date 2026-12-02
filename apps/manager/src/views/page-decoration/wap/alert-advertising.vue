@@ -16,11 +16,7 @@
         <div class="decorate-title">弹窗广告</div>
 
         <div class="decorate-list">
-          <div
-            class="decorate-item"
-            v-for="(item, index) in advertising"
-            :key="index"
-          >
+          <div class="decorate-item" v-for="(item, index) in advertising" :key="index">
             <div class="decorate-item-title">
               <div>设置</div>
             </div>
@@ -48,8 +44,9 @@
                     @click="handleClickFile(item, index)"
                     plain
                     type="primary"
-                    >选择链接</el-button
                   >
+                    选择链接
+                  </el-button>
                 </div>
               </div>
 
@@ -57,13 +54,9 @@
               <div class="decorate-view">
                 <div class="decorate-view-title">选择图片</div>
                 <div>
-                  <el-button
-                    plain
-                    type="primary"
-                    size="small"
-                    @click="clickLink(item)"
-                    >选择链接</el-button
-                  >
+                  <el-button plain type="primary" size="small" @click="clickLink(item)">
+                    选择链接
+                  </el-button>
                 </div>
               </div>
 
@@ -78,15 +71,16 @@
             </div>
           </div>
         </div>
-        <liliDialog
-          ref="liliDialogRef"
-          @selectedLink="selectedLink"
-          :type="linkType"
-        ></liliDialog>
+        <liliDialog ref="liliDialogRef" @selectedLink="selectedLink" :type="linkType"></liliDialog>
       </div>
       <el-dialog v-model="picModelFlag" width="1200px" append-to-body destroy-on-close>
-      <ossManage @callback="callbackSelected" :is-component="true" :initialize="picModelFlag" ref="ossManageRef" />
-    </el-dialog>
+        <ossManage
+          @callback="callbackSelected"
+          :is-component="true"
+          :initialize="picModelFlag"
+          ref="ossManageRef"
+        />
+      </el-dialog>
     </div>
   </div>
 </template>
@@ -116,7 +110,7 @@ const result = ref<Partial<PageDataResult>>({});
 
 /** 页面开关状态对应的 tag 颜色 */
 const pageShowTagType = computed<"success" | "danger">(() =>
-  result.value.pageShow === "OPEN" ? "success" : "danger"
+  result.value.pageShow === "OPEN" ? "success" : "danger",
 );
 
 const picModelFlag = ref(false); //图片选择器
@@ -142,7 +136,7 @@ watch(
   (val) => {
     appStore.openStyleStore = val;
   },
-  { deep: true }
+  { deep: true },
 );
 
 onMounted(() => {
@@ -150,7 +144,12 @@ onMounted(() => {
 });
 
 // 回调选择的链接
-function selectedLink(val: { ___type?: string; url?: string; title?: string; [key: string]: unknown }) {
+function selectedLink(val: {
+  ___type?: string;
+  url?: string;
+  title?: string;
+  [key: string]: unknown;
+}) {
   selectedLinks.url = val;
 
   advertising.value[0].config = val;
@@ -163,7 +162,7 @@ function openPage() {
     ALERT: "OPEN_SCREEN_PAGE",
     OPEN_SCREEN_ANIMATION: "OPEN_SCREEN_ANIMATION",
   };
-  const alertKey = String(Array.isArray(alertType) ? alertType[0] : alertType ?? "INDEX");
+  const alertKey = String(Array.isArray(alertType) ? alertType[0] : (alertType ?? "INDEX"));
   const pageType = pageTypeMap[alertKey] ?? "INDEX";
 
   API_Other.getOpenHomeData(pageType).then((res) => {

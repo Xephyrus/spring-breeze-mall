@@ -91,7 +91,8 @@
           <div class="flow-member">
             <div>当前在线人数</div>
             <span>
-              {{ homeData.currentNumberPeopleOnline || 0 }}</span>
+              {{ homeData.currentNumberPeopleOnline || 0 }}
+            </span>
           </div>
           <div class="flow-wrapper">
             <h4>流量概括</h4>
@@ -174,7 +175,9 @@
             :key="item.searchType"
             :class="{ active: !rangeMonth && rangeKey === item.searchType }"
             @click="changeRange(item)"
-          >{{ item.title }}</span>
+          >
+            {{ item.title }}
+          </span>
           <el-select
             v-model="rangeMonth"
             clearable
@@ -191,7 +194,9 @@
           </el-select>
         </div>
       </div>
-      <p class="range-tip">流量走势、交易趋势和热卖 TOP10 使用同一时间范围，当前为{{ rangeTitle }}。</p>
+      <p class="range-tip">
+        流量走势、交易趋势和热卖 TOP10 使用同一时间范围，当前为{{ rangeTitle }}。
+      </p>
     </div>
     <!-- chart -->
     <div class="charts flex">
@@ -213,7 +218,7 @@
         <el-table-column prop="goodsName" label="商品名称" />
         <el-table-column prop="price" label="价格">
           <template #default="{ row }">
-            <span :style="{ color: $mainColor }">{{ $filters.unitPrice(row.price, '￥') }}</span>
+            <span :style="{ color: $mainColor }">{{ $filters.unitPrice(row.price, "￥") }}</span>
           </template>
         </el-table-column>
         <el-table-column prop="num" label="销量" width="100" sortable />
@@ -228,7 +233,7 @@
         <el-table-column prop="storeName" label="店铺名称" />
         <el-table-column prop="price" label="价格">
           <template #default="{ row }">
-            <span :style="{ color: $mainColor }">{{ $filters.unitPrice(row.price, '￥') }}</span>
+            <span :style="{ color: $mainColor }">{{ $filters.unitPrice(row.price, "￥") }}</span>
           </template>
         </el-table-column>
         <el-table-column prop="num" label="销量" width="100" sortable />
@@ -291,7 +296,6 @@ type AwaitTodo = {
   [key: string]: unknown;
 };
 
-
 type HotItem = {
   goodsName?: string;
   storeName?: string;
@@ -299,7 +303,6 @@ type HotItem = {
   num?: number | string;
   [key: string]: unknown;
 };
-
 
 type RangeOption = { title: string; searchType: string };
 
@@ -443,9 +446,8 @@ async function getHomeData() {
   let res = await homeStatistics();
   if (res.success) {
     const price = res.result.todayOrderPrice;
-    const amount = price === null || price === undefined || price === "" || price === "null"
-      ? 0
-      : Number(price);
+    const amount =
+      price === null || price === undefined || price === "" || price === "null" ? 0 : Number(price);
     res.result.todayOrderPrice = Number.isNaN(amount) ? 0 : amount;
     homeData.value = res.result;
   }
@@ -487,15 +489,15 @@ function initOrderChart() {
     shared: true,
   });
 
-  orderChart.value!
-    .line()
+  orderChart
+    .value!.line()
     .position("createTime*price")
     .label("price")
     .color("title")
     .shape("smooth");
 
-  orderChart.value!
-    .point()
+  orderChart
+    .value!.point()
     .position("createTime*price")
     .label("price")
     .color("title")
@@ -539,23 +541,12 @@ function initPvChart() {
     shared: true,
   });
 
-  pvChart.value!
-    .line()
-    .position("date*pv")
-    .color("title")
-    .label("pv")
-    .shape("smooth");
+  pvChart.value!.line().position("date*pv").color("title").label("pv").shape("smooth");
 
-  pvChart.value!
-    .point()
-    .position("date*pv")
-    .color("title")
-    .label("pv")
-    .shape("circle")
-    .style({
-      stroke: "#fff",
-      lineWidth: 1,
-    });
+  pvChart.value!.point().position("date*pv").color("title").label("pv").shape("circle").style({
+    stroke: "#fff",
+    lineWidth: 1,
+  });
   pvChart.value!.area().position("date*pv").color("title").shape("smooth");
 
   pvChart.value!.render();
@@ -631,24 +622,15 @@ function initHistoryMemberChart() {
     shared: true,
   });
 
-  historyMemberChart.value!
-    .line()
-    .position("date*res")
-    .color("title")
-    .label("res")
-    .shape("smooth");
-  historyMemberChart.value!
-    .point()
+  historyMemberChart.value!.line().position("date*res").color("title").label("res").shape("smooth");
+  historyMemberChart
+    .value!.point()
     .position("date*res")
     .color("title")
     .label("res")
     .shape("circle");
 
-  historyMemberChart.value!
-    .area()
-    .position("date*res")
-    .color("title")
-    .shape("smooth");
+  historyMemberChart.value!.area().position("date*res").color("title").shape("smooth");
 
   historyMemberChart.value!.render();
 }

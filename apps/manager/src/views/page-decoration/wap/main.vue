@@ -59,10 +59,7 @@ const PAGE_ALIAS: Record<string, string> = {
 
 function selected(val: string) {
   const key = String(val || "index");
-  name.value =
-    PAGE_ALIAS[key] ??
-    PAGE_ALIAS[key.charAt(0).toLowerCase() + key.slice(1)] ??
-    "index";
+  name.value = PAGE_ALIAS[key] ?? PAGE_ALIAS[key.charAt(0).toLowerCase() + key.slice(1)] ?? "index";
 }
 </script>
 <style scoped lang="scss">

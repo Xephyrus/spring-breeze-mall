@@ -45,8 +45,7 @@ const wrapperStyle = computed<Record<string, string>>(() => {
     padding: `${px(res.paddingTop)} ${px(res.paddingX)} ${px(res.paddingBottom)}`,
     marginBottom: px(res.pageGap),
     borderRadius: `${px(res.radiusTop)} ${px(res.radiusTop)} ${px(res.radiusBottom)} ${px(res.radiusBottom)}`,
-    overflow:
-      Number(res.radiusTop) > 0 || Number(res.radiusBottom) > 0 ? "hidden" : "visible",
+    overflow: Number(res.radiusTop) > 0 || Number(res.radiusBottom) > 0 ? "hidden" : "visible",
     background: "#ffffff",
     boxSizing: "border-box",
   };

@@ -63,7 +63,8 @@
         <el-table-column prop="goodsId" label="商品编号" width="180" show-overflow-tooltip />
         <el-table-column label="商品图片" width="100" align="center">
           <template #default="{ row }">
-            <img alt="商品图片"
+            <img
+              alt="商品图片"
               v-if="row && asRow(row).thumbnail"
               :src="asRow(row).thumbnail"
               style="height: 50px; width: 50px; object-fit: cover"
@@ -72,7 +73,9 @@
         </el-table-column>
         <el-table-column label="商品名称" min-width="200" show-overflow-tooltip>
           <template #default="{ row }">
-            <a v-if="row" class="link-text" @click="linkTo(asRow(row).goodsId, asRow(row).skuId)">{{ asRow(row).goodsName }}</a>
+            <a v-if="row" class="link-text" @click="linkTo(asRow(row).goodsId, asRow(row).skuId)">
+              {{ asRow(row).goodsName }}
+            </a>
           </template>
         </el-table-column>
         <el-table-column label="库存数量" width="100">
@@ -94,7 +97,8 @@
         <el-table-column label="结算价格" min-width="110">
           <template #default="{ row }">
             <span v-if="row" :style="{ color: $mainColor }">
-              {{ $filters.unitPrice(asRow(row).settlementPrice, "￥") }}</span>
+              {{ $filters.unitPrice(asRow(row).settlementPrice, "￥") }}
+            </span>
           </template>
         </el-table-column>
         <el-table-column label="活动开始时间" min-width="160">
@@ -116,7 +120,9 @@
           <template #default="{ row }">
             <template v-if="row">
               <a
-                v-if="asRow(row).promotionStatus === 'CLOSE' || asRow(row).promotionStatus === 'NEW'"
+                v-if="
+                  asRow(row).promotionStatus === 'CLOSE' || asRow(row).promotionStatus === 'NEW'
+                "
                 class="link-text"
                 @click="edit(row)"
               >
@@ -129,7 +135,15 @@
       </el-table>
 
       <div class="page mt_10" style="display: flex; justify-content: flex-end">
-        <TablePager v-model:page="searchForm.pageNumber" v-model:size="searchForm.pageSize" :total="total" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[20, 50, 100]" @current-change="changePage" @size-change="changePageSize" />
+        <TablePager
+          v-model:page="searchForm.pageNumber"
+          v-model:size="searchForm.pageSize"
+          :total="total"
+          layout="total, sizes, prev, pager, next, jumper"
+          :page-sizes="[20, 50, 100]"
+          @current-change="changePage"
+          @size-change="changePageSize"
+        />
       </div>
     </el-card>
   </div>
@@ -173,7 +187,6 @@ type BargainSearchForm = {
   endTime?: number | null;
 };
 
-
 function asRow(row: unknown): BargainGoodsRow {
   return row as BargainGoodsRow;
 }
@@ -210,7 +223,7 @@ watch(
     if (to == "/promotions/manager-coupon") {
       init();
     }
-  }
+  },
 );
 
 function linkTo(goodsId?: string | number, skuId?: string | number) {
@@ -231,7 +244,7 @@ function promotionStatusText(status: PromotionStatus | undefined) {
 }
 
 function promotionStatusTagType(
-  status: PromotionStatus | undefined
+  status: PromotionStatus | undefined,
 ): "info" | "success" | "danger" | "warning" | "primary" {
   const map: Record<string, "info" | "success" | "danger"> = {
     NEW: "info",

@@ -1,6 +1,14 @@
 <template>
   <div class="wrapper">
-    <card _Title="我的订单" :_Size="16" :_Tabs="changeWay" @_Change="change" _More="全部订单" _Src="/home/my-order" v-if="homePage"></card>
+    <card
+      _Title="我的订单"
+      :_Size="16"
+      :_Tabs="changeWay"
+      @_Change="change"
+      _More="全部订单"
+      _Src="/home/my-order"
+      v-if="homePage"
+    ></card>
 
     <UserCenterLayout
       v-if="!homePage"
@@ -22,29 +30,42 @@
 
       <!-- 订单列表 -->
       <el-skeleton v-if="spinShow" :rows="5" animated />
-    <el-empty v-else-if="queryFailed" description="加载失败，请重试"><el-button type="primary" @click="getList">重新加载</el-button></el-empty>
-    <empty v-else-if="orderList.length === 0" />
+      <el-empty v-else-if="queryFailed" description="加载失败，请重试">
+        <el-button type="primary" @click="getList">重新加载</el-button>
+      </el-empty>
+      <empty v-else-if="orderList.length === 0" />
       <div class="order-content" v-else>
         <div class="order-cols">
           <span>订单详情</span>
           <span>金额</span>
           <span>操作</span>
         </div>
-        <div
-          class="order-list"
-          v-for="(order, onderIndex) in orderList"
-          :key="onderIndex"
-        >
+        <div class="order-list" v-for="(order, onderIndex) in orderList" :key="onderIndex">
           <div class="order-header">
             <div class="order-sn" v-if="order.isAfterSale">
-              {{ order.createTime }}<span>售后单号 {{ order.serviceSn }}</span><span class="order-store" @click="shopPage(order.storeId)">{{ order.storeName }}</span>
+              {{ order.createTime }}
+              <span>售后单号 {{ order.serviceSn }}</span>
+              <span class="order-store" @click="shopPage(order.storeId)">
+                {{ order.storeName }}
+              </span>
             </div>
             <div class="order-sn" v-else>
-              {{ order.createTime }}<span>订单号 {{ order.sn }}</span><span class="order-store" @click="shopPage(order.storeId)">{{ order.storeName }}</span>
+              {{ order.createTime }}
+              <span>订单号 {{ order.sn }}</span>
+              <span class="order-store" @click="shopPage(order.storeId)">
+                {{ order.storeName }}
+              </span>
             </div>
             <div class="order-status">
-              <el-tag size="small" :type="statusTagType(order.isAfterSale ? order.serviceStatus : order.orderStatus)">
-                {{ order.isAfterSale ? filterAfterSaleStatus(order.serviceStatus) : filterOrderStatus(order.orderStatus) }}
+              <el-tag
+                size="small"
+                :type="statusTagType(order.isAfterSale ? order.serviceStatus : order.orderStatus)"
+              >
+                {{
+                  order.isAfterSale
+                    ? filterAfterSaleStatus(order.serviceStatus)
+                    : filterOrderStatus(order.orderStatus)
+                }}
               </el-tag>
             </div>
           </div>
@@ -67,13 +88,26 @@
                   />
                 </div>
                 <div class="goods-info">
-                  <div class="goods-name hover-color" @click="goodsDetail(goods.skuId, goods.goodsId)">
-                    <el-tag v-if="isGiftItem(goods)" size="small" type="danger" effect="plain" class="mr_5">赠品</el-tag>
+                  <div
+                    class="goods-name hover-color"
+                    @click="goodsDetail(goods.skuId, goods.goodsId)"
+                  >
+                    <el-tag
+                      v-if="isGiftItem(goods)"
+                      size="small"
+                      type="danger"
+                      effect="plain"
+                      class="mr_5"
+                    >
+                      赠品
+                    </el-tag>
                     {{ goods.name }}
                   </div>
                   <div class="goods-num">共{{ goods.num }}件</div>
                   <div class="goods-extra">
-                    <el-tag v-if="canShowRefundTag(order, goods)" type="warning" size="small">{{ refundPriceList(goods.isRefund) }}</el-tag>
+                    <el-tag v-if="canShowRefundTag(order, goods)" type="warning" size="small">
+                      {{ refundPriceList(goods.isRefund) }}
+                    </el-tag>
                   </div>
                 </div>
               </div>
@@ -84,32 +118,69 @@
             </div>
             <div class="col-ops">
               <template v-if="order.isAfterSale">
-                <el-button link type="primary" @click="goAfterSaleDetail(order.serviceSn)">售后详情</el-button>
+                <el-button link type="primary" @click="goAfterSaleDetail(order.serviceSn)">
+                  售后详情
+                </el-button>
               </template>
               <template v-else>
-                <el-button v-if="order.allowOperationVO && order.allowOperationVO.pay" type="primary" size="small" @click="goPay(order.sn)">去支付</el-button>
-                <el-button v-if="order.allowOperationVO && order.allowOperationVO.rog" type="primary" size="small" @click="received(order.sn)">确认收货</el-button>
+                <el-button
+                  v-if="order.allowOperationVO && order.allowOperationVO.pay"
+                  type="primary"
+                  size="small"
+                  @click="goPay(order.sn)"
+                >
+                  去支付
+                </el-button>
+                <el-button
+                  v-if="order.allowOperationVO && order.allowOperationVO.rog"
+                  type="primary"
+                  size="small"
+                  @click="received(order.sn)"
+                >
+                  确认收货
+                </el-button>
                 <el-button link type="primary" @click="orderDetail(order.sn)">订单详情</el-button>
-                <el-button v-if="order.allowOperationVO && order.allowOperationVO.cancel" link type="info" @click="handleCancelOrder(order.sn)">取消订单</el-button>
-                <el-button v-if="order.orderStatus === 'COMPLETED'" link type="info" @click="delOrder(order.sn)">删除订单</el-button>
+                <el-button
+                  v-if="order.allowOperationVO && order.allowOperationVO.cancel"
+                  link
+                  type="info"
+                  @click="handleCancelOrder(order.sn)"
+                >
+                  取消订单
+                </el-button>
+                <el-button
+                  v-if="order.orderStatus === 'COMPLETED'"
+                  link
+                  type="info"
+                  @click="delOrder(order.sn)"
+                >
+                  删除订单
+                </el-button>
               </template>
             </div>
           </div>
         </div>
-
       </div>
 
       <!-- 分页 -->
       <div class="page-size">
-        <el-pagination v-model:current-page="params.pageNumber" v-model:page-size="params.pageSize"
-          :total="total" :page-sizes="[20, 50, 100]" @current-change="changePageNum"
-          @size-change="changePageSize" layout="total, sizes, prev, pager, next, jumper"></el-pagination>
+        <el-pagination
+          v-model:current-page="params.pageNumber"
+          v-model:page-size="params.pageSize"
+          :total="total"
+          :page-sizes="[20, 50, 100]"
+          @current-change="changePageNum"
+          @size-change="changePageSize"
+          layout="total, sizes, prev, pager, next, jumper"
+        ></el-pagination>
       </div>
     </UserCenterLayout>
 
     <!-- 个人中心首页订单列表 -->
     <el-skeleton v-if="homePage && spinShow" :rows="5" animated />
-    <el-empty v-else-if="homePage && queryFailed" description="加载失败，请重试"><el-button type="primary" @click="getList">重新加载</el-button></el-empty>
+    <el-empty v-else-if="homePage && queryFailed" description="加载失败，请重试">
+      <el-button type="primary" @click="getList">重新加载</el-button>
+    </el-empty>
     <empty v-else-if="homePage && orderList.length === 0" />
     <div class="order-content" v-else-if="homePage">
       <div class="order-cols">
@@ -117,21 +188,28 @@
         <span>金额</span>
         <span>操作</span>
       </div>
-      <div
-        class="order-list"
-        v-for="(order, onderIndex) in orderList"
-        :key="onderIndex"
-      >
+      <div class="order-list" v-for="(order, onderIndex) in orderList" :key="onderIndex">
         <div class="order-header">
           <div class="order-sn" v-if="order.isAfterSale">
-            {{ order.createTime }}<span>售后单号 {{ order.serviceSn }}</span><span class="order-store" @click="shopPage(order.storeId)">{{ order.storeName }}</span>
+            {{ order.createTime }}
+            <span>售后单号 {{ order.serviceSn }}</span>
+            <span class="order-store" @click="shopPage(order.storeId)">{{ order.storeName }}</span>
           </div>
           <div class="order-sn" v-else>
-            {{ order.createTime }}<span>订单号 {{ order.sn }}</span><span class="order-store" @click="shopPage(order.storeId)">{{ order.storeName }}</span>
+            {{ order.createTime }}
+            <span>订单号 {{ order.sn }}</span>
+            <span class="order-store" @click="shopPage(order.storeId)">{{ order.storeName }}</span>
           </div>
           <div class="order-status">
-            <el-tag size="small" :type="statusTagType(order.isAfterSale ? order.serviceStatus : order.orderStatus)">
-              {{ order.isAfterSale ? filterAfterSaleStatus(order.serviceStatus) : filterOrderStatus(order.orderStatus) }}
+            <el-tag
+              size="small"
+              :type="statusTagType(order.isAfterSale ? order.serviceStatus : order.orderStatus)"
+            >
+              {{
+                order.isAfterSale
+                  ? filterAfterSaleStatus(order.serviceStatus)
+                  : filterOrderStatus(order.orderStatus)
+              }}
             </el-tag>
           </div>
         </div>
@@ -154,13 +232,26 @@
                 />
               </div>
               <div class="goods-info">
-                <div class="goods-name hover-color" @click="goodsDetail(goods.skuId, goods.goodsId)">
-                  <el-tag v-if="isGiftItem(goods)" size="small" type="danger" effect="plain" class="mr_5">赠品</el-tag>
+                <div
+                  class="goods-name hover-color"
+                  @click="goodsDetail(goods.skuId, goods.goodsId)"
+                >
+                  <el-tag
+                    v-if="isGiftItem(goods)"
+                    size="small"
+                    type="danger"
+                    effect="plain"
+                    class="mr_5"
+                  >
+                    赠品
+                  </el-tag>
                   {{ goods.name }}
                 </div>
                 <div class="goods-num">共{{ goods.num }}件</div>
                 <div class="goods-extra">
-                  <el-tag v-if="canShowRefundTag(order, goods)" type="warning" size="small">{{ refundPriceList(goods.isRefund) }}</el-tag>
+                  <el-tag v-if="canShowRefundTag(order, goods)" type="warning" size="small">
+                    {{ refundPriceList(goods.isRefund) }}
+                  </el-tag>
                 </div>
               </div>
             </div>
@@ -171,22 +262,57 @@
           </div>
           <div class="col-ops">
             <template v-if="order.isAfterSale">
-              <el-button link type="primary" @click="goAfterSaleDetail(order.serviceSn)">售后详情</el-button>
+              <el-button link type="primary" @click="goAfterSaleDetail(order.serviceSn)">
+                售后详情
+              </el-button>
             </template>
             <template v-else>
-              <el-button v-if="order.allowOperationVO && order.allowOperationVO.pay" type="primary" size="small" @click="goPay(order.sn)">去支付</el-button>
-              <el-button v-if="order.allowOperationVO && order.allowOperationVO.rog" type="primary" size="small" @click="received(order.sn)">确认收货</el-button>
+              <el-button
+                v-if="order.allowOperationVO && order.allowOperationVO.pay"
+                type="primary"
+                size="small"
+                @click="goPay(order.sn)"
+              >
+                去支付
+              </el-button>
+              <el-button
+                v-if="order.allowOperationVO && order.allowOperationVO.rog"
+                type="primary"
+                size="small"
+                @click="received(order.sn)"
+              >
+                确认收货
+              </el-button>
               <el-button link type="primary" @click="orderDetail(order.sn)">订单详情</el-button>
-              <el-button v-if="order.allowOperationVO && order.allowOperationVO.cancel" link type="info" @click="handleCancelOrder(order.sn)">取消订单</el-button>
-              <el-button v-if="order.orderStatus === 'COMPLETED'" link type="info" @click="delOrder(order.sn)">删除订单</el-button>
+              <el-button
+                v-if="order.allowOperationVO && order.allowOperationVO.cancel"
+                link
+                type="info"
+                @click="handleCancelOrder(order.sn)"
+              >
+                取消订单
+              </el-button>
+              <el-button
+                v-if="order.orderStatus === 'COMPLETED'"
+                link
+                type="info"
+                @click="delOrder(order.sn)"
+              >
+                删除订单
+              </el-button>
             </template>
           </div>
         </div>
       </div>
-
     </div>
     <el-dialog v-model="cancelAvail" title="请选择取消订单原因">
-      <el-alert v-if="cancelIsPickup" title="此订单使用提货卡兑换，取消不退还提货权益，无法再次兑换。" type="warning" :closable="false" style="margin-bottom:16px" />
+      <el-alert
+        v-if="cancelIsPickup"
+        title="此订单使用提货卡兑换，取消不退还提货权益，无法再次兑换。"
+        type="warning"
+        :closable="false"
+        style="margin-bottom: 16px"
+      />
       <el-radio-group v-model="cancelParams.reason">
         <el-radio :label="item.reason" v-for="item in cancelReason" :key="item.id">
           {{ item.reason }}
@@ -211,9 +337,9 @@ import { catchHandledRequestError } from "@/utils/request-error";
 import { onMounted, reactive, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { Message, Modal } from "@/utils/message";
-import { getOrderList, sureReceived, cancelOrder, delOrder as deleteOrder } from '@/api/order';
-import { afterSaleReason } from '@/api/member';
-import { orderStatusList, afterSaleStatusList } from '../enumeration.js'
+import { getOrderList, sureReceived, cancelOrder, delOrder as deleteOrder } from "@/api/order";
+import { afterSaleReason } from "@/api/member";
+import { orderStatusList, afterSaleStatusList } from "../enumeration.js";
 
 /** 订单商品行：列表接口还会返回商品名与退款标记 */
 interface MyOrderItem extends OrderItem {
@@ -250,13 +376,14 @@ interface CancelReasonRow {
 /** el-tag 支持的语义色（与 element-plus TagProps.type 对齐） */
 type TagType = "primary" | "success" | "warning" | "info" | "danger";
 
-defineOptions({ name: 'my-order' });
+defineOptions({ name: "my-order" });
 
 const props = defineProps({
-  homePage: { // 判断是否个人中心首页展示内容
+  homePage: {
+    // 判断是否个人中心首页展示内容
     type: Boolean,
-    default: false
-  }
+    default: false,
+  },
 });
 
 const route = useRoute();
@@ -264,20 +391,22 @@ const route = useRoute();
 const router = useRouter();
 
 const orderList = ref<MyOrderRow[]>([]); // 订单列表（含售后混排字段）
-const params = reactive<OrderListQuery>({ // 请求参数
+const params = reactive<OrderListQuery>({
+  // 请求参数
   pageNumber: 1,
   pageSize: 20,
   // orderStatus: 'ALL',
-  keywords: '',
-  tag: 'ALL'
+  keywords: "",
+  tag: "ALL",
 });
 
-const cancelParams = reactive<{ orderSn: string; reason?: string | number | boolean }>({ // 取消售后参数
-  orderSn: '',
-  reason: ''
+const cancelParams = reactive<{ orderSn: string; reason?: string | number | boolean }>({
+  // 取消售后参数
+  orderSn: "",
+  reason: "",
 });
 
-const changeWay = ref<string[]>(['全部', '待付款', '待发货', '待收货/使用']);
+const changeWay = ref<string[]>(["全部", "待付款", "待发货", "待收货/使用"]);
 
 const activeOrderTab = ref(0);
 
@@ -293,44 +422,47 @@ const cancelReason = ref<CancelReasonRow[]>([]); // 取消订单原因
 // 退款状态枚举
 function isGiftItem(goods?: MyOrderItem) {
   if (!goods) return false;
-  return goods.promotionType === 'GIFT' || (Number(goods.flowPrice) === 0 && goods.promotionType === 'GIFT');
+  return (
+    goods.promotionType === "GIFT" ||
+    (Number(goods.flowPrice) === 0 && goods.promotionType === "GIFT")
+  );
 }
 
 function refundPriceList(status?: string) {
   switch (status) {
-    case 'ALL_REFUND':
+    case "ALL_REFUND":
       return "全部退款";
-    case 'PART_REFUND':
+    case "PART_REFUND":
       return "部分退款";
-    case 'NO_REFUND':
+    case "NO_REFUND":
       return "";
-    case 'REFUNDING':
+    case "REFUNDING":
       return "退款中";
     default:
       return "";
   }
 }
 
-function canShowRefundTag (order?: MyOrderRow, goods?: MyOrderItem) {
+function canShowRefundTag(order?: MyOrderRow, goods?: MyOrderItem) {
   // 未支付订单未发生资金交易，不展示退款标签
-  if (!order || order.payStatus !== 'PAID') return false;
+  if (!order || order.payStatus !== "PAID") return false;
   return !!refundPriceList(goods?.isRefund);
 }
 
-function goodsDetail (skuId?: Id, goodsId?: Id) {
+function goodsDetail(skuId?: Id, goodsId?: Id) {
   // 跳转商品详情
   let routeUrl = router.resolve({
-    path: '/goods-detail',
-    query: { skuId, goodsId }
+    path: "/goods-detail",
+    query: { skuId, goodsId },
   });
-  window.open(routeUrl.href, '_blank');
+  window.open(routeUrl.href, "_blank");
 }
 
-function orderTags () {
-  return ['ALL', 'WAIT_PAY', 'WAIT_SHIP', 'WAIT_USE'];
+function orderTags() {
+  return ["ALL", "WAIT_PAY", "WAIT_SHIP", "WAIT_USE"];
 }
 
-function applyRouteTag () {
+function applyRouteTag() {
   const tags = orderTags();
   const tag = String(route.query.tag ?? "");
   const index = tags.indexOf(tag);
@@ -339,184 +471,213 @@ function applyRouteTag () {
   params.pageNumber = 1;
 }
 // 切换订单状态
-function change (index: number) {
+function change(index: number) {
   activeOrderTab.value = index;
   params.pageNumber = 1;
   delete params.commentStatus;
   const tags = orderTags();
-  params.tag = tags[index] || 'ALL';
+  params.tag = tags[index] || "ALL";
   const query = { ...route.query };
   if (index === 0) delete query.tag;
   else query.tag = params.tag;
-  const current = String(route.query.tag ?? "") || 'ALL';
+  const current = String(route.query.tag ?? "") || "ALL";
   if (current !== params.tag) {
-    router.replace({ name: 'my-order', query });
+    router.replace({ name: "my-order", query });
   }
-  getList()
+  getList();
 }
 // 跳转店铺首页
-function shopPage (id?: Id) {
+function shopPage(id?: Id) {
   router.push({
-    path: '/merchant',
-    query: { id: id }
+    path: "/merchant",
+    query: { id: id },
   });
 }
 
-function orderDetail (sn?: string) {
-  router.push({ name: 'order-detail', query: {sn} });
+function orderDetail(sn?: string) {
+  router.push({ name: "order-detail", query: { sn } });
 }
 
-function goAfterSaleDetail (sn?: string) {
-  router.push({ name: 'after-sale-detail', query: { sn } });
+function goAfterSaleDetail(sn?: string) {
+  router.push({ name: "after-sale-detail", query: { sn } });
 }
 
-function received (sn?: string) { // 确认收货
+function received(sn?: string) {
+  // 确认收货
   // sureReceived 的入参类型是通用 Query，这里实际拼进 URL 的是订单号
-  sureReceived(String(sn ?? "")).then(res => {
+  sureReceived(String(sn ?? "")).then((res) => {
     if (res.success) {
-      Message.success('确认收货成功')
-      getList()
+      Message.success("确认收货成功");
+      getList();
     }
-  })
+  });
 }
 
-function goPay (sn?: string) { // 去支付
-  router.push({path: '/payment', query: {orderType: 'ORDER', sn}});
+function goPay(sn?: string) {
+  // 去支付
+  router.push({ path: "/payment", query: { orderType: "ORDER", sn } });
 }
 
-function delOrder (sn?: string) { // 删除订单
+function delOrder(sn?: string) {
+  // 删除订单
   Modal.confirm({
-    title: '删除订单',
-    content: '<p>确认删除当前订单吗？</p>',
+    title: "删除订单",
+    content: "<p>确认删除当前订单吗？</p>",
     onOk: () => {
       // delOrder 的入参类型是通用 Query，这里实际拼进 URL 的是订单号
-      deleteOrder(String(sn ?? "")).then(res => {
+      deleteOrder(String(sn ?? "")).then((res) => {
         if (res.success) {
-          Message.success('删除成功');
-          getList()
+          Message.success("删除成功");
+          getList();
         }
-      })
+      });
     },
-    onCancel: () => {}
+    onCancel: () => {},
   });
 }
 
-function getList () {
+function getList() {
   const version = ++listRequestVersion;
   queryFailed.value = false;
   spinShow.value = true;
-  let _params = JSON.parse(JSON.stringify(params))
-  if (_params.orderStatus === 'ALL') {
-    delete _params.orderStatus
+  let _params = JSON.parse(JSON.stringify(params));
+  if (_params.orderStatus === "ALL") {
+    delete _params.orderStatus;
   }
-  getOrderList(_params).then(res => {
-    if (version !== listRequestVersion) return;
-    if (res.success) {
-      const page = asPage<MyOrderRow>(res.result);
-      orderList.value = page.records || [];
-      total.value = page.total || 0;
-    }
-  }).catch((error) => {
-    if (version !== listRequestVersion) {
+  getOrderList(_params)
+    .then((res) => {
+      if (version !== listRequestVersion) return;
+      if (res.success) {
+        const page = asPage<MyOrderRow>(res.result);
+        orderList.value = page.records || [];
+        total.value = page.total || 0;
+      }
+    })
+    .catch((error) => {
+      if (version !== listRequestVersion) {
+        catchHandledRequestError(error);
+        return;
+      }
+      queryFailed.value = true;
+      orderList.value = [];
+      total.value = 0;
       catchHandledRequestError(error);
-      return;
+    })
+    .finally(() => {
+      if (version === listRequestVersion) spinShow.value = false;
+    });
+}
+
+function changePageNum(val: number) {
+  // 修改页码
+  params.pageNumber = val;
+  getList();
+}
+
+function changePageSize(val: number) {
+  // 修改页数
+  params.pageNumber = 1;
+  params.pageSize = val;
+  getList();
+}
+
+function handleCancelOrder(sn?: string) {
+  // 取消订单
+  cancelIsPickup.value = !!orderList.value.find((order) => order.sn === sn)?.pickupCardId;
+  cancelParams.orderSn = sn ?? "";
+  afterSaleReason("CANCEL").then((res) => {
+    if (res.success) {
+      cancelReason.value = asArray<CancelReasonRow>(res.result);
+      cancelAvail.value = true;
+      cancelParams.reason = cancelReason.value[0]?.reason ?? "";
     }
-    queryFailed.value = true;
-    orderList.value = [];
-    total.value = 0;
-    catchHandledRequestError(error);
-  }).finally(() => {
-    if (version === listRequestVersion) spinShow.value = false;
   });
 }
 
-function changePageNum (val: number) { // 修改页码
-  params.pageNumber = val;
-  getList()
-}
-
-function changePageSize (val: number) { // 修改页数
-  params.pageNumber = 1;
-  params.pageSize = val;
-  getList()
-}
-
-function handleCancelOrder (sn?: string) {
-  // 取消订单
-  cancelIsPickup.value = !!orderList.value.find(order => order.sn === sn)?.pickupCardId;
-  cancelParams.orderSn = sn ?? "";
-  afterSaleReason('CANCEL').then(res => {
+function sureCancel() {
+  // 确定取消
+  cancelOrder(cancelParams).then((res) => {
     if (res.success) {
-      cancelReason.value = asArray<CancelReasonRow>(res.result);
-      cancelAvail.value = true
-      cancelParams.reason = cancelReason.value[0]?.reason ?? ''
+      Message.success("取消订单成功");
+      getList();
+      cancelAvail.value = false;
     }
-  })
+  });
 }
 
-function sureCancel () { // 确定取消
-  cancelOrder(cancelParams).then(res => {
-    if (res.success) {
-      Message.success('取消订单成功')
-      getList()
-      cancelAvail.value = false
-    }
-  })
+function filterOrderStatus(status?: string) {
+  // 获取订单状态中文
+  const ob = orderStatusList.filter((e) => {
+    return e.status === status;
+  });
+  return ob && ob[0] ? ob[0].name : status;
 }
 
-function filterOrderStatus (status?: string) { // 获取订单状态中文
-  const ob = orderStatusList.filter(e => { return e.status === status });
-  return ob && ob[0] ? ob[0].name : status
+function filterAfterSaleStatus(status?: string) {
+  const ob = afterSaleStatusList.filter((e) => e.status === status);
+  return ob && ob[0] ? ob[0].name : status;
 }
 
-function filterAfterSaleStatus (status?: string) {
-  const ob = afterSaleStatusList.filter(e => e.status === status);
-  return ob && ob[0] ? ob[0].name : status
-}
-
-function statusTagType (status?: string) { // 订单/售后状态对应标签类型
+function statusTagType(status?: string) {
+  // 订单/售后状态对应标签类型
   const map: Record<string, TagType> = {
-    UNPAID: 'warning', WAIT_PAY: 'warning', PAID: 'warning',
-    UNDELIVERED: 'warning', PARTS_DELIVERED: 'warning', DELIVERED: 'warning',
-    WAIT_SHIP: 'warning', WAIT_USE: 'warning', TAKE: 'warning', STAY_PICKED_UP: 'warning',
-    APPLY: 'warning', APPLYING: 'warning',
-    COMPLETED: 'success', COMPLETE: 'success',
-    CANCELLED: 'info', CANCEL: 'info'
-  }
-  return (status ? map[status] : undefined) ?? 'info'
+    UNPAID: "warning",
+    WAIT_PAY: "warning",
+    PAID: "warning",
+    UNDELIVERED: "warning",
+    PARTS_DELIVERED: "warning",
+    DELIVERED: "warning",
+    WAIT_SHIP: "warning",
+    WAIT_USE: "warning",
+    TAKE: "warning",
+    STAY_PICKED_UP: "warning",
+    APPLY: "warning",
+    APPLYING: "warning",
+    COMPLETED: "success",
+    COMPLETE: "success",
+    CANCELLED: "info",
+    CANCEL: "info",
+  };
+  return (status ? map[status] : undefined) ?? "info";
 }
 
-function paymentLabel (order: MyOrderRow) {
+function paymentLabel(order: MyOrderRow) {
   const map: Record<string, string> = {
-    WECHAT: '微信支付',
-    ALIPAY: '支付宝',
-    WALLET: '余额支付',
-    BANK_TRANSFER: '线下转账'
-  }
+    WECHAT: "微信支付",
+    ALIPAY: "支付宝",
+    WALLET: "余额支付",
+    BANK_TRANSFER: "线下转账",
+  };
   const method = asString(order.paymentMethod);
   if (method && map[method]) {
-    return map[method]
+    return map[method];
   }
-  if (order.orderStatus === 'CANCELLED') {
-    return ''
+  if (order.orderStatus === "CANCELLED") {
+    return "";
   }
   if (isUnpaid(order)) {
-    return '待支付'
+    return "待支付";
   }
-  return ''
+  return "";
 }
 
-function isUnpaid (order: MyOrderRow) {
-  return (order.payStatus === 'UNPAID' || order.orderStatus === 'UNPAID') && order.orderStatus !== 'CANCELLED'
+function isUnpaid(order: MyOrderRow) {
+  return (
+    (order.payStatus === "UNPAID" || order.orderStatus === "UNPAID") &&
+    order.orderStatus !== "CANCELLED"
+  );
 }
 
-watch(() => String(route.query.tag ?? ""), () => {
-  if (props.homePage || route.name !== 'my-order') return;
-  const next = String(route.query.tag ?? "") || 'ALL';
-  if (params.tag === next) return;
-  applyRouteTag();
-  getList();
-});
+watch(
+  () => String(route.query.tag ?? ""),
+  () => {
+    if (props.homePage || route.name !== "my-order") return;
+    const next = String(route.query.tag ?? "") || "ALL";
+    if (params.tag === next) return;
+    applyRouteTag();
+    getList();
+  },
+);
 
 onMounted(() => {
   if (props.homePage) params.pageSize = 5;

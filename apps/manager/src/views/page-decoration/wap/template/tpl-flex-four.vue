@@ -1,10 +1,9 @@
-
 <template>
   <div class="layout" :style="[wrapperStyle, gapStyle]">
-      <img class="image-mode" :style="imgStyle" :src="res.list[0].img" alt="">
-      <img class="image-mode" :style="imgStyle" :src="res.list[1].img" alt="">
-      <img class="image-mode" :style="imgStyle" :src="res.list[2].img" alt="">
-      <img class="image-mode" :style="imgStyle" :src="res.list[3].img" alt="">
+    <img class="image-mode" :style="imgStyle" :src="res.list[0].img" alt="" />
+    <img class="image-mode" :style="imgStyle" :src="res.list[1].img" alt="" />
+    <img class="image-mode" :style="imgStyle" :src="res.list[2].img" alt="" />
+    <img class="image-mode" :style="imgStyle" :src="res.list[3].img" alt="" />
   </div>
 </template>
 
@@ -34,7 +33,7 @@ const gapStyle = computed(() => cubeGapStyle(props.res));
   background-size: cover;
 }
 
-img{
+img {
   flex: 1;
   min-width: 0;
 }

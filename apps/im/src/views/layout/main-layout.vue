@@ -79,21 +79,19 @@ watch(unreadNum, (n, o) => {
 // 原 created 钩子
 setApplyNum();
 
-function play () {
+function play() {
   const audio = document.querySelector("#audio") as HTMLAudioElement | null;
-  audio
-    ?.play()
-    .catch(() => {
-      console.error("消息提示音播放异常");
-    });
+  audio?.play().catch(() => {
+    console.error("消息提示音播放异常");
+  });
 }
 
-function setApplyNum () {
+function setApplyNum() {
   // TODO 暂且return
   return;
 }
 </script>
-<style lang="scss" >
+<style lang="scss">
 .main-layout {
   position: fixed;
   width: 88%;

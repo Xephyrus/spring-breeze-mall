@@ -18,19 +18,18 @@
       <div class="section-title flex-between">
         <span>活动卡片列表 ({{ local.cards?.length || 0 }})</span>
         <el-button link type="primary" size="small" @click="handleAddCard">
-          <el-icon><Plus /></el-icon> 添加卡片
+          <el-icon><Plus /></el-icon>
+          添加卡片
         </el-button>
       </div>
 
       <div class="cards-list" v-if="Array.isArray(local.cards) && local.cards.length">
-        <div
-          v-for="(card, idx) in local.cards"
-          :key="idx"
-          class="promo-card-item"
-        >
+        <div v-for="(card, idx) in local.cards" :key="idx" class="promo-card-item">
           <!-- 顶部序号与工具按钮 -->
           <div class="card-header">
-            <span class="card-idx-badge">卡片 {{ idx + 1 }}{{ card.title ? ` · ${card.title}` : '' }}</span>
+            <span class="card-idx-badge">
+              卡片 {{ idx + 1 }}{{ card.title ? ` · ${card.title}` : "" }}
+            </span>
             <div class="card-actions">
               <el-button
                 link
@@ -73,7 +72,12 @@
             <!-- 副标题行 -->
             <div class="input-row">
               <span class="field-label">副标题</span>
-              <el-input v-model="card.subtitle" size="small" placeholder="如：抢券立减50元 · 爆款直降" clearable />
+              <el-input
+                v-model="card.subtitle"
+                size="small"
+                placeholder="如：抢券立减50元 · 爆款直降"
+                clearable
+              />
             </div>
 
             <!-- 卡片底图 (图片选择器) -->
@@ -162,8 +166,8 @@
 <script setup lang="ts">
 import type { OpenLinkPicker, OpenImagePicker } from "./picker-types";
 import { inject, reactive, watch, onMounted } from "vue";
-import { Plus, Delete, Link, Picture, Close, Top, Bottom } from '@element-plus/icons-vue';
-import { ElMessageBox } from 'element-plus';
+import { Plus, Delete, Link, Picture, Close, Top, Bottom } from "@element-plus/icons-vue";
+import { ElMessageBox } from "element-plus";
 
 /** 促销卡片 */
 type PromoCard = {
@@ -201,7 +205,7 @@ watch(
   () => {
     emit("update:options", { ...local });
   },
-  { deep: true }
+  { deep: true },
 );
 
 // 首次挂载同步一次，确保默认值也写进组件配置（老数据缺字段时补齐）
@@ -210,9 +214,9 @@ onMounted(() => {
 });
 
 // 注入来自 pc/index.vue 的全局选择器
-const openImagePicker = inject<OpenImagePicker | null>('openImagePicker', null);
+const openImagePicker = inject<OpenImagePicker | null>("openImagePicker", null);
 
-const openLinkPicker = inject<OpenLinkPicker | null>('openLinkPicker', null);
+const openLinkPicker = inject<OpenLinkPicker | null>("openLinkPicker", null);
 
 // 1. 选择卡片背景图片
 function handleSelectImage(card: PromoCard) {
@@ -221,12 +225,12 @@ function handleSelectImage(card: PromoCard) {
       if (url) card.bgImg = url;
     });
   } else {
-    ElMessageBox.prompt('请输入卡片背景图 URL 地址：', '选择卡片底图', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      inputValue: card.bgImg || '',
+    ElMessageBox.prompt("请输入卡片背景图 URL 地址：", "选择卡片底图", {
+      confirmButtonText: "确定",
+      cancelButtonText: "取消",
+      inputValue: card.bgImg || "",
       inputPattern: /^\S+$/,
-      inputErrorMessage: '图片地址不能为空'
+      inputErrorMessage: "图片地址不能为空",
     })
       .then((res) => {
         const value = String((res as { value?: string })?.value ?? "");
@@ -246,12 +250,12 @@ function handleSelectLink(card: PromoCard) {
       }
     });
   } else {
-    ElMessageBox.prompt('请输入跳转链接（如 /goodsList?seckill=1 或完整网址）：', '设置跳转链接', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      inputValue: card.url || '',
+    ElMessageBox.prompt("请输入跳转链接（如 /goodsList?seckill=1 或完整网址）：", "设置跳转链接", {
+      confirmButtonText: "确定",
+      cancelButtonText: "取消",
+      inputValue: card.url || "",
       inputPattern: /^\S+$/,
-      inputErrorMessage: '链接不能为空'
+      inputErrorMessage: "链接不能为空",
     })
       .then((res) => {
         const value = String((res as { value?: string })?.value ?? "");
@@ -275,10 +279,10 @@ function moveCard(index: number, direction: number) {
 function handleAddCard() {
   if (!Array.isArray(local.cards)) local.cards = [];
   local.cards.push({
-    title: '大促专场',
-    subtitle: '限量特惠抢购',
-    bgImg: '',
-    url: '/goodsList'
+    title: "大促专场",
+    subtitle: "限量特惠抢购",
+    bgImg: "",
+    url: "/goodsList",
   });
 }
 </script>
@@ -325,7 +329,9 @@ function handleAddCard() {
       border: 1px solid #e2e8f0;
       border-radius: 8px;
       padding: 12px;
-      transition: border-color 0.2s, box-shadow 0.2s;
+      transition:
+        border-color 0.2s,
+        box-shadow 0.2s;
 
       &:hover {
         border-color: #cbd5e1;
@@ -392,7 +398,7 @@ function handleAddCard() {
             transition: border-color 0.2s;
 
             &:hover {
-              border-color: #409EFF;
+              border-color: #409eff;
             }
 
             .preview-img {
@@ -464,10 +470,10 @@ function handleAddCard() {
             &.link-btn {
               background: #ecf5ff;
               border-color: #b3d8ff;
-              color: #409EFF;
+              color: #409eff;
 
               &:hover {
-                background: #409EFF;
+                background: #409eff;
                 color: #ffffff;
               }
             }

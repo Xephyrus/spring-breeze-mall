@@ -2,22 +2,44 @@
   <div class="search">
     <el-card>
       <div @keyup.enter="handleSearch">
-        <el-form ref="searchFormRef" :model="searchForm" inline label-width="70px" class="search-form">
+        <el-form
+          ref="searchFormRef"
+          :model="searchForm"
+          inline
+          label-width="70px"
+          class="search-form"
+        >
           <el-form-item label="商品名称" prop="goodsName">
-            <el-input v-model="searchForm.goodsName" placeholder="请输入商品名称" clearable style="width: 200px" />
+            <el-input
+              v-model="searchForm.goodsName"
+              placeholder="请输入商品名称"
+              clearable
+              style="width: 200px"
+            />
           </el-form-item>
           <el-form-item label="商品编号" prop="goodsId">
-            <el-input v-model="searchForm.goodsId" placeholder="请输入商品编号" clearable style="width: 200px" />
+            <el-input
+              v-model="searchForm.goodsId"
+              placeholder="请输入商品编号"
+              clearable
+              style="width: 200px"
+            />
           </el-form-item>
           <el-form-item label="状态" prop="marketEnable">
-            <el-select v-model="searchForm.marketEnable" placeholder="请选择" clearable style="width: 200px">
+            <el-select
+              v-model="searchForm.marketEnable"
+              placeholder="请选择"
+              clearable
+              style="width: 200px"
+            >
               <el-option label="下架" value="DOWN" />
               <el-option label="上架" value="UPPER" />
             </el-select>
           </el-form-item>
           <el-form-item label="商品分类">
             <el-cascader
-              :model-value="category" @update:model-value="(v) => (category = Array.isArray(v) ? v : [])"
+              :model-value="category"
+              @update:model-value="(v) => (category = Array.isArray(v) ? v : [])"
               :options="categoryList"
               placeholder="请选择商品分类"
               clearable
@@ -25,7 +47,12 @@
             />
           </el-form-item>
           <el-form-item label="SKU编码" prop="sn">
-            <el-input v-model="searchForm.sn" placeholder="请输入SKU编码" clearable style="width: 200px" />
+            <el-input
+              v-model="searchForm.sn"
+              placeholder="请输入SKU编码"
+              clearable
+              style="width: 200px"
+            />
           </el-form-item>
           <el-form-item>
             <el-button type="primary" class="search-btn" @click="handleSearch">搜索</el-button>
@@ -37,8 +64,18 @@
       <el-tabs v-model="activeTab" @tab-click="switchTabs">
         <el-tab-pane label="预警商品" name="warnList">
           <el-table v-loading="loading" border :data="data" class="mt_10" style="width: 100%">
-            <el-table-column prop="goodsId" label="商品编号" min-width="160" show-overflow-tooltip />
-            <el-table-column prop="goodsName" label="商品名称" min-width="220" show-overflow-tooltip />
+            <el-table-column
+              prop="goodsId"
+              label="商品编号"
+              min-width="160"
+              show-overflow-tooltip
+            />
+            <el-table-column
+              prop="goodsName"
+              label="商品名称"
+              min-width="220"
+              show-overflow-tooltip
+            />
             <el-table-column prop="sn" label="SKU编码" min-width="140" show-overflow-tooltip />
             <el-table-column label="SKU信息" min-width="140" show-overflow-tooltip>
               <template #default="{ row }">{{ row.simpleSpecs || "-" }}</template>
@@ -59,8 +96,18 @@
 
         <el-tab-pane label="设置预警" name="warnSetting">
           <el-table v-loading="loading" border :data="data" class="mt_10" style="width: 100%">
-            <el-table-column prop="goodsId" label="商品编号" min-width="160" show-overflow-tooltip />
-            <el-table-column prop="goodsName" label="商品名称" min-width="220" show-overflow-tooltip />
+            <el-table-column
+              prop="goodsId"
+              label="商品编号"
+              min-width="160"
+              show-overflow-tooltip
+            />
+            <el-table-column
+              prop="goodsName"
+              label="商品名称"
+              min-width="220"
+              show-overflow-tooltip
+            />
             <el-table-column prop="sn" label="SKU编码" min-width="140" show-overflow-tooltip />
             <el-table-column label="SKU信息" min-width="140" show-overflow-tooltip>
               <template #default="{ row }">{{ row.simpleSpecs || "-" }}</template>
@@ -93,12 +140,22 @@
           layout="total, sizes, prev, pager, next, jumper"
           size="small"
           @current-change="getDataList"
-          @size-change="() => { searchForm.pageNumber = 1; getDataList(); }"
+          @size-change="
+            () => {
+              searchForm.pageNumber = 1;
+              getDataList();
+            }
+          "
         />
       </div>
     </el-card>
 
-    <el-dialog v-model="updateStockModalVisible" title="更新库存" width="610px" :close-on-click-modal="false">
+    <el-dialog
+      v-model="updateStockModalVisible"
+      title="更新库存"
+      width="610px"
+      :close-on-click-modal="false"
+    >
       <el-table :data="stockList" border class="mt_10" style="width: 100%">
         <el-table-column label="sku规格" min-width="120">
           <template #default="{ row }">{{ row.simpleSpecs }}</template>
@@ -107,11 +164,19 @@
           <template #default="{ row }">
             <el-tag
               :type="
-                row.authFlag === 'PASS' ? 'success' : row.authFlag === 'TOBEAUDITED' ? 'primary' : 'danger'
+                row.authFlag === 'PASS'
+                  ? 'success'
+                  : row.authFlag === 'TOBEAUDITED'
+                    ? 'primary'
+                    : 'danger'
               "
             >
               {{
-                row.authFlag === "TOBEAUDITED" ? "待审核" : row.authFlag === "PASS" ? "通过" : "审核拒绝"
+                row.authFlag === "TOBEAUDITED"
+                  ? "待审核"
+                  : row.authFlag === "PASS"
+                    ? "通过"
+                    : "审核拒绝"
               }}
             </el-tag>
           </template>
@@ -229,7 +294,7 @@ const { loading, data, total, searchForm, getDataList, handleSearch, resetSearch
       params.categoryPath = category.value?.length ? category.value.join(",") : null;
       return params;
     },
-  }
+  },
 );
 
 watch(
@@ -237,7 +302,7 @@ watch(
   (name) => {
     applyRouteTab(name);
     handleReset();
-  }
+  },
 );
 
 onMounted(() => {

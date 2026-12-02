@@ -6,7 +6,11 @@
       <div class="shop-nav-container">
         <el-breadcrumb>
           <el-breadcrumb-item to="/">首页</el-breadcrumb-item>
-          <el-breadcrumb-item v-for="(item, index) in categoryBar" :to="goGoodsList(index)" :key="index">
+          <el-breadcrumb-item
+            v-for="(item, index) in categoryBar"
+            :to="goGoodsList(index)"
+            :key="index"
+          >
             {{ item.name }}
           </el-breadcrumb-item>
         </el-breadcrumb>
@@ -18,7 +22,7 @@
     <!-- 商品详细展示 -->
     <ShowGoodsDetail v-if="goodsMsg.data" :detail="goodsMsg"></ShowGoodsDetail>
 
-    <empty _Title='当前商品已下架' v-if="takeDownSale">
+    <empty _Title="当前商品已下架" v-if="takeDownSale">
       <div class="sale-btn">
         <el-button size="small" class="mr_10" @click="target('/')">返回首页</el-button>
         <el-button size="small" @click="target('goodsList')">返回商品列表</el-button>
@@ -31,12 +35,12 @@
 
 <script setup lang="ts">
 defineOptions({ name: "goods-detail" });
-import {ref, onMounted } from "vue";
+import { ref, onMounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { Message } from "@/utils/message";
 import storage from "@/plugins/storage.js";
-import TopBar from '@/components/index-decorate/components/top-bar.vue';
-import SearchHeader from '@/components/index-decorate/components/search-header.vue';
+import TopBar from "@/components/index-decorate/components/top-bar.vue";
+import SearchHeader from "@/components/index-decorate/components/search-header.vue";
 import ShowGoods from "@/components/goods-detail/show-goods.vue";
 import empty from "@/components/empty/main.vue";
 import ShowGoodsDetail from "@/components/goods-detail/show-goods-detail.vue";
@@ -56,18 +60,17 @@ const categoryBar = ref<CategoryNode[]>([]); // 分类
 const takeDownSale = ref(false); // 是否下架
 
 // 跳转首页或商品页面
-function target(url: string){
-  router.push({path: url})
-
+function target(url: string) {
+  router.push({ path: url });
 }
 
 // 点击规格
-function targetClickSku (val: Query) {
+function targetClickSku(val: Query) {
   getGoodsDetail(val);
 }
 
 // 获取商品详情
-function getGoodsDetail (val?: Query) {
+function getGoodsDetail(val?: Query) {
   isLoading.value = true;
   const params: Query = val || route.query;
 
@@ -92,7 +95,6 @@ function getGoodsDetail (val?: Query) {
     .then((res) => {
       isLoading.value = false;
       if (res.success) {
-
         const detail = asVo<GoodsSku>(res.result);
         const cateName = detail.categoryName;
         const cateId = String(detail.data?.categoryPath ?? "").split(",");
@@ -107,23 +109,23 @@ function getGoodsDetail (val?: Query) {
         categoryBar.value = cateArr;
         // 详情模板统一从 data 读取，接口未带介绍时补空串，避免模板取空
         if (detail.data && !detail.data.intro) {
-          detail.data.intro = ''
+          detail.data.intro = "";
         }
         goodsMsg.value = detail;
       } else {
         Message.error(res.message);
-        isLoading.value = false
+        isLoading.value = false;
       }
     })
     .catch((e) => {
-      isLoading.value = false
-      if(e.code === 11001){
-        takeDownSale.value = true
+      isLoading.value = false;
+      if (e.code === 11001) {
+        takeDownSale.value = true;
       }
     });
 }
 
-function goGoodsList (currIndex: number) {
+function goGoodsList(currIndex: number) {
   // 跳转商品列表
   // 面包屑前缀类目 id 拼成列表查询的 categoryId（与原有拼接结果保持一致）
   const arr: string[] = [];
@@ -141,7 +143,9 @@ function goGoodsList (currIndex: number) {
 // 初始化（原 created 钩子逻辑）
 getGoodsDetail();
 
-onMounted(() => { window.scrollTo(0, 0); });
+onMounted(() => {
+  window.scrollTo(0, 0);
+});
 </script>
 <style scoped lang="scss">
 .goods-detail-page {
@@ -173,10 +177,10 @@ onMounted(() => { window.scrollTo(0, 0); });
   }
 
   :deep(.el-breadcrumb__item:last-child .el-breadcrumb__inner) {
-    color: #171A26;
+    color: #171a26;
   }
 }
-.sale-btn{
-  margin:10px 0
+.sale-btn {
+  margin: 10px 0;
 }
 </style>

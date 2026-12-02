@@ -23,7 +23,7 @@
                   plantIndex != Object.keys(data).length - 1
                     ? Object.keys(data)[plantIndex + 1]
                     : 0,
-                  plantIndex
+                  plantIndex,
                 )
               "
             >
@@ -141,7 +141,7 @@ function finished() {
     return;
   }
   const params = chiosend.value.filter(
-    (item): item is RegionNode => item !== "" && item.value !== "" && item.value !== undefined
+    (item): item is RegionNode => item !== "" && item.value !== "" && item.value !== undefined,
   );
   enableMap.value = false;
   emit("callback", {

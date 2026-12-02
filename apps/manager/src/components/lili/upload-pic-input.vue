@@ -105,7 +105,7 @@ const props = withDefaults(
     showInput: true,
     disabled: false,
     readonly: false,
-  }
+  },
 );
 
 const emit = defineEmits(["update:modelValue", "input", "on-change"]);
@@ -183,13 +183,13 @@ watch(
   () => props.modelValue,
   (val) => {
     setCurrentValue(val);
-  }
+  },
 );
 watch(
   () => props.value,
   (val) => {
     setCurrentValue(val);
-  }
+  },
 );
 
 // 原 created 钩子

@@ -44,12 +44,22 @@
             <template v-if="canPassAuth(row) && canRejectAuth(row)">
               <span class="op-split">|</span>
             </template>
-            <a v-if="canRejectAuth(row)" class="link-text" @click="handleAuth(row, 'REFUSE')">拒绝</a>
+            <a v-if="canRejectAuth(row)" class="link-text" @click="handleAuth(row, 'REFUSE')">
+              拒绝
+            </a>
           </template>
         </el-table-column>
       </el-table>
       <div class="mt_10 pager-wrap">
-        <TablePager v-model:page="messagePagination.pageNumber" v-model:size="messagePagination.pageSize" :total="messagePagination.total" layout="total, sizes, prev, pager, next" :page-sizes="[10, 20, 50]" @current-change="loadMessages" @size-change="onMessagePageSizeChange" />
+        <TablePager
+          v-model:page="messagePagination.pageNumber"
+          v-model:size="messagePagination.pageSize"
+          :total="messagePagination.total"
+          layout="total, sizes, prev, pager, next"
+          :page-sizes="[10, 20, 50]"
+          @current-change="loadMessages"
+          @size-change="onMessagePageSizeChange"
+        />
       </div>
     </template>
 
@@ -73,7 +83,7 @@
             </template>
           </el-table-column>
           <el-table-column label="时间" width="170">
-            <template #default="{ row }">{{row.createTime }}</template>
+            <template #default="{ row }">{{ row.createTime }}</template>
           </el-table-column>
           <el-table-column label="操作" width="160" fixed="right" align="center">
             <template #default="{ row }">
@@ -83,12 +93,22 @@
               <template v-if="canPassAuth(row) && canRejectAuth(row)">
                 <span class="op-split">|</span>
               </template>
-              <a v-if="canRejectAuth(row)" class="link-text" @click="handleAuth(row, 'REFUSE')">拒绝</a>
+              <a v-if="canRejectAuth(row)" class="link-text" @click="handleAuth(row, 'REFUSE')">
+                拒绝
+              </a>
             </template>
           </el-table-column>
         </el-table>
         <div class="mt_10 pager-wrap">
-          <TablePager v-model:page="messagePagination.pageNumber" v-model:size="messagePagination.pageSize" :total="messagePagination.total" layout="total, sizes, prev, pager, next" :page-sizes="[10, 20, 50]" @current-change="loadMessages" @size-change="onMessagePageSizeChange" />
+          <TablePager
+            v-model:page="messagePagination.pageNumber"
+            v-model:size="messagePagination.pageSize"
+            :total="messagePagination.total"
+            layout="total, sizes, prev, pager, next"
+            :page-sizes="[10, 20, 50]"
+            @current-change="loadMessages"
+            @size-change="onMessagePageSizeChange"
+          />
         </div>
       </el-tab-pane>
 
@@ -113,7 +133,15 @@
           </el-table-column>
         </el-table>
         <div class="mt_10" style="display: flex; justify-content: flex-end">
-          <TablePager v-model:page="userPagination.pageNumber" v-model:size="userPagination.pageSize" :total="userPagination.total" layout="total, sizes, prev, pager, next" :page-sizes="[10, 20, 50]" @current-change="loadUsers" @size-change="onUserPageSizeChange" />
+          <TablePager
+            v-model:page="userPagination.pageNumber"
+            v-model:size="userPagination.pageSize"
+            :total="userPagination.total"
+            layout="total, sizes, prev, pager, next"
+            :page-sizes="[10, 20, 50]"
+            @current-change="loadUsers"
+            @size-change="onUserPageSizeChange"
+          />
         </div>
       </el-tab-pane>
 
@@ -130,7 +158,15 @@
           </el-table-column>
         </el-table>
         <div class="mt_10" style="display: flex; justify-content: flex-end">
-          <TablePager v-model:page="blockPagination.pageNumber" v-model:size="blockPagination.pageSize" :total="blockPagination.total" layout="total, sizes, prev, pager, next" :page-sizes="[10, 20, 50]" @current-change="loadBlocks" @size-change="onBlockPageSizeChange" />
+          <TablePager
+            v-model:page="blockPagination.pageNumber"
+            v-model:size="blockPagination.pageSize"
+            :total="blockPagination.total"
+            layout="total, sizes, prev, pager, next"
+            :page-sizes="[10, 20, 50]"
+            @current-change="loadBlocks"
+            @size-change="onBlockPageSizeChange"
+          />
         </div>
       </el-tab-pane>
     </el-tabs>
@@ -250,7 +286,7 @@ watch(
   () => props.liveId,
   () => {
     loadMessages();
-  }
+  },
 );
 
 function formatTime(time: string | number | undefined | null) {
@@ -263,8 +299,14 @@ function authStatusText(status: string | undefined) {
   return map[status ?? ""] || status || "待审核";
 }
 
-function authStatusTagType(status: string | undefined): "primary" | "success" | "warning" | "info" | "danger" {
-  const map: Record<string, "primary" | "success" | "warning" | "info" | "danger"> = { PASS: "success", REFUSE: "danger", TOBEAUDITED: "warning" };
+function authStatusTagType(
+  status: string | undefined,
+): "primary" | "success" | "warning" | "info" | "danger" {
+  const map: Record<string, "primary" | "success" | "warning" | "info" | "danger"> = {
+    PASS: "success",
+    REFUSE: "danger",
+    TOBEAUDITED: "warning",
+  };
   return map[status ?? ""] || "info";
 }
 

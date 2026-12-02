@@ -2,127 +2,141 @@
   <div class="wrapper">
     <div class="wap-content">
       <div class="goods-filter-panel">
-      <el-form :model="filterForm" inline label-width="72px" class="goods-filter-form" @keyup.enter="onSearchGoods">
-        <el-form-item label-width="0" class="filter-row-item">
-          <div class="filter-row">
-            <div class="filter-row-field">
-              <span class="filter-row-label">商品名称</span>
-              <el-input
-                v-model="filterForm.goodsName"
-                placeholder="请输入商品名称"
-                clearable
-                class="filter-control"
-              />
-            </div>
-            <div class="filter-row-field">
-              <span class="filter-row-label">SPU编码</span>
-              <el-input
-                v-model="filterForm.goodsId"
-                placeholder="请输入SPU编码"
-                clearable
-                class="filter-control"
-              />
-            </div>
-            <div class="filter-row-field">
-              <span class="filter-row-label">商品类型</span>
-              <el-select
-                v-model="filterForm.goodsType"
-                placeholder="请选择"
-                clearable
-                class="filter-control"
-                popper-class="goods-dialog-select-popper"
-              >
-                <el-option label="实物商品" value="PHYSICAL_GOODS" />
-                <el-option label="虚拟商品" value="VIRTUAL_GOODS" />
-                <el-option label="电子卡券" value="E_COUPON" />
-                <el-option label="预约商品" value="APPOINTMENT_GOODS" />
-              </el-select>
-            </div>
-          </div>
-        </el-form-item>
-        <el-form-item v-if="showAdvanced" label-width="0" class="filter-row-item">
-          <div class="filter-row">
-            <div class="filter-row-field">
-              <span class="filter-row-label">品牌</span>
-              <el-select
-                v-model="filterForm.brandId"
-                :placeholder="filterForm.categoryPath ? '请选择品牌' : '请先选择平台类目'"
-                :disabled="!filterForm.categoryPath"
-                clearable
-                filterable
-                class="filter-control"
-                popper-class="goods-dialog-select-popper"
-              >
-                <el-option
-                  v-for="item in brandList"
-                  :key="item.id"
-                  :label="item.name"
-                  :value="item.id ?? item.name ?? ''"
+        <el-form
+          :model="filterForm"
+          inline
+          label-width="72px"
+          class="goods-filter-form"
+          @keyup.enter="onSearchGoods"
+        >
+          <el-form-item label-width="0" class="filter-row-item">
+            <div class="filter-row">
+              <div class="filter-row-field">
+                <span class="filter-row-label">商品名称</span>
+                <el-input
+                  v-model="filterForm.goodsName"
+                  placeholder="请输入商品名称"
+                  clearable
+                  class="filter-control"
                 />
-              </el-select>
-            </div>
-            <div class="filter-row-field">
-              <span class="filter-row-label">店铺分类</span>
-              <el-cascader
-                :model-value="filterForm.storeCategoryPath" @update:model-value="(v) => (filterForm.storeCategoryPath = String(v ?? ''))"
-                :options="shopCategoryList"
-                :props="shopCategoryProps"
-                placeholder="请选择店铺分类"
-                popper-class="goods-dialog-cascader-popper"
-                clearable
-                filterable
-                class="filter-control"
-              />
-            </div>
-            <div class="filter-row-field">
-              <span class="filter-row-label">平台类目</span>
-              <el-cascader
-                :model-value="filterForm.categoryPath" @update:model-value="(v) => (filterForm.categoryPath = String(v ?? ''))"
-                :options="platformCategoryList"
-                :props="platformCategoryProps"
-                placeholder="请选择平台类目"
-                popper-class="goods-dialog-cascader-popper"
-                clearable
-                filterable
-                class="filter-control"
-              />
-            </div>
-          </div>
-        </el-form-item>
-        <el-form-item v-if="showAdvanced" label-width="0" class="range-form-item range-filter-row-item">
-          <div class="range-filter-row">
-            <div class="range-group">
-              <span class="filter-row-label">价格</span>
-              <div class="range-group-inputs">
-                <el-input v-model="filterForm.priceMin" placeholder="≥" clearable />
-                <span class="range-sep">~</span>
-                <el-input v-model="filterForm.priceMax" placeholder="≤" clearable />
+              </div>
+              <div class="filter-row-field">
+                <span class="filter-row-label">SPU编码</span>
+                <el-input
+                  v-model="filterForm.goodsId"
+                  placeholder="请输入SPU编码"
+                  clearable
+                  class="filter-control"
+                />
+              </div>
+              <div class="filter-row-field">
+                <span class="filter-row-label">商品类型</span>
+                <el-select
+                  v-model="filterForm.goodsType"
+                  placeholder="请选择"
+                  clearable
+                  class="filter-control"
+                  popper-class="goods-dialog-select-popper"
+                >
+                  <el-option label="实物商品" value="PHYSICAL_GOODS" />
+                  <el-option label="虚拟商品" value="VIRTUAL_GOODS" />
+                  <el-option label="电子卡券" value="E_COUPON" />
+                  <el-option label="预约商品" value="APPOINTMENT_GOODS" />
+                </el-select>
               </div>
             </div>
-            <div class="range-group">
-              <span class="filter-row-label">销量</span>
-              <div class="range-group-inputs">
-                <el-input v-model="filterForm.salesMin" placeholder="≥" clearable />
-                <span class="range-sep">~</span>
-                <el-input v-model="filterForm.salesMax" placeholder="≤" clearable />
+          </el-form-item>
+          <el-form-item v-if="showAdvanced" label-width="0" class="filter-row-item">
+            <div class="filter-row">
+              <div class="filter-row-field">
+                <span class="filter-row-label">品牌</span>
+                <el-select
+                  v-model="filterForm.brandId"
+                  :placeholder="filterForm.categoryPath ? '请选择品牌' : '请先选择平台类目'"
+                  :disabled="!filterForm.categoryPath"
+                  clearable
+                  filterable
+                  class="filter-control"
+                  popper-class="goods-dialog-select-popper"
+                >
+                  <el-option
+                    v-for="item in brandList"
+                    :key="item.id"
+                    :label="item.name"
+                    :value="item.id ?? item.name ?? ''"
+                  />
+                </el-select>
+              </div>
+              <div class="filter-row-field">
+                <span class="filter-row-label">店铺分类</span>
+                <el-cascader
+                  :model-value="filterForm.storeCategoryPath"
+                  @update:model-value="(v) => (filterForm.storeCategoryPath = String(v ?? ''))"
+                  :options="shopCategoryList"
+                  :props="shopCategoryProps"
+                  placeholder="请选择店铺分类"
+                  popper-class="goods-dialog-cascader-popper"
+                  clearable
+                  filterable
+                  class="filter-control"
+                />
+              </div>
+              <div class="filter-row-field">
+                <span class="filter-row-label">平台类目</span>
+                <el-cascader
+                  :model-value="filterForm.categoryPath"
+                  @update:model-value="(v) => (filterForm.categoryPath = String(v ?? ''))"
+                  :options="platformCategoryList"
+                  :props="platformCategoryProps"
+                  placeholder="请选择平台类目"
+                  popper-class="goods-dialog-cascader-popper"
+                  clearable
+                  filterable
+                  class="filter-control"
+                />
               </div>
             </div>
-            <div class="range-group">
-              <span class="filter-row-label">库存</span>
-              <div class="range-group-inputs">
-                <el-input v-model="filterForm.stockMin" placeholder="≥" clearable />
-                <span class="range-sep">~</span>
-                <el-input v-model="filterForm.stockMax" placeholder="≤" clearable />
+          </el-form-item>
+          <el-form-item
+            v-if="showAdvanced"
+            label-width="0"
+            class="range-form-item range-filter-row-item"
+          >
+            <div class="range-filter-row">
+              <div class="range-group">
+                <span class="filter-row-label">价格</span>
+                <div class="range-group-inputs">
+                  <el-input v-model="filterForm.priceMin" placeholder="≥" clearable />
+                  <span class="range-sep">~</span>
+                  <el-input v-model="filterForm.priceMax" placeholder="≤" clearable />
+                </div>
+              </div>
+              <div class="range-group">
+                <span class="filter-row-label">销量</span>
+                <div class="range-group-inputs">
+                  <el-input v-model="filterForm.salesMin" placeholder="≥" clearable />
+                  <span class="range-sep">~</span>
+                  <el-input v-model="filterForm.salesMax" placeholder="≤" clearable />
+                </div>
+              </div>
+              <div class="range-group">
+                <span class="filter-row-label">库存</span>
+                <div class="range-group-inputs">
+                  <el-input v-model="filterForm.stockMin" placeholder="≥" clearable />
+                  <span class="range-sep">~</span>
+                  <el-input v-model="filterForm.stockMax" placeholder="≤" clearable />
+                </div>
               </div>
             </div>
-          </div>
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" @click="onSearchGoods">搜索</el-button>
-          <el-button @click="resetFilter">重置</el-button>
-          <el-button link type="primary" @click="showAdvanced = !showAdvanced">{{ showAdvanced ? '收起筛选' : '更多筛选' }}</el-button>
-        </el-form-item>
-      </el-form>
+          </el-form-item>
+          <el-form-item>
+            <el-button type="primary" @click="onSearchGoods">搜索</el-button>
+            <el-button @click="resetFilter">重置</el-button>
+            <el-button link type="primary" @click="showAdvanced = !showAdvanced">
+              {{ showAdvanced ? "收起筛选" : "更多筛选" }}
+            </el-button>
+          </el-form-item>
+        </el-form>
       </div>
 
       <div ref="tableWrapRef" class="goods-table-wrap">
@@ -137,61 +151,80 @@
           @row-click="handleRowClick"
           @selection-change="handleSelectionChange"
         >
-        <el-table-column
-          v-if="type === 'multiple'"
-          type="selection"
-          width="48"
-          align="center"
-          :reserve-selection="true"
-        />
-        <el-table-column label="商品信息" min-width="320" class-name="goods-name-column">
-          <template #default="{ row }">
-            <div v-if="row" class="goods-info">
-              <el-image :src="row.thumbnail || row.original" fit="contain" class="goods-thumb">
-                <template #error><span class="no-image">暂无图片</span></template>
-              </el-image>
-              <div class="goods-info-copy">
-                <div class="goods-name-text">{{ row.goodsName }}</div>
-                <div class="goods-code">{{ productMode ? 'SPU' : 'SKU' }}：{{ productMode ? row.id : (row.sn || row.id) }}</div>
+          <el-table-column
+            v-if="type === 'multiple'"
+            type="selection"
+            width="48"
+            align="center"
+            :reserve-selection="true"
+          />
+          <el-table-column label="商品信息" min-width="320" class-name="goods-name-column">
+            <template #default="{ row }">
+              <div v-if="row" class="goods-info">
+                <el-image :src="row.thumbnail || row.original" fit="contain" class="goods-thumb">
+                  <template #error><span class="no-image">暂无图片</span></template>
+                </el-image>
+                <div class="goods-info-copy">
+                  <div class="goods-name-text">{{ row.goodsName }}</div>
+                  <div class="goods-code">
+                    {{ productMode ? "SPU" : "SKU" }}：{{ productMode ? row.id : row.sn || row.id }}
+                  </div>
+                </div>
               </div>
-            </div>
+            </template>
+          </el-table-column>
+          <el-table-column v-if="!productMode" label="规格" min-width="120" show-overflow-tooltip>
+            <template #default="{ row }">
+              {{ row?.simpleSpecs || "-" }}
+            </template>
+          </el-table-column>
+          <el-table-column
+            v-if="showAdvanced"
+            label="平台类目"
+            min-width="120"
+            show-overflow-tooltip
+          >
+            <template #default="{ row }">
+              {{ platformCategoryText(row?.categoryPath) }}
+            </template>
+          </el-table-column>
+          <el-table-column v-if="showAdvanced" label="品牌" min-width="100" show-overflow-tooltip>
+            <template #default="{ row }">
+              {{ brandText(row?.brandId) }}
+            </template>
+          </el-table-column>
+          <el-table-column label="价格" width="100" align="right">
+            <template #default="{ row }">
+              <span v-if="row" class="goods-price">{{ $filters.unitPrice(row.price, "￥") }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="销量" width="80" align="center">
+            <template #default="{ row }">
+              {{ row?.buyCount ?? 0 }}
+            </template>
+          </el-table-column>
+          <el-table-column prop="quantity" label="库存" width="80" align="center" />
+          <el-table-column v-if="productMode" label="审核状态" width="100">
+            <template #default="{ row }">
+              <span>
+                {{
+                  row.authFlag === "PASS"
+                    ? "审核通过"
+                    : row.authFlag === "REFUSE"
+                      ? "审核拒绝"
+                      : "待审核"
+                }}
+              </span>
+            </template>
+          </el-table-column>
+          <template #empty>
+            <el-empty
+              v-if="!loading"
+              description="没有符合条件的商品，请调整筛选条件"
+              :image-size="72"
+            />
           </template>
-        </el-table-column>
-        <el-table-column v-if="!productMode" label="规格" min-width="120" show-overflow-tooltip>
-          <template #default="{ row }">
-            {{ row?.simpleSpecs || "-" }}
-          </template>
-        </el-table-column>
-        <el-table-column v-if="showAdvanced" label="平台类目" min-width="120" show-overflow-tooltip>
-          <template #default="{ row }">
-            {{ platformCategoryText(row?.categoryPath) }}
-          </template>
-        </el-table-column>
-        <el-table-column v-if="showAdvanced" label="品牌" min-width="100" show-overflow-tooltip>
-          <template #default="{ row }">
-            {{ brandText(row?.brandId) }}
-          </template>
-        </el-table-column>
-        <el-table-column label="价格" width="100" align="right">
-          <template #default="{ row }">
-            <span v-if="row" class="goods-price">{{ $filters.unitPrice(row.price, "￥") }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column label="销量" width="80" align="center">
-          <template #default="{ row }">
-            {{ row?.buyCount ?? 0 }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="quantity" label="库存" width="80" align="center" />
-        <el-table-column v-if="productMode" label="审核状态" width="100">
-          <template #default="{ row }">
-            <span>{{ row.authFlag === 'PASS' ? '审核通过' : row.authFlag === 'REFUSE' ? '审核拒绝' : '待审核' }}</span>
-          </template>
-        </el-table-column>
-        <template #empty>
-          <el-empty v-if="!loading" description="没有符合条件的商品，请调整筛选条件" :image-size="72" />
-        </template>
-      </el-table>
+        </el-table>
       </div>
 
       <el-pagination
@@ -317,22 +350,25 @@ const shopCategoryProps = {
 const filterForm = ref(defaultFilterForm());
 
 let brandRequest = 0;
-watch(() => filterForm.value.categoryPath, async (categoryId) => {
-  const request = ++brandRequest;
-  filterForm.value.brandId = "";
-  brandList.value = [];
-  if (!categoryId) return;
-  try {
-    const res = await API_Goods.getCategoryBrandListDataSeller(
-      { categoryId: String(categoryId) },
-      {},
-    );
-    const list = Array.isArray(res) ? res : ((res as { result?: TreeOption[] })?.result ?? []);
-    if (request === brandRequest) brandList.value = list as TreeOption[];
-  } catch {
-    // 请求失败由统一拦截器提示。
-  }
-});
+watch(
+  () => filterForm.value.categoryPath,
+  async (categoryId) => {
+    const request = ++brandRequest;
+    filterForm.value.brandId = "";
+    brandList.value = [];
+    if (!categoryId) return;
+    try {
+      const res = await API_Goods.getCategoryBrandListDataSeller(
+        { categoryId: String(categoryId) },
+        {},
+      );
+      const list = Array.isArray(res) ? res : ((res as { result?: TreeOption[] })?.result ?? []);
+      if (request === brandRequest) brandList.value = list as TreeOption[];
+    } catch {
+      // 请求失败由统一拦截器提示。
+    }
+  },
+);
 
 const total = ref(0);
 
@@ -364,7 +400,7 @@ watch(
     selectedList.value = Array.isArray(val) ? (val as GoodsPickRow[]).slice() : [];
     syncTableSelectionFromSelected();
   },
-  { deep: true, immediate: true }
+  { deep: true, immediate: true },
 );
 
 function calcTableHeight() {
@@ -388,8 +424,10 @@ function resetFilter() {
 
 function syncTableSelectionFromSelected() {
   nextTick(() => {
-    const ids = new Set(selectedList.value.map(item => String(item.id || item.skuId)));
-    goodsData.value.forEach(item => { item.selected = ids.has(String(item.id)); });
+    const ids = new Set(selectedList.value.map((item) => String(item.id || item.skuId)));
+    goodsData.value.forEach((item) => {
+      item.selected = ids.has(String(item.id));
+    });
     syncTableSelection();
   });
 }
@@ -459,7 +497,7 @@ function initGoods(res: { result?: { records?: GoodsPickRow[]; total?: number } 
     (selectedList.value || [])
       .map((e) => e.id || e.skuId)
       .filter((id) => id != null)
-      .map(String)
+      .map(String),
   );
   records.forEach((item) => {
     if (props.productMode) item.goodsId = item.id;
@@ -551,12 +589,7 @@ function findTreeNodeLabel(
     if (String(node[valueKey]) === String(targetId)) {
       return String(node[labelKey] ?? "");
     }
-    const childLabel: string = findTreeNodeLabel(
-      node.children,
-      targetId,
-      valueKey,
-      labelKey,
-    );
+    const childLabel: string = findTreeNodeLabel(node.children, targetId, valueKey, labelKey);
     if (childLabel) return childLabel;
   }
   return "";
@@ -748,10 +781,30 @@ defineExpose({ type });
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-.goods-info { display: flex; align-items: center; gap: 12px; padding: 8px 0; }
-.goods-info-copy { min-width: 0; }
-.goods-code { margin-top: 6px; font-size: 12px; color: #909399; overflow-wrap: anywhere; }
-.no-image { display: flex; height: 100%; align-items: center; justify-content: center; font-size: 11px; color: #a8abb2; background: #f5f7fa; }
+.goods-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+}
+.goods-info-copy {
+  min-width: 0;
+}
+.goods-code {
+  margin-top: 6px;
+  font-size: 12px;
+  color: #909399;
+  overflow-wrap: anywhere;
+}
+.no-image {
+  display: flex;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  color: #a8abb2;
+  background: #f5f7fa;
+}
 
 :deep(.goods-name-column .cell) {
   white-space: normal;

@@ -2,11 +2,7 @@
   <div class="model-form" :style="pageContainerStyle">
     <!-- Version 2: 新万米行模型渲染 -->
     <div v-if="isVersion2" class="v2-rows-container">
-      <row-wrapper
-        v-for="row in v2Rows"
-        :key="row.id"
-        :row="row"
-      />
+      <row-wrapper v-for="row in v2Rows" :key="row.id" :row="row" />
     </div>
 
     <!-- 旧版降级渲染 -->
@@ -23,17 +19,19 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
-import ModelFormItem from './model-form-item.vue';
-import RowWrapper from './row-wrapper.vue';
+import { computed } from "vue";
+import ModelFormItem from "./model-form-item.vue";
+import RowWrapper from "./row-wrapper.vue";
 
-defineOptions({ name: 'modelForm' });
+defineOptions({ name: "modelForm" });
 
-const props = defineProps(['data']);
+const props = defineProps(["data"]);
 
 // 是否为 v2 行模型数据
 const isVersion2 = computed(() => {
-  return (props.data?.version === 2 || props.data?.version === '2.0') && Array.isArray(props.data?.list);
+  return (
+    (props.data?.version === 2 || props.data?.version === "2.0") && Array.isArray(props.data?.list)
+  );
 });
 
 const v2Rows = computed(() => {
@@ -43,7 +41,7 @@ const v2Rows = computed(() => {
 const pageContainerStyle = computed(() => {
   if (isVersion2.value && props.data?.pageStyle?.backgroundColor) {
     return {
-      backgroundColor: props.data.pageStyle.backgroundColor
+      backgroundColor: props.data.pageStyle.backgroundColor,
     };
   }
   return {};
@@ -52,12 +50,12 @@ const pageContainerStyle = computed(() => {
 const renderList = computed(() => {
   const list = props.data?.list || [];
   return list.filter(
-    (el: { key?: string; type?: string }) => el && el.key && !isBuiltinModule(el.type)
+    (el: { key?: string; type?: string }) => el && el.key && !isBuiltinModule(el.type),
   );
 });
 
 function isBuiltinModule(type?: string) {
-  return type === 'topAdvert' || type === 'navBar';
+  return type === "topAdvert" || type === "navBar";
 }
 </script>
 

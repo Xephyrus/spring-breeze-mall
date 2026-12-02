@@ -27,7 +27,9 @@
     <template #footer>
       <div class="goods-dialog-footer">
         <span class="selected-count-tip">
-          已选择 <strong class="text-primary">{{ goodsData.length }}</strong> 件商品
+          已选择
+          <strong class="text-primary">{{ goodsData.length }}</strong>
+          件商品
         </span>
         <div class="footer-actions">
           <el-button @click="clickClose">取消</el-button>
@@ -73,7 +75,10 @@ import goodsDialog from "./goods-dialog.vue";
 import linkDialog from "./link-dialog.vue";
 
 const emit = defineEmits(["closeFlag", "selectedGoodsData", "selectedLink"]);
-defineProps({ goodsLoader: { type: Function, default: null }, queryParams: { type: Object, default: () => ({}) } });
+defineProps({
+  goodsLoader: { type: Function, default: null },
+  queryParams: { type: Object, default: () => ({}) },
+});
 
 /** 选中的商品项（结构由 goods-dialog 决定，这里只透传） */
 type GoodsPayload = Record<string, unknown>;

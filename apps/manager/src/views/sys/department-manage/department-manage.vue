@@ -5,12 +5,7 @@
       <div class="table-toolbar">
         <div class="toolbar-left">
           <el-button type="primary" @click="addRoot">添加一级部门</el-button>
-          <el-button
-            type="danger"
-            plain
-            :disabled="selectCount === 0"
-            @click="delAll"
-          >
+          <el-button type="danger" plain :disabled="selectCount === 0" @click="delAll">
             批量删除 {{ selectCount > 0 ? `(${selectCount})` : "" }}
           </el-button>
           <el-button @click="toggleExpandAll">
@@ -84,12 +79,7 @@
       :close-on-click-modal="false"
       destroy-on-close
     >
-      <el-form
-        ref="formRef"
-        :model="form"
-        label-width="95px"
-        :rules="formValidate"
-      >
+      <el-form ref="formRef" :model="form" label-width="95px" :rules="formValidate">
         <el-form-item v-if="form.parentTitle" label="上级部门">
           <el-input :model-value="form.parentTitle" disabled />
         </el-form-item>
@@ -130,9 +120,7 @@
       <template #footer>
         <div class="dialog-footer">
           <el-button @click="modalVisible = false">取消</el-button>
-          <el-button type="primary" :loading="submitLoading" @click="submitForm">
-            确定
-          </el-button>
+          <el-button type="primary" :loading="submitLoading" @click="submitForm">确定</el-button>
         </div>
       </template>
     </el-drawer>
@@ -399,7 +387,8 @@ function submitForm() {
           editDepartment(form.value.id, form.value),
           updateDepartmentRole(form.value.id, roleWay),
         ])
-          .then((res) => { submitLoading.value = false;
+          .then((res) => {
+            submitLoading.value = false;
             if (res[0].success) {
               ElMessage.success("编辑部门成功");
               modalVisible.value = false;
@@ -412,7 +401,8 @@ function submitForm() {
       } else {
         // 新增模式
         addDepartment(form.value)
-          .then((res) => { submitLoading.value = false;
+          .then((res) => {
+            submitLoading.value = false;
             if (res.success) {
               ElMessage.success("添加部门成功");
               modalVisible.value = false;
@@ -429,15 +419,11 @@ function submitForm() {
 
 // 单个删除
 function deleteRow(row: DepartmentNode) {
-  ElMessageBox.confirm(
-    `您确认要删除部门 "${row.title}" 及其下级所有数据?`,
-    "确认删除",
-    {
-      type: "warning",
-      confirmButtonText: "确定删除",
-      cancelButtonText: "取消",
-    }
-  )
+  ElMessageBox.confirm(`您确认要删除部门 "${row.title}" 及其下级所有数据?`, "确认删除", {
+    type: "warning",
+    confirmButtonText: "确定删除",
+    cancelButtonText: "取消",
+  })
     .then(() => {
       deleteDepartment(String(row.id ?? "")).then((res) => {
         if (res.success) {
@@ -462,7 +448,7 @@ function delAll() {
       type: "warning",
       confirmButtonText: "确定删除",
       cancelButtonText: "取消",
-    }
+    },
   )
     .then(() => {
       const ids = selectList.value.map((e) => e.id).join(",");

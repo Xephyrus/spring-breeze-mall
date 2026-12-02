@@ -30,7 +30,9 @@
           <div ref="qrCodeUrl"></div>
         </div>
       </template></el-popconfirm>-->
-      <el-button size="default" type="default" v-if="hasCache" @click="clearCache">清空本地缓存</el-button>
+      <el-button size="default" type="default" v-if="hasCache" @click="clearCache">
+        清空本地缓存
+      </el-button>
       <el-button size="default" type="primary" @click="handleSpinShow">保存页面</el-button>
 
       <el-dialog
@@ -53,7 +55,9 @@
               :model-value="submitWay.pageShow"
               active-text="开"
               inactive-text="关"
-              @update:model-value="(v: string | number | boolean) => (submitWay.pageShow = Boolean(v))"
+              @update:model-value="
+                (v: string | number | boolean) => (submitWay.pageShow = Boolean(v))
+              "
             />
           </div>
           <div class="model-item">
@@ -151,7 +155,7 @@ watch(
   () => route.query.type,
   (val) => {
     submitWay.pageShow = isOpenQuery(val);
-  }
+  },
 );
 
 // 模板名称与「页面设置」面板共用 store 中的同一份数据，双向同步
@@ -190,27 +194,26 @@ watch(
       way.value.push({ title: "专题", name: "special", selected: true });
     } else if (val == "ALERT") {
       way.value.push({ title: "开屏广告", name: "alert", selected: true });
-    }else if (val == "OPEN_SCREEN_ANIMATION") {
+    } else if (val == "OPEN_SCREEN_ANIMATION") {
       way.value.push({ title: "app开屏页面", name: "OPEN_SCREEN_ANIMATION", selected: true });
     }
   },
-  { immediate: true }
+  { immediate: true },
 );
 
 onMounted(() => {
-  hasCache.value = getStore('managerMobilePageCache') ? true : false;
+  hasCache.value = getStore("managerMobilePageCache") ? true : false;
 });
 
-function clearCache(){
-  setStore('managerMobilePageCache','');
-  ElMessage.success('清空成功')
+function clearCache() {
+  setStore("managerMobilePageCache", "");
+  ElMessage.success("清空成功");
 }
 // 将楼层装修的内容写入到本地缓存中
-function witeLocalStore(){
-  setStore('managerMobilePageCache', appStore.styleStore)
-  ElMessage.success('写入成功')
+function witeLocalStore() {
+  setStore("managerMobilePageCache", appStore.styleStore);
+  ElMessage.success("写入成功");
 }
-
 
 /**
  * 加载，并保存模板
@@ -230,8 +233,7 @@ function handleDialogClosed() {
 function save() {
   // 楼层装修页面（非开屏/弹窗广告）需校验页面设置的必填项
   const isFloorPage =
-    route.query.pagetype != "ALERT" &&
-    route.query.pagetype != "OPEN_SCREEN_ANIMATION";
+    route.query.pagetype != "ALERT" && route.query.pagetype != "OPEN_SCREEN_ANIMATION";
   if (isFloorPage) {
     if (!pageName.value || !pageName.value.trim()) {
       ElMessage.error("请填写模板名称");
@@ -246,7 +248,9 @@ function save() {
 
   if (
     appStore.styleStore == void 0 &&
-    (route.query.pagetype && route.query.pagetype != 'ALERT' &&  route.query.pagetype != 'OPEN_SCREEN_ANIMATION')
+    route.query.pagetype &&
+    route.query.pagetype != "ALERT" &&
+    route.query.pagetype != "OPEN_SCREEN_ANIMATION"
   ) {
     ElMessage.error("请装修楼层");
     return false;
@@ -266,7 +270,7 @@ function save() {
     pageClientType: "H5",
   };
 
-  if (route.query.pagetype == 'ALERT' || route.query.pagetype == 'OPEN_SCREEN_ANIMATION') {
+  if (route.query.pagetype == "ALERT" || route.query.pagetype == "OPEN_SCREEN_ANIMATION") {
     update(payload);
   } else {
     route.query.id ? updateHome(payload) : submit(payload);
@@ -326,13 +330,15 @@ function updateHome(payload?: Record<string, unknown>) {
       progress.value = true;
       num.value = 0;
       saveDialog.value = false;
-      const e = err as { response?: { status?: number; data?: { message?: string } }; message?: string };
+      const e = err as {
+        response?: { status?: number; data?: { message?: string } };
+        message?: string;
+      };
       const msg = e?.response?.data?.message || e?.message || "";
       console.error("[wap 装修] 保存失败", e?.response?.status, e?.response?.data, err);
       ElMessage.error(msg ? `修改失败：${msg}` : "修改失败，请稍后重试");
     });
 }
-
 
 // 更新
 function update(_submitWay?: unknown) {
@@ -354,9 +360,7 @@ function update(_submitWay?: unknown) {
 
   const payload: Record<string, unknown> = { ...submitWay };
   if (pagetype) {
-    payload.pageData = JSON.stringify(
-      appStore.openStyleStore[0]
-    );
+    payload.pageData = JSON.stringify(appStore.openStyleStore[0]);
     payload.pageType = pageType;
     id = appStore.openStoreId;
   }
@@ -386,14 +390,15 @@ function update(_submitWay?: unknown) {
       progress.value = true;
       num.value = 0;
       saveDialog.value = false;
-      const e = err as { response?: { status?: number; data?: { message?: string } }; message?: string };
+      const e = err as {
+        response?: { status?: number; data?: { message?: string } };
+        message?: string;
+      };
       const msg = e?.response?.data?.message || e?.message || "";
       console.error("[wap 装修] 保存失败", e?.response?.status, e?.response?.data, err);
       ElMessage.error(msg ? `修改失败：${msg}` : "修改失败，请稍后重试");
     });
 }
-
-
 
 // 返回查询数据页面
 function goBack() {
@@ -432,7 +437,10 @@ function submit(_submitWay?: unknown) {
       progress.value = true;
       num.value = 0;
       saveDialog.value = false;
-      const e = err as { response?: { status?: number; data?: { message?: string } }; message?: string };
+      const e = err as {
+        response?: { status?: number; data?: { message?: string } };
+        message?: string;
+      };
       const msg = e?.response?.data?.message || e?.message || "";
       console.error("[wap 装修] 保存失败", e?.response?.status, e?.response?.data, err);
       ElMessage.error(msg ? `保存失败：${msg}` : "保存失败，请稍后重试");

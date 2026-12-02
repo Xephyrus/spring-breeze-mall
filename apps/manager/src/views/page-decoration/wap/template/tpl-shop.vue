@@ -41,7 +41,9 @@
             <img v-if="showLogo" class="shop-street-logo" :src="shop.logo" alt="" />
             <div class="shop-street-meta">
               <div class="shop-street-name-row">
-                <div v-if="showName" class="shop-street-name" :style="nameStyle">{{ shop.name }}</div>
+                <div v-if="showName" class="shop-street-name" :style="nameStyle">
+                  {{ shop.name }}
+                </div>
                 <span class="shop-street-tag" v-if="isSelf(shop)">自营</span>
               </div>
               <div class="shop-street-desc">热卖好物甄选中</div>
@@ -60,7 +62,8 @@
             </div>
             <div class="street-goods-name">{{ goods.name }}</div>
             <div class="street-goods-price">
-              <span class="street-goods-symbol">¥</span>{{ unitPrice(goods.price) }}
+              <span class="street-goods-symbol">¥</span>
+              {{ unitPrice(goods.price) }}
             </div>
           </div>
         </div>
@@ -91,38 +94,38 @@ type ShopPreview = {
 };
 
 const props = defineProps({
-    res: { type: Object, default: () => ({}) },
-  });
+  res: { type: Object, default: () => ({}) },
+});
 
 const goodsMap = ref<Record<string, unknown>>({});
 
 const first = computed(() => {
-      return (props.res.list && props.res.list[0]) || {};
-    });
+  return (props.res.list && props.res.list[0]) || {};
+});
 
 const title = computed(() => {
-      return first.value.title || "";
-    });
+  return first.value.title || "";
+});
 
 const headIcon = computed(() => {
-      return first.value.icon || "";
-    });
+  return first.value.icon || "";
+});
 
 const hasMore = computed(() => {
-      return !!first.value.moreUrl;
-    });
+  return !!first.value.moreUrl;
+});
 
 const showLogo = computed(() => {
-      return first.value.showLogo !== false;
-    });
+  return first.value.showLogo !== false;
+});
 
 const showName = computed(() => {
-      return first.value.showName !== false;
-    });
+  return first.value.showName !== false;
+});
 
 const shopStyle = computed(() => {
-      return first.value.shopStyle || "one";
-    });
+  return first.value.shopStyle || "one";
+});
 /** 面板保存过样式字段才启用自定义样式，老数据保持原样 */
 const styled = computed(() => hasPanelStyle(props.res));
 
@@ -168,78 +171,67 @@ const previewShops = computed<ShopPreview[]>(() => {
       logo: String(shop.storeLogo ?? ""),
       goodsImage: String(shop.storeBanner ?? ""),
       selfOperated: Boolean(shop.selfOperated),
-      goods: Array.isArray(shop.goods)
-        ? (shop.goods as ShopPreview["goods"])
-        : [],
+      goods: Array.isArray(shop.goods) ? (shop.goods as ShopPreview["goods"]) : [],
     }));
   }
   return DEMO_SHOPS;
 });
 
 const titleStyle = computed(() => {
-      return styled.value && props.res.titleColor
-        ? { color: props.res.titleColor }
-        : {};
-    });
+  return styled.value && props.res.titleColor ? { color: props.res.titleColor } : {};
+});
 
 const nameStyle = computed(() => {
-      return styled.value && props.res.nameColor
-        ? { color: props.res.nameColor }
-        : {};
-    });
+  return styled.value && props.res.nameColor ? { color: props.res.nameColor } : {};
+});
 
 const moreStyle = computed(() => {
-      return styled.value && props.res.moreColor
-        ? { color: props.res.moreColor }
-        : {};
-    });
+  return styled.value && props.res.moreColor ? { color: props.res.moreColor } : {};
+});
 
 const logoStyle = computed(() => {
-      return styled.value
-        ? { borderRadius: `${(Number(props.res.imgRadius) || 0) / 2}px` }
-        : {};
-    });
+  return styled.value ? { borderRadius: `${(Number(props.res.imgRadius) || 0) / 2}px` } : {};
+});
 
 const wrapperStyle = computed(() => {
-      if (!styled.value) {
-        return {
-          background: props.res.bgColor || "#FFFFFF",
-          padding: `10px ${props.res.paddingX || 0}px`,
-          marginBottom: `${props.res.pageGap !== undefined ? props.res.pageGap : 0}px`,
-          borderRadius: `${props.res.borderRadius || 0}px`,
-          overflow: "hidden",
-        };
-      }
-      const res = props.res;
-      const bg =
-        !res.bgColor2 || res.bgColor1 === res.bgColor2
-          ? res.bgColor1
-          : `linear-gradient(180deg, ${res.bgColor1}, ${res.bgColor2})`;
-      const px = (v: unknown) => `${(Number(v) || 0) / 2}px`;
-      return {
-        background: bg,
-        padding: `${px(res.paddingTop)} ${px(res.paddingX)} ${px(res.paddingBottom)}`,
-        marginBottom: px(res.pageGap),
-        borderRadius: px(res.borderRadius),
-        overflow: Number(res.borderRadius) > 0 ? "hidden" : "visible",
-      };
-    });
+  if (!styled.value) {
+    return {
+      background: props.res.bgColor || "#FFFFFF",
+      padding: `10px ${props.res.paddingX || 0}px`,
+      marginBottom: `${props.res.pageGap !== undefined ? props.res.pageGap : 0}px`,
+      borderRadius: `${props.res.borderRadius || 0}px`,
+      overflow: "hidden",
+    };
+  }
+  const res = props.res;
+  const bg =
+    !res.bgColor2 || res.bgColor1 === res.bgColor2
+      ? res.bgColor1
+      : `linear-gradient(180deg, ${res.bgColor1}, ${res.bgColor2})`;
+  const px = (v: unknown) => `${(Number(v) || 0) / 2}px`;
+  return {
+    background: bg,
+    padding: `${px(res.paddingTop)} ${px(res.paddingX)} ${px(res.paddingBottom)}`,
+    marginBottom: px(res.pageGap),
+    borderRadius: px(res.borderRadius),
+    overflow: Number(res.borderRadius) > 0 ? "hidden" : "visible",
+  };
+});
 
 function isSelf(shop: ShopPreview) {
-      if (!shop) return false;
-      return Boolean(
-        shop.selfOperated === true ||
-        shop.selfOperated === 'true' ||
-        shop.selfOperated === 1 ||
-        shop.selfOperated === '1' ||
-        (shop.name && shop.name.includes('自营')) ||
-        (shop.storeName && shop.storeName.includes('自营'))
-      );
-    
+  if (!shop) return false;
+  return Boolean(
+    shop.selfOperated === true ||
+    shop.selfOperated === "true" ||
+    shop.selfOperated === 1 ||
+    shop.selfOperated === "1" ||
+    (shop.name && shop.name.includes("自营")) ||
+    (shop.storeName && shop.storeName.includes("自营")),
+  );
 }
 
 function loadGoodsImages() {
-      if (first.value.dataMode !== "custom") return;
+  if (first.value.dataMode !== "custom") return;
   (first.value.shopList || []).forEach((shop: Record<string, unknown>) => {
     const shopId = String(shop.id ?? "");
     if (!shopId || goodsMap.value[shopId]) return;
@@ -250,7 +242,9 @@ function loadGoodsImages() {
       goodsStatus: "UPPER",
     })
       .then((res) => {
-        const records = ((res && res.result && res.result.records) || []) as Array<Record<string, unknown>>;
+        const records = ((res && res.result && res.result.records) || []) as Array<
+          Record<string, unknown>
+        >;
         goodsMap.value[shopId] = records
           .map((goods: Record<string, unknown>) => ({
             name: goods.goodsName,
@@ -259,15 +253,12 @@ function loadGoodsImages() {
           }))
           .filter((goods) => Boolean(goods.img));
       })
-          .catch(() => {});
-      });
-    
+      .catch(() => {});
+  });
 }
 
 (() => {
-
-    loadGoodsImages();
-  
+  loadGoodsImages();
 })();
 
 /* TODO watch retained — review manually */
@@ -382,7 +373,12 @@ function loadGoodsImages() {
   display: flex;
   align-items: center;
   gap: 4px;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.25) 35%, rgba(0, 0, 0, 0.72) 100%);
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0) 0%,
+    rgba(0, 0, 0, 0.25) 35%,
+    rgba(0, 0, 0, 0.72) 100%
+  );
 }
 .shop-card-logo {
   flex-shrink: 0;

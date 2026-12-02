@@ -30,7 +30,9 @@
         </div>
         <div class="source-status-tag" v-if="options.videoUrl">
           <span class="status-dot"></span>
-          <span class="status-text" :title="options.videoUrl">已绑定视频: {{ getMediaName(options.videoUrl) }}</span>
+          <span class="status-text" :title="options.videoUrl">
+            已绑定视频: {{ getMediaName(options.videoUrl) }}
+          </span>
           <span class="status-clear-btn" @click="options.videoUrl = ''" title="清除视频">清空</span>
         </div>
       </div>
@@ -65,11 +67,7 @@
               placeholder="请输入封面图 URL 或点击选择"
               clearable
             />
-            <el-button
-              size="small"
-              class="action-picker-btn"
-              @click="handleSelectCover"
-            >
+            <el-button size="small" class="action-picker-btn" @click="handleSelectCover">
               <el-icon class="mr-4"><Picture /></el-icon>
               <span>选择图片</span>
             </el-button>
@@ -147,19 +145,19 @@
 </template>
 
 <script setup lang="ts">
-import { inject } from 'vue';
-import { VideoCamera, Picture, Link, Close } from '@element-plus/icons-vue';
-import { ElMessageBox } from 'element-plus';
+import { inject } from "vue";
+import { VideoCamera, Picture, Link, Close } from "@element-plus/icons-vue";
+import { ElMessageBox } from "element-plus";
 
 const props = defineProps({
   component: {
     type: Object,
-    required: true
+    required: true,
   },
   options: {
     type: Object,
-    required: true
-  }
+    required: true,
+  },
 });
 
 // 注入来自 pc/index.vue 的全局选择器
@@ -172,18 +170,18 @@ type LinkPickerFn = (
   selected?: unknown,
 ) => void;
 
-const openImagePicker = inject<ImagePickerFn | null>('openImagePicker', null);
+const openImagePicker = inject<ImagePickerFn | null>("openImagePicker", null);
 
-const openVideoPicker = inject<ImagePickerFn | null>('openVideoPicker', null);
+const openVideoPicker = inject<ImagePickerFn | null>("openVideoPicker", null);
 
-const openLinkPicker = inject<LinkPickerFn | null>('openLinkPicker', null);
+const openLinkPicker = inject<LinkPickerFn | null>("openLinkPicker", null);
 
 // 提取 URL 中的文件名
 function getMediaName(url?: string | null): string {
-  if (!url) return '';
+  if (!url) return "";
   try {
-    const cleanUrl = url.split('?')[0];
-    const parts = cleanUrl.split('/');
+    const cleanUrl = url.split("?")[0];
+    const parts = cleanUrl.split("/");
     return parts[parts.length - 1] || url;
   } catch (e) {
     return url;
@@ -197,12 +195,12 @@ function handleSelectVideo() {
       if (url) props.options.videoUrl = url;
     });
   } else {
-    ElMessageBox.prompt('请输入在线视频 (.mp4) URL 地址：', '选择视频文件', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      inputValue: props.options.videoUrl || '',
+    ElMessageBox.prompt("请输入在线视频 (.mp4) URL 地址：", "选择视频文件", {
+      confirmButtonText: "确定",
+      cancelButtonText: "取消",
+      inputValue: props.options.videoUrl || "",
       inputPattern: /^\S+$/,
-      inputErrorMessage: '视频地址不能为空'
+      inputErrorMessage: "视频地址不能为空",
     })
       .then(({ value }) => {
         props.options.videoUrl = value.trim();
@@ -218,12 +216,12 @@ function handleSelectCover() {
       if (url) props.options.coverUrl = url;
     });
   } else {
-    ElMessageBox.prompt('请输入视频封面图 URL 地址：', '选择视频封面', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      inputValue: props.options.coverUrl || '',
+    ElMessageBox.prompt("请输入视频封面图 URL 地址：", "选择视频封面", {
+      confirmButtonText: "确定",
+      cancelButtonText: "取消",
+      inputValue: props.options.coverUrl || "",
       inputPattern: /^\S+$/,
-      inputErrorMessage: '封面图地址不能为空'
+      inputErrorMessage: "封面图地址不能为空",
     })
       .then(({ value }) => {
         props.options.coverUrl = value.trim();
@@ -239,12 +237,12 @@ function handleSelectLink() {
       if (url) props.options.url = url;
     });
   } else {
-    ElMessageBox.prompt('请输入跳转链接（如 /goodsList?seckill=1 或完整网址）：', '设置跳转链接', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      inputValue: props.options.url || '',
+    ElMessageBox.prompt("请输入跳转链接（如 /goodsList?seckill=1 或完整网址）：", "设置跳转链接", {
+      confirmButtonText: "确定",
+      cancelButtonText: "取消",
+      inputValue: props.options.url || "",
       inputPattern: /^\S+$/,
-      inputErrorMessage: '链接不能为空'
+      inputErrorMessage: "链接不能为空",
     })
       .then(({ value }) => {
         props.options.url = value.trim();

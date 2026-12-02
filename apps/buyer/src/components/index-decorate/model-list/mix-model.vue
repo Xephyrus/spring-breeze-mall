@@ -12,31 +12,32 @@
 </template>
 
 <script setup lang="ts">
-import left from "./mixs/mix-goods.vue"
-import right from "./mixs/mix-brand.vue"
+import left from "./mixs/mix-goods.vue";
+import right from "./mixs/mix-brand.vue";
 
 defineOptions({ name: "mixModel" });
 
 defineProps({
   data: {
     type: Object,
-    default: () => ({})
-  }
-})
+    default: () => ({}),
+  },
+});
 </script>
 
 <style scoped lang="scss">
-.mix-model{
+.mix-model {
   display: flex;
-  justify-content:space-between;
+  justify-content: space-between;
 }
-.left-card,.right-card{
+.left-card,
+.right-card {
   width: 584px;
   height: 344px;
   border-radius: 10px;
   opacity: 1;
-  background: #FFFFFF;
-  box-shadow: 0px 1px 13px 0px #E5E5E5;
+  background: #ffffff;
+  box-shadow: 0px 1px 13px 0px #e5e5e5;
   position: relative;
   overflow: hidden;
 }

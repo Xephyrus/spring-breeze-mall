@@ -21,11 +21,7 @@
 
     <div class="panel-card panel-card-fill">
       <div class="section-title">样式设置</div>
-      <segment-field
-        v-model="res.options.lineStyle"
-        label="线条样式"
-        :options="lineStyleOptions"
-      />
+      <segment-field v-model="res.options.lineStyle" label="线条样式" :options="lineStyleOptions" />
       <slider-field v-model="res.options.lineHeight" label="线条高度" :min="1" :max="100" />
       <slider-field v-model="res.options.paddingX" label="左右边距" :min="0" :max="40" />
       <slider-field v-model="res.options.pageGap" label="页面间距" :min="0" :max="100" />
@@ -71,10 +67,10 @@ const props = defineProps<{ res: WapFloor<LineOptions> }>();
 const defaults = DEFAULTS;
 
 const lineStyleOptions = [
-        { label: "虚线", value: "dashed" },
-        { label: "实线", value: "solid" },
-        { label: "点状线", value: "dotted" },
-      ];
+  { label: "虚线", value: "dashed" },
+  { label: "实线", value: "solid" },
+  { label: "点状线", value: "dotted" },
+];
 // 面板契约：用默认值补齐后直接改 res.options，保存链路自动感知
 props.res.options = Object.assign({}, DEFAULTS, props.res.options);
 </script>

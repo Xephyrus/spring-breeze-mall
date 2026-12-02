@@ -1,4 +1,3 @@
-
 <template>
   <el-card class="sms-setting-card">
     <div class="cardBox">
@@ -11,7 +10,12 @@
         <div><a class="links">编辑</a></div>
       </div>
     </div>
-    <el-dialog v-model="modalVisible" :title="modalTitle" width="500px" :close-on-click-modal="false">
+    <el-dialog
+      v-model="modalVisible"
+      :title="modalTitle"
+      width="500px"
+      :close-on-click-modal="false"
+    >
       <el-form ref="formRef" :model="form" label-width="100px" :rules="formValidate">
         <el-form-item label="accessKeyId" prop="addressName">
           <el-input v-model="form.accessKeyId" clearable style="width: 100%" />

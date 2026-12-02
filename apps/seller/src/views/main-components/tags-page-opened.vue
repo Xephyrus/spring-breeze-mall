@@ -10,19 +10,11 @@
       :style="{ left: contextMenuLeft + 'px', top: contextMenuTop + 'px' }"
       class="contextmenu"
     >
-      <li
-        v-for="(item, key) of actionList"
-        :key="key"
-        @click="handleTagsOption(key)"
-      >
+      <li v-for="(item, key) of actionList" :key="key" @click="handleTagsOption(key)">
         {{ item }}
       </li>
     </ul>
-    <div
-      ref="scrollBody"
-      class="tags-inner-scroll-body"
-      :style="{ left: tagBodyLeft + 'px' }"
-    >
+    <div ref="scrollBody" class="tags-inner-scroll-body" :style="{ left: tagBodyLeft + 'px' }">
       <el-tag
         v-for="item in pageTagsList"
         :key="item.name"
@@ -118,8 +110,7 @@ const closePage = (event: MouseEvent | null, name?: string): void => {
     const len = storeOpenedList.length;
     for (let i = 1; i < len; i++) {
       if (storeOpenedList[i].name === name) {
-        lastPageObj =
-          i < len - 1 ? storeOpenedList[i + 1] : storeOpenedList[i - 1];
+        lastPageObj = i < len - 1 ? storeOpenedList[i + 1] : storeOpenedList[i - 1];
         break;
       }
     }
@@ -130,9 +121,8 @@ const closePage = (event: MouseEvent | null, name?: string): void => {
   }
   appStore.removeTag(name ?? "");
   storeOpenedList = appStore.storeOpenedList;
-  (localStorage as unknown as Record<string, string>).storeOpenedList = JSON.stringify(
-    storeOpenedList,
-  );
+  (localStorage as unknown as Record<string, string>).storeOpenedList =
+    JSON.stringify(storeOpenedList);
   if (currentPageName.value === name && lastPageObj) {
     linkTo(lastPageObj as TabItem);
   }
@@ -198,7 +188,7 @@ watch(
   () => route.name,
   (name) => {
     currentPageName.value = String(name ?? "");
-  }
+  },
 );
 
 watch(visible, (value) => {
@@ -224,7 +214,9 @@ onBeforeUnmount(() => {
   z-index: 11000;
   list-style-type: none;
   border-radius: 4px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12), 0 0 6px rgba(0, 0, 0, 0.04);
+  box-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.12),
+    0 0 6px rgba(0, 0, 0, 0.04);
   li {
     margin: 0;
     padding: 5px 15px;

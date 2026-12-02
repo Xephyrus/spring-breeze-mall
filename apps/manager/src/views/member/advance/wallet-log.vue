@@ -40,9 +40,7 @@
           />
         </el-form-item>
         <el-form-item class="form-actions">
-          <el-button type="primary" class="search-btn" @click="handleSearch">
-            搜索
-          </el-button>
+          <el-button type="primary" class="search-btn" @click="handleSearch">搜索</el-button>
           <el-button @click="handleReset">重置</el-button>
         </el-form-item>
       </el-form>
@@ -61,14 +59,7 @@
         </div>
       </template>
 
-      <el-table
-        ref="table"
-        v-loading="loading"
-        border
-        stripe
-        :data="data"
-        style="width: 100%"
-      >
+      <el-table ref="table" v-loading="loading" border stripe :data="data" style="width: 100%">
         <!-- 客户ID -->
         <el-table-column prop="memberId" label="客户ID" min-width="190" show-overflow-tooltip />
 
@@ -85,9 +76,7 @@
               <span v-else-if="row.money < 0" class="money-decrease">
                 -¥ {{ formatMoney(Math.abs(row.money)) }}
               </span>
-              <span v-else class="money-zero">
-                ¥ 0.00
-              </span>
+              <span v-else class="money-zero">¥ 0.00</span>
             </template>
           </template>
         </el-table-column>
@@ -118,7 +107,15 @@
 
       <!-- 底部分页 -->
       <div class="pagination-wrap mt_10">
-        <TablePager v-model:page="searchForm.pageNumber" v-model:size="searchForm.pageSize" :total="total" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[20, 50, 100]" @current-change="changePage" @size-change="changePageSize" />
+        <TablePager
+          v-model:page="searchForm.pageNumber"
+          v-model:size="searchForm.pageSize"
+          :total="total"
+          layout="total, sizes, prev, pager, next, jumper"
+          :page-sizes="[20, 50, 100]"
+          @current-change="changePage"
+          @size-change="changePageSize"
+        />
       </div>
     </el-card>
   </div>
@@ -165,7 +162,7 @@ const { loading, data, total, searchForm, getDataList, handleSearch, resetSearch
       }
       return params;
     },
-  }
+  },
 );
 
 function serviceTypeText(type: string | undefined) {
@@ -175,7 +172,6 @@ function serviceTypeText(type: string | undefined) {
   if (type === "WALLET_RECHARGE") return "余额充值";
   return "佣金提成";
 }
-
 
 function formatMoney(val: number | string | null | undefined) {
   const num = Number(val || 0);

@@ -4,10 +4,7 @@
       <div class="section-title">
         <div class="title-with-tip">
           <span>内容设置</span>
-          <el-tooltip
-            content="设置品牌图片列表、跳转链接与展示排版"
-            placement="top"
-          >
+          <el-tooltip content="设置品牌图片列表、跳转链接与展示排版" placement="top">
             <el-icon class="help-icon"><QuestionFilled /></el-icon>
           </el-tooltip>
         </div>
@@ -17,19 +14,11 @@
 
       <!-- 图片列表卡片 -->
       <div class="brand-cards-list">
-        <div
-          v-for="(item, idx) in local.items"
-          :key="idx"
-          class="brand-item-card"
-        >
+        <div v-for="(item, idx) in local.items" :key="idx" class="brand-item-card">
           <!-- 第一行：重新选择 + 缩略图预览 -->
           <div class="card-row-top">
-            <el-button
-              size="small"
-              class="reselect-btn"
-              @click="handleSelectImage(item)"
-            >
-              {{ item.img ? '重新选择' : '选择图片' }}
+            <el-button size="small" class="reselect-btn" @click="handleSelectImage(item)">
+              {{ item.img ? "重新选择" : "选择图片" }}
             </el-button>
 
             <!-- 右侧图片缩略图 -->
@@ -66,7 +55,7 @@
                 :class="{ 'is-linked': !!item.url }"
                 @click="handleSetLink(item)"
                 @contextmenu.prevent="item.url = ''"
-                :title="item.url ? (`已设链接: ${item.url} (点击修改，右键清除)`) : '设置跳转链接'"
+                :title="item.url ? `已设链接: ${item.url} (点击修改，右键清除)` : '设置跳转链接'"
               >
                 <el-icon><Link /></el-icon>
               </el-button>
@@ -102,11 +91,9 @@
       </div>
 
       <!-- 添加图片大按钮 -->
-      <el-button
-        class="add-image-full-btn"
-        @click="handleAddImage"
-      >
-        <el-icon><Plus /></el-icon> 添加图片
+      <el-button class="add-image-full-btn" @click="handleAddImage">
+        <el-icon><Plus /></el-icon>
+        添加图片
       </el-button>
 
       <!-- 排版间距与列数 -->
@@ -138,8 +125,8 @@
 <script setup lang="ts">
 import type { OpenLinkPicker, OpenImagePicker } from "./picker-types";
 import { inject, reactive, watch, onMounted } from "vue";
-import { Plus, Delete, Close, Link, Top, Bottom, QuestionFilled } from '@element-plus/icons-vue';
-import { ElMessageBox } from 'element-plus';
+import { Plus, Delete, Close, Link, Top, Bottom, QuestionFilled } from "@element-plus/icons-vue";
+import { ElMessageBox } from "element-plus";
 
 type WallItem = {
   id?: string | number;
@@ -177,7 +164,7 @@ watch(
   () => {
     emit("update:options", { ...local });
   },
-  { deep: true }
+  { deep: true },
 );
 
 // 首次挂载同步一次，确保默认值也写进组件配置（老数据缺字段时补齐）
@@ -190,19 +177,41 @@ if (!local.columns) local.columns = 4;
 if (local.gap === undefined) local.gap = 12;
 if (!Array.isArray(local.items)) {
   local.items = [
-    { title: '双层收纳 9.9RMB', img: 'https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/brand-wall/brand_1.png', url: '/goodsList?brand=1' },
-    { title: '双层收纳 29.9', img: 'https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/brand-wall/brand_2.png', url: '/goodsList?brand=2' },
-    { title: '双层收纳 29.9', img: 'https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/brand-wall/brand_3.png', url: '/goodsList?brand=3' },
-    { title: '双层收纳 29.9', img: 'https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/brand-wall/brand_4.png', url: '/goodsList?brand=4' }
+    {
+      title: "双层收纳 9.9RMB",
+      img: "https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/brand-wall/brand_1.png",
+      url: "/goodsList?brand=1",
+    },
+    {
+      title: "双层收纳 29.9",
+      img: "https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/brand-wall/brand_2.png",
+      url: "/goodsList?brand=2",
+    },
+    {
+      title: "双层收纳 29.9",
+      img: "https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/brand-wall/brand_3.png",
+      url: "/goodsList?brand=3",
+    },
+    {
+      title: "双层收纳 29.9",
+      img: "https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/brand-wall/brand_4.png",
+      url: "/goodsList?brand=4",
+    },
   ];
 }
 
-const openImagePicker = inject<OpenImagePicker | null>('openImagePicker', null);
+const openImagePicker = inject<OpenImagePicker | null>("openImagePicker", null);
 
-const openLinkPicker = inject<OpenLinkPicker | null>('openLinkPicker', null);
+const openLinkPicker = inject<OpenLinkPicker | null>("openLinkPicker", null);
 
 /** 条目：{ title / url / img } 三件套之一 */
-type PanelItem = { title?: string; url?: string; img?: string; name?: string; [key: string]: unknown };
+type PanelItem = {
+  title?: string;
+  url?: string;
+  img?: string;
+  name?: string;
+  [key: string]: unknown;
+};
 
 function handleSelectImage(item: PanelItem) {
   if (openImagePicker) {
@@ -210,12 +219,12 @@ function handleSelectImage(item: PanelItem) {
       if (url) item.img = url;
     });
   } else {
-    ElMessageBox.prompt('请输入图片 URL 地址：', '上传品牌图', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      inputValue: item.img || '',
+    ElMessageBox.prompt("请输入图片 URL 地址：", "上传品牌图", {
+      confirmButtonText: "确定",
+      cancelButtonText: "取消",
+      inputValue: item.img || "",
       inputPattern: /^\S+$/,
-      inputErrorMessage: '图片地址不能为空'
+      inputErrorMessage: "图片地址不能为空",
     })
       .then((res) => {
         const value = String((res as { value?: string })?.value ?? "");
@@ -232,12 +241,12 @@ function handleSetLink(item: PanelItem) {
       if (!item.title && title) item.title = title;
     });
   } else {
-    ElMessageBox.prompt('请输入跳转链接（如 /goodsList）：', '设置跳转链接', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      inputValue: item.url || '',
+    ElMessageBox.prompt("请输入跳转链接（如 /goodsList）：", "设置跳转链接", {
+      confirmButtonText: "确定",
+      cancelButtonText: "取消",
+      inputValue: item.url || "",
       inputPattern: /^\S+$/,
-      inputErrorMessage: '链接不能为空'
+      inputErrorMessage: "链接不能为空",
     })
       .then((res) => {
         const value = String((res as { value?: string })?.value ?? "");
@@ -262,7 +271,7 @@ function handleAddImage() {
   (local.items ??= []).push({
     title: `品牌图 ${nextNum}`,
     img: `https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/brand-wall/brand_${iconIdx}.png`,
-    url: '/goodsList'
+    url: "/goodsList",
   });
 }
 </script>

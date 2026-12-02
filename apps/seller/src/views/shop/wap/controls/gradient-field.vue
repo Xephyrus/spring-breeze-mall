@@ -49,7 +49,7 @@ withDefaults(
     defaultStart: "",
     defaultEnd: "",
     label: "背景颜色",
-  }
+  },
 );
 
 defineEmits<{

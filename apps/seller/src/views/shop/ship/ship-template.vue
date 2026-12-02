@@ -12,7 +12,11 @@
       >
         <el-tab-pane label="运费模板" name="INFO">
           <el-empty v-if="!shipInfo.length" description="暂无运费模板，点击右上角「添加」创建" />
-          <table class="ncsc-default-table order m-b-30" :key="index" v-for="(item,index) in shipInfo">
+          <table
+            class="ncsc-default-table order m-b-30"
+            :key="index"
+            v-for="(item, index) in shipInfo"
+          >
             <tbody>
               <tr>
                 <td class="sep-row" colspan="20"></td>
@@ -20,10 +24,12 @@
               <tr>
                 <th colspan="20" class="template-head">
                   <div class="template-head-inner">
-                    <span class="temp-name">{{item.name}}</span>
-                    <el-tag v-if="item.pricingMethod==='FREE'" type="warning" size="small">包邮</el-tag>
+                    <span class="temp-name">{{ item.name }}</span>
+                    <el-tag v-if="item.pricingMethod === 'FREE'" type="warning" size="small">
+                      包邮
+                    </el-tag>
                     <div class="template-head-right">
-                      <time class="update-time" title="最后编辑时间">{{item.updateTime}}</time>
+                      <time class="update-time" title="最后编辑时间">{{ item.updateTime }}</time>
                       <a class="action-link" @click="edit(item)">修改</a>
                       <span class="action-split">|</span>
                       <a class="action-link" @click="remove(item.id ?? '')">删除</a>
@@ -31,7 +37,7 @@
                   </div>
                 </th>
               </tr>
-              <tr v-if="item.pricingMethod!=='FREE'">
+              <tr v-if="item.pricingMethod !== 'FREE'">
                 <td class="w10 bdl"></td>
                 <td class="cell-area tl w150">运送到</td>
                 <td class="w150">首件(重)</td>
@@ -39,21 +45,25 @@
                 <td class="w150">续件(重)</td>
                 <td class="w150 bdr">运费</td>
               </tr>
-              <template v-if="item.pricingMethod!=='FREE'">
-                <tr v-for="(children,index) in item.freightTemplateChildList" :key="index">
+              <template v-if="item.pricingMethod !== 'FREE'">
+                <tr v-for="(children, index) in item.freightTemplateChildList" :key="index">
                   <td class="bdl"></td>
-                  <td class="cell-area tl w150" style="width: 60%;white-space:normal;">{{children.area}}</td>
-                  <td>
-                    {{children.firstCompany}}
+                  <td class="cell-area tl w150" style="width: 60%; white-space: normal">
+                    {{ children.area }}
                   </td>
                   <td>
-                    <span class="yuan">￥</span><span class="integer">{{ $filters.unitPrice(children.firstPrice) }}</span>
+                    {{ children.firstCompany }}
                   </td>
                   <td>
-                    {{children.continuedCompany}}
+                    <span class="yuan">￥</span>
+                    <span class="integer">{{ $filters.unitPrice(children.firstPrice) }}</span>
+                  </td>
+                  <td>
+                    {{ children.continuedCompany }}
                   </td>
                   <td class="bdr">
-                    <span class="yuan">￥</span><span class="integer">{{ $filters.unitPrice(children.continuedPrice) }}</span>
+                    <span class="yuan">￥</span>
+                    <span class="integer">{{ $filters.unitPrice(children.continuedPrice) }}</span>
                   </td>
                 </tr>
               </template>
@@ -66,7 +76,10 @@
               <el-input v-model="form.name" maxlength="10" clearable style="width: 20%" />
             </el-form-item>
             <el-form-item label="计价方式" prop="pricingMethod">
-              <el-radio-group :model-value="form.pricingMethod" @update:model-value="(v) => (form.pricingMethod = String(v ?? ''))">
+              <el-radio-group
+                :model-value="form.pricingMethod"
+                @update:model-value="(v) => (form.pricingMethod = String(v ?? ''))"
+              >
                 <el-radio-button value="WEIGHT">按重量</el-radio-button>
                 <el-radio-button value="NUM">按件数</el-radio-button>
                 <el-radio-button value="FREE">包邮</el-radio-button>
@@ -92,11 +105,11 @@
                       <tbody>
                         <tr
                           class="bd-line"
-                          v-for="(item,index) in form.freightTemplateChildList"
+                          v-for="(item, index) in form.freightTemplateChildList"
                           :key="index"
                         >
                           <td class="col-area">
-                            <span class="area-group">{{ item.area || '未设置地区' }}</span>
+                            <span class="area-group">{{ item.area || "未设置地区" }}</span>
                           </td>
                           <td class="col-num">
                             <el-input-number
@@ -137,7 +150,7 @@
                             />
                           </td>
                           <td class="col-action">
-                            <a class="action-link" @click="editRegion(item,index)">选择地址</a>
+                            <a class="action-link" @click="editRegion(item, index)">选择地址</a>
                             <span class="action-split">|</span>
                             <a class="action-link" @click="removeTemplateChildren(index)">删除</a>
                           </td>
@@ -148,10 +161,8 @@
                   <div class="tbl-attach p-5">
                     <div class="div-error" v-if="saveError">
                       <i class="fa fa-exclamation-circle" aria-hidden="true"></i>
-                      指定地区城市为空或指定错误
-                      首(续)件(重)费应输入大于0的整数
+                      指定地区城市为空或指定错误 首(续)件(重)费应输入大于0的整数
                     </div>
-
                   </div>
                 </div>
               </div>
@@ -160,17 +171,15 @@
               <el-button v-if="form.pricingMethod !== 'FREE'" @click="addShipTemplateChildren()">
                 为指定城市设置运费模板
               </el-button>
-              <el-button @click="handleSubmit" type="primary" style="margin-right:5px">保存
+              <el-button @click="handleSubmit" type="primary" style="margin-right: 5px">
+                保存
               </el-button>
             </el-form-item>
           </el-form>
         </el-tab-pane>
       </el-tabs>
     </el-card>
-    <multiple-region ref="region" @selected="handleSelect">
-
-    </multiple-region>
-
+    <multiple-region ref="region" @selected="handleSelect"></multiple-region>
   </div>
 </template>
 
@@ -276,10 +285,7 @@ function init(): void {
   getData();
 }
 //切换tabPane
-function handleClickType(tab: {
-  paneName?: string | number;
-  props?: { name?: string };
-}): void {
+function handleClickType(tab: { paneName?: string | number; props?: { name?: string } }): void {
   const tabName = tab.paneName ?? tab.props?.name;
   if (tabName === "INFO") {
     getData();
@@ -364,9 +370,7 @@ function refresh(): void {
 //运费模板数据
 function getData(): void {
   API_Shop.getShipTemplate().then((res) => {
-    shipInfo.value = Array.isArray(res.result)
-      ? (res.result as unknown as FreightTemplate[])
-      : [];
+    shipInfo.value = Array.isArray(res.result) ? (res.result as unknown as FreightTemplate[]) : [];
   });
 }
 /**
@@ -452,10 +456,9 @@ function handleSubmit(): void {
       }
 
       if (operation.value === "ADD") {
-        API_Shop.addShipTemplate(
-          form.value as unknown as Record<string, unknown>,
-          { "Content-Type": "application/json;charset=utf-8" },
-        ).then((res) => {
+        API_Shop.addShipTemplate(form.value as unknown as Record<string, unknown>, {
+          "Content-Type": "application/json;charset=utf-8",
+        }).then((res) => {
           if (res.success) {
             Message.success("新增成功");
             operation.value = "INFO";
@@ -469,17 +472,15 @@ function handleSubmit(): void {
           String(form.value.id ?? ""),
           form.value as unknown as Record<string, unknown>,
           { "Content-Type": "application/json;charset=utf-8" },
-        ).then(
-          (res) => {
-            if (res.success) {
-              Message.success("新增成功");
-              operation.value = "INFO";
-              currentTab.value = "INFO";
-              csTab.value = false;
-              getData();
-            }
+        ).then((res) => {
+          if (res.success) {
+            Message.success("新增成功");
+            operation.value = "INFO";
+            currentTab.value = "INFO";
+            csTab.value = false;
+            getData();
           }
-        );
+        });
       }
     }
   });

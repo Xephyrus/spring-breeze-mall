@@ -7,7 +7,8 @@
         <template v-if="tabBar.first && tabBar.first.name">
           <el-icon><ArrowRight /></el-icon>
           <div class="bar">
-            {{ tabBar.first.name }} <el-icon><ArrowDown /></el-icon>
+            {{ tabBar.first.name }}
+            <el-icon><ArrowDown /></el-icon>
             <ul>
               <li v-for="item in tabBar.children" :key="item.id" @click="cateClick(item, 2)">
                 {{ item.name }}
@@ -18,7 +19,8 @@
         <template v-if="tabBar.second && tabBar.second.name">
           <el-icon><ArrowRight /></el-icon>
           <div class="bar">
-            {{ tabBar.second.name }} <el-icon><ArrowDown /></el-icon>
+            {{ tabBar.second.name }}
+            <el-icon><ArrowDown /></el-icon>
             <ul>
               <li v-for="item in tabBar.first?.children" :key="item.id" @click="cateClick(item, 3)">
                 {{ item.name }}
@@ -31,7 +33,7 @@
       <template v-else>
         <div class="result-label">全部结果</div>
         <el-icon><ArrowRight /></el-icon>
-        <div class="result-keyword">“{{params.keyword}}”</div>
+        <div class="result-keyword">“{{ params.keyword }}”</div>
       </template>
       <!-- 所选分类 -->
       <a
@@ -41,7 +43,9 @@
         :key="index"
         :title="item.name"
       >
-        <span>{{ item.type }}：</span><span>{{ item.name }}</span><el-icon><Close /></el-icon>
+        <span>{{ item.type }}：</span>
+        <span>{{ item.name }}</span>
+        <el-icon><Close /></el-icon>
       </a>
     </div>
 
@@ -49,9 +53,7 @@
     <div class="content">
       <!-- 品牌， 有图片，独立出来 -->
       <div class="brand" v-show="tagsContent[0].show && tagsContent[0].values.length">
-        <div>
-          {{ tagsContent[0].key }}：
-        </div>
+        <div>{{ tagsContent[0].key }}：</div>
         <div>
           <ul :class="{ 'show-more': tagsContent[0].more }">
             <li :class="{ 'is-active': !isGroupSelected(0) }" @click="selectAll(0)">
@@ -67,30 +69,35 @@
           </ul>
 
           <div class="btn" v-show="rowOverflow[0]">
-            <span @click="moreBrand(0)"
-              >{{ tagsContent[0].more ? "收起" : "更多"
-              }}<el-icon><ArrowUp v-if="tagsContent[0].more" /><ArrowDown v-else /></el-icon></span>
+            <span @click="moreBrand(0)">
+              {{ tagsContent[0].more ? "收起" : "更多" }}
+              <el-icon>
+                <ArrowUp v-if="tagsContent[0].more" />
+                <ArrowDown v-else />
+              </el-icon>
+            </span>
           </div>
         </div>
       </div>
 
       <!-- 其他筛选项 -->
       <template v-for="(tag, tagIndex) in tagsContent">
-        <div class="other" v-if="tag.show && tagIndex !== 0" v-show="tagIndex < showTagCount" :key="tagIndex">
+        <div
+          class="other"
+          v-if="tag.show && tagIndex !== 0"
+          v-show="tagIndex < showTagCount"
+          :key="tagIndex"
+        >
+          <div>{{ tag.key }}：</div>
           <div>
-            {{ tag.key }}：
-          </div>
-          <div>
-            <ul
-              :class="{ 'show-more': tag.more }"
-              :data-index="tagIndex"
-              class="list"
-            >
+            <ul :class="{ 'show-more': tag.more }" :data-index="tagIndex" class="list">
               <li
                 class="item"
                 :class="{ 'is-active': !isGroupSelected(tagIndex) }"
                 @click="selectAll(tagIndex)"
-              >全部</li>
+              >
+                全部
+              </li>
               <li
                 @click="selectBrand(item, tagIndex)"
                 class="item"
@@ -102,15 +109,19 @@
             </ul>
 
             <div class="btn" v-show="rowOverflow[tagIndex]">
-              <span @click="moreBrand(tagIndex)"
-                >{{ tag.more ? "收起" : "更多"
-                }}<el-icon><ArrowUp v-if="tag.more" /><ArrowDown v-else /></el-icon></span>
+              <span @click="moreBrand(tagIndex)">
+                {{ tag.more ? "收起" : "更多" }}
+                <el-icon>
+                  <ArrowUp v-if="tag.more" />
+                  <ArrowDown v-else />
+                </el-icon>
+              </span>
             </div>
           </div>
         </div>
       </template>
-      <div @click="moreOptions" v-if="tagsContent.length>4" class="more-options">
-      {{showTagCount===5?'更多筛选项':'收起筛选项'}}
+      <div @click="moreOptions" v-if="tagsContent.length > 4" class="more-options">
+        {{ showTagCount === 5 ? "更多筛选项" : "收起筛选项" }}
       </div>
     </div>
   </div>
@@ -119,15 +130,15 @@
 <script setup lang="ts">
 import { asDict, asArray, asString } from "@/types/vo/common";
 import type { CategoryNode, Id, PageQuery } from "@/types/vo/common";
-import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
-import { ArrowDown, ArrowRight, ArrowUp, Close } from '@element-plus/icons-vue';
-import * as APIGoods from '@/api/goods';
-import { useAppStore } from '@/stores/app';
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
+import { useRoute, useRouter } from "vue-router";
+import { ArrowDown, ArrowRight, ArrowUp, Close } from "@element-plus/icons-vue";
+import * as APIGoods from "@/api/goods";
+import { useAppStore } from "@/stores/app";
 
-defineOptions({ name: 'GoodsClassNav' });
+defineOptions({ name: "GoodsClassNav" });
 
-const emit = defineEmits(['getParams']);
+const emit = defineEmits(["getParams"]);
 
 const route = useRoute();
 
@@ -136,10 +147,10 @@ const router = useRouter();
 const appStore = useAppStore();
 
 const tabBar = ref<CategoryNode & { first?: CategoryNode | null; second?: CategoryNode | null }>({
-  name: '',
+  name: "",
   children: [],
   first: null,
-  second: null
+  second: null,
 });
 
 const showTagCount = ref(5); // 展示的搜索项数量
@@ -170,11 +181,11 @@ interface SelectedItem {
 const tagsContent = ref<FilterTag[]>([
   // 标签
   {
-    key: '品牌',
+    key: "品牌",
     more: false,
     show: true,
-    values: []
-  }
+    values: [],
+  },
 ]);
 
 const selectedItem = ref<SelectedItem[]>([]); // 已选分类集合 顶部展示
@@ -186,49 +197,59 @@ const rootEl = ref<HTMLElement | null>(null); // 根元素，用于测量行溢�
 const cateList = computed(() => (appStore.category || []) as CategoryNode[]); // 商品分类
 
 // 监听已选条件，来调用列表接口
-watch(selectedItem, (val) => {
-  const classification: string[] = [];
-  params.brandId = ''
-  params.prop = ''
-  val.forEach((item) => {
-    if (item.type === '品牌') {
-      params.brandId = brandIds.value.join('@');
-    } else {
-      const nameArr = item.name.split('、');
-      nameArr.forEach((name) => {
-        classification.push(item.type + '_' + name);
-      });
-    }
-  });
-  params.prop = classification.join('@');
-  getFilterList(params);
-  emit('getParams', params);
-}, { deep: true });
+watch(
+  selectedItem,
+  (val) => {
+    const classification: string[] = [];
+    params.brandId = "";
+    params.prop = "";
+    val.forEach((item) => {
+      if (item.type === "品牌") {
+        params.brandId = brandIds.value.join("@");
+      } else {
+        const nameArr = item.name.split("、");
+        nameArr.forEach((name) => {
+          classification.push(item.type + "_" + name);
+        });
+      }
+    });
+    params.prop = classification.join("@");
+    getFilterList(params);
+    emit("getParams", params);
+  },
+  { deep: true },
+);
 
 // 监听路由
-watch(() => route.query, () => {
-  if (route.query.categoryId) {
-    let cateId = String(route.query.categoryId).split(',')
-    Object.assign(params, route.query)
-    params.categoryId = cateId[cateId.length - 1]
-  } else {
-    Object.assign(params, route.query)
-  }
-  getFilterList(params)
-  getNav()
-}, { deep: true });
+watch(
+  () => route.query,
+  () => {
+    if (route.query.categoryId) {
+      let cateId = String(route.query.categoryId).split(",");
+      Object.assign(params, route.query);
+      params.categoryId = cateId[cateId.length - 1];
+    } else {
+      Object.assign(params, route.query);
+    }
+    getFilterList(params);
+    getNav();
+  },
+  { deep: true },
+);
 
-function getNav () { // 获取商品分类，分类下展示
-  if (!route.query.categoryId) return
-  if (!cateList.value.length) { // 商品分类存储在localstorage，接口未调用成功前再次刷新数据
+function getNav() {
+  // 获取商品分类，分类下展示
+  if (!route.query.categoryId) return;
+  if (!cateList.value.length) {
+    // 商品分类存储在localstorage，接口未调用成功前再次刷新数据
     setTimeout(() => {
-      getNav()
-    }, 500)
-    return
+      getNav();
+    }, 500);
+    return;
   }
-  const arr = String(route.query.categoryId).split(',')
-  const source = cateList.value.find((e) => e.id === arr[0])
-  if (!source) return
+  const arr = String(route.query.categoryId).split(",");
+  const source = cateList.value.find((e) => e.id === arr[0]);
+  if (!source) return;
   const newTabBar = {
     id: source.id,
     name: source.name,
@@ -236,46 +257,47 @@ function getNav () { // 获取商品分类，分类下展示
     children: source.children || [],
     first: null as CategoryNode | null,
     second: null as CategoryNode | null,
-  }
+  };
   if (arr.length > 1) {
-    newTabBar.first = newTabBar.children.find((e) => e.id === arr[1]) || null
+    newTabBar.first = newTabBar.children.find((e) => e.id === arr[1]) || null;
   }
   if (arr.length > 2 && newTabBar.first && newTabBar.first.children) {
-    newTabBar.second = newTabBar.first.children.find((e) => e.id === arr[2]) || null
+    newTabBar.second = newTabBar.first.children.find((e) => e.id === arr[2]) || null;
   }
-  tabBar.value = newTabBar
+  tabBar.value = newTabBar;
 }
 
-function cateClick (item: CategoryNode, index: number) { // 点选分类
+function cateClick(item: CategoryNode, index: number) {
+  // 点选分类
   switch (index) {
     case 1:
       router.push({
-        path: '/goods-list',
-        query: {categoryId: item.id}
-      })
+        path: "/goods-list",
+        query: { categoryId: item.id },
+      });
       break;
     case 2:
       router.push({
-        path: '/goods-list',
-        query: {categoryId: [item.parentId, item.id].toString()}
-      })
+        path: "/goods-list",
+        query: { categoryId: [item.parentId, item.id].toString() },
+      });
       break;
     case 3:
       router.push({
-        path: '/goods-list',
-        query: {categoryId: [tabBar.value.id, item.parentId, item.id].toString()}
-      })
+        path: "/goods-list",
+        query: { categoryId: [tabBar.value.id, item.parentId, item.id].toString() },
+      });
       break;
   }
 }
 
-function isGroupSelected (index: number) {
+function isGroupSelected(index: number) {
   const group = tagsContent.value[index];
   if (!group) return false;
   return selectedItem.value.some((selected) => selected.type === group.key);
 }
 
-function selectAll (index: number) {
+function selectAll(index: number) {
   const group = tagsContent.value[index];
   if (!group) return;
   const selectedIndex = selectedItem.value.findIndex((selected) => selected.type === group.key);
@@ -284,12 +306,12 @@ function selectAll (index: number) {
 }
 
 /** 筛选项取值可能是字符串，也可能是 { name, value }，统一取展示文案 */
-function filterValueLabel (item: unknown): string {
-  if (typeof item === 'string' || typeof item === 'number') return String(item);
+function filterValueLabel(item: unknown): string {
+  if (typeof item === "string" || typeof item === "number") return String(item);
   return asString(asDict(item).name);
 }
 
-function selectBrand (item: unknown, index: number) {
+function selectBrand(item: unknown, index: number) {
   const type = asString(tagsContent.value[index]?.key);
   if (selectedItem.value.some((selected) => selected.type === type)) {
     return;
@@ -297,7 +319,7 @@ function selectBrand (item: unknown, index: number) {
   const name = filterValueLabel(item);
   selectedItem.value.push({
     type,
-    name
+    name,
   });
   tagsContent.value[index].show = false;
   if (index === 0) {
@@ -305,7 +327,7 @@ function selectBrand (item: unknown, index: number) {
   }
 }
 
-function cancelSelected (item: SelectedItem, index: number) {
+function cancelSelected(item: SelectedItem, index: number) {
   // 顶部栏 取消已选中的项
   selectedItem.value.splice(index, 1);
 
@@ -315,39 +337,41 @@ function cancelSelected (item: SelectedItem, index: number) {
       tag.more = false;
     }
   });
-  if (item.type === '品牌') {
+  if (item.type === "品牌") {
     brandIds.value = [];
   }
 }
 
-function moreBrand (index: number) {
+function moreBrand(index: number) {
   // 更多按钮
-  const flag = !tagsContent.value[index].more
-  tagsContent.value[index]['more'] = flag
-  nextTick(() => measureRows())
+  const flag = !tagsContent.value[index].more;
+  tagsContent.value[index]["more"] = flag;
+  nextTick(() => measureRows());
 }
 
-function measureRows () {
-  if (!rootEl.value) return
-  const next: Record<string, boolean> = {}
-  const brand = rootEl.value.querySelector('.brand ul') as HTMLElement | null
+function measureRows() {
+  if (!rootEl.value) return;
+  const next: Record<string, boolean> = {};
+  const brand = rootEl.value.querySelector(".brand ul") as HTMLElement | null;
   if (brand && brand.offsetParent) {
-    next[0] = !!(tagsContent.value[0] && tagsContent.value[0].more) || brand.scrollHeight > brand.clientHeight + 1
+    next[0] =
+      !!(tagsContent.value[0] && tagsContent.value[0].more) ||
+      brand.scrollHeight > brand.clientHeight + 1;
   }
-  rootEl.value.querySelectorAll('.other .list').forEach((node) => {
-    const list = node as HTMLElement
-    if (!list.offsetParent) return
-    const index = Number(list.dataset.index)
-    const tag = tagsContent.value[index]
-    next[index] = !!(tag && tag.more) || list.scrollHeight > list.clientHeight + 1
-  })
-  const prev = rowOverflow.value
-  const keys = new Set([...Object.keys(prev), ...Object.keys(next)])
-  const changed = [...keys].some((key) => !!prev[key] !== !!next[key])
-  if (changed) rowOverflow.value = next
+  rootEl.value.querySelectorAll(".other .list").forEach((node) => {
+    const list = node as HTMLElement;
+    if (!list.offsetParent) return;
+    const index = Number(list.dataset.index);
+    const tag = tagsContent.value[index];
+    next[index] = !!(tag && tag.more) || list.scrollHeight > list.clientHeight + 1;
+  });
+  const prev = rowOverflow.value;
+  const keys = new Set([...Object.keys(prev), ...Object.keys(next)]);
+  const changed = [...keys].some((key) => !!prev[key] !== !!next[key]);
+  if (changed) rowOverflow.value = next;
 }
 
-function appendBrandIdsByNames (names: string[]) {
+function appendBrandIdsByNames(names: string[]) {
   const selectedNames = names || [];
   const brands = tagsContent.value[0]?.values ?? [];
   brands.forEach((val) => {
@@ -359,17 +383,17 @@ function appendBrandIdsByNames (names: string[]) {
   });
 }
 
-function getFilterList (params: PageQuery) {
+function getFilterList(params: PageQuery) {
   // 筛选、分类  列表
   APIGoods.filterList(params).then((res) => {
     if (res.success) {
       const data = asDict(res.result);
       const hiddenKeys = new Set(selectedItem.value.map((item) => item.type));
       const brandTag: FilterTag = {
-        key: '品牌',
+        key: "品牌",
         more: false,
-        show: !hiddenKeys.has('品牌'),
-        values: asArray<FilterValue>(data.brands)
+        show: !hiddenKeys.has("品牌"),
+        values: asArray<FilterValue>(data.brands),
       };
       // paramOptions 为其他筛选维度，字段结构与 FilterTag 一致（接口边界收窄）
       tagsContent.value = [brandTag].concat(asArray<FilterTag>(data.paramOptions));
@@ -377,33 +401,33 @@ function getFilterList (params: PageQuery) {
         item.show = !hiddenKeys.has(item.key);
         item.more = false;
       });
-      nextTick(() => measureRows())
+      nextTick(() => measureRows());
     }
   });
 }
 
 // 展示更多搜索项
-function moreOptions () {
-  showTagCount.value = showTagCount.value === 5 ? 100 : 5
-  nextTick(() => measureRows())
+function moreOptions() {
+  showTagCount.value = showTagCount.value === 5 ? 100 : 5;
+  nextTick(() => measureRows());
 }
 
 onMounted(() => {
   // 有分类id就根据id搜索
   if (route.query.categoryId) {
-    let cateId = String(route.query.categoryId).split(',')
-    Object.assign(params, route.query)
-    params.categoryId = cateId[cateId.length - 1]
+    let cateId = String(route.query.categoryId).split(",");
+    Object.assign(params, route.query);
+    params.categoryId = cateId[cateId.length - 1];
   } else {
-    Object.assign(params, route.query)
+    Object.assign(params, route.query);
   }
   getFilterList(params);
   getNav();
-  window.addEventListener('resize', measureRows)
+  window.addEventListener("resize", measureRows);
 });
 
 onBeforeUnmount(() => {
-  window.removeEventListener('resize', measureRows)
+  window.removeEventListener("resize", measureRows);
 });
 </script>
 
@@ -442,7 +466,7 @@ onBeforeUnmount(() => {
 
   .result-keyword {
     margin-left: 4px;
-    color: #171A26;
+    color: #171a26;
     font-size: 15px;
     font-weight: 600;
   }
@@ -463,7 +487,7 @@ onBeforeUnmount(() => {
     border: 1px solid #e5e5e5;
     border-radius: 4px;
     background: #fff;
-    color: #171A26;
+    color: #171a26;
     font-size: 14px;
     line-height: 26px;
 
@@ -501,7 +525,7 @@ onBeforeUnmount(() => {
         width: 33.33%;
         padding: 6px 8px;
         box-sizing: border-box;
-        color: #171A26;
+        color: #171a26;
         font-size: 14px;
         line-height: 20px;
         text-align: left;
@@ -629,7 +653,7 @@ onBeforeUnmount(() => {
         span {
           display: block;
           overflow: visible;
-          color: #171A26;
+          color: #171a26;
           text-align: left;
           font-size: 14px;
           font-weight: 400;
@@ -709,7 +733,7 @@ onBeforeUnmount(() => {
         height: 44px;
         margin: 0 40px 0 0;
         line-height: 44px;
-        color: #171A26;
+        color: #171a26;
         overflow: visible;
         white-space: nowrap;
         text-overflow: clip;
@@ -756,7 +780,7 @@ onBeforeUnmount(() => {
     }
   }
 }
-.more-options{
+.more-options {
   margin: 0;
   padding: 10px 16px;
   color: #438cde;
@@ -764,7 +788,7 @@ onBeforeUnmount(() => {
   cursor: pointer;
   text-align: right;
 }
-.more-options:hover{
+.more-options:hover {
   color: $theme_color;
 }
 /** 其他筛选项  end */

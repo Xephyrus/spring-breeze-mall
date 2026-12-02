@@ -60,7 +60,12 @@
         class="mt_10"
         style="width: 100%"
       >
-        <el-table-column prop="promotionName" label="活动名称" min-width="140" show-overflow-tooltip />
+        <el-table-column
+          prop="promotionName"
+          label="活动名称"
+          min-width="140"
+          show-overflow-tooltip
+        />
         <el-table-column prop="storeName" label="店铺名称" min-width="120" show-overflow-tooltip />
         <el-table-column label="优惠规则" min-width="240" show-overflow-tooltip>
           <template #default="{ row }">
@@ -97,7 +102,15 @@
       </el-table>
 
       <div class="mt_10" style="display: flex; justify-content: flex-end">
-        <TablePager v-model:page="searchForm.pageNumber" v-model:size="searchForm.pageSize" :total="total" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[20, 50, 100]" @current-change="changePage" @size-change="changePageSize" />
+        <TablePager
+          v-model:page="searchForm.pageNumber"
+          v-model:size="searchForm.pageSize"
+          :total="total"
+          layout="total, sizes, prev, pager, next, jumper"
+          :page-sizes="[20, 50, 100]"
+          @current-change="changePage"
+          @size-change="changePageSize"
+        />
       </div>
     </el-card>
   </div>
@@ -139,7 +152,6 @@ type FullDiscountSearchForm = {
   endTime?: number | null;
 };
 
-
 type RuleItem = {
   fullMinus?: number | string;
   fullNum?: number | string;
@@ -172,8 +184,10 @@ const currentActivityType = computed(() => {
   }
   const routePath = String(route.path || "");
   const routeName = String(route.name || "");
-  if (routePath.includes("single-reduction") || routeName.includes("single-reduction")) return "SINGLE_REDUCTION";
-  if (routePath.includes("full-count-minus") || routeName.includes("full-count-minus")) return "FULL_COUNT_MINUS";
+  if (routePath.includes("single-reduction") || routeName.includes("single-reduction"))
+    return "SINGLE_REDUCTION";
+  if (routePath.includes("full-count-minus") || routeName.includes("full-count-minus"))
+    return "FULL_COUNT_MINUS";
   if (routePath.includes("full-rate") || routeName.includes("full-rate")) {
     return "FULL_RATE";
   }
@@ -280,7 +294,7 @@ function promotionStatusText(status: PromotionStatus | undefined) {
 }
 
 function promotionStatusTagType(
-  status: PromotionStatus | undefined
+  status: PromotionStatus | undefined,
 ): "info" | "success" | "danger" | "warning" {
   const map: Record<string, "info" | "success" | "danger"> = {
     NEW: "info",
@@ -343,17 +357,20 @@ function getDataList() {
     ...searchForm,
     activityType: currentActivityType.value,
   };
-  getFullDiscountList(query).then((res) => {
-    if (version !== queryVersion) return;
-    if (res.success) {
-      data.value = res.result?.records || [];
-      total.value = res.result?.total || 0;
-    }
-  }).catch(() => {
-    if (version === queryVersion) ElMessage.error("活动列表加载失败，请点击搜索重试");
-  }).finally(() => {
-    if (version === queryVersion) loading.value = false;
-  });
+  getFullDiscountList(query)
+    .then((res) => {
+      if (version !== queryVersion) return;
+      if (res.success) {
+        data.value = res.result?.records || [];
+        total.value = res.result?.total || 0;
+      }
+    })
+    .catch(() => {
+      if (version === queryVersion) ElMessage.error("活动列表加载失败，请点击搜索重试");
+    })
+    .finally(() => {
+      if (version === queryVersion) loading.value = false;
+    });
 }
 
 function view(row: unknown) {

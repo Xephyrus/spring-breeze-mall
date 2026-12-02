@@ -163,9 +163,7 @@ const local = reactive<PanelOptions>({
   list: Array.isArray(props.res.options?.list) ? props.res.options.list : [],
 });
 if (!Array.isArray(local.list) || !local.list.length) {
-  local.list = [
-    { videoUrl: "", poster: "", autoplay: false, aspectRatio: "16:9" },
-  ];
+  local.list = [{ videoUrl: "", poster: "", autoplay: false, aspectRatio: "16:9" }];
 }
 
 watch(
@@ -173,7 +171,7 @@ watch(
   () => {
     emit("update:options", { ...local });
   },
-  { deep: true }
+  { deep: true },
 );
 
 // 首次挂载同步一次，确保默认值也写进组件配置（老数据缺字段时补齐）
@@ -189,9 +187,9 @@ const defaults = ref<Record<string, string>>(DEFAULTS as Record<string, string>)
 const activeTab = ref("content");
 
 const tabs = ref([
-        { key: "content", title: "内容" },
-        { key: "style", title: "样式" },
-      ]);
+  { key: "content", title: "内容" },
+  { key: "style", title: "样式" },
+]);
 
 const aspectOptions = ref(["16:9", "4:3", "1:1"]);
 
@@ -200,14 +198,14 @@ const picModelFlag = ref(false);
 const currentField = ref("videoUrl");
 
 const item = computed(() => {
-      return local.list?.[0];
-    });
+  return local.list?.[0];
+});
 
 type MediaField = "videoUrl" | "poster";
 
 /** 当前在选哪个字段；选视频字段就要求素材库切到视频分类 */
 const pickerMediaType = computed<"IMAGE" | "VIDEO">(() =>
-  currentField.value === "videoUrl" ? "VIDEO" : "IMAGE"
+  currentField.value === "videoUrl" ? "VIDEO" : "IMAGE",
 );
 
 /**
@@ -233,7 +231,6 @@ function callbackSelected(payload: { url?: string }) {
     (target as Record<string, unknown>)[field] = url;
   }
 }
-
 </script>
 
 <style scoped lang="scss">

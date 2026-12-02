@@ -99,17 +99,27 @@
       </div>
     </div>
 
-    <el-dialog title="店铺入驻协议" v-model="showAgreement" width="900px" :show-close="false" :close-on-click-modal="false">
+    <el-dialog
+      title="店铺入驻协议"
+      v-model="showAgreement"
+      width="900px"
+      :show-close="false"
+      :close-on-click-modal="false"
+    >
       <div class="agreement-scroll">
         <div class="agreeent-con" v-html="$sanitizeHtml(agreementCon)"></div>
       </div>
 
-      <template #footer><div style="text-align: center">
-        <p>
-          <el-checkbox v-model="checked">我已阅读并同意以上协议</el-checkbox>
-        </p>
-        <el-button type="primary" :disabled="!checked" class="margin" @click="confirmAgreement">同意协议，填写资质信息</el-button>
-      </div></template>
+      <template #footer>
+        <div style="text-align: center">
+          <p>
+            <el-checkbox v-model="checked">我已阅读并同意以上协议</el-checkbox>
+          </p>
+          <el-button type="primary" :disabled="!checked" class="margin" @click="confirmAgreement">
+            同意协议，填写资质信息
+          </el-button>
+        </div>
+      </template>
     </el-dialog>
   </div>
 </template>
@@ -209,42 +219,46 @@ function getArticle() {
 }
 
 function getData(status: string) {
-  applyStatus().then((res) => {
-    if (!res.success) {
-      return;
-    }
-    if (!res.result) {
-      if (status === "init" && !agreementAccepted.value) {
-        showAgreement.value = true;
+  applyStatus()
+    .then((res) => {
+      if (!res.success) {
+        return;
       }
-      return;
-    }
+      if (!res.result) {
+        if (status === "init" && !agreementAccepted.value) {
+          showAgreement.value = true;
+        }
+        return;
+      }
 
-    assignApplyData(asDict(res.result));
-    if (status === "init") {
-      agreementAccepted.value = true;
-      sessionStorage.setItem("shopEntryAgreementAccepted", "1");
-      if (storeDisable.value === "APPLY") {
-        currentIndex.value = 0;
-      } else {
-        currentIndex.value = 3;
+      assignApplyData(asDict(res.result));
+      if (status === "init") {
+        agreementAccepted.value = true;
+        sessionStorage.setItem("shopEntryAgreementAccepted", "1");
+        if (storeDisable.value === "APPLY") {
+          currentIndex.value = 0;
+        } else {
+          currentIndex.value = 3;
+        }
       }
-    }
-  }).finally(() => {
-    if (status === "init") {
-      initLoading.value = false;
-    }
-  });
+    })
+    .finally(() => {
+      if (status === "init") {
+        initLoading.value = false;
+      }
+    });
 }
 
 function refreshApplyData() {
-  return applyStatus().then((res) => {
-    if (res.success && res.result) {
-      assignApplyData(asDict(res.result));
-    }
-  }).catch((err) => {
-    console.warn('获取入驻申请状态失败', err);
-  });
+  return applyStatus()
+    .then((res) => {
+      if (res.success && res.result) {
+        assignApplyData(asDict(res.result));
+      }
+    })
+    .catch((err) => {
+      console.warn("获取入驻申请状态失败", err);
+    });
 }
 
 // 下一步：先拉最新申请数据，再切步骤，避免第三步挂载后再改 content 触发校验
@@ -395,9 +409,8 @@ onMounted(() => {
 }
 .agreeent-con {
   max-height: 500px;
-  :deep(img){
+  :deep(img) {
     max-width: 100%;
-
   }
 }
 .agreement-scroll {

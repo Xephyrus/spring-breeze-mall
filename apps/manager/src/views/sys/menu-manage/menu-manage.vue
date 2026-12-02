@@ -1,7 +1,8 @@
 <template>
   <el-tabs
-      :model-value="activeTab"
-      @update:model-value="(v: string | number | undefined) => (activeTab = String(v ?? 'platform'))">
+    :model-value="activeTab"
+    @update:model-value="(v: string | number | undefined) => (activeTab = String(v ?? 'platform'))"
+  >
     <el-tab-pane label="平台菜单" name="platform">
       <managerMenu />
     </el-tab-pane>

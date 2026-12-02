@@ -71,7 +71,9 @@
     <el-card>
       <list-action-bar v-if="getType !== 'ACTIVITY'">
         <el-button type="primary" @click="add">添加优惠券</el-button>
-        <el-button class="activity-coupon-button" @click="addActivityCoupon">添加活动优惠券</el-button>
+        <el-button class="activity-coupon-button" @click="addActivityCoupon">
+          添加活动优惠券
+        </el-button>
         <el-button @click="delAll">批量关闭</el-button>
         <el-button type="warning" @click="receivePage()">优惠券领取记录</el-button>
       </list-action-bar>
@@ -86,12 +88,18 @@
         @selection-change="changeSelect"
       >
         <el-table-column type="selection" width="52" align="center" />
-        <el-table-column prop="couponName" label="优惠券名称" min-width="180" show-overflow-tooltip />
+        <el-table-column
+          prop="couponName"
+          label="优惠券名称"
+          min-width="180"
+          show-overflow-tooltip
+        />
         <el-table-column label="面额/折扣" width="150">
           <template #default="{ row }">
             <span v-if="row">
               <span v-if="row.couponType === 'PRICE'" :style="{ color: $mainColor }">
-                {{ $filters.unitPrice(row.price, "￥") }}</span>
+                {{ $filters.unitPrice(row.price, "￥") }}
+              </span>
               <span v-else>{{ row.couponDiscount }}折</span>
             </span>
           </template>
@@ -99,7 +107,8 @@
         <el-table-column label="已领取数量/总数量" width="180">
           <template #default="{ row }">
             <span v-if="row">
-              {{ row.receivedNum }}/{{ row.publishNum === 0 ? "不限制" : row.publishNum }}</span>
+              {{ row.receivedNum }}/{{ row.publishNum === 0 ? "不限制" : row.publishNum }}
+            </span>
           </template>
         </el-table-column>
         <el-table-column label="已被使用的数量/已领取数量" width="200">
@@ -109,7 +118,9 @@
         </el-table-column>
         <el-table-column label="获取方式" width="120">
           <template #default="{ row }">
-            <el-tag v-if="row" :type="getTypeTagType(row.getType)">{{ getTypeText(row.getType) }}</el-tag>
+            <el-tag v-if="row" :type="getTypeTagType(row.getType)">
+              {{ getTypeText(row.getType) }}
+            </el-tag>
           </template>
         </el-table-column>
         <el-table-column label="优惠券类型" width="120">
@@ -128,7 +139,11 @@
         </el-table-column>
         <el-table-column label="活动时间" width="200">
           <template #default="{ row }">
-            <div v-if="row" class="activity-time" v-html="$sanitizeHtml(formatActivityTime(row))"></div>
+            <div
+              v-if="row"
+              class="activity-time"
+              v-html="$sanitizeHtml(formatActivityTime(row))"
+            ></div>
           </template>
         </el-table-column>
         <el-table-column
@@ -182,7 +197,15 @@
       </el-table>
 
       <div class="mt_10" style="display: flex; justify-content: flex-end">
-        <TablePager v-model:page="searchForm.pageNumber" v-model:size="searchForm.pageSize" :total="total" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[20, 50, 100]" @current-change="handleCurrentChange" @size-change="handleSizeChange" />
+        <TablePager
+          v-model:page="searchForm.pageNumber"
+          v-model:size="searchForm.pageSize"
+          :total="total"
+          layout="total, sizes, prev, pager, next, jumper"
+          :page-sizes="[20, 50, 100]"
+          @current-change="handleCurrentChange"
+          @size-change="handleSizeChange"
+        />
       </div>
     </el-card>
   </div>
@@ -193,14 +216,8 @@ import { useTable } from "@/utils/use-table";
 import ListActionBar from "@/components/list-action-bar.vue";
 import { ref, computed, watch, nextTick, onMounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import {
-  getPlatformCouponList,
-  updatePlatformCouponStatus,
-} from "@/api/promotion";
-import {
-  formatPromotionCouponValidityHtml,
-  type PromotionValidityRow,
-} from "@/utils/promotions";
+import { getPlatformCouponList, updatePlatformCouponStatus } from "@/api/promotion";
+import { formatPromotionCouponValidityHtml, type PromotionValidityRow } from "@/utils/promotions";
 import { ElMessage } from "element-plus";
 import type { FormInstance, TableInstance } from "element-plus";
 import { Modal } from "@/utils/message";
@@ -218,8 +235,6 @@ type CouponRow = {
   startTime?: string;
   endTime?: string;
 };
-
-
 
 function asRow(row: unknown): CouponRow {
   return row as CouponRow;
@@ -333,7 +348,7 @@ watch(
     if (fullPath == "/promotions/manager-coupon") {
       init();
     }
-  }
+  },
 );
 watch(
   () => props.selectedList,
@@ -344,7 +359,7 @@ watch(
       syncTableSelection(val as CouponRow[]);
     });
   },
-  { deep: true }
+  { deep: true },
 );
 
 /** 表格列：活动时间 / 有效期 */
@@ -363,7 +378,7 @@ function promotionStatusText(status: string | undefined) {
 }
 
 function promotionStatusTagType(
-  status: string | undefined
+  status: string | undefined,
 ): "info" | "success" | "danger" | "warning" {
   const map: Record<string, "info" | "success" | "danger"> = {
     NEW: "info",
@@ -385,7 +400,7 @@ function scopeTypeText(type: string | undefined) {
 }
 
 function scopeTypeTagType(
-  type: string | undefined
+  type: string | undefined,
 ): "info" | "success" | "danger" | "warning" | "primary" {
   const map: Record<string, "info" | "warning" | "primary"> = {
     ALL: "info",
@@ -407,7 +422,7 @@ function getTypeText(type: string | undefined) {
 }
 
 function getTypeTagType(
-  type: string | undefined
+  type: string | undefined,
 ): "danger" | "warning" | "success" | "info" | "primary" | undefined {
   const map: Record<string, "danger" | "warning" | "success"> = {
     FREE: "danger",
@@ -427,7 +442,7 @@ function couponTypeText(row: unknown) {
 }
 
 function couponTypeTagType(
-  type: string | undefined
+  type: string | undefined,
 ): "primary" | "info" | "success" | "warning" | "danger" | undefined {
   const map: Record<string, "primary" | "info"> = {
     DISCOUNT: "primary",

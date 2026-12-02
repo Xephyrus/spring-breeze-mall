@@ -4,9 +4,9 @@
   </svg>
 </template>
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed } from "vue";
 
-defineOptions({ name: 'svg-icon' })
+defineOptions({ name: "svg-icon" });
 
 const props = defineProps({
   iconClass: {
@@ -15,21 +15,21 @@ const props = defineProps({
   },
   className: {
     type: String,
-    default: '',
+    default: "",
   },
-})
+});
 
 const iconName = computed(() => {
-  return `#icon-${props.iconClass}`
-})
+  return `#icon-${props.iconClass}`;
+});
 
 const svgClass = computed(() => {
   if (props.className) {
-    return 'svg-icon ' + props.className
+    return "svg-icon " + props.className;
   } else {
-    return 'svg-icon'
+    return "svg-icon";
   }
-})
+});
 </script>
 <style scoped>
 .svg-icon {

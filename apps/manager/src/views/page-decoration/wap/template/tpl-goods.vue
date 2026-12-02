@@ -13,12 +13,9 @@
               ¥{{ unitPrice(g.price) }}
             </div>
             <div class="g-bottom">
-              <span
-                v-if="showSales && g.sales != null"
-                class="g-sales"
-                :style="salesStyle"
-                >已售 {{ g.sales }} 件</span
-              >
+              <span v-if="showSales && g.sales != null" class="g-sales" :style="salesStyle">
+                已售 {{ g.sales }} 件
+              </span>
               <span
                 v-if="cartShow"
                 class="g-cart"
@@ -83,192 +80,189 @@ import { unitPrice } from "@/utils/filters";
 defineOptions({ name: "tpl_goods" });
 
 const props = defineProps({
-    res: { type: Object, default: () => ({}) },
-  });
+  res: { type: Object, default: () => ({}) },
+});
 
 const selected = ref({ index: 0, val: "" });
 
 const goodsData = ref<Array<Record<string, unknown>>>([]);
 
 const first = computed(() => {
-      return (props.res.list && props.res.list[0]) || {};
-    });
+  return (props.res.list && props.res.list[0]) || {};
+});
 /** 新版标记：面板写入过 layout 字段（老数据没有该字段，走 legacy 样式） */
 const isNew = computed(() => first.value.layout !== undefined);
 
 const layout = computed(() => {
-      return first.value.layout || "list";
-    });
+  return first.value.layout || "list";
+});
 
 const showName = computed(() => {
-      return first.value.showName !== false;
-    });
+  return first.value.showName !== false;
+});
 
 const showPrice = computed(() => {
-      return first.value.showPrice !== false;
-    });
+  return first.value.showPrice !== false;
+});
 
 const showSales = computed(() => {
-      return first.value.showSales !== false;
-    });
+  return first.value.showSales !== false;
+});
 
 const cartShow = computed(() => {
-      return first.value.cartShow !== false;
-    });
+  return first.value.cartShow !== false;
+});
 
 const cartStyle = computed(() => {
-      return first.value.cartStyle || "plus";
-    });
+  return first.value.cartStyle || "plus";
+});
 
 const themePrice = computed(() => {
-      return "#FF5C58";
-    });
+  return "#FF5C58";
+});
 
 const priceColor = computed(() => {
-      return props.res.toneMode === "custom" && props.res.priceColor
-        ? props.res.priceColor
-        : themePrice;
-    });
+  return props.res.toneMode === "custom" && props.res.priceColor
+    ? props.res.priceColor
+    : themePrice;
+});
 
 const priceStyle = computed(() => {
-      return { color: priceColor.value };
-    });
+  return { color: priceColor.value };
+});
 
 const nameStyle = computed(() => {
-      return props.res.titleColor ? { color: props.res.titleColor } : {};
-    });
+  return props.res.titleColor ? { color: props.res.titleColor } : {};
+});
 
 const salesStyle = computed(() => {
-      return props.res.salesColor ? { color: props.res.salesColor } : {};
-    });
+  return props.res.salesColor ? { color: props.res.salesColor } : {};
+});
 
 const cartStyleObj = computed(() => {
-      return { background: priceColor.value };
-    });
+  return { background: priceColor.value };
+});
 /** 设计稿按 2 倍图切，展示时统一折半 */
 const px = (v: unknown) => `${(Number(v) || 0) / 2}px`;
 
 const wrapperStyle = computed(() => {
-      const res = props.res;
-      if (!isNew.value) {
-        return {};
-      }
-      const bg =
-        !res.bgColor2 || res.bgColor1 === res.bgColor2
-          ? res.bgColor1
-          : `linear-gradient(180deg, ${res.bgColor1}, ${res.bgColor2})`;
-      return {
-        background: bg,
-        padding: `${px(res.paddingTop)} ${px(res.paddingX)} ${px(res.paddingBottom)}`,
-        marginBottom: px(res.pageGap),
-        borderRadius: px(res.borderRadius),
-        overflow: Number(res.borderRadius) > 0 ? "hidden" : "visible",
-      };
-    });
+  const res = props.res;
+  if (!isNew.value) {
+    return {};
+  }
+  const bg =
+    !res.bgColor2 || res.bgColor1 === res.bgColor2
+      ? res.bgColor1
+      : `linear-gradient(180deg, ${res.bgColor1}, ${res.bgColor2})`;
+  return {
+    background: bg,
+    padding: `${px(res.paddingTop)} ${px(res.paddingX)} ${px(res.paddingBottom)}`,
+    marginBottom: px(res.pageGap),
+    borderRadius: px(res.borderRadius),
+    overflow: Number(res.borderRadius) > 0 ? "hidden" : "visible",
+  };
+});
 
 const listStyle = computed(() => {
-      const gap = px(props.res.contentGap ?? 10);
-      return { gap, "--g-gap": gap };
-    });
+  const gap = px(props.res.contentGap ?? 10);
+  return { gap, "--g-gap": gap };
+});
 
 const itemStyle = computed(() => {
-      const r = px(props.res.contentRadius);
-      return { borderRadius: r, overflow: Number(props.res.contentRadius) > 0 ? "hidden" : "visible" };
-    });
+  const r = px(props.res.contentRadius);
+  return { borderRadius: r, overflow: Number(props.res.contentRadius) > 0 ? "hidden" : "visible" };
+});
 
 const displayGoods = computed(() => {
-      if (first.value.dataMode === "goods") {
-        return (first.value.goodsList || []).map((g: Record<string, unknown>) => ({
-          name: g.goodsName,
-          price: g.price,
-          img: g.thumbnail,
-          sales: g.buyCount != null ? g.buyCount : null,
-        }));
-      }
-      return goodsData.value;
-    });
+  if (first.value.dataMode === "goods") {
+    return (first.value.goodsList || []).map((g: Record<string, unknown>) => ({
+      name: g.goodsName,
+      price: g.price,
+      img: g.thumbnail,
+      sales: g.buyCount != null ? g.buyCount : null,
+    }));
+  }
+  return goodsData.value;
+});
 
 const goodsBlock = computed(() => {
-      return props.res && props.res.list && props.res.list[0] ? props.res.list[0] : null;
-    });
+  return props.res && props.res.list && props.res.list[0] ? props.res.list[0] : null;
+});
 
 function loadGoods() {
-      const item = first;
-      if (!isNew.value || item.value.dataMode === "goods") {
-        return;
-      }
-      // 查询参数会按"数据来源"动态补字段（分类/品牌/店铺/排序），这里声明成宽类型
-      const params: Record<string, unknown> = {
-        pageNumber: 1,
-        pageSize: item.value.count || 6,
-        goodsStatus: "UPPER",
-      };
-      if (item.value.dataMode === "category" && item.value.categoryId) {
-        // category_path 以逗号包裹，前后补逗号避免误匹配
-        params.categoryPath = `,${item.value.categoryId},`;
-      }
-      if (item.value.dataMode === "brand" && item.value.brandId) {
-        params.brandId = item.value.brandId;
-      }
-      if (item.value.dataMode === "store" && item.value.storeId) {
-        params.storeId = item.value.storeId;
-      }
-      if (item.value.sortType === "sales") {
-        params.sort = "buyCount";
-        params.order = "desc";
-      } else if (item.value.sortType === "price") {
-        params.sort = "price";
-        params.order = "asc";
-      }
-      getGoodsListData(params)
-        .then((res) => {
-          const records = ((res && res.result && res.result.records) || []) as Array<Record<string, unknown>>;
-          goodsData.value = records.map((g: Record<string, unknown>) => ({
-            name: g.goodsName,
-            price: g.price,
-            img: g.thumbnail || g.small || g.original,
-            sales: g.buyCount != null ? g.buyCount : null,
-          }));
-        })
-        .catch(() => {
-          goodsData.value = [];
-        });
-    
+  const item = first;
+  if (!isNew.value || item.value.dataMode === "goods") {
+    return;
+  }
+  // 查询参数会按"数据来源"动态补字段（分类/品牌/店铺/排序），这里声明成宽类型
+  const params: Record<string, unknown> = {
+    pageNumber: 1,
+    pageSize: item.value.count || 6,
+    goodsStatus: "UPPER",
+  };
+  if (item.value.dataMode === "category" && item.value.categoryId) {
+    // category_path 以逗号包裹，前后补逗号避免误匹配
+    params.categoryPath = `,${item.value.categoryId},`;
+  }
+  if (item.value.dataMode === "brand" && item.value.brandId) {
+    params.brandId = item.value.brandId;
+  }
+  if (item.value.dataMode === "store" && item.value.storeId) {
+    params.storeId = item.value.storeId;
+  }
+  if (item.value.sortType === "sales") {
+    params.sort = "buyCount";
+    params.order = "desc";
+  } else if (item.value.sortType === "price") {
+    params.sort = "price";
+    params.order = "asc";
+  }
+  getGoodsListData(params)
+    .then((res) => {
+      const records = ((res && res.result && res.result.records) || []) as Array<
+        Record<string, unknown>
+      >;
+      goodsData.value = records.map((g: Record<string, unknown>) => ({
+        name: g.goodsName,
+        price: g.price,
+        img: g.thumbnail || g.small || g.original,
+        sales: g.buyCount != null ? g.buyCount : null,
+      }));
+    })
+    .catch(() => {
+      goodsData.value = [];
+    });
 }
 
 function isGoodsVisible(item: Record<string, unknown>) {
-      if (!item) {
-        return false;
-      }
-      if (item.___index != undefined) {
-        return selected.value.index == item.___index;
-      }
-      return selected.value.val == item.type;
-    
+  if (!item) {
+    return false;
+  }
+  if (item.___index != undefined) {
+    return selected.value.index == item.___index;
+  }
+  return selected.value.val == item.type;
 }
 
 function handleClickTitle(val: { title?: string; type?: string }, index: number | string) {
   selected.value.index = Number(index);
   selected.value.val = val.title ?? "";
-    
 }
 
 (() => {
-
-    if (isNew.value) {
-      loadGoods();
-    } else {
-      const block = goodsBlock;
-      if (block.value) {
-        const firstGoods = (block.value.listWay || []).find(Boolean);
-        if (firstGoods) {
-          selected.value.val = firstGoods.type;
-        } else if (block.value.titleWay && block.value.titleWay[0]) {
-          selected.value.val = block.value.titleWay[0].title;
-        }
+  if (isNew.value) {
+    loadGoods();
+  } else {
+    const block = goodsBlock;
+    if (block.value) {
+      const firstGoods = (block.value.listWay || []).find(Boolean);
+      if (firstGoods) {
+        selected.value.val = firstGoods.type;
+      } else if (block.value.titleWay && block.value.titleWay[0]) {
+        selected.value.val = block.value.titleWay[0].title;
       }
     }
-  
+  }
 })();
 
 /* TODO watch retained — review manually */

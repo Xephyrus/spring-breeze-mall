@@ -19,13 +19,19 @@
       <div class="panel-card panel-card-fill">
         <div class="section-title">基础设置</div>
         <div class="ctrl-row">
-          <div class="ctrl-label"><span class="required-star">*</span>模板名称</div>
+          <div class="ctrl-label">
+            <span class="required-star">*</span>
+            模板名称
+          </div>
           <div class="ctrl-body">
             <el-input v-model="res.name" maxlength="30" placeholder="请输入模板名称" />
           </div>
         </div>
         <div class="ctrl-row">
-          <div class="ctrl-label"><span class="required-star">*</span>页面标题</div>
+          <div class="ctrl-label">
+            <span class="required-star">*</span>
+            页面标题
+          </div>
           <div class="ctrl-body">
             <el-input v-model="res.title" maxlength="30" placeholder="请输入页面标题" />
           </div>
@@ -57,11 +63,7 @@
           <div class="section-tip upload-tip">上传图片 建议：宽度750px</div>
           <segment-field v-model="res.bgFill" label="填充方式" :options="bgFillOptions" />
         </template>
-        <color-field
-          v-model="res.topColor"
-          label="顶部颜色"
-          :default-value="defaults.topColor"
-        />
+        <color-field v-model="res.topColor" label="顶部颜色" :default-value="defaults.topColor" />
         <segment-field v-model="res.titleColor" label="标题颜色" :options="titleColorOptions" />
       </div>
     </template>

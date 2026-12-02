@@ -6,7 +6,11 @@
         <span class="box-tag tag-orange">外边距</span>
         <div class="link-toggle">
           <span class="link-label">联动</span>
-          <el-switch :model-value="marginLinked" @update:model-value="(v) => (marginLinked = Boolean(v))" size="small" />
+          <el-switch
+            :model-value="marginLinked"
+            @update:model-value="(v) => (marginLinked = Boolean(v))"
+            size="small"
+          />
         </div>
       </div>
 
@@ -46,7 +50,11 @@
           <span class="box-tag tag-green">内边距</span>
           <div class="link-toggle">
             <span class="link-label">联动</span>
-            <el-switch :model-value="paddingLinked" @update:model-value="(v) => (paddingLinked = Boolean(v))" size="small" />
+            <el-switch
+              :model-value="paddingLinked"
+              @update:model-value="(v) => (paddingLinked = Boolean(v))"
+              size="small"
+            />
           </div>
         </div>
 
@@ -91,7 +99,11 @@
         <span class="radius-title">圆角 border-radius</span>
         <div class="link-toggle">
           <span class="link-label">联动</span>
-          <el-switch :model-value="radiusLinked" @update:model-value="(v) => (radiusLinked = Boolean(v))" size="small" />
+          <el-switch
+            :model-value="radiusLinked"
+            @update:model-value="(v) => (radiusLinked = Boolean(v))"
+            size="small"
+          />
         </div>
       </div>
 
@@ -150,28 +162,28 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch, computed } from 'vue';
+import { ref, watch, computed } from "vue";
 
 const props = defineProps({
   margin: {
     type: Array,
-    default: () => [0, 0, 0, 0]
+    default: () => [0, 0, 0, 0],
   },
   padding: {
     type: Array,
-    default: () => [0, 0, 0, 0]
+    default: () => [0, 0, 0, 0],
   },
   radius: {
     type: Array,
-    default: () => [0, 0, 0, 0]
+    default: () => [0, 0, 0, 0],
   },
   showRadius: {
     type: Boolean,
-    default: true
-  }
+    default: true,
+  },
 });
 
-const emit = defineEmits(['update:margin', 'update:padding', 'update:radius', 'change']);
+const emit = defineEmits(["update:margin", "update:padding", "update:radius", "change"]);
 
 // 联动开关：默认关闭
 const marginLinked = ref(false);
@@ -180,30 +192,30 @@ const paddingLinked = ref(false);
 
 const radiusLinked = ref(false);
 
-watch(marginLinked, val => {
+watch(marginLinked, (val) => {
   if (val) {
     const v = localMargin.value[0] || 0;
     localMargin.value = [v, v, v, v];
-    emit('update:margin', [...localMargin.value]);
-    emit('change', { type: 'margin', value: [...localMargin.value] });
+    emit("update:margin", [...localMargin.value]);
+    emit("change", { type: "margin", value: [...localMargin.value] });
   }
 });
 
-watch(paddingLinked, val => {
+watch(paddingLinked, (val) => {
   if (val) {
     const v = localPadding.value[0] || 0;
     localPadding.value = [v, v, v, v];
-    emit('update:padding', [...localPadding.value]);
-    emit('change', { type: 'padding', value: [...localPadding.value] });
+    emit("update:padding", [...localPadding.value]);
+    emit("change", { type: "padding", value: [...localPadding.value] });
   }
 });
 
-watch(radiusLinked, val => {
+watch(radiusLinked, (val) => {
   if (val) {
     const v = localRadius.value[0] || 0;
     localRadius.value = [v, v, v, v];
-    emit('update:radius', [...localRadius.value]);
-    emit('change', { type: 'radius', value: [...localRadius.value] });
+    emit("update:radius", [...localRadius.value]);
+    emit("change", { type: "radius", value: [...localRadius.value] });
   }
 });
 
@@ -215,32 +227,32 @@ const localRadius = ref([...(props.radius || [0, 0, 0, 0])]);
 
 watch(
   () => props.margin,
-  val => {
+  (val) => {
     if (Array.isArray(val) && val.length >= 4) {
       localMargin.value = [...val];
     }
   },
-  { deep: true }
+  { deep: true },
 );
 
 watch(
   () => props.padding,
-  val => {
+  (val) => {
     if (Array.isArray(val) && val.length >= 4) {
       localPadding.value = [...val];
     }
   },
-  { deep: true }
+  { deep: true },
 );
 
 watch(
   () => props.radius,
-  val => {
+  (val) => {
     if (Array.isArray(val) && val.length >= 4) {
       localRadius.value = [...val];
     }
   },
-  { deep: true }
+  { deep: true },
 );
 
 function parseNum(val?: string | number | null): number {
@@ -255,8 +267,8 @@ function onMarginChange(index: number, rawVal?: string | number): void {
   } else {
     localMargin.value[index] = num;
   }
-  emit('update:margin', [...localMargin.value]);
-  emit('change', { type: 'margin', value: [...localMargin.value] });
+  emit("update:margin", [...localMargin.value]);
+  emit("change", { type: "margin", value: [...localMargin.value] });
 }
 
 function onPaddingChange(index: number, rawVal?: string | number): void {
@@ -266,8 +278,8 @@ function onPaddingChange(index: number, rawVal?: string | number): void {
   } else {
     localPadding.value[index] = num;
   }
-  emit('update:padding', [...localPadding.value]);
-  emit('change', { type: 'padding', value: [...localPadding.value] });
+  emit("update:padding", [...localPadding.value]);
+  emit("change", { type: "padding", value: [...localPadding.value] });
 }
 
 function onRadiusChange(index: number, rawVal?: string | number): void {
@@ -277,8 +289,8 @@ function onRadiusChange(index: number, rawVal?: string | number): void {
   } else {
     localRadius.value[index] = num;
   }
-  emit('update:radius', [...localRadius.value]);
-  emit('change', { type: 'radius', value: [...localRadius.value] });
+  emit("update:radius", [...localRadius.value]);
+  emit("change", { type: "radius", value: [...localRadius.value] });
 }
 
 const radiusPreviewStyle = computed(() => {
@@ -287,7 +299,7 @@ const radiusPreviewStyle = computed(() => {
     borderTopLeftRadius: `${r[0] || 0}px`,
     borderTopRightRadius: `${r[1] || 0}px`,
     borderBottomRightRadius: `${r[2] || 0}px`,
-    borderBottomLeftRadius: `${r[3] || 0}px`
+    borderBottomLeftRadius: `${r[3] || 0}px`,
   };
 });
 </script>

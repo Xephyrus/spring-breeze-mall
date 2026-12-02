@@ -158,12 +158,12 @@ function formatPercent(val: string | number | null | undefined) {
 }
 
 async function loadData() {
-  const [overviewRes, distributionRes, sourceRes, identityRes] = await Promise.all([
+  const [overviewRes, distributionRes, sourceRes, identityRes] = (await Promise.all([
     API_Statistics.getPointsOverview(),
     API_Statistics.getPointsDistribution(),
     API_Statistics.getPointsSourceDistribution(),
     API_Statistics.getPointsIdentityStat(),
-  ]) as [
+  ])) as [
     ApiResult<PointsOverview>,
     ApiResult<PointsDistributionRow[]>,
     ApiResult<PointsSourceRow[]>,

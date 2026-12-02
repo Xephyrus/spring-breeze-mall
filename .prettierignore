@@ -1,0 +1,15 @@
+# prettier 忽略清单
+pnpm-lock.yaml
+.changeset/
+dist/
+coverage/
+node_modules/
+**/unpackage/
+**/uni_modules/
+**/js_sdk/
+**/public/
+**/components.d.ts
+**/auto-imports.d.ts
+**/*.min.js
+backend/**/target/
+docs/

@@ -8,7 +8,8 @@
       <div v-if="goodsName || skuOptions.length" class="pool-header">
         <el-button @click="goBack">返回</el-button>
         <span v-if="goodsName" class="pool-meta">
-          <strong>商品：</strong>{{ goodsName }}
+          <strong>商品：</strong>
+          {{ goodsName }}
         </span>
         <div v-if="skuOptions.length" class="pool-sku-select">
           <span class="pool-sku-label">规格 SKU</span>
@@ -30,13 +31,7 @@
         </div>
       </div>
 
-      <el-alert
-        v-if="!skuId"
-        type="warning"
-        show-icon
-        :closable="false"
-        class="mb_10"
-      >
+      <el-alert v-if="!skuId" type="warning" show-icon :closable="false" class="mb_10">
         缺少 SKU 参数，请从商品列表「卡池管理」进入。
       </el-alert>
 
@@ -155,7 +150,12 @@
     </el-card>
 
     <!-- 批量导入 -->
-    <el-dialog v-model="importModal" title="批量导入卡密" width="520px" :close-on-click-modal="false">
+    <el-dialog
+      v-model="importModal"
+      title="批量导入卡密"
+      width="520px"
+      :close-on-click-modal="false"
+    >
       <p class="import-tip">
         Excel 模板：第 1 行表头，第 2 行起为数据；列 A 卡号、列 B 卡密；单次最多 10,000 行。
       </p>
@@ -169,7 +169,10 @@
         下载导入模板
       </el-button>
       <el-upload drag :show-file-list="false" accept=".xlsx" :before-upload="handleImportUpload">
-        <div class="el-upload__text">将文件拖到此处，或<em>点击上传</em></div>
+        <div class="el-upload__text">
+          将文件拖到此处，或
+          <em>点击上传</em>
+        </div>
       </el-upload>
       <template #footer>
         <el-button @click="importModal = false">关闭</el-button>
@@ -203,7 +206,12 @@
     </el-dialog>
 
     <!-- 单条新增 -->
-    <el-dialog v-model="addVisible" title="单条新增卡密" width="480px" :close-on-click-modal="false">
+    <el-dialog
+      v-model="addVisible"
+      title="单条新增卡密"
+      width="480px"
+      :close-on-click-modal="false"
+    >
       <el-form ref="addFormRef" :model="addForm" :rules="addRules" label-width="80px">
         <el-form-item label="卡号" prop="cardNo">
           <el-input v-model="addForm.cardNo" placeholder="请输入卡号" clearable />
@@ -233,10 +241,7 @@ import {
   downloadImportTemplate,
 } from "@/api/card-key";
 import { getQueryGoodsIdGoodsList } from "@/api/goods";
-import {
-  formatCardKeyStatus,
-  CARD_KEY_STATUS_TAG,
-} from "@/constants/card-key";
+import { formatCardKeyStatus, CARD_KEY_STATUS_TAG } from "@/constants/card-key";
 import { Message, Modal } from "@/utils/message";
 
 /**
@@ -371,10 +376,7 @@ const statusTabsWithCount = computed(() => {
   const withCount = (label: string, count?: number | null): string =>
     count != null && stats.value ? `${label}(${count})` : label;
   const totalCount =
-    (s.unusedCount || 0) +
-    (s.reservedCount || 0) +
-    (s.allocatedCount || 0) +
-    (s.voidedCount || 0);
+    (s.unusedCount || 0) + (s.reservedCount || 0) + (s.allocatedCount || 0) + (s.voidedCount || 0);
   return [
     { title: withCount("全部", totalCount), value: "ALL" },
     { title: withCount("未使用", s.unusedCount || 0), value: "UNUSED" },
@@ -395,21 +397,16 @@ watch(
       getList();
     }
   },
-  { deep: true }
+  { deep: true },
 );
 
 const formatStatus = formatCardKeyStatus;
 
-function statusTag(
-  status?: string | null,
-): "primary" | "success" | "warning" | "info" | "danger" {
+function statusTag(status?: string | null): "primary" | "success" | "warning" | "info" | "danger" {
   if (!status) return "info";
-  return (CARD_KEY_STATUS_TAG[status] as
-    | "primary"
-    | "success"
-    | "warning"
-    | "info"
-    | "danger") || "info";
+  return (
+    (CARD_KEY_STATUS_TAG[status] as "primary" | "success" | "warning" | "info" | "danger") || "info"
+  );
 }
 
 function goBack() {
@@ -531,8 +528,7 @@ function getList() {
       loading.value = false;
       if (res.success) {
         const page = res.result as unknown as
-          | { records?: CardKeyRow[]; total?: number }
-          | undefined;
+          { records?: CardKeyRow[]; total?: number } | undefined;
         data.value = page?.records ?? [];
         total.value = page?.total ?? 0;
         poolLocked.value = false;

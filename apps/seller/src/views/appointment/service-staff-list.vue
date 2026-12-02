@@ -1,9 +1,20 @@
 <template>
   <div class="search">
     <el-card>
-      <el-form ref="searchFormRef" :model="searchForm" inline label-width="80px" @keyup.enter="handleSearch">
+      <el-form
+        ref="searchFormRef"
+        :model="searchForm"
+        inline
+        label-width="80px"
+        @keyup.enter="handleSearch"
+      >
         <el-form-item label="员工姓名" prop="staffName">
-          <el-input v-model="searchForm.staffName" clearable placeholder="模糊搜索" style="width: 220px" />
+          <el-input
+            v-model="searchForm.staffName"
+            clearable
+            placeholder="模糊搜索"
+            style="width: 220px"
+          />
         </el-form-item>
         <el-form-item label="状态" prop="status">
           <el-select v-model="searchForm.status" clearable placeholder="全部" style="width: 160px">
@@ -52,7 +63,12 @@
       </div>
     </el-card>
 
-    <el-dialog v-model="createVisible" :title="createForm.id ? '编辑服务人员' : '新增服务人员'" width="480px" destroy-on-close>
+    <el-dialog
+      v-model="createVisible"
+      :title="createForm.id ? '编辑服务人员' : '新增服务人员'"
+      width="480px"
+      destroy-on-close
+    >
       <el-form :model="createForm" label-width="100px">
         <el-form-item label="店员">
           <el-select
@@ -82,7 +98,10 @@
           <el-input-number v-model="createForm.sortOrder" :min="0" :max="9999" />
         </el-form-item>
         <el-form-item label="状态">
-          <el-radio-group :model-value="createForm.status" @update:model-value="(v) => (createForm.status = String(v ?? ''))">
+          <el-radio-group
+            :model-value="createForm.status"
+            @update:model-value="(v) => (createForm.status = String(v ?? ''))"
+          >
             <el-radio value="ENABLED">开启</el-radio>
             <el-radio value="DISABLED">关闭</el-radio>
           </el-radio-group>
@@ -157,8 +176,15 @@ const createForm = ref<{
   status: "ENABLED",
 });
 
-const { loading, data, total, searchForm, getDataList: loadData, handleSearch, resetSearch } =
-  useTable<ServiceStaffRow, { staffName: string; status: string; [key: string]: unknown }>(
+const {
+  loading,
+  data,
+  total,
+  searchForm,
+  getDataList: loadData,
+  handleSearch,
+  resetSearch,
+} = useTable<ServiceStaffRow, { staffName: string; status: string; [key: string]: unknown }>(
   getServiceStaffPage,
   {
     pageSize: 20,
@@ -166,7 +192,7 @@ const { loading, data, total, searchForm, getDataList: loadData, handleSearch, r
       staffName: "",
       status: "",
     },
-  }
+  },
 );
 
 function emptyForm(): {
@@ -216,13 +242,11 @@ function loadClerks() {
           (data.value || [])
             .filter((staff) => staff.id !== createForm.value.id)
             .map((staff) => staff.clerkUserId)
-            .filter(Boolean)
+            .filter(Boolean),
         );
         const options = (records as ClerkOption[]).filter(
           (clerk) =>
-            clerk.memberId !== undefined &&
-            clerk.status !== false &&
-            !usedIds.has(clerk.memberId),
+            clerk.memberId !== undefined && clerk.status !== false && !usedIds.has(clerk.memberId),
         );
         const currentId = createForm.value.clerkUserId;
         if (currentId && !options.some((clerk) => clerk.memberId === currentId)) {
@@ -262,7 +286,9 @@ function submitCreate(): void {
     return;
   }
   const editing = !!createForm.value.id;
-  const request = editing ? updateServiceStaff(createForm.value.id, createForm.value) : createServiceStaff(createForm.value);
+  const request = editing
+    ? updateServiceStaff(createForm.value.id, createForm.value)
+    : createServiceStaff(createForm.value);
   createLoading.value = true;
   request
     .then((res) => {
@@ -290,8 +316,7 @@ function handleDelete(row: ServiceStaffRow): void {
 }
 
 function toggleStatus(row: ServiceStaffRow, enabled: boolean): void {
-  updateServiceStaffStatus(String(row.id ?? ""), enabled ? "ENABLED" : "DISABLED").then(
-    (res) => {
+  updateServiceStaffStatus(String(row.id ?? ""), enabled ? "ENABLED" : "DISABLED").then((res) => {
     if (res.success) {
       row.status = enabled ? "ENABLED" : "DISABLED";
     }

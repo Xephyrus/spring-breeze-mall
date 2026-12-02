@@ -13,13 +13,9 @@
         </div>
         <div class="label-item">
           <span>付款状态</span>
-          <span>{{
-            res.payStatus == "UNPAID"
-              ? "未付款"
-              : res.payStatus == "PAID"
-              ? "已付款"
-              : ""
-          }}</span>
+          <span>
+            {{ res.payStatus == "UNPAID" ? "未付款" : res.payStatus == "PAID" ? "已付款" : "" }}
+          </span>
         </div>
         <div class="label-item">
           <span>支付时间</span>
@@ -27,16 +23,16 @@
         </div>
         <div class="label-item">
           <span>支付方式</span>
-          <span
-            >{{ res.paymentMethod == "ONLINE" ? "在线支付" : ""
+          <span>
+            {{ res.paymentMethod == "ONLINE" ? "在线支付" : ""
             }}{{
               res.paymentMethod == "ALIPAY"
                 ? "支付宝"
                 : res.paymentMethod == "BANK_TRANSFER"
-                ? "银行卡"
-                : "暂无"
-            }}</span
-          >
+                  ? "银行卡"
+                  : "暂无"
+            }}
+          </span>
         </div>
       </div>
       <div class="shop-item">
@@ -75,7 +71,8 @@
         <div class="label-item">
           <span>总价格</span>
           <span class="flowPrice" :style="{ color: $mainColor }">
-            {{ $filters.unitPrice(res.flowPrice, "￥") }}</span>
+            {{ $filters.unitPrice(res.flowPrice, "￥") }}
+          </span>
         </div>
       </div>
     </div>

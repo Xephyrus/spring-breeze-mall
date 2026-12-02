@@ -73,7 +73,7 @@ function resolveLabels(values: Array<string | number>) {
 
 function loadData(
   node: { level: number; value?: string | number; label?: string },
-  resolve: (nodes: RegionNode[]) => void
+  resolve: (nodes: RegionNode[]) => void,
 ) {
   const parentId = node.level === 0 ? 0 : (node.value ?? 0);
   getChildRegion(parentId).then((res) => {
@@ -83,9 +83,7 @@ function loadData(
     }
     const nodes = (res.result ?? []).map((child: RegionApiItem) => {
       const isLeaf =
-        child.level === "street" ||
-        node.label === "香港特别行政区" ||
-        child.name === "台湾省";
+        child.level === "street" || node.label === "香港特别行政区" || child.name === "台湾省";
       return {
         value: child.id,
         label: child.name,
@@ -168,6 +166,6 @@ watch(
       init();
     }
   },
-  { immediate: true }
+  { immediate: true },
 );
 </script>

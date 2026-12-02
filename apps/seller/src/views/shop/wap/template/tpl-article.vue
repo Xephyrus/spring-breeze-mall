@@ -71,8 +71,6 @@ type ArticleQuery = {
   categoryId?: string;
 };
 
-
-
 export default defineComponent({
   name: "TplArticle",
   props: {
@@ -100,9 +98,7 @@ export default defineComponent({
       return this.res && this.res.paddingTop !== undefined;
     },
     nameStyle() {
-      return this.styled && this.res.titleColor
-        ? { color: this.res.titleColor }
-        : {};
+      return this.styled && this.res.titleColor ? { color: this.res.titleColor } : {};
     },
     wrapperStyle(): Record<string, string> {
       if (!this.styled) {
@@ -115,16 +111,17 @@ export default defineComponent({
         };
       }
       const res = this.res;
-      const bg = !res.bgColor2 || res.bgColor1 === res.bgColor2
-        ? (res.bgColor1 ?? "#FFFFFF")
-        : `linear-gradient(180deg, ${res.bgColor1 ?? ""}, ${res.bgColor2})`;
+      const bg =
+        !res.bgColor2 || res.bgColor1 === res.bgColor2
+          ? (res.bgColor1 ?? "#FFFFFF")
+          : `linear-gradient(180deg, ${res.bgColor1 ?? ""}, ${res.bgColor2})`;
       const px = (v?: number | string | null): string => `${(Number(v) || 0) / 2}px`;
       return {
         background: bg,
         padding: `${px(res.paddingTop)} ${px(res.paddingX)} ${px(res.paddingBottom)}`,
         marginBottom: px(res.pageGap),
         borderRadius: px(res.borderRadius),
-        overflow: Number(res.borderRadius) > 0 ? "hidden" : "visible" as string,
+        overflow: Number(res.borderRadius) > 0 ? "hidden" : ("visible" as string),
         display: "flex",
         flexDirection: "column",
         rowGap: px(res.contentGap),
@@ -150,9 +147,7 @@ export default defineComponent({
         .then((res) => {
           const page = res?.result as { records?: ArticleRow[] } | undefined;
           const records = page?.records;
-          this.articleList = Array.isArray(records)
-            ? records.slice(0, this.count)
-            : [];
+          this.articleList = Array.isArray(records) ? records.slice(0, this.count) : [];
         })
         .catch(() => {
           this.articleList = [];

@@ -3,7 +3,12 @@
     <div class="form-item-view">
       <el-form-item label="服务模式" required>
         <div class="service-mode-field">
-          <el-checkbox-group :model-value="localSettings.serviceModes" @update:model-value="(v) => (localSettings.serviceModes = (Array.isArray(v) ? v : [v]).map(String))">
+          <el-checkbox-group
+            :model-value="localSettings.serviceModes"
+            @update:model-value="
+              (v) => (localSettings.serviceModes = (Array.isArray(v) ? v : [v]).map(String))
+            "
+          >
             <el-checkbox :value="SERVICE_MODE.IN_STORE">到店服务</el-checkbox>
             <el-checkbox :value="SERVICE_MODE.ON_SITE">上门服务</el-checkbox>
           </el-checkbox-group>
@@ -13,21 +18,29 @@
 
       <el-form-item label="剩余可约数量" required>
         <div class="service-mode-field">
-          <el-switch :model-value="localSettings.showRemainingQty" @update:model-value="(v) => (localSettings.showRemainingQty = Boolean(v))" />
+          <el-switch
+            :model-value="localSettings.showRemainingQty"
+            @update:model-value="(v) => (localSettings.showRemainingQty = Boolean(v))"
+          />
           <span class="field-hint block-hint">关闭后，用户无法查看各时段的剩余预约数量</span>
         </div>
       </el-form-item>
 
       <el-form-item label="可预约日期" required>
         <div class="service-mode-field">
-          <el-radio-group :model-value="localSettings.bookableDateMode" @update:model-value="(v) => (localSettings.bookableDateMode = String(v ?? ''))">
+          <el-radio-group
+            :model-value="localSettings.bookableDateMode"
+            @update:model-value="(v) => (localSettings.bookableDateMode = String(v ?? ''))"
+          >
             <el-radio :value="BOOKABLE_DATE_MODE.EVERY_DAY">每天</el-radio>
             <el-radio :value="BOOKABLE_DATE_MODE.CUSTOM">自定义</el-radio>
           </el-radio-group>
           <span
             v-if="localSettings.bookableDateMode !== BOOKABLE_DATE_MODE.CUSTOM"
             class="field-hint block-hint"
-          >设置预约服务的可预约日期。</span>
+          >
+            设置预约服务的可预约日期。
+          </span>
         </div>
       </el-form-item>
 
@@ -46,10 +59,12 @@
           </el-form-item>
           <el-form-item class="bookable-weekdays-item" label-width="0">
             <el-checkbox-group
-        :model-value="localSettings.bookableWeekdays"
-        class="bookable-weekdays-group"
-        @update:model-value="(v) => (localSettings.bookableWeekdays = (Array.isArray(v) ? v : [v]).map(Number))"
-      >
+              :model-value="localSettings.bookableWeekdays"
+              class="bookable-weekdays-group"
+              @update:model-value="
+                (v) => (localSettings.bookableWeekdays = (Array.isArray(v) ? v : [v]).map(Number))
+              "
+            >
               <el-checkbox-button
                 v-for="item in WEEKDAY_OPTIONS"
                 :key="item.value"
@@ -76,13 +91,19 @@
             />
             <span class="inline-setting-text">天内的可预约日期</span>
           </div>
-          <span class="field-hint block-hint">用户端可以看到的可预约日期。示例：设置1天，则代表只可以预约当天</span>
+          <span class="field-hint block-hint">
+            用户端可以看到的可预约日期。示例：设置1天，则代表只可以预约当天
+          </span>
         </div>
       </el-form-item>
 
       <el-form-item label="提前预约" required>
         <div class="service-mode-field">
-          <el-radio-group :model-value="localSettings.advanceMode" @update:model-value="(v) => (localSettings.advanceMode = String(v ?? ''))" class="stacked-radio-group">
+          <el-radio-group
+            :model-value="localSettings.advanceMode"
+            @update:model-value="(v) => (localSettings.advanceMode = String(v ?? ''))"
+            class="stacked-radio-group"
+          >
             <el-radio :value="ADVANCE_MODE.NONE">无需提前预约</el-radio>
             <el-radio :value="ADVANCE_MODE.REQUIRE_HOURS">
               <span class="radio-inline-row">
@@ -100,13 +121,19 @@
               </span>
             </el-radio>
           </el-radio-group>
-          <span class="field-hint block-hint">用户只能预约间隔时间后的时段。示例：当前10:00，设置2h，则用户只可预约12:00往后的时段</span>
+          <span class="field-hint block-hint">
+            用户只能预约间隔时间后的时段。示例：当前10:00，设置2h，则用户只可预约12:00往后的时段
+          </span>
         </div>
       </el-form-item>
 
       <el-form-item label="取消订单" required>
         <div class="service-mode-field">
-          <el-radio-group :model-value="localSettings.cancelMode" @update:model-value="(v) => (localSettings.cancelMode = String(v ?? ''))" class="stacked-radio-group">
+          <el-radio-group
+            :model-value="localSettings.cancelMode"
+            @update:model-value="(v) => (localSettings.cancelMode = String(v ?? ''))"
+            class="stacked-radio-group"
+          >
             <el-radio :value="CANCEL_MODE.NOT_ALLOWED">不允许取消</el-radio>
             <el-radio :value="CANCEL_MODE.ALLOW_BEFORE_HOURS">
               <span class="radio-inline-row">
@@ -124,17 +151,24 @@
               </span>
             </el-radio>
           </el-radio-group>
-          <span class="field-hint block-hint">设置用户最晚可以取消预约的时间。示例：设置2h，用户预约12:00-14:00，则当天10:00之前允许用户取消预约</span>
+          <span class="field-hint block-hint">
+            设置用户最晚可以取消预约的时间。示例：设置2h，用户预约12:00-14:00，则当天10:00之前允许用户取消预约
+          </span>
         </div>
       </el-form-item>
 
       <el-form-item label="表单信息" required>
         <div class="service-mode-field">
-          <el-radio-group :model-value="localSettings.formSubmitMode" @update:model-value="(v) => (localSettings.formSubmitMode = String(v ?? ''))">
+          <el-radio-group
+            :model-value="localSettings.formSubmitMode"
+            @update:model-value="(v) => (localSettings.formSubmitMode = String(v ?? ''))"
+          >
             <el-radio :value="FORM_SUBMIT_MODE.PER_APPOINTMENT">每个预约提交一次</el-radio>
             <el-radio :value="FORM_SUBMIT_MODE.PER_ORDER">每单提交一次</el-radio>
           </el-radio-group>
-          <span class="field-hint block-hint">一次购买2件预约商品，选择每个预约提交一次则需要填写两遍关联系统表单，选择每单提交一次则只需要填写一遍关联系统表单</span>
+          <span class="field-hint block-hint">
+            一次购买2件预约商品，选择每个预约提交一次则需要填写两遍关联系统表单，选择每单提交一次则只需要填写一遍关联系统表单
+          </span>
         </div>
       </el-form-item>
 
@@ -158,7 +192,9 @@
             <el-button link type="primary" @click="goAddSystemForm">添加表单</el-button>
             <el-button link type="primary" @click="loadSystemForms">刷新</el-button>
           </div>
-          <span class="field-hint block-hint">用户购买此商品时，必须填写关联表单中设置的字段内容才能够进行订单支付，例如：部分商品购买必须填写身份证号、预约时间等</span>
+          <span class="field-hint block-hint">
+            用户购买此商品时，必须填写关联表单中设置的字段内容才能够进行订单支付，例如：部分商品购买必须填写身份证号、预约时间等
+          </span>
         </div>
       </el-form-item>
     </div>
@@ -169,109 +205,122 @@
       :to="divisionTarget || 'body'"
       :disabled="!divisionTarget"
     >
-    <div class="appointment-publish-panel">
-    <h4 v-if="!divisionTarget">时段划分</h4>
-    <div class="form-item-view slot-division-panel">
-      <el-form-item label="时段划分" required>
-        <el-radio-group :model-value="localDivision.slotDivisionMode" @update:model-value="(v) => (localDivision.slotDivisionMode = String(v ?? ''))">
-          <el-radio :value="SLOT_DIVISION_MODE.AUTO">自动划分</el-radio>
-          <el-radio :value="SLOT_DIVISION_MODE.CUSTOM">自定义划分</el-radio>
-        </el-radio-group>
-      </el-form-item>
+      <div class="appointment-publish-panel">
+        <h4 v-if="!divisionTarget">时段划分</h4>
+        <div class="form-item-view slot-division-panel">
+          <el-form-item label="时段划分" required>
+            <el-radio-group
+              :model-value="localDivision.slotDivisionMode"
+              @update:model-value="(v) => (localDivision.slotDivisionMode = String(v ?? ''))"
+            >
+              <el-radio :value="SLOT_DIVISION_MODE.AUTO">自动划分</el-radio>
+              <el-radio :value="SLOT_DIVISION_MODE.CUSTOM">自定义划分</el-radio>
+            </el-radio-group>
+          </el-form-item>
 
-      <template v-if="localDivision.slotDivisionMode === SLOT_DIVISION_MODE.AUTO">
-        <el-form-item label="起止时间" required>
-          <div class="appointment-range-wrap">
-            <el-time-picker
-              v-model="autoTimeRange"
-              is-range
-              format="HH:mm"
-              value-format="HH:mm"
-              range-separator="至"
-              start-placeholder="开始"
-              end-placeholder="结束"
-            />
+          <template v-if="localDivision.slotDivisionMode === SLOT_DIVISION_MODE.AUTO">
+            <el-form-item label="起止时间" required>
+              <div class="appointment-range-wrap">
+                <el-time-picker
+                  v-model="autoTimeRange"
+                  is-range
+                  format="HH:mm"
+                  value-format="HH:mm"
+                  range-separator="至"
+                  start-placeholder="开始"
+                  end-placeholder="结束"
+                />
+              </div>
+            </el-form-item>
+            <el-form-item label="服务时长" required>
+              <el-input-number
+                v-model="localDivision.serviceDurationMinutes"
+                :min="15"
+                :max="480"
+                controls-position="right"
+                style="width: 160px"
+              />
+              <span class="field-hint">分钟（本商品全部 SKU 相同）</span>
+            </el-form-item>
+          </template>
+
+          <template v-if="localDivision.slotDivisionMode === SLOT_DIVISION_MODE.CUSTOM">
+            <el-alert type="info" show-icon :closable="false" class="mb_10">
+              请自行填写每条时段的开始和结束时间；最多 24 条；不支持跨天。
+            </el-alert>
+            <el-form-item
+              v-for="(item, index) in localDivision.customDrafts"
+              :key="index"
+              :label="index === 0 ? '自定义时段' : ' '"
+            >
+              <div class="custom-slot-row">
+                <el-time-picker
+                  v-model="item.startTime"
+                  format="HH:mm"
+                  value-format="HH:mm"
+                  placeholder="开始"
+                  style="width: 140px"
+                />
+                <span class="slot-sep">-</span>
+                <el-time-picker
+                  v-model="item.endTime"
+                  format="HH:mm"
+                  value-format="HH:mm"
+                  placeholder="结束"
+                  style="width: 140px"
+                />
+                <el-button v-if="index > 0" link type="danger" @click="removeCustomDraft(index)">
+                  删除
+                </el-button>
+              </div>
+            </el-form-item>
+            <el-form-item class="slot-confirm-item">
+              <el-button
+                type="primary"
+                link
+                :disabled="localDivision.customDrafts.length >= 24"
+                @click="addCustomDraft"
+              >
+                添加时段 ({{ localDivision.customDrafts.length }}/24)
+              </el-button>
+            </el-form-item>
+          </template>
+
+          <el-form-item class="slot-confirm-item">
+            <el-button type="primary" @click="confirmSlots">确认时间段</el-button>
+          </el-form-item>
+
+          <div v-if="localDivision.confirmedSlots.length" class="confirmed-slots">
+            <div
+              v-if="localDivision.slotDivisionMode === SLOT_DIVISION_MODE.AUTO"
+              class="slot-select-all"
+            >
+              <el-checkbox
+                :indeterminate="slotIndeterminate"
+                :model-value="allSlotsChecked"
+                @change="(checked: string | number | boolean) => toggleAllSlots(Boolean(checked))"
+              >
+                全选
+              </el-checkbox>
+            </div>
+            <el-checkbox-group
+              :model-value="enabledSlotKeys"
+              @update:model-value="
+                (v) => (enabledSlotKeys = (Array.isArray(v) ? v : [v]).map(String))
+              "
+            >
+              <el-checkbox
+                v-for="slot in localDivision.confirmedSlots"
+                :key="slotKey(slot)"
+                :value="slotKey(slot)"
+                :disabled="localDivision.slotDivisionMode === SLOT_DIVISION_MODE.CUSTOM"
+              >
+                {{ slot.startTime }}-{{ slot.endTime }}
+              </el-checkbox>
+            </el-checkbox-group>
           </div>
-        </el-form-item>
-        <el-form-item label="服务时长" required>
-          <el-input-number
-            v-model="localDivision.serviceDurationMinutes"
-            :min="15"
-            :max="480"
-            controls-position="right"
-            style="width: 160px"
-          />
-          <span class="field-hint">分钟（本商品全部 SKU 相同）</span>
-        </el-form-item>
-      </template>
-
-      <template v-if="localDivision.slotDivisionMode === SLOT_DIVISION_MODE.CUSTOM">
-        <el-alert type="info" show-icon :closable="false" class="mb_10">
-          请自行填写每条时段的开始和结束时间；最多 24 条；不支持跨天。
-        </el-alert>
-        <el-form-item
-          v-for="(item, index) in localDivision.customDrafts"
-          :key="index"
-          :label="index === 0 ? '自定义时段' : ' '"
-        >
-          <div class="custom-slot-row">
-            <el-time-picker
-              v-model="item.startTime"
-              format="HH:mm"
-              value-format="HH:mm"
-              placeholder="开始"
-              style="width: 140px"
-            />
-            <span class="slot-sep">-</span>
-            <el-time-picker
-              v-model="item.endTime"
-              format="HH:mm"
-              value-format="HH:mm"
-              placeholder="结束"
-              style="width: 140px"
-            />
-            <el-button v-if="index > 0" link type="danger" @click="removeCustomDraft(index)">删除</el-button>
-          </div>
-        </el-form-item>
-        <el-form-item class="slot-confirm-item">
-          <el-button
-            type="primary"
-            link
-            :disabled="localDivision.customDrafts.length >= 24"
-            @click="addCustomDraft"
-          >
-            添加时段 ({{ localDivision.customDrafts.length }}/24)
-          </el-button>
-        </el-form-item>
-      </template>
-
-      <el-form-item class="slot-confirm-item">
-        <el-button type="primary" @click="confirmSlots">确认时间段</el-button>
-      </el-form-item>
-
-      <div v-if="localDivision.confirmedSlots.length" class="confirmed-slots">
-        <div v-if="localDivision.slotDivisionMode === SLOT_DIVISION_MODE.AUTO" class="slot-select-all">
-          <el-checkbox
-            :indeterminate="slotIndeterminate"
-            :model-value="allSlotsChecked"
-            @change="(checked: string | number | boolean) => toggleAllSlots(Boolean(checked))"
-          >
-            全选
-          </el-checkbox>
         </div>
-        <el-checkbox-group :model-value="enabledSlotKeys" @update:model-value="(v) => (enabledSlotKeys = (Array.isArray(v) ? v : [v]).map(String))">
-          <el-checkbox
-            v-for="slot in localDivision.confirmedSlots"
-            :key="slotKey(slot)"
-            :value="slotKey(slot)"
-            :disabled="localDivision.slotDivisionMode === SLOT_DIVISION_MODE.CUSTOM"
-          >
-            {{ slot.startTime }}-{{ slot.endTime }}
-          </el-checkbox>
-        </el-checkbox-group>
       </div>
-    </div>
-    </div>
     </Teleport>
 
     <el-dialog v-model="capacityDialogVisible" title="SKU 预约规则" width="520px" destroy-on-close>
@@ -439,7 +488,7 @@ watch(
     if (syncing.value) return;
     localSettings.value = { ...defaultAppointmentSettings(), ...(val || {}) };
   },
-  { immediate: true, deep: true }
+  { immediate: true, deep: true },
 );
 watch(
   () => props.division,
@@ -450,7 +499,7 @@ watch(
       .filter((s) => s.slotEnabled !== false)
       .map((s) => slotKey(s));
   },
-  { immediate: true, deep: true }
+  { immediate: true, deep: true },
 );
 watch(
   localSettings,
@@ -461,7 +510,7 @@ watch(
       syncing.value = false;
     });
   },
-  { deep: true }
+  { deep: true },
 );
 watch(
   localDivision,
@@ -472,7 +521,7 @@ watch(
       syncing.value = false;
     });
   },
-  { deep: true }
+  { deep: true },
 );
 watch(enabledSlotKeys, (val) => {
   localDivision.value.confirmedSlots = (localDivision.value.confirmedSlots || []).map((slot) => ({
@@ -485,7 +534,7 @@ watch(
   () => {
     prepareDivisionTarget();
   },
-  { immediate: true }
+  { immediate: true },
 );
 
 function prepareDivisionTarget() {
@@ -656,7 +705,7 @@ function validateRules() {
 
 function validateDivision() {
   const enabledSlots = (localDivision.value.confirmedSlots || []).filter((slot) =>
-    isSlotEnabled(slot)
+    isSlotEnabled(slot),
   );
   if (!enabledSlots.length) {
     Message.error("时段划分：请确认时间段并至少启用 1 个时段");
@@ -683,7 +732,7 @@ function buildSettingsPayload() {
 
 function buildDivisionPayload() {
   const enabledSlots = (localDivision.value.confirmedSlots || []).filter((slot) =>
-    isSlotEnabled(slot)
+    isSlotEnabled(slot),
   );
   return {
     appointmentSlotTemplate: {

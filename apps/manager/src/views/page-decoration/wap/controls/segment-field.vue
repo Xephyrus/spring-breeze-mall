@@ -2,16 +2,10 @@
   <div class="ctrl-row">
     <div class="ctrl-label">{{ label }}</div>
     <div class="ctrl-body">
-      <el-radio-group
-        :model-value="modelValue"
-        @update:model-value="onInput"
-      >
-        <el-radio-button
-          v-for="opt in options"
-          :key="opt.value"
-          :value="opt.value"
-          >{{ opt.label }}</el-radio-button
-        >
+      <el-radio-group :model-value="modelValue" @update:model-value="onInput">
+        <el-radio-button v-for="opt in options" :key="opt.value" :value="opt.value">
+          {{ opt.label }}
+        </el-radio-button>
       </el-radio-group>
     </div>
   </div>
@@ -30,7 +24,7 @@ withDefaults(
     modelValue: "",
     options: () => [],
     label: "",
-  }
+  },
 );
 
 const emit = defineEmits<{

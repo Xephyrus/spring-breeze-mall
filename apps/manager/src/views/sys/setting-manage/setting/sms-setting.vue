@@ -1,6 +1,12 @@
 <template>
   <div class="setting-page">
-    <el-form ref="formValidateRef" label-width="180px" label-position="right" :model="formValidate" :rules="ruleValidate">
+    <el-form
+      ref="formValidateRef"
+      label-width="180px"
+      label-position="right"
+      :model="formValidate"
+      :rules="ruleValidate"
+    >
       <div class="setting-section">
         <div class="section-title">基础设置</div>
         <el-form-item label="是否测试模式" prop="isTestModel">
@@ -17,19 +23,19 @@
       <div class="setting-section">
         <div class="section-title">短信模板</div>
         <el-form-item label="登录短信模板CODE" prop="loginTemplateCode">
-          <el-input v-model="formValidate.loginTemplateCode"/>
+          <el-input v-model="formValidate.loginTemplateCode" />
         </el-form-item>
         <el-form-item label="注册短信模板CODE" prop="registerTemplateCode">
-          <el-input v-model="formValidate.registerTemplateCode"/>
+          <el-input v-model="formValidate.registerTemplateCode" />
         </el-form-item>
         <el-form-item label="找回密码短信模板CODE" prop="findPasswordTemplateCode">
-          <el-input v-model="formValidate.findPasswordTemplateCode"/>
+          <el-input v-model="formValidate.findPasswordTemplateCode" />
         </el-form-item>
         <el-form-item label="设置密码短信模板CODE" prop="walletPasswordTemplateCode">
-          <el-input v-model="formValidate.walletPasswordTemplateCode"/>
+          <el-input v-model="formValidate.walletPasswordTemplateCode" />
         </el-form-item>
         <el-form-item label="支付密码短信模板CODE" prop="payPasswordTemplateCode">
-          <el-input v-model="formValidate.payPasswordTemplateCode"/>
+          <el-input v-model="formValidate.payPasswordTemplateCode" />
         </el-form-item>
       </div>
 
@@ -43,42 +49,66 @@
           </el-radio-group>
         </el-form-item>
         <!--      阿里云-->
-        <el-form-item v-if="formValidate.type==='ALI'" label="accessKeyId" prop="accessKeyId">
-          <el-input v-model="formValidate.accessKeyId"/>
+        <el-form-item v-if="formValidate.type === 'ALI'" label="accessKeyId" prop="accessKeyId">
+          <el-input v-model="formValidate.accessKeyId" />
         </el-form-item>
-        <el-form-item v-if="formValidate.type==='ALI'" label="accessSecret" prop="accessSecret">
-          <el-input v-model="formValidate.accessSecret"/>
+        <el-form-item v-if="formValidate.type === 'ALI'" label="accessSecret" prop="accessSecret">
+          <el-input v-model="formValidate.accessSecret" />
         </el-form-item>
-        <el-form-item v-if="formValidate.type==='ALI'" label="短信签名" prop="signName">
-          <el-input v-model="formValidate.signName"/>
+        <el-form-item v-if="formValidate.type === 'ALI'" label="短信签名" prop="signName">
+          <el-input v-model="formValidate.signName" />
         </el-form-item>
 
         <!--      华为云-->
-        <el-form-item v-if="formValidate.type==='HUAWEI'" label="APP_Key" prop="huaweiAppKey">
-          <el-input v-model="formValidate.huaweiAppKey"/>
+        <el-form-item v-if="formValidate.type === 'HUAWEI'" label="APP_Key" prop="huaweiAppKey">
+          <el-input v-model="formValidate.huaweiAppKey" />
         </el-form-item>
-        <el-form-item v-if="formValidate.type==='HUAWEI'" label="APP_Secret" prop="huaweiAppSecret">
-          <el-input v-model="formValidate.huaweiAppSecret"/>
+        <el-form-item
+          v-if="formValidate.type === 'HUAWEI'"
+          label="APP_Secret"
+          prop="huaweiAppSecret"
+        >
+          <el-input v-model="formValidate.huaweiAppSecret" />
         </el-form-item>
-        <el-form-item v-if="formValidate.type==='HUAWEI'" label="短信签名通道号" prop="huaweiSender">
-          <el-input v-model="formValidate.huaweiSender"/>
+        <el-form-item
+          v-if="formValidate.type === 'HUAWEI'"
+          label="短信签名通道号"
+          prop="huaweiSender"
+        >
+          <el-input v-model="formValidate.huaweiSender" />
         </el-form-item>
-        <el-form-item v-if="formValidate.type==='HUAWEI'" label="短信签名" prop="huaweiSignature">
-          <el-input v-model="formValidate.huaweiSignature"/>
+        <el-form-item v-if="formValidate.type === 'HUAWEI'" label="短信签名" prop="huaweiSignature">
+          <el-input v-model="formValidate.huaweiSignature" />
         </el-form-item>
 
         <!--      腾讯云-->
-        <el-form-item v-if="formValidate.type==='TENCENT'" label="用户的 SecretId" prop="tencentSecretId">
-          <el-input v-model="formValidate.tencentSecretId"/>
+        <el-form-item
+          v-if="formValidate.type === 'TENCENT'"
+          label="用户的 SecretId"
+          prop="tencentSecretId"
+        >
+          <el-input v-model="formValidate.tencentSecretId" />
         </el-form-item>
-        <el-form-item v-if="formValidate.type==='TENCENT'" label="用户的 SecretKey" prop="tencentSecretKey">
-          <el-input v-model="formValidate.tencentSecretKey"/>
+        <el-form-item
+          v-if="formValidate.type === 'TENCENT'"
+          label="用户的 SecretKey"
+          prop="tencentSecretKey"
+        >
+          <el-input v-model="formValidate.tencentSecretKey" />
         </el-form-item>
-        <el-form-item v-if="formValidate.type==='TENCENT'" label="短信应用ID" prop="tencentSdkAppId">
-          <el-input v-model="formValidate.tencentSdkAppId"/>
+        <el-form-item
+          v-if="formValidate.type === 'TENCENT'"
+          label="短信应用ID"
+          prop="tencentSdkAppId"
+        >
+          <el-input v-model="formValidate.tencentSdkAppId" />
         </el-form-item>
-        <el-form-item v-if="formValidate.type==='TENCENT'" label="短信签名" prop="tencentSignName">
-          <el-input v-model="formValidate.tencentSignName"/>
+        <el-form-item
+          v-if="formValidate.type === 'TENCENT'"
+          label="短信签名"
+          prop="tencentSignName"
+        >
+          <el-input v-model="formValidate.tencentSignName" />
         </el-form-item>
       </div>
 
@@ -91,9 +121,9 @@
 <script setup lang="ts">
 import { getCurrentInstance, reactive, ref } from "vue";
 import { ElMessage } from "element-plus";
-import {setSetting} from "@/api/index";
+import { setSetting } from "@/api/index";
 import type { FormRules } from "element-plus";
-import {handleSubmit} from "./validate";
+import { handleSubmit } from "./validate";
 
 const props = defineProps<{ res?: string; type?: string }>();
 
@@ -134,13 +164,14 @@ type SmsSettingForm = {
 };
 
 const ruleValidate = reactive<FormRules>({}); // 验证规则
-const formValidate = ref<SmsSettingForm>({ // 表单数据
-  isTestModel:1,
-  loginTemplateCode:"",
-  registerTemplateCode:"",
-  findPasswordTemplateCode:"",
-  walletPasswordTemplateCode:"",
-  payPasswordTemplateCode:"",
+const formValidate = ref<SmsSettingForm>({
+  // 表单数据
+  isTestModel: 1,
+  loginTemplateCode: "",
+  registerTemplateCode: "",
+  findPasswordTemplateCode: "",
+  walletPasswordTemplateCode: "",
+  payPasswordTemplateCode: "",
   accessKeyId: "",
   regionId: "",
   picLocation: "",

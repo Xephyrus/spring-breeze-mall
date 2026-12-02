@@ -21,9 +21,13 @@
         <div class="store-tool-right">
           <span class="store-total-text">
             <template v-if="params.storeName">
-              “<span class="keyword">{{ params.storeName }}</span>”
+              “
+              <span class="keyword">{{ params.storeName }}</span>
+              ”
             </template>
-            共找到 <span class="num">{{ total }}</span> 家店铺
+            共找到
+            <span class="num">{{ total }}</span>
+            家店铺
           </span>
           <el-checkbox v-model="selfOnly" @change="changeSelfOnly">只看自营</el-checkbox>
         </div>
@@ -46,11 +50,17 @@
                 loading="lazy"
                 @error="hideBrokenImage"
               />
-              <span v-else class="store-logo-text">{{ (store.storeName || '店').slice(0, 1) }}</span>
+              <span v-else class="store-logo-text">
+                {{ (store.storeName || "店").slice(0, 1) }}
+              </span>
             </div>
             <div class="store-meta">
               <div class="store-name" @click="goShopPage(store.id)">
-                <span class="store-name-text" :title="store.storeName" v-html="$sanitizeHtml(highlight(store.storeName))"></span>
+                <span
+                  class="store-name-text"
+                  :title="store.storeName"
+                  v-html="$sanitizeHtml(highlight(store.storeName))"
+                ></span>
                 <span v-if="store.selfOperated" class="store-tag-self">自营</span>
               </div>
 
@@ -58,7 +68,9 @@
               <div class="store-fields">
                 <div class="field-row">
                   <span class="field-label">商家名称</span>
-                  <span class="field-value" :title="store.storeName">{{ store.storeName || '-' }}</span>
+                  <span class="field-value" :title="store.storeName">
+                    {{ store.storeName || "-" }}
+                  </span>
                 </div>
                 <div class="field-row">
                   <span class="field-label">所在地区</span>
@@ -76,14 +88,15 @@
 
               <div class="store-ops">
                 <button class="btn-enter" @click="goShopPage(store.id)">
-                  进入店铺<el-icon><ArrowRight /></el-icon>
+                  进入店铺
+                  <el-icon><ArrowRight /></el-icon>
                 </button>
                 <button
                   class="btn-collect"
                   :class="{ 'is-collected': isStoreCollected(store) }"
                   @click="toggleCollect(store)"
                 >
-                  {{ isStoreCollected(store) ? '已收藏' : '+ 收藏' }}
+                  {{ isStoreCollected(store) ? "已收藏" : "+ 收藏" }}
                 </button>
               </div>
             </div>
@@ -102,11 +115,12 @@
                   <GoodsThumb :src="goods.thumbnail || goods.small" :alt="goods.goodsName" />
                 </div>
                 <div class="store-goods-name" :title="goods.goodsName">{{ goods.goodsName }}</div>
-                <div class="store-goods-price">{{ $filters.unitPrice(goods.price, '￥') }}</div>
+                <div class="store-goods-price">{{ $filters.unitPrice(goods.price, "￥") }}</div>
               </div>
             </template>
             <div v-else-if="hasStoreGoods(store)" class="store-goods-empty">
-              店铺暂无在售商品，<span @click="goShopPage(store.id)">去店铺逛逛 ›</span>
+              店铺暂无在售商品，
+              <span @click="goShopPage(store.id)">去店铺逛逛 ›</span>
             </div>
             <template v-else>
               <div v-for="n in PREVIEW_GOODS_SIZE" :key="n" class="store-goods-item is-placeholder">
@@ -142,16 +156,20 @@
         <template v-if="licenceData">
           <div class="licence-row">
             <span class="l-label">店铺名称</span>
-            <span class="l-val">{{ currentStore?.storeName || '-' }}</span>
+            <span class="l-val">{{ currentStore?.storeName || "-" }}</span>
           </div>
           <div class="licence-row" v-if="licenceData.companyName">
             <span class="l-label">企业名称</span>
             <span class="l-val">{{ licenceData.companyName }}</span>
           </div>
-          <div class="licence-row" v-if="licenceData.companyAddressPath || licenceData.companyAddress">
+          <div
+            class="licence-row"
+            v-if="licenceData.companyAddressPath || licenceData.companyAddress"
+          >
             <span class="l-label">企业住所</span>
             <span class="l-val">
-              {{ formatRegion(licenceData.companyAddressPath) }} {{ licenceData.companyAddress || '' }}
+              {{ formatRegion(licenceData.companyAddressPath) }}
+              {{ licenceData.companyAddress || "" }}
             </span>
           </div>
           <div class="licence-row" v-if="licenceData.scope">
@@ -172,9 +190,7 @@
             <div v-else class="photo-empty">暂未上传营业执照电子版</div>
           </div>
         </template>
-        <div v-else-if="!licenceLoading" class="licence-none">
-          暂未查询到该店铺的工商资质信息
-        </div>
+        <div v-else-if="!licenceLoading" class="licence-none">暂未查询到该店铺的工商资质信息</div>
       </div>
     </el-dialog>
 
@@ -190,8 +206,8 @@ import { ArrowDown, ArrowRight } from "@element-plus/icons-vue";
 import { Message } from "@/utils/message";
 import storage from "@/plugins/storage";
 import GoodsThumb from "@/components/goods/goods-thumb.vue";
-import TopBar from '@/components/index-decorate/components/top-bar.vue';
-import SearchHeader from '@/components/index-decorate/components/search-header.vue';
+import TopBar from "@/components/index-decorate/components/top-bar.vue";
+import SearchHeader from "@/components/index-decorate/components/search-header.vue";
 import { shopList, getLicencePhoto } from "@/api/shopentry";
 import { goodsList as goodsListApi } from "@/api/goods";
 import { cancelStoreCollect, collectStore, isStoreCollection } from "@/api/member";
@@ -284,7 +300,7 @@ const currentStore = ref<StoreRow | null>(null);
 const licenceData = ref<StoreLicenceInfo | null>(null);
 
 const emptyTitle = computed(() =>
-  params.storeName ? `没有找到与“${params.storeName}”相关的店铺` : "暂无店铺"
+  params.storeName ? `没有找到与“${params.storeName}”相关的店铺` : "暂无店铺",
 );
 
 watch(
@@ -294,13 +310,15 @@ watch(
     params.storeName = typeof keyword === "string" ? keyword : "";
     params.pageNumber = 1;
     getStoreList();
-  }
+  },
 );
 
 // 格式化地区展示（如 "北京市,东城区" -> "北京市东城区"）
 function formatRegion(path?: string) {
   if (!path) return "暂未填写";
-  const parts = String(path).split(/[,，\s]+/).filter(Boolean);
+  const parts = String(path)
+    .split(/[,，\s]+/)
+    .filter(Boolean);
   if (!parts.length) return "暂未填写";
   const deduped: string[] = [];
   parts.forEach((p) => {
@@ -595,7 +613,9 @@ $theme_light: color-mix(in srgb, #{$theme_color} 8%, #fff);
   padding: 24px;
   border-radius: 8px;
   background: #fff;
-  transition: box-shadow 0.2s, transform 0.2s;
+  transition:
+    box-shadow 0.2s,
+    transform 0.2s;
 
   &:hover {
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
@@ -744,7 +764,9 @@ $theme_light: color-mix(in srgb, #{$theme_color} 8%, #fff);
     border-radius: 4px;
     font-size: 12px;
     cursor: pointer;
-    transition: opacity 0.2s, background 0.2s;
+    transition:
+      opacity 0.2s,
+      background 0.2s;
   }
 
   .btn-enter {

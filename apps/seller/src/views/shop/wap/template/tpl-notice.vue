@@ -1,12 +1,7 @@
 <template>
   <div class="layout" :class="{ styled: styled }" :style="wrapperStyle" v-if="texts.length">
     <div class="background" :style="barStyle">
-      <img
-        v-if="styled && item.img"
-        class="notice-icon"
-        :src="item.img"
-        alt=""
-      />
+      <img v-if="styled && item.img" class="notice-icon" :src="item.img" alt="" />
       <div class="title" :style="{ color: item.color, textAlign: alignValue }">
         {{ context }}
       </div>
@@ -50,13 +45,9 @@ const wrapperStyle = computed(() => {
   };
 });
 
-const barStyle = computed(() =>
-  styled.value ? {} : { backgroundColor: item.value.bk_color }
-);
+const barStyle = computed(() => (styled.value ? {} : { backgroundColor: item.value.bk_color }));
 
-const alignValue = computed(() =>
-  styled.value ? item.value.textAlign || "left" : "left"
-);
+const alignValue = computed(() => (styled.value ? item.value.textAlign || "left" : "left"));
 
 const index = ref(0);
 
@@ -79,7 +70,7 @@ watch(
       }, 3000);
     }
   },
-  { immediate: true }
+  { immediate: true },
 );
 
 onBeforeUnmount(() => {

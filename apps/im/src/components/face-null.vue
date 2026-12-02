@@ -9,8 +9,8 @@ import { avatarColor } from "@/utils/functions";
 const props = defineProps({
   text: {
     type: null,
-    default: ''
-  }
+    default: "",
+  },
 });
 
 // 无头像时用「底色 + 首字」本地生成，替代原来的 dicebear 外链

@@ -1,51 +1,65 @@
 <template>
   <div class="wrapper">
     <UserCenterLayout>
-
-    <empty v-if="list.length === 0" />
-    <div class="comment-list" v-else>
-      <div class="comment-cols">
-        <span>订单详情</span>
-        <span>评价等级</span>
-        <span>评价内容</span>
-        <span>操作</span>
-      </div>
-      <div class="comment-card" v-for="(item, index) in list" :key="item.id || index">
-        <div class="comment-head">
-          <div class="order-sn">
-            {{ item.createTime }}<span>订单号 {{ item.orderNo }}</span>
-          </div>
+      <empty v-if="list.length === 0" />
+      <div class="comment-list" v-else>
+        <div class="comment-cols">
+          <span>订单详情</span>
+          <span>评价等级</span>
+          <span>评价内容</span>
+          <span>操作</span>
         </div>
-        <div class="comment-body">
-          <div class="goods">
-            <div class="goods-thumb" @click="linkTo(`/goods-detail?goodsId=${item.goodsId}&skuId=${item.skuId}`)">
-              <img
-                :src="item.goodsImage"
-                loading="lazy"
-                decoding="async"
-                alt=""
-                @error="hideBrokenImage"
-              />
-            </div>
-            <div class="goods-name" @click="linkTo(`/goods-detail?goodsId=${item.goodsId}&skuId=${item.skuId}`)">
-              {{ item.goodsName }}
+        <div class="comment-card" v-for="(item, index) in list" :key="item.id || index">
+          <div class="comment-head">
+            <div class="order-sn">
+              {{ item.createTime }}
+              <span>订单号 {{ item.orderNo }}</span>
             </div>
           </div>
-          <div class="comment-cell">{{ item.grade === 'GOOD' ? '好评' : item.grade === 'WORSE' ? '差评' : '中评' }}</div>
-          <div class="comment-content">{{ item.content }}</div>
-          <div class="comment-ops">
-            <el-button link type="primary" @click="evaluateDetail(item.id)">评价详情</el-button>
+          <div class="comment-body">
+            <div class="goods">
+              <div
+                class="goods-thumb"
+                @click="linkTo(`/goods-detail?goodsId=${item.goodsId}&skuId=${item.skuId}`)"
+              >
+                <img
+                  :src="item.goodsImage"
+                  loading="lazy"
+                  decoding="async"
+                  alt=""
+                  @error="hideBrokenImage"
+                />
+              </div>
+              <div
+                class="goods-name"
+                @click="linkTo(`/goods-detail?goodsId=${item.goodsId}&skuId=${item.skuId}`)"
+              >
+                {{ item.goodsName }}
+              </div>
+            </div>
+            <div class="comment-cell">
+              {{ item.grade === "GOOD" ? "好评" : item.grade === "WORSE" ? "差评" : "中评" }}
+            </div>
+            <div class="comment-content">{{ item.content }}</div>
+            <div class="comment-ops">
+              <el-button link type="primary" @click="evaluateDetail(item.id)">评价详情</el-button>
+            </div>
           </div>
         </div>
+        <el-skeleton v-if="loading"></el-skeleton>
       </div>
-      <el-skeleton v-if="loading"></el-skeleton>
-    </div>
-    <!-- 分页 -->
-    <div class="page-size">
-      <el-pagination v-model:current-page="params.pageNumber" v-model:page-size="params.pageSize"
-        :total="total" :page-sizes="[20, 50, 100]" @current-change="changePageNum"
-        @size-change="changePageSize" layout="total, sizes, prev, pager, next, jumper"></el-pagination>
-    </div>
+      <!-- 分页 -->
+      <div class="page-size">
+        <el-pagination
+          v-model:current-page="params.pageNumber"
+          v-model:page-size="params.pageSize"
+          :total="total"
+          :page-sizes="[20, 50, 100]"
+          @current-change="changePageNum"
+          @size-change="changePageSize"
+          layout="total, sizes, prev, pager, next, jumper"
+        ></el-pagination>
+      </div>
     </UserCenterLayout>
   </div>
 </template>
@@ -53,11 +67,11 @@
 <script setup lang="ts">
 import { asPage } from "@/types/vo/common";
 import type { Id, PageQuery, VoRow } from "@/types/vo/common";
-import { reactive, ref, onMounted } from 'vue';
-import { useRouter } from 'vue-router';
-import { evolutionList } from '@/api/order.js';
+import { reactive, ref, onMounted } from "vue";
+import { useRouter } from "vue-router";
+import { evolutionList } from "@/api/order.js";
 
-defineOptions({ name: 'comment-list' });
+defineOptions({ name: "comment-list" });
 
 /** 评价列表行（评价接口按订单商品直出字段） */
 interface CommentRow extends VoRow {
@@ -77,48 +91,53 @@ const router = useRouter();
 const loading = ref(false); // 加载状态
 const list = ref<CommentRow[]>([]); // 评价列表
 const total = ref(0); // 评价总数
-const params = reactive<PageQuery>({ // 请求参数
+const params = reactive<PageQuery>({
+  // 请求参数
   pageNumber: 1,
-  pageSize: 20
+  pageSize: 20,
 });
 
 /** 商品图加载失败时隐藏，避免出现破图 */
 function hideBrokenImage(event: Event) {
   const target = event.target;
-  if (target instanceof HTMLElement) target.style.visibility = 'hidden';
+  if (target instanceof HTMLElement) target.style.visibility = "hidden";
 }
 
-function getList () { // 获取评价列表
-  evolutionList(params).then(res => {
+function getList() {
+  // 获取评价列表
+  evolutionList(params).then((res) => {
     if (res.success) {
       const page = asPage<CommentRow>(res.result);
       const records = page.records || [];
-      records.forEach(element => {
-        element.descriptionScore = Number(element.descriptionScore)
+      records.forEach((element) => {
+        element.descriptionScore = Number(element.descriptionScore);
       });
       list.value = records;
-      total.value = page.total
+      total.value = page.total;
     }
-  })
+  });
 }
 
-function changePageNum (val: number) { // 修改页码
+function changePageNum(val: number) {
+  // 修改页码
   params.pageNumber = val;
-  getList()
+  getList();
 }
 
-function changePageSize (val: number) { // 修改页数
+function changePageSize(val: number) {
+  // 修改页数
   params.pageNumber = 1;
   params.pageSize = val;
-  getList()
+  getList();
 }
 
-function evaluateDetail (id?: Id) { // 跳转评价详情
-  router.push({path: '/home/eval-detail', query: { id }})
+function evaluateDetail(id?: Id) {
+  // 跳转评价详情
+  router.push({ path: "/home/eval-detail", query: { id } });
 }
 
 onMounted(() => {
-  getList()
+  getList();
 });
 </script>
 
@@ -176,7 +195,7 @@ onMounted(() => {
 }
 
 .order-sn {
-  color: #171A26;
+  color: #171a26;
   font-size: 14px;
   line-height: 22px;
 
@@ -233,7 +252,7 @@ onMounted(() => {
 .comment-cell,
 .comment-ops {
   text-align: center;
-  color: #171A26;
+  color: #171a26;
   font-size: 14px;
   line-height: 22px;
 }

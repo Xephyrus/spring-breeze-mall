@@ -3,5 +3,5 @@
 </template>
 
 <script setup lang="ts">
-import PcEditor from './pc/index.vue';
+import PcEditor from "./pc/index.vue";
 </script>

@@ -1,6 +1,5 @@
-
 <template>
-  <div class="layout " :style="[wrapperStyle, gapStyle]">
+  <div class="layout" :style="[wrapperStyle, gapStyle]">
     <div class="view-height-150">
       <div class="view-height-75" :style="imgStyle">
         <img class="image-mode" :src="res.list?.[0]?.img ?? undefined" alt="" />
@@ -10,7 +9,12 @@
       </div>
     </div>
     <div class="view-height-150" :style="imgStyle">
-      <img alt="模板图片" class="image-mode" style="height:150px;" :src="res.list?.[2]?.img ?? undefined" />
+      <img
+        alt="模板图片"
+        class="image-mode"
+        style="height: 150px"
+        :src="res.list?.[2]?.img ?? undefined"
+      />
     </div>
   </div>
 </template>

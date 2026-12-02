@@ -9,9 +9,13 @@
       </template>
       <el-descriptions v-if="detail.id" :column="2" border>
         <el-descriptions-item label="入库单号">{{ detail.inboundSn }}</el-descriptions-item>
-        <el-descriptions-item label="采购单ID">{{ detail.procurementOrderId }}</el-descriptions-item>
+        <el-descriptions-item label="采购单ID">
+          {{ detail.procurementOrderId }}
+        </el-descriptions-item>
         <el-descriptions-item label="本次入库数量">{{ totalInboundQuantity }}</el-descriptions-item>
-        <el-descriptions-item label="入库成本">￥{{ formatMoney(detail.totalCost as number | undefined) }}</el-descriptions-item>
+        <el-descriptions-item label="入库成本">
+          ￥{{ formatMoney(detail.totalCost as number | undefined) }}
+        </el-descriptions-item>
         <el-descriptions-item label="操作人">{{ detail.operatorName }}</el-descriptions-item>
       </el-descriptions>
       <el-table :data="items" border class="mt_10 item-table" style="width: 100%">
@@ -38,7 +42,6 @@ defineOptions({ name: "manager-procurement-inbound-detail" });
 
 const route = useRoute();
 
-
 type ApiResult<T = unknown> = { success?: boolean; result?: T };
 
 const detail = ref<Record<string, unknown>>({});
@@ -46,10 +49,7 @@ const detail = ref<Record<string, unknown>>({});
 const items = ref<InboundItem[]>([]);
 
 const totalInboundQuantity = computed(() => {
-  return (items.value || []).reduce(
-    (sum, item) => sum + (Number(item.inboundQuantity) || 0),
-    0
-  );
+  return (items.value || []).reduce((sum, item) => sum + (Number(item.inboundQuantity) || 0), 0);
 });
 
 onMounted(() => {

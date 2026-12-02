@@ -3,7 +3,12 @@
     <el-card>
       <el-form :model="searchForm" inline label-width="80px" @keyup.enter="handleSearch">
         <el-form-item label="表单名称">
-          <el-input v-model="searchForm.formName" clearable placeholder="模糊匹配" style="width: 220px" />
+          <el-input
+            v-model="searchForm.formName"
+            clearable
+            placeholder="模糊匹配"
+            style="width: 220px"
+          />
         </el-form-item>
         <el-form-item label="状态">
           <el-select v-model="searchForm.status" clearable placeholder="全部" style="width: 160px">
@@ -67,16 +72,21 @@ const router = useRouter();
 
 const fieldCount = countFormFields;
 
-const { loading, data, total, searchForm, getDataList: loadData, handleSearch, resetSearch } = useTable(
-  (p) => getRequest("/appointment/system-forms", p),
-  {
-    pageSize: 10,
-    form: {
-      formName: "",
-      status: "",
-    },
-  }
-);
+const {
+  loading,
+  data,
+  total,
+  searchForm,
+  getDataList: loadData,
+  handleSearch,
+  resetSearch,
+} = useTable((p) => getRequest("/appointment/system-forms", p), {
+  pageSize: 10,
+  form: {
+    formName: "",
+    status: "",
+  },
+});
 
 function goDesigner(id: string | number): void {
   router.push({

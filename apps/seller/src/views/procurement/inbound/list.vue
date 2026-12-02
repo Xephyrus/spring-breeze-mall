@@ -3,7 +3,12 @@
     <el-card>
       <el-form ref="searchFormRef" :model="searchForm" inline label-width="80px">
         <el-form-item label="入库单号">
-          <el-input v-model="searchForm.inboundSn" placeholder="入库单号" clearable style="width: 200px" />
+          <el-input
+            v-model="searchForm.inboundSn"
+            placeholder="入库单号"
+            clearable
+            style="width: 200px"
+          />
         </el-form-item>
         <el-form-item>
           <el-button type="primary" @click="handleSearch">搜索</el-button>
@@ -18,7 +23,12 @@
       </div>
       <el-table v-loading="loading" :data="data" border class="mt_10" style="width: 100%">
         <el-table-column prop="inboundSn" label="入库单号" width="220" show-overflow-tooltip />
-        <el-table-column prop="procurementOrderId" label="采购单ID" width="180" show-overflow-tooltip />
+        <el-table-column
+          prop="procurementOrderId"
+          label="采购单ID"
+          width="180"
+          show-overflow-tooltip
+        />
         <el-table-column prop="confirmedQuantity" label="已入库量" width="90" align="center" />
         <el-table-column prop="pendingQuantity" label="待入库量" width="90" align="center" />
         <el-table-column label="入库成本" width="110" align="right">
@@ -57,15 +67,10 @@ import { customRouterPush } from "@/utils/filters";
 
 defineOptions({ name: "procurement-inbound-list" });
 
-const {
-  loading,
-  data,
-  total,
-  searchForm,
-  getDataList,
-  handleSearch,
-  resetSearch,
-} = useTable(getProcurementInboundPage, { form: { inboundSn: "" }, sort: "createTime", order: "desc" });
+const { loading, data, total, searchForm, getDataList, handleSearch, resetSearch } = useTable(
+  getProcurementInboundPage,
+  { form: { inboundSn: "" }, sort: "createTime", order: "desc" },
+);
 
 // searchFormRef：模板 ref 改名避免与顶层变量互相覆盖
 const searchFormRef = ref(null);

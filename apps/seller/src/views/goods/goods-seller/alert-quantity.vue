@@ -2,22 +2,44 @@
   <div class="search">
     <el-card class="search-card">
       <div @keyup.enter="handleSearch">
-        <el-form ref="searchFormRef" :model="searchForm" inline label-width="70px" class="search-form">
+        <el-form
+          ref="searchFormRef"
+          :model="searchForm"
+          inline
+          label-width="70px"
+          class="search-form"
+        >
           <el-form-item label="商品名称" prop="goodsName">
-            <el-input v-model="searchForm.goodsName" placeholder="请输入商品名称" clearable style="width: 200px" />
+            <el-input
+              v-model="searchForm.goodsName"
+              placeholder="请输入商品名称"
+              clearable
+              style="width: 200px"
+            />
           </el-form-item>
           <el-form-item label="商品编号" prop="goodsId">
-            <el-input v-model="searchForm.goodsId" placeholder="请输入商品编号" clearable style="width: 200px" />
+            <el-input
+              v-model="searchForm.goodsId"
+              placeholder="请输入商品编号"
+              clearable
+              style="width: 200px"
+            />
           </el-form-item>
           <el-form-item label="状态" prop="marketEnable">
-            <el-select v-model="searchForm.marketEnable" placeholder="请选择" clearable style="width: 200px">
+            <el-select
+              v-model="searchForm.marketEnable"
+              placeholder="请选择"
+              clearable
+              style="width: 200px"
+            >
               <el-option label="下架" value="DOWN" />
               <el-option label="上架" value="UPPER" />
             </el-select>
           </el-form-item>
           <el-form-item label="商品分类">
             <el-cascader
-              :model-value="category" @update:model-value="(v) => (category = Array.isArray(v) ? v : [])"
+              :model-value="category"
+              @update:model-value="(v) => (category = Array.isArray(v) ? v : [])"
               :options="categoryList"
               placeholder="请选择商品分类"
               clearable
@@ -25,7 +47,12 @@
             />
           </el-form-item>
           <el-form-item label="SKU编码" prop="sn">
-            <el-input v-model="searchForm.sn" placeholder="请输入SKU编码" clearable style="width: 200px" />
+            <el-input
+              v-model="searchForm.sn"
+              placeholder="请输入SKU编码"
+              clearable
+              style="width: 200px"
+            />
           </el-form-item>
           <el-form-item>
             <el-button type="primary" class="search-btn" @click="handleSearch">搜索</el-button>
@@ -41,7 +68,14 @@
           <el-button type="primary" class="export" @click="exportStock">批量导出</el-button>
           <el-button class="export" @click="openImportStock">批量导入</el-button>
         </div>
-        <el-table ref="tableRef" v-loading="loading" border :data="stockAllData" class="mt_10" style="width: 100%">
+        <el-table
+          ref="tableRef"
+          v-loading="loading"
+          border
+          :data="stockAllData"
+          class="mt_10"
+          style="width: 100%"
+        >
           <el-table-column label="商品信息" min-width="220">
             <template #default="{ row }">
               <div class="goods-cell">
@@ -86,21 +120,27 @@
           layout="total, sizes, prev, pager, next, jumper"
           size="small"
           @current-change="getDataList"
-          @size-change="() => { searchForm.pageNumber = 1; getDataList(); }"
+          @size-change="
+            () => {
+              searchForm.pageNumber = 1;
+              getDataList();
+            }
+          "
         />
       </div>
     </el-card>
 
-    <el-dialog v-model="importModal" title="导入商品信息" :close-on-click-modal="false" width="520px">
+    <el-dialog
+      v-model="importModal"
+      title="导入商品信息"
+      :close-on-click-modal="false"
+      width="520px"
+    >
       <div class="template-tip-bar">
         <span class="template-tip-text">请按标准模板格式整理库存数据后再上传</span>
-        <el-button
-          type="primary"
-          link
-          :loading="templateLoading"
-          @click="handleDownloadTemplate"
-        >
-          <el-icon class="mr_5"><Download /></el-icon>下载导入模板
+        <el-button type="primary" link :loading="templateLoading" @click="handleDownloadTemplate">
+          <el-icon class="mr_5"><Download /></el-icon>
+          下载导入模板
         </el-button>
       </div>
       <div v-loading="spinShow" style="text-align: center">
@@ -108,7 +148,9 @@
           <div style="padding: 40px 0">
             <el-icon :size="48" style="color: #3399ff"><UploadFilled /></el-icon>
             <h2 style="font-size: 16px; margin-top: 10px">选择或拖拽文件上传</h2>
-            <p style="font-size: 12px; color: #909399; margin-top: 8px">支持 .xlsx / .xls 格式文件</p>
+            <p style="font-size: 12px; color: #909399; margin-top: 8px">
+              支持 .xlsx / .xls 格式文件
+            </p>
           </div>
         </el-upload>
       </div>
@@ -123,12 +165,7 @@
       width="500px"
       :close-on-click-modal="false"
     >
-      <el-form
-        ref="stockFormRef"
-        :model="stockForm"
-        :rules="stockRules"
-        label-width="100px"
-      >
+      <el-form ref="stockFormRef" :model="stockForm" :rules="stockRules" label-width="100px">
         <el-form-item label="商品名称">
           <div class="dialog-value-text">{{ selectedSku.goodsName || "-" }}</div>
         </el-form-item>
@@ -139,7 +176,11 @@
           <div class="dialog-value-text">{{ selectedSku.quantity || 0 }}</div>
         </el-form-item>
         <el-form-item label="修改方向" prop="type">
-          <el-radio-group :model-value="stockForm.type" @update:model-value="(v) => (stockForm.type = String(v ?? ''))" @change="handleStockTypeChange">
+          <el-radio-group
+            :model-value="stockForm.type"
+            @update:model-value="(v) => (stockForm.type = String(v ?? ''))"
+            @change="handleStockTypeChange"
+          >
             <el-radio value="ADD">增</el-radio>
             <el-radio value="SUB">减</el-radio>
           </el-radio-group>
@@ -164,7 +205,9 @@
       </el-form>
       <template #footer>
         <el-button @click="updateStockModalVisible = false">取消</el-button>
-        <el-button type="primary" :loading="updateStockLoading" @click="submitUpdateStock">确定</el-button>
+        <el-button type="primary" :loading="updateStockLoading" @click="submitUpdateStock">
+          确定
+        </el-button>
       </template>
     </el-dialog>
   </div>
@@ -283,28 +326,33 @@ const stockRules = {
   ],
 };
 
-const { loading, data: stockAllData, total, searchForm, getDataList, handleSearch, resetSearch } = useTable<
+const {
+  loading,
+  data: stockAllData,
+  total,
+  searchForm,
+  getDataList,
+  handleSearch,
+  resetSearch,
+} = useTable<
   StockRow,
   { goodsName: string; goodsId: string; marketEnable: string; sn: string; [key: string]: unknown }
->(
-  getGoodsSkuListDataSeller,
-  {
-    pageSize: 20,
-    sort: "create_time",
-    order: "desc",
-    form: {
-      goodsName: "",
-      goodsId: "",
-      marketEnable: "",
-      sn: "",
-    },
-    beforeRequest: (p) => {
-      const params = { ...p };
-      params.categoryPath = category.value?.length ? category.value.join(",") : null;
-      return params;
-    },
-  }
-);
+>(getGoodsSkuListDataSeller, {
+  pageSize: 20,
+  sort: "create_time",
+  order: "desc",
+  form: {
+    goodsName: "",
+    goodsId: "",
+    marketEnable: "",
+    sn: "",
+  },
+  beforeRequest: (p) => {
+    const params = { ...p };
+    params.categoryPath = category.value?.length ? category.value.join(",") : null;
+    return params;
+  },
+});
 
 function handleReset() {
   category.value = [];

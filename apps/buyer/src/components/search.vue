@@ -1,5 +1,5 @@
 <template>
-  <div class="navbar" ref="rootRef" :class="{'small-search-box': useClass == 'fixed-show'}">
+  <div class="navbar" ref="rootRef" :class="{ 'small-search-box': useClass == 'fixed-show' }">
     <template v-if="useClass == 'fixed-show'">
       <div class="search search-embedded">
         <el-input
@@ -29,13 +29,7 @@
     </template>
     <template v-else>
       <div class="container width_1200_auto flex flex-a-c">
-        <img
-          :src="logoImg"
-          v-if="showLogo"
-          class="logo-img"
-          alt=""
-          @click="$router.push('/')"
-        />
+        <img :src="logoImg" v-if="showLogo" class="logo-img" alt="" @click="$router.push('/')" />
         <div class="search-box">
           <!-- 搜索类型切换：商品 / 店铺（店铺内搜索时不展示） -->
           <div v-if="showTypeSwitch" class="search-type">
@@ -45,7 +39,9 @@
               class="search-type-item"
               :class="{ active: searchType === item.value }"
               @click="switchType(item.value)"
-            >{{ item.label }}</span>
+            >
+              {{ item.label }}
+            </span>
           </div>
           <div class="search">
             <el-input
@@ -75,11 +71,7 @@
           <template v-if="showTag">
             <div v-if="promotionTags.length === 0"></div>
             <div v-else class="history-list flex">
-              <div
-                v-for="(item, index) in promotionTags"
-                :key="index"
-                class="mr_10"
-              >
+              <div v-for="(item, index) in promotionTags" :key="index" class="mr_10">
                 <span class="history-item" @click="selectTags(item)">{{ item }}</span>
               </div>
             </div>
@@ -92,273 +84,287 @@
 
 <script setup lang="ts">
 import { asDict } from "@/types/vo/common";
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import storage from '@/plugins/storage'
-import { goodsList, hotWords } from '@/api/goods'
-import { Search as SearchIcon } from '@element-plus/icons-vue'
-import SearchSuggest from '@/components/search-suggest.vue'
-import { useAppStore } from '@/stores/app'
+import { computed, onMounted, onUnmounted, ref, watch } from "vue";
+import { useRoute, useRouter } from "vue-router";
+import storage from "@/plugins/storage";
+import { goodsList, hotWords } from "@/api/goods";
+import { Search as SearchIcon } from "@element-plus/icons-vue";
+import SearchSuggest from "@/components/search-suggest.vue";
+import { useAppStore } from "@/stores/app";
 
-defineOptions({ name: 'search' })
+defineOptions({ name: "search" });
 
 const props = defineProps({
   showTag: {
     type: Boolean,
-    default: true
+    default: true,
   },
   showLogo: {
     type: Boolean,
-    default: true
+    default: true,
   },
   storeId: {
     type: String,
-    default: ""
+    default: "",
   },
   hover: {
     type: Boolean,
-    default: false
+    default: false,
   },
   useClass: {
     type: null,
-    default: ''
-  }
-})
+    default: "",
+  },
+});
 
-const emit = defineEmits(['search'])
+const emit = defineEmits(["search"]);
 
-const route = useRoute()
+const route = useRoute();
 
-const router = useRouter()
+const router = useRouter();
 
-const appStore = useAppStore()
+const appStore = useAppStore();
 
-const HISTORY_KEY = 'buyerSearchHistory'
-const HISTORY_LIMIT = 10
+const HISTORY_KEY = "buyerSearchHistory";
+const HISTORY_LIMIT = 10;
 
 /** 热词/历史都按字符串列表使用，非字符串项直接丢弃 */
 function toWordList(values: unknown[]): string[] {
-  return values.filter((item): item is string => typeof item === 'string' && item.trim() !== '')
+  return values.filter((item): item is string => typeof item === "string" && item.trim() !== "");
 }
 
 function readHistory(): string[] {
   try {
-    const raw = localStorage.getItem(HISTORY_KEY)
-    const list: unknown = raw ? JSON.parse(raw) : []
-    return Array.isArray(list) ? toWordList(list) : []
+    const raw = localStorage.getItem(HISTORY_KEY);
+    const list: unknown = raw ? JSON.parse(raw) : [];
+    return Array.isArray(list) ? toWordList(list) : [];
   } catch {
-    return []
+    return [];
   }
 }
 
 function parseHotWords(raw: unknown): string[] {
-  if (!raw) return []
-  if (Array.isArray(raw)) return toWordList(raw)
-  if (typeof raw !== 'string') return []
+  if (!raw) return [];
+  if (Array.isArray(raw)) return toWordList(raw);
+  if (typeof raw !== "string") return [];
   try {
-    const parsed: unknown = JSON.parse(raw)
-    if (Array.isArray(parsed)) return toWordList(parsed)
+    const parsed: unknown = JSON.parse(raw);
+    if (Array.isArray(parsed)) return toWordList(parsed);
   } catch {
     // 旧数据可能是逗号拼接
   }
-  return raw.split(',').map((item) => item.trim()).filter(Boolean)
+  return raw
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
 }
 
-const rootRef = ref<HTMLElement | null>(null)
+const rootRef = ref<HTMLElement | null>(null);
 
-const searchData = ref('')
+const searchData = ref("");
 
-const history = ref<string[]>([])
+const history = ref<string[]>([]);
 
-const panelVisible = ref(false)
+const panelVisible = ref(false);
 
-const suggestions = ref<string[]>([])
+const suggestions = ref<string[]>([]);
 
-const suggesting = ref(false)
-let suggestTimer: number | undefined
-let suggestSeq = 0
+const suggesting = ref(false);
+let suggestTimer: number | undefined;
+let suggestSeq = 0;
 
-const logoImg = computed(() => appStore.logoImg)
+const logoImg = computed(() => appStore.logoImg);
 
 const trimmedKeyword = computed(() => {
-  return (searchData.value || '').trim()
-})
+  return (searchData.value || "").trim();
+});
 
 const promotionTags = computed(() => {
-  return parseHotWords(appStore.hotWordsList)
-})
+  return parseHotWords(appStore.hotWordsList);
+});
 
 // 搜索类型：goods 商品 / store 店铺
 const searchTypes = [
-  { label: '商品', value: 'goods' },
-  { label: '店铺', value: 'store' },
-]
-const searchType = ref(route.path === '/store-list' ? 'store' : 'goods')
+  { label: "商品", value: "goods" },
+  { label: "店铺", value: "store" },
+];
+const searchType = ref(route.path === "/store-list" ? "store" : "goods");
 // 店铺内搜索（传了 storeId）只能搜本店商品，不展示切换
-const showTypeSwitch = computed(() => !props.storeId && props.useClass !== 'fixed-show')
+const showTypeSwitch = computed(() => !props.storeId && props.useClass !== "fixed-show");
 
-const isStoreMode = computed(() => searchType.value === 'store' && !props.storeId)
+const isStoreMode = computed(() => searchType.value === "store" && !props.storeId);
 
-const placeholderText = computed(() => (isStoreMode.value ? '输入你想查找的店铺' : '输入你想查找的商品'))
+const placeholderText = computed(() =>
+  isStoreMode.value ? "输入你想查找的店铺" : "输入你想查找的商品",
+);
 
 function switchType(type: string) {
-  if (searchType.value === type) return
-  searchType.value = type
-  suggestions.value = []
-  suggesting.value = false
+  if (searchType.value === type) return;
+  searchType.value = type;
+  suggestions.value = [];
+  suggesting.value = false;
 }
 
 const showPanel = computed(() => {
   // 店铺搜索暂无联想/历史，不展示下拉面板
-  if (isStoreMode.value) return false
-  if (!panelVisible.value) return false
-  if (trimmedKeyword.value) return true
-  return history.value.length > 0 || promotionTags.value.length > 0
-})
+  if (isStoreMode.value) return false;
+  if (!panelVisible.value) return false;
+  if (trimmedKeyword.value) return true;
+  return history.value.length > 0 || promotionTags.value.length > 0;
+});
 
 watch(
   () => route.query.keyword,
   (value) => {
-    searchData.value = (Array.isArray(value) ? value[0] : value) || ''
-  }
-)
+    searchData.value = (Array.isArray(value) ? value[0] : value) || "";
+  },
+);
 
 function selectTags(item: string) {
   // 热词/历史均为商品关键词，点击时按商品搜索
-  searchType.value = 'goods'
-  searchData.value = item
-  search()
+  searchType.value = "goods";
+  searchData.value = item;
+  search();
 }
 
 function remember(keyword: string) {
-  const next = [keyword, ...history.value.filter((item) => item !== keyword)].slice(0, HISTORY_LIMIT)
-  history.value = next
-  localStorage.setItem(HISTORY_KEY, JSON.stringify(next))
+  const next = [keyword, ...history.value.filter((item) => item !== keyword)].slice(
+    0,
+    HISTORY_LIMIT,
+  );
+  history.value = next;
+  localStorage.setItem(HISTORY_KEY, JSON.stringify(next));
 }
 
 function clearHistory() {
-  history.value = []
-  localStorage.removeItem(HISTORY_KEY)
+  history.value = [];
+  localStorage.removeItem(HISTORY_KEY);
 }
 
 function openPanel() {
-  panelVisible.value = true
-  if (trimmedKeyword.value) queueSuggest()
+  panelVisible.value = true;
+  if (trimmedKeyword.value) queueSuggest();
 }
 
 function closePanel() {
-  panelVisible.value = false
+  panelVisible.value = false;
 }
 
 function onDocumentClick(event: MouseEvent) {
-  const target = event.target
-  if (rootRef.value && target instanceof Node && !rootRef.value.contains(target)) closePanel()
+  const target = event.target;
+  if (rootRef.value && target instanceof Node && !rootRef.value.contains(target)) closePanel();
 }
 
 function queueSuggest() {
-  if (isStoreMode.value) return
-  panelVisible.value = true
-  clearTimeout(suggestTimer)
-  const keyword = trimmedKeyword.value
+  if (isStoreMode.value) return;
+  panelVisible.value = true;
+  clearTimeout(suggestTimer);
+  const keyword = trimmedKeyword.value;
   if (!keyword) {
-    suggestions.value = []
-    suggesting.value = false
-    return
+    suggestions.value = [];
+    suggesting.value = false;
+    return;
   }
-  suggesting.value = true
-  suggestTimer = setTimeout(() => fetchSuggest(keyword), 300)
+  suggesting.value = true;
+  suggestTimer = setTimeout(() => fetchSuggest(keyword), 300);
 }
 
 function fetchSuggest(keyword: string) {
-  const seq = ++suggestSeq
-  const params: Record<string, string | number> = { keyword, pageNumber: 1, pageSize: 8 }
-  if (props.storeId) params.storeId = props.storeId
-  goodsList(params).then((res) => {
-    if (seq !== suggestSeq || keyword !== trimmedKeyword.value) return
-    const result = asDict(res?.result)
-    const records = res && res.success ? ((result.records as Array<{ goodsName?: string }>) || []) : []
-    const seen = new Set<string>()
-    const names: string[] = []
-    promotionTags.value.forEach((word) => {
-      if (word && String(word).toLowerCase().includes(keyword.toLowerCase()) && !seen.has(word)) {
-        seen.add(word)
-        names.push(word)
-      }
+  const seq = ++suggestSeq;
+  const params: Record<string, string | number> = { keyword, pageNumber: 1, pageSize: 8 };
+  if (props.storeId) params.storeId = props.storeId;
+  goodsList(params)
+    .then((res) => {
+      if (seq !== suggestSeq || keyword !== trimmedKeyword.value) return;
+      const result = asDict(res?.result);
+      const records =
+        res && res.success ? (result.records as Array<{ goodsName?: string }>) || [] : [];
+      const seen = new Set<string>();
+      const names: string[] = [];
+      promotionTags.value.forEach((word) => {
+        if (word && String(word).toLowerCase().includes(keyword.toLowerCase()) && !seen.has(word)) {
+          seen.add(word);
+          names.push(word);
+        }
+      });
+      records.forEach((item) => {
+        const name = item && item.goodsName;
+        if (name && !seen.has(name)) {
+          seen.add(name);
+          names.push(name);
+        }
+      });
+      suggestions.value = names.slice(0, 8);
     })
-    records.forEach((item) => {
-      const name = item && item.goodsName
-      if (name && !seen.has(name)) {
-        seen.add(name)
-        names.push(name)
-      }
+    .catch(() => {
+      if (seq === suggestSeq) suggestions.value = [];
     })
-    suggestions.value = names.slice(0, 8)
-  }).catch(() => {
-    if (seq === suggestSeq) suggestions.value = []
-  }).finally(() => {
-    if (seq === suggestSeq) suggesting.value = false
-  })
+    .finally(() => {
+      if (seq === suggestSeq) suggesting.value = false;
+    });
 }
 
 function search() {
-  const keyword = trimmedKeyword.value
-  searchData.value = keyword
-  closePanel()
+  const keyword = trimmedKeyword.value;
+  searchData.value = keyword;
+  closePanel();
   if (isStoreMode.value) {
-    if (route.path === '/store-list') {
-      emit('search', keyword)
+    if (route.path === "/store-list") {
+      emit("search", keyword);
     } else {
-      router.push({ path: '/store-list', query: keyword ? { keyword } : {} })
+      router.push({ path: "/store-list", query: keyword ? { keyword } : {} });
     }
-    return
+    return;
   }
-  if (keyword) remember(keyword)
-  const url = route.path
-  if (url == '/goods-list') {
-    emit('search', keyword)
+  if (keyword) remember(keyword);
+  const url = route.path;
+  if (url == "/goods-list") {
+    emit("search", keyword);
   } else {
-    const query: Record<string, string> = keyword ? { keyword } : {}
-    if (props.storeId) query.storeId = props.storeId
-    router.push({ path: '/goods-list', query })
+    const query: Record<string, string> = keyword ? { keyword } : {};
+    if (props.storeId) query.storeId = props.storeId;
+    router.push({ path: "/goods-list", query });
   }
 }
 
 function applyHotWords(result: unknown) {
-  const list = parseHotWords(result)
-  appStore.setHotWords(JSON.stringify(list))
-  storage.setItem('hotWordsList', JSON.stringify(list))
+  const list = parseHotWords(result);
+  appStore.setHotWords(JSON.stringify(list));
+  storage.setItem("hotWordsList", JSON.stringify(list));
 }
 
 function loadHotWords() {
-  hotWords({ count: 5 }).then((res) => {
-    if (res.success && res.result) applyHotWords(res.result)
-  }).catch(() => {
-    // 热词为可选数据，失败时沿用缓存或默认热词
-  })
-  storage.setItem('hotWordsReloadTime', String(new Date().getTime()))
+  hotWords({ count: 5 })
+    .then((res) => {
+      if (res.success && res.result) applyHotWords(res.result);
+    })
+    .catch(() => {
+      // 热词为可选数据，失败时沿用缓存或默认热词
+    });
+  storage.setItem("hotWordsReloadTime", String(new Date().getTime()));
 }
 
 // 初始化（原 created 钩子逻辑）
 {
-  const kw = route.query.keyword
-  searchData.value = (Array.isArray(kw) ? kw[0] : kw) || ''
+  const kw = route.query.keyword;
+  searchData.value = (Array.isArray(kw) ? kw[0] : kw) || "";
 }
-history.value = readHistory()
+history.value = readHistory();
 
 if (!props.hover) {
-  const reloadTime = storage.getItem('hotWordsReloadTime')
-  const time = new Date().getTime() - 5 * 60 * 1000
-  if (!reloadTime || time > Number(reloadTime)) loadHotWords()
+  const reloadTime = storage.getItem("hotWordsReloadTime");
+  const time = new Date().getTime() - 5 * 60 * 1000;
+  if (!reloadTime || time > Number(reloadTime)) loadHotWords();
 }
 
 onMounted(() => {
-  document.addEventListener('click', onDocumentClick)
-})
+  document.addEventListener("click", onDocumentClick);
+});
 
 onUnmounted(() => {
-  clearTimeout(suggestTimer)
-  document.removeEventListener('click', onDocumentClick)
-})
+  clearTimeout(suggestTimer);
+  document.removeEventListener("click", onDocumentClick);
+});
 </script>
 <style scoped lang="scss">
 .navbar {
@@ -399,7 +405,7 @@ onUnmounted(() => {
     width: 100%;
 
     :deep(.el-input__wrapper) {
-      border: 2px solid #409EFF;
+      border: 2px solid #409eff;
       border-radius: 4px;
       padding-left: 26px;
       padding-right: calc(#{$btn-gap * 2} + #{$btn-width});
@@ -424,7 +430,7 @@ onUnmounted(() => {
     align-items: center;
     justify-content: center;
     z-index: 1;
-    background-color: #409EFF;
+    background-color: #409eff;
     color: #ffffff;
     transition: background 0.2s;
 
@@ -438,7 +444,7 @@ onUnmounted(() => {
   width: 100%;
 }
 
-.search-box{
+.search-box {
   margin-left: 28px;
 }
 
@@ -461,12 +467,12 @@ onUnmounted(() => {
   user-select: none;
 
   &:hover {
-    color: #409EFF;
+    color: #409eff;
   }
 
   &.active {
     color: #fff;
-    background: #409EFF;
+    background: #409eff;
   }
 }
 
@@ -504,5 +510,4 @@ onUnmounted(() => {
   border-radius: 8px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
 }
-
 </style>

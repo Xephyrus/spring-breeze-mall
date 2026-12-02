@@ -4,39 +4,28 @@
       class="grid-wrap"
       :style="{
         gridTemplateColumns: `repeat(${gridColumns}, 1fr)`,
-        gap: `${options.gap ?? 12}px`
+        gap: `${options.gap ?? 12}px`,
       }"
     >
       <div
         v-for="(item, idx) in options.items"
         :key="idx"
         class="channel-card"
-        :class="[
-          `is-${layoutMode}`,
-          { 'is-compact': isCompact }
-        ]"
+        :class="[`is-${layoutMode}`, { 'is-compact': isCompact }]"
         @click="handleClickItem(item)"
       >
         <!-- 图标/图片 -->
-        <div
-          class="card-thumb"
-          :style="{ borderRadius: `${options.imageRadius ?? 10}px` }"
-        >
-          <img
-            v-if="item.img"
-            :src="item.img"
-            :alt="item.title"
-            class="thumb-img"
-          />
+        <div class="card-thumb" :style="{ borderRadius: `${options.imageRadius ?? 10}px` }">
+          <img v-if="item.img" :src="item.img" :alt="item.title" class="thumb-img" />
           <div v-else class="thumb-placeholder">
-            <span>{{ (item.title || '频').charAt(0) }}</span>
+            <span>{{ (item.title || "频").charAt(0) }}</span>
           </div>
         </div>
 
         <!-- 主标题与副标题 -->
         <div class="card-text">
-          <div class="main-title">{{ item.title || '频道名称' }}</div>
-          <div class="sub-title">{{ item.subtitle || '副标题文案' }}</div>
+          <div class="main-title">{{ item.title || "频道名称" }}</div>
+          <div class="sub-title">{{ item.subtitle || "副标题文案" }}</div>
         </div>
       </div>
     </div>
@@ -44,28 +33,28 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed } from "vue";
 
 const props = defineProps({
   options: {
     type: Object,
-    default: () => ({})
+    default: () => ({}),
   },
   componentStyle: {
     type: Object,
-    default: () => ({})
-  }
+    default: () => ({}),
+  },
 });
 
 // 排版宽度比例 (整行: 100%, 三分之二: 66.67%, 一半: 50%, 三分之一: 33.33%, 六分之一: 16.67%)
 const widthRatio = computed(() => {
-  return props.componentStyle?.widthRatio || '100%';
+  return props.componentStyle?.widthRatio || "100%";
 });
 
 // 响应式列数：50%、33.33%、16.67% 为 2 列；100%、66.67% 为 4 列
 const gridColumns = computed(() => {
   const w = widthRatio.value;
-  if (w === '50%' || w === '33.33%' || w === '33.3%' || w === '16.67%' || w === '16.6%') {
+  if (w === "50%" || w === "33.33%" || w === "33.3%" || w === "16.67%" || w === "16.6%") {
     return 2;
   }
   return 4;
@@ -76,31 +65,38 @@ const gridColumns = computed(() => {
 // 66.67% (三分之二)、33.33% (三分之一)、16.67% (六分之一) -> 垂直纵向 (上图下文居中)
 const layoutMode = computed(() => {
   const w = widthRatio.value;
-  if (w === '66.67%' || w === '66.6%' || w === '33.33%' || w === '33.3%' || w === '16.67%' || w === '16.6%') {
-    return 'vertical';
+  if (
+    w === "66.67%" ||
+    w === "66.6%" ||
+    w === "33.33%" ||
+    w === "33.3%" ||
+    w === "16.67%" ||
+    w === "16.6%"
+  ) {
+    return "vertical";
   }
-  return 'horizontal';
+  return "horizontal";
 });
 
 // 六分之一紧凑模式
 const isCompact = computed(() => {
   const w = widthRatio.value;
-  return w === '16.67%' || w === '16.6%';
+  return w === "16.67%" || w === "16.6%";
 });
 
 const customStyle = computed(() => {
   const s = props.componentStyle || {};
   return {
-    backgroundColor: s.backgroundColor || 'transparent',
+    backgroundColor: s.backgroundColor || "transparent",
     padding: Array.isArray(s.padding)
       ? `${s.padding[0]}px ${s.padding[1]}px ${s.padding[2]}px ${s.padding[3]}px`
-      : '10px 0'
+      : "10px 0",
   };
 });
 
 function handleClickItem(item?: { url?: string }): void {
   if (item?.url) {
-    console.log('Navigate to:', item.url);
+    console.log("Navigate to:", item.url);
   }
 }
 </script>

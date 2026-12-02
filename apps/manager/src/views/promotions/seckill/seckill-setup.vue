@@ -3,12 +3,7 @@
     <el-form :model="form" label-width="120px">
       <el-form-item label="每日场次设置">
         <el-row :gutter="16" class="row">
-          <el-col
-            v-for="(item, index) in times"
-            :key="index"
-            :span="3"
-            class="time-item"
-          >
+          <el-col v-for="(item, index) in times" :key="index" :span="3" class="time-item">
             <div class="time" :class="{ active: item.check }" @click="handleClickTime(item, index)">
               {{ item.time }}:00
             </div>
@@ -130,7 +125,9 @@ function handleClickTime(val: SeckillTimeSlot, _index: number | string) {
   gap: 8px;
 }
 .active {
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12), 0 0 6px rgba(0, 0, 0, 0.04);
+  box-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.12),
+    0 0 6px rgba(0, 0, 0, 0.04);
   color: #fff;
   background: $theme_color !important;
 }

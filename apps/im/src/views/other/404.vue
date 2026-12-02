@@ -17,33 +17,33 @@
   </div>
 </template>
 <script setup lang="ts">
-import { ref, onBeforeUnmount } from 'vue'
-import { useRouter } from 'vue-router'
-import { SvgNotFount } from '@/core/icons'
+import { ref, onBeforeUnmount } from "vue";
+import { useRouter } from "vue-router";
+import { SvgNotFount } from "@/core/icons";
 
-defineOptions({ name: 'NotFoundPage' })
+defineOptions({ name: "NotFoundPage" });
 
-const router = useRouter()
+const router = useRouter();
 
-const second = ref(10)
-let timer: ReturnType<typeof setInterval> | null = null
+const second = ref(10);
+let timer: ReturnType<typeof setInterval> | null = null;
 
 timer = setInterval(() => {
-  second.value--
+  second.value--;
   if (second.value == 0) {
-    if (timer != null) clearInterval(timer)
-    toHome()
+    if (timer != null) clearInterval(timer);
+    toHome();
   }
-}, 1000)
+}, 1000);
 
 onBeforeUnmount(() => {
-  if (timer != null) clearInterval(timer)
-})
+  if (timer != null) clearInterval(timer);
+});
 
 function toHome() {
   router.push({
-    path: '/',
-  })
+    path: "/",
+  });
 }
 </script>
 <style lang="scss" scoped>

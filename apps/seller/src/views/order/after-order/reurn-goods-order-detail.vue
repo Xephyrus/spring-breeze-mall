@@ -3,13 +3,9 @@
     <!-- 顶部摘要条 -->
     <el-card class="as-summary" shadow="never">
       <div class="as-summary-main">
-        <span class="as-status" :class="statusClass">{{
-          afterSaleInfo.serviceName
-        }}</span>
+        <span class="as-status" :class="statusClass">{{ afterSaleInfo.serviceName }}</span>
         <div class="as-sn">
-          <span class="as-sn-label">{{
-            isRefundOnly ? "退款编号" : "退货退款编号"
-          }}</span>
+          <span class="as-sn-label">{{ isRefundOnly ? "退款编号" : "退货退款编号" }}</span>
           <span class="as-sn-value">{{ afterSaleInfo.sn }}</span>
           <span class="as-copy" @click="copySn">复制</span>
         </div>
@@ -18,15 +14,13 @@
       <div class="as-amounts">
         <div class="as-amount">
           <span class="as-amount-label">申请退款金额</span>
-          <span class="as-amount-value"
-            >¥{{ fmtPrice(afterSaleInfo.applyRefundPrice) }}</span
-          >
+          <span class="as-amount-value">¥{{ fmtPrice(afterSaleInfo.applyRefundPrice) }}</span>
         </div>
         <div class="as-amount" v-if="afterSaleInfo.actualRefundPrice">
           <span class="as-amount-label">实际退款金额</span>
-          <span class="as-amount-value strong"
-            >¥{{ fmtPrice(afterSaleInfo.actualRefundPrice) }}</span
-          >
+          <span class="as-amount-value strong">
+            ¥{{ fmtPrice(afterSaleInfo.actualRefundPrice) }}
+          </span>
         </div>
       </div>
     </el-card>
@@ -37,30 +31,23 @@
         <el-card shadow="never">
           <div class="as-sec-title">申请信息</div>
           <div class="as-goods">
-            <img
-              alt="商品图片"
-              class="as-goods-img"
-              :src="afterSaleInfo.goodsImage"
-            />
+            <img alt="商品图片" class="as-goods-img" :src="afterSaleInfo.goodsImage" />
             <div class="as-goods-info">
               <a
                 class="as-goods-name"
                 @click="linkTo(afterSaleInfo.goodsId ?? '', afterSaleInfo.skuId ?? '')"
-                >{{ afterSaleInfo.goodsName }}</a
               >
+                {{ afterSaleInfo.goodsName }}
+              </a>
               <div class="as-goods-num">
-                {{ isRefundOnly ? "退款数量" : "退货数量" }}：{{
-                  afterSaleInfo.num
-                }}
+                {{ isRefundOnly ? "退款数量" : "退货数量" }}：{{ afterSaleInfo.num }}
               </div>
             </div>
           </div>
           <div class="as-rows">
             <div class="as-row">
               <span class="as-row-label">售后类型</span>
-              <span class="as-row-value">{{
-                isRefundOnly ? "仅退款" : "退货退款"
-              }}</span>
+              <span class="as-row-value">{{ isRefundOnly ? "仅退款" : "退货退款" }}</span>
             </div>
             <div class="as-row">
               <span class="as-row-label">买家</span>
@@ -72,31 +59,23 @@
             </div>
             <div class="as-row" v-if="afterSaleInfo.flowPrice">
               <span class="as-row-label">成交金额</span>
-              <span class="as-row-value"
-                >¥{{ fmtPrice(afterSaleInfo.flowPrice) }}</span
-              >
+              <span class="as-row-value">¥{{ fmtPrice(afterSaleInfo.flowPrice) }}</span>
             </div>
             <div class="as-row">
               <span class="as-row-label">申请时间</span>
               <span class="as-row-value">{{ afterSaleInfo.createTime }}</span>
             </div>
             <div class="as-row">
-              <span class="as-row-label">{{
-                isRefundOnly ? "退款原因" : "退货退款原因"
-              }}</span>
+              <span class="as-row-label">{{ isRefundOnly ? "退款原因" : "退货退款原因" }}</span>
               <span class="as-row-value">{{ afterSaleInfo.reason }}</span>
             </div>
             <div class="as-row">
               <span class="as-row-label">问题描述</span>
-              <span class="as-row-value">{{
-                afterSaleInfo.problemDesc || "暂无"
-              }}</span>
+              <span class="as-row-value">{{ afterSaleInfo.problemDesc || "暂无" }}</span>
             </div>
             <div class="as-row">
               <span class="as-row-label">凭证</span>
-              <span class="as-row-value" v-if="afterSaleImage.length === 0"
-                >暂无凭证</span
-              >
+              <span class="as-row-value" v-if="afterSaleImage.length === 0">暂无凭证</span>
               <span class="as-row-value as-voucher" v-else>
                 <img
                   v-for="(item, index) in afterSaleImage"
@@ -148,7 +127,10 @@
             <div class="as-row">
               <span class="as-row-label">是否同意</span>
               <span class="as-row-value">
-                <el-radio-group :model-value="params.serviceStatus" @update:model-value="(v) => (params.serviceStatus = String(v ?? ''))">
+                <el-radio-group
+                  :model-value="params.serviceStatus"
+                  @update:model-value="(v) => (params.serviceStatus = String(v ?? ''))"
+                >
                   <el-radio-button value="PASS">同意</el-radio-button>
                   <el-radio-button value="REFUSE">拒绝</el-radio-button>
                 </el-radio-group>
@@ -156,18 +138,14 @@
             </div>
             <div class="as-row">
               <span class="as-row-label">申请退款金额</span>
-              <span class="as-row-value as-money"
-                >¥{{ fmtPrice(afterSaleInfo.applyRefundPrice) }}</span
-              >
+              <span class="as-row-value as-money">
+                ¥{{ fmtPrice(afterSaleInfo.applyRefundPrice) }}
+              </span>
             </div>
             <div class="as-row" v-if="canShowActualRefundField(params.serviceStatus)">
               <span class="as-row-label">实际退款金额</span>
               <span class="as-row-value">
-                <el-input-number
-                  :min="0"
-                  v-model="params.actualRefundPrice"
-                  style="width: 260px"
-                />
+                <el-input-number :min="0" v-model="params.actualRefundPrice" style="width: 260px" />
               </span>
             </div>
             <div class="as-row">
@@ -186,11 +164,7 @@
             <div class="as-row">
               <span class="as-row-label"></span>
               <span class="as-row-value">
-                <el-button
-                  type="primary"
-                  :loading="submitLoading"
-                  @click="handleSubmit"
-                >
+                <el-button type="primary" :loading="submitLoading" @click="handleSubmit">
                   确定
                 </el-button>
               </span>
@@ -208,9 +182,7 @@
             </div>
             <div class="as-row">
               <span class="as-row-label">备注信息</span>
-              <span class="as-row-value">{{
-                afterSaleInfo.auditRemark || "暂无备注信息"
-              }}</span>
+              <span class="as-row-value">{{ afterSaleInfo.auditRemark || "暂无备注信息" }}</span>
             </div>
           </div>
         </el-card>
@@ -221,11 +193,7 @@
         <el-card shadow="never">
           <div class="as-sec-title">售后进度</div>
           <ul class="as-timeline">
-            <li
-              v-for="(step, index) in timelineSteps"
-              :key="index"
-              :class="step.state"
-            >
+            <li v-for="(step, index) in timelineSteps" :key="index" :class="step.state">
               <span class="as-tl-dot"></span>
               <div class="as-tl-content">
                 <div class="as-tl-name">{{ step.name }}</div>
@@ -241,9 +209,7 @@
             <div class="as-row">
               <span class="as-row-label">订单编号</span>
               <span class="as-row-value">
-                <a class="as-link" @click="goOrderDetail">{{
-                  afterSaleInfo.orderSn
-                }}</a>
+                <a class="as-link" @click="goOrderDetail">{{ afterSaleInfo.orderSn }}</a>
               </span>
             </div>
             <div class="as-row" v-if="afterSaleInfo.tradeSn">
@@ -252,21 +218,15 @@
             </div>
             <div class="as-row" v-if="afterSaleInfo.bankDepositName">
               <span class="as-row-label">银行开户行</span>
-              <span class="as-row-value">{{
-                afterSaleInfo.bankDepositName
-              }}</span>
+              <span class="as-row-value">{{ afterSaleInfo.bankDepositName }}</span>
             </div>
             <div class="as-row" v-if="afterSaleInfo.bankAccountName">
               <span class="as-row-label">银行开户名</span>
-              <span class="as-row-value">{{
-                afterSaleInfo.bankAccountName
-              }}</span>
+              <span class="as-row-value">{{ afterSaleInfo.bankAccountName }}</span>
             </div>
             <div class="as-row" v-if="afterSaleInfo.bankAccountNumber">
               <span class="as-row-label">银行卡号</span>
-              <span class="as-row-value">{{
-                afterSaleInfo.bankAccountNumber
-              }}</span>
+              <span class="as-row-value">{{ afterSaleInfo.bankAccountNumber }}</span>
             </div>
           </div>
         </el-card>
@@ -282,21 +242,15 @@
           <div class="as-rows">
             <div class="as-row">
               <span class="as-row-label">银行开户行</span>
-              <span class="as-row-value">{{
-                afterSaleInfo.bankDepositName
-              }}</span>
+              <span class="as-row-value">{{ afterSaleInfo.bankDepositName }}</span>
             </div>
             <div class="as-row">
               <span class="as-row-label">银行开户名</span>
-              <span class="as-row-value">{{
-                afterSaleInfo.bankAccountName
-              }}</span>
+              <span class="as-row-value">{{ afterSaleInfo.bankAccountName }}</span>
             </div>
             <div class="as-row">
               <span class="as-row-label">银行卡号</span>
-              <span class="as-row-value">{{
-                afterSaleInfo.bankAccountNumber
-              }}</span>
+              <span class="as-row-value">{{ afterSaleInfo.bankAccountNumber }}</span>
             </div>
             <div class="as-row">
               <span class="as-row-label">备注信息</span>
@@ -314,11 +268,7 @@
             <div class="as-row">
               <span class="as-row-label"></span>
               <span class="as-row-value">
-                <el-button
-                  type="primary"
-                  :loading="submitLoading"
-                  @click="refundPriceSubmit"
-                >
+                <el-button type="primary" :loading="submitLoading" @click="refundPriceSubmit">
                   退款
                 </el-button>
               </span>
@@ -328,10 +278,7 @@
 
         <el-card
           shadow="never"
-          v-if="
-            afterSaleInfo.showDelivery &&
-            afterSaleInfo.serviceType === 'RETURN_GOODS'
-          "
+          v-if="afterSaleInfo.showDelivery && afterSaleInfo.serviceType === 'RETURN_GOODS'"
         >
           <div class="as-sec-title">物流信息</div>
           <div class="as-rows">
@@ -341,9 +288,7 @@
             </div>
             <div class="as-row">
               <span class="as-row-label">商家手机</span>
-              <span class="as-row-value">{{
-                storeMsg.salesConsigneeMobile
-              }}</span>
+              <span class="as-row-value">{{ storeMsg.salesConsigneeMobile }}</span>
             </div>
             <div class="as-row">
               <span class="as-row-label">收货地址</span>
@@ -379,9 +324,7 @@
                 >
                   拒收
                 </el-button>
-                <el-button :loading="submitLoading" @click="logisticsSeller()">
-                  查询物流
-                </el-button>
+                <el-button :loading="submitLoading" @click="logisticsSeller()">查询物流</el-button>
               </span>
             </div>
           </div>
@@ -622,22 +565,12 @@ const sectionTitle = computed(() => {
 
 const buyerLogisticsName = computed(() => {
   const info = afterSaleInfo.value;
-  return (
-    info.mLogisticsName ||
-    info.mlogisticsName ||
-    logisticsInfo.value.shipper ||
-    "-"
-  );
+  return info.mLogisticsName || info.mlogisticsName || logisticsInfo.value.shipper || "-";
 });
 
 const buyerLogisticsNo = computed(() => {
   const info = afterSaleInfo.value;
-  return (
-    info.mLogisticsNo ||
-    info.mlogisticsNo ||
-    logisticsInfo.value.logisticCode ||
-    "-"
-  );
+  return info.mLogisticsNo || info.mlogisticsNo || logisticsInfo.value.logisticCode || "-";
 });
 
 const canConfirmReceipt = computed(() => {
@@ -711,10 +644,7 @@ function getDetail(): void {
       afterSaleImage.value = String(detail.afterSaleImage ?? "").split(",");
       //退货地址去掉逗号
       if (detail.mconsigneeAddressPath)
-        detail.mconsigneeAddressPath = detail.mconsigneeAddressPath.replaceAll(
-          ",",
-          " ",
-        );
+        detail.mconsigneeAddressPath = detail.mconsigneeAddressPath.replaceAll(",", " ");
 
       params.actualRefundPrice =
         detail.applyRefundPrice == null ? null : Number(detail.applyRefundPrice);
@@ -723,9 +653,10 @@ function getDetail(): void {
         API_Order.storeAddress(sn.value).then((resu) => {
           if (resu.success) {
             const obj = (resu.result ?? {}) as unknown as StoreAddressInfo;
-            obj.salesConsigneeAddressPath = String(
-              obj.salesConsigneeAddressPath ?? "",
-            ).replaceAll(",", "");
+            obj.salesConsigneeAddressPath = String(obj.salesConsigneeAddressPath ?? "").replaceAll(
+              ",",
+              "",
+            );
             storeMsg.value = obj;
           }
         });
@@ -745,16 +676,15 @@ function refundPriceSubmit() {
     content: "请确认退款？",
     loading: true,
     onOk: () => {
-      API_Order.refundPrice(
-        sn.value,
-        refundPriceForm as unknown as Record<string, unknown>,
-      ).then((res) => {
-        Modal.remove();
-        if (res.success) {
-          Message.success("收款成功");
-          getDetail();
-        }
-      });
+      API_Order.refundPrice(sn.value, refundPriceForm as unknown as Record<string, unknown>).then(
+        (res) => {
+          Modal.remove();
+          if (res.success) {
+            Message.success("收款成功");
+            getDetail();
+          }
+        },
+      );
     },
   });
 }
@@ -780,17 +710,19 @@ function sellerConfirmSubmit(type: string): void {
       API_Order.afterSaleSellerConfirm(sn.value, {
         serviceStatus: type,
         remark: params.remark || "",
-      }).then((res) => {
-        Modal.remove();
-        confirmLoading.value = false;
-        if (res.success) {
-          Message.success(isPass ? "收货成功" : "拒收成功");
-          getDetail();
-        }
-      }).catch(() => {
-        Modal.remove();
-        confirmLoading.value = false;
-      });
+      })
+        .then((res) => {
+          Modal.remove();
+          confirmLoading.value = false;
+          if (res.success) {
+            Message.success(isPass ? "收货成功" : "拒收成功");
+            getDetail();
+          }
+        })
+        .catch(() => {
+          Modal.remove();
+          confirmLoading.value = false;
+        });
     },
   });
 }
@@ -805,17 +737,16 @@ function handleSubmit() {
     Message.error(reviewMsg);
     return;
   }
-  API_Order.afterSaleSellerReview(
-    sn.value,
-    params as unknown as Record<string, unknown>,
-  ).then((res) => {
-    submitLoading.value = false;
-    if (res.success) {
-      Message.success("审核成功");
-      params.remark = "";
-      getDetail();
-    }
-  });
+  API_Order.afterSaleSellerReview(sn.value, params as unknown as Record<string, unknown>).then(
+    (res) => {
+      submitLoading.value = false;
+      if (res.success) {
+        Message.success("审核成功");
+        params.remark = "";
+        getDetail();
+      }
+    },
+  );
 }
 
 function filterOrderStatus(status?: string | null): string {

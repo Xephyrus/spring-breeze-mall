@@ -25,12 +25,19 @@
       <div class="form-row mt-12" v-if="options.showAllCategory !== false">
         <span class="row-label">全部分类图标</span>
         <div class="all-cat-icon-ctrl">
-          <div class="icon-thumb-box" v-if="options.allCategoryIcon" @click="handleSelectAllCategoryIcon" title="更换图标">
+          <div
+            class="icon-thumb-box"
+            v-if="options.allCategoryIcon"
+            @click="handleSelectAllCategoryIcon"
+            title="更换图标"
+          >
             <img :src="options.allCategoryIcon" alt="全部分类图标" class="thumb-img" />
-            <el-icon class="thumb-del" @click.stop="options.allCategoryIcon = ''" title="删除"><Close /></el-icon>
+            <el-icon class="thumb-del" @click.stop="options.allCategoryIcon = ''" title="删除">
+              <Close />
+            </el-icon>
           </div>
           <el-button size="small" class="action-btn" @click="handleSelectAllCategoryIcon">
-            {{ options.allCategoryIcon ? '修改图标' : '选择图标' }}
+            {{ options.allCategoryIcon ? "修改图标" : "选择图标" }}
           </el-button>
           <el-button
             size="small"
@@ -53,20 +60,12 @@
       </div>
 
       <div class="nav-cards-list">
-        <div
-          v-for="(item, idx) in options.navItems"
-          :key="idx"
-          class="nav-item-card"
-        >
+        <div v-for="(item, idx) in options.navItems" :key="idx" class="nav-item-card">
           <!-- 卡片上半部分：左侧选择/标题，右侧图标缩略图 -->
           <div class="card-body">
             <div class="left-col">
-              <el-button
-                size="small"
-                class="reselect-btn"
-                @click="handleSelectCategory(item)"
-              >
-                {{ item.title ? '重新选择' : '选择分类' }}
+              <el-button size="small" class="reselect-btn" @click="handleSelectCategory(item)">
+                {{ item.title ? "重新选择" : "选择分类" }}
               </el-button>
               <el-input
                 v-model="item.title"
@@ -104,7 +103,7 @@
               :plain="!item.url"
               @click="handleSetLink(item)"
               @contextmenu.prevent="item.url = ''"
-              :title="item.url ? (`已设链接: ${item.url} (点击修改，右键清除)`) : '设置跳转链接'"
+              :title="item.url ? `已设链接: ${item.url} (点击修改，右键清除)` : '设置跳转链接'"
             >
               <el-icon><Link /></el-icon>
             </el-button>
@@ -139,13 +138,9 @@
       </div>
 
       <!-- 添加导航项大按钮 -->
-      <el-button
-        type="primary"
-        plain
-        class="add-item-full-btn"
-        @click="handleAddItem"
-      >
-        <el-icon><Plus /></el-icon> 添加导航项
+      <el-button type="primary" plain class="add-item-full-btn" @click="handleAddItem">
+        <el-icon><Plus /></el-icon>
+        添加导航项
       </el-button>
     </div>
 
@@ -165,19 +160,19 @@
 </template>
 
 <script setup lang="ts">
-import { inject } from 'vue';
-import { Plus, Delete, Close, Link, Top, Bottom } from '@element-plus/icons-vue';
-import { ElMessageBox } from 'element-plus';
+import { inject } from "vue";
+import { Plus, Delete, Close, Link, Top, Bottom } from "@element-plus/icons-vue";
+import { ElMessageBox } from "element-plus";
 
 const props = defineProps({
   component: {
     type: Object,
-    required: true
+    required: true,
   },
   options: {
     type: Object,
-    required: true
-  }
+    required: true,
+  },
 });
 
 // 注入全局选择器
@@ -216,9 +211,9 @@ type LinkPickerFn = (
   selected?: unknown,
 ) => void;
 
-const openLinkPicker = inject<LinkPickerFn | null>('openLinkPicker', null);
+const openLinkPicker = inject<LinkPickerFn | null>("openLinkPicker", null);
 
-const openImagePicker = inject<ImagePickerFn | null>('openImagePicker', null);
+const openImagePicker = inject<ImagePickerFn | null>("openImagePicker", null);
 
 // 1. 重新选择分类
 function handleSelectCategory(item: PanelRow): void {
@@ -232,12 +227,12 @@ function handleSelectCategory(item: PanelRow): void {
       }
     });
   } else {
-    ElMessageBox.prompt('请输入分类名称：', '设置分类', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      inputValue: item.title || '',
+    ElMessageBox.prompt("请输入分类名称：", "设置分类", {
+      confirmButtonText: "确定",
+      cancelButtonText: "取消",
+      inputValue: item.title || "",
       inputPattern: /\S+/,
-      inputErrorMessage: '分类名称不能为空'
+      inputErrorMessage: "分类名称不能为空",
     })
       .then(({ value }) => {
         item.title = value.trim();
@@ -253,12 +248,12 @@ function handleSelectIcon(item: PanelRow): void {
       if (url) item.img = url;
     });
   } else {
-    ElMessageBox.prompt('请输入图标图片 URL 地址：', '上传图标', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      inputValue: item.img || '',
+    ElMessageBox.prompt("请输入图标图片 URL 地址：", "上传图标", {
+      confirmButtonText: "确定",
+      cancelButtonText: "取消",
+      inputValue: item.img || "",
       inputPattern: /^\S+$/,
-      inputErrorMessage: '图片地址不能为空'
+      inputErrorMessage: "图片地址不能为空",
     })
       .then(({ value }) => {
         item.img = value.trim();
@@ -274,12 +269,12 @@ function handleSelectAllCategoryIcon(): void {
       if (url) props.options.allCategoryIcon = url;
     });
   } else {
-    ElMessageBox.prompt('请输入图标图片 URL 地址：', '设置全部分类图标', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      inputValue: props.options.allCategoryIcon || '',
+    ElMessageBox.prompt("请输入图标图片 URL 地址：", "设置全部分类图标", {
+      confirmButtonText: "确定",
+      cancelButtonText: "取消",
+      inputValue: props.options.allCategoryIcon || "",
       inputPattern: /^\S+$/,
-      inputErrorMessage: '图片地址不能为空'
+      inputErrorMessage: "图片地址不能为空",
     })
       .then(({ value }) => {
         props.options.allCategoryIcon = value.trim();
@@ -296,14 +291,18 @@ function handleSetLink(item: PanelRow): void {
       if (!item.title && title) item.title = title;
     });
   } else {
-    ElMessageBox.prompt('请输入跳转链接路径（留空清除链接）：', `设置 [${item.title || '导航项'}] 链接`, {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      inputValue: item.url || '',
-      inputPattern: /^.*$/
-    })
+    ElMessageBox.prompt(
+      "请输入跳转链接路径（留空清除链接）：",
+      `设置 [${item.title || "导航项"}] 链接`,
+      {
+        confirmButtonText: "确定",
+        cancelButtonText: "取消",
+        inputValue: item.url || "",
+        inputPattern: /^.*$/,
+      },
+    )
       .then(({ value }) => {
-        item.url = (value || '').trim();
+        item.url = (value || "").trim();
       })
       .catch(() => {});
   }
@@ -325,9 +324,9 @@ function handleAddItem() {
   const count = props.options.navItems.length + 1;
   props.options.navItems.push({
     title: `新分类${count}`,
-    img: '',
+    img: "",
     url: `/goodsList?categoryId=${count}`,
-    badge: ''
+    badge: "",
   });
 }
 </script>
@@ -431,7 +430,9 @@ function handleAddItem() {
         border-radius: 6px;
         padding: 10px 12px;
         box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
-        transition: border-color 0.2s, box-shadow 0.2s;
+        transition:
+          border-color 0.2s,
+          box-shadow 0.2s;
 
         &:hover {
           border-color: #cbd5e1;
@@ -484,7 +485,9 @@ function handleAddItem() {
             position: relative;
             flex-shrink: 0;
             overflow: hidden;
-            transition: border-color 0.15s, background-color 0.15s;
+            transition:
+              border-color 0.15s,
+              background-color 0.15s;
 
             &:hover {
               border-color: #93c5fd;

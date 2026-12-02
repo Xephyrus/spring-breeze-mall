@@ -42,7 +42,12 @@
 
       <el-table :data="items" border class="mt_10 item-table" style="width: 100%">
         <el-table-column prop="goodsName" label="商品名称" width="240" show-overflow-tooltip />
-        <el-table-column prop="skuId" label="SKU ID" class-name="sku-id-col" :width="readonly ? 200 : 170">
+        <el-table-column
+          prop="skuId"
+          label="SKU ID"
+          class-name="sku-id-col"
+          :width="readonly ? 200 : 170"
+        >
           <template #default="{ row }">{{ row.skuId }}</template>
         </el-table-column>
         <el-table-column label="零售价" width="110" align="center">
@@ -103,17 +108,33 @@
       </el-table>
 
       <div class="summary mt_10">
-        <span>合计数量：<b>{{ totalQuantity }}</b></span>
-        <span class="ml_20">合计金额：<b>￥{{ formatMoney(totalAmount) }}</b></span>
-        <span v-if="orderDetail.status" class="ml_20">
-          状态：<el-tag :type="procurementStatusTag(orderDetail.status)">{{ procurementStatusText(orderDetail.status) }}</el-tag>
+        <span>
+          合计数量：
+          <b>{{ totalQuantity }}</b>
         </span>
-        <span v-if="orderDetail.auditorName" class="ml_20">审核人：<b>{{ orderDetail.auditorName }}</b></span>
+        <span class="ml_20">
+          合计金额：
+          <b>￥{{ formatMoney(totalAmount) }}</b>
+        </span>
+        <span v-if="orderDetail.status" class="ml_20">
+          状态：
+          <el-tag :type="procurementStatusTag(orderDetail.status)">
+            {{ procurementStatusText(orderDetail.status) }}
+          </el-tag>
+        </span>
+        <span v-if="orderDetail.auditorName" class="ml_20">
+          审核人：
+          <b>{{ orderDetail.auditorName }}</b>
+        </span>
       </div>
 
       <div v-if="!readonly" class="footer-actions mt_20">
-        <el-button type="primary" :loading="submitLoading" @click="handleSave(false)">保存草稿</el-button>
-        <el-button type="success" :loading="submitLoading" @click="handleSave(true)">保存并提交</el-button>
+        <el-button type="primary" :loading="submitLoading" @click="handleSave(false)">
+          保存草稿
+        </el-button>
+        <el-button type="success" :loading="submitLoading" @click="handleSave(true)">
+          保存并提交
+        </el-button>
       </div>
 
       <div v-if="readonly && orderDetail.status === 'SUBMITTED'" class="footer-actions mt_20">
@@ -137,11 +158,7 @@ import {
   auditProcurementOrder,
   getStockReasonList,
 } from "@/api/procurement";
-import {
-  procurementStatusText,
-  procurementStatusTag,
-  formatMoney,
-} from "@/constants/procurement";
+import { procurementStatusText, procurementStatusTag, formatMoney } from "@/constants/procurement";
 import { Message } from "@/utils/message";
 import { customRouterPush } from "@/utils/filters";
 
@@ -211,12 +228,10 @@ const pageTitle = computed(() => {
 });
 
 const totalQuantity = computed(() =>
-  items.value.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0)
+  items.value.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0),
 );
 
-const totalAmount = computed(() =>
-  items.value.reduce((sum, item) => sum + calcSubtotal(item), 0)
-);
+const totalAmount = computed(() => items.value.reduce((sum, item) => sum + calcSubtotal(item), 0));
 
 onMounted(() => {
   loadReasons();
@@ -236,9 +251,7 @@ function queryId(): string {
 function loadReasons() {
   getStockReasonList({ category: "INBOUND", pageNumber: 1, pageSize: 100 }).then((res) => {
     if (res.success) {
-      const page = res.result as unknown as
-        | { records?: StockReasonOption[] }
-        | undefined;
+      const page = res.result as unknown as { records?: StockReasonOption[] } | undefined;
       reasonOptions.value = page?.records ?? [];
     }
   });

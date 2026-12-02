@@ -76,12 +76,30 @@
             {{ formatRate(row.commissionRate) }}
           </template>
         </el-table-column>
-        <el-table-column prop="upgradeRuleDesc" label="升级原因" min-width="200" show-overflow-tooltip />
+        <el-table-column
+          prop="upgradeRuleDesc"
+          label="升级原因"
+          min-width="200"
+          show-overflow-tooltip
+        />
         <el-table-column prop="upgradeTime" label="升级时间" min-width="170" />
       </el-table>
 
       <div class="mt_10" style="display: flex; justify-content: flex-end">
-        <TablePager v-model:page="searchForm.pageNumber" v-model:size="searchForm.pageSize" :total="total" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[20, 50, 100]" @current-change="getDataList" @size-change="() => { searchForm.pageNumber = 1; getDataList(); }" />
+        <TablePager
+          v-model:page="searchForm.pageNumber"
+          v-model:size="searchForm.pageSize"
+          :total="total"
+          layout="total, sizes, prev, pager, next, jumper"
+          :page-sizes="[20, 50, 100]"
+          @current-change="getDataList"
+          @size-change="
+            () => {
+              searchForm.pageNumber = 1;
+              getDataList();
+            }
+          "
+        />
       </div>
     </el-card>
   </div>
@@ -95,13 +113,10 @@ import type { FormInstance } from "element-plus";
 
 defineOptions({ name: "distributionGradeHistory" });
 
-
-
 type HistoryParams = Record<string, unknown> & {
   upgradeTimeStart?: string;
   upgradeTimeEnd?: string;
 };
-
 
 const searchFormRef = ref<FormInstance | null>(null);
 
@@ -129,7 +144,7 @@ const { loading, data, total, searchForm, getDataList, handleSearch, resetSearch
       }
       return params;
     },
-  }
+  },
 );
 
 function handleReset() {
@@ -138,19 +153,18 @@ function handleReset() {
 }
 
 function loadGradeOptions() {
-  getDistributionGrades()
-    .then((res) => {
-      if (!res.success) {
-        return;
-      }
-      gradeOptions.value = (res.result || [])
-        .slice()
-        .sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0))
-        .map((item) => ({
-          value: String(item.sortOrder),
-          label: item.gradeName || `等级值${item.sortOrder}`,
-        }));
-    });
+  getDistributionGrades().then((res) => {
+    if (!res.success) {
+      return;
+    }
+    gradeOptions.value = (res.result || [])
+      .slice()
+      .sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0))
+      .map((item) => ({
+        value: String(item.sortOrder),
+        label: item.gradeName || `等级值${item.sortOrder}`,
+      }));
+  });
 }
 
 function formatGrade(name: string | undefined, gradeId: string | number | undefined) {

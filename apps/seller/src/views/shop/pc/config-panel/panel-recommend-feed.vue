@@ -18,7 +18,11 @@
       <div class="section-title">布局样式</div>
       <div class="form-item">
         <span class="item-label">展现形态</span>
-        <el-radio-group :model-value="options.layoutStyle" @update:model-value="(v) => (options.layoutStyle = v == null ? undefined : String(v))" size="small">
+        <el-radio-group
+          :model-value="options.layoutStyle"
+          @update:model-value="(v) => (options.layoutStyle = v == null ? undefined : String(v))"
+          size="small"
+        >
           <el-radio-button label="featured">精选大卡+网格 (推荐)</el-radio-button>
           <el-radio-button label="grid">标准推荐网格</el-radio-button>
         </el-radio-group>
@@ -26,10 +30,10 @@
       <div class="form-item">
         <span class="item-label">背景色</span>
         <el-color-picker
-        :model-value="options.backgroundColor"
-        size="small"
-        @update:model-value="(v) => (options.backgroundColor = v ?? '')"
-      />
+          :model-value="options.backgroundColor"
+          size="small"
+          @update:model-value="(v) => (options.backgroundColor = v ?? '')"
+        />
       </div>
     </div>
 
@@ -38,11 +42,23 @@
       <div class="section-title">推荐流加载设置</div>
       <div class="form-item">
         <span class="item-label">首屏/每页数量</span>
-        <el-input-number v-model="options.pageSize" :min="4" :max="20" size="small" controls-position="right" />
+        <el-input-number
+          v-model="options.pageSize"
+          :min="4"
+          :max="20"
+          size="small"
+          controls-position="right"
+        />
       </div>
       <div class="form-item">
         <span class="item-label">最多加载页数</span>
-        <el-input-number v-model="options.maxPages" :min="1" :max="10" size="small" controls-position="right" />
+        <el-input-number
+          v-model="options.maxPages"
+          :min="1"
+          :max="10"
+          size="small"
+          controls-position="right"
+        />
       </div>
     </div>
 
@@ -51,18 +67,22 @@
       <div class="section-title flex-between">
         <span>推荐商品池 ({{ options.goods?.length || 0 }} 件)</span>
         <div class="btn-group">
-          <el-button v-if="options.goods?.length" link type="danger" size="small" @click="options.goods = []">
+          <el-button
+            v-if="options.goods?.length"
+            link
+            type="danger"
+            size="small"
+            @click="options.goods = []"
+          >
             清空
           </el-button>
-          <el-button type="primary" size="small" @click="handleOpenGoodsPicker">
-            选择商品
-          </el-button>
+          <el-button type="primary" size="small" @click="handleOpenGoodsPicker">选择商品</el-button>
         </div>
       </div>
 
       <div class="goods-list-preview" v-if="options.goods?.length">
         <div v-for="(g, idx) in options.goods" :key="g.id || idx" class="goods-item-row">
-          <span class="idx-tag">{{ idx === 0 ? '精选' : Number(idx) + 1 }}</span>
+          <span class="idx-tag">{{ idx === 0 ? "精选" : Number(idx) + 1 }}</span>
           <img :src="g.thumbnail || defaultThumb" class="g-thumb" alt="" />
           <div class="g-info">
             <span class="g-name" :title="g.goodsName">{{ g.goodsName }}</span>
@@ -92,7 +112,11 @@
     >
       <goods-dialog
         :selectedWay="tempSelectedGoods"
-        @selected="(val) => { tempSelectedGoods = val; }"
+        @selected="
+          (val) => {
+            tempSelectedGoods = val;
+          }
+        "
       />
       <template #footer>
         <el-button @click="showModal = false">取消</el-button>
@@ -103,9 +127,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref, inject } from 'vue';
-import GoodsDialog from '@/views/lili-dialog/goods-dialog.vue';
-import { Delete } from '@element-plus/icons-vue';
+import { ref, inject } from "vue";
+import GoodsDialog from "@/views/lili-dialog/goods-dialog.vue";
+import { Delete } from "@element-plus/icons-vue";
 
 /** 推荐流商品行 */
 interface FeedGoods {
@@ -134,38 +158,85 @@ const props = defineProps<{
   options: FeedOptions;
 }>();
 
-const defaultThumb = 'https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_1.png';
+const defaultThumb = "https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_1.png";
 
 const showModal = ref(false);
 
-const openGoodsPicker = inject<((callback: (goods: FeedGoods[]) => void, selected?: FeedGoods[]) => void) | null>(
-  'openGoodsPicker',
-  null,
-);
+const openGoodsPicker = inject<
+  ((callback: (goods: FeedGoods[]) => void, selected?: FeedGoods[]) => void) | null
+>("openGoodsPicker", null);
 
 const tempSelectedGoods = ref<FeedGoods[]>([]);
 
-if (!props.options.title) props.options.title = '猜你喜欢';
-if (!props.options.subtitle) props.options.subtitle = '真实推荐商品流';
-if (!props.options.layoutStyle) props.options.layoutStyle = 'featured';
-if (!props.options.backgroundColor) props.options.backgroundColor = '#f8fafc';
+if (!props.options.title) props.options.title = "猜你喜欢";
+if (!props.options.subtitle) props.options.subtitle = "真实推荐商品流";
+if (!props.options.layoutStyle) props.options.layoutStyle = "featured";
+if (!props.options.backgroundColor) props.options.backgroundColor = "#f8fafc";
 if (!props.options.pageSize) props.options.pageSize = 8;
 if (!props.options.maxPages) props.options.maxPages = 3;
 if (!props.options.goods) {
   props.options.goods = [
-    { id: '1', goodsName: '旗舰 5G 智能手机 12GB+256GB 超光影影像系统', price: '3999.00', originalPrice: '4599.00', thumbnail: 'https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_1.png' },
-    { id: '2', goodsName: '无线头戴式深度主动降噪蓝牙耳机 空间音频Hi-Res', price: '1099.00', originalPrice: '1499.00', thumbnail: 'https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_2.png' },
-    { id: '3', goodsName: '14英寸 全面屏轻薄商务笔记本电脑 酷睿i7 高刷防眩光', price: '5699.00', originalPrice: '6299.00', thumbnail: 'https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_3.png' },
-    { id: '4', goodsName: '运动健康专业监测智能手表 心率血氧长续航50米防水', price: '899.00', originalPrice: '1199.00', thumbnail: 'https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_4.png' },
-    { id: '5', goodsName: '奢宠酵母焕活修护精华露 50ml 紧致淡纹抗皱滋养', price: '680.00', originalPrice: '890.00', thumbnail: 'https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_5.png' },
-    { id: '6', goodsName: '意式半自动家用复古咖啡机 20Bar高压恒温萃取蒸汽奶泡', price: '899.00', originalPrice: '1280.00', thumbnail: 'https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_6.png' },
-    { id: '7', goodsName: '碳板专业竞速轻量缓震跑步鞋 透气防滑男女同款潮鞋', price: '459.00', originalPrice: '699.00', thumbnail: 'https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_7.png' },
-    { id: '8', goodsName: '极简静音无雾负离子香薰加湿器 大容量客厅卧室通用', price: '299.00', originalPrice: '399.00', thumbnail: 'https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_8.png' }
+    {
+      id: "1",
+      goodsName: "旗舰 5G 智能手机 12GB+256GB 超光影影像系统",
+      price: "3999.00",
+      originalPrice: "4599.00",
+      thumbnail: "https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_1.png",
+    },
+    {
+      id: "2",
+      goodsName: "无线头戴式深度主动降噪蓝牙耳机 空间音频Hi-Res",
+      price: "1099.00",
+      originalPrice: "1499.00",
+      thumbnail: "https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_2.png",
+    },
+    {
+      id: "3",
+      goodsName: "14英寸 全面屏轻薄商务笔记本电脑 酷睿i7 高刷防眩光",
+      price: "5699.00",
+      originalPrice: "6299.00",
+      thumbnail: "https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_3.png",
+    },
+    {
+      id: "4",
+      goodsName: "运动健康专业监测智能手表 心率血氧长续航50米防水",
+      price: "899.00",
+      originalPrice: "1199.00",
+      thumbnail: "https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_4.png",
+    },
+    {
+      id: "5",
+      goodsName: "奢宠酵母焕活修护精华露 50ml 紧致淡纹抗皱滋养",
+      price: "680.00",
+      originalPrice: "890.00",
+      thumbnail: "https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_5.png",
+    },
+    {
+      id: "6",
+      goodsName: "意式半自动家用复古咖啡机 20Bar高压恒温萃取蒸汽奶泡",
+      price: "899.00",
+      originalPrice: "1280.00",
+      thumbnail: "https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_6.png",
+    },
+    {
+      id: "7",
+      goodsName: "碳板专业竞速轻量缓震跑步鞋 透气防滑男女同款潮鞋",
+      price: "459.00",
+      originalPrice: "699.00",
+      thumbnail: "https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_7.png",
+    },
+    {
+      id: "8",
+      goodsName: "极简静音无雾负离子香薰加湿器 大容量客厅卧室通用",
+      price: "299.00",
+      originalPrice: "399.00",
+      thumbnail: "https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_8.png",
+    },
   ];
 }
 
 function handleOpenGoodsPicker(): void {
-  if (typeof openGoodsPicker === 'function') {
+  if (typeof openGoodsPicker === "function") {
     openGoodsPicker((selectedGoods: FeedGoods[]) => {
       applySelectedGoods(selectedGoods);
     }, props.options.goods ?? []);

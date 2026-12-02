@@ -2,7 +2,8 @@
   <div class="search">
     <el-card shadow="never">
       <el-tabs
-        :model-value="searchForm.pageType" @update:model-value="(v) => (searchForm.pageType = v == null ? '' : String(v))"
+        :model-value="searchForm.pageType"
+        @update:model-value="(v) => (searchForm.pageType = v == null ? '' : String(v))"
         class="page-type-tabs"
         @tab-change="(name: string | number) => handleTabChange(String(name))"
       >
@@ -14,7 +15,9 @@
         />
       </el-tabs>
       <div class="operation mb_10">
-        <el-button type="primary" tag="a" :href="addHref" target="_blank" class="add-page-btn">添加页面</el-button>
+        <el-button type="primary" tag="a" :href="addHref" target="_blank" class="add-page-btn">
+          添加页面
+        </el-button>
       </div>
       <el-table v-loading="loading" :data="list" style="width: 100%">
         <el-table-column prop="name" label="页面名称" min-width="180" show-overflow-tooltip>
@@ -198,7 +201,7 @@ const addHref = computed(
     router.resolve({
       name: "renovation",
       query: { pageType: searchForm.pageType },
-    }).href
+    }).href,
 );
 
 function decorateHref(val: FloorRow): string {
@@ -213,13 +216,11 @@ function decorateHref(val: FloorRow): string {
   }).href;
 }
 
-
 function Template(item: FloorRow): void {
   item.status = Boolean(item.pageShow);
   formData.value = { ...item, name: String(item.name ?? "") };
   showModal.value = true;
 }
-
 
 function changePageNum(val: number): void {
   searchForm.pageNumber = val;
@@ -237,9 +238,7 @@ function getTemplateList(): void {
   API_floor.getHomeList(searchForm).then((res) => {
     loading.value = false;
     if (res.success) {
-      const page = res.result as unknown as
-        | { records?: FloorRow[]; total?: number }
-        | undefined;
+      const page = res.result as unknown as { records?: FloorRow[]; total?: number } | undefined;
       total.value = page?.total ?? 0;
       list.value = page?.records ?? [];
       list.value.forEach((e) => {
@@ -253,29 +252,27 @@ function getTemplateList(): void {
   });
 }
 
-function beforeRelease(
-  row: FloorRow,
-): boolean | Promise<boolean> {
+function beforeRelease(row: FloorRow): boolean | Promise<boolean> {
   if (row.pageShow) {
     Message.warning(
-      total.value === 1
-        ? "当前为唯一页面，无法关闭"
-        : "请直接开启其他页面，当前页面会自动关闭"
+      total.value === 1 ? "当前为唯一页面，无法关闭" : "请直接开启其他页面，当前页面会自动关闭",
     );
     return false;
   }
   return new Promise((resolve, reject) => {
-    API_floor.releasePageHome(String(row.id ?? "")).then((res) => {
-      if (res && res.success) {
-        Message.success("发布模板成功");
-        resolve(true);
-        getTemplateList();
-      } else {
+    API_floor.releasePageHome(String(row.id ?? ""))
+      .then((res) => {
+        if (res && res.success) {
+          Message.success("发布模板成功");
+          resolve(true);
+          getTemplateList();
+        } else {
+          reject(new Error("release failed"));
+        }
+      })
+      .catch(() => {
         reject(new Error("release failed"));
-      }
-    }).catch(() => {
-      reject(new Error("release failed"));
-    });
+      });
   });
 }
 

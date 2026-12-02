@@ -5,20 +5,42 @@
         <el-header class="header no-padding" height="50px">
           <div class="tools">
             <span>选择编程语言:&nbsp;&nbsp;</span>
-            <el-select v-model="language" size="small" filterable placeholder="语言类型" :disabled="!editMode">
-              <el-option v-for="item in options" :key="item.value" :label="item.label" :value="item.value" />
+            <el-select
+              v-model="language"
+              size="small"
+              filterable
+              placeholder="语言类型"
+              :disabled="!editMode"
+            >
+              <el-option
+                v-for="item in options"
+                :key="item.value"
+                :label="item.label"
+                :value="item.value"
+              />
             </el-select>
           </div>
           <legacy-el-icon name="el-icon-close" class="close-btn" @click="close" />
-          <i class="iconfont icon-full-screen" :class="{
+          <i
+            class="iconfont icon-full-screen"
+            :class="{
               'icon-tuichuquanping': isFullScreen,
               'icon-quanping ': !isFullScreen,
-            }" :title="isFullScreen ? '关闭全屏模式' : '打开全屏模式'" @click="isFullScreen = !isFullScreen" />
+            }"
+            :title="isFullScreen ? '关闭全屏模式' : '打开全屏模式'"
+            @click="isFullScreen = !isFullScreen"
+          />
         </el-header>
 
         <el-main class="main no-padding">
-          <PrismEditor class="peditor" style="border-radius: 0" :code="code" :language="language" :line-numbers="true"
-            @change="codeChanged" />
+          <PrismEditor
+            class="peditor"
+            style="border-radius: 0"
+            :code="code"
+            :language="language"
+            :line-numbers="true"
+            @change="codeChanged"
+          />
         </el-main>
 
         <el-footer class="footer no-padding" height="50px">
@@ -31,10 +53,11 @@
 
           <div class="buttom-group">
             <el-button size="small" plain @click="close">
-              {{ editMode ? '取消编辑' : '关闭预览' }}
+              {{ editMode ? "取消编辑" : "关闭预览" }}
             </el-button>
 
-            <el-button v-show="editMode" type="primary" size="small" @click="submit">发送代码
+            <el-button v-show="editMode" type="primary" size="small" @click="submit">
+              发送代码
             </el-button>
           </div>
         </el-footer>
@@ -173,13 +196,13 @@ watch(
   () => props.loadCode,
   (value) => {
     code.value = value;
-  }
+  },
 );
 watch(
   () => props.loadLang,
   (value) => {
     language.value = value;
-  }
+  },
 );
 
 // created
@@ -286,29 +309,29 @@ function codeChanged(val: string) {
   max-width: 100%;
 }
 
-:deep(.el-input__inner ) {
+:deep(.el-input__inner) {
   border-radius: 0;
   width: 130px;
 }
 
-:deep(pre ) {
+:deep(pre) {
   border-radius: 0;
 }
 
-:deep(.prism-editor-wrapper pre::-webkit-scrollbar ) {
+:deep(.prism-editor-wrapper pre::-webkit-scrollbar) {
   background-color: #272822;
 }
 
-:deep(.prism-editor-wrapper pre::-webkit-scrollbar-thumb ) {
+:deep(.prism-editor-wrapper pre::-webkit-scrollbar-thumb) {
   background-color: #41413f;
   cursor: pointer;
 }
 
-:deep(.prism-editor-wrapper::-webkit-scrollbar ) {
+:deep(.prism-editor-wrapper::-webkit-scrollbar) {
   background-color: #272822;
 }
 
-:deep(.prism-editor-wrapper::-webkit-scrollbar-thumb ) {
+:deep(.prism-editor-wrapper::-webkit-scrollbar-thumb) {
   background-color: rgb(114, 112, 112);
   cursor: pointer;
 }

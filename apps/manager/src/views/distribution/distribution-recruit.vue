@@ -15,86 +15,93 @@
             <el-radio value="CONDITIONAL">有条件</el-radio>
           </el-radio-group>
           <div v-if="planForm.joinConditionType === 'CONDITIONAL'" class="join-condition-block">
-          <div class="join-condition-item">
-            <el-checkbox v-model="planForm.requirePurchaseGoods">需购买指定商品</el-checkbox>
-            <div v-if="planForm.requirePurchaseGoods" class="join-condition-detail">
-              <div class="form-desc">
-                注：请确保以下商品已上架。若配置前已购买任一指定商品的用户则已经满足条件，无需再次购买。
+            <div class="join-condition-item">
+              <el-checkbox v-model="planForm.requirePurchaseGoods">需购买指定商品</el-checkbox>
+              <div v-if="planForm.requirePurchaseGoods" class="join-condition-detail">
+                <div class="form-desc">
+                  注：请确保以下商品已上架。若配置前已购买任一指定商品的用户则已经满足条件，无需再次购买。
+                </div>
+                <div class="goods-toolbar">
+                  <a class="link-btn" @click.prevent="openGoodsSelect">选择商品</a>
+                </div>
+                <el-table
+                  v-if="recruitGoodsList.length"
+                  border
+                  :data="recruitGoodsList"
+                  class="recruit-goods-table"
+                >
+                  <el-table-column label="商品图" width="90" align="center">
+                    <template #default="{ row }">
+                      <img
+                        v-if="row.thumbnail"
+                        :src="row.thumbnail"
+                        alt="商品图"
+                        class="recruit-goods-thumb"
+                      />
+                      <span v-else>-</span>
+                    </template>
+                  </el-table-column>
+                  <el-table-column label="商品名称" min-width="200">
+                    <template #default="{ row }">
+                      <div class="recruit-goods-name">{{ row.goodsName }}</div>
+                    </template>
+                  </el-table-column>
+                  <el-table-column
+                    prop="sn"
+                    label="商品编码"
+                    min-width="120"
+                    show-overflow-tooltip
+                  />
+                  <el-table-column label="SKU信息" min-width="140" show-overflow-tooltip>
+                    <template #default="{ row }">
+                      {{ row.simpleSpecs ? row.simpleSpecs.trim() : "-" }}
+                    </template>
+                  </el-table-column>
+                  <el-table-column label="操作" width="90" align="center">
+                    <template #default="{ $index }">
+                      <a class="link-btn delete-btn" @click.prevent="removeRecruitGoods($index)">
+                        删除
+                      </a>
+                    </template>
+                  </el-table-column>
+                </el-table>
               </div>
-              <div class="goods-toolbar">
-                <a class="link-btn" @click.prevent="openGoodsSelect">选择商品</a>
+            </div>
+            <div class="join-condition-item">
+              <el-checkbox v-model="planForm.requireSelfPurchaseAmount">
+                自购金额满
+                <el-input-number
+                  v-model="planForm.minSelfPurchaseAmount"
+                  :min="0.01"
+                  :precision="2"
+                  :disabled="!planForm.requireSelfPurchaseAmount"
+                  controls-position="right"
+                  class="inline-number"
+                />
+                元
+              </el-checkbox>
+              <div class="form-desc join-condition-desc">
+                客户支付后即计入自购金额，自购金额最低设置为0.01元。
               </div>
-              <el-table
-                v-if="recruitGoodsList.length"
-                border
-                :data="recruitGoodsList"
-                class="recruit-goods-table"
-              >
-                <el-table-column label="商品图" width="90" align="center">
-                  <template #default="{ row }">
-                    <img
-                      v-if="row.thumbnail"
-                      :src="row.thumbnail"
-                      alt="商品图"
-                      class="recruit-goods-thumb"
-                    />
-                    <span v-else>-</span>
-                  </template>
-                </el-table-column>
-                <el-table-column label="商品名称" min-width="200">
-                  <template #default="{ row }">
-                    <div class="recruit-goods-name">{{ row.goodsName }}</div>
-                  </template>
-                </el-table-column>
-                <el-table-column prop="sn" label="商品编码" min-width="120" show-overflow-tooltip />
-                <el-table-column label="SKU信息" min-width="140" show-overflow-tooltip>
-                  <template #default="{ row }">
-                    {{ row.simpleSpecs ? row.simpleSpecs.trim() : "-" }}
-                  </template>
-                </el-table-column>
-                <el-table-column label="操作" width="90" align="center">
-                  <template #default="{ $index }">
-                    <a class="link-btn delete-btn" @click.prevent="removeRecruitGoods($index)">删除</a>
-                  </template>
-                </el-table-column>
-              </el-table>
+            </div>
+            <div class="join-condition-item">
+              <el-checkbox v-model="planForm.requireConsumeCount">
+                消费笔数满
+                <el-input-number
+                  v-model="planForm.minConsumeCount"
+                  :min="1"
+                  :precision="0"
+                  :disabled="!planForm.requireConsumeCount"
+                  controls-position="right"
+                  class="inline-number"
+                />
+                笔
+              </el-checkbox>
+              <div class="form-desc join-condition-desc">
+                客户支付后即计入消费笔数，消费笔数最低设置为1笔。
+              </div>
             </div>
           </div>
-          <div class="join-condition-item">
-            <el-checkbox v-model="planForm.requireSelfPurchaseAmount">
-              自购金额满
-              <el-input-number
-                v-model="planForm.minSelfPurchaseAmount"
-                :min="0.01"
-                :precision="2"
-                :disabled="!planForm.requireSelfPurchaseAmount"
-                controls-position="right"
-                class="inline-number"
-              />
-              元
-            </el-checkbox>
-            <div class="form-desc join-condition-desc">
-              客户支付后即计入自购金额，自购金额最低设置为0.01元。
-            </div>
-          </div>
-          <div class="join-condition-item">
-            <el-checkbox v-model="planForm.requireConsumeCount">
-              消费笔数满
-              <el-input-number
-                v-model="planForm.minConsumeCount"
-                :min="1"
-                :precision="0"
-                :disabled="!planForm.requireConsumeCount"
-                controls-position="right"
-                class="inline-number"
-              />
-              笔
-            </el-checkbox>
-            <div class="form-desc join-condition-desc">
-              客户支付后即计入消费笔数，消费笔数最低设置为1笔。
-            </div>
-          </div>
-        </div>
         </div>
       </el-form-item>
       <el-form-item label="分销员申请方式" required>
@@ -134,7 +141,9 @@
                       :value="item.value"
                     />
                   </el-select>
-                  <a class="link-btn delete-btn" @click.prevent="removeRecruitField(index)">删除字段</a>
+                  <a class="link-btn delete-btn" @click.prevent="removeRecruitField(index)">
+                    删除字段
+                  </a>
                 </div>
                 <div class="recruit-field-row-required">
                   <el-radio-group v-model="field.required">
@@ -168,7 +177,12 @@
         </div>
       </el-form-item>
       <el-form-item label="分销推广服务协议">
-        <editor v-if="editorReady" ref="agreementEditor" open-xss v-model="planForm.agreementContent" />
+        <editor
+          v-if="editorReady"
+          ref="agreementEditor"
+          open-xss
+          v-model="planForm.agreementContent"
+        />
         <div v-if="planForm.applyMode === 'AUTO'" class="form-desc">
           自动申请模式下，达标后系统自动提交并视为已同意协议。
         </div>
@@ -183,10 +197,7 @@
 
 <script setup lang="ts">
 import { onMounted, ref, watch } from "vue";
-import {
-  getCurrentRecruitPlan,
-  saveRecruitPlan,
-} from "@/api/distribution";
+import { getCurrentRecruitPlan, saveRecruitPlan } from "@/api/distribution";
 import { ElMessage } from "element-plus";
 import type { CheckboxValueType } from "element-plus";
 import uploadPicInput from "@/components/lili/upload-pic-input.vue";
@@ -268,7 +279,6 @@ type SkuSelectExpose = {
   goodsData: unknown[];
 };
 
-
 const skuSelectRef = ref<SkuSelectExpose | null>(null);
 
 const planSaveLoading = ref(false);
@@ -294,7 +304,7 @@ watch(
       planForm.value.requireApplyInfo = false;
       recruitFields.value = [];
     }
-  }
+  },
 );
 watch(
   () => planForm.value.requireApplyInfo,
@@ -302,7 +312,7 @@ watch(
     if (!value) {
       recruitFields.value = [];
     }
-  }
+  },
 );
 watch(
   () => planForm.value.joinConditionType,
@@ -313,7 +323,7 @@ watch(
       planForm.value.requireConsumeCount = false;
       recruitGoodsList.value = [];
     }
-  }
+  },
 );
 watch(
   () => planForm.value.requirePurchaseGoods,
@@ -321,23 +331,30 @@ watch(
     if (!value) {
       recruitGoodsList.value = [];
     }
-  }
+  },
 );
 watch(
   () => planForm.value.requireSelfPurchaseAmount,
   (value) => {
-    if (value && (!(planForm.value.minSelfPurchaseAmount ?? 0) || Number(planForm.value.minSelfPurchaseAmount ?? 0) < 0.01)) {
+    if (
+      value &&
+      (!(planForm.value.minSelfPurchaseAmount ?? 0) ||
+        Number(planForm.value.minSelfPurchaseAmount ?? 0) < 0.01)
+    ) {
       planForm.value.minSelfPurchaseAmount = 0.01;
     }
-  }
+  },
 );
 watch(
   () => planForm.value.requireConsumeCount,
   (value) => {
-    if (value && (!(planForm.value.minConsumeCount ?? 0) || Number(planForm.value.minConsumeCount ?? 0) < 1)) {
+    if (
+      value &&
+      (!(planForm.value.minConsumeCount ?? 0) || Number(planForm.value.minConsumeCount ?? 0) < 1)
+    ) {
       planForm.value.minConsumeCount = 1;
     }
-  }
+  },
 );
 
 function normalizeFields(fields: RecruitField[] | undefined) {
@@ -386,11 +403,7 @@ function validateJoinConditions() {
   if (planForm.value.joinConditionType !== "CONDITIONAL") {
     return true;
   }
-  const {
-    requirePurchaseGoods,
-    requireSelfPurchaseAmount,
-    requireConsumeCount,
-  } = planForm.value;
+  const { requirePurchaseGoods, requireSelfPurchaseAmount, requireConsumeCount } = planForm.value;
   if (!requirePurchaseGoods && !requireSelfPurchaseAmount && !requireConsumeCount) {
     ElMessage.warning("请至少选择一个加入条件");
     return false;
@@ -427,17 +440,19 @@ function openGoodsSelect() {
   }
 }
 
-function selectedGoodsData(items: Array<{
-  id?: string | number;
-  goodsId?: string | number;
-  goodsName?: string;
-  sn?: string;
-  simpleSpecs?: string;
-  price?: number | string;
-  quantity?: number | string;
-  small?: string;
-  thumbnail?: string;
-}> | null) {
+function selectedGoodsData(
+  items: Array<{
+    id?: string | number;
+    goodsId?: string | number;
+    goodsName?: string;
+    sn?: string;
+    simpleSpecs?: string;
+    price?: number | string;
+    quantity?: number | string;
+    small?: string;
+    thumbnail?: string;
+  }> | null,
+) {
   recruitGoodsList.value = (items || []).map((item) => ({
     skuId: item.id,
     goodsId: item.goodsId,
@@ -469,7 +484,9 @@ function buildSavePayload() {
     ...planForm.value,
     id: planForm.value.id || undefined,
     publishStatus: true,
-    posterEnabled: !!(planForm.value.posterBackground && String(planForm.value.posterBackground).trim()),
+    posterEnabled: !!(
+      planForm.value.posterBackground && String(planForm.value.posterBackground).trim()
+    ),
     recruitGoods: planForm.value.requirePurchaseGoods
       ? recruitGoodsList.value.map((item) => ({
           goodsId: item.goodsId,

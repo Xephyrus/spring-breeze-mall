@@ -21,7 +21,7 @@
               :type="promotionStatusTagType(String(form.promotionStatus ?? ''))"
               class="status-tag"
             >
-              {{ promotionStatusText(String(form.promotionStatus ?? '')) }}
+              {{ promotionStatusText(String(form.promotionStatus ?? "")) }}
             </el-tag>
             <span v-if="id" class="activity-id font-mono">ID: {{ id }}</span>
           </div>
@@ -60,9 +60,7 @@
 
         <el-descriptions-item label="商品名称">
           <div class="font-semibold text-dark">{{ form.goodsName || "-" }}</div>
-          <div v-if="form.goodsId" class="sub-id-text font-mono">
-            商品ID: {{ form.goodsId }}
-          </div>
+          <div v-if="form.goodsId" class="sub-id-text font-mono">商品ID: {{ form.goodsId }}</div>
         </el-descriptions-item>
 
         <el-descriptions-item label="SKU编码">
@@ -119,10 +117,7 @@
             </span>
           </el-descriptions-item>
 
-          <el-descriptions-item
-            v-if="form.purchasePrice != null"
-            label="最低购买金额"
-          >
+          <el-descriptions-item v-if="form.purchasePrice != null" label="最低购买金额">
             <span class="font-mono text-dark">
               {{ $filters.unitPrice(form.purchasePrice, "￥") }}
             </span>
@@ -193,11 +188,7 @@
             </el-input>
           </el-form-item>
 
-          <el-form-item
-            label="活动时间"
-            prop="rangeTime"
-            class="bargain-activity-time-form-item"
-          >
+          <el-form-item label="活动时间" prop="rangeTime" class="bargain-activity-time-form-item">
             <el-date-picker
               v-model="form.rangeTime"
               type="datetimerange"
@@ -218,12 +209,7 @@
         <el-button @click="closeCurrentPage">
           {{ onlyView ? "返回" : "取消" }}
         </el-button>
-        <el-button
-          v-if="!onlyView"
-          type="primary"
-          :loading="submitLoading"
-          @click="handleSubmit"
-        >
+        <el-button v-if="!onlyView" type="primary" :loading="submitLoading" @click="handleSubmit">
           保存修改
         </el-button>
       </div>
@@ -252,7 +238,7 @@ const appStore = useAppStore();
 
 const id = computed(() => {
   const raw = route.query.id;
-  return String(Array.isArray(raw) ? raw[0] ?? "" : raw ?? "");
+  return String(Array.isArray(raw) ? (raw[0] ?? "") : (raw ?? ""));
 });
 
 const onlyView = computed(() => {
@@ -365,7 +351,11 @@ function promotionStatusTagType(status: string | undefined): TagType {
   return map[String(status ?? "")] ?? "info";
 }
 
-const checkSettlementPrice = (_rule: unknown, value: unknown, callback: (error?: Error) => void) => {
+const checkSettlementPrice = (
+  _rule: unknown,
+  value: unknown,
+  callback: (error?: Error) => void,
+) => {
   if (!value && value !== 0) {
     return callback(new Error("结算金额不能为空"));
   }
@@ -409,10 +399,7 @@ const formRule = {
     { required: true, message: "请输入结算金额" },
     { validator: checkSettlementPrice },
   ],
-  lowestPrice: [
-    { required: true, message: "请输入最低可砍金额" },
-    { validator: checkLowestPrice },
-  ],
+  lowestPrice: [{ required: true, message: "请输入最低可砍金额" }, { validator: checkLowestPrice }],
   highestPrice: [
     { required: true, message: "请输入最高可砍金额" },
     { validator: checkHighestPrice },
@@ -473,7 +460,10 @@ function handleSubmit() {
 
     const eCoupon = isECoupon(params.goodsType || params.goodsSku?.goodsType);
 
-    if (params.stock <= 0 || (params.goodsSku?.quantity != null && params.stock > params.goodsSku.quantity)) {
+    if (
+      params.stock <= 0 ||
+      (params.goodsSku?.quantity != null && params.stock > params.goodsSku.quantity)
+    ) {
       ElMessage.error("活动库存不能为0且不能超过商品库存");
       return;
     }
@@ -486,9 +476,7 @@ function handleSubmit() {
       params.settlementPrice > (params.price || goodsPrice.value)
     ) {
       ElMessage.error(
-        eCoupon
-          ? "结算价格不能小于0且不能超过商品价格"
-          : "结算价格金额不能为0且不能超过商品价格"
+        eCoupon ? "结算价格不能小于0且不能超过商品价格" : "结算价格金额不能为0且不能超过商品价格",
       );
       return;
     }

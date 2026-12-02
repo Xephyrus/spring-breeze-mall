@@ -8,7 +8,6 @@
           <div class="full-shadow" v-if="type == 'full'">
             <img :src="advertising[0].img" alt="" />
           </div>
-
         </div>
       </div>
     </div>
@@ -16,11 +15,7 @@
       <div class="decorate">
         <div class="decorate-title">全屏广告</div>
         <div class="decorate-list">
-          <div
-            class="decorate-item"
-            v-for="(item, index) in advertising"
-            :key="index"
-          >
+          <div class="decorate-item" v-for="(item, index) in advertising" :key="index">
             <div class="decorate-item-title">
               <div>设置</div>
             </div>
@@ -30,12 +25,7 @@
                 <div class="decorate-view-title">选择图片</div>
                 <div>
                   <img class="show-image" :src="item.img" alt="" />
-                  <input
-                    type="file"
-                    class="hidden-input"
-                    ref="files"
-                    :id="'files' + index"
-                  />
+                  <input type="file" class="hidden-input" ref="files" :id="'files' + index" />
                   <div class="tips">
                     建议尺寸
                     <span>{{ item.size }}</span>
@@ -47,8 +37,9 @@
                     @click="handleClickFile(item, index)"
                     plain
                     type="primary"
-                    >选择照片</el-button
                   >
+                    选择照片
+                  </el-button>
                 </div>
               </div>
 
@@ -56,13 +47,9 @@
               <div class="decorate-view">
                 <div class="decorate-view-title">选择图片</div>
                 <div>
-                  <el-button
-                    plain
-                    type="primary"
-                    size="small"
-                    @click="clickLink(item)"
-                    >选择链接</el-button
-                  >
+                  <el-button plain type="primary" size="small" @click="clickLink(item)">
+                    选择链接
+                  </el-button>
                 </div>
               </div>
 
@@ -78,10 +65,15 @@
           </div>
         </div>
         <!-- <el-button type="primary" @click="addDecorate()" ghost>添加</el-button> -->
-        <liliDialog ref="liliDialogRef"    @selectedLink="selectedLink" :type="linkType"></liliDialog>
+        <liliDialog ref="liliDialogRef" @selectedLink="selectedLink" :type="linkType"></liliDialog>
       </div>
       <el-dialog v-model="picModelFlag" width="1200px" append-to-body destroy-on-close>
-         <ossManage @callback="callbackSelected" :is-component="true" :initialize="picModelFlag" ref="ossManageRef" />
+        <ossManage
+          @callback="callbackSelected"
+          :is-component="true"
+          :initialize="picModelFlag"
+          ref="ossManageRef"
+        />
       </el-dialog>
     </div>
   </div>
@@ -116,8 +108,7 @@ const type = ref("full"); // 是否全屏
 //全屏广告
 const advertising = ref<Array<{ img?: string; size?: string; config?: unknown }>>([
   {
-    img:
-      "https://st-gdx.dancf.com/gaodingx/0/uxms/design/20200903-182035-5e87.png?x-oss-process=image/resize,w_932/interlace,1,image/format,webp",
+    img: "https://st-gdx.dancf.com/gaodingx/0/uxms/design/20200903-182035-5e87.png?x-oss-process=image/resize,w_932/interlace,1,image/format,webp",
     size: "750*1624",
   },
 ]);
@@ -147,7 +138,7 @@ watch(
   (val) => {
     appStore.openStyleStore = val;
   },
-  { deep: true }
+  { deep: true },
 );
 
 onMounted(() => {
@@ -170,15 +161,20 @@ function openPage() {
     if (res.result?.pageData) {
       advertising.value = [JSON.parse(String(res.result?.pageData))];
     }
-    result.value = (res.result ?? {}) as unknown as typeof result.value
+    result.value = (res.result ?? {}) as unknown as typeof result.value;
   });
 }
 // 点击链接
 function clickLink(_item: unknown) {
-  liliDialogRef.value?.open('link')
+  liliDialogRef.value?.open("link");
 }
 // 回调选择的链接
-function selectedLink(val: { ___type?: string; url?: string; title?: string; [key: string]: unknown }) {
+function selectedLink(val: {
+  ___type?: string;
+  url?: string;
+  title?: string;
+  [key: string]: unknown;
+}) {
   selectedLinks.url = val;
 
   advertising.value[0].config = val;

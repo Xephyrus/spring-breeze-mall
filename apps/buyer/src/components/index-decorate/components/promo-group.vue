@@ -1,9 +1,6 @@
 <template>
   <div class="decor-promo-group" :style="customStyle">
-    <div
-      class="promo-grid"
-      :style="{ gridTemplateColumns: `repeat(${actualColumns}, 1fr)` }"
-    >
+    <div class="promo-grid" :style="{ gridTemplateColumns: `repeat(${actualColumns}, 1fr)` }">
       <div
         v-for="(card, idx) in cardsList"
         :key="idx"
@@ -22,26 +19,41 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
-import { useRouter } from 'vue-router';
+import { computed } from "vue";
+import { useRouter } from "vue-router";
 
 const router = useRouter();
 
 const props = defineProps({
   options: {
     type: Object,
-    default: () => ({})
+    default: () => ({}),
   },
   componentStyle: {
     type: Object,
-    default: () => ({})
-  }
+    default: () => ({}),
+  },
 });
 
 const defaultCards = [
-  { title: '限时秒杀', subtitle: '抢券立减50元 · 爆款直降', bgImg: 'https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/promo-group/promo_1.png', url: '/goods-list?seckill=1' },
-  { title: '品牌特惠', subtitle: '大牌买一送一 · 领百元神券', bgImg: 'https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/promo-group/promo_2.png', url: '/goods-list?brand=1' },
-  { title: '新品首发', subtitle: '首单专享特惠 · 1元起尝鲜', bgImg: 'https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/promo-group/promo_3.png', url: '/goods-list?new=1' }
+  {
+    title: "限时秒杀",
+    subtitle: "抢券立减50元 · 爆款直降",
+    bgImg: "https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/promo-group/promo_1.png",
+    url: "/goods-list?seckill=1",
+  },
+  {
+    title: "品牌特惠",
+    subtitle: "大牌买一送一 · 领百元神券",
+    bgImg: "https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/promo-group/promo_2.png",
+    url: "/goods-list?brand=1",
+  },
+  {
+    title: "新品首发",
+    subtitle: "首单专享特惠 · 1元起尝鲜",
+    bgImg: "https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/promo-group/promo_3.png",
+    url: "/goods-list?new=1",
+  },
 ];
 
 const cardsList = computed(() => {
@@ -53,17 +65,17 @@ const cardsList = computed(() => {
 
 const actualColumns = computed(() => {
   const baseCols = Number(props.options?.columns) || 3;
-  const ratio = props.componentStyle?.widthRatio || '100%';
-  if (ratio === '16.67%' || ratio === '16.6%' || ratio === '16.7%') {
+  const ratio = props.componentStyle?.widthRatio || "100%";
+  if (ratio === "16.67%" || ratio === "16.6%" || ratio === "16.7%") {
     return 1;
   }
-  if (ratio === '33.33%' || ratio === '33.3%') {
+  if (ratio === "33.33%" || ratio === "33.3%") {
     return 1;
   }
-  if (ratio === '50%') {
+  if (ratio === "50%") {
     return Math.min(baseCols, 2);
   }
-  if (ratio === '66.67%' || ratio === '66.6%' || ratio === '66.7%') {
+  if (ratio === "66.67%" || ratio === "66.6%" || ratio === "66.7%") {
     return Math.min(baseCols, 2);
   }
   return baseCols;
@@ -72,18 +84,18 @@ const actualColumns = computed(() => {
 const customStyle = computed(() => {
   const s = props.componentStyle || {};
   return {
-    backgroundColor: s.backgroundColor || 'transparent',
+    backgroundColor: s.backgroundColor || "transparent",
     padding: Array.isArray(s.padding)
       ? `${s.padding[0]}px ${s.padding[1]}px ${s.padding[2]}px ${s.padding[3]}px`
-      : '10px 0'
+      : "10px 0",
   };
 });
 
 function handleClickCard(card: { url?: string }) {
-  const url = card?.url ? String(card.url).trim() : '';
+  const url = card?.url ? String(card.url).trim() : "";
   if (!url) return;
   if (/^https?:\/\//i.test(url)) {
-    window.open(url, '_blank');
+    window.open(url, "_blank");
   } else {
     router.push(url);
   }

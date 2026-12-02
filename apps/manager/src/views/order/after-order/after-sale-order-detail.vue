@@ -64,15 +64,23 @@
           <div class="metric-divider"></div>
           <div class="metric-block">
             <span class="metric-label">实际退款金额</span>
-            <span class="metric-val" :class="afterSaleInfo.actualRefundPrice ? 'text-success' : 'text-gray'">
-              {{ afterSaleInfo.actualRefundPrice ? `¥ ${Number(afterSaleInfo.actualRefundPrice).toFixed(2)}` : '待确认' }}
+            <span
+              class="metric-val"
+              :class="afterSaleInfo.actualRefundPrice ? 'text-success' : 'text-gray'"
+            >
+              {{
+                afterSaleInfo.actualRefundPrice
+                  ? `¥ ${Number(afterSaleInfo.actualRefundPrice).toFixed(2)}`
+                  : "待确认"
+              }}
             </span>
           </div>
           <div class="metric-divider"></div>
           <div class="metric-block">
             <span class="metric-label">退货数量</span>
             <span class="metric-val text-dark">
-              {{ afterSaleInfo.num || 1 }} <small>件</small>
+              {{ afterSaleInfo.num || 1 }}
+              <small>件</small>
             </span>
           </div>
         </div>
@@ -125,7 +133,11 @@
               </div>
               <div class="goods-sub">
                 <span v-if="afterSaleInfo.specs" class="goods-spec">{{ afterSaleInfo.specs }}</span>
-                <span class="goods-num">退货件数：<b>{{ afterSaleInfo.num || 1 }}</b> 件</span>
+                <span class="goods-num">
+                  退货件数：
+                  <b>{{ afterSaleInfo.num || 1 }}</b>
+                  件
+                </span>
               </div>
             </div>
             <div class="goods-price-box">
@@ -227,9 +239,12 @@
 
               <el-form-item label="审核处理" required>
                 <el-radio-group
-              :model-value="params.serviceStatus"
-              @update:model-value="(v: string | number | boolean | undefined) => (params.serviceStatus = String(v ?? ''))"
-            >
+                  :model-value="params.serviceStatus"
+                  @update:model-value="
+                    (v: string | number | boolean | undefined) =>
+                      (params.serviceStatus = String(v ?? ''))
+                  "
+                >
                   <el-radio-button value="PASS">同意售后申请</el-radio-button>
                   <el-radio-button value="REFUSE">拒绝申请</el-radio-button>
                 </el-radio-group>
@@ -244,7 +259,9 @@
               <el-form-item label="实际退款金额" required>
                 <el-input-number
                   :model-value="params.actualRefundPrice"
-              @update:model-value="(v: number | undefined) => (params.actualRefundPrice = Number(v ?? 0))"
+                  @update:model-value="
+                    (v: number | undefined) => (params.actualRefundPrice = Number(v ?? 0))
+                  "
                   :min="0"
                   :max="afterSaleInfo.applyRefundPrice || 999999"
                   :precision="2"
@@ -265,11 +282,7 @@
               </el-form-item>
 
               <el-form-item>
-                <el-button
-                  type="primary"
-                  :loading="submitLoading"
-                  @click="handleSubmit"
-                >
+                <el-button type="primary" :loading="submitLoading" @click="handleSubmit">
                   确认审核结果
                 </el-button>
               </el-form-item>
@@ -291,7 +304,10 @@
 
         <!-- 4. 平台退款操作卡片 -->
         <el-card
-          v-if="afterSaleInfo.afterSaleAllowOperationVO && afterSaleInfo.afterSaleAllowOperationVO.refund"
+          v-if="
+            afterSaleInfo.afterSaleAllowOperationVO &&
+            afterSaleInfo.afterSaleAllowOperationVO.refund
+          "
           shadow="never"
           class="section-card refund-action-card"
         >
@@ -310,7 +326,12 @@
             style="margin-bottom: 16px"
           />
 
-          <el-descriptions :column="2" border class="custom-descriptions" style="margin-bottom: 16px">
+          <el-descriptions
+            :column="2"
+            border
+            class="custom-descriptions"
+            style="margin-bottom: 16px"
+          >
             <el-descriptions-item label="开户行">
               {{ afterSaleInfo.bankDepositName || "-" }}
             </el-descriptions-item>
@@ -318,7 +339,9 @@
               {{ afterSaleInfo.bankAccountName || "-" }}
             </el-descriptions-item>
             <el-descriptions-item label="银行卡号" :span="2">
-              <span class="font-bold font-mono">{{ formatBankCard(afterSaleInfo.bankAccountNumber) }}</span>
+              <span class="font-bold font-mono">
+                {{ formatBankCard(afterSaleInfo.bankAccountNumber) }}
+              </span>
               <el-tooltip content="复制卡号" placement="top">
                 <el-button
                   link
@@ -344,11 +367,7 @@
               />
             </el-form-item>
             <el-form-item>
-              <el-button
-                type="danger"
-                :loading="submitLoading"
-                @click="refundPriceSubmit"
-              >
+              <el-button type="danger" :loading="submitLoading" @click="refundPriceSubmit">
                 确认退款到用户
               </el-button>
             </el-form-item>
@@ -447,7 +466,8 @@
             <div class="side-info-item">
               <span class="item-label">商家收货地址</span>
               <div class="item-value address-text">
-                {{ storeMsg.salesConsigneeAddressPath || "" }} {{ storeMsg.salesConsigneeDetail || "" }}
+                {{ storeMsg.salesConsigneeAddressPath || "" }}
+                {{ storeMsg.salesConsigneeDetail || "" }}
               </div>
             </div>
 
@@ -462,7 +482,11 @@
               <span class="item-label">退货物流单号</span>
               <div class="item-value">
                 <span class="font-mono font-bold">{{ afterSaleInfo.mlogisticsNo || "-" }}</span>
-                <el-tooltip v-if="afterSaleInfo.mlogisticsNo" content="复制物流单号" placement="top">
+                <el-tooltip
+                  v-if="afterSaleInfo.mlogisticsNo"
+                  content="复制物流单号"
+                  placement="top"
+                >
                   <el-button
                     link
                     type="primary"
@@ -500,7 +524,9 @@
     >
       <el-descriptions :column="2" border size="small" style="margin-bottom: 20px">
         <el-descriptions-item label="售后单号">{{ sn }}</el-descriptions-item>
-        <el-descriptions-item label="物流公司">{{ afterSaleInfo.mlogisticsName || "-" }}</el-descriptions-item>
+        <el-descriptions-item label="物流公司">
+          {{ afterSaleInfo.mlogisticsName || "-" }}
+        </el-descriptions-item>
         <el-descriptions-item label="物流单号" :span="2">
           <span class="font-mono font-bold">{{ afterSaleInfo.mlogisticsNo || "-" }}</span>
         </el-descriptions-item>
@@ -533,10 +559,7 @@
 import { computed, onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import * as API_Order from "@/api/order";
-import {
-  validateAfterSaleReview,
-  validatePlatformRefundRemark,
-} from "@/utils/after-sale-review";
+import { validateAfterSaleReview, validatePlatformRefundRemark } from "@/utils/after-sale-review";
 import { ElMessage, ElMessageBox } from "element-plus";
 import {
   Goods,
@@ -733,10 +756,8 @@ function getDetail() {
         .filter(Boolean);
 
       if (afterSaleInfo.value.mconsigneeAddressPath) {
-        afterSaleInfo.value.mconsigneeAddressPath = afterSaleInfo.value.mconsigneeAddressPath.replaceAll(
-          ",",
-          " "
-        );
+        afterSaleInfo.value.mconsigneeAddressPath =
+          afterSaleInfo.value.mconsigneeAddressPath.replaceAll(",", " ");
       }
 
       params.actualRefundPrice = afterSaleInfo.value.applyRefundPrice || 0;
@@ -746,7 +767,10 @@ function getDetail() {
           if (resu.success && resu.result) {
             const obj = resu.result;
             if (obj.salesConsigneeAddressPath) {
-              obj.salesConsigneeAddressPath = String(obj.salesConsigneeAddressPath).replaceAll(",", " ");
+              obj.salesConsigneeAddressPath = String(obj.salesConsigneeAddressPath).replaceAll(
+                ",",
+                " ",
+              );
             }
             storeMsg.value = obj;
           }
@@ -839,7 +863,7 @@ function showDelivery(status: string) {
 
 onMounted(() => {
   const rawSn = route.query.sn;
-  sn.value = String(Array.isArray(rawSn) ? rawSn[0] ?? "" : rawSn ?? "");
+  sn.value = String(Array.isArray(rawSn) ? (rawSn[0] ?? "") : (rawSn ?? ""));
   getDetail();
 });
 </script>

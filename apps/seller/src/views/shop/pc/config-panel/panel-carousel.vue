@@ -5,10 +5,7 @@
       <div class="section-title">
         <div class="title-with-tip">
           <span>内容设置</span>
-          <el-tooltip
-            content="设置轮播播放参数及切换动效"
-            placement="top"
-          >
+          <el-tooltip content="设置轮播播放参数及切换动效" placement="top">
             <el-icon class="help-icon"><QuestionFilled /></el-icon>
           </el-tooltip>
         </div>
@@ -95,19 +92,11 @@
       <div class="sub-section-title mt-16">轮播图</div>
 
       <div class="slides-cards-list">
-        <div
-          v-for="(slide, idx) in options.list"
-          :key="idx"
-          class="slide-item-card"
-        >
+        <div v-for="(slide, idx) in options.list" :key="idx" class="slide-item-card">
           <!-- 第一行：左侧重新选择按钮，右侧图片预览 -->
           <div class="card-row-top">
-            <el-button
-              size="small"
-              class="reselect-btn"
-              @click="handleSelectImage(slide)"
-            >
-              {{ slide.img ? '重新选择' : '选择图片' }}
+            <el-button size="small" class="reselect-btn" @click="handleSelectImage(slide)">
+              {{ slide.img ? "重新选择" : "选择图片" }}
             </el-button>
 
             <!-- 右侧图片缩略图 -->
@@ -144,7 +133,7 @@
                 :class="{ 'is-linked': !!slide.url }"
                 @click="handleSetLink(slide)"
                 @contextmenu.prevent="slide.url = ''"
-                :title="slide.url ? (`已设链接: ${slide.url} (点击修改，右键清除)`) : '设置跳转链接'"
+                :title="slide.url ? `已设链接: ${slide.url} (点击修改，右键清除)` : '设置跳转链接'"
               >
                 <el-icon><Link /></el-icon>
               </el-button>
@@ -180,30 +169,28 @@
       </div>
 
       <!-- 添加图片大按钮 -->
-      <el-button
-        class="add-slide-full-btn"
-        @click="handleAddSlide"
-      >
-        <el-icon><Plus /></el-icon> 添加图片
+      <el-button class="add-slide-full-btn" @click="handleAddSlide">
+        <el-icon><Plus /></el-icon>
+        添加图片
       </el-button>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { inject } from 'vue';
-import { Plus, Delete, Close, Link, Top, Bottom, QuestionFilled } from '@element-plus/icons-vue';
-import { ElMessageBox } from 'element-plus';
+import { inject } from "vue";
+import { Plus, Delete, Close, Link, Top, Bottom, QuestionFilled } from "@element-plus/icons-vue";
+import { ElMessageBox } from "element-plus";
 
 const props = defineProps({
   component: {
     type: Object,
-    required: true
+    required: true,
   },
   options: {
     type: Object,
-    required: true
-  }
+    required: true,
+  },
 });
 
 // 初始化默认字段
@@ -211,16 +198,32 @@ if (props.options.autoPlay === undefined) props.options.autoPlay = true;
 if (props.options.interval === undefined) props.options.interval = 4000;
 if (props.options.showArrow === undefined) props.options.showArrow = true;
 if (props.options.showIndicator === undefined) props.options.showIndicator = true;
-if (!props.options.effect) props.options.effect = 'fade';
-if (!props.options.fitMode) props.options.fitMode = 'contain';
-if (!props.options.aspectRatio) props.options.aspectRatio = '2.5:1';
+if (!props.options.effect) props.options.effect = "fade";
+if (!props.options.fitMode) props.options.fitMode = "contain";
+if (!props.options.aspectRatio) props.options.aspectRatio = "2.5:1";
 if (props.options.height === undefined) props.options.height = 420;
 if (!Array.isArray(props.options.list)) {
   props.options.list = [
-    { title: '出游囤好货', img: 'https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/carousel/banner_1.png', url: '/goodsList?seckill=1' },
-    { title: '科技新品', img: 'https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/carousel/banner_2.png', url: '/goodsList?category=1' },
-    { title: '原产地直采', img: 'https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/carousel/banner_3.png', url: '/goodsList?category=2' },
-    { title: '大牌美妆', img: 'https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/carousel/banner_4.png', url: '/goodsList?category=3' }
+    {
+      title: "出游囤好货",
+      img: "https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/carousel/banner_1.png",
+      url: "/goodsList?seckill=1",
+    },
+    {
+      title: "科技新品",
+      img: "https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/carousel/banner_2.png",
+      url: "/goodsList?category=1",
+    },
+    {
+      title: "原产地直采",
+      img: "https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/carousel/banner_3.png",
+      url: "/goodsList?category=2",
+    },
+    {
+      title: "大牌美妆",
+      img: "https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/carousel/banner_4.png",
+      url: "/goodsList?category=3",
+    },
   ];
 }
 
@@ -245,9 +248,9 @@ type LinkPickerFn = (
   selected?: unknown,
 ) => void;
 
-const openImagePicker = inject<ImagePickerFn | null>('openImagePicker', null);
+const openImagePicker = inject<ImagePickerFn | null>("openImagePicker", null);
 
-const openLinkPicker = inject<LinkPickerFn | null>('openLinkPicker', null);
+const openLinkPicker = inject<LinkPickerFn | null>("openLinkPicker", null);
 
 function handleSelectImage(slide: PanelRow): void {
   if (openImagePicker) {
@@ -255,12 +258,12 @@ function handleSelectImage(slide: PanelRow): void {
       if (url) slide.img = url;
     });
   } else {
-    ElMessageBox.prompt('请输入海报图片 URL 地址：', '上传轮播图', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      inputValue: slide.img || '',
+    ElMessageBox.prompt("请输入海报图片 URL 地址：", "上传轮播图", {
+      confirmButtonText: "确定",
+      cancelButtonText: "取消",
+      inputValue: slide.img || "",
       inputPattern: /^\S+$/,
-      inputErrorMessage: '图片地址不能为空'
+      inputErrorMessage: "图片地址不能为空",
     })
       .then(({ value }) => {
         slide.img = value.trim();
@@ -276,12 +279,12 @@ function handleSetLink(slide: PanelRow): void {
       if (!slide.title && title) slide.title = title;
     });
   } else {
-    ElMessageBox.prompt('请输入跳转链接（如 /goodsList）：', '设置跳转链接', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      inputValue: slide.url || '',
+    ElMessageBox.prompt("请输入跳转链接（如 /goodsList）：", "设置跳转链接", {
+      confirmButtonText: "确定",
+      cancelButtonText: "取消",
+      inputValue: slide.url || "",
       inputPattern: /^\S+$/,
-      inputErrorMessage: '链接不能为空'
+      inputErrorMessage: "链接不能为空",
     })
       .then(({ value }) => {
         slide.url = value.trim();
@@ -306,7 +309,7 @@ function handleAddSlide() {
   props.options.list.push({
     title: `轮播图 ${nextNum}`,
     img: `https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/carousel/banner_${iconIdx}.png`,
-    url: '/goodsList'
+    url: "/goodsList",
   });
 }
 </script>
@@ -376,7 +379,8 @@ function handleAddSlide() {
         color: #475569;
       }
 
-      .full-num-input, .full-select {
+      .full-num-input,
+      .full-select {
         width: 100%;
       }
     }

@@ -227,9 +227,7 @@ function getDataList() {
   getGroupBuyList(searchForm)
     .then((res) => {
       if (res.success) {
-        const page = res.result as
-          | { records?: GroupBuyRow[]; total?: number }
-          | undefined;
+        const page = res.result as { records?: GroupBuyRow[]; total?: number } | undefined;
         data.value = page?.records ?? [];
         total.value = page?.total ?? 0;
       }

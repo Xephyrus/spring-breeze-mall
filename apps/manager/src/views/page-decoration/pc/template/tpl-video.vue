@@ -11,7 +11,10 @@
       />
       <template v-else>
         <img
-          :src="options.coverUrl || 'https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/video/video_cover.png'"
+          :src="
+            options.coverUrl ||
+            'https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/video/video_cover.png'
+          "
           alt="cover"
           class="cover-img"
         />
@@ -28,17 +31,17 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed } from "vue";
 
 const props = defineProps({
   options: {
     type: Object,
-    default: () => ({})
+    default: () => ({}),
   },
   componentStyle: {
     type: Object,
-    default: () => ({})
-  }
+    default: () => ({}),
+  },
 });
 
 const customStyle = computed(() => {
@@ -47,7 +50,7 @@ const customStyle = computed(() => {
     height: `${props.options?.height || 450}px`,
     borderRadius: Array.isArray(s.radius)
       ? `${s.radius[0]}px ${s.radius[1]}px ${s.radius[2]}px ${s.radius[3]}px`
-      : '8px'
+      : "8px",
   };
 });
 </script>

@@ -1,26 +1,19 @@
 <template>
   <div class="decor-coupon-list" :class="`skin-${options.skin || 'red'}`" :style="customStyle">
-    <div
-      class="coupon-grid"
-      :style="{ gridTemplateColumns: `repeat(${actualColumns}, 1fr)` }"
-    >
-      <div
-        v-for="(cp, idx) in coupons"
-        :key="idx"
-        class="coupon-card"
-      >
+    <div class="coupon-grid" :style="{ gridTemplateColumns: `repeat(${actualColumns}, 1fr)` }">
+      <div v-for="(cp, idx) in coupons" :key="idx" class="coupon-card">
         <div class="card-left">
           <div class="amount-wrap">
             <span class="symbol">￥</span>
             <span class="amount">{{ cp.price }}</span>
           </div>
-          <span class="threshold">{{ cp.consumeThreshold ? `满 ${cp.consumeThreshold} 可用` : '无门槛' }}</span>
+          <span class="threshold">
+            {{ cp.consumeThreshold ? `满 ${cp.consumeThreshold} 可用` : "无门槛" }}
+          </span>
         </div>
         <div class="card-right">
           <span class="scope">{{ cp.title }}</span>
-          <button type="button" class="claim-btn" @click="handleClaim(cp)">
-            立即领取
-          </button>
+          <button type="button" class="claim-btn" @click="handleClaim(cp)">立即领取</button>
         </div>
       </div>
     </div>
@@ -28,40 +21,64 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
-import { ElMessage } from 'element-plus';
+import { computed } from "vue";
+import { ElMessage } from "element-plus";
 
 const props = defineProps({
   options: {
     type: Object,
-    default: () => ({})
+    default: () => ({}),
   },
   componentStyle: {
     type: Object,
-    default: () => ({})
-  }
+    default: () => ({}),
+  },
 });
 
 const defaultCoupons = [
-  { id: '1', price: 20, consumeThreshold: 199, title: '全品类通用券', limitText: '全场通用 无门槛限制' },
-  { id: '2', price: 50, consumeThreshold: 399, title: '数码家电专享券', limitText: '数码/手机/家电可用' },
-  { id: '3', price: 100, consumeThreshold: 699, title: '大牌美妆特惠券', limitText: '美妆奢护专区可用' },
-  { id: '4', price: 10, consumeThreshold: 99, title: '新客首单立减券', limitText: '首次下单专享福利' }
+  {
+    id: "1",
+    price: 20,
+    consumeThreshold: 199,
+    title: "全品类通用券",
+    limitText: "全场通用 无门槛限制",
+  },
+  {
+    id: "2",
+    price: 50,
+    consumeThreshold: 399,
+    title: "数码家电专享券",
+    limitText: "数码/手机/家电可用",
+  },
+  {
+    id: "3",
+    price: 100,
+    consumeThreshold: 699,
+    title: "大牌美妆特惠券",
+    limitText: "美妆奢护专区可用",
+  },
+  {
+    id: "4",
+    price: 10,
+    consumeThreshold: 99,
+    title: "新客首单立减券",
+    limitText: "首次下单专享福利",
+  },
 ];
 
 const actualColumns = computed(() => {
   const baseCols = Number(props.options?.columns) || 4;
-  const ratio = props.componentStyle?.widthRatio || '100%';
-  if (ratio === '16.67%' || ratio === '16.6%' || ratio === '16.7%') {
+  const ratio = props.componentStyle?.widthRatio || "100%";
+  if (ratio === "16.67%" || ratio === "16.6%" || ratio === "16.7%") {
     return 1;
   }
-  if (ratio === '33.33%' || ratio === '33.3%') {
+  if (ratio === "33.33%" || ratio === "33.3%") {
     return Math.min(baseCols, 2);
   }
-  if (ratio === '50%') {
+  if (ratio === "50%") {
     return Math.min(baseCols, 2);
   }
-  if (ratio === '66.67%' || ratio === '66.6%' || ratio === '66.7%') {
+  if (ratio === "66.67%" || ratio === "66.6%" || ratio === "66.7%") {
     return Math.min(baseCols, 3);
   }
   return baseCols;
@@ -70,13 +87,13 @@ const actualColumns = computed(() => {
 const customStyle = computed(() => {
   const s = props.componentStyle || {};
   return {
-    backgroundColor: s.backgroundColor || 'transparent',
+    backgroundColor: s.backgroundColor || "transparent",
     padding: Array.isArray(s.padding)
       ? `${s.padding[0]}px ${s.padding[1]}px ${s.padding[2]}px ${s.padding[3]}px`
-      : '10px 0',
+      : "10px 0",
     borderRadius: Array.isArray(s.radius)
       ? `${s.radius[0]}px ${s.radius[1]}px ${s.radius[2]}px ${s.radius[3]}px`
-      : '0'
+      : "0",
   };
 });
 
@@ -126,8 +143,14 @@ function handleClaim(cp: { price?: string | number }) {
           display: flex;
           align-items: baseline;
 
-          .symbol { font-size: 14px; font-weight: 700; }
-          .amount { font-size: 28px; font-weight: 800; }
+          .symbol {
+            font-size: 14px;
+            font-weight: 700;
+          }
+          .amount {
+            font-size: 28px;
+            font-weight: 800;
+          }
         }
 
         .threshold {
@@ -160,25 +183,42 @@ function handleClaim(cp: { price?: string | number }) {
           cursor: pointer;
           transition: opacity 0.2s;
 
-          &:hover { opacity: 0.85; }
+          &:hover {
+            opacity: 0.85;
+          }
         }
       }
     }
   }
 
   &.skin-red {
-    .coupon-card .card-left { background: linear-gradient(135deg, #f43f5e, #e11d48); }
-    .claim-btn { background: #ffe4e6; color: #e11d48; }
+    .coupon-card .card-left {
+      background: linear-gradient(135deg, #f43f5e, #e11d48);
+    }
+    .claim-btn {
+      background: #ffe4e6;
+      color: #e11d48;
+    }
   }
 
   &.skin-dark {
-    .coupon-card .card-left { background: linear-gradient(135deg, #334155, #0f172a); }
-    .claim-btn { background: #f1f5f9; color: #0f172a; }
+    .coupon-card .card-left {
+      background: linear-gradient(135deg, #334155, #0f172a);
+    }
+    .claim-btn {
+      background: #f1f5f9;
+      color: #0f172a;
+    }
   }
 
   &.skin-gradient {
-    .coupon-card .card-left { background: linear-gradient(135deg, #8b5cf6, #ec4899); }
-    .claim-btn { background: #fdf2f8; color: #db2777; }
+    .coupon-card .card-left {
+      background: linear-gradient(135deg, #8b5cf6, #ec4899);
+    }
+    .claim-btn {
+      background: #fdf2f8;
+      color: #db2777;
+    }
   }
 }
 </style>

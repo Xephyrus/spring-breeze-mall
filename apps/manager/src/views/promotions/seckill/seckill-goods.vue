@@ -105,7 +105,10 @@
         <!-- 商品图片 -->
         <el-table-column label="商品图片" width="76" align="center">
           <template #default="{ row }">
-            <div v-if="row && (row.thumbnail || row.small || row.goodsImage)" class="goods-thumb-box">
+            <div
+              v-if="row && (row.thumbnail || row.small || row.goodsImage)"
+              class="goods-thumb-box"
+            >
               <el-image
                 :src="row.thumbnail || row.small || row.goodsImage"
                 fit="cover"
@@ -173,21 +176,22 @@
         <!-- 操作 -->
         <el-table-column label="操作" width="110" align="center" fixed="right">
           <template #default="{ row, $index }">
-            <el-button
-              v-if="row"
-              link
-              type="danger"
-              @click="delGoods($index, row)"
-            >
-              删除
-            </el-button>
+            <el-button v-if="row" link type="danger" @click="delGoods($index, row)">删除</el-button>
           </template>
         </el-table-column>
       </el-table>
 
       <!-- 底部分页 -->
       <div class="pagination-wrap mt_10">
-        <TablePager v-model:page="searchForm.pageNumber" v-model:size="searchForm.pageSize" :total="total" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[20, 50, 100]" @current-change="handleCurrentChange" @size-change="handleSizeChange" />
+        <TablePager
+          v-model:page="searchForm.pageNumber"
+          v-model:size="searchForm.pageSize"
+          :total="total"
+          layout="total, sizes, prev, pager, next, jumper"
+          :page-sizes="[20, 50, 100]"
+          @current-change="handleCurrentChange"
+          @size-change="handleSizeChange"
+        />
       </div>
     </el-card>
 
@@ -204,11 +208,7 @@
 import { useTable } from "@/utils/use-table";
 import { onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import {
-  seckillGoodsList,
-  seckillDetail,
-  delSeckillGoods,
-} from "@/api/promotion";
+import { seckillGoodsList, seckillDetail, delSeckillGoods } from "@/api/promotion";
 import { unixToDate } from "@/utils/filters";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { useAppStore } from "@/stores/app";
@@ -241,8 +241,6 @@ type SeckillGoodsRow = {
   goodsId?: string | number;
   skuId?: string | number;
 };
-
-
 
 function asRow(row: unknown): SeckillGoodsRow {
   return row as SeckillGoodsRow;
@@ -280,7 +278,7 @@ function seckillStatusText(status: PromotionStatus | undefined) {
 }
 
 function seckillStatusTagType(
-  status: PromotionStatus | undefined
+  status: PromotionStatus | undefined,
 ): "info" | "success" | "danger" | "warning" {
   const map: Record<string, "info" | "success" | "danger" | "warning"> = {
     NEW: "info",
@@ -313,11 +311,15 @@ function getSeckillMsg() {
 
 function delGoods(index: number, row: unknown) {
   const r = asRow(row);
-  ElMessageBox.confirm(`确认要删除商品 "${r.goodsName || "该商品"}" 吗？删除后不可恢复。`, "确认删除", {
-    type: "warning",
-    confirmButtonText: "确定删除",
-    cancelButtonText: "取消",
-  })
+  ElMessageBox.confirm(
+    `确认要删除商品 "${r.goodsName || "该商品"}" 吗？删除后不可恢复。`,
+    "确认删除",
+    {
+      type: "warning",
+      confirmButtonText: "确定删除",
+      cancelButtonText: "取消",
+    },
+  )
     .then(() => {
       const params = {
         seckillId: r.seckillId,
@@ -523,7 +525,8 @@ onMounted(() => {
   }
 
   .font-mono {
-    font-family: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    font-family:
+      SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
   }
 
   .font-semibold {

@@ -5,11 +5,21 @@
       <div class="section-title">楼层主副标题</div>
       <div class="form-item">
         <span class="item-label">主标题</span>
-        <el-input v-model="options.title" size="small" placeholder="如：热门推荐 / 限时秒杀" clearable />
+        <el-input
+          v-model="options.title"
+          size="small"
+          placeholder="如：热门推荐 / 限时秒杀"
+          clearable
+        />
       </div>
       <div class="form-item">
         <span class="item-label">副标题</span>
-        <el-input v-model="options.subtitle" size="small" placeholder="如：全网热销爆款 · 每日必抢" clearable />
+        <el-input
+          v-model="options.subtitle"
+          size="small"
+          placeholder="如：全网热销爆款 · 每日必抢"
+          clearable
+        />
       </div>
       <div class="form-item">
         <span class="item-label">查看更多链接</span>
@@ -71,11 +81,7 @@
               placeholder="请输入或选择海报图片"
               clearable
             />
-            <el-button
-              size="small"
-              class="action-picker-btn"
-              @click="handleSelectBannerImg"
-            >
+            <el-button size="small" class="action-picker-btn" @click="handleSelectBannerImg">
               <el-icon class="mr-4"><Picture /></el-icon>
               <span>选择图片</span>
             </el-button>
@@ -119,7 +125,8 @@
       <div class="section-title flex-between">
         <span>频道 Tabs 专区设置</span>
         <el-button link type="primary" size="small" @click="handleAddTab">
-          <el-icon><Plus /></el-icon> 添加 Tab
+          <el-icon><Plus /></el-icon>
+          添加 Tab
         </el-button>
       </div>
       <div class="tabs-list">
@@ -211,7 +218,12 @@
 
         <div class="form-item">
           <span class="item-label">商品排序规则</span>
-          <el-select v-model="options.sortType" size="small" placeholder="排序规则" style="width: 100%;">
+          <el-select
+            v-model="options.sortType"
+            size="small"
+            placeholder="排序规则"
+            style="width: 100%"
+          >
             <el-option label="综合推荐" value="default" />
             <el-option label="销量优先" value="sales" />
             <el-option label="价格从低到高" value="price_asc" />
@@ -221,7 +233,10 @@
         </div>
 
         <div class="category-hint">
-          <span>💡 提示：买家前台将根据所选分类与排序规则自动加载最新商品；若分类无商品将展示精选推荐商品。</span>
+          <span>
+            💡
+            提示：买家前台将根据所选分类与排序规则自动加载最新商品；若分类无商品将展示精选推荐商品。
+          </span>
         </div>
       </div>
 
@@ -230,21 +245,28 @@
         <div class="pick-header">
           <span class="pick-info">已选商品 ({{ options.goods?.length || 0 }} 件)</span>
           <div class="pick-tools">
-            <el-button v-if="options.goods?.length" link type="danger" size="small" @click="options.goods = []">清空</el-button>
-            <el-button type="primary" size="small" @click="handleOpenGoodsPicker">从商品库选择</el-button>
+            <el-button
+              v-if="options.goods?.length"
+              link
+              type="danger"
+              size="small"
+              @click="options.goods = []"
+            >
+              清空
+            </el-button>
+            <el-button type="primary" size="small" @click="handleOpenGoodsPicker">
+              从商品库选择
+            </el-button>
             <el-button size="small" @click="handleAddCustomGoods">
-              <el-icon class="mr-4"><Plus /></el-icon> 自定义加品
+              <el-icon class="mr-4"><Plus /></el-icon>
+              自定义加品
             </el-button>
           </div>
         </div>
 
         <!-- 已选商品列表滚动区 -->
         <div class="selected-goods-list" v-if="options.goods?.length">
-          <div
-            v-for="(g, gIdx) in options.goods"
-            :key="g.id || gIdx"
-            class="selected-item"
-          >
+          <div v-for="(g, gIdx) in options.goods" :key="g.id || gIdx" class="selected-item">
             <!-- 缩略图：点击可通过 openImagePicker 更换商品图片 -->
             <div class="item-thumb-box" @click="handleSelectGoodsThumb(g)" title="点击更换商品图片">
               <img :src="g.thumbnail || defaultThumb" alt="" class="item-thumb" />
@@ -256,12 +278,22 @@
 
             <div class="item-info">
               <div class="item-name-row">
-                <el-input v-model="g.goodsName" size="small" placeholder="商品名称" class="item-name-input" />
+                <el-input
+                  v-model="g.goodsName"
+                  size="small"
+                  placeholder="商品名称"
+                  class="item-name-input"
+                />
               </div>
               <div class="item-meta-row">
                 <div class="price-input-wrap">
                   <span class="price-sym">￥</span>
-                  <el-input v-model="g.price" size="small" placeholder="价格" class="price-mini-input" />
+                  <el-input
+                    v-model="g.price"
+                    size="small"
+                    placeholder="价格"
+                    class="price-mini-input"
+                  />
                 </div>
                 <!-- 链接选择按钮 -->
                 <el-button
@@ -280,20 +312,26 @@
               <div class="item-url-badge" v-if="g.url" :title="g.url">
                 <span class="badge-dot"></span>
                 <span class="badge-text">{{ g.url }}</span>
-                <el-icon class="badge-del" @click.stop="g.url = ''" title="清除链接"><Close /></el-icon>
+                <el-icon class="badge-del" @click.stop="g.url = ''" title="清除链接">
+                  <Close />
+                </el-icon>
               </div>
             </div>
 
             <div class="item-actions">
-              <el-button link type="danger" size="small" @click="removeSelectedGoods(Number(gIdx))" title="移除商品">
+              <el-button
+                link
+                type="danger"
+                size="small"
+                @click="removeSelectedGoods(Number(gIdx))"
+                title="移除商品"
+              >
                 <el-icon><Delete /></el-icon>
               </el-button>
             </div>
           </div>
         </div>
-        <div class="empty-goods-tip" v-else>
-          暂无商品，请点击“从商品库选择”或“自定义加品”
-        </div>
+        <div class="empty-goods-tip" v-else>暂无商品，请点击“从商品库选择”或“自定义加品”</div>
       </div>
     </div>
 
@@ -335,7 +373,11 @@
     >
       <goods-dialog
         :selectedWay="tempSelectedGoods"
-        @selected="(val) => { tempSelectedGoods = val; }"
+        @selected="
+          (val) => {
+            tempSelectedGoods = val;
+          }
+        "
       />
       <template #footer>
         <el-button @click="showGoodsModal = false">取消</el-button>
@@ -353,23 +395,27 @@
     >
       <category-selector @selected="handleCategoryModalSelect" />
       <div class="modal-current-selected" v-if="modalSelectedCategory">
-        当前选定分类：<strong>{{ modalSelectedCategory.name }}</strong> (ID: {{ modalSelectedCategory.id }})
+        当前选定分类：
+        <strong>{{ modalSelectedCategory.name }}</strong>
+        (ID: {{ modalSelectedCategory.id }})
       </div>
       <template #footer>
         <el-button @click="showCategoryModal = false">取消</el-button>
-        <el-button type="primary" :disabled="!modalSelectedCategory" @click="confirmCategoryModal">确定选择</el-button>
+        <el-button type="primary" :disabled="!modalSelectedCategory" @click="confirmCategoryModal">
+          确定选择
+        </el-button>
       </template>
     </el-dialog>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, inject, onMounted } from 'vue';
-import { Plus, Delete, Link, Picture, Close } from '@element-plus/icons-vue';
-import { ElMessageBox } from 'element-plus';
-import GoodsDialog from '@/views/lili-dialog/goods-dialog.vue';
-import CategorySelector from '@/views/lili-dialog/template/category.vue';
-import { getCategoryTree } from '@/api/goods';
+import { ref, computed, inject, onMounted } from "vue";
+import { Plus, Delete, Link, Picture, Close } from "@element-plus/icons-vue";
+import { ElMessageBox } from "element-plus";
+import GoodsDialog from "@/views/lili-dialog/goods-dialog.vue";
+import CategorySelector from "@/views/lili-dialog/template/category.vue";
+import { getCategoryTree } from "@/api/goods";
 
 // 注入来自 pc/index.vue 的全局选择器
 
@@ -381,14 +427,16 @@ type LinkPickerFn = (
   selected?: unknown,
 ) => void;
 /** 商品选择器注入签名 */
-type GoodsPickerFn = (callback: (goods: Record<string, unknown>[]) => void, selected?: unknown) => void;
+type GoodsPickerFn = (
+  callback: (goods: Record<string, unknown>[]) => void,
+  selected?: unknown,
+) => void;
 
-const openImagePicker = inject<ImagePickerFn | null>('openImagePicker', null);
+const openImagePicker = inject<ImagePickerFn | null>("openImagePicker", null);
 
-const openLinkPicker = inject<LinkPickerFn | null>('openLinkPicker', null);
+const openLinkPicker = inject<LinkPickerFn | null>("openLinkPicker", null);
 
-const openGoodsPicker = inject<GoodsPickerFn | null>('openGoodsPicker', null);
-
+const openGoodsPicker = inject<GoodsPickerFn | null>("openGoodsPicker", null);
 
 /** 商品行 */
 interface GoodsRow {
@@ -419,15 +467,15 @@ const tempSelectedGoods = ref<GoodsRow[]>([]);
 const props = defineProps({
   component: {
     type: Object,
-    required: true
+    required: true,
   },
   options: {
     type: Object,
-    required: true
-  }
+    required: true,
+  },
 });
 
-const defaultThumb = 'https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_1.png';
+const defaultThumb = "https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_1.png";
 
 const showGoodsModal = ref(false);
 
@@ -437,124 +485,129 @@ const modalSelectedCategory = ref<CategoryNode | null>(null);
 
 // 默认值补充
 if (!props.options.dataSource) {
-  props.options.dataSource = 'manual';
+  props.options.dataSource = "manual";
 }
 if (!props.options.sortType) {
-  props.options.sortType = 'default';
+  props.options.sortType = "default";
 }
 if (props.options.goodsCount === undefined) {
-  props.options.goodsCount = props.component?.type === 'goodsCard' ? 1 : 6;
+  props.options.goodsCount = props.component?.type === "goodsCard" ? 1 : 6;
 }
-if (props.component?.type === 'goodsCard') {
+if (props.component?.type === "goodsCard") {
   props.options.showSales = false;
 }
 
-if (props.component?.type === 'goodsList' && (props.options.columns === undefined || props.options.columns === 4)) {
+if (
+  props.component?.type === "goodsList" &&
+  (props.options.columns === undefined || props.options.columns === 4)
+) {
   props.options.columns = 6;
 }
 
 const hasTitleConfig = computed(() => {
-  return ['gridFloor', 'bannerFloor', 'goodsBar', 'channelFloor', 'recommendFeed'].includes(props.component.type);
+  return ["gridFloor", "bannerFloor", "goodsBar", "channelFloor", "recommendFeed"].includes(
+    props.component.type,
+  );
 });
 
 // 分类树与级联配置
 const cascaderProps = {
-  label: 'name',
-  value: 'id',
-  children: 'children',
+  label: "name",
+  value: "id",
+  children: "children",
   emitPath: false,
-  checkStrictly: true
+  checkStrictly: true,
 };
 
 const rawCategoryTree = ref<CategoryNode[]>([]);
 
 const fallbackCategories = [
   {
-    id: '1',
-    name: '手机数码',
+    id: "1",
+    name: "手机数码",
     children: [
       {
-        id: '1-1',
-        name: '智能手机',
+        id: "1-1",
+        name: "智能手机",
         children: [
-          { id: '1-1-1', name: '5G旗舰手机' },
-          { id: '1-1-2', name: '折叠屏手机' }
-        ]
+          { id: "1-1-1", name: "5G旗舰手机" },
+          { id: "1-1-2", name: "折叠屏手机" },
+        ],
       },
       {
-        id: '1-2',
-        name: '电脑办公',
+        id: "1-2",
+        name: "电脑办公",
         children: [
-          { id: '1-2-1', name: '轻薄笔记本' },
-          { id: '1-2-2', name: '游戏笔记本' }
-        ]
-      }
-    ]
+          { id: "1-2-1", name: "轻薄笔记本" },
+          { id: "1-2-2", name: "游戏笔记本" },
+        ],
+      },
+    ],
   },
   {
-    id: '2',
-    name: '家用电器',
+    id: "2",
+    name: "家用电器",
     children: [
       {
-        id: '2-1',
-        name: '厨房小电',
+        id: "2-1",
+        name: "厨房小电",
         children: [
-          { id: '2-1-1', name: '咖啡机' },
-          { id: '2-1-2', name: '破壁机' }
-        ]
-      }
-    ]
+          { id: "2-1-1", name: "咖啡机" },
+          { id: "2-1-2", name: "破壁机" },
+        ],
+      },
+    ],
   },
   {
-    id: '3',
-    name: '美妆个护',
+    id: "3",
+    name: "美妆个护",
     children: [
       {
-        id: '3-1',
-        name: '面部护肤',
+        id: "3-1",
+        name: "面部护肤",
         children: [
-          { id: '3-1-1', name: '精华液' },
-          { id: '3-1-2', name: '面霜乳液' }
-        ]
-      }
-    ]
+          { id: "3-1-1", name: "精华液" },
+          { id: "3-1-2", name: "面霜乳液" },
+        ],
+      },
+    ],
   },
   {
-    id: '4',
-    name: '运动户外',
+    id: "4",
+    name: "运动户外",
     children: [
       {
-        id: '4-1',
-        name: '运动鞋包',
+        id: "4-1",
+        name: "运动鞋包",
         children: [
-          { id: '4-1-1', name: '跑步鞋' },
-          { id: '4-1-2', name: '休闲板鞋' }
-        ]
+          { id: "4-1-1", name: "跑步鞋" },
+          { id: "4-1-2", name: "休闲板鞋" },
+        ],
       },
       {
-        id: '4-2',
-        name: '户外装备',
+        id: "4-2",
+        name: "户外装备",
         children: [
-          { id: '4-2-1', name: '露营帐篷' },
-          { id: '4-2-2', name: '户外背包' }
-        ]
-      }
-    ]
+          { id: "4-2-1", name: "露营帐篷" },
+          { id: "4-2-2", name: "户外背包" },
+        ],
+      },
+    ],
   },
   {
-    id: '5',
-    name: '家居生活',
+    id: "5",
+    name: "家居生活",
     children: [
       {
-        id: '5-1',
-        name: '居家日用',
+        id: "5-1",
+        name: "居家日用",
         children: [
-          { id: '5-1-1', name: '香薰蜡烛' },
-          { id: '5-1-2', name: '收纳整理' }
-        ]
-      }
-    ]
-  }
+          { id: "5-1-1", name: "香薰蜡烛" },
+          { id: "5-1-2", name: "收纳整理" },
+        ],
+      },
+    ],
+  },
 ];
 
 function cleanCategoryTree(list: CategoryNode[]): CategoryNode[] {
@@ -592,18 +645,18 @@ function getPathLabels(tree: CategoryNode[], id?: string | number): string[] {
 }
 
 const selectedCategoryLabel = computed(() => {
-  if (!props.options.categoryId) return '';
+  if (!props.options.categoryId) return "";
   const path = getPathLabels(rawCategoryTree.value, props.options.categoryId);
   if (path.length > 0) {
-    return path.join(' / ');
+    return path.join(" / ");
   }
   return props.options.categoryName || `分类 ID: ${props.options.categoryId}`;
 });
 
 function handleCategoryChange(val?: string | number): void {
   if (!val) {
-    props.options.categoryId = '';
-    props.options.categoryName = '';
+    props.options.categoryId = "";
+    props.options.categoryName = "";
     return;
   }
   props.options.categoryId = String(val);
@@ -614,8 +667,8 @@ function handleCategoryChange(val?: string | number): void {
 }
 
 function handleClearCategory(): void {
-  props.options.categoryId = '';
-  props.options.categoryName = '';
+  props.options.categoryId = "";
+  props.options.categoryName = "";
 }
 
 function openCategoryModal(): void {
@@ -646,14 +699,14 @@ onMounted(async () => {
       return;
     }
   } catch (err) {
-    console.warn('Load category tree failed:', err);
+    console.warn("Load category tree failed:", err);
   }
   rawCategoryTree.value = fallbackCategories;
 });
 
 function handleAddTab(): void {
   if (!Array.isArray(props.options.tabs)) props.options.tabs = [];
-  props.options.tabs.push({ title: '新频道专区', categoryId: '', goods: [] });
+  props.options.tabs.push({ title: "新频道专区", categoryId: "", goods: [] });
 }
 
 // 1. 选择查看更多链接 (适用于商品条 goodsBar、网格楼层等)
@@ -663,12 +716,12 @@ function handleSelectMoreLink() {
       if (url) props.options.moreUrl = url;
     });
   } else {
-    ElMessageBox.prompt('请输入“查看更多”跳转链接：', '设置更多链接', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      inputValue: props.options.moreUrl || '',
+    ElMessageBox.prompt("请输入“查看更多”跳转链接：", "设置更多链接", {
+      confirmButtonText: "确定",
+      cancelButtonText: "取消",
+      inputValue: props.options.moreUrl || "",
       inputPattern: /^\S+$/,
-      inputErrorMessage: '链接不能为空'
+      inputErrorMessage: "链接不能为空",
     })
       .then(({ value }) => {
         props.options.moreUrl = value.trim();
@@ -684,12 +737,12 @@ function handleSelectBannerImg() {
       if (url) props.options.bannerImg = url;
     });
   } else {
-    ElMessageBox.prompt('请输入海报图片 URL 地址：', '选择海报图片', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      inputValue: props.options.bannerImg || '',
+    ElMessageBox.prompt("请输入海报图片 URL 地址：", "选择海报图片", {
+      confirmButtonText: "确定",
+      cancelButtonText: "取消",
+      inputValue: props.options.bannerImg || "",
       inputPattern: /^\S+$/,
-      inputErrorMessage: '图片地址不能为空'
+      inputErrorMessage: "图片地址不能为空",
     })
       .then(({ value }) => {
         props.options.bannerImg = value.trim();
@@ -704,12 +757,12 @@ function handleSelectBannerLink() {
       if (url) props.options.bannerUrl = url;
     });
   } else {
-    ElMessageBox.prompt('请输入海报跳转链接：', '设置海报链接', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      inputValue: props.options.bannerUrl || '',
+    ElMessageBox.prompt("请输入海报跳转链接：", "设置海报链接", {
+      confirmButtonText: "确定",
+      cancelButtonText: "取消",
+      inputValue: props.options.bannerUrl || "",
       inputPattern: /^\S+$/,
-      inputErrorMessage: '链接不能为空'
+      inputErrorMessage: "链接不能为空",
     })
       .then(({ value }) => {
         props.options.bannerUrl = value.trim();
@@ -725,12 +778,12 @@ function handleSelectGoodsThumb(g: GoodsRow): void {
       if (url) g.thumbnail = url;
     });
   } else {
-    ElMessageBox.prompt('请输入商品图片 URL 地址：', '更换商品图片', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      inputValue: g.thumbnail || '',
+    ElMessageBox.prompt("请输入商品图片 URL 地址：", "更换商品图片", {
+      confirmButtonText: "确定",
+      cancelButtonText: "取消",
+      inputValue: g.thumbnail || "",
       inputPattern: /^\S+$/,
-      inputErrorMessage: '图片地址不能为空'
+      inputErrorMessage: "图片地址不能为空",
     })
       .then(({ value }) => {
         g.thumbnail = value.trim();
@@ -747,13 +800,17 @@ function handleSelectGoodsLink(g: GoodsRow): void {
       if (!g.goodsName && title) g.goodsName = title;
     });
   } else {
-    ElMessageBox.prompt('请输入商品跳转链接（如 /goodsDetail?goodsId=xxx 或完整网址）：', '设置商品链接', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      inputValue: g.url || '',
-      inputPattern: /^\S+$/,
-      inputErrorMessage: '链接不能为空'
-    })
+    ElMessageBox.prompt(
+      "请输入商品跳转链接（如 /goodsDetail?goodsId=xxx 或完整网址）：",
+      "设置商品链接",
+      {
+        confirmButtonText: "确定",
+        cancelButtonText: "取消",
+        inputValue: g.url || "",
+        inputPattern: /^\S+$/,
+        inputErrorMessage: "链接不能为空",
+      },
+    )
       .then(({ value }) => {
         g.url = value.trim();
       })
@@ -767,16 +824,16 @@ function handleAddCustomGoods() {
   const nextId = String(Date.now());
   props.options.goods.push({
     id: nextId,
-    goodsName: '全新自定义特惠好物',
-    price: '99.00',
-    originalPrice: '199.00',
+    goodsName: "全新自定义特惠好物",
+    price: "99.00",
+    originalPrice: "199.00",
     thumbnail: defaultThumb,
-    url: ''
+    url: "",
   });
 }
 
 function handleOpenGoodsPicker() {
-  if (typeof openGoodsPicker === 'function') {
+  if (typeof openGoodsPicker === "function") {
     openGoodsPicker((selectedGoods) => {
       applySelectedGoods(selectedGoods as GoodsRow[]);
     }, props.options.goods ?? []);

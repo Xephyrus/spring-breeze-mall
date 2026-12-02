@@ -6,7 +6,7 @@
     <div class="store-head">
       <div class="store-head-main">
         <div class="shop-info">
-          <p class="shop-name">{{ storeMsg.storeName || '店铺' }}</p>
+          <p class="shop-name">{{ storeMsg.storeName || "店铺" }}</p>
           <p
             v-if="storeMsg.storeDesc"
             class="shop-desc ellipsis"
@@ -20,9 +20,11 @@
             @click="collect"
           >
             <el-icon><StarFilled /></el-icon>
-            <span>{{ storeCollected ? '已收藏店铺' : '收藏店铺' }}</span>
+            <span>{{ storeCollected ? "已收藏店铺" : "收藏店铺" }}</span>
           </span>
-          <span class="store-service-btn" @click="IMService(storeMsg.storeId, null, null)">联系客服</span>
+          <span class="store-service-btn" @click="IMService(storeMsg.storeId, null, null)">
+            联系客服
+          </span>
         </div>
       </div>
       <div class="store-category">
@@ -52,7 +54,9 @@
                     v-for="sec in cate.children"
                     :key="sec.id"
                     @click.stop="searchByCate(sec)"
-                  >{{ sec.labelName }}</el-dropdown-item>
+                  >
+                    {{ sec.labelName }}
+                  </el-dropdown-item>
                 </el-dropdown-menu>
               </template>
             </el-dropdown>
@@ -62,41 +66,41 @@
       </div>
     </div>
 
-
     <div v-if="showFloorView">
       <!-- 楼层装修部分 -->
       <model-form ref="modelFormRef" :data="modelForm"></model-form>
     </div>
 
-
     <div v-else class="store-goods-section">
       <div class="store-goods-hd">{{ cateName }}</div>
       <div class="goods-list">
-        <empty v-if="goodsList.length === 0"/>
+        <empty v-if="goodsList.length === 0" />
         <template v-else>
-        <div
-          v-for="(item, index) in goodsList"
-          :key="index"
-          class="goods-show-info"
-          @click="goGoodsDetail(item.id, item.goodsId)"
-        >
-          <div class="goods-show-img">
-            <img :src="item.thumbnail || item.small" loading="lazy" decoding="async" alt=""/>
+          <div
+            v-for="(item, index) in goodsList"
+            :key="index"
+            class="goods-show-info"
+            @click="goGoodsDetail(item.id, item.goodsId)"
+          >
+            <div class="goods-show-img">
+              <img :src="item.thumbnail || item.small" loading="lazy" decoding="async" alt="" />
+            </div>
+            <div class="goods-show-price">
+              <span class="seckill-price text-danger">
+                {{ $filters.unitPrice($filters.goodsDisplayPrice(item), "￥") }}
+              </span>
+            </div>
+            <div class="goods-show-detail">
+              <span>{{ item.goodsName }}</span>
+            </div>
+            <div class="goods-show-num">
+              <span>{{ formatGrade(item.grade) }}%好评</span>
+              <span class="goods-show-sales">销量 {{ item.buyCount || 0 }}</span>
+            </div>
+            <div class="goods-show-right" v-if="item.selfOperated">
+              <el-tag class="goods-show-tag goods-show-tag-self">自营</el-tag>
+            </div>
           </div>
-          <div class="goods-show-price">
-            <span class="seckill-price text-danger">{{ $filters.unitPrice($filters.goodsDisplayPrice(item), "￥") }}</span>
-          </div>
-          <div class="goods-show-detail">
-            <span>{{ item.goodsName }}</span>
-          </div>
-          <div class="goods-show-num">
-            <span>{{ formatGrade(item.grade) }}%好评</span>
-            <span class="goods-show-sales">销量 {{ item.buyCount || 0 }}</span>
-          </div>
-          <div class="goods-show-right" v-if="item.selfOperated">
-            <el-tag class="goods-show-tag goods-show-tag-self">自营</el-tag>
-          </div>
-        </div>
         </template>
       </div>
       <div class="goods-page" v-if="total > 0">
@@ -111,31 +115,34 @@
       </div>
     </div>
 
-    <BaseFooter/>
-
+    <BaseFooter />
   </div>
 </template>
 
 <script setup lang="ts">
 import { asDict, asPage, asArray, asObject, asString, asVo } from "@/types/vo/common";
-import type { CategoryNode, DecorateRow, GoodsSku, Id, PageQuery, StoreRow, VoRow } from "@/types/vo/common";
+import type {
+  CategoryNode,
+  DecorateRow,
+  GoodsSku,
+  Id,
+  PageQuery,
+  StoreRow,
+  VoRow,
+} from "@/types/vo/common";
 
 import { reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { Message, Modal } from "@/utils/message";
-import { ArrowDown, StarFilled } from '@element-plus/icons-vue';
-import {getCateById, getDetailById} from "@/api/shopentry";
-import {
-  cancelStoreCollect,
-  collectStore,
-  isStoreCollection,
-} from "@/api/member";
-import {goodsList as goodsListApi} from "@/api/goods";
-import TopBar from '@/components/index-decorate/components/top-bar.vue';
-import SearchHeader from '@/components/index-decorate/components/search-header.vue';
+import { ArrowDown, StarFilled } from "@element-plus/icons-vue";
+import { getCateById, getDetailById } from "@/api/shopentry";
+import { cancelStoreCollect, collectStore, isStoreCollection } from "@/api/member";
+import { goodsList as goodsListApi } from "@/api/goods";
+import TopBar from "@/components/index-decorate/components/top-bar.vue";
+import SearchHeader from "@/components/index-decorate/components/search-header.vue";
 import ModelForm from "@/components/index-decorate/model-form.vue";
 import storage from "@/plugins/storage";
-import {getFloorStoreData} from "@/api/index.js";
+import { getFloorStoreData } from "@/api/index.js";
 import { seckillByDay } from "@/api/promotion";
 import { getIMDetail } from "@/api/common";
 import { getMemberMsg } from "@/api/login";
@@ -147,7 +154,7 @@ const route = useRoute();
 const router = useRouter();
 
 // 店铺装修的内容
-const modelForm = ref<VoRow>({list: []}); // 楼层装修数据
+const modelForm = ref<VoRow>({ list: [] }); // 楼层装修数据
 const modelFormRef = ref(null);
 
 const topAdvert = ref<VoRow>({}); // 顶部广告
@@ -210,7 +217,7 @@ function getIndexData() {
 
 async function parsePageData(pageData: unknown) {
   const dataJson = asVo<DecorateRow>(
-    typeof pageData === "string" ? JSON.parse(pageData) : pageData
+    typeof pageData === "string" ? JSON.parse(pageData) : pageData,
   );
   if (dataJson.version === 2 || dataJson.version === "2.0") {
     modelForm.value = dataJson;
@@ -309,7 +316,7 @@ function getGoodsList() {
       }
     })
     .catch((err) => {
-      console.warn('获取商品列表失败', err);
+      console.warn("获取商品列表失败", err);
     });
 }
 
@@ -317,7 +324,7 @@ function goGoodsDetail(skuId: Id | undefined, goodsId: Id | undefined) {
   // 跳转商品详情
   let routeUrl = router.resolve({
     path: "/goods-detail",
-    query: {skuId, goodsId},
+    query: { skuId, goodsId },
   });
   window.open(routeUrl.href, "_blank");
 }
@@ -385,9 +392,7 @@ async function collect() {
       const collect = await collectStore("STORE", storeId);
       if (collect.success || collect.code === 200) {
         storeCollected.value = true;
-        Message.success(
-          "收藏店铺成功,可以前往个人中心我的收藏查看"
-        );
+        Message.success("收藏店铺成功,可以前往个人中心我的收藏查看");
       }
     }
   } catch (err: unknown) {
@@ -460,8 +465,7 @@ async function IMService(id?: Id | null, goodsId?: Id | null, skuId?: Id | null)
 
 getStoreMsg();
 window.onscroll = () => {
-  const top =
-    document.documentElement.scrollTop || document.body.scrollTop;
+  const top = document.documentElement.scrollTop || document.body.scrollTop;
   topSearchShow.value = top > 300;
 };
 </script>
@@ -493,7 +497,7 @@ window.onscroll = () => {
 
 .shop-name {
   margin: 0;
-  color: #171A26;
+  color: #171a26;
   font-size: 20px;
   font-weight: 600;
   line-height: 28px;
@@ -512,7 +516,7 @@ window.onscroll = () => {
   align-items: center;
   flex-shrink: 0;
   gap: 20px;
-  color: #171A26;
+  color: #171a26;
   font-size: 14px;
 }
 
@@ -565,11 +569,11 @@ window.onscroll = () => {
   cursor: pointer;
 
   &:hover {
-    color: #171A26;
+    color: #171a26;
   }
 
   &.active {
-    color: #171A26;
+    color: #171a26;
     font-weight: 600;
 
     &::after {
@@ -620,7 +624,7 @@ window.onscroll = () => {
 
 .store-goods-hd {
   padding: 16px 24px 0;
-  color: #171A26;
+  color: #171a26;
   font-size: 16px;
   font-weight: 600;
   line-height: 24px;
@@ -675,7 +679,7 @@ window.onscroll = () => {
   height: 44px;
   margin: 6px 0;
   overflow: hidden;
-  color: #171A26;
+  color: #171a26;
   font-size: 14px;
   line-height: 22px;
   text-overflow: ellipsis;

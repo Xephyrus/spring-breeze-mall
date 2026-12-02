@@ -28,10 +28,14 @@
         v-for="(item, index) in way"
         :key="index"
         :type="item.selected ? 'primary' : ''"
-      >{{ item.title }}</el-button>
+      >
+        {{ item.title }}
+      </el-button>
     </div>
     <div class="model-title-view-btn">
-      <el-button size="default" type="default" v-if="hasCache" @click="clearCache">清空本地缓存</el-button>
+      <el-button size="default" type="default" v-if="hasCache" @click="clearCache">
+        清空本地缓存
+      </el-button>
       <el-button size="default" type="primary" @click="handleSpinShow">保存页面</el-button>
 
       <el-dialog
@@ -51,7 +55,8 @@
           <div class="model-item">
             是否立即发布
             <el-switch
-              :model-value="submitWay.pageShow" @update:model-value="(v) => (submitWay.pageShow = Boolean(v))"
+              :model-value="submitWay.pageShow"
+              @update:model-value="(v) => (submitWay.pageShow = Boolean(v))"
               active-text="开"
               inactive-text="关"
             />
@@ -160,7 +165,7 @@ watch(
   () => route.query.type,
   (val) => {
     submitWay.pageShow = ["true", "OPEN"].includes(queryValue(val));
-  }
+  },
 );
 
 watch(
@@ -173,7 +178,7 @@ watch(
       way.value.push({ title: "专题", name: "special", selected: true });
     }
   },
-  { immediate: true }
+  { immediate: true },
 );
 
 function clearCache() {

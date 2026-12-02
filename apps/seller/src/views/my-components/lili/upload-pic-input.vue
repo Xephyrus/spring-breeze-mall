@@ -51,7 +51,13 @@
       </template>
     </el-dialog>
 
-    <el-dialog v-model="picModalFlag" width="1200px" append-to-body :z-index="3500" destroy-on-close>
+    <el-dialog
+      v-model="picModalFlag"
+      width="1200px"
+      append-to-body
+      :z-index="3500"
+      destroy-on-close
+    >
       <ossManage
         ref="ossManageRef"
         :is-component="true"
@@ -194,13 +200,13 @@ watch(
   () => props.modelValue,
   (val) => {
     setCurrentValue(val);
-  }
+  },
 );
 watch(
   () => props.value,
   (val) => {
     setCurrentValue(val);
-  }
+  },
 );
 
 // 原 created 钩子

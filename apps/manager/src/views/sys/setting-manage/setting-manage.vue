@@ -1,4 +1,3 @@
-
 <template>
   <el-card v-if="show">
     <el-tabs v-model="selected" @tab-change="clickTab">

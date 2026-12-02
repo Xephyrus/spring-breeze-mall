@@ -1,7 +1,13 @@
 <template>
   <div class="search">
     <el-card>
-      <el-form ref="searchFormRef" :model="searchForm" inline label-width="70px" class="search-form">
+      <el-form
+        ref="searchFormRef"
+        :model="searchForm"
+        inline
+        label-width="70px"
+        class="search-form"
+      >
         <el-form-item label="会员名称" prop="memberName">
           <el-input
             v-model="searchForm.memberName"
@@ -38,29 +44,33 @@
     </el-card>
 
     <el-card class="mt_10">
-      <el-table
-        ref="table"
-        v-loading="loading"
-        border
-        :data="data"
-        style="width: 100%"
-      >
+      <el-table ref="table" v-loading="loading" border :data="data" style="width: 100%">
         <el-table-column prop="storeName" label="店铺名称" min-width="120" align="left" />
         <el-table-column prop="memberName" label="会员名称" min-width="120" align="left" />
         <el-table-column prop="createTime" label="申请时间" min-width="160" align="left" />
         <el-table-column prop="storeAddressPath" label="所在地" min-width="180" align="left" />
         <el-table-column label="操作" width="100" align="center" fixed="right">
           <template #default="{ row }">
-            <a
-              style="color: #409eff; cursor: pointer;"
-              @click="edit(row)"
-            >查看</a>
+            <a style="color: #409eff; cursor: pointer" @click="edit(row)">查看</a>
           </template>
         </el-table-column>
       </el-table>
 
       <div class="mt_10" style="display: flex; justify-content: flex-end">
-        <TablePager v-model:page="searchForm.pageNumber" v-model:size="searchForm.pageSize" :total="total" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[20, 50, 100]" @current-change="getDataList" @size-change="() => { searchForm.pageNumber = 1; getDataList(); }" />
+        <TablePager
+          v-model:page="searchForm.pageNumber"
+          v-model:size="searchForm.pageSize"
+          :total="total"
+          layout="total, sizes, prev, pager, next, jumper"
+          :page-sizes="[20, 50, 100]"
+          @current-change="getDataList"
+          @size-change="
+            () => {
+              searchForm.pageNumber = 1;
+              getDataList();
+            }
+          "
+        />
       </div>
     </el-card>
   </div>
@@ -113,7 +123,7 @@ const { loading, data, total, searchForm, getDataList, handleSearch, resetSearch
       }
       return params;
     },
-  }
+  },
 );
 
 function handleReset() {

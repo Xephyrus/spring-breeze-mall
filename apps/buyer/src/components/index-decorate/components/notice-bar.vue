@@ -1,9 +1,7 @@
 <template>
   <div
     class="decor-notice-bar"
-    :class="[
-      isMini ? 'is-mini' : (isCompact ? 'is-compact' : '')
-    ]"
+    :class="[isMini ? 'is-mini' : isCompact ? 'is-compact' : '']"
     :style="customStyle"
     @mouseenter="stopTimer"
     @mouseleave="startTimer"
@@ -18,26 +16,21 @@
       />
       <div v-else class="badge-icon">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
-          <path d="M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-7 12h-2v-2h2v2zm0-4h-2V6h2v4z"/>
+          <path
+            d="M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-7 12h-2v-2h2v2zm0-4h-2V6h2v4z"
+          />
         </svg>
       </div>
-      <span class="badge-title">{{ options.title || '公告快讯' }}</span>
+      <span class="badge-title">{{ options.title || "公告快讯" }}</span>
       <span class="badge-divider"></span>
     </div>
 
     <!-- 中间动态滚动快讯区 (Vertical Carousel) -->
     <div class="notice-content-viewport">
-      <div
-        class="notice-items-strip"
-        :style="{ transform: `translateY(-${currentIndex * 40}px)` }"
-      >
-        <div
-          v-for="(item, idx) in noticeList"
-          :key="idx"
-          class="notice-strip-item"
-        >
+      <div class="notice-items-strip" :style="{ transform: `translateY(-${currentIndex * 40}px)` }">
+        <div v-for="(item, idx) in noticeList" :key="idx" class="notice-strip-item">
           <span class="notice-item-tag" :class="getTagClass(item.tag)">
-            {{ item.tag || '最新' }}
+            {{ item.tag || "最新" }}
           </span>
           <a
             href="javascript:;"
@@ -60,37 +53,37 @@
         class="more-link"
         @click="handleNavigate(options.moreUrl || '/article')"
       >
-        {{ options.moreText || '更多' }} &gt;
+        {{ options.moreText || "更多" }} &gt;
       </a>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from 'vue';
-import { useRouter } from 'vue-router';
+import { ref, computed, onMounted, onUnmounted } from "vue";
+import { useRouter } from "vue-router";
 
 const router = useRouter();
 
 const props = defineProps({
   component: {
     type: Object,
-    default: () => ({})
+    default: () => ({}),
   },
   options: {
     type: Object,
-    default: () => ({})
+    default: () => ({}),
   },
   componentStyle: {
     type: Object,
-    default: () => ({})
-  }
+    default: () => ({}),
+  },
 });
 
 function handleNavigate(url?: string) {
   if (!url) return;
   if (/^https?:\/\//i.test(url)) {
-    window.open(url, '_blank');
+    window.open(url, "_blank");
   } else {
     router.push(url);
   }
@@ -98,19 +91,39 @@ function handleNavigate(url?: string) {
 
 const isMini = computed(() => {
   const r = props.componentStyle?.widthRatio;
-  return r === '16.67%' || r === '16.6%' || r === '16.7%';
+  return r === "16.67%" || r === "16.6%" || r === "16.7%";
 });
 
 const isCompact = computed(() => {
   const r = props.componentStyle?.widthRatio;
-  return r === '33.33%' || r === '33.3%';
+  return r === "33.33%" || r === "33.3%";
 });
 
 const defaultItems = [
-  { tag: '最新', title: '商城秋季大促重磅开启，全场满300立减50元！', time: '10-28', url: '/article' },
-  { tag: '活动', title: '会员专享积分商城全新上线，精选好礼0元兑换', time: '10-27', url: '/article' },
-  { tag: '通知', title: '关于商城系统例行优化维护及物流发货保障通知', time: '10-26', url: '/article' },
-  { tag: '热议', title: '品质生活馆场景专区火热来袭，领券最高减100', time: '10-25', url: '/article' }
+  {
+    tag: "最新",
+    title: "商城秋季大促重磅开启，全场满300立减50元！",
+    time: "10-28",
+    url: "/article",
+  },
+  {
+    tag: "活动",
+    title: "会员专享积分商城全新上线，精选好礼0元兑换",
+    time: "10-27",
+    url: "/article",
+  },
+  {
+    tag: "通知",
+    title: "关于商城系统例行优化维护及物流发货保障通知",
+    time: "10-26",
+    url: "/article",
+  },
+  {
+    tag: "热议",
+    title: "品质生活馆场景专区火热来袭，领券最高减100",
+    time: "10-25",
+    url: "/article",
+  },
 ];
 
 const noticeList = computed(() => {
@@ -148,22 +161,22 @@ onUnmounted(() => {
 });
 
 function getTagClass(tag?: string) {
-  if (tag === '活动') return 'tag-promo';
-  if (tag === '通知') return 'tag-notice';
-  if (tag === '热议') return 'tag-hot';
-  return 'tag-new';
+  if (tag === "活动") return "tag-promo";
+  if (tag === "通知") return "tag-notice";
+  if (tag === "热议") return "tag-hot";
+  return "tag-new";
 }
 
 const customStyle = computed(() => {
   const s = props.componentStyle || {};
   return {
-    backgroundColor: s.backgroundColor || '#ffffff',
+    backgroundColor: s.backgroundColor || "#ffffff",
     padding: Array.isArray(s.padding)
       ? `${s.padding[0]}px ${s.padding[1]}px ${s.padding[2]}px ${s.padding[3]}px`
-      : '0 16px',
+      : "0 16px",
     borderRadius: Array.isArray(s.radius)
       ? `${s.radius[0]}px ${s.radius[1]}px ${s.radius[2]}px ${s.radius[3]}px`
-      : '8px'
+      : "8px",
   };
 });
 </script>
@@ -180,7 +193,8 @@ const customStyle = computed(() => {
   border-radius: 8px;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.02);
   gap: 12px;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   overflow: hidden;
 
   &.is-mini {
@@ -188,7 +202,8 @@ const customStyle = computed(() => {
     padding: 0 8px !important;
 
     .notice-badge-box {
-      .badge-title, .badge-divider {
+      .badge-title,
+      .badge-divider {
         display: none;
       }
     }

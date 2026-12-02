@@ -10,10 +10,20 @@
         @keyup.enter="handleSearch"
       >
         <el-form-item label="客户手机号" prop="memberMobile">
-          <el-input v-model="searchForm.memberMobile" placeholder="请输入客户手机号" clearable style="width: 200px" />
+          <el-input
+            v-model="searchForm.memberMobile"
+            placeholder="请输入客户手机号"
+            clearable
+            style="width: 200px"
+          />
         </el-form-item>
         <el-form-item label="分销员手机号" prop="distributionMobile">
-          <el-input v-model="searchForm.distributionMobile" placeholder="请输入分销员手机号" clearable style="width: 200px" />
+          <el-input
+            v-model="searchForm.distributionMobile"
+            placeholder="请输入分销员手机号"
+            clearable
+            style="width: 200px"
+          />
         </el-form-item>
         <el-form-item label="绑定时间">
           <el-date-picker
@@ -27,7 +37,12 @@
           />
         </el-form-item>
         <el-form-item label="当前关系">
-          <el-select v-model="searchForm.relationEffective" clearable placeholder="全部" style="width: 200px">
+          <el-select
+            v-model="searchForm.relationEffective"
+            clearable
+            placeholder="全部"
+            style="width: 200px"
+          >
             <el-option
               v-for="item in relationEffectiveList"
               :key="String(item.value)"
@@ -37,7 +52,12 @@
           </el-select>
         </el-form-item>
         <el-form-item label="是否有截止时间">
-          <el-select v-model="searchForm.hasDeadline" clearable placeholder="全部" style="width: 200px">
+          <el-select
+            v-model="searchForm.hasDeadline"
+            clearable
+            placeholder="全部"
+            style="width: 200px"
+          >
             <el-option
               v-for="item in hasDeadlineList"
               :key="String(item.value)"
@@ -54,10 +74,26 @@
 
     <el-card>
       <el-table v-loading="loading" border :data="data" class="mt_10" style="width: 100%">
-        <el-table-column prop="memberId" label="客户ID" min-width="200" class-name="id-column" show-overflow-tooltip />
-        <el-table-column prop="memberNickname" label="客户昵称" min-width="120" show-overflow-tooltip />
+        <el-table-column
+          prop="memberId"
+          label="客户ID"
+          min-width="200"
+          class-name="id-column"
+          show-overflow-tooltip
+        />
+        <el-table-column
+          prop="memberNickname"
+          label="客户昵称"
+          min-width="120"
+          show-overflow-tooltip
+        />
         <el-table-column prop="memberMobile" label="客户手机号" min-width="120" />
-        <el-table-column prop="distributionNickname" label="分销员昵称" min-width="120" show-overflow-tooltip />
+        <el-table-column
+          prop="distributionNickname"
+          label="分销员昵称"
+          min-width="120"
+          show-overflow-tooltip
+        />
         <el-table-column prop="distributionMobile" label="分销员手机号" min-width="120" />
         <el-table-column label="当前关系" width="120">
           <template #default="{ row }">
@@ -102,7 +138,15 @@
       </el-table>
 
       <div class="mt_10" style="display: flex; justify-content: flex-end">
-        <TablePager v-model:page="searchForm.pageNumber" v-model:size="searchForm.pageSize" :total="total" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[20, 50, 100]" @current-change="handleCurrentChange" @size-change="handleSizeChange" />
+        <TablePager
+          v-model:page="searchForm.pageNumber"
+          v-model:size="searchForm.pageSize"
+          :total="total"
+          layout="total, sizes, prev, pager, next, jumper"
+          :page-sizes="[20, 50, 100]"
+          @current-change="handleCurrentChange"
+          @size-change="handleSizeChange"
+        />
       </div>
     </el-card>
 
@@ -173,7 +217,9 @@
             </div>
             <div class="detail-meta-row">
               <span class="detail-meta-label">有效截止日期</span>
-              <span class="detail-meta-value">{{ detail.hasDeadline && detail.expireAt ? detail.expireAt : "-" }}</span>
+              <span class="detail-meta-value">
+                {{ detail.hasDeadline && detail.expireAt ? detail.expireAt : "-" }}
+              </span>
             </div>
           </div>
         </template>
@@ -211,14 +257,26 @@
           <el-table-column label="变更前分销员" min-width="140">
             <template #default="{ row }">
               <div class="log-distributor-cell">
-                {{ formatDistributorCell(row.beforeDistributionNickname, row.beforeDistributionMobile, row.beforeDistributionId) }}
+                {{
+                  formatDistributorCell(
+                    row.beforeDistributionNickname,
+                    row.beforeDistributionMobile,
+                    row.beforeDistributionId,
+                  )
+                }}
               </div>
             </template>
           </el-table-column>
           <el-table-column label="变更后分销员" min-width="140">
             <template #default="{ row }">
               <div class="log-distributor-cell">
-                {{ formatDistributorCell(row.afterDistributionNickname, row.afterDistributionMobile, row.afterDistributionId) }}
+                {{
+                  formatDistributorCell(
+                    row.afterDistributionNickname,
+                    row.afterDistributionMobile,
+                    row.afterDistributionId,
+                  )
+                }}
               </div>
             </template>
           </el-table-column>
@@ -244,21 +302,33 @@
     >
       <el-form ref="rebindFormRef" :model="rebindForm" :rules="rebindRules" label-width="110px">
         <el-form-item label="客户">
-          <span>{{ rebindForm.memberNickname || rebindForm.memberMobile || rebindForm.memberId }}</span>
+          <span>
+            {{ rebindForm.memberNickname || rebindForm.memberMobile || rebindForm.memberId }}
+          </span>
         </el-form-item>
         <el-form-item label="新分销员" prop="distributionId">
           <div class="distributor-picker">
-            <el-input
-              :model-value="selectedDistributorLabel"
-              placeholder="请选择分销员"
-              readonly
-            />
-            <el-button type="primary" plain @click="distributorSelectorVisible = true">选择分销员</el-button>
-            <el-button v-if="rebindForm.distributionId" link type="primary" @click="clearSelectedDistributor">清除</el-button>
+            <el-input :model-value="selectedDistributorLabel" placeholder="请选择分销员" readonly />
+            <el-button type="primary" plain @click="distributorSelectorVisible = true">
+              选择分销员
+            </el-button>
+            <el-button
+              v-if="rebindForm.distributionId"
+              link
+              type="primary"
+              @click="clearSelectedDistributor"
+            >
+              清除
+            </el-button>
           </div>
         </el-form-item>
         <el-form-item label="换绑原因" prop="reason">
-          <el-input v-model="rebindForm.reason" type="textarea" :rows="3" placeholder="请输入换绑原因" />
+          <el-input
+            v-model="rebindForm.reason"
+            type="textarea"
+            :rows="3"
+            placeholder="请输入换绑原因"
+          />
         </el-form-item>
       </el-form>
       <template #footer>
@@ -283,10 +353,17 @@
     >
       <el-form ref="unbindFormRef" :model="unbindForm" label-width="110px">
         <el-form-item label="客户">
-          <span>{{ unbindForm.memberNickname || unbindForm.memberMobile || unbindForm.memberId }}</span>
+          <span>
+            {{ unbindForm.memberNickname || unbindForm.memberMobile || unbindForm.memberId }}
+          </span>
         </el-form-item>
         <el-form-item label="解绑原因">
-          <el-input v-model="unbindForm.reason" type="textarea" :rows="3" placeholder="请输入解绑原因" />
+          <el-input
+            v-model="unbindForm.reason"
+            type="textarea"
+            :rows="3"
+            placeholder="请输入解绑原因"
+          />
         </el-form-item>
       </el-form>
       <template #footer>
@@ -318,20 +395,15 @@ import { unixToDate } from "@/utils/filters";
 
 defineOptions({ name: "distributionCustomerRelation" });
 
-
 function asRow(row: unknown): RelationRow {
   return row as RelationRow;
 }
-
 
 type DistributorPick = {
   id?: string | number;
   nickname?: string;
   mobile?: string;
 };
-
-
-
 
 const route = useRoute();
 
@@ -354,7 +426,13 @@ const {
   handleSizeChange,
   handleSearch,
 } = useTable<RelationRow>(getCustomerRelations, {
-  form: { memberMobile: "", distributionMobile: "", distributionId: "", relationEffective: "", hasDeadline: "" },
+  form: {
+    memberMobile: "",
+    distributionMobile: "",
+    distributionId: "",
+    relationEffective: "",
+    hasDeadline: "",
+  },
   pageSize: 20,
   beforeRequest: (base) => cleanParams(base as Record<string, unknown>),
 });
@@ -402,11 +480,13 @@ const unbindForm = ref({
 });
 
 const rebindRules = reactive({
-  distributionId: [{
-    required: true,
-    message: "请选择分销员",
-    trigger: "change",
-  }],
+  distributionId: [
+    {
+      required: true,
+      message: "请选择分销员",
+      trigger: "change",
+    },
+  ],
 });
 
 const selectedDistributorLabel = computed(() => {
@@ -420,8 +500,7 @@ watch(
   () => route.query,
   () => {
     applyRouteQuery();
-    
-  }
+  },
 );
 
 onMounted(() => {
@@ -461,13 +540,21 @@ function cleanParams(input: Record<string, unknown>): Record<string, unknown> {
   if (!params.memberMobile) delete params.memberMobile;
   if (!params.distributionMobile) delete params.distributionMobile;
   if (!params.distributionId) delete params.distributionId;
-  if (params.relationEffective === "" || params.relationEffective === null || params.relationEffective === undefined) {
+  if (
+    params.relationEffective === "" ||
+    params.relationEffective === null ||
+    params.relationEffective === undefined
+  ) {
     delete params.relationEffective;
   } else {
     params.relationEffective =
       params.relationEffective === true || params.relationEffective === "true";
   }
-  if (params.hasDeadline === "" || params.hasDeadline === null || params.hasDeadline === undefined) {
+  if (
+    params.hasDeadline === "" ||
+    params.hasDeadline === null ||
+    params.hasDeadline === undefined
+  ) {
     delete params.hasDeadline;
   } else {
     params.hasDeadline = params.hasDeadline === true || params.hasDeadline === "true";
@@ -484,14 +571,16 @@ function openDetail(row: RelationRow) {
   detailVisible.value = true;
   detailLoading.value = true;
   detail.value = null;
-  getCustomerRelationDetail(row.id!).then((res) => {
-    detailLoading.value = false;
-    if (res.success) {
-      detail.value = res.result || null;
-    }
-  }).catch(() => {
-    detailLoading.value = false;
-  });
+  getCustomerRelationDetail(row.id!)
+    .then((res) => {
+      detailLoading.value = false;
+      if (res.success) {
+        detail.value = res.result || null;
+      }
+    })
+    .catch(() => {
+      detailLoading.value = false;
+    });
 }
 
 function openLogs(row: RelationRow) {
@@ -499,20 +588,22 @@ function openLogs(row: RelationRow) {
   logTarget.value = row;
   logLoading.value = true;
   logList.value = [];
-  getCustomerRelationLogs(row.id!).then((res) => {
-    logLoading.value = false;
-    if (res.success) {
-      logList.value = res.result || [];
-    }
-  }).catch(() => {
-    logLoading.value = false;
-  });
+  getCustomerRelationLogs(row.id!)
+    .then((res) => {
+      logLoading.value = false;
+      if (res.success) {
+        logList.value = res.result || [];
+      }
+    })
+    .catch(() => {
+      logLoading.value = false;
+    });
 }
 
 function formatDistributorCell(
   nickname: string | undefined,
   mobile: string | undefined,
-  id: string | number | undefined
+  id: string | number | undefined,
 ) {
   if ((!nickname || nickname === "-") && !id) return "-";
   const name = nickname && nickname !== "-" ? nickname : id;
@@ -574,16 +665,18 @@ function submitRebind() {
       memberId: rebindForm.value.memberId,
       distributionId: rebindForm.value.distributionId,
       reason: rebindForm.value.reason,
-    }).then((res) => {
-      rebindLoading.value = false;
-      if (res.success) {
-        ElMessage.success("操作成功");
-        rebindVisible.value = false;
-        getDataList();
-      }
-    }).catch(() => {
-      rebindLoading.value = false;
-    });
+    })
+      .then((res) => {
+        rebindLoading.value = false;
+        if (res.success) {
+          ElMessage.success("操作成功");
+          rebindVisible.value = false;
+          getDataList();
+        }
+      })
+      .catch(() => {
+        rebindLoading.value = false;
+      });
   });
 }
 
@@ -592,16 +685,18 @@ function submitUnbind() {
   unbindCustomerRelation({
     memberId: unbindForm.value.memberId,
     reason: unbindForm.value.reason,
-  }).then((res) => {
-    unbindLoading.value = false;
-    if (res.success) {
-      ElMessage.success("操作成功");
-      unbindVisible.value = false;
-      getDataList();
-    }
-  }).catch(() => {
-    unbindLoading.value = false;
-  });
+  })
+    .then((res) => {
+      unbindLoading.value = false;
+      if (res.success) {
+        ElMessage.success("操作成功");
+        unbindVisible.value = false;
+        getDataList();
+      }
+    })
+    .catch(() => {
+      unbindLoading.value = false;
+    });
 }
 </script>
 

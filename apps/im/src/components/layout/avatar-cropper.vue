@@ -47,28 +47,32 @@
                 plain
                 :icon="$legacyIcon('el-icon-upload')"
                 @click="clickUpload"
-                >上传图片
+              >
+                上传图片
               </el-button>
               <el-button
                 size="small"
                 plain
                 :icon="$legacyIcon('el-icon-refresh')"
                 @click="refreshCrop"
-                >刷新
+              >
+                刷新
               </el-button>
               <el-button
                 size="small"
                 plain
                 :icon="$legacyIcon('el-icon-refresh-left')"
                 @click="rotateLeft"
-                >左转
+              >
+                左转
               </el-button>
               <el-button
                 size="small"
                 plain
                 :icon="$legacyIcon('el-icon-refresh-right')"
                 @click="rotateRight"
-                >右转
+              >
+                右转
               </el-button>
             </div>
           </el-aside>
@@ -79,9 +83,7 @@
               </div>
             </div>
             <div class="tools">
-              <el-button type="primary" size="small" @click="uploadService">
-                保存图片
-              </el-button>
+              <el-button type="primary" size="small" @click="uploadService">保存图片</el-button>
             </div>
           </el-main>
         </el-container>
@@ -91,14 +93,14 @@
 </template>
 <script setup lang="ts">
 import { asObject, asString } from "@/types/vo";
-import { ref, reactive } from 'vue'
-import { VueCropper } from 'vue-cropper'
-import { ServeUploadFileStream } from '@/api/upload'
-import { ElMessage } from '@/utils/message'
+import { ref, reactive } from "vue";
+import { VueCropper } from "vue-cropper";
+import { ServeUploadFileStream } from "@/api/upload";
+import { ElMessage } from "@/utils/message";
 
-defineOptions({ name: 'AvatarCropper' })
+defineOptions({ name: "AvatarCropper" });
 
-const emit = defineEmits(['close'])
+const emit = defineEmits(["close"]);
 
 /** vue-cropper 暴露的方法（只列实际用到的） */
 interface CropperInstance {
@@ -111,15 +113,15 @@ interface CropperInstance {
 
 const cropper = ref<CropperInstance | null>(null);
 
-const fileInput = ref<HTMLInputElement | null>(null)
+const fileInput = ref<HTMLInputElement | null>(null);
 
-const cusPreviewsImg = ref('')
+const cusPreviewsImg = ref("");
 
 const option = reactive({
-  img: '',
+  img: "",
   size: 1,
   full: false,
-  outputType: 'png',
+  outputType: "png",
   canMove: true,
   fixedBox: true,
   original: false,
@@ -130,86 +132,86 @@ const option = reactive({
   autoCropHeight: 150,
   centerBox: false,
   high: true,
-})
+});
 
-const fixed = ref(true)
+const fixed = ref(true);
 
-const fixedNumber = ref([1, 1])
+const fixedNumber = ref([1, 1]);
 
 function clickUpload() {
-  fileInput.value?.click()
+  fileInput.value?.click();
 }
 
 function refreshCrop() {
-  if (!cusPreviewsImg.value) return false
-  cropper.value?.refresh()
+  if (!cusPreviewsImg.value) return false;
+  cropper.value?.refresh();
 }
 
 function rotateLeft() {
-  if (!cusPreviewsImg.value) return false
-  cropper.value?.rotateLeft()
+  if (!cusPreviewsImg.value) return false;
+  cropper.value?.rotateLeft();
 }
 
 function rotateRight() {
-  if (!cusPreviewsImg.value) return false
-  cropper.value?.rotateRight()
+  if (!cusPreviewsImg.value) return false;
+  cropper.value?.rotateRight();
 }
 // 实时预览函数
 function realTime() {
   cropper.value?.getCropData((img: string) => {
-    cusPreviewsImg.value = img
-  })
+    cusPreviewsImg.value = img;
+  });
 }
 
 // 上传回调事件
 function uploadImg(e: Event, num: number) {
-  const target = e.target instanceof HTMLInputElement ? e.target : null
-  if (!target?.files?.[0]) return false
-  let file = target.files[0]
+  const target = e.target instanceof HTMLInputElement ? e.target : null;
+  if (!target?.files?.[0]) return false;
+  let file = target.files[0];
   if (!/\.(gif|jpg|jpeg|png|bmp|GIF|JPG|PNG)$/.test(target.value)) {
-    ElMessage('图片类型必须是.gif,jpeg,jpg,png,bmp中的一种')
-    return false
+    ElMessage("图片类型必须是.gif,jpeg,jpg,png,bmp中的一种");
+    return false;
   }
 
-  let reader = new FileReader()
+  let reader = new FileReader();
   reader.onload = (ev) => {
-    const result = ev.target?.result
-    if (result == null) return
-    let data: string
-    if (typeof result === 'object') {
+    const result = ev.target?.result;
+    if (result == null) return;
+    let data: string;
+    if (typeof result === "object") {
       // 把Array Buffer转化为blob 如果是base64不需要
-      data = window.URL.createObjectURL(new Blob([result as ArrayBuffer]))
+      data = window.URL.createObjectURL(new Blob([result as ArrayBuffer]));
     } else {
-      data = result
+      data = result;
     }
     if (num === 1) {
-      option.img = data
+      option.img = data;
     }
     // num === 2 历史分支曾写未定义的 example2，已不可达，忽略
-  }
+  };
   // 转化为base64
   // reader.readAsDataURL(file)
   // 转化为blob
-  reader.readAsArrayBuffer(file)
+  reader.readAsArrayBuffer(file);
 }
 
 // 上传图片到服务器
 function uploadService() {
-  if (cusPreviewsImg.value == '') return
+  if (cusPreviewsImg.value == "") return;
   ServeUploadFileStream({
     fileStream: cusPreviewsImg.value,
   })
-    .then(res => {
+    .then((res) => {
       if (res.code == 200) {
         const payload = asObject(res.data);
         emit("close", 1, asString(payload.avatar));
       } else {
-        ElMessage('文件上传失败,请稍后再试...')
+        ElMessage("文件上传失败,请稍后再试...");
       }
     })
     .catch(() => {
-      ElMessage('文件上传失败,请稍后再试...')
-    })
+      ElMessage("文件上传失败,请稍后再试...");
+    });
 }
 </script>
 

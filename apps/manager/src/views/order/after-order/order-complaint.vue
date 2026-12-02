@@ -26,7 +26,12 @@
           />
         </el-form-item>
         <el-form-item label="状态" prop="status">
-          <el-select v-model="searchForm.status" placeholder="请选择" clearable style="width: 240px">
+          <el-select
+            v-model="searchForm.status"
+            placeholder="请选择"
+            clearable
+            style="width: 240px"
+          >
             <el-option label="新投诉" value="NEW" />
             <el-option label="已撤销" value="CANCEL" />
             <el-option label="待申诉" value="WAIT_APPEAL" />
@@ -43,13 +48,7 @@
     </el-card>
 
     <el-card class="mt_10">
-      <el-table
-        ref="table"
-        v-loading="loading"
-        border
-        :data="data"
-        style="width: 100%"
-      >
+      <el-table ref="table" v-loading="loading" border :data="data" style="width: 100%">
         <el-table-column prop="orderSn" label="订单编号" min-width="150" align="left" />
         <el-table-column prop="storeName" label="店铺名称" min-width="120" align="left" />
         <el-table-column prop="memberName" label="会员名称" min-width="120" align="left" />
@@ -76,7 +75,20 @@
       </el-table>
 
       <div class="mt_10" style="display: flex; justify-content: flex-end">
-        <TablePager v-model:page="searchForm.pageNumber" v-model:size="searchForm.pageSize" :total="total" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[20, 50, 100]" @current-change="getDataList" @size-change="() => { searchForm.pageNumber = 1; getDataList(); }" />
+        <TablePager
+          v-model:page="searchForm.pageNumber"
+          v-model:size="searchForm.pageSize"
+          :total="total"
+          layout="total, sizes, prev, pager, next, jumper"
+          :page-sizes="[20, 50, 100]"
+          @current-change="getDataList"
+          @size-change="
+            () => {
+              searchForm.pageNumber = 1;
+              getDataList();
+            }
+          "
+        />
       </div>
     </el-card>
   </div>
@@ -116,14 +128,14 @@ const { loading, data, total, searchForm, getDataList, handleSearch, resetSearch
       if (route.query.status && !params.status) params.status = route.query.status;
       return params;
     },
-  }
+  },
 );
 
 watch(
   () => route.query,
   () => {
     getDataList();
-  }
+  },
 );
 
 function complainStatusText(v: string | undefined) {

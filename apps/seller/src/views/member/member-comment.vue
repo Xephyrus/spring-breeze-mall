@@ -10,25 +10,50 @@
         @keyup.enter="handleSearch"
       >
         <el-form-item label="会员名称" prop="memberName">
-          <el-input v-model="searchForm.memberName" clearable placeholder="请输入会员名称" style="width: 200px" />
+          <el-input
+            v-model="searchForm.memberName"
+            clearable
+            placeholder="请输入会员名称"
+            style="width: 200px"
+          />
         </el-form-item>
         <el-form-item label="商品名称" prop="goodsName">
-          <el-input v-model="searchForm.goodsName" clearable placeholder="请输入商品名" style="width: 200px" />
+          <el-input
+            v-model="searchForm.goodsName"
+            clearable
+            placeholder="请输入商品名"
+            style="width: 200px"
+          />
         </el-form-item>
         <el-form-item label="回复状态" prop="replyStatus">
-          <el-select v-model="searchForm.replyStatus" placeholder="请选择" clearable style="width: 140px">
+          <el-select
+            v-model="searchForm.replyStatus"
+            placeholder="请选择"
+            clearable
+            style="width: 140px"
+          >
             <el-option label="已回复" :value="true" />
             <el-option label="未回复" :value="false" />
           </el-select>
         </el-form-item>
         <el-form-item label="有无图片" prop="haveImage">
-          <el-select v-model="searchForm.haveImage" placeholder="请选择" clearable style="width: 140px">
+          <el-select
+            v-model="searchForm.haveImage"
+            placeholder="请选择"
+            clearable
+            style="width: 140px"
+          >
             <el-option label="有图" value="1" />
             <el-option label="无图" value="0" />
           </el-select>
         </el-form-item>
         <el-form-item label="状态" prop="status">
-          <el-select v-model="searchForm.status" placeholder="请选择" clearable style="width: 140px">
+          <el-select
+            v-model="searchForm.status"
+            placeholder="请选择"
+            clearable
+            style="width: 140px"
+          >
             <el-option label="展示" value="OPEN" />
             <el-option label="隐藏" value="CLOSE" />
           </el-select>
@@ -55,10 +80,22 @@
     <el-card>
       <div class="comment-tab">
         <el-tabs v-model="currentGrade" @tab-click="onGradeTabClick">
-          <el-tab-pane v-for="item in gradeTabs" :key="item.title" :label="item.title" :name="item.value" />
+          <el-tab-pane
+            v-for="item in gradeTabs"
+            :key="item.title"
+            :label="item.title"
+            :name="item.value"
+          />
         </el-tabs>
       </div>
-      <el-table v-loading="loading" border :data="data" ref="tableRef" class="mt_10" style="width: 100%">
+      <el-table
+        v-loading="loading"
+        border
+        :data="data"
+        ref="tableRef"
+        class="mt_10"
+        style="width: 100%"
+      >
         <el-table-column label="会员" min-width="160">
           <template #default="{ row }">
             <div class="member-cell">
@@ -142,8 +179,20 @@
             <div class="detail-header-info">
               <div class="detail-member-line">
                 <span class="detail-member-name">{{ detailInfo.memberName }}</span>
-                <el-tag v-if="detailInfo.grade === 'GOOD'" type="success" size="small" effect="light">好评</el-tag>
-                <el-tag v-else-if="detailInfo.grade === 'MODERATE'" type="warning" size="small" effect="light">
+                <el-tag
+                  v-if="detailInfo.grade === 'GOOD'"
+                  type="success"
+                  size="small"
+                  effect="light"
+                >
+                  好评
+                </el-tag>
+                <el-tag
+                  v-else-if="detailInfo.grade === 'MODERATE'"
+                  type="warning"
+                  size="small"
+                  effect="light"
+                >
                   中评
                 </el-tag>
                 <el-tag v-else type="danger" size="small" effect="light">差评</el-tag>
@@ -192,7 +241,9 @@
                 fit="cover"
                 class="meta-goods-image"
               />
-              <span class="meta-goods-name" :title="detailInfo.goodsName">{{ detailInfo.goodsName }}</span>
+              <span class="meta-goods-name" :title="detailInfo.goodsName">
+                {{ detailInfo.goodsName }}
+              </span>
               <span class="meta-order-no">订单号：{{ detailInfo.orderNo || "-" }}</span>
             </div>
           </div>
@@ -235,7 +286,14 @@
       </div>
       <template #footer>
         <el-button @click="modalVisible = false">取消</el-button>
-        <el-button v-if="!replyStatus" type="primary" :loading="submitLoading" @click="handleSubmit">回复</el-button>
+        <el-button
+          v-if="!replyStatus"
+          type="primary"
+          :loading="submitLoading"
+          @click="handleSubmit"
+        >
+          回复
+        </el-button>
       </template>
     </el-drawer>
   </div>
@@ -437,8 +495,7 @@ function getDataList(): void {
     .then((res) => {
       if (res.success) {
         const page = res.result as unknown as
-          | { records?: CommentRow[]; total?: number }
-          | undefined;
+          { records?: CommentRow[]; total?: number } | undefined;
         data.value = page?.records ?? [];
         total.value = page?.total ?? 0;
       }

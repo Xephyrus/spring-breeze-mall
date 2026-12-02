@@ -14,25 +14,13 @@
         @keyup.enter="handleSearch"
       >
         <el-form-item label="商品名称">
-          <el-input
-            v-model="searchForm.goodsName"
-            placeholder="请输入商品名称"
-            clearable
-          />
+          <el-input v-model="searchForm.goodsName" placeholder="请输入商品名称" clearable />
         </el-form-item>
         <el-form-item label="SKU ID">
-          <el-input
-            v-model="searchForm.skuId"
-            placeholder="请输入SKU ID"
-            clearable
-          />
+          <el-input v-model="searchForm.skuId" placeholder="请输入SKU ID" clearable />
         </el-form-item>
         <el-form-item label="业务类型">
-          <el-select
-            v-model="searchForm.flowType"
-            placeholder="全部类型"
-            clearable
-          >
+          <el-select v-model="searchForm.flowType" placeholder="全部类型" clearable>
             <el-option
               v-for="item in flowTypeOptions"
               :key="item.value"
@@ -42,11 +30,7 @@
           </el-select>
         </el-form-item>
         <el-form-item label="业务单号">
-          <el-input
-            v-model="searchForm.bizSn"
-            placeholder="订单号/出库单号等"
-            clearable
-          />
+          <el-input v-model="searchForm.bizSn" placeholder="订单号/出库单号等" clearable />
         </el-form-item>
         <el-form-item label="变动时间" class="date-range-field">
           <el-date-picker
@@ -66,7 +50,11 @@
 
     <el-card>
       <div class="order-tab">
-        <el-tabs :model-value="directionTab" @update:model-value="(v) => (directionTab = v == null ? '' : String(v))" @tab-change="handleSearch">
+        <el-tabs
+          :model-value="directionTab"
+          @update:model-value="(v) => (directionTab = v == null ? '' : String(v))"
+          @tab-change="handleSearch"
+        >
           <el-tab-pane label="全部" name="ALL" />
           <el-tab-pane label="入库" name="IN" />
           <el-tab-pane label="出库" name="OUT" />
@@ -96,20 +84,28 @@
         </el-table-column>
         <el-table-column prop="direction" label="方向" width="90" align="center">
           <template #default="{ row }">
-            {{ row.direction === 'IN' ? '入库' : '出库' }}
+            {{ row.direction === "IN" ? "入库" : "出库" }}
           </template>
         </el-table-column>
         <el-table-column prop="quantity" label="变动数量" width="110" align="right">
           <template #default="{ row }">
-            <span class="stock-quantity" :class="row.direction === 'IN' ? 'text-success' : 'text-danger'">
-              {{ row.direction === 'IN' ? '+' : '-' }}{{ row.quantity }}
+            <span
+              class="stock-quantity"
+              :class="row.direction === 'IN' ? 'text-success' : 'text-danger'"
+            >
+              {{ row.direction === "IN" ? "+" : "-" }}{{ row.quantity }}
             </span>
           </template>
         </el-table-column>
         <el-table-column prop="afterStock" label="变动后库存" width="110" align="right">
           <template #default="{ row }">{{ row.afterStock ?? "-" }}</template>
         </el-table-column>
-        <el-table-column prop="bizSn" label="关联业务单号" min-width="210" class-name="biz-sn-column">
+        <el-table-column
+          prop="bizSn"
+          label="关联业务单号"
+          min-width="210"
+          class-name="biz-sn-column"
+        >
           <template #default="{ row }">{{ row.bizSn || "-" }}</template>
         </el-table-column>
         <el-table-column prop="operator" label="操作人" width="120" show-overflow-tooltip>
@@ -216,7 +212,6 @@ function resetSearch() {
   searchForm.bizSn = "";
   reset();
 }
-
 </script>
 
 <style scoped>

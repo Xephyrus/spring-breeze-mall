@@ -68,7 +68,7 @@ watch(
     pvs.value = 0;
     init();
   },
-  { deep: true }
+  { deep: true },
 );
 
 function initChart() {
@@ -106,23 +106,12 @@ function initChart() {
     shared: true,
   });
 
-  chart
-    .line()
-    .position("date*pv")
-    .color("title")
-    .label("pv")
-    .shape("smooth");
+  chart.line().position("date*pv").color("title").label("pv").shape("smooth");
 
-  chart
-    .point()
-    .position("date*pv")
-    .color("title")
-    .label("pv")
-    .shape("circle")
-    .style({
-      stroke: "#fff",
-      lineWidth: 1,
-    });
+  chart.point().position("date*pv").color("title").label("pv").shape("circle").style({
+    stroke: "#fff",
+    lineWidth: 1,
+  });
   chart.area().position("date*pv").color("title").shape("smooth");
 
   chart.render();

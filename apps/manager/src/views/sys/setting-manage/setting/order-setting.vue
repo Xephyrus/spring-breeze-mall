@@ -1,10 +1,29 @@
 <template>
   <div class="layout">
-    <el-form ref="formValidateRef" label-width="150px" label-position="right" :model="formValidate" :rules="ruleValidate">
+    <el-form
+      ref="formValidateRef"
+      label-width="150px"
+      label-position="right"
+      :model="formValidate"
+      :rules="ruleValidate"
+    >
       <el-form-item label="微信订单自动上报" prop="wechatOrderAutoUploadEnabled">
-        <el-switch v-model="formValidate.wechatOrderAutoUploadEnabled" inline-prompt active-text="开启" inactive-text="关闭" />
-        <span class="desc wechat-order-desc">{{ formValidate.wechatOrderAutoUploadEnabled ? "已开启：符合条件的小程序订单自动上报发货信息并发送收货通知。" : "已关闭：停止微信发货上报和收货通知，商城正常发货不受影响。" }}</span>
-        <span class="desc wechat-order-desc">关闭此开关不会关闭微信平台侧的订单管理要求；如需上报，请通过微信后台处理。修改后点击保存生效。</span>
+        <el-switch
+          v-model="formValidate.wechatOrderAutoUploadEnabled"
+          inline-prompt
+          active-text="开启"
+          inactive-text="关闭"
+        />
+        <span class="desc wechat-order-desc">
+          {{
+            formValidate.wechatOrderAutoUploadEnabled
+              ? "已开启：符合条件的小程序订单自动上报发货信息并发送收货通知。"
+              : "已关闭：停止微信发货上报和收货通知，商城正常发货不受影响。"
+          }}
+        </span>
+        <span class="desc wechat-order-desc">
+          关闭此开关不会关闭微信平台侧的订单管理要求；如需上报，请通过微信后台处理。修改后点击保存生效。
+        </span>
       </el-form-item>
       <el-form-item label="订单自动取消" prop="autoCancel">
         <el-input type="number" v-model="formValidate.autoCancel">
@@ -30,7 +49,9 @@
         <el-input type="number" v-model="formValidate.closeAfterSale">
           <template #append>天</template>
         </el-input>
-        <span class="desc">订单完成后，多少天内允许退单，如果天数为0,则完成订单当天可以退单，之后就不再允许。</span>
+        <span class="desc">
+          订单完成后，多少天内允许退单，如果天数为0,则完成订单当天可以退单，之后就不再允许。
+        </span>
       </el-form-item>
       <el-form-item label="已完成订单允许投诉" prop="closeComplaint">
         <el-input type="number" v-model="formValidate.closeComplaint">
@@ -151,7 +172,7 @@ init();
   margin-right: 10px;
 }
 
-:deep(.el-input){
+:deep(.el-input) {
   width: 180px !important;
 }
 

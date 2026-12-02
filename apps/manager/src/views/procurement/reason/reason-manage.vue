@@ -1,12 +1,28 @@
 <template>
   <div class="stock-reason-page search">
     <el-card shadow="never" class="filter-card">
-      <el-form :model="searchForm" inline class="filter-form" @submit.prevent @keyup.enter="handleSearch">
+      <el-form
+        :model="searchForm"
+        inline
+        class="filter-form"
+        @submit.prevent
+        @keyup.enter="handleSearch"
+      >
         <el-form-item label="原因">
-          <el-input v-model="searchForm.reason" placeholder="请输入原因" clearable style="width: 220px" />
+          <el-input
+            v-model="searchForm.reason"
+            placeholder="请输入原因"
+            clearable
+            style="width: 220px"
+          />
         </el-form-item>
         <el-form-item label="类别">
-          <el-select v-model="searchForm.category" placeholder="全部类别" clearable style="width: 160px">
+          <el-select
+            v-model="searchForm.category"
+            placeholder="全部类别"
+            clearable
+            style="width: 160px"
+          >
             <el-option label="入库" value="INBOUND" />
             <el-option label="出库" value="OUTBOUND" />
             <el-option label="报损" value="DAMAGE" />
@@ -23,7 +39,15 @@
       <list-action-bar>
         <el-button type="primary" @click="openAdd">添加原因</el-button>
       </list-action-bar>
-      <el-table v-loading="loading" :data="data" row-key="id" border stripe empty-text="暂无数据" style="width: 100%">
+      <el-table
+        v-loading="loading"
+        :data="data"
+        row-key="id"
+        border
+        stripe
+        empty-text="暂无数据"
+        style="width: 100%"
+      >
         <el-table-column prop="reason" label="原因" min-width="240" show-overflow-tooltip />
         <el-table-column label="类别" width="120" align="center">
           <template #default="{ row }">{{ stockReasonCategoryText(row.category) }}</template>
@@ -38,11 +62,26 @@
         </el-table-column>
       </el-table>
       <div class="pagination-wrap mt_10">
-        <TablePager v-model:page="searchForm.pageNumber" v-model:size="searchForm.pageSize" :total="total" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[10, 20, 50, 100]" @current-change="handleCurrentChange" @size-change="handleSizeChange" />
+        <TablePager
+          v-model:page="searchForm.pageNumber"
+          v-model:size="searchForm.pageSize"
+          :total="total"
+          layout="total, sizes, prev, pager, next, jumper"
+          :page-sizes="[10, 20, 50, 100]"
+          @current-change="handleCurrentChange"
+          @size-change="handleSizeChange"
+        />
       </div>
     </el-card>
 
-    <el-drawer v-model="modalVisible" :title="modalTitle" size="min(480px, 100vw)" append-to-body :close-on-click-modal="false" destroy-on-close>
+    <el-drawer
+      v-model="modalVisible"
+      :title="modalTitle"
+      size="min(480px, 100vw)"
+      append-to-body
+      :close-on-click-modal="false"
+      destroy-on-close
+    >
       <el-form ref="formRef" :model="form" label-width="80px">
         <el-form-item label="原因" required>
           <el-input v-model="form.reason" placeholder="请输入出入库原因" />
@@ -86,7 +125,6 @@ type ReasonRow = {
   category?: string;
 };
 
-
 const submitLoading = ref(false);
 
 const modalVisible = ref(false);
@@ -115,7 +153,6 @@ const formRef = ref<FormInstance | null>(null);
 function asRow(row: unknown): ReasonRow {
   return row as ReasonRow;
 }
-
 
 /** 打开新增抽屉并清空上次表单。 */
 function openAdd() {

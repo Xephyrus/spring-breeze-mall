@@ -1,16 +1,7 @@
 <template>
   <div class="layout" :style="wrapperStyle">
-    <div
-      class="menu-list"
-      :class="{ styled: styled, single: isSingle }"
-      :style="listStyle"
-    >
-      <div
-        class="menu-item"
-        :style="itemStyle"
-        v-for="(item, index) in visibleList"
-        :key="index"
-      >
+    <div class="menu-list" :class="{ styled: styled, single: isSingle }" :style="listStyle">
+      <div class="menu-item" :style="itemStyle" v-for="(item, index) in visibleList" :key="index">
         <div class="menu-img-wrap" :style="imgStyle">
           <img class="menu-img" :src="item.img" alt="" />
         </div>
@@ -34,25 +25,21 @@ const wrapperStyle = computed(() => cubeWrapperStyle(props.res));
 const imgStyle = computed(() => cubeImgStyle(props.res));
 
 const listStyle = computed(() =>
-  styled.value ? { rowGap: `${(Number(props.res.contentGap) || 0) / 2}px` } : {}
+  styled.value ? { rowGap: `${(Number(props.res.contentGap) || 0) / 2}px` } : {},
 );
 
 const titleStyle = computed(() =>
-  styled.value && props.res.textColor ? { color: props.res.textColor } : {}
+  styled.value && props.res.textColor ? { color: props.res.textColor } : {},
 );
 
 // 展示设置：单行/多行、行数、每行个数，超出部分不展示
-const isSingle = computed(
-  () => styled.value && props.res.menuDisplay === "single"
-);
+const isSingle = computed(() => styled.value && props.res.menuDisplay === "single");
 
 const cols = computed(() => (styled.value ? Number(props.res.menuCols) || 4 : 4));
 
 const rows = computed(() => Number(props.res.menuRows) || 3);
 
-const itemStyle = computed(() =>
-  styled.value ? { flex: `0 0 ${100 / cols.value}%` } : {}
-);
+const itemStyle = computed(() => (styled.value ? { flex: `0 0 ${100 / cols.value}%` } : {}));
 
 const visibleList = computed(() => {
   const list = props.res.list || [];

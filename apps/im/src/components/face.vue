@@ -13,11 +13,11 @@ import { defaultAvatar } from "@/assets/images";
 const props = defineProps({
   text: {
     type: null,
-    default: ''
+    default: "",
   },
   name: {
     type: null,
-    default: ''
+    default: "",
   },
 });
 

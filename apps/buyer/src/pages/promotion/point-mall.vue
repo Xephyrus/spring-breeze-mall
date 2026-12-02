@@ -16,7 +16,12 @@
           placeholder="全部分类"
           @change="selectCate"
         >
-          <el-option v-for="cate in cateList" :key="cate.id" :label="cate.name" :value="cate.id ?? ''" />
+          <el-option
+            v-for="cate in cateList"
+            :key="cate.id"
+            :label="cate.name"
+            :value="cate.id ?? ''"
+          />
         </el-select>
       </div>
       <PointsCouponMall v-if="mallTab === 'coupons'" />
@@ -36,14 +41,16 @@
             </div>
             <div class="goods-show-price">
               <span>
-                <span class="seckill-price text-danger">{{item.points}}积分</span>
+                <span class="seckill-price text-danger">{{ item.points }}积分</span>
               </span>
             </div>
             <div class="goods-show-detail">
               <span>{{ itemGoodsName(item) }}</span>
             </div>
             <div class="goods-show-num">
-              已有<span>{{ item.commentNum || 0 }}</span>人评价
+              已有
+              <span>{{ item.commentNum || 0 }}</span>
+              人评价
             </div>
             <div class="goods-show-seller">
               <span>{{ item.storeName }}</span>
@@ -51,9 +58,14 @@
           </div>
         </div>
         <div v-if="total > 0" class="page-size">
-          <el-pagination v-model:current-page="params.pageNumber" v-model:page-size="params.pageSize"
-            :total="total" @current-change="changePageNum"
-            @size-change="changePageSize" layout="total, sizes, prev, pager, next"></el-pagination>
+          <el-pagination
+            v-model:current-page="params.pageNumber"
+            v-model:page-size="params.pageSize"
+            :total="total"
+            @current-change="changePageNum"
+            @size-change="changePageSize"
+            layout="total, sizes, prev, pager, next"
+          ></el-pagination>
         </div>
       </div>
     </div>
@@ -64,23 +76,26 @@
 import { asPage } from "@/types/vo/common";
 import type { CategoryNode, PageQuery, PointGoodsRow } from "@/types/vo/common";
 import { onMounted, reactive, ref } from "vue";
-import TopBar from '@/components/index-decorate/components/top-bar.vue';
-import SearchHeader from '@/components/index-decorate/components/search-header.vue';
+import TopBar from "@/components/index-decorate/components/top-bar.vue";
+import SearchHeader from "@/components/index-decorate/components/search-header.vue";
 import { useRoute, useRouter } from "vue-router";
 import { pointGoods, pointGoodsCategory } from "@/api/promotion.js";
-import PointsCouponMall from './points-coupon-mall.vue';
+import PointsCouponMall from "./points-coupon-mall.vue";
 
-const mallTab = ref<string | number>('goods');
+const mallTab = ref<string | number>("goods");
 
 const route = useRoute();
 
 const router = useRouter();
 
 const goodsList = ref<PointGoodsRow[]>([]); // 积分商品列表
-const cateList = ref<CategoryNode[]>([{ // 商品分类
-  name: "全部分类",
-  id: 0,
-}]); // 积分分类列表
+const cateList = ref<CategoryNode[]>([
+  {
+    // 商品分类
+    name: "全部分类",
+    id: 0,
+  },
+]); // 积分分类列表
 // 商品列表请求参数
 const params = reactive<PageQuery>({
   pageNumber: 1,
@@ -129,9 +144,8 @@ function getCate() {
 
 // 选择商品分类
 function selectCate(val: unknown) {
-  const nextCateId = typeof val === "string" || typeof val === "number"
-    ? (val === 0 ? "" : val)
-    : "";
+  const nextCateId =
+    typeof val === "string" || typeof val === "number" ? (val === 0 ? "" : val) : "";
   params.pageNumber = 1;
   params.pointsGoodsCategoryId = nextCateId;
   getList();
@@ -187,7 +201,7 @@ function changePageSize(val: number) {
 .mall-tabs :deep(.el-tabs__nav-wrap::after) {
   display: none;
 }
-@import '@/styles/goods-list.scss';
+@import "@/styles/goods-list.scss";
 .goods-list,
 .page-size {
   width: 100%;
@@ -195,7 +209,7 @@ function changePageSize(val: number) {
 .seckill-price {
   font-size: 18px;
 }
-.point-mall{
+.point-mall {
   position: relative;
 }
 .category {
@@ -204,17 +218,17 @@ function changePageSize(val: number) {
   display: flex;
   height: 30px;
   line-height: 30px;
-  background-color:#005aa0;
+  background-color: #005aa0;
   color: #fff;
-  li{
+  li {
     margin: 0 10px;
-    &:hover{
+    &:hover {
       cursor: pointer;
       color: $theme_color;
     }
   }
 
-  .selected-cate{
+  .selected-cate {
     color: $theme_color;
   }
 }
@@ -224,10 +238,11 @@ function changePageSize(val: number) {
   display: flex;
   justify-content: flex-end;
 }
-.promotion-decorate::before,.promotion-decorate::after{
-  background-image: url('/src/assets/images/sprite@2x.png');
+.promotion-decorate::before,
+.promotion-decorate::after {
+  background-image: url("/src/assets/images/sprite@2x.png");
 }
-.cate-select-con{
+.cate-select-con {
   width: 150px;
   flex-shrink: 0;
 }

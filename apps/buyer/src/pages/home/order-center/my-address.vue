@@ -10,12 +10,20 @@
             <div class="address-title">
               <span class="address-name">{{ item.name }}</span>
               <span class="address-mobile">{{ item.mobile }}</span>
-              <el-tag size="small" class="default-address-tag" v-if="item.isDefault">默认地址</el-tag>
-              <el-tag size="small" class="alias-tag" v-if="item.alias">{{item.alias}}</el-tag>
+              <el-tag size="small" class="default-address-tag" v-if="item.isDefault">
+                默认地址
+              </el-tag>
+              <el-tag size="small" class="alias-tag" v-if="item.alias">{{ item.alias }}</el-tag>
             </div>
             <div class="address-action">
-              <span @click="edit(item.id)"><el-icon><Edit /></el-icon>修改</span>
-              <span class="del-btn" @click="del(item.id)"><el-icon><Delete /></el-icon>删除</span>
+              <span @click="edit(item.id)">
+                <el-icon><Edit /></el-icon>
+                修改
+              </span>
+              <span class="del-btn" @click="del(item.id)">
+                <el-icon><Delete /></el-icon>
+                删除
+              </span>
             </div>
           </div>
           <div class="address-content">
@@ -39,48 +47,48 @@
 import { ref, onMounted } from "vue";
 import { useRouter } from "vue-router";
 import { Message, Modal } from "@/utils/message";
-import { Delete, Edit } from '@element-plus/icons-vue';
-import { memberAddress, delMemberAddress } from '@/api/address.js';
-import { asPage } from '@/types/vo/common';
-import type { AddressRow, Id } from '@/types/vo/common';
+import { Delete, Edit } from "@element-plus/icons-vue";
+import { memberAddress, delMemberAddress } from "@/api/address.js";
+import { asPage } from "@/types/vo/common";
+import type { AddressRow, Id } from "@/types/vo/common";
 
-defineOptions({ name: 'my-address' });
+defineOptions({ name: "my-address" });
 
 const router = useRouter();
 
 const list = ref<AddressRow[]>([]); // 地址列表
 
-function add () {
-  router.push('/home/add-address');
+function add() {
+  router.push("/home/add-address");
 }
 
 // 编辑地址
-function edit (id?: Id) {
-  router.push({ path: '/home/add-address', query: { id: id } });
+function edit(id?: Id) {
+  router.push({ path: "/home/add-address", query: { id: id } });
 }
 
 // 删除地址
-function del (id?: Id) {
+function del(id?: Id) {
   if (id == null) return;
   Modal.confirm({
-    title: '提示',
-    content: '你确定删除这个收货地址',
+    title: "提示",
+    content: "你确定删除这个收货地址",
     onOk: () => {
       delMemberAddress(id).then((res) => {
         if (res.success) {
-          Message.success('删除成功');
+          Message.success("删除成功");
           getAddrList();
         }
       });
     },
     onCancel: () => {
-      Message.info('取消删除');
-    }
+      Message.info("取消删除");
+    },
   });
 }
 
 // 获取地址列表
-function getAddrList () {
+function getAddrList() {
   memberAddress().then((res) => {
     if (res.success) {
       list.value = asPage<AddressRow>(res.result).records;
@@ -104,7 +112,9 @@ onMounted(() => {
   border: 1px solid #ebedf0;
   border-radius: 8px;
   background: #fff;
-  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+  transition:
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
 
   &:last-child {
     margin-bottom: 0;

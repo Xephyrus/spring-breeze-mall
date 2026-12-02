@@ -32,7 +32,14 @@
         <el-input maxlength="300" v-model="formValidate.serialNumber" />
       </el-form-item>
       <el-form-item class="form-item-view-el" label="apiclient_key" prop="apiclient_key">
-        <el-input v-model="formValidate.apiclientKey" :rows="6" maxlength="2500" show-word-limit type="textarea" placeholder="Enter something..." />
+        <el-input
+          v-model="formValidate.apiclientKey"
+          :rows="6"
+          maxlength="2500"
+          show-word-limit
+          type="textarea"
+          placeholder="Enter something..."
+        />
       </el-form-item>
       <el-form-item label="加签方式" prop="publicType">
         <!-- 历史遗留：原未定义 handlePublicTypeChange，补 no-op 保持行为 -->
@@ -46,8 +53,20 @@
       <el-form-item v-if="formValidate.publicType === 'KEY'" label="公钥证书ID" prop="publicId">
         <el-input maxlength="300" v-model="formValidate.publicId" />
       </el-form-item>
-      <el-form-item v-if="formValidate.publicType === 'KEY'" class="form-item-view-el" label="公钥证书" prop="publicKey">
-        <el-input v-model="formValidate.publicKey" :rows="6" maxlength="2500" show-word-limit type="textarea" placeholder="Enter something..." />
+      <el-form-item
+        v-if="formValidate.publicType === 'KEY'"
+        class="form-item-view-el"
+        label="公钥证书"
+        prop="publicKey"
+      >
+        <el-input
+          v-model="formValidate.publicKey"
+          :rows="6"
+          maxlength="2500"
+          show-word-limit
+          type="textarea"
+          placeholder="Enter something..."
+        />
       </el-form-item>
       <el-form-item label="支付回调域名" prop="callbackUrl">
         <el-input maxlength="300" v-model="formValidate.callbackUrl" />
@@ -156,13 +175,13 @@ init();
 }
 
 .w200 {
-  :deep(.el-input){
+  :deep(.el-input) {
     width: 250px !important;
     margin: 0 10px;
   }
 }
 
-:deep(.el-input){
+:deep(.el-input) {
   width: 450px !important;
   margin: 0 10px;
 }

@@ -3,7 +3,7 @@
     class="decor-title-bar"
     :class="[
       `align-${options.align || 'left'}`,
-      isMini ? 'is-mini' : (isCompact ? 'is-compact' : '')
+      isMini ? 'is-mini' : isCompact ? 'is-compact' : '',
     ]"
   >
     <div class="title-wrap" :class="{ 'with-icon': options.titleImg || options.icon }">
@@ -16,10 +16,10 @@
       <div class="title-text-group">
         <h2
           class="main-title"
-          :class="{ 'clickable': Boolean(options.titleUrl) }"
+          :class="{ clickable: Boolean(options.titleUrl) }"
           @click="options.titleUrl && handleNavigate(options.titleUrl)"
         >
-          {{ options.mainTitle || '楼层标题' }}
+          {{ options.mainTitle || "楼层标题" }}
         </h2>
         <p class="subtitle" v-if="options.subtitle">{{ options.subtitle }}</p>
       </div>
@@ -30,40 +30,40 @@
       v-if="options.showMore"
       @click="handleNavigate(options.moreUrl || '/goods')"
     >
-      {{ options.moreText || '查看更多 >' }}
+      {{ options.moreText || "查看更多 >" }}
     </a>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
-import { useRouter } from 'vue-router';
+import { computed } from "vue";
+import { useRouter } from "vue-router";
 
 const router = useRouter();
 
 const props = defineProps({
   options: {
     type: Object,
-    default: () => ({})
+    default: () => ({}),
   },
   componentStyle: {
     type: Object,
-    default: () => ({})
-  }
+    default: () => ({}),
+  },
 });
 
 function handleNavigate(url?: string) {
   if (!url) return;
   if (/^https?:\/\//i.test(url)) {
-    window.open(url, '_blank');
+    window.open(url, "_blank");
   } else {
     router.push(url);
   }
 }
 
-const isMini = computed(() => props.componentStyle?.widthRatio === '16.67%');
+const isMini = computed(() => props.componentStyle?.widthRatio === "16.67%");
 
-const isCompact = computed(() => props.componentStyle?.widthRatio === '33.33%');
+const isCompact = computed(() => props.componentStyle?.widthRatio === "33.33%");
 </script>
 
 <style lang="scss" scoped>

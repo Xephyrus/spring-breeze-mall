@@ -2,7 +2,11 @@
   <div class="user-center-page">
     <div v-if="title" class="user-center-title">{{ title }}</div>
     <div class="user-center-panel">
-      <div v-if="showToolbar" class="user-center-toolbar" :class="{ 'is-actions-only': !tabs.length }">
+      <div
+        v-if="showToolbar"
+        class="user-center-toolbar"
+        :class="{ 'is-actions-only': !tabs.length }"
+      >
         <div class="user-center-tabs">
           <div
             v-for="(item, index) in tabs"

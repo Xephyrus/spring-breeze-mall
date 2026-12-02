@@ -7,27 +7,27 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed } from "vue";
 
 const props = defineProps({
   options: {
     type: Object,
-    default: () => ({})
+    default: () => ({}),
   },
   componentStyle: {
     type: Object,
-    default: () => ({})
-  }
+    default: () => ({}),
+  },
 });
 
 const customStyle = computed(() => {
   const s = props.componentStyle || {};
   return {
     height: `${props.options?.height || 450}px`,
-    backgroundColor: s.backgroundColor || '#f8fafc',
+    backgroundColor: s.backgroundColor || "#f8fafc",
     borderRadius: Array.isArray(s.radius)
       ? `${s.radius[0]}px ${s.radius[1]}px ${s.radius[2]}px ${s.radius[3]}px`
-      : '8px'
+      : "8px",
   };
 });
 </script>

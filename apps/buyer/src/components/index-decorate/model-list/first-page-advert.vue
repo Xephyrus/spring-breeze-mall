@@ -20,13 +20,13 @@
   </div>
 </template>
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref } from "vue";
 
 const props = defineProps({
   data: {
     type: Object,
-    default: null
-  }
+    default: null,
+  },
 });
 
 const options = ref(props.data.options); // 装修数据
@@ -46,7 +46,10 @@ const options = ref(props.data.options); // 装修数据
     justify-content: center;
     img {
       margin-left: 20px;
-      transition: transform 0.5s, -webkit-transform 0.5s, -moz-transform 0.5s;
+      transition:
+        transform 0.5s,
+        -webkit-transform 0.5s,
+        -moz-transform 0.5s;
       &:hover {
         transform: translateX(-5px);
       }

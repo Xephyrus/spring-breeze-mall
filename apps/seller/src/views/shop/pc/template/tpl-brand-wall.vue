@@ -4,7 +4,7 @@
       class="brand-grid"
       :style="{
         gridTemplateColumns: `repeat(${actualColumns}, 1fr)`,
-        gap: `${options.gap ?? 12}px`
+        gap: `${options.gap ?? 12}px`,
       }"
     >
       <div
@@ -13,14 +13,9 @@
         class="brand-box"
         @click="handleClickItem(item)"
       >
-        <img
-          v-if="item.img"
-          :src="item.img"
-          :alt="item.title || 'brand'"
-          class="brand-img"
-        />
+        <img v-if="item.img" :src="item.img" :alt="item.title || 'brand'" class="brand-img" />
         <div v-else class="brand-placeholder">
-          <span>{{ item.title || item.name || '品牌' }}</span>
+          <span>{{ item.title || item.name || "品牌" }}</span>
         </div>
       </div>
     </div>
@@ -28,17 +23,17 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed } from "vue";
 
 const props = defineProps({
   options: {
     type: Object,
-    default: () => ({})
+    default: () => ({}),
   },
   componentStyle: {
     type: Object,
-    default: () => ({})
-  }
+    default: () => ({}),
+  },
 });
 
 const brandList = computed(() => {
@@ -46,23 +41,39 @@ const brandList = computed(() => {
     return props.options.items;
   }
   return [
-    { title: '数码潮玩 · 爆款立减500', img: 'https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/brand-wall/brand_1.png', url: '/goodsList?category=1' },
-    { title: '美妆奢宠 · 每满300减50', img: 'https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/brand-wall/brand_2.png', url: '/goodsList?category=2' },
-    { title: '运动潮品 · 爆款低至5折', img: 'https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/brand-wall/brand_3.png', url: '/goodsList?category=3' },
-    { title: '品质生活 · 精选好物', img: 'https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/brand-wall/brand_4.png', url: '/goodsList?category=4' }
+    {
+      title: "数码潮玩 · 爆款立减500",
+      img: "https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/brand-wall/brand_1.png",
+      url: "/goodsList?category=1",
+    },
+    {
+      title: "美妆奢宠 · 每满300减50",
+      img: "https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/brand-wall/brand_2.png",
+      url: "/goodsList?category=2",
+    },
+    {
+      title: "运动潮品 · 爆款低至5折",
+      img: "https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/brand-wall/brand_3.png",
+      url: "/goodsList?category=3",
+    },
+    {
+      title: "品质生活 · 精选好物",
+      img: "https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/brand-wall/brand_4.png",
+      url: "/goodsList?category=4",
+    },
   ];
 });
 
 const actualColumns = computed(() => {
   const baseCols = Number(props.options?.columns) || 4;
-  const ratio = props.componentStyle?.widthRatio || '100%';
-  if (ratio === '33.33%' || ratio === '33.3%') {
+  const ratio = props.componentStyle?.widthRatio || "100%";
+  if (ratio === "33.33%" || ratio === "33.3%") {
     return Math.min(baseCols, 2);
   }
-  if (ratio === '50%') {
+  if (ratio === "50%") {
     return Math.min(baseCols, 2);
   }
-  if (ratio === '66.67%' || ratio === '66.6%' || ratio === '66.7%') {
+  if (ratio === "66.67%" || ratio === "66.6%" || ratio === "66.7%") {
     return Math.min(baseCols, 3);
   }
   return baseCols;
@@ -71,16 +82,16 @@ const actualColumns = computed(() => {
 const customStyle = computed(() => {
   const s = props.componentStyle || {};
   return {
-    backgroundColor: s.backgroundColor || 'transparent',
+    backgroundColor: s.backgroundColor || "transparent",
     padding: Array.isArray(s.padding)
       ? `${s.padding[0]}px ${s.padding[1]}px ${s.padding[2]}px ${s.padding[3]}px`
-      : '10px 0'
+      : "10px 0",
   };
 });
 
 function handleClickItem(item?: { url?: string }): void {
   if (item?.url) {
-    console.log('Navigate to:', item.url);
+    console.log("Navigate to:", item.url);
   }
 }
 </script>

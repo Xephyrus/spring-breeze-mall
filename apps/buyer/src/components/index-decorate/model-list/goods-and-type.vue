@@ -17,10 +17,12 @@
     <!-- 商品部分 -->
     <div class="only-goods-list flex-j-sb" v-if="paramData.options">
       <div
-        class="only-goods-list-item "
-        v-for="(item, index) in paramData.options.list.filter((client: { ___index?: string | number }) => {
-          return client.___index == current;
-        })"
+        class="only-goods-list-item"
+        v-for="(item, index) in paramData.options.list.filter(
+          (client: { ___index?: string | number }) => {
+            return client.___index == current;
+          },
+        )"
         :key="index"
         @click="linkTo(item.url)"
       >
@@ -81,11 +83,7 @@ function handleClickLabel(_val: unknown, index: string | number) {
   justify-content: center;
   transition: 0.35s;
   align-items: center;
-  background: linear-gradient(
-    180deg,
-    rgba(252, 252, 252, 0.58) -50%,
-    #ffffff 99%
-  );
+  background: linear-gradient(180deg, rgba(252, 252, 252, 0.58) -50%, #ffffff 99%);
 }
 .search {
   width: 143px;
@@ -100,10 +98,9 @@ function handleClickLabel(_val: unknown, index: string | number) {
   color: #ffffff;
   background: $theme_color;
 }
-.only-goods-list{
+.only-goods-list {
   display: flex;
   flex-wrap: wrap;
-
 }
 .only-goods-list-item {
   padding-top: 30px;

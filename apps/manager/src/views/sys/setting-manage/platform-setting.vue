@@ -7,7 +7,7 @@
         @update:model-value="(v: string | number | undefined) => (tabName = String(v ?? 'base'))"
       >
         <el-tab-pane label="基础设置" name="base">
-          <div v-loading="loading" style="display:flex;position:relative">
+          <div v-loading="loading" style="display: flex; position: relative">
             <el-form
               ref="baseForm"
               :model="base"
@@ -16,7 +16,11 @@
               :rules="baseValidate"
             >
               <el-form-item label="网站名称" prop="siteName">
-                <el-input v-model="base.siteName" placeholder="请输入网站名称" style="width: 350px" />
+                <el-input
+                  v-model="base.siteName"
+                  placeholder="请输入网站名称"
+                  style="width: 350px"
+                />
               </el-form-item>
               <el-form-item label="ICP证书号" prop="icp">
                 <el-input v-model="base.icp" placeholder="请输入ICP证书号" style="width: 350px" />
@@ -28,7 +32,12 @@
                 <upload-pic-input v-model="base.sellerLogo" style="width: 350px" />
               </el-form-item>
               <el-form-item>
-                <el-button type="primary" style="width: 100px;margin-right:5px" :loading="saveLoading" @click="saveBase">
+                <el-button
+                  type="primary"
+                  style="width: 100px; margin-right: 5px"
+                  :loading="saveLoading"
+                  @click="saveBase"
+                >
                   保存
                 </el-button>
               </el-form-item>
@@ -36,7 +45,7 @@
           </div>
         </el-tab-pane>
         <el-tab-pane label="积分设置" name="point">
-          <div v-loading="loading" style="display:flex;position:relative">
+          <div v-loading="loading" style="display: flex; position: relative">
             <el-form
               ref="pointForm"
               :model="point"
@@ -45,16 +54,29 @@
               :rules="pointValidate"
             >
               <el-form-item label="注册" prop="register">
-                <el-input v-model="point.register" placeholder="请输入注册赠送积分" style="width: 350px" />
+                <el-input
+                  v-model="point.register"
+                  placeholder="请输入注册赠送积分"
+                  style="width: 350px"
+                />
               </el-form-item>
               <el-form-item label="登陆" prop="login">
-                <el-input v-model="point.login" placeholder="请输入登陆赠送积分" style="width: 350px" />
+                <el-input
+                  v-model="point.login"
+                  placeholder="请输入登陆赠送积分"
+                  style="width: 350px"
+                />
               </el-form-item>
               <el-form-item label="消费一元" prop="money">
                 <el-input v-model="point.money" placeholder="请输入积分" style="width: 350px" />
               </el-form-item>
               <el-form-item>
-                <el-button type="primary" style="width: 100px;margin-right:5px" :loading="saveLoading" @click="savePoint">
+                <el-button
+                  type="primary"
+                  style="width: 100px; margin-right: 5px"
+                  :loading="saveLoading"
+                  @click="savePoint"
+                >
                   保存
                 </el-button>
               </el-form-item>
@@ -62,7 +84,7 @@
           </div>
         </el-tab-pane>
         <el-tab-pane label="订单设置" name="order">
-          <div v-loading="loading" style="display:flex;position:relative">
+          <div v-loading="loading" style="display: flex; position: relative">
             <el-form
               ref="orderForm"
               :model="order"
@@ -71,16 +93,33 @@
               :rules="orderValidate"
             >
               <el-form-item label="自动取消 分钟" prop="autoCancel">
-                <el-input v-model="order.autoCancel" placeholder="请输入自动取消分钟" style="width: 350px" />
+                <el-input
+                  v-model="order.autoCancel"
+                  placeholder="请输入自动取消分钟"
+                  style="width: 350px"
+                />
               </el-form-item>
               <el-form-item label="自动收货 天" prop="autoReceive">
-                <el-input v-model="order.autoReceive" placeholder="请输入自动收货天数" style="width: 350px" />
+                <el-input
+                  v-model="order.autoReceive"
+                  placeholder="请输入自动收货天数"
+                  style="width: 350px"
+                />
               </el-form-item>
               <el-form-item label="自动收货 天" prop="autoComplete">
-                <el-input v-model="order.autoComplete" placeholder="请输入自动完成天数" style="width: 350px" />
+                <el-input
+                  v-model="order.autoComplete"
+                  placeholder="请输入自动完成天数"
+                  style="width: 350px"
+                />
               </el-form-item>
               <el-form-item>
-                <el-button type="primary" style="width: 100px;margin-right:5px" :loading="saveLoading" @click="saveOrder">
+                <el-button
+                  type="primary"
+                  style="width: 100px; margin-right: 5px"
+                  :loading="saveLoading"
+                  @click="saveOrder"
+                >
                   保存
                 </el-button>
               </el-form-item>
@@ -88,7 +127,7 @@
           </div>
         </el-tab-pane>
         <el-tab-pane label="商品设置" name="goods">
-          <div v-loading="loading" style="display:flex;position:relative">
+          <div v-loading="loading" style="display: flex; position: relative">
             <el-form
               ref="goodsForm"
               :model="goods"
@@ -99,7 +138,10 @@
               <el-form-item label="是否开启商品审核" prop="goodsCheck">
                 <el-radio-group
                   :model-value="goods.goodsCheck"
-                  @update:model-value="(v: string | number | boolean | undefined) => (goods.goodsCheck = String(v ?? 'OPEN'))"
+                  @update:model-value="
+                    (v: string | number | boolean | undefined) =>
+                      (goods.goodsCheck = String(v ?? 'OPEN'))
+                  "
                 >
                   <el-radio-button value="OPEN">开启</el-radio-button>
                   <el-radio-button value="CLOSE">关闭</el-radio-button>
@@ -108,14 +150,22 @@
               <el-form-item label="自营店商品审核" prop="selfOperatedGoodsCheck">
                 <el-radio-group
                   :model-value="goods.selfOperatedGoodsCheck"
-                  @update:model-value="(v: string | number | boolean | undefined) => (goods.selfOperatedGoodsCheck = String(v ?? 'OPEN'))"
+                  @update:model-value="
+                    (v: string | number | boolean | undefined) =>
+                      (goods.selfOperatedGoodsCheck = String(v ?? 'OPEN'))
+                  "
                 >
                   <el-radio-button value="OPEN">需要审核</el-radio-button>
                   <el-radio-button value="CLOSE">无需审核</el-radio-button>
                 </el-radio-group>
               </el-form-item>
               <el-form-item>
-                <el-button type="primary" style="width: 100px;margin-right:5px" :loading="saveLoading" @click="saveGoods">
+                <el-button
+                  type="primary"
+                  style="width: 100px; margin-right: 5px"
+                  :loading="saveLoading"
+                  @click="saveGoods"
+                >
                   保存
                 </el-button>
               </el-form-item>
@@ -147,42 +197,50 @@ const saveLoading = ref(false);
 /** 保存时会写入 id（后端按 id 区分配置块） */
 type ConfigWithId = { id?: string };
 
-const base = ref<ConfigWithId & {
-  siteName: string;
-  icp: string;
-  logo: string;
-  sellerLogo: string;
-}>({
+const base = ref<
+  ConfigWithId & {
+    siteName: string;
+    icp: string;
+    logo: string;
+    sellerLogo: string;
+  }
+>({
   siteName: "",
   icp: "",
   logo: "",
   sellerLogo: "",
 });
 
-const point = ref<ConfigWithId & {
-  register: string;
-  login: string;
-  money: string;
-}>({
+const point = ref<
+  ConfigWithId & {
+    register: string;
+    login: string;
+    money: string;
+  }
+>({
   register: "",
   login: "",
   money: "",
 });
 
-const order = ref<ConfigWithId & {
-  autoCancel: string;
-  autoReceive: string;
-  autoComplete: string;
-}>({
+const order = ref<
+  ConfigWithId & {
+    autoCancel: string;
+    autoReceive: string;
+    autoComplete: string;
+  }
+>({
   autoCancel: "",
   autoReceive: "",
   autoComplete: "",
 });
 
-const goods = ref<ConfigWithId & {
-  goodsCheck: string;
-  selfOperatedGoodsCheck: string;
-}>({
+const goods = ref<
+  ConfigWithId & {
+    goodsCheck: string;
+    selfOperatedGoodsCheck: string;
+  }
+>({
   goodsCheck: "OPEN",
   selfOperatedGoodsCheck: "OPEN",
 });
@@ -452,7 +510,7 @@ function saveGoods() {
 
 onMounted(() => {
   const raw = route.query.name;
-  const name = String(Array.isArray(raw) ? raw[0] ?? "" : raw ?? "");
+  const name = String(Array.isArray(raw) ? (raw[0] ?? "") : (raw ?? ""));
   if (name) {
     tabName.value = name;
   }

@@ -2,10 +2,7 @@
   <div class="ctrl-row">
     <div class="ctrl-label">{{ label }}</div>
     <div class="ctrl-body">
-      <el-color-picker
-        :model-value="modelValue"
-        @update:model-value="onInput"
-      />
+      <el-color-picker :model-value="modelValue" @update:model-value="onInput" />
       <el-input
         :model-value="modelValue"
         class="ctrl-color-input"
@@ -30,7 +27,7 @@ const props = withDefaults(
     modelValue: "",
     defaultValue: "",
     label: "",
-  }
+  },
 );
 
 const emit = defineEmits<{

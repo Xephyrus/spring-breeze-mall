@@ -12,32 +12,33 @@
 </template>
 <script setup lang="ts">
 import type { CascaderValue } from "element-plus";
-import { ref, watch } from 'vue';
-import { getRegion } from '@/api/common.js';
+import { ref, watch } from "vue";
+import { getRegion } from "@/api/common.js";
 import { asArray, asDict, asString } from "@/types/vo/common";
 import type { VoRow } from "@/types/vo/common";
 
 const props = defineProps<{ addressId?: string }>();
 
-const emit = defineEmits(['selected']);
+const emit = defineEmits(["selected"]);
 
 const data = ref<VoRow[]>([]); // 地区数据（级联节点）
 const addr = ref<CascaderValue>([]); // 已选路径（对齐 el-cascader modelValue）
 
 /** el-cascader 清空时回传 null/undefined，统一收敛成空路径 */
-function updateAddr (val: CascaderValue | null | undefined) {
+function updateAddr(val: CascaderValue | null | undefined) {
   addr.value = val ?? [];
 }
 
-function change (val: unknown, selectedData?: VoRow[]) { // 选择地区
+function change(val: unknown, selectedData?: VoRow[]) {
+  // 选择地区
   /**
    * @returns [regionId,region]
    */
   const lastNode = selectedData?.[selectedData.length - 1];
   // el-cascader 把级联文案放在节点的 __label 上（可能是任意结构），先收成字符串再切分
   const label = asString(lastNode?.__label);
-  const labels = label ? label.split('/') : [];
-  emit('selected', [val, labels]);
+  const labels = label ? label.split("/") : [];
+  emit("selected", [val, labels]);
 }
 
 /** el-cascader 懒加载节点：运行时是 CascaderNode，这里只声明本组件会读写的字段 */
@@ -48,7 +49,8 @@ interface RegionCascadeNode {
   children: Array<Record<string, unknown>>;
 }
 
-function loadData (item: RegionCascadeNode, callback: () => void) { // 加载数据
+function loadData(item: RegionCascadeNode, callback: () => void) {
+  // 加载数据
   item.loading = true;
   getRegion(item.value).then((res) => {
     if (asArray(res.result).length <= 0) {
@@ -62,13 +64,13 @@ function loadData (item: RegionCascadeNode, callback: () => void) { // 加载数
           value: child.id,
           label: child.name,
           loading: false,
-          children: []
+          children: [],
         };
 
-        if (child.level === 'street' || item.label === '香港特别行政区') {
+        if (child.level === "street" || item.label === "香港特别行政区") {
           item.children.push({
             value: child.id,
-            label: child.name
+            label: child.name,
           });
         } else {
           item.children.push(data);
@@ -79,7 +81,8 @@ function loadData (item: RegionCascadeNode, callback: () => void) { // 加载数
   });
 }
 
-async function init () { // 初始化地图数据
+async function init() {
+  // 初始化地图数据
   let res = await getRegion(0);
   const arr: VoRow[] = [];
   asArray(res.result).forEach((raw) => {
@@ -87,21 +90,21 @@ async function init () { // 初始化地图数据
     // 台湾省做处理
     const obj: VoRow = {
       value: item.id,
-      label: item.name
+      label: item.name,
     };
-    if (item.name !== '台湾省') {
+    if (item.name !== "台湾省") {
       obj.loading = false;
       obj.children = [];
     }
     arr.push(obj);
   });
   data.value = arr;
-  console.warn('init');
+  console.warn("init");
 }
 
-async function reviewData () {
+async function reviewData() {
   // 数据回显
-  const addrArr = (props.addressId ?? '').split(',').filter(Boolean);
+  const addrArr = (props.addressId ?? "").split(",").filter(Boolean);
   const length = addrArr.length;
   let res = await getRegion(0);
   const arr0: VoRow[] = [];
@@ -113,9 +116,9 @@ async function reviewData () {
     // 台湾省做处理
     const obj: VoRow = {
       value: item.id,
-      label: item.name
+      label: item.name,
     };
-    if (item.name !== '台湾省') {
+    if (item.name !== "台湾省") {
       obj.loading = false;
       obj.children = [];
     }
@@ -153,7 +156,7 @@ async function reviewData () {
   addr.value = addrArr;
 }
 
-function handleData (list: VoRow[]) {
+function handleData(list: VoRow[]) {
   // 处理接口数据
   const item: VoRow[] = [];
   (list || []).forEach((child) => {
@@ -161,13 +164,13 @@ function handleData (list: VoRow[]) {
       value: child.id,
       label: child.name,
       loading: false,
-      children: [] as VoRow[]
+      children: [] as VoRow[],
     };
 
-    if (child.level === 'street') {
+    if (child.level === "street") {
       item.push({
         value: child.id,
-        label: child.name
+        label: child.name,
       });
     } else {
       item.push(obj);
@@ -176,13 +179,16 @@ function handleData (list: VoRow[]) {
   return item;
 }
 
-watch(() => props.addressId, (v) => {
-  if (v) {
-    reviewData();
-  } else {
-    init();
-  }
-}, { immediate: true });
+watch(
+  () => props.addressId,
+  (v) => {
+    if (v) {
+      reviewData();
+    } else {
+      init();
+    }
+  },
+  { immediate: true },
+);
 </script>
-<style scoped lang="scss">
-</style>
+<style scoped lang="scss"></style>

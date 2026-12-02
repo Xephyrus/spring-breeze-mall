@@ -28,25 +28,37 @@
           </div>
         </div>
         <div class="address-manage">
-          <div class="address-item" v-show="moreAddr ? true : index < 3"
-            :class="selectedAddress.id === item.id ? 'border-red' : ''" @mouseenter="showEditBtn = index"
-            @mouseleave="showEditBtn = ''" @click="selectAddress(item)" v-for="(item, index) in addressList"
-            :key="index">
+          <div
+            class="address-item"
+            v-show="moreAddr ? true : index < 3"
+            :class="selectedAddress.id === item.id ? 'border-red' : ''"
+            @mouseenter="showEditBtn = index"
+            @mouseleave="showEditBtn = ''"
+            @click="selectAddress(item)"
+            v-for="(item, index) in addressList"
+            :key="index"
+          >
             <div>
               <span>{{ item.name }}</span>
-              <el-tag class="ml_10 address-default-tag" v-if="item.isDefault" type="danger" effect="dark">默认</el-tag>
+              <el-tag
+                class="ml_10 address-default-tag"
+                v-if="item.isDefault"
+                type="danger"
+                effect="dark"
+              >
+                默认
+              </el-tag>
               <el-tag
                 class="ml_10 address-alias-tag"
                 v-if="item.alias"
                 type="warning"
                 effect="dark"
-              >{{ item.alias }}
+              >
+                {{ item.alias }}
               </el-tag>
             </div>
             <div>{{ item.mobile }}</div>
-            <div>
-              {{ $filters.unitAddress(item.consigneeAddressPath) }} {{ item.detail }}
-            </div>
+            <div>{{ $filters.unitAddress(item.consigneeAddressPath) }} {{ item.detail }}</div>
             <div class="edit-btn" v-show="showEditBtn === index">
               <span @click.stop="editAddress(item.id)">修改</span>
               <span class="ml_10" v-if="!item.isDefault" @click.stop="delAddress(item)">删除</span>
@@ -69,41 +81,53 @@
           <span>自提点信息</span>
         </div>
         <div class="address-manage">
-          <div class="address-item" v-show="storeMoreAddr ? true : index < 3"
-            :class="selectedAddress.id === item.id ? 'border-red' : ''" @mouseenter="showEditBtn = index"
-            @mouseleave="showEditBtn = ''" @click="selectStoreAddress(item)" v-for="(item, index) in storeAddressList"
-            :key="index">
+          <div
+            class="address-item"
+            v-show="storeMoreAddr ? true : index < 3"
+            :class="selectedAddress.id === item.id ? 'border-red' : ''"
+            @mouseenter="showEditBtn = index"
+            @mouseleave="showEditBtn = ''"
+            @click="selectStoreAddress(item)"
+            v-for="(item, index) in storeAddressList"
+            :key="index"
+          >
             <div>
               <span>{{ item.addressName }}</span>
             </div>
             <div>{{ item.mobile }}</div>
-            <div>
-              {{ $filters.unitAddress(item.address) }} {{ item.detail }}
-            </div>
+            <div>{{ $filters.unitAddress(item.address) }} {{ item.detail }}</div>
             <div class="corner-icon" v-show="selectedStoreAddress.id === item.id">
               <div></div>
               <el-icon><Check /></el-icon>
             </div>
           </div>
         </div>
-        <div class="more-addr" @click="storeMoreAddr = !storeMoreAddr" v-if="storeAddressList.length > 3">
+        <div
+          class="more-addr"
+          @click="storeMoreAddr = !storeMoreAddr"
+          v-if="storeAddressList.length > 3"
+        >
           {{ storeMoreAddr ? "收起地址" : "更多地址" }}
           <el-icon v-show="!storeMoreAddr"><ArrowDown /></el-icon>
           <el-icon v-show="storeMoreAddr"><ArrowUp /></el-icon>
         </div>
       </div>
-      <div>
-      </div>
+      <div></div>
       <div class="goods-content" v-if="!isVirtualLikeCheckout">
         <div class="card-head mt_20 mb_20">
           <span>配送方式</span>
         </div>
         <div class="delivery-method">
-
-          <div class="method-item" v-show="moreAddr ? true : index < 3"
-            :class="selectedDeliverMethod === item.value ? 'border-red' : ''" @mouseenter="showEditBtn = item.value"
-            @mouseleave="showEditBtn = ''" @click="selectDeliverMethod(item)" v-for="(item, index) in shippingMethod"
-            :key="index">
+          <div
+            class="method-item"
+            v-show="moreAddr ? true : index < 3"
+            :class="selectedDeliverMethod === item.value ? 'border-red' : ''"
+            @mouseenter="showEditBtn = item.value"
+            @mouseleave="showEditBtn = ''"
+            @click="selectDeliverMethod(item)"
+            v-for="(item, index) in shippingMethod"
+            :key="index"
+          >
             <div>{{ item.label }}</div>
             <div class="corner-icon" v-show="selectedDeliverMethod === item.value">
               <div></div>
@@ -122,9 +146,10 @@
           <div v-if="shop.checked">
             <div class="shop-name">
               <span>
-                <span class="hover-color" @click="goShopPage(shop.storeId)">{{
-                    shop.storeName
-                }}</span>&nbsp;&nbsp;
+                <span class="hover-color" @click="goShopPage(shop.storeId)">
+                  {{ shop.storeName }}
+                </span>
+                &nbsp;&nbsp;
               </span>
             </div>
             <div class="goods-head">
@@ -135,10 +160,15 @@
               <span>小计</span>
             </div>
             <div class="goods-list">
-              <div class="goods-item" v-for="(goods, goodsIndex) in shop.checkedSkuList" :key="goodsIndex">
-                <span class="goods-main hover-color" @click="
-                  goGoodsDetail(goods.goodsSku?.id, goods.goodsSku?.goodsId)
-                ">
+              <div
+                class="goods-item"
+                v-for="(goods, goodsIndex) in shop.checkedSkuList"
+                :key="goodsIndex"
+              >
+                <span
+                  class="goods-main hover-color"
+                  @click="goGoodsDetail(goods.goodsSku?.id, goods.goodsSku?.goodsId)"
+                >
                   <img :src="goods.goodsSku?.thumbnail" alt="" />
                   <span class="goods-name">{{ goods.goodsSku?.goodsName }}</span>
                 </span>
@@ -153,11 +183,14 @@
                 v-for="(gift, giftIndex) in getShopGifts(shop)"
                 :key="'gift-' + (gift.skuId || giftIndex)"
               >
-                <span class="goods-main hover-color" @click="goGoodsDetail(gift.skuId, gift.goodsId)">
+                <span
+                  class="goods-main hover-color"
+                  @click="goGoodsDetail(gift.skuId, gift.goodsId)"
+                >
                   <img :src="gift.thumbnail || gift.image" alt="" />
                   <span class="goods-name">
                     <el-tag size="small" type="danger" effect="plain" class="mr_5">赠品</el-tag>
-                    {{ gift.goodsName || gift.name || '随单实物赠品' }}
+                    {{ gift.goodsName || gift.name || "随单实物赠品" }}
                   </span>
                 </span>
                 <span class="goods-price gift-zero-price">¥0.00</span>
@@ -178,11 +211,18 @@
                 />
                 <span class="mark-tip">请勿填写有关支付、收货、发票方面的信息</span>
               </div>
-              <button v-else-if="shop.remark" type="button" class="mark-link" @click="openRemark(shop)">
+              <button
+                v-else-if="shop.remark"
+                type="button"
+                class="mark-link"
+                @click="openRemark(shop)"
+              >
                 <span class="mark-label">订单备注</span>
                 <span class="mark-text">{{ shop.remark }}</span>
               </button>
-              <button v-else type="button" class="mark-link" @click="openRemark(shop)">添加订单备注</button>
+              <button v-else type="button" class="mark-link" @click="openRemark(shop)">
+                添加订单备注
+              </button>
             </div>
           </div>
         </div>
@@ -216,11 +256,19 @@
             @click="useCoupon(item.id, !isCouponUsed(item.id))"
           >
             <div class="pay-coupon-price">
-              <template v-if="item.couponType === 'PRICE'">￥{{ $filters.unitPrice(item.price) }}</template>
+              <template v-if="item.couponType === 'PRICE'">
+                ￥{{ $filters.unitPrice(item.price) }}
+              </template>
               <template v-else>{{ item.discount }}折</template>
             </div>
             <div class="pay-coupon-info">
-              <p>{{ Number(item.consumeThreshold) > 0 ? '满' + item.consumeThreshold + '元可用' : '无门槛使用' }}</p>
+              <p>
+                {{
+                  Number(item.consumeThreshold) > 0
+                    ? "满" + item.consumeThreshold + "元可用"
+                    : "无门槛使用"
+                }}
+              </p>
               <p>使用范围：{{ useScope(item.scopeType, item.storeName) }}</p>
               <p>有效期：{{ item.endTime }}</p>
             </div>
@@ -233,11 +281,20 @@
           <span>
             礼品卡
             <span class="pay-gcc-deduct">
-              (已抵扣 <span class="pay-gcc-deduct-num">{{ $filters.unitPrice(giftCardDeductAmount, "¥") }}</span>)
+              (已抵扣
+              <span class="pay-gcc-deduct-num">
+                {{ $filters.unitPrice(giftCardDeductAmount, "¥") }}
+              </span>
+              )
             </span>
           </span>
-          <a href="javascript:void(0)" class="pay-gcc-help" @click.prevent="giftCardNoticeModal = true">
-            使用说明 <el-icon><Help /></el-icon>
+          <a
+            href="javascript:void(0)"
+            class="pay-gcc-help"
+            @click.prevent="giftCardNoticeModal = true"
+          >
+            使用说明
+            <el-icon><Help /></el-icon>
           </a>
         </div>
         <div class="pay-gcc-body">
@@ -258,7 +315,9 @@
                       <div class="pay-gcc-top-row">
                         <div class="pay-gcc-left">
                           <div class="pay-gcc-name">{{ item.giftCardName || "礼品卡" }}</div>
-                          <div class="pay-gcc-face">面值{{ formatGiftFaceValue(item.faceValue) }}元</div>
+                          <div class="pay-gcc-face">
+                            面值{{ formatGiftFaceValue(item.faceValue) }}元
+                          </div>
                         </div>
                         <div class="pay-gcc-right-meta">
                           <div class="pay-gcc-type">现金卡</div>
@@ -266,7 +325,9 @@
                         </div>
                       </div>
                       <div class="pay-gcc-balance-row">
-                        <span class="pay-gcc-amt">¥{{ item.balance != null ? $filters.unitPrice(item.balance) : "0.00" }}</span>
+                        <span class="pay-gcc-amt">
+                          ¥{{ item.balance != null ? $filters.unitPrice(item.balance) : "0.00" }}
+                        </span>
                         <span class="pay-gcc-bal-label">余额</span>
                       </div>
                       <div class="pay-gcc-no">{{ item.cardNo }}</div>
@@ -284,39 +345,60 @@
       <!-- 订单价格 -->
       <div class="order-price">
         <div>
-          <span>{{ totalNum }}件商品，总商品金额：</span><span>{{ $filters.unitPrice(priceDetailDTO.goodsPrice, "￥") }}</span>
+          <span>{{ totalNum }}件商品，总商品金额：</span>
+          <span>{{ $filters.unitPrice(priceDetailDTO.goodsPrice, "￥") }}</span>
         </div>
         <div v-if="Number(priceDetailDTO.freightPrice) > 0">
-          <span>运费：</span><span>{{ $filters.unitPrice(priceDetailDTO.freightPrice, "￥") }}</span>
+          <span>运费：</span>
+          <span>{{ $filters.unitPrice(priceDetailDTO.freightPrice, "￥") }}</span>
         </div>
         <div v-if="Number(priceDetailDTO.discountPrice) > 0">
-          <span>优惠金额：</span><span>-{{ $filters.unitPrice(priceDetailDTO.discountPrice, "￥") }}</span>
+          <span>优惠金额：</span>
+          <span>-{{ $filters.unitPrice(priceDetailDTO.discountPrice, "￥") }}</span>
         </div>
         <div v-if="Number(priceDetailDTO.couponPrice) > 0">
-          <span>优惠券金额：</span><span>-{{ $filters.unitPrice(priceDetailDTO.couponPrice, "￥") }}</span>
+          <span>优惠券金额：</span>
+          <span>-{{ $filters.unitPrice(priceDetailDTO.couponPrice, "￥") }}</span>
         </div>
         <div v-if="giftCardDeductAmount > 0">
-          <span>礼品卡抵扣：</span><span>-{{ $filters.unitPrice(giftCardDeductAmount, "￥") }}</span>
+          <span>礼品卡抵扣：</span>
+          <span>-{{ $filters.unitPrice(giftCardDeductAmount, "￥") }}</span>
         </div>
 
         <div v-if="$route.query.way === 'POINTS'">
-          <span>应付积分：</span><span class="actrual-price">{{ priceDetailDTO.payPoint }}</span>
+          <span>应付积分：</span>
+          <span class="actrual-price">{{ priceDetailDTO.payPoint }}</span>
         </div>
         <div v-else>
-          <span>应付金额：</span><span class="actrual-price">{{ $filters.unitPrice(priceDetailDTO.flowPrice, "￥") }}</span>
+          <span>应付金额：</span>
+          <span class="actrual-price">
+            {{ $filters.unitPrice(priceDetailDTO.flowPrice, "￥") }}
+          </span>
         </div>
       </div>
       <!-- 底部支付栏 -->
       <div class="order-footer">
         <div class="pay ml_20" @click="pay">提交订单</div>
-        <div class="pay-address" v-if="!isVirtualLikeCheckout && addressList.length && selectedDeliverMethod === 'LOGISTICS'">
+        <div
+          class="pay-address"
+          v-if="
+            !isVirtualLikeCheckout && addressList.length && selectedDeliverMethod === 'LOGISTICS'
+          "
+        >
           配送至：{{ $filters.unitAddress(selectedAddress.consigneeAddressPath) }}
-          {{ selectedAddress.detail }}&nbsp;&nbsp;收货人：{{
-              selectedAddress.name
-          }}&nbsp;&nbsp;{{ selectedAddress.mobile }}
+          {{ selectedAddress.detail }}&nbsp;&nbsp;收货人：{{ selectedAddress.name }}&nbsp;&nbsp;{{
+            selectedAddress.mobile
+          }}
         </div>
-        <div class="pay-address" v-if="!isVirtualLikeCheckout && addressList.length && selectedDeliverMethod === 'SELF_PICK_UP'">
-          自提地点：{{selectedStoreAddress.address}} &nbsp;&nbsp;联系方式：{{ selectedStoreAddress.mobile }}
+        <div
+          class="pay-address"
+          v-if="
+            !isVirtualLikeCheckout && addressList.length && selectedDeliverMethod === 'SELF_PICK_UP'
+          "
+        >
+          自提地点：{{ selectedStoreAddress.address }} &nbsp;&nbsp;联系方式：{{
+            selectedStoreAddress.mobile
+          }}
         </div>
       </div>
     </div>
@@ -331,7 +413,8 @@
       </p>
       <div class="pay-gcc-notice-foot">
         <el-button type="primary" @click="giftCardNoticeModal = false">我知道了</el-button>
-      </div></el-dialog>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
@@ -339,12 +422,21 @@
 import { computed, getCurrentInstance, nextTick, onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { Message, Modal, Spin } from "@/utils/message";
-import { ArrowDown, ArrowUp, Check, Help } from '@element-plus/icons-vue';
+import { ArrowDown, ArrowUp, Check, Help } from "@element-plus/icons-vue";
 import invoiceModal from "@/components/invoice-modal/index.vue";
 import addressManage from "@/components/address-manage/index.vue";
 import { memberAddress, delMemberAddress } from "@/api/address";
-import { cartGoodsPay, createTrade, selectAddr, selectCoupon, selectGiftCard, setShipMethod, setStoreAddressId, shippingMethodList } from "@/api/cart";
-import { getStoreAddress } from "@/api/shopentry.js"
+import {
+  cartGoodsPay,
+  createTrade,
+  selectAddr,
+  selectCoupon,
+  selectGiftCard,
+  setShipMethod,
+  setStoreAddressId,
+  shippingMethodList,
+} from "@/api/cart";
+import { getStoreAddress } from "@/api/shopentry.js";
 
 import { isECoupon, shouldSkipPaymentPage } from "@/constants/goods-type";
 import type { TradeResultLike } from "@/constants/goods-type";
@@ -429,7 +521,7 @@ const invoiceData = ref<InvoiceRow>({
 
 const searchForm = reactive<Query>({
   pageNumber: 1,
-  pageSize: 100
+  pageSize: 100,
 });
 
 const shippingMethod = ref<Array<{ value: string; label: string }>>([]);
@@ -447,7 +539,7 @@ const shippingWay = [
   },
 ];
 
-const selectedDeliverMethod = ref('LOGISTICS');
+const selectedDeliverMethod = ref("LOGISTICS");
 
 const addressList = ref<AddressRow[]>([]); // 地址列表
 const selectedAddress = ref<AddressRow>({}); // 所选地址
@@ -460,7 +552,7 @@ const moreAddr = ref(false); // 更多地址
 const couponList = ref<CouponRow[]>([]); // 可用优惠券列表
 const usedCouponId = ref<IdList>([]); // 已使用优惠券id
 const selectedCoupon = ref<Record<string, CouponWrapper>>({}); // 已选优惠券对象（id → 券）
-const storeId = ref(''); //店铺Id
+const storeId = ref(""); //店铺Id
 const giftCardList = ref<GiftCardRow[]>([]); // TradeDTO.canUseGiftCards
 const giftCardNoticeModal = ref(false);
 
@@ -477,10 +569,7 @@ const hasInvoiceInfo = computed(() => {
     invoiceData.value.receiptTitle;
   const content = invoiceData.value.receiptContent;
   if (content && String(content).trim() === "不开发票") return false;
-  return Boolean(
-    (title && String(title).trim()) ||
-    (content && String(content).trim())
-  );
+  return Boolean((title && String(title).trim()) || (content && String(content).trim()));
 });
 
 const invoiceDisplayTitle = computed(() => {
@@ -512,7 +601,7 @@ const giftCardDeductAmount = computed(() => {
         ? p.giftCardDiscountPrice
         : p.memberCardPrice != null
           ? p.memberCardPrice
-          : 0
+          : 0,
   );
   return Number.isFinite(n) ? n : 0;
 });
@@ -542,24 +631,26 @@ function goAddressManage() {
 
 function getAddress() {
   // 获取收货地址列表
-  memberAddress(searchForm).then((res) => {
-    if (res.success) {
-      addressList.value = asPage<AddressRow>(res.result).records;
-      addressList.value.forEach((e, index) => {
-        if (e.id === selectedAddress.value.id && index > 2) {
-          moreAddr.value = true;
-        }
-      });
-    }
-  }).catch((err) => {
-    // 网络/登录异常已由 request 层统一提示，地址列表保持为空，可正常新增地址
-    console.warn("获取收货地址列表失败", err);
-  });
+  memberAddress(searchForm)
+    .then((res) => {
+      if (res.success) {
+        addressList.value = asPage<AddressRow>(res.result).records;
+        addressList.value.forEach((e, index) => {
+          if (e.id === selectedAddress.value.id && index > 2) {
+            moreAddr.value = true;
+          }
+        });
+      }
+    })
+    .catch((err) => {
+      // 网络/登录异常已由 request 层统一提示，地址列表保持为空，可正常新增地址
+      console.warn("获取收货地址列表失败", err);
+    });
 }
 // 获取配送方式列表
 async function getDistribution() {
   try {
-    let shopRes = await shippingMethodList({ way: String(route.query.way ?? '') });
+    let shopRes = await shippingMethodList({ way: String(route.query.way ?? "") });
     let shopList: string[] = [];
     if (shopRes.success) {
       shopList = asArray<string>(shopRes.result);
@@ -580,25 +671,27 @@ async function getDistribution() {
 }
 
 async function getStoreAddressList() {
-  getStoreAddress(storeId.value, searchForm).then(res => {
-    if (res.success) {
-      storeAddressList.value = asPage<StoreAddressRow>(res.result).records
-      storeAddressList.value.forEach((e, index) => {
-        if (e.id === selectedAddress.value.id && index > 2) {
-          storeMoreAddr.value = true;
-        }
-      });
-    }
-  }).catch((err) => {
-    // 网络/登录异常已由 request 层统一提示，自提点列表保持为空
-    console.warn("获取自提点列表失败", err);
-  })
+  getStoreAddress(storeId.value, searchForm)
+    .then((res) => {
+      if (res.success) {
+        storeAddressList.value = asPage<StoreAddressRow>(res.result).records;
+        storeAddressList.value.forEach((e, index) => {
+          if (e.id === selectedAddress.value.id && index > 2) {
+            storeMoreAddr.value = true;
+          }
+        });
+      }
+    })
+    .catch((err) => {
+      // 网络/登录异常已由 request 层统一提示，自提点列表保持为空
+      console.warn("获取自提点列表失败", err);
+    });
 }
 
 function getGoodsDetail() {
   // 订单商品详情
   Spin.show();
-  cartGoodsPay({ way: String(route.query.way ?? '') })
+  cartGoodsPay({ way: String(route.query.way ?? "") })
     .then((res) => {
       Spin.hide();
       if (res.success) {
@@ -610,10 +703,7 @@ function getGoodsDetail() {
             Modal.warning({
               title: "购物车存在无效商品！",
               content:
-                "[" +
-                (firstSku.goodsSku?.goodsName || "") +
-                "]" +
-                (firstSku.errorMessage || ""),
+                "[" + (firstSku.goodsSku?.goodsName || "") + "]" + (firstSku.errorMessage || ""),
             });
           }
           router.push({
@@ -628,7 +718,7 @@ function getGoodsDetail() {
         if (skuList.value[0]?.goodsSku) {
           goodsType.value = skuList.value[0].goodsSku.goodsType ?? "";
         }
-        storeId.value = String(goodsList.value[0]?.storeId ?? '')
+        storeId.value = String(goodsList.value[0]?.storeId ?? "");
         if (result.receiptVO) {
           invoiceData.value = asVo<InvoiceRow>(result.receiptVO);
         }
@@ -636,15 +726,13 @@ function getGoodsDetail() {
         selectedCoupon.value = {};
         const platformCoupon = asVo<CouponWrapper>(result.platformCoupon);
         const platformCouponId = platformCoupon.memberCoupon?.id;
-        if (platformCouponId)
-          selectedCoupon.value[platformCouponId] = platformCoupon;
+        if (platformCouponId) selectedCoupon.value[platformCouponId] = platformCoupon;
         const storeCoupons = asObject(result.storeCoupons);
         const storeMemberCouponsId = Object.keys(storeCoupons)[0];
         if (storeMemberCouponsId) {
           const storeCoupon = asVo<CouponWrapper>(storeCoupons[storeMemberCouponsId]);
           const storeCouponId = storeCoupon.memberCoupon?.id;
-          if (storeCouponId)
-            selectedCoupon.value[storeCouponId] = storeCoupon;
+          if (storeCouponId) selectedCoupon.value[storeCouponId] = storeCoupon;
         }
         if (notSupArea.length) {
           const content: string[] = [];
@@ -721,7 +809,9 @@ function syncGiftCardSelectionFromCart(result: Record<string, unknown>) {
   const items = asArray<Record<string, unknown>>(result.giftCardDeductItems);
   if (items.length) {
     selectedGiftCardCredentialIds.value = items
-      .map((it) => (it.credentialId != null && it.credentialId !== "" ? String(it.credentialId) : ""))
+      .map((it) =>
+        it.credentialId != null && it.credentialId !== "" ? String(it.credentialId) : "",
+      )
       .filter(Boolean);
     return;
   }
@@ -737,8 +827,7 @@ function syncGiftCardSelectionFromCart(result: Record<string, unknown>) {
     selectedGiftCard.credentialId ||
     giftCardCashSelected.id ||
     null;
-  selectedGiftCardCredentialIds.value =
-    id != null && id !== "" ? [String(id)] : [];
+  selectedGiftCardCredentialIds.value = id != null && id !== "" ? [String(id)] : [];
 }
 
 function formatGiftFaceValue(val: string | number | null | undefined) {
@@ -794,20 +883,22 @@ function isGiftCardSelected(item: GiftCardRow) {
 
 function useGiftCard(credentialId: Id | undefined, used: boolean) {
   const params: Query = {
-    way: String(route.query.way ?? ''),
+    way: String(route.query.way ?? ""),
     used,
   };
   if (credentialId != null && credentialId !== "") {
     params.credentialId = String(credentialId);
   }
-  selectGiftCard(params).then((res) => {
-    if (res.success) {
-      init();
-    }
-  }).catch((err) => {
-    // 网络/登录异常已由 request 层统一提示
-    console.warn("选择礼品卡失败", err);
-  });
+  selectGiftCard(params)
+    .then((res) => {
+      if (res.success) {
+        init();
+      }
+    })
+    .catch((err) => {
+      // 网络/登录异常已由 request 层统一提示
+      console.warn("选择礼品卡失败", err);
+    });
 }
 
 function remarkKey(shop: PayCartShop): string {
@@ -830,7 +921,12 @@ function openRemark(shop: PayCartShop) {
   nextTick(() => {
     const input = remarkInputRefs[remarkKey(shop)];
     const target: unknown = Array.isArray(input) ? input[0] : input;
-    if (target && typeof target === "object" && "focus" in target && typeof target.focus === "function") {
+    if (
+      target &&
+      typeof target === "object" &&
+      "focus" in target &&
+      typeof target.focus === "function"
+    ) {
       target.focus();
     }
   });
@@ -847,19 +943,21 @@ function closeRemark(shop: PayCartShop) {
 function selectAddress(item: AddressRow) {
   // 选择地址
   let params = {
-    way: String(route.query.way ?? ''),
+    way: String(route.query.way ?? ""),
     shippingAddressId: item.id,
   };
-  selectAddr(params).then((res) => {
-    if (res.success) {
-      Message.success("选择收货地址成功");
-      selectMethod.value = item;
-      getGoodsDetail();
-    }
-  }).catch((err) => {
-    // 网络/登录异常已由 request 层统一提示
-    console.warn("选择收货地址失败", err);
-  });
+  selectAddr(params)
+    .then((res) => {
+      if (res.success) {
+        Message.success("选择收货地址成功");
+        selectMethod.value = item;
+        getGoodsDetail();
+      }
+    })
+    .catch((err) => {
+      // 网络/登录异常已由 request 层统一提示
+      console.warn("选择收货地址失败", err);
+    });
 }
 
 function selectStoreAddress(item: StoreAddressRow) {
@@ -867,32 +965,36 @@ function selectStoreAddress(item: StoreAddressRow) {
   if (item.id == null) return;
   // 接口签名把 way 声明为 Query，但实现是拼进 URL 的字符串（见 api/cart.ts），
   // 在 API 边界用 unknown 断言桥接签名与实际类型，不改请求行为
-  setStoreAddressId(item.id, String(route.query.way ?? "")).then((res) => {
-    if (res.success) {
-      Message.success("选择自提地址成功");
-      selectedStoreAddress.value = item;
-      getGoodsDetail();
-    }
-  }).catch((err) => {
-    // 网络/登录异常已由 request 层统一提示
-    console.warn("选择自提地址失败", err);
-  });
+  setStoreAddressId(item.id, String(route.query.way ?? ""))
+    .then((res) => {
+      if (res.success) {
+        Message.success("选择自提地址成功");
+        selectedStoreAddress.value = item;
+        getGoodsDetail();
+      }
+    })
+    .catch((err) => {
+      // 网络/登录异常已由 request 层统一提示
+      console.warn("选择自提地址失败", err);
+    });
 }
 
 function selectDeliverMethod(item: { value: string; label: string }) {
   let params = {
-    way: String(route.query.way ?? ''),
+    way: String(route.query.way ?? ""),
     shippingMethod: item.value,
   };
-  setShipMethod(params).then((res) => {
-    if (res.success) {
-      selectedDeliverMethod.value = item.value;
-      getGoodsDetail();
-    }
-  }).catch((err) => {
-    // 网络/登录异常已由 request 层统一提示
-    console.warn("切换配送方式失败", err);
-  });
+  setShipMethod(params)
+    .then((res) => {
+      if (res.success) {
+        selectedDeliverMethod.value = item.value;
+        getGoodsDetail();
+      }
+    })
+    .catch((err) => {
+      // 网络/登录异常已由 request 层统一提示
+      console.warn("切换配送方式失败", err);
+    });
 }
 // 优惠券是否已选用（id 可能缺失，缺省视为未选用）
 function isCouponUsed(id: Id | undefined): boolean {
@@ -918,17 +1020,19 @@ function delAddress(item: AddressRow) {
     title: "提示",
     content: "你确定删除这个收货地址",
     onOk: () => {
-      delMemberAddress(addressId).then((res) => {
-        if (res.success) {
-          Message.success("删除成功");
-          getAddress();
-        }
-      }).catch((err) => {
-        // 网络/登录异常已由 request 层统一提示
-        console.warn("删除收货地址失败", err);
-      });
+      delMemberAddress(addressId)
+        .then((res) => {
+          if (res.success) {
+            Message.success("删除成功");
+            getAddress();
+          }
+        })
+        .catch((err) => {
+          // 网络/登录异常已由 request 层统一提示
+          console.warn("删除收货地址失败", err);
+        });
     },
-    onCancel: () => { },
+    onCancel: () => {},
   });
 }
 
@@ -960,16 +1064,18 @@ function useCoupon(id: Id | undefined, used: boolean) {
   // 使用优惠券
   if (id == null) return;
   let params = {
-    way: String(route.query.way ?? ''),
+    way: String(route.query.way ?? ""),
     memberCouponId: id,
     used: used, // true 为使用， false为弃用
   };
-  selectCoupon(params).then((res) => {
-    if (res.success) init();
-  }).catch((err) => {
-    // 网络/登录异常已由 request 层统一提示
-    console.warn("使用优惠券失败", err);
-  });
+  selectCoupon(params)
+    .then((res) => {
+      if (res.success) init();
+    })
+    .catch((err) => {
+      // 网络/登录异常已由 request 层统一提示
+      console.warn("使用优惠券失败", err);
+    });
 }
 
 function editInvoice() {
@@ -1000,7 +1106,7 @@ function pay() {
 
   const params: Query = {
     client: "PC",
-    way: String(route.query.way ?? ''),
+    way: String(route.query.way ?? ""),
   };
   if (remarks.length) params.remark = remarks;
 
@@ -1052,7 +1158,6 @@ function useScope(type?: string, storeName?: string) {
 </script>
 
 <style scoped lang="scss">
-
 .goods-msg {
   overflow: hidden;
 }
@@ -1155,7 +1260,7 @@ function useScope(type?: string, storeName?: string) {
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    color: #171A26;
+    color: #171a26;
     font-size: 15px;
     box-sizing: border-box;
   }
@@ -1208,7 +1313,7 @@ function useScope(type?: string, storeName?: string) {
     color: #fff;
   }
 
-  >div {
+  > div {
     border: 1px solid #e5e5e5;
     border-radius: 4px;
     width: auto;
@@ -1226,7 +1331,7 @@ function useScope(type?: string, storeName?: string) {
     font-size: 14px;
     line-height: 22px;
 
-    >div:nth-child(1) {
+    > div:nth-child(1) {
       margin-bottom: 8px;
       display: flex;
       align-items: center;
@@ -1237,15 +1342,15 @@ function useScope(type?: string, storeName?: string) {
         margin-right: 0;
       }
 
-      >span:nth-child(1) {
-        color: #171A26;
+      > span:nth-child(1) {
+        color: #171a26;
         font-size: 16px;
         font-weight: 600;
       }
     }
 
-    >div:nth-child(2),
-    >div:nth-child(3) {
+    > div:nth-child(2),
+    > div:nth-child(3) {
       color: #666;
     }
 
@@ -1294,10 +1399,10 @@ function useScope(type?: string, storeName?: string) {
   display: flex;
   justify-content: space-between;
   margin-top: 16px;
-  color: #171A26;
+  color: #171a26;
   font-size: 15px;
 
-  >span:nth-child(1) {
+  > span:nth-child(1) {
     font-weight: 600;
 
     .el-icon {
@@ -1309,7 +1414,7 @@ function useScope(type?: string, storeName?: string) {
     }
   }
 
-  >span:nth-child(2) {
+  > span:nth-child(2) {
     color: #999;
     position: relative;
     display: flex;
@@ -1376,14 +1481,14 @@ function useScope(type?: string, storeName?: string) {
     border-top: 1px solid #f0f0f0;
     justify-content: initial;
 
-    >span {
+    > span {
       width: auto;
       text-align: center;
-      color: #171A26;
+      color: #171a26;
       font-size: 14px;
     }
 
-    >span:last-child {
+    > span:last-child {
       text-align: right;
       color: $theme_color;
       font-weight: 600;
@@ -1408,7 +1513,7 @@ function useScope(type?: string, storeName?: string) {
   }
 
   .goods-name {
-    color: #171A26;
+    color: #171a26;
     font-size: 15px;
     line-height: 22px;
     display: -webkit-box;
@@ -1452,7 +1557,7 @@ function useScope(type?: string, storeName?: string) {
 }
 
 .mark-text {
-  color: #171A26;
+  color: #171a26;
   word-break: break-all;
 }
 
@@ -1464,7 +1569,7 @@ function useScope(type?: string, storeName?: string) {
   }
 
   :deep(.el-input__inner) {
-    color: #171A26;
+    color: #171a26;
     font-size: 14px;
   }
 }
@@ -1482,15 +1587,15 @@ function useScope(type?: string, storeName?: string) {
 .invoice {
   .inovice-content {
     margin-top: 12px;
-    color: #171A26;
+    color: #171a26;
     font-size: 14px;
     line-height: 22px;
 
-    >span {
+    > span {
       margin-right: 16px;
     }
 
-    >span:last-child {
+    > span:last-child {
       color: $theme_color;
       cursor: pointer;
 
@@ -1511,12 +1616,12 @@ function useScope(type?: string, storeName?: string) {
   color: #666;
   line-height: 22px;
 
-  >div>span:nth-child(2) {
+  > div > span:nth-child(2) {
     width: 140px;
     text-align: right;
     display: inline-block;
     margin-top: 8px;
-    color: #171A26;
+    color: #171a26;
   }
 
   .actrual-price {
@@ -1573,7 +1678,7 @@ function useScope(type?: string, storeName?: string) {
   > span:first-child {
     font-size: 16px;
     font-weight: 600;
-    color: #171A26;
+    color: #171a26;
   }
 
   > span:nth-child(2) {
@@ -1686,7 +1791,7 @@ function useScope(type?: string, storeName?: string) {
   }
 
   p:first-child {
-    color: #171A26;
+    color: #171a26;
     font-size: 14px;
     font-weight: 600;
   }
@@ -1745,7 +1850,9 @@ function useScope(type?: string, storeName?: string) {
   overflow: hidden;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
   cursor: pointer;
-  transition: transform 0.15s, box-shadow 0.15s;
+  transition:
+    transform 0.15s,
+    box-shadow 0.15s;
   outline: 2px solid transparent;
   outline-offset: 0;
 

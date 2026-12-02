@@ -21,7 +21,12 @@
           :class="{ active: selectedIndex == linkList.length }"
           @click="handleLink(linkItem, linkList.length)"
         >
-          <el-popover v-model:visible="linkPopoverVisible" trigger="click" placement="top" :width="280">
+          <el-popover
+            v-model:visible="linkPopoverVisible"
+            trigger="click"
+            placement="top"
+            :width="280"
+          >
             <template #reference>
               <div class="link-card-inner">
                 <el-icon :size="24">
@@ -101,10 +106,7 @@ interface OtherLinkItem {
 }
 
 function showLinkItem(item: OtherLinkItem): boolean {
-  return (
-    (item.title !== "拼团频道" && item.title !== "签到") ||
-    route.name !== "renovation"
-  );
+  return (item.title !== "拼团频道" && item.title !== "签到") || route.name !== "renovation";
 }
 
 function handleLink(val: OtherLinkItem, index: number): void {

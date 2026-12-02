@@ -7,89 +7,102 @@
     <div>
       <div v-if="mapDefault === 'select'">
         <div class="selector">
-          <div class="selector-item" v-for="(plant, plantIndex) in Object.keys(data)" :key="plantIndex">
-            <div :class="{ 'active': chiosend[plantIndex].id == item.id }" v-for="(item, index) in data[plant]"
-              :key="index" :title="item.name"
-              @click="init(item, plantIndex != Object.keys(data).length - 1 ? Object.keys(data)[plantIndex + 1] : 0, plantIndex)"
-              class="map-item">
+          <div
+            class="selector-item"
+            v-for="(plant, plantIndex) in Object.keys(data)"
+            :key="plantIndex"
+          >
+            <div
+              :class="{ active: chiosend[plantIndex].id == item.id }"
+              v-for="(item, index) in data[plant]"
+              :key="index"
+              :title="item.name"
+              @click="
+                init(
+                  item,
+                  plantIndex != Object.keys(data).length - 1
+                    ? Object.keys(data)[plantIndex + 1]
+                    : 0,
+                  plantIndex,
+                )
+              "
+              class="map-item"
+            >
               {{ item.name }}
             </div>
           </div>
-
         </div>
         <div class="footer">
           <el-button type="primary" @click="finished">确定</el-button>
         </div>
       </div>
       <mapping v-if="mapDefault === 'map'" ref="map" @getAddress="getAddress" />
-
-    </div></el-dialog>
+    </div>
+  </el-dialog>
 </template>
 
 <script setup lang="ts">
 import { onMounted, reactive, ref } from "vue";
 import { Message } from "@/utils/message";
-import config from '@/config/index'
-const aMapSwitch = config.aMapSwitch
+import config from "@/config/index";
+const aMapSwitch = config.aMapSwitch;
 import mapping from "@/components/map/index.vue";
 import * as API_Setup from "@/api/common.js";
 import { asArray } from "@/types/vo/common";
 import type { RegionNode, VoRow } from "@/types/vo/common";
 
-const emit = defineEmits(['callback'])
+const emit = defineEmits(["callback"]);
 
-const enableMap = ref(false)
+const enableMap = ref(false);
 
-const mapDefault = ref<string | number | boolean | undefined>("select")
+const mapDefault = ref<string | number | boolean | undefined>("select");
 
 const data = reactive<Record<string, RegionNode[]>>({
   province: [], //省
   city: [], //市
   area: [], //区
   street: [], //街道
-})
+});
 
-const chiosend = ref<VoRow[]>([])
+const chiosend = ref<VoRow[]>([]);
 
 onMounted(() => {
   chiosend.value = [{}, {}, {}, {}];
-})
+});
 
 function open() {
-  enableMap.value = true
-  init({ id: 0 }, 'province', 0);
+  enableMap.value = true;
+  init({ id: 0 }, "province", 0);
 }
 
-defineExpose({ open })
+defineExpose({ open });
 
 function changeMap(val: unknown) {
-  mapDefault.value = val == null ? '' : String(val)
+  mapDefault.value = val == null ? "" : String(val);
 }
 
-function init(val: RegionNode | VoRow, level: string | number = 'province', index = 0) {
+function init(val: RegionNode | VoRow, level: string | number = "province", index = 0) {
   if (level === 0) {
     // 说明选择到了街道，将街道id存入数组
     chiosend.value.splice(3, 1, val);
-  }
-  else {
+  } else {
     API_Setup.getRegion(val.id ?? 0).then((res) => {
       if (asArray(res.result).length && val.id !== 0) {
-        chiosend.value[index] = val
-      }
-      else if (!asArray(res.result).length) {
-        chiosend.value[index] = val
+        chiosend.value[index] = val;
+      } else if (!asArray(res.result).length) {
+        chiosend.value[index] = val;
       }
       data[level as string] = asArray(res.result);
-      if (level == 'city') {
-        data.area = []
-        data.street = []
+      if (level == "city") {
+        data.area = [];
+        data.street = [];
         chiosend.value.splice(1, 3, {}, {}, {});
       }
-      if (level == 'area') {
-        data.street = []
+      if (level == "area") {
+        data.street = [];
         chiosend.value.splice(2, 2, {}, {});
       }
-      if (level == 'street') {
+      if (level == "street") {
         chiosend.value.splice(3, 1, {});
       }
     });
@@ -97,32 +110,30 @@ function init(val: RegionNode | VoRow, level: string | number = 'province', inde
 }
 
 function getAddress(center: VoRow | string) {
-  emit('callback', {
+  emit("callback", {
     type: mapDefault.value,
-    data: center
-  })
+    data: center,
+  });
   enableMap.value = false;
 }
 
 // 选择完成
 function finished() {
   if (!chiosend.value[0]) {
-    Message.error("请选择地址")
-    return
+    Message.error("请选择地址");
+    return;
   }
   const params = chiosend.value.filter((item) => item && item.id != null && item.id !== "");
   enableMap.value = false;
-  emit('callback', {
+  emit("callback", {
     type: mapDefault.value,
-    data: params
-  })
+    data: params,
+  });
 }
 </script>
 
 <style lang="scss" scoped>
 .selector {
-
-
   height: 400px;
   padding: 10px 0;
   display: flex;

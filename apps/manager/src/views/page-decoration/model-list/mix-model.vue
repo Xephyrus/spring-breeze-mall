@@ -5,9 +5,7 @@
       <left :data="data" />
       <div class="setup-box">
         <div>
-          <el-button size="small" @click.stop="handleSelectModel('left')"
-            >编辑
-          </el-button>
+          <el-button size="small" @click.stop="handleSelectModel('left')">编辑</el-button>
         </div>
       </div>
     </div>
@@ -16,20 +14,18 @@
       <right :data="data" />
       <div class="setup-box">
         <div>
-          <el-button size="small" @click.stop="handleSelectModel('right')"
-            >编辑
-          </el-button>
+          <el-button size="small" @click.stop="handleSelectModel('right')">编辑</el-button>
         </div>
       </div>
     </div>
     <el-dialog
       v-model="showModal"
       title="装修"
-      
       width="800"
-      
       :close-on-click-modal="false"
-     append-to-body destroy-on-close>
+      append-to-body
+      destroy-on-close
+    >
       <div v-if="current">
         <div class="modal-tab-bar">
           <div class="current-module-row">
@@ -45,54 +41,32 @@
                 <div>推荐尺寸：{{ current.data.image.size }}</div>
                 <div class="link-src">
                   链接地址：
-                  <el-input
-                    style="width: 200px"
-                    v-model="current.data.image.url"
-                    disabled
-                  />
+                  <el-input style="width: 200px" v-model="current.data.image.url" disabled />
                 </div>
-                <el-button
-                  size="small"
-                  type="primary"
-                  @click="handleSelectImg('default')"
-                  >选择图片
+                <el-button size="small" type="primary" @click="handleSelectImg('default')">
+                  选择图片
                 </el-button>
                 <el-button
                   size="small"
                   class="ml_10"
                   type="primary"
                   @click="handleSelectLink('image')"
-                  >选择链接
+                >
+                  选择链接
                 </el-button>
               </div>
             </div>
           </div>
           <div class="flex badge-row" v-if="current.model == 'goods'">
             <div>标签 :</div>
-            <el-input
-              style="width: 200px"
-              type="text"
-              v-model="current.data.badge.label"
-            />
-            <el-input
-              style="width: 100px"
-              disabled
-              type="text"
-              v-model="current.data.badge.url"
-            />
-            <el-button
-              size="small"
-              type="primary"
-              @click="handleSelectLink('badge')"
-              >选择链接
+            <el-input style="width: 200px" type="text" v-model="current.data.badge.label" />
+            <el-input style="width: 100px" disabled type="text" v-model="current.data.badge.url" />
+            <el-button size="small" type="primary" @click="handleSelectLink('badge')">
+              选择链接
             </el-button>
           </div>
           <div class="flex column-list">
-            <div
-              v-for="(item, index) in current.data.list"
-              :key="index"
-              class="draggable"
-            >
+            <div v-for="(item, index) in current.data.list" :key="index" class="draggable">
               <div class="flex column-item">
                 <img alt="楼层图片" :src="item.img" class="column-img" />
                 <el-button
@@ -101,10 +75,11 @@
                   type="primary"
                   v-if="current.model == 'goods'"
                   @click="handleSelectGoods('list', index)"
-                  >选择商品
+                >
+                  选择商品
                 </el-button>
                 <div class="column-item-config">
-                  <div  v-if="current.model == 'brand'" style="margin-bottom: 10px">
+                  <div v-if="current.model == 'brand'" style="margin-bottom: 10px">
                     <el-input disabled v-model="item.url" />
                   </div>
                   <el-button
@@ -122,7 +97,8 @@
                     type="primary"
                     v-if="current.model == 'brand'"
                     @click="handleSelectImg('list', index)"
-                    >选择图片
+                  >
+                    选择图片
                   </el-button>
                 </div>
               </div>
@@ -285,7 +261,14 @@ function selectedGoodsData(val: Array<Record<string, unknown>>) {
 }
 
 // 选择链接回调
-function selectedLink(val: { ___type?: string; url?: string; title?: string; name?: string; goodsName?: string; [key: string]: unknown }) {
+function selectedLink(val: {
+  ___type?: string;
+  url?: string;
+  title?: string;
+  name?: string;
+  goodsName?: string;
+  [key: string]: unknown;
+}) {
   if (!current.value) return;
   const formattedUrl = formatLinkType(val);
   if (selectedData.value === "image" || selectedData.value === "badge") {

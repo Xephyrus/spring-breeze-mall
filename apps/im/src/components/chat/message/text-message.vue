@@ -1,9 +1,12 @@
 <template>
-  <div class="text-message" :class="{
-    left: float == 'left',
-    right: float == 'right',
-    'max-width': !fullWidth,
-  }">
+  <div
+    class="text-message"
+    :class="{
+      left: float == 'left',
+      right: float == 'right',
+      'max-width': !fullWidth,
+    }"
+  >
     <div v-if="arrow" class="arrow"></div>
     <pre v-html="$sanitizeHtml(html)" />
   </div>
@@ -40,7 +43,7 @@ const html = ref("");
 
 const text = textReplaceLink(
   String(props.content),
-  props.float == "right" ? "#ffffff" : "rgb(9 149 208)"
+  props.float == "right" ? "#ffffff" : "rgb(9 149 208)",
 );
 
 html.value = textReplaceEmoji(text);

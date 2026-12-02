@@ -1,61 +1,72 @@
 <template>
   <div class="verify-content" v-if="show" @mousemove="mouseMove" @mouseup="mouseUp" @click.stop>
-    <div class="imgBox" :style="{width:data.originalWidth+'px',height:data.originalHeight + 'px'}">
-      <img :src="data.backImage" style="width:100%;height:100%" alt="">
-      <img class="slider" :src="data.slidingImage" :style="{left:distance+'px',top:data.randomY+'px'}" :width="data.sliderWidth" :height="data.sliderHeight" alt="">
+    <div
+      class="imgBox"
+      :style="{ width: data.originalWidth + 'px', height: data.originalHeight + 'px' }"
+    >
+      <img :src="data.backImage" style="width: 100%; height: 100%" alt="" />
+      <img
+        class="slider"
+        :src="data.slidingImage"
+        :style="{ left: distance + 'px', top: data.randomY + 'px' }"
+        :width="data.sliderWidth"
+        :height="data.sliderHeight"
+        alt=""
+      />
       <el-icon class="refresh" @click="init"><Refresh /></el-icon>
     </div>
-    <div class="handle" :style="{width:data.originalWidth+'px'}">
-      <span class="bgcolor" :style="{width:distance + 'px',background:bgColor}"></span>
-      <span class="swiper" :style="{left:distance + 'px'}" @mousedown="mouseDown">
+    <div class="handle" :style="{ width: data.originalWidth + 'px' }">
+      <span class="bgcolor" :style="{ width: distance + 'px', background: bgColor }"></span>
+      <span class="swiper" :style="{ left: distance + 'px' }" @mousedown="mouseDown">
         <el-icon><ArrowRight /></el-icon>
       </span>
-      <span class="text">{{verifyText}}</span>
+      <span class="text">{{ verifyText }}</span>
     </div>
   </div>
 </template>
 <script setup lang="ts">
-import { ref, watch } from 'vue';
+import { ref, watch } from "vue";
 import { Message } from "@/utils/message";
-import { Refresh, ArrowRight } from '@element-plus/icons-vue';
-import { getVerifyImg, postVerifyImg } from './verify.js';
-import { asVo } from '@/types/vo/common';
-import type { VerifyPuzzle } from '@/types/vo/common';
+import { Refresh, ArrowRight } from "@element-plus/icons-vue";
+import { getVerifyImg, postVerifyImg } from "./verify.js";
+import { asVo } from "@/types/vo/common";
+import type { VerifyPuzzle } from "@/types/vo/common";
 
 const props = defineProps({
   // 传入数据，判断是登录、注册、修改密码
   verifyType: {
-    defalut: 'LOGIN',
-    type: String
-  }
+    defalut: "LOGIN",
+    type: String,
+  },
 });
 
-const emit = defineEmits(['change']);
+const emit = defineEmits(["change"]);
 
 const show = ref(false); // 验证码显隐
-const type = ref('LOGIN'); // 请求类型
-const data = ref<VerifyPuzzle>({ // 验证码数据
-  backImage: '',
-  slidingImage: '',
+const type = ref("LOGIN"); // 请求类型
+const data = ref<VerifyPuzzle>({
+  // 验证码数据
+  backImage: "",
+  slidingImage: "",
   originalHeight: 150,
   originalWidth: 300,
   sliderWidth: 60,
-  sliderHeight: 60
+  sliderHeight: 60,
 });
 
 const distance = ref(0); // 拼图移动距离
 const flag = ref(false); // 判断滑块是否按下
 const downX = ref(0); // 鼠标按下位置
-const bgColor = ref('#04ad11'); // 滑动背景颜色
-const verifyText = ref('拖动滑块解锁'); // 文字提示
+const bgColor = ref("#04ad11"); // 滑动背景颜色
+const verifyText = ref("拖动滑块解锁"); // 文字提示
 
 // 鼠标按下事件，开始拖动滑块
-function mouseDown (e: MouseEvent) {
+function mouseDown(e: MouseEvent) {
   downX.value = e.clientX;
   flag.value = true;
 }
 // 鼠标移动事件，计算距离
-function mouseMove (e: MouseEvent) {
+function mouseMove(e: MouseEvent) {
   if (flag.value) {
     let offset = e.clientX - downX.value;
     const max = (data.value.originalWidth ?? 300) - 43;
@@ -70,53 +81,55 @@ function mouseMove (e: MouseEvent) {
   }
 }
 // 鼠标抬起事件，验证是否正确
-function mouseUp () {
+function mouseUp() {
   if (!flag.value) return false;
   flag.value = false;
   let params = {
     verificationEnums: type.value,
-    xPos: distance.value
+    xPos: distance.value,
   };
-  postVerifyImg(params).then(res => {
-    if (res.success) {
-      if (res.result) {
-        bgColor.value = 'green';
-        verifyText.value = '解锁成功';
-        emit('change', { status: true, distance: distance.value });
+  postVerifyImg(params)
+    .then((res) => {
+      if (res.success) {
+        if (res.result) {
+          bgColor.value = "green";
+          verifyText.value = "解锁成功";
+          emit("change", { status: true, distance: distance.value });
+        } else {
+          bgColor.value = "red";
+          verifyText.value = "解锁失败";
+          setTimeout(() => {
+            init();
+          }, 1000);
+          emit("change", { status: false, distance: distance.value });
+        }
       } else {
-        bgColor.value = 'red';
-        verifyText.value = '解锁失败';
-        setTimeout(() => {
-          init();
-        }, 1000);
-        emit('change', { status: false, distance: distance.value });
+        init();
       }
-    } else {
-      init()
-    }
-
-  }).catch(()=>{
-    init()
-  });
+    })
+    .catch(() => {
+      init();
+    });
 }
 
-function close () {
+function close() {
   show.value = false;
 }
 
-function init () { // 初始化数据
+function init() {
+  // 初始化数据
   flag.value = false;
   downX.value = 0;
   distance.value = 0;
-  bgColor.value = '#04ad11';
-  verifyText.value = '拖动滑块解锁';
-  getVerifyImg(type.value).then(res => {
+  bgColor.value = "#04ad11";
+  verifyText.value = "拖动滑块解锁";
+  getVerifyImg(type.value).then((res) => {
     if (res.result) {
       // 接口边界：拼图数据为后端统一下发结构，按 VerifyPuzzle 收窄
       data.value = asVo<VerifyPuzzle>(res.result);
       show.value = true;
     } else {
-      Message.warning('请求失败请重试！')
+      Message.warning("请求失败请重试！");
     }
   });
 }
@@ -124,12 +137,16 @@ function init () { // 初始化数据
 // 父组件通过 ref 调用 init/close
 defineExpose({ init, close });
 
-watch(() => props.verifyType, (v) => {
-  type.value = v || 'LOGIN';
-}, { immediate: true });
+watch(
+  () => props.verifyType,
+  (v) => {
+    type.value = v || "LOGIN";
+  },
+  { immediate: true },
+);
 </script>
 <style lang="scss" scoped>
-.verify-content{
+.verify-content {
   padding: 10px;
   background: #fff;
   border: 1px solid #eee;

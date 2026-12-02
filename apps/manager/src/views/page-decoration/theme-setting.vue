@@ -66,7 +66,11 @@
       <div class="phone">
         <div class="p-status">
           <span class="p-time">9:41 AM</span>
-          <span class="p-icons"><i class="signal"></i><i class="wifi"></i><i class="battery"></i></span>
+          <span class="p-icons">
+            <i class="signal"></i>
+            <i class="wifi"></i>
+            <i class="battery"></i>
+          </span>
         </div>
         <div class="p-nav">
           <span class="p-back">‹</span>
@@ -77,7 +81,14 @@
           <div class="g-img"><span class="g-img-emoji">👜</span></div>
           <div class="g-seckill" :style="{ background: gradient }">
             <span class="g-seckill-name">秒杀</span>
-            <span class="g-seckill-count">距离结束还剩 <i>02</i>:<i>24</i>:<i>59</i></span>
+            <span class="g-seckill-count">
+              距离结束还剩
+              <i>02</i>
+              :
+              <i>24</i>
+              :
+              <i>59</i>
+            </span>
           </div>
           <div class="g-main">
             <div class="g-price-row">
@@ -98,19 +109,57 @@
         <div class="p-tabbar goods-bar">
           <div class="bar-icons">
             <div class="bar-icon">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#666" stroke-width="1.6"><path d="M4 12a8 8 0 0 1 16 0"/><rect x="2" y="12" width="4" height="6" rx="2"/><rect x="18" y="12" width="4" height="6" rx="2"/></svg>
+              <svg
+                viewBox="0 0 24 24"
+                width="18"
+                height="18"
+                fill="none"
+                stroke="#666"
+                stroke-width="1.6"
+              >
+                <path d="M4 12a8 8 0 0 1 16 0" />
+                <rect x="2" y="12" width="4" height="6" rx="2" />
+                <rect x="18" y="12" width="4" height="6" rx="2" />
+              </svg>
               <span>客服</span>
             </div>
             <div class="bar-icon">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#666" stroke-width="1.6"><path d="M4 9l1-4h14l1 4"/><path d="M4 9h16v11H4z"/><path d="M9 20v-6h6v6"/></svg>
+              <svg
+                viewBox="0 0 24 24"
+                width="18"
+                height="18"
+                fill="none"
+                stroke="#666"
+                stroke-width="1.6"
+              >
+                <path d="M4 9l1-4h14l1 4" />
+                <path d="M4 9h16v11H4z" />
+                <path d="M9 20v-6h6v6" />
+              </svg>
               <span>店铺</span>
             </div>
             <div class="bar-icon">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#666" stroke-width="1.6"><circle cx="9" cy="20" r="1.6"/><circle cx="18" cy="20" r="1.6"/><path d="M2 3h3l2.5 12h11l2-8H6"/></svg>
+              <svg
+                viewBox="0 0 24 24"
+                width="18"
+                height="18"
+                fill="none"
+                stroke="#666"
+                stroke-width="1.6"
+              >
+                <circle cx="9" cy="20" r="1.6" />
+                <circle cx="18" cy="20" r="1.6" />
+                <path d="M2 3h3l2.5 12h11l2-8H6" />
+              </svg>
               <span>购物车</span>
             </div>
           </div>
-          <span class="bar-btn outline" :style="{ color: form.themeColor, borderColor: form.themeColor }">加入购物车</span>
+          <span
+            class="bar-btn outline"
+            :style="{ color: form.themeColor, borderColor: form.themeColor }"
+          >
+            加入购物车
+          </span>
           <span class="bar-btn solid" :style="{ background: gradient }">立即购买</span>
         </div>
       </div>
@@ -119,7 +168,11 @@
       <div class="phone">
         <div class="p-status">
           <span class="p-time">9:41 AM</span>
-          <span class="p-icons"><i class="signal"></i><i class="wifi"></i><i class="battery"></i></span>
+          <span class="p-icons">
+            <i class="signal"></i>
+            <i class="wifi"></i>
+            <i class="battery"></i>
+          </span>
         </div>
         <div class="p-nav">
           <span class="p-back">‹</span>
@@ -162,8 +215,15 @@
               <span class="sku-item">80*120</span>
             </div>
             <div class="sku-count">
-              <span>数量 <i class="sku-stock">库存999个</i></span>
-              <span class="stepper"><i>−</i> 1 <i>＋</i></span>
+              <span>
+                数量
+                <i class="sku-stock">库存999个</i>
+              </span>
+              <span class="stepper">
+                <i>−</i>
+                1
+                <i>＋</i>
+              </span>
             </div>
             <div class="sku-confirm" :style="{ background: gradient }">加入购物车</div>
           </div>
@@ -174,7 +234,11 @@
       <div class="phone">
         <div class="p-status">
           <span class="p-time">9:41 AM</span>
-          <span class="p-icons"><i class="signal"></i><i class="wifi"></i><i class="battery"></i></span>
+          <span class="p-icons">
+            <i class="signal"></i>
+            <i class="wifi"></i>
+            <i class="battery"></i>
+          </span>
         </div>
         <div class="p-nav">
           <span class="p-back">‹</span>
@@ -188,33 +252,62 @@
           </div>
           <div class="o-card">
             <div class="o-store">
-              <span class="mini-tag" :style="outlineTagStyle">自营</span>小清新自营旗舰店
+              <span class="mini-tag" :style="outlineTagStyle">自营</span>
+              小清新自营旗舰店
             </div>
             <div class="o-reduce">
-              <span class="mini-tag" :style="outlineTagStyle">满减</span>您已满足满2000减168
+              <span class="mini-tag" :style="outlineTagStyle">满减</span>
+              您已满足满2000减168
             </div>
             <div class="o-goods">
               <div class="sku-thumb">👜</div>
               <div class="sku-thumb">🛋️</div>
               <div class="o-goods-more">2 ›</div>
             </div>
-            <div class="o-row"><span>发票信息</span><span class="o-muted">不需要发票 ›</span></div>
-            <div class="o-row"><span>订单备注</span><span class="o-muted">点击输入，100字以内</span></div>
-            <div class="o-row"><span>订单附件</span><span class="o-muted">上传图片 ＋</span></div>
-            <div class="o-row"><span>订单金额</span><span class="o-amount" :style="{ color: form.themeColor }">¥707.00</span></div>
-            <div class="o-row"><span>商品金额</span><span>¥707.00</span></div>
-            <div class="o-row"><span>配送费用</span><span>¥0.00</span></div>
+            <div class="o-row">
+              <span>发票信息</span>
+              <span class="o-muted">不需要发票 ›</span>
+            </div>
+            <div class="o-row">
+              <span>订单备注</span>
+              <span class="o-muted">点击输入，100字以内</span>
+            </div>
+            <div class="o-row">
+              <span>订单附件</span>
+              <span class="o-muted">上传图片 ＋</span>
+            </div>
+            <div class="o-row">
+              <span>订单金额</span>
+              <span class="o-amount" :style="{ color: form.themeColor }">¥707.00</span>
+            </div>
+            <div class="o-row">
+              <span>商品金额</span>
+              <span>¥707.00</span>
+            </div>
+            <div class="o-row">
+              <span>配送费用</span>
+              <span>¥0.00</span>
+            </div>
           </div>
           <div class="o-card">
-            <div class="o-row"><span>支付/配送</span><span>在线支付/快递配送 ··›</span></div>
             <div class="o-row">
-              <span>使用优惠券 <i class="o-coupon" :style="{ color: form.themeColor }">2张可用</i></span>
+              <span>支付/配送</span>
+              <span>在线支付/快递配送 ··›</span>
+            </div>
+            <div class="o-row">
+              <span>
+                使用优惠券
+                <i class="o-coupon" :style="{ color: form.themeColor }">2张可用</i>
+              </span>
               <span>¥0.00 ··›</span>
             </div>
           </div>
         </div>
         <div class="p-tabbar order-bar">
-          <span class="o-total">合计: <i :style="{ color: form.themeColor }">¥707.00</i></span>
+          <span class="o-total">
+            合计:
+            <i :style="{ color: form.themeColor }">¥707.00</i>
+          </span>
           <span class="bar-btn solid" :style="{ background: gradient }">提交订单</span>
         </div>
       </div>
@@ -293,7 +386,13 @@ onMounted(() => {
   loadSetting();
 });
 
-function isActivePreset(item: { themeColor?: string; aiderLightColor?: string; paleColor?: string; id?: string | number; [key: string]: unknown }) {
+function isActivePreset(item: {
+  themeColor?: string;
+  aiderLightColor?: string;
+  paleColor?: string;
+  id?: string | number;
+  [key: string]: unknown;
+}) {
   return (
     String(form.value.themeColor ?? "").toLowerCase() ===
       String(item.themeColor ?? "").toLowerCase() &&
@@ -406,7 +505,9 @@ function submit() {
     padding: 3px;
     border: 1px solid transparent;
     border-radius: 6px;
-    transition: border-color 0.2s, box-shadow 0.2s;
+    transition:
+      border-color 0.2s,
+      box-shadow 0.2s;
 
     &.active {
       border-color: var(--el-color-primary);
@@ -518,7 +619,24 @@ function submit() {
       .signal {
         width: 13px;
         height: 9px;
-        clip-path: polygon(0 100%, 0 60%, 20% 60%, 20% 100%, 30% 100%, 30% 40%, 45% 40%, 45% 100%, 55% 100%, 55% 20%, 70% 20%, 70% 100%, 80% 100%, 80% 0, 95% 0, 95% 100%);
+        clip-path: polygon(
+          0 100%,
+          0 60%,
+          20% 60%,
+          20% 100%,
+          30% 100%,
+          30% 40%,
+          45% 40%,
+          45% 100%,
+          55% 100%,
+          55% 20%,
+          70% 20%,
+          70% 100%,
+          80% 100%,
+          80% 0,
+          95% 0,
+          95% 100%
+        );
         background: #333;
       }
 
@@ -876,7 +994,14 @@ function submit() {
     border-radius: 0;
     margin: 0;
     border-top: 3px solid transparent;
-    border-image: repeating-linear-gradient(90deg, #ff6b6b 0 16px, #fff 16px 24px, #4d7cfe 24px 40px, #fff 40px 48px) 3;
+    border-image: repeating-linear-gradient(
+        90deg,
+        #ff6b6b 0 16px,
+        #fff 16px 24px,
+        #4d7cfe 24px 40px,
+        #fff 40px 48px
+      )
+      3;
 
     .o-addr-name {
       font-size: 14px;

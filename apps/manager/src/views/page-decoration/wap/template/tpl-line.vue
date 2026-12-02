@@ -22,10 +22,7 @@ const px = (v: unknown) => `${(Number(v) || 0) / 2}px`;
 
 defineOptions({ name: "tpl_line" });
 
-const props = withDefaults(
-  defineProps<{ res?: Record<string, unknown> }>(),
-  { res: () => ({}) }
-);
+const props = withDefaults(defineProps<{ res?: Record<string, unknown> }>(), { res: () => ({}) });
 
 const lineBg = computed(() => {
   const res = props.res || {};

@@ -13,7 +13,12 @@
           />
         </el-form-item>
         <el-form-item label="商品关键词">
-          <el-input v-model="params.keyword" clearable placeholder="商品名称" style="width: 180px" />
+          <el-input
+            v-model="params.keyword"
+            clearable
+            placeholder="商品名称"
+            style="width: 180px"
+          />
         </el-form-item>
         <el-form-item label="排序">
           <el-select v-model="params.sortType" style="width: 120px">
@@ -90,10 +95,19 @@ const defaultTime = ref<[Date, Date]>([
   new Date(2000, 0, 1, 0, 0, 0),
   new Date(2000, 0, 1, 23, 59, 59),
 ]);
-const { loading, data, total, searchForm: params, getDataList: loadData, handleSearch } = useTable(
-  API_Statistics.getGoodsSalesSummaryReport,
-  { form: { keyword: "", sortType: "PRICE" }, pageSize: 20, immediate: false, beforeRequest: buildParams }
-);
+const {
+  loading,
+  data,
+  total,
+  searchForm: params,
+  getDataList: loadData,
+  handleSearch,
+} = useTable(API_Statistics.getGoodsSalesSummaryReport, {
+  form: { keyword: "", sortType: "PRICE" },
+  pageSize: 20,
+  immediate: false,
+  beforeRequest: buildParams,
+});
 
 onMounted(() => {
   initDefaultRange();

@@ -16,27 +16,46 @@
       <!-- 详情只读展示 -->
       <template v-if="readonly">
         <el-descriptions :column="2" border>
-          <el-descriptions-item label="出库单号">{{ detail.outboundSn || "-" }}</el-descriptions-item>
+          <el-descriptions-item label="出库单号">
+            {{ detail.outboundSn || "-" }}
+          </el-descriptions-item>
           <el-descriptions-item label="单据状态">
             <el-tag :type="statusTag(detail.status)">{{ statusText(detail.status) }}</el-tag>
           </el-descriptions-item>
-          <el-descriptions-item label="出库原因">{{ detail.reasonName || "-" }}</el-descriptions-item>
-          <el-descriptions-item label="出库总数量">{{ detail.totalQuantity ?? "-" }}</el-descriptions-item>
-          <el-descriptions-item label="制单人">{{ detail.createBy || "-" }}</el-descriptions-item>
-          <el-descriptions-item label="制单时间">{{ detail.createTime || "-" }}</el-descriptions-item>
-          <el-descriptions-item label="审核人">{{ detail.auditBy || "-" }}</el-descriptions-item>
-          <el-descriptions-item label="审核时间">{{ detail.auditTime || "-" }}</el-descriptions-item>
-          <el-descriptions-item v-if="detail.auditRemark" label="审核备注" :span="2">
-            <span :class="detail.status === 'REJECTED' ? 'text-danger' : ''">{{ detail.auditRemark }}</span>
+          <el-descriptions-item label="出库原因">
+            {{ detail.reasonName || "-" }}
           </el-descriptions-item>
-          <el-descriptions-item label="备注" :span="2">{{ detail.remark || "-" }}</el-descriptions-item>
+          <el-descriptions-item label="出库总数量">
+            {{ detail.totalQuantity ?? "-" }}
+          </el-descriptions-item>
+          <el-descriptions-item label="制单人">{{ detail.createBy || "-" }}</el-descriptions-item>
+          <el-descriptions-item label="制单时间">
+            {{ detail.createTime || "-" }}
+          </el-descriptions-item>
+          <el-descriptions-item label="审核人">{{ detail.auditBy || "-" }}</el-descriptions-item>
+          <el-descriptions-item label="审核时间">
+            {{ detail.auditTime || "-" }}
+          </el-descriptions-item>
+          <el-descriptions-item v-if="detail.auditRemark" label="审核备注" :span="2">
+            <span :class="detail.status === 'REJECTED' ? 'text-danger' : ''">
+              {{ detail.auditRemark }}
+            </span>
+          </el-descriptions-item>
+          <el-descriptions-item label="备注" :span="2">
+            {{ detail.remark || "-" }}
+          </el-descriptions-item>
         </el-descriptions>
 
         <el-divider content-position="left">出库商品明细</el-divider>
 
         <el-table :data="items" border class="mt_10 item-table" style="width: 100%">
           <el-table-column type="index" label="序号" width="60" align="center" />
-          <el-table-column prop="goodsName" label="商品名称" min-width="200" show-overflow-tooltip />
+          <el-table-column
+            prop="goodsName"
+            label="商品名称"
+            min-width="200"
+            show-overflow-tooltip
+          />
           <el-table-column prop="skuId" label="SKU ID" class-name="sku-id-col" width="200" />
           <el-table-column prop="specs" label="规格" width="180" show-overflow-tooltip>
             <template #default="{ row }">{{ formatGoodsSpecs(row.specs) }}</template>
@@ -80,9 +99,20 @@
           <el-button type="primary" @click="openSkuPicker">添加商品</el-button>
         </div>
 
-        <el-table :data="items" border class="mt_10 item-table" style="width: 100%" empty-text="请点击上方按钮添加出库商品">
+        <el-table
+          :data="items"
+          border
+          class="mt_10 item-table"
+          style="width: 100%"
+          empty-text="请点击上方按钮添加出库商品"
+        >
           <el-table-column type="index" label="序号" width="60" align="center" />
-          <el-table-column prop="goodsName" label="商品名称" min-width="200" show-overflow-tooltip />
+          <el-table-column
+            prop="goodsName"
+            label="商品名称"
+            min-width="200"
+            show-overflow-tooltip
+          />
           <el-table-column prop="skuId" label="SKU ID" class-name="sku-id-col" width="170" />
           <el-table-column prop="specs" label="规格" width="160" show-overflow-tooltip>
             <template #default="{ row }">{{ formatGoodsSpecs(row.specs) }}</template>
@@ -108,8 +138,14 @@
         </el-table>
 
         <div class="summary mt_10">
-          <span>出库品种数：<b>{{ items.length }}</b></span>
-          <span>合计出库数量：<b>{{ totalQuantity }}</b></span>
+          <span>
+            出库品种数：
+            <b>{{ items.length }}</b>
+          </span>
+          <span>
+            合计出库数量：
+            <b>{{ totalQuantity }}</b>
+          </span>
         </div>
 
         <div class="footer-actions mt_20">
@@ -229,7 +265,7 @@ const pageTitle = computed(() => {
 });
 
 const totalQuantity = computed(() =>
-  items.value.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0)
+  items.value.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0),
 );
 
 function statusText(status?: string | null): string {

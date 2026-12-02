@@ -1,10 +1,7 @@
 <template>
   <div class="model-form">
     <div class="model-content">
-      <div
-        class="top-fixed-advert"
-        :style="{ backgroundColor: topAdvert.bgColor }"
-      >
+      <div class="top-fixed-advert" :style="{ backgroundColor: topAdvert.bgColor }">
         <img :src="topAdvert.img" width="1200" height="80" alt="" />
         <div class="setup-box">
           <el-button size="small" @click.stop="handleModel('topAdvert')">编辑</el-button>
@@ -27,11 +24,7 @@
       <div class="search-con">
         <img :src="logoImg" class="logo" alt="" />
         <div class="search">
-          <el-input
-            size="large"
-            class="search-input"
-            placeholder="输入你想查找的商品"
-          />
+          <el-input size="large" class="search-input" placeholder="输入你想查找的商品" />
           <div class="search-btn">搜索</div>
         </div>
       </div>
@@ -77,17 +70,15 @@
     >
       <div class="modal-top-advert" v-if="draftTopAdvert">
         <div>
-          <img
-            class="show-image"
-            width="600"
-            height="40"
-            :src="draftTopAdvert?.img"
-            alt=""
-          />
+          <img class="show-image" width="600" height="40" :src="draftTopAdvert?.img" alt="" />
         </div>
-        <div class="tips">建议尺寸：<span>{{ draftTopAdvert?.size }}</span></div>
+        <div class="tips">
+          建议尺寸：
+          <span>{{ draftTopAdvert?.size }}</span>
+        </div>
         <div>
-          图片链接：<el-input
+          图片链接：
+          <el-input
             class="outsideUrl"
             :model-value="draftTopAdvert?.url ?? ''"
             @update:model-value="(v: string) => draftTopAdvert && (draftTopAdvert.url = v)"
@@ -97,12 +88,18 @@
           <el-button size="small" type="primary" @click="handleSelectLink">选择链接</el-button>
         </div>
         <div>
-          选择图片：<el-button size="small" type="primary" @click="handleSelectImg">选择图片</el-button>
+          选择图片：
+          <el-button size="small" type="primary" @click="handleSelectImg">选择图片</el-button>
         </div>
-        <div>选择背景色：<el-color-picker
-          :model-value="draftTopAdvert?.bgColor ?? ''"
-          @update:model-value="(v: string | null) => draftTopAdvert && (draftTopAdvert.bgColor = v)"
-        /></div>
+        <div>
+          选择背景色：
+          <el-color-picker
+            :model-value="draftTopAdvert?.bgColor ?? ''"
+            @update:model-value="
+              (v: string | null) => draftTopAdvert && (draftTopAdvert.bgColor = v)
+            "
+          />
+        </div>
       </div>
       <template #footer>
         <el-button @click="handleCancelTopAdvertModal">取消</el-button>
@@ -132,13 +129,12 @@
             <tr v-for="(item, index) in navList.list" :key="index">
               <td><el-input v-model="item.name" /></td>
               <td>
-                <el-input
-                  v-model="item.url"
-                  :disabled="!item.title || item.title !== '外部链接'"
-                />
+                <el-input v-model="item.url" :disabled="!item.title || item.title !== '外部链接'" />
               </td>
               <td>
-                <el-button type="primary" size="small" @click="handleSelectLink(item, index)">选择链接</el-button>
+                <el-button type="primary" size="small" @click="handleSelectLink(item, index)">
+                  选择链接
+                </el-button>
                 <el-button type="danger" size="small" @click="handleDelNav(index)">删除</el-button>
               </td>
             </tr>
@@ -190,7 +186,13 @@ const showModalNav = ref(false);
 type NavItem = { title?: string; url?: string; type?: string; img?: string };
 
 /** 顶部广告 */
-type TopAdvert = { img?: string; size?: string; url?: string; type?: string; bgColor?: string | null };
+type TopAdvert = {
+  img?: string;
+  size?: string;
+  url?: string;
+  type?: string;
+  bgColor?: string | null;
+};
 
 const navListBackup = ref<Record<string, unknown> | null>(null);
 
@@ -247,7 +249,12 @@ function handleSelectLink(item?: unknown, index?: number) {
   if (typeof index === "number") currentIndex.value = index;
 }
 
-function selectedLink(val: { ___type?: string; url?: string; title?: string; [key: string]: unknown }) {
+function selectedLink(val: {
+  ___type?: string;
+  url?: string;
+  title?: string;
+  [key: string]: unknown;
+}) {
   if (showModalNav.value) {
     if (!selectedNav.value) return;
     selectedNav.value.url = formatLinkType(val);

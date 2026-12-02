@@ -26,7 +26,12 @@
           />
         </el-form-item>
         <el-form-item label="状态" prop="status">
-          <el-select v-model="searchForm.status" placeholder="请选择" clearable style="width: 240px">
+          <el-select
+            v-model="searchForm.status"
+            placeholder="请选择"
+            clearable
+            style="width: 240px"
+          >
             <el-option label="新投诉" value="NEW" />
             <el-option label="已撤销" value="CANCEL" />
             <el-option label="待申诉" value="WAIT_APPEAL" />
@@ -42,13 +47,22 @@
     </el-card>
 
     <el-card>
-      <el-table v-loading="loading" border :data="data" ref="table" class="mt_10" style="width: 100%">
+      <el-table
+        v-loading="loading"
+        border
+        :data="data"
+        ref="table"
+        class="mt_10"
+        style="width: 100%"
+      >
         <el-table-column prop="memberName" label="会员名称" width="200" />
         <el-table-column prop="orderSn" label="订单编号" min-width="120" show-overflow-tooltip />
         <el-table-column label="商品名称" min-width="180" show-overflow-tooltip>
           <template #default="{ row }">
             <template v-if="row">
-              <a class="link-text mr_10" @click="linkTo(row.goodsId, row.skuId)">{{ row.goodsName }}</a>
+              <a class="link-text mr_10" @click="linkTo(row.goodsId, row.skuId)">
+                {{ row.goodsName }}
+              </a>
               <el-popover trigger="hover" title="扫码在手机中查看" placement="top" width="180">
                 <template #reference>
                   <img
@@ -70,7 +84,12 @@
             </template>
           </template>
         </el-table-column>
-        <el-table-column prop="complainTopic" label="投诉主题" min-width="160" show-overflow-tooltip />
+        <el-table-column
+          prop="complainTopic"
+          label="投诉主题"
+          min-width="160"
+          show-overflow-tooltip
+        />
         <el-table-column prop="createTime" label="投诉时间" width="180" />
         <el-table-column label="投诉状态" width="110">
           <template #default="{ row }">
@@ -138,7 +157,7 @@ watch(
   () => route.query,
   () => {
     getDataList();
-  }
+  },
 );
 
 onMounted(() => {
@@ -158,7 +177,9 @@ function complainStatusText(v?: string | null): string {
   return map[v] || v;
 }
 
-function complainStatusTagType(v?: string | null): "primary" | "success" | "warning" | "info" | "danger" {
+function complainStatusTagType(
+  v?: string | null,
+): "primary" | "success" | "warning" | "info" | "danger" {
   const map: Record<string, string> = {
     NEW: "primary",
     CANCEL: "info",

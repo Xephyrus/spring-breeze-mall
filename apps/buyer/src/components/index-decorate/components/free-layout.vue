@@ -8,40 +8,45 @@
         top: `${el.top || 0}px`,
         left: `${el.left || 0}px`,
         width: el.width ? `${el.width}px` : 'auto',
-        height: el.height ? `${el.height}px` : 'auto'
+        height: el.height ? `${el.height}px` : 'auto',
       }"
     >
-      <img v-if="el.type === 'image'" :src="el.src" alt="" style="width:100%;height:100%;object-fit:cover;" />
+      <img
+        v-if="el.type === 'image'"
+        :src="el.src"
+        alt=""
+        style="width: 100%; height: 100%; object-fit: cover"
+      />
       <span v-else-if="el.type === 'text'">{{ el.text }}</span>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed } from "vue";
 
 const props = defineProps({
   options: {
     type: Object,
-    default: () => ({})
+    default: () => ({}),
   },
   componentStyle: {
     type: Object,
-    default: () => ({})
-  }
+    default: () => ({}),
+  },
 });
 
 const customStyle = computed(() => {
   const s = props.componentStyle || {};
   return {
     height: `${props.options?.height || 320}px`,
-    backgroundColor: s.backgroundColor || 'transparent',
+    backgroundColor: s.backgroundColor || "transparent",
     padding: Array.isArray(s.padding)
       ? `${s.padding[0]}px ${s.padding[1]}px ${s.padding[2]}px ${s.padding[3]}px`
-      : '0',
+      : "0",
     borderRadius: Array.isArray(s.radius)
       ? `${s.radius[0]}px ${s.radius[1]}px ${s.radius[2]}px ${s.radius[3]}px`
-      : '0'
+      : "0",
   };
 });
 </script>

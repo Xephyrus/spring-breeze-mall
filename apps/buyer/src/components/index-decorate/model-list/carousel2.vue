@@ -31,8 +31,12 @@
       <div class="nav-right">
         <div class="person-msg">
           <img :src="userInfo.face" v-if="userInfo.face" alt="" />
-          <el-avatar v-else :size="80" class="mb_10"><el-icon><User /></el-icon></el-avatar>
-          <div>Hi，{{ $filters.secrecyMobile(String(userInfo.nickName || `欢迎来到${config.title}`)) }}</div>
+          <el-avatar v-else :size="80" class="mb_10">
+            <el-icon><User /></el-icon>
+          </el-avatar>
+          <div>
+            Hi，{{ $filters.secrecyMobile(String(userInfo.nickName || `欢迎来到${config.title}`)) }}
+          </div>
           <div v-if="userInfo.id">
             <el-button type="danger">会员中心</el-button>
           </div>
@@ -44,8 +48,14 @@
           <div>
             <span>常见问题</span>
             <ul class="article-list">
-              <li class="ellipsis" :alt="article.title" v-for="(article, index) in articleList" :key="index" @click="goArticle(article.id)">
-                {{article.title}}
+              <li
+                class="ellipsis"
+                :alt="article.title"
+                v-for="(article, index) in articleList"
+                :key="index"
+                @click="goArticle(article.id)"
+              >
+                {{ article.title }}
               </li>
             </ul>
           </div>
@@ -58,49 +68,52 @@
 <script setup lang="ts">
 import { asPage } from "@/types/vo/common";
 import type { ArticleRow, Id, MemberInfo, PageQuery } from "@/types/vo/common";
-import { onMounted, reactive, ref } from 'vue'
-import { useRouter } from 'vue-router'
-import { articleList as getArticleListApi } from '@/api/common.js'
-import storage from '@/plugins/storage';
-import { User } from '@element-plus/icons-vue';
-import config from '@/config';
+import { onMounted, reactive, ref } from "vue";
+import { useRouter } from "vue-router";
+import { articleList as getArticleListApi } from "@/api/common.js";
+import storage from "@/plugins/storage";
+import { User } from "@element-plus/icons-vue";
+import config from "@/config";
 
-defineOptions({ name: 'modelCarousel2' })
+defineOptions({ name: "modelCarousel2" });
 
-defineProps(['data'])
+defineProps(["data"]);
 
-const router = useRouter()
+const router = useRouter();
 
-const userInfo = ref<MemberInfo>({}) // 用户信息
-const articleList = ref<ArticleRow[]>([]) // 常见问题
-const params = reactive<PageQuery>({ // 请求常见问题参数
+const userInfo = ref<MemberInfo>({}); // 用户信息
+const articleList = ref<ArticleRow[]>([]); // 常见问题
+const params = reactive<PageQuery>({
+  // 请求常见问题参数
   pageNumber: 1,
   pageSize: 10,
-  type: 'ANNOUNCEMENT',
-  sort: 'sort'
-})
+  type: "ANNOUNCEMENT",
+  sort: "sort",
+});
 
-function getArticleList () { // 获取常见问题列表
-  getArticleListApi(params).then(res => {
+function getArticleList() {
+  // 获取常见问题列表
+  getArticleListApi(params).then((res) => {
     if (res.success) {
-      articleList.value = asPage<ArticleRow>(res.result).records || []
+      articleList.value = asPage<ArticleRow>(res.result).records || [];
     }
-  })
+  });
 }
 
-function goArticle (id?: Id) { // 跳转文章详情
-  if (id == null) return // 缺文章 id 时不跳转
+function goArticle(id?: Id) {
+  // 跳转文章详情
+  if (id == null) return; // 缺文章 id 时不跳转
   router.push({
-    path: '/article',
-    query: {id: String(id)}
+    path: "/article",
+    query: { id: String(id) },
   });
 }
 
 onMounted(() => {
-  const raw = storage.getItem('userInfo');
+  const raw = storage.getItem("userInfo");
   if (raw) userInfo.value = JSON.parse(raw);
-  getArticleList()
-})
+  getArticleList();
+});
 </script>
 
 <style scoped lang="scss">
@@ -141,7 +154,8 @@ onMounted(() => {
 }
 
 /*导航内容*/
-.nav-content,.nav-content1 {
+.nav-content,
+.nav-content1 {
   width: 590px;
   height: 470px;
   overflow: hidden;
@@ -149,7 +163,7 @@ onMounted(() => {
   position: relative;
   margin-left: 10px;
 }
-.nav-content1{
+.nav-content1 {
   width: 190px;
 }
 .nav-right {

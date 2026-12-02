@@ -15,109 +15,161 @@
         <el-tab-pane label="渠道设置" name="SETTING" />
       </el-tabs>
 
-
       <template v-if="activeTab !== 'SETTING'">
-      <el-table v-loading="loading" border :data="tableRows" style="width: 100%">
-        <el-table-column prop="index" label="序号" width="70" align="center" />
-        <el-table-column prop="noticeNode" label="模板消息描述" min-width="190" show-overflow-tooltip />
+        <el-table v-loading="loading" border :data="tableRows" style="width: 100%">
+          <el-table-column prop="index" label="序号" width="70" align="center" />
+          <el-table-column
+            prop="noticeNode"
+            label="模板消息描述"
+            min-width="190"
+            show-overflow-tooltip
+          />
 
-        <!-- 站内信开关（平台端不展示） -->
-        <el-table-column v-if="activeTab !== 'PLATFORM'" label="站内信" width="100" align="center">
-          <template #default="{ row }">
-            <el-switch
-              :model-value="isOpen(row.noticeStatus)"
-              :loading="row._switchLoading === 'NOTICE'"
-              @change="(v: string | number | boolean) => handleSwitchChange(row, 'NOTICE', v)"
-            />
-          </template>
-        </el-table-column>
+          <!-- 站内信开关（平台端不展示） -->
+          <el-table-column
+            v-if="activeTab !== 'PLATFORM'"
+            label="站内信"
+            width="100"
+            align="center"
+          >
+            <template #default="{ row }">
+              <el-switch
+                :model-value="isOpen(row.noticeStatus)"
+                :loading="row._switchLoading === 'NOTICE'"
+                @change="(v: string | number | boolean) => handleSwitchChange(row, 'NOTICE', v)"
+              />
+            </template>
+          </el-table-column>
 
-        <!-- 短信开关 -->
-        <el-table-column label="短信" width="100" align="center">
-          <template #default="{ row }">
-            <el-switch
-              :model-value="isOpen(row.smsStatus)"
-              :loading="row._switchLoading === 'SMS'"
-              @change="(v: string | number | boolean) => handleSwitchChange(row, 'SMS', v)"
-            />
-          </template>
-        </el-table-column>
+          <!-- 短信开关 -->
+          <el-table-column label="短信" width="100" align="center">
+            <template #default="{ row }">
+              <el-switch
+                :model-value="isOpen(row.smsStatus)"
+                :loading="row._switchLoading === 'SMS'"
+                @change="(v: string | number | boolean) => handleSwitchChange(row, 'SMS', v)"
+              />
+            </template>
+          </el-table-column>
 
-        <!-- 微信公众号开关（平台端不展示） -->
-        <el-table-column v-if="activeTab !== 'PLATFORM'" label="微信公众号" width="120" align="center">
-          <template #default="{ row }">
-            <el-switch
-              :model-value="isOpen(row.oaStatus)"
-              :loading="row._switchLoading === 'WECHAT_OA'"
-              @change="(v: string | number | boolean) => handleSwitchChange(row, 'WECHAT_OA', v)"
-            />
-          </template>
-        </el-table-column>
+          <!-- 微信公众号开关（平台端不展示） -->
+          <el-table-column
+            v-if="activeTab !== 'PLATFORM'"
+            label="微信公众号"
+            width="120"
+            align="center"
+          >
+            <template #default="{ row }">
+              <el-switch
+                :model-value="isOpen(row.oaStatus)"
+                :loading="row._switchLoading === 'WECHAT_OA'"
+                @change="(v: string | number | boolean) => handleSwitchChange(row, 'WECHAT_OA', v)"
+              />
+            </template>
+          </el-table-column>
 
-        <!-- 微信小程序订阅消息开关（仅会员端展示） -->
-        <el-table-column v-if="activeTab === 'MEMBER'" label="微信小程序" width="120" align="center">
-          <template #default="{ row }">
-            <el-switch
-              :model-value="isOpen(row.mpStatus)"
-              :loading="row._switchLoading === 'WECHAT_MP'"
-              @change="(v: string | number | boolean) => handleSwitchChange(row, 'WECHAT_MP', v)"
-            />
-          </template>
-        </el-table-column>
+          <!-- 微信小程序订阅消息开关（仅会员端展示） -->
+          <el-table-column
+            v-if="activeTab === 'MEMBER'"
+            label="微信小程序"
+            width="120"
+            align="center"
+          >
+            <template #default="{ row }">
+              <el-switch
+                :model-value="isOpen(row.mpStatus)"
+                :loading="row._switchLoading === 'WECHAT_MP'"
+                @change="(v: string | number | boolean) => handleSwitchChange(row, 'WECHAT_MP', v)"
+              />
+            </template>
+          </el-table-column>
 
-        <!-- 操作列 -->
-        <el-table-column label="操作" :width="activeTab === 'PLATFORM' ? 120 : (activeTab === 'STORE' ? 240 : 340)" align="center" fixed="right">
-          <template #default="{ row }">
-            <div class="ops" v-if="activeTab === 'MEMBER'">
-              <a class="link-text" @click="openNoticeModal(row)">站内信</a>
-              <span class="op-split">|</span>
-              <a class="link-text" @click="openSmsModal(row)">短信</a>
-              <span class="op-split">|</span>
-              <a class="link-text" @click="openOaModal(row)">微信公众号</a>
-              <span class="op-split">|</span>
-              <a class="link-text" @click="openMpModal(row)">微信小程序</a>
-            </div>
-            <div class="ops" v-else-if="activeTab === 'STORE'">
-              <a class="link-text" @click="openNoticeModal(row)">站内信</a>
-              <span class="op-split">|</span>
-              <a class="link-text" @click="openSmsModal(row)">短信</a>
-              <span class="op-split">|</span>
-              <a class="link-text" @click="openOaModal(row)">微信公众号</a>
-            </div>
-            <div class="ops" v-else>
-              <a class="link-text" @click="openSmsModal(row)">短信</a>
-            </div>
-          </template>
-        </el-table-column>
-      </el-table>
+          <!-- 操作列 -->
+          <el-table-column
+            label="操作"
+            :width="activeTab === 'PLATFORM' ? 120 : activeTab === 'STORE' ? 240 : 340"
+            align="center"
+            fixed="right"
+          >
+            <template #default="{ row }">
+              <div class="ops" v-if="activeTab === 'MEMBER'">
+                <a class="link-text" @click="openNoticeModal(row)">站内信</a>
+                <span class="op-split">|</span>
+                <a class="link-text" @click="openSmsModal(row)">短信</a>
+                <span class="op-split">|</span>
+                <a class="link-text" @click="openOaModal(row)">微信公众号</a>
+                <span class="op-split">|</span>
+                <a class="link-text" @click="openMpModal(row)">微信小程序</a>
+              </div>
+              <div class="ops" v-else-if="activeTab === 'STORE'">
+                <a class="link-text" @click="openNoticeModal(row)">站内信</a>
+                <span class="op-split">|</span>
+                <a class="link-text" @click="openSmsModal(row)">短信</a>
+                <span class="op-split">|</span>
+                <a class="link-text" @click="openOaModal(row)">微信公众号</a>
+              </div>
+              <div class="ops" v-else>
+                <a class="link-text" @click="openSmsModal(row)">短信</a>
+              </div>
+            </template>
+          </el-table-column>
+        </el-table>
 
-      <div class="mt_10" style="display: flex; justify-content: flex-end">
-        <TablePager v-model:page="searchForm.pageNumber" v-model:size="searchForm.pageSize" :total="total" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[20, 50, 100]" @current-change="loadPage" @size-change="changePageSize" />
-      </div>
+        <div class="mt_10" style="display: flex; justify-content: flex-end">
+          <TablePager
+            v-model:page="searchForm.pageNumber"
+            v-model:size="searchForm.pageSize"
+            :total="total"
+            layout="total, sizes, prev, pager, next, jumper"
+            :page-sizes="[20, 50, 100]"
+            @current-change="loadPage"
+            @size-change="changePageSize"
+          />
+        </div>
       </template>
 
       <!-- 渠道设置 -->
       <div v-else class="channel-setting">
         <div class="setting-section">
           <div class="section-title">公众号通知设置</div>
-          <el-form v-loading="oaSettingLoading" :model="oaSettingForm" label-width="140px" class="setting-form">
+          <el-form
+            v-loading="oaSettingLoading"
+            :model="oaSettingForm"
+            label-width="140px"
+            class="setting-form"
+          >
             <el-form-item label="开启公众号通知">
               <el-switch v-model="oaSettingForm.enabled" />
               <span class="form-tip">关闭后小程序端不展示公众号通知入口</span>
             </el-form-item>
             <el-form-item label="公众号名称">
-              <el-input v-model="oaSettingForm.accountName" maxlength="30" placeholder="如：Lilishop商城" />
+              <el-input
+                v-model="oaSettingForm.accountName"
+                maxlength="30"
+                placeholder="如：Lilishop商城"
+              />
             </el-form-item>
             <el-form-item label="引导关注文章链接" :required="Boolean(oaSettingForm.enabled)">
-              <el-input v-model="oaSettingForm.articleUrl" placeholder="https://mp.weixin.qq.com/s/xxxxxx">
+              <el-input
+                v-model="oaSettingForm.articleUrl"
+                placeholder="https://mp.weixin.qq.com/s/xxxxxx"
+              >
                 <template #append>
-                  <el-button :disabled="!oaSettingForm.articleUrl" @click="previewOaArticle">预览</el-button>
+                  <el-button :disabled="!oaSettingForm.articleUrl" @click="previewOaArticle">
+                    预览
+                  </el-button>
                 </template>
               </el-input>
             </el-form-item>
-            <el-divider content-position="left">服务器配置（公众号后台 → 设置与开发 → 基本配置）</el-divider>
+            <el-divider content-position="left">
+              服务器配置（公众号后台 → 设置与开发 → 基本配置）
+            </el-divider>
             <el-form-item label="令牌 Token">
-              <el-input v-model="oaSettingForm.serverToken" maxlength="32" placeholder="与公众号后台「服务器配置」中的 Token 保持一致" />
+              <el-input
+                v-model="oaSettingForm.serverToken"
+                maxlength="32"
+                placeholder="与公众号后台「服务器配置」中的 Token 保持一致"
+              />
             </el-form-item>
             <el-form-item label="EncodingAESKey">
               <el-input
@@ -138,7 +190,9 @@
               />
             </el-form-item>
             <el-form-item>
-              <el-button type="primary" :loading="oaSettingSaving" @click="saveOaSetting">保存设置</el-button>
+              <el-button type="primary" :loading="oaSettingSaving" @click="saveOaSetting">
+                保存设置
+              </el-button>
             </el-form-item>
           </el-form>
         </div>
@@ -146,11 +200,15 @@
         <div class="setting-section">
           <div class="section-title">微信模板同步</div>
           <div class="sync-row">
-            <el-button type="primary" plain :loading="syncOaLoading" @click="syncOaTemplates">同步服务号模板</el-button>
+            <el-button type="primary" plain :loading="syncOaLoading" @click="syncOaTemplates">
+              同步服务号模板
+            </el-button>
             <span class="form-tip">同步微信公众号（服务号）-模板消息，行业类目：电商平台</span>
           </div>
           <div class="sync-row">
-            <el-button type="primary" plain :loading="syncMpLoading" @click="syncMpTemplates">同步小程序模板</el-button>
+            <el-button type="primary" plain :loading="syncMpLoading" @click="syncMpTemplates">
+              同步小程序模板
+            </el-button>
             <span class="form-tip">同步微信小程序订阅消息模板，行业类目：电商平台</span>
           </div>
         </div>
@@ -365,11 +423,23 @@ const tableRows = ref<TemplateRow[]>([]);
 // 弹窗状态与表单对象
 const noticeModalVisible = ref(false);
 
-const formNotice = ref<TemplateForm>({ id: "", sceneName: "", title: "", content: "", status: "CLOSE" });
+const formNotice = ref<TemplateForm>({
+  id: "",
+  sceneName: "",
+  title: "",
+  content: "",
+  status: "CLOSE",
+});
 
 const smsModalVisible = ref(false);
 
-const formSms = ref<TemplateForm>({ id: "", sceneName: "", smsTemplateCode: "", content: "", status: "CLOSE" });
+const formSms = ref<TemplateForm>({
+  id: "",
+  sceneName: "",
+  smsTemplateCode: "",
+  content: "",
+  status: "CLOSE",
+});
 
 const oaModalVisible = ref(false);
 
@@ -430,7 +500,11 @@ async function saveOaSetting() {
   }
   oaSettingSaving.value = true;
   try {
-    const res = await setSetting(OA_SETTING_KEY, { ...form, articleUrl: url, encodingAesKey: aesKey });
+    const res = await setSetting(OA_SETTING_KEY, {
+      ...form,
+      articleUrl: url,
+      encodingAesKey: aesKey,
+    });
     if (res && res.success) {
       ElMessage.success("保存成功");
     }
@@ -505,8 +579,14 @@ function formatMpContent(item?: Record<string, unknown>) {
   if (!item) return "";
   try {
     const keys = typeof item.keywords === "string" ? JSON.parse(item.keywords) : item.keywords;
-    const texts = typeof item.keywordsText === "string" ? JSON.parse(item.keywordsText) : item.keywordsText;
-    if (Array.isArray(keys) && Array.isArray(texts) && keys.length === texts.length && keys.length > 0) {
+    const texts =
+      typeof item.keywordsText === "string" ? JSON.parse(item.keywordsText) : item.keywordsText;
+    if (
+      Array.isArray(keys) &&
+      Array.isArray(texts) &&
+      keys.length === texts.length &&
+      keys.length > 0
+    ) {
       const isGoodsNameLabel = item.sceneCode !== "ORDER_DELIVER";
       return keys
         .map((k, idx: number) => {
@@ -550,31 +630,33 @@ async function loadPage() {
     }
     const records = res.result.records || [];
     total.value = res.result.total || 0;
-    const mappedRows = (records as unknown as TemplateRow[]).map((agg: TemplateRow, idx: number) => {
-      const item = { ...(agg.notice ?? {}) } as unknown as TemplateRow;
-      const oa = agg.wechatOa;
-      const mp = agg.wechatMp;
-      return {
-        ...item,
-        smsStatus: item.smsStatus || "CLOSE",
-        smsTemplateCode: item.smsTemplateCode || "",
-        smsContent: item.smsContent || "",
-        index: (searchForm.value.pageNumber - 1) * searchForm.value.pageSize + idx + 1,
-        oaId: oa ? oa.id : "",
-        oaName: oa ? pickByKeys(oa, ["name", "templateName", "title"]) : "",
-        oaCode: oa ? pickByKeys(oa, ["code", "templateId"]) : "",
-        oaStatus: oa ? wechatEnableToOpenClose(oa.enable) : "CLOSE",
-        oaRaw: oa || null,
-        oaContent: formatOaContent(oa),
-        mpId: mp ? mp.id : "",
-        mpName: mp ? pickByKeys(mp, ["name", "templateName", "title"]) : "",
-        mpCode: mp ? pickByKeys(mp, ["code", "templateId"]) : "",
-        mpStatus: mp ? wechatEnableToOpenClose(mp.enable) : "CLOSE",
-        mpRaw: mp || null,
-        mpContent: formatMpContent(mp),
-        _switchLoading: "",
-      };
-    });
+    const mappedRows = (records as unknown as TemplateRow[]).map(
+      (agg: TemplateRow, idx: number) => {
+        const item = { ...(agg.notice ?? {}) } as unknown as TemplateRow;
+        const oa = agg.wechatOa;
+        const mp = agg.wechatMp;
+        return {
+          ...item,
+          smsStatus: item.smsStatus || "CLOSE",
+          smsTemplateCode: item.smsTemplateCode || "",
+          smsContent: item.smsContent || "",
+          index: (searchForm.value.pageNumber - 1) * searchForm.value.pageSize + idx + 1,
+          oaId: oa ? oa.id : "",
+          oaName: oa ? pickByKeys(oa, ["name", "templateName", "title"]) : "",
+          oaCode: oa ? pickByKeys(oa, ["code", "templateId"]) : "",
+          oaStatus: oa ? wechatEnableToOpenClose(oa.enable) : "CLOSE",
+          oaRaw: oa || null,
+          oaContent: formatOaContent(oa),
+          mpId: mp ? mp.id : "",
+          mpName: mp ? pickByKeys(mp, ["name", "templateName", "title"]) : "",
+          mpCode: mp ? pickByKeys(mp, ["code", "templateId"]) : "",
+          mpStatus: mp ? wechatEnableToOpenClose(mp.enable) : "CLOSE",
+          mpRaw: mp || null,
+          mpContent: formatMpContent(mp),
+          _switchLoading: "",
+        };
+      },
+    );
     tableRows.value = mappedRows as unknown as typeof tableRows.value;
   } finally {
     loading.value = false;
@@ -596,7 +678,11 @@ function changePageSize() {
 }
 
 // 行内 Switch 快速切换
-async function handleSwitchChange(row: TemplateRow, channel: string, value: string | number | boolean) {
+async function handleSwitchChange(
+  row: TemplateRow,
+  channel: string,
+  value: string | number | boolean,
+) {
   const targetStatus = value ? "OPEN" : "CLOSE";
   row._switchLoading = channel;
   try {
@@ -867,8 +953,6 @@ onMounted(() => {
   gap: 12px;
   margin-bottom: 12px;
 }
-
-
 
 :deep(.readonly-textarea .el-textarea__inner) {
   background-color: #f5f7fa;

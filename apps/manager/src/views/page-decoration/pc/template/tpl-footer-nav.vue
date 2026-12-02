@@ -48,9 +48,11 @@
             target="_blank"
             rel="noopener noreferrer"
             @click.stop
-          >{{ options.icpText }}</a>
+          >
+            {{ options.icpText }}
+          </a>
           <span v-else>{{ options.icpText }}</span>
-          <span class="divider"> | </span>
+          <span class="divider">|</span>
         </template>
         <a
           v-if="options.copyrightLink"
@@ -59,35 +61,39 @@
           target="_blank"
           rel="noopener noreferrer"
           @click.stop
-        >{{ options.copyright || 'Copyright © 2026 Lilishop. All Rights Reserved.' }}</a>
-        <span v-else>{{ options.copyright || 'Copyright © 2026 Lilishop. All Rights Reserved.' }}</span>
+        >
+          {{ options.copyright || "Copyright © 2026 Lilishop. All Rights Reserved." }}
+        </a>
+        <span v-else>
+          {{ options.copyright || "Copyright © 2026 Lilishop. All Rights Reserved." }}
+        </span>
       </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed } from "vue";
 
 const props = defineProps({
   options: {
     type: Object,
-    default: () => ({})
+    default: () => ({}),
   },
   componentStyle: {
     type: Object,
-    default: () => ({})
-  }
+    default: () => ({}),
+  },
 });
 
 const customStyle = computed(() => {
   const s = props.componentStyle || {};
   let bg = s.backgroundColor;
   if (bg && /^rgba\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*0\s*\)$/.test(bg.trim())) {
-    bg = bg.trim().replace(/,\s*0\s*\)$/, ', 1)');
+    bg = bg.trim().replace(/,\s*0\s*\)$/, ", 1)");
   }
   return {
-    backgroundColor: (bg && bg !== 'transparent') ? bg : 'transparent'
+    backgroundColor: bg && bg !== "transparent" ? bg : "transparent",
   };
 });
 </script>
@@ -118,7 +124,9 @@ const customStyle = computed(() => {
 
         &.is-link {
           cursor: pointer;
-          transition: transform 0.15s ease, opacity 0.15s ease;
+          transition:
+            transform 0.15s ease,
+            opacity 0.15s ease;
 
           &:hover {
             opacity: 0.85;

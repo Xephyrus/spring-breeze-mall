@@ -31,7 +31,6 @@ type LedgerRow = {
   paidAmount?: number | string;
 };
 
-
 const loading = ref(false);
 
 const data = ref<LedgerRow[]>([]);

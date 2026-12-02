@@ -3,13 +3,28 @@
     <el-card shadow="never" class="filter-card">
       <el-form inline class="search-form" @keyup.enter="handleSearch">
         <el-form-item label="客户ID">
-          <el-input v-model="searchForm.memberId" placeholder="请输入客户ID" clearable style="width: 180px" />
+          <el-input
+            v-model="searchForm.memberId"
+            placeholder="请输入客户ID"
+            clearable
+            style="width: 180px"
+          />
         </el-form-item>
         <el-form-item label="会员名称">
-          <el-input v-model="searchForm.memberName" placeholder="请输入会员名称" clearable style="width: 160px" />
+          <el-input
+            v-model="searchForm.memberName"
+            placeholder="请输入会员名称"
+            clearable
+            style="width: 160px"
+          />
         </el-form-item>
         <el-form-item label="日期范围">
-          <el-date-picker v-model="dateRange" type="daterange" value-format="YYYY-MM-DD" style="width: 240px" />
+          <el-date-picker
+            v-model="dateRange"
+            type="daterange"
+            value-format="YYYY-MM-DD"
+            style="width: 240px"
+          />
         </el-form-item>
         <el-form-item class="form-actions">
           <el-button type="primary" @click="handleSearch">搜索</el-button>
@@ -37,7 +52,7 @@
         <el-table-column prop="money" label="金额" width="130" align="right">
           <template #default="{ row }">
             <span v-if="row" :class="row.money >= 0 ? 'money-increase' : 'money-decrease'">
-              {{ row.money >= 0 ? '+' : '' }}¥ {{ Number(row.money || 0).toFixed(2) }}
+              {{ row.money >= 0 ? "+" : "" }}¥ {{ Number(row.money || 0).toFixed(2) }}
             </span>
           </template>
         </el-table-column>
@@ -51,7 +66,13 @@
       </el-table>
 
       <div class="pagination-wrap mt_10">
-        <TablePager v-model:page="searchForm.pageNumber" v-model:size="searchForm.pageSize" :total="total" layout="total, prev, pager, next" @current-change="getDataList" />
+        <TablePager
+          v-model:page="searchForm.pageNumber"
+          v-model:size="searchForm.pageSize"
+          :total="total"
+          layout="total, prev, pager, next"
+          @current-change="getDataList"
+        />
       </div>
     </el-card>
   </div>
@@ -89,7 +110,7 @@ const { loading, data, total, searchForm, getDataList, handleSearch, resetSearch
       }
       return params;
     },
-  }
+  },
 );
 
 function handleReset() {

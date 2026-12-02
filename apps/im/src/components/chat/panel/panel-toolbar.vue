@@ -5,10 +5,7 @@
     </div>
     <div class="multi-main">
       <div class="btn-group">
-        <div
-          class="multi-icon pointer"
-          @click="$emit('event', 'merge_forward')"
-        >
+        <div class="multi-icon pointer" @click="$emit('event', 'merge_forward')">
           <legacy-el-icon name="el-icon-position" />
         </div>
         <p>合并转发</p>

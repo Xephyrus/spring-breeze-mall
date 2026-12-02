@@ -4,7 +4,7 @@
 
 <script setup lang="ts">
 defineOptions({
-  name: 'VoiceMessage',
-})
+  name: "VoiceMessage",
+});
 </script>
 <style lang="scss" scoped></style>

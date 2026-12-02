@@ -22,7 +22,11 @@
               交由商家申诉
             </el-button>
             <el-button
-              v-if="complaintInfo.complainStatus && complaintInfo.complainStatus !== 'COMPLETE' && complaintInfo.complainStatus !== 'CANCEL'"
+              v-if="
+                complaintInfo.complainStatus &&
+                complaintInfo.complainStatus !== 'COMPLETE' &&
+                complaintInfo.complainStatus !== 'CANCEL'
+              "
               type="primary"
               @click="openArbitrationDialog"
             >
@@ -46,7 +50,9 @@
             >
               {{ complainStatusText(complaintInfo.complainStatus) }}
             </el-tag>
-            <span class="status-desc-text">{{ getStatusDescription(complaintInfo.complainStatus) }}</span>
+            <span class="status-desc-text">
+              {{ getStatusDescription(complaintInfo.complainStatus) }}
+            </span>
           </div>
 
           <div class="sn-info-wrap">
@@ -80,7 +86,8 @@
           <div class="metric-block">
             <span class="metric-label">涉及商品数量</span>
             <span class="metric-val text-dark">
-              {{ complaintInfo.num || 1 }} <small>件</small>
+              {{ complaintInfo.num || 1 }}
+              <small>件</small>
             </span>
           </div>
           <div class="metric-divider"></div>
@@ -146,9 +153,14 @@
                 <el-icon class="link-icon"><TopRight /></el-icon>
               </div>
               <div class="goods-sub">
-                <span class="goods-num">购买数量：<b>{{ complaintInfo.num || 1 }}</b> 件</span>
+                <span class="goods-num">
+                  购买数量：
+                  <b>{{ complaintInfo.num || 1 }}</b>
+                  件
+                </span>
                 <span v-if="complaintInfo.goodsPrice" class="goods-price-label">
-                  商品单价：<b>{{ unitPrice(complaintInfo.goodsPrice, "￥") }}</b>
+                  商品单价：
+                  <b>{{ unitPrice(complaintInfo.goodsPrice, "￥") }}</b>
                 </span>
               </div>
               <div class="goods-meta-tags">
@@ -276,10 +288,7 @@
           </div>
 
           <div v-else class="empty-appeal-box">
-            <el-empty
-              description="商家尚未提交申诉说明与答复材料"
-              :image-size="64"
-            >
+            <el-empty description="商家尚未提交申诉说明与答复材料" :image-size="64">
               <template #extra>
                 <el-button
                   v-if="complaintInfo.complainStatus === 'NEW'"
@@ -311,7 +320,10 @@
           <!-- 消息对话流 -->
           <div class="communication-stream">
             <div
-              v-if="!complaintInfo.orderComplaintCommunications || !complaintInfo.orderComplaintCommunications.length"
+              v-if="
+                !complaintInfo.orderComplaintCommunications ||
+                !complaintInfo.orderComplaintCommunications.length
+              "
               class="empty-chat-wrap"
             >
               <el-empty description="暂无协商对话记录" :image-size="60" />
@@ -333,11 +345,7 @@
 
               <div class="chat-message-main">
                 <div class="chat-meta">
-                  <el-tag
-                    size="small"
-                    :type="getOwnerTagType(item.owner)"
-                    class="owner-tag"
-                  >
+                  <el-tag size="small" :type="getOwnerTagType(item.owner)" class="owner-tag">
                     {{ getOwnerLabel(item.owner) }}
                   </el-tag>
                   <span class="chat-time">{{ item.createTime }}</span>
@@ -351,7 +359,11 @@
 
           <!-- 平台快速回复栏 -->
           <div
-            v-if="complaintInfo.complainStatus && complaintInfo.complainStatus !== 'COMPLETE' && complaintInfo.complainStatus !== 'CANCEL'"
+            v-if="
+              complaintInfo.complainStatus &&
+              complaintInfo.complainStatus !== 'COMPLETE' &&
+              complaintInfo.complainStatus !== 'CANCEL'
+            "
             class="reply-box-wrap"
           >
             <div class="quick-phrase-bar">
@@ -418,7 +430,9 @@
             </div>
             <div class="result-content-wrap">
               <div class="result-title">裁决与仲裁意见：</div>
-              <div class="result-text">{{ complaintInfo.arbitrationResult || "已达成调解完成" }}</div>
+              <div class="result-text">
+                {{ complaintInfo.arbitrationResult || "已达成调解完成" }}
+              </div>
             </div>
           </div>
         </el-card>
@@ -498,7 +512,9 @@
               </div>
               <div class="party-item">
                 <span class="party-label">会员 ID：</span>
-                <span class="party-val font-mono text-muted">{{ complaintInfo.memberId || "-" }}</span>
+                <span class="party-val font-mono text-muted">
+                  {{ complaintInfo.memberId || "-" }}
+                </span>
               </div>
             </div>
 
@@ -515,7 +531,9 @@
               </div>
               <div class="party-item">
                 <span class="party-label">店铺 ID：</span>
-                <span class="party-val font-mono text-muted">{{ complaintInfo.storeId || "-" }}</span>
+                <span class="party-val font-mono text-muted">
+                  {{ complaintInfo.storeId || "-" }}
+                </span>
               </div>
             </div>
           </div>
@@ -589,10 +607,7 @@
                 出具仲裁意见并结案
               </el-button>
 
-              <el-button
-                style="width: 100%; margin-left: 0"
-                @click="returnDataList"
-              >
+              <el-button style="width: 100%; margin-left: 0" @click="returnDataList">
                 返回投诉列表
               </el-button>
             </div>
@@ -635,11 +650,7 @@
       <template #footer>
         <span class="dialog-footer">
           <el-button @click="arbitrationDialogVisible = false">取消</el-button>
-          <el-button
-            type="primary"
-            :loading="submitLoading"
-            @click="arbitrationHandleSubmit"
-          >
+          <el-button type="primary" :loading="submitLoading" @click="arbitrationHandleSubmit">
             确认提交并结案
           </el-button>
         </span>
@@ -889,8 +900,8 @@ const dynamicSteps = computed(() => {
       desc: complaintInfo.value.appealTime
         ? `已申诉：${complaintInfo.value.appealTime}`
         : complaintInfo.value.complainStatus === "NEW"
-        ? "待商家申诉"
-        : "等待商家申诉",
+          ? "待商家申诉"
+          : "等待商家申诉",
     },
     {
       title: "协商对话",
@@ -903,9 +914,7 @@ const dynamicSteps = computed(() => {
     {
       title: "平台仲裁结案",
       desc:
-        complaintInfo.value.complainStatus === "COMPLETE"
-          ? "已完成裁决归档"
-          : "等待平台最终裁决",
+        complaintInfo.value.complainStatus === "COMPLETE" ? "已完成裁决归档" : "等待平台最终裁决",
     },
   ];
 });
@@ -940,7 +949,9 @@ function getDetail() {
           .split(",")
           .map((s: string) => s.trim())
           .filter(Boolean);
-        appealImages.value = (String((res.result as { appealImages?: string }).appealImages ?? "") || "")
+        appealImages.value = (
+          String((res.result as { appealImages?: string }).appealImages ?? "") || ""
+        )
           .split(",")
           .map((s: string) => s.trim())
           .filter(Boolean);
@@ -962,7 +973,7 @@ function handleStoreComplaint() {
       confirmButtonText: "确认指派",
       cancelButtonText: "取消",
       type: "warning",
-    }
+    },
   ).then(() => {
     submitLoading.value = true;
     API_Order.storeComplain({
@@ -1001,7 +1012,7 @@ function arbitrationHandleSubmit() {
       confirmButtonText: "确认结案",
       cancelButtonText: "取消",
       type: "warning",
-    }
+    },
   ).then(() => {
     submitLoading.value = true;
     API_Order.orderComplete(id.value, {
@@ -1069,16 +1080,16 @@ function goToGoods(goodsId?: string | number) {
 
 onMounted(() => {
   const rawId = route.query.id;
-  id.value = String(Array.isArray(rawId) ? rawId[0] ?? "" : rawId ?? "");
+  id.value = String(Array.isArray(rawId) ? (rawId[0] ?? "") : (rawId ?? ""));
   getDetail();
 });
 
 watch(
   () => route.query.id,
   (val) => {
-    id.value = String(Array.isArray(val) ? val[0] ?? "" : val ?? "");
+    id.value = String(Array.isArray(val) ? (val[0] ?? "") : (val ?? ""));
     getDetail();
-  }
+  },
 );
 </script>
 

@@ -46,7 +46,9 @@
           >
             <div class="timeline-hour">{{ time.timeLine + ":00" }}</div>
             <div class="timeline-status">
-              <span class="status-pill">{{ nowHour >= time.timeLine ? "秒杀中" : "即将开始" }}</span>
+              <span class="status-pill">
+                {{ nowHour >= time.timeLine ? "秒杀中" : "即将开始" }}
+              </span>
             </div>
           </li>
         </template>
@@ -56,7 +58,13 @@
     <!-- 秒杀商品列表 -->
     <div class="seckill-goods-wrap">
       <div v-if="goodsList.length === 0" class="empty-wrap">
-        <empty :_Title="list.length ? '当前场次暂无秒杀商品，去其他场次看看吧' : '今日暂无秒杀活动，去首页逛逛吧'" />
+        <empty
+          :_Title="
+            list.length
+              ? '当前场次暂无秒杀商品，去其他场次看看吧'
+              : '今日暂无秒杀活动，去首页逛逛吧'
+          "
+        />
       </div>
 
       <div v-else class="goods-grid">
@@ -111,7 +119,7 @@
             :class="{
               'btn-disabled': !canBuy(item),
               'btn-upcoming': nowHour < list[currIndex].timeLine,
-              'btn-active': canBuy(item)
+              'btn-active': canBuy(item),
             }"
           >
             {{ buyText(item) }}
@@ -199,7 +207,7 @@ watch(diffSeconds, (val) => {
   currTime.value = `${countdownHours.value}:${countdownMinutes.value}:${countdownSeconds.value}`;
 });
 
-function getListByDay () {
+function getListByDay() {
   // 当天秒杀活动；result 可能为空数组（当天无活动），需判空避免取下标 0 报错
   seckillByDay().then((res) => {
     if (res.success && res.result && asArray(res.result).length) {
@@ -210,7 +218,7 @@ function getListByDay () {
   });
 }
 
-function goGoodsDetail (skuId?: Id, goodsId?: Id) {
+function goGoodsDetail(skuId?: Id, goodsId?: Id) {
   // 跳转商品详情
   const routeUrl = router.resolve({
     path: "/goods-detail",
@@ -220,32 +228,35 @@ function goGoodsDetail (skuId?: Id, goodsId?: Id) {
 }
 
 // 已售占比。没有库存时按售罄展示
-function salePercent (item: SeckillGoods) {
+function salePercent(item: SeckillGoods) {
   if (!item.quantity || item.quantity <= 0) return 100;
   return Math.min(100, Math.ceil(((item.salesNum ?? 0) / item.quantity) * 100));
 }
 
 // 场次已开始，且销量达到库存
-function isSoldOut (item: SeckillGoods) {
+function isSoldOut(item: SeckillGoods) {
   if (!list.value[currIndex.value]) return false;
-  return nowHour.value >= list.value[currIndex.value].timeLine && (item.quantity ?? 0) <= (item.salesNum ?? 0);
+  return (
+    nowHour.value >= list.value[currIndex.value].timeLine &&
+    (item.quantity ?? 0) <= (item.salesNum ?? 0)
+  );
 }
 
 // 场次已开始且未售罄才可抢
-function canBuy (item: SeckillGoods) {
+function canBuy(item: SeckillGoods) {
   if (!list.value[currIndex.value]) return false;
   return nowHour.value >= list.value[currIndex.value].timeLine && !isSoldOut(item);
 }
 
 // 按钮文案：未开始 / 已售罄 / 立即抢购
-function buyText (item: SeckillGoods) {
+function buyText(item: SeckillGoods) {
   if (!list.value[currIndex.value]) return "即将开始";
   if (nowHour.value < list.value[currIndex.value].timeLine) return "即将开始";
   if (isSoldOut(item)) return "已售罄";
   return "立即抢购";
 }
 
-function countDown (currIndex: number) {
+function countDown(currIndex: number) {
   if (!list.value[currIndex]) return;
   // 倒计时：0点时间戳
   const zeroTime = new Date(new Date().toLocaleDateString()).getTime();

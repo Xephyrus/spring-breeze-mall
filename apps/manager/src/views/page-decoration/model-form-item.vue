@@ -25,11 +25,9 @@
           />
           <div class="setup-box">
             <div>
-              <el-button
-                size="small"
-                @click.stop="handleSelectModel(element.options.list[0])"
-                >编辑</el-button
-              >
+              <el-button size="small" @click.stop="handleSelectModel(element.options.list[0])">
+                编辑
+              </el-button>
             </div>
           </div>
         </div>
@@ -44,9 +42,7 @@
               <img :src="item.img" alt="" />
               <div class="setup-box">
                 <div>
-                  <el-button size="small" @click.stop="handleSelectModel(item)"
-                    >编辑</el-button
-                  >
+                  <el-button size="small" @click.stop="handleSelectModel(item)">编辑</el-button>
                 </div>
               </div>
             </li>
@@ -68,8 +64,7 @@
         <div
           class="discountAdvert"
           :style="{
-            'background-image':
-              'url(' + discountAdvertBg + ')',
+            'background-image': 'url(' + discountAdvertBg + ')',
           }"
         >
           <div>
@@ -81,9 +76,7 @@
               <img :src="item.img" width="190" height="210" alt="" />
               <div class="setup-box">
                 <div>
-                  <el-button size="small" @click.stop="handleSelectModel(item)"
-                    >编辑</el-button
-                  >
+                  <el-button size="small" @click.stop="handleSelectModel(item)">编辑</el-button>
                 </div>
               </div>
             </div>
@@ -97,9 +90,7 @@
               <img :src="item.img" width="240" height="105" alt="" />
               <div class="setup-box">
                 <div>
-                  <el-button size="small" @click.stop="handleSelectModel(item)"
-                    >编辑</el-button
-                  >
+                  <el-button size="small" @click.stop="handleSelectModel(item)">编辑</el-button>
                 </div>
               </div>
             </div>
@@ -142,23 +133,16 @@
     <!-- 横幅广告 -->
     <template v-if="element.type == 'bannerAdvert'">
       <div class="horizontal-advert setup-content width_1200_auto mb_20">
-        <img
-          v-if="element.options.img"
-          class="banner-ad-img"
-          :src="element.options.img"
-          alt=""
-        />
+        <img v-if="element.options.img" class="banner-ad-img" :src="element.options.img" alt="" />
         <div v-else class="default-con">
           <p>广告图片</p>
           <p>1200*自定义</p>
         </div>
         <div class="setup-box">
           <div>
-            <el-button
-              size="small"
-              @click.stop="handleSelectModel(element.options)"
-              >编辑</el-button
-            >
+            <el-button size="small" @click.stop="handleSelectModel(element.options)">
+              编辑
+            </el-button>
           </div>
         </div>
       </div>
@@ -232,16 +216,12 @@
               :disabled="!!selected.type && selected.type !== 'link'"
               placeholder="https://"
             />
-            <el-button size="small" type="primary" @click="handleSelectLink"
-              >选择链接</el-button
-            >
+            <el-button size="small" type="primary" @click="handleSelectLink">选择链接</el-button>
           </div>
         </div>
         <div class="modal-form-item">
           <span class="modal-label">选择图片：</span>
-          <el-button size="small" type="primary" @click="handleSelectImg"
-            >选择图片</el-button
-          >
+          <el-button size="small" type="primary" @click="handleSelectImg">选择图片</el-button>
         </div>
       </div>
       <template #footer>
@@ -355,10 +335,14 @@ function handleSelectLink(_item?: unknown, _index?: number) {
   liliDialogRef.value?.open("link");
 }
 // 确定选择链接
-function selectedLink(val: { ___type?: string; url?: string; title?: string; [key: string]: unknown }) {
+function selectedLink(val: {
+  ___type?: string;
+  url?: string;
+  title?: string;
+  [key: string]: unknown;
+}) {
   selected.value.url = formatLinkType(val);
-  selected.value.type =
-    val.___type === "other" && val.url === "" ? "link" : "other";
+  selected.value.type = val.___type === "other" && val.url === "" ? "link" : "other";
 }
 
 function handleSelectImg() {
@@ -688,4 +672,3 @@ function handleConfirmModal() {
   }
 }
 </style>
-

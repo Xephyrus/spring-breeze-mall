@@ -53,7 +53,6 @@ type RegionRow = {
   children?: RegionRow[];
 };
 
-
 type MessageHandle = { close: () => void };
 
 const loading = ref(false);
@@ -103,11 +102,7 @@ function loadRoot() {
     });
 }
 
-function loadChildren(
-  row: RegionRow,
-  _treeNode: unknown,
-  resolve: (data: RegionRow[]) => void
-) {
+function loadChildren(row: RegionRow, _treeNode: unknown, resolve: (data: RegionRow[]) => void) {
   getChildRegion(row.id!).then((res) => {
     if (!res.result?.length) {
       resolve([]);

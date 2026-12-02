@@ -2,29 +2,45 @@
   <div class="wrapper">
     <!-- 一级分类 -->
     <div class="list">
-      <div class="list-item" :class="{ active: parentIndex === cateIndex }" @click="handleClickChild(cate, cateIndex)" v-for="(cate, cateIndex) in categoryList" :key="cateIndex">
-        {{cate.name}}
+      <div
+        class="list-item"
+        :class="{ active: parentIndex === cateIndex }"
+        @click="handleClickChild(cate, cateIndex)"
+        v-for="(cate, cateIndex) in categoryList"
+        :key="cateIndex"
+      >
+        {{ cate.name }}
       </div>
     </div>
     <!-- 二级分类 -->
     <div class="list">
       <template v-if="secondLevel.length != 0">
-        <div class="list-item" :class="{ active: secondIndex === secondI }" @click="handleClickSecondChild(second, secondI)" v-for="(second, secondI) in secondLevel"
-          :key="secondI">
-          {{second.name}}
+        <div
+          class="list-item"
+          :class="{ active: secondIndex === secondI }"
+          @click="handleClickSecondChild(second, secondI)"
+          v-for="(second, secondI) in secondLevel"
+          :key="secondI"
+        >
+          {{ second.name }}
         </div>
       </template>
     </div>
     <!--三级分类 -->
     <div class="list">
       <template v-if="thirdLevel.length != 0">
-        <div class="list-item" :class="{ active: thirdIndex === thirdI }" @click="handleClickthirdChild(third, thirdI)" v-for="(third, thirdI) in thirdLevel" :key="thirdI">
-          {{third.name}}
+        <div
+          class="list-item"
+          :class="{ active: thirdIndex === thirdI }"
+          @click="handleClickthirdChild(third, thirdI)"
+          v-for="(third, thirdI) in thirdLevel"
+          :key="thirdI"
+        >
+          {{ third.name }}
         </div>
       </template>
     </div>
   </div>
-
 </template>
 <script setup lang="ts">
 import { onMounted, ref } from "vue";
@@ -35,8 +51,8 @@ const emit = defineEmits(["selected"]);
 // 无 defineExpose：grep seller/src 全量确认无外部 ref/$refs/$parent 访问本组件成员
 // （link-dialog.vue 的 $refs["lili-component"][0].type 写入指向首个 tab 的 goods-dialog，与本组件无关；
 //   shop/wap/decorate.vue 仅通过 @selected 事件交互）
-const parentIndex = ref<number | ''>(''); // 分类父级下标
-const secondIndex = ref<number | ''>(''); // 分类二级下标
+const parentIndex = ref<number | "">(""); // 分类父级下标
+const secondIndex = ref<number | "">(""); // 分类二级下标
 /** 分类节点（后端分类树，模板里会补充 ___type / allId） */
 interface CategoryNode {
   id?: string | number;
@@ -48,7 +64,7 @@ interface CategoryNode {
   [key: string]: unknown;
 }
 
-const thirdIndex = ref<number | ''>(''); // 分类三级下标
+const thirdIndex = ref<number | "">(""); // 分类三级下标
 const categoryList = ref<CategoryNode[]>([]); // 分类列表一级数据
 const secondLevel = ref<CategoryNode[]>([]); // 分类列表二级数据
 const thirdLevel = ref<CategoryNode[]>([]); // 分类列表三级数据
@@ -84,25 +100,25 @@ function handleClickChild(item: CategoryNode, index: number): void {
   item.___type = "category";
   item.allId = item.id;
 
-  secondIndex.value = '';
-  thirdIndex.value = '';
-  thirdLevel.value = []
+  secondIndex.value = "";
+  thirdIndex.value = "";
+  thirdLevel.value = [];
   emit("selected", [item]);
 }
 // 点击二级
 function handleClickSecondChild(second: CategoryNode, index: number): void {
   second.___type = "category";
-  second.allId = `${second.parentId},${second.id}`
+  second.allId = `${second.parentId},${second.id}`;
 
   secondIndex.value = index;
   thirdLevel.value = second.children || [];
-  thirdIndex.value = '';
+  thirdIndex.value = "";
   emit("selected", [second]);
 }
 // 点击三级
 function handleClickthirdChild(item: CategoryNode, index: number): void {
   item.___type = "category";
-  item.allId = `${categoryList.value[Number(parentIndex.value)]?.id ?? ""},${item.parentId},${item.id}`
+  item.allId = `${categoryList.value[Number(parentIndex.value)]?.id ?? ""},${item.parentId},${item.id}`;
   emit("selected", [item]);
   thirdIndex.value = index;
 }

@@ -80,10 +80,7 @@ const selectedIndex = ref(9999999);
 const urls = window.location.href;
 if (urls.indexOf("/floor-list/renovation") != -1) {
   linkList.value = linkList.value.filter(
-    (item) =>
-      item.title !== "砍价" &&
-      item.title !== "小程序直播" &&
-      item.title !== "积分商城"
+    (item) => item.title !== "砍价" && item.title !== "小程序直播" && item.title !== "积分商城",
   );
   linkVisible.value = true;
 } else {
@@ -91,22 +88,23 @@ if (urls.indexOf("/floor-list/renovation") != -1) {
 }
 
 function showLinkItem(item: OtherLinkItem) {
-  return (
-    (item.title !== "拼团频道" && item.title !== "签到") ||
-    route.name !== "renovation"
-  );
+  return (item.title !== "拼团频道" && item.title !== "签到") || route.name !== "renovation";
 }
 
 function handleLink(val: OtherLinkItem, index: number) {
   if (val.title === "自定义链接" || val.title === "外部链接") {
-    ElMessageBox.prompt("请输入链接地址（支持站内相对路径如 /cart 或外部网址如 https://...）：", "自定义链接", {
-      confirmButtonText: "确定",
-      cancelButtonText: "取消",
-      inputValue: val.url || "",
-      inputPlaceholder: "例如 /cart 或 https://...",
-      inputPattern: /^\S+$/,
-      inputErrorMessage: "链接地址不能为空",
-    })
+    ElMessageBox.prompt(
+      "请输入链接地址（支持站内相对路径如 /cart 或外部网址如 https://...）：",
+      "自定义链接",
+      {
+        confirmButtonText: "确定",
+        cancelButtonText: "取消",
+        inputValue: val.url || "",
+        inputPlaceholder: "例如 /cart 或 https://...",
+        inputPattern: /^\S+$/,
+        inputErrorMessage: "链接地址不能为空",
+      },
+    )
       .then(({ value }) => {
         const itemData = {
           ...val,

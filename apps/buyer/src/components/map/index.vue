@@ -1,6 +1,5 @@
 <template>
   <div class="map">
-
     <div class="address">{{ addrContent.address }}</div>
     <div id="map-container"></div>
 
@@ -71,7 +70,7 @@ interface AMapMapInstance {
 interface AMapAutoCompleteInstance {
   search(
     keyword: string,
-    callback: (status: string, result: { info?: string; tips?: unknown }) => void
+    callback: (status: string, result: { info?: string; tips?: unknown }) => void,
   ): void;
 }
 
@@ -101,7 +100,6 @@ watch(mapSearch, function (val) {
 });
 
 function ok() {
-
   if (addrContent.value && addrContent.value.regeocode) {
     const component = addrContent.value.regeocode.addressComponent;
     const params = {
@@ -118,9 +116,8 @@ function ok() {
       }
     });
   } else {
-    Message.error('未获取到坐标信息！请查看高德API配置是否正确')
+    Message.error("未获取到坐标信息！请查看高德API配置是否正确");
   }
-
 }
 
 function init() {
@@ -173,7 +170,7 @@ function init() {
       });
     })
     .catch((e: unknown) => {
-      console.warn('地图组件加载失败', e);
+      console.warn("地图组件加载失败", e);
     });
 }
 

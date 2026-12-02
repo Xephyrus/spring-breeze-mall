@@ -1,46 +1,33 @@
 <template>
   <div class="line flex flex-j-sb">
-    <div class="column" v-for="(item,index) in data.options.list" :key="index">
+    <div class="column" v-for="(item, index) in data.options.list" :key="index">
       <div v-if="!item.img" class="placeholder">占位符</div>
-      <img alt="楼层图片" v-else :src="item.img" class="three-column-img">
+      <img alt="楼层图片" v-else :src="item.img" class="three-column-img" />
     </div>
     <div class="setup-box">
       <div>
-        <el-button
-          size="small"
-          @click.stop="handleSelectModel"
-        >编辑</el-button
-        >
+        <el-button size="small" @click.stop="handleSelectModel">编辑</el-button>
       </div>
     </div>
     <el-dialog
       v-model="showModal"
       title="装修"
-      
       width="800"
-      
       :close-on-click-modal="false"
-     append-to-body destroy-on-close>
+      append-to-body
+      destroy-on-close
+    >
       <div class="modal-tab-bar">
-        <div v-for="(item,index) in draftList" :key="index">
-          <img alt="楼层图片" :src="item.img" class="three-column-img">
-          <div>推荐尺寸：{{item.size}}</div>
-          <el-button
-            size="small"
-            class="ml_10"
-            type="primary"
-            @click="handleSelectImg(index)"
-          >选择图片</el-button
-          >
-          <el-button
-            size="small"
-            class="ml_10"
-            type="primary"
-            @click="handleSelectLink(index)"
-          >选择链接</el-button
-          >
+        <div v-for="(item, index) in draftList" :key="index">
+          <img alt="楼层图片" :src="item.img" class="three-column-img" />
+          <div>推荐尺寸：{{ item.size }}</div>
+          <el-button size="small" class="ml_10" type="primary" @click="handleSelectImg(index)">
+            选择图片
+          </el-button>
+          <el-button size="small" class="ml_10" type="primary" @click="handleSelectLink(index)">
+            选择链接
+          </el-button>
         </div>
-
       </div>
       <template #footer>
         <el-button @click="handleCancelModal">取消</el-button>
@@ -76,8 +63,8 @@ defineOptions({ name: "oneRowThreeColumns" });
 const props = defineProps({
   data: {
     type: Object,
-    default: () => ({})
-  }
+    default: () => ({}),
+  },
 });
 
 /**
@@ -143,8 +130,7 @@ function selectedGoodsData(val: Array<Record<string, unknown>>) {
 function selectedLink(val: { url?: string; title?: string; ___type?: string }) {
   const item = draftList.value[current.value];
   item.url = formatLinkType(val);
-  item.type =
-    val.___type === "other" && val.url === "" ? "link" : "other";
+  item.type = val.___type === "other" && val.url === "" ? "link" : "other";
 }
 
 function handleSelectLink(index: number) {
@@ -179,29 +165,29 @@ function handleConfirmModal() {
 
 <style scoped lang="scss">
 @import "@spring-breeze/shared/styles/setup-box.scss";
-.three-column-img{
-  width:385px;
-  height: 165px
+.three-column-img {
+  width: 385px;
+  height: 165px;
 }
-.line:hover{
-  >.setup-box{
+.line:hover {
+  > .setup-box {
     display: block;
   }
 }
-.placeholder{
+.placeholder {
   background: #666;
   width: 100%;
   height: 100%;
 }
-.line{
+.line {
   position: relative;
   justify-content: space-between;
 }
-.column{
+.column {
   width: 385px;
   height: 165px;
 
-  >img{
+  > img {
     width: 100%;
     height: 100%;
   }

@@ -2,42 +2,40 @@
   <div class="own-space">
     <el-card class="own-space-new">
       <div class="own-wrap">
-        <div style="width:240px">
+        <div style="width: 240px">
           <el-menu :default-active="activeName" @select="changeMenu">
             <el-menu-item index="基本信息">基本信息</el-menu-item>
             <el-menu-item index="安全设置">安全设置</el-menu-item>
           </el-menu>
         </div>
-        <div style="padding: 8px 40px;width:100%">
+        <div style="padding: 8px 40px; width: 100%">
           <div class="title">{{ currMenu }}</div>
           <div>
-            <div v-show="currMenu=='基本信息'">
+            <div v-show="currMenu == '基本信息'">
               <el-form ref="userFormRef" :model="userForm" label-width="90px" label-position="left">
                 <el-form-item label="用户头像：">
-                  <upload-pic-thumb
-                    v-model="userForm.avatar"
-                    :multiple="false"
-                  ></upload-pic-thumb>
+                  <upload-pic-thumb v-model="userForm.avatar" :multiple="false"></upload-pic-thumb>
                 </el-form-item>
 
                 <el-form-item label="用户名：">
                   {{ userForm.username }}
                 </el-form-item>
                 <el-form-item label="昵称：" prop="nickName">
-                  <el-input maxlength="20" v-model="userForm.nickName" style="width: 250px"/>
+                  <el-input maxlength="20" v-model="userForm.nickName" style="width: 250px" />
                 </el-form-item>
                 <el-form-item>
                   <el-button
                     type="primary"
-                    style="width: 100px;margin-right:5px"
+                    style="width: 100px; margin-right: 5px"
                     :loading="saveLoading"
                     @click="saveEdit"
-                  >保存
+                  >
+                    保存
                   </el-button>
                 </el-form-item>
               </el-form>
             </div>
-            <div v-show="currMenu=='安全设置'" class="safe">
+            <div v-show="currMenu == '安全设置'" class="safe">
               <div class="item">
                 <div>
                   <div class="title">账户密码</div>
@@ -51,16 +49,13 @@
         </div>
       </div>
     </el-card>
-
   </div>
 </template>
 
 <script setup lang="ts">
 import { onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
-import {
-  userInfoEdit,
-} from "@/api/index";
+import { userInfoEdit } from "@/api/index";
 import uploadPicThumb from "@/components/lili/upload-pic-thumb.vue";
 import Cookies from "js-cookie";
 import util from "@/libs/util";
@@ -77,7 +72,6 @@ type UserForm = {
   [key: string]: unknown;
 };
 
-
 const router = useRouter();
 
 const appStore = useAppStore();
@@ -85,10 +79,11 @@ const appStore = useAppStore();
 const userFormRef = ref<FormInstance | null>(null);
 
 const activeName = ref("基本信息"); // 激活的tab
-const userForm = ref<UserForm>({ // 用户信息
+const userForm = ref<UserForm>({
+  // 用户信息
   avatar: "",
   nickName: "",
-  username: ""
+  username: "",
 });
 
 const saveLoading = ref(false); //loading 状态
@@ -113,7 +108,7 @@ function init() {
 function changePassword() {
   util.openNewPage("change-password");
   router.push({
-    name: "change-password"
+    name: "change-password",
   });
 }
 
@@ -134,10 +129,9 @@ function saveEdit() {
       Cookies.set("userInfoManager", JSON.stringify(userForm.value));
       // 更新头像
       appStore.setAvatarPath(userForm.value.avatar);
-      setTimeout(()=>{
-        router.go(0)
-      },500)
-
+      setTimeout(() => {
+        router.go(0);
+      }, 500);
     }
   });
 }
@@ -147,7 +141,7 @@ onMounted(() => {
 });
 </script>
 <style lang="scss" scoped>
-  .own-space {
+.own-space {
   .own-space-new {
     :deep(.el-card__body) {
       padding: 16px 16px 16px 0;
@@ -159,7 +153,7 @@ onMounted(() => {
 
     .title {
       font-size: 20px;
-      color: rgba(0, 0, 0, .85);
+      color: rgba(0, 0, 0, 0.85);
       line-height: 28px;
       font-weight: 500;
       margin-bottom: 12px;
@@ -178,14 +172,14 @@ onMounted(() => {
         border-bottom: 1px solid #e8e8e8;
 
         .title {
-          color: rgba(0, 0, 0, .65);
+          color: rgba(0, 0, 0, 0.65);
           margin-bottom: 4px;
           font-size: 14px;
           line-height: 22px;
         }
 
         .desc {
-          color: rgba(0, 0, 0, .45);
+          color: rgba(0, 0, 0, 0.45);
           font-size: 14px;
           line-height: 22px;
 
@@ -206,11 +200,10 @@ onMounted(() => {
   }
 }
 
-:deep(.upload-list){
+:deep(.upload-list) {
   img {
     width: 100%;
     height: 100%;
   }
 }
-
 </style>

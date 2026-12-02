@@ -11,10 +11,9 @@
         >
           <el-icon class="message-tab-icon"><component :is="item.icon" /></el-icon>
           <span>{{ item.title }}</span>
-          <span
-            v-if="item.type === 'unread' && unReadCount > 0"
-            class="message-tab-badge"
-          >{{ unReadCount > 99 ? "99+" : unReadCount }}</span>
+          <span v-if="item.type === 'unread' && unReadCount > 0" class="message-tab-badge">
+            {{ unReadCount > 99 ? "99+" : unReadCount }}
+          </span>
         </div>
       </div>
 
@@ -31,10 +30,9 @@
               <el-icon :size="18"><component :is="currentTypeIcon" /></el-icon>
             </div>
             <div class="message-card-main">
-              <div
-                class="message-card-title"
-                :class="{ unread: currentMessageType === 'unread' }"
-              >{{ row.title }}</div>
+              <div class="message-card-title" :class="{ unread: currentMessageType === 'unread' }">
+                {{ row.title }}
+              </div>
               <div class="message-card-summary">{{ contentText(row.content) }}</div>
             </div>
             <div class="message-card-side">
@@ -137,9 +135,12 @@ onMounted(() => {
   getAll();
 });
 
-watch(() => route, (to) => {
-  if (to.name === "message-index") getAll();
-});
+watch(
+  () => route,
+  (to) => {
+    if (to.name === "message-index") getAll();
+  },
+);
 
 function contentText(html?: string | null): string {
   if (!html) return "";
@@ -179,8 +180,7 @@ function refreshUnreadCount() {
   API_Index.getAllMessage(params).then((res) => {
     if (res.success) {
       const result = res.result as
-        | { UN_READY?: { total?: number; records?: MessageRow[] } }
-        | undefined;
+        { UN_READY?: { total?: number; records?: MessageRow[] } } | undefined;
       unReadCount.value = result?.UN_READY?.total ?? 0;
       appStore.setUnreadMessageCount(unReadCount.value);
     }
@@ -192,8 +192,7 @@ function getAll() {
     loading.value = false;
     if (res.success) {
       const result = res.result as
-        | { UN_READY?: { total?: number; records?: MessageRow[] } }
-        | undefined;
+        { UN_READY?: { total?: number; records?: MessageRow[] } } | undefined;
       unReadCount.value = result?.UN_READY?.total ?? 0;
       appStore.setUnreadMessageCount(unReadCount.value);
       currentMesList.value = result?.UN_READY?.records ?? [];

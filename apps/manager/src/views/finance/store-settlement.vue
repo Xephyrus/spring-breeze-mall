@@ -44,7 +44,6 @@ type SettlementRow = {
   completeBillAmount?: number | string;
 };
 
-
 const loading = ref(false);
 
 const dateRange = ref<string[]>([]);

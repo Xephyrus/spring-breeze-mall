@@ -14,23 +14,19 @@
           alt="icon"
         />
         <el-icon v-else class="all-icon-svg"><Menu /></el-icon>
-        <span class="all-text">{{ options.allCategoryText || '全部分类' }}</span>
+        <span class="all-text">{{ options.allCategoryText || "全部分类" }}</span>
         <el-icon class="all-arrow"><ArrowDown /></el-icon>
       </div>
 
       <!-- 2. 分类导航项水平列表 -->
       <ul class="nav-items-ul">
-        <li
-          v-for="(item, idx) in options.navItems"
-          :key="idx"
-          class="nav-li"
-        >
+        <li v-for="(item, idx) in options.navItems" :key="idx" class="nav-li">
           <router-link
             :to="item.url || '/'"
             class="nav-link"
             :style="{
               '--text-color': options.textColor || '#334155',
-              '--active-color': options.activeColor || '#e11d48'
+              '--active-color': options.activeColor || '#e11d48',
             }"
             active-class="is-active"
           >
@@ -51,25 +47,25 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
-import { Menu, ArrowDown } from '@element-plus/icons-vue';
+import { computed } from "vue";
+import { Menu, ArrowDown } from "@element-plus/icons-vue";
 
 const props = defineProps({
   options: {
     type: Object,
-    default: () => ({})
+    default: () => ({}),
   },
   componentStyle: {
     type: Object,
-    default: () => ({})
-  }
+    default: () => ({}),
+  },
 });
 
 const customStyle = computed(() => {
   const s = props.componentStyle || {};
   return {
-    backgroundColor: s.backgroundColor || '#ffffff',
-    height: `${s.height || 42}px`
+    backgroundColor: s.backgroundColor || "#ffffff",
+    height: `${s.height || 42}px`,
   };
 });
 </script>
@@ -171,7 +167,8 @@ const customStyle = computed(() => {
             transition: transform 0.2s ease;
           }
 
-          &:hover, &.is-active {
+          &:hover,
+          &.is-active {
             color: var(--active-color, #e11d48) !important;
 
             .cat-icon {

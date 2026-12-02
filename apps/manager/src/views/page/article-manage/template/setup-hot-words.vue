@@ -25,13 +25,13 @@
               </div>
             </div>
             <div class="item-actions">
-              <el-button
-                type="primary"
-                @click="formValidate.hotWordsSettingItems.splice(index, 1)"
-              >
+              <el-button type="primary" @click="formValidate.hotWordsSettingItems.splice(index, 1)">
                 删除
               </el-button>
-              <el-button v-if="index === formValidate.hotWordsSettingItems.length - 1" @click="addSetItem">
+              <el-button
+                v-if="index === formValidate.hotWordsSettingItems.length - 1"
+                @click="addSetItem"
+              >
                 添加配置
               </el-button>
             </div>

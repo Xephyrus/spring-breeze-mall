@@ -10,10 +10,7 @@
       <model-carousel1 :data="element" class="mb_20"></model-carousel1>
     </template>
     <template v-if="element.type == 'carousel2'">
-      <model-carousel2
-        :data="element"
-        class="mb_20 width_1200_auto"
-      ></model-carousel2>
+      <model-carousel2 :data="element" class="mb_20 width_1200_auto"></model-carousel2>
     </template>
     <!-- 热门广告 -->
     <template v-if="element.type == 'hotAdvert'">
@@ -28,11 +25,7 @@
         </div>
         <ul class="advert-list">
           <template v-for="(item, index) in element.options.list" :key="index">
-            <li
-              v-if="index !== 0"
-              @click="linkTo(item.url)"
-              class="hover-pointer"
-            >
+            <li v-if="index !== 0" @click="linkTo(item.url)" class="hover-pointer">
               <img :src="item.img" alt="" />
             </li>
           </template>
@@ -107,17 +100,11 @@
     </template>
     <!-- 新品排行 -->
     <template v-if="element.type == 'newGoodsSort'">
-      <new-goods-sort
-        :data="element"
-        class="mb_20 width_1200_auto"
-      ></new-goods-sort>
+      <new-goods-sort :data="element" class="mb_20 width_1200_auto"></new-goods-sort>
     </template>
     <!-- 首页广告 -->
     <template v-if="element.type == 'firstAdvert'">
-      <first-page-advert
-        :data="element"
-        class="mb_20 width_1200_auto"
-      ></first-page-advert>
+      <first-page-advert :data="element" class="mb_20 width_1200_auto"></first-page-advert>
     </template>
     <!-- 横幅广告 -->
     <template v-if="element.type == 'bannerAdvert' && element.options.img">
@@ -128,12 +115,8 @@
         <img class="bannerAd" :src="element.options.img" alt="" />
       </div>
     </template>
-    <template v-if="element.type == 'notEnough'"
-        >
-      <not-enough
-        :data="element"
-        class="mb_20 width_1200_auto"
-      ></not-enough>
+    <template v-if="element.type == 'notEnough'">
+      <not-enough :data="element" class="mb_20 width_1200_auto"></not-enough>
     </template>
   </div>
 </template>
@@ -154,7 +137,6 @@ import onlyGoodsModel from "./model-list/only-goods-model.vue";
 import mixModel from "./model-list/mix-model.vue";
 import forYour from "./model-list/for-your.vue";
 import decorateImgUrl from "@/assets/images/decorate.png";
-
 
 defineOptions({ name: "modelFormItem" });
 
@@ -277,5 +259,4 @@ const decorateImg = ref(decorateImgUrl);
     }
   }
 }
-
 </style>

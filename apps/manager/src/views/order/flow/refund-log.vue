@@ -53,14 +53,30 @@
         class="mt_10"
         style="width: 100%"
       >
-        <el-table-column prop="afterSaleNo" label="售后单号" min-width="150" show-overflow-tooltip />
+        <el-table-column
+          prop="afterSaleNo"
+          label="售后单号"
+          min-width="150"
+          show-overflow-tooltip
+        />
         <el-table-column prop="orderSn" label="订单号" min-width="150" show-overflow-tooltip />
-        <el-table-column prop="paymentReceivableNo" label="第三方付款流水" min-width="150" show-overflow-tooltip />
-        <el-table-column prop="receivableNo" label="第三方退款流水" min-width="130" show-overflow-tooltip />
+        <el-table-column
+          prop="paymentReceivableNo"
+          label="第三方付款流水"
+          min-width="150"
+          show-overflow-tooltip
+        />
+        <el-table-column
+          prop="receivableNo"
+          label="第三方退款流水"
+          min-width="130"
+          show-overflow-tooltip
+        />
         <el-table-column label="退款金额" min-width="120">
           <template #default="{ row }">
             <span v-if="row" :style="{ color: $mainColor }">
-              {{ unitPrice(row.totalAmount, "￥") }}</span>
+              {{ unitPrice(row.totalAmount, "￥") }}
+            </span>
           </template>
         </el-table-column>
         <el-table-column prop="createTime" label="申请时间" min-width="120" show-overflow-tooltip />
@@ -72,16 +88,10 @@
                 <el-tag v-if="!row.errorMessage" type="danger">未退款</el-tag>
                 <el-tooltip v-else placement="left">
                   <template #content>
-                    <div
-                      v-if="row.paymentName == 'WECHAT'"
-                      style="white-space: normal"
-                    >
+                    <div v-if="row.paymentName == 'WECHAT'" style="white-space: normal">
                       {{ row.errorMessage ? JSON.parse(row.errorMessage).message : "" }}
                     </div>
-                    <div
-                      v-if="row.paymentName == 'ALIPAY'"
-                      style="white-space: normal"
-                    >
+                    <div v-if="row.paymentName == 'ALIPAY'" style="white-space: normal">
                       {{ row.errorMessage || "" }}
                     </div>
                   </template>
@@ -93,7 +103,15 @@
         </el-table-column>
       </el-table>
       <div class="mt_10" style="display: flex; justify-content: flex-end">
-        <TablePager v-model:page="searchForm.pageNumber" v-model:size="searchForm.pageSize" :total="total" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[20, 50, 100]" @current-change="changePage" @size-change="changePageSize" />
+        <TablePager
+          v-model:page="searchForm.pageNumber"
+          v-model:size="searchForm.pageSize"
+          :total="total"
+          layout="total, sizes, prev, pager, next, jumper"
+          :page-sizes="[20, 50, 100]"
+          @current-change="changePage"
+          @size-change="changePageSize"
+        />
       </div>
     </el-card>
   </div>
@@ -111,14 +129,18 @@ defineOptions({ name: "refundLog" });
 const searchFormRef = ref<FormRefLike | null>(null);
 
 const selectDate = ref<string[] | null>(null);
-const { loading, data, total, searchForm, getDataList } = useTable(
-  API_Order.refundLog,
-  {
-    pageSize: 20,
-    immediate: false,
-    form: { sort: "createTime", order: "desc", startDate: "", endDate: "", orderSn: "", isRefund: "" },
-  }
-);
+const { loading, data, total, searchForm, getDataList } = useTable(API_Order.refundLog, {
+  pageSize: 20,
+  immediate: false,
+  form: {
+    sort: "createTime",
+    order: "desc",
+    startDate: "",
+    endDate: "",
+    orderSn: "",
+    isRefund: "",
+  },
+});
 
 function init() {
   getDataList();

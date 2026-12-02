@@ -11,11 +11,7 @@
         <h4>交易概况</h4>
         <div class="flex">
           <div class="transactionList">
-            <div
-              class="transaction-item"
-              v-for="(item, index) in transactionList"
-              :key="index"
-            >
+            <div class="transaction-item" v-for="(item, index) in transactionList" :key="index">
               <h4>{{ item.label }}</h4>
               <div class="transaction-card" v-if="item.label == '转换'">
                 <div class="card-item">
@@ -106,7 +102,8 @@
               <div class="funnel-gap">
                 <span class="funnel-tag">
                   <span class="funnel-tag-arrow">↓</span>
-                  下单转化率 <b>{{ overViewList.orderConversionRate || "0%" }}</b>
+                  下单转化率
+                  <b>{{ overViewList.orderConversionRate || "0%" }}</b>
                 </span>
               </div>
               <div class="funnel-layer funnel-layer-order">
@@ -116,7 +113,8 @@
               <div class="funnel-gap">
                 <span class="funnel-tag">
                   <span class="funnel-tag-arrow">↓</span>
-                  付款转化率 <b>{{ overViewList.paymentsConversionRate || "0%" }}</b>
+                  付款转化率
+                  <b>{{ overViewList.paymentsConversionRate || "0%" }}</b>
                 </span>
               </div>
               <div class="funnel-layer funnel-layer-pay">
@@ -125,7 +123,9 @@
               </div>
               <div class="funnel-total">
                 <span class="funnel-total-label">整体转化率</span>
-                <span class="funnel-total-val">{{ overViewList.overallConversionRate || "0%" }}</span>
+                <span class="funnel-total-val">
+                  {{ overViewList.overallConversionRate || "0%" }}
+                </span>
               </div>
             </div>
           </div>
@@ -169,7 +169,8 @@
             <el-table-column label="价格" min-width="110">
               <template #default="{ row }">
                 <span v-if="row" :style="{ color: mainColor }">
-                  {{ $filters.unitPrice(row.flowPrice, "￥") }}</span>
+                  {{ $filters.unitPrice(row.flowPrice, "￥") }}
+                </span>
               </template>
             </el-table-column>
           </el-table>
@@ -191,7 +192,12 @@
                 />
               </template>
             </el-table-column>
-            <el-table-column prop="goodsName" label="商品名称" min-width="140" show-overflow-tooltip />
+            <el-table-column
+              prop="goodsName"
+              label="商品名称"
+              min-width="140"
+              show-overflow-tooltip
+            />
             <el-table-column prop="storeName" label="商家名称" min-width="120" />
             <el-table-column label="售后单类型" min-width="100">
               <template #default="{ row }">
@@ -211,7 +217,8 @@
             <el-table-column label="申请退款金额" min-width="120">
               <template #default="{ row }">
                 <span v-if="row" :style="{ color: mainColor }">
-                  {{ $filters.unitPrice(row.applyRefundPrice, "￥") }}</span>
+                  {{ $filters.unitPrice(row.applyRefundPrice, "￥") }}
+                </span>
               </template>
             </el-table-column>
             <el-table-column prop="reason" label="申请原因" min-width="120" show-overflow-tooltip />
@@ -385,7 +392,7 @@ watch(
   (val) => {
     getOrderList();
   },
-  { deep: true, immediate: true }
+  { deep: true, immediate: true },
 );
 watch(orderOrRefund, () => {
   showRecords.value = false;
@@ -397,14 +404,14 @@ watch(
   () => {
     initOrderChartList();
   },
-  { deep: true }
+  { deep: true },
 );
 watch(
   overViewParams,
   () => {
     initOrderOverViewList();
   },
-  { deep: true }
+  { deep: true },
 );
 
 // 订单图
@@ -427,16 +434,10 @@ function initOrderChart(): void {
 
   chart.line().position("createTime*price").label("price").color("title").shape("smooth");
 
-  chart
-    .point()
-    .position("createTime*price")
-    .label("price")
-    .color("title")
-    .shape("circle")
-    .style({
-      stroke: "#fff",
-      lineWidth: 1,
-    });
+  chart.point().position("createTime*price").label("price").color("title").shape("circle").style({
+    stroke: "#fff",
+    lineWidth: 1,
+  });
   chart.area().position("createTime*price").color("title").shape("smooth");
 
   chart.render();
@@ -491,9 +492,7 @@ async function getOrderList(): Promise<void> {
       : await API_Goods.statisticsOrderRefundList(refundParams.value);
   if (res.success) {
     showRecords.value = true;
-    const page = res.result as unknown as
-      | { records?: OrderListRow[]; total?: number }
-      | undefined;
+    const page = res.result as unknown as { records?: OrderListRow[]; total?: number } | undefined;
     data.value = page?.records ?? [];
     total.value = page?.total ?? 0;
   }

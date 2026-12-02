@@ -1,9 +1,7 @@
 <template>
   <div
     class="decor-carousel"
-    :class="[
-      isMini ? 'is-mini' : (isCompact ? 'is-compact' : '')
-    ]"
+    :class="[isMini ? 'is-mini' : isCompact ? 'is-compact' : '']"
     :style="customStyle"
   >
     <el-carousel
@@ -16,11 +14,7 @@
     >
       <el-carousel-item v-for="(slide, idx) in slidesList" :key="idx">
         <router-link :to="slide.url || '/'" class="slide-link">
-          <img
-            :src="slide.img"
-            :alt="slide.title || 'banner'"
-            class="slide-img"
-          />
+          <img :src="slide.img" :alt="slide.title || 'banner'" class="slide-img" />
         </router-link>
       </el-carousel-item>
     </el-carousel>
@@ -28,62 +22,80 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed } from "vue";
 
 const props = defineProps({
   options: {
     type: Object,
-    default: () => ({})
+    default: () => ({}),
   },
   componentStyle: {
     type: Object,
-    default: () => ({})
+    default: () => ({}),
   },
   rowStyle: {
     type: Object,
-    default: () => ({})
-  }
+    default: () => ({}),
+  },
 });
 
-const isMini = computed(() => props.componentStyle?.widthRatio === '16.67%');
+const isMini = computed(() => props.componentStyle?.widthRatio === "16.67%");
 
-const isCompact = computed(() => props.componentStyle?.widthRatio === '33.33%');
+const isCompact = computed(() => props.componentStyle?.widthRatio === "33.33%");
 
 const slidesList = computed(() => {
   if (Array.isArray(props.options.list) && props.options.list.length > 0) {
     return props.options.list;
   }
   if (Array.isArray(props.options.banners) && props.options.banners.length > 0) {
-    return props.options.banners.map(b => ({
+    return props.options.banners.map((b) => ({
       title: b.title,
       img: b.image || b.img || b.url,
-      url: b.url || b.link
+      url: b.url || b.link,
     }));
   }
   return [
-    { title: '潮流数码', img: 'https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/carousel/banner_1.png', url: '/goods-list?category=1' },
-    { title: '奢宠美妆', img: 'https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/carousel/banner_2.png', url: '/goods-list?category=2' },
-    { title: '运动潮流', img: 'https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/carousel/banner_3.png', url: '/goods-list?category=3' },
-    { title: '居家生活', img: 'https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/carousel/banner_4.png', url: '/goods-list?category=4' }
+    {
+      title: "潮流数码",
+      img: "https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/carousel/banner_1.png",
+      url: "/goods-list?category=1",
+    },
+    {
+      title: "奢宠美妆",
+      img: "https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/carousel/banner_2.png",
+      url: "/goods-list?category=2",
+    },
+    {
+      title: "运动潮流",
+      img: "https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/carousel/banner_3.png",
+      url: "/goods-list?category=3",
+    },
+    {
+      title: "居家生活",
+      img: "https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/carousel/banner_4.png",
+      url: "/goods-list?category=4",
+    },
   ];
 });
 
 const customStyle = computed(() => {
   const s = props.componentStyle || {};
-  const fit = props.options.fitMode || 'cover';
+  const fit = props.options.fitMode || "cover";
   const hasRowHeight = Boolean(props.rowStyle?.height && Number(props.rowStyle.height) > 0);
 
   const styleObj = {
-    borderRadius: Array.isArray(s.radius) && s.radius.some(r => r > 0)
-      ? `${s.radius[0]}px ${s.radius[1]}px ${s.radius[2]}px ${s.radius[3]}px`
-      : '8px',
-    backgroundColor: (s.backgroundColor && s.backgroundColor !== 'transparent') ? s.backgroundColor : '#ffffff',
-    '--carousel-fit': fit,
-    height: '100%',
-    minHeight: hasRowHeight ? '0' : '420px'
+    borderRadius:
+      Array.isArray(s.radius) && s.radius.some((r) => r > 0)
+        ? `${s.radius[0]}px ${s.radius[1]}px ${s.radius[2]}px ${s.radius[3]}px`
+        : "8px",
+    backgroundColor:
+      s.backgroundColor && s.backgroundColor !== "transparent" ? s.backgroundColor : "#ffffff",
+    "--carousel-fit": fit,
+    height: "100%",
+    minHeight: hasRowHeight ? "0" : "420px",
   };
 
-  if (props.options.aspectRatio === 'custom' && props.options.height) {
+  if (props.options.aspectRatio === "custom" && props.options.height) {
     styleObj.height = `${props.options.height}px`;
     styleObj.minHeight = `${props.options.height}px`;
   }
@@ -138,7 +150,7 @@ const customStyle = computed(() => {
         &.is-active .el-carousel__button {
           width: 16px;
           border-radius: 3px;
-          background-color: #409EFF;
+          background-color: #409eff;
         }
       }
     }

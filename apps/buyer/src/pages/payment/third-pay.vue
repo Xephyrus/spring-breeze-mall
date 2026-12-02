@@ -7,7 +7,11 @@
         <div class="left-tips-time">请您尽快完成支付，否则订单会被自动取消</div>
       </div>
       <div class="head-right">
-        <div>应付金额 <span class="price">{{ $filters.unitPrice($route.query.price) }}</span>元</div>
+        <div>
+          应付金额
+          <span class="price">{{ $filters.unitPrice($route.query.price) }}</span>
+          元
+        </div>
       </div>
     </div>
     <div class="content">
@@ -29,7 +33,8 @@
           />
         </div>
         <div v-if="!payError" class="intro">
-          <el-icon><Iphone /></el-icon> 请使用{{ payWayName }}扫码付款
+          <el-icon><Iphone /></el-icon>
+          请使用{{ payWayName }}扫码付款
         </div>
       </div>
       <div class="btn-div">
@@ -48,15 +53,15 @@
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { Message } from "@/utils/message";
-import { Iphone } from '@element-plus/icons-vue';
-import vueQr from 'vue-qr';
-import { payCallback, pay } from '@/api/pay.js';
+import { Iphone } from "@element-plus/icons-vue";
+import vueQr from "vue-qr";
+import { payCallback, pay } from "@/api/pay.js";
 
 const route = useRoute();
 
 const router = useRouter();
 
-const qrcode = ref('');
+const qrcode = ref("");
 
 const params = ref(route.query);
 
@@ -64,34 +69,34 @@ const num = ref(0);
 
 const payLoading = ref(false);
 
-const payError = ref('');
+const payError = ref("");
 let interval: ReturnType<typeof setInterval> | null = null;
 
 const payWayName = computed(() => {
-  return params.value.paymentMethod === 'ALIPAY' ? '支付宝' : '微信';
+  return params.value.paymentMethod === "ALIPAY" ? "支付宝" : "微信";
 });
 
-function formatPayError (rawMessage?: string) {
-  const message = (rawMessage || '').trim();
-  if (!message || message === '支付业务异常，请稍后重试') {
+function formatPayError(rawMessage?: string) {
+  const message = (rawMessage || "").trim();
+  if (!message || message === "支付业务异常，请稍后重试") {
     return `${payWayName.value}支付暂不可用，请稍后重试或选择其他支付方式`;
   }
   return message;
 }
 
-function clearPayPoll () {
+function clearPayPoll() {
   if (interval) {
     clearInterval(interval);
     interval = null;
   }
 }
 
-function handlePay () {
+function handlePay() {
   clearPayPoll();
   const params = route.query;
   payLoading.value = true;
-  payError.value = '';
-  qrcode.value = '';
+  payError.value = "";
+  qrcode.value = "";
   pay(params, { skipMessage: true })
     .then((res) => {
       payLoading.value = false;
@@ -111,7 +116,7 @@ function handlePay () {
     });
 }
 
-function callback () {
+function callback() {
   num.value++;
   if (num.value >= 7) {
     clearPayPoll();
@@ -122,7 +127,7 @@ function callback () {
   payCallback(params).then((res) => {
     if (res.result) {
       clearPayPoll();
-      router.push({ path: '/pay-done', query: { orderType: route.query.orderType } });
+      router.push({ path: "/pay-done", query: { orderType: route.query.orderType } });
     }
   });
 }
@@ -214,7 +219,7 @@ onBeforeUnmount(() => {
   }
 
   .btn-div {
-    margin:120px 0 0 30px;
+    margin: 120px 0 0 30px;
   }
 
   a {

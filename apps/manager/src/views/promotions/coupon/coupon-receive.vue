@@ -3,7 +3,13 @@
     <el-button style="margin-bottom: 10px" @click="back()">返回</el-button>
 
     <el-card>
-      <el-form ref="searchFormRef" :model="searchForm" inline label-width="90px" class="search-form mb_10">
+      <el-form
+        ref="searchFormRef"
+        :model="searchForm"
+        inline
+        label-width="90px"
+        class="search-form mb_10"
+      >
         <el-form-item label="优惠券名称" prop="couponName">
           <el-input
             v-model="searchForm.couponName"
@@ -21,13 +27,23 @@
           />
         </el-form-item>
         <el-form-item label="获取方式" prop="getType">
-          <el-select v-model="searchForm.getType" placeholder="请选择" clearable style="width: 240px">
+          <el-select
+            v-model="searchForm.getType"
+            placeholder="请选择"
+            clearable
+            style="width: 240px"
+          >
             <el-option label="免费获取" value="FREE" />
             <el-option label="活动获取" value="ACTIVITY" />
           </el-select>
         </el-form-item>
         <el-form-item label="优惠券状态" prop="memberCouponStatus">
-          <el-select v-model="searchForm.memberCouponStatus" placeholder="请选择" clearable style="width: 240px">
+          <el-select
+            v-model="searchForm.memberCouponStatus"
+            placeholder="请选择"
+            clearable
+            style="width: 240px"
+          >
             <el-option label="已领取" value="NEW" />
             <el-option label="已使用" value="USED" />
             <el-option label="已过期" value="EXPIRE" />
@@ -63,10 +79,17 @@
         @selection-change="changeSelect"
       >
         <el-table-column prop="memberName" label="会员名称" min-width="130" fixed="left" />
-        <el-table-column prop="couponName" label="优惠券名称" min-width="100" show-overflow-tooltip />
+        <el-table-column
+          prop="couponName"
+          label="优惠券名称"
+          min-width="100"
+          show-overflow-tooltip
+        />
         <el-table-column label="发布店铺" min-width="100">
           <template #default="{ row }">
-            <span v-if="row">{{ (asRow(row).storeName === "platform" && "平台") || asRow(row).storeName }}</span>
+            <span v-if="row">
+              {{ (asRow(row).storeName === "platform" && "平台") || asRow(row).storeName }}
+            </span>
           </template>
         </el-table-column>
         <el-table-column label="面额/折扣" width="100">
@@ -94,9 +117,15 @@
           <template #default="{ row }">
             <template v-if="row">
               <el-tag v-if="asRow(row).memberCouponStatus == 'NEW'" type="primary">已领取</el-tag>
-              <el-tag v-else-if="asRow(row).memberCouponStatus == 'USED'" type="success">已使用</el-tag>
-              <el-tag v-else-if="asRow(row).memberCouponStatus == 'EXPIRE'" type="danger">已过期</el-tag>
-              <el-tag v-else-if="asRow(row).memberCouponStatus == 'CLOSED'" type="info">已作废</el-tag>
+              <el-tag v-else-if="asRow(row).memberCouponStatus == 'USED'" type="success">
+                已使用
+              </el-tag>
+              <el-tag v-else-if="asRow(row).memberCouponStatus == 'EXPIRE'" type="danger">
+                已过期
+              </el-tag>
+              <el-tag v-else-if="asRow(row).memberCouponStatus == 'CLOSED'" type="info">
+                已作废
+              </el-tag>
               <el-tag v-else type="danger">未知</el-tag>
             </template>
           </template>
@@ -114,9 +143,15 @@
           <template #default="{ row }">
             <template v-if="row">
               <el-tag v-if="asRow(row).scopeType == 'ALL'">全品类</el-tag>
-              <el-tag v-else-if="asRow(row).scopeType == 'PORTION_GOODS_CATEGORY'" type="warning">商品分类</el-tag>
-              <el-tag v-else-if="asRow(row).scopeType == 'PORTION_SHOP_CATEGORY'" type="danger">店铺分类</el-tag>
-              <el-tag v-else-if="asRow(row).scopeType == 'PORTION_GOODS'" type="danger">指定商品</el-tag>
+              <el-tag v-else-if="asRow(row).scopeType == 'PORTION_GOODS_CATEGORY'" type="warning">
+                商品分类
+              </el-tag>
+              <el-tag v-else-if="asRow(row).scopeType == 'PORTION_SHOP_CATEGORY'" type="danger">
+                店铺分类
+              </el-tag>
+              <el-tag v-else-if="asRow(row).scopeType == 'PORTION_GOODS'" type="danger">
+                指定商品
+              </el-tag>
               <el-tag v-else type="danger">未知</el-tag>
             </template>
           </template>
@@ -124,9 +159,17 @@
         <el-table-column label="有效时间" width="200">
           <template #default="{ row }">
             <template v-if="row">
-              <span v-if="asRow(row).getType === 'ACTIVITY' && asRow(row).rangeDayType === 'DYNAMICTIME'">长期有效</span>
+              <span
+                v-if="
+                  asRow(row).getType === 'ACTIVITY' && asRow(row).rangeDayType === 'DYNAMICTIME'
+                "
+              >
+                长期有效
+              </span>
               <div v-else-if="asRow(row).startTime && asRow(row).endTime">
-                {{ asRow(row).startTime }}<br />{{ asRow(row).endTime }}
+                {{ asRow(row).startTime }}
+                <br />
+                {{ asRow(row).endTime }}
               </div>
             </template>
           </template>
@@ -134,7 +177,15 @@
       </el-table>
 
       <div class="mt_10" style="display: flex; justify-content: flex-end">
-        <TablePager v-model:page="searchForm.pageNumber" v-model:size="searchForm.pageSize" :total="total" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[20, 50, 100]" @current-change="handleCurrentChange" @size-change="handleSizeChange" />
+        <TablePager
+          v-model:page="searchForm.pageNumber"
+          v-model:size="searchForm.pageSize"
+          :total="total"
+          layout="total, sizes, prev, pager, next, jumper"
+          :page-sizes="[20, 50, 100]"
+          @current-change="handleCurrentChange"
+          @size-change="handleSizeChange"
+        />
       </div>
     </el-card>
   </div>
@@ -166,8 +217,6 @@ type CouponReceiveRow = {
   startTime?: string;
   endTime?: string;
 };
-
-
 
 function asRow(row: unknown): CouponReceiveRow {
   return row as CouponReceiveRow;
@@ -238,7 +287,7 @@ watch(
     } else {
       searchFormRef.value?.resetFields();
     }
-  }
+  },
 );
 
 function back() {
@@ -250,13 +299,11 @@ function check() {
   emit("selected", selectList.value);
 }
 
-
 function changeSelect(e: CouponReceiveRow[]) {
   selectList.value = e;
   selectCount.value = e.length;
   if (getType === "ACTIVITY") check();
 }
-
 
 // 首屏数据由 useTable 的 immediate 负责
 </script>

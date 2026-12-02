@@ -3,12 +3,7 @@
     <el-affix :offset="100">
       <div class="flex affix-box">
         <affixTime :closeShop="true" @selected="clickBreadcrumb" />
-        <el-input-number
-          v-model="params.top"
-          placeholder="展示前N"
-          :max="200"
-          :min="10"
-        />
+        <el-input-number v-model="params.top" placeholder="展示前N" :max="200" :min="10" />
         <el-button style="margin-left: 10px" @click="search">搜索</el-button>
       </div>
     </el-affix>
@@ -58,7 +53,7 @@ watch(
   () => {
     search();
   },
-  { deep: true, immediate: true }
+  { deep: true, immediate: true },
 );
 watch(year, (val: string) => {
   params.value.year = new Date(val).getFullYear();

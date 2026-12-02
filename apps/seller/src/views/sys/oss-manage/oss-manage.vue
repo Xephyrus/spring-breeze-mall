@@ -10,18 +10,24 @@
             class="oss-tab"
             :class="{ active: activeCategoryTab === 'IMAGE' }"
             @click="handleCategoryTabChange('IMAGE')"
-          >图片</div>
+          >
+            图片
+          </div>
           <div
             class="oss-tab"
             :class="{ active: activeCategoryTab === 'VIDEO' }"
             @click="handleCategoryTabChange('VIDEO')"
-          >视频</div>
+          >
+            视频
+          </div>
           <div
             v-if="!isComponent"
             class="oss-tab"
             :class="{ active: activeCategoryTab === 'FILE' }"
             @click="handleCategoryTabChange('FILE')"
-          >文件</div>
+          >
+            文件
+          </div>
         </div>
         <div class="oss-actions">
           <el-upload
@@ -40,7 +46,9 @@
           >
             <el-button type="primary">{{ uploadButtonText }}</el-button>
           </el-upload>
-          <el-button v-if="!isComponent && showType == 'list'" @click="removeAll">批量删除</el-button>
+          <el-button v-if="!isComponent && showType == 'list'" @click="removeAll">
+            批量删除
+          </el-button>
         </div>
       </div>
 
@@ -48,7 +56,9 @@
         <el-col v-if="canShowGroups" :span="isComponent ? 5 : 4">
           <div class="oss-side">
             <div v-if="!isComponent" class="oss-add-group">
-              <el-button class="oss-add-group-btn" @click="handleClickAddGroup">+ 添加分组</el-button>
+              <el-button class="oss-add-group-btn" @click="handleClickAddGroup">
+                + 添加分组
+              </el-button>
             </div>
             <el-tree
               :key="treeRenderKey"
@@ -87,7 +97,8 @@
         <el-col :span="canShowGroups ? (isComponent ? 19 : 20) : 24">
           <div class="oss-main">
             <el-checkbox-group
-              :model-value="selectedOss" @update:model-value="(v) => (selectedOss = (Array.isArray(v) ? v : [v]).map(String))"
+              :model-value="selectedOss"
+              @update:model-value="(v) => (selectedOss = (Array.isArray(v) ? v : [v]).map(String))"
               @change="(val: unknown) => selectOssChange(Array.isArray(val) ? val.map(String) : [])"
             >
               <div class="oss-grid">
@@ -114,12 +125,7 @@
                     <div v-else-if="isImageFile(item)" class="card-file">
                       <el-icon :size="28"><Picture /></el-icon>
                     </div>
-                    <video
-                      v-else-if="isVideoFile(item)"
-                      class="card-media"
-                      :src="item.url"
-                      muted
-                    />
+                    <video v-else-if="isVideoFile(item)" class="card-media" :src="item.url" muted />
                     <div v-else class="card-file">
                       <el-icon :size="28"><Document /></el-icon>
                     </div>
@@ -134,9 +140,7 @@
                           <el-icon :size="18"><Delete /></el-icon>
                         </el-tooltip>
                       </div>
-                      <div
-                        @click.prevent="previewFile(item)"
-                      >
+                      <div @click.prevent="previewFile(item)">
                         <el-tooltip content="预览" placement="top">
                           <el-icon :size="22"><View /></el-icon>
                         </el-tooltip>
@@ -190,13 +194,11 @@
     </el-dialog>
 
     <el-dialog v-model="picVisible" :title="picTitle" width="600px">
-      <img
-        :src="file.url"
-        alt="图片加载失败"
-        style="width: 100%; margin: 0 auto; display: block"
-      />
+      <img :src="file.url" alt="图片加载失败" style="width: 100%; margin: 0 auto; display: block" />
       <template #footer>
-        <span>文件类型：{{ file.fileType }} 文件大小：{{ file.msize }} 创建时间：{{ file.createTime }}</span>
+        <span>
+          文件类型：{{ file.fileType }} 文件大小：{{ file.msize }} 创建时间：{{ file.createTime }}
+        </span>
       </template>
     </el-dialog>
 
@@ -214,7 +216,9 @@
         <el-button type="primary" @click="download(file)">下载文件</el-button>
       </div>
       <template #footer>
-        <span>文件类型：{{ file.fileType }} 文件大小：{{ file.msize }} 创建时间：{{ file.createTime }}</span>
+        <span>
+          文件类型：{{ file.fileType }} 文件大小：{{ file.msize }} 创建时间：{{ file.createTime }}
+        </span>
       </template>
     </el-dialog>
 
@@ -228,7 +232,9 @@
     >
       <div ref="dplayerRef"></div>
       <template #footer>
-        <span>文件类型：{{ file.fileType }} 文件大小：{{ file.msize }} 创建时间：{{ file.createTime }}</span>
+        <span>
+          文件类型：{{ file.fileType }} 文件大小：{{ file.msize }} 创建时间：{{ file.createTime }}
+        </span>
       </template>
     </el-dialog>
 
@@ -269,13 +275,7 @@ export {};
 </script>
 
 <script setup lang="ts">
-import {
-  computed,
-  onMounted,
-  reactive,
-  ref,
-  watch,
-} from "vue";
+import { computed, onMounted, reactive, ref, watch } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { Delete, Download, View, Document, Folder, Picture } from "@element-plus/icons-vue";
 import {
@@ -300,7 +300,7 @@ const props = defineProps({
   },
   choose: {
     type: String,
-    default: ""
+    default: "",
   },
   initialize: {
     type: Boolean,
@@ -432,8 +432,8 @@ const form = ref<{ id?: string | number; name: string; fileKey: string }>({
 const file = ref<OssFileRow>({}); // 文件数据
 // 表单验证规则
 const formValidate = {
-  name: [{required: true, message: "不能为空", trigger: "blur"}],
-  fileKey: [{required: true, message: "不能为空", trigger: "blur"}],
+  name: [{ required: true, message: "不能为空", trigger: "blur" }],
+  fileKey: [{ required: true, message: "不能为空", trigger: "blur" }],
 };
 
 const submitLoading = ref(false); // 添加或编辑提交状态
@@ -484,7 +484,7 @@ watch(
   () => props.choose,
   (val) => {
     if (val) selectImage.value = Boolean(val);
-  }
+  },
 );
 watch(selectedOss, (val) => {
   if (val?.length && !(props.isComponent && selectImage.value)) {
@@ -505,7 +505,7 @@ watch(
       selectedGroupData.value = "";
       selectImage.value = true;
     }
-  }
+  },
 );
 
 // 商家端展示分组树与分组维护能力
@@ -549,16 +549,16 @@ function beforeUpload(file: File): boolean {
   }
   if (activeCategoryTab.value === "IMAGE") {
     const isImg =
-    (file?.type && file.type.startsWith("image/")) ||
-    /\.(jpg|jpeg|png|gif|webp|bmp|svg)$/i.test(file?.name ?? "");
+      (file?.type && file.type.startsWith("image/")) ||
+      /\.(jpg|jpeg|png|gif|webp|bmp|svg)$/i.test(file?.name ?? "");
     if (!isImg) {
       ElMessage.warning("请上传图片格式文件");
       return false;
     }
   } else if (activeCategoryTab.value === "VIDEO") {
     const isVid =
-    (file?.type && file.type.startsWith("video/")) ||
-    /\.(mp4|webm|ogg|mov|avi|mkv)$/i.test(file?.name ?? "");
+      (file?.type && file.type.startsWith("video/")) ||
+      /\.(mp4|webm|ogg|mov|avi|mkv)$/i.test(file?.name ?? "");
     if (!isVid) {
       ElMessage.warning("请上传视频格式文件");
       return false;
@@ -681,11 +681,7 @@ function pageChange(value: number): void {
 }
 
 // 编辑分组
-function handleContextMenuEdit(
-  _root: unknown,
-  _node: unknown,
-  data: OssGroupNode,
-): void {
+function handleContextMenuEdit(_root: unknown, _node: unknown, data: OssGroupNode): void {
   insertOrUpdate.value = "update";
   enableGroup.value = true;
   groupFormValidate.value.id = String(data.value ?? data.id ?? "");
@@ -696,14 +692,16 @@ function handleContextMenuEdit(
 // 删除分组
 async function handleContextMenuDelete(val?: OssGroupNode | null): Promise<void> {
   void val;
-  ElMessageBox.confirm("是否删除该分组", "提示", { type: "warning" }).then(async () => {
+  ElMessageBox.confirm("是否删除该分组", "提示", { type: "warning" })
+    .then(async () => {
       const res = await delFileDirectory(String(selectedGroupData.value));
       if (res.success) {
         ElMessage.success("删除成功!");
         getDataList();
         getAllList();
       }
-  }).catch(() => {});
+    })
+    .catch(() => {});
 }
 
 async function submitAddGroup(): Promise<void> {
@@ -730,7 +728,7 @@ async function submitAddGroup(): Promise<void> {
         enableGroup.value = false;
         getAllList();
       }
-      } else {
+    } else {
       ElMessage.error("请填写完整信息!");
     }
   });
@@ -754,9 +752,7 @@ function getAllList(parent_id?: string | number): void {
   getFileDirectory().then((res) => {
     loading.value = false;
     if (res.success) {
-      treeDataDefault.value = getTree(
-        (res.result ?? []) as unknown as OssGroupNode[],
-      );
+      treeDataDefault.value = getTree((res.result ?? []) as unknown as OssGroupNode[]);
       updateTreeDataByRole();
     }
   });
@@ -891,8 +887,7 @@ function getDataList(_type: string | null = null): void {
       if (res?.success && res.result) {
         imgFailIds.value = new Set();
         const page = res.result as unknown as
-          | { records?: OssFileRow[]; total?: number }
-          | undefined;
+          { records?: OssFileRow[]; total?: number } | undefined;
         data.value = page?.records ?? [];
         total.value = page?.total ?? 0;
       } else {
@@ -918,10 +913,7 @@ function isVideoFile(row?: OssFileRow | null): boolean {
 }
 
 function isPdfFile(row?: OssFileRow | null): boolean {
-  return (
-    row?.fileType === "application/pdf" ||
-    Boolean(row?.name?.toLowerCase().endsWith(".pdf"))
-  );
+  return row?.fileType === "application/pdf" || Boolean(row?.name?.toLowerCase().endsWith(".pdf"));
 }
 
 function previewFile(item: OssFileRow): void {
@@ -968,9 +960,7 @@ function handleCancel() {
 }
 // 下载文件
 function download(v: OssFileRow): void {
-  window.open(
-    `${String(v.url ?? "")}?attname=&response-content-type=application/octet-stream`,
-  );
+  window.open(`${String(v.url ?? "")}?attname=&response-content-type=application/octet-stream`);
 }
 // 批量删除文件
 function removeAll(): void {
@@ -978,33 +968,40 @@ function removeAll(): void {
     ElMessage.warning("您还未选择要删除的数据");
     return;
   }
-  ElMessageBox.confirm("您确认要删除所选的 " + selectCount.value + " 个文件?", "确认删除", { type: "warning" }).then(() => {
+  ElMessageBox.confirm("您确认要删除所选的 " + selectCount.value + " 个文件?", "确认删除", {
+    type: "warning",
+  })
+    .then(() => {
       let ids = "";
       selectList.value.forEach(function (e) {
         ids += e.id + ",";
       });
       ids = ids.substring(0, ids.length - 1);
-      deleteFile(ids, {}).then((res: { success?: boolean }) => {
-        if (res.success) {
-          selectedOss.value = [];
-          // clearSelectAll();
-          init();
-          ElMessage.success("批量删除文件成功");
-        }
-      })
+      deleteFile(ids, {})
+        .then((res: { success?: boolean }) => {
+          if (res.success) {
+            selectedOss.value = [];
+            // clearSelectAll();
+            init();
+            ElMessage.success("批量删除文件成功");
+          }
+        })
         .catch(() => {});
-  }).catch(() => {});
+    })
+    .catch(() => {});
 }
 // 单个删除文件
 function remove(v: OssFileRow): void {
-  ElMessageBox.confirm("您确认要删除文件 " + v.name + " ?", "确认删除", { type: "warning" }).then(() => {
+  ElMessageBox.confirm("您确认要删除文件 " + v.name + " ?", "确认删除", { type: "warning" })
+    .then(() => {
       deleteFile(String(v.id ?? ""), {}).then((res: { success?: boolean }) => {
         if (res.success) {
           ElMessage.success("删除文件 " + v.name + " 成功");
           getDataList();
         }
-      })
-  }).catch(() => {});
+      });
+    })
+    .catch(() => {});
 }
 // 提交修改文件名
 function handleSubmit(): void {

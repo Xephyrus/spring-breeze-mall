@@ -4,11 +4,20 @@
       <!-- 顶部统计与操作栏 -->
       <div class="header-bar">
         <div class="stats-info">
-          <span class="stat-item">全部任务：<b>{{ taskList.length }}</b></span>
+          <span class="stat-item">
+            全部任务：
+            <b>{{ taskList.length }}</b>
+          </span>
           <el-divider direction="vertical" />
-          <span class="stat-item text-success">运行中：<b>{{ runningCount }}</b></span>
+          <span class="stat-item text-success">
+            运行中：
+            <b>{{ runningCount }}</b>
+          </span>
           <el-divider direction="vertical" />
-          <span class="stat-item text-muted">已暂停：<b>{{ pausedCount }}</b></span>
+          <span class="stat-item text-muted">
+            已暂停：
+            <b>{{ pausedCount }}</b>
+          </span>
         </div>
         <div class="filter-actions">
           <el-input
@@ -25,12 +34,7 @@
       <!-- 分组 Tabs -->
       <el-tabs v-model="activeGroup" style="margin-top: 12px">
         <el-tab-pane label="全部" name="ALL" />
-        <el-tab-pane
-          v-for="g in groupList"
-          :key="g"
-          :label="g"
-          :name="g"
-        />
+        <el-tab-pane v-for="g in groupList" :key="g" :label="g" :name="g" />
       </el-tabs>
 
       <!-- 任务列表表格 -->
@@ -52,11 +56,16 @@
 
         <el-table-column prop="group" label="分组" width="110" align="center">
           <template #default="{ row }">
-            <el-tag size="small" effect="plain">{{ row.group || '其他' }}</el-tag>
+            <el-tag size="small" effect="plain">{{ row.group || "其他" }}</el-tag>
           </template>
         </el-table-column>
 
-        <el-table-column prop="description" label="任务说明" min-width="240" show-overflow-tooltip />
+        <el-table-column
+          prop="description"
+          label="任务说明"
+          min-width="240"
+          show-overflow-tooltip
+        />
 
         <el-table-column label="Cron 表达式" width="180">
           <template #default="{ row }">
@@ -88,7 +97,7 @@
 
         <el-table-column prop="lastExecTime" label="上次执行时间" width="170" align="center">
           <template #default="{ row }">
-            <span>{{ row.lastExecTime || '-' }}</span>
+            <span>{{ row.lastExecTime || "-" }}</span>
           </template>
         </el-table-column>
 
@@ -107,9 +116,7 @@
                 :content="row.lastExecError || '未知错误'"
                 placement="top"
               >
-                <el-tag type="danger" size="small" style="cursor: pointer">
-                  失败 ℹ
-                </el-tag>
+                <el-tag type="danger" size="small" style="cursor: pointer">失败 ℹ</el-tag>
               </el-tooltip>
             </template>
             <template v-else>
@@ -120,12 +127,7 @@
 
         <el-table-column label="操作" width="160" align="center" fixed="right">
           <template #default="{ row }">
-            <el-button
-              type="primary"
-              link
-              size="small"
-              @click="openEditDialog(row)"
-            >
+            <el-button type="primary" link size="small" @click="openEditDialog(row)">
               配置
             </el-button>
             <el-button
@@ -158,14 +160,10 @@
           <el-input :model-value="currentRow?.name" disabled />
         </el-form-item>
         <el-form-item label="任务说明">
-          <div class="desc-text">{{ currentRow?.description || '-' }}</div>
+          <div class="desc-text">{{ currentRow?.description || "-" }}</div>
         </el-form-item>
         <el-form-item label="Cron 表达式" required>
-          <el-input
-            v-model="editForm.cron"
-            placeholder="例如: 0 0/5 * * * ?"
-            clearable
-          />
+          <el-input v-model="editForm.cron" placeholder="例如: 0 0/5 * * * ?" clearable />
         </el-form-item>
         <el-form-item label="快捷预设">
           <div class="cron-presets">
@@ -184,7 +182,7 @@
         <el-form-item label="启用状态">
           <el-switch v-model="editForm.status" />
           <span style="margin-left: 10px; color: #909399; font-size: 13px">
-            {{ editForm.status ? '保存后自动开启调度' : '保存后暂停该任务调度' }}
+            {{ editForm.status ? "保存后自动开启调度" : "保存后暂停该任务调度" }}
           </span>
         </el-form-item>
       </el-form>
@@ -198,10 +196,10 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue';
-import { ElMessage, ElMessageBox } from 'element-plus';
-import { Search, Refresh, Edit } from '@element-plus/icons-vue';
-import { getTimedTaskList, updateTimedTask, triggerTimedTask } from '@/api/timed-task';
+import { ref, computed, onMounted } from "vue";
+import { ElMessage, ElMessageBox } from "element-plus";
+import { Search, Refresh, Edit } from "@element-plus/icons-vue";
+import { getTimedTaskList, updateTimedTask, triggerTimedTask } from "@/api/timed-task";
 
 type TaskRow = {
   id?: string;
@@ -214,16 +212,15 @@ type TaskRow = {
   triggering?: boolean;
 };
 
-defineOptions({ name: 'timed-task-manage' });
-
+defineOptions({ name: "timed-task-manage" });
 
 const loading = ref(false);
 
 const taskList = ref<TaskRow[]>([]);
 
-const activeGroup = ref<string | number>('ALL');
+const activeGroup = ref<string | number>("ALL");
 
-const searchKeyword = ref('');
+const searchKeyword = ref("");
 
 // 对话框表单
 const editDialogVisible = ref(false);
@@ -237,22 +234,22 @@ const editForm = ref<{
   cron: string;
   status: boolean | string | number;
 }>({
-  id: '',
-  cron: '',
+  id: "",
+  cron: "",
   status: true,
 });
 
 // 快捷 Cron 模板
 const cronPresets = [
-  { label: '每1分钟', cron: '0 * * * * ?' },
-  { label: '每5分钟', cron: '0 0/5 * * * ?' },
-  { label: '每10分钟', cron: '0 0/10 * * * ?' },
-  { label: '每30分钟', cron: '0 0/30 * * * ?' },
-  { label: '每小时整点', cron: '0 0 * * * ?' },
-  { label: '每日0点', cron: '0 0 0 * * ?' },
-  { label: '每日凌晨2点', cron: '0 0 2 * * ?' },
-  { label: '每日凌晨3点', cron: '0 0 3 * * ?' },
-  { label: '每日凌晨6点', cron: '0 0 6 * * ?' },
+  { label: "每1分钟", cron: "0 * * * * ?" },
+  { label: "每5分钟", cron: "0 0/5 * * * ?" },
+  { label: "每10分钟", cron: "0 0/10 * * * ?" },
+  { label: "每30分钟", cron: "0 0/30 * * * ?" },
+  { label: "每小时整点", cron: "0 0 * * * ?" },
+  { label: "每日0点", cron: "0 0 0 * * ?" },
+  { label: "每日凌晨2点", cron: "0 0 2 * * ?" },
+  { label: "每日凌晨3点", cron: "0 0 3 * * ?" },
+  { label: "每日凌晨6点", cron: "0 0 6 * * ?" },
 ];
 
 const runningCount = computed(() => {
@@ -273,7 +270,7 @@ const groupList = computed<string[]>(() => {
 
 const filteredTasks = computed(() => {
   let list = taskList.value;
-  if (activeGroup.value !== 'ALL') {
+  if (activeGroup.value !== "ALL") {
     list = list.filter((t) => t.group === activeGroup.value);
   }
   if (searchKeyword.value.trim()) {
@@ -282,7 +279,7 @@ const filteredTasks = computed(() => {
       (t) =>
         (t.name && t.name.toLowerCase().includes(kw)) ||
         (t.id && t.id.toLowerCase().includes(kw)) ||
-        (t.description && t.description.toLowerCase().includes(kw))
+        (t.description && t.description.toLowerCase().includes(kw)),
     );
   }
   return list;
@@ -315,24 +312,24 @@ function handleStatusChange(row: TaskRow, newStatus: boolean) {
     .then((res) => {
       row.statusLoading = false;
       if (res.success) {
-        ElMessage.success(`任务 "${row.name}" 已${newStatus ? '开启' : '暂停'}`);
+        ElMessage.success(`任务 "${row.name}" 已${newStatus ? "开启" : "暂停"}`);
       } else {
         row.status = !newStatus;
-        ElMessage.error(res.message || '修改状态失败');
+        ElMessage.error(res.message || "修改状态失败");
       }
     })
     .catch(() => {
       row.statusLoading = false;
       row.status = !newStatus;
-      ElMessage.error('网络异常，修改状态失败');
+      ElMessage.error("网络异常，修改状态失败");
     });
 }
 
 function openEditDialog(row: TaskRow) {
   currentRow.value = row;
   editForm.value = {
-    id: row.id || '',
-    cron: row.cron || '',
+    id: row.id || "",
+    cron: row.cron || "",
     status: !!row.status,
   };
   editDialogVisible.value = true;
@@ -340,7 +337,7 @@ function openEditDialog(row: TaskRow) {
 
 function handleSave() {
   if (!editForm.value.cron || !editForm.value.cron.trim()) {
-    ElMessage.warning('Cron 表达式不能为空');
+    ElMessage.warning("Cron 表达式不能为空");
     return;
   }
   saving.value = true;
@@ -352,44 +349,44 @@ function handleSave() {
     .then((res) => {
       saving.value = false;
       if (res.success) {
-        ElMessage.success('定时任务配置保存成功');
+        ElMessage.success("定时任务配置保存成功");
         editDialogVisible.value = false;
         loadData();
       } else {
-        ElMessage.error(res.message || '保存失败');
+        ElMessage.error(res.message || "保存失败");
       }
     })
     .catch(() => {
       saving.value = false;
-      ElMessage.error('保存失败');
+      ElMessage.error("保存失败");
     });
 }
 
 function handleTrigger(row: TaskRow) {
-  ElMessageBox.confirm(`确认要手动立即执行一次 "${row.name}" 任务吗？`, '提示', {
-    confirmButtonText: '立即执行',
-    cancelButtonText: '取消',
-    type: 'warning',
+  ElMessageBox.confirm(`确认要手动立即执行一次 "${row.name}" 任务吗？`, "提示", {
+    confirmButtonText: "立即执行",
+    cancelButtonText: "取消",
+    type: "warning",
   })
     .then(() => {
       row.triggering = true;
-      triggerTimedTask(row.id ?? '')
+      triggerTimedTask(row.id ?? "")
         .then((res) => {
           row.triggering = false;
           if (res.success) {
             ElMessage.success(`"${row.name}" 执行成功`);
             loadData();
           } else {
-            ElMessage.error(res.message || '执行失败');
+            ElMessage.error(res.message || "执行失败");
           }
         })
         .catch((err: unknown) => {
           row.triggering = false;
           const message =
-            err && typeof err === 'object' && 'response' in err
+            err && typeof err === "object" && "response" in err
               ? (err as { response?: { data?: { message?: string } } }).response?.data?.message
               : undefined;
-          ElMessage.error(message || '执行失败');
+          ElMessage.error(message || "执行失败");
         });
     })
     .catch(() => {});

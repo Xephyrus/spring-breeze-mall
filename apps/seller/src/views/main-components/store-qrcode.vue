@@ -74,9 +74,7 @@ const pcUrl = computed(() => {
 
 const mpQrSrc = computed(() => {
   if (!mpQrcode.value) return "";
-  const mime = String(mpQrcode.value).startsWith("/9j/")
-    ? "image/jpeg"
-    : "image/png";
+  const mime = String(mpQrcode.value).startsWith("/9j/") ? "image/jpeg" : "image/png";
   return `data:${mime};base64,${mpQrcode.value}`;
 });
 
@@ -113,13 +111,15 @@ function loadCodes() {
   getBaseSite()
     .then((res) => {
       const data = parseSettingValue(res && res.result && asObject(res.result).settingValue);
-      const fallback = (typeof window !== "undefined" ? window.BASE : undefined) ?? ({} as SellerBaseConfig);
+      const fallback =
+        (typeof window !== "undefined" ? window.BASE : undefined) ?? ({} as SellerBaseConfig);
       // wap/站点地址常配官网，H5、PC 店铺页用买家端域名
       wapUrl.value = fallback.WAP_URL || data.staticPageWapAddress || "";
       pcUrlBase.value = fallback.PC_URL || data.staticPageAddress || "";
     })
     .catch(() => {
-      const fallback = (typeof window !== "undefined" ? window.BASE : undefined) ?? ({} as SellerBaseConfig);
+      const fallback =
+        (typeof window !== "undefined" ? window.BASE : undefined) ?? ({} as SellerBaseConfig);
       wapUrl.value = fallback.WAP_URL || "";
       pcUrlBase.value = fallback.PC_URL || "";
     });

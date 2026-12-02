@@ -38,7 +38,12 @@
           <div class="rank-title">退货排行榜 TOP10</div>
           <el-table :data="refundRank" stripe style="width: 100%">
             <el-table-column prop="rank" label="排名" width="70" />
-            <el-table-column prop="skuName" label="商品名称" min-width="180" show-overflow-tooltip />
+            <el-table-column
+              prop="skuName"
+              label="商品名称"
+              min-width="180"
+              show-overflow-tooltip
+            />
             <el-table-column label="退款金额" min-width="120">
               <template #default="{ row }">
                 {{ $filters.unitPrice(row.amount || 0, "￥") }}
@@ -65,7 +70,12 @@
       <h4>分类排行</h4>
       <el-table :data="categoryRank" stripe style="width: 100%">
         <el-table-column prop="rank" label="排名" width="70" />
-        <el-table-column prop="categoryName" label="分类名称" min-width="180" show-overflow-tooltip />
+        <el-table-column
+          prop="categoryName"
+          label="分类名称"
+          min-width="180"
+          show-overflow-tooltip
+        />
         <el-table-column prop="num" label="销售数量" min-width="120" />
         <el-table-column label="销售金额" min-width="140">
           <template #default="{ row }">
@@ -180,7 +190,7 @@ const metricList = computed(() =>
   metricDefs.value.map((def) => ({
     ...def,
     metric: overview.value[def.key] || {},
-  }))
+  })),
 );
 
 watch(
@@ -188,7 +198,7 @@ watch(
   () => {
     loadData();
   },
-  { deep: true, immediate: true }
+  { deep: true, immediate: true },
 );
 
 function clickBreadcrumb(item: StatsParams) {

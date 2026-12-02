@@ -3,12 +3,19 @@
     <div class="error404-body-con">
       <el-card>
         <div class="error404-body-con-title">
-          4<span>🧭</span>4
+          4
+          <span>🧭</span>
+          4
         </div>
         <p class="error404-body-con-message">YOU&nbsp;&nbsp;LOOK&nbsp;&nbsp;LOST</p>
         <div class="error404-btn-con">
           <el-button size="large" style="width: 200px" @click="goHome">返回首页</el-button>
-          <el-button size="large" type="primary" style="width: 200px; margin-left: 40px" @click="backPage">
+          <el-button
+            size="large"
+            type="primary"
+            style="width: 200px; margin-left: 40px"
+            @click="backPage"
+          >
             返回上一页
           </el-button>
         </div>

@@ -44,7 +44,6 @@ type PaymentRow = {
   refundAmount?: number | string;
 };
 
-
 const loading = ref(false);
 
 const dateRange = ref<string[]>([]);

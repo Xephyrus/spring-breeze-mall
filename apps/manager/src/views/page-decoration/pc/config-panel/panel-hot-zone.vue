@@ -14,11 +14,7 @@
             placeholder="请输入或选择热区大图 URL"
             clearable
           />
-          <el-button
-            size="small"
-            class="action-picker-btn"
-            @click="handleSelectImage"
-          >
+          <el-button size="small" class="action-picker-btn" @click="handleSelectImage">
             <el-icon class="mr-4"><Picture /></el-icon>
             <span>选择图片</span>
           </el-button>
@@ -51,20 +47,18 @@
         <span>热区列表 ({{ local.zones?.length || 0 }})</span>
         <div class="header-action-group">
           <el-button type="primary" plain size="small" @click="handleOpenHotzone">
-            <el-icon class="mr-4"><Aim /></el-icon> 绘制热区
+            <el-icon class="mr-4"><Aim /></el-icon>
+            绘制热区
           </el-button>
           <el-button link type="primary" size="small" @click="handleAddZone">
-            <el-icon><Plus /></el-icon> 添加热区
+            <el-icon><Plus /></el-icon>
+            添加热区
           </el-button>
         </div>
       </div>
 
       <div class="zones-list" v-if="Array.isArray(local.zones) && local.zones.length">
-        <div
-          v-for="(zone, idx) in local.zones"
-          :key="idx"
-          class="zone-card-item"
-        >
+        <div v-for="(zone, idx) in local.zones" :key="idx" class="zone-card-item">
           <!-- 热区卡片头部 -->
           <div class="zone-header">
             <span class="zone-idx-title">
@@ -214,11 +208,12 @@
         <span>暂无热区，可点击“绘制热区”在底图上拖拽画热区</span>
         <div class="mt-8">
           <el-button type="primary" size="small" @click="handleOpenHotzone">
-            <el-icon class="mr-4"><Aim /></el-icon> 立即绘制热区
+            <el-icon class="mr-4"><Aim /></el-icon>
+            立即绘制热区
           </el-button>
         </div>
       </div>
-        </div>
+    </div>
 
     <!-- 绘制热区弹窗（复用移动端热区绘制器） -->
     <hotzone ref="hotzoneDialogRef" width="960px" @changeZone="handleChangeZone" />
@@ -227,9 +222,9 @@
 
 <script setup lang="ts">
 import { ref, inject, reactive, watch, onMounted } from "vue";
-import { Plus, Delete, Link, Picture, Close, Top, Bottom, Aim } from '@element-plus/icons-vue';
-import { ElMessageBox, ElMessage } from 'element-plus';
-import hotzone from '@/components/hotzone/index.vue';
+import { Plus, Delete, Link, Picture, Close, Top, Bottom, Aim } from "@element-plus/icons-vue";
+import { ElMessageBox, ElMessage } from "element-plus";
+import hotzone from "@/components/hotzone/index.vue";
 
 /** 热区 */
 /** 热区（面板里既可能存 left/top 百分比，也可能存 leftPer 比例） */
@@ -288,7 +283,7 @@ watch(
   () => {
     emit("update:options", { ...local });
   },
-  { deep: true }
+  { deep: true },
 );
 
 // 首次挂载同步一次，确保默认值也写进组件配置（老数据缺字段时补齐）
@@ -305,9 +300,9 @@ type LinkPickerPayload = { url?: string; title?: string; _raw?: unknown };
 type LinkPickerHandler = (callback: (picked: LinkPickerPayload) => void) => void;
 
 // 注入来自 pc/index.vue 的全局选择器
-const openImagePicker = inject<ImagePickerHandler | null>('openImagePicker', null);
+const openImagePicker = inject<ImagePickerHandler | null>("openImagePicker", null);
 
-const openLinkPicker = inject<LinkPickerHandler | null>('openLinkPicker', null);
+const openLinkPicker = inject<LinkPickerHandler | null>("openLinkPicker", null);
 
 // 1. 选择大图
 function handleSelectImage() {
@@ -316,12 +311,12 @@ function handleSelectImage() {
       if (url) local.imageUrl = url;
     });
   } else {
-    ElMessageBox.prompt('请输入热区大图 URL 地址：', '选择热区底图', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      inputValue: local.imageUrl || '',
+    ElMessageBox.prompt("请输入热区大图 URL 地址：", "选择热区底图", {
+      confirmButtonText: "确定",
+      cancelButtonText: "取消",
+      inputValue: local.imageUrl || "",
       inputPattern: /^\S+$/,
-      inputErrorMessage: '图片地址不能为空'
+      inputErrorMessage: "图片地址不能为空",
     })
       .then(({ value }) => {
         local.imageUrl = (value ?? "").trim();
@@ -340,13 +335,17 @@ function handleSelectLink(zone: HotzoneZone) {
       }
     });
   } else {
-    ElMessageBox.prompt('请输入跳转链接地址（如 /goodsList?category=1 或外部网址）：', '设置跳转链接', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      inputValue: zone.url || '',
-      inputPattern: /^\S+$/,
-      inputErrorMessage: '链接地址不能为空'
-    })
+    ElMessageBox.prompt(
+      "请输入跳转链接地址（如 /goodsList?category=1 或外部网址）：",
+      "设置跳转链接",
+      {
+        confirmButtonText: "确定",
+        cancelButtonText: "取消",
+        inputValue: zone.url || "",
+        inputPattern: /^\S+$/,
+        inputErrorMessage: "链接地址不能为空",
+      },
+    )
       .then(({ value }) => {
         zone.url = (value ?? "").trim();
       })
@@ -370,31 +369,36 @@ function handleAddZone() {
   const count = local.zones.length;
   local.zones.push({
     title: `热区 ${count + 1}`,
-    url: '/goodsList',
+    url: "/goodsList",
     top: Math.min(10 + count * 5, 60),
     left: Math.min(10 + (count % 3) * 30, 70),
     width: 25,
-    height: 35
+    height: 35,
   });
 }
 
 /** 热区编辑弹窗实例：只调用 open() */
-const hotzoneDialogRef = ref<{ open: (val: { img?: string; zoneInfo?: HotzoneZone[] }) => void } | null>(null);
+const hotzoneDialogRef = ref<{
+  open: (val: { img?: string; zoneInfo?: HotzoneZone[] }) => void;
+} | null>(null);
 
 // 绘制热区弹窗打开
 function handleOpenHotzone() {
-  const imgUrl = local.imageUrl || '';
+  const imgUrl = local.imageUrl || "";
   if (!imgUrl) {
-    ElMessage.warning('请先输入或选择热区底图');
+    ElMessage.warning("请先输入或选择热区底图");
     return;
   }
   const zoneInfo: HotzoneZone[] = (local.zones ?? []).map((zone, idx) => {
     const source = zone as HotzoneZone;
-    const leftPer = source.leftPer !== undefined ? source.leftPer : (Number(source.left) || 0) / 100;
+    const leftPer =
+      source.leftPer !== undefined ? source.leftPer : (Number(source.left) || 0) / 100;
     const topPer = source.topPer !== undefined ? source.topPer : (Number(source.top) || 0) / 100;
-    const widthPer = source.widthPer !== undefined ? source.widthPer : (Number(source.width) || 20) / 100;
-    const heightPer = source.heightPer !== undefined ? source.heightPer : (Number(source.height) || 20) / 100;
-    const link = source.url || source.link || '';
+    const widthPer =
+      source.widthPer !== undefined ? source.widthPer : (Number(source.width) || 20) / 100;
+    const heightPer =
+      source.heightPer !== undefined ? source.heightPer : (Number(source.height) || 20) / 100;
+    const link = source.url || source.link || "";
 
     return {
       ...source,
@@ -404,14 +408,14 @@ function handleOpenHotzone() {
       heightPer,
       link,
       title: source.title || `热区 ${idx + 1}`,
-      type: source.type || 'other'
+      type: source.type || "other",
     };
   });
 
   if (hotzoneDialogRef.value) {
     hotzoneDialogRef.value.open({
       img: imgUrl,
-      zoneInfo
+      zoneInfo,
     });
   }
 }
@@ -421,11 +425,27 @@ function handleChangeZone(zoneList: HotzoneZone[]) {
   if (!Array.isArray(zoneList)) return;
   local.zones = zoneList.map((zone, idx) => {
     const source = zone as HotzoneZone;
-    const leftVal = source.leftPer !== undefined ? source.leftPer * 100 : (source.left !== undefined ? source.left : 0);
-    const topVal = source.topPer !== undefined ? source.topPer * 100 : (source.top !== undefined ? source.top : 0);
-    const widthVal = source.widthPer !== undefined ? source.widthPer * 100 : (source.width !== undefined ? source.width : 20);
-    const heightVal = source.heightPer !== undefined ? source.heightPer * 100 : (source.height !== undefined ? source.height : 20);
-    const linkVal = source.link || source.url || '';
+    const leftVal =
+      source.leftPer !== undefined
+        ? source.leftPer * 100
+        : source.left !== undefined
+          ? source.left
+          : 0;
+    const topVal =
+      source.topPer !== undefined ? source.topPer * 100 : source.top !== undefined ? source.top : 0;
+    const widthVal =
+      source.widthPer !== undefined
+        ? source.widthPer * 100
+        : source.width !== undefined
+          ? source.width
+          : 20;
+    const heightVal =
+      source.heightPer !== undefined
+        ? source.heightPer * 100
+        : source.height !== undefined
+          ? source.height
+          : 20;
+    const linkVal = source.link || source.url || "";
     const titleVal = source.title || `热区 ${idx + 1}`;
 
     return {
@@ -437,11 +457,10 @@ function handleChangeZone(zoneList: HotzoneZone[]) {
       top: Math.round(topVal * 10) / 10,
       width: Math.round(widthVal * 10) / 10,
       height: Math.round(heightVal * 10) / 10,
-      type: source.type || 'other'
+      type: source.type || "other",
     };
   });
 }
-
 </script>
 
 <style lang="scss" scoped>
@@ -522,7 +541,9 @@ function handleChangeZone(zoneList: HotzoneZone[]) {
       border: 1px solid #e2e8f0;
       border-radius: 8px;
       padding: 12px;
-      transition: border-color 0.2s, box-shadow 0.2s;
+      transition:
+        border-color 0.2s,
+        box-shadow 0.2s;
 
       &:hover {
         border-color: #cbd5e1;
@@ -546,7 +567,7 @@ function handleChangeZone(zoneList: HotzoneZone[]) {
           color: #334155;
 
           .zone-num-badge {
-            background: #409EFF;
+            background: #409eff;
             color: #ffffff;
             font-size: 10px;
             font-weight: 700;
@@ -599,10 +620,10 @@ function handleChangeZone(zoneList: HotzoneZone[]) {
             &.link-btn {
               background: #ecf5ff;
               border-color: #b3d8ff;
-              color: #409EFF;
+              color: #409eff;
 
               &:hover {
-                background: #409EFF;
+                background: #409eff;
                 color: #ffffff;
               }
             }

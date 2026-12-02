@@ -108,7 +108,7 @@ watch(
     // 上报前再归一一次：编辑器插入图片时可能带入 " 这种多转义引号
     emit("update:options", { ...local, content: normalizeContent(local.content) });
   },
-  { deep: true }
+  { deep: true },
 );
 
 // 首次挂载同步一次，确保默认值也写进组件配置（老数据缺字段时补齐）
@@ -147,7 +147,6 @@ const tabs = ref<Array<{ key: "content" | "style"; title: string }>>([
 ]);
 
 // 原有 ctx 脚手架已移除：面板统一用 props + 本地副本 + emit
-
 </script>
 
 <style scoped lang="scss">

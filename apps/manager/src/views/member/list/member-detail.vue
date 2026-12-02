@@ -50,15 +50,23 @@
           </p>
           <p class="item">
             <span class="label">生日：</span>
-            <span v-if="memberInfo.birthday == null || memberInfo.birthday == 'undefined'">暂未完善</span>
+            <span v-if="memberInfo.birthday == null || memberInfo.birthday == 'undefined'">
+              暂未完善
+            </span>
             <span v-else class="info">{{ memberInfo.birthday }}</span>
           </p>
           <p class="item">
             <span class="label">地区：</span>
             <span
-              v-if="memberInfo.region == null || memberInfo.region == '' || memberInfo.region === 'undefined'"
+              v-if="
+                memberInfo.region == null ||
+                memberInfo.region == '' ||
+                memberInfo.region === 'undefined'
+              "
               class="info"
-            >暂未完善</span>
+            >
+              暂未完善
+            </span>
             <span v-else class="info">{{ memberInfo.region }}</span>
           </p>
           <p class="item">
@@ -81,8 +89,19 @@
             </div>
           </div>
           <div class="point-data" style="margin-top: -5px">
-            <el-table v-loading="loading" border :data="pointData" class="mt_10" style="width: 100%">
-              <el-table-column prop="content" label="操作内容" min-width="120" show-overflow-tooltip />
+            <el-table
+              v-loading="loading"
+              border
+              :data="pointData"
+              class="mt_10"
+              style="width: 100%"
+            >
+              <el-table-column
+                prop="content"
+                label="操作内容"
+                min-width="120"
+                show-overflow-tooltip
+              />
               <el-table-column prop="createTime" label="操作时间" width="200" />
               <el-table-column prop="beforePoint" label="之前积分" width="150" />
               <el-table-column label="变动积分" width="150">
@@ -99,13 +118,27 @@
             </el-table>
 
             <div class="mt_10" style="display: flex; justify-content: flex-end; margin-top: 10px">
-              <TablePager v-model:page="pointSearchForm.pageNumber" v-model:size="pointSearchForm.pageSize" :total="pointTotal" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[20, 50, 100]" @current-change="pointChangePage" @size-change="pointChangePageSize" />
+              <TablePager
+                v-model:page="pointSearchForm.pageNumber"
+                v-model:size="pointSearchForm.pageSize"
+                :total="pointTotal"
+                layout="total, sizes, prev, pager, next, jumper"
+                :page-sizes="[20, 50, 100]"
+                @current-change="pointChangePage"
+                @size-change="pointChangePageSize"
+              />
             </div>
           </div>
         </el-tab-pane>
 
         <el-tab-pane label="TA的订单" name="order" style="min-height: 200px">
-          <el-form ref="searchForm" :model="orderSearchForm" inline label-width="70px" class="search-form">
+          <el-form
+            ref="searchForm"
+            :model="orderSearchForm"
+            inline
+            label-width="70px"
+            class="search-form"
+          >
             <el-form-item label="订单号" prop="orderSn">
               <el-input
                 v-model="orderSearchForm.orderSn"
@@ -115,7 +148,12 @@
               />
             </el-form-item>
             <el-form-item label="订单状态" prop="orderStatus">
-              <el-select v-model="orderSearchForm.orderStatus" placeholder="请选择" clearable style="width: 200px">
+              <el-select
+                v-model="orderSearchForm.orderStatus"
+                placeholder="请选择"
+                clearable
+                style="width: 200px"
+              >
                 <el-option label="未付款" value="UNPAID" />
                 <el-option label="已付款" value="PAID" />
                 <el-option label="待发货" value="UNDELIVERED" />
@@ -126,13 +164,23 @@
               </el-select>
             </el-form-item>
             <el-form-item label="支付状态" prop="payStatus">
-              <el-select v-model="orderSearchForm.payStatus" placeholder="请选择" clearable style="width: 200px">
+              <el-select
+                v-model="orderSearchForm.payStatus"
+                placeholder="请选择"
+                clearable
+                style="width: 200px"
+              >
                 <el-option label="未付款" value="UNPAID" />
                 <el-option label="已付款" value="PAID" />
               </el-select>
             </el-form-item>
             <el-form-item label="订单类型" prop="orderType">
-              <el-select v-model="orderSearchForm.orderType" placeholder="请选择" clearable style="width: 200px">
+              <el-select
+                v-model="orderSearchForm.orderType"
+                placeholder="请选择"
+                clearable
+                style="width: 200px"
+              >
                 <el-option label="普通订单" value="NORMAL" />
                 <el-option label="虚拟订单" value="VIRTUAL" />
                 <el-option label="赠品订单" value="GIFT" />
@@ -140,7 +188,12 @@
               </el-select>
             </el-form-item>
             <el-form-item label="订单来源" prop="clientType">
-              <el-select v-model="orderSearchForm.clientType" placeholder="请选择" clearable style="width: 200px">
+              <el-select
+                v-model="orderSearchForm.clientType"
+                placeholder="请选择"
+                clearable
+                style="width: 200px"
+              >
                 <el-option label="移动端" value="H5" />
                 <el-option label="PC端" value="PC" />
                 <el-option label="小程序" value="WECHAT_MP" />
@@ -167,7 +220,13 @@
           </el-form>
 
           <div style="min-height: 180px">
-            <el-table v-loading="loading" border :data="orderData" class="mt_10" style="width: 100%">
+            <el-table
+              v-loading="loading"
+              border
+              :data="orderData"
+              class="mt_10"
+              style="width: 100%"
+            >
               <el-table-column prop="sn" label="订单编号" min-width="100" show-overflow-tooltip />
               <el-table-column label="订单金额" width="130">
                 <template #default="{ row }">
@@ -204,7 +263,12 @@
                   <span v-if="row">{{ groupComplainStatusText(row.groupComplainStatus) }}</span>
                 </template>
               </el-table-column>
-              <el-table-column prop="storeName" label="购买店铺" width="120" show-overflow-tooltip />
+              <el-table-column
+                prop="storeName"
+                label="购买店铺"
+                width="120"
+                show-overflow-tooltip
+              />
               <el-table-column prop="createTime" label="下单时间" width="170" />
               <el-table-column label="操作" align="center" width="100" fixed="right">
                 <template #default="{ row }">
@@ -214,7 +278,15 @@
             </el-table>
 
             <div class="mt_10" style="display: flex; justify-content: flex-end; margin-top: 10px">
-              <TablePager v-model:page="orderSearchForm.pageNumber" v-model:size="orderSearchForm.pageSize" :total="orderTotal" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[20, 50, 100]" @current-change="orderChangePage" @size-change="orderChangePageSize" />
+              <TablePager
+                v-model:page="orderSearchForm.pageNumber"
+                v-model:size="orderSearchForm.pageSize"
+                :total="orderTotal"
+                layout="total, sizes, prev, pager, next, jumper"
+                :page-sizes="[20, 50, 100]"
+                @current-change="orderChangePage"
+                @size-change="orderChangePageSize"
+              />
             </div>
           </div>
         </el-tab-pane>
@@ -222,21 +294,44 @@
         <el-tab-pane label="TA收货地址" name="address" lazy>
           <div v-loading="addressLoading" class="member-tab-panel">
             <el-table border :data="addressData" class="mt_10 address-table" style="width: 100%">
-            <el-table-column prop="alias" label="地址别名" min-width="80" show-overflow-tooltip />
-            <el-table-column prop="name" label="收货人姓名" min-width="90" show-overflow-tooltip />
-            <el-table-column prop="mobile" label="收货人电话" width="125" />
-            <el-table-column prop="consigneeAddressPath" label="地址" min-width="160" show-overflow-tooltip />
-            <el-table-column prop="detail" label="详细地址" min-width="180" show-overflow-tooltip />
-            <el-table-column label="默认" width="80">
-              <template #default="{ row }">
-                <span v-if="row">{{ row.isDefault ? "是" : "否" }}</span>
-              </template>
-            </el-table-column>
-          </el-table>
+              <el-table-column prop="alias" label="地址别名" min-width="80" show-overflow-tooltip />
+              <el-table-column
+                prop="name"
+                label="收货人姓名"
+                min-width="90"
+                show-overflow-tooltip
+              />
+              <el-table-column prop="mobile" label="收货人电话" width="125" />
+              <el-table-column
+                prop="consigneeAddressPath"
+                label="地址"
+                min-width="160"
+                show-overflow-tooltip
+              />
+              <el-table-column
+                prop="detail"
+                label="详细地址"
+                min-width="180"
+                show-overflow-tooltip
+              />
+              <el-table-column label="默认" width="80">
+                <template #default="{ row }">
+                  <span v-if="row">{{ row.isDefault ? "是" : "否" }}</span>
+                </template>
+              </el-table-column>
+            </el-table>
 
-          <div class="mt_10" style="display: flex; justify-content: flex-end; margin-top: 10px">
-            <TablePager v-model:page="addressSearchForm.pageNumber" v-model:size="addressSearchForm.pageSize" :total="addressTotal" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[20, 50, 100]" @current-change="addressChangePage" @size-change="addressChangePageSize" />
-          </div>
+            <div class="mt_10" style="display: flex; justify-content: flex-end; margin-top: 10px">
+              <TablePager
+                v-model:page="addressSearchForm.pageNumber"
+                v-model:size="addressSearchForm.pageSize"
+                :total="addressTotal"
+                layout="total, sizes, prev, pager, next, jumper"
+                :page-sizes="[20, 50, 100]"
+                @current-change="addressChangePage"
+                @size-change="addressChangePageSize"
+              />
+            </div>
           </div>
         </el-tab-pane>
 
@@ -274,7 +369,11 @@
               <template #default="{ row }">
                 <template v-if="row">
                   <priceColorScheme v-if="row.money > 0" :value="row.money" color="green" />
-                  <priceColorScheme v-else-if="row.money < 0" :value="row.money" :color="$mainColor" />
+                  <priceColorScheme
+                    v-else-if="row.money < 0"
+                    :value="row.money"
+                    :color="$mainColor"
+                  />
                 </template>
               </template>
             </el-table-column>
@@ -283,12 +382,26 @@
           </el-table>
 
           <div class="mt_10" style="display: flex; justify-content: flex-end; margin-top: 10px">
-            <TablePager v-model:page="walletSearchForm.pageNumber" v-model:size="walletSearchForm.pageSize" :total="walletTotal" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[20, 50, 100]" @current-change="walletChangePage" @size-change="walletChangePageSize" />
+            <TablePager
+              v-model:page="walletSearchForm.pageNumber"
+              v-model:size="walletSearchForm.pageSize"
+              :total="walletTotal"
+              layout="total, sizes, prev, pager, next, jumper"
+              :page-sizes="[20, 50, 100]"
+              @current-change="walletChangePage"
+              @size-change="walletChangePageSize"
+            />
           </div>
         </el-tab-pane>
 
         <el-tab-pane label="TA的发票" name="receipt">
-          <el-form ref="receiptSearchForm" :model="receiptRecordSearchForm" inline label-width="70px" class="search-form">
+          <el-form
+            ref="receiptSearchForm"
+            :model="receiptRecordSearchForm"
+            inline
+            label-width="70px"
+            class="search-form"
+          >
             <el-form-item label="订单号" prop="orderSn">
               <el-input
                 v-model="receiptRecordSearchForm.orderSn"
@@ -298,17 +411,37 @@
               />
             </el-form-item>
             <el-form-item>
-              <el-button type="primary" class="search-btn" @click="getReceiptRecordData">搜索</el-button>
+              <el-button type="primary" class="search-btn" @click="getReceiptRecordData">
+                搜索
+              </el-button>
             </el-form-item>
           </el-form>
-          <el-table v-loading="loading" border :data="receiptRecordData" class="mt_10" style="width: 100%">
+          <el-table
+            v-loading="loading"
+            border
+            :data="receiptRecordData"
+            class="mt_10"
+            style="width: 100%"
+          >
             <el-table-column label="订单编号" width="260">
               <template #default="{ row }">
-                <a v-if="row" class="link-text" @click="orderDetail(row.orderSn)">{{ row.orderSn }}</a>
+                <a v-if="row" class="link-text" @click="orderDetail(row.orderSn)">
+                  {{ row.orderSn }}
+                </a>
               </template>
             </el-table-column>
-            <el-table-column prop="receiptTitle" label="发票抬头" min-width="130" show-overflow-tooltip />
-            <el-table-column prop="taxpayerId" label="纳税人识别号" min-width="130" show-overflow-tooltip />
+            <el-table-column
+              prop="receiptTitle"
+              label="发票抬头"
+              min-width="130"
+              show-overflow-tooltip
+            />
+            <el-table-column
+              prop="taxpayerId"
+              label="纳税人识别号"
+              min-width="130"
+              show-overflow-tooltip
+            />
             <el-table-column label="发票金额" width="130">
               <template #default="{ row }">
                 <priceColorScheme
@@ -318,11 +451,24 @@
                 />
               </template>
             </el-table-column>
-            <el-table-column prop="receiptContent" label="发票内容" min-width="120" show-overflow-tooltip />
+            <el-table-column
+              prop="receiptContent"
+              label="发票内容"
+              min-width="120"
+              show-overflow-tooltip
+            />
           </el-table>
 
           <div class="mt_10" style="display: flex; justify-content: flex-end; margin-top: 10px">
-            <TablePager v-model:page="receiptRecordSearchForm.pageNumber" v-model:size="receiptRecordSearchForm.pageSize" :total="receiptRecordTotal" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[20, 50, 100]" @current-change="walletChangePage" @size-change="walletChangePageSize" />
+            <TablePager
+              v-model:page="receiptRecordSearchForm.pageNumber"
+              v-model:size="receiptRecordSearchForm.pageSize"
+              :total="receiptRecordTotal"
+              layout="total, sizes, prev, pager, next, jumper"
+              :page-sizes="[20, 50, 100]"
+              @current-change="walletChangePage"
+              @size-change="walletChangePageSize"
+            />
           </div>
         </el-tab-pane>
       </el-tabs>
@@ -334,7 +480,12 @@
       width="500px"
       :close-on-click-modal="false"
     >
-      <el-form ref="addressFormRef" :model="addressForm" label-width="100px" :rules="addressFormValidate">
+      <el-form
+        ref="addressFormRef"
+        :model="addressForm"
+        label-width="100px"
+        :rules="addressFormValidate"
+      >
         <el-form-item label="收货人姓名" prop="name">
           <el-input v-model="addressForm.name" maxlength="8" clearable style="width: 80%" />
         </el-form-item>
@@ -395,10 +546,14 @@ type FormInstance = {
 /** 行政区划选择弹窗 */
 type RegionPickerInstance = { open: () => void };
 
-
-
 /** 各 tab 的列表行 */
-type PointRow = { createTime?: string; point?: number; ruleKey?: string; content?: string; [key: string]: unknown };
+type PointRow = {
+  createTime?: string;
+  point?: number;
+  ruleKey?: string;
+  content?: string;
+  [key: string]: unknown;
+};
 
 type OrderRow = {
   sn?: string;
@@ -412,9 +567,19 @@ type OrderRow = {
   [key: string]: unknown;
 };
 
-type WalletRow = { createTime?: string; serviceType?: string; money?: number; [key: string]: unknown };
+type WalletRow = {
+  createTime?: string;
+  serviceType?: string;
+  money?: number;
+  [key: string]: unknown;
+};
 
-type ReceiptRow = { receiptNo?: string; orderSn?: string; createTime?: string; [key: string]: unknown };
+type ReceiptRow = {
+  receiptNo?: string;
+  orderSn?: string;
+  createTime?: string;
+  [key: string]: unknown;
+};
 
 const addressFormRef = ref<FormInstance | null>(null);
 // 模板 multipleMap 的 ref（ref="map"）
@@ -505,10 +670,12 @@ const addressData = ref<MemberAddressRow[]>([]);
 
 const addressTotal = ref(0);
 
-const addressSearchForm = ref<{ pageNumber: number; pageSize: number; memberId?: string | number }>({
-  pageNumber: 1,
-  pageSize: 20,
-});
+const addressSearchForm = ref<{ pageNumber: number; pageSize: number; memberId?: string | number }>(
+  {
+    pageNumber: 1,
+    pageSize: 20,
+  },
+);
 
 const walletSearchForm = ref<{
   pageNumber: number;

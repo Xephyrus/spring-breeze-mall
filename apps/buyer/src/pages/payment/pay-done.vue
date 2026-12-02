@@ -2,12 +2,20 @@
   <div class="pay-done">
     <BaseHeader></BaseHeader>
     <div class="pay-done-box">
-      <img src="../../assets/images/pay-success.png">
+      <img src="../../assets/images/pay-success.png" />
     </div>
     <div class="pay-btn">
       <el-button type="primary" @click="$router.push('/')">继续逛逛</el-button>
-      <el-button type="info" v-if="$route.query.orderType ==='RECHARGE'" @click="$router.push('/home/money-management')">查看余额</el-button>
-      <el-button class="view-order-btn" v-else @click="$router.push('/home/my-order')">查看订单</el-button>
+      <el-button
+        type="info"
+        v-if="$route.query.orderType === 'RECHARGE'"
+        @click="$router.push('/home/money-management')"
+      >
+        查看余额
+      </el-button>
+      <el-button class="view-order-btn" v-else @click="$router.push('/home/my-order')">
+        查看订单
+      </el-button>
     </div>
   </div>
 </template>
@@ -15,25 +23,26 @@
 <script setup lang="ts">
 import { onMounted } from "vue";
 
-defineOptions({ name: 'pay-done' });
+defineOptions({ name: "pay-done" });
 
 onMounted(() => {
-  (document.querySelector('.pay-done') as HTMLElement | null)!.style.height = window.innerHeight + 'px'
+  (document.querySelector(".pay-done") as HTMLElement | null)!.style.height =
+    window.innerHeight + "px";
 });
 </script>
 
-<style scoped lang='scss'>
+<style scoped lang="scss">
 .pay-done-box {
   margin: 100px;
   display: flex;
   flex-direction: column;
   align-items: center;
 }
-.pay-btn{
+.pay-btn {
   width: 300px;
   margin: 0 auto;
-  >*{
-    margin:0 4px;
+  > * {
+    margin: 0 4px;
   }
 }
 

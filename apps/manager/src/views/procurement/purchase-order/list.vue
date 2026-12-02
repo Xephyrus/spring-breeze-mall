@@ -10,7 +10,12 @@
         </el-form-item>
         <el-form-item label="状态">
           <el-select v-model="searchForm.status" clearable style="width: 160px">
-            <el-option v-for="(label, value) in PROCUREMENT_STATUS" :key="value" :label="label" :value="value" />
+            <el-option
+              v-for="(label, value) in PROCUREMENT_STATUS"
+              :key="value"
+              :label="label"
+              :value="value"
+            />
           </el-select>
         </el-form-item>
         <el-form-item>
@@ -26,7 +31,9 @@
         </el-table-column>
         <el-table-column label="状态" width="100" align="center">
           <template #default="{ row }">
-            <el-tag :type="procurementStatusTag(row.status)">{{ procurementStatusText(row.status) }}</el-tag>
+            <el-tag :type="procurementStatusTag(row.status)">
+              {{ procurementStatusText(row.status) }}
+            </el-tag>
           </template>
         </el-table-column>
         <el-table-column prop="createTime" label="创建时间" width="170" />
@@ -39,7 +46,14 @@
         </el-table-column>
       </el-table>
       <div class="mt_10" style="display: flex; justify-content: flex-end">
-        <TablePager v-model:page="searchForm.pageNumber" v-model:size="searchForm.pageSize" :total="total" layout="total, prev, pager, next" @current-change="getDataList" @size-change="getDataList" />
+        <TablePager
+          v-model:page="searchForm.pageNumber"
+          v-model:size="searchForm.pageSize"
+          :total="total"
+          layout="total, prev, pager, next"
+          @current-change="getDataList"
+          @size-change="getDataList"
+        />
       </div>
     </el-card>
   </div>
@@ -50,7 +64,12 @@ import { onMounted } from "vue";
 import { useTable } from "@/utils/use-table";
 import { useRoute, useRouter } from "vue-router";
 import { getProcurementOrderPage } from "@/api/procurement";
-import { PROCUREMENT_STATUS, procurementStatusText, procurementStatusTag, formatMoney } from "../constants";
+import {
+  PROCUREMENT_STATUS,
+  procurementStatusText,
+  procurementStatusTag,
+  formatMoney,
+} from "../constants";
 
 defineOptions({ name: "manager-procurement-order-list" });
 
@@ -60,7 +79,7 @@ const router = useRouter();
 
 const { loading, data, total, searchForm, getDataList, handleSearch } = useTable(
   getProcurementOrderPage,
-  { pageSize: 10, immediate: false, form: { orderSn: "", goodsName: "", status: "" } }
+  { pageSize: 10, immediate: false, form: { orderSn: "", goodsName: "", status: "" } },
 );
 
 onMounted(() => {

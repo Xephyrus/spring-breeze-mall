@@ -21,19 +21,19 @@
 </template>
 
 <script setup lang="ts">
-defineOptions({ name: "SliderField" })
+defineOptions({ name: "SliderField" });
 
 defineProps({
   modelValue: { type: Number, default: 0 },
   min: { type: Number, default: 0 },
   max: { type: Number, default: 100 },
   label: { type: String, default: "" },
-})
+});
 
-const emit = defineEmits(["update:modelValue"])
+const emit = defineEmits(["update:modelValue"]);
 
 function onInput(val?: string | number): void {
-  emit("update:modelValue", val)
+  emit("update:modelValue", val);
 }
 </script>
 

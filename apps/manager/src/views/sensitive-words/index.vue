@@ -34,23 +34,23 @@
           </el-table>
 
           <div class="mt_10" style="display: flex; justify-content: flex-end">
-            <TablePager v-model:page="searchForm.pageNumber" v-model:size="searchForm.pageSize" :total="total" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[20, 50, 100]" @current-change="changePage" @size-change="changePageSize" />
+            <TablePager
+              v-model:page="searchForm.pageNumber"
+              v-model:size="searchForm.pageSize"
+              :total="total"
+              layout="total, sizes, prev, pager, next, jumper"
+              :page-sizes="[20, 50, 100]"
+              @current-change="changePage"
+              @size-change="changePageSize"
+            />
           </div>
         </el-tab-pane>
 
         <el-tab-pane label="敏感词设置" name="switch">
           <div v-loading="settingLoading" class="switch-setting">
             <ul class="side-menu">
-              <li
-                :class="{ active: sideKey === 'func' }"
-                @click="sideKey = 'func'"
-              >
-                功能开关
-              </li>
-              <li
-                :class="{ active: sideKey === 'scene' }"
-                @click="sideKey = 'scene'"
-              >
+              <li :class="{ active: sideKey === 'func' }" @click="sideKey = 'func'">功能开关</li>
+              <li :class="{ active: sideKey === 'scene' }" @click="sideKey = 'scene'">
                 应用场景配置
               </li>
             </ul>
@@ -60,17 +60,15 @@
                   <span class="row-label">敏感词过滤:</span>
                   <el-switch
                     :model-value="settingForm.enabled"
-                    @update:model-value="(v: string | number | boolean) => (settingForm.enabled = Boolean(v))"
+                    @update:model-value="
+                      (v: string | number | boolean) => (settingForm.enabled = Boolean(v))
+                    "
                   />
                 </div>
                 <div class="row-desc">关闭后，所有场景的敏感词过滤均不生效</div>
               </template>
               <template v-else>
-                <div
-                  v-for="group in sensitiveGroups"
-                  :key="group.key"
-                  class="scene-row"
-                >
+                <div v-for="group in sensitiveGroups" :key="group.key" class="scene-row">
                   <div class="setting-row">
                     <span class="row-label">{{ group.name }}:</span>
                     <el-switch
@@ -84,13 +82,7 @@
             </div>
           </div>
           <div class="save-bar">
-            <el-button
-              type="primary"
-              :loading="settingSaving"
-              @click="saveSetting"
-            >
-              保存
-            </el-button>
+            <el-button type="primary" :loading="settingSaving" @click="saveSetting">保存</el-button>
           </div>
         </el-tab-pane>
       </el-tabs>
@@ -162,8 +154,6 @@ type SensitiveForm = {
   id?: string | number;
   sensitiveWord: string;
 };
-
-
 
 const form = ref<SensitiveForm>({
   sensitiveWord: "",
@@ -245,8 +235,7 @@ function loadSetting() {
       } else if (raw && typeof raw === "object") {
         parsed = raw as { enabled?: boolean; disabledGroups?: string[] };
       }
-      settingForm.enabled =
-        parsed.enabled !== undefined ? Boolean(parsed.enabled) : true;
+      settingForm.enabled = parsed.enabled !== undefined ? Boolean(parsed.enabled) : true;
       settingForm.disabledGroups = Array.isArray(parsed.disabledGroups)
         ? parsed.disabledGroups.map(String)
         : [];

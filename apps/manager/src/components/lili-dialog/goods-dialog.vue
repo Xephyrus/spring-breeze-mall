@@ -56,12 +56,7 @@
         empty-text="暂无匹配商品信息"
         @selection-change="onSelectionChange"
       >
-        <el-table-column
-          type="selection"
-          width="50"
-          align="center"
-          reserve-selection
-        />
+        <el-table-column type="selection" width="50" align="center" reserve-selection />
         <el-table-column label="图片" width="76" align="center">
           <template #default="{ row }">
             <el-image
@@ -77,12 +72,7 @@
             </el-image>
           </template>
         </el-table-column>
-        <el-table-column
-          prop="goodsName"
-          label="商品名称"
-          min-width="260"
-          show-overflow-tooltip
-        >
+        <el-table-column prop="goodsName" label="商品名称" min-width="260" show-overflow-tooltip>
           <template #default="{ row }">
             <div class="goods-title-line">{{ row.goodsName || "-" }}</div>
             <div v-if="row.sn" class="goods-sn-line font-mono">货号: {{ row.sn }}</div>
@@ -94,13 +84,11 @@
           </template>
         </el-table-column>
         <el-table-column label="店铺名称" prop="storeName" min-width="160" show-overflow-tooltip>
-          <template #default="{ row }">{{ row.storeName || '—' }}</template>
+          <template #default="{ row }">{{ row.storeName || "—" }}</template>
         </el-table-column>
         <el-table-column label="销售价" width="120" align="right">
           <template #default="{ row }">
-            <span class="goods-price font-semibold">
-              ¥ {{ Number(row.price || 0).toFixed(2) }}
-            </span>
+            <span class="goods-price font-semibold">¥ {{ Number(row.price || 0).toFixed(2) }}</span>
           </template>
         </el-table-column>
         <el-table-column label="可用库存" width="100" align="right">
@@ -240,7 +228,7 @@ watch(
     selectedList.value = Array.isArray(val) ? (val as GoodsRow[]).slice() : [];
     nextTick(syncTableSelection);
   },
-  { deep: true, immediate: true }
+  { deep: true, immediate: true },
 );
 
 watch(
@@ -250,14 +238,16 @@ watch(
     goodsParams.pageNumber = 1;
     getQueryGoodsList();
   },
-  { deep: true }
+  { deep: true },
 );
 
 onMounted(() => {
   init();
 });
 watch(() => props.queryParams, onSearchGoods, { deep: true });
-onUnmounted(() => { querySequence++; });
+onUnmounted(() => {
+  querySequence++;
+});
 
 function onSearchGoods() {
   goodsData.value = [];

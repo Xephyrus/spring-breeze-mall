@@ -11,10 +11,12 @@
           <div class="c-left">
             <div class="coupon-amount">
               <span v-if="item.couponType === 'PRICE'" class="global_color">
-                ￥<span class="price">{{ $filters.unitPrice(item.price) }}</span>
+                ￥
+                <span class="price">{{ $filters.unitPrice(item.price) }}</span>
               </span>
               <span v-if="item.couponType === 'DISCOUNT'" class="global_color">
-                <span class="price">{{ item.couponDiscount || item.discount }}</span>折
+                <span class="price">{{ item.couponDiscount || item.discount }}</span>
+                折
               </span>
               <span class="describe">{{ thresholdText(item) }}</span>
             </div>
@@ -24,11 +26,9 @@
             </p>
             <p class="coupon-time">有效期：{{ item.endTime }}</p>
           </div>
-          <a
-            class="c-right"
-            :class="{ 'is-finished': isFinished(item) }"
-            @click="receive(item)"
-          >{{ isFinished(item) ? "已领完" : "立即领取" }}</a>
+          <a class="c-right" :class="{ 'is-finished': isFinished(item) }" @click="receive(item)">
+            {{ isFinished(item) ? "已领完" : "立即领取" }}
+          </a>
         </li>
       </ul>
       <el-pagination
@@ -147,7 +147,7 @@ function receive(item: CouponRow) {
       });
     })
     .catch((err) => {
-      console.warn('领取优惠券失败', err);
+      console.warn("领取优惠券失败", err);
     });
 }
 // 发行量已领完
@@ -187,7 +187,7 @@ onMounted(() => {
 
 .coupon-page-title {
   margin: 28px 0 20px;
-  color: #171A26;
+  color: #171a26;
   font-size: 28px;
   font-weight: 600;
   text-align: center;
@@ -252,7 +252,7 @@ onMounted(() => {
       align-items: center;
       gap: 6px;
       margin: 0 0 8px;
-      color: #171A26;
+      color: #171a26;
       font-size: 14px;
       font-weight: 400;
       line-height: 20px;

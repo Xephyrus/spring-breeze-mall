@@ -32,7 +32,20 @@
       </el-table>
 
       <div class="mt_10" style="display: flex; justify-content: flex-end">
-        <TablePager v-model:page="searchForm.pageNumber" v-model:size="searchForm.pageSize" :total="total" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[20, 50, 100]" @current-change="getDataList" @size-change="() => { searchForm.pageNumber = 1; getDataList(); }" />
+        <TablePager
+          v-model:page="searchForm.pageNumber"
+          v-model:size="searchForm.pageSize"
+          :total="total"
+          layout="total, sizes, prev, pager, next, jumper"
+          :page-sizes="[20, 50, 100]"
+          @current-change="getDataList"
+          @size-change="
+            () => {
+              searchForm.pageNumber = 1;
+              getDataList();
+            }
+          "
+        />
       </div>
     </el-card>
 
@@ -60,12 +73,7 @@
 <script setup lang="ts">
 import { reactive, ref } from "vue";
 import { useTable } from "@/utils/use-table";
-import {
-  getCustomWordsPage,
-  delCustom,
-  insertCustomWords,
-  updateCustomWords,
-} from "@/api/index";
+import { getCustomWordsPage, delCustom, insertCustomWords, updateCustomWords } from "@/api/index";
 import { regular } from "@/utils/index";
 import { ElMessage } from "element-plus";
 import type { FormInstance, TableInstance } from "element-plus";
@@ -77,7 +85,6 @@ type CustomWordRow = {
   id?: string | number;
   name?: string;
 };
-
 
 const table = ref<TableInstance | null>(null);
 
@@ -105,15 +112,12 @@ const selectList = ref<CustomWordRow[]>([]);
 
 const selectCount = ref(0);
 
-const { loading, data, total, searchForm, getDataList } = useTable(
-  getCustomWordsPage,
-  {
-    pageSize: 20,
-    sort: "createTime",
-    order: "desc",
-    form: { words: "" },
-  }
-);
+const { loading, data, total, searchForm, getDataList } = useTable(getCustomWordsPage, {
+  pageSize: 20,
+  sort: "createTime",
+  order: "desc",
+  form: { words: "" },
+});
 
 function clearSelectAll() {
   table.value?.clearSelection();

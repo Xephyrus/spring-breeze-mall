@@ -46,9 +46,7 @@
           :class="{ active: activeTabIndex === idx }"
           :style="{
             color:
-              activeTabIndex === idx
-                ? res.tabActiveColor || '#E93323'
-                : res.tabColor || '#FFFFFF',
+              activeTabIndex === idx ? res.tabActiveColor || '#E93323' : res.tabColor || '#FFFFFF',
           }"
           @click.stop="activeTabIndex = idx"
         >
@@ -79,13 +77,7 @@
       >
         <el-carousel-item v-for="(item, index) in bannerList" :key="index">
           <div class="slide-wrap">
-            <img
-              v-if="item.img"
-              class="slide-img"
-              :style="bannerImgStyle"
-              :src="item.img"
-              alt=""
-            />
+            <img v-if="item.img" class="slide-img" :style="bannerImgStyle" :src="item.img" alt="" />
             <div v-else class="slide-empty" :style="bannerImgStyle">750*332</div>
           </div>
         </el-carousel-item>
@@ -99,23 +91,14 @@
         @mouseenter="stopBannerTimer"
         @mouseleave="startBannerTimer"
       >
-        <div
-          class="card-track"
-          :style="{ transform: `translateX(${trackOffset}px)` }"
-        >
+        <div class="card-track" :style="{ transform: `translateX(${trackOffset}px)` }">
           <div
             v-for="(item, index) in cardSlides"
             :key="index"
             class="card-slide"
             :class="{ active: index === activeTrackIndex }"
           >
-            <img
-              v-if="item.img"
-              class="card-img"
-              :style="bannerImgStyle"
-              :src="item.img"
-              alt=""
-            />
+            <img v-if="item.img" class="card-img" :style="bannerImgStyle" :src="item.img" alt="" />
             <div v-else class="slide-empty" :style="bannerImgStyle">750*332</div>
           </div>
         </div>
@@ -134,11 +117,7 @@
           :key="i"
           class="dot"
           :class="[res.indicatorStyle || 'round', { active: i === currentSlide }]"
-          :style="
-            i === currentSlide
-              ? { background: res.indicatorColor || '#E93323' }
-              : {}
-          "
+          :style="i === currentSlide ? { background: res.indicatorColor || '#E93323' } : {}"
         ></div>
       </div>
     </div>
@@ -160,7 +139,7 @@ const hotIndex = ref(0);
 let hotTimer: ReturnType<typeof setInterval> | null = null;
 
 const validHotWords = computed(() =>
-  ((props.res?.hotWords ?? []) as string[]).filter((w) => w && String(w).trim())
+  ((props.res?.hotWords ?? []) as string[]).filter((w) => w && String(w).trim()),
 );
 
 const displayHotWord = computed(() => {
@@ -183,12 +162,15 @@ watch(
     stopHotTimer();
     hotIndex.value = 0;
     if (validHotWords.value.length > 1) {
-      hotTimer = setInterval(() => {
-        hotIndex.value = (hotIndex.value + 1) % validHotWords.value.length;
-      }, (Number(props.res?.hotInterval) || 3) * 1000);
+      hotTimer = setInterval(
+        () => {
+          hotIndex.value = (hotIndex.value + 1) % validHotWords.value.length;
+        },
+        (Number(props.res?.hotInterval) || 3) * 1000,
+      );
     }
   },
-  { immediate: true }
+  { immediate: true },
 );
 
 // 选项卡
@@ -207,9 +189,7 @@ const previewWidth = ref(375);
 const cardPreview = ref(null);
 let bannerTimer: ReturnType<typeof setInterval> | null = null;
 
-const bannerList = computed(() =>
-  Array.isArray(props.res?.list) ? props.res.list : []
-);
+const bannerList = computed(() => (Array.isArray(props.res?.list) ? props.res.list : []));
 
 const cardMode = computed(() => (props.res?.swiperStyle || "card") === "card");
 
@@ -227,13 +207,11 @@ const cardSlides = computed(() => {
 });
 
 const activeTrackIndex = computed(() =>
-  bannerList.value.length > 1 ? currentSlide.value + 1 : currentSlide.value
+  bannerList.value.length > 1 ? currentSlide.value + 1 : currentSlide.value,
 );
 
 const trackOffset = computed(
-  () =>
-    previewWidth.value * 0.06 -
-    activeTrackIndex.value * previewWidth.value * 0.88
+  () => previewWidth.value * 0.06 - activeTrackIndex.value * previewWidth.value * 0.88,
 );
 
 function measureCard(): void {
@@ -274,7 +252,7 @@ watch(
       startBannerTimer();
     }
   },
-  { immediate: true, flush: "post" }
+  { immediate: true, flush: "post" },
 );
 
 onMounted(() => {
@@ -299,12 +277,7 @@ const searchBoxStyle = computed(() => {
     background: r.boxColor || "#FFFFFF",
     color: r.textColor || "#303133",
     borderRadius: px(r.searchRadius ?? 30),
-    justifyContent:
-      align === "center"
-        ? "center"
-        : align === "right"
-          ? "flex-end"
-          : "flex-start",
+    justifyContent: align === "center" ? "center" : align === "right" ? "flex-end" : "flex-start",
   };
 });
 

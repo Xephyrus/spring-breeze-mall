@@ -8,20 +8,28 @@
           <el-tag type="danger" v-if="storeInfo.selfOperated" size="small">自营</el-tag>
         </div>
         <div class="store-actions">
-          <el-button @click="linkToStore(String(storeInfo.id ?? ''))" size="small" plain>进入店铺</el-button>
+          <el-button @click="linkToStore(String(storeInfo.id ?? ''))" size="small" plain>
+            进入店铺
+          </el-button>
         </div>
       </div>
     </div>
     <div class="info-list">
       <div class="info-row" v-for="row in infoRows" :key="row.label">
         <span class="label">{{ row.label }}</span>
-        <span class="value" :title="row.value">{{ row.value || '—' }}</span>
+        <span class="value" :title="row.value">{{ row.value || "—" }}</span>
       </div>
     </div>
     <div class="wrapper">
       <div class="rate-row" v-for="row in rates" :key="row.label">
         <span class="rate-label">{{ row.label }}</span>
-        <el-rate :model-value="row.score" disabled show-score text-color="#ff9900" score-template="{value}" />
+        <el-rate
+          :model-value="row.score"
+          disabled
+          show-score
+          text-color="#ff9900"
+          score-template="{value}"
+        />
       </div>
     </div>
   </div>

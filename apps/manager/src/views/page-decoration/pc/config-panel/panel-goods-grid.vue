@@ -9,7 +9,12 @@
       </div>
       <div class="form-item">
         <span class="item-label">副标题</span>
-        <el-input v-model="local.subtitle" size="small" placeholder="如：近30天爆卖好物精选" clearable />
+        <el-input
+          v-model="local.subtitle"
+          size="small"
+          placeholder="如：近30天爆卖好物精选"
+          clearable
+        />
       </div>
       <div class="form-item flex-row">
         <span class="item-label">展示查看更多</span>
@@ -47,7 +52,9 @@
           <div class="link-current-tag" v-if="local.moreUrl">
             <span class="tag-label">当前链接:</span>
             <span class="tag-val" :title="local.moreUrl">{{ local.moreUrl }}</span>
-            <el-icon class="url-clear-icon" title="清除链接" @click.stop="local.moreUrl = ''"><Close /></el-icon>
+            <el-icon class="url-clear-icon" title="清除链接" @click.stop="local.moreUrl = ''">
+              <Close />
+            </el-icon>
           </div>
         </div>
       </template>
@@ -61,7 +68,9 @@
         <el-radio-group
           :model-value="local.columns"
           size="small"
-          @update:model-value="(v: string | number | boolean | undefined) => (local.columns = Number(v ?? 4))"
+          @update:model-value="
+            (v: string | number | boolean | undefined) => (local.columns = Number(v ?? 4))
+          "
         >
           <el-radio-button :value="4">4 列</el-radio-button>
           <el-radio-button :value="5">5 列 (推荐)</el-radio-button>
@@ -79,14 +88,19 @@
       <div class="section-title flex-between">
         <span>宫格商品数据 ({{ local.goods?.length || 0 }} 件)</span>
         <div class="btn-group">
-          <el-button v-if="local.goods?.length" link type="danger" size="small" @click="local.goods = []">
+          <el-button
+            v-if="local.goods?.length"
+            link
+            type="danger"
+            size="small"
+            @click="local.goods = []"
+          >
             清空
           </el-button>
-          <el-button type="primary" size="small" @click="handleOpenGoodsPicker">
-            选择商品
-          </el-button>
+          <el-button type="primary" size="small" @click="handleOpenGoodsPicker">选择商品</el-button>
           <el-button size="small" @click="handleAddCustomGoods">
-            <el-icon class="mr-4"><Plus /></el-icon> 自定义加品
+            <el-icon class="mr-4"><Plus /></el-icon>
+            自定义加品
           </el-button>
         </div>
       </div>
@@ -108,7 +122,12 @@
             <div class="g-meta-row">
               <div class="price-input-wrap">
                 <span class="price-sym">￥</span>
-                <el-input v-model="g.price" size="small" placeholder="价格" class="price-mini-input" />
+                <el-input
+                  v-model="g.price"
+                  size="small"
+                  placeholder="价格"
+                  class="price-mini-input"
+                />
               </div>
               <el-button
                 link
@@ -118,13 +137,17 @@
                 :title="g.url || '设置跳转链接'"
               >
                 <el-icon><Link /></el-icon>
-                <span style="font-size: 11px; margin-left: 2px;">{{ g.url ? '已配链接' : '选链接' }}</span>
+                <span style="font-size: 11px; margin-left: 2px">
+                  {{ g.url ? "已配链接" : "选链接" }}
+                </span>
               </el-button>
             </div>
             <div class="item-url-badge" v-if="g.url">
               <span class="url-label">🔗</span>
               <span class="url-text" :title="g.url">{{ g.url }}</span>
-              <el-icon class="url-clear-icon" title="清除链接" @click.stop="g.url = ''"><Close /></el-icon>
+              <el-icon class="url-clear-icon" title="清除链接" @click.stop="g.url = ''">
+                <Close />
+              </el-icon>
             </div>
           </div>
           <div class="action-btn-col">
@@ -146,7 +169,13 @@
             >
               <el-icon><Bottom /></el-icon>
             </el-button>
-            <el-button link type="danger" size="small" @click="local.goods.splice(idx, 1)" title="删除">
+            <el-button
+              link
+              type="danger"
+              size="small"
+              @click="local.goods.splice(idx, 1)"
+              title="删除"
+            >
               <el-icon><Delete /></el-icon>
             </el-button>
           </div>
@@ -176,7 +205,11 @@
     >
       <goods-dialog
         :selectedWay="tempSelectedGoods"
-        @selected="(val) => { tempSelectedGoods = val; }"
+        @selected="
+          (val) => {
+            tempSelectedGoods = val;
+          }
+        "
       />
       <template #footer>
         <el-button @click="fallbackModal = false">取消</el-button>
@@ -188,9 +221,9 @@
 
 <script setup lang="ts">
 import { ref, inject, reactive, watch, onMounted } from "vue";
-import { Delete, Link, Plus, Top, Bottom, Close } from '@element-plus/icons-vue';
-import { ElMessageBox } from 'element-plus';
-import GoodsDialog from '@/components/lili-dialog/goods-dialog.vue';
+import { Delete, Link, Plus, Top, Bottom, Close } from "@element-plus/icons-vue";
+import { ElMessageBox } from "element-plus";
+import GoodsDialog from "@/components/lili-dialog/goods-dialog.vue";
 
 /** 商品卡片（模板里读写这些字段） */
 type GridGoods = {
@@ -242,7 +275,7 @@ watch(
   () => {
     emit("update:options", { ...local });
   },
-  { deep: true }
+  { deep: true },
 );
 
 // 首次挂载同步一次，确保默认值也写进组件配置（老数据缺字段时补齐）
@@ -250,7 +283,7 @@ onMounted(() => {
   emit("update:options", { ...local });
 });
 
-const defaultThumb = 'https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_1.png';
+const defaultThumb = "https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_1.png";
 
 // 注入来自 pc/index.vue 的全局选择器
 /** 全局选择器回调类型 */
@@ -263,11 +296,11 @@ type GoodsPicker = (
   initialSelected?: Array<Record<string, unknown>>,
 ) => void;
 
-const openImagePicker = inject<ImagePicker | null>('openImagePicker', null);
+const openImagePicker = inject<ImagePicker | null>("openImagePicker", null);
 
-const openLinkPicker = inject<LinkPicker | null>('openLinkPicker', null);
+const openLinkPicker = inject<LinkPicker | null>("openLinkPicker", null);
 
-const openGoodsPicker = inject<GoodsPicker | null>('openGoodsPicker', null);
+const openGoodsPicker = inject<GoodsPicker | null>("openGoodsPicker", null);
 
 const fallbackModal = ref(false);
 
@@ -280,12 +313,12 @@ function handleSelectMoreLink() {
       if (url) local.moreUrl = url;
     });
   } else {
-    ElMessageBox.prompt('请输入“查看更多”跳转链接：', '设置更多链接', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      inputValue: local.moreUrl || '',
+    ElMessageBox.prompt("请输入“查看更多”跳转链接：", "设置更多链接", {
+      confirmButtonText: "确定",
+      cancelButtonText: "取消",
+      inputValue: local.moreUrl || "",
       inputPattern: /^\S+$/,
-      inputErrorMessage: '链接不能为空'
+      inputErrorMessage: "链接不能为空",
     })
       .then(({ value }) => {
         local.moreUrl = value.trim();
@@ -301,12 +334,12 @@ function handleSelectGoodsThumb(g: GridGoods) {
       if (url) g.thumbnail = url;
     });
   } else {
-    ElMessageBox.prompt('请输入商品图片 URL 地址：', '更换商品图片', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      inputValue: g.thumbnail || '',
+    ElMessageBox.prompt("请输入商品图片 URL 地址：", "更换商品图片", {
+      confirmButtonText: "确定",
+      cancelButtonText: "取消",
+      inputValue: g.thumbnail || "",
       inputPattern: /^\S+$/,
-      inputErrorMessage: '图片地址不能为空'
+      inputErrorMessage: "图片地址不能为空",
     })
       .then(({ value }) => {
         g.thumbnail = value.trim();
@@ -323,13 +356,17 @@ function handleSelectGoodsLink(g: GridGoods) {
       if (!g.goodsName && title) g.goodsName = title;
     });
   } else {
-    ElMessageBox.prompt('请输入商品跳转链接（如 /goodsDetail?goodsId=xxx 或外部网址）：', '设置商品链接', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      inputValue: g.url || '',
-      inputPattern: /^\S+$/,
-      inputErrorMessage: '链接不能为空'
-    })
+    ElMessageBox.prompt(
+      "请输入商品跳转链接（如 /goodsDetail?goodsId=xxx 或外部网址）：",
+      "设置商品链接",
+      {
+        confirmButtonText: "确定",
+        cancelButtonText: "取消",
+        inputValue: g.url || "",
+        inputPattern: /^\S+$/,
+        inputErrorMessage: "链接不能为空",
+      },
+    )
       .then(({ value }) => {
         g.url = value.trim();
       })
@@ -346,10 +383,10 @@ function handleAddCustomGoods() {
   const newItem = {
     id: `custom_${Date.now()}_${nextIdx}`,
     goodsName: `爆款精选好物 ${nextIdx}`,
-    price: '99.00',
-    originalPrice: '199.00',
+    price: "99.00",
+    originalPrice: "199.00",
     thumbnail: defaultThumb,
-    url: ''
+    url: "",
   };
   local.goods.push(newItem);
   if (openImagePicker) {
@@ -372,7 +409,7 @@ function handleMoveGoods(idx: number, direction: number) {
 
 // 6. 从商品库选择
 function handleOpenGoodsPicker() {
-  if (typeof openGoodsPicker === 'function') {
+  if (typeof openGoodsPicker === "function") {
     openGoodsPicker((selectedGoods: Array<Record<string, unknown>>) => {
       applySelectedGoods(selectedGoods);
     }, local.goods || []);

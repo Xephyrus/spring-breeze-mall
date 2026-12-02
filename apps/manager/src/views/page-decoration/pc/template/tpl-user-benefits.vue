@@ -6,51 +6,49 @@
         <img v-if="options.avatar" :src="options.avatar" alt="avatar" />
         <div v-else class="avatar-placeholder">
           <svg viewBox="0 0 24 24" width="22" height="22" fill="#ffffff">
-            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
+            <path
+              d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"
+            />
           </svg>
         </div>
       </div>
 
       <div class="user-greeting">
-        <div class="badge-tag">{{ options.badgeText || '请登录' }}</div>
+        <div class="badge-tag">{{ options.badgeText || "请登录" }}</div>
         <div class="welcome-text" :title="options.welcomeText || '欢迎来到商城'">
-          {{ options.welcomeText || '欢迎来到商城' }}
+          {{ options.welcomeText || "欢迎来到商城" }}
         </div>
         <div class="sub-text" :title="options.subtitle || '登录后查看专属权益'">
-          {{ options.subtitle || '登录后查看专属权益' }}
+          {{ options.subtitle || "登录后查看专属权益" }}
         </div>
       </div>
     </div>
 
     <!-- 2. 登录 / 注册按钮组 -->
     <div class="action-btn-row">
-      <div class="action-btn login-btn">{{ options.loginText || '登录' }}</div>
-      <div class="action-btn register-btn">{{ options.registerText || '注册' }}</div>
+      <div class="action-btn login-btn">{{ options.loginText || "登录" }}</div>
+      <div class="action-btn register-btn">{{ options.registerText || "注册" }}</div>
     </div>
 
     <!-- 3. 指标数据卡 (购物车 / 优惠券 / 订单) -->
     <div class="metrics-cards-row">
       <div class="metric-card" v-if="options.showCart !== false">
         <div class="metric-val">0</div>
-        <div class="metric-label">{{ options.cartText || '购物车' }}</div>
+        <div class="metric-label">{{ options.cartText || "购物车" }}</div>
       </div>
       <div class="metric-card" v-if="options.showCoupons !== false">
         <div class="metric-val">0</div>
-        <div class="metric-label">{{ options.couponText || '优惠券' }}</div>
+        <div class="metric-label">{{ options.couponText || "优惠券" }}</div>
       </div>
       <div class="metric-card" v-if="options.showOrders !== false">
         <div class="metric-val">0</div>
-        <div class="metric-label">{{ options.orderText || '订单' }}</div>
+        <div class="metric-label">{{ options.orderText || "订单" }}</div>
       </div>
     </div>
 
     <!-- 4. 快捷便民服务入口（底部图标排） -->
     <div class="quick-service-row">
-      <div
-        v-for="(srv, sIdx) in displayServices"
-        :key="sIdx"
-        class="service-item"
-      >
+      <div v-for="(srv, sIdx) in displayServices" :key="sIdx" class="service-item">
         <el-icon class="service-icon"><component :is="getServiceIcon(srv.icon)" /></el-icon>
         <span class="service-name">{{ srv.name }}</span>
       </div>
@@ -59,36 +57,36 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
-import { Star, Clock, Present, Service } from '@element-plus/icons-vue';
+import { computed } from "vue";
+import { Star, Clock, Present, Service } from "@element-plus/icons-vue";
 
 const props = defineProps({
   options: {
     type: Object,
-    default: () => ({})
+    default: () => ({}),
   },
   componentStyle: {
     type: Object,
-    default: () => ({})
+    default: () => ({}),
   },
   rowStyle: {
     type: Object,
-    default: () => ({})
-  }
+    default: () => ({}),
+  },
 });
 
 const defaultServices = [
-  { name: '收藏', url: '/home/Favorites', icon: 'Star' },
-  { name: '足迹', url: '/home/MyTracks', icon: 'Clock' },
-  { name: '领券', url: '/coupon', icon: 'Present' },
-  { name: '帮助', url: '/article', icon: 'Service' }
+  { name: "收藏", url: "/home/Favorites", icon: "Star" },
+  { name: "足迹", url: "/home/MyTracks", icon: "Clock" },
+  { name: "领券", url: "/coupon", icon: "Present" },
+  { name: "帮助", url: "/article", icon: "Service" },
 ];
 
 const iconMap = {
   Star,
   Clock,
   Present,
-  Service
+  Service,
 };
 
 function getServiceIcon(iconName: string | undefined) {
@@ -106,12 +104,14 @@ const customStyle = computed(() => {
   const s = props.componentStyle || {};
   const hasRowHeight = Boolean(props.rowStyle?.height && Number(props.rowStyle.height) > 0);
   return {
-    backgroundColor: (s.backgroundColor && s.backgroundColor !== 'transparent') ? s.backgroundColor : '#ffffff',
-    borderRadius: Array.isArray(s.radius) && s.radius.some((r) => r > 0)
-      ? `${s.radius[0]}px ${s.radius[1]}px ${s.radius[2]}px ${s.radius[3]}px`
-      : '8px',
-    height: '100%',
-    minHeight: hasRowHeight ? '0' : '420px'
+    backgroundColor:
+      s.backgroundColor && s.backgroundColor !== "transparent" ? s.backgroundColor : "#ffffff",
+    borderRadius:
+      Array.isArray(s.radius) && s.radius.some((r) => r > 0)
+        ? `${s.radius[0]}px ${s.radius[1]}px ${s.radius[2]}px ${s.radius[3]}px`
+        : "8px",
+    height: "100%",
+    minHeight: hasRowHeight ? "0" : "420px",
   };
 });
 </script>
@@ -131,7 +131,8 @@ const customStyle = computed(() => {
   flex-direction: column;
   justify-content: space-between;
   user-select: none;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   overflow: hidden;
 
   .user-main-info {
@@ -173,7 +174,7 @@ const customStyle = computed(() => {
         align-self: flex-start;
         padding: 1px 6px;
         background: #ecf5ff;
-        color: #409EFF;
+        color: #409eff;
         font-size: 10px;
         font-weight: 700;
         border-radius: 8px;
@@ -218,15 +219,15 @@ const customStyle = computed(() => {
       box-sizing: border-box;
 
       &.login-btn {
-        background: #409EFF;
+        background: #409eff;
         color: #ffffff;
         box-shadow: 0 2px 6px rgba(64, 158, 255, 0.25);
       }
 
       &.register-btn {
         background: #ffffff;
-        color: #409EFF;
-        border: 1px solid #409EFF;
+        color: #409eff;
+        border: 1px solid #409eff;
       }
     }
   }
@@ -248,7 +249,7 @@ const customStyle = computed(() => {
       .metric-val {
         font-size: 15px;
         font-weight: 700;
-        color: #409EFF;
+        color: #409eff;
         line-height: 1.2;
       }
 

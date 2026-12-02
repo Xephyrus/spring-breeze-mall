@@ -24,7 +24,7 @@
         <div class="servece-type">
           <div class="servece-type-info" v-for="(guide, index) in guideArr" :key="index">
             <ul>
-              <li v-for="(item, index) in guide" :key="index" @click="goArticle">{{item}}</li>
+              <li v-for="(item, index) in guide" :key="index" @click="goArticle">{{ item }}</li>
             </ul>
           </div>
         </div>
@@ -33,30 +33,28 @@
           <div class="friend-link-item">
             <ul>
               <li v-for="(link, index) in moreLink" :key="index" @click="goArticle">
-                <span class="link-item" :class="{'link-last-item': index === 4}">{{link}}</span>
+                <span class="link-item" :class="{ 'link-last-item': index === 4 }">{{ link }}</span>
               </li>
-
             </ul>
-
           </div>
-
-          </div>
+        </div>
         <div class="information footer-bottmom">
           <div class="icp">
             <li v-if="icp" class="footer-bottmom">
               <a href="https://beian.miit.gov.cn/" target="_blank">
-                {{icp}}
+                {{ icp }}
               </a>
             </li>
           </div>
-          <a v-if="companyName" class="flex " :href="companyUrl || undefined">
-            <img class="zhizhao" src="@/assets/images/zhizhao.jpg" mode="" />{{companyName}}
+          <a v-if="companyName" class="flex" :href="companyUrl || undefined">
+            <img class="zhizhao" src="@/assets/images/zhizhao.jpg" mode="" />
+            {{ companyName }}
           </a>
         </div>
 
         <div class="clearfix"></div>
         <div class="copyright">
-          <p>Copyright © {{year}} {{copyrightOwner}}</p>
+          <p>Copyright © {{ year }} {{ copyrightOwner }}</p>
         </div>
       </div>
     </footer>
@@ -64,14 +62,14 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
-import { useRouter } from 'vue-router'
-import { useSiteSettings } from '@/composables/use-site-settings'
+import { ref } from "vue";
+import { useRouter } from "vue-router";
+import { useSiteSettings } from "@/composables/use-site-settings";
 
-defineOptions({ name: 'Footer' })
+defineOptions({ name: "Footer" });
 
-const router = useRouter()
-const { companyName, companyUrl, icp, copyrightOwner } = useSiteSettings()
+const router = useRouter();
+const { companyName, companyUrl, icp, copyrightOwner } = useSiteSettings();
 
 const guideArr = ref([
   // 导航链接
@@ -79,14 +77,14 @@ const guideArr = ref([
   ["配送方式", "上门自提", "配送查询", "收取标准", "物流规则"],
   ["支付方式", "在线支付", "公司转账", "余额支付", "积分支付"],
   ["售后服务", "售后政策", "退款说明", "返修/退货", "取消订单"],
-])
+]);
 
-const moreLink = ref(["关于我们", "联系我们", "联系客服", "商家帮助", "隐私政策"]) // 更多链接
-const year = ref(new Date().getFullYear()) // 当前年份
+const moreLink = ref(["关于我们", "联系我们", "联系客服", "商家帮助", "隐私政策"]); // 更多链接
+const year = ref(new Date().getFullYear()); // 当前年份
 
 function goArticle() {
   // 跳转文章页
-  router.push("/article")
+  router.push("/article");
 }
 </script>
 
@@ -95,7 +93,7 @@ function goArticle() {
 .footer {
   width: 100%;
   height: 370px;
-  background: #FFFFFF;
+  background: #ffffff;
 }
 .icon-row {
   display: flex;
@@ -118,21 +116,21 @@ function goArticle() {
   font-weight: normal;
   color: #333;
   height: 36.4px;
-  border: 1.4px solid #CECECE;
+  border: 1.4px solid #cecece;
   border-radius: 50%;
 }
 
 .icp {
   margin-right: 30px !important;
-  >*{
+  > * {
     margin: 0 4px;
   }
   flex-direction: column;
 }
-.flex{
+.flex {
   display: flex;
   align-items: center;
-  >img{
+  > img {
     margin-right: 4px;
   }
 }
@@ -154,7 +152,6 @@ function goArticle() {
   display: flex;
   flex-direction: row;
   justify-content: space-between;
-
 }
 .servece-type-info ul {
   list-style: none;
@@ -193,10 +190,9 @@ function goArticle() {
   margin-bottom: 21px;
   display: flex;
   justify-content: center;
-
 }
-a{
-  color: #3457FF;
+a {
+  color: #3457ff;
 }
 .zhizhao {
   width: 20px;
@@ -218,7 +214,6 @@ a{
 .link-item {
   padding: 0px 8px;
   cursor: pointer;
-
 }
 .link-last-item {
   border: none;
@@ -227,7 +222,7 @@ a{
   width: 100%;
   cursor: pointer;
   text-align: center;
-  height:25px;
+  height: 25px;
   opacity: 1;
   margin-bottom: 12px;
   font-size: 12px;

@@ -64,9 +64,7 @@
           />
         </el-form-item>
         <el-form-item class="form-actions">
-          <el-button type="primary" class="search-btn" @click="handleSearch">
-            搜索
-          </el-button>
+          <el-button type="primary" class="search-btn" @click="handleSearch">搜索</el-button>
           <el-button @click="handleReset">重置</el-button>
         </el-form-item>
       </el-form>
@@ -104,7 +102,13 @@
         <el-table-column prop="sn" label="申请编号" min-width="180" show-overflow-tooltip />
 
         <!-- 申请提现金额 -->
-        <el-table-column label="申请金额" width="130" align="right" sortable="custom" prop="applyMoney">
+        <el-table-column
+          label="申请金额"
+          width="130"
+          align="right"
+          sortable="custom"
+          prop="applyMoney"
+        >
           <template #default="{ row }">
             <span v-if="row">¥ {{ formatMoney(row.applyMoney) }}</span>
           </template>
@@ -118,7 +122,13 @@
         </el-table-column>
 
         <!-- 申请时间 -->
-        <el-table-column prop="createTime" label="申请时间" width="170" align="center" sortable="custom" />
+        <el-table-column
+          prop="createTime"
+          label="申请时间"
+          width="170"
+          align="center"
+          sortable="custom"
+        />
 
         <!-- 审核时间 -->
         <el-table-column prop="inspectTime" label="审核时间" width="170" align="center" />
@@ -127,7 +137,9 @@
         <el-table-column label="操作" width="160" align="center" fixed="right">
           <template #default="{ row }">
             <template v-if="row">
-              <a v-if="row.applyStatus === 'APPLY'" class="link-text" @click="openAudit(row)">审核</a>
+              <a v-if="row.applyStatus === 'APPLY'" class="link-text" @click="openAudit(row)">
+                审核
+              </a>
               <a v-else class="link-text" @click="openQuery(row)">查看</a>
               <template v-if="row.memberId">
                 <span class="op-split">|</span>
@@ -140,7 +152,15 @@
 
       <!-- 底部分页 -->
       <div class="pagination-wrap mt_10">
-        <TablePager v-model:page="searchForm.pageNumber" v-model:size="searchForm.pageSize" :total="total" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[20, 50, 100]" @current-change="changePage" @size-change="changePageSize" />
+        <TablePager
+          v-model:page="searchForm.pageNumber"
+          v-model:size="searchForm.pageSize"
+          :total="total"
+          layout="total, sizes, prev, pager, next, jumper"
+          :page-sizes="[20, 50, 100]"
+          @current-change="changePage"
+          @size-change="changePageSize"
+        />
       </div>
     </el-card>
 
@@ -187,18 +207,10 @@
       </div>
       <template #footer>
         <el-button @click="roleModalVisible = false">取消</el-button>
-        <el-button
-          type="danger"
-          :loading="submitLoading"
-          @click="submitRole(false)"
-        >
+        <el-button type="danger" :loading="submitLoading" @click="submitRole(false)">
           拒绝
         </el-button>
-        <el-button
-          type="primary"
-          :loading="submitLoading"
-          @click="submitRole(true)"
-        >
+        <el-button type="primary" :loading="submitLoading" @click="submitRole(true)">
           通过
         </el-button>
       </template>
@@ -321,7 +333,7 @@ const { loading, data, total, searchForm, getDataList, handleSearch, resetSearch
       }
       return params;
     },
-  }
+  },
 );
 
 function formatMoney(val: number | string | null | undefined) {

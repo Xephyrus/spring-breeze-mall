@@ -14,7 +14,11 @@
         </div>
         <div class="form-item">
           <span class="item-label">副标题</span>
-          <el-input v-model="local.subtitle" size="small" placeholder="如：关于我们的品牌理念与品质坚持" />
+          <el-input
+            v-model="local.subtitle"
+            size="small"
+            placeholder="如：关于我们的品牌理念与品质坚持"
+          />
         </div>
         <div class="form-item">
           <span class="item-label">专栏标签</span>
@@ -42,14 +46,19 @@
     <div class="panel-section">
       <div class="section-title flex-between">
         <span>文章内容</span>
-        <el-button link type="primary" size="small" @click="editMode = (editMode === 'rich' ? 'raw' : 'rich')">
-          {{ editMode === 'rich' ? '切换为HTML代码' : '切换为预览' }}
+        <el-button
+          link
+          type="primary"
+          size="small"
+          @click="editMode = editMode === 'rich' ? 'raw' : 'rich'"
+        >
+          {{ editMode === "rich" ? "切换为HTML代码" : "切换为预览" }}
         </el-button>
       </div>
 
       <!-- 纯文本摘要预览 -->
       <div class="article-summary-box" v-if="editMode === 'rich'">
-        <div class="summary-text">{{ cleanTextSummary || '暂无文章内容，请点击下方按钮编辑' }}</div>
+        <div class="summary-text">{{ cleanTextSummary || "暂无文章内容，请点击下方按钮编辑" }}</div>
       </div>
 
       <div class="edit-btn-wrap" v-if="editMode === 'rich'">
@@ -100,10 +109,7 @@
       destroy-on-close
     >
       <div class="dialog-editor-container">
-        <tinymce-editor
-          v-model="tempContent"
-          height="450px"
-        />
+        <tinymce-editor v-model="tempContent" height="450px" />
       </div>
       <template #footer>
         <el-button @click="openEditorDialog = false">取消</el-button>
@@ -114,8 +120,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, reactive, onMounted } from 'vue';
-import TinymceEditor from '@/components/editor/index.vue';
+import { ref, computed, watch, reactive, onMounted } from "vue";
+import TinymceEditor from "@/components/editor/index.vue";
 
 /** 文章面板配置 */
 type PanelOptions = {
@@ -163,17 +169,17 @@ const defaultArticleHtml = `
 `.trim();
 
 if (local.showTitle === undefined) local.showTitle = true;
-if (!local.title) local.title = '品牌故事 · 匠心传承';
-if (!local.subtitle) local.subtitle = '关于我们的品牌理念与品质坚持';
+if (!local.title) local.title = "品牌故事 · 匠心传承";
+if (!local.subtitle) local.subtitle = "关于我们的品牌理念与品质坚持";
 if (local.showMeta === undefined) local.showMeta = true;
-if (!local.author) local.author = '官方商城运营部';
-if (!local.date) local.date = '2026-10-28';
-if (!local.tag) local.tag = '品牌专栏';
+if (!local.author) local.author = "官方商城运营部";
+if (!local.date) local.date = "2026-10-28";
+if (!local.tag) local.tag = "品牌专栏";
 if (!local.fontSize) local.fontSize = 15;
-if (!local.textAlign) local.textAlign = 'left';
+if (!local.textAlign) local.textAlign = "left";
 if (!local.content) local.content = defaultArticleHtml;
 
-const editMode = ref('rich');
+const editMode = ref("rich");
 
 const openEditorDialog = ref(false);
 
@@ -186,9 +192,13 @@ watch(openEditorDialog, (val: unknown) => {
 });
 
 const cleanTextSummary = computed(() => {
-  const c = props.options?.content || '';
-  const text = c.replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
-  return text.slice(0, 120) + (text.length > 120 ? '...' : '');
+  const c = props.options?.content || "";
+  const text = c
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return text.slice(0, 120) + (text.length > 120 ? "..." : "");
 });
 
 function handleSaveEditor() {
@@ -200,7 +210,7 @@ watch(
   () => {
     emit("update:options", { ...local });
   },
-  { deep: true }
+  { deep: true },
 );
 
 // 首次挂载同步一次，确保默认值也写进组件配置（老数据缺字段时补齐）

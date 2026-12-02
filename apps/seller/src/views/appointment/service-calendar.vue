@@ -99,12 +99,8 @@ function loadMonth(): void {
     .then((res) => {
       if (res.success) {
         const result = res.result as unknown as
-          | { days?: CalendarDay[] }
-          | CalendarDay[]
-          | undefined;
-        monthDays.value = Array.isArray(result)
-          ? result
-          : (result?.days ?? []);
+          { days?: CalendarDay[] } | CalendarDay[] | undefined;
+        monthDays.value = Array.isArray(result) ? result : (result?.days ?? []);
       }
     })
     .finally(() => {
@@ -126,9 +122,7 @@ function loadDay(): void {
     .then((res) => {
       if (res.success) {
         const result = res.result as unknown as
-          | { records?: CalendarDayRow[] }
-          | CalendarDayRow[]
-          | undefined;
+          { records?: CalendarDayRow[] } | CalendarDayRow[] | undefined;
         dayRows.value = Array.isArray(result) ? result : (result?.records ?? []);
       }
     })

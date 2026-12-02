@@ -31,7 +31,6 @@ type OrderSettingsForm = {
   inStoreNoShowAutoCompleteHours: number | undefined;
 };
 
-
 const loading = ref(false);
 
 const saving = ref(false);

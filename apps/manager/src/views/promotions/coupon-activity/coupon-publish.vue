@@ -25,10 +25,7 @@
               />
             </el-form-item>
 
-            <el-form-item
-              label="领取频率"
-              v-if="form.couponActivityType === 'AUTO_COUPON'"
-            >
+            <el-form-item label="领取频率" v-if="form.couponActivityType === 'AUTO_COUPON'">
               <el-radio-group v-model="form.couponFrequencyEnum">
                 <el-radio-button value="DAY">每日一次</el-radio-button>
                 <el-radio-button value="WEEK">每周一次</el-radio-button>
@@ -48,10 +45,7 @@
             <el-form-item
               label="选择会员"
               prop="scopeType"
-              v-if="
-                form.couponActivityType === 'SPECIFY' &&
-                form.activityScope === 'DESIGNATED'
-              "
+              v-if="form.couponActivityType === 'SPECIFY' && form.activityScope === 'DESIGNATED'"
             >
               <el-button type="primary" @click="addVip" plain>选择会员</el-button>
               <div style="margin-top: 24px" v-if="form.activityScope == 'DESIGNATED'">
@@ -75,11 +69,18 @@
           <h4>配置优惠券</h4>
           <div class="form-item-view">
             <el-form-item label="选择优惠券" prop="scopeType">
-              <el-button type="primary" :loading="submitLoading" @click="showSelector">选择优惠券</el-button>
+              <el-button type="primary" :loading="submitLoading" @click="showSelector">
+                选择优惠券
+              </el-button>
             </el-form-item>
             <el-form-item label="赠送配置" prop="scopeType">
               <el-table border :data="selectCouponList" style="width: 100%">
-                <el-table-column prop="couponName" label="优惠券名称" min-width="120" show-overflow-tooltip />
+                <el-table-column
+                  prop="couponName"
+                  label="优惠券名称"
+                  min-width="120"
+                  show-overflow-tooltip
+                />
                 <el-table-column label="品类描述" width="120">
                   <template #default="{ row }">
                     <el-tag v-if="row" :type="scopeTypeTagType(row.scopeType)">
@@ -91,7 +92,8 @@
                   <template #default="{ row }">
                     <template v-if="row">
                       <span v-if="row.price" :style="{ color: $mainColor }">
-                        {{ $filters.unitPrice(row.price, "￥") }}</span>
+                        {{ $filters.unitPrice(row.price, "￥") }}
+                      </span>
                       <span v-else>{{ row.couponDiscount }}折</span>
                     </template>
                   </template>
@@ -102,15 +104,14 @@
                       v-model="form.couponActivityItems[$index].num"
                       placeholder="赠送数量"
                     />
-                    <el-input
-                      v-model="form.couponActivityItems[$index].couponId"
-                      v-show="false"
-                    />
+                    <el-input v-model="form.couponActivityItems[$index].couponId" v-show="false" />
                   </template>
                 </el-table-column>
                 <el-table-column label="操作" width="100" align="center">
                   <template #default="{ $index }">
-                    <el-button type="danger" size="small" plain @click="delCoupon($index)">删除</el-button>
+                    <el-button type="danger" size="small" plain @click="delCoupon($index)">
+                      删除
+                    </el-button>
                   </template>
                 </el-table-column>
               </el-table>
@@ -118,7 +119,9 @@
 
             <div>
               <el-button link @click="closeCurrentPage">返回</el-button>
-              <el-button type="primary" :loading="submitLoading" @click="handleSubmit">提交</el-button>
+              <el-button type="primary" :loading="submitLoading" @click="handleSubmit">
+                提交
+              </el-button>
             </div>
           </div>
         </div>
@@ -243,7 +246,7 @@ watch(
       form.couponActivityType = t;
     }
   },
-  { immediate: true }
+  { immediate: true },
 );
 
 const submitLoading = ref(false);
@@ -285,9 +288,7 @@ function scopeTypeText(type: string | undefined) {
   return map[type ?? ""] || "未知";
 }
 
-function scopeTypeTagType(
-  type: string | undefined
-): "info" | "warning" | "primary" | "danger" {
+function scopeTypeTagType(type: string | undefined): "info" | "warning" | "primary" | "danger" {
   const map: Record<string, "info" | "warning" | "primary"> = {
     ALL: "info",
     PORTION_GOODS_CATEGORY: "warning",
@@ -344,9 +345,7 @@ function delCoupon(index: number) {
 
 function reSelectCoupon() {
   form.couponActivityItems = selectCouponList.value.map((item) => {
-    const existing = form.couponActivityItems.find(
-      (entry) => entry.couponId === item.id
-    );
+    const existing = form.couponActivityItems.find((entry) => entry.couponId === item.id);
     return {
       num: existing ? existing.num : 1,
       couponId: item.id!,
@@ -366,10 +365,7 @@ function showSelector() {
 
 function handleSubmit() {
   // 自动发券只能全用户发送：如有自动发券且非全用户，提示并强制切换
-  if (
-    form.couponActivityType === "AUTO_COUPON" &&
-    form.activityScope !== "ALL"
-  ) {
+  if (form.couponActivityType === "AUTO_COUPON" && form.activityScope !== "ALL") {
     ElMessage.info("自动发券只能全用户发送");
     form.couponActivityType = "SPECIFY";
     form.activityScope = "ALL";

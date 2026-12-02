@@ -1,12 +1,20 @@
 <template>
-  <el-tabs :model-value="activeName"
-       @update:model-value="(v) => (activeName = String(v ?? ''))" @tab-click="handleClick" :stretch=true>
+  <el-tabs
+    :model-value="activeName"
+    @update:model-value="(v) => (activeName = String(v ?? ''))"
+    @tab-click="handleClick"
+    :stretch="true"
+  >
     <el-tab-pane :label="toUser.storeFlag ? '正在咨询' : '他的足迹'" name="history">
       <div>
         <!-- GoodsLink 只负责展示商品，不 emit 事件（发送消息由 FootPrint 触发） -->
         <GoodsLink :goodsDetail="goodsDetail" v-if="toUser.userId === goodsDetail.storeId" />
-        <FootPrint :list="footPrintList" @loadMore="loadMoreFootPrint()" :orderList="orderPrintList"
-          @sendMessage="submitSendMessage" />
+        <FootPrint
+          :list="footPrintList"
+          @loadMore="loadMoreFootPrint()"
+          :orderList="orderPrintList"
+          @sendMessage="submitSendMessage"
+        />
       </div>
     </el-tab-pane>
     <el-tab-pane label="店铺信息" name="UserInfo" v-if="toUser.storeFlag">
@@ -103,7 +111,7 @@ watch(
     if (props.goodsParams && props.toUser.storeFlag) {
       getGoodsDetail();
     }
-  }
+  },
 );
 
 onMounted(() => {
@@ -118,10 +126,7 @@ onMounted(() => {
 });
 
 function syncStoreFlagCache() {
-  localStorage.setItem(
-    "storeFlag",
-    isBuyerImMode.value ? "true" : "false"
-  );
+  localStorage.setItem("storeFlag", isBuyerImMode.value ? "true" : "false");
 }
 
 function resetSidePanelData() {
@@ -262,8 +267,7 @@ function submitSendMessage(record: unknown, context: unknown, messageType: strin
   dialogueStore.PUSH_DIALOGUE(insterChat);
   const el = document.getElementById("lumenChatPanel");
   if (!el) return;
-  const isBottom =
-    Math.ceil(el.scrollTop) + el.clientHeight >= el.scrollHeight;
+  const isBottom = Math.ceil(el.scrollTop) + el.clientHeight >= el.scrollHeight;
 
   if (isBottom || row.to == props.id) {
     nextTick(() => {
@@ -297,7 +301,7 @@ function formatDateToString(date: Date): string {
 </script>
 
 <style scoped lang="scss">
-:deep(.el-tabs__nav ) {
+:deep(.el-tabs__nav) {
   height: 60px;
   line-height: 60px;
 }

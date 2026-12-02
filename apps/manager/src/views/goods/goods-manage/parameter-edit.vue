@@ -10,7 +10,9 @@
             <el-radio :value="0">否</el-radio>
             <el-radio :value="1">是</el-radio>
           </el-radio-group>
-          <span style="margin-left: 10px; color: #999; font-size: 12px">商品发布时参数是否必填</span>
+          <span style="margin-left: 10px; color: #999; font-size: 12px">
+            商品发布时参数是否必填
+          </span>
         </el-form-item>
         <el-form-item label="是否索引" prop="isIndex">
           <el-radio-group v-model="form.isIndex">
@@ -39,9 +41,7 @@
               </el-table-column>
               <el-table-column label="操作" width="90" align="center">
                 <template #default="{ row, $index }">
-                  <a v-if="row" class="link-text" @click="removeOptionRow($index)">
-                    删除
-                  </a>
+                  <a v-if="row" class="link-text" @click="removeOptionRow($index)">删除</a>
                 </template>
               </el-table-column>
             </el-table>
@@ -52,8 +52,12 @@
         </el-form-item>
         <el-form-item label="关联分类" prop="categoryIds">
           <el-button @click="openCategoryModal">选择分类</el-button>
-          <span v-if="selectedCategoryNamesText" style="margin-left: 10px; color: #999; font-size: 12px">
-            {{ selectedCategoryNamesText }}</span>
+          <span
+            v-if="selectedCategoryNamesText"
+            style="margin-left: 10px; color: #999; font-size: 12px"
+          >
+            {{ selectedCategoryNamesText }}
+          </span>
           <span v-else style="margin-left: 10px; color: #999; font-size: 12px">
             已选择{{ (form.categoryIds || []).length }}个分类
           </span>
@@ -71,7 +75,10 @@
       width="700px"
       :close-on-click-modal="false"
     >
-      <div v-loading="categoryTreeLoading" style="position: relative; max-height: 520px; overflow: auto">
+      <div
+        v-loading="categoryTreeLoading"
+        style="position: relative; max-height: 520px; overflow: auto"
+      >
         <el-tree
           ref="categoryTree"
           :key="categoryTreeKey"
@@ -86,7 +93,9 @@
       </div>
       <template #footer>
         <el-button @click="categoryModalVisible = false">取消</el-button>
-        <el-button type="primary" style="margin-left: 8px" @click="categoryModalVisible = false">确定</el-button>
+        <el-button type="primary" style="margin-left: 8px" @click="categoryModalVisible = false">
+          确定
+        </el-button>
       </template>
     </el-dialog>
   </div>
@@ -170,11 +179,7 @@ const getOptionText = (value: OptionLike) => {
 };
 
 const normalizeOptions = (value: unknown): string[] => {
-  const arr = Array.isArray(value)
-    ? value
-    : typeof value === "string"
-      ? value.split(",")
-      : [];
+  const arr = Array.isArray(value) ? value : typeof value === "string" ? value.split(",") : [];
   const cleaned = (arr as OptionLike[])
     .map((item) => String(getOptionText(item) ?? "").trim())
     .filter((item) => item.length > 0);
@@ -182,11 +187,7 @@ const normalizeOptions = (value: unknown): string[] => {
 };
 
 const validateOptions = (_rule: unknown, value: unknown, callback: ValidateCallback) => {
-  const arr = Array.isArray(value)
-    ? value
-    : typeof value === "string"
-      ? value.split(",")
-      : [];
+  const arr = Array.isArray(value) ? value : typeof value === "string" ? value.split(",") : [];
   const options = normalizeOptions(arr);
   if (options.length === 0) {
     callback(new Error("请填写参数值"));
@@ -211,15 +212,26 @@ const buildSpringFormPayload = (payload: ParamPayload) => {
   if (payload && payload.id !== undefined && payload.id !== null && String(payload.id)) {
     out.id = String(payload.id);
   }
-  out.paramName = payload && payload.paramName !== undefined && payload.paramName !== null ? String(payload.paramName) : "";
-  out.options = payload && payload.options !== undefined && payload.options !== null ? String(payload.options) : "";
+  out.paramName =
+    payload && payload.paramName !== undefined && payload.paramName !== null
+      ? String(payload.paramName)
+      : "";
+  out.options =
+    payload && payload.options !== undefined && payload.options !== null
+      ? String(payload.options)
+      : "";
   out.required = payload ? Number(payload.required) : 0;
   out.isIndex = payload ? Number(payload.isIndex) : 0;
   out.sort = payload ? Number(payload.sort) : 0;
 
-  const categoryList = payload && Array.isArray(payload.categoryParameterList) ? payload.categoryParameterList : [];
+  const categoryList =
+    payload && Array.isArray(payload.categoryParameterList) ? payload.categoryParameterList : [];
   const categoryIds = categoryList
-    .map((item) => (item && item.categoryId !== undefined && item.categoryId !== null ? String(item.categoryId) : ""))
+    .map((item) =>
+      item && item.categoryId !== undefined && item.categoryId !== null
+        ? String(item.categoryId)
+        : "",
+    )
     .filter((item) => item.length > 0);
   categoryIds.forEach((categoryId, index) => {
     out[`categoryParameterList[${index}].categoryId`] = categoryId;
@@ -227,14 +239,15 @@ const buildSpringFormPayload = (payload: ParamPayload) => {
   return out;
 };
 
-const validateRadioRequired = (message: string) => (_rule: unknown, value: unknown, callback: ValidateCallback) => {
-  const n = normalize01(value, NaN);
-  if (!(n === 0 || n === 1)) {
-    callback(new Error(message));
-    return;
-  }
-  callback();
-};
+const validateRadioRequired =
+  (message: string) => (_rule: unknown, value: unknown, callback: ValidateCallback) => {
+    const n = normalize01(value, NaN);
+    if (!(n === 0 || n === 1)) {
+      callback(new Error(message));
+      return;
+    }
+    callback();
+  };
 
 const toStringArray = (arr: unknown): string[] => {
   if (!Array.isArray(arr)) return [];
@@ -255,12 +268,13 @@ const buildCategoryIdNameMap = (list: CategoryNode[], map: Record<string, string
 
 const buildFormState = (source: ParamPayload | undefined, parameterId?: string | number) => {
   const opts = normalizeOptions(source?.options);
-  const options: ParamOption[] = opts.length > 0 ? opts.map((text) => ({ value: text })) : [{ value: "" }];
+  const options: ParamOption[] =
+    opts.length > 0 ? opts.map((text) => ({ value: text })) : [{ value: "" }];
   const categoryList: CategoryParam[] = Array.isArray(source?.categoryParameterList)
     ? source!.categoryParameterList!
     : [];
   const categoryIds = toStringArray(
-    categoryList.map((item) => item && item.categoryId).filter(Boolean)
+    categoryList.map((item) => item && item.categoryId).filter(Boolean),
   );
   const formState: ParamForm = {
     paramName: source?.paramName || "",
@@ -311,8 +325,12 @@ const form = ref<ParamForm>({
 const formValidate = reactive({
   paramName: [regular.REQUIRED, regular.VARCHAR5],
   options: [{ required: true, validator: validateOptions, trigger: "change" }],
-  required: [{ required: true, validator: validateRadioRequired("请选择是否必填"), trigger: "change" }],
-  isIndex: [{ required: true, validator: validateRadioRequired("请选择是否索引"), trigger: "change" }],
+  required: [
+    { required: true, validator: validateRadioRequired("请选择是否必填"), trigger: "change" },
+  ],
+  isIndex: [
+    { required: true, validator: validateRadioRequired("请选择是否索引"), trigger: "change" },
+  ],
   sort: [regular.REQUIRED, regular.integerRule],
   categoryIds: [
     {
@@ -325,9 +343,7 @@ const formValidate = reactive({
   ],
 });
 
-const id = computed(() =>
-  route.query && route.query.id ? String(route.query.id) : ""
-);
+const id = computed(() => (route.query && route.query.id ? String(route.query.id) : ""));
 
 const selectedCategoryNamesText = computed(() => {
   if (!Array.isArray(categoryTreeSource.value) || categoryTreeSource.value.length === 0) return "";
@@ -359,14 +375,14 @@ watch(
   (val) => {
     const n = normalize01(val, 0);
     if (val !== n) form.value.required = n;
-  }
+  },
 );
 watch(
   () => form.value.isIndex,
   (val) => {
     const n = normalize01(val, 0);
     if (val !== n) form.value.isIndex = n;
-  }
+  },
 );
 
 function back() {
@@ -400,7 +416,9 @@ function removeOptionRow(index: number) {
   touchOptionsValidate();
 }
 
-function buildCategoryTreeNodes(list: CategoryNode[]): Array<{ id?: string | number; title?: string; children: unknown[] }> {
+function buildCategoryTreeNodes(
+  list: CategoryNode[],
+): Array<{ id?: string | number; title?: string; children: unknown[] }> {
   if (!Array.isArray(list) || list.length === 0) return [];
   return list.map((item) => ({
     id: item.id,
@@ -431,7 +449,7 @@ async function openCategoryModal() {
       categoryIdNameMap.value = map;
     }
     categoryTreeData.value = buildCategoryTreeNodes(
-      categoryTreeSource.value || []
+      categoryTreeSource.value || [],
     ) as unknown as CategoryNode[];
   } finally {
     categoryTreeLoading.value = false;
@@ -440,7 +458,7 @@ async function openCategoryModal() {
 
 function onCategoryTreeCheckChange(
   _data: CategoryNode,
-  checkedInfo: { checkedKeys?: Array<string | number>; checkedNodes?: unknown[] }
+  checkedInfo: { checkedKeys?: Array<string | number>; checkedNodes?: unknown[] },
 ) {
   syncCategoryIds(checkedInfo?.checkedKeys || []);
   nextTick(() => {

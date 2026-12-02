@@ -20,21 +20,24 @@
         <el-radio-group
           :model-value="couponKind"
           class="coupon-type-options"
-          @update:model-value="(v: string | number | boolean | undefined) => changeCouponKind(String(v ?? 'FULL_REDUCTION'))"
+          @update:model-value="
+            (v: string | number | boolean | undefined) =>
+              changeCouponKind(String(v ?? 'FULL_REDUCTION'))
+          "
           aria-value="优惠券类型"
         >
-          <el-radio-button value="FULL_REDUCTION"
-            ><span class="type-name">满减优惠券</span
-            ><span class="type-description">消费满指定金额，减免现金</span></el-radio-button
-          >
-          <el-radio-button value="DISCOUNT"
-            ><span class="type-name">满折优惠券</span
-            ><span class="type-description">消费满指定金额，享受折扣</span></el-radio-button
-          >
-          <el-radio-button value="DIRECT_REDUCTION"
-            ><span class="type-name">立减优惠券</span
-            ><span class="type-description">无消费金额门槛，直接减免</span></el-radio-button
-          >
+          <el-radio-button value="FULL_REDUCTION">
+            <span class="type-name">满减优惠券</span>
+            <span class="type-description">消费满指定金额，减免现金</span>
+          </el-radio-button>
+          <el-radio-button value="DISCOUNT">
+            <span class="type-name">满折优惠券</span>
+            <span class="type-description">消费满指定金额，享受折扣</span>
+          </el-radio-button>
+          <el-radio-button value="DIRECT_REDUCTION">
+            <span class="type-name">立减优惠券</span>
+            <span class="type-description">无消费金额门槛，直接减免</span>
+          </el-radio-button>
         </el-radio-group>
       </el-card>
       <div class="coupon-layout">
@@ -45,15 +48,16 @@
               <h2>基本信息</h2>
             </div>
             <div class="form-grid">
-              <el-form-item label="活动名称" prop="promotionName"
-                ><el-input
+              <el-form-item label="活动名称" prop="promotionName">
+                <el-input
                   v-model="form.promotionName"
                   placeholder="例如：双十一平台优惠"
                   clearable
-              /></el-form-item>
-              <el-form-item label="优惠券名称" prop="couponName"
-                ><el-input v-model="form.couponName" placeholder="例如：新客专享优惠券" clearable
-              /></el-form-item>
+                />
+              </el-form-item>
+              <el-form-item label="优惠券名称" prop="couponName">
+                <el-input v-model="form.couponName" placeholder="例如：新客专享优惠券" clearable />
+              </el-form-item>
             </div>
           </section>
           <section class="form-section">
@@ -73,42 +77,47 @@
                   @blur="onThresholdBlur"
                   placeholder="请输入最低消费金额"
                   clearable
-                  ><template #append>元</template></el-input
                 >
+                  <template #append>元</template>
+                </el-input>
                 <div class="form-tip">适用商品金额达到门槛后可使用</div>
               </el-form-item>
               <el-form-item v-if="form.couponType === 'PRICE'" label="减免金额" prop="price">
-                <el-input v-model="form.price" placeholder="请输入减免金额" clearable
-                  ><template #append>元</template></el-input
-                >
+                <el-input v-model="form.price" placeholder="请输入减免金额" clearable>
+                  <template #append>元</template>
+                </el-input>
                 <div class="form-tip">最多支持两位小数</div>
               </el-form-item>
               <el-form-item v-else label="优惠折扣" prop="couponDiscount">
                 <div class="input-with-unit">
                   <el-input-number
                     :model-value="form.couponDiscount"
-                    @update:model-value="(v: number | undefined) => (form.couponDiscount = v ?? null)"
+                    @update:model-value="
+                      (v: number | undefined) => (form.couponDiscount = v ?? null)
+                    "
                     :min="0.1"
                     :max="9.9"
                     :step="0.1"
                     :precision="1"
                     controls-position="right"
                     placeholder="请输入折扣"
-                  /><span>折</span>
+                  />
+                  <span>折</span>
                 </div>
                 <div class="form-tip">例如：8.5 折，即按原价的 85% 支付</div>
               </el-form-item>
               <div v-if="couponKind === 'DIRECT_REDUCTION'" class="no-threshold-note">
-                <span class="no-threshold-badge">无门槛</span
-                ><span>适用商品可直接抵扣，最多抵扣商品金额。</span>
+                <span class="no-threshold-badge">无门槛</span>
+                <span>适用商品可直接抵扣，最多抵扣商品金额。</span>
               </div>
               <el-form-item label="店铺承担比例" prop="storeCommission">
                 <el-input
-          :model-value="String(form.storeCommission ?? '')"
-          @update:model-value="(v: string) => (form.storeCommission = Number(v || 0))"
-          placeholder="请输入店铺承担比例"
-                  ><template #append>%</template></el-input
+                  :model-value="String(form.storeCommission ?? '')"
+                  @update:model-value="(v: string) => (form.storeCommission = Number(v || 0))"
+                  placeholder="请输入店铺承担比例"
                 >
+                  <template #append>%</template>
+                </el-input>
                 <div class="form-tip">店铺承担优惠金额的比例，范围 0–100</div>
               </el-form-item>
             </div>
@@ -120,32 +129,36 @@
             </div>
             <div class="form-grid">
               <template v-if="form.getType === 'FREE'">
-                <el-form-item label="发放数量" prop="publishNum"
-                  ><el-input
-          :model-value="String(form.publishNum ?? '')"
-          @update:model-value="(v: string) => (form.publishNum = Number(v || 0))"
-          placeholder="请输入发放数量"
-                    ><template #append>张</template></el-input
+                <el-form-item label="发放数量" prop="publishNum">
+                  <el-input
+                    :model-value="String(form.publishNum ?? '')"
+                    @update:model-value="(v: string) => (form.publishNum = Number(v || 0))"
+                    placeholder="请输入发放数量"
                   >
-                  <div class="form-tip">设为 0 表示不限发放数量</div></el-form-item
-                >
-                <el-form-item label="每人限领" prop="couponLimitNum"
-                  ><el-input
+                    <template #append>张</template>
+                  </el-input>
+                  <div class="form-tip">设为 0 表示不限发放数量</div>
+                </el-form-item>
+                <el-form-item label="每人限领" prop="couponLimitNum">
+                  <el-input
                     :model-value="String(form.couponLimitNum ?? '')"
                     @update:model-value="(v: string) => (form.couponLimitNum = Number(v || 1))"
                     placeholder="请输入每人可领取张数"
                     clearable
-                    ><template #append>张</template></el-input
                   >
-                  <div class="form-tip">设为 0 表示不限领取数量</div></el-form-item
-                >
+                    <template #append>张</template>
+                  </el-input>
+                  <div class="form-tip">设为 0 表示不限领取数量</div>
+                </el-form-item>
               </template>
               <el-form-item label="有效期" prop="rangeTime" class="full-width">
                 <el-date-picker
                   v-if="rangeTimeType === 1"
                   type="datetimerange"
                   :model-value="rangeTimePickerValue"
-                  @update:model-value="(v: unknown) => (form.rangeTime = (v as Array<string | Date>) ?? [])"
+                  @update:model-value="
+                    (v: unknown) => (form.rangeTime = (v as Array<string | Date>) ?? [])
+                  "
                   format="YYYY-MM-DD HH:mm:ss"
                   value-format="YYYY-MM-DD HH:mm:ss"
                   start-placeholder="开始时间"
@@ -155,29 +168,34 @@
                   class="validity-picker"
                 />
                 <div v-else class="effective-days">
-                  <span>领取当天起</span
-                  ><el-input-number
+                  <span>领取当天起</span>
+                  <el-input-number
                     :model-value="form.effectiveDays"
-          @update:model-value="(v: number | undefined) => (form.effectiveDays = Number(v ?? 1))"
+                    @update:model-value="
+                      (v: number | undefined) => (form.effectiveDays = Number(v ?? 1))
+                    "
                     :min="1"
                     :max="365"
                     controls-position="right"
-                  /><span>天内有效</span>
+                  />
+                  <span>天内有效</span>
                 </div>
                 <div v-if="rangeTimeType === 0" class="form-tip">有效天数为 1–365 天的整数</div>
               </el-form-item>
-              <el-form-item label="使用范围" prop="scopeType" class="full-width"
-                ><el-radio-group
-          :model-value="form.scopeType"
-          class="scope-options"
-          @update:model-value="(v: string | number | boolean | undefined) => (form.scopeType = String(v ?? 'ALL'))"
-                  ><el-radio-button value="ALL">全平台商品</el-radio-button
-                  ><el-radio-button value="PORTION_GOODS">指定商品</el-radio-button
-                  ><el-radio-button value="PORTION_GOODS_CATEGORY"
-                    >指定分类</el-radio-button
-                  ></el-radio-group
-                ></el-form-item
-              >
+              <el-form-item label="使用范围" prop="scopeType" class="full-width">
+                <el-radio-group
+                  :model-value="form.scopeType"
+                  class="scope-options"
+                  @update:model-value="
+                    (v: string | number | boolean | undefined) =>
+                      (form.scopeType = String(v ?? 'ALL'))
+                  "
+                >
+                  <el-radio-button value="ALL">全平台商品</el-radio-button>
+                  <el-radio-button value="PORTION_GOODS">指定商品</el-radio-button>
+                  <el-radio-button value="PORTION_GOODS_CATEGORY">指定分类</el-radio-button>
+                </el-radio-group>
+              </el-form-item>
               <el-form-item
                 v-if="form.scopeType == 'PORTION_GOODS'"
                 :label-width="0"
@@ -201,9 +219,9 @@
                       >
                         批量删除 ({{ selectedGoods.length }})
                       </el-button>
-                      <el-button type="primary" :icon="Plus" @click="openSkuList"
-                        >选择商品</el-button
-                      >
+                      <el-button type="primary" :icon="Plus" @click="openSkuList">
+                        选择商品
+                      </el-button>
                     </div>
                   </div>
 
@@ -286,9 +304,9 @@
                           : "仅选中的商品可使用该优惠券，可一次添加多个商品"
                       }}
                     </p>
-                    <el-button v-if="!isOnlyView" type="primary" :icon="Plus" @click="openSkuList"
-                      >选择商品</el-button
-                    >
+                    <el-button v-if="!isOnlyView" type="primary" :icon="Plus" @click="openSkuList">
+                      选择商品
+                    </el-button>
                   </div>
                 </div>
               </el-form-item>
@@ -297,34 +315,45 @@
                 v-if="form.scopeType === 'PORTION_GOODS_CATEGORY'"
                 label="适用分类"
                 class="full-width"
-                ><el-cascader
+              >
+                <el-cascader
                   :options="goodsCategoryList"
                   :model-value="form.scopeIdGoods"
-          @update:model-value="(v: unknown) => (form.scopeIdGoods = (Array.isArray(v) ? v : []) as Array<Record<string, unknown>>)"
+                  @update:model-value="
+                    (v: unknown) =>
+                      (form.scopeIdGoods = (Array.isArray(v) ? v : []) as Array<
+                        Record<string, unknown>
+                      >)
+                  "
                   placeholder="请选择适用的商品分类"
                   clearable
-              /></el-form-item>
-              <el-form-item label="范围描述" prop="description" class="full-width"
-                ><el-input
+                />
+              </el-form-item>
+              <el-form-item label="范围描述" prop="description" class="full-width">
+                <el-input
                   v-model="form.description"
                   type="textarea"
                   :rows="3"
                   maxlength="50"
                   show-word-limit
                   placeholder="请输入优惠券适用范围或简要说明"
-              /></el-form-item>
+                />
+              </el-form-item>
             </div>
           </section>
         </el-card>
         <aside class="preview-panel" aria-label="优惠券预览">
-          <div class="preview-heading">券面预览<span>随填写实时更新</span></div>
+          <div class="preview-heading">
+            券面预览
+            <span>随填写实时更新</span>
+          </div>
           <div class="coupon-ticket">
             <div class="ticket-benefit">
               <span class="ticket-type">{{ couponTypeName }}</span>
               <div class="ticket-amount">
-                <span v-if="form.couponType === 'PRICE'" class="amount-unit">¥</span
-                >{{ previewAmount
-                }}<span v-if="form.couponType === 'DISCOUNT'" class="amount-unit">折</span>
+                <span v-if="form.couponType === 'PRICE'" class="amount-unit">¥</span>
+                {{ previewAmount }}
+                <span v-if="form.couponType === 'DISCOUNT'" class="amount-unit">折</span>
               </div>
               <div class="ticket-condition">{{ previewCondition }}</div>
             </div>
@@ -340,14 +369,16 @@
       </div>
     </el-form>
     <div class="form-footer">
-      <span>{{
-        isOnlyView ? "只读模式" : form.getType === "ACTIVITY" ? "活动赠送券" : "买家可主动领取"
-      }}</span>
+      <span>
+        {{
+          isOnlyView ? "只读模式" : form.getType === "ACTIVITY" ? "活动赠送券" : "买家可主动领取"
+        }}
+      </span>
       <div class="footer-buttons">
-        <el-button @click="closeCurrentPage">{{ isOnlyView ? "返回列表" : "取消" }}</el-button
-        ><el-button v-if="!isOnlyView" type="primary" :loading="submitLoading" @click="handleSubmit"
-          >保存优惠券</el-button
-        >
+        <el-button @click="closeCurrentPage">{{ isOnlyView ? "返回列表" : "取消" }}</el-button>
+        <el-button v-if="!isOnlyView" type="primary" :loading="submitLoading" @click="handleSubmit">
+          保存优惠券
+        </el-button>
       </div>
     </div>
     <sku-select ref="skuSelectRef" @selectedGoodsData="selectedGoodsData" />
@@ -358,11 +389,7 @@ import type { FormRefLike } from "@/types/el-refs";
 import { computed, nextTick, onMounted, reactive, ref, watch } from "vue";
 import { Plus, ShoppingBag } from "@element-plus/icons-vue";
 import { useRoute, useRouter } from "vue-router";
-import {
-  savePlatformCoupon,
-  getPlatformCoupon,
-  editPlatformCoupon,
-} from "@/api/promotion";
+import { savePlatformCoupon, getPlatformCoupon, editPlatformCoupon } from "@/api/promotion";
 import { getCategoryTree } from "@/api/goods";
 import { regular } from "@/utils/index";
 import { ElMessage } from "element-plus";
@@ -456,12 +483,18 @@ function onThresholdBlur() {
 
 /** el-date-picker 需要 [string, string] 形式的元组 */
 const rangeTimePickerValue = computed(
-  () => (Array.isArray(form.value.rangeTime) ? form.value.rangeTime : []) as [string, string]
+  () => (Array.isArray(form.value.rangeTime) ? form.value.rangeTime : []) as [string, string],
 );
 
 const couponKind = ref("FULL_REDUCTION");
 
-const couponTypeName = computed(() => form.value.couponType === "DISCOUNT" ? "满折优惠券" : (Number(form.value.consumeThreshold) === 0 ? "立减优惠券" : "满减优惠券"));
+const couponTypeName = computed(() =>
+  form.value.couponType === "DISCOUNT"
+    ? "满折优惠券"
+    : Number(form.value.consumeThreshold) === 0
+      ? "立减优惠券"
+      : "满减优惠券",
+);
 
 function changeCouponKind(kind: string) {
   form.value.couponType = kind === "DISCOUNT" ? "DISCOUNT" : "PRICE";
@@ -554,10 +587,7 @@ const formRule = reactive({
   couponName: [{ required: true, message: "优惠券名称不能为空" }],
   price: [{ required: true, message: "请输入面额" }, { validator: checkPrice }],
   rangeTime: [{ required: true, message: "请选择优惠券有效期" }],
-  consumeThreshold: [
-    { required: true, message: "请输入消费门槛" },
-    { validator: checkWeight },
-  ],
+  consumeThreshold: [{ required: true, message: "请输入消费门槛" }, { validator: checkWeight }],
   couponDiscount: [
     { required: true, message: "请输入折扣" },
     {
@@ -588,26 +618,31 @@ const options = {
 
 const previewAmount = computed(() => {
   const value = form.value.couponType === "DISCOUNT" ? form.value.couponDiscount : form.value.price;
-  return value !== undefined && value !== null && value !== "" && Number.isFinite(Number(value)) ? value : "—";
+  return value !== undefined && value !== null && value !== "" && Number.isFinite(Number(value))
+    ? value
+    : "—";
 });
 
 const previewCondition = computed(() => {
   if (couponKind.value === "DIRECT_REDUCTION") return "无消费金额门槛";
-  return Number(form.value.consumeThreshold) > 0 ? "满 " + form.value.consumeThreshold + " 元可用" : "达到指定消费金额后可用";
+  return Number(form.value.consumeThreshold) > 0
+    ? "满 " + form.value.consumeThreshold + " 元可用"
+    : "达到指定消费金额后可用";
 });
 
 const previewScope = computed(() => {
-  if (form.value.scopeType === "PORTION_GOODS") return "指定商品可用 · 已选 " + form.value.promotionGoodsList.length + " 件";
+  if (form.value.scopeType === "PORTION_GOODS")
+    return "指定商品可用 · 已选 " + form.value.promotionGoodsList.length + " 件";
   return form.value.scopeType === "ALL" ? "全平台商品通用" : "指定商品分类可用";
 });
 
 const previewValidity = computed(() => {
-  if (rangeTimeType.value === 0) return "领取当天起 " + (form.value.effectiveDays || "—") + " 天内有效";
+  if (rangeTimeType.value === 0)
+    return "领取当天起 " + (form.value.effectiveDays || "—") + " 天内有效";
   const range = form.value.rangeTime;
   if (!range || range.length !== 2) return "请设置有效期";
   return formatTime(range[0]).slice(0, 10) + " 至 " + formatTime(range[1]).slice(0, 10);
 });
-
 
 function formatTime(val: string | number | Date | undefined) {
   if (!val) return "-";
@@ -628,7 +663,7 @@ watch(
       (formRule as Record<string, unknown>).rangeTime = undefined;
     }
   },
-  { immediate: true }
+  { immediate: true },
 );
 
 watch(
@@ -646,7 +681,7 @@ watch(
       form.value.getType = e.getType === "ACTIVITY" ? "ACTIVITY" : "FREE";
       form.value.rangeTime = defaultCouponRangeTime();
     }
-  }
+  },
 );
 
 onMounted(async () => {
@@ -667,9 +702,7 @@ function getCoupon() {
     rangeTimeType.value = data.rangeDayType === "DYNAMICTIME" ? 0 : 1;
     if (data.scopeType == "PORTION_GOODS_CATEGORY") {
       // 级联值可能是 id 也可能是路径数组，这里按「id 列表」处理
-      let prevCascader: Array<unknown> = data.scopeId
-        ? String(data.scopeId).split(",")
-        : [];
+      let prevCascader: Array<unknown> = data.scopeId ? String(data.scopeId).split(",") : [];
       function next(params: CategoryTreeNode[], prev: CategoryTreeNode[]) {
         for (let i = 0; i < params.length; i++) {
           const item = params[i];
@@ -699,7 +732,12 @@ function getCoupon() {
       rangeTime.push(new Date(String(data.startTime)), new Date(String(data.endTime)));
     }
     data.rangeTime = rangeTime;
-    couponKind.value = data.couponType === "DISCOUNT" ? "DISCOUNT" : (Number(data.consumeThreshold) === 0 ? "DIRECT_REDUCTION" : "FULL_REDUCTION");
+    couponKind.value =
+      data.couponType === "DISCOUNT"
+        ? "DISCOUNT"
+        : Number(data.consumeThreshold) === 0
+          ? "DIRECT_REDUCTION"
+          : "FULL_REDUCTION";
   });
 }
 
@@ -710,7 +748,9 @@ function handleSubmit() {
       if (couponKind.value === "DIRECT_REDUCTION") params.consumeThreshold = 0;
       if (params.couponType === "DISCOUNT") delete params.price;
       else delete params.couponDiscount;
-      if (params.getType !== "ACTIVITY") { delete params.effectiveDays; }
+      if (params.getType !== "ACTIVITY") {
+        delete params.effectiveDays;
+      }
       if (params.getType === "ACTIVITY") params.couponLimitNum = 0;
 
       if (rangeTimeType.value == 1) {
@@ -1381,7 +1421,9 @@ function filterCategoryId(list: unknown, idArr: Array<string | number>) {
 .selected-goods-sku {
   margin-top: 4px;
   color: #909399;
-  font: 12px/1.5 Consolas, monospace;
+  font:
+    12px/1.5 Consolas,
+    monospace;
   overflow-wrap: anywhere;
 }
 .portion-goods-table :deep(.el-table__cell) {

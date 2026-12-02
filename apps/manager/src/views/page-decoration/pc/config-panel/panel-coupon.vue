@@ -30,12 +30,15 @@
       <div class="section-title flex-between">
         <span>所选优惠券活动</span>
         <el-button link type="primary" size="small" @click="handleSelectCouponDialog">
-          <el-icon><Plus /></el-icon> 选择优惠券
+          <el-icon><Plus /></el-icon>
+          选择优惠券
         </el-button>
       </div>
 
       <div class="coupon-summary">
-        已选取 {{ local.couponIds?.length || 0 }} 张优惠券活动。买家端将实时查询当前优惠券可用库存并展示领取状态。
+        已选取
+        {{ local.couponIds?.length || 0 }}
+        张优惠券活动。买家端将实时查询当前优惠券可用库存并展示领取状态。
       </div>
     </div>
   </div>
@@ -43,7 +46,7 @@
 
 <script setup lang="ts">
 import { onMounted, reactive, watch } from "vue";
-import { Plus } from '@element-plus/icons-vue';
+import { Plus } from "@element-plus/icons-vue";
 import { ElMessage } from "element-plus";
 
 /** 优惠券组配置 */
@@ -75,7 +78,7 @@ watch(
   () => {
     emit("update:options", { ...local });
   },
-  { deep: true }
+  { deep: true },
 );
 
 // 首次挂载同步一次，确保默认值也写进组件配置（老数据缺字段时补齐）
@@ -84,9 +87,9 @@ onMounted(() => {
 });
 
 function handleSelectCouponDialog() {
-  ElMessage.info('已开启优惠券关联。演示环境已预设可用券活动。');
+  ElMessage.info("已开启优惠券关联。演示环境已预设可用券活动。");
   if (!Array.isArray(local.couponIds)) local.couponIds = [];
-  local.couponIds = ['coupon_1', 'coupon_2', 'coupon_3', 'coupon_4'];
+  local.couponIds = ["coupon_1", "coupon_2", "coupon_3", "coupon_4"];
 }
 </script>
 

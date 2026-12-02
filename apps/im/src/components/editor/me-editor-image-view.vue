@@ -24,71 +24,72 @@
           size="default"
           :loading="loading"
           @click="uploadImage"
-          >立即发送
+        >
+          立即发送
         </el-button>
       </el-footer>
     </el-container>
   </div>
 </template>
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { ref, watch } from "vue";
 
-defineOptions({ name: 'MeEditorImageView' })
+defineOptions({ name: "MeEditorImageView" });
 
-const emit = defineEmits(['close', 'update:show', 'confirm'])
+const emit = defineEmits(["close", "update:show", "confirm"]);
 
 const props = defineProps({
   show: Boolean,
   file: File,
-})
+});
 
-const src = ref('')
+const src = ref("");
 
-const fileSize = ref('')
+const fileSize = ref("");
 
-const fileName = ref('')
+const fileName = ref("");
 
-const loading = ref(false)
+const loading = ref(false);
 
 watch(
   () => props.file,
   (file) => {
-    loadFile(file)
-  }
-)
+    loadFile(file);
+  },
+);
 
 function closeBox() {
   if (loading.value) {
-    return false
+    return false;
   }
 
-  emit('update:show', false)
-  emit('close', false)
+  emit("update:show", false);
+  emit("close", false);
 }
 
 // 清理切换会话后的预览，仅对有效文件读取内容。
 function loadFile(file: File | null | undefined) {
-  src.value = ''
-  if (!file) return
-  let reader = new FileReader()
-  fileSize.value = String(Math.ceil(file.size / 1024))
-  fileName.value = file.name
+  src.value = "";
+  if (!file) return;
+  let reader = new FileReader();
+  fileSize.value = String(Math.ceil(file.size / 1024));
+  fileName.value = file.name;
   reader.onload = () => {
-    src.value = typeof reader.result === 'string' ? reader.result : ''
-  }
+    src.value = typeof reader.result === "string" ? reader.result : "";
+  };
 
-  reader.readAsDataURL(file)
+  reader.readAsDataURL(file);
 }
 
 // 确认按钮事件
 function uploadImage() {
-  if (loading.value || !src.value) return
-  loading.value = true
-  emit('confirm')
+  if (loading.value || !src.value) return;
+  loading.value = true;
+  emit("confirm");
 }
 
 // 父组件通过 $refs.imageViewer 访问 loading / closeBox
-defineExpose({ loading, closeBox })
+defineExpose({ loading, closeBox });
 </script>
 <style lang="scss" scoped>
 .lum-dialog-box {

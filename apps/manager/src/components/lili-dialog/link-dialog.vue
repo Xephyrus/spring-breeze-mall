@@ -1,12 +1,7 @@
 <template>
   <div class="wrapper">
     <el-tabs v-model="activeTab" class="tabs">
-      <el-tab-pane
-        :label="item.title"
-        :name="item.title"
-        v-for="(item, i) in wap"
-        :key="i"
-      >
+      <el-tab-pane :label="item.title" :name="item.title" v-for="(item, i) in wap" :key="i">
         <component
           ref="liliComponentRef"
           :is="templateWay[item.name]"
@@ -56,10 +51,11 @@ watch(
   changed,
   (val) => {
     // 因为是单选，所以直接返回第一个
-    if (import.meta.env.DEV) console.info("[link-dialog] changed", { val, first: Array.isArray(val) ? val[0] : val });
+    if (import.meta.env.DEV)
+      console.info("[link-dialog] changed", { val, first: Array.isArray(val) ? val[0] : val });
     emit("selectedLink", Array.isArray(val) ? val[0] : val);
   },
-  { deep: true }
+  { deep: true },
 );
 
 onMounted(() => {

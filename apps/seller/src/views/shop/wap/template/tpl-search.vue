@@ -1,7 +1,8 @@
 <template>
   <div class="layout" :style="wrapperStyle">
     <div class="search" :style="boxStyle">
-      <el-icon><Search /></el-icon>{{ displayText }}
+      <el-icon><Search /></el-icon>
+      {{ displayText }}
     </div>
     <!-- 微信小程序右上角胶囊按钮 -->
     <div class="capsule">
@@ -33,7 +34,7 @@ const hotIndex = ref(0);
 let hotTimer: ReturnType<typeof setInterval> | null = null;
 
 const validWords = computed(() =>
-  ((props.res.hotWords ?? []) as string[]).filter((w) => w && w.trim())
+  ((props.res.hotWords ?? []) as string[]).filter((w) => w && w.trim()),
 );
 
 const displayText = computed(() => {
@@ -56,12 +57,15 @@ watch(
     stopHot();
     hotIndex.value = 0;
     if (validWords.value.length > 1) {
-      hotTimer = setInterval(() => {
-        hotIndex.value = (hotIndex.value + 1) % validWords.value.length;
-      }, (Number(props.res.hotInterval) || 3) * 1000);
+      hotTimer = setInterval(
+        () => {
+          hotIndex.value = (hotIndex.value + 1) % validWords.value.length;
+        },
+        (Number(props.res.hotInterval) || 3) * 1000,
+      );
     }
   },
-  { immediate: true }
+  { immediate: true },
 );
 
 onBeforeUnmount(stopHot);

@@ -4,12 +4,11 @@
   </div>
 </template>
 <script setup lang="ts">
-
-defineOptions({ name: 'SystemTextMessage' })
+defineOptions({ name: "SystemTextMessage" });
 
 defineProps({
   content: String,
-})
+});
 </script>
 <style lang="scss" scoped>
 .system-text-message {

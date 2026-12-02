@@ -2,11 +2,7 @@
   <div class="layout">
     <div class="hot-area">
       <!-- <img :src="res.list[0].img" alt="" /> -->
-      <hotzone
-        :zones-init="hotzoneZones"
-        :image="hotzoneImage"
-        @change="changeHotzone"
-      />
+      <hotzone :zones-init="hotzoneZones" :image="hotzoneImage" @change="changeHotzone" />
     </div>
   </div>
 </template>

@@ -9,11 +9,7 @@
         @keyup.enter="handleSearch"
       >
         <el-form-item label="关键字" prop="keywords">
-          <el-input
-            v-model="searchForm.keywords"
-            placeholder="商品名称/收货人/手机号"
-            clearable
-          />
+          <el-input v-model="searchForm.keywords" placeholder="商品名称/收货人/手机号" clearable />
         </el-form-item>
         <el-form-item label="订单号" prop="orderSn">
           <el-input v-model="searchForm.orderSn" placeholder="请输入订单号" clearable />
@@ -96,8 +92,7 @@
             </span>
             <span class="doudian-bar-extra">
               {{ orderPromotionText(row.orderPromotionType) }}
-              · {{ clientTypeText(row.clientType) }}
-              · {{ paymentMethodText(row.paymentMethod) }}
+              · {{ clientTypeText(row.clientType) }} · {{ paymentMethodText(row.paymentMethod) }}
             </span>
           </div>
           <div class="doudian-body">
@@ -115,7 +110,9 @@
                   </div>
                 </div>
                 <div class="goods-price">
-                  <div>{{ item.goodsPrice != null ? $filters.unitPrice(item.goodsPrice, "￥") : "—" }}</div>
+                  <div>
+                    {{ item.goodsPrice != null ? $filters.unitPrice(item.goodsPrice, "￥") : "—" }}
+                  </div>
                   <div class="goods-num">x{{ item.num || 0 }}</div>
                 </div>
                 <div class="goods-after">{{ afterSaleText(item.afterSaleStatus) }}</div>
@@ -128,7 +125,9 @@
               <div v-if="row.consigneeMobile" class="buyer-mobile">{{ row.consigneeMobile }}</div>
             </div>
             <div class="merge-cell">
-              <el-tag :type="orderStatusTagType(row.orderStatus)">{{ orderStatusText(row.orderStatus) }}</el-tag>
+              <el-tag :type="orderStatusTagType(row.orderStatus)">
+                {{ orderStatusText(row.orderStatus) }}
+              </el-tag>
             </div>
             <div class="merge-cell action-cell">
               <a class="link-text" @click="detail(row)">详情</a>
@@ -218,25 +217,28 @@ interface OrderQuery {
   [key: string]: unknown;
 }
 
-const { loading, data, total, searchForm, getDataList } = useTable<OrderRow, OrderQuery>(API_Order.getOrderList, {
-  pageSize: 20,
-  immediate: false,
-  form: {
-    pageNumber: 1,
+const { loading, data, total, searchForm, getDataList } = useTable<OrderRow, OrderQuery>(
+  API_Order.getOrderList,
+  {
     pageSize: 20,
-    sort: "createTime",
-    order: "desc",
-    startDate: "",
-    endDate: "",
-    orderType: "",
-    orderSn: "",
-    keywords: "",
-    goodsType: "",
-    orderStatus: "",
-    paymentMethod: "",
-    orderPromotionType: "",
+    immediate: false,
+    form: {
+      pageNumber: 1,
+      pageSize: 20,
+      sort: "createTime",
+      order: "desc",
+      startDate: "",
+      endDate: "",
+      orderType: "",
+      orderSn: "",
+      keywords: "",
+      goodsType: "",
+      orderStatus: "",
+      paymentMethod: "",
+      orderPromotionType: "",
+    },
   },
-});
+);
 
 const selectDate = ref<Date[] | null>(null);
 
@@ -337,7 +339,10 @@ function copyText(text?: string | null): void {
   }
   const done = () => Message.success("已复制订单编号");
   if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(text).then(done).catch(() => copyTextFallback(text, done));
+    navigator.clipboard
+      .writeText(text)
+      .then(done)
+      .catch(() => copyTextFallback(text, done));
     return;
   }
   copyTextFallback(text, done);
@@ -354,7 +359,12 @@ function copyTextFallback(text: string, done: () => void): void {
 }
 
 function clientTypeText(v?: string | null): string {
-  const map: Record<string, string> = { H5: "移动端", PC: "PC端", WECHAT_MP: "小程序端", APP: "移动应用端" };
+  const map: Record<string, string> = {
+    H5: "移动端",
+    PC: "PC端",
+    WECHAT_MP: "小程序端",
+    APP: "移动应用端",
+  };
   if (!v) return "-";
   return map[v] || v;
 }
@@ -491,9 +501,11 @@ async function exportOrder(): Promise<void> {
         document.body.removeChild(link);
       } else {
         // 旧版 IE/Edge 专有 API，标准库里没有声明
-        (navigator as unknown as {
-          msSaveBlob?: (blob: Blob, name: string) => void;
-        }).msSaveBlob?.(blob, "订单列表.xlsx");
+        (
+          navigator as unknown as {
+            msSaveBlob?: (blob: Blob, name: string) => void;
+          }
+        ).msSaveBlob?.(blob, "订单列表.xlsx");
       }
     })
     .catch(() => {});

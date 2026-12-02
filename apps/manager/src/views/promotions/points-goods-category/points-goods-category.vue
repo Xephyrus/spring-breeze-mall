@@ -28,7 +28,15 @@
       </el-table>
 
       <div class="mt_10" style="display: flex; justify-content: flex-end">
-        <TablePager v-model:page="searchForm.pageNumber" v-model:size="searchForm.pageSize" :total="total" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[20, 50, 100]" @current-change="handleCurrentChange" @size-change="handleSizeChange" />
+        <TablePager
+          v-model:page="searchForm.pageNumber"
+          v-model:size="searchForm.pageSize"
+          :total="total"
+          layout="total, sizes, prev, pager, next, jumper"
+          :page-sizes="[20, 50, 100]"
+          @current-change="handleCurrentChange"
+          @size-change="handleSizeChange"
+        />
       </div>
     </el-card>
 
@@ -89,8 +97,6 @@ type CategoryForm = {
   sortOrder?: number | null;
 };
 
-
-
 const buildDefaultFormAdd = (): CategoryForm => ({
   parentId: 0,
   name: "",
@@ -136,7 +142,6 @@ const {
 const formValidate = reactive<FormRules>({
   name: [{ required: true, message: "商品分类名称不能为空", trigger: "blur" }],
 });
-
 
 function asCategory(row: unknown): CategoryRow {
   return row as CategoryRow;

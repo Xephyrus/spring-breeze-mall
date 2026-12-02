@@ -15,7 +15,9 @@
         />
       </el-form-item>
       <el-form-item>
-        <el-button type="primary" class="search-btn" :loading="loading" @click="handleSearch">查询</el-button>
+        <el-button type="primary" class="search-btn" :loading="loading" @click="handleSearch">
+          查询
+        </el-button>
       </el-form-item>
     </el-form>
 
@@ -84,7 +86,6 @@ type SearchForm = {
   startTime: number | null;
   endTime: number | null;
 };
-
 
 const loading = ref(false);
 

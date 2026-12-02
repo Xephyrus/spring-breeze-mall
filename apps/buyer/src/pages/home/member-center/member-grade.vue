@@ -1,326 +1,370 @@
 <template>
   <div class="memberGrade">
     <UserCenterLayout>
-    <div class="grade-card">
-      <img v-if="currentGrade.gradeImage" class="grade-icon" :src="currentGrade.gradeImage" alt="" />
-      <div class="grade-info">
-        <div class="grade-name-row">
-          <span class="grade-name">{{ currentGrade.gradeName || '暂无等级' }}</span>
-          <span v-for="b in currentGradeBenefits" :key="b.id" class="benefit-tag">{{ b.benefitName || '-' }}</span>
-        </div>
-        <div class="grade-exp">当前经验值：<span class="num">{{ currentExperience || 0 }}</span></div>
-        <template v-if="nextGrade">
-          <div class="grade-next">
-            距 {{ nextGrade.gradeName }} 还差 <span class="num">{{ diffExperience }}</span> 经验值
+      <div class="grade-card">
+        <img
+          v-if="currentGrade.gradeImage"
+          class="grade-icon"
+          :src="currentGrade.gradeImage"
+          alt=""
+        />
+        <div class="grade-info">
+          <div class="grade-name-row">
+            <span class="grade-name">{{ currentGrade.gradeName || "暂无等级" }}</span>
+            <span v-for="b in currentGradeBenefits" :key="b.id" class="benefit-tag">
+              {{ b.benefitName || "-" }}
+            </span>
           </div>
-          <el-progress
-            class="grade-progress"
-            :percentage="progressPercent"
-            :stroke-width="8"
-            :show-text="false"
-            color="#f0c46c"
-          />
-        </template>
-        <div class="grade-next" v-else>已达最高等级</div>
-      </div>
-    </div>
-
-    <MemberBenefitPanel :grade-details="gradeDetails" :current-grade-id="String(currentGradeId)" />
-
-    <div class="grade-panel">
-      <div class="grade-tabs">
-        <div class="grade-tab" :class="{ active: activeGradeTab === 'rules' }" @click="activeGradeTab = 'rules'">获取经验值方式</div>
-        <div class="grade-tab" :class="{ active: activeGradeTab === 'logs' }" @click="activeGradeTab = 'logs'">经验值记录</div>
-      </div>
-
-      <div v-show="activeGradeTab === 'rules'" v-loading="rulesLoading">
-        <empty v-if="!rulesLoading && !ruleList.length" />
-        <div v-else class="rule-list">
-          <div class="rule-item" v-for="row in ruleList" :key="row.ruleKey || row.id">
-            <div class="rule-top">
-              <div class="rule-name">{{ row.ruleName || row.ruleKey || '-' }}</div>
-              <span class="rule-status" :class="{ done: row.completed === true }">{{ row.completed === true ? '已完成' : '未完成' }}</span>
+          <div class="grade-exp">
+            当前经验值：
+            <span class="num">{{ currentExperience || 0 }}</span>
+          </div>
+          <template v-if="nextGrade">
+            <div class="grade-next">
+              距 {{ nextGrade.gradeName }} 还差
+              <span class="num">{{ diffExperience }}</span>
+              经验值
             </div>
-            <div class="rule-desc">{{ getRuleDesc(row.ruleKey) }}</div>
-            <div class="rule-meta">
-              <span>单次获得 <b>+{{ row.value == null ? 0 : row.value }}</b></span>
-              <span v-if="row.maxValue != null && Number(row.maxValue) > 0">限额 <b>{{ row.maxValue }}</b></span>
-              <span>已获得 <b>{{ row.gainedExperience == null ? 0 : row.gainedExperience }}</b></span>
-            </div>
-          </div>
+            <el-progress
+              class="grade-progress"
+              :percentage="progressPercent"
+              :stroke-width="8"
+              :show-text="false"
+              color="#f0c46c"
+            />
+          </template>
+          <div class="grade-next" v-else>已达最高等级</div>
         </div>
-        <div class="rules-desc" v-if="rulesDescription">{{ rulesDescription }}</div>
       </div>
 
-      <div v-show="activeGradeTab === 'logs'" v-loading="logLoading">
-        <empty v-if="!(experienceLogs.records || []).length" />
-        <div v-else class="log-list">
-          <div class="log-head">
-            <span>时间</span>
-            <span>规则</span>
-            <span>变动值</span>
+      <MemberBenefitPanel
+        :grade-details="gradeDetails"
+        :current-grade-id="String(currentGradeId)"
+      />
+
+      <div class="grade-panel">
+        <div class="grade-tabs">
+          <div
+            class="grade-tab"
+            :class="{ active: activeGradeTab === 'rules' }"
+            @click="activeGradeTab = 'rules'"
+          >
+            获取经验值方式
           </div>
-          <div class="log-row" v-for="(row, index) in experienceLogs.records" :key="row.id || index">
-            <div class="log-time">{{ row.createTime }}</div>
-            <div class="log-rule">{{ getRuleName(row.ruleKey) }}</div>
-            <div class="log-point" :class="getLogDeltaSign(row) === '+' ? 'is-plus' : 'is-minus'">
-              {{ getLogDeltaSign(row) }}{{ getLogDeltaAbsValue(row) }}
+          <div
+            class="grade-tab"
+            :class="{ active: activeGradeTab === 'logs' }"
+            @click="activeGradeTab = 'logs'"
+          >
+            经验值记录
+          </div>
+        </div>
+
+        <div v-show="activeGradeTab === 'rules'" v-loading="rulesLoading">
+          <empty v-if="!rulesLoading && !ruleList.length" />
+          <div v-else class="rule-list">
+            <div class="rule-item" v-for="row in ruleList" :key="row.ruleKey || row.id">
+              <div class="rule-top">
+                <div class="rule-name">{{ row.ruleName || row.ruleKey || "-" }}</div>
+                <span class="rule-status" :class="{ done: row.completed === true }">
+                  {{ row.completed === true ? "已完成" : "未完成" }}
+                </span>
+              </div>
+              <div class="rule-desc">{{ getRuleDesc(row.ruleKey) }}</div>
+              <div class="rule-meta">
+                <span>
+                  单次获得
+                  <b>+{{ row.value == null ? 0 : row.value }}</b>
+                </span>
+                <span v-if="row.maxValue != null && Number(row.maxValue) > 0">
+                  限额
+                  <b>{{ row.maxValue }}</b>
+                </span>
+                <span>
+                  已获得
+                  <b>{{ row.gainedExperience == null ? 0 : row.gainedExperience }}</b>
+                </span>
+              </div>
             </div>
           </div>
+          <div class="rules-desc" v-if="rulesDescription">{{ rulesDescription }}</div>
         </div>
-        <div class="grade-pagination">
-          <el-pagination
-            v-model:current-page="params.pageNumber"
-            v-model:page-size="params.pageSize"
-            :total="experienceLogs.total || 0"
-            @current-change="changePage"
-            @size-change="changePageSize"
-            :page-sizes="[20, 50, 100]"
-            layout="total, sizes, prev, pager, next, jumper"
-          />
+
+        <div v-show="activeGradeTab === 'logs'" v-loading="logLoading">
+          <empty v-if="!(experienceLogs.records || []).length" />
+          <div v-else class="log-list">
+            <div class="log-head">
+              <span>时间</span>
+              <span>规则</span>
+              <span>变动值</span>
+            </div>
+            <div
+              class="log-row"
+              v-for="(row, index) in experienceLogs.records"
+              :key="row.id || index"
+            >
+              <div class="log-time">{{ row.createTime }}</div>
+              <div class="log-rule">{{ getRuleName(row.ruleKey) }}</div>
+              <div class="log-point" :class="getLogDeltaSign(row) === '+' ? 'is-plus' : 'is-minus'">
+                {{ getLogDeltaSign(row) }}{{ getLogDeltaAbsValue(row) }}
+              </div>
+            </div>
+          </div>
+          <div class="grade-pagination">
+            <el-pagination
+              v-model:current-page="params.pageNumber"
+              v-model:page-size="params.pageSize"
+              :total="experienceLogs.total || 0"
+              @current-change="changePage"
+              @size-change="changePageSize"
+              :page-sizes="[20, 50, 100]"
+              layout="total, sizes, prev, pager, next, jumper"
+            />
+          </div>
         </div>
       </div>
-    </div>
     </UserCenterLayout>
-
   </div>
-
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue'
-import MemberBenefitPanel from './member-benefit-panel.vue'
-import { memberGradeCurrent, memberGradeList, memberGradeRules } from '@/api/member.js'
-import { asDict, asString, asVo } from '@/types/vo/common'
-import type { MemberGrade, MemberGradeDetail, PageData, PageQuery, VoRow } from '@/types/vo/common'
+import { computed, onMounted, reactive, ref } from "vue";
+import MemberBenefitPanel from "./member-benefit-panel.vue";
+import { memberGradeCurrent, memberGradeList, memberGradeRules } from "@/api/member.js";
+import { asDict, asString, asVo } from "@/types/vo/common";
+import type { MemberGrade, MemberGradeDetail, PageData, PageQuery, VoRow } from "@/types/vo/common";
 
-defineOptions({ name: 'member-grade' })
+defineOptions({ name: "member-grade" });
 
 /** 经验值规则行（含当前会员完成情况） */
 interface GradeRuleRow extends VoRow {
-  ruleKey?: string
-  ruleName?: string
-  value?: number | string
-  maxValue?: number | string
-  gainedExperience?: number | string
-  completed?: boolean
+  ruleKey?: string;
+  ruleName?: string;
+  value?: number | string;
+  maxValue?: number | string;
+  gainedExperience?: number | string;
+  completed?: boolean;
 }
 
-const ruleList = ref<GradeRuleRow[]>([])
+const ruleList = ref<GradeRuleRow[]>([]);
 
-const rulesLoading = ref(false)
+const rulesLoading = ref(false);
 
-const rulesDescription = ref('')
+const rulesDescription = ref("");
 /** 接口返回 List MemberGradeDetailVO，每项 { grade, benefits } */
-const gradeDetails = ref<MemberGradeDetail[]>([])
+const gradeDetails = ref<MemberGradeDetail[]>([]);
 
-const gradeList = ref<MemberGrade[]>([])
+const gradeList = ref<MemberGrade[]>([]);
 
-const currentGrade = ref<MemberGrade>({})
+const currentGrade = ref<MemberGrade>({});
 
-const currentExperience = ref(0)
+const currentExperience = ref(0);
 
-const currentGradeId = ref('')
+const currentGradeId = ref("");
 
-const selectedRuleKey = ref('')
+const selectedRuleKey = ref("");
 
-const activeGradeTab = ref('rules')
+const activeGradeTab = ref("rules");
 
-const logLoading = ref(false)
+const logLoading = ref(false);
 
 const params = reactive<PageQuery>({
   pageNumber: 1,
-  pageSize: 20
-})
+  pageSize: 20,
+});
 
-const experienceLogs = ref<PageData<VoRow>>({})
+const experienceLogs = ref<PageData<VoRow>>({});
 
 const rulesMap = computed(() => {
-  const map: Record<string, string> = {}
-  ruleList.value.forEach(item => {
-    map[asString(item.ruleKey)] = asString(item.ruleName)
-  })
-  return map
-})
+  const map: Record<string, string> = {};
+  ruleList.value.forEach((item) => {
+    map[asString(item.ruleKey)] = asString(item.ruleName);
+  });
+  return map;
+});
 
 const sortedGradeList = computed(() => {
-  const list = Array.isArray(gradeList.value) ? gradeList.value.slice() : []
+  const list = Array.isArray(gradeList.value) ? gradeList.value.slice() : [];
   list.sort((a, b) => {
-    const sa = a && a.gradeSort != null ? Number(a.gradeSort) : 0
-    const sb = b && b.gradeSort != null ? Number(b.gradeSort) : 0
-    if (sa !== sb) return sa - sb
-    const ea = a && a.requiredExperience != null ? Number(a.requiredExperience) : 0
-    const eb = b && b.requiredExperience != null ? Number(b.requiredExperience) : 0
-    return ea - eb
-  })
-  return list
-})
+    const sa = a && a.gradeSort != null ? Number(a.gradeSort) : 0;
+    const sb = b && b.gradeSort != null ? Number(b.gradeSort) : 0;
+    if (sa !== sb) return sa - sb;
+    const ea = a && a.requiredExperience != null ? Number(a.requiredExperience) : 0;
+    const eb = b && b.requiredExperience != null ? Number(b.requiredExperience) : 0;
+    return ea - eb;
+  });
+  return list;
+});
 
 const currentGradeIndex = computed(() => {
-  if (!currentGradeId.value) return -1
-  return sortedGradeList.value.findIndex(g => g && g.id === currentGradeId.value)
-})
+  if (!currentGradeId.value) return -1;
+  return sortedGradeList.value.findIndex((g) => g && g.id === currentGradeId.value);
+});
 
 const nextGrade = computed(() => {
-  const idx = currentGradeIndex.value
-  if (idx < 0) return null
-  return sortedGradeList.value[idx + 1] || null
-})
+  const idx = currentGradeIndex.value;
+  if (idx < 0) return null;
+  return sortedGradeList.value[idx + 1] || null;
+});
 
 const diffExperience = computed(() => {
-  if (!nextGrade.value || nextGrade.value.requiredExperience == null) return 0
-  const diff = Number(nextGrade.value.requiredExperience) - Number(currentExperience.value || 0)
-  return diff > 0 ? diff : 0
-})
+  if (!nextGrade.value || nextGrade.value.requiredExperience == null) return 0;
+  const diff = Number(nextGrade.value.requiredExperience) - Number(currentExperience.value || 0);
+  return diff > 0 ? diff : 0;
+});
 
 /** 当前经验占下一级所需经验的百分比（无下一级时视为 100%） */
 const progressPercent = computed(() => {
-  if (!nextGrade.value || !nextGrade.value.requiredExperience) return 100
-  const required = Number(nextGrade.value.requiredExperience)
-  if (!required || required <= 0) return 100
-  const percent = Math.round((Number(currentExperience.value || 0) / required) * 100)
-  return Math.min(100, Math.max(0, percent))
-})
+  if (!nextGrade.value || !nextGrade.value.requiredExperience) return 100;
+  const required = Number(nextGrade.value.requiredExperience);
+  if (!required || required <= 0) return 100;
+  const percent = Math.round((Number(currentExperience.value || 0) / required) * 100);
+  return Math.min(100, Math.max(0, percent));
+});
 
 /** 当前等级在列表详情中对应的启用权益（顺序与后台 benefits 一致） */
 const currentGradeBenefits = computed(() => {
-  const id = currentGradeId.value
-  if (!id || !Array.isArray(gradeDetails.value) || !gradeDetails.value.length) return []
-  const detail = gradeDetails.value.find(
-    (d) => d && d.grade && String(d.grade.id) === String(id)
-  )
-  const list = detail && Array.isArray(detail.benefits) ? detail.benefits : []
-  return list.filter((b) => b && b.benefitState === 'OPEN')
-})
+  const id = currentGradeId.value;
+  if (!id || !Array.isArray(gradeDetails.value) || !gradeDetails.value.length) return [];
+  const detail = gradeDetails.value.find((d) => d && d.grade && String(d.grade.id) === String(id));
+  const list = detail && Array.isArray(detail.benefits) ? detail.benefits : [];
+  return list.filter((b) => b && b.benefitState === "OPEN");
+});
 
 onMounted(() => {
-  init()
-})
+  init();
+});
 
-function init () {
-  loadRules()
-  loadGradeList()
-  loadCurrent()
+function init() {
+  loadRules();
+  loadGradeList();
+  loadCurrent();
 }
 
-function loadRules () {
-  rulesLoading.value = true
+function loadRules() {
+  rulesLoading.value = true;
   memberGradeRules()
-    .then(res => {
+    .then((res) => {
       if (res && res.success) {
-        const result = asDict(res.result)
-        const items = Array.isArray(result.items) ? result.items : []
-        rulesDescription.value = (result.description as string) || ''
-        ruleList.value = items as GradeRuleRow[]
+        const result = asDict(res.result);
+        const items = Array.isArray(result.items) ? result.items : [];
+        rulesDescription.value = (result.description as string) || "";
+        ruleList.value = items as GradeRuleRow[];
       }
     })
     .finally(() => {
-      rulesLoading.value = false
-    })
+      rulesLoading.value = false;
+    });
 }
 
-function loadGradeList () {
-  memberGradeList()
-    .then(res => {
-      if (res && res.success) {
-        const raw = Array.isArray(res.result) ? res.result : []
-        gradeDetails.value = raw
-          .map((item) => {
-            if (!item) return null
-            const row = asVo<MemberGradeDetail>(item)
-            if (row.grade != null) {
-              return {
-                grade: row.grade,
-                benefits: Array.isArray(row.benefits) ? row.benefits : []
-              }
-            }
-            return { grade: asVo<MemberGrade>(item), benefits: [] }
-          })
-          .filter(Boolean) as MemberGradeDetail[]
-        gradeList.value = gradeDetails.value.map((d) => d.grade).filter(Boolean) as MemberGrade[]
-      } else {
-        gradeDetails.value = []
-        gradeList.value = []
-      }
-    })
+function loadGradeList() {
+  memberGradeList().then((res) => {
+    if (res && res.success) {
+      const raw = Array.isArray(res.result) ? res.result : [];
+      gradeDetails.value = raw
+        .map((item) => {
+          if (!item) return null;
+          const row = asVo<MemberGradeDetail>(item);
+          if (row.grade != null) {
+            return {
+              grade: row.grade,
+              benefits: Array.isArray(row.benefits) ? row.benefits : [],
+            };
+          }
+          return { grade: asVo<MemberGrade>(item), benefits: [] };
+        })
+        .filter(Boolean) as MemberGradeDetail[];
+      gradeList.value = gradeDetails.value.map((d) => d.grade).filter(Boolean) as MemberGrade[];
+    } else {
+      gradeDetails.value = [];
+      gradeList.value = [];
+    }
+  });
 }
 
-function loadCurrent () {
-  logLoading.value = true
+function loadCurrent() {
+  logLoading.value = true;
   const reqParams: PageQuery = {
     pageNumber: params.pageNumber,
-    pageSize: params.pageSize
-  }
-  if (selectedRuleKey.value) reqParams.ruleKey = selectedRuleKey.value
+    pageSize: params.pageSize,
+  };
+  if (selectedRuleKey.value) reqParams.ruleKey = selectedRuleKey.value;
   memberGradeCurrent(reqParams)
-    .then(res => {
+    .then((res) => {
       if (res && res.success && res.result) {
-        const result = asDict(res.result)
-        currentGrade.value = asVo<MemberGrade>(result.grade) || {}
-        currentExperience.value = Number(result.experience) || 0
-        currentGradeId.value = String(result.gradeId || currentGrade.value?.id || '')
-        experienceLogs.value = asVo<PageData<VoRow>>(result.experienceLogs) || {}
+        const result = asDict(res.result);
+        currentGrade.value = asVo<MemberGrade>(result.grade) || {};
+        currentExperience.value = Number(result.experience) || 0;
+        currentGradeId.value = String(result.gradeId || currentGrade.value?.id || "");
+        experienceLogs.value = asVo<PageData<VoRow>>(result.experienceLogs) || {};
       }
     })
     .finally(() => {
-      logLoading.value = false
-    })
+      logLoading.value = false;
+    });
 }
 
-function changePage (val: number) {
-  params.pageNumber = val
-  loadCurrent()
+function changePage(val: number) {
+  params.pageNumber = val;
+  loadCurrent();
 }
 
-function changePageSize (val: number) {
-  params.pageSize = val
-  params.pageNumber = 1
-  loadCurrent()
+function changePageSize(val: number) {
+  params.pageSize = val;
+  params.pageNumber = 1;
+  loadCurrent();
 }
 
-function getRuleName (ruleKey?: unknown) {
-  if (!ruleKey) return '-'
-  const key = asString(ruleKey)
-  return rulesMap.value[key] || key
+function getRuleName(ruleKey?: unknown) {
+  if (!ruleKey) return "-";
+  const key = asString(ruleKey);
+  return rulesMap.value[key] || key;
 }
 
-function getRuleDesc (ruleKey?: string) {
+function getRuleDesc(ruleKey?: string) {
   const map: Record<string, string> = {
-    CONSUME: '客户消费1元可获取经验值，向下取整',
-    REGISTER: '会员注册成功后可获取经验值',
-    SIGN_IN: '客户每日签到后可获取的经验值',
-    COMMENT: '对已购买商品完成发表评价获取经验值；仅针对评论字数大于30字的评论进行发放',
-    SHARE: '会员分享商城页面可获取的经验值',
-    PROFILE: '完善个人基本信息可获得经验值，每个会员仅可获得一次',
-    FOLLOW_STORE: '关注店铺可获得经验值，每个客户ID同店铺仅第一次关注可进行获得',
-    BIND_WECHAT: '绑定微信成功后获得经验值，每个会员仅可获得一次',
-    ADD_ADDRESS: '添加收货地址可获得经验值，每个会员仅可获得一次',
-    SHARE_REGISTER: '仅被注册成功后可获得相应奖励经验值',
-    SHARE_BUY: '仅被购买成功后可获得相应奖励经验值'
-  }
-  if (!ruleKey) return '-'
-  return map[ruleKey] || '-'
+    CONSUME: "客户消费1元可获取经验值，向下取整",
+    REGISTER: "会员注册成功后可获取经验值",
+    SIGN_IN: "客户每日签到后可获取的经验值",
+    COMMENT: "对已购买商品完成发表评价获取经验值；仅针对评论字数大于30字的评论进行发放",
+    SHARE: "会员分享商城页面可获取的经验值",
+    PROFILE: "完善个人基本信息可获得经验值，每个会员仅可获得一次",
+    FOLLOW_STORE: "关注店铺可获得经验值，每个客户ID同店铺仅第一次关注可进行获得",
+    BIND_WECHAT: "绑定微信成功后获得经验值，每个会员仅可获得一次",
+    ADD_ADDRESS: "添加收货地址可获得经验值，每个会员仅可获得一次",
+    SHARE_REGISTER: "仅被注册成功后可获得相应奖励经验值",
+    SHARE_BUY: "仅被购买成功后可获得相应奖励经验值",
+  };
+  if (!ruleKey) return "-";
+  return map[ruleKey] || "-";
 }
 
-function getLogDeltaRaw (row?: VoRow | null) {
-  if (!row) return 0
-  const candidate = row.variableExperience != null ? row.variableExperience : (row.changeExperience != null ? row.changeExperience : (row.experience != null ? row.experience : row.value))
-  if (candidate == null) return 0
-  const num = Number(candidate)
-  if (Number.isNaN(num)) return 0
-  if (row.type === 'DECREASE') return -Math.abs(num)
-  if (row.type === 'INCREASE') return Math.abs(num)
-  return num
+function getLogDeltaRaw(row?: VoRow | null) {
+  if (!row) return 0;
+  const candidate =
+    row.variableExperience != null
+      ? row.variableExperience
+      : row.changeExperience != null
+        ? row.changeExperience
+        : row.experience != null
+          ? row.experience
+          : row.value;
+  if (candidate == null) return 0;
+  const num = Number(candidate);
+  if (Number.isNaN(num)) return 0;
+  if (row.type === "DECREASE") return -Math.abs(num);
+  if (row.type === "INCREASE") return Math.abs(num);
+  return num;
 }
 
-function getLogDeltaSign (row?: VoRow | null) {
-  const num = getLogDeltaRaw(row)
-  return num >= 0 ? '+' : '-'
+function getLogDeltaSign(row?: VoRow | null) {
+  const num = getLogDeltaRaw(row);
+  return num >= 0 ? "+" : "-";
 }
 
-function getLogDeltaAbsValue (row?: VoRow | null) {
-  const num = getLogDeltaRaw(row)
-  return Math.abs(num)
+function getLogDeltaAbsValue(row?: VoRow | null) {
+  const num = getLogDeltaRaw(row);
+  return Math.abs(num);
 }
 </script>
 
@@ -422,7 +466,7 @@ function getLogDeltaAbsValue (row?: VoRow | null) {
     font-weight: 600;
 
     &::after {
-      content: '';
+      content: "";
       position: absolute;
       left: 0;
       right: 0;
@@ -450,7 +494,7 @@ function getLogDeltaAbsValue (row?: VoRow | null) {
 }
 
 .rule-name {
-  color: #171A26;
+  color: #171a26;
   font-size: 16px;
   line-height: 22px;
 }
@@ -535,7 +579,7 @@ function getLogDeltaAbsValue (row?: VoRow | null) {
 
 .log-time,
 .log-rule {
-  color: #171A26;
+  color: #171a26;
 }
 
 .log-rule,

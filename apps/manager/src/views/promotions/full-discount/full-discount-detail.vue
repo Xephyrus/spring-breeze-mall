@@ -11,9 +11,7 @@
         <div class="header-left">
           <div class="header-title">
             <span>{{ activityTypeTitle }}详情</span>
-            <el-tag type="info" size="small" effect="plain" class="mode-tag">
-              只读模式
-            </el-tag>
+            <el-tag type="info" size="small" effect="plain" class="mode-tag">只读模式</el-tag>
             <span v-if="id" class="activity-id font-mono">ID: {{ id }}</span>
           </div>
         </div>
@@ -40,7 +38,11 @@
         </el-descriptions-item>
 
         <el-descriptions-item label="活动范围">
-          <el-tag size="small" effect="light" :type="form.scopeType === 'ALL' ? 'success' : 'primary'">
+          <el-tag
+            size="small"
+            effect="light"
+            :type="form.scopeType === 'ALL' ? 'success' : 'primary'"
+          >
             {{ form.scopeType === "ALL" ? "全品类通用" : "指定商品适用" }}
           </el-tag>
         </el-descriptions-item>
@@ -61,8 +63,12 @@
     <el-card shadow="never" class="info-card mt_10">
       <div class="section-header">
         <span class="section-indicator"></span>
-        <span class="section-title">{{ form.activityType === "SINGLE_REDUCTION" ? "单品立减规则" : "阶梯优惠规则" }}</span>
-        <span v-if="form.activityType !== 'SINGLE_REDUCTION'" class="section-badge">共 {{ (form.ruleList || []).length }} 级阶梯（仅生效满足的最高一级）</span>
+        <span class="section-title">
+          {{ form.activityType === "SINGLE_REDUCTION" ? "单品立减规则" : "阶梯优惠规则" }}
+        </span>
+        <span v-if="form.activityType !== 'SINGLE_REDUCTION'" class="section-badge">
+          共 {{ (form.ruleList || []).length }} 级阶梯（仅生效满足的最高一级）
+        </span>
       </div>
 
       <el-descriptions :column="1" border class="custom-descriptions">
@@ -71,11 +77,20 @@
           :key="idx"
           :label="form.activityType === 'SINGLE_REDUCTION' ? '每件优惠' : `第 ${idx + 1} 级阶梯`"
         >
-          <span v-if="form.activityType !== 'SINGLE_REDUCTION'" class="money-highlight font-mono font-semibold">
-            <template v-if="form.activityType === 'FULL_COUNT_MINUS'">满 {{ tier.fullNum }} 件</template>
+          <span
+            v-if="form.activityType !== 'SINGLE_REDUCTION'"
+            class="money-highlight font-mono font-semibold"
+          >
+            <template v-if="form.activityType === 'FULL_COUNT_MINUS'">
+              满 {{ tier.fullNum }} 件
+            </template>
             <template v-else>满 ¥ {{ Number(tier.fullMoney || 0).toFixed(2) }}</template>
           </span>
-          <template v-if="['FULL_MINUS', 'FULL_COUNT_MINUS', 'SINGLE_REDUCTION'].includes(form.activityType)">
+          <template
+            v-if="
+              ['FULL_MINUS', 'FULL_COUNT_MINUS', 'SINGLE_REDUCTION'].includes(form.activityType)
+            "
+          >
             <el-tag size="small" effect="light" type="danger" class="ml_10">减现金</el-tag>
             <span class="money-highlight font-mono font-semibold ml_10">
               立减 ¥ {{ Number(tier.fullMinus || 0).toFixed(2) }}
@@ -106,11 +121,7 @@
     </el-card>
 
     <!-- 指定参与商品列表（当指定商品时展示） -->
-    <el-card
-      v-if="form.scopeType === 'PORTION_GOODS'"
-      shadow="never"
-      class="info-card mt_10"
-    >
+    <el-card v-if="form.scopeType === 'PORTION_GOODS'" shadow="never" class="info-card mt_10">
       <div class="section-header">
         <span class="section-indicator"></span>
         <span class="section-title">指定适用商品列表</span>
@@ -231,7 +242,6 @@ type GiftSku = {
   id?: string | number;
   goodsName?: string;
 };
-
 
 const route = useRoute();
 
@@ -464,7 +474,8 @@ function back() {
   }
 
   .font-mono {
-    font-family: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    font-family:
+      SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
   }
 
   .font-semibold {

@@ -70,7 +70,9 @@
               <img :src="row.image" class="goods-thumb" alt="" />
               <div class="goods-detail">
                 <div class="goods-name-line">
-                  <a class="link-text" @click="linkTo(row.goodsId, row.skuId)">{{ row.goodsName }}</a>
+                  <a class="link-text" @click="linkTo(row.goodsId, row.skuId)">
+                    {{ row.goodsName }}
+                  </a>
                   <el-popover trigger="hover" title="扫码在手机中查看" placement="top" width="180">
                     <template #reference>
                       <img
@@ -95,7 +97,12 @@
             </div>
           </template>
         </el-table-column>
-        <el-table-column prop="distributionName" label="分销员" min-width="100" show-overflow-tooltip />
+        <el-table-column
+          prop="distributionName"
+          label="分销员"
+          min-width="100"
+          show-overflow-tooltip
+        />
         <el-table-column label="状态" min-width="90">
           <template #default="{ row }">
             <el-tag v-if="row" :type="filterStatusTagType(row.distributionOrderStatus)">
@@ -106,7 +113,8 @@
         <el-table-column label="佣金金额" min-width="100">
           <template #default="{ row }">
             <span v-if="row" :style="{ color: mainColor }">
-              {{ $filters.unitPrice(row.directCommission ?? row.rebate, "￥") }}</span>
+              {{ $filters.unitPrice(row.directCommission ?? row.rebate, "￥") }}
+            </span>
           </template>
         </el-table-column>
         <el-table-column prop="createTime" label="创建时间" min-width="160" fixed="right" />
@@ -121,7 +129,12 @@
           layout="total, sizes, prev, pager, next, jumper"
           size="small"
           @current-change="getDataList"
-          @size-change="() => { searchForm.pageNumber = 1; getDataList(); }"
+          @size-change="
+            () => {
+              searchForm.pageNumber = 1;
+              getDataList();
+            }
+          "
         />
       </div>
     </el-card>
@@ -171,7 +184,7 @@ const { loading, data, total, searchForm, getDataList, handleSearch } = useTable
       }
       return params;
     },
-  }
+  },
 );
 
 function handleStatusChange(status?: TabPaneName): void {
@@ -191,14 +204,8 @@ watch(
     const queryId = raw == null ? undefined : String(raw);
     distributionId.value = queryId;
     getDataList();
-  }
+  },
 );
-
-
-
-
-
-
 
 function filterStatus(status?: string): string {
   const arr = [
@@ -214,7 +221,9 @@ function filterStatus(status?: string): string {
   return "未完成";
 }
 
-function filterStatusTagType(status?: string): "primary" | "success" | "warning" | "info" | "danger" {
+function filterStatusTagType(
+  status?: string,
+): "primary" | "success" | "warning" | "info" | "danger" {
   const arr = [
     { status: "NO_COMPLETED", type: "warning" as const },
     { status: "COMPLETE", type: "success" as const },

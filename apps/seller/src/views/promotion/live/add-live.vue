@@ -11,7 +11,11 @@
           <div class="tips">直播间名字，最短3个汉字，最长17个汉字，1个汉字相当于2个字符</div>
         </el-form-item>
         <el-form-item label="主播昵称" prop="anchorName">
-          <el-input :disabled="liveStatus != 'NEW'" v-model="liveForm.anchorName" style="width: 360px" />
+          <el-input
+            :disabled="liveStatus != 'NEW'"
+            v-model="liveForm.anchorName"
+            style="width: 360px"
+          />
           <div class="tips">主播昵称，最短2个汉字，最长15个汉字，1个汉字相当于2个字符</div>
         </el-form-item>
         <el-form-item label="直播时间" prop="startTime">
@@ -44,7 +48,9 @@
             <a
               target="_blank"
               href="https://res.wx.qq.com/op_res/9rSix1dhHfK4rR049JL0PHJ7TpOvkuZ3mE0z7Ou_Etvjf-w1J_jVX0rZqeStLfwh"
-            >实名验证</a>
+            >
+              实名验证
+            </a>
           </div>
         </el-form-item>
         <el-form-item label="分享卡片封面" prop="feedsImg">
@@ -61,7 +67,12 @@
         </el-form-item>
 
         <el-form-item v-if="$route.query.id" label="商品">
-          <el-button type="primary" plain :disabled="liveStatus != 'NEW'" @click="liveGoodsVisible = true">
+          <el-button
+            type="primary"
+            plain
+            :disabled="liveStatus != 'NEW'"
+            @click="liveGoodsVisible = true"
+          >
             添加商品
           </el-button>
           <el-table class="goods-table" :data="liveData" style="width: 100%">
@@ -78,7 +89,9 @@
               <template #default="{ row }">
                 <div v-if="row.priceType == 1">{{ $filters.unitPrice(row.price, "￥") }}</div>
                 <div v-if="row.priceType == 2">
-                  {{ $filters.unitPrice(row.price, "￥") }}至{{ $filters.unitPrice(row.price2, "￥") }}
+                  {{ $filters.unitPrice(row.price, "￥") }}至{{
+                    $filters.unitPrice(row.price2, "￥")
+                  }}
                 </div>
                 <div v-if="row.priceType == 3">
                   {{ $filters.unitPrice(row.price2, "￥") }}
@@ -278,7 +291,7 @@ function onMove(code: string | number, dir: number): void {
 
 function tipsDateError() {
   Message.error(
-    "直播开播时间需要在当前时间的10分钟后并且,开始时间不能在6个月后,直播计划结束时间（开播时间和结束时间间隔不得短于30分钟，不得超过24小时）"
+    "直播开播时间需要在当前时间的10分钟后并且,开始时间不能在6个月后,直播计划结束时间（开播时间和结束时间间隔不得短于30分钟，不得超过24小时）",
   );
 }
 

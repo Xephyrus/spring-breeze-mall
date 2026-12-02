@@ -1,6 +1,12 @@
 <template>
   <div class="layout">
-    <el-form ref="formValidateRef" label-width="200px" label-position="right" :model="formValidate" :rules="ruleValidate">
+    <el-form
+      ref="formValidateRef"
+      label-width="200px"
+      label-position="right"
+      :model="formValidate"
+      :rules="ruleValidate"
+    >
       <el-form-item label="数据脱敏级别" prop="sensitiveLevel">
         <el-radio-group v-model="formValidate.sensitiveLevel">
           <el-radio :value="0">不做脱敏</el-radio>
@@ -29,7 +35,7 @@
         <span class="desc">管理后台及店铺端操作人员会话有效时长</span>
       </el-form-item>
 
-      <div class="label-btns" style="margin-left: 200px;">
+      <div class="label-btns" style="margin-left: 200px">
         <el-button type="primary" @click="submit('formValidateRef')">保存设置</el-button>
       </div>
     </el-form>
@@ -65,11 +71,9 @@ const formValidate = ref<SecurityForm>({
 });
 
 const ruleValidate = reactive<FormRules>({
-  buyerTokenExpireTime: [
-    { required: true, message: "请输入买家端Token有效时间", trigger: "blur" }
-  ],
+  buyerTokenExpireTime: [{ required: true, message: "请输入买家端Token有效时间", trigger: "blur" }],
   managerTokenExpireTime: [
-    { required: true, message: "请输入管理端Token有效时间", trigger: "blur" }
+    { required: true, message: "请输入管理端Token有效时间", trigger: "blur" },
   ],
 });
 
@@ -94,7 +98,9 @@ function setupSetting() {
 function init() {
   if (props.res) {
     try {
-      const parsed = (typeof props.res === "string" ? JSON.parse(props.res) : props.res) as Partial<SecurityForm>;
+      const parsed = (
+        typeof props.res === "string" ? JSON.parse(props.res) : props.res
+      ) as Partial<SecurityForm>;
       formValidate.value = {
         sensitiveLevel: Number(parsed.sensitiveLevel ?? 1),
         isDemoSite: Boolean(parsed.isDemoSite ?? false),

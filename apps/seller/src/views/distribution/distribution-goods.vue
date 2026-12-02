@@ -19,7 +19,8 @@
         </el-form-item>
         <el-form-item label="店铺分类" prop="storeCategoryPath">
           <el-cascader
-            :model-value="searchForm.storeCategoryPath" @update:model-value="(v) => (searchForm.storeCategoryPath = String(v ?? ''))"
+            :model-value="searchForm.storeCategoryPath"
+            @update:model-value="(v) => (searchForm.storeCategoryPath = String(v ?? ''))"
             :options="shopCategoryList"
             :props="shopCategoryProps"
             clearable
@@ -90,7 +91,9 @@
         </el-table-column>
         <el-table-column label="商品金额" min-width="110">
           <template #default="{ row }">
-            <span v-if="row" :style="{ color: mainColor }">{{ $filters.unitPrice(row.price, "￥") }}</span>
+            <span v-if="row" :style="{ color: mainColor }">
+              {{ $filters.unitPrice(row.price, "￥") }}
+            </span>
           </template>
         </el-table-column>
         <el-table-column label="佣金金额" min-width="110">
@@ -127,7 +130,12 @@
           layout="total, sizes, prev, pager, next, jumper"
           size="small"
           @current-change="getDataList"
-          @size-change="() => { searchForm.pageNumber = 1; getDataList(); }"
+          @size-change="
+            () => {
+              searchForm.pageNumber = 1;
+              getDataList();
+            }
+          "
         />
       </div>
     </el-card>
@@ -182,7 +190,9 @@
               v-if="selectedGoodsList.length > 1"
               class="link-text"
               @click="removeSelectedGoods($index)"
-            >移除</a>
+            >
+              移除
+            </a>
             <span v-else>-</span>
           </template>
         </el-table-column>
@@ -250,14 +260,14 @@ const editLoading = ref(false);
 
 const submitLoading = ref(false);
 
-const currentAuthStatus = ref<string | number>('ALL');
+const currentAuthStatus = ref<string | number>("ALL");
 
 const shopCategoryList = ref<ShopCategoryOption[]>([]);
 
 const shopCategoryProps = {
-  value: 'value',
-  label: 'label',
-  children: 'children',
+  value: "value",
+  label: "label",
+  children: "children",
   checkStrictly: true,
   emitPath: false,
 };
@@ -459,10 +469,6 @@ function handleSubmit() {
       submitLoading.value = false;
     });
 }
-
-
-
-
 
 function remove(row: DistributionGoodsRow): void {
   Modal.confirm({

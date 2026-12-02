@@ -1,44 +1,46 @@
 <template>
   <div class="point">
     <UserCenterLayout>
-    <div class="point-summary">
-      <div class="point-stat">
-        <div class="label">剩余积分</div>
-        <div class="value">{{ pointObj.point || 0 }}</div>
-      </div>
-      <div class="point-stat">
-        <div class="label">累计获得</div>
-        <div class="value">{{ pointObj.totalPoint || 0 }}</div>
-      </div>
-    </div>
-    <h3>积分日志</h3>
-    <empty v-if="!(logData.records || []).length" />
-    <div v-else class="log-list">
-      <div class="log-head">
-        <span>日志内容</span>
-        <span>时间</span>
-        <span>积分明细</span>
-      </div>
-      <div class="log-row" v-for="(row, index) in logData.records" :key="row.id || index">
-        <div class="log-content">{{ row.content }}</div>
-        <div class="log-time">{{ row.createTime }}</div>
-        <div class="log-point" :class="row.pointType === 'INCREASE' ? 'is-plus' : 'is-minus'">
-          <span v-if="row.pointType === 'INCREASE'">+</span><span v-else>-</span>{{ row.variablePoint }}
+      <div class="point-summary">
+        <div class="point-stat">
+          <div class="label">剩余积分</div>
+          <div class="value">{{ pointObj.point || 0 }}</div>
+        </div>
+        <div class="point-stat">
+          <div class="label">累计获得</div>
+          <div class="value">{{ pointObj.totalPoint || 0 }}</div>
         </div>
       </div>
-    </div>
-    <!-- 分页 -->
-    <div class="point-pagination">
-      <el-pagination
-        v-model:current-page="params.pageNumber"
-        v-model:page-size="params.pageSize"
-        :total="logData.total"
-        @current-change="changePage"
-        @size-change="changePageSize"
-        :page-sizes="[20, 50, 100]"
-        layout="total, sizes, prev, pager, next, jumper"
-      />
-    </div>
+      <h3>积分日志</h3>
+      <empty v-if="!(logData.records || []).length" />
+      <div v-else class="log-list">
+        <div class="log-head">
+          <span>日志内容</span>
+          <span>时间</span>
+          <span>积分明细</span>
+        </div>
+        <div class="log-row" v-for="(row, index) in logData.records" :key="row.id || index">
+          <div class="log-content">{{ row.content }}</div>
+          <div class="log-time">{{ row.createTime }}</div>
+          <div class="log-point" :class="row.pointType === 'INCREASE' ? 'is-plus' : 'is-minus'">
+            <span v-if="row.pointType === 'INCREASE'">+</span>
+            <span v-else>-</span>
+            {{ row.variablePoint }}
+          </div>
+        </div>
+      </div>
+      <!-- 分页 -->
+      <div class="point-pagination">
+        <el-pagination
+          v-model:current-page="params.pageNumber"
+          v-model:page-size="params.pageSize"
+          :total="logData.total"
+          @current-change="changePage"
+          @size-change="changePageSize"
+          :page-sizes="[20, 50, 100]"
+          layout="total, sizes, prev, pager, next, jumper"
+        />
+      </div>
     </UserCenterLayout>
   </div>
 </template>
@@ -46,43 +48,48 @@
 import { asVo } from "@/types/vo/common";
 import type { PageData, PageQuery, PointSummary, VoRow } from "@/types/vo/common";
 import { onMounted, reactive, ref } from "vue";
-import { memberPoint, memberPointHistory } from '@/api/member.js'
+import { memberPoint, memberPointHistory } from "@/api/member.js";
 
 defineOptions({ name: "Point" });
 
 const logData = ref<PageData<VoRow>>({}); // 积分日志
 const pointObj = ref<PointSummary>({}); // 积分明细
-const params = reactive<PageQuery>({ // 积分列表请求参数
+const params = reactive<PageQuery>({
+  // 积分列表请求参数
   pageNumber: 1,
-  pageSize: 20
+  pageSize: 20,
 });
 
-function getHistory() { // 获取积分历史
-  memberPointHistory(params).then(res => {
+function getHistory() {
+  // 获取积分历史
+  memberPointHistory(params).then((res) => {
     logData.value = asVo<PageData<VoRow>>(res.result);
-  })
+  });
 }
 
-function getPoint() { // 获取积分详情
-  memberPoint().then(res => {
-    if (res.success) pointObj.value = asVo<PointSummary>(res.result)
-  })
+function getPoint() {
+  // 获取积分详情
+  memberPoint().then((res) => {
+    if (res.success) pointObj.value = asVo<PointSummary>(res.result);
+  });
 }
 
-function changePage(val: number) { // 修改页码
-  params.pageNumber = val
-  getHistory()
+function changePage(val: number) {
+  // 修改页码
+  params.pageNumber = val;
+  getHistory();
 }
 
-function changePageSize(val: number) { // 修改页数
-  params.pageSize = val
-  params.pageNumber = 1
-  getHistory()
+function changePageSize(val: number) {
+  // 修改页数
+  params.pageSize = val;
+  params.pageNumber = 1;
+  getHistory();
 }
 
 onMounted(() => {
-  getHistory()
-  getPoint()
+  getHistory();
+  getPoint();
 });
 </script>
 <style lang="scss" scoped>
@@ -153,14 +160,14 @@ h3 {
 
 .log-content {
   min-width: 0;
-  color: #171A26;
+  color: #171a26;
   white-space: pre-wrap;
   word-break: break-all;
 }
 
 .log-time {
   text-align: center;
-  color: #171A26;
+  color: #171a26;
 }
 
 .log-point {

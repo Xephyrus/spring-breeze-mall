@@ -32,7 +32,15 @@
       </el-table>
 
       <div class="mt_10" style="display: flex; justify-content: flex-end">
-        <TablePager v-model:page="searchForm.pageNumber" v-model:size="searchForm.pageSize" :total="total" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[20, 50, 100]" @current-change="handleCurrentChange" @size-change="handleSizeChange" />
+        <TablePager
+          v-model:page="searchForm.pageNumber"
+          v-model:size="searchForm.pageSize"
+          :total="total"
+          layout="total, sizes, prev, pager, next, jumper"
+          :page-sizes="[20, 50, 100]"
+          @current-change="handleCurrentChange"
+          @size-change="handleSizeChange"
+        />
       </div>
     </el-card>
 
@@ -59,12 +67,7 @@
 <script setup lang="ts">
 import ListActionBar from "@/components/list-action-bar.vue";
 import { ref, reactive } from "vue";
-import {
-  addGoodsUnit,
-  getGoodsUnitPage,
-  updateGoodsUnit,
-  delGoodsUnit,
-} from "@/api/index";
+import { addGoodsUnit, getGoodsUnitPage, updateGoodsUnit, delGoodsUnit } from "@/api/index";
 import { useTable } from "@/utils/use-table";
 import { regular } from "@/utils/index";
 import { ElMessage } from "element-plus";
@@ -86,8 +89,6 @@ type GoodsUnitForm = {
   name: string;
 };
 
-
-
 function asRow(row: unknown): GoodsUnitRow {
   return row as GoodsUnitRow;
 }
@@ -97,18 +98,11 @@ const modalVisible = ref(false);
 const modalTitle = ref("");
 // 分页 / loading / data / total / 查询 / 重置 统一交给 useTable
 // （sort/order 通过 form 初始值传入，和原来一致）
-const {
-  loading,
-  data,
-  total,
-  searchForm,
-  getDataList,
-  handleCurrentChange,
-  handleSizeChange,
-} = useTable<GoodsUnitRow>(getGoodsUnitPage, {
-  form: { sort: "createTime", order: "desc", name: "" },
-  pageSize: 20,
-});
+const { loading, data, total, searchForm, getDataList, handleCurrentChange, handleSizeChange } =
+  useTable<GoodsUnitRow>(getGoodsUnitPage, {
+    form: { sort: "createTime", order: "desc", name: "" },
+    pageSize: 20,
+  });
 
 const form = ref<GoodsUnitForm>({
   name: "",

@@ -1,17 +1,12 @@
 <template>
   <div class="recommend">
     <div class="recommend-left">
-      <div
-        class="head-recommend setup-content"
-        :style="{ background: msgLeft.bgColor }"
-      >
+      <div class="head-recommend setup-content" :style="{ background: msgLeft.bgColor }">
         <span>{{ msgLeft.title }}</span>
         <span>{{ msgLeft.secondTitle }}&gt;</span>
         <div class="setup-box">
           <div>
-            <el-button size="small" @click.stop="handleSelectModel(msgLeft, true)"
-              >编辑</el-button
-            >
+            <el-button size="small" @click.stop="handleSelectModel(msgLeft, true)">编辑</el-button>
           </div>
         </div>
       </div>
@@ -20,19 +15,14 @@
           <img :src="msgLeft.list[0].img" width="160" height="160" alt="" />
           <div class="margin-left">{{ msgLeft.list[0].name }}</div>
           <div class="margin-left">{{ msgLeft.list[0].describe }}</div>
-          <el-button
-            size="small"
-            :style="{ background: msgLeft.bgColor }"
-            class="fz_12 view-btn"
-            >点击查看</el-button
-          >
+          <el-button size="small" :style="{ background: msgLeft.bgColor }" class="fz_12 view-btn">
+            点击查看
+          </el-button>
           <div class="setup-box">
             <div>
-              <el-button
-                size="small"
-                @click.stop="handleSelectModel(msgLeft.list[0])"
-                >编辑</el-button
-              >
+              <el-button size="small" @click.stop="handleSelectModel(msgLeft.list[0])">
+                编辑
+              </el-button>
             </div>
           </div>
         </div>
@@ -46,9 +36,7 @@
               </div>
               <div class="setup-box">
                 <div>
-                  <el-button size="small" @click.stop="handleSelectModel(item)"
-                    >编辑</el-button
-                  >
+                  <el-button size="small" @click.stop="handleSelectModel(item)">编辑</el-button>
                 </div>
               </div>
             </div>
@@ -57,31 +45,20 @@
       </div>
     </div>
     <div class="recommend-right">
-      <div
-        class="head-recommend setup-content"
-        :style="{ background: msgRight.bgColor }"
-      >
+      <div class="head-recommend setup-content" :style="{ background: msgRight.bgColor }">
         <span>{{ msgRight.title }}</span>
         <span>{{ msgRight.secondTitle }}&gt;</span>
         <div class="setup-box">
           <div>
-            <el-button size="small" @click.stop="handleSelectModel(msgRight, true)"
-              >编辑</el-button
-            >
+            <el-button size="small" @click.stop="handleSelectModel(msgRight, true)">编辑</el-button>
           </div>
         </div>
       </div>
       <div class="content-right">
-        <div
-          v-for="(item, index) in msgRight.list"
-          :key="index"
-          class="setup-content"
-        >
+        <div v-for="(item, index) in msgRight.list" :key="index" class="setup-content">
           <div class="right-item">
             <div>
-              <span :style="{ background: msgRight.bgColor }">{{
-                item.name
-              }}</span>
+              <span :style="{ background: msgRight.bgColor }">{{ item.name }}</span>
               <span>{{ item.describe }}</span>
             </div>
             <div class="right-img">
@@ -90,9 +67,7 @@
           </div>
           <div class="setup-box">
             <div>
-              <el-button size="small" @click.stop="handleSelectModel(item)"
-                >编辑</el-button
-              >
+              <el-button size="small" @click.stop="handleSelectModel(item)">编辑</el-button>
             </div>
           </div>
         </div>
@@ -151,18 +126,12 @@
               :disabled="!!selected.type && selected.type !== 'link'"
               placeholder="https://"
             />
-            <el-button size="small" type="primary" @click="handleSelectLink"
-              >选择链接</el-button
-            >
+            <el-button size="small" type="primary" @click="handleSelectLink">选择链接</el-button>
           </div>
         </div>
         <div class="modal-form-item modal-form-actions">
-          <el-button size="small" type="primary" @click="handleSelectImg"
-            >选择图片</el-button
-          >
-          <el-button size="small" type="primary" @click="handleSelectGoods"
-            >选择商品</el-button
-          >
+          <el-button size="small" type="primary" @click="handleSelectImg">选择图片</el-button>
+          <el-button size="small" type="primary" @click="handleSelectGoods">选择商品</el-button>
         </div>
       </div>
       <template #footer>
@@ -196,9 +165,7 @@
               :disabled="!!selected.type && selected.type !== 'link'"
               placeholder="https://"
             />
-            <el-button size="small" type="primary" @click="handleSelectLink"
-              >选择链接</el-button
-            >
+            <el-button size="small" type="primary" @click="handleSelectLink">选择链接</el-button>
           </div>
         </div>
         <div class="modal-form-item">
@@ -272,7 +239,11 @@ const editTarget = ref<RecommendItem | null>(null); // 确认后写回的原数�
 const picModelFlag = ref(false); // 图片选择
 
 // ossManageRef：模板 ref 与组件 import 同名，改名避免互相覆盖
-const liliDialogRef = ref<{ open: (mode: string) => void; singleGoods?: () => void; clearGoodsSelected?: () => void } | null>(null);
+const liliDialogRef = ref<{
+  open: (mode: string) => void;
+  singleGoods?: () => void;
+  clearGoodsSelected?: () => void;
+} | null>(null);
 
 const ossManageRef = ref<{ selectImage?: boolean } | null>(null);
 
@@ -304,8 +275,7 @@ function handleSelectGoods(_item?: unknown) {
 // 选择链接回调
 function selectedLink(val: { ___type?: string; url?: string; [key: string]: unknown }) {
   selected.value.url = formatLinkType(val);
-  selected.value.type =
-    val.___type === "other" && val.url === "" ? "link" : "other";
+  selected.value.type = val.___type === "other" && val.url === "" ? "link" : "other";
 }
 // 选择商品回调
 function selectedGoodsData(val: Array<Record<string, unknown>>) {

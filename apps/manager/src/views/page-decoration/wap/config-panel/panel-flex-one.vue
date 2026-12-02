@@ -32,59 +32,19 @@
     <template v-else>
       <div class="panel-card">
         <div class="section-title">颜色设置</div>
-        <color-field
-          v-model="local.bgColor"
-          label="背景颜色"
-          :default-value="defaults.bgColor"
-        />
+        <color-field v-model="local.bgColor" label="背景颜色" :default-value="defaults.bgColor" />
       </div>
       <div class="panel-card">
         <div class="section-title">边距设置</div>
-        <slider-field
-          v-model="local.paddingTop"
-          label="上边距"
-          :min="0"
-          :max="100"
-          unit="rpx"
-        />
-        <slider-field
-          v-model="local.paddingBottom"
-          label="下边距"
-          :min="0"
-          :max="100"
-          unit="rpx"
-        />
-        <slider-field
-          v-model="local.paddingX"
-          label="左右边距"
-          :min="0"
-          :max="40"
-          unit="rpx"
-        />
-        <slider-field
-          v-model="local.pageGap"
-          label="页面间距"
-          :min="0"
-          :max="100"
-          unit="rpx"
-        />
+        <slider-field v-model="local.paddingTop" label="上边距" :min="0" :max="100" unit="rpx" />
+        <slider-field v-model="local.paddingBottom" label="下边距" :min="0" :max="100" unit="rpx" />
+        <slider-field v-model="local.paddingX" label="左右边距" :min="0" :max="40" unit="rpx" />
+        <slider-field v-model="local.pageGap" label="页面间距" :min="0" :max="100" unit="rpx" />
       </div>
       <div class="panel-card panel-card-fill">
         <div class="section-title">圆角设置</div>
-        <slider-field
-          v-model="local.borderRadius"
-          label="背景圆角"
-          :min="0"
-          :max="30"
-          unit="rpx"
-        />
-        <slider-field
-          v-model="local.imgRadius"
-          label="内容圆角"
-          :min="0"
-          :max="30"
-          unit="rpx"
-        />
+        <slider-field v-model="local.borderRadius" label="背景圆角" :min="0" :max="30" unit="rpx" />
+        <slider-field v-model="local.imgRadius" label="内容圆角" :min="0" :max="30" unit="rpx" />
       </div>
     </template>
 
@@ -161,15 +121,15 @@ const defaults = ref<Record<string, string>>(DEFAULTS as Record<string, string>)
 const activeTab = ref("content");
 
 const tabs = ref([
-        { key: "content", title: "内容" },
-        { key: "style", title: "样式" },
-      ]);
+  { key: "content", title: "内容" },
+  { key: "style", title: "样式" },
+]);
 
 const picModelFlag = ref(false);
 
 const item = computed(() => {
-      return local.list?.[0];
-    });
+  return local.list?.[0];
+});
 
 /** 打开素材选择器（图片魔方只支持图片） */
 function pickImage() {
@@ -177,11 +137,10 @@ function pickImage() {
 }
 
 function callbackSelected(val: { url?: string }) {
-      picModelFlag.value = false;
-      if (val && val.url) {
-        item.value.img = val.url;
-      }
-    
+  picModelFlag.value = false;
+  if (val && val.url) {
+    item.value.img = val.url;
+  }
 }
 
 /** 打开热区绘制：通过模板 ref 调用子组件暴露的方法（组件已 defineExpose({ open })） */
@@ -194,8 +153,7 @@ function openHotzone() {
 }
 
 function changeZone(zoneInfo: unknown[]) {
-      item.value.zoneInfo = zoneInfo;
-    
+  item.value.zoneInfo = zoneInfo;
 }
 
 /**
@@ -215,9 +173,7 @@ const local = reactive<PanelOptions>({
 });
 
 if (!Array.isArray(local.list) || !local.list.length) {
-  local.list = [
-    { img: "", url: "", link: "", size: "750*280", model: "hotzone" },
-  ];
+  local.list = [{ img: "", url: "", link: "", size: "750*280", model: "hotzone" }];
 }
 
 watch(
@@ -225,14 +181,13 @@ watch(
   () => {
     emit("update:options", { ...local });
   },
-  { deep: true }
+  { deep: true },
 );
 
 // 首次挂载同步一次，确保默认值也写进组件配置（老数据缺字段时补齐）
 onMounted(() => {
   emit("update:options", { ...local });
 });
-
 </script>
 
 <style scoped lang="scss">

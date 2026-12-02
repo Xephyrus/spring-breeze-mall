@@ -144,7 +144,15 @@
       </el-table>
 
       <div class="mt_10" style="display: flex; justify-content: flex-end">
-        <TablePager v-model:page="searchForm.pageNumber" v-model:size="searchForm.pageSize" :total="total" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[20, 50, 100]" @current-change="handleCurrentChange" @size-change="handleSizeChange" />
+        <TablePager
+          v-model:page="searchForm.pageNumber"
+          v-model:size="searchForm.pageSize"
+          :total="total"
+          layout="total, sizes, prev, pager, next, jumper"
+          :page-sizes="[20, 50, 100]"
+          @current-change="handleCurrentChange"
+          @size-change="handleSizeChange"
+        />
       </div>
     </el-card>
   </div>
@@ -172,7 +180,6 @@ type OrderRow = {
   inviteDistributionId?: string | number;
 };
 
-
 type ApiResult = {
   success?: boolean;
   result?: { records?: OrderRow[]; total?: number };
@@ -189,7 +196,7 @@ const timeRange = ref<string[]>([]);
 const shopList = ref<ShopOption[]>([]);
 
 const distributionId = ref<string | number | LocationQueryValue | LocationQueryValue[] | undefined>(
-  route.query.id
+  route.query.id,
 );
 
 const currentStatus = ref<TabPaneName>("ALL");
@@ -205,7 +212,14 @@ const {
   handleSizeChange,
   handleSearch,
 } = useTable<OrderRow>(getDistributionOrder, {
-  form: { sort: "create_time", order: "desc", distributionOrderStatus: "", orderSn: "", distributionName: "", storeId: "" },
+  form: {
+    sort: "create_time",
+    order: "desc",
+    distributionOrderStatus: "",
+    orderSn: "",
+    distributionName: "",
+    storeId: "",
+  },
   pageSize: 20,
   beforeRequest: (params: Record<string, unknown>) => {
     if (distributionId.value) {
@@ -232,7 +246,7 @@ watch(
   (query: LocationQuery) => {
     distributionId.value = query.id ? query.id : undefined;
     getDataList();
-  }
+  },
 );
 
 function init() {
@@ -274,7 +288,7 @@ function filterStatus(status: string | undefined) {
 }
 
 function filterStatusTagType(
-  status: string | undefined
+  status: string | undefined,
 ): "success" | "warning" | "info" | "danger" {
   const map: Record<string, "success" | "warning" | "danger"> = {
     NO_COMPLETED: "warning",

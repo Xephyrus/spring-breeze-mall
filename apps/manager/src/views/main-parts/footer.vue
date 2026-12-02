@@ -7,7 +7,9 @@
     </el-row>
     <el-row justify="center" class="copyright">
       Copyright © {{ year }}
-      <a :href="website || undefined" class="href" target="_blank" style="margin: 0 5px">{{ copyrightOwner }}</a>
+      <a :href="website || undefined" class="href" target="_blank" style="margin: 0 5px">
+        {{ copyrightOwner }}
+      </a>
     </el-row>
   </div>
 </template>

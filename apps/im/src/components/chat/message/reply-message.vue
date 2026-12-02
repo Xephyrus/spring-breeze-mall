@@ -4,8 +4,8 @@
 
 <script setup lang="ts">
 defineOptions({
-  name: 'ReplyMessage',
-})
+  name: "ReplyMessage",
+});
 </script>
 <style lang="scss" scoped>
 .reply-message {

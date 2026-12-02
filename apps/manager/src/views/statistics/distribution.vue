@@ -91,7 +91,13 @@
         </el-tab-pane>
 
         <el-tab-pane label="行为数据" name="behavior">
-          <el-table v-loading="behaviorLoading" :data="behaviorData" stripe border style="width: 100%">
+          <el-table
+            v-loading="behaviorLoading"
+            :data="behaviorData"
+            stripe
+            border
+            style="width: 100%"
+          >
             <el-table-column prop="nickname" label="昵称" min-width="120" show-overflow-tooltip />
             <el-table-column prop="mobile" label="手机号" min-width="120" />
             <el-table-column prop="gradeName" label="等级" width="100" />
@@ -110,13 +116,26 @@
             <el-table-column prop="shareVisitCount" label="分享浏览量" width="110" />
           </el-table>
           <div class="mt_10" style="display: flex; justify-content: flex-end">
-            <TablePager v-model:page="behaviorPage.pageNumber" v-model:size="behaviorPage.pageSize" :total="behaviorTotal" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[20, 50, 100]" @current-change="loadBehavior" @size-change="onBehaviorSizeChange" />
+            <TablePager
+              v-model:page="behaviorPage.pageNumber"
+              v-model:size="behaviorPage.pageSize"
+              :total="behaviorTotal"
+              layout="total, sizes, prev, pager, next, jumper"
+              :page-sizes="[20, 50, 100]"
+              @current-change="loadBehavior"
+              @size-change="onBehaviorSizeChange"
+            />
           </div>
         </el-tab-pane>
 
         <el-tab-pane label="商品数据" name="goods">
           <el-table v-loading="goodsLoading" :data="goodsData" stripe border style="width: 100%">
-            <el-table-column prop="goodsName" label="商品名称" min-width="160" show-overflow-tooltip />
+            <el-table-column
+              prop="goodsName"
+              label="商品名称"
+              min-width="160"
+              show-overflow-tooltip
+            />
             <el-table-column prop="shareDistributorCount" label="分享人数" width="100" />
             <el-table-column prop="shareCount" label="分享次数" width="100" />
             <el-table-column prop="visitVisitorCount" label="访问人数" width="100" />
@@ -137,7 +156,15 @@
             </el-table-column>
           </el-table>
           <div class="mt_10" style="display: flex; justify-content: flex-end">
-            <TablePager v-model:page="goodsPage.pageNumber" v-model:size="goodsPage.pageSize" :total="goodsTotal" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[20, 50, 100]" @current-change="loadGoods" @size-change="onGoodsSizeChange" />
+            <TablePager
+              v-model:page="goodsPage.pageNumber"
+              v-model:size="goodsPage.pageSize"
+              :total="goodsTotal"
+              layout="total, sizes, prev, pager, next, jumper"
+              :page-sizes="[20, 50, 100]"
+              @current-change="loadGoods"
+              @size-change="onGoodsSizeChange"
+            />
           </div>
         </el-tab-pane>
       </el-tabs>
@@ -238,7 +265,12 @@ const metricDefs = ref([
   { key: "distributorNum", label: "分销员数", tip: "已通过审核的分销员数量" },
   { key: "applyNum", label: "待审核分销员", tip: "申请中待审核的分销员数量" },
   { key: "distributionOrderNum", label: "分销订单数", tip: "周期内分销订单笔数" },
-  { key: "distributionOrderAmount", label: "分销订单金额", isMoney: true, tip: "周期内分销订单佣金合计" },
+  {
+    key: "distributionOrderAmount",
+    label: "分销订单金额",
+    isMoney: true,
+    tip: "周期内分销订单佣金合计",
+  },
   { key: "settledCommission", label: "已结算佣金", isMoney: true, tip: "周期内已完成结算的佣金" },
   { key: "pendingCommission", label: "待结算佣金", isMoney: true, tip: "周期内待结算的佣金" },
   { key: "cashAmount", label: "提现金额", isMoney: true, tip: "周期内分销员提现金额" },
@@ -271,7 +303,7 @@ watch(
       loadGoods();
     }
   },
-  { deep: true, immediate: true }
+  { deep: true, immediate: true },
 );
 
 function clickBreadcrumb(item: StatsParams) {

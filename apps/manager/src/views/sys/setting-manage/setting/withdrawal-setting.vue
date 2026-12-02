@@ -1,12 +1,25 @@
 <template>
   <div class="layout">
-    <el-form ref="formValidateRef" label-width="150px" label-position="right" :model="formValidate" :rules="ruleValidate">
+    <el-form
+      ref="formValidateRef"
+      label-width="150px"
+      label-position="right"
+      :model="formValidate"
+      :rules="ruleValidate"
+    >
       <el-form-item label="提现审核是否开启">
         <el-switch v-model="formValidate.apply" active-text="开" inactive-text="关" />
       </el-form-item>
 
       <el-form-item label="最低提现金额" prop="minPrice">
-        ￥<el-input-number class="label-appkey" v-model="formValidate.minPrice" :min="0" :precision="2" :controls="false" />
+        ￥
+        <el-input-number
+          class="label-appkey"
+          v-model="formValidate.minPrice"
+          :min="0"
+          :precision="2"
+          :controls="false"
+        />
       </el-form-item>
 
       <el-form-item label="提现方式" prop="type">
@@ -21,7 +34,7 @@
       </el-form-item>
 
       <el-form-item label="提现规则说明" prop="withdrawRule">
-        <div style="display: flex; flex-direction: column; width: 500px;">
+        <div style="display: flex; flex-direction: column; width: 500px">
           <el-input
             v-model="formValidate.withdrawRule"
             type="textarea"
@@ -29,7 +42,9 @@
             resize="none"
             placeholder="请输入提现规则说明（需包含可提现额度、每日提现次数、提现时间、到账时间等，以满足微信审核要求）"
           />
-          <div class="rule-tip">展示在移动端/小程序提现页面底部，用于满足微信审核对提现规则公示的要求。</div>
+          <div class="rule-tip">
+            展示在移动端/小程序提现页面底部，用于满足微信审核对提现规则公示的要求。
+          </div>
         </div>
       </el-form-item>
 
@@ -79,13 +94,16 @@ const ruleValidate = reactive({
     { type: "number", min: 0, message: "最低提现金额必须是非负数字", trigger: "change" },
   ],
   type: [{ required: true, message: "请选择提现方式", trigger: "change" }],
-  wechatAppId: [{
-    validator: (_rule: unknown, value: string, callback: (e?: Error) => void) => {
-      if (formValidate.value.type === "WECHAT" && !value?.trim()) callback(new Error("请填写微信提现应用ID"));
-      else callback();
+  wechatAppId: [
+    {
+      validator: (_rule: unknown, value: string, callback: (e?: Error) => void) => {
+        if (formValidate.value.type === "WECHAT" && !value?.trim())
+          callback(new Error("请填写微信提现应用ID"));
+        else callback();
+      },
+      trigger: "blur",
     },
-    trigger: "blur",
-  }],
+  ],
 });
 
 // 模板 ref 与 data 同名会互相覆盖，改名 formValidateRef 并同步改 script
@@ -115,7 +133,7 @@ function init() {
     Object.entries(data).map(([key, value]) => {
       const text = typeof value === "string" ? value.trim() : value;
       return [key, text === "" || text === "null" ? null : text];
-    })
+    }),
   ) as Record<string, unknown>;
   formValidate.value = {
     ...values,
@@ -134,7 +152,7 @@ init();
 
 <style lang="scss" scoped>
 @import "./shared.scss";
-:deep(.el-form-item__content){
+:deep(.el-form-item__content) {
   align-items: flex-start;
   padding-bottom: 5px;
 }

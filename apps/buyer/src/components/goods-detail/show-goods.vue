@@ -13,11 +13,7 @@
           />
           <div v-show="isCurrentVideo" class="goods-video-wrap">
             <div class="goods-video-bg" :style="videoBgStyle"></div>
-            <div
-              v-show="hasVideo"
-              id="goodsVideoPlayer"
-              class="goods-video-player"
-            ></div>
+            <div v-show="hasVideo" id="goodsVideoPlayer" class="goods-video-player"></div>
           </div>
         </div>
 
@@ -37,7 +33,7 @@
               preload="metadata"
               playsinline
             ></video>
-            <img v-else :src="mediaThumb(item)"/>
+            <img v-else :src="mediaThumb(item)" />
             <span v-if="item.type === 'video'" class="video-badge">
               <img :src="playIcon" alt="" />
             </span>
@@ -45,13 +41,9 @@
         </div>
 
         <div class="goodsConfig mt_10">
-          <span
-            class="collect-btn"
-            :class="{ 'is-collected': isCollected }"
-            @click="collect"
-          >
+          <span class="collect-btn" :class="{ 'is-collected': isCollected }" @click="collect">
             <el-icon class="collect-icon"><StarFilled /></el-icon>
-            <span class="collect-text">{{ isCollected ? '已收藏' : '收藏' }}</span>
+            <span class="collect-text">{{ isCollected ? "已收藏" : "收藏" }}</span>
           </span>
         </div>
       </div>
@@ -76,13 +68,17 @@
             <!-- 秒杀价格 -->
             <div
               class="item-price-row"
-              v-if="skuDetail.promotionPrice && (promotionMap['SECKILL'] || promotionMap['SINGLE_REDUCTION'])"
+              v-if="
+                skuDetail.promotionPrice &&
+                (promotionMap['SECKILL'] || promotionMap['SINGLE_REDUCTION'])
+              "
             >
               <p>
-                <span class="item-price-title" v-if="promotionMap['SECKILL']"
-                  >秒杀价</span>
+                <span class="item-price-title" v-if="promotionMap['SECKILL']">秒杀价</span>
                 <span class="item-price-title" v-else>立减价</span>
-                <span class="item-price">{{ $filters.unitPrice(skuDetail.promotionPrice, "￥") }}</span>
+                <span class="item-price">
+                  {{ $filters.unitPrice(skuDetail.promotionPrice, "￥") }}
+                </span>
                 <span class="item-price-old">{{ $filters.unitPrice(skuDetail.price, "￥") }}</span>
               </p>
             </div>
@@ -95,8 +91,7 @@
             <div class="item-remarks-sum">
               <p>累计评价</p>
               <p>
-                <span class="item-remarks-num"
-                  >{{ skuDetail.commentNum || 0 }} 条</span>
+                <span class="item-remarks-num">{{ skuDetail.commentNum || 0 }} 条</span>
               </p>
             </div>
           </div>
@@ -114,12 +109,16 @@
                 :key="index"
                 @click="handleReceiveCoupon(item.id)"
               >
-                <span v-if="item.couponType == 'PRICE'"
-                  >{{ asNumber(item.consumeThreshold) > 0 ? '满' + item.consumeThreshold + '减' + item.price : '无门槛，立减' + item.price + '元' }}</span>
-                <span v-if="item.couponType == 'DISCOUNT'"
-                  >满{{ item.consumeThreshold }}打{{
-                    item.couponDiscount
-                  }}折</span>
+                <span v-if="item.couponType == 'PRICE'">
+                  {{
+                    asNumber(item.consumeThreshold) > 0
+                      ? "满" + item.consumeThreshold + "减" + item.price
+                      : "无门槛，立减" + item.price + "元"
+                  }}
+                </span>
+                <span v-if="item.couponType == 'DISCOUNT'">
+                  满{{ item.consumeThreshold }}打{{ item.couponDiscount }}折
+                </span>
               </span>
 
               <div class="dropdown" v-if="couponPromotions.length > 6">
@@ -131,12 +130,16 @@
                     :key="index"
                     @click="handleReceiveCoupon(item.id)"
                   >
-                    <span v-if="item.couponType == 'PRICE'"
-                      >{{ asNumber(item.consumeThreshold) > 0 ? '满' + item.consumeThreshold + '减' + item.price : '无门槛，立减' + item.price + '元' }}</span>
-                    <span v-if="item.couponType == 'DISCOUNT'"
-                      >满{{ item.consumeThreshold }}打{{
-                        item.couponDiscount
-                      }}折</span>
+                    <span v-if="item.couponType == 'PRICE'">
+                      {{
+                        asNumber(item.consumeThreshold) > 0
+                          ? "满" + item.consumeThreshold + "减" + item.price
+                          : "无门槛，立减" + item.price + "元"
+                      }}
+                    </span>
+                    <span v-if="item.couponType == 'DISCOUNT'">
+                      满{{ item.consumeThreshold }}打{{ item.couponDiscount }}折
+                    </span>
                   </span>
                 </div>
               </div>
@@ -144,42 +147,42 @@
           </div>
 
           <!-- 促销活动行（满减/满折/满赠、单品立减） -->
-          <div class="promo-item-row" v-if="promotionMap['FULL_DISCOUNT'] || promotionMap['SINGLE_REDUCTION']">
+          <div
+            class="promo-item-row"
+            v-if="promotionMap['FULL_DISCOUNT'] || promotionMap['SINGLE_REDUCTION']"
+          >
             <span class="promo-title">促&emsp;销</span>
             <div class="promo-content-column">
               <div class="promo-activity-entry" v-if="promotionMap['SINGLE_REDUCTION']">
                 <span class="promo-badge">单品立减</span>
-                <span class="promo-desc">每件立减{{ promotionMap['SINGLE_REDUCTION'].fullMinus }}元</span>
+                <span class="promo-desc">
+                  每件立减{{ promotionMap["SINGLE_REDUCTION"].fullMinus }}元
+                </span>
               </div>
               <!-- 满减/满折/满赠 -->
               <div class="promo-activity-entry" v-if="promotionMap['FULL_DISCOUNT']">
-                <span class="promo-badge">{{ getFullDiscountTag(promotionMap['FULL_DISCOUNT']) }}</span>
-                <span class="promo-desc">{{ formatFullDiscountDesc(promotionMap['FULL_DISCOUNT']) }}</span>
+                <span class="promo-badge">
+                  {{ getFullDiscountTag(promotionMap["FULL_DISCOUNT"]) }}
+                </span>
+                <span class="promo-desc">
+                  {{ formatFullDiscountDesc(promotionMap["FULL_DISCOUNT"]) }}
+                </span>
               </div>
             </div>
           </div>
         </div>
         <!-- 选择颜色 -->
-        <div
-          class="item-select item-spec"
-          v-for="(sku, index) in formatList"
-          :key="sku.name"
-        >
+        <div class="item-select item-spec" v-for="(sku, index) in formatList" :key="sku.name">
           <div class="item-select-title">
             <p>{{ sku.name }}</p>
           </div>
           <div class="item-select-column">
-            <div
-              class="item-select-row"
-              v-for="item in sku.values"
-              :key="item.value"
-            >
+            <div class="item-select-row" v-for="item in sku.values" :key="item.value">
               <div
                 class="item-select-box"
                 @click="select(index, item.value)"
                 :class="{
-                  'item-select-box-active':
-                    item.value === currentSelceted[index],
+                  'item-select-box-active': item.value === currentSelceted[index],
                 }"
               >
                 <div class="item-select-intro">
@@ -219,8 +222,9 @@
                   :loading="loading"
                   :disabled="skuDetail.quantity === 0"
                   @click="pointPay"
-                  >积分购买</el-button
                 >
+                  积分购买
+                </el-button>
               </div>
             </div>
           </div>
@@ -236,15 +240,17 @@
                   :loading="loading"
                   :disabled="isOutOfStock"
                   @click="addShoppingCartBtn"
-                  >加入购物车</el-button
                 >
+                  加入购物车
+                </el-button>
                 <el-button
                   class="goods-action-btn is-solid"
                   :loading="loading1"
                   :disabled="isOutOfStock"
                   @click="buyNow"
-                  >立即购买</el-button
                 >
+                  立即购买
+                </el-button>
                 <el-alert
                   v-if="isECouponGoods"
                   class="e-coupon-after-sale-notice"
@@ -269,16 +275,11 @@ import type { GoodsSku, Id, MediaItem, PromotionMap, SpecOption } from "@/types/
 import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { Message } from "@/utils/message";
-import { StarFilled } from '@element-plus/icons-vue';
+import { StarFilled } from "@element-plus/icons-vue";
 import Promotion from "./promotion.vue";
 import DPlayer from "dplayer";
 import storage from "@/plugins/storage.js";
-import {
-  collectGoods,
-  isCollection,
-  receiveCoupon,
-  cancelCollect,
-} from "@/api/member.js";
+import { collectGoods, isCollection, receiveCoupon, cancelCollect } from "@/api/member.js";
 import { addCartGoods } from "@/api/cart.js";
 import playIcon from "@/assets/iconfont/play.svg";
 /** 卡密商品（E_COUPON）判定与库存工具，见 @/constants/goods-type */
@@ -388,32 +389,32 @@ const currentMedia = computed(() => mediaList.value[mediaIndex.value] || null);
 
 const isCurrentVideo = computed(() => currentMedia.value?.type === "video");
 
-const hasVideo = computed(() =>
-  mediaList.value.some((item) => item?.type === "video")
-);
+const hasVideo = computed(() => mediaList.value.some((item) => item?.type === "video"));
 // 视频两侧用封面的高斯模糊填充，避免竖视频出现黑边
 const videoBgStyle = computed(() => {
   const video = mediaList.value.find((item) => item?.type === "video");
-  return video && video.poster
-    ? { backgroundImage: `url("${video.poster}")` }
-    : {};
+  return video && video.poster ? { backgroundImage: `url("${video.poster}")` } : {};
 });
 
 const currentImg = computed(() => {
   const item = currentMedia.value;
   if (!item) return "";
-  return item.type === "video" ? (item.poster || "") : (item.url || "");
+  return item.type === "video" ? item.poster || "" : item.url || "";
 });
 
 /** 是否包含 PC 支持的促销/优惠（优惠券、满减/满折/满赠、单品立减） */
 const hasPromotions = computed(() => {
-  const hasCoupon = Array.isArray(promotionMap.value?.COUPON) && promotionMap.value.COUPON.length > 0;
-  const hasFullDiscount = !!promotionMap.value?.FULL_DISCOUNT || !!promotionMap.value?.SINGLE_REDUCTION;
+  const hasCoupon =
+    Array.isArray(promotionMap.value?.COUPON) && promotionMap.value.COUPON.length > 0;
+  const hasFullDiscount =
+    !!promotionMap.value?.FULL_DISCOUNT || !!promotionMap.value?.SINGLE_REDUCTION;
   return hasCoupon || hasFullDiscount;
 });
 
 /** 优惠券位的数据：COUPON 位实际下发券结构，按 CouponPromotion 收窄 */
-const couponPromotions = computed<CouponPromotion[]>(() => asArray<CouponPromotion>(promotionMap.value.COUPON));
+const couponPromotions = computed<CouponPromotion[]>(() =>
+  asArray<CouponPromotion>(promotionMap.value.COUPON),
+);
 
 /** 卡密商品：禁加购，仅立即购买；库存读 quantity（M-02 起支持促销） */
 const isECouponGoods = computed(() => {
@@ -450,7 +451,7 @@ watch(
     promotion();
     swiperGoodsImg();
   },
-  { deep: true, immediate: true }
+  { deep: true, immediate: true },
 );
 
 // 天猫/淘宝风格：进页即在相册首位静音循环播放，用户可通过控制条开声音
@@ -604,15 +605,14 @@ function formatFullDiscountDesc(fd: PromotionMap["FULL_DISCOUNT"]) {
   if (ruleList.length > 0) {
     return ruleList
       .map((rule) => {
-        if (fd.activityType === "FULL_COUNT_MINUS") return `满${rule.fullNum}件减${rule.fullMinus}元`;
+        if (fd.activityType === "FULL_COUNT_MINUS")
+          return `满${rule.fullNum}件减${rule.fullMinus}元`;
         if (fd.activityType === "FULL_RATE") {
           return `满${rule.fullMoney}元打${rule.fullRate}折`;
         }
         if (fd.activityType === "FULL_GIFT") {
           const gifts = Array.isArray(rule.giftItems)
-            ? rule.giftItems
-                .map((g) => `${g.goodsName || "赠品"}x${g.num || 1}`)
-                .join("、")
+            ? rule.giftItems.map((g) => `${g.goodsName || "赠品"}x${g.num || 1}`).join("、")
             : "赠品";
           return `满${rule.fullMoney}元送${gifts}`;
         }
@@ -798,13 +798,15 @@ onMounted(() => {
   // 用户登录才会判断是否收藏（须同时有 token，避免残留 userInfo 触发 401 跳转登录）
   const skuId = skuDetail.value.id;
   if (storage.getItem("accessToken") && storage.getItem("userInfo") && skuId != null) {
-    isCollection("GOODS", skuId).then((res) => {
-      if (res.success && res.result) {
-        isCollected.value = true;
-      }
-    }).catch(() => {
-      // 收藏状态为可选数据，失败时静默
-    });
+    isCollection("GOODS", skuId)
+      .then((res) => {
+        if (res.success && res.result) {
+          isCollected.value = true;
+        }
+      })
+      .catch(() => {
+        // 收藏状态为可选数据，失败时静默
+      });
   }
 
   formatSku(goodsSpecList.value);
@@ -976,7 +978,7 @@ onBeforeUnmount(() => {
 }
 
 .item-detail-name {
-  color: #171A26;
+  color: #171a26;
   font-weight: 400;
   font-size: 20px;
   line-height: 28px;
@@ -1161,7 +1163,9 @@ onBeforeUnmount(() => {
   border: 1px solid $theme_color;
   border-radius: 3px;
   cursor: pointer;
-  transition: background-color 0.2s, color 0.2s;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
   white-space: nowrap;
 
   &:hover {
@@ -1200,7 +1204,7 @@ onBeforeUnmount(() => {
 
 .item-remarks-num {
   line-height: 24px;
-  color: #171A26;
+  color: #171a26;
   font-size: 16px;
   font-weight: 600;
 }
@@ -1269,7 +1273,7 @@ onBeforeUnmount(() => {
   border: 1px solid #e5e5e5;
   border-radius: 4px;
   cursor: pointer;
-  color: #171A26;
+  color: #171a26;
   box-sizing: border-box;
 }
 

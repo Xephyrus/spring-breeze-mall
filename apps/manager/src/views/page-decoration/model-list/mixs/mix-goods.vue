@@ -20,7 +20,7 @@
           </div>
           <div class="goods-detail">
             <div class="goods-detail-title">{{ item.title }}</div>
-            <div class="goods-detail-price">{{ unitPrice(item.price, '¥') }}</div>
+            <div class="goods-detail-price">{{ unitPrice(item.price, "¥") }}</div>
           </div>
         </div>
       </div>

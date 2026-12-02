@@ -31,22 +31,17 @@
           <div class="cate-setting-columns">
             <!-- 左列 -->
             <div class="cate-setting-column-block">
-              <div
-                v-for="item in columnLeft"
-                :key="item.key"
-                class="cate-setting-check-row"
-              >
-                <el-checkbox
-                  v-if="item.disabled"
-                  :model-value="true"
-                  :disabled="true"
-                >
+              <div v-for="item in columnLeft" :key="item.key" class="cate-setting-check-row">
+                <el-checkbox v-if="item.disabled" :model-value="true" :disabled="true">
                   {{ item.label }}
                 </el-checkbox>
                 <el-checkbox
                   v-else
                   :model-value="Boolean((form.showFields as Record<string, boolean>)[item.key])"
-                  @update:model-value="(v: string | number | boolean) => ((form.showFields as Record<string, boolean>)[item.key] = Boolean(v))"
+                  @update:model-value="
+                    (v: string | number | boolean) =>
+                      ((form.showFields as Record<string, boolean>)[item.key] = Boolean(v))
+                  "
                 >
                   {{ item.label }}
                 </el-checkbox>
@@ -55,15 +50,14 @@
 
             <!-- 右列 -->
             <div class="cate-setting-column-block">
-              <div
-                v-for="item in columnRight"
-                :key="item.key"
-                class="cate-setting-check-row"
-              >
+              <div v-for="item in columnRight" :key="item.key" class="cate-setting-check-row">
                 <el-checkbox
-        :model-value="Boolean((form.showFields as Record<string, boolean>)[item.key])"
-        @update:model-value="(v: string | number | boolean) => ((form.showFields as Record<string, boolean>)[item.key] = Boolean(v))"
-      >
+                  :model-value="Boolean((form.showFields as Record<string, boolean>)[item.key])"
+                  @update:model-value="
+                    (v: string | number | boolean) =>
+                      ((form.showFields as Record<string, boolean>)[item.key] = Boolean(v))
+                  "
+                >
                   {{ item.label }}
                 </el-checkbox>
               </div>
@@ -74,12 +68,7 @@
 
       <!-- 底部保存按钮 -->
       <div class="bar-button">
-        <el-button
-          type="primary"
-          class="save-btn"
-          :loading="saveLoading"
-          @click="submit"
-        >
+        <el-button type="primary" class="save-btn" :loading="saveLoading" @click="submit">
           保存设置
         </el-button>
       </div>
@@ -97,10 +86,26 @@ defineOptions({ name: "category-setting" });
 const SETTING_KEY = "CATEGORY_PAGE_SETTING";
 
 const templates = [
-  { value: 1, name: "模板一: 左树右宫格", img: "https://lilishop-wechat.oss-cn-beijing.aliyuncs.com/tpl-1.png" },
-  { value: 2, name: "模板二: 图标导航+三级标签", img: "https://lilishop-wechat.oss-cn-beijing.aliyuncs.com/tpl-2.png" },
-  { value: 3, name: "模板三: 图标导航", img: "https://lilishop-wechat.oss-cn-beijing.aliyuncs.com/tpl-3.png" },
-  { value: 4, name: "模板四: 侧栏一级+二级横滑", img: "https://lilishop-wechat.oss-cn-beijing.aliyuncs.com/tpl-4.png" },
+  {
+    value: 1,
+    name: "模板一: 左树右宫格",
+    img: "https://lilishop-wechat.oss-cn-beijing.aliyuncs.com/tpl-1.png",
+  },
+  {
+    value: 2,
+    name: "模板二: 图标导航+三级标签",
+    img: "https://lilishop-wechat.oss-cn-beijing.aliyuncs.com/tpl-2.png",
+  },
+  {
+    value: 3,
+    name: "模板三: 图标导航",
+    img: "https://lilishop-wechat.oss-cn-beijing.aliyuncs.com/tpl-3.png",
+  },
+  {
+    value: 4,
+    name: "模板四: 侧栏一级+二级横滑",
+    img: "https://lilishop-wechat.oss-cn-beijing.aliyuncs.com/tpl-4.png",
+  },
 ];
 
 // 左列展示字段配置（商品名称 规格值固定必选置灰）
@@ -236,7 +241,9 @@ function submit() {
   background: #ffffff;
   cursor: pointer;
   text-align: center;
-  transition: border-color 0.2s, box-shadow 0.2s;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
   width: 250px;
   overflow: hidden;
   box-sizing: border-box;
@@ -320,7 +327,9 @@ function submit() {
 /* 淡入淡出过渡动画 */
 .fade-enter-active,
 .fade-leave-active {
-  transition: opacity 0.2s ease, transform 0.2s ease;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
 }
 
 .fade-enter-from,

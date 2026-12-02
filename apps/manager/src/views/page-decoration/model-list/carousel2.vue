@@ -21,10 +21,7 @@
       <div class="nav-content1 setup-content">
         <!-- 轮播图 -->
         <el-carousel autoplay :interval="5000">
-          <el-carousel-item
-            v-for="(item, index) in data.options.listRight"
-            :key="index"
-          >
+          <el-carousel-item v-for="(item, index) in data.options.listRight" :key="index">
             <div class="mb_10">
               <img alt="轮播图" :src="item[0].img" width="190" height="150" />
             </div>
@@ -46,9 +43,7 @@
         <div class="person-msg">
           <img :src="String(userInfo.face ?? '')" v-if="userInfo.face" alt="" />
           <el-avatar class="mb_10" v-else :size="80" />
-          <div>
-            Hi，{{ userInfo.nickName || "欢迎来到管理后台"  }}
-          </div>
+          <div>Hi，{{ userInfo.nickName || "欢迎来到管理后台" }}</div>
           <div v-if="userInfo.id">
             <el-button type="danger" round>会员中心</el-button>
           </div>
@@ -77,11 +72,11 @@
     <el-dialog
       v-model="showModal"
       title="快捷导航"
-      
       width="800"
-      
       :close-on-click-modal="false"
-     append-to-body destroy-on-close>
+      append-to-body
+      destroy-on-close
+    >
       <div class="modal-tab-bar">
         <el-button type="primary" size="small" @click="handleAdd">添加轮播</el-button>
         &nbsp;
@@ -115,16 +110,13 @@
                 />
               </td>
               <td>
-                <el-button type="info" size="small" @click="handleSelectLink(item)"
-                  >选择链接</el-button
-                >&nbsp;
-                <el-button
-                  type="danger"
-                  plain
-                  size="small"
-                  @click="handleDel(Number(index))"
-                  >删除</el-button
-                >
+                <el-button type="info" size="small" @click="handleSelectLink(item)">
+                  选择链接
+                </el-button>
+                &nbsp;
+                <el-button type="danger" plain size="small" @click="handleDel(Number(index))">
+                  删除
+                </el-button>
               </td>
             </tr>
           </tbody>
@@ -135,24 +127,17 @@
     <el-dialog
       v-model="showModal"
       title="右侧装修"
-      
       width="800"
-      
       :close-on-click-modal="false"
-     append-to-body destroy-on-close>
+      append-to-body
+      destroy-on-close
+    >
       <div class="modal-tab-bar">
-        <el-button type="primary" size="small" @click="handleAddGroup"
-          >添加组</el-button
-        >
+        <el-button type="primary" size="small" @click="handleAddGroup">添加组</el-button>
         &nbsp;
         <span class="ml_10">图片尺寸:{{ data.size }}</span>
         <span style="color: red" class="fz_12 ml_10">点击缩略图替换图片</span>
-        <el-tabs
-          type="card"
-          closable
-          @tab-remove="handleTabRemove"
-          class="mt_10"
-        >
+        <el-tabs type="card" closable @tab-remove="handleTabRemove" class="mt_10">
           <el-tab-pane
             :label="'图片组' + (Number(gIndex) + 1)"
             v-for="(group, gIndex) in data.options.listRight"
@@ -186,12 +171,9 @@
                     />
                   </td>
                   <td>
-                    <el-button
-                      type="info"
-                      size="small"
-                      @click="handleSelectLink(item)"
-                      >选择链接</el-button
-                    >
+                    <el-button type="info" size="small" @click="handleSelectLink(item)">
+                      选择链接
+                    </el-button>
                   </td>
                 </tr>
               </tbody>
@@ -204,7 +186,13 @@
     <liliDialog ref="liliDialogRef" @selectedLink="selectedLink"></liliDialog>
     <!-- 选择图片 -->
     <el-dialog v-model="picModelFlag" width="1200px" append-to-body destroy-on-close>
-      <ossManage @callback="callbackSelected" :is-component="true" :initialize="picModelFlag" :max-select="1" ref="ossManageRef" />
+      <ossManage
+        @callback="callbackSelected"
+        :is-component="true"
+        :initialize="picModelFlag"
+        :max-select="1"
+        ref="ossManageRef"
+      />
     </el-dialog>
   </div>
 </template>

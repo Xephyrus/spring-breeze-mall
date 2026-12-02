@@ -58,7 +58,6 @@ type HotWordForm = {
   hotWordsSettingItems: HotWordItem[];
 };
 
-
 const props = defineProps(["res", "type"]);
 
 const formValidateRef = ref<FormInstance | null>(null);

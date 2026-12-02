@@ -6,7 +6,9 @@
       </template>
       <el-form ref="formRef" :model="form" :rules="rules" label-width="100px" class="live-form">
         <el-form-item v-if="form.liveStatus !== 'NEW'" label="直播状态">
-          <el-tag :type="liveStatusTagType(form.liveStatus)">{{ liveStatusText(form.liveStatus) }}</el-tag>
+          <el-tag :type="liveStatusTagType(form.liveStatus)">
+            {{ liveStatusText(form.liveStatus) }}
+          </el-tag>
         </el-form-item>
         <el-form-item label="直播标题" prop="title">
           <el-input
@@ -112,7 +114,6 @@ type LiveForm = {
 
 type LiveDetail = Partial<LiveForm> & { status?: string; endTime?: string };
 
-
 type OssManageExpose = { selectImage?: boolean };
 
 const route = useRoute();
@@ -140,7 +141,14 @@ function buildEndTime(startTime: string, hours = 24) {
 }
 
 function normalizeDisplayMode(mode: string | number | undefined) {
-  const map: Record<string, string> = { HORIZONTAL: "0", VERTICAL: "1", TRIPLE: "2", "0": "0", "1": "1", "2": "2" };
+  const map: Record<string, string> = {
+    HORIZONTAL: "0",
+    VERTICAL: "1",
+    TRIPLE: "2",
+    "0": "0",
+    "1": "1",
+    "2": "2",
+  };
   return map[String(mode ?? "")] ?? "0";
 }
 
@@ -215,8 +223,14 @@ function liveStatusText(status: string | undefined) {
   return map[status ?? ""] || "未知";
 }
 
-function liveStatusTagType(status: string | undefined): "primary" | "success" | "warning" | "info" | "danger" {
-  const map: Record<string, "primary" | "success" | "warning" | "info" | "danger"> = { NEW: "info", LIVING: "success", ENDED: "warning" };
+function liveStatusTagType(
+  status: string | undefined,
+): "primary" | "success" | "warning" | "info" | "danger" {
+  const map: Record<string, "primary" | "success" | "warning" | "info" | "danger"> = {
+    NEW: "info",
+    LIVING: "success",
+    ENDED: "warning",
+  };
   return map[status ?? ""] || "info";
 }
 
@@ -279,7 +293,7 @@ function handleSubmit() {
         if (res.success) {
           if (!res.result?.pushStreamServer) {
             ElMessage.warning(
-              "未配置「直播设置」，推流地址为空。请前往【平台设置 → 直播设置】填写并保存后重试"
+              "未配置「直播设置」，推流地址为空。请前往【平台设置 → 直播设置】填写并保存后重试",
             );
           } else {
             ElMessage.success("保存成功");

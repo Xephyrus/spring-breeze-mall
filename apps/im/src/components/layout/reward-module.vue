@@ -7,43 +7,37 @@
       </div>
       <div class="main">
         <div class="pay-box">
-          <img
-            src="https://cdn.learnku.com/uploads/images/202101/30/46424/PPYHOUhCb4.jpg"
-          />
+          <img src="https://cdn.learnku.com/uploads/images/202101/30/46424/PPYHOUhCb4.jpg" />
           <p>支付宝</p>
         </div>
         <div class="pay-box">
-          <img
-            src="https://cdn.learnku.com/uploads/images/202101/30/46424/XLmCJjbvlQ.png"
-          />
+          <img src="https://cdn.learnku.com/uploads/images/202101/30/46424/XLmCJjbvlQ.png" />
           <p>微信</p>
         </div>
       </div>
-      <div class="footer">
-        开源不易，如果你觉得项目对你有帮助，可以请作者喝杯咖啡☕️！鼓励下...
-      </div>
+      <div class="footer">开源不易，如果你觉得项目对你有帮助，可以请作者喝杯咖啡☕️！鼓励下...</div>
     </div>
   </div>
 </template>
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref } from "vue";
 
-const isShow = ref(false)
+const isShow = ref(false);
 
 function getNum() {
-  return parseInt(localStorage.getItem('REWARD_BOX') || '0') || 0
+  return parseInt(localStorage.getItem("REWARD_BOX") || "0") || 0;
 }
 
 function close() {
-  localStorage.setItem('REWARD_BOX', String(getNum() + 1))
-  isShow.value = false
+  localStorage.setItem("REWARD_BOX", String(getNum() + 1));
+  isShow.value = false;
 }
 
 // created
 if (getNum() <= 3) {
   setTimeout(() => {
-    isShow.value = true
-  }, 1000 * 30)
+    isShow.value = true;
+  }, 1000 * 30);
 }
 </script>
 <style lang="scss" scoped>

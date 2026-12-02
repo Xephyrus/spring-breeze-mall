@@ -113,8 +113,18 @@
         <color-field v-model="item.color1" label="副标题颜色" :default-value="defaults.color1" />
         <slider-field v-model="item.subFontSize" label="副标题文字" :min="10" :max="30" unit="px" />
         <template v-if="item.showMore">
-          <color-field v-model="item.moreColor" label="按钮颜色" :default-value="defaults.moreColor" />
-          <slider-field v-model="item.moreFontSize" label="按钮文字" :min="10" :max="24" unit="px" />
+          <color-field
+            v-model="item.moreColor"
+            label="按钮颜色"
+            :default-value="defaults.moreColor"
+          />
+          <slider-field
+            v-model="item.moreFontSize"
+            label="按钮文字"
+            :min="10"
+            :max="24"
+            unit="px"
+          />
         </template>
       </div>
 
@@ -182,7 +192,14 @@ type TitleItem = {
   textAlign?: string;
   link?: string;
   /** 链接对象（选择链接后写回） */
-  url?: { ___type?: string; url?: string; title?: string; name?: string; goodsName?: string; [key: string]: unknown };
+  url?: {
+    ___type?: string;
+    url?: string;
+    title?: string;
+    name?: string;
+    goodsName?: string;
+    [key: string]: unknown;
+  };
   model?: string;
   /** el-radio-group 写回 string | number | boolean */
   showMore?: string | number | boolean;
@@ -230,30 +247,35 @@ const defaults = ref<Record<string, string>>(DEFAULTS as Record<string, string>)
 const activeTab = ref("content");
 
 const tabs = ref([
-        { key: "content", title: "内容" },
-        { key: "style", title: "样式" },
-      ]);
+  { key: "content", title: "内容" },
+  { key: "style", title: "样式" },
+]);
 
 const textStyleOptions = ref([
-        { value: "normal", title: "正常" },
-        { value: "italic", title: "斜体" },
-        { value: "bold", title: "加粗" },
-      ]);
+  { value: "normal", title: "正常" },
+  { value: "italic", title: "斜体" },
+  { value: "bold", title: "加粗" },
+]);
 
 const picModelFlag = ref(false);
 
 const item = computed(() => {
-      return local.list?.[0];
-    });
+  return local.list?.[0];
+});
 
-function linkText(url: {
-  ___type?: string;
-  name?: string;
-  goodsName?: string;
-  memberName?: string;
-  title?: string;
-  [key: string]: unknown;
-} | null | undefined) {
+function linkText(
+  url:
+    | {
+        ___type?: string;
+        name?: string;
+        goodsName?: string;
+        memberName?: string;
+        title?: string;
+        [key: string]: unknown;
+      }
+    | null
+    | undefined,
+) {
   return formatDecorateLinkText(url, ways);
 }
 
@@ -263,11 +285,10 @@ function pickImage() {
 }
 
 function callbackSelected(val: { url?: string }) {
-      picModelFlag.value = false;
-      if (val && val.url) {
-        item.value.bgImage = val.url;
-      }
-    
+  picModelFlag.value = false;
+  if (val && val.url) {
+    item.value.bgImage = val.url;
+  }
 }
 
 function pickLink() {
@@ -284,7 +305,6 @@ function selectedLink(val: {
   [key: string]: unknown;
 }) {
   applySelectedMoreUrl(item.value, val);
-    
 }
 
 /**
@@ -330,14 +350,13 @@ watch(
   () => {
     emit("update:options", { ...local });
   },
-  { deep: true }
+  { deep: true },
 );
 
 // 首次挂载同步一次，确保默认值也写进组件配置（老数据缺字段时补齐）
 onMounted(() => {
   emit("update:options", { ...local });
 });
-
 </script>
 
 <style scoped lang="scss">

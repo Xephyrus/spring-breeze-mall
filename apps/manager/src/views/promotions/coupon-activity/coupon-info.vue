@@ -33,15 +33,15 @@
           </span>
         </el-descriptions-item>
 
-        <el-descriptions-item
-          v-if="couponActivity.couponFrequencyEnum"
-          label="领取频率"
-        >
+        <el-descriptions-item v-if="couponActivity.couponFrequencyEnum" label="领取频率">
           <span>{{ frequencyText(couponActivity.couponFrequencyEnum) }}</span>
         </el-descriptions-item>
 
         <el-descriptions-item
-          v-if="couponActivity.couponActivityType === 'SPECIFY' || couponActivity.couponActivityType === 'AUTO_COUPON'"
+          v-if="
+            couponActivity.couponActivityType === 'SPECIFY' ||
+            couponActivity.couponActivityType === 'AUTO_COUPON'
+          "
           label="活动范围"
         >
           <span>
@@ -50,9 +50,7 @@
         </el-descriptions-item>
 
         <el-descriptions-item label="活动时间" :span="2">
-          <span>
-            {{ couponActivity.startTime || "-" }} 至 {{ couponActivity.endTime || "-" }}
-          </span>
+          <span>{{ couponActivity.startTime || "-" }} 至 {{ couponActivity.endTime || "-" }}</span>
         </el-descriptions-item>
 
         <el-descriptions-item label="活动状态" :span="2">
@@ -96,9 +94,7 @@
         <el-table-column label="面额 / 折扣" min-width="180" align="right">
           <template #default="{ row }">
             <template v-if="row">
-              <span v-if="row.couponType === 'DISCOUNT'">
-                {{ row.couponDiscount }} 折
-              </span>
+              <span v-if="row.couponType === 'DISCOUNT'">{{ row.couponDiscount }} 折</span>
               <span v-else-if="row.couponType === 'PRICE'">
                 ¥ {{ Number(row.price || 0).toFixed(2) }}
               </span>
@@ -116,24 +112,14 @@
     </el-card>
 
     <!-- 指定会员列表（若存在） -->
-    <el-card
-      v-if="memberData && memberData.length > 0"
-      shadow="never"
-      class="info-card mt_10"
-    >
+    <el-card v-if="memberData && memberData.length > 0" shadow="never" class="info-card mt_10">
       <div class="section-header">
         <span class="section-indicator"></span>
         <span class="section-title">指定参与会员列表</span>
         <span class="section-badge">共 {{ memberData.length }} 位会员</span>
       </div>
 
-      <el-table
-        border
-        stripe
-        :data="memberData"
-        style="width: 100%"
-        class="custom-table"
-      >
+      <el-table border stripe :data="memberData" style="width: 100%" class="custom-table">
         <el-table-column prop="id" label="会员ID" min-width="220">
           <template #default="{ row }">
             <span>{{ row.id || "-" }}</span>
@@ -192,7 +178,6 @@ type MemberRow = {
   username?: string;
 };
 
-
 const route = useRoute();
 
 const router = useRouter();
@@ -218,7 +203,8 @@ function asCoupon(row: unknown): CouponItemRow {
 function couponTypeText(row: unknown) {
   const r = asCoupon(row);
   if (r.couponType === "DISCOUNT") return "满折优惠券";
-  if (r.couponType === "PRICE") return Number(r.consumeThreshold) === 0 ? "立减优惠券" : "满减优惠券";
+  if (r.couponType === "PRICE")
+    return Number(r.consumeThreshold) === 0 ? "立减优惠券" : "满减优惠券";
   return "未知类型";
 }
 
@@ -291,7 +277,6 @@ function back() {
           display: flex;
           align-items: center;
           gap: 10px;
-
         }
       }
     }
@@ -321,9 +306,7 @@ function back() {
         width: 140px;
         background-color: #fafafa;
       }
-
     }
-
   }
 
   .footer-card {
@@ -333,6 +316,5 @@ function back() {
       align-items: center;
     }
   }
-
 }
 </style>

@@ -90,13 +90,7 @@
         </el-tabs>
       </div>
 
-      <el-table
-        ref="table"
-        v-loading="loading"
-        :data="data"
-        class="mt_10"
-        style="width: 100%"
-      >
+      <el-table ref="table" v-loading="loading" :data="data" class="mt_10" style="width: 100%">
         <el-table-column prop="sn" label="售后服务单号" min-width="140" show-overflow-tooltip />
         <el-table-column prop="orderSn" label="订单编号" min-width="120" show-overflow-tooltip />
         <el-table-column label="商品" min-width="300">
@@ -105,13 +99,21 @@
               <div>
                 <img
                   :src="row.goodsImage"
-                  style="width: 60px; height: 60px; margin-top: 3px; object-fit: cover; border-radius: 4px"
+                  style="
+                    width: 60px;
+                    height: 60px;
+                    margin-top: 3px;
+                    object-fit: cover;
+                    border-radius: 4px;
+                  "
                   alt=""
                 />
               </div>
               <div style="margin-left: 13px">
                 <div class="div-zoom">
-                  <a class="link-text" @click="linkTo(row.goodsId, row.skuId)">{{ row.goodsName }}</a>
+                  <a class="link-text" @click="linkTo(row.goodsId, row.skuId)">
+                    {{ row.goodsName }}
+                  </a>
                 </div>
                 <div style="color: #999; font-size: 12px; margin-top: 5px">
                   SPU编码: {{ row.goodsId }}
@@ -126,7 +128,8 @@
         <el-table-column label="售后金额" width="110">
           <template #default="{ row }">
             <span v-if="row" :style="{ color: $mainColor }">
-              {{ unitPrice(row.applyRefundPrice, "￥") }}</span>
+              {{ unitPrice(row.applyRefundPrice, "￥") }}
+            </span>
           </template>
         </el-table-column>
         <el-table-column label="售后类型" width="100">
@@ -152,7 +155,15 @@
       </el-table>
 
       <div class="mt_10" style="display: flex; justify-content: flex-end">
-        <TablePager v-model:page="searchForm.pageNumber" v-model:size="searchForm.pageSize" :total="total" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[20, 50, 100]" @current-change="changePage" @size-change="changePageSize" />
+        <TablePager
+          v-model:page="searchForm.pageNumber"
+          v-model:size="searchForm.pageSize"
+          :total="total"
+          layout="total, sizes, prev, pager, next, jumper"
+          :page-sizes="[20, 50, 100]"
+          @current-change="changePage"
+          @size-change="changePageSize"
+        />
       </div>
     </el-card>
   </div>
@@ -205,8 +216,6 @@ type SearchForm = {
   keywords: string;
   serviceType?: string;
 };
-
-
 
 type TagType = "primary" | "success" | "warning" | "info" | "danger";
 

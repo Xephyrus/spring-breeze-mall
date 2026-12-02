@@ -17,9 +17,7 @@
       <img :src="item.img" width="170" height="170" alt="" />
       <div class="setup-box">
         <div>
-          <el-button size="small" @click.stop="handleSelectModel(item)"
-            >编辑</el-button
-          >
+          <el-button size="small" @click.stop="handleSelectModel(item)">编辑</el-button>
         </div>
       </div>
     </div>
@@ -33,13 +31,7 @@
     >
       <div class="modal-top-advert">
         <div class="modal-form-item modal-form-preview">
-          <img
-            class="show-image"
-            width="170"
-            height="170"
-            :src="selected.img"
-            alt=""
-          />
+          <img class="show-image" width="170" height="170" :src="selected.img" alt="" />
         </div>
         <div class="modal-form-item">
           <span class="modal-label">图片主标题：</span>
@@ -59,29 +51,21 @@
               :disabled="!!selected.type && selected.type !== 'link'"
               placeholder="https://"
             />
-            <el-button size="small" type="primary" @click="handleSelectLink"
-              >选择链接</el-button
-            >
+            <el-button size="small" type="primary" @click="handleSelectLink">选择链接</el-button>
           </div>
         </div>
         <div class="modal-form-item">
           <span class="modal-label">渐变背景色：</span>
           <div class="modal-color-field">
             <el-input v-model="selected.fromColor" />
-            <el-color-picker
-              v-if="selected.fromColor"
-              v-model="selected.fromColor"
-            />
+            <el-color-picker v-if="selected.fromColor" v-model="selected.fromColor" />
           </div>
         </div>
         <div class="modal-form-item">
           <span class="modal-label">渐变背景色：</span>
           <div class="modal-color-field">
             <el-input v-model="selected.toColor" />
-            <el-color-picker
-              v-if="selected.toColor"
-              v-model="selected.toColor"
-            />
+            <el-color-picker v-if="selected.toColor" v-model="selected.toColor" />
           </div>
         </div>
         <div class="modal-form-item modal-form-exhibition">
@@ -94,9 +78,7 @@
         </div>
         <div class="modal-form-item">
           <span class="modal-label">选择图片：</span>
-          <el-button size="small" type="primary" @click="handleSelectImg"
-            >选择图片</el-button
-          >
+          <el-button size="small" type="primary" @click="handleSelectImg">选择图片</el-button>
         </div>
       </div>
       <template #footer>
@@ -170,10 +152,16 @@ function handleSelectLink(_item?: unknown, _index?: number) {
   liliDialogRef.value?.open("link");
 }
 // 选择链接回调
-function selectedLink(val: { ___type?: string; url?: string; title?: string; name?: string; goodsName?: string; [key: string]: unknown }) {
+function selectedLink(val: {
+  ___type?: string;
+  url?: string;
+  title?: string;
+  name?: string;
+  goodsName?: string;
+  [key: string]: unknown;
+}) {
   selected.value.url = formatLinkType(val);
-  selected.value.type =
-    val.___type === "other" && val.url === "" ? "link" : "other";
+  selected.value.type = val.___type === "other" && val.url === "" ? "link" : "other";
 }
 
 function handleSelectImg() {

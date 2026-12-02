@@ -38,12 +38,7 @@
               <el-input v-model="form.article.title" clearable style="width: 40%" />
             </el-form-item>
             <el-form-item class="form-item-view-el" label="文章内容" prop="content">
-              <editor
-                v-if="modalVisible"
-                ref="editorRef"
-                open-xss
-                v-model="form.article.content"
-              />
+              <editor v-if="modalVisible" ref="editorRef" open-xss v-model="form.article.content" />
             </el-form-item>
           </el-form>
         </el-col>
@@ -96,8 +91,6 @@ type TreeNode = {
 
 type PrivacyRow = { name: string; type: string };
 
-
-
 defineProps({
   selected: {
     type: Boolean,
@@ -137,7 +130,6 @@ const data = ref<PrivacyRow[]>([
   { name: "关于我们", type: "ABOUT" },
   { name: "隐私策略", type: "PRIVACY_POLICY" },
 ]);
-
 
 const formRef = ref<FormInstance | null>(null);
 

@@ -53,12 +53,7 @@
             align="center"
             reserve-selection
           />
-          <el-table-column
-            prop="title"
-            label="文章标题"
-            min-width="240"
-            show-overflow-tooltip
-          />
+          <el-table-column prop="title" label="文章标题" min-width="240" show-overflow-tooltip />
           <el-table-column
             prop="articleCategoryName"
             label="分类名称"
@@ -73,12 +68,7 @@
             </template>
           </el-table-column>
           <el-table-column prop="sort" label="排序" width="80" align="center" />
-          <el-table-column
-            prop="id"
-            label="文章ID"
-            width="180"
-            show-overflow-tooltip
-          />
+          <el-table-column prop="id" label="文章ID" width="180" show-overflow-tooltip />
         </el-table>
 
         <el-pagination
@@ -218,9 +208,7 @@ function onSelectionChange(rows: ArticleRow[]) {
     tableRef.value?.toggleRowSelection(row, true);
   }
   selectedArticle.value = row;
-  emit("selected", [
-    { ...row, ___type: "pages", ___path: "/pages/passport/article" },
-  ]);
+  emit("selected", [{ ...row, ___type: "pages", ___path: "/pages/passport/article" }]);
 }
 </script>
 

@@ -31,7 +31,9 @@
           />
         </el-form-item>
         <el-form-item>
-          <el-button type="primary" :loading="savePassLoading" @click="saveEditPass">保存</el-button>
+          <el-button type="primary" :loading="savePassLoading" @click="saveEditPass">
+            保存
+          </el-button>
           <el-button @click="cancelEditPass">取消</el-button>
         </el-form-item>
       </el-form>
@@ -51,7 +53,6 @@ import { useAppStore } from "@/stores/app";
 import { useUserStore } from "@/stores/user";
 
 defineOptions({ name: "change-password" });
-
 
 const router = useRouter();
 

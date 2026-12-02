@@ -72,13 +72,7 @@
         </el-tabs>
       </div>
 
-      <el-table
-        ref="tableRef"
-        v-loading="loading"
-        :data="data"
-        class="mt_10"
-        style="width: 100%"
-      >
+      <el-table ref="tableRef" v-loading="loading" :data="data" class="mt_10" style="width: 100%">
         <el-table-column prop="sn" label="售后服务单号" min-width="140" show-overflow-tooltip />
         <el-table-column prop="orderSn" label="订单编号" min-width="120" show-overflow-tooltip />
         <el-table-column label="商品" min-width="300">
@@ -87,13 +81,21 @@
               <div>
                 <img
                   :src="row.goodsImage"
-                  style="width: 60px; height: 60px; margin-top: 3px; object-fit: cover; border-radius: 4px"
+                  style="
+                    width: 60px;
+                    height: 60px;
+                    margin-top: 3px;
+                    object-fit: cover;
+                    border-radius: 4px;
+                  "
                   alt=""
                 />
               </div>
               <div style="margin-left: 13px">
                 <div class="div-zoom">
-                  <a class="link-text" @click="linkTo(row.goodsId, row.skuId)">{{ row.goodsName }}</a>
+                  <a class="link-text" @click="linkTo(row.goodsId, row.skuId)">
+                    {{ row.goodsName }}
+                  </a>
                 </div>
                 <div style="color: #999; font-size: 12px; margin-top: 5px">
                   SPU编码: {{ row.goodsId }}
@@ -107,16 +109,13 @@
         <el-table-column label="售后金额" width="110">
           <template #default="{ row }">
             <span v-if="row" :style="{ color: mainColor }">
-              {{ $filters.unitPrice(row.applyRefundPrice, "￥") }}</span>
+              {{ $filters.unitPrice(row.applyRefundPrice, "￥") }}
+            </span>
           </template>
         </el-table-column>
         <el-table-column label="售后状态" width="180">
           <template #default="{ row }">
-            <el-tag
-              v-if="row"
-              :type="serviceStatusTagType(row.serviceStatus)"
-              effect="plain"
-            >
+            <el-tag v-if="row" :type="serviceStatusTagType(row.serviceStatus)" effect="plain">
               {{ serviceStatusText(row.serviceStatus) }}
             </el-tag>
           </template>
@@ -356,9 +355,7 @@ function getDataList(): void {
   API_Order.getAfterSaleOrderPage(searchForm.value)
     .then((res) => {
       if (res.success) {
-        const page = res.result as unknown as
-          | { records?: RefundRow[]; total?: number }
-          | undefined;
+        const page = res.result as unknown as { records?: RefundRow[]; total?: number } | undefined;
         data.value = page?.records ?? [];
         total.value = page?.total ?? 0;
       }

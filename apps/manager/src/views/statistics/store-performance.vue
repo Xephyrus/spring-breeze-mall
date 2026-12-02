@@ -13,7 +13,13 @@
           />
         </el-form-item>
         <el-form-item label="店铺">
-          <el-select v-model="params.storeId" clearable filterable placeholder="全部店铺" style="width: 200px">
+          <el-select
+            v-model="params.storeId"
+            clearable
+            filterable
+            placeholder="全部店铺"
+            style="width: 200px"
+          >
             <el-option
               v-for="item in shops"
               :key="String(item.id ?? '')"
@@ -81,7 +87,16 @@
           </template>
         </el-table-column>
       </el-table>
-      <TablePager v-model:page="params.pageNumber" v-model:size="params.pageSize" :total="total" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[20, 50, 100]" :small="false" @current-change="loadData" @size-change="loadData" />
+      <TablePager
+        v-model:page="params.pageNumber"
+        v-model:size="params.pageSize"
+        :total="total"
+        layout="total, sizes, prev, pager, next, jumper"
+        :page-sizes="[20, 50, 100]"
+        :small="false"
+        @current-change="loadData"
+        @size-change="loadData"
+      />
     </el-card>
   </div>
 </template>
@@ -117,15 +132,19 @@ const defaultTime = ref<[Date, Date]>([
   new Date(2000, 0, 1, 0, 0, 0),
   new Date(2000, 0, 1, 23, 59, 59),
 ]);
-const { loading, data, total, searchForm: params, getDataList: loadData, handleSearch } = useTable(
-  API_Statistics.getStorePerformanceReport,
-  {
-    pageSize: 20,
-    immediate: false,
-    form: { storeId: "" },
-    beforeRequest: buildParams,
-  }
-);
+const {
+  loading,
+  data,
+  total,
+  searchForm: params,
+  getDataList: loadData,
+  handleSearch,
+} = useTable(API_Statistics.getStorePerformanceReport, {
+  pageSize: 20,
+  immediate: false,
+  form: { storeId: "" },
+  beforeRequest: buildParams,
+});
 
 const shops = ref<ShopOption[]>([]);
 

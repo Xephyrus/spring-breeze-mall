@@ -6,7 +6,7 @@
         v-show="params.isRobot == 0"
         :class="{ 'red-color': params.talkType == 1 }"
       >
-        {{ params.talkType == 1 ? '好友' : '群组' }}
+        {{ params.talkType == 1 ? "好友" : "群组" }}
       </span>
       <span class="nickname">{{ params.nickname }}</span>
       <span v-show="params.talkType == 2" class="num">({{ groupNum }})</span>
@@ -15,12 +15,12 @@
     <div v-show="params.talkType == 1 && params.isRobot == 0" class="module center-module">
       <p class="online">
         <span v-show="isOnline" class="online-status"></span>
-        <span>{{ isOnline ? '在线' : '离线' }}</span>
+        <span>{{ isOnline ? "在线" : "离线" }}</span>
       </p>
       <p class="keyboard-status" v-show="isKeyboard">对方正在输入 ...</p>
     </div>
 
-    <div class="module right-module" >
+    <div class="module right-module">
       <el-tooltip content="历史消息" placement="top">
         <p v-show="params.isRobot == 0">
           <legacy-el-icon name="el-icon-time" @click="triggerEvent('history')" />
@@ -40,8 +40,8 @@
   </el-header>
 </template>
 <script setup lang="ts">
-import { reactive, ref, watch } from 'vue'
-import type { PropType } from 'vue'
+import { reactive, ref, watch } from "vue";
+import type { PropType } from "vue";
 
 /** 面板头部需要的会话参数（由 TalkPanel 传入） */
 interface HeaderParams {
@@ -59,10 +59,10 @@ const props = defineProps({
       talkType: 0,
       receiverId: 0,
       params: 0,
-      nickname: '',
+      nickname: "",
       isRobot: 0,
     }),
-    },
+  },
   online: {
     type: Boolean,
     default: false,
@@ -71,70 +71,70 @@ const props = defineProps({
     type: [Boolean, Number],
     default: false,
   },
-})
+});
 
-const emit = defineEmits(['event'])
+const emit = defineEmits(["event"]);
 
 const params = reactive<HeaderParams>({
   talkType: 0,
   receiverId: 0,
   params: 0,
-  nickname: '',
+  nickname: "",
   isRobot: 0,
-})
+});
 
-const isOnline = ref(false)
+const isOnline = ref(false);
 
-const isKeyboard = ref(false)
+const isKeyboard = ref(false);
 
-const groupNum = ref(0)
+const groupNum = ref(0);
 
 // created 钩子
-setParamsData(props.data)
-setOnlineStatus(props.online)
+setParamsData(props.data);
+setOnlineStatus(props.online);
 
 watch(
   () => props.data,
   (value) => {
-    setParamsData(value)
-  }
-)
+    setParamsData(value);
+  },
+);
 
 watch(
   () => props.online,
   (value) => {
-    setOnlineStatus(value)
-  }
-)
+    setOnlineStatus(value);
+  },
+);
 
 watch(
   () => props.keyboard,
   (value) => {
-    isKeyboard.value = Boolean(value)
+    isKeyboard.value = Boolean(value);
     setTimeout(() => {
-      isKeyboard.value = false
-    }, 2000)
-  }
-)
+      isKeyboard.value = false;
+    }, 2000);
+  },
+);
 
 function setOnlineStatus(value: boolean) {
-  isOnline.value = Boolean(value)
+  isOnline.value = Boolean(value);
 }
 
 function setParamsData(object: HeaderParams) {
-  Object.assign(params, object)
+  Object.assign(params, object);
 }
 
 function setGroupNum(value: number | string) {
-  groupNum.value = Number(value) || 0
+  groupNum.value = Number(value) || 0;
 }
 
-function triggerEvent(eventName: 'history' | 'notice' | 'setting') {
-  emit('event', eventName)
+function triggerEvent(eventName: "history" | "notice" | "setting") {
+  emit("event", eventName);
 }
 
 // 父组件 TalkPanel 通过 $refs.panelHeader.setGroupNum() 访问
-defineExpose({ setGroupNum })
+defineExpose({ setGroupNum });
 </script>
 <style lang="scss" scoped>
 .panel-header {
@@ -212,7 +212,7 @@ defineExpose({ setGroupNum })
           border-radius: 50%;
           -webkit-animation: antStatusProcessing 1.2s ease-in-out infinite;
           animation: antStatusProcessing 1.2s ease-in-out infinite;
-          content: '';
+          content: "";
         }
       }
     }

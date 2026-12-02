@@ -62,7 +62,15 @@
     </div>
 
     <div class="records-pager">
-      <TablePager v-model:page="pagination.pageNumber" v-model:size="pagination.pageSize" :total="pagination.total" layout="total, sizes, prev, pager, next" :page-sizes="[5, 10, 20]" @current-change="loadData" @size-change="onPageSizeChange" />
+      <TablePager
+        v-model:page="pagination.pageNumber"
+        v-model:size="pagination.pageSize"
+        :total="pagination.total"
+        layout="total, sizes, prev, pager, next"
+        :page-sizes="[5, 10, 20]"
+        @current-change="loadData"
+        @size-change="onPageSizeChange"
+      />
     </div>
   </div>
 </template>
@@ -108,7 +116,6 @@ type LiveOrder = {
   groupNum?: number | string;
 };
 
-
 const loading = ref(false);
 
 const orderList = ref<LiveOrder[]>([]);
@@ -124,7 +131,7 @@ watch(
   () => {
     pagination.pageNumber = 1;
     loadData();
-  }
+  },
 );
 
 onMounted(() => {
@@ -162,12 +169,22 @@ function getOrderItems(order: LiveOrder): OrderItem[] {
 }
 
 function clientTypeText(v: string | undefined) {
-  const map: Record<string, string> = { H5: "移动端", PC: "PC端", WECHAT_MP: "小程序端", APP: "移动应用端" };
+  const map: Record<string, string> = {
+    H5: "移动端",
+    PC: "PC端",
+    WECHAT_MP: "小程序端",
+    APP: "移动应用端",
+  };
   return map[v ?? ""] || v || "-";
 }
 
 function clientTypeDotClass(v: string | undefined) {
-  const map: Record<string, string> = { H5: "warning", PC: "primary", WECHAT_MP: "success", APP: "info" };
+  const map: Record<string, string> = {
+    H5: "warning",
+    PC: "primary",
+    WECHAT_MP: "success",
+    APP: "info",
+  };
   return map[v ?? ""] || "info";
 }
 

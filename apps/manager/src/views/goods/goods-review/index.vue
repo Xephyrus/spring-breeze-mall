@@ -80,9 +80,7 @@
           />
         </el-form-item>
         <el-form-item class="form-actions">
-          <el-button type="primary" class="search-btn" @click="handleSearch">
-            搜索
-          </el-button>
+          <el-button type="primary" class="search-btn" @click="handleSearch">搜索</el-button>
           <el-button @click="handleReset">重置</el-button>
         </el-form-item>
       </el-form>
@@ -153,7 +151,9 @@
               </div>
               <div class="goods-cell-info">
                 <div class="goods-cell-title" :title="row.goodsName || '商品已失效或无名称'">
-                  <span v-if="row.goodsName" class="font-medium text-dark">{{ row.goodsName }}</span>
+                  <span v-if="row.goodsName" class="font-medium text-dark">
+                    {{ row.goodsName }}
+                  </span>
                   <span v-else class="text-placeholder">商品已删除或无名称</span>
                 </div>
                 <div class="goods-cell-meta">
@@ -173,12 +173,7 @@
         <el-table-column label="评价等级" width="110" align="center">
           <template #default="{ row }">
             <div v-if="row" class="grade-cell">
-              <el-tag
-                :type="gradeTagType(row.grade)"
-                effect="light"
-                size="small"
-                class="grade-tag"
-              >
+              <el-tag :type="gradeTagType(row.grade)" effect="light" size="small" class="grade-tag">
                 {{ gradeText(row.grade) }}
               </el-tag>
               <div
@@ -191,9 +186,7 @@
                     <div>服务态度：{{ row.serviceScore || 0 }} 分</div>
                     <div>物流配送：{{ row.deliveryScore || 0 }} 分</div>
                   </template>
-                  <span class="score-summary font-mono">
-                    {{ calcAverageScore(row) }}分
-                  </span>
+                  <span class="score-summary font-mono">{{ calcAverageScore(row) }}分</span>
                 </el-tooltip>
               </div>
             </div>
@@ -231,9 +224,7 @@
               </div>
               <!-- 商家已回复标记 -->
               <div v-if="row.reply" class="reply-hint-tag">
-                <el-tag size="small" type="success" effect="plain">
-                  商家已回复
-                </el-tag>
+                <el-tag size="small" type="success" effect="plain">商家已回复</el-tag>
               </div>
             </div>
           </template>
@@ -242,14 +233,7 @@
         <!-- 置顶状态 -->
         <el-table-column label="置顶" width="80" align="center">
           <template #default="{ row }">
-            <el-tag
-              v-if="row && row.top"
-              type="danger"
-              effect="dark"
-              size="small"
-            >
-              已置顶
-            </el-tag>
+            <el-tag v-if="row && row.top" type="danger" effect="dark" size="small">已置顶</el-tag>
             <span v-else class="text-placeholder">-</span>
           </template>
         </el-table-column>
@@ -281,19 +265,11 @@
         <el-table-column label="操作" width="140" align="center" fixed="right">
           <template #default="{ row }">
             <div v-if="row" class="action-buttons">
-              <el-button link type="primary" @click="info(row)">
-                详情
-              </el-button>
-              <el-button
-                link
-                :type="row.top ? 'warning' : 'primary'"
-                @click="updateTop(row)"
-              >
+              <el-button link type="primary" @click="info(row)">详情</el-button>
+              <el-button link :type="row.top ? 'warning' : 'primary'" @click="updateTop(row)">
                 {{ row.top ? "取消置顶" : "置顶" }}
               </el-button>
-              <el-button link type="danger" @click="remove(row)">
-                删除
-              </el-button>
+              <el-button link type="danger" @click="remove(row)">删除</el-button>
             </div>
           </template>
         </el-table-column>
@@ -301,7 +277,20 @@
 
       <!-- 底部分页 -->
       <div class="pagination-wrap mt_10">
-        <TablePager v-model:page="searchForm.pageNumber" v-model:size="searchForm.pageSize" :total="total" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[20, 50, 100]" @current-change="getDataList" @size-change="() => { searchForm.pageNumber = 1; getDataList(); }" />
+        <TablePager
+          v-model:page="searchForm.pageNumber"
+          v-model:size="searchForm.pageSize"
+          :total="total"
+          layout="total, sizes, prev, pager, next, jumper"
+          :page-sizes="[20, 50, 100]"
+          @current-change="getDataList"
+          @size-change="
+            () => {
+              searchForm.pageNumber = 1;
+              getDataList();
+            }
+          "
+        />
       </div>
     </el-card>
 
@@ -357,7 +346,7 @@
             <span class="switch-label">页面展示：</span>
             <el-switch
               v-if="detailStatusReady"
-              v-model="(infoData.status as string | number | boolean)"
+              v-model="infoData.status as string | number | boolean"
               active-value="OPEN"
               inactive-value="CLOSE"
               inline-prompt
@@ -373,7 +362,11 @@
           <!-- 客户头像与等级 -->
           <div class="section-user-header">
             <div class="user-profile">
-              <el-avatar :size="42" :src="infoData.memberProfile || undefined" class="detail-avatar">
+              <el-avatar
+                :size="42"
+                :src="infoData.memberProfile || undefined"
+                class="detail-avatar"
+              >
                 {{ (infoData.memberName || "用")[0] }}
               </el-avatar>
               <div class="user-meta">
@@ -436,11 +429,7 @@
           <div v-if="infoData.parsedImages && infoData.parsedImages.length" class="eval-images-box">
             <div class="box-label">评价凭证图片 ({{ infoData.parsedImages.length }}张)：</div>
             <div class="images-grid">
-              <div
-                v-for="(img, idx) in infoData.parsedImages"
-                :key="img || idx"
-                class="image-item"
-              >
+              <div v-for="(img, idx) in infoData.parsedImages" :key="img || idx" class="image-item">
                 <el-image
                   :src="img"
                   :preview-src-list="infoData.parsedImages"
@@ -466,7 +455,10 @@
           <div class="reply-content-box">
             {{ infoData.reply }}
           </div>
-          <div v-if="infoData.parsedReplyImages && infoData.parsedReplyImages.length" class="reply-images-box">
+          <div
+            v-if="infoData.parsedReplyImages && infoData.parsedReplyImages.length"
+            class="reply-images-box"
+          >
             <div class="box-label">商家答复附图：</div>
             <div class="images-grid">
               <div
@@ -668,11 +660,11 @@ function enrichEvaluationRows(records: ReviewRow[]) {
           if (res && res.result) {
             const detail = res.result;
             if (detail.memberId && !row.memberId) {
-  row.memberId = String(detail.memberId ?? "");
+              row.memberId = String(detail.memberId ?? "");
               memberIdCache.set(row.id, detail.memberId);
             }
             if (detail.storeName && !row.storeName) {
-  row.storeName = String(detail.storeName ?? "");
+              row.storeName = String(detail.storeName ?? "");
               storeNameCache.set(row.id, detail.storeName);
             }
             if (detail.goodsName && !row.goodsName) {
@@ -682,7 +674,7 @@ function enrichEvaluationRows(records: ReviewRow[]) {
               row.goodsImage = cleanSingleUrl(detail.goodsImage);
             }
             if (detail.orderNo && !row.orderNo) {
-  row.orderNo = String(detail.orderNo ?? "");
+              row.orderNo = String(detail.orderNo ?? "");
             }
           }
         })
@@ -728,7 +720,7 @@ const { loading, data, total, searchForm, getDataList, handleSearch, resetSearch
       }
       return null;
     },
-  }
+  },
 );
 
 function handleDateChange(val: [string, string] | [] | null) {
@@ -749,7 +741,9 @@ function handleReset() {
   resetSearch();
 }
 
-function gradeTagType(grade: number | string | undefined): "success" | "warning" | "danger" | "info" {
+function gradeTagType(
+  grade: number | string | undefined,
+): "success" | "warning" | "danger" | "info" {
   if (grade === "GOOD") return "success";
   if (grade === "MODERATE") return "warning";
   return "danger";
@@ -763,7 +757,7 @@ function gradeText(grade: number | string | undefined) {
 
 function calcAverageScore(row: ReviewRow) {
   const scores = [row.descriptionScore, row.serviceScore, row.deliveryScore].filter(
-    (s: unknown) => typeof s === "number" && !isNaN(s)
+    (s: unknown) => typeof s === "number" && !isNaN(s),
   );
   if (!scores.length) return "5.0";
   const avg = (scores as number[]).reduce((a, b) => a + b, 0) / scores.length;

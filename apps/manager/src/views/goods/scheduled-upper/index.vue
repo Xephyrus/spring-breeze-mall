@@ -1,9 +1,17 @@
 <template>
-  <goods-list :key="`${activeStatus}-${refreshKey}`" scheduled-only read-only :scheduled-status="activeStatus" @delete-schedule="deleteSchedule">
+  <goods-list
+    :key="`${activeStatus}-${refreshKey}`"
+    scheduled-only
+    read-only
+    :scheduled-status="activeStatus"
+    @delete-schedule="deleteSchedule"
+  >
     <template #scheduled-controls>
       <el-tabs
         :model-value="activeStatus"
-        @update:model-value="(v: string | number | undefined) => (activeStatus = String(v ?? 'SCHEDULED_UPPER'))"
+        @update:model-value="
+          (v: string | number | undefined) => (activeStatus = String(v ?? 'SCHEDULED_UPPER'))
+        "
       >
         <el-tab-pane label="定时上架" name="SCHEDULED_UPPER" />
         <el-tab-pane label="定时下架" name="SCHEDULED_DOWN" />
@@ -32,7 +40,11 @@ const refreshKey = ref(0);
 async function deleteSchedule(row: { id?: string | number; goodsName?: string }) {
   const status = activeStatus.value === "SCHEDULED_UPPER" ? "UPPER" : "DOWN";
   try {
-    await ElMessageBox.confirm(`确认删除“${row.goodsName}”的定时${status === 'UPPER' ? '上架' : '下架'}计划？`, "删除定时计划", { confirmButtonText: "确定", cancelButtonText: "取消", type: "warning" });
+    await ElMessageBox.confirm(
+      `确认删除“${row.goodsName}”的定时${status === "UPPER" ? "上架" : "下架"}计划？`,
+      "删除定时计划",
+      { confirmButtonText: "确定", cancelButtonText: "取消", type: "warning" },
+    );
   } catch {
     return;
   }

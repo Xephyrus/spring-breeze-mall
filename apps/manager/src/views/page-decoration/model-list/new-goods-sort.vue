@@ -9,20 +9,14 @@
         <span>{{ options.left.secondTitle }} &gt;</span>
         <div class="setup-box">
           <div>
-            <el-button
-              size="small"
-              @click.stop="handleSelectModel(options.left, true)"
-              >编辑</el-button
-            >
+            <el-button size="small" @click.stop="handleSelectModel(options.left, true)">
+              编辑
+            </el-button>
           </div>
         </div>
       </div>
       <div class="content">
-        <div
-          class="con-item setup-content"
-          v-for="(item, index) in options.left.list"
-          :key="index"
-        >
+        <div class="con-item setup-content" v-for="(item, index) in options.left.list" :key="index">
           <div>
             <p>{{ item.name }}</p>
             <p class="describe">{{ item.describe }}</p>
@@ -30,9 +24,7 @@
           <img :src="item.img" alt="" />
           <div class="setup-box">
             <div>
-              <el-button size="small" @click.stop="handleSelectModel(item)"
-                >编辑</el-button
-              >
+              <el-button size="small" @click.stop="handleSelectModel(item)">编辑</el-button>
             </div>
           </div>
         </div>
@@ -48,11 +40,9 @@
         <span>{{ options.middle.secondTitle }} &gt;</span>
         <div class="setup-box">
           <div>
-            <el-button
-              size="small"
-              @click.stop="handleSelectModel(options.middle, true)"
-              >编辑</el-button
-            >
+            <el-button size="small" @click.stop="handleSelectModel(options.middle, true)">
+              编辑
+            </el-button>
           </div>
         </div>
       </div>
@@ -69,9 +59,7 @@
           <img :src="item.img" alt="" />
           <div class="setup-box">
             <div>
-              <el-button size="small" @click.stop="handleSelectModel(item)"
-                >编辑</el-button
-              >
+              <el-button size="small" @click.stop="handleSelectModel(item)">编辑</el-button>
             </div>
           </div>
         </div>
@@ -87,20 +75,14 @@
         <span>{{ options.right.secondTitle }} &gt;</span>
         <div class="setup-box">
           <div>
-            <el-button
-              size="small"
-              @click.stop="handleSelectModel(options.right, true)"
-              >编辑</el-button
-            >
+            <el-button size="small" @click.stop="handleSelectModel(options.right, true)">
+              编辑
+            </el-button>
           </div>
         </div>
       </div>
       <div class="content">
-        <div
-          class="setup-content"
-          v-for="(item, index) in options.right.list"
-          :key="index"
-        >
+        <div class="setup-content" v-for="(item, index) in options.right.list" :key="index">
           <div class="img-wrap">
             <img :src="item.img" alt="" />
             <div class="jiaobiao" :class="'jiaobiao' + (Number(index) + 1)">
@@ -111,9 +93,7 @@
           <p>{{ $filters.unitPrice(item.price, "￥") }}</p>
           <div class="setup-box">
             <div>
-              <el-button size="small" @click.stop="handleSelectGoods(item)"
-                >编辑</el-button
-              >
+              <el-button size="small" @click.stop="handleSelectGoods(item)">编辑</el-button>
             </div>
           </div>
         </div>
@@ -165,18 +145,12 @@
               :disabled="!!selected.type && selected.type !== 'link'"
               placeholder="https://"
             />
-            <el-button size="small" type="primary" @click="handleSelectLink"
-              >选择链接</el-button
-            >
+            <el-button size="small" type="primary" @click="handleSelectLink">选择链接</el-button>
           </div>
         </div>
         <div class="modal-form-item modal-form-actions">
-          <el-button size="small" type="primary" @click="handleSelectImg"
-            >选择图片</el-button
-          >
-          <el-button size="small" type="primary" @click="handleSelectGoods('')"
-            >选择商品</el-button
-          >
+          <el-button size="small" type="primary" @click="handleSelectImg">选择图片</el-button>
+          <el-button size="small" type="primary" @click="handleSelectGoods('')">选择商品</el-button>
         </div>
       </div>
       <template #footer>
@@ -211,9 +185,7 @@
               :disabled="!!selected.type && selected.type !== 'link'"
               placeholder="https://"
             />
-            <el-button size="small" type="primary" @click="handleSelectLink"
-              >选择链接</el-button
-            >
+            <el-button size="small" type="primary" @click="handleSelectLink">选择链接</el-button>
           </div>
         </div>
         <div class="modal-form-item">
@@ -347,8 +319,7 @@ function handleSelectGoods(item?: SortGoods | "") {
 // 选择链接回调
 function selectedLink(val: { ___type?: string; url?: string; [key: string]: unknown }) {
   selected.value.url = formatLinkType(val);
-  selected.value.type =
-    val.___type === "other" && val.url === "" ? "link" : "other";
+  selected.value.type = val.___type === "other" && val.url === "" ? "link" : "other";
 }
 // 选择商品回调
 function selectedGoodsData(val: Array<Record<string, unknown>>) {

@@ -108,8 +108,16 @@
                 <a class="link-text" @click="edit(row)">修改</a>
                 <template v-if="row.storeDisable === 'OPEN' || row.storeDisable === 'CLOSED'">
                   <span class="op-split">|</span>
-                  <a v-if="row.storeDisable === 'OPEN'" class="link-text" @click="disable(row)">关闭</a>
-                  <a v-else-if="row.storeDisable === 'CLOSED'" class="link-text" @click="enable(row)">开启</a>
+                  <a v-if="row.storeDisable === 'OPEN'" class="link-text" @click="disable(row)">
+                    关闭
+                  </a>
+                  <a
+                    v-else-if="row.storeDisable === 'CLOSED'"
+                    class="link-text"
+                    @click="enable(row)"
+                  >
+                    开启
+                  </a>
                 </template>
               </template>
             </template>
@@ -118,7 +126,15 @@
       </el-table>
 
       <div class="mt_10" style="display: flex; justify-content: flex-end">
-        <TablePager v-model:page="searchForm.pageNumber" v-model:size="searchForm.pageSize" :total="total" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[20, 50, 100]" @current-change="handleCurrentChange" @size-change="handleSizeChange" />
+        <TablePager
+          v-model:page="searchForm.pageNumber"
+          v-model:size="searchForm.pageSize"
+          :total="total"
+          layout="total, sizes, prev, pager, next, jumper"
+          :page-sizes="[20, 50, 100]"
+          @current-change="handleCurrentChange"
+          @size-change="handleSizeChange"
+        />
       </div>
     </el-card>
   </div>
@@ -191,7 +207,6 @@ function callback(val: unknown) {
   emit("callback", val);
 }
 
-
 function selectDateRange(v: string[] | null) {
   if (v && v.length === 2) {
     searchForm.startDate = v[0];
@@ -201,7 +216,6 @@ function selectDateRange(v: string[] | null) {
     searchForm.endDate = "";
   }
 }
-
 
 function add() {
   router.push({ path: "/shop-operation" });

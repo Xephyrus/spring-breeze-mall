@@ -6,7 +6,7 @@
       <p class="article-sub-title" v-if="options.subtitle">{{ options.subtitle }}</p>
 
       <div class="article-meta-bar" v-if="options.showMeta !== false">
-        <span class="meta-tag">{{ options.tag || '品牌专栏' }}</span>
+        <span class="meta-tag">{{ options.tag || "品牌专栏" }}</span>
         <span class="meta-item author" v-if="options.author">作者：{{ options.author }}</span>
         <span class="meta-item date" v-if="options.date">发布于 {{ options.date }}</span>
         <span class="meta-item views">阅读 2.4k+</span>
@@ -24,21 +24,21 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed } from "vue";
 
 const props = defineProps({
   component: {
     type: Object,
-    default: () => ({})
+    default: () => ({}),
   },
   options: {
     type: Object,
-    default: () => ({})
+    default: () => ({}),
   },
   componentStyle: {
     type: Object,
-    default: () => ({})
-  }
+    default: () => ({}),
+  },
 });
 
 const defaultArticleHtml = `
@@ -62,13 +62,13 @@ const renderedContent = computed(() => {
 const customStyle = computed(() => {
   const s = props.componentStyle || {};
   return {
-    backgroundColor: s.backgroundColor || '#ffffff',
+    backgroundColor: s.backgroundColor || "#ffffff",
     padding: Array.isArray(s.padding)
       ? `${s.padding[0]}px ${s.padding[1]}px ${s.padding[2]}px ${s.padding[3]}px`
-      : '24px 28px',
+      : "24px 28px",
     borderRadius: Array.isArray(s.radius)
       ? `${s.radius[0]}px ${s.radius[1]}px ${s.radius[2]}px ${s.radius[3]}px`
-      : '12px'
+      : "12px",
   };
 });
 </script>
@@ -135,7 +135,9 @@ const customStyle = computed(() => {
       text-align: justify;
     }
 
-    :deep(h2), :deep(h3), :deep(h4) {
+    :deep(h2),
+    :deep(h3),
+    :deep(h4) {
       color: #0f172a;
       font-weight: 700;
       line-height: 1.4;
@@ -174,7 +176,8 @@ const customStyle = computed(() => {
       line-height: 1.7;
     }
 
-    :deep(ul), :deep(ol) {
+    :deep(ul),
+    :deep(ol) {
       margin: 12px 0 16px 20px;
       padding: 0;
 

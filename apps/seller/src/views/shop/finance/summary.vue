@@ -17,10 +17,18 @@
         <el-descriptions-item label="店铺">{{ summary.storeName }}</el-descriptions-item>
         <el-descriptions-item label="订单实付">{{ summary.orderPrice }}</el-descriptions-item>
         <el-descriptions-item label="退款">{{ summary.refundPrice }}</el-descriptions-item>
-        <el-descriptions-item label="平台服务费">{{ summary.commissionPrice }}</el-descriptions-item>
-        <el-descriptions-item label="分销佣金">{{ summary.distributionCommission }}</el-descriptions-item>
-        <el-descriptions-item label="券补贴">{{ summary.siteCouponCommission }}</el-descriptions-item>
-        <el-descriptions-item label="礼品卡补贴">{{ summary.giftCardSubsidy }}</el-descriptions-item>
+        <el-descriptions-item label="平台服务费">
+          {{ summary.commissionPrice }}
+        </el-descriptions-item>
+        <el-descriptions-item label="分销佣金">
+          {{ summary.distributionCommission }}
+        </el-descriptions-item>
+        <el-descriptions-item label="券补贴">
+          {{ summary.siteCouponCommission }}
+        </el-descriptions-item>
+        <el-descriptions-item label="礼品卡补贴">
+          {{ summary.giftCardSubsidy }}
+        </el-descriptions-item>
         <el-descriptions-item label="应结金额">{{ summary.billPrice }}</el-descriptions-item>
       </el-descriptions>
     </el-card>

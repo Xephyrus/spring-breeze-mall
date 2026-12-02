@@ -11,32 +11,20 @@
         <el-scrollbar class="full-height" tag="section" :native="false">
           <div v-for="record in records" :key="record.id" class="message-group">
             <div class="left-box">
-              <el-avatar
-                fit="contain"
-                shape="square"
-                :size="30"
-                :src="record.avatar"
-              />
+              <el-avatar fit="contain" shape="square" :size="30" :src="record.avatar" />
             </div>
 
             <div class="right-box">
               <div class="msg-header">
                 <span class="name">
-                  {{
-                    record.nicknameRemarks
-                      ? record.nicknameRemarks
-                      : record.nickname
-                  }}
+                  {{ record.nicknameRemarks ? record.nicknameRemarks : record.nickname }}
                 </span>
                 <el-divider direction="vertical" />
                 <span class="time">{{ record.createdAt }}</span>
               </div>
 
               <!-- 文本消息 -->
-              <text-message
-                v-if="record.msgType == 1"
-                :content="record.content"
-              />
+              <text-message v-if="record.msgType == 1" :content="record.content" />
 
               <!-- 文件 - 图片消息 -->
               <image-message
@@ -51,9 +39,7 @@
               />
 
               <!-- 文件 - 视频消息 -->
-              <video-message
-                v-else-if="record.msgType == 2 && record.file?.fileType == 3"
-              />
+              <video-message v-else-if="record.msgType == 2 && record.file?.fileType == 3" />
 
               <!-- 文件 - 其它格式文件 -->
               <file-message
@@ -79,51 +65,51 @@
 </template>
 <script setup lang="ts">
 import { asArray, type ForwardRecord } from "@/types/vo";
-import { ref } from 'vue'
-import { ServeGetForwardRecords } from '@/api/chat'
+import { ref } from "vue";
+import { ServeGetForwardRecords } from "@/api/chat";
 
-defineOptions({ name: 'TalkForwardRecord' })
+defineOptions({ name: "TalkForwardRecord" });
 
-const recordId = ref(0)
+const recordId = ref(0);
 
-const records = ref<ForwardRecord[]>([])
+const records = ref<ForwardRecord[]>([]);
 
-const loading = ref(false)
+const loading = ref(false);
 
-const isShow = ref(false)
+const isShow = ref(false);
 
 // 由父组件通过 ref 调用（如 ForwardMessage），必须暴露
 const open = (id: string | number) => {
   if (id !== recordId.value) {
-    recordId.value = id as number
-    records.value = []
-    loadRecords()
+    recordId.value = id as number;
+    records.value = [];
+    loadRecords();
   }
 
-  isShow.value = true
-}
+  isShow.value = true;
+};
 
 const close = () => {
-  isShow.value = false
-}
+  isShow.value = false;
+};
 
 const loadRecords = () => {
-  loading.value = true
+  loading.value = true;
   ServeGetForwardRecords({
     recordId: recordId.value,
   })
-    .then(res => {
+    .then((res) => {
       if (res.code == 200) {
-        const payload = res.data as { rows?: unknown } | undefined
-        records.value = asArray<ForwardRecord>(payload?.rows)
+        const payload = res.data as { rows?: unknown } | undefined;
+        records.value = asArray<ForwardRecord>(payload?.rows);
       }
     })
     .finally(() => {
-      loading.value = false
-    })
-}
+      loading.value = false;
+    });
+};
 
-defineExpose({ open })
+defineExpose({ open });
 </script>
 <style lang="scss" scoped>
 .lum-dialog-mask {
@@ -136,9 +122,9 @@ defineExpose({ open })
   height: 600px;
 }
 
-:deep(.el-scrollbar__wrap ) {
+:deep(.el-scrollbar__wrap) {
   overflow-x: hidden;
 }
 
-@import '@/styles/talk/talk-records.scss';
+@import "@/styles/talk/talk-records.scss";
 </style>

@@ -10,16 +10,8 @@
 
         <div class="video-config-row">
           <div class="video-config-label">上传视频</div>
-          <div
-            class="video-upload-box"
-            @click="$emit('select-file', 'videoUrl')"
-          >
-            <video
-              v-if="item.videoUrl"
-              class="video-upload-preview"
-              :src="item.videoUrl"
-              muted
-            />
+          <div class="video-upload-box" @click="$emit('select-file', 'videoUrl')">
+            <video v-if="item.videoUrl" class="video-upload-preview" :src="item.videoUrl" muted />
             <el-icon v-else class="video-upload-plus" :size="28">
               <Plus />
             </el-icon>
@@ -28,16 +20,8 @@
 
         <div class="video-config-row">
           <div class="video-config-label">视频封面</div>
-          <div
-            class="video-upload-box"
-            @click="$emit('select-file', 'poster')"
-          >
-            <img
-              v-if="item.poster"
-              class="video-upload-preview"
-              :src="item.poster"
-              alt=""
-            />
+          <div class="video-upload-box" @click="$emit('select-file', 'poster')">
+            <img v-if="item.poster" class="video-upload-preview" :src="item.poster" alt="" />
             <el-icon v-else class="video-upload-plus" :size="28">
               <Plus />
             </el-icon>
@@ -208,11 +192,7 @@
               <div class="video-config-label">阴影颜色</div>
               <div class="video-color-pair">
                 <el-color-picker v-model="item.style.shadowColor" show-alpha />
-                <el-button
-                  link
-                  type="primary"
-                  @click="item.style.shadowColor = 'rgba(0,0,0,0.1)'"
-                >
+                <el-button link type="primary" @click="item.style.shadowColor = 'rgba(0,0,0,0.1)'">
                   重置
                 </el-button>
               </div>
@@ -298,7 +278,7 @@ watch(
   (val: VideoItem | null) => {
     if (val) ensureVideoItem(val);
   },
-  { immediate: true, deep: true }
+  { immediate: true, deep: true },
 );
 
 function resetBgColors() {

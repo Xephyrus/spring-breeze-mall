@@ -37,11 +37,7 @@
       </div>
       <div class="setup-box">
         <div>
-          <el-button
-            size="small"
-            @click.stop="handleSelectModel"
-            >编辑</el-button
-          >
+          <el-button size="small" @click.stop="handleSelectModel">编辑</el-button>
         </div>
       </div>
     </div>
@@ -49,11 +45,11 @@
     <el-dialog
       v-model="showModal"
       title="装修"
-      
       width="800"
-      
       :close-on-click-modal="false"
-     append-to-body destroy-on-close>
+      append-to-body
+      destroy-on-close
+    >
       <div class="modal-tab-bar" v-if="draftOptions">
         <div class="tab-bar">
           标题
@@ -61,35 +57,40 @@
         </div>
         <div class="tab-bar" v-if="draftOptions.labels[tabCurrentlyIndex]">
           标签
-          <el-input
-            style="width: 300px"
-            v-model="draftOptions.labels[tabCurrentlyIndex].label"
-           />
+          <el-input style="width: 300px" v-model="draftOptions.labels[tabCurrentlyIndex].label" />
         </div>
         <el-button @click="handleTabsAdd" size="small" class="mb_10">增加</el-button>
         <el-tabs
           type="card"
           :model-value="tabIndex"
-          @update:model-value="(name: string | number | undefined) => (tabIndex = String(name ?? 0))"
+          @update:model-value="
+            (name: string | number | undefined) => (tabIndex = String(name ?? 0))
+          "
           @tab-click="handleClickTab"
         >
           <el-tab-pane
-            v-for="(tab,tabIndex) in draftOptions.labels"
+            v-for="(tab, tabIndex) in draftOptions.labels"
             :key="tabIndex"
             :label="tab.label"
             :name="tab.___index + ''"
           >
             <div class="flex flex-a-c">
-              <el-button class="del-btn" type="primary" @click="handleContextMenuDelete(tab, Number(tabIndex))">删除当前标签</el-button>
-              <el-button class="add-goods" @click="addCurrentGoods">
-                添加商品
+              <el-button
+                class="del-btn"
+                type="primary"
+                @click="handleContextMenuDelete(tab, Number(tabIndex))"
+              >
+                删除当前标签
               </el-button>
+              <el-button class="add-goods" @click="addCurrentGoods">添加商品</el-button>
             </div>
 
             <div
-              v-for="(item, index) in draftOptions.list.filter((subset: Record<string, unknown>) => {
-                return subset.___index == tabCurrentlyIndex;
-              })"
+              v-for="(item, index) in draftOptions.list.filter(
+                (subset: Record<string, unknown>) => {
+                  return subset.___index == tabCurrentlyIndex;
+                },
+              )"
               :key="index"
               class="draggable"
             >
@@ -215,7 +216,8 @@ function handleTabsAdd() {
 function handleContextMenuDelete(item: unknown, index: number | string) {
   if (!draftOptions.value) return;
   draftOptions.value.list = draftOptions.value.list.filter(
-    (lab: { ___index?: number | string }) => lab.___index != (item as { ___index?: number | string }).___index
+    (lab: { ___index?: number | string }) =>
+      lab.___index != (item as { ___index?: number | string }).___index,
   );
   draftOptions.value.labels.splice(Number(index), 1);
 }
@@ -266,7 +268,14 @@ function selectedGoodsData(val: Array<Record<string, unknown>>) {
   });
 }
 // 选择链接回调
-function selectedLink(val: { ___type?: string; url?: string; title?: string; name?: string; goodsName?: string; [key: string]: unknown }) {
+function selectedLink(val: {
+  ___type?: string;
+  url?: string;
+  title?: string;
+  name?: string;
+  goodsName?: string;
+  [key: string]: unknown;
+}) {
   if (!draftOptions.value?.list?.length) return;
   const item = draftOptions.value.list[current.value];
   if (!item) return;
@@ -283,16 +292,8 @@ function handleConfirmModal() {
   if (draftOptions.value) {
     const saved = cloneOptions(draftOptions.value);
     data.value.options.title = saved.title;
-    data.value.options.labels.splice(
-      0,
-      props.data.options.labels.length,
-      ...saved.labels
-    );
-    data.value.options.list.splice(
-      0,
-      props.data.options.list.length,
-      ...saved.list
-    );
+    data.value.options.labels.splice(0, props.data.options.labels.length, ...saved.labels);
+    data.value.options.list.splice(0, props.data.options.list.length, ...saved.list);
   }
   draftOptions.value = null;
   showModal.value = false;
@@ -304,8 +305,8 @@ function handleConfirmModal() {
 .goods-type-wrapper {
   position: relative;
 }
-.del-btn{
-  margin-left:10px;
+.del-btn {
+  margin-left: 10px;
 }
 .tab-bar {
   margin-bottom: 20px;

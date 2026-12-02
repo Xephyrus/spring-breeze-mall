@@ -13,14 +13,14 @@
 </template>
 
 <script setup lang="ts">
-defineOptions({ name: 'Loading' })
+defineOptions({ name: "Loading" });
 
 defineProps({
   text: {
     type: String,
-    default: '数据加载中 ...',
+    default: "数据加载中 ...",
   },
-})
+});
 </script>
 <style lang="scss" scoped>
 .loading-content {
@@ -47,19 +47,19 @@ defineProps({
   font-variant: tabular-nums;
   line-height: 1.5715;
   list-style: none;
-  -webkit-font-feature-settings: 'tnum';
-  font-feature-settings: 'tnum';
+  -webkit-font-feature-settings: "tnum";
+  font-feature-settings: "tnum";
   position: absolute;
   display: none;
   color: #1890ff;
   text-align: center;
   vertical-align: middle;
   opacity: 0;
-  -webkit-transition: -webkit-transform 0.3s
-    cubic-bezier(0.78, 0.14, 0.15, 0.86);
+  -webkit-transition: -webkit-transform 0.3s cubic-bezier(0.78, 0.14, 0.15, 0.86);
   transition: -webkit-transform 0.3s cubic-bezier(0.78, 0.14, 0.15, 0.86);
   transition: transform 0.3s cubic-bezier(0.78, 0.14, 0.15, 0.86);
-  transition: transform 0.3s cubic-bezier(0.78, 0.14, 0.15, 0.86),
+  transition:
+    transform 0.3s cubic-bezier(0.78, 0.14, 0.15, 0.86),
     -webkit-transform 0.3s cubic-bezier(0.78, 0.14, 0.15, 0.86);
 }
 
@@ -147,7 +147,7 @@ defineProps({
   opacity: 0;
   -webkit-transition: all 0.3s;
   transition: all 0.3s;
-  content: '';
+  content: "";
   pointer-events: none;
 }
 

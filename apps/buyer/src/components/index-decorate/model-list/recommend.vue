@@ -3,11 +3,22 @@
     <div class="recommend-left">
       <div class="head-recommend" :style="{ background: msgLeft.bgColor }">
         <span>{{ msgLeft.title }}</span>
-        <span class="hover-pointer" @click="linkTo(msgLeft.url)">{{ msgLeft.secondTitle }}&gt;</span>
+        <span class="hover-pointer" @click="linkTo(msgLeft.url)">
+          {{ msgLeft.secondTitle }}&gt;
+        </span>
       </div>
       <div class="content-left">
         <div>
-          <img class="hover-pointer"  @click="linkTo(msgLeft.list[0].url)" :src="msgLeft.list[0].img" loading="lazy" decoding="async" width="160" height="160" alt="" />
+          <img
+            class="hover-pointer"
+            @click="linkTo(msgLeft.list[0].url)"
+            :src="msgLeft.list[0].img"
+            loading="lazy"
+            decoding="async"
+            width="160"
+            height="160"
+            alt=""
+          />
           <div class="margin-left">{{ msgLeft.list[0].name }}</div>
           <div class="margin-left">{{ msgLeft.list[0].describe }}</div>
           <el-button
@@ -15,8 +26,9 @@
             :style="{ background: msgLeft.bgColor }"
             @click="linkTo(msgLeft.list[0].url)"
             class="fz_12 view-btn"
-            >点击查看</el-button
           >
+            点击查看
+          </el-button>
         </div>
         <div>
           <template v-for="(item, index) in msgLeft.list">
@@ -35,18 +47,20 @@
     <div class="recommend-right">
       <div class="head-recommend" :style="{ background: msgRight.bgColor }">
         <span>{{ msgRight.title }}</span>
-        <span @click="linkTo(msgRight.url)" class="hover-pointer"
-          >{{ msgRight.secondTitle }}&gt;</span>
+        <span @click="linkTo(msgRight.url)" class="hover-pointer">
+          {{ msgRight.secondTitle }}&gt;
+        </span>
       </div>
       <div class="content-right">
         <div
           v-for="(item, index) in msgRight.list"
           :key="index"
-          @click="linkTo(item.url)" class="hover-pointer"
+          @click="linkTo(item.url)"
+          class="hover-pointer"
         >
           <div class="right-item">
             <div>
-              <span :style="{ background: msgRight.bgColor }">{{item.name}}</span>
+              <span :style="{ background: msgRight.bgColor }">{{ item.name }}</span>
               <span>{{ item.describe }}</span>
             </div>
             <div class="right-img">
@@ -59,13 +73,13 @@
   </div>
 </template>
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref } from "vue";
 
 const props = defineProps({
   data: {
     type: Object,
-    default: () => ({})
-  }
+    default: () => ({}),
+  },
 });
 
 const msgLeft = ref(props.data.options.contentLeft); // 左侧数据

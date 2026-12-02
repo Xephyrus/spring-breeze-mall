@@ -79,22 +79,14 @@
         <div class="section-title">提示文字设置</div>
         <div class="field-row">
           <div class="field-label">提示文字</div>
-          <el-input
-            v-model="local.placeWords"
-            maxlength="20"
-            placeholder="搜索商品名称"
-          />
+          <el-input v-model="local.placeWords" maxlength="20" placeholder="搜索商品名称" />
         </div>
       </div>
 
       <div class="panel-card">
         <div class="section-title">搜索热词</div>
         <div class="section-tip">最多可设置 20 个热词，前端按切换时间轮播显示</div>
-        <div
-          class="hot-word"
-          v-for="(word, index) in local.hotWords"
-          :key="index"
-        >
+        <div class="hot-word" v-for="(word, index) in local.hotWords" :key="index">
           <el-input
             v-model="local.hotWords[index]"
             maxlength="10"
@@ -131,11 +123,7 @@
           label="文字颜色"
           :default-value="defaults.textColor"
         />
-        <color-field
-          v-model="local.boxColor"
-          label="框体颜色"
-          :default-value="defaults.boxColor"
-        />
+        <color-field v-model="local.boxColor" label="框体颜色" :default-value="defaults.boxColor" />
         <div class="ctrl-row">
           <div class="ctrl-label">文本位置</div>
           <div class="ctrl-body">
@@ -152,13 +140,7 @@
             </div>
           </div>
         </div>
-        <slider-field
-          v-model="local.searchRadius"
-          label="内容圆角"
-          unit="rpx"
-          :min="0"
-          :max="60"
-        />
+        <slider-field v-model="local.searchRadius" label="内容圆角" unit="rpx" :min="0" :max="60" />
       </div>
     </template>
 
@@ -175,11 +157,7 @@
             </el-radio-group>
           </div>
         </div>
-        <color-field
-          v-model="local.tabColor"
-          label="文字颜色"
-          :default-value="defaults.tabColor"
-        />
+        <color-field v-model="local.tabColor" label="文字颜色" :default-value="defaults.tabColor" />
         <color-field
           v-model="local.tabActiveColor"
           label="选中颜色"
@@ -190,24 +168,19 @@
       <div class="panel-card panel-card-fill">
         <div class="section-title">分类导航列表</div>
         <div class="section-tip">首项默认固定为「首页」，最多可添加 10 个分类选项卡</div>
-        <div
-          class="tab-card"
-          v-for="(tab, index) in local.tabList"
-          :key="index"
-        >
+        <div class="tab-card" v-for="(tab, index) in local.tabList" :key="index">
           <div class="tab-card-head">
             <span>选项卡 {{ index + 1 }}</span>
             <div class="tab-card-ops">
-              <el-icon
-                :class="{ disabled: index === 0 }"
-                @click="moveTab(index, -1)"
-                ><Top
-              /></el-icon>
+              <el-icon :class="{ disabled: index === 0 }" @click="moveTab(index, -1)">
+                <Top />
+              </el-icon>
               <el-icon
                 :class="{ disabled: index === local.tabList.length - 1 }"
                 @click="moveTab(index, 1)"
-                ><Bottom
-              /></el-icon>
+              >
+                <Bottom />
+              </el-icon>
               <el-icon class="del" @click="removeTab(index)"><Delete /></el-icon>
             </div>
           </div>
@@ -215,11 +188,7 @@
           <div class="ctrl-row">
             <div class="ctrl-label">显示文字</div>
             <div class="ctrl-body">
-              <el-input
-                v-model="tab.title"
-                maxlength="5"
-                placeholder="请输入标签名称，5字以内"
-              />
+              <el-input v-model="tab.title" maxlength="5" placeholder="请输入标签名称，5字以内" />
             </div>
           </div>
 
@@ -228,7 +197,12 @@
             <div class="ctrl-body">
               <el-radio-group
                 :model-value="tab.dataType"
-                @update:model-value="(v: string | number | boolean | undefined) => { tab.dataType = String(v ?? ''); tab.value = '' }"
+                @update:model-value="
+                  (v: string | number | boolean | undefined) => {
+                    tab.dataType = String(v ?? '');
+                    tab.value = '';
+                  }
+                "
               >
                 <el-radio value="special">微页面</el-radio>
                 <el-radio value="category">商品分类</el-radio>
@@ -239,12 +213,7 @@
           <div class="ctrl-row" v-if="tab.dataType === 'special'">
             <div class="ctrl-label">微页面</div>
             <div class="ctrl-body">
-              <el-select
-                v-model="tab.value"
-                placeholder="请选择专题微页面"
-                clearable
-                filterable
-              >
+              <el-select v-model="tab.value" placeholder="请选择专题微页面" clearable filterable>
                 <el-option
                   v-for="sp in specialList"
                   :key="String(sp.id ?? '')"
@@ -297,24 +266,19 @@
         </div>
         <div class="section-tip">最多可添加 10 张图片，建议尺寸 750*332px</div>
 
-        <div
-          class="img-item"
-          v-for="(item, index) in local.list"
-          :key="index"
-        >
+        <div class="img-item" v-for="(item, index) in local.list" :key="index">
           <div class="img-item-head">
             <span>图片 {{ index + 1 }}</span>
             <div class="img-item-ops">
-              <el-icon
-                :class="{ disabled: index === 0 }"
-                @click="moveBanner(index, -1)"
-                ><Top
-              /></el-icon>
+              <el-icon :class="{ disabled: index === 0 }" @click="moveBanner(index, -1)">
+                <Top />
+              </el-icon>
               <el-icon
                 :class="{ disabled: index === local.list.length - 1 }"
                 @click="moveBanner(index, 1)"
-                ><Bottom
-              /></el-icon>
+              >
+                <Bottom />
+              </el-icon>
               <el-icon class="del" @click="removeBanner(index)"><Delete /></el-icon>
             </div>
           </div>
@@ -325,12 +289,8 @@
             <div class="img-thumb placeholder" v-else>750*332</div>
             <div class="img-item-fields">
               <div class="btn-row">
-                <el-button plain type="primary" @click="pickBannerImage(item)"
-                  >选择照片</el-button
-                >
-                <el-button plain type="primary" @click="pickBannerLink(item)"
-                  >选择链接</el-button
-                >
+                <el-button plain type="primary" @click="pickBannerImage(item)">选择照片</el-button>
+                <el-button plain type="primary" @click="pickBannerLink(item)">选择链接</el-button>
               </div>
               <div class="link-view" v-if="item.url && item.url.___type">
                 已选链接：{{ linkText(item.url) }}
@@ -391,20 +351,8 @@
           label="指示器颜色"
           :default-value="defaults.indicatorColor"
         />
-        <slider-field
-          v-model="local.bannerRadius"
-          label="内容圆角"
-          unit="rpx"
-          :min="0"
-          :max="40"
-        />
-        <slider-field
-          v-model="local.pageGap"
-          label="下边距"
-          unit="rpx"
-          :min="0"
-          :max="60"
-        />
+        <slider-field v-model="local.bannerRadius" label="内容圆角" unit="rpx" :min="0" :max="40" />
+        <slider-field v-model="local.pageGap" label="下边距" unit="rpx" :min="0" :max="60" />
       </div>
     </template>
 
@@ -507,36 +455,36 @@ const defaults = ref(DEFAULTS);
 const activeSub = ref("search");
 
 const subTabs = ref([
-        { key: "search", title: "搜索框" },
-        { key: "tabs", title: "选项卡" },
-        { key: "banner", title: "轮播图" },
-      ]);
+  { key: "search", title: "搜索框" },
+  { key: "tabs", title: "选项卡" },
+  { key: "banner", title: "轮播图" },
+]);
 
 const textAlignOptions = ref([
-        { value: "left", title: "居左" },
-        { value: "center", title: "居中" },
-        { value: "right", title: "居右" },
-      ]);
+  { value: "left", title: "居左" },
+  { value: "center", title: "居中" },
+  { value: "right", title: "居右" },
+]);
 
 const indicatorStyleOptions = ref([
-        { value: "round", title: "圆形" },
-        { value: "line", title: "直线" },
-        { value: "none", title: "无" },
-      ]);
+  { value: "round", title: "圆形" },
+  { value: "line", title: "直线" },
+  { value: "none", title: "无" },
+]);
 
 const indicatorPositionOptions = ref([
-        { value: "left", title: "居左" },
-        { value: "center", title: "居中" },
-        { value: "right", title: "居右" },
-      ]);
+  { value: "left", title: "居左" },
+  { value: "center", title: "居中" },
+  { value: "right", title: "居右" },
+]);
 
 const cascaderProps = ref({
-        value: "id",
-        label: "name",
-        children: "children",
-        emitPath: false,
-        checkStrictly: true,
-      });
+  value: "id",
+  label: "name",
+  children: "children",
+  emitPath: false,
+  checkStrictly: true,
+});
 
 const categoryTree = ref<Array<Record<string, unknown>>>([]);
 
@@ -544,9 +492,7 @@ const specialList = ref<Array<Record<string, unknown>>>([]);
 
 const picModelFlag = ref(false);
 /** 当前要写入的目标：Logo 字段名，或某张轮播图 */
-type PicTarget =
-  | { type: "logo"; key: string }
-  | { type: "banner"; item: Record<string, unknown> };
+type PicTarget = { type: "logo"; key: string } | { type: "banner"; item: Record<string, unknown> };
 
 const picTarget = ref<PicTarget | null>(null);
 // 链接选择器与当前正在配置的轮播项：用 ref 变量，不再读 $refs / 挂到 this 上
@@ -555,26 +501,25 @@ const linkDialogRef = ref<{ openPicker: (mode?: "link" | "goods") => void } | nu
 const currentBannerItem = ref<Record<string, unknown> | null>(null);
 
 function loadSelectData() {
-      getCategoryTree()
-        .then((res) => {
-          if (res && res.success) {
-            categoryTree.value = res.result || [];
-          }
-        })
-        .catch(() => {});
-      getHomeList({
-        pageClientType: "H5",
-        pageType: "SPECIAL",
-        pageNumber: 1,
-        pageSize: 100,
-      })
-        .then((res) => {
-          if (res && res.success && res.result) {
-            specialList.value = res.result.records || [];
-          }
-        })
-        .catch(() => {});
-    
+  getCategoryTree()
+    .then((res) => {
+      if (res && res.success) {
+        categoryTree.value = res.result || [];
+      }
+    })
+    .catch(() => {});
+  getHomeList({
+    pageClientType: "H5",
+    pageType: "SPECIAL",
+    pageNumber: 1,
+    pageSize: 100,
+  })
+    .then((res) => {
+      if (res && res.success && res.result) {
+        specialList.value = res.result.records || [];
+      }
+    })
+    .catch(() => {});
 }
 
 // 原生成代码把 addHotWord 注释在 TODO 块里，但模板仍然绑定 @click="addHotWord"
@@ -592,7 +537,12 @@ function removeHotWord(index: number) {
 function addTab() {
   const options = local;
   if (!Array.isArray(options.tabList)) options.tabList = [];
-  options.tabList.push({ title: "新选项卡", key: `tab_${Date.now()}`, dataType: "goods", value: "" });
+  options.tabList.push({
+    title: "新选项卡",
+    key: `tab_${Date.now()}`,
+    dataType: "goods",
+    value: "",
+  });
 }
 
 function removeTab(index: number) {
@@ -626,9 +576,8 @@ function pickLogo(key: string) {
 }
 
 function pickBannerImage(item: CombSlide) {
-      picTarget.value = { type: "banner", item };
-      openOssDialog();
-    
+  picTarget.value = { type: "banner", item };
+  openOssDialog();
 }
 
 /** 打开素材选择器（首页组合只支持图片） */
@@ -641,10 +590,9 @@ function onOssSelected(val: { url?: string }) {
   if (!val || !val.url || !picTarget.value) return;
   if (picTarget.value.type === "logo") {
     (local as Record<string, unknown>)[String(picTarget.value.key ?? "")] = val.url;
-      } else if (picTarget.value.type === "banner" && picTarget.value.item) {
-        picTarget.value.item.img = val.url;
-      }
-    
+  } else if (picTarget.value.type === "banner" && picTarget.value.item) {
+    picTarget.value.item.img = val.url;
+  }
 }
 
 /** 选轮播链接：记住当前条目，再打开链接选择器 */
@@ -653,7 +601,12 @@ function pickBannerLink(item: CombSlide) {
   linkDialogRef.value?.openPicker("link");
 }
 
-function onSelectedLink(val: { ___type?: string; url?: string; title?: string; [key: string]: unknown }) {
+function onSelectedLink(val: {
+  ___type?: string;
+  url?: string;
+  title?: string;
+  [key: string]: unknown;
+}) {
   applySelectedLink(currentBannerItem.value, val);
 }
 
@@ -702,14 +655,13 @@ watch(
   () => {
     emit("update:options", { ...local });
   },
-  { deep: true }
+  { deep: true },
 );
 
 // 首次挂载同步一次，确保默认值也写进组件配置（老数据缺字段时补齐）
 onMounted(() => {
   emit("update:options", { ...local });
 });
-
 </script>
 
 <style scoped lang="scss">

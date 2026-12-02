@@ -9,21 +9,19 @@
       </el-steps>
     </div>
     <!-- 第一步 选择分类 -->
-    <first-step ref='firstRef' v-show="activestep === 0" @change="getFirstData"></first-step>
+    <first-step ref="firstRef" v-show="activestep === 0" @change="getFirstData"></first-step>
     <!-- 第二步 商品详细信息 -->
-    <second-step ref='second' :firstData="firstData" v-if="activestep === 1"></second-step>
+    <second-step ref="second" :firstData="firstData" v-if="activestep === 1"></second-step>
     <!-- 第三步 发布完成 -->
-    <third-step ref='third' v-if="activestep === 2"></third-step>
-    
-    
+    <third-step ref="third" v-if="activestep === 2"></third-step>
   </div>
 </template>
 <script setup lang="ts">
 import { onMounted, ref } from "vue";
 import { useRoute } from "vue-router";
-import firstStep from './goods-operation-first.vue'
-import secondStep from './goods-operation-sec.vue'
-import thirdStep from './goods-operation-third.vue'
+import firstStep from "./goods-operation-first.vue";
+import secondStep from "./goods-operation-sec.vue";
+import thirdStep from "./goods-operation-third.vue";
 
 defineOptions({ name: "addGoods" });
 

@@ -37,12 +37,7 @@
         <el-table-column label="商品名称" min-width="220" class-name="goods-name-column">
           <template #default="{ row }">
             <div v-if="row" class="goods-name-cell">
-              <img
-                v-if="row.original"
-                :src="row.original"
-                class="goods-name-img"
-                alt=""
-              />
+              <img v-if="row.original" :src="row.original" class="goods-name-img" alt="" />
               <a class="link-text goods-name-text">{{ row.goodsName }}</a>
             </div>
           </template>
@@ -55,7 +50,9 @@
         </el-table-column>
         <el-table-column label="审核状态" min-width="120">
           <template #default="{ row }">
-            <el-tag v-if="row" :type="authFlagTagType(row.authFlag)">{{ authFlagText(row.authFlag) }}</el-tag>
+            <el-tag v-if="row" :type="authFlagTagType(row.authFlag)">
+              {{ authFlagText(row.authFlag) }}
+            </el-tag>
           </template>
         </el-table-column>
         <el-table-column prop="storeName" label="店铺名称" min-width="120" show-overflow-tooltip />
@@ -73,7 +70,20 @@
       </el-table>
 
       <div class="mt_10" style="display: flex; justify-content: flex-end">
-        <TablePager v-model:page="searchForm.pageNumber" v-model:size="searchForm.pageSize" :total="total" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[20, 50, 100]" @current-change="getDataList" @size-change="() => { searchForm.pageNumber = 1; getDataList(); }" />
+        <TablePager
+          v-model:page="searchForm.pageNumber"
+          v-model:size="searchForm.pageSize"
+          :total="total"
+          layout="total, sizes, prev, pager, next, jumper"
+          :page-sizes="[20, 50, 100]"
+          @current-change="getDataList"
+          @size-change="
+            () => {
+              searchForm.pageNumber = 1;
+              getDataList();
+            }
+          "
+        />
       </div>
     </el-card>
   </div>
@@ -105,7 +115,7 @@ const { loading, data, total, searchForm, getDataList, handleSearch, resetSearch
       id: "",
       authFlag: 0,
     },
-  }
+  },
 );
 
 function authFlagText(v: string | number | null | undefined) {
@@ -133,17 +143,21 @@ function authFlagTagType(v: string | number | null | undefined): TagType {
 function examine(v: { id?: string | number; goodsName?: string }, authFlag: string | number) {
   const examineText = authFlag === 1 ? "通过" : "拒绝";
   const authStatus = authFlag === 1 ? "PASS" : "REFUSE";
-  ElMessageBox.confirm(`您确认要审核${examineText} ${v.goodsName} ?`, "确认审核", { type: "warning" }).then(() => {
-    const formData = new FormData();
-    formData.append("goodsIds", String(v.id ?? ""));
-    formData.append("authFlag", authStatus);
-    return authGoods(formData).then((res) => {
-      if (res.success) {
-        ElMessage.success("审核成功");
-        getDataList();
-      }
-    });
-  }).catch(() => {});
+  ElMessageBox.confirm(`您确认要审核${examineText} ${v.goodsName} ?`, "确认审核", {
+    type: "warning",
+  })
+    .then(() => {
+      const formData = new FormData();
+      formData.append("goodsIds", String(v.id ?? ""));
+      formData.append("authFlag", authStatus);
+      return authGoods(formData).then((res) => {
+        if (res.success) {
+          ElMessage.success("审核成功");
+          getDataList();
+        }
+      });
+    })
+    .catch(() => {});
 }
 
 function showDetail(v: { id?: string | number }) {

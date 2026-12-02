@@ -9,15 +9,7 @@
   </div>
 </template>
 <script setup lang="ts">
-import {
-  computed,
-  onActivated,
-  onDeactivated,
-  onMounted,
-  onUnmounted,
-  ref,
-  watch,
-} from "vue";
+import { computed, onActivated, onDeactivated, onMounted, onUnmounted, ref, watch } from "vue";
 import { initEditor } from "@/constants/editor/config";
 import { loadTinymce } from "@/utils/editor/load-tinymce";
 
@@ -57,8 +49,7 @@ const emit = defineEmits(["update:modelValue", "input"]);
 const hasChange = ref(false); // 标记内容是否有更改
 const hasInit = ref(false); // 标记编辑器是否已初始化
 const pendingContent = ref<string | null>(null); // 编辑器未就绪时暂存待回填内容
-const tinymceId =
-  "tinymce-" + +new Date() + ((Math.random() * 1000).toFixed(0) + ""); // 生成唯一的编辑器 ID
+const tinymceId = "tinymce-" + +new Date() + ((Math.random() * 1000).toFixed(0) + ""); // 生成唯一的编辑器 ID
 const fullscreen = ref(false); // 标记编辑器是否处于全屏模式
 
 const bindValue = computed(() => {

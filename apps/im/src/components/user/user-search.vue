@@ -19,15 +19,9 @@
             @keyup.enter="onSubmit"
             @input="error = false"
           />
-          <p v-show="error" class="error">
-            无法找到该用户，请检查搜索内容并重试
-          </p>
-          <el-button
-            type="primary"
-            size="small"
-            :loading="loading"
-            @click="onSubmit"
-            >立即查找
+          <p v-show="error" class="error">无法找到该用户，请检查搜索内容并重试</p>
+          <el-button type="primary" size="small" :loading="loading" @click="onSubmit">
+            立即查找
           </el-button>
         </el-main>
       </el-container>
@@ -36,58 +30,58 @@
 </template>
 <script setup lang="ts">
 import type { ComponentPublicInstance } from "vue";
-import { ref, nextTick, getCurrentInstance } from 'vue'
-import { ServeSearchContact } from '@/api/contacts'
+import { ref, nextTick, getCurrentInstance } from "vue";
+import { ServeSearchContact } from "@/api/contacts";
 
-defineOptions({ name: 'UserSearch' })
+defineOptions({ name: "UserSearch" });
 
-const proxy = getCurrentInstance()!.proxy as ComponentPublicInstance
+const proxy = getCurrentInstance()!.proxy as ComponentPublicInstance;
 
-const loading = ref(false)
+const loading = ref(false);
 
-const isShow = ref(false)
+const isShow = ref(false);
 
-const mobile = ref('')
+const mobile = ref("");
 
-const error = ref(false)
+const error = ref(false);
 
 // 显示窗口
 const open = () => {
-  mobile.value = ''
-  isShow.value = true
+  mobile.value = "";
+  isShow.value = true;
   nextTick(() => {
-    document.getElementById('serach-mobile')?.focus()
-  })
-}
+    document.getElementById("serach-mobile")?.focus();
+  });
+};
 
 // 关闭窗口
 const close = () => {
-  isShow.value = false
-}
+  isShow.value = false;
+};
 
 const onSubmit = () => {
-  if (mobile.value == '') return false
+  if (mobile.value == "") return false;
 
-  loading.value = true
+  loading.value = true;
   ServeSearchContact({
     mobile: mobile.value,
   })
-    .then(res => {
+    .then((res) => {
       if (res.code == 200) {
-        const payload = res.data as { id?: string | number } | undefined
-        if (payload?.id != null) proxy.$user(payload.id)
-        close()
+        const payload = res.data as { id?: string | number } | undefined;
+        if (payload?.id != null) proxy.$user(payload.id);
+        close();
       } else {
-        error.value = true
+        error.value = true;
       }
     })
     .finally(() => {
-      loading.value = false
-    })
-}
+      loading.value = false;
+    });
+};
 
 // 父组件通过 ref 调用 open()（im/src/views/message/index.vue）
-defineExpose({ open, close })
+defineExpose({ open, close });
 </script>
 <style lang="scss" scoped>
 .lum-dialog-box {

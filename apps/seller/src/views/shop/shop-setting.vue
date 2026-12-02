@@ -9,27 +9,53 @@
             </el-form-item>
             <el-form-item label="店铺地址" prop="storeAddressPath">
               <span>{{ form.storeAddressPath }}</span>
-              <el-button style="margin-left: 10px;" @click="handleChangeAddress('storeAddress')">选择</el-button>
+              <el-button style="margin-left: 10px" @click="handleChangeAddress('storeAddress')">
+                选择
+              </el-button>
             </el-form-item>
             <el-form-item label="详细地址" prop="shopAddressDetail">
-              <el-input v-model="form.storeAddressDetail" clearable style="width: 20%" maxlength="50" />
+              <el-input
+                v-model="form.storeAddressDetail"
+                clearable
+                style="width: 20%"
+                maxlength="50"
+              />
             </el-form-item>
             <el-form-item label="店铺LOGO">
               <upload-pic-thumb v-model="form.storeLogo" :multiple="false"></upload-pic-thumb>
             </el-form-item>
             <el-form-item label="店铺简介" prop="content" class="wangEditor">
-              <el-input type="textarea" :rows="8" v-model="form.storeDesc" style="width: 30%"></el-input>
+              <el-input
+                type="textarea"
+                :rows="8"
+                v-model="form.storeDesc"
+                style="width: 30%"
+              ></el-input>
             </el-form-item>
             <el-form-item label="店铺楼层" prop="content" class="wangEditor">
-              <el-switch :model-value="form.pageShow" @update:model-value="(v) => (form.pageShow = Boolean(v))" @change="pageShow" />
+              <el-switch
+                :model-value="form.pageShow"
+                @update:model-value="(v) => (form.pageShow = Boolean(v))"
+                @change="pageShow"
+              />
               <span class="desc">店铺楼层装修是否开启，开启后移动端PC端将会自动展示装修的内容</span>
             </el-form-item>
             <el-form-item label="开启自提" prop="content" class="wangEditor">
-              <el-switch :model-value="form.selfPickFlag" @update:model-value="(v) => (form.selfPickFlag = Boolean(v))" @change="changeSelfPickFlag" />
+              <el-switch
+                :model-value="form.selfPickFlag"
+                @update:model-value="(v) => (form.selfPickFlag = Boolean(v))"
+                @change="changeSelfPickFlag"
+              />
               <span class="desc">店铺是否开启自提功能</span>
             </el-form-item>
             <el-form-item>
-              <el-button @click="handleSubmit" :loading="submitLoading" type="primary" style="margin-right: 5px">修改
+              <el-button
+                @click="handleSubmit"
+                :loading="submitLoading"
+                type="primary"
+                style="margin-right: 5px"
+              >
+                修改
               </el-button>
             </el-form-item>
           </el-form>
@@ -179,10 +205,7 @@ function callbackAddress(val: AddressPicked): void {
       form.value.storeCenter = list[list.length - 1]?.center ?? "";
     }
   } else {
-    if (
-      currentKey.value === "storeAddress" ||
-      currentKey.value === "storeAddressstoreAddress"
-    ) {
+    if (currentKey.value === "storeAddress" || currentKey.value === "storeAddressstoreAddress") {
       form.value.storeAddressPath = String(picked.addr ?? "");
       form.value.storeAddressIdPath = String(picked.addrId ?? "");
       form.value.storeCenter = `${picked.position?.lng ?? ""},${picked.position?.lat ?? ""}`;

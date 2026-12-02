@@ -9,9 +9,13 @@
         class="suggest-item"
         @click="$emit('pick', item)"
       >
-        <span v-for="(part, index) in parts(item)" :key="index" :class="{ hit: part.hit }">{{ part.text }}</span>
+        <span v-for="(part, index) in parts(item)" :key="index" :class="{ hit: part.hit }">
+          {{ part.text }}
+        </span>
       </button>
-      <div v-if="!suggesting && !suggestions.length" class="suggest-empty">没有匹配的商品，回车查看全部结果</div>
+      <div v-if="!suggesting && !suggestions.length" class="suggest-empty">
+        没有匹配的商品，回车查看全部结果
+      </div>
     </div>
     <template v-else>
       <div v-if="history.length" class="suggest-section">
@@ -26,7 +30,9 @@
             type="button"
             class="suggest-tag"
             @click="$emit('pick', item)"
-          >{{ item }}</button>
+          >
+            {{ item }}
+          </button>
         </div>
       </div>
       <div v-if="hotWords.length" class="suggest-section">
@@ -38,7 +44,9 @@
             type="button"
             class="suggest-tag"
             @click="$emit('pick', item)"
-          >{{ item }}</button>
+          >
+            {{ item }}
+          </button>
         </div>
       </div>
     </template>

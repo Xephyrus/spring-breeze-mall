@@ -22,27 +22,23 @@
       >
         <div class="hero-top-info">
           <div class="hero-badge">SCENE CHANNEL</div>
-          <h3 class="hero-title">{{ options.heroTitle || '品质生活馆' }}</h3>
-          <p class="hero-sub">{{ options.heroSubtitle || '精选场景好物，一站购齐' }}</p>
+          <h3 class="hero-title">{{ options.heroTitle || "品质生活馆" }}</h3>
+          <p class="hero-sub">{{ options.heroSubtitle || "精选场景好物，一站购齐" }}</p>
         </div>
 
         <div class="hero-image-wrap">
           <img :src="heroImg" alt="channel hero" class="hero-img" />
           <div class="hero-cta-btn">
-            <span>{{ options.heroButtonText || '进入频道' }}</span>
+            <span>{{ options.heroButtonText || "进入频道" }}</span>
             <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
-              <path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/>
+              <path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z" />
             </svg>
           </div>
         </div>
 
         <!-- 专属活动入口 (Promos) -->
         <div class="hero-promos-wrap" v-if="promosList.length">
-          <div
-            v-for="(p, pIdx) in promosList"
-            :key="pIdx"
-            class="hero-promo-item"
-          >
+          <div v-for="(p, pIdx) in promosList" :key="pIdx" class="hero-promo-item">
             <span class="promo-tag" v-if="p.tag">{{ p.tag }}</span>
             <div class="promo-text-box">
               <span class="promo-title">{{ p.title }}</span>
@@ -59,11 +55,7 @@
         :class="`cols-${rightColumns}`"
         :style="{ gridTemplateColumns: `repeat(${rightColumns}, 1fr)` }"
       >
-        <div
-          v-for="(g, idx) in displayGoods"
-          :key="g.id || idx"
-          class="scene-goods-card"
-        >
+        <div v-for="(g, idx) in displayGoods" :key="g.id || idx" class="scene-goods-card">
           <div class="card-thumb-wrap">
             <img :src="g.thumbnail || defaultThumb" :alt="g.goodsName" class="goods-img" />
             <span class="scene-tag">场景精选</span>
@@ -87,43 +79,46 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed } from "vue";
 
 const props = defineProps({
   component: {
     type: Object,
-    default: () => ({})
+    default: () => ({}),
   },
   options: {
     type: Object,
-    default: () => ({})
+    default: () => ({}),
   },
   componentStyle: {
     type: Object,
-    default: () => ({})
-  }
+    default: () => ({}),
+  },
 });
 
-const defaultThumb = 'https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_1.png';
+const defaultThumb = "https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_1.png";
 
 const heroImg = computed(() => {
-  return props.options?.heroImage || 'https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/banner-floor/floor_banner_1.png';
+  return (
+    props.options?.heroImage ||
+    "https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/banner-floor/floor_banner_1.png"
+  );
 });
 
 const showHero = computed(() => {
-  const ratio = props.componentStyle?.widthRatio || '100%';
-  if (ratio === '16.67%' || ratio === '16.6%' || ratio === '33.33%' || ratio === '33.3%') {
+  const ratio = props.componentStyle?.widthRatio || "100%";
+  if (ratio === "16.67%" || ratio === "16.6%" || ratio === "33.33%" || ratio === "33.3%") {
     return false;
   }
   return true;
 });
 
 const rightColumns = computed(() => {
-  const ratio = props.componentStyle?.widthRatio || '100%';
-  if (ratio === '16.67%' || ratio === '16.6%') return 1;
-  if (ratio === '33.33%' || ratio === '33.3%') return 2;
-  if (ratio === '50%') return showHero.value ? 2 : 3;
-  if (ratio === '66.67%' || ratio === '66.6%') return showHero.value ? 3 : 4;
+  const ratio = props.componentStyle?.widthRatio || "100%";
+  if (ratio === "16.67%" || ratio === "16.6%") return 1;
+  if (ratio === "33.33%" || ratio === "33.3%") return 2;
+  if (ratio === "50%") return showHero.value ? 2 : 3;
+  if (ratio === "66.67%" || ratio === "66.6%") return showHero.value ? 3 : 4;
   return 3; // 100% 满宽时：左侧主视觉 (320px) + 右侧 3 列或 4 列双行
 });
 
@@ -132,18 +127,54 @@ const promosList = computed(() => {
     return props.options.promos;
   }
   return [
-    { title: '大牌补贴', desc: '领券最高减100', tag: '限时' },
-    { title: '新品驾到', desc: '官方正品首发', tag: '新品' }
+    { title: "大牌补贴", desc: "领券最高减100", tag: "限时" },
+    { title: "新品驾到", desc: "官方正品首发", tag: "新品" },
   ];
 });
 
 const defaultGoods = [
-  { id: '1', goodsName: '旗舰 5G 智能手机 12GB+256GB 超光影影像系统', price: '3999.00', originalPrice: '4599.00', thumbnail: 'https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_1.png' },
-  { id: '2', goodsName: '无线头戴式深度主动降噪蓝牙耳机 空间音频Hi-Res', price: '1099.00', originalPrice: '1499.00', thumbnail: 'https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_2.png' },
-  { id: '3', goodsName: '14英寸 全面屏轻薄商务笔记本电脑 酷睿i7 高刷防眩光', price: '5699.00', originalPrice: '6299.00', thumbnail: 'https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_3.png' },
-  { id: '4', goodsName: '运动健康专业监测智能手表 心率血氧长续航50米防水', price: '899.00', originalPrice: '1199.00', thumbnail: 'https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_4.png' },
-  { id: '5', goodsName: '意式半自动家用复古咖啡机 20Bar高压恒温萃取蒸汽奶泡', price: '899.00', originalPrice: '1280.00', thumbnail: 'https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_6.png' },
-  { id: '6', goodsName: '奢宠酵母焕活修护精华露 50ml 紧致淡纹抗皱滋养', price: '680.00', originalPrice: '890.00', thumbnail: 'https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_5.png' }
+  {
+    id: "1",
+    goodsName: "旗舰 5G 智能手机 12GB+256GB 超光影影像系统",
+    price: "3999.00",
+    originalPrice: "4599.00",
+    thumbnail: "https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_1.png",
+  },
+  {
+    id: "2",
+    goodsName: "无线头戴式深度主动降噪蓝牙耳机 空间音频Hi-Res",
+    price: "1099.00",
+    originalPrice: "1499.00",
+    thumbnail: "https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_2.png",
+  },
+  {
+    id: "3",
+    goodsName: "14英寸 全面屏轻薄商务笔记本电脑 酷睿i7 高刷防眩光",
+    price: "5699.00",
+    originalPrice: "6299.00",
+    thumbnail: "https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_3.png",
+  },
+  {
+    id: "4",
+    goodsName: "运动健康专业监测智能手表 心率血氧长续航50米防水",
+    price: "899.00",
+    originalPrice: "1199.00",
+    thumbnail: "https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_4.png",
+  },
+  {
+    id: "5",
+    goodsName: "意式半自动家用复古咖啡机 20Bar高压恒温萃取蒸汽奶泡",
+    price: "899.00",
+    originalPrice: "1280.00",
+    thumbnail: "https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_6.png",
+  },
+  {
+    id: "6",
+    goodsName: "奢宠酵母焕活修护精华露 50ml 紧致淡纹抗皱滋养",
+    price: "680.00",
+    originalPrice: "890.00",
+    thumbnail: "https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_5.png",
+  },
 ];
 
 const displayGoods = computed(() => {
@@ -157,13 +188,13 @@ const displayGoods = computed(() => {
 const customStyle = computed(() => {
   const s = props.componentStyle || {};
   return {
-    backgroundColor: s.backgroundColor || '#ffffff',
+    backgroundColor: s.backgroundColor || "#ffffff",
     padding: Array.isArray(s.padding)
       ? `${s.padding[0]}px ${s.padding[1]}px ${s.padding[2]}px ${s.padding[3]}px`
-      : '16px 20px',
+      : "16px 20px",
     borderRadius: Array.isArray(s.radius)
       ? `${s.radius[0]}px ${s.radius[1]}px ${s.radius[2]}px ${s.radius[3]}px`
-      : '12px'
+      : "12px",
   };
 });
 </script>

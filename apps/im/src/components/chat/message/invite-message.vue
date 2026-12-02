@@ -4,12 +4,12 @@
       <a @click="toUser(invite.operateUser?.id)">
         {{ invite.operateUser?.nickname }}
       </a>
-      <span>{{ invite.type == 1 ? '邀请了' : '将' }}</span>
+      <span>{{ invite.type == 1 ? "邀请了" : "将" }}</span>
       <template v-for="(user, uidx) in invite.users ?? []" :key="user.id">
         <a @click="toUser(user.id)">{{ user.nickname }}</a>
         <em v-show="Number(uidx) < (invite.users ?? []).length - 1">、</em>
       </template>
-      <span>{{ invite.type == 1 ? '加入了群聊' : '踢出了群聊' }}</span>
+      <span>{{ invite.type == 1 ? "加入了群聊" : "踢出了群聊" }}</span>
     </div>
 
     <div v-else-if="invite.type == 2" class="system-msg">
@@ -24,20 +24,20 @@
 import type { PropType } from "vue";
 import type { Id, InvitePayload } from "@/types/vo";
 
-defineOptions({ name: 'InviteMessage' })
+defineOptions({ name: "InviteMessage" });
 
 defineProps({
   invite: {
     type: Object as PropType<InvitePayload>,
     required: true,
   },
-})
+});
 
-const emit = defineEmits(['cat'])
+const emit = defineEmits(["cat"]);
 
 function toUser(userId: Id | undefined) {
-  if (userId == null) return
-  emit('cat', userId)
+  if (userId == null) return;
+  emit("cat", userId);
 }
 </script>
 <style lang="scss" scoped>

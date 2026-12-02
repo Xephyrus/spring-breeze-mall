@@ -18,13 +18,23 @@
           />
         </el-form-item>
         <el-form-item label="付款状态" prop="orderStatus">
-          <el-select v-model="searchForm.payStatus" placeholder="请选择" clearable style="width: 240px">
+          <el-select
+            v-model="searchForm.payStatus"
+            placeholder="请选择"
+            clearable
+            style="width: 240px"
+          >
             <el-option label="未付款" value="UNPAID" />
             <el-option label="已付款" value="PAID" />
           </el-select>
         </el-form-item>
         <el-form-item label="支付方式" prop="orderStatus">
-          <el-select v-model="searchForm.paymentMethod" placeholder="请选择" clearable style="width: 240px">
+          <el-select
+            v-model="searchForm.paymentMethod"
+            placeholder="请选择"
+            clearable
+            style="width: 240px"
+          >
             <el-option label="全部" value="" />
             <el-option label="微信" value="WECHAT" />
             <el-option label="支付宝" value="ALIPAY" />
@@ -55,7 +65,9 @@
               <el-tag v-if="row.paymentMethod === 'WECHAT'" type="success">微信</el-tag>
               <el-tag v-else-if="row.paymentMethod === 'ALIPAY'" type="primary">支付宝</el-tag>
               <el-tag v-else-if="row.paymentMethod === 'WALLET'" type="info">余额支付</el-tag>
-              <el-tag v-else-if="row.paymentMethod === 'BANK_TRANSFER'" type="warning">银行转帐</el-tag>
+              <el-tag v-else-if="row.paymentMethod === 'BANK_TRANSFER'" type="warning">
+                银行转帐
+              </el-tag>
               <el-tag v-else>暂未付款</el-tag>
             </template>
           </template>
@@ -68,7 +80,9 @@
         <el-table-column label="客户端" width="130">
           <template #default="{ row }">
             <span v-if="row">
-              <span v-if="row.clientType === 'WECHAT_MP' || row.clientType === '小程序'">小程序</span>
+              <span v-if="row.clientType === 'WECHAT_MP' || row.clientType === '小程序'">
+                小程序
+              </span>
               <span v-else-if="row.clientType === 'APP'">APP</span>
               <span v-else-if="row.clientType === 'PC'">PC网页</span>
               <span v-else-if="row.clientType === 'H5' || row.clientType === 'wap'">移动端</span>
@@ -96,7 +110,15 @@
       </el-table>
 
       <div class="mt_10" style="display: flex; justify-content: flex-end">
-        <TablePager v-model:page="searchForm.pageNumber" v-model:size="searchForm.pageSize" :total="total" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[20, 50, 100]" @current-change="changePage" @size-change="changePageSize" />
+        <TablePager
+          v-model:page="searchForm.pageNumber"
+          v-model:size="searchForm.pageSize"
+          :total="total"
+          layout="total, sizes, prev, pager, next, jumper"
+          :page-sizes="[20, 50, 100]"
+          @current-change="changePage"
+          @size-change="changePageSize"
+        />
       </div>
     </el-card>
   </div>
@@ -111,14 +133,11 @@ defineOptions({ name: "paymentLog" });
 
 const searchFormRef = ref<{ resetFields?: () => void } | null>(null);
 
-const { loading, data, total, searchForm, getDataList } = useTable(
-  API_Order.paymentLog,
-  {
-    pageSize: 20,
-    immediate: false,
-    form: { sort: "createTime", order: "desc", sn: "", payStatus: "", startDate: "", endDate: "" },
-  }
-);
+const { loading, data, total, searchForm, getDataList } = useTable(API_Order.paymentLog, {
+  pageSize: 20,
+  immediate: false,
+  form: { sort: "createTime", order: "desc", sn: "", payStatus: "", startDate: "", endDate: "" },
+});
 
 function init() {
   getDataList();

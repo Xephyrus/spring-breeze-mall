@@ -4,12 +4,13 @@
     <div class="aside">
       <div class="title">{{ actName }}</div>
       <div class="hour">
-        <span>{{ currHour }}:00</span>点场 倒计时
+        <span>{{ currHour }}:00</span>
+        点场 倒计时
       </div>
       <div class="count-down" v-if="actStatus === 1">
-        <span>{{ hours }}</span
-        ><span>{{ minutes }}</span
-        ><span>{{ seconds }}</span>
+        <span>{{ hours }}</span>
+        <span>{{ minutes }}</span>
+        <span>{{ seconds }}</span>
       </div>
       <div class="act-status" v-else>
         {{ actStatus == 0 ? "未开始" : "已结束" }}
@@ -17,11 +18,7 @@
     </div>
     <div class="section">
       <div class="seckill-list">
-        <div
-          class="seckill-item"
-          v-for="(item, index) in options.list[0].goodsList"
-          :key="index"
-        >
+        <div class="seckill-item" v-for="(item, index) in options.list[0].goodsList" :key="index">
           <div class="content">
             <img :src="item.img" width="140" height="140" :alt="item.name" />
             <div class="ellipsis">{{ item.name }}</div>
@@ -116,10 +113,7 @@ function countDown(list: SeckillSlot[] | undefined) {
       if (nowHour == Number(list[i].time)) {
         currHour.value = Number(list[i].time ?? 0);
       }
-      if (
-        nowHour > Number(list[i].time) &&
-        nowHour < Number(list[i].time ?? 0) + 2
-      ) {
+      if (nowHour > Number(list[i].time) && nowHour < Number(list[i].time ?? 0) + 2) {
         currHour.value = Number(list[i].time ?? 0);
       }
     }
@@ -127,10 +121,7 @@ function countDown(list: SeckillSlot[] | undefined) {
     let zeroTime = new Date(new Date().toLocaleDateString()).getTime();
     // 活动倒计时
     diffSeconds.value = Math.floor(
-      (zeroTime +
-        3600 * 1000 * (Number(currHour.value) + 2) -
-        new Date().getTime()) /
-        1000
+      (zeroTime + 3600 * 1000 * (Number(currHour.value) + 2) - new Date().getTime()) / 1000,
     );
     interval.value = setInterval(() => {
       diffSeconds.value--;
@@ -144,7 +135,7 @@ function countDown(list: SeckillSlot[] | undefined) {
   height: 260px;
   display: flex;
   position: relative;
-  .desc{
+  .desc {
     position: absolute;
     color: $theme_color;
     left: 200px;

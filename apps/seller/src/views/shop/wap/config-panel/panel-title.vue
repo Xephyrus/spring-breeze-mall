@@ -34,9 +34,9 @@
           <div class="ctrl-label">右侧按钮</div>
           <div class="ctrl-body">
             <el-radio-group
-          :model-value="item.showMore"
-          @update:model-value="(v) => (item.showMore = Boolean(v))"
-        >
+              :model-value="item.showMore"
+              @update:model-value="(v) => (item.showMore = Boolean(v))"
+            >
               <el-radio :value="true">显示</el-radio>
               <el-radio :value="false">隐藏</el-radio>
             </el-radio-group>
@@ -66,7 +66,10 @@
         <div class="ctrl-row">
           <div class="ctrl-label">风格</div>
           <div class="ctrl-body">
-            <el-radio-group :model-value="item.bgType" @update:model-value="(v) => (item.bgType = v == null ? undefined : String(v))">
+            <el-radio-group
+              :model-value="item.bgType"
+              @update:model-value="(v) => (item.bgType = v == null ? undefined : String(v))"
+            >
               <el-radio value="image">背景图片</el-radio>
               <el-radio value="color">背景色</el-radio>
             </el-radio-group>
@@ -76,9 +79,9 @@
           <div class="ctrl-label">背景色</div>
           <div class="ctrl-body">
             <el-color-picker
-          :model-value="item.bk_color"
-          @update:model-value="(v) => (item.bk_color = v ?? '')"
-        />
+              :model-value="item.bk_color"
+              @update:model-value="(v) => (item.bk_color = v ?? '')"
+            />
             <el-input v-model="item.bk_color" class="ctrl-color-input" />
           </div>
         </div>
@@ -119,7 +122,11 @@
         <color-field v-model="item.color1" label="副标题颜色" :default-value="defaults.color1" />
         <slider-field v-model="item.subFontSize" label="副标题文字" :min="10" :max="30" />
         <template v-if="item.showMore">
-          <color-field v-model="item.moreColor" label="按钮颜色" :default-value="defaults.moreColor" />
+          <color-field
+            v-model="item.moreColor"
+            label="按钮颜色"
+            :default-value="defaults.moreColor"
+          />
           <slider-field v-model="item.moreFontSize" label="按钮文字" :min="10" :max="24" />
         </template>
       </div>

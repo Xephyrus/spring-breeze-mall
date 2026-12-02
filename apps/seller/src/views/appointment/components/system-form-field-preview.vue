@@ -27,7 +27,10 @@
       >
         <div class="opt-pack">
           <div v-for="(opt, idx) in field.options" :key="opt.value" class="opt-item">
-            <span class="fake-radio" :class="{ 'is-checked': idx === field.default_option_index }" />
+            <span
+              class="fake-radio"
+              :class="{ 'is-checked': idx === field.default_option_index }"
+            />
             <span class="opt-text">{{ opt.label }}</span>
           </div>
         </div>

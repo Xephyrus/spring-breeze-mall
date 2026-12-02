@@ -10,16 +10,24 @@
       <el-descriptions v-if="detail.id" :column="2" border>
         <el-descriptions-item label="报损单号">{{ detail.sn }}</el-descriptions-item>
         <el-descriptions-item label="状态">
-          <el-tag :type="damageStatusTag(detail.status)">{{ damageStatusText(detail.status) }}</el-tag>
+          <el-tag :type="damageStatusTag(detail.status)">
+            {{ damageStatusText(detail.status) }}
+          </el-tag>
         </el-descriptions-item>
-        <el-descriptions-item label="创建人">{{ detail.makerName || detail.createBy || "-" }}</el-descriptions-item>
+        <el-descriptions-item label="创建人">
+          {{ detail.makerName || detail.createBy || "-" }}
+        </el-descriptions-item>
         <el-descriptions-item label="创建时间">{{ detail.createTime || "-" }}</el-descriptions-item>
         <el-descriptions-item label="审核人">{{ detail.auditorName || "-" }}</el-descriptions-item>
         <el-descriptions-item label="审核时间">{{ detail.auditTime || "-" }}</el-descriptions-item>
         <el-descriptions-item label="报损日期">{{ detail.damageDate }}</el-descriptions-item>
         <el-descriptions-item label="总数量">{{ detail.totalQuantity }}</el-descriptions-item>
-        <el-descriptions-item label="总金额">￥{{ formatMoney(detail.totalAmount) }}</el-descriptions-item>
-        <el-descriptions-item label="备注" :span="2">{{ detail.remark || "-" }}</el-descriptions-item>
+        <el-descriptions-item label="总金额">
+          ￥{{ formatMoney(detail.totalAmount) }}
+        </el-descriptions-item>
+        <el-descriptions-item label="备注" :span="2">
+          {{ detail.remark || "-" }}
+        </el-descriptions-item>
       </el-descriptions>
       <el-table :data="items" border class="mt_10 item-table" style="width: 100%">
         <el-table-column prop="goodsName" label="商品名称" class-name="goods-name-col" width="200">
@@ -50,9 +58,6 @@ import { damageStatusText, damageStatusTag, formatMoney } from "../constants";
 defineOptions({ name: "manager-damage-report-detail" });
 
 const route = useRoute();
-
-
-
 
 const detail = ref<DamageDetail>({});
 

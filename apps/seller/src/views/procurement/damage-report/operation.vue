@@ -12,17 +12,35 @@
         <el-descriptions :column="2" border>
           <el-descriptions-item label="报损单号">{{ detail.sn || "-" }}</el-descriptions-item>
           <el-descriptions-item label="状态">
-            <el-tag :type="damageStatusTag(detail.status)">{{ damageStatusText(detail.status) }}</el-tag>
+            <el-tag :type="damageStatusTag(detail.status)">
+              {{ damageStatusText(detail.status) }}
+            </el-tag>
           </el-descriptions-item>
-          <el-descriptions-item label="创建人">{{ detail.makerName || detail.createBy || "-" }}</el-descriptions-item>
-          <el-descriptions-item label="创建时间">{{ detail.createTime || "-" }}</el-descriptions-item>
-          <el-descriptions-item label="审核人">{{ detail.auditorName || "-" }}</el-descriptions-item>
-          <el-descriptions-item label="审核时间">{{ detail.auditTime || "-" }}</el-descriptions-item>
-          <el-descriptions-item label="报损日期">{{ detail.damageDate || "-" }}</el-descriptions-item>
+          <el-descriptions-item label="创建人">
+            {{ detail.makerName || detail.createBy || "-" }}
+          </el-descriptions-item>
+          <el-descriptions-item label="创建时间">
+            {{ detail.createTime || "-" }}
+          </el-descriptions-item>
+          <el-descriptions-item label="审核人">
+            {{ detail.auditorName || "-" }}
+          </el-descriptions-item>
+          <el-descriptions-item label="审核时间">
+            {{ detail.auditTime || "-" }}
+          </el-descriptions-item>
+          <el-descriptions-item label="报损日期">
+            {{ detail.damageDate || "-" }}
+          </el-descriptions-item>
           <el-descriptions-item label="报损原因">{{ reasonText }}</el-descriptions-item>
-          <el-descriptions-item label="报损数量">{{ detail.totalQuantity ?? "-" }}</el-descriptions-item>
-          <el-descriptions-item label="报损金额">￥{{ formatMoney(detail.totalAmount) }}</el-descriptions-item>
-          <el-descriptions-item label="备注" :span="2">{{ detail.remark || "-" }}</el-descriptions-item>
+          <el-descriptions-item label="报损数量">
+            {{ detail.totalQuantity ?? "-" }}
+          </el-descriptions-item>
+          <el-descriptions-item label="报损金额">
+            ￥{{ formatMoney(detail.totalAmount) }}
+          </el-descriptions-item>
+          <el-descriptions-item label="备注" :span="2">
+            {{ detail.remark || "-" }}
+          </el-descriptions-item>
         </el-descriptions>
         <el-form label-width="100px" class="mt_10">
           <el-form-item label="凭证图片">
@@ -38,7 +56,12 @@
           </el-form-item>
         </el-form>
         <el-table :data="items" border class="mt_10 item-table" style="width: 100%">
-          <el-table-column prop="goodsName" label="商品名称" class-name="goods-name-col" width="200">
+          <el-table-column
+            prop="goodsName"
+            label="商品名称"
+            class-name="goods-name-col"
+            width="200"
+          >
             <template #default="{ row }">{{ row.goodsName }}</template>
           </el-table-column>
           <el-table-column prop="skuId" label="SKU ID" class-name="sku-id-col" width="200">
@@ -55,97 +78,118 @@
       </template>
 
       <template v-else>
-      <el-form :model="form" label-width="100px">
-        <el-form-item label="报损日期">
-          <el-date-picker
-            v-model="form.damageDate"
-            type="date"
-            value-format="YYYY-MM-DD"
-            :disabled="readonly"
-            placeholder="报损日期"
-            style="width: 200px"
-          />
-        </el-form-item>
-        <el-form-item label="报损原因">
-          <el-select
-            v-model="form.damageReasonId"
-            :disabled="readonly"
-            placeholder="请选择报损原因"
-            style="width: 300px"
+        <el-form :model="form" label-width="100px">
+          <el-form-item label="报损日期">
+            <el-date-picker
+              v-model="form.damageDate"
+              type="date"
+              value-format="YYYY-MM-DD"
+              :disabled="readonly"
+              placeholder="报损日期"
+              style="width: 200px"
+            />
+          </el-form-item>
+          <el-form-item label="报损原因">
+            <el-select
+              v-model="form.damageReasonId"
+              :disabled="readonly"
+              placeholder="请选择报损原因"
+              style="width: 300px"
+            >
+              <el-option
+                v-for="item in reasonOptions"
+                :key="item.id"
+                :label="item.reason"
+                :value="item.id ?? item.reason ?? ''"
+              />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="备注">
+            <el-input
+              v-model="form.remark"
+              type="textarea"
+              :rows="2"
+              :disabled="readonly"
+              style="max-width: 600px"
+            />
+          </el-form-item>
+          <el-form-item label="凭证图片">
+            <upload-pic-thumb
+              v-model="form.evidence"
+              :limit="5"
+              :disable="readonly"
+              :is-view="readonly"
+            />
+          </el-form-item>
+        </el-form>
+
+        <div v-if="!readonly" class="operation padding-row">
+          <el-button type="primary" @click="openSkuPicker">添加商品</el-button>
+        </div>
+
+        <el-table :data="items" border class="mt_10 item-table" style="width: 100%">
+          <el-table-column
+            prop="goodsName"
+            label="商品名称"
+            class-name="goods-name-col"
+            width="200"
           >
-            <el-option
-              v-for="item in reasonOptions"
-              :key="item.id"
-              :label="item.reason"
-              :value="item.id ?? item.reason ?? ''"
-            />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="备注">
-          <el-input
-            v-model="form.remark"
-            type="textarea"
-            :rows="2"
-            :disabled="readonly"
-            style="max-width: 600px"
-          />
-        </el-form-item>
-        <el-form-item label="凭证图片">
-          <upload-pic-thumb v-model="form.evidence" :limit="5" :disable="readonly" :is-view="readonly" />
-        </el-form-item>
-      </el-form>
+            <template #default="{ row }">{{ row.goodsName }}</template>
+          </el-table-column>
+          <el-table-column prop="skuId" label="SKU ID" class-name="sku-id-col" width="200">
+            <template #default="{ row }">{{ row.skuId }}</template>
+          </el-table-column>
+          <el-table-column label="报损数量" width="100" align="center">
+            <template #default="{ row }">
+              <el-input
+                v-if="!readonly"
+                v-model="row.quantity"
+                class="cell-input"
+                @blur="onQuantityBlur(row)"
+              />
+              <span v-else>{{ row.quantity }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="单价" width="110" align="center">
+            <template #default="{ row }">
+              <el-input
+                v-if="!readonly"
+                v-model="row.unitPrice"
+                class="cell-input"
+                @blur="onUnitPriceBlur(row)"
+              />
+              <span v-else>￥{{ formatMoney(row.unitPrice) }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="金额" width="100" align="right">
+            <template #default="{ row }">￥{{ formatMoney(row.amount) }}</template>
+          </el-table-column>
+          <el-table-column v-if="!readonly" label="操作" width="70" align="right" fixed="right">
+            <template #default="{ $index }">
+              <a class="link-text" @click="removeItem($index)">删除</a>
+            </template>
+          </el-table-column>
+        </el-table>
 
-      <div v-if="!readonly" class="operation padding-row">
-        <el-button type="primary" @click="openSkuPicker">添加商品</el-button>
-      </div>
+        <div class="summary mt_10">
+          <span>
+            合计数量：
+            <b>{{ totalQuantity }}</b>
+          </span>
+          <span class="ml_20">
+            合计金额：
+            <b>￥{{ formatMoney(totalAmount) }}</b>
+          </span>
+        </div>
 
-      <el-table :data="items" border class="mt_10 item-table" style="width: 100%">
-        <el-table-column prop="goodsName" label="商品名称" class-name="goods-name-col" width="200">
-          <template #default="{ row }">{{ row.goodsName }}</template>
-        </el-table-column>
-        <el-table-column prop="skuId" label="SKU ID" class-name="sku-id-col" width="200">
-          <template #default="{ row }">{{ row.skuId }}</template>
-        </el-table-column>        <el-table-column label="报损数量" width="100" align="center">
-          <template #default="{ row }">
-            <el-input
-              v-if="!readonly"
-              v-model="row.quantity"
-              class="cell-input"
-              @blur="onQuantityBlur(row)"
-            />
-            <span v-else>{{ row.quantity }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column label="单价" width="110" align="center">
-          <template #default="{ row }">
-            <el-input
-              v-if="!readonly"
-              v-model="row.unitPrice"
-              class="cell-input"
-              @blur="onUnitPriceBlur(row)"
-            />
-            <span v-else>￥{{ formatMoney(row.unitPrice) }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column label="金额" width="100" align="right">
-          <template #default="{ row }">￥{{ formatMoney(row.amount) }}</template>
-        </el-table-column>
-        <el-table-column v-if="!readonly" label="操作" width="70" align="right" fixed="right">
-          <template #default="{ $index }">
-            <a class="link-text" @click="removeItem($index)">删除</a>
-          </template>
-        </el-table-column>
-      </el-table>
-
-      <div class="summary mt_10">
-        <span>合计数量：<b>{{ totalQuantity }}</b></span>
-        <span class="ml_20">合计金额：<b>￥{{ formatMoney(totalAmount) }}</b></span>
-      </div>
-
-      <div class="footer-actions mt_20">
-        <el-button type="primary" :loading="submitLoading" @click="handleSave(false)">保存草稿</el-button>
-        <el-button type="success" :loading="submitLoading" @click="handleSave(true)">保存并提交</el-button>
-      </div>
+        <div class="footer-actions mt_20">
+          <el-button type="primary" :loading="submitLoading" @click="handleSave(false)">
+            保存草稿
+          </el-button>
+          <el-button type="success" :loading="submitLoading" @click="handleSave(true)">
+            保存并提交
+          </el-button>
+        </div>
       </template>
     </el-card>
 
@@ -253,11 +297,11 @@ const reasonText = computed(() => {
 });
 
 const totalQuantity = computed(() =>
-  items.value.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0)
+  items.value.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0),
 );
 
 const totalAmount = computed(() =>
-  items.value.reduce((sum, item) => sum + (Number(item.amount) || 0), 0)
+  items.value.reduce((sum, item) => sum + (Number(item.amount) || 0), 0),
 );
 
 onMounted(() => {
@@ -278,9 +322,7 @@ function queryId(): string {
 function loadReasons() {
   getStockReasonList({ category: "DAMAGE", pageNumber: 1, pageSize: 100 }).then((res) => {
     if (res.success) {
-      const page = res.result as unknown as
-        | { records?: StockReasonOption[] }
-        | undefined;
+      const page = res.result as unknown as { records?: StockReasonOption[] } | undefined;
       reasonOptions.value = page?.records ?? [];
     }
   });

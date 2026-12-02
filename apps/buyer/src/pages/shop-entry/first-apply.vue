@@ -12,78 +12,46 @@
     >
       <div class="section-title">基础信息</div>
       <el-form-item prop="companyName" label="公司名称">
-        <el-input
-          type="text"
-          v-model="form.companyName"
-          placeholder="请填写公司名称"
-        />
+        <el-input type="text" v-model="form.companyName" placeholder="请填写公司名称" />
       </el-form-item>
       <el-form-item prop="companyAddressIdPath" label="公司所在地">
         <div class="address-select" @click="openMap">
           <el-icon class="addr-icon"><Location /></el-icon>
           <span class="addr-text" :class="{ placeholder: !form.companyAddressPath }">
-            {{ form.companyAddressPath || '请选择公司所在地' }}
+            {{ form.companyAddressPath || "请选择公司所在地" }}
           </span>
-          <span class="addr-action">{{ form.companyAddressPath ? '重新选择' : '选择' }}</span>
+          <span class="addr-action">{{ form.companyAddressPath ? "重新选择" : "选择" }}</span>
         </div>
       </el-form-item>
       <el-form-item prop="companyAddress" label="公司详细地址">
-        <el-input
-          type="text"
-          v-model="form.companyAddress"
-          placeholder="请填写公司详细地址"
-        />
+        <el-input type="text" v-model="form.companyAddress" placeholder="请填写公司详细地址" />
       </el-form-item>
       <el-form-item prop="employeeNum" label="员工总数">
-        <el-input
-          type="text"
-          v-model="form.employeeNum"
-          placeholder="请填写公司员工总数"
-          ><template #append><span>人</span></template></el-input>
+        <el-input type="text" v-model="form.employeeNum" placeholder="请填写公司员工总数">
+          <template #append><span>人</span></template>
+        </el-input>
       </el-form-item>
       <el-form-item prop="companyPhone" label="公司电话">
-        <el-input
-          type="text"
-          v-model="form.companyPhone"
-          placeholder="请填写公司电话"
-          ></el-input>
+        <el-input type="text" v-model="form.companyPhone" placeholder="请填写公司电话"></el-input>
       </el-form-item>
       <el-form-item prop="registeredCapital" label="注册资金">
-        <el-input
-          type="text"
-          v-model="form.registeredCapital"
-          placeholder="请填写注册资金"
-          ><template #append><span>万元</span></template></el-input>
+        <el-input type="text" v-model="form.registeredCapital" placeholder="请填写注册资金">
+          <template #append><span>万元</span></template>
+        </el-input>
       </el-form-item>
       <el-form-item prop="linkName" label="联系人姓名">
-        <el-input
-          type="text"
-          v-model="form.linkName"
-          placeholder="请填写联系人姓名"
-        />
+        <el-input type="text" v-model="form.linkName" placeholder="请填写联系人姓名" />
       </el-form-item>
       <el-form-item prop="linkPhone" label="联系人电话">
-        <el-input
-          type="text"
-          v-model="form.linkPhone"
-          placeholder="请填写联系人电话"
-        />
+        <el-input type="text" v-model="form.linkPhone" placeholder="请填写联系人电话" />
       </el-form-item>
       <el-form-item prop="companyEmail" label="电子邮箱">
-        <el-input
-          type="text"
-          v-model="form.companyEmail"
-          placeholder="请填写电子邮箱"
-        />
+        <el-input type="text" v-model="form.companyEmail" placeholder="请填写电子邮箱" />
       </el-form-item>
 
       <div class="section-title">营业执照信息</div>
       <el-form-item prop="licenseNum" label="营业执照号">
-        <el-input
-          type="text"
-          v-model="form.licenseNum"
-          placeholder="请填写营业执照号"
-        />
+        <el-input type="text" v-model="form.licenseNum" placeholder="请填写营业执照号" />
       </el-form-item>
       <el-form-item prop="scope" label="法定经营范围">
         <el-input
@@ -117,11 +85,7 @@
             请压缩图片在2M以内，格式为gif、jpg、png，并确保文字清晰，以免上传或审核失败，仅可上传1张
           </div>
           <div class="img-list-wrap">
-            <div
-              class="img-list"
-              v-for="(item, index) in form.licencePhoto"
-              :key="index"
-            >
+            <div class="img-list" v-for="(item, index) in form.licencePhoto" :key="index">
               <img :src="item" alt="" />
               <div class="cover">
                 <el-icon @click="handleView(item)"><View /></el-icon>
@@ -142,11 +106,7 @@
         />
       </el-form-item>
       <el-form-item prop="legalId" label="法人证件号">
-        <el-input
-          type="text"
-          v-model="form.legalId"
-          placeholder="请输入法人证件号"
-        />
+        <el-input type="text" v-model="form.legalId" placeholder="请输入法人证件号" />
       </el-form-item>
       <el-form-item prop="legalPhoto" label="法人证件电子版">
         <div class="upload-wrap">
@@ -167,15 +127,9 @@
               <span>上传法人证件</span>
             </div>
           </el-upload>
-          <div class="describe">
-            请压缩图片在2M以内，身份证正反面两张照片，确保图片清晰无缺角
-          </div>
+          <div class="describe">请压缩图片在2M以内，身份证正反面两张照片，确保图片清晰无缺角</div>
           <div class="img-list-wrap">
-            <div
-              class="img-list"
-              v-for="(item, index) in form.legalPhoto"
-              :key="index"
-            >
+            <div class="img-list" v-for="(item, index) in form.legalPhoto" :key="index">
               <img :src="item" alt="" />
               <div class="cover">
                 <el-icon @click="handleView(item)"><View /></el-icon>
@@ -187,9 +141,9 @@
       </el-form-item>
       <el-form-item>
         <div class="form-actions">
-          <el-button type="primary" size="large" :loading="loading" @click="next"
-            >下一步：填写财务资质信息</el-button
-          >
+          <el-button type="primary" size="large" :loading="loading" @click="next">
+            下一步：填写财务资质信息
+          </el-button>
         </div>
       </el-form-item>
     </el-form>
@@ -204,15 +158,15 @@
 import { onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
 import type { FormInstance } from "element-plus";
 import { Message } from "@/utils/message";
-import { Delete, Loading, Location, Plus, View } from '@element-plus/icons-vue';
-import { applyFirst } from '@/api/shopentry';
+import { Delete, Loading, Location, Plus, View } from "@element-plus/icons-vue";
+import { applyFirst } from "@/api/shopentry";
 import * as RegExp from "@spring-breeze/shared/regexp";
 import multipleMap from "@/components/map/multiple-map.vue";
-import storage from '@/plugins/storage';
-import { buyerUrl } from '@/plugins/request.js';
-import type { ShopEntryForm, VoRow } from '@/types/vo/common';
+import storage from "@/plugins/storage";
+import { buyerUrl } from "@/plugins/request.js";
+import type { ShopEntryForm, VoRow } from "@/types/vo/common";
 
-const FIRST_APPLY_DRAFT_KEY = 'shopEntryFirstDraft';
+const FIRST_APPLY_DRAFT_KEY = "shopEntryFirstDraft";
 
 /** 地区选择器返回的单个地区节点（multiple-map 组件按层级给出） */
 interface MapRegionNode {
@@ -229,8 +183,7 @@ interface MapPickedAddress {
 
 /** 地图组件 callback 事件载荷：地区选择（select）或地图选点（map） */
 type MapCallbackPayload =
-  | { type: "select"; data: MapRegionNode[] }
-  | { type: "map"; data: MapPickedAddress };
+  { type: "select"; data: MapRegionNode[] } | { type: "map"; data: MapPickedAddress };
 
 /** el-upload 成功回调的响应体（后端统一返回 { success, message, result }） */
 interface UploadResponse {
@@ -239,78 +192,74 @@ interface UploadResponse {
   result?: string;
 }
 
-const emit = defineEmits(['change']);
+const emit = defineEmits(["change"]);
 
 const props = defineProps({
   content: {
     default: () => ({}),
-    type: Object
-  }
+    type: Object,
+  },
 });
 
 const firstFormRef = ref<FormInstance | null>(null);
 
 const map = ref<{ open: () => void } | null>(null);
 
-const action = buyerUrl + '/buyer/common/upload/file'; // 上传地址
+const action = buyerUrl + "/buyer/common/upload/file"; // 上传地址
 const accessToken = reactive<VoRow>({}); // 验证token
 const visible = ref(false); // 预览图片
 const loading = ref(false); // 加载状态
 
-const previewPicture = ref(''); // 预览图片url
-const form = ref<ShopEntryForm>({ // 表单数据
-  companyName: '',
-  companyAddressIdPath: '',
-  companyAddressPath: '',
-  companyAddress: '',
-  employeeNum: '',
-  companyPhone: '',
-  registeredCapital: '',
-  linkName: '',
-  linkPhone: '',
-  companyEmail: '',
-  licenseNum: '',
-  scope: '',
-  legalName: '',
-  legalId: '',
+const previewPicture = ref(""); // 预览图片url
+const form = ref<ShopEntryForm>({
+  // 表单数据
+  companyName: "",
+  companyAddressIdPath: "",
+  companyAddressPath: "",
+  companyAddress: "",
+  employeeNum: "",
+  companyPhone: "",
+  registeredCapital: "",
+  linkName: "",
+  linkPhone: "",
+  companyEmail: "",
+  licenseNum: "",
+  scope: "",
+  legalName: "",
+  legalId: "",
   legalPhoto: [],
-  licencePhoto: []
+  licencePhoto: [],
 });
 
-const rules = { // 验证规则
-  companyName: [{ required: true, message: '请填写公司名称' }],
-  companyAddressIdPath: [{ required: true, message: '请选择公司所在地' }],
-  companyAddress: [{ required: true, message: '请填写公司详细地址' }],
+const rules = {
+  // 验证规则
+  companyName: [{ required: true, message: "请填写公司名称" }],
+  companyAddressIdPath: [{ required: true, message: "请选择公司所在地" }],
+  companyAddress: [{ required: true, message: "请填写公司详细地址" }],
   employeeNum: [
-    { required: true, message: '请填写公司员工总数' },
-    { pattern: RegExp.positiveInteger, message: '只能填写正整数' }
+    { required: true, message: "请填写公司员工总数" },
+    { pattern: RegExp.positiveInteger, message: "只能填写正整数" },
   ],
   registeredCapital: [
-    { required: true, message: '请填写公司注册资金' },
-    { pattern: RegExp.positiveInteger, message: '只能填写正整数' }
+    { required: true, message: "请填写公司注册资金" },
+    { pattern: RegExp.positiveInteger, message: "只能填写正整数" },
   ],
-  linkName: [{ required: true, message: '请填写联系人姓名' }],
+  linkName: [{ required: true, message: "请填写联系人姓名" }],
   linkPhone: [
-    { required: true, message: '请填写联系人电话' },
-    { pattern: RegExp.mobile, message: '请填写正确的号码' }
+    { required: true, message: "请填写联系人电话" },
+    { pattern: RegExp.mobile, message: "请填写正确的号码" },
   ],
-  companyPhone: [
-    { required: true, message: '请填写公司电话' }
-  ],
+  companyPhone: [{ required: true, message: "请填写公司电话" }],
   companyEmail: [
-    { required: true, message: '请填写电子邮箱' },
-    { type: 'email', message: '请输入正确的邮箱' }
+    { required: true, message: "请填写电子邮箱" },
+    { type: "email", message: "请输入正确的邮箱" },
   ],
-  licenseNum: [
-    { required: true, message: '请填写营业执照号' }
-  ],
-  scope: [{ required: true, message: '请填写营业执照所示经营范围' }],
-  legalPhoto: [{ required: true, message: '请上传法人身份证照片' }],
-  licencePhoto: [{ required: true, message: '请上传营业执照' }],
-  legalName: [{ required: true, message: '请输入法人姓名' }],
-  legalId: [
-    { required: true, message: '请输入法人证件号' }
-  ]
+  licenseNum: [{ required: true, message: "请填写营业执照号" }],
+  scope: [{ required: true, message: "请填写营业执照所示经营范围" }],
+  legalPhoto: [{ required: true, message: "请上传法人身份证照片" }],
+  licencePhoto: [{ required: true, message: "请上传营业执照" }],
+  legalName: [{ required: true, message: "请输入法人姓名" }],
+  legalId: [{ required: true, message: "请输入法人证件号" }],
 };
 
 const uploadLoading1 = ref(false); // 上传loading
@@ -322,20 +271,20 @@ function openMap() {
 }
 
 // 获取店铺地址
-function getAddress(val: MapCallbackPayload){
-  if(val.type === 'select'){
-    const paths = val.data.map((item) => item.name).join(',')
-    const ids = val.data.map((item) => item.id).join(',')
-    form.value['companyAddressIdPath'] = ids
-    form.value['companyAddressPath'] = paths
-  }else{
-    form.value['companyAddressIdPath'] = val.data.addrId
-    form.value['companyAddressPath'] = val.data.addr
+function getAddress(val: MapCallbackPayload) {
+  if (val.type === "select") {
+    const paths = val.data.map((item) => item.name).join(",");
+    const ids = val.data.map((item) => item.id).join(",");
+    form.value["companyAddressIdPath"] = ids;
+    form.value["companyAddressPath"] = paths;
+  } else {
+    form.value["companyAddressIdPath"] = val.data.addrId;
+    form.value["companyAddressPath"] = val.data.addr;
   }
 }
 
 // 下一步
-function next () {
+function next() {
   firstFormRef.value?.validate((valid) => {
     if (valid) {
       loading.value = true;
@@ -347,7 +296,7 @@ function next () {
           loading.value = false;
           if (res.success) {
             sessionStorage.removeItem(FIRST_APPLY_DRAFT_KEY);
-            emit('change', 1);
+            emit("change", 1);
           }
         })
         .catch(() => {
@@ -358,99 +307,101 @@ function next () {
 }
 
 // 上传之前
-function beforeUpload (file: File) {
+function beforeUpload(file: File) {
   uploadLoading.value = true;
   if ((form.value.licencePhoto?.length ?? 0) >= 1) {
-    Message.warning('最多上传一张图片')
+    Message.warning("最多上传一张图片");
     uploadLoading.value = false;
     return false;
   }
   return validateUploadFile(file);
 }
 // 上传之前
-function beforeUpload1 (file: File) {
+function beforeUpload1(file: File) {
   uploadLoading1.value = true;
   if ((form.value.legalPhoto?.length ?? 0) >= 2) {
-    Message.warning('最多上传两张图片')
+    Message.warning("最多上传两张图片");
     uploadLoading1.value = false;
     return false;
   }
   return validateUploadFile(file);
 }
 
-function validateUploadFile (file: File) {
-  const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif'];
+function validateUploadFile(file: File) {
+  const allowedTypes = ["image/jpeg", "image/jpg", "image/png", "image/gif"];
   const isAllowedType = allowedTypes.includes(file.type);
   const isLt2M = file.size / 1024 / 1024 < 2;
   if (!isAllowedType) {
     uploadLoading.value = false;
     uploadLoading1.value = false;
-    Message.warning('上传文件格式不正确');
+    Message.warning("上传文件格式不正确");
     return false;
   }
   if (!isLt2M) {
     uploadLoading.value = false;
     uploadLoading1.value = false;
-    Message.warning('文件大小不能超过2M');
+    Message.warning("文件大小不能超过2M");
     return false;
   }
   return true;
 }
 // 上传成功回调（el-upload 只认 HTTP 状态码，业务失败 success:false 也会进这里，需要判断）
-function handleSuccess (res: UploadResponse, file: unknown) {
+function handleSuccess(res: UploadResponse, file: unknown) {
   uploadLoading.value = false;
   if (res && res.success && res.result) {
     form.value.licencePhoto = [res.result];
   } else {
-    Message.error(res && res.message ? res.message : '上传失败，请重试');
+    Message.error(res && res.message ? res.message : "上传失败，请重试");
   }
 }
 // 上传成功回调
-function handleSuccess1 (res: UploadResponse, file: unknown) {
+function handleSuccess1(res: UploadResponse, file: unknown) {
   uploadLoading1.value = false;
   if (res && res.success && res.result) {
     (form.value.legalPhoto ??= []).push(res.result);
   } else {
-    Message.error(res && res.message ? res.message : '上传失败，请重试');
+    Message.error(res && res.message ? res.message : "上传失败，请重试");
   }
 }
 // 上传失败（非 2xx：err.message 通常是响应体字符串，尝试解析出服务端提示）
-function uploadErr (err: Error) {
+function uploadErr(err: Error) {
   uploadLoading.value = false;
   uploadLoading1.value = false;
-  let msg = '上传失败，请重试';
+  let msg = "上传失败，请重试";
   try {
     const body = JSON.parse(err && err.message);
     if (body && body.message) msg = body.message;
-  } catch (e) { /* 非 JSON 响应，用默认提示 */ }
+  } catch (e) {
+    /* 非 JSON 响应，用默认提示 */
+  }
   Message.error(msg);
 }
 // 图片查看
-function handleView (item: string) {
+function handleView(item: string) {
   previewPicture.value = item;
   visible.value = true;
 }
 // 删除图片
-function handleRemove (index: number, listName: 'licencePhoto' | 'legalPhoto') {
+function handleRemove(index: number, listName: "licencePhoto" | "legalPhoto") {
   const list = form.value[listName];
   if (Array.isArray(list)) list.splice(index, 1);
 }
 
-function normalizeLicencePhoto (value: string | string[] | undefined) {
+function normalizeLicencePhoto(value: string | string[] | undefined) {
   if (Array.isArray(value)) {
-    return value.length ? value[0] : '';
+    return value.length ? value[0] : "";
   }
-  return value ? String(value).split(',').filter(Boolean)[0] || '' : '';
+  return value ? String(value).split(",").filter(Boolean)[0] || "" : "";
 }
 
 function initFormFromContent(content?: Record<string, unknown>) {
   if (!content || !Object.keys(content).length) return;
   form.value = JSON.parse(JSON.stringify(content));
   form.value.legalPhoto = content.legalPhoto
-    ? String(content.legalPhoto).split(',').filter(Boolean)
+    ? String(content.legalPhoto).split(",").filter(Boolean)
     : [];
   form.value.licencePhoto = content.licencePhoto
-    ? String(content.licencePhoto).split(',').filter(Boolean).slice(0, 1)
+    ? String(content.licencePhoto).split(",").filter(Boolean).slice(0, 1)
     : [];
   contentInitialized.value = true;
 }
@@ -484,11 +435,11 @@ watch(
     if (contentInitialized.value || !val || !Object.keys(val).length) return;
     initFormFromContent(val);
   },
-  { immediate: true }
+  { immediate: true },
 );
 
 onMounted(() => {
-  accessToken.accessToken = storage.getItem('accessToken');
+  accessToken.accessToken = storage.getItem("accessToken");
   if (Object.keys(props.content).length) {
     initFormFromContent(props.content);
   } else {
@@ -510,7 +461,7 @@ onBeforeUnmount(() => {
   color: #303133;
 
   &::before {
-    content: '';
+    content: "";
     width: 4px;
     height: 18px;
     border-radius: 2px;

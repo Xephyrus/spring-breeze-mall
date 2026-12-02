@@ -152,7 +152,15 @@
       </el-table>
 
       <div class="mt_10" style="display: flex; justify-content: flex-end">
-        <TablePager v-model:page="searchForm.pageNumber" v-model:size="searchForm.pageSize" :total="total" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[20, 50, 100]" @current-change="changePage" @size-change="changePageSize" />
+        <TablePager
+          v-model:page="searchForm.pageNumber"
+          v-model:size="searchForm.pageSize"
+          :total="total"
+          layout="total, sizes, prev, pager, next, jumper"
+          :page-sizes="[20, 50, 100]"
+          @current-change="changePage"
+          @size-change="changePageSize"
+        />
       </div>
     </el-card>
 
@@ -345,7 +353,11 @@ function handleReset() {
 }
 
 function changeSort(raw: unknown) {
-  const data = (raw ?? {}) as { column?: { property?: string }; prop?: string; order?: string | null };
+  const data = (raw ?? {}) as {
+    column?: { property?: string };
+    prop?: string;
+    order?: string | null;
+  };
   const { column, prop, order } = data as {
     column?: { property?: string };
     prop?: string;
@@ -384,7 +396,10 @@ function getDataList() {
         }));
         total.value = res.result.total || 0;
         if (data.value.length === 0 && total.value > 0 && searchForm.value.pageNumber > 1) {
-          searchForm.value.pageNumber = Math.max(1, Math.ceil(total.value / searchForm.value.pageSize));
+          searchForm.value.pageNumber = Math.max(
+            1,
+            Math.ceil(total.value / searchForm.value.pageSize),
+          );
           getDataList();
         }
         selectedRows.value = [];
@@ -409,7 +424,7 @@ function getDataList() {
 
 function getVirtualSalesValue(row: SkuRow) {
   const field = VIRTUAL_SALES_FIELDS.find(
-    (item) => row[item] !== undefined && row[item] !== null && row[item] !== ""
+    (item) => row[item] !== undefined && row[item] !== null && row[item] !== "",
   );
   return field ? Number(row[field]) || 0 : 0;
 }
@@ -496,7 +511,9 @@ function handleSubmitVirtualSales() {
 }
 
 function handleBatchSubmitVirtualSales(virtualSales: number) {
-  const skuIds = selectedRows.value.map((item) => item.id).filter((id): id is string | number => id !== undefined);
+  const skuIds = selectedRows.value
+    .map((item) => item.id)
+    .filter((id): id is string | number => id !== undefined);
   if (!skuIds.length) {
     ElMessage.warning("请先选择要设置的商品规格");
     return;

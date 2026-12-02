@@ -68,7 +68,7 @@ const styled = computed(() => hasPanelStyle(props.res));
 const px = (v: unknown) => `${(Number(v) || 0) / 2}px`;
 
 const nameStyle = computed<CSSProperties>(() =>
-  styled.value && props.res.titleColor ? { color: props.res.titleColor } : {}
+  styled.value && props.res.titleColor ? { color: props.res.titleColor } : {},
 );
 
 const wrapperStyle = computed<CSSProperties>(() => {

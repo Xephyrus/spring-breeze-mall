@@ -18,22 +18,22 @@
 </template>
 
 <script setup lang="ts">
-defineOptions({ name: "ColorField" })
+defineOptions({ name: "ColorField" });
 
 const props = defineProps({
   modelValue: { type: String, default: "" },
   defaultValue: { type: String, default: "" },
   label: { type: String, default: "" },
-})
+});
 
-const emit = defineEmits(["update:modelValue"])
+const emit = defineEmits(["update:modelValue"]);
 
 function onInput(val?: string | number | null): void {
-  emit("update:modelValue", val)
+  emit("update:modelValue", val);
 }
 
 function onReset() {
-  emit("update:modelValue", props.defaultValue)
+  emit("update:modelValue", props.defaultValue);
 }
 </script>
 

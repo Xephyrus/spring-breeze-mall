@@ -2,152 +2,200 @@
   <div class="wrapper">
     <MainLayout :idx="0" ref="mainLayout">
       <template #container>
-      <el-container class="full-height">
-        <!-- 左侧侧边栏 -->
-        <el-aside width="320px" class="aside-box">
-          <el-container class="full-height" direction="vertical">
-            <!-- 搜索栏 -->
-            <el-header height="60px" class="header">
-              <div class="user-login">
-                <div class="user-box">
-                  <face :text="userFace" :name="name" class="user-face"></face>
+        <el-container class="full-height">
+          <!-- 左侧侧边栏 -->
+          <el-aside width="320px" class="aside-box">
+            <el-container class="full-height" direction="vertical">
+              <!-- 搜索栏 -->
+              <el-header height="60px" class="header">
+                <div class="user-login">
+                  <div class="user-box">
+                    <face :text="userFace" :name="name" class="user-face"></face>
+                  </div>
                 </div>
-              </div>
-              <p class="user-status">
-                <span v-if="name">{{ name }}</span>
-                <span v-else>用户名称</span>
-              </p>
-            </el-header>
-            <el-header height="60px" class="header">
-              <div class="from-search">
-                <el-input v-model="input" :prefix-icon="$legacyIcon('el-icon-search')" placeholder="搜索好友" size="small" clearable />
-              </div>
-            </el-header>
-            <!-- <el-header height="118px" class="logo-header">
+                <p class="user-status">
+                  <span v-if="name">{{ name }}</span>
+                  <span v-else>用户名称</span>
+                </p>
+              </el-header>
+              <el-header height="60px" class="header">
+                <div class="from-search">
+                  <el-input
+                    v-model="input"
+                    :prefix-icon="$legacyIcon('el-icon-search')"
+                    placeholder="搜索好友"
+                    size="small"
+                    clearable
+                  />
+                </div>
+              </el-header>
+              <!-- <el-header height="118px" class="logo-header">
 
           </el-header> -->
-            <!-- 置顶栏 -->
-            <el-header v-show="loadStatus == 1 && topItems.length > 0" class="subheader"
-              :class="{ shadow: subHeaderShadow }" :height="subHeaderPx">
-              <div v-for="item in topItems" :key="item.indexName" class="top-item" @click="clickTab(item.indexName, item)"
-                @contextmenu.prevent="topItemsMenu(item, $event)">
-                <el-tooltip effect="dark" placement="top-start" :content="item.name ? item.name : item.name">
-                  <div class="avatar">
-                    <span v-show="!item.face">
-                      {{ (item.name ?? "").substr(0, 1) }}
-                    </span>
-                    <img v-show="item.face" :src="item.face" :onerror="defaultAvatar" v-if="item.face" />
-                    <face-null :text="item.name" v-else></face-null>
+              <!-- 置顶栏 -->
+              <el-header
+                v-show="loadStatus == 1 && topItems.length > 0"
+                class="subheader"
+                :class="{ shadow: subHeaderShadow }"
+                :height="subHeaderPx"
+              >
+                <div
+                  v-for="item in topItems"
+                  :key="item.indexName"
+                  class="top-item"
+                  @click="clickTab(item.indexName, item)"
+                  @contextmenu.prevent="topItemsMenu(item, $event)"
+                >
+                  <el-tooltip
+                    effect="dark"
+                    placement="top-start"
+                    :content="item.name ? item.name : item.name"
+                  >
+                    <div class="avatar">
+                      <span v-show="!item.face">
+                        {{ (item.name ?? "").substr(0, 1) }}
+                      </span>
+                      <img
+                        v-show="item.face"
+                        :src="item.face"
+                        :onerror="defaultAvatar"
+                        v-if="item.face"
+                      />
+                      <face-null :text="item.name" v-else></face-null>
+                    </div>
+                  </el-tooltip>
+
+                  <div class="name" :class="{ active: indexName === item.id }">
+                    {{ item.name ? item.name : item.name }}
                   </div>
-                </el-tooltip>
-
-                <div class="name" :class="{ active: indexName === item.id }">
-                  {{ item.name ? item.name : item.name }}
                 </div>
-              </div>
-            </el-header>
+              </el-header>
 
-            <!-- 对话列表栏 -->
-            <el-scrollbar tag="section" ref="menusScrollbar" class="full-height" :native="false" @scroll="onMenusScroll">
-              <el-main class="main">
-                <p v-show="loadStatus === 0 && userTalkItem.length === 0" class="empty-data">
-                  <legacy-el-icon name="el-icon-loading" /> 数据加载中...
-                </p>
+              <!-- 对话列表栏 -->
+              <el-scrollbar
+                tag="section"
+                ref="menusScrollbar"
+                class="full-height"
+                :native="false"
+                @scroll="onMenusScroll"
+              >
+                <el-main class="main">
+                  <p v-show="loadStatus === 0 && userTalkItem.length === 0" class="empty-data">
+                    <legacy-el-icon name="el-icon-loading" />
+                    数据加载中...
+                  </p>
 
-                <p v-show="loadStatus === 1 && talkNum === 0" class="empty-data">
-                  暂无聊天消息
-                </p>
+                  <p v-show="loadStatus === 1 && talkNum === 0" class="empty-data">暂无聊天消息</p>
 
-                <p v-show="loadStatus === 1 && talkNum > 0 && userTalkItem.length === 0" class="empty-data">
-                  没有找到相关好友
-                </p>
+                  <p
+                    v-show="loadStatus === 1 && talkNum > 0 && userTalkItem.length === 0"
+                    class="empty-data"
+                  >
+                    没有找到相关好友
+                  </p>
 
-                <p v-show="loadStatus === 1 && talkNum > 0" class="main-menu">
-                  <span class="title">对话记录({{ talkNum }})</span>
+                  <p v-show="loadStatus === 1 && talkNum > 0" class="main-menu">
+                    <span class="title">对话记录({{ talkNum }})</span>
 
-                  <!-- <el-tag size="small" type="danger" v-if="myUnreadNum"
+                    <!-- <el-tag size="small" type="danger" v-if="myUnreadNum"
                     >未读：{{ myUnreadNum }}</el-tag
                   > -->
-                </p>
-                <!-- 对话列表 -->
-                <RecycleScroller
-                  :item-size="64"
-                  :items="userTalkItem"
+                  </p>
+                  <!-- 对话列表 -->
+                  <RecycleScroller
+                    :item-size="64"
+                    :items="userTalkItem"
                     :prerender="10"
-                  v-slot="{ item, index }"
-                >
-
-                  <div v-bind:key="item.id" class="talk-item pointer" :class="{ active: activeIndex == index }" @click="clickTab(item.userId, item, index)">
-                    <div class="avatar-box">
-                      <face :text="item.face" v-if="item.face"></face>
-                      <face-null :text="item.name" v-else></face-null>
-                      <div v-show="!item.top" class="top-mask" @click.stop="topChatItem(item)">
-                        <legacy-el-icon name="el-icon-top" />
-                      </div>
-                    </div>
-                    <div class="card-box">
-                      <div class="title">
-                        <div class="card-name">
-                          <p class="nickname">
-                            {{ item.remarkName ? item.remarkName : item.name }}
-                          </p>
-                          <div v-show="item.unread" class="larkc-tag">
-                            {{ item.unread }}条未读
-                          </div>
-                          <div v-show="item.top" class="larkc-tag top">
-                            TOP
-                          </div>
-                          <div v-show="item.isRobot" class="larkc-tag top">
-                            BOT
-                          </div>
-                          <div v-show="item.talkType == 2" class="larkc-tag group">
-                            群组
-                          </div>
-                          <div v-show="item.isDisturb" class="larkc-tag disturb">
-                            <i class="iconfont icon-xiaoximiandarao" />
-                          </div>
-                        </div>
-                        <div class="card-time">
-                          {{ beautifyTime(item.lastTalkTime) }}
+                    v-slot="{ item, index }"
+                  >
+                    <div
+                      v-bind:key="item.id"
+                      class="talk-item pointer"
+                      :class="{ active: activeIndex == index }"
+                      @click="clickTab(item.userId, item, index)"
+                    >
+                      <div class="avatar-box">
+                        <face :text="item.face" v-if="item.face"></face>
+                        <face-null :text="item.name" v-else></face-null>
+                        <div v-show="!item.top" class="top-mask" @click.stop="topChatItem(item)">
+                          <legacy-el-icon name="el-icon-top" />
                         </div>
                       </div>
-                      <div class="talk-message">
-                        <span v-if="item.lastMessageType === 'MESSAGE'" v-html="$sanitizeHtml(textReplaceEmoji(item.lastTalkMessage))"></span>
-                        <span v-else-if="item.lastMessageType === 'PICTURE'">[图片]</span>
-                        <span v-else-if="item.lastMessageType === 'GOODS'">[商品链接]</span>
-                        <span v-else-if="item.lastMessageType === 'ORDERS' || item.lastMessageType === 'ORDER'">[订单链接]</span>
-                      </div>
-                      <div class="content">
-                        <template v-if="indexName != item.indexName && item.draftText">
-                          <span class="draft-color">[草稿]</span>
-                          <span>{{ item.draftText }}</span>
-                        </template>
-                        <template v-else>
-                          <template v-if="item.isRobot == 0">
-                            <span v-if="item.talkType == 1" :class="{ 'online-color': item.isOnline == 1 }">
-                              [{{ item.isOnline == 1 ? "在线" : "离线" }}]
-                            </span>
-                            <span v-else>[群消息]</span>
+                      <div class="card-box">
+                        <div class="title">
+                          <div class="card-name">
+                            <p class="nickname">
+                              {{ item.remarkName ? item.remarkName : item.name }}
+                            </p>
+                            <div v-show="item.unread" class="larkc-tag">
+                              {{ item.unread }}条未读
+                            </div>
+                            <div v-show="item.top" class="larkc-tag top">TOP</div>
+                            <div v-show="item.isRobot" class="larkc-tag top">BOT</div>
+                            <div v-show="item.talkType == 2" class="larkc-tag group">群组</div>
+                            <div v-show="item.isDisturb" class="larkc-tag disturb">
+                              <i class="iconfont icon-xiaoximiandarao" />
+                            </div>
+                          </div>
+                          <div class="card-time">
+                            {{ beautifyTime(item.lastTalkTime) }}
+                          </div>
+                        </div>
+                        <div class="talk-message">
+                          <span
+                            v-if="item.lastMessageType === 'MESSAGE'"
+                            v-html="$sanitizeHtml(textReplaceEmoji(item.lastTalkMessage))"
+                          ></span>
+                          <span v-else-if="item.lastMessageType === 'PICTURE'">[图片]</span>
+                          <span v-else-if="item.lastMessageType === 'GOODS'">[商品链接]</span>
+                          <span
+                            v-else-if="
+                              item.lastMessageType === 'ORDERS' || item.lastMessageType === 'ORDER'
+                            "
+                          >
+                            [订单链接]
+                          </span>
+                        </div>
+                        <div class="content">
+                          <template v-if="indexName != item.indexName && item.draftText">
+                            <span class="draft-color">[草稿]</span>
+                            <span>{{ item.draftText }}</span>
                           </template>
-                          <span>{{ item.msgText }}</span>
-                        </template>
+                          <template v-else>
+                            <template v-if="item.isRobot == 0">
+                              <span
+                                v-if="item.talkType == 1"
+                                :class="{ 'online-color': item.isOnline == 1 }"
+                              >
+                                [{{ item.isOnline == 1 ? "在线" : "离线" }}]
+                              </span>
+                              <span v-else>[群消息]</span>
+                            </template>
+                            <span>{{ item.msgText }}</span>
+                          </template>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                </RecycleScroller>
-              </el-main>
-            </el-scrollbar>
-          </el-container>
-        </el-aside>
+                  </RecycleScroller>
+                </el-main>
+              </el-scrollbar>
+            </el-container>
+          </el-aside>
 
-        <!-- 聊天面板容器 -->
-        <el-main class="main-box ov-hidden full-height no-padding flex">
-          <WelcomeModule class="flex-8" v-if="indexName == null" />
-          <TalkPanel v-else class="full-height flex-8" :params="params" :goodsParams="goodsParams"
-            :is-online="isFriendOnline" @close-talk="closeTalk" />
-          <!-- <OtherLink :toUser="toUser" :goodsParams="goodsParams" :id="id" class="flex-4"/> -->
-        </el-main>
-      </el-container>
+          <!-- 聊天面板容器 -->
+          <el-main class="main-box ov-hidden full-height no-padding flex">
+            <WelcomeModule class="flex-8" v-if="indexName == null" />
+            <TalkPanel
+              v-else
+              class="full-height flex-8"
+              :params="params"
+              :goodsParams="goodsParams"
+              :is-online="isFriendOnline"
+              @close-talk="closeTalk"
+            />
+            <!-- <OtherLink :toUser="toUser" :goodsParams="goodsParams" :id="id" class="flex-4"/> -->
+          </el-main>
+        </el-container>
       </template>
     </MainLayout>
 
@@ -173,11 +221,7 @@ import MainLayout from "@/views/layout/main-layout.vue";
 import WelcomeModule from "@/components/layout/welcome-module.vue";
 import TalkPanel from "@/components/chat/panel/talk-panel.vue";
 import UserSearch from "@/components/user/user-search.vue";
-import {
-  ServeGetTalkList,
-  ServeTopTalkList,
-  ServeCreateTalkList,
-} from "@/api/chat";
+import { ServeGetTalkList, ServeTopTalkList, ServeCreateTalkList } from "@/api/chat";
 import { beautifyTime } from "@/utils/functions";
 import { textReplaceEmoji } from "@/utils/emojis";
 import { formatTalkItem, findTalkIndex, getCacheIndexName } from "@/utils/talk";
@@ -232,8 +276,8 @@ const params = ref<DialogueParams>({
 });
 
 const goodsParams = ref({
-  goodsId: '',
-  skuId: '',
+  goodsId: "",
+  skuId: "",
 });
 
 // 查询关键词
@@ -248,8 +292,7 @@ const {
 } = useChatSession({
   createTalk: (id) => createTalk(id),
   // 组合式函数传进来的 data 是 unknown（来自会话列表行），这里收成会话项
-  clickTab: (id, data, index) =>
-    clickTab(id, (data ?? null) as FormattedTalkItem | null, index),
+  clickTab: (id, data, index) => clickTab(id, (data ?? null) as FormattedTalkItem | null, index),
   getGoodsParams: () => goodsParams.value,
 });
 
@@ -314,7 +357,7 @@ function initGoodsParams(query: LocationQuery) {
     skuId: String(query.skuId ?? ""),
   };
 
-  console.log('初始化商品参数:', goodsParams.value);
+  console.log("初始化商品参数:", goodsParams.value);
 }
 
 //创建会话
@@ -330,7 +373,7 @@ function clearTalk() {
     talkType: 0,
     receiverId: 0,
     nickname: "",
-    clickFlag: true
+    clickFlag: true,
   };
 
   dialogueStore.UPDATE_DIALOGUE_MESSAGE({
@@ -359,9 +402,7 @@ function loadChatList() {
 
       if (route.query.id) {
         const targetId = route.query.id;
-        const takeIndex = talkItems.value.findIndex(
-          (take) => take.userId == targetId
-        );
+        const takeIndex = talkItems.value.findIndex((take) => take.userId == targetId);
         const takeData = takeIndex >= 0 ? talkItems.value[takeIndex] : null;
         if (takeData) {
           clickTab(String(targetId), takeData, takeIndex);
@@ -375,11 +416,7 @@ function loadChatList() {
 }
 
 // 切换聊天栏目
-function clickTab(
-  id: string | number,
-  val: FormattedTalkItem | null = null,
-  index?: number,
-) {
+function clickTab(id: string | number, val: FormattedTalkItem | null = null, index?: number) {
   if (!id) return;
   activeIndex.value = index ?? 9999999;
   const found = talks.value.find((talk) => talk.userId == id);
@@ -398,7 +435,7 @@ function clickTab(
     nickname,
     isRobot: item?.isRobot,
     talkId,
-    clickFlag: true
+    clickFlag: true,
   };
 
   // 更新信息
@@ -476,9 +513,7 @@ watch(input, (val) => {
     const keyword = val.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     let str = ["", ...keyword, ""].join(".*");
     let reg = new RegExp(str);
-    userTalkItem.value = talkItems.value.filter((item) =>
-      reg.test(item.name ?? "")
-    );
+    userTalkItem.value = talkItems.value.filter((item) => reg.test(item.name ?? ""));
   } else {
     userTalkItem.value = talkItems.value;
   }
@@ -491,8 +526,7 @@ watch(unreadNum, (value) => {
 
   if (value > 0) {
     interval = setInterval(() => {
-      document.title =
-        document.title == title ? `【新消息】${title}` : title;
+      document.title = document.title == title ? `【新消息】${title}` : title;
     }, 2000);
   } else {
     document.title = title;
@@ -541,10 +575,10 @@ onBeforeUnmount(() => {
 });
 </script>
 <style lang="scss" scoped>
-:deep(.el-scrollbar__wrap ) {
+:deep(.el-scrollbar__wrap) {
   overflow-x: hidden;
 }
-.user-status{
+.user-status {
   margin-left: 10px;
 }
 .aside-box {
@@ -865,7 +899,6 @@ onBeforeUnmount(() => {
 
 // iphone
 @media screen and (max-width: 767px) {
-
   .side-edge,
   .from-search,
   .card-box {

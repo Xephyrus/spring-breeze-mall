@@ -49,7 +49,14 @@
         </el-tabs>
       </div>
 
-      <el-table v-loading="loading" border :data="data" ref="table" class="mt_10" style="width: 100%">
+      <el-table
+        v-loading="loading"
+        border
+        :data="data"
+        ref="table"
+        class="mt_10"
+        style="width: 100%"
+      >
         <el-table-column prop="sn" label="账单号" min-width="250" show-overflow-tooltip />
         <el-table-column prop="createTime" label="生成时间" min-width="120" />
         <el-table-column label="结算时间段" width="200" show-overflow-tooltip>
@@ -212,9 +219,7 @@ function getDataList(): void {
   API_Shop.getBillPage(searchForm.value).then((res) => {
     loading.value = false;
     if (res.success) {
-      const page = res.result as unknown as
-        | { records?: BillRow[]; total?: number }
-        | undefined;
+      const page = res.result as unknown as { records?: BillRow[]; total?: number } | undefined;
       data.value = page?.records ?? [];
       total.value = page?.total ?? 0;
     }

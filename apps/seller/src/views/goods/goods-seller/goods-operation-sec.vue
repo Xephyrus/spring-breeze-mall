@@ -1,7 +1,7 @@
 <template>
   <div ref="rootEl">
     <el-dialog v-model="visible" title="预览图片">
-      <img alt="预览图片" v-if="visible" :src="previewPicture" style="width: 100%">
+      <img alt="预览图片" v-if="visible" :src="previewPicture" style="width: 100%" />
     </el-dialog>
     <div class="goods-publish-page">
       <div ref="sectionNav" class="goods-section-nav">
@@ -17,7 +17,12 @@
           {{ tab.label }}
         </button>
       </div>
-      <el-form ref="baseInfoFormRef" label-width="120px" :model="baseInfoForm" :rules="baseInfoFormRule">
+      <el-form
+        ref="baseInfoFormRef"
+        label-width="120px"
+        :model="baseInfoForm"
+        :rules="baseInfoFormRule"
+      >
         <div class="base-info-item">
           <div id="goods-section-basic" class="goods-section" data-section="basic">
             <div class="goods-section-hd">
@@ -28,77 +33,115 @@
               </div>
             </div>
             <div class="goods-section-bd">
-          <div class="form-item-view">
-            <el-form-item label="商品分类">
-              <span class="goods-category-name">{{
-                baseInfoForm.categoryName[0]
-                }}</span>
-              <span> &gt; {{ baseInfoForm.categoryName[1] }}</span>
-              <span> &gt; {{ baseInfoForm.categoryName[2] }}</span>
-            </el-form-item>
-            <el-form-item label="SPU编码">
-              <el-input :model-value="baseInfoForm.spuSn || ($route.query.id && !$route.query.copyId ? '—' : '保存后自动生成')" class="goods-field" disabled type="text" />
-            </el-form-item>
-            <el-form-item label="商品名称" prop="goodsName">
-              <el-input v-model="baseInfoForm.goodsName" class="goods-field" clearable placeholder="商品名称" type="text" />
-            </el-form-item>
+              <div class="form-item-view">
+                <el-form-item label="商品分类">
+                  <span class="goods-category-name">{{ baseInfoForm.categoryName[0] }}</span>
+                  <span>&gt; {{ baseInfoForm.categoryName[1] }}</span>
+                  <span>&gt; {{ baseInfoForm.categoryName[2] }}</span>
+                </el-form-item>
+                <el-form-item label="SPU编码">
+                  <el-input
+                    :model-value="
+                      baseInfoForm.spuSn ||
+                      ($route.query.id && !$route.query.copyId ? '—' : '保存后自动生成')
+                    "
+                    class="goods-field"
+                    disabled
+                    type="text"
+                  />
+                </el-form-item>
+                <el-form-item label="商品名称" prop="goodsName">
+                  <el-input
+                    v-model="baseInfoForm.goodsName"
+                    class="goods-field"
+                    clearable
+                    placeholder="商品名称"
+                    type="text"
+                  />
+                </el-form-item>
 
-            <el-form-item label="商品卖点" prop="sellingPoint">
-              <el-input v-model="baseInfoForm.sellingPoint" class="goods-field" clearable placeholder="商品卖点" type="text" />
-            </el-form-item>
-            <el-form-item class="goods-field-with-refresh" label="商品品牌" prop="brandId">
-              <el-select
-                v-model="baseInfoForm.brandId"
-                class="goods-field"
-                filterable
-                clearable
-                placeholder="请选择品牌"
-              >
-                <el-option
-                  v-for="item in brandList"
-                  :key="item.id"
-                  :label="item.name"
-                  :value="item.id ?? item.name ?? ''"
-                />
-              </el-select>
-              <el-button class="refresh-icon" circle link @click="refresh('brand')">
-                <el-icon><Refresh /></el-icon>
-              </el-button>
-            </el-form-item>
-             
-              <el-form-item class="form-item-view-el goods-field-with-refresh" label="计量单位" prop="goodsUnit">
-              <el-select v-model="baseInfoForm.goodsUnit" class="goods-field">
-                <el-option
-                  v-for="(item, index) in goodsUnitList"
-                  :key="index"
-                  :label="typeof item === 'string' ? item : (item.name ?? '')"
-                  :value="typeof item === 'string' ? item : (item.name ?? '')"
-                />
-              </el-select>
-              <el-button class="refresh-icon" circle link @click="refresh('goodsUnit')">
-                <el-icon><Refresh /></el-icon>
-              </el-button>
-            </el-form-item>
-          </div>
-          <div class="goods-submodule">
-            <div class="goods-submodule-hd">商品参数</div>
-          <div class="form-item-view">
-            <el-form-item v-for="(paramsItem, paramsIndex) in goodsParams" :key="paramsItem.id || paramsIndex"
-              :label="`${paramsItem.paramName}：`"
-              :prop="`goodsParams.${paramsIndex}.paramValue`"
-              :rules="paramsItem.required ? { required: true, message: `${paramsItem.paramName}不能为空`, trigger: 'change' } : {}">
-              <el-select v-model="baseInfoForm.goodsParams[paramsIndex].paramValue" class="goods-field" clearable placeholder="请选择"
-                @change="(val) => selectParams(paramsItem, val, paramsIndex)">
-                <el-option
-                  v-for="option in getParamOptions(paramsItem.options)"
-                  :key="option"
-                  :label="option"
-                  :value="option"
-                />
-              </el-select>
-            </el-form-item>
-          </div>
-          </div>
+                <el-form-item label="商品卖点" prop="sellingPoint">
+                  <el-input
+                    v-model="baseInfoForm.sellingPoint"
+                    class="goods-field"
+                    clearable
+                    placeholder="商品卖点"
+                    type="text"
+                  />
+                </el-form-item>
+                <el-form-item class="goods-field-with-refresh" label="商品品牌" prop="brandId">
+                  <el-select
+                    v-model="baseInfoForm.brandId"
+                    class="goods-field"
+                    filterable
+                    clearable
+                    placeholder="请选择品牌"
+                  >
+                    <el-option
+                      v-for="item in brandList"
+                      :key="item.id"
+                      :label="item.name"
+                      :value="item.id ?? item.name ?? ''"
+                    />
+                  </el-select>
+                  <el-button class="refresh-icon" circle link @click="refresh('brand')">
+                    <el-icon><Refresh /></el-icon>
+                  </el-button>
+                </el-form-item>
+
+                <el-form-item
+                  class="form-item-view-el goods-field-with-refresh"
+                  label="计量单位"
+                  prop="goodsUnit"
+                >
+                  <el-select v-model="baseInfoForm.goodsUnit" class="goods-field">
+                    <el-option
+                      v-for="(item, index) in goodsUnitList"
+                      :key="index"
+                      :label="typeof item === 'string' ? item : (item.name ?? '')"
+                      :value="typeof item === 'string' ? item : (item.name ?? '')"
+                    />
+                  </el-select>
+                  <el-button class="refresh-icon" circle link @click="refresh('goodsUnit')">
+                    <el-icon><Refresh /></el-icon>
+                  </el-button>
+                </el-form-item>
+              </div>
+              <div class="goods-submodule">
+                <div class="goods-submodule-hd">商品参数</div>
+                <div class="form-item-view">
+                  <el-form-item
+                    v-for="(paramsItem, paramsIndex) in goodsParams"
+                    :key="paramsItem.id || paramsIndex"
+                    :label="`${paramsItem.paramName}：`"
+                    :prop="`goodsParams.${paramsIndex}.paramValue`"
+                    :rules="
+                      paramsItem.required
+                        ? {
+                            required: true,
+                            message: `${paramsItem.paramName}不能为空`,
+                            trigger: 'change',
+                          }
+                        : {}
+                    "
+                  >
+                    <el-select
+                      v-model="baseInfoForm.goodsParams[paramsIndex].paramValue"
+                      class="goods-field"
+                      clearable
+                      placeholder="请选择"
+                      @change="(val) => selectParams(paramsItem, val, paramsIndex)"
+                    >
+                      <el-option
+                        v-for="option in getParamOptions(paramsItem.options)"
+                        :key="option"
+                        :label="option"
+                        :value="option"
+                      />
+                    </el-select>
+                  </el-form-item>
+                </div>
+              </div>
             </div>
           </div>
           <div id="goods-section-specs" class="goods-section" data-section="specs">
@@ -110,118 +153,223 @@
               </div>
             </div>
             <div class="goods-section-bd">
-          <div class="form-item-view">
-            <el-form-item class="form-item-view-el required media-form-item" label="商品图片:" prop="goodsGalleryFiles">
-              <div class="media-upload-wrapper">
-                <div class="media-list-container">
-                  <vuedraggable
-                    v-if="(baseInfoForm.goodsGalleryFiles || []).length > 0"
-                    v-model="baseInfoForm.goodsGalleryFiles"
-                    :animation="200"
-                    :item-key="draggableItemKey"
-                    class="media-draggable-list"
+              <div class="form-item-view">
+                <el-form-item
+                  class="form-item-view-el required media-form-item"
+                  label="商品图片:"
+                  prop="goodsGalleryFiles"
+                >
+                  <div class="media-upload-wrapper">
+                    <div class="media-list-container">
+                      <vuedraggable
+                        v-if="(baseInfoForm.goodsGalleryFiles || []).length > 0"
+                        v-model="baseInfoForm.goodsGalleryFiles"
+                        :animation="200"
+                        :item-key="draggableItemKey"
+                        class="media-draggable-list"
+                      >
+                        <template #item="{ element, index }">
+                          <div class="media-card-item">
+                            <img
+                              alt="商品图片"
+                              data-no-fallback
+                              :src="element"
+                              @error="handleGoodsPictureError($event, element)"
+                            />
+                            <span v-if="index === 0" class="media-card-badge">主图</span>
+                            <div class="media-card-cover">
+                              <el-icon
+                                class="cover-icon"
+                                title="预览"
+                                @click.stop="handleViewGoodsPicture(element)"
+                              >
+                                <ZoomIn />
+                              </el-icon>
+                              <el-icon
+                                class="cover-icon"
+                                title="删除"
+                                @click.stop="handleRemoveGoodsPicture(element)"
+                              >
+                                <Delete />
+                              </el-icon>
+                            </div>
+                          </div>
+                        </template>
+                      </vuedraggable>
+                      <div
+                        v-if="(baseInfoForm.goodsGalleryFiles || []).length < 5"
+                        class="media-upload-card"
+                        title="上传图片"
+                        @click="handleCLickImg('goodsGalleryFiles')"
+                      >
+                        <el-icon class="uploader-plus-icon"><Plus /></el-icon>
+                      </div>
+                    </div>
+                    <div class="media-uploader-tip">
+                      <el-icon class="tip-icon"><InfoFilled /></el-icon>
+                      <span>建议尺寸:800*800px,单张大小不超过2M,最多可上传5张</span>
+                    </div>
+                  </div>
+                  <el-dialog
+                    v-model="goodsPictureVisible"
+                    title="图片预览"
+                    width="600px"
+                    append-to-body
+                    destroy-on-close
                   >
-                    <template #item="{ element, index }">
-                      <div class="media-card-item">
-                        <img alt="商品图片" data-no-fallback :src="element" @error="handleGoodsPictureError($event, element)" />
-                        <span v-if="index === 0" class="media-card-badge">主图</span>
+                    <img
+                      alt="商品图片预览"
+                      v-if="goodsPictureVisible"
+                      :src="previewGoodsPicture"
+                      style="width: 100%; display: block"
+                    />
+                  </el-dialog>
+                </el-form-item>
+
+                <el-form-item
+                  class="form-item-view-el media-form-item"
+                  label="商品视频:"
+                  prop="goodsVideo"
+                >
+                  <div class="media-upload-wrapper">
+                    <div class="media-list-container">
+                      <div v-if="baseInfoForm.goodsVideo" class="media-card-item video-card-item">
+                        <video
+                          :src="baseInfoForm.goodsVideo"
+                          class="card-video-thumb"
+                          preload="metadata"
+                        />
                         <div class="media-card-cover">
-                          <el-icon class="cover-icon" title="预览" @click.stop="handleViewGoodsPicture(element)"><ZoomIn /></el-icon>
-                          <el-icon class="cover-icon" title="删除" @click.stop="handleRemoveGoodsPicture(element)"><Delete /></el-icon>
+                          <el-icon
+                            class="cover-icon"
+                            title="播放预览"
+                            @click.stop="videoPreviewVisible = true"
+                          >
+                            <VideoPlay />
+                          </el-icon>
+                          <el-icon
+                            class="cover-icon"
+                            title="删除"
+                            @click.stop="handleRemoveGoodsVideo"
+                          >
+                            <Delete />
+                          </el-icon>
                         </div>
                       </div>
-                    </template>
-                  </vuedraggable>
-                  <div
-                    v-if="(baseInfoForm.goodsGalleryFiles || []).length < 5"
-                    class="media-upload-card"
-                    title="上传图片"
-                    @click="handleCLickImg('goodsGalleryFiles')"
-                  >
-                    <el-icon class="uploader-plus-icon"><Plus /></el-icon>
-                  </div>
-                </div>
-                <div class="media-uploader-tip">
-                  <el-icon class="tip-icon"><InfoFilled /></el-icon>
-                  <span>建议尺寸:800*800px,单张大小不超过2M,最多可上传5张</span>
-                </div>
-              </div>
-              <el-dialog v-model="goodsPictureVisible" title="图片预览" width="600px" append-to-body destroy-on-close>
-                <img alt="商品图片预览" v-if="goodsPictureVisible" :src="previewGoodsPicture" style="width: 100%; display: block;" />
-              </el-dialog>
-            </el-form-item>
-
-            <el-form-item class="form-item-view-el media-form-item" label="商品视频:" prop="goodsVideo">
-              <div class="media-upload-wrapper">
-                <div class="media-list-container">
-                  <div v-if="baseInfoForm.goodsVideo" class="media-card-item video-card-item">
-                    <video :src="baseInfoForm.goodsVideo" class="card-video-thumb" preload="metadata" />
-                    <div class="media-card-cover">
-                      <el-icon class="cover-icon" title="播放预览" @click.stop="videoPreviewVisible = true"><VideoPlay /></el-icon>
-                      <el-icon class="cover-icon" title="删除" @click.stop="handleRemoveGoodsVideo"><Delete /></el-icon>
+                      <el-upload
+                        v-else
+                        :action="uploadFileUrl"
+                        :headers="{ ...accessToken }"
+                        accept=".mp4,.avi,.wmv,.mpeg,.mov"
+                        :show-file-list="false"
+                        :before-upload="beforeVideoUpload"
+                        :on-success="handleSuccessGoodsVideo"
+                        :on-error="
+                          () => {
+                            loadingVideo = false;
+                          }
+                        "
+                        class="media-uploader-action"
+                      >
+                        <div
+                          class="media-upload-card"
+                          :class="{ 'is-loading': loadingVideo }"
+                          title="上传视频"
+                        >
+                          <el-icon v-if="loadingVideo" class="is-loading uploader-plus-icon">
+                            <Loading />
+                          </el-icon>
+                          <el-icon v-else class="uploader-plus-icon"><Plus /></el-icon>
+                        </div>
+                      </el-upload>
+                    </div>
+                    <div class="media-uploader-tip">
+                      <el-icon class="tip-icon"><InfoFilled /></el-icon>
+                      <span>
+                        商品视频最大限制30M，支持文件类型：mp4，推荐时长小于等于90s，大于等于6s，推荐视频比例7:9
+                      </span>
                     </div>
                   </div>
-                  <el-upload
-                    v-else
-                    :action="uploadFileUrl"
-                    :headers="{ ...accessToken }"
-                    accept=".mp4,.avi,.wmv,.mpeg,.mov"
-                    :show-file-list="false"
-                    :before-upload="beforeVideoUpload"
-                    :on-success="handleSuccessGoodsVideo"
-                    :on-error="() => { loadingVideo = false }"
-                    class="media-uploader-action"
+                  <el-dialog
+                    v-model="videoPreviewVisible"
+                    title="视频预览"
+                    width="640px"
+                    append-to-body
+                    destroy-on-close
                   >
-                    <div class="media-upload-card" :class="{ 'is-loading': loadingVideo }" title="上传视频">
-                      <el-icon v-if="loadingVideo" class="is-loading uploader-plus-icon"><Loading /></el-icon>
-                      <el-icon v-else class="uploader-plus-icon"><Plus /></el-icon>
+                    <video
+                      v-if="videoPreviewVisible"
+                      :src="baseInfoForm.goodsVideo"
+                      controls
+                      autoplay
+                      style="width: 100%; max-height: 480px; display: block; margin: 0 auto"
+                    />
+                  </el-dialog>
+                </el-form-item>
+              </div>
+              <div v-if="showContent" class="goods-submodule">
+                <div class="goods-submodule-hd">规格描述内容</div>
+                <div class="form-item-view">
+                  <div>
+                    <el-form-item :label="contentImage" class="form-item-view-el">
+                      <!-- {{item.url}} -->
+                      <div
+                        v-for="(item, index) in listImages"
+                        :key="index"
+                        style="width: 100%; display: flex"
+                      >
+                        <img
+                          alt="图片"
+                          :src="item"
+                          style="width: 100px; flex: 1; margin-top: 10px; cursor: pointer"
+                          @click="handleView(item)"
+                        />
+                      </div>
+                    </el-form-item>
+                  </div>
+                </div>
+              </div>
+              <div class="goods-submodule">
+                <div class="goods-submodule-hd">商品详情</div>
+                <div class="form-item-view">
+                  <el-form-item
+                    class="form-item-view-el"
+                    label="PC商品描述"
+                    prop="intro"
+                    style="width: 100%"
+                  >
+                    <div class="intro-editor-field">
+                      <editor
+                        ref="editorRef"
+                        v-model="baseInfoForm.intro"
+                        height="800px"
+                        openXss
+                      ></editor>
+                      <div class="promise-intro-btn">
+                        <el-button type="primary" @click="promiseIntroEditor">
+                          将PC商品描述同步到移动端描述
+                        </el-button>
+                      </div>
                     </div>
-                  </el-upload>
-                </div>
-                <div class="media-uploader-tip">
-                  <el-icon class="tip-icon"><InfoFilled /></el-icon>
-                  <span>商品视频最大限制30M，支持文件类型：mp4，推荐时长小于等于90s，大于等于6s，推荐视频比例7:9</span>
-                </div>
-              </div>
-              <el-dialog v-model="videoPreviewVisible" title="视频预览" width="640px" append-to-body destroy-on-close>
-                <video v-if="videoPreviewVisible" :src="baseInfoForm.goodsVideo" controls autoplay style="width: 100%; max-height: 480px; display: block; margin: 0 auto;" />
-              </el-dialog>
-            </el-form-item>
-          </div>
-          <div v-if="showContent" class="goods-submodule">
-            <div class="goods-submodule-hd">规格描述内容</div>
-          <div class="form-item-view">
-            <div>
-              <el-form-item :label="contentImage" class="form-item-view-el">
-                <!-- {{item.url}} -->
-                <div v-for="(item, index) in listImages" :key="index" style="width:100%;display:flex;">
-                  <img alt="图片" :src="item" style="width:100px;flex:1;margin-top:10px;cursor:pointer;"
-                    @click="handleView(item)" />
-                </div>
-              </el-form-item>
-            </div>
-          </div>
-          </div>
-          <div class="goods-submodule">
-            <div class="goods-submodule-hd">商品详情</div>
-          <div class="form-item-view">
-            <el-form-item class="form-item-view-el" label="PC商品描述" prop="intro" style="width: 100%">
-              <div class="intro-editor-field">
-                <editor ref="editorRef" v-model="baseInfoForm.intro" height="800px" openXss></editor>
-                <div class="promise-intro-btn">
-                  <el-button type="primary" @click="promiseIntroEditor">将PC商品描述同步到移动端描述
-                  </el-button>
-                </div>
-              </div>
-            </el-form-item>
+                  </el-form-item>
 
-            <el-form-item class="form-item-view-el" label="移动端描述" prop="skuList" style="width: 100%">
-              <div class="intro-editor-field">
-                <editor ref="introEditorRef" v-model="baseInfoForm.mobileIntro" height="800px" openXss></editor>
+                  <el-form-item
+                    class="form-item-view-el"
+                    label="移动端描述"
+                    prop="skuList"
+                    style="width: 100%"
+                  >
+                    <div class="intro-editor-field">
+                      <editor
+                        ref="introEditorRef"
+                        v-model="baseInfoForm.mobileIntro"
+                        height="800px"
+                        openXss
+                      ></editor>
+                    </div>
+                  </el-form-item>
+                </div>
               </div>
-            </el-form-item>
-          </div>
-          </div>
             </div>
           </div>
           <div
@@ -261,279 +409,323 @@
               </div>
             </div>
             <div class="goods-section-bd">
-          <div class="form-item-view">
-            <el-alert
-              v-if="isECouponGoods"
-              class="mb_10"
-              type="info"
-              show-icon
-              :closable="false"
-              title="卡密库存不在这里填写。商品保存后，到商品列表的「卡池管理」导入卡密。"
-            />
-            <!-- 规格模式切换栏（对齐单/多规格设置） -->
-            <div class="spec-mode-switch-bar">
-              <el-checkbox
-                :model-value="isMultiSpec" @update:model-value="(v) => (isMultiSpec = Boolean(v))"
-                size="large"
-                @change="(val: string | number | boolean) => handleMultiSpecChange(Boolean(val))"
-              >
-                <span class="spec-checkbox-label">设置商品多规格</span>
-              </el-checkbox>
-            </div>
+              <div class="form-item-view">
+                <el-alert
+                  v-if="isECouponGoods"
+                  class="mb_10"
+                  type="info"
+                  show-icon
+                  :closable="false"
+                  title="卡密库存不在这里填写。商品保存后，到商品列表的「卡池管理」导入卡密。"
+                />
+                <!-- 规格模式切换栏（对齐单/多规格设置） -->
+                <div class="spec-mode-switch-bar">
+                  <el-checkbox
+                    :model-value="isMultiSpec"
+                    @update:model-value="(v) => (isMultiSpec = Boolean(v))"
+                    size="large"
+                    @change="
+                      (val: string | number | boolean) => handleMultiSpecChange(Boolean(val))
+                    "
+                  >
+                    <span class="spec-checkbox-label">设置商品多规格</span>
+                  </el-checkbox>
+                </div>
 
-            <!-- 单规格模式 -->
-            <div v-if="!isMultiSpec" class="single-spec-table-wrapper">
-              <el-table :data="[singleSku]" border class="mt_10" style="width: 100%">
-                <el-table-column label="图片" width="100" align="center">
-                  <template #default="{ row }">
-                    <div class="spec-sku-image-cell">
-                      <div v-if="row.images && row.images.length > 0" class="spec-sku-image-preview">
-                        <img :src="row.images[0]" alt="商品图片" />
-                        <div class="spec-sku-image-mask">
-                          <el-icon @click="row.images = []"><Delete /></el-icon>
-                        </div>
-                      </div>
-                      <div
-                        v-else
-                        class="spec-sku-image-uploader"
-                        title="点击选择图片，未选则默认取主图"
-                        @click="handleCLickImg('selectedSingleSkuImage')"
-                      >
-                        <el-icon><Plus /></el-icon>
-                      </div>
-                    </div>
-                  </template>
-                </el-table-column>
-                <el-table-column label="SKU编码" min-width="160">
-                  <template #default="{ row }">
-                    <span>{{ row.sn || '保存后自动生成' }}</span>
-                  </template>
-                </el-table-column>
-                <el-table-column label="价格" min-width="160">
-                  <template #default="{ row }">
-                    <el-input v-model="row.price" placeholder="请输入价格" type="number" clearable>
-                      <template #append>元</template>
-                    </el-input>
-                  </template>
-                </el-table-column>
-                <el-table-column v-if="needsLogistics" label="物流重量" min-width="150">
-                  <template #default="{ row }">
-                    <el-input v-model="row.weight" placeholder="请输入重量" type="number" clearable>
-                      <template #append>kg</template>
-                    </el-input>
-                  </template>
-                </el-table-column>
-                <el-table-column v-if="!isECouponGoods && !isAppointmentGoods" label="库存" min-width="150">
-                  <template #default="{ row }">
-                    <el-input v-model="row.quantity" placeholder="请输入库存" type="number" clearable>
-                      <template #append>{{ baseInfoForm.goodsUnit || "" }}</template>
-                    </el-input>
-                  </template>
-                </el-table-column>
-                <el-table-column v-if="isAppointmentGoods" label="预约设置" min-width="160" align="center">
-                  <template #default="{ row }">
-                    <el-button link type="primary" @click="openAppointmentCapacity(row)">设置可预约数量</el-button>
-                  </template>
-                </el-table-column>
-              </el-table>
-            </div>
-
-            <!-- 多规格模式（对齐参考截图3） -->
-            <div v-else class="multi-spec-container">
-              <!-- 规格项设置区 -->
-              <div class="spec-builder-list">
-                <div v-for="(item, $index) in skuInfo" :key="$index" class="spec-builder-row">
-                  <div class="spec-builder-left">
-                    <span class="spec-star">*</span>
-                    <el-input
-                      v-model="item.name"
-                      placeholder="规格项名称"
-                      class="spec-name-input"
-                      @blur="handleSpecNameChange(item, $index)"
-                    />
-                    <el-button
-                      v-if="skuInfo.length > 1"
-                      link
-                      type="danger"
-                      class="spec-del-link"
-                      @click="handleRemoveSpecItem($index, item)"
-                    >
-                      删除
-                    </el-button>
-                    <span v-else class="spec-del-disabled">删除</span>
-                  </div>
-
-                  <div class="spec-builder-right">
-                    <!-- 已添加的规格值标签流 -->
-                    <div
-                      v-for="(val, vIndex) in item.spec_values"
-                      :key="vIndex"
-                      class="spec-val-tag-wrap"
-                    >
-                      <el-tag
-                        closable
-                        size="large"
-                        class="spec-val-tag"
-                        @close="handleRemoveSpecValue(item, vIndex)"
-                      >
-                        {{ val.value }}
-                      </el-tag>
-                      <!-- 若开启规格图片（仅首个规格项生效） -->
-                      <div v-if="$index === 0 && openImage" class="spec-val-img-box">
-                        <div v-if="val.images && val.images.length > 0" class="spec-val-img-preview">
-                          <img :src="val.images[0]" alt="规格图" />
-                          <div class="spec-val-img-mask" @click="val.images = []">
-                            <el-icon><Delete /></el-icon>
+                <!-- 单规格模式 -->
+                <div v-if="!isMultiSpec" class="single-spec-table-wrapper">
+                  <el-table :data="[singleSku]" border class="mt_10" style="width: 100%">
+                    <el-table-column label="图片" width="100" align="center">
+                      <template #default="{ row }">
+                        <div class="spec-sku-image-cell">
+                          <div
+                            v-if="row.images && row.images.length > 0"
+                            class="spec-sku-image-preview"
+                          >
+                            <img :src="row.images[0]" alt="商品图片" />
+                            <div class="spec-sku-image-mask">
+                              <el-icon @click="row.images = []"><Delete /></el-icon>
+                            </div>
+                          </div>
+                          <div
+                            v-else
+                            class="spec-sku-image-uploader"
+                            title="点击选择图片，未选则默认取主图"
+                            @click="handleCLickImg('selectedSingleSkuImage')"
+                          >
+                            <el-icon><Plus /></el-icon>
                           </div>
                         </div>
-                        <div
-                          v-else
-                          class="spec-val-img-uploader"
-                          title="上传规格图片"
-                          @click="handleCLickSpecValueImg(val)"
+                      </template>
+                    </el-table-column>
+                    <el-table-column label="SKU编码" min-width="160">
+                      <template #default="{ row }">
+                        <span>{{ row.sn || "保存后自动生成" }}</span>
+                      </template>
+                    </el-table-column>
+                    <el-table-column label="价格" min-width="160">
+                      <template #default="{ row }">
+                        <el-input
+                          v-model="row.price"
+                          placeholder="请输入价格"
+                          type="number"
+                          clearable
                         >
-                          <el-icon><Camera /></el-icon>
+                          <template #append>元</template>
+                        </el-input>
+                      </template>
+                    </el-table-column>
+                    <el-table-column v-if="needsLogistics" label="物流重量" min-width="150">
+                      <template #default="{ row }">
+                        <el-input
+                          v-model="row.weight"
+                          placeholder="请输入重量"
+                          type="number"
+                          clearable
+                        >
+                          <template #append>kg</template>
+                        </el-input>
+                      </template>
+                    </el-table-column>
+                    <el-table-column
+                      v-if="!isECouponGoods && !isAppointmentGoods"
+                      label="库存"
+                      min-width="150"
+                    >
+                      <template #default="{ row }">
+                        <el-input
+                          v-model="row.quantity"
+                          placeholder="请输入库存"
+                          type="number"
+                          clearable
+                        >
+                          <template #append>{{ baseInfoForm.goodsUnit || "" }}</template>
+                        </el-input>
+                      </template>
+                    </el-table-column>
+                    <el-table-column
+                      v-if="isAppointmentGoods"
+                      label="预约设置"
+                      min-width="160"
+                      align="center"
+                    >
+                      <template #default="{ row }">
+                        <el-button link type="primary" @click="openAppointmentCapacity(row)">
+                          设置可预约数量
+                        </el-button>
+                      </template>
+                    </el-table-column>
+                  </el-table>
+                </div>
+
+                <!-- 多规格模式（对齐参考截图3） -->
+                <div v-else class="multi-spec-container">
+                  <!-- 规格项设置区 -->
+                  <div class="spec-builder-list">
+                    <div v-for="(item, $index) in skuInfo" :key="$index" class="spec-builder-row">
+                      <div class="spec-builder-left">
+                        <span class="spec-star">*</span>
+                        <el-input
+                          v-model="item.name"
+                          placeholder="规格项名称"
+                          class="spec-name-input"
+                          @blur="handleSpecNameChange(item, $index)"
+                        />
+                        <el-button
+                          v-if="skuInfo.length > 1"
+                          link
+                          type="danger"
+                          class="spec-del-link"
+                          @click="handleRemoveSpecItem($index, item)"
+                        >
+                          删除
+                        </el-button>
+                        <span v-else class="spec-del-disabled">删除</span>
+                      </div>
+
+                      <div class="spec-builder-right">
+                        <!-- 已添加的规格值标签流 -->
+                        <div
+                          v-for="(val, vIndex) in item.spec_values"
+                          :key="vIndex"
+                          class="spec-val-tag-wrap"
+                        >
+                          <el-tag
+                            closable
+                            size="large"
+                            class="spec-val-tag"
+                            @close="handleRemoveSpecValue(item, vIndex)"
+                          >
+                            {{ val.value }}
+                          </el-tag>
+                          <!-- 若开启规格图片（仅首个规格项生效） -->
+                          <div v-if="$index === 0 && openImage" class="spec-val-img-box">
+                            <div
+                              v-if="val.images && val.images.length > 0"
+                              class="spec-val-img-preview"
+                            >
+                              <img :src="val.images[0]" alt="规格图" />
+                              <div class="spec-val-img-mask" @click="val.images = []">
+                                <el-icon><Delete /></el-icon>
+                              </div>
+                            </div>
+                            <div
+                              v-else
+                              class="spec-val-img-uploader"
+                              title="上传规格图片"
+                              @click="handleCLickSpecValueImg(val)"
+                            >
+                              <el-icon><Camera /></el-icon>
+                            </div>
+                          </div>
+                        </div>
+
+                        <!-- 输入新规格值 -->
+                        <div class="spec-val-input-group">
+                          <el-input
+                            v-model="newSkuValues[$index]"
+                            placeholder="请输入规格值"
+                            class="spec-val-input"
+                            maxlength="30"
+                            clearable
+                            @keyup.enter="handleAddSpecValue($index, item)"
+                          />
+                          <el-button
+                            type="primary"
+                            plain
+                            class="spec-val-add-btn"
+                            @click="handleAddSpecValue($index, item)"
+                          >
+                            添加规格值
+                          </el-button>
+                        </div>
+
+                        <!-- 首个规格项可开启规格图片 -->
+                        <div v-if="$index === 0" class="spec-image-checkbox">
+                          <el-checkbox
+                            :model-value="openImage"
+                            @update:model-value="(v) => (openImage = Boolean(v))"
+                            @change="changeSkuOpenImage"
+                          >
+                            添加规格图片
+                          </el-checkbox>
                         </div>
                       </div>
                     </div>
 
-                    <!-- 输入新规格值 -->
-                    <div class="spec-val-input-group">
-                      <el-input
-                        v-model="newSkuValues[$index]"
-                        placeholder="请输入规格值"
-                        class="spec-val-input"
-                        maxlength="30"
-                        clearable
-                        @keyup.enter="handleAddSpecValue($index, item)"
-                      />
-                      <el-button
-                        type="primary"
-                        plain
-                        class="spec-val-add-btn"
-                        @click="handleAddSpecValue($index, item)"
-                      >
-                        添加规格值
+                    <!-- 添加规格项按钮 -->
+                    <div v-if="skuInfo.length < 5" class="spec-add-btn-row">
+                      <el-button class="add-spec-item-btn" @click="addSkuItem">
+                        <el-icon><Plus /></el-icon>
+                        <span>添加规格项</span>
                       </el-button>
                     </div>
+                  </div>
 
-                    <!-- 首个规格项可开启规格图片 -->
-                    <div v-if="$index === 0" class="spec-image-checkbox">
-                      <el-checkbox :model-value="openImage" @update:model-value="(v) => (openImage = Boolean(v))" @change="changeSkuOpenImage">
-                        添加规格图片
-                      </el-checkbox>
+                  <!-- 规格详细表格（平铺展示，无多余折叠条） -->
+                  <div class="multi-spec-table-section">
+                    <div class="spec-detail-hd">
+                      <div class="spec-detail-title">规格详细</div>
+                      <!-- 批量填充快捷工具（仅当有多行且非占位行时展示） -->
+                      <div
+                        v-if="skuTableData.length > 1 && !skuTableData[0]._isPlaceholder"
+                        class="spec-batch-fill-bar"
+                      >
+                        <span class="batch-title">批量设置：</span>
+                        <el-input
+                          v-model="batchFillPrice"
+                          placeholder="价格"
+                          clearable
+                          class="batch-fill-input"
+                        >
+                          <template #append>元</template>
+                        </el-input>
+                        <el-input
+                          v-if="needsLogistics"
+                          v-model="batchFillWeight"
+                          placeholder="重量"
+                          clearable
+                          class="batch-fill-input"
+                        >
+                          <template #append>kg</template>
+                        </el-input>
+                        <el-input
+                          v-if="!isECouponGoods && !isAppointmentGoods"
+                          v-model="batchFillQuantity"
+                          placeholder="库存"
+                          clearable
+                          class="batch-fill-input"
+                        >
+                          <template #append>{{ baseInfoForm.goodsUnit || "件" }}</template>
+                        </el-input>
+                        <el-button type="primary" class="batch-apply-btn" @click="handleBatchApply">
+                          应用
+                        </el-button>
+                      </div>
                     </div>
+
+                    <el-table :data="skuTableData" border style="width: 100%">
+                      <el-table-column
+                        v-for="(col, colIndex) in skuTableColumn"
+                        :key="colIndex"
+                        :label="col.title"
+                        :prop="col.key"
+                        :min-width="col.minWidth || 120"
+                      >
+                        <template #default="{ row, $index }">
+                          <span v-if="col.key && !col.slot">{{ row[col.key] }}</span>
+                          <span v-else-if="col.slot === 'sn'">
+                            {{ row.sn || "保存后自动生成" }}
+                          </span>
+                          <el-input
+                            v-else-if="col.slot === 'weight' && needsLogistics"
+                            v-model="row.weight"
+                            clearable
+                            placeholder="请输入重量"
+                            @change="updateSkuTable(row, 'weight', $index)"
+                          >
+                            <template #append>kg</template>
+                          </el-input>
+                          <el-button
+                            v-else-if="col.slot === 'appointmentCapacity' && isAppointmentGoods"
+                            link
+                            type="primary"
+                            @click="openAppointmentCapacity(row)"
+                          >
+                            设置可预约数量
+                          </el-button>
+                          <el-input
+                            v-else-if="col.slot === 'quantity' && isECouponGoods"
+                            :model-value="row.quantity ?? 0"
+                            disabled
+                            placeholder="库存"
+                          >
+                            <template #append>{{ baseInfoForm.goodsUnit || "" }}</template>
+                          </el-input>
+                          <el-input
+                            v-else-if="col.slot === 'quantity'"
+                            v-model="row.quantity"
+                            clearable
+                            placeholder="请输入库存"
+                            @change="updateSkuTable(row, 'quantity', $index)"
+                          >
+                            <template #append>{{ baseInfoForm.goodsUnit || "" }}</template>
+                          </el-input>
+                          <el-input
+                            v-else-if="col.slot === 'price'"
+                            v-model="row.price"
+                            clearable
+                            placeholder="请输入价格"
+                            @change="updateSkuTable(row, 'price', $index)"
+                          >
+                            <template #append>元</template>
+                          </el-input>
+                        </template>
+                      </el-table-column>
+                    </el-table>
                   </div>
                 </div>
-
-                <!-- 添加规格项按钮 -->
-                <div v-if="skuInfo.length < 5" class="spec-add-btn-row">
-                  <el-button class="add-spec-item-btn" @click="addSkuItem">
-                    <el-icon><Plus /></el-icon>
-                    <span>添加规格项</span>
-                  </el-button>
-                </div>
               </div>
-
-              <!-- 规格详细表格（平铺展示，无多余折叠条） -->
-              <div class="multi-spec-table-section">
-                <div class="spec-detail-hd">
-                  <div class="spec-detail-title">规格详细</div>
-                  <!-- 批量填充快捷工具（仅当有多行且非占位行时展示） -->
-                  <div v-if="skuTableData.length > 1 && !skuTableData[0]._isPlaceholder" class="spec-batch-fill-bar">
-                    <span class="batch-title">批量设置：</span>
-                    <el-input
-                      v-model="batchFillPrice"
-                      placeholder="价格"
-                      clearable
-                      class="batch-fill-input"
-                    >
-                      <template #append>元</template>
-                    </el-input>
-                    <el-input
-                      v-if="needsLogistics"
-                      v-model="batchFillWeight"
-                      placeholder="重量"
-                      clearable
-                      class="batch-fill-input"
-                    >
-                      <template #append>kg</template>
-                    </el-input>
-                    <el-input
-                      v-if="!isECouponGoods && !isAppointmentGoods"
-                      v-model="batchFillQuantity"
-                      placeholder="库存"
-                      clearable
-                      class="batch-fill-input"
-                    >
-                      <template #append>{{ baseInfoForm.goodsUnit || "件" }}</template>
-                    </el-input>
-                    <el-button type="primary" class="batch-apply-btn" @click="handleBatchApply">
-                      应用
-                    </el-button>
-                  </div>
-                </div>
-
-                <el-table :data="skuTableData" border style="width: 100%">
-                  <el-table-column
-                    v-for="(col, colIndex) in skuTableColumn"
-                    :key="colIndex"
-                    :label="col.title"
-                    :prop="col.key"
-                    :min-width="col.minWidth || 120"
-                  >
-                    <template #default="{ row, $index }">
-                      <span v-if="col.key && !col.slot">{{ row[col.key] }}</span>
-                      <span v-else-if="col.slot === 'sn'">{{ row.sn || '保存后自动生成' }}</span>
-                      <el-input
-                        v-else-if="col.slot === 'weight' && needsLogistics"
-                        v-model="row.weight"
-                        clearable
-                        placeholder="请输入重量"
-                        @change="updateSkuTable(row, 'weight', $index)"
-                      >
-                        <template #append>kg</template>
-                      </el-input>
-                      <el-button
-                        v-else-if="col.slot === 'appointmentCapacity' && isAppointmentGoods"
-                        link
-                        type="primary"
-                        @click="openAppointmentCapacity(row)"
-                      >
-                        设置可预约数量
-                      </el-button>
-                      <el-input
-                        v-else-if="col.slot === 'quantity' && isECouponGoods"
-                        :model-value="row.quantity ?? 0"
-                        disabled
-                        placeholder="库存"
-                      >
-                        <template #append>{{ baseInfoForm.goodsUnit || "" }}</template>
-                      </el-input>
-                      <el-input
-                        v-else-if="col.slot === 'quantity'"
-                        v-model="row.quantity"
-                        clearable
-                        placeholder="请输入库存"
-                        @change="updateSkuTable(row, 'quantity', $index)"
-                      >
-                        <template #append>{{ baseInfoForm.goodsUnit || "" }}</template>
-                      </el-input>
-                      <el-input
-                        v-else-if="col.slot === 'price'"
-                        v-model="row.price"
-                        clearable
-                        placeholder="请输入价格"
-                        @change="updateSkuTable(row, 'price', $index)"
-                      >
-                        <template #append>元</template>
-                      </el-input>
-                    </template>
-                  </el-table-column>
-                </el-table>
-              </div>
-            </div>
-          </div>
             </div>
           </div>
           <div id="goods-section-other" class="goods-section" data-section="other">
@@ -545,57 +737,72 @@
               </div>
             </div>
             <div class="goods-section-bd">
-          <div class="form-item-view">
-            <el-form-item class="form-item-view-el" label="上下架" prop="release">
-              <el-radio-group :model-value="baseInfoForm.release" @update:model-value="(v) => (baseInfoForm.release = Number(v))">
-                <el-radio-button :value="1">上架</el-radio-button>
-                <el-radio-button :value="0">下架</el-radio-button>
-                <el-radio-button :value="2">定时上架</el-radio-button>
-              </el-radio-group>
-            </el-form-item>
-            <el-form-item v-if="baseInfoForm.release === 2" class="form-item-view-el" label="上架时间">
-              <el-date-picker
-                v-model="baseInfoForm.scheduledUpperTime"
-                type="datetime"
-                placeholder="请选择定时上架时间"
-                format="YYYY-MM-DD HH:mm"
-                value-format="YYYY-MM-DD HH:mm:ss"
-                :disabled-date="disabledPastDate"
-                style="width: 240px"
-              />
-            </el-form-item>
-            <el-form-item v-if="needsLogistics" class="form-item-view-el goods-field-with-refresh" label="运费模板" prop="templateId">
-              <el-select v-model="baseInfoForm.templateId" class="goods-field">
-                <el-option
-                  v-for="item in logisticsTemplate"
-                  :key="item.id"
-                  :label="item.name"
-                  :value="item.id ?? item.name ?? ''"
-                />
-              </el-select>
-              <el-button class="refresh-icon" circle link @click="refresh('template')">
-                <el-icon><Refresh /></el-icon>
-              </el-button>
-            </el-form-item>
-            <div class="tree-bar" :class="{ 'is-empty': !shopCategory.length }">
-              <el-form-item class="form-item-view-el" label="店内分类" prop="shopCategory">
-                <el-tree
-                  ref="tree"
-                  :data="shopCategory"
-                  show-checkbox
-                  node-key="id"
-                  :props="{ label: 'title', children: 'children' }"
-                  style="text-align: left"
-                  @node-click="(data: OptionItem) => selectTree(data)"
-                  @check="(_node: unknown, ctx: { checkedNodes: OptionItem[] }) => changeSelect(ctx.checkedNodes)"
+              <div class="form-item-view">
+                <el-form-item class="form-item-view-el" label="上下架" prop="release">
+                  <el-radio-group
+                    :model-value="baseInfoForm.release"
+                    @update:model-value="(v) => (baseInfoForm.release = Number(v))"
+                  >
+                    <el-radio-button :value="1">上架</el-radio-button>
+                    <el-radio-button :value="0">下架</el-radio-button>
+                    <el-radio-button :value="2">定时上架</el-radio-button>
+                  </el-radio-group>
+                </el-form-item>
+                <el-form-item
+                  v-if="baseInfoForm.release === 2"
+                  class="form-item-view-el"
+                  label="上架时间"
                 >
-                  <template #empty>
-                    <span class="shop-category-empty">暂无分类</span>
-                  </template>
-                </el-tree>
-              </el-form-item>
-            </div>
-          </div>
+                  <el-date-picker
+                    v-model="baseInfoForm.scheduledUpperTime"
+                    type="datetime"
+                    placeholder="请选择定时上架时间"
+                    format="YYYY-MM-DD HH:mm"
+                    value-format="YYYY-MM-DD HH:mm:ss"
+                    :disabled-date="disabledPastDate"
+                    style="width: 240px"
+                  />
+                </el-form-item>
+                <el-form-item
+                  v-if="needsLogistics"
+                  class="form-item-view-el goods-field-with-refresh"
+                  label="运费模板"
+                  prop="templateId"
+                >
+                  <el-select v-model="baseInfoForm.templateId" class="goods-field">
+                    <el-option
+                      v-for="item in logisticsTemplate"
+                      :key="item.id"
+                      :label="item.name"
+                      :value="item.id ?? item.name ?? ''"
+                    />
+                  </el-select>
+                  <el-button class="refresh-icon" circle link @click="refresh('template')">
+                    <el-icon><Refresh /></el-icon>
+                  </el-button>
+                </el-form-item>
+                <div class="tree-bar" :class="{ 'is-empty': !shopCategory.length }">
+                  <el-form-item class="form-item-view-el" label="店内分类" prop="shopCategory">
+                    <el-tree
+                      ref="tree"
+                      :data="shopCategory"
+                      show-checkbox
+                      node-key="id"
+                      :props="{ label: 'title', children: 'children' }"
+                      style="text-align: left"
+                      @node-click="(data: OptionItem) => selectTree(data)"
+                      @check="
+                        (_node: unknown, ctx: { checkedNodes: OptionItem[] }) =>
+                          changeSelect(ctx.checkedNodes)
+                      "
+                    >
+                      <template #empty>
+                        <span class="shop-category-empty">暂无分类</span>
+                      </template>
+                    </el-tree>
+                  </el-form-item>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -612,30 +819,52 @@
     </div>
 
     <el-dialog v-model="showGoodsVideo" title="查看视频">
-      <div id="dplayer">
-
-      </div>
+      <div id="dplayer"></div>
     </el-dialog>
 
     <!--<el-dialog width="1200px" v-model="picModelFlag">-->
     <!--<ossManage @callback="callbackSelected" ref="oss-manage" />-->
     <!--</el-dialog>-->
-    <el-dialog v-model="picModelFlag" width="1200px" title="选择图片" append-to-body destroy-on-close>
+    <el-dialog
+      v-model="picModelFlag"
+      width="1200px"
+      title="选择图片"
+      append-to-body
+      destroy-on-close
+    >
       <ossManage
         ref="ossManageRef"
         :isComponent="true"
         :initialize="picModelFlag"
-        :max-select="selectedFormBtnName === 'goodsGalleryFiles' ? Math.max(0, 5 - ((baseInfoForm.goodsGalleryFiles && baseInfoForm.goodsGalleryFiles.length) || 0)) : 0"
+        :max-select="
+          selectedFormBtnName === 'goodsGalleryFiles'
+            ? Math.max(
+                0,
+                5 -
+                  ((baseInfoForm.goodsGalleryFiles && baseInfoForm.goodsGalleryFiles.length) || 0),
+              )
+            : 0
+        "
         :hide-select-footer="true"
         @callback="callbackSelected"
-        @selected="(list) => { selectedImage = list }"
+        @selected="
+          (list) => {
+            selectedImage = list;
+          }
+        "
       />
       <template #footer>
-        <el-button @click="picModelFlag = false; selectedImage = []">取消</el-button>
+        <el-button
+          @click="
+            picModelFlag = false;
+            selectedImage = [];
+          "
+        >
+          取消
+        </el-button>
         <el-button type="primary" @click="confirmUrls">确定</el-button>
       </template>
     </el-dialog>
-
   </div>
 </template>
 <script setup lang="ts">
@@ -651,7 +880,16 @@ import {
 import { useRoute, useRouter } from "vue-router";
 import * as API_GOODS from "@/api/goods";
 import * as API_Shop from "@/api/shops";
-import { Camera, Delete, InfoFilled, Loading, Plus, Refresh, VideoPlay, ZoomIn } from "@element-plus/icons-vue";
+import {
+  Camera,
+  Delete,
+  InfoFilled,
+  Loading,
+  Plus,
+  Refresh,
+  VideoPlay,
+  ZoomIn,
+} from "@element-plus/icons-vue";
 import vuedraggable from "@/types/draggable";
 import editor from "@/views/lili-components/editor/index.vue";
 
@@ -659,10 +897,7 @@ import { uploadFile } from "@/libs/axios";
 import { regular } from "@/utils";
 import ossManage from "@/views/sys/oss-manage/oss-manage.vue";
 import AppointmentPublishPanel from "./components/appointment-publish-panel.vue";
-import {
-  defaultAppointmentSettings,
-  defaultSlotDivision,
-} from "@/constants/appointment";
+import { defaultAppointmentSettings, defaultSlotDivision } from "@/constants/appointment";
 import { getStore } from "@spring-breeze/shared";
 import { Message } from "@/utils/message";
 import { ElMessageBox } from "element-plus";
@@ -684,8 +919,7 @@ const router = useRouter();
 const instance = getCurrentInstance();
 
 const proxy = instance?.proxy as
-  | (Record<string, unknown> & { $refs?: Record<string, unknown> })
-  | undefined;
+  (Record<string, unknown> & { $refs?: Record<string, unknown> }) | undefined;
 
 const baseInfoFormRule = {
   goodsName: [regular.REQUIRED, regular.WHITE_SPACE, regular.VARCHAR60],
@@ -963,7 +1197,9 @@ const skuTableData = ref<SkuRow[]>([]);
 /** 是否开启多规格模式（默认单规格） */
 const isMultiSpec = ref(false);
 /** 单规格模式下的 SKU 数据 */
-const singleSku = ref<Required<Pick<SkuRow, "id" | "sn" | "price" | "cost" | "quantity" | "weight" | "images">>>({
+const singleSku = ref<
+  Required<Pick<SkuRow, "id" | "sn" | "price" | "cost" | "quantity" | "weight" | "images">>
+>({
   id: "",
   sn: "",
   price: "",
@@ -1079,10 +1315,7 @@ const sectionTabs = computed(() => {
   if (isAppointmentGoods.value) {
     tabs.push({ name: "appointment", label: "预约规则" });
   }
-  tabs.push(
-    { name: "price", label: "价格库存" },
-    { name: "other", label: "其他信息" },
-  );
+  tabs.push({ name: "price", label: "价格库存" }, { name: "other", label: "其他信息" });
   return tabs;
 });
 
@@ -1129,13 +1362,13 @@ function handleCLickImg(val: string, index?: string | number): void {
 }
 
 function changeSkuOpenImage() {
-  skuTableData.value.forEach(item => {
-    item.images = []
-  })
+  skuTableData.value.forEach((item) => {
+    item.images = [];
+  });
   if (skuInfo.value.length > 0 && (skuInfo.value[0].spec_values ?? []).length > 0) {
     (skuInfo.value[0].spec_values ?? []).forEach((item) => {
-      item.images = []
-    })
+      item.images = [];
+    });
   }
 }
 
@@ -1228,13 +1461,13 @@ function confirmUrls() {
 }
 // 局部刷新
 function refresh(v: string): void {
-  if (v === 'template') {
-    GET_ShipTemplate('localRefresh');
-  } else if (v === 'goodsUnit') {
-    goodsUnitList.value = []
-    GET_GoodsUnit('localRefresh');
+  if (v === "template") {
+    GET_ShipTemplate("localRefresh");
+  } else if (v === "goodsUnit") {
+    goodsUnitList.value = [];
+    GET_GoodsUnit("localRefresh");
   } else {
-    getGoodsBrandList('localRefresh');
+    getGoodsBrandList("localRefresh");
   }
 }
 
@@ -1262,7 +1495,7 @@ function selectParams(params: GoodsParamGroup, value: string, paramsIndex: numbe
   }
 
   // 更新baseInfoForm中的值用于验证
-  baseInfoForm.value.goodsParams[paramsIndex].paramValue = value || '';
+  baseInfoForm.value.goodsParams[paramsIndex].paramValue = value || "";
 
   const list = baseInfoForm.value.goodsParamsDTOList;
   const paramId = params?.id != null ? String(params.id) : "";
@@ -1273,7 +1506,7 @@ function selectParams(params: GoodsParamGroup, value: string, paramsIndex: numbe
       list.splice(index, 1);
     }
     // 清空表单项的值
-    params.paramValue = '';
+    params.paramValue = "";
     return;
   }
   const newItem = {
@@ -1299,10 +1532,10 @@ async function initVideo() {
   if (baseInfoForm.value.goodsVideo) {
     const { default: DPlayer } = await import("dplayer");
     goodsVideo.value = new DPlayer({
-      container: document.getElementById('dplayer'),
+      container: document.getElementById("dplayer"),
       video: {
         url: baseInfoForm.value.goodsVideo,
-        pic: ''
+        pic: "",
       },
     });
   }
@@ -1310,9 +1543,7 @@ async function initVideo() {
 
 function pre(): void {
   // 上一步：父组件（goods-operation.vue）通过 defineExpose 暴露 activestep
-  const parent = proxy?.$parent as
-    | { activestep?: { value: number } }
-    | undefined;
+  const parent = proxy?.$parent as { activestep?: { value: number } } | undefined;
   if (parent?.activestep) {
     parent.activestep.value -= 1;
   }
@@ -1343,12 +1574,10 @@ function getScrollParent(): ScrollContainer {
     }
     node = node.parentElement;
   }
-  return (
-    document.scrollingElement ||
+  return (document.scrollingElement ||
     document.documentElement ||
     document.body ||
-    window
-  ) as ScrollContainer;
+    window) as ScrollContainer;
 }
 
 function bindPublishScroll() {
@@ -1391,8 +1620,7 @@ function syncActiveTabByScroll() {
       ? (scroller as Element).scrollTop
       : window.scrollY;
   const clientHeight = (scroller as Element).clientHeight || window.innerHeight;
-  const scrollHeight =
-    (scroller as Element).scrollHeight || document.documentElement.scrollHeight;
+  const scrollHeight = (scroller as Element).scrollHeight || document.documentElement.scrollHeight;
   if (scrollTop + clientHeight >= scrollHeight - 30 && sectionTabs.value.length > 0) {
     const lastTab = sectionTabs.value[sectionTabs.value.length - 1].name;
     if (activeTab.value !== lastTab) {
@@ -1470,7 +1698,12 @@ function jumpToTab(name: string): void {
 function tabForInvalidFields(fields: Record<string, unknown>): string {
   const keys = Object.keys(fields || {});
   for (const key of keys) {
-    if (key === "goodsGalleryFiles" || key === "goodsVideo" || key === "intro" || key === "skuList") {
+    if (
+      key === "goodsGalleryFiles" ||
+      key === "goodsVideo" ||
+      key === "intro" ||
+      key === "skuList"
+    ) {
       return "specs";
     }
     if (key === "salesModel") {
@@ -1511,10 +1744,10 @@ function handleGoodsPictureError(event: Event, url?: string): void {
 }
 // 移除商品图片
 function handleRemoveGoodsPicture(file: string): void {
-  baseInfoForm.value.goodsGalleryFiles =
-    baseInfoForm.value.goodsGalleryFiles.filter((i) => i !== file);
-  invalidGoodsGalleryFiles.value =
-    invalidGoodsGalleryFiles.value.filter((i) => i !== file);
+  baseInfoForm.value.goodsGalleryFiles = baseInfoForm.value.goodsGalleryFiles.filter(
+    (i) => i !== file,
+  );
+  invalidGoodsGalleryFiles.value = invalidGoodsGalleryFiles.value.filter((i) => i !== file);
 }
 
 function assignSkuTableIndex() {
@@ -1575,18 +1808,18 @@ function normalizeBrandId(id?: string | number | null): string {
 
 /** 查询商品品牌列表 */
 function getGoodsBrandList(type?: string): void {
-  API_GOODS.getCategoryBrandListDataSeller({ categoryId: categoryId.value }, {}).then(
-    (response) => {
+  API_GOODS.getCategoryBrandListDataSeller({ categoryId: categoryId.value }, {})
+    .then((response) => {
       brandList.value = (response ?? []) as unknown as OptionItem[];
-      if (type === 'localRefresh') {
+      if (type === "localRefresh") {
         Message.success("刷新成功");
       }
-    }
-  ).catch(() => {
-    if (type === 'localRefresh') {
-      Message.error("刷新失败，请重试");
-    }
-  });
+    })
+    .catch(() => {
+      if (type === "localRefresh") {
+        Message.error("刷新失败，请重试");
+      }
+    });
 }
 
 // 获取商品单位
@@ -1594,14 +1827,13 @@ function GET_GoodsUnit(type?: string): void {
   API_GOODS.getGoodsUnitList(params).then((res) => {
     if (res.success) {
       const page = res.result as unknown as
-        | { records?: Array<{ name?: string }>; total?: number }
-        | undefined;
+        { records?: Array<{ name?: string }>; total?: number } | undefined;
       goodsUnitList.value.push(...(page?.records ?? []).map((i) => i.name ?? ""));
       total.value = page?.total ?? 0;
     }
-    if (type === 'localRefresh' && res.success) {
+    if (type === "localRefresh" && res.success) {
       Message.success("刷新成功");
-    } else if (type === 'localRefresh') {
+    } else if (type === "localRefresh") {
       Message.error("刷新失败，请重试");
     }
   });
@@ -1680,9 +1912,11 @@ async function GET_GoodData(id?: string | number, draftId?: string | number): Pr
   renderGoodsDetailSku((detail.skuList ?? []) as Record<string, unknown>[]);
   nextTick(() => {
     if (isAppointmentGoods.value) {
-      (appointmentPanel.value as unknown as {
-        hydrateFromGoods?: (data: Record<string, unknown>) => void;
-      } | null)?.hydrateFromGoods?.(detail);
+      (
+        appointmentPanel.value as unknown as {
+          hydrateFromGoods?: (data: Record<string, unknown>) => void;
+        } | null
+      )?.hydrateFromGoods?.(detail);
     }
   });
 
@@ -1694,8 +1928,7 @@ async function GET_GoodData(id?: string | number, draftId?: string | number): Pr
   GET_GoodsUnit();
 
   const firstCategory = props.firstData.category as
-    | Array<{ name?: string; id?: string | number }>
-    | undefined;
+    Array<{ name?: string; id?: string | number }> | undefined;
   if (firstCategory) {
     const cateId: Array<string | number> = [];
     baseInfoForm.value.categoryName = [];
@@ -1749,9 +1982,9 @@ function renderGoodsDetailSku(skuList: Record<string, unknown>[]): void {
     };
     const gallery = e.goodsGalleryList as string[] | undefined;
     if (gallery && gallery.length >= 1) {
-      openImage.value = true
+      openImage.value = true;
     } else {
-      openImage.value = false
+      openImage.value = false;
     }
     const specList = (e.specList ?? []) as Array<{
       specName?: string;
@@ -1840,97 +2073,96 @@ function promiseIntroEditor() {
 function GET_GoodsParams(): void {
   goodsParams.value = [];
   paramsPanel.value = [];
-  API_GOODS.getCategoryParamsListDataSeller(categoryId.value, {}).then(
-    (response) => {
-      const raw = response as unknown;
-      const list = (Array.isArray(raw)
+  API_GOODS.getCategoryParamsListDataSeller(categoryId.value, {}).then((response) => {
+    const raw = response as unknown;
+    const list = (
+      Array.isArray(raw)
         ? raw
-        : (((raw as { result?: unknown })?.result as unknown[] | undefined) ?? [])) as GoodsParamGroup[];
-      if (!list.length) {
-        return;
-      }
-
-      if (!Array.isArray(baseInfoForm.value.goodsParamsDTOList)) {
-        baseInfoForm.value.goodsParamsDTOList = [];
-      }
-
-      const mergedSelected = new Map<string, GoodsParamGroup>();
-      const selectedList: GoodsParamGroup[] = [];
-      baseInfoForm.value.goodsParamsDTOList.forEach((item) => {
-        if (!item) return;
-        const children = item.goodsParamsItemDTOList;
-        if (Array.isArray(children)) {
-          selectedList.push(...children);
-        } else if (item.paramId || item.paramName) {
-          selectedList.push(item);
-        }
-      });
-      selectedList.forEach((param) => {
-        if (!param) return;
-        const key = param.paramId ? String(param.paramId) : String(param.paramName ?? "");
-        if (!key) return;
-        mergedSelected.set(key, param);
-      });
-
-      baseInfoForm.value.goodsParamsDTOList = Array.from(mergedSelected.values()).map((p) => {
-        return {
-          paramId: p.paramId ? String(p.paramId) : "",
-          paramName: p.paramName,
-          paramValue: p.paramValue,
-          isIndex: p.isIndex || 0,
-          required: p.required || 0,
-          sort: p.sort || 0,
-        };
-      });
-
-      const findSelectedValue = (param: GoodsParamGroup): string | number | undefined => {
-        if (!param) return undefined;
-        const byId = mergedSelected.get(String(param.id));
-        if (byId) return byId.paramValue;
-        const byName = mergedSelected.get(String(param.paramName ?? ""));
-        if (byName) return byName.paramValue;
-        return undefined;
-      };
-
-      interface ParamGroupWithChildren extends GoodsParamGroup {
-        params?: GoodsParamGroup[];
-      }
-      const grouped = list as ParamGroupWithChildren[];
-      const isGrouped = Boolean(grouped[0] && Array.isArray(grouped[0].params));
-      const flatParams: GoodsParamGroup[] = isGrouped
-        ? grouped.reduce<GoodsParamGroup[]>((acc, group) => {
-            if (group && Array.isArray(group.params)) {
-              acc.push(...group.params);
-            }
-            return acc;
-          }, [])
-        : list;
-
-      goodsParams.value = flatParams
-        .map((p) => {
-          const selectedValue = findSelectedValue(p);
-          return {
-            ...p,
-            paramValue:
-              selectedValue !== undefined ? selectedValue : (p.paramValue || ""),
-          };
-        })
-        .sort((a, b) => Number(a.sort || 0) - Number(b.sort || 0));
-
-      // 初始化baseInfoForm.goodsParams用于表单验证
-      baseInfoForm.value.goodsParams = [];
-      goodsParams.value.forEach((param, index) => {
-        baseInfoForm.value.goodsParams[index] = {
-          paramValue: param.paramValue || ''
-        };
-      });
-
-      // 确保表单验证能正确初始化
-      nextTick(() => {
-        baseInfoFormRef.value?.clearValidate?.();
-      });
+        : (((raw as { result?: unknown })?.result as unknown[] | undefined) ?? [])
+    ) as GoodsParamGroup[];
+    if (!list.length) {
+      return;
     }
-  );
+
+    if (!Array.isArray(baseInfoForm.value.goodsParamsDTOList)) {
+      baseInfoForm.value.goodsParamsDTOList = [];
+    }
+
+    const mergedSelected = new Map<string, GoodsParamGroup>();
+    const selectedList: GoodsParamGroup[] = [];
+    baseInfoForm.value.goodsParamsDTOList.forEach((item) => {
+      if (!item) return;
+      const children = item.goodsParamsItemDTOList;
+      if (Array.isArray(children)) {
+        selectedList.push(...children);
+      } else if (item.paramId || item.paramName) {
+        selectedList.push(item);
+      }
+    });
+    selectedList.forEach((param) => {
+      if (!param) return;
+      const key = param.paramId ? String(param.paramId) : String(param.paramName ?? "");
+      if (!key) return;
+      mergedSelected.set(key, param);
+    });
+
+    baseInfoForm.value.goodsParamsDTOList = Array.from(mergedSelected.values()).map((p) => {
+      return {
+        paramId: p.paramId ? String(p.paramId) : "",
+        paramName: p.paramName,
+        paramValue: p.paramValue,
+        isIndex: p.isIndex || 0,
+        required: p.required || 0,
+        sort: p.sort || 0,
+      };
+    });
+
+    const findSelectedValue = (param: GoodsParamGroup): string | number | undefined => {
+      if (!param) return undefined;
+      const byId = mergedSelected.get(String(param.id));
+      if (byId) return byId.paramValue;
+      const byName = mergedSelected.get(String(param.paramName ?? ""));
+      if (byName) return byName.paramValue;
+      return undefined;
+    };
+
+    interface ParamGroupWithChildren extends GoodsParamGroup {
+      params?: GoodsParamGroup[];
+    }
+    const grouped = list as ParamGroupWithChildren[];
+    const isGrouped = Boolean(grouped[0] && Array.isArray(grouped[0].params));
+    const flatParams: GoodsParamGroup[] = isGrouped
+      ? grouped.reduce<GoodsParamGroup[]>((acc, group) => {
+          if (group && Array.isArray(group.params)) {
+            acc.push(...group.params);
+          }
+          return acc;
+        }, [])
+      : list;
+
+    goodsParams.value = flatParams
+      .map((p) => {
+        const selectedValue = findSelectedValue(p);
+        return {
+          ...p,
+          paramValue: selectedValue !== undefined ? selectedValue : p.paramValue || "",
+        };
+      })
+      .sort((a, b) => Number(a.sort || 0) - Number(b.sort || 0));
+
+    // 初始化baseInfoForm.goodsParams用于表单验证
+    baseInfoForm.value.goodsParams = [];
+    goodsParams.value.forEach((param, index) => {
+      baseInfoForm.value.goodsParams[index] = {
+        paramValue: param.paramValue || "",
+      };
+    });
+
+    // 确保表单验证能正确初始化
+    nextTick(() => {
+      baseInfoFormRef.value?.clearValidate?.();
+    });
+  });
 }
 // 批量设置相关变量
 const batchFillPrice = ref("");
@@ -1971,7 +2203,7 @@ function handleBatchApply() {
     }
   }
 
-  skuTableData.value.forEach(row => {
+  skuTableData.value.forEach((row) => {
     if (p !== "") row.price = p;
     if (q !== "") row.quantity = q;
     if (w !== "") row.weight = w;
@@ -1986,32 +2218,44 @@ function handleMultiSpecChange(val: boolean): void {
       skuInfo.value = [
         {
           name: "规格1",
-          spec_values: []
-        }
+          spec_values: [],
+        },
       ];
       newSkuValues.value = [""];
     }
     renderTableData(skuTableData.value);
   } else {
-    const hasSpecData = (skuInfo.value && skuInfo.value.some(i => i.spec_values && i.spec_values.length > 0)) || (skuTableData.value && skuTableData.value.length > 0 && !skuTableData.value[0]._isPlaceholder);
+    const hasSpecData =
+      (skuInfo.value && skuInfo.value.some((i) => i.spec_values && i.spec_values.length > 0)) ||
+      (skuTableData.value &&
+        skuTableData.value.length > 0 &&
+        !skuTableData.value[0]._isPlaceholder);
     if (hasSpecData) {
       ElMessageBox.confirm("切换为单规格将清空当前已配置的多规格属性，是否继续？", "提示", {
         confirmButtonText: "确定",
         cancelButtonText: "取消",
-        type: "warning"
-      }).then(() => {
-        isMultiSpec.value = false;
-        if (skuTableData.value && skuTableData.value[0]) {
-          if (skuTableData.value[0].price !== undefined && skuTableData.value[0].price !== "") singleSku.value.price = skuTableData.value[0].price;
-          if (skuTableData.value[0].quantity !== undefined && skuTableData.value[0].quantity !== "") singleSku.value.quantity = skuTableData.value[0].quantity;
-          if (skuTableData.value[0].weight !== undefined && skuTableData.value[0].weight !== "") singleSku.value.weight = skuTableData.value[0].weight;
-        }
-        skuInfo.value = [];
-        skuTableData.value = [];
-        skuTableColumn.value = [];
-      }).catch(() => {
-        isMultiSpec.value = true;
-      });
+        type: "warning",
+      })
+        .then(() => {
+          isMultiSpec.value = false;
+          if (skuTableData.value && skuTableData.value[0]) {
+            if (skuTableData.value[0].price !== undefined && skuTableData.value[0].price !== "")
+              singleSku.value.price = skuTableData.value[0].price;
+            if (
+              skuTableData.value[0].quantity !== undefined &&
+              skuTableData.value[0].quantity !== ""
+            )
+              singleSku.value.quantity = skuTableData.value[0].quantity;
+            if (skuTableData.value[0].weight !== undefined && skuTableData.value[0].weight !== "")
+              singleSku.value.weight = skuTableData.value[0].weight;
+          }
+          skuInfo.value = [];
+          skuTableData.value = [];
+          skuTableColumn.value = [];
+        })
+        .catch(() => {
+          isMultiSpec.value = true;
+        });
     } else {
       isMultiSpec.value = false;
       skuInfo.value = [];
@@ -2032,7 +2276,7 @@ function addSkuItem() {
     return;
   }
   let nextNum = skuInfo.value.length + 1;
-  while (skuInfo.value.some(i => i.name === `规格${nextNum}`)) {
+  while (skuInfo.value.some((i) => i.name === `规格${nextNum}`)) {
     nextNum++;
   }
   const newName = `规格${nextNum}`;
@@ -2062,12 +2306,13 @@ function handleSpecNameChange(item: SkuSpec, $index: number): void {
   if (!trimmed) {
     item.name = `规格${$index + 1}`;
   }
-  const hasDup = skuInfo.value.filter((i, idx) => idx !== $index && i.name === item.name).length > 0;
+  const hasDup =
+    skuInfo.value.filter((i, idx) => idx !== $index && i.name === item.name).length > 0;
   if (hasDup) {
     Message.warning("已存在相同规格项名称！");
     return;
   }
-  item.spec_values.forEach(v => {
+  item.spec_values.forEach((v) => {
     v.name = item.name;
   });
   renderTableData(skuTableData.value);
@@ -2080,7 +2325,7 @@ function handleAddSpecValue($index: number, item: SkuSpec): void {
     Message.warning("请输入规格值");
     return;
   }
-  if (item.spec_values.some(i => i.value === val)) {
+  if (item.spec_values.some((i) => i.value === val)) {
     Message.warning("已存在相同规格值！");
     return;
   }
@@ -2092,7 +2337,7 @@ function handleAddSpecValue($index: number, item: SkuSpec): void {
   item.spec_values.push({
     name: item.name,
     value: val,
-    images: []
+    images: [],
   });
   newSkuValues.value[$index] = "";
   renderTableData(skuTableData.value);
@@ -2183,7 +2428,7 @@ function renderTableData(skus: SkuRow[]): void {
             ? singleSku.value.quantity
             : defaultSkuQuantity()) as number | string,
         cost: (prevRow.cost as number | string) || singleSku.value.cost || "",
-        images: baseInfoForm.value.goodsGalleryFiles || []
+        images: baseInfoForm.value.goodsGalleryFiles || [],
       };
       skuInfo.value.forEach((info) => {
         placeholderRow[String(info.name ?? "")] = "-";
@@ -2196,21 +2441,26 @@ function renderTableData(skus: SkuRow[]): void {
     const prevRow = (Array.isArray(skus) && skus[0]) || {};
     const fallbackPrice = prevRow.price || singleSku.value.price || "";
     const fallbackWeight = prevRow.weight || singleSku.value.weight || "";
-    const fallbackQuantity = (prevRow.quantity !== undefined && prevRow.quantity !== "")
-      ? prevRow.quantity
-      : (singleSku.value.quantity !== undefined && singleSku.value.quantity !== "" ? singleSku.value.quantity : defaultSkuQuantity());
+    const fallbackQuantity =
+      prevRow.quantity !== undefined && prevRow.quantity !== ""
+        ? prevRow.quantity
+        : singleSku.value.quantity !== undefined && singleSku.value.quantity !== ""
+          ? singleSku.value.quantity
+          : defaultSkuQuantity();
 
     // 保留原有组合的属性值
-    skuTableData.value = newCombinations.map(combination => {
+    skuTableData.value = newCombinations.map((combination) => {
       // 查找匹配的原有组合（排除占位行）
-      const existingCombination = Array.isArray(skus) && skus.find(item => {
-        if (!item || item._isPlaceholder) return false;
-        // 检查所有规格项是否匹配
-        return skuInfo.value.every((spec) => {
-          const key = String(spec.name ?? "");
-          return item[key] === combination[key];
+      const existingCombination =
+        Array.isArray(skus) &&
+        skus.find((item) => {
+          if (!item || item._isPlaceholder) return false;
+          // 检查所有规格项是否匹配
+          return skuInfo.value.every((spec) => {
+            const key = String(spec.name ?? "");
+            return item[key] === combination[key];
+          });
         });
-      });
 
       if (existingCombination) {
         // 保留原有组合的属性值
@@ -2220,10 +2470,10 @@ function renderTableData(skus: SkuRow[]): void {
           sn: existingCombination.sn || generateSkuCode(),
           quantity: hideSkuQuantity.value
             ? (existingCombination.quantity ?? 0)
-            : (existingCombination.quantity || ""),
+            : existingCombination.quantity || "",
           cost: existingCombination.cost || "",
           price: existingCombination.price || "",
-          weight: existingCombination.weight || ""
+          weight: existingCombination.weight || "",
         };
       } else {
         // 新组合使用继承值或默认值
@@ -2234,7 +2484,7 @@ function renderTableData(skus: SkuRow[]): void {
           quantity: fallbackQuantity,
           cost: "",
           price: fallbackPrice,
-          weight: fallbackWeight
+          weight: fallbackWeight,
         };
       }
     });
@@ -2255,18 +2505,18 @@ function generateSkuCombinations(skuInfo: SkuSpec[]): SkuRow[] {
   }
 
   // 提取每个规格项的规格值
-  const specValues = skuInfo.map(item => {
+  const specValues = skuInfo.map((item) => {
     return item.spec_values
-      .filter(val => val.value !== "") // 过滤掉空值
-      .map(val => ({
+      .filter((val) => val.value !== "") // 过滤掉空值
+      .map((val) => ({
         name: item.name,
         value: val.value,
-        images: val.images || baseInfoForm.value.goodsGalleryFiles || []
+        images: val.images || baseInfoForm.value.goodsGalleryFiles || [],
       }));
   });
 
   // 如果有规格项没有有效的规格值，返回空数组
-  if (specValues.some(values => values.length === 0)) {
+  if (specValues.some((values) => values.length === 0)) {
     return [];
   }
 
@@ -2408,7 +2658,7 @@ function save() {
   });
   if (checkFlag) {
     jumpToTab("basic");
-    Message.error(`以下参数为必填项：${missingParams.join('、')}`);
+    Message.error(`以下参数为必填项：${missingParams.join("、")}`);
     return;
   }
 
@@ -2436,16 +2686,13 @@ function save() {
       submit.salesModel = "RETAIL";
 
       // 5. 商品主图相册校验
-      if (
-        submit.goodsGalleryFiles &&
-        submit.goodsGalleryFiles.length <= 0
-      ) {
+      if (submit.goodsGalleryFiles && submit.goodsGalleryFiles.length <= 0) {
         jumpToTab("specs");
         Message.error("请上传商品图片");
         return;
       }
-      const invalidGalleryFiles = ((submit.goodsGalleryFiles as string[]) || []).filter((url: string) =>
-        invalidGoodsGalleryFiles.value.includes(url)
+      const invalidGalleryFiles = ((submit.goodsGalleryFiles as string[]) || []).filter(
+        (url: string) => invalidGoodsGalleryFiles.value.includes(url),
       );
       if (invalidGalleryFiles.length > 0) {
         jumpToTab("specs");
@@ -2487,7 +2734,10 @@ function save() {
       }
 
       // 8. 商品单位有效性检查
-      if (goodsUnitList.value && !goodsUnitList.value.find(i => i === baseInfoForm.value.goodsUnit)) {
+      if (
+        goodsUnitList.value &&
+        !goodsUnitList.value.find((i) => i === baseInfoForm.value.goodsUnit)
+      ) {
         submit.goodsUnit = "";
         Message.error("商品单位不存在");
         jumpToTab("basic");
@@ -2566,7 +2816,7 @@ function save() {
             images: [],
           };
           if (openImage.value) {
-            skuInfo.value[0].spec_values.forEach(item => {
+            skuInfo.value[0].spec_values.forEach((item) => {
               if (!item.images || item.images.length === 0) {
                 containEmptyImage = true;
                 return;
@@ -2615,7 +2865,12 @@ function save() {
         // 检查 SKU 价格有效性
         for (let i = 0; i < submit.skuList.length; i++) {
           const skuPrice = submit.skuList[i].price;
-          if (skuPrice === "" || skuPrice == null || isNaN(Number(skuPrice)) || Number(skuPrice) < 0) {
+          if (
+            skuPrice === "" ||
+            skuPrice == null ||
+            isNaN(Number(skuPrice)) ||
+            Number(skuPrice) < 0
+          ) {
             jumpToTab("price");
             Message.error(`请在价格库存中填写第 ${i + 1} 行规格的商品价格！`);
             return;
@@ -2629,7 +2884,11 @@ function save() {
         .filter((price) => !isNaN(price) && price >= 0);
       if (validPrices.length > 0) {
         submit.price = Math.min(...validPrices);
-      } else if (submit.skuList[0] && submit.skuList[0].price !== undefined && !isNaN(Number(submit.skuList[0].price))) {
+      } else if (
+        submit.skuList[0] &&
+        submit.skuList[0].price !== undefined &&
+        !isNaN(Number(submit.skuList[0].price))
+      ) {
         submit.price = Number(submit.skuList[0].price);
       } else {
         submit.price = 0;
@@ -2657,9 +2916,7 @@ function save() {
         }
       }
       submit.release = submit.release === 1;
-      submit.recommend
-        ? (submit.recommend = true)
-        : (submit.recommend = false);
+      submit.recommend ? (submit.recommend = true) : (submit.recommend = false);
 
       // 11. 前端所有校验均通过，正式发起网络请求并激活保存按钮 loading
       submitLoading.value = true;
@@ -2686,9 +2943,7 @@ function save() {
             if (scheduledUpper && res.result) {
               await scheduleUpper(res.result, scheduledUpperTime);
             }
-            const parent = proxy?.$parent as
-              | { activestep?: { value: number } }
-              | undefined;
+            const parent = proxy?.$parent as { activestep?: { value: number } } | undefined;
             if (parent?.activestep) {
               parent.activestep.value = 2;
             }
@@ -2735,9 +2990,9 @@ function GET_ShipTemplate(type?: string): void {
     if (res.success) {
       logisticsTemplate.value = (res.result ?? []) as unknown as LogisticsTemplate[];
     }
-    if (type === 'localRefresh' && res.success) {
+    if (type === "localRefresh" && res.success) {
       Message.success("刷新成功");
-    } else if (type === 'localRefresh') {
+    } else if (type === "localRefresh") {
       Message.error("刷新失败，请重试");
     }
   });
@@ -2763,13 +3018,10 @@ onMounted(() => {
   accessToken.value = {
     accessToken: getStore(STORAGE_KEYS.accessToken),
   };
-  GET_ShipTemplate()
+  GET_ShipTemplate();
   if (route.query.id || route.query.draftId) {
     // 编辑商品、模板
-    GET_GoodData(
-      route.query.id as string | undefined,
-      route.query.draftId as string | undefined,
-    );
+    GET_GoodData(route.query.id as string | undefined, route.query.draftId as string | undefined);
   } else if (route.query.copyId) {
     // 复制商品
     GET_GoodData(route.query.copyId as string);
@@ -3589,6 +3841,4 @@ onBeforeUnmount(() => {
     }
   }
 }
-
-
 </style>

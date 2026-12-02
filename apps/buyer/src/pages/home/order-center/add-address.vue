@@ -1,38 +1,70 @@
 <template>
   <div>
     <UserCenterLayout>
-    <div class="add-box">
-      <el-form :model="formData" ref="formRef" label-position="left" label-width="100px" :rules="ruleInline">
-        <el-form-item label="收件人" prop="name">
-          <el-input v-model="formData.name" placeholder="请输入收件人姓名" style="width: 600px"></el-input>
-        </el-form-item>
-        <el-form-item label="收件地区" prop="address">
-          <span>{{ formData.address || '暂无地址' }}</span>
+      <div class="add-box">
+        <el-form
+          :model="formData"
+          ref="formRef"
+          label-position="left"
+          label-width="100px"
+          :rules="ruleInline"
+        >
+          <el-form-item label="收件人" prop="name">
+            <el-input
+              v-model="formData.name"
+              placeholder="请输入收件人姓名"
+              style="width: 600px"
+            ></el-input>
+          </el-form-item>
+          <el-form-item label="收件地区" prop="address">
+            <span>{{ formData.address || "暂无地址" }}</span>
 
-          <el-button type="default" style="margin-left: 10px;" size="small" @click="mapRef?.open()">选择</el-button>
-        </el-form-item>
-        <el-form-item label="详细地址" prop="detail">
-          <el-input v-model="formData.detail" placeholder="请输入详细地址" style="width: 600px"></el-input>
-        </el-form-item>
-        <el-form-item label="手机号码" prop="mobile">
-          <el-input v-model="formData.mobile" placeholder="请输入收件人手机号" style="width: 600px"></el-input>
-        </el-form-item>
-        <el-form-item label="地址别名">
-          <el-input v-model="formData.alias" :maxlength="5" show-word-limit placeholder="请输入地址别名，例如公司" style="width: 600px">
-          </el-input>
-        </el-form-item>
-        <el-form-item label="默认地址">
-          <el-switch v-model="formData.isDefault" />
-        </el-form-item>
-      </el-form>
-    </div>
-    <div class="action-bar mt_20">
-      <el-button @click="$router.back()">返回</el-button>
-      <el-button type="primary" class="ml_10" :loading="loading" @click="save">保存收货地址</el-button>
-    </div>
+            <el-button
+              type="default"
+              style="margin-left: 10px"
+              size="small"
+              @click="mapRef?.open()"
+            >
+              选择
+            </el-button>
+          </el-form-item>
+          <el-form-item label="详细地址" prop="detail">
+            <el-input
+              v-model="formData.detail"
+              placeholder="请输入详细地址"
+              style="width: 600px"
+            ></el-input>
+          </el-form-item>
+          <el-form-item label="手机号码" prop="mobile">
+            <el-input
+              v-model="formData.mobile"
+              placeholder="请输入收件人手机号"
+              style="width: 600px"
+            ></el-input>
+          </el-form-item>
+          <el-form-item label="地址别名">
+            <el-input
+              v-model="formData.alias"
+              :maxlength="5"
+              show-word-limit
+              placeholder="请输入地址别名，例如公司"
+              style="width: 600px"
+            ></el-input>
+          </el-form-item>
+          <el-form-item label="默认地址">
+            <el-switch v-model="formData.isDefault" />
+          </el-form-item>
+        </el-form>
+      </div>
+      <div class="action-bar mt_20">
+        <el-button @click="$router.back()">返回</el-button>
+        <el-button type="primary" class="ml_10" :loading="loading" @click="save">
+          保存收货地址
+        </el-button>
+      </div>
     </UserCenterLayout>
 
-    <multipleMap  ref="mapRef" @callback="getAddress" />
+    <multipleMap ref="mapRef" @callback="getAddress" />
   </div>
 </template>
 
@@ -44,11 +76,7 @@ import multipleMap from "@/components/map/multiple-map.vue";
 import * as RegExp from "@spring-breeze/shared/regexp";
 import { asId, asVo } from "@/types/vo/common";
 import type { AddressRow, Id } from "@/types/vo/common";
-import {
-  newMemberAddress,
-  editMemberAddress,
-  getAddrDetail,
-} from "@/api/address";
+import { newMemberAddress, editMemberAddress, getAddrDetail } from "@/api/address";
 
 defineOptions({ name: "add-address" });
 
@@ -69,9 +97,7 @@ const ruleInline = {
   // 验证规则
   name: [{ required: true, message: "请输入姓名", trigger: "blur" }],
   address: [{ required: true, message: "请输入地址", trigger: "change" }],
-  detail: [
-    { required: true, message: "请输入详细地址", trigger: "blur" },
-  ],
+  detail: [{ required: true, message: "请输入详细地址", trigger: "blur" }],
   mobile: [
     { required: true, message: "请输入手机号码" },
     {
@@ -102,8 +128,7 @@ interface MapPickedAddress {
 
 /** 地图组件 callback 事件载荷：地区选择（select）或地图选点（map） */
 type MapCallbackPayload =
-  | { type: "select"; data: MapRegionNode[] }
-  | { type: "map"; data: MapPickedAddress };
+  { type: "select"; data: MapRegionNode[] } | { type: "map"; data: MapPickedAddress };
 
 // 保存地址
 function save() {

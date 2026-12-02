@@ -4,114 +4,104 @@
       <img class="login-bg" :src="loginBg" alt="" />
       <div class="login-panel" @keyup.enter="submitLogin">
         <div class="login-wrap">
-        <img class="login-logo" :src="loginLogo" alt="LILISHOP" />
-        <Header class="login-header-init" />
+          <img class="login-logo" :src="loginLogo" alt="LILISHOP" />
+          <Header class="login-header-init" />
 
-        <el-tabs v-model="loginType" class="login-tabs">
-          <el-tab-pane label="账号登录" name="passwordLogin">
-            <el-form
-              ref="usernameLoginFormRef"
-              :model="form"
-              :rules="rules"
-              class="form"
-            >
-              <el-form-item prop="username">
-                <el-input
-                  v-model="form.username"
-                  size="large"
-                  clearable
-                  placeholder="请输入用户名"
-                  autocomplete="off"
-                >
-                  <template #prefix>
-                    <el-icon><User /></el-icon>
-                  </template>
-                </el-input>
-              </el-form-item>
-              <el-form-item prop="password">
-                <el-input
-                  v-model="form.password"
-                  type="password"
-                  size="large"
-                  show-password
-                  placeholder="请输入密码"
-                  autocomplete="off"
-                >
-                  <template #prefix>
-                    <el-icon><Lock /></el-icon>
-                  </template>
-                </el-input>
-              </el-form-item>
-            </el-form>
-          </el-tab-pane>
-          <el-tab-pane label="手机登录" name="mobileLogin">
-            <el-form
-              ref="formSmsRef"
-              :model="formSms"
-              :rules="ruleInline"
-              class="form"
-              @click.self="hideVerify"
-            >
-              <el-form-item prop="mobile">
-                <el-input
-                  v-model="formSms.mobile"
-                  size="large"
-                  maxlength="11"
-                  clearable
-                  placeholder="请输入手机号"
-                >
-                  <template #prefix>
-                    <el-icon><Iphone /></el-icon>
-                  </template>
-                </el-input>
-              </el-form-item>
-              <el-form-item prop="code">
-                <div class="code-field">
+          <el-tabs v-model="loginType" class="login-tabs">
+            <el-tab-pane label="账号登录" name="passwordLogin">
+              <el-form ref="usernameLoginFormRef" :model="form" :rules="rules" class="form">
+                <el-form-item prop="username">
                   <el-input
-                    v-model="formSms.code"
+                    v-model="form.username"
                     size="large"
-                    placeholder="请输入验证码"
-                    class="code-input"
+                    clearable
+                    placeholder="请输入用户名"
+                    autocomplete="off"
                   >
                     <template #prefix>
-                      <el-icon><Message /></el-icon>
+                      <el-icon><User /></el-icon>
                     </template>
                   </el-input>
-                  <el-button
-                    class="send-code-btn"
-                    link
-                    :disabled="!isMobileValid || time !== 60"
-                    :loading="sendCodeLoading"
-                    @click="sendCode"
+                </el-form-item>
+                <el-form-item prop="password">
+                  <el-input
+                    v-model="form.password"
+                    type="password"
+                    size="large"
+                    show-password
+                    placeholder="请输入密码"
+                    autocomplete="off"
                   >
-                    {{ codeMsg }}
-                  </el-button>
-                </div>
-              </el-form-item>
-            </el-form>
-          </el-tab-pane>
-        </el-tabs>
+                    <template #prefix>
+                      <el-icon><Lock /></el-icon>
+                    </template>
+                  </el-input>
+                </el-form-item>
+              </el-form>
+            </el-tab-pane>
+            <el-tab-pane label="手机登录" name="mobileLogin">
+              <el-form
+                ref="formSmsRef"
+                :model="formSms"
+                :rules="ruleInline"
+                class="form"
+                @click.self="hideVerify"
+              >
+                <el-form-item prop="mobile">
+                  <el-input
+                    v-model="formSms.mobile"
+                    size="large"
+                    maxlength="11"
+                    clearable
+                    placeholder="请输入手机号"
+                  >
+                    <template #prefix>
+                      <el-icon><Iphone /></el-icon>
+                    </template>
+                  </el-input>
+                </el-form-item>
+                <el-form-item prop="code">
+                  <div class="code-field">
+                    <el-input
+                      v-model="formSms.code"
+                      size="large"
+                      placeholder="请输入验证码"
+                      class="code-input"
+                    >
+                      <template #prefix>
+                        <el-icon><Message /></el-icon>
+                      </template>
+                    </el-input>
+                    <el-button
+                      class="send-code-btn"
+                      link
+                      :disabled="!isMobileValid || time !== 60"
+                      :loading="sendCodeLoading"
+                      @click="sendCode"
+                    >
+                      {{ codeMsg }}
+                    </el-button>
+                  </div>
+                </el-form-item>
+              </el-form>
+            </el-tab-pane>
+          </el-tabs>
 
-        <el-button
-          class="login-btn"
-          type="primary"
-          size="large"
-          :loading="loading"
-          :disabled="!canSubmitLogin"
-          @click="submitLogin"
-        >
-          <span v-if="!loading">登录</span>
-          <span v-else>登录中</span>
-        </el-button>
+          <el-button
+            class="login-btn"
+            type="primary"
+            size="large"
+            :loading="loading"
+            :disabled="!canSubmitLogin"
+            @click="submitLogin"
+          >
+            <span v-if="!loading">登录</span>
+            <span v-else>登录中</span>
+          </el-button>
 
-        <verify
-          ref="verifyRef"
-          class="verify-con"
-          verifyType="LOGIN"
-          @change="verifyChange"
-        />
+          <verify ref="verifyRef" class="verify-con" verifyType="LOGIN" @change="verifyChange" />
+        </div>
       </div>
-    </div>
     </div>
     <Footer class="login-footer" />
   </div>
@@ -239,7 +229,7 @@ watch(
     smsCodeSent.value = false;
     verifyStatus.value = false;
     formSms.code = "";
-  }
+  },
 );
 
 window.localStorage.setItem(STORAGE_KEYS.menuData, "");
@@ -471,7 +461,9 @@ function verifyChange(con: { status: boolean }): void {
     height: auto;
     font-size: 15px;
     color: #8a9199;
-    transition: color 0.2s ease, font-size 0.2s ease;
+    transition:
+      color 0.2s ease,
+      font-size 0.2s ease;
 
     &:last-child {
       margin-right: 0;
@@ -503,7 +495,8 @@ function verifyChange(con: { status: boolean }): void {
   transition: box-shadow 0.2s ease;
 
   &.is-focus {
-    box-shadow: 0 0 0 1px $theme_color inset,
+    box-shadow:
+      0 0 0 1px $theme_color inset,
       0 0 0 3px rgba($theme_color, 0.12) !important;
   }
 }

@@ -75,7 +75,6 @@ interface RecruitSettingForm {
   showRecruitEntry: boolean | string | number;
 }
 
-
 const formRef = ref<FormInstance | null>(null);
 
 const form = ref<RecruitSettingForm>({

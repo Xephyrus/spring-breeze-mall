@@ -88,8 +88,7 @@ function setupSetting() {
 function init() {
   const setting = JSON.parse(props.res || "{}") as { paymentSupportItems?: PaymentSupportItem[] };
   const items = setting.paymentSupportItems;
-  formValidate.value =
-    Array.isArray(items) && items.length ? items : DEFAULT_PAYMENT_SUPPORT_ITEMS;
+  formValidate.value = Array.isArray(items) && items.length ? items : DEFAULT_PAYMENT_SUPPORT_ITEMS;
   // 清理历史已保存的失效支付方式，下次保存时一并去除
   formValidate.value.forEach((item) => {
     item.supports = (item.supports || []).filter((p) => p in payWay);

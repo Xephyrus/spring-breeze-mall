@@ -80,7 +80,9 @@
         </el-table-column>
         <el-table-column label="状态" width="100">
           <template #default="{ row }">
-            <el-tag v-if="row" :type="billStatusTagType(row.billStatus)">{{ billStatusText(row.billStatus) }}</el-tag>
+            <el-tag v-if="row" :type="billStatusTagType(row.billStatus)">
+              {{ billStatusText(row.billStatus) }}
+            </el-tag>
           </template>
         </el-table-column>
         <el-table-column label="操作" width="120" align="center" fixed="right">
@@ -91,7 +93,15 @@
       </el-table>
 
       <div class="mt_10" style="display: flex; justify-content: flex-end">
-        <TablePager v-model:page="searchForm.pageNumber" v-model:size="searchForm.pageSize" :total="total" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[20, 50, 100]" @current-change="changePage" @size-change="changePageSize" />
+        <TablePager
+          v-model:page="searchForm.pageNumber"
+          v-model:size="searchForm.pageSize"
+          :total="total"
+          layout="total, sizes, prev, pager, next, jumper"
+          :page-sizes="[20, 50, 100]"
+          @current-change="changePage"
+          @size-change="changePageSize"
+        />
       </div>
     </el-card>
   </div>
@@ -116,13 +126,14 @@ type BillRow = {
   billStatus?: string;
 };
 
-
-
 const loading = ref(true);
 
 const selectDate = ref<string[]>([]);
 
-const defaultTime = ref<[Date, Date]>([new Date(2000, 0, 1, 0, 0, 0), new Date(2000, 0, 1, 23, 59, 59)]);
+const defaultTime = ref<[Date, Date]>([
+  new Date(2000, 0, 1, 0, 0, 0),
+  new Date(2000, 0, 1, 23, 59, 59),
+]);
 
 const activeStatus = ref<TabPaneName>("");
 
@@ -156,8 +167,14 @@ function billStatusText(v: string | undefined) {
   return map[v ?? ""] || v;
 }
 
-function billStatusTagType(v: string | undefined): "primary" | "success" | "warning" | "info" | "danger" {
-  const map: Record<string, "primary" | "success" | "warning" | "info" | "danger"> = { OUT: "primary", CHECK: "warning", COMPLETE: "success" };
+function billStatusTagType(
+  v: string | undefined,
+): "primary" | "success" | "warning" | "info" | "danger" {
+  const map: Record<string, "primary" | "success" | "warning" | "info" | "danger"> = {
+    OUT: "primary",
+    CHECK: "warning",
+    COMPLETE: "success",
+  };
   return map[v ?? ""] || "success";
 }
 
@@ -236,9 +253,7 @@ function handleBatchDownload() {
     ElMessage.warning("请先选择结算单");
     return;
   }
-  const billIds = selectList.value
-      .map((item) => item.id)
-      .filter((id): id is Id => id != null);
+  const billIds = selectList.value.map((item) => item.id).filter((id): id is Id => id != null);
   API_Finance.batchDownloadBills(billIds).then((res) => {
     downloadBlob(res as unknown as Blob, "结算单批量下载.zip");
   });

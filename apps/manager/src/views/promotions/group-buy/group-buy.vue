@@ -75,7 +75,11 @@
           <template #default="{ row }">
             <template v-if="row">
               <a class="link-text" @click="view(row)">查看</a>
-              <template v-if="asRow(row).promotionStatus === 'START' || asRow(row).promotionStatus === 'NEW'">
+              <template
+                v-if="
+                  asRow(row).promotionStatus === 'START' || asRow(row).promotionStatus === 'NEW'
+                "
+              >
                 <span class="op-split">|</span>
                 <a class="link-text" @click="close(row)">关闭</a>
               </template>
@@ -85,7 +89,15 @@
       </el-table>
 
       <div class="mt_10" style="display: flex; justify-content: flex-end">
-        <TablePager v-model:page="searchForm.pageNumber" v-model:size="searchForm.pageSize" :total="total" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[20, 50, 100]" @current-change="handleCurrentChange" @size-change="handleSizeChange" />
+        <TablePager
+          v-model:page="searchForm.pageNumber"
+          v-model:size="searchForm.pageSize"
+          :total="total"
+          layout="total, sizes, prev, pager, next, jumper"
+          :page-sizes="[20, 50, 100]"
+          @current-change="handleCurrentChange"
+          @size-change="handleSizeChange"
+        />
       </div>
     </el-card>
   </div>
@@ -112,9 +124,6 @@ type GroupBuyRow = {
   startTime?: string;
   endTime?: string;
 };
-
-
-
 
 function asRow(row: unknown): GroupBuyRow {
   return row as GroupBuyRow;
@@ -162,7 +171,9 @@ function promotionStatusText(status: PromotionStatus | undefined) {
   return map[status ?? ""] || "未知";
 }
 
-function promotionStatusTagType(status: PromotionStatus | undefined): "info" | "success" | "danger" | "warning" | "primary" {
+function promotionStatusTagType(
+  status: PromotionStatus | undefined,
+): "info" | "success" | "danger" | "warning" | "primary" {
   const map: Record<string, "info" | "success" | "danger"> = {
     NEW: "info",
     START: "success",

@@ -66,7 +66,6 @@ type TrafficParams = {
   month: string;
 };
 
-
 const uvs = ref(0);
 
 const pvs = ref(0);
@@ -88,7 +87,7 @@ watch(
     pvs.value = 0;
     init();
   },
-  { deep: true }
+  { deep: true },
 );
 
 function initChart() {
@@ -127,23 +126,12 @@ function initChart() {
     shared: true,
   });
 
-  chart
-    .line()
-    .position("date*pv")
-    .color("title")
-    .label("pv")
-    .shape("smooth");
+  chart.line().position("date*pv").color("title").label("pv").shape("smooth");
 
-  chart
-    .point()
-    .position("date*pv")
-    .color("title")
-    .label("pv")
-    .shape("circle")
-    .style({
-      stroke: "#fff",
-      lineWidth: 1,
-    });
+  chart.point().position("date*pv").color("title").label("pv").shape("circle").style({
+    stroke: "#fff",
+    lineWidth: 1,
+  });
   chart.area().position("date*pv").color("title").shape("smooth");
 
   chart.render();
@@ -158,7 +146,7 @@ function init() {
   API_Member.getStatisticsList(params.value).then((res) => {
     if (res.result) {
       data.value = res.result as unknown as typeof data.value;
-      ;(res.result as unknown as typeof data.value).forEach((item) => {
+      (res.result as unknown as typeof data.value).forEach((item) => {
         uvs.value += item.uvNum;
         pvs.value += item.pvNum;
       });

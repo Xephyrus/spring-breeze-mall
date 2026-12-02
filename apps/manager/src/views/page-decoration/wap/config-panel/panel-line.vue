@@ -12,20 +12,12 @@
         :default-start="defaults.bgColor1"
         :default-end="defaults.bgColor2"
       />
-      <color-field
-        v-model="local.lineColor"
-        label="线条颜色"
-        :default-value="defaults.lineColor"
-      />
+      <color-field v-model="local.lineColor" label="线条颜色" :default-value="defaults.lineColor" />
     </div>
 
     <div class="panel-card panel-card-fill">
       <div class="section-title">样式设置</div>
-      <segment-field
-        v-model="local.lineStyle"
-        label="线条样式"
-        :options="lineStyleOptions"
-      />
+      <segment-field v-model="local.lineStyle" label="线条样式" :options="lineStyleOptions" />
       <slider-field v-model="local.lineHeight" label="线条高度" :min="1" :max="100" unit="rpx" />
       <slider-field v-model="local.paddingX" label="左右边距" :min="0" :max="40" unit="rpx" />
       <slider-field v-model="local.pageGap" label="页面间距" :min="0" :max="100" unit="rpx" />
@@ -84,7 +76,7 @@ watch(
   () => {
     emit("update:options", { ...local });
   },
-  { deep: true }
+  { deep: true },
 );
 
 // 首次挂载同步一次，确保默认值也写进组件配置（老数据缺字段时补齐）
@@ -103,7 +95,6 @@ const lineStyleOptions = ref([
 const defaults = DEFAULTS;
 
 // 原有 ctx 脚手架已移除：面板统一用 props + 本地副本 + emit
-
 </script>
 
 <style scoped lang="scss">

@@ -40,9 +40,7 @@
           />
           <el-icon class="del" @click="removeWord(index)"><CircleClose /></el-icon>
         </div>
-        <el-button class="add-btn" plain type="primary" @click="addWord">
-          + 添加热词
-        </el-button>
+        <el-button class="add-btn" plain type="primary" @click="addWord">+ 添加热词</el-button>
         <div class="field-row interval-row">
           <div class="field-label">切换时间</div>
           <el-input-number

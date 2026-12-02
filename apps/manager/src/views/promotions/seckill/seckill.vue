@@ -82,7 +82,9 @@
               <template #default="{ row }">
                 <template v-if="row">
                   <a
-                    v-if="asRow(row).promotionStatus === 'CLOSE' || asRow(row).promotionStatus === 'NEW'"
+                    v-if="
+                      asRow(row).promotionStatus === 'CLOSE' || asRow(row).promotionStatus === 'NEW'
+                    "
                     class="link-text"
                     @click="edit(row)"
                   >
@@ -99,7 +101,9 @@
                   </a>
                   <span v-if="asRow(row).promotionStatus == 'NEW'" class="op-split">|</span>
                   <a
-                    v-if="asRow(row).promotionStatus == 'START' || asRow(row).promotionStatus == 'NEW'"
+                    v-if="
+                      asRow(row).promotionStatus == 'START' || asRow(row).promotionStatus == 'NEW'
+                    "
                     class="link-text"
                     @click="off(row)"
                   >
@@ -111,7 +115,15 @@
           </el-table>
 
           <div class="mt_10" style="display: flex; justify-content: flex-end">
-            <TablePager v-model:page="searchForm.pageNumber" v-model:size="searchForm.pageSize" :total="total" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[20, 50, 100]" @current-change="changePage" @size-change="changePageSize" />
+            <TablePager
+              v-model:page="searchForm.pageNumber"
+              v-model:size="searchForm.pageSize"
+              :total="total"
+              layout="total, sizes, prev, pager, next, jumper"
+              :page-sizes="[20, 50, 100]"
+              @current-change="changePage"
+              @size-change="changePageSize"
+            />
           </div>
         </el-tab-pane>
         <el-tab-pane label="秒杀活动设置" name="setup" lazy>
@@ -155,8 +167,6 @@ type SeckillSearchForm = {
   endTime?: number | null;
 };
 
-
-
 function asRow(row: unknown): SeckillRow {
   return row as SeckillRow;
 }
@@ -195,7 +205,7 @@ function promotionStatusText(status: PromotionStatus | undefined) {
 }
 
 function promotionStatusTagType(
-  status: PromotionStatus | undefined
+  status: PromotionStatus | undefined,
 ): "info" | "success" | "danger" | "warning" | "primary" {
   const map: Record<string, "info" | "success" | "danger"> = {
     NEW: "info",

@@ -25,8 +25,16 @@
           <el-button @click="delAll">批量删除</el-button>
           <el-button @click="getDataList">刷新</el-button>
         </div>
-        <el-alert v-if="selectCount > 0" type="info" show-icon :closable="false" class="select-alert">
-          已选择 <span>{{ selectCount }}</span> 项
+        <el-alert
+          v-if="selectCount > 0"
+          type="info"
+          show-icon
+          :closable="false"
+          class="select-alert"
+        >
+          已选择
+          <span>{{ selectCount }}</span>
+          项
           <a class="select-clear" @click="clearSelectAll">清空</a>
         </el-alert>
         <el-table
@@ -38,7 +46,12 @@
           @selection-change="changeSelect"
         >
           <el-table-column type="selection" width="55" align="center" />
-          <el-table-column prop="goodsName" label="商品名称" min-width="140" show-overflow-tooltip />
+          <el-table-column
+            prop="goodsName"
+            label="商品名称"
+            min-width="140"
+            show-overflow-tooltip
+          />
           <el-table-column prop="quantity" label="库存" width="90" />
           <el-table-column label="拼团价格" width="160">
             <template #default="{ row, $index }">
@@ -62,19 +75,15 @@
       </template>
 
       <template v-else>
-        <el-table
-          ref="table"
-          v-loading="loading"
-          border
-          :data="goodsData"
-          style="width: 100%"
-        >
+        <el-table ref="table" v-loading="loading" border :data="goodsData" style="width: 100%">
           <el-table-column label="商品名称" min-width="220">
             <template #default="{ row }">
               <div v-if="row" class="goods-cell">
                 <img v-if="row.thumbnail" :src="row.thumbnail" class="goods-thumb" alt="" />
                 <div class="goods-info">
-                  <a class="link-text mr_10" @click="linkTo(row.goodsId, row.skuId)">{{ row.goodsName }}</a>
+                  <a class="link-text mr_10" @click="linkTo(row.goodsId, row.skuId)">
+                    {{ row.goodsName }}
+                  </a>
                   <el-popover trigger="hover" title="扫码在手机中查看" placement="top" width="180">
                     <template #reference>
                       <img
@@ -319,7 +328,7 @@ function mergeGoodsData(serverRecords: GroupBuyGoodsRow[]): GroupBuyGoodsRow[] {
   });
 
   const unsavedItems = goodsData.value.filter(
-    (item) => item.skuId && !serverSkuIds.has(item.skuId)
+    (item) => item.skuId && !serverSkuIds.has(item.skuId),
   );
   return [...merged, ...unsavedItems];
 }

@@ -15,50 +15,60 @@
         />
       </el-tabs>
       <div class="operation mb_10">
-        <el-link type="primary" :href="addHref" target="_blank" class="add-page-btn">添加页面</el-link>
+        <el-link type="primary" :href="addHref" target="_blank" class="add-page-btn">
+          添加页面
+        </el-link>
       </div>
       <div class="page-table-wrap">
         <el-table v-loading="loading" :data="list" style="width: 100%">
-        <el-table-column prop="name" label="页面名称" min-width="240" show-overflow-tooltip>
-          <template #default="{ row }">
-            <span v-if="row">{{ row.name || "暂无模板昵称" }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column label="创建时间" width="180">
-          <template #default="{ row }">
-            {{ formatTime(row.createTime) }}
-          </template>
-        </el-table-column>
-        <el-table-column label="修改时间" width="180">
-          <template #default="{ row }">
-            {{ formatTime(row.updateTime) }}
-          </template>
-        </el-table-column>
-        <el-table-column label="状态" width="120" align="center">
-          <template #default="{ row }">
-            <el-switch
-              v-if="row"
-              v-model="row.pageShow"
-              inline-prompt
-              active-text="开"
-              inactive-text="关"
-              :before-change="() => Boolean(beforeRelease(row))"
-            />
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" width="160" align="center">
-          <template #default="{ row }">
-            <template v-if="row">
-              <a class="link-text" :href="editHref(row)" target="_blank">修改</a>
-              <span class="op-split">|</span>
-              <a class="link-text" @click="confirmDel(row)">删除</a>
+          <el-table-column prop="name" label="页面名称" min-width="240" show-overflow-tooltip>
+            <template #default="{ row }">
+              <span v-if="row">{{ row.name || "暂无模板昵称" }}</span>
             </template>
-          </template>
-        </el-table-column>
+          </el-table-column>
+          <el-table-column label="创建时间" width="180">
+            <template #default="{ row }">
+              {{ formatTime(row.createTime) }}
+            </template>
+          </el-table-column>
+          <el-table-column label="修改时间" width="180">
+            <template #default="{ row }">
+              {{ formatTime(row.updateTime) }}
+            </template>
+          </el-table-column>
+          <el-table-column label="状态" width="120" align="center">
+            <template #default="{ row }">
+              <el-switch
+                v-if="row"
+                v-model="row.pageShow"
+                inline-prompt
+                active-text="开"
+                inactive-text="关"
+                :before-change="() => Boolean(beforeRelease(row))"
+              />
+            </template>
+          </el-table-column>
+          <el-table-column label="操作" width="160" align="center">
+            <template #default="{ row }">
+              <template v-if="row">
+                <a class="link-text" :href="editHref(row)" target="_blank">修改</a>
+                <span class="op-split">|</span>
+                <a class="link-text" @click="confirmDel(row)">删除</a>
+              </template>
+            </template>
+          </el-table-column>
         </el-table>
       </div>
       <div class="mt_10" style="display: flex; justify-content: flex-end">
-        <TablePager v-model:page="params.pageNumber" v-model:size="params.pageSize" :total="total" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[20, 50, 100]" @current-change="changePageNum" @size-change="changePageSize" />
+        <TablePager
+          v-model:page="params.pageNumber"
+          v-model:size="params.pageSize"
+          :total="total"
+          layout="total, sizes, prev, pager, next, jumper"
+          :page-sizes="[20, 50, 100]"
+          @current-change="changePageNum"
+          @size-change="changePageSize"
+        />
       </div>
     </el-card>
   </div>
@@ -127,24 +137,24 @@ function changePageNum(val: number) {
 function beforeRelease(row: WapRow) {
   if (row.pageShow) {
     ElMessage.warning(
-      total.value === 1
-        ? "当前为唯一页面，无法关闭"
-        : "请直接开启其他页面，当前页面会自动关闭"
+      total.value === 1 ? "当前为唯一页面，无法关闭" : "请直接开启其他页面，当前页面会自动关闭",
     );
     return false;
   }
   return new Promise<boolean>((resolve, reject) => {
-    API_Other.releasePageHome(String(row.id ?? "")).then((res) => {
-      if (res && res.success) {
-        ElMessage.success("发布成功");
-        resolve(true);
-        init();
-      } else {
+    API_Other.releasePageHome(String(row.id ?? ""))
+      .then((res) => {
+        if (res && res.success) {
+          ElMessage.success("发布成功");
+          resolve(true);
+          init();
+        } else {
+          reject(new Error("release failed"));
+        }
+      })
+      .catch(() => {
         reject(new Error("release failed"));
-      }
-    }).catch(() => {
-      reject(new Error("release failed"));
-    });
+      });
   });
 }
 
@@ -187,7 +197,7 @@ const addHref = computed(
     router.resolve({
       path: "/floor-list/main",
       query: { pagetype: params.pageType, mode: "add" },
-    }).href
+    }).href,
 );
 
 function changePageSize(v: number) {

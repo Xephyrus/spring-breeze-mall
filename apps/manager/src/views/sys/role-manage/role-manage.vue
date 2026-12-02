@@ -36,7 +36,15 @@
       </el-table>
 
       <div class="mt_10" style="display: flex; justify-content: flex-end">
-        <TablePager v-model:page="pageNumber" v-model:size="pageSize" :total="total" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[20, 50, 100]" @current-change="changePage" @size-change="changePageSize" />
+        <TablePager
+          v-model:page="pageNumber"
+          v-model:size="pageSize"
+          :total="total"
+          layout="total, sizes, prev, pager, next, jumper"
+          :page-sizes="[20, 50, 100]"
+          @current-change="changePage"
+          @size-change="changePageSize"
+        />
       </div>
     </el-card>
 
@@ -97,14 +105,20 @@
         </el-tree>
       </div>
       <template #footer>
-        <el-select v-model="openLevel" style="width: 110px; margin-right: 10px" @change="changeOpen">
+        <el-select
+          v-model="openLevel"
+          style="width: 110px; margin-right: 10px"
+          @change="changeOpen"
+        >
           <el-option value="0" label="展开所有" />
           <el-option value="1" label="收合所有" />
           <el-option value="2" label="仅展开一级" />
           <el-option value="3" label="仅展开两级" />
         </el-select>
         <el-button @click="permModalVisible = false">取消</el-button>
-        <el-button type="primary" :loading="submitPermLoading" @click="submitPermEdit()">编辑</el-button>
+        <el-button type="primary" :loading="submitPermLoading" @click="submitPermEdit()">
+          编辑
+        </el-button>
       </template>
     </el-dialog>
 
@@ -358,7 +372,7 @@ function submitRole() {
         });
       } else {
         submitLoading.value = true;
-  roleForm.value.roleId = roleForm.value.id ?? "";
+        roleForm.value.roleId = roleForm.value.id ?? "";
         editRole(roleForm.value).then((res) => {
           submitLoading.value = false;
           if (res.success) {
@@ -403,14 +417,16 @@ function edit(v: RoleRow) {
 }
 
 function remove(v: RoleRow) {
-  ElMessageBox.confirm("您确认要删除角色 " + v.name + " ?", "确认删除", { type: "warning" }).then(() => {
+  ElMessageBox.confirm("您确认要删除角色 " + v.name + " ?", "确认删除", { type: "warning" })
+    .then(() => {
       deleteRole(String(v.id ?? "")).then((res) => {
         if (res.success) {
           ElMessage.success("删除成功");
           getRoleList();
         }
       });
-  }).catch(() => {});
+    })
+    .catch(() => {});
 }
 
 function clearSelectAll() {
@@ -427,7 +443,10 @@ function delAll() {
     ElMessage.warning("您还未选择要删除的数据");
     return;
   }
-  ElMessageBox.confirm("您确认要删除所选的 " + selectCount.value + " 条数据?", "确认删除", { type: "warning" }).then(() => {
+  ElMessageBox.confirm("您确认要删除所选的 " + selectCount.value + " 条数据?", "确认删除", {
+    type: "warning",
+  })
+    .then(() => {
       let ids = "";
       selectList.value.forEach(function (e) {
         ids += e.id + ",";
@@ -440,7 +459,8 @@ function delAll() {
           getRoleList();
         }
       });
-  }).catch(() => {});
+    })
+    .catch(() => {});
 }
 
 async function editPerm(v: RoleRow) {
@@ -511,9 +531,7 @@ function submitPermEdit() {
   saveRoleWay.value = [];
   selectIsSuperModel.value = true;
   const tree = permTreeRef.value;
-  const selectedNodes = [
-    ...(tree?.getCheckedNodes(false, true) ?? []),
-  ];
+  const selectedNodes = [...(tree?.getCheckedNodes(false, true) ?? [])];
   let way: RolePermissionPayload[] = [];
   selectedNodes.forEach((e) => {
     let perm = {

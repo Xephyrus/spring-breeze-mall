@@ -12,11 +12,13 @@
       <!-- 选择与预览区 -->
       <div class="logo-choose-row">
         <el-button size="small" class="reselect-btn" @click="handleSelectLogo">
-          {{ local.logoUrl ? '重新选择' : '选择图片' }}
+          {{ local.logoUrl ? "重新选择" : "选择图片" }}
         </el-button>
         <div class="logo-thumb-wrapper" v-if="local.logoUrl">
           <img :src="local.logoUrl" alt="Logo preview" class="logo-preview-thumb" />
-          <el-icon class="thumb-clear-btn" @click.stop="handleClearLogo" title="清除 Logo"><Close /></el-icon>
+          <el-icon class="thumb-clear-btn" @click.stop="handleClearLogo" title="清除 Logo">
+            <Close />
+          </el-icon>
         </div>
         <div class="logo-empty-thumb" v-else>
           <span>未选择 Logo</span>
@@ -27,12 +29,7 @@
       <div class="form-row mt-12">
         <span class="row-label">Logo链接</span>
         <div class="link-input-group">
-          <el-input
-            v-model="local.logoLink"
-            size="small"
-            placeholder="/"
-            class="link-input"
-          />
+          <el-input v-model="local.logoLink" size="small" placeholder="/" class="link-input" />
           <el-button size="small" class="link-btn" @click="handleSetLogoLink" title="选择跳转链接">
             <el-icon><Link /></el-icon>
           </el-button>
@@ -45,7 +42,12 @@
       <div class="section-title">搜索设置</div>
       <div class="form-row">
         <span class="row-label">搜索占位</span>
-        <el-input v-model="local.placeholder" size="small" placeholder="请输入商品名称" class="flex-1" />
+        <el-input
+          v-model="local.placeholder"
+          size="small"
+          placeholder="请输入商品名称"
+          class="flex-1"
+        />
       </div>
 
       <div class="form-row mt-10 flex-between">
@@ -73,18 +75,22 @@
 
       <div class="form-row mt-10" v-if="local.showSearchTypes !== false">
         <span class="row-label">店铺占位文案</span>
-        <el-input v-model="local.storePlaceholder" size="small" placeholder="请输入店铺名称" class="flex-1" />
+        <el-input
+          v-model="local.storePlaceholder"
+          size="small"
+          placeholder="请输入店铺名称"
+          class="flex-1"
+        />
       </div>
     </div>
-
-
 
     <!-- 3. 热门搜索词管理 -->
     <div class="panel-section" v-if="local.showHotWords !== false">
       <div class="section-title flex-between">
         <span>热门推荐词</span>
         <el-button type="primary" link size="small" @click="handleAddHotWord">
-          <el-icon><Plus /></el-icon>添加词
+          <el-icon><Plus /></el-icon>
+          添加词
         </el-button>
       </div>
       <div class="hot-words-list" v-if="(local.hotWords ?? []).length">
@@ -94,7 +100,12 @@
             <el-button link size="small" :disabled="idx === 0" @click="moveHotWord(idx, -1)">
               <el-icon><Top /></el-icon>
             </el-button>
-            <el-button link size="small" :disabled="idx === (local.hotWords ?? []).length - 1" @click="moveHotWord(idx, 1)">
+            <el-button
+              link
+              size="small"
+              :disabled="idx === (local.hotWords ?? []).length - 1"
+              @click="moveHotWord(idx, 1)"
+            >
               <el-icon><Bottom /></el-icon>
             </el-button>
             <el-button link type="danger" size="small" @click="handleRemoveHotWord(idx)">
@@ -114,12 +125,16 @@
         <el-input v-model="local.cartText" size="small" placeholder="购物车" class="flex-1" />
       </div>
 
-
       <div class="form-row mt-10">
         <span class="row-label">购物车背景色</span>
         <div class="color-picker-row">
           <el-color-picker v-model="local.cartBgColor" size="small" />
-          <el-input v-model="local.cartBgColor" size="small" placeholder="#ffffff" class="color-hex-input" />
+          <el-input
+            v-model="local.cartBgColor"
+            size="small"
+            placeholder="#ffffff"
+            class="color-hex-input"
+          />
         </div>
       </div>
 
@@ -127,7 +142,12 @@
         <span class="row-label">购物车边框色</span>
         <div class="color-picker-row">
           <el-color-picker v-model="local.cartBorderColor" size="small" />
-          <el-input v-model="local.cartBorderColor" size="small" placeholder="#e2e8f0" class="color-hex-input" />
+          <el-input
+            v-model="local.cartBorderColor"
+            size="small"
+            placeholder="#e2e8f0"
+            class="color-hex-input"
+          />
         </div>
       </div>
 
@@ -135,7 +155,12 @@
         <span class="row-label">购物车文字色</span>
         <div class="color-picker-row">
           <el-color-picker v-model="local.cartTextColor" size="small" />
-          <el-input v-model="local.cartTextColor" size="small" placeholder="#111827" class="color-hex-input" />
+          <el-input
+            v-model="local.cartTextColor"
+            size="small"
+            placeholder="#111827"
+            class="color-hex-input"
+          />
         </div>
       </div>
 
@@ -143,7 +168,12 @@
         <span class="row-label">购物车数量色</span>
         <div class="color-picker-row">
           <el-color-picker v-model="local.cartBadgeColor" size="small" />
-          <el-input v-model="local.cartBadgeColor" size="small" placeholder="#e05644" class="color-hex-input" />
+          <el-input
+            v-model="local.cartBadgeColor"
+            size="small"
+            placeholder="#e05644"
+            class="color-hex-input"
+          />
         </div>
       </div>
     </div>
@@ -152,9 +182,9 @@
 
 <script setup lang="ts">
 import type { OpenLinkPicker, OpenImagePicker } from "./picker-types";
-import { inject, reactive, watch, onMounted } from 'vue';
-import { Plus, Close, Link, Top, Bottom, Delete } from '@element-plus/icons-vue';
-import { ElMessageBox } from 'element-plus';
+import { inject, reactive, watch, onMounted } from "vue";
+import { Plus, Close, Link, Top, Bottom, Delete } from "@element-plus/icons-vue";
+import { ElMessageBox } from "element-plus";
 
 /** 热词：实际存的是字符串数组 */
 type HotWord = string;
@@ -194,29 +224,28 @@ if (local.showSearchTypes === undefined) {
   local.showSearchTypes = true;
 }
 if (!local.defaultSearchType) {
-  local.defaultSearchType = 'goods';
+  local.defaultSearchType = "goods";
 }
 if (!local.storePlaceholder) {
-  local.storePlaceholder = '请输入店铺名称';
+  local.storePlaceholder = "请输入店铺名称";
 }
 
-
-if (local.logoLink === undefined) local.logoLink = '/';
-if (local.placeholder === undefined) local.placeholder = '请输入商品名称';
+if (local.logoLink === undefined) local.logoLink = "/";
+if (local.placeholder === undefined) local.placeholder = "请输入商品名称";
 if (local.showCart === undefined) local.showCart = true;
 if (local.showHotWords === undefined) local.showHotWords = true;
-if (local.cartText === undefined) local.cartText = '购物车';
-if (local.cartBgColor === undefined) local.cartBgColor = '#ffffff';
-if (local.cartBorderColor === undefined) local.cartBorderColor = '#e2e8f0';
-if (local.cartTextColor === undefined) local.cartTextColor = '#111827';
-if (local.cartBadgeColor === undefined) local.cartBadgeColor = '#e05644';
+if (local.cartText === undefined) local.cartText = "购物车";
+if (local.cartBgColor === undefined) local.cartBgColor = "#ffffff";
+if (local.cartBorderColor === undefined) local.cartBorderColor = "#e2e8f0";
+if (local.cartTextColor === undefined) local.cartTextColor = "#111827";
+if (local.cartBadgeColor === undefined) local.cartBadgeColor = "#e05644";
 if (!Array.isArray(local.hotWords)) {
-  local.hotWords = ['工业品', '进口好物', '综合特惠', '企业采购'];
+  local.hotWords = ["工业品", "进口好物", "综合特惠", "企业采购"];
 }
 
-const openImagePicker = inject<OpenImagePicker | null>('openImagePicker', null);
+const openImagePicker = inject<OpenImagePicker | null>("openImagePicker", null);
 
-const openLinkPicker = inject<OpenLinkPicker | null>('openLinkPicker', null);
+const openLinkPicker = inject<OpenLinkPicker | null>("openLinkPicker", null);
 
 function handleSelectLogo() {
   if (openImagePicker) {
@@ -226,12 +255,12 @@ function handleSelectLogo() {
       }
     });
   } else {
-    ElMessageBox.prompt('请输入 Logo 图片 URL 地址：', '选择 Logo 图片', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      inputValue: local.logoUrl || '',
+    ElMessageBox.prompt("请输入 Logo 图片 URL 地址：", "选择 Logo 图片", {
+      confirmButtonText: "确定",
+      cancelButtonText: "取消",
+      inputValue: local.logoUrl || "",
       inputPattern: /^\S+$/,
-      inputErrorMessage: '图片地址不能为空'
+      inputErrorMessage: "图片地址不能为空",
     })
       .then((res) => {
         const value = String((res as { value?: string })?.value ?? "");
@@ -242,7 +271,7 @@ function handleSelectLogo() {
 }
 
 function handleClearLogo() {
-  local.logoUrl = '';
+  local.logoUrl = "";
 }
 
 function handleSetLogoLink() {
@@ -251,12 +280,12 @@ function handleSetLogoLink() {
       local.logoLink = url;
     });
   } else {
-    ElMessageBox.prompt('请输入跳转链接路径：', '设置 Logo 链接', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      inputValue: local.logoLink || '/',
+    ElMessageBox.prompt("请输入跳转链接路径：", "设置 Logo 链接", {
+      confirmButtonText: "确定",
+      cancelButtonText: "取消",
+      inputValue: local.logoLink || "/",
       inputPattern: /^\S+$/,
-      inputErrorMessage: '链接路径不能为空'
+      inputErrorMessage: "链接路径不能为空",
     })
       .then((res) => {
         const value = String((res as { value?: string })?.value ?? "");
@@ -267,7 +296,7 @@ function handleSetLogoLink() {
 }
 
 function handleAddHotWord() {
-  (local.hotWords ??= []).push('新品推荐');
+  (local.hotWords ??= []).push("新品推荐");
 }
 
 function handleRemoveHotWord(idx: number) {
@@ -286,7 +315,7 @@ watch(
   () => {
     emit("update:options", { ...local });
   },
-  { deep: true }
+  { deep: true },
 );
 
 // 首次挂载同步一次，确保默认值也写进组件配置（老数据缺字段时补齐）

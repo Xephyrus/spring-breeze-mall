@@ -15,7 +15,9 @@
         />
       </el-tabs>
       <div class="operation mb_10">
-        <el-link type="primary" :href="addHref" target="_blank" class="add-page-btn">添加页面</el-link>
+        <el-link type="primary" :href="addHref" target="_blank" class="add-page-btn">
+          添加页面
+        </el-link>
       </div>
       <el-table v-loading="loading" :data="list" style="width: 100%">
         <el-table-column prop="name" label="页面名称" min-width="200" show-overflow-tooltip>
@@ -61,7 +63,15 @@
         </el-table-column>
       </el-table>
       <div class="mt_10" style="display: flex; justify-content: flex-end">
-        <TablePager v-model:page="searchForm.pageNumber" v-model:size="searchForm.pageSize" :total="total" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[20, 50, 100]" @current-change="changePageNum" @size-change="changePageSize" />
+        <TablePager
+          v-model:page="searchForm.pageNumber"
+          v-model:size="searchForm.pageSize"
+          :total="total"
+          layout="total, sizes, prev, pager, next, jumper"
+          :page-sizes="[20, 50, 100]"
+          @current-change="changePageNum"
+          @size-change="changePageSize"
+        />
       </div>
     </el-card>
   </div>
@@ -164,45 +174,47 @@ function changePageSize(val: number) {
 
 function getTemplateList() {
   loading.value = true;
-  API_floor.getHomeList(searchForm).then((res) => {
-    loading.value = false;
-    if (res.success && res.result) {
-      total.value = res.result.total || 0;
-      list.value = res.result.records || [];
-      list.value.forEach((e) => {
-        if (e.pageShow === "OPEN") {
-          e.pageShow = true;
-        } else {
-          e.pageShow = false;
-        }
-      });
-    }
-  }).catch(() => {
-    loading.value = false;
-  });
+  API_floor.getHomeList(searchForm)
+    .then((res) => {
+      loading.value = false;
+      if (res.success && res.result) {
+        total.value = res.result.total || 0;
+        list.value = res.result.records || [];
+        list.value.forEach((e) => {
+          if (e.pageShow === "OPEN") {
+            e.pageShow = true;
+          } else {
+            e.pageShow = false;
+          }
+        });
+      }
+    })
+    .catch(() => {
+      loading.value = false;
+    });
 }
 
 function beforeRelease(row: FloorRow) {
   if (row.pageShow) {
     ElMessage.warning(
-      total.value === 1
-        ? "当前为唯一页面，无法关闭"
-        : "请直接开启其他页面，当前页面会自动关闭"
+      total.value === 1 ? "当前为唯一页面，无法关闭" : "请直接开启其他页面，当前页面会自动关闭",
     );
     return false;
   }
   return new Promise<boolean>((resolve, reject) => {
-    API_floor.releasePageHome(String(row.id ?? "")).then((res) => {
-      if (res && res.success) {
-        ElMessage.success("发布模板成功");
-        resolve(true);
-        getTemplateList();
-      } else {
+    API_floor.releasePageHome(String(row.id ?? ""))
+      .then((res) => {
+        if (res && res.success) {
+          ElMessage.success("发布模板成功");
+          resolve(true);
+          getTemplateList();
+        } else {
+          reject(new Error("release failed"));
+        }
+      })
+      .catch(() => {
         reject(new Error("release failed"));
-      }
-    }).catch(() => {
-      reject(new Error("release failed"));
-    });
+      });
   });
 }
 

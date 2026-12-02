@@ -3,12 +3,19 @@
     <div class="error403-body-con">
       <el-card>
         <div class="error403-body-con-title">
-          4<span class="error403-0-span">🔒</span><span class="error403-key-span">⚡</span>
+          4
+          <span class="error403-0-span">🔒</span>
+          <span class="error403-key-span">⚡</span>
         </div>
         <p class="error403-body-con-message">You don't have permission</p>
         <div class="error403-btn-con">
           <el-button size="large" style="width: 200px" @click="goHome">返回首页</el-button>
-          <el-button size="large" type="primary" style="width: 200px; margin-left: 40px" @click="backPage">
+          <el-button
+            size="large"
+            type="primary"
+            style="width: 200px; margin-left: 40px"
+            @click="backPage"
+          >
             返回上一页
           </el-button>
         </div>

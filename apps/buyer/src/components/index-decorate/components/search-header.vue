@@ -4,12 +4,7 @@
       <!-- 1. 商城 Logo 区域 -->
       <div class="logo-area">
         <router-link to="/">
-          <img
-            v-if="logoSrc"
-            :src="logoSrc"
-            alt="Logo"
-            class="site-logo"
-          />
+          <img v-if="logoSrc" :src="logoSrc" alt="Logo" class="site-logo" />
           <span v-else class="text-logo">LiliShop</span>
         </router-link>
       </div>
@@ -50,7 +45,12 @@
         </div>
 
         <!-- 热门推荐词 -->
-        <div class="hot-words" v-if="options.showHotWords !== false && currentSearchType === 'goods' && hotWordsList.length">
+        <div
+          class="hot-words"
+          v-if="
+            options.showHotWords !== false && currentSearchType === 'goods' && hotWordsList.length
+          "
+        >
           <span
             v-for="(word, idx) in hotWordsList"
             :key="idx"
@@ -66,7 +66,7 @@
       <div class="cart-entry" v-if="options.showCart !== false">
         <router-link to="/cart" class="cart-btn" :style="cartBtnStyle">
           <el-icon class="cart-icon"><ShoppingCart /></el-icon>
-          <span class="cart-text">{{ options.cartText || '购物车' }}</span>
+          <span class="cart-text">{{ options.cartText || "购物车" }}</span>
           <span class="cart-count">{{ cartCount }}</span>
         </router-link>
       </div>
@@ -75,25 +75,25 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, onMounted } from 'vue';
-import { useRouter, useRoute } from 'vue-router';
-import { Search, ShoppingCart } from '@element-plus/icons-vue';
-import { useAppStore } from '@/stores/app.js';
-import { cartCount as fetchCartCount } from '@/api/cart.js';
-import storage from '@/plugins/storage.js';
+import { ref, computed, watch, onMounted } from "vue";
+import { useRouter, useRoute } from "vue-router";
+import { Search, ShoppingCart } from "@element-plus/icons-vue";
+import { useAppStore } from "@/stores/app.js";
+import { cartCount as fetchCartCount } from "@/api/cart.js";
+import storage from "@/plugins/storage.js";
 
 const props = defineProps({
   options: {
     type: Object,
-    default: () => ({})
+    default: () => ({}),
   },
   componentStyle: {
     type: Object,
-    default: () => ({})
-  }
+    default: () => ({}),
+  },
 });
 
-const emit = defineEmits(['search']);
+const emit = defineEmits(["search"]);
 
 const router = useRouter();
 
@@ -102,45 +102,46 @@ const route = useRoute();
 const appStore = useAppStore();
 
 const currentSearchType = ref(
-  route.path === '/store-list'
-    ? 'store'
-    : (props.options?.defaultSearchType || 'goods')
+  route.path === "/store-list" ? "store" : props.options?.defaultSearchType || "goods",
 );
 
 watch(
   () => route.path,
   (p) => {
-    if (p === '/store-list') {
-      currentSearchType.value = 'store';
-    } else if (p === '/goods-list') {
-      currentSearchType.value = 'goods';
+    if (p === "/store-list") {
+      currentSearchType.value = "store";
+    } else if (p === "/goods-list") {
+      currentSearchType.value = "goods";
     }
-  }
+  },
 );
 
 function switchSearchType(type: string) {
   currentSearchType.value = type;
 }
 
-const keyword = ref(route.query?.keyword || '');
+const keyword = ref(route.query?.keyword || "");
 
-watch(() => route.query?.keyword, (v) => {
-  keyword.value = v || '';
-});
+watch(
+  () => route.query?.keyword,
+  (v) => {
+    keyword.value = v || "";
+  },
+);
 
 const logoSrc = computed(() => {
-  return props.options?.logoUrl || appStore.logoImg || '';
+  return props.options?.logoUrl || appStore.logoImg || "";
 });
 
 const placeholderText = computed(() => {
-  if (currentSearchType.value === 'store') {
+  if (currentSearchType.value === "store") {
     const sph = props.options?.storePlaceholder;
-    if (!sph || sph === '请输入店铺名称、品牌或经营范围') return '请输入店铺名称';
+    if (!sph || sph === "请输入店铺名称、品牌或经营范围") return "请输入店铺名称";
     return sph;
   }
   const ph = props.options?.placeholder;
-  if (!ph || ph === '搜索品牌或商品' || ph === '请输入商品名称、品牌或型号') {
-    return '请输入商品名称';
+  if (!ph || ph === "搜索品牌或商品" || ph === "请输入商品名称、品牌或型号") {
+    return "请输入商品名称";
   }
   return ph;
 });
@@ -149,7 +150,7 @@ const hotWordsList = computed(() => {
   if (Array.isArray(props.options?.hotWords) && props.options.hotWords.length) {
     return props.options.hotWords;
   }
-  return ['iPhone 16 Pro', '小棕瓶', '戴森吹风机', '华为Mate 70', '五粮液', '跑鞋'];
+  return ["iPhone 16 Pro", "小棕瓶", "戴森吹风机", "华为Mate 70", "五粮液", "跑鞋"];
 });
 
 const cartCount = computed(() => {
@@ -157,31 +158,31 @@ const cartCount = computed(() => {
 });
 
 function handleSearch() {
-  const kw = String(keyword.value || '').trim();
-  emit('search', kw);
-  if (currentSearchType.value === 'store') {
-    if (route.path === '/store-list') {
+  const kw = String(keyword.value || "").trim();
+  emit("search", kw);
+  if (currentSearchType.value === "store") {
+    if (route.path === "/store-list") {
       const nextQuery = { ...route.query };
       if (kw) {
         nextQuery.keyword = kw;
       } else {
         delete nextQuery.keyword;
       }
-      router.push({ path: '/store-list', query: nextQuery });
+      router.push({ path: "/store-list", query: nextQuery });
     } else {
-      router.push({ path: '/store-list', query: kw ? { keyword: kw } : {} });
+      router.push({ path: "/store-list", query: kw ? { keyword: kw } : {} });
     }
   } else {
-    if (route.path === '/goods-list') {
+    if (route.path === "/goods-list") {
       const nextQuery = { ...route.query };
       if (kw) {
         nextQuery.keyword = kw;
       } else {
         delete nextQuery.keyword;
       }
-      router.push({ path: '/goods-list', query: nextQuery });
+      router.push({ path: "/goods-list", query: nextQuery });
     } else {
-      router.push({ path: '/goods-list', query: kw ? { keyword: kw } : {} });
+      router.push({ path: "/goods-list", query: kw ? { keyword: kw } : {} });
     }
   }
 }
@@ -192,12 +193,14 @@ function quickSearch(word: string) {
 }
 
 function getCartList() {
-  if (storage.getItem('userInfo')) {
-    fetchCartCount().then((res) => {
-      const num = (res.result as number | string) ?? 0;
-      appStore.setCartNum(num);
-      storage.setItem('cartNum', num);
-    }).catch(() => {});
+  if (storage.getItem("userInfo")) {
+    fetchCartCount()
+      .then((res) => {
+        const num = (res.result as number | string) ?? 0;
+        appStore.setCartNum(num);
+        storage.setItem("cartNum", num);
+      })
+      .catch(() => {});
   }
 }
 
@@ -208,17 +211,17 @@ onMounted(() => {
 const customStyle = computed(() => {
   const s = props.componentStyle || {};
   return {
-    backgroundColor: s.backgroundColor || '#ffffff',
-    minHeight: `${s.height || 120}px`
+    backgroundColor: s.backgroundColor || "#ffffff",
+    minHeight: `${s.height || 120}px`,
   };
 });
 
 const cartBtnStyle = computed(() => {
   const o = props.options || {};
   return {
-    backgroundColor: o.cartBgColor || '#ffffff',
-    borderColor: o.cartBorderColor || '#e2e8f0',
-    color: o.cartTextColor || '#334155'
+    backgroundColor: o.cartBgColor || "#ffffff",
+    borderColor: o.cartBorderColor || "#e2e8f0",
+    color: o.cartTextColor || "#334155",
   };
 });
 </script>
@@ -263,7 +266,7 @@ const cartBtnStyle = computed(() => {
       .text-logo {
         font-size: 26px;
         font-weight: 800;
-        color: #409EFF;
+        color: #409eff;
         letter-spacing: -0.5px;
       }
     }
@@ -293,12 +296,12 @@ const cartBtnStyle = computed(() => {
           user-select: none;
 
           &:hover {
-            color: #409EFF;
+            color: #409eff;
           }
 
           &.active {
             color: #ffffff;
-            background: #409EFF;
+            background: #409eff;
             font-weight: 600;
           }
         }
@@ -306,7 +309,7 @@ const cartBtnStyle = computed(() => {
 
       .search-box {
         display: flex;
-        border: 2px solid #409EFF;
+        border: 2px solid #409eff;
         border-radius: 0 4px 4px 4px;
         overflow: hidden;
         height: 40px;
@@ -332,7 +335,7 @@ const cartBtnStyle = computed(() => {
         }
 
         .search-btn {
-          background: #409EFF;
+          background: #409eff;
           color: #ffffff;
           border: none;
           padding: 0 24px;
@@ -365,7 +368,7 @@ const cartBtnStyle = computed(() => {
           transition: color 0.15s;
 
           &:hover {
-            color: #409EFF;
+            color: #409eff;
           }
         }
       }
@@ -393,7 +396,7 @@ const cartBtnStyle = computed(() => {
 
         .cart-icon {
           font-size: 18px;
-          color: #409EFF;
+          color: #409eff;
         }
 
         .cart-text {
@@ -402,7 +405,7 @@ const cartBtnStyle = computed(() => {
         }
 
         .cart-count {
-          background: #409EFF;
+          background: #409eff;
           color: #ffffff;
           font-size: 11px;
           font-weight: 700;
@@ -413,8 +416,8 @@ const cartBtnStyle = computed(() => {
         }
 
         &:hover {
-          border-color: #409EFF;
-          color: #409EFF;
+          border-color: #409eff;
+          color: #409eff;
           box-shadow: 0 2px 6px rgba(64, 158, 255, 0.15);
         }
       }

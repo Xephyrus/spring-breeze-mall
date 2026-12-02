@@ -9,12 +9,7 @@
       <div class="join-box">
         <div class="join-item" v-for="item in 4" :key="item">
           <div class="item-img-box">
-           
-            <img
-              class="item-img"
-              src="https://picsum.photos/id/268/200/200"
-              alt=""
-            />
+            <img class="item-img" src="https://picsum.photos/id/268/200/200" alt="" />
           </div>
           <div class="item-price">
             <span>￥120.00</span>
@@ -34,5 +29,4 @@ defineProps<{ res: WapTemplateRes & { list?: Array<{ title?: string }> } }>();
 <style lang="scss" scoped>
 @import "@spring-breeze/shared/styles/decorate/tpl.scss";
 @import "@spring-breeze/shared/styles/decorate/advertising.scss";
-
 </style>

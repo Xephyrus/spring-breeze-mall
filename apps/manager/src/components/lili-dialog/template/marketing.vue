@@ -19,9 +19,20 @@
     <div class="content">
       <div v-if="showPromotionList">
         <div class="tables">
-          <el-table v-loading="loading" border height="350" :data="showPromotionList" style="width: 100%">
+          <el-table
+            v-loading="loading"
+            border
+            height="350"
+            :data="showPromotionList"
+            style="width: 100%"
+          >
             <template v-if="isSeckillMode">
-              <el-table-column prop="goodsName" label="商品名称" min-width="200" show-overflow-tooltip />
+              <el-table-column
+                prop="goodsName"
+                label="商品名称"
+                min-width="200"
+                show-overflow-tooltip
+              />
               <el-table-column prop="storeName" label="店铺名称" show-overflow-tooltip />
               <el-table-column label="活动时间" show-overflow-tooltip>
                 <template #default="{ row }">
@@ -66,7 +77,11 @@
             :total="Number(totals)"
             layout="prev, pager, next, jumper"
             size="small"
-            @current-change="(val: number) => { params.pageNumber = val; }"
+            @current-change="
+              (val: number) => {
+                params.pageNumber = val;
+              }
+            "
           />
         </div>
       </div>
@@ -107,7 +122,7 @@ const showPromotionList = ref<PromotionRow[]>([]);
 
 const promotionKeys = computed(() => {
   return Object.keys(promotionList.value || {}).filter(
-    (k) => k !== "FULL_DISCOUNT" && Boolean(typeOption(k).title)
+    (k) => k !== "FULL_DISCOUNT" && Boolean(typeOption(k).title),
   );
 });
 
@@ -121,7 +136,7 @@ watch(
     index.value = 999;
     typeOption(promotions.value) && typeOption(promotions.value).methodsed();
   },
-  { deep: true }
+  { deep: true },
 );
 
 function seckillStatusText(v?: string) {

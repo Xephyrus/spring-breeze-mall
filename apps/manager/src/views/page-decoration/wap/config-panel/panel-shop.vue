@@ -177,7 +177,11 @@
       />
     </el-dialog>
 
-    <StoreSelector ref="storeSelectorRef" :query-params="{ storeDisable: 'OPEN' }" @selected="confirmShops" />
+    <StoreSelector
+      ref="storeSelectorRef"
+      :query-params="{ storeDisable: 'OPEN' }"
+      @selected="confirmShops"
+    />
   </div>
 </template>
 
@@ -189,11 +193,7 @@ import SliderField from "../controls/slider-field.vue";
 import ossManage from "@/views/sys/oss-manage/oss-manage.vue";
 import ways from "@/components/lili-dialog/wap.js";
 import StoreSelector from "@/components/store-selector/index.vue";
-import {
-  applySelectedMoreUrl,
-  formatDecorateLinkText,
-  removeListItem,
-} from "./panel-ops";
+import { applySelectedMoreUrl, formatDecorateLinkText, removeListItem } from "./panel-ops";
 
 defineOptions({ name: "PanelShop", hideDecorateTitle: true });
 
@@ -266,15 +266,15 @@ const defaults = ref<Record<string, string>>(DEFAULTS as Record<string, string>)
 const activeTab = ref("content");
 
 const tabs = ref([
-        { key: "content", title: "内容" },
-        { key: "style", title: "样式" },
-      ]);
+  { key: "content", title: "内容" },
+  { key: "style", title: "样式" },
+]);
 
 const picModelFlag = ref(false);
 
 const firstItem = computed(() => {
-      return local.list?.[0];
-    });
+  return local.list?.[0];
+});
 
 /** 打开店铺选择器：通过模板 ref 调用子组件暴露的 open(已选列表) */
 function openShops() {
@@ -292,7 +292,6 @@ function confirmShops(rows: Array<Record<string, unknown>>) {
     selfOperated: s.selfOperated as boolean | undefined,
     storeBanner: (s.storeBanner as string | undefined) ?? "",
   }));
-    
 }
 
 function removeShop(index: number) {
@@ -309,18 +308,22 @@ function pickImage() {
 }
 
 function callbackSelected(val: { url?: string }) {
-      picModelFlag.value = false;
-      if (val && val.url) {
-        firstItem.value.icon = val.url;
-      }
-    
+  picModelFlag.value = false;
+  if (val && val.url) {
+    firstItem.value.icon = val.url;
+  }
 }
 
 function pickLink() {
   linkDialogRef.value?.openPicker("link");
 }
 
-function selectedLink(val: { ___type?: string; url?: string; title?: string; [key: string]: unknown }) {
+function selectedLink(val: {
+  ___type?: string;
+  url?: string;
+  title?: string;
+  [key: string]: unknown;
+}) {
   applySelectedMoreUrl(firstItem.value, val);
 }
 
@@ -356,14 +359,13 @@ watch(
   () => {
     emit("update:options", { ...local });
   },
-  { deep: true }
+  { deep: true },
 );
 
 // 首次挂载同步一次，确保默认值也写进组件配置（老数据缺字段时补齐）
 onMounted(() => {
   emit("update:options", { ...local });
 });
-
 </script>
 
 <style scoped lang="scss">

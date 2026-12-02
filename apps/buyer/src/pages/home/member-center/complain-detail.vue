@@ -130,7 +130,13 @@
       </section>
 
       <el-dialog title="图片预览" v-model="visible">
-        <img :src="previewImage" loading="lazy" decoding="async" v-if="visible" style="width: 100%" />
+        <img
+          :src="previewImage"
+          loading="lazy"
+          decoding="async"
+          v-if="visible"
+          style="width: 100%"
+        />
       </el-dialog>
     </UserCenterLayout>
   </div>
@@ -205,17 +211,17 @@ const statusTagType = computed(() => {
 });
 
 const images = computed(() =>
-  detail.value.images ? detail.value.images.split(",").filter(Boolean) : []
+  detail.value.images ? detail.value.images.split(",").filter(Boolean) : [],
 );
 
 const appealImages = computed(() =>
-  detail.value.appealImages ? detail.value.appealImages.split(",").filter(Boolean) : []
+  detail.value.appealImages ? detail.value.appealImages.split(",").filter(Boolean) : [],
 );
 
 const communications = computed(() =>
   Array.isArray(detail.value.orderComplaintCommunications)
     ? detail.value.orderComplaintCommunications
-    : []
+    : [],
 );
 
 function ownerName(owner?: string) {
@@ -251,16 +257,19 @@ function handleSubmit() {
   }
   submitLoading.value = true;
   params.complainId = String(route.query.id ?? "");
-  communication(params).then((res) => {
-    submitLoading.value = false;
-    if (res.success) {
-      Message.success("对话成功");
-      params.content = "";
-      getDetail();
-    }
-  }).catch(catchHandledRequestError).finally(() => {
-    submitLoading.value = false;
-  });
+  communication(params)
+    .then((res) => {
+      submitLoading.value = false;
+      if (res.success) {
+        Message.success("对话成功");
+        params.content = "";
+        getDetail();
+      }
+    })
+    .catch(catchHandledRequestError)
+    .finally(() => {
+      submitLoading.value = false;
+    });
 }
 
 onMounted(() => {

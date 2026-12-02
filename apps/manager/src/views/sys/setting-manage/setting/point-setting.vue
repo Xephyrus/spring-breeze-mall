@@ -1,6 +1,12 @@
 <template>
   <div class="setting-page">
-    <el-form ref="formValidateRef" label-width="150px" label-position="right" :model="formValidate" :rules="ruleValidate">
+    <el-form
+      ref="formValidateRef"
+      label-width="150px"
+      label-position="right"
+      :model="formValidate"
+      :rules="ruleValidate"
+    >
       <div class="setting-section">
         <div class="section-title">积分赠送</div>
         <el-form-item label="消费1元赠送积分" prop="consumer">
@@ -40,17 +46,21 @@
             <el-input-number :min="1" v-model="point.day" />
             <el-input-number :min="0" v-model="point.point" />
             <el-button plain type="danger" @click="delSign(point, Number(index))">删除</el-button>
-            <span class="ml_10"
-              >签到<span class="theme_color">{{ point.day }}</span
-              >天，赠送<span class="theme_color">{{ point.point }}</span
-              >积分</span
-            >
+            <span class="ml_10">
+              签到
+              <span class="theme_color">{{ point.day }}</span>
+              天，赠送
+              <span class="theme_color">{{ point.point }}</span>
+              积分
+            </span>
           </div>
         </el-form-item>
         <el-form-item label=" ">
           <div class="field-item">
             <el-button @click="addSign">新增签到</el-button>
-            <span class="field-desc">连续签到满指定天数时，当天按规则赠送积分（替代当日基础签到积分），最多可添加4条</span>
+            <span class="field-desc">
+              连续签到满指定天数时，当天按规则赠送积分（替代当日基础签到积分），最多可添加4条
+            </span>
           </div>
         </el-form-item>
       </div>
@@ -124,8 +134,7 @@ function delSign(_item: PointSettingItem, index: number) {
 
 function addSign() {
   if (formValidate.value.pointSettingItems.length >= 4) {
-    ElMessage.error("最多设置4项签到设置",
-    );
+    ElMessage.error("最多设置4项签到设置");
     return false;
   }
   formValidate.value.pointSettingItems.push({
@@ -160,11 +169,7 @@ function init() {
         trigger: "blur",
       },
       {
-        validator: (
-          _rule: FormItemRule,
-          value: number,
-          callback: (e?: Error) => void
-        ) => {
+        validator: (_rule: FormItemRule, value: number, callback: (e?: Error) => void) => {
           if (value < 0) {
             callback(new Error("不能输入负数！"));
           } else {

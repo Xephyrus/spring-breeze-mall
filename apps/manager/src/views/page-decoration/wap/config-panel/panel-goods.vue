@@ -39,7 +39,11 @@
                 :class="{ active: firstItem.layout === opt.value }"
                 @click="changeLayout(opt.value)"
               >
-                <span class="ly-ico" :class="'ly-' + opt.value"><i></i><i></i><i></i></span>
+                <span class="ly-ico" :class="'ly-' + opt.value">
+                  <i></i>
+                  <i></i>
+                  <i></i>
+                </span>
               </div>
             </div>
           </div>
@@ -148,7 +152,9 @@
             <div class="ctrl-body">
               <el-cascader
                 :model-value="firstItem.categoryId"
-                @update:model-value="(v: unknown) => (firstItem.categoryId = v as string | number | undefined)"
+                @update:model-value="
+                  (v: unknown) => (firstItem.categoryId = v as string | number | undefined)
+                "
                 :options="categoryTree"
                 :props="cascaderProps"
                 placeholder="全部分类"
@@ -322,7 +328,13 @@
       <div class="panel-card panel-card-fill">
         <div class="section-title">圆角设置</div>
         <slider-field v-model="local.borderRadius" label="背景圆角" :min="0" :max="30" unit="rpx" />
-        <slider-field v-model="local.contentRadius" label="内容圆角" :min="0" :max="30" unit="rpx" />
+        <slider-field
+          v-model="local.contentRadius"
+          label="内容圆角"
+          :min="0"
+          :max="30"
+          unit="rpx"
+        />
       </div>
     </template>
 
@@ -426,32 +438,32 @@ const defaults = ref(DEFAULTS);
 const activeTab = ref("content");
 
 const tabs = ref([
-        { key: "content", title: "内容" },
-        { key: "style", title: "样式" },
-      ]);
+  { key: "content", title: "内容" },
+  { key: "style", title: "样式" },
+]);
 
 const legacy = ref(false);
 
 const layoutOptions = ref([
-        { value: "card", label: "卡片" },
-        { value: "list", label: "列表" },
-        { value: "three", label: "三列" },
-        { value: "big", label: "大图" },
-      ]);
+  { value: "card", label: "卡片" },
+  { value: "list", label: "列表" },
+  { value: "three", label: "三列" },
+  { value: "big", label: "大图" },
+]);
 
 const sortOptions = ref([
-        { value: "default", label: "综合" },
-        { value: "sales", label: "销量" },
-        { value: "price", label: "价格" },
-      ]);
+  { value: "default", label: "综合" },
+  { value: "sales", label: "销量" },
+  { value: "price", label: "价格" },
+]);
 
 const cascaderProps = ref({
-        label: "name",
-        value: "id",
-        children: "children",
-        checkStrictly: true,
-        emitPath: false,
-      });
+  label: "name",
+  value: "id",
+  children: "children",
+  checkStrictly: true,
+  emitPath: false,
+});
 /** 分类树节点 */
 type CategoryOption = { id?: string | number; name?: string; children?: CategoryOption[] };
 
@@ -465,8 +477,8 @@ const brandList = ref<OptionItem[]>([]);
 const storeList = ref<OptionItem[]>([]);
 
 const firstItem = computed(() => {
-      return local.list?.[0];
-    });
+  return local.list?.[0];
+});
 /** 卡片/大图支持文字按钮，两列/三列只保留图标按钮 */
 const cartStyleOptions = computed(() => {
   const base = [
@@ -480,45 +492,37 @@ const cartStyleOptions = computed(() => {
 });
 
 function fillItemDefaults(item: Record<string, unknown>) {
-      Object.keys(DEFAULT_ITEM).forEach((key) => {
-        if (item[key] === undefined) {
-          item[key] = Array.isArray(DEFAULT_ITEM[key])
-            ? [...DEFAULT_ITEM[key]]
-            : DEFAULT_ITEM[key];
-        }
-      });
-    
+  Object.keys(DEFAULT_ITEM).forEach((key) => {
+    if (item[key] === undefined) {
+      item[key] = Array.isArray(DEFAULT_ITEM[key]) ? [...DEFAULT_ITEM[key]] : DEFAULT_ITEM[key];
+    }
+  });
 }
 
 function upgradeLegacy() {
-      const item = firstItem;
-      delete item.value.titleWay;
-      delete item.value.listWay;
-      if (item.value) fillItemDefaults(item.value);
-      legacy.value = false;
-      getCategoryTree().then((res) => {
-        if (res && res.success) categoryTree.value = res.result || [];
-      });
-      getBrandListData().then((res) => {
-        brandList.value = Array.isArray(res) ? res : (res && res.result) || [];
-      });
-      getShopListData({ pageNumber: 1, pageSize: 100, status: "OPEN" }).then((res) => {
-        const records = (res && res.result && res.result.records) || [];
-        storeList.value = records.map((r) => ({ id: r.id, storeName: r.storeName }));
-      });
-    
+  const item = firstItem;
+  delete item.value.titleWay;
+  delete item.value.listWay;
+  if (item.value) fillItemDefaults(item.value);
+  legacy.value = false;
+  getCategoryTree().then((res) => {
+    if (res && res.success) categoryTree.value = res.result || [];
+  });
+  getBrandListData().then((res) => {
+    brandList.value = Array.isArray(res) ? res : (res && res.result) || [];
+  });
+  getShopListData({ pageNumber: 1, pageSize: 100, status: "OPEN" }).then((res) => {
+    const records = (res && res.result && res.result.records) || [];
+    storeList.value = records.map((r) => ({ id: r.id, storeName: r.storeName }));
+  });
 }
 
 function changeLayout(val: string | number | boolean) {
-      firstItem.value.layout = val;
-      // 两列/三列不支持文字按钮，切布局时兜底
-      if (
-        (val === "list" || val === "three") &&
-        firstItem.value.cartStyle === "text"
-      ) {
-        firstItem.value.cartStyle = "plus";
-      }
-    
+  firstItem.value.layout = val;
+  // 两列/三列不支持文字按钮，切布局时兜底
+  if ((val === "list" || val === "three") && firstItem.value.cartStyle === "text") {
+    firstItem.value.cartStyle = "plus";
+  }
 }
 
 function pickGoods() {
@@ -526,22 +530,19 @@ function pickGoods() {
 }
 
 function onGoodsSelected(val: Array<Record<string, unknown>>) {
-      if (!Array.isArray(val) || !val.length) return;
-      const list = val.map((item) => ({
-        id: item.id,
-        goodsId: item.goodsId,
-        goodsName: item.goodsName,
-        price: item.price,
-        thumbnail: item.thumbnail,
-        buyCount: item.buyCount,
-      }));
-      if (!firstItem.value) return;
-      const exist = new Set(firstItem.value.goodsList.map((g) => g.id));
-      const merged = firstItem.value.goodsList.concat(
-        list.filter((g) => !exist.has(g.id))
-      );
-      firstItem.value.goodsList = merged.slice(0, 50);
-    
+  if (!Array.isArray(val) || !val.length) return;
+  const list = val.map((item) => ({
+    id: item.id,
+    goodsId: item.goodsId,
+    goodsName: item.goodsName,
+    price: item.price,
+    thumbnail: item.thumbnail,
+    buyCount: item.buyCount,
+  }));
+  if (!firstItem.value) return;
+  const exist = new Set(firstItem.value.goodsList.map((g) => g.id));
+  const merged = firstItem.value.goodsList.concat(list.filter((g) => !exist.has(g.id)));
+  firstItem.value.goodsList = merged.slice(0, 50);
 }
 
 /**
@@ -561,8 +562,7 @@ if (!Array.isArray(local.list) || !local.list?.[0]) {
 const item = firstItem;
 // 老数据（没有 layout 但有 titleWay）标记 legacy，并跳过新版默认值补全
 // 原本这段在 IIFE 里用 return 提前退出，提到顶层后改成 if/else，语义不变
-const isLegacyData =
-  item.value.layout === undefined && Array.isArray(item.value.titleWay);
+const isLegacyData = item.value.layout === undefined && Array.isArray(item.value.titleWay);
 if (isLegacyData) {
   legacy.value = true;
 } else {
@@ -584,14 +584,13 @@ watch(
   () => {
     emit("update:options", { ...local });
   },
-  { deep: true }
+  { deep: true },
 );
 
 // 首次挂载同步一次，确保默认值也写进组件配置（老数据缺字段时补齐）
 onMounted(() => {
   emit("update:options", { ...local });
 });
-
 </script>
 
 <style scoped lang="scss">

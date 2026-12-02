@@ -53,21 +53,38 @@
           </el-form>
           <el-table v-loading="loading" :data="records" border style="width: 100%">
             <el-table-column prop="code" label="核销码" min-width="120" />
-            <el-table-column prop="orderSn" label="订单编号" min-width="200" show-overflow-tooltip />
-            <el-table-column prop="orderItemSn" label="订单货物编号" min-width="200" show-overflow-tooltip />
+            <el-table-column
+              prop="orderSn"
+              label="订单编号"
+              min-width="200"
+              show-overflow-tooltip
+            />
+            <el-table-column
+              prop="orderItemSn"
+              label="订单货物编号"
+              min-width="200"
+              show-overflow-tooltip
+            />
             <el-table-column label="商品信息" min-width="260">
               <template #default="{ row }">
                 <div v-if="row" class="goods-cell">
                   <img v-if="row.image" :src="row.image" class="goods-image" alt="" />
                   <div>
                     <div>{{ row.goodsName || "—" }}</div>
-                    <div v-if="specText(row.specs)" class="goods-spec">{{ specText(row.specs) }}</div>
+                    <div v-if="specText(row.specs)" class="goods-spec">
+                      {{ specText(row.specs) }}
+                    </div>
                   </div>
                 </div>
               </template>
             </el-table-column>
             <el-table-column prop="verifiedTime" label="核销时间" width="170" />
-            <el-table-column prop="verifierName" label="核销员" min-width="120" show-overflow-tooltip />
+            <el-table-column
+              prop="verifierName"
+              label="核销员"
+              min-width="120"
+              show-overflow-tooltip
+            />
           </el-table>
           <div class="pager">
             <el-pagination
@@ -85,13 +102,23 @@
       </el-tabs>
     </el-card>
 
-    <el-dialog v-model="confirmVisible" title="确认核销" width="720px" :close-on-click-modal="false">
+    <el-dialog
+      v-model="confirmVisible"
+      title="确认核销"
+      width="720px"
+      :close-on-click-modal="false"
+    >
       <div class="preview-meta">
         <span>核销码：{{ preview.code || "—" }}</span>
         <span>订单编号：{{ preview.orderSn || "—" }}</span>
       </div>
       <el-table :data="preview.goods || []" border>
-        <el-table-column prop="orderItemSn" label="订单货物编号" min-width="180" show-overflow-tooltip />
+        <el-table-column
+          prop="orderItemSn"
+          label="订单货物编号"
+          min-width="180"
+          show-overflow-tooltip
+        />
         <el-table-column label="商品信息" min-width="260">
           <template #default="{ row }">
             <div v-if="row" class="goods-cell">
@@ -181,9 +208,10 @@ const recordQuery = reactive({
 function specText(specs?: string | Record<string, unknown> | null): string {
   if (!specs) return "";
   try {
-    const obj = (typeof specs === "string"
-      ? JSON.parse(specs)
-      : specs) as Record<string, unknown> | null;
+    const obj = (typeof specs === "string" ? JSON.parse(specs) : specs) as Record<
+      string,
+      unknown
+    > | null;
     if (!obj || typeof obj !== "object") return "";
     return Object.keys(obj)
       .filter((key) => key !== "images")
@@ -281,8 +309,7 @@ function loadRecords(): void {
       loading.value = false;
       if (res.success) {
         const page = res.result as unknown as
-          | { records?: VerificationRecord[]; total?: number }
-          | undefined;
+          { records?: VerificationRecord[]; total?: number } | undefined;
         records.value = page?.records ?? [];
         total.value = page?.total ?? 0;
       }

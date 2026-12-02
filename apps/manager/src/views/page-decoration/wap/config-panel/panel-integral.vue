@@ -225,29 +225,29 @@ const defaults = ref<Record<string, string>>(DEFAULTS as Record<string, string>)
 const activeTab = ref("content");
 
 const tabs = ref([
-        { key: "content", title: "内容" },
-        { key: "style", title: "样式" },
-      ]);
+  { key: "content", title: "内容" },
+  { key: "style", title: "样式" },
+]);
 
 const titleStyleOptions = ref([
-        { value: "bold", title: "加粗" },
-        { value: "normal", title: "正常" },
-        { value: "italic", title: "倾斜" },
-      ]);
+  { value: "bold", title: "加粗" },
+  { value: "normal", title: "正常" },
+  { value: "italic", title: "倾斜" },
+]);
 
 const layoutOptions = ref([
-        { value: "1", title: "样式一" },
-        { value: "2", title: "样式二" },
-        { value: "3", title: "样式三" },
-      ]);
+  { value: "1", title: "样式一" },
+  { value: "2", title: "样式二" },
+  { value: "3", title: "样式三" },
+]);
 
 const picModelFlag = ref(false);
 
 const currentField = ref("");
 
 const firstItem = computed(() => {
-      return local.list?.[0];
-    });
+  return local.list?.[0];
+});
 
 /**
  * 打开素材选择器（本面板只选图片）。
@@ -264,7 +264,6 @@ function callbackSelected(val: { url?: string }) {
   if (val && val.url && typeof local[field] === "string") {
     (local as Record<string, unknown>)[field] = val.url;
   }
-    
 }
 
 /**
@@ -292,14 +291,13 @@ watch(
   () => {
     emit("update:options", { ...local });
   },
-  { deep: true }
+  { deep: true },
 );
 
 // 首次挂载同步一次，确保默认值也写进组件配置（老数据缺字段时补齐）
 onMounted(() => {
   emit("update:options", { ...local });
 });
-
 </script>
 
 <style scoped lang="scss">

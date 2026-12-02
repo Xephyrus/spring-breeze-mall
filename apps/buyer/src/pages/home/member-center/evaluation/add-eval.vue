@@ -2,75 +2,114 @@
   <div class="add-eval">
     <UserCenterLayout>
       <div class="title">
-      <p>
-        <span class="color999">订单号：</span><span>{{$route.query.sn}}</span>
-        <span class="color999 ml_20" v-if="order.order">{{order.order.paymentTime}}</span>
-      </p>
+        <p>
+          <span class="color999">订单号：</span>
+          <span>{{ $route.query.sn }}</span>
+          <span class="color999 ml_20" v-if="order.order">{{ order.order.paymentTime }}</span>
+        </p>
       </div>
-    <!-- 物流评分、服务评分 -->
-    <div class="delivery-rate">
-      <div class="fontsize_16">物流服务评价：</div>
-      <div class="color999 rate-list">
-        <span class="rate-item">物流评价：<el-rate v-model="form.deliveryScore" :colors="rateThemeColors" class="theme-rate" /></span>
-        <span class="rate-item">服务评价：<el-rate v-model="form.serviceScore" :colors="rateThemeColors" class="theme-rate" /></span>
-        <span class="rate-item">描述评价：<el-rate v-model="form.descriptionScore" :colors="rateThemeColors" class="theme-rate" /></span>
-      </div>
-    </div>
-    <!-- 添加订单评价  左侧商品详情  右侧评价框 -->
-    <ul class="goods-eval">
-      <li >
-        <div class="goods-con">
-          <img :src="orderGoods.image" loading="lazy" decoding="async" class="hover-pointer" alt="" width="100" @click="goGoodsDetail(orderGoods.skuId, orderGoods.goodsId)">
-          <p class="hover-pointer color999" @click="goGoodsDetail(orderGoods.skuId, orderGoods.goodsId)">{{orderGoods.goodsName}}</p>
-          <p>{{ $filters.unitPrice(orderGoods.goodsPrice, '￥') }}</p>
+      <!-- 物流评分、服务评分 -->
+      <div class="delivery-rate">
+        <div class="fontsize_16">物流服务评价：</div>
+        <div class="color999 rate-list">
+          <span class="rate-item">
+            物流评价：
+            <el-rate v-model="form.deliveryScore" :colors="rateThemeColors" class="theme-rate" />
+          </span>
+          <span class="rate-item">
+            服务评价：
+            <el-rate v-model="form.serviceScore" :colors="rateThemeColors" class="theme-rate" />
+          </span>
+          <span class="rate-item">
+            描述评价：
+            <el-rate v-model="form.descriptionScore" :colors="rateThemeColors" class="theme-rate" />
+          </span>
         </div>
+      </div>
+      <!-- 添加订单评价  左侧商品详情  右侧评价框 -->
+      <ul class="goods-eval">
+        <li>
+          <div class="goods-con">
+            <img
+              :src="orderGoods.image"
+              loading="lazy"
+              decoding="async"
+              class="hover-pointer"
+              alt=""
+              width="100"
+              @click="goGoodsDetail(orderGoods.skuId, orderGoods.goodsId)"
+            />
+            <p
+              class="hover-pointer color999"
+              @click="goGoodsDetail(orderGoods.skuId, orderGoods.goodsId)"
+            >
+              {{ orderGoods.goodsName }}
+            </p>
+            <p>{{ $filters.unitPrice(orderGoods.goodsPrice, "￥") }}</p>
+          </div>
 
-        <div class="eval-con">
-          <div class="goods-grade-row">
-            <span class="color999 goods-grade-label">商品评价：</span>
-            <el-radio-group v-model="orderGoods.grade">
-              <el-radio-button value="GOOD">好评</el-radio-button>
-              <el-radio-button value="MODERATE">中评</el-radio-button>
-              <el-radio-button value="WORSE">差评</el-radio-button>
-            </el-radio-group>
-          </div>
-          <div>
-            <el-input type="textarea" maxlength="500" show-word-limit :rows="4" v-model="orderGoods.content" />
-          </div>
-          <div class="upload-section">
-            <div class="upload-row">
-              <div class="demo-upload-list" v-for="(img, index) in orderGoods.uploadList" :key="index">
-                <img :src="img" loading="lazy" decoding="async">
-                <div class="demo-upload-list-cover">
-                  <el-icon @click="handleView(img)"><View /></el-icon>
-                  <el-icon @click="handleRemove(index)"><Delete /></el-icon>
-                </div>
-              </div>
-              <el-upload
-                class="upload-trigger"
-                :show-file-list="false"
-                :on-success="handleSuccess"
-                :before-upload="handleBeforeUpload"
-                :format="['jpg','jpeg','png']"
-                :action="action"
-                :headers="accessToken"
-              >
-                <div class="hover-pointer icon-upload">
-                  <el-icon :size="20"><Camera /></el-icon>
-                </div>
-              </el-upload>
+          <div class="eval-con">
+            <div class="goods-grade-row">
+              <span class="color999 goods-grade-label">商品评价：</span>
+              <el-radio-group v-model="orderGoods.grade">
+                <el-radio-button value="GOOD">好评</el-radio-button>
+                <el-radio-button value="MODERATE">中评</el-radio-button>
+                <el-radio-button value="WORSE">差评</el-radio-button>
+              </el-radio-group>
             </div>
-            <div class="describe">上传评价图片，最多9张</div>
+            <div>
+              <el-input
+                type="textarea"
+                maxlength="500"
+                show-word-limit
+                :rows="4"
+                v-model="orderGoods.content"
+              />
+            </div>
+            <div class="upload-section">
+              <div class="upload-row">
+                <div
+                  class="demo-upload-list"
+                  v-for="(img, index) in orderGoods.uploadList"
+                  :key="index"
+                >
+                  <img :src="img" loading="lazy" decoding="async" />
+                  <div class="demo-upload-list-cover">
+                    <el-icon @click="handleView(img)"><View /></el-icon>
+                    <el-icon @click="handleRemove(index)"><Delete /></el-icon>
+                  </div>
+                </div>
+                <el-upload
+                  class="upload-trigger"
+                  :show-file-list="false"
+                  :on-success="handleSuccess"
+                  :before-upload="handleBeforeUpload"
+                  :format="['jpg', 'jpeg', 'png']"
+                  :action="action"
+                  :headers="accessToken"
+                >
+                  <div class="hover-pointer icon-upload">
+                    <el-icon :size="20"><Camera /></el-icon>
+                  </div>
+                </el-upload>
+              </div>
+              <div class="describe">上传评价图片，最多9张</div>
+            </div>
           </div>
-        </div>
-      </li>
-    </ul>
-    <div class="submit-row">
-      <el-button type="primary" :loading="loading" @click="save">发表</el-button>
-    </div>
-    <el-dialog title="图片预览" v-model="visible">
-        <img :src="previewImage" loading="lazy" decoding="async" v-if="visible" style="width: 100%">
-    </el-dialog>
+        </li>
+      </ul>
+      <div class="submit-row">
+        <el-button type="primary" :loading="loading" @click="save">发表</el-button>
+      </div>
+      <el-dialog title="图片预览" v-model="visible">
+        <img
+          :src="previewImage"
+          loading="lazy"
+          decoding="async"
+          v-if="visible"
+          style="width: 100%"
+        />
+      </el-dialog>
     </UserCenterLayout>
   </div>
 </template>
@@ -82,11 +121,11 @@ import type { UploadFile } from "element-plus";
 import { getCurrentInstance, onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { Message, Notice } from "@/utils/message";
-import { Camera, Delete, View } from '@element-plus/icons-vue';
-import { orderDetail } from '@/api/order.js';
-import { addEvaluation } from '@/api/member.js';
-import { buyerUrl } from '@/plugins/request.js';
-import storage from '@/plugins/storage';
+import { Camera, Delete, View } from "@element-plus/icons-vue";
+import { orderDetail } from "@/api/order.js";
+import { addEvaluation } from "@/api/member.js";
+import { buyerUrl } from "@/plugins/request.js";
+import storage from "@/plugins/storage";
 
 /** 订单详情（详情接口把下单时间放在 order.paymentTime） */
 interface EvalOrder extends OrderRow {
@@ -114,50 +153,54 @@ const instance = getCurrentInstance();
 
 const order = ref<EvalOrder>({}); // 订单详情
 const orderGoods = ref<EvalOrderGoods>({ uploadList: [] }); // 订单商品
-const form = reactive<RateForm>({ // 评分展示
+const form = reactive<RateForm>({
+  // 评分展示
   deliveryScore: 5,
   serviceScore: 5,
-  descriptionScore: 5
+  descriptionScore: 5,
 }); // 表单
 const visible = ref(false); // 图片预览
-const action = buyerUrl + '/buyer/common/upload/file'; // 上传地址
-const accessToken = reactive<{ accessToken: string }>({ accessToken: '' }); // 验证token
-const previewImage = ref(''); // 预览图片地址
+const action = buyerUrl + "/buyer/common/upload/file"; // 上传地址
+const accessToken = reactive<{ accessToken: string }>({ accessToken: "" }); // 验证token
+const previewImage = ref(""); // 预览图片地址
 const loading = ref(false); // 提交加载状态
 // el-rate SVG 通过 colors 写入 fill-color，跟随平台主题色
-const rateThemeColors = ['var(--theme-color)', 'var(--theme-color)', 'var(--theme-color)'];
+const rateThemeColors = ["var(--theme-color)", "var(--theme-color)", "var(--theme-color)"];
 
-function getOrderDetail () { // 获取订单详情
+function getOrderDetail() {
+  // 获取订单详情
   // orderDetail 的形参虽声明为 Query，但实现是把它直接拼进 URL 路径，
   // 这里实际传的是订单号字符串，故按真实用法做边界断言。
-  orderDetail(String(route.query.sn ?? "")).then(res => {
-    order.value = asVo<EvalOrder>(res.result)
+  orderDetail(String(route.query.sn ?? "")).then((res) => {
+    order.value = asVo<EvalOrder>(res.result);
     const rawIndex = String(route.query.index ?? "");
     const items = asArray<EvalOrderGoods>(asDict(res.result).orderItems);
-    orderGoods.value = rawIndex === "" ? { uploadList: [] } : items[Number(rawIndex)] ?? { uploadList: [] }
-    orderGoods.value['grade'] = 'GOOD'
-    orderGoods.value.uploadList = []
-  })
+    orderGoods.value =
+      rawIndex === "" ? { uploadList: [] } : (items[Number(rawIndex)] ?? { uploadList: [] });
+    orderGoods.value["grade"] = "GOOD";
+    orderGoods.value.uploadList = [];
+  });
 }
 
-function save () { // 保存评价
+function save() {
+  // 保存评价
   if (!form.serviceScore || !form.deliveryScore) {
-    Message.warning('物流服务评价不能为空')
+    Message.warning("物流服务评价不能为空");
     return false;
   }
 
   if (!form.descriptionScore) {
-    Message.warning('描述评价不能为空')
+    Message.warning("描述评价不能为空");
     return false;
   }
 
   if (!orderGoods.value.content || !String(orderGoods.value.content).trim()) {
-    Message.warning('评论内容不能为空')
+    Message.warning("评论内容不能为空");
     return false;
   }
 
   loading.value = true;
-  let goods = orderGoods.value
+  let goods = orderGoods.value;
   let params = {
     goodsId: goods.goodsId,
     orderItemSn: goods.sn,
@@ -166,62 +209,69 @@ function save () { // 保存评价
     serviceScore: form.serviceScore,
     deliveryScore: form.deliveryScore,
     grade: goods.grade,
-    content: String(goods.content ?? '').trim(),
-    images: goods.uploadList.length ? goods.uploadList.join(',') : ''
-  }
-  addEvaluation(params).then(res => {
-    loading.value = false
-    if (res.success) {
-      Message.success('评价成功')
-      router.push('/home/comment-list')
-    } else {
-      Message.error(res.message || '评价失败，请稍后重试')
-    }
-  }).catch((err) => {
-    loading.value = false;
-    Message.error(err?.message || '评价失败，请稍后重试')
-  })
+    content: String(goods.content ?? "").trim(),
+    images: goods.uploadList.length ? goods.uploadList.join(",") : "",
+  };
+  addEvaluation(params)
+    .then((res) => {
+      loading.value = false;
+      if (res.success) {
+        Message.success("评价成功");
+        router.push("/home/comment-list");
+      } else {
+        Message.error(res.message || "评价失败，请稍后重试");
+      }
+    })
+    .catch((err) => {
+      loading.value = false;
+      Message.error(err?.message || "评价失败，请稍后重试");
+    });
 }
 
-function goGoodsDetail (skuId?: Id, goodsId?: Id) { // 跳转商品详情
+function goGoodsDetail(skuId?: Id, goodsId?: Id) {
+  // 跳转商品详情
   let routerUrl = router.resolve({
-    path: '/goods-detail',
-    query: {skuId, goodsId}
-  })
-  window.open(routerUrl.href, '_blank')
+    path: "/goods-detail",
+    query: { skuId, goodsId },
+  });
+  window.open(routerUrl.href, "_blank");
 }
 
-function handleView (name: string) { // 预览图片
+function handleView(name: string) {
+  // 预览图片
   previewImage.value = name;
   visible.value = true;
 }
 
-function handleRemove (index: number) { // 移除图片
-  orderGoods.value.uploadList.splice(index, 1)
-  instance?.proxy?.$forceUpdate()
+function handleRemove(index: number) {
+  // 移除图片
+  orderGoods.value.uploadList.splice(index, 1);
+  instance?.proxy?.$forceUpdate();
 }
 
-function handleSuccess (res: { result?: string }, _file: UploadFile) { // 上传成功回调
+function handleSuccess(res: { result?: string }, _file: UploadFile) {
+  // 上传成功回调
   const url = res.result;
   if (url) orderGoods.value.uploadList.push(url);
-  instance?.proxy?.$forceUpdate()
+  instance?.proxy?.$forceUpdate();
 }
 
-function handleBeforeUpload () { // 上传之前钩子
+function handleBeforeUpload() {
+  // 上传之前钩子
   const check = orderGoods.value.uploadList.length < 9;
   if (!check) {
     Notice.warning({
-      title: '最多可以上传九张图片'
+      title: "最多可以上传九张图片",
     });
     return check;
   }
 }
 
 onMounted(() => {
-  window.scrollTo(0, 0)
-  accessToken.accessToken = storage.getItem('accessToken') ?? '';
-  getOrderDetail()
-})
+  window.scrollTo(0, 0);
+  accessToken.accessToken = storage.getItem("accessToken") ?? "";
+  getOrderDetail();
+});
 </script>
 <style lang="scss" scoped>
 .delivery-rate {
@@ -230,7 +280,7 @@ onMounted(() => {
   margin-top: 20px;
   height: 50px;
   border-bottom: 1px solid #eee;
-  >div:nth-child(1) {
+  > div:nth-child(1) {
     width: 120px;
     font-weight: bold;
   }
@@ -252,7 +302,7 @@ onMounted(() => {
 :deep(.theme-rate .el-rate__icon.is-active) {
   color: $theme_color !important;
 }
-.goods-eval li{
+.goods-eval li {
   display: flex;
   border-bottom: 1px solid #eee;
 
@@ -262,7 +312,9 @@ onMounted(() => {
     text-align: center;
     p {
       word-wrap: wrap;
-      &:hover{ color: $theme_color; }
+      &:hover {
+        color: $theme_color;
+      }
     }
   }
   .eval-con {
@@ -285,7 +337,7 @@ onMounted(() => {
   margin-top: 10px;
 }
 
-.demo-upload-list{
+.demo-upload-list {
   display: block;
   width: 60px;
   height: 60px;
@@ -296,26 +348,26 @@ onMounted(() => {
   overflow: hidden;
   background: #fff;
   position: relative;
-  box-shadow: 0 1px 1px rgba(0,0,0,.2);
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.2);
   flex-shrink: 0;
 }
-.demo-upload-list img{
+.demo-upload-list img {
   width: 100%;
   height: 100%;
 }
-.demo-upload-list-cover{
+.demo-upload-list-cover {
   display: none;
   position: absolute;
   top: 0;
   bottom: 0;
   left: 0;
   right: 0;
-  background: rgba(0,0,0,.6);
+  background: rgba(0, 0, 0, 0.6);
 }
-.demo-upload-list:hover .demo-upload-list-cover{
+.demo-upload-list:hover .demo-upload-list-cover {
   display: block;
 }
-.demo-upload-list-cover i{
+.demo-upload-list-cover i {
   color: #fff;
   font-size: 20px;
   cursor: pointer;
@@ -332,7 +384,7 @@ onMounted(() => {
   border: 1px dashed #999;
   border-radius: 4px;
   box-sizing: border-box;
-  &:hover{
+  &:hover {
     cursor: pointer;
     border-color: $theme_color;
   }

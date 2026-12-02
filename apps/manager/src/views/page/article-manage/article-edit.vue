@@ -47,26 +47,17 @@ import type { ArticleForm } from "@/types/vo/page";
 import type { CategoryNode } from "@/types/vo/common";
 import { onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import {
-  getArticleCategory,
-  saveArticle,
-  updateArticle,
-  seeArticle,
-} from "@/api/pages";
+import { getArticleCategory, saveArticle, updateArticle, seeArticle } from "@/api/pages";
 import tinymec from "@/components/editor/index.vue";
 import { regular } from "@/utils/index";
 import { ElMessage } from "element-plus";
 import type { FormInstance, FormItemRule } from "element-plus";
-
 
 type TreeOption = {
   title?: string;
   value?: string | number;
   children?: TreeOption[];
 };
-
-
-
 
 type EditorExpose = { getContent?: () => string };
 

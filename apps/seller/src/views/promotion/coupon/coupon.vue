@@ -18,7 +18,12 @@
           />
         </el-form-item>
         <el-form-item label="优惠券类型" prop="couponType">
-          <el-select v-model="searchForm.couponType" placeholder="请选择" clearable style="width: 240px">
+          <el-select
+            v-model="searchForm.couponType"
+            placeholder="请选择"
+            clearable
+            style="width: 240px"
+          >
             <el-option label="满减优惠券" value="PRICE" />
             <el-option label="满折优惠券" value="DISCOUNT" />
           </el-select>
@@ -55,7 +60,9 @@
     <el-card>
       <div class="operation padding-row" v-if="getType !== 'ACTIVITY'">
         <el-button type="primary" @click="add">添加优惠券</el-button>
-        <el-button v-if="false" class="activity-coupon-button" @click="addActivityCoupon">添加活动优惠券</el-button>
+        <el-button v-if="false" class="activity-coupon-button" @click="addActivityCoupon">
+          添加活动优惠券
+        </el-button>
         <el-button @click="delAll">批量关闭</el-button>
         <el-button type="warning" @click="receivePage()">优惠券领取记录</el-button>
       </div>
@@ -71,12 +78,18 @@
         @selection-change="changeSelect"
       >
         <el-table-column type="selection" width="52" align="center" />
-        <el-table-column prop="couponName" label="优惠券名称" min-width="180" show-overflow-tooltip />
+        <el-table-column
+          prop="couponName"
+          label="优惠券名称"
+          min-width="180"
+          show-overflow-tooltip
+        />
         <el-table-column label="面额/折扣" width="150">
           <template #default="{ row }">
             <span v-if="row">
               <span v-if="row.couponType === 'PRICE'" :style="{ color: mainColor }">
-                {{ $filters.unitPrice(row.price, "￥") }}</span>
+                {{ $filters.unitPrice(row.price, "￥") }}
+              </span>
               <span v-else>{{ row.couponDiscount }}折</span>
             </span>
           </template>
@@ -84,7 +97,8 @@
         <el-table-column label="已领取数量/总数量" width="180">
           <template #default="{ row }">
             <span v-if="row">
-              {{ row.receivedNum }}/{{ row.publishNum === 0 ? "不限制" : row.publishNum }}</span>
+              {{ row.receivedNum }}/{{ row.publishNum === 0 ? "不限制" : row.publishNum }}
+            </span>
           </template>
         </el-table-column>
         <el-table-column label="已被使用的数量/已领取数量" width="200">
@@ -109,7 +123,11 @@
         </el-table-column>
         <el-table-column label="活动时间" width="200">
           <template #default="{ row }">
-            <div v-if="row" class="activity-time" v-html="$sanitizeHtml(formatActivityTime(row))"></div>
+            <div
+              v-if="row"
+              class="activity-time"
+              v-html="$sanitizeHtml(formatActivityTime(row))"
+            ></div>
           </template>
         </el-table-column>
         <el-table-column
@@ -179,10 +197,7 @@
 <script setup lang="ts">
 import { nextTick, onMounted, reactive, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import {
-  getShopCouponList,
-  updateCouponStatus,
-} from "@/api/promotion";
+import { getShopCouponList, updateCouponStatus } from "@/api/promotion";
 import { formatPromotionCouponValidityHtml } from "@/utils/promotions";
 import { Message, Modal } from "@/utils/message";
 
@@ -285,7 +300,7 @@ watch(
     if (fullPath === "/promotions/manager-coupon") {
       init();
     }
-  }
+  },
 );
 
 watch(
@@ -297,7 +312,7 @@ watch(
       syncTableSelection(val);
     });
   },
-  { deep: true }
+  { deep: true },
 );
 
 function formatActivityTime(row: CouponRow): string {
@@ -315,7 +330,6 @@ function promotionStatusText(status?: string | null): string {
   return map[status] || "未知";
 }
 
-
 function scopeTypeText(type?: string | null): string {
   const map: Record<string, string> = {
     ALL: "全品类",
@@ -326,7 +340,6 @@ function scopeTypeText(type?: string | null): string {
   if (!type) return "未知";
   return map[type] || "未知";
 }
-
 
 function getTypeText(type?: string | null): string {
   const map: Record<string, string> = {
@@ -339,20 +352,25 @@ function getTypeText(type?: string | null): string {
   return map[type] || "未知";
 }
 
-
 function couponTypeText(row: CouponRow): string {
   if (row.couponType === "DISCOUNT") return "满折优惠券";
-  if (row.couponType === "PRICE") return Number(row.consumeThreshold) === 0 ? "立减优惠券" : "满减优惠券";
+  if (row.couponType === "PRICE")
+    return Number(row.consumeThreshold) === 0 ? "立减优惠券" : "满减优惠券";
   return "未知";
 }
-
 
 function isSameSelection(next?: CouponRow[], current?: CouponRow[]): boolean {
   const a = next || [];
   const b = current || [];
   if (a.length !== b.length) return false;
-  const nextIds = a.map((item) => item.id).sort().join(",");
-  const currentIds = b.map((item) => item.id).sort().join(",");
+  const nextIds = a
+    .map((item) => item.id)
+    .sort()
+    .join(",");
+  const currentIds = b
+    .map((item) => item.id)
+    .sort()
+    .join(",");
   return nextIds === currentIds;
 }
 

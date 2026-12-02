@@ -3,11 +3,7 @@
     <div class="footer-inner">
       <!-- 1. 服务保障条 -->
       <div class="assurance-row" v-if="options.showAssurance && options.assurances?.length">
-        <div
-          v-for="(item, idx) in options.assurances"
-          :key="idx"
-          class="assurance-col"
-        >
+        <div v-for="(item, idx) in options.assurances" :key="idx" class="assurance-col">
           <div class="code-badge">{{ item.code }}</div>
           <div class="text-info">
             <span class="main-t">{{ item.title }}</span>
@@ -18,11 +14,7 @@
 
       <!-- 2. 服务指南与链接列 -->
       <div class="guides-row" v-if="options.guideGroups?.length">
-        <div
-          v-for="(group, gIdx) in options.guideGroups"
-          :key="gIdx"
-          class="guide-col"
-        >
+        <div v-for="(group, gIdx) in options.guideGroups" :key="gIdx" class="guide-col">
           <h4 class="col-title">{{ group.title }}</h4>
           <ul class="col-links">
             <li v-for="(link, lIdx) in group.links" :key="lIdx">
@@ -35,30 +27,32 @@
       <!-- 3. 版权与备案 -->
       <div class="copyright-row">
         <p class="icp-text" v-if="options.icpText">{{ options.icpText }}</p>
-        <p class="copy-text">{{ options.copyright || 'Copyright © 2026 Lilishop. All Rights Reserved.' }}</p>
+        <p class="copy-text">
+          {{ options.copyright || "Copyright © 2026 Lilishop. All Rights Reserved." }}
+        </p>
       </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed } from "vue";
 
 const props = defineProps({
   options: {
     type: Object,
-    default: () => ({})
+    default: () => ({}),
   },
   componentStyle: {
     type: Object,
-    default: () => ({})
-  }
+    default: () => ({}),
+  },
 });
 
 const customStyle = computed(() => {
   const s = props.componentStyle || {};
   return {
-    backgroundColor: s.backgroundColor || '#f1f5f9'
+    backgroundColor: s.backgroundColor || "#f1f5f9",
   };
 });
 </script>

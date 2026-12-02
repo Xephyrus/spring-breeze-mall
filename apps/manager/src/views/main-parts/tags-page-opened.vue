@@ -10,19 +10,11 @@
       :style="{ left: contextMenuLeft + 'px', top: contextMenuTop + 'px' }"
       class="contextmenu"
     >
-      <li
-        v-for="(item, key) of actionList"
-        :key="key"
-        @click="handleTagsOption(key)"
-      >
+      <li v-for="(item, key) of actionList" :key="key" @click="handleTagsOption(key)">
         {{ item }}
       </li>
     </ul>
-    <div
-      ref="scrollBody"
-      class="tags-inner-scroll-body"
-      :style="{ left: tagBodyLeft + 'px' }"
-    >
+    <div ref="scrollBody" class="tags-inner-scroll-body" :style="{ left: tagBodyLeft + 'px' }">
       <el-tag
         v-for="item in pageTagsList"
         :key="item.name"
@@ -122,8 +114,7 @@ const closePage = (event: MouseEvent, name: string) => {
     const len = pageOpenedList.length;
     for (let i = 1; i < len; i++) {
       if (pageOpenedList[i].name === name) {
-        lastPageObj =
-          i < len - 1 ? pageOpenedList[i + 1] : pageOpenedList[i - 1];
+        lastPageObj = i < len - 1 ? pageOpenedList[i + 1] : pageOpenedList[i - 1];
         break;
       }
     }
@@ -146,7 +137,11 @@ const linkTo = (item: PageTag) => {
   if (util.isSameRoutePage(target, route)) return;
   if (!props.beforePush(item)) return;
 
-  const routerObj: { name?: string; params?: Record<string, unknown>; query?: Record<string, unknown> } = {
+  const routerObj: {
+    name?: string;
+    params?: Record<string, unknown>;
+    query?: Record<string, unknown>;
+  } = {
     name: item.name,
   };
   if (item.argu) routerObj.params = item.argu;
@@ -180,17 +175,12 @@ const handlescroll = (e: WheelEvent & { wheelDelta?: number; detail?: number }) 
     scrollBody.value &&
     scrollCon.value.offsetWidth - 100 < scrollBody.value.offsetWidth
   ) {
-    if (
-      tagBodyLeft.value <
-      -(scrollBody.value.offsetWidth - scrollCon.value.offsetWidth + 100)
-    ) {
+    if (tagBodyLeft.value < -(scrollBody.value.offsetWidth - scrollCon.value.offsetWidth + 100)) {
       left = tagBodyLeft.value;
     } else {
       left = Math.max(
         tagBodyLeft.value + delta,
-        scrollCon.value.offsetWidth -
-          scrollBody.value.offsetWidth -
-          100
+        scrollCon.value.offsetWidth - scrollBody.value.offsetWidth - 100,
       );
     }
   } else {
@@ -224,7 +214,7 @@ watch(
   () => route.name,
   (name) => {
     currentPageName.value = name;
-  }
+  },
 );
 
 watch(visible, (value) => {
@@ -250,7 +240,9 @@ onBeforeUnmount(() => {
   z-index: 11000;
   list-style-type: none;
   border-radius: 4px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12), 0 0 6px rgba(0, 0, 0, 0.04);
+  box-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.12),
+    0 0 6px rgba(0, 0, 0, 0.04);
   li {
     margin: 0;
     padding: 5px 15px;

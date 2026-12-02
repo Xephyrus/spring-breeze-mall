@@ -1,5 +1,5 @@
 <template>
-  <div class="model-carousel1" :style="{background: bgColor}">
+  <div class="model-carousel1" :style="{ background: bgColor }">
     <div class="nav-body clearfix">
       <!-- 侧边导航 -->
       <div class="nav-side"></div>
@@ -18,22 +18,22 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { onMounted, ref } from "vue";
 
-defineOptions({ name: 'modelCarousel1' })
+defineOptions({ name: "modelCarousel1" });
 
-const props = defineProps(['data'])
+const props = defineProps(["data"]);
 
-const bgColor = ref('#fff') // 轮播背景色
+const bgColor = ref("#fff"); // 轮播背景色
 
 onMounted(() => {
-  bgColor.value = props.data.options.list[0].bgColor
-})
+  bgColor.value = props.data.options.list[0].bgColor;
+});
 
 // 自动切换时改变背景色（el-carousel 的 change 回传当前下标）
 function autoChange(value: unknown) {
-  const index = typeof value === 'number' ? value : 0
-  bgColor.value = props.data.options.list[index].bgColor
+  const index = typeof value === "number" ? value : 0;
+  bgColor.value = props.data.options.list[index].bgColor;
 }
 </script>
 

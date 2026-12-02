@@ -1,4 +1,3 @@
-
 <template>
   <div class="layout" :style="[wrapperStyle, gapStyle]">
     <div class="view-width-100" :style="imgStyle">

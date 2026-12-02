@@ -6,8 +6,9 @@
         v-if="shopForm.storeDisable === 'APPLYING'"
         type="primary"
         @click="auditHandler"
-        >审核</el-button
       >
+        审核
+      </el-button>
       <el-form
         ref="shopFormRef"
         :model="shopForm"
@@ -28,9 +29,9 @@
               <el-form-item label="会员名称" prop="memberName">
                 <div class="item">
                   <el-input disabled v-model="shopForm.memberName" />
-                  <el-button type="default" @click="selectMember()" v-if="!$route.query.shopId"
-                    >选择会员</el-button
-                  >
+                  <el-button type="default" @click="selectMember()" v-if="!$route.query.shopId">
+                    选择会员
+                  </el-button>
                 </div>
               </el-form-item>
               <el-form-item label="店铺名称" prop="storeName">
@@ -40,7 +41,10 @@
               <el-form-item label="是否自营" prop="selfOperated">
                 <el-radio-group
                   :model-value="shopForm.selfOperated"
-                  @update:model-value="(v: string | number | boolean | undefined) => (shopForm.selfOperated = String(v ?? 'false'))"
+                  @update:model-value="
+                    (v: string | number | boolean | undefined) =>
+                      (shopForm.selfOperated = String(v ?? 'false'))
+                  "
                 >
                   <el-radio-button value="true">自营</el-radio-button>
                   <el-radio-button value="false">非自营</el-radio-button>
@@ -53,28 +57,21 @@
                   style="margin-left: 10px"
                   type="default"
                   @click="handleClickAddress('storeAddressPath')"
-                  >选择</el-button
                 >
+                  选择
+                </el-button>
               </el-form-item>
 
               <el-form-item label="店铺详细地址" prop="storeAddressDetail">
-                <el-input
-                  v-model="shopForm.storeAddressDetail"
-                  clearable
-                  style="width: 350px"
-                />
+                <el-input v-model="shopForm.storeAddressDetail" clearable style="width: 350px" />
               </el-form-item>
 
               <el-form-item label="店铺logo" class="storeLogo">
                 <div class="store-logo-block">
-                  <el-avatar
-                    shape="square"
-                    :size="100"
-                    :src="shopForm.storeLogo"
-                  />
-                  <el-button @click="handleCLickImg('storeLogo', -1)" type="primary"
-                    >选择图片</el-button
-                  >
+                  <el-avatar shape="square" :size="100" :src="shopForm.storeLogo" />
+                  <el-button @click="handleCLickImg('storeLogo', -1)" type="primary">
+                    选择图片
+                  </el-button>
                 </div>
               </el-form-item>
 
@@ -92,11 +89,7 @@
               <br />
               <el-divider content-position="left">退货收件地址</el-divider>
               <el-form-item label="收件人姓名">
-                <el-input
-                  v-model="shopForm.salesConsigneeName"
-                  clearable
-                  style="width: 350px"
-                />
+                <el-input v-model="shopForm.salesConsigneeName" clearable style="width: 350px" />
               </el-form-item>
               <el-form-item label="收件人手机">
                 <el-input
@@ -112,15 +105,12 @@
                   style="margin-left: 10px"
                   type="default"
                   @click="handleClickAddress('salesConsigneeAddressPath')"
-                  >选择</el-button
                 >
+                  选择
+                </el-button>
               </el-form-item>
               <el-form-item label="详细地址">
-                <el-input
-                  v-model="shopForm.salesConsigneeDetail"
-                  clearable
-                  style="width: 350px"
-                />
+                <el-input v-model="shopForm.salesConsigneeDetail" clearable style="width: 350px" />
               </el-form-item>
             </div>
           </el-tab-pane>
@@ -144,8 +134,9 @@
                   style="margin-left: 10px"
                   type="default"
                   @click="handleClickAddress('companyAddressPath')"
-                  >选择</el-button
                 >
+                  选择
+                </el-button>
               </el-form-item>
               <el-form-item label="公司详细地址" prop="companyAddress">
                 <el-input v-model="shopForm.companyAddress" clearable style="width: 350px" />
@@ -156,7 +147,9 @@
                   :min="1"
                   :max="9999999"
                   :model-value="shopForm.employeeNum"
-              @update:model-value="(v: number | undefined) => (shopForm.employeeNum = Number(v ?? 0))"
+                  @update:model-value="
+                    (v: number | undefined) => (shopForm.employeeNum = Number(v ?? 0))
+                  "
                 />
               </el-form-item>
               <el-form-item label="注册资金" prop="registeredCapital">
@@ -165,7 +158,9 @@
                   :min="1"
                   :max="9999999"
                   :model-value="shopForm.registeredCapital"
-              @update:model-value="(v: number | undefined) => (shopForm.registeredCapital = Number(v ?? 0))"
+                  @update:model-value="
+                    (v: number | undefined) => (shopForm.registeredCapital = Number(v ?? 0))
+                  "
                 />
                 <span style="margin-left: 10px">万</span>
               </el-form-item>
@@ -196,14 +191,10 @@
 
               <el-form-item label="营业执照电子版" prop="licencePhoto">
                 <div class="store-logo-block">
-                  <el-avatar
-                    shape="square"
-                    :size="100"
-                    :src="shopForm.licencePhoto"
-                  />
-                  <el-button @click="handleCLickImg('licencePhoto', 0)" type="primary"
-                    >选择图片</el-button
-                  >
+                  <el-avatar shape="square" :size="100" :src="shopForm.licencePhoto" />
+                  <el-button @click="handleCLickImg('licencePhoto', 0)" type="primary">
+                    选择图片
+                  </el-button>
                 </div>
               </el-form-item>
               <el-divider content-position="left">法人信息</el-divider>
@@ -275,14 +266,17 @@
                 <div class="category-toolbar">
                   <el-checkbox
                     :model-value="checkAll"
-              @update:model-value="(v: string | number | boolean | undefined) => (checkAll = Boolean(v))"
+                    @update:model-value="
+                      (v: string | number | boolean | undefined) => (checkAll = Boolean(v))
+                    "
                     :indeterminate="indeterminate"
                     @change="handleCheckAll"
-                    >全选
-                  </el-checkbox>
-                  <span class="category-count"
-                    >已选 {{ checkAllGroup.length }} / {{ categories.length }} 项</span
                   >
+                    全选
+                  </el-checkbox>
+                  <span class="category-count">
+                    已选 {{ checkAllGroup.length }} / {{ categories.length }} 项
+                  </span>
                 </div>
                 <el-checkbox-group
                   v-model="checkAllGroup"
@@ -293,7 +287,8 @@
                     v-for="(item, i) in categories"
                     :key="i + 1"
                     :value="String(item.id)"
-                    >{{ item.name }}
+                  >
+                    {{ item.name }}
                   </el-checkbox>
                 </el-checkbox-group>
               </div>
@@ -302,8 +297,9 @@
 
           <el-tab-pane label="结算信息" class="tab" name="settlement">
             <el-alert type="info" :closable="false" show-icon class="settlement-alert">
-              已添加<span class="theme_color">{{ settlementCycle.length }}</span
-              >个结算日，最多可添加5个结算日，当月不包含所设日期时，将会顺延到下一个结算日
+              已添加
+              <span class="theme_color">{{ settlementCycle.length }}</span>
+              个结算日，最多可添加5个结算日，当月不包含所设日期时，将会顺延到下一个结算日
             </el-alert>
             <el-form-item label="结算日期">
               <div class="settlement-panel">
@@ -314,11 +310,12 @@
                     closable
                     class="settlement-tag"
                     @close="removesettlementCycle(item)"
-                    >每月 {{ item }} 日
-                  </el-tag>
-                  <span v-if="!settlementCycle.length" class="settlement-empty"
-                    >暂未添加结算日</span
                   >
+                    每月 {{ item }} 日
+                  </el-tag>
+                  <span v-if="!settlementCycle.length" class="settlement-empty">
+                    暂未添加结算日
+                  </span>
                 </div>
                 <div class="settlement-actions">
                   <template v-if="settlementShow">
@@ -327,17 +324,18 @@
                       :max="31"
                       :min="1"
                       :model-value="day"
-              @update:model-value="(v: number | undefined) => (day = Number(v ?? 0))"
+                      @update:model-value="(v: number | undefined) => (day = Number(v ?? 0))"
                     />
                     <el-button
                       v-if="addSettlementConfirmBtn"
                       type="primary"
                       @click="addsettlementCycleConfirm"
                       size="small"
-                      >确认
+                    >
+                      确认
                     </el-button>
-                    <el-button type="default" @click="cancelSettlementCycle" size="small"
-                      >取消
+                    <el-button type="default" @click="cancelSettlementCycle" size="small">
+                      取消
                     </el-button>
                   </template>
                   <el-button
@@ -346,7 +344,8 @@
                     @click="addsettlementCycle"
                     size="small"
                     v-if="addSettlementBtn && settlementCycle.length < 5"
-                    >+ 添加结算日期
+                  >
+                    + 添加结算日期
                   </el-button>
                 </div>
               </div>
@@ -360,14 +359,16 @@
           v-show="tabNameList.indexOf(tabName) > 0"
           class="mr_10"
           @click="prev"
-          >上一步</el-button
         >
+          上一步
+        </el-button>
         <el-button
           type="primary"
           v-show="tabNameList.indexOf(tabName) < tabNameList.length - 1"
           @click="next"
-          >下一步</el-button
         >
+          下一步
+        </el-button>
         <el-button
           type="primary"
           v-show="tabNameList.indexOf(tabName) === tabNameList.length - 1"
@@ -417,12 +418,12 @@
         <p>您确认要审核通过该店铺</p>
       </div>
       <template #footer>
-        <el-button type="danger" :loading="auditModalLoading" @click="audit('REFUSED')"
-          >驳回</el-button
-        >
-        <el-button type="primary" :loading="auditModalLoading" @click="audit('PASS')"
-          >通过</el-button
-        >
+        <el-button type="danger" :loading="auditModalLoading" @click="audit('REFUSED')">
+          驳回
+        </el-button>
+        <el-button type="primary" :loading="auditModalLoading" @click="audit('PASS')">
+          通过
+        </el-button>
       </template>
     </el-dialog>
 
@@ -703,7 +704,6 @@ const picIndex = ref(-1);
 
 const currentAddress = ref(""); //当前选中的地址
 
-
 /** 省市区选择器回传的一个节点 */
 type RegionNode = {
   id?: string | number;
@@ -729,7 +729,12 @@ function handleClickAddress(field: string) {
   map.value?.open?.();
 }
 // 选择会员的回调
-function callbackMember(val: { id?: string | number; username?: string; memberId?: string | number; memberName?: string }) {
+function callbackMember(val: {
+  id?: string | number;
+  username?: string;
+  memberId?: string | number;
+  memberName?: string;
+}) {
   if (val) {
     //选择会员后需要检验此会员是否开过店铺
     getShopByMemberId(String(val.id ?? "")).then((res) => {
@@ -980,7 +985,7 @@ function auditHandler() {
 // 审核店铺
 function audit(operation: string) {
   const rawId = route.query.shopId;
-  const id = String(Array.isArray(rawId) ? rawId[0] ?? "" : rawId ?? "");
+  const id = String(Array.isArray(rawId) ? (rawId[0] ?? "") : (rawId ?? ""));
   if (operation === "PASS") {
     shopAudit(id, true).then((res) => {
       auditModel.value = false;
@@ -1109,7 +1114,9 @@ init();
     border: 1px solid #dcdfe6;
     border-radius: 6px;
     background: #fff;
-    transition: border-color 0.2s, background-color 0.2s;
+    transition:
+      border-color 0.2s,
+      background-color 0.2s;
 
     &:hover {
       border-color: var(--el-color-primary, #409eff);

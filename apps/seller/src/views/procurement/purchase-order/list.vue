@@ -1,12 +1,28 @@
 <template>
   <div class="search">
     <el-card>
-      <el-form ref="searchFormRef" :model="searchForm" inline label-width="80px" class="search-form">
+      <el-form
+        ref="searchFormRef"
+        :model="searchForm"
+        inline
+        label-width="80px"
+        class="search-form"
+      >
         <el-form-item label="单据编号">
-          <el-input v-model="searchForm.orderSn" placeholder="采购单号" clearable style="width: 200px" />
+          <el-input
+            v-model="searchForm.orderSn"
+            placeholder="采购单号"
+            clearable
+            style="width: 200px"
+          />
         </el-form-item>
         <el-form-item label="商品名称">
-          <el-input v-model="searchForm.goodsName" placeholder="商品名称" clearable style="width: 200px" />
+          <el-input
+            v-model="searchForm.goodsName"
+            placeholder="商品名称"
+            clearable
+            style="width: 200px"
+          />
         </el-form-item>
         <el-form-item label="创建时间">
           <el-date-picker
@@ -48,7 +64,9 @@
         <el-table-column prop="makerName" label="制单人" width="120" show-overflow-tooltip />
         <el-table-column label="状态" width="100" align="center">
           <template #default="{ row }">
-            <el-tag :type="procurementStatusTag(row.status)">{{ procurementStatusText(row.status) }}</el-tag>
+            <el-tag :type="procurementStatusTag(row.status)">
+              {{ procurementStatusText(row.status) }}
+            </el-tag>
           </template>
         </el-table-column>
         <el-table-column prop="createTime" label="创建时间" width="170" />
@@ -67,7 +85,13 @@
               <span class="op-split">|</span>
               <a class="link-text" @click="handleAudit(row, false)">驳回</a>
             </template>
-            <template v-if="['DRAFT', 'SUBMITTED', 'PENDING_INBOUND', 'PARTIAL_INBOUND', 'REJECTED'].includes(row.status)">
+            <template
+              v-if="
+                ['DRAFT', 'SUBMITTED', 'PENDING_INBOUND', 'PARTIAL_INBOUND', 'REJECTED'].includes(
+                  row.status,
+                )
+              "
+            >
               <span class="op-split">|</span>
               <a class="link-text" @click="handleClose(row)">关闭</a>
             </template>

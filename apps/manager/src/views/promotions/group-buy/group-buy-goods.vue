@@ -88,11 +88,7 @@
           <span class="font-mono text-secondary">{{ groupBuyId || "-" }}</span>
         </el-descriptions-item>
 
-        <el-descriptions-item
-          v-if="groupBuyInfo.groupBuyRule"
-          label="规则说明"
-          :span="3"
-        >
+        <el-descriptions-item v-if="groupBuyInfo.groupBuyRule" label="规则说明" :span="3">
           <span class="text-secondary rule-desc">{{ groupBuyInfo.groupBuyRule }}</span>
         </el-descriptions-item>
       </el-descriptions>
@@ -124,7 +120,10 @@
         <!-- 商品图片 -->
         <el-table-column label="商品图片" width="76" align="center">
           <template #default="{ row }">
-            <div v-if="row && (row.thumbnail || row.small || row.goodsImage)" class="goods-thumb-box">
+            <div
+              v-if="row && (row.thumbnail || row.small || row.goodsImage)"
+              class="goods-thumb-box"
+            >
               <el-image
                 :src="row.thumbnail || row.small || row.goodsImage"
                 fit="cover"
@@ -145,15 +144,10 @@
         <el-table-column prop="goodsName" label="商品名称" min-width="220" show-overflow-tooltip>
           <template #default="{ row }">
             <div v-if="row">
-              <a
-                class="goods-link"
-                @click="handleLinkTo(row.goodsId, row.skuId)"
-              >
+              <a class="goods-link" @click="handleLinkTo(row.goodsId, row.skuId)">
                 {{ row.goodsName || "-" }}
               </a>
-              <div v-if="row.skuId" class="sku-sub-text font-mono">
-                SKU: {{ row.skuId }}
-              </div>
+              <div v-if="row.skuId" class="sku-sub-text font-mono">SKU: {{ row.skuId }}</div>
             </div>
           </template>
         </el-table-column>
@@ -203,23 +197,13 @@
         <el-table-column label="查看" width="140" align="center" fixed="right">
           <template #default="{ row }">
             <template v-if="row">
-              <el-button
-                link
-                type="primary"
-                @click="handleLinkTo(row.goodsId, row.skuId)"
-              >
+              <el-button link type="primary" @click="handleLinkTo(row.goodsId, row.skuId)">
                 PC查看
               </el-button>
 
-              <el-popover
-                trigger="hover"
-                placement="top"
-                width="180"
-              >
+              <el-popover trigger="hover" placement="top" width="180">
                 <template #reference>
-                  <el-button link type="primary" class="ml_8">
-                    手机扫码
-                  </el-button>
+                  <el-button link type="primary" class="ml_8">手机扫码</el-button>
                 </template>
                 <div class="qr-popover-content">
                   <div class="qr-popover-title">扫码在手机中查看</div>
@@ -239,7 +223,16 @@
 
       <!-- 分页区域 -->
       <div class="pagination-container">
-        <TablePager v-model:page="searchForm.pageNumber" v-model:size="searchForm.pageSize" :total="total" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[10, 20, 50, 100]" :small="false" @current-change="handleCurrentChange" @size-change="handleSizeChange" />
+        <TablePager
+          v-model:page="searchForm.pageNumber"
+          v-model:size="searchForm.pageSize"
+          :total="total"
+          layout="total, sizes, prev, pager, next, jumper"
+          :page-sizes="[10, 20, 50, 100]"
+          :small="false"
+          @current-change="handleCurrentChange"
+          @size-change="handleSizeChange"
+        />
       </div>
     </el-card>
 
@@ -286,8 +279,6 @@ type GroupBuyGoodsRow = {
   goodsName?: string;
 };
 
-
-
 const groupBuyInfo = ref<GroupBuyInfo>({});
 // 分页 / loading / total / 查询 交给 useTable；列表仍叫 goodsData，模板不用改。
 const {
@@ -325,7 +316,7 @@ function promotionStatusText(status: PromotionStatus | undefined) {
 }
 
 function promotionStatusTagType(
-  status: PromotionStatus | undefined
+  status: PromotionStatus | undefined,
 ): "info" | "success" | "danger" | "warning" {
   const map: Record<string, "info" | "success" | "danger"> = {
     NEW: "info",
@@ -337,7 +328,8 @@ function promotionStatusTagType(
 }
 
 function handleLinkTo(goodsId?: string | number, skuId?: string | number) {
-  const fn = (proxy as { linkTo?: (g: string | number, s?: string | number) => void } | null)?.linkTo;
+  const fn = (proxy as { linkTo?: (g: string | number, s?: string | number) => void } | null)
+    ?.linkTo;
   if (typeof fn === "function" && goodsId != null) {
     fn(goodsId, skuId);
   } else {
@@ -350,7 +342,8 @@ function handleLinkTo(goodsId?: string | number, skuId?: string | number) {
 }
 
 function handleWapLinkTo(goodsId?: string | number, skuId?: string | number) {
-  const fn = (proxy as { wapLinkTo?: (g: string | number, s?: string | number) => string } | null)?.wapLinkTo;
+  const fn = (proxy as { wapLinkTo?: (g: string | number, s?: string | number) => string } | null)
+    ?.wapLinkTo;
   if (typeof fn === "function" && goodsId != null) {
     return fn(goodsId, skuId);
   }

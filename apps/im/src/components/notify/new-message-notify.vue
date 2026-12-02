@@ -7,9 +7,12 @@
     <div class="rbox">
       <div class="xheader">
         <p class="title">
-          {{ talkType == 1 ? '私信消息通知' : '群聊消息通知' }}
+          {{ talkType == 1 ? "私信消息通知" : "群聊消息通知" }}
         </p>
-        <p class="time"><legacy-el-icon name="el-icon-time" /> {{ formatTime(datetime) }}</p>
+        <p class="time">
+          <legacy-el-icon name="el-icon-time" />
+          {{ formatTime(datetime) }}
+        </p>
       </div>
       <div class="xbody">
         <p>@{{ nickname }}</p>
@@ -20,13 +23,12 @@
 </template>
 
 <script setup lang="ts">
-import { parseTime } from '@/utils/functions'
+import { parseTime } from "@/utils/functions";
 
 defineProps({
   avatar: {
     type: String,
-    default:
-      'https://cube.elemecdn.com/0/88/03b0d39583f48206768a7534e55bcpng.png',
+    default: "https://cube.elemecdn.com/0/88/03b0d39583f48206768a7534e55bcpng.png",
   },
   talkType: {
     type: Number,
@@ -34,22 +36,22 @@ defineProps({
   },
   nickname: {
     type: String,
-    default: '',
+    default: "",
   },
   content: {
     type: String,
-    default: '',
+    default: "",
   },
   datetime: {
     type: String,
-    default: '',
+    default: "",
   },
-})
+});
 
 const formatTime = (datetime: string) => {
-  const value = datetime || new Date()
-  return parseTime(value, '{m}/{d} {h}:{i} 分')
-}
+  const value = datetime || new Date();
+  return parseTime(value, "{m}/{d} {h}:{i} 分");
+};
 </script>
 <style lang="scss" scoped>
 .notify-box {

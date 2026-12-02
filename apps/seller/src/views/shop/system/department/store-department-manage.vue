@@ -195,8 +195,7 @@ const titleMap = computed<Record<string, string>>(() => {
 
 // 上级部门下拉树：根节点为“一级部门”；编辑时剔除自身及子级，防止循环挂级
 const parentOptions = computed(() => {
-  const tree =
-    modalType.value === 1 ? pruneTree(data.value, form.value.id) : data.value;
+  const tree = modalType.value === 1 ? pruneTree(data.value, form.value.id) : data.value;
   return [{ id: "0", title: "一级部门", children: tree }];
 });
 
@@ -205,9 +204,7 @@ function pruneTree(list: DepartmentNode[], excludeId?: string | number): Departm
     .filter((item) => item.id !== excludeId)
     .map((item) => ({
       ...item,
-      children: item.children?.length
-        ? pruneTree(item.children, excludeId)
-        : undefined,
+      children: item.children?.length ? pruneTree(item.children, excludeId) : undefined,
     }));
 }
 

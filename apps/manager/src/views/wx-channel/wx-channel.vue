@@ -2,7 +2,10 @@
   <el-card>
     <el-tabs
       :model-value="selectedTab"
-      @update:model-value="(v: string | number | undefined) => (selectedTab = String(v ?? 'WX_CHANNELS'))">
+      @update:model-value="
+        (v: string | number | undefined) => (selectedTab = String(v ?? 'WX_CHANNELS'))
+      "
+    >
       <el-tab-pane label="视频号概括" name="WX_CHANNELS_OVERVIEW">
         <WxChannelsOverviewTab v-if="selectedTab === 'WX_CHANNELS_OVERVIEW'" />
       </el-tab-pane>

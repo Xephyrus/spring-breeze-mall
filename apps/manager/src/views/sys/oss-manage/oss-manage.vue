@@ -19,7 +19,9 @@
           <el-radio-group
             :model-value="activeRoleTab"
             size="default"
-            @update:model-value="(v: string | number | boolean | undefined) => handleRoleTabChange(String(v ?? ''))"
+            @update:model-value="
+              (v: string | number | boolean | undefined) => handleRoleTabChange(String(v ?? ''))
+            "
           >
             <el-radio-button value="MANAGER">管理员</el-radio-button>
             <el-radio-button value="STORE">商家</el-radio-button>
@@ -33,7 +35,9 @@
           <el-radio-group
             :model-value="activeCategoryTab"
             size="default"
-            @update:model-value="(v: string | number | boolean | undefined) => handleCategoryTabChange(String(v ?? ''))"
+            @update:model-value="
+              (v: string | number | boolean | undefined) => handleCategoryTabChange(String(v ?? ''))
+            "
           >
             <el-radio-button v-if="allowImage" value="IMAGE">图片</el-radio-button>
             <el-radio-button v-if="allowVideo" value="VIDEO">视频</el-radio-button>
@@ -99,7 +103,9 @@
                 <span class="node-left">
                   <el-icon class="oss-tree-icon">
                     <Files v-if="nodeData.value === '0'" />
-                    <FolderOpened v-else-if="selectedGroupData && selectedGroupData.value === nodeData.value" />
+                    <FolderOpened
+                      v-else-if="selectedGroupData && selectedGroupData.value === nodeData.value"
+                    />
                     <Folder v-else />
                   </el-icon>
                   <span class="node-title">{{ nodeData.title }}</span>
@@ -113,7 +119,9 @@
                   <template #dropdown>
                     <el-dropdown-menu>
                       <el-dropdown-item command="edit">重命名</el-dropdown-item>
-                      <el-dropdown-item command="delete" style="color: #f56c6c">删除分组</el-dropdown-item>
+                      <el-dropdown-item command="delete" style="color: #f56c6c">
+                        删除分组
+                      </el-dropdown-item>
                     </el-dropdown-menu>
                   </template>
                 </el-dropdown>
@@ -131,13 +139,17 @@
                 :model-value="isAllSelected"
                 :indeterminate="isIndeterminate"
                 class="select-all-checkbox"
-                @update:model-value="(v: string | number | boolean | undefined) => (isAllSelected = Boolean(v))"
+                @update:model-value="
+                  (v: string | number | boolean | undefined) => (isAllSelected = Boolean(v))
+                "
               >
                 全选本页
               </el-checkbox>
 
               <span v-if="selectCount > 0" class="selection-badge">
-                已选 <b>{{ selectCount }}</b> 项
+                已选
+                <b>{{ selectCount }}</b>
+                项
               </span>
 
               <el-button
@@ -188,7 +200,9 @@
             <el-checkbox-group
               v-if="data.length > 0"
               :model-value="selectedOss"
-              @update:model-value="(v: Array<string | number | boolean>) => (selectedOss = v.map(String))"
+              @update:model-value="
+                (v: Array<string | number | boolean>) => (selectedOss = v.map(String))
+              "
               @change="selectOssChange"
             >
               <div class="img-box">
@@ -196,7 +210,9 @@
                   <div
                     class="card"
                     :class="{
-                      'custom-checkbox-card-checked': selectedOss.includes(item.id + ',' + item.url),
+                      'custom-checkbox-card-checked': selectedOss.includes(
+                        item.id + ',' + item.url,
+                      ),
                       'oss-card-selectable': isComponent && selectImage,
                     }"
                     @click="handleCardClick(item, $event)"
@@ -260,7 +276,9 @@
 
                   <!-- 文件名称与参数 -->
                   <el-tooltip :content="item.name" placement="bottom">
-                    <div class="text" @click="!isComponent && previewFile(item)">{{ item.name }}</div>
+                    <div class="text" @click="!isComponent && previewFile(item)">
+                      {{ item.name }}
+                    </div>
                   </el-tooltip>
                   <div class="sub-info">{{ getFileSubInfo(item) }}</div>
                 </div>
@@ -290,7 +308,15 @@
 
           <!-- 分页器 -->
           <div class="page-box">
-            <TablePager v-model:page="searchForm.pageNumber" v-model:size="searchForm.pageSize" :total="total" layout="total, sizes, prev, pager, next, jumper" :small="false" @current-change="pageChange" @size-change="changePageSize" />
+            <TablePager
+              v-model:page="searchForm.pageNumber"
+              v-model:size="searchForm.pageSize"
+              :total="total"
+              layout="total, sizes, prev, pager, next, jumper"
+              :small="false"
+              @current-change="pageChange"
+              @size-change="changePageSize"
+            />
           </div>
 
           <!-- 选图弹窗模式下的底部按钮 -->
@@ -304,15 +330,15 @@
 
     <!-- 大图浏览查看器（支持翻页、缩放、旋转） -->
     <el-image-viewer
-        v-if="imageViewerVisible"
-        :url-list="previewImageList.map((i) => i.url ?? '')"
-        :initial-index="previewImageIndex"
-        teleported
-        :z-index="20000"
-        hide-on-click-modal
-        :close-on-press-escape="true"
-        @close="imageViewerVisible = false"
-      />
+      v-if="imageViewerVisible"
+      :url-list="previewImageList.map((i) => i.url ?? '')"
+      :initial-index="previewImageIndex"
+      teleported
+      :z-index="20000"
+      hide-on-click-modal
+      :close-on-press-escape="true"
+      @close="imageViewerVisible = false"
+    />
 
     <!-- 重命名弹窗 -->
     <el-dialog
@@ -351,7 +377,11 @@
         <el-button type="primary" :icon="Download" @click="download(file)">下载文件</el-button>
       </div>
       <template #footer>
-        <span>文件类型：{{ file.fileType }} · 文件大小：{{ file.msize }} · 创建时间：{{ file.createTime }}</span>
+        <span>
+          文件类型：{{ file.fileType }} · 文件大小：{{ file.msize }} · 创建时间：{{
+            file.createTime
+          }}
+        </span>
       </template>
     </el-dialog>
 
@@ -366,7 +396,11 @@
     >
       <div ref="dplayerRef"></div>
       <template #footer>
-        <span>文件类型：{{ file.fileType }} · 文件大小：{{ file.msize }} · 创建时间：{{ file.createTime }}</span>
+        <span>
+          文件类型：{{ file.fileType }} · 文件大小：{{ file.msize }} · 创建时间：{{
+            file.createTime
+          }}
+        </span>
       </template>
     </el-dialog>
 
@@ -402,13 +436,7 @@ let dp: import("dplayer").default | null = null;
 
 <script setup lang="ts">
 import { normalizeMediaUrl } from "@/utils/media-url";
-import {
-  computed,
-  onMounted,
-  reactive,
-  ref,
-  watch,
-} from "vue";
+import { computed, onMounted, reactive, ref, watch } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 import {
   Delete,
@@ -499,7 +527,7 @@ const props = withDefaults(
     hideSelectFooter: false,
     mediaType: "",
     onlyImage: false,
-  }
+  },
 );
 
 const emit = defineEmits<{
@@ -518,7 +546,6 @@ const allowImage = computed(() => {
   if (props.isComponent && fileType.value === "video") return false;
   return true;
 });
-
 
 // 目录分组
 const groupFormValidate = ref({
@@ -638,7 +665,9 @@ const upRef = ref(null);
 
 const formRef = ref<{ validate?: (cb: (valid: boolean) => void) => Promise<boolean> } | null>(null);
 
-const formValidateRef = ref<{ validate?: (cb: (valid: boolean) => void) => Promise<boolean> } | null>(null);
+const formValidateRef = ref<{
+  validate?: (cb: (valid: boolean) => void) => Promise<boolean>;
+} | null>(null);
 
 const dplayerRef = ref(null);
 
@@ -691,7 +720,7 @@ watch(
   () => props.choose,
   (val) => {
     if (val) selectImage.value = true;
-  }
+  },
 );
 
 watch(selectedOss, (val) => {
@@ -731,7 +760,7 @@ watch(
     if (val && props.isComponent) {
       activatePicker();
     }
-  }
+  },
 );
 
 const canShowGroups = computed(() => {
@@ -763,8 +792,7 @@ const uploadData = computed(() => {
   const data: Record<string, string> = {
     userEnums: activeRoleTab.value,
     directoryType: activeRoleTab.value,
-    directoryPath:
-      directoryId && directoryId !== "0" ? String(directoryId) : "default",
+    directoryPath: directoryId && directoryId !== "0" ? String(directoryId) : "default",
   };
   return data;
 });
@@ -934,7 +962,7 @@ function changePageSize(val: number) {
 function handleContextMenuEdit(
   _root: OssTreeNode | null,
   _node: OssTreeNode | null,
-  data: OssTreeNode
+  data: OssTreeNode,
 ) {
   insertOrUpdate.value = "update";
   enableGroup.value = true;
@@ -1096,7 +1124,10 @@ function handleSelectConfirm() {
   const last = selectedOss.value[selectedOss.value.length - 1];
   const separator = last.indexOf(",");
   const id = last.slice(0, separator);
-  emit("callback", { url: last.slice(separator + 1), file: data.value.find(item => String(item.id) === id) });
+  emit("callback", {
+    url: last.slice(separator + 1),
+    file: data.value.find((item) => String(item.id) === id),
+  });
 }
 
 function handleSelectCancel() {
@@ -1203,8 +1234,7 @@ function isVideoFile(row: OssFile) {
 
 function isPdfFile(row: OssFile) {
   return (
-    row?.fileType === "application/pdf" ||
-    (row?.name && row.name.toLowerCase().endsWith(".pdf"))
+    row?.fileType === "application/pdf" || (row?.name && row.name.toLowerCase().endsWith(".pdf"))
   );
 }
 
@@ -1259,15 +1289,11 @@ function removeAll() {
     ElMessage.warning("您还未选择要删除的数据");
     return;
   }
-  ElMessageBox.confirm(
-    "您确认要删除所选的 " + selectCount.value + " 个文件?",
-    "确认删除",
-    {
-      type: "warning",
-      confirmButtonText: "确定删除",
-      cancelButtonText: "取消",
-    }
-  )
+  ElMessageBox.confirm("您确认要删除所选的 " + selectCount.value + " 个文件?", "确认删除", {
+    type: "warning",
+    confirmButtonText: "确定删除",
+    cancelButtonText: "取消",
+  })
     .then(() => {
       let ids = selectList.value.map((e) => e.id).join(",");
       deleteFile(ids).then((res) => {

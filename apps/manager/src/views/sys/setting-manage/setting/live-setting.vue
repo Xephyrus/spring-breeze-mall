@@ -56,7 +56,11 @@
           <el-input v-model="formValidate.imSdkAppid" placeholder="请输入直播IM SDK APPID" />
         </el-form-item>
         <el-form-item label="直播IM SDK 密钥" prop="imSdkSecretKey">
-          <el-input v-model="formValidate.imSdkSecretKey" placeholder="请输入直播IM SDK 密钥" show-password />
+          <el-input
+            v-model="formValidate.imSdkSecretKey"
+            placeholder="请输入直播IM SDK 密钥"
+            show-password
+          />
         </el-form-item>
       </div>
 

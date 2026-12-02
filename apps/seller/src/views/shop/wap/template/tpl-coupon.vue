@@ -7,7 +7,8 @@
       <div class="coupon-item" v-for="i in 2" :key="i">
         <div class="coupon-left">
           <div class="coupon-amount">
-            <span class="coupon-symbol">¥</span>10
+            <span class="coupon-symbol">¥</span>
+            10
           </div>
           <div class="coupon-threshold">满100可用</div>
         </div>
@@ -24,18 +25,19 @@
         <div class="cp1-left">
           <div class="cp1-amount">
             <template v-if="item.couponType == 'DISCOUNT'">
-              <span class="cp1-value">{{ item.couponDiscount }}</span
-              ><span class="cp1-symbol">折</span>
+              <span class="cp1-value">{{ item.couponDiscount }}</span>
+              <span class="cp1-symbol">折</span>
             </template>
             <template v-else>
-              <span class="cp1-symbol">¥</span
-              ><span class="cp1-value">{{ item.price }}</span>
+              <span class="cp1-symbol">¥</span>
+              <span class="cp1-value">{{ item.price }}</span>
             </template>
           </div>
           <div class="cp1-threshold">{{ thresholdText(item) }}</div>
         </div>
         <div class="cp1-right">
-          <span>领</span><span>取</span>
+          <span>领</span>
+          <span>取</span>
         </div>
         <i class="cp-notch cp-notch-t"></i>
         <i class="cp-notch cp-notch-b"></i>
@@ -48,12 +50,12 @@
         <div class="cp2-top">
           <div class="cp2-amount">
             <template v-if="item.couponType == 'DISCOUNT'">
-              <span class="cp2-value">{{ item.couponDiscount }}</span
-              ><span class="cp2-symbol">折</span>
+              <span class="cp2-value">{{ item.couponDiscount }}</span>
+              <span class="cp2-symbol">折</span>
             </template>
             <template v-else>
-              <span class="cp2-symbol">¥</span
-              ><span class="cp2-value">{{ item.price }}</span>
+              <span class="cp2-symbol">¥</span>
+              <span class="cp2-value">{{ item.price }}</span>
             </template>
           </div>
           <div class="cp2-threshold">{{ thresholdText(item) }}</div>
@@ -68,18 +70,21 @@
         <div class="cp3-left">
           <div class="cp3-amount">
             <template v-if="item.couponType == 'DISCOUNT'">
-              <span class="cp3-value">{{ item.couponDiscount }}</span
-              ><span class="cp3-symbol">折</span>
+              <span class="cp3-value">{{ item.couponDiscount }}</span>
+              <span class="cp3-symbol">折</span>
             </template>
             <template v-else>
-              <span class="cp3-symbol">¥</span
-              ><span class="cp3-value">{{ item.price }}</span>
+              <span class="cp3-symbol">¥</span>
+              <span class="cp3-value">{{ item.price }}</span>
             </template>
           </div>
           <div class="cp3-threshold">{{ thresholdText(item) }}</div>
         </div>
         <div class="cp3-right">
-          <span>立</span><span>即</span><span>领</span><span>取</span>
+          <span>立</span>
+          <span>即</span>
+          <span>领</span>
+          <span>取</span>
         </div>
         <i class="cp-notch cp-notch-t"></i>
         <i class="cp-notch cp-notch-b"></i>
@@ -92,18 +97,19 @@
         <div class="cp4-left">
           <div class="cp4-amount">
             <template v-if="item.couponType == 'DISCOUNT'">
-              <span class="cp4-value">{{ item.couponDiscount }}</span
-              ><span class="cp4-symbol">折</span>
+              <span class="cp4-value">{{ item.couponDiscount }}</span>
+              <span class="cp4-symbol">折</span>
             </template>
             <template v-else>
-              <span class="cp4-symbol">¥</span
-              ><span class="cp4-value">{{ item.price }}</span>
+              <span class="cp4-symbol">¥</span>
+              <span class="cp4-value">{{ item.price }}</span>
             </template>
           </div>
           <div class="cp4-threshold">{{ thresholdText(item) }}</div>
         </div>
         <div class="cp4-right">
-          <span>领</span><span>取</span>
+          <span>领</span>
+          <span>取</span>
         </div>
         <i class="cp-notch cp-notch-t"></i>
         <i class="cp-notch cp-notch-b"></i>

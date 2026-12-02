@@ -16,11 +16,7 @@
             :key="carouselItemKey(item, index)"
           >
             <div class="swiper-img">
-              <img
-                :src="item.img"
-                @click="linkTo(item.url || '')"
-                class="hover-pointer"
-              />
+              <img :src="item.img" @click="linkTo(item.url || '')" class="hover-pointer" />
             </div>
           </el-carousel-item>
         </el-carousel>
@@ -31,9 +27,8 @@
           <div class="user-box" @click="entryControl({ path: 'home' })">
             <img class="user-face" :src="userInfo.face || defaultAvatar" alt="" />
             <div class="welcome">
-              Hi, {{
-                $filters.secrecyMobile(String(userInfo.nickName || `欢迎来到${config.title}`))
-              }}
+              Hi,
+              {{ $filters.secrecyMobile(String(userInfo.nickName || `欢迎来到${config.title}`)) }}
             </div>
           </div>
           <div v-if="userInfo.id">
@@ -50,33 +45,39 @@
               </div>
             </div> -->
           </div>
-          <div v-else class="flex flex-a-c ">
+          <div v-else class="flex flex-a-c">
             <div class="btns" @click="goLogin">登录</div>
             <div class="btns sign-up" @click="$router.push('sign-up')">注册</div>
           </div>
 
           <div class="gray-line"></div>
-          <div class="icon-list flex flex-j-sb" >
-            <div class="icon-item" @click="entryControl(item)" :key="index" v-for="(item, index) in entranceList">
-              <img class="icon" :src="getIconUrl(item.icon)">
+          <div class="icon-list flex flex-j-sb">
+            <div
+              class="icon-item"
+              @click="entryControl(item)"
+              :key="index"
+              v-for="(item, index) in entranceList"
+            >
+              <img class="icon" :src="getIconUrl(item.icon)" />
               <div>
                 {{ item.label }}
               </div>
             </div>
           </div>
-          <div class="icon-list flex flex-j-sb" >
-            <div class="icon-item" :key="index"  @click="entryControl(item)" v-for="(item, index) in appendList">
-              <img class="icon" :src="getIconUrl(item.icon)">
+          <div class="icon-list flex flex-j-sb">
+            <div
+              class="icon-item"
+              :key="index"
+              @click="entryControl(item)"
+              v-for="(item, index) in appendList"
+            >
+              <img class="icon" :src="getIconUrl(item.icon)" />
               <div>
                 {{ item.label }}
               </div>
             </div>
           </div>
-
-
-
         </div>
-
       </div>
     </div>
   </div>
@@ -132,22 +133,22 @@ const entranceList = ref<EntranceItem[]>([
   {
     icon: "collage",
     label: "宝贝收藏",
-    path: "/home/favorites"
+    path: "/home/favorites",
   },
   {
     icon: "shop",
     label: "收藏店铺",
-    path: "/home/favorites?type=STORE"
+    path: "/home/favorites?type=STORE",
   },
   {
     icon: "carts",
     label: "购物车",
-    path: "/cart"
+    path: "/cart",
   },
   {
     icon: "story",
     label: "我的足迹",
-    path: "/home/my-tracks"
+    path: "/home/my-tracks",
   },
 ]);
 
@@ -155,41 +156,41 @@ const appendList = ref<EntranceItem[]>([
   {
     icon: "support",
     label: "帮助中心",
-    path: "/article"
+    path: "/article",
   },
   {
     icon: "feedback",
     label: "我的评论",
-    path: "/home/comment-list"
+    path: "/home/comment-list",
   },
   {
     icon: "notice",
     label: "收货地址",
-    path: "/home/my-address"
+    path: "/home/my-address",
   },
   {
     icon: "notification",
     label: "我的消息",
-    path: "/home/msg-list"
+    path: "/home/msg-list",
   },
 ]);
 
 const recentList = ref<VoRow[]>([
   {
     value: "0",
-    label: "购物车"
+    label: "购物车",
   },
   {
     value: "0",
-    label: "待收货"
+    label: "待收货",
   },
   {
     value: "0",
-    label: "待发货"
+    label: "待发货",
   },
   {
     value: "0",
-    label: "待付款"
+    label: "待付款",
   },
 ]);
 
@@ -208,7 +209,8 @@ function resolveRoute(pathStr: string): CarouselLocation {
 }
 
 function isMemberRoute(location: CarouselLocation) {
-  const path = location.path && location.path.charAt(0) === "/" ? location.path : `/${location.path || ""}`;
+  const path =
+    location.path && location.path.charAt(0) === "/" ? location.path : `/${location.path || ""}`;
   return path === "/home" || path.startsWith("/home/") || path === "/cart";
 }
 
@@ -250,8 +252,7 @@ function entryControl(val: { path: string }) {
 }
 
 onMounted(() => {
-  if (storage.getItem("userInfo"))
-    userInfo.value = JSON.parse(storage.getItem("userInfo") || "{}");
+  if (storage.getItem("userInfo")) userInfo.value = JSON.parse(storage.getItem("userInfo") || "{}");
 });
 </script>
 
@@ -278,7 +279,7 @@ onMounted(() => {
 }
 
 .icon-list {
-  width: 216px
+  width: 216px;
 }
 
 .icon-list:nth-last-of-type(1) {
@@ -288,7 +289,6 @@ onMounted(() => {
 .hot-box {
   margin-top: 35px;
   width: 216px;
-
 }
 
 .hot-tag {
@@ -307,7 +307,7 @@ onMounted(() => {
 .gray-line {
   width: 216px;
   height: 1px;
-  border: 1px solid #E5E5E5;
+  border: 1px solid #e5e5e5;
   margin-bottom: 13px;
 }
 
@@ -318,11 +318,10 @@ onMounted(() => {
 }
 
 .icon-item {
-
   cursor: pointer;
   text-align: center;
 
-  >div {
+  > div {
     font-size: 11px;
     font-weight: normal;
     line-height: 13px;
@@ -332,7 +331,7 @@ onMounted(() => {
     color: #666666;
   }
 
-  >.value {
+  > .value {
     font-size: 14px;
 
     line-height: 17px;
@@ -343,7 +342,7 @@ onMounted(() => {
     color: $theme_color;
   }
 
-  >.label {
+  > .label {
     font-weight: 400;
     font-size: 12px;
 
@@ -386,7 +385,7 @@ onMounted(() => {
 .hr {
   width: 216px;
   height: 1px;
-  border: 1px solid #E5E5E5;
+  border: 1px solid #e5e5e5;
 }
 
 .btns {
@@ -403,12 +402,12 @@ onMounted(() => {
   cursor: pointer;
   letter-spacing: 0px;
 
-  color: #FFFFFF;
+  color: #ffffff;
   background: $theme_color;
 }
 
 .sign-up {
-  background: #F39519;
+  background: #f39519;
   margin-left: 10px;
 }
 
@@ -417,12 +416,10 @@ onMounted(() => {
 }
 
 .user-face {
-
   margin-bottom: 12px;
   width: 70px;
   height: 70px;
   border-radius: 50%;
-
 }
 
 /* 导航主体：263.2 + 10 + 1fr + 10 + 263.2 = 1200px，与下方楼层右缘对齐 */
@@ -447,7 +444,6 @@ onMounted(() => {
   border-bottom-right-radius: 10px;
   pointer-events: none;
 }
-
 
 /*导航内容*/
 .nav-content {
@@ -483,7 +479,7 @@ onMounted(() => {
   margin-top: 10px;
 
   border-radius: 10px;
-  background: #FFFFFF;
+  background: #ffffff;
 
   .person-msg {
     cursor: pointer;
@@ -494,7 +490,7 @@ onMounted(() => {
     padding-top: 28px;
     padding-bottom: 25px;
 
-    >.user-box{
+    > .user-box {
       text-align: center;
     }
   }

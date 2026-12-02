@@ -79,11 +79,7 @@
         <el-table-column label="操作" width="120" align="right" fixed="right">
           <template #default="{ row }">
             <template v-if="row">
-              <a
-                v-if="row.promotionStatus === 'NEW'"
-                class="link-text"
-                @click="manage(row)"
-              >
+              <a v-if="row.promotionStatus === 'NEW'" class="link-text" @click="manage(row)">
                 管理
               </a>
               <a v-else class="link-text" @click="view(row)">查看</a>

@@ -45,17 +45,14 @@
 </template>
 
 <script setup lang="ts">
-
-
-defineOptions({ name: 'forYour' })
+defineOptions({ name: "forYour" });
 
 defineProps({
   data: {
     type: Object,
     default: () => ({}),
   },
-})
-
+});
 </script>
 
 <style scoped lang="scss">
@@ -88,7 +85,6 @@ defineProps({
     }
   }
 }
-
 
 .goods-name {
   margin-top: 23px;
@@ -137,7 +133,7 @@ defineProps({
   position: relative;
   overflow: hidden;
   flex-shrink: 0;
-  box-shadow: 0px 1px 13px 0px #E5E5E5;
+  box-shadow: 0px 1px 13px 0px #e5e5e5;
 
   &:hover {
     .setup-box {
@@ -197,7 +193,7 @@ defineProps({
   box-sizing: border-box;
   border-top: 1.4px solid #e2e2e2;
   height: 122px;
-  padding:0 14px;
+  padding: 0 14px;
   align-items: center;
   &:hover {
     > .hot-goods {

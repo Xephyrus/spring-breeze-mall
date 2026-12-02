@@ -102,7 +102,9 @@
                 class="link-text"
                 :class="{ disabled: row.orderStatus != 'UNPAID' }"
                 @click="row.orderStatus == 'UNPAID' && confirmPrice(row)"
-              >收款</a>
+              >
+                收款
+              </a>
               <span class="op-split">|</span>
               <a class="link-text" @click="detail(row)">查看</a>
             </template>

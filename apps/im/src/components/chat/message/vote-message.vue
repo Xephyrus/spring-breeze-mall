@@ -20,14 +20,9 @@
           <div class="vbody">
             <div class="vote-view" v-for="option in options" :key="option.value">
               <p class="vote-option">{{ option.value }}. {{ option.text }}</p>
-              <p class="vote-census">
-                {{ option.num }} 票 {{ option.progress }}%
-              </p>
+              <p class="vote-census">{{ option.num }} 票 {{ option.progress }}%</p>
               <p class="vote-progress">
-                <el-progress
-                  :show-text="false"
-                  :percentage="parseInt(String(option.progress))"
-                />
+                <el-progress :show-text="false" :percentage="parseInt(String(option.progress))" />
               </p>
             </div>
           </div>
@@ -38,15 +33,8 @@
         </template>
         <template v-else>
           <div class="vbody">
-            <p
-              class="option"
-              v-for="(option, index) in options"
-              :key="option.value"
-            >
-              <el-checkbox
-                v-model="option.isChecked"
-                @change="toSelect2(option)"
-              />
+            <p class="option" v-for="(option, index) in options" :key="option.value">
+              <el-checkbox v-model="option.isChecked" @change="toSelect2(option)" />
               <span @click="toSelect(option, index)" style="margin-left: 10px">
                 {{ option.value }} 、{{ option.text }}
               </span>

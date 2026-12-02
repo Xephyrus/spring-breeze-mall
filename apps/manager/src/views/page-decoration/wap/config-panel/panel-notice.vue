@@ -35,12 +35,15 @@
           <div class="notice-item-head">
             <span>版块 {{ index + 1 }}</span>
             <div class="img-item-ops">
-              <el-icon :class="{ disabled: index === 0 }" @click="moveItem(index, -1)"><Top /></el-icon>
+              <el-icon :class="{ disabled: index === 0 }" @click="moveItem(index, -1)">
+                <Top />
+              </el-icon>
               <el-icon
                 :class="{ disabled: index === item.title.length - 1 }"
                 @click="moveItem(index, 1)"
-                ><Bottom
-              /></el-icon>
+              >
+                <Bottom />
+              </el-icon>
               <el-icon class="del" @click="removeItem(index)"><Delete /></el-icon>
             </div>
           </div>
@@ -50,7 +53,9 @@
           </div>
           <div class="field-row">
             <div class="field-label">链接</div>
-            <div class="link-text" v-if="notice.url && notice.url.___type">{{ linkText(notice.url) }}</div>
+            <div class="link-text" v-if="notice.url && notice.url.___type">
+              {{ linkText(notice.url) }}
+            </div>
             <el-button plain type="primary" @click="pickLink(notice)">选择链接</el-button>
           </div>
         </div>
@@ -60,8 +65,9 @@
           plain
           type="primary"
           @click="addItem"
-          >+ 添加模块</el-button
         >
+          + 添加模块
+        </el-button>
       </div>
     </template>
 
@@ -105,11 +111,7 @@
             </div>
           </div>
         </div>
-        <color-field
-          v-model="item.color"
-          label="文字颜色"
-          :default-value="defaults.itemColor"
-        />
+        <color-field v-model="item.color" label="文字颜色" :default-value="defaults.itemColor" />
       </div>
 
       <div class="panel-card">
@@ -234,15 +236,15 @@ const defaults = ref<Record<string, string>>(DEFAULTS as Record<string, string>)
 const activeTab = ref("content");
 
 const tabs = ref([
-        { key: "content", title: "内容" },
-        { key: "style", title: "样式" },
-      ]);
+  { key: "content", title: "内容" },
+  { key: "style", title: "样式" },
+]);
 
 const alignOptions = ref([
-        { value: "left", title: "居左" },
-        { value: "center", title: "居中" },
-        { value: "right", title: "居右" },
-      ]);
+  { value: "left", title: "居左" },
+  { value: "center", title: "居中" },
+  { value: "right", title: "居右" },
+]);
 
 const picModelFlag = ref(false);
 
@@ -265,11 +267,10 @@ function pickImage() {
 }
 
 function callbackSelected(val: { url?: string }) {
-      picModelFlag.value = false;
-      if (val && val.url) {
-        item.value.img = val.url;
-      }
-    
+  picModelFlag.value = false;
+  if (val && val.url) {
+    item.value.img = val.url;
+  }
 }
 
 function pickLink(notice: NoticeText) {
@@ -291,7 +292,6 @@ function removeItem(index: number) {
 
 function addItem() {
   item.value.title.push({ context: "" });
-    
 }
 
 /**
@@ -324,14 +324,13 @@ watch(
   () => {
     emit("update:options", { ...local });
   },
-  { deep: true }
+  { deep: true },
 );
 
 // 首次挂载同步一次，确保默认值也写进组件配置（老数据缺字段时补齐）
 onMounted(() => {
   emit("update:options", { ...local });
 });
-
 </script>
 
 <style scoped lang="scss">

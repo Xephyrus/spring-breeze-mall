@@ -19,7 +19,10 @@
       <div class="panel-card panel-card-fill">
         <div class="section-title">基础设置</div>
         <div class="ctrl-row">
-          <div class="ctrl-label"><span class="required-star">*</span>模板名称</div>
+          <div class="ctrl-label">
+            <span class="required-star">*</span>
+            模板名称
+          </div>
           <div class="ctrl-body">
             <el-input
               :model-value="String(res.name ?? '')"
@@ -30,7 +33,10 @@
           </div>
         </div>
         <div class="ctrl-row">
-          <div class="ctrl-label"><span class="required-star">*</span>页面标题</div>
+          <div class="ctrl-label">
+            <span class="required-star">*</span>
+            页面标题
+          </div>
           <div class="ctrl-body">
             <el-input
               :model-value="String(res.title ?? '')"
@@ -161,25 +167,25 @@ const defaults = ref<Record<string, string>>(DEFAULTS as Record<string, string>)
 const activeTab = ref("content");
 
 const tabs = ref([
-        { key: "content", title: "内容" },
-        { key: "style", title: "样式" },
-      ]);
+  { key: "content", title: "内容" },
+  { key: "style", title: "样式" },
+]);
 
 const bgTypeOptions = ref([
-        { label: "背景色", value: "color" },
-        { label: "背景图", value: "image" },
-      ]);
+  { label: "背景色", value: "color" },
+  { label: "背景图", value: "image" },
+]);
 
 const bgFillOptions = ref([
-        { label: "拉伸", value: "stretch" },
-        { label: "缩放", value: "contain" },
-        { label: "填充", value: "cover" },
-      ]);
+  { label: "拉伸", value: "stretch" },
+  { label: "缩放", value: "contain" },
+  { label: "填充", value: "cover" },
+]);
 
 const titleColorOptions = ref([
-        { label: "白色", value: "white" },
-        { label: "黑色", value: "black" },
-      ]);
+  { label: "白色", value: "white" },
+  { label: "黑色", value: "black" },
+]);
 
 const picModelFlag = ref(false);
 
@@ -189,28 +195,23 @@ function pickImage() {
 }
 
 function callbackSelected(val: { url?: string }) {
-      picModelFlag.value = false;
-      if (val && val.url) {
-        setField("bgImage", val.url);
-      }
-    
+  picModelFlag.value = false;
+  if (val && val.url) {
+    setField("bgImage", val.url);
+  }
 }
 
 function clearImage() {
-      setField("bgImage", "");
-    
+  setField("bgImage", "");
 }
 
 (() => {
-
-    Object.keys(DEFAULTS).forEach((key) => {
-      if (props.res[key] === undefined) {
-        setField(key, DEFAULTS[key]);
-      }
-    });
-  
+  Object.keys(DEFAULTS).forEach((key) => {
+    if (props.res[key] === undefined) {
+      setField(key, DEFAULTS[key]);
+    }
+  });
 })();
-
 </script>
 
 <style scoped lang="scss">

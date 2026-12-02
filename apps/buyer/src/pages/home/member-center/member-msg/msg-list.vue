@@ -1,11 +1,6 @@
 <template>
   <div class="msg-list">
-    <UserCenterLayout
-      :tabs="status"
-      :active-tab="activeStatusIndex"
-      @tab-change="statusChange"
-    >
-
+    <UserCenterLayout :tabs="status" :active-tab="activeStatusIndex" @tab-change="statusChange">
       <empty v-if="!(messageData.records || []).length" />
       <div v-else class="msg-table" :class="{ 'is-recycle': params.status === 'ALREADY_REMOVE' }">
         <div class="msg-head">
@@ -28,7 +23,14 @@
           <div class="msg-time">{{ row.createTime }}</div>
           <div class="msg-ops" v-if="params.status !== 'ALREADY_REMOVE'">
             <button type="button" class="text-link" @click="openDetail(row)">查看</button>
-            <button v-if="row.status === 'UN_READY'" type="button" class="text-link" @click="setRead(row.id)">已读</button>
+            <button
+              v-if="row.status === 'UN_READY'"
+              type="button"
+              class="text-link"
+              @click="setRead(row.id)"
+            >
+              已读
+            </button>
             <button type="button" class="text-link" @click="removeMessage(row.id)">删除</button>
           </div>
         </div>
@@ -51,7 +53,7 @@
 import { computed, onMounted, reactive, ref } from "vue";
 import { useRouter } from "vue-router";
 import { Message, Modal } from "@/utils/message";
-import {memberMsgList, readMemberMsg, delMemberMsg} from '@/api/member.js'
+import { memberMsgList, readMemberMsg, delMemberMsg } from "@/api/member.js";
 import { useAppStore } from "@/stores/app";
 import { asPage, asVo } from "@/types/vo/common";
 import type { Id, MemberMessage, PageData, PageQuery } from "@/types/vo/common";
@@ -62,74 +64,80 @@ const appStore = useAppStore();
 
 const messageData = ref<PageData<MemberMessage>>({});
 
-const status = ref<string[]>(['未读', '已读', '回收站']);
+const status = ref<string[]>(["未读", "已读", "回收站"]);
 
 const params = reactive<PageQuery & { status: string }>({
   pageNumber: 1,
   pageSize: 20,
-  status: 'UN_READY'
+  status: "UN_READY",
 });
 
 const activeStatusIndex = computed(() => {
-  const map = ['UN_READY', 'ALREADY_READY', 'ALREADY_REMOVE'];
+  const map = ["UN_READY", "ALREADY_READY", "ALREADY_REMOVE"];
   const index = map.indexOf(params.status);
   return index > -1 ? index : 0;
 });
 
-function statusChange (index: number) {
-  if (index === 0) { params.status = 'UN_READY' }
-  if (index === 1) { params.status = 'ALREADY_READY' }
-  if (index === 2) { params.status = 'ALREADY_REMOVE' }
-  params.pageNumber = 1
-  getList()
+function statusChange(index: number) {
+  if (index === 0) {
+    params.status = "UN_READY";
+  }
+  if (index === 1) {
+    params.status = "ALREADY_READY";
+  }
+  if (index === 2) {
+    params.status = "ALREADY_REMOVE";
+  }
+  params.pageNumber = 1;
+  getList();
 }
 
-function changePage (v: number) {
+function changePage(v: number) {
   params.pageNumber = v;
   getList();
 }
 
-function changePageSize (v: number) {
-  params.pageNumber = 1
+function changePageSize(v: number) {
+  params.pageNumber = 1;
   params.pageSize = v;
   getList();
 }
 
-function openDetail (row: MemberMessage) {
-  sessionStorage.setItem('buyer-member-message', JSON.stringify(row))
-  router.push({ name: 'msg-detail', query: { id: row.id } })
+function openDetail(row: MemberMessage) {
+  sessionStorage.setItem("buyer-member-message", JSON.stringify(row));
+  router.push({ name: "msg-detail", query: { id: row.id } });
 }
 
-function getList () {
-  memberMsgList(params).then(res => {
+function getList() {
+  memberMsgList(params).then((res) => {
     if (res.success) {
       messageData.value = asVo<PageData<MemberMessage>>(res.result);
-      if (params.status === 'UN_READY') {
+      if (params.status === "UN_READY") {
         appStore.setUnreadMsg(Number(asPage(res.result).total) || 0);
       }
     }
-  })
+  });
 }
 
-function setRead (id?: Id) {
+function setRead(id?: Id) {
   if (id == null) return;
-  readMemberMsg(id).then(res => {
+  readMemberMsg(id).then((res) => {
     if (res.success) {
-      getList()
+      getList();
     }
-  })
+  });
 }
 
-function removeMessage (id?: Id) {
+function removeMessage(id?: Id) {
   if (id == null) return;
   Modal.confirm({
-    title: '确认删除',
-    content: '确认要删除此消息?',
+    title: "确认删除",
+    content: "确认要删除此消息?",
     loading: true,
     onOk: () =>
       delMemberMsg(id).then((res) => {
         if (res.success) {
-          Message.success('消息已成功放入回收站');
+          Message.success("消息已成功放入回收站");
           getList();
         }
       }),
@@ -137,8 +145,8 @@ function removeMessage (id?: Id) {
 }
 
 onMounted(() => {
-  getList()
-})
+  getList();
+});
 </script>
 <style lang="scss" scoped>
 .msg-table {
@@ -179,7 +187,7 @@ onMounted(() => {
   display: flex;
   align-items: center;
   min-width: 0;
-  color: #171A26;
+  color: #171a26;
   cursor: pointer;
 
   &:hover span {
@@ -216,7 +224,7 @@ onMounted(() => {
 }
 
 .msg-time {
-  color: #171A26;
+  color: #171a26;
 }
 
 .msg-ops {
@@ -229,7 +237,7 @@ onMounted(() => {
   border: none;
   background: none;
   padding: 0;
-  color: #171A26;
+  color: #171a26;
   font-family: inherit;
   font-size: 14px;
   line-height: 22px;

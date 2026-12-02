@@ -18,11 +18,7 @@
                   <el-icon class="action-icon" :size="30" @click="handleView(element.url)">
                     <ZoomIn />
                   </el-icon>
-                  <el-icon
-                    class="action-icon"
-                    :size="30"
-                    @click="handleRemoveGoodsPicture(index)"
-                  >
+                  <el-icon class="action-icon" :size="30" @click="handleRemoveGoodsPicture(index)">
                     <Delete />
                   </el-icon>
                 </div>
@@ -134,7 +130,7 @@ onMounted(() => {
 });
 
 function draggableItemKey(item: ImageItem | string) {
-  return typeof item === "string" ? item : item?.url ?? "";
+  return typeof item === "string" ? item : (item?.url ?? "");
 }
 
 function handleClickUploadImage() {

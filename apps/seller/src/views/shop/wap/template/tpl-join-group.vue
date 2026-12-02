@@ -9,10 +9,7 @@
       <div class="join-box">
         <div class="join-item" v-for="item in 4" :key="item">
           <div class="item-img-box">
-            <img
-              class="item-img"
-              src="https://picsum.photos/id/268/200/200"
-              alt="" />
+            <img class="item-img" src="https://picsum.photos/id/268/200/200" alt="" />
             <div class="item-position-tips">2人团</div>
           </div>
           <div class="item-price">

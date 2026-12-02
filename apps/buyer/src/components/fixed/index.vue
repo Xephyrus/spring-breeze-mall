@@ -1,11 +1,16 @@
 <template>
-    <div class="shadow-box">
-        <div class="shadow-item flex flex-a-c flex-j-c" v-for="(item,index) in iconList" @click="handleClickIcon(item)" :key="index">
-          <img class="icon" :src="getIconUrl(item.icon)">
-          <div class="shadow-label">{{item.label}}</div>
-          <div class="line" v-if="iconList.length-1 !=index"></div>
-        </div>
+  <div class="shadow-box">
+    <div
+      class="shadow-item flex flex-a-c flex-j-c"
+      v-for="(item, index) in iconList"
+      @click="handleClickIcon(item)"
+      :key="index"
+    >
+      <img class="icon" :src="getIconUrl(item.icon)" />
+      <div class="shadow-label">{{ item.label }}</div>
+      <div class="line" v-if="iconList.length - 1 != index"></div>
     </div>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -22,33 +27,33 @@ const router = useRouter();
 
 const iconList = ref([
   {
-    icon:"user",
-    label:"会员中心",
-    path:"/home",
+    icon: "user",
+    label: "会员中心",
+    path: "/home",
     requireLogin: true,
   },
   {
-    icon:"carts",
-    label:"购物车",
-    path:"/cart",
+    icon: "carts",
+    label: "购物车",
+    path: "/cart",
     requireLogin: true,
   },
   {
-    icon:"notification",
-    label:"消息",
-    path:"/home/msg-list",
+    icon: "notification",
+    label: "消息",
+    path: "/home/msg-list",
     requireLogin: true,
   },
   {
-    icon:"collage",
-    label:"收藏",
-    path:"/home/favorites",
+    icon: "collage",
+    label: "收藏",
+    path: "/home/favorites",
     requireLogin: true,
   },
   {
-    icon:"back",
-    label:"顶部",
-    path:"back"
+    icon: "back",
+    label: "顶部",
+    path: "back",
   },
 ]);
 
@@ -58,15 +63,13 @@ let timeoutId = 0;
 
 onMounted(() => {
   // 添加滚轮事件监听器
-  window.addEventListener('wheel', function() {
+  window.addEventListener("wheel", function () {
     if (isScrolling) {
       // 如果页面正在滚动，则取消定时器并设置 isScrolling 为 false
       window.cancelAnimationFrame(timeoutId);
-      isScrolling  = false;
+      isScrolling = false;
     }
   });
-
-
 });
 
 function scrollToTop() {
@@ -75,13 +78,13 @@ function scrollToTop() {
     timeoutId = window.requestAnimationFrame(scrollToTop);
     window.scrollTo(0, c - c / 4);
     isScrolling = true;
-  }else {
+  } else {
     isScrolling = false;
   }
 }
 
-function isLoggedIn () {
-  const rawUserInfo = storage.getItem('userInfo');
+function isLoggedIn() {
+  const rawUserInfo = storage.getItem("userInfo");
   if (rawUserInfo) {
     try {
       return !!JSON.parse(rawUserInfo).username;
@@ -89,12 +92,12 @@ function isLoggedIn () {
       return false;
     }
   }
-  return !!storage.getItem('accessToken');
+  return !!storage.getItem("accessToken");
 }
 
-function goLogin (rePath: string) {
+function goLogin(rePath: string) {
   router.push({
-    path: '/login',
+    path: "/login",
     query: {
       rePath,
       query: JSON.stringify(route.query || {}),
@@ -102,8 +105,8 @@ function goLogin (rePath: string) {
   });
 }
 
-function handleClickIcon (val: { path: string; requireLogin?: boolean }) {
-  if (val.path === 'back') {
+function handleClickIcon(val: { path: string; requireLogin?: boolean }) {
+  if (val.path === "back") {
     scrollToTop();
     return;
   }
@@ -116,17 +119,17 @@ function handleClickIcon (val: { path: string; requireLogin?: boolean }) {
 </script>
 
 <style scoped lang="scss">
-.shadow-box{
+.shadow-box {
   width: 64px;
   height: 354px;
   border-radius: 10px;
   opacity: 1;
 
-  background: #FFFFFF;
+  background: #ffffff;
 
   box-shadow: 0px 1px 10px 0px rgba(154, 154, 154, 0.5);
 }
-.shadow-label{
+.shadow-label {
   font-size: 13px;
   font-weight: normal;
   line-height: 16px;
@@ -134,22 +137,22 @@ function handleClickIcon (val: { path: string; requireLogin?: boolean }) {
   letter-spacing: 0px;
   color: #666666;
 }
-.icon{
+.icon {
   margin-top: 15px;
   width: 20px;
   height: 20px;
   margin-bottom: 5px;
 }
-.shadow-item{
+.shadow-item {
   cursor: pointer;
   flex-direction: column;
   height: 70px;
-  >.line{
+  > .line {
     width: 34px;
     height: 1px;
     opacity: 1;
     margin-top: 17px;
-    border: 0.7px solid #EAEAEA;
+    border: 0.7px solid #eaeaea;
   }
 }
 </style>

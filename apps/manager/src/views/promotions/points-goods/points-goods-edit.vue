@@ -62,9 +62,7 @@
           <div class="font-semibold text-dark">
             {{ form.goodsName || form.goodsSku?.goodsName || "-" }}
           </div>
-          <div v-if="form.goodsId" class="sub-id-text font-mono">
-            商品ID: {{ form.goodsId }}
-          </div>
+          <div v-if="form.goodsId" class="sub-id-text font-mono">商品ID: {{ form.goodsId }}</div>
         </el-descriptions-item>
 
         <el-descriptions-item label="SKU编码">
@@ -111,7 +109,9 @@
 
           <el-descriptions-item label="结算价格">
             <span class="font-mono font-semibold text-dark">
-              {{ form.settlementPrice != null ? $filters.unitPrice(form.settlementPrice, "￥") : "-" }}
+              {{
+                form.settlementPrice != null ? $filters.unitPrice(form.settlementPrice, "￥") : "-"
+              }}
             </span>
           </el-descriptions-item>
 
@@ -219,12 +219,7 @@
         <el-button @click="closeCurrentPage">
           {{ onlyView ? "返回" : "取消" }}
         </el-button>
-        <el-button
-          v-if="!onlyView"
-          type="primary"
-          :loading="submitLoading"
-          @click="handleSubmit"
-        >
+        <el-button v-if="!onlyView" type="primary" :loading="submitLoading" @click="handleSubmit">
           保存修改
         </el-button>
       </div>
@@ -235,11 +230,7 @@
 <script setup lang="ts">
 import { onMounted, ref, computed } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import {
-  updatePointsGoods,
-  getPointsGoodsById,
-  getPointsGoodsCategoryList,
-} from "@/api/promotion";
+import { updatePointsGoods, getPointsGoodsById, getPointsGoodsCategoryList } from "@/api/promotion";
 import { ElMessage } from "element-plus";
 import type { FormInstance } from "element-plus";
 import { useAppStore } from "@/stores/app";
@@ -279,7 +270,6 @@ type GoodsSku = {
   storeName?: string;
   quantity?: number | string;
 };
-
 
 type ApiResult<T = unknown> = {
   success?: boolean;
@@ -325,9 +315,7 @@ const submitLoading = ref(false);
 
 const formRule = {
   settlementPrice: [{ required: true, message: "请填写结算价格", trigger: "blur" }],
-  pointsGoodsCategoryId: [
-    { required: true, message: "请选择积分商品分类", trigger: "change" },
-  ],
+  pointsGoodsCategoryId: [{ required: true, message: "请选择积分商品分类", trigger: "change" }],
   points: [{ required: true, message: "请填写兑换积分", trigger: "blur" }],
   activeStock: [{ required: true, message: "请填写库存", trigger: "blur" }],
 };
@@ -348,7 +336,7 @@ const currentCategoryName = computed(() => {
   if (pointsGoodsCategoryName.value) return pointsGoodsCategoryName.value;
   if (form.value.pointsGoodsCategoryName) return form.value.pointsGoodsCategoryName;
   const match = categoryList.value.find(
-    (c) => c.id === (pointsGoodsCategoryId.value || form.value.pointsGoodsCategoryId)
+    (c) => c.id === (pointsGoodsCategoryId.value || form.value.pointsGoodsCategoryId),
   );
   return match ? match.name : "";
 });
@@ -372,7 +360,9 @@ function promotionStatusText(status: string | undefined) {
   return map[status ?? ""] || status || "";
 }
 
-function promotionStatusTagType(status: string | undefined): "primary" | "success" | "warning" | "info" | "danger" {
+function promotionStatusTagType(
+  status: string | undefined,
+): "primary" | "success" | "warning" | "info" | "danger" {
   const map: Record<string, "primary" | "success" | "warning" | "info" | "danger"> = {
     NEW: "info",
     START: "success",
@@ -430,7 +420,10 @@ function getData() {
 
 async function getCategory() {
   try {
-    const res = (await getPointsGoodsCategoryList({ pageNumber: 1, pageSize: 100 })) as ApiResult<PageResult>;
+    const res = (await getPointsGoodsCategoryList({
+      pageNumber: 1,
+      pageSize: 100,
+    })) as ApiResult<PageResult>;
     if (res && res.success && res.result) {
       categoryList.value = res.result.records || [];
     }
@@ -451,8 +444,7 @@ function handleSubmit() {
       submitLoading.value = true;
       const params = {
         ...form.value,
-        pointsGoodsCategoryId:
-          pointsGoodsCategoryId.value || form.value.pointsGoodsCategoryId,
+        pointsGoodsCategoryId: pointsGoodsCategoryId.value || form.value.pointsGoodsCategoryId,
         pointsGoodsCategoryName:
           pointsGoodsCategoryName.value || form.value.pointsGoodsCategoryName,
       };

@@ -22,16 +22,15 @@
           <div class="img-item-head">
             <span>图片 {{ Number(index) + 1 }}</span>
             <div class="img-item-ops">
-              <el-icon
-                :class="{ disabled: index === 0 }"
-                @click="moveItem(index, -1)"
-                ><Top
-              /></el-icon>
+              <el-icon :class="{ disabled: index === 0 }" @click="moveItem(index, -1)">
+                <Top />
+              </el-icon>
               <el-icon
                 :class="{ disabled: index === res.options.list.length - 1 }"
                 @click="moveItem(index, 1)"
-                ><Bottom
-              /></el-icon>
+              >
+                <Bottom />
+              </el-icon>
               <el-icon class="del" @click="removeItem(index)"><Delete /></el-icon>
             </div>
           </div>
@@ -42,8 +41,12 @@
             <div class="img-thumb placeholder" v-else>750*350</div>
             <div class="img-item-fields">
               <div class="btn-row">
-                <el-button plain type="primary" size="small" @click="pickImage(item)">选择照片</el-button>
-                <el-button plain type="primary" size="small" @click="pickLink(item)">选择链接</el-button>
+                <el-button plain type="primary" size="small" @click="pickImage(item)">
+                  选择照片
+                </el-button>
+                <el-button plain type="primary" size="small" @click="pickLink(item)">
+                  选择链接
+                </el-button>
               </div>
               <div class="link-view" v-if="item.url && item.url.___type">
                 已选链接：{{ linkText(item.url) }}
@@ -58,8 +61,9 @@
           plain
           type="primary"
           @click="addItem"
-          >添加图片</el-button
         >
+          添加图片
+        </el-button>
       </div>
     </template>
 
@@ -124,7 +128,10 @@
         <div class="ctrl-row" v-if="res.options.indicatorStyle !== 'none'">
           <div class="ctrl-label">色调</div>
           <div class="ctrl-body">
-            <el-radio-group :model-value="res.options.indicatorColorMode" @update:model-value="(v) => (res.options.indicatorColorMode = String(v ?? ''))">
+            <el-radio-group
+              :model-value="res.options.indicatorColorMode"
+              @update:model-value="(v) => (res.options.indicatorColorMode = String(v ?? ''))"
+            >
               <el-radio value="theme">跟随主题风格</el-radio>
               <el-radio value="custom">自定义</el-radio>
             </el-radio-group>
@@ -132,8 +139,7 @@
         </div>
         <template
           v-if="
-            res.options.indicatorStyle !== 'none' &&
-            res.options.indicatorColorMode === 'custom'
+            res.options.indicatorStyle !== 'none' && res.options.indicatorColorMode === 'custom'
           "
         >
           <color-field
@@ -303,8 +309,7 @@ export default defineComponent({
     linkText(url: CarouselLink) {
       const way = ways.find((e) => e.name === url.___type);
       const typeTitle = way ? way.title : "发现";
-      const name =
-        url.name || url.goodsName || url.memberName || url.title || "";
+      const name = url.name || url.goodsName || url.memberName || url.title || "";
       return name ? `${typeTitle} - ${name}` : typeTitle;
     },
     pickImage(item: CarouselItem) {

@@ -2,7 +2,13 @@
   <div class="search">
     <el-card>
       <el-table v-loading="loading" border :data="data" class="mt_10" style="width: 100%">
-        <el-table-column prop="id" label="ID" min-width="200" class-name="id-column" show-overflow-tooltip />
+        <el-table-column
+          prop="id"
+          label="ID"
+          min-width="200"
+          class-name="id-column"
+          show-overflow-tooltip
+        />
         <el-table-column prop="totalCount" label="导入总数" width="110" />
         <el-table-column prop="successCount" label="成功数" width="100" />
         <el-table-column prop="failCount" label="失败数" width="100" />
@@ -20,7 +26,9 @@
                 v-if="asRow(row).failCount && asRow(row).failCount! > 0"
                 class="link-text"
                 @click="downloadFailList(row)"
-              >下载失败列表</a>
+              >
+                下载失败列表
+              </a>
               <span v-else>-</span>
             </template>
           </template>
@@ -28,7 +36,15 @@
       </el-table>
 
       <div class="mt_10" style="display: flex; justify-content: flex-end">
-        <TablePager v-model:page="searchForm.pageNumber" v-model:size="searchForm.pageSize" :total="total" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[20, 50, 100]" @current-change="changePage" @size-change="changePageSize" />
+        <TablePager
+          v-model:page="searchForm.pageNumber"
+          v-model:size="searchForm.pageSize"
+          :total="total"
+          layout="total, sizes, prev, pager, next, jumper"
+          :page-sizes="[20, 50, 100]"
+          @current-change="changePage"
+          @size-change="changePageSize"
+        />
       </div>
     </el-card>
   </div>
@@ -45,11 +61,9 @@ import { ElMessage } from "element-plus";
 
 defineOptions({ name: "distributionImportRecord" });
 
-const { loading, data, total, searchForm, getDataList } = useTable(
-  getDistributionImportBatches,
-  { pageSize: 20 }
-);
-
+const { loading, data, total, searchForm, getDataList } = useTable(getDistributionImportBatches, {
+  pageSize: 20,
+});
 
 interface ImportBatchRow {
   id: string | number;

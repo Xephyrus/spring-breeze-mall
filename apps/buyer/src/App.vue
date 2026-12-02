@@ -43,8 +43,7 @@ function applySiteInfo(data: {
 
 function init() {
   const expirationTime = storage.getItem("sitelogo_expiration_time");
-  const cacheValid =
-    expirationTime && new Date() <= new Date(Number(expirationTime));
+  const cacheValid = expirationTime && new Date() <= new Date(Number(expirationTime));
   if (cacheValid) {
     applySiteInfo({
       siteName: storage.getItem("siteName"),
@@ -56,13 +55,15 @@ function init() {
 }
 
 function getSite() {
-  loadSiteSettings().then((data) => {
-    if (data) {
-      applySiteInfo(data);
-    }
-  }).catch((err) => {
-    console.warn("获取站点配置失败", err);
-  });
+  loadSiteSettings()
+    .then((data) => {
+      if (data) {
+        applySiteInfo(data);
+      }
+    })
+    .catch((err) => {
+      console.warn("获取站点配置失败", err);
+    });
 }
 
 onMounted(() => {

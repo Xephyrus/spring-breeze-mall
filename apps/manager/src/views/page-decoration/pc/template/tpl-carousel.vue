@@ -7,11 +7,7 @@
     <div class="carousel-container">
       <transition name="carousel-fade" mode="out-in">
         <div :key="currentIdx" class="slide-view">
-          <img
-            :src="currentSlide.img"
-            :alt="currentSlide.title || 'banner'"
-            class="slide-img"
-          />
+          <img :src="currentSlide.img" :alt="currentSlide.title || 'banner'" class="slide-img" />
         </div>
       </transition>
 
@@ -72,7 +68,7 @@ const props = withDefaults(
     options: () => ({}),
     componentStyle: () => ({}),
     rowStyle: () => ({}),
-  }
+  },
 );
 
 const currentIdx = ref(0);
@@ -180,7 +176,7 @@ watch(
   () => [props.options.autoPlay, props.options.interval, slidesList.value.length] as const,
   () => {
     startTimer();
-  }
+  },
 );
 
 onMounted(() => {

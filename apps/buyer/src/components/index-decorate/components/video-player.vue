@@ -21,12 +21,12 @@
       class="video-placeholder"
       :style="{
         height: `${options.height || 450}px`,
-        backgroundImage: `url(${options.coverUrl || 'https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/video/video_cover.png'})`
+        backgroundImage: `url(${options.coverUrl || 'https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/video/video_cover.png'})`,
       }"
     >
       <div class="video-play-hint">
         <span class="play-icon">▶</span>
-        <span class="hint-text">{{ options.title || '官方品牌宣传片' }}</span>
+        <span class="hint-text">{{ options.title || "官方品牌宣传片" }}</span>
       </div>
     </div>
 
@@ -45,20 +45,20 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
-import { useRouter } from 'vue-router';
+import { computed } from "vue";
+import { useRouter } from "vue-router";
 
 const router = useRouter();
 
 const props = defineProps({
   options: {
     type: Object,
-    default: () => ({})
+    default: () => ({}),
   },
   componentStyle: {
     type: Object,
-    default: () => ({})
-  }
+    default: () => ({}),
+  },
 });
 
 const customStyle = computed(() => {
@@ -66,15 +66,15 @@ const customStyle = computed(() => {
   return {
     borderRadius: Array.isArray(s.radius)
       ? `${s.radius[0]}px ${s.radius[1]}px ${s.radius[2]}px ${s.radius[3]}px`
-      : '8px'
+      : "8px",
   };
 });
 
 function handleNavigate() {
-  const url = props.options?.url ? String(props.options.url).trim() : '';
+  const url = props.options?.url ? String(props.options.url).trim() : "";
   if (!url) return;
   if (/^https?:\/\//i.test(url)) {
-    window.open(url, '_blank');
+    window.open(url, "_blank");
   } else {
     router.push(url);
   }
@@ -130,7 +130,9 @@ function handleClickPlaceholder() {
       border-radius: 12px;
       backdrop-filter: blur(4px);
       border: 1px solid rgba(255, 255, 255, 0.15);
-      transition: transform 0.2s ease, background 0.2s ease;
+      transition:
+        transform 0.2s ease,
+        background 0.2s ease;
 
       .play-icon {
         width: 48px;

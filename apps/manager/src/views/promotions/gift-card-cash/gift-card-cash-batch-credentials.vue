@@ -16,7 +16,9 @@
             :loading="exporting"
             title="导出当前制卡批次全部卡号、卡密，不受筛选和分页限制"
             @click="handleExport"
-          >导出卡密</el-button>
+          >
+            导出卡密
+          </el-button>
           <el-button @click="closePage">返回</el-button>
         </div>
       </div>
@@ -25,31 +27,18 @@
       </el-alert>
       <template v-else>
         <el-tabs :model-value="lifecycleTab" class="gcc-status-tabs" @tab-change="onLifecycleTab">
-          <el-tab-pane
-            v-for="t in statusTabList"
-            :key="t.key"
-            :name="t.key"
-            :label="t.label"
-          />
+          <el-tab-pane v-for="t in statusTabList" :key="t.key" :name="t.key" :label="t.label" />
         </el-tabs>
         <el-form ref="searchFormRef" :model="searchForm" label-width="72px" class="gcc-filter-form">
           <el-form-item label="卡号" prop="cardNo">
-            <el-input
-              v-model="searchForm.cardNo"
-              placeholder="请输入卡号"
-              clearable
-            />
+            <el-input v-model="searchForm.cardNo" placeholder="请输入卡号" clearable />
           </el-form-item>
           <el-form-item label="兑换会员" class="gcc-combo-item">
             <el-select v-model="searchForm.redeemMemberField" aria-label="兑换会员查询方式">
               <el-option label="昵称" value="nickName" />
               <el-option label="手机号" value="mobile" />
             </el-select>
-            <el-input
-              v-model="searchForm.redeemMemberKeyword"
-              placeholder="请输入"
-              clearable
-            />
+            <el-input v-model="searchForm.redeemMemberKeyword" placeholder="请输入" clearable />
           </el-form-item>
           <el-form-item label="兑换时间" prop="redeemDateRange">
             <el-date-picker
@@ -66,11 +55,7 @@
               <el-option label="昵称" value="nickName" />
               <el-option label="手机号" value="mobile" />
             </el-select>
-            <el-input
-              v-model="searchForm.activateMemberKeyword"
-              placeholder="请输入"
-              clearable
-            />
+            <el-input v-model="searchForm.activateMemberKeyword" placeholder="请输入" clearable />
           </el-form-item>
           <el-form-item label="激活时间" prop="activateDateRange">
             <el-date-picker
@@ -94,7 +79,11 @@
             <template #default="{ row }">
               <template v-if="row">
                 <span v-if="row.cardType === 'PICKUP'">提货权益</span>
-                <priceColorScheme v-else-if="hasValue(row.faceValue)" :value="row.faceValue" :color="$mainColor" />
+                <priceColorScheme
+                  v-else-if="hasValue(row.faceValue)"
+                  :value="row.faceValue"
+                  :color="$mainColor"
+                />
                 <span v-else>—</span>
               </template>
             </template>
@@ -102,7 +91,11 @@
           <el-table-column label="余额" prop="balance" width="90" align="right">
             <template #default="{ row }">
               <template v-if="row">
-                <priceColorScheme v-if="row.cardType !== 'PICKUP' && hasValue(row.balance)" :value="row.balance" :color="$mainColor" />
+                <priceColorScheme
+                  v-if="row.cardType !== 'PICKUP' && hasValue(row.balance)"
+                  :value="row.balance"
+                  :color="$mainColor"
+                />
                 <span v-else>—</span>
               </template>
             </template>
@@ -113,7 +106,12 @@
             </template>
           </el-table-column>
           <el-table-column prop="memberMobile" label="会员手机" width="120" show-overflow-tooltip />
-          <el-table-column prop="memberNickName" label="会员昵称" min-width="100" show-overflow-tooltip />
+          <el-table-column
+            prop="memberNickName"
+            label="会员昵称"
+            min-width="100"
+            show-overflow-tooltip
+          />
           <el-table-column prop="bindTime" label="绑定时间" width="165" />
           <el-table-column prop="expireTime" label="到期时间" width="165" />
           <el-table-column prop="createTime" label="创建时间" width="165" />
@@ -153,7 +151,16 @@
         </el-table>
 
         <div class="gcc-pagination">
-          <TablePager v-model:page="searchForm.pageNumber" v-model:size="searchForm.pageSize" :total="total" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[20, 50, 100]" :small="false" @current-change="changePage" @size-change="changePageSize" />
+          <TablePager
+            v-model:page="searchForm.pageNumber"
+            v-model:size="searchForm.pageSize"
+            :total="total"
+            layout="total, sizes, prev, pager, next, jumper"
+            :page-sizes="[20, 50, 100]"
+            :small="false"
+            @current-change="changePage"
+            @size-change="changePageSize"
+          />
         </div>
       </template>
     </el-card>
@@ -198,8 +205,6 @@ type CredentialRow = {
   activationMemberMobile?: string;
   activateMemberMobile?: string;
 };
-
-
 
 const STATUS_LABEL: Record<string, string> = {
   UNISSUED: "未兑换",
@@ -303,19 +308,19 @@ watch(
   () => route.query.createBatchId,
   () => {
     onRouteQueryChange();
-  }
+  },
 );
 watch(
   () => route.query.issueBatchId,
   () => {
     onRouteQueryChange();
-  }
+  },
 );
 watch(
   () => route.query.activityId,
   () => {
     onRouteQueryChange();
-  }
+  },
 );
 
 /** 判断金额是否存在，保留零金额的有效展示。 */
@@ -365,7 +370,8 @@ function closePage() {
 }
 /** 导出当前制卡批次全部凭证，复用后端 Excel 接口；错误响应不保存为文件。 */
 async function handleExport() {
-  if (exporting.value || !activityId.value || !createBatchId.value || isIssueBatchMode.value) return;
+  if (exporting.value || !activityId.value || !createBatchId.value || isIssueBatchMode.value)
+    return;
   const batchId = createBatchId.value;
   exporting.value = true;
   try {
@@ -404,7 +410,7 @@ function formatIssueMember(row: CredentialRow) {
       row.exchangeMemberNickName ||
       row.exchangeMemberName ||
       row.memberNickName,
-    row.issueMemberMobile || row.exchangeMemberMobile || row.memberMobile
+    row.issueMemberMobile || row.exchangeMemberMobile || row.memberMobile,
   );
 }
 
@@ -414,7 +420,7 @@ function formatActivationMember(row: CredentialRow) {
       row.activationMemberName ||
       row.activateMemberNickName ||
       row.activateMemberName,
-    row.activationMemberMobile || row.activateMemberMobile
+    row.activationMemberMobile || row.activateMemberMobile,
   );
 }
 
@@ -475,7 +481,7 @@ function appendMemberSearch(
   params: Record<string, unknown>,
   kind: string,
   field: string,
-  keyword: string
+  keyword: string,
 ) {
   const kw = (keyword || "").trim();
   if (!kw) {
@@ -494,11 +500,7 @@ function appendMemberSearch(
   }
 }
 
-function appendDateRange(
-  params: Record<string, unknown>,
-  kind: string,
-  range: (string | Date)[]
-) {
+function appendDateRange(params: Record<string, unknown>, kind: string, range: (string | Date)[]) {
   if (!range || !range[0] || !range[1]) {
     return;
   }
@@ -550,13 +552,13 @@ function loadList() {
     params,
     "exchange",
     searchForm.redeemMemberField,
-    searchForm.redeemMemberKeyword
+    searchForm.redeemMemberKeyword,
   );
   appendMemberSearch(
     params,
     "activation",
     searchForm.activateMemberField,
-    searchForm.activateMemberKeyword
+    searchForm.activateMemberKeyword,
   );
   appendDateRange(params, "exchange", redeemDateRange.value);
   appendDateRange(params, "activation", activateDateRange.value);

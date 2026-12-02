@@ -22,18 +22,18 @@
     <el-dialog
       v-model="showModal"
       title="快捷导航"
-      
       width="800"
-      
       :close-on-click-modal="false"
-     append-to-body destroy-on-close>
+      append-to-body
+      destroy-on-close
+    >
       <div class="modal-tab-bar">
         <el-button type="primary" size="small" @click="handleAdd">添加轮播</el-button>
         &nbsp;
         <span class="ml_10">图片尺寸:{{ data.size }}</span>
-        <span style="color: red" class="fz_12 ml_10"
-          >点击缩略图替换图片、点击颜色选择器选择背景色</span
-        >
+        <span style="color: red" class="fz_12 ml_10">
+          点击缩略图替换图片、点击颜色选择器选择背景色
+        </span>
         <table cellspacing="0">
           <thead>
             <tr>
@@ -62,18 +62,15 @@
                 />
               </td>
               <td>
-                <el-button type="info" size="small" @click="handleSelectLink(item)"
-                  >选择链接</el-button
-                >&nbsp;
+                <el-button type="info" size="small" @click="handleSelectLink(item)">
+                  选择链接
+                </el-button>
+                &nbsp;
                 <el-color-picker size="small" v-model="item.bgColor" />
                 &nbsp;
-                <el-button
-                  type="danger"
-                  plain
-                  size="small"
-                  @click="handleDel(Number(index))"
-                  >删除</el-button
-                >
+                <el-button type="danger" plain size="small" @click="handleDel(Number(index))">
+                  删除
+                </el-button>
               </td>
             </tr>
           </tbody>
@@ -84,7 +81,13 @@
     <liliDialog ref="liliDialogRef" @selectedLink="selectedLink"></liliDialog>
     <!-- 选择图片 -->
     <el-dialog v-model="picModelFlag" width="1200px" append-to-body destroy-on-close>
-      <ossManage @callback="callbackSelected" :is-component="true" :initialize="picModelFlag" :max-select="1" ref="ossManageRef" />
+      <ossManage
+        @callback="callbackSelected"
+        :is-component="true"
+        :initialize="picModelFlag"
+        :max-select="1"
+        ref="ossManageRef"
+      />
     </el-dialog>
   </div>
 </template>
@@ -165,8 +168,7 @@ function selectedLink(val: { url?: string; title?: string; ___type?: string }) {
   // 选择链接回调
   if (!selected.value) return;
   selected.value.url = formatLinkType(val);
-  selected.value.type =
-    val.___type === "other" && val.url === "" ? "link" : "other";
+  selected.value.type = val.___type === "other" && val.url === "" ? "link" : "other";
 }
 // 打开选择图片modal
 function handleSelectImg(item: Record<string, unknown>) {

@@ -7,14 +7,18 @@
           <div class="stat-inner-box">
             <div class="points-statistics-title">已发放积分数</div>
             <div class="points-statistics-subtitle">平台历史累计发放积分总量</div>
-            <div class="points-statistics-value">{{ formatNumber(pointsStatistics.totalPoint) }}</div>
+            <div class="points-statistics-value">
+              {{ formatNumber(pointsStatistics.totalPoint) }}
+            </div>
           </div>
         </el-col>
         <el-col :xs="24" :sm="12" class="points-statistics-item">
           <div class="stat-inner-box">
             <div class="points-statistics-title">未使用积分数</div>
             <div class="points-statistics-subtitle">会员账户当前剩余未使用积分总量</div>
-            <div class="points-statistics-value text-warning">{{ formatNumber(pointsStatistics.unUsedPoint) }}</div>
+            <div class="points-statistics-value text-warning">
+              {{ formatNumber(pointsStatistics.unUsedPoint) }}
+            </div>
           </div>
         </el-col>
       </el-row>
@@ -178,7 +182,15 @@
 
             <!-- 分页 -->
             <div class="pagination-wrap mt_10">
-              <TablePager v-model:page="memberSearchForm.pageNumber" v-model:size="memberSearchForm.pageSize" :total="memberTotal" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[20, 50, 100]" @current-change="changeMemberPage" @size-change="changeMemberPageSize" />
+              <TablePager
+                v-model:page="memberSearchForm.pageNumber"
+                v-model:size="memberSearchForm.pageSize"
+                :total="memberTotal"
+                layout="total, sizes, prev, pager, next, jumper"
+                :page-sizes="[20, 50, 100]"
+                @current-change="changeMemberPage"
+                @size-change="changeMemberPageSize"
+              />
             </div>
           </el-card>
         </el-tab-pane>
@@ -212,9 +224,7 @@
                 />
               </el-form-item>
               <el-form-item class="form-actions">
-                <el-button class="search-btn" type="primary" @click="handleSearch">
-                  搜索
-                </el-button>
+                <el-button class="search-btn" type="primary" @click="handleSearch">搜索</el-button>
                 <el-button @click="handleHistoryReset">重置</el-button>
               </el-form-item>
             </el-form>
@@ -251,14 +261,26 @@
               </el-table-column>
 
               <!-- 会员名称 -->
-              <el-table-column prop="memberName" label="会员名称" min-width="140" show-overflow-tooltip>
+              <el-table-column
+                prop="memberName"
+                label="会员名称"
+                min-width="140"
+                show-overflow-tooltip
+              >
                 <template #default="{ row }">
-                  <span v-if="row" class="font-semibold text-dark">{{ row.memberName || "-" }}</span>
+                  <span v-if="row" class="font-semibold text-dark">
+                    {{ row.memberName || "-" }}
+                  </span>
                 </template>
               </el-table-column>
 
               <!-- 操作内容/原因 -->
-              <el-table-column prop="content" label="操作内容" min-width="200" show-overflow-tooltip>
+              <el-table-column
+                prop="content"
+                label="操作内容"
+                min-width="200"
+                show-overflow-tooltip
+              >
                 <template #default="{ row }">
                   <span>{{ row ? row.content || "-" : "-" }}</span>
                 </template>
@@ -316,7 +338,15 @@
 
             <!-- 分页 -->
             <div class="pagination-wrap mt_10">
-              <TablePager v-model:page="searchForm.pageNumber" v-model:size="searchForm.pageSize" :total="total" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[20, 50, 100]" @current-change="handleCurrentChange" @size-change="handleSizeChange" />
+              <TablePager
+                v-model:page="searchForm.pageNumber"
+                v-model:size="searchForm.pageSize"
+                :total="total"
+                layout="total, sizes, prev, pager, next, jumper"
+                :page-sizes="[20, 50, 100]"
+                @current-change="handleCurrentChange"
+                @size-change="handleSizeChange"
+              />
             </div>
           </el-card>
         </el-tab-pane>
@@ -395,9 +425,6 @@ const pointsStatistics = ref({
   unUsedPoint: 0,
 });
 
-
-
-
 function detail(row: MemberRow) {
   customRouterPush({ name: "member-detail", query: { id: row.id } });
 }
@@ -459,8 +486,6 @@ function handleMemberReset() {
   memberSearchForm.pageNumber = 1;
   getMemberList();
 }
-
-
 
 onMounted(() => {
   init();

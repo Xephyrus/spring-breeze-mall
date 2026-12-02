@@ -3,11 +3,7 @@
     <!-- 拖拽栏 ，展示栏  -->
     <div class="model-view">
       <div class="model-view-menu">
-        <div
-          v-for="grp in modelGroups"
-          :key="grp.key"
-          class="model-group"
-        >
+        <div v-for="grp in modelGroups" :key="grp.key" class="model-group">
           <div class="model-group-title">{{ grp.title }}</div>
           <draggable
             class="model-view-menu-item"
@@ -68,21 +64,21 @@
                 </div>
                 <div v-if="element.hidden" class="floor-hidden-mask">已隐藏</div>
                 <div v-if="selected == index" class="floor-tools">
-                  <el-icon
-                    :class="{ disabled: index === 0 }"
-                    @click="moveComponent(index, -1)"
-                    ><Top
-                  /></el-icon>
+                  <el-icon :class="{ disabled: index === 0 }" @click="moveComponent(index, -1)">
+                    <Top />
+                  </el-icon>
                   <el-icon
                     :class="{ disabled: index === contentData.list.length - 1 }"
                     @click="moveComponent(index, 1)"
-                    ><Bottom
-                  /></el-icon>
+                  >
+                    <Bottom />
+                  </el-icon>
                   <el-icon @click="copyComponent(index)"><CopyDocument /></el-icon>
                   <el-icon @click="closeComponent(index)"><Delete /></el-icon>
-                  <el-icon @click="toggleHide(index)"
-                    ><View v-if="!element.hidden" /><Hide v-else
-                  /></el-icon>
+                  <el-icon @click="toggleHide(index)">
+                    <View v-if="!element.hidden" />
+                    <Hide v-else />
+                  </el-icon>
                 </div>
               </div>
             </template>
@@ -219,7 +215,7 @@ watch(
   (val) => {
     appStore.styleStore = val as never;
   },
-  { deep: true, immediate: true }
+  { deep: true, immediate: true },
 );
 
 // 画布背景：背景色或背景图（拉伸/缩放/填充）
@@ -229,8 +225,7 @@ const canvasStyle = computed(() => {
     const size =
       ({ stretch: "100% 100%", contain: "contain", cover: "cover" } as Record<string, string>)[
         d.bgFill
-      ] ||
-      "100% 100%";
+      ] || "100% 100%";
     return {
       backgroundImage: `url(${d.bgImage})`,
       backgroundSize: size,
@@ -311,7 +306,12 @@ function init(): void {
   }
 
   if (!route.query.id) {
-    if (route.query.mode !== "add" && (!route.query.pagetype || route.query.pagetype === "INDEX" || route.query.pagetype === "STORE")) {
+    if (
+      route.query.mode !== "add" &&
+      (!route.query.pagetype ||
+        route.query.pagetype === "INDEX" ||
+        route.query.pagetype === "STORE")
+    ) {
       API_Other.getHomeList({
         pageNumber: 1,
         pageSize: 10,
@@ -428,7 +428,9 @@ function toggleHide(index: number): void {
   item.hidden = !item.hidden;
 }
 // 右侧栏回调（广告魔方风格切换等）
-function handleDrawer(val: DecorateItem & { options?: Record<string, unknown>; type?: string }): void {
+function handleDrawer(
+  val: DecorateItem & { options?: Record<string, unknown>; type?: string },
+): void {
   let newIndex = selected.value;
   decorateData.value = {};
   contentData.value.list[newIndex] = {
@@ -438,9 +440,7 @@ function handleDrawer(val: DecorateItem & { options?: Record<string, unknown>; t
     },
     model: val.type,
   };
-  contentData.value.list = JSON.parse(
-    JSON.stringify(contentData.value.list)
-  );
+  contentData.value.list = JSON.parse(JSON.stringify(contentData.value.list));
   decorateData.value = contentData.value.list[newIndex];
 }
 

@@ -1,7 +1,13 @@
 <template>
   <div class="search">
     <el-card>
-      <el-form ref="searchFormRef" :model="searchForm" inline label-width="70px" class="search-form">
+      <el-form
+        ref="searchFormRef"
+        :model="searchForm"
+        inline
+        label-width="70px"
+        class="search-form"
+      >
         <el-form-item label="用户名">
           <el-input
             v-model="searchForm.username"
@@ -45,7 +51,13 @@
         @selection-change="showSelect"
       >
         <el-table-column type="selection" width="60" align="center" fixed="left" />
-        <el-table-column prop="username" label="用户名" min-width="120" sortable="custom" fixed="left" />
+        <el-table-column
+          prop="username"
+          label="用户名"
+          min-width="120"
+          sortable="custom"
+          fixed="left"
+        />
         <el-table-column label="头像" width="80" align="center">
           <template #default="{ row }">
             <el-avatar v-if="row" :src="row.avatar" />
@@ -77,7 +89,15 @@
       </el-table>
 
       <div class="mt_10" style="display: flex; justify-content: flex-end">
-        <TablePager v-model:page="searchForm.pageNumber" v-model:size="searchForm.pageSize" :total="total" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[20, 50, 100]" @current-change="changePage" @size-change="changePageSize" />
+        <TablePager
+          v-model:page="searchForm.pageNumber"
+          v-model:size="searchForm.pageSize"
+          :total="total"
+          layout="total, sizes, prev, pager, next, jumper"
+          :page-sizes="[20, 50, 100]"
+          @current-change="changePage"
+          @size-change="changePageSize"
+        />
       </div>
     </el-card>
 
@@ -98,7 +118,12 @@
           <el-input v-model="form.nickName" autocomplete="off" />
         </el-form-item>
         <el-form-item v-if="modalType == 0" label="密码" prop="password" :error="errorPass">
-          <el-input v-model="form.password" type="password" show-password autocomplete="new-password" />
+          <el-input
+            v-model="form.password"
+            type="password"
+            show-password
+            autocomplete="new-password"
+          />
         </el-form-item>
         <el-form-item label="邮箱" prop="email">
           <el-input v-model="form.email" />
@@ -114,7 +139,12 @@
         </el-form-item>
         <el-form-item label="角色" prop="roles">
           <el-select v-model="form.roles" multiple style="width: 100%">
-            <el-option v-for="item in roleList" :key="item.id" :value="item.id ?? 0" :label="item.name ?? ''" />
+            <el-option
+              v-for="item in roleList"
+              :key="item.id"
+              :value="item.id ?? 0"
+              :label="item.name ?? ''"
+            />
           </el-select>
         </el-form-item>
       </el-form>
@@ -332,7 +362,12 @@ function resetPass() {
     ElMessage.warning("请选中数据后重试!");
     return;
   }
-  ElMessageBox.confirm("您确认要重置所选的 " + selectCount.value + " 条用户数据密码为【123456】?", "确认重置", { type: "warning" }).then(() => {
+  ElMessageBox.confirm(
+    "您确认要重置所选的 " + selectCount.value + " 条用户数据密码为【123456】?",
+    "确认重置",
+    { type: "warning" },
+  )
+    .then(() => {
       let ids = "";
       selectList.value.forEach(function (e) {
         ids += e.id + ",";
@@ -345,7 +380,8 @@ function resetPass() {
           getUserList();
         }
       });
-  }).catch(() => {});
+    })
+    .catch(() => {});
 }
 
 function submitUser() {
@@ -449,37 +485,43 @@ function edit(v: UserRow) {
 
 function enable(v: UserRow) {
   let params = { status: true };
-  ElMessageBox.confirm("您确认要启用用户 " + v.username + " ?", "确认启用", { type: "warning" }).then(() => {
+  ElMessageBox.confirm("您确认要启用用户 " + v.username + " ?", "确认启用", { type: "warning" })
+    .then(() => {
       enableUser(String(v.id ?? ""), params).then((res) => {
         if (res.success) {
           ElMessage.success("操作成功");
           getUserList();
         }
       });
-  }).catch(() => {});
+    })
+    .catch(() => {});
 }
 
 function disable(v: UserRow) {
   let params = { status: false };
-  ElMessageBox.confirm("您确认要禁用用户 " + v.username + " ?", "确认禁用", { type: "warning" }).then(() => {
+  ElMessageBox.confirm("您确认要禁用用户 " + v.username + " ?", "确认禁用", { type: "warning" })
+    .then(() => {
       enableUser(String(v.id ?? ""), params).then((res) => {
         if (res.success) {
           ElMessage.success("操作成功");
           getUserList();
         }
       });
-  }).catch(() => {});
+    })
+    .catch(() => {});
 }
 
 function remove(v: UserRow) {
-  ElMessageBox.confirm("您确认要删除用户 " + v.username + " ?", "确认删除", { type: "warning" }).then(() => {
+  ElMessageBox.confirm("您确认要删除用户 " + v.username + " ?", "确认删除", { type: "warning" })
+    .then(() => {
       deleteUser(String(v.id ?? "")).then((res) => {
         if (res.success) {
           ElMessage.success("删除成功");
           getUserList();
         }
       });
-  }).catch(() => {});
+    })
+    .catch(() => {});
 }
 
 function showSelect(e: UserRow[]) {
@@ -496,7 +538,10 @@ function delAll() {
     ElMessage.warning("您还未选择要删除的数据");
     return;
   }
-  ElMessageBox.confirm("您确认要删除所选的 " + selectCount.value + " 条数据?", "确认删除", { type: "warning" }).then(() => {
+  ElMessageBox.confirm("您确认要删除所选的 " + selectCount.value + " 条数据?", "确认删除", {
+    type: "warning",
+  })
+    .then(() => {
       let ids = "";
       selectList.value.forEach(function (e) {
         ids += e.id + ",";
@@ -509,7 +554,8 @@ function delAll() {
           getUserList();
         }
       });
-  }).catch(() => {});
+    })
+    .catch(() => {});
 }
 
 onMounted(() => {

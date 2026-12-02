@@ -12,18 +12,20 @@
 </template>
 
 <script setup lang="ts">
-defineOptions({ name: 'Main' })
+defineOptions({ name: "Main" });
 
 defineProps({
-  _Title: { // 描述内容
+  _Title: {
+    // 描述内容
     type: null,
-    default: '暂无更多'
+    default: "暂无更多",
   },
-  _Size: { // 图片大小
+  _Size: {
+    // 图片大小
     type: Number,
-    default: 150
-  }
-})
+    default: 150,
+  },
+});
 </script>
 
 <style scoped lang="scss">
@@ -31,10 +33,8 @@ defineProps({
   margin: 30px 0;
   text-align: center;
   width: 100%;
-
 }
 p {
   cursor: pointer;
-
 }
 </style>

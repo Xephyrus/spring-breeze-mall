@@ -15,13 +15,7 @@
       </div>
     </el-card>
 
-    <el-form
-      ref="formRef"
-      :model="form"
-      label-width="110px"
-      :rules="formRule"
-      class="main-form"
-    >
+    <el-form ref="formRef" :model="form" label-width="110px" :rules="formRule" class="main-form">
       <!-- 活动时间设置卡片 -->
       <el-card shadow="never" class="info-card mt_10">
         <div class="section-header">
@@ -29,11 +23,7 @@
           <span class="section-title">活动时间设置</span>
         </div>
 
-        <el-form-item
-          label="活动时间"
-          prop="rangeTime"
-          class="bargain-activity-time-form-item"
-        >
+        <el-form-item label="活动时间" prop="rangeTime" class="bargain-activity-time-form-item">
           <el-date-picker
             v-model="form.rangeTime"
             type="datetimerange"
@@ -77,7 +67,12 @@
             >
               清空商品
             </el-button>
-            <el-button v-if="form.promotionGoodsList.length" type="primary" :icon="Plus" @click="openSkuList">
+            <el-button
+              v-if="form.promotionGoodsList.length"
+              type="primary"
+              :icon="Plus"
+              @click="openSkuList"
+            >
               选择商品
             </el-button>
           </div>
@@ -99,26 +94,26 @@
             <el-table-column label="商品信息" min-width="290">
               <template #default="{ row }">
                 <div class="product-info">
-                <div v-if="row && row.thumbnail" class="goods-thumb-box">
-                  <el-image
-                    :src="row.thumbnail"
-                    fit="cover"
-                    preview-teleported
-                    :preview-src-list="[row.thumbnail]"
-                    class="goods-thumb-img"
-                  >
-                    <template #error>
-                      <div class="thumb-slot">无图</div>
-                    </template>
-                  </el-image>
-                </div>
-                <div v-else class="goods-thumb-box thumb-slot">无图</div>
-                <div v-if="row" class="product-details">
-                  <div class="product-name text-dark" :title="row.goodsName">{{ row.goodsName || "-" }}</div>
-                  <div v-if="row.skuId" class="sku-sub-text font-mono">
-                    SKU: {{ row.skuId }}
+                  <div v-if="row && row.thumbnail" class="goods-thumb-box">
+                    <el-image
+                      :src="row.thumbnail"
+                      fit="cover"
+                      preview-teleported
+                      :preview-src-list="[row.thumbnail]"
+                      class="goods-thumb-img"
+                    >
+                      <template #error>
+                        <div class="thumb-slot">无图</div>
+                      </template>
+                    </el-image>
                   </div>
-                </div>
+                  <div v-else class="goods-thumb-box thumb-slot">无图</div>
+                  <div v-if="row" class="product-details">
+                    <div class="product-name text-dark" :title="row.goodsName">
+                      {{ row.goodsName || "-" }}
+                    </div>
+                    <div v-if="row.skuId" class="sku-sub-text font-mono">SKU: {{ row.skuId }}</div>
+                  </div>
                 </div>
               </template>
             </el-table-column>
@@ -156,7 +151,10 @@
               <template #default="{ $index }">
                 <el-input-number
                   :model-value="form.promotionGoodsList[$index]?.settlementPrice"
-                  @update:model-value="(v: number | undefined) => (form.promotionGoodsList[$index].settlementPrice = Number(v ?? 0))"
+                  @update:model-value="
+                    (v: number | undefined) =>
+                      (form.promotionGoodsList[$index].settlementPrice = Number(v ?? 0))
+                  "
                   :min="0"
                   :precision="2"
                   :controls="false"
@@ -171,7 +169,10 @@
               <template #default="{ $index }">
                 <el-input-number
                   :model-value="form.promotionGoodsList[$index]?.lowestPrice"
-                  @update:model-value="(v: number | undefined) => (form.promotionGoodsList[$index].lowestPrice = Number(v ?? 0))"
+                  @update:model-value="
+                    (v: number | undefined) =>
+                      (form.promotionGoodsList[$index].lowestPrice = Number(v ?? 0))
+                  "
                   :min="0"
                   :precision="2"
                   :controls="false"
@@ -186,7 +187,10 @@
               <template #default="{ $index }">
                 <el-input-number
                   :model-value="form.promotionGoodsList[$index]?.highestPrice"
-                  @update:model-value="(v: number | undefined) => (form.promotionGoodsList[$index].highestPrice = Number(v ?? 0))"
+                  @update:model-value="
+                    (v: number | undefined) =>
+                      (form.promotionGoodsList[$index].highestPrice = Number(v ?? 0))
+                  "
                   :min="0"
                   :precision="2"
                   :controls="false"
@@ -201,7 +205,10 @@
               <template #default="{ $index }">
                 <el-input-number
                   :model-value="form.promotionGoodsList[$index]?.stock"
-                  @update:model-value="(v: number | undefined) => (form.promotionGoodsList[$index].stock = Number(v ?? 0))"
+                  @update:model-value="
+                    (v: number | undefined) =>
+                      (form.promotionGoodsList[$index].stock = Number(v ?? 0))
+                  "
                   :min="1"
                   :precision="0"
                   :controls="false"
@@ -214,18 +221,14 @@
             <!-- 操作 -->
             <el-table-column label="操作" width="80" align="center" fixed="right">
               <template #default="{ $index }">
-                <el-button
-                  type="danger"
-                  link
-                  @click="delGoods($index)"
-                >
-                  删除
-                </el-button>
+                <el-button type="danger" link @click="delGoods($index)">删除</el-button>
               </template>
             </el-table-column>
           </el-table>
           <div v-else class="goods-empty">
-            <div class="empty-icon"><el-icon :size="28"><ShoppingBag /></el-icon></div>
+            <div class="empty-icon">
+              <el-icon :size="28"><ShoppingBag /></el-icon>
+            </div>
             <h3>选择参与砍价的商品</h3>
             <p>添加商品后，可逐项设置结算价格、可砍金额和活动库存</p>
             <el-button type="primary" :icon="Plus" @click="openSkuList">选择活动商品</el-button>
@@ -236,16 +239,16 @@
       <!-- 底部操作栏 -->
       <el-card shadow="never" class="footer-card mt_10">
         <div class="footer-actions">
-          <span class="footer-summary">已选 <strong>{{ form.promotionGoodsList.length }}</strong> 件商品</span>
+          <span class="footer-summary">
+            已选
+            <strong>{{ form.promotionGoodsList.length }}</strong>
+            件商品
+          </span>
           <div class="footer-buttons">
-          <el-button @click="closeCurrentPage">取消</el-button>
-          <el-button
-            type="primary"
-            :loading="submitLoading"
-            @click="handleSubmit"
-          >
-            提交创建
-          </el-button>
+            <el-button @click="closeCurrentPage">取消</el-button>
+            <el-button type="primary" :loading="submitLoading" @click="handleSubmit">
+              提交创建
+            </el-button>
           </div>
         </div>
       </el-card>
@@ -406,7 +409,7 @@ function handleSubmit() {
         ElMessage.error(
           eCoupon
             ? `商品【${res.goodsName}】结算价格不能小于0且不能超过商品原价`
-            : `商品【${res.goodsName}】结算价格不能为0且不能超过商品原价`
+            : `商品【${res.goodsName}】结算价格不能为0且不能超过商品原价`,
         );
         break;
       }
@@ -434,7 +437,7 @@ function handleSubmit() {
         ElMessage.error(
           eCoupon
             ? `商品【${res.goodsName}】最低可砍金额不能小于0`
-            : `商品【${res.goodsName}】最低可砍金额不能为0`
+            : `商品【${res.goodsName}】最低可砍金额不能为0`,
         );
         break;
       }
@@ -497,9 +500,7 @@ function delGoods(index: number) {
 function delBatch() {
   if (!selectedGoods.value.length) return;
   const skuIds = new Set(selectedGoods.value.map((g) => g.skuId ?? g.id));
-  form.promotionGoodsList = form.promotionGoodsList.filter(
-    (g) => !skuIds.has(g.skuId ?? g.id)
-  );
+  form.promotionGoodsList = form.promotionGoodsList.filter((g) => !skuIds.has(g.skuId ?? g.id));
   selectedGoods.value = [];
   touchPromotionGoodsValidate();
 }
@@ -751,31 +752,126 @@ function selectedGoodsData(item: SkuRow[]) {
     }
   }
 
-  .page-description { margin: 8px 0 0; color: var(--el-text-color-secondary); font-size: 13px; }
-  .section-number { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 28px; height: 28px; border-radius: 7px; background: var(--el-color-primary-light-9); color: var(--el-color-primary); font-size: 12px; font-weight: 500; }
-  .bargain-activity-time-form-item { margin: 16px 0 0 36px; }
-  .bargain-activity-time-form-item :deep(.el-form-item__content) { min-width: 0; }
-  :deep(.activity-date-picker.el-date-editor) { flex: 0 1 520px; width: 520px; max-width: 100%; }
-  .goods-empty { width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 230px; border: 1px dashed var(--el-border-color); border-radius: 8px; background: var(--el-fill-color-lighter); padding: 24px 20px; text-align: center; }
-  .empty-icon { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 16px; color: var(--el-color-primary); background: var(--el-color-primary-light-9); margin-bottom: 16px; }
-  .goods-empty h3 { margin: 0; font-size: 16px; font-weight: 500; color: var(--el-text-color-primary); }
-  .goods-empty p { margin: 8px 0 20px; font-size: 13px; color: var(--el-text-color-secondary); line-height: 1.6; }
-  .product-info { display: flex; align-items: center; gap: 12px; padding: 8px 0; }
-  .product-details { min-width: 0; }
-  .product-name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.6; }
-  .sku-sub-text { overflow-wrap: anywhere; }
-  .footer-summary { font-size: 13px; color: var(--el-text-color-secondary); }
-  .footer-summary strong { color: var(--el-color-primary); font-weight: 500; padding: 0 4px; }
-  .footer-buttons { display: flex; gap: 12px; }
-  .footer-buttons :deep(.el-button + .el-button) { margin-left: 0; }
+  .page-description {
+    margin: 8px 0 0;
+    color: var(--el-text-color-secondary);
+    font-size: 13px;
+  }
+  .section-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 28px;
+    height: 28px;
+    border-radius: 7px;
+    background: var(--el-color-primary-light-9);
+    color: var(--el-color-primary);
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .bargain-activity-time-form-item {
+    margin: 16px 0 0 36px;
+  }
+  .bargain-activity-time-form-item :deep(.el-form-item__content) {
+    min-width: 0;
+  }
+  :deep(.activity-date-picker.el-date-editor) {
+    flex: 0 1 520px;
+    width: 520px;
+    max-width: 100%;
+  }
+  .goods-empty {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 230px;
+    border: 1px dashed var(--el-border-color);
+    border-radius: 8px;
+    background: var(--el-fill-color-lighter);
+    padding: 24px 20px;
+    text-align: center;
+  }
+  .empty-icon {
+    display: grid;
+    place-items: center;
+    width: 60px;
+    height: 60px;
+    border-radius: 16px;
+    color: var(--el-color-primary);
+    background: var(--el-color-primary-light-9);
+    margin-bottom: 16px;
+  }
+  .goods-empty h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--el-text-color-primary);
+  }
+  .goods-empty p {
+    margin: 8px 0 20px;
+    font-size: 13px;
+    color: var(--el-text-color-secondary);
+    line-height: 1.6;
+  }
+  .product-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 0;
+  }
+  .product-details {
+    min-width: 0;
+  }
+  .product-name {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    line-height: 1.6;
+  }
+  .sku-sub-text {
+    overflow-wrap: anywhere;
+  }
+  .footer-summary {
+    font-size: 13px;
+    color: var(--el-text-color-secondary);
+  }
+  .footer-summary strong {
+    color: var(--el-color-primary);
+    font-weight: 500;
+    padding: 0 4px;
+  }
+  .footer-buttons {
+    display: flex;
+    gap: 12px;
+  }
+  .footer-buttons :deep(.el-button + .el-button) {
+    margin-left: 0;
+  }
   @media (max-width: 768px) {
     padding: 8px 8px 20px;
-    .page-header-row, .card-header-bar { flex-wrap: wrap; gap: 16px; }
-    .info-card :deep(.el-card__body) { padding: 16px; }
-    .bargain-activity-time-form-item { margin-left: 0; }
-    .bargain-activity-time-form-item :deep(.el-form-item__label) { width: 80px !important; }
-    .header-title-group { flex-wrap: wrap; }
-    .footer-card :deep(.el-card__body) { padding: 14px 16px; }
+    .page-header-row,
+    .card-header-bar {
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .info-card :deep(.el-card__body) {
+      padding: 16px;
+    }
+    .bargain-activity-time-form-item {
+      margin-left: 0;
+    }
+    .bargain-activity-time-form-item :deep(.el-form-item__label) {
+      width: 80px !important;
+    }
+    .header-title-group {
+      flex-wrap: wrap;
+    }
+    .footer-card :deep(.el-card__body) {
+      padding: 14px 16px;
+    }
   }
 }
 </style>

@@ -13,7 +13,9 @@
           >
             <div class="user-icon">
               <div class="user-img">
-                <el-avatar :src="userInfo.face" :size="96" class="mb_10"><el-icon><User /></el-icon></el-avatar>
+                <el-avatar :src="userInfo.face" :size="96" class="mb_10">
+                  <el-icon><User /></el-icon>
+                </el-avatar>
               </div>
               <p>{{ userInfo.nickName }}</p>
             </div>
@@ -35,7 +37,9 @@
                 >
                   <el-icon><component :is="menuIcon(chlidren.icon)" /></el-icon>
                   <span>{{ chlidren.title }}</span>
-                  <span v-if="chlidren.path === 'msg-list' && unreadMsg > 0" class="menu-badge">{{ unreadLabel }}</span>
+                  <span v-if="chlidren.path === 'msg-list' && unreadMsg > 0" class="menu-badge">
+                    {{ unreadLabel }}
+                  </span>
                 </el-menu-item>
               </el-sub-menu>
             </template>
@@ -70,7 +74,7 @@ import {
   User,
   Wallet,
   Warning,
-} from '@element-plus/icons-vue';
+} from "@element-plus/icons-vue";
 import menuList from "./menu";
 import { asVo } from "@/types/vo/common";
 import type { MemberInfo } from "@/types/vo/common";
@@ -244,7 +248,9 @@ body.buyer-user-center {
     border-radius: var(--el-border-radius-base);
   }
 
-  .user-home-page .content .el-button:not(.el-button--small):not(.el-button--large):not(.is-link):not(.is-text),
+  .user-home-page
+    .content
+    .el-button:not(.el-button--small):not(.el-button--large):not(.is-link):not(.is-text),
   .el-overlay .el-button:not(.el-button--small):not(.el-button--large):not(.is-link):not(.is-text) {
     height: 40px;
     padding: 12px 19px;

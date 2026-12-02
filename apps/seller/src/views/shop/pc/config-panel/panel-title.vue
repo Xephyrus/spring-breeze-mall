@@ -12,7 +12,11 @@
       <div class="form-item mt-10">
         <span class="item-label">标题图标 / 徽标图片 (可选)</span>
         <div class="title-icon-picker-row">
-          <div class="icon-thumb-preview" @click="handleSelectTitleImg" title="点击选择/更换标题图标">
+          <div
+            class="icon-thumb-preview"
+            @click="handleSelectTitleImg"
+            title="点击选择/更换标题图标"
+          >
             <img v-if="titleImgVal" :src="titleImgVal" class="title-img" alt="" />
             <div v-else class="icon-placeholder">
               <el-icon><Picture /></el-icon>
@@ -66,13 +70,20 @@
         <div class="link-current-tag" v-if="options.titleUrl">
           <span class="tag-label">当前链接:</span>
           <span class="tag-val" :title="options.titleUrl">{{ options.titleUrl }}</span>
-          <el-icon class="url-clear-icon" title="清除链接" @click.stop="options.titleUrl = ''"><Close /></el-icon>
+          <el-icon class="url-clear-icon" title="清除链接" @click.stop="options.titleUrl = ''">
+            <Close />
+          </el-icon>
         </div>
       </div>
 
       <div class="form-item mt-10">
         <span class="item-label">副标题文字</span>
-        <el-input v-model="options.subtitle" size="small" placeholder="如：精选爆款 每日早十点上新" clearable />
+        <el-input
+          v-model="options.subtitle"
+          size="small"
+          placeholder="如：精选爆款 每日早十点上新"
+          clearable
+        />
       </div>
 
       <div class="form-item flex-row mt-10">
@@ -121,7 +132,9 @@
           <div class="link-current-tag" v-if="options.moreUrl">
             <span class="tag-label">当前链接:</span>
             <span class="tag-val" :title="options.moreUrl">{{ options.moreUrl }}</span>
-            <el-icon class="url-clear-icon" title="清除链接" @click.stop="options.moreUrl = ''"><Close /></el-icon>
+            <el-icon class="url-clear-icon" title="清除链接" @click.stop="options.moreUrl = ''">
+              <Close />
+            </el-icon>
           </div>
         </div>
       </template>
@@ -130,19 +143,19 @@
 </template>
 
 <script setup lang="ts">
-import { computed, inject } from 'vue';
-import { Link, Picture, Close } from '@element-plus/icons-vue';
-import { ElMessageBox } from 'element-plus';
+import { computed, inject } from "vue";
+import { Link, Picture, Close } from "@element-plus/icons-vue";
+import { ElMessageBox } from "element-plus";
 
 const props = defineProps({
   component: {
     type: Object,
-    required: true
+    required: true,
   },
   options: {
     type: Object,
-    required: true
-  }
+    required: true,
+  },
 });
 
 // 注入来自 pc/index.vue 的全局选择器
@@ -155,18 +168,18 @@ type LinkPickerFn = (
   selected?: unknown,
 ) => void;
 
-const openImagePicker = inject<ImagePickerFn | null>('openImagePicker', null);
+const openImagePicker = inject<ImagePickerFn | null>("openImagePicker", null);
 
-const openLinkPicker = inject<LinkPickerFn | null>('openLinkPicker', null);
+const openLinkPicker = inject<LinkPickerFn | null>("openLinkPicker", null);
 
 const titleImgVal = computed({
   get() {
-    return props.options.titleImg || props.options.icon || '';
+    return props.options.titleImg || props.options.icon || "";
   },
   set(v) {
     props.options.titleImg = v;
     props.options.icon = v;
-  }
+  },
 });
 
 // 1. 选择前缀图片
@@ -179,12 +192,12 @@ function handleSelectTitleImg() {
       }
     });
   } else {
-    ElMessageBox.prompt('请输入标题图标图片 URL：', '选择标题图标', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      inputValue: props.options.titleImg || props.options.icon || '',
+    ElMessageBox.prompt("请输入标题图标图片 URL：", "选择标题图标", {
+      confirmButtonText: "确定",
+      cancelButtonText: "取消",
+      inputValue: props.options.titleImg || props.options.icon || "",
       inputPattern: /^\S+$/,
-      inputErrorMessage: '图片地址不能为空'
+      inputErrorMessage: "图片地址不能为空",
     })
       .then(({ value }) => {
         props.options.titleImg = value.trim();
@@ -201,12 +214,12 @@ function handleSelectTitleLink() {
       if (url) props.options.titleUrl = url;
     });
   } else {
-    ElMessageBox.prompt('请输入主标题跳转链接：', '设置标题链接', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      inputValue: props.options.titleUrl || '',
+    ElMessageBox.prompt("请输入主标题跳转链接：", "设置标题链接", {
+      confirmButtonText: "确定",
+      cancelButtonText: "取消",
+      inputValue: props.options.titleUrl || "",
       inputPattern: /^\S+$/,
-      inputErrorMessage: '链接不能为空'
+      inputErrorMessage: "链接不能为空",
     })
       .then(({ value }) => {
         props.options.titleUrl = value.trim();
@@ -222,12 +235,12 @@ function handleSelectMoreLink() {
       if (url) props.options.moreUrl = url;
     });
   } else {
-    ElMessageBox.prompt('请输入“查看更多”跳转链接：', '设置更多链接', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      inputValue: props.options.moreUrl || '',
+    ElMessageBox.prompt("请输入“查看更多”跳转链接：", "设置更多链接", {
+      confirmButtonText: "确定",
+      cancelButtonText: "取消",
+      inputValue: props.options.moreUrl || "",
       inputPattern: /^\S+$/,
-      inputErrorMessage: '链接不能为空'
+      inputErrorMessage: "链接不能为空",
     })
       .then(({ value }) => {
         props.options.moreUrl = value.trim();

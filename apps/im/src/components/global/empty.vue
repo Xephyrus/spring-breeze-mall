@@ -11,19 +11,19 @@
 import { noOncallImage } from "@/assets/images";
 
 defineOptions({
-  name: 'Empty',
-})
+  name: "Empty",
+});
 
 defineProps({
   text: {
     type: String,
-    default: '数据为空...',
+    default: "数据为空...",
   },
   src: {
     type: String,
     default: noOncallImage,
   },
-})
+});
 </script>
 <style lang="scss" scoped>
 .empty-content {

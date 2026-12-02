@@ -4,38 +4,36 @@
       <template #extra>
         <el-button class="del-btn" @click="clearAll" type="primary">删除全部</el-button>
       </template>
-    <!-- 订单列表 -->
-    <el-skeleton v-if="spinShow" :rows="5" animated />
-    <el-empty v-else-if="queryFailed" description="加载失败，请重试"><el-button type="primary" @click="getList">重新加载</el-button></el-empty>
-    <empty v-else-if="list.length === 0" />
-    <ul class="track-list" v-else>
-      <li
-        v-for="(item, index) in list"
-        :key="index"
-        @click="goodsDetail(item.id, item.goodsId)"
-      >
-        <div class="thumb">
-          <img :src="item.thumbnail" loading="lazy" decoding="async" :alt="item.goodsName" />
-        </div>
-        <p class="goods-name">{{ item.goodsName }}</p>
-        <p class="goods-price">{{ $filters.unitPrice(item.price, "￥") }}</p>
-        <span class="del-icon" @click.stop="clearById(item.goodsId)">
-          <el-icon><Delete /></el-icon>
-        </span>
-      </li>
-    </ul>
-    <!-- 分页 -->
-    <div class="page-size">
-      <el-pagination
-        v-model:current-page="params.pageNumber"
-        v-model:page-size="params.pageSize"
-        :total="total"
-        :page-sizes="[20, 50, 100]"
-        layout="sizes, prev, pager, next, jumper"
-        @current-change="changePageNum"
-        @size-change="changePageSize"
-      />
-    </div>
+      <!-- 订单列表 -->
+      <el-skeleton v-if="spinShow" :rows="5" animated />
+      <el-empty v-else-if="queryFailed" description="加载失败，请重试">
+        <el-button type="primary" @click="getList">重新加载</el-button>
+      </el-empty>
+      <empty v-else-if="list.length === 0" />
+      <ul class="track-list" v-else>
+        <li v-for="(item, index) in list" :key="index" @click="goodsDetail(item.id, item.goodsId)">
+          <div class="thumb">
+            <img :src="item.thumbnail" loading="lazy" decoding="async" :alt="item.goodsName" />
+          </div>
+          <p class="goods-name">{{ item.goodsName }}</p>
+          <p class="goods-price">{{ $filters.unitPrice(item.price, "￥") }}</p>
+          <span class="del-icon" @click.stop="clearById(item.goodsId)">
+            <el-icon><Delete /></el-icon>
+          </span>
+        </li>
+      </ul>
+      <!-- 分页 -->
+      <div class="page-size">
+        <el-pagination
+          v-model:current-page="params.pageNumber"
+          v-model:page-size="params.pageSize"
+          :total="total"
+          :page-sizes="[20, 50, 100]"
+          layout="sizes, prev, pager, next, jumper"
+          @current-change="changePageNum"
+          @size-change="changePageSize"
+        />
+      </div>
     </UserCenterLayout>
   </div>
 </template>
@@ -45,7 +43,7 @@ import { catchHandledRequestError } from "@/utils/request-error";
 import { onMounted, reactive, ref } from "vue";
 import { useRouter } from "vue-router";
 import { Message, Modal } from "@/utils/message";
-import { Delete } from '@element-plus/icons-vue';
+import { Delete } from "@element-plus/icons-vue";
 import { tracksList, clearTracks, clearTracksById } from "@/api/member";
 import { asPage } from "@/types/vo/common";
 import type { CollectRow, Id, PageQuery } from "@/types/vo/common";
@@ -123,29 +121,32 @@ function getList() {
   const version = ++listRequestVersion;
   queryFailed.value = false;
   spinShow.value = true;
-  tracksList(params).then((res) => {
-    if (version !== listRequestVersion) return;
-    const page = asPage<CollectRow>(res.result);
-    if (res.success && page.records.length) {
-      list.value = page.records.filter(item =>{
-        return item != null
-      });
-      total.value = page.total
-    } else {
+  tracksList(params)
+    .then((res) => {
+      if (version !== listRequestVersion) return;
+      const page = asPage<CollectRow>(res.result);
+      if (res.success && page.records.length) {
+        list.value = page.records.filter((item) => {
+          return item != null;
+        });
+        total.value = page.total;
+      } else {
+        list.value = [];
+      }
+    })
+    .catch((error) => {
+      if (version !== listRequestVersion) {
+        catchHandledRequestError(error);
+        return;
+      }
+      queryFailed.value = true;
       list.value = [];
-    }
-  }).catch((error) => {
-    if (version !== listRequestVersion) {
+      total.value = 0;
       catchHandledRequestError(error);
-      return;
-    }
-    queryFailed.value = true;
-    list.value = [];
-    total.value = 0;
-    catchHandledRequestError(error);
-  }).finally(() => {
-    if (version === listRequestVersion) spinShow.value = false;
-  });
+    })
+    .finally(() => {
+      if (version === listRequestVersion) spinShow.value = false;
+    });
 }
 
 onMounted(() => {

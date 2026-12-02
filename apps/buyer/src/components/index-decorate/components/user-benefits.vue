@@ -6,13 +6,15 @@
         <img v-if="displayAvatar" :src="displayAvatar" alt="用户头像" />
         <div v-else class="avatar-placeholder">
           <svg viewBox="0 0 24 24" width="22" height="22" fill="#ffffff">
-            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
+            <path
+              d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"
+            />
           </svg>
         </div>
       </div>
 
       <div class="user-greeting">
-        <div class="badge-tag">{{ isLoggedIn ? '已登录' : (options.badgeText || '请登录') }}</div>
+        <div class="badge-tag">{{ isLoggedIn ? "已登录" : options.badgeText || "请登录" }}</div>
         <div class="welcome-text" :title="welcomeText">
           {{ welcomeText }}
         </div>
@@ -28,27 +30,50 @@
       <router-link to="/home/my-order" class="action-btn register-btn">我的订单</router-link>
     </div>
     <div v-else class="action-btn-row">
-      <a href="javascript:;" class="action-btn login-btn" @click="handleNavigate(options.loginUrl || '/login')">
-        {{ options.loginText || '登录' }}
+      <a
+        href="javascript:;"
+        class="action-btn login-btn"
+        @click="handleNavigate(options.loginUrl || '/login')"
+      >
+        {{ options.loginText || "登录" }}
       </a>
-      <a href="javascript:;" class="action-btn register-btn" @click="handleNavigate(options.registerUrl || '/sign-up')">
-        {{ options.registerText || '注册' }}
+      <a
+        href="javascript:;"
+        class="action-btn register-btn"
+        @click="handleNavigate(options.registerUrl || '/sign-up')"
+      >
+        {{ options.registerText || "注册" }}
       </a>
     </div>
 
     <!-- 3. 指标数据卡 (购物车 / 优惠券 / 订单) -->
     <div class="metrics-cards-row">
-      <a href="javascript:;" class="metric-card" v-if="options.showCart !== false" @click="handleNavigate(options.cartUrl || '/cart')">
-        <div class="metric-val">{{ metricText('cart') }}</div>
-        <div class="metric-label">{{ options.cartText || '购物车' }}</div>
+      <a
+        href="javascript:;"
+        class="metric-card"
+        v-if="options.showCart !== false"
+        @click="handleNavigate(options.cartUrl || '/cart')"
+      >
+        <div class="metric-val">{{ metricText("cart") }}</div>
+        <div class="metric-label">{{ options.cartText || "购物车" }}</div>
       </a>
-      <a href="javascript:;" class="metric-card" v-if="options.showCoupons !== false" @click="handleNavigate(metricUrl('coupons'))">
-        <div class="metric-val">{{ metricText('coupons') }}</div>
-        <div class="metric-label">{{ options.couponText || '优惠券' }}</div>
+      <a
+        href="javascript:;"
+        class="metric-card"
+        v-if="options.showCoupons !== false"
+        @click="handleNavigate(metricUrl('coupons'))"
+      >
+        <div class="metric-val">{{ metricText("coupons") }}</div>
+        <div class="metric-label">{{ options.couponText || "优惠券" }}</div>
       </a>
-      <a href="javascript:;" class="metric-card" v-if="options.showOrders !== false" @click="handleNavigate(metricUrl('orders'))">
-        <div class="metric-val">{{ metricText('orders') }}</div>
-        <div class="metric-label">{{ options.orderText || '订单' }}</div>
+      <a
+        href="javascript:;"
+        class="metric-card"
+        v-if="options.showOrders !== false"
+        @click="handleNavigate(metricUrl('orders'))"
+      >
+        <div class="metric-val">{{ metricText("orders") }}</div>
+        <div class="metric-label">{{ options.orderText || "订单" }}</div>
       </a>
     </div>
 
@@ -74,14 +99,22 @@
 
 <script setup lang="ts">
 import type { MemberInfo } from "@/types/vo/common";
-import { computed, onActivated, onBeforeUnmount, onDeactivated, onMounted, reactive, ref } from 'vue';
-import { useRouter } from 'vue-router';
-import { Star, Clock, Present, Service } from '@element-plus/icons-vue';
-import storage from '@/plugins/storage';
-import { cartCount } from '@/api/cart';
-import { memberCouponList } from '@/api/member';
-import { getOrderList } from '@/api/order';
-import { useAppStore } from '@/stores/app';
+import {
+  computed,
+  onActivated,
+  onBeforeUnmount,
+  onDeactivated,
+  onMounted,
+  reactive,
+  ref,
+} from "vue";
+import { useRouter } from "vue-router";
+import { Star, Clock, Present, Service } from "@element-plus/icons-vue";
+import storage from "@/plugins/storage";
+import { cartCount } from "@/api/cart";
+import { memberCouponList } from "@/api/member";
+import { getOrderList } from "@/api/order";
+import { useAppStore } from "@/stores/app";
 
 const router = useRouter();
 
@@ -90,21 +123,21 @@ const appStore = useAppStore();
 const props = defineProps({
   options: {
     type: Object,
-    default: () => ({})
+    default: () => ({}),
   },
   componentStyle: {
     type: Object,
-    default: () => ({})
+    default: () => ({}),
   },
   rowStyle: {
     type: Object,
-    default: () => ({})
-  }
+    default: () => ({}),
+  },
 });
 
 type MetricState = { status: string; value: number };
 
-type MetricKey = 'cart' | 'coupons' | 'orders';
+type MetricKey = "cart" | "coupons" | "orders";
 /** 计数类接口返回：购物车 result 直接是数量，分页接口用 result.total */
 type BuyerCountRes = { success?: boolean; result?: unknown };
 
@@ -114,12 +147,12 @@ const isLoggedIn = ref(false);
 
 /** 读取现有登录缓存；缺少令牌时按游客展示，损坏的资料缓存不阻断首页。 */
 function syncLoginState() {
-  isLoggedIn.value = Boolean(storage.getItem('accessToken'));
+  isLoggedIn.value = Boolean(storage.getItem("accessToken"));
   userInfo.value = {};
   if (!isLoggedIn.value) return;
   try {
-    const cached = JSON.parse(storage.getItem('userInfo') || '{}');
-    userInfo.value = cached && typeof cached === 'object' ? cached : {};
+    const cached = JSON.parse(storage.getItem("userInfo") || "{}");
+    userInfo.value = cached && typeof cached === "object" ? cached : {};
   } catch {
     userInfo.value = {};
   }
@@ -129,33 +162,37 @@ syncLoginState();
 
 // 购物车沿用顶部购物车的有效 SKU 种数；优惠券统计未使用张数，订单统计全部订单。
 const metrics = reactive<Record<MetricKey, MetricState>>({
-  cart: { status: 'idle', value: 0 },
-  coupons: { status: 'idle', value: 0 },
-  orders: { status: 'idle', value: 0 }
+  cart: { status: "idle", value: 0 },
+  coupons: { status: "idle", value: 0 },
+  orders: { status: "idle", value: 0 },
 });
 
 let metricRequestId = 0;
 
 let metricsLoading = false;
 
-const hasMetricError = computed(() => Object.values(metrics).some((item) => item.status === 'error'));
+const hasMetricError = computed(() =>
+  Object.values(metrics).some((item) => item.status === "error"),
+);
 
 /** 游客显示 0；已登录时区分加载、失败和真实的零值，购物车随公共状态更新。 */
 function metricText(key: MetricKey) {
   if (!isLoggedIn.value) return 0;
   const metric = metrics[key];
-  if (metric.status === 'loading' || metric.status === 'idle') return '…';
-  if (metric.status === 'error') return '—';
-  return key === 'cart' ? appStore.cartNum : metric.value;
+  if (metric.status === "loading" || metric.status === "idle") return "…";
+  if (metric.status === "error") return "—";
+  return key === "cart" ? appStore.cartNum : metric.value;
 }
 
 /** 将装修默认的历史地址映射到现有列表，保留商家配置的其他自定义链接。 */
 function metricUrl(key: MetricKey) {
-  const isCoupon = key === 'coupons';
+  const isCoupon = key === "coupons";
   const configured = isCoupon ? props.options.couponUrl : props.options.orderUrl;
-  const legacy = isCoupon ? '/member/coupon' : '/member/order';
+  const legacy = isCoupon ? "/member/coupon" : "/member/order";
   return !configured || configured === legacy
-    ? (isCoupon ? '/home/coupons' : '/home/my-order')
+    ? isCoupon
+      ? "/home/coupons"
+      : "/home/my-order"
     : configured;
 }
 
@@ -165,42 +202,56 @@ async function loadMetrics() {
   syncLoginState();
   const requestId = ++metricRequestId;
   if (!isLoggedIn.value) {
-    Object.values(metrics).forEach((item) => { item.status = 'idle'; item.value = 0; });
+    Object.values(metrics).forEach((item) => {
+      item.status = "idle";
+      item.value = 0;
+    });
     return;
   }
   metricsLoading = true;
   const page = { pageNumber: 1, pageSize: 1 };
   const queries: Array<[MetricKey, boolean, () => Promise<BuyerCountRes>]> = [
-    ['cart', props.options.showCart !== false, () => cartCount()],
-    ['coupons', props.options.showCoupons !== false, () => memberCouponList({ ...page, memberCouponStatus: 'NEW' })],
-    ['orders', props.options.showOrders !== false, () => getOrderList({ ...page, tag: 'ALL' })]
+    ["cart", props.options.showCart !== false, () => cartCount()],
+    [
+      "coupons",
+      props.options.showCoupons !== false,
+      () => memberCouponList({ ...page, memberCouponStatus: "NEW" }),
+    ],
+    ["orders", props.options.showOrders !== false, () => getOrderList({ ...page, tag: "ALL" })],
   ];
-  await Promise.all(queries.filter((q) => q[1]).map(async (tuple) => {
-    const key = tuple[0];
-    const fetchCount = tuple[2];
-    metrics[key].status = 'loading';
-    try {
-      const response = await fetchCount();
-      const result = response?.result;
-      // 购物车接口 result 就是数量；分页接口取 result.total
-      const raw = key === 'cart'
-        ? result
-        : (typeof result === 'object' && result !== null && 'total' in result ? result.total : undefined);
-      const count = Number(raw);
-      if (!response?.success || raw == null || !Number.isSafeInteger(count) || count < 0) {
-        throw new Error('无效的数量响应');
-      }
-      if (requestId !== metricRequestId) return;
-      metrics[key].value = count;
-      metrics[key].status = 'ready';
-      if (key === 'cart') {
-        appStore.setCartNum(count);
-        storage.setItem('cartNum', count);
-      }
-    } catch {
-      if (requestId === metricRequestId) metrics[key].status = 'error';
-    }
-  }));
+  await Promise.all(
+    queries
+      .filter((q) => q[1])
+      .map(async (tuple) => {
+        const key = tuple[0];
+        const fetchCount = tuple[2];
+        metrics[key].status = "loading";
+        try {
+          const response = await fetchCount();
+          const result = response?.result;
+          // 购物车接口 result 就是数量；分页接口取 result.total
+          const raw =
+            key === "cart"
+              ? result
+              : typeof result === "object" && result !== null && "total" in result
+                ? result.total
+                : undefined;
+          const count = Number(raw);
+          if (!response?.success || raw == null || !Number.isSafeInteger(count) || count < 0) {
+            throw new Error("无效的数量响应");
+          }
+          if (requestId !== metricRequestId) return;
+          metrics[key].value = count;
+          metrics[key].status = "ready";
+          if (key === "cart") {
+            appStore.setCartNum(count);
+            storage.setItem("cartNum", count);
+          }
+        } catch {
+          if (requestId === metricRequestId) metrics[key].status = "error";
+        }
+      }),
+  );
   if (requestId === metricRequestId) metricsLoading = false;
 }
 
@@ -215,39 +266,41 @@ onActivated(loadMetrics);
 onDeactivated(invalidateMetrics);
 onBeforeUnmount(invalidateMetrics);
 
-const displayAvatar = computed(() => isLoggedIn.value
-  ? userInfo.value.face
-  : props.options.avatar);
+const displayAvatar = computed(() =>
+  isLoggedIn.value ? userInfo.value.face : props.options.avatar,
+);
 
-const welcomeText = computed(() => isLoggedIn.value
-  ? `你好，${userInfo.value.nickName || userInfo.value.username || '会员'}`
-  : (props.options.welcomeText || '欢迎来到商城'));
+const welcomeText = computed(() =>
+  isLoggedIn.value
+    ? `你好，${userInfo.value.nickName || userInfo.value.username || "会员"}`
+    : props.options.welcomeText || "欢迎来到商城",
+);
 
-const subtitle = computed(() => isLoggedIn.value
-  ? '查看我的订单与专属权益'
-  : (props.options.subtitle || '登录后查看专属权益'));
+const subtitle = computed(() =>
+  isLoggedIn.value ? "查看我的订单与专属权益" : props.options.subtitle || "登录后查看专属权益",
+);
 
 function handleNavigate(url?: string) {
   if (!url) return;
   if (/^https?:\/\//i.test(url)) {
-    window.open(url, '_blank');
+    window.open(url, "_blank");
   } else {
     router.push(url);
   }
 }
 
 const defaultServices = [
-  { name: '收藏', url: '/home/favorites', icon: 'Star' },
-  { name: '足迹', url: '/home/my-tracks', icon: 'Clock' },
-  { name: '领券', url: '/coupon', icon: 'Present' },
-  { name: '帮助', url: '/article', icon: 'Service' }
+  { name: "收藏", url: "/home/favorites", icon: "Star" },
+  { name: "足迹", url: "/home/my-tracks", icon: "Clock" },
+  { name: "领券", url: "/coupon", icon: "Present" },
+  { name: "帮助", url: "/article", icon: "Service" },
 ];
 
 const iconMap = {
   Star,
   Clock,
   Present,
-  Service
+  Service,
 };
 
 function getServiceIcon(iconName?: string) {
@@ -255,23 +308,29 @@ function getServiceIcon(iconName?: string) {
 }
 
 const displayServices = computed(() => {
-  const services = Array.isArray(props.options?.services) && props.options.services.length > 0
-    ? props.options.services
-    : defaultServices;
+  const services =
+    Array.isArray(props.options?.services) && props.options.services.length > 0
+      ? props.options.services
+      : defaultServices;
   return services.map(normalizeService);
 });
 
 /** 兼容装修中保存的旧默认入口，仅修正已知地址，不覆盖其他自定义链接。 */
-function normalizeService(service: { name?: string; url?: string; icon?: string; [key: string]: unknown }) {
+function normalizeService(service: {
+  name?: string;
+  url?: string;
+  icon?: string;
+  [key: string]: unknown;
+}) {
   const legacyRoutes: Record<string, string> = {
-    '/member/favorites': '/home/favorites',
-    '/member/footprint': '/home/my-tracks',
-    '/couponCenter': '/coupon'
+    "/member/favorites": "/home/favorites",
+    "/member/footprint": "/home/my-tracks",
+    "/couponCenter": "/coupon",
   };
   const url = (service.url && legacyRoutes[service.url]) || service.url;
   let name = service.name;
-  if (name === '红包' && url === '/coupon') name = '领券';
-  if (name === '客服' && url === '/article') name = '帮助';
+  if (name === "红包" && url === "/coupon") name = "领券";
+  if (name === "客服" && url === "/article") name = "帮助";
   return { ...service, url, name };
 }
 
@@ -279,12 +338,14 @@ const customStyle = computed(() => {
   const s = props.componentStyle || {};
   const hasRowHeight = Boolean(props.rowStyle?.height && Number(props.rowStyle.height) > 0);
   return {
-    backgroundColor: (s.backgroundColor && s.backgroundColor !== 'transparent') ? s.backgroundColor : '#ffffff',
-    borderRadius: Array.isArray(s.radius) && s.radius.some(r => r > 0)
-      ? `${s.radius[0]}px ${s.radius[1]}px ${s.radius[2]}px ${s.radius[3]}px`
-      : '8px',
-    height: '100%',
-    minHeight: hasRowHeight ? '0' : '420px'
+    backgroundColor:
+      s.backgroundColor && s.backgroundColor !== "transparent" ? s.backgroundColor : "#ffffff",
+    borderRadius:
+      Array.isArray(s.radius) && s.radius.some((r) => r > 0)
+        ? `${s.radius[0]}px ${s.radius[1]}px ${s.radius[2]}px ${s.radius[3]}px`
+        : "8px",
+    height: "100%",
+    minHeight: hasRowHeight ? "0" : "420px",
   };
 });
 </script>
@@ -311,7 +372,8 @@ const customStyle = computed(() => {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   overflow: hidden;
 
   .user-main-info {
@@ -353,7 +415,7 @@ const customStyle = computed(() => {
         align-self: flex-start;
         padding: 1px 6px;
         background: #ecf5ff;
-        color: #409EFF;
+        color: #409eff;
         font-size: 10px;
         font-weight: 700;
         border-radius: 8px;
@@ -401,7 +463,7 @@ const customStyle = computed(() => {
       transition: all 0.15s ease;
 
       &.login-btn {
-        background: #409EFF;
+        background: #409eff;
         color: #ffffff;
         box-shadow: 0 2px 6px rgba(64, 158, 255, 0.25);
 
@@ -412,8 +474,8 @@ const customStyle = computed(() => {
 
       &.register-btn {
         background: #ffffff;
-        color: #409EFF;
-        border: 1px solid #409EFF;
+        color: #409eff;
+        border: 1px solid #409eff;
 
         &:hover {
           background: #ecf5ff;
@@ -441,7 +503,7 @@ const customStyle = computed(() => {
       .metric-val {
         font-size: 15px;
         font-weight: 700;
-        color: #409EFF;
+        color: #409eff;
         line-height: 1.2;
       }
 
@@ -481,7 +543,7 @@ const customStyle = computed(() => {
       }
 
       &:hover {
-        color: #409EFF;
+        color: #409eff;
 
         .service-icon {
           transform: translateY(-2px);

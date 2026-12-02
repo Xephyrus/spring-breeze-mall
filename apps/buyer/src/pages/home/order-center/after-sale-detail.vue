@@ -1,135 +1,163 @@
 <template>
   <div class="order-detail">
     <UserCenterLayout>
-    <div class="panel" v-if="afterSale.sn">
-      <div class="status-head">
-        <div class="status-main">
-          <el-tag :type="statusTagType" effect="dark">{{ afterSale.serviceName }}</el-tag>
-          <p class="status-sn">
-            售后单号：{{ afterSale.sn }}
-            <span>订单号：{{ afterSale.orderSn }}</span>
+      <div class="panel" v-if="afterSale.sn">
+        <div class="status-head">
+          <div class="status-main">
+            <el-tag :type="statusTagType" effect="dark">{{ afterSale.serviceName }}</el-tag>
+            <p class="status-sn">
+              售后单号：{{ afterSale.sn }}
+              <span>订单号：{{ afterSale.orderSn }}</span>
+            </p>
+          </div>
+          <div class="status-side">
+            <div class="operation-time">创建时间：{{ afterSale.createTime }}</div>
+            <div class="status-actions" v-if="canSubmitLogistics || canCancel">
+              <el-button v-if="canSubmitLogistics" type="primary" size="small" @click="openModal">
+                提交物流
+              </el-button>
+              <el-button v-if="canCancel" link type="primary" @click="cancel(afterSale.sn)">
+                取消售后
+              </el-button>
+            </div>
+          </div>
+        </div>
+        <div class="goods-row">
+          <img
+            :src="afterSale.goodsImage"
+            loading="lazy"
+            decoding="async"
+            alt=""
+            @error="($event.target as HTMLElement).style.visibility = 'hidden'"
+          />
+          <div class="goods-info">
+            <div class="goods-name">{{ afterSale.goodsName }}</div>
+            <div class="store-line">
+              本次售后服务由
+              <span @click="shopPage(afterSale.storeId)">{{ afterSale.storeName }}</span>
+              为您提供
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="panel" v-if="logList.length">
+        <h3>售后进程</h3>
+        <el-steps class="progress" :active="logList.length - 1" direction="vertical">
+          <el-step
+            :title="log.message"
+            :description="logDesc(log)"
+            v-for="(log, index) in logList"
+            :key="index"
+          ></el-step>
+        </el-steps>
+      </div>
+      <div class="panel">
+        <h3>服务单信息</h3>
+        <div class="info-row">
+          <span class="info-label">退款方式</span>
+          <span class="info-value">
+            {{ afterSale.refundWay == "ORIGINAL" ? "原路退回" : "账号退款" }}
+          </span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">申请退款金额</span>
+          <span class="info-value">{{ $filters.unitPrice(afterSale.applyRefundPrice, "￥") }}</span>
+        </div>
+        <div class="info-row" v-if="afterSale.actualRefundPrice">
+          <span class="info-label">实际退款金额</span>
+          <span class="info-value">
+            {{ $filters.unitPrice(afterSale.actualRefundPrice, "￥") }}
+          </span>
+        </div>
+        <template v-if="afterSale.refundWay === 'OFFLINE'">
+          <div class="info-row">
+            <span class="info-label">退款开户行</span>
+            <span class="info-value">{{ afterSale.bankDepositName }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">退款开户名</span>
+            <span class="info-value">{{ afterSale.bankAccountName }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">退款卡号</span>
+            <span class="info-value">{{ afterSale.bankAccountNumber }}</span>
+          </div>
+        </template>
+        <div class="info-row">
+          <span class="info-label">商品处理方式</span>
+          <span class="info-value">
+            {{ afterSale.serviceType == "RETURN_MONEY" ? "退款" : "退货" }}
+          </span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">退款原因</span>
+          <span class="info-value">{{ afterSale.reasonName }}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">问题描述</span>
+          <span class="info-value">{{ afterSale.problemDesc }}</span>
+        </div>
+      </div>
+      <div class="panel" v-if="afterSale.afterSaleImage">
+        <h3>图片信息</h3>
+        <div class="image-list">
+          <img
+            v-for="img in afterSale.afterSaleImage.split(',')"
+            :key="img"
+            :src="img"
+            loading="lazy"
+            decoding="async"
+            @click="perviewImg(img)"
+            class="hover-pointer"
+            alt=""
+          />
+        </div>
+      </div>
+      <el-dialog v-model="logisticsShow" width="530">
+        <template #header>
+          <p>
+            <span>提交物流信息</span>
           </p>
+        </template>
+        <div>
+          <el-form
+            ref="formRef"
+            :model="form"
+            label-position="left"
+            label-width="100px"
+            :rules="rules"
+          >
+            <el-form-item label="物流公司" prop="logisticsId">
+              <el-select v-model="form.logisticsId" placeholder="请选择物流公司">
+                <el-option v-for="item in companyList" :value="item.id ?? ''" :key="item.id">
+                  {{ item.name }}
+                </el-option>
+              </el-select>
+            </el-form-item>
+            <el-form-item label="物流单号" prop="logisticsNo">
+              <el-input v-model="form.logisticsNo" placeholder="请填写物流单号"></el-input>
+            </el-form-item>
+            <el-form-item label="发货时间" prop="mDeliverTime">
+              <el-date-picker
+                type="date"
+                style="width: 100%"
+                v-model="form.mDeliverTime"
+                format="YYYY-MM-DD"
+                value-format="YYYY-MM-DD"
+                placeholder="选择发货时间"
+              />
+            </el-form-item>
+          </el-form>
         </div>
-        <div class="status-side">
-          <div class="operation-time">创建时间：{{ afterSale.createTime }}</div>
-          <div class="status-actions" v-if="canSubmitLogistics || canCancel">
-            <el-button v-if="canSubmitLogistics" type="primary" size="small" @click="openModal">提交物流</el-button>
-            <el-button v-if="canCancel" link type="primary" @click="cancel(afterSale.sn)">取消售后</el-button>
+        <template #footer>
+          <div style="text-align: right">
+            <el-button @click="logisticsShow = false">关闭</el-button>
+            <el-button type="primary" :loading="submitLoading" @click="submitDelivery">
+              提交
+            </el-button>
           </div>
-        </div>
-      </div>
-      <div class="goods-row">
-        <img :src="afterSale.goodsImage" loading="lazy" decoding="async" alt="" @error="($event.target as HTMLElement).style.visibility = 'hidden'">
-        <div class="goods-info">
-          <div class="goods-name">{{ afterSale.goodsName }}</div>
-          <div class="store-line">
-            本次售后服务由<span @click="shopPage(afterSale.storeId)">{{ afterSale.storeName }}</span>为您提供
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="panel" v-if="logList.length">
-      <h3>售后进程</h3>
-      <el-steps
-        class="progress"
-        :active="logList.length - 1"
-        direction="vertical"
-      >
-        <el-step
-          :title="log.message"
-          :description="logDesc(log)"
-          v-for="(log, index) in logList"
-          :key="index"
-        ></el-step>
-      </el-steps>
-    </div>
-    <div class="panel">
-      <h3>服务单信息</h3>
-      <div class="info-row">
-        <span class="info-label">退款方式</span>
-        <span class="info-value">{{ afterSale.refundWay == 'ORIGINAL' ? '原路退回' : '账号退款' }}</span>
-      </div>
-      <div class="info-row">
-        <span class="info-label">申请退款金额</span>
-        <span class="info-value">{{ $filters.unitPrice(afterSale.applyRefundPrice, '￥') }}</span>
-      </div>
-      <div class="info-row" v-if="afterSale.actualRefundPrice">
-        <span class="info-label">实际退款金额</span>
-        <span class="info-value">{{ $filters.unitPrice(afterSale.actualRefundPrice, '￥') }}</span>
-      </div>
-      <template v-if="afterSale.refundWay === 'OFFLINE'">
-        <div class="info-row">
-          <span class="info-label">退款开户行</span>
-          <span class="info-value">{{ afterSale.bankDepositName }}</span>
-        </div>
-        <div class="info-row">
-          <span class="info-label">退款开户名</span>
-          <span class="info-value">{{ afterSale.bankAccountName }}</span>
-        </div>
-        <div class="info-row">
-          <span class="info-label">退款卡号</span>
-          <span class="info-value">{{ afterSale.bankAccountNumber }}</span>
-        </div>
-      </template>
-      <div class="info-row">
-        <span class="info-label">商品处理方式</span>
-        <span class="info-value">{{ afterSale.serviceType == 'RETURN_MONEY' ? '退款' : '退货' }}</span>
-      </div>
-      <div class="info-row">
-        <span class="info-label">退款原因</span>
-        <span class="info-value">{{ afterSale.reasonName }}</span>
-      </div>
-      <div class="info-row">
-        <span class="info-label">问题描述</span>
-        <span class="info-value">{{ afterSale.problemDesc }}</span>
-      </div>
-    </div>
-    <div class="panel" v-if="afterSale.afterSaleImage">
-      <h3>图片信息</h3>
-      <div class="image-list">
-        <img
-          v-for="img in afterSale.afterSaleImage.split(',')"
-          :key="img"
-          :src="img"
-          loading="lazy"
-          decoding="async"
-          @click="perviewImg(img)"
-          class="hover-pointer"
-          alt=""
-        >
-      </div>
-    </div>
-    <el-dialog v-model="logisticsShow" width="530">
-      <template #header><p>
-        <span>提交物流信息</span>
-      </p></template>
-      <div>
-        <el-form ref="formRef" :model="form" label-position="left" label-width="100px" :rules="rules">
-          <el-form-item label="物流公司" prop="logisticsId">
-            <el-select v-model="form.logisticsId" placeholder="请选择物流公司">
-              <el-option v-for="item in companyList" :value="item.id ?? ''" :key="item.id">{{ item.name }}</el-option>
-            </el-select>
-          </el-form-item>
-          <el-form-item label="物流单号" prop="logisticsNo">
-            <el-input v-model="form.logisticsNo" placeholder="请填写物流单号"></el-input>
-          </el-form-item>
-          <el-form-item label="发货时间" prop="mDeliverTime">
-            <el-date-picker
-              type="date"
-              style="width:100%"
-              v-model="form.mDeliverTime"
-              format="YYYY-MM-DD"
-              value-format="YYYY-MM-DD"
-              placeholder="选择发货时间"
-            />
-          </el-form-item>
-        </el-form>
-      </div>
-      <template #footer><div style="text-align: right">
-        <el-button @click="logisticsShow = false">关闭</el-button>
-        <el-button type="primary" :loading="submitLoading" @click="submitDelivery">提交</el-button>
-      </div></template>
-    </el-dialog>
+        </template>
+      </el-dialog>
     </UserCenterLayout>
   </div>
 </template>
@@ -140,9 +168,9 @@ import { computed, nextTick, onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import type { FormInstance } from "element-plus";
 import { Message, Modal } from "@/utils/message";
-import { afterSaleDetail, afterSaleLog, afterSaleReason, cancelAfterSale } from '@/api/member.js';
-import { afterSaleDelivery, getLogisticsCompany } from '@/api/order.js';
-import { afterSaleStatusList } from '../enumeration.js'
+import { afterSaleDetail, afterSaleLog, afterSaleReason, cancelAfterSale } from "@/api/member.js";
+import { afterSaleDelivery, getLogisticsCompany } from "@/api/order.js";
+import { afterSaleStatusList } from "../enumeration.js";
 
 /** 售后可操作项（后端按状态返回的按钮开关） */
 interface AfterSaleAllowOperation {
@@ -192,7 +220,7 @@ interface AfterSaleDeliveryForm {
   mDeliverTime: string;
 }
 
-defineOptions({ name: 'aftersale-detail' });
+defineOptions({ name: "aftersale-detail" });
 
 const route = useRoute();
 
@@ -203,17 +231,19 @@ const logList = ref<AfterSaleLogRow[]>([]); // 日志
 const reasonList = ref<AfterSaleReasonRow[]>([]); // 售后原因列表
 const companyList = ref<LogisticsCompany[]>([]); // 物流公司列表
 const logisticsShow = ref(false); // 物流信息modal
-const form = reactive<AfterSaleDeliveryForm>({ // 物流信息数据
-  afterSaleSn: '',
-  logisticsId: '',
-  logisticsNo: '',
-  mDeliverTime: ''
+const form = reactive<AfterSaleDeliveryForm>({
+  // 物流信息数据
+  afterSaleSn: "",
+  logisticsId: "",
+  logisticsNo: "",
+  mDeliverTime: "",
 });
 
-const rules = { // 必填校验
-  logisticsId: [{ required: true, message: '请选择物流公司' }],
-  logisticsNo: [{ required: true, message: '请填写物流编号' }],
-  mDeliverTime: [{ required: true, message: '请选择发货时间' }]
+const rules = {
+  // 必填校验
+  logisticsId: [{ required: true, message: "请选择物流公司" }],
+  logisticsNo: [{ required: true, message: "请填写物流编号" }],
+  mDeliverTime: [{ required: true, message: "请选择发货时间" }],
 };
 
 const submitLoading = ref(false); // 提交加载状态
@@ -221,11 +251,13 @@ const submitLoading = ref(false); // 提交加载状态
 const formRef = ref<FormInstance | null>(null);
 
 const canSubmitLogistics = computed(() => {
-  return afterSale.value.serviceStatus == 'PASS' && afterSale.value.serviceType != 'RETURN_MONEY'
+  return afterSale.value.serviceStatus == "PASS" && afterSale.value.serviceType != "RETURN_MONEY";
 });
 
 const canCancel = computed(() => {
-  return afterSale.value.afterSaleAllowOperationVO && afterSale.value.afterSaleAllowOperationVO.cancel
+  return (
+    afterSale.value.afterSaleAllowOperationVO && afterSale.value.afterSaleAllowOperationVO.cancel
+  );
 });
 
 /** el-tag 支持的语义色（与 element-plus TagProps.type 对齐） */
@@ -233,120 +265,134 @@ type TagType = "primary" | "success" | "warning" | "info" | "danger";
 
 const statusTagType = computed<TagType>(() => {
   const map: Record<string, TagType> = {
-    APPLY: 'warning',
-    PASS: 'success',
-    REFUSE: 'info',
-    BUYER_RETURN: 'warning',
-    SELLER_CONFIRM: 'warning',
-    SELLER_TERMINATION: 'info',
-    BUYER_CONFIRM: 'warning',
-    BUYER_CANCEL: 'info',
-    COMPLETE: 'success',
-    WAIT_REFUND: 'warning'
+    APPLY: "warning",
+    PASS: "success",
+    REFUSE: "info",
+    BUYER_RETURN: "warning",
+    SELLER_CONFIRM: "warning",
+    SELLER_TERMINATION: "info",
+    BUYER_CONFIRM: "warning",
+    BUYER_CANCEL: "info",
+    COMPLETE: "success",
+    WAIT_REFUND: "warning",
   };
   const status = afterSale.value.serviceStatus;
-  return (status ? map[status] : undefined) ?? 'info';
+  return (status ? map[status] : undefined) ?? "info";
 });
 
-function getDetail () { // 售后详情
-  afterSaleDetail(String(route.query.sn ?? "")).then(res => {
+function getDetail() {
+  // 售后详情
+  afterSaleDetail(String(route.query.sn ?? "")).then((res) => {
     if (res.success) {
       afterSale.value = asVo<AfterSaleDetail>(res.result);
-      afterSale.value.serviceName = filterOrderStatus(afterSale.value.serviceStatus)
+      afterSale.value.serviceName = filterOrderStatus(afterSale.value.serviceStatus);
       // 如果是原因id，则调接口查询原因中文释义
-      const pattern3 = new RegExp('[0-9]+');
+      const pattern3 = new RegExp("[0-9]+");
       if (pattern3.test(asString(afterSale.value.reason))) {
-        getReason(afterSale.value.serviceType)
+        getReason(afterSale.value.serviceType);
       } else {
-        afterSale.value.reasonName = asString(afterSale.value.reason)
+        afterSale.value.reasonName = asString(afterSale.value.reason);
       }
     }
-  })
+  });
 }
 
-function getReason (type: string | number | undefined) { // 获取售后原因
-  afterSaleReason(type ?? "").then(res => {
+function getReason(type: string | number | undefined) {
+  // 获取售后原因
+  afterSaleReason(type ?? "").then((res) => {
     if (res.success) {
-      reasonList.value = asArray<AfterSaleReasonRow>(res.result)
-      reasonList.value.forEach(e => {
+      reasonList.value = asArray<AfterSaleReasonRow>(res.result);
+      reasonList.value.forEach((e) => {
         if (e.id === afterSale.value.reason) {
-          afterSale.value.reasonName = e.reason
+          afterSale.value.reasonName = e.reason;
         }
-      })
+      });
     }
-  })
+  });
 }
 
-function getLog () { // 获取售后日志
-  afterSaleLog(String(route.query.sn ?? "")).then(res => {
-    logList.value = asArray<AfterSaleLogRow>(res.result).slice().sort((a, b) => {
-      return new Date(asString(a.createTime)).getTime() - new Date(asString(b.createTime)).getTime()
-    })
-  })
+function getLog() {
+  // 获取售后日志
+  afterSaleLog(String(route.query.sn ?? "")).then((res) => {
+    logList.value = asArray<AfterSaleLogRow>(res.result)
+      .slice()
+      .sort((a, b) => {
+        return (
+          new Date(asString(a.createTime)).getTime() - new Date(asString(b.createTime)).getTime()
+        );
+      });
+  });
 }
 
-function logDesc (log: AfterSaleLogRow) {
-  const operator = log.operatorName ? `操作人：${log.operatorName}` : ''
-  return [operator, log.createTime].filter(Boolean).join('  ')
+function logDesc(log: AfterSaleLogRow) {
+  const operator = log.operatorName ? `操作人：${log.operatorName}` : "";
+  return [operator, log.createTime].filter(Boolean).join("  ");
 }
 
-function shopPage (id?: Id) {
-  if (!id) return
+function shopPage(id?: Id) {
+  if (!id) return;
   router.push({
-    path: '/merchant',
-    query: { id }
-  })
+    path: "/merchant",
+    query: { id },
+  });
 }
 
-function filterOrderStatus (status?: string) { // 获取订单状态中文
-  const ob = afterSaleStatusList.filter(e => { return e.status === status });
-  if (ob.length) return ob[0].name
+function filterOrderStatus(status?: string) {
+  // 获取订单状态中文
+  const ob = afterSaleStatusList.filter((e) => {
+    return e.status === status;
+  });
+  if (ob.length) return ob[0].name;
 }
 
-function perviewImg (img: string) { // 查看图片
-  window.open(img, '_blank')
+function perviewImg(img: string) {
+  // 查看图片
+  window.open(img, "_blank");
 }
 
-function cancel (sn?: string) { // 取消售后申请
+function cancel(sn?: string) {
+  // 取消售后申请
   Modal.confirm({
-    title: '取消',
-    content: '<p>确定取消此次售后申请吗？</p>',
+    title: "取消",
+    content: "<p>确定取消此次售后申请吗？</p>",
     onOk: () => {
       // cancelAfterSale 的入参类型是通用 Query，这里实际拼进 URL 的是售后单号
-      cancelAfterSale(String(sn ?? "")).then(res => {
+      cancelAfterSale(String(sn ?? "")).then((res) => {
         if (res.success) {
-          Message.success('取消售后申请成功')
-          getDetail()
+          Message.success("取消售后申请成功");
+          getDetail();
         }
-      })
+      });
     },
-    onCancel: () => {}
+    onCancel: () => {},
   });
 }
 // 获取物流公司列表
-function getCompany () {
-  getLogisticsCompany().then(res => {
+function getCompany() {
+  getLogisticsCompany().then((res) => {
     if (res.success) {
-      companyList.value = asArray<LogisticsCompany>(res.result) || []
+      companyList.value = asArray<LogisticsCompany>(res.result) || [];
     }
-  })
+  });
 }
 // 提交物流信息
-function submitDelivery () {
-  submitLoading.value = true
-  afterSaleDelivery(form).then(res => {
-    if (res.success) {
-      logisticsShow.value = false;
-      Message.success('提交成功')
-      getDetail()
-    }
-    submitLoading.value = false
-  }).catch(() => {
-    submitLoading.value = false
-  })
+function submitDelivery() {
+  submitLoading.value = true;
+  afterSaleDelivery(form)
+    .then((res) => {
+      if (res.success) {
+        logisticsShow.value = false;
+        Message.success("提交成功");
+        getDetail();
+      }
+      submitLoading.value = false;
+    })
+    .catch(() => {
+      submitLoading.value = false;
+    });
 }
 // 提交物流modal
-function openModal () {
+function openModal() {
   logisticsShow.value = true;
   if (!companyList.value.length) {
     getCompany();
@@ -359,7 +405,7 @@ function openModal () {
 
 onMounted(() => {
   getDetail();
-  getLog()
+  getLog();
 });
 </script>
 <style lang="scss" scoped>

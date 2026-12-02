@@ -2,18 +2,14 @@
   <div class="tpl-top-bar" :style="customStyle">
     <div class="bar-inner">
       <div class="bar-left">
-        <span class="welcome-txt">{{ options.welcomeText || '欢迎来到商城' }}</span>
+        <span class="welcome-txt">{{ options.welcomeText || "欢迎来到商城" }}</span>
         <span class="auth-links">
-          <span class="auth-btn">[{{ options.loginText || '登录' }}]</span>
-          <span class="auth-btn">[{{ options.registerText || '免费注册' }}]</span>
+          <span class="auth-btn">[{{ options.loginText || "登录" }}]</span>
+          <span class="auth-btn">[{{ options.registerText || "免费注册" }}]</span>
         </span>
       </div>
       <div class="bar-right">
-        <span
-          v-for="(menu, idx) in (options.rightMenus || defaultMenus)"
-          :key="idx"
-          class="bar-link"
-        >
+        <span v-for="(menu, idx) in options.rightMenus || defaultMenus" :key="idx" class="bar-link">
           {{ menu.title }}
         </span>
       </div>
@@ -22,38 +18,38 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed } from "vue";
 
 const props = defineProps({
   options: {
     type: Object,
-    default: () => ({})
+    default: () => ({}),
   },
   componentStyle: {
     type: Object,
-    default: () => ({})
-  }
+    default: () => ({}),
+  },
 });
 
 const defaultMenus = [
-  { title: '基本信息', url: '/home/UserInfo' },
-  { title: '我的订单', url: '/home/MyOrder' },
-  { title: '账户安全', url: '/home/AccountSafe' },
-  { title: '消息', url: '/home/Msg' }
+  { title: "基本信息", url: "/home/UserInfo" },
+  { title: "我的订单", url: "/home/MyOrder" },
+  { title: "账户安全", url: "/home/AccountSafe" },
+  { title: "消息", url: "/home/Msg" },
 ];
 
 const customStyle = computed(() => {
   const s = props.componentStyle || {};
   const opt = props.options || {};
-  const textColor = opt.textColor || s.textColor || '#4b5563';
-  const fontSize = opt.fontSize ? `${opt.fontSize}px` : '12px';
+  const textColor = opt.textColor || s.textColor || "#4b5563";
+  const fontSize = opt.fontSize ? `${opt.fontSize}px` : "12px";
 
   return {
-    backgroundColor: s.backgroundColor || 'transparent',
+    backgroundColor: s.backgroundColor || "transparent",
     color: textColor,
     fontSize: fontSize,
     height: `${s.height || 36}px`,
-    lineHeight: `${s.height || 36}px`
+    lineHeight: `${s.height || 36}px`,
   };
 });
 </script>
@@ -67,7 +63,9 @@ const customStyle = computed(() => {
   user-select: none;
   overflow: hidden;
 
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     box-sizing: border-box;
   }
 
@@ -100,7 +98,7 @@ const customStyle = computed(() => {
         white-space: nowrap;
 
         .auth-btn {
-          color: #409EFF;
+          color: #409eff;
           cursor: pointer;
           &:hover {
             text-decoration: underline;
@@ -122,7 +120,7 @@ const customStyle = computed(() => {
         white-space: nowrap;
 
         &:hover {
-          color: #409EFF;
+          color: #409eff;
         }
       }
     }

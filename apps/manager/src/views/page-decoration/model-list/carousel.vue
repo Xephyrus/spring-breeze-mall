@@ -22,9 +22,7 @@
         <div class="person-msg">
           <img :src="userInfo.face" v-if="userInfo.face" alt="" />
           <el-avatar class="mb_10" v-else :size="80" />
-          <div>
-            Hi，{{ userInfo.nickName || "欢迎来到管理后台"  }}
-          </div>
+          <div>Hi，{{ userInfo.nickName || "欢迎来到管理后台" }}</div>
           <div v-if="userInfo.id">
             <el-button type="danger" round>会员中心</el-button>
           </div>
@@ -54,7 +52,10 @@
       title="快捷导航"
       width="800"
       :close-on-click-modal="false"
-     append-to-body destroy-on-close @close="handleCancelModal">
+      append-to-body
+      destroy-on-close
+      @close="handleCancelModal"
+    >
       <div class="modal-tab-bar">
         <el-button type="primary" size="small" @click="handleAdd">添加轮播</el-button>
         &nbsp;
@@ -90,22 +91,17 @@
               </td>
               <!-- <td><el-input v-model="item.sort"/></td> -->
               <td>
-                <el-button
-                  type="primary"
-                  size="small"
-                  @click="handleSelectImg(item)"
-                  >选择图片</el-button
-                >&nbsp;
-                <el-button type="info" size="small" @click="handleSelectLink(item)"
-                  >选择链接</el-button
-                >&nbsp;
-                <el-button
-                  type="danger"
-                  plain
-                  size="small"
-                  @click="handleDel(index)"
-                  >删除</el-button
-                >
+                <el-button type="primary" size="small" @click="handleSelectImg(item)">
+                  选择图片
+                </el-button>
+                &nbsp;
+                <el-button type="info" size="small" @click="handleSelectLink(item)">
+                  选择链接
+                </el-button>
+                &nbsp;
+                <el-button type="danger" plain size="small" @click="handleDel(index)">
+                  删除
+                </el-button>
               </td>
             </tr>
           </tbody>
@@ -192,11 +188,7 @@ function handleCancelModal() {
 }
 
 function handleConfirmModal() {
-  data.value.options.list.splice(
-    0,
-    props.data.options.list.length,
-    ...cloneList(draftList.value)
-  );
+  data.value.options.list.splice(0, props.data.options.list.length, ...cloneList(draftList.value));
   draftList.value = [];
   showModal.value = false;
 }
@@ -222,12 +214,18 @@ function handleDel(index: number) {
   draftList.value.splice(index, 1);
 }
 
-function selectedLink(val: { ___type?: string; url?: string; title?: string; name?: string; goodsName?: string; [key: string]: unknown }) {
+function selectedLink(val: {
+  ___type?: string;
+  url?: string;
+  title?: string;
+  name?: string;
+  goodsName?: string;
+  [key: string]: unknown;
+}) {
   // 选择链接回调
   if (!selected.value) return;
   selected.value.url = formatLinkType(val);
-  selected.value.type =
-    val.___type === "other" && val.url === "" ? "link" : "other";
+  selected.value.type = val.___type === "other" && val.url === "" ? "link" : "other";
 }
 // 选择图片
 function handleSelectImg(item: CarouselItem) {

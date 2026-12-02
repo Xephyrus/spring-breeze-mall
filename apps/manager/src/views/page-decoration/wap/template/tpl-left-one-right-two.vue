@@ -1,4 +1,3 @@
-
 <template>
   <div class="layout" :style="[wrapperStyle, gapStyle]">
     <div class="view-height-150" :style="imgStyle">
@@ -44,5 +43,4 @@ const gapStyle = computed(() => cubeGapStyle(props.res));
 .view-height-150 {
   min-width: 0;
 }
-
 </style>

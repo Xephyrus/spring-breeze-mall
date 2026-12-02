@@ -29,13 +29,7 @@
 <script setup lang="ts">
 import { markRaw, ref } from "vue";
 import { useRouter } from "vue-router";
-import {
-  ArrowRight,
-  DataAnalysis,
-  Document,
-  Goods,
-  TrendCharts,
-} from "@element-plus/icons-vue";
+import { ArrowRight, DataAnalysis, Document, Goods, TrendCharts } from "@element-plus/icons-vue";
 
 defineOptions({ name: "data-report" });
 

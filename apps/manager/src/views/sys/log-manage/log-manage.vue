@@ -1,12 +1,29 @@
 <template>
   <div class="search">
     <el-card>
-      <el-form ref="searchFormRef" :model="searchForm" inline label-width="70px" class="search-form" @keyup.enter="handleSearch">
+      <el-form
+        ref="searchFormRef"
+        :model="searchForm"
+        inline
+        label-width="70px"
+        class="search-form"
+        @keyup.enter="handleSearch"
+      >
         <el-form-item label="搜索日志" prop="searchKey">
-          <el-input v-model="searchForm.searchKey" placeholder="请输入搜索日志内容" clearable style="width: 240px" />
+          <el-input
+            v-model="searchForm.searchKey"
+            placeholder="请输入搜索日志内容"
+            clearable
+            style="width: 240px"
+          />
         </el-form-item>
         <el-form-item label="操作人" prop="operatorName">
-          <el-input v-model="searchForm.operatorName" placeholder="请输入操作人" clearable style="width: 240px" />
+          <el-input
+            v-model="searchForm.operatorName"
+            placeholder="请输入操作人"
+            clearable
+            style="width: 240px"
+          />
         </el-form-item>
         <el-form-item label="创建时间">
           <el-date-picker
@@ -27,21 +44,32 @@
     </el-card>
 
     <el-card>
-      <el-table
-        v-loading="loading"
-        border
-        :data="data"
-        ref="tableRef"
-        style="width: 100%"
-      >
-        <el-table-column prop="name" label="操作名称" min-width="100" fixed="left" show-overflow-tooltip />
-        <el-table-column prop="customerLog" label="日志内容" min-width="120" fixed="left" show-overflow-tooltip />
+      <el-table v-loading="loading" border :data="data" ref="tableRef" style="width: 100%">
+        <el-table-column
+          prop="name"
+          label="操作名称"
+          min-width="100"
+          fixed="left"
+          show-overflow-tooltip
+        />
+        <el-table-column
+          prop="customerLog"
+          label="日志内容"
+          min-width="120"
+          fixed="left"
+          show-overflow-tooltip
+        />
         <el-table-column prop="username" label="操作用户" width="115" />
         <el-table-column prop="ip" label="IP" width="150" />
         <el-table-column prop="ipInfo" label="IP信息" width="150" show-overflow-tooltip />
         <el-table-column prop="requestUrl" label="请求路径" width="150" show-overflow-tooltip />
         <el-table-column prop="requestType" label="请求类型" width="130" align="center" />
-        <el-table-column prop="requestParam" label="请求参数" min-width="100" show-overflow-tooltip />
+        <el-table-column
+          prop="requestParam"
+          label="请求参数"
+          min-width="100"
+          show-overflow-tooltip
+        />
         <el-table-column prop="costTime" label="耗时-毫秒" width="140" align="center" />
         <el-table-column label="操作时间" width="170" align="center">
           <template #default="{ row }">
@@ -51,7 +79,15 @@
       </el-table>
 
       <div class="mt_10" style="display: flex; justify-content: flex-end">
-        <TablePager v-model:page="searchForm.pageNumber" v-model:size="searchForm.pageSize" :total="total" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[20, 50, 100]" @current-change="handleCurrentChange" @size-change="handleSizeChange" />
+        <TablePager
+          v-model:page="searchForm.pageNumber"
+          v-model:size="searchForm.pageSize"
+          :total="total"
+          layout="total, sizes, prev, pager, next, jumper"
+          :page-sizes="[20, 50, 100]"
+          @current-change="handleCurrentChange"
+          @size-change="handleSizeChange"
+        />
       </div>
     </el-card>
   </div>
@@ -71,7 +107,6 @@ type LogRow = {
   createTime?: string | number;
   [key: string]: unknown;
 };
-
 
 const selectDate = ref<string[] | null>(null);
 // 分页 / loading / data / total / 查询 交给 useTable

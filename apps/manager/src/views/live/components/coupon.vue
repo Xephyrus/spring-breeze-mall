@@ -40,7 +40,13 @@
 
     <el-empty v-if="!loading && !couponList.length" description="暂无直播优惠券" />
 
-    <el-dialog v-model="pickerVisible" title="选择优惠券" width="800px" append-to-body destroy-on-close>
+    <el-dialog
+      v-model="pickerVisible"
+      title="选择优惠券"
+      width="800px"
+      append-to-body
+      destroy-on-close
+    >
       <el-form inline class="mb_10">
         <el-form-item label="优惠券名称">
           <el-input
@@ -65,7 +71,12 @@
         @selection-change="handlePickerSelectionChange"
       >
         <el-table-column type="selection" width="52" align="center" />
-        <el-table-column prop="couponName" label="优惠券名称" min-width="160" show-overflow-tooltip />
+        <el-table-column
+          prop="couponName"
+          label="优惠券名称"
+          min-width="160"
+          show-overflow-tooltip
+        />
         <el-table-column label="面额/折扣" width="120">
           <template #default="{ row }">
             <span v-if="row.price">{{ formatPrice(row.price) }}</span>
@@ -86,11 +97,21 @@
         </el-table-column>
       </el-table>
       <div class="mt_10" style="display: flex; justify-content: flex-end">
-        <TablePager v-model:page="pickerSearch.pageNumber" v-model:size="pickerSearch.pageSize" :total="pickerTotal" layout="total, prev, pager, next" :page-sizes="[10, 20, 50]" @current-change="loadPickerCoupons" @size-change="onPickerPageSizeChange" />
+        <TablePager
+          v-model:page="pickerSearch.pageNumber"
+          v-model:size="pickerSearch.pageSize"
+          :total="pickerTotal"
+          layout="total, prev, pager, next"
+          :page-sizes="[10, 20, 50]"
+          @current-change="loadPickerCoupons"
+          @size-change="onPickerPageSizeChange"
+        />
       </div>
       <template #footer>
         <el-button @click="pickerVisible = false">取消</el-button>
-        <el-button type="primary" :loading="pickerSubmitting" @click="confirmPicker">确定</el-button>
+        <el-button type="primary" :loading="pickerSubmitting" @click="confirmPicker">
+          确定
+        </el-button>
       </template>
     </el-dialog>
   </div>
@@ -114,7 +135,6 @@ import { unitPrice } from "@/utils/filters";
 
 defineOptions({ name: "LiveCoupon" });
 
-
 /** 平台优惠券（选择器列表） */
 type PlatformCouponRow = {
   id?: string | number;
@@ -134,7 +154,7 @@ const props = withDefaults(
     liveId: string;
     liveRoomName?: string;
   }>(),
-  { liveRoomName: "" }
+  { liveRoomName: "" },
 );
 
 const table = ref<CouponTableInstance | null>(null);
@@ -172,7 +192,7 @@ watch(
   () => props.liveId,
   () => {
     loadCoupons();
-  }
+  },
 );
 
 onMounted(() => {

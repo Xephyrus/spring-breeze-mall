@@ -3,24 +3,55 @@
     <el-tabs v-model="activeTab" @tab-change="handleTabChange">
       <el-tab-pane label="客户绑定" name="customer">
         <el-card>
-          <el-form ref="searchFormRef" :model="searchForm" inline class="search-form" @keyup.enter="handleSearch">
+          <el-form
+            ref="searchFormRef"
+            :model="searchForm"
+            inline
+            class="search-form"
+            @keyup.enter="handleSearch"
+          >
             <el-form-item label="客户昵称">
-              <el-input v-model="searchForm.memberName" clearable placeholder="客户昵称" style="width: 180px" />
+              <el-input
+                v-model="searchForm.memberName"
+                clearable
+                placeholder="客户昵称"
+                style="width: 180px"
+              />
             </el-form-item>
             <el-form-item label="手机号">
-              <el-input v-model="searchForm.memberMobile" clearable placeholder="手机号" style="width: 180px" />
+              <el-input
+                v-model="searchForm.memberMobile"
+                clearable
+                placeholder="手机号"
+                style="width: 180px"
+              />
             </el-form-item>
             <el-form-item label="分销员">
-              <el-input v-model="searchForm.distributionName" clearable placeholder="分销员名称" style="width: 180px" />
+              <el-input
+                v-model="searchForm.distributionName"
+                clearable
+                placeholder="分销员名称"
+                style="width: 180px"
+              />
             </el-form-item>
             <el-form-item label="状态">
               <el-select v-model="searchForm.status" clearable style="width: 120px">
-                <el-option v-for="item in bindStatusList" :key="item.value" :value="item.value" :label="item.label" />
+                <el-option
+                  v-for="item in bindStatusList"
+                  :key="item.value"
+                  :value="item.value"
+                  :label="item.label"
+                />
               </el-select>
             </el-form-item>
             <el-form-item label="来源">
               <el-select v-model="searchForm.bindSource" clearable style="width: 140px">
-                <el-option v-for="item in bindSourceList" :key="item.value" :value="item.value" :label="item.label" />
+                <el-option
+                  v-for="item in bindSourceList"
+                  :key="item.value"
+                  :value="item.value"
+                  :label="item.label"
+                />
               </el-select>
             </el-form-item>
             <el-form-item>
@@ -39,7 +70,7 @@
             </el-table-column>
             <el-table-column label="绑定类型" min-width="90">
               <template #default="{ row }">
-                {{ row.bindType === 'PERMANENT' ? '永久' : '短期' }}
+                {{ row.bindType === "PERMANENT" ? "永久" : "短期" }}
               </template>
             </el-table-column>
             <el-table-column prop="bindStartTime" label="绑定时间" min-width="160" />
@@ -65,20 +96,45 @@
             </el-table-column>
           </el-table>
           <div class="mt_10 page padding-row" style="display: flex; justify-content: flex-end">
-            <TablePager v-model:page="searchForm.pageNumber" v-model:size="searchForm.pageSize" :total="total" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[20, 50, 100]" :small="false" @current-change="handleCurrentChange" @size-change="handleSizeChange" />
+            <TablePager
+              v-model:page="searchForm.pageNumber"
+              v-model:size="searchForm.pageSize"
+              :total="total"
+              layout="total, sizes, prev, pager, next, jumper"
+              :page-sizes="[20, 50, 100]"
+              :small="false"
+              @current-change="handleCurrentChange"
+              @size-change="handleSizeChange"
+            />
           </div>
         </el-card>
       </el-tab-pane>
 
       <el-tab-pane label="绑定日志" name="log">
         <el-card>
-          <el-form ref="logSearchFormRef" :model="logSearchForm" inline class="search-form" @keyup.enter="handleLogSearch">
+          <el-form
+            ref="logSearchFormRef"
+            :model="logSearchForm"
+            inline
+            class="search-form"
+            @keyup.enter="handleLogSearch"
+          >
             <el-form-item label="客户昵称">
-              <el-input v-model="logSearchForm.memberName" clearable placeholder="客户昵称" style="width: 180px" />
+              <el-input
+                v-model="logSearchForm.memberName"
+                clearable
+                placeholder="客户昵称"
+                style="width: 180px"
+              />
             </el-form-item>
             <el-form-item label="变更类型">
               <el-select v-model="logSearchForm.changeType" clearable style="width: 140px">
-                <el-option v-for="item in bindChangeTypeList" :key="item.value" :value="item.value" :label="item.label" />
+                <el-option
+                  v-for="item in bindChangeTypeList"
+                  :key="item.value"
+                  :value="item.value"
+                  :label="item.label"
+                />
               </el-select>
             </el-form-item>
             <el-form-item label="时间">
@@ -110,7 +166,16 @@
             <el-table-column prop="remark" label="备注" min-width="160" show-overflow-tooltip />
           </el-table>
           <div class="mt_10 page padding-row" style="display: flex; justify-content: flex-end">
-            <TablePager v-model:page="logSearchForm.pageNumber" v-model:size="logSearchForm.pageSize" :total="logTotal" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[20, 50, 100]" :small="false" @current-change="handleLogPageChange" @size-change="handleLogSizeChange" />
+            <TablePager
+              v-model:page="logSearchForm.pageNumber"
+              v-model:size="logSearchForm.pageSize"
+              :total="logTotal"
+              layout="total, sizes, prev, pager, next, jumper"
+              :page-sizes="[20, 50, 100]"
+              :small="false"
+              @current-change="handleLogPageChange"
+              @size-change="handleLogSizeChange"
+            />
           </div>
         </el-card>
       </el-tab-pane>
@@ -141,7 +206,13 @@
           </el-select>
         </el-form-item>
         <el-form-item label="备注">
-          <el-input v-model="rebindForm.remark" type="textarea" :rows="3" maxlength="200" show-word-limit />
+          <el-input
+            v-model="rebindForm.remark"
+            type="textarea"
+            :rows="3"
+            maxlength="200"
+            show-word-limit
+          />
         </el-form-item>
       </el-form>
       <template #footer>
@@ -336,7 +407,7 @@ function searchDistributor(query: string) {
     distributorLoading.value = false;
     if (res.success) {
       distributorOptions.value = (res.result?.records || []).filter(
-        (item) => item.id !== rebindForm.value.distributionId
+        (item) => item.id !== rebindForm.value.distributionId,
       );
     }
   });
@@ -350,16 +421,18 @@ function submitRebind() {
       memberId: rebindForm.value.memberId,
       distributionId: rebindForm.value.distributionId,
       remark: rebindForm.value.remark,
-    }).then((res) => {
-      rebindSubmitting.value = false;
-      if (res.success) {
-        ElMessage.success("换绑成功");
-        rebindVisible.value = false;
-        getDataList();
-      }
-    }).catch(() => {
-      rebindSubmitting.value = false;
-    });
+    })
+      .then((res) => {
+        rebindSubmitting.value = false;
+        if (res.success) {
+          ElMessage.success("换绑成功");
+          rebindVisible.value = false;
+          getDataList();
+        }
+      })
+      .catch(() => {
+        rebindSubmitting.value = false;
+      });
   });
 }
 

@@ -59,7 +59,7 @@ const props = withDefaults(
     multiple: false,
     clearable: true,
     placeholder: "点击选择部门",
-  }
+  },
 );
 
 const emit = defineEmits(["on-change", "on-clear"]);
@@ -98,7 +98,7 @@ function initDepartmentData() {
 function searchDep() {
   if (searchKey.value) {
     dataDep.value = cloneDep.value.filter(
-      (item) => (item.title ?? "").indexOf(searchKey.value) > -1
+      (item) => (item.title ?? "").indexOf(searchKey.value) > -1,
     );
   } else {
     dataDep.value = JSON.parse(JSON.stringify(cloneDep.value));

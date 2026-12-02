@@ -21,7 +21,14 @@
               v-else-if="row"
               :src="row.gradeImage"
               alt="等级图标"
-              style="width: 48px; height: 48px; object-fit: contain; border: 1px solid #dcdee2; border-radius: 4px; background: #fff"
+              style="
+                width: 48px;
+                height: 48px;
+                object-fit: contain;
+                border: 1px solid #dcdee2;
+                border-radius: 4px;
+                background: #fff;
+              "
             />
           </template>
         </el-table-column>
@@ -32,7 +39,14 @@
               v-else-if="row"
               :src="row.gradeBackground"
               alt="等级背景图"
-              style="width: 64px; height: 40px; object-fit: cover; border: 1px solid #dcdee2; border-radius: 4px; background: #fff"
+              style="
+                width: 64px;
+                height: 40px;
+                object-fit: cover;
+                border: 1px solid #dcdee2;
+                border-radius: 4px;
+                background: #fff;
+              "
             />
           </template>
         </el-table-column>
@@ -47,7 +61,9 @@
               active-text="开启"
               inactive-text="关闭"
               :loading="!!row._gradeStateLoading"
-              @change="(checked: string | number | boolean) => onGradeStateSwitch(row, Boolean(checked))"
+              @change="
+                (checked: string | number | boolean) => onGradeStateSwitch(row, Boolean(checked))
+              "
             />
           </template>
         </el-table-column>
@@ -63,7 +79,14 @@
       </el-table>
     </el-card>
 
-    <el-dialog v-model="addFlag" title="添加客户等级" width="720px" :z-index="950" :close-on-click-modal="false" destroy-on-close>
+    <el-dialog
+      v-model="addFlag"
+      title="添加客户等级"
+      width="720px"
+      :z-index="950"
+      :close-on-click-modal="false"
+      destroy-on-close
+    >
       <el-form ref="addForm" :model="formAdd" :rules="rules" label-width="110px">
         <el-form-item label="等级名称" prop="gradeName">
           <el-input v-model="formAdd.gradeName" maxlength="50" placeholder="请输入等级名称" />
@@ -86,10 +109,21 @@
           <el-input v-model="formAdd.gradeFontColor" maxlength="20" placeholder="如：#333333" />
         </el-form-item>
         <el-form-item label="所需经验值" prop="requiredExperience">
-          <el-input-number v-model="formAdd.requiredExperience" :min="1" :precision="0" style="width: 220px" />
+          <el-input-number
+            v-model="formAdd.requiredExperience"
+            :min="1"
+            :precision="0"
+            style="width: 220px"
+          />
         </el-form-item>
         <el-form-item label="等级排序" prop="gradeSort">
-          <el-input-number v-model="formAdd.gradeSort" :min="1" :max="9999" :precision="0" style="width: 220px" />
+          <el-input-number
+            v-model="formAdd.gradeSort"
+            :min="1"
+            :max="9999"
+            :precision="0"
+            style="width: 220px"
+          />
         </el-form-item>
         <el-form-item label="等级开关" prop="gradeState">
           <el-radio-group v-model="formAdd.gradeState">
@@ -121,7 +155,14 @@
       </template>
     </el-dialog>
 
-    <el-dialog v-model="editFlag" title="编辑客户等级" width="720px" :z-index="950" :close-on-click-modal="false" destroy-on-close>
+    <el-dialog
+      v-model="editFlag"
+      title="编辑客户等级"
+      width="720px"
+      :z-index="950"
+      :close-on-click-modal="false"
+      destroy-on-close
+    >
       <el-form ref="editForm" :model="formEdit" :rules="rules" label-width="110px">
         <el-input v-model="formEdit.id" style="display: none" />
         <el-form-item label="等级名称" prop="gradeName">
@@ -145,10 +186,21 @@
           <el-input v-model="formEdit.gradeFontColor" maxlength="20" placeholder="如：#333333" />
         </el-form-item>
         <el-form-item label="所需经验值" prop="requiredExperience">
-          <el-input-number v-model="formEdit.requiredExperience" :min="1" :precision="0" style="width: 220px" />
+          <el-input-number
+            v-model="formEdit.requiredExperience"
+            :min="1"
+            :precision="0"
+            style="width: 220px"
+          />
         </el-form-item>
         <el-form-item label="等级排序" prop="gradeSort">
-          <el-input-number v-model="formEdit.gradeSort" :min="1" :max="9999" :precision="0" style="width: 220px" />
+          <el-input-number
+            v-model="formEdit.gradeSort"
+            :min="1"
+            :max="9999"
+            :precision="0"
+            style="width: 220px"
+          />
         </el-form-item>
         <el-form-item label="等级开关" prop="gradeState">
           <el-radio-group v-model="formEdit.gradeState">
@@ -306,7 +358,9 @@ const editDetailLoading = ref(false);
 const rules = ref({
   gradeName: [{ required: true, message: "请输入等级名称", trigger: "blur" }],
   gradeImage: [{ required: true, message: "请上传等级图标", trigger: "change" }],
-  requiredExperience: [{ required: true, type: "number", message: "请输入所需经验值", trigger: "change" }],
+  requiredExperience: [
+    { required: true, type: "number", message: "请输入所需经验值", trigger: "change" },
+  ],
   gradeSort: [{ required: true, type: "number", message: "请输入等级排序", trigger: "change" }],
   gradeState: [{ required: true, message: "请选择等级开关", trigger: "change" }],
 });
@@ -485,9 +539,7 @@ function openEdit(row: GradeRow) {
           id?: string | number;
         }>;
         const orderedIds: Array<string | number> = benefits.length
-          ? benefits
-              .map((b) => b.id)
-              .filter((id): id is string | number => id != null && id !== "")
+          ? benefits.map((b) => b.id).filter((id): id is string | number => id != null && id !== "")
           : String((grade as { benefitIds?: string | number }).benefitIds ?? "")
               .split(",")
               .map((s) => s.trim())
@@ -536,35 +588,39 @@ function onGradeStateSwitch(row: GradeRow, checked: boolean) {
   const prevState = row.gradeState;
   if (nextState === prevState) return;
   const text = checked ? "开启" : "关闭";
-  ElMessageBox.confirm(`确定${text}该客户等级？`, "提示", { type: "warning" }).then(() => {
-    row._gradeStateLoading = true;
-    return API_Member.updateMemberGradeState(gradeIdOf(row), nextState)
-      .then((res) => {
-        row._gradeStateLoading = false;
-        if (res && res.success) {
-          ElMessage.success(`${text}成功`);
-          row.gradeState = nextState;
-        } else {
-          getData();
-        }
-      })
-      .catch(() => {
-        row._gradeStateLoading = false;
-      });
-  }).catch(() => {});
+  ElMessageBox.confirm(`确定${text}该客户等级？`, "提示", { type: "warning" })
+    .then(() => {
+      row._gradeStateLoading = true;
+      return API_Member.updateMemberGradeState(gradeIdOf(row), nextState)
+        .then((res) => {
+          row._gradeStateLoading = false;
+          if (res && res.success) {
+            ElMessage.success(`${text}成功`);
+            row.gradeState = nextState;
+          } else {
+            getData();
+          }
+        })
+        .catch(() => {
+          row._gradeStateLoading = false;
+        });
+    })
+    .catch(() => {});
 }
 
 function remove(row: GradeRow) {
-  ElMessageBox.confirm("确定删除该客户等级？", "提示", { type: "warning" }).then(() => {
-    API_Member.deleteMemberGrade(gradeIdOf(row)).then((res) => {
-      if (res && res.success) {
-        ElMessage.success("删除成功");
-        getData();
-      } else if (res && res.message) {
-        ElMessage.error(res.message);
-      }
-    });
-  }).catch(() => {});
+  ElMessageBox.confirm("确定删除该客户等级？", "提示", { type: "warning" })
+    .then(() => {
+      API_Member.deleteMemberGrade(gradeIdOf(row)).then((res) => {
+        if (res && res.success) {
+          ElMessage.success("删除成功");
+          getData();
+        } else if (res && res.message) {
+          ElMessage.error(res.message);
+        }
+      });
+    })
+    .catch(() => {});
 }
 
 onMounted(() => {

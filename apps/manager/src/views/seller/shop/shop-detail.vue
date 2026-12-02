@@ -8,9 +8,16 @@
           <div class="shop-title">
             <div class="name-row">
               <span class="shop-name" :title="storeInfo.storeName">{{ storeInfo.storeName }}</span>
-              <el-tag v-if="storeInfo.selfOperated == 1" type="success" size="small" effect="dark">自营</el-tag>
+              <el-tag v-if="storeInfo.selfOperated == 1" type="success" size="small" effect="dark">
+                自营
+              </el-tag>
               <el-tag v-else type="danger" size="small" effect="dark">非自营</el-tag>
-              <el-tag :type="storeEnabled ? 'success' : 'info'" size="small" effect="plain" class="status-tag">
+              <el-tag
+                :type="storeEnabled ? 'success' : 'info'"
+                size="small"
+                effect="plain"
+                class="status-tag"
+              >
                 {{ storeEnabled ? "营业中" : "已禁用" }}
               </el-tag>
             </div>
@@ -45,15 +52,23 @@
       >
         <el-tab-pane label="基本信息" name="basic">
           <el-descriptions :column="1" border class="shop-desc">
-            <el-descriptions-item label="店铺名称">{{ storeInfo.storeName || "-" }}</el-descriptions-item>
-            <el-descriptions-item label="商家账号">{{ storeInfo.memberName || "-" }}</el-descriptions-item>
+            <el-descriptions-item label="店铺名称">
+              {{ storeInfo.storeName || "-" }}
+            </el-descriptions-item>
+            <el-descriptions-item label="商家账号">
+              {{ storeInfo.memberName || "-" }}
+            </el-descriptions-item>
             <el-descriptions-item label="店铺定位">
               {{ storeInfo.storeCenter || "未定位" }}
             </el-descriptions-item>
             <el-descriptions-item label="店铺所在地">{{ storeAddress }}</el-descriptions-item>
             <el-descriptions-item label="退货地址">{{ returnAddress }}</el-descriptions-item>
-            <el-descriptions-item label="联系人姓名">{{ storeInfo.linkName || "-" }}</el-descriptions-item>
-            <el-descriptions-item label="联系人电话">{{ storeInfo.linkPhone || "-" }}</el-descriptions-item>
+            <el-descriptions-item label="联系人姓名">
+              {{ storeInfo.linkName || "-" }}
+            </el-descriptions-item>
+            <el-descriptions-item label="联系人电话">
+              {{ storeInfo.linkPhone || "-" }}
+            </el-descriptions-item>
             <el-descriptions-item label="店铺简介">
               {{ storeInfo.storeDesc || "暂未完善" }}
             </el-descriptions-item>
@@ -62,9 +77,15 @@
 
         <el-tab-pane label="工商信息" name="business">
           <el-descriptions :column="1" border class="shop-desc">
-            <el-descriptions-item label="公司名称">{{ storeInfo.companyName || "-" }}</el-descriptions-item>
-            <el-descriptions-item label="公司电话">{{ storeInfo.companyPhone || "-" }}</el-descriptions-item>
-            <el-descriptions-item label="电子邮箱">{{ storeInfo.companyEmail || "-" }}</el-descriptions-item>
+            <el-descriptions-item label="公司名称">
+              {{ storeInfo.companyName || "-" }}
+            </el-descriptions-item>
+            <el-descriptions-item label="公司电话">
+              {{ storeInfo.companyPhone || "-" }}
+            </el-descriptions-item>
+            <el-descriptions-item label="电子邮箱">
+              {{ storeInfo.companyEmail || "-" }}
+            </el-descriptions-item>
             <el-descriptions-item label="员工总数">
               {{ storeInfo.employeeNum ? storeInfo.employeeNum + " 人" : "-" }}
             </el-descriptions-item>
@@ -72,8 +93,12 @@
               {{ storeInfo.registeredCapital ? storeInfo.registeredCapital + " 万" : "-" }}
             </el-descriptions-item>
             <el-descriptions-item label="公司地址">{{ companyAddress }}</el-descriptions-item>
-            <el-descriptions-item label="法人姓名">{{ storeInfo.legalName || "-" }}</el-descriptions-item>
-            <el-descriptions-item label="法人身份证">{{ storeInfo.legalId || "-" }}</el-descriptions-item>
+            <el-descriptions-item label="法人姓名">
+              {{ storeInfo.legalName || "-" }}
+            </el-descriptions-item>
+            <el-descriptions-item label="法人身份证">
+              {{ storeInfo.legalId || "-" }}
+            </el-descriptions-item>
             <el-descriptions-item label="身份证照片">
               <template v-if="storeInfo.legalPhoto && storeInfo.legalPhoto.length">
                 <el-image
@@ -88,8 +113,12 @@
               </template>
               <span v-else>暂未上传</span>
             </el-descriptions-item>
-            <el-descriptions-item label="营业执照号">{{ storeInfo.licenseNum || "-" }}</el-descriptions-item>
-            <el-descriptions-item label="法定经营范围">{{ storeInfo.scope || "-" }}</el-descriptions-item>
+            <el-descriptions-item label="营业执照号">
+              {{ storeInfo.licenseNum || "-" }}
+            </el-descriptions-item>
+            <el-descriptions-item label="法定经营范围">
+              {{ storeInfo.scope || "-" }}
+            </el-descriptions-item>
             <el-descriptions-item label="营业执照电子版">
               <el-image
                 v-if="storeInfo.licencePhoto"
@@ -106,10 +135,18 @@
 
         <el-tab-pane label="财务信息" name="finance">
           <el-descriptions :column="1" border class="shop-desc">
-            <el-descriptions-item label="银行名称">{{ blankFilter(storeInfo.settlementBankAccountName) }}</el-descriptions-item>
-            <el-descriptions-item label="银行账号">{{ blankFilter(storeInfo.settlementBankAccountNum) }}</el-descriptions-item>
-            <el-descriptions-item label="银行开户支行名称">{{ blankFilter(storeInfo.settlementBankBranchName) }}</el-descriptions-item>
-            <el-descriptions-item label="银行支行联行号">{{ blankFilter(storeInfo.settlementBankJointName) }}</el-descriptions-item>
+            <el-descriptions-item label="银行名称">
+              {{ blankFilter(storeInfo.settlementBankAccountName) }}
+            </el-descriptions-item>
+            <el-descriptions-item label="银行账号">
+              {{ blankFilter(storeInfo.settlementBankAccountNum) }}
+            </el-descriptions-item>
+            <el-descriptions-item label="银行开户支行名称">
+              {{ blankFilter(storeInfo.settlementBankBranchName) }}
+            </el-descriptions-item>
+            <el-descriptions-item label="银行支行联行号">
+              {{ blankFilter(storeInfo.settlementBankJointName) }}
+            </el-descriptions-item>
             <el-descriptions-item label="结算日">
               <span v-if="settlementCycles.length">每月 {{ settlementCycles.join("、") }} 日</span>
               <span v-else>-</span>
@@ -123,7 +160,9 @@
               <el-tag v-if="storeInfo.selfOperated == 1" type="success" size="small">自营</el-tag>
               <el-tag v-else type="danger" size="small">非自营</el-tag>
             </el-descriptions-item>
-            <el-descriptions-item label="开店时间">{{ storeInfo.createTime || "-" }}</el-descriptions-item>
+            <el-descriptions-item label="开店时间">
+              {{ storeInfo.createTime || "-" }}
+            </el-descriptions-item>
             <el-descriptions-item label="经营类目">
               <span v-if="displayCategories.length">
                 {{ displayCategories.map((item) => item.name).join("、") }}
@@ -163,8 +202,19 @@
           </el-form>
 
           <div style="min-height: 180px">
-            <el-table v-loading="clerkLoading" border :data="clerkData" class="mt_10" style="width: 100%">
-              <el-table-column prop="clerkName" label="店员名称" min-width="140" show-overflow-tooltip />
+            <el-table
+              v-loading="clerkLoading"
+              border
+              :data="clerkData"
+              class="mt_10"
+              style="width: 100%"
+            >
+              <el-table-column
+                prop="clerkName"
+                label="店员名称"
+                min-width="140"
+                show-overflow-tooltip
+              />
               <el-table-column prop="mobile" label="手机号" width="150" />
               <el-table-column label="角色" width="120">
                 <template #default="{ row }">
@@ -172,7 +222,12 @@
                   <el-tag v-else-if="row" type="info" size="small">店员</el-tag>
                 </template>
               </el-table-column>
-              <el-table-column prop="departmentTitle" label="所属部门" min-width="120" show-overflow-tooltip>
+              <el-table-column
+                prop="departmentTitle"
+                label="所属部门"
+                min-width="120"
+                show-overflow-tooltip
+              >
                 <template #default="{ row }">
                   <span v-if="row">{{ row.departmentTitle || "-" }}</span>
                 </template>
@@ -188,13 +243,27 @@
             </el-table>
 
             <div class="mt_10" style="display: flex; justify-content: flex-end; margin-top: 10px">
-              <TablePager v-model:page="clerkSearchForm.pageNumber" v-model:size="clerkSearchForm.pageSize" :total="clerkTotal" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[20, 50, 100]" @current-change="clerkChangePage" @size-change="clerkChangePageSize" />
+              <TablePager
+                v-model:page="clerkSearchForm.pageNumber"
+                v-model:size="clerkSearchForm.pageSize"
+                :total="clerkTotal"
+                layout="total, sizes, prev, pager, next, jumper"
+                :page-sizes="[20, 50, 100]"
+                @current-change="clerkChangePage"
+                @size-change="clerkChangePageSize"
+              />
             </div>
           </div>
         </el-tab-pane>
 
         <el-tab-pane label="订单列表" name="order" style="min-height: 200px">
-          <el-form ref="searchFormRef" :model="orderSearchForm" inline label-width="70px" class="search-form">
+          <el-form
+            ref="searchFormRef"
+            :model="orderSearchForm"
+            inline
+            label-width="70px"
+            class="search-form"
+          >
             <el-form-item label="订单号" prop="orderSn">
               <el-input
                 v-model="orderSearchForm.orderSn"
@@ -204,7 +273,12 @@
               />
             </el-form-item>
             <el-form-item label="订单状态" prop="orderStatus">
-              <el-select v-model="orderSearchForm.orderStatus" placeholder="请选择" clearable style="width: 200px">
+              <el-select
+                v-model="orderSearchForm.orderStatus"
+                placeholder="请选择"
+                clearable
+                style="width: 200px"
+              >
                 <el-option label="未付款" value="UNPAID" />
                 <el-option label="已付款" value="PAID" />
                 <el-option label="待发货" value="UNDELIVERED" />
@@ -215,13 +289,23 @@
               </el-select>
             </el-form-item>
             <el-form-item label="支付状态" prop="payStatus">
-              <el-select v-model="orderSearchForm.payStatus" placeholder="请选择" clearable style="width: 200px">
+              <el-select
+                v-model="orderSearchForm.payStatus"
+                placeholder="请选择"
+                clearable
+                style="width: 200px"
+              >
                 <el-option label="未付款" value="UNPAID" />
                 <el-option label="已付款" value="PAID" />
               </el-select>
             </el-form-item>
             <el-form-item label="订单类型" prop="orderType">
-              <el-select v-model="orderSearchForm.orderType" placeholder="请选择" clearable style="width: 200px">
+              <el-select
+                v-model="orderSearchForm.orderType"
+                placeholder="请选择"
+                clearable
+                style="width: 200px"
+              >
                 <el-option label="普通订单" value="NORMAL" />
                 <el-option label="虚拟订单" value="VIRTUAL" />
                 <el-option label="电子卡券订单" value="E_COUPON" />
@@ -229,7 +313,12 @@
               </el-select>
             </el-form-item>
             <el-form-item label="订单来源" prop="clientType">
-              <el-select v-model="orderSearchForm.clientType" placeholder="请选择" clearable style="width: 200px">
+              <el-select
+                v-model="orderSearchForm.clientType"
+                placeholder="请选择"
+                clearable
+                style="width: 200px"
+              >
                 <el-option label="移动端" value="H5" />
                 <el-option label="PC端" value="PC" />
                 <el-option label="小程序" value="WECHAT_MP" />
@@ -256,14 +345,22 @@
           </el-form>
 
           <div style="min-height: 180px">
-            <el-table v-loading="loading" border :data="orderData" class="mt_10" style="width: 100%">
+            <el-table
+              v-loading="loading"
+              border
+              :data="orderData"
+              class="mt_10"
+              style="width: 100%"
+            >
               <el-table-column label="订单编号" min-width="100" show-overflow-tooltip>
                 <template #default="{ row }">
                   <a
                     v-if="row"
                     class="link-text"
                     @click="$router.push({ name: 'order-detail', query: { sn: row.sn } })"
-                  >{{ row.sn }}</a>
+                  >
+                    {{ row.sn }}
+                  </a>
                 </template>
               </el-table-column>
               <el-table-column label="订单金额" width="140">
@@ -301,12 +398,25 @@
                   <span v-if="row">{{ groupComplainStatusText(row.groupComplainStatus) }}</span>
                 </template>
               </el-table-column>
-              <el-table-column prop="storeName" label="购买店铺" width="180" show-overflow-tooltip />
+              <el-table-column
+                prop="storeName"
+                label="购买店铺"
+                width="180"
+                show-overflow-tooltip
+              />
               <el-table-column prop="createTime" label="下单时间" width="170" />
             </el-table>
 
             <div class="mt_10" style="display: flex; justify-content: flex-end; margin-top: 10px">
-              <TablePager v-model:page="orderSearchForm.pageNumber" v-model:size="orderSearchForm.pageSize" :total="orderTotal" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[20, 50, 100]" @current-change="orderChangePage" @size-change="orderChangePageSize" />
+              <TablePager
+                v-model:page="orderSearchForm.pageNumber"
+                v-model:size="orderSearchForm.pageSize"
+                :total="orderTotal"
+                layout="total, sizes, prev, pager, next, jumper"
+                :page-sizes="[20, 50, 100]"
+                @current-change="orderChangePage"
+                @size-change="orderChangePageSize"
+              />
             </div>
           </div>
         </el-tab-pane>
@@ -388,19 +498,29 @@
               />
             </el-form-item>
             <el-form-item>
-              <el-button type="primary" class="search-btn" @click="getAfterSaleData">搜索</el-button>
+              <el-button type="primary" class="search-btn" @click="getAfterSaleData">
+                搜索
+              </el-button>
             </el-form-item>
           </el-form>
 
           <div style="min-height: 180px">
-            <el-table v-loading="loading" border :data="afterSaleData" class="mt_10" style="width: 100%">
+            <el-table
+              v-loading="loading"
+              border
+              :data="afterSaleData"
+              class="mt_10"
+              style="width: 100%"
+            >
               <el-table-column label="售后服务单号" min-width="140">
                 <template #default="{ row }">
                   <a
                     v-if="row"
                     class="link-text"
                     @click="$router.push({ name: 'after-order-detail', query: { sn: row.sn } })"
-                  >{{ row.sn }}</a>
+                  >
+                    {{ row.sn }}
+                  </a>
                 </template>
               </el-table-column>
               <el-table-column label="订单编号" min-width="120">
@@ -409,14 +529,20 @@
                     v-if="row"
                     class="link-text"
                     @click="$router.push({ name: 'order-detail', query: { sn: row.orderSn } })"
-                  >{{ row.orderSn }}</a>
+                  >
+                    {{ row.orderSn }}
+                  </a>
                 </template>
               </el-table-column>
               <el-table-column label="商品" min-width="300">
                 <template #default="{ row }">
                   <div v-if="row" style="margin-top: 5px; height: 80px; display: flex">
                     <div>
-                      <img alt="商品图片" :src="row.goodsImage" style="height: 60px; margin-top: 3px" />
+                      <img
+                        alt="商品图片"
+                        :src="row.goodsImage"
+                        style="height: 60px; margin-top: 3px"
+                      />
                     </div>
                     <div style="margin-left: 13px; margin-top: 3px">
                       <div class="div-zoom">
@@ -427,7 +553,12 @@
                 </template>
               </el-table-column>
               <el-table-column prop="memberName" label="会员名称" width="140" />
-              <el-table-column prop="storeName" label="商家名称" min-width="100" show-overflow-tooltip />
+              <el-table-column
+                prop="storeName"
+                label="商家名称"
+                min-width="100"
+                show-overflow-tooltip
+              />
               <el-table-column label="售后金额" width="110">
                 <template #default="{ row }">
                   <priceColorScheme v-if="row" :value="row.applyRefundPrice" :color="$mainColor" />
@@ -443,11 +574,24 @@
                   <span v-if="row">{{ serviceStatusText(row.serviceStatus) }}</span>
                 </template>
               </el-table-column>
-              <el-table-column prop="createTime" label="申请时间" min-width="145" show-overflow-tooltip />
+              <el-table-column
+                prop="createTime"
+                label="申请时间"
+                min-width="145"
+                show-overflow-tooltip
+              />
             </el-table>
 
             <div class="mt_10" style="display: flex; justify-content: flex-end; margin-top: 10px">
-              <TablePager v-model:page="afterSaleSearchForm.pageNumber" v-model:size="afterSaleSearchForm.pageSize" :total="afterSaleTotal" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[20, 50, 100]" @current-change="afterSaleChangePage" @size-change="afterSaleChangePageSize" />
+              <TablePager
+                v-model:page="afterSaleSearchForm.pageNumber"
+                v-model:size="afterSaleSearchForm.pageSize"
+                :total="afterSaleTotal"
+                layout="total, sizes, prev, pager, next, jumper"
+                :page-sizes="[20, 50, 100]"
+                @current-change="afterSaleChangePage"
+                @size-change="afterSaleChangePageSize"
+              />
             </div>
           </div>
         </el-tab-pane>
@@ -598,14 +742,14 @@ const displayCategories = computed(() => {
     return [];
   }
   const selected = new Set(checkAllGroup.value.map(String));
-  return categories.value.filter(
-    (item) => item?.id != null && selected.has(String(item.id))
-  );
+  return categories.value.filter((item) => item?.id != null && selected.has(String(item.id)));
 });
 
 const storeAddress = computed(() => {
   const path = isValid(storeInfo.value.storeAddressPath) ? storeInfo.value.storeAddressPath : "";
-  const detail = isValid(storeInfo.value.storeAddressDetail) ? storeInfo.value.storeAddressDetail : "";
+  const detail = isValid(storeInfo.value.storeAddressDetail)
+    ? storeInfo.value.storeAddressDetail
+    : "";
   return path || detail ? `${path} ${detail}`.trim() : "暂未完善";
 });
 
@@ -749,11 +893,9 @@ function getStoreInfo() {
     storeInfo.value = (res.result ?? {}) as StoreProfile;
     storeEnabled.value = storeInfo.value.storeDisable === "OPEN";
     if (storeInfo.value.goodsManagementCategory != null) {
-      checkAllGroup.value = storeInfo.value.goodsManagementCategory
-        .split(",")
-        .filter(Boolean);
+      checkAllGroup.value = storeInfo.value.goodsManagementCategory.split(",").filter(Boolean);
     }
-  storeInfo.value.legalPhoto = String(storeInfo.value.legalPhoto ?? "")
+    storeInfo.value.legalPhoto = String(storeInfo.value.legalPhoto ?? "")
       .split(",")
       .filter(Boolean);
   });
@@ -882,7 +1024,7 @@ function selectAfterSaleDateRange(v: [string, string] | []) {
 
 onMounted(() => {
   const rawId = route.query.id;
-  id.value = String(Array.isArray(rawId) ? rawId[0] ?? "" : rawId ?? "");
+  id.value = String(Array.isArray(rawId) ? (rawId[0] ?? "") : (rawId ?? ""));
   init();
 });
 </script>

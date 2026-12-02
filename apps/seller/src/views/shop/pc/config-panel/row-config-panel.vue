@@ -4,7 +4,9 @@
     <div class="setting-collapse-card">
       <div class="collapse-header" @click="expandOrder = !expandOrder">
         <div class="header-left">
-          <el-icon class="arrow-icon" :class="{ 'is-expanded': expandOrder }"><ArrowRight /></el-icon>
+          <el-icon class="arrow-icon" :class="{ 'is-expanded': expandOrder }">
+            <ArrowRight />
+          </el-icon>
           <span class="header-title">行位置</span>
           <el-tooltip content="调整当前行在整个页面中的上下层级与排序" placement="top">
             <el-icon class="help-icon"><QuestionFilled /></el-icon>
@@ -20,20 +22,10 @@
             <div class="total-row-idx">共 {{ totalRows }} 行</div>
           </div>
           <div class="order-btns">
-            <el-button
-              size="small"
-              class="pos-btn"
-              :disabled="isFirst"
-              @click="emit('move-top')"
-            >
+            <el-button size="small" class="pos-btn" :disabled="isFirst" @click="emit('move-top')">
               置顶
             </el-button>
-            <el-button
-              size="small"
-              class="pos-btn"
-              :disabled="isLast"
-              @click="emit('move-bottom')"
-            >
+            <el-button size="small" class="pos-btn" :disabled="isLast" @click="emit('move-bottom')">
               置底
             </el-button>
           </div>
@@ -43,16 +35,11 @@
         <div class="row-select-wrap">
           <el-select
             :model-value="rowIndex"
-            @update:model-value="val => emit('move-to-row', val)"
+            @update:model-value="(val) => emit('move-to-row', val)"
             size="small"
             class="full-select"
           >
-            <el-option
-              v-for="(_, i) in totalRows"
-              :key="i"
-              :value="i"
-              :label="`第 ${i + 1} 行`"
-            />
+            <el-option v-for="(_, i) in totalRows" :key="i" :value="i" :label="`第 ${i + 1} 行`" />
           </el-select>
         </div>
       </div>
@@ -75,30 +62,15 @@
         <div class="box-dimension-grid">
           <div class="dimension-item">
             <span class="dim-label">宽度</span>
-            <input
-              type="text"
-              v-model="row.rowStyle.width"
-              class="dim-input"
-              placeholder="1920"
-            />
+            <input type="text" v-model="row.rowStyle.width" class="dim-input" placeholder="1920" />
           </div>
           <div class="dimension-item">
             <span class="dim-label">高度</span>
-            <input
-              type="text"
-              v-model="row.rowStyle.height"
-              class="dim-input"
-              placeholder="默认"
-            />
+            <input type="text" v-model="row.rowStyle.height" class="dim-input" placeholder="默认" />
           </div>
           <div class="dimension-item">
             <span class="dim-label">行内间距</span>
-            <input
-              type="text"
-              v-model="row.rowStyle.gap"
-              class="dim-input"
-              placeholder="0"
-            />
+            <input type="text" v-model="row.rowStyle.gap" class="dim-input" placeholder="0" />
           </div>
         </div>
 
@@ -110,54 +82,52 @@
             :padding="row.rowStyle.padding"
             :radius="row.rowStyle.radius"
             :show-radius="true"
-            @update:margin="val => row.rowStyle.margin = val"
-            @update:padding="val => row.rowStyle.padding = val"
-            @update:radius="val => row.rowStyle.radius = val"
+            @update:margin="(val) => (row.rowStyle.margin = val)"
+            @update:padding="(val) => (row.rowStyle.padding = val)"
+            @update:radius="(val) => (row.rowStyle.radius = val)"
           />
         </div>
       </div>
     </div>
   </div>
-  <div v-else class="empty-panel">
-    请在画布中选中一行以进行行配置
-  </div>
+  <div v-else class="empty-panel">请在画布中选中一行以进行行配置</div>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
-import { ArrowRight, QuestionFilled } from '@element-plus/icons-vue';
-import NestedBoxModel from '../controls/nested-box-model.vue';
+import { ref } from "vue";
+import { ArrowRight, QuestionFilled } from "@element-plus/icons-vue";
+import NestedBoxModel from "../controls/nested-box-model.vue";
 
 const props = defineProps({
   row: {
     type: Object,
-    default: null
+    default: null,
   },
   rowIndex: {
     type: Number,
-    default: 0
+    default: 0,
   },
   totalRows: {
     type: Number,
-    default: 0
+    default: 0,
   },
   isFirst: {
     type: Boolean,
-    default: false
+    default: false,
   },
   isLast: {
     type: Boolean,
-    default: false
-  }
+    default: false,
+  },
 });
 
 const emit = defineEmits([
-  'move-up',
-  'move-down',
-  'move-top',
-  'move-bottom',
-  'move-to-row',
-  'delete-row'
+  "move-up",
+  "move-down",
+  "move-top",
+  "move-bottom",
+  "move-to-row",
+  "delete-row",
 ]);
 
 const expandOrder = ref(true);
@@ -355,7 +325,6 @@ const expandBox = ref(true);
             }
           }
         }
-
       }
     }
   }

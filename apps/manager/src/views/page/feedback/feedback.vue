@@ -1,13 +1,7 @@
 <template>
   <div class="search">
     <el-card>
-      <el-table
-        ref="table"
-        v-loading="loading"
-        border
-        :data="data"
-        style="width: 100%"
-      >
+      <el-table ref="table" v-loading="loading" border :data="data" style="width: 100%">
         <el-table-column prop="userName" label="会员名称" min-width="120" show-overflow-tooltip />
         <el-table-column prop="mobile" label="手机号码" min-width="120" show-overflow-tooltip />
         <el-table-column prop="context" label="反馈内容" min-width="380" show-overflow-tooltip />
@@ -32,11 +26,25 @@
       </el-table>
 
       <div class="mt_10" style="display: flex; justify-content: flex-end">
-        <TablePager v-model:page="searchForm.pageNumber" v-model:size="searchForm.pageSize" :total="total" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[20, 50, 100]" @current-change="handleCurrentChange" @size-change="handleSizeChange" />
+        <TablePager
+          v-model:page="searchForm.pageNumber"
+          v-model:size="searchForm.pageSize"
+          :total="total"
+          layout="total, sizes, prev, pager, next, jumper"
+          :page-sizes="[20, 50, 100]"
+          @current-change="handleCurrentChange"
+          @size-change="handleSizeChange"
+        />
       </div>
     </el-card>
 
-    <el-drawer v-model="detailVisible" title="详细信息" size="500px" destroy-on-close append-to-body>
+    <el-drawer
+      v-model="detailVisible"
+      title="详细信息"
+      size="500px"
+      destroy-on-close
+      append-to-body
+    >
       <el-form ref="formValidate" :model="form" label-width="80px">
         <el-form-item label="用户名" prop="userName">
           <span>{{ form.userName }}</span>
@@ -106,9 +114,6 @@ type FeedbackRow = {
   [key: string]: unknown;
 };
 
-
-
-
 // 模板 el-table / el-form 的模板 ref（对应原 $refs.table / $refs.formValidate）
 const table = ref<TableInstance | null>(null);
 
@@ -118,17 +123,11 @@ const form = ref<FeedbackDetail>({});
 
 const detailVisible = ref(false);
 // 分页 / loading / data / total 统一交给 useTable
-const {
-  loading,
-  data,
-  total,
-  searchForm,
-  handleCurrentChange,
-  handleSizeChange,
-} = useTable<FeedbackRow>(getMemberFeedback, {
-  form: { sort: "createTime", order: "desc" },
-  pageSize: 20,
-});
+const { loading, data, total, searchForm, handleCurrentChange, handleSizeChange } =
+  useTable<FeedbackRow>(getMemberFeedback, {
+    form: { sort: "createTime", order: "desc" },
+    pageSize: 20,
+  });
 
 function detail(v: FeedbackRow) {
   getMemberFeedbackDetail(v.id!).then((res) => {

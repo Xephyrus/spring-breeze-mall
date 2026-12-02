@@ -3,7 +3,13 @@
     <el-button style="margin-bottom: 10px" @click="back()">返回</el-button>
 
     <el-card>
-      <el-form ref="searchFormRef" :model="searchForm" inline label-width="90px" class="search-form mb_10">
+      <el-form
+        ref="searchFormRef"
+        :model="searchForm"
+        inline
+        label-width="90px"
+        class="search-form mb_10"
+      >
         <el-form-item label="优惠券名称" prop="couponName">
           <el-input
             v-model="searchForm.couponName"
@@ -21,13 +27,23 @@
           />
         </el-form-item>
         <el-form-item label="获取方式" prop="getType">
-          <el-select v-model="searchForm.getType" placeholder="请选择" clearable style="width: 240px">
+          <el-select
+            v-model="searchForm.getType"
+            placeholder="请选择"
+            clearable
+            style="width: 240px"
+          >
             <el-option label="免费获取" value="FREE" />
             <el-option label="活动获取" value="ACTIVITY" />
           </el-select>
         </el-form-item>
         <el-form-item label="优惠券状态" prop="memberCouponStatus">
-          <el-select v-model="searchForm.memberCouponStatus" placeholder="请选择" clearable style="width: 240px">
+          <el-select
+            v-model="searchForm.memberCouponStatus"
+            placeholder="请选择"
+            clearable
+            style="width: 240px"
+          >
             <el-option label="已领取" value="NEW" />
             <el-option label="已使用" value="USED" />
             <el-option label="已过期" value="EXPIRE" />
@@ -63,7 +79,12 @@
         @selection-change="changeSelect"
       >
         <el-table-column prop="memberName" label="会员名称" min-width="130" fixed="left" />
-        <el-table-column prop="couponName" label="优惠券名称" min-width="100" show-overflow-tooltip />
+        <el-table-column
+          prop="couponName"
+          label="优惠券名称"
+          min-width="100"
+          show-overflow-tooltip
+        />
         <el-table-column label="面额/折扣" width="100">
           <template #default="{ row }">
             <priceColorScheme
@@ -109,8 +130,12 @@
           <template #default="{ row }">
             <template v-if="row">
               <el-tag v-if="row.scopeType == 'ALL'">全品类</el-tag>
-              <el-tag v-else-if="row.scopeType == 'PORTION_GOODS_CATEGORY'" type="warning">商品分类</el-tag>
-              <el-tag v-else-if="row.scopeType == 'PORTION_SHOP_CATEGORY'" type="danger">店铺分类</el-tag>
+              <el-tag v-else-if="row.scopeType == 'PORTION_GOODS_CATEGORY'" type="warning">
+                商品分类
+              </el-tag>
+              <el-tag v-else-if="row.scopeType == 'PORTION_SHOP_CATEGORY'" type="danger">
+                店铺分类
+              </el-tag>
               <el-tag v-else-if="row.scopeType == 'PORTION_GOODS'" type="danger">指定商品</el-tag>
               <el-tag v-else type="danger">未知</el-tag>
             </template>
@@ -119,9 +144,13 @@
         <el-table-column label="有效时间" width="200">
           <template #default="{ row }">
             <template v-if="row">
-              <span v-if="row.getType === 'ACTIVITY' && row.rangeDayType === 'DYNAMICTIME'">长期有效</span>
+              <span v-if="row.getType === 'ACTIVITY' && row.rangeDayType === 'DYNAMICTIME'">
+                长期有效
+              </span>
               <div v-else-if="row.startTime && row.endTime">
-                {{ row.startTime }}<br />{{ row.endTime }}
+                {{ row.startTime }}
+                <br />
+                {{ row.endTime }}
               </div>
             </template>
           </template>
@@ -244,7 +273,7 @@ watch(
     } else {
       searchFormRef.value?.resetFields();
     }
-  }
+  },
 );
 
 function back() {
@@ -293,9 +322,7 @@ function getDataList() {
   getCouponReceiveList(searchForm).then((res) => {
     loading.value = false;
     if (res.success) {
-      const page = res.result as
-        | { records?: CouponReceiveRow[]; total?: number }
-        | undefined;
+      const page = res.result as { records?: CouponReceiveRow[]; total?: number } | undefined;
       data.value = page?.records ?? [];
       total.value = page?.total ?? 0;
     }

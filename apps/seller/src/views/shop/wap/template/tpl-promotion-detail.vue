@@ -3,12 +3,7 @@
     <!-- 拼团：红橙渐变头部 + 左图右文商品行（参考 CRMEB） -->
     <div v-if="isGroupBuy" class="pt-card">
       <div class="pt-head" :style="ptHeadStyle">
-        <img
-          v-if="headTitleImage"
-          class="pt-title-img"
-          :src="headTitleImage"
-          alt=""
-        />
+        <img v-if="headTitleImage" class="pt-title-img" :src="headTitleImage" alt="" />
         <span v-else class="pt-title">{{ firstItem.title || "超值拼团" }}</span>
         <template v-if="firstItem.groupSuccess">
           <span class="pt-divider"></span>
@@ -33,11 +28,7 @@
               <img class="pt-img" :src="g.thumbnail ? g.thumbnail : g.goodsImage" alt="" />
             </div>
             <div class="pt-info">
-              <div
-                v-if="res.showGoodsName !== false"
-                class="pt-name"
-                :style="nameStyle"
-              >
+              <div v-if="res.showGoodsName !== false" class="pt-name" :style="nameStyle">
                 {{ g.goodsName ? g.goodsName : g.name }}
               </div>
               <div
@@ -51,13 +42,17 @@
                 <div class="pt-prices" v-if="res.showGoodsPrice !== false">
                   <div class="pt-price-line">
                     <span class="pt-price-label">拼团价</span>
-                    <span class="pt-price"><em>¥</em>{{ g.price ? g.price : g.originalPrice }}</span>
+                    <span class="pt-price">
+                      <em>¥</em>
+                      {{ g.price ? g.price : g.originalPrice }}
+                    </span>
                   </div>
                   <div
                     class="pt-original"
                     v-if="res.showOriginalPrice !== false && g.originalPrice"
                   >
-                    单买价 <s>¥{{ g.originalPrice }}</s>
+                    单买价
+                    <s>¥{{ g.originalPrice }}</s>
                   </div>
                 </div>
                 <div class="pt-btn" v-if="res.showGroupBtn !== false">去拼团</div>
@@ -75,20 +70,22 @@
               <span
                 v-if="res.showGroupTag !== false && (g.groupNum || g.joined != null)"
                 class="pt-tag-soft"
-              >{{ g.groupNum || 2 }}人团</span>
-              <span
-                v-if="res.showGoodsName !== false"
-                class="pt-g2-name"
-                :style="nameStyle"
-              >{{ g.goodsName ? g.goodsName : g.name }}</span>
+              >
+                {{ g.groupNum || 2 }}人团
+              </span>
+              <span v-if="res.showGoodsName !== false" class="pt-g2-name" :style="nameStyle">
+                {{ g.goodsName ? g.goodsName : g.name }}
+              </span>
             </div>
             <div class="pt-g2-bottom">
               <div class="pt-g2-prices" v-if="res.showGoodsPrice !== false">
-                <span class="pt-price-sm"><em>¥</em>{{ g.price ? g.price : g.originalPrice }}</span>
-                <s
-                  class="pt-original-sm"
-                  v-if="res.showOriginalPrice !== false && g.originalPrice"
-                >¥{{ g.originalPrice }}</s>
+                <span class="pt-price-sm">
+                  <em>¥</em>
+                  {{ g.price ? g.price : g.originalPrice }}
+                </span>
+                <s class="pt-original-sm" v-if="res.showOriginalPrice !== false && g.originalPrice">
+                  ¥{{ g.originalPrice }}
+                </s>
               </div>
               <div class="pt-btn pt-btn-sm" v-if="res.showGroupBtn !== false">去拼团</div>
             </div>
@@ -102,19 +99,21 @@
               <span
                 v-if="res.showGroupTag !== false && (g.groupNum || g.joined != null)"
                 class="pt-corner-tag"
-              >{{ g.groupNum || 2 }}人团</span>
+              >
+                {{ g.groupNum || 2 }}人团
+              </span>
             </div>
-            <div
-              v-if="res.showGoodsName !== false"
-              class="pt-g3-name"
-              :style="nameStyle"
-            >{{ g.goodsName ? g.goodsName : g.name }}</div>
+            <div v-if="res.showGoodsName !== false" class="pt-g3-name" :style="nameStyle">
+              {{ g.goodsName ? g.goodsName : g.name }}
+            </div>
             <div class="pt-g3-prices" v-if="res.showGoodsPrice !== false">
-              <span class="pt-price-sm"><em>¥</em>{{ g.price ? g.price : g.originalPrice }}</span>
-              <s
-                class="pt-original-sm"
-                v-if="res.showOriginalPrice !== false && g.originalPrice"
-              >¥{{ g.originalPrice }}</s>
+              <span class="pt-price-sm">
+                <em>¥</em>
+                {{ g.price ? g.price : g.originalPrice }}
+              </span>
+              <s class="pt-original-sm" v-if="res.showOriginalPrice !== false && g.originalPrice">
+                ¥{{ g.originalPrice }}
+              </s>
             </div>
           </div>
         </div>
@@ -126,25 +125,25 @@
               <span
                 v-if="res.showGroupTag !== false && (g.groupNum || g.joined != null)"
                 class="pt-corner-tag"
-              >{{ g.groupNum || 2 }}人团</span>
+              >
+                {{ g.groupNum || 2 }}人团
+              </span>
             </div>
-            <div
-              v-if="res.showGoodsName !== false"
-              class="pt-g3-name"
-              :style="nameStyle"
-            >{{ g.goodsName ? g.goodsName : g.name }}</div>
+            <div v-if="res.showGoodsName !== false" class="pt-g3-name" :style="nameStyle">
+              {{ g.goodsName ? g.goodsName : g.name }}
+            </div>
             <div class="pt-g3-prices" v-if="res.showGoodsPrice !== false">
-              <span class="pt-price-sm"><em>¥</em>{{ g.price ? g.price : g.originalPrice }}</span>
-              <s
-                class="pt-original-sm"
-                v-if="res.showOriginalPrice !== false && g.originalPrice"
-              >¥{{ g.originalPrice }}</s>
+              <span class="pt-price-sm">
+                <em>¥</em>
+                {{ g.price ? g.price : g.originalPrice }}
+              </span>
+              <s class="pt-original-sm" v-if="res.showOriginalPrice !== false && g.originalPrice">
+                ¥{{ g.originalPrice }}
+              </s>
             </div>
           </div>
         </div>
-        <div v-if="!displayData.length" class="pt-empty">
-          暂无拼团商品
-        </div>
+        <div v-if="!displayData.length" class="pt-empty">暂无拼团商品</div>
       </div>
     </div>
     <!-- 直播：参考 CRMEB 小程序直播（单行/多行/双排） -->
@@ -197,9 +196,13 @@
     <div v-else-if="isSeckill" class="sk-card" :style="seckillCardStyle">
       <div class="sk-head">
         <img v-if="res.icon" class="sk-head-icon" :src="res.icon" alt="" />
-        <span v-else class="sk-head-title" :style="titleStyle">{{ firstItem.title || "限时秒杀" }}</span>
+        <span v-else class="sk-head-title" :style="titleStyle">
+          {{ firstItem.title || "限时秒杀" }}
+        </span>
         <span class="sk-divider"></span>
-        <span class="sk-head-sub" :style="titleStyle">{{ firstItem.title1 || "邀请你的好友来参与" }}</span>
+        <span class="sk-head-sub" :style="titleStyle">
+          {{ firstItem.title1 || "邀请你的好友来参与" }}
+        </span>
         <span class="sk-space"></span>
         <span class="sk-go">GO ></span>
       </div>
@@ -209,13 +212,12 @@
           <div class="sk-s-img-box" :style="imgRadiusStyle">
             <img class="lv-img" :src="g.thumbnail ? g.thumbnail : g.goodsImage" alt="" />
           </div>
-          <div
-            v-if="res.showGoodsName !== false"
-            class="sk-name"
-            :style="nameStyle"
-          >{{ g.goodsName ? g.goodsName : g.name }}</div>
+          <div v-if="res.showGoodsName !== false" class="sk-name" :style="nameStyle">
+            {{ g.goodsName ? g.goodsName : g.name }}
+          </div>
           <div v-if="res.showGoodsPrice !== false" class="sk-price">
-            <em>¥</em>{{ g.price ? g.price : g.originalPrice }}
+            <em>¥</em>
+            {{ g.price ? g.price : g.originalPrice }}
           </div>
         </div>
       </div>
@@ -226,13 +228,12 @@
             <img class="lv-img" :src="g.thumbnail ? g.thumbnail : g.goodsImage" alt="" />
           </div>
           <div class="sk-r-info">
-            <div
-              v-if="res.showGoodsName !== false"
-              class="sk-name"
-              :style="nameStyle"
-            >{{ g.goodsName ? g.goodsName : g.name }}</div>
+            <div v-if="res.showGoodsName !== false" class="sk-name" :style="nameStyle">
+              {{ g.goodsName ? g.goodsName : g.name }}
+            </div>
             <div v-if="res.showGoodsPrice !== false" class="sk-price sk-price-lg">
-              <em>¥</em>{{ g.price ? g.price : g.originalPrice }}
+              <em>¥</em>
+              {{ g.price ? g.price : g.originalPrice }}
             </div>
           </div>
         </div>
@@ -242,9 +243,13 @@
     <div v-else-if="isBargain" class="sk-card" :style="seckillCardStyle">
       <div class="sk-head">
         <img v-if="res.icon" class="sk-head-icon" :src="res.icon" alt="" />
-        <span v-else class="sk-head-title" :style="titleStyle">{{ firstItem.title || "砍价免费拿" }}</span>
+        <span v-else class="sk-head-title" :style="titleStyle">
+          {{ firstItem.title || "砍价免费拿" }}
+        </span>
         <span class="sk-divider"></span>
-        <span class="sk-head-sub" :style="titleStyle">{{ firstItem.title1 || "邀请好友来砍价" }}</span>
+        <span class="sk-head-sub" :style="titleStyle">
+          {{ firstItem.title1 || "邀请好友来砍价" }}
+        </span>
         <span class="sk-space"></span>
         <span class="sk-go">GO ></span>
       </div>
@@ -254,13 +259,13 @@
           <div class="sk-s-img-box" :style="imgRadiusStyle">
             <img class="lv-img" :src="g.thumbnail ? g.thumbnail : g.goodsImage" alt="" />
           </div>
-          <div
-            v-if="res.showGoodsName !== false"
-            class="sk-name"
-            :style="nameStyle"
-          >{{ g.goodsName ? g.goodsName : g.name }}</div>
+          <div v-if="res.showGoodsName !== false" class="sk-name" :style="nameStyle">
+            {{ g.goodsName ? g.goodsName : g.name }}
+          </div>
           <div v-if="res.showGoodsPrice !== false" class="sk-price">
-            <span class="sk-price-min">最低</span><em>¥</em>{{ g.purchasePrice != null ? g.purchasePrice : (g.price ? g.price : g.originalPrice) }}
+            <span class="sk-price-min">最低</span>
+            <em>¥</em>
+            {{ g.purchasePrice != null ? g.purchasePrice : g.price ? g.price : g.originalPrice }}
           </div>
         </div>
       </div>
@@ -271,13 +276,13 @@
             <img class="lv-img" :src="g.thumbnail ? g.thumbnail : g.goodsImage" alt="" />
           </div>
           <div class="sk-r-info">
-            <div
-              v-if="res.showGoodsName !== false"
-              class="sk-name"
-              :style="nameStyle"
-            >{{ g.goodsName ? g.goodsName : g.name }}</div>
+            <div v-if="res.showGoodsName !== false" class="sk-name" :style="nameStyle">
+              {{ g.goodsName ? g.goodsName : g.name }}
+            </div>
             <div v-if="res.showGoodsPrice !== false" class="sk-price sk-price-lg">
-              <span class="sk-price-min">最低</span><em>¥</em>{{ g.purchasePrice != null ? g.purchasePrice : (g.price ? g.price : g.originalPrice) }}
+              <span class="sk-price-min">最低</span>
+              <em>¥</em>
+              {{ g.purchasePrice != null ? g.purchasePrice : g.price ? g.price : g.originalPrice }}
             </div>
           </div>
         </div>
@@ -290,11 +295,7 @@
         <div v-if="res.moreUrl" class="promo-more" :style="moreStyle">更多 ></div>
       </div>
       <div class="join-list" :style="gapStyle">
-        <div
-          v-for="(item, index) in res.list"
-          :key="index"
-          class="join-list-item"
-        >
+        <div v-for="(item, index) in res.list" :key="index" class="join-list-item">
           <div>
             <div class="join-title">
               <div>{{ item.title }}</div>
@@ -310,16 +311,9 @@
               </div>
             </div>
             <div class="join-box">
-              <div
-                class="join-item"
-                v-for="(i, _index) in item.data"
-                :key="_index"
-              >
+              <div class="join-item" v-for="(i, _index) in item.data" :key="_index">
                 <div class="item-img-box" :style="imgRadiusStyle">
-                  <img
-                    class="item-img"
-                    :src="i.thumbnail ? i.thumbnail : i.goodsImage"
-                    alt="" />
+                  <img class="item-img" :src="i.thumbnail ? i.thumbnail : i.goodsImage" alt="" />
                 </div>
                 <div
                   v-if="res.showGoodsName !== false"
@@ -492,7 +486,6 @@ const LIVE_DEMO = [
   },
 ];
 
-
 const props = defineProps(["res"]);
 
 // 面板保存过样式字段才启用新样式，老数据保持原样
@@ -510,14 +503,12 @@ const isBargain = computed(() => firstItem.value.type === "BARGAIN");
 
 const seckillData = computed(() => {
   const raw = (firstItem.value && firstItem.value.data) || [];
-  const data = raw.length ? raw : (isBargain.value ? BARGAIN_DEMO : SECKILL_DEMO);
+  const data = raw.length ? raw : isBargain.value ? BARGAIN_DEMO : SECKILL_DEMO;
   return layoutStyle.value === "2" ? data.slice(0, 4) : data.slice(0, 6);
 });
 // 老数据未保存过样式时，给个红→白渐变兜底背景
 const seckillCardStyle = computed(() =>
-  styled.value
-    ? {}
-    : { background: "linear-gradient(180deg, #FF2200 0%, #FFFFFF 45%)" }
+  styled.value ? {} : { background: "linear-gradient(180deg, #FF2200 0%, #FFFFFF 45%)" },
 );
 
 const layoutStyle = computed(() => (props.res && props.res.layoutStyle) || "1");
@@ -552,9 +543,7 @@ const liveData = computed(() => {
     return {
       cover: String(item.cover ?? item.roomImg ?? item.shareImg ?? item.thumbnail ?? ""),
       title: String(item.title ?? item.roomName ?? item.goodsName ?? item.name ?? ""),
-      anchorName: String(
-        item.anchorName ?? item.anchorNickname ?? item.nickName ?? "",
-      ),
+      anchorName: String(item.anchorName ?? item.anchorNickname ?? item.nickName ?? ""),
       startTime: fmtLiveTime(item.startTime ?? item.liveTime),
       tagText: tag.text,
       tagClass: tag.cls,
@@ -572,7 +561,7 @@ const displayData = computed(() => {
 });
 
 const headTitleImage = computed(() =>
-  props.res.headTitleType === "image" ? props.res.headTitleImage : ""
+  props.res.headTitleType === "image" ? props.res.headTitleImage : "",
 );
 
 const ptHeadStyle = computed(() => {
@@ -613,24 +602,22 @@ const wrapperStyle = computed<Record<string, string>>(() => {
   };
 });
 
-const gapStyle = computed(() =>
-  styled.value ? { gap: px(props.res.contentGap) } : {}
-);
+const gapStyle = computed(() => (styled.value ? { gap: px(props.res.contentGap) } : {}));
 
 const moreStyle = computed(() =>
-  styled.value && props.res.moreColor ? { color: props.res.moreColor } : {}
+  styled.value && props.res.moreColor ? { color: props.res.moreColor } : {},
 );
 
 const titleStyle = computed(() =>
-  styled.value && props.res.titleColor ? { color: props.res.titleColor } : {}
+  styled.value && props.res.titleColor ? { color: props.res.titleColor } : {},
 );
 
 const nameStyle = computed(() =>
-  styled.value && props.res.nameColor ? { color: props.res.nameColor } : {}
+  styled.value && props.res.nameColor ? { color: props.res.nameColor } : {},
 );
 
 const imgRadiusStyle = computed(() =>
-  styled.value ? { borderRadius: px(props.res.imgRadius), overflow: "hidden" } : {}
+  styled.value ? { borderRadius: px(props.res.imgRadius), overflow: "hidden" } : {},
 );
 </script>
 <style lang="scss" scoped>

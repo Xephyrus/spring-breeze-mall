@@ -29,7 +29,10 @@
       <button type="button" class="asset-card" @click="go('coupons')">
         <div>
           <div class="asset-label">优惠券</div>
-          <div class="asset-value">{{ couponCount }}<span>张可用</span></div>
+          <div class="asset-value">
+            {{ couponCount }}
+            <span>张可用</span>
+          </div>
         </div>
         <span class="asset-link">查看</span>
       </button>
@@ -43,7 +46,10 @@
       <button type="button" class="asset-card" @click="go('point')">
         <div>
           <div class="asset-label">我的积分</div>
-          <div class="asset-value">{{ point }}<span>积分</span></div>
+          <div class="asset-value">
+            {{ point }}
+            <span>积分</span>
+          </div>
         </div>
         <span class="asset-link">查看</span>
       </button>
@@ -144,7 +150,14 @@
 </template>
 
 <script setup lang="ts">
-import type { CollectRow, Id, MemberGradeDetail, OrderItem, OrderRow, PointSummary } from "@/types/vo/common";
+import type {
+  CollectRow,
+  Id,
+  MemberGradeDetail,
+  OrderItem,
+  OrderRow,
+  PointSummary,
+} from "@/types/vo/common";
 import { asPage, asVo } from "@/types/vo/common";
 import type { BuyerResponse } from "@/types/api";
 import { computed, onMounted, ref } from "vue";
@@ -258,7 +271,9 @@ function loadSummary() {
     getMembersWallet().catch(() => null),
     refreshUnreadMessage(),
     getOrderList({ pageNumber: 1, pageSize: 3 }).catch(() => null),
-    tracksList({ pageNumber: 1, pageSize: 10, order: "desc", sort: "updateTime" }).catch(() => null),
+    tracksList({ pageNumber: 1, pageSize: 10, order: "desc", sort: "updateTime" }).catch(
+      () => null,
+    ),
     collectList({ pageNumber: 1, pageSize: 10, type: "GOODS" }).catch(() => null),
     memberPoint().catch(() => null),
     memberGradeCurrent({ pageNumber: 1, pageSize: 10 }).catch(() => null),
@@ -283,7 +298,8 @@ function loadSummary() {
       afterSale.value = totalOf(afterSaleRes);
       couponCount.value = totalOf(coupon);
       // 钱包 / 积分 / 等级接口的 result 是 unknown，边界处收窄为具体 VO
-      const walletInfo = wallet && wallet.success ? asVo<{ memberWallet?: string | number }>(wallet.result) : null;
+      const walletInfo =
+        wallet && wallet.success ? asVo<{ memberWallet?: string | number }>(wallet.result) : null;
       balance.value = Number(walletInfo?.memberWallet) || 0;
 
       recentOrders.value = recordsOf<OrderRow>(recent).filter((order) => order && order.sn);
@@ -293,10 +309,12 @@ function loadSummary() {
       favorites.value = recordsOf<CollectRow>(favoritesRes);
       favoritesLoaded.value = true;
 
-      point.value = pointRes && pointRes.success ? Number(asVo<PointSummary>(pointRes.result).point) || 0 : 0;
-      const grade = gradeRes && gradeRes.success ? asVo<MemberGradeDetail>(gradeRes.result).grade : undefined;
+      point.value =
+        pointRes && pointRes.success ? Number(asVo<PointSummary>(pointRes.result).point) || 0 : 0;
+      const grade =
+        gradeRes && gradeRes.success ? asVo<MemberGradeDetail>(gradeRes.result).grade : undefined;
       gradeName.value = grade?.gradeName ? grade.gradeName : "暂无等级";
-    }
+    },
   );
 }
 

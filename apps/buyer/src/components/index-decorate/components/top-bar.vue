@@ -2,13 +2,13 @@
   <div class="decor-top-bar" :style="customStyle">
     <div class="top-bar-inner">
       <div class="bar-left">
-        <span class="welcome-txt">{{ options.welcomeText || '欢迎来到商城' }}</span>
+        <span class="welcome-txt">{{ options.welcomeText || "欢迎来到商城" }}</span>
         <span class="auth-links" v-if="!username">
           <router-link :to="options.loginUrl || '/login'" class="auth-item">
-            [{{ options.loginText || '登录' }}]
+            [{{ options.loginText || "登录" }}]
           </router-link>
           <router-link :to="options.registerUrl || '/sign-up'" class="auth-item">
-            [{{ options.registerText || '免费注册' }}]
+            [{{ options.registerText || "免费注册" }}]
           </router-link>
         </span>
         <span class="auth-links user-logged" v-else>
@@ -16,13 +16,13 @@
             欢迎，{{ username }}
           </router-link>
           <span class="sep">|</span>
-          <a class="auth-item" @click="handleLogout">{{ options.logoutText || '退出' }}</a>
+          <a class="auth-item" @click="handleLogout">{{ options.logoutText || "退出" }}</a>
         </span>
       </div>
 
       <div class="bar-right">
         <router-link
-          v-for="(menu, idx) in (options.rightMenus || defaultMenus)"
+          v-for="(menu, idx) in options.rightMenus || defaultMenus"
           :key="idx"
           :to="menu.url || '/'"
           class="bar-link"
@@ -35,49 +35,49 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
-import Cookies from 'js-cookie';
-import storage from '@/plugins/storage';
-import { logout } from '@/api/account';
+import { computed } from "vue";
+import Cookies from "js-cookie";
+import storage from "@/plugins/storage";
+import { logout } from "@/api/account";
 
 const props = defineProps({
   options: {
     type: Object,
-    default: () => ({})
+    default: () => ({}),
   },
   componentStyle: {
     type: Object,
-    default: () => ({})
-  }
+    default: () => ({}),
+  },
 });
 
 const defaultMenus = [
-  { title: '基本信息', url: '/home/profile' },
-  { title: '我的订单', url: '/home/my-order' },
-  { title: '账户安全', url: '/home/account-safe' },
-  { title: '消息', url: '/home/msg-list' }
+  { title: "基本信息", url: "/home/profile" },
+  { title: "我的订单", url: "/home/my-order" },
+  { title: "账户安全", url: "/home/account-safe" },
+  { title: "消息", url: "/home/msg-list" },
 ];
 
 const username = computed(() => {
-  const userInfo = Cookies.get('userInfo');
+  const userInfo = Cookies.get("userInfo");
   if (userInfo) {
     try {
       const u = JSON.parse(userInfo);
-      return u.nickName || u.username || '';
+      return u.nickName || u.username || "";
     } catch (e) {
-      return '';
+      return "";
     }
   }
-  return '';
+  return "";
 });
 
 function clearLocalAuth() {
-  storage.removeItem('userInfo');
-  storage.removeItem('accessToken');
-  storage.removeItem('refreshToken');
-  storage.removeItem('cartNum');
-  Cookies.remove('userInfo');
-  Cookies.remove('accessToken');
+  storage.removeItem("userInfo");
+  storage.removeItem("accessToken");
+  storage.removeItem("refreshToken");
+  storage.removeItem("cartNum");
+  Cookies.remove("userInfo");
+  Cookies.remove("accessToken");
   window.location.reload();
 }
 
@@ -90,15 +90,15 @@ function handleLogout() {
 const customStyle = computed(() => {
   const s = props.componentStyle || {};
   const opt = props.options || {};
-  const textColor = opt.textColor || s.textColor || '#4b5563';
-  const fontSize = opt.fontSize ? `${opt.fontSize}px` : '12px';
+  const textColor = opt.textColor || s.textColor || "#4b5563";
+  const fontSize = opt.fontSize ? `${opt.fontSize}px` : "12px";
 
   return {
-    backgroundColor: s.backgroundColor || '#f8fafc',
+    backgroundColor: s.backgroundColor || "#f8fafc",
     color: textColor,
     fontSize: fontSize,
     height: `${s.height || 40}px`,
-    lineHeight: `${s.height || 40}px`
+    lineHeight: `${s.height || 40}px`,
   };
 });
 </script>
@@ -113,7 +113,9 @@ const customStyle = computed(() => {
   background-color: #f8fafc;
   border-bottom: 1px solid #e2e8f0;
 
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     box-sizing: border-box;
   }
 
@@ -145,7 +147,7 @@ const customStyle = computed(() => {
         white-space: nowrap;
 
         .auth-item {
-          color: #409EFF;
+          color: #409eff;
           text-decoration: none;
           cursor: pointer;
 
@@ -165,7 +167,7 @@ const customStyle = computed(() => {
           text-decoration: none;
 
           &:hover {
-            color: #409EFF;
+            color: #409eff;
           }
         }
       }
@@ -184,7 +186,7 @@ const customStyle = computed(() => {
         white-space: nowrap;
 
         &:hover {
-          color: #409EFF;
+          color: #409eff;
         }
       }
     }

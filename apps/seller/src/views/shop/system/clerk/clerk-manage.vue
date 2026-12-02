@@ -1,7 +1,13 @@
 <template>
   <div class="search">
     <el-card>
-      <el-form ref="searchFormRef" :model="searchForm" inline label-width="70px" class="search-form">
+      <el-form
+        ref="searchFormRef"
+        :model="searchForm"
+        inline
+        label-width="70px"
+        class="search-form"
+      >
         <el-form-item label="店员名称">
           <el-input
             type="text"
@@ -21,21 +27,25 @@
           />
         </el-form-item>
         <el-form-item label="部门">
-          <department-choose @on-change="handleSelectDep" style="width: 150px;" ref="dep"></department-choose>
+          <department-choose
+            @on-change="handleSelectDep"
+            style="width: 150px"
+            ref="dep"
+          ></department-choose>
         </el-form-item>
         <el-button type="primary" class="search-btn" @click="handleSearch">
           <el-icon><Search /></el-icon>
           搜索
         </el-button>
       </el-form>
-      </el-card>
-        <el-card>
+    </el-card>
+    <el-card>
       <div class="operation padding-row">
         <el-button @click="add" type="primary">添加</el-button>
         <el-button @click="delAll">批量删除</el-button>
         <el-button @click="resetPass">重置密码</el-button>
       </div>
-      <br>
+      <br />
       <el-table
         ref="tableRef"
         v-loading="loading"
@@ -46,21 +56,33 @@
         @sort-change="(e: unknown) => changeSort(e as { prop?: string; order?: string | null })"
       >
         <el-table-column type="selection" width="60" align="center" fixed="left" />
-        <el-table-column prop="clerkName" label="店员名称" min-width="100" sortable="custom" fixed="left" />
+        <el-table-column
+          prop="clerkName"
+          label="店员名称"
+          min-width="100"
+          sortable="custom"
+          fixed="left"
+        />
         <el-table-column prop="mobile" label="手机号码" min-width="100" fixed="left" />
         <el-table-column label="店主" width="130" align="center">
           <template #default="{ row }">
-            <el-tag :type="row.shopkeeper ? 'success' : 'danger'">{{ row.shopkeeper ? "是" : "否" }}</el-tag>
+            <el-tag :type="row.shopkeeper ? 'success' : 'danger'">
+              {{ row.shopkeeper ? "是" : "否" }}
+            </el-tag>
           </template>
         </el-table-column>
         <el-table-column label="超级管理员" width="130" align="center">
           <template #default="{ row }">
-            <el-tag :type="row.isSuper ? 'success' : 'danger'">{{ row.isSuper ? "是" : "否" }}</el-tag>
+            <el-tag :type="row.isSuper ? 'success' : 'danger'">
+              {{ row.isSuper ? "是" : "否" }}
+            </el-tag>
           </template>
         </el-table-column>
         <el-table-column label="状态" width="130" align="center">
           <template #default="{ row }">
-            <el-tag :type="row.status ? 'success' : 'danger'">{{ row.status ? "启用" : "禁用" }}</el-tag>
+            <el-tag :type="row.status ? 'success' : 'danger'">
+              {{ row.status ? "启用" : "禁用" }}
+            </el-tag>
           </template>
         </el-table-column>
         <el-table-column prop="createTime" label="创建时间" width="180" sortable="custom" />
@@ -98,15 +120,24 @@
       align-center
       append-to-body
     >
-      <el-form ref="editFormRef" :model="editForm" label-width="100px" :rules="formValidate" class="clerk-form">
+      <el-form
+        ref="editFormRef"
+        :model="editForm"
+        label-width="100px"
+        :rules="formValidate"
+        class="clerk-form"
+      >
         <el-form-item label="手机号">
-          <el-input v-model="mobile" disabled/>
+          <el-input v-model="mobile" disabled />
         </el-form-item>
         <el-form-item label="店员名称">
-          <el-input v-model="clerkName" disabled/>
+          <el-input v-model="clerkName" disabled />
         </el-form-item>
         <el-form-item label="超级管理员" prop="isSuper">
-          <el-radio-group :model-value="editForm.isSuper" @update:model-value="(v) => (editForm.isSuper = Number(v))">
+          <el-radio-group
+            :model-value="editForm.isSuper"
+            @update:model-value="(v) => (editForm.isSuper = Number(v))"
+          >
             <el-radio-button :value="1">是</el-radio-button>
             <el-radio-button :value="0">否</el-radio-button>
           </el-radio-group>
@@ -123,9 +154,11 @@
           </el-select>
         </el-form-item>
         <el-form-item label="所属部门">
-          <department-tree-choose @on-change="handleEditSelectDepTree" ref="editDepTree"></department-tree-choose>
+          <department-tree-choose
+            @on-change="handleEditSelectDepTree"
+            ref="editDepTree"
+          ></department-tree-choose>
         </el-form-item>
-
       </el-form>
       <template #footer>
         <el-button @click="userEditModalVisible = false">取消</el-button>
@@ -149,16 +182,23 @@
         class="clerk-form"
       >
         <el-form-item label="手机号" prop="mobile">
-          <el-input placeholder="请输入要添加的会员手机号码" maxlength="11" style="width: 75%" v-model="form.mobile"
-                 autocomplete="off" @change="checkClerks"/>
-          &nbsp;<el-button v-if="!memberCheck" @click="checkClerk">校验</el-button>
+          <el-input
+            placeholder="请输入要添加的会员手机号码"
+            maxlength="11"
+            style="width: 75%"
+            v-model="form.mobile"
+            autocomplete="off"
+            @change="checkClerks"
+          />
+          &nbsp;
+          <el-button v-if="!memberCheck" @click="checkClerk">校验</el-button>
           <el-button v-if="memberCheck" @click="checkAgainClerk">重新校验</el-button>
         </el-form-item>
         <el-form-item v-if="newMember" label="用户名" prop="username">
-          <el-input v-model="form.username" autocomplete="off"/>
+          <el-input v-model="form.username" autocomplete="off" />
         </el-form-item>
         <el-form-item v-if="oldMember" label="用户名" prop="username">
-          <el-input v-model="form.username" autocomplete="off" disabled/>
+          <el-input v-model="form.username" autocomplete="off" disabled />
           <div class="form-tip">该手机号已注册为平台会员，提交后将直接添加为店员</div>
         </el-form-item>
 
@@ -166,12 +206,19 @@
           <el-input v-model="form.password" type="password" show-password autocomplete="off" />
         </el-form-item>
         <el-form-item label="超级管理员" prop="isSuper" v-if="newMember || oldMember">
-          <el-radio-group :model-value="form.isSuper" @update:model-value="(v) => (form.isSuper = Number(v))">
+          <el-radio-group
+            :model-value="form.isSuper"
+            @update:model-value="(v) => (form.isSuper = Number(v))"
+          >
             <el-radio-button :value="1">是</el-radio-button>
             <el-radio-button :value="0">否</el-radio-button>
           </el-radio-group>
         </el-form-item>
-        <el-form-item label="角色" prop="roles" v-if="(oldMember || newMember) && form.isSuper === 0">
+        <el-form-item
+          label="角色"
+          prop="roles"
+          v-if="(oldMember || newMember) && form.isSuper === 0"
+        >
           <el-select v-model="form.roles" multiple>
             <el-option
               v-for="item in roleList"
@@ -182,7 +229,10 @@
           </el-select>
         </el-form-item>
         <el-form-item label="所属部门" v-if="oldMember || newMember">
-          <department-tree-choose @on-change="handleSelectDepTree" ref="addDepTree"></department-tree-choose>
+          <department-tree-choose
+            @on-change="handleSelectDepTree"
+            ref="addDepTree"
+          ></department-tree-choose>
         </el-form-item>
       </el-form>
 
@@ -205,7 +255,7 @@ import {
   enableClerk,
   deleteClerk,
   resetPassword,
-  getClerk
+  getClerk,
 } from "@/api/index";
 import { validateMobile } from "@spring-breeze/shared";
 import { Search } from "@element-plus/icons-vue";
@@ -276,7 +326,8 @@ const searchForm = reactive<{
   pageSize: number;
   sort: string;
   order: string;
-}>({ // 请求参数
+}>({
+  // 请求参数
   clerkName: "",
   departmentId: "",
   mobile: "",
@@ -301,7 +352,8 @@ const form = ref<{
   roles: Array<string | number>;
   departmentId: string;
   departmentTitle: string;
-}>({ // 表单
+}>({
+  // 表单
   username: "",
   password: "",
   mobile: "",
@@ -318,7 +370,8 @@ const editForm = reactive<{
   roles: Array<string | number>;
   departmentId: string;
   departmentTitle: string;
-}>({ // 表单
+}>({
+  // 表单
   isSuper: 0,
   roles: [],
   departmentId: "",
@@ -337,17 +390,14 @@ const memberCheck = ref(false);
 
 const roleList = ref<RoleRow[]>([]); // 角色列表
 const errorPass = ref(""); // 错误提示
-const formValidate = { // 验证规则
-  username: [
-    {required: true, message: "用户名不能为空", trigger: "blur"}
-  ],
-  password: [
-    {required: true, message: "密码不能为空", trigger: "blur"}
-  ],
+const formValidate = {
+  // 验证规则
+  username: [{ required: true, message: "用户名不能为空", trigger: "blur" }],
+  password: [{ required: true, message: "密码不能为空", trigger: "blur" }],
   mobile: [
-    {required: true, message: "手机号不能为空", trigger: "blur"},
-    {validator: validateMobile, trigger: "blur"}
-  ]
+    { required: true, message: "手机号不能为空", trigger: "blur" },
+    { validator: validateMobile, trigger: "blur" },
+  ],
 };
 
 const submitLoading = ref(false); // 提交状态
@@ -464,9 +514,7 @@ function getUserList(): void {
   getUserListData(searchForm).then((res) => {
     loading.value = false;
     if (res.success) {
-      const page = res.result as unknown as
-        | { records?: ClerkRow[]; total?: number }
-        | undefined;
+      const page = res.result as unknown as { records?: ClerkRow[]; total?: number } | undefined;
       data.value = page?.records ?? [];
       total.value = page?.total ?? 0;
     }
@@ -481,8 +529,7 @@ function handleSearch(): void {
 // 排序
 function changeSort(e: { column?: unknown; prop?: string; order?: string | null }): void {
   searchForm.sort = e.prop ?? "";
-  searchForm.order =
-    e.order === "ascending" ? "asc" : e.order === "descending" ? "desc" : "";
+  searchForm.order = e.order === "ascending" ? "asc" : e.order === "descending" ? "desc" : "";
   getUserList();
 }
 // 获取角色列表
@@ -500,15 +547,12 @@ function getRoleList(): void {
 // 重置密码
 function resetPass(): void {
   if (selectCount.value === 0) {
-    Message.warning('请选中数据后重试!');
-    return
+    Message.warning("请选中数据后重试!");
+    return;
   }
   Modal.confirm({
     title: "确认重置",
-    content:
-      "您确认要重置所选的 " +
-      selectCount.value +
-      " 条用户数据密码为【123456】?",
+    content: "您确认要重置所选的 " + selectCount.value + " 条用户数据密码为【123456】?",
     loading: true,
     onOk: () => {
       let ids = "";
@@ -525,7 +569,7 @@ function resetPass(): void {
           getUserList();
         }
       });
-    }
+    },
   });
 }
 
@@ -620,10 +664,7 @@ function edit(v: ClerkRow): void {
     modalTitle.value = "修改店员";
     userEditModalVisible.value = true;
     nextTick(() => {
-      editDepTree.value?.setData?.(
-        detail.departmentId,
-        String(detail.departmentTitle ?? ""),
-      );
+      editDepTree.value?.setData?.(detail.departmentId, String(detail.departmentTitle ?? ""));
     });
   });
 }
@@ -644,7 +685,7 @@ function enable(v: ClerkRow): void {
           getUserList();
         }
       });
-    }
+    },
   });
 }
 // 禁用
@@ -664,7 +705,7 @@ function disable(v: ClerkRow): void {
           getUserList();
         }
       });
-    }
+    },
   });
 }
 // 删除用户
@@ -681,7 +722,7 @@ function remove(v: ClerkRow): void {
           getUserList();
         }
       });
-    }
+    },
   });
 }
 // 选中状态
@@ -718,7 +759,7 @@ function delAll(): void {
           getUserList();
         }
       });
-    }
+    },
   });
 }
 

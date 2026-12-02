@@ -72,7 +72,15 @@
 
       <!-- 底部分页 -->
       <div class="pagination-wrap mt_10">
-        <TablePager v-model:page="searchForm.pageNumber" v-model:size="searchForm.pageSize" :total="total" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[20, 50, 100]" @current-change="handleCurrentChange" @size-change="handleSizeChange" />
+        <TablePager
+          v-model:page="searchForm.pageNumber"
+          v-model:size="searchForm.pageSize"
+          :total="total"
+          layout="total, sizes, prev, pager, next, jumper"
+          :page-sizes="[20, 50, 100]"
+          @current-change="handleCurrentChange"
+          @size-change="handleSizeChange"
+        />
       </div>
     </el-card>
 
@@ -165,9 +173,6 @@ type GroupRow = {
 
 defineOptions({ name: "goodsGroup" });
 
-
-
-
 // 分页 / loading / data / total / 查询 / 重置 统一交给 useTable
 const {
   loading,
@@ -214,8 +219,6 @@ const rulesEdit = reactive({
 const addFormRef = ref<FormInstance | null>(null);
 
 const editFormRef = ref<FormInstance | null>(null);
-
-
 
 function openAdd() {
   addFlag.value = true;
@@ -316,7 +319,6 @@ function remove(row: GroupRow) {
     })
     .catch(() => {});
 }
-
 </script>
 
 <style scoped lang="scss">
@@ -339,7 +341,6 @@ function remove(row: GroupRow) {
         margin-right: 16px;
       }
     }
-
   }
 
   .pagination-wrap {

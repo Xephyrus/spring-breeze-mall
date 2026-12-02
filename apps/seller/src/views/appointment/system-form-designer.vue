@@ -55,7 +55,12 @@
               <button type="button" title="复制" @click="copyField(index)">
                 <el-icon><CopyDocument /></el-icon>
               </button>
-              <button type="button" title="上移" :disabled="index === 0" @click="moveField(index, -1)">
+              <button
+                type="button"
+                title="上移"
+                :disabled="index === 0"
+                @click="moveField(index, -1)"
+              >
                 <el-icon><ArrowUp /></el-icon>
               </button>
               <button
@@ -76,15 +81,15 @@
           <div class="panel-title">{{ fieldTypeLabel(selected.field_type) }}</div>
           <el-form label-width="88px" label-position="left" class="props-form">
             <el-form-item v-if="selected.field_type !== 'RICH_TEXT'" label="标题">
-              <el-input v-model="selected.field_label" :maxlength="FIELD_LABEL_MAX" show-word-limit />
+              <el-input
+                v-model="selected.field_label"
+                :maxlength="FIELD_LABEL_MAX"
+                show-word-limit
+              />
             </el-form-item>
             <el-form-item v-if="hasOptions(selected.field_type)" label="选项">
               <div class="option-list">
-                <div
-                  v-for="(opt, oi) in selected.options"
-                  :key="opt.value"
-                  class="option-row"
-                >
+                <div v-for="(opt, oi) in selected.options" :key="opt.value" class="option-row">
                   <el-input
                     v-model="opt.label"
                     :maxlength="OPTION_LABEL_MAX"
@@ -102,8 +107,14 @@
                   <el-button
                     class="option-action-btn"
                     :disabled="(selected.options || []).length >= OPTION_MAX"
-                    @click="selected.options = addOption(selected.options, { radio: selected.field_type === 'RADIO' })"
-                  >添加单个选项</el-button>
+                    @click="
+                      selected.options = addOption(selected.options, {
+                        radio: selected.field_type === 'RADIO',
+                      })
+                    "
+                  >
+                    添加单个选项
+                  </el-button>
                   <span class="option-action-btn">
                     <el-popover
                       v-model:visible="batchVisible"
@@ -131,7 +142,12 @@
             </el-form-item>
 
             <el-form-item v-if="selected.field_type === 'CITY'" label="默认值">
-              <el-radio-group :model-value="selected.city_level" @update:model-value="(v: string | number | boolean | undefined) => setSelectedField('city_level', v)">
+              <el-radio-group
+                :model-value="selected.city_level"
+                @update:model-value="
+                  (v: string | number | boolean | undefined) => setSelectedField('city_level', v)
+                "
+              >
                 <el-radio value="PROVINCE_CITY">省市</el-radio>
                 <el-radio value="PROVINCE_CITY_DISTRICT">省市区</el-radio>
                 <el-radio value="PROVINCE_CITY_DISTRICT_STREET">省市区街道</el-radio>
@@ -139,7 +155,13 @@
             </el-form-item>
 
             <el-form-item v-if="selected.field_type === 'TEXT'" label="内容">
-              <el-radio-group :model-value="selected.content_type" @update:model-value="(v: string | number | boolean | undefined) => setSelectedField('content_type', v)" class="content-type-group">
+              <el-radio-group
+                :model-value="selected.content_type"
+                @update:model-value="
+                  (v: string | number | boolean | undefined) => setSelectedField('content_type', v)
+                "
+                class="content-type-group"
+              >
                 <el-radio value="TEXT">文本</el-radio>
                 <el-radio value="MOBILE">手机号</el-radio>
                 <el-radio value="ID_CARD">身份证号</el-radio>
@@ -152,27 +174,49 @@
               <el-input v-model="selected.default_value" placeholder="请输入默认值" />
             </el-form-item>
 
-            <template v-if="['DATE', 'DATE_RANGE', 'TIME', 'TIME_RANGE'].includes(selected.field_type)">
+            <template
+              v-if="['DATE', 'DATE_RANGE', 'TIME', 'TIME_RANGE'].includes(selected.field_type)"
+            >
               <el-form-item label="默认值">
-                <el-radio-group :model-value="selected.default_visibility" @update:model-value="(v: string | number | boolean | undefined) => setSelectedField('default_visibility', v)">
+                <el-radio-group
+                  :model-value="selected.default_visibility"
+                  @update:model-value="
+                    (v: string | number | boolean | undefined) =>
+                      setSelectedField('default_visibility', v)
+                  "
+                >
                   <el-radio value="SHOW">显示</el-radio>
                   <el-radio value="HIDE">隐藏</el-radio>
                 </el-radio-group>
                 <div v-if="selected.default_visibility === 'SHOW'" class="sub-radios">
                   <el-radio-group
                     v-if="selected.field_type === 'DATE' || selected.field_type === 'DATE_RANGE'"
-                    :model-value="selected.default_date_mode" @update:model-value="(v: string | number | boolean | undefined) => setSelectedField('default_date_mode', v)"
+                    :model-value="selected.default_date_mode"
+                    @update:model-value="
+                      (v: string | number | boolean | undefined) =>
+                        setSelectedField('default_date_mode', v)
+                    "
                   >
                     <el-radio value="CURRENT_DATE">当前日期</el-radio>
                     <el-radio value="SPECIFIED_DATE">指定日期</el-radio>
                   </el-radio-group>
-                  <el-radio-group v-else :model-value="selected.default_time_mode" @update:model-value="(v: string | number | boolean | undefined) => setSelectedField('default_time_mode', v)">
+                  <el-radio-group
+                    v-else
+                    :model-value="selected.default_time_mode"
+                    @update:model-value="
+                      (v: string | number | boolean | undefined) =>
+                        setSelectedField('default_time_mode', v)
+                    "
+                  >
                     <el-radio value="CURRENT_TIME">当前时间</el-radio>
                     <el-radio value="SPECIFIED_TIME">指定时间</el-radio>
                   </el-radio-group>
                 </div>
                 <div
-                  v-if="selected.default_visibility === 'SHOW' && selected.default_date_mode === 'SPECIFIED_DATE'"
+                  v-if="
+                    selected.default_visibility === 'SHOW' &&
+                    selected.default_date_mode === 'SPECIFIED_DATE'
+                  "
                   class="sub-radios"
                 >
                   <el-date-picker
@@ -194,7 +238,10 @@
                   />
                 </div>
                 <div
-                  v-if="selected.default_visibility === 'SHOW' && selected.default_time_mode === 'SPECIFIED_TIME'"
+                  v-if="
+                    selected.default_visibility === 'SHOW' &&
+                    selected.default_time_mode === 'SPECIFIED_TIME'
+                  "
                   class="sub-radios"
                 >
                   <el-time-picker
@@ -220,14 +267,14 @@
             </template>
 
             <el-form-item
-              v-if="['CITY', 'DATE', 'DATE_RANGE', 'TIME', 'TIME_RANGE', 'TEXT'].includes(selected.field_type)"
+              v-if="
+                ['CITY', 'DATE', 'DATE_RANGE', 'TIME', 'TIME_RANGE', 'TEXT'].includes(
+                  selected.field_type,
+                )
+              "
               label="提示语"
             >
-              <el-input
-                v-model="selected.hint_text"
-                :maxlength="HINT_TEXT_MAX"
-                show-word-limit
-              />
+              <el-input v-model="selected.hint_text" :maxlength="HINT_TEXT_MAX" show-word-limit />
             </el-form-item>
 
             <el-form-item v-if="selected.field_type === 'IMAGE'" label="最多上传">
@@ -241,12 +288,19 @@
 
             <div v-if="selected.field_type === 'RICH_TEXT'" class="rich-props">
               <div class="rich-props-label">富文本内容</div>
-              <editor v-model="selected.rich_text_content" height="360px" :key="selected.field_key" />
+              <editor
+                v-model="selected.rich_text_content"
+                height="360px"
+                :key="selected.field_key"
+              />
             </div>
 
             <el-form-item v-if="hasRequiredSwitch(selected.field_type)" label="是否必填">
               <el-switch
-                :model-value="selected.required" @update:model-value="(v: string | number | boolean | undefined) => setSelectedRequired(v)"
+                :model-value="selected.required"
+                @update:model-value="
+                  (v: string | number | boolean | undefined) => setSelectedRequired(v)
+                "
                 class="required-switch"
                 inline-prompt
                 active-text="是"
@@ -501,15 +555,17 @@ function confirmBatch(): void {
 function handleReset() {
   ElMessageBox.confirm("将撤销本次未保存的编辑，恢复进入页面时的内容？", "重置", {
     type: "warning",
-  }).then(() => {
-    const snap = JSON.parse(baseline.value || "{}") as {
-      formName?: string;
-      fields?: FormField[];
-    };
-    formName.value = snap.formName ?? "";
-    fields.value = JSON.parse(JSON.stringify(snap.fields ?? [])) as FormField[];
-    selectedKey.value = fields.value[0]?.field_key || "";
-  }).catch(() => {});
+  })
+    .then(() => {
+      const snap = JSON.parse(baseline.value || "{}") as {
+        formName?: string;
+        fields?: FormField[];
+      };
+      formName.value = snap.formName ?? "";
+      fields.value = JSON.parse(JSON.stringify(snap.fields ?? [])) as FormField[];
+      selectedKey.value = fields.value[0]?.field_key || "";
+    })
+    .catch(() => {});
 }
 
 function validate(): boolean {

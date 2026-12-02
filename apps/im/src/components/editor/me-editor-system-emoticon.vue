@@ -23,7 +23,7 @@
                 }"
                 @click="setEmoticon(i, item, item.status == 0 ? 1 : 2)"
               >
-                {{ item.status == 0 ? '添加' : '移除' }}
+                {{ item.status == 0 ? "添加" : "移除" }}
               </button>
             </div>
           </li>
@@ -31,9 +31,7 @@
       </el-main>
 
       <el-footer class="footer" height="50px">
-        <el-button type="primary" size="default" class="btn" @click="closeBox">
-          关闭窗口
-        </el-button>
+        <el-button type="primary" size="default" class="btn" @click="closeBox">关闭窗口</el-button>
       </el-footer>
     </el-container>
   </div>
@@ -41,51 +39,51 @@
 
 <script setup lang="ts">
 import { asArray, type SysEmoticonGroup } from "@/types/vo";
-import { ref } from 'vue'
-import { ServeFindSysEmoticon, ServeSetUserEmoticon } from '@/api/emoticon'
-import { useEmoticonStore } from '@/stores/emoticon'
+import { ref } from "vue";
+import { ServeFindSysEmoticon, ServeSetUserEmoticon } from "@/api/emoticon";
+import { useEmoticonStore } from "@/stores/emoticon";
 
-defineOptions({ name: 'MeEditorSystemEmoticon' })
+defineOptions({ name: "MeEditorSystemEmoticon" });
 
-const emit = defineEmits(['close'])
+const emit = defineEmits(["close"]);
 
-const emoticonStore = useEmoticonStore()
+const emoticonStore = useEmoticonStore();
 
-const items = ref<SysEmoticonGroup[]>([])
+const items = ref<SysEmoticonGroup[]>([]);
 
 function closeBox() {
-  emit('close')
+  emit("close");
 }
 
 // 获取系统表情包列表
 function loadSysEmoticon() {
-  ServeFindSysEmoticon().then(res => {
+  ServeFindSysEmoticon().then((res) => {
     if (res.code == 200) {
-      items.value = asArray<SysEmoticonGroup>(res.data)
+      items.value = asArray<SysEmoticonGroup>(res.data);
     }
-  })
+  });
 }
 
 function setEmoticon(index: number, item: SysEmoticonGroup, type: number) {
   ServeSetUserEmoticon({
     emoticonId: item.id,
     type: type,
-  }).then(res => {
+  }).then((res) => {
     if (res.code == 200) {
       if (type == 1) {
         if (items.value[index]) items.value[index].status = 1;
-        emoticonStore.APPEND_SYS_EMOTICON(res.data as import("@/stores/types").EmoticonGroup)
+        emoticonStore.APPEND_SYS_EMOTICON(res.data as import("@/stores/types").EmoticonGroup);
       } else {
         if (items.value[index]) items.value[index].status = 0;
         emoticonStore.REMOVE_SYS_EMOTICON({
-        emoticonId: String(item.id ?? ""),
-        })
+          emoticonId: String(item.id ?? ""),
+        });
       }
     }
-  })
+  });
 }
 
-loadSysEmoticon()
+loadSysEmoticon();
 </script>
 <style lang="scss" scoped>
 .lum-dialog-box {

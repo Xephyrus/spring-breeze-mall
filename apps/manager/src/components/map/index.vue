@@ -1,6 +1,5 @@
 <template>
   <div class="map">
-
     <div class="address">{{ addrContent.address }}</div>
     <div id="map-container"></div>
 
@@ -16,7 +15,6 @@
     <div class="footer">
       <el-button type="primary" :loading="loading" @click="ok">确定</el-button>
     </div>
-
   </div>
 </template>
 <script setup lang="ts">
@@ -99,7 +97,6 @@ watch(mapSearch, (val) => {
 });
 
 function ok() {
-
   if (addrContent.value && addrContent.value.regeocode) {
     const params = {
       cityCode: addrContent.value.regeocode.addressComponent!.citycode,
@@ -115,9 +112,8 @@ function ok() {
       }
     });
   } else {
-    ElMessage.error('未获取到坐标信息！请查看高德API配置是否正确')
+    ElMessage.error("未获取到坐标信息！请查看高德API配置是否正确");
   }
-
 }
 
 function init() {

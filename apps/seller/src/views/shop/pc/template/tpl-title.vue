@@ -3,7 +3,7 @@
     class="tpl-title-bar"
     :class="[
       `align-${options.align || 'left'}`,
-      isMini ? 'is-mini' : (isCompact ? 'is-compact' : '')
+      isMini ? 'is-mini' : isCompact ? 'is-compact' : '',
     ]"
   >
     <div class="title-content">
@@ -13,30 +13,30 @@
         class="title-custom-icon"
         alt="icon"
       />
-      <span class="main-t">{{ options.mainTitle || '楼层主标题' }}</span>
+      <span class="main-t">{{ options.mainTitle || "楼层主标题" }}</span>
       <span class="sub-t" v-if="options.subtitle">{{ options.subtitle }}</span>
     </div>
-    <span class="more-link" v-if="options.showMore">{{ options.moreText || '查看更多 >' }}</span>
+    <span class="more-link" v-if="options.showMore">{{ options.moreText || "查看更多 >" }}</span>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed } from "vue";
 
 const props = defineProps({
   options: {
     type: Object,
-    default: () => ({})
+    default: () => ({}),
   },
   componentStyle: {
     type: Object,
-    default: () => ({})
-  }
+    default: () => ({}),
+  },
 });
 
-const isMini = computed(() => props.componentStyle?.widthRatio === '16.67%');
+const isMini = computed(() => props.componentStyle?.widthRatio === "16.67%");
 
-const isCompact = computed(() => props.componentStyle?.widthRatio === '33.33%');
+const isCompact = computed(() => props.componentStyle?.widthRatio === "33.33%");
 </script>
 
 <style lang="scss" scoped>

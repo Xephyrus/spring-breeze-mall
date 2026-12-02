@@ -106,13 +106,19 @@
       </div>
       <template #footer>
         <el-button @click="permModalVisible = false">取消</el-button>
-        <el-select v-model="openLevel" style="width: 110px; margin-right: 10px" @change="changeOpen">
+        <el-select
+          v-model="openLevel"
+          style="width: 110px; margin-right: 10px"
+          @change="changeOpen"
+        >
           <el-option value="0" label="展开所有" />
           <el-option value="1" label="收合所有" />
           <el-option value="2" label="仅展开一级" />
           <el-option value="3" label="仅展开两级" />
         </el-select>
-        <el-button type="primary" :loading="submitPermLoading" @click="submitPermEdit()">编辑</el-button>
+        <el-button type="primary" :loading="submitPermLoading" @click="submitPermEdit()">
+          编辑
+        </el-button>
       </template>
     </el-dialog>
 
@@ -133,7 +139,10 @@
         <div class="role-item" v-for="(item, index) in saveRoleWay" :key="index">
           <div class="title">{{ item.title }}</div>
           <div class="content">
-            <el-radio-group :model-value="item.isSuper" @update:model-value="(v) => (item.isSuper = Number(v))">
+            <el-radio-group
+              :model-value="item.isSuper"
+              @update:model-value="(v) => (item.isSuper = Number(v))"
+            >
               <el-radio-button :value="1">操作数据权限</el-radio-button>
               <el-radio-button :value="0">查看权限</el-radio-button>
             </el-radio-group>
@@ -325,9 +334,7 @@ function getRoleList(): void {
   fetchRoleList(params).then((res) => {
     loading.value = false;
     if (res.success) {
-      const page = res.result as unknown as
-        | { records?: RoleRow[]; total?: number }
-        | undefined;
+      const page = res.result as unknown as { records?: RoleRow[]; total?: number } | undefined;
       data.value = page?.records ?? [];
       total.value = page?.total ?? 0;
     }
@@ -504,7 +511,10 @@ async function editPerm(v: RoleRow): Promise<void> {
   permModalVisible.value = true;
 }
 
-function collectCheckedKeys(permData: PermNode[], rolePerms?: RolePermRow[]): Array<string | number> {
+function collectCheckedKeys(
+  permData: PermNode[],
+  rolePerms?: RolePermRow[],
+): Array<string | number> {
   const keys: Array<string | number> = [];
   const walk = (nodes: PermNode[]): void => {
     nodes.forEach((p) => {
@@ -555,20 +565,19 @@ function submitPermEdit(): void {
 
 function saveRole(): void {
   superModelLoading.value = true;
-  saveRoleMenu(
-    editRolePermId.value,
-    saveRoleWay.value as unknown as Record<string, unknown>,
-  ).then((res) => {
-    superModelLoading.value = false;
-    if (res.success) {
-      Message.success("操作成功");
-      appStore.setAdded(false);
-      util.initRouter();
-      getRoleList();
-      permModalVisible.value = false;
-      selectIsSuperModel.value = false;
-    }
-  });
+  saveRoleMenu(editRolePermId.value, saveRoleWay.value as unknown as Record<string, unknown>).then(
+    (res) => {
+      superModelLoading.value = false;
+      if (res.success) {
+        Message.success("操作成功");
+        appStore.setAdded(false);
+        util.initRouter();
+        getRoleList();
+        permModalVisible.value = false;
+        selectIsSuperModel.value = false;
+      }
+    },
+  );
 }
 
 function computeExpandedKeys(level?: string): Array<string | number> {

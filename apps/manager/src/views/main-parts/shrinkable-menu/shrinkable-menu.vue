@@ -1,10 +1,6 @@
 <template>
   <div class="shrinkable-menu" :class="{ 'no-sub-menu': !menuList.length }">
-    <el-menu
-      class="nav-menu-dark"
-      :default-active="currNav"
-      @select="selectNav"
-    >
+    <el-menu class="nav-menu-dark" :default-active="currNav" @select="selectNav">
       <el-menu-item v-for="(item, i) in navList" :key="i" :index="item.name || ''">
         {{ item.title }}
       </el-menu-item>
@@ -18,11 +14,7 @@
     >
       <template v-for="item in menuList" :key="item.id">
         <el-menu-item-group :title="item.title">
-          <el-menu-item
-            v-for="menu in item.children"
-            :key="menu.name"
-            :index="menu.name || ''"
-          >
+          <el-menu-item v-for="menu in item.children" :key="menu.name" :index="menu.name || ''">
             {{ menu.title }}
           </el-menu-item>
         </el-menu-item-group>
@@ -73,8 +65,8 @@ const activeMenuName = computed(() => {
       type === "FULL_GIFT"
         ? ["manager-full-gift", "full-gift", "full-discount", "full-cut-activity"]
         : type === "FULL_RATE"
-        ? ["manager-full-rate", "full-rate", "full-discount", "full-cut-activity"]
-        : ["full-discount", "full-cut-activity"];
+          ? ["manager-full-rate", "full-rate", "full-discount", "full-cut-activity"]
+          : ["full-discount", "full-cut-activity"];
     for (const candidate of candidates) {
       for (const item of menuList.value) {
         for (const menu of item.children || []) {
@@ -100,10 +92,10 @@ const activeMenuName = computed(() => {
 function selectNav(name: string) {
   appStore.setCurrNav(name);
   setStore("currNav", name);
-  if (name === 'home-index') {
+  if (name === "home-index") {
     appStore.updateMenulist([]);
-    if (route.name !== 'home-index') {
-      router.push({ name: 'home-index' });
+    if (route.name !== "home-index") {
+      router.push({ name: "home-index" });
     }
     return;
   }
@@ -146,20 +138,17 @@ function changeMenu(name: string) {
 watch(
   () => route.fullPath,
   () => {
-    if (route.name === 'home-index' || route.path === '/home') {
-      if (currNav.value !== 'home-index' || menuList.value.length > 0) {
-        selectNav('home-index');
+    if (route.name === "home-index" || route.path === "/home") {
+      if (currNav.value !== "home-index" || menuList.value.length > 0) {
+        selectNav("home-index");
       }
       return;
     }
-    if (
-      route.meta?.firstRouterName &&
-      route.meta.firstRouterName !== currNav.value
-    ) {
+    if (route.meta?.firstRouterName && route.meta.firstRouterName !== currNav.value) {
       selectNav(String(route.meta.firstRouterName));
     }
   },
-  { immediate: true }
+  { immediate: true },
 );
 </script>
 
@@ -189,7 +178,9 @@ watch(
     height: auto;
     min-height: 56px;
     white-space: normal;
-    transition: background-color 0.2s ease, color 0.2s ease;
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease;
   }
 
   :deep(.el-menu-item:not(.is-active):hover),

@@ -18,13 +18,11 @@
         <div class="header-avator-con">
           <div class="flex flex-a-c user-module" style="height: 100%">
             <message-tip v-if="tipsMessage" :res="tipsMessage" />
-            <div class="user-dropdown-menu-con" style="margin-left: 24px; display: flex; align-items: center; height: 100%">
-              <el-row
-                type="flex"
-                justify="end"
-                align="middle"
-                class="user-dropdown-innercon"
-              >
+            <div
+              class="user-dropdown-menu-con"
+              style="margin-left: 24px; display: flex; align-items: center; height: 100%"
+            >
+              <el-row type="flex" justify="end" align="middle" class="user-dropdown-innercon">
                 <el-dropdown trigger="hover" @command="handleClickUserDropdown">
                   <div class="dropList">
                     <!-- userInfo 来自 Cookie 解析，未登录/解析失败时为 null，这里必须用可选链 -->
@@ -176,13 +174,12 @@ function handleClickUserDropdown(name: string) {
 }
 
 function checkTag(name: RouteLocationNormalizedLoaded["name"]) {
-  const openpageHasTag =
-    util.findOpenedPageIndex(pageTagsList.value, name, route.path) >= 0;
+  const openpageHasTag = util.findOpenedPageIndex(pageTagsList.value, name, route.path) >= 0;
   if (!openpageHasTag && name != null) {
     util.openNewPage(
       String(name),
       (route.params || {}) as RouteParamsRaw,
-      (route.query || {}) as LocationQueryRaw
+      (route.query || {}) as LocationQueryRaw,
     );
   }
 }
@@ -193,7 +190,6 @@ function resize() {
   sliceNum.value = count > 6 ? 6 : Math.floor(count);
 }
 
-
 watch(
   () => route.name,
   (name) => {
@@ -202,7 +198,7 @@ watch(
     if (pageName) {
       localStorage.currentPageName = pageName;
     }
-  }
+  },
 );
 
 appStore.setOpenedList();

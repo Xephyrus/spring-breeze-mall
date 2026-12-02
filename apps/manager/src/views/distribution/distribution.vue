@@ -34,12 +34,7 @@
           />
         </el-form-item>
         <el-form-item label="分销等级" prop="gradeId">
-          <el-select
-            v-model="searchForm.gradeId"
-            placeholder="全部"
-            clearable
-            style="width: 200px"
-          >
+          <el-select v-model="searchForm.gradeId" placeholder="全部" clearable style="width: 200px">
             <el-option
               v-for="item in gradeOptions"
               :key="item.id"
@@ -74,7 +69,11 @@
     </el-card>
 
     <el-card class="list-card">
-      <el-tabs v-model="currentDistributionStatus" class="status-tabs" @tab-change="onStatusTabChange">
+      <el-tabs
+        v-model="currentDistributionStatus"
+        class="status-tabs"
+        @tab-change="onStatusTabChange"
+      >
         <el-tab-pane label="全部" name="ALL" />
         <el-tab-pane label="待审核" name="APPLY" />
         <el-tab-pane label="审核通过" name="PASS" />
@@ -83,8 +82,12 @@
       </el-tabs>
       <div class="operation padding-row">
         <el-button type="primary" @click="openCreate">新增分销员</el-button>
-        <el-button type="primary" :disabled="!selectedRows.length" @click="openBatchGrade">批量设置等级</el-button>
-        <el-button type="primary" :loading="exportLoading" @click="handleExport">批量导出</el-button>
+        <el-button type="primary" :disabled="!selectedRows.length" @click="openBatchGrade">
+          批量设置等级
+        </el-button>
+        <el-button type="primary" :loading="exportLoading" @click="handleExport">
+          批量导出
+        </el-button>
         <el-button type="primary" @click="openImportDialog">批量导入</el-button>
         <el-button @click="goImportRecord">导入记录</el-button>
       </div>
@@ -103,7 +106,12 @@
         <el-table-column prop="mobile" label="手机号" min-width="120" />
         <el-table-column prop="nickname" label="昵称" min-width="120" show-overflow-tooltip />
         <el-table-column prop="gradeName" label="等级" min-width="100" />
-        <el-table-column prop="inviterNickname" label="邀请人" min-width="120" show-overflow-tooltip />
+        <el-table-column
+          prop="inviterNickname"
+          label="邀请人"
+          min-width="120"
+          show-overflow-tooltip
+        />
         <el-table-column label="有效销售额(元)" min-width="130">
           <template #default="{ row }">
             <priceColorScheme v-if="row" :value="row.validSalesAmount" :color="$mainColor" />
@@ -141,8 +149,20 @@
               </template>
               <template v-else>
                 <span class="op-split">|</span>
-                <a v-if="row.distributionStatus != 'RETREAT'" class="link-text" @click="retreat(row)">清退</a>
-                <a v-if="row.distributionStatus == 'RETREAT'" class="link-text" @click="resume(row)">恢复</a>
+                <a
+                  v-if="row.distributionStatus != 'RETREAT'"
+                  class="link-text"
+                  @click="retreat(row)"
+                >
+                  清退
+                </a>
+                <a
+                  v-if="row.distributionStatus == 'RETREAT'"
+                  class="link-text"
+                  @click="resume(row)"
+                >
+                  恢复
+                </a>
               </template>
             </div>
           </template>
@@ -150,7 +170,15 @@
       </el-table>
 
       <div class="mt_10" style="display: flex; justify-content: flex-end">
-        <TablePager v-model:page="searchForm.pageNumber" v-model:size="searchForm.pageSize" :total="total" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[20, 50, 100]" @current-change="onPageChange" @size-change="handleSizeChange" />
+        <TablePager
+          v-model:page="searchForm.pageNumber"
+          v-model:size="searchForm.pageSize"
+          :total="total"
+          layout="total, sizes, prev, pager, next, jumper"
+          :page-sizes="[20, 50, 100]"
+          @current-change="onPageChange"
+          @size-change="handleSizeChange"
+        />
       </div>
     </el-card>
 
@@ -174,15 +202,15 @@
               </div>
               <div class="detail-meta-row">
                 <span class="detail-meta-label">昵称</span>
-                <span class="detail-meta-value">{{ detail.nickname || '-' }}</span>
+                <span class="detail-meta-value">{{ detail.nickname || "-" }}</span>
               </div>
               <div class="detail-meta-row">
                 <span class="detail-meta-label">手机号</span>
-                <span class="detail-meta-value">{{ detail.mobile || '-' }}</span>
+                <span class="detail-meta-value">{{ detail.mobile || "-" }}</span>
               </div>
               <div class="detail-meta-row">
                 <span class="detail-meta-label">分销等级名称</span>
-                <span class="detail-meta-value">{{ detail.gradeName || '-' }}</span>
+                <span class="detail-meta-value">{{ detail.gradeName || "-" }}</span>
               </div>
               <div class="detail-meta-row">
                 <span class="detail-meta-label">审核状态</span>
@@ -190,7 +218,7 @@
               </div>
               <div class="detail-meta-row">
                 <span class="detail-meta-label">加入时间</span>
-                <span class="detail-meta-value">{{ detail.joinTime || '-' }}</span>
+                <span class="detail-meta-value">{{ detail.joinTime || "-" }}</span>
               </div>
             </div>
           </div>
@@ -208,13 +236,18 @@
             <div class="detail-stat-card">
               <div class="detail-stat-label">累计客户数</div>
               <div class="detail-stat-value">
-                <a class="detail-stat-link" @click.prevent="openCustomerRelationPage">{{ detail.totalCustomerCount || 0 }}</a>
+                <a class="detail-stat-link" @click.prevent="openCustomerRelationPage">
+                  {{ detail.totalCustomerCount || 0 }}
+                </a>
                 <span class="detail-stat-sub">(有效数: {{ detail.validCustomerCount || 0 }})</span>
               </div>
             </div>
             <div class="detail-stat-card">
               <div class="detail-stat-label">邀请分销员数</div>
-              <a class="detail-stat-link detail-stat-value detail-stat-highlight" @click.prevent="openInviteeDistributionPage">
+              <a
+                class="detail-stat-link detail-stat-value detail-stat-highlight"
+                @click.prevent="openInviteeDistributionPage"
+              >
                 {{ detail.inviteCount || 0 }}
               </a>
             </div>
@@ -260,12 +293,7 @@
       append-to-body
       @closed="resetEditForm"
     >
-      <el-form
-        ref="editFormRef"
-        :model="editForm"
-        :rules="editRules"
-        label-width="110px"
-      >
+      <el-form ref="editFormRef" :model="editForm" :rules="editRules" label-width="110px">
         <el-form-item label="分销员手机号">
           <el-input v-model="editForm.mobile" disabled />
         </el-form-item>
@@ -281,7 +309,12 @@
           />
         </el-form-item>
         <el-form-item label="分销等级" prop="gradeId">
-          <el-select v-model="editForm.gradeId" placeholder="请选择分销等级" clearable style="width: 100%">
+          <el-select
+            v-model="editForm.gradeId"
+            placeholder="请选择分销等级"
+            clearable
+            style="width: 100%"
+          >
             <el-option
               v-for="item in gradeOptions"
               :key="item.id"
@@ -306,20 +339,30 @@
       append-to-body
       @closed="resetCreateForm"
     >
-      <el-form
-        ref="createFormRef"
-        :model="createForm"
-        :rules="createRules"
-        label-width="110px"
-      >
+      <el-form ref="createFormRef" :model="createForm" :rules="createRules" label-width="110px">
         <el-form-item label="昵称" prop="nickname">
-          <el-input v-model="createForm.nickname" maxlength="50" placeholder="请输入昵称" clearable />
+          <el-input
+            v-model="createForm.nickname"
+            maxlength="50"
+            placeholder="请输入昵称"
+            clearable
+          />
         </el-form-item>
         <el-form-item label="手机号" prop="mobile">
-          <el-input v-model="createForm.mobile" maxlength="11" placeholder="请输入手机号" clearable />
+          <el-input
+            v-model="createForm.mobile"
+            maxlength="11"
+            placeholder="请输入手机号"
+            clearable
+          />
         </el-form-item>
         <el-form-item label="邀请人手机号" prop="inviterMobile">
-          <el-input v-model="createForm.inviterMobile" maxlength="11" placeholder="请输入邀请人手机号" clearable />
+          <el-input
+            v-model="createForm.inviterMobile"
+            maxlength="11"
+            placeholder="请输入邀请人手机号"
+            clearable
+          />
         </el-form-item>
         <el-form-item label="分销等级" prop="gradeId">
           <el-select v-model="createForm.gradeId" placeholder="请选择分销等级" style="width: 100%">
@@ -357,7 +400,11 @@
           <span>{{ selectedRows.length }} 人</span>
         </el-form-item>
         <el-form-item label="分销等级" prop="gradeId">
-          <el-select v-model="batchGradeForm.gradeId" placeholder="请选择分销等级" style="width: 100%">
+          <el-select
+            v-model="batchGradeForm.gradeId"
+            placeholder="请选择分销等级"
+            style="width: 100%"
+          >
             <el-option
               v-for="item in gradeOptions"
               :key="item.id"
@@ -369,7 +416,9 @@
       </el-form>
       <template #footer>
         <el-button @click="batchGradeVisible = false">取消</el-button>
-        <el-button type="primary" :loading="batchGradeLoading" @click="submitBatchGrade">确定</el-button>
+        <el-button type="primary" :loading="batchGradeLoading" @click="submitBatchGrade">
+          确定
+        </el-button>
       </template>
     </el-drawer>
 
@@ -403,7 +452,12 @@
       </div>
       <template #footer>
         <el-button @click="importVisible = false">取消</el-button>
-        <el-button type="primary" :loading="importLoading" :disabled="!importFile" @click="submitImport">
+        <el-button
+          type="primary"
+          :loading="importLoading"
+          :disabled="!importFile"
+          @click="submitImport"
+        >
           开始导入
         </el-button>
       </template>
@@ -440,10 +494,6 @@ defineOptions({ name: "distribution" });
 
 const MOBILE_PATTERN = /^1[3-9]\d{9}$/;
 
-
-
-
-
 type ListParams = {
   pageNumber?: number;
   pageSize?: number;
@@ -456,8 +506,6 @@ type ListParams = {
   joinTimeStart?: string;
   joinTimeEnd?: string;
 };
-
-
 
 const route = useRoute();
 
@@ -569,7 +617,7 @@ watch(
   () => {
     applyRouteQuery();
     getDataList();
-  }
+  },
 );
 
 function applyRouteQuery() {
@@ -759,7 +807,7 @@ function submitImport() {
       if (res.success) {
         const result = res.result || {};
         ElMessage.success(
-          `导入完成：成功 ${result.successCount || 0} 条，失败 ${result.failCount || 0} 条`
+          `导入完成：成功 ${result.successCount || 0} 条，失败 ${result.failCount || 0} 条`,
         );
         importVisible.value = false;
         getDataList();

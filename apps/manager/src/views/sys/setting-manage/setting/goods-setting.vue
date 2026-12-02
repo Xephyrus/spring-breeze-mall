@@ -1,6 +1,12 @@
 <template>
   <div class="layout">
-    <el-form ref="formValidateRef" label-width="150px" label-position="right" :model="formValidate" :rules="ruleValidate">
+    <el-form
+      ref="formValidateRef"
+      label-width="150px"
+      label-position="right"
+      :model="formValidate"
+      :rules="ruleValidate"
+    >
       <el-form-item label="商品审核" prop="goodsCheck">
         <el-radio-group v-model="formValidate.goodsCheck">
           <el-radio-button value="true">开启</el-radio-button>
@@ -76,7 +82,9 @@ function init() {
   const toBooleanText = (value: unknown) => String(value === true || value === "true");
   formValidate.value = {
     goodsCheck: toBooleanText(result.value.goodsCheck),
-    selfOperatedGoodsCheck: toBooleanText(result.value.selfOperatedGoodsCheck ?? result.value.goodsCheck),
+    selfOperatedGoodsCheck: toBooleanText(
+      result.value.selfOperatedGoodsCheck ?? result.value.goodsCheck,
+    ),
   };
   Object.keys(formValidate.value).forEach((item) => {
     ruleValidate[item] = [
@@ -114,7 +122,7 @@ init();
   gap: 10px;
   margin-left: 150px;
 }
-:deep(.el-input){
+:deep(.el-input) {
   width: 180px !important;
 }
 </style>

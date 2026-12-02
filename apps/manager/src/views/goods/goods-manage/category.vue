@@ -32,10 +32,7 @@
         </el-table-column>
         <el-table-column label="佣金" width="120">
           <template #default="{ row }">
-            <span
-              v-if="row"
-              :style="row.commissionRate > 0 ? { color: $mainColor } : {}"
-            >
+            <span v-if="row" :style="row.commissionRate > 0 ? { color: $mainColor } : {}">
               {{ row.commissionRate }}%
             </span>
           </template>
@@ -81,7 +78,12 @@
           </el-form-item>
           <el-form-item prop="commissionRate" class="commission-rate-item">
             <template #label>佣金比例(%)</template>
-            <el-input-number v-model="formAdd.commissionRate" :min="0" :max="100" style="width: 200px" />
+            <el-input-number
+              v-model="formAdd.commissionRate"
+              :min="0"
+              :max="100"
+              style="width: 200px"
+            />
           </el-form-item>
           <el-form-item label="是否启用" prop="deleteFlag">
             <el-switch
@@ -108,12 +110,19 @@
       >
         <el-form ref="brandFormRef" :model="brandForm" label-width="100px">
           <el-select v-model="brandForm.categoryBrands" filterable multiple style="width: 100%">
-            <el-option v-for="item in brandWay" :key="item.id" :label="item.name" :value="item.id ?? ''" />
+            <el-option
+              v-for="item in brandWay"
+              :key="item.id"
+              :label="item.name"
+              :value="item.id ?? ''"
+            />
           </el-select>
         </el-form>
         <template #footer>
           <el-button @click="modalBrandVisible = false">取消</el-button>
-          <el-button type="primary" :loading="submitLoading" @click="saveCategoryBrand">提交</el-button>
+          <el-button type="primary" :loading="submitLoading" @click="saveCategoryBrand">
+            提交
+          </el-button>
         </template>
       </el-dialog>
     </el-card>
@@ -141,7 +150,6 @@ import type { FormInstance } from "element-plus";
 
 defineOptions({ name: "goods-category" });
 
-
 type CategoryForm = {
   id?: string | number;
   parentId: string | number;
@@ -152,7 +160,6 @@ type CategoryForm = {
   commissionRate: number | undefined;
   level: number | string;
 };
-
 
 type ApiResult<T = unknown> = {
   success?: boolean;
@@ -229,21 +236,25 @@ function onStatusSwitchChange(row: CategoryNode, nextDeleteFlag: boolean | strin
   ElMessageBox.confirm(
     `您是否要${isClosing ? "关闭" : "开启"}当前分类 ${row.name} 及其子分类?`,
     isClosing ? "确认关闭" : "确认开启",
-    { type: "warning", confirmButtonText: "是", cancelButtonText: "否" }
-  ).then(() => {
-    row._statusLoading = true;
-    return disableCategory(row.id ?? "", { enableOperations: isClosing ? true : 0 }).then((res) => {
-      row._statusLoading = false;
-      if (res && res.success) {
-        ElMessage.success("操作成功");
-        getAllList();
-        return;
-      }
+    { type: "warning", confirmButtonText: "是", cancelButtonText: "否" },
+  )
+    .then(() => {
+      row._statusLoading = true;
+      return disableCategory(row.id ?? "", { enableOperations: isClosing ? true : 0 }).then(
+        (res) => {
+          row._statusLoading = false;
+          if (res && res.success) {
+            ElMessage.success("操作成功");
+            getAllList();
+            return;
+          }
+          row.deleteFlag = previousDeleteFlag;
+        },
+      );
+    })
+    .catch(() => {
       row.deleteFlag = previousDeleteFlag;
     });
-  }).catch(() => {
-    row.deleteFlag = previousDeleteFlag;
-  });
 }
 
 function init() {
@@ -256,7 +267,6 @@ function getBrandList() {
     brandWay.value = Array.isArray(res) ? res : res.result || [];
   });
 }
-
 
 function saveCategoryBrand() {
   apiSaveCategoryBrand(categoryId.value, brandForm).then((res) => {
@@ -337,14 +347,16 @@ function Submit() {
 }
 
 function remove(v: CategoryNode) {
-  ElMessageBox.confirm("您确认要删除 " + v.name + " ?", "确认删除", { type: "warning" }).then(() => {
-    return delCategory(v.id ?? "").then((res) => {
-      if (res.success) {
-        ElMessage.success("操作成功");
-        getAllList();
-      }
-    });
-  }).catch(() => {});
+  ElMessageBox.confirm("您确认要删除 " + v.name + " ?", "确认删除", { type: "warning" })
+    .then(() => {
+      return delCategory(v.id ?? "").then((res) => {
+        if (res.success) {
+          ElMessage.success("操作成功");
+          getAllList();
+        }
+      });
+    })
+    .catch(() => {});
 }
 
 function getAllList() {
@@ -363,8 +375,6 @@ function getAllList() {
       loading.value = false;
     });
 }
-
-
 
 onMounted(() => {
   init();

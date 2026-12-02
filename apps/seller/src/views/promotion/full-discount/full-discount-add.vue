@@ -26,7 +26,13 @@
 
       <el-card class="section-card" shadow="never">
         <template #header>
-          <span class="section-title">{{ isSingleReduction ? "单品立减规则" : `阶梯优惠设置（共 ${form.ruleList.length} 级阶梯）` }}</span>
+          <span class="section-title">
+            {{
+              isSingleReduction
+                ? "单品立减规则"
+                : `阶梯优惠设置（共 ${form.ruleList.length} 级阶梯）`
+            }}
+          </span>
         </template>
         <el-descriptions border :column="1">
           <el-descriptions-item
@@ -35,19 +41,29 @@
             :label="isSingleReduction ? '每件优惠' : `第 ${idx + 1} 级阶梯`"
           >
             <template v-if="isSingleReduction">
-              每件立减 <strong style="color: #f56c6c">{{ tier.fullMinus }}</strong> 元
+              每件立减
+              <strong style="color: #f56c6c">{{ tier.fullMinus }}</strong>
+              元
             </template>
             <template v-else-if="['FULL_MINUS', 'FULL_COUNT_MINUS'].includes(form.activityType)">
-              满 <strong>{{ isCountMinus ? tier.fullNum : tier.fullMoney }}</strong> {{ isCountMinus ? "件" : "元" }}，立减现金
-              <strong style="color: #f56c6c">{{ tier.fullMinus }}</strong> 元
+              满
+              <strong>{{ isCountMinus ? tier.fullNum : tier.fullMoney }}</strong>
+              {{ isCountMinus ? "件" : "元" }}，立减现金
+              <strong style="color: #f56c6c">{{ tier.fullMinus }}</strong>
+              元
             </template>
             <template v-else-if="form.activityType === 'FULL_RATE'">
-              满 <strong>{{ tier.fullMoney }}</strong> 元，立享
-              <strong style="color: #e6a23c">{{ tier.fullRate }}</strong> 折
+              满
+              <strong>{{ tier.fullMoney }}</strong>
+              元，立享
+              <strong style="color: #e6a23c">{{ tier.fullRate }}</strong>
+              折
             </template>
             <template v-else-if="form.activityType === 'FULL_GIFT'">
               <div>
-                满 <strong>{{ tier.fullMoney }}</strong> 元，赠送以下商品：
+                满
+                <strong>{{ tier.fullMoney }}</strong>
+                元，赠送以下商品：
               </div>
               <div class="readonly-gift-list">
                 <el-tag
@@ -153,7 +169,9 @@
       <el-card class="section-card" shadow="never">
         <template #header>
           <div class="tier-card-header">
-            <span class="section-title">{{ isSingleReduction ? "单品立减规则" : "阶梯优惠设置（最多支持 3 级阶梯）" }}</span>
+            <span class="section-title">
+              {{ isSingleReduction ? "单品立减规则" : "阶梯优惠设置（最多支持 3 级阶梯）" }}
+            </span>
             <el-button
               v-if="!isSingleReduction && form.ruleList.length < 3"
               type="primary"
@@ -164,11 +182,7 @@
           </div>
         </template>
 
-        <div
-          v-for="(tier, tierIdx) in form.ruleList"
-          :key="tierIdx"
-          class="tier-block"
-        >
+        <div v-for="(tier, tierIdx) in form.ruleList" :key="tierIdx" class="tier-block">
           <div class="tier-block-title">
             <span>{{ isSingleReduction ? "每件减额" : `第 ${tierIdx + 1} 级阶梯` }}</span>
             <el-button
@@ -181,12 +195,24 @@
             </el-button>
           </div>
 
-          <el-alert v-if="isCountMinus && tierIdx === 0" type="info" :closable="false"
-            title="活动商品可混买累计件数；仅享满足的最高档优惠，减一次、不循环，最多减至商品可优惠金额。" style="margin-bottom: 16px" />
+          <el-alert
+            v-if="isCountMinus && tierIdx === 0"
+            type="info"
+            :closable="false"
+            title="活动商品可混买累计件数；仅享满足的最高档优惠，减一次、不循环，最多减至商品可优惠金额。"
+            style="margin-bottom: 16px"
+          />
           <el-form-item v-if="isCountMinus" label="优惠门槛" required>
             <span class="inline-prefix">满</span>
-            <el-input-number v-model="tier.fullNum" :min="2" :max="999999" :precision="0"
-              :controls="false" placeholder="购买件数" style="width: 180px" />
+            <el-input-number
+              v-model="tier.fullNum"
+              :min="2"
+              :max="999999"
+              :precision="0"
+              :controls="false"
+              placeholder="购买件数"
+              style="width: 180px"
+            />
             <span class="inline-suffix">件</span>
             <span class="describe">须大于上一级阶梯件数</span>
           </el-form-item>
@@ -207,7 +233,13 @@
           </el-form-item>
 
           <!-- 满减活动专属字段 -->
-          <el-form-item v-if="['FULL_MINUS', 'FULL_COUNT_MINUS', 'SINGLE_REDUCTION'].includes(form.activityType)" :label="isSingleReduction ? '每件减额' : '优惠金额'" required>
+          <el-form-item
+            v-if="
+              ['FULL_MINUS', 'FULL_COUNT_MINUS', 'SINGLE_REDUCTION'].includes(form.activityType)
+            "
+            :label="isSingleReduction ? '每件减额' : '优惠金额'"
+            required
+          >
             <span class="inline-prefix">减</span>
             <el-input-number
               v-model="tier.fullMinus"
@@ -220,7 +252,15 @@
               style="width: 180px"
             />
             <span class="inline-suffix">元</span>
-            <span class="describe">{{ isSingleReduction ? "立减金额需低于所选商品售价（最多两位小数），购买多件按件叠加立减" : isCountMinus ? "优惠金额随阶梯递增，最多保留两位小数" : "须小于当前阶梯门槛，且随阶梯递增" }}</span>
+            <span class="describe">
+              {{
+                isSingleReduction
+                  ? "立减金额需低于所选商品售价（最多两位小数），购买多件按件叠加立减"
+                  : isCountMinus
+                    ? "优惠金额随阶梯递增，最多保留两位小数"
+                    : "须小于当前阶梯门槛，且随阶梯递增"
+              }}
+            </span>
           </el-form-item>
 
           <!-- 满折活动专属字段 -->
@@ -244,14 +284,12 @@
           <el-form-item v-if="form.activityType === 'FULL_GIFT'" label="赠送商品" required>
             <div class="gift-tier-panel">
               <div class="gift-tier-footer">
-                <el-button
-                  type="primary"
-                  @click="openGiftSkuPicker(tierIdx)"
-                >
+                <el-button type="primary" @click="openGiftSkuPicker(tierIdx)">
                   选择赠品（{{ (tier.giftItems || []).length }}/3）
                 </el-button>
                 <span class="describe">
-                  每级阶梯最多可选 3 个赠品，单品最多 10 件；支付时若赠品库存不足，将按实际可用库存部分赠送。
+                  每级阶梯最多可选 3 个赠品，单品最多 10
+                  件；支付时若赠品库存不足，将按实际可用库存部分赠送。
                 </span>
               </div>
               <el-table
@@ -302,8 +340,17 @@
           </el-form-item>
         </div>
 
-        <el-form-item v-if="!isSingleReduction" label="适用范围" prop="scopeType" style="margin-top: 16px">
-          <el-radio-group :model-value="form.scopeType" @update:model-value="(v) => (form.scopeType = String(v ?? ''))" :disabled="fieldDisabled">
+        <el-form-item
+          v-if="!isSingleReduction"
+          label="适用范围"
+          prop="scopeType"
+          style="margin-top: 16px"
+        >
+          <el-radio-group
+            :model-value="form.scopeType"
+            @update:model-value="(v) => (form.scopeType = String(v ?? ''))"
+            :disabled="fieldDisabled"
+          >
             <el-radio-button value="ALL">全品类</el-radio-button>
             <el-radio-button value="PORTION_GOODS">指定商品</el-radio-button>
           </el-radio-group>
@@ -329,12 +376,7 @@
             style="width: 100%"
             @selection-change="changeSelect"
           >
-            <el-table-column
-              v-if="!fieldDisabled"
-              type="selection"
-              width="60"
-              align="center"
-            />
+            <el-table-column v-if="!fieldDisabled" type="selection" width="60" align="center" />
             <el-table-column label="商品名称" min-width="220">
               <template #default="{ row }">
                 <div v-if="row" class="goods-cell">
@@ -391,11 +433,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import {
-  getFullDiscountById,
-  newFullDiscount,
-  editFullDiscount,
-} from "@/api/promotion";
+import { getFullDiscountById, newFullDiscount, editFullDiscount } from "@/api/promotion";
 import { Message, Modal } from "@/utils/message";
 import { unixToDate } from "@/utils/filters";
 
@@ -572,7 +610,10 @@ function addTier() {
   const lastTier = form.value.ruleList[form.value.ruleList.length - 1];
   const nextMoney = lastTier && lastTier.fullMoney ? Number(lastTier.fullMoney) + 100 : 200;
   if (isCountMinus.value) {
-    form.value.ruleList.push({ fullNum: Number(lastTier.fullNum || 2) + 1, fullMinus: Number(lastTier.fullMinus || 10) + 10 });
+    form.value.ruleList.push({
+      fullNum: Number(lastTier.fullNum || 2) + 1,
+      fullMinus: Number(lastTier.fullMinus || 10) + 10,
+    });
   } else if (form.value.activityType === "FULL_RATE") {
     const prevRate = lastTier && lastTier.fullRate ? Number(lastTier.fullRate) : 9.0;
     const nextRate = Math.max(0.1, Number((prevRate - 1.0).toFixed(1)));
@@ -631,9 +672,7 @@ function openSkuList(): void {
   const dialog = liliDialogRef.value;
   if (!dialog) return;
   pickerTargetTierIndex.value = null;
-  const data = JSON.parse(
-    JSON.stringify(form.value.promotionGoodsList ?? []),
-  ) as DiscountGoods[];
+  const data = JSON.parse(JSON.stringify(form.value.promotionGoodsList ?? [])) as DiscountGoods[];
   data.forEach((e) => {
     e.id = e.skuId ?? e.id;
   });
@@ -695,18 +734,13 @@ function normalizeDetailRules(data: DiscountForm): void {
   rules.forEach((r) => {
     if (type === "FULL_GIFT") {
       // 赠品统一由商品选择器维护，过滤历史数据中的空 SKU 占位项
-      r.giftItems = (Array.isArray(r.giftItems) ? r.giftItems : []).filter(
-        (g) => g?.skuId,
-      );
+      r.giftItems = (Array.isArray(r.giftItems) ? r.giftItems : []).filter((g) => g?.skuId);
     }
   });
   data.ruleList = rules ?? [];
 }
 
-function getDetail(
-  targetId: string | number = String(id.value ?? ""),
-  isCopy = false,
-): void {
+function getDetail(targetId: string | number = String(id.value ?? ""), isCopy = false): void {
   getFullDiscountById(targetId).then((res) => {
     const data = res.result as unknown as DiscountForm;
     if (!data) return;
@@ -753,8 +787,13 @@ function getDetail(
 function validateTiers(activityType: string, ruleList?: DiscountTier[]): boolean {
   if (activityType === "SINGLE_REDUCTION") {
     const amount = Number(ruleList?.[0]?.fullMinus);
-    if (ruleList?.length !== 1 || !Number.isFinite(amount) || amount <= 0 || amount > 99999999
-      || Math.abs(amount * 100 - Math.round(amount * 100)) > 0.000001) {
+    if (
+      ruleList?.length !== 1 ||
+      !Number.isFinite(amount) ||
+      amount <= 0 ||
+      amount > 99999999 ||
+      Math.abs(amount * 100 - Math.round(amount * 100)) > 0.000001
+    ) {
       Message.warning("请设置有效的每件减额，最多保留两位小数");
       return false;
     }
@@ -777,19 +816,33 @@ function validateTiers(activityType: string, ruleList?: DiscountTier[]): boolean
     const label = `第 ${i + 1} 级阶梯`;
     const countMinus = activityType === "FULL_COUNT_MINUS";
     const money = Number(countMinus ? tier.fullNum : tier.fullMoney);
-    if (!Number.isFinite(money) || (countMinus ? !Number.isInteger(money) || money < 2 || money > 999999 : money <= 0 || money > 99999999)) {
-      Message.warning(`${label}：${countMinus ? "购买件数须为2~999999的整数" : "请填写有效的优惠门槛金额"}`);
+    if (
+      !Number.isFinite(money) ||
+      (countMinus
+        ? !Number.isInteger(money) || money < 2 || money > 999999
+        : money <= 0 || money > 99999999)
+    ) {
+      Message.warning(
+        `${label}：${countMinus ? "购买件数须为2~999999的整数" : "请填写有效的优惠门槛金额"}`,
+      );
       return false;
     }
     if (i > 0 && money <= prevMoney) {
-      Message.warning(`${label}：优惠门槛必须大于上一级阶梯（>${prevMoney}${countMinus ? "件" : "元"}）`);
+      Message.warning(
+        `${label}：优惠门槛必须大于上一级阶梯（>${prevMoney}${countMinus ? "件" : "元"}）`,
+      );
       return false;
     }
     prevMoney = money;
 
     if (activityType === "FULL_MINUS" || countMinus) {
       const minus = Number(tier.fullMinus);
-      if (!Number.isFinite(minus) || minus <= 0 || minus > 99999999 || Math.abs(minus * 100 - Math.round(minus * 100)) > 0.000001) {
+      if (
+        !Number.isFinite(minus) ||
+        minus <= 0 ||
+        minus > 99999999 ||
+        Math.abs(minus * 100 - Math.round(minus * 100)) > 0.000001
+      ) {
         Message.warning(`${label}：请填写有效的优惠金额`);
         return false;
       }
@@ -844,8 +897,14 @@ function validateTiers(activityType: string, ruleList?: DiscountTier[]): boolean
 
 /** 将表单统一转换为活动接口参数，保存与预览共用，避免两条路径的范围或规则不一致。 */
 function buildActivityParams() {
-  if (!form.value.rangeTime?.[0] || !form.value.rangeTime?.[1] || !form.value.ruleList?.length
-    || !Number.isFinite(new Date(form.value.rangeTime[0]).getTime()) || !Number.isFinite(new Date(form.value.rangeTime[1]).getTime())) return null;
+  if (
+    !form.value.rangeTime?.[0] ||
+    !form.value.rangeTime?.[1] ||
+    !form.value.ruleList?.length ||
+    !Number.isFinite(new Date(form.value.rangeTime[0]).getTime()) ||
+    !Number.isFinite(new Date(form.value.rangeTime[1]).getTime())
+  )
+    return null;
   const params = JSON.parse(JSON.stringify(form.value));
   params.startTime = unixToDate(new Date(form.value.rangeTime[0]).getTime() / 1000);
   params.endTime = unixToDate(new Date(form.value.rangeTime[1]).getTime() / 1000);
@@ -967,9 +1026,7 @@ function selectedGoodsData(item?: DiscountGoods[] | null): void {
       selectedList = selectedList.slice(0, 3);
     }
     const prevNumMap = new Map(
-      (tier.giftItems || [])
-        .filter((g) => g && g.skuId)
-        .map((g) => [String(g.skuId), g.num || 1])
+      (tier.giftItems || []).filter((g) => g && g.skuId).map((g) => [String(g.skuId), g.num || 1]),
     );
     tier.giftItems = selectedList.map((e): GiftItem => {
       const skuId = e.id ?? e.skuId;

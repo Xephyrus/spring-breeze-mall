@@ -10,7 +10,12 @@
         @keyup.enter="handleSearch"
       >
         <el-form-item label="系统类型" prop="orderSn">
-          <el-select v-model="searchForm.type" placeholder="请选择系统类型" clearable style="width: 240px">
+          <el-select
+            v-model="searchForm.type"
+            placeholder="请选择系统类型"
+            clearable
+            style="width: 240px"
+          >
             <el-option label="苹果" value="IOS" />
             <el-option label="安卓" value="ANDROID" />
           </el-select>
@@ -52,7 +57,15 @@
       </el-table>
 
       <div class="mt_10" style="display: flex; justify-content: flex-end">
-        <TablePager v-model:page="searchForm.pageNumber" v-model:size="searchForm.pageSize" :total="total" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[20, 50, 100]" @current-change="handleCurrentChange" @size-change="handleSizeChange" />
+        <TablePager
+          v-model:page="searchForm.pageNumber"
+          v-model:size="searchForm.pageSize"
+          :total="total"
+          layout="total, sizes, prev, pager, next, jumper"
+          :page-sizes="[20, 50, 100]"
+          @current-change="handleCurrentChange"
+          @size-change="handleSizeChange"
+        />
       </div>
     </el-card>
 
@@ -201,7 +214,6 @@ type AppVersionForm = {
   updateTime?: string;
 };
 
-
 const form = ref<AppVersionForm>({
   versionName: "",
   version: "",
@@ -228,7 +240,6 @@ const formRef = ref<FormInstance | null>(null);
 function asRow(row: unknown): AppVersionForm {
   return row as AppVersionForm;
 }
-
 
 function addAppVersion() {
   modalVisible.value = true;
@@ -260,9 +271,7 @@ function saveAppVersion() {
     if (valid) {
       submitLoading.value = true;
       if (JSON.stringify(form.value.versionUpdateDate).includes("T")) {
-        const versionUpdateDate = unixToDate(
-          Number(form.value.versionUpdateDate) / 1000
-        );
+        const versionUpdateDate = unixToDate(Number(form.value.versionUpdateDate) / 1000);
         form.value.versionUpdateDate = versionUpdateDate;
         form.value.updateTime = versionUpdateDate;
       }
@@ -292,14 +301,16 @@ function saveAppVersion() {
 
 function remove(v: unknown) {
   const row = asRow(v);
-  ElMessageBox.confirm("您确认要删除么?", "确认删除", { type: "warning" }).then(() => {
+  ElMessageBox.confirm("您确认要删除么?", "确认删除", { type: "warning" })
+    .then(() => {
       API_Setting.deleteVersion(row.id!).then((res) => {
         if (res.success) {
           ElMessage.success("删除成功");
           getData();
         }
       });
-  }).catch(() => {});
+    })
+    .catch(() => {});
 }
 
 function detail(v: unknown) {

@@ -9,11 +9,7 @@
       <div class="right flex">
         <!-- 商品区 -->
         <div class="goods-list">
-          <div
-            class="goods-item"
-            :key="index"
-            v-for="(item, index) in data.options.data.list"
-          >
+          <div class="goods-item" :key="index" v-for="(item, index) in data.options.data.list">
             <div>
               <div class="goods-name">{{ item.title }}</div>
               <div class="goods-desc">{{ item.desc }}</div>
@@ -41,7 +37,7 @@
       </div>
       <div class="setup-box">
         <div>
-          <el-button size="small" @click.stop="handleSelectModel()">编辑 </el-button>
+          <el-button size="small" @click.stop="handleSelectModel()">编辑</el-button>
         </div>
       </div>
     </div>
@@ -49,11 +45,11 @@
     <el-dialog
       v-model="showModal"
       title="装修"
-      
       width="800"
-      
       :close-on-click-modal="false"
-     append-to-body destroy-on-close>
+      append-to-body
+      destroy-on-close
+    >
       <div>
         <div class="modal-tab-bar" v-if="draftOptions">
           <div>
@@ -69,24 +65,18 @@
                 <div>推荐尺寸：{{ draftOptions.data.image.size }}</div>
                 <div class="link-src">
                   链接地址：
-                  <el-input
-                    style="width: 200px"
-                    v-model="draftOptions.data.image.url"
-                    disabled
-                  />
+                  <el-input style="width: 200px" v-model="draftOptions.data.image.url" disabled />
                 </div>
-                <el-button
-                  size="small"
-                  type="primary"
-                  @click="handleSelectImg('image')"
-                  >选择图片
+                <el-button size="small" type="primary" @click="handleSelectImg('image')">
+                  选择图片
                 </el-button>
                 <el-button
                   size="small"
                   class="ml_10"
                   type="primary"
                   @click="handleSelectLink('image')"
-                  >选择链接
+                >
+                  选择链接
                 </el-button>
               </div>
             </div>
@@ -94,11 +84,7 @@
 
           <el-divider content-position="left">中间商品部分</el-divider>
           <div class="flex column-list">
-            <div
-              v-for="(item, index) in draftOptions.data.list"
-              :key="index"
-              class="draggable"
-            >
+            <div v-for="(item, index) in draftOptions.data.list" :key="index" class="draggable">
               <div class="flex">
                 <img alt="楼层图片" :src="item.img" class="column-img" />
                 <div class="column-goods-list">
@@ -111,14 +97,16 @@
                     class="ml_10"
                     type="primary"
                     @click="handleSelectLink('list', index)"
-                    >选择链接
+                  >
+                    选择链接
                   </el-button>
                   <el-button
                     size="small"
                     class="ml_10"
                     type="primary"
                     @click="handleSelectImg('list', index)"
-                    >选择图片
+                  >
+                    选择图片
                   </el-button>
                 </div>
               </div>
@@ -127,17 +115,10 @@
           <el-divider content-position="left">右侧商品部分</el-divider>
           <div class="flex">
             <div>右侧标题 :</div>
-            <el-input
-              style="width: 200px"
-              v-model="draftOptions.data.hot.title"
-             />
+            <el-input style="width: 200px" v-model="draftOptions.data.hot.title" />
           </div>
           <div class="flex column-list">
-            <div
-              v-for="(item, index) in draftOptions.data.hot.list"
-              :key="index"
-              class="draggable"
-            >
+            <div v-for="(item, index) in draftOptions.data.hot.list" :key="index" class="draggable">
               <div class="flex">
                 <img alt="楼层图片" :src="item.img" class="column-img" />
                 <div class="column-goods-list">
@@ -146,7 +127,8 @@
                     class="ml_10"
                     type="primary"
                     @click="handleSelectGoods('hot', index)"
-                    >选择商品
+                  >
+                    选择商品
                   </el-button>
                 </div>
               </div>
@@ -237,7 +219,11 @@ const selectedData = ref(""); //选中的数据
 const goodsIndex = ref(0); // 商品索引
 const defaultCallbackImageType = ref("");
 
-const liliDialogRef = ref<{ open: (mode: string) => void; singleGoods?: () => void; clearGoodsSelected?: () => void } | null>(null);
+const liliDialogRef = ref<{
+  open: (mode: string) => void;
+  singleGoods?: () => void;
+  clearGoodsSelected?: () => void;
+} | null>(null);
 // ossManageRef：模板 ref 与组件 import 同名，改名避免互相覆盖
 const ossManageRef = ref<{ selectImage?: boolean } | null>(null);
 
@@ -295,7 +281,14 @@ function selectedGoodsData(val: Array<Record<string, unknown>>) {
   item.url = formatLinkType(goods as never);
 }
 // 选择链接回调
-function selectedLink(val: { ___type?: string; url?: string; title?: string; name?: string; goodsName?: string; [key: string]: unknown }) {
+function selectedLink(val: {
+  ___type?: string;
+  url?: string;
+  title?: string;
+  name?: string;
+  goodsName?: string;
+  [key: string]: unknown;
+}) {
   if (!draftOptions.value) return;
   if (selectedData.value == "image") {
     draftOptions.value.data.image.url = formatLinkType(val);

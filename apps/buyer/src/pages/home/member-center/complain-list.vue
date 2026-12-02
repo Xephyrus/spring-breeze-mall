@@ -1,61 +1,77 @@
 <template>
   <div class="wrapper">
     <UserCenterLayout>
-
-    <empty v-if="list.length === 0" />
-    <div class="complain-list" v-else>
-      <div class="complain-cols">
-        <span>商品信息</span>
-        <span>投诉状态</span>
-        <span>投诉主题</span>
-        <span>投诉内容</span>
-        <span>操作</span>
-      </div>
-      <div class="complain-card" v-for="(item, index) in list" :key="item.id || index">
-        <div class="complain-head">
-          <div class="order-sn">
-            {{ item.createTime }}<span>投诉单号 {{ item.id }}</span>
-          </div>
+      <empty v-if="list.length === 0" />
+      <div class="complain-list" v-else>
+        <div class="complain-cols">
+          <span>商品信息</span>
+          <span>投诉状态</span>
+          <span>投诉主题</span>
+          <span>投诉内容</span>
+          <span>操作</span>
         </div>
-        <div class="complain-body">
-          <div class="goods">
-            <div class="goods-thumb" @click="linkTo(`/goods-detail?goodsId=${item.goodsId}&skuId=${item.skuId}`)">
-              <img
-                :src="item.goodsImage"
-                loading="lazy"
-                decoding="async"
-                alt=""
-                @error="hideBrokenImage"
-              />
-            </div>
-            <div class="goods-name" @click="linkTo(`/goods-detail?goodsId=${item.goodsId}&skuId=${item.skuId}`)">
-              {{ item.goodsName }}
+        <div class="complain-card" v-for="(item, index) in list" :key="item.id || index">
+          <div class="complain-head">
+            <div class="order-sn">
+              {{ item.createTime }}
+              <span>投诉单号 {{ item.id }}</span>
             </div>
           </div>
-          <div class="complain-cell">
-            <el-tag size="small" :type="statusTagType(item.complainStatus)">{{ statusText(item.complainStatus) }}</el-tag>
-          </div>
-          <div class="complain-topic">{{ item.complainTopic }}</div>
-          <div class="complain-content">{{ item.content }}</div>
-          <div class="complain-ops">
-            <el-button link type="primary" @click="goDetail(item.id)">投诉详情</el-button>
-            <el-button
-              v-if="item.complainStatus === 'APPLYING' || item.complainStatus === 'NEW'"
-              link
-              type="danger"
-              @click="cancel(item.id)"
-            >取消投诉</el-button>
+          <div class="complain-body">
+            <div class="goods">
+              <div
+                class="goods-thumb"
+                @click="linkTo(`/goods-detail?goodsId=${item.goodsId}&skuId=${item.skuId}`)"
+              >
+                <img
+                  :src="item.goodsImage"
+                  loading="lazy"
+                  decoding="async"
+                  alt=""
+                  @error="hideBrokenImage"
+                />
+              </div>
+              <div
+                class="goods-name"
+                @click="linkTo(`/goods-detail?goodsId=${item.goodsId}&skuId=${item.skuId}`)"
+              >
+                {{ item.goodsName }}
+              </div>
+            </div>
+            <div class="complain-cell">
+              <el-tag size="small" :type="statusTagType(item.complainStatus)">
+                {{ statusText(item.complainStatus) }}
+              </el-tag>
+            </div>
+            <div class="complain-topic">{{ item.complainTopic }}</div>
+            <div class="complain-content">{{ item.content }}</div>
+            <div class="complain-ops">
+              <el-button link type="primary" @click="goDetail(item.id)">投诉详情</el-button>
+              <el-button
+                v-if="item.complainStatus === 'APPLYING' || item.complainStatus === 'NEW'"
+                link
+                type="danger"
+                @click="cancel(item.id)"
+              >
+                取消投诉
+              </el-button>
+            </div>
           </div>
         </div>
+        <el-skeleton v-if="loading"></el-skeleton>
       </div>
-      <el-skeleton v-if="loading"></el-skeleton>
-    </div>
-    <!-- 分页 -->
-    <div class="page-size">
-      <el-pagination v-model:current-page="params.pageNumber" v-model:page-size="params.pageSize"
-        :total="total" :page-sizes="[20, 50, 100]" @current-change="changePageNum"
-        @size-change="changePageSize" layout="total, sizes, prev, pager, next, jumper"></el-pagination>
-    </div>
+      <!-- 分页 -->
+      <div class="page-size">
+        <el-pagination
+          v-model:current-page="params.pageNumber"
+          v-model:page-size="params.pageSize"
+          :total="total"
+          :page-sizes="[20, 50, 100]"
+          @current-change="changePageNum"
+          @size-change="changePageSize"
+          layout="total, sizes, prev, pager, next, jumper"
+        ></el-pagination>
+      </div>
     </UserCenterLayout>
   </div>
 </template>
@@ -66,9 +82,9 @@ import type { ComplainRow, Id, PageQuery } from "@/types/vo/common";
 import { reactive, ref, onMounted } from "vue";
 import { useRouter } from "vue-router";
 import { Message, Modal } from "@/utils/message";
-import { complainList, clearComplain } from '@/api/member.js';
+import { complainList, clearComplain } from "@/api/member.js";
 
-defineOptions({ name: 'complain-list' });
+defineOptions({ name: "complain-list" });
 
 /** 投诉列表行（列表额外带商品图） */
 interface ComplainRowView extends ComplainRow {
@@ -79,90 +95,100 @@ const router = useRouter();
 
 const loading = ref(false); // 加载状态
 const list = ref<ComplainRowView[]>([]); // 投诉列表
-const statusLabel: Record<string, string> = { // 投诉状态
-  NO_APPLY: '未申请',
-  APPLYING: '申请中',
-  COMPLETE: '已完成',
-  EXPIRED: '已失效',
-  CANCEL: '已取消',
-  NEW: '新订单'
+const statusLabel: Record<string, string> = {
+  // 投诉状态
+  NO_APPLY: "未申请",
+  APPLYING: "申请中",
+  COMPLETE: "已完成",
+  EXPIRED: "已失效",
+  CANCEL: "已取消",
+  NEW: "新订单",
 };
 
 const total = ref(0); // 投诉总数
-const params = reactive<PageQuery>({ // 请求参数
+const params = reactive<PageQuery>({
+  // 请求参数
   pageNumber: 1,
-  pageSize: 20
+  pageSize: 20,
 });
 
-function statusText(status?: string) { // 投诉状态文案
-  return status ? statusLabel[status] || status : '';
+function statusText(status?: string) {
+  // 投诉状态文案
+  return status ? statusLabel[status] || status : "";
 }
 
 // el-tag 的 type 只接受固定的语义色，避免把任意 string 传进去
-type TagType = 'success' | 'warning' | 'info' | 'danger' | 'primary';
+type TagType = "success" | "warning" | "info" | "danger" | "primary";
 
-function statusTagType(status?: string): TagType { // 投诉状态标签类型
-  if (!status) return 'info';
+function statusTagType(status?: string): TagType {
+  // 投诉状态标签类型
+  if (!status) return "info";
   const map: Record<string, TagType> = {
-    COMPLETE: 'success',
-    APPLYING: 'warning',
-    NEW: 'warning',
-    CANCEL: 'info',
-    EXPIRED: 'info',
-    NO_APPLY: 'info'
+    COMPLETE: "success",
+    APPLYING: "warning",
+    NEW: "warning",
+    CANCEL: "info",
+    EXPIRED: "info",
+    NO_APPLY: "info",
   };
-  return map[status] || 'info';
+  return map[status] || "info";
 }
 
-function hideBrokenImage(event: Event) { // 商品图加载失败时隐藏
+function hideBrokenImage(event: Event) {
+  // 商品图加载失败时隐藏
   const target = event.target;
-  if (target instanceof HTMLElement) target.style.visibility = 'hidden';
+  if (target instanceof HTMLElement) target.style.visibility = "hidden";
 }
 
-function getList() { // 获取投诉列表
-  complainList(params).then(res => {
+function getList() {
+  // 获取投诉列表
+  complainList(params).then((res) => {
     if (res.success) {
       const page = asPage<ComplainRowView>(res.result);
       list.value = page.records;
-      total.value = page.total
+      total.value = page.total;
     }
-  })
+  });
 }
 
-function changePageNum(val: number) { // 改变页码
+function changePageNum(val: number) {
+  // 改变页码
   params.pageNumber = val;
-  getList()
+  getList();
 }
 
-function changePageSize(val: number) { // 改变页数
+function changePageSize(val: number) {
+  // 改变页数
   params.pageNumber = 1;
   params.pageSize = val;
-  getList()
+  getList();
 }
 
-function cancel(id?: Id) { // 取消投诉
+function cancel(id?: Id) {
+  // 取消投诉
   if (id == null) return;
   Modal.confirm({
-    title: '取消投诉',
-    content: '确定取消投诉吗？',
+    title: "取消投诉",
+    content: "确定取消投诉吗？",
     onOk: () => {
       clearComplain(id).then((res) => {
         if (res.success) {
-          Message.success('取消投诉成功');
+          Message.success("取消投诉成功");
           getList();
         }
       });
     },
-    onCancel: () => { }
+    onCancel: () => {},
   });
 }
 
-function goDetail(id?: Id) { // 跳转投诉详情
-  router.push({ path: '/home/complain-detail', query: { id } })
+function goDetail(id?: Id) {
+  // 跳转投诉详情
+  router.push({ path: "/home/complain-detail", query: { id } });
 }
 
 onMounted(() => {
-  getList()
+  getList();
 });
 </script>
 
@@ -220,7 +246,7 @@ onMounted(() => {
 }
 
 .order-sn {
-  color: #171A26;
+  color: #171a26;
   font-size: 14px;
   line-height: 22px;
 
@@ -277,7 +303,7 @@ onMounted(() => {
 .complain-cell,
 .complain-topic,
 .complain-ops {
-  color: #171A26;
+  color: #171a26;
   font-size: 14px;
   line-height: 22px;
 }
@@ -311,13 +337,3 @@ onMounted(() => {
   }
 }
 </style>
-
-
-
-
-
-
-
-
-
-

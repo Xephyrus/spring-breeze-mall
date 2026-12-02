@@ -92,7 +92,9 @@
                       />
                     </div>
                   </div>
-                  <div class="rule-tip">关注店铺可获得经验值，每个客户D相同店铺仅第一次关注可进行获得</div>
+                  <div class="rule-tip">
+                    关注店铺可获得经验值，每个客户D相同店铺仅第一次关注可进行获得
+                  </div>
                 </div>
 
                 <div v-else-if="row.ruleKey === 'PROFILE'" class="rule-cell">
@@ -264,7 +266,6 @@ type ExperienceConfig = {
   description?: string;
 };
 
-
 const RULE_OPTIONS: RuleOption[] = [
   { ruleKey: "CONSUME", ruleName: "消费" },
   { ruleKey: "REGISTER", ruleName: "注册" },
@@ -311,7 +312,9 @@ function getRawInputValue(v: unknown) {
 }
 
 function updateRuleEnabled(index: number, enabled: boolean | string | number) {
-  const item = form.value.items[index] || defaultRuleItem(RULE_OPTIONS[index] || { ruleKey: "", ruleName: "" });
+  const item =
+    form.value.items[index] ||
+    defaultRuleItem(RULE_OPTIONS[index] || { ruleKey: "", ruleName: "" });
   form.value.items[index] = {
     ...item,
     enabled: !!enabled,
@@ -321,7 +324,9 @@ function updateRuleEnabled(index: number, enabled: boolean | string | number) {
 function updateRuleValue(index: number, v: unknown) {
   const raw = getRawInputValue(v);
   const next = Number(raw);
-  const item = form.value.items[index] || defaultRuleItem(RULE_OPTIONS[index] || { ruleKey: "", ruleName: "" });
+  const item =
+    form.value.items[index] ||
+    defaultRuleItem(RULE_OPTIONS[index] || { ruleKey: "", ruleName: "" });
   form.value.items[index] = {
     ...item,
     value: Number.isFinite(next) ? next : null,
@@ -329,7 +334,9 @@ function updateRuleValue(index: number, v: unknown) {
 }
 
 function commitRuleValue(index: number) {
-  const item = form.value.items[index] || defaultRuleItem(RULE_OPTIONS[index] || { ruleKey: "", ruleName: "" });
+  const item =
+    form.value.items[index] ||
+    defaultRuleItem(RULE_OPTIONS[index] || { ruleKey: "", ruleName: "" });
   const next = Number(item.value);
   let value = 1;
   if (Number.isFinite(next)) {
@@ -345,7 +352,9 @@ function commitRuleValue(index: number) {
 
 function updateRuleMaxValue(index: number, v: unknown) {
   const raw = getRawInputValue(v);
-  const item = form.value.items[index] || defaultRuleItem(RULE_OPTIONS[index] || { ruleKey: "", ruleName: "" });
+  const item =
+    form.value.items[index] ||
+    defaultRuleItem(RULE_OPTIONS[index] || { ruleKey: "", ruleName: "" });
   if (raw == null || raw === "") {
     form.value.items[index] = {
       ...item,
@@ -361,7 +370,9 @@ function updateRuleMaxValue(index: number, v: unknown) {
 }
 
 function commitRuleMaxValue(index: number) {
-  const item = form.value.items[index] || defaultRuleItem(RULE_OPTIONS[index] || { ruleKey: "", ruleName: "" });
+  const item =
+    form.value.items[index] ||
+    defaultRuleItem(RULE_OPTIONS[index] || { ruleKey: "", ruleName: "" });
   if (item.maxValue == null) {
     form.value.items[index] = {
       ...item,

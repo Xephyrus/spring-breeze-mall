@@ -7,10 +7,10 @@
         :key="idx"
         class="zone-link"
         :style="{
-          top: `${zone.top !== undefined ? zone.top : ((zone.topPer || 0) * 100)}%`,
-          left: `${zone.left !== undefined ? zone.left : ((zone.leftPer || 0) * 100)}%`,
-          width: `${zone.width !== undefined ? zone.width : ((zone.widthPer || 0.1) * 100)}%`,
-          height: `${zone.height !== undefined ? zone.height : ((zone.heightPer || 0.1) * 100)}%`
+          top: `${zone.top !== undefined ? zone.top : (zone.topPer || 0) * 100}%`,
+          left: `${zone.left !== undefined ? zone.left : (zone.leftPer || 0) * 100}%`,
+          width: `${zone.width !== undefined ? zone.width : (zone.widthPer || 0.1) * 100}%`,
+          height: `${zone.height !== undefined ? zone.height : (zone.heightPer || 0.1) * 100}%`,
         }"
         :title="zone.title"
         @click="handleClickZone(zone)"
@@ -20,30 +20,54 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
-import { useRouter } from 'vue-router';
+import { computed } from "vue";
+import { useRouter } from "vue-router";
 
 const router = useRouter();
 
 const props = defineProps({
   options: {
     type: Object,
-    default: () => ({})
+    default: () => ({}),
   },
   componentStyle: {
     type: Object,
-    default: () => ({})
-  }
+    default: () => ({}),
+  },
 });
 
 const defaultZones = [
-  { title: '大促主会场 · 领券中心', url: '/couponCenter', left: 3.5, top: 12, width: 28.5, height: 76 },
-  { title: '数码潮电馆 · 爆款直降', url: '/goods-list?category=1', left: 35.5, top: 12, width: 28.5, height: 76 },
-  { title: '美妆奢品馆 · 5折特惠', url: '/goods-list?category=2', left: 67.5, top: 12, width: 29, height: 76 }
+  {
+    title: "大促主会场 · 领券中心",
+    url: "/couponCenter",
+    left: 3.5,
+    top: 12,
+    width: 28.5,
+    height: 76,
+  },
+  {
+    title: "数码潮电馆 · 爆款直降",
+    url: "/goods-list?category=1",
+    left: 35.5,
+    top: 12,
+    width: 28.5,
+    height: 76,
+  },
+  {
+    title: "美妆奢品馆 · 5折特惠",
+    url: "/goods-list?category=2",
+    left: 67.5,
+    top: 12,
+    width: 29,
+    height: 76,
+  },
 ];
 
 const displayImageUrl = computed(() => {
-  return props.options?.imageUrl || 'https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/hot-zone/hotzone_default.png';
+  return (
+    props.options?.imageUrl ||
+    "https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/hot-zone/hotzone_default.png"
+  );
 });
 
 const displayZones = computed(() => {
@@ -56,22 +80,22 @@ const displayZones = computed(() => {
 const customStyle = computed(() => {
   const s = props.componentStyle || {};
   return {
-    backgroundColor: s.backgroundColor || 'transparent',
+    backgroundColor: s.backgroundColor || "transparent",
     padding: Array.isArray(s.padding)
       ? `${s.padding[0]}px ${s.padding[1]}px ${s.padding[2]}px ${s.padding[3]}px`
-      : '10px 0',
+      : "10px 0",
     borderRadius: Array.isArray(s.radius)
       ? `${s.radius[0]}px ${s.radius[1]}px ${s.radius[2]}px ${s.radius[3]}px`
-      : '8px',
-    overflow: 'hidden'
+      : "8px",
+    overflow: "hidden",
   };
 });
 
 function handleClickZone(zone: { url?: string; link?: string }) {
-  const url = (zone?.url || zone?.link) ? String(zone.url || zone.link).trim() : '';
+  const url = zone?.url || zone?.link ? String(zone.url || zone.link).trim() : "";
   if (!url) return;
   if (/^https?:\/\//i.test(url)) {
-    window.open(url, '_blank');
+    window.open(url, "_blank");
   } else {
     router.push(url);
   }
@@ -104,7 +128,9 @@ function handleClickZone(zone: { url?: string; link?: string }) {
       display: block;
       cursor: pointer;
       z-index: 2;
-      transition: background 0.2s, box-shadow 0.2s;
+      transition:
+        background 0.2s,
+        box-shadow 0.2s;
 
       &:hover {
         background: rgba(255, 255, 255, 0.12);

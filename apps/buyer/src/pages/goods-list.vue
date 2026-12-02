@@ -14,11 +14,7 @@
           <!-- 排序 -->
           <div class="goods-list-tool">
             <ul>
-              <li
-                v-for="(item, index) in goodsTool"
-                :key="index"
-                @click="orderBy(item.en, index)"
-              >
+              <li v-for="(item, index) in goodsTool" :key="index" @click="orderBy(item.en, index)">
                 <span :class="{ 'goods-list-tool-active': index === sortIndex }">
                   {{ item.title }}
                   <el-icon v-if="index === sortIndex" class="sort-arrow"><ArrowDown /></el-icon>
@@ -28,8 +24,18 @@
                 <span :class="{ 'goods-list-tool-active': priceSortIndex === sortIndex }">
                   价格
                   <span class="price-arrows">
-                    <el-icon :class="{ 'is-on': priceSortIndex === sortIndex && sortPriceIndex === 'asc' }"><ArrowUp /></el-icon>
-                    <el-icon :class="{ 'is-on': priceSortIndex === sortIndex && sortPriceIndex === 'desc' }"><ArrowDown /></el-icon>
+                    <el-icon
+                      :class="{ 'is-on': priceSortIndex === sortIndex && sortPriceIndex === 'asc' }"
+                    >
+                      <ArrowUp />
+                    </el-icon>
+                    <el-icon
+                      :class="{
+                        'is-on': priceSortIndex === sortIndex && sortPriceIndex === 'desc',
+                      }"
+                    >
+                      <ArrowDown />
+                    </el-icon>
                   </span>
                 </span>
               </li>
@@ -52,7 +58,9 @@
               </div>
               <div class="goods-show-price">
                 <span>
-                  <span class="seckill-price text-danger">{{ $filters.unitPrice($filters.goodsDisplayPrice(item), "￥") }}</span>
+                  <span class="seckill-price text-danger">
+                    {{ $filters.unitPrice($filters.goodsDisplayPrice(item), "￥") }}
+                  </span>
                 </span>
               </div>
               <div class="goods-show-detail">
@@ -63,17 +71,13 @@
                 <span class="goods-show-sales">销量 {{ item.buyCount || 0 }}</span>
               </div>
               <div class="goods-show-seller">
-                <span
-                  class="text-bottom hover-pointer"
-                  @click.stop="goShopPage(item.storeId)"
-                >{{ item.storeName }}</span>
+                <span class="text-bottom hover-pointer" @click.stop="goShopPage(item.storeId)">
+                  {{ item.storeName }}
+                </span>
               </div>
 
               <div class="goods-show-right">
-                <el-tag
-                  class="goods-show-tag goods-show-tag-self"
-                  v-if="item.selfOperated"
-                >
+                <el-tag class="goods-show-tag goods-show-tag-self" v-if="item.selfOperated">
                   自营
                 </el-tag>
               </div>
@@ -99,15 +103,15 @@
 
 <script setup lang="ts">
 defineOptions({ name: "goods-list" });
-import {computed, reactive, ref, watch, onMounted } from "vue";
+import { computed, reactive, ref, watch, onMounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { Message } from "@/utils/message";
-import { ArrowDown, ArrowUp } from '@element-plus/icons-vue';
+import { ArrowDown, ArrowUp } from "@element-plus/icons-vue";
 import GoodsClassNav from "@/components/nav/goods-class-nav.vue";
 import GoodsThumb from "@/components/goods/goods-thumb.vue";
 import * as apiGoods from "@/api/goods";
-import TopBar from '@/components/index-decorate/components/top-bar.vue';
-import SearchHeader from '@/components/index-decorate/components/search-header.vue';
+import TopBar from "@/components/index-decorate/components/top-bar.vue";
+import SearchHeader from "@/components/index-decorate/components/search-header.vue";
 import { asPage } from "@/types/vo/common";
 import type { GoodsSku, Id, PageQuery } from "@/types/vo/common";
 
@@ -172,7 +176,7 @@ watch(
       params.keyword = "";
       getGoodsList();
     }
-  }
+  },
 );
 
 // 搜索
@@ -298,12 +302,14 @@ if (route.query.categoryId) {
 }
 getGoodsList();
 
-onMounted(() => { window.scrollTo(0, 0); });
+onMounted(() => {
+  window.scrollTo(0, 0);
+});
 </script>
 
 <style scoped lang="scss">
 @import "@/styles/goods-list.scss";
-.cate-nav{
+.cate-nav {
   margin-top: 10px;
 }
 .goods-show-info > .goods-show-seller > .goods-show-buyer {
@@ -347,7 +353,6 @@ onMounted(() => { window.scrollTo(0, 0); });
   }
 }
 
-
 .goods-show-seller {
   // padding:3px 0;
   vertical-align: middle;
@@ -373,8 +378,6 @@ onMounted(() => { window.scrollTo(0, 0); });
   gap: 6px;
   margin-top: 5px;
 }
-
-
 
 /* ---------------商品栏开始------------------- */
 .goods-list-box {
@@ -522,7 +525,7 @@ onMounted(() => { window.scrollTo(0, 0); });
 .goods-show-detail {
   height: 44px;
   margin: 8px 0 6px;
-  color: #171A26;
+  color: #171a26;
   font-size: 15px;
   line-height: 22px;
 }

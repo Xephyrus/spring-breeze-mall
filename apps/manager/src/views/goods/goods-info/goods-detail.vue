@@ -15,7 +15,10 @@
         <el-form-item label="审核结果" prop="authFlag">
           <el-radio-group
             :model-value="goodsAuditForm.authFlag"
-            @update:model-value="(v: string | number | boolean | undefined) => (goodsAuditForm.authFlag = Number(v ?? 1))"
+            @update:model-value="
+              (v: string | number | boolean | undefined) =>
+                (goodsAuditForm.authFlag = Number(v ?? 1))
+            "
           >
             <el-radio :value="1">审核通过</el-radio>
             <el-radio :value="2">审核拒绝</el-radio>
@@ -24,7 +27,9 @@
       </el-form>
       <template #footer>
         <el-button @click="auditModalVisible = false">取消</el-button>
-        <el-button type="primary" :loading="auditSubmitLoading" @click="submitAudit">提交审核</el-button>
+        <el-button type="primary" :loading="auditSubmitLoading" @click="submitAudit">
+          提交审核
+        </el-button>
       </template>
     </el-dialog>
 
@@ -48,10 +53,7 @@
               <span class="slot-drawer-list-no">{{ index + 1 }}</span>
               <span class="slot-drawer-list-time">{{ row.startTime }} ~ {{ row.endTime }}</span>
             </div>
-            <span
-              class="slot-drawer-list-qty"
-              :class="{ 'is-unlimited': !Number(row.capacity) }"
-            >
+            <span class="slot-drawer-list-qty" :class="{ 'is-unlimited': !Number(row.capacity) }">
               {{ formatSlotCapacity(row.capacity) }}
             </span>
           </div>
@@ -62,7 +64,12 @@
     </el-drawer>
 
     <div v-if="goods.id" class="goods-detail-summary">
-      <img v-if="goods.thumbnail" :src="goods.thumbnail" class="goods-detail-summary-thumb" alt="" />
+      <img
+        v-if="goods.thumbnail"
+        :src="goods.thumbnail"
+        class="goods-detail-summary-thumb"
+        alt=""
+      />
       <div class="goods-detail-summary-main">
         <h2 class="goods-detail-summary-title">{{ goods.goodsName }}</h2>
         <div class="goods-detail-summary-meta">
@@ -160,7 +167,10 @@
         </div>
         <div class="goods-section-bd">
           <el-form-item label="商品主图">
-            <div v-if="goods.goodsGalleryList && goods.goodsGalleryList.length" class="gallery-list">
+            <div
+              v-if="goods.goodsGalleryList && goods.goodsGalleryList.length"
+              class="gallery-list"
+            >
               <div
                 v-for="(item, index) in goods.goodsGalleryList"
                 :key="index"
@@ -176,7 +186,12 @@
             <span v-else class="detail-value muted">暂无主图</span>
           </el-form-item>
           <el-form-item label="主图视频">
-            <video v-if="goods.goodsVideo" controls class="goods-video-player" :src="goods.goodsVideo" />
+            <video
+              v-if="goods.goodsVideo"
+              controls
+              class="goods-video-player"
+              :src="goods.goodsVideo"
+            />
             <span v-else class="detail-value muted">暂无视频</span>
           </el-form-item>
           <div class="goods-submodule">
@@ -185,7 +200,10 @@
           </div>
           <div class="goods-submodule">
             <div class="goods-submodule-hd">移动端描述</div>
-            <div class="goods-desc-content" v-html="$sanitizeHtml(goods.mobileIntro || '<p>—</p>')"></div>
+            <div
+              class="goods-desc-content"
+              v-html="$sanitizeHtml(goods.mobileIntro || '<p>—</p>')"
+            ></div>
           </div>
         </div>
       </div>
@@ -330,7 +348,9 @@
             <span class="detail-value">{{ marketEnableText(goods.marketEnable) }}</span>
           </el-form-item>
           <el-form-item label="审核状态">
-            <el-tag :type="authFlagTagType(goods.authFlag)">{{ authFlagText(goods.authFlag) }}</el-tag>
+            <el-tag :type="authFlagTagType(goods.authFlag)">
+              {{ authFlagText(goods.authFlag) }}
+            </el-tag>
             <el-button
               v-if="goods.authFlag === 'TOBEAUDITED'"
               type="primary"
@@ -418,10 +438,7 @@ const sectionTabs = computed(() => {
   if (isAppointmentGoods.value) {
     tabs.push({ name: "appointment", label: "预约规则" });
   }
-  tabs.push(
-    { name: "price", label: "价格库存" },
-    { name: "other", label: "其他信息" },
-  );
+  tabs.push({ name: "price", label: "价格库存" }, { name: "other", label: "其他信息" });
   return tabs;
 });
 
@@ -515,7 +532,7 @@ const formSubmitText = computed(() => {
 onMounted(() => {
   loadBrandList();
   const rawId = route.query.id;
-  initGoods(String(Array.isArray(rawId) ? rawId[0] ?? "" : rawId ?? ""));
+  initGoods(String(Array.isArray(rawId) ? (rawId[0] ?? "") : (rawId ?? "")));
 });
 
 function sectionNo(name: string) {
@@ -993,7 +1010,6 @@ function submitAudit() {
   border-radius: 4px;
   cursor: pointer;
 }
-
 </style>
 
 <style lang="scss">
@@ -1038,7 +1054,9 @@ function submitAudit() {
   background: #fff;
   border: 1px solid #e8eaec;
   border-radius: 8px;
-  transition: border-color 0.2s, box-shadow 0.2s;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
 
   &:hover {
     border-color: var(--el-color-primary-light-5);

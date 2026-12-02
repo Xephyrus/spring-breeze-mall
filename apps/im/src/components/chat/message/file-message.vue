@@ -17,10 +17,10 @@
   </div>
 </template>
 <script setup lang="ts">
-import { ref } from 'vue'
-import { formatSize, download } from '@/utils/functions'
+import { ref } from "vue";
+import { formatSize, download } from "@/utils/functions";
 
-defineOptions({ name: 'FileMessage' })
+defineOptions({ name: "FileMessage" });
 
 const props = defineProps({
   file: {
@@ -33,21 +33,21 @@ const props = defineProps({
     required: true,
     default: 0,
   },
-})
+});
 
-const fileId = ref(0)
+const fileId = ref(0);
 
-const ext = ref('')
+const ext = ref("");
 
-const fileName = ref('')
+const fileName = ref("");
 
-const fileSize = ref('')
+const fileSize = ref("");
 
 // 原 created 钩子
-fileId.value = props.file.id
-ext.value = props.file.file_suffix.toUpperCase()
-fileName.value = props.file.original_name
-fileSize.value = formatSize(props.file.fileSize)
+fileId.value = props.file.id;
+ext.value = props.file.file_suffix.toUpperCase();
+fileName.value = props.file.original_name;
+fileSize.value = formatSize(props.file.fileSize);
 
 // download 直接从 @/utils/functions 导入，模板中照用
 </script>

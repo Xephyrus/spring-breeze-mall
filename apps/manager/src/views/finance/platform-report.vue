@@ -64,7 +64,6 @@ type ReportRow = {
   storeSettlementTotal?: number | string;
 };
 
-
 const loading = ref(false);
 
 const dateRange = ref<string[]>([]);

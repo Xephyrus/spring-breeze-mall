@@ -40,10 +40,7 @@
                 :maxlength="120"
               >
                 <template #prefix>
-                  <span
-                    style="margin-left:7px;"
-                    v-text="String.fromCharCode(65 + index)"
-                  />
+                  <span style="margin-left: 7px" v-text="String.fromCharCode(65 + index)" />
                 </template>
               </el-input>
             </div>
@@ -53,7 +50,8 @@
           </div>
 
           <h6 class="pointer add-option" @click="addOption">
-            <legacy-el-icon name="el-icon-plus" /> 添加选项
+            <legacy-el-icon name="el-icon-plus" />
+            添加选项
           </h6>
         </div>
       </el-main>
@@ -65,65 +63,66 @@
           :disabled="isCheck"
           :loading="loading"
           @click="submit"
-          >发起投票</el-button
         >
+          发起投票
+        </el-button>
       </el-footer>
     </el-container>
   </div>
 </template>
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import { ServeSendVote } from '@/api/chat'
-import { ElNotification } from '@/utils/message'
-import { useDialogueStore } from '@/stores/dialogue'
+import { computed, ref } from "vue";
+import { ServeSendVote } from "@/api/chat";
+import { ElNotification } from "@/utils/message";
+import { useDialogueStore } from "@/stores/dialogue";
 
 defineOptions({
-  name: 'MeEditorVote',
-})
+  name: "MeEditorVote",
+});
 
 const props = defineProps({
   groupId: {
     type: [String, Number],
     default: 0,
   },
-})
+});
 
-const emit = defineEmits(['close'])
+const emit = defineEmits(["close"]);
 
-const dialogueStore = useDialogueStore()
+const dialogueStore = useDialogueStore();
 
-const loading = ref(false)
+const loading = ref(false);
 
-const mode = ref(0)
+const mode = ref(0);
 
-const title = ref('')
+const title = ref("");
 
 const options = ref([
   {
-    value: '',
+    value: "",
   },
   {
-    value: '',
+    value: "",
   },
   {
-    value: '',
+    value: "",
   },
-])
+]);
 
 const isCheck = computed(() => {
-  if (title.value == '') return true
+  if (title.value == "") return true;
 
-  return options.value.some(option => option.value == '')
-})
+  return options.value.some((option) => option.value == "");
+});
 
 function submit() {
-  const items: string[] = []
-  const { receiverId } = dialogueStore
-  options.value.forEach(option => {
-    items.push(option.value)
-  })
+  const items: string[] = [];
+  const { receiverId } = dialogueStore;
+  options.value.forEach((option) => {
+    items.push(option.value);
+  });
 
-  loading.value = true
+  loading.value = true;
 
   ServeSendVote({
     receiverId,
@@ -131,43 +130,43 @@ function submit() {
     title: title.value,
     options: items,
   })
-    .then(res => {
+    .then((res) => {
       if (res.code == 200) {
-        emit('close')
+        emit("close");
         ElNotification({
-          title: '友情提示',
-          message: '发起投票成功!',
-          type: 'success',
-        })
+          title: "友情提示",
+          message: "发起投票成功!",
+          type: "success",
+        });
       } else {
         ElNotification({
-          title: '友情提示',
+          title: "友情提示",
           message: res.message,
-          type: 'warning',
-        })
+          type: "warning",
+        });
       }
     })
     .catch(() => {
-      loading.value = false
-    })
+      loading.value = false;
+    });
 }
 
 function addOption() {
   if (options.value.length >= 6) {
-    return false
+    return false;
   }
 
   options.value.push({
-    value: '',
-  })
+    value: "",
+  });
 }
 
 function removeOption(index: number) {
   if (options.value.length <= 2) {
-    return false
+    return false;
   }
 
-  options.value.splice(index, 1)
+  options.value.splice(index, 1);
 }
 </script>
 <style lang="scss" scoped>
@@ -195,7 +194,7 @@ function removeOption(index: number) {
       .lbox {
         width: 100%;
 
-        :deep(.el-input__prefix ) {
+        :deep(.el-input__prefix) {
           height: 36px;
           line-height: 36px;
         }
@@ -231,7 +230,7 @@ function removeOption(index: number) {
   }
 }
 
-:deep(.el-radio__input.is-checked + .el-radio__label ) {
+:deep(.el-radio__input.is-checked + .el-radio__label) {
   color: #606266;
 }
 </style>

@@ -43,7 +43,10 @@
             <el-input v-model="formAdd.parentId" style="display: none" />
           </el-form-item>
           <el-form-item label="层级" prop="level" style="display: none">
-            <el-input :model-value="formAdd.level" @update:model-value="(v) => (formAdd.level = Number(v))" />
+            <el-input
+              :model-value="formAdd.level"
+              @update:model-value="(v) => (formAdd.level = Number(v))"
+            />
           </el-form-item>
           <el-form-item label="分类名称" prop="name">
             <el-input v-model="formAdd.name" clearable />
@@ -60,7 +63,6 @@
           <el-button type="primary" :loading="submitLoading" @click="Submit">提交</el-button>
         </template>
       </el-dialog>
-
     </el-card>
   </div>
 </template>

@@ -1,12 +1,9 @@
 <template>
-  <el-container
-    class="container animated bounceInUp"
-    v-outside="closeBox"
-    v-if="show"
-  >
+  <el-container class="container animated bounceInUp" v-outside="closeBox" v-if="show">
     <el-header class="no-padding header" height="50px">
       <p>
-        上传管理 <span v-show="total">({{ successNum }}/{{ total }})</span>
+        上传管理
+        <span v-show="total">({{ successNum }}/{{ total }})</span>
       </p>
       <legacy-el-icon name="el-icon-close" class="close-btn" @click="closeBox" />
     </el-header>
@@ -17,12 +14,7 @@
         <p>暂无上传文件</p>
       </div>
 
-      <div
-        v-for="file in items"
-        v-show="!file.isDelete"
-        :key="file.hashName"
-        class="file-item"
-      >
+      <div v-for="file in items" v-show="!file.isDelete" :key="file.hashName" class="file-item">
         <div class="file-header">
           <div class="type-icon">{{ file.ext }}</div>
           <el-tooltip :content="file.filename" placement="top-start">
@@ -31,44 +23,34 @@
 
           <div class="status">
             <span v-if="file.status == 0">等待上传</span>
-            <span v-else-if="file.status == 1" style="color: #66b1ff">
-              正在上传...
-            </span>
-            <span v-else-if="file.status == 2" style="color: #67c23a">
-              已完成
-            </span>
+            <span v-else-if="file.status == 1" style="color: #66b1ff">正在上传...</span>
+            <span v-else-if="file.status == 2" style="color: #67c23a">已完成</span>
             <span v-else style="color: red">网络异常</span>
           </div>
         </div>
         <div class="file-mian">
           <div class="progress">
-            <el-progress
-              type="dashboard"
-              :percentage="file.progress"
-              :width="50"
-              :color="colors"
-            />
+            <el-progress type="dashboard" :percentage="file.progress" :width="50" :color="colors" />
             <span class="name">上传进度</span>
           </div>
           <div class="detail">
             <p>
-              文件类型：<span>{{ file.filetype }}</span>
+              文件类型：
+              <span>{{ file.filetype }}</span>
             </p>
             <p>
-              文件大小：<span>{{ file.filesize }}</span>
+              文件大小：
+              <span>{{ file.filesize }}</span>
             </p>
             <p>
-              上传时间：<span>{{ file.datetime }}</span>
+              上传时间：
+              <span>{{ file.datetime }}</span>
             </p>
           </div>
         </div>
         <div v-show="file.status == 2 || file.status == 3" class="file-means">
           <div class="btns" @click="removeFile(file.hashName ?? '')">删除</div>
-          <div
-            v-show="file.status == 3"
-            class="btns"
-            @click="triggerUpload(file.hashName ?? '')"
-          >
+          <div v-show="file.status == 3" class="btns" @click="triggerUpload(file.hashName ?? '')">
             继续上传
           </div>
         </div>
@@ -86,70 +68,70 @@ import {
   type FileSplitInfo,
   type UploadFileItem,
 } from "@/types/vo";
-import { computed, ref } from 'vue'
-import { useDialogueStore } from '@/stores/dialogue'
-import { SvgNotData } from '@/core/icons'
-import { ServeFindFileSplitInfo, ServeFileSubareaUpload } from '@/api/upload'
-import { formatSize, getFileExt, parseTime } from '@/utils/functions'
-import { ServeSendTalkFile } from '@/api/chat'
+import { computed, ref } from "vue";
+import { useDialogueStore } from "@/stores/dialogue";
+import { SvgNotData } from "@/core/icons";
+import { ServeFindFileSplitInfo, ServeFileSubareaUpload } from "@/api/upload";
+import { formatSize, getFileExt, parseTime } from "@/utils/functions";
+import { ServeSendTalkFile } from "@/api/chat";
 
-defineOptions({ name: 'MeEditorFileManage' })
+defineOptions({ name: "MeEditorFileManage" });
 
-const emit = defineEmits(['close', 'update:show'])
+const emit = defineEmits(["close", "update:show"]);
 
 defineProps({
   show: Boolean,
-})
+});
 
-const dialogueStore = useDialogueStore()
+const dialogueStore = useDialogueStore();
 
 const colors = ref([
   {
-    color: '#f56c6c',
+    color: "#f56c6c",
     percentage: 20,
   },
   {
-    color: '#e6a23c',
+    color: "#e6a23c",
     percentage: 40,
   },
   {
-    color: '#5cb87a',
+    color: "#5cb87a",
     percentage: 60,
   },
   {
-    color: '#1989fa',
+    color: "#1989fa",
     percentage: 80,
   },
   {
-    color: '#11ce65',
+    color: "#11ce65",
     percentage: 100,
   },
-])
+]);
 
-const items = ref<UploadFileItem[]>([])
+const items = ref<UploadFileItem[]>([]);
 
 const total = computed(() => {
-  return items.value.filter(item => {
-    return item.isDelete === false
-  }).length
-})
+  return items.value.filter((item) => {
+    return item.isDelete === false;
+  }).length;
+});
 
 const successNum = computed(() => {
-  return items.value.filter(item => {
-    return item.isDelete === false && item.status == 2
-  }).length
-})
+  return items.value.filter((item) => {
+    return item.isDelete === false && item.status == 2;
+  }).length;
+});
 
 function closeBox() {
-  emit('update:show', false)
-  emit('close', false)
+  emit("update:show", false);
+  emit("close", false);
 }
 
 function upload(file: File) {
   ServeFindFileSplitInfo({
     fileName: file.name,
     fileSize: file.size,
-  }).then(res => {
+  }).then((res) => {
     if (res.code == 200) {
       const payload = asVo<FileSplitInfo>(res.data);
       const hashName = asString(payload.hashName);
@@ -162,43 +144,43 @@ function upload(file: File) {
         status: 0, // 文件上传状态 0:等待上传 1:上传中 2:上传完成 3:网络异常
         progress: 0,
         filesize: formatSize(file.size),
-        filetype: file.type || '未知',
-        datetime: parseTime(new Date(), '{m}-{d} {h}:{i}') ?? '',
+        filetype: file.type || "未知",
+        datetime: parseTime(new Date(), "{m}-{d} {h}:{i}") ?? "",
         ext: getFileExt(file.name),
         forms: fileSlice(file, hashName, splitSize),
         successNum: 0,
         isDelete: false,
-      })
+      });
 
-      triggerUpload(hashName)
+      triggerUpload(hashName);
     }
-  })
+  });
 }
 
 // 处理拆分上传文件
 function fileSlice(file: File, hash: string, eachSize: number): FormData[] {
-  const ext = getFileExt(file.name)
-  const splitNum = Math.ceil(Number(file.size) / Number(eachSize)) // 分片总数
-  const forms: FormData[] = []
+  const ext = getFileExt(file.name);
+  const splitNum = Math.ceil(Number(file.size) / Number(eachSize)); // 分片总数
+  const forms: FormData[] = [];
 
   // 处理每个分片的上传操作
   for (let i = 0; i < splitNum; i++) {
-    let start = i * Number(eachSize)
-    let end = Math.min(Number(file.size), start + Number(eachSize))
+    let start = i * Number(eachSize);
+    let end = Math.min(Number(file.size), start + Number(eachSize));
 
     // 构建表单
-    const form = new FormData()
-    form.append('file', file.slice(start, end))
-    form.append('name', String(file.name ?? ''))
-    form.append('hash', String(hash ?? ''))
-    form.append('ext', String(ext ?? ''))
-    form.append('size', String(file.size ?? ''))
-    form.append('split_index', String(i))
-    form.append('split_num', String(splitNum))
-    forms.push(form)
+    const form = new FormData();
+    form.append("file", file.slice(start, end));
+    form.append("name", String(file.name ?? ""));
+    form.append("hash", String(hash ?? ""));
+    form.append("ext", String(ext ?? ""));
+    form.append("size", String(file.size ?? ""));
+    form.append("split_index", String(i));
+    form.append("split_num", String(splitNum));
+    forms.push(form);
   }
 
-  return forms
+  return forms;
 }
 
 // 触发上传文件
@@ -217,7 +199,7 @@ function triggerUpload(hashName: string) {
   const length = forms.length;
   entry.status = 1;
   ServeFileSubareaUpload(form)
-    .then(res => {
+    .then((res) => {
       if (res.code == 200) {
         $index = getFileIndex(hashName);
         const current = items.value[$index];
@@ -232,26 +214,26 @@ function triggerUpload(hashName: string) {
               hashName: uploadPayload.hash,
               receiverId: dialogueStore.receiverId,
               talkType: dialogueStore.talkType,
-            })
+            });
           }
         } else {
-          triggerUpload(hashName)
+          triggerUpload(hashName);
         }
       } else {
-        items.value[$index].status = 3
+        items.value[$index].status = 3;
       }
     })
     .catch(() => {
-      $index = getFileIndex(hashName)
-      items.value[$index].status = 3
-    })
+      $index = getFileIndex(hashName);
+      items.value[$index].status = 3;
+    });
 }
 
 // 获取分片文件数组索引
 function getFileIndex(hashName: string) {
-  return items.value.findIndex(item => {
-    return item.hashName === hashName
-  })
+  return items.value.findIndex((item) => {
+    return item.hashName === hashName;
+  });
 }
 
 function removeFile(hashName: string) {
@@ -261,11 +243,11 @@ function removeFile(hashName: string) {
 }
 
 function clear() {
-  items.value = []
+  items.value = [];
 }
 
 // 父组件 MeEditor 通过 ref="fileManageRef" 调用 upload/clear
-defineExpose({ upload, clear })
+defineExpose({ upload, clear });
 </script>
 <style lang="scss" scoped>
 .container {

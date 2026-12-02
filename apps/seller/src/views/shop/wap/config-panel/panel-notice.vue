@@ -35,12 +35,15 @@
           <div class="notice-item-head">
             <span>版块 {{ Number(index) + 1 }}</span>
             <div class="img-item-ops">
-              <el-icon :class="{ disabled: index === 0 }" @click="moveItem(index, -1)"><Top /></el-icon>
+              <el-icon :class="{ disabled: index === 0 }" @click="moveItem(index, -1)">
+                <Top />
+              </el-icon>
               <el-icon
                 :class="{ disabled: index === item.title.length - 1 }"
                 @click="moveItem(index, 1)"
-                ><Bottom
-              /></el-icon>
+              >
+                <Bottom />
+              </el-icon>
               <el-icon class="del" @click="removeItem(index)"><Delete /></el-icon>
             </div>
           </div>
@@ -50,7 +53,9 @@
           </div>
           <div class="field-row">
             <div class="field-label">链接</div>
-            <div class="link-text" v-if="notice.url && notice.url.___type">{{ linkText(notice.url) }}</div>
+            <div class="link-text" v-if="notice.url && notice.url.___type">
+              {{ linkText(notice.url) }}
+            </div>
             <el-button plain type="primary" @click="pickLink(notice)">选择链接</el-button>
           </div>
         </div>
@@ -60,8 +65,9 @@
           plain
           type="primary"
           @click="addItem"
-          >+ 添加模块</el-button
         >
+          + 添加模块
+        </el-button>
       </div>
     </template>
 
@@ -105,11 +111,7 @@
             </div>
           </div>
         </div>
-        <color-field
-          v-model="item.color"
-          label="文字颜色"
-          :default-value="defaults.itemColor"
-        />
+        <color-field v-model="item.color" label="文字颜色" :default-value="defaults.itemColor" />
       </div>
 
       <div class="panel-card">
@@ -263,8 +265,7 @@ export default defineComponent({
     linkText(url: WapLink) {
       const way = ways.find((e) => e.name === url.___type);
       const typeTitle = way ? way.title : "发现";
-      const name =
-        url.name || url.goodsName || url.memberName || url.title || "";
+      const name = url.name || url.goodsName || url.memberName || url.title || "";
       return name ? `${typeTitle} - ${name}` : typeTitle;
     },
     pickImage() {

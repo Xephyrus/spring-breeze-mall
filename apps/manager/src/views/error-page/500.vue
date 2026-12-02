@@ -3,12 +3,19 @@
     <div class="error500-body-con">
       <el-card>
         <div class="error500-body-con-title">
-          5<span class="error500-0-span">😈</span><span class="error500-0-span">😈</span>
+          5
+          <span class="error500-0-span">😈</span>
+          <span class="error500-0-span">😈</span>
         </div>
         <p class="error500-body-con-message">Oops! the server is wrong</p>
         <div class="error500-btn-con">
           <el-button size="large" style="width: 200px" @click="goHome">返回首页</el-button>
-          <el-button size="large" type="primary" style="width: 200px; margin-left: 40px" @click="backPage">
+          <el-button
+            size="large"
+            type="primary"
+            style="width: 200px; margin-left: 40px"
+            @click="backPage"
+          >
             返回上一页
           </el-button>
         </div>

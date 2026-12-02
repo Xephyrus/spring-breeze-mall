@@ -9,11 +9,21 @@
       </div>
       <div class="form-item mt-10">
         <span class="item-label">欢迎主标语</span>
-        <el-input v-model="local.welcomeText" size="small" placeholder="如：欢迎来到商城" clearable />
+        <el-input
+          v-model="local.welcomeText"
+          size="small"
+          placeholder="如：欢迎来到商城"
+          clearable
+        />
       </div>
       <div class="form-item mt-10">
         <span class="item-label">副标语提示</span>
-        <el-input v-model="local.subtitle" size="small" placeholder="如：登录后查看专属权益" clearable />
+        <el-input
+          v-model="local.subtitle"
+          size="small"
+          placeholder="如：登录后查看专属权益"
+          clearable
+        />
       </div>
 
       <!-- 头像图片选择器 -->
@@ -76,7 +86,9 @@
         <div class="link-current-tag" v-if="local.loginUrl">
           <span class="tag-label">当前链接:</span>
           <span class="tag-val" :title="local.loginUrl">{{ local.loginUrl }}</span>
-          <el-icon class="url-clear-icon" title="清除链接" @click.stop="local.loginUrl = ''"><Close /></el-icon>
+          <el-icon class="url-clear-icon" title="清除链接" @click.stop="local.loginUrl = ''">
+            <Close />
+          </el-icon>
         </div>
       </div>
 
@@ -106,7 +118,9 @@
         <div class="link-current-tag" v-if="local.registerUrl">
           <span class="tag-label">当前链接:</span>
           <span class="tag-val" :title="local.registerUrl">{{ local.registerUrl }}</span>
-          <el-icon class="url-clear-icon" title="清除链接" @click.stop="local.registerUrl = ''"><Close /></el-icon>
+          <el-icon class="url-clear-icon" title="清除链接" @click.stop="local.registerUrl = ''">
+            <Close />
+          </el-icon>
         </div>
       </div>
     </div>
@@ -148,7 +162,9 @@
             <div class="link-current-tag" v-if="local.cartUrl">
               <span class="tag-label">当前链接:</span>
               <span class="tag-val" :title="local.cartUrl">{{ local.cartUrl }}</span>
-              <el-icon class="url-clear-icon" title="清除链接" @click.stop="local.cartUrl = ''"><Close /></el-icon>
+              <el-icon class="url-clear-icon" title="清除链接" @click.stop="local.cartUrl = ''">
+                <Close />
+              </el-icon>
             </div>
           </div>
         </div>
@@ -168,7 +184,12 @@
           <div class="sub-field mt-6">
             <span class="sub-label">跳转链接</span>
             <div class="link-picker-wrap">
-              <el-input v-model="local.couponUrl" size="small" placeholder="/member/coupon" clearable>
+              <el-input
+                v-model="local.couponUrl"
+                size="small"
+                placeholder="/member/coupon"
+                clearable
+              >
                 <template #prefix>
                   <el-icon class="link-input-icon"><Link /></el-icon>
                 </template>
@@ -187,7 +208,9 @@
             <div class="link-current-tag" v-if="local.couponUrl">
               <span class="tag-label">当前链接:</span>
               <span class="tag-val" :title="local.couponUrl">{{ local.couponUrl }}</span>
-              <el-icon class="url-clear-icon" title="清除链接" @click.stop="local.couponUrl = ''"><Close /></el-icon>
+              <el-icon class="url-clear-icon" title="清除链接" @click.stop="local.couponUrl = ''">
+                <Close />
+              </el-icon>
             </div>
           </div>
         </div>
@@ -226,7 +249,9 @@
             <div class="link-current-tag" v-if="local.orderUrl">
               <span class="tag-label">当前链接:</span>
               <span class="tag-val" :title="local.orderUrl">{{ local.orderUrl }}</span>
-              <el-icon class="url-clear-icon" title="清除链接" @click.stop="local.orderUrl = ''"><Close /></el-icon>
+              <el-icon class="url-clear-icon" title="清除链接" @click.stop="local.orderUrl = ''">
+                <Close />
+              </el-icon>
             </div>
           </div>
         </div>
@@ -240,8 +265,8 @@
         <div v-for="(srv, sIdx) in ensureServices" :key="sIdx" class="service-config-item">
           <div class="service-header-row">
             <span class="service-idx">{{ sIdx + 1 }}.</span>
-            <el-input v-model="srv.name" size="small" placeholder="名称" style="width: 80px;" />
-            <el-select v-model="srv.icon" size="small" style="width: 90px;">
+            <el-input v-model="srv.name" size="small" placeholder="名称" style="width: 80px" />
+            <el-select v-model="srv.icon" size="small" style="width: 90px">
               <el-option label="收藏" value="Star" />
               <el-option label="足迹" value="Clock" />
               <el-option label="红包" value="Present" />
@@ -270,7 +295,9 @@
           <div class="link-current-tag" v-if="srv.url">
             <span class="tag-label">当前链接:</span>
             <span class="tag-val" :title="srv.url">{{ srv.url }}</span>
-            <el-icon class="url-clear-icon" title="清除链接" @click.stop="srv.url = ''"><Close /></el-icon>
+            <el-icon class="url-clear-icon" title="清除链接" @click.stop="srv.url = ''">
+              <Close />
+            </el-icon>
           </div>
         </div>
       </div>
@@ -279,9 +306,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed, inject, reactive, watch, onMounted } from 'vue';
-import { Picture, Link, Close } from '@element-plus/icons-vue';
-import { ElMessageBox } from 'element-plus';
+import { computed, inject, reactive, watch, onMounted } from "vue";
+import { Picture, Link, Close } from "@element-plus/icons-vue";
+import { ElMessageBox } from "element-plus";
 
 /** 会员服务项 */
 type BenefitService = {
@@ -322,7 +349,7 @@ const props = withDefaults(
     component?: { type?: string; name?: string };
     options?: PanelOptions;
   }>(),
-  { component: () => ({}), options: () => ({}) }
+  { component: () => ({}), options: () => ({}) },
 );
 
 const emit = defineEmits<{ "update:options": [patch: Partial<PanelOptions>] }>();
@@ -343,36 +370,36 @@ type ImagePicker = (cb: (url: string) => void) => void;
 
 type LinkPicker = (cb: (payload: { url?: string; title?: string }) => void) => void;
 
-const openImagePicker = inject<ImagePicker | null>('openImagePicker', null);
+const openImagePicker = inject<ImagePicker | null>("openImagePicker", null);
 
-const openLinkPicker = inject<LinkPicker | null>('openLinkPicker', null);
+const openLinkPicker = inject<LinkPicker | null>("openLinkPicker", null);
 
 // 初始化缺省配置
-if (local.badgeText === undefined) local.badgeText = '请登录';
-if (local.welcomeText === undefined) local.welcomeText = '欢迎来到商城';
-if (local.subtitle === undefined) local.subtitle = '登录后查看专属权益';
-if (local.loginText === undefined) local.loginText = '登录';
-if (local.registerText === undefined) local.registerText = '注册';
-if (local.loginUrl === undefined) local.loginUrl = '/login';
-if (local.registerUrl === undefined) local.registerUrl = '/signUp';
+if (local.badgeText === undefined) local.badgeText = "请登录";
+if (local.welcomeText === undefined) local.welcomeText = "欢迎来到商城";
+if (local.subtitle === undefined) local.subtitle = "登录后查看专属权益";
+if (local.loginText === undefined) local.loginText = "登录";
+if (local.registerText === undefined) local.registerText = "注册";
+if (local.loginUrl === undefined) local.loginUrl = "/login";
+if (local.registerUrl === undefined) local.registerUrl = "/signUp";
 
 if (local.showCart === undefined) local.showCart = true;
 if (local.showCoupons === undefined) local.showCoupons = true;
 if (local.showOrders === undefined) local.showOrders = true;
 
-if (local.cartText === undefined) local.cartText = '购物车';
-if (local.couponText === undefined) local.couponText = '优惠券';
-if (local.orderText === undefined) local.orderText = '订单';
+if (local.cartText === undefined) local.cartText = "购物车";
+if (local.couponText === undefined) local.couponText = "优惠券";
+if (local.orderText === undefined) local.orderText = "订单";
 
-if (local.cartUrl === undefined) local.cartUrl = '/cart';
-if (local.couponUrl === undefined) local.couponUrl = '/member/coupon';
-if (local.orderUrl === undefined) local.orderUrl = '/member/order';
+if (local.cartUrl === undefined) local.cartUrl = "/cart";
+if (local.couponUrl === undefined) local.couponUrl = "/member/coupon";
+if (local.orderUrl === undefined) local.orderUrl = "/member/order";
 
 const defaultServices = [
-  { name: '收藏', url: '/home/Favorites', icon: 'Star' },
-  { name: '足迹', url: '/home/MyTracks', icon: 'Clock' },
-  { name: '领券', url: '/coupon', icon: 'Present' },
-  { name: '帮助', url: '/article', icon: 'Service' }
+  { name: "收藏", url: "/home/Favorites", icon: "Star" },
+  { name: "足迹", url: "/home/MyTracks", icon: "Clock" },
+  { name: "领券", url: "/coupon", icon: "Present" },
+  { name: "帮助", url: "/article", icon: "Service" },
 ];
 
 /**
@@ -388,7 +415,7 @@ watch(
       local.services = JSON.parse(JSON.stringify(defaultServices));
     }
   },
-  { immediate: true, deep: false }
+  { immediate: true, deep: false },
 );
 
 /** 纯读取 */
@@ -401,12 +428,12 @@ function handleSelectAvatar() {
       if (url) local.avatar = url;
     });
   } else {
-    ElMessageBox.prompt('请输入用户头像图片 URL 地址：', '选择头像', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      inputValue: local.avatar || '',
+    ElMessageBox.prompt("请输入用户头像图片 URL 地址：", "选择头像", {
+      confirmButtonText: "确定",
+      cancelButtonText: "取消",
+      inputValue: local.avatar || "",
       inputPattern: /^\S+$/,
-      inputErrorMessage: '图片地址不能为空'
+      inputErrorMessage: "图片地址不能为空",
     })
       .then(({ value }) => {
         local.avatar = value.trim();
@@ -423,11 +450,11 @@ function handleSelectLink(key: string, title: string) {
     });
   } else {
     ElMessageBox.prompt(`请输入${title}（如 /member 或外部网址）：`, `设置${title}`, {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      inputValue: String((props.options as Record<string, unknown>)[key] ?? ''),
+      confirmButtonText: "确定",
+      cancelButtonText: "取消",
+      inputValue: String((props.options as Record<string, unknown>)[key] ?? ""),
       inputPattern: /^\S+$/,
-      inputErrorMessage: '链接不能为空'
+      inputErrorMessage: "链接不能为空",
     })
       .then(({ value }) => {
         setOption(key, value.trim());
@@ -443,12 +470,12 @@ function handleSelectServiceLink(srv: BenefitService) {
       if (url) srv.url = url;
     });
   } else {
-    ElMessageBox.prompt(`请输入【${srv.name}】跳转链接：`, '设置便民服务链接', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      inputValue: srv.url || '',
+    ElMessageBox.prompt(`请输入【${srv.name}】跳转链接：`, "设置便民服务链接", {
+      confirmButtonText: "确定",
+      cancelButtonText: "取消",
+      inputValue: srv.url || "",
       inputPattern: /^\S+$/,
-      inputErrorMessage: '链接不能为空'
+      inputErrorMessage: "链接不能为空",
     })
       .then(({ value }) => {
         srv.url = value.trim();
@@ -461,7 +488,7 @@ watch(
   () => {
     emit("update:options", { ...local });
   },
-  { deep: true }
+  { deep: true },
 );
 
 // 首次挂载同步一次，确保默认值也写进组件配置（老数据缺字段时补齐）

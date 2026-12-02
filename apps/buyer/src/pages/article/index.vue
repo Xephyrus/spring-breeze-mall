@@ -10,7 +10,9 @@
           <div class="article-cate">文章分类</div>
           <p v-if="categoryError" role="alert" class="load-message">
             分类加载失败，可先浏览全部文章。
-            <el-button link type="primary" :loading="categoryLoading" @click="getCateList">重试分类</el-button>
+            <el-button link type="primary" :loading="categoryLoading" @click="getCateList">
+              重试分类
+            </el-button>
           </p>
           <el-button link type="primary" @click="onSelect('')">全部文章</el-button>
           <el-menu
@@ -29,9 +31,13 @@
                   v-for="(child, i) in menu.children"
                   :key="child.id || i"
                   :index="String(child.id)"
-                >{{ child.articleCategoryName }}</el-menu-item>
+                >
+                  {{ child.articleCategoryName }}
+                </el-menu-item>
               </el-sub-menu>
-              <el-menu-item v-else :index="String(menu.id)">{{ menu.articleCategoryName }}</el-menu-item>
+              <el-menu-item v-else :index="String(menu.id)">
+                {{ menu.articleCategoryName }}
+              </el-menu-item>
             </template>
           </el-menu>
         </el-aside>
@@ -43,13 +49,22 @@
           <el-skeleton v-if="contentLoading" :rows="5" animated />
           <ul class="article-list" v-show="showList && !contentLoading && !contentError">
             <li v-if="!articleList.length" class="article-empty">暂无文章</li>
-            <li v-for="(article, index) in articleList" :key="article.id || index" @click="getDetail(article.id)">
+            <li
+              v-for="(article, index) in articleList"
+              :key="article.id || index"
+              @click="getDetail(article.id)"
+            >
               {{ article.title }}
             </li>
           </ul>
-          <el-pagination v-if="showList && !contentLoading && !contentError && total > params.pageSize"
-            :current-page="params.pageNumber" :page-size="params.pageSize" :total="total"
-            layout="prev, pager, next" @current-change="changePage" />
+          <el-pagination
+            v-if="showList && !contentLoading && !contentError && total > params.pageSize"
+            :current-page="params.pageNumber"
+            :page-size="params.pageSize"
+            :total="total"
+            layout="prev, pager, next"
+            @current-change="changePage"
+          />
           <div v-show="!showList && !contentLoading && !contentError" class="article-detail">
             <button type="button" class="back-btn" @click="getList()">返回列表</button>
             <h2>{{ detail.title }}</h2>
@@ -62,135 +77,142 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, reactive, ref } from 'vue'
-import TopBar from '@/components/index-decorate/components/top-bar.vue';
-import SearchHeader from '@/components/index-decorate/components/search-header.vue';
-import { useRoute } from 'vue-router'
-import { articleCateList, articleDetail, articleList as fetchArticleList } from '@/api/common.js'
-import { asArray, asId, asPage, asVo } from '@/types/vo/common'
-import type { ArticleCategory, ArticleRow, Id, PageQuery } from '@/types/vo/common'
+import { onMounted, reactive, ref } from "vue";
+import TopBar from "@/components/index-decorate/components/top-bar.vue";
+import SearchHeader from "@/components/index-decorate/components/search-header.vue";
+import { useRoute } from "vue-router";
+import { articleCateList, articleDetail, articleList as fetchArticleList } from "@/api/common.js";
+import { asArray, asId, asPage, asVo } from "@/types/vo/common";
+import type { ArticleCategory, ArticleRow, Id, PageQuery } from "@/types/vo/common";
 
-defineOptions({ name: 'ArticleIndex' })
+defineOptions({ name: "ArticleIndex" });
 
-const route = useRoute()
+const route = useRoute();
 
-const list = ref<ArticleCategory[]>([])
+const list = ref<ArticleCategory[]>([]);
 
-const detail = ref<ArticleRow>({})
+const detail = ref<ArticleRow>({});
 
-const articleList = ref<ArticleRow[]>([])
+const articleList = ref<ArticleRow[]>([]);
 
-const activeName = ref<string | number>('')
+const activeName = ref<string | number>("");
 
-const openName = ref<string[]>([])
+const openName = ref<string[]>([]);
 
-const menuKey = ref(0)
+const menuKey = ref(0);
 /** 列表查询参数：分页键有默认值，收窄为必填避免模板里反复判空 */
-type ArticleQuery = PageQuery & { pageNumber: number; pageSize: number }
+type ArticleQuery = PageQuery & { pageNumber: number; pageSize: number };
 
-const params = reactive<ArticleQuery>({ pageNumber: 1, pageSize: 20, categoryId: '', sort: 'sort' })
+const params = reactive<ArticleQuery>({
+  pageNumber: 1,
+  pageSize: 20,
+  categoryId: "",
+  sort: "sort",
+});
 
-const showList = ref(true)
+const showList = ref(true);
 
-const total = ref(0)
+const total = ref(0);
 
-const categoryError = ref(false)
+const categoryError = ref(false);
 
-const categoryLoading = ref(false)
+const categoryLoading = ref(false);
 
-const contentError = ref('')
+const contentError = ref("");
 
-const contentLoading = ref(false)
+const contentLoading = ref(false);
 
-const detailId = ref<string | number>('')
+const detailId = ref<string | number>("");
 
-let contentRequestId = 0
+let contentRequestId = 0;
 
 /** 切换分类时重置分页，并使之前的列表或正文请求失效。 */
 function onSelect(id: Id | undefined) {
-  activeName.value = id ?? ''
-  params.pageNumber = 1
-  return getList(id)
+  activeName.value = id ?? "";
+  params.pageNumber = 1;
+  return getList(id);
 }
 
 /** 独立加载分类；分类服务不可用时保留全部文章入口，不阻断正文和列表。 */
 async function getCateList() {
-  if (categoryLoading.value) return
-  categoryLoading.value = true
-  categoryError.value = false
+  if (categoryLoading.value) return;
+  categoryLoading.value = true;
+  categoryError.value = false;
   try {
-    const res = await articleCateList({ skipMessage: true })
-    if (!res.success || !Array.isArray(res.result)) throw new Error('分类响应无效')
-    list.value = asArray<ArticleCategory>(res.result)
-    openName.value = list.value.filter(item => Array.isArray(item.children) && item.children.length)
-      .map(item => String(item.id))
-    menuKey.value++
+    const res = await articleCateList({ skipMessage: true });
+    if (!res.success || !Array.isArray(res.result)) throw new Error("分类响应无效");
+    list.value = asArray<ArticleCategory>(res.result);
+    openName.value = list.value
+      .filter((item) => Array.isArray(item.children) && item.children.length)
+      .map((item) => String(item.id));
+    menuKey.value++;
   } catch {
-    categoryError.value = true
+    categoryError.value = true;
   } finally {
-    categoryLoading.value = false
+    categoryLoading.value = false;
   }
 }
 
 /** 按分类分页查询公开文章；只接收最新一次请求结果，失败不冒充空列表。 */
 async function getList(id: string | number = activeName.value) {
-  const requestId = ++contentRequestId
-  showList.value = true
-  contentLoading.value = true
-  contentError.value = ''
-  params.categoryId = id || ''
+  const requestId = ++contentRequestId;
+  showList.value = true;
+  contentLoading.value = true;
+  contentError.value = "";
+  params.categoryId = id || "";
   try {
-    const res = await fetchArticleList({ ...params }, { skipMessage: true })
-    const page = asPage<ArticleRow>(res.result)
-    if (!res.success || !Array.isArray(page.records)) throw new Error("列表响应无效")
-    if (requestId !== contentRequestId) return
-    articleList.value = page.records
-    total.value = page.total
+    const res = await fetchArticleList({ ...params }, { skipMessage: true });
+    const page = asPage<ArticleRow>(res.result);
+    if (!res.success || !Array.isArray(page.records)) throw new Error("列表响应无效");
+    if (requestId !== contentRequestId) return;
+    articleList.value = page.records;
+    total.value = page.total;
   } catch {
-    if (requestId === contentRequestId) contentError.value = '文章加载失败，请稍后重试。'
+    if (requestId === contentRequestId) contentError.value = "文章加载失败，请稍后重试。";
   } finally {
-    if (requestId === contentRequestId) contentLoading.value = false
+    if (requestId === contentRequestId) contentLoading.value = false;
   }
 }
 
 /** 加载指定文章；失败可原地重试，过时的正文响应不得覆盖用户新选择。 */
 async function getDetail(id: Id | undefined) {
   // 列表行的 id 可能缺失；没有 id 时不发无效的正文请求
-  if (id == null) return
-  const requestId = ++contentRequestId
-  detailId.value = id
-  showList.value = false
-  contentLoading.value = true
-  contentError.value = ''
+  if (id == null) return;
+  const requestId = ++contentRequestId;
+  detailId.value = id;
+  showList.value = false;
+  contentLoading.value = true;
+  contentError.value = "";
   try {
-    const res = await articleDetail(id, { skipMessage: true })
-    if (!res.success || !res.result) throw new Error('文章不存在')
-    if (requestId !== contentRequestId) return
-    detail.value = asVo<ArticleRow>(res.result)
+    const res = await articleDetail(id, { skipMessage: true });
+    if (!res.success || !res.result) throw new Error("文章不存在");
+    if (requestId !== contentRequestId) return;
+    detail.value = asVo<ArticleRow>(res.result);
   } catch {
-    if (requestId === contentRequestId) contentError.value = '文章详情加载失败或已不存在，请稍后重试。'
+    if (requestId === contentRequestId)
+      contentError.value = "文章详情加载失败或已不存在，请稍后重试。";
   } finally {
-    if (requestId === contentRequestId) contentLoading.value = false
+    if (requestId === contentRequestId) contentLoading.value = false;
   }
 }
 
 /** 重试当前列表或正文，保留分类和分页条件。 */
 function retryContent() {
-  return showList.value ? getList() : getDetail(detailId.value)
+  return showList.value ? getList() : getDetail(detailId.value);
 }
 
 /** 切换文章列表页码，沿用当前分类。 */
 function changePage(page: number) {
-  params.pageNumber = page
-  return getList()
+  params.pageNumber = page;
+  return getList();
 }
 
 onMounted(() => {
-  getCateList()
-  const detailQueryId = asId(route.query.id)
-  if (detailQueryId) getDetail(detailQueryId)
-  else getList()
-})
+  getCateList();
+  const detailQueryId = asId(route.query.id);
+  if (detailQueryId) getDetail(detailQueryId);
+  else getList();
+});
 </script>
 
 <style scoped lang="scss">
@@ -207,7 +229,7 @@ onMounted(() => {
 
 .page-title {
   margin: 0 0 16px;
-  color: #171A26;
+  color: #171a26;
   font-size: 20px;
   font-weight: 600;
   line-height: 28px;
@@ -237,7 +259,7 @@ onMounted(() => {
   height: 48px;
   padding: 0 16px;
   border-bottom: 1px solid #f0f0f0;
-  color: #171A26;
+  color: #171a26;
   font-size: 15px;
   font-weight: 600;
   line-height: 48px;
@@ -252,7 +274,7 @@ onMounted(() => {
   :deep(.el-menu-item) {
     height: 40px;
     line-height: 40px;
-    color: #171A26;
+    color: #171a26;
     font-size: 14px;
   }
 
@@ -284,7 +306,7 @@ onMounted(() => {
     margin: 0 -28px;
     padding: 16px 28px;
     border-bottom: 1px solid #f0f0f0;
-    color: #171A26;
+    color: #171a26;
     font-size: 15px;
     line-height: 22px;
     cursor: pointer;
@@ -327,7 +349,7 @@ onMounted(() => {
 
 .article-detail h2 {
   margin: 16px 0 20px;
-  color: #171A26;
+  color: #171a26;
   font-size: 22px;
   font-weight: 600;
   line-height: 32px;

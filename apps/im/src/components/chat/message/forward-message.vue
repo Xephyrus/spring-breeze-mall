@@ -18,17 +18,17 @@
   </div>
 </template>
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref } from "vue";
 import type { PropType } from "vue";
-import TalkForwardRecord from '@/components/chat/talk-forward-record.vue'
-import type { ForwardPayload } from '@/types/vo'
+import TalkForwardRecord from "@/components/chat/talk-forward-record.vue";
+import type { ForwardPayload } from "@/types/vo";
 
-defineOptions({ name: 'ForwardMessage' })
+defineOptions({ name: "ForwardMessage" });
 
 type ForwardRecordItem = {
-  nickname: string
-  text: string
-}
+  nickname: string;
+  text: string;
+};
 
 const props = defineProps({
   forward: {
@@ -40,31 +40,31 @@ const props = defineProps({
     required: true,
     default: 0,
   },
-})
+});
 
-const forwardRecordsRef = ref<{ open: (id: number) => void } | null>(null)
+const forwardRecordsRef = ref<{ open: (id: number) => void } | null>(null);
 
-const title = ref('')
+const title = ref("");
 
-const records = ref<ForwardRecordItem[]>([])
+const records = ref<ForwardRecordItem[]>([]);
 
-const num = ref(0)
+const num = ref(0);
 
 function catForwardRecords() {
-  forwardRecordsRef.value?.open(Number(props.recordId))
+  forwardRecordsRef.value?.open(Number(props.recordId));
 }
 
 function getForwardTitle(list: ForwardRecordItem[]) {
-  const names = [...new Set(list.map((v) => v.nickname))].filter(Boolean)
-  return names.join('、') + '的会话记录'
+  const names = [...new Set(list.map((v) => v.nickname))].filter(Boolean);
+  return names.join("、") + "的会话记录";
 }
 
-num.value = Number(props.forward.num ?? 0)
+num.value = Number(props.forward.num ?? 0);
 records.value = (props.forward.list ?? []).map((row) => ({
   nickname: row.nickname ?? "",
   text: row.text ?? "",
-}))
-title.value = getForwardTitle(records.value)
+}));
+title.value = getForwardTitle(records.value);
 </script>
 <style lang="scss" scoped>
 /* 会话记录消息 */

@@ -96,7 +96,9 @@
             <el-input
               v-model="firstItem.title1"
               maxlength="10"
-              :placeholder="isSeckill ? '邀请你的好友来参与' : (isBargain ? '邀请好友来砍价' : '精彩抢先看')"
+              :placeholder="
+                isSeckill ? '邀请你的好友来参与' : isBargain ? '邀请好友来砍价' : '精彩抢先看'
+              "
             />
           </div>
         </div>
@@ -307,59 +309,55 @@ const defaults = ref<Record<string, string>>(DEFAULTS as Record<string, string>)
 const activeTab = ref("content");
 
 const tabs = ref([
-        { key: "content", title: "内容" },
-        { key: "style", title: "样式" },
-      ]);
+  { key: "content", title: "内容" },
+  { key: "style", title: "样式" },
+]);
 
 const picModelFlag = ref(false);
 
 const pickTarget = ref("icon");
 
 const firstItem = computed(() => {
-      return (local.list && local.list?.[0]) || {};
-    });
+  return (local.list && local.list?.[0]) || {};
+});
 
 const isGroupBuy = computed(() => {
-      return props.res.promotionsType === "GROUP_BUY" || firstItem.value.type === "GROUP_BUY";
-    });
+  return props.res.promotionsType === "GROUP_BUY" || firstItem.value.type === "GROUP_BUY";
+});
 
 const isLive = computed(() => {
-      return props.res.promotionsType === "LIVE" || firstItem.value.type === "LIVE";
-    });
+  return props.res.promotionsType === "LIVE" || firstItem.value.type === "LIVE";
+});
 
 const isSeckill = computed(() => {
-      return (
-        props.res.promotionsType === "SECKILL" || firstItem.value.type === "SECKILL"
-      );
-    });
+  return props.res.promotionsType === "SECKILL" || firstItem.value.type === "SECKILL";
+});
 
 const isBargain = computed(() => {
-      return (
-        props.res.promotionsType === "BARGAIN" || firstItem.value.type === "BARGAIN"
-      );
-    });
+  return props.res.promotionsType === "BARGAIN" || firstItem.value.type === "BARGAIN";
+});
 
 const layoutOptions = computed(() => {
-      if (isLive.value && !isGroupBuy.value) {
-        return [
-          { value: "1", title: "单行" },
-          { value: "2", title: "多行" },
-          { value: "3", title: "双排" },
-        ];
-      }
-      if ((isSeckill.value || isBargain) && !isGroupBuy.value) {
-        return [
-          { value: "1", title: "样式一" },
-          { value: "2", title: "样式二" },
-        ];
-      }
-      return [
-        { value: "1", title: "样式一" },
-        { value: "2", title: "样式二" },
-        { value: "3", title: "样式三" },
-        { value: "4", title: "样式四" },
-      ];
-    });
+  if (isLive.value && !isGroupBuy.value) {
+    return [
+      { value: "1", title: "单行" },
+      { value: "2", title: "多行" },
+      { value: "3", title: "双排" },
+    ];
+  }
+  if ((isSeckill.value || isBargain) && !isGroupBuy.value) {
+    return [
+      { value: "1", title: "样式一" },
+      { value: "2", title: "样式二" },
+    ];
+  }
+  return [
+    { value: "1", title: "样式一" },
+    { value: "2", title: "样式二" },
+    { value: "3", title: "样式三" },
+    { value: "4", title: "样式四" },
+  ];
+});
 
 function linkText(url: { ___type?: string; url?: string; title?: string; [key: string]: unknown }) {
   return formatDecorateLinkText(url, ways);
@@ -372,35 +370,38 @@ function pickImage(target = "icon") {
 }
 
 function callbackSelected(val: { url?: string }) {
-      picModelFlag.value = false;
-      if (val && val.url) {
-        const target = pickTarget.value || "icon";
-        if (target === "headBg") {
-          local.headBgImage = val.url;
-        } else if (target === "headTitle") {
-          local.headTitleImage = val.url;
-        } else {
-          local.icon = val.url;
-        }
-      }
-    
+  picModelFlag.value = false;
+  if (val && val.url) {
+    const target = pickTarget.value || "icon";
+    if (target === "headBg") {
+      local.headBgImage = val.url;
+    } else if (target === "headTitle") {
+      local.headTitleImage = val.url;
+    } else {
+      local.icon = val.url;
+    }
+  }
 }
 
 function pickLink() {
   linkDialogRef.value?.openPicker("link");
 }
 
-function selectedLink(val: { ___type?: string; url?: string; title?: string; [key: string]: unknown }) {
+function selectedLink(val: {
+  ___type?: string;
+  url?: string;
+  title?: string;
+  [key: string]: unknown;
+}) {
   applySelectedMoreUrl(local, val);
 }
 
 /**
  * 促销类型不同，默认值也不同（秒杀/砍价用 SECKILL_DEFAULTS，其余用 DEFAULTS）
  */
-const panelDefaults =
-  ["SECKILL", "BARGAIN"].includes(props.res.promotionsType ?? "")
-    ? SECKILL_DEFAULTS
-    : DEFAULTS;
+const panelDefaults = ["SECKILL", "BARGAIN"].includes(props.res.promotionsType ?? "")
+  ? SECKILL_DEFAULTS
+  : DEFAULTS;
 
 /**
  * 本地副本：初始化时取「类型默认值 + props.res.options」的浅拷贝，
@@ -422,14 +423,13 @@ watch(
   () => {
     emit("update:options", { ...local });
   },
-  { deep: true }
+  { deep: true },
 );
 
 // 首次挂载同步一次，确保默认值也写进组件配置（老数据缺字段时补齐）
 onMounted(() => {
   emit("update:options", { ...local });
 });
-
 </script>
 
 <style scoped lang="scss">

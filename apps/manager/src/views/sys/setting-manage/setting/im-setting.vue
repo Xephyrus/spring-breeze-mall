@@ -1,8 +1,14 @@
 <template>
   <div class="layout">
-    <el-form ref="formValidateRef" label-width="150px" label-position="right" :model="formValidate" :rules="ruleValidate">
+    <el-form
+      ref="formValidateRef"
+      label-width="150px"
+      label-position="right"
+      :model="formValidate"
+      :rules="ruleValidate"
+    >
       <el-form-item label="云IM地址" prop="httpUrl">
-        <el-input v-model="formValidate.httpUrl"/>
+        <el-input v-model="formValidate.httpUrl" />
         <span class="desc">配置买家端联系客服以及商家端登录客服跳转的路径</span>
       </el-form-item>
 
@@ -12,14 +18,22 @@
         <span class="desc">使用独立于商品、头像的桶，并在 OSS 控制台设为公共读、私有写。</span>
       </el-form-item>
       <el-form-item label="OSS Endpoint" prop="imageOssEndpoint">
-        <el-input v-model.trim="formValidate.imageOssEndpoint" placeholder="oss-cn-beijing.aliyuncs.com" />
+        <el-input
+          v-model.trim="formValidate.imageOssEndpoint"
+          placeholder="oss-cn-beijing.aliyuncs.com"
+        />
         <span class="desc">填写公网节点域名，不含 https:// 或路径。</span>
       </el-form-item>
       <el-form-item label="AccessKey ID" prop="imageOssAccessKeyId">
         <el-input v-model.trim="formValidate.imageOssAccessKeyId" autocomplete="off" />
       </el-form-item>
       <el-form-item label="AccessKey Secret" prop="imageOssAccessKeySecret">
-        <el-input v-model.trim="formValidate.imageOssAccessKeySecret" type="password" show-password autocomplete="new-password" />
+        <el-input
+          v-model.trim="formValidate.imageOssAccessKeySecret"
+          type="password"
+          show-password
+          autocomplete="new-password"
+        />
       </el-form-item>
 
       <div class="label-btns">
@@ -50,7 +64,8 @@ type ImSettingForm = {
 
 // 只做属性合并的成组对象
 const ruleValidate = reactive<FormRules>({}); // 验证规则
-const formValidate = ref<ImSettingForm>({ // 表单数据
+const formValidate = ref<ImSettingForm>({
+  // 表单数据
   httpUrl: "",
   imageOssBucket: "",
   imageOssEndpoint: "",
@@ -89,20 +104,32 @@ function init() {
 
   formValidate.value = { ...formValidate.value, ...result.value };
   ruleValidate.httpUrl = [
-      {
-        required: true,
-        message: "请填写必填项",
-        trigger: "blur",
-      },
-    ];
-  (["imageOssBucket", "imageOssEndpoint", "imageOssAccessKeyId", "imageOssAccessKeySecret"] as const).forEach((key) => {
+    {
+      required: true,
+      message: "请填写必填项",
+      trigger: "blur",
+    },
+  ];
+  (
+    [
+      "imageOssBucket",
+      "imageOssEndpoint",
+      "imageOssAccessKeyId",
+      "imageOssAccessKeySecret",
+    ] as const
+  ).forEach((key) => {
     ruleValidate[key] = [{ validator: validateImageStorage, trigger: "blur" }];
   });
 }
 
 // 四项配置可整体留空；填写任一项后必须完整，避免只保存节点或密钥导致上传不可用。
 function validateImageStorage(_rule: unknown, _value: unknown, callback: (e?: Error) => void) {
-  const keys = ["imageOssBucket", "imageOssEndpoint", "imageOssAccessKeyId", "imageOssAccessKeySecret"] as const;
+  const keys = [
+    "imageOssBucket",
+    "imageOssEndpoint",
+    "imageOssAccessKeyId",
+    "imageOssAccessKeySecret",
+  ] as const;
   const values = keys.map((key) => (formValidate.value[key] || "").trim());
   if (values.some(Boolean) && !values.every(Boolean)) {
     callback(new Error("请完整填写客服图片 OSS 的四项配置"));
@@ -121,7 +148,7 @@ init();
   display: flex;
 }
 
-:deep(.el-input){
+:deep(.el-input) {
   width: 300px !important;
   margin: 0 10px;
 }

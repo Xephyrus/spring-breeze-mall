@@ -48,9 +48,7 @@
           />
         </el-form-item>
         <el-form-item class="form-actions">
-          <el-button type="primary" class="search-btn" @click="handleSearch">
-            搜索
-          </el-button>
+          <el-button type="primary" class="search-btn" @click="handleSearch">搜索</el-button>
           <el-button @click="handleReset">重置</el-button>
         </el-form-item>
       </el-form>
@@ -69,14 +67,7 @@
         </div>
       </template>
 
-      <el-table
-        ref="table"
-        v-loading="loading"
-        border
-        stripe
-        :data="data"
-        style="width: 100%"
-      >
+      <el-table ref="table" v-loading="loading" border stripe :data="data" style="width: 100%">
         <!-- 客户ID -->
         <el-table-column prop="memberId" label="客户ID" min-width="170" show-overflow-tooltip />
 
@@ -110,7 +101,12 @@
         </el-table-column>
 
         <!-- 第三方流水号 -->
-        <el-table-column prop="receivableNo" label="第三方流水号" min-width="180" show-overflow-tooltip />
+        <el-table-column
+          prop="receivableNo"
+          label="第三方流水号"
+          min-width="180"
+          show-overflow-tooltip
+        />
 
         <!-- 充值时间 -->
         <el-table-column prop="createTime" label="充值时间" width="170" align="center" />
@@ -131,7 +127,15 @@
 
       <!-- 底部分页 -->
       <div class="pagination-wrap mt_10">
-        <TablePager v-model:page="searchForm.pageNumber" v-model:size="searchForm.pageSize" :total="total" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[20, 50, 100]" @current-change="changePage" @size-change="changePageSize" />
+        <TablePager
+          v-model:page="searchForm.pageNumber"
+          v-model:size="searchForm.pageSize"
+          :total="total"
+          layout="total, sizes, prev, pager, next, jumper"
+          :page-sizes="[20, 50, 100]"
+          @current-change="changePage"
+          @size-change="changePageSize"
+        />
       </div>
     </el-card>
   </div>
@@ -179,7 +183,7 @@ const { loading, data, total, searchForm, getDataList, handleSearch, resetSearch
       }
       return params;
     },
-  }
+  },
 );
 
 function rechargeWayText(way: string | undefined) {

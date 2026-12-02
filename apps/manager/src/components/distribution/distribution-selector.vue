@@ -10,10 +10,20 @@
   >
     <el-form inline label-width="70px" class="search-form" @keyup.enter="handleSearch">
       <el-form-item label="手机号">
-        <el-input v-model="searchForm.mobile" placeholder="请输入手机号" clearable style="width: 180px" />
+        <el-input
+          v-model="searchForm.mobile"
+          placeholder="请输入手机号"
+          clearable
+          style="width: 180px"
+        />
       </el-form-item>
       <el-form-item label="昵称">
-        <el-input v-model="searchForm.nickname" placeholder="请输入昵称" clearable style="width: 180px" />
+        <el-input
+          v-model="searchForm.nickname"
+          placeholder="请输入昵称"
+          clearable
+          style="width: 180px"
+        />
       </el-form-item>
       <el-form-item>
         <el-button type="primary" @click="handleSearch">搜索</el-button>
@@ -32,7 +42,12 @@
     >
       <el-table-column width="55" align="center">
         <template #default="{ row }">
-          <el-radio v-model="selectedId" :value="row.id" @click.stop @change="handleRadioChange(row)">
+          <el-radio
+            v-model="selectedId"
+            :value="row.id"
+            @click.stop
+            @change="handleRadioChange(row)"
+          >
             <span />
           </el-radio>
         </template>
@@ -114,7 +129,7 @@ watch(
       resetState();
       getDataList();
     }
-  }
+  },
 );
 
 function resetState() {
@@ -145,11 +160,16 @@ function getDataList() {
     .then((res) => {
       loading.value = false;
       if (!res.success) return;
-      const result = (res.result ?? {}) as { records?: Array<{ id?: string | number }>; total?: number };
+      const result = (res.result ?? {}) as {
+        records?: Array<{ id?: string | number }>;
+        total?: number;
+      };
       let records: Array<{ id?: string | number }> = result.records ?? [];
       const beforeCount = records.length;
       if (props.excludeId) {
-        records = records.filter((item: { id?: string | number }) => String(item.id) !== props.excludeId);
+        records = records.filter(
+          (item: { id?: string | number }) => String(item.id) !== props.excludeId,
+        );
       }
       data.value = records;
       const excludedCount = beforeCount - records.length;

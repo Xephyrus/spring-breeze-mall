@@ -7,16 +7,18 @@
   </div>
 </template>
 <script setup lang="ts">
-import { ref } from 'vue';
-import { useRouter } from 'vue-router';
-import { useAppStore } from '@/stores/app';
-import LotteryForm from './lottery-form.vue';
+import { ref } from "vue";
+import { useRouter } from "vue-router";
+import { useAppStore } from "@/stores/app";
+import LotteryForm from "./lottery-form.vue";
 
-const router = useRouter(), appStore = useAppStore(), editor = ref<{ getHtml?: () => string }>();
+const router = useRouter(),
+  appStore = useAppStore(),
+  editor = ref<{ getHtml?: () => string }>();
 /** 保存、取消或返回均回到抽奖列表；直接打开新增地址时也不依赖浏览器历史。 */
 function returnToList() {
-  appStore.removeTag('add-lottery-activity');
+  appStore.removeTag("add-lottery-activity");
   localStorage.pageOpenedList = JSON.stringify(appStore.pageOpenedList);
-  router.replace('/lottery');
+  router.replace("/lottery");
 }
 </script>

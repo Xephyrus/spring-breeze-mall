@@ -49,7 +49,7 @@ withDefaults(
     label: "",
     unit: "",
     hint: "",
-  }
+  },
 );
 
 const emit = defineEmits<{

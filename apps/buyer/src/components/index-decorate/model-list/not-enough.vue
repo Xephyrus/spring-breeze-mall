@@ -22,7 +22,14 @@
         class="hover-pointer"
         @click="linkTo(item.url ?? '')"
       >
-        <img :src="item.img" loading="lazy" decoding="async" width="210" height="210" :alt="item.name" />
+        <img
+          :src="item.img"
+          loading="lazy"
+          decoding="async"
+          width="210"
+          height="210"
+          :alt="item.name"
+        />
         <p>{{ item.name }}</p>
         <p>
           <span>{{ $filters.unitPrice(Number(item.price), "￥") }}</span>
@@ -32,8 +39,8 @@
   </div>
 </template>
 <script setup lang="ts">
-import { onMounted, ref, watch } from 'vue';
-import type { PropType } from 'vue';
+import { onMounted, ref, watch } from "vue";
+import type { PropType } from "vue";
 
 /** 锚点导航项 */
 interface NotEnoughNavItem {
@@ -62,8 +69,7 @@ const props = defineProps({
   },
 });
 
-const emit = defineEmits(['content']);
-
+const emit = defineEmits(["content"]);
 
 const obtain = ref(null);
 
@@ -77,11 +83,11 @@ watch(
   () => props.data,
   (val) => {
     conData.value = val;
-  }
+  },
 );
 
 watch(conData, (val) => {
-  emit('content', val);
+  emit("content", val);
 });
 
 function handleScrollx() {
@@ -95,12 +101,15 @@ function handleScrollx() {
   // }
 }
 
-function change(value: unknown) { //获取是否获取到图钉
-  open.value = value === true
+function change(value: unknown) {
+  //获取是否获取到图钉
+  open.value = value === true;
 }
 
-function gotoDemo() { // 跳转到demo的位置
-  if (open.value) { // 获取到图钉之后在跳转当前位置
+function gotoDemo() {
+  // 跳转到demo的位置
+  if (open.value) {
+    // 获取到图钉之后在跳转当前位置
     document.querySelector("#demo")?.scrollIntoView(true);
   }
   //scrollIntoView()可以在所有的HTML元素上调用，通过滚动浏览器窗口或某个容器元素
@@ -112,7 +121,7 @@ function changeCurr(index: number) {
 }
 
 onMounted(() => {
-  window.addEventListener('scroll', handleScrollx, true)
+  window.addEventListener("scroll", handleScrollx, true);
 });
 </script>
 <style lang="scss" scoped>
@@ -223,6 +232,5 @@ onMounted(() => {
       }
     }
   }
-
 }
 </style>

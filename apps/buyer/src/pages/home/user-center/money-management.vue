@@ -5,176 +5,223 @@
       :active-tab="activeWalletTabIndex"
       @tab-change="handleTabChange"
     >
-
-    <div class="wallet-summary">
-      <div class="wallet-stat">
-        <div class="label">账户余额</div>
-        <div class="value">￥{{ $filters.unitPrice(memberDeposit) }}</div>
-      </div>
-      <div class="wallet-stat">
-        <div class="label">冻结金额</div>
-        <div class="value is-muted">￥{{ $filters.unitPrice(frozenDeposit) }}</div>
-      </div>
-    </div>
-    <div class="account-btns">
-      <el-button type="primary" @click="recharge">在线充值</el-button>
-      <el-button @click="withdrawalApply">申请提现</el-button>
-    </div>
-    <el-dialog v-model="modal" width="530">
-      <template #header><p>
-        <el-icon><Edit /></el-icon>
-        <span>充值金额</span>
-      </p></template>
-      <div>
-        <el-form
-          ref="formDataRef"
-          label-width="100px"
-          :model="formData"
-          :rules="formValidate"
-          label-position="left"
-        >
-          <el-form-item label="充值金额" prop="price">
-            <el-input v-model="formData.price" maxlength="9" number size="large"
-            ><template #append><span>元</span></template></el-input>
-          </el-form-item>
-        </el-form>
-      </div>
-      <template #footer><div style="text-align: center">
-        <el-button size="large" type="primary" @click="rechargePrice">充值</el-button>
-      </div></template>
-    </el-dialog>
-    <!-- 提现申请 -->
-    <el-dialog v-model="withdrawApplyModal" width="530">
-      <template #header><p>
-        <el-icon><Edit /></el-icon>
-        <span>提现金额</span>
-      </p></template>
-      <div>
-        <el-form
-          ref="withdrawApplyFormDataRef"
-          label-width="120px"
-          :model="withdrawApplyFormData"
-          :rules="withdrawApplyFormValidate"
-        >
-          <el-form-item label="提现类型" prop="type">
-            <el-select v-model="withdrawApplyFormData.type" disabled>
-              <el-option value="ALI">支付宝</el-option>
-              <el-option value="WECHAT">微信</el-option>
-            </el-select>
-          </el-form-item>
-          <el-form-item label="提现金额" prop="price">
-            <el-input
-              v-model="withdrawApplyFormData.price"
-              maxlength="9"
-              number
-              size="large"
-            ><template #append><span>元</span></template></el-input>
-            <span class="form-tip">最低提现金额 {{ withdrawApplyFormData.minPrice }}元</span>
-          </el-form-item>
-          <el-form-item v-if="withdrawApplyFormData.type === 'ALI'" label="真实姓名" prop="realName">
-            <el-input
-              v-model="withdrawApplyFormData.realName"
-              maxlength="9"
-              number
-              size="large"
-            ></el-input>
-          </el-form-item>
-          <el-form-item v-if="withdrawApplyFormData.type === 'ALI'" label="第三方登录账号" prop="connectNumber">
-            <el-input
-              v-model="withdrawApplyFormData.connectNumber"
-              maxlength="9"
-              number
-              size="large"
-            ></el-input>
-          </el-form-item>
-        </el-form>
-      </div>
-      <template #footer><div style="text-align: center">
-        <el-button size="large" type="primary" @click="withdrawal">提现</el-button>
-      </div></template>
-    </el-dialog>
-
-    <div v-show="activeWalletTab === 'log'">
-      <empty v-if="!(logColumnsData.records || []).length" />
-      <div v-else class="wallet-list log-list">
-        <div class="wallet-head">
-          <span>时间</span>
-          <span>金额</span>
-          <span>变动日志</span>
+      <div class="wallet-summary">
+        <div class="wallet-stat">
+          <div class="label">账户余额</div>
+          <div class="value">￥{{ $filters.unitPrice(memberDeposit) }}</div>
         </div>
-        <div class="wallet-row" v-for="(row, index) in logColumnsData.records" :key="row.id || index">
-          <div class="wallet-time">{{ row.createTime }}</div>
-          <div class="wallet-money" :class="Number(row.money) > 0 ? 'is-plus' : 'is-minus'">
-            <span v-if="Number(row.money) > 0">{{ $filters.unitPrice(row.money, '+ ¥') }}</span>
-            <span v-else-if="Number(row.money) < 0">{{ $filters.unitPrice(0 - Number(row.money), '- ¥') }}</span>
+        <div class="wallet-stat">
+          <div class="label">冻结金额</div>
+          <div class="value is-muted">￥{{ $filters.unitPrice(frozenDeposit) }}</div>
+        </div>
+      </div>
+      <div class="account-btns">
+        <el-button type="primary" @click="recharge">在线充值</el-button>
+        <el-button @click="withdrawalApply">申请提现</el-button>
+      </div>
+      <el-dialog v-model="modal" width="530">
+        <template #header>
+          <p>
+            <el-icon><Edit /></el-icon>
+            <span>充值金额</span>
+          </p>
+        </template>
+        <div>
+          <el-form
+            ref="formDataRef"
+            label-width="100px"
+            :model="formData"
+            :rules="formValidate"
+            label-position="left"
+          >
+            <el-form-item label="充值金额" prop="price">
+              <el-input v-model="formData.price" maxlength="9" number size="large">
+                <template #append><span>元</span></template>
+              </el-input>
+            </el-form-item>
+          </el-form>
+        </div>
+        <template #footer>
+          <div style="text-align: center">
+            <el-button size="large" type="primary" @click="rechargePrice">充值</el-button>
           </div>
-          <div class="wallet-detail">{{ row.detail }}</div>
+        </template>
+      </el-dialog>
+      <!-- 提现申请 -->
+      <el-dialog v-model="withdrawApplyModal" width="530">
+        <template #header>
+          <p>
+            <el-icon><Edit /></el-icon>
+            <span>提现金额</span>
+          </p>
+        </template>
+        <div>
+          <el-form
+            ref="withdrawApplyFormDataRef"
+            label-width="120px"
+            :model="withdrawApplyFormData"
+            :rules="withdrawApplyFormValidate"
+          >
+            <el-form-item label="提现类型" prop="type">
+              <el-select v-model="withdrawApplyFormData.type" disabled>
+                <el-option value="ALI">支付宝</el-option>
+                <el-option value="WECHAT">微信</el-option>
+              </el-select>
+            </el-form-item>
+            <el-form-item label="提现金额" prop="price">
+              <el-input v-model="withdrawApplyFormData.price" maxlength="9" number size="large">
+                <template #append><span>元</span></template>
+              </el-input>
+              <span class="form-tip">最低提现金额 {{ withdrawApplyFormData.minPrice }}元</span>
+            </el-form-item>
+            <el-form-item
+              v-if="withdrawApplyFormData.type === 'ALI'"
+              label="真实姓名"
+              prop="realName"
+            >
+              <el-input
+                v-model="withdrawApplyFormData.realName"
+                maxlength="9"
+                number
+                size="large"
+              ></el-input>
+            </el-form-item>
+            <el-form-item
+              v-if="withdrawApplyFormData.type === 'ALI'"
+              label="第三方登录账号"
+              prop="connectNumber"
+            >
+              <el-input
+                v-model="withdrawApplyFormData.connectNumber"
+                maxlength="9"
+                number
+                size="large"
+              ></el-input>
+            </el-form-item>
+          </el-form>
         </div>
-      </div>
-      <div class="page-size">
-        <el-pagination v-model:current-page="walletForm.pageNumber" v-model:page-size="walletForm.pageSize"
-          :page-sizes="[20, 50, 100]" :total="logColumnsData.total" @current-change="changePage"
-          @size-change="changePageSize" layout="total, sizes, prev, pager, next, jumper"></el-pagination>
-      </div>
-    </div>
-
-    <div v-show="activeWalletTab === 'recharge'">
-      <empty v-if="!(rechargeListData.records || []).length" />
-      <div v-else class="wallet-list recharge-list">
-        <div class="wallet-head">
-          <span>充值时间</span>
-          <span>支付单号</span>
-          <span>充值金额</span>
-          <span>支付状态</span>
-          <span>支付方式</span>
-          <span>支付时间</span>
-        </div>
-        <div class="wallet-row" v-for="(row, index) in rechargeListData.records" :key="row.rechargeSn || index">
-          <div>{{ row.createTime }}</div>
-          <div class="wallet-detail">{{ row.rechargeSn }}</div>
-          <div class="wallet-money" :class="row.payStatus === 'PAID' ? 'is-plus' : ''">
-            {{ $filters.unitPrice(row.rechargeMoney, row.payStatus === 'PAID' ? '+ ¥' : '¥') }}
+        <template #footer>
+          <div style="text-align: center">
+            <el-button size="large" type="primary" @click="withdrawal">提现</el-button>
           </div>
-          <div>{{ rechargeStatusText(row.payStatus) }}</div>
-          <div>{{ rechargeWayText(row.rechargeWay) }}</div>
-          <div>{{ row.payTime || '—' }}</div>
-        </div>
-      </div>
-      <div class="page-size">
-        <el-pagination v-model:current-page="rechargeForm.pageNumber" v-model:page-size="rechargeForm.pageSize"
-          :page-sizes="[20, 50, 100]" :total="rechargeListData.total" @current-change="rechargeChangePage"
-          @size-change="rechargeChangePageSize" layout="total, sizes, prev, pager, next, jumper"></el-pagination>
-      </div>
-    </div>
+        </template>
+      </el-dialog>
 
-    <div v-show="activeWalletTab === 'withdrawApply'">
-      <empty v-if="!(withdrawApplyColumnsListData.records || []).length" />
-      <div v-else class="wallet-list withdraw-list">
-        <div class="wallet-head">
-          <span>申请时间</span>
-          <span>提现单号</span>
-          <span>提现金额</span>
-          <span>提现状态</span>
-          <span>审核时间</span>
-          <span>审核备注</span>
-        </div>
-        <div class="wallet-row" v-for="(row, index) in withdrawApplyColumnsListData.records" :key="row.sn || index">
-          <div>{{ row.createTime }}</div>
-          <div class="wallet-detail">{{ row.sn }}</div>
-          <div class="wallet-money" :class="row.applyStatus === 'VIA_AUDITING' ? 'is-plus' : ''">
-            {{ $filters.unitPrice(row.applyMoney, row.applyStatus === 'VIA_AUDITING' ? '+ ¥' : '¥') }}
+      <div v-show="activeWalletTab === 'log'">
+        <empty v-if="!(logColumnsData.records || []).length" />
+        <div v-else class="wallet-list log-list">
+          <div class="wallet-head">
+            <span>时间</span>
+            <span>金额</span>
+            <span>变动日志</span>
           </div>
-          <div>{{ withdrawStatusText(row.applyStatus) }}</div>
-          <div>{{ row.inspectTime || '—' }}</div>
-          <div class="wallet-detail">{{ row.inspectRemark || '—' }}</div>
+          <div
+            class="wallet-row"
+            v-for="(row, index) in logColumnsData.records"
+            :key="row.id || index"
+          >
+            <div class="wallet-time">{{ row.createTime }}</div>
+            <div class="wallet-money" :class="Number(row.money) > 0 ? 'is-plus' : 'is-minus'">
+              <span v-if="Number(row.money) > 0">{{ $filters.unitPrice(row.money, "+ ¥") }}</span>
+              <span v-else-if="Number(row.money) < 0">
+                {{ $filters.unitPrice(0 - Number(row.money), "- ¥") }}
+              </span>
+            </div>
+            <div class="wallet-detail">{{ row.detail }}</div>
+          </div>
+        </div>
+        <div class="page-size">
+          <el-pagination
+            v-model:current-page="walletForm.pageNumber"
+            v-model:page-size="walletForm.pageSize"
+            :page-sizes="[20, 50, 100]"
+            :total="logColumnsData.total"
+            @current-change="changePage"
+            @size-change="changePageSize"
+            layout="total, sizes, prev, pager, next, jumper"
+          ></el-pagination>
         </div>
       </div>
-      <div class="page-size">
-        <el-pagination v-model:current-page="withdrawApplyForm.pageNumber" v-model:page-size="withdrawApplyForm.pageSize"
-          :page-sizes="[20, 50, 100]" :total="withdrawApplyColumnsListData.total" @current-change="withdrawChangePage"
-          @size-change="withdrawChangePageSize" layout="total, sizes, prev, pager, next, jumper"></el-pagination>
+
+      <div v-show="activeWalletTab === 'recharge'">
+        <empty v-if="!(rechargeListData.records || []).length" />
+        <div v-else class="wallet-list recharge-list">
+          <div class="wallet-head">
+            <span>充值时间</span>
+            <span>支付单号</span>
+            <span>充值金额</span>
+            <span>支付状态</span>
+            <span>支付方式</span>
+            <span>支付时间</span>
+          </div>
+          <div
+            class="wallet-row"
+            v-for="(row, index) in rechargeListData.records"
+            :key="row.rechargeSn || index"
+          >
+            <div>{{ row.createTime }}</div>
+            <div class="wallet-detail">{{ row.rechargeSn }}</div>
+            <div class="wallet-money" :class="row.payStatus === 'PAID' ? 'is-plus' : ''">
+              {{ $filters.unitPrice(row.rechargeMoney, row.payStatus === "PAID" ? "+ ¥" : "¥") }}
+            </div>
+            <div>{{ rechargeStatusText(row.payStatus) }}</div>
+            <div>{{ rechargeWayText(row.rechargeWay) }}</div>
+            <div>{{ row.payTime || "—" }}</div>
+          </div>
+        </div>
+        <div class="page-size">
+          <el-pagination
+            v-model:current-page="rechargeForm.pageNumber"
+            v-model:page-size="rechargeForm.pageSize"
+            :page-sizes="[20, 50, 100]"
+            :total="rechargeListData.total"
+            @current-change="rechargeChangePage"
+            @size-change="rechargeChangePageSize"
+            layout="total, sizes, prev, pager, next, jumper"
+          ></el-pagination>
+        </div>
       </div>
-    </div>
+
+      <div v-show="activeWalletTab === 'withdrawApply'">
+        <empty v-if="!(withdrawApplyColumnsListData.records || []).length" />
+        <div v-else class="wallet-list withdraw-list">
+          <div class="wallet-head">
+            <span>申请时间</span>
+            <span>提现单号</span>
+            <span>提现金额</span>
+            <span>提现状态</span>
+            <span>审核时间</span>
+            <span>审核备注</span>
+          </div>
+          <div
+            class="wallet-row"
+            v-for="(row, index) in withdrawApplyColumnsListData.records"
+            :key="row.sn || index"
+          >
+            <div>{{ row.createTime }}</div>
+            <div class="wallet-detail">{{ row.sn }}</div>
+            <div class="wallet-money" :class="row.applyStatus === 'VIA_AUDITING' ? 'is-plus' : ''">
+              {{
+                $filters.unitPrice(row.applyMoney, row.applyStatus === "VIA_AUDITING" ? "+ ¥" : "¥")
+              }}
+            </div>
+            <div>{{ withdrawStatusText(row.applyStatus) }}</div>
+            <div>{{ row.inspectTime || "—" }}</div>
+            <div class="wallet-detail">{{ row.inspectRemark || "—" }}</div>
+          </div>
+        </div>
+        <div class="page-size">
+          <el-pagination
+            v-model:current-page="withdrawApplyForm.pageNumber"
+            v-model:page-size="withdrawApplyForm.pageSize"
+            :page-sizes="[20, 50, 100]"
+            :total="withdrawApplyColumnsListData.total"
+            @current-change="withdrawChangePage"
+            @size-change="withdrawChangePageSize"
+            layout="total, sizes, prev, pager, next, jumper"
+          ></el-pagination>
+        </div>
+      </div>
     </UserCenterLayout>
   </div>
 </template>
@@ -184,13 +231,26 @@ import { computed, onMounted, reactive, ref } from "vue";
 import { useRouter } from "vue-router";
 import type { FormInstance } from "element-plus";
 import { Message } from "@/utils/message";
-import {getDepositLog, getMembersWallet, getRecharge, getWithdrawApply, recharge as apiRecharge, withdrawalApply as apiWithdrawalApply} from '@/api/member';
-import {withdrawalSettingVO} from "@/api/pay";
-import { Edit } from '@element-plus/icons-vue';
-import { asDict, asNumber, asString, asVo } from '@/types/vo/common';
-import type { PageData, PageQuery, RechargeRow, WalletLogRow, WithdrawRow } from '@/types/vo/common';
+import {
+  getDepositLog,
+  getMembersWallet,
+  getRecharge,
+  getWithdrawApply,
+  recharge as apiRecharge,
+  withdrawalApply as apiWithdrawalApply,
+} from "@/api/member";
+import { withdrawalSettingVO } from "@/api/pay";
+import { Edit } from "@element-plus/icons-vue";
+import { asDict, asNumber, asString, asVo } from "@/types/vo/common";
+import type {
+  PageData,
+  PageQuery,
+  RechargeRow,
+  WalletLogRow,
+  WithdrawRow,
+} from "@/types/vo/common";
 
-defineOptions({ name: 'money-management' });
+defineOptions({ name: "money-management" });
 
 /** 充值金额表单（el-input v-model 需要 string | number） */
 type RechargeForm = { price: string | number };
@@ -235,61 +295,57 @@ const modal = ref(false); // 余额充值
 const withdrawApplyModal = ref(false); // 提现申请
 const formData = reactive<RechargeForm>({
   // 充值金额
-  price: 1
+  price: 1,
 });
 // 提现金额
 const withdrawApplyFormData = reactive<WithdrawForm>({
   price: 1,
   minPrice: 1,
-  type: '',
-  realName: '',
-  connectNumber: '',
+  type: "",
+  realName: "",
+  connectNumber: "",
 });
 // 余额日志
 const walletForm = reactive<PageQuery>({
   // 搜索框初始化对象
   pageNumber: 1,
-  pageSize: 20
+  pageSize: 20,
 });
 // 充值记录
 const rechargeForm = reactive<PageQuery>({
   // 搜索框初始化对象
   pageNumber: 1, // 当前页数
-  pageSize: 20 // 页面大小
+  pageSize: 20, // 页面大小
 });
 // 提现记录
 const withdrawApplyForm = reactive<PageQuery>({
   // 搜索框初始化对象
   pageNumber: 1, // 当前页数
-  pageSize: 20 // 页面大小
+  pageSize: 20, // 页面大小
 });
 // 提现申请校验
 const withdrawApplyFormValidate = {
   price: [
-    {required: true, message: '请输入大于0小于9999的合法提现金额'},
+    { required: true, message: "请输入大于0小于9999的合法提现金额" },
     {
       pattern: /^[1-9]\d{0,3}(\.\d{1,2})?$/,
-      message: '请输入大于0小于9999的合法提现金额',
-      trigger: 'change'
-    }
+      message: "请输入大于0小于9999的合法提现金额",
+      trigger: "change",
+    },
   ],
-  realName: [
-    {required: true, message: '请输入真实姓名'},
-  ],
-  connectNumber: [
-    {required: true, message: '请输入第三方登录账号'},
-  ],
+  realName: [{ required: true, message: "请输入真实姓名" }],
+  connectNumber: [{ required: true, message: "请输入第三方登录账号" }],
 };
 
 const formValidate = {
   price: [
-    {required: true, message: '请输入大于等于1小于9999的合法充值金额'},
+    { required: true, message: "请输入大于等于1小于9999的合法充值金额" },
     {
       pattern: /^[1-9]\d{0,3}(\.\d{1,2})?$/,
-      message: '请输入大于等于1小于9999的合法充值金额',
-      trigger: 'change'
-    }
-  ]
+      message: "请输入大于等于1小于9999的合法充值金额",
+      trigger: "change",
+    },
+  ],
 };
 
 const logColumnsData = ref<PageData<WalletLogRow>>({});
@@ -310,7 +366,7 @@ function init() {
     memberDeposit.value = Number(wallet.memberWallet) || 0;
   });
   getDepositLog(walletForm).then((res) => {
-    if (res.message === 'success') {
+    if (res.message === "success") {
       logColumnsData.value = asVo<PageData<WalletLogRow>>(res.result);
     }
   });
@@ -318,13 +374,13 @@ function init() {
 
 function tabPaneChange(v: string) {
   activeWalletTab.value = v;
-  if (v === 'recharge') {
+  if (v === "recharge") {
     getRechargeData();
   }
-  if (v === 'log') {
+  if (v === "log") {
     init();
   }
-  if (v === 'withdrawApply') {
+  if (v === "withdrawApply") {
     getWithdrawApplyData();
   }
 }
@@ -335,7 +391,7 @@ function handleTabChange(index: number) {
 // 充值记录
 function getRechargeData() {
   getRecharge(rechargeForm).then((res) => {
-    if (res.message === 'success') {
+    if (res.message === "success") {
       rechargeListData.value = asVo<PageData<RechargeRecord>>(res.result);
     }
   });
@@ -343,30 +399,34 @@ function getRechargeData() {
 // 提现记录
 function getWithdrawApplyData() {
   getWithdrawApply(withdrawApplyForm).then((res) => {
-    if (res.message === 'success') {
+    if (res.message === "success") {
       withdrawApplyColumnsListData.value = asVo<PageData<WithdrawRecord>>(res.result);
     }
   });
 }
 
-function rechargeStatusText (status?: string): string {
-  const map: Record<string, string> = { PAID: '已付款', UNPAID: '未付款', CANCEL: '已取消' }
-  return (status && map[status]) || status || '—'
+function rechargeStatusText(status?: string): string {
+  const map: Record<string, string> = { PAID: "已付款", UNPAID: "未付款", CANCEL: "已取消" };
+  return (status && map[status]) || status || "—";
 }
 
-function rechargeWayText (way?: string): string {
-  const map: Record<string, string> = { ALIPAY: '支付宝', WECHAT: '微信', BANK_TRANSFER: '线下转账' }
-  return (way && map[way]) || way || '—'
-}
-
-function withdrawStatusText (status?: string): string {
+function rechargeWayText(way?: string): string {
   const map: Record<string, string> = {
-    APPLY: '申请中',
-    VIA_AUDITING: '审核通过',
-    SUCCESS: '提现成功',
-    ERROR: '提现失败'
-  }
-  return (status && map[status]) || '审核拒绝'
+    ALIPAY: "支付宝",
+    WECHAT: "微信",
+    BANK_TRANSFER: "线下转账",
+  };
+  return (way && map[way]) || way || "—";
+}
+
+function withdrawStatusText(status?: string): string {
+  const map: Record<string, string> = {
+    APPLY: "申请中",
+    VIA_AUDITING: "审核通过",
+    SUCCESS: "提现成功",
+    ERROR: "提现失败",
+  };
+  return (status && map[status]) || "审核拒绝";
 }
 // 余额日志
 function changePage(v: number) {
@@ -411,10 +471,10 @@ function rechargePrice() {
   formDataRef.value?.validate((valid) => {
     if (valid) {
       apiRecharge(formData).then((res) => {
-        if (res.message === 'success') {
+        if (res.message === "success") {
           router.push({
-            path: '/payment',
-            query: {orderType: 'RECHARGE', sn: String(asDict(res.result).rechargeSn ?? '')}
+            path: "/payment",
+            query: { orderType: "RECHARGE", sn: String(asDict(res.result).rechargeSn ?? "") },
           });
         }
       });
@@ -426,9 +486,9 @@ function withdrawalApply() {
   withdrawApplyModal.value = true;
   withdrawApplyFormData.minPrice = 1;
   withdrawApplyFormData.price = 1;
-  withdrawApplyFormData.type = '';
-  withdrawApplyFormData.realName = '';
-  withdrawApplyFormData.connectNumber = '';
+  withdrawApplyFormData.type = "";
+  withdrawApplyFormData.realName = "";
+  withdrawApplyFormData.connectNumber = "";
   withdrawalSettingVO().then((res) => {
     if (res.code === 200) {
       const setting = asDict(res.result);
@@ -444,7 +504,7 @@ function withdrawal() {
     if (valid) {
       apiWithdrawalApply(withdrawApplyFormData).then((res) => {
         if (res && res.success) {
-          Message.success('提现申请成功，关注提现状态');
+          Message.success("提现申请成功，关注提现状态");
           withdrawApplyModal.value = false;
           init(); // 余额查询
           getWithdrawApplyData(); // 提现记录
@@ -483,7 +543,7 @@ function withdrawal() {
     line-height: 1.2;
 
     &.is-muted {
-      color: #171A26;
+      color: #171a26;
       font-size: 22px;
     }
   }
@@ -530,7 +590,7 @@ function withdrawal() {
 .wallet-row {
   padding: 14px 8px;
   border-top: 1px solid #f0f0f0;
-  color: #171A26;
+  color: #171a26;
   font-size: 14px;
   line-height: 22px;
 }

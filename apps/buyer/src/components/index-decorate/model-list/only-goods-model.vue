@@ -1,7 +1,7 @@
 <template>
   <div class="goods-type-wrapper">
     <!-- 商品部分 -->
-    <div class="only-goods-list flex" >
+    <div class="only-goods-list flex">
       <div
         class="only-goods-list-item"
         v-for="(item, index) in data.options.list"
@@ -17,15 +17,12 @@
         </div>
       </div>
     </div>
-
   </div>
 </template>
 
 <script setup lang="ts">
-
 import { useRouter } from "vue-router";
 import { openLink } from "@/utils/buyer-login";
-
 
 defineOptions({ name: "onlyGoodsList" });
 
@@ -38,19 +35,17 @@ defineProps({
 
 const router = useRouter();
 
-
 function handleClick(val: { url?: string; [key: string]: unknown }) {
   openLink(val.url ?? "", router); // 未配置链接时 openLink 内部直接返回
 }
 </script>
 
 <style scoped lang="scss">
-
 .goods-type-wrapper {
   position: relative;
 }
-.del-btn{
-  margin-left:10px;
+.del-btn {
+  margin-left: 10px;
 }
 .tab-bar {
   margin-bottom: 20px;

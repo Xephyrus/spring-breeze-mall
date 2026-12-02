@@ -41,7 +41,9 @@
             <img v-if="showLogo" class="shop-street-logo" :src="shop.logo" alt="" />
             <div class="shop-street-meta">
               <div class="shop-street-name-row">
-                <div v-if="showName" class="shop-street-name" :style="nameStyle">{{ shop.name }}</div>
+                <div v-if="showName" class="shop-street-name" :style="nameStyle">
+                  {{ shop.name }}
+                </div>
                 <span class="shop-street-tag" v-if="isSelf(shop)">自营</span>
               </div>
               <div class="shop-street-desc">热卖好物甄选中</div>
@@ -60,7 +62,8 @@
             </div>
             <div class="street-goods-name">{{ goods.name }}</div>
             <div class="street-goods-price">
-              <span class="street-goods-symbol">¥</span>{{ $filters.unitPrice(goods.price) }}
+              <span class="street-goods-symbol">¥</span>
+              {{ $filters.unitPrice(goods.price) }}
             </div>
           </div>
         </div>
@@ -128,7 +131,6 @@ interface TplShopRes extends TplShopOptions {
   titleColor?: string;
   result?: unknown;
 }
-
 
 import { getGoodsListData } from "@/api/goods";
 
@@ -219,24 +221,16 @@ export default defineComponent({
       return this.res && this.res.paddingTop !== undefined;
     },
     titleStyle() {
-      return this.styled && this.res.titleColor
-        ? { color: this.res.titleColor }
-        : {};
+      return this.styled && this.res.titleColor ? { color: this.res.titleColor } : {};
     },
     nameStyle() {
-      return this.styled && this.res.nameColor
-        ? { color: this.res.nameColor }
-        : {};
+      return this.styled && this.res.nameColor ? { color: this.res.nameColor } : {};
     },
     moreStyle() {
-      return this.styled && this.res.moreColor
-        ? { color: this.res.moreColor }
-        : {};
+      return this.styled && this.res.moreColor ? { color: this.res.moreColor } : {};
     },
     logoStyle() {
-      return this.styled
-        ? { borderRadius: `${(Number(this.res.imgRadius) || 0) / 2}px` }
-        : {};
+      return this.styled ? { borderRadius: `${(Number(this.res.imgRadius) || 0) / 2}px` } : {};
     },
     wrapperStyle() {
       if (!this.styled) {
@@ -287,11 +281,11 @@ export default defineComponent({
       if (!shop) return false;
       return Boolean(
         shop.selfOperated === true ||
-        shop.selfOperated === 'true' ||
+        shop.selfOperated === "true" ||
         shop.selfOperated === 1 ||
-        shop.selfOperated === '1' ||
-        (shop.name && shop.name.includes('自营')) ||
-        (shop.storeName && shop.storeName.includes('自营'))
+        shop.selfOperated === "1" ||
+        (shop.name && shop.name.includes("自营")) ||
+        (shop.storeName && shop.storeName.includes("自营")),
       );
     },
     loadGoodsImages() {
@@ -305,9 +299,7 @@ export default defineComponent({
           goodsStatus: "UPPER",
         })
           .then((res) => {
-            const page = res?.result as
-              | { records?: Array<Record<string, unknown>> }
-              | undefined;
+            const page = res?.result as { records?: Array<Record<string, unknown>> } | undefined;
             const records = page?.records ?? [];
             this.goodsMap[shop.id] = records
               .map((goods) => ({
@@ -426,7 +418,12 @@ export default defineComponent({
   display: flex;
   align-items: center;
   gap: 4px;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.25) 35%, rgba(0, 0, 0, 0.72) 100%);
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0) 0%,
+    rgba(0, 0, 0, 0.25) 35%,
+    rgba(0, 0, 0, 0.72) 100%
+  );
 }
 .shop-card-logo {
   flex-shrink: 0;

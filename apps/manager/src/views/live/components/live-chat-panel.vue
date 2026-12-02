@@ -20,7 +20,11 @@
           <div class="chat-text">{{ msg.message }}</div>
         </div>
       </div>
-      <el-empty v-if="!messageList.length && !initError && !initializing" :image-size="64" description="暂无聊天消息" />
+      <el-empty
+        v-if="!messageList.length && !initError && !initializing"
+        :image-size="64"
+        description="暂无聊天消息"
+      />
       <div ref="bottomAnchorRef" class="chat-bottom-anchor" />
     </div>
 
@@ -99,7 +103,7 @@ watch(
       bootstrapChat();
     }
   },
-  { immediate: true }
+  { immediate: true },
 );
 
 watch(imGroupId, (id) => {
@@ -113,7 +117,7 @@ watch(
     if (val && canInitChat.value && !chatInited.value) {
       bootstrapChat();
     }
-  }
+  },
 );
 
 watch(
@@ -124,7 +128,7 @@ watch(
     if (props.active && canInitChat.value) {
       bootstrapChat();
     }
-  }
+  },
 );
 
 watch(
@@ -145,7 +149,7 @@ watch(
       }
     }
   },
-  { deep: true }
+  { deep: true },
 );
 
 onBeforeUnmount(() => {

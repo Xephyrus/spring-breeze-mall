@@ -33,7 +33,12 @@
         </el-form>
 
         <el-table :data="items" border class="item-table" style="width: 100%">
-          <el-table-column prop="goodsName" label="商品名称" class-name="goods-name-col" width="200">
+          <el-table-column
+            prop="goodsName"
+            label="商品名称"
+            class-name="goods-name-col"
+            width="200"
+          >
             <template #default="{ row }">{{ row.goodsName }}</template>
           </el-table-column>
           <el-table-column prop="skuId" label="SKU ID" class-name="sku-id-col" width="200">
@@ -60,16 +65,24 @@
         </el-table>
 
         <div class="footer-actions mt_20">
-          <el-button type="primary" :loading="submitLoading" @click="handleSubmit">确认入库</el-button>
+          <el-button type="primary" :loading="submitLoading" @click="handleSubmit">
+            确认入库
+          </el-button>
         </div>
       </template>
 
       <template v-else>
         <el-descriptions :column="2" border>
           <el-descriptions-item label="入库单号">{{ detail.inboundSn }}</el-descriptions-item>
-          <el-descriptions-item label="采购单ID">{{ detail.procurementOrderId }}</el-descriptions-item>
-          <el-descriptions-item label="本次入库数量">{{ totalInboundQuantity }}</el-descriptions-item>
-          <el-descriptions-item label="入库成本">￥{{ formatMoney(detail.totalCost) }}</el-descriptions-item>
+          <el-descriptions-item label="采购单ID">
+            {{ detail.procurementOrderId }}
+          </el-descriptions-item>
+          <el-descriptions-item label="本次入库数量">
+            {{ totalInboundQuantity }}
+          </el-descriptions-item>
+          <el-descriptions-item label="入库成本">
+            ￥{{ formatMoney(detail.totalCost) }}
+          </el-descriptions-item>
           <el-descriptions-item label="操作人">{{ detail.operatorName }}</el-descriptions-item>
           <el-descriptions-item label="入库时间">{{ detail.inboundTime }}</el-descriptions-item>
         </el-descriptions>
@@ -87,7 +100,12 @@
           </el-form-item>
         </el-form>
         <el-table :data="inboundItems" border class="mt_10 item-table" style="width: 100%">
-          <el-table-column prop="goodsName" label="商品名称" class-name="goods-name-col" width="200">
+          <el-table-column
+            prop="goodsName"
+            label="商品名称"
+            class-name="goods-name-col"
+            width="200"
+          >
             <template #default="{ row }">{{ row.goodsName }}</template>
           </el-table-column>
           <el-table-column prop="skuId" label="SKU ID" class-name="sku-id-col" width="200">
@@ -176,10 +194,7 @@ const certificateImageList = ref<string[]>([]);
 const pageTitle = computed(() => (readonly.value ? "入库单详情" : "新建入库单"));
 
 const totalInboundQuantity = computed(() =>
-  (inboundItems.value || []).reduce(
-    (sum, item) => sum + (Number(item.inboundQuantity) || 0),
-    0
-  )
+  (inboundItems.value || []).reduce((sum, item) => sum + (Number(item.inboundQuantity) || 0), 0),
 );
 
 onMounted(() => {
@@ -225,9 +240,7 @@ function loadPendingOrders() {
     status: "",
   }).then((res) => {
     if (res.success) {
-      const page = res.result as unknown as
-        | { records?: PurchaseOrderOption[] }
-        | undefined;
+      const page = res.result as unknown as { records?: PurchaseOrderOption[] } | undefined;
       orderOptions.value = (page?.records ?? []).filter((order) =>
         ["PENDING_INBOUND", "PARTIAL_INBOUND"].includes(String(order.status ?? "")),
       );

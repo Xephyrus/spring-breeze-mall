@@ -1,6 +1,6 @@
 <template>
-  <div class="cate-nav" :class="{'fixed-show':useClass == 'fixed-show'}">
-    <div class="nav-con" :class="{'background-white':useClass == 'background-white'}">
+  <div class="cate-nav" :class="{ 'fixed-show': useClass == 'fixed-show' }">
+    <div class="nav-con" :class="{ 'background-white': useClass == 'background-white' }">
       <div
         class="all-categories hover-pointer"
         @mouseenter="showFirstLists"
@@ -8,7 +8,7 @@
       >
         商品分类
       </div>
-      <ul class="nav-item " v-if="showNavBar">
+      <ul class="nav-item" v-if="showNavBar">
         <li
           class="nav-lis flex flex-a-c flex-j-c"
           v-for="(item, index) in navList.list"
@@ -23,16 +23,13 @@
     <!-- 全部商品分类 -->
     <div
       class="cate-list"
-      :style="{'top':!showNavBar ?'60px':'46px'}"
+      :style="{ top: !showNavBar ? '60px' : '46px' }"
       v-show="showAlways || showFirstList"
       @mouseenter="showFirstList = true"
       @mouseleave="closePanel"
     >
       <!-- 第一级分类 -->
-      <div
-        class="nav-side"
-        :class="{ 'large-nav': large, 'opacity-nav': opacity }"
-      >
+      <div class="nav-side" :class="{ 'large-nav': large, 'opacity-nav': opacity }">
         <ul>
           <li
             v-for="(item, index) in cateList"
@@ -54,25 +51,18 @@
         @mouseleave="panel = false"
       >
         <div class="nav-detail-item">
-          <template v-for="(item,index) in panelData">
-            <span
-              @click="goGoodsList(item.id,item.parentId)"
-              v-if="index < 8"
-              :key="index"
-              >{{ item.name }}<el-icon><ArrowRight /></el-icon></span>
+          <template v-for="(item, index) in panelData">
+            <span @click="goGoodsList(item.id, item.parentId)" v-if="index < 8" :key="index">
+              {{ item.name }}
+              <el-icon><ArrowRight /></el-icon>
+            </span>
           </template>
         </div>
         <ul>
-          <li
-            v-for="(items, index) in panelData"
-            :key="index"
-            class="detail-item-row"
-          >
-            <span
-              class="detail-item-title"
-              @click="goGoodsList(items.id, items.parentId)"
-            >
-              {{ items.name }} <el-icon><ArrowRight /></el-icon>
+          <li v-for="(items, index) in panelData" :key="index" class="detail-item-row">
+            <span class="detail-item-title" @click="goGoodsList(items.id, items.parentId)">
+              {{ items.name }}
+              <el-icon><ArrowRight /></el-icon>
               <span class="glyphicon glyphicon-menu-right"></span>
             </span>
             <div>
@@ -81,7 +71,9 @@
                 @click="goGoodsList(item.id, items.id, items.parentId)"
                 :key="subIndex"
                 class="detail-item"
-                >{{ item.name }}</span>
+              >
+                {{ item.name }}
+              </span>
             </div>
           </li>
         </ul>
@@ -129,7 +121,7 @@ const props = defineProps({
   },
   useClass: {
     type: null,
-    default: '',
+    default: "",
   },
 });
 
@@ -161,10 +153,7 @@ const navList = computed(() => {
 
 function showFirstLists() {
   showFirstList.value = true;
-  if (
-    localStorage.getItem("category") &&
-    localStorage.getItem("category_expiration_time")
-  ) {
+  if (localStorage.getItem("category") && localStorage.getItem("category_expiration_time")) {
     // this.getCate();
     // 如果缓存过期，则获取最新的信息
     if (new Date() > new Date(Number(localStorage.getItem("category_expiration_time")))) {
@@ -179,20 +168,22 @@ function showFirstLists() {
 function getCate() {
   // 获取分类数据
   if (props.hover) return false;
-  getCategory(0).then((res) => {
-    if (res.success) {
-      cateList.value = asArray<CateItem>(res.result);
-      appStore.setCategory(asArray<CategoryNode>(res.result));
-      // 过期时间
-      var expirationTime = new Date().setHours(new Date().getHours() + 1);
-      // 存放过期时间
-      localStorage.setItem("category_expiration_time", String(expirationTime));
-      // 存放分类信息
-      localStorage.setItem("category", JSON.stringify(res.result));
-    }
-  }).catch((err) => {
-    console.warn('获取分类失败', err);
-  });
+  getCategory(0)
+    .then((res) => {
+      if (res.success) {
+        cateList.value = asArray<CateItem>(res.result);
+        appStore.setCategory(asArray<CategoryNode>(res.result));
+        // 过期时间
+        var expirationTime = new Date().setHours(new Date().getHours() + 1);
+        // 存放过期时间
+        localStorage.setItem("category_expiration_time", String(expirationTime));
+        // 存放分类信息
+        localStorage.setItem("category", JSON.stringify(res.result));
+      }
+    })
+    .catch((err) => {
+      console.warn("获取分类失败", err);
+    });
 }
 
 function showDetail(index: number) {
@@ -224,10 +215,7 @@ function goGoodsList(id: Id, secondId?: Id, firstId?: Id) {
 }
 
 onMounted(() => {
-  if (
-    localStorage.getItem("category") &&
-    localStorage.getItem("category_expiration_time")
-  ) {
+  if (localStorage.getItem("category") && localStorage.getItem("category_expiration_time")) {
     // 如果缓存过期，则获取最新的信息
     if (new Date() > new Date(Number(localStorage.getItem("category_expiration_time")))) {
       getCate();
@@ -241,37 +229,36 @@ onMounted(() => {
 </script>
 
 <style scoped lang="scss">
-.background-white{
+.background-white {
   background: #fff;
 }
 .nav-lis:hover {
   color: $theme_color !important;
   cursor: pointer;
-
 }
-.nav-lis{
+.nav-lis {
   width: 103px;
   text-align: center;
   position: relative;
 }
-.fixed-show{
+.fixed-show {
   margin-top: 0 !important;
   width: 100%;
-  >.nav-con{
-  >.all-categories{
-    width: 100%;
-    align-items: center !important;
-    height: 60px;
-    display: inherit;
-    justify-content: center;
-    padding: 0 !important;
-  }
+  > .nav-con {
+    > .all-categories {
+      width: 100%;
+      align-items: center !important;
+      height: 60px;
+      display: inherit;
+      justify-content: center;
+      padding: 0 !important;
+    }
   }
 }
-.colum{
+.colum {
   height: 14.7px;
   opacity: 1;
-  border: 0.7px solid #CBC8C8;
+  border: 0.7px solid #cbc8c8;
   position: absolute;
   right: 0;
 }
@@ -296,12 +283,12 @@ onMounted(() => {
     border-top-left-radius: 4px;
     border-top-right-radius: 4px;
     padding-left: 16px;
-    background: #FFFFFF;
+    background: #ffffff;
     width: 263.2px;
     border-bottom: none;
     font-size: 15px;
     font-weight: 600;
-    color: #171A26;
+    color: #171a26;
     box-sizing: border-box;
   }
   .nav-item {
@@ -309,7 +296,7 @@ onMounted(() => {
     min-width: 0;
     height: 46px;
     border-radius: 10px;
-    background: #FFFFFF;
+    background: #ffffff;
     margin: 0 0 0 10px;
     padding: 0;
     line-height: 46px;
@@ -320,8 +307,7 @@ onMounted(() => {
       float: left;
       font-size: 15px;
       font-weight: 400;
-      color: #171A26;
-
+      color: #171a26;
 
       &:hover {
         color: $theme_color;
@@ -339,7 +325,7 @@ onMounted(() => {
 
 .nav-side {
   width: 263.2px;
-  color: #171A26;
+  color: #171a26;
   float: left;
   overflow: hidden;
   border-bottom-left-radius: 4px;
@@ -445,7 +431,7 @@ onMounted(() => {
   padding: 4px 0;
   font-size: 14px;
   font-weight: 600;
-  color: #171A26;
+  color: #171a26;
 
   .el-icon {
     font-size: 12px;
@@ -472,7 +458,7 @@ onMounted(() => {
   font-size: 14px;
   line-height: 28px;
   cursor: pointer;
-  color: #171A26;
+  color: #171a26;
   text-align: left;
 
   .glyphicon {

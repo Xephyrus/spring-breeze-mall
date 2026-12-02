@@ -3,11 +3,7 @@
     <!-- 拖拽栏 ，展示栏  -->
     <div class="model-view">
       <div class="model-view-menu">
-        <div
-          v-for="grp in modelGroups"
-          :key="grp.key"
-          class="model-group"
-        >
+        <div v-for="grp in modelGroups" :key="grp.key" class="model-group">
           <div class="model-group-title">{{ grp.title }}</div>
           <draggable
             class="model-view-menu-item"
@@ -65,21 +61,21 @@
                 </div>
                 <div v-if="element.hidden" class="floor-hidden-mask">已隐藏</div>
                 <div v-if="selected == index" class="floor-tools">
-                  <el-icon
-                    :class="{ disabled: index === 0 }"
-                    @click="moveComponent(index, -1)"
-                    ><Top
-                  /></el-icon>
+                  <el-icon :class="{ disabled: index === 0 }" @click="moveComponent(index, -1)">
+                    <Top />
+                  </el-icon>
                   <el-icon
                     :class="{ disabled: index === contentData.list.length - 1 }"
                     @click="moveComponent(index, 1)"
-                    ><Bottom
-                  /></el-icon>
+                  >
+                    <Bottom />
+                  </el-icon>
                   <el-icon @click="copyComponent(index)"><CopyDocument /></el-icon>
                   <el-icon @click="closeComponent(index)"><Delete /></el-icon>
-                  <el-icon @click="toggleHide(index)"
-                    ><View v-if="!element.hidden" /><Hide v-else
-                  /></el-icon>
+                  <el-icon @click="toggleHide(index)">
+                    <View v-if="!element.hidden" />
+                    <Hide v-else />
+                  </el-icon>
                 </div>
               </div>
             </template>
@@ -89,11 +85,7 @@
 
       <!-- 右侧栏 -->
       <div class="model-config">
-        <decorate
-          @handleDrawer="handleDrawer"
-          v-if="decorateData"
-          :res="decorateData"
-        ></decorate>
+        <decorate @handleDrawer="handleDrawer" v-if="decorateData" :res="decorateData"></decorate>
         <PanelPageSetting v-else :res="contentData" @update:res="applyPageSetting" />
       </div>
     </div>
@@ -208,7 +200,7 @@ function safeParsePageData(text: unknown): Partial<ContentData> | null {
     console.error(
       "[page-decoration] page_data 解析失败",
       error,
-      typeof text === "string" ? text.slice(0, 200) : text
+      typeof text === "string" ? text.slice(0, 200) : text,
     );
     ElMessage.error("页面数据已损坏，无法打开（请联系技术处理或新建页面）");
     return null;
@@ -228,7 +220,7 @@ watch(
   (val) => {
     appStore.styleStore = val;
   },
-  { deep: true, immediate: true }
+  { deep: true, immediate: true },
 );
 
 // 画布背景：背景色或背景图（拉伸/缩放/填充）
@@ -268,20 +260,19 @@ function cloneModel(model: ComponentModel) {
 // 初始化数据
 function init() {
   // 先读缓存，如果缓存有值则读缓存。
-  const cache = getStore('managerMobilePageCache')
-    if(cache){
-      Modal.confirm({
-      title: '提示',
-      content: '获取到本地有缓存数据，是否使用缓存数据？',
-      okText: '使用',
-      cancelText: '取消',
+  const cache = getStore("managerMobilePageCache");
+  if (cache) {
+    Modal.confirm({
+      title: "提示",
+      content: "获取到本地有缓存数据，是否使用缓存数据？",
+      okText: "使用",
+      cancelText: "取消",
       onOk: () => {
         const data = JSON.parse(cache);
         contentData.value = mergePageData(data);
-      }
+      },
     });
-
-    }
+  }
   if (!route.query.id) {
     if (route.query.mode !== "add" && (!route.query.pagetype || route.query.pagetype === "INDEX")) {
       API_Other.getHomeList({
@@ -290,8 +281,13 @@ function init() {
         pageType: "INDEX",
         pageClientType: "H5",
       }).then((res) => {
-        const records = ((res?.result?.records ?? []) as unknown as Array<{ id?: string | number; name?: string; pageShow?: string }>);
-        const active = records.find((row: { pageShow?: string }) => row.pageShow === "OPEN") || records[0];
+        const records = (res?.result?.records ?? []) as unknown as Array<{
+          id?: string | number;
+          name?: string;
+          pageShow?: string;
+        }>;
+        const active =
+          records.find((row: { pageShow?: string }) => row.pageShow === "OPEN") || records[0];
         if (!active || !active.id) return;
         router.replace({
           path: route.path,
@@ -335,7 +331,6 @@ function init() {
       handleComponent(first, 0);
     }
   });
-
 }
 
 // 中间组件拖动，右侧数据绑定不变
@@ -427,18 +422,14 @@ function handleDrawer(val: ComponentModel) {
               title1: val.subName,
               color1: val.subColor,
               bk_color: val.subBkColor,
-              data: infoRes.result.commodityList
-                ? infoRes.result.commodityList.splice(0, 2)
-                : [],
+              data: infoRes.result.commodityList ? infoRes.result.commodityList.splice(0, 2) : [],
             });
           }
         });
       });
     } else {
       API_Promotions.getAllPromotion().then((res) => {
-        const exist = floorOptions?.list.find(
-          (item) => item.type === val.promotionsType
-        );
+        const exist = floorOptions?.list.find((item) => item.type === val.promotionsType);
 
         if (res.success && !exist) {
           floorOptions?.list.push({
@@ -473,9 +464,7 @@ function handleDrawer(val: ComponentModel) {
       },
       model: val.type,
     };
-    contentData.value.list = JSON.parse(
-      JSON.stringify(contentData.value.list)
-    );
+    contentData.value.list = JSON.parse(JSON.stringify(contentData.value.list));
     decorateData.value = contentData.value.list[newIndex] as unknown as WapLegacyComponent;
   }
 }
@@ -486,10 +475,7 @@ function packageModel(val: ComponentModel, newIndex: number) {
   // 先占位（vuedraggable 的 add 事件期望该位置已有元素），稍后整体覆盖
   contentData.value.list[newIndex] = {} as WapComponent;
   // 与 cloneModel 保持一致：魔方插入时同样落到默认风格，避免"拖进来没有图"
-  contentData.value.list[newIndex] = packageFloorModel(
-    val,
-    modelData as ComponentModel[]
-  );
+  contentData.value.list[newIndex] = packageFloorModel(val, modelData as ComponentModel[]);
 }
 // 拖动
 function handleContentlAdd(evt: { newIndex?: number }) {

@@ -72,7 +72,7 @@
         您当前选择：
         <span v-if="selectedTypeTitle">{{ selectedTypeTitle }}</span>
         <span v-else>未选择商品类型</span>
-        <span v-show="category[0].name"> ／ {{ category[0].name }}</span>
+        <span v-show="category[0].name">／ {{ category[0].name }}</span>
         <span v-show="category[1].name">> {{ category[1].name }}</span>
         <span v-show="category[2].name">> {{ category[2].name }}</span>
       </p>
@@ -304,7 +304,10 @@ defineExpose({ selectGoodsType });
   background: #fff;
   text-align: left;
   cursor: pointer;
-  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s,
+    background 0.2s;
 }
 
 .goods-type-card:hover {

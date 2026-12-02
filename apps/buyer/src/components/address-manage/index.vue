@@ -12,8 +12,10 @@
           <el-input v-model="formData.name" style="width: 600px"></el-input>
         </el-form-item>
         <el-form-item label="收件地区" prop="address">
-          {{ formData.address || '暂无地址' }}
-          <el-button type="primary" style="margin-left: 10px;" size="small" @click="mapRef?.open()">选择</el-button>
+          {{ formData.address || "暂无地址" }}
+          <el-button type="primary" style="margin-left: 10px" size="small" @click="mapRef?.open()">
+            选择
+          </el-button>
         </el-form-item>
         <el-form-item label="详细地址" prop="detail">
           <el-input v-model="formData.detail" style="width: 600px"></el-input>
@@ -34,10 +36,14 @@
           <el-switch v-model="formData.isDefault" />
         </el-form-item>
       </el-form>
-      <template #footer><div class="mt_20">
-        <el-button @click="hide">取消</el-button>
-        <el-button type="primary" class="mr_10" :loading="loading" @click="save">保存收货地址</el-button>
-      </div></template>
+      <template #footer>
+        <div class="mt_20">
+          <el-button @click="hide">取消</el-button>
+          <el-button type="primary" class="mr_10" :loading="loading" @click="save">
+            保存收货地址
+          </el-button>
+        </div>
+      </template>
     </el-dialog>
     <multipleMap ref="mapRef" @callback="getAddress"></multipleMap>
   </div>
@@ -50,43 +56,40 @@ import { ref, watch } from "vue";
 import type { FormInstance } from "element-plus";
 import { Message } from "@/utils/message";
 import multipleMap from "@/components/map/multiple-map.vue";
-import {
-  newMemberAddress,
-  editMemberAddress,
-  getAddrDetail
-} from '@/api/address';
+import { newMemberAddress, editMemberAddress, getAddrDetail } from "@/api/address";
 
-defineOptions({ name: 'addressManage' });
+defineOptions({ name: "addressManage" });
 
 const props = defineProps({
-  id: { // 传入的地址id
-    defalut: '',
-    type: String
-  }
+  id: {
+    // 传入的地址id
+    defalut: "",
+    type: String,
+  },
 });
 
-const emit = defineEmits(['change']);
+const emit = defineEmits(["change"]);
 
 const showAddr = ref(false); // 控制模态框显隐
-const formData = ref<AddressRow>({ // 表单数据
-  isDefault: false
+const formData = ref<AddressRow>({
+  // 表单数据
+  isDefault: false,
 });
 
-const ruleInline = { // 验证规则
-  name: [{ required: true, message: '请输入收件人姓名', trigger: 'blur' }],
-  address: [{ required: true, message: '请输入地址', trigger: 'change' }],
-  detail: [
-    { required: true, message: '请输入详细地址', trigger: 'blur' }
-  ],
+const ruleInline = {
+  // 验证规则
+  name: [{ required: true, message: "请输入收件人姓名", trigger: "blur" }],
+  address: [{ required: true, message: "请输入地址", trigger: "change" }],
+  detail: [{ required: true, message: "请输入详细地址", trigger: "blur" }],
   mobile: [
-    { required: true, message: '手机号不能为空', trigger: 'blur' },
+    { required: true, message: "手机号不能为空", trigger: "blur" },
     {
-      type: 'string',
+      type: "string",
       pattern: /^1[3|4|5|6|7|8][0-9]{9}$/,
-      message: '手机号格式出错',
-      trigger: 'blur'
-    }
-  ]
+      message: "手机号格式出错",
+      trigger: "blur",
+    },
+  ],
 };
 
 const loading = ref(false); // 提交的加载状态
@@ -95,42 +98,51 @@ const formRef = ref<FormInstance | null>(null);
 
 const mapRef = ref<{ open: () => void } | null>(null);
 
-function save () { // 保存地址
+function save() {
+  // 保存地址
   formRef.value?.validate((valid: boolean) => {
     if (valid) {
       const params = JSON.parse(JSON.stringify(formData.value));
-      params.consigneeAddressPath = params.address.replace(/\s/g, ',');
+      params.consigneeAddressPath = params.address.replace(/\s/g, ",");
       delete params.address;
       loading.value = true;
       if (props.id) {
-        editMemberAddress(params).then((res) => {
-          loading.value = false;
-          if (res.success) {
-            Message.success('编辑地址成功');
-            emit('change', true);
-            hide();
-          }
-        }).catch(() => { loading.value = false; });
+        editMemberAddress(params)
+          .then((res) => {
+            loading.value = false;
+            if (res.success) {
+              Message.success("编辑地址成功");
+              emit("change", true);
+              hide();
+            }
+          })
+          .catch(() => {
+            loading.value = false;
+          });
       } else {
-        newMemberAddress(params).then((res) => {
-          loading.value = false;
-          if (res.success) {
-            Message.success('新增地址成功');
-            emit('change', true);
-            hide();
-          }
-        }).catch(() => { loading.value = false; });
+        newMemberAddress(params)
+          .then((res) => {
+            loading.value = false;
+            if (res.success) {
+              Message.success("新增地址成功");
+              emit("change", true);
+              hide();
+            }
+          })
+          .catch(() => {
+            loading.value = false;
+          });
       }
     }
   });
 }
 
-function getAddrById (id: Id) {
+function getAddrById(id: Id) {
   // 获取地址详情
   getAddrDetail(id).then((res) => {
     if (res.success) {
       const data = asVo<AddressRow>(res.result);
-      data.address = String(data.consigneeAddressPath ?? "").replace(/,/g, ' ');
+      data.address = String(data.consigneeAddressPath ?? "").replace(/,/g, " ");
       formData.value = data;
     }
   });
@@ -150,34 +162,35 @@ interface MapSelectionPayload {
   data?: VoRow[] | MapPickedAddress;
 }
 
-function getAddress (val: MapSelectionPayload) {
-   // 获取地图选择信息
-   if(val.type === 'select'){
+function getAddress(val: MapSelectionPayload) {
+  // 获取地图选择信息
+  if (val.type === "select") {
     const selected = Array.isArray(val.data) ? val.data : [];
-    const paths = selected.map((item) => item.name).join(',')
-    const ids = selected.map((item) => item.id).join(',')
-    formData.value.address = paths
-    formData.value.consigneeAddressIdPath = ids
-    const coord = String(selected[selected.length - 1]?.center ?? '').split(',')
-    formData.value.lat = coord[1]
-    formData.value.lon = coord[0]
-  }else{
+    const paths = selected.map((item) => item.name).join(",");
+    const ids = selected.map((item) => item.id).join(",");
+    formData.value.address = paths;
+    formData.value.consigneeAddressIdPath = ids;
+    const coord = String(selected[selected.length - 1]?.center ?? "").split(",");
+    formData.value.lat = coord[1];
+    formData.value.lon = coord[0];
+  } else {
     const picked = val.data;
     if (!picked || Array.isArray(picked)) return;
     formData.value.address = picked.addr;
-    formData.value.consigneeAddressIdPath = picked.addrId == null ? '' : String(picked.addrId);
+    formData.value.consigneeAddressIdPath = picked.addrId == null ? "" : String(picked.addrId);
     formData.value.detail = picked.address;
     formData.value.lat = picked.position?.lat;
     formData.value.lon = picked.position?.lng;
   }
-
 }
 
-function show () { // 地址模态框显示
+function show() {
+  // 地址模态框显示
   showAddr.value = true;
 }
 
-function hide () { // 地址模态框隐藏
+function hide() {
+  // 地址模态框隐藏
   showAddr.value = false;
 }
 
@@ -189,10 +202,10 @@ watch(
     if (v) {
       getAddrById(v);
     } else {
-      formData.value = {isDefault: false}
+      formData.value = { isDefault: false };
       formRef.value?.resetFields();
     }
-  }
+  },
 );
 </script>
 

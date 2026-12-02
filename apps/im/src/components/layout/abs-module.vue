@@ -25,9 +25,12 @@ const close = () => {
 };
 
 if (getNum() <= 2) {
-  setTimeout(() => {
-    isShow.value = true;
-  }, 1000 * 60 * 2);
+  setTimeout(
+    () => {
+      isShow.value = true;
+    },
+    1000 * 60 * 2,
+  );
 }
 </script>
 <style lang="scss" scoped>

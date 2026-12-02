@@ -7,7 +7,11 @@
         :list="modelData"
         :item-key="getModelKey"
         :clone="cloneModel"
-        v-bind="{ group: { name: 'model', pull: 'clone', put: false }, sort: false, handle: '.model-item' }"
+        v-bind="{
+          group: { name: 'model', pull: 'clone', put: false },
+          sort: false,
+          handle: '.model-item',
+        }"
         ghost-class="ghost"
       >
         <template #item="{ element: model }">
@@ -21,7 +25,7 @@
     <div class="show-content">
       <model-form ref="modelFormRef" :data="modelForm"></model-form>
     </div>
-    <div class="btn-bar" :class="{'top':isHiddenBar}">
+    <div class="btn-bar" :class="{ top: isHiddenBar }">
       <el-button type="primary" :loading="submitLoading" @click="saveTemplate">保存模板</el-button>
       <el-button class="ml_10" @click="resetTemplate">还原模板</el-button>
       <el-button class="ml_10" @click="witeLocalStore">将装修内容写入到本地</el-button>
@@ -57,20 +61,20 @@ const isHiddenBar = ref(true);
 const modelFormRef = ref<LooseValue>(null);
 
 onMounted(() => {
-  const settingRaw = window.localStorage.getItem('admin-setting');
-const setting: Record<string, unknown> = settingRaw ? JSON.parse(settingRaw) : {};
-  isHiddenBar.value = Boolean(setting.isUseTabsRouter)
-   const cache = getStore('managerPCPageCache')
+  const settingRaw = window.localStorage.getItem("admin-setting");
+  const setting: Record<string, unknown> = settingRaw ? JSON.parse(settingRaw) : {};
+  isHiddenBar.value = Boolean(setting.isUseTabsRouter);
+  const cache = getStore("managerPCPageCache");
   hasCache.value = !!cache;
-    if(cache){
-      Modal.confirm({
-      title: '提示',
-      content: '获取到本地有缓存数据，是否使用缓存数据？',
-      okText: '使用',
-      cancelText: '取消',
+  if (cache) {
+    Modal.confirm({
+      title: "提示",
+      content: "获取到本地有缓存数据，是否使用缓存数据？",
+      okText: "使用",
+      cancelText: "取消",
       onOk: () => {
         applyPageData(cache);
-      }
+      },
     });
   }
   getTemplateItem(queryId());
@@ -91,37 +95,37 @@ function cloneModel(model: ModelItem) {
   };
 }
 
-function clearCache(){
-  setStore('managerPCPageCache', '')
-  ElMessage.success('清除成功')
+function clearCache() {
+  setStore("managerPCPageCache", "");
+  ElMessage.success("清除成功");
 }
 
-function witeLocalStore(){
-  const data ={...modelForm.value}
+function witeLocalStore() {
+  const data = { ...modelForm.value };
   if (modelFormRef.value?.navList) data.list.unshift(modelFormRef.value.navList);
   if (modelFormRef.value?.topAdvert) data.list.unshift(modelFormRef.value.topAdvert);
-  setStore('managerPCPageCache', data)
-  ElMessage.success('写入成功')
+  setStore("managerPCPageCache", data);
+  ElMessage.success("写入成功");
 }
 
 function saveTemplate() {
-  submitTemplate(route.query.pageShow ? 'OPEN' : 'CLOSE')
+  submitTemplate(route.query.pageShow ? "OPEN" : "CLOSE");
 }
 
 function submitTemplate(pageShow: "OPEN" | "CLOSE") {
-  submitLoading.value = true
-  const form = JSON.parse(JSON.stringify(modelForm.value))
+  submitLoading.value = true;
+  const form = JSON.parse(JSON.stringify(modelForm.value));
   form.list.unshift(modelFormRef.value.navList);
   form.list.unshift(modelFormRef.value.topAdvert);
   const data = {
     id: route.query.id,
     pageData: JSON.stringify(form),
-    pageShow: route.query.pageType === 'SPECIAL' ? 'CLOSE' : pageShow,
-    pageClientType: 'PC',
+    pageShow: route.query.pageType === "SPECIAL" ? "CLOSE" : pageShow,
+    pageClientType: "PC",
   };
-  const pageId = String(Array.isArray(route.query.id) ? route.query.id[0] : route.query.id ?? "");
+  const pageId = String(Array.isArray(route.query.id) ? route.query.id[0] : (route.query.id ?? ""));
   API_floor.updateHome(pageId, data).then((res) => {
-    submitLoading.value = false
+    submitLoading.value = false;
     if (res.success) {
       ElMessage.success("保存模板成功");
     }
@@ -168,7 +172,7 @@ function applyPageData(raw: unknown) {
 /** 路由里的页面 id（同名参数可能出现多次，取第一个） */
 function queryId(): string {
   const raw = route.query.id;
-  return String(Array.isArray(raw) ? raw[0] ?? "" : raw ?? "");
+  return String(Array.isArray(raw) ? (raw[0] ?? "") : (raw ?? ""));
 }
 
 function getTemplateItem(id: string | number) {
@@ -179,11 +183,7 @@ function getTemplateItem(id: string | number) {
   });
 }
 
-watch(
-  modelForm,
-  function (_val: unknown) {},
-  { deep: true }
-);
+watch(modelForm, function (_val: unknown) {}, { deep: true });
 </script>
 <style lang="scss" scoped>
 .renovation {
@@ -225,7 +225,7 @@ watch(
     justify-content: center;
     gap: 4px;
     color: #999;
-    transition:0.15s;
+    transition: 0.15s;
     border-radius: 4px;
     &:hover {
       background: $theme_color;
@@ -270,7 +270,7 @@ watch(
   box-shadow: 1px 1px 10px #999;
   z-index: 99;
 }
-.top{
+.top {
   top: 100px;
 }
 </style>

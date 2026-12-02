@@ -152,9 +152,11 @@ function downLoad(): void {
         document.body.removeChild(link);
       } else {
         // 旧版 IE/Edge 专有 API，标准库里没有声明
-        (navigator as unknown as {
-          msSaveBlob?: (blob: Blob, name: string) => void;
-        }).msSaveBlob?.(blob, "批量发货导入模板.xls");
+        (
+          navigator as unknown as {
+            msSaveBlob?: (blob: Blob, name: string) => void;
+          }
+        ).msSaveBlob?.(blob, "批量发货导入模板.xls");
       }
     })
     .catch(() => {});

@@ -69,7 +69,9 @@
         <el-table-column label="操作" width="130" align="center" fixed="right">
           <template #default="{ row }">
             <div v-if="row" class="ops">
-              <a class="link-text" v-if="row.distributionCashStatus != 'APPLY'" @click="view(row)">查看</a>
+              <a class="link-text" v-if="row.distributionCashStatus != 'APPLY'" @click="view(row)">
+                查看
+              </a>
               <a class="link-text" v-else @click="edit(row)">审核</a>
             </div>
           </template>
@@ -77,7 +79,20 @@
       </el-table>
 
       <div class="mt_10 page padding-row" style="display: flex; justify-content: flex-end">
-        <TablePager v-model:page="searchForm.pageNumber" v-model:size="searchForm.pageSize" :total="total" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[20, 50, 100]" @current-change="getDataList" @size-change="() => { searchForm.pageNumber = 1; getDataList(); }" />
+        <TablePager
+          v-model:page="searchForm.pageNumber"
+          v-model:size="searchForm.pageSize"
+          :total="total"
+          layout="total, sizes, prev, pager, next, jumper"
+          :page-sizes="[20, 50, 100]"
+          @current-change="getDataList"
+          @size-change="
+            () => {
+              searchForm.pageNumber = 1;
+              getDataList();
+            }
+          "
+        />
       </div>
     </el-card>
 
@@ -96,19 +111,21 @@
         <div class="detail-meta">
           <div class="detail-meta-row">
             <span class="detail-meta-label">编号</span>
-            <span class="detail-meta-value">{{ form.sn || '-' }}</span>
+            <span class="detail-meta-value">{{ form.sn || "-" }}</span>
           </div>
           <div class="detail-meta-row">
             <span class="detail-meta-label">分销员ID</span>
-            <span class="detail-meta-value">{{ form.distributionId || '-' }}</span>
+            <span class="detail-meta-value">{{ form.distributionId || "-" }}</span>
           </div>
           <div class="detail-meta-row">
             <span class="detail-meta-label">分销员名称</span>
-            <span class="detail-meta-value">{{ form.distributionName || '-' }}</span>
+            <span class="detail-meta-value">{{ form.distributionName || "-" }}</span>
           </div>
           <div class="detail-meta-row">
             <span class="detail-meta-label">申请金额(元)</span>
-            <span class="detail-meta-value detail-meta-price">{{ form.price != null ? Number(form.price).toFixed(2) : '-' }}</span>
+            <span class="detail-meta-value detail-meta-price">
+              {{ form.price != null ? Number(form.price).toFixed(2) : "-" }}
+            </span>
           </div>
           <div class="detail-meta-row">
             <span class="detail-meta-label">状态</span>
@@ -121,11 +138,14 @@
           </div>
           <div class="detail-meta-row">
             <span class="detail-meta-label">申请时间</span>
-            <span class="detail-meta-value">{{ form.createTime || '-' }}</span>
+            <span class="detail-meta-value">{{ form.createTime || "-" }}</span>
           </div>
-          <div v-if="form.updateTime && form.distributionCashStatus !== 'APPLY'" class="detail-meta-row">
+          <div
+            v-if="form.updateTime && form.distributionCashStatus !== 'APPLY'"
+            class="detail-meta-row"
+          >
             <span class="detail-meta-label">处理时间</span>
-            <span class="detail-meta-value">{{ form.updateTime || '-' }}</span>
+            <span class="detail-meta-value">{{ form.updateTime || "-" }}</span>
           </div>
         </div>
 
@@ -133,15 +153,15 @@
         <div class="detail-meta">
           <div class="detail-meta-row">
             <span class="detail-meta-label">持卡人</span>
-            <span class="detail-meta-value">{{ form.name || '-' }}</span>
+            <span class="detail-meta-value">{{ form.name || "-" }}</span>
           </div>
           <div class="detail-meta-row">
             <span class="detail-meta-label">银行</span>
-            <span class="detail-meta-value">{{ form.settlementBankAccountName || '-' }}</span>
+            <span class="detail-meta-value">{{ form.settlementBankAccountName || "-" }}</span>
           </div>
           <div class="detail-meta-row">
             <span class="detail-meta-label">银行卡号</span>
-            <span class="detail-meta-value">{{ form.settlementBankAccountNum || '-' }}</span>
+            <span class="detail-meta-value">{{ form.settlementBankAccountNum || "-" }}</span>
           </div>
         </div>
 
@@ -159,7 +179,9 @@
       <template v-if="handleStatus === 'edit'" #footer>
         <div class="drawer-footer">
           <el-button @click="drawerVisible = false">取消</el-button>
-          <el-button type="primary" :loading="submitLoading" @click="handleSubmit">提交审核</el-button>
+          <el-button type="primary" :loading="submitLoading" @click="handleSubmit">
+            提交审核
+          </el-button>
         </div>
       </template>
     </el-drawer>
@@ -200,8 +222,6 @@ type CashForm = {
   settlementBankAccountNum: string;
   [key: string]: unknown;
 };
-
-
 
 const route = useRoute();
 
@@ -258,7 +278,7 @@ const { loading, data, total, searchForm, getDataList, handleSearch, resetSearch
     onSuccess: () => {
       loadApplyCount();
     },
-  }
+  },
 );
 
 function handleTabChange(name: TabPaneName) {

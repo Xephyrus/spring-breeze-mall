@@ -42,7 +42,6 @@ type WxChannelsConfig = {
   tokenUrl: string;
 };
 
-
 const defaultConfig = (): WxChannelsConfig => ({
   appId: "",
   appSecret: "",

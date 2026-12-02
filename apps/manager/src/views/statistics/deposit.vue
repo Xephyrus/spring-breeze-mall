@@ -83,7 +83,7 @@ function renderBarChart(
   chartKey: ChartKey,
   containerId: string,
   data: DepositBucket[],
-  xTitle: string
+  xTitle: string,
 ) {
   if (charts[chartKey]) {
     charts[chartKey]!.destroy();
@@ -123,7 +123,7 @@ function renderBarChart(
         (label: string, memberNum: number, proportion: number) => ({
           name: label,
           value: `${memberNum}人（${proportion}%）`,
-        })
+        }),
       );
     chart.interaction("active-region");
     chart.render();
@@ -142,7 +142,7 @@ async function loadData() {
       "balanceChart",
       "depositBalanceChart",
       withProportion(balanceRes.result || []),
-      "余额区间(元)"
+      "余额区间(元)",
     );
   }
   if (timesRes && timesRes.success) {
@@ -150,7 +150,7 @@ async function loadData() {
       "timesChart",
       "depositTimesChart",
       withProportion(timesRes.result || []),
-      "充值次数区间"
+      "充值次数区间",
     );
   }
   if (amountRes && amountRes.success) {
@@ -158,7 +158,7 @@ async function loadData() {
       "amountChart",
       "depositAmountChart",
       withProportion(amountRes.result || []),
-      "累计充值金额区间(元)"
+      "累计充值金额区间(元)",
     );
   }
 }

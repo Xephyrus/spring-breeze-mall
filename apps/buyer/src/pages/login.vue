@@ -26,56 +26,99 @@
 
         <div>
           <div>
-          <!-- 账号密码登录 -->
-          <el-form ref="formInlineRef" :model="formData" :rules="ruleInline" v-show="type === true"
-                @click.self="hideVerify">
-            <el-form-item prop="username">
-              <el-input type="text" v-model="formData.username" clearable placeholder="用户名">
-                <template #prepend><el-icon><User /></el-icon></template>
-              </el-input>
-            </el-form-item>
-            <el-form-item prop="password">
-              <el-input type="password" v-model="formData.password" clearable placeholder="密码">
-                <template #prepend><el-icon><Lock /></el-icon></template>
-              </el-input>
-            </el-form-item>
-            <el-form-item>
-              <el-button class="login-btn" @click.stop="handleSubmit('formInline')">登录</el-button>
-            </el-form-item>
-          </el-form>
-          <!-- 验证码登录 -->
-          <el-form ref="formSmsRef" :model="formSms" :rules="ruleInline" v-show="type === false"
-                @click.self="hideVerify">
-            <el-form-item prop="mobile">
-              <el-input type="text" v-model="formSms.mobile" clearable placeholder="手机号">
-                <template #prepend><el-icon><Iphone /></el-icon></template>
-              </el-input>
-            </el-form-item>
-            <el-form-item prop="code">
-              <el-input type="text" v-model="formSms.code" placeholder="手机验证码">
-                <template #prepend><el-icon style="font-weight: bold"><Document /></el-icon></template>
-                <template #append><el-button @click.stop="sendCode">{{ codeMsg }}</el-button></template>
-              </el-input>
-            </el-form-item>
-            <el-form-item>
-              <el-button class="login-btn" @click="handleSubmit('formSms')">登录</el-button>
-            </el-form-item>
-          </el-form>
-        </div>
+            <!-- 账号密码登录 -->
+            <el-form
+              ref="formInlineRef"
+              :model="formData"
+              :rules="ruleInline"
+              v-show="type === true"
+              @click.self="hideVerify"
+            >
+              <el-form-item prop="username">
+                <el-input type="text" v-model="formData.username" clearable placeholder="用户名">
+                  <template #prepend>
+                    <el-icon><User /></el-icon>
+                  </template>
+                </el-input>
+              </el-form-item>
+              <el-form-item prop="password">
+                <el-input type="password" v-model="formData.password" clearable placeholder="密码">
+                  <template #prepend>
+                    <el-icon><Lock /></el-icon>
+                  </template>
+                </el-input>
+              </el-form-item>
+              <el-form-item>
+                <el-button class="login-btn" @click.stop="handleSubmit('formInline')">
+                  登录
+                </el-button>
+              </el-form-item>
+            </el-form>
+            <!-- 验证码登录 -->
+            <el-form
+              ref="formSmsRef"
+              :model="formSms"
+              :rules="ruleInline"
+              v-show="type === false"
+              @click.self="hideVerify"
+            >
+              <el-form-item prop="mobile">
+                <el-input type="text" v-model="formSms.mobile" clearable placeholder="手机号">
+                  <template #prepend>
+                    <el-icon><Iphone /></el-icon>
+                  </template>
+                </el-input>
+              </el-form-item>
+              <el-form-item prop="code">
+                <el-input type="text" v-model="formSms.code" placeholder="手机验证码">
+                  <template #prepend>
+                    <el-icon style="font-weight: bold"><Document /></el-icon>
+                  </template>
+                  <template #append>
+                    <el-button @click.stop="sendCode">{{ codeMsg }}</el-button>
+                  </template>
+                </el-input>
+              </el-form-item>
+              <el-form-item>
+                <el-button class="login-btn" @click="handleSubmit('formSms')">登录</el-button>
+              </el-form-item>
+            </el-form>
+          </div>
           <div class="other">
             <div class="other-login">
-              <svg t="1631154795933" class="icon" @click="handleWebLogin('QQ')" viewBox="0 0 1024 1024" version="1.1"
-                  xmlns="http://www.w3.org/2000/svg" p-id="4969" width="32" height="32">
+              <svg
+                t="1631154795933"
+                class="icon"
+                @click="handleWebLogin('QQ')"
+                viewBox="0 0 1024 1024"
+                version="1.1"
+                xmlns="http://www.w3.org/2000/svg"
+                p-id="4969"
+                width="32"
+                height="32"
+              >
                 <path
                   d="M824.8 613.2c-16-51.4-34.4-94.6-62.7-165.3C766.5 262.2 689.3 112 511.5 112 331.7 112 256.2 265.2 261 447.9c-28.4 70.8-46.7 113.7-62.7 165.3-34 109.5-23 154.8-14.6 155.8 18 2.2 70.1-82.4 70.1-82.4 0 49 25.2 112.9 79.8 159-26.4 8.1-85.7 29.9-71.6 53.8 11.4 19.3 196.2 12.3 249.5 6.3 53.3 6 238.1 13 249.5-6.3 14.1-23.8-45.3-45.7-71.6-53.8 54.6-46.2 79.8-110.1 79.8-159 0 0 52.1 84.6 70.1 82.4 8.5-1.1 19.5-46.4-14.5-155.8z"
-                  p-id="4970" fill="#1296db"></path>
+                  p-id="4970"
+                  fill="#1296db"
+                ></path>
               </svg>
-              <svg t="1631154766336" class="icon" @click="handleWebLogin('WECHAT_PC')" viewBox="0 0 1024 1024"
-                  version="1.1"
-                  xmlns="http://www.w3.org/2000/svg" p-id="3844" width="32" height="32">
+              <svg
+                t="1631154766336"
+                class="icon"
+                @click="handleWebLogin('WECHAT_PC')"
+                viewBox="0 0 1024 1024"
+                version="1.1"
+                xmlns="http://www.w3.org/2000/svg"
+                p-id="3844"
+                width="32"
+                height="32"
+              >
                 <path
                   d="M683.058 364.695c11 0 22 1.016 32.943 1.976C686.564 230.064 538.896 128 370.681 128c-188.104 0.66-342.237 127.793-342.237 289.226 0 93.068 51.379 169.827 136.725 229.256L130.72 748.43l119.796-59.368c42.918 8.395 77.37 16.79 119.742 16.79 11 0 21.46-0.48 31.914-1.442a259.168 259.168 0 0 1-10.455-71.358c0.485-148.002 128.744-268.297 291.403-268.297l-0.06-0.06z m-184.113-91.992c25.99 0 42.913 16.79 42.913 42.575 0 25.188-16.923 42.579-42.913 42.579-25.45 0-51.38-16.85-51.38-42.58 0-25.784 25.93-42.574 51.38-42.574z m-239.544 85.154c-25.384 0-51.374-16.85-51.374-42.58 0-25.784 25.99-42.574 51.374-42.574 25.45 0 42.918 16.79 42.918 42.575 0 25.188-16.924 42.579-42.918 42.579z m736.155 271.655c0-135.647-136.725-246.527-290.983-246.527-162.655 0-290.918 110.88-290.918 246.527 0 136.128 128.263 246.587 290.918 246.587 33.972 0 68.423-8.395 102.818-16.85l93.809 50.973-25.93-84.677c68.907-51.93 120.286-119.815 120.286-196.033z m-385.275-42.58c-16.923 0-34.452-16.79-34.452-34.179 0-16.79 17.529-34.18 34.452-34.18 25.99 0 42.918 16.85 42.918 34.18 0 17.39-16.928 34.18-42.918 34.18z m188.165 0c-16.984 0-33.972-16.79-33.972-34.179 0-16.79 16.927-34.18 33.972-34.18 25.93 0 42.913 16.85 42.913 34.18 0 17.39-16.983 34.18-42.913 34.18z"
-                  fill="#09BB07" p-id="3845"></path>
+                  fill="#09BB07"
+                  p-id="3845"
+                ></path>
               </svg>
             </div>
             <div class="register">
@@ -96,8 +139,8 @@
         <router-link to="/article?id=1371992704333905920" class="item">条款</router-link>
       </div>
       <div type="flex" justify="center" class="copyright">
-        Copyright © {{year}} - Present
-        <a href="https://pickmall.cn" target="_blank" style="margin: 0 5px">{{config.title}}</a>
+        Copyright © {{ year }} - Present
+        <a href="https://pickmall.cn" target="_blank" style="margin: 0 5px">{{ config.title }}</a>
         版权所有
       </div>
     </div>
@@ -168,19 +211,19 @@ const verifyStatus = ref(false); // 是否图片验证通过
 const codeSent = ref(false); // 是否已成功发送短信验证码
 const ruleInline = {
   // 验证规则
-  username: [{required: true, message: "请输入用户名"}],
+  username: [{ required: true, message: "请输入用户名" }],
   password: [
-    {required: true, message: "请输入密码"},
-    {type: "string", min: 6, message: "密码不能少于6位"},
+    { required: true, message: "请输入密码" },
+    { type: "string", min: 6, message: "密码不能少于6位" },
   ],
   mobile: [
-    {required: true, message: "请输入手机号码"},
+    { required: true, message: "请输入手机号码" },
     {
       pattern: RegExp.mobile,
       message: "请输入正确的手机号",
     },
   ],
-  code: [{required: true, message: "请输入手机验证码"}],
+  code: [{ required: true, message: "请输入手机验证码" }],
 };
 
 const codeMsg = ref("发送验证码"); // 验证码文字
@@ -206,34 +249,37 @@ function handleSubmit(name: keyof typeof formRefs) {
           return;
         }
         const data = JSON.parse(JSON.stringify(formSms));
-        apiLogin.smsLogin(data).then((res) => {
-          hideVerify();
-          if (res.success) {
-            Message.success("登录成功");
-            const tokens = asVo<TokenPair>(res.result);
-            storage.setItem("accessToken", tokens.accessToken);
-            storage.setItem("refreshToken", tokens.refreshToken);
-            storage.setItem('getTimes',0)
-            apiLogin.getMemberMsg().then((res) => {
-              if (res.success) {
-                storage.setItem("userInfo", JSON.stringify(asVo<MemberInfo>(res.result)));
-                let query = route.query;
-                if (query.rePath) {
-                  router.push({
-                    path: String(query.rePath ?? ""),
-                    query: JSON.parse(String(query.query ?? "{}")),
-                  });
-                } else {
-                  router.push("/");
+        apiLogin
+          .smsLogin(data)
+          .then((res) => {
+            hideVerify();
+            if (res.success) {
+              Message.success("登录成功");
+              const tokens = asVo<TokenPair>(res.result);
+              storage.setItem("accessToken", tokens.accessToken);
+              storage.setItem("refreshToken", tokens.refreshToken);
+              storage.setItem("getTimes", 0);
+              apiLogin.getMemberMsg().then((res) => {
+                if (res.success) {
+                  storage.setItem("userInfo", JSON.stringify(asVo<MemberInfo>(res.result)));
+                  let query = route.query;
+                  if (query.rePath) {
+                    router.push({
+                      path: String(query.rePath ?? ""),
+                      query: JSON.parse(String(query.query ?? "{}")),
+                    });
+                  } else {
+                    router.push("/");
+                  }
                 }
-              }
-            });
-          } else {
-            Message.error(res.message);
-          }
-        }).catch((err) => {
-          console.warn('短信登录失败', err);
-        });
+              });
+            } else {
+              Message.error(res.message);
+            }
+          })
+          .catch((err) => {
+            console.warn("短信登录失败", err);
+          });
       }
     }
   });
@@ -257,29 +303,31 @@ function dispatchSms() {
   sendSms({
     mobile: formSms.mobile,
     verificationEnums: "LOGIN",
-  }).then((res) => {
-    if (res.success) {
-      Message.success("验证码发送成功");
-      codeSent.value = true;
-      interval.value = setInterval(() => {
-        time.value--;
-        if (time.value === 0) {
-          time.value = 60;
-          codeMsg.value = "重新发送";
-          verifyStatus.value = false;
-          codeSent.value = false;
-          clearInterval(interval.value);
-        } else {
-          codeMsg.value = String(time.value);
-        }
-      }, 1000);
-    } else {
+  })
+    .then((res) => {
+      if (res.success) {
+        Message.success("验证码发送成功");
+        codeSent.value = true;
+        interval.value = setInterval(() => {
+          time.value--;
+          if (time.value === 0) {
+            time.value = 60;
+            codeMsg.value = "重新发送";
+            verifyStatus.value = false;
+            codeSent.value = false;
+            clearInterval(interval.value);
+          } else {
+            codeMsg.value = String(time.value);
+          }
+        }, 1000);
+      } else {
+        verifyStatus.value = false;
+        Message.warning(res.message);
+      }
+    })
+    .catch(() => {
       verifyStatus.value = false;
-      Message.warning(res.message);
-    }
-  }).catch(() => {
-    verifyStatus.value = false;
-  });
+    });
 }
 
 function verifyChange(con: unknown) {
@@ -381,7 +429,7 @@ watch(
     clearInterval(interval.value);
     codeMsg.value = "发送验证码";
     time.value = 60;
-  }
+  },
 );
 </script>
 <style scoped lang="scss">
@@ -418,7 +466,7 @@ watch(
       border-left: 1px solid #e5e5e5;
       font-size: 18px;
       font-weight: 600;
-      color: #171A26;
+      color: #171a26;
       line-height: 24px;
     }
   }
@@ -487,7 +535,7 @@ watch(
   :deep(.el-input__inner) {
     height: 48px;
     font-size: 16px;
-    color: #171A26;
+    color: #171a26;
   }
 
   :deep(.el-input-group__prepend) {
@@ -528,7 +576,7 @@ watch(
     cursor: pointer;
 
     &.active {
-      color: #171A26;
+      color: #171a26;
       font-weight: 600;
 
       &::after {
@@ -640,4 +688,3 @@ watch(
   }
 }
 </style>
-

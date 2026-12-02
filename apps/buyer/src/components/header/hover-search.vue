@@ -30,8 +30,8 @@
       <div class="cart-entry">
         <router-link to="/cart" class="cart-btn" @mouseenter="getCartList">
           <el-icon class="cart-icon"><ShoppingCart /></el-icon>
-          <span class="cart-text">{{ options.cartText || '我的购物车' }}</span>
-          <span class="cart-count">{{ Number(cartNum) > 99 ? '99+' : cartNum }}</span>
+          <span class="cart-text">{{ options.cartText || "我的购物车" }}</span>
+          <span class="cart-count">{{ Number(cartNum) > 99 ? "99+" : cartNum }}</span>
         </router-link>
       </div>
     </div>
@@ -39,18 +39,18 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue';
-import { useRouter, useRoute } from 'vue-router';
-import { cartCount } from '@/api/cart.js';
-import storage from '@/plugins/storage.js';
-import { ShoppingCart, Search } from '@element-plus/icons-vue';
-import { useAppStore } from '@/stores/app';
+import { computed, onMounted, ref, watch } from "vue";
+import { useRouter, useRoute } from "vue-router";
+import { cartCount } from "@/api/cart.js";
+import storage from "@/plugins/storage.js";
+import { ShoppingCart, Search } from "@element-plus/icons-vue";
+import { useAppStore } from "@/stores/app";
 
 const props = defineProps({
   options: {
     type: Object,
-    default: () => ({})
-  }
+    default: () => ({}),
+  },
 });
 
 const router = useRouter();
@@ -59,46 +59,49 @@ const route = useRoute();
 
 const appStore = useAppStore();
 
-const keyword = ref(String(route.query.keyword || ''));
+const keyword = ref(String(route.query.keyword || ""));
 
 const cartNum = computed(() => appStore.cartNum || 0);
 
-watch(() => route.query.keyword, (v) => {
-  keyword.value = Array.isArray(v) ? (v[0] || '') : String(v || '');
-});
+watch(
+  () => route.query.keyword,
+  (v) => {
+    keyword.value = Array.isArray(v) ? v[0] || "" : String(v || "");
+  },
+);
 
 const logoSrc = computed(() => {
-  return props.options?.logoUrl || appStore.logoImg || '';
+  return props.options?.logoUrl || appStore.logoImg || "";
 });
 
 const placeholderText = computed(() => {
   const ph = props.options?.placeholder;
-  if (!ph || ph === '搜索品牌或商品' || ph === '请输入商品名称、品牌或型号') {
-    return '请输入商品名称';
+  if (!ph || ph === "搜索品牌或商品" || ph === "请输入商品名称、品牌或型号") {
+    return "请输入商品名称";
   }
   return ph;
 });
 
 function handleSearch() {
-  const kw = (keyword.value || '').trim();
-  if (route.path === '/goods-list') {
+  const kw = (keyword.value || "").trim();
+  if (route.path === "/goods-list") {
     const nextQuery = { ...route.query };
     if (kw) {
       nextQuery.keyword = kw;
     } else {
       delete nextQuery.keyword;
     }
-    router.push({ path: '/goods-list', query: nextQuery });
+    router.push({ path: "/goods-list", query: nextQuery });
   } else {
-    router.push({ path: '/goods-list', query: kw ? { keyword: kw } : {} });
+    router.push({ path: "/goods-list", query: kw ? { keyword: kw } : {} });
   }
 }
 
 function getCartList() {
-  if (storage.getItem('userInfo')) {
+  if (storage.getItem("userInfo")) {
     cartCount().then((res) => {
       appStore.setCartNum(Number(res.result) || 0);
-      storage.setItem('cartNum', Number(res.result) || 0);
+      storage.setItem("cartNum", Number(res.result) || 0);
     });
   }
 }
@@ -148,7 +151,7 @@ onMounted(() => {
     .text-logo {
       font-size: 22px;
       font-weight: 800;
-      color: #409EFF;
+      color: #409eff;
       letter-spacing: -0.5px;
       line-height: 1;
     }
@@ -161,7 +164,7 @@ onMounted(() => {
 
   .search-box {
     display: flex;
-    border: 2px solid #409EFF;
+    border: 2px solid #409eff;
     border-radius: 4px;
     overflow: hidden;
     height: 38px;
@@ -184,7 +187,7 @@ onMounted(() => {
     }
 
     .search-btn {
-      background: #409EFF;
+      background: #409eff;
       color: #ffffff;
       border: none;
       padding: 0 22px;
@@ -226,7 +229,7 @@ onMounted(() => {
 
     .cart-icon {
       font-size: 16px;
-      color: #409EFF;
+      color: #409eff;
     }
 
     .cart-text {
@@ -235,7 +238,7 @@ onMounted(() => {
     }
 
     .cart-count {
-      background: #409EFF;
+      background: #409eff;
       color: #ffffff;
       font-size: 11px;
       font-weight: 700;
@@ -246,8 +249,8 @@ onMounted(() => {
     }
 
     &:hover {
-      border-color: #409EFF;
-      color: #409EFF;
+      border-color: #409eff;
+      color: #409eff;
     }
   }
 }

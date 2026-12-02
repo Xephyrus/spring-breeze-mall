@@ -24,20 +24,37 @@
       </el-table>
     </el-card>
 
-    <el-dialog v-model="openModal" :title="openModalTitle" width="700px" :close-on-click-modal="false">
+    <el-dialog
+      v-model="openModal"
+      :title="openModalTitle"
+      width="700px"
+      :close-on-click-modal="false"
+    >
       <h3 style="color: #ff3c2a; margin-bottom: 10px">是否需要电子面单</h3>
       <el-button-group style="margin-bottom: 10px">
-        <el-button :type="faceSheetForm.faceSheetFlag ? 'primary' : 'default'" @click="faceSheetForm.faceSheetFlag = true">
+        <el-button
+          :type="faceSheetForm.faceSheetFlag ? 'primary' : 'default'"
+          @click="faceSheetForm.faceSheetFlag = true"
+        >
           需要
         </el-button>
-        <el-button :type="!faceSheetForm.faceSheetFlag ? 'primary' : 'default'" @click="faceSheetForm.faceSheetFlag = false">
+        <el-button
+          :type="!faceSheetForm.faceSheetFlag ? 'primary' : 'default'"
+          @click="faceSheetForm.faceSheetFlag = false"
+        >
           不需要
         </el-button>
       </el-button-group>
 
       <el-card v-if="openText" class="modalStyle">
         <h3 style="color: #ff3c2a; margin-bottom: 10px">请输入详细信息</h3>
-        <el-form ref="formValidate" label-width="250px" label-position="right" :model="faceSheetForm" :rules="ruleValidate">
+        <el-form
+          ref="formValidate"
+          label-width="250px"
+          label-position="right"
+          :model="faceSheetForm"
+          :rules="ruleValidate"
+        >
           <el-form-item label="电子面单客户账户/月结账号/客户代码" prop="customerName">
             <el-input v-model="faceSheetForm.customerName" class="faceSheetInput" />
           </el-form-item>
@@ -117,7 +134,7 @@ watch(
   () => faceSheetForm.value.faceSheetFlag,
   (val) => {
     openText.value = !!val;
-  }
+  },
 );
 
 function init(): void {

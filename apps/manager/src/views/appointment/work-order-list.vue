@@ -9,8 +9,18 @@
           <el-input v-model="searchForm.workOrderSn" clearable style="width: 200px" />
         </el-form-item>
         <el-form-item label="状态">
-          <el-select v-model="searchForm.serviceStatus" clearable placeholder="全部" style="width: 160px">
-            <el-option v-for="item in statusOptions" :key="item.value" :label="item.label" :value="item.value" />
+          <el-select
+            v-model="searchForm.serviceStatus"
+            clearable
+            placeholder="全部"
+            style="width: 160px"
+          >
+            <el-option
+              v-for="item in statusOptions"
+              :key="item.value"
+              :label="item.label"
+              :value="item.value"
+            />
           </el-select>
         </el-form-item>
         <el-form-item>
@@ -24,14 +34,23 @@
         <el-table-column prop="orderSn" label="订单编号" min-width="180" />
         <el-table-column prop="storeName" label="店铺" min-width="140" />
         <el-table-column label="服务方式" width="100">
-          <template #default="{ row }">{{ row.serviceMode === 'ON_SITE' ? '上门' : '到店' }}</template>
+          <template #default="{ row }">
+            {{ row.serviceMode === "ON_SITE" ? "上门" : "到店" }}
+          </template>
         </el-table-column>
         <el-table-column prop="appointmentTime" label="预约时间" min-width="170" />
         <el-table-column label="状态" width="120">
           <template #default="{ row }">{{ statusText(row.serviceStatus) }}</template>
         </el-table-column>
       </el-table>
-      <TablePager v-model:page="searchForm.pageNumber" v-model:size="searchForm.pageSize" :total="total" layout="total, prev, pager, next" :small="false" @current-change="getData" />
+      <TablePager
+        v-model:page="searchForm.pageNumber"
+        v-model:size="searchForm.pageSize"
+        :total="total"
+        layout="total, prev, pager, next"
+        :small="false"
+        @current-change="getData"
+      />
     </el-card>
   </div>
 </template>
@@ -59,18 +78,22 @@ const STATUS_OPTIONS = [
 
 const statusOptions = ref(STATUS_OPTIONS);
 
-const { loading, data, total, searchForm, getDataList: getData, handleSearch } = useTable(
-  getManagerWorkOrderPage,
-  {
-    pageSize: 10,
-    immediate: false,
-    form: {
-      orderSn: "",
-      workOrderSn: "",
-      serviceStatus: "",
-    },
-  }
-);
+const {
+  loading,
+  data,
+  total,
+  searchForm,
+  getDataList: getData,
+  handleSearch,
+} = useTable(getManagerWorkOrderPage, {
+  pageSize: 10,
+  immediate: false,
+  form: {
+    orderSn: "",
+    workOrderSn: "",
+    serviceStatus: "",
+  },
+});
 
 onMounted(() => {
   const status = route.query.serviceStatus;

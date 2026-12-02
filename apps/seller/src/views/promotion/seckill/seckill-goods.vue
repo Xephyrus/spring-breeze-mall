@@ -5,9 +5,13 @@
       <el-descriptions v-if="data.length" border :column="3" class="activity-desc">
         <el-descriptions-item label="活动名称">{{ data[0].promotionName }}</el-descriptions-item>
         <el-descriptions-item label="活动开始时间">{{ data[0].startTime }}</el-descriptions-item>
-        <el-descriptions-item label="报名截止时间">{{ unixDate(data[0].applyEndTime) }}</el-descriptions-item>
+        <el-descriptions-item label="报名截止时间">
+          {{ unixDate(data[0].applyEndTime) }}
+        </el-descriptions-item>
         <el-descriptions-item label="时间场次" :span="2">
-          <el-tag v-for="item in unixHours(data[0].hours)" :key="item" class="hour-tag">{{ item }}</el-tag>
+          <el-tag v-for="item in unixHours(data[0].hours)" :key="item" class="hour-tag">
+            {{ item }}
+          </el-tag>
         </el-descriptions-item>
         <el-descriptions-item label="活动状态">
           <el-tag :type="seckillStatusTagType(data[0].promotionStatus)">
@@ -35,12 +39,7 @@
               {{ tab.hour }}
               <span v-if="tab.list.length" class="tab-count">{{ tab.list.length }}</span>
             </template>
-            <el-table
-              v-loading="loading"
-              border
-              :data="tab.list"
-              style="width: 100%"
-            >
+            <el-table v-loading="loading" border :data="tab.list" style="width: 100%">
               <el-table-column label="商品名称" min-width="220">
                 <template #default="{ row }">
                   <div v-if="row" class="goods-cell">
@@ -76,7 +75,9 @@
                     :controls="false"
                     size="small"
                     style="width: 100%"
-                    @change="(val: number | undefined) => updateGoodsField($index, 'quantity', val ?? 0)"
+                    @change="
+                      (val: number | undefined) => updateGoodsField($index, 'quantity', val ?? 0)
+                    "
                   />
                 </template>
               </el-table-column>
@@ -91,7 +92,9 @@
                     :controls="false"
                     size="small"
                     style="width: 100%"
-                    @change="(val: number | undefined) => updateGoodsField($index, 'price', val ?? 0)"
+                    @change="
+                      (val: number | undefined) => updateGoodsField($index, 'price', val ?? 0)
+                    "
                   />
                 </template>
               </el-table-column>
@@ -174,12 +177,7 @@
 
       <div class="foot-btn">
         <el-button @click="closeCurrentPage">返回</el-button>
-        <el-button
-          v-if="!readonly"
-          type="primary"
-          :loading="submitLoading"
-          @click="save"
-        >
+        <el-button v-if="!readonly" type="primary" :loading="submitLoading" @click="save">
           提交
         </el-button>
       </div>
@@ -192,12 +190,7 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import {
-  seckillGoodsList,
-  seckillDetail,
-  setSeckillGoods,
-  delSeckillGoods,
-} from "@/api/promotion";
+import { seckillGoodsList, seckillDetail, setSeckillGoods, delSeckillGoods } from "@/api/promotion";
 import liliDialog from "@/views/lili-dialog/index.vue";
 import { promotionPriceMin } from "@/constants/goods-type";
 import { Message, Modal } from "@/utils/message";
@@ -386,9 +379,7 @@ function getManageGoodsList(): void {
     const page = res.result as { records?: SeckillGoodsRow[]; total?: number } | undefined;
     if (res.success && page?.records?.length) {
       (page.records ?? []).forEach((item) => {
-        const slot = goodsList.value.find(
-          (g) => String(g.timeLine) === String(item.timeLine),
-        );
+        const slot = goodsList.value.find((g) => String(g.timeLine) === String(item.timeLine));
         if (slot) {
           slot.list.push(item);
         }
@@ -455,11 +446,7 @@ function selectedGoodsData(selected: SeckillGoodsRow[]): void {
   if (slot) slot.list = list;
 }
 
-function updateGoodsField(
-  index: number,
-  field: string,
-  value: unknown,
-): void {
+function updateGoodsField(index: number, field: string, value: unknown): void {
   const slot = goodsList.value[tabIndex.value];
   const row = slot?.list[index];
   if (row) {

@@ -105,7 +105,15 @@
       </el-table>
 
       <div class="mt_10" style="display: flex; justify-content: flex-end">
-        <TablePager v-model:page="searchForm.pageNumber" v-model:size="searchForm.pageSize" :total="total" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[10, 20, 50]" @current-change="getData" @size-change="changePageSize" />
+        <TablePager
+          v-model:page="searchForm.pageNumber"
+          v-model:size="searchForm.pageSize"
+          :total="total"
+          layout="total, sizes, prev, pager, next, jumper"
+          :page-sizes="[10, 20, 50]"
+          @current-change="getData"
+          @size-change="changePageSize"
+        />
       </div>
     </el-card>
 
@@ -183,8 +191,14 @@ function liveStatusText(status: string | undefined) {
   return map[status ?? ""] || "未知";
 }
 
-function liveStatusTagType(status: string | undefined): "primary" | "success" | "warning" | "info" | "danger" {
-  const map: Record<string, "primary" | "success" | "warning" | "info" | "danger"> = { NEW: "info", LIVING: "success", ENDED: "warning" };
+function liveStatusTagType(
+  status: string | undefined,
+): "primary" | "success" | "warning" | "info" | "danger" {
+  const map: Record<string, "primary" | "success" | "warning" | "info" | "danger"> = {
+    NEW: "info",
+    LIVING: "success",
+    ENDED: "warning",
+  };
   return map[status ?? ""] || "info";
 }
 
@@ -258,7 +272,13 @@ function handleControl(row: LiveRow) {
 
 function buildH5ShareUrl(liveId: string | number | undefined) {
   // 历史遗留：BASE 未定义，wapUrl 为空时会抛 ReferenceError，保持原样
-  const base = (wapUrl.value || BASE?.WAP_URL || localStorage.getItem("website") || config.website || "").replace(/\/?$/, "/");
+  const base = (
+    wapUrl.value ||
+    BASE?.WAP_URL ||
+    localStorage.getItem("website") ||
+    config.website ||
+    ""
+  ).replace(/\/?$/, "/");
   return `${base}pages/promotion/live/room?id=${liveId}`;
 }
 
@@ -351,12 +371,11 @@ function handleEnd(row: LiveRow) {
 }
 
 function loadWapSetting() {
-  getSetting("BASE_SETTING")
-    .then((res) => {
-      if (res.success && res.result?.buyerDomain) {
-        wapUrl.value = res.result.buyerDomain;
-      }
-    });
+  getSetting("BASE_SETTING").then((res) => {
+    if (res.success && res.result?.buyerDomain) {
+      wapUrl.value = res.result.buyerDomain;
+    }
+  });
 }
 </script>
 

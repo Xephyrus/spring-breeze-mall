@@ -30,12 +30,19 @@
     />
     <template #footer>
       <div class="picker-footer">
-        <div class="picker-selection">已选 <strong>{{ goodsData.length }}</strong> {{ productMode ? '件商品' : '个规格' }}
-          <el-button v-if="goodsData.length" link type="primary" @click="clearGoodsSelected">清空</el-button>
+        <div class="picker-selection">
+          已选
+          <strong>{{ goodsData.length }}</strong>
+          {{ productMode ? "件商品" : "个规格" }}
+          <el-button v-if="goodsData.length" link type="primary" @click="clearGoodsSelected">
+            清空
+          </el-button>
         </div>
         <div>
           <el-button @click="clickClose">取消</el-button>
-          <el-button type="primary" @click="clickOK">确认选择{{ goodsData.length ? `（${goodsData.length}）` : '' }}</el-button>
+          <el-button type="primary" @click="clickOK">
+            确认选择{{ goodsData.length ? `（${goodsData.length}）` : "" }}
+          </el-button>
         </div>
       </div>
     </template>
@@ -178,12 +185,32 @@ defineExpose({
 });
 </script>
 <style scoped lang="scss">
-.picker-heading h3 { margin: 0 0 6px; color: #303133; font-size: 18px; }
-.picker-heading p { margin: 0; color: #909399; font-size: 13px; }
-.picker-footer { display: flex; justify-content: space-between; align-items: center; }
-.picker-selection { color: #606266; font-size: 14px; }
-.picker-selection strong { color: #409eff; margin: 0 4px; }
-.picker-selection .el-button { margin-left: 16px; }
+.picker-heading h3 {
+  margin: 0 0 6px;
+  color: #303133;
+  font-size: 18px;
+}
+.picker-heading p {
+  margin: 0;
+  color: #909399;
+  font-size: 13px;
+}
+.picker-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.picker-selection {
+  color: #606266;
+  font-size: 14px;
+}
+.picker-selection strong {
+  color: #409eff;
+  margin: 0 4px;
+}
+.picker-selection .el-button {
+  margin-left: 16px;
+}
 .lili-goods-drawer {
   :deep(.el-drawer__header) {
     margin-bottom: 0;

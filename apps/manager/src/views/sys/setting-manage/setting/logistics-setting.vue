@@ -1,6 +1,12 @@
 <template>
   <div class="layout">
-    <el-form ref="formValidateRef" label-width="150px" label-position="right" :model="formValidate" :rules="ruleValidate">
+    <el-form
+      ref="formValidateRef"
+      label-width="150px"
+      label-position="right"
+      :model="formValidate"
+      :rules="ruleValidate"
+    >
       <el-form-item label="平台 " prop="endPoint">
         <el-radio-group v-model="formValidate.type">
           <el-radio-button value="KDNIAO">快递鸟</el-radio-button>
@@ -8,20 +14,36 @@
           <el-radio-button value="SHUNFENG">顺丰</el-radio-button>
         </el-radio-group>
       </el-form-item>
-      <el-form-item v-if="formValidate.type === 'KDNIAO'" label="快递鸟 商户ID" prop="kdniaoEbusinessID">
+      <el-form-item
+        v-if="formValidate.type === 'KDNIAO'"
+        label="快递鸟 商户ID"
+        prop="kdniaoEbusinessID"
+      >
         <el-input v-model="formValidate.kdniaoEbusinessID" />
       </el-form-item>
       <el-form-item v-if="formValidate.type === 'KDNIAO'" label="快递鸟 AppKey" prop="kdniaoAppKey">
         <el-input class="label-appkey" v-model="formValidate.kdniaoAppKey" />
       </el-form-item>
-      <el-form-item v-if="formValidate.type === 'KDNIAO'" label="快递鸟 requestType" prop="requestType">
+      <el-form-item
+        v-if="formValidate.type === 'KDNIAO'"
+        label="快递鸟 requestType"
+        prop="requestType"
+      >
         <el-input class="label-appkey" v-model="formValidate.requestType" />
       </el-form-item>
 
-      <el-form-item v-if="formValidate.type === 'KUAIDI100'" label="快递100 授权码" prop="kuaidi100Customer">
+      <el-form-item
+        v-if="formValidate.type === 'KUAIDI100'"
+        label="快递100 授权码"
+        prop="kuaidi100Customer"
+      >
         <el-input class="label-appkey" v-model="formValidate.kuaidi100Customer" />
       </el-form-item>
-      <el-form-item v-if="formValidate.type === 'KUAIDI100'" label="快递100 Key" prop="kuaidi100Key">
+      <el-form-item
+        v-if="formValidate.type === 'KUAIDI100'"
+        label="快递100 Key"
+        prop="kuaidi100Key"
+      >
         <el-input class="label-appkey" v-model="formValidate.kuaidi100Key" />
       </el-form-item>
       <template v-if="formValidate.type === 'SHUNFENG'">
@@ -133,7 +155,7 @@ init();
   display: flex;
 }
 
-:deep(.el-input){
+:deep(.el-input) {
   width: 300px !important;
   margin: 0 10px;
 }

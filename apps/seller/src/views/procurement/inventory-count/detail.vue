@@ -21,12 +21,20 @@
       <template #header>
         <div class="card-header">
           <span class="section-title">盘点商品明细</span>
-          <el-button type="primary" :loading="exporting" @click="handleExport">导出 Excel</el-button>
+          <el-button type="primary" :loading="exporting" @click="handleExport">
+            导出 Excel
+          </el-button>
         </div>
       </template>
 
       <div @keyup.enter="handleSearch">
-        <el-form ref="searchFormRef" :model="searchForm" inline label-width="80px" class="search-form">
+        <el-form
+          ref="searchFormRef"
+          :model="searchForm"
+          inline
+          label-width="80px"
+          class="search-form"
+        >
           <el-form-item label="商品名称" prop="goodsName">
             <el-input
               v-model="searchForm.goodsName"
@@ -47,7 +55,9 @@
         <el-table-column prop="skuName" label="规格" width="120" show-overflow-tooltip />
         <el-table-column prop="skuId" label="SKU ID" width="180" show-overflow-tooltip />
         <el-table-column label="上架状态" width="90" align="center">
-          <template #default="{ row }">{{ MARKET_ENABLE[row.marketEnable] || row.marketEnable }}</template>
+          <template #default="{ row }">
+            {{ MARKET_ENABLE[row.marketEnable] || row.marketEnable }}
+          </template>
         </el-table-column>
         <el-table-column prop="quantity" label="库存数量" width="100" align="center" />
       </el-table>
@@ -159,8 +169,7 @@ function getDataList(): void {
     .then((res) => {
       if (res.success) {
         const page = res.result as unknown as
-          | { records?: InventoryItem[]; total?: number }
-          | undefined;
+          { records?: InventoryItem[]; total?: number } | undefined;
         data.value = page?.records ?? [];
         total.value = page?.total ?? 0;
       }

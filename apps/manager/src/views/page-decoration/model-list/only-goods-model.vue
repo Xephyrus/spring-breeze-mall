@@ -2,11 +2,7 @@
   <div class="goods-type-wrapper">
     <!-- 商品部分 -->
     <div class="goods-list flex">
-      <div
-        class="goods-list-item"
-        v-for="(item, index) in data.options.list"
-        :key="index"
-      >
+      <div class="goods-list-item" v-for="(item, index) in data.options.list" :key="index">
         <div>
           <div class="goods-name wes-2">{{ item.title }}</div>
           <div class="goods-desc">{{ item.desc }}</div>
@@ -17,11 +13,7 @@
       </div>
       <div class="setup-box">
         <div>
-          <el-button
-            size="small"
-            @click.stop="handleSelectModel"
-          >编辑</el-button
-          >
+          <el-button size="small" @click.stop="handleSelectModel">编辑</el-button>
         </div>
       </div>
     </div>
@@ -29,41 +21,34 @@
     <el-dialog
       v-model="showModal"
       title="装修"
-      
       width="800"
-      
       :close-on-click-modal="false"
-     append-to-body destroy-on-close>
+      append-to-body
+      destroy-on-close
+    >
       <div class="modal-tab-bar" v-if="draftList">
-            <div class="flex flex-a-c">
-              <el-button class="add-goods" @click="addCurrentGoods">
-                添加商品
-              </el-button>
-            </div>
+        <div class="flex flex-a-c">
+          <el-button class="add-goods" @click="addCurrentGoods">添加商品</el-button>
+        </div>
 
-            <div
-              v-for="(item, index) in draftList"
-              :key="index"
-              class="draggable"
-            >
-              <div class="flex">
-                <img alt="楼层图片" :src="item.img" class="column-img" />
-                <div class="flex column-goods-config">
-                  <div class="column-config">
-                    <div>
-                      标题：
-                      <el-input v-model="item.title" />
-                    </div>
-                    <div>
-                      描述：
-                      <el-input v-model="item.desc" />
-                    </div>
-                  </div>
-                  <el-button @click="delGoods(item,index)">删除</el-button>
+        <div v-for="(item, index) in draftList" :key="index" class="draggable">
+          <div class="flex">
+            <img alt="楼层图片" :src="item.img" class="column-img" />
+            <div class="flex column-goods-config">
+              <div class="column-config">
+                <div>
+                  标题：
+                  <el-input v-model="item.title" />
+                </div>
+                <div>
+                  描述：
+                  <el-input v-model="item.desc" />
                 </div>
               </div>
+              <el-button @click="delGoods(item, index)">删除</el-button>
             </div>
-
+          </div>
+        </div>
       </div>
       <template #footer>
         <el-button @click="handleCancelModal">取消</el-button>
@@ -163,7 +148,7 @@ function isGoodsInDraftList(goods: Record<string, unknown>) {
   return draftList.value.some(
     (draft) =>
       (draft.skuId && String(draft.skuId) === String(goods.id)) ||
-      (draft.url && draft.url === targetUrl)
+      (draft.url && draft.url === targetUrl),
   );
 }
 
@@ -172,10 +157,8 @@ function selectedLink(val: { url?: string; title?: string; ___type?: string }) {
   if (!draftList.value?.length) return;
   const item = draftList.value[current.value];
   item.url = formatLinkType(val);
-  item.type =
-    val.___type === "other" && val.url === "" ? "link" : "other";
+  item.type = val.___type === "other" && val.url === "" ? "link" : "other";
 }
-
 
 function handleCancelModal() {
   draftList.value = [];
@@ -195,8 +178,8 @@ function handleConfirmModal() {
 .goods-type-wrapper {
   position: relative;
 }
-.del-btn{
-  margin-left:10px;
+.del-btn {
+  margin-left: 10px;
 }
 .tab-bar {
   margin-bottom: 20px;

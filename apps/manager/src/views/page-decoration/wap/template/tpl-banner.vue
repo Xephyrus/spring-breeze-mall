@@ -92,11 +92,11 @@ const cardMode = computed(() => props.res?.swiperStyle === "card");
 const indicatorColor = computed(() =>
   props.res?.indicatorColorMode === "custom" && props.res.indicatorColor
     ? props.res.indicatorColor
-    : "#409eff"
+    : "#409eff",
 );
 
 const trackOffset = computed(
-  () => previewWidth.value * 0.09 - current.value * previewWidth.value * 0.82
+  () => previewWidth.value * 0.09 - current.value * previewWidth.value * 0.82,
 );
 
 const wrapperStyle = computed(() => {
@@ -155,14 +155,14 @@ watch(
       startAuto();
     }
   },
-  { immediate: true, flush: "post" }
+  { immediate: true, flush: "post" },
 );
 
 watch(
   () => props.res?.list?.length ?? 0,
   (len: number) => {
     if (current.value >= len) current.value = 0;
-  }
+  },
 );
 
 onBeforeUnmount(stopAuto);

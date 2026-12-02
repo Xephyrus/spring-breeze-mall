@@ -9,7 +9,7 @@
       <empty v-if="!list.length" />
       <div v-else class="fav-list" :class="{ 'is-store': params.type === 'STORE' }">
         <div class="fav-cols">
-          <span>{{ params.type === 'GOODS' ? '商品' : '店铺' }}</span>
+          <span>{{ params.type === "GOODS" ? "商品" : "店铺" }}</span>
           <span v-if="params.type === 'GOODS'">金额</span>
           <span>操作</span>
         </div>
@@ -26,16 +26,36 @@
             </div>
             <div class="fav-info">
               <div class="fav-name" @click="openItem(item)">
-                {{ params.type === 'GOODS' ? item.goodsName : item.storeName }}
+                {{ params.type === "GOODS" ? item.goodsName : item.storeName }}
               </div>
-              <span v-if="params.type === 'STORE' && item.selfOperated" class="self-tag">商家自营</span>
+              <span v-if="params.type === 'STORE' && item.selfOperated" class="self-tag">
+                商家自营
+              </span>
             </div>
           </div>
-          <div v-if="params.type === 'GOODS'" class="fav-price">{{ $filters.unitPrice(item.price, '￥') }}</div>
+          <div v-if="params.type === 'GOODS'" class="fav-price">
+            {{ $filters.unitPrice(item.price, "￥") }}
+          </div>
           <div class="fav-ops">
-            <el-button v-if="params.type === 'GOODS'" type="primary" size="small" @click="buynow(item.skuId, item.goodsId)">立即购买</el-button>
-            <el-button v-else type="primary" size="small" @click="goShop(item.id)">查看店铺</el-button>
-            <el-button v-if="params.type === 'GOODS'" link type="danger" @click="cancel(item.skuId)">取消收藏</el-button>
+            <el-button
+              v-if="params.type === 'GOODS'"
+              type="primary"
+              size="small"
+              @click="buynow(item.skuId, item.goodsId)"
+            >
+              立即购买
+            </el-button>
+            <el-button v-else type="primary" size="small" @click="goShop(item.id)">
+              查看店铺
+            </el-button>
+            <el-button
+              v-if="params.type === 'GOODS'"
+              link
+              type="danger"
+              @click="cancel(item.skuId)"
+            >
+              取消收藏
+            </el-button>
             <el-button v-else link type="danger" @click="cancelStore(item.id)">取消收藏</el-button>
           </div>
         </div>
@@ -44,11 +64,19 @@
     </UserCenterLayout>
 
     <template v-else>
-      <card _Title="近期收藏" :_Size="16" :_Tabs="favoriteWay" :_ActiveTab="activeTabIndex" @_Change="change" _More="全部收藏" _Src="/home/favorites"></card>
+      <card
+        _Title="近期收藏"
+        :_Size="16"
+        :_Tabs="favoriteWay"
+        :_ActiveTab="activeTabIndex"
+        @_Change="change"
+        _More="全部收藏"
+        _Src="/home/favorites"
+      ></card>
       <empty v-if="!list.length" />
       <div v-else class="fav-list" :class="{ 'is-store': params.type === 'STORE' }">
         <div class="fav-cols">
-          <span>{{ params.type === 'GOODS' ? '商品' : '店铺' }}</span>
+          <span>{{ params.type === "GOODS" ? "商品" : "店铺" }}</span>
           <span v-if="params.type === 'GOODS'">金额</span>
           <span>操作</span>
         </div>
@@ -65,16 +93,36 @@
             </div>
             <div class="fav-info">
               <div class="fav-name" @click="openItem(item)">
-                {{ params.type === 'GOODS' ? item.goodsName : item.storeName }}
+                {{ params.type === "GOODS" ? item.goodsName : item.storeName }}
               </div>
-              <span v-if="params.type === 'STORE' && item.selfOperated" class="self-tag">商家自营</span>
+              <span v-if="params.type === 'STORE' && item.selfOperated" class="self-tag">
+                商家自营
+              </span>
             </div>
           </div>
-          <div v-if="params.type === 'GOODS'" class="fav-price">{{ $filters.unitPrice(item.price, '￥') }}</div>
+          <div v-if="params.type === 'GOODS'" class="fav-price">
+            {{ $filters.unitPrice(item.price, "￥") }}
+          </div>
           <div class="fav-ops">
-            <el-button v-if="params.type === 'GOODS'" type="primary" size="small" @click="buynow(item.skuId, item.goodsId)">立即购买</el-button>
-            <el-button v-else type="primary" size="small" @click="goShop(item.id)">查看店铺</el-button>
-            <el-button v-if="params.type === 'GOODS'" link type="danger" @click="cancel(item.skuId)">取消收藏</el-button>
+            <el-button
+              v-if="params.type === 'GOODS'"
+              type="primary"
+              size="small"
+              @click="buynow(item.skuId, item.goodsId)"
+            >
+              立即购买
+            </el-button>
+            <el-button v-else type="primary" size="small" @click="goShop(item.id)">
+              查看店铺
+            </el-button>
+            <el-button
+              v-if="params.type === 'GOODS'"
+              link
+              type="danger"
+              @click="cancel(item.skuId)"
+            >
+              取消收藏
+            </el-button>
             <el-button v-else link type="danger" @click="cancelStore(item.id)">取消收藏</el-button>
           </div>
         </div>
@@ -90,9 +138,9 @@ import type { Id, PageQuery } from "@/types/vo/common";
 import { computed, onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { Modal } from "@/utils/message";
-import { collectList, cancelCollect, storeCollectList, cancelStoreCollect } from '@/api/member.js'
+import { collectList, cancelCollect, storeCollectList, cancelStoreCollect } from "@/api/member.js";
 
-defineOptions({ name: 'favorites' });
+defineOptions({ name: "favorites" });
 
 /** 收藏行：商品收藏复用商品字段，店铺收藏复用店铺字段 */
 interface FavoriteRow {
@@ -110,136 +158,152 @@ interface FavoriteRow {
 const props = defineProps({
   homePage: {
     type: Boolean,
-    default: false
-  }
+    default: false,
+  },
 });
 
 const route = useRoute();
 
 const router = useRouter();
 
-const favoriteWay = ref<string[]>(['收藏商品', '收藏店铺']); // 收藏分类
+const favoriteWay = ref<string[]>(["收藏商品", "收藏店铺"]); // 收藏分类
 const list = ref<FavoriteRow[]>([]); // 收藏列表（商品/店铺切换）
-const params = reactive<PageQuery & { type: string }>({ // 请求参数
+const params = reactive<PageQuery & { type: string }>({
+  // 请求参数
   pageNumber: 1,
   pageSize: 100,
-  type: asString(route.query.type, 'GOODS')
+  type: asString(route.query.type, "GOODS"),
 });
 
 const spinShow = ref(false); // 加载状态
 
 const activeTabIndex = computed(() => {
-  return params.type === 'STORE' ? 1 : 0;
+  return params.type === "STORE" ? 1 : 0;
 });
 
 /** 图片加载失败时隐藏，避免出现破图 */
 function hideBrokenImage(event: Event) {
   const target = event.target;
-  if (target instanceof HTMLElement) target.style.visibility = 'hidden';
+  if (target instanceof HTMLElement) target.style.visibility = "hidden";
 }
 
 function loadFavorites() {
-  if (params.type === 'STORE') {
+  if (params.type === "STORE") {
     getStoreList();
   } else {
     getList();
   }
 }
 
-function getList() { // 获取商品收藏列表
-  spinShow.value = true
-  collectList(params).then(res => {
-    if (res.success && res.result) {
-      list.value = asPage<FavoriteRow>(res.result).records || [];
-    }
-  }).catch(() => {
-    list.value = [];
-  }).finally(() => {
-    spinShow.value = false
-  })
+function getList() {
+  // 获取商品收藏列表
+  spinShow.value = true;
+  collectList(params)
+    .then((res) => {
+      if (res.success && res.result) {
+        list.value = asPage<FavoriteRow>(res.result).records || [];
+      }
+    })
+    .catch(() => {
+      list.value = [];
+    })
+    .finally(() => {
+      spinShow.value = false;
+    });
 }
 
-function getStoreList() { // 获取店铺收藏列表
-  spinShow.value = true
-  storeCollectList(params).then(res => {
-    if (res.success && res.result) {
-      list.value = asPage<FavoriteRow>(res.result).records || [];
-    }
-  }).catch(() => {
-    list.value = [];
-  }).finally(() => {
-    spinShow.value = false
-  })
+function getStoreList() {
+  // 获取店铺收藏列表
+  spinShow.value = true;
+  storeCollectList(params)
+    .then((res) => {
+      if (res.success && res.result) {
+        list.value = asPage<FavoriteRow>(res.result).records || [];
+      }
+    })
+    .catch(() => {
+      list.value = [];
+    })
+    .finally(() => {
+      spinShow.value = false;
+    });
 }
 
-function change(index: number) { // tab栏切换
-  if (index === 0) { params.type = 'GOODS', getList() }
-  if (index === 1) { params.type = 'STORE', getStoreList() }
+function change(index: number) {
+  // tab栏切换
+  if (index === 0) {
+    ((params.type = "GOODS"), getList());
+  }
+  if (index === 1) {
+    ((params.type = "STORE"), getStoreList());
+  }
 }
 
-function cancel(id?: Id) { // 取消收藏
+function cancel(id?: Id) {
+  // 取消收藏
   if (id == null) return;
-  let typeName = params.type === 'GOODS' ? '商品' : '店铺'
+  let typeName = params.type === "GOODS" ? "商品" : "店铺";
   Modal.confirm({
-    title: '取消收藏',
+    title: "取消收藏",
     content: `确定取消收藏该${typeName}吗？`,
     onOk: () => {
-      cancelCollect(params.type, id).then(res => {
+      cancelCollect(params.type, id).then((res) => {
         if (res.success) {
           getList();
         }
-      })
-    }
+      });
+    },
   });
 }
 
-function cancelStore(id?: Id) { // 取消收藏
+function cancelStore(id?: Id) {
+  // 取消收藏
   if (id == null) return;
-  let typeName = params.type === 'GOODS' ? '商品' : '店铺'
+  let typeName = params.type === "GOODS" ? "商品" : "店铺";
   Modal.confirm({
-    title: '取消收藏',
+    title: "取消收藏",
     content: `确定取消收藏该${typeName}吗？`,
     onOk: () => {
-      cancelStoreCollect(params.type, id).then(res => {
+      cancelStoreCollect(params.type, id).then((res) => {
         if (res.success) {
           getStoreList();
         }
-      })
-    }
+      });
+    },
   });
 }
 
-function openItem (item: FavoriteRow) {
-  if (params.type === 'STORE') {
-    goShop(item.id)
-    return
+function openItem(item: FavoriteRow) {
+  if (params.type === "STORE") {
+    goShop(item.id);
+    return;
   }
-  buynow(item.skuId, item.goodsId)
+  buynow(item.skuId, item.goodsId);
 }
 
-function buynow(skuId?: Id, goodsId?: Id, storeId?: Id) { // 跳转详情
-  let url
-  if (params.type === 'STORE') {
+function buynow(skuId?: Id, goodsId?: Id, storeId?: Id) {
+  // 跳转详情
+  let url;
+  if (params.type === "STORE") {
     url = router.resolve({
-      path: '/merchant',
-      query: { 'id': storeId }
-    })
+      path: "/merchant",
+      query: { id: storeId },
+    });
   } else {
     url = router.resolve({
-      path: '/goods-detail',
-      query: { skuId, goodsId }
-    })
-
+      path: "/goods-detail",
+      query: { skuId, goodsId },
+    });
   }
-  window.open(url.href, '_blank')
-
+  window.open(url.href, "_blank");
 }
 
-function goShop(id?: Id) { // 跳转店铺页面
+function goShop(id?: Id) {
+  // 跳转店铺页面
   router.push({
-    path: '/merchant',
-    query: { id }
-  })
+    path: "/merchant",
+    query: { id },
+  });
 }
 
 onMounted(() => {

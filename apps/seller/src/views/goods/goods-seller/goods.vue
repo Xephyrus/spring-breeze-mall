@@ -10,36 +10,21 @@
         @keyup.enter="handleSearch"
       >
         <el-form-item label="商品名称" prop="goodsName">
-          <el-input
-            v-model="searchForm.goodsName"
-            placeholder="请输入商品名称"
-            clearable
-          />
+          <el-input v-model="searchForm.goodsName" placeholder="请输入商品名称" clearable />
         </el-form-item>
         <el-form-item label="SKU名称" prop="skuName">
-          <el-input
-            v-model="searchForm.skuName"
-            placeholder="请输入SKU名称"
-            clearable
-          />
+          <el-input v-model="searchForm.skuName" placeholder="请输入SKU名称" clearable />
         </el-form-item>
         <el-form-item label="SKU编码" prop="skuSn">
-          <el-input
-            v-model="searchForm.skuSn"
-            placeholder="请输入SKU编码"
-            clearable
-          />
+          <el-input v-model="searchForm.skuSn" placeholder="请输入SKU编码" clearable />
         </el-form-item>
         <el-form-item label="SPU编码" prop="id">
-          <el-input
-            v-model="searchForm.id"
-            placeholder="请输入SPU编码"
-            clearable
-          />
+          <el-input v-model="searchForm.id" placeholder="请输入SPU编码" clearable />
         </el-form-item>
         <el-form-item label="店铺分类" prop="storeCategoryPath">
           <el-cascader
-            :model-value="searchForm.storeCategoryPath" @update:model-value="(v) => (searchForm.storeCategoryPath = String(v ?? ''))"
+            :model-value="searchForm.storeCategoryPath"
+            @update:model-value="(v) => (searchForm.storeCategoryPath = String(v ?? ''))"
             :options="shopCategoryList"
             :props="shopCategoryProps"
             clearable
@@ -49,7 +34,8 @@
         </el-form-item>
         <el-form-item label="平台分类" prop="categoryPath">
           <el-cascader
-            :model-value="searchForm.categoryPath" @update:model-value="(v) => (searchForm.categoryPath = String(v ?? ''))"
+            :model-value="searchForm.categoryPath"
+            @update:model-value="(v) => (searchForm.categoryPath = String(v ?? ''))"
             :options="platformCategoryList"
             :props="platformCategoryProps"
             clearable
@@ -58,11 +44,7 @@
           />
         </el-form-item>
         <el-form-item label="商品类型" prop="goodsType">
-          <el-select
-            v-model="searchForm.goodsType"
-            placeholder="请选择"
-            clearable
-          >
+          <el-select v-model="searchForm.goodsType" placeholder="请选择" clearable>
             <el-option label="实物商品" value="PHYSICAL_GOODS" />
             <el-option label="虚拟商品" value="VIRTUAL_GOODS" />
             <!-- E_COUPON：卡密商品，可跳转卡池管理 -->
@@ -140,9 +122,7 @@
         >
           批量下架
         </el-button>
-        <el-button type="primary" @click="importDialogVisible = true">
-          批量导入
-        </el-button>
+        <el-button type="primary" @click="importDialogVisible = true">批量导入</el-button>
       </div>
 
       <el-table
@@ -157,7 +137,8 @@
         <el-table-column prop="id" label="SPU编码" width="180" show-overflow-tooltip />
         <el-table-column label="商品图片" width="80" align="center">
           <template #default="{ row }">
-            <img alt="商品图片"
+            <img
+              alt="商品图片"
               v-if="row && row.original"
               :src="row.original"
               style="height: 50px; width: 50px; object-fit: cover"
@@ -166,18 +147,26 @@
         </el-table-column>
         <el-table-column label="商品名称" min-width="220" class-name="goods-name-column">
           <template #default="{ row }">
-            <a
-              v-if="row"
-              class="link-text goods-name-text"
-              @click="linkTo(row.id, row.skuId)"
-            >{{ row.goodsName }}</a>
+            <a v-if="row" class="link-text goods-name-text" @click="linkTo(row.id, row.skuId)">
+              {{ row.goodsName }}
+            </a>
           </template>
         </el-table-column>
-        <el-table-column v-if="currentStatus === 'SCHEDULED_UPPER'" prop="scheduledUpperTime" label="计划上架时间" width="190" />
-        <el-table-column v-if="currentStatus === 'SCHEDULED_DOWN'" prop="scheduledDownTime" label="计划下架时间" width="190" />
+        <el-table-column
+          v-if="currentStatus === 'SCHEDULED_UPPER'"
+          prop="scheduledUpperTime"
+          label="计划上架时间"
+          width="190"
+        />
+        <el-table-column
+          v-if="currentStatus === 'SCHEDULED_DOWN'"
+          prop="scheduledDownTime"
+          label="计划下架时间"
+          width="190"
+        />
         <el-table-column label="价格" width="110">
           <template #default="{ row }">
-            <span :style="{ color: mainColor }">{{ $filters.unitPrice(row.price, '￥') }}</span>
+            <span :style="{ color: mainColor }">{{ $filters.unitPrice(row.price, "￥") }}</span>
           </template>
         </el-table-column>
         <el-table-column prop="buyCount" label="销量" width="70" />
@@ -202,8 +191,19 @@
             <span v-if="row">{{ authFlagText(row.authFlag) }}</span>
           </template>
         </el-table-column>
-        <el-table-column v-if="!scheduledOnly" prop="createTime" label="创建时间" width="170" show-overflow-tooltip />
-        <el-table-column label="操作" :width="scheduledOnly ? 100 : 190" align="right" fixed="right">
+        <el-table-column
+          v-if="!scheduledOnly"
+          prop="createTime"
+          label="创建时间"
+          width="170"
+          show-overflow-tooltip
+        />
+        <el-table-column
+          label="操作"
+          :width="scheduledOnly ? 100 : 190"
+          align="right"
+          fixed="right"
+        >
           <template #default="{ row }">
             <div class="goods-actions">
               <template v-if="scheduledOnly">
@@ -284,7 +284,10 @@ defineOptions({ name: "goods" });
 
 const emit = defineEmits(["edit-schedule", "delete-schedule"]);
 
-const props = defineProps({ scheduledOnly: { type: Boolean, default: false }, scheduledStatus: { type: String, default: "SCHEDULED_UPPER" } });
+const props = defineProps({
+  scheduledOnly: { type: Boolean, default: false },
+  scheduledStatus: { type: String, default: "SCHEDULED_UPPER" },
+});
 
 const route = useRoute();
 
@@ -419,9 +422,7 @@ const underForm = ref({
 const submitLoading = ref(false); // 添加或编辑提交状态
 const data = ref<GoodsRow[]>([]); // 表单数据
 const total = ref(0); // 表单数据总数
-const currentStatus = ref<string | number>(
-  props.scheduledOnly ? props.scheduledStatus : "ALL",
-);
+const currentStatus = ref<string | number>(props.scheduledOnly ? props.scheduledStatus : "ALL");
 
 const goodsNumerData = ref<GoodsNumberData>({});
 
@@ -431,11 +432,23 @@ const importDialogVisible = ref(false); // 批量导入弹窗显示状态
 
 const goodsStatusWithCount = computed(() => {
   return [
-    {title: '全部', value: 'ALL'},
-    {title: `出售中${goodsNumerData.value.upperGoodsNum ? '(' + goodsNumerData.value.upperGoodsNum + ')' : ''}`, value: 'UPPER'},
-    {title: `仓库中${goodsNumerData.value.downGoodsNum ? '(' + goodsNumerData.value.downGoodsNum + ')' : ''}`, value: 'DOWN'},
-    {title: `待审核${goodsNumerData.value.auditGoodsNum ? '(' + goodsNumerData.value.auditGoodsNum + ')' : ''}`, value: 'TOBEAUDITED'},
-    {title: `审核未通过${goodsNumerData.value.refuseGoodsNum ? '(' + goodsNumerData.value.refuseGoodsNum + ')' : ''}`, value: 'REFUSE'}
+    { title: "全部", value: "ALL" },
+    {
+      title: `出售中${goodsNumerData.value.upperGoodsNum ? "(" + goodsNumerData.value.upperGoodsNum + ")" : ""}`,
+      value: "UPPER",
+    },
+    {
+      title: `仓库中${goodsNumerData.value.downGoodsNum ? "(" + goodsNumerData.value.downGoodsNum + ")" : ""}`,
+      value: "DOWN",
+    },
+    {
+      title: `待审核${goodsNumerData.value.auditGoodsNum ? "(" + goodsNumerData.value.auditGoodsNum + ")" : ""}`,
+      value: "TOBEAUDITED",
+    },
+    {
+      title: `审核未通过${goodsNumerData.value.refuseGoodsNum ? "(" + goodsNumerData.value.refuseGoodsNum + ")" : ""}`,
+      value: "REFUSE",
+    },
   ];
 });
 
@@ -465,12 +478,7 @@ function findTreeNodeLabel(
     if (String(node[valueKey]) === String(targetId)) {
       return String(node[labelKey] ?? "");
     }
-    const childLabel: string = findTreeNodeLabel(
-      node.children,
-      targetId,
-      valueKey,
-      labelKey,
-    );
+    const childLabel: string = findTreeNodeLabel(node.children, targetId, valueKey, labelKey);
     if (childLabel) return childLabel;
   }
   return "";
@@ -635,9 +643,7 @@ function getDataList() {
   getGoodsListData(buildSearchParams()).then((res) => {
     loading.value = false;
     if (res.success) {
-      const page = res.result as unknown as
-        | { records?: GoodsRow[]; total?: number }
-        | undefined;
+      const page = res.result as unknown as { records?: GoodsRow[]; total?: number } | undefined;
       data.value = page?.records ?? [];
       total.value = page?.total ?? 0;
     }
@@ -650,7 +656,7 @@ function getNumberData() {
     if (res.success) {
       goodsNumerData.value = (res.result ?? {}) as unknown as GoodsNumberData;
     }
-  })
+  });
 }
 // 批量导入完成，刷新列表与状态数量
 function onGoodsImported() {
@@ -743,13 +749,13 @@ function onSelectionChange(selection: GoodsRow[]): void {
 // 批量上架
 function batchUpper() {
   if (selectedRows.value.length === 0) {
-    Message.warning('请先选择要上架的商品');
+    Message.warning("请先选择要上架的商品");
     return;
   }
 
   const goodsNames = selectedRows.value.map((item) => item.goodsName ?? "").join("、");
   Modal.confirm({
-    title: '确认批量上架',
+    title: "确认批量上架",
     content: `您确认要上架以下商品吗？\n${goodsNames}`,
     loading: true,
     onOk: () => {
@@ -759,32 +765,34 @@ function batchUpper() {
         goodsId: goodsIds, // 传递ID数组
       };
 
-      upGoods(params).then((res) => {
-        Modal.remove();
-        if (res.success) {
-          Message.success('批量上架成功');
-          selectedRows.value = [];
-          selectAll.value = false;
-          getDataList();
-          getNumberData();
-        }
-      }).catch(() => {
-        Modal.remove();
-      });
-    }
+      upGoods(params)
+        .then((res) => {
+          Modal.remove();
+          if (res.success) {
+            Message.success("批量上架成功");
+            selectedRows.value = [];
+            selectAll.value = false;
+            getDataList();
+            getNumberData();
+          }
+        })
+        .catch(() => {
+          Modal.remove();
+        });
+    },
   });
 }
 
 // 批量下架
 function batchLower() {
   if (selectedRows.value.length === 0) {
-    Message.warning('请先选择要下架的商品');
+    Message.warning("请先选择要下架的商品");
     return;
   }
 
   const goodsNames = selectedRows.value.map((item) => item.goodsName ?? "").join("、");
   Modal.confirm({
-    title: '确认批量下架',
+    title: "确认批量下架",
     content: `您确认要下架以下商品吗？\n${goodsNames}`,
     loading: true,
     onOk: () => {
@@ -795,19 +803,21 @@ function batchLower() {
         reason: "批量下架操作", // 可以设置默认下架原因
       };
 
-      lowGoods(params).then((res) => {
-        Modal.remove();
-        if (res.success) {
-          Message.success('批量下架成功');
-          selectedRows.value = [];
-          selectAll.value = false;
-          getDataList();
-          getNumberData();
-        }
-      }).catch(() => {
-        Modal.remove();
-      });
-    }
+      lowGoods(params)
+        .then((res) => {
+          Modal.remove();
+          if (res.success) {
+            Message.success("批量下架成功");
+            selectedRows.value = [];
+            selectAll.value = false;
+            getDataList();
+            getNumberData();
+          }
+        })
+        .catch(() => {
+          Modal.remove();
+        });
+    },
   });
 }
 
@@ -896,7 +906,9 @@ onMounted(() => {
   justify-content: flex-end;
   flex-wrap: wrap;
   gap: 4px 12px;
-  .link-text { white-space: nowrap; }
+  .link-text {
+    white-space: nowrap;
+  }
 }
 .link-text {
   color: #409eff;

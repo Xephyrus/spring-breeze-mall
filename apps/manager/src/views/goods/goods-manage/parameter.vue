@@ -1,7 +1,13 @@
 <template>
   <div class="search">
     <el-card class="parameter-filter-card">
-      <el-form ref="searchFormRef" :model="searchForm" inline class="search-form" @keyup.enter="handleSearch">
+      <el-form
+        ref="searchFormRef"
+        :model="searchForm"
+        inline
+        class="search-form"
+        @keyup.enter="handleSearch"
+      >
         <el-form-item label="参数名称" prop="paramName">
           <el-input
             v-model="searchForm.paramName"
@@ -22,13 +28,7 @@
       <list-action-bar>
         <el-button type="primary" @click="goAdd">添加</el-button>
       </list-action-bar>
-      <el-table
-        ref="tableRef"
-        v-loading="loading"
-        :data="data"
-        border
-        style="width: 100%"
-      >
+      <el-table ref="tableRef" v-loading="loading" :data="data" border style="width: 100%">
         <el-table-column prop="paramName" label="参数名称" min-width="140">
           <template #default="{ row }">
             <span v-if="row">{{ row.paramName }}</span>
@@ -36,7 +36,7 @@
         </el-table-column>
         <el-table-column prop="paramType" label="类型" width="120">
           <template #default="{ row }">
-            <span v-if="row">{{ row.paramType === 1 ? '文本' : '单选' }}</span>
+            <span v-if="row">{{ row.paramType === 1 ? "文本" : "单选" }}</span>
           </template>
         </el-table-column>
         <el-table-column prop="options" label="参数值" min-width="160">
@@ -60,7 +60,20 @@
         </el-table-column>
       </el-table>
       <div class="mt_10" style="display: flex; justify-content: flex-end">
-        <TablePager v-model:page="searchForm.pageNumber" v-model:size="searchForm.pageSize" :total="total" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[20, 50, 100]" @current-change="getDataList" @size-change="() => { searchForm.pageNumber = 1; getDataList(); }" />
+        <TablePager
+          v-model:page="searchForm.pageNumber"
+          v-model:size="searchForm.pageSize"
+          :total="total"
+          layout="total, sizes, prev, pager, next, jumper"
+          :page-sizes="[20, 50, 100]"
+          @current-change="getDataList"
+          @size-change="
+            () => {
+              searchForm.pageNumber = 1;
+              getDataList();
+            }
+          "
+        />
       </div>
     </el-card>
   </div>
@@ -87,7 +100,7 @@ const { loading, data, total, searchForm, getDataList, handleSearch, resetSearch
   {
     pageSize: 20,
     form: { sort: "createTime", order: "desc", paramName: "" },
-  }
+  },
 );
 
 function isTruthyFlag(val: unknown) {
@@ -106,19 +119,25 @@ function goEdit(row: { id?: string | number; paramName?: string }) {
   if (!row || !row.id) return;
   try {
     window.sessionStorage.setItem(`goods-parameter-edit:${row.id}`, JSON.stringify(row));
-  } catch { /* sessionStorage 不可用时忽略 */ }
+  } catch {
+    /* sessionStorage 不可用时忽略 */
+  }
   router.push({ name: "goods-parameter-edit", query: { id: row.id } });
 }
 
 function remove(row: { id?: string | number; paramName?: string }) {
-  ElMessageBox.confirm("您确认要删除 " + (row.paramName || "") + " ?", "确认删除", { type: "warning" }).then(() => {
-    return deleteParams(String(row.id ?? "")).then((res) => {
-      if (res && res.success) {
-        ElMessage.success("删除成功");
-        getDataList();
-      }
-    });
-  }).catch(() => {});
+  ElMessageBox.confirm("您确认要删除 " + (row.paramName || "") + " ?", "确认删除", {
+    type: "warning",
+  })
+    .then(() => {
+      return deleteParams(String(row.id ?? "")).then((res) => {
+        if (res && res.success) {
+          ElMessage.success("删除成功");
+          getDataList();
+        }
+      });
+    })
+    .catch(() => {});
 }
 </script>
 <style lang="scss">

@@ -138,13 +138,13 @@ watch(
   () => props.modelValue,
   (val: unknown) => {
     setData(val);
-  }
+  },
 );
 watch(
   () => props.value,
   (val: unknown) => {
     setData(val);
-  }
+  },
 );
 
 function draggableItemKey(item: UploadItem) {
@@ -172,10 +172,7 @@ function handleRemove(file: UploadItem) {
   returnValue();
 }
 
-function handleSuccess(
-  response: unknown,
-  uploading: UploadFile
-) {
+function handleSuccess(response: unknown, uploading: UploadFile) {
   const res = response as { success?: boolean; message?: string; result?: string };
   const file = uploading as unknown as UploadItem;
   if (res.success) {

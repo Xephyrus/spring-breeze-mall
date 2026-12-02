@@ -36,9 +36,7 @@
           </el-select>
         </el-form-item>
         <el-form-item class="form-actions">
-          <el-button type="primary" class="search-btn" @click="handleSearch">
-            搜索
-          </el-button>
+          <el-button type="primary" class="search-btn" @click="handleSearch">搜索</el-button>
           <el-button @click="handleReset">重置</el-button>
         </el-form-item>
       </el-form>
@@ -57,13 +55,7 @@
         </div>
       </template>
 
-      <el-table
-        v-loading="loading"
-        border
-        stripe
-        :data="data"
-        style="width: 100%"
-      >
+      <el-table v-loading="loading" border stripe :data="data" style="width: 100%">
         <!-- 客户ID -->
         <el-table-column prop="memberId" label="客户ID" min-width="190" show-overflow-tooltip />
 
@@ -73,21 +65,23 @@
         <!-- 客户手机号 -->
         <el-table-column label="客户手机号" width="130" align="center">
           <template #default="{ row }">
-            {{ row ? (row.memberMobile || row.mobile || "-") : "-" }}
+            {{ row ? row.memberMobile || row.mobile || "-" : "-" }}
           </template>
         </el-table-column>
 
         <!-- 规则名称 -->
         <el-table-column label="规则名称" width="130" align="center">
           <template #default="{ row }">
-            {{ row ? (row.ruleName || findRuleName(row.ruleKey) || "-") : "-" }}
+            {{ row ? row.ruleName || findRuleName(row.ruleKey) || "-" : "-" }}
           </template>
         </el-table-column>
 
         <!-- 变动前经验值 -->
         <el-table-column label="变动前经验值" width="120" align="right">
           <template #default="{ row }">
-            <span v-if="row">{{ row.beforeExperience != null ? formatNumber(row.beforeExperience) : "-" }}</span>
+            <span v-if="row">
+              {{ row.beforeExperience != null ? formatNumber(row.beforeExperience) : "-" }}
+            </span>
           </template>
         </el-table-column>
 
@@ -132,7 +126,15 @@
 
       <!-- 底部分页 -->
       <div class="pagination-wrap mt_10">
-        <TablePager v-model:page="searchForm.pageNumber" v-model:size="searchForm.pageSize" :total="total" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[20, 50, 100]" @current-change="changePage" @size-change="changePageSize" />
+        <TablePager
+          v-model:page="searchForm.pageNumber"
+          v-model:size="searchForm.pageSize"
+          :total="total"
+          layout="total, sizes, prev, pager, next, jumper"
+          :page-sizes="[20, 50, 100]"
+          @current-change="changePage"
+          @size-change="changePageSize"
+        />
       </div>
     </el-card>
   </div>
@@ -185,15 +187,19 @@ type ExperienceLogForm = {
 
 const searchFormRef = ref<FormInstance | null>(null);
 
-const { loading, data, total, searchForm, getDataList: getData, resetSearch } = useTable(
-  API_Member.getMemberExperienceByPage,
-  {
-    pageSize: 20,
-    immediate: false,
-    form: { memberMobile: "", ruleKey: "" },
-    beforeRequest: buildParams,
-  }
-);
+const {
+  loading,
+  data,
+  total,
+  searchForm,
+  getDataList: getData,
+  resetSearch,
+} = useTable(API_Member.getMemberExperienceByPage, {
+  pageSize: 20,
+  immediate: false,
+  form: { memberMobile: "", ruleKey: "" },
+  beforeRequest: buildParams,
+});
 
 function formatNumber(val?: number | string | null) {
   const num = Number(val || 0);

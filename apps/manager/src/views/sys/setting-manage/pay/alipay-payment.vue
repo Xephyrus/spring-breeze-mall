@@ -1,11 +1,17 @@
 <template>
   <div class="layout">
-    <el-form ref="formValidateRef" label-width="160px" label-position="right" :model="formValidate" :rules="ruleValidate">
+    <el-form
+      ref="formValidateRef"
+      label-width="160px"
+      label-position="right"
+      :model="formValidate"
+      :rules="ruleValidate"
+    >
       <el-form-item label="appId" prop="appId">
         <el-input maxlength="300" class="w200" v-model="formValidate.appId" />
       </el-form-item>
       <el-form-item label="certPath" prop="certPath">
-        <el-input maxlength="300"  v-model="formValidate.certPath" />
+        <el-input maxlength="300" v-model="formValidate.certPath" />
       </el-form-item>
       <el-form-item label="alipayPublicCertPath" prop="alipayPublicCertPath">
         <el-input maxlength="300" v-model="formValidate.alipayPublicCertPath" />
@@ -21,7 +27,6 @@
       </el-form-item>
       <div class="label-btns">
         <el-button type="primary" @click="submit('formValidate')">保存</el-button>
-
       </div>
     </el-form>
   </div>
@@ -45,7 +50,8 @@ type AlipayPaymentForm = {
 };
 
 const ruleValidate = reactive<FormRules>({}); // 验证规则
-const formValidate = ref<AlipayPaymentForm>({ // 表单数据
+const formValidate = ref<AlipayPaymentForm>({
+  // 表单数据
   appId: "",
   certPath: "",
   alipayPublicCertPath: "",
@@ -99,12 +105,12 @@ init();
   display: flex;
 }
 .w200 {
-  :deep(.el-input){
+  :deep(.el-input) {
     width: 250px !important;
     margin: 0 10px;
   }
 }
-:deep(.el-input){
+:deep(.el-input) {
   width: 450px !important;
   margin: 0 10px;
 }

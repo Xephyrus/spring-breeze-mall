@@ -9,22 +9,29 @@
         <div class="add-info-detail">
           <div class="add-info-title">
             <p>
-              <i class="fa fa-check-circle"></i> 商品已成功加入购物车！</p>
+              <i class="fa fa-check-circle"></i>
+              商品已成功加入购物车！
+            </p>
           </div>
           <div class="add-info-box-row">
             <div class="add-info-img">
-              <img :src="detail.thumbnail" loading="lazy" decoding="async" alt="">
+              <img :src="detail.thumbnail" loading="lazy" decoding="async" alt="" />
             </div>
             <div class="add-info-intro">
-              <p>{{detail.goodsName}}</p>
-              <p class="add-info-intro-detail">数量：{{$route.query.count}}</p>
+              <p>{{ detail.goodsName }}</p>
+              <p class="add-info-intro-detail">数量：{{ $route.query.count }}</p>
             </div>
           </div>
         </div>
         <div class="car-btn-group">
           <div></div>
           <div class="car-btn-row">
-            <router-link :to="{ path: '/goods-detail', query: { skuId: detail.skuId, goodsId: detail.goodsId } }">
+            <router-link
+              :to="{
+                path: '/goods-detail',
+                query: { skuId: detail.skuId, goodsId: detail.goodsId },
+              }"
+            >
               <button class="btn-car hover-pointer btn-car-to-detail">查看商品详情</button>
             </router-link>
             <router-link to="/cart">
@@ -41,8 +48,8 @@
 <script setup lang="ts">
 defineOptions({ name: "shopping-cart" });
 import { onMounted, ref } from "vue";
-import TopBar from '@/components/index-decorate/components/top-bar.vue';
-import SearchHeader from '@/components/index-decorate/components/search-header.vue';
+import TopBar from "@/components/index-decorate/components/top-bar.vue";
+import SearchHeader from "@/components/index-decorate/components/search-header.vue";
 import { useRoute } from "vue-router";
 import type { GoodsSku } from "@/types/vo/common";
 
@@ -55,137 +62,141 @@ onMounted(() => {
   detail.value = {
     skuId: skuId == null ? undefined : String(Array.isArray(skuId) ? skuId[0] : skuId),
     goodsId: goodsId == null ? undefined : String(Array.isArray(goodsId) ? goodsId[0] : goodsId),
-    thumbnail: thumbnail == null ? undefined : String(Array.isArray(thumbnail) ? thumbnail[0] : thumbnail),
-    goodsName: goodsName == null ? undefined : String(Array.isArray(goodsName) ? goodsName[0] : goodsName),
+    thumbnail:
+      thumbnail == null ? undefined : String(Array.isArray(thumbnail) ? thumbnail[0] : thumbnail),
+    goodsName:
+      goodsName == null ? undefined : String(Array.isArray(goodsName) ? goodsName[0] : goodsName),
   };
 });
 
-onMounted(() => { window.scrollTo(0, 0); });
+onMounted(() => {
+  window.scrollTo(0, 0);
+});
 </script>
 
 <style scoped lang="scss">
 /****************************加入购物车页面开始*****************************/
-.add-info-box-container{
+.add-info-box-container {
   width: 100%;
-  background-color: #F5F5F5;
+  background-color: #f5f5f5;
 }
-.add-info-box{
+.add-info-box {
   width: 1200px;
   margin: 0px auto;
   padding: 15px 0px;
   display: flex;
-    flex-direction: row;
-    justify-content: space-between;
+  flex-direction: row;
+  justify-content: space-between;
 }
-.add-info-detail{
+.add-info-detail {
   display: flex;
-    flex-direction: column;
+  flex-direction: column;
 }
-.add-info-title{
+.add-info-title {
   font-size: 25px;
   color: #71b247;
 }
-.add-info-box-row{
+.add-info-box-row {
   display: flex;
-    flex-direction: row;
-    margin-top: 15px;
+  flex-direction: row;
+  margin-top: 15px;
 }
-.add-info-img{
+.add-info-img {
   width: 56px;
   height: 56px;
   margin-right: 15px;
 }
-.add-info-img img{
+.add-info-img img {
   width: 100%;
 }
-.add-info-intro{
+.add-info-intro {
   display: flex;
-    flex-direction: column;
-    justify-content: center;
+  flex-direction: column;
+  justify-content: center;
 }
-.add-info-intro-detail{
+.add-info-intro-detail {
   font-size: 12px;
   color: #999999;
 }
-.car-btn-group{
+.car-btn-group {
   display: flex;
-    flex-direction: column;
-    justify-content: space-between;
+  flex-direction: column;
+  justify-content: space-between;
 }
 /*按钮*/
-.btn-car{
+.btn-car {
   padding: 8px 10px;
   font-size: 16px;
   border-radius: 0px;
-  border:none;
+  border: none;
   margin-right: 15px;
 }
-.btn-car-to-detail{
+.btn-car-to-detail {
   background-color: #fff;
   color: $theme_color;
-  border:1px solid #fff;
+  border: 1px solid #fff;
 }
-.btn-car-to-detail:hover{
-border:1px solid $theme_color;
+.btn-car-to-detail:hover {
+  border: 1px solid $theme_color;
 }
-.btn-car-to-pay{
+.btn-car-to-pay {
   background-color: $theme_color;
   color: #fff;
-  border:1px solid $theme_color;
+  border: 1px solid $theme_color;
 }
-.btn-car-to-pay:hover{
+.btn-car-to-pay:hover {
   background-color: $theme_color;
-  border:1px solid $theme_color;
+  border: 1px solid $theme_color;
 }
 /*其他用户购买*/
-.other-user-buy-box{
+.other-user-buy-box {
   width: 90%;
   margin: 0px auto;
   display: flex;
-    flex-direction: column;
+  flex-direction: column;
 }
-.other-user-buy-title{
+.other-user-buy-title {
   margin-top: 25px;
   font-size: 14px;
   color: #666;
   font-weight: bold;
 }
-.other-user-buy-row{
+.other-user-buy-row {
   margin-top: 25px;
   display: flex;
-    flex-direction: row;
-    justify-content: space-between;
+  flex-direction: row;
+  justify-content: space-between;
 }
-.other-user-buy-item-box{
+.other-user-buy-item-box {
   display: flex;
-    flex-direction: row;
+  flex-direction: row;
 }
-.other-user-buy-item-img{
+.other-user-buy-item-img {
   width: 96px;
   height: 96px;
 }
-.other-user-buy-item-img img{
+.other-user-buy-item-img img {
   width: 100%;
 }
-.other-buy-detail-box{
+.other-buy-detail-box {
   width: 160px;
   margin-left: 15px;
   display: flex;
-    flex-direction: column;
+  flex-direction: column;
 }
-.other-buy-title{
+.other-buy-title {
   font-size: 12px;
 }
-.other-buy-title a{
+.other-buy-title a {
   color: #2c2c2c;
   text-decoration: none;
 }
-.other-buy-price{
+.other-buy-price {
   font-size: 12px;
   font-weight: bold;
   color: $theme_color;
 }
-.other-buy-btn{
+.other-buy-btn {
   padding: 3px 10px;
   color: $theme_color;
   font-size: 12px;
@@ -193,7 +204,7 @@ border:1px solid $theme_color;
   border-radius: 0px;
   background-color: #fff;
 }
-.other-buy-btn:hover{
+.other-buy-btn:hover {
   color: $theme_color;
   border: 1px solid $theme_color;
 }

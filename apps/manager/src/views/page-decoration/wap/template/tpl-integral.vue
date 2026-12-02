@@ -15,11 +15,7 @@
     <div v-if="!styled" class="join-box">
       <div class="join-item" v-for="item in count" :key="item">
         <div class="item-img-box">
-          <img
-            class="item-img"
-            src="https://picsum.photos/id/268/200/200"
-            alt=""
-          />
+          <img class="item-img" src="https://picsum.photos/id/268/200/200" alt="" />
         </div>
         <div class="item-price">
           <span>20积分</span>
@@ -38,7 +34,8 @@
         <div class="ig-g2-name" :style="nameStyle">{{ g.goodsName ? g.goodsName : g.name }}</div>
         <div class="ig-price-row">
           <div class="ig-price" :style="pointStyle">
-            <span class="ig-coin">¥</span>{{ g.points != null ? g.points : 0 }}积分
+            <span class="ig-coin">¥</span>
+            {{ g.points != null ? g.points : 0 }}积分
           </div>
           <s class="ig-original" v-if="g.originalPrice">¥{{ g.originalPrice }}</s>
         </div>
@@ -51,7 +48,8 @@
           <img class="ig-img" :src="g.thumbnail ? g.thumbnail : g.goodsImage" alt="" />
         </div>
         <div class="ig-price ig-price-sm" :style="pointStyle">
-          <span class="ig-coin ig-coin-sm">¥</span>{{ g.points != null ? g.points : 0 }}积分
+          <span class="ig-coin ig-coin-sm">¥</span>
+          {{ g.points != null ? g.points : 0 }}积分
         </div>
         <div class="ig-g3-name" :style="nameStyle">{{ g.goodsName ? g.goodsName : g.name }}</div>
       </div>
@@ -63,7 +61,8 @@
           <img class="ig-img" :src="g.thumbnail ? g.thumbnail : g.goodsImage" alt="" />
         </div>
         <div class="ig-price ig-price-sm" :style="pointStyle">
-          <span class="ig-coin ig-coin-sm">¥</span>{{ g.points != null ? g.points : 0 }}积分
+          <span class="ig-coin ig-coin-sm">¥</span>
+          {{ g.points != null ? g.points : 0 }}积分
         </div>
       </div>
     </div>
@@ -112,11 +111,10 @@ const INTEGRAL_DEMO = [
   },
 ];
 
-
 const props = defineProps(["res"]);
 
 const title = computed(
-  () => (props.res.list && props.res.list[0] && props.res.list[0].title) || "积分兑好礼"
+  () => (props.res.list && props.res.list[0] && props.res.list[0].title) || "积分兑好礼",
 );
 
 const firstItem = computed(() => (props.res.list && props.res.list[0]) || {});
@@ -203,16 +201,14 @@ const headTitleStyle = computed(() => {
   };
 });
 
-const moreStyle = computed(() =>
-  styled.value ? { color: props.res.moreColor || "#999999" } : {}
-);
+const moreStyle = computed(() => (styled.value ? { color: props.res.moreColor || "#999999" } : {}));
 
 const pointStyle = computed(() =>
-  styled.value && props.res.pointColor ? { color: props.res.pointColor } : {}
+  styled.value && props.res.pointColor ? { color: props.res.pointColor } : {},
 );
 
 const nameStyle = computed(() =>
-  styled.value && props.res.nameColor ? { color: props.res.nameColor } : {}
+  styled.value && props.res.nameColor ? { color: props.res.nameColor } : {},
 );
 
 const gapStyle = computed(() => {
@@ -222,7 +218,7 @@ const gapStyle = computed(() => {
 });
 
 const imgRadiusStyle = computed(() =>
-  styled.value ? { borderRadius: px(props.res.imgRadius), overflow: "hidden" } : {}
+  styled.value ? { borderRadius: px(props.res.imgRadius), overflow: "hidden" } : {},
 );
 </script>
 <style lang="scss" scoped>

@@ -44,20 +44,22 @@
                   <el-radio :value="true">展示</el-radio>
                   <el-radio :value="false">不展示</el-radio>
                 </el-radio-group>
-                <div class="form-desc">
-                  选择展示后，分销员可在个人中心查看上级分销员信息。
-                </div>
+                <div class="form-desc">选择展示后，分销员可在个人中心查看上级分销员信息。</div>
               </div>
             </el-form-item>
             <el-form-item label="成为分销员后上级归属">
               <el-radio-group v-model="form.parentAttributionMode" class="radio-option-list">
                 <div class="radio-option-item">
                   <el-radio value="RECRUIT_INVITER">邀请方</el-radio>
-                  <div class="form-desc">举例：分销员A绑定客户B，分销员C邀请客户B成为分销员，B的上级为C。</div>
+                  <div class="form-desc">
+                    举例：分销员A绑定客户B，分销员C邀请客户B成为分销员，B的上级为C。
+                  </div>
                 </div>
                 <div class="radio-option-item">
                   <el-radio value="BOUND_DISTRIBUTOR">之前绑定的分销员</el-radio>
-                  <div class="form-desc">举例：分销员A绑定客户B，分销员C邀请客户B成为分销员，B的上级为A。</div>
+                  <div class="form-desc">
+                    举例：分销员A绑定客户B，分销员C邀请客户B成为分销员，B的上级为A。
+                  </div>
                 </div>
               </el-radio-group>
             </el-form-item>
@@ -106,10 +108,17 @@
               </el-form-item>
             </template>
             <el-form-item v-if="customerForm.bindMode === 'SHORT_TERM'" label="短期锁客有效天数">
-              <el-input-number v-model="customerForm.shortTermBindDays" :min="1" :max="365" style="width: 120px" />
+              <el-input-number
+                v-model="customerForm.shortTermBindDays"
+                :min="1"
+                :max="365"
+                style="width: 120px"
+              />
             </el-form-item>
             <el-form-item>
-              <el-button type="primary" :loading="saving.customer" @click="submitCustomer">保存</el-button>
+              <el-button type="primary" :loading="saving.customer" @click="submitCustomer">
+                保存
+              </el-button>
             </el-form-item>
           </el-form>
         </el-tab-pane>
@@ -131,7 +140,9 @@
               </el-radio-group>
             </el-form-item>
             <el-form-item>
-              <el-button type="primary" :loading="saving.settlement" @click="submitSettlement">保存</el-button>
+              <el-button type="primary" :loading="saving.settlement" @click="submitSettlement">
+                保存
+              </el-button>
             </el-form-item>
           </el-form>
         </el-tab-pane>
@@ -157,10 +168,21 @@
             <el-form-item label="背景图片">
               <div class="poster-upload-block">
                 <div v-if="posterForm.backgroundImage" class="poster-preview-wrap">
-                  <img :src="posterForm.backgroundImage" alt="平台海报背景" class="poster-bg-thumb" />
+                  <img
+                    :src="posterForm.backgroundImage"
+                    alt="平台海报背景"
+                    class="poster-bg-thumb"
+                  />
                 </div>
-                <upload-pic-input :model-value="posterForm.backgroundImage ?? undefined" :show-input="false" @update:model-value="(v: string | null) => (posterForm.backgroundImage = v)" />
-                <div class="form-desc">建议尺寸：与邀请卡预览画布一致 630×1000 像素（端上海报若用其它比例，将以封面填充居中裁剪）。预览区样式与「邀请卡」页一致，便于对照效果。</div>
+                <upload-pic-input
+                  :model-value="posterForm.backgroundImage ?? undefined"
+                  :show-input="false"
+                  @update:model-value="(v: string | null) => (posterForm.backgroundImage = v)"
+                />
+                <div class="form-desc">
+                  建议尺寸：与邀请卡预览画布一致 630×1000
+                  像素（端上海报若用其它比例，将以封面填充居中裁剪）。预览区样式与「邀请卡」页一致，便于对照效果。
+                </div>
               </div>
             </el-form-item>
             <el-form-item label="推荐语">
@@ -179,7 +201,9 @@
               <span class="form-tip">{{ posterForm.textColor }}</span>
             </el-form-item>
             <el-form-item>
-              <el-button type="primary" :loading="saving.poster" @click="submitPoster">保存</el-button>
+              <el-button type="primary" :loading="saving.poster" @click="submitPoster">
+                保存
+              </el-button>
             </el-form-item>
           </el-form>
         </el-tab-pane>
@@ -205,10 +229,20 @@
             <el-form-item label="背景图片">
               <div class="poster-upload-block">
                 <div v-if="inviteCardForm.backgroundImage" class="poster-preview-wrap">
-                  <img :src="inviteCardForm.backgroundImage" alt="邀请卡背景" class="poster-bg-thumb" />
+                  <img
+                    :src="inviteCardForm.backgroundImage"
+                    alt="邀请卡背景"
+                    class="poster-bg-thumb"
+                  />
                 </div>
-                <upload-pic-input :model-value="inviteCardForm.backgroundImage ?? undefined" :show-input="false" @update:model-value="(v: string | null) => (inviteCardForm.backgroundImage = v)" />
-                <div class="form-desc">建议尺寸：630×1000 像素（端上若用其它比例，将以封面填充居中裁剪）。</div>
+                <upload-pic-input
+                  :model-value="inviteCardForm.backgroundImage ?? undefined"
+                  :show-input="false"
+                  @update:model-value="(v: string | null) => (inviteCardForm.backgroundImage = v)"
+                />
+                <div class="form-desc">
+                  建议尺寸：630×1000 像素（端上若用其它比例，将以封面填充居中裁剪）。
+                </div>
               </div>
             </el-form-item>
             <el-form-item label="推荐语">
@@ -227,7 +261,9 @@
               <span class="form-tip">{{ inviteCardForm.textColor }}</span>
             </el-form-item>
             <el-form-item>
-              <el-button type="primary" :loading="saving.inviteCard" @click="submitInviteCard">保存</el-button>
+              <el-button type="primary" :loading="saving.inviteCard" @click="submitInviteCard">
+                保存
+              </el-button>
             </el-form-item>
           </el-form>
         </el-tab-pane>
@@ -269,99 +305,104 @@
             <div class="setting-section">
               <div class="section-title">主推商品</div>
               <el-form-item label="分销员个人中心展示主推商品">
-              <div class="option-with-desc">
-                <el-radio-group v-model="featuredForm.centerVisible">
-                  <el-radio :value="true">展示</el-radio>
-                  <el-radio :value="false">不展示</el-radio>
+                <div class="option-with-desc">
+                  <el-radio-group v-model="featuredForm.centerVisible">
+                    <el-radio :value="true">展示</el-radio>
+                    <el-radio :value="false">不展示</el-radio>
+                  </el-radio-group>
+                  <div class="form-desc">
+                    选择展示后，分销员个人中心将增加主推商品版块，促进分销员卖货。
+                  </div>
+                </div>
+              </el-form-item>
+              <el-form-item label="商品销量">
+                <div class="option-with-desc">
+                  <el-radio-group v-model="featuredForm.showSales">
+                    <el-radio :value="true">展示</el-radio>
+                    <el-radio :value="false">不展示</el-radio>
+                  </el-radio-group>
+                  <div class="form-desc">当销量为 0 时自动隐藏商品销量。</div>
+                </div>
+              </el-form-item>
+              <el-form-item label="主推商品">
+                <el-radio-group v-model="featuredForm.sourceMode">
+                  <el-radio value="AUTO">自动匹配主推商品</el-radio>
+                  <el-radio value="CUSTOM">自定义主推商品</el-radio>
                 </el-radio-group>
-                <div class="form-desc">
-                  选择展示后，分销员个人中心将增加主推商品版块，促进分销员卖货。
+              </el-form-item>
+              <el-form-item label="主推商品数量">
+                <div class="option-with-desc">
+                  <el-radio-group v-model="featuredForm.displayCount">
+                    <el-radio :value="5">5个</el-radio>
+                    <el-radio :value="10">10个</el-radio>
+                  </el-radio-group>
+                  <div class="form-desc">{{ featuredDisplayCountDesc }}</div>
                 </div>
-              </div>
-            </el-form-item>
-            <el-form-item label="商品销量">
-              <div class="option-with-desc">
-                <el-radio-group v-model="featuredForm.showSales">
-                  <el-radio :value="true">展示</el-radio>
-                  <el-radio :value="false">不展示</el-radio>
+              </el-form-item>
+              <el-form-item v-if="featuredForm.sourceMode === 'AUTO'" label="匹配规则">
+                <el-radio-group v-model="featuredForm.matchRule">
+                  <el-radio value="HIGHEST_COMMISSION">展示佣金最高的推广商品</el-radio>
+                  <el-radio value="HIGHEST_SALES">展示销量最高的推广商品</el-radio>
                 </el-radio-group>
-                <div class="form-desc">当销量为 0 时自动隐藏商品销量。</div>
-              </div>
-            </el-form-item>
-            <el-form-item label="主推商品">
-              <el-radio-group v-model="featuredForm.sourceMode">
-                <el-radio value="AUTO">自动匹配主推商品</el-radio>
-                <el-radio value="CUSTOM">自定义主推商品</el-radio>
-              </el-radio-group>
-            </el-form-item>
-            <el-form-item label="主推商品数量">
-              <div class="option-with-desc">
-                <el-radio-group v-model="featuredForm.displayCount">
-                  <el-radio :value="5">5个</el-radio>
-                  <el-radio :value="10">10个</el-radio>
-                </el-radio-group>
-                <div class="form-desc">{{ featuredDisplayCountDesc }}</div>
-              </div>
-            </el-form-item>
-            <el-form-item v-if="featuredForm.sourceMode === 'AUTO'" label="匹配规则">
-              <el-radio-group v-model="featuredForm.matchRule">
-                <el-radio value="HIGHEST_COMMISSION">展示佣金最高的推广商品</el-radio>
-                <el-radio value="HIGHEST_SALES">展示销量最高的推广商品</el-radio>
-              </el-radio-group>
-            </el-form-item>
-            <el-form-item v-if="featuredForm.sourceMode === 'CUSTOM'" label="自定义商品">
-              <div class="custom-goods-block">
-                <div v-if="featuredGoodsOverLimit" class="featured-over-limit-tip">
-                  当前已选超过主推数量，请删除多余商品后再保存（本页其他设置也会一并无法保存）。
+              </el-form-item>
+              <el-form-item v-if="featuredForm.sourceMode === 'CUSTOM'" label="自定义商品">
+                <div class="custom-goods-block">
+                  <div v-if="featuredGoodsOverLimit" class="featured-over-limit-tip">
+                    当前已选超过主推数量，请删除多余商品后再保存（本页其他设置也会一并无法保存）。
+                  </div>
+                  <div class="form-desc">
+                    请从已审核通过的分销商品中选择，最多可配置
+                    {{ featuredGoodsLimit }} 个，按列表顺序展示。
+                  </div>
+                  <div class="goods-toolbar">
+                    <a class="link-btn" @click.prevent="openFeaturedGoodsPicker">选择分销商品</a>
+                  </div>
+                  <el-table
+                    v-if="featuredCustomGoods.length"
+                    border
+                    :data="featuredCustomGoods"
+                    class="featured-goods-table"
+                  >
+                    <el-table-column label="商品图" width="90" align="center">
+                      <template #default="{ row }">
+                        <img
+                          v-if="row.thumbnail"
+                          :src="row.thumbnail"
+                          alt="商品图"
+                          class="featured-goods-thumb"
+                        />
+                        <span v-else>-</span>
+                      </template>
+                    </el-table-column>
+                    <el-table-column label="商品名称" min-width="180">
+                      <template #default="{ row }">
+                        <div class="featured-goods-name">{{ row.goodsName }}</div>
+                      </template>
+                    </el-table-column>
+                    <el-table-column label="规格" min-width="120" show-overflow-tooltip>
+                      <template #default="{ row }">{{ row.specs || "-" }}</template>
+                    </el-table-column>
+                    <el-table-column label="佣金" width="100">
+                      <template #default="{ row }">
+                        {{ $filters.unitPrice(row.commission, "￥") }}
+                      </template>
+                    </el-table-column>
+                    <el-table-column label="操作" width="90" align="center">
+                      <template #default="{ $index }">
+                        <a class="link-btn delete-btn" @click.prevent="removeFeaturedGoods($index)">
+                          删除
+                        </a>
+                      </template>
+                    </el-table-column>
+                  </el-table>
                 </div>
-                <div class="form-desc">
-                  请从已审核通过的分销商品中选择，最多可配置 {{ featuredGoodsLimit }} 个，按列表顺序展示。
-                </div>
-                <div class="goods-toolbar">
-                  <a class="link-btn" @click.prevent="openFeaturedGoodsPicker">选择分销商品</a>
-                </div>
-                <el-table
-                  v-if="featuredCustomGoods.length"
-                  border
-                  :data="featuredCustomGoods"
-                  class="featured-goods-table"
-                >
-                  <el-table-column label="商品图" width="90" align="center">
-                    <template #default="{ row }">
-                      <img
-                        v-if="row.thumbnail"
-                        :src="row.thumbnail"
-                        alt="商品图"
-                        class="featured-goods-thumb"
-                      />
-                      <span v-else>-</span>
-                    </template>
-                  </el-table-column>
-                  <el-table-column label="商品名称" min-width="180">
-                    <template #default="{ row }">
-                      <div class="featured-goods-name">{{ row.goodsName }}</div>
-                    </template>
-                  </el-table-column>
-                  <el-table-column label="规格" min-width="120" show-overflow-tooltip>
-                    <template #default="{ row }">{{ row.specs || "-" }}</template>
-                  </el-table-column>
-                  <el-table-column label="佣金" width="100">
-                    <template #default="{ row }">
-                      {{ $filters.unitPrice(row.commission, "￥") }}
-                    </template>
-                  </el-table-column>
-                  <el-table-column label="操作" width="90" align="center">
-                    <template #default="{ $index }">
-                      <a class="link-btn delete-btn" @click.prevent="removeFeaturedGoods($index)">删除</a>
-                    </template>
-                  </el-table-column>
-                </el-table>
-              </div>
-            </el-form-item>
+              </el-form-item>
             </div>
 
             <el-form-item>
-              <el-button type="primary" :loading="saving.featured" @click="submitFeatured">保存</el-button>
+              <el-button type="primary" :loading="saving.featured" @click="submitFeatured">
+                保存
+              </el-button>
             </el-form-item>
           </el-form>
         </el-tab-pane>
@@ -376,7 +417,11 @@
       destroy-on-close
       @open="loadFeaturedPickerGoods"
     >
-      <el-form inline class="featured-picker-search" @keyup.enter.prevent="searchFeaturedPickerGoods">
+      <el-form
+        inline
+        class="featured-picker-search"
+        @keyup.enter.prevent="searchFeaturedPickerGoods"
+      >
         <el-form-item label="商品名称">
           <el-input
             v-model="featuredPickerSearch.goodsName"
@@ -409,7 +454,15 @@
         <el-table-column label="店铺" min-width="120" show-overflow-tooltip prop="storeName" />
       </el-table>
       <div class="featured-picker-pagination">
-        <TablePager v-model:page="featuredPickerSearch.pageNumber" v-model:size="featuredPickerSearch.pageSize" :total="featuredPickerTotal" layout="total, sizes, prev, pager, next" :page-sizes="[20, 50, 100]" @current-change="loadFeaturedPickerGoods" @size-change="onFeaturedPickerPageSizeChange" />
+        <TablePager
+          v-model:page="featuredPickerSearch.pageNumber"
+          v-model:size="featuredPickerSearch.pageSize"
+          :total="featuredPickerTotal"
+          layout="total, sizes, prev, pager, next"
+          :page-sizes="[20, 50, 100]"
+          @current-change="loadFeaturedPickerGoods"
+          @size-change="onFeaturedPickerPageSizeChange"
+        />
       </div>
       <template #footer>
         <el-button @click="featuredPickerVisible = false">取消</el-button>
@@ -605,7 +658,10 @@ const featuredGoodsLimit = computed(() => {
 });
 
 const featuredGoodsOverLimit = computed(() => {
-  return featuredForm.value.sourceMode === "CUSTOM" && featuredCustomGoods.value.length > featuredGoodsLimit.value;
+  return (
+    featuredForm.value.sourceMode === "CUSTOM" &&
+    featuredCustomGoods.value.length > featuredGoodsLimit.value
+  );
 });
 
 const featuredDisplayCountDesc = computed(() => {
@@ -621,7 +677,7 @@ watch(
     if (value === "PAID_WITHIN_DAYS") {
       normalizePermanentPaidDays();
     }
-  }
+  },
 );
 
 onMounted(() => {
@@ -816,7 +872,7 @@ function syncFeaturedPickerSelection() {
     return;
   }
   const selectedSkuIds = new Set(
-    featuredPickerDraft.value.map((item) => item.skuId).filter(Boolean)
+    featuredPickerDraft.value.map((item) => item.skuId).filter(Boolean),
   );
   table.clearSelection();
   featuredPickerList.value.forEach((row) => {
@@ -841,7 +897,9 @@ function onFeaturedPickerSelectionChange(selection: FeaturedGoodsItem[] | null) 
     return;
   }
   const selectedSkuIds = new Set((selection ?? []).map((item) => item.skuId).filter(Boolean));
-  const currentPageSkuIds = new Set(featuredPickerList.value.map((item) => item.skuId).filter(Boolean));
+  const currentPageSkuIds = new Set(
+    featuredPickerList.value.map((item) => item.skuId).filter(Boolean),
+  );
   const remaining = featuredPickerDraft.value.filter((item) => {
     if (!currentPageSkuIds.has(item.skuId)) {
       return true;

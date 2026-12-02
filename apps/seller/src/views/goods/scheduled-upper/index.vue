@@ -1,48 +1,96 @@
 <template>
   <div>
-    <goods-list :key="`${activeStatus}-${refreshKey}`" scheduled-only :scheduled-status="String(activeStatus)" @edit-schedule="editSchedule" @delete-schedule="deleteSchedule">
+    <goods-list
+      :key="`${activeStatus}-${refreshKey}`"
+      scheduled-only
+      :scheduled-status="String(activeStatus)"
+      @edit-schedule="editSchedule"
+      @delete-schedule="deleteSchedule"
+    >
       <template #scheduled-controls>
-      <el-tabs v-model="activeStatus">
-        <el-tab-pane label="定时上架" name="SCHEDULED_UPPER" />
-        <el-tab-pane label="定时下架" name="SCHEDULED_DOWN" />
-      </el-tabs>
+        <el-tabs v-model="activeStatus">
+          <el-tab-pane label="定时上架" name="SCHEDULED_UPPER" />
+          <el-tab-pane label="定时下架" name="SCHEDULED_DOWN" />
+        </el-tabs>
         <div class="schedule-actions">
           <el-button type="primary" @click="openSchedule('UPPER')">添加定时上架</el-button>
           <el-button type="primary" plain @click="openSchedule('DOWN')">添加定时下架</el-button>
         </div>
       </template>
     </goods-list>
-    <el-drawer v-model="dialogVisible" :title="dialogTitle" direction="rtl" size="min(560px, 100vw)" :close-on-click-modal="false" :close-on-press-escape="!saving" :show-close="!saving" append-to-body>
+    <el-drawer
+      v-model="dialogVisible"
+      :title="dialogTitle"
+      direction="rtl"
+      size="min(560px, 100vw)"
+      :close-on-click-modal="false"
+      :close-on-press-escape="!saving"
+      :show-close="!saving"
+      append-to-body
+    >
       <el-form label-width="90px" @submit.prevent>
         <el-form-item v-if="!editing" label="选择商品" required>
           <div class="selected-goods-field">
-            <el-button v-if="!editing" :disabled="saving" @click="openGoodsPicker">选择商品</el-button>
+            <el-button v-if="!editing" :disabled="saving" @click="openGoodsPicker">
+              选择商品
+            </el-button>
             <span class="selected-count">已选 {{ form.goodsIds.length }} 件商品</span>
             <div v-if="selectedProducts.length" class="selected-products" aria-label="已选商品列表">
               <div v-for="goods in selectedProducts" :key="goods.goodsId" class="selected-product">
-                <el-image :src="goods.thumbnail || goods.original" fit="contain" class="selected-product-image">
-                  <template #error><span class="selected-product-placeholder">暂无图片</span></template>
+                <el-image
+                  :src="goods.thumbnail || goods.original"
+                  fit="contain"
+                  class="selected-product-image"
+                >
+                  <template #error>
+                    <span class="selected-product-placeholder">暂无图片</span>
+                  </template>
                 </el-image>
                 <div class="selected-product-info">
-                  <div class="selected-product-name" :title="goods.goodsName">{{ goods.goodsName }}</div>
+                  <div class="selected-product-name" :title="goods.goodsName">
+                    {{ goods.goodsName }}
+                  </div>
                   <div class="selected-product-code">SPU：{{ goods.goodsId }}</div>
                 </div>
-                <el-button link type="primary" :disabled="saving" :aria-label="`移除${goods.goodsName}`" @click="removeGoods(goods.goodsId)">移除</el-button>
+                <el-button
+                  link
+                  type="primary"
+                  :disabled="saving"
+                  :aria-label="`移除${goods.goodsName}`"
+                  @click="removeGoods(goods.goodsId)"
+                >
+                  移除
+                </el-button>
               </div>
             </div>
           </div>
         </el-form-item>
         <el-form-item :label="form.status === 'UPPER' ? '上架时间' : '下架时间'" required>
-          <el-date-picker v-model="form.triggerTime" type="datetime" value-format="YYYY-MM-DD HH:mm:ss" placeholder="请选择执行时间" :disabled-date="disabledPastDate" style="width: 100%" />
+          <el-date-picker
+            v-model="form.triggerTime"
+            type="datetime"
+            value-format="YYYY-MM-DD HH:mm:ss"
+            placeholder="请选择执行时间"
+            :disabled-date="disabledPastDate"
+            style="width: 100%"
+          />
         </el-form-item>
-        <el-form-item label="原因"><el-input v-model="form.reason" maxlength="200" placeholder="选填" /></el-form-item>
+        <el-form-item label="原因">
+          <el-input v-model="form.reason" maxlength="200" placeholder="选填" />
+        </el-form-item>
       </el-form>
       <template #footer>
         <el-button :disabled="saving" @click="dialogVisible = false">取消</el-button>
         <el-button type="primary" :loading="saving" @click="saveSchedule">确定</el-button>
       </template>
     </el-drawer>
-    <lili-dialog ref="goodsPicker" product-mode :market-enable="form.status === 'UPPER' ? 'DOWN' : 'UPPER'" auth-flag="" @selected-goods-data="selectGoods" />
+    <lili-dialog
+      ref="goodsPicker"
+      product-mode
+      :market-enable="form.status === 'UPPER' ? 'DOWN' : 'UPPER'"
+      auth-flag=""
+      @selected-goods-data="selectGoods"
+    />
   </div>
 </template>
 
@@ -119,7 +167,9 @@ const form = ref<ScheduleForm>({
   reason: "",
 });
 
-const dialogTitle = computed(() => `${editing.value ? '编辑' : '添加'}定时${form.value.status === 'UPPER' ? '上架' : '下架'}`);
+const dialogTitle = computed(
+  () => `${editing.value ? "编辑" : "添加"}定时${form.value.status === "UPPER" ? "上架" : "下架"}`,
+);
 
 function openSchedule(status: string): void {
   editing.value = false;
@@ -145,7 +195,7 @@ function deleteSchedule(row: ScheduleRow): void {
   const status = activeStatus.value === "SCHEDULED_UPPER" ? "UPPER" : "DOWN";
   Modal.confirm({
     title: "删除定时计划",
-    content: `确认删除“${row.goodsName}”的定时${status === 'UPPER' ? '上架' : '下架'}计划？`,
+    content: `确认删除“${row.goodsName}”的定时${status === "UPPER" ? "上架" : "下架"}计划？`,
     onOk: async () => {
       const res = await cancelGoodsMarketSchedule(String(row.id ?? ""), status);
       if (res.success) {
@@ -176,7 +226,7 @@ function selectGoods(goods: SelectedGoods[]): void {
 }
 
 function removeGoods(goodsId?: string | number): void {
-  selectGoods(selectedGoods.value.filter(item => item.goodsId !== goodsId));
+  selectGoods(selectedGoods.value.filter((item) => item.goodsId !== goodsId));
 }
 
 function disabledPastDate(date?: Date): boolean {
@@ -214,9 +264,17 @@ async function saveSchedule(): Promise<void> {
 </script>
 
 <style scoped>
-.schedule-actions { margin: 10px 0; }
-.selected-goods-field { width: 100%; min-width: 0; }
-.selected-count { margin-left: 12px; color: #909399; }
+.schedule-actions {
+  margin: 10px 0;
+}
+.selected-goods-field {
+  width: 100%;
+  min-width: 0;
+}
+.selected-count {
+  margin-left: 12px;
+  color: #909399;
+}
 .selected-products {
   width: 100%;
   max-height: 320px;
@@ -225,11 +283,47 @@ async function saveSchedule(): Promise<void> {
   border: 1px solid #ebeef5;
   border-radius: 6px;
 }
-.selected-product { display: flex; align-items: center; gap: 12px; padding: 12px; }
-.selected-product + .selected-product { border-top: 1px solid #ebeef5; }
-.selected-product-image { width: 48px; height: 48px; flex-shrink: 0; border-radius: 4px; background: #f5f7fa; }
-.selected-product-placeholder { display: flex; align-items: center; justify-content: center; height: 100%; font-size: 11px; color: #909399; }
-.selected-product-info { flex: 1; min-width: 0; }
-.selected-product-name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: #303133; line-height: 20px; }
-.selected-product-code { margin-top: 4px; color: #909399; font-size: 12px; line-height: 18px; overflow-wrap: anywhere; }
+.selected-product {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+}
+.selected-product + .selected-product {
+  border-top: 1px solid #ebeef5;
+}
+.selected-product-image {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: 4px;
+  background: #f5f7fa;
+}
+.selected-product-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  font-size: 11px;
+  color: #909399;
+}
+.selected-product-info {
+  flex: 1;
+  min-width: 0;
+}
+.selected-product-name {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  color: #303133;
+  line-height: 20px;
+}
+.selected-product-code {
+  margin-top: 4px;
+  color: #909399;
+  font-size: 12px;
+  line-height: 18px;
+  overflow-wrap: anywhere;
+}
 </style>

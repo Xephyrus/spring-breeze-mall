@@ -19,31 +19,31 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref } from "vue";
 
-defineOptions({ name: 'FriendApplyMessage' })
+defineOptions({ name: "FriendApplyMessage" });
 
 const props = defineProps({
   data: {
     type: Object,
     default() {
-      return {}
+      return {};
     },
   },
-})
+});
 
 const avatar = ref(
-  'http://im-img.gzydong.club/media/images/avatar/20210602/60b6f03598ed0104301.png'
-)
+  "http://im-img.gzydong.club/media/images/avatar/20210602/60b6f03598ed0104301.png",
+);
 
-const nickname = ref('独特态度')
+const nickname = ref("独特态度");
 
-const datetime = ref('05/09 12:13 分')
+const datetime = ref("05/09 12:13 分");
 
-const remarks = ref('编辑个签，展示我的独特态度 展示我的独特态度。')
+const remarks = ref("编辑个签，展示我的独特态度 展示我的独特态度。");
 
 function handle(type: number) {
-  alert(type)
+  alert(type);
 }
 </script>
 <style lang="scss" scoped>
@@ -125,7 +125,7 @@ function handle(type: number) {
     justify-content: center;
     box-sizing: border-box;
 
-    :deep(.el-divider ) {
+    :deep(.el-divider) {
       background: white;
     }
 

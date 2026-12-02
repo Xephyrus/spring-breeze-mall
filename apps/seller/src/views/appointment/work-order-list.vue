@@ -1,7 +1,13 @@
 <template>
   <div class="search">
     <el-card>
-      <el-form ref="searchFormRef" :model="searchForm" inline label-width="80px" @keyup.enter="handleSearch">
+      <el-form
+        ref="searchFormRef"
+        :model="searchForm"
+        inline
+        label-width="80px"
+        @keyup.enter="handleSearch"
+      >
         <el-form-item label="工单编号" prop="workOrderSn">
           <el-input v-model="searchForm.workOrderSn" clearable style="width: 200px" />
         </el-form-item>
@@ -107,22 +113,27 @@ const statusTabs = ref<Array<{ value: string; label: string }>>([
   { value: "REFUNDED", label: "已退款" },
 ]);
 
-const { loading, data, total, searchForm, getDataList: loadData, handleSearch, resetSearch } = useTable(
-  getWorkOrderPage,
-  {
-    pageSize: 20,
-    immediate: false,
-    form: {
-      serviceStatus: "",
-      workOrderSn: "",
-      orderSn: "",
-      serviceMode: "",
-    },
-    onSuccess: () => {
-      loadCounts();
-    },
-  }
-);
+const {
+  loading,
+  data,
+  total,
+  searchForm,
+  getDataList: loadData,
+  handleSearch,
+  resetSearch,
+} = useTable(getWorkOrderPage, {
+  pageSize: 20,
+  immediate: false,
+  form: {
+    serviceStatus: "",
+    workOrderSn: "",
+    orderSn: "",
+    serviceMode: "",
+  },
+  onSuccess: () => {
+    loadCounts();
+  },
+});
 
 /** 路由 query 统一成字符串 */
 function queryValue(raw: unknown): string {

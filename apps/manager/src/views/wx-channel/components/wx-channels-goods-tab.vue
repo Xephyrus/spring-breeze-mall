@@ -11,11 +11,18 @@
       </el-form-item>
       <el-form-item label="状态" prop="status">
         <el-select v-model="searchForm.status" clearable style="width: 180px" placeholder="全部">
-          <el-option v-for="item in statusList" :key="item.value" :label="item.label" :value="item.value" />
+          <el-option
+            v-for="item in statusList"
+            :key="item.value"
+            :label="item.label"
+            :value="item.value"
+          />
         </el-select>
       </el-form-item>
       <el-form-item>
-        <el-button type="primary" class="search-btn" :loading="loading" @click="handleSearch">搜索</el-button>
+        <el-button type="primary" class="search-btn" :loading="loading" @click="handleSearch">
+          搜索
+        </el-button>
       </el-form-item>
     </el-form>
 
@@ -38,13 +45,23 @@
       <el-table-column prop="stock" label="库存" width="90" />
       <el-table-column label="状态" width="110">
         <template #default="{ row }">
-          <el-tag v-if="row" :type="statusTagType(row.status)">{{ statusLabel(row.status) }}</el-tag>
+          <el-tag v-if="row" :type="statusTagType(row.status)">
+            {{ statusLabel(row.status) }}
+          </el-tag>
         </template>
       </el-table-column>
     </el-table>
 
     <div class="mt_10" style="display: flex; justify-content: flex-end">
-      <TablePager v-model:page="searchForm.pageNumber" v-model:size="searchForm.pageSize" :total="total" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[20, 50, 100]" @current-change="changePage" @size-change="changePageSize" />
+      <TablePager
+        v-model:page="searchForm.pageNumber"
+        v-model:size="searchForm.pageSize"
+        :total="total"
+        layout="total, sizes, prev, pager, next, jumper"
+        :page-sizes="[20, 50, 100]"
+        @current-change="changePage"
+        @size-change="changePageSize"
+      />
     </div>
   </div>
 </template>
@@ -72,7 +89,6 @@ type GoodsRow = {
   status?: string;
 };
 
-
 const loading = ref(false);
 
 const total = ref(0);
@@ -95,9 +111,7 @@ function statusLabel(val: string | undefined) {
   return map[val ?? ""] || val || "-";
 }
 
-function statusTagType(
-  val: string | undefined
-): "success" | "warning" | "danger" | "info" {
+function statusTagType(val: string | undefined): "success" | "warning" | "danger" | "info" {
   const map: Record<string, "success" | "warning" | "danger"> = {
     APPROVED: "success",
     PENDING: "warning",

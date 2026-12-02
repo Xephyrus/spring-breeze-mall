@@ -1,7 +1,10 @@
 <template>
   <div>
     <el-card>
-      <el-tabs :model-value="searchForm.status" @update:model-value="(v) => (searchForm.status = v == null ? '' : String(v))">
+      <el-tabs
+        :model-value="searchForm.status"
+        @update:model-value="(v) => (searchForm.status = v == null ? '' : String(v))"
+      >
         <el-tab-pane
           v-for="(item, index) in tabs"
           :key="index"
@@ -105,7 +108,7 @@ watch(
     liveData.value = [];
     getStoreLives();
   },
-  { deep: true }
+  { deep: true },
 );
 
 onMounted(() => {

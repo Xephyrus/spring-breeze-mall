@@ -14,7 +14,7 @@
           alt="icon"
         />
         <el-icon v-else class="all-icon-svg"><Menu /></el-icon>
-        <span class="all-text">{{ options.allCategoryText || '全部分类' }}</span>
+        <span class="all-text">{{ options.allCategoryText || "全部分类" }}</span>
         <el-icon class="all-arrow"><ArrowDown /></el-icon>
       </div>
 
@@ -27,22 +27,21 @@
           :class="{ 'is-first': idx === 0 }"
           @click="handleClickItem(item)"
         >
-          <img
-            v-if="item.img"
-            :src="item.img"
-            class="cat-icon"
-            alt="cat-icon"
-          />
+          <img v-if="item.img" :src="item.img" class="cat-icon" alt="cat-icon" />
           <span
             class="cat-title"
             :style="{
               '--text-color': options.textColor || '#334155',
-              '--active-color': options.activeColor || '#e11d48'
+              '--active-color': options.activeColor || '#e11d48',
             }"
           >
             {{ item.title }}
           </span>
-          <span v-if="item.badge" class="cat-badge" :style="{ backgroundColor: options.activeColor || '#e11d48' }">
+          <span
+            v-if="item.badge"
+            class="cat-badge"
+            :style="{ backgroundColor: options.activeColor || '#e11d48' }"
+          >
             {{ item.badge }}
           </span>
         </div>
@@ -52,31 +51,31 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
-import { Menu, ArrowDown } from '@element-plus/icons-vue';
+import { computed } from "vue";
+import { Menu, ArrowDown } from "@element-plus/icons-vue";
 
 const props = defineProps({
   options: {
     type: Object,
-    default: () => ({})
+    default: () => ({}),
   },
   componentStyle: {
     type: Object,
-    default: () => ({})
-  }
+    default: () => ({}),
+  },
 });
 
 const customStyle = computed(() => {
   const s = props.componentStyle || {};
   return {
-    backgroundColor: s.backgroundColor || '#ffffff',
-    height: `${s.height || 42}px`
+    backgroundColor: s.backgroundColor || "#ffffff",
+    height: `${s.height || 42}px`,
   };
 });
 
 function handleClickItem(item: Record<string, unknown>) {
   if (item && item.url) {
-    console.log('Navigate to:', item.url);
+    console.log("Navigate to:", item.url);
   }
 }
 </script>

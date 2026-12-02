@@ -16,7 +16,8 @@
             <i class="iconfont icon-qianming" />
             <span>{{ detail.nickname || "未设置昵称" }}</span>
             <div class="share no-select">
-              <i class="iconfont icon-fenxiang3" /> <span>分享</span>
+              <i class="iconfont icon-fenxiang3" />
+              <span>分享</span>
             </div>
           </div>
         </div>
@@ -25,7 +26,7 @@
         <div class="user-sign">
           <div class="sign-arrow"></div>
           <i class="iconfont icon-bianji" />
-          <span>编辑个签，展示我的独特态度。 </span>
+          <span>编辑个签，展示我的独特态度。</span>
         </div>
 
         <div class="card-rows no-select">
@@ -43,9 +44,9 @@
           </div>
           <div v-show="detail.friendStatus == 2" class="card-row">
             <label>备注</label>
-            <span v-if="editRemark.isShow == false">{{
-              detail.nicknameRemark ? detail.nicknameRemark : "暂无备注"
-            }}</span>
+            <span v-if="editRemark.isShow == false">
+              {{ detail.nicknameRemark ? detail.nicknameRemark : "暂无备注" }}
+            </span>
             <span v-else>
               <input
                 v-model="editRemark.text"
@@ -67,24 +68,18 @@
           </div>
         </div>
       </el-main>
-      <el-footer
-        v-show="detail.friendStatus !== 0"
-        class="no-padding footer"
-        height="50px"
-      >
+      <el-footer v-show="detail.friendStatus !== 0" class="no-padding footer" height="50px">
         <el-button
           v-if="detail.friendStatus == 1 && detail.friendApply == 0"
           type="primary"
           size="small"
           :icon="$legacyIcon('el-icon-circle-plus-outline')"
           @click="apply.isShow = true"
-          >添加好友
+        >
+          添加好友
         </el-button>
-        <el-button
-          v-else-if="detail.friendApply == 1"
-          type="primary"
-          size="small"
-          >已发送好友申请，请耐心等待...
+        <el-button v-else-if="detail.friendApply == 1" type="primary" size="small">
+          已发送好友申请，请耐心等待...
         </el-button>
         <el-button
           v-else-if="detail.friendStatus == 2"
@@ -92,30 +87,20 @@
           size="small"
           :icon="$legacyIcon('el-icon-s-promotion')"
           @click="sendMessage()"
-          >发消息
+        >
+          发消息
         </el-button>
       </el-footer>
 
       <!-- 添加好友申请表单 -->
-      <div
-        v-outside="closeApply"
-        class="friend-from"
-        :class="{ 'friend-from-show': apply.isShow }"
-      >
+      <div v-outside="closeApply" class="friend-from" :class="{ 'friend-from-show': apply.isShow }">
         <p>
           <span>请填写好友申请备注：</span>
           <span @click="closeApply">取消</span>
         </p>
         <div>
-          <input
-            v-model="apply.text"
-            type="text"
-            placeholder="(必填项)"
-            @keyup.enter="sendApply"
-          />
-          <el-button type="primary" size="small" @click="sendApply">
-            立即提交
-          </el-button>
+          <input v-model="apply.text" type="text" placeholder="(必填项)" @keyup.enter="sendApply" />
+          <el-button type="primary" size="small" @click="sendApply">立即提交</el-button>
         </div>
       </div>
     </el-container>
@@ -181,9 +166,7 @@ const formatGender = (value: number) => {
 
 const formatMobile = (value: string) => {
   if (!value) return "";
-  return (
-    value.substr(0, 3) + " " + value.substr(3, 4) + " " + value.substr(7, 4)
-  );
+  return value.substr(0, 3) + " " + value.substr(3, 4) + " " + value.substr(7, 4);
 };
 
 const close = () => {

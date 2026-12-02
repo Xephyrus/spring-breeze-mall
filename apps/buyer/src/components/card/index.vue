@@ -73,7 +73,7 @@ watch(
   () => props._ActiveTab,
   (val) => {
     isActive.value = val;
-  }
+  },
 );
 
 function callBack() {

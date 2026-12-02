@@ -23,7 +23,9 @@
           >
             对账
           </el-button>
-          <el-button type="primary" @click="download()" style="margin-left: 10px">下载账单</el-button>
+          <el-button type="primary" @click="download()" style="margin-left: 10px">
+            下载账单
+          </el-button>
         </div>
       </div>
     </el-card>
@@ -43,7 +45,13 @@
       <div>
         <h3 class="ml_10">结算详细</h3>
         <el-table :data="billData" border style="width: 100%">
-          <el-table-column label="结算金额" prop="billPrice" align="center" width="200" fixed="left">
+          <el-table-column
+            label="结算金额"
+            prop="billPrice"
+            align="center"
+            width="200"
+            fixed="left"
+          >
             <template #default="{ row }">
               <span v-if="row">{{ formatPrice(row.billPrice) }}</span>
             </template>
@@ -54,17 +62,32 @@
                 <span v-if="row">{{ formatPrice(row.orderPrice) }}</span>
               </template>
             </el-table-column>
-            <el-table-column label="平台优惠券补贴" prop="siteCouponCommission" align="center" width="200">
+            <el-table-column
+              label="平台优惠券补贴"
+              prop="siteCouponCommission"
+              align="center"
+              width="200"
+            >
               <template #default="{ row }">
                 <span v-if="row">{{ formatPrice(row.siteCouponCommission) }}</span>
               </template>
             </el-table-column>
-            <el-table-column label="积分商品补贴" prop="pointSettlementPrice" align="center" width="200">
+            <el-table-column
+              label="积分商品补贴"
+              prop="pointSettlementPrice"
+              align="center"
+              width="200"
+            >
               <template #default="{ row }">
                 <span v-if="row">{{ formatPrice(row.pointSettlementPrice) }}</span>
               </template>
             </el-table-column>
-            <el-table-column label="砍价商品补贴" prop="bargainSettlementPrice" align="center" width="200">
+            <el-table-column
+              label="砍价商品补贴"
+              prop="bargainSettlementPrice"
+              align="center"
+              width="200"
+            >
               <template #default="{ row }">
                 <span v-if="row">{{ formatPrice(row.bargainSettlementPrice) }}</span>
               </template>
@@ -74,7 +97,12 @@
                 <span v-if="row">{{ formatPrice(row.giftCardSubsidy) }}</span>
               </template>
             </el-table-column>
-            <el-table-column label="分销佣金" prop="distributionCommission" align="center" width="200">
+            <el-table-column
+              label="分销佣金"
+              prop="distributionCommission"
+              align="center"
+              width="200"
+            >
               <template #default="{ row }">
                 <priceColorScheme
                   v-if="row"
@@ -141,7 +169,12 @@
                 />
               </template>
             </el-table-column>
-            <el-table-column label="礼品卡返还" prop="giftCardRefundSubsidy" align="center" width="200">
+            <el-table-column
+              label="礼品卡返还"
+              prop="giftCardRefundSubsidy"
+              align="center"
+              width="200"
+            >
               <template #default="{ row }">
                 <priceColorScheme
                   v-if="row"
@@ -181,13 +214,7 @@
     <el-card class="mt_10">
       <el-tabs v-model="activeTab" type="card">
         <el-tab-pane label="结算单流水" name="order">
-          <el-table
-            ref="table"
-            v-loading="loading"
-            border
-            :data="orderData"
-            style="width: 100%"
-          >
+          <el-table ref="table" v-loading="loading" border :data="orderData" style="width: 100%">
             <el-table-column label="结算信息" align="center">
               <el-table-column label="时间" prop="createTime" />
               <el-table-column label="订单编号" prop="orderSn" width="250" />
@@ -214,7 +241,9 @@
                 <template #default="{ row }">
                   <template v-if="row">
                     <span v-if="orderSubsidyDisplay(row) === 0 && !isPayFlow(row)">-</span>
-                    <span v-else-if="isPayFlow(row)">{{ formatPrice(orderSubsidyDisplay(row)) }}</span>
+                    <span v-else-if="isPayFlow(row)">
+                      {{ formatPrice(orderSubsidyDisplay(row)) }}
+                    </span>
                     <priceColorScheme v-else :value="negate(orderSubsidyDisplay(row))" />
                   </template>
                 </template>
@@ -461,7 +490,7 @@ watch(
   (val) => {
     id.value = queryId(val);
     getDetail();
-  }
+  },
 );
 
 onBeforeRouteLeave((to, _from, next) => {
@@ -580,9 +609,11 @@ function download(): void {
         document.body.removeChild(link);
       } else {
         // 旧版 IE/Edge 专有 API，标准库里没有声明
-        (navigator as unknown as {
-          msSaveBlob?: (blob: Blob, name: string) => void;
-        }).msSaveBlob?.(blob, "结算单-" + id.value + ".xlsx");
+        (
+          navigator as unknown as {
+            msSaveBlob?: (blob: Blob, name: string) => void;
+          }
+        ).msSaveBlob?.(blob, "结算单-" + id.value + ".xlsx");
       }
     })
     .catch(() => {});
@@ -611,8 +642,7 @@ function getDetail(): void {
 
 function initTable(): void {
   const billVal = bill.value;
-  const money = (val?: number | null): number =>
-    val === null || val === undefined ? 0 : val;
+  const money = (val?: number | null): number => (val === null || val === undefined ? 0 : val);
 
   data.value[0].name = "结算单状态";
   data.value[0].value = String(filters.unixSellerBillStatus(billVal.billStatus ?? ""));
@@ -657,8 +687,7 @@ function getOrder(): void {
     loading.value = false;
     if (res.success) {
       const page = res.result as unknown as
-        | { records?: SellerFlowRow[]; total?: number }
-        | undefined;
+        { records?: SellerFlowRow[]; total?: number } | undefined;
       orderData.value = page?.records ?? [];
       orderTotal.value = page?.total ?? 0;
     }

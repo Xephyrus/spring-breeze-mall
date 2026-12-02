@@ -16,7 +16,12 @@
         class="mt_10"
         style="width: 100%"
       >
-        <el-table-column prop="promotionName" label="活动名称" min-width="140" show-overflow-tooltip />
+        <el-table-column
+          prop="promotionName"
+          label="活动名称"
+          min-width="140"
+          show-overflow-tooltip
+        />
         <el-table-column label="活动类型" min-width="120">
           <template #default="{ row }">
             <span v-if="row">{{ activityTypeText(row.couponActivityType) }}</span>
@@ -34,7 +39,11 @@
         </el-table-column>
         <el-table-column label="活动时间" min-width="160">
           <template #default="{ row }">
-            <div v-if="row" class="activity-time" v-html="$sanitizeHtml(formatActivityTime(row))"></div>
+            <div
+              v-if="row"
+              class="activity-time"
+              v-html="$sanitizeHtml(formatActivityTime(row))"
+            ></div>
           </template>
         </el-table-column>
         <el-table-column label="状态" min-width="100" fixed="right" align="center">
@@ -53,7 +62,9 @@
                 <a class="link-text" @click="openQrCode(row)">推广码</a>
               </template>
               <template
-                v-if="(!checked && row.promotionStatus === 'START') || row.promotionStatus === 'NEW'"
+                v-if="
+                  (!checked && row.promotionStatus === 'START') || row.promotionStatus === 'NEW'
+                "
               >
                 <span class="op-split">|</span>
                 <a class="link-text" @click="remove(row)">关闭</a>
@@ -64,34 +75,71 @@
       </el-table>
 
       <div class="mt_10" style="display: flex; justify-content: flex-end">
-        <TablePager v-model:page="searchForm.pageNumber" v-model:size="searchForm.pageSize" :total="total" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[20, 50, 100]" @current-change="handleCurrentChange" @size-change="handleSizeChange" />
+        <TablePager
+          v-model:page="searchForm.pageNumber"
+          v-model:size="searchForm.pageSize"
+          :total="total"
+          layout="total, sizes, prev, pager, next, jumper"
+          :page-sizes="[20, 50, 100]"
+          @current-change="handleCurrentChange"
+          @size-change="handleSizeChange"
+        />
       </div>
-          <!-- 推广二维码弹窗 -->
-      <el-dialog v-model="qrCodeDialogVisible" title="券礼包推广码" width="min(600px, 95vw)" align-center>
-        <div style="text-align: center; padding: 10px 0;">
-          <div v-if="qrCodeLoading" style="padding: 30px 0;">
-            <div style="color: #999;">正在生成推广二维码...</div>
+      <!-- 推广二维码弹窗 -->
+      <el-dialog
+        v-model="qrCodeDialogVisible"
+        title="券礼包推广码"
+        width="min(600px, 95vw)"
+        align-center
+      >
+        <div style="text-align: center; padding: 10px 0">
+          <div v-if="qrCodeLoading" style="padding: 30px 0">
+            <div style="color: #999">正在生成推广二维码...</div>
           </div>
           <div v-else-if="qrCodeInfo.qrCodeBase64">
             <div class="promotion-code-grid">
               <div>
                 <div class="promotion-code-title">H5 二维码</div>
-                <img :src="qrCodeInfo.qrCodeBase64" alt="H5推广二维码" class="promotion-code-image" />
+                <img
+                  :src="qrCodeInfo.qrCodeBase64"
+                  alt="H5推广二维码"
+                  class="promotion-code-image"
+                />
               </div>
               <div>
                 <div class="promotion-code-title">微信小程序葵花码</div>
-                <img v-if="qrCodeInfo.miniProgramCodeBase64" :src="qrCodeInfo.miniProgramCodeBase64" alt="微信小程序葵花码" class="promotion-code-image" />
+                <img
+                  v-if="qrCodeInfo.miniProgramCodeBase64"
+                  :src="qrCodeInfo.miniProgramCodeBase64"
+                  alt="微信小程序葵花码"
+                  class="promotion-code-image"
+                />
                 <div v-else class="promotion-code-error">
-                  <p>{{ qrCodeInfo.miniProgramCodeError || '暂未生成葵花码，请更新后端服务后重试' }}</p>
+                  <p>
+                    {{ qrCodeInfo.miniProgramCodeError || "暂未生成葵花码，请更新后端服务后重试" }}
+                  </p>
                   <el-button @click="openQrCode({ id: qrCodeInfo.activityId })">重新生成</el-button>
                 </div>
               </div>
             </div>
-            <div style="margin-top: 15px; font-size: 13px; color: #555; word-break: break-all; text-align: left; background: #f8f9fa; padding: 10px; border-radius: 6px;">
-              <div style="font-weight: bold; margin-bottom: 4px;">H5 访问链接：</div>
-              <div style="color: #409eff;">{{ qrCodeInfo.h5Url }}</div>
+            <div
+              style="
+                margin-top: 15px;
+                font-size: 13px;
+                color: #555;
+                word-break: break-all;
+                text-align: left;
+                background: #f8f9fa;
+                padding: 10px;
+                border-radius: 6px;
+              "
+            >
+              <div style="font-weight: bold; margin-bottom: 4px">H5 访问链接：</div>
+              <div style="color: #409eff">{{ qrCodeInfo.h5Url }}</div>
             </div>
-            <el-button type="primary" style="margin-top: 15px; width: 100%;" @click="copyH5Url">复制 H5 访问链接</el-button>
+            <el-button type="primary" style="margin-top: 15px; width: 100%" @click="copyH5Url">
+              复制 H5 访问链接
+            </el-button>
           </div>
         </div>
       </el-dialog>
@@ -121,8 +169,6 @@ type CouponActivityRow = {
   promotionStatus?: PromotionStatus;
 };
 
-
-
 function asRow(row: unknown): CouponActivityRow {
   return row as CouponActivityRow;
 }
@@ -138,29 +184,22 @@ const router = useRouter();
 
 // 分页 / loading / data / total / 查询 交给 useTable；
 // 日期区间 → startTime/endTime 的转换放在 beforeRequest（与原来一致）
-const {
-  loading,
-  data,
-  total,
-  searchForm,
-  getDataList,
-  handleCurrentChange,
-  handleSizeChange,
-} = useTable<CouponActivityRow>(getCouponActivityList, {
-  form: { sort: "createTime", order: "desc", startTime: null, endTime: null },
-  pageSize: 20,
-  beforeRequest: (params: Record<string, unknown>) => {
-    const range = selectDate.value;
-    if (range && range[0] && range[1]) {
-      params.startTime = new Date(range[0]).getTime();
-      params.endTime = new Date(range[1]).getTime();
-    } else {
-      params.startTime = null;
-      params.endTime = null;
-    }
-    return params;
-  },
-});
+const { loading, data, total, searchForm, getDataList, handleCurrentChange, handleSizeChange } =
+  useTable<CouponActivityRow>(getCouponActivityList, {
+    form: { sort: "createTime", order: "desc", startTime: null, endTime: null },
+    pageSize: 20,
+    beforeRequest: (params: Record<string, unknown>) => {
+      const range = selectDate.value;
+      if (range && range[0] && range[1]) {
+        params.startTime = new Date(range[0]).getTime();
+        params.endTime = new Date(range[1]).getTime();
+      } else {
+        params.startTime = null;
+        params.endTime = null;
+      }
+      return params;
+    },
+  });
 
 const selectDate = ref<(string | Date | number)[]>([]);
 
@@ -205,7 +244,7 @@ function promotionStatusText(status: PromotionStatus | undefined) {
 }
 
 function promotionStatusTagType(
-  status: PromotionStatus | undefined
+  status: PromotionStatus | undefined,
 ): "info" | "success" | "danger" | "warning" {
   const map: Record<string, "info" | "success" | "danger"> = {
     NEW: "info",

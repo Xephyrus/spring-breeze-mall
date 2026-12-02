@@ -40,12 +40,12 @@
       </el-card>
 
       <el-card class="article-detail mt_10">
-          <div class="toolbar">
-            <el-button v-if="!selected" type="primary" @click="add">添加</el-button>
-          </div>
+        <div class="toolbar">
+          <el-button v-if="!selected" type="primary" @click="add">添加</el-button>
+        </div>
 
-          <div class="article-table-wrap">
-            <el-table ref="table" v-loading="loading" border :data="data" style="width: 100%">
+        <div class="article-table-wrap">
+          <el-table ref="table" v-loading="loading" border :data="data" style="width: 100%">
             <el-table-column prop="articleCategoryName" label="分类名称" width="150" />
             <el-table-column label="文章标题" min-width="200" show-overflow-tooltip>
               <template #default="{ row }">
@@ -68,11 +68,7 @@
             <el-table-column label="操作" width="160" align="right">
               <template #default="{ row, $index }">
                 <div v-if="row" class="ops-row">
-                  <a
-                    v-if="selected"
-                    class="link-text"
-                    @click="selectRow(row, $index)"
-                  >
+                  <a v-if="selected" class="link-text" @click="selectRow(row, $index)">
                     {{ selectedIndex == $index ? "已选" : "选择" }}
                   </a>
                   <span v-if="selected" class="op-split">|</span>
@@ -82,13 +78,21 @@
                 </div>
               </template>
             </el-table-column>
-            </el-table>
-          </div>
+          </el-table>
+        </div>
 
-          <div class="mt_10" style="display: flex; justify-content: flex-end">
-            <TablePager v-model:page="searchForm.pageNumber" v-model:size="searchForm.pageSize" :total="total" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[20, 50, 100]" @current-change="changePage" @size-change="changePageSize" />
-          </div>
-        </el-card>
+        <div class="mt_10" style="display: flex; justify-content: flex-end">
+          <TablePager
+            v-model:page="searchForm.pageNumber"
+            v-model:size="searchForm.pageSize"
+            :total="total"
+            layout="total, sizes, prev, pager, next, jumper"
+            :page-sizes="[20, 50, 100]"
+            @current-change="changePage"
+            @size-change="changePageSize"
+          />
+        </div>
+      </el-card>
     </div>
   </div>
 </template>
@@ -98,12 +102,7 @@ import type { ArticleRow } from "@/types/vo/page";
 import type { CategoryNode } from "@/types/vo/common";
 import { ref, watch, onMounted } from "vue";
 import { useRouter } from "vue-router";
-import {
-  getArticleCategory,
-  getArticle,
-  delArticle,
-  updateArticleStatus,
-} from "@/api/pages";
+import { getArticleCategory, getArticle, delArticle, updateArticleStatus } from "@/api/pages";
 import { ElMessage } from "element-plus";
 import type { FormInstance, TableInstance } from "element-plus";
 import { Modal } from "@/utils/message";
@@ -118,8 +117,6 @@ defineProps({
 const emit = defineEmits(["callbacked"]);
 
 const router = useRouter();
-
-
 
 type TreeOption = {
   title?: string;
@@ -139,8 +136,6 @@ type SearchForm = {
   categoryId: string | number;
   title: string;
 };
-
-
 
 // 模板 el-form 的 ref（原 ref="searchForm"，与 data 同名会互相覆盖，改名为 searchFormRef）
 const searchFormRef = ref<FormInstance | null>(null);
@@ -173,14 +168,14 @@ watch(
   () => {
     handleSearch();
   },
-  { deep: true }
+  { deep: true },
 );
 watch(
   () => searchForm.value.title,
   () => {
     handleSearch();
   },
-  { deep: true }
+  { deep: true },
 );
 
 function init() {
@@ -196,8 +191,7 @@ function selectRow(row: ArticleRow, index: number) {
 function handleCateChange(data: TreeOption | null) {
   if (!data) return;
   const { value, title } = data;
-  searchForm.value.categoryId =
-    value === "0" || value === 0 ? "" : (value ?? "");
+  searchForm.value.categoryId = value === "0" || value === 0 ? "" : (value ?? "");
   searchTreeValue.value = title || "";
 }
 

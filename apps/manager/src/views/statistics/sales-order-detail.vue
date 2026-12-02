@@ -13,17 +13,43 @@
           />
         </el-form-item>
         <el-form-item label="订单号">
-          <el-input v-model="params.orderSn" clearable placeholder="订单编号" style="width: 160px" />
+          <el-input
+            v-model="params.orderSn"
+            clearable
+            placeholder="订单编号"
+            style="width: 160px"
+          />
         </el-form-item>
         <el-form-item label="买家">
-          <el-input v-model="params.memberName" clearable placeholder="买家名称" style="width: 140px" />
+          <el-input
+            v-model="params.memberName"
+            clearable
+            placeholder="买家名称"
+            style="width: 140px"
+          />
         </el-form-item>
         <el-form-item label="商品关键词">
-          <el-input v-model="params.keyword" clearable placeholder="商品名称" style="width: 160px" />
+          <el-input
+            v-model="params.keyword"
+            clearable
+            placeholder="商品名称"
+            style="width: 160px"
+          />
         </el-form-item>
         <el-form-item label="店铺">
-          <el-select v-model="params.storeId" clearable filterable placeholder="全部店铺" style="width: 180px">
-            <el-option v-for="item in shops" :key="item.id" :label="item.storeName" :value="item.id" />
+          <el-select
+            v-model="params.storeId"
+            clearable
+            filterable
+            placeholder="全部店铺"
+            style="width: 180px"
+          >
+            <el-option
+              v-for="item in shops"
+              :key="item.id"
+              :label="item.storeName"
+              :value="item.id"
+            />
           </el-select>
         </el-form-item>
         <el-form-item>
@@ -39,7 +65,12 @@
             {{ (params.pageNumber - 1) * params.pageSize + Number($index) + 1 }}
           </template>
         </el-table-column>
-        <el-table-column prop="orderRefundSn" label="订单编号|售后单号" min-width="200" show-overflow-tooltip />
+        <el-table-column
+          prop="orderRefundSn"
+          label="订单编号|售后单号"
+          min-width="200"
+          show-overflow-tooltip
+        />
         <el-table-column prop="occurTime" label="发生时间" width="160" />
         <el-table-column prop="flowTypeName" label="交易类型" width="90" />
         <el-table-column prop="num" label="成交数量" width="90" align="right" />
@@ -53,12 +84,26 @@
           <template #default="{ row }">{{ formatMoney(asRow(row).discountAmount) }}</template>
         </el-table-column>
         <el-table-column prop="paymentDetail" label="收款明细" width="120" show-overflow-tooltip />
-        <el-table-column prop="discountDetail" label="优惠明细" min-width="160" show-overflow-tooltip />
+        <el-table-column
+          prop="discountDetail"
+          label="优惠明细"
+          min-width="160"
+          show-overflow-tooltip
+        />
         <el-table-column label="订单来源" width="100">
           <template #default="{ row }">{{ clientTypeText(asRow(row).clientType) }}</template>
         </el-table-column>
       </el-table>
-      <TablePager v-model:page="params.pageNumber" v-model:size="params.pageSize" :total="total" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[20, 50, 100]" :small="false" @current-change="loadData" @size-change="loadData" />
+      <TablePager
+        v-model:page="params.pageNumber"
+        v-model:size="params.pageSize"
+        :total="total"
+        layout="total, sizes, prev, pager, next, jumper"
+        :page-sizes="[20, 50, 100]"
+        :small="false"
+        @current-change="loadData"
+        @size-change="loadData"
+      />
     </el-card>
   </div>
 </template>
@@ -119,15 +164,19 @@ const defaultTime = ref<[Date, Date]>([
   new Date(2000, 0, 1, 0, 0, 0),
   new Date(2000, 0, 1, 23, 59, 59),
 ]);
-const { loading, data, total, searchForm: params, getDataList: loadData, handleSearch } = useTable(
-  API_Statistics.getSalesOrderDetailReport,
-  {
-    pageSize: 20,
-    immediate: false,
-    form: { storeId: "", orderSn: "", memberName: "", keyword: "" },
-    beforeRequest: buildParams,
-  }
-);
+const {
+  loading,
+  data,
+  total,
+  searchForm: params,
+  getDataList: loadData,
+  handleSearch,
+} = useTable(API_Statistics.getSalesOrderDetailReport, {
+  pageSize: 20,
+  immediate: false,
+  form: { storeId: "", orderSn: "", memberName: "", keyword: "" },
+  beforeRequest: buildParams,
+});
 
 const shops = ref<ShopOption[]>([]);
 

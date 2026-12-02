@@ -25,7 +25,14 @@
         </el-table-column>
       </el-table>
       <div class="mt_10" style="display: flex; justify-content: flex-end">
-        <TablePager v-model:page="searchForm.pageNumber" v-model:size="searchForm.pageSize" :total="total" layout="total, prev, pager, next" @current-change="getDataList" @size-change="getDataList" />
+        <TablePager
+          v-model:page="searchForm.pageNumber"
+          v-model:size="searchForm.pageSize"
+          :total="total"
+          layout="total, prev, pager, next"
+          @current-change="getDataList"
+          @size-change="getDataList"
+        />
       </div>
     </el-card>
   </div>
@@ -43,9 +50,8 @@ const router = useRouter();
 
 const { loading, data, total, searchForm, getDataList, handleSearch } = useTable(
   getProcurementInboundPage,
-  { pageSize: 10, form: { inboundSn: "" } }
+  { pageSize: 10, form: { inboundSn: "" } },
 );
-
 
 function goDetail(row: { id?: string | number }) {
   router.push({ name: "manager-procurement-inbound-detail", query: { id: row.id } });

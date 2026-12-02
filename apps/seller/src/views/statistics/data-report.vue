@@ -46,13 +46,7 @@
 
 <script setup lang="ts">
 import { useRouter } from "vue-router";
-import {
-  ArrowRight,
-  DataAnalysis,
-  Document,
-  Goods,
-  TrendCharts,
-} from "@element-plus/icons-vue";
+import { ArrowRight, DataAnalysis, Document, Goods, TrendCharts } from "@element-plus/icons-vue";
 
 defineOptions({ name: "seller-data-report" });
 
@@ -156,7 +150,10 @@ function goReport(name: string): void {
     background: #fff;
     cursor: pointer;
     outline: none;
-    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    transition:
+      transform 0.2s ease,
+      box-shadow 0.2s ease,
+      border-color 0.2s ease;
 
     // 顶部强调色条
     &::before {

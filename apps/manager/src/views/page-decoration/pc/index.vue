@@ -1,281 +1,204 @@
 <template>
-
   <div class="pc-editor-wrapper">
-
     <!-- 顶部操作栏 -->
 
     <header class="pc-editor-header">
-
       <div class="header-left">
-
         <el-button link @click="goBack" class="back-btn">
-
           <el-icon :size="16"><ArrowLeft /></el-icon>
 
           <span>返回页面列表</span>
-
         </el-button>
 
         <div class="divider"></div>
 
         <div class="page-title-edit">
-
           <el-input
-
             v-model="pageInfo.name"
-
             size="small"
-
             placeholder="请输入页面标题"
-
             @change="markDirty"
-
           />
-
         </div>
 
         <el-tag size="small" type="primary" effect="plain" class="ml_10">PC 页面</el-tag>
-
       </div>
 
       <div class="header-center">
-
         <!-- 分辨率视口切换 -->
 
         <div class="resolution-switch">
-
           <span class="switch-label">画布视口：</span>
 
           <el-radio-group
             :model-value="canvasWidth"
             size="small"
-            @update:model-value="(v: string | number | boolean | undefined) => (canvasWidth = Number(v ?? 1920))"
+            @update:model-value="
+              (v: string | number | boolean | undefined) => (canvasWidth = Number(v ?? 1920))
+            "
           >
-
             <el-radio-button :value="1280">1280px</el-radio-button>
 
             <el-radio-button :value="1600">1600px</el-radio-button>
 
             <el-radio-button :value="1920">1920px</el-radio-button>
-
           </el-radio-group>
-
         </div>
-
       </div>
 
       <div class="header-right">
-
-        <el-button
-
-          type="primary"
-
-          size="small"
-
-          :loading="saveLoading"
-
-          @click="handleSavePage"
-
-        >
-
+        <el-button type="primary" size="small" :loading="saveLoading" @click="handleSavePage">
           保存页面
-
         </el-button>
-
       </div>
-
     </header>
 
     <!-- 三栏主工作区 -->
 
     <main class="pc-editor-main">
-
       <!-- 1. 左侧组件库面板 -->
 
       <aside class="left-palette">
-
         <div class="palette-content">
-
           <el-collapse
             :model-value="activeCollapseGroups"
             class="component-collapse"
-            @update:model-value="(v: string | number | Array<string | number>) => (activeCollapseGroups = Array.isArray(v) ? v.map(String) : [String(v)])"
+            @update:model-value="
+              (v: string | number | Array<string | number>) =>
+                (activeCollapseGroups = Array.isArray(v) ? v.map(String) : [String(v)])
+            "
           >
-
-            <el-collapse-item
-
-              v-for="grp in componentGroups"
-
-              :key="grp.key"
-
-              :name="grp.key"
-
-            >
-
+            <el-collapse-item v-for="grp in componentGroups" :key="grp.key" :name="grp.key">
               <template #title>
-
                 <div class="collapse-title">
-
                   <span class="grp-title">{{ grp.title }}</span>
 
                   <span class="grp-desc">{{ grp.description }}</span>
 
                   <el-badge :value="grp.components.length" class="grp-badge" type="info" />
-
-
                 </div>
-
               </template>
 
               <!-- 可拖拽组件卡片列表 -->
 
               <draggable
-
                 :list="grp.components"
-
                 v-bind="{
                   group: { name: 'pc-model-rows', pull: 'clone', put: false },
                   sort: false,
                 }"
-
                 :clone="handleCloneAsRow"
-
-
-
                 item-key="type"
-
                 class="components-grid"
-
               >
-
                 <template #item="{ element }">
-
-                  <div class="comp-card" @click="handleAppendComponent(element)" :title="element.name">
-
+                  <div
+                    class="comp-card"
+                    @click="handleAppendComponent(element)"
+                    :title="element.name"
+                  >
                     <el-icon :size="20" class="comp-icon">
-
                       <component :is="iconMap[element.icon] || Grid" />
-
                     </el-icon>
 
                     <span class="comp-name">{{ element.name }}</span>
-
                   </div>
-
                 </template>
-
               </draggable>
-
             </el-collapse-item>
-
           </el-collapse>
-
         </div>
-
       </aside>
 
       <!-- 2. 中间可视化仿真画布 -->
 
       <section class="center-canvas-area" @click.self="clearSelection">
-
         <div
-
           class="canvas-container"
-
-          :style="{ width: `${canvasWidth}px`, backgroundColor: pageDocument.pageStyle?.backgroundColor || '#ffffff' }"
-
+          :style="{
+            width: `${canvasWidth}px`,
+            backgroundColor: pageDocument.pageStyle?.backgroundColor || '#ffffff',
+          }"
         >
-
           <!-- 仿真浏览器外壳头部 -->
 
           <div class="browser-bar">
-
             <div class="dots">
-
               <span class="dot red"></span>
 
               <span class="dot yellow"></span>
 
               <span class="dot green"></span>
-
             </div>
 
             <div class="address-bar">
-
               https://shop.example.com/magic/page_pc (仿真视口 {{ canvasWidth }}px)
-
             </div>
-
           </div>
 
           <!-- 行容器拖拽区域 -->
 
           <draggable
-
             v-model="pageDocument.list"
-
             v-bind="{ group: 'pc-model-rows', handle: '.row-drag-handle' }"
-
             item-key="id"
-
-
-
             ghost-class="row-ghost"
-
             class="rows-drop-zone"
-
             @change="markDirty"
-
           >
-
             <template #item="{ element: row, index: rIndex }">
-
               <div
-
                 class="canvas-row-wrap"
-
                 :class="{ 'is-row-selected': isCurrentRowSelected(row.id) }"
-
                 :style="getRowWrapperStyle(row.rowStyle, row.components)"
-
                 @click.stop="handleSelectRow(row, rIndex)"
-
               >
-
                 <!-- 行操作工具条 (悬浮在右上角) -->
 
                 <div class="row-toolbar">
-
                   <span class="row-drag-handle" title="按住拖拽调整行顺序">
-
-                    <el-icon><Rank /></el-icon> 第 {{ rIndex + 1 }} 行 · {{ row.components?.[0]?.name || '空白行' }}
-
+                    <el-icon><Rank /></el-icon>
+                    第 {{ rIndex + 1 }} 行 · {{ row.components?.[0]?.name || "空白行" }}
                   </span>
 
                   <div class="tool-actions">
-
-                    <el-button link size="small" :disabled="rIndex === 0" @click.stop="moveRow(rIndex, -1)" title="上移">
-
+                    <el-button
+                      link
+                      size="small"
+                      :disabled="rIndex === 0"
+                      @click.stop="moveRow(rIndex, -1)"
+                      title="上移"
+                    >
                       <el-icon><Top /></el-icon>
-
                     </el-button>
 
-                    <el-button link size="small" :disabled="rIndex === pageDocument.list.length - 1" @click.stop="moveRow(rIndex, 1)" title="下移">
-
+                    <el-button
+                      link
+                      size="small"
+                      :disabled="rIndex === pageDocument.list.length - 1"
+                      @click.stop="moveRow(rIndex, 1)"
+                      title="下移"
+                    >
                       <el-icon><Bottom /></el-icon>
-
                     </el-button>
 
-                    <el-button link size="small" @click.stop="duplicateRow(rIndex)" title="复制整行">
-
+                    <el-button
+                      link
+                      size="small"
+                      @click.stop="duplicateRow(rIndex)"
+                      title="复制整行"
+                    >
                       <el-icon><CopyDocument /></el-icon>
-
                     </el-button>
 
-                    <el-button link size="small" type="danger" @click.stop="deleteRow(rIndex)" title="删除整行">
-
+                    <el-button
+                      link
+                      size="small"
+                      type="danger"
+                      @click.stop="deleteRow(rIndex)"
+                      title="删除整行"
+                    >
                       <el-icon><Delete /></el-icon>
-
                     </el-button>
 
                     <el-button
@@ -286,11 +209,10 @@
                       @click.stop="mergeRowWithPrev(rIndex)"
                       title="合并到上一行同排展示"
                     >
-                      <el-icon><Fold /></el-icon> 合并同行
+                      <el-icon><Fold /></el-icon>
+                      合并同行
                     </el-button>
-
                   </div>
-
                 </div>
 
                 <!-- 行内组件 (每个组件独占一行，宽度 100%) -->
@@ -307,140 +229,116 @@
                     <div
                       class="canvas-comp-wrap"
                       :class="{ 'is-selected': selectedCompId === comp.id }"
-                      :style="getCompWrapperStyle(comp.componentStyle, row.rowStyle, row.components ? row.components.length : 1, comp.type)"
+                      :style="
+                        getCompWrapperStyle(
+                          comp.componentStyle,
+                          row.rowStyle,
+                          row.components ? row.components.length : 1,
+                          comp.type,
+                        )
+                      "
                       @click.stop="handleSelectComp(row, rIndex, comp)"
                     >
                       <!-- 选中的组件左上角名称标识徽标（万米魔方设计） -->
-                      <div
-                        v-if="selectedCompId === comp.id"
-                        class="comp-name-badge"
-                      >
+                      <div v-if="selectedCompId === comp.id" class="comp-name-badge">
                         {{ comp.name || comp.type }}
                       </div>
 
                       <!-- 组件操作浮动按钮（复制、删除，还原参考图样式） -->
-                      <div
-                        v-if="selectedCompId === comp.id"
-                        class="comp-floating-actions"
-                      >
-                        <div class="action-circle-btn" @click.stop="handleDuplicateComp(row, cIndex, comp)" title="复制组件（若宽度未满自动同行）">
+                      <div v-if="selectedCompId === comp.id" class="comp-floating-actions">
+                        <div
+                          class="action-circle-btn"
+                          @click.stop="handleDuplicateComp(row, cIndex, comp)"
+                          title="复制组件（若宽度未满自动同行）"
+                        >
                           <el-icon><CopyDocument /></el-icon>
                         </div>
-                        <div class="action-circle-btn del" @click.stop="deleteComp(row, cIndex)" title="删除组件">
+                        <div
+                          class="action-circle-btn del"
+                          @click.stop="deleteComp(row, cIndex)"
+                          title="删除组件"
+                        >
                           <el-icon><Delete /></el-icon>
                         </div>
                       </div>
 
                       <!-- 仿真预览内容渲染 (所见即所得) -->
                       <div class="comp-preview-body">
+                        <component
+                          :is="resolveCanvasTemplate(comp.type)"
+                          v-if="resolveCanvasTemplate(comp.type)"
+                          :component="comp"
+                          :options="comp.options || {}"
+                          :component-style="comp.componentStyle || {}"
+                          :row-style="row.rowStyle || {}"
+                        />
 
-                      <component
+                        <div v-else class="comp-mock-placeholder">
+                          <el-icon :size="24" class="mock-icon">
+                            <component :is="iconMap[getCompIcon(comp.type)] || Grid" />
+                          </el-icon>
 
-                        :is="resolveCanvasTemplate(comp.type)"
+                          <span class="mock-title">{{ comp.name }}</span>
 
-                        v-if="resolveCanvasTemplate(comp.type)"
-
-                        :component="comp"
-
-                        :options="comp.options || {}"
-
-                        :component-style="comp.componentStyle || {}"
-
-                        :row-style="row.rowStyle || {}"
-
-                      />
-
-                      <div v-else class="comp-mock-placeholder">
-
-                        <el-icon :size="24" class="mock-icon">
-
-                          <component :is="iconMap[getCompIcon(comp.type)] || Grid" />
-
-                        </el-icon>
-
-                        <span class="mock-title">{{ comp.name }}</span>
-
-                        <span class="mock-desc">组件类型：{{ comp.type }}</span>
-
+                          <span class="mock-desc">组件类型：{{ comp.type }}</span>
+                        </div>
                       </div>
-
                     </div>
-
-                  </div>
-
-                </template>
+                  </template>
 
                   <template #footer>
-
-
-                    <div v-if="!row.components || row.components.length === 0" class="empty-row-tip">
+                    <div
+                      v-if="!row.components || row.components.length === 0"
+                      class="empty-row-tip"
+                    >
                       空行：请从左侧点击或拖拽添加组件
                     </div>
                   </template>
                 </draggable>
-
               </div>
-
             </template>
-
           </draggable>
 
           <!-- 空白画布引导 -->
 
-          <div v-if="!pageDocument.list || pageDocument.list.length === 0" class="empty-canvas-guide">
-
+          <div
+            v-if="!pageDocument.list || pageDocument.list.length === 0"
+            class="empty-canvas-guide"
+          >
             <el-icon :size="48" color="#94a3b8"><Files /></el-icon>
 
             <p class="guide-title">画布为空，开始设计您的商城页面</p>
 
             <p class="guide-sub">从左侧选择组件拖拽入画布，或直接点击下方按钮创建第一行</p>
 
-            <div style="display: flex; gap: 12px; justify-content: center;">
+            <div style="display: flex; gap: 12px; justify-content: center">
               <el-button type="primary" @click="handleAddNewRow">
-                <el-icon><Plus /></el-icon> 添加新行
+                <el-icon><Plus /></el-icon>
+                添加新行
               </el-button>
             </div>
-
           </div>
-
-
-
         </div>
-
       </section>
 
       <!-- 3. 右侧属性配置面板 -->
 
       <aside class="right-inspector">
-
         <config-panel
-
           ref="configPanelRef"
-
           :selected-row="selectedRow"
-
           :selected-row-index="selectedRowIndex"
-
           :total-rows="pageDocument.list.length"
-
           :selected-component="selectedComponent"
-
           @move-row-up="() => moveRow(selectedRowIndex, -1)"
-
           @move-row-down="() => moveRow(selectedRowIndex, 1)"
-
           @move-row-top="() => moveRowToExtreme(selectedRowIndex, 'top')"
-
           @move-row-bottom="() => moveRowToExtreme(selectedRowIndex, 'bottom')"
-          @move-to-row="targetIdx => moveRowTo(selectedRowIndex, targetIdx)"
-
+          @move-to-row="(targetIdx) => moveRowTo(selectedRowIndex, targetIdx)"
           @delete-row="() => deleteRow(selectedRowIndex)"
           @tab-change="handleConfigTabChange"
-
         />
-
       </aside>
-
     </main>
 
     <!-- 全局链接选择器与商品选择器弹窗 -->
@@ -472,48 +370,61 @@
       />
     </el-dialog>
   </div>
-
 </template>
 
 <script setup lang="ts">
 import { normalizeMediaUrlsDeep } from "@/utils/media-url";
-import { ref, computed, onMounted, onUnmounted, reactive, provide, nextTick, watch } from 'vue';
-import liliDialog from '@/components/lili-dialog/index.vue';
-import ossManage from '@/views/sys/oss-manage/oss-manage.vue';
+import { ref, computed, onMounted, onUnmounted, reactive, provide, nextTick, watch } from "vue";
+import liliDialog from "@/components/lili-dialog/index.vue";
+import ossManage from "@/views/sys/oss-manage/oss-manage.vue";
 
-import { useRoute, useRouter } from 'vue-router';
+import { useRoute, useRouter } from "vue-router";
 
-import Draggable from '@/types/draggable';
+import Draggable from "@/types/draggable";
 
 import {
-
-  ArrowLeft, Search, Plus, Delete, Top, Bottom, Rank, CopyDocument, Files,
-
-  House, Compass, Picture, ShoppingBag, Ticket, Document, Menu, Bottom as BottomIcon,
-
-  List, Grid, Fold, PictureRounded, Medal, Aim, FullScreen, VideoCamera,
-
-  Goods, Postcard, Reading, DArrowRight, CollectionTag, Star, Edit, Bell, User
-
-} from '@element-plus/icons-vue';
+  ArrowLeft,
+  Search,
+  Plus,
+  Delete,
+  Top,
+  Bottom,
+  Rank,
+  CopyDocument,
+  Files,
+  House,
+  Compass,
+  Picture,
+  ShoppingBag,
+  Ticket,
+  Document,
+  Menu,
+  Bottom as BottomIcon,
+  List,
+  Grid,
+  Fold,
+  PictureRounded,
+  Medal,
+  Aim,
+  FullScreen,
+  VideoCamera,
+  Goods,
+  Postcard,
+  Reading,
+  DArrowRight,
+  CollectionTag,
+  Star,
+  Edit,
+  Bell,
+  User,
+} from "@element-plus/icons-vue";
 
 import { ElMessage } from "element-plus";
 import { Modal } from "@/utils/message";
 
-import * as API_floor from '@/api/other';
+import * as API_floor from "@/api/other";
 
-import {
-
-  COMPONENT_GROUPS,
-
-  COMPONENT_DEFINITIONS,
-
-
-  createRow,
-
-  createComponent
-
-} from './config';
+import { COMPONENT_GROUPS, COMPONENT_DEFINITIONS, createRow, createComponent } from "./config";
 
 import {
   canMergeWithPrev as canMergeWithPrevOp,
@@ -521,16 +432,10 @@ import {
   normalizeRows,
   suggestWidthRatio,
   sumWidthRatio,
-} from './row-ops';
+} from "./row-ops";
 
-import ConfigPanel from './config-panel/index.vue';
-import type {
-  PcPageData,
-  PcRow,
-  PcRowStyle,
-  PcComponent,
-  PcComponentStyle
-} from '../types';
+import ConfigPanel from "./config-panel/index.vue";
+import type { PcPageData, PcRow, PcRowStyle, PcComponent, PcComponentStyle } from "../types";
 
 /** 左侧组件库定义（config.ts 导出） */
 type ComponentDefinition = {
@@ -550,7 +455,7 @@ type GoodsSelectedCallback = (rows: Array<Record<string, unknown>>) => void;
 
 type ImageSelectedCallback = (url: string) => void;
 
-import { resolveCanvasTemplate } from './template/index';
+import { resolveCanvasTemplate } from "./template/index";
 
 const route = useRoute();
 
@@ -559,13 +464,35 @@ const router = useRouter();
 // 图标映射表
 
 const iconMap: Record<string, unknown> = {
+  House,
+  Compass,
+  Picture,
+  ShoppingBag,
+  Ticket,
+  Document,
+  Menu,
+  Bottom: BottomIcon,
 
-  House, Compass, Picture, ShoppingBag, Ticket, Document, Menu, Bottom: BottomIcon,
+  List,
+  Grid,
+  Fold,
+  PictureRounded,
+  Medal,
+  Aim,
+  FullScreen,
+  Files,
+  VideoCamera,
 
-  List, Grid, Fold, PictureRounded, Medal, Aim, FullScreen, Files, VideoCamera,
-
-  Goods, Postcard, Reading, DArrowRight, CollectionTag, Star, Edit, Bell, User, Search
-
+  Goods,
+  Postcard,
+  Reading,
+  DArrowRight,
+  CollectionTag,
+  Star,
+  Edit,
+  Bell,
+  User,
+  Search,
 };
 
 // 画布视口宽度 (默认 1920px，可选 1280px / 1600px)
@@ -573,39 +500,33 @@ const iconMap: Record<string, unknown> = {
 const canvasWidth = ref(1920);
 
 const activeCollapseGroups = ref<string[]>(
-  (COMPONENT_GROUPS as Array<{ key: string }>).map((group) => group.key)
+  (COMPONENT_GROUPS as Array<{ key: string }>).map((group) => group.key),
 );
 
 // 页面基础信息
 
 const pageInfo = reactive({
+  id: "",
 
-  id: '',
+  name: "PC 首页装修",
 
-  name: 'PC 首页装修',
+  pageType: "INDEX",
 
-  pageType: 'INDEX',
+  pageClientType: "PC",
 
-  pageClientType: 'PC',
-
-  pageShow: false
-
+  pageShow: false,
 });
 
 // 行模型 DSL 数据对象
 
 const pageDocument = ref<PcPageData>({
-
   version: 2,
 
   pageStyle: {
-
-    backgroundColor: '#f8fafc'
-
+    backgroundColor: "#f8fafc",
   },
 
-  list: []
-
+  list: [],
 });
 
 // 当前选中状态
@@ -623,18 +544,18 @@ const configPanelRef = ref<{
   selectRowTab?: () => void;
 } | null>(null);
 
-const currentConfigTab = ref('component');
+const currentConfigTab = ref("component");
 
 function isCurrentRowSelected(rowId: string | null) {
   // 只有在明确处于“行配置”标签页且未选中组件时才点亮整行边框
-  return selectedRowId.value === rowId && currentConfigTab.value === 'row' && !selectedCompId.value;
+  return selectedRowId.value === rowId && currentConfigTab.value === "row" && !selectedCompId.value;
 }
 
 function handleConfigTabChange(tab: string) {
   currentConfigTab.value = tab;
-  if (tab === 'row') {
+  if (tab === "row") {
     selectedCompId.value = null;
-  } else if ((tab === 'component' || tab === 'business') && !selectedCompId.value) {
+  } else if ((tab === "component" || tab === "business") && !selectedCompId.value) {
     if (selectedRow.value?.components?.[0]) {
       selectedCompId.value = selectedRow.value.components[0].id;
     }
@@ -642,23 +563,17 @@ function handleConfigTabChange(tab: string) {
 }
 
 const selectedRowIndex = computed(() => {
-
   return pageDocument.value.list.findIndex((row) => row.id === selectedRowId.value);
-
 });
 
 const selectedRow = computed(() => {
-
   return pageDocument.value.list.find((row) => row.id === selectedRowId.value) || null;
-
 });
 
 const selectedComponent = computed(() => {
-
   if (!selectedRow.value) return null;
 
   return selectedRow.value.components.find((item) => item.id === selectedCompId.value) || null;
-
 });
 
 // 保存加载与修改标记
@@ -672,21 +587,16 @@ const saveLoading = ref(false);
 const componentGroups = (
   COMPONENT_GROUPS as Array<{ key: string; title?: string; description?: string }>
 ).map((group) => {
-
   const comps = (COMPONENT_DEFINITIONS as ComponentDefinition[]).filter(
-    (def) => def.group === group.key
+    (def) => def.group === group.key,
   );
 
   return {
-
     ...group,
 
-    components: comps
-
+    components: comps,
   };
-
 });
-
 
 // ==================== 智能同行自动合并 / 拆分机制 ====================
 let isNormalizing = false;
@@ -775,7 +685,7 @@ function autoNormalizeRows() {
       }, 0);
 
       // 若两行组件宽度相加 <= 100.5% (例如 50% + 50% = 100%, 33.33% + 66.67% = 100%, 33.33% + 33.33% = 66.66%)，自动合并到第一行！
-      if (widthA > 0 && widthB > 0 && (widthA + widthB) <= 100.5) {
+      if (widthA > 0 && widthB > 0 && widthA + widthB <= 100.5) {
         rowA.components.push(...rowB.components);
         if (selectedRowId.value === rowB.id) {
           selectedRowId.value = rowA.id;
@@ -799,24 +709,26 @@ function autoNormalizeRows() {
 // 深度监听行数量与各组件排版宽度的变化，自动执行智能合并与拆分
 watch(
   () => {
-    if (!pageDocument.value?.list) return '';
-    return pageDocument.value.list.map((r) => {
-      const cStr = (r.components || []).map((c) => `${c.id}:${c.componentStyle?.widthRatio || '100%'}`).join(',');
-      return `${r.id}:[${cStr}]`;
-    }).join('|');
+    if (!pageDocument.value?.list) return "";
+    return pageDocument.value.list
+      .map((r) => {
+        const cStr = (r.components || [])
+          .map((c) => `${c.id}:${c.componentStyle?.widthRatio || "100%"}`)
+          .join(",");
+        return `${r.id}:[${cStr}]`;
+      })
+      .join("|");
   },
   () => {
     nextTick(() => {
       autoNormalizeRows();
     });
   },
-  { flush: 'post' }
+  { flush: "post" },
 );
 
 function markDirty() {
-
   isDirty.value = true;
-
 }
 
 // 选中行
@@ -828,11 +740,11 @@ function handleSelectRow(row: PcRow, _index: number) {
     if (!selectedCompId.value || !row.components.some((c) => c.id === selectedCompId.value)) {
       selectedCompId.value = row.components[0].id;
     }
-    currentConfigTab.value = 'component';
+    currentConfigTab.value = "component";
     configPanelRef.value?.selectComponentTab?.();
   } else {
     selectedCompId.value = null;
-    currentConfigTab.value = 'row';
+    currentConfigTab.value = "row";
     configPanelRef.value?.selectRowTab?.();
   }
 }
@@ -842,16 +754,14 @@ function handleSelectRow(row: PcRow, _index: number) {
 function handleSelectComp(row: PcRow, rIndex: number, comp: PcComponent) {
   selectedRowId.value = row.id;
   selectedCompId.value = comp.id;
-  currentConfigTab.value = 'component';
+  currentConfigTab.value = "component";
   configPanelRef.value?.selectComponentTab?.();
 }
 
 function clearSelection() {
-
   selectedRowId.value = null;
 
   selectedCompId.value = null;
-
 }
 
 // 规范化行高：逻辑在 row-ops.ts（自适应组件清掉历史固定高度）
@@ -869,20 +779,22 @@ function handleCloneAsRow(def: ComponentDefinition) {
 // 点击左侧「+」或组件卡片：追加新组件（支持同排自动合并）
 
 function handleAppendComponent(def: ComponentDefinition) {
-
   markDirty();
 
   const newComp = createComponent(def);
 
   // 1. 若当前选中的是无组件的空白行，放入该行
 
-  if (selectedRow.value && (!selectedRow.value.components || selectedRow.value.components.length === 0)) {
+  if (
+    selectedRow.value &&
+    (!selectedRow.value.components || selectedRow.value.components.length === 0)
+  ) {
     selectedRow.value.components = [newComp];
     if (
       def.defaultRowHeight !== undefined &&
       def.defaultRowHeight !== null &&
-      def.defaultRowHeight !== '' &&
-      (!selectedRow.value.rowStyle?.height || selectedRow.value.rowStyle.height === '')
+      def.defaultRowHeight !== "" &&
+      (!selectedRow.value.rowStyle?.height || selectedRow.value.rowStyle.height === "")
     ) {
       selectedRow.value.rowStyle = selectedRow.value.rowStyle ?? {};
       selectedRow.value.rowStyle.height = Number(def.defaultRowHeight);
@@ -893,7 +805,11 @@ function handleAppendComponent(def: ComponentDefinition) {
   }
 
   // 2. 若当前选中的行已有组件且宽度未满 100%（例如已有 50% 频道宫格，再点击则同行放置）
-  if (selectedRow.value && Array.isArray(selectedRow.value.components) && selectedRow.value.components.length > 0) {
+  if (
+    selectedRow.value &&
+    Array.isArray(selectedRow.value.components) &&
+    selectedRow.value.components.length > 0
+  ) {
     const usedWidth = sumWidthRatio(selectedRow.value.components);
 
     if (usedWidth < 99) {
@@ -903,7 +819,7 @@ function handleAppendComponent(def: ComponentDefinition) {
       selectedRow.value.components.push(newComp);
       selectedCompId.value = newComp.id;
       configPanelRef.value?.selectComponentTab?.();
-      ElMessage.success('已自动添加到当前行同行展示');
+      ElMessage.success("已自动添加到当前行同行展示");
       return;
     }
   }
@@ -913,23 +829,15 @@ function handleAppendComponent(def: ComponentDefinition) {
   newRow.components = [newComp];
 
   if (selectedRowId.value) {
-
     const curIndex = pageDocument.value.list.findIndex((row) => row.id === selectedRowId.value);
 
     if (curIndex !== -1) {
-
       pageDocument.value.list.splice(curIndex + 1, 0, newRow);
-
     } else {
-
       pageDocument.value.list.push(newRow);
-
     }
-
   } else {
-
     pageDocument.value.list.push(newRow);
-
   }
 
   selectedRowId.value = newRow.id;
@@ -937,11 +845,9 @@ function handleAppendComponent(def: ComponentDefinition) {
   selectedCompId.value = newComp.id;
 
   configPanelRef.value?.selectComponentTab?.();
-
 }
 
 // 新建空行
-
 
 const liliDialogRef = ref<{
   goodsData?: Array<Record<string, unknown>>;
@@ -965,7 +871,10 @@ function openLinkPicker(callback: LinkSelectedCallback) {
   }
 }
 
-function openGoodsPicker(callback: GoodsSelectedCallback, initialSelected: Array<Record<string, unknown>> = []) {
+function openGoodsPicker(
+  callback: GoodsSelectedCallback,
+  initialSelected: Array<Record<string, unknown>> = [],
+) {
   pendingGoodsCallback.value = callback;
   if (liliDialogRef.value) {
     if (initialSelected && Array.isArray(initialSelected) && initialSelected.length) {
@@ -979,57 +888,61 @@ function openGoodsPicker(callback: GoodsSelectedCallback, initialSelected: Array
 }
 
 function handleGlobalLinkSelected(val: Record<string, unknown>) {
-  if (import.meta.env.DEV) console.info("[pc-decorate] link selected", { val, hasCallback: typeof pendingLinkCallback.value === "function" });
-  if (typeof pendingLinkCallback.value === 'function') {
-    let url = '';
-    let title = '';
-    if (typeof val === 'string') {
+  if (import.meta.env.DEV)
+    console.info("[pc-decorate] link selected", {
+      val,
+      hasCallback: typeof pendingLinkCallback.value === "function",
+    });
+  if (typeof pendingLinkCallback.value === "function") {
+    let url = "";
+    let title = "";
+    if (typeof val === "string") {
       url = val;
-    } else if (val && typeof val === 'object') {
-      title = String(val.title ?? val.goodsName ?? val.name ?? '');
-      if (val.___type === 'goods' || val.goodsName) {
-        url = `/goods/${val.id || val.skuId || ''}`;
-      } else if (val.___type === 'category' || val.allId) {
-        url = `/goodsList?categoryId=${val.id || ''}`;
-      } else if (val.___type === 'shops' || val.storeName) {
-        url = `/shop/${val.id || ''}`;
-      } else if (val.___type === 'pages' || val.articleTitle) {
-        url = `/article/${val.id || ''}`;
-      } else if (val.___type === 'special') {
-        url = `/special/${val.id || ''}`;
-      } else if (val.___type === 'other') {
+    } else if (val && typeof val === "object") {
+      title = String(val.title ?? val.goodsName ?? val.name ?? "");
+      if (val.___type === "goods" || val.goodsName) {
+        url = `/goods/${val.id || val.skuId || ""}`;
+      } else if (val.___type === "category" || val.allId) {
+        url = `/goodsList?categoryId=${val.id || ""}`;
+      } else if (val.___type === "shops" || val.storeName) {
+        url = `/shop/${val.id || ""}`;
+      } else if (val.___type === "pages" || val.articleTitle) {
+        url = `/article/${val.id || ""}`;
+      } else if (val.___type === "special") {
+        url = `/special/${val.id || ""}`;
+      } else if (val.___type === "other") {
         const typeMap = {
-          '首页': '/',
-          '购物车': '/cart',
-          '我的订单': '/home/MyOrder',
-          '个人中心': '/home',
-          '基本信息': '/home/Profile',
-          '我的售后': '/home/AfterSale',
-          '我的优惠券': '/home/Coupons',
-          '收藏商品': '/home/Favorites',
-          '消息中心': '/home/MsgList',
-          '商家入驻': '/shopEntry',
-          '领券中心': '/coupon',
-          '秒杀频道': '/seckill',
-          '积分商城': '/point',
-          home: '/',
-          cart: '/cart',
-          collection: '/home/Favorites',
-          order: '/home/MyOrder',
-          user: '/home',
-          coupon: '/coupon',
-          point: '/point',
-          afterSale: '/home/AfterSale',
-          userInfo: '/home/Profile',
-          myCoupons: '/home/Coupons',
-          msg: '/home/MsgList',
-          merchantEntry: '/shopEntry'
+          首页: "/",
+          购物车: "/cart",
+          我的订单: "/home/MyOrder",
+          个人中心: "/home",
+          基本信息: "/home/Profile",
+          我的售后: "/home/AfterSale",
+          我的优惠券: "/home/Coupons",
+          收藏商品: "/home/Favorites",
+          消息中心: "/home/MsgList",
+          商家入驻: "/shopEntry",
+          领券中心: "/coupon",
+          秒杀频道: "/seckill",
+          积分商城: "/point",
+          home: "/",
+          cart: "/cart",
+          collection: "/home/Favorites",
+          order: "/home/MyOrder",
+          user: "/home",
+          coupon: "/coupon",
+          point: "/point",
+          afterSale: "/home/AfterSale",
+          userInfo: "/home/Profile",
+          myCoupons: "/home/Coupons",
+          msg: "/home/MsgList",
+          merchantEntry: "/shopEntry",
         };
         const map = typeMap as Record<string, string>;
         const key = (val.title ?? val.originalType ?? val.___type ?? "") as string;
         url = String(val.url ?? map[key] ?? `/${key}`);
       } else {
-        url = String(val.url ?? `/${val.id ?? ''}`);
+        url = String(val.url ?? `/${val.id ?? ""}`);
       }
     }
     pendingLinkCallback.value({ url, title, raw: val });
@@ -1038,14 +951,14 @@ function handleGlobalLinkSelected(val: Record<string, unknown>) {
 }
 
 function handleGlobalGoodsSelected(val: Array<Record<string, unknown>>) {
-  if (typeof pendingGoodsCallback.value === 'function') {
+  if (typeof pendingGoodsCallback.value === "function") {
     pendingGoodsCallback.value(val);
     pendingGoodsCallback.value = null;
   }
 }
 
-provide('openLinkPicker', openLinkPicker);
-provide('openGoodsPicker', openGoodsPicker);
+provide("openLinkPicker", openLinkPicker);
+provide("openGoodsPicker", openGoodsPicker);
 
 const picModelFlag = ref(false);
 
@@ -1053,11 +966,11 @@ const ossManageRef = ref<{ selectImage?: boolean } | null>(null);
 
 const pendingImageCallback = ref<ImageSelectedCallback | null>(null);
 
-const currentPickerType = ref('pic');
+const currentPickerType = ref("pic");
 
 function openImagePicker(callback: ImageSelectedCallback) {
   // 媒体类型由 :media-type 声明，素材库自己按它初始化分类
-  currentPickerType.value = 'pic';
+  currentPickerType.value = "pic";
   pendingImageCallback.value = callback;
   picModelFlag.value = true;
   nextTick(() => {
@@ -1067,7 +980,7 @@ function openImagePicker(callback: ImageSelectedCallback) {
 
 function openVideoPicker(callback: ImageSelectedCallback) {
   // 媒体类型由 :media-type 声明，素材库自己按它初始化分类
-  currentPickerType.value = 'video';
+  currentPickerType.value = "video";
   pendingImageCallback.value = callback;
   picModelFlag.value = true;
   nextTick(() => {
@@ -1077,13 +990,13 @@ function openVideoPicker(callback: ImageSelectedCallback) {
 
 function handleGlobalImageSelected(val: { url?: string }) {
   picModelFlag.value = false;
-  let url = '';
-  if (typeof val === 'string') {
+  let url = "";
+  if (typeof val === "string") {
     url = val;
-  } else if (val && typeof val === 'object') {
-    url = val.url || '';
+  } else if (val && typeof val === "object") {
+    url = val.url || "";
   }
-  if (typeof pendingImageCallback.value === 'function') {
+  if (typeof pendingImageCallback.value === "function") {
     pendingImageCallback.value(url);
     pendingImageCallback.value = null;
   }
@@ -1094,11 +1007,10 @@ function handleImageDialogClose() {
   pendingImageCallback.value = null;
 }
 
-provide('openImagePicker', openImagePicker);
-provide('openVideoPicker', openVideoPicker);
+provide("openImagePicker", openImagePicker);
+provide("openVideoPicker", openVideoPicker);
 
 function handleAddNewRow() {
-
   markDirty();
 
   const newRow = createRow();
@@ -1108,13 +1020,11 @@ function handleAddNewRow() {
   selectedRowId.value = newRow.id;
 
   selectedCompId.value = null;
-
 }
 
 // 行排序移动
 
 function moveRow(index: number, offset: number) {
-
   markDirty();
 
   const list = pageDocument.value.list;
@@ -1128,7 +1038,6 @@ function moveRow(index: number, offset: number) {
   list[index] = list[target];
 
   list[target] = temp;
-
 }
 
 function moveRowTo(fromIndex: number, toIndex: number) {
@@ -1145,29 +1054,22 @@ function moveRowTo(fromIndex: number, toIndex: number) {
 }
 
 function moveRowToExtreme(index: number, direction: string) {
-
   markDirty();
 
   const list = pageDocument.value.list;
 
   const [removed] = list.splice(index, 1);
 
-  if (direction === 'top') {
-
+  if (direction === "top") {
     list.unshift(removed);
-
   } else {
-
     list.push(removed);
-
   }
-
 }
 
 // 复制整行
 
 function duplicateRow(index: number) {
-
   markDirty();
 
   const original = pageDocument.value.list[index];
@@ -1177,29 +1079,23 @@ function duplicateRow(index: number) {
   clone.id = `row_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
 
   clone.components.forEach((c: PcComponent) => {
-
     c.id = `cmp_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
-
   });
 
   pageDocument.value.list.splice(index + 1, 0, clone);
 
   selectedRowId.value = clone.id;
-
 }
 
 // 删除行
 
 function deleteRow(index: number) {
-
   Modal.confirm({
+    title: "提示",
 
-    title: '提示',
-
-    content: '确定要删除该整行楼层吗？删除后不可撤回。',
+    content: "确定要删除该整行楼层吗？删除后不可撤回。",
 
     onOk: () => {
-
       markDirty();
 
       pageDocument.value.list.splice(index, 1);
@@ -1207,15 +1103,11 @@ function deleteRow(index: number) {
       selectedRowId.value = null;
 
       selectedCompId.value = null;
-
-    }
-
+    },
   });
-
 }
 
 // 删除组件
-
 
 // 判断当前行是否能与上一行合并同行
 function canMergeWithPrev(rIndex: number) {
@@ -1229,7 +1121,7 @@ function mergeRowWithPrev(rIndex: number) {
   markDirty();
   pageDocument.value.list = merged.list;
   selectedRowId.value = merged.selectedRowId;
-  ElMessage.success('已将组件合并到上一行同行展示');
+  ElMessage.success("已将组件合并到上一行同行展示");
 }
 
 // 复制组件
@@ -1237,14 +1129,14 @@ function handleDuplicateComp(row: PcRow, cIndex: number, comp: PcComponent) {
   markDirty();
   const clone = JSON.parse(JSON.stringify(comp));
   clone.id = `cmp_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
-  
+
   const usedWidth = sumWidthRatio(row.components);
-  const compW = parseFloat(String(comp.componentStyle?.widthRatio ?? '')) || 100;
-  
+  const compW = parseFloat(String(comp.componentStyle?.widthRatio ?? "")) || 100;
+
   if (usedWidth + compW <= 101) {
     row.components.splice(cIndex + 1, 0, clone);
     selectedCompId.value = clone.id;
-    ElMessage.success('已复制到当前行（同行展示）');
+    ElMessage.success("已复制到当前行（同行展示）");
   } else {
     const newRow = createRow(clone);
     newRow.components = [clone];
@@ -1256,10 +1148,9 @@ function handleDuplicateComp(row: PcRow, cIndex: number, comp: PcComponent) {
     }
     selectedRowId.value = newRow.id;
     selectedCompId.value = clone.id;
-    ElMessage.success('已复制组件到新行');
+    ElMessage.success("已复制组件到新行");
   }
 }
-
 
 function deleteComp(row: PcRow, cIndex: number) {
   markDirty();
@@ -1272,41 +1163,55 @@ function deleteComp(row: PcRow, cIndex: number) {
 }
 
 function getCompIcon(type: string) {
-
   const item = (COMPONENT_DEFINITIONS as ComponentDefinition[]).find((d) => d.type === type);
 
-  return item?.icon || 'Grid';
-
+  return item?.icon || "Grid";
 }
 
 // 计算行样式
 
 function getRowWrapperStyle(style: PcRowStyle | undefined, components: PcComponent[] = []) {
-  const hasAutoComp = Array.isArray(components) && components.some((c) => ['goodsGrid', 'gridFloor', 'bannerFloor', 'goodsBar', 'channelFloor', 'goodsList', 'recommendFeed', 'articleContent', 'brandWall', 'channelGrid', 'couponList'].includes(c?.type));
-  if (!style) return { width: '100%' };
+  const hasAutoComp =
+    Array.isArray(components) &&
+    components.some((c) =>
+      [
+        "goodsGrid",
+        "gridFloor",
+        "bannerFloor",
+        "goodsBar",
+        "channelFloor",
+        "goodsList",
+        "recommendFeed",
+        "articleContent",
+        "brandWall",
+        "channelGrid",
+        "couponList",
+      ].includes(c?.type),
+    );
+  if (!style) return { width: "100%" };
 
   const s: Record<string, string | number> = {};
 
   // 1. 宽度 (width)
-  if (style.width !== undefined && String(style.width) !== '') {
+  if (style.width !== undefined && String(style.width) !== "") {
     const w = String(style.width).trim();
-    if (w && w !== '100%') {
+    if (w && w !== "100%") {
       const num = parseInt(w, 10);
-      if (!isNaN(num) && num >= 1920 && !w.endsWith('%')) {
-        s.width = '100%';
+      if (!isNaN(num) && num >= 1920 && !w.endsWith("%")) {
+        s.width = "100%";
       } else {
         s.width = /^\d+$/.test(w) ? `${w}px` : w;
-        s.maxWidth = '100%';
+        s.maxWidth = "100%";
       }
     } else {
-      s.width = '100%';
+      s.width = "100%";
     }
   } else {
-    s.width = '100%';
+    s.width = "100%";
   }
 
   // 2. 高度 (height)
-  if (style.height !== undefined && style.height !== '') {
+  if (style.height !== undefined && style.height !== "") {
     const h = String(style.height).trim();
     if (h && Number(h) > 0) {
       const hVal = /^\d+$/.test(h) ? `${h}px` : h;
@@ -1320,15 +1225,15 @@ function getRowWrapperStyle(style: PcRowStyle | undefined, components: PcCompone
   }
 
   // 3. 外边距 (margin)
-  const isNarrow = s.width !== '100%';
+  const isNarrow = s.width !== "100%";
   if (Array.isArray(style.margin)) {
     s.marginTop = `${style.margin[0] || 0}px`;
-    s.marginRight = style.margin[1] ? `${style.margin[1]}px` : (isNarrow ? 'auto' : '0px');
+    s.marginRight = style.margin[1] ? `${style.margin[1]}px` : isNarrow ? "auto" : "0px";
     s.marginBottom = `${style.margin[2] || 0}px`;
-    s.marginLeft = style.margin[3] ? `${style.margin[3]}px` : (isNarrow ? 'auto' : '0px');
+    s.marginLeft = style.margin[3] ? `${style.margin[3]}px` : isNarrow ? "auto" : "0px";
   } else if (isNarrow) {
-    s.marginLeft = 'auto';
-    s.marginRight = 'auto';
+    s.marginLeft = "auto";
+    s.marginRight = "auto";
   }
 
   // 4. 内边距 (padding)
@@ -1347,24 +1252,47 @@ function getRowWrapperStyle(style: PcRowStyle | undefined, components: PcCompone
     s.borderBottomLeftRadius = `${style.radius[3] || 0}px`;
   }
 
-// 行背景由内部组件配置统一管理
+  // 行背景由内部组件配置统一管理
 
   return s;
 }
 
 function getRowFlexStyle(style: PcRowStyle | undefined, components: PcComponent[] = []) {
-  const hasAutoComp = Array.isArray(components) && components.some((c) => ['goodsGrid', 'gridFloor', 'bannerFloor', 'goodsBar', 'channelFloor', 'goodsList', 'recommendFeed', 'articleContent', 'brandWall', 'channelGrid', 'couponList'].includes(c?.type));
-  if (!style) return { display: 'flex', flexDirection: 'row', flexWrap: 'nowrap', width: '100%', height: '100%' };
+  const hasAutoComp =
+    Array.isArray(components) &&
+    components.some((c) =>
+      [
+        "goodsGrid",
+        "gridFloor",
+        "bannerFloor",
+        "goodsBar",
+        "channelFloor",
+        "goodsList",
+        "recommendFeed",
+        "articleContent",
+        "brandWall",
+        "channelGrid",
+        "couponList",
+      ].includes(c?.type),
+    );
+  if (!style)
+    return {
+      display: "flex",
+      flexDirection: "row",
+      flexWrap: "nowrap",
+      width: "100%",
+      height: "100%",
+    };
   const s: Record<string, string> = {
-    display: 'flex',
-    flexDirection: 'row',
-    flexWrap: 'nowrap',
-    alignItems: style.alignItems || 'stretch',
-    justifyContent: style.justifyContent || 'flex-start',
-    width: '100%',
-    height: '100%'
+    display: "flex",
+    flexDirection: "row",
+    flexWrap: "nowrap",
+    alignItems: style.alignItems || "stretch",
+    justifyContent: style.justifyContent || "flex-start",
+    width: "100%",
+    height: "100%",
   };
-  if (style.height !== undefined && style.height !== '') {
+  if (style.height !== undefined && style.height !== "") {
     const h = String(style.height).trim();
     if (h && Number(h) > 0) {
       const hVal = /^\d+$/.test(h) ? `${h}px` : h;
@@ -1376,7 +1304,7 @@ function getRowFlexStyle(style: PcRowStyle | undefined, components: PcComponent[
       }
     }
   }
-  if (style.gap !== undefined && String(style.gap) !== '') {
+  if (style.gap !== undefined && String(style.gap) !== "") {
     const g = String(style.gap).trim();
     if (g && Number(g) > 0) {
       s.gap = /^\d+$/.test(g) ? `${g}px` : g;
@@ -1387,14 +1315,33 @@ function getRowFlexStyle(style: PcRowStyle | undefined, components: PcComponent[
 
 // 计算组件外层样式
 
-function getCompWrapperStyle(style: PcComponentStyle | undefined, rowStyle: PcRowStyle = {}, totalComps = 1, compType = '') {
-  const isAutoHeightComp = compType && ['goodsGrid', 'gridFloor', 'bannerFloor', 'goodsBar', 'channelFloor', 'goodsList', 'recommendFeed', 'articleContent', 'brandWall', 'channelGrid', 'couponList'].includes(compType);
+function getCompWrapperStyle(
+  style: PcComponentStyle | undefined,
+  rowStyle: PcRowStyle = {},
+  totalComps = 1,
+  compType = "",
+) {
+  const isAutoHeightComp =
+    compType &&
+    [
+      "goodsGrid",
+      "gridFloor",
+      "bannerFloor",
+      "goodsBar",
+      "channelFloor",
+      "goodsList",
+      "recommendFeed",
+      "articleContent",
+      "brandWall",
+      "channelGrid",
+      "couponList",
+    ].includes(compType);
 
   if (!style) return {};
 
   const s: Record<string, string | number> = {};
 
-  if (rowStyle?.height !== undefined && rowStyle?.height !== '') {
+  if (rowStyle?.height !== undefined && rowStyle?.height !== "") {
     const rh = String(rowStyle.height).trim();
     if (rh && Number(rh) > 0) {
       const rhVal = /^\d+$/.test(rh) ? `${rh}px` : rh;
@@ -1407,39 +1354,35 @@ function getCompWrapperStyle(style: PcComponentStyle | undefined, rowStyle: PcRo
     }
   }
   const gap = Number(rowStyle?.gap) || 0;
-  const totalGap = (totalComps > 1 && gap > 0) ? gap * (totalComps - 1) : 0;
+  const totalGap = totalComps > 1 && gap > 0 ? gap * (totalComps - 1) : 0;
 
-  if (style.widthRatio && style.widthRatio !== 'auto') {
+  if (style.widthRatio && style.widthRatio !== "auto") {
     let w = style.widthRatio;
-    if (w === '16.67%' || w === '16.6%' || w === '16.7%') {
-      w = totalGap > 0 ? `calc((100% - ${totalGap}px) / 6)` : 'calc(100% / 6)';
-    } else if (w === '66.67%' || w === '66.6%' || w === '66.7%') {
-      w = totalGap > 0 ? `calc((100% - ${totalGap}px) * 2 / 3)` : 'calc(100% * 2 / 3)';
-    } else if (w === '33.33%' || w === '33.3%') {
-      w = totalGap > 0 ? `calc((100% - ${totalGap}px) / 3)` : 'calc(100% / 3)';
-    } else if (w === '50%') {
-      w = totalGap > 0 ? `calc((100% - ${totalGap}px) / 2)` : '50%';
+    if (w === "16.67%" || w === "16.6%" || w === "16.7%") {
+      w = totalGap > 0 ? `calc((100% - ${totalGap}px) / 6)` : "calc(100% / 6)";
+    } else if (w === "66.67%" || w === "66.6%" || w === "66.7%") {
+      w = totalGap > 0 ? `calc((100% - ${totalGap}px) * 2 / 3)` : "calc(100% * 2 / 3)";
+    } else if (w === "33.33%" || w === "33.3%") {
+      w = totalGap > 0 ? `calc((100% - ${totalGap}px) / 3)` : "calc(100% / 3)";
+    } else if (w === "50%") {
+      w = totalGap > 0 ? `calc((100% - ${totalGap}px) / 2)` : "50%";
     }
     s.flex = `0 0 ${w}`;
-    s.minWidth = '0';
+    s.minWidth = "0";
 
     s.width = w;
 
     s.maxWidth = w;
 
-    s.boxSizing = 'border-box';
-
+    s.boxSizing = "border-box";
   } else {
+    s.flex = "1 1 0%";
+    s.minWidth = "0";
 
-    s.flex = '1 1 0%';
-    s.minWidth = '0';
-
-    s.boxSizing = 'border-box';
-
+    s.boxSizing = "border-box";
   }
 
   if (Array.isArray(style.margin)) {
-
     s.marginTop = `${style.margin[0] || 0}px`;
 
     s.marginRight = `${style.margin[1] || 0}px`;
@@ -1447,11 +1390,9 @@ function getCompWrapperStyle(style: PcComponentStyle | undefined, rowStyle: PcRo
     s.marginBottom = `${style.margin[2] || 0}px`;
 
     s.marginLeft = `${style.margin[3] || 0}px`;
-
   }
 
   if (Array.isArray(style.padding)) {
-
     s.paddingTop = `${style.padding[0] || 0}px`;
 
     s.paddingRight = `${style.padding[1] || 0}px`;
@@ -1459,11 +1400,9 @@ function getCompWrapperStyle(style: PcComponentStyle | undefined, rowStyle: PcRo
     s.paddingBottom = `${style.padding[2] || 0}px`;
 
     s.paddingLeft = `${style.padding[3] || 0}px`;
-
   }
 
   if (Array.isArray(style.radius)) {
-
     s.borderTopLeftRadius = `${style.radius[0] || 0}px`;
 
     s.borderTopRightRadius = `${style.radius[1] || 0}px`;
@@ -1471,270 +1410,195 @@ function getCompWrapperStyle(style: PcComponentStyle | undefined, rowStyle: PcRo
     s.borderBottomRightRadius = `${style.radius[2] || 0}px`;
 
     s.borderBottomLeftRadius = `${style.radius[3] || 0}px`;
-
   }
 
-  if (style.backgroundColor && style.backgroundColor !== 'transparent') {
+  if (style.backgroundColor && style.backgroundColor !== "transparent") {
     let bg = style.backgroundColor;
     if (/^rgba\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*0\s*\)$/.test(bg.trim())) {
-      bg = bg.trim().replace(/,\s*0\s*\)$/, ', 1)');
+      bg = bg.trim().replace(/,\s*0\s*\)$/, ", 1)");
     }
     s.backgroundColor = bg;
   }
 
   if (style.backgroundImage) {
-
     s.backgroundImage = `url(${style.backgroundImage})`;
 
-    s.backgroundSize = 'cover';
+    s.backgroundSize = "cover";
 
-    s.backgroundRepeat = 'no-repeat';
+    s.backgroundRepeat = "no-repeat";
 
-    s.backgroundPosition = 'center';
-
+    s.backgroundPosition = "center";
   }
 
   return s;
-
 }
 
 // 加载页面数据
 
 function loadPageData(id?: string) {
-
   API_floor.getHomeData(id ?? "").then((res) => {
-
     if (res.success && res.result) {
-
       const data = (res.result ?? {}) as unknown as Record<string, string>;
 
       pageInfo.id = data.id;
 
-      pageInfo.name = data.name || 'PC 楼层装修';
+      pageInfo.name = data.name || "PC 楼层装修";
 
-      pageInfo.pageType = data.pageType || 'INDEX';
+      pageInfo.pageType = data.pageType || "INDEX";
 
-      pageInfo.pageClientType = data.pageClientType || 'PC';
+      pageInfo.pageClientType = data.pageClientType || "PC";
 
-      pageInfo.pageShow = data.pageShow === 'OPEN';
+      pageInfo.pageShow = data.pageShow === "OPEN";
 
       if (data.pageData) {
-
         try {
-
-          const parsed = typeof data.pageData === 'string' ? JSON.parse(data.pageData) : data.pageData;
+          const parsed =
+            typeof data.pageData === "string" ? JSON.parse(data.pageData) : data.pageData;
 
           if (parsed && Array.isArray(parsed.list)) {
-
             pageDocument.value = {
-
               ...parsed,
 
-              list: normalizeMediaUrlsDeep(normalizeRows(parsed.list))
-
+              list: normalizeMediaUrlsDeep(normalizeRows(parsed.list)),
             };
-
           }
-
         } catch (e: unknown) {
-
-          console.warn('解析 pageData 失败，使用纯净新行模型', e);
-
+          console.warn("解析 pageData 失败，使用纯净新行模型", e);
         }
-
       }
-
     }
-
   });
-
 }
 
 // 保存页面
 
 function handleSavePage() {
-
   saveLoading.value = true;
 
   const payload: Record<string, unknown> = {
+    name: pageInfo.name || (pageInfo.pageType === "SPECIAL" ? "新建PC专题页" : "新建PC首页"),
 
-    name: pageInfo.name || (pageInfo.pageType === 'SPECIAL' ? '新建PC专题页' : '新建PC首页'),
+    pageType: pageInfo.pageType || "INDEX",
 
-    pageType: pageInfo.pageType || 'INDEX',
+    pageClientType: "PC",
 
-    pageClientType: 'PC',
+    pageShow: pageInfo.pageShow ? "OPEN" : "CLOSE",
 
-    pageShow: pageInfo.pageShow ? 'OPEN' : 'CLOSE',
-
-    pageData: JSON.stringify(pageDocument.value)
-
+    pageData: JSON.stringify(pageDocument.value),
   };
 
   if (pageInfo.id) {
-
     payload.id = pageInfo.id;
 
     API_floor.updateHome(pageInfo.id, payload)
 
       .then((res) => {
-
         saveLoading.value = false;
 
         if (res.success) {
-
           isDirty.value = false;
 
-          ElMessage.success('保存成功');
-
+          ElMessage.success("保存成功");
         } else {
-
-          ElMessage.error(res.message || '保存失败');
-
+          ElMessage.error(res.message || "保存失败");
         }
-
       })
 
       .catch(() => {
-
         saveLoading.value = false;
-
       });
-
   } else {
-
     API_floor.setHomeSetup(payload)
 
       .then((res) => {
-
         saveLoading.value = false;
 
         if (res.success) {
-
           isDirty.value = false;
 
           if (res.result && res.result.id) {
-
             pageInfo.id = res.result.id;
 
             router.replace({
-
-              query: { ...route.query, id: res.result.id, mode: undefined }
-
+              query: { ...route.query, id: res.result.id, mode: undefined },
             });
-
           }
 
-          ElMessage.success('保存成功');
-
+          ElMessage.success("保存成功");
         } else {
-
-          ElMessage.error(res.message || '保存失败');
-
+          ElMessage.error(res.message || "保存失败");
         }
-
       })
 
       .catch(() => {
-
         saveLoading.value = false;
-
       });
-
   }
-
 }
 
 // 返回
 
 function goBack() {
-
   const navigateBack = () => {
-
     if (window.opener) {
-
       window.close();
-
     } else {
-
       if (window.history.state?.back) {
         router.go(-1);
       } else {
         window.close();
       }
-
     }
-
   };
 
   if (isDirty.value) {
-
     Modal.confirm({
+      title: "提示",
 
-      title: '提示',
-
-      content: '当前有未保存的装修修改，确定要离开吗？',
+      content: "当前有未保存的装修修改，确定要离开吗？",
 
       onOk: () => {
-
         navigateBack();
-
-      }
-
+      },
     });
-
   } else {
-
     navigateBack();
-
   }
-
 }
-
 
 let autoSaveTimer: ReturnType<typeof setTimeout> | null = null;
 
 onMounted(() => {
-
   const id = Array.isArray(route.query.id) ? route.query.id[0] : route.query.id;
 
-  const rawPageType = route.query.pageType ?? route.query.pagetype ?? 'INDEX';
+  const rawPageType = route.query.pageType ?? route.query.pagetype ?? "INDEX";
   const pageType = String(Array.isArray(rawPageType) ? rawPageType[0] : rawPageType);
   pageInfo.pageType = pageType;
 
   if (id) {
-
     loadPageData(id);
-
   } else {
+    pageInfo.id = "";
 
-    pageInfo.id = '';
-
-    const rawName = route.query.name ?? '平台首页装修';
+    const rawName = route.query.name ?? "平台首页装修";
     pageInfo.name = String(Array.isArray(rawName) ? rawName[0] : rawName);
 
     pageInfo.pageShow = true;
 
     handleAddNewRow();
-
   }
-
 });
 
 onUnmounted(() => {
-
   if (autoSaveTimer) {
     clearInterval(autoSaveTimer);
     autoSaveTimer = null;
   }
-
 });
-
 </script>
 
 <style lang="scss" scoped>
-
 .pc-editor-wrapper {
-
   display: flex;
 
   flex-direction: column;
@@ -1750,7 +1614,6 @@ onUnmounted(() => {
   /* 顶部工具栏 */
 
   .pc-editor-header {
-
     height: 54px;
 
     background: #ffffff;
@@ -1769,16 +1632,15 @@ onUnmounted(() => {
 
     z-index: 10;
 
-    .header-left, .header-center, .header-right {
-
+    .header-left,
+    .header-center,
+    .header-right {
       display: flex;
 
       align-items: center;
-
     }
 
     .divider {
-
       width: 1px;
 
       height: 20px;
@@ -1786,17 +1648,13 @@ onUnmounted(() => {
       background: #e2e8f0;
 
       margin: 0 16px;
-
     }
 
     .page-title-edit {
-
       width: 180px;
-
     }
 
     .resolution-switch {
-
       display: flex;
 
       align-items: center;
@@ -1806,15 +1664,12 @@ onUnmounted(() => {
       font-size: 13px;
 
       color: #475569;
-
     }
-
   }
 
   /* 主工作区 */
 
   .pc-editor-main {
-
     flex: 1;
 
     display: flex;
@@ -1824,7 +1679,6 @@ onUnmounted(() => {
     /* 左侧组件库 */
 
     .left-palette {
-
       width: 320px;
 
       background: #ffffff;
@@ -1838,7 +1692,6 @@ onUnmounted(() => {
       flex-shrink: 0;
 
       .palette-content {
-
         flex: 1;
 
         overflow-y: auto;
@@ -1846,23 +1699,18 @@ onUnmounted(() => {
         padding: 8px 12px;
 
         :deep(.el-collapse) {
-
           border: none;
-
         }
 
         :deep(.el-collapse-item__header) {
-
           font-size: 13px;
 
           height: 42px;
 
           line-height: 42px;
-
         }
 
         .collapse-title {
-
           display: flex;
 
           align-items: center;
@@ -1872,15 +1720,12 @@ onUnmounted(() => {
           padding-right: 12px;
 
           .grp-title {
-
             font-weight: 600;
 
             color: #0f172a;
-
           }
 
           .grp-desc {
-
             font-size: 11px;
 
             color: #94a3b8;
@@ -1894,19 +1739,14 @@ onUnmounted(() => {
             overflow: hidden;
 
             text-overflow: ellipsis;
-
           }
 
           .grp-badge {
-
             margin-left: 8px;
-
           }
-
         }
 
         .components-grid {
-
           display: grid;
 
           grid-template-columns: repeat(3, 1fr);
@@ -1916,7 +1756,6 @@ onUnmounted(() => {
           padding: 6px 0;
 
           .comp-card {
-
             display: flex;
 
             flex-direction: column;
@@ -1942,7 +1781,6 @@ onUnmounted(() => {
             user-select: none;
 
             &:hover {
-
               border-color: #3b82f6;
 
               background: #eff6ff;
@@ -1952,21 +1790,15 @@ onUnmounted(() => {
               box-shadow: 0 2px 6px rgba(59, 130, 246, 0.12);
 
               .comp-icon {
-
                 color: #2563eb;
-
               }
 
               .comp-name {
-
                 color: #2563eb;
-
               }
-
             }
 
             .comp-icon {
-
               color: #475569;
 
               font-size: 20px;
@@ -1974,11 +1806,9 @@ onUnmounted(() => {
               margin-bottom: 6px;
 
               transition: color 0.2s;
-
             }
 
             .comp-name {
-
               font-size: 12px;
 
               color: #1e293b;
@@ -1994,15 +1824,10 @@ onUnmounted(() => {
               overflow: hidden;
 
               text-overflow: ellipsis;
-
             }
-
           }
-
         }
-
       }
-
     }
 
     /* 中间画布 */
@@ -2024,7 +1849,9 @@ onUnmounted(() => {
         margin-bottom: 40px;
         background: #ffffff;
 
-        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+        box-shadow:
+          0 10px 25px -5px rgba(0, 0, 0, 0.1),
+          0 8px 10px -6px rgba(0, 0, 0, 0.1);
 
         border-radius: 10px;
 
@@ -2035,7 +1862,6 @@ onUnmounted(() => {
         transition: width 0.3s ease;
 
         .browser-bar {
-
           height: 36px;
 
           background: #f1f5f9;
@@ -2055,31 +1881,32 @@ onUnmounted(() => {
           gap: 16px;
 
           .dots {
-
             display: flex;
 
             gap: 6px;
 
             .dot {
-
               width: 10px;
 
               height: 10px;
 
               border-radius: 50%;
 
-              &.red { background: #ef4444; }
+              &.red {
+                background: #ef4444;
+              }
 
-              &.yellow { background: #f59e0b; }
+              &.yellow {
+                background: #f59e0b;
+              }
 
-              &.green { background: #10b981; }
-
+              &.green {
+                background: #10b981;
+              }
             }
-
           }
 
           .address-bar {
-
             flex: 1;
 
             height: 24px;
@@ -2097,20 +1924,16 @@ onUnmounted(() => {
             font-size: 11px;
 
             color: #64748b;
-
           }
-
         }
 
         .rows-drop-zone {
-
           min-height: 500px;
-        height: fit-content;
+          height: fit-content;
 
           padding: 10px 0;
 
           .canvas-row-wrap {
-
             position: relative;
 
             box-sizing: border-box;
@@ -2129,21 +1952,16 @@ onUnmounted(() => {
             }
 
             &.is-row-selected {
-
               border-color: #2563eb !important;
 
               border-style: solid !important;
 
               .row-toolbar {
-
                 display: flex;
-
               }
-
             }
 
             .row-toolbar {
-
               display: none;
 
               position: absolute;
@@ -2169,7 +1987,6 @@ onUnmounted(() => {
               z-index: 50;
 
               .row-drag-handle {
-
                 cursor: grab;
 
                 display: flex;
@@ -2179,11 +1996,9 @@ onUnmounted(() => {
                 gap: 4px;
 
                 color: #cbd5e1;
-
               }
 
               .tool-actions {
-
                 display: flex;
 
                 align-items: center;
@@ -2191,17 +2006,15 @@ onUnmounted(() => {
                 gap: 4px;
 
                 .el-button {
-
                   color: #cbd5e1;
 
                   padding: 0 4px;
 
-                  &:hover { color: #ffffff; }
-
+                  &:hover {
+                    color: #ffffff;
+                  }
                 }
-
               }
-
             }
 
             .row-components-flex {
@@ -2218,7 +2031,7 @@ onUnmounted(() => {
                   width: 22px;
                   height: 22px;
                   border-radius: 50%;
-                  background: #409EFF;
+                  background: #409eff;
                   color: #ffffff;
                   display: flex;
                   align-items: center;
@@ -2226,7 +2039,9 @@ onUnmounted(() => {
                   font-size: 11px;
                   cursor: pointer;
                   box-shadow: 0 2px 6px rgba(64, 158, 255, 0.4);
-                  transition: transform 0.15s, background-color 0.15s;
+                  transition:
+                    transform 0.15s,
+                    background-color 0.15s;
 
                   &:hover {
                     transform: scale(1.15);
@@ -2239,9 +2054,6 @@ onUnmounted(() => {
                 }
               }
 
-
-
-
               display: flex;
 
               flex-direction: row;
@@ -2253,7 +2065,6 @@ onUnmounted(() => {
               min-height: 60px;
 
               .empty-row-tip {
-
                 display: flex;
 
                 align-items: center;
@@ -2273,7 +2084,6 @@ onUnmounted(() => {
                 border-radius: 6px;
 
                 margin: 8px 0;
-
               }
 
               .canvas-comp-wrap {
@@ -2286,7 +2096,9 @@ onUnmounted(() => {
                 height: 100%;
                 border: 2px solid transparent;
                 border-radius: 4px;
-                transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+                transition:
+                  border-color 0.15s ease-in-out,
+                  box-shadow 0.15s ease-in-out;
 
                 &:hover {
                   border-color: rgba(64, 158, 255, 0.5);
@@ -2294,7 +2106,7 @@ onUnmounted(() => {
                 }
 
                 &.is-selected {
-                  border-color: #409EFF !important;
+                  border-color: #409eff !important;
                   border-style: solid !important;
                   box-shadow: 0 0 0 1px rgba(64, 158, 255, 0.25);
                   z-index: 30;
@@ -2304,7 +2116,7 @@ onUnmounted(() => {
                   position: absolute;
                   top: 0;
                   left: 0;
-                  background: #409EFF;
+                  background: #409eff;
                   color: #ffffff;
                   font-size: 11px;
                   line-height: 1;
@@ -2318,7 +2130,6 @@ onUnmounted(() => {
                 }
 
                 .comp-preview-body {
-
                   width: 100%;
 
                   max-width: 100%;
@@ -2343,7 +2154,6 @@ onUnmounted(() => {
                   }
 
                   .comp-mock-placeholder {
-
                     display: flex;
 
                     flex-direction: column;
@@ -2357,43 +2167,30 @@ onUnmounted(() => {
                     gap: 6px;
 
                     .mock-icon {
-
                       color: #3b82f6;
-
                     }
 
                     .mock-title {
-
                       font-size: 14px;
 
                       font-weight: 600;
 
                       color: #1e293b;
-
                     }
 
                     .mock-desc {
-
                       font-size: 12px;
 
                       color: #94a3b8;
-
                     }
-
                   }
-
                 }
-
               }
-
             }
-
           }
-
         }
 
         .empty-canvas-guide {
-
           display: flex;
 
           flex-direction: column;
@@ -2405,7 +2202,6 @@ onUnmounted(() => {
           padding: 100px 20px;
 
           .guide-title {
-
             font-size: 16px;
 
             font-weight: 600;
@@ -2413,23 +2209,18 @@ onUnmounted(() => {
             color: #334155;
 
             margin: 16px 0 8px;
-
           }
 
           .guide-sub {
-
             font-size: 13px;
 
             color: #94a3b8;
 
             margin-bottom: 20px;
-
           }
-
         }
 
         .canvas-bottom-add {
-
           padding: 20px;
 
           display: flex;
@@ -2439,21 +2230,15 @@ onUnmounted(() => {
           border-top: 1px dashed #e2e8f0;
 
           .bottom-add-btn {
-
             width: 300px;
-
           }
-
         }
-
       }
-
     }
 
     /* 右侧属性面板 */
 
     .right-inspector {
-
       width: 360px;
 
       background: #ffffff;
@@ -2465,15 +2250,10 @@ onUnmounted(() => {
       flex-direction: column;
 
       flex-shrink: 0;
-
     }
-
   }
-
 }
-
 </style>
-
 
 <style lang="scss">
 .pc-image-picker-dialog {

@@ -5,7 +5,9 @@
         <div class="card-header">
           <span>盘点单明细 - {{ sn }}</span>
           <div>
-            <el-button type="primary" :loading="exporting" @click="handleExport">导出 Excel</el-button>
+            <el-button type="primary" :loading="exporting" @click="handleExport">
+              导出 Excel
+            </el-button>
             <el-button @click="$router.back()">返回</el-button>
           </div>
         </div>
@@ -21,7 +23,14 @@
         <el-table-column prop="quantity" label="库存数量" width="100" align="center" />
       </el-table>
       <div class="mt_10" style="display: flex; justify-content: flex-end">
-        <TablePager v-model:page="searchForm.pageNumber" v-model:size="searchForm.pageSize" :total="total" layout="total, prev, pager, next" @current-change="getDataList" @size-change="getDataList" />
+        <TablePager
+          v-model:page="searchForm.pageNumber"
+          v-model:size="searchForm.pageSize"
+          :total="total"
+          layout="total, prev, pager, next"
+          @current-change="getDataList"
+          @size-change="getDataList"
+        />
       </div>
     </el-card>
   </div>
@@ -43,7 +52,6 @@ type CountItem = {
   skuId?: string | number;
   quantity?: number;
 };
-
 
 const loading = ref(false);
 

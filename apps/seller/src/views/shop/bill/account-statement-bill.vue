@@ -204,9 +204,7 @@ function getDataList(): void {
   API_Shop.getBillPage(searchForm.value).then((res) => {
     loading.value = false;
     if (res.success) {
-      const page = res.result as unknown as
-        | { records?: BillRow[]; total?: number }
-        | undefined;
+      const page = res.result as unknown as { records?: BillRow[]; total?: number } | undefined;
       data.value = page?.records ?? [];
       total.value = page?.total ?? 0;
     }

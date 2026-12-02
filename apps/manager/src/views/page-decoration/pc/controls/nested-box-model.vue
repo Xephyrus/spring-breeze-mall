@@ -162,7 +162,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch, computed } from 'vue';
+import { ref, watch, computed } from "vue";
 
 /** 原生 input 的 @input 事件取值（$event.target 可能是 null） */
 function inputValue(e: Event): string {
@@ -173,23 +173,23 @@ function inputValue(e: Event): string {
 const props = defineProps({
   margin: {
     type: Array,
-    default: () => [0, 0, 0, 0]
+    default: () => [0, 0, 0, 0],
   },
   padding: {
     type: Array,
-    default: () => [0, 0, 0, 0]
+    default: () => [0, 0, 0, 0],
   },
   radius: {
     type: Array,
-    default: () => [0, 0, 0, 0]
+    default: () => [0, 0, 0, 0],
   },
   showRadius: {
     type: Boolean,
-    default: true
-  }
+    default: true,
+  },
 });
 
-const emit = defineEmits(['update:margin', 'update:padding', 'update:radius', 'change']);
+const emit = defineEmits(["update:margin", "update:padding", "update:radius", "change"]);
 
 // 联动开关：默认关闭
 const marginLinked = ref(false);
@@ -202,8 +202,8 @@ watch(marginLinked, (val: boolean) => {
   if (val) {
     const v = localMargin.value[0] || 0;
     localMargin.value = [v, v, v, v];
-    emit('update:margin', [...localMargin.value]);
-    emit('change', { type: 'margin', value: [...localMargin.value] });
+    emit("update:margin", [...localMargin.value]);
+    emit("change", { type: "margin", value: [...localMargin.value] });
   }
 });
 
@@ -211,8 +211,8 @@ watch(paddingLinked, (val: boolean) => {
   if (val) {
     const v = localPadding.value[0] || 0;
     localPadding.value = [v, v, v, v];
-    emit('update:padding', [...localPadding.value]);
-    emit('change', { type: 'padding', value: [...localPadding.value] });
+    emit("update:padding", [...localPadding.value]);
+    emit("change", { type: "padding", value: [...localPadding.value] });
   }
 });
 
@@ -220,8 +220,8 @@ watch(radiusLinked, (val: boolean) => {
   if (val) {
     const v = localRadius.value[0] || 0;
     localRadius.value = [v, v, v, v];
-    emit('update:radius', [...localRadius.value]);
-    emit('change', { type: 'radius', value: [...localRadius.value] });
+    emit("update:radius", [...localRadius.value]);
+    emit("change", { type: "radius", value: [...localRadius.value] });
   }
 });
 
@@ -238,7 +238,7 @@ watch(
       localMargin.value = [...val];
     }
   },
-  { deep: true }
+  { deep: true },
 );
 
 watch(
@@ -248,7 +248,7 @@ watch(
       localPadding.value = [...val];
     }
   },
-  { deep: true }
+  { deep: true },
 );
 
 watch(
@@ -258,7 +258,7 @@ watch(
       localRadius.value = [...val];
     }
   },
-  { deep: true }
+  { deep: true },
 );
 
 function parseNum(val: unknown) {
@@ -273,8 +273,8 @@ function onMarginChange(index: number, rawVal: string | number) {
   } else {
     localMargin.value[index] = num;
   }
-  emit('update:margin', [...localMargin.value]);
-  emit('change', { type: 'margin', value: [...localMargin.value] });
+  emit("update:margin", [...localMargin.value]);
+  emit("change", { type: "margin", value: [...localMargin.value] });
 }
 
 function onPaddingChange(index: number, rawVal: string | number) {
@@ -284,8 +284,8 @@ function onPaddingChange(index: number, rawVal: string | number) {
   } else {
     localPadding.value[index] = num;
   }
-  emit('update:padding', [...localPadding.value]);
-  emit('change', { type: 'padding', value: [...localPadding.value] });
+  emit("update:padding", [...localPadding.value]);
+  emit("change", { type: "padding", value: [...localPadding.value] });
 }
 
 function onRadiusChange(index: number, rawVal: string | number) {
@@ -295,8 +295,8 @@ function onRadiusChange(index: number, rawVal: string | number) {
   } else {
     localRadius.value[index] = num;
   }
-  emit('update:radius', [...localRadius.value]);
-  emit('change', { type: 'radius', value: [...localRadius.value] });
+  emit("update:radius", [...localRadius.value]);
+  emit("change", { type: "radius", value: [...localRadius.value] });
 }
 
 const radiusPreviewStyle = computed(() => {
@@ -305,7 +305,7 @@ const radiusPreviewStyle = computed(() => {
     borderTopLeftRadius: `${r[0] || 0}px`,
     borderTopRightRadius: `${r[1] || 0}px`,
     borderBottomRightRadius: `${r[2] || 0}px`,
-    borderBottomLeftRadius: `${r[3] || 0}px`
+    borderBottomLeftRadius: `${r[3] || 0}px`,
   };
 });
 </script>

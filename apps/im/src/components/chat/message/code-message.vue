@@ -7,53 +7,45 @@
       'full-screen': fullscreen,
     }"
   >
-    <legacy-el-icon
-      v-if="fullscreen"
-      name="el-icon-close"
-      @click="fullscreen = !fullscreen"
-    />
-    <i
-      v-else
-      class="iconfont icon-tubiao_chakangongyi"
-      @click="fullscreen = !fullscreen"
-    />
+    <legacy-el-icon v-if="fullscreen" name="el-icon-close" @click="fullscreen = !fullscreen" />
+    <i v-else class="iconfont icon-tubiao_chakangongyi" @click="fullscreen = !fullscreen" />
     <pre class="lum-scrollbar" v-html="$sanitizeHtml(formatCode(code, lang))" />
   </div>
 </template>
 <script setup lang="ts">
-import { ref } from 'vue'
-import Prism from 'prismjs'
-import 'prismjs/themes/prism-okaidia.css'
+import { ref } from "vue";
+import Prism from "prismjs";
+import "prismjs/themes/prism-okaidia.css";
 
-defineOptions({ name: 'CodeMessage' })
+defineOptions({ name: "CodeMessage" });
 
 const props = defineProps({
   code: {
     type: [String, Number],
-    default: '',
+    default: "",
   },
   lang: {
     type: String,
-    default: '',
+    default: "",
   },
   maxwidth: {
     type: Boolean,
     default: false,
   },
-})
+});
 
-const fullscreen = ref(false)
+const fullscreen = ref(false);
 
-const lineNumber = ref(0)
+const lineNumber = ref(0);
 
 // created
-lineNumber.value = String(props.code).split(/\n/).length
+lineNumber.value = String(props.code).split(/\n/).length;
 
 function formatCode(code: string | number, lang: string) {
   try {
-    return Prism.highlight(String(code), Prism.languages[lang], lang) + '<br/>'
+    return Prism.highlight(String(code), Prism.languages[lang], lang) + "<br/>";
   } catch (error) {
-    return code
+    return code;
   }
 }
 </script>
@@ -105,8 +97,8 @@ function formatCode(code: string | number, lang: string) {
     line-height: 24px;
     background: #272822;
     color: #d5d4d4;
-    font-family: SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono',
-      'Courier New', monospace;
+    font-family:
+      SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
     font-size: 85%;
 
     &.lum-scrollbar {

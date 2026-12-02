@@ -7,7 +7,7 @@
   >
     <!-- 顶部标题：分类 / 商品分类 -->
     <div class="menu-header">
-      <span class="header-title">{{ options.title || '商品分类' }}</span>
+      <span class="header-title">{{ options.title || "商品分类" }}</span>
     </div>
 
     <!-- 垂直一级类目列表 -->
@@ -20,7 +20,7 @@
         :style="{
           '--text-color': options.textColor || '#334155',
           '--active-color': options.activeColor || '#409EFF',
-          '--font-size': `${options.fontSize || 13}px`
+          '--font-size': `${options.fontSize || 13}px`,
         }"
         @mouseenter="handleMouseEnter(idx, cat)"
         @click="goGoodsList(cat.id)"
@@ -53,16 +53,9 @@
 
         <!-- 详细分类二级与三级平铺网格 -->
         <div class="flyout-content-scroll">
-          <div
-            v-for="(sub, sIdx) in activeChildren"
-            :key="sub.id || sIdx"
-            class="cat-row"
-          >
+          <div v-for="(sub, sIdx) in activeChildren" :key="sub.id || sIdx" class="cat-row">
             <!-- 二级分类标题 -->
-            <div
-              class="lvl2-title"
-              @click.stop="goGoodsList(sub.id, sub.parentId)"
-            >
+            <div class="lvl2-title" @click.stop="goGoodsList(sub.id, sub.parentId)">
               <span class="lvl2-name">{{ sub.name }}</span>
               <el-icon class="lvl2-arrow"><ArrowRight /></el-icon>
             </div>
@@ -70,7 +63,7 @@
             <!-- 三级分类细项 -->
             <div class="lvl3-tags-wrap">
               <span
-                v-for="(leaf, lIdx) in (sub.children || [])"
+                v-for="(leaf, lIdx) in sub.children || []"
                 :key="leaf.id || lIdx"
                 class="lvl3-tag"
                 @click.stop="goGoodsList(leaf.id, sub.id, sub.parentId)"
@@ -86,11 +79,11 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue';
-import { useRouter } from 'vue-router';
-import { ArrowRight } from '@element-plus/icons-vue';
-import { getCategory } from '@/api/goods';
-import type { Id } from '@/types/vo/common';
+import { ref, computed, onMounted } from "vue";
+import { useRouter } from "vue-router";
+import { ArrowRight } from "@element-plus/icons-vue";
+import { getCategory } from "@/api/goods";
+import type { Id } from "@/types/vo/common";
 
 /** 旧版配置的二级分类：items 为字符串或对象形式的末级分类 */
 interface MegaMenuSubCategory {
@@ -112,16 +105,16 @@ interface MegaMenuCategory {
 const props = defineProps({
   options: {
     type: Object,
-    default: () => ({})
+    default: () => ({}),
   },
   componentStyle: {
     type: Object,
-    default: () => ({})
+    default: () => ({}),
   },
   rowStyle: {
     type: Object,
-    default: () => ({})
-  }
+    default: () => ({}),
+  },
 });
 
 const router = useRouter();
@@ -129,71 +122,238 @@ const router = useRouter();
 // 默认真实类目备选数据（防止弱网下未加载出接口时空白）
 const fallbackCategories = [
   {
-    id: '1348576427264204941',
-    name: '电脑办公',
+    id: "1348576427264204941",
+    name: "电脑办公",
     children: [
-      { id: '1-1', name: '电脑整机', parentId: '1348576427264204941', children: [{ id: '1-1-1', name: '笔记本' }, { id: '1-1-2', name: '游戏本' }, { id: '1-1-3', name: '台式机' }, { id: '1-1-4', name: '平板电脑' }] },
-      { id: '1-2', name: '电脑配件', parentId: '1348576427264204941', children: [{ id: '1-2-1', name: '显示器' }, { id: '1-2-2', name: '显卡' }, { id: '1-2-3', name: '机械键盘' }, { id: '1-2-4', name: '鼠标' }] },
-      { id: '1-3', name: '手机通讯', parentId: '1348576427264204941', children: [{ id: '1-3-1', name: '5G智能手机' }, { id: '1-3-2', name: '拍照手机' }, { id: '1-3-3', name: '蓝牙耳机' }] }
-    ]
+      {
+        id: "1-1",
+        name: "电脑整机",
+        parentId: "1348576427264204941",
+        children: [
+          { id: "1-1-1", name: "笔记本" },
+          { id: "1-1-2", name: "游戏本" },
+          { id: "1-1-3", name: "台式机" },
+          { id: "1-1-4", name: "平板电脑" },
+        ],
+      },
+      {
+        id: "1-2",
+        name: "电脑配件",
+        parentId: "1348576427264204941",
+        children: [
+          { id: "1-2-1", name: "显示器" },
+          { id: "1-2-2", name: "显卡" },
+          { id: "1-2-3", name: "机械键盘" },
+          { id: "1-2-4", name: "鼠标" },
+        ],
+      },
+      {
+        id: "1-3",
+        name: "手机通讯",
+        parentId: "1348576427264204941",
+        children: [
+          { id: "1-3-1", name: "5G智能手机" },
+          { id: "1-3-2", name: "拍照手机" },
+          { id: "1-3-3", name: "蓝牙耳机" },
+        ],
+      },
+    ],
   },
   {
-    id: '1348576427268399553',
-    name: '家用电器',
+    id: "1348576427268399553",
+    name: "家用电器",
     children: [
-      { id: '2-1', name: '大家电', parentId: '1348576427268399553', children: [{ id: '2-1-1', name: '平板电视' }, { id: '2-1-2', name: '风冷冰箱' }, { id: '2-1-3', name: '滚筒洗衣机' }, { id: '2-1-4', name: '变频空调' }] },
-      { id: '2-2', name: '生活电器', parentId: '1348576427268399553', children: [{ id: '2-2-1', name: '空气净化器' }, { id: '2-2-2', name: '扫地机器人' }, { id: '2-2-3', name: '吸尘器' }] },
-      { id: '2-3', name: '厨房小电', parentId: '1348576427268399553', children: [{ id: '2-3-1', name: '电饭煲' }, { id: '2-3-2', name: '复古咖啡机' }, { id: '2-3-3', name: '破壁料理机' }] }
-    ]
+      {
+        id: "2-1",
+        name: "大家电",
+        parentId: "1348576427268399553",
+        children: [
+          { id: "2-1-1", name: "平板电视" },
+          { id: "2-1-2", name: "风冷冰箱" },
+          { id: "2-1-3", name: "滚筒洗衣机" },
+          { id: "2-1-4", name: "变频空调" },
+        ],
+      },
+      {
+        id: "2-2",
+        name: "生活电器",
+        parentId: "1348576427268399553",
+        children: [
+          { id: "2-2-1", name: "空气净化器" },
+          { id: "2-2-2", name: "扫地机器人" },
+          { id: "2-2-3", name: "吸尘器" },
+        ],
+      },
+      {
+        id: "2-3",
+        name: "厨房小电",
+        parentId: "1348576427268399553",
+        children: [
+          { id: "2-3-1", name: "电饭煲" },
+          { id: "2-3-2", name: "复古咖啡机" },
+          { id: "2-3-3", name: "破壁料理机" },
+        ],
+      },
+    ],
   },
   {
-    id: '1348576427260010496',
-    name: '服装鞋包',
+    id: "1348576427260010496",
+    name: "服装鞋包",
     children: [
-      { id: '3-1', name: '女装流行', parentId: '1348576427260010496', children: [{ id: '3-1-1', name: '连衣裙' }, { id: '3-1-2', name: '羊绒大衣' }, { id: '3-1-3', name: '早秋衬衫' }, { id: '3-1-4', name: '休闲裤' }] },
-      { id: '3-2', name: '男装精选', parentId: '1348576427260010496', children: [{ id: '3-2-1', name: '商务夹克' }, { id: '3-2-2', name: '休闲T恤' }, { id: '3-2-3', name: '免烫衬衫' }, { id: '3-2-4', name: '牛仔裤' }] }
-    ]
+      {
+        id: "3-1",
+        name: "女装流行",
+        parentId: "1348576427260010496",
+        children: [
+          { id: "3-1-1", name: "连衣裙" },
+          { id: "3-1-2", name: "羊绒大衣" },
+          { id: "3-1-3", name: "早秋衬衫" },
+          { id: "3-1-4", name: "休闲裤" },
+        ],
+      },
+      {
+        id: "3-2",
+        name: "男装精选",
+        parentId: "1348576427260010496",
+        children: [
+          { id: "3-2-1", name: "商务夹克" },
+          { id: "3-2-2", name: "休闲T恤" },
+          { id: "3-2-3", name: "免烫衬衫" },
+          { id: "3-2-4", name: "牛仔裤" },
+        ],
+      },
+    ],
   },
   {
-    id: '1348576427268399363',
-    name: '食品生鲜',
+    id: "1348576427268399363",
+    name: "食品生鲜",
     children: [
-      { id: '4-1', name: '生鲜水果', parentId: '1348576427268399363', children: [{ id: '4-1-1', name: '进口车厘子' }, { id: '4-1-2', name: '红富士苹果' }, { id: '4-1-3', name: '佳沛奇异果' }] },
-      { id: '4-2', name: '休闲零食', parentId: '1348576427268399363', children: [{ id: '4-2-1', name: '每日坚果' }, { id: '4-2-2', name: '烘焙饼干' }, { id: '4-2-3', name: '巧克力糖果' }] }
-    ]
+      {
+        id: "4-1",
+        name: "生鲜水果",
+        parentId: "1348576427268399363",
+        children: [
+          { id: "4-1-1", name: "进口车厘子" },
+          { id: "4-1-2", name: "红富士苹果" },
+          { id: "4-1-3", name: "佳沛奇异果" },
+        ],
+      },
+      {
+        id: "4-2",
+        name: "休闲零食",
+        parentId: "1348576427268399363",
+        children: [
+          { id: "4-2-1", name: "每日坚果" },
+          { id: "4-2-2", name: "烘焙饼干" },
+          { id: "4-2-3", name: "巧克力糖果" },
+        ],
+      },
+    ],
   },
   {
-    id: '1348576427268399172',
-    name: '精品箱包',
+    id: "1348576427268399172",
+    name: "精品箱包",
     children: [
-      { id: '5-1', name: '潮流女包', parentId: '1348576427268399172', children: [{ id: '5-1-1', name: '真皮单肩包' }, { id: '5-1-2', name: '托特大包' }, { id: '5-1-3', name: '斜挎小方包' }] },
-      { id: '5-2', name: '商务男包', parentId: '1348576427268399172', children: [{ id: '5-2-1', name: '双肩电脑包' }, { id: '5-2-2', name: '公文手提包' }] }
-    ]
+      {
+        id: "5-1",
+        name: "潮流女包",
+        parentId: "1348576427268399172",
+        children: [
+          { id: "5-1-1", name: "真皮单肩包" },
+          { id: "5-1-2", name: "托特大包" },
+          { id: "5-1-3", name: "斜挎小方包" },
+        ],
+      },
+      {
+        id: "5-2",
+        name: "商务男包",
+        parentId: "1348576427268399172",
+        children: [
+          { id: "5-2-1", name: "双肩电脑包" },
+          { id: "5-2-2", name: "公文手提包" },
+        ],
+      },
+    ],
   },
   {
-    id: '1348576427268399318',
-    name: '美妆个护',
+    id: "1348576427268399318",
+    name: "美妆个护",
     children: [
-      { id: '6-1', name: '面部护肤', parentId: '1348576427268399318', children: [{ id: '6-1-1', name: '修护精华' }, { id: '6-1-2', name: '补水面膜' }, { id: '6-1-3', name: '爽肤水' }, { id: '6-1-4', name: '眼霜' }] },
-      { id: '6-2', name: '彩妆香水', parentId: '1348576427268399318', children: [{ id: '6-2-1', name: '大牌口红' }, { id: '6-2-2', name: '持久气垫' }, { id: '6-2-3', name: '沙龙香氛' }] }
-    ]
+      {
+        id: "6-1",
+        name: "面部护肤",
+        parentId: "1348576427268399318",
+        children: [
+          { id: "6-1-1", name: "修护精华" },
+          { id: "6-1-2", name: "补水面膜" },
+          { id: "6-1-3", name: "爽肤水" },
+          { id: "6-1-4", name: "眼霜" },
+        ],
+      },
+      {
+        id: "6-2",
+        name: "彩妆香水",
+        parentId: "1348576427268399318",
+        children: [
+          { id: "6-2-1", name: "大牌口红" },
+          { id: "6-2-2", name: "持久气垫" },
+          { id: "6-2-3", name: "沙龙香氛" },
+        ],
+      },
+    ],
   },
   {
-    id: '1348576427268399274',
-    name: '运动户外',
+    id: "1348576427268399274",
+    name: "运动户外",
     children: [
-      { id: '7-1', name: '运动鞋服', parentId: '1348576427268399274', children: [{ id: '7-1-1', name: '缓震跑鞋' }, { id: '7-1-2', name: '专业篮球鞋' }, { id: '7-1-3', name: '运动速干衣' }] },
-      { id: '7-2', name: '户外装备', parentId: '1348576427268399274', children: [{ id: '7-2-1', name: '露营帐篷' }, { id: '7-2-2', name: '登山包' }, { id: '7-2-3', name: '运动手表' }] }
-    ]
+      {
+        id: "7-1",
+        name: "运动鞋服",
+        parentId: "1348576427268399274",
+        children: [
+          { id: "7-1-1", name: "缓震跑鞋" },
+          { id: "7-1-2", name: "专业篮球鞋" },
+          { id: "7-1-3", name: "运动速干衣" },
+        ],
+      },
+      {
+        id: "7-2",
+        name: "户外装备",
+        parentId: "1348576427268399274",
+        children: [
+          { id: "7-2-1", name: "露营帐篷" },
+          { id: "7-2-2", name: "登山包" },
+          { id: "7-2-3", name: "运动手表" },
+        ],
+      },
+    ],
   },
   {
-    id: '1348576427268399217',
-    name: '家居家装',
+    id: "1348576427268399217",
+    name: "家居家装",
     children: [
-      { id: '8-1', name: '家纺布艺', parentId: '1348576427268399217', children: [{ id: '8-1-1', name: '四件套' }, { id: '8-1-2', name: '乳胶枕' }, { id: '8-1-3', name: '羽绒被' }] },
-      { id: '8-2', name: '现代家具', parentId: '1348576427268399217', children: [{ id: '8-2-1', name: '人体工学椅' }, { id: '8-2-2', name: '升降电脑桌' }, { id: '8-2-3', name: '真皮沙发' }] }
-    ]
-  }
+      {
+        id: "8-1",
+        name: "家纺布艺",
+        parentId: "1348576427268399217",
+        children: [
+          { id: "8-1-1", name: "四件套" },
+          { id: "8-1-2", name: "乳胶枕" },
+          { id: "8-1-3", name: "羽绒被" },
+        ],
+      },
+      {
+        id: "8-2",
+        name: "现代家具",
+        parentId: "1348576427268399217",
+        children: [
+          { id: "8-2-1", name: "人体工学椅" },
+          { id: "8-2-2", name: "升降电脑桌" },
+          { id: "8-2-3", name: "真皮沙发" },
+        ],
+      },
+    ],
+  },
 ];
 
 const systemCategories = ref<MegaMenuCategory[]>([]);
@@ -206,15 +366,16 @@ const panelVisible = ref(false);
 
 const isCustomSource = computed(() => {
   // 1. 如果明确指定为系统分类，始终按系统商品分类处理
-  if (props.options?.source === 'system') return false;
+  if (props.options?.source === "system") return false;
   // 2. 如果配置为 custom，但分类条目依然是初始未编辑的 4 个占位条目，依然展示真实系统分类
-  if (props.options?.source === 'custom') {
+  if (props.options?.source === "custom") {
     if (Array.isArray(props.options?.categories) && props.options.categories.length === 4) {
-      const names = props.options.categories.map(c => c.name || c.title || '');
-      const isPlaceholder = names.some(n => n.includes('精选')) &&
-                            names.some(n => n.includes('新品')) &&
-                            names.some(n => n.includes('企业')) &&
-                            names.some(n => n.includes('领券'));
+      const names = props.options.categories.map((c) => c.name || c.title || "");
+      const isPlaceholder =
+        names.some((n) => n.includes("精选")) &&
+        names.some((n) => n.includes("新品")) &&
+        names.some((n) => n.includes("企业")) &&
+        names.some((n) => n.includes("领券"));
       if (isPlaceholder) return false;
     }
     return true;
@@ -224,10 +385,14 @@ const isCustomSource = computed(() => {
 });
 
 const displayCategories = computed<MegaMenuCategory[]>(() => {
-  if (isCustomSource.value && Array.isArray(props.options?.categories) && props.options.categories.length) {
-    return props.options.categories.map(c => ({
+  if (
+    isCustomSource.value &&
+    Array.isArray(props.options?.categories) &&
+    props.options.categories.length
+  ) {
+    return props.options.categories.map((c) => ({
       ...c,
-      name: c.name || c.title || ''
+      name: c.name || c.title || "",
     }));
   }
   if (systemCategories.value && systemCategories.value.length) {
@@ -249,9 +414,9 @@ const activeChildren = computed(() => {
       parentId: category.id,
       children: (s.items || []).map((it, iIdx) => ({
         id: `leaf_${idx}_${iIdx}`,
-        name: typeof it === 'string' ? it : it.name,
-        parentId: s.id
-      }))
+        name: typeof it === "string" ? it : it.name,
+        parentId: s.id,
+      })),
     }));
   }
   return [];
@@ -284,16 +449,16 @@ function goGoodsList(id?: Id, secondId?: Id, firstId?: Id) {
   if (!arr[1]) arr.splice(0, 2);
   if (!arr[0]) arr.shift();
   router.push({
-    path: '/goods-list',
-    query: { categoryId: arr.filter(Boolean).join(',') }
+    path: "/goods-list",
+    query: { categoryId: arr.filter(Boolean).join(",") },
   });
 }
 
 function loadCategories() {
   // 1. 优先读取 localStorage 缓存快速渲染
   try {
-    const cached = localStorage.getItem('category');
-    const exp = localStorage.getItem('category_expiration_time');
+    const cached = localStorage.getItem("category");
+    const exp = localStorage.getItem("category_expiration_time");
     if (cached && exp && new Date().getTime() <= Number(exp)) {
       const parsed = JSON.parse(cached);
       if (Array.isArray(parsed) && parsed.length) {
@@ -305,16 +470,18 @@ function loadCategories() {
   }
 
   // 2. 调接口拉取最新分类
-  getCategory(0).then(res => {
-    if (res.success && Array.isArray(res.result) && res.result.length) {
-      systemCategories.value = res.result;
-      const expTime = new Date().setHours(new Date().getHours() + 1);
-      localStorage.setItem('category_expiration_time', String(expTime));
-      localStorage.setItem('category', JSON.stringify(res.result));
-    }
-  }).catch(err => {
-    console.warn('获取分类失败', err);
-  });
+  getCategory(0)
+    .then((res) => {
+      if (res.success && Array.isArray(res.result) && res.result.length) {
+        systemCategories.value = res.result;
+        const expTime = new Date().setHours(new Date().getHours() + 1);
+        localStorage.setItem("category_expiration_time", String(expTime));
+        localStorage.setItem("category", JSON.stringify(res.result));
+      }
+    })
+    .catch((err) => {
+      console.warn("获取分类失败", err);
+    });
 }
 
 onMounted(() => {
@@ -325,12 +492,14 @@ const customStyle = computed(() => {
   const s = props.componentStyle || {};
   const hasRowHeight = Boolean(props.rowStyle?.height && Number(props.rowStyle.height) > 0);
   return {
-    backgroundColor: (s.backgroundColor && s.backgroundColor !== 'transparent') ? s.backgroundColor : '#ffffff',
-    borderRadius: Array.isArray(s.radius) && s.radius.some(r => r > 0)
-      ? `${s.radius[0]}px ${s.radius[1]}px ${s.radius[2]}px ${s.radius[3]}px`
-      : '8px',
-    height: '100%',
-    minHeight: hasRowHeight ? '0' : '420px'
+    backgroundColor:
+      s.backgroundColor && s.backgroundColor !== "transparent" ? s.backgroundColor : "#ffffff",
+    borderRadius:
+      Array.isArray(s.radius) && s.radius.some((r) => r > 0)
+        ? `${s.radius[0]}px ${s.radius[1]}px ${s.radius[2]}px ${s.radius[3]}px`
+        : "8px",
+    height: "100%",
+    minHeight: hasRowHeight ? "0" : "420px",
   };
 });
 </script>
@@ -400,7 +569,9 @@ const customStyle = computed(() => {
       .arrow-icon {
         font-size: 11px;
         color: #94a3b8;
-        transition: transform 0.15s ease, color 0.15s ease;
+        transition:
+          transform 0.15s ease,
+          color 0.15s ease;
         flex-shrink: 0;
       }
 
@@ -409,12 +580,12 @@ const customStyle = computed(() => {
         background: #ecf5ff;
 
         .cat-name {
-          color: var(--active-color, #409EFF);
+          color: var(--active-color, #409eff);
           font-weight: 600;
         }
 
         .arrow-icon {
-          color: var(--active-color, #409EFF);
+          color: var(--active-color, #409eff);
           transform: translateX(2px);
         }
       }
@@ -430,7 +601,9 @@ const customStyle = computed(() => {
     max-height: 520px;
     background: #ffffff;
     z-index: 1100;
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.04);
+    box-shadow:
+      0 12px 32px rgba(0, 0, 0, 0.12),
+      0 2px 8px rgba(0, 0, 0, 0.04);
     border: 1px solid #e2e8f0;
     border-left: none;
     border-radius: 0 8px 8px 0;
@@ -468,10 +641,10 @@ const customStyle = computed(() => {
 
         &:hover {
           background: #ecf5ff;
-          color: #409EFF;
+          color: #409eff;
 
           .pill-arrow {
-            color: #409EFF;
+            color: #409eff;
           }
         }
       }
@@ -524,9 +697,9 @@ const customStyle = computed(() => {
           }
 
           &:hover {
-            color: #409EFF;
+            color: #409eff;
             .lvl2-arrow {
-              color: #409EFF;
+              color: #409eff;
             }
           }
         }
@@ -545,7 +718,7 @@ const customStyle = computed(() => {
             line-height: 1.6;
 
             &:hover {
-              color: #409EFF;
+              color: #409eff;
             }
           }
         }
@@ -556,7 +729,9 @@ const customStyle = computed(() => {
 
 .fade-flyout-enter-active,
 .fade-flyout-leave-active {
-  transition: opacity 0.15s ease, transform 0.15s ease;
+  transition:
+    opacity 0.15s ease,
+    transform 0.15s ease;
 }
 
 .fade-flyout-enter-from,

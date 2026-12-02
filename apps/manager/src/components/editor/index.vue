@@ -50,8 +50,7 @@ const { formItem } = useFormItem();
 // 引入编辑器的配置（data 中的 initEditor 与 import 同名，直接使用 import）
 const hasChange = ref(false); // 标记内容是否有更改
 const hasInit = ref(false); // 标记编辑器是否已初始化
-const tinymceId =
-  "tinymce-" + +new Date() + ((Math.random() * 1000).toFixed(0) + ""); // 生成唯一的编辑器 ID
+const tinymceId = "tinymce-" + +new Date() + ((Math.random() * 1000).toFixed(0) + ""); // 生成唯一的编辑器 ID
 const fullscreen = ref(false); // 标记编辑器是否处于全屏模式
 const editorContent = computed(() => {
   return props.modelValue ?? props.value ?? "";
@@ -76,9 +75,7 @@ function emitContent(_content: string) {
 }
 // 数据返回并给富文本框插入图片
 function insertImage(arr: string[]) {
-  arr.forEach((url) =>
-    window.tinymce!.get(tinymceId)!.insertContent(`<img  src="${url}" >`),
-  );
+  arr.forEach((url) => window.tinymce!.get(tinymceId)!.insertContent(`<img  src="${url}" >`));
 }
 
 function init() {

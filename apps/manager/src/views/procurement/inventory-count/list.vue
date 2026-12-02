@@ -14,7 +14,14 @@
         </el-table-column>
       </el-table>
       <div class="mt_10" style="display: flex; justify-content: flex-end">
-        <TablePager v-model:page="searchForm.pageNumber" v-model:size="searchForm.pageSize" :total="total" layout="total, prev, pager, next" @current-change="getDataList" @size-change="getDataList" />
+        <TablePager
+          v-model:page="searchForm.pageNumber"
+          v-model:size="searchForm.pageSize"
+          :total="total"
+          layout="total, prev, pager, next"
+          @current-change="getDataList"
+          @size-change="getDataList"
+        />
       </div>
     </el-card>
   </div>
@@ -29,11 +36,9 @@ defineOptions({ name: "manager-inventory-count-list" });
 
 const router = useRouter();
 
-const { loading, data, total, searchForm, getDataList } = useTable(
-  getInventoryCountPage,
-  { pageSize: 10 }
-);
-
+const { loading, data, total, searchForm, getDataList } = useTable(getInventoryCountPage, {
+  pageSize: 10,
+});
 
 function goDetail(row: { id?: string | number; sn?: string }) {
   router.push({ name: "manager-inventory-count-detail", query: { id: row.id, sn: row.sn } });

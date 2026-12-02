@@ -22,16 +22,15 @@
           <div class="img-item-head">
             <span>图片 {{ index + 1 }}</span>
             <div class="img-item-ops">
-              <el-icon
-                :class="{ disabled: index === 0 }"
-                @click="moveItem(index, -1)"
-                ><Top
-              /></el-icon>
+              <el-icon :class="{ disabled: index === 0 }" @click="moveItem(index, -1)">
+                <Top />
+              </el-icon>
               <el-icon
                 :class="{ disabled: index === local.list.length - 1 }"
                 @click="moveItem(index, 1)"
-                ><Bottom
-              /></el-icon>
+              >
+                <Bottom />
+              </el-icon>
               <el-icon class="del" @click="removeItem(index)"><Delete /></el-icon>
             </div>
           </div>
@@ -58,8 +57,9 @@
           plain
           type="primary"
           @click="addItem"
-          >添加图片</el-button
         >
+          添加图片
+        </el-button>
       </div>
     </template>
 
@@ -130,12 +130,7 @@
             </el-radio-group>
           </div>
         </div>
-        <template
-          v-if="
-            local.indicatorStyle !== 'none' &&
-            local.indicatorColorMode === 'custom'
-          "
-        >
+        <template v-if="local.indicatorStyle !== 'none' && local.indicatorColorMode === 'custom'">
           <color-field
             v-model="local.indicatorColor"
             label="指示器颜色"
@@ -253,26 +248,26 @@ const defaults = ref<Record<string, string>>(DEFAULTS as Record<string, string>)
 const activeTab = ref("content");
 
 const tabs = ref([
-        { key: "content", title: "内容" },
-        { key: "style", title: "样式" },
-      ]);
+  { key: "content", title: "内容" },
+  { key: "style", title: "样式" },
+]);
 
 const swiperStyleOptions = ref([
-        { value: "full", title: "通栏" },
-        { value: "card", title: "卡片" },
-      ]);
+  { value: "full", title: "通栏" },
+  { value: "card", title: "卡片" },
+]);
 
 const indicatorStyleOptions = ref([
-        { value: "round", title: "圆形" },
-        { value: "line", title: "长条" },
-        { value: "none", title: "无" },
-      ]);
+  { value: "round", title: "圆形" },
+  { value: "line", title: "长条" },
+  { value: "none", title: "无" },
+]);
 
 const indicatorPositionOptions = ref([
-        { value: "left", title: "居左" },
-        { value: "center", title: "居中" },
-        { value: "right", title: "居右" },
-      ]);
+  { value: "left", title: "居左" },
+  { value: "center", title: "居中" },
+  { value: "right", title: "居右" },
+]);
 
 const picModelFlag = ref(false);
 
@@ -289,11 +284,10 @@ function pickImage(item: CarouselSlide) {
 }
 
 function callbackSelected(val: { url?: string }) {
-      picModelFlag.value = false;
-      if (val && val.url && currentItem.value) {
-        currentItem.value.img = val.url;
-      }
-    
+  picModelFlag.value = false;
+  if (val && val.url && currentItem.value) {
+    currentItem.value.img = val.url;
+  }
 }
 
 function pickLink(item: CarouselSlide) {
@@ -301,7 +295,12 @@ function pickLink(item: CarouselSlide) {
   linkDialogRef.value?.openPicker("link");
 }
 
-function selectedLink(val: { ___type?: string; url?: string; title?: string; [key: string]: unknown }) {
+function selectedLink(val: {
+  ___type?: string;
+  url?: string;
+  title?: string;
+  [key: string]: unknown;
+}) {
   applySelectedLink(currentItem.value, val);
 }
 
@@ -321,7 +320,6 @@ function addItem() {
     size: "750*350",
     model: "link",
   });
-    
 }
 
 /**
@@ -343,14 +341,13 @@ watch(
   () => {
     emit("update:options", { ...local });
   },
-  { deep: true }
+  { deep: true },
 );
 
 // 首次挂载同步一次，确保默认值也写进组件配置（老数据缺字段时补齐）
 onMounted(() => {
   emit("update:options", { ...local });
 });
-
 </script>
 
 <style scoped lang="scss">

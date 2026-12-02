@@ -24,10 +24,7 @@
         @mouseenter="stopAuto"
         @mouseleave="startAuto"
       >
-        <div
-          class="card-track"
-          :style="{ transform: `translateX(${trackOffset}px)` }"
-        >
+        <div class="card-track" :style="{ transform: `translateX(${trackOffset}px)` }">
           <div
             class="card-slide"
             :class="{ active: index === current }"
@@ -69,20 +66,18 @@ const cardPreview = ref(null);
 let timer: ReturnType<typeof setInterval> | null = null;
 
 // 配置过样式字段才启用自定义样式/指示器，老数据保持原样
-const customIndicator = computed(
-  () => props.res && props.res.indicatorStyle !== undefined
-);
+const customIndicator = computed(() => props.res && props.res.indicatorStyle !== undefined);
 
 const cardMode = computed(() => props.res && props.res.swiperStyle === "card");
 
 const indicatorColor = computed(() =>
   props.res.indicatorColorMode === "custom" && props.res.indicatorColor
     ? props.res.indicatorColor
-    : "#409eff"
+    : "#409eff",
 );
 // 卡片宽 82%，两侧各露出 9%
 const trackOffset = computed(
-  () => previewWidth.value * 0.09 - current.value * previewWidth.value * 0.82
+  () => previewWidth.value * 0.09 - current.value * previewWidth.value * 0.82,
 );
 
 const wrapperStyle = computed(() => {
@@ -143,14 +138,14 @@ watch(
       startAuto();
     }
   },
-  { immediate: true, flush: "post" }
+  { immediate: true, flush: "post" },
 );
 
 watch(
   () => props.res.list && props.res.list.length,
   (len) => {
     if (current.value >= len) current.value = 0;
-  }
+  },
 );
 
 onBeforeUnmount(stopAuto);

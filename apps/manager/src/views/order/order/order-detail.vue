@@ -15,7 +15,7 @@
           <el-tag
             :type="getOrderStatusTagType(orderInfo.order.orderStatus)"
             effect="light"
-             class="main-status-tag"
+            class="main-status-tag"
           >
             {{ orderInfo.orderStatusValue || "加载中..." }}
           </el-tag>
@@ -44,10 +44,22 @@
         </div>
 
         <div class="header-actions">
-          <el-button v-if="allowOperation.editConsignee" size="default" plain type="primary" @click="editAddress">
+          <el-button
+            v-if="allowOperation.editConsignee"
+            size="default"
+            plain
+            type="primary"
+            @click="editAddress"
+          >
             修改收件信息
           </el-button>
-          <el-button v-if="allowOperation.cancel" size="default" plain type="warning" @click="orderCancel">
+          <el-button
+            v-if="allowOperation.cancel"
+            size="default"
+            plain
+            type="warning"
+            @click="orderCancel"
+          >
             取消订单
           </el-button>
           <el-button
@@ -68,10 +80,17 @@
           >
             爽约退款
           </el-button>
-          <el-button v-if="orderInfo.order.orderStatus === 'UNPAID'" size="default" type="primary" @click="confirmPrice">
+          <el-button
+            v-if="orderInfo.order.orderStatus === 'UNPAID'"
+            size="default"
+            type="primary"
+            @click="confirmPrice"
+          >
             确认收款
           </el-button>
-          <el-button size="default" plain :icon="Tickets" @click="orderLogDrawer = true">订单日志</el-button>
+          <el-button size="default" plain :icon="Tickets" @click="orderLogDrawer = true">
+            订单日志
+          </el-button>
           <el-button
             v-if="!isNonPhysicalOrder"
             size="default"
@@ -130,7 +149,9 @@
                   placement="top"
                   :disabled="!orderInfo.order.memberName || orderInfo.order.memberName.length < 20"
                 >
-                  <span class="member-name-text font-bold">{{ orderInfo.order.memberName || "匿名买家" }}</span>
+                  <span class="member-name-text font-bold">
+                    {{ orderInfo.order.memberName || "匿名买家" }}
+                  </span>
                 </el-tooltip>
               </div>
             </div>
@@ -204,7 +225,11 @@
                 <span class="kv-label">联系电话</span>
                 <div class="kv-val">
                   <span class="font-mono">{{ orderInfo.order.consigneeMobile || "-" }}</span>
-                  <el-tooltip v-if="orderInfo.order.consigneeMobile" content="复制手机号" placement="top">
+                  <el-tooltip
+                    v-if="orderInfo.order.consigneeMobile"
+                    content="复制手机号"
+                    placement="top"
+                  >
                     <el-button
                       link
                       type="primary"
@@ -219,7 +244,12 @@
               <div class="kv-row">
                 <span class="kv-label">收货地址</span>
                 <div class="kv-val address-val">
-                  {{ formatAddress(orderInfo.order.consigneeAddressPath, orderInfo.order.consigneeDetail) }}
+                  {{
+                    formatAddress(
+                      orderInfo.order.consigneeAddressPath,
+                      orderInfo.order.consigneeDetail,
+                    )
+                  }}
                 </div>
               </div>
             </template>
@@ -259,7 +289,10 @@
               <div class="kv-row">
                 <span class="kv-label">开票状态</span>
                 <div class="kv-val">
-                  <el-tag size="small" :type="orderInfo.receipt?.receiptStatus === 1 ? 'success' : 'info'">
+                  <el-tag
+                    size="small"
+                    :type="orderInfo.receipt?.receiptStatus === 1 ? 'success' : 'info'"
+                  >
                     {{ orderInfo.receipt?.receiptStatus === 1 ? "已开票" : "未开票" }}
                   </el-tag>
                 </div>
@@ -317,12 +350,10 @@
                 <span class="kv-label">预约时段</span>
                 <div class="kv-val font-bold text-primary">{{ appointmentSlotText }}</div>
               </div>
-              <div
-                v-for="(rows, gi) in appointmentFormGroups"
-                :key="'form-' + gi"
-                class="kv-row"
-              >
-                <span class="kv-label">{{ appointmentFormGroups.length > 1 ? `补充信息${Number(gi) + 1}` : "补充信息" }}</span>
+              <div v-for="(rows, gi) in appointmentFormGroups" :key="'form-' + gi" class="kv-row">
+                <span class="kv-label">
+                  {{ appointmentFormGroups.length > 1 ? `补充信息${Number(gi) + 1}` : "补充信息" }}
+                </span>
                 <div class="kv-val flex-col">
                   <div v-for="row in rows" :key="row.fieldKey" class="form-ans-line">
                     <span class="f-label">{{ row.fieldLabel }}：</span>
@@ -350,12 +381,7 @@
         </div>
       </template>
 
-      <el-table
-        v-loading="loading"
-        :data="data"
-        class="goods-table"
-        style="width: 100%"
-      >
+      <el-table v-loading="loading" :data="data" class="goods-table" style="width: 100%">
         <el-table-column label="商品信息" min-width="320">
           <template #default="{ row }">
             <div v-if="row" class="goods-item-cell">
@@ -367,7 +393,15 @@
               />
               <div class="goods-info">
                 <div class="goods-name">
-                  <el-tag v-if="isGiftItem(row)" size="small" type="danger" effect="plain" class="mr_5">赠品</el-tag>
+                  <el-tag
+                    v-if="isGiftItem(row)"
+                    size="small"
+                    type="danger"
+                    effect="plain"
+                    class="mr_5"
+                  >
+                    赠品
+                  </el-tag>
                   <span>{{ row.goodsName }}</span>
                 </div>
                 <div v-if="row.specs" class="goods-specs">
@@ -392,10 +426,14 @@
         <el-table-column label="单价" width="150" align="center">
           <template #default="{ row }">
             <template v-if="isGiftItem(row)">
-              <div class="font-mono text-gray" style="text-decoration: line-through;">¥ {{ Number(row.unitPrice || 0).toFixed(2) }}</div>
+              <div class="font-mono text-gray" style="text-decoration: line-through">
+                ¥ {{ Number(row.unitPrice || 0).toFixed(2) }}
+              </div>
               <div class="text-danger font-bold">赠品 ¥ 0.00</div>
             </template>
-            <span v-else class="font-mono font-bold">¥ {{ Number(row.unitPrice || 0).toFixed(2) }}</span>
+            <span v-else class="font-mono font-bold">
+              ¥ {{ Number(row.unitPrice || 0).toFixed(2) }}
+            </span>
           </template>
         </el-table-column>
 
@@ -445,7 +483,9 @@
           <el-table-column prop="allocatedTime" label="发卡时间" width="170" align="center" />
           <el-table-column label="状态" width="100" align="center">
             <template #default="{ row }">
-              <el-tag size="small" type="success">{{ formatCardKeyStatus(row.status || 'ALLOCATED') }}</el-tag>
+              <el-tag size="small" type="success">
+                {{ formatCardKeyStatus(row.status || "ALLOCATED") }}
+              </el-tag>
             </template>
           </el-table-column>
           <el-table-column label="操作" width="80" align="center">
@@ -461,27 +501,37 @@
         <div class="summary-rows">
           <div class="summary-item">
             <span class="label">商品总额</span>
-            <span class="value font-mono">¥ {{ unitPrice(orderPriceDetail.goodsPrice || orderInfo.order.goodsPrice || 0) }}</span>
+            <span class="value font-mono">
+              ¥ {{ unitPrice(orderPriceDetail.goodsPrice || orderInfo.order.goodsPrice || 0) }}
+            </span>
           </div>
 
           <div v-if="!isECouponOrder" class="summary-item">
             <span class="label">运费</span>
-            <span class="value font-mono">+ ¥ {{ unitPrice(orderInfo.order.freightPrice || 0) }}</span>
+            <span class="value font-mono">
+              + ¥ {{ unitPrice(orderInfo.order.freightPrice || 0) }}
+            </span>
           </div>
 
           <div v-if="orderPriceDetail.discountPrice > 0" class="summary-item">
             <span class="label">活动优惠抵扣</span>
-            <span class="value text-success font-mono">- ¥ {{ unitPrice(orderPriceDetail.discountPrice) }}</span>
+            <span class="value text-success font-mono">
+              - ¥ {{ unitPrice(orderPriceDetail.discountPrice) }}
+            </span>
           </div>
 
           <div v-if="orderPriceDetail.couponPrice > 0" class="summary-item">
             <span class="label">优惠券抵扣</span>
-            <span class="value text-success font-mono">- ¥ {{ unitPrice(orderPriceDetail.couponPrice) }}</span>
+            <span class="value text-success font-mono">
+              - ¥ {{ unitPrice(orderPriceDetail.couponPrice) }}
+            </span>
           </div>
 
           <div v-if="orderPriceDetail.giftCardPrice > 0" class="summary-item">
             <span class="label">礼品卡抵扣</span>
-            <span class="value text-success font-mono">- ¥ {{ unitPrice(orderPriceDetail.giftCardPrice) }}</span>
+            <span class="value text-success font-mono">
+              - ¥ {{ unitPrice(orderPriceDetail.giftCardPrice) }}
+            </span>
           </div>
 
           <div v-if="orderPriceDetail.updatePrice" class="summary-item">
@@ -508,9 +558,20 @@
 
     <!-- 弹窗：取消订单 -->
     <el-dialog v-model="orderCancelModal" title="取消订单" width="480px" destroy-on-close>
-      <el-form ref="orderCancelFormRef" :model="orderCancelForm" label-width="90px" :rules="orderCancelValidate">
+      <el-form
+        ref="orderCancelFormRef"
+        :model="orderCancelForm"
+        label-width="90px"
+        :rules="orderCancelValidate"
+      >
         <el-form-item label="取消原因" prop="reason">
-          <el-input v-model="orderCancelForm.reason" type="textarea" :rows="3" resize="none" placeholder="请输入取消订单的具体原因" />
+          <el-input
+            v-model="orderCancelForm.reason"
+            type="textarea"
+            :rows="3"
+            resize="none"
+            placeholder="请输入取消订单的具体原因"
+          />
         </el-form-item>
       </el-form>
       <template #footer>
@@ -531,7 +592,9 @@
         <el-form-item label="所在地区" prop="consigneeAddressPath">
           <div class="addr-select-line">
             <span>{{ addr || "未选择地区" }}</span>
-            <el-button size="small" type="primary" plain @click="openRegionMap()">选择地区</el-button>
+            <el-button size="small" type="primary" plain @click="openRegionMap()">
+              选择地区
+            </el-button>
           </div>
         </el-form-item>
         <el-form-item label="详细地址" prop="consigneeDetail">
@@ -560,7 +623,12 @@
             <el-tag size="small" type="info" effect="plain">标准 A4 / 拣货出库联</el-tag>
           </div>
           <div class="print-header-actions">
-            <el-button size="small" :type="printHiddenFlag ? 'warning' : 'default'" plain @click="printHiddenInfo">
+            <el-button
+              size="small"
+              :type="printHiddenFlag ? 'warning' : 'default'"
+              plain
+              @click="printHiddenInfo"
+            >
               {{ printHiddenFlag ? "取消信息脱敏" : "敏感信息脱敏" }}
             </el-button>
           </div>
@@ -604,7 +672,9 @@
               <tbody>
                 <tr>
                   <td class="m-k">订单编号</td>
-                  <td class="m-v font-mono font-bold" style="width: 220px;">{{ orderInfo.order.sn }}</td>
+                  <td class="m-v font-mono font-bold" style="width: 220px">
+                    {{ orderInfo.order.sn }}
+                  </td>
                   <td class="m-k">下单时间</td>
                   <td class="m-v">{{ orderInfo.order.createTime }}</td>
                 </tr>
@@ -616,9 +686,13 @@
                 </tr>
                 <tr>
                   <td class="m-k">收件人</td>
-                  <td class="m-v font-bold">{{ orderInfo.order.consigneeName }}（{{ formattedPrintMobile }}）</td>
+                  <td class="m-v font-bold">
+                    {{ orderInfo.order.consigneeName }}（{{ formattedPrintMobile }}）
+                  </td>
                   <td class="m-k">收货地址</td>
-                  <td class="m-v">{{ orderInfo.order.consigneeAddressPath }}{{ orderInfo.order.consigneeDetail }}</td>
+                  <td class="m-v">
+                    {{ orderInfo.order.consigneeAddressPath }}{{ orderInfo.order.consigneeDetail }}
+                  </td>
                 </tr>
                 <tr>
                   <td class="m-k">买家备注</td>
@@ -633,33 +707,42 @@
             <table class="inv-table">
               <thead>
                 <tr>
-                  <th style="width: 42px;">序号</th>
-                  <th style="text-align: left; padding-left: 8px;">商品信息 / 规格</th>
-                  <th style="width: 75px;">单价</th>
-                  <th style="width: 50px;">订购数</th>
-                  <th style="width: 50px;">实发数</th>
-                  <th style="width: 45px;">核验</th>
-                  <th style="width: 85px; text-align: right; padding-right: 8px;">金额小计</th>
+                  <th style="width: 42px">序号</th>
+                  <th style="text-align: left; padding-left: 8px">商品信息 / 规格</th>
+                  <th style="width: 75px">单价</th>
+                  <th style="width: 50px">订购数</th>
+                  <th style="width: 50px">实发数</th>
+                  <th style="width: 45px">核验</th>
+                  <th style="width: 85px; text-align: right; padding-right: 8px">金额小计</th>
                 </tr>
               </thead>
               <tbody>
                 <tr v-for="(item, index) in orderInfo.orderItems" :key="index">
-                  <td style="text-align: center;">{{ index + 1 }}</td>
-                  <td style="padding-left: 8px;">
+                  <td style="text-align: center">{{ index + 1 }}</td>
+                  <td style="padding-left: 8px">
                     <div class="goods-title">{{ item.goodsName }}</div>
                     <div v-if="item.specs" class="goods-specs">
-                      <span v-for="(val, key) in parseSpecs(item.specs)" :key="key" style="margin-right: 8px;">
+                      <span
+                        v-for="(val, key) in parseSpecs(item.specs)"
+                        :key="key"
+                        style="margin-right: 8px"
+                      >
                         {{ key }}: {{ val }}
                       </span>
                     </div>
                   </td>
-                  <td style="text-align: center;" class="font-mono">¥ {{ Number(item.unitPrice || 0).toFixed(2) }}</td>
-                  <td style="text-align: center; font-weight: bold;">{{ item.num }}</td>
-                  <td style="text-align: center; font-weight: bold;">{{ item.num }}</td>
-                  <td style="text-align: center;">
+                  <td style="text-align: center" class="font-mono">
+                    ¥ {{ Number(item.unitPrice || 0).toFixed(2) }}
+                  </td>
+                  <td style="text-align: center; font-weight: bold">{{ item.num }}</td>
+                  <td style="text-align: center; font-weight: bold">{{ item.num }}</td>
+                  <td style="text-align: center">
                     <span class="check-box-square"></span>
                   </td>
-                  <td style="text-align: right; font-weight: bold; padding-right: 8px;" class="font-mono">
+                  <td
+                    style="text-align: right; font-weight: bold; padding-right: 8px"
+                    class="font-mono"
+                  >
                     ¥ {{ Number(item.flowPrice || 0).toFixed(2) }}
                   </td>
                 </tr>
@@ -669,12 +752,16 @@
             <!-- 4. 汇总行 -->
             <div class="inv-summary-bar">
               <div class="inv-summary-left">
-                共计 {{ orderInfo.orderItems ? orderInfo.orderItems.length : 0 }} 种商品 / {{ totalGoodsNum }} 件
+                共计 {{ orderInfo.orderItems ? orderInfo.orderItems.length : 0 }} 种商品 /
+                {{ totalGoodsNum }} 件
               </div>
               <div class="inv-summary-right font-mono">
                 <div class="sum-item">
                   <span>商品金额:</span>
-                  <span>¥ {{ unitPrice(orderPriceDetail.goodsPrice || orderInfo.order.goodsPrice || 0) }}</span>
+                  <span>
+                    ¥
+                    {{ unitPrice(orderPriceDetail.goodsPrice || orderInfo.order.goodsPrice || 0) }}
+                  </span>
                 </div>
                 <div class="sum-item">
                   <span>运费:</span>
@@ -685,23 +772,38 @@
                   <span>- ¥ {{ unitPrice(orderPriceDetail.discountPrice) }}</span>
                 </div>
                 <div class="sum-item">
-                  <span style="font-weight: 700; color: #000;">订单应付总额:</span>
-                  <span class="sum-total">¥ {{ unitPrice(orderPriceDetail.flowPrice || orderInfo.order.flowPrice || 0) }}</span>
+                  <span style="font-weight: 700; color: #000">订单应付总额:</span>
+                  <span class="sum-total">
+                    ¥ {{ unitPrice(orderPriceDetail.flowPrice || orderInfo.order.flowPrice || 0) }}
+                  </span>
                 </div>
               </div>
             </div>
 
             <!-- 5. 库房作业签字区 -->
             <div class="inv-sign-area">
-              <div>拣货员: <span class="sign-line"></span></div>
-              <div>复核员: <span class="sign-line"></span></div>
-              <div>打包员: <span class="sign-line"></span></div>
-              <div>签收人: <span class="sign-line"></span></div>
+              <div>
+                拣货员:
+                <span class="sign-line"></span>
+              </div>
+              <div>
+                复核员:
+                <span class="sign-line"></span>
+              </div>
+              <div>
+                打包员:
+                <span class="sign-line"></span>
+              </div>
+              <div>
+                签收人:
+                <span class="sign-line"></span>
+              </div>
             </div>
 
             <!-- 6. 底部售后说明 -->
             <div class="inv-footer-note">
-              * 感谢您的惠顾！请在签收时仔细核对商品及外包装完好无损，如遇少件、错发或破损，请于签收后联系客服处理。
+              *
+              感谢您的惠顾！请在签收时仔细核对商品及外包装完好无损，如遇少件、错发或破损，请于签收后联系客服处理。
             </div>
           </div>
         </div>
@@ -729,7 +831,10 @@
         <el-form-item label="退款类型">
           <el-radio-group
             :model-value="platformRefundForm.refundType"
-            @update:model-value="(v: string | number | boolean | undefined) => (platformRefundForm.refundType = String(v ?? 'UNSERVED'))"
+            @update:model-value="
+              (v: string | number | boolean | undefined) =>
+                (platformRefundForm.refundType = String(v ?? 'UNSERVED'))
+            "
           >
             <el-radio value="UNSERVED">未服务退款</el-radio>
             <el-radio value="SERVED">已服务售后</el-radio>
@@ -738,18 +843,27 @@
         <el-form-item label="退款金额">
           <el-input-number
             :model-value="platformRefundForm.refundAmount"
-            @update:model-value="(v: number | undefined) => (platformRefundForm.refundAmount = Number(v ?? 0))"
+            @update:model-value="
+              (v: number | undefined) => (platformRefundForm.refundAmount = Number(v ?? 0))
+            "
             :min="0.01"
             :precision="2"
           />
         </el-form-item>
         <el-form-item label="退款原因">
-          <el-input v-model="platformRefundForm.reason" type="textarea" :rows="3" placeholder="请输入退款原因说明" />
+          <el-input
+            v-model="platformRefundForm.reason"
+            type="textarea"
+            :rows="3"
+            placeholder="请输入退款原因说明"
+          />
         </el-form-item>
       </el-form>
       <template #footer>
         <el-button @click="platformRefundModal = false">取消</el-button>
-        <el-button type="primary" :loading="refundLoading" @click="submitPlatformRefund">确认退款</el-button>
+        <el-button type="primary" :loading="refundLoading" @click="submitPlatformRefund">
+          确认退款
+        </el-button>
       </template>
     </el-dialog>
 
@@ -758,18 +872,27 @@
         <el-form-item label="退款金额">
           <el-input-number
             :model-value="noShowRefundForm.refundAmount"
-            @update:model-value="(v: number | undefined) => (noShowRefundForm.refundAmount = Number(v ?? 0))"
+            @update:model-value="
+              (v: number | undefined) => (noShowRefundForm.refundAmount = Number(v ?? 0))
+            "
             :min="0.01"
             :precision="2"
           />
         </el-form-item>
         <el-form-item label="退款原因">
-          <el-input v-model="noShowRefundForm.reason" type="textarea" :rows="3" placeholder="请输入爽约退款说明" />
+          <el-input
+            v-model="noShowRefundForm.reason"
+            type="textarea"
+            :rows="3"
+            placeholder="请输入爽约退款说明"
+          />
         </el-form-item>
       </el-form>
       <template #footer>
         <el-button @click="noShowRefundModal = false">取消</el-button>
-        <el-button type="primary" :loading="refundLoading" @click="submitNoShowRefund">确认退款</el-button>
+        <el-button type="primary" :loading="refundLoading" @click="submitNoShowRefund">
+          确认退款
+        </el-button>
       </template>
     </el-dialog>
 
@@ -906,7 +1029,6 @@ const orderCancelForm = reactive({ reason: "" });
 
 const orderCancelModal = ref(false);
 
-
 const orderCancelValidate = {
   reason: [{ required: true, message: "取消原因不能为空", trigger: "blur" }],
 };
@@ -985,7 +1107,10 @@ const barcodeSvgBars = computed(() => {
   const bars: LooseArray = [];
   let currentX = 0;
   // 黑白交替条纹序列（确保打印机 100% 渲染真实矢量黑色条码）
-  const widths = [2, 1, 3, 1, 2, 1, 1, 3, 2, 2, 1, 3, 1, 2, 1, 1, 2, 3, 1, 2, 3, 1, 1, 2, 2, 1, 3, 1, 2, 1, 3, 2, 1, 2, 1, 1, 3, 2, 1, 2, 3, 1, 2, 1, 3, 1];
+  const widths = [
+    2, 1, 3, 1, 2, 1, 1, 3, 2, 2, 1, 3, 1, 2, 1, 1, 2, 3, 1, 2, 3, 1, 1, 2, 2, 1, 3, 1, 2, 1, 3, 2,
+    1, 2, 1, 1, 3, 2, 1, 2, 3, 1, 2, 1, 3, 1,
+  ];
   for (let i = 0; i < widths.length; i++) {
     const w = widths[i];
     if (i % 2 === 0) {
@@ -1031,7 +1156,11 @@ const orderSteps = computed(() => {
     },
     {
       title: "商家发货",
-      desc: order.logisticsTime || (order.orderStatus === "DELIVERED" || order.orderStatus === "COMPLETED" ? "已发货" : "待发货"),
+      desc:
+        order.logisticsTime ||
+        (order.orderStatus === "DELIVERED" || order.orderStatus === "COMPLETED"
+          ? "已发货"
+          : "待发货"),
     },
     {
       title: "订单完成",
@@ -1048,7 +1177,6 @@ const currentStepIndex = computed(() => {
   if (status === "COMPLETED") return 4;
   return 1;
 });
-
 
 const appointmentSlotText = computed(() => {
   const v = appointmentExt.value || {};
@@ -1166,8 +1294,6 @@ function goBack() {
   router.back();
 }
 
-
-
 function getOperatorTagType(type: string | undefined): TagType {
   const map: Record<string, TagType> = {
     MEMBER: "success",
@@ -1190,7 +1316,9 @@ function formatOperatorType(type: string | undefined) {
 
 function isGiftItem(row: Record<string, unknown>) {
   if (!row) return false;
-  return row.promotionType === 'GIFT' || (Number(row.flowPrice) === 0 && row.promotionType === 'GIFT');
+  return (
+    row.promotionType === "GIFT" || (Number(row.flowPrice) === 0 && row.promotionType === "GIFT")
+  );
 }
 
 function getPromotionText(row: Record<string, unknown>) {
@@ -1211,32 +1339,36 @@ function confirmPrice() {
   ElMessageBox.confirm(
     "您确定要线下收款吗？该操作涉及库存变更，提交后请稍候刷新列表",
     "确认线下收款",
-    { type: "warning" }
-  ).then(() => {
-    API_Order.orderPay(sn.value).then((res) => {
-      if (res.success) {
-        ElMessage.success("收款成功");
-        getDataList();
-      }
-    });
-  }).catch(() => {});
+    { type: "warning" },
+  )
+    .then(() => {
+      API_Order.orderPay(sn.value).then((res) => {
+        if (res.success) {
+          ElMessage.success("收款成功");
+          getDataList();
+        }
+      });
+    })
+    .catch(() => {});
 }
 
 function getDataList() {
   loading.value = true;
-  API_Order.orderDetail(sn.value).then((res) => {
-    loading.value = false;
-    if (res.success && res.result) {
-      orderInfo.value = res.result as unknown as typeof orderInfo.value;
-      allowOperation.value = res.result.allowOperationVO || {};
-      data.value = res.result.orderItems || [];
-      if (isAppointmentOrder.value) {
-        loadAppointmentExt();
+  API_Order.orderDetail(sn.value)
+    .then((res) => {
+      loading.value = false;
+      if (res.success && res.result) {
+        orderInfo.value = res.result as unknown as typeof orderInfo.value;
+        allowOperation.value = res.result.allowOperationVO || {};
+        data.value = res.result.orderItems || [];
+        if (isAppointmentOrder.value) {
+          loadAppointmentExt();
+        }
       }
-    }
-  }).catch(() => {
-    loading.value = false;
-  });
+    })
+    .catch(() => {
+      loading.value = false;
+    });
 }
 
 function loadAppointmentExt() {
@@ -1285,9 +1417,7 @@ function parseFormAnswerGroups(formAnswerJson: LooseValue) {
 
 function selectedRegion(val: {
   type?: string;
-  data?:
-    | Array<{ name?: string; id?: string | number }>
-    | { addr?: string; addrId?: string };
+  data?: Array<{ name?: string; id?: string | number }> | { addr?: string; addrId?: string };
 }) {
   if (val.type === "select") {
     const nodes = (val.data ?? []) as Array<{ name?: string; id?: string | number }>;
@@ -1421,7 +1551,7 @@ watch(
   () => {
     sn.value = String(route.query.sn ?? "");
     getDataList();
-  }
+  },
 );
 
 onMounted(() => {
@@ -1448,22 +1578,39 @@ onMounted(() => {
     justify-content: space-between;
     gap: 16px;
     margin-bottom: 22px;
-    h1 { margin: 0; font-size: 24px; font-weight: 650; line-height: 34px; letter-spacing: .5px; }
-    p { margin: 5px 0 0; color: var(--detail-muted); font-size: 13px; line-height: 22px; }
-    .back-btn { border-radius: 8px; color: #526078; }
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 650;
+      line-height: 34px;
+      letter-spacing: 0.5px;
+    }
+    p {
+      margin: 5px 0 0;
+      color: var(--detail-muted);
+      font-size: 13px;
+      line-height: 22px;
+    }
+    .back-btn {
+      border-radius: 8px;
+      color: #526078;
+    }
   }
 
-  .top-overview-card, .section-card {
+  .top-overview-card,
+  .section-card {
     border: 1px solid var(--detail-line);
     border-radius: 12px;
     background: #fff;
-    box-shadow: 0 3px 12px rgba(31, 51, 82, .025);
+    box-shadow: 0 3px 12px rgba(31, 51, 82, 0.025);
   }
 
   .top-overview-card {
     margin-bottom: 20px;
     background: linear-gradient(115deg, #f5f9ff 0, #fff 58%);
-    :deep(.el-card__body) { padding: 24px 26px; }
+    :deep(.el-card__body) {
+      padding: 24px 26px;
+    }
   }
   .overview-header {
     display: flex;
@@ -1478,20 +1625,53 @@ onMounted(() => {
     flex-wrap: wrap;
     gap: 12px;
     min-width: 0;
-    .main-status-tag { height: 34px; padding: 0 14px; border-radius: 7px; font-size: 15px; font-weight: 600; }
-    .sn-title-group { display: flex; align-items: center; min-width: 0; font-size: 13px; }
-    .sn-label { color: var(--detail-muted); white-space: nowrap; }
-    .sn-value { color: #22324b; font-size: 16px; font-weight: 650; overflow-wrap: anywhere; }
-    .copy-icon-btn { margin-left: 4px; }
-    .meta-tags { display: flex; gap: 6px; }
-    .meta-tags .el-tag { background: #fff; border-color: #e1e8f0; color: #748196; border-radius: 4px; }
+    .main-status-tag {
+      height: 34px;
+      padding: 0 14px;
+      border-radius: 7px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .sn-title-group {
+      display: flex;
+      align-items: center;
+      min-width: 0;
+      font-size: 13px;
+    }
+    .sn-label {
+      color: var(--detail-muted);
+      white-space: nowrap;
+    }
+    .sn-value {
+      color: #22324b;
+      font-size: 16px;
+      font-weight: 650;
+      overflow-wrap: anywhere;
+    }
+    .copy-icon-btn {
+      margin-left: 4px;
+    }
+    .meta-tags {
+      display: flex;
+      gap: 6px;
+    }
+    .meta-tags .el-tag {
+      background: #fff;
+      border-color: #e1e8f0;
+      color: #748196;
+      border-radius: 4px;
+    }
   }
   .header-actions {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
     gap: 8px;
-    .el-button { margin: 0; border-radius: 7px; font-size: 13px; }
+    .el-button {
+      margin: 0;
+      border-radius: 7px;
+      font-size: 13px;
+    }
   }
 
   .fulfillment-stepper {
@@ -1501,9 +1681,21 @@ onMounted(() => {
     padding: 24px 8px 2px;
     border-top: 1px solid #e5edf8;
     gap: 12px;
-    .step-item { display: flex; align-items: center; flex: 1; min-width: 0; }
-    .step-item:last-child { flex: 0 0 auto; }
-    .step-node { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+    .step-item {
+      display: flex;
+      align-items: center;
+      flex: 1;
+      min-width: 0;
+    }
+    .step-item:last-child {
+      flex: 0 0 auto;
+    }
+    .step-node {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
     .step-circle {
       display: flex;
       align-items: center;
@@ -1519,19 +1711,55 @@ onMounted(() => {
       font-size: 14px;
       font-weight: 600;
     }
-    .step-title { color: #8290a4; font-size: 14px; font-weight: 600; line-height: 22px; }
-    .step-desc { margin-top: 4px; color: #8b98ab; font-size: 12px; line-height: 18px; font-variant-numeric: tabular-nums; }
-    .step-connector { flex: 1; height: 2px; min-width: 16px; margin: 0 24px; background: #e8edf4; }
+    .step-title {
+      color: #8290a4;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 22px;
+    }
+    .step-desc {
+      margin-top: 4px;
+      color: #8b98ab;
+      font-size: 12px;
+      line-height: 18px;
+      font-variant-numeric: tabular-nums;
+    }
+    .step-connector {
+      flex: 1;
+      height: 2px;
+      min-width: 16px;
+      margin: 0 24px;
+      background: #e8edf4;
+    }
     .is-done {
-      .step-circle { color: #20a684; background: #eaf8f2; border-color: #c7eadd; }
-      .step-title { color: #45566b; }
-      .step-connector { background: #b9e3d5; }
+      .step-circle {
+        color: #20a684;
+        background: #eaf8f2;
+        border-color: #c7eadd;
+      }
+      .step-title {
+        color: #45566b;
+      }
+      .step-connector {
+        background: #b9e3d5;
+      }
     }
     .is-active {
-      .step-circle { background: #3875ed; border-color: #3875ed; color: #fff; box-shadow: 0 0 0 5px #eaf1ff; }
-      .step-title, .step-desc { color: #326bdb; }
+      .step-circle {
+        background: #3875ed;
+        border-color: #3875ed;
+        color: #fff;
+        box-shadow: 0 0 0 5px #eaf1ff;
+      }
+      .step-title,
+      .step-desc {
+        color: #326bdb;
+      }
     }
-    .is-cancelled .step-circle { color: #a3adbb; background: #f1f4f8; }
+    .is-cancelled .step-circle {
+      color: #a3adbb;
+      background: #f1f4f8;
+    }
   }
 
   .info-grid-row {
@@ -1539,17 +1767,42 @@ onMounted(() => {
     flex-wrap: wrap;
     row-gap: 16px;
     margin-bottom: 20px;
-    :deep(.el-col) { display: flex; }
+    :deep(.el-col) {
+      display: flex;
+    }
   }
   .section-card {
     width: 100%;
-    &.equal-card { display: flex; flex-direction: column; height: 100%; }
-    &.equal-card :deep(.el-card__body) { flex: 1; }
-    :deep(.el-card__header) { padding: 18px 22px; background: #fff; border-bottom: 1px solid var(--detail-line); }
-    :deep(.el-card__body) { padding: 20px 22px; }
-    .card-title, .flex-title { display: flex; align-items: center; gap: 10px; }
-    .card-title { min-height: 24px; color: #25354b; font-size: 15px; font-weight: 600; }
-    .card-title > .el-icon, .flex-title > .el-icon {
+    &.equal-card {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+    &.equal-card :deep(.el-card__body) {
+      flex: 1;
+    }
+    :deep(.el-card__header) {
+      padding: 18px 22px;
+      background: #fff;
+      border-bottom: 1px solid var(--detail-line);
+    }
+    :deep(.el-card__body) {
+      padding: 20px 22px;
+    }
+    .card-title,
+    .flex-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .card-title {
+      min-height: 24px;
+      color: #25354b;
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .card-title > .el-icon,
+    .flex-title > .el-icon {
       box-sizing: content-box;
       padding: 6px;
       font-size: 16px;
@@ -1557,103 +1810,324 @@ onMounted(() => {
       background: #eff4ff;
       border-radius: 7px;
     }
-    .justify-between { justify-content: space-between; }
-    .count-badge { margin-left: 4px; font-size: 12px; font-weight: 400; color: #748196; border: 0; background: #f3f5f9; }
+    .justify-between {
+      justify-content: space-between;
+    }
+    .count-badge {
+      margin-left: 4px;
+      font-size: 12px;
+      font-weight: 400;
+      color: #748196;
+      border: 0;
+      background: #f3f5f9;
+    }
   }
   .kv-list {
     display: flex;
     flex-direction: column;
     gap: 17px;
-    .kv-row { display: flex; align-items: flex-start; gap: 12px; font-size: 13px; line-height: 22px; }
-    .kv-label { width: 76px; flex-shrink: 0; color: var(--detail-muted); }
-    .kv-val { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; flex: 1; min-width: 0; overflow-wrap: anywhere; }
-    .address-val { line-height: 23px; }
-    .flex-col { flex-direction: column; align-items: flex-start; gap: 4px; }
-    .member-name-text { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .sub-pay-method, .f-label { font-size: 12px; color: var(--detail-muted); }
-    .form-ans-line { font-size: 13px; line-height: 22px; }
+    .kv-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 13px;
+      line-height: 22px;
+    }
+    .kv-label {
+      width: 76px;
+      flex-shrink: 0;
+      color: var(--detail-muted);
+    }
+    .kv-val {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      flex: 1;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    .address-val {
+      line-height: 23px;
+    }
+    .flex-col {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+    }
+    .member-name-text {
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .sub-pay-method,
+    .f-label {
+      font-size: 12px;
+      color: var(--detail-muted);
+    }
+    .form-ans-line {
+      font-size: 13px;
+      line-height: 22px;
+    }
   }
   .goods-table {
     --el-table-border-color: #edf1f6;
     --el-table-header-bg-color: #f7f9fc;
     --el-table-row-hover-bg-color: #f8faff;
     color: #43516a;
-    :deep(th.el-table__cell) { height: 46px; background: #f7f9fc; color: #6b788d; font-size: 12px; font-weight: 500; }
-    :deep(td.el-table__cell) { padding: 18px 0; }
-    :deep(.cell) { padding-left: 16px; padding-right: 16px; }
+    :deep(th.el-table__cell) {
+      height: 46px;
+      background: #f7f9fc;
+      color: #6b788d;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    :deep(td.el-table__cell) {
+      padding: 18px 0;
+    }
+    :deep(.cell) {
+      padding-left: 16px;
+      padding-right: 16px;
+    }
   }
   .goods-item-cell {
     display: flex;
     align-items: center;
     gap: 16px;
-    .goods-thumb { width: 68px; height: 68px; border-radius: 8px; border: 1px solid #e8edf4; flex-shrink: 0; }
-    .goods-info { flex: 1; min-width: 0; }
-    .goods-name { color: #26364d; font-size: 14px; font-weight: 600; line-height: 22px; overflow-wrap: anywhere; }
-    .goods-specs { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
-    .spec-tag { font-size: 12px; color: #7b8799; background: #f4f6f9; padding: 2px 8px; border-radius: 4px; }
+    .goods-thumb {
+      width: 68px;
+      height: 68px;
+      border-radius: 8px;
+      border: 1px solid #e8edf4;
+      flex-shrink: 0;
+    }
+    .goods-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .goods-name {
+      color: #26364d;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 22px;
+      overflow-wrap: anywhere;
+    }
+    .goods-specs {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .spec-tag {
+      font-size: 12px;
+      color: #7b8799;
+      background: #f4f6f9;
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
   }
-  .sub-header-title { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-size: 14px; font-weight: 600; }
-  .sub-header-title .el-icon { color: #4c7bdd; }
+  .sub-header-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .sub-header-title .el-icon {
+    color: #4c7bdd;
+  }
   .goods-summary-footer {
     display: flex;
     justify-content: flex-end;
     margin-top: 24px;
-    .summary-rows { width: 360px; max-width: 100%; padding: 20px 24px; box-sizing: border-box; background: #f7f9fc; border: 1px solid #edf1f7; border-radius: 10px; display: flex; flex-direction: column; gap: 12px; }
-    .summary-item { display: flex; align-items: center; justify-content: space-between; gap: 16px; font-size: 13px; }
-    .label { color: var(--detail-muted); }
-    .value { font-weight: 500; }
-    .summary-divider { height: 1px; background: #e1e7f0; margin: 4px 0; }
-    .final-total { align-items: baseline; }
-    .final-total .label { color: #334155; font-size: 14px; font-weight: 600; }
-    .final-price { font-size: 26px; font-weight: 650; white-space: nowrap; letter-spacing: -.5px; }
+    .summary-rows {
+      width: 360px;
+      max-width: 100%;
+      padding: 20px 24px;
+      box-sizing: border-box;
+      background: #f7f9fc;
+      border: 1px solid #edf1f7;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .summary-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 13px;
+    }
+    .label {
+      color: var(--detail-muted);
+    }
+    .value {
+      font-weight: 500;
+    }
+    .summary-divider {
+      height: 1px;
+      background: #e1e7f0;
+      margin: 4px 0;
+    }
+    .final-total {
+      align-items: baseline;
+    }
+    .final-total .label {
+      color: #334155;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .final-price {
+      font-size: 26px;
+      font-weight: 650;
+      white-space: nowrap;
+      letter-spacing: -0.5px;
+    }
   }
-  .addr-select-line { display: flex; align-items: center; gap: 10px; }
-  .text-danger { color: #e45454; }
-  .text-success { color: #20a684; }
-  .text-warning { color: #d9972b; }
-  .text-primary { color: #3875ed; }
-  .text-gray { color: #8b98ab; }
-  .text-dark { color: #1e293b; }
-  .font-bold { font-weight: 600; }
-  .font-mono { font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace; font-variant-numeric: tabular-nums; }
-  .mt_16 { margin-top: 16px; }
-  .mb_10 { margin-bottom: 10px; }
-  .pr_12 { padding-right: 12px; }
+  .addr-select-line {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .text-danger {
+    color: #e45454;
+  }
+  .text-success {
+    color: #20a684;
+  }
+  .text-warning {
+    color: #d9972b;
+  }
+  .text-primary {
+    color: #3875ed;
+  }
+  .text-gray {
+    color: #8b98ab;
+  }
+  .text-dark {
+    color: #1e293b;
+  }
+  .font-bold {
+    font-weight: 600;
+  }
+  .font-mono {
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  .mt_16 {
+    margin-top: 16px;
+  }
+  .mb_10 {
+    margin-bottom: 10px;
+  }
+  .pr_12 {
+    padding-right: 12px;
+  }
 
   @media (max-width: 1440px) {
     padding: 6px 4px 28px;
-    .overview-header { align-items: flex-start; }
-    .header-actions { width: 100%; padding-top: 16px; border-top: 1px solid #e5edf8; }
-    .fulfillment-stepper { margin-top: 20px; }
-    .section-card :deep(.el-card__header), .section-card :deep(.el-card__body) { padding-left: 18px; padding-right: 18px; }
-    .kv-list .kv-row { gap: 8px; }
-    .kv-list .kv-label { width: 70px; }
-    .fulfillment-stepper .step-connector { margin: 0 16px; }
+    .overview-header {
+      align-items: flex-start;
+    }
+    .header-actions {
+      width: 100%;
+      padding-top: 16px;
+      border-top: 1px solid #e5edf8;
+    }
+    .fulfillment-stepper {
+      margin-top: 20px;
+    }
+    .section-card :deep(.el-card__header),
+    .section-card :deep(.el-card__body) {
+      padding-left: 18px;
+      padding-right: 18px;
+    }
+    .kv-list .kv-row {
+      gap: 8px;
+    }
+    .kv-list .kv-label {
+      width: 70px;
+    }
+    .fulfillment-stepper .step-connector {
+      margin: 0 16px;
+    }
   }
   @media (max-width: 1100px) {
-    .info-grid-row :deep(.el-col) { width: 100%; max-width: 100%; flex: 0 0 100%; }
-    .fulfillment-stepper .step-node { flex-direction: column; align-items: flex-start; gap: 10px; }
-    .fulfillment-stepper .step-item { align-items: flex-start; }
-    .fulfillment-stepper .step-connector { margin-top: 17px; }
-    .fulfillment-stepper .step-desc { max-width: 120px; }
+    .info-grid-row :deep(.el-col) {
+      width: 100%;
+      max-width: 100%;
+      flex: 0 0 100%;
+    }
+    .fulfillment-stepper .step-node {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .fulfillment-stepper .step-item {
+      align-items: flex-start;
+    }
+    .fulfillment-stepper .step-connector {
+      margin-top: 17px;
+    }
+    .fulfillment-stepper .step-desc {
+      max-width: 120px;
+    }
   }
   @media (max-width: 600px) {
     padding: 4px 0 20px;
-    .page-heading { margin-bottom: 16px; }
-    .page-heading h1 { font-size: 21px; }
-    .page-heading p { max-width: 190px; }
-    .top-overview-card :deep(.el-card__body) { padding: 18px 16px; }
-    .header-left { gap: 10px; }
-    .header-left .sn-title-group { width: 100%; }
-    .header-left .sn-value { font-size: 13px; }
-    .fulfillment-stepper { align-items: stretch; flex-direction: column; gap: 20px; padding: 20px 4px 0; }
-    .fulfillment-stepper .step-item { flex: auto; }
-    .fulfillment-stepper .step-node { flex-direction: row; align-items: center; }
-    .fulfillment-stepper .step-desc { max-width: none; }
-    .fulfillment-stepper .step-connector { display: none; }
-    .goods-summary-footer .summary-rows { width: 100%; padding: 18px; }
-    .goods-summary-footer .final-price { font-size: 23px; }
-    .section-card .flex-title { flex-wrap: wrap; }
+    .page-heading {
+      margin-bottom: 16px;
+    }
+    .page-heading h1 {
+      font-size: 21px;
+    }
+    .page-heading p {
+      max-width: 190px;
+    }
+    .top-overview-card :deep(.el-card__body) {
+      padding: 18px 16px;
+    }
+    .header-left {
+      gap: 10px;
+    }
+    .header-left .sn-title-group {
+      width: 100%;
+    }
+    .header-left .sn-value {
+      font-size: 13px;
+    }
+    .fulfillment-stepper {
+      align-items: stretch;
+      flex-direction: column;
+      gap: 20px;
+      padding: 20px 4px 0;
+    }
+    .fulfillment-stepper .step-item {
+      flex: auto;
+    }
+    .fulfillment-stepper .step-node {
+      flex-direction: row;
+      align-items: center;
+    }
+    .fulfillment-stepper .step-desc {
+      max-width: none;
+    }
+    .fulfillment-stepper .step-connector {
+      display: none;
+    }
+    .goods-summary-footer .summary-rows {
+      width: 100%;
+      padding: 18px;
+    }
+    .goods-summary-footer .final-price {
+      font-size: 23px;
+    }
+    .section-card .flex-title {
+      flex-wrap: wrap;
+    }
   }
 }
 </style>
@@ -1722,7 +2196,9 @@ onMounted(() => {
       }
 
       .invoice-wrap {
-        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei",
+          sans-serif;
         color: #000;
         padding: 20px 20px;
         background: #fff;

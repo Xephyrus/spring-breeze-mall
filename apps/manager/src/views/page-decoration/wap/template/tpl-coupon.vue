@@ -7,7 +7,8 @@
       <div class="coupon-item" v-for="i in 2" :key="i">
         <div class="coupon-left">
           <div class="coupon-amount">
-            <span class="coupon-symbol">¥</span>10
+            <span class="coupon-symbol">¥</span>
+            10
           </div>
           <div class="coupon-threshold">满100可用</div>
         </div>
@@ -24,18 +25,19 @@
         <div class="cp1-left">
           <div class="cp1-amount">
             <template v-if="item.couponType == 'DISCOUNT'">
-              <span class="cp1-value">{{ item.couponDiscount }}</span
-              ><span class="cp1-symbol">折</span>
+              <span class="cp1-value">{{ item.couponDiscount }}</span>
+              <span class="cp1-symbol">折</span>
             </template>
             <template v-else>
-              <span class="cp1-symbol">¥</span
-              ><span class="cp1-value">{{ item.price }}</span>
+              <span class="cp1-symbol">¥</span>
+              <span class="cp1-value">{{ item.price }}</span>
             </template>
           </div>
           <div class="cp1-threshold">{{ thresholdText(item) }}</div>
         </div>
         <div class="cp1-right">
-          <span>领</span><span>取</span>
+          <span>领</span>
+          <span>取</span>
         </div>
         <i class="cp-notch cp-notch-t"></i>
         <i class="cp-notch cp-notch-b"></i>
@@ -48,12 +50,12 @@
         <div class="cp2-top">
           <div class="cp2-amount">
             <template v-if="item.couponType == 'DISCOUNT'">
-              <span class="cp2-value">{{ item.couponDiscount }}</span
-              ><span class="cp2-symbol">折</span>
+              <span class="cp2-value">{{ item.couponDiscount }}</span>
+              <span class="cp2-symbol">折</span>
             </template>
             <template v-else>
-              <span class="cp2-symbol">¥</span
-              ><span class="cp2-value">{{ item.price }}</span>
+              <span class="cp2-symbol">¥</span>
+              <span class="cp2-value">{{ item.price }}</span>
             </template>
           </div>
           <div class="cp2-threshold">{{ thresholdText(item) }}</div>
@@ -68,18 +70,21 @@
         <div class="cp3-left">
           <div class="cp3-amount">
             <template v-if="item.couponType == 'DISCOUNT'">
-              <span class="cp3-value">{{ item.couponDiscount }}</span
-              ><span class="cp3-symbol">折</span>
+              <span class="cp3-value">{{ item.couponDiscount }}</span>
+              <span class="cp3-symbol">折</span>
             </template>
             <template v-else>
-              <span class="cp3-symbol">¥</span
-              ><span class="cp3-value">{{ item.price }}</span>
+              <span class="cp3-symbol">¥</span>
+              <span class="cp3-value">{{ item.price }}</span>
             </template>
           </div>
           <div class="cp3-threshold">{{ thresholdText(item) }}</div>
         </div>
         <div class="cp3-right">
-          <span>立</span><span>即</span><span>领</span><span>取</span>
+          <span>立</span>
+          <span>即</span>
+          <span>领</span>
+          <span>取</span>
         </div>
         <i class="cp-notch cp-notch-t"></i>
         <i class="cp-notch cp-notch-b"></i>
@@ -92,18 +97,19 @@
         <div class="cp4-left">
           <div class="cp4-amount">
             <template v-if="item.couponType == 'DISCOUNT'">
-              <span class="cp4-value">{{ item.couponDiscount }}</span
-              ><span class="cp4-symbol">折</span>
+              <span class="cp4-value">{{ item.couponDiscount }}</span>
+              <span class="cp4-symbol">折</span>
             </template>
             <template v-else>
-              <span class="cp4-symbol">¥</span
-              ><span class="cp4-value">{{ item.price }}</span>
+              <span class="cp4-symbol">¥</span>
+              <span class="cp4-value">{{ item.price }}</span>
             </template>
           </div>
           <div class="cp4-threshold">{{ thresholdText(item) }}</div>
         </div>
         <div class="cp4-right">
-          <span>领</span><span>取</span>
+          <span>领</span>
+          <span>取</span>
         </div>
         <i class="cp-notch cp-notch-t"></i>
         <i class="cp-notch cp-notch-b"></i>
@@ -119,64 +125,62 @@ import { computed } from "vue";
 defineOptions({ name: "tpl_coupon" });
 
 const props = defineProps({
-    res: { type: Object, default: () => ({}) },
-  });
+  res: { type: Object, default: () => ({}) },
+});
 
 const firstItem = computed(() => {
-      return (props.res.list && props.res.list[0]) || {};
-    });
+  return (props.res.list && props.res.list[0]) || {};
+});
 
 const title = computed(() => {
-      return firstItem.value.title || "";
-    });
+  return firstItem.value.title || "";
+});
 
 const layoutStyle = computed(() => {
-      return (props.res && props.res.layoutStyle) || "1";
-    });
+  return (props.res && props.res.layoutStyle) || "1";
+});
 
 const displayData = computed(() => {
-      const data = firstItem.value.data || [];
-      return data.slice(0, firstItem.value.count || 5);
-    });
+  const data = firstItem.value.data || [];
+  return data.slice(0, firstItem.value.count || 5);
+});
 /** 面板保存过样式字段才启用自定义样式，老数据保持原样 */
 const styled = computed(() => hasPanelStyle(props.res));
 
 const scrollGap = computed(() => {
-      if (!styled.value) return {};
-      return { columnGap: `${(Number(props.res.contentGap) || 0) / 2}px` };
-    });
+  if (!styled.value) return {};
+  return { columnGap: `${(Number(props.res.contentGap) || 0) / 2}px` };
+});
 
 const wrapperStyle = computed(() => {
-      if (!styled.value) {
-        return {
-          background: props.res.bgColor || "#FFFFFF",
-          padding: `10px ${props.res.paddingX || 0}px`,
-          marginBottom: `${props.res.pageGap !== undefined ? props.res.pageGap : 0}px`,
-          borderRadius: `${props.res.borderRadius || 0}px`,
-          overflow: "hidden",
-        };
-      }
-      const res = props.res;
-      const bg =
-        !res.bgColor2 || res.bgColor1 === res.bgColor2
-          ? res.bgColor1
-          : `linear-gradient(180deg, ${res.bgColor1}, ${res.bgColor2})`;
-      const px = (v: unknown) => `${(Number(v) || 0) / 2}px`;
-      return {
-        background: bg,
-        padding: `${px(res.paddingTop)} ${px(res.paddingX)} ${px(res.paddingBottom)}`,
-        marginBottom: px(res.pageGap),
-        borderRadius: px(res.borderRadius),
-        overflow: "hidden",
-      };
-    });
+  if (!styled.value) {
+    return {
+      background: props.res.bgColor || "#FFFFFF",
+      padding: `10px ${props.res.paddingX || 0}px`,
+      marginBottom: `${props.res.pageGap !== undefined ? props.res.pageGap : 0}px`,
+      borderRadius: `${props.res.borderRadius || 0}px`,
+      overflow: "hidden",
+    };
+  }
+  const res = props.res;
+  const bg =
+    !res.bgColor2 || res.bgColor1 === res.bgColor2
+      ? res.bgColor1
+      : `linear-gradient(180deg, ${res.bgColor1}, ${res.bgColor2})`;
+  const px = (v: unknown) => `${(Number(v) || 0) / 2}px`;
+  return {
+    background: bg,
+    padding: `${px(res.paddingTop)} ${px(res.paddingX)} ${px(res.paddingBottom)}`,
+    marginBottom: px(res.pageGap),
+    borderRadius: px(res.borderRadius),
+    overflow: "hidden",
+  };
+});
 
 function thresholdText(item: { consumeThreshold?: number | string; couponType?: string }) {
-      const t = Number(item.consumeThreshold);
-      return t > 0 ? `满${item.consumeThreshold}元可用` : "无门槛使用";
-    
+  const t = Number(item.consumeThreshold);
+  return t > 0 ? `满${item.consumeThreshold}元可用` : "无门槛使用";
 }
-
 </script>
 
 <style scoped lang="scss">

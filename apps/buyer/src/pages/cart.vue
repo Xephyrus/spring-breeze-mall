@@ -6,7 +6,9 @@
       <div>
         <router-link to="/"><img :src="logoImg" /></router-link>
         <div>
-          购物车(<span>{{ goodsTotal }}</span>)
+          购物车(
+          <span>{{ goodsTotal }}</span>
+          )
         </div>
       </div>
       <div class="cart-steps">
@@ -23,188 +25,185 @@
       <!-- 购物车商品列表 -->
       <div class="cart-goods">
         <div class="cart-goods-table">
-        <div class="cart-goods-title">
-          <div class="width_60 cart-col-check">
-            <el-checkbox
-              v-model="allChecked"
-              @change="changeChecked(allChecked, 'all')"
-              >全选</el-checkbox
-            >
+          <div class="cart-goods-title">
+            <div class="width_60 cart-col-check">
+              <el-checkbox v-model="allChecked" @change="changeChecked(allChecked, 'all')">
+                全选
+              </el-checkbox>
+            </div>
+            <div class="goods-title">商品</div>
+            <div class="width_150">单价（元）</div>
+            <div class="width_100">数量</div>
+            <div class="width_150">小计</div>
+            <div class="cart-ops-col">操作</div>
           </div>
-          <div class="goods-title">商品</div>
-          <div class="width_150">单价（元）</div>
-          <div class="width_100">数量</div>
-          <div class="width_150">小计</div>
-          <div class="cart-ops-col">操作</div>
-        </div>
-        <div v-if="cartList.length === 0" class="cart-empty">
-          <p>购物车空空如也</p>
-          <router-link to="/">去选购&gt;</router-link>
-        </div>
-        <div v-else class="cart-goods-list-box">
-          <div
-            class="cart-shop-group"
-            v-for="(shop, index) in cartList"
-            :key="index"
-          >
-            <div class="shop-name">
-              <div class="width_60 cart-col-check">
-                <el-checkbox
-                  v-model="shop.checked"
-                  @change="changeChecked(shop.checked, 'shop', shop.storeId)"
-                ></el-checkbox>
+          <div v-if="cartList.length === 0" class="cart-empty">
+            <p>购物车空空如也</p>
+            <router-link to="/">去选购&gt;</router-link>
+          </div>
+          <div v-else class="cart-goods-list-box">
+            <div class="cart-shop-group" v-for="(shop, index) in cartList" :key="index">
+              <div class="shop-name">
+                <div class="width_60 cart-col-check">
+                  <el-checkbox
+                    v-model="shop.checked"
+                    @change="changeChecked(shop.checked, 'shop', shop.storeId)"
+                  ></el-checkbox>
+                </div>
+                <div class="shop-info">
+                  <span class="go-shop-page" @click="goShopPage(shop.storeId)">
+                    {{ shop.storeName }}
+                  </span>
+                  <span
+                    class="shop-coupon"
+                    v-if="shop.couponList?.length"
+                    :class="couponAvailable === index ? 'shop-coupon-show' : ''"
+                    @click.stop="showCoupon(shop.id, index)"
+                  >
+                    <!-- 优惠券模态框 -->
+                    <div v-if="couponAvailable === index">
+                      <div
+                        class="coupon-item"
+                        v-for="(item, couponIndex) in shop.couponList"
+                        :key="couponIndex"
+                      >
+                        <span v-if="item.couponType === 'PRICE'">￥{{ item.price }}</span>
+                        <span v-if="item.couponType === 'DISCOUNT'">
+                          {{ item.couponDiscount }}折
+                        </span>
+                        <span>
+                          {{
+                            Number(item.consumeThreshold) > 0
+                              ? "满" + item.consumeThreshold + "元可用"
+                              : "无门槛使用"
+                          }}
+                        </span>
+                        <el-button
+                          class="coupon-btn"
+                          size="small"
+                          type="primary"
+                          @click="receiveShopCoupon(item)"
+                          :disabled="!!item.disabled"
+                        >
+                          {{ item.disabled ? "已领取" : "领取" }}
+                        </el-button>
+                      </div>
+                    </div>
+                  </span>
+                  <div class="promotion-notice">{{ shop.promotionNotice }}</div>
+                </div>
               </div>
-              <div class="shop-info">
-                <span class="go-shop-page" @click="goShopPage(shop.storeId)">{{
-                  shop.storeName
-                }}</span>
-              <span
-                class="shop-coupon"
-                v-if="shop.couponList?.length"
-                :class="couponAvailable === index ? 'shop-coupon-show' : ''"
-                @click.stop="showCoupon(shop.id, index)"
+              <template
+                v-for="(goods, goodsIndex) in shop.skuList"
+                :key="goods.goodsSku?.id || goodsIndex"
               >
-                <!-- 优惠券模态框 -->
-                <div v-if="couponAvailable === index">
+                <div class="goods-item">
+                  <div class="width_60 cart-col-check">
+                    <el-checkbox
+                      v-model="goods.checked"
+                      @change="changeChecked(goods.checked, 'goods', goods.goodsSku?.id)"
+                    ></el-checkbox>
+                  </div>
                   <div
-                    class="coupon-item"
-                    v-for="(item, couponIndex) in shop.couponList"
-                    :key="couponIndex"
+                    class="goods-title"
+                    @click="goGoodsDetail(goods.goodsSku?.id, goods.goodsSku?.goodsId)"
                   >
-                    <span v-if="item.couponType === 'PRICE'"
-                      >￥{{ item.price }}</span>
-                    <span v-if="item.couponType === 'DISCOUNT'"
-                      >{{ item.couponDiscount }}折</span>
-                    <span>{{ Number(item.consumeThreshold) > 0 ? '满' + item.consumeThreshold + '元可用' : '无门槛使用' }}</span>
-                    <el-button
-                      class="coupon-btn"
+                    <img
+                      :src="
+                        goods.goodsSku?.thumbnail ||
+                        '../assets/images/goods-detail/item-detail-1.jpg'
+                      "
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <div>
+                      <p>
+                        {{ goods.goodsSku?.goodsName }}
+                      </p>
+                      <div class="promotion" v-if="getSeckill(goods)">
+                        <span>秒杀</span>
+                        <promotion
+                          :time="Number(getSeckill(goods)?.endTime)"
+                          type="cart"
+                        ></promotion>
+                      </div>
+                      <div class="promotion" v-if="getFullDiscount(goods)">
+                        <span>{{ getFullDiscountTag(goods) }}</span>
+                      </div>
+                      <div class="promotion" v-if="getSingleReduction(goods)">
+                        <span>单品立减</span>
+                        <p v-if="getSingleReduction(goods)?.fullMinus">
+                          每件立减{{ getSingleReduction(goods)?.fullMinus }}元
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="width_150 cart-col-price">
+                    {{ $filters.unitPrice(goods.purchasePrice, "￥") }}
+                  </div>
+                  <div class="width_100 cart-col-qty">
+                    <el-input-number
+                      :min="1"
                       size="small"
-                      type="primary"
-                      @click="receiveShopCoupon(item)"
-                      :disabled="!!item.disabled"
-                      >{{ item.disabled ? "已领取" : "领取" }}</el-button
-                    >
+                      v-model="goods.num"
+                      @change="changeNum(goods.num, goods.goodsSku?.id)"
+                    ></el-input-number>
+                    <div class="cart-qty-stock">
+                      {{ (goods.goodsSku?.quantity ?? 0) > 0 ? "有货" : "无货" }}
+                    </div>
+                  </div>
+                  <div class="width_150 cart-col-subtotal">
+                    {{ $filters.unitPrice(goods.subTotal, "￥") }}
+                  </div>
+                  <div class="cart-ops-col">
+                    <div v-if="!goods.errorMessage" class="cart-ops">
+                      <el-button
+                        size="small"
+                        class="cart-del-btn"
+                        @click="delGoods(goods.goodsSku?.id)"
+                      >
+                        删除
+                      </el-button>
+                      <el-button
+                        size="small"
+                        class="cart-collect-btn"
+                        :class="{ 'is-collected': goods.isCollected }"
+                        @click="handleCollect(goods)"
+                      >
+                        {{ goods.isCollected ? "已收藏" : "收藏" }}
+                      </el-button>
+                    </div>
+                  </div>
+                  <div class="error-goods" v-if="goods.errorMessage">
+                    <div>{{ goods.errorMessage }}</div>
+                    <el-button type="primary" @click="delGoods(goods.goodsSku?.id)">删除</el-button>
                   </div>
                 </div>
-              </span>
-              <div class="promotion-notice">{{ shop.promotionNotice }}</div>
-              </div>
+              </template>
             </div>
-            <template v-for="(goods, goodsIndex) in shop.skuList" :key="goods.goodsSku?.id || goodsIndex">
-              <div class="goods-item">
-              <div class="width_60 cart-col-check">
-                <el-checkbox
-                  v-model="goods.checked"
-                  @change="
-                    changeChecked(goods.checked, 'goods', goods.goodsSku?.id)
-                  "
-                ></el-checkbox>
-              </div>
-              <div
-                class="goods-title"
-                @click="
-                  goGoodsDetail(goods.goodsSku?.id, goods.goodsSku?.goodsId)
-                "
-              >
-                <img
-                  :src="
-                    goods.goodsSku?.thumbnail ||
-                    '../assets/images/goods-detail/item-detail-1.jpg'
-                  "
-                  loading="lazy"
-                  decoding="async"
-                />
-                <div>
-                  <p>
-                    {{ goods.goodsSku?.goodsName }}
-                  </p>
-                  <div class="promotion" v-if="getSeckill(goods)">
-                    <span>秒杀</span>
-                    <promotion
-                      :time="Number(getSeckill(goods)?.endTime)"
-                      type="cart"
-                    ></promotion>
-                  </div>
-                  <div class="promotion" v-if="getFullDiscount(goods)">
-                    <span>{{ getFullDiscountTag(goods) }}</span>
-                  </div>
-                  <div class="promotion" v-if="getSingleReduction(goods)">
-                    <span>单品立减</span>
-                    <p v-if="getSingleReduction(goods)?.fullMinus">
-                      每件立减{{ getSingleReduction(goods)?.fullMinus }}元
-                    </p>
-                  </div>
-                </div>
-              </div>
-              <div class="width_150 cart-col-price">
-                {{ $filters.unitPrice(goods.purchasePrice, "￥") }}
-              </div>
-              <div class="width_100 cart-col-qty">
-                <el-input-number
-                  :min="1"
-                  size="small"
-                  v-model="goods.num"
-                  @change="changeNum(goods.num, goods.goodsSku?.id)"
-                ></el-input-number>
-                <div class="cart-qty-stock">
-                  {{ (goods.goodsSku?.quantity ?? 0) > 0 ? "有货" : "无货" }}
-                </div>
-              </div>
-              <div class="width_150 cart-col-subtotal">
-                {{ $filters.unitPrice(goods.subTotal, "￥") }}
-              </div>
-              <div class="cart-ops-col">
-                <div v-if="!goods.errorMessage" class="cart-ops">
-                  <el-button
-                    size="small"
-                    class="cart-del-btn"
-                    @click="delGoods(goods.goodsSku?.id)"
-                    >删除</el-button
-                  >
-                  <el-button
-                    size="small"
-                    class="cart-collect-btn"
-                    :class="{ 'is-collected': goods.isCollected }"
-                    @click="handleCollect(goods)"
-                    >{{ goods.isCollected ? "已收藏" : "收藏" }}</el-button
-                  >
-                </div>
-              </div>
-              <div class="error-goods" v-if="goods.errorMessage">
-                <div>{{ goods.errorMessage }}</div>
-                <el-button type="primary" @click="delGoods(goods.goodsSku?.id)"
-                  >删除</el-button
-                >
-              </div>
-            </div>
-            </template>
           </div>
-        </div>
         </div>
         <!-- 底部支付栏 -->
         <div class="cart-goods-footer">
           <div>
             <div class="width_60 cart-col-check">
-              <el-checkbox
-                v-model="allChecked"
-                @change="changeChecked(allChecked, 'all')"
-                >全选</el-checkbox
-              >
+              <el-checkbox v-model="allChecked" @change="changeChecked(allChecked, 'all')">
+                全选
+              </el-checkbox>
             </div>
-            <div class="width_100 handle-btn" @click="delGoods()">
-              删除选中商品
-            </div>
+            <div class="width_100 handle-btn" @click="delGoods()">删除选中商品</div>
             <!-- <div class="width_100 handle-btn" @click="collectGoods">移到我的收藏</div> -->
-            <div class="width_100 handle-btn" @click="clearCart">
-              清空购物车
-            </div>
+            <div class="width_100 handle-btn" @click="clearCart">清空购物车</div>
           </div>
           <div>
             <div class="selected-count">
-              已选择<span>{{ checkedNum }}</span>件商品
+              已选择
+              <span>{{ checkedNum }}</span>
+              件商品
             </div>
             <div class="ml_20 save-price">
-              已节省<span>{{ $filters.unitPrice(priceDetailDTO.discountPrice, "￥") }}</span>
+              已节省
+              <span>{{ $filters.unitPrice(priceDetailDTO.discountPrice, "￥") }}</span>
             </div>
             <div class="ml_20 total-price">
               总价（不含运费）:
@@ -319,7 +318,7 @@ async function syncCartCollectionStatus() {
       } catch (e) {
         // 单个查询失败不影响其他商品
       }
-    })
+    }),
   );
 }
 // 收藏 / 取消收藏商品
@@ -442,8 +441,8 @@ function pay() {
   }
   const hasECoupon = cartList.value.some((shop) =>
     (shop.skuList || []).some(
-      (goods) => goods.checked && isECoupon(goods.goodsSku && goods.goodsSku.goodsType)
-    )
+      (goods) => goods.checked && isECoupon(goods.goodsSku && goods.goodsSku.goodsType),
+    ),
   );
   if (hasECoupon) {
     Message.warning("电子卡券请使用立即购买，不可通过购物车结算");
@@ -533,11 +532,13 @@ onMounted(() => {
   });
 });
 
-onMounted(() => { window.scrollTo(0, 0); });
+onMounted(() => {
+  window.scrollTo(0, 0);
+});
 </script>
 
 <style scoped lang="scss">
-.footer{
+.footer {
   margin-top: 10px;
 }
 /** logo 搜索 start **/
@@ -660,7 +661,7 @@ onMounted(() => { window.scrollTo(0, 0); });
       display: flex;
       align-items: center;
       padding: 8px 12px;
-      color: #171A26;
+      color: #171a26;
       font-size: 15px;
       font-weight: 600;
       position: relative;
@@ -781,7 +782,7 @@ onMounted(() => { window.scrollTo(0, 0); });
           flex-shrink: 0;
         }
         > div > p {
-          color: #171A26;
+          color: #171a26;
           font-size: 15px;
           line-height: 22px;
           text-align: left;
@@ -798,7 +799,7 @@ onMounted(() => { window.scrollTo(0, 0); });
         justify-content: center;
         flex-shrink: 0;
         text-align: center;
-        color: #171A26;
+        color: #171a26;
         font-size: 15px;
       }
       .cart-col-subtotal {
@@ -861,7 +862,7 @@ onMounted(() => { window.scrollTo(0, 0); });
     padding: 0 0 0 12px;
     line-height: 64px;
     justify-content: space-between;
-    color: #171A26;
+    color: #171a26;
     font-size: 14px;
     > div {
       display: flex;
@@ -976,7 +977,7 @@ onMounted(() => { window.scrollTo(0, 0); });
   padding: 0 4px !important;
   border: none !important;
   background: transparent !important;
-  color: #171A26 !important;
+  color: #171a26 !important;
   font-size: 14px !important;
 
   &:hover,
@@ -994,8 +995,4 @@ onMounted(() => { window.scrollTo(0, 0); });
 .el-input-number .el-input__inner {
   text-align: center;
 }
-
 </style>
-
-
-

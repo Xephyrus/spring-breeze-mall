@@ -3,8 +3,9 @@
     <div class="left">
       <div class="top-header" :style="{ background: options.left.bgColor }">
         <span>{{ options.left.title }}</span>
-        <span @click="linkTo(options.left.url)" class="hover-pointer"
-          >{{ options.left.secondTitle }} &gt;</span>
+        <span @click="linkTo(options.left.url)" class="hover-pointer">
+          {{ options.left.secondTitle }} &gt;
+        </span>
       </div>
       <div class="content">
         <div
@@ -25,8 +26,9 @@
     <div class="middle">
       <div class="top-header" :style="{ background: options.middle.bgColor }">
         <span>{{ options.middle.title }}</span>
-        <span class="hover-pointer" @click="linkTo(options.middle.url)"
-          >{{ options.middle.secondTitle }} &gt;</span>
+        <span class="hover-pointer" @click="linkTo(options.middle.url)">
+          {{ options.middle.secondTitle }} &gt;
+        </span>
       </div>
       <div class="content">
         <div
@@ -47,8 +49,9 @@
     <div class="right">
       <div class="top-header" :style="{ background: options.right.bgColor }">
         <span>{{ options.right.title }}</span>
-        <span @click="linkTo(options.right.url)" class="hover-pointer"
-          >{{ options.right.secondTitle }} &gt;</span>
+        <span @click="linkTo(options.right.url)" class="hover-pointer">
+          {{ options.right.secondTitle }} &gt;
+        </span>
       </div>
       <div class="content">
         <div
@@ -71,16 +74,16 @@
   </div>
 </template>
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref } from "vue";
 
 const props = defineProps({
   data: {
     type: Object,
-    default: null
-  }
-})
+    default: null,
+  },
+});
 
-const options = ref(props.data.options) // 装修数据
+const options = ref(props.data.options); // 装修数据
 </script>
 <style lang="scss" scoped>
 .new-goods {

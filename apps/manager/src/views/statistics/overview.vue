@@ -235,7 +235,7 @@ watch(
   () => {
     loadData();
   },
-  { deep: true, immediate: true }
+  { deep: true, immediate: true },
 );
 
 function clickBreadcrumb(item: BreadcrumbItem) {

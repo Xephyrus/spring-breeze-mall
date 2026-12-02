@@ -18,18 +18,8 @@
           align="center"
           reserve-selection
         />
-        <el-table-column
-          prop="id"
-          label="专题ID"
-          width="240"
-          show-overflow-tooltip
-        />
-        <el-table-column
-          prop="name"
-          label="专题名称"
-          min-width="260"
-          show-overflow-tooltip
-        />
+        <el-table-column prop="id" label="专题ID" width="240" show-overflow-tooltip />
+        <el-table-column prop="name" label="专题名称" min-width="260" show-overflow-tooltip />
         <el-table-column label="状态" width="120" align="center">
           <template #default="{ row }">
             <el-tag :type="row.pageShow === 'OPEN' ? 'success' : 'info'" size="small">

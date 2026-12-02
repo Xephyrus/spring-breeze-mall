@@ -56,11 +56,7 @@
         <el-table-column prop="memberCount" label="分组人数" width="110" align="center">
           <template #default="{ row }">
             <template v-if="row">
-              <a
-                v-if="row.memberCount > 0"
-                class="link-text"
-                @click="viewGroupMembers(row)"
-              >
+              <a v-if="row.memberCount > 0" class="link-text" @click="viewGroupMembers(row)">
                 {{ row.memberCount }}
               </a>
               <span v-else>{{ row.memberCount ?? 0 }}</span>
@@ -97,7 +93,15 @@
 
       <!-- 底部分页 -->
       <div class="pagination-wrap mt_10">
-        <TablePager v-model:page="searchForm.pageNumber" v-model:size="searchForm.pageSize" :total="total" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[20, 50, 100]" @current-change="handleCurrentChange" @size-change="handleSizeChange" />
+        <TablePager
+          v-model:page="searchForm.pageNumber"
+          v-model:size="searchForm.pageSize"
+          :total="total"
+          layout="total, sizes, prev, pager, next, jumper"
+          :page-sizes="[20, 50, 100]"
+          @current-change="handleCurrentChange"
+          @size-change="handleSizeChange"
+        />
       </div>
     </el-card>
 
@@ -131,9 +135,7 @@
       </el-form>
       <template #footer>
         <el-button @click="addFlag = false">取消</el-button>
-        <el-button type="primary" :loading="submitAddLoading" @click="submitAdd">
-          确定
-        </el-button>
+        <el-button type="primary" :loading="submitAddLoading" @click="submitAdd">确定</el-button>
       </template>
     </el-dialog>
 
@@ -170,9 +172,7 @@
       </el-form>
       <template #footer>
         <el-button @click="editFlag = false">取消</el-button>
-        <el-button type="primary" :loading="submitEditLoading" @click="submitEdit">
-          确定
-        </el-button>
+        <el-button type="primary" :loading="submitEditLoading" @click="submitEdit">确定</el-button>
       </template>
     </el-dialog>
   </div>
@@ -194,7 +194,6 @@ type GroupRow = {
 };
 
 defineOptions({ name: "memberGroup" });
-
 
 type ApiResult<T = unknown> = {
   success?: boolean;
@@ -278,8 +277,6 @@ const rulesAdd = reactive({
 const rulesEdit = reactive({
   groupName: [{ required: true, message: "请输入分组名称", trigger: "blur" }],
 });
-
-
 
 function openAdd() {
   addFlag.value = true;

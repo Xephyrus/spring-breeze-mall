@@ -50,7 +50,7 @@ watch(
   () => props.src,
   () => {
     observe();
-  }
+  },
 );
 
 function disconnect() {
@@ -79,7 +79,7 @@ function observe() {
       currentSrc.value = props.src;
       disconnect();
     },
-    { rootMargin: "160px 0px" }
+    { rootMargin: "160px 0px" },
   );
   if (rootEl.value) observer.observe(rootEl.value);
 }

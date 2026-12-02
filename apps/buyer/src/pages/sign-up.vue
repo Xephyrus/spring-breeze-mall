@@ -6,7 +6,10 @@
           <img :src="logoImg" @click="$router.push('/')" />
           <div>欢迎注册</div>
         </div>
-        <div class="to-login">已有账号？<a @click.stop="$router.push('login')">立即登录</a></div>
+        <div class="to-login">
+          已有账号？
+          <a @click.stop="$router.push('login')">立即登录</a>
+        </div>
       </div>
     </div>
     <div class="signup-banner">
@@ -16,20 +19,12 @@
         alt=""
       />
       <div class="signup-card">
-        <el-form
-          ref="formRegistRef"
-          :model="formRegist"
-          :rules="ruleInline"
-          class="signup-form"
-        >
+        <el-form ref="formRegistRef" :model="formRegist" :rules="ruleInline" class="signup-form">
           <el-form-item prop="username">
-            <el-input
-              type="text"
-              v-model="formRegist.username"
-              clearable
-              placeholder="用户名"
-            >
-              <template #prepend><el-icon><User /></el-icon></template>
+            <el-input type="text" v-model="formRegist.username" clearable placeholder="用户名">
+              <template #prepend>
+                <el-icon><User /></el-icon>
+              </template>
             </el-input>
           </el-form-item>
           <el-form-item prop="password">
@@ -39,34 +34,36 @@
               clearable
               placeholder="请输入大于6位密码"
             >
-              <template #prepend><el-icon><Lock /></el-icon></template>
+              <template #prepend>
+                <el-icon><Lock /></el-icon>
+              </template>
             </el-input>
           </el-form-item>
           <el-form-item prop="mobilePhone">
-            <el-input
-              type="text"
-              v-model="formRegist.mobilePhone"
-              clearable
-              placeholder="手机号"
-            >
-              <template #prepend><el-icon><Iphone /></el-icon></template>
+            <el-input type="text" v-model="formRegist.mobilePhone" clearable placeholder="手机号">
+              <template #prepend>
+                <el-icon><Iphone /></el-icon>
+              </template>
             </el-input>
           </el-form-item>
           <el-form-item prop="code">
-            <el-input
-              type="text"
-              v-model="formRegist.code"
-              clearable
-              placeholder="手机验证码"
-            >
-              <template #prepend><el-icon style="font-weight: bold"><Document /></el-icon></template>
-              <template #append><el-button @click.stop="sendCode">{{ codeMsg }}</el-button></template>
+            <el-input type="text" v-model="formRegist.code" clearable placeholder="手机验证码">
+              <template #prepend>
+                <el-icon style="font-weight: bold"><Document /></el-icon>
+              </template>
+              <template #append>
+                <el-button @click.stop="sendCode">{{ codeMsg }}</el-button>
+              </template>
             </el-input>
           </el-form-item>
           <el-form-item>
             <el-button class="signup-btn" @click="handleRegist">注册</el-button>
           </el-form-item>
-          <p class="agreement">点击注册，表示您同意《<router-link to="/article?id=1371992704333905920">商城用户协议</router-link>》</p>
+          <p class="agreement">
+            点击注册，表示您同意《
+            <router-link to="/article?id=1371992704333905920">商城用户协议</router-link>
+            》
+          </p>
         </el-form>
         <Verify
           ref="verify"
@@ -83,8 +80,8 @@
         <router-link to="/article?id=1371992704333905920" class="item">条款</router-link>
       </div>
       <div type="flex" justify="center" class="copyright">
-        Copyright © {{year}} - Present
-        <a href="https://pickmall.cn" target="_blank" style="margin: 0 5px">{{config.title}}</a>
+        Copyright © {{ year }} - Present
+        <a href="https://pickmall.cn" target="_blank" style="margin: 0 5px">{{ config.title }}</a>
         版权所有
       </div>
     </div>
@@ -99,15 +96,15 @@ import { useRouter } from "vue-router";
 import { Message } from "@/utils/message";
 import { asObject } from "@/types/vo/common";
 import * as RegExp from "@spring-breeze/shared/regexp";
-import { md5 } from '@/plugins/md5.js';
-import * as apiLogin from '@/api/login.js';
-import { sendSms } from '@/api/common.js';
-import Verify from '@/components/verify/index.vue';
-import { User, Lock, Iphone, Document } from '@element-plus/icons-vue';
-import config from '@/config';
-import { useAppStore } from '@/stores/app';
+import { md5 } from "@/plugins/md5.js";
+import * as apiLogin from "@/api/login.js";
+import { sendSms } from "@/api/common.js";
+import Verify from "@/components/verify/index.vue";
+import { User, Lock, Iphone, Document } from "@element-plus/icons-vue";
+import config from "@/config";
+import { useAppStore } from "@/stores/app";
 
-defineOptions({ name: 'sign-up' });
+defineOptions({ name: "sign-up" });
 
 const router = useRouter();
 
@@ -119,33 +116,33 @@ const year = new Date().getFullYear();
 
 const formRegist = reactive<LoginForm & { mobilePhone?: string; code?: string }>({
   // 注册表单
-  mobilePhone: '',
-  code: '',
-  username: '',
-  password: ''
+  mobilePhone: "",
+  code: "",
+  username: "",
+  password: "",
 });
 
 const ruleInline = {
   // 验证规则
-  username: [{ required: true, message: '请输入用户名' }],
+  username: [{ required: true, message: "请输入用户名" }],
   password: [
-    { required: true, message: '请输入密码' },
-    { type: 'string', min: 6, message: '密码不能少于6位' }
+    { required: true, message: "请输入密码" },
+    { type: "string", min: 6, message: "密码不能少于6位" },
   ],
   mobilePhone: [
-    { required: true, message: '请输入手机号码' },
+    { required: true, message: "请输入手机号码" },
     {
       pattern: RegExp.mobile,
-      trigger: 'blur',
-      message: '请输入正确的手机号'
-    }
+      trigger: "blur",
+      message: "请输入正确的手机号",
+    },
   ],
-  code: [{ required: true, message: '请输入手机验证码' }]
+  code: [{ required: true, message: "请输入手机验证码" }],
 };
 
 const verifyStatus = ref(false); // 是否验证通过
-const verifyType = ref('REGISTER'); // 验证状态
-const codeMsg = ref('发送验证码'); // 提示文字
+const verifyType = ref("REGISTER"); // 验证状态
+const codeMsg = ref("发送验证码"); // 提示文字
 const interval = ref<ReturnType<typeof setInterval> | null>(null); // 定时器
 const time = ref(60); // 倒计时
 
@@ -164,73 +161,80 @@ function hideVerify() {
 }
 
 // 注册
-function handleRegist () {
+function handleRegist() {
   const form = formRegistRef.value;
   if (!form) return;
-  form.validate((valid) => {
-    if (!valid) {
-      return;
-    }
-    const data = JSON.parse(JSON.stringify(formRegist));
-    data.password = md5(data.password);
-    apiLogin.regist(data).then((res) => {
-      if (res.success) {
-        Message.success('注册成功!');
-        router.push('login');
-      } else {
-        Message.warning(res.message || '注册失败');
+  form
+    .validate((valid) => {
+      if (!valid) {
+        return;
       }
-    }).catch((err) => {
-      console.warn('注册请求失败', err);
+      const data = JSON.parse(JSON.stringify(formRegist));
+      data.password = md5(data.password);
+      apiLogin
+        .regist(data)
+        .then((res) => {
+          if (res.success) {
+            Message.success("注册成功!");
+            router.push("login");
+          } else {
+            Message.warning(res.message || "注册失败");
+          }
+        })
+        .catch((err) => {
+          console.warn("注册请求失败", err);
+        });
+    })
+    .catch(() => {
+      // 表单校验使用回调模式，此 catch 仅为兜底
     });
-  }).catch(() => {
-    // 表单校验使用回调模式，此 catch 仅为兜底
-  });
 }
 
 // 发送短信验证码
-function sendCode () {
+function sendCode() {
   if (time.value !== 60) return;
   const mobilePhone = formRegist.mobilePhone;
   if (!mobilePhone) {
-    Message.warning('请先填写手机号');
+    Message.warning("请先填写手机号");
     return;
   }
   if (!RegExp.mobile.test(mobilePhone)) {
-    Message.warning('请输入正确的手机号');
+    Message.warning("请输入正确的手机号");
     return;
   }
   verify.value?.init();
 }
 
-function dispatchSms () {
+function dispatchSms() {
   sendSms({
     mobile: formRegist.mobilePhone,
-    verificationEnums: 'REGISTER'
-  }).then(res => {
-    if (res.success) {
-      Message.success('验证码发送成功');
-      interval.value = setInterval(() => {
-        time.value--;
-        if (time.value === 0) {
-          time.value = 60;
-          codeMsg.value = '重新发送';
-          verifyStatus.value = false;
-          if (interval.value != null) clearInterval(interval.value);
-        } else {
-          codeMsg.value = String(time.value);
-        }
-      }, 1000);
-    } else {
+    verificationEnums: "REGISTER",
+  })
+    .then((res) => {
+      if (res.success) {
+        Message.success("验证码发送成功");
+        interval.value = setInterval(() => {
+          time.value--;
+          if (time.value === 0) {
+            time.value = 60;
+            codeMsg.value = "重新发送";
+            verifyStatus.value = false;
+            if (interval.value != null) clearInterval(interval.value);
+          } else {
+            codeMsg.value = String(time.value);
+          }
+        }, 1000);
+      } else {
+        verifyStatus.value = false;
+        Message.warning(res.message || "验证码发送失败");
+      }
+    })
+    .catch(() => {
       verifyStatus.value = false;
-      Message.warning(res.message || '验证码发送失败');
-    }
-  }).catch(() => {
-    verifyStatus.value = false;
-  });
+    });
 }
 
-function verifyChange (con: unknown) {
+function verifyChange(con: unknown) {
   // 拼图验证码组件回传 { status, distance }
   if (!asObject(con).status) return;
   hideVerify();
@@ -281,7 +285,7 @@ onMounted(() => {
     border-left: 1px solid #e5e5e5;
     font-size: 18px;
     font-weight: 600;
-    color: #171A26;
+    color: #171a26;
     line-height: 24px;
   }
 }
@@ -357,7 +361,7 @@ onMounted(() => {
   :deep(.el-input__inner) {
     height: 48px;
     font-size: 16px;
-    color: #171A26;
+    color: #171a26;
   }
 
   :deep(.el-input-group__prepend) {

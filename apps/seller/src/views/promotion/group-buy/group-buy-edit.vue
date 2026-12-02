@@ -40,7 +40,12 @@
         </el-form-item>
         <el-form-item label="限购数量" prop="limitNum">
           <div class="form-field-block">
-            <el-input v-model="form.limitNum" type="number" style="width: 260px" placeholder="请输入限购数量">
+            <el-input
+              v-model="form.limitNum"
+              type="number"
+              style="width: 260px"
+              placeholder="请输入限购数量"
+            >
               <template #append>件/人</template>
             </el-input>
             <div class="form-tip">若设置为0，则为不限制购买数量。</div>
@@ -48,7 +53,10 @@
         </el-form-item>
         <el-form-item label="虚拟成团" prop="fictitious">
           <div class="form-field-block">
-            <el-radio-group :model-value="form.fictitious" @update:model-value="(v) => (form.fictitious = Number(v))">
+            <el-radio-group
+              :model-value="form.fictitious"
+              @update:model-value="(v) => (form.fictitious = Number(v))"
+            >
               <el-radio-button :value="1">开启</el-radio-button>
               <el-radio-button :value="0">关闭</el-radio-button>
             </el-radio-group>

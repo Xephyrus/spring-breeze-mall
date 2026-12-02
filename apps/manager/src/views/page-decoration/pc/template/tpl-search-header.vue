@@ -33,13 +33,13 @@
         </div>
 
         <!-- 搜索输入框与按钮 -->
-        <div class="search-box" :class="{ 'tab-store-active': (activeTab || options.defaultSearchType || 'goods') === 'store' }">
-          <input
-            type="text"
-            class="mock-input"
-            :placeholder="placeholderText"
-            readonly
-          />
+        <div
+          class="search-box"
+          :class="{
+            'tab-store-active': (activeTab || options.defaultSearchType || 'goods') === 'store',
+          }"
+        >
+          <input type="text" class="mock-input" :placeholder="placeholderText" readonly />
           <button type="button" class="search-btn">
             <el-icon><Search /></el-icon>
             <span>搜索</span>
@@ -47,25 +47,24 @@
         </div>
 
         <!-- 热门推荐词 -->
-        <div class="hot-words" v-if="options.showHotWords !== false && (activeTab || options.defaultSearchType || 'goods') === 'goods' && hotWordsList.length">
-          <span
-            v-for="(w, idx) in hotWordsList"
-            :key="idx"
-            class="hot-w"
-          >
+        <div
+          class="hot-words"
+          v-if="
+            options.showHotWords !== false &&
+            (activeTab || options.defaultSearchType || 'goods') === 'goods' &&
+            hotWordsList.length
+          "
+        >
+          <span v-for="(w, idx) in hotWordsList" :key="idx" class="hot-w">
             {{ w }}
           </span>
         </div>
       </div>
 
       <!-- 3. 购物车入口（紧凑跟随在搜索框右侧，带数量徽标） -->
-      <div
-        class="cart-btn"
-        v-if="options.showCart !== false"
-        :style="cartBtnStyle"
-      >
+      <div class="cart-btn" v-if="options.showCart !== false" :style="cartBtnStyle">
         <el-icon class="cart-icon"><ShoppingCart /></el-icon>
-        <span class="cart-text">{{ options.cartText || '购物车' }}</span>
+        <span class="cart-text">{{ options.cartText || "购物车" }}</span>
         <span class="cart-count">0</span>
       </div>
     </div>
@@ -73,39 +72,39 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
-import { Search, ShoppingCart } from '@element-plus/icons-vue';
+import { computed, ref, watch } from "vue";
+import { Search, ShoppingCart } from "@element-plus/icons-vue";
 
 const props = defineProps({
   options: {
     type: Object,
-    default: () => ({})
+    default: () => ({}),
   },
   componentStyle: {
     type: Object,
-    default: () => ({})
-  }
+    default: () => ({}),
+  },
 });
 
-const activeTab = ref(props.options?.defaultSearchType || 'goods');
+const activeTab = ref(props.options?.defaultSearchType || "goods");
 
 watch(
   () => props.options?.defaultSearchType,
   (v: unknown) => {
     if (v) activeTab.value = v;
-  }
+  },
 );
 
 const placeholderText = computed(() => {
-  const currentType = activeTab.value || props.options?.defaultSearchType || 'goods';
-  if (currentType === 'store') {
+  const currentType = activeTab.value || props.options?.defaultSearchType || "goods";
+  if (currentType === "store") {
     const sph = props.options?.storePlaceholder;
-    if (!sph || sph === '请输入店铺名称、品牌或经营范围') return '请输入店铺名称';
+    if (!sph || sph === "请输入店铺名称、品牌或经营范围") return "请输入店铺名称";
     return sph;
   }
   const ph = props.options?.placeholder;
-  if (!ph || ph === '搜索品牌或商品' || ph === '请输入商品名称、品牌或型号') {
-    return '请输入商品名称';
+  if (!ph || ph === "搜索品牌或商品" || ph === "请输入商品名称、品牌或型号") {
+    return "请输入商品名称";
   }
   return ph;
 });
@@ -114,23 +113,23 @@ const hotWordsList = computed(() => {
   if (Array.isArray(props.options?.hotWords) && props.options.hotWords.length) {
     return props.options.hotWords;
   }
-  return ['iPhone 16 Pro', '小棕瓶', '戴森吹风机', '华为Mate 70', '五粮液', '跑鞋'];
+  return ["iPhone 16 Pro", "小棕瓶", "戴森吹风机", "华为Mate 70", "五粮液", "跑鞋"];
 });
 
 const customStyle = computed(() => {
   const s = props.componentStyle || {};
   return {
-    backgroundColor: s.backgroundColor || '#ffffff',
-    minHeight: `${s.height || 120}px`
+    backgroundColor: s.backgroundColor || "#ffffff",
+    minHeight: `${s.height || 120}px`,
   };
 });
 
 const cartBtnStyle = computed(() => {
   const o = props.options || {};
   return {
-    backgroundColor: o.cartBgColor || '#ffffff',
-    borderColor: o.cartBorderColor || '#e2e8f0',
-    color: o.cartTextColor || '#334155'
+    backgroundColor: o.cartBgColor || "#ffffff",
+    borderColor: o.cartBorderColor || "#e2e8f0",
+    color: o.cartTextColor || "#334155",
   };
 });
 </script>
@@ -171,7 +170,7 @@ const cartBtnStyle = computed(() => {
       .text-logo {
         font-size: 26px;
         font-weight: 800;
-        color: #409EFF;
+        color: #409eff;
         letter-spacing: -0.5px;
         line-height: 1;
       }
@@ -201,12 +200,12 @@ const cartBtnStyle = computed(() => {
           user-select: none;
 
           &:hover {
-            color: #409EFF;
+            color: #409eff;
           }
 
           &.active {
             color: #ffffff;
-            background: #409EFF;
+            background: #409eff;
             font-weight: 600;
           }
         }
@@ -214,7 +213,7 @@ const cartBtnStyle = computed(() => {
 
       .search-box {
         display: flex;
-        border: 2px solid #409EFF;
+        border: 2px solid #409eff;
         border-radius: 0 4px 4px 4px;
         overflow: hidden;
         height: 40px;
@@ -239,7 +238,7 @@ const cartBtnStyle = computed(() => {
         }
 
         .search-btn {
-          background: #409EFF;
+          background: #409eff;
           color: #ffffff;
           border: none;
           padding: 0 24px;
@@ -273,7 +272,7 @@ const cartBtnStyle = computed(() => {
           transition: color 0.15s;
 
           &:hover {
-            color: #409EFF;
+            color: #409eff;
           }
         }
       }
@@ -298,7 +297,7 @@ const cartBtnStyle = computed(() => {
 
       .cart-icon {
         font-size: 16px;
-        color: #409EFF;
+        color: #409eff;
       }
 
       .cart-text {
@@ -306,7 +305,7 @@ const cartBtnStyle = computed(() => {
       }
 
       .cart-count {
-        background: #409EFF;
+        background: #409eff;
         color: #ffffff;
         font-size: 11px;
         font-weight: 700;
@@ -317,8 +316,8 @@ const cartBtnStyle = computed(() => {
       }
 
       &:hover {
-        border-color: #409EFF;
-        color: #409EFF;
+        border-color: #409eff;
+        color: #409eff;
       }
     }
   }

@@ -3,5 +3,5 @@
   <div></div>
 </template>
 <script setup lang="ts">
-defineOptions({ name: 'UserCardMessage' })
+defineOptions({ name: "UserCardMessage" });
 </script>

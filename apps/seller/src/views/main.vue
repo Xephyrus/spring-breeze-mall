@@ -14,22 +14,24 @@
       <div class="main-header">
         <div class="header-avator-con">
           <div class="user-dropdown-menu-con">
-            <el-row
-              justify="end"
-              align="middle"
-              class="user-dropdown-innercon"
-            >
+            <el-row justify="end" align="middle" class="user-dropdown-innercon">
               <store-qrcode />
               <ul class="nav-list">
                 <li class="nav-item">
                   <el-tooltip
-                    :content="unreadMessageCount > 0 ? `有 ${unreadMessageCount} 条未读消息` : '暂无未读消息'"
+                    :content="
+                      unreadMessageCount > 0
+                        ? `有 ${unreadMessageCount} 条未读消息`
+                        : '暂无未读消息'
+                    "
                     placement="bottom"
                   >
                     <button
                       type="button"
                       class="header-icon-button header-message-btn"
-                      :aria-label="unreadMessageCount > 0 ? `有 ${unreadMessageCount} 条未读消息` : '消息中心'"
+                      :aria-label="
+                        unreadMessageCount > 0 ? `有 ${unreadMessageCount} 条未读消息` : '消息中心'
+                      "
                       @click="openMessagePage"
                     >
                       <el-badge
@@ -61,7 +63,7 @@
                   >
                     <el-icon><UserFilled /></el-icon>
                   </el-avatar>
-                  <span class="header-store-name">{{ userInfo.storeName || '我的店铺' }}</span>
+                  <span class="header-store-name">{{ userInfo.storeName || "我的店铺" }}</span>
                 </div>
                 <template #dropdown>
                   <el-dropdown-menu>
@@ -156,17 +158,17 @@ const currentPageTitle = computed(() => {
     if (type === "FULL_RATE") return isDetail ? "满折活动详情" : "添加满折活动";
     return isDetail ? "满减活动详情" : "添加满减活动";
   }
-  return route.meta.title || pageTagsList.value.find((item) => item.name === route.name)?.title || '工作台';
+  return (
+    route.meta.title ||
+    pageTagsList.value.find((item) => item.name === route.name)?.title ||
+    "工作台"
+  );
 });
 
 const navigationItems = computed(() => flattenNavigation(appStore.navigationMenus || []));
 
 const currentPathParts = computed(() => {
-  const matched = findNavigationItem(
-    navigationItems.value,
-    String(route.name ?? ""),
-    route.query,
-  );
+  const matched = findNavigationItem(navigationItems.value, String(route.name ?? ""), route.query);
   const rawParts = matched
     ? [
         matched.topTitle,
@@ -254,9 +256,7 @@ function init(): void {
   }
   const cachedLogo = localStorage.getItem(STORAGE_KEYS.sellerLogoImg);
   storeSideLogo.value =
-    cachedLogo && cachedLogo !== "undefined" && cachedLogo !== "null"
-      ? cachedLogo
-      : defaultLogo;
+    cachedLogo && cachedLogo !== "undefined" && cachedLogo !== "null" ? cachedLogo : defaultLogo;
   util.title(String(currentPageTitle.value ?? ""));
   applyFavicon(localStorage.getItem(STORAGE_KEYS.sellerIconImg));
 

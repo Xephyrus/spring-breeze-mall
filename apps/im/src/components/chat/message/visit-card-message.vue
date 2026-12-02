@@ -9,11 +9,15 @@
       </div>
       <div class="tools flex-center">
         <span class="flex-center pointer">
-          <legacy-el-icon name="el-icon-plus" /> 加好友
+          <legacy-el-icon name="el-icon-plus" />
+          加好友
         </span>
       </div>
     </div>
-    <div class="sign"><span>个性签名 : </span>{{ sign }}</div>
+    <div class="sign">
+      <span>个性签名 :</span>
+      {{ sign }}
+    </div>
     <div class="share no-select ellipsis">
       <a class="pointer" @click="openVisitCard(friendId)">你是谁?</a>
       分享了用户名片，可点击添加好友 ...
@@ -23,26 +27,20 @@
 <script setup lang="ts">
 import { ref } from "vue";
 
-defineOptions({ name: 'VisitCardMessage' });
+defineOptions({ name: "VisitCardMessage" });
 
-const emit = defineEmits(['openVisitCard']);
+const emit = defineEmits(["openVisitCard"]);
 
 const friendId = ref(0);
 
-const avatar = ref(
-  'http://im-serve0.gzydong.club/static/image/sys-head/2019012107542668696.jpg'
-);
+const avatar = ref("http://im-serve0.gzydong.club/static/image/sys-head/2019012107542668696.jpg");
 
-const sign = ref(
-  '这个社会，是赢家通吃，输者一无所有，社会，永远都是只以成败论英雄。'
-);
+const sign = ref("这个社会，是赢家通吃，输者一无所有，社会，永远都是只以成败论英雄。");
 
-const nickname = ref(
-  '氨基酸纳氨基酸纳氨基酸纳氨基酸纳氨基酸纳氨基酸纳氨基酸纳氨基酸纳'
-);
+const nickname = ref("氨基酸纳氨基酸纳氨基酸纳氨基酸纳氨基酸纳氨基酸纳氨基酸纳氨基酸纳");
 
 function openVisitCard(userId: number) {
-  emit('openVisitCard', userId)
+  emit("openVisitCard", userId);
 }
 </script>
 <style lang="scss" scoped>

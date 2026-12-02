@@ -16,10 +16,7 @@ const px = (v: unknown) => `${(Number(v) || 0) / 2}px`;
 
 defineOptions({ name: "tpl_blank" });
 
-const props = withDefaults(
-  defineProps<{ res?: Record<string, unknown> }>(),
-  { res: () => ({}) }
-);
+const props = withDefaults(defineProps<{ res?: Record<string, unknown> }>(), { res: () => ({}) });
 
 const blankBg = computed(() => {
   const res = props.res || {};

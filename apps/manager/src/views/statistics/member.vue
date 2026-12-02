@@ -191,7 +191,7 @@ const metricList = computed(() =>
   metricDefs.value.map((def) => ({
     ...def,
     metric: overview.value[def.key] || {},
-  }))
+  })),
 );
 
 watch(
@@ -199,7 +199,7 @@ watch(
   () => {
     loadData();
   },
-  { deep: true }
+  { deep: true },
 );
 
 onMounted(() => {
@@ -299,20 +299,11 @@ function renderTrendChart(list: TrendItem[]) {
       showCrosshairs: true,
       shared: true,
     });
-    trendChart.value
-      .line()
-      .position("date*newlyAdded")
-      .color("title")
-      .shape("smooth");
-    trendChart.value
-      .point()
-      .position("date*newlyAdded")
-      .color("title")
-      .shape("circle")
-      .style({
-        stroke: "#fff",
-        lineWidth: 1,
-      });
+    trendChart.value.line().position("date*newlyAdded").color("title").shape("smooth");
+    trendChart.value.point().position("date*newlyAdded").color("title").shape("circle").style({
+      stroke: "#fff",
+      lineWidth: 1,
+    });
     trendChart.value.render();
   });
 }

@@ -75,17 +75,16 @@ function setupSetting() {
   }).then((res) => {
     if (res.success) {
       ElMessage.success("保存成功!");
-      } else {
+    } else {
       ElMessage.error(res?.message || "保存失败");
-      }
+    }
   });
 }
 
 function init() {
   const setting = JSON.parse(props.res || "{}");
   const items = setting.qqConnectSettingItemList;
-  formValidate.value =
-    Array.isArray(items) && items.length ? items : DEFAULT_QQ_CONNECT_ITEMS;
+  formValidate.value = Array.isArray(items) && items.length ? items : DEFAULT_QQ_CONNECT_ITEMS;
   ruleValidate.value = {
     appId: [{ required: true, message: "请填写必填项", trigger: "blur" }],
     appKey: [{ required: true, message: "请填写必填项", trigger: "blur" }],
@@ -130,7 +129,7 @@ init();
   padding-bottom: 10px;
   flex-direction: column;
   align-items: center;
-  :deep(.el-button){
+  :deep(.el-button) {
     width: 100px;
   }
 }

@@ -1,11 +1,5 @@
 <template>
-  <div
-    class="verify-content"
-    v-if="show"
-    @mousemove="mouseMove"
-    @mouseup="mouseUp"
-    @click.stop
-  >
+  <div class="verify-content" v-if="show" @mousemove="mouseMove" @mouseup="mouseUp" @click.stop>
     <div
       class="imgBox"
       :style="{
@@ -25,10 +19,7 @@
       <el-icon class="refresh" @click="init"><Refresh /></el-icon>
     </div>
     <div class="handle" :style="{ width: data.originalWidth + 'px' }">
-      <span
-        class="bgcolor"
-        :style="{ width: distance + 'px', background: bgColor }"
-      ></span>
+      <span class="bgcolor" :style="{ width: distance + 'px', background: bgColor }"></span>
       <span class="swiper" :style="{ left: distance + 'px' }" @mousedown="mouseDown">
         <el-icon><DArrowRight /></el-icon>
       </span>
@@ -81,7 +72,7 @@ watch(
   (v) => {
     type.value = v;
   },
-  { immediate: true }
+  { immediate: true },
 );
 
 function mouseDown(e: MouseEvent) {

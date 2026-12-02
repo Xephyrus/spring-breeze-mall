@@ -10,7 +10,12 @@
         @keyup.enter="handleSearch"
       >
         <el-form-item label="商品名称" prop="goodsName">
-          <el-input v-model="searchForm.goodsName" placeholder="请输入商品名称" clearable style="width: 240px" />
+          <el-input
+            v-model="searchForm.goodsName"
+            placeholder="请输入商品名称"
+            clearable
+            style="width: 240px"
+          />
         </el-form-item>
         <el-form-item label="商品编号" prop="id">
           <el-input v-model="searchForm.id" placeholder="商品编号" clearable style="width: 200px" />
@@ -30,7 +35,13 @@
             <img
               :src="row.original"
               alt="加载图片失败"
-              style="cursor: pointer; width: 80px; height: 60px; margin: 10px 0; object-fit: contain"
+              style="
+                cursor: pointer;
+                width: 80px;
+                height: 60px;
+                margin: 10px 0;
+                object-fit: contain;
+              "
             />
           </template>
         </el-table-column>
@@ -59,7 +70,12 @@
           layout="total, sizes, prev, pager, next, jumper"
           size="small"
           @current-change="getDataList"
-          @size-change="() => { searchForm.pageNumber = 1; getDataList(); }"
+          @size-change="
+            () => {
+              searchForm.pageNumber = 1;
+              getDataList();
+            }
+          "
         />
       </div>
     </el-card>
@@ -97,14 +113,14 @@ const { loading, data, total, searchForm, getDataList, handleSearch, resetSearch
       id: "",
       saveType: "TEMPLATE",
     },
-  }
+  },
 );
 
 watch(
   () => route.query,
   () => {
     getDataList();
-  }
+  },
 );
 
 function editGoods(v: { id?: string | number }): void {

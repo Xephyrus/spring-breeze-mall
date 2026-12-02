@@ -39,7 +39,11 @@
                 :class="{ active: firstItem.layout === opt.value }"
                 @click="changeLayout(opt.value)"
               >
-                <span class="ly-ico" :class="'ly-' + opt.value"><i></i><i></i><i></i></span>
+                <span class="ly-ico" :class="'ly-' + opt.value">
+                  <i></i>
+                  <i></i>
+                  <i></i>
+                </span>
               </div>
             </div>
           </div>
@@ -51,9 +55,24 @@
         <div class="ctrl-row">
           <div class="ctrl-label">展示信息</div>
           <div class="ctrl-body">
-            <el-checkbox :model-value="firstItem.showName" @update:model-value="(v) => (firstItem.showName = Boolean(v))">商品名称</el-checkbox>
-            <el-checkbox :model-value="firstItem.showPrice" @update:model-value="(v) => (firstItem.showPrice = Boolean(v))">商品价格</el-checkbox>
-            <el-checkbox :model-value="firstItem.showSales" @update:model-value="(v) => (firstItem.showSales = Boolean(v))">已售数量</el-checkbox>
+            <el-checkbox
+              :model-value="firstItem.showName"
+              @update:model-value="(v) => (firstItem.showName = Boolean(v))"
+            >
+              商品名称
+            </el-checkbox>
+            <el-checkbox
+              :model-value="firstItem.showPrice"
+              @update:model-value="(v) => (firstItem.showPrice = Boolean(v))"
+            >
+              商品价格
+            </el-checkbox>
+            <el-checkbox
+              :model-value="firstItem.showSales"
+              @update:model-value="(v) => (firstItem.showSales = Boolean(v))"
+            >
+              已售数量
+            </el-checkbox>
           </div>
         </div>
       </div>
@@ -133,7 +152,10 @@
         <div class="ctrl-row">
           <div class="ctrl-label">选择方式</div>
           <div class="ctrl-body">
-            <el-radio-group :model-value="firstItem.dataMode" @update:model-value="(v) => (firstItem.dataMode = String(v ?? ''))">
+            <el-radio-group
+              :model-value="firstItem.dataMode"
+              @update:model-value="(v) => (firstItem.dataMode = String(v ?? ''))"
+            >
               <el-radio value="category">店铺分类</el-radio>
               <el-radio value="goods">指定商品</el-radio>
               <el-radio value="brand">商品品牌</el-radio>
@@ -146,7 +168,8 @@
             <div class="ctrl-label">店铺分类</div>
             <div class="ctrl-body">
               <el-cascader
-                :model-value="firstItem.categoryId" @update:model-value="(v) => (firstItem.categoryId = String(v ?? ''))"
+                :model-value="firstItem.categoryId"
+                @update:model-value="(v) => (firstItem.categoryId = String(v ?? ''))"
                 :options="categoryTree"
                 :props="cascaderProps"
                 placeholder="全部店铺分类"
@@ -200,8 +223,6 @@
             </div>
           </div>
         </template>
-
-
 
         <template v-else>
           <div class="goods-wall">
@@ -512,9 +533,7 @@ export default defineComponent({
         if (item[key] === undefined) {
           const def = DEFAULT_ITEM[key];
           // 只有 goodsList 是数组，其余都是标量
-          (item as unknown as Record<string, unknown>)[key] = Array.isArray(def)
-            ? [...def]
-            : def;
+          (item as unknown as Record<string, unknown>)[key] = Array.isArray(def) ? [...def] : def;
         }
       });
     },
@@ -530,10 +549,7 @@ export default defineComponent({
     changeLayout(val: string): void {
       this.firstItem.layout = val;
       // 两列/三列不支持文字按钮，切布局时兜底
-      if (
-        (val === "list" || val === "three") &&
-        this.firstItem.cartStyle === "text"
-      ) {
+      if ((val === "list" || val === "three") && this.firstItem.cartStyle === "text") {
         this.firstItem.cartStyle = "plus";
       }
     },
@@ -554,9 +570,7 @@ export default defineComponent({
         buyCount: item.buyCount,
       }));
       const exist = new Set(this.firstItem.goodsList.map((g) => g.id));
-      const merged = this.firstItem.goodsList.concat(
-        list.filter((g) => !exist.has(g.id))
-      );
+      const merged = this.firstItem.goodsList.concat(list.filter((g) => !exist.has(g.id)));
       this.firstItem.goodsList = merged.slice(0, 50);
     },
   },

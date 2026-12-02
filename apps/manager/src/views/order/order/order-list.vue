@@ -24,21 +24,45 @@
           <el-input v-model="searchForm.shipName" placeholder="请输入收货人姓名" clearable />
         </el-form-item>
         <el-form-item label="收货手机" prop="consigneeMobile">
-          <el-input v-model="searchForm.consigneeMobile" placeholder="请输入收货人手机号" clearable />
+          <el-input
+            v-model="searchForm.consigneeMobile"
+            placeholder="请输入收货人手机号"
+            clearable
+          />
         </el-form-item>
         <el-form-item label="促销类型" prop="orderPromotionType">
           <el-select v-model="searchForm.orderPromotionType" placeholder="请选择" clearable>
-            <el-option v-for="item in promotionOptions" :key="item.value" :label="item.label" :value="item.value" />
+            <el-option
+              v-for="item in promotionOptions"
+              :key="item.value"
+              :label="item.label"
+              :value="item.value"
+            />
           </el-select>
         </el-form-item>
         <el-form-item label="订单类型" prop="orderType">
           <el-select v-model="searchForm.orderType" placeholder="请选择" clearable>
-            <el-option v-for="item in orderTypeOptions" :key="item.value" :label="item.label" :value="item.value" />
+            <el-option
+              v-for="item in orderTypeOptions"
+              :key="item.value"
+              :label="item.label"
+              :value="item.value"
+            />
           </el-select>
         </el-form-item>
         <el-form-item label="支付方式" prop="paymentMethod">
-          <el-select v-model="searchForm.paymentMethod" placeholder="请选择支付方式" :disabled="!!fixedPaymentMethod" :clearable="!fixedPaymentMethod">
-            <el-option v-for="item in paymentOptions" :key="item.value" :label="item.label" :value="item.value" />
+          <el-select
+            v-model="searchForm.paymentMethod"
+            placeholder="请选择支付方式"
+            :disabled="!!fixedPaymentMethod"
+            :clearable="!fixedPaymentMethod"
+          >
+            <el-option
+              v-for="item in paymentOptions"
+              :key="item.value"
+              :label="item.label"
+              :value="item.value"
+            />
           </el-select>
         </el-form-item>
         <el-form-item label="下单时间">
@@ -64,7 +88,9 @@
       <div class="order-tab">
         <el-tabs
           :model-value="currentStatus"
-          @update:model-value="(v: string | number | undefined) => (currentStatus = String(v ?? 'ALL'))"
+          @update:model-value="
+            (v: string | number | undefined) => (currentStatus = String(v ?? 'ALL'))
+          "
           @tab-click="onStatusTabClick"
         >
           <el-tab-pane
@@ -76,10 +102,18 @@
         </el-tabs>
       </div>
       <div v-if="allowExport">
-        <el-button type="warning" class="export" :loading="exporting" @click="exportOrder">导出订单</el-button>
+        <el-button type="warning" class="export" :loading="exporting" @click="exportOrder">
+          导出订单
+        </el-button>
       </div>
 
-      <el-alert v-if="loadError" title="订单加载失败，请重试" type="error" :closable="false" show-icon>
+      <el-alert
+        v-if="loadError"
+        title="订单加载失败，请重试"
+        type="error"
+        :closable="false"
+        show-icon
+      >
         <el-button link type="primary" @click="init">重新加载</el-button>
       </el-alert>
       <el-table v-loading="loading" :data="data" ref="tableRef" class="mt_10" style="width: 100%">
@@ -87,7 +121,11 @@
         <el-table-column label="商品" min-width="280">
           <template #default="{ row }">
             <div v-if="orderGoods(row).length" class="goods-cell">
-              <div v-for="(item, index) in orderGoods(row)" :key="item.sn || index" class="goods-line">
+              <div
+                v-for="(item, index) in orderGoods(row)"
+                :key="item.sn || index"
+                class="goods-line"
+              >
                 <img v-if="item.image" class="goods-img" :src="item.image" alt="" />
                 <div class="goods-text">
                   <div class="goods-name">{{ item.name || "—" }}</div>
@@ -130,7 +168,9 @@
         </el-table-column>
         <el-table-column label="订单状态" min-width="100">
           <template #default="{ row }">
-            <el-tag :type="orderStatusTagType(row.orderStatus)">{{ orderStatusText(row.orderStatus) }}</el-tag>
+            <el-tag :type="orderStatusTagType(row.orderStatus)">
+              {{ orderStatusText(row.orderStatus) }}
+            </el-tag>
           </template>
         </el-table-column>
         <el-table-column prop="createTime" label="下单时间" width="170" />
@@ -144,7 +184,14 @@
       </el-table>
 
       <div class="mt_10" style="display: flex; justify-content: flex-end">
-        <TablePager v-model:page="searchForm.pageNumber" v-model:size="searchForm.pageSize" :total="total" layout="total, sizes, prev, pager, next, jumper" @current-change="changePage" @size-change="changePageSize" />
+        <TablePager
+          v-model:page="searchForm.pageNumber"
+          v-model:size="searchForm.pageSize"
+          :total="total"
+          layout="total, sizes, prev, pager, next, jumper"
+          @current-change="changePage"
+          @size-change="changePageSize"
+        />
       </div>
     </el-card>
   </div>
@@ -211,7 +258,6 @@ function emptySearchForm(pageSize = 20) {
   };
 }
 
-
 defineOptions({ name: "orderList" });
 
 const route = useRoute();
@@ -274,7 +320,10 @@ const orderStatusWithCount = computed(() => {
     { title: `未付款${count(orderNumData.value.waitPayNum)}`, value: "UNPAID" },
     { title: `已付款${count(orderNumData.value.waitDeliveryNum)}`, value: "PAID" },
     { title: `待发货${count(orderNumData.value.waitShipNum)}`, value: "UNDELIVERED" },
-    { title: `部分发货${count(orderNumData.value.partsDeliveredNumNum)}`, value: "PARTS_DELIVERED" },
+    {
+      title: `部分发货${count(orderNumData.value.partsDeliveredNumNum)}`,
+      value: "PARTS_DELIVERED",
+    },
     { title: `待收货${count(orderNumData.value.deliveredNum)}`, value: "DELIVERED" },
     { title: `待核验${count(orderNumData.value.waitCheckNum)}`, value: "TAKE" },
     { title: `待自提${count(orderNumData.value.waitSelfPickNum)}`, value: "STAY_PICKED_UP" },
@@ -302,7 +351,12 @@ function orderGoods(row: { orderItems?: unknown } | null | undefined): OrderGood
 }
 
 function clientTypeText(v: string | undefined) {
-  const map: Record<string, string> = { H5: "移动端", PC: "PC端", WECHAT_MP: "小程序端", APP: "移动应用端" };
+  const map: Record<string, string> = {
+    H5: "移动端",
+    PC: "PC端",
+    WECHAT_MP: "小程序端",
+    APP: "移动应用端",
+  };
   return map[String(v ?? "")] || v || "—";
 }
 
@@ -316,7 +370,9 @@ function orderPromotionText(v: string | undefined) {
   return found ? found.label : v || "—";
 }
 
-function orderPromotionTagType(v: string | undefined): "primary" | "success" | "warning" | "info" | "danger" {
+function orderPromotionTagType(
+  v: string | undefined,
+): "primary" | "success" | "warning" | "info" | "danger" {
   const map: Record<string, "primary" | "success" | "warning" | "info" | "danger"> = {
     NORMAL: "primary",
     GROUP_BUY: "danger",
@@ -363,7 +419,9 @@ function orderStatusText(v: string | undefined) {
   return map[String(v ?? "")] || v || "—";
 }
 
-function orderStatusTagType(v: string | undefined): "primary" | "success" | "warning" | "info" | "danger" {
+function orderStatusTagType(
+  v: string | undefined,
+): "primary" | "success" | "warning" | "info" | "danger" {
   const map: Record<string, "primary" | "success" | "warning" | "info" | "danger"> = {
     UNPAID: "danger",
     PAID: "primary",
@@ -472,11 +530,11 @@ async function exportOrder() {
   if (!props.allowExport) return;
   if (!searchForm.value.startDate || !searchForm.value.endDate) {
     try {
-      await ElMessageBox.confirm(
-        "未选择下单时间，将按当前筛选条件导出全部匹配订单。",
-        "导出订单",
-        { type: "warning", confirmButtonText: "继续导出", cancelButtonText: "取消" }
-      );
+      await ElMessageBox.confirm("未选择下单时间，将按当前筛选条件导出全部匹配订单。", "导出订单", {
+        type: "warning",
+        confirmButtonText: "继续导出",
+        cancelButtonText: "取消",
+      });
     } catch {
       return;
     }
@@ -542,7 +600,7 @@ watch(
       searchForm.value.pageNumber = 1;
       init();
     }
-  }
+  },
 );
 
 // 补报完成后刷新当前筛选和页码，不清空运营人员已选条件。

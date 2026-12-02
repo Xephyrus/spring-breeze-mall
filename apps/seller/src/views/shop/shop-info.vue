@@ -16,7 +16,9 @@
             {{ blankFilter(storeInfo.memberName) }}
           </el-descriptions-item>
           <el-descriptions-item label="店铺类型">
-            {{ storeInfo.selfOperated === 1 || storeInfo.selfOperated === true ? "自营" : "非自营" }}
+            {{
+              storeInfo.selfOperated === 1 || storeInfo.selfOperated === true ? "自营" : "非自营"
+            }}
           </el-descriptions-item>
           <el-descriptions-item label="店铺状态">
             {{ storeStatusText(storeInfo.storeDisable) }}
@@ -215,8 +217,7 @@ function logoOrFirst(v?: string | string[]): string {
   return v ?? "";
 }
 
-const isValid = (v: unknown): boolean =>
-  v !== null && v !== undefined && v !== "" && v !== "null";
+const isValid = (v: unknown): boolean => v !== null && v !== undefined && v !== "" && v !== "null";
 
 function blankFilter(v: unknown): unknown {
   return isValid(v) ? v : "-";

@@ -113,7 +113,6 @@ import { unitPrice } from "@/utils/filters";
 
 defineOptions({ name: "LiveGoods" });
 
-
 /** 商品选择弹窗实例：只需要 open 和 goodsData */
 type SkuSelectInstance = {
   open: (mode: string) => void;
@@ -125,7 +124,7 @@ const props = withDefaults(
     liveId: string;
     readonly?: boolean;
   }>(),
-  { readonly: false }
+  { readonly: false },
 );
 
 const loading = ref(false);
@@ -149,7 +148,7 @@ watch(
   () => props.liveId,
   () => {
     loadGoods();
-  }
+  },
 );
 
 /** 列表行的 id 一定存在（后端主键），这里集中收窄一次，避免每处调用都断言 */
@@ -167,9 +166,7 @@ function isSellOut(row: LiveGoodsRow) {
 
 function buildLiveGoodsPayload(item: LiveGoodsRow) {
   const price = Number(item.price ?? 0);
-  const originPrice = Number(
-    item.originPrice ?? item.cost ?? item.originalPrice ?? price
-  );
+  const originPrice = Number(item.originPrice ?? item.cost ?? item.originalPrice ?? price);
   return {
     liveRoomId: props.liveId,
     goodsId: item.goodsId,
@@ -308,7 +305,7 @@ function openPopularityModal(record: LiveGoodsRow) {
   getLiveGoodsPopularity(idOf(record), props.liveId).then((res) => {
     popularityForm.popularity = res.success
       ? Number(res.result?.popularity ?? record.popularity ?? 0)
-      : record.popularity ?? 0;
+      : (record.popularity ?? 0);
     popularityVisible.value = true;
   });
 }
@@ -318,7 +315,7 @@ function handleSavePopularity() {
   setLiveGoodsPopularity(
     idOf(currentGoods.value),
     props.liveId,
-    popularityForm.popularity ?? 0
+    popularityForm.popularity ?? 0,
   ).then((res) => {
     if (res.success) {
       ElMessage.success("热度设置成功");

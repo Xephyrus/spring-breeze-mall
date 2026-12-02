@@ -8,7 +8,10 @@
         @keyup.enter="search"
       />
       <el-button @click="search">搜索</el-button>
-      <el-button :type="mode === 'draw' ? 'primary' : ''" @click="drawing && pointCount ? finishDraw() : startDraw()">
+      <el-button
+        :type="mode === 'draw' ? 'primary' : ''"
+        @click="drawing && pointCount ? finishDraw() : startDraw()"
+      >
         {{ drawing && pointCount ? "完成绘制" : "绘制模式" }}
       </el-button>
       <el-button :type="mode === 'edit' ? 'primary' : ''" @click="startEdit">编辑模式</el-button>
@@ -24,11 +27,26 @@
     <div v-if="drawing && pointCount" class="fence-hint">当前图形 {{ pointCount }} 个顶点。</div>
     <div v-else-if="areaCount" class="fence-hint">已绘制 {{ areaCount }} 个区域。</div>
     <ul class="fence-desc">
-      <li><span>绘制模式</span>鼠标左键点击及移动即可绘制图形，双击结束绘制。可以绘制多个区域</li>
-      <li><span>编辑模式</span>可以拖拽顶点调整多边形形状，点击边线添加新顶点，地图会自动定位到绘制区域中心</li>
-      <li><span>删除功能</span>编辑模式下选中多边形后点击「删除选中」删除指定区域</li>
-      <li><span>多区域支持</span>支持绘制和编辑多个独立的服务区域，每个区域可以单独编辑和删除</li>
-      <li><span>其他操作</span>ESC 键中断绘制，Ctrl+Z 撤销操作，右键撤销绘制点</li>
+      <li>
+        <span>绘制模式</span>
+        鼠标左键点击及移动即可绘制图形，双击结束绘制。可以绘制多个区域
+      </li>
+      <li>
+        <span>编辑模式</span>
+        可以拖拽顶点调整多边形形状，点击边线添加新顶点，地图会自动定位到绘制区域中心
+      </li>
+      <li>
+        <span>删除功能</span>
+        编辑模式下选中多边形后点击「删除选中」删除指定区域
+      </li>
+      <li>
+        <span>多区域支持</span>
+        支持绘制和编辑多个独立的服务区域，每个区域可以单独编辑和删除
+      </li>
+      <li>
+        <span>其他操作</span>
+        ESC 键中断绘制，Ctrl+Z 撤销操作，右键撤销绘制点
+      </li>
     </ul>
   </div>
 </template>
@@ -186,7 +204,7 @@ watch(
       return;
     }
     nextTick(() => scheduleInit());
-  }
+  },
 );
 
 watch(
@@ -196,7 +214,7 @@ watch(
       return;
     }
     renderPolygons(parsePolygons(val));
-  }
+  },
 );
 
 onMounted(() => {
@@ -321,10 +339,7 @@ function initMap(): void {
         Message.warning("围栏不能自相交，请调整顶点后再结束");
       });
       editorInstance.on("adjust_complete", (geometry) => onAdjustComplete(geometry));
-      editorInstance.on(
-        "delete_complete",
-        (list) => onDeleteComplete(list as unknown[]),
-      );
+      editorInstance.on("delete_complete", (list) => onDeleteComplete(list as unknown[]));
       suggestion = markRaw(new sdk.service.Suggestion({ pageSize: 8 }) as TMapSuggestion);
       ready.value = true;
       booting = false;
@@ -334,9 +349,7 @@ function initMap(): void {
 
     .catch((error: unknown) => {
       destroyMap();
-      const text = String(
-        error instanceof Error ? error.message : error,
-      );
+      const text = String(error instanceof Error ? error.message : error);
       if (text.includes("far <= 0") || text.includes("near <= 0")) {
         return;
       }
@@ -658,7 +671,7 @@ function publishAreas() {
       area.ring.map((point) => [
         Number(Number(point.lng).toFixed(6)),
         Number(Number(point.lat).toFixed(6)),
-      ])
+      ]),
     ),
   });
   committedJson = json;
@@ -931,11 +944,7 @@ function latLngFromPair(first: unknown, second: unknown): FencePoint | null {
   return { lng: a, lat: b };
 }
 
-function readNumber(
-  point: Record<string, unknown>,
-  methods: string[],
-  fields: string[],
-): number {
+function readNumber(point: Record<string, unknown>, methods: string[], fields: string[]): number {
   for (let i = 0; i < methods.length; i += 1) {
     const name = methods[i];
     if (typeof point[name] === "function") {
@@ -969,9 +978,7 @@ function parsePolygons(raw?: string | null): FencePoint[][] {
       : Array.isArray(parsed.path)
         ? [parsed.path]
         : [];
-    return source
-      .map((item) => readRing(item))
-      .filter((ring) => ring.length >= 3);
+    return source.map((item) => readRing(item)).filter((ring) => ring.length >= 3);
   } catch (e) {
     return [];
   }

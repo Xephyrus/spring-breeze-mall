@@ -11,15 +11,21 @@
         <el-descriptions-item label="采购单号">{{ detail.orderSn }}</el-descriptions-item>
         <el-descriptions-item label="店铺">{{ detail.storeName }}</el-descriptions-item>
         <el-descriptions-item label="状态">
-          <el-tag :type="procurementStatusTag(detail.status)">{{ procurementStatusText(detail.status) }}</el-tag>
+          <el-tag :type="procurementStatusTag(detail.status)">
+            {{ procurementStatusText(detail.status) }}
+          </el-tag>
         </el-descriptions-item>
         <el-descriptions-item label="制单人">{{ detail.makerName }}</el-descriptions-item>
-        <el-descriptions-item label="审核人">{{ detail.auditorName || '-' }}</el-descriptions-item>
-        <el-descriptions-item label="审核时间">{{ detail.auditTime || '-' }}</el-descriptions-item>
+        <el-descriptions-item label="审核人">{{ detail.auditorName || "-" }}</el-descriptions-item>
+        <el-descriptions-item label="审核时间">{{ detail.auditTime || "-" }}</el-descriptions-item>
         <el-descriptions-item label="总数量">{{ detail.totalQuantity }}</el-descriptions-item>
-        <el-descriptions-item label="总金额">￥{{ formatMoney(detail.totalAmount) }}</el-descriptions-item>
+        <el-descriptions-item label="总金额">
+          ￥{{ formatMoney(detail.totalAmount) }}
+        </el-descriptions-item>
         <el-descriptions-item label="出入库原因">{{ stockReasonText }}</el-descriptions-item>
-        <el-descriptions-item label="备注" :span="2">{{ detail.remark || '-' }}</el-descriptions-item>
+        <el-descriptions-item label="备注" :span="2">
+          {{ detail.remark || "-" }}
+        </el-descriptions-item>
       </el-descriptions>
       <el-table :data="detail.items || []" border class="mt_10 item-table" style="width: 100%">
         <el-table-column prop="goodsName" label="商品名称" class-name="goods-name-col" width="200">

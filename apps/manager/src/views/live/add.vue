@@ -96,7 +96,6 @@ type LiveForm = {
   liveIntroduce: string;
 };
 
-
 type OssManageExpose = { selectImage?: boolean };
 
 function getCharLength(str: string | undefined | null) {
@@ -191,7 +190,7 @@ function handleSubmit() {
           // 未配置腾讯云直播参数时，后端会把推拉流地址留空 —— 必须告诉用户下一步做什么
           if (!res.result?.pushStreamServer) {
             ElMessage.warning(
-              "未配置「直播设置」，推流地址为空。请前往【平台设置 → 直播设置】填写并保存后，再来编辑本直播间"
+              "未配置「直播设置」，推流地址为空。请前往【平台设置 → 直播设置】填写并保存后，再来编辑本直播间",
             );
           } else {
             ElMessage.success("创建成功");

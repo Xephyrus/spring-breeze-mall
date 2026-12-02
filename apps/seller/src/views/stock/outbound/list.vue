@@ -59,7 +59,12 @@
         </el-table-column>
         <el-table-column prop="remark" label="出库备注" min-width="160" show-overflow-tooltip />
         <el-table-column prop="auditBy" label="审核人" width="110" show-overflow-tooltip />
-        <el-table-column prop="auditRemark" label="审核备注" min-width="140" show-overflow-tooltip />
+        <el-table-column
+          prop="auditRemark"
+          label="审核备注"
+          min-width="140"
+          show-overflow-tooltip
+        />
         <el-table-column prop="createTime" label="创建时间" width="170" />
         <el-table-column label="操作" width="220" align="right" fixed="right">
           <template #default="{ row }">
@@ -107,9 +112,9 @@
         </el-form-item>
         <el-form-item label="审核结果" prop="pass">
           <el-radio-group
-          :model-value="auditForm.pass"
-          @update:model-value="(v) => (auditForm.pass = Boolean(v))"
-        >
+            :model-value="auditForm.pass"
+            @update:model-value="(v) => (auditForm.pass = Boolean(v))"
+          >
             <el-radio :label="true">通过（扣减库存）</el-radio>
             <el-radio :label="false">驳回</el-radio>
           </el-radio-group>

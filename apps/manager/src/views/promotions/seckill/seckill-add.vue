@@ -65,7 +65,9 @@
           </div>
           <div class="foot-btn">
             <el-button @click="closeCurrentPage" style="margin-right: 5px">返回</el-button>
-            <el-button type="primary" :loading="submitLoading" @click="handleSubmit">提交</el-button>
+            <el-button type="primary" :loading="submitLoading" @click="handleSubmit">
+              提交
+            </el-button>
           </div>
         </div>
       </el-form>
@@ -98,7 +100,6 @@ type SeckillAddForm = {
   seckillApplyList?: unknown;
   [key: string]: unknown;
 };
-
 
 const route = useRoute();
 
@@ -150,7 +151,10 @@ function getData() {
       const data = { ...res.result } as SeckillAddForm;
       const hours = res.result.hours ?? "";
       data.seckillPeriod = hours
-        ? hours.split(",").map((h: string) => Number(h)).filter((n: number) => !Number.isNaN(n))
+        ? hours
+            .split(",")
+            .map((h: string) => Number(h))
+            .filter((n: number) => !Number.isNaN(n))
         : [];
       form.value = data;
     }

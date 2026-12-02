@@ -37,7 +37,12 @@
 
       <div class="store-actions">
         <button type="button" class="store-btn" @click="contact">联系客服</button>
-        <button type="button" class="store-btn" :class="{ 'is-on': collected }" @click="toggleCollect">
+        <button
+          type="button"
+          class="store-btn"
+          :class="{ 'is-on': collected }"
+          @click="toggleCollect"
+        >
           {{ collected ? "已收藏" : "收藏店铺" }}
         </button>
       </div>
@@ -46,13 +51,14 @@
 
     <div class="recommend-card" v-if="recommends.length">
       <p class="recommend-title">店铺推荐</p>
-      <div
-        class="recommend-item"
-        v-for="item in recommends"
-        :key="item.id"
-        @click="goGoods(item)"
-      >
-        <img class="recommend-img" :src="item.thumbnail || item.small" loading="lazy" decoding="async" :alt="item.goodsName" />
+      <div class="recommend-item" v-for="item in recommends" :key="item.id" @click="goGoods(item)">
+        <img
+          class="recommend-img"
+          :src="item.thumbnail || item.small"
+          loading="lazy"
+          decoding="async"
+          :alt="item.goodsName"
+        />
         <div class="recommend-info">
           <p class="recommend-name">{{ item.goodsName }}</p>
           <div class="recommend-meta">
@@ -135,7 +141,7 @@ watch(
     loadRecommend(id);
     loadCollected(id);
   },
-  { immediate: true }
+  { immediate: true },
 );
 
 // 没有评分或小于等于 0 时按满分展示
@@ -146,11 +152,13 @@ function formatScore(value: unknown) {
 }
 
 function loadStore(id: string | number) {
-  getStoreById(id).then((res) => {
-    if (res.success && res.result) store.value = asVo<StoreRow>(res.result);
-  }).catch((err) => {
-    console.warn('获取店铺信息失败', err);
-  });
+  getStoreById(id)
+    .then((res) => {
+      if (res.success && res.result) store.value = asVo<StoreRow>(res.result);
+    })
+    .catch((err) => {
+      console.warn("获取店铺信息失败", err);
+    });
 }
 
 // 按销量取店内商品，去掉当前商品，最多 4 个
@@ -161,24 +169,28 @@ function loadRecommend(id: string | number) {
     pageSize: 8,
     sort: "buyCount",
     order: "desc",
-  }).then((res) => {
-    const records = res.success ? asPage<GoodsSku>(res.result).records : [];
-    recommends.value = records
-      .filter((item) => String(asDict(item).goodsId) !== String(props.goodsId))
-      .slice(0, 4);
-  }).catch(() => {
-    // 推荐商品为可选数据，加载失败时静默
-  });
+  })
+    .then((res) => {
+      const records = res.success ? asPage<GoodsSku>(res.result).records : [];
+      recommends.value = records
+        .filter((item) => String(asDict(item).goodsId) !== String(props.goodsId))
+        .slice(0, 4);
+    })
+    .catch(() => {
+      // 推荐商品为可选数据，加载失败时静默
+    });
 }
 
 // 同时有 token 和用户信息才查收藏，避免残留 userInfo 触发登录跳转
 function loadCollected(id: string | number) {
   if (!storage.getItem("accessToken") || !storage.getItem("userInfo")) return;
-  isStoreCollection("STORE", id).then((res) => {
-    if (res.success && res.result) collected.value = true;
-  }).catch(() => {
-    // 收藏状态为可选数据，失败时静默
-  });
+  isStoreCollection("STORE", id)
+    .then((res) => {
+      if (res.success && res.result) collected.value = true;
+    })
+    .catch(() => {
+      // 收藏状态为可选数据，失败时静默
+    });
 }
 
 function goStore() {
@@ -343,7 +355,7 @@ async function toggleCollect() {
   justify-content: center;
   gap: 6px;
   margin: 0;
-  color: #171A26;
+  color: #171a26;
   font-size: 15px;
   font-weight: 600;
   line-height: 22px;
@@ -403,7 +415,7 @@ async function toggleCollect() {
 .enter-store {
   border: 1px solid #eee;
   background: #fff;
-  color: #171A26;
+  color: #171a26;
   font-size: 13px;
   line-height: 32px;
   border-radius: 4px;
@@ -437,7 +449,7 @@ async function toggleCollect() {
 
 .recommend-title {
   margin: 0 0 8px;
-  color: #171A26;
+  color: #171a26;
   font-size: 18px;
   font-weight: 600;
   line-height: 26px;

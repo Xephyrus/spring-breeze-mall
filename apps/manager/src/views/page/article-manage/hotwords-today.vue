@@ -61,7 +61,6 @@ type HotWordsForm = {
   point: number | string;
 };
 
-
 const formRef = ref<FormInstance | null>(null);
 
 const submitLoading = ref(false);

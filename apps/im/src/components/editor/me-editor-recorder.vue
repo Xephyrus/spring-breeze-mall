@@ -20,11 +20,7 @@
               <span>语音消息，让聊天更简单方便 ...</span>
             </p>
           </template>
-          <template
-            v-else-if="
-              recorderStatus == 1 || recorderStatus == 2 || recorderStatus == 3
-            "
-          >
+          <template v-else-if="recorderStatus == 1 || recorderStatus == 2 || recorderStatus == 3">
             <p>{{ datetime }}</p>
             <p style="font-size: 13px; margin-top: 5px">
               <span v-if="recorderStatus == 1">正在录音</span>
@@ -32,11 +28,7 @@
               <span v-else-if="recorderStatus == 3">录音时长</span>
             </p>
           </template>
-          <template
-            v-else-if="
-              recorderStatus == 4 || recorderStatus == 5 || recorderStatus == 6
-            "
-          >
+          <template v-else-if="recorderStatus == 4 || recorderStatus == 5 || recorderStatus == 6">
             <p>{{ formatPlayTime }}</p>
             <p style="font-size: 13px; margin-top: 5px">
               <span v-if="recorderStatus == 4">正在播放</span>
@@ -56,7 +48,8 @@
           round
           :icon="$legacyIcon('el-icon-microphone')"
           @click="startRecorder"
-          >开始录音
+        >
+          开始录音
         </el-button>
         <el-button
           v-show="recorderStatus == 1"
@@ -65,7 +58,8 @@
           round
           :icon="$legacyIcon('el-icon-video-pause')"
           @click="pauseRecorder"
-          >暂停录音
+        >
+          暂停录音
         </el-button>
         <el-button
           v-show="recorderStatus == 2"
@@ -74,7 +68,8 @@
           round
           :icon="$legacyIcon('el-icon-microphone')"
           @click="resumeRecorder"
-          >继续录音
+        >
+          继续录音
         </el-button>
         <el-button
           v-show="recorderStatus == 2"
@@ -83,7 +78,8 @@
           round
           :icon="$legacyIcon('el-icon-microphone')"
           @click="stopRecorder"
-          >结束录音
+        >
+          结束录音
         </el-button>
         <el-button
           v-show="recorderStatus == 3 || recorderStatus == 6"
@@ -92,19 +88,19 @@
           round
           :icon="$legacyIcon('el-icon-video-play')"
           @click="playRecorder"
-          >播放录音
+        >
+          播放录音
         </el-button>
 
         <el-button
-          v-show="
-            recorderStatus == 3 || recorderStatus == 5 || recorderStatus == 6
-          "
+          v-show="recorderStatus == 3 || recorderStatus == 5 || recorderStatus == 6"
           type="primary"
           size="small"
           round
           :icon="$legacyIcon('el-icon-video-play')"
           @click="startRecorder"
-          >重新录音
+        >
+          重新录音
         </el-button>
 
         <el-button
@@ -114,7 +110,8 @@
           round
           :icon="$legacyIcon('el-icon-video-pause')"
           @click="pausePlayRecorder"
-          >暂停播放
+        >
+          暂停播放
         </el-button>
         <el-button
           v-show="recorderStatus == 5"
@@ -123,181 +120,181 @@
           round
           :icon="$legacyIcon('el-icon-video-play')"
           @click="resumePlayRecorder"
-          >继续播放
+        >
+          继续播放
         </el-button>
 
         <el-button
-          v-show="
-            recorderStatus == 3 || recorderStatus == 5 || recorderStatus == 6
-          "
+          v-show="recorderStatus == 3 || recorderStatus == 5 || recorderStatus == 6"
           type="primary"
           size="small"
           round
           @click="submit"
-          >立即发送
+        >
+          立即发送
         </el-button>
       </el-footer>
     </el-container>
   </div>
 </template>
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref } from 'vue'
-import Recorder from 'js-audio-recorder'
+import { computed, onBeforeUnmount, ref } from "vue";
+import Recorder from "js-audio-recorder";
 
 defineOptions({
-  name: 'MeEditorRecorder',
-})
+  name: "MeEditorRecorder",
+});
 
-const emit = defineEmits(['close'])
+const emit = defineEmits(["close"]);
 
 // 录音实例
-let recorder: Recorder | null = null
+let recorder: Recorder | null = null;
 
 // 录音时长
-const duration = ref(0)
+const duration = ref(0);
 
 // 播放时长
-const playTime = ref(0)
+const playTime = ref(0);
 
-const animation = ref(false)
+const animation = ref(false);
 
 // 当前状态
-const recorderStatus = ref(0) //0:未开始录音 1:正在录音 2:暂停录音 3:结束录音 4:播放录音 5:停止播放 6:播放结束
+const recorderStatus = ref(0); //0:未开始录音 1:正在录音 2:暂停录音 3:结束录音 4:播放录音 5:停止播放 6:播放结束
 
-let playTimeout: ReturnType<typeof setInterval> | undefined
+let playTimeout: ReturnType<typeof setInterval> | undefined;
 
 const datetime = computed(() => {
-  let hour: string | number = Math.floor((duration.value / 60 / 60) % 24) //小时
-  let minute: string | number = Math.floor((duration.value / 60) % 60) //分钟
-  let seconds: string | number = Math.floor(duration.value % 60) //秒
+  let hour: string | number = Math.floor((duration.value / 60 / 60) % 24); //小时
+  let minute: string | number = Math.floor((duration.value / 60) % 60); //分钟
+  let seconds: string | number = Math.floor(duration.value % 60); //秒
 
-  if (hour < 10) hour = `0${hour}`
-  if (minute < 10) minute = `0${minute}`
-  if (seconds < 10) seconds = `0${seconds}`
+  if (hour < 10) hour = `0${hour}`;
+  if (minute < 10) minute = `0${minute}`;
+  if (seconds < 10) seconds = `0${seconds}`;
 
-  return `${hour}:${minute}:${seconds}`
-})
+  return `${hour}:${minute}:${seconds}`;
+});
 
 const formatPlayTime = computed(() => {
-  let hour: string | number = Math.floor((playTime.value / 60 / 60) % 24) //小时
-  let minute: string | number = Math.floor((playTime.value / 60) % 60) //分钟
-  let seconds: string | number = Math.floor(playTime.value % 60) //秒
+  let hour: string | number = Math.floor((playTime.value / 60 / 60) % 24); //小时
+  let minute: string | number = Math.floor((playTime.value / 60) % 60); //分钟
+  let seconds: string | number = Math.floor(playTime.value % 60); //秒
 
-  if (hour < 10) hour = `0${hour}`
-  if (minute < 10) minute = `0${minute}`
-  if (seconds < 10) seconds = `0${seconds}`
+  if (hour < 10) hour = `0${hour}`;
+  if (minute < 10) minute = `0${minute}`;
+  if (seconds < 10) seconds = `0${seconds}`;
 
-  return `${hour}:${minute}:${seconds}`
-})
+  return `${hour}:${minute}:${seconds}`;
+});
 
 onBeforeUnmount(() => {
   if (recorder) {
-    destroyRecorder()
+    destroyRecorder();
   }
-})
+});
 
 const closeBox = () => {
   if (recorder == null) {
-    emit('close', false)
-    return
+    emit("close", false);
+    return;
   }
 
   if (recorderStatus.value == 1) {
-    stopRecorder()
+    stopRecorder();
   } else if (recorderStatus.value == 4) {
-    pausePlayRecorder()
+    pausePlayRecorder();
   }
 
   // 销毁录音后关闭窗口
   destroyRecorder(() => {
-    emit('close', false)
-  })
-}
+    emit("close", false);
+  });
+};
 
 // 开始录音
 const startRecorder = () => {
   // http://recorder.api.zhuyuntao.cn/Recorder/event.html
   // https://blog.csdn.net/qq_41619796/article/details/107865602
-  recorder = new Recorder()
+  recorder = new Recorder();
   recorder.onprocess = (d: number) => {
-    duration.value = Number(d)
-  }
+    duration.value = Number(d);
+  };
 
   recorder.start().then(
     () => {
-      recorderStatus.value = 1
-      animation.value = true
+      recorderStatus.value = 1;
+      animation.value = true;
     },
     (error: unknown) => {
-      const err = error as { name?: string; message?: string }
-      console.log(`${err.name} : ${err.message}`)
-    }
-  )
-}
+      const err = error as { name?: string; message?: string };
+      console.log(`${err.name} : ${err.message}`);
+    },
+  );
+};
 // 暂停录音
 const pauseRecorder = () => {
-  recorder?.pause()
-  recorderStatus.value = 2
-  animation.value = false
-}
+  recorder?.pause();
+  recorderStatus.value = 2;
+  animation.value = false;
+};
 // 继续录音
 const resumeRecorder = () => {
-  recorderStatus.value = 1
-  recorder?.resume()
-  animation.value = true
-}
+  recorderStatus.value = 1;
+  recorder?.resume();
+  animation.value = true;
+};
 // 结束录音
 const stopRecorder = () => {
-  recorderStatus.value = 3
-  recorder?.stop()
-  animation.value = false
-}
+  recorderStatus.value = 3;
+  recorder?.stop();
+  animation.value = false;
+};
 // 录音播放
 const playRecorder = () => {
-  recorderStatus.value = 4
-  recorder?.play()
-  playTimeouts()
-  animation.value = true
-}
+  recorderStatus.value = 4;
+  recorder?.play();
+  playTimeouts();
+  animation.value = true;
+};
 // 暂停录音播放
 const pausePlayRecorder = () => {
-  recorderStatus.value = 5
-  recorder?.pausePlay()
-  if (playTimeout != null) clearInterval(playTimeout)
-  animation.value = false
-}
+  recorderStatus.value = 5;
+  recorder?.pausePlay();
+  if (playTimeout != null) clearInterval(playTimeout);
+  animation.value = false;
+};
 // 恢复录音播放
 const resumePlayRecorder = () => {
-  recorderStatus.value = 4
-  recorder?.resumePlay()
-  playTimeouts()
-  animation.value = true
-}
+  recorderStatus.value = 4;
+  recorder?.resumePlay();
+  playTimeouts();
+  animation.value = true;
+};
 // 销毁录音
 const destroyRecorder = (callBack?: () => void) => {
   recorder?.destroy().then(() => {
-    recorder = null
+    recorder = null;
     if (callBack) {
-      callBack()
+      callBack();
     }
-  })
-}
+  });
+};
 
 const playTimeouts = () => {
   playTimeout = setInterval(() => {
-    const time = Math.trunc(recorder?.getPlayTime() ?? 0)
-    playTime.value = time
+    const time = Math.trunc(recorder?.getPlayTime() ?? 0);
+    playTime.value = time;
     if (time == duration.value) {
-      if (playTimeout != null) clearInterval(playTimeout)
-      animation.value = false
-      recorderStatus.value = 6
+      if (playTimeout != null) clearInterval(playTimeout);
+      animation.value = false;
+      recorderStatus.value = 6;
     }
-  }, 100)
-}
+  }, 100);
+};
 
 const submit = () => {
-  alert('功能研发中,敬请期待...')
-}
+  alert("功能研发中,敬请期待...");
+};
 </script>
 <style lang="scss" scoped>
 .lum-dialog-box {
@@ -332,7 +329,7 @@ const submit = () => {
 
 .music:before,
 .music:after {
-  content: '';
+  content: "";
   position: absolute;
   bottom: -20px;
   width: 40px;

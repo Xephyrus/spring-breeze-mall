@@ -4,7 +4,9 @@
     <div class="setting-collapse-card">
       <div class="collapse-header" @click="expandSize = !expandSize">
         <div class="header-left">
-          <el-icon class="arrow-icon" :class="{ 'is-expanded': expandSize }"><ArrowRight /></el-icon>
+          <el-icon class="arrow-icon" :class="{ 'is-expanded': expandSize }">
+            <ArrowRight />
+          </el-icon>
           <span class="header-title">容器大小</span>
           <el-tooltip content="设置当前组件的排版模式、内外边距及圆角样式" placement="top">
             <el-icon class="help-icon"><QuestionFilled /></el-icon>
@@ -34,9 +36,9 @@
             :padding="compStyle.padding"
             :radius="compStyle.radius"
             :show-radius="true"
-            @update:margin="val => compStyle.margin = val"
-            @update:padding="val => compStyle.padding = val"
-            @update:radius="val => compStyle.radius = val"
+            @update:margin="(val) => (compStyle.margin = val)"
+            @update:padding="(val) => (compStyle.padding = val)"
+            @update:radius="(val) => (compStyle.radius = val)"
           />
         </div>
       </div>
@@ -97,7 +99,7 @@
               @click="handleClearImage"
               class="action-btn secondary"
             >
-              {{ compStyle.backgroundImage ? '清除背景图' : '未选择背景图' }}
+              {{ compStyle.backgroundImage ? "清除背景图" : "未选择背景图" }}
             </el-button>
           </div>
         </div>
@@ -108,23 +110,21 @@
       </div>
     </div>
   </div>
-  <div v-else class="empty-panel">
-    请在画布中选中一个组件进行组件配置
-  </div>
+  <div v-else class="empty-panel">请在画布中选中一个组件进行组件配置</div>
 </template>
 
 <script setup lang="ts">
 import type { OpenImagePicker } from "./picker-types";
-import { ref, computed, inject, watch } from 'vue';
-import { ArrowRight, QuestionFilled } from '@element-plus/icons-vue';
-import { ElMessageBox } from 'element-plus';
-import NestedBoxModel from '../controls/nested-box-model.vue';
+import { ref, computed, inject, watch } from "vue";
+import { ArrowRight, QuestionFilled } from "@element-plus/icons-vue";
+import { ElMessageBox } from "element-plus";
+import NestedBoxModel from "../controls/nested-box-model.vue";
 
 const props = defineProps({
   component: {
     type: Object,
-    default: null
-  }
+    default: null,
+  },
 });
 
 /** 组件数据代理：面板就地编辑画布里的组件对象，避免直接给 prop 赋值 */
@@ -135,50 +135,66 @@ const expandSize = ref(true);
 const expandBg = ref(true);
 
 const layoutOptions = computed(() => {
-  if (['topBar', 'searchHeader', 'footerNav', 'categoryNav'].includes(props.component?.type)) {
+  if (["topBar", "searchHeader", "footerNav", "categoryNav"].includes(props.component?.type)) {
+    return [{ value: "100%", label: "整行" }];
+  }
+  if (
+    [
+      "channelGrid",
+      "freeLayout",
+      "promoGroup",
+      "video",
+      "goodsList",
+      "gridFloor",
+      "goodsGrid",
+      "goodsCard",
+      "bannerFloor",
+      "goodsBar",
+      "channelFloor",
+      "recommendFeed",
+      "couponList",
+      "titleBar",
+      "noticeBar",
+    ].includes(props.component?.type)
+  ) {
     return [
-      { value: '100%', label: '整行' }
+      { value: "100%", label: "整行" },
+      { value: "66.67%", label: "三分之二" },
+      { value: "50%", label: "一半" },
+      { value: "33.33%", label: "三分之一" },
+      { value: "16.67%", label: "六分之一" },
     ];
   }
-  if (['channelGrid', 'freeLayout', 'promoGroup', 'video', 'goodsList', 'gridFloor', 'goodsGrid', 'goodsCard', 'bannerFloor', 'goodsBar', 'channelFloor', 'recommendFeed', 'couponList', 'titleBar', 'noticeBar'].includes(props.component?.type)) {
+  if (props.component?.type === "carousel") {
     return [
-      { value: '100%', label: '整行' },
-      { value: '66.67%', label: '三分之二' },
-      { value: '50%', label: '一半' },
-      { value: '33.33%', label: '三分之一' },
-      { value: '16.67%', label: '六分之一' }
+      { value: "66.67%", label: "三分之二" },
+      { value: "100%", label: "整行" },
+      { value: "50%", label: "一半" },
+      { value: "33.33%", label: "三分之一" },
+      { value: "16.67%", label: "六分之一" },
     ];
   }
-  if (props.component?.type === 'carousel') {
+  if (["categoryMegaMenu", "userBenefits"].includes(props.component?.type)) {
     return [
-      { value: '66.67%', label: '三分之二' },
-      { value: '100%', label: '整行' },
-      { value: '50%', label: '一半' },
-      { value: '33.33%', label: '三分之一' },
-      { value: '16.67%', label: '六分之一' }
+      { value: "16.67%", label: "六分之一" },
+      { value: "33.33%", label: "三分之一" },
+      { value: "50%", label: "一半" },
     ];
   }
-  if (['categoryMegaMenu', 'userBenefits'].includes(props.component?.type)) {
+  if (["brandWall", "hotZone", "articleContent"].includes(props.component?.type)) {
     return [
-      { value: '16.67%', label: '六分之一' },
-      { value: '33.33%', label: '三分之一' },
-      { value: '50%', label: '一半' }
-    ];
-  }
-  if (['brandWall', 'hotZone', 'articleContent'].includes(props.component?.type)) {
-    return [
-      { value: '100%', label: '整行' },
-      { value: '66.67%', label: '三分之二' },
-      { value: '50%', label: '一半' },
-      { value: '33.33%', label: '三分之一' }
+      { value: "100%", label: "整行" },
+      { value: "66.67%", label: "三分之二" },
+      { value: "50%", label: "一半" },
+      { value: "33.33%", label: "三分之一" },
     ];
   }
   return [
-    { value: '100%', label: '整行' },
-    { value: 'auto', label: '自适应' },
-    { value: '50%', label: '半行 (50%)' },
-    { value: '33.3%', label: '三分之一 (33.3%)' },
-    { value: '25%', label: '四分之一 (25%)' }
+    { value: "100%", label: "整行" },
+    { value: "auto", label: "自适应" },
+    { value: "50%", label: "半行 (50%)" },
+    { value: "33.3%", label: "三分之一 (33.3%)" },
+    { value: "25%", label: "四分之一 (25%)" },
   ];
 });
 
@@ -196,80 +212,108 @@ function ensureComponentStyle() {
   if (!Array.isArray(s.margin)) s.margin = [0, 0, 0, 0];
   if (!Array.isArray(s.padding)) s.padding = [0, 0, 0, 0];
   if (!Array.isArray(s.radius)) s.radius = [0, 0, 0, 0];
-  if (['topBar', 'searchHeader', 'footerNav', 'categoryNav'].includes(props.component?.type)) {
-    s.widthRatio = '100%';
+  if (["topBar", "searchHeader", "footerNav", "categoryNav"].includes(props.component?.type)) {
+    s.widthRatio = "100%";
   } else if (!s.widthRatio) {
-    s.widthRatio = props.component?.type === 'carousel' ? '66.67%' : (['categoryMegaMenu', 'userBenefits'].includes(props.component?.type) ? '16.67%' : '100%');
+    s.widthRatio =
+      props.component?.type === "carousel"
+        ? "66.67%"
+        : ["categoryMegaMenu", "userBenefits"].includes(props.component?.type)
+          ? "16.67%"
+          : "100%";
   }
-  if (['channelGrid', 'freeLayout', 'promoGroup', 'video', 'goodsList', 'gridFloor', 'goodsGrid', 'goodsCard', 'bannerFloor', 'goodsBar', 'channelFloor', 'recommendFeed', 'couponList', 'titleBar', 'noticeBar'].includes(props.component?.type)) {
-    if (s.widthRatio === '33.3%') s.widthRatio = '33.33%';
-    else if (s.widthRatio === '66.6%' || s.widthRatio === '66.7%') s.widthRatio = '66.67%';
-    else if (s.widthRatio === '16.6%' || s.widthRatio === '16.7%') s.widthRatio = '16.67%';
-    else if (!['100%', '66.67%', '50%', '33.33%', '16.67%'].includes(s.widthRatio)) {
-      s.widthRatio = '100%';
+  if (
+    [
+      "channelGrid",
+      "freeLayout",
+      "promoGroup",
+      "video",
+      "goodsList",
+      "gridFloor",
+      "goodsGrid",
+      "goodsCard",
+      "bannerFloor",
+      "goodsBar",
+      "channelFloor",
+      "recommendFeed",
+      "couponList",
+      "titleBar",
+      "noticeBar",
+    ].includes(props.component?.type)
+  ) {
+    if (s.widthRatio === "33.3%") s.widthRatio = "33.33%";
+    else if (s.widthRatio === "66.6%" || s.widthRatio === "66.7%") s.widthRatio = "66.67%";
+    else if (s.widthRatio === "16.6%" || s.widthRatio === "16.7%") s.widthRatio = "16.67%";
+    else if (!["100%", "66.67%", "50%", "33.33%", "16.67%"].includes(s.widthRatio)) {
+      s.widthRatio = "100%";
     }
   }
-  if (props.component?.type === 'carousel') {
-    if (s.widthRatio === '33.3%') s.widthRatio = '33.33%';
-    else if (s.widthRatio === '66.6%' || s.widthRatio === '66.7%') s.widthRatio = '66.67%';
-    else if (s.widthRatio === '16.6%' || s.widthRatio === '16.7%') s.widthRatio = '16.67%';
-    else if (!['66.67%', '100%', '50%', '33.33%', '16.67%'].includes(s.widthRatio)) {
-      s.widthRatio = '66.67%';
+  if (props.component?.type === "carousel") {
+    if (s.widthRatio === "33.3%") s.widthRatio = "33.33%";
+    else if (s.widthRatio === "66.6%" || s.widthRatio === "66.7%") s.widthRatio = "66.67%";
+    else if (s.widthRatio === "16.6%" || s.widthRatio === "16.7%") s.widthRatio = "16.67%";
+    else if (!["66.67%", "100%", "50%", "33.33%", "16.67%"].includes(s.widthRatio)) {
+      s.widthRatio = "66.67%";
     }
   }
-  if (['categoryMegaMenu', 'userBenefits'].includes(props.component?.type)) {
-    if (s.widthRatio === '33.3%') s.widthRatio = '33.33%';
-    else if (s.widthRatio === '16.6%' || s.widthRatio === '16.7%') s.widthRatio = '16.67%';
-    else if (!['16.67%', '33.33%', '50%'].includes(s.widthRatio)) {
-      s.widthRatio = '16.67%';
+  if (["categoryMegaMenu", "userBenefits"].includes(props.component?.type)) {
+    if (s.widthRatio === "33.3%") s.widthRatio = "33.33%";
+    else if (s.widthRatio === "16.6%" || s.widthRatio === "16.7%") s.widthRatio = "16.67%";
+    else if (!["16.67%", "33.33%", "50%"].includes(s.widthRatio)) {
+      s.widthRatio = "16.67%";
     }
   }
-  if (['brandWall', 'hotZone', 'articleContent'].includes(props.component?.type)) {
-    if (s.widthRatio === '33.3%') s.widthRatio = '33.33%';
-    else if (s.widthRatio === '66.6%' || s.widthRatio === '66.7%') s.widthRatio = '66.67%';
-    else if (!['100%', '66.67%', '50%', '33.33%'].includes(s.widthRatio)) {
-      s.widthRatio = '100%';
+  if (["brandWall", "hotZone", "articleContent"].includes(props.component?.type)) {
+    if (s.widthRatio === "33.3%") s.widthRatio = "33.33%";
+    else if (s.widthRatio === "66.6%" || s.widthRatio === "66.7%") s.widthRatio = "66.67%";
+    else if (!["100%", "66.67%", "50%", "33.33%"].includes(s.widthRatio)) {
+      s.widthRatio = "100%";
     }
   }
   if (s.backgroundColor === undefined) {
-    s.backgroundColor = '';
-  } else if (s.backgroundColor && /^rgba\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*0\s*\)$/.test(s.backgroundColor.trim())) {
-    s.backgroundColor = s.backgroundColor.trim().replace(/,\s*0\s*\)$/, ', 1)');
+    s.backgroundColor = "";
+  } else if (
+    s.backgroundColor &&
+    /^rgba\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*0\s*\)$/.test(s.backgroundColor.trim())
+  ) {
+    s.backgroundColor = s.backgroundColor.trim().replace(/,\s*0\s*\)$/, ", 1)");
   }
 }
 
 // 组件切换（含首次渲染）时补齐 / 归一化一次
-watch(() => props.component, () => ensureComponentStyle(), { immediate: true });
-
-/** 纯读取：模板直接写回这个对象（同一引用，不是 prop 赋值） */
-const compStyle = computed(
-  () => (props.component?.componentStyle ?? {}) as LooseRecord
+watch(
+  () => props.component,
+  () => ensureComponentStyle(),
+  { immediate: true },
 );
 
+/** 纯读取：模板直接写回这个对象（同一引用，不是 prop 赋值） */
+const compStyle = computed(() => (props.component?.componentStyle ?? {}) as LooseRecord);
+
 const predefineColors = [
-  '#ffffff',
-  '#f8fafc',
-  '#f1f5f9',
-  '#f3f4f6',
-  '#fee2e2',
-  '#ffedd5',
-  '#fef3c7',
-  '#e0e7ff',
-  '#1e293b',
-  '#0f172a'
+  "#ffffff",
+  "#f8fafc",
+  "#f1f5f9",
+  "#f3f4f6",
+  "#fee2e2",
+  "#ffedd5",
+  "#fef3c7",
+  "#e0e7ff",
+  "#1e293b",
+  "#0f172a",
 ];
 
 function handleColorChange(val: string | null) {
   if (!val) return;
   if (/^rgba\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*0\s*\)$/.test(val)) {
-    compStyle.value.backgroundColor = val.replace(/,\s*0\s*\)$/, ', 1)');
+    compStyle.value.backgroundColor = val.replace(/,\s*0\s*\)$/, ", 1)");
   }
 }
 
 function handleColorActiveChange(val: string | null) {
   if (!val) return;
   if (/^rgba\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*0\s*\)$/.test(val)) {
-    compStyle.value.backgroundColor = val.replace(/,\s*0\s*\)$/, ', 1)');
+    compStyle.value.backgroundColor = val.replace(/,\s*0\s*\)$/, ", 1)");
   }
 }
 
@@ -277,11 +321,11 @@ function handleInputBlur() {
   const val = compStyle.value.backgroundColor;
   if (!val) return;
   if (/^rgba\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*0\s*\)$/.test(val.trim())) {
-    compStyle.value.backgroundColor = val.trim().replace(/,\s*0\s*\)$/, ', 1)');
+    compStyle.value.backgroundColor = val.trim().replace(/,\s*0\s*\)$/, ", 1)");
   }
 }
 
-const openImagePicker = inject<OpenImagePicker | null>('openImagePicker', null);
+const openImagePicker = inject<OpenImagePicker | null>("openImagePicker", null);
 
 function handleSelectImage() {
   if (openImagePicker) {
@@ -291,12 +335,12 @@ function handleSelectImage() {
       }
     });
   } else {
-    ElMessageBox.prompt('请输入背景图片 URL 地址：', '选择背景图片', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      inputValue: compStyle.value.backgroundImage || '',
+    ElMessageBox.prompt("请输入背景图片 URL 地址：", "选择背景图片", {
+      confirmButtonText: "确定",
+      cancelButtonText: "取消",
+      inputValue: compStyle.value.backgroundImage || "",
       inputPattern: /^\S+$/,
-      inputErrorMessage: '请输入有效的图片 URL 地址'
+      inputErrorMessage: "请输入有效的图片 URL 地址",
     })
       .then((res) => {
         const value = String((res as { value?: string })?.value ?? "");
@@ -307,7 +351,7 @@ function handleSelectImage() {
 }
 
 function handleClearImage() {
-  compStyle.value.backgroundImage = '';
+  compStyle.value.backgroundImage = "";
 }
 </script>
 
@@ -435,17 +479,17 @@ function handleClearImage() {
       }
 
       .tip-spec-box {
-      background: #2b2e3b;
-      color: #f1f5f9;
-      padding: 8px 10px;
-      border-radius: 4px;
-      font-size: 11px;
-      line-height: 1.5;
-      margin-bottom: 10px;
-      word-break: break-all;
-    }
+        background: #2b2e3b;
+        color: #f1f5f9;
+        padding: 8px 10px;
+        border-radius: 4px;
+        font-size: 11px;
+        line-height: 1.5;
+        margin-bottom: 10px;
+        word-break: break-all;
+      }
 
-    .bg-preview-row {
+      .bg-preview-row {
         margin-top: 10px;
         padding: 6px;
         border: 1px dashed #dcdfe6;

@@ -1,68 +1,117 @@
 <template>
   <div class="box" @scroll="scrollBottom">
     <div class="tab">
-      <el-tabs :model-value="activeName"
-       @update:model-value="(v) => (activeName = String(v ?? ''))" @tab-click="handleClick" type="card" :stretch=true>
+      <el-tabs
+        :model-value="activeName"
+        @update:model-value="(v) => (activeName = String(v ?? ''))"
+        @tab-click="handleClick"
+        type="card"
+        :stretch="true"
+      >
         <el-tab-pane label="最近浏览" name="goods">
-          <dl v-if='list.length' class='base-list'>
-            <dd :key="index"  @click="linkToGoods(String(item.goodsId ?? ''), String(item.id ?? ''))" v-for="(item,index) in list">
+          <dl v-if="list.length" class="base-list">
+            <dd
+              :key="index"
+              @click="linkToGoods(String(item.goodsId ?? ''), String(item.id ?? ''))"
+              v-for="(item, index) in list"
+            >
               <div class="base">
                 <div>
-                  <img style="width: 60px; height: 60px;margin-left:20px;box-sizing: border-box;" :src="item.thumbnail"
-                    :onerror="defaultAvatar" class="image" />
+                  <img
+                    style="width: 60px; height: 60px; margin-left: 20px; box-sizing: border-box"
+                    :src="item.thumbnail"
+                    :onerror="defaultAvatar"
+                    class="image"
+                  />
                 </div>
                 <div class="recent_views">
                   <a class="goods_name">{{ item.goodsName }}</a>
-                  <div style="display: flex;">
-                    <div style="margin-top: 20px;">
-                      <span class='goods-price'>{{ $filters.unitPrice(item.price, "￥") }}</span>
-                      <div class="goods_store_button">
-                       
-                      </div>
+                  <div style="display: flex">
+                    <div style="margin-top: 20px">
+                      <span class="goods-price">{{ $filters.unitPrice(item.price, "￥") }}</span>
+                      <div class="goods_store_button"></div>
                     </div>
                   </div>
                 </div>
-                <div class="review"> <el-button  v-if="item.btnHide == 1 && toUser.storeFlag" size="small"
-                          @click.stop="submitSendGoodsMessage(item)" plain>发送</el-button></div>
+                <div class="review">
+                  <el-button
+                    v-if="item.btnHide == 1 && toUser.storeFlag"
+                    size="small"
+                    @click.stop="submitSendGoodsMessage(item)"
+                    plain
+                  >
+                    发送
+                  </el-button>
+                </div>
               </div>
             </dd>
-
           </dl>
-          <div v-else class='no-more'>
-              {{noMoreList.goods.title}}
+          <div v-else class="no-more">
+            {{ noMoreList.goods.title }}
           </div>
         </el-tab-pane>
         <el-tab-pane label="订单列表" name="orders">
-          <dl class='base-order-list' v-if='orderList.length'>
-            <dd  v-for="(item, index) in orderList" :key="index">
+          <dl class="base-order-list" v-if="orderList.length">
+            <dd v-for="(item, index) in orderList" :key="index">
               <div class="order-list">
                 <div class="order-head">
-                  <span class="order-sn" :title="item.sn" @click="linkToOrders(item.sn ?? '')">订单号:{{ item.sn }}</span>
-                  <el-tag  size="small" :type="item.orderStatus ? col[item.orderStatus] : undefined">{{
-                    item.orderStatus == 'STAY_PICKED_UP' ? '待自提'
-                      : item.orderStatus == 'CANCELLED' ? '已取消' : item.orderStatus == 'UNPAID' ? '未付款' : item.orderStatus
-                        ==
-                        'PAID' ? '已付款' : item.orderStatus == 'UNDELIVERED' ? '待发货' : item.orderStatus == 'DELIVERED'
-                          ? '已发货' : item.orderStatus == 'COMPLETED' ? '已完成' : item.orderStatus == 'TAKE' ? '待核销' :
-                            ''
-                  }}</el-tag>
+                  <span class="order-sn" :title="item.sn" @click="linkToOrders(item.sn ?? '')">
+                    订单号:{{ item.sn }}
+                  </span>
+                  <el-tag size="small" :type="item.orderStatus ? col[item.orderStatus] : undefined">
+                    {{
+                      item.orderStatus == "STAY_PICKED_UP"
+                        ? "待自提"
+                        : item.orderStatus == "CANCELLED"
+                          ? "已取消"
+                          : item.orderStatus == "UNPAID"
+                            ? "未付款"
+                            : item.orderStatus == "PAID"
+                              ? "已付款"
+                              : item.orderStatus == "UNDELIVERED"
+                                ? "待发货"
+                                : item.orderStatus == "DELIVERED"
+                                  ? "已发货"
+                                  : item.orderStatus == "COMPLETED"
+                                    ? "已完成"
+                                    : item.orderStatus == "TAKE"
+                                      ? "待核销"
+                                      : ""
+                    }}
+                  </el-tag>
                 </div>
-                <div class="order-items" v-for="(order,orderIndex) in item.orderItems" :key="orderIndex">
-                  <img :src="order.image" :onerror="defaultAvatar" alt="">
+                <div
+                  class="order-items"
+                  v-for="(order, orderIndex) in item.orderItems"
+                  :key="orderIndex"
+                >
+                  <img :src="order.image" :onerror="defaultAvatar" alt="" />
                   <div class="order-item-info">
-                    <span class="order-goods-name" :title="order.name" @click="linkToOrders(item.sn ?? '')">{{ order.name }}</span>
+                    <span
+                      class="order-goods-name"
+                      :title="order.name"
+                      @click="linkToOrders(item.sn ?? '')"
+                    >
+                      {{ order.name }}
+                    </span>
                     <span class="price">{{ $filters.unitPrice(order.goodsPrice, "￥") }}</span>
                   </div>
                 </div>
                 <div class="order-foot" v-if="item.btnHide == 1 && toUser.storeFlag">
-                  <el-button class="store-button" size="small" @click="submitSendOrderMessage(item, index)" plain>发送</el-button>
+                  <el-button
+                    class="store-button"
+                    size="small"
+                    @click="submitSendOrderMessage(item, index)"
+                    plain
+                  >
+                    发送
+                  </el-button>
                 </div>
               </div>
-
             </dd>
           </dl>
-          <div v-else class='no-more'>
-              {{noMoreList.orders.title}}
+          <div v-else class="no-more">
+            {{ noMoreList.orders.title }}
           </div>
         </el-tab-pane>
       </el-tabs>
@@ -91,27 +140,27 @@ const props = withDefaults(
   {
     list: () => [],
     orderList: () => [],
-  }
+  },
 );
 
 const noMoreList = ref({
-  'goods': { title: '暂无最近浏览', value: false },
-  'orders': { title: '暂无订单信息', value: false },
+  goods: { title: "暂无最近浏览", value: false },
+  orders: { title: "暂无订单信息", value: false },
 });
 
-const activeName = ref('goods');
+const activeName = ref("goods");
 
 const btnHide = ref<string | undefined>(undefined);
 
 type TagType = "primary" | "success" | "warning" | "info" | "danger" | undefined;
 
 const col = ref<Record<string, TagType>>({
-  CANCELLED: 'danger',
-  PAID: 'danger',
+  CANCELLED: "danger",
+  PAID: "danger",
   TAKE: undefined,
-  COMPLETED: 'success',
-  DELIVERED: 'danger',
-  UNDELIVERED: 'warning',
+  COMPLETED: "success",
+  DELIVERED: "danger",
+  UNDELIVERED: "warning",
   UNPAID: undefined,
   STAY_PICKED_UP: undefined,
 });
@@ -129,7 +178,7 @@ function scrollBottom(e: Event) {
   if (!(target instanceof HTMLElement)) return;
   const { scrollTop, scrollHeight, clientHeight } = target;
   if (scrollTop + clientHeight >= scrollHeight) {
-    emit('loadMore')
+    emit("loadMore");
   }
 }
 // 发送消息回调事件
@@ -149,7 +198,7 @@ function submitSendGoodsMessage(item: FootPrintRow) {
     context: context,
     talkId: toUser.value.id,
   };
-  emit('sendMessage', record, context, 'GOODS');
+  emit("sendMessage", record, context, "GOODS");
   localStorage.setItem(String(item.goodsId ?? ""), "0");
   item.btnHide = 0;
 }
@@ -165,8 +214,8 @@ function submitSendOrderMessage(item: ChatOrderRow, _index: number) {
     groupName: row.groupName,
     flowPrice: row.flowPrice,
     orderItems: row.orderItems,
-    orderStatus: row.orderStatus
-  }
+    orderStatus: row.orderStatus,
+  };
   const record = {
     operationType: "MESSAGE",
     to: toUser.value.userId,
@@ -175,7 +224,7 @@ function submitSendOrderMessage(item: ChatOrderRow, _index: number) {
     context: context,
     talkId: toUser.value.id,
   };
-  emit('sendMessage', record, context, 'ORDER');
+  emit("sendMessage", record, context, "ORDER");
   localStorage.setItem(String(item.sn ?? ""), "0");
   item.btnHide = 0;
 }
@@ -186,9 +235,8 @@ function handleClick(tab: unknown, event: Event): void {
 }
 
 onMounted(() => {
-  btnHide.value = localStorage.getItem('btnHide') ?? undefined
+  btnHide.value = localStorage.getItem("btnHide") ?? undefined;
 });
-
 </script>
 
 <style scoped lang="scss">
@@ -199,7 +247,7 @@ onMounted(() => {
   white-space: nowrap;
   width: 200px;
 }
-.no-more{
+.no-more {
   font-size: 12px;
   color: #999;
   text-align: center;
@@ -232,7 +280,7 @@ onMounted(() => {
 
   .item {
     // margin: 4px;
-    margin-top: 16px
+    margin-top: 16px;
   }
 
   .left .el-tooltip__popper,
@@ -247,7 +295,7 @@ onMounted(() => {
   padding: 10px;
   margin-bottom: 10px;
   background: #fff;
-  transition: border-color .2s;
+  transition: border-color 0.2s;
 
   &:hover {
     border-color: #b3d3f9;
@@ -290,14 +338,14 @@ onMounted(() => {
 }
 
 .goods_name {
-  transition: .35s;
+  transition: 0.35s;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size:12px;
+  font-size: 12px;
 }
 
-:deep(.el-tabs__header ) {
+:deep(.el-tabs__header) {
   position: absolute;
   width: 100%;
   height: 50px;
@@ -305,7 +353,7 @@ onMounted(() => {
   z-index: 2;
   background: #ffffff;
 }
-:deep(.el-tabs__nav.is-top ) {
+:deep(.el-tabs__nav.is-top) {
   height: 50px;
 }
 
@@ -315,7 +363,7 @@ onMounted(() => {
   align-items: center;
 }
 
-:deep(.el-tabs__content ) {
+:deep(.el-tabs__content) {
   margin-top: 50px;
 }
 :deep(.el-tabs) {
@@ -331,56 +379,53 @@ onMounted(() => {
 .base {
   padding: 8px;
   cursor: pointer;
-  transition: .35s;
+  transition: 0.35s;
   height: 80px;
   display: flex;
-  
+
   .image {
     height: 100px;
     margin-top: 3px;
     width: 100px;
   }
-  >.review{
+  > .review {
     font-size: 12px;
     display: flex;
     align-items: center;
     transition: 0.35s;
     opacity: 0;
-   
   }
 }
-.base:hover{
+.base:hover {
   background: #ededed;
   padding-left: 14px;
-  >.review{
+  > .review {
     opacity: 1;
-
   }
 }
-.goods-price{
-  transition: .35s;
+.goods-price {
+  transition: 0.35s;
   font-size: 14px;
-  color:#f23030;
-
+  color: #f23030;
 }
 .separate {
   margin-top: 8px;
 }
 // .el-tabs--card {
 //   height: calc(100vh - 110px);
-//   overflow-y: auto; 
+//   overflow-y: auto;
 // }
 // :deep(.el-tab-pane ) {
 //   height: calc(100vh - 110px);
 //   overflow-y: auto;
 // }
-.base-list{
+.base-list {
   padding: 10px 10px 12px;
 }
-.base-order-list{
+.base-order-list {
   padding: 10px 10px 12px;
 }
-.order-items{
+.order-items {
   display: flex;
   align-items: center;
   margin-bottom: 8px;

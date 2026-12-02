@@ -4,7 +4,9 @@
     <div class="setting-collapse-card">
       <div class="collapse-header" @click="expandContent = !expandContent">
         <div class="header-left">
-          <el-icon class="arrow-icon" :class="{ 'is-expanded': expandContent }"><ArrowRight /></el-icon>
+          <el-icon class="arrow-icon" :class="{ 'is-expanded': expandContent }">
+            <ArrowRight />
+          </el-icon>
           <span class="header-title">顶部栏内容</span>
           <el-tooltip content="设置顶部栏快捷入口和右侧快捷菜单" placement="top">
             <el-icon class="help-icon"><QuestionFilled /></el-icon>
@@ -20,25 +22,19 @@
 
           <div class="form-row">
             <span class="row-label">欢迎文案</span>
-            <el-input
-              v-model="localOptions.welcomeText"
-              size="small"
-              placeholder="欢迎来到商城"
-            />
+            <el-input v-model="localOptions.welcomeText" size="small" placeholder="欢迎来到商城" />
           </div>
 
           <div class="form-row">
             <span class="row-label">登录文案</span>
             <div class="input-with-action">
-              <el-input
-                v-model="localOptions.loginText"
-                size="small"
-                placeholder="登录"
-              />
+              <el-input v-model="localOptions.loginText" size="small" placeholder="登录" />
               <el-button
                 size="small"
                 class="action-btn"
-                @click="handleSetLink('loginUrl', '设置登录跳转链接', localOptions.loginUrl || '/login')"
+                @click="
+                  handleSetLink('loginUrl', '设置登录跳转链接', localOptions.loginUrl || '/login')
+                "
                 title="设置登录链接"
               >
                 <el-icon><Link /></el-icon>
@@ -49,15 +45,17 @@
           <div class="form-row">
             <span class="row-label">注册文案</span>
             <div class="input-with-action">
-              <el-input
-                v-model="localOptions.registerText"
-                size="small"
-                placeholder="免费注册"
-              />
+              <el-input v-model="localOptions.registerText" size="small" placeholder="免费注册" />
               <el-button
                 size="small"
                 class="action-btn"
-                @click="handleSetLink('registerUrl', '设置注册跳转链接', localOptions.registerUrl || '/signUp')"
+                @click="
+                  handleSetLink(
+                    'registerUrl',
+                    '设置注册跳转链接',
+                    localOptions.registerUrl || '/signUp',
+                  )
+                "
                 title="设置注册链接"
               >
                 <el-icon><Link /></el-icon>
@@ -69,20 +67,24 @@
             <span class="row-label">用户中心链接</span>
             <div
               class="link-box-btn"
-              @click="handleSetLink('userCenterUrl', '设置用户中心跳转链接', localOptions.userCenterUrl || '/order-list')"
+              @click="
+                handleSetLink(
+                  'userCenterUrl',
+                  '设置用户中心跳转链接',
+                  localOptions.userCenterUrl || '/order-list',
+                )
+              "
             >
               <el-icon><Link /></el-icon>
-              <span class="link-box-text">自定义链接 · {{ localOptions.userCenterUrl || '/order-list' }}</span>
+              <span class="link-box-text">
+                自定义链接 · {{ localOptions.userCenterUrl || "/order-list" }}
+              </span>
             </div>
           </div>
 
           <div class="form-row">
             <span class="row-label">退出文案</span>
-            <el-input
-              v-model="localOptions.logoutText"
-              size="small"
-              placeholder="退出"
-            />
+            <el-input v-model="localOptions.logoutText" size="small" placeholder="退出" />
           </div>
         </div>
 
@@ -91,11 +93,7 @@
           <div class="block-title">右侧快捷菜单</div>
 
           <div class="menu-list">
-            <div
-              v-for="(item, idx) in localOptions.rightMenus"
-              :key="idx"
-              class="menu-row"
-            >
+            <div v-for="(item, idx) in localOptions.rightMenus" :key="idx" class="menu-row">
               <el-input
                 v-model="item.title"
                 size="small"
@@ -139,11 +137,7 @@
             </div>
           </div>
 
-          <el-button
-            class="add-menu-btn"
-            size="small"
-            @click="addMenuItem"
-          >
+          <el-button class="add-menu-btn" size="small" @click="addMenuItem">
             + 添加快捷入口
           </el-button>
         </div>
@@ -154,7 +148,9 @@
     <div class="setting-collapse-card">
       <div class="collapse-header" @click="expandStyle = !expandStyle">
         <div class="header-left">
-          <el-icon class="arrow-icon" :class="{ 'is-expanded': expandStyle }"><ArrowRight /></el-icon>
+          <el-icon class="arrow-icon" :class="{ 'is-expanded': expandStyle }">
+            <ArrowRight />
+          </el-icon>
           <span class="header-title">样式</span>
         </div>
       </div>
@@ -179,11 +175,7 @@
 
         <div class="form-row mt-12">
           <span class="row-label">字号</span>
-          <el-input
-            v-model="fontSizeModel"
-            size="small"
-            placeholder="12"
-          />
+          <el-input v-model="fontSizeModel" size="small" placeholder="12" />
         </div>
       </div>
     </div>
@@ -267,7 +259,7 @@ watch(
   () => {
     emit("update:options", { ...local });
   },
-  { deep: true }
+  { deep: true },
 );
 
 // 首次挂载同步一次，确保默认值也写进组件配置（老数据缺字段时补齐）

@@ -5,10 +5,12 @@
         <el-button type="primary" class="gcc-records-back" @click="closePage">返回</el-button>
       </div>
       <div v-if="giftCardName" class="gcc-records-meta mb_10">
-        <strong>礼品卡：</strong>{{ giftCardName }}
+        <strong>礼品卡：</strong>
+        {{ giftCardName }}
       </div>
       <div v-else-if="activityId" class="gcc-records-meta mb_10">
-        <strong>活动ID：</strong>{{ activityId }}
+        <strong>活动ID：</strong>
+        {{ activityId }}
       </div>
       <el-alert v-if="!activityId" type="warning" show-icon :closable="false">
         缺少活动参数，请从礼品卡列表进入。
@@ -34,7 +36,11 @@
                 <el-input v-model="createSearchForm.giftCardName" clearable style="width: 160px" />
               </el-form-item>
               <el-form-item label="制卡人名称" prop="createUserName">
-                <el-input v-model="createSearchForm.createUserName" clearable style="width: 140px" />
+                <el-input
+                  v-model="createSearchForm.createUserName"
+                  clearable
+                  style="width: 140px"
+                />
               </el-form-item>
               <el-form-item label="制卡时间" prop="createTimeRange">
                 <el-date-picker
@@ -55,11 +61,18 @@
                 />
               </el-form-item>
               <el-form-item label-width="0">
-                <el-button type="primary" class="search-btn" @click="handleCreateSearch">搜索</el-button>
+                <el-button type="primary" class="search-btn" @click="handleCreateSearch">
+                  搜索
+                </el-button>
               </el-form-item>
             </el-form>
             <el-table v-loading="createLoading" :data="createData" style="width: 100%">
-              <el-table-column label="制卡批次ID" min-width="100" show-overflow-tooltip align="left">
+              <el-table-column
+                label="制卡批次ID"
+                min-width="100"
+                show-overflow-tooltip
+                align="left"
+              >
                 <template #default="{ row }">
                   <span v-if="row">{{ formatCreateBatchId(row) }}</span>
                 </template>
@@ -86,7 +99,13 @@
                   <span v-if="row">{{ formatGiftCardName(row.giftCardName) }}</span>
                 </template>
               </el-table-column>
-              <el-table-column prop="createUserName" label="制卡人" width="150" show-overflow-tooltip align="left" />
+              <el-table-column
+                prop="createUserName"
+                label="制卡人"
+                width="150"
+                show-overflow-tooltip
+                align="left"
+              />
               <el-table-column prop="createTime" label="制卡时间" width="200" align="left" />
               <el-table-column label="制卡数量" width="200" align="left">
                 <template #default="{ row }">
@@ -100,13 +119,20 @@
               </el-table-column>
               <el-table-column label="操作" width="150" align="center" fixed="right">
                 <template #default="{ row }">
-                  <a v-if="row" class="link-text" @click="goBatchCredentials(row)">查看
-                  </a>
+                  <a v-if="row" class="link-text" @click="goBatchCredentials(row)">查看</a>
                 </template>
               </el-table-column>
             </el-table>
             <div class="mt_10" style="display: flex; justify-content: flex-end">
-              <TablePager v-model:page="createSearchForm.pageNumber" v-model:size="createSearchForm.pageSize" :total="createTotal" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[20, 50, 100]" @current-change="createChangePage" @size-change="createChangePageSize" />
+              <TablePager
+                v-model:page="createSearchForm.pageNumber"
+                v-model:size="createSearchForm.pageSize"
+                :total="createTotal"
+                layout="total, sizes, prev, pager, next, jumper"
+                :page-sizes="[20, 50, 100]"
+                @current-change="createChangePage"
+                @size-change="createChangePageSize"
+              />
             </div>
           </el-card>
         </el-tab-pane>
@@ -152,7 +178,9 @@
                 />
               </el-form-item>
               <el-form-item label-width="0">
-                <el-button type="primary" class="search-btn" @click="handleIssueSearch">搜索</el-button>
+                <el-button type="primary" class="search-btn" @click="handleIssueSearch">
+                  搜索
+                </el-button>
               </el-form-item>
             </el-form>
             <el-table v-loading="issueLoading" :data="issueData" style="width: 100%">
@@ -201,13 +229,20 @@
               </el-table-column>
               <el-table-column label="操作" width="150" align="center" fixed="right">
                 <template #default="{ row }">
-                  <a v-if="row" class="link-text" @click="goIssueBatchCredentials(row)">查看
-                  </a>
+                  <a v-if="row" class="link-text" @click="goIssueBatchCredentials(row)">查看</a>
                 </template>
               </el-table-column>
             </el-table>
             <div class="mt_10" style="display: flex; justify-content: flex-end">
-              <TablePager v-model:page="issueSearchForm.pageNumber" v-model:size="issueSearchForm.pageSize" :total="issueTotal" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[20, 50, 100]" @current-change="issueChangePage" @size-change="issueChangePageSize" />
+              <TablePager
+                v-model:page="issueSearchForm.pageNumber"
+                v-model:size="issueSearchForm.pageSize"
+                :total="issueTotal"
+                layout="total, sizes, prev, pager, next, jumper"
+                :page-sizes="[20, 50, 100]"
+                @current-change="issueChangePage"
+                @size-change="issueChangePageSize"
+              />
             </div>
           </el-card>
         </el-tab-pane>
@@ -249,14 +284,23 @@
                 </el-select>
               </el-form-item>
               <el-form-item label-width="0">
-                <el-button type="primary" class="search-btn" @click="handleUsageSearch">搜索</el-button>
+                <el-button type="primary" class="search-btn" @click="handleUsageSearch">
+                  搜索
+                </el-button>
               </el-form-item>
             </el-form>
             <el-table v-loading="usageLoading" :data="usageData" style="width: 100%">
-              <el-table-column prop="orderSn" label="订单号" min-width="160" show-overflow-tooltip />
+              <el-table-column
+                prop="orderSn"
+                label="订单号"
+                min-width="160"
+                show-overflow-tooltip
+              />
               <el-table-column label="交易类型" min-width="120">
                 <template #default="{ row }">
-                  <span v-if="row">{{ formatUsageBizType(row.transactionType || row.bizType) }}</span>
+                  <span v-if="row">
+                    {{ formatUsageBizType(row.transactionType || row.bizType) }}
+                  </span>
                 </template>
               </el-table-column>
               <el-table-column prop="cardNo" label="卡号" min-width="150" show-overflow-tooltip />
@@ -315,7 +359,15 @@
               </el-table-column>
             </el-table>
             <div class="mt_10" style="display: flex; justify-content: flex-end">
-              <TablePager v-model:page="usageSearchForm.pageNumber" v-model:size="usageSearchForm.pageSize" :total="usageTotal" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[20, 50, 100]" @current-change="usageChangePage" @size-change="usageChangePageSize" />
+              <TablePager
+                v-model:page="usageSearchForm.pageNumber"
+                v-model:size="usageSearchForm.pageSize"
+                :total="usageTotal"
+                layout="total, sizes, prev, pager, next, jumper"
+                :page-sizes="[20, 50, 100]"
+                @current-change="usageChangePage"
+                @size-change="usageChangePageSize"
+              />
             </div>
           </el-card>
         </el-tab-pane>
@@ -532,7 +584,8 @@ function closePage() {
 }
 
 function goBatchCredentials(row: GiftCardRow) {
-  const batchId = row.createBatchId != null && row.createBatchId !== "" ? row.createBatchId : row.id;
+  const batchId =
+    row.createBatchId != null && row.createBatchId !== "" ? row.createBatchId : row.id;
   router.push({
     name: "gift-card-cash-batch-credentials",
     query: {
@@ -596,7 +649,7 @@ function appendDateRangeToParams(
   params: Record<string, unknown>,
   range: DateRange,
   startKey: string,
-  endKey: string
+  endKey: string,
 ) {
   if (!Array.isArray(range) || range.length < 2 || !range[0] || !range[1]) {
     return;
@@ -661,13 +714,13 @@ function loadCreateBatchList() {
     params,
     createSearchForm.createTimeRange,
     "createTimeStart",
-    "createTimeEnd"
+    "createTimeEnd",
   );
   appendDateRangeToParams(
     params,
     createSearchForm.expireTimeRange,
     "expireTimeStart",
-    "expireTimeEnd"
+    "expireTimeEnd",
   );
   getGiftCardCashCreateBatchPage(params)
     .then((res) => {
@@ -717,20 +770,29 @@ function loadIssueBatchList() {
     params,
     issueSearchForm.createTimeRange,
     "createTimeStart",
-    "createTimeEnd"
+    "createTimeEnd",
   );
   appendDateRangeToParams(
     params,
     issueSearchForm.expireTimeRange,
     "expireTimeStart",
-    "expireTimeEnd"
+    "expireTimeEnd",
   );
   getGiftCardCashIssueBatchPage(params)
     .then((res) => {
       issueLoading.value = false;
       if (res.success && res.result) {
-        const r = (res.result ?? {}) as unknown as { records?: UsageRow[]; list?: UsageRow[]; recordsList?: unknown[]; total?: number; totalCount?: number };
-        issueData.value = (r.records ?? r.list ?? r.recordsList ?? []) as unknown as typeof issueData.value;
+        const r = (res.result ?? {}) as unknown as {
+          records?: UsageRow[];
+          list?: UsageRow[];
+          recordsList?: unknown[];
+          total?: number;
+          totalCount?: number;
+        };
+        issueData.value = (r.records ??
+          r.list ??
+          r.recordsList ??
+          []) as unknown as typeof issueData.value;
         issueTotal.value = Number(r.total ?? r.totalCount ?? 0);
       }
     })
@@ -755,7 +817,6 @@ function usageChangePageSize(v: number) {
   loadUsageRecordList();
 }
 
-
 function formatUsageBizType(type: string | undefined) {
   const map: Record<string, string> = {
     ORDER_DEDUCT: "订单抵扣",
@@ -768,8 +829,12 @@ function formatUsageBizType(type: string | undefined) {
 }
 
 function getUsageAmountDisplay(row: UsageRow) {
-  const raw = row.bizType === "PICKUP_REDEEM" || row.transactionType === "PICKUP_REDEEM" ? row.deductAmount :
-    row.changeAmount != null && row.changeAmount !== "" ? row.changeAmount : row.deductAmount;
+  const raw =
+    row.bizType === "PICKUP_REDEEM" || row.transactionType === "PICKUP_REDEEM"
+      ? row.deductAmount
+      : row.changeAmount != null && row.changeAmount !== ""
+        ? row.changeAmount
+        : row.deductAmount;
   if (raw === null || raw === undefined || raw === "") {
     return null;
   }
@@ -810,14 +875,20 @@ function loadUsageRecordList() {
     params,
     usageSearchForm.transactionTimeRange,
     "transactionTimeStart",
-    "transactionTimeEnd"
+    "transactionTimeEnd",
   );
   getGiftCardCashUsageRecordPage(params)
     .then((res) => {
       if (requestId !== usageRequestId || params.activityId !== activityId.value) return;
       usageLoading.value = false;
       if (res.success && res.result) {
-        const r = (res.result ?? {}) as unknown as { records?: unknown[]; list?: unknown[]; recordsList?: unknown[]; total?: number; totalCount?: number };
+        const r = (res.result ?? {}) as unknown as {
+          records?: unknown[];
+          list?: unknown[];
+          recordsList?: unknown[];
+          total?: number;
+          totalCount?: number;
+        };
         usageData.value = (r.records ?? r.list ?? []) as unknown as typeof usageData.value;
         usageTotal.value = Number(r.total ?? r.totalCount ?? 0);
       }
@@ -852,7 +923,7 @@ watch(
       usageSearchForm.pageNumber = 1;
       loadUsageRecordList();
     }
-  }
+  },
 );
 </script>
 

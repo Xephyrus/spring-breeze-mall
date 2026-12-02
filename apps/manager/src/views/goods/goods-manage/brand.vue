@@ -85,7 +85,13 @@
         </el-table-column>
 
         <!-- 创建时间 -->
-        <el-table-column prop="createTime" label="创建时间" min-width="170" align="center" show-overflow-tooltip />
+        <el-table-column
+          prop="createTime"
+          label="创建时间"
+          min-width="170"
+          align="center"
+          show-overflow-tooltip
+        />
 
         <!-- 操作栏 -->
         <el-table-column label="操作" width="200" align="center" fixed="right">
@@ -103,7 +109,20 @@
 
       <!-- 底部分页 -->
       <div class="pagination-wrap mt_10">
-        <TablePager v-model:page="searchForm.pageNumber" v-model:size="searchForm.pageSize" :total="total" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[20, 50, 100]" @current-change="getDataList" @size-change="() => { searchForm.pageNumber = 1; getDataList(); }" />
+        <TablePager
+          v-model:page="searchForm.pageNumber"
+          v-model:size="searchForm.pageSize"
+          :total="total"
+          layout="total, sizes, prev, pager, next, jumper"
+          :page-sizes="[20, 50, 100]"
+          @current-change="getDataList"
+          @size-change="
+            () => {
+              searchForm.pageNumber = 1;
+              getDataList();
+            }
+          "
+        />
       </div>
     </el-card>
 
@@ -125,11 +144,7 @@
         <el-form-item label="品牌图标" prop="logo">
           <div class="dialog-logo-picker">
             <div class="logo-preview-box">
-              <img
-                :src="form.logo || defaultPic"
-                alt="品牌图标"
-                class="dialog-logo-img"
-              />
+              <img :src="form.logo || defaultPic" alt="品牌图标" class="dialog-logo-img" />
             </div>
             <el-button type="primary" link @click="openLogoPicker">上传/选择图标</el-button>
           </div>
@@ -293,7 +308,7 @@ const { loading, data, total, searchForm, getDataList, handleSearch, resetSearch
     sort: "create_time",
     order: "desc",
     form: { name: "" },
-  }
+  },
 );
 
 function openLogoPicker() {
@@ -330,7 +345,9 @@ async function openCategoryModal(row: BrandRow) {
   try {
     const [treeRes, bindRes] = await Promise.all([
       getCategoryTree() as Promise<ApiResult<CategorySource[]>>,
-      getBrandCategoryListData(row.id ?? "") as Promise<ApiResult<(string | { id?: string | number })[]>>,
+      getBrandCategoryListData(row.id ?? "") as Promise<
+        ApiResult<(string | { id?: string | number })[]>
+      >,
     ]);
     const selectedIds = Array.isArray(bindRes?.result)
       ? bindRes.result
@@ -339,9 +356,7 @@ async function openCategoryModal(row: BrandRow) {
       : [];
     selectedCategoryIds.value = selectedIds;
     categoryTreeData.value =
-      treeRes && treeRes.success
-        ? buildCategoryTreeNodes(treeRes.result || [])
-        : [];
+      treeRes && treeRes.success ? buildCategoryTreeNodes(treeRes.result || []) : [];
   } finally {
     categoryTreeLoading.value = false;
   }
@@ -349,7 +364,7 @@ async function openCategoryModal(row: BrandRow) {
 
 function onCategoryTreeCheckChange(
   _data: unknown,
-  checkedInfo: { checkedKeys?: (string | number)[] }
+  checkedInfo: { checkedKeys?: (string | number)[] },
 ) {
   selectedCategoryIds.value = checkedInfo?.checkedKeys || [];
 }
@@ -359,7 +374,7 @@ function submitBrandCategory() {
   categorySubmitLoading.value = true;
   saveBrandCategory(
     currentBrandId.value,
-    (selectedCategoryIds.value || []).map((id) => String(id))
+    (selectedCategoryIds.value || []).map((id) => String(id)),
   )
     .then((res) => {
       categorySubmitLoading.value = false;
@@ -378,28 +393,32 @@ function handleStatusSwitchChange(row: BrandRow, checked: boolean | string | num
   ElMessageBox.confirm(
     "您确认要" + (disable ? "禁用" : "启用") + "品牌 " + row.name + " ?",
     disable ? "确认禁用" : "确认启用",
-    { type: "warning" }
-  ).then(() => {
-    return disableBrand(row.id ?? "", { disable }).then((res) => {
-      if (res.success) {
-        ElMessage.success("操作成功");
-      }
-      getDataList();
+    { type: "warning" },
+  )
+    .then(() => {
+      return disableBrand(row.id ?? "", { disable }).then((res) => {
+        if (res.success) {
+          ElMessage.success("操作成功");
+        }
+        getDataList();
+      });
+    })
+    .catch(() => {
+      nextTick(() => proxy?.$forceUpdate?.());
     });
-  }).catch(() => {
-    nextTick(() => proxy?.$forceUpdate?.());
-  });
 }
 
 function delBrand(row: BrandRow) {
-  ElMessageBox.confirm("您确认要删除品牌 " + row.name + " ?", "确认删除", { type: "warning" }).then(() => {
-    return delBrandApi(row.id ?? "").then((res) => {
-      if (res.success) {
-        ElMessage.success("品牌删除成功!");
-        getDataList();
-      }
-    });
-  }).catch(() => {});
+  ElMessageBox.confirm("您确认要删除品牌 " + row.name + " ?", "确认删除", { type: "warning" })
+    .then(() => {
+      return delBrandApi(row.id ?? "").then((res) => {
+        if (res.success) {
+          ElMessage.success("品牌删除成功!");
+          getDataList();
+        }
+      });
+    })
+    .catch(() => {});
 }
 
 function handleSubmit() {
@@ -474,7 +493,8 @@ function edit(v: BrandRow) {
   }
 
   .font-mono {
-    font-family: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    font-family:
+      SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
   }
 
   .font-semibold {
@@ -492,7 +512,8 @@ function edit(v: BrandRow) {
   .time-text {
     font-size: 12px;
     color: #909399;
-    font-family: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    font-family:
+      SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
   }
 
   .custom-brand-table {

@@ -21,7 +21,13 @@
         <el-table-column prop="createTime" label="创建时间" width="170" />
       </el-table>
       <div class="mt_10" style="display: flex; justify-content: flex-end">
-        <TablePager v-model:page="searchForm.pageNumber" v-model:size="searchForm.pageSize" :total="total" layout="total, prev, pager, next" @current-change="getDataList" />
+        <TablePager
+          v-model:page="searchForm.pageNumber"
+          v-model:size="searchForm.pageSize"
+          :total="total"
+          layout="total, prev, pager, next"
+          @current-change="getDataList"
+        />
       </div>
     </el-card>
   </div>
@@ -36,9 +42,8 @@ defineOptions({ name: "finance-refund-log" });
 
 const { loading, data, total, searchForm, getDataList, handleSearch } = useTable(
   API_Finance.refundLogPage,
-  { pageSize: 20, form: { orderSn: "" } }
+  { pageSize: 20, form: { orderSn: "" } },
 );
-
 
 function handleExport() {
   const { pageNumber: _pageNumber, pageSize: _pageSize, ...rest } = searchForm;

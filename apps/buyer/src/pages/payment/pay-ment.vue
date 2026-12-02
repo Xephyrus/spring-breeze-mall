@@ -10,26 +10,36 @@
         </div>
       </div>
       <div class="head-right">
-        <div>应付金额 <span class="price">{{ $filters.unitPrice(payDetail.price) }}</span>元</div>
+        <div>
+          应付金额
+          <span class="price">{{ $filters.unitPrice(payDetail.price) }}</span>
+          元
+        </div>
       </div>
     </div>
     <div class="wrapper-box">
       <div v-if="support.includes('ALIPAY')" class="-box-item" @click="handlePay('ALIPAY')">
         <img
           src="https://ss3.bdstatic.com/yrwDcj7w0QhBkMak8IuT_XF5ehU5bvGh7c50/logopic/a9936a369e82e0c6c42112674a5220e8_fullsize.jpg"
-          alt="">
+          alt=""
+        />
         <span>支付宝</span>
       </div>
       <div v-if="support.includes('WECHAT')" class="-box-item" @click="handlePay('WECHAT')">
         <img
           src="https://dss1.bdstatic.com/6OF1bjeh1BF3odCf/it/u=3774939867,2826752539&fm=74&app=80&f=JPEG&size=f121,121?sec=1880279984&t=796e842a5ef2d16d9edc872d6f1147ef"
-          alt="">
+          alt=""
+        />
         <span>微信</span>
       </div>
-      <div v-if="support.includes('WALLET') && $route.query.orderType !== 'RECHARGE'" class="-box-item" @click="handlePay('WALLET')">
+      <div
+        v-if="support.includes('WALLET') && $route.query.orderType !== 'RECHARGE'"
+        class="-box-item"
+        @click="handlePay('WALLET')"
+      >
         <i class="icomoon icon-wallet" style="font-size: 60px"></i>
         <span>余额支付</span>
-        <span>当前剩余({{ $filters.unitPrice(walletValue, '￥') }})</span>
+        <span>当前剩余({{ $filters.unitPrice(walletValue, "￥") }})</span>
       </div>
     </div>
     <BaseFooter></BaseFooter>
@@ -38,7 +48,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { tradeDetail, pay } from '@/api/pay.js';
+import { tradeDetail, pay } from "@/api/pay.js";
 import { Message, Modal } from "@/utils/message";
 import { asVo } from "@/types/vo/common";
 import type { PayTradeDetail } from "@/types/vo/common";
@@ -55,7 +65,7 @@ const walletValue = ref(0);
 
 const endTime = ref(0);
 
-const endText = ref('订单已超时取消');
+const endText = ref("订单已超时取消");
 
 const isStart = ref(false);
 
@@ -63,7 +73,7 @@ const now = ref(Date.now());
 let countdownTimer: ReturnType<typeof setInterval> | null = null;
 
 const countdownText = computed(() => {
-  if (!isStart.value || !endTime.value) return '';
+  if (!isStart.value || !endTime.value) return "";
   const diff = endTime.value - now.value;
   if (diff <= 0) return endText.value;
   const days = Math.floor(diff / 86400000);
@@ -76,50 +86,52 @@ const countdownText = computed(() => {
 // 获取订单详情
 function getTradeDetail() {
   const params = route.query;
-  params.clientType = 'PC'
-  tradeDetail(params).then(res => {
-    if (res.success) {
-      payDetail.value = asVo<PayTradeDetail>(res.result);
-      endTime.value = Number(payDetail.value.autoCancel) || 0
-      isStart.value = true
-      support.value = payDetail.value.support || []
-      walletValue.value = Number(payDetail.value.walletValue) || 0
-      const price = Number(payDetail.value.price);
-      if (!Number.isNaN(price) && price <= 0) {
-        router.replace('/pay-done');
+  params.clientType = "PC";
+  tradeDetail(params)
+    .then((res) => {
+      if (res.success) {
+        payDetail.value = asVo<PayTradeDetail>(res.result);
+        endTime.value = Number(payDetail.value.autoCancel) || 0;
+        isStart.value = true;
+        support.value = payDetail.value.support || [];
+        walletValue.value = Number(payDetail.value.walletValue) || 0;
+        const price = Number(payDetail.value.price);
+        if (!Number.isNaN(price) && price <= 0) {
+          router.replace("/pay-done");
+        }
       }
-    }
-  }).catch(() => {
-    router.push({name: 'my-order'});
-  });
+    })
+    .catch(() => {
+      router.push({ name: "my-order" });
+    });
 }
 
 // 支付
 function handlePay(way: string) {
   // 余额支付则直接跳转
-  if (way === 'WALLET') {
+  if (way === "WALLET") {
     // 如果待支付金额大于余额，则报错
     if (Number(payDetail.value.price) > walletValue.value) {
-      Message.error('余额不足以支付当前订单，如需充值请前往会员中心');
+      Message.error("余额不足以支付当前订单，如需充值请前往会员中心");
       return;
     }
   }
   const params = route.query;
   params.paymentMethod = way;
-  params.paymentClient = 'NATIVE';
-  params.price = String(payDetail.value.price ?? '');
-  if (way === 'WALLET') {
+  params.paymentClient = "NATIVE";
+  params.price = String(payDetail.value.price ?? "");
+  if (way === "WALLET") {
     Modal.confirm({
-      title: '支付确认',
-      content: '确认使用余额支付吗？',
+      title: "支付确认",
+      content: "确认使用余额支付吗？",
       onOk: () => {
         return pay(params)
           .then((res) => {
             if (res.success) {
-              Message.success(res.message || '支付成功');
-              router.push('/pay-done');
+              Message.success(res.message || "支付成功");
+              router.push("/pay-done");
             } else {
-              Message.warning(res.message || '支付失败');
+              Message.warning(res.message || "支付失败");
             }
           })
           .catch((err) => {
@@ -128,10 +140,10 @@ function handlePay(way: string) {
               Message.error(err.message);
             }
           });
-      }
+      },
     });
   } else {
-    router.push({path: '/qrpay', query: params});
+    router.push({ path: "/qrpay", query: params });
   }
 }
 
@@ -153,7 +165,6 @@ onBeforeUnmount(() => {
 
 .left-tips {
   font-size: 21px;
-
 }
 .-box-item {
   display: flex;
@@ -222,7 +233,7 @@ onBeforeUnmount(() => {
   font-weight: bold;
   font-size: 18px;
 }
-.count-down{
-  font-size: 16px!important;
+.count-down {
+  font-size: 16px !important;
 }
 </style>

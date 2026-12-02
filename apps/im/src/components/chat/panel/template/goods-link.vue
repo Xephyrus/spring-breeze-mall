@@ -6,13 +6,21 @@
         <img :src="goodsDetail.thumbnail" :onerror="defaultAvatar" class="image" />
       </div>
       <div style="margin-left: 13px">
-        <a @click="linkToGoods(goodsDetail.goodsId, goodsDetail.id)"> {{ goodsDetail.goodsName }} </a>
+        <a @click="linkToGoods(goodsDetail.goodsId, goodsDetail.id)">{{ goodsDetail.goodsName }}</a>
         <div>
-          <span style="color: red;">{{ $filters.unitPrice(goodsDetail.price, '￥') }}</span>
+          <span style="color: red">{{ $filters.unitPrice(goodsDetail.price, "￥") }}</span>
         </div>
         <div v-if="hide">
-          <el-button class="store-button" type="danger" v-if="btnHide == '1' && toUser.storeFlag" size="small"
-            @click="submitSendMessage()" plain>发送</el-button>
+          <el-button
+            class="store-button"
+            type="danger"
+            v-if="btnHide == '1' && toUser.storeFlag"
+            size="small"
+            @click="submitSendMessage()"
+            plain
+          >
+            发送
+          </el-button>
         </div>
       </div>
     </div>
@@ -20,7 +28,6 @@
 </template>
 
 <script setup lang="ts">
-
 import { computed, onMounted, nextTick, ref } from "vue";
 import SocketInstance from "@/im-server/socket-instance";
 import { useUserStore } from "@/stores/user";
@@ -56,14 +63,14 @@ const toUser = computed(() => userStore.toUser);
 const defaultAvatar = computed(() => appStore.defaultAvatar);
 
 onMounted(() => {
-  console.log(props.goodsDetail)
-  btnHide.value = localStorage.getItem('btnHide') ?? undefined
+  console.log(props.goodsDetail);
+  btnHide.value = localStorage.getItem("btnHide") ?? undefined;
 });
 
 // 回车键发送消息回调事件
-function submitSendMessage () {
+function submitSendMessage() {
   console.log("发送");
-  const context = props.goodsDetail
+  const context = props.goodsDetail;
   const record = {
     operationType: "MESSAGE",
     to: toUser.value.userId,
@@ -78,7 +85,6 @@ function submitSendMessage () {
     indexName: indexName.value,
     draftText: "",
   });
-
 
   /**
    * 插入数据
@@ -101,8 +107,7 @@ function submitSendMessage () {
   const el = document.getElementById("lumenChatPanel");
   if (!el) return;
   // 判断的滚动条是否在底部
-  const isBottom =
-    Math.ceil(el.scrollTop) + el.clientHeight >= el.scrollHeight;
+  const isBottom = Math.ceil(el.scrollTop) + el.clientHeight >= el.scrollHeight;
 
   if (isBottom || record.to == id.value) {
     nextTick(() => {
@@ -115,8 +120,8 @@ function submitSendMessage () {
     });
   }
   // 发送后隐藏按钮  0：隐藏 1：显示
-  localStorage.setItem('btnHide', "0")
-  hide.value = false
+  localStorage.setItem("btnHide", "0");
+  hide.value = false;
 }
 
 function formateDateAndTimeToString(date: Date): string {
@@ -141,9 +146,9 @@ function formatDateToString(date: Date): string {
 <style scoped lang="scss">
 .store-button {
   background-color: white;
-  border-color: #F56C6C;
+  border-color: #f56c6c;
 }
-.current-preview{
+.current-preview {
   padding: 16px;
 }
 
@@ -165,13 +170,12 @@ function formatDateToString(date: Date): string {
     margin-top: 3px;
     width: 100px;
   }
-
 }
 
 .click-button {
   margin-top: 8px;
   background-color: white;
-  border-color: #F56C6C;
+  border-color: #f56c6c;
 }
 
 .separate {

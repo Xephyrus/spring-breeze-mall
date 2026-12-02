@@ -5,9 +5,11 @@
       <div class="header-decor-line left"></div>
       <div class="header-center-title">
         <svg class="heart-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
-          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+          <path
+            d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"
+          />
         </svg>
-        <h3 class="main-title">{{ options.title || '猜你喜欢' }}</h3>
+        <h3 class="main-title">{{ options.title || "猜你喜欢" }}</h3>
         <span class="sub-title" v-if="options.subtitle">{{ options.subtitle }}</span>
       </div>
       <div class="header-decor-line right"></div>
@@ -57,15 +59,23 @@
 
           <!-- 服务保障权益 -->
           <div class="big-guarantees">
-            <div class="guar-item"><span class="guar-icon">✓</span> 7天无理由退换货</div>
-            <div class="guar-item"><span class="guar-icon">✓</span> 赠运费险 · 破损包赔</div>
+            <div class="guar-item">
+              <span class="guar-icon">✓</span>
+              7天无理由退换货
+            </div>
+            <div class="guar-item">
+              <span class="guar-icon">✓</span>
+              赠运费险 · 破损包赔
+            </div>
           </div>
 
           <div class="big-price-row">
             <div class="big-price">
               <span class="sym">￥</span>
               <span class="val">{{ featuredGoods.price }}</span>
-              <span class="del" v-if="featuredGoods.originalPrice">￥{{ featuredGoods.originalPrice }}</span>
+              <span class="del" v-if="featuredGoods.originalPrice">
+                ￥{{ featuredGoods.originalPrice }}
+              </span>
             </div>
             <button type="button" class="big-buy-btn">立即入手 &gt;</button>
           </div>
@@ -74,11 +84,7 @@
 
       <!-- 右侧与后续标准卡片网格 -->
       <div class="featured-sub-grid">
-        <div
-          v-for="(item, idx) in regularGoods"
-          :key="item.id || idx"
-          class="recommend-card"
-        >
+        <div v-for="(item, idx) in regularGoods" :key="item.id || idx" class="recommend-card">
           <div class="card-thumb">
             <img :src="item.thumbnail || defaultThumb" :alt="item.goodsName" />
             <span class="rec-tag">推荐</span>
@@ -107,11 +113,7 @@
       :class="`cols-${actualCols}`"
       :style="{ gridTemplateColumns: `repeat(${actualCols}, 1fr)` }"
     >
-      <div
-        v-for="(item, idx) in displayGoods"
-        :key="item.id || idx"
-        class="recommend-card"
-      >
+      <div v-for="(item, idx) in displayGoods" :key="item.id || idx" class="recommend-card">
         <div class="card-thumb">
           <img :src="item.thumbnail || defaultThumb" :alt="item.goodsName" />
           <span class="rec-tag">为你推荐</span>
@@ -136,7 +138,9 @@
     <div class="recommend-footer-action">
       <button type="button" class="refresh-rec-btn">
         <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
-          <path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/>
+          <path
+            d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"
+          />
         </svg>
         <span>换一批推荐好物</span>
       </button>
@@ -145,35 +149,89 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed } from "vue";
 
 const props = defineProps({
   component: {
     type: Object,
-    default: () => ({})
+    default: () => ({}),
   },
   options: {
     type: Object,
-    default: () => ({})
+    default: () => ({}),
   },
   componentStyle: {
     type: Object,
-    default: () => ({})
-  }
+    default: () => ({}),
+  },
 });
 
-const defaultThumb = 'https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_1.png';
+const defaultThumb = "https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_1.png";
 
 const defaultPool = [
-  { id: '1', goodsName: '旗舰 5G 智能手机 12GB+256GB 超光影影像系统', price: '3999.00', originalPrice: '4599.00', thumbnail: 'https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_1.png' },
-  { id: '2', goodsName: '无线头戴式深度主动降噪蓝牙耳机 空间音频Hi-Res', price: '1099.00', originalPrice: '1499.00', thumbnail: 'https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_2.png' },
-  { id: '3', goodsName: '14英寸 全面屏轻薄商务笔记本电脑 酷睿i7 高刷防眩光', price: '5699.00', originalPrice: '6299.00', thumbnail: 'https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_3.png' },
-  { id: '4', goodsName: '运动健康专业监测智能手表 心率血氧长续航50米防水', price: '899.00', originalPrice: '1199.00', thumbnail: 'https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_4.png' },
-  { id: '5', goodsName: '奢宠酵母焕活修护精华露 50ml 紧致淡纹抗皱滋养', price: '680.00', originalPrice: '890.00', thumbnail: 'https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_5.png' },
-  { id: '6', goodsName: '意式半自动家用复古咖啡机 20Bar高压恒温萃取蒸汽奶泡', price: '899.00', originalPrice: '1280.00', thumbnail: 'https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_6.png' },
-  { id: '7', goodsName: '碳板专业竞速轻量缓震跑步鞋 透气防滑男女同款潮鞋', price: '459.00', originalPrice: '699.00', thumbnail: 'https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_7.png' },
-  { id: '8', goodsName: '极简静音无雾负离子香薰加湿器 大容量客厅卧室通用', price: '299.00', originalPrice: '399.00', thumbnail: 'https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_8.png' },
-  { id: '9', goodsName: '智能降噪AI翻译蓝牙墨镜 超轻防紫外线偏光太阳镜', price: '599.00', originalPrice: '799.00', thumbnail: 'https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_1.png' }
+  {
+    id: "1",
+    goodsName: "旗舰 5G 智能手机 12GB+256GB 超光影影像系统",
+    price: "3999.00",
+    originalPrice: "4599.00",
+    thumbnail: "https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_1.png",
+  },
+  {
+    id: "2",
+    goodsName: "无线头戴式深度主动降噪蓝牙耳机 空间音频Hi-Res",
+    price: "1099.00",
+    originalPrice: "1499.00",
+    thumbnail: "https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_2.png",
+  },
+  {
+    id: "3",
+    goodsName: "14英寸 全面屏轻薄商务笔记本电脑 酷睿i7 高刷防眩光",
+    price: "5699.00",
+    originalPrice: "6299.00",
+    thumbnail: "https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_3.png",
+  },
+  {
+    id: "4",
+    goodsName: "运动健康专业监测智能手表 心率血氧长续航50米防水",
+    price: "899.00",
+    originalPrice: "1199.00",
+    thumbnail: "https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_4.png",
+  },
+  {
+    id: "5",
+    goodsName: "奢宠酵母焕活修护精华露 50ml 紧致淡纹抗皱滋养",
+    price: "680.00",
+    originalPrice: "890.00",
+    thumbnail: "https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_5.png",
+  },
+  {
+    id: "6",
+    goodsName: "意式半自动家用复古咖啡机 20Bar高压恒温萃取蒸汽奶泡",
+    price: "899.00",
+    originalPrice: "1280.00",
+    thumbnail: "https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_6.png",
+  },
+  {
+    id: "7",
+    goodsName: "碳板专业竞速轻量缓震跑步鞋 透气防滑男女同款潮鞋",
+    price: "459.00",
+    originalPrice: "699.00",
+    thumbnail: "https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_7.png",
+  },
+  {
+    id: "8",
+    goodsName: "极简静音无雾负离子香薰加湿器 大容量客厅卧室通用",
+    price: "299.00",
+    originalPrice: "399.00",
+    thumbnail: "https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_8.png",
+  },
+  {
+    id: "9",
+    goodsName: "智能降噪AI翻译蓝牙墨镜 超轻防紫外线偏光太阳镜",
+    price: "599.00",
+    originalPrice: "799.00",
+    thumbnail: "https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_1.png",
+  },
 ];
 
 const displayGoods = computed(() => {
@@ -193,25 +251,25 @@ const regularGoods = computed(() => {
 });
 
 const actualCols = computed(() => {
-  const ratio = props.componentStyle?.widthRatio || '100%';
-  if (ratio === '16.67%' || ratio === '16.6%') return 1;
-  if (ratio === '33.33%' || ratio === '33.3%') return 2;
-  if (ratio === '50%') return 3;
-  if (ratio === '66.67%' || ratio === '66.6%') return 4;
+  const ratio = props.componentStyle?.widthRatio || "100%";
+  if (ratio === "16.67%" || ratio === "16.6%") return 1;
+  if (ratio === "33.33%" || ratio === "33.3%") return 2;
+  if (ratio === "50%") return 3;
+  if (ratio === "66.67%" || ratio === "66.6%") return 4;
   return 5;
 });
 
 const customStyle = computed(() => {
   const s = props.componentStyle || {};
-  const bg = props.options?.backgroundColor || s.backgroundColor || '#f8fafc';
+  const bg = props.options?.backgroundColor || s.backgroundColor || "#f8fafc";
   return {
     backgroundColor: bg,
     padding: Array.isArray(s.padding)
       ? `${s.padding[0]}px ${s.padding[1]}px ${s.padding[2]}px ${s.padding[3]}px`
-      : '24px 20px',
+      : "24px 20px",
     borderRadius: Array.isArray(s.radius)
       ? `${s.radius[0]}px ${s.radius[1]}px ${s.radius[2]}px ${s.radius[3]}px`
-      : '12px'
+      : "12px",
   };
 });
 </script>

@@ -61,9 +61,7 @@
                   v-for="item in contactList"
                   class="contacts-item pointer"
                   :class="{
-                    selected:
-                      query.talkType == item.type &&
-                      query.receiverId == item.id,
+                    selected: query.talkType == item.type && query.receiverId == item.id,
                   }"
                   :key="item.id"
                   @click="triggerMenuItem(item)"
@@ -89,14 +87,12 @@
                 :key="tab.type"
                 :class="{ active: query.msgType == tab.type }"
                 @click="triggerLoadType(tab.type)"
-                >{{ tab.name }}
+              >
+                {{ tab.name }}
               </span>
             </el-header>
 
-            <el-main
-              v-if="records.isEmpty"
-              class="history-record animated fadeIn"
-            >
+            <el-main v-if="records.isEmpty" class="history-record animated fadeIn">
               <div class="empty-records">
                 <img src="@/assets/image/chat-search-no-message.png" />
                 <p>暂无聊天记录</p>
@@ -105,67 +101,41 @@
 
             <el-main v-else class="history-record">
               <el-scrollbar class="full-height" tag="section" :native="false">
-                <div
-                  v-for="record in records.items"
-                  :key="record.id"
-                  class="message-group"
-                >
+                <div v-for="record in records.items" :key="record.id" class="message-group">
                   <div class="left-box">
-                    <el-avatar
-                      shape="square"
-                      fit="contain"
-                      :size="30"
-                      :src="record.avatar"
-                    />
+                    <el-avatar shape="square" fit="contain" :size="30" :src="record.avatar" />
                   </div>
 
                   <div class="right-box">
                     <div class="msg-header">
                       <span class="name">
-                        {{
-                          record.nicknameRemarks
-                            ? record.nicknameRemarks
-                            : record.nickname
-                        }}
+                        {{ record.nicknameRemarks ? record.nicknameRemarks : record.nickname }}
                       </span>
                       <el-divider direction="vertical" />
                       <span class="time">{{ record.createdAt }}</span>
                     </div>
 
                     <!-- 文本消息 -->
-                    <text-message
-                      v-if="record.msgType == 1"
-                      :content="record.content"
-                    />
+                    <text-message v-if="record.msgType == 1" :content="record.content" />
 
                     <!-- 文件 - 图片消息 -->
                     <image-message
-                      v-else-if="
-                        record.msgType == 2 && record.file?.fileType == 1
-                      "
+                      v-else-if="record.msgType == 2 && record.file?.fileType == 1"
                       :src="record.file?.fileUrl"
                     />
 
                     <!-- 文件 - 音频消息 -->
                     <audio-message
-                      v-else-if="
-                        record.msgType == 2 && record.file?.fileType == 2
-                      "
+                      v-else-if="record.msgType == 2 && record.file?.fileType == 2"
                       :src="record.file?.fileUrl"
                     />
 
                     <!-- 文件 - 视频消息 -->
-                    <video-message
-                      v-else-if="
-                        record.msgType == 2 && record.file?.fileType == 3
-                      "
-                    />
+                    <video-message v-else-if="record.msgType == 2 && record.file?.fileType == 3" />
 
                     <!-- 文件 - 其它格式文件 -->
                     <file-message
-                      v-else-if="
-                        record.msgType == 2 && record.file?.fileType == 4
-                      "
+                      v-else-if="record.msgType == 2 && record.file?.fileType == 4"
                       :file="record.file ?? {}"
                       :recordId="Number(record.id ?? 0)"
                     />
@@ -222,7 +192,7 @@ import {
   type SearchContact,
   type SearchRecord,
 } from "@/types/vo";
-import { computed, ref, reactive, onMounted  } from "vue";
+import { computed, ref, reactive, onMounted } from "vue";
 import { ServeGetContacts } from "@/api/contacts";
 import { ServeFindTalkRecords } from "@/api/chat";
 // 只保留实际使用的 imgZoom（原 import 里 formatSize/download 未被使用，删除时连带丢过这两个）
@@ -245,7 +215,6 @@ const props = defineProps({
 });
 
 const emit = defineEmits(["close"]);
-
 
 const fullscreen = ref(false);
 
@@ -354,9 +323,7 @@ function loadChatRecord() {
     .then((res) => {
       if (res.code != 200) return;
 
-      const payload = asVo<{ rows?: unknown; limit?: number }>(
-        res.data ?? res.result,
-      );
+      const payload = asVo<{ rows?: unknown; limit?: number }>(res.data ?? res.result);
       const rows = asArray<SearchRecord>(payload.rows);
       const items: SearchRecord[] = data.recordId == 0 ? [] : records.items;
 
@@ -416,7 +383,7 @@ onMounted(() => {
 });
 </script>
 <style lang="scss" scoped>
-:deep(.el-scrollbar__wrap ) {
+:deep(.el-scrollbar__wrap) {
   overflow-x: hidden;
 }
 

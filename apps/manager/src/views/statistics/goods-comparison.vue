@@ -42,23 +42,60 @@
             />
           </el-form-item>
           <el-form-item label="品牌">
-            <el-select v-model="params.brandId" clearable filterable placeholder="全部品牌" style="width: 160px">
-              <el-option v-for="item in brandList" :key="item.id" :label="item.name" :value="item.id ?? ''" />
+            <el-select
+              v-model="params.brandId"
+              clearable
+              filterable
+              placeholder="全部品牌"
+              style="width: 160px"
+            >
+              <el-option
+                v-for="item in brandList"
+                :key="item.id"
+                :label="item.name"
+                :value="item.id ?? ''"
+              />
             </el-select>
           </el-form-item>
           <el-form-item label="商品名称">
-            <el-input v-model="params.keyword" clearable placeholder="商品名称" style="width: 160px" />
+            <el-input
+              v-model="params.keyword"
+              clearable
+              placeholder="商品名称"
+              style="width: 160px"
+            />
           </el-form-item>
         </div>
         <div class="filter-row">
           <el-form-item label="订单来源">
-            <el-select v-model="params.clientType" clearable placeholder="全部来源" style="width: 140px">
-              <el-option v-for="item in clientTypeOptions" :key="item.value" :label="item.label" :value="item.value" />
+            <el-select
+              v-model="params.clientType"
+              clearable
+              placeholder="全部来源"
+              style="width: 140px"
+            >
+              <el-option
+                v-for="item in clientTypeOptions"
+                :key="item.value"
+                :label="item.label"
+                :value="item.value"
+              />
             </el-select>
           </el-form-item>
           <el-form-item label="店铺">
-            <el-select v-model="params.storeId" clearable filterable placeholder="全部店铺" style="width: 200px">
-              <el-option v-for="item in shops" :key="item.id" :label="item.storeName" :value="item.id ?? ''" />
+            <el-select
+              v-model="params.storeId"
+              clearable
+              filterable
+              placeholder="全部店铺"
+              style="width: 200px"
+            >
+              <el-option
+                v-for="item in shops"
+                :key="item.id"
+                :label="item.storeName"
+                :value="item.id ?? ''"
+              />
             </el-select>
           </el-form-item>
         </div>
@@ -122,7 +159,16 @@
         </el-table-column>
         <el-table-column prop="storeName" label="店铺名称" width="140" />
       </el-table>
-      <TablePager v-model:page="params.pageNumber" v-model:size="params.pageSize" :total="total" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[20, 50, 100]" :small="false" @current-change="loadData" @size-change="loadData" />
+      <TablePager
+        v-model:page="params.pageNumber"
+        v-model:size="params.pageSize"
+        :total="total"
+        layout="total, sizes, prev, pager, next, jumper"
+        :page-sizes="[20, 50, 100]"
+        :small="false"
+        @current-change="loadData"
+        @size-change="loadData"
+      />
     </el-card>
   </div>
 </template>
@@ -164,7 +210,10 @@ const queryDate = ref("");
 
 const dateRange = ref<string[]>([]);
 
-const defaultTime = ref<[Date, Date]>([new Date(2000, 0, 1, 0, 0, 0), new Date(2000, 0, 1, 23, 59, 59)]);
+const defaultTime = ref<[Date, Date]>([
+  new Date(2000, 0, 1, 0, 0, 0),
+  new Date(2000, 0, 1, 23, 59, 59),
+]);
 
 const params = reactive<{
   pageNumber: number;
@@ -188,7 +237,13 @@ const params = reactive<{
 
 const categoryList = ref<TreeNode[]>([]);
 
-const categoryProps = ref({ value: "id", label: "name", children: "children", checkStrictly: true, emitPath: false });
+const categoryProps = ref({
+  value: "id",
+  label: "name",
+  children: "children",
+  checkStrictly: true,
+  emitPath: false,
+});
 
 const brandList = ref<BrandItem[]>([]);
 
@@ -267,13 +322,15 @@ function handleSearch() {
 
 function loadData() {
   loading.value = true;
-  API_Statistics.getGoodsComparisonReport(buildParams()).then((res: ApiResult<PageResult<ReportRow>>) => {
-    loading.value = false;
-    if (res.success) {
-      data.value = res.result?.records || [];
-      total.value = res.result?.total || 0;
-    }
-  });
+  API_Statistics.getGoodsComparisonReport(buildParams()).then(
+    (res: ApiResult<PageResult<ReportRow>>) => {
+      loading.value = false;
+      if (res.success) {
+        data.value = res.result?.records || [];
+        total.value = res.result?.total || 0;
+      }
+    },
+  );
 }
 
 function handleExport() {

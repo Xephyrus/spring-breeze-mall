@@ -1,13 +1,23 @@
 <template>
   <div class="layout">
-    <el-form ref="formValidateRef" label-width="160px" label-position="right" :model="formValidate" :rules="ruleValidate">
+    <el-form
+      ref="formValidateRef"
+      label-width="160px"
+      label-position="right"
+      :model="formValidate"
+      :rules="ruleValidate"
+    >
       <el-form-item label="有效时间(秒)" prop="effectiveTime">
         <el-input-number v-model="formValidate.effectiveTime" :min="30" :max="3600" />
         <span class="desc">包含滑块生成及校验结果缓存的有效时间（秒）</span>
       </el-form-item>
 
       <el-form-item label="水印文字" prop="watermark">
-        <el-input class="label-appkey" v-model="formValidate.watermark" placeholder="例如: LILI-SHOP" />
+        <el-input
+          class="label-appkey"
+          v-model="formValidate.watermark"
+          placeholder="例如: LILI-SHOP"
+        />
         <span class="desc">滑块背景图水印文本</span>
       </el-form-item>
 
@@ -22,7 +32,11 @@
       </el-form-item>
 
       <el-form-item label="登录免验证码" prop="loginBypassEnabled">
-        <el-switch v-model="formValidate.loginBypassEnabled" active-text="开启" inactive-text="关闭" />
+        <el-switch
+          v-model="formValidate.loginBypassEnabled"
+          active-text="开启"
+          inactive-text="关闭"
+        />
         <span class="desc">开启后登录流程跳过滑块校验，仅建议本地或测试验收环境开启</span>
       </el-form-item>
 
@@ -64,18 +78,10 @@ const formValidate = ref<VerificationForm>({
 });
 
 const ruleValidate = reactive<FormRules>({
-  effectiveTime: [
-    { required: true, message: "请输入有效时间", trigger: "blur" }
-  ],
-  watermark: [
-    { required: true, message: "请输入水印文字", trigger: "blur" }
-  ],
-  interfereNum: [
-    { required: true, message: "请输入干扰块数量", trigger: "blur" }
-  ],
-  faultTolerant: [
-    { required: true, message: "请输入容错像素", trigger: "blur" }
-  ],
+  effectiveTime: [{ required: true, message: "请输入有效时间", trigger: "blur" }],
+  watermark: [{ required: true, message: "请输入水印文字", trigger: "blur" }],
+  interfereNum: [{ required: true, message: "请输入干扰块数量", trigger: "blur" }],
+  faultTolerant: [{ required: true, message: "请输入容错像素", trigger: "blur" }],
 });
 
 function submit(name: string) {
@@ -99,7 +105,9 @@ function setupSetting() {
 function init() {
   if (props.res) {
     try {
-      const parsed = (typeof props.res === "string" ? JSON.parse(props.res) : props.res) as Partial<VerificationForm>;
+      const parsed = (
+        typeof props.res === "string" ? JSON.parse(props.res) : props.res
+      ) as Partial<VerificationForm>;
       formValidate.value = {
         effectiveTime: Number(parsed.effectiveTime ?? 300),
         watermark: String(parsed.watermark ?? "LILI-SHOP"),

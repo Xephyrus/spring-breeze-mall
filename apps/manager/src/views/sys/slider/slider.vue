@@ -14,13 +14,7 @@
         </el-tab-pane>
       </el-tabs>
 
-      <el-table
-        ref="table"
-        v-loading="loading"
-        border
-        :data="data"
-        style="width: 100%"
-      >
+      <el-table ref="table" v-loading="loading" border :data="data" style="width: 100%">
         <el-table-column prop="name" label="名称" min-width="80" />
         <el-table-column label="图片" width="150" align="center">
           <template #default="{ row }">
@@ -52,7 +46,15 @@
       </el-table>
 
       <div class="mt_10" style="display: flex; justify-content: flex-end">
-        <TablePager v-model:page="searchForm.pageNumber" v-model:size="searchForm.pageSize" :total="total" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[20, 50, 100]" @current-change="changePage" @size-change="changePageSize" />
+        <TablePager
+          v-model:page="searchForm.pageNumber"
+          v-model:size="searchForm.pageSize"
+          :total="total"
+          layout="total, sizes, prev, pager, next, jumper"
+          :page-sizes="[20, 50, 100]"
+          @current-change="changePage"
+          @size-change="changePageSize"
+        />
       </div>
     </el-card>
 
@@ -66,12 +68,7 @@
     >
       <el-form ref="formRef" :model="form" :rules="formValidate" label-width="100px">
         <el-form-item label="名称" prop="name">
-          <el-input
-            v-model="form.name"
-            maxlength="20"
-            clearable
-            style="width: 100%"
-          />
+          <el-input v-model="form.name" maxlength="20" clearable style="width: 100%" />
         </el-form-item>
         <el-form-item label="图片" prop="resource">
           <upload-pic-input v-model="form.resource" style="width: 100%" />
@@ -85,9 +82,7 @@
       </el-form>
       <template #footer>
         <el-button @click="modalVisible = false">取消</el-button>
-        <el-button type="primary" :loading="submitLoading" @click="handleSubmit">
-          提交
-        </el-button>
+        <el-button type="primary" :loading="submitLoading" @click="handleSubmit">提交</el-button>
       </template>
     </el-drawer>
   </div>
@@ -129,7 +124,6 @@ type SliderForm = {
 };
 
 type SliderRow = SliderForm;
-
 
 const defaultForm = (): SliderForm => ({
   name: "",
@@ -272,14 +266,16 @@ function handleSubmit() {
 
 function remove(v: unknown) {
   const row = asRow(v);
-  ElMessageBox.confirm("确认要删除此验证码源?", "确认删除", { type: "warning" }).then(() => {
+  ElMessageBox.confirm("确认要删除此验证码源?", "确认删除", { type: "warning" })
+    .then(() => {
       return API_Setting.delVerification(row.id!).then((res) => {
         if (res.success) {
           ElMessage.success("验证码源已删除");
           getDataList();
         }
       });
-  }).catch(() => {});
+    })
+    .catch(() => {});
 }
 
 onMounted(() => {

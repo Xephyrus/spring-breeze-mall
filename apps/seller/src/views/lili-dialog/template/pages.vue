@@ -9,7 +9,6 @@
     <div class="content">
       <!-- <Article @callbacked="callbackArticle" :selected="true" /> -->
     </div>
-
   </div>
 </template>
 <script setup lang="ts">

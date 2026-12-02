@@ -3,7 +3,8 @@
     <div class="aside hover-pointer" @click="goToSeckill">
       <div class="title">{{ actName }}</div>
       <div class="hour">
-        <span>{{ currHour }}:00</span>点场 倒计时
+        <span>{{ currHour }}:00</span>
+        点场 倒计时
       </div>
       <div class="count-down" v-if="actStatus === 1">
         <span>{{ hours }}</span>
@@ -19,7 +20,14 @@
         class="content hover-pointer"
         @click.stop="goToSeckill"
       >
-        <img :src="item.goodsImage" loading="lazy" decoding="async" width="140" height="140" :alt="item.goodsName" />
+        <img
+          :src="item.goodsImage"
+          loading="lazy"
+          decoding="async"
+          width="140"
+          height="140"
+          :alt="item.goodsName"
+        />
         <div class="ellipsis">{{ item.goodsName }}</div>
         <div>
           <span>{{ $filters.unitPrice(item.price, "￥") }}</span>
@@ -154,7 +162,11 @@ function getListByDay() {
     width: 190px;
     height: 100%;
     color: #fff;
-    background: linear-gradient(180deg, var(--theme-color, #F31947) 0%, var(--theme-light, #ff6b35) 100%);
+    background: linear-gradient(
+      180deg,
+      var(--theme-color, #f31947) 0%,
+      var(--theme-light, #ff6b35) 100%
+    );
     .title {
       width: 100%;
       text-align: center;

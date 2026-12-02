@@ -3,8 +3,13 @@
     <el-container class="editor-container">
       <el-header class="no-padding toolbar" height="35px">
         <ul>
-          <el-popover ref="popoverEmoticon" placement="top-start" trigger="click" width="300"
-            popper-class="no-padding el-popover-em">
+          <el-popover
+            ref="popoverEmoticon"
+            placement="top-start"
+            trigger="click"
+            width="300"
+            popper-class="no-padding el-popover-em"
+          >
             <template #reference>
               <li>
                 <i class="iconfont icon-icon_im_face" style="font-size: 15px" />
@@ -21,8 +26,14 @@
             <legacy-el-icon name="el-icon-headset" />
             <p class="tip-title">语音消息</p>
           </li> -->
-          <li role="button" tabindex="0" aria-label="发送图片" @click="restFile?.click()"
-            @keydown.enter="restFile?.click()" @keydown.space.prevent="restFile?.click()">
+          <li
+            role="button"
+            tabindex="0"
+            aria-label="发送图片"
+            @click="restFile?.click()"
+            @keydown.enter="restFile?.click()"
+            @keydown.space.prevent="restFile?.click()"
+          >
             <legacy-el-icon name="el-icon-picture-outline-round" />
             <p class="tip-title">图片</p>
           </li>
@@ -71,25 +82,40 @@
         </form>
       </el-header>
       <el-main class="no-padding textarea">
-        <textarea ref="textarea" v-paste="pasteImage" v-drag="dragPasteImage" v-model.trim="editorText" rows="6"
-          placeholder="你想要的聊点什么呢 ..." @keydown="keydownEvent($event)" @input="inputEvent($event)" />
+        <textarea
+          ref="textarea"
+          v-paste="pasteImage"
+          v-drag="dragPasteImage"
+          v-model.trim="editorText"
+          rows="6"
+          placeholder="你想要的聊点什么呢 ..."
+          @keydown="keydownEvent($event)"
+          @input="inputEvent($event)"
+        />
       </el-main>
     </el-container>
 
     <MeEditorRecorder v-if="recorder" @close="recorder = false" />
 
     <!-- 代码块编辑器 -->
-    <TalkCodeBlock v-if="codeBlock.isShow" :edit-mode="codeBlock.editMode" @close="codeBlock.isShow = false"
-      @confirm="confirmCodeBlock" />
+    <TalkCodeBlock
+      v-if="codeBlock.isShow"
+      :edit-mode="codeBlock.editMode"
+      @close="codeBlock.isShow = false"
+      @confirm="confirmCodeBlock"
+    />
 
     <!-- 文件上传管理器 -->
     <MeEditorFileManage ref="fileManageRef" v-model:show="filesManager.isShow" />
 
-    <MeEditorVote v-if="vote.isShow" @close="
-      () => {
-        vote.isShow = false;
-      }
-    " />
+    <MeEditorVote
+      v-if="vote.isShow"
+      @close="
+        () => {
+          vote.isShow = false;
+        }
+      "
+    />
   </div>
 </template>
 
@@ -106,11 +132,7 @@ import { findTalk } from "@/utils/talk";
 import { ElNotification } from "@/utils/message";
 import { useDialogueStore } from "@/stores/dialogue";
 
-import {
-  ServeSendTalkCodeBlock,
-  ServeSendTalkImage,
-  ServeSendEmoticon,
-} from "@/api/chat";
+import { ServeSendTalkCodeBlock, ServeSendTalkImage, ServeSendEmoticon } from "@/api/chat";
 
 defineOptions({ name: "MeEditor" });
 
@@ -286,8 +308,7 @@ async function sendImageFile(file: File) {
     }
     emit("send-image", res.result);
   } catch (error) {
-    const message =
-      error instanceof Error ? error.message : "图片上传失败，请重试";
+    const message = error instanceof Error ? error.message : "图片上传失败，请重试";
     ElNotification.error({ message });
   } finally {
     uploadingImage = false;
@@ -324,9 +345,7 @@ function selecteEmoticon(data: EmoticonSelectedPayload) {
     let startPos = el.selectionStart;
     let endPos = el.selectionEnd;
     let newValue =
-      value.substring(0, startPos) +
-      data.value +
-      value.substring(endPos, value.length);
+      value.substring(0, startPos) + data.value + value.substring(endPos, value.length);
 
     editorText.value = newValue;
 

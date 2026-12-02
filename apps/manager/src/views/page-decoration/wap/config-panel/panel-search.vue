@@ -40,9 +40,7 @@
           />
           <el-icon class="del" @click="removeWord(index)"><CircleClose /></el-icon>
         </div>
-        <el-button class="add-btn" plain type="primary" @click="addWord">
-          + 添加热词
-        </el-button>
+        <el-button class="add-btn" plain type="primary" @click="addWord">+ 添加热词</el-button>
         <div class="field-row interval-row">
           <div class="field-label">切换时间</div>
           <el-input-number
@@ -92,11 +90,7 @@
           :default-start="defaults.bgColor1"
           :default-end="defaults.bgColor2"
         />
-        <color-field
-          v-model="local.boxColor"
-          label="框体颜色"
-          :default-value="defaults.boxColor"
-        />
+        <color-field v-model="local.boxColor" label="框体颜色" :default-value="defaults.boxColor" />
         <color-field
           v-model="local.textColor"
           label="输入文字颜色"
@@ -173,7 +167,7 @@ watch(
   () => {
     emit("update:options", { ...local });
   },
-  { deep: true }
+  { deep: true },
 );
 
 // 首次挂载同步一次，确保默认值也写进组件配置（老数据缺字段时补齐）
@@ -189,20 +183,17 @@ const defaults = ref<Record<string, string>>(DEFAULTS as Record<string, string>)
 const activeTab = ref("content");
 
 const tabs = ref([
-        { key: "content", title: "内容" },
-        { key: "style", title: "样式" },
-      ]);
+  { key: "content", title: "内容" },
+  { key: "style", title: "样式" },
+]);
 
 function addWord() {
-      local.hotWords.push("");
-    
+  local.hotWords.push("");
 }
 
 function removeWord(index: number) {
-      local.hotWords.splice(index, 1);
-    
+  local.hotWords.splice(index, 1);
 }
-
 </script>
 
 <style scoped lang="scss">

@@ -82,9 +82,7 @@
         </div>
 
         <div class="submit-bar">
-          <el-button type="primary" :loading="submitLoading" @click="handleSubmit">
-            保存
-          </el-button>
+          <el-button type="primary" :loading="submitLoading" @click="handleSubmit">保存</el-button>
         </div>
       </el-form>
     </div>
@@ -135,9 +133,7 @@ const form = ref<DeliverAddressForm>({
 });
 
 const formRules = {
-  salesConsignorName: [
-    { required: true, message: "请输入发货人姓名", trigger: "blur" },
-  ],
+  salesConsignorName: [{ required: true, message: "请输入发货人姓名", trigger: "blur" }],
   salesConsignorMobile: [
     { required: true, message: "手机号不能为空", trigger: "blur" },
     {
@@ -146,12 +142,8 @@ const formRules = {
       message: "请输入正确的手机号",
     },
   ],
-  salesConsignorDetail: [
-    { required: true, message: "请输入详细地址", trigger: "blur" },
-  ],
-  salesConsigneeName: [
-    { required: true, message: "请输入收货人", trigger: "blur" },
-  ],
+  salesConsignorDetail: [{ required: true, message: "请输入详细地址", trigger: "blur" }],
+  salesConsigneeName: [{ required: true, message: "请输入收货人", trigger: "blur" }],
   salesConsigneeMobile: [
     { required: true, message: "手机号不能为空", trigger: "blur" },
     {
@@ -160,9 +152,7 @@ const formRules = {
       message: "请输入正确的手机号",
     },
   ],
-  salesConsigneeDetail: [
-    { required: true, message: "请输入详细地址", trigger: "blur" },
-  ],
+  salesConsigneeDetail: [{ required: true, message: "请输入详细地址", trigger: "blur" }],
 };
 
 /** Element Plus 表单实例 */

@@ -16,10 +16,18 @@
         <el-descriptions-item label="店铺名称">
           {{ detail.storeName || detail.streamerName || "-" }}
         </el-descriptions-item>
-        <el-descriptions-item label="开始时间">{{ formatTime(detail.startTime) }}</el-descriptions-item>
-        <el-descriptions-item label="结束时间">{{ formatTime(detail.endTime) }}</el-descriptions-item>
-        <el-descriptions-item label="推流服务器">{{ detail.pushStreamServer || "-" }}</el-descriptions-item>
-        <el-descriptions-item label="推流码">{{ detail.pushStreamCode || "-" }}</el-descriptions-item>
+        <el-descriptions-item label="开始时间">
+          {{ formatTime(detail.startTime) }}
+        </el-descriptions-item>
+        <el-descriptions-item label="结束时间">
+          {{ formatTime(detail.endTime) }}
+        </el-descriptions-item>
+        <el-descriptions-item label="推流服务器">
+          {{ detail.pushStreamServer || "-" }}
+        </el-descriptions-item>
+        <el-descriptions-item label="推流码">
+          {{ detail.pushStreamCode || "-" }}
+        </el-descriptions-item>
         <el-descriptions-item label="拉流地址">
           {{ detail.pullStreamUrl || detail.streamUrl || "-" }}
         </el-descriptions-item>
@@ -57,8 +65,6 @@ const route = useRoute();
 
 const router = useRouter();
 
-
-
 const loading = ref(false);
 
 const liveId = ref("");
@@ -89,7 +95,9 @@ function liveStatusText(status: string | undefined) {
   return map[status ?? ""] || "未知";
 }
 
-function liveStatusTagType(status: string | undefined): "primary" | "success" | "warning" | "info" | "danger" {
+function liveStatusTagType(
+  status: string | undefined,
+): "primary" | "success" | "warning" | "info" | "danger" {
   const map: Record<string, "primary" | "success" | "warning" | "info" | "danger"> = {
     NEW: "info",
     LIVING: "success",

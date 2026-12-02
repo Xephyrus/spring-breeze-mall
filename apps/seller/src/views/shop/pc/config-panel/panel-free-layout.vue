@@ -4,7 +4,14 @@
       <div class="section-title">自由画布容器设置</div>
       <div class="form-item flex-row">
         <span class="item-label">容器固定高度 (px)</span>
-        <el-input-number v-model="options.height" :min="100" :max="1000" :step="20" size="small" controls-position="right" />
+        <el-input-number
+          v-model="options.height"
+          :min="100"
+          :max="1000"
+          :step="20"
+          size="small"
+          controls-position="right"
+        />
       </div>
       <div class="layout-hint">
         当前自由布局容器内已包含 {{ options.elements?.length || 0 }} 个绝对定位元素。
@@ -17,12 +24,12 @@
 defineProps({
   component: {
     type: Object,
-    required: true
+    required: true,
   },
   options: {
     type: Object,
-    required: true
-  }
+    required: true,
+  },
 });
 </script>
 

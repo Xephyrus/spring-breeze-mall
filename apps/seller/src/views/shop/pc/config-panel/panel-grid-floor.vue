@@ -10,7 +10,13 @@
       <div class="form-row-2">
         <div class="form-item">
           <span class="item-label">楼层编号</span>
-          <el-input v-model="options.floorNum" size="small" placeholder="如：1F" style="width: 90px;" clearable />
+          <el-input
+            v-model="options.floorNum"
+            size="small"
+            placeholder="如：1F"
+            style="width: 90px"
+            clearable
+          />
         </div>
         <div class="form-item flex-1">
           <span class="item-label">楼层名称</span>
@@ -19,7 +25,12 @@
       </div>
       <div class="form-item">
         <span class="item-label">英文/副标题</span>
-        <el-input v-model="options.subtitle" size="small" placeholder="如：DIGITAL & TECH" clearable />
+        <el-input
+          v-model="options.subtitle"
+          size="small"
+          placeholder="如：DIGITAL & TECH"
+          clearable
+        />
       </div>
 
       <!-- 更多链接选择器 -->
@@ -59,12 +70,18 @@
       <div class="section-title flex-between">
         <span>右侧分类标签</span>
         <el-button link type="primary" size="small" @click="handleAddTag">
-          <el-icon><Plus /></el-icon> 添加标签
+          <el-icon><Plus /></el-icon>
+          添加标签
         </el-button>
       </div>
       <div class="tags-editor-wrap">
         <div v-for="(tag, tIdx) in options.subCategories" :key="tIdx" class="tag-edit-row">
-          <el-input v-model="options.subCategories[tIdx]" size="small" placeholder="分类名称" clearable />
+          <el-input
+            v-model="options.subCategories[tIdx]"
+            size="small"
+            placeholder="分类名称"
+            clearable
+          />
           <el-button link type="danger" size="small" @click="options.subCategories.splice(tIdx, 1)">
             <el-icon><Delete /></el-icon>
           </el-button>
@@ -106,11 +123,7 @@
                 placeholder="请输入或选择海报横幅图地址"
                 clearable
               />
-              <el-button
-                size="small"
-                class="action-picker-btn"
-                @click="handleSelectPosterImg"
-              >
+              <el-button size="small" class="action-picker-btn" @click="handleSelectPosterImg">
                 <el-icon class="mr-4"><Picture /></el-icon>
                 <span>选择图片</span>
               </el-button>
@@ -120,11 +133,21 @@
 
         <div class="form-item mt-10">
           <span class="item-label">海报主标题</span>
-          <el-input v-model="options.posterTitle" size="small" placeholder="如：数码潮电 酷玩季" clearable />
+          <el-input
+            v-model="options.posterTitle"
+            size="small"
+            placeholder="如：数码潮电 酷玩季"
+            clearable
+          />
         </div>
         <div class="form-item">
           <span class="item-label">海报副标题</span>
-          <el-input v-model="options.posterSub" size="small" placeholder="如：领券最高立减 600 元" clearable />
+          <el-input
+            v-model="options.posterSub"
+            size="small"
+            placeholder="如：领券最高立减 600 元"
+            clearable
+          />
         </div>
 
         <div class="form-item">
@@ -176,8 +199,16 @@
     <div class="panel-section">
       <div class="section-title flex-between">
         <span>楼层商品数据 ({{ options.goods?.length || 0 }} 件)</span>
-        <div style="display: flex; gap: 8px;">
-          <el-button v-if="options.goods?.length" link type="danger" size="small" @click="options.goods = []">清空</el-button>
+        <div style="display: flex; gap: 8px">
+          <el-button
+            v-if="options.goods?.length"
+            link
+            type="danger"
+            size="small"
+            @click="options.goods = []"
+          >
+            清空
+          </el-button>
           <el-button type="primary" size="small" @click="handleOpenGoodsPicker">选择商品</el-button>
         </div>
       </div>
@@ -192,9 +223,17 @@
             <span class="g-name" :title="g.goodsName">{{ g.goodsName }}</span>
             <div class="g-meta-row">
               <span class="g-price">￥{{ g.price }}</span>
-              <el-button link type="primary" size="small" @click="handleSelectGoodsLink(g)" :title="g.url || '设置商品链接'">
+              <el-button
+                link
+                type="primary"
+                size="small"
+                @click="handleSelectGoodsLink(g)"
+                :title="g.url || '设置商品链接'"
+              >
                 <el-icon><Link /></el-icon>
-                <span style="font-size: 11px; margin-left: 2px;">{{ g.url ? '已配链接' : '选链接' }}</span>
+                <span style="font-size: 11px; margin-left: 2px">
+                  {{ g.url ? "已配链接" : "选链接" }}
+                </span>
               </el-button>
             </div>
           </div>
@@ -216,7 +255,11 @@
     >
       <goods-dialog
         :selectedWay="tempSelectedGoods"
-        @selected="(val) => { tempSelectedGoods = val; }"
+        @selected="
+          (val) => {
+            tempSelectedGoods = val;
+          }
+        "
       />
       <template #footer>
         <el-button @click="showGoodsModal = false">取消</el-button>
@@ -227,30 +270,29 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, inject } from 'vue';
-import GoodsDialog from '@/views/lili-dialog/goods-dialog.vue';
-import { Plus, Delete, Link, Picture, Close } from '@element-plus/icons-vue';
-import { ElMessageBox } from 'element-plus';
+import { ref, computed, inject } from "vue";
+import GoodsDialog from "@/views/lili-dialog/goods-dialog.vue";
+import { Plus, Delete, Link, Picture, Close } from "@element-plus/icons-vue";
+import { ElMessageBox } from "element-plus";
 
 const props = defineProps({
   component: {
     type: Object,
-    default: () => ({})
+    default: () => ({}),
   },
   options: {
     type: Object,
-    default: () => ({})
-  }
+    default: () => ({}),
+  },
 });
 
-const defaultThumb = 'https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_1.png';
+const defaultThumb = "https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_1.png";
 
 const showGoodsModal = ref(false);
 
 const tempSelectedGoods = ref<PanelRow[]>([]);
 
 // 注入来自 pc/index.vue 的全局选择器
-
 
 /** 可编辑列表行（各面板按需扩展字段） */
 interface PanelRow {
@@ -277,62 +319,117 @@ type LinkPickerFn = (
   selected?: unknown,
 ) => void;
 /** 商品选择器注入签名 */
-type GoodsPickerFn = (callback: (goods: Record<string, unknown>[]) => void, selected?: unknown) => void;
+type GoodsPickerFn = (
+  callback: (goods: Record<string, unknown>[]) => void,
+  selected?: unknown,
+) => void;
 
-const openImagePicker = inject<ImagePickerFn | null>('openImagePicker', null);
+const openImagePicker = inject<ImagePickerFn | null>("openImagePicker", null);
 
-const openLinkPicker = inject<LinkPickerFn | null>('openLinkPicker', null);
+const openLinkPicker = inject<LinkPickerFn | null>("openLinkPicker", null);
 
-const openGoodsPicker = inject<GoodsPickerFn | null>('openGoodsPicker', null);
+const openGoodsPicker = inject<GoodsPickerFn | null>("openGoodsPicker", null);
 
 // 初始化缺省 options
 if (props.options.showFloorTitle === undefined) props.options.showFloorTitle = true;
-if (!props.options.floorNum) props.options.floorNum = '1F';
-if (!props.options.title) props.options.title = '潮流数码';
-if (!props.options.subtitle) props.options.subtitle = 'DIGITAL & TECH';
+if (!props.options.floorNum) props.options.floorNum = "1F";
+if (!props.options.title) props.options.title = "潮流数码";
+if (!props.options.subtitle) props.options.subtitle = "DIGITAL & TECH";
 if (!props.options.subCategories) {
-  props.options.subCategories = ['旗舰手机', '轻薄笔电', '降噪耳机', '智能穿戴', '数码配件'];
+  props.options.subCategories = ["旗舰手机", "轻薄笔电", "降噪耳机", "智能穿戴", "数码配件"];
 }
 
 // 兼容 bannerFloor 与 gridFloor 的字段名双向打通
 const currentPosterImg = computed({
   get() {
-    return props.options.bannerImg || props.options.posterImg || 'https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/banner-floor/floor_banner_1.png';
+    return (
+      props.options.bannerImg ||
+      props.options.posterImg ||
+      "https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/banner-floor/floor_banner_1.png"
+    );
   },
   set(val) {
     props.options.posterImg = val;
     props.options.bannerImg = val;
-  }
+  },
 });
 
 const currentPosterUrl = computed({
   get() {
-    return props.options.bannerUrl || props.options.posterUrl || '';
+    return props.options.bannerUrl || props.options.posterUrl || "";
   },
   set(val) {
     props.options.posterUrl = val;
     props.options.bannerUrl = val;
-  }
+  },
 });
 
 function handleClearPosterImg() {
-  props.options.posterImg = '';
-  props.options.bannerImg = '';
+  props.options.posterImg = "";
+  props.options.bannerImg = "";
 }
 
-if (!props.options.posterTitle) props.options.posterTitle = '数码潮电 酷玩季';
-if (!props.options.posterSub) props.options.posterSub = '领券最高立减 600 元';
+if (!props.options.posterTitle) props.options.posterTitle = "数码潮电 酷玩季";
+if (!props.options.posterSub) props.options.posterSub = "领券最高立减 600 元";
 if (!props.options.columns) props.options.columns = 4;
 if (!props.options.goods) {
   props.options.goods = [
-    { id: '101', goodsName: '旗舰 5G 智能手机 12GB+256GB 超光影影像系统', price: '3999.00', originalPrice: '4599.00', thumbnail: 'https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_1.png' },
-    { id: '102', goodsName: '无线头戴式深度主动降噪蓝牙耳机 空间音频Hi-Res', price: '1099.00', originalPrice: '1499.00', thumbnail: 'https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_2.png' },
-    { id: '103', goodsName: '14英寸 全面屏轻薄商务笔记本电脑 酷睿i7 高刷防眩光', price: '5699.00', originalPrice: '6299.00', thumbnail: 'https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_3.png' },
-    { id: '104', goodsName: '运动健康专业监测智能手表 心率血氧长续航50米防水', price: '899.00', originalPrice: '1199.00', thumbnail: 'https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_4.png' },
-    { id: '105', goodsName: '奢宠酵母焕活修护精华露 50ml 紧致淡纹抗皱滋养', price: '680.00', originalPrice: '890.00', thumbnail: 'https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_5.png' },
-    { id: '106', goodsName: '意式半自动家用复古咖啡机 20Bar高压恒温萃取蒸汽奶泡', price: '899.00', originalPrice: '1280.00', thumbnail: 'https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_6.png' },
-    { id: '107', goodsName: '碳板专业竞速轻量缓震跑步鞋 透气防滑男女同款潮鞋', price: '459.00', originalPrice: '699.00', thumbnail: 'https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_7.png' },
-    { id: '108', goodsName: '极简静音无雾负离子香薰加湿器 大容量客厅卧室通用', price: '299.00', originalPrice: '399.00', thumbnail: 'https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_8.png' }
+    {
+      id: "101",
+      goodsName: "旗舰 5G 智能手机 12GB+256GB 超光影影像系统",
+      price: "3999.00",
+      originalPrice: "4599.00",
+      thumbnail: "https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_1.png",
+    },
+    {
+      id: "102",
+      goodsName: "无线头戴式深度主动降噪蓝牙耳机 空间音频Hi-Res",
+      price: "1099.00",
+      originalPrice: "1499.00",
+      thumbnail: "https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_2.png",
+    },
+    {
+      id: "103",
+      goodsName: "14英寸 全面屏轻薄商务笔记本电脑 酷睿i7 高刷防眩光",
+      price: "5699.00",
+      originalPrice: "6299.00",
+      thumbnail: "https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_3.png",
+    },
+    {
+      id: "104",
+      goodsName: "运动健康专业监测智能手表 心率血氧长续航50米防水",
+      price: "899.00",
+      originalPrice: "1199.00",
+      thumbnail: "https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_4.png",
+    },
+    {
+      id: "105",
+      goodsName: "奢宠酵母焕活修护精华露 50ml 紧致淡纹抗皱滋养",
+      price: "680.00",
+      originalPrice: "890.00",
+      thumbnail: "https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_5.png",
+    },
+    {
+      id: "106",
+      goodsName: "意式半自动家用复古咖啡机 20Bar高压恒温萃取蒸汽奶泡",
+      price: "899.00",
+      originalPrice: "1280.00",
+      thumbnail: "https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_6.png",
+    },
+    {
+      id: "107",
+      goodsName: "碳板专业竞速轻量缓震跑步鞋 透气防滑男女同款潮鞋",
+      price: "459.00",
+      originalPrice: "699.00",
+      thumbnail: "https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_7.png",
+    },
+    {
+      id: "108",
+      goodsName: "极简静音无雾负离子香薰加湿器 大容量客厅卧室通用",
+      price: "299.00",
+      originalPrice: "399.00",
+      thumbnail: "https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_8.png",
+    },
   ];
 }
 
@@ -340,7 +437,7 @@ function handleAddTag() {
   if (!Array.isArray(props.options.subCategories)) {
     props.options.subCategories = [];
   }
-  props.options.subCategories.push('新标签');
+  props.options.subCategories.push("新标签");
 }
 
 // 1. 选择更多链接
@@ -350,12 +447,12 @@ function handleSelectMoreLink() {
       if (url) props.options.moreUrl = url;
     });
   } else {
-    ElMessageBox.prompt('请输入“查看更多”跳转链接：', '设置更多链接', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      inputValue: props.options.moreUrl || '',
+    ElMessageBox.prompt("请输入“查看更多”跳转链接：", "设置更多链接", {
+      confirmButtonText: "确定",
+      cancelButtonText: "取消",
+      inputValue: props.options.moreUrl || "",
       inputPattern: /^\S+$/,
-      inputErrorMessage: '链接不能为空'
+      inputErrorMessage: "链接不能为空",
     })
       .then(({ value }) => {
         props.options.moreUrl = value.trim();
@@ -373,12 +470,12 @@ function handleSelectPosterImg() {
       }
     });
   } else {
-    ElMessageBox.prompt('请输入海报图片 URL 地址：', '选择海报图片', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      inputValue: currentPosterImg.value || '',
+    ElMessageBox.prompt("请输入海报图片 URL 地址：", "选择海报图片", {
+      confirmButtonText: "确定",
+      cancelButtonText: "取消",
+      inputValue: currentPosterImg.value || "",
       inputPattern: /^\S+$/,
-      inputErrorMessage: '图片地址不能为空'
+      inputErrorMessage: "图片地址不能为空",
     })
       .then(({ value }) => {
         currentPosterImg.value = value.trim();
@@ -396,12 +493,12 @@ function handleSelectPosterLink() {
       }
     });
   } else {
-    ElMessageBox.prompt('请输入海报跳转链接：', '设置海报链接', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      inputValue: currentPosterUrl.value || '',
+    ElMessageBox.prompt("请输入海报跳转链接：", "设置海报链接", {
+      confirmButtonText: "确定",
+      cancelButtonText: "取消",
+      inputValue: currentPosterUrl.value || "",
       inputPattern: /^\S+$/,
-      inputErrorMessage: '链接不能为空'
+      inputErrorMessage: "链接不能为空",
     })
       .then(({ value }) => {
         currentPosterUrl.value = value.trim();
@@ -417,12 +514,12 @@ function handleSelectGoodsThumb(g: PanelRow): void {
       if (url) g.thumbnail = url;
     });
   } else {
-    ElMessageBox.prompt('请输入商品图片 URL 地址：', '更换商品图片', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      inputValue: g.thumbnail || '',
+    ElMessageBox.prompt("请输入商品图片 URL 地址：", "更换商品图片", {
+      confirmButtonText: "确定",
+      cancelButtonText: "取消",
+      inputValue: g.thumbnail || "",
       inputPattern: /^\S+$/,
-      inputErrorMessage: '图片地址不能为空'
+      inputErrorMessage: "图片地址不能为空",
     })
       .then(({ value }) => {
         g.thumbnail = value.trim();
@@ -439,12 +536,12 @@ function handleSelectGoodsLink(g: PanelRow): void {
       if (!g.goodsName && title) g.goodsName = title;
     });
   } else {
-    ElMessageBox.prompt('请输入商品跳转链接（如 /goodsDetail?goodsId=xxx）：', '设置商品链接', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      inputValue: g.url || '',
+    ElMessageBox.prompt("请输入商品跳转链接（如 /goodsDetail?goodsId=xxx）：", "设置商品链接", {
+      confirmButtonText: "确定",
+      cancelButtonText: "取消",
+      inputValue: g.url || "",
       inputPattern: /^\S+$/,
-      inputErrorMessage: '链接不能为空'
+      inputErrorMessage: "链接不能为空",
     })
       .then(({ value }) => {
         g.url = value.trim();
@@ -454,7 +551,7 @@ function handleSelectGoodsLink(g: PanelRow): void {
 }
 
 function handleOpenGoodsPicker(): void {
-  if (typeof openGoodsPicker === 'function') {
+  if (typeof openGoodsPicker === "function") {
     openGoodsPicker((selectedGoods) => {
       applySelectedGoods(selectedGoods as PanelRow[]);
     }, props.options.goods ?? []);

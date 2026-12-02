@@ -1,12 +1,7 @@
 <template>
   <div class="wrapper">
     <el-tabs v-model="activeTab" class="tabs">
-      <el-tab-pane
-        :label="item.title"
-        :name="item.title"
-        v-for="(item, i) in wap"
-        :key="i"
-      >
+      <el-tab-pane :label="item.title" :name="item.title" v-for="(item, i) in wap" :key="i">
         <component
           ref="liliComponentRef"
           :is="templateWay[item.name]"

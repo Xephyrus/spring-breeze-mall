@@ -1,18 +1,44 @@
 <template>
   <div class="search">
     <el-card>
-      <el-form ref="searchFormRef" :model="searchForm" inline label-width="70px" class="search-form">
+      <el-form
+        ref="searchFormRef"
+        :model="searchForm"
+        inline
+        label-width="70px"
+        class="search-form"
+      >
         <el-form-item label="订单编号" prop="orderSn">
-          <el-input v-model="searchForm.orderSn" clearable placeholder="请输入订单编号" style="width: 240px" />
+          <el-input
+            v-model="searchForm.orderSn"
+            clearable
+            placeholder="请输入订单编号"
+            style="width: 240px"
+          />
         </el-form-item>
         <el-form-item label="会员名称" prop="memberName">
-          <el-input v-model="searchForm.memberName" clearable placeholder="请输入会员名称" style="width: 240px" />
+          <el-input
+            v-model="searchForm.memberName"
+            clearable
+            placeholder="请输入会员名称"
+            style="width: 240px"
+          />
         </el-form-item>
         <el-form-item label="发票抬头" prop="receiptTitle">
-          <el-input v-model="searchForm.receiptTitle" clearable placeholder="请输入发票抬头" style="width: 240px" />
+          <el-input
+            v-model="searchForm.receiptTitle"
+            clearable
+            placeholder="请输入发票抬头"
+            style="width: 240px"
+          />
         </el-form-item>
         <el-form-item label="状态" prop="receiptStatus">
-          <el-select v-model="searchForm.receiptStatus" placeholder="请选择" clearable style="width: 240px">
+          <el-select
+            v-model="searchForm.receiptStatus"
+            placeholder="请选择"
+            clearable
+            style="width: 240px"
+          >
             <el-option label="未开票" :value="0" />
             <el-option label="已开票" :value="1" />
           </el-select>
@@ -26,10 +52,20 @@
 
     <el-card>
       <div class="receipt-tip">订单状态为已发货/已完成可开票</div>
-      <el-table ref="tableRef" v-loading="loading" border :data="data" class="mt_10" style="width: 100%">
+      <el-table
+        ref="tableRef"
+        v-loading="loading"
+        border
+        :data="data"
+        class="mt_10"
+        style="width: 100%"
+      >
         <el-table-column label="订单号" min-width="120">
           <template #default="{ row }">
-            <a class="link-text" @click="$router.push({ name: 'order-detail', query: { sn: row.orderSn } })">
+            <a
+              class="link-text"
+              @click="$router.push({ name: 'order-detail', query: { sn: row.orderSn } })"
+            >
               {{ row.orderSn }}
             </a>
           </template>
@@ -58,12 +94,20 @@
         </el-table-column>
         <el-table-column label="订单状态" width="100">
           <template #default="{ row }">
-            <el-tag :type="orderStatusTagType(row.orderStatus)">{{ orderStatusText(row.orderStatus) }}</el-tag>
+            <el-tag :type="orderStatusTagType(row.orderStatus)">
+              {{ orderStatusText(row.orderStatus) }}
+            </el-tag>
           </template>
         </el-table-column>
         <el-table-column label="操作" width="200" align="right" fixed="right">
           <template #default="{ row }">
-            <a class="link-text" style="margin-right: 12px" @click="openReceiptModal(row, 'detail')">详情</a>
+            <a
+              class="link-text"
+              style="margin-right: 12px"
+              @click="openReceiptModal(row, 'detail')"
+            >
+              详情
+            </a>
             <a
               class="link-text"
               :class="{ disabled: !canInvoicing(row) }"
@@ -88,7 +132,12 @@
       </div>
     </el-card>
 
-    <el-dialog v-model="receiptModalVisible" title="发票信息" :close-on-click-modal="false" width="680px">
+    <el-dialog
+      v-model="receiptModalVisible"
+      title="发票信息"
+      :close-on-click-modal="false"
+      width="680px"
+    >
       <div v-loading="receiptDetailLoading" class="receipt-modal-content">
         <div v-if="hasValue(currentReceipt.orderSn)" class="receipt-item">
           <span class="receipt-label">订单号：</span>
@@ -98,7 +147,10 @@
           <span class="receipt-label">会员名称：</span>
           <span class="receipt-value">{{ currentReceipt.memberName }}</span>
         </div>
-        <div v-if="hasValue(currentReceipt.receiptType) || hasValue(currentReceipt.invoiceKind)" class="receipt-item">
+        <div
+          v-if="hasValue(currentReceipt.receiptType) || hasValue(currentReceipt.invoiceKind)"
+          class="receipt-item"
+        >
           <span class="receipt-label">发票类型：</span>
           <span class="receipt-value">{{ formatReceiptType(currentReceipt) }}</span>
         </div>
@@ -153,7 +205,9 @@
         <div v-if="hasValue(getInvoiceAddress(currentReceipt))" class="receipt-item">
           <span class="receipt-label">发票附件：</span>
           <span class="receipt-value">
-            <a class="link-text" @click="viewInvoiceFile(getInvoiceAddress(currentReceipt))">查看附件</a>
+            <a class="link-text" @click="viewInvoiceFile(getInvoiceAddress(currentReceipt))">
+              查看附件
+            </a>
           </span>
         </div>
       </div>
@@ -173,7 +227,9 @@
             <el-button :disabled="receiptDetailLoading">上传发票</el-button>
           </el-upload>
           <el-button @click="receiptModalVisible = false">取消</el-button>
-          <el-button type="primary" :loading="invoiceSubmitting" @click="submitInvoicing">确认开票</el-button>
+          <el-button type="primary" :loading="invoiceSubmitting" @click="submitInvoicing">
+            确认开票
+          </el-button>
         </template>
         <el-button v-else @click="receiptModalVisible = false">关闭</el-button>
       </template>
@@ -330,7 +386,9 @@ function formatPrice(value?: number | string | null): string {
 function isVatSpecialReceipt(receipt?: ReceiptRow | null): boolean {
   if (!receipt) return false;
   const receiptType = receipt.receiptType != null ? String(receipt.receiptType).trim() : "";
-  return receiptType === "2" || receiptType === "增值税专用发票" || receipt.invoiceKind === "VAT_SPECIAL";
+  return (
+    receiptType === "2" || receiptType === "增值税专用发票" || receipt.invoiceKind === "VAT_SPECIAL"
+  );
 }
 
 function formatReceiptType(receipt?: ReceiptRow | null): string {
@@ -364,7 +422,11 @@ function beforeInvoiceUpload(file: File): boolean {
   return true;
 }
 
-function handleInvoiceUploadSuccess(res?: { success?: boolean; result?: string; message?: string }): void {
+function handleInvoiceUploadSuccess(res?: {
+  success?: boolean;
+  result?: string;
+  message?: string;
+}): void {
   if (res && res.success && res.result) {
     currentReceipt.value.invoiceAddress = res.result;
     if (selectedReceiptRow.value) {
@@ -423,9 +485,7 @@ function getData(): void {
   API_Order.getReceiptPage(searchForm.value).then((res) => {
     loading.value = false;
     if (res.success) {
-      const page = res.result as unknown as
-        | { records?: ReceiptRow[]; total?: number }
-        | undefined;
+      const page = res.result as unknown as { records?: ReceiptRow[]; total?: number } | undefined;
       data.value = page?.records ?? [];
       total.value = page?.total ?? 0;
     }

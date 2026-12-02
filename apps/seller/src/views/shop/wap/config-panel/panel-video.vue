@@ -44,7 +44,10 @@
         <div class="ctrl-row">
           <div class="ctrl-label">自动播放</div>
           <div class="ctrl-body">
-            <el-switch :model-value="item.autoplay" @update:model-value="(v) => (item.autoplay = Boolean(v))" />
+            <el-switch
+              :model-value="item.autoplay"
+              @update:model-value="(v) => (item.autoplay = Boolean(v))"
+            />
           </div>
         </div>
         <div class="ctrl-row">
@@ -182,9 +185,7 @@ export default defineComponent({
   created() {
     this.res.options = Object.assign({}, DEFAULTS, this.res.options);
     if (!Array.isArray(this.res.options.list) || !this.res.options.list.length) {
-      this.res.options.list = [
-        { videoUrl: "", poster: "", autoplay: false, aspectRatio: "16:9" },
-      ];
+      this.res.options.list = [{ videoUrl: "", poster: "", autoplay: false, aspectRatio: "16:9" }];
     }
   },
   methods: {

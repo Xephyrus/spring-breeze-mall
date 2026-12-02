@@ -28,22 +28,37 @@
         <div class="rate-list">
           <div class="rate-row">
             <span>物流评价</span>
-            <el-rate disabled :model-value="Number(orderGoods.deliveryScore) || 0" :colors="rateThemeColors" class="theme-rate" />
+            <el-rate
+              disabled
+              :model-value="Number(orderGoods.deliveryScore) || 0"
+              :colors="rateThemeColors"
+              class="theme-rate"
+            />
           </div>
           <div class="rate-row">
             <span>服务评价</span>
-            <el-rate disabled :model-value="Number(orderGoods.serviceScore) || 0" :colors="rateThemeColors" class="theme-rate" />
+            <el-rate
+              disabled
+              :model-value="Number(orderGoods.serviceScore) || 0"
+              :colors="rateThemeColors"
+              class="theme-rate"
+            />
           </div>
           <div class="rate-row">
             <span>描述评价</span>
-            <el-rate disabled :model-value="Number(orderGoods.descriptionScore) || 0" :colors="rateThemeColors" class="theme-rate" />
+            <el-rate
+              disabled
+              :model-value="Number(orderGoods.descriptionScore) || 0"
+              :colors="rateThemeColors"
+              class="theme-rate"
+            />
           </div>
         </div>
       </div>
 
       <div class="order-card">
         <h3>评价内容</h3>
-        <p class="eval-text">{{ orderGoods.content || '暂无评价内容' }}</p>
+        <p class="eval-text">{{ orderGoods.content || "暂无评价内容" }}</p>
         <div class="image-list" v-if="imageList.length">
           <img
             v-for="(img, index) in imageList"
@@ -74,7 +89,14 @@
       </div>
 
       <el-dialog title="查看图片" v-model="visible" width="640px">
-        <img :src="previewImage" loading="lazy" decoding="async" v-if="visible" class="preview-img" alt="" />
+        <img
+          :src="previewImage"
+          loading="lazy"
+          decoding="async"
+          v-if="visible"
+          class="preview-img"
+          alt=""
+        />
       </el-dialog>
     </UserCenterLayout>
   </div>
@@ -110,28 +132,32 @@ const visible = ref(false); // 图片预览
 const previewImage = ref(""); // 预览图片链接
 const loading = ref(false); // 加载状态
 // el-rate SVG 通过 colors 写入 fill-color，跟随平台主题色
-const rateThemeColors = ref<string[]>(["var(--theme-color)", "var(--theme-color)", "var(--theme-color)"]);
+const rateThemeColors = ref<string[]>([
+  "var(--theme-color)",
+  "var(--theme-color)",
+  "var(--theme-color)",
+]);
 
 /** 图片字段是逗号分隔字符串，拆成数组供模板遍历 */
 const imageList = computed(() =>
-  orderGoods.value.images ? orderGoods.value.images.split(",").filter(Boolean) : []
+  orderGoods.value.images ? orderGoods.value.images.split(",").filter(Boolean) : [],
 );
 
 const replyImageList = computed(() =>
-  orderGoods.value.replyImage ? orderGoods.value.replyImage.split(",").filter(Boolean) : []
+  orderGoods.value.replyImage ? orderGoods.value.replyImage.split(",").filter(Boolean) : [],
 );
 
 /** el-tag 的 type 只接受固定的语义色 */
-type TagType = 'success' | 'warning' | 'info';
+type TagType = "success" | "warning" | "info";
 
 const gradeText = computed(() => {
-  const map: Record<string, string> = { GOOD: '好评', MODERATE: '中评', WORSE: '差评' }
-  return map[asString(orderGoods.value.grade)] || '评价详情'
+  const map: Record<string, string> = { GOOD: "好评", MODERATE: "中评", WORSE: "差评" };
+  return map[asString(orderGoods.value.grade)] || "评价详情";
 });
 
 const gradeTagType = computed<TagType>(() => {
-  const map: Record<string, TagType> = { GOOD: 'success', MODERATE: 'warning', WORSE: 'info' }
-  return map[asString(orderGoods.value.grade)] || 'info'
+  const map: Record<string, TagType> = { GOOD: "success", MODERATE: "warning", WORSE: "info" };
+  return map[asString(orderGoods.value.grade)] || "info";
 });
 
 function getDetail() {
@@ -141,7 +167,8 @@ function getDetail() {
   });
 }
 
-function hideBrokenImage(event: Event) { // 商品图加载失败时隐藏
+function hideBrokenImage(event: Event) {
+  // 商品图加载失败时隐藏
   const target = event.target;
   if (target instanceof HTMLElement) target.style.visibility = "hidden";
 }
@@ -192,7 +219,7 @@ onMounted(() => {
 
 .status-sn {
   margin: 6px 0 0;
-  color: #171A26;
+  color: #171a26;
   font-size: 14px;
   line-height: 22px;
 
@@ -243,7 +270,7 @@ onMounted(() => {
   display: flex;
   align-items: center;
   min-width: 180px;
-  color: #171A26;
+  color: #171a26;
   font-size: 14px;
   line-height: 22px;
 
@@ -265,7 +292,7 @@ onMounted(() => {
 
 .eval-text {
   margin: 0;
-  color: #171A26;
+  color: #171a26;
   font-size: 14px;
   line-height: 22px;
   white-space: pre-wrap;

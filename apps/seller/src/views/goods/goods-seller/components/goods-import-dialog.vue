@@ -15,7 +15,8 @@
   >
     <template v-if="!importResult">
       <p class="import-tip">
-        请先下载导入模板，按模板格式填写商品信息（同一商品货号的多规格写为多行），仅支持 .xlsx 文件。
+        请先下载导入模板，按模板格式填写商品信息（同一商品货号的多规格写为多行），仅支持 .xlsx
+        文件。
       </p>
       <el-button
         type="primary"
@@ -34,7 +35,8 @@
         :before-upload="handleImportUpload"
       >
         <div class="el-upload__text" v-loading="importing">
-          将文件拖到此处，或<em>点击上传</em>
+          将文件拖到此处，或
+          <em>点击上传</em>
         </div>
       </el-upload>
     </template>
@@ -44,25 +46,14 @@
         导入完成：成功 {{ importResult.successCount || 0 }} 条，失败
         {{ importResult.failCount || 0 }} 条
       </p>
-      <el-table
-        v-if="failList.length"
-        :data="failList"
-        max-height="320"
-        border
-        class="mt_10"
-      >
+      <el-table v-if="failList.length" :data="failList" max-height="320" border class="mt_10">
         <el-table-column label="商品序号" min-width="120">
           <template #default="{ row }">
             {{ row.goodsNo || "-" }}
           </template>
         </el-table-column>
         <el-table-column prop="rows" label="行范围" width="110" align="center" />
-        <el-table-column
-          prop="reason"
-          label="失败原因"
-          min-width="200"
-          show-overflow-tooltip
-        />
+        <el-table-column prop="reason" label="失败原因" min-width="200" show-overflow-tooltip />
       </el-table>
     </template>
 
@@ -71,9 +62,7 @@
         <el-button @click="dialogVisible = false">关闭</el-button>
       </template>
       <template v-else>
-        <el-button v-if="failList.length" @click="downloadFailDetail">
-          下载失败明细
-        </el-button>
+        <el-button v-if="failList.length" @click="downloadFailDetail">下载失败明细</el-button>
         <el-button type="primary" @click="handleFinish">完成</el-button>
       </template>
     </template>
@@ -82,10 +71,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import {
-  downloadGoodsImportTemplate,
-  importGoodsExcel,
-} from "@/api/goods";
+import { downloadGoodsImportTemplate, importGoodsExcel } from "@/api/goods";
 import { downloadBlob } from "@/utils/download-blob";
 import { Message } from "@/utils/message";
 
@@ -159,7 +145,7 @@ function csvField(value: unknown): string {
 function downloadFailDetail() {
   const header = "商品序号,行范围,失败原因";
   const lines = failList.value.map((item) =>
-    [csvField(item.goodsNo || "-"), csvField(item.rows), csvField(item.reason)].join(",")
+    [csvField(item.goodsNo || "-"), csvField(item.rows), csvField(item.reason)].join(","),
   );
   const csv = "\uFEFF" + [header, ...lines].join("\r\n");
   downloadBlob(csv, "商品导入失败明细.csv");

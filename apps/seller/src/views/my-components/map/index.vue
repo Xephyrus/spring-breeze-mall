@@ -148,8 +148,7 @@ function init(): void {
       geocoder.value = new AMap.Geocoder(autoOptions);
 
       // AMapUI 由 SDK 的 loader 注入到全局，类型库里没有声明
-      const amapUI = (window as unknown as { AMapUI?: Record<string, Constructable> })
-        .AMapUI;
+      const amapUI = (window as unknown as { AMapUI?: Record<string, Constructable> }).AMapUI;
       if (!amapUI) return;
       const picker = new amapUI.PositionPicker({
         mode: "dragMap",

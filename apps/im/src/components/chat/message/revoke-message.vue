@@ -7,9 +7,7 @@
       <span v-else-if="item.talkType == 1">
         对方撤回了一条消息 | {{ sendTime(item.createdAt) }}
       </span>
-      <span v-else>
-        "{{ item.nickname }}" 撤回了一条消息 | {{ sendTime(item.createdAt) }}
-      </span>
+      <span v-else>"{{ item.nickname }}" 撤回了一条消息 | {{ sendTime(item.createdAt) }}</span>
     </div>
   </div>
 </template>

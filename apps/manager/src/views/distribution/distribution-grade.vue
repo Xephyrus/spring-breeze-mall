@@ -2,11 +2,19 @@
   <div class="search">
     <el-card>
       <div class="operation padding-row">
-        <el-button type="primary" :disabled="data.length >= 5" @click="addRow">添加分销等级</el-button>
+        <el-button type="primary" :disabled="data.length >= 5" @click="addRow">
+          添加分销等级
+        </el-button>
         <span v-if="data.length >= 5" class="limit-tip">最多添加5个等级</span>
       </div>
 
-      <el-table v-loading="loading" border :data="data" class="mt_10 grade-table" style="width: 100%">
+      <el-table
+        v-loading="loading"
+        border
+        :data="data"
+        class="mt_10 grade-table"
+        style="width: 100%"
+      >
         <el-table-column label="等级值" width="100" align="center">
           <template #default="{ row }">
             <span>{{ row.sortOrder }}</span>
@@ -19,7 +27,9 @@
         </el-table-column>
         <el-table-column label="升级规则" min-width="300">
           <template #default="{ row }">
-            <div v-if="isBaseGrade(row as GradeRow)" class="no-condition-tip">初始等级，无需设置</div>
+            <div v-if="isBaseGrade(row as GradeRow)" class="no-condition-tip">
+              初始等级，无需设置
+            </div>
             <div v-else class="grade-edit-lines">
               <div class="grade-edit-line">
                 <el-checkbox v-model="row.enableSalesCondition" />
@@ -230,7 +240,9 @@ function getGradeLabel(row: GradeRow) {
 
 function getNextGradeValue() {
   const used = new Set(data.value.map((item) => item.sortOrder));
-  return GRADE_VALUE_OPTIONS.find((value) => value !== BASE_GRADE_VALUE && !used.has(value)) || null;
+  return (
+    GRADE_VALUE_OPTIONS.find((value) => value !== BASE_GRADE_VALUE && !used.has(value)) || null
+  );
 }
 
 function getDataList() {
@@ -354,7 +366,7 @@ function validateCrossRates() {
   }
   if (maxGoods + maxInvite > 100) {
     ElMessage.warning(
-      `所有等级中最高佣金比例（${maxGoods}%）与最高邀请奖励（${maxInvite}%）之和不能超过100%`
+      `所有等级中最高佣金比例（${maxGoods}%）与最高邀请奖励（${maxInvite}%）之和不能超过100%`,
     );
     return false;
   }
@@ -394,7 +406,7 @@ async function saveAll() {
   try {
     const payload = getSortedRows().map((row) => buildPayload(row));
     const res = (await saveAllDistributionGrades(
-      payload as unknown as Record<string, unknown>
+      payload as unknown as Record<string, unknown>,
     )) as ApiResult;
     if (res.success) {
       ElMessage.success("保存成功");
@@ -440,7 +452,8 @@ function remove(row: GradeRow, index: number) {
 
 onMounted(() => {
   getDataList();
-});</script>
+});
+</script>
 
 <style scoped lang="scss">
 .grade-footer {

@@ -36,7 +36,9 @@
             <span class="selected-count">已选 {{ promotionGoodsList.length }} 件商品</span>
           </div>
           <div v-if="promotionGoodsList.length" class="goods-actions">
-            <el-button v-if="selectedGoods.length" type="danger" plain @click="delSelectGoods">批量删除（{{ selectedGoods.length }}）</el-button>
+            <el-button v-if="selectedGoods.length" type="danger" plain @click="delSelectGoods">
+              批量删除（{{ selectedGoods.length }}）
+            </el-button>
             <el-button type="primary" :icon="Plus" @click="openSkuList">选择商品</el-button>
           </div>
         </div>
@@ -53,11 +55,17 @@
           <el-table-column label="商品信息" min-width="280">
             <template #default="{ row }">
               <div class="product-info">
-                <el-image :src="row.thumbnail" fit="cover" class="product-image" preview-teleported :preview-src-list="row.thumbnail ? [row.thumbnail] : []">
+                <el-image
+                  :src="row.thumbnail"
+                  fit="cover"
+                  class="product-image"
+                  preview-teleported
+                  :preview-src-list="row.thumbnail ? [row.thumbnail] : []"
+                >
                   <template #error><span class="image-placeholder">无图</span></template>
                 </el-image>
                 <div class="product-details">
-                  <div class="product-name" :title="row.goodsName">{{ row.goodsName || '-' }}</div>
+                  <div class="product-name" :title="row.goodsName">{{ row.goodsName || "-" }}</div>
                   <div class="product-code">SKU：{{ row.skuId }}</div>
                 </div>
               </div>
@@ -68,11 +76,17 @@
               <span v-if="row">{{ goodsTypeLabel(row.goodsType) }}</span>
             </template>
           </el-table-column>
-          <el-table-column prop="storeName" label="所属店铺" min-width="120" show-overflow-tooltip />
+          <el-table-column
+            prop="storeName"
+            label="所属店铺"
+            min-width="120"
+            show-overflow-tooltip
+          />
           <el-table-column label="商品原价" width="110" align="right">
             <template #default="{ row }">
               <span v-if="row" :style="{ color: $mainColor }">
-                {{ $filters.unitPrice(row.price, "￥") }}</span>
+                {{ $filters.unitPrice(row.price, "￥") }}
+              </span>
             </template>
           </el-table-column>
           <el-table-column label="可用库存" width="90" align="right">
@@ -134,7 +148,9 @@
           </el-table-column>
         </el-table>
         <div v-else class="goods-empty">
-          <div class="empty-icon"><el-icon :size="28"><ShoppingBag /></el-icon></div>
+          <div class="empty-icon">
+            <el-icon :size="28"><ShoppingBag /></el-icon>
+          </div>
           <h3>选择参与积分兑换的商品</h3>
           <p>添加商品后，可逐项设置积分分类、兑换积分和活动库存</p>
           <el-button type="primary" :icon="Plus" @click="openSkuList">选择活动商品</el-button>
@@ -143,10 +159,16 @@
 
       <el-card shadow="never" class="footer-card">
         <div class="footer-content">
-          <span class="selected-count">已选 <strong>{{ promotionGoodsList.length }}</strong> 件商品</span>
+          <span class="selected-count">
+            已选
+            <strong>{{ promotionGoodsList.length }}</strong>
+            件商品
+          </span>
           <div class="footer-buttons">
             <el-button @click="closeCurrentPage">取消</el-button>
-            <el-button type="primary" :loading="submitLoading" @click="handleSubmit">提交创建</el-button>
+            <el-button type="primary" :loading="submitLoading" @click="handleSubmit">
+              提交创建
+            </el-button>
           </div>
         </div>
       </el-card>
@@ -385,53 +407,207 @@ function selectedGoodsData(item: PointsGoodsItem[]) {
   padding: 12px 20px 24px;
   color: var(--el-text-color-primary);
 }
-.page-header, .goods-section-heading, .footer-content {
+.page-header,
+.goods-section-heading,
+.footer-content {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
 }
-.page-header { padding: 8px 0 4px; margin-bottom: 16px; }
-.page-header h1 { margin: 0; font-size: 22px; font-weight: 500; }
-.page-header p { margin: 8px 0 0; font-size: 13px; color: var(--el-text-color-secondary); }
-.section-card, .footer-card {
+.page-header {
+  padding: 8px 0 4px;
+  margin-bottom: 16px;
+}
+.page-header h1 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 500;
+}
+.page-header p {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--el-text-color-secondary);
+}
+.section-card,
+.footer-card {
   border: 1px solid var(--el-border-color-lighter);
   border-radius: 10px;
   margin-bottom: 16px;
 }
-.section-card :deep(.el-card__body) { padding: 20px 24px; }
-.section-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-.section-heading h2 { margin: 0; font-size: 15px; font-weight: 500; }
-.section-number { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 28px; height: 28px; border-radius: 7px; background: var(--el-color-primary-light-9); color: var(--el-color-primary); font-size: 12px; font-weight: 500; }
-.points-goods-time-form-item { margin: 16px 0 0 36px; }
-.points-goods-time-form-item :deep(.el-form-item__content) { min-width: 0; }
-.points-goods-time-form-item :deep(.el-date-editor) { flex: 0 1 520px; width: 520px; max-width: 100%; }
-.field-hint { width: 100%; margin-top: 6px; color: var(--el-text-color-secondary); font-size: 13px; }
-.goods-section-heading { margin-bottom: 16px; flex-wrap: wrap; }
-.selected-count { color: var(--el-text-color-secondary); font-size: 13px; }
-.selected-count strong { padding: 0 4px; color: var(--el-color-primary); font-weight: 500; }
-.goods-actions, .footer-buttons { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
-.goods-actions :deep(.el-button + .el-button), .footer-buttons :deep(.el-button + .el-button) { margin-left: 0; }
-.goods-empty { width: 100%; min-height: 230px; padding: 24px 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: var(--el-fill-color-lighter); border: 1px dashed var(--el-border-color); border-radius: 8px; box-sizing: border-box; }
-.empty-icon { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 16px; color: var(--el-color-primary); background: var(--el-color-primary-light-9); margin-bottom: 16px; }
-.goods-empty h3 { margin: 0; font-size: 16px; font-weight: 500; }
-.goods-empty p { margin: 8px 0 20px; font-size: 13px; line-height: 1.6; color: var(--el-text-color-secondary); }
-.product-info { display: flex; align-items: center; gap: 12px; padding: 8px 0; }
-.product-image { width: 48px; height: 48px; flex: 0 0 48px; border: 1px solid var(--el-border-color-lighter); border-radius: 6px; }
-.image-placeholder { display: grid; place-items: center; width: 100%; height: 100%; font-size: 12px; color: var(--el-text-color-placeholder); background: var(--el-fill-color-light); }
-.product-details { min-width: 0; }
-.product-name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.6; }
-.product-code { margin-top: 4px; font-size: 12px; color: var(--el-text-color-secondary); font-family: Consolas, monospace; overflow-wrap: anywhere; }
-.goods-number-input { width: 100%; }
-.points-goods-table :deep(th.el-table__cell) { background: var(--el-fill-color-light); font-weight: 400; padding: 12px 0; }
-.footer-card { box-shadow: 0 4px 18px rgb(31 45 61 / 5%); }
-.footer-card :deep(.el-card__body) { padding: 16px 24px; }
+.section-card :deep(.el-card__body) {
+  padding: 20px 24px;
+}
+.section-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.section-heading h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+}
+.section-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 28px;
+  height: 28px;
+  border-radius: 7px;
+  background: var(--el-color-primary-light-9);
+  color: var(--el-color-primary);
+  font-size: 12px;
+  font-weight: 500;
+}
+.points-goods-time-form-item {
+  margin: 16px 0 0 36px;
+}
+.points-goods-time-form-item :deep(.el-form-item__content) {
+  min-width: 0;
+}
+.points-goods-time-form-item :deep(.el-date-editor) {
+  flex: 0 1 520px;
+  width: 520px;
+  max-width: 100%;
+}
+.field-hint {
+  width: 100%;
+  margin-top: 6px;
+  color: var(--el-text-color-secondary);
+  font-size: 13px;
+}
+.goods-section-heading {
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+.selected-count {
+  color: var(--el-text-color-secondary);
+  font-size: 13px;
+}
+.selected-count strong {
+  padding: 0 4px;
+  color: var(--el-color-primary);
+  font-weight: 500;
+}
+.goods-actions,
+.footer-buttons {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.goods-actions :deep(.el-button + .el-button),
+.footer-buttons :deep(.el-button + .el-button) {
+  margin-left: 0;
+}
+.goods-empty {
+  width: 100%;
+  min-height: 230px;
+  padding: 24px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: var(--el-fill-color-lighter);
+  border: 1px dashed var(--el-border-color);
+  border-radius: 8px;
+  box-sizing: border-box;
+}
+.empty-icon {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 16px;
+  color: var(--el-color-primary);
+  background: var(--el-color-primary-light-9);
+  margin-bottom: 16px;
+}
+.goods-empty h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+}
+.goods-empty p {
+  margin: 8px 0 20px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--el-text-color-secondary);
+}
+.product-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+}
+.product-image {
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: 6px;
+}
+.image-placeholder {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  font-size: 12px;
+  color: var(--el-text-color-placeholder);
+  background: var(--el-fill-color-light);
+}
+.product-details {
+  min-width: 0;
+}
+.product-name {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.6;
+}
+.product-code {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--el-text-color-secondary);
+  font-family: Consolas, monospace;
+  overflow-wrap: anywhere;
+}
+.goods-number-input {
+  width: 100%;
+}
+.points-goods-table :deep(th.el-table__cell) {
+  background: var(--el-fill-color-light);
+  font-weight: 400;
+  padding: 12px 0;
+}
+.footer-card {
+  box-shadow: 0 4px 18px rgb(31 45 61 / 5%);
+}
+.footer-card :deep(.el-card__body) {
+  padding: 16px 24px;
+}
 @media (max-width: 768px) {
-  .points-goods-add-page { padding: 8px 8px 20px; }
-  .page-header { flex-wrap: wrap; }
-  .section-card :deep(.el-card__body) { padding: 16px; }
-  .points-goods-time-form-item { margin-left: 0; }
-  .points-goods-time-form-item :deep(.el-form-item__label) { width: 80px !important; }
-  .footer-card :deep(.el-card__body) { padding: 14px 16px; }
+  .points-goods-add-page {
+    padding: 8px 8px 20px;
+  }
+  .page-header {
+    flex-wrap: wrap;
+  }
+  .section-card :deep(.el-card__body) {
+    padding: 16px;
+  }
+  .points-goods-time-form-item {
+    margin-left: 0;
+  }
+  .points-goods-time-form-item :deep(.el-form-item__label) {
+    width: 80px !important;
+  }
+  .footer-card :deep(.el-card__body) {
+    padding: 14px 16px;
+  }
 }
 </style>

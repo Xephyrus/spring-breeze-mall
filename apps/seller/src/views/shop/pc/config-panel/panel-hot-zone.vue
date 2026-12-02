@@ -14,11 +14,7 @@
             placeholder="请输入或选择热区大图 URL"
             clearable
           />
-          <el-button
-            size="small"
-            class="action-picker-btn"
-            @click="handleSelectImage"
-          >
+          <el-button size="small" class="action-picker-btn" @click="handleSelectImage">
             <el-icon class="mr-4"><Picture /></el-icon>
             <span>选择图片</span>
           </el-button>
@@ -51,20 +47,18 @@
         <span>热区列表 ({{ options.zones?.length || 0 }})</span>
         <div class="header-action-group">
           <el-button type="primary" plain size="small" @click="handleOpenHotzone">
-            <el-icon class="mr-4"><Aim /></el-icon> 绘制热区
+            <el-icon class="mr-4"><Aim /></el-icon>
+            绘制热区
           </el-button>
           <el-button link type="primary" size="small" @click="handleAddZone">
-            <el-icon><Plus /></el-icon> 添加热区
+            <el-icon><Plus /></el-icon>
+            添加热区
           </el-button>
         </div>
       </div>
 
       <div class="zones-list" v-if="Array.isArray(options.zones) && options.zones.length">
-        <div
-          v-for="(zone, idx) in options.zones"
-          :key="idx"
-          class="zone-card-item"
-        >
+        <div v-for="(zone, idx) in options.zones" :key="idx" class="zone-card-item">
           <!-- 热区卡片头部 -->
           <div class="zone-header">
             <span class="zone-idx-title">
@@ -214,11 +208,12 @@
         <span>暂无热区，可点击“绘制热区”在底图上拖拽画热区</span>
         <div class="mt-8">
           <el-button type="primary" size="small" @click="handleOpenHotzone">
-            <el-icon class="mr-4"><Aim /></el-icon> 立即绘制热区
+            <el-icon class="mr-4"><Aim /></el-icon>
+            立即绘制热区
           </el-button>
         </div>
       </div>
-        </div>
+    </div>
 
     <!-- 绘制热区弹窗（复用移动端热区绘制器） -->
     <hotzone ref="hotzoneDialogRef" width="960px" @changeZone="handleChangeZone" />
@@ -226,20 +221,20 @@
 </template>
 
 <script setup lang="ts">
-import { ref, inject } from 'vue';
-import { Plus, Delete, Link, Picture, Close, Top, Bottom, Aim } from '@element-plus/icons-vue';
-import { ElMessageBox, ElMessage } from 'element-plus';
-import hotzone from '@/views/shop/hotzone';
+import { ref, inject } from "vue";
+import { Plus, Delete, Link, Picture, Close, Top, Bottom, Aim } from "@element-plus/icons-vue";
+import { ElMessageBox, ElMessage } from "element-plus";
+import hotzone from "@/views/shop/hotzone";
 
 const props = defineProps({
   component: {
     type: Object,
-    required: true
+    required: true,
   },
   options: {
     type: Object,
-    required: true
-  }
+    required: true,
+  },
 });
 
 // 注入来自 pc/index.vue 的全局选择器
@@ -269,9 +264,9 @@ type LinkPickerFn = (
   selected?: unknown,
 ) => void;
 
-const openImagePicker = inject<ImagePickerFn | null>('openImagePicker', null);
+const openImagePicker = inject<ImagePickerFn | null>("openImagePicker", null);
 
-const openLinkPicker = inject<LinkPickerFn | null>('openLinkPicker', null);
+const openLinkPicker = inject<LinkPickerFn | null>("openLinkPicker", null);
 
 // 1. 选择大图
 function handleSelectImage() {
@@ -280,12 +275,12 @@ function handleSelectImage() {
       if (url) props.options.imageUrl = url;
     });
   } else {
-    ElMessageBox.prompt('请输入热区大图 URL 地址：', '选择热区底图', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      inputValue: props.options.imageUrl || '',
+    ElMessageBox.prompt("请输入热区大图 URL 地址：", "选择热区底图", {
+      confirmButtonText: "确定",
+      cancelButtonText: "取消",
+      inputValue: props.options.imageUrl || "",
       inputPattern: /^\S+$/,
-      inputErrorMessage: '图片地址不能为空'
+      inputErrorMessage: "图片地址不能为空",
     })
       .then(({ value }) => {
         props.options.imageUrl = value.trim();
@@ -304,13 +299,17 @@ function handleSelectLink(zone: HotzoneRow): void {
       }
     });
   } else {
-    ElMessageBox.prompt('请输入跳转链接地址（如 /goodsList?category=1 或外部网址）：', '设置跳转链接', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      inputValue: zone.url || '',
-      inputPattern: /^\S+$/,
-      inputErrorMessage: '链接地址不能为空'
-    })
+    ElMessageBox.prompt(
+      "请输入跳转链接地址（如 /goodsList?category=1 或外部网址）：",
+      "设置跳转链接",
+      {
+        confirmButtonText: "确定",
+        cancelButtonText: "取消",
+        inputValue: zone.url || "",
+        inputPattern: /^\S+$/,
+        inputErrorMessage: "链接地址不能为空",
+      },
+    )
       .then(({ value }) => {
         zone.url = value.trim();
       })
@@ -335,11 +334,11 @@ function handleAddZone(): void {
   const count = props.options.zones.length;
   props.options.zones.push({
     title: `热区 ${count + 1}`,
-    url: '/goodsList',
+    url: "/goodsList",
     top: Math.min(10 + count * 5, 60),
     left: Math.min(10 + (count % 3) * 30, 70),
     width: 25,
-    height: 35
+    height: 35,
   });
 }
 
@@ -352,9 +351,9 @@ const hotzoneDialogRef = ref<HotzoneDialogInstance | null>(null);
 
 // 绘制热区弹窗打开
 function handleOpenHotzone(): void {
-  const imgUrl = props.options.imageUrl || '';
+  const imgUrl = props.options.imageUrl || "";
   if (!imgUrl) {
-    ElMessage.warning('请先输入或选择热区底图');
+    ElMessage.warning("请先输入或选择热区底图");
     return;
   }
   const zoneInfo = ((props.options.zones ?? []) as HotzoneRow[]).map((z, idx) => {
@@ -362,7 +361,7 @@ function handleOpenHotzone(): void {
     const topPer = z.topPer !== undefined ? z.topPer : (Number(z.top) || 0) / 100;
     const widthPer = z.widthPer !== undefined ? z.widthPer : (Number(z.width) || 20) / 100;
     const heightPer = z.heightPer !== undefined ? z.heightPer : (Number(z.height) || 20) / 100;
-    const link = z.url || z.link || '';
+    const link = z.url || z.link || "";
 
     return {
       ...z,
@@ -372,14 +371,14 @@ function handleOpenHotzone(): void {
       heightPer,
       link,
       title: z.title || `热区 ${idx + 1}`,
-      type: z.type || 'other'
+      type: z.type || "other",
     };
   });
 
   if (hotzoneDialogRef.value) {
     hotzoneDialogRef.value.open({
       img: imgUrl,
-      zoneInfo
+      zoneInfo,
     });
   }
 }
@@ -388,11 +387,13 @@ function handleOpenHotzone(): void {
 function handleChangeZone(zoneList?: HotzoneRow[] | null): void {
   if (!Array.isArray(zoneList)) return;
   props.options.zones = zoneList.map((z, idx) => {
-    const leftVal = z.leftPer !== undefined ? z.leftPer * 100 : (z.left !== undefined ? z.left : 0);
-    const topVal = z.topPer !== undefined ? z.topPer * 100 : (z.top !== undefined ? z.top : 0);
-    const widthVal = z.widthPer !== undefined ? z.widthPer * 100 : (z.width !== undefined ? z.width : 20);
-    const heightVal = z.heightPer !== undefined ? z.heightPer * 100 : (z.height !== undefined ? z.height : 20);
-    const linkVal = z.link || z.url || '';
+    const leftVal = z.leftPer !== undefined ? z.leftPer * 100 : z.left !== undefined ? z.left : 0;
+    const topVal = z.topPer !== undefined ? z.topPer * 100 : z.top !== undefined ? z.top : 0;
+    const widthVal =
+      z.widthPer !== undefined ? z.widthPer * 100 : z.width !== undefined ? z.width : 20;
+    const heightVal =
+      z.heightPer !== undefined ? z.heightPer * 100 : z.height !== undefined ? z.height : 20;
+    const linkVal = z.link || z.url || "";
     const titleVal = z.title || `热区 ${idx + 1}`;
 
     return {
@@ -404,11 +405,10 @@ function handleChangeZone(zoneList?: HotzoneRow[] | null): void {
       top: Math.round(topVal * 10) / 10,
       width: Math.round(widthVal * 10) / 10,
       height: Math.round(heightVal * 10) / 10,
-      type: z.type || 'other'
+      type: z.type || "other",
     };
   });
 }
-
 </script>
 
 <style lang="scss" scoped>
@@ -489,7 +489,9 @@ function handleChangeZone(zoneList?: HotzoneRow[] | null): void {
       border: 1px solid #e2e8f0;
       border-radius: 8px;
       padding: 12px;
-      transition: border-color 0.2s, box-shadow 0.2s;
+      transition:
+        border-color 0.2s,
+        box-shadow 0.2s;
 
       &:hover {
         border-color: #cbd5e1;
@@ -513,7 +515,7 @@ function handleChangeZone(zoneList?: HotzoneRow[] | null): void {
           color: #334155;
 
           .zone-num-badge {
-            background: #409EFF;
+            background: #409eff;
             color: #ffffff;
             font-size: 10px;
             font-weight: 700;
@@ -566,10 +568,10 @@ function handleChangeZone(zoneList?: HotzoneRow[] | null): void {
             &.link-btn {
               background: #ecf5ff;
               border-color: #b3d8ff;
-              color: #409EFF;
+              color: #409eff;
 
               &:hover {
-                background: #409EFF;
+                background: #409eff;
                 color: #ffffff;
               }
             }

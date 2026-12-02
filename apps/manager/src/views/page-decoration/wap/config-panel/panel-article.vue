@@ -27,12 +27,7 @@
         <div class="ctrl-row">
           <div class="ctrl-label">文章分类</div>
           <div class="ctrl-body">
-            <el-select
-              v-model="firstItem.categoryId"
-              placeholder="全部分类"
-              clearable
-             
-            >
+            <el-select v-model="firstItem.categoryId" placeholder="全部分类" clearable>
               <el-option
                 v-for="cat in categories"
                 :key="cat.id"
@@ -42,12 +37,7 @@
             </el-select>
           </div>
         </div>
-        <slider-field
-          v-model="firstItem.count"
-          label="文章数量"
-          :min="1"
-          :max="10"
-        />
+        <slider-field v-model="firstItem.count" label="文章数量" :min="1" :max="10" />
       </div>
     </template>
 
@@ -174,25 +164,24 @@ getArticleCategory().then((res: { success?: boolean; result?: ArticleCategoryNod
 const activeTab = ref("content");
 
 const tabs = ref([
-        { key: "content", title: "内容" },
-        { key: "style", title: "样式" },
-      ]);
+  { key: "content", title: "内容" },
+  { key: "style", title: "样式" },
+]);
 
-const firstItem = computed<ArticleItem>(() => local.list?.[0] ?? {} );
+const firstItem = computed<ArticleItem>(() => local.list?.[0] ?? {});
 
 watch(
   local,
   () => {
     emit("update:options", { ...local });
   },
-  { deep: true }
+  { deep: true },
 );
 
 // 首次挂载同步一次，确保默认值也写进组件配置（老数据缺字段时补齐）
 onMounted(() => {
   emit("update:options", { ...local });
 });
-
 </script>
 
 <style scoped lang="scss">

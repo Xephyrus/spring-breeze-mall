@@ -34,48 +34,41 @@
       <el-form-item>
         <div class="form-actions">
           <el-button size="large" @click="$emit('change', 0)">上一步</el-button>
-          <el-button type="primary" size="large" :loading="loading" @click="next"
-            >下一步：填写其他信息</el-button
-          >
+          <el-button type="primary" size="large" :loading="loading" @click="next">
+            下一步：填写其他信息
+          </el-button>
         </div>
       </el-form-item>
     </el-form>
   </div>
 </template>
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, reactive, ref } from 'vue';
-import type { FormInstance } from 'element-plus';
-import { applySecond } from '@/api/shopentry';
-import type { ShopEntryForm } from '@/types/vo/common';
+import { onBeforeUnmount, onMounted, reactive, ref } from "vue";
+import type { FormInstance } from "element-plus";
+import { applySecond } from "@/api/shopentry";
+import type { ShopEntryForm } from "@/types/vo/common";
 
-const SECOND_APPLY_DRAFT_KEY = 'shopEntrySecondDraft';
+const SECOND_APPLY_DRAFT_KEY = "shopEntrySecondDraft";
 
-const emit = defineEmits(['change']);
+const emit = defineEmits(["change"]);
 
 const props = defineProps({
   content: {
     default: () => ({}),
-    type: Object
-  }
+    type: Object,
+  },
 });
 
 const secondForm = ref<FormInstance | null>(null);
 
 const loading = ref(false); // 加载状态
 const form = reactive<ShopEntryForm>({}); // 表单数据
-const rules = { // 验证规则
-  settlementBankAccountName: [
-    { required: true, message: '请填写银行开户名称' }
-  ],
-  settlementBankAccountNum: [
-    { required: true, message: '请填写银行账号' }
-  ],
-  settlementBankBranchName: [
-    { required: true, message: '请填写开户银行支行名称' }
-  ],
-  settlementBankJointName: [
-    { required: true, message: '请填写支行联行号' }
-  ]
+const rules = {
+  // 验证规则
+  settlementBankAccountName: [{ required: true, message: "请填写银行开户名称" }],
+  settlementBankAccountNum: [{ required: true, message: "请填写银行账号" }],
+  settlementBankBranchName: [{ required: true, message: "请填写开户银行支行名称" }],
+  settlementBankJointName: [{ required: true, message: "请填写支行联行号" }],
 };
 
 // 下一步
@@ -88,7 +81,7 @@ function next() {
           loading.value = false;
           if (res.success) {
             sessionStorage.removeItem(SECOND_APPLY_DRAFT_KEY);
-            emit('change', 2);
+            emit("change", 2);
           }
         })
         .catch(() => {
@@ -134,7 +127,7 @@ onBeforeUnmount(() => {
   color: #303133;
 
   &::before {
-    content: '';
+    content: "";
     width: 4px;
     height: 18px;
     border-radius: 2px;

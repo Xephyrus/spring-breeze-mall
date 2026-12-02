@@ -1,14 +1,14 @@
 <template>
-    <div class="line flex flex-a-c flex-j-sb">
-        <div
-          class="column hover-pointer"
-          v-for="(item, index) in data.options.list"
-          :key="index"
-          @click="linkTo(item.url)"
-        >
-          <img :src="item.img" loading="lazy" decoding="async" class="three-column-img" alt="" />
-        </div>
+  <div class="line flex flex-a-c flex-j-sb">
+    <div
+      class="column hover-pointer"
+      v-for="(item, index) in data.options.list"
+      :key="index"
+      @click="linkTo(item.url)"
+    >
+      <img :src="item.img" loading="lazy" decoding="async" class="three-column-img" alt="" />
     </div>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -17,8 +17,8 @@ defineOptions({ name: "oneRowThreeColumns" });
 defineProps({
   data: {
     type: Object,
-    default: () => ({})
-  }
+    default: () => ({}),
+  },
 });
 </script>
 

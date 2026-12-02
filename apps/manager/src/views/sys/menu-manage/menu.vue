@@ -5,12 +5,7 @@
       <div class="table-toolbar">
         <div class="toolbar-left">
           <el-button type="primary" @click="addRootMenu">添加顶级菜单</el-button>
-          <el-button
-            type="danger"
-            plain
-            :disabled="selectCount === 0"
-            @click="delAll"
-          >
+          <el-button type="danger" plain :disabled="selectCount === 0" @click="delAll">
             批量删除 {{ selectCount > 0 ? `(${selectCount})` : "" }}
           </el-button>
           <el-button @click="toggleExpandAll">
@@ -49,7 +44,9 @@
 
         <el-table-column prop="level" label="类型" width="100" align="center">
           <template #default="{ row }">
-            <span v-if="row">{{ row.level === 0 ? "顶级菜单" : row.level === 1 ? "一级页面" : "二级页面" }}</span>
+            <span v-if="row">
+              {{ row.level === 0 ? "顶级菜单" : row.level === 1 ? "一级页面" : "二级页面" }}
+            </span>
           </template>
         </el-table-column>
 
@@ -102,12 +99,7 @@
       :close-on-click-modal="false"
       destroy-on-close
     >
-      <el-form
-        ref="formRef"
-        :model="form"
-        label-width="100px"
-        :rules="formValidate"
-      >
+      <el-form ref="formRef" :model="form" label-width="100px" :rules="formValidate">
         <el-form-item v-if="parentTitle" label="上级菜单">
           <el-input :model-value="parentTitle" disabled />
         </el-form-item>
@@ -154,9 +146,7 @@
       <template #footer>
         <div class="dialog-footer">
           <el-button @click="modalVisible = false">取消</el-button>
-          <el-button type="primary" :loading="submitLoading" @click="submitForm">
-            确定
-          </el-button>
+          <el-button type="primary" :loading="submitLoading" @click="submitForm">确定</el-button>
         </div>
       </template>
     </el-drawer>
@@ -169,17 +159,11 @@ import { ref, reactive, computed, onMounted } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 import type { FormInstance, TableInstance } from "element-plus";
 import { Search } from "@element-plus/icons-vue";
-import {
-  getAllPermissionList,
-  addPermission,
-  editPermission,
-  deletePermission,
-} from "@/api/index";
+import { getAllPermissionList, addPermission, editPermission, deletePermission } from "@/api/index";
 import util from "@/libs/util";
 import { useAppStore } from "@/stores/app";
 
 defineOptions({ name: "manager-menu-manage" });
-
 
 type MenuForm = {
   id: string;
@@ -199,7 +183,6 @@ type MenuForm = {
   selected?: unknown;
   description?: unknown;
 };
-
 
 function asRow(row: unknown): MenuNode {
   return row as MenuNode;
@@ -408,9 +391,7 @@ function submitForm() {
       delete payload.selected;
       delete payload.description;
 
-      const request = isEditMode.value
-        ? editPermission(payload)
-        : addPermission(payload);
+      const request = isEditMode.value ? editPermission(payload) : addPermission(payload);
 
       request
         .then((res) => {
@@ -433,15 +414,11 @@ function submitForm() {
 // 删除单个
 function deleteRow(row: unknown) {
   const r = asRow(row);
-  ElMessageBox.confirm(
-    `您确认要删除菜单 "${r.title}" 及其下级所有数据?`,
-    "确认删除",
-    {
-      type: "warning",
-      confirmButtonText: "确定删除",
-      cancelButtonText: "取消",
-    }
-  )
+  ElMessageBox.confirm(`您确认要删除菜单 "${r.title}" 及其下级所有数据?`, "确认删除", {
+    type: "warning",
+    confirmButtonText: "确定删除",
+    cancelButtonText: "取消",
+  })
     .then(() => {
       deletePermission(r.id!).then((res) => {
         if (res.success) {
@@ -461,15 +438,11 @@ function delAll() {
     ElMessage.warning("您还未勾选要删除的数据");
     return;
   }
-  ElMessageBox.confirm(
-    `您确认要删除所选的 ${selectCount.value} 条数据?`,
-    "确认删除",
-    {
-      type: "warning",
-      confirmButtonText: "确定删除",
-      cancelButtonText: "取消",
-    }
-  )
+  ElMessageBox.confirm(`您确认要删除所选的 ${selectCount.value} 条数据?`, "确认删除", {
+    type: "warning",
+    confirmButtonText: "确定删除",
+    cancelButtonText: "取消",
+  })
     .then(() => {
       const ids = selectList.value.map((e) => e.id).join(",");
       deletePermission(ids).then((res) => {

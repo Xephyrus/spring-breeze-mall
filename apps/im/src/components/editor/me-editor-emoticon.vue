@@ -86,18 +86,12 @@
       </el-footer> -->
     </el-container>
 
-    <MeEditorSystemEmoticon
-      v-if="systemEmojiBox"
-      @close="systemEmojiBox = false"
-    />
+    <MeEditorSystemEmoticon v-if="systemEmojiBox" @close="systemEmojiBox = false" />
   </div>
 </template>
 
 <script setup lang="ts">
-import type {
-  EmoticonMediaItem,
-  EmoticonSelectedPayload,
-} from "@/types/vo";
+import type { EmoticonMediaItem, EmoticonSelectedPayload } from "@/types/vo";
 import { computed, ref } from "vue";
 import MeEditorSystemEmoticon from "@/components/editor/me-editor-system-emoticon.vue";
 import { emojiList as emoji } from "@/utils/emojis";
@@ -298,7 +292,7 @@ function customUploadEmoji(e: Event) {
   }
 }
 
-:deep(.el-image ) {
+:deep(.el-image) {
   width: 100%;
   height: 100%;
   transition: ease-in 0.3s;

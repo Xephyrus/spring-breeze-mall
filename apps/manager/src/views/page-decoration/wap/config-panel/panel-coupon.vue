@@ -134,7 +134,7 @@ watch(
   () => {
     emit("update:options", { ...local });
   },
-  { deep: true }
+  { deep: true },
 );
 
 // 首次挂载同步一次，确保默认值也写进组件配置（老数据缺字段时补齐）
@@ -150,19 +150,18 @@ const defaults = ref<Record<string, string>>(DEFAULTS as Record<string, string>)
 const activeTab = ref("content");
 
 const tabs = ref([
-        { key: "content", title: "内容" },
-        { key: "style", title: "样式" },
-      ]);
+  { key: "content", title: "内容" },
+  { key: "style", title: "样式" },
+]);
 
 const layoutOptions = ref([
-        { value: "1", title: "样式一" },
-        { value: "2", title: "样式二" },
-        { value: "3", title: "样式三" },
-        { value: "4", title: "样式四" },
-      ]);
+  { value: "1", title: "样式一" },
+  { value: "2", title: "样式二" },
+  { value: "3", title: "样式三" },
+  { value: "4", title: "样式四" },
+]);
 
 const firstItem = computed<CouponItem>(() => local.list?.[0] ?? {});
-
 </script>
 
 <style scoped lang="scss">

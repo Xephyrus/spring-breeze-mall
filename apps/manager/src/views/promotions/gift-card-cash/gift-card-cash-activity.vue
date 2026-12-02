@@ -29,14 +29,13 @@
         <el-button type="primary" @click="addActivity('CASH')">添加现金卡</el-button>
       </div>
 
-      <el-table
-        ref="table"
-        v-loading="loading"
-        border
-        :data="data"
-        style="width: 100%"
-      >
-        <el-table-column prop="giftCardName" label="礼品卡名称" min-width="100" show-overflow-tooltip />
+      <el-table ref="table" v-loading="loading" border :data="data" style="width: 100%">
+        <el-table-column
+          prop="giftCardName"
+          label="礼品卡名称"
+          min-width="100"
+          show-overflow-tooltip
+        />
         <el-table-column label="礼品卡类型" width="120">
           <template #default="{ row }">
             <span v-if="row">{{ cardTypeText(row.cardType) }}</span>
@@ -49,7 +48,8 @@
                 v-if="row.cardType !== 'PICKUP' && row.faceValue != null && row.faceValue !== ''"
                 :style="{ color: $mainColor }"
               >
-                {{ $filters.unitPrice(row.faceValue, "￥") }}</span>
+                {{ $filters.unitPrice(row.faceValue, "￥") }}
+              </span>
               <span v-else-if="row.cardType === 'PICKUP'">兑换 {{ row.pickupCount }} 种</span>
               <span v-else>-</span>
             </span>
@@ -113,7 +113,15 @@
       </el-table>
 
       <div class="mt_10" style="display: flex; justify-content: flex-end">
-        <TablePager v-model:page="searchForm.pageNumber" v-model:size="searchForm.pageSize" :total="total" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[20, 50, 100]" @current-change="changePage" @size-change="changePageSize" />
+        <TablePager
+          v-model:page="searchForm.pageNumber"
+          v-model:size="searchForm.pageSize"
+          :total="total"
+          layout="total, sizes, prev, pager, next, jumper"
+          :page-sizes="[20, 50, 100]"
+          @current-change="changePage"
+          @size-change="changePageSize"
+        />
       </div>
     </el-card>
 
@@ -132,7 +140,8 @@
         <el-form-item label="面值">
           <template v-if="batchCtx.faceValue != null && batchCtx.faceValue !== ''">
             <span :style="{ color: $mainColor }">
-              {{ $filters.unitPrice(batchCtx.faceValue, "￥") }}</span>
+              {{ $filters.unitPrice(batchCtx.faceValue, "￥") }}
+            </span>
           </template>
           <span v-else>-</span>
         </el-form-item>
@@ -184,7 +193,11 @@
           </el-form-item>
         </el-form>
         <el-alert type="info" show-icon class="mb_10" :closable="false">
-          请先下载模板，按列填写<strong>手机号</strong>、<strong>发卡数量</strong>后上传；发卡不区分制卡批次。
+          请先下载模板，按列填写
+          <strong>手机号</strong>
+          、
+          <strong>发卡数量</strong>
+          后上传；发卡不区分制卡批次。
         </el-alert>
         <div class="gcc-batch-issue-actions">
           <el-button
@@ -260,7 +273,6 @@ type SearchForm = {
   order: string;
   giftCardName?: string;
 };
-
 
 const searchFormRef = ref<FormInstance | null>(null);
 
@@ -371,13 +383,7 @@ function isFixedValidityExpired(row: ActivityRow) {
     return false;
   }
   const type = String(row.validityType).toUpperCase();
-  const fixedEndTypes = [
-    "FIXED_UNTIL",
-    "FIXED_END",
-    "FIXED",
-    "BY_END_TIME",
-    "FIXED_DATE",
-  ];
+  const fixedEndTypes = ["FIXED_UNTIL", "FIXED_END", "FIXED", "BY_END_TIME", "FIXED_DATE"];
   if (!fixedEndTypes.includes(type)) {
     return false;
   }
@@ -403,19 +409,10 @@ function formatValidity(row: ActivityRow) {
     const m = row.validMonthsAfterActivate;
     return m != null && m !== "" ? `激活后${m}个月有效` : "激活后按月";
   }
-  if (
-    type === "FIXED_END" ||
-    type === "FIXED" ||
-    type === "BY_END_TIME" ||
-    type === "FIXED_DATE"
-  ) {
+  if (type === "FIXED_END" || type === "FIXED" || type === "BY_END_TIME" || type === "FIXED_DATE") {
     return row.validEndTime ? String(row.validEndTime) : type;
   }
-  if (
-    type === "AFTER_ACTIVATE" ||
-    type === "MONTHS_AFTER_ACTIVATE" ||
-    type === "RELATIVE"
-  ) {
+  if (type === "AFTER_ACTIVATE" || type === "MONTHS_AFTER_ACTIVATE" || type === "RELATIVE") {
     const m = row.validMonthsAfterActivate;
     return m != null && m !== "" ? `激活后${m}个月有效` : type;
   }
@@ -461,7 +458,12 @@ function goRecords(row: ActivityRow) {
 }
 
 function getRemainingStock(row: ActivityRow) {
-  if (!row || row.remainingStock === null || row.remainingStock === undefined || row.remainingStock === "") {
+  if (
+    !row ||
+    row.remainingStock === null ||
+    row.remainingStock === undefined ||
+    row.remainingStock === ""
+  ) {
     return 0;
   }
   const n = Number(row.remainingStock);
@@ -542,8 +544,7 @@ function downloadIssueTemplate() {
         raw instanceof Blob
           ? raw
           : new Blob([raw as unknown as BlobPart], {
-              type:
-                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=utf-8",
+              type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=utf-8",
             });
       const name = "批量发卡模板.xlsx";
       if ("download" in document.createElement("a")) {
@@ -592,7 +593,7 @@ function submitIssueImport() {
       issueImportSubmitting.value = false;
       if (res && res.success) {
         ElMessage.success(
-          res.result ? `发卡任务已提交，发卡批次号：${res.result}` : "发卡任务已提交"
+          res.result ? `发卡任务已提交，发卡批次号：${res.result}` : "发卡任务已提交",
         );
         batchIssueVisible.value = false;
         issueFile.value = null;
@@ -645,9 +646,7 @@ function submitBatchCreate() {
       .then((res) => {
         batchCreateSubmitting.value = false;
         if (res.success) {
-          ElMessage.success(
-            res.result ? `制卡成功，批次号：${res.result}` : "制卡成功"
-          );
+          ElMessage.success(res.result ? `制卡成功，批次号：${res.result}` : "制卡成功");
           batchCreateVisible.value = false;
           getDataList();
         }

@@ -23,12 +23,7 @@
           <p class="login-subtitle">请使用管理员账号登录运营后台</p>
         </div>
 
-        <el-form
-          ref="usernameLoginFormRef"
-          :model="form"
-          :rules="rules"
-          class="form"
-        >
+        <el-form ref="usernameLoginFormRef" :model="form" :rules="rules" class="form">
           <el-form-item prop="username">
             <el-input
               v-model="form.username"
@@ -69,12 +64,7 @@
           <span v-else>{{ $t("logining") }}</span>
         </el-button>
 
-        <verify
-          ref="verifyRef"
-          class="verify-con"
-          verifyType="LOGIN"
-          @change="verifyChange"
-        />
+        <verify ref="verifyRef" class="verify-con" verifyType="LOGIN" @change="verifyChange" />
         <Footer />
       </div>
     </div>
@@ -351,7 +341,8 @@ function verifyChange(con: { status?: boolean }) {
   transition: box-shadow 0.2s ease;
 
   &.is-focus {
-    box-shadow: 0 0 0 1px $theme_color inset,
+    box-shadow:
+      0 0 0 1px $theme_color inset,
       0 0 0 3px rgba($theme_color, 0.12) !important;
   }
 }
@@ -400,7 +391,9 @@ function verifyChange(con: { status?: boolean }) {
   letter-spacing: 2px;
   background: $theme_color;
   box-shadow: none;
-  transition: background-color 0.2s ease, opacity 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    opacity 0.2s ease;
 
   &:hover {
     background: color-mix(in srgb, #{$theme_color} 96%, black);

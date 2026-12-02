@@ -3,29 +3,19 @@
     <div class="field-header">
       <span class="field-title">{{ label }}</span>
       <el-tooltip :content="linked ? '点击解除四向联动' : '点击开启四向联动'" placement="top">
-        <button
-          type="button"
-          class="link-btn"
-          :class="{ active: linked }"
-          @click="toggleLinked"
-        >
+        <button type="button" class="link-btn" :class="{ active: linked }" @click="toggleLinked">
           <el-icon :size="14">
             <Link v-if="linked" />
             <Paperclip v-else />
           </el-icon>
-          <span class="link-text">{{ linked ? '已联动' : '独立' }}</span>
+          <span class="link-text">{{ linked ? "已联动" : "独立" }}</span>
         </button>
       </el-tooltip>
     </div>
 
     <!-- 4-directional inputs -->
     <div class="field-inputs">
-      <div
-        v-for="dir in directions"
-        :key="dir.key"
-        class="input-item"
-        :class="dir.key"
-      >
+      <div v-for="dir in directions" :key="dir.key" class="input-item" :class="dir.key">
         <span class="dir-tag">{{ dir.label }}</span>
         <el-input-number
           :model-value="values[dir.index]"
@@ -44,37 +34,37 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue';
-import { Link, Paperclip } from '@element-plus/icons-vue';
+import { ref, computed } from "vue";
+import { Link, Paperclip } from "@element-plus/icons-vue";
 
 const props = defineProps({
   label: {
     type: String,
-    default: '边距设置'
+    default: "边距设置",
   },
   modelValue: {
     type: Array,
-    default: () => [0, 0, 0, 0]
+    default: () => [0, 0, 0, 0],
   },
   mode: {
     type: String,
-    default: 'box' // 'box' (上下左右) or 'corner' (左上、右上、右下、左下)
+    default: "box", // 'box' (上下左右) or 'corner' (左上、右上、右下、左下)
   },
   min: {
     type: Number,
-    default: 0
+    default: 0,
   },
   max: {
     type: Number,
-    default: 500
+    default: 500,
   },
   step: {
     type: Number,
-    default: 1
-  }
+    default: 1,
+  },
 });
 
-const emit = defineEmits(['update:modelValue', 'change']);
+const emit = defineEmits(["update:modelValue", "change"]);
 
 // Check if initial 4 values are all equal
 
@@ -85,23 +75,23 @@ const values = computed(() => {
   if (!Array.isArray(v) || v.length < 4) {
     return [0, 0, 0, 0];
   }
-  return v.map(n => (typeof n === 'number' && !isNaN(n) ? n : 0));
+  return v.map((n) => (typeof n === "number" && !isNaN(n) ? n : 0));
 });
 
 const directions = computed(() => {
-  if (props.mode === 'corner') {
+  if (props.mode === "corner") {
     return [
-      { key: 'top-left', label: '左上', index: 0 },
-      { key: 'top-right', label: '右上', index: 1 },
-      { key: 'bottom-right', label: '右下', index: 2 },
-      { key: 'bottom-left', label: '左下', index: 3 }
+      { key: "top-left", label: "左上", index: 0 },
+      { key: "top-right", label: "右上", index: 1 },
+      { key: "bottom-right", label: "右下", index: 2 },
+      { key: "bottom-left", label: "左下", index: 3 },
     ];
   }
   return [
-    { key: 'top', label: '上', index: 0 },
-    { key: 'right', label: '右', index: 1 },
-    { key: 'bottom', label: '下', index: 2 },
-    { key: 'left', label: '左', index: 3 }
+    { key: "top", label: "上", index: 0 },
+    { key: "right", label: "右", index: 1 },
+    { key: "bottom", label: "下", index: 2 },
+    { key: "left", label: "左", index: 3 },
   ];
 });
 
@@ -111,13 +101,13 @@ function toggleLinked() {
     // When linking, sync all to the first value
     const firstVal = values.value[0];
     const newArr = [firstVal, firstVal, firstVal, firstVal];
-    emit('update:modelValue', newArr);
-    emit('change', newArr);
+    emit("update:modelValue", newArr);
+    emit("change", newArr);
   }
 }
 
 function onValueChange(index: number, val: number | string): void {
-  const num = typeof val === 'number' && !isNaN(val) ? val : 0;
+  const num = typeof val === "number" && !isNaN(val) ? val : 0;
   let newArr;
   if (linked.value) {
     newArr = [num, num, num, num];
@@ -125,8 +115,8 @@ function onValueChange(index: number, val: number | string): void {
     newArr = [...values.value];
     newArr[index] = num;
   }
-  emit('update:modelValue', newArr);
-  emit('change', newArr);
+  emit("update:modelValue", newArr);
+  emit("change", newArr);
 }
 </script>
 

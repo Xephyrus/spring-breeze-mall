@@ -19,11 +19,7 @@
     </div>
     <div>
       <div class="hotzone-add-box-body">
-        <div
-          v-for="(zone, index) in zones"
-          :key="index"
-          class="hotzone-box-item-main"
-        >
+        <div v-for="(zone, index) in zones" :key="index" class="hotzone-box-item-main">
           <div class="hotzone-box-item wes-2">
             <div>{{ index + 1 }}</div>
             <div @click="editZone(index)">
@@ -49,12 +45,8 @@
           fill="currentColor"
           aria-hidden="true"
         >
-          <path
-            d="M482 152h60q8 0 8 8v704q0 8-8 8h-60q-8 0-8-8V160q0-8 8-8z"
-          ></path>
-          <path
-            d="M176 474h672q8 0 8 8v60q0 8-8 8H176q-8 0-8-8v-60q0-8 8-8z"
-          ></path>
+          <path d="M482 152h60q8 0 8 8v704q0 8-8 8h-60q-8 0-8-8V160q0-8 8-8z"></path>
+          <path d="M176 474h672q8 0 8 8v60q0 8-8 8H176q-8 0-8-8v-60q0-8 8-8z"></path>
         </svg>
         <div class="hotzone-add-box-text">添加热区</div>
       </div>
@@ -82,14 +74,7 @@ const props = defineProps<{
   max?: number;
 }>();
 
-const emit = defineEmits([
-  "choose",
-  "erase",
-  "overRange",
-  "remove",
-  "add",
-  "change",
-]);
+const emit = defineEmits(["choose", "erase", "overRange", "remove", "add", "change"]);
 
 const zones = ref<HotzoneSetting[]>([]);
 

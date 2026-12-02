@@ -4,7 +4,9 @@
       <div class="control-title">
         <span class="title-text">直播中控台</span>
         <span v-if="liveDetail.title" class="title-sub">{{ liveDetail.title }}</span>
-        <el-tag :type="liveStatusTagType(liveStatus)" size="small">{{ liveStatusText(liveStatus) }}</el-tag>
+        <el-tag :type="liveStatusTagType(liveStatus)" size="small">
+          {{ liveStatusText(liveStatus) }}
+        </el-tag>
       </div>
       <div class="control-actions">
         <el-button v-if="liveDetail.liveStatus === 'NEW'" type="primary" @click="handleStart">
@@ -26,9 +28,7 @@
         <div class="area-preview panel-box">
           <div class="panel-head">
             <span class="panel-title">直播预览</span>
-            <div class="ratio-switch">
-
-            </div>
+            <div class="ratio-switch"></div>
           </div>
           <div class="player-box" :class="aspectRatio === '16:9' ? 'ratio-169' : 'ratio-43'">
             <div v-if="showPlayerCover" class="player-cover">
@@ -39,13 +39,19 @@
                 alt="直播封面"
               />
               <div class="cover-mask">
-                <el-tag :type="liveStatusTagType(liveStatus)" size="small">{{ liveStatusText(liveStatus) }}</el-tag>
+                <el-tag :type="liveStatusTagType(liveStatus)" size="small">
+                  {{ liveStatusText(liveStatus) }}
+                </el-tag>
                 <span v-if="liveStatus === 'NEW' && liveDetail.startTime" class="cover-tip">
                   开播：{{ formatTime(liveDetail.startTime) }}
                 </span>
-                <span v-else-if="liveStatus === 'PAUSED'" class="cover-tip">主播暂时离开，请稍候</span>
+                <span v-else-if="liveStatus === 'PAUSED'" class="cover-tip">
+                  主播暂时离开，请稍候
+                </span>
                 <span v-else-if="liveStatus === 'ENDED'" class="cover-tip">直播已结束</span>
-                <span v-else-if="liveStatus === 'LIVING' && !videoUrl" class="cover-tip">等待拉流地址...</span>
+                <span v-else-if="liveStatus === 'LIVING' && !videoUrl" class="cover-tip">
+                  等待拉流地址...
+                </span>
               </div>
             </div>
             <div v-if="shouldPlayStream" ref="hlsContainer" class="player-inner" />
@@ -121,8 +127,18 @@
               <el-tab-pane label="在线用户" name="online">
                 <div class="tab-body online-tab-body">
                   <div class="online-table-wrap">
-                    <el-table v-loading="onlineLoading" :data="onlineUserList" size="small" style="width: 100%">
-                      <el-table-column prop="userName" label="用户" min-width="120" show-overflow-tooltip />
+                    <el-table
+                      v-loading="onlineLoading"
+                      :data="onlineUserList"
+                      size="small"
+                      style="width: 100%"
+                    >
+                      <el-table-column
+                        prop="userName"
+                        label="用户"
+                        min-width="120"
+                        show-overflow-tooltip
+                      />
                       <el-table-column label="状态" width="80">
                         <template #default="{ row }">
                           <el-tag :type="row.muteFlag ? 'danger' : 'success'" size="small">
@@ -133,7 +149,13 @@
                     </el-table>
                   </div>
                   <div class="online-pager">
-                    <TablePager v-model:page="onlinePagination.pageNumber" v-model:size="onlinePagination.pageSize" :total="onlinePagination.total" layout="total, prev, pager, next" @current-change="loadOnlineUsers" />
+                    <TablePager
+                      v-model:page="onlinePagination.pageNumber"
+                      v-model:size="onlinePagination.pageSize"
+                      :total="onlinePagination.total"
+                      layout="total, prev, pager, next"
+                      @current-change="loadOnlineUsers"
+                    />
                   </div>
                 </div>
               </el-tab-pane>
@@ -188,7 +210,9 @@
                       </div>
                       <div class="data-item">
                         <div class="data-label">客单价</div>
-                        <div class="data-value">¥{{ formatAmount(orderStats.averageOrderValue) }}</div>
+                        <div class="data-value">
+                          ¥{{ formatAmount(orderStats.averageOrderValue) }}
+                        </div>
                       </div>
                       <div class="data-item">
                         <div class="data-label">成交转化率</div>
@@ -234,13 +258,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
 import { useRoute } from "vue-router";
-import {
-  endLive,
-  getLiveInfo,
-  getLiveOrderStatistics,
-  liveUserList,
-  startLive,
-} from "@/api/live";
+import { endLive, getLiveInfo, getLiveOrderStatistics, liveUserList, startLive } from "@/api/live";
 import config from "@/config/index";
 import { DocumentCopy, Refresh } from "@element-plus/icons-vue";
 import { ElMessage } from "element-plus";
@@ -279,8 +297,6 @@ type LiveDetail = {
   actualViewNumber?: number;
   commentPeopleNumber?: number;
 };
-
-
 
 type OnlineUser = {
   id?: string | number;
@@ -486,9 +502,7 @@ function liveStatusText(status: string | undefined) {
   return map[status ?? ""] || "未知";
 }
 
-function liveStatusTagType(
-  status: string | undefined
-): "success" | "warning" | "info" | "danger" {
+function liveStatusTagType(status: string | undefined): "success" | "warning" | "info" | "danger" {
   const map: Record<string, "success" | "warning" | "info"> = {
     NEW: "info",
     LIVING: "success",
@@ -523,9 +537,7 @@ function refreshAll() {
 function buildHlsPlayUrl(url: string, useHttpFallback = false) {
   if (!url) return "";
   const httpUrl =
-    useHttpFallback && url.startsWith("https://")
-      ? url.replace("https://", "http://")
-      : url;
+    useHttpFallback && url.startsWith("https://") ? url.replace("https://", "http://") : url;
   return httpUrl.replace(".flv", ".m3u8");
 }
 
@@ -732,7 +744,13 @@ function loadOnlineUsers() {
 }
 
 function buildShareUrl() {
-  const base = (wapUrl.value || BASE?.WAP_URL || localStorage.getItem("website") || config.website || "").replace(/\/?$/, "/");
+  const base = (
+    wapUrl.value ||
+    BASE?.WAP_URL ||
+    localStorage.getItem("website") ||
+    config.website ||
+    ""
+  ).replace(/\/?$/, "/");
   return `${base}pages/promotion/live/room?id=${liveId.value}`;
 }
 

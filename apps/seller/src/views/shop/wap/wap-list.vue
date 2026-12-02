@@ -2,7 +2,8 @@
   <div class="search">
     <el-card shadow="never">
       <el-tabs
-        :model-value="params.pageType" @update:model-value="(v) => (params.pageType = v == null ? '' : String(v))"
+        :model-value="params.pageType"
+        @update:model-value="(v) => (params.pageType = v == null ? '' : String(v))"
         class="page-type-tabs"
         @tab-change="(name: string | number) => handleTabChange(String(name))"
       >
@@ -14,7 +15,9 @@
         />
       </el-tabs>
       <div class="operation mb_10">
-        <el-button type="primary" tag="a" :href="addHref" target="_blank" class="add-page-btn">添加页面</el-button>
+        <el-button type="primary" tag="a" :href="addHref" target="_blank" class="add-page-btn">
+          添加页面
+        </el-button>
       </div>
       <el-table v-loading="loading" :data="list" style="width: 100%">
         <el-table-column prop="name" label="页面名称" min-width="180" show-overflow-tooltip>
@@ -122,24 +125,24 @@ function changePageNum(val: number): void {
 function beforeRelease(row: Record<string, unknown>): Promise<boolean> | boolean {
   if (row.pageShow) {
     Message.warning(
-      total.value === 1
-        ? "当前为唯一页面，无法关闭"
-        : "请直接开启其他页面，当前页面会自动关闭"
+      total.value === 1 ? "当前为唯一页面，无法关闭" : "请直接开启其他页面，当前页面会自动关闭",
     );
     return false;
   }
   return new Promise((resolve, reject) => {
-    API_Other.releasePageHome(String(row.id ?? "")).then((res) => {
-      if (res && res.success) {
-        Message.success("发布成功");
-        resolve(true);
-        init();
-      } else {
+    API_Other.releasePageHome(String(row.id ?? ""))
+      .then((res) => {
+        if (res && res.success) {
+          Message.success("发布成功");
+          resolve(true);
+          init();
+        } else {
+          reject(new Error("release failed"));
+        }
+      })
+      .catch(() => {
         reject(new Error("release failed"));
-      }
-    }).catch(() => {
-      reject(new Error("release failed"));
-    });
+      });
   });
 }
 
@@ -149,8 +152,7 @@ function init() {
     loading.value = false;
     if (!res.result) return false;
     const page = res.result as unknown as
-      | { records?: Array<Record<string, unknown>>; total?: number }
-      | undefined;
+      { records?: Array<Record<string, unknown>>; total?: number } | undefined;
     (page?.records ?? []).forEach((item) => {
       if (item.pageShow === "OPEN") {
         item.pageShow = true;
@@ -168,7 +170,7 @@ const addHref = computed(
     router.resolve({
       path: "/floor-list/main",
       query: { pagetype: params.pageType, mode: "add" },
-    }).href
+    }).href,
 );
 
 function editHref(val: Record<string, unknown>): string {
@@ -183,7 +185,6 @@ function editHref(val: Record<string, unknown>): string {
   });
   return href;
 }
-
 
 function changePageSize(v: number): void {
   params.pageNumber = 1;

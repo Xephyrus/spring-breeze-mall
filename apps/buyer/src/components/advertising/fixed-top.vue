@@ -1,19 +1,20 @@
 <template>
   <!-- 头部广告 -->
-  <div class="advertising" v-if="show && data" :style="{'background-color': data.bgColor}">
-    <img :src="data.img" class="hover-pointer" @click="linkTo(data.url)"/>
+  <div class="advertising" v-if="show && data" :style="{ 'background-color': data.bgColor }">
+    <img :src="data.img" class="hover-pointer" @click="linkTo(data.url)" />
     <el-icon :size="20" @click="show = false"><CircleClose /></el-icon>
   </div>
 </template>
 <script setup lang="ts">
-import { ref } from 'vue';
-import { CircleClose } from '@element-plus/icons-vue';
+import { ref } from "vue";
+import { CircleClose } from "@element-plus/icons-vue";
 
 defineProps({
-  data: { // 传入的广告信息
+  data: {
+    // 传入的广告信息
     type: Object,
-    default: null
-  }
+    default: null,
+  },
 });
 
 const show = ref(true); // 是否显示头部广告
@@ -30,7 +31,7 @@ const show = ref(true); // 是否显示头部广告
     width: 1200px;
     height: 100%;
   }
-  *:nth-child(2){
+  *:nth-child(2) {
     position: relative;
     right: 36px;
     top: -57px;

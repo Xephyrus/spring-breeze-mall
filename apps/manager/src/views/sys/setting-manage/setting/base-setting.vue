@@ -1,6 +1,12 @@
 <template>
   <div class="setting-page">
-    <el-form ref="formValidateRef" label-width="150px" label-position="right" :model="formValidate" :rules="ruleValidate">
+    <el-form
+      ref="formValidateRef"
+      label-width="150px"
+      label-position="right"
+      :model="formValidate"
+      :rules="ruleValidate"
+    >
       <div class="setting-section">
         <div class="section-title">商城信息</div>
         <el-form-item label="商城名称" prop="siteName">
@@ -16,7 +22,12 @@
         <el-form-item label="商城Logo" prop="domainLogo">
           <div class="upload-item">
             <div class="upload-row">
-              <img alt="商城 Logo" v-if="formValidate.domainLogo" class="img img-logo" :src="formValidate.domainLogo" />
+              <img
+                alt="商城 Logo"
+                v-if="formValidate.domainLogo"
+                class="img img-logo"
+                :src="formValidate.domainLogo"
+              />
               <img v-else class="img img-logo" src="../../../../assets/emptyImg.png" alt="" />
               <el-button @click="onClickImg('domainLogo')">选择图片</el-button>
             </div>
@@ -26,7 +37,12 @@
         <el-form-item label="商城Icon" prop="domainIcon">
           <div class="upload-item">
             <div class="upload-row">
-              <img alt="商城图标" v-if="formValidate.domainIcon" class="img" :src="formValidate.domainIcon" />
+              <img
+                alt="商城图标"
+                v-if="formValidate.domainIcon"
+                class="img"
+                :src="formValidate.domainIcon"
+              />
               <img v-else class="img" src="../../../../assets/emptyImg.png" alt="" />
               <el-button @click="onClickImg('domainIcon')">选择图片</el-button>
             </div>
@@ -50,7 +66,11 @@
           <el-input v-model="formValidate.icp" />
         </el-form-item>
         <el-form-item label="版权归属" prop="copyrightOwner">
-          <el-input v-model="formValidate.copyrightOwner" placeholder="留空时使用商城名称" maxlength="100" />
+          <el-input
+            v-model="formValidate.copyrightOwner"
+            placeholder="留空时使用商城名称"
+            maxlength="100"
+          />
           <span class="field-desc">仅填写版权归属名称，Copyright © 和当前年份由系统自动显示</span>
         </el-form-item>
       </div>
@@ -59,7 +79,13 @@
         <el-button type="primary" @click="submit('formValidateRef')">保存</el-button>
       </div>
     </el-form>
-    <el-dialog v-model="picModelFlag" width="1200px" append-to-body destroy-on-close :show-close="true">
+    <el-dialog
+      v-model="picModelFlag"
+      width="1200px"
+      append-to-body
+      destroy-on-close
+      :show-close="true"
+    >
       <ossManage
         @callback="callbackSelected"
         :isComponent="true"

@@ -7,7 +7,7 @@
   >
     <!-- 顶部标题：分类 / 商品分类 -->
     <div class="menu-header">
-      <span class="header-title">{{ options.title || '商品分类' }}</span>
+      <span class="header-title">{{ options.title || "商品分类" }}</span>
     </div>
 
     <!-- 垂直一级类目列表 -->
@@ -20,7 +20,7 @@
         :style="{
           '--text-color': options.textColor || '#334155',
           '--active-color': options.activeColor || '#409EFF',
-          '--font-size': `${options.fontSize || 13}px`
+          '--font-size': `${options.fontSize || 13}px`,
         }"
         @mouseenter="handleMouseEnter(idx, cat)"
       >
@@ -49,18 +49,14 @@
         </div>
 
         <div class="flyout-content-scroll">
-          <div
-            v-for="(sub, sIdx) in activeChildren"
-            :key="sub.id || sIdx"
-            class="cat-row"
-          >
+          <div v-for="(sub, sIdx) in activeChildren" :key="sub.id || sIdx" class="cat-row">
             <div class="lvl2-title">
               <span class="lvl2-name">{{ sub.name }}</span>
               <el-icon class="lvl2-arrow"><ArrowRight /></el-icon>
             </div>
             <div class="lvl3-tags-wrap">
               <span
-                v-for="(leaf, lIdx) in (sub.children || [])"
+                v-for="(leaf, lIdx) in sub.children || []"
                 :key="leaf.id || lIdx"
                 class="lvl3-tag"
               >
@@ -75,62 +71,94 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue';
-import { ArrowRight } from '@element-plus/icons-vue';
-import { getAllCategoryList } from '@/api/goods';
+import { ref, computed, onMounted } from "vue";
+import { ArrowRight } from "@element-plus/icons-vue";
+import { getAllCategoryList } from "@/api/goods";
 
 const props = defineProps({
   options: {
     type: Object,
-    default: () => ({})
+    default: () => ({}),
   },
   componentStyle: {
     type: Object,
-    default: () => ({})
+    default: () => ({}),
   },
   rowStyle: {
     type: Object,
-    default: () => ({})
-  }
+    default: () => ({}),
+  },
 });
 
 const defaultCategories = [
   {
-    id: '1',
-    name: '电脑办公',
+    id: "1",
+    name: "电脑办公",
     children: [
-      { id: '1-1', name: '手机通讯', children: [{ name: '手机' }, { name: '游戏手机' }, { name: '老人机' }] },
-      { id: '1-2', name: '电脑整机', children: [{ name: '笔记本' }, { name: '台式机' }, { name: '平板电脑' }] }
-    ]
+      {
+        id: "1-1",
+        name: "手机通讯",
+        children: [{ name: "手机" }, { name: "游戏手机" }, { name: "老人机" }],
+      },
+      {
+        id: "1-2",
+        name: "电脑整机",
+        children: [{ name: "笔记本" }, { name: "台式机" }, { name: "平板电脑" }],
+      },
+    ],
   },
   {
-    id: '2',
-    name: '家用电器',
+    id: "2",
+    name: "家用电器",
     children: [
-      { id: '2-1', name: '大家电', children: [{ name: '电视' }, { name: '冰箱' }, { name: '洗衣机' }, { name: '空调' }] },
-      { id: '2-2', name: '厨房小电', children: [{ name: '电饭煲' }, { name: '微波炉' }, { name: '咖啡机' }] }
-    ]
+      {
+        id: "2-1",
+        name: "大家电",
+        children: [{ name: "电视" }, { name: "冰箱" }, { name: "洗衣机" }, { name: "空调" }],
+      },
+      {
+        id: "2-2",
+        name: "厨房小电",
+        children: [{ name: "电饭煲" }, { name: "微波炉" }, { name: "咖啡机" }],
+      },
+    ],
   },
   {
-    id: '3',
-    name: '服装鞋包',
+    id: "3",
+    name: "服装鞋包",
     children: [
-      { id: '3-1', name: '女装', children: [{ name: '连衣裙' }, { name: '衬衫' }, { name: '羽绒服' }] },
-      { id: '3-2', name: '男装', children: [{ name: 'T恤' }, { name: '夹克' }, { name: '牛仔裤' }] }
-    ]
+      {
+        id: "3-1",
+        name: "女装",
+        children: [{ name: "连衣裙" }, { name: "衬衫" }, { name: "羽绒服" }],
+      },
+      {
+        id: "3-2",
+        name: "男装",
+        children: [{ name: "T恤" }, { name: "夹克" }, { name: "牛仔裤" }],
+      },
+    ],
   },
   {
-    id: '4',
-    name: '食品生鲜',
+    id: "4",
+    name: "食品生鲜",
     children: [
-      { id: '4-1', name: '生鲜水果', children: [{ name: '苹果' }, { name: '车厘子' }, { name: '奇异果' }] },
-      { id: '4-2', name: '休闲零食', children: [{ name: '坚果炒货' }, { name: '饼干蛋糕' }, { name: '糖果果冻' }] }
-    ]
+      {
+        id: "4-1",
+        name: "生鲜水果",
+        children: [{ name: "苹果" }, { name: "车厘子" }, { name: "奇异果" }],
+      },
+      {
+        id: "4-2",
+        name: "休闲零食",
+        children: [{ name: "坚果炒货" }, { name: "饼干蛋糕" }, { name: "糖果果冻" }],
+      },
+    ],
   },
-  { id: '5', name: '精品箱包' },
-  { id: '6', name: '美妆个护' },
-  { id: '7', name: '运动户外' },
-  { id: '8', name: '家居家装' }
+  { id: "5", name: "精品箱包" },
+  { id: "6", name: "美妆个护" },
+  { id: "7", name: "运动户外" },
+  { id: "8", name: "家居家装" },
 ];
 
 /** 三级分类节点（系统分类 / 自定义分类都按这个读） */
@@ -153,8 +181,8 @@ const activeCategory = ref<MegaCategoryNode | null>(null);
 const panelVisible = ref(false);
 
 const isCustomSource = computed(() => {
-  if (props.options?.source === 'system') return false;
-  if (props.options?.source === 'custom') {
+  if (props.options?.source === "system") return false;
+  if (props.options?.source === "custom") {
     if (Array.isArray(props.options?.categories) && props.options.categories.length === 4) {
       const names = props.options.categories.map((c) => String(c.name ?? c.title ?? ""));
       const isPlaceholder =
@@ -170,10 +198,14 @@ const isCustomSource = computed(() => {
 });
 
 const displayCategories = computed(() => {
-  if (isCustomSource.value && Array.isArray(props.options?.categories) && props.options.categories.length) {
+  if (
+    isCustomSource.value &&
+    Array.isArray(props.options?.categories) &&
+    props.options.categories.length
+  ) {
     return props.options.categories.map((c) => ({
       ...c,
-      name: String(c.name ?? c.title ?? "")
+      name: String(c.name ?? c.title ?? ""),
     }));
   }
   if (systemCategories.value && systemCategories.value.length) {
@@ -187,14 +219,17 @@ const activeChildren = computed(() => {
   if (Array.isArray(activeCategory.value.children) && activeCategory.value.children.length) {
     return activeCategory.value.children;
   }
-  if (Array.isArray(activeCategory.value.subCategories) && activeCategory.value.subCategories.length) {
+  if (
+    Array.isArray(activeCategory.value.subCategories) &&
+    activeCategory.value.subCategories.length
+  ) {
     return activeCategory.value.subCategories.map((s, idx) => ({
       id: s.id || `sub_${idx}`,
       name: s.name,
       children: (s.items ?? []).map((it, iIdx) => ({
         id: `leaf_${idx}_${iIdx}`,
-        name: typeof it === "string" ? it : String((it as { name?: string })?.name ?? "")
-      }))
+        name: typeof it === "string" ? it : String((it as { name?: string })?.name ?? ""),
+      })),
     }));
   }
   return [];
@@ -223,13 +258,15 @@ function handleMouseLeave() {
 }
 
 function fetchCategories() {
-  getAllCategoryList(0).then((res) => {
-    if (res.success && Array.isArray(res.result) && res.result.length) {
-      systemCategories.value = res.result;
-    }
-  }).catch(() => {
-    // 降级使用默认真实分类
-  });
+  getAllCategoryList(0)
+    .then((res) => {
+      if (res.success && Array.isArray(res.result) && res.result.length) {
+        systemCategories.value = res.result;
+      }
+    })
+    .catch(() => {
+      // 降级使用默认真实分类
+    });
 }
 
 onMounted(() => {
@@ -240,12 +277,14 @@ const customStyle = computed(() => {
   const s = props.componentStyle || {};
   const hasRowHeight = Boolean(props.rowStyle?.height && Number(props.rowStyle.height) > 0);
   return {
-    backgroundColor: (s.backgroundColor && s.backgroundColor !== 'transparent') ? s.backgroundColor : '#ffffff',
-    borderRadius: Array.isArray(s.radius) && s.radius.some((r) => r > 0)
-      ? `${s.radius[0]}px ${s.radius[1]}px ${s.radius[2]}px ${s.radius[3]}px`
-      : '8px',
-    height: '100%',
-    minHeight: hasRowHeight ? '0' : '420px'
+    backgroundColor:
+      s.backgroundColor && s.backgroundColor !== "transparent" ? s.backgroundColor : "#ffffff",
+    borderRadius:
+      Array.isArray(s.radius) && s.radius.some((r) => r > 0)
+        ? `${s.radius[0]}px ${s.radius[1]}px ${s.radius[2]}px ${s.radius[3]}px`
+        : "8px",
+    height: "100%",
+    minHeight: hasRowHeight ? "0" : "420px",
   };
 });
 </script>
@@ -315,7 +354,9 @@ const customStyle = computed(() => {
       .arrow-icon {
         font-size: 11px;
         color: #94a3b8;
-        transition: transform 0.15s ease, color 0.15s ease;
+        transition:
+          transform 0.15s ease,
+          color 0.15s ease;
         flex-shrink: 0;
       }
 
@@ -324,12 +365,12 @@ const customStyle = computed(() => {
         background: #ecf5ff;
 
         .cat-name {
-          color: var(--active-color, #409EFF);
+          color: var(--active-color, #409eff);
           font-weight: 600;
         }
 
         .arrow-icon {
-          color: var(--active-color, #409EFF);
+          color: var(--active-color, #409eff);
           transform: translateX(2px);
         }
       }
@@ -345,7 +386,9 @@ const customStyle = computed(() => {
     max-height: 520px;
     background: #ffffff;
     z-index: 1100;
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.04);
+    box-shadow:
+      0 12px 32px rgba(0, 0, 0, 0.12),
+      0 2px 8px rgba(0, 0, 0, 0.04);
     border: 1px solid #e2e8f0;
     border-left: none;
     border-radius: 0 8px 8px 0;
@@ -447,7 +490,9 @@ const customStyle = computed(() => {
 
 .fade-flyout-enter-active,
 .fade-flyout-leave-active {
-  transition: opacity 0.15s ease, transform 0.15s ease;
+  transition:
+    opacity 0.15s ease,
+    transform 0.15s ease;
 }
 
 .fade-flyout-enter-from,

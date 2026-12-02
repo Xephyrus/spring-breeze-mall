@@ -184,8 +184,7 @@ function getDataList(): void {
     loading.value = false;
     if (res.success) {
       const page = res.result as unknown as
-        | { records?: Array<Record<string, unknown>>; total?: number }
-        | undefined;
+        { records?: Array<Record<string, unknown>>; total?: number } | undefined;
       data.value = (page?.records ?? []) as unknown as Array<Record<string, unknown>>;
       total.value = page?.total ?? 0;
     }

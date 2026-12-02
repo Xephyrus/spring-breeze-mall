@@ -17,7 +17,9 @@ import { cubeWrapperStyle, cubeImgStyle, cubeGapStyle } from "./cube-style";
 
 defineOptions({ title: "两张横图" });
 
-const props = defineProps<{ res: WapTemplateRes & CubeStyleRes & { list?: Array<{ img?: string }> } }>();
+const props = defineProps<{
+  res: WapTemplateRes & CubeStyleRes & { list?: Array<{ img?: string }> };
+}>();
 
 const wrapperStyle = computed(() => cubeWrapperStyle(props.res));
 

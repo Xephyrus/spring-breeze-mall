@@ -7,7 +7,12 @@
         </el-form-item>
         <el-form-item label="状态">
           <el-select v-model="searchForm.status" clearable style="width: 160px">
-            <el-option v-for="(label, value) in DAMAGE_STATUS" :key="value" :label="label" :value="value" />
+            <el-option
+              v-for="(label, value) in DAMAGE_STATUS"
+              :key="value"
+              :label="label"
+              :value="value"
+            />
           </el-select>
         </el-form-item>
         <el-form-item>
@@ -34,7 +39,14 @@
         </el-table-column>
       </el-table>
       <div class="mt_10" style="display: flex; justify-content: flex-end">
-        <TablePager v-model:page="searchForm.pageNumber" v-model:size="searchForm.pageSize" :total="total" layout="total, prev, pager, next" @current-change="getDataList" @size-change="getDataList" />
+        <TablePager
+          v-model:page="searchForm.pageNumber"
+          v-model:size="searchForm.pageSize"
+          :total="total"
+          layout="total, prev, pager, next"
+          @current-change="getDataList"
+          @size-change="getDataList"
+        />
       </div>
     </el-card>
   </div>
@@ -52,11 +64,8 @@ const router = useRouter();
 
 const { loading, data, total, searchForm, getDataList, handleSearch } = useTable(
   getDamageReportPage,
-  { pageSize: 10, form: { storeId: "", status: "" } }
+  { pageSize: 10, form: { storeId: "", status: "" } },
 );
-
-
-
 
 function goDetail(row: { id?: string | number }) {
   router.push({ name: "manager-damage-report-detail", query: { id: row.id } });

@@ -11,7 +11,8 @@
                 <div>
                   <img :src="complaintInfo.goodsImage" style="height: 60px" alt="" />
                 </div>
-                <a class="link-text">{{ complaintInfo.goodsName }}</a><br />
+                <a class="link-text">{{ complaintInfo.goodsName }}</a>
+                <br />
                 <span>{{ complaintInfo.num }}(数量)</span>
               </dd>
             </dl>
@@ -66,7 +67,9 @@
             <dl>
               <dt></dt>
               <dd>
-                <el-button type="primary" :loading="submitLoading" @click="appealSubmit">提交申诉</el-button>
+                <el-button type="primary" :loading="submitLoading" @click="appealSubmit">
+                  提交申诉
+                </el-button>
               </dd>
             </dl>
           </div>
@@ -130,7 +133,12 @@
                   <el-button type="primary" :loading="submitLoading" @click="handleSubmit">
                     回复
                   </el-button>
-                  <el-button type="primary" :loading="submitLoading" @click="returnDataList" style="margin-left: 5px">
+                  <el-button
+                    type="primary"
+                    :loading="submitLoading"
+                    @click="returnDataList"
+                    style="margin-left: 5px"
+                  >
                     返回列表
                   </el-button>
                 </div>
@@ -163,7 +171,9 @@
             <dl>
               <dt>订单金额</dt>
               <dd>
-                <span class="price-text">{{ $filters.unitPrice(complaintInfo.orderPrice, "￥") }}</span>
+                <span class="price-text">
+                  {{ $filters.unitPrice(complaintInfo.orderPrice, "￥") }}
+                </span>
               </dd>
             </dl>
           </div>
@@ -328,9 +338,7 @@ function appealSubmit(): void {
     return;
   }
   submitLoading.value = true;
-  const appealImages = Array.isArray(appeal.appealImages)
-    ? appeal.appealImages
-    : [];
+  const appealImages = Array.isArray(appeal.appealImages) ? appeal.appealImages : [];
   API_Order.appeal({
     orderComplaintId: id.value,
     appealContent: appeal.appealContent,

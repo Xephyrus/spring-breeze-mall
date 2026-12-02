@@ -278,7 +278,10 @@ function handleReject(row: DamageRow): void {
     inputPlaceholder: "驳回原因",
   })
     .then(({ value }) => {
-      rejectDamageReport(String(row.id ?? ""), (value || "驳回") as unknown as Record<string, unknown>).then((res) => {
+      rejectDamageReport(
+        String(row.id ?? ""),
+        (value || "驳回") as unknown as Record<string, unknown>,
+      ).then((res) => {
         if (res.success) {
           Message.success("已驳回");
           refreshList();

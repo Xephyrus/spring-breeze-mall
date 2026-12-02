@@ -2,20 +2,45 @@
   <div class="wx-channel-order">
     <el-form :model="searchForm" inline label-width="70px" class="search-form">
       <el-form-item label="订单编号" prop="channelOrderSn">
-        <el-input v-model="searchForm.channelOrderSn" placeholder="视频号订单编号" clearable style="width: 220px" />
+        <el-input
+          v-model="searchForm.channelOrderSn"
+          placeholder="视频号订单编号"
+          clearable
+          style="width: 220px"
+        />
       </el-form-item>
       <el-form-item label="会员昵称" prop="memberNickName">
-        <el-input v-model="searchForm.memberNickName" placeholder="请输入会员昵称" clearable style="width: 180px" />
+        <el-input
+          v-model="searchForm.memberNickName"
+          placeholder="请输入会员昵称"
+          clearable
+          style="width: 180px"
+        />
       </el-form-item>
       <el-form-item label="商品名称" prop="goodsName">
-        <el-input v-model="searchForm.goodsName" placeholder="请输入商品名称" clearable style="width: 200px" />
+        <el-input
+          v-model="searchForm.goodsName"
+          placeholder="请输入商品名称"
+          clearable
+          style="width: 200px"
+        />
       </el-form-item>
       <el-form-item label="状态" prop="status">
-        <el-input v-model="searchForm.status" placeholder="订单状态" clearable style="width: 140px" />
+        <el-input
+          v-model="searchForm.status"
+          placeholder="订单状态"
+          clearable
+          style="width: 140px"
+        />
       </el-form-item>
       <el-form-item label="场景" prop="scene">
         <el-select v-model="searchForm.scene" clearable style="width: 140px" placeholder="全部">
-          <el-option v-for="item in sceneList" :key="item.value" :label="item.label" :value="item.value" />
+          <el-option
+            v-for="item in sceneList"
+            :key="item.value"
+            :label="item.label"
+            :value="item.value"
+          />
         </el-select>
       </el-form-item>
       <el-form-item label="下单时间">
@@ -31,14 +56,26 @@
         />
       </el-form-item>
       <el-form-item>
-        <el-button type="primary" class="search-btn" :loading="loading" @click="handleSearch">搜索</el-button>
+        <el-button type="primary" class="search-btn" :loading="loading" @click="handleSearch">
+          搜索
+        </el-button>
       </el-form-item>
     </el-form>
 
     <el-table v-loading="loading" border :data="data" class="mt_10" style="width: 100%">
-      <el-table-column prop="channelOrderSn" label="视频号订单编号" min-width="200" show-overflow-tooltip />
+      <el-table-column
+        prop="channelOrderSn"
+        label="视频号订单编号"
+        min-width="200"
+        show-overflow-tooltip
+      />
       <el-table-column prop="orderSn" label="平台订单编号" min-width="200" show-overflow-tooltip />
-      <el-table-column prop="memberNickName" label="会员昵称" min-width="140" show-overflow-tooltip />
+      <el-table-column
+        prop="memberNickName"
+        label="会员昵称"
+        min-width="140"
+        show-overflow-tooltip
+      />
       <el-table-column prop="amount" label="订单金额" width="110" />
       <el-table-column label="订单状态" width="130">
         <template #default="{ row }">
@@ -46,7 +83,12 @@
           <span v-else-if="row">-</span>
         </template>
       </el-table-column>
-      <el-table-column prop="channelName" label="带货视频号" min-width="160" show-overflow-tooltip />
+      <el-table-column
+        prop="channelName"
+        label="带货视频号"
+        min-width="160"
+        show-overflow-tooltip
+      />
       <el-table-column label="下单场景" width="110">
         <template #default="{ row }">
           <el-tag v-if="row" :type="sceneTagType(row.scene)">{{ sceneLabel(row.scene) }}</el-tag>
@@ -56,7 +98,15 @@
     </el-table>
 
     <div class="mt_10" style="display: flex; justify-content: flex-end">
-      <TablePager v-model:page="searchForm.pageNumber" v-model:size="searchForm.pageSize" :total="total" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[20, 50, 100]" @current-change="changePage" @size-change="changePageSize" />
+      <TablePager
+        v-model:page="searchForm.pageNumber"
+        v-model:size="searchForm.pageSize"
+        :total="total"
+        layout="total, sizes, prev, pager, next, jumper"
+        :page-sizes="[20, 50, 100]"
+        @current-change="changePage"
+        @size-change="changePageSize"
+      />
     </div>
   </div>
 </template>
@@ -115,7 +165,9 @@ function sceneLabel(val: string | undefined) {
   return map[val ?? ""] || val || "-";
 }
 
-function sceneTagType(val: string | undefined): "primary" | "success" | "warning" | "info" | "danger" {
+function sceneTagType(
+  val: string | undefined,
+): "primary" | "success" | "warning" | "info" | "danger" {
   const map: Record<string, "primary" | "success" | "warning" | "info" | "danger"> = {
     LIVE: "warning",
     WINDOW: "info",

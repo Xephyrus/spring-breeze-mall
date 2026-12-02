@@ -2,28 +2,43 @@
   <div class="wrapper">
     <!-- 一级分类 -->
     <div class="list">
-      <div class="list-item" :class="{active:parentIndex === cateIndex}" @click="handleClickChild(cate,cateIndex)" v-for="(cate,cateIndex) in categoryList" :key="cateIndex">
-        {{cate.name}}
+      <div
+        class="list-item"
+        :class="{ active: parentIndex === cateIndex }"
+        @click="handleClickChild(cate, cateIndex)"
+        v-for="(cate, cateIndex) in categoryList"
+        :key="cateIndex"
+      >
+        {{ cate.name }}
       </div>
     </div>
     <!-- 二级分类 -->
     <div class="list">
       <template v-for="(second, secondI) in secondLevel" :key="secondI">
-            <div v-if="secondLevel.length != 0" class="list-item" :class="{ active: secondIndex === secondI }" @click="handleClickSecondChild(second, secondI)">
-              {{ second.name }}
-            </div>
-          </template>
+        <div
+          v-if="secondLevel.length != 0"
+          class="list-item"
+          :class="{ active: secondIndex === secondI }"
+          @click="handleClickSecondChild(second, secondI)"
+        >
+          {{ second.name }}
+        </div>
+      </template>
     </div>
     <!--三级分类 -->
     <div class="list">
       <template v-for="(third, thirdI) in thirdLevel" :key="thirdI">
-            <div v-if="thirdLevel.length != 0" class="list-item" :class="{ active: thirdIndex === thirdI }" @click="handleClickthirdChild(third, thirdI)">
-              {{ third.name }}
-            </div>
-          </template>
+        <div
+          v-if="thirdLevel.length != 0"
+          class="list-item"
+          :class="{ active: thirdIndex === thirdI }"
+          @click="handleClickthirdChild(third, thirdI)"
+        >
+          {{ third.name }}
+        </div>
+      </template>
     </div>
   </div>
-
 </template>
 <script setup lang="ts">
 import type { CategoryNode } from "@/types/vo/common";
@@ -77,9 +92,9 @@ function handleClickChild(item: CategoryNode, index: number) {
   item.___type = "category";
   item.allId = item.id === undefined ? undefined : String(item.id);
 
-  secondIndex.value = '';
-  thirdIndex.value = '';
-  thirdLevel.value = []
+  secondIndex.value = "";
+  thirdIndex.value = "";
+  thirdLevel.value = [];
   emit("selected", [item]);
   // 点击第一级的时候默认显示第二级第一个
   // handleClickSecondChild(item.children, 0);
@@ -87,11 +102,11 @@ function handleClickChild(item: CategoryNode, index: number) {
 // 点击二级
 function handleClickSecondChild(second: CategoryNode, index: number) {
   second.___type = "category";
-  second.allId = `${second.parentId},${second.id}`
+  second.allId = `${second.parentId},${second.id}`;
 
   secondIndex.value = index;
   thirdLevel.value = second.children || [];
-  thirdIndex.value = '';
+  thirdIndex.value = "";
   emit("selected", [second]);
   // handleClickthirdChild(second.children[0], 0);
 }
@@ -99,7 +114,7 @@ function handleClickSecondChild(second: CategoryNode, index: number) {
 function handleClickthirdChild(item: CategoryNode, index: number) {
   item.___type = "category";
   const parent = categoryList.value[parentIndex.value as number];
-  item.allId = `${parent?.id ?? ""},${item.parentId ?? ""},${item.id ?? ""}`
+  item.allId = `${parent?.id ?? ""},${item.parentId ?? ""},${item.id ?? ""}`;
   emit("selected", [item]);
   thirdIndex.value = index;
 }

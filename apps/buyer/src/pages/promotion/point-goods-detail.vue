@@ -1,5 +1,5 @@
 <template>
-  <div style="background:#fff;">
+  <div style="background: #fff">
     <TopBar></TopBar>
     <SearchHeader></SearchHeader>
     <div class="base-width cate-container">
@@ -58,7 +58,7 @@
                 :model-value="count"
                 @update:model-value="onCountChange"
               />
-              <span class="inventory"> 库存{{ displayStock }}</span>
+              <span class="inventory">库存{{ displayStock }}</span>
             </div>
           </div>
           <div
@@ -69,16 +69,13 @@
               <p>重量</p>
             </div>
             <div class="item-select-row">
-              <span class="inventory"> {{ goodsSku.weight }}kg</span>
+              <span class="inventory">{{ goodsSku.weight }}kg</span>
             </div>
           </div>
           <div class="add-buy-car">
-            <el-button
-              type="danger"
-              :loading="loading"
-              :disabled="isOutOfStock"
-              @click="pointBuy"
-            >积分购买</el-button>
+            <el-button type="danger" :loading="loading" :disabled="isOutOfStock" @click="pointBuy">
+              积分购买
+            </el-button>
           </div>
         </div>
       </div>
@@ -86,7 +83,7 @@
     <div class="base-width item-intro" ref="itemIntroGoods">
       <div>商品介绍</div>
       <div v-html="$sanitizeHtml(goodsSku.intro)" class="mt_10 ml_10" v-if="goodsSku.intro"></div>
-      <div v-else style="margin:20px;">暂无商品介绍</div>
+      <div v-else style="margin: 20px">暂无商品介绍</div>
     </div>
     <el-skeleton size="large" fix v-if="isLoading"></el-skeleton>
     <BaseFooter></BaseFooter>
@@ -98,8 +95,8 @@ defineOptions({ name: "point-goods-detail" });
 import { ref, computed, onMounted, nextTick } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { Message } from "@/utils/message";
-import TopBar from '@/components/index-decorate/components/top-bar.vue';
-import SearchHeader from '@/components/index-decorate/components/search-header.vue';
+import TopBar from "@/components/index-decorate/components/top-bar.vue";
+import SearchHeader from "@/components/index-decorate/components/search-header.vue";
 import { addCartGoods } from "@/api/cart.js";
 import { pointGoodsDetail } from "@/api/promotion";
 import { asDict, asVo } from "@/types/vo/common";
@@ -231,7 +228,9 @@ onMounted(() => {
   window.addEventListener("scroll", handleScroll);
 });
 
-onMounted(() => { window.scrollTo(0, 0); });
+onMounted(() => {
+  window.scrollTo(0, 0);
+});
 </script>
 
 <style scoped lang="scss">

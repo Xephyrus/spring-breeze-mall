@@ -100,10 +100,18 @@ const defaultTime = ref<[Date, Date]>([
   new Date(2000, 0, 1, 0, 0, 0),
   new Date(2000, 0, 1, 23, 59, 59),
 ]);
-const { loading, data, total, searchForm: params, getDataList: loadData, handleSearch } = useTable(
-  API_Statistics.getStorePerformanceReport,
-  { pageSize: 20, immediate: false, beforeRequest: buildParams }
-);
+const {
+  loading,
+  data,
+  total,
+  searchForm: params,
+  getDataList: loadData,
+  handleSearch,
+} = useTable(API_Statistics.getStorePerformanceReport, {
+  pageSize: 20,
+  immediate: false,
+  beforeRequest: buildParams,
+});
 
 onMounted(() => {
   initDefaultRange();

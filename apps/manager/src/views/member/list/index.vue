@@ -10,16 +10,36 @@
         @keyup.enter="handleSearch"
       >
         <el-form-item label="客户ID" prop="id">
-          <el-input v-model="searchForm.id" placeholder="请输入客户ID" clearable style="width: 240px" />
+          <el-input
+            v-model="searchForm.id"
+            placeholder="请输入客户ID"
+            clearable
+            style="width: 240px"
+          />
         </el-form-item>
         <el-form-item label="客户名称" prop="_username">
-          <el-input v-model="searchForm._username" placeholder="请输入客户名称" clearable style="width: 240px" />
+          <el-input
+            v-model="searchForm._username"
+            placeholder="请输入客户名称"
+            clearable
+            style="width: 240px"
+          />
         </el-form-item>
         <el-form-item label="会员昵称" prop="nickName">
-          <el-input v-model="searchForm.nickName" placeholder="请输入会员昵称" clearable style="width: 240px" />
+          <el-input
+            v-model="searchForm.nickName"
+            placeholder="请输入会员昵称"
+            clearable
+            style="width: 240px"
+          />
         </el-form-item>
         <el-form-item label="联系方式" prop="mobile">
-          <el-input v-model="searchForm.mobile" placeholder="请输入会员联系方式" clearable style="width: 240px" />
+          <el-input
+            v-model="searchForm.mobile"
+            placeholder="请输入会员联系方式"
+            clearable
+            style="width: 240px"
+          />
         </el-form-item>
         <el-form-item label="会员分组" prop="groupId">
           <el-select v-model="searchForm.groupId" clearable filterable style="width: 240px">
@@ -60,7 +80,9 @@
           type="primary"
           :disabled="selectedRows.length === 0"
           @click="openSetMemberGroup"
-        >设定会员分组</el-button>
+        >
+          设定会员分组
+        </el-button>
       </div>
 
       <el-table
@@ -95,7 +117,9 @@
         <el-table-column prop="nickName" label="会员昵称" min-width="120" show-overflow-tooltip />
         <el-table-column v-if="!selectedMember" label="状态" width="90" align="center">
           <template #default="{ row }">
-            <el-tag :type="row.disabled ? 'success' : 'info'">{{ row.disabled ? '启用' : '禁用' }}</el-tag>
+            <el-tag :type="row.disabled ? 'success' : 'info'">
+              {{ row.disabled ? "启用" : "禁用" }}
+            </el-tag>
           </template>
         </el-table-column>
         <el-table-column label="联系方式" min-width="130">
@@ -158,7 +182,9 @@
                       <el-dropdown-item command="edit">编辑会员</el-dropdown-item>
                       <el-dropdown-item command="increaseWallet">增加余额</el-dropdown-item>
                       <el-dropdown-item command="updatePoint">修改积分</el-dropdown-item>
-                      <el-dropdown-item command="disabled">{{ row.disabled ? '禁用会员' : '启用会员' }}</el-dropdown-item>
+                      <el-dropdown-item command="disabled">
+                        {{ row.disabled ? "禁用会员" : "启用会员" }}
+                      </el-dropdown-item>
                     </el-dropdown-menu>
                   </template>
                 </el-dropdown>
@@ -169,17 +195,26 @@
       </el-table>
 
       <div class="mt_10" style="display: flex; justify-content: flex-end">
-        <TablePager v-model:page="searchForm.pageNumber" v-model:size="searchForm.pageSize" :total="total" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[20, 50, 100]" @current-change="handleCurrentChange" @size-change="handleSizeChange" />
+        <TablePager
+          v-model:page="searchForm.pageNumber"
+          v-model:size="searchForm.pageSize"
+          :total="total"
+          layout="total, sizes, prev, pager, next, jumper"
+          :page-sizes="[20, 50, 100]"
+          @current-change="handleCurrentChange"
+          @size-change="handleSizeChange"
+        />
       </div>
     </el-card>
 
-    <el-dialog v-model="addFlag" title="添加会员" width="500px" destroy-on-close class="add-member-dialog">
-      <el-form
-        ref="addMemberFormRef"
-        :model="addMemberForm"
-        :rules="addRule"
-        label-width="100px"
-      >
+    <el-dialog
+      v-model="addFlag"
+      title="添加会员"
+      width="500px"
+      destroy-on-close
+      class="add-member-dialog"
+    >
+      <el-form ref="addMemberFormRef" :model="addMemberForm" :rules="addRule" label-width="100px">
         <el-form-item label="手机号码" prop="mobile" style="width: 90%">
           <el-input
             v-model="addMemberForm.mobile"
@@ -220,12 +255,7 @@
         <el-input v-model="form.id" style="display: none" />
         <el-form-item label="头像">
           <img alt="会员头像" :src="form.face || defaultPic" class="face" />
-          <el-button
-            type="primary"
-            link
-            class="upload"
-            @click="openPicSelector"
-          >修改</el-button>
+          <el-button type="primary" link class="upload" @click="openPicSelector">修改</el-button>
         </el-form-item>
         <el-form-item label="用户名" prop="name">
           <el-input v-model="form._username" style="width: 200px" disabled />
@@ -243,7 +273,12 @@
           <el-input v-model="form.newPassword" type="password" show-password style="width: 220px" />
         </el-form-item>
         <el-form-item label="生日" prop="birthday">
-          <el-date-picker v-model="form.birthday" type="date" value-format="YYYY-MM-DD" style="width: 220px" />
+          <el-date-picker
+            v-model="form.birthday"
+            type="date"
+            value-format="YYYY-MM-DD"
+            style="width: 220px"
+          />
         </el-form-item>
         <el-form-item label="所在地" prop="mail">
           {{ form.region || "暂无地址" }}
@@ -257,19 +292,36 @@
     </el-dialog>
 
     <el-dialog v-model="walletIncreaseFlag" title="增加余额" width="420px" destroy-on-close>
-      <el-form ref="walletIncreaseFormRef" :model="walletIncreaseForm" :rules="walletIncreaseRule" label-width="90px">
+      <el-form
+        ref="walletIncreaseFormRef"
+        :model="walletIncreaseForm"
+        :rules="walletIncreaseRule"
+        label-width="90px"
+      >
         <el-form-item label="充值金额" prop="rechargeMoney">
-          <el-input-number v-model="walletIncreaseForm.rechargeMoney" :min="0.01" :precision="2" style="width: 240px" />
+          <el-input-number
+            v-model="walletIncreaseForm.rechargeMoney"
+            :min="0.01"
+            :precision="2"
+            style="width: 240px"
+          />
         </el-form-item>
       </el-form>
       <template #footer>
         <el-button @click="walletIncreaseFlag = false">取消</el-button>
-        <el-button type="primary" :loading="walletIncreaseLoading" @click="submitWalletIncrease">确定</el-button>
+        <el-button type="primary" :loading="walletIncreaseLoading" @click="submitWalletIncrease">
+          确定
+        </el-button>
       </template>
     </el-dialog>
 
     <el-dialog v-model="memberPointFlag" title="修改积分" width="420px" destroy-on-close>
-      <el-form ref="memberPointFormRef" :model="memberPointForm" :rules="memberPointRule" label-width="90px">
+      <el-form
+        ref="memberPointFormRef"
+        :model="memberPointForm"
+        :rules="memberPointRule"
+        label-width="90px"
+      >
         <el-form-item label="类型" prop="type">
           <el-radio-group v-model="memberPointForm.type">
             <el-radio-button value="INCREASE">增加</el-radio-button>
@@ -277,17 +329,29 @@
           </el-radio-group>
         </el-form-item>
         <el-form-item label="积分" prop="point">
-          <el-input-number v-model="memberPointForm.point" :min="1" :precision="0" style="width: 240px" />
+          <el-input-number
+            v-model="memberPointForm.point"
+            :min="1"
+            :precision="0"
+            style="width: 240px"
+          />
         </el-form-item>
       </el-form>
       <template #footer>
         <el-button @click="memberPointFlag = false">取消</el-button>
-        <el-button type="primary" :loading="memberPointLoading" @click="submitMemberPoint">确定</el-button>
+        <el-button type="primary" :loading="memberPointLoading" @click="submitMemberPoint">
+          确定
+        </el-button>
       </template>
     </el-dialog>
 
     <el-dialog v-model="memberGroupFlag" title="设定会员分组" width="420px" destroy-on-close>
-      <el-form ref="memberGroupFormRef" :model="memberGroupForm" :rules="memberGroupRule" label-width="90px">
+      <el-form
+        ref="memberGroupFormRef"
+        :model="memberGroupForm"
+        :rules="memberGroupRule"
+        label-width="90px"
+      >
         <el-form-item label="会员分组" prop="groupId">
           <el-select v-model="memberGroupForm.groupId" clearable filterable style="width: 240px">
             <el-option
@@ -301,12 +365,19 @@
       </el-form>
       <template #footer>
         <el-button @click="memberGroupFlag = false">取消</el-button>
-        <el-button type="primary" :loading="memberGroupLoading" @click="submitSetMemberGroup">确定</el-button>
+        <el-button type="primary" :loading="memberGroupLoading" @click="submitSetMemberGroup">
+          确定
+        </el-button>
       </template>
     </el-dialog>
 
     <el-dialog v-model="picModelFlag" width="1200px">
-      <ossManage ref="ossManageRef" @callback="callbackSelected" :isComponent="true" :initialize="picModelFlag" />
+      <ossManage
+        ref="ossManageRef"
+        @callback="callbackSelected"
+        :isComponent="true"
+        :initialize="picModelFlag"
+      />
     </el-dialog>
     <multipleMap ref="mapRef" @callback="selectedRegion" />
   </div>
@@ -593,7 +664,7 @@ watch(
     selectMember.value = JSON.parse(JSON.stringify(val));
     init(data.value);
   },
-  { deep: true, immediate: true }
+  { deep: true, immediate: true },
 );
 
 function handleMoreCommand(name: string, row: MemberRow) {
@@ -825,14 +896,16 @@ function disabled(row: MemberRow) {
     memberIds: [row.id],
     disabled: !row.disabled,
   };
-  ElMessageBox.confirm(`确认${action}此会员？`, "提示", { type: "warning" }).then(() => {
-    API_Member.updateMemberStatus(params).then((res) => {
-      if (res.success) {
-        ElMessage.success(`${action}成功`);
-        getData();
-      }
-    });
-  }).catch(() => {});
+  ElMessageBox.confirm(`确认${action}此会员？`, "提示", { type: "warning" })
+    .then(() => {
+      API_Member.updateMemberStatus(params).then((res) => {
+        if (res.success) {
+          ElMessage.success(`${action}成功`);
+          getData();
+        }
+      });
+    })
+    .catch(() => {});
 }
 
 function openWalletIncrease(row: MemberRow) {
@@ -940,7 +1013,7 @@ watch(
       searchForm.pageNumber = 1;
       getData();
     }
-  }
+  },
 );
 
 // 外部通过 ref 调用（promotions/coupon-activity/coupon-publish.vue 的 memberLayoutRef.getSelection()）

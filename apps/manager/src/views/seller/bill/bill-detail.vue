@@ -23,7 +23,9 @@
           >
             付款
           </el-button>
-          <el-button type="primary" @click="download()" style="margin-left: 10px">下载账单</el-button>
+          <el-button type="primary" @click="download()" style="margin-left: 10px">
+            下载账单
+          </el-button>
         </div>
       </div>
     </el-card>
@@ -43,7 +45,13 @@
       <div>
         <h3 class="ml_10">结算详细</h3>
         <el-table :data="billData" border style="width: 100%">
-          <el-table-column label="结算金额" prop="billPrice" align="center" width="160" fixed="left">
+          <el-table-column
+            label="结算金额"
+            prop="billPrice"
+            align="center"
+            width="160"
+            fixed="left"
+          >
             <template #default="{ row }">
               <span v-if="row">{{ formatPrice(row.billPrice) }}</span>
             </template>
@@ -54,17 +62,32 @@
                 <span v-if="row">{{ formatPrice(row.orderPrice) }}</span>
               </template>
             </el-table-column>
-            <el-table-column label="平台优惠券补贴" prop="siteCouponCommission" align="center" width="160">
+            <el-table-column
+              label="平台优惠券补贴"
+              prop="siteCouponCommission"
+              align="center"
+              width="160"
+            >
               <template #default="{ row }">
                 <span v-if="row">{{ formatPrice(row.siteCouponCommission) }}</span>
               </template>
             </el-table-column>
-            <el-table-column label="积分商品补贴" prop="pointSettlementPrice" align="center" width="160">
+            <el-table-column
+              label="积分商品补贴"
+              prop="pointSettlementPrice"
+              align="center"
+              width="160"
+            >
               <template #default="{ row }">
                 <span v-if="row">{{ formatPrice(row.pointSettlementPrice) }}</span>
               </template>
             </el-table-column>
-            <el-table-column label="砍价商品补贴" prop="bargainSettlementPrice" align="center" width="160">
+            <el-table-column
+              label="砍价商品补贴"
+              prop="bargainSettlementPrice"
+              align="center"
+              width="160"
+            >
               <template #default="{ row }">
                 <span v-if="row">{{ formatPrice(row.bargainSettlementPrice) }}</span>
               </template>
@@ -74,7 +97,12 @@
                 <span v-if="row">{{ formatPrice(row.giftCardSubsidy) }}</span>
               </template>
             </el-table-column>
-            <el-table-column label="分销佣金" prop="distributionCommission" align="center" width="160">
+            <el-table-column
+              label="分销佣金"
+              prop="distributionCommission"
+              align="center"
+              width="160"
+            >
               <template #default="{ row }">
                 <priceColorScheme
                   v-if="row"
@@ -141,7 +169,12 @@
                 />
               </template>
             </el-table-column>
-            <el-table-column label="礼品卡返还" prop="giftCardRefundSubsidy" align="center" width="160">
+            <el-table-column
+              label="礼品卡返还"
+              prop="giftCardRefundSubsidy"
+              align="center"
+              width="160"
+            >
               <template #default="{ row }">
                 <priceColorScheme
                   v-if="row"
@@ -181,13 +214,7 @@
     <el-card class="mt_10">
       <el-tabs v-model="activeTab" type="card">
         <el-tab-pane label="结算单流水" name="order">
-          <el-table
-            ref="table"
-            v-loading="loading"
-            border
-            :data="orderData"
-            style="width: 100%"
-          >
+          <el-table ref="table" v-loading="loading" border :data="orderData" style="width: 100%">
             <el-table-column label="结算信息" align="center">
               <el-table-column label="时间" prop="createTime" />
               <el-table-column label="订单编号" prop="orderSn" width="250" />
@@ -214,7 +241,9 @@
                 <template #default="{ row }">
                   <template v-if="row">
                     <span v-if="orderSubsidyDisplay(row) === '-'">-</span>
-                    <span v-else-if="isPayFlow(row)">{{ formatPrice(orderSubsidyDisplay(row)) }}</span>
+                    <span v-else-if="isPayFlow(row)">
+                      {{ formatPrice(orderSubsidyDisplay(row)) }}
+                    </span>
                     <priceColorScheme v-else :value="negate(Number(orderSubsidyDisplay(row)))" />
                   </template>
                 </template>
@@ -275,7 +304,15 @@
             </el-table-column>
           </el-table>
           <div class="mt_10" style="display: flex; justify-content: flex-end">
-            <TablePager v-model:page="orderParam.pageNumber" v-model:size="orderParam.pageSize" :total="orderTotal" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[20, 50, 100]" @current-change="orderChangePage" @size-change="orderChangePageSize" />
+            <TablePager
+              v-model:page="orderParam.pageNumber"
+              v-model:size="orderParam.pageSize"
+              :total="orderTotal"
+              layout="total, sizes, prev, pager, next, jumper"
+              :page-sizes="[20, 50, 100]"
+              @current-change="orderChangePage"
+              @size-change="orderChangePageSize"
+            />
           </div>
         </el-tab-pane>
       </el-tabs>
@@ -295,11 +332,7 @@ import { Modal } from "@/utils/message";
 
 defineOptions({ name: "bill-detail" });
 
-
-
 type BillStatusItem = { status: string; value: string; title: string; className?: string };
-
-
 
 const route = useRoute();
 
@@ -379,7 +412,9 @@ function isPayFlow(row: BillFlowRow) {
 
 function orderSubsidyTotal(row: BillFlowRow) {
   return (
-    (row.pointSettlementPrice || 0) + (row.bargainSettlementPrice || 0) + (row.siteCouponCommission || 0)
+    (row.pointSettlementPrice || 0) +
+    (row.bargainSettlementPrice || 0) +
+    (row.siteCouponCommission || 0)
   );
 }
 
@@ -454,25 +489,24 @@ function pass() {
 }
 
 function download() {
-  API_Shop.downloadBill(id.value)
-    .then((res) => {
-      const blob = new Blob([res as unknown as BlobPart], {
-        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-      });
-      if ("download" in document.createElement("a")) {
-        const link = document.createElement("a");
-        link.download = "结算单-" + id.value + ".xlsx";
-        link.style.display = "none";
-        link.href = URL.createObjectURL(blob);
-        document.body.appendChild(link);
-        link.click();
-        URL.revokeObjectURL(link.href);
-        document.body.removeChild(link);
-      } else {
-        const nav = navigator as Navigator & { msSaveBlob?: (b: Blob, name: string) => void };
-        nav.msSaveBlob?.(blob, "结算单-" + id.value + ".xlsx");
-      }
+  API_Shop.downloadBill(id.value).then((res) => {
+    const blob = new Blob([res as unknown as BlobPart], {
+      type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     });
+    if ("download" in document.createElement("a")) {
+      const link = document.createElement("a");
+      link.download = "结算单-" + id.value + ".xlsx";
+      link.style.display = "none";
+      link.href = URL.createObjectURL(blob);
+      document.body.appendChild(link);
+      link.click();
+      URL.revokeObjectURL(link.href);
+      document.body.removeChild(link);
+    } else {
+      const nav = navigator as Navigator & { msSaveBlob?: (b: Blob, name: string) => void };
+      nav.msSaveBlob?.(blob, "结算单-" + id.value + ".xlsx");
+    }
+  });
 }
 
 function init() {
@@ -495,7 +529,8 @@ function getDetail() {
 
 function initTable() {
   const billValue = bill.value;
-  const money = (val: unknown) => (val === null || val === undefined || val === "" ? 0 : Number(val));
+  const money = (val: unknown) =>
+    val === null || val === undefined || val === "" ? 0 : Number(val);
 
   data.value[0].name = "结算单状态";
   data.value[0].value = filters.unixSellerBillStatus(String(billValue.billStatus ?? ""));
@@ -514,7 +549,7 @@ function initTable() {
   data.value[7].name = "支行联行号";
   data.value[7].value = billValue.bankCode;
   data.value[8].name = "支付时间";
-  data.value[8].value = billValue.payTime === null ? "未付款" : billValue.payTime ?? undefined;
+  data.value[8].value = billValue.payTime === null ? "未付款" : (billValue.payTime ?? undefined);
 
   billData.value[0].billPrice = money(billValue.billPrice);
   billData.value[0].orderPrice = money(billValue.orderPrice);

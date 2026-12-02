@@ -5,10 +5,7 @@
       <div class="section-title">
         <div class="title-with-tip">
           <span>内容设置</span>
-          <el-tooltip
-            content="设置频道宫格入口图文、跳转链接及排版间距"
-            placement="top"
-          >
+          <el-tooltip content="设置频道宫格入口图文、跳转链接及排版间距" placement="top">
             <el-icon class="help-icon"><QuestionFilled /></el-icon>
           </el-tooltip>
         </div>
@@ -18,18 +15,10 @@
 
       <!-- 频道卡片列表 -->
       <div class="channel-cards-list">
-        <div
-          v-for="(item, idx) in local.items"
-          :key="idx"
-          class="channel-item-card"
-        >
+        <div v-for="(item, idx) in local.items" :key="idx" class="channel-item-card">
           <!-- 第一行：左侧【选择资源】，右侧【替换图片/缩略图】 -->
           <div class="card-row-top">
-            <el-button
-              size="small"
-              class="select-resource-btn"
-              @click="handleSelectResource(item)"
-            >
+            <el-button size="small" class="select-resource-btn" @click="handleSelectResource(item)">
               选择资源
             </el-button>
 
@@ -75,7 +64,7 @@
               :class="{ 'is-linked': !!item.url }"
               @click="handleSetLink(item)"
               @contextmenu.prevent="item.url = ''"
-              :title="item.url ? (`已设链接: ${item.url} (点击修改，右键清除)`) : '设置跳转链接'"
+              :title="item.url ? `已设链接: ${item.url} (点击修改，右键清除)` : '设置跳转链接'"
             >
               <el-icon><Link /></el-icon>
             </el-button>
@@ -110,11 +99,9 @@
       </div>
 
       <!-- 添加频道按钮 -->
-      <el-button
-        class="add-channel-full-btn"
-        @click="handleAddChannel"
-      >
-        <el-icon><Plus /></el-icon> 添加频道
+      <el-button class="add-channel-full-btn" @click="handleAddChannel">
+        <el-icon><Plus /></el-icon>
+        添加频道
       </el-button>
 
       <!-- 排版间距与圆角参数 -->
@@ -141,8 +128,6 @@
           class="num-input"
         />
       </div>
-
-
     </div>
   </div>
 </template>
@@ -150,8 +135,8 @@
 <script setup lang="ts">
 import type { OpenLinkPicker, OpenImagePicker } from "./picker-types";
 import { inject, reactive, watch, onMounted } from "vue";
-import { Plus, Delete, Close, Link, Top, Bottom, QuestionFilled } from '@element-plus/icons-vue';
-import { ElMessageBox } from 'element-plus';
+import { Plus, Delete, Close, Link, Top, Bottom, QuestionFilled } from "@element-plus/icons-vue";
+import { ElMessageBox } from "element-plus";
 
 type WallItem = {
   id?: string | number;
@@ -190,7 +175,7 @@ watch(
   () => {
     emit("update:options", { ...local });
   },
-  { deep: true }
+  { deep: true },
 );
 
 // 首次挂载同步一次，确保默认值也写进组件配置（老数据缺字段时补齐）
@@ -199,13 +184,19 @@ onMounted(() => {
 });
 
 // 注入全局选择器
-const openLinkPicker = inject<OpenLinkPicker | null>('openLinkPicker', null);
+const openLinkPicker = inject<OpenLinkPicker | null>("openLinkPicker", null);
 
-const openImagePicker = inject<OpenImagePicker | null>('openImagePicker', null);
+const openImagePicker = inject<OpenImagePicker | null>("openImagePicker", null);
 
 // 1. 选择资源 (打开链接/资源树选择器，回填名称与链接)
 /** 条目：{ title / url / img } 三件套之一 */
-type PanelItem = { title?: string; url?: string; img?: string; name?: string; [key: string]: unknown };
+type PanelItem = {
+  title?: string;
+  url?: string;
+  img?: string;
+  name?: string;
+  [key: string]: unknown;
+};
 
 function handleSelectResource(item: PanelItem) {
   if (openLinkPicker) {
@@ -216,12 +207,12 @@ function handleSelectResource(item: PanelItem) {
       if (pic && !item.img) item.img = String(pic);
     });
   } else {
-    ElMessageBox.prompt('请输入频道名称：', '选择资源', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      inputValue: item.title || '',
+    ElMessageBox.prompt("请输入频道名称：", "选择资源", {
+      confirmButtonText: "确定",
+      cancelButtonText: "取消",
+      inputValue: item.title || "",
       inputPattern: /\S+/,
-      inputErrorMessage: '名称不能为空'
+      inputErrorMessage: "名称不能为空",
     })
       .then((res) => {
         const value = String((res as { value?: string })?.value ?? "");
@@ -238,12 +229,12 @@ function handleSelectImage(item: PanelItem) {
       if (url) item.img = url;
     });
   } else {
-    ElMessageBox.prompt('请输入图片 URL 地址：', '上传频道图片', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      inputValue: item.img || '',
+    ElMessageBox.prompt("请输入图片 URL 地址：", "上传频道图片", {
+      confirmButtonText: "确定",
+      cancelButtonText: "取消",
+      inputValue: item.img || "",
       inputPattern: /^\S+$/,
-      inputErrorMessage: '图片地址不能为空'
+      inputErrorMessage: "图片地址不能为空",
     })
       .then((res) => {
         const value = String((res as { value?: string })?.value ?? "");
@@ -261,12 +252,12 @@ function handleSetLink(item: PanelItem) {
       if (!item.title && title) item.title = title;
     });
   } else {
-    ElMessageBox.prompt('请输入跳转链接（如 /goodsList?channel=1）：', '设置跳转链接', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      inputValue: item.url || '',
+    ElMessageBox.prompt("请输入跳转链接（如 /goodsList?channel=1）：", "设置跳转链接", {
+      confirmButtonText: "确定",
+      cancelButtonText: "取消",
+      inputValue: item.url || "",
       inputPattern: /^\S+$/,
-      inputErrorMessage: '链接不能为空'
+      inputErrorMessage: "链接不能为空",
     })
       .then((res) => {
         const value = String((res as { value?: string })?.value ?? "");
@@ -295,9 +286,9 @@ function handleAddChannel() {
   const iconIdx = ((nextNum - 1) % 4) + 1;
   (local.items ??= []).push({
     title: `频道 ${nextNum}`,
-    subtitle: '品质好物',
+    subtitle: "品质好物",
     img: `https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/channel-grid/channel_${iconIdx}.png`,
-    url: `/goodsList?channel=${nextNum}`
+    url: `/goodsList?channel=${nextNum}`,
   });
 }
 </script>
@@ -447,7 +438,8 @@ function handleAddChannel() {
           align-items: center;
           gap: 8px;
 
-          .title-input, .subtitle-input {
+          .title-input,
+          .subtitle-input {
             flex: 1;
 
             :deep(.el-input__wrapper) {

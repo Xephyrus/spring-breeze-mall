@@ -7,7 +7,9 @@
             <img :src="item.url" alt="" />
             <div class="upload-list-cover">
               <el-icon class="action-icon" @click="handleView(item.url)"><View /></el-icon>
-              <el-icon v-if="remove" class="action-icon" @click="handleRemove(item)"><Delete /></el-icon>
+              <el-icon v-if="remove" class="action-icon" @click="handleRemove(item)">
+                <Delete />
+              </el-icon>
             </div>
           </div>
           <div v-else>
@@ -35,7 +37,9 @@
               <img :src="item.url" alt="" />
               <div class="upload-list-cover">
                 <el-icon class="action-icon" @click="handleView(item.url)"><View /></el-icon>
-                <el-icon v-if="remove" class="action-icon" @click="handleRemove(item)"><Delete /></el-icon>
+                <el-icon v-if="remove" class="action-icon" @click="handleRemove(item)">
+                  <Delete />
+                </el-icon>
               </div>
             </div>
             <div v-else>
@@ -48,11 +52,7 @@
           </div>
         </template>
       </vuedraggable>
-      <div
-        v-if="!isView"
-        class="upload-trigger-box"
-        @click="handleCLickImg('uploadList')"
-      >
+      <div v-if="!isView" class="upload-trigger-box" @click="handleCLickImg('uploadList')">
         <el-icon :size="20"><Camera /></el-icon>
       </div>
     </div>
@@ -71,7 +71,11 @@
         :initialize="picModelFlag"
         :hide-select-footer="true"
         @callback="callbackSelected"
-        @selected="(list) => { selectedImage = list }"
+        @selected="
+          (list) => {
+            selectedImage = list;
+          }
+        "
       />
       <template #footer>
         <el-button @click="picModelFlag = false">取消</el-button>
@@ -254,9 +258,7 @@ function returnValue() {
     emitValue(uploadList.value[0]?.url ?? "");
   } else {
     emitValue(
-      uploadList.value
-        .map((entry) => entry.url)
-        .filter((url): url is string => Boolean(url)),
+      uploadList.value.map((entry) => entry.url).filter((url): url is string => Boolean(url)),
     );
   }
 }

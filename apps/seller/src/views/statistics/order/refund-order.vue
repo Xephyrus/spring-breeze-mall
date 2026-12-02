@@ -5,64 +5,63 @@
       <div class="shop-item">
         <div class="label-item">
           <span>售后类型</span>
-          <span>{{serviceTypeList[res.serviceType]}}</span>
+          <span>{{ serviceTypeList[res.serviceType] }}</span>
         </div>
         <div class="label-item">
           <span>售后单状态</span>
-          <span>{{serviceStatusList[res.serviceStatus]}}</span>
+          <span>{{ serviceStatusList[res.serviceStatus] }}</span>
         </div>
 
         <div class="label-item">
           <span>退款时间</span>
-          <span>{{
-            res.refundTime
-              ? $filters.unixToDate(new Date(res.refundTime).getTime() / 1000)
-              : "暂无"
-          }}</span>
+          <span>
+            {{
+              res.refundTime
+                ? $filters.unixToDate(new Date(res.refundTime).getTime() / 1000)
+                : "暂无"
+            }}
+          </span>
         </div>
         <div class="label-item">
           <span>申请退款金额</span>
           <span :style="{ color: mainColor }">
-            {{ $filters.unitPrice(res.applyRefundPrice, "￥") }}</span>
+            {{ $filters.unitPrice(res.applyRefundPrice, "￥") }}
+          </span>
         </div>
         <div class="label-item">
           <span>商家备注</span>
-          <span>{{res.auditRemark || '暂无'}}</span>
+          <span>{{ res.auditRemark || "暂无" }}</span>
         </div>
         <div class="label-item">
           <span>申请原因</span>
-          <span>{{res.reason || '暂无'}}</span>
+          <span>{{ res.reason || "暂无" }}</span>
         </div>
-
       </div>
       <div class="shop-item">
         <div class="label-item">
           <span>用户名</span>
-          <span>{{res.memberName}}</span>
+          <span>{{ res.memberName }}</span>
         </div>
         <div class="label-item">
           <span>店铺名称</span>
-          <span>{{res.storeName}}</span>
+          <span>{{ res.storeName }}</span>
         </div>
         <div class="label-item">
           <span>创建时间</span>
-          <span>{{res.createTime}}</span>
+          <span>{{ res.createTime }}</span>
         </div>
       </div>
       <h3>商品详情</h3>
       <div class="shop-item">
-
-        <div  @click="handleClickGoods(res.goodsId)" class="goods-item">
+        <div @click="handleClickGoods(res.goodsId)" class="goods-item">
           <div class="goods-img">
-            <img class="img" :src="res.goodsImage" alt="">
+            <img class="img" :src="res.goodsImage" alt="" />
           </div>
           <div class="goods-title">
-            <div>{{res.goodsName}}</div>
-            <div>{{'x'+res.num}}</div>
+            <div>{{ res.goodsName }}</div>
+            <div>{{ "x" + res.num }}</div>
             <div class="goods-price">{{ $filters.unitPrice(res.flowPrice, "￥") }}</div>
-
           </div>
-
         </div>
       </div>
       <div class="count-price">
@@ -72,7 +71,6 @@
         </div>
       </div>
     </div>
-
   </div>
 </template>
 <script setup lang="ts">
@@ -172,7 +170,7 @@ h3 {
     width: 90px;
     color: #999;
   }
-  > span:nth-child(2){
+  > span:nth-child(2) {
     text-align: left;
     white-space: wrap;
   }

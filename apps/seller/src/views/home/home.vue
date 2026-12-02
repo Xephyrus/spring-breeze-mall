@@ -1,18 +1,21 @@
 <template>
   <div>
     <el-dialog v-model="noticeFlage" :title="noticesDetail.title">
-      <div v-if="noticesDetail" class="noticesDetail" v-html="$sanitizeHtml(noticesDetail.content)"></div>
+      <div
+        v-if="noticesDetail"
+        class="noticesDetail"
+        v-html="$sanitizeHtml(noticesDetail.content)"
+      ></div>
     </el-dialog>
     <div class="box flex">
       <div class="box-left">
         <div class="card shop flex">
           <div>
-            <h4>Hi,<span style="margin-left: 5px">{{ userData.nickName }}</span></h4>
-            <img
-              class="shop-logo"
-              :src="userData.storeLogo || defaultLogo"
-              alt=""
-            />
+            <h4>
+              Hi,
+              <span style="margin-left: 5px">{{ userData.nickName }}</span>
+            </h4>
+            <img class="shop-logo" :src="userData.storeLogo || defaultLogo" alt="" />
           </div>
           <div class="shop-box">
             <div class="box-item">
@@ -79,11 +82,17 @@
                 <div class="todo-item-label">待付款订单</div>
                 <span>{{ homeData.unPaidOrder || 0 }}</span>
               </div>
-              <div class="todo-item" @click="navigateTo('order-list', { orderStatus: 'UNDELIVERED' })">
+              <div
+                class="todo-item"
+                @click="navigateTo('order-list', { orderStatus: 'UNDELIVERED' })"
+              >
                 <div class="todo-item-label">待发货订单</div>
                 <span>{{ homeData.unDeliveredOrder || 0 }}</span>
               </div>
-              <div class="todo-item" @click="navigateTo('order-list', { orderStatus: 'DELIVERED' })">
+              <div
+                class="todo-item"
+                @click="navigateTo('order-list', { orderStatus: 'DELIVERED' })"
+              >
                 <div class="todo-item-label">待收货订单</div>
                 <span>{{ homeData.deliveredOrder || 0 }}</span>
               </div>
@@ -151,7 +160,9 @@
           </div>
           <div class="overview-sub">
             昨日 {{ $filters.unitPrice(overviewYesterday.paymentAmount || 0, "￥") }}
-            <span :class="compareClass(overviewToday.paymentAmount, overviewYesterday.paymentAmount)">
+            <span
+              :class="compareClass(overviewToday.paymentAmount, overviewYesterday.paymentAmount)"
+            >
               {{ compareText(overviewToday.paymentAmount, overviewYesterday.paymentAmount) }}
             </span>
           </div>

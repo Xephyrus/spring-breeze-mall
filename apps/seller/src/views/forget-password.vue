@@ -90,12 +90,7 @@
           </el-button>
         </el-form-item>
       </el-form>
-      <verify
-        ref="verifyRef"
-        class="verify-con"
-        :verifyType="verifyType"
-        @change="verifyChange"
-      />
+      <verify ref="verifyRef" class="verify-con" :verifyType="verifyType" @change="verifyChange" />
       <div class="login-btn"><a @click="$router.push('login')">前往登录</a></div>
     </div>
     <div class="foot">
@@ -106,9 +101,9 @@
       </el-row>
       <el-row justify="center" class="copyright">
         Copyright © {{ year }}
-        <a :href="website || undefined" target="_blank" style="margin: 0 5px">{{
-          copyrightOwner
-        }}</a>
+        <a :href="website || undefined" target="_blank" style="margin: 0 5px">
+          {{ copyrightOwner }}
+        </a>
         版权所有
       </el-row>
     </div>

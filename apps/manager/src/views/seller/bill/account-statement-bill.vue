@@ -1,9 +1,21 @@
 <template>
   <div class="search">
     <el-card>
-      <el-form ref="searchFormRef" :model="searchForm" inline label-width="70px" class="search-form" @keyup.enter="handleSearch">
+      <el-form
+        ref="searchFormRef"
+        :model="searchForm"
+        inline
+        label-width="70px"
+        class="search-form"
+        @keyup.enter="handleSearch"
+      >
         <el-form-item label="账单编号" prop="sn">
-          <el-input v-model="searchForm.sn" placeholder="请输入账单编号" clearable style="width: 240px" />
+          <el-input
+            v-model="searchForm.sn"
+            placeholder="请输入账单编号"
+            clearable
+            style="width: 240px"
+          />
         </el-form-item>
         <el-form-item label="出帐时间" prop="createTime">
           <el-date-picker
@@ -20,7 +32,9 @@
         <el-form-item>
           <el-button type="primary" class="search-btn" @click="handleSearch">搜索</el-button>
           <el-button class="search-btn" @click="handleExportList">导出列表</el-button>
-          <el-button class="search-btn" :disabled="selectCount === 0" @click="handleBatchDownload">批量下载</el-button>
+          <el-button class="search-btn" :disabled="selectCount === 0" @click="handleBatchDownload">
+            批量下载
+          </el-button>
         </el-form-item>
       </el-form>
     </el-card>
@@ -51,7 +65,9 @@
         </el-table-column>
         <el-table-column label="状态" width="100">
           <template #default="{ row }">
-            <el-tag v-if="row" :type="billStatusTagType(row.billStatus)">{{ billStatusText(row.billStatus) }}</el-tag>
+            <el-tag v-if="row" :type="billStatusTagType(row.billStatus)">
+              {{ billStatusText(row.billStatus) }}
+            </el-tag>
           </template>
         </el-table-column>
         <el-table-column label="操作" width="120" align="center" fixed="right">
@@ -62,7 +78,15 @@
       </el-table>
 
       <div class="mt_10" style="display: flex; justify-content: flex-end">
-        <TablePager v-model:page="searchForm.pageNumber" v-model:size="searchForm.pageSize" :total="total" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[20, 50, 100]" @current-change="onPageChange" @size-change="handleSizeChange" />
+        <TablePager
+          v-model:page="searchForm.pageNumber"
+          v-model:size="searchForm.pageSize"
+          :total="total"
+          layout="total, sizes, prev, pager, next, jumper"
+          :page-sizes="[20, 50, 100]"
+          @current-change="onPageChange"
+          @size-change="handleSizeChange"
+        />
       </div>
     </el-card>
   </div>
@@ -91,28 +115,21 @@ const table = ref<TableInstance | null>(null);
 
 // 分页 / loading / data / total / 查询 交给 useTable；
 // 时间格式转换与 billStatus 固定值放在 beforeRequest 里，行为与原来一致
-const {
-  loading,
-  data,
-  total,
-  searchForm,
-  handleCurrentChange,
-  handleSizeChange,
-  handleSearch,
-} = useTable<BillRow>(API_Shop.getBuyBillPage, {
-  form: { sort: "createTime", order: "desc", startDate: "", endDate: "", sn: "" },
-  pageSize: 20,
-  beforeRequest: (params: Record<string, unknown>) => {
-    if (params.startTime) {
-      params.startTime = unixToDate(Number(params.startTime) / 1000);
-    }
-    if (params.endTime) {
-      params.endTime = unixToDate(Number(params.endTime) / 1000);
-    }
-    params.billStatus = "CHECK";
-    return params;
-  },
-});
+const { loading, data, total, searchForm, handleCurrentChange, handleSizeChange, handleSearch } =
+  useTable<BillRow>(API_Shop.getBuyBillPage, {
+    form: { sort: "createTime", order: "desc", startDate: "", endDate: "", sn: "" },
+    pageSize: 20,
+    beforeRequest: (params: Record<string, unknown>) => {
+      if (params.startTime) {
+        params.startTime = unixToDate(Number(params.startTime) / 1000);
+      }
+      if (params.endTime) {
+        params.endTime = unixToDate(Number(params.endTime) / 1000);
+      }
+      params.billStatus = "CHECK";
+      return params;
+    },
+  });
 
 const selectDate = ref<string[] | null>(null);
 
@@ -125,8 +142,14 @@ function billStatusText(v: string | undefined) {
   return map[v ?? ""] || "已付款";
 }
 
-function billStatusTagType(v: string | undefined): "primary" | "success" | "warning" | "info" | "danger" {
-  const map: Record<string, "primary" | "success" | "warning" | "info" | "danger"> = { OUT: "primary", CHECK: "warning", COMPLETE: "success" };
+function billStatusTagType(
+  v: string | undefined,
+): "primary" | "success" | "warning" | "info" | "danger" {
+  const map: Record<string, "primary" | "success" | "warning" | "info" | "danger"> = {
+    OUT: "primary",
+    CHECK: "warning",
+    COMPLETE: "success",
+  };
   return map[v ?? ""] || "success";
 }
 

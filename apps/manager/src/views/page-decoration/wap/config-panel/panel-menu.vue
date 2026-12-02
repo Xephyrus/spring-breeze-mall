@@ -23,16 +23,15 @@
           <div class="img-item-head">
             <span>菜单 {{ index + 1 }}</span>
             <div class="img-item-ops">
-              <el-icon
-                :class="{ disabled: index === 0 }"
-                @click="moveItem(index, -1)"
-                ><Top
-              /></el-icon>
+              <el-icon :class="{ disabled: index === 0 }" @click="moveItem(index, -1)">
+                <Top />
+              </el-icon>
               <el-icon
                 :class="{ disabled: index === local.list.length - 1 }"
                 @click="moveItem(index, 1)"
-                ><Bottom
-              /></el-icon>
+              >
+                <Bottom />
+              </el-icon>
               <el-icon class="del" @click="removeItem(index)"><Delete /></el-icon>
             </div>
           </div>
@@ -230,9 +229,9 @@ const defaults = ref<Record<string, string>>(DEFAULTS as Record<string, string>)
 const activeTab = ref("content");
 
 const tabs = ref([
-        { key: "content", title: "内容" },
-        { key: "style", title: "样式" },
-      ]);
+  { key: "content", title: "内容" },
+  { key: "style", title: "样式" },
+]);
 
 const picModelFlag = ref(false);
 
@@ -249,11 +248,10 @@ function pickImage(item: MenuEntry) {
 }
 
 function callbackSelected(val: { url?: string }) {
-      picModelFlag.value = false;
-      if (val && val.url && currentItem.value) {
-        currentItem.value.img = val.url;
-      }
-    
+  picModelFlag.value = false;
+  if (val && val.url && currentItem.value) {
+    currentItem.value.img = val.url;
+  }
 }
 
 function pickLink(item: MenuEntry) {
@@ -261,7 +259,12 @@ function pickLink(item: MenuEntry) {
   linkDialogRef.value?.openPicker("link");
 }
 
-function selectedLink(val: { ___type?: string; url?: string; title?: string; [key: string]: unknown }) {
+function selectedLink(val: {
+  ___type?: string;
+  url?: string;
+  title?: string;
+  [key: string]: unknown;
+}) {
   applySelectedLink(currentItem.value, val);
 }
 
@@ -282,7 +285,6 @@ function addItem() {
     size: "88*88 (1:1)",
     model: "link",
   });
-    
 }
 
 /**
@@ -310,14 +312,13 @@ watch(
   () => {
     emit("update:options", { ...local });
   },
-  { deep: true }
+  { deep: true },
 );
 
 // 首次挂载同步一次，确保默认值也写进组件配置（老数据缺字段时补齐）
 onMounted(() => {
   emit("update:options", { ...local });
 });
-
 </script>
 
 <style scoped lang="scss">

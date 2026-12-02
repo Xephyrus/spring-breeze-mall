@@ -17,7 +17,7 @@
       }"
     >
       <li class="hz-u-index" :title="`热区${index + 1}`">{{ index + 1 }}</li>
-      
+
       <li
         title="删除该热区"
         v-show="!hideZone"
@@ -50,7 +50,7 @@
       <li class="hz-u-square hz-u-square-bc" data-pointer="dealBC"></li>
       <li class="hz-u-square hz-u-square-br" data-pointer="dealBR"></li>
     </ul>
-   
+
     <el-dialog
       v-model="showModal"
       title="编辑热区"
@@ -73,10 +73,12 @@
             :v-model="zoneForm.type === 'goods' ? zoneForm.goodsName : zoneForm.link"
           </el-form-item> -->
           <el-form-item label="跳转链接：">
-            <el-input type="textarea" v-if="zoneForm.type === 'other' && zoneForm.title === '外部链接'" v-model="zoneForm.link" ></el-input>
-            <el-button size="small" type="primary" @click="handleSelectLink"
-              >选择链接</el-button
-            >
+            <el-input
+              type="textarea"
+              v-if="zoneForm.type === 'other' && zoneForm.title === '外部链接'"
+              v-model="zoneForm.link"
+            ></el-input>
+            <el-button size="small" type="primary" @click="handleSelectLink">选择链接</el-button>
           </el-form-item>
         </el-form>
       </div>
@@ -85,7 +87,12 @@
     <liliDialog ref="liliDialog" @selectedLink="selectedLink"></liliDialog>
     <!-- 选择图片 -->
     <el-dialog width="1200px" v-model="picModelFlag">
-      <ossManage @callback="callbackSelected" :isComponent="true"  :initialize="picModelFlag" ref="ossManageRef"/>
+      <ossManage
+        @callback="callbackSelected"
+        :isComponent="true"
+        :initialize="picModelFlag"
+        ref="ossManageRef"
+      />
     </el-dialog>
   </li>
 </template>
@@ -279,7 +286,7 @@ watch(
   (val) => {
     setZoneInfo(val);
   },
-  { deep: true }
+  { deep: true },
 );
 
 // 父组件 Hotzone.vue 通过 $refs 调用 showModalFn / delItem

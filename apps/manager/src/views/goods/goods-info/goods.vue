@@ -74,7 +74,9 @@
       <div v-if="!scheduledOnly" class="goods-tab">
         <el-tabs
           :model-value="currentStatus"
-          @update:model-value="(v: string | number | undefined) => (currentStatus = String(v ?? 'ALL'))"
+          @update:model-value="
+            (v: string | number | undefined) => (currentStatus = String(v ?? 'ALL'))
+          "
           @tab-click="onStatusTabClick"
         >
           <el-tab-pane
@@ -134,7 +136,8 @@
         <el-table-column prop="id" label="SPU编码" width="200" show-overflow-tooltip />
         <el-table-column label="商品图片" width="100" align="center">
           <template #default="{ row }">
-            <img alt="商品图片"
+            <img
+              alt="商品图片"
               v-if="row && row.original"
               :src="row.original"
               style="height: 50px; width: 50px; object-fit: cover"
@@ -146,11 +149,21 @@
             <a class="link-text" @click="linkTo(row.id, row.skuId)">{{ row.goodsName }}</a>
           </template>
         </el-table-column>
-        <el-table-column v-if="currentStatus === 'SCHEDULED_UPPER'" prop="scheduledUpperTime" label="计划上架时间" width="190" />
-        <el-table-column v-if="currentStatus === 'SCHEDULED_DOWN'" prop="scheduledDownTime" label="计划下架时间" width="190" />
+        <el-table-column
+          v-if="currentStatus === 'SCHEDULED_UPPER'"
+          prop="scheduledUpperTime"
+          label="计划上架时间"
+          width="190"
+        />
+        <el-table-column
+          v-if="currentStatus === 'SCHEDULED_DOWN'"
+          prop="scheduledDownTime"
+          label="计划下架时间"
+          width="190"
+        />
         <el-table-column label="价格" width="200">
           <template #default="{ row }">
-            <span :style="{ color: $mainColor }">{{ unitPrice(row.price, '￥') }}</span>
+            <span :style="{ color: $mainColor }">{{ unitPrice(row.price, "￥") }}</span>
           </template>
         </el-table-column>
         <el-table-column prop="buyCount" label="销量" width="150" />
@@ -176,7 +189,13 @@
             <a class="link-text" @click="emit('delete-schedule', row)">删除</a>
           </template>
         </el-table-column>
-        <el-table-column v-else-if="!readOnly" label="操作" width="200" align="center" fixed="right">
+        <el-table-column
+          v-else-if="!readOnly"
+          label="操作"
+          width="200"
+          align="center"
+          fixed="right"
+        >
           <template #default="{ row }">
             <template v-if="row.authFlag === 'TOBEAUDITED'">
               <a class="link-text" @click="openAuditModal(row)">审核</a>
@@ -198,7 +217,20 @@
       </el-table>
 
       <div class="mt_10" style="display: flex; justify-content: flex-end">
-        <TablePager v-model:page="searchForm.pageNumber" v-model:size="searchForm.pageSize" :total="total" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[20, 50, 100]" @current-change="getDataList" @size-change="() => { searchForm.pageNumber = 1; getDataList(); }" />
+        <TablePager
+          v-model:page="searchForm.pageNumber"
+          v-model:size="searchForm.pageSize"
+          :total="total"
+          layout="total, sizes, prev, pager, next, jumper"
+          :page-sizes="[20, 50, 100]"
+          @current-change="getDataList"
+          @size-change="
+            () => {
+              searchForm.pageNumber = 1;
+              getDataList();
+            }
+          "
+        />
       </div>
     </el-card>
 
@@ -225,7 +257,10 @@
         <el-form-item label="审核结果" prop="authFlag">
           <el-radio-group
             :model-value="goodsAuditForm.authFlag"
-            @update:model-value="(v: string | number | boolean | undefined) => (goodsAuditForm.authFlag = Number(v ?? 1))"
+            @update:model-value="
+              (v: string | number | boolean | undefined) =>
+                (goodsAuditForm.authFlag = Number(v ?? 1))
+            "
           >
             <el-radio :value="1">审核通过</el-radio>
             <el-radio :value="2">审核拒绝</el-radio>
@@ -234,7 +269,9 @@
       </el-form>
       <template #footer>
         <el-button @click="auditModalVisible = false">取消</el-button>
-        <el-button type="primary" :loading="auditSubmitLoading" @click="submitAudit">提交审核</el-button>
+        <el-button type="primary" :loading="auditSubmitLoading" @click="submitAudit">
+          提交审核
+        </el-button>
       </template>
     </el-dialog>
 
@@ -249,29 +286,46 @@
         <el-form-item label="审核结果" prop="authFlag">
           <el-radio-group
             :model-value="batchAuditForm.authFlag"
-            @update:model-value="(v: string | number | boolean | undefined) => (batchAuditForm.authFlag = Number(v ?? 1))"
+            @update:model-value="
+              (v: string | number | boolean | undefined) =>
+                (batchAuditForm.authFlag = Number(v ?? 1))
+            "
           >
             <el-radio :value="1">审核通过</el-radio>
             <el-radio :value="2">审核拒绝</el-radio>
           </el-radio-group>
         </el-form-item>
         <el-form-item v-show="batchAuditForm.authFlag === 2" label="审核备注" prop="reason">
-          <el-input v-model="batchAuditForm.reason" type="textarea" :rows="3" placeholder="请输入拒绝原因" />
+          <el-input
+            v-model="batchAuditForm.reason"
+            type="textarea"
+            :rows="3"
+            placeholder="请输入拒绝原因"
+          />
         </el-form-item>
         <el-form-item label="选中商品">
           <div style="max-height: 200px; overflow-y: auto">
-            <el-tag v-for="item in selectedRows" :key="item.id" style="margin: 2px">{{ item.goodsName }}</el-tag>
+            <el-tag v-for="item in selectedRows" :key="item.id" style="margin: 2px">
+              {{ item.goodsName }}
+            </el-tag>
           </div>
         </el-form-item>
       </el-form>
       <template #footer>
         <el-button @click="batchAuditModalVisible = false">取消</el-button>
-        <el-button type="primary" :loading="batchAuditSubmitLoading" @click="submitBatchAudit">提交审核</el-button>
+        <el-button type="primary" :loading="batchAuditSubmitLoading" @click="submitBatchAudit">
+          提交审核
+        </el-button>
       </template>
     </el-dialog>
 
     <el-dialog v-model="goodsGroupFlag" title="批量设置商品分组" width="420px">
-      <el-form ref="goodsGroupFormRef" :model="goodsGroupForm" :rules="goodsGroupRule" label-width="90px">
+      <el-form
+        ref="goodsGroupFormRef"
+        :model="goodsGroupForm"
+        :rules="goodsGroupRule"
+        label-width="90px"
+      >
         <el-form-item label="商品分组" prop="groupId">
           <el-select v-model="goodsGroupForm.groupId" clearable filterable style="width: 240px">
             <el-option
@@ -285,7 +339,9 @@
       </el-form>
       <template #footer>
         <el-button @click="goodsGroupFlag = false">取消</el-button>
-        <el-button type="primary" :loading="goodsGroupLoading" @click="submitSetGoodsGroup">确定</el-button>
+        <el-button type="primary" :loading="goodsGroupLoading" @click="submitSetGoodsGroup">
+          确定
+        </el-button>
       </template>
     </el-dialog>
   </div>
@@ -301,7 +357,7 @@ import {
   lowGoods,
   authGoods,
   getGoodsGroupByPage,
-  addGoodsGroupItems
+  addGoodsGroupItems,
 } from "@/api/goods";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { unitPrice, customRouterPush } from "@/utils/filters";
@@ -318,7 +374,10 @@ const props = defineProps({
 
 // 模板 ref（searchFormRef/underFormRef/batchAuditFormRef/goodsGroupFormRef 因与 data 同名改为 xxxRef）
 /** el-form 实例里我们只用 resetFields / validate */
-type FormRef = { resetFields?: () => void; validate?: (cb: (ok: boolean) => void) => Promise<boolean> };
+type FormRef = {
+  resetFields?: () => void;
+  validate?: (cb: (ok: boolean) => void) => Promise<boolean>;
+};
 
 const searchFormRef = ref<FormRef | null>(null);
 
@@ -375,39 +434,44 @@ const submitLoading = ref(false);
 
 const currentStatus = ref(props.scheduledOnly ? props.scheduledStatus : "ALL");
 
-const { loading, data, total, searchForm, getDataList, handleSearch, resetSearch: _resetSearch } = useTable(
-  getGoodsListData,
-  {
-    pageSize: 20,
-    sort: "create_time",
-    order: "desc",
-    immediate: false,
-    form: {
-      goodsName: "",
-      id: "",
-      storeName: "",
-      goodsType: "",
-      groupId: "",
-    },
-    beforeRequest: (p: Record<string, unknown>) => {
-      const params = { ...p };
-      const status = props.scheduledOnly ? props.scheduledStatus : currentStatus.value;
-      if (status && status !== "ALL") {
-        params.goodsStatus = status;
-        if (["SCHEDULED_UPPER", "SCHEDULED_DOWN"].includes(status)) {
-          params.sort = status === "SCHEDULED_UPPER" ? "scheduled_upper_time" : "scheduled_down_time";
-          params.order = "asc";
-        }
-      } else {
-        delete params.goodsStatus;
+const {
+  loading,
+  data,
+  total,
+  searchForm,
+  getDataList,
+  handleSearch,
+  resetSearch: _resetSearch,
+} = useTable(getGoodsListData, {
+  pageSize: 20,
+  sort: "create_time",
+  order: "desc",
+  immediate: false,
+  form: {
+    goodsName: "",
+    id: "",
+    storeName: "",
+    goodsType: "",
+    groupId: "",
+  },
+  beforeRequest: (p: Record<string, unknown>) => {
+    const params = { ...p };
+    const status = props.scheduledOnly ? props.scheduledStatus : currentStatus.value;
+    if (status && status !== "ALL") {
+      params.goodsStatus = status;
+      if (["SCHEDULED_UPPER", "SCHEDULED_DOWN"].includes(status)) {
+        params.sort = status === "SCHEDULED_UPPER" ? "scheduled_upper_time" : "scheduled_down_time";
+        params.order = "asc";
       }
-      return params;
-    },
-    onSuccess: () => {
-      getNumberData();
-    },
-  }
-);
+    } else {
+      delete params.goodsStatus;
+    }
+    return params;
+  },
+  onSuccess: () => {
+    getNumberData();
+  },
+});
 
 const goodsNumerData = ref<Record<string, unknown>>({});
 /** 选中的行数据（后端商品行，字段多） */
@@ -429,20 +493,32 @@ const goodsGroupLoading = ref(false);
 const goodsGroupList = ref<GoodsRow[]>([]);
 
 const goodsGroupForm = ref({
-  groupId: ""
+  groupId: "",
 });
 
 const goodsGroupRule = reactive({
-  groupId: [{ required: true, message: "请选择商品分组", trigger: "change" }]
+  groupId: [{ required: true, message: "请选择商品分组", trigger: "change" }],
 });
 
 const goodsStatusWithCount = computed(() => {
   return [
-    {title: '全部', value: 'ALL'},
-    {title: `出售中${goodsNumerData.value.upperGoodsNum ? '(' + goodsNumerData.value.upperGoodsNum + ')' : ''}`, value: 'UPPER'},
-    {title: `仓库中${goodsNumerData.value.downGoodsNum ? '(' + goodsNumerData.value.downGoodsNum + ')' : ''}`, value: 'DOWN'},
-    {title: `待审核${goodsNumerData.value.auditGoodsNum ? '(' + goodsNumerData.value.auditGoodsNum + ')' : ''}`, value: 'TOBEAUDITED'},
-    {title: `审核未通过${goodsNumerData.value.refuseGoodsNum ? '(' + goodsNumerData.value.refuseGoodsNum + ')' : ''}`, value: 'REFUSE'}
+    { title: "全部", value: "ALL" },
+    {
+      title: `出售中${goodsNumerData.value.upperGoodsNum ? "(" + goodsNumerData.value.upperGoodsNum + ")" : ""}`,
+      value: "UPPER",
+    },
+    {
+      title: `仓库中${goodsNumerData.value.downGoodsNum ? "(" + goodsNumerData.value.downGoodsNum + ")" : ""}`,
+      value: "DOWN",
+    },
+    {
+      title: `待审核${goodsNumerData.value.auditGoodsNum ? "(" + goodsNumerData.value.auditGoodsNum + ")" : ""}`,
+      value: "TOBEAUDITED",
+    },
+    {
+      title: `审核未通过${goodsNumerData.value.refuseGoodsNum ? "(" + goodsNumerData.value.refuseGoodsNum + ")" : ""}`,
+      value: "REFUSE",
+    },
   ];
 });
 
@@ -494,7 +570,7 @@ function getNumberData() {
     if (res.success) {
       goodsNumerData.value = (res.result ?? {}) as unknown as typeof goodsNumerData.value;
     }
-  })
+  });
 }
 // 编辑
 function edit(v: GoodsRow) {
@@ -515,7 +591,7 @@ function lower() {
   }
   let params = {
     goodsId: id.value,
-    reason
+    reason,
   };
   lowGoods(params).then((res) => {
     if (res.success) {
@@ -528,18 +604,20 @@ function lower() {
 }
 // 上架
 function upper(v: GoodsRow) {
-  ElMessageBox.confirm("您确认要上架 " + v.goodsName + " ?", "确认上架", { type: "warning" }).then(() => {
-    let params = {
-      goodsId: v.id
-    };
-    return upGoods(params).then((res) => {
-      if (res.success) {
-        ElMessage.success("上架成功");
-        getDataList();
-        getNumberData(); // 添加这行
-      }
-    });
-  }).catch(() => {});
+  ElMessageBox.confirm("您确认要上架 " + v.goodsName + " ?", "确认上架", { type: "warning" })
+    .then(() => {
+      let params = {
+        goodsId: v.id,
+      };
+      return upGoods(params).then((res) => {
+        if (res.success) {
+          ElMessage.success("上架成功");
+          getDataList();
+          getNumberData(); // 添加这行
+        }
+      });
+    })
+    .catch(() => {});
 }
 
 //查看商品详情
@@ -568,7 +646,7 @@ function goodsStatusClick(name: string | number) {
 function openAuditModal(goods: GoodsRow) {
   currentAuditGoods.value = goods;
   goodsAuditForm.authFlag = 1;
-  goodsAuditForm.reason = '';
+  goodsAuditForm.reason = "";
   auditSubmitLoading.value = false;
   auditModalVisible.value = true;
 }
@@ -581,17 +659,19 @@ function submitAudit() {
   auditSubmitLoading.value = true;
   const formData = new FormData();
   formData.append("goodsIds", String(currentAuditGoods.value.id ?? ""));
-  formData.append('authFlag', goodsAuditForm.authFlag === 1 ? 'PASS' : 'REFUSE');
-  authGoods(formData).then((res) => {
-    if (res.success) {
-      ElMessage.success('审核成功');
-      auditModalVisible.value = false;
-      getDataList();
-      getNumberData();
-    }
-  }).finally(() => {
-    auditSubmitLoading.value = false;
-  });
+  formData.append("authFlag", goodsAuditForm.authFlag === 1 ? "PASS" : "REFUSE");
+  authGoods(formData)
+    .then((res) => {
+      if (res.success) {
+        ElMessage.success("审核成功");
+        auditModalVisible.value = false;
+        getDataList();
+        getNumberData();
+      }
+    })
+    .finally(() => {
+      auditSubmitLoading.value = false;
+    });
 }
 
 function onSelectionChange(selection: GoodsRow[]) {
@@ -601,67 +681,75 @@ function onSelectionChange(selection: GoodsRow[]) {
 // 批量上架
 function batchUpper() {
   if (selectedRows.value.length === 0) {
-    ElMessage.warning('请先选择要上架的商品');
+    ElMessage.warning("请先选择要上架的商品");
     return;
   }
 
-  const goodsNames = selectedRows.value.map((item) => item.goodsName).join('、');
-  ElMessageBox.confirm(`您确认要上架以下商品吗？\n${goodsNames}`, "确认批量上架", { type: "warning" }).then(() => {
-    const goodsIds = selectedRows.value.map((item) => item.id);
-    const params = {
-      goodsId: goodsIds
-    };
+  const goodsNames = selectedRows.value.map((item) => item.goodsName).join("、");
+  ElMessageBox.confirm(`您确认要上架以下商品吗？\n${goodsNames}`, "确认批量上架", {
+    type: "warning",
+  })
+    .then(() => {
+      const goodsIds = selectedRows.value.map((item) => item.id);
+      const params = {
+        goodsId: goodsIds,
+      };
 
-    return upGoods(params).then((res) => {
-      if (res.success) {
-        ElMessage.success('批量上架成功');
-        selectedRows.value = [];
-        selectAll.value = false;
-        getDataList();
-        getNumberData();
-      }
-    });
-  }).catch(() => {});
+      return upGoods(params).then((res) => {
+        if (res.success) {
+          ElMessage.success("批量上架成功");
+          selectedRows.value = [];
+          selectAll.value = false;
+          getDataList();
+          getNumberData();
+        }
+      });
+    })
+    .catch(() => {});
 }
 
 // 批量下架
 function batchLower() {
   if (selectedRows.value.length === 0) {
-    ElMessage.warning('请先选择要下架的商品');
+    ElMessage.warning("请先选择要下架的商品");
     return;
   }
 
-  const goodsNames = selectedRows.value.map((item) => item.goodsName).join('、');
-  ElMessageBox.confirm(`您确认要下架以下商品吗？\n${goodsNames}`, "确认批量下架", { type: "warning" }).then(() => {
-    const goodsIds = selectedRows.value.map((item) => item.id);
-    const params = {
-      goodsId: goodsIds,
-      reason: '批量下架操作'
-    };
+  const goodsNames = selectedRows.value.map((item) => item.goodsName).join("、");
+  ElMessageBox.confirm(`您确认要下架以下商品吗？\n${goodsNames}`, "确认批量下架", {
+    type: "warning",
+  })
+    .then(() => {
+      const goodsIds = selectedRows.value.map((item) => item.id);
+      const params = {
+        goodsId: goodsIds,
+        reason: "批量下架操作",
+      };
 
-    return lowGoods(params).then((res) => {
-      if (res.success) {
-        ElMessage.success('批量下架成功');
-        selectedRows.value = [];
-        selectAll.value = false;
-        getDataList();
-        getNumberData();
-      }
-    });
-  }).catch(() => {});
+      return lowGoods(params).then((res) => {
+        if (res.success) {
+          ElMessage.success("批量下架成功");
+          selectedRows.value = [];
+          selectAll.value = false;
+          getDataList();
+          getNumberData();
+        }
+      });
+    })
+    .catch(() => {});
 }
 
 // 批量审核
 function batchAudit() {
   if (selectedRows.value.length === 0) {
-    ElMessage.warning('请先选择要审核的商品');
+    ElMessage.warning("请先选择要审核的商品");
     return;
   }
 
   // 重置批量审核表单
   batchAuditForm.value = {
     authFlag: 1,
-    reason: ''
+    reason: "",
   };
   batchAuditModalVisible.value = true;
 }
@@ -669,39 +757,41 @@ function batchAudit() {
 // 提交批量审核
 function submitBatchAudit() {
   if (selectedRows.value.length === 0) {
-    ElMessage.warning('请先选择要审核的商品');
+    ElMessage.warning("请先选择要审核的商品");
     return;
   }
 
   // 如果是拒绝审核，必须填写原因
   if (batchAuditForm.value.authFlag === 2 && !batchAuditForm.value.reason.trim()) {
-    ElMessage.warning('审核拒绝时必须填写拒绝原因');
+    ElMessage.warning("审核拒绝时必须填写拒绝原因");
     return;
   }
 
-  const actionText = batchAuditForm.value.authFlag === 1 ? '通过' : '拒绝';
+  const actionText = batchAuditForm.value.authFlag === 1 ? "通过" : "拒绝";
   const goodsIds = selectedRows.value.map((item) => item.id);
   const formData = new FormData();
-  formData.append('goodsIds', goodsIds.join(','));
-  formData.append('authFlag', batchAuditForm.value.authFlag === 1 ? 'PASS' : 'REFUSE');
+  formData.append("goodsIds", goodsIds.join(","));
+  formData.append("authFlag", batchAuditForm.value.authFlag === 1 ? "PASS" : "REFUSE");
   if (batchAuditForm.value.reason) {
-    formData.append('reason', batchAuditForm.value.reason);
+    formData.append("reason", batchAuditForm.value.reason);
   }
 
   batchAuditSubmitLoading.value = true;
-  authGoods(formData).then((res) => {
-    if (res.success) {
-      ElMessage.success(`批量审核${actionText}成功`);
-      selectedRows.value = [];
-      selectAll.value = false;
-      batchAuditModalVisible.value = false;
-      clearTableSelection();
-      getDataList();
-      getNumberData();
-    }
-  }).finally(() => {
-    batchAuditSubmitLoading.value = false;
-  });
+  authGoods(formData)
+    .then((res) => {
+      if (res.success) {
+        ElMessage.success(`批量审核${actionText}成功`);
+        selectedRows.value = [];
+        selectAll.value = false;
+        batchAuditModalVisible.value = false;
+        clearTableSelection();
+        getDataList();
+        getNumberData();
+      }
+    })
+    .finally(() => {
+      batchAuditSubmitLoading.value = false;
+    });
 }
 
 function loadGoodsGroupList() {
@@ -731,22 +821,27 @@ function submitSetGoodsGroup() {
     if (!valid) return;
     const goodsIds = selectedRows.value.map((item) => item.id);
     goodsGroupLoading.value = true;
-    addGoodsGroupItems(goodsGroupForm.value.groupId ?? "", goodsIds.filter((id): id is string | number => id != null)).then((res) => {
-      goodsGroupLoading.value = false;
-      if (res && res.success) {
-        ElMessage.success("设置成功");
-        goodsGroupFlag.value = false;
-        selectedRows.value = [];
-        selectAll.value = false;
-        clearTableSelection();
-        getDataList();
-      } else if (res && res.message) {
-        ElMessage.error(res.message);
-      }
-    }).catch(() => {
-      goodsGroupLoading.value = false;
-      ElMessage.error("设置失败，请检查权限或后端接口");
-    });
+    addGoodsGroupItems(
+      goodsGroupForm.value.groupId ?? "",
+      goodsIds.filter((id): id is string | number => id != null),
+    )
+      .then((res) => {
+        goodsGroupLoading.value = false;
+        if (res && res.success) {
+          ElMessage.success("设置成功");
+          goodsGroupFlag.value = false;
+          selectedRows.value = [];
+          selectAll.value = false;
+          clearTableSelection();
+          getDataList();
+        } else if (res && res.message) {
+          ElMessage.error(res.message);
+        }
+      })
+      .catch(() => {
+        goodsGroupLoading.value = false;
+        ElMessage.error("设置失败，请检查权限或后端接口");
+      });
   });
 }
 

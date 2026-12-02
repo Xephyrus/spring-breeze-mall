@@ -1,9 +1,6 @@
 <template>
   <el-breadcrumb separator=">" class="page-breadcrumb">
-    <el-breadcrumb-item
-      v-for="(item, idx) in items"
-      :key="idx"
-    >
+    <el-breadcrumb-item v-for="(item, idx) in items" :key="idx">
       <a
         v-if="Number(idx) < items.length - 1 && item.target"
         class="bc-link"
@@ -165,16 +162,13 @@ function buildChain(name: string, depth = 0): BreadcrumbItem[] {
   const entry = routerEntry(name);
   const selfTitle = entry?.title
     ? String(entry.title)
-    : (route.meta && route.meta.title
-        ? String(route.meta.title).replace(/\s*-\s*.+$/, "")
-        : "");
+    : route.meta && route.meta.title
+      ? String(route.meta.title).replace(/\s*-\s*.+$/, "")
+      : "";
 
   if (parentName) {
-    const parentChain: BreadcrumbItem[] = buildChain(parentName, depth + 1).map(
-      (it, idx, arr) =>
-        idx === arr.length - 1
-          ? { title: it.title, target: { name: parentName } }
-          : it
+    const parentChain: BreadcrumbItem[] = buildChain(parentName, depth + 1).map((it, idx, arr) =>
+      idx === arr.length - 1 ? { title: it.title, target: { name: parentName } } : it,
     );
     if (selfTitle) parentChain.push({ title: selfTitle });
     return parentChain;

@@ -40,45 +40,15 @@
       </div>
       <div class="panel-card">
         <div class="section-title">边距设置</div>
-        <slider-field
-          v-model="res.options.paddingTop"
-          label="上边距"
-          :min="0"
-          :max="100"
-        />
-        <slider-field
-          v-model="res.options.paddingBottom"
-          label="下边距"
-          :min="0"
-          :max="100"
-        />
-        <slider-field
-          v-model="res.options.paddingX"
-          label="左右边距"
-          :min="0"
-          :max="40"
-        />
-        <slider-field
-          v-model="res.options.pageGap"
-          label="页面间距"
-          :min="0"
-          :max="100"
-        />
+        <slider-field v-model="res.options.paddingTop" label="上边距" :min="0" :max="100" />
+        <slider-field v-model="res.options.paddingBottom" label="下边距" :min="0" :max="100" />
+        <slider-field v-model="res.options.paddingX" label="左右边距" :min="0" :max="40" />
+        <slider-field v-model="res.options.pageGap" label="页面间距" :min="0" :max="100" />
       </div>
       <div class="panel-card panel-card-fill">
         <div class="section-title">圆角设置</div>
-        <slider-field
-          v-model="res.options.borderRadius"
-          label="背景圆角"
-          :min="0"
-          :max="30"
-        />
-        <slider-field
-          v-model="res.options.imgRadius"
-          label="内容圆角"
-          :min="0"
-          :max="30"
-        />
+        <slider-field v-model="res.options.borderRadius" label="背景圆角" :min="0" :max="30" />
+        <slider-field v-model="res.options.imgRadius" label="内容圆角" :min="0" :max="30" />
       </div>
     </template>
 
@@ -171,9 +141,7 @@ export default defineComponent({
   created() {
     this.res.options = Object.assign({}, DEFAULTS, this.res.options);
     if (!Array.isArray(this.res.options.list) || !this.res.options.list.length) {
-      this.res.options.list = [
-        { img: "", url: "", link: "", size: "750*280", model: "hotzone" },
-      ];
+      this.res.options.list = [{ img: "", url: "", link: "", size: "750*280", model: "hotzone" }];
     }
   },
   methods: {

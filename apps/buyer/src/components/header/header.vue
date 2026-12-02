@@ -2,7 +2,7 @@
   <div class="box">
     <div class="nav width_1200_auto">
       <ul class="location flex">
-        <li v-if="$route.path.includes('home')" style="margin-left:10px">
+        <li v-if="$route.path.includes('home')" style="margin-left: 10px">
           <router-link to="/">首页</router-link>
         </li>
         <ul class="flex">
@@ -13,7 +13,10 @@
             </router-link>
           </li>
           <li v-show="!userInfo.username">
-            <router-link class="nav-item" :to="`/login?rePath=${$route.path}&query=${JSON.stringify($route.query)}`">
+            <router-link
+              class="nav-item"
+              :to="`/login?rePath=${$route.path}&query=${JSON.stringify($route.query)}`"
+            >
               <span>请登录</span>
             </router-link>
           </li>
@@ -24,10 +27,11 @@
           <div class="username-p">
             <div>
               <el-avatar class="person-icon" :src="userInfo.face" :size="24" />
-              <span class="username">{{ $filters.secrecyMobile(
-                  userInfo.nickName || userInfo.username || '' ) }}</span>
+              <span class="username">
+                {{ $filters.secrecyMobile(userInfo.nickName || userInfo.username || "") }}
+              </span>
             </div>
-            <transition name='fade'>
+            <transition name="fade">
               <!-- 下拉菜单通过父级 hover 的 CSS 控制显隐，transition 内无需 v-if/v-show -->
               <!-- eslint-disable-next-line vue/require-toggle-inside-transition -->
               <ul class="drop-items">
@@ -56,7 +60,7 @@
           >
             <span class="nav-item" @click="goToPay">
               <el-icon :size="18"><ShoppingCart /></el-icon>
-              购物车（{{ Number(cartNum) > 99 ? '99+' : cartNum }}）
+              购物车（{{ Number(cartNum) > 99 ? "99+" : cartNum }}）
             </span>
             <template #dropdown>
               <div class="shopping-cart-null" v-show="shoppingCart.length <= 0">
@@ -65,7 +69,12 @@
                 <span>赶快去添加商品吧~</span>
               </div>
               <div class="shopping-cart-list" v-show="shoppingCart.length > 0">
-                <div class="shopping-cart-box" v-for="(item, index) in shoppingCart" @click="goToPay" :key="index">
+                <div
+                  class="shopping-cart-box"
+                  v-for="(item, index) in shoppingCart"
+                  @click="goToPay"
+                  :key="index"
+                >
                   <div class="shopping-cart-img">
                     <img :src="item.goodsSku.thumbnail" alt="" />
                   </div>
@@ -73,7 +82,9 @@
                     <p class="goods-title">{{ item.goodsSku.goodsName }}</p>
                     <div class="shopping-cart-detail">
                       <span>数量 {{ item.num }}</span>
-                      <span class="shopping-price">{{ $filters.unitPrice(item.purchasePrice, '￥') }}</span>
+                      <span class="shopping-price">
+                        {{ $filters.unitPrice(item.purchasePrice, "￥") }}
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -84,7 +95,6 @@
         <li>
           <span class="nav-item" @click="shopEntry">店铺入驻</span>
         </li>
-
       </ul>
     </div>
   </div>
@@ -96,15 +106,15 @@ import type { CartGoods, GoodsSku, MemberInfo } from "@/types/vo/common";
 import { ref, computed } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { Modal } from "@/utils/message";
-import { ShoppingCart } from '@element-plus/icons-vue';
-import storage from '@/plugins/storage.js';
-import {cartGoodsAll} from '@/api/cart.js';
-import {logout} from '@/api/account.js';
-import config from '@/config';
-import { refreshUnreadMessage } from '@/utils/unread-message';
-import { useAppStore } from '@/stores/app';
+import { ShoppingCart } from "@element-plus/icons-vue";
+import storage from "@/plugins/storage.js";
+import { cartGoodsAll } from "@/api/cart.js";
+import { logout } from "@/api/account.js";
+import config from "@/config";
+import { refreshUnreadMessage } from "@/utils/unread-message";
+import { useAppStore } from "@/stores/app";
 
-defineOptions({ name: 'M-Header' });
+defineOptions({ name: "M-Header" });
 
 const route = useRoute();
 
@@ -131,26 +141,26 @@ const cartNum = computed(() => appStore.cartNum);
 const unreadMsg = computed(() => appStore.unreadMsg);
 
 const unreadLabel = computed(() => {
-  return unreadMsg.value > 99 ? '99+' : String(unreadMsg.value);
+  return unreadMsg.value > 99 ? "99+" : String(unreadMsg.value);
 });
 
-if (storage.getItem('userInfo')) {
-  userInfo.value = JSON.parse(storage.getItem('userInfo') || '{}');
+if (storage.getItem("userInfo")) {
+  userInfo.value = JSON.parse(storage.getItem("userInfo") || "{}");
   refreshUnreadMessage();
 }
 
 function goToPay() {
   if (!userInfo.value.username) {
     Modal.confirm({
-      title: '温馨提示',
-      content: '请登录后执行此操作',
-      okText: '立即登录',
-      cancelText: '取消',
+      title: "温馨提示",
+      content: "请登录后执行此操作",
+      okText: "立即登录",
+      cancelText: "取消",
       onOk: () => {
         router.push({
-          path: '/login',
+          path: "/login",
           query: {
-            rePath: '/cart',
+            rePath: "/cart",
             query: JSON.stringify(route.query || {}),
           },
         });
@@ -158,62 +168,63 @@ function goToPay() {
     });
     return;
   }
-  router.push('/cart');
+  router.push("/cart");
 }
 
-function signOutFun() { // 退出登录
+function signOutFun() {
+  // 退出登录
   logout().then(() => {
-    storage.removeItem('accessToken');
-    storage.removeItem('refreshToken');
-    storage.removeItem('userInfo');
-    storage.removeItem('cartNum');
-    appStore.setCartNum(0)
-    appStore.setUnreadMsg(0)
-    router.push('/login');
+    storage.removeItem("accessToken");
+    storage.removeItem("refreshToken");
+    storage.removeItem("userInfo");
+    storage.removeItem("cartNum");
+    appStore.setCartNum(0);
+    appStore.setUnreadMsg(0);
+    router.push("/login");
   });
 }
 
 function goUserCenter(path: string) {
   // 跳转我的订单，我的足迹、收藏等
   if (userInfo.value.username) {
-    router.push({path: path});
+    router.push({ path: path });
   } else {
     Modal.confirm({
-      title: '请登录',
-      content: '请登录后执行此操作',
-      okText: '立即登录',
-      cancelText: '继续浏览',
+      title: "请登录",
+      content: "请登录后执行此操作",
+      okText: "立即登录",
+      cancelText: "继续浏览",
       onOk: () => {
         router.push({
-          path: '/login',
+          path: "/login",
           query: {
             rePath: route.path,
             query: JSON.stringify(route.query || {}),
           },
         });
-      }
+      },
     });
   }
 }
 
 function shopEntry() {
-  if (storage.getItem('accessToken')) {
+  if (storage.getItem("accessToken")) {
     router.push({
-      path: '/shop-entry',
+      path: "/shop-entry",
       query: { id: 1 },
     });
     return;
   }
   Modal.confirm({
-    title: '温馨提示',
-    content: '请登录后执行此操作',
-    okText: '立即登录',
-    cancelText: '取消',
+    title: "温馨提示",
+    content: "请登录后执行此操作",
+    okText: "立即登录",
+    cancelText: "取消",
     onOk: () => {
       router.push({
-        path: '/login',
+        path: "/login",
         query: {
-          rePath: '/shop-entry',
+          rePath: "/shop-entry",
           query: JSON.stringify({ id: 1 }),
         },
       });
@@ -238,21 +249,22 @@ function getCartList() {
   }
   cartLoadedAt.value = now;
   cartLoading.value = true;
-  cartGoodsAll().then((res) => {
-    if (res.success) {
-      const result = asDict(res.result);
-      shoppingCart.value = (result.skuList as CartLine[]) || [];
-      appStore.setCartNum(shoppingCart.value.length);
-      storage.setItem('cartNum', shoppingCart.value.length);
-    }
-  }).finally(() => {
-    cartLoading.value = false;
-  });
+  cartGoodsAll()
+    .then((res) => {
+      if (res.success) {
+        const result = asDict(res.result);
+        shoppingCart.value = (result.skuList as CartLine[]) || [];
+        appStore.setCartNum(shoppingCart.value.length);
+        storage.setItem("cartNum", shoppingCart.value.length);
+      }
+    })
+    .finally(() => {
+      cartLoading.value = false;
+    });
 }
 </script>
 
 <style scoped lang="scss">
-
 .box {
   width: 100%;
   font-size: 12px;
@@ -303,7 +315,7 @@ function getCartList() {
   transition: color 0.15s ease;
 
   &:hover {
-    color: #409EFF;
+    color: #409eff;
   }
 }
 
@@ -349,7 +361,6 @@ function getCartList() {
   border-left: none;
 }
 
-
 .icon {
   color: gray;
   vertical-align: middle;
@@ -373,7 +384,6 @@ function getCartList() {
   color: $theme_color;
   background-color: #f0cdb2;
 }
-
 
 .shopping-cart-null {
   width: 320px;
@@ -536,7 +546,7 @@ function getCartList() {
       top: -6px;
       left: 50%;
       transform: translateX(-50%);
-      content: '';
+      content: "";
       width: 0;
       height: 0;
       border: 6px solid transparent;
@@ -544,7 +554,7 @@ function getCartList() {
     }
 
     &::after {
-      content: '';
+      content: "";
       position: absolute;
       width: 100%;
       height: 10px;

@@ -1,20 +1,31 @@
 <template>
   <div class="flex">
     <el-container class="ov-hidden flex-10 full-height chat-main">
-      <PanelHeader ref="panelHeader" :data="params" :online="isOnline" :keyboard="inputEvent"
-        @event="handleHeaderEvent" />
+      <PanelHeader
+        ref="panelHeader"
+        :data="params"
+        :online="isOnline"
+        :keyboard="inputEvent"
+        @event="handleHeaderEvent"
+      />
       <!-- 主体信息 -->
       <el-main class="main-box no-padding">
-        <div id="lumenChatPanel" class="talks-container lum-scrollbar" @scroll="talkPanelScroll($event)">
+        <div
+          id="lumenChatPanel"
+          class="talks-container lum-scrollbar"
+          @scroll="talkPanelScroll($event)"
+        >
           <!-- 数据加载状态栏 -->
           <div class="loading-toolbar">
             <span v-if="loadRecord.status == 0" class="color-blue">
-              <legacy-el-icon name="el-icon-loading" /> 正在加载数据中...
+              <legacy-el-icon name="el-icon-loading" />
+              正在加载数据中...
             </span>
             <span v-if="loadRecord.status == 1" class="pointer color-blue" @click="loadChatRecords">
-              <legacy-el-icon name="el-icon-bottom" /> 查看更多消息...
+              <legacy-el-icon name="el-icon-bottom" />
+              查看更多消息...
             </span>
-            <span v-if="loadRecord.status == 2"> 没有更多消息了... </span>
+            <span v-if="loadRecord.status == 2">没有更多消息了...</span>
           </div>
 
           <!-- 消息主体 -->
@@ -34,12 +45,20 @@
             </div>
 
             <!-- 其它对话消息 -->
-            <div v-else class="message-box record-box" :class="{
-              'direction-rt': item.float == 'right',
-              'checkbox-border': multiSelect.isOpen === true,
-            }">
+            <div
+              v-else
+              class="message-box record-box"
+              :class="{
+                'direction-rt': item.float == 'right',
+                'checkbox-border': multiSelect.isOpen === true,
+              }"
+            >
               <aside v-show="multiSelect.isOpen" class="checkbox-column">
-                <legacy-el-icon name="el-icon-success" :class="{ selected: verifyMultiSelect(item.id) }" @click="triggerMultiSelect(item.id)" />
+                <legacy-el-icon
+                  name="el-icon-success"
+                  :class="{ selected: verifyMultiSelect(item.id) }"
+                  @click="triggerMultiSelect(item.id)"
+                />
               </aside>
               <aside class="avatar-column">
                 <div class="avatar-box" v-if="item.float == 'right'">
@@ -54,80 +73,150 @@
               <main class="main-column">
                 <div class="talk-content">
                   <div class="flex flex-a-c">
-                    <legacy-el-icon name="el-icon-refresh-left" class="again main-color" @click="againSendMessage(item)" v-if="item.webSocketStatus" />
+                    <legacy-el-icon
+                      name="el-icon-refresh-left"
+                      class="again main-color"
+                      @click="againSendMessage(item)"
+                      v-if="item.webSocketStatus"
+                    />
                     <!-- 文本消息 -->
-                    <div v-if="item.messageType == 'MESSAGE'"
-                      class="text-message" :class="{
+                    <div
+                      v-if="item.messageType == 'MESSAGE'"
+                      class="text-message"
+                      :class="{
                         left: item.float == 'left',
                         right: item.float == 'right',
-                      }">
+                      }"
+                    >
                       <div class="arrow"></div>
-                      <pre v-if="!emojistwo.includes(textOf(item))" v-html="$sanitizeHtml(textOf(item))" />
-                      <pre v-if="emojistwo.includes(textOf(item))" v-html="$sanitizeHtml(textReplaceEmoji(textOf(item)))" />
+                      <pre
+                        v-if="!emojistwo.includes(textOf(item))"
+                        v-html="$sanitizeHtml(textOf(item))"
+                      />
+                      <pre
+                        v-if="emojistwo.includes(textOf(item))"
+                        v-html="$sanitizeHtml(textReplaceEmoji(textOf(item)))"
+                      />
                     </div>
                     <ImageMessage v-if="item.messageType === 'PICTURE'" :src="textOf(item)" />
                   </div>
-                   <div v-if="item.webSocketStatus" class="tips">网络异常发送失败，请重新发送。</div>
+                  <div v-if="item.webSocketStatus" class="tips">网络异常发送失败，请重新发送。</div>
 
-                  <div v-if="item.messageType == 'GOODS' && item.text != null" class="goodsStyle " :class="{
-                    left: item.float == 'left',
-                    right: item.float == 'right',
-                  }">
-                    <div class="base" @click="linkToGoods(String(goodsText(item).goodsId ?? ''), String(goodsText(item).id ?? ''))">
+                  <div
+                    v-if="item.messageType == 'GOODS' && item.text != null"
+                    class="goodsStyle"
+                    :class="{
+                      left: item.float == 'left',
+                      right: item.float == 'right',
+                    }"
+                  >
+                    <div
+                      class="base"
+                      @click="
+                        linkToGoods(
+                          String(goodsText(item).goodsId ?? ''),
+                          String(goodsText(item).id ?? ''),
+                        )
+                      "
+                    >
                       <div>
-                        <img :src="goodsText(item).thumbnail" :onerror="defaultAvatar" class="image" />
+                        <img
+                          :src="goodsText(item).thumbnail"
+                          :onerror="defaultAvatar"
+                          class="image"
+                        />
                       </div>
                       <div>
                         <div class="goods_name">
-                          <el-tooltip class="item" effect="dark" :content="goodsText(item).goodsName" placement="top-start">
-                            <a> {{ goodsText(item).goodsName }} </a>
+                          <el-tooltip
+                            class="item"
+                            effect="dark"
+                            :content="goodsText(item).goodsName"
+                            placement="top-start"
+                          >
+                            <a>{{ goodsText(item).goodsName }}</a>
                           </el-tooltip>
                         </div>
                         <div class="price">
-                          <span>{{ $filters.unitPrice(goodsText(item).price, '￥') }}</span>
+                          <span>{{ $filters.unitPrice(goodsText(item).price, "￥") }}</span>
                         </div>
                       </div>
                     </div>
                   </div>
-                  <div v-if="item.messageType == 'ORDER' && item.text != null" class="oderStyle" :class="{
-                    left: item.float == 'left',
-                    right: item.float == 'right',
-                  }" @click="linkToOrders(orderText(item).sn ?? '')">
-                  
+                  <div
+                    v-if="item.messageType == 'ORDER' && item.text != null"
+                    class="oderStyle"
+                    :class="{
+                      left: item.float == 'left',
+                      right: item.float == 'right',
+                    }"
+                    @click="linkToOrders(orderText(item).sn ?? '')"
+                  >
                     <div class="oedersn">
-                      <el-tooltip class="item" effect="dark" :content="orderText(item).sn" placement="top-start">
-                        <a> 订单号:{{ orderText(item).sn }} </a>
+                      <el-tooltip
+                        class="item"
+                        effect="dark"
+                        :content="orderText(item).sn"
+                        placement="top-start"
+                      >
+                        <a>订单号:{{ orderText(item).sn }}</a>
                       </el-tooltip>
                     </div>
                     <div class="goods-shared-box">
-                     
-                      <div class="goods-item" v-for="(order,orderIndex) in orderText(item).orderItems ?? []" :key="orderIndex">
-                        <img :src="order.image" :onerror="defaultAvatar" style="height: 100px;width: 100px;" />
+                      <div
+                        class="goods-item"
+                        v-for="(order, orderIndex) in orderText(item).orderItems ?? []"
+                        :key="orderIndex"
+                      >
+                        <img
+                          :src="order.image"
+                          :onerror="defaultAvatar"
+                          style="height: 100px; width: 100px"
+                        />
                         <div>
                           <span class="orderGoodsName">{{ order.name }}</span>
                           <div class="goods-item-price">
-                           <span>{{ $filters.unitPrice(order.goodsPrice, '￥') }}</span>
-                          </div> 
+                            <span>{{ $filters.unitPrice(order.goodsPrice, "￥") }}</span>
+                          </div>
                         </div>
                       </div>
                       <div class="shared-goods">
-                      <div class="orderGoodsTime">{{ orderText(item).paymentTime }}</div>
-                      <span class="orderFlowPrice">
-                        订单金额：<span>{{ $filters.unitPrice(orderText(item).flowPrice, '￥') }}</span>
-                      </span> 
-                      <div class="order-status">
-                        <el-tag 
-                          size="small"
-                          :type="orderText(item).orderStatus == 'CANCELLED' || orderText(item).orderStatus == 'UNPAID' || orderText(item).orderStatus == ' TAKE' ? 'info' : 'danger'">{{
-                            orderText(item).orderStatus == 'CANCELLED' ? '已取消' : orderText(item).orderStatus == 'UNPAID' ? '未付款' :
-                              orderText(item).orderStatus ==
-                                'PAID' ? '已付款' : orderText(item).orderStatus == 'UNDELIVERED' ? '待发货' : orderText(item).orderStatus ==
-                                  'DELIVERED'
-                                  ? '已发货' : orderText(item).orderStatus == ' COMPLETED' ? '已完成' : orderText(item).orderStatus == ' TAKE' ?
-                                    '待校验' : ''
-                          }}</el-tag>
-                      </div>
+                        <div class="orderGoodsTime">{{ orderText(item).paymentTime }}</div>
+                        <span class="orderFlowPrice">
+                          订单金额：
+                          <span>{{ $filters.unitPrice(orderText(item).flowPrice, "￥") }}</span>
+                        </span>
+                        <div class="order-status">
+                          <el-tag
+                            size="small"
+                            :type="
+                              orderText(item).orderStatus == 'CANCELLED' ||
+                              orderText(item).orderStatus == 'UNPAID' ||
+                              orderText(item).orderStatus == ' TAKE'
+                                ? 'info'
+                                : 'danger'
+                            "
+                          >
+                            {{
+                              orderText(item).orderStatus == "CANCELLED"
+                                ? "已取消"
+                                : orderText(item).orderStatus == "UNPAID"
+                                  ? "未付款"
+                                  : orderText(item).orderStatus == "PAID"
+                                    ? "已付款"
+                                    : orderText(item).orderStatus == "UNDELIVERED"
+                                      ? "待发货"
+                                      : orderText(item).orderStatus == "DELIVERED"
+                                        ? "已发货"
+                                        : orderText(item).orderStatus == " COMPLETED"
+                                          ? "已完成"
+                                          : orderText(item).orderStatus == " TAKE"
+                                            ? "待校验"
+                                            : ""
+                            }}
+                          </el-tag>
                         </div>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -135,8 +224,11 @@
             </div>
 
             <!-- 消息时间 -->
-            <div v-show="compareTime(idx, item.createTime)" class="datetime no-select"
-              v-text="sendTime(unixToDate(item.createTime, 'yyyy-MM-dd hh:mm'))" />
+            <div
+              v-show="compareTime(idx, item.createTime)"
+              class="datetime no-select"
+              v-text="sendTime(unixToDate(item.createTime, 'yyyy-MM-dd hh:mm'))"
+            />
           </div>
         </div>
 
@@ -149,8 +241,11 @@
         </transition>
 
         <!-- 新消息气泡 -->
-        <div v-show="tipsBoard && unreadMessage.num" class="talk-bubble pointer no-select"
-          @click="talkPanelScrollBottom">
+        <div
+          v-show="tipsBoard && unreadMessage.num"
+          class="talk-bubble pointer no-select"
+          @click="talkPanelScrollBottom"
+        >
           <legacy-el-icon name="el-icon-chat-dot-round" />
           <span>新消息({{ unreadMessage.num }}条)</span>
           <span>
@@ -163,25 +258,31 @@
       <!-- 页脚信息 -->
       <el-footer class="footer-box" height="180">
         <template v-if="multiSelect.isOpen === false">
-          <MeEditor :talk-id="params.talkId" @send="submitSendMessage" @send-image="submitSendImage" @keyboard-event="onKeyboardEvent" />
+          <MeEditor
+            :talk-id="params.talkId"
+            @send="submitSendMessage"
+            @send-image="submitSendImage"
+            @keyboard-event="onKeyboardEvent"
+          />
         </template>
         <template v-else>
           <PanelToolbar v-model="multiSelect.items.length" @event="handleMultiMode" />
         </template>
       </el-footer>
-      <el-aside width="200px">
-
-      </el-aside>
-
+      <el-aside width="200px"></el-aside>
     </el-container>
 
     <!-- 消息管理器 -->
     <transition name="el-fade-in-linear">
-      <TalkSearchRecord v-if="findChatRecord" :params="{
-        talkType: params.talkType,
-        receiverId: params.receiverId,
-        title: params.nickname,
-      }" @close="findChatRecord = false" />
+      <TalkSearchRecord
+        v-if="findChatRecord"
+        :params="{
+          talkType: params.talkType,
+          receiverId: params.receiverId,
+          title: params.nickname,
+        }"
+        @close="findChatRecord = false"
+      />
     </transition>
 
     <!-- 链接信息 -->
@@ -189,14 +290,7 @@
   </div>
 </template>
 <script setup lang="ts">
-import {
-  computed,
-  getCurrentInstance,
-  nextTick,
-  reactive,
-  ref,
-  watch,
-} from "vue";
+import { computed, getCurrentInstance, nextTick, reactive, ref, watch } from "vue";
 import { textReplaceEmoji, emojistwo } from "@/utils/emojis";
 import OtherLink from "@/components/chat/panel/other-link.vue";
 import TalkSearchRecord from "@/components/chat/talk-search-record.vue";
@@ -214,11 +308,7 @@ import { useNotifyStore } from "@/stores/notify";
 import { useSettingsStore } from "@/stores/settings";
 import { useDialogueStore } from "@/stores/dialogue";
 
-import {
-  ServeTalkRecords,
-  ServeForwardRecords,
-  ServeRemoveRecords,
-} from "@/api/chat";
+import { ServeTalkRecords, ServeForwardRecords, ServeRemoveRecords } from "@/api/chat";
 
 defineOptions({ name: "TalkEditorPanel" });
 
@@ -390,7 +480,7 @@ watch(
     resetRecordState();
     loadChatRecords();
   },
-  { immediate: true }
+  { immediate: true },
 );
 
 // 处理 Header 组件事件
@@ -443,17 +533,12 @@ function unixToDate(unix: number | string, format?: string) {
     S: d.getMilliseconds(),
   };
   if (/(y+)/.test(_format))
-    _format = _format.replace(
-      RegExp.$1,
-      (d.getFullYear() + "").substr(4 - RegExp.$1.length)
-    );
+    _format = _format.replace(RegExp.$1, (d.getFullYear() + "").substr(4 - RegExp.$1.length));
   for (const k in o)
     if (new RegExp("(" + k + ")").test(_format))
       _format = _format.replace(
         RegExp.$1,
-        RegExp.$1.length === 1
-          ? String(o[k])
-          : ("00" + o[k]).substr(("" + o[k]).length)
+        RegExp.$1.length === 1 ? String(o[k]) : ("00" + o[k]).substr(("" + o[k]).length),
       );
   return _format;
 }
@@ -474,8 +559,7 @@ function formateDateAndTimeToString(date: Date): string {
 
 // 重新发送消息
 function againSendMessage(val: TalkRecord) {
-
-  submitSendMessage(val.text, val.messageType)
+  submitSendMessage(val.text, val.messageType);
 }
 
 // 发送已上传图片，复用消息发送和失败重发流程。
@@ -524,8 +608,7 @@ function submitSendMessage(content: unknown, messageType: string | number = "MES
   if (!el) return;
 
   // 判断的滚动条是否在底部
-  const isBottom =
-    Math.ceil(el.scrollTop) + el.clientHeight >= el.scrollHeight;
+  const isBottom = Math.ceil(el.scrollTop) + el.clientHeight >= el.scrollHeight;
 
   if (isBottom || record.to == id.value) {
     nextTick(() => {
@@ -533,7 +616,7 @@ function submitSendMessage(content: unknown, messageType: string | number = "MES
     });
   } else {
     talkStore.SET_TLAK_UNREAD_MESSAGE({
-      content: String(messageType === "PICTURE" ? "[图片]" : content ?? ""),
+      content: String(messageType === "PICTURE" ? "[图片]" : (content ?? "")),
       nickname: String(asObject(record).name ?? ""),
     });
   }
@@ -556,8 +639,7 @@ function onKeyboardEvent(text: string) {
 
   let time = new Date().getTime();
   // 判断在两秒内是否已推送事件
-  if (keyboardEvent.time != 0 && time - keyboardEvent.time < 2000)
-    return;
+  if (keyboardEvent.time != 0 && time - keyboardEvent.time < 2000) return;
 
   keyboardEvent.time = time;
 
@@ -602,43 +684,45 @@ function loadChatRecords() {
   loadRecord.status = 0;
 
   const requestId = ++recordsRequestId;
-  let el = document.getElementById('lumenChatPanel');
+  let el = document.getElementById("lumenChatPanel");
   let scrollHeight = el ? el.scrollHeight : 0;
 
-  ServeTalkRecords(data).then((res) => {
-    if (requestId !== recordsRequestId) return;
-    if (res.code !== 200 || !Array.isArray(res.result)) {
+  ServeTalkRecords(data)
+    .then((res) => {
+      if (requestId !== recordsRequestId) return;
+      if (res.code !== 200 || !Array.isArray(res.result)) {
+        loadRecord.status = 2;
+        return;
+      }
+      const records = res.result.map((item) => {
+        let key = new Date().getTime();
+        item.float = "center";
+        if (item.toUser > 0) {
+          item.float = item.fromUser == userId ? "right" : "left";
+        }
+        if (item.messageType == "GOODS") {
+          item.text = JSON.parse(item.text);
+        }
+        if (item.messageType == "ORDER") {
+          item.text = JSON.parse(item.text);
+        }
+        return { ...item, [key]: key };
+      });
+      dialogueStore.UNSHIFT_DIALOGUE(records);
+      loadRecord.status = records.length ? 1 : 2;
+      nextTick(() => {
+        if (!el) return;
+        if (isFirstPage) {
+          el.scrollTop = el.scrollHeight;
+        } else {
+          el.scrollTop = el.scrollHeight - scrollHeight;
+        }
+      });
+    })
+    .catch(() => {
+      if (requestId !== recordsRequestId) return;
       loadRecord.status = 2;
-      return;
-    }
-    const records = res.result.map((item) => {
-      let key = new Date().getTime();
-      item.float = "center";
-      if (item.toUser > 0) {
-        item.float = item.fromUser == userId ? "right" : "left";
-      }
-      if (item.messageType == 'GOODS') {
-        item.text = JSON.parse(item.text);
-      }
-      if (item.messageType == 'ORDER') {
-        item.text = JSON.parse(item.text);
-      }
-      return { ...item, [key]: key };
     });
-    dialogueStore.UNSHIFT_DIALOGUE(records);
-    loadRecord.status = records.length ? 1 : 2;
-    nextTick(() => {
-      if (!el) return;
-      if (isFirstPage) {
-        el.scrollTop = el.scrollHeight;
-      } else {
-        el.scrollTop = el.scrollHeight - scrollHeight;
-      }
-    });
-  }).catch(() => {
-    if (requestId !== recordsRequestId) return;
-    loadRecord.status = 2;
-  });
 }
 
 // 多选处理方式
@@ -838,18 +922,18 @@ function talkPanelScrollBottom() {
   min-width: 0;
   overflow: hidden;
 }
-.flex-a-c{
+.flex-a-c {
   align-items: center;
-  >div{
+  > div {
     margin-left: 10px;
   }
 }
-.tips{
-  margin-top:10px;
+.tips {
+  margin-top: 10px;
   color: #999;
   font-size: 12px;
 }
-.again{
+.again {
   margin-top: 5px;
   cursor: pointer;
 }
@@ -910,7 +994,7 @@ function talkPanelScrollBottom() {
 .orderSn {
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap
+  white-space: nowrap;
 }
 
 .orderGoodsName {
@@ -920,7 +1004,6 @@ function talkPanelScrollBottom() {
   // white-space: nowrap;
 
   font-size: 14px;
- 
 }
 
 .orderGoodsTime {
@@ -930,17 +1013,17 @@ function talkPanelScrollBottom() {
 
 .orderFlowPrice {
   color: #999;
-  
+
   font-size: 12px;
-  >span{
+  > span {
     color: red;
     font-size: 18px;
   }
 }
-.goods-item-price{
+.goods-item-price {
   margin-top: 10px;
   font-size: 13px;
-   color: red;
+  color: red;
 }
 
 .main-box {
@@ -1247,23 +1330,22 @@ $bg-right-color: #409eff;
     line-height: 25px;
   }
 }
-.goods-shared-box{
-   cursor: pointer;
-  >.goods-item{
-   
+.goods-shared-box {
+  cursor: pointer;
+  > .goods-item {
     margin: 10px 0;
     display: flex;
     border-bottom: 1px solid #ededed;
     align-items: center;
   }
-  >.shared-goods{
+  > .shared-goods {
     padding-left: 10px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
   }
 }
-.order-status{
+.order-status {
   text-align: right;
 }
 </style>

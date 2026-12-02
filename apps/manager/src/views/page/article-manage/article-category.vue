@@ -62,7 +62,12 @@
 
 <script setup lang="ts">
 import { ref, onMounted } from "vue";
-import { saveArticleCategory, getArticleCategory, delArticleCategory, updateArticleCategory } from "@/api/pages";
+import {
+  saveArticleCategory,
+  getArticleCategory,
+  delArticleCategory,
+  updateArticleCategory,
+} from "@/api/pages";
 import { regular } from "@/utils/index";
 import { ElMessage } from "element-plus";
 import { Modal } from "@/utils/message";
@@ -93,7 +98,6 @@ type CategoryForm = {
 };
 
 type CategoryRow = CategoryForm & { children?: CategoryRow[] };
-
 
 const formAdd = ref<CategoryForm>({
   parentId: "",

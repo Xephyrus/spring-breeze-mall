@@ -2,23 +2,17 @@
   <div class="ctrl-row">
     <div class="ctrl-label">{{ label }}</div>
     <div class="ctrl-body">
-      <el-radio-group
-        :model-value="modelValue"
-        @update:model-value="onInput"
-      >
-        <el-radio-button
-          v-for="opt in options"
-          :key="opt.value"
-          :value="opt.value"
-          >{{ opt.label }}</el-radio-button
-        >
+      <el-radio-group :model-value="modelValue" @update:model-value="onInput">
+        <el-radio-button v-for="opt in options" :key="opt.value" :value="opt.value">
+          {{ opt.label }}
+        </el-radio-button>
       </el-radio-group>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-defineOptions({ name: "SegmentField" })
+defineOptions({ name: "SegmentField" });
 
 interface SegmentOption {
   label?: string;
@@ -30,12 +24,12 @@ defineProps<{
   modelValue?: string;
   options?: SegmentOption[];
   label?: string;
-}>()
+}>();
 
-const emit = defineEmits(["update:modelValue"])
+const emit = defineEmits(["update:modelValue"]);
 
 function onInput(val?: string | number | boolean): void {
-  emit("update:modelValue", val)
+  emit("update:modelValue", val);
 }
 </script>
 

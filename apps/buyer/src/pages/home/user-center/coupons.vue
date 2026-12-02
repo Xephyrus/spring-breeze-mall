@@ -1,43 +1,46 @@
 <template>
   <div class="wrapper">
-    <UserCenterLayout
-      :tabs="statusNameList"
-      :active-tab="activeStatusIndex"
-      @tab-change="change"
-    >
+    <UserCenterLayout :tabs="statusNameList" :active-tab="activeStatusIndex" @tab-change="change">
       <empty v-if="list.length == 0" />
       <ul class="coupon-list" v-else>
-      <li
-        v-for="(item, index) in list"
-        class="coupon-item"
-        :class="{ 'is-disabled': params.memberCouponStatus !== 'NEW' }"
-        :key="index"
-      >
-        <div class="c-left">
-          <div>
-            <span
-              v-if="item.couponType === 'PRICE'"
-              class="global_color coupon-amount"
-              >￥<span class="price">{{ $filters.unitPrice(item.price) }}</span></span>
-            <span
-              v-if="item.couponType === 'DISCOUNT'"
-              class="global_color coupon-amount"
-              ><span class="price">{{ item.discount }}</span>折</span>
-            <span class="describe">{{ Number(item.consumeThreshold) > 0 ? '满' + item.consumeThreshold + '元可用' : '无门槛使用' }}</span>
-          </div>
-          <p>使用范围：{{ useScope(item.scopeType, item.storeName) }}</p>
-          <p class="coupon-expire">有效期：{{ formatValidity(item) }}</p>
-        </div>
-        <b></b>
-        <a
-          class="c-right"
-          :class="{ 'canot-use': params.memberCouponStatus !== 'NEW' }"
-          @click="go(item)"
-          >立即使用</a
+        <li
+          v-for="(item, index) in list"
+          class="coupon-item"
+          :class="{ 'is-disabled': params.memberCouponStatus !== 'NEW' }"
+          :key="index"
         >
-        <i class="circle-top"></i>
-        <i class="circle-bottom"></i>
-      </li>
+          <div class="c-left">
+            <div>
+              <span v-if="item.couponType === 'PRICE'" class="global_color coupon-amount">
+                ￥
+                <span class="price">{{ $filters.unitPrice(item.price) }}</span>
+              </span>
+              <span v-if="item.couponType === 'DISCOUNT'" class="global_color coupon-amount">
+                <span class="price">{{ item.discount }}</span>
+                折
+              </span>
+              <span class="describe">
+                {{
+                  Number(item.consumeThreshold) > 0
+                    ? "满" + item.consumeThreshold + "元可用"
+                    : "无门槛使用"
+                }}
+              </span>
+            </div>
+            <p>使用范围：{{ useScope(item.scopeType, item.storeName) }}</p>
+            <p class="coupon-expire">有效期：{{ formatValidity(item) }}</p>
+          </div>
+          <b></b>
+          <a
+            class="c-right"
+            :class="{ 'canot-use': params.memberCouponStatus !== 'NEW' }"
+            @click="go(item)"
+          >
+            立即使用
+          </a>
+          <i class="circle-top"></i>
+          <i class="circle-bottom"></i>
+        </li>
       </ul>
       <div class="pageration">
         <el-pagination
@@ -197,7 +200,9 @@ onMounted(() => {
   min-height: 140px;
   margin: 0;
   border-radius: 8px;
-  transition: box-shadow 0.2s ease, transform 0.2s ease;
+  transition:
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
   $claim-width: 55px;
 
   &:not(.is-disabled):hover {

@@ -20,10 +20,7 @@ const px = (v: unknown) => `${(Number(v) || 0) / 2}px`;
 
 defineOptions({ name: "tpl_rich_text" });
 
-const props = withDefaults(
-  defineProps<{ res?: Record<string, unknown> }>(),
-  { res: () => ({}) }
-);
+const props = withDefaults(defineProps<{ res?: Record<string, unknown> }>(), { res: () => ({}) });
 
 const richBg = computed(() => {
   const res = props.res || {};

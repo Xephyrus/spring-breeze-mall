@@ -13,12 +13,9 @@
               ¥{{ $filters.unitPrice(g.price) }}
             </div>
             <div class="g-bottom">
-              <span
-                v-if="showSales && g.sales != null"
-                class="g-sales"
-                :style="salesStyle"
-                >已售 {{ g.sales }} 件</span
-              >
+              <span v-if="showSales && g.sales != null" class="g-sales" :style="salesStyle">
+                已售 {{ g.sales }} 件
+              </span>
               <span
                 v-if="cartShow"
                 class="g-cart"
@@ -178,8 +175,6 @@ type GoodsListQuery = {
   order?: "asc" | "desc";
 };
 
-
-
 export default defineComponent({
   name: "TplGoods",
   props: {
@@ -264,7 +259,10 @@ export default defineComponent({
     },
     itemStyle() {
       const r = this.px(this.res.contentRadius);
-      return { borderRadius: r, overflow: Number(this.res.contentRadius) > 0 ? "hidden" : "visible" };
+      return {
+        borderRadius: r,
+        overflow: Number(this.res.contentRadius) > 0 ? "hidden" : "visible",
+      };
     },
     displayGoods() {
       if (this.first.dataMode === "goods") {
@@ -335,9 +333,7 @@ export default defineComponent({
       }
       getGoodsListData(params)
         .then((res) => {
-          const page = res?.result as
-            | { records?: Array<Record<string, unknown>> }
-            | undefined;
+          const page = res?.result as { records?: Array<Record<string, unknown>> } | undefined;
           const records = page?.records ?? [];
           this.goodsData = records.map((g): TplGoodsRow => ({
             name: g.goodsName as string | undefined,

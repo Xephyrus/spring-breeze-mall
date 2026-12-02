@@ -1,10 +1,7 @@
 <template>
   <div class="layout" :style="wrapperStyle">
     <div class="video-shell" :style="boxStyle">
-      <div
-        class="video-ratio"
-        :style="{ paddingBottom: aspectPadding + '%' }"
-      >
+      <div class="video-ratio" :style="{ paddingBottom: aspectPadding + '%' }">
         <div class="video-ratio-inner">
           <video
             v-if="item.videoUrl"
@@ -14,12 +11,7 @@
             muted
           />
           <template v-else>
-            <img
-              v-if="item.poster"
-              class="video-media"
-              :src="item.poster"
-              alt=""
-            />
+            <img v-if="item.poster" class="video-media" :src="item.poster" alt="" />
             <div v-else class="video-placeholder">视频楼层</div>
           </template>
           <div class="play-icon">▶</div>

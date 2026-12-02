@@ -41,11 +41,24 @@
       </el-table>
 
       <div class="mt_10" style="display: flex; justify-content: flex-end">
-        <TablePager v-model:page="searchForm.pageNumber" v-model:size="searchForm.pageSize" :total="total" layout="total, sizes, prev, pager, next, jumper" :page-sizes="[20, 50, 100]" @current-change="handleCurrentChange" @size-change="handleSizeChange" />
+        <TablePager
+          v-model:page="searchForm.pageNumber"
+          v-model:size="searchForm.pageSize"
+          :total="total"
+          layout="total, sizes, prev, pager, next, jumper"
+          :page-sizes="[20, 50, 100]"
+          @current-change="handleCurrentChange"
+          @size-change="handleSizeChange"
+        />
       </div>
     </el-card>
 
-    <el-dialog v-model="modalVisible" :title="modalTitle" width="500px" :close-on-click-modal="false">
+    <el-dialog
+      v-model="modalVisible"
+      :title="modalTitle"
+      width="500px"
+      :close-on-click-modal="false"
+    >
       <el-form ref="formRef" :model="form" label-width="100px" :rules="formValidate">
         <el-form-item label="售后原因" prop="reason">
           <el-input v-model="form.reason" maxlength="20" clearable style="width: 100%" />
@@ -80,8 +93,6 @@ type ReasonForm = {
   serviceType?: string;
 };
 
-
-
 const activeTab = ref<TabPaneName>("RETURN_MONEY");
 
 const modalVisible = ref(false);
@@ -96,18 +107,11 @@ const formValidate = reactive({
   reason: [{ required: true, message: "请输入售后原因", trigger: "blur" }],
 });
 // 分页 / loading / data / total / 查询 交给 useTable
-const {
-  loading,
-  data,
-  total,
-  searchForm,
-  getDataList,
-  handleCurrentChange,
-  handleSizeChange,
-} = useTable<ReasonRow>(API_Order.getAfterSaleReasonPage, {
-  form: { sort: "createTime", order: "desc", serviceType: "RETURN_MONEY" },
-  pageSize: 20,
-});
+const { loading, data, total, searchForm, getDataList, handleCurrentChange, handleSizeChange } =
+  useTable<ReasonRow>(API_Order.getAfterSaleReasonPage, {
+    form: { sort: "createTime", order: "desc", serviceType: "RETURN_MONEY" },
+    pageSize: 20,
+  });
 
 const formRef = ref<FormInstance | null>(null);
 
@@ -166,14 +170,16 @@ function handleSubmit() {
 }
 
 function remove(v: ReasonRow) {
-  ElMessageBox.confirm("确认要删除此售后原因?", "确认删除", { type: "warning" }).then(() => {
-    API_Order.delAfterSaleReason(v.id ?? "").then((res) => {
-      if (res.success) {
-        ElMessage.success("售后原因已删除");
-        getDataList();
-      }
-    });
-  }).catch(() => {});
+  ElMessageBox.confirm("确认要删除此售后原因?", "确认删除", { type: "warning" })
+    .then(() => {
+      API_Order.delAfterSaleReason(v.id ?? "").then((res) => {
+        if (res.success) {
+          ElMessage.success("售后原因已删除");
+          getDataList();
+        }
+      });
+    })
+    .catch(() => {});
 }
 
 // 首屏数据由 useTable 的 immediate 负责
