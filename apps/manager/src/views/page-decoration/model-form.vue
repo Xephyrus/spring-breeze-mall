@@ -165,7 +165,7 @@
 <script setup lang="ts">
 import { computed, ref, nextTick, onMounted } from "vue";
 import { ShoppingCart } from "@element-plus/icons-vue";
-import Draggable from "vuedraggable";
+import Draggable from "@/types/draggable";
 import ModelFormItem from "./model-form-item.vue";
 import ossManage from "@/views/sys/oss-manage/oss-manage.vue";
 import logoImg from "@/assets/logo.png";
@@ -228,8 +228,9 @@ onMounted(() => {
   };
 });
 
-function getModelItemKey(element: Record<string, unknown>) {
-  return element.model || element.key || element.type;
+function getModelItemKey(element: Record<string, unknown>): string {
+  const key = element.model ?? element.key ?? element.type;
+  return typeof key === "string" || typeof key === "number" ? String(key) : "";
 }
 
 function handleSelectLink(item?: unknown, index?: number) {
@@ -258,7 +259,7 @@ function handleAddNav() {
   navList.value.list.push({ name: "", url: "", title: "" });
 }
 
-function handleMoveEnd(_args: { _newIndex?: number; _oldIndex?: number }) {}
+function handleMoveEnd(): void {}
 
 function handleModel(type: string) {
   if (type == "topAdvert") {

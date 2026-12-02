@@ -15,7 +15,9 @@
             :item-key="getModelKey"
             :clone="cloneModel"
             :move="handleMove"
-            v-bind="{ group: { name: 'model', pull: 'clone', put: false, animation: 150 }, sort: false }"
+            :group="{ name: 'model', pull: 'clone', put: false }"
+            :sort="false"
+            :animation="150"
             ghost-class="ghost"
           >
             <template #item="{ element: model }">
@@ -36,7 +38,8 @@
           <div class="wap-title" :style="titleBarStyle">{{ contentData.title || "页面标题" }}</div>
           <draggable
             class="draggable"
-            v-bind="{ group: 'model', onAdd: handleContentlAdd }"
+            group="model"
+            @add="handleContentlAdd"
             ghost-class="ghost"
             @end="handleContentlEnd"
             v-model="contentData.list"
@@ -134,7 +137,7 @@ import templates from "./template/index";
 
 /** 组件类型 → 渲染组件（类型是字面量对象，模板里按字符串取需要宽索引） */
 const templateMap = templates as unknown as Record<string, unknown>;
-import Draggable from "vuedraggable";
+import Draggable from "@/types/draggable";
 import { modelData } from "./config";
 import type { WapComponent, WapLegacyComponent } from "../types";
 import decorate from "./decorate.vue";
@@ -248,8 +251,9 @@ onMounted(() => {
   init();
 });
 
-function getModelKey(model: ComponentModel) {
-  return model.type || model.name;
+function getModelKey(model: ComponentModel): string {
+  if (typeof model.type === "string") return model.type;
+  return typeof model.name === "string" ? model.name : "";
 }
 function getContentItemKey(element: WapComponent) {
   return element.key || element.model || element.type;
@@ -332,8 +336,9 @@ function init() {
 }
 
 // 中间组件拖动，右侧数据绑定不变
-function handleContentlEnd(evt: { newIndex: number }) {
-  const { newIndex } = evt;
+function handleContentlEnd(evt: { newIndex?: number }) {
+  const newIndex = evt.newIndex ?? -1;
+  if (newIndex < 0) return;
   handleComponent(contentData.value.list[newIndex], newIndex);
 }
 
@@ -484,8 +489,9 @@ function packageModel(val: ComponentModel, newIndex: number) {
   );
 }
 // 拖动
-function handleContentlAdd(evt: { newIndex: number }) {
-  const { newIndex } = evt;
+function handleContentlAdd(evt: { newIndex?: number }) {
+  const newIndex = evt.newIndex ?? -1;
+  if (newIndex < 0) return;
 
   packageModel(contentData.value.list[newIndex], newIndex);
   handleComponent(contentData.value.list[newIndex], newIndex);

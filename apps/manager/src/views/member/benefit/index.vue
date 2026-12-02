@@ -155,7 +155,7 @@
 
                 :loading="!!row._benefitStateLoading"
 
-                @change="(checked) => onBenefitStateSwitch(row, checked)"
+                @update:model-value="(checked) => onBenefitStateSwitch(row, Boolean(checked))"
 
               />
 

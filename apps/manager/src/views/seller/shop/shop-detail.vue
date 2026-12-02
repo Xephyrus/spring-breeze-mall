@@ -247,7 +247,7 @@
                 end-placeholder="结束时间"
                 placeholder="选择起始时间"
                 style="width: 360px"
-                @change="selectDateRange"
+                @update:model-value="selectDateRange"
               />
             </el-form-item>
             <el-form-item>
@@ -376,7 +376,7 @@
                 end-placeholder="结束时间"
                 placeholder="选择起始时间"
                 style="width: 360px"
-                @change="selectAfterSaleDateRange"
+                @update:model-value="selectAfterSaleDateRange"
               />
             </el-form-item>
             <el-form-item label="会员名称" prop="memberName">

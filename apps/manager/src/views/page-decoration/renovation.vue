@@ -34,7 +34,7 @@ import { ref, watch, onMounted } from "vue";
 import { useRoute } from "vue-router";
 import { Picture } from "@element-plus/icons-vue";
 import { modelData } from "./model-config";
-import Draggable from "vuedraggable";
+import Draggable from "@/types/draggable";
 import * as API_floor from "@/api/other";
 import { ElMessage } from "element-plus";
 import { Modal } from "@/utils/message";
@@ -74,8 +74,9 @@ const setting: Record<string, unknown> = settingRaw ? JSON.parse(settingRaw) : {
   getTemplateItem(queryId());
 });
 
-function getModelKey(model: ModelItem) {
-  return model.type || model.name;
+function getModelKey(model: ModelItem): string {
+  if (typeof model.type === "string") return model.type;
+  return typeof model.name === "string" ? model.name : "";
 }
 function cloneModel(model: ModelItem) {
   const key = Date.now() + "_" + Math.ceil(Math.random() * 99999);

@@ -82,7 +82,7 @@ import { uploadFile } from "@/api/index";
 import { getStore } from "@spring-breeze/shared";
 import { ElMessage } from "element-plus";
 import type { UploadFile, UploadRawFile } from "element-plus";
-import vuedraggable from "vuedraggable";
+import vuedraggable from "@/types/draggable";
 
 defineOptions({ name: "uploadPicThumb" });
 

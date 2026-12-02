@@ -19,6 +19,7 @@ import path from "node:path";
 /** 四种兜底写法 */
 const PATTERNS = {
   "LooseValue/LooseArray": /\bLoose(Value|Array)\b/,
+  LooseRecord: /\bLooseRecord\b/,
   "[key: string]: any": /\[\s*(?:key|k)\s*:\s*string\s*\]\s*:\s*any\b/,
   ": any": /:\s*any\b/,
   "as any": /\bas\s+any\b/,
@@ -34,14 +35,34 @@ const PATTERNS = {
 const BUDGETS = {
   "apps/seller/src": {
     "LooseValue/LooseArray": 0,
+    LooseRecord: 0,
     "[key: string]: any": 0,
     ": any": 0,
     "as any": 0,
   },
   "apps/buyer/src": {
     "LooseValue/LooseArray": 0,
+    LooseRecord: 0,
     "[key: string]: any": 0,
     ": any": 0,
+    "as any": 0,
+  },
+  /**
+   * manager / im 还没清完（见各自 docs/type-debt.md）。
+   * 先把当前值钉住：只允许减少，不允许新增。
+   */
+  "apps/manager/src": {
+    "LooseValue/LooseArray": 32,
+    LooseRecord: 42,
+    "[key: string]: any": 0,
+    ": any": 12,
+    "as any": 0,
+  },
+  "apps/im/src": {
+    "LooseValue/LooseArray": 214,
+    LooseRecord: 0,
+    "[key: string]: any": 0,
+    ": any": 8,
     "as any": 0,
   },
 };
@@ -49,6 +70,11 @@ const BUDGETS = {
 const GENERATED = new Set([
   "apps/seller/src/components.d.ts",
   "apps/buyer/src/components.d.ts",
+  "apps/manager/src/components.d.ts",
+  "apps/im/src/components.d.ts",
+  // im / manager 的 loose 别名定义本身，由基线里的使用点负责收敛
+  "apps/im/src/types/loose.ts",
+  "apps/manager/src/types/loose.d.ts",
 ]);
 
 function walk(dir, out = []) {

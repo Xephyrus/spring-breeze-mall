@@ -88,7 +88,7 @@
 <script setup lang="ts">
 import { nextTick, onMounted, ref } from "vue";
 import { Delete, Plus, ZoomIn } from "@element-plus/icons-vue";
-import vuedraggable from "vuedraggable";
+import vuedraggable from "@/types/draggable";
 import { uploadFile } from "@/libs/axios";
 import { getStore } from "@spring-breeze/shared";
 import { ElMessage } from "element-plus";

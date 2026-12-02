@@ -2,19 +2,34 @@
   <div class="layout">
     <div class="hot-area">
       <!-- <img :src="res.list[0].img" alt="" /> -->
-      <hotzone @change="changeHotzone" :zonesInit="res.list[0].zoneInfo" :image="res.list[0].img"></hotzone>
+      <hotzone
+        :zones-init="hotzoneZones"
+        :image="hotzoneImage"
+        @change="changeHotzone"
+      />
     </div>
   </div>
 </template>
 <script setup lang="ts">
 import { computed } from "vue";
-import hotzone from "@/components/hotzone/index.vue";
+// 热区编辑器本体（接受 image / zonesInit、emit change）；
+// @/components/hotzone/index.vue 是「弹窗包装」，只暴露 open() 与 changeZone/closeFlag
+import hotzone from "@/components/hotzone/components/hotzone.vue";
+import type { HotzoneSetting } from "@/components/hotzone/types";
 
-const props = defineProps<{ res: LooseRecord }>();
+/** 单个装修项：这个模板只读 img 与 zoneInfo */
+interface HotAreaItem {
+  img?: string;
+  zoneInfo?: HotzoneSetting[];
+}
+
+const props = defineProps<{ res: { list: HotAreaItem[] } }>();
 
 const res = computed(() => props.res);
+const hotzoneImage = computed(() => res.value.list[0]?.img ?? "");
+const hotzoneZones = computed<HotzoneSetting[]>(() => res.value.list[0]?.zoneInfo ?? []);
 
-function changeHotzone(info: unknown) {
+function changeHotzone(info: HotzoneSetting[]) {
   res.value.list[0].zoneInfo = info;
 }
 </script>

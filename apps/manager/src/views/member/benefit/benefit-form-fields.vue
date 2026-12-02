@@ -37,7 +37,7 @@
           <el-table-column label="有效期" min-width="200"><template #default="{ row }"><span v-if="row" v-html="$sanitizeHtml(row.validRange || '-')" /></template></el-table-column>
           <el-table-column prop="faceValueLabel" label="面额" min-width="95" />
           <el-table-column label="赠送张数" width="135"><template #default="{ row, $index }">
-            <el-input-number v-if="row" :model-value="row.quantity" :min="1" :max="10" :precision="0" controls-position="right" style="width: 104px" @change="value => $emit('quantity-change', which, $index, value)" />
+            <el-input-number v-if="row" :model-value="row.quantity" :min="1" :max="10" :precision="0" controls-position="right" style="width: 104px" @update:model-value="(value) => $emit('quantity-change', which, $index, value ?? 1)" />
           </template></el-table-column>
           <el-table-column label="操作" width="70" align="center"><template #default="{ row, $index }">
             <el-button v-if="row" link type="danger" @click="$emit('remove-coupon', which, $index)">删除</el-button>

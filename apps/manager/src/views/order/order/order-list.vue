@@ -49,7 +49,7 @@
             clearable
             start-placeholder="开始时间"
             end-placeholder="结束时间"
-            @change="selectDateRange"
+            @update:model-value="selectDateRange"
           />
         </el-form-item>
         <slot name="extra-filters" :form="searchForm" />

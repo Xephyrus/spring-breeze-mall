@@ -76,7 +76,7 @@
             end-placeholder="结束日期"
             value-format="YYYY-MM-DD"
             style="width: 230px"
-            @change="handleDateChange"
+            @update:model-value="handleDateChange"
           />
         </el-form-item>
         <el-form-item class="form-actions">

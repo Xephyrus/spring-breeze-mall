@@ -11,7 +11,7 @@
           start-placeholder="开始日期"
           end-placeholder="结束日期"
           style="width: 240px"
-          @change="selectDateRange"
+          @update:model-value="selectDateRange"
         />
       </el-form-item>
       <el-form-item>

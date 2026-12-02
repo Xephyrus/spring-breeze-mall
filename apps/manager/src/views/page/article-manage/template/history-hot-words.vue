@@ -7,7 +7,7 @@
       value-format="YYYY-MM-DD"
       :disabled-date="disabledDate"
       style="width: 200px"
-      @change="search"
+      @update:model-value="search"
     />
     <el-alert
       class="mt_10"

@@ -21,7 +21,7 @@
               format="YYYY-MM-DD HH:mm"
               type="datetimerange"
               v-model="times"
-              @change="handleChangeTime"
+              @update:model-value="handleChangeTime"
               start-placeholder="开始时间"
               end-placeholder="结束时间"
               placeholder="直播计划开始时间-直播计划结束时间"
