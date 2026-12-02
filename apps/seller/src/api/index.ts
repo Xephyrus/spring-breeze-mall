@@ -13,15 +13,15 @@ import {
 } from "@/libs/axios";
 import type { Query } from "@/types/api";
 
-import type { PageRows, VoRow } from "@/types/vo/common";
+import type { PageRows } from "@/types/vo/common";
 //获取所有city
 export const getAllCity = (params: Query) => {
-  return getRequest<VoRow>(sellerUrl+'/store/common/region/allCity', params)
+  return getRequest<unknown>(sellerUrl+'/store/common/region/allCity', params)
 }
 
 // 获取全部权限数据
 export const getCurrentPermissionList = (params?: Query) => {
-  return getRequest<VoRow>("/menu/memberMenu", params);
+  return getRequest<unknown>("/menu/memberMenu", params);
 };
 // 登陆
 export const getHomeNotice = (params: Query) => {
@@ -30,7 +30,7 @@ export const getHomeNotice = (params: Query) => {
 
 // 登陆
 export const getSellerHomeData = (params: Query) => {
-  return getRequest<VoRow>("/statistics/index", params);
+  return getRequest<unknown>("/statistics/index", params);
 };
 
 
@@ -51,16 +51,16 @@ export const logout = () => {
 
 // 获取用户登录信息
 export const userInfo = (params: Query) => {
-  return getRequest<VoRow>("/user/info", params);
+  return getRequest<unknown>("/user/info", params);
 };
 // 获取登录信息
 export const userMsg = (params: Query) => {
-  return getRequest<VoRow>('/settings/storeSettings', params)
+  return getRequest<unknown>('/settings/storeSettings', params)
 }
 
 /** 当前店铺首页小程序葵花码 */
 export const getStoreMpQrcode = () => {
-  return getRequest<VoRow>("/settings/storeSettings/mp-qrcode");
+  return getRequest<unknown>("/settings/storeSettings/mp-qrcode");
 };
 //验证短信验证码
 export const validateCode = (params: Query) => {
@@ -72,19 +72,19 @@ export const initCaptcha = (params: Query) => {
 };
 // 发送登录短信验证码
 export const sendLoginSms = (mobile: Query, params: Query) => {
-  return getRequest<VoRow>(`/common/captcha/sendLoginSms/${mobile}`, params);
+  return getRequest<unknown>(`/common/captcha/sendLoginSms/${mobile}`, params);
 };
 // 发送注册短信验证码
 export const sendRegistSms = (mobile: Query, params: Query) => {
-  return getRequest<VoRow>(`/common/captcha/sendRegistSms/${mobile}`, params);
+  return getRequest<unknown>(`/common/captcha/sendRegistSms/${mobile}`, params);
 };
 // 发送重置密码短信验证码
 export const sendResetSms = (mobile: Query, params: Query) => {
-  return getRequest<VoRow>(`${sellerUrl}/common/captcha/sendResetSms/${mobile}`, params);
+  return getRequest<unknown>(`${sellerUrl}/common/captcha/sendResetSms/${mobile}`, params);
 };
 // 发送修改绑定手机短信验证码
 export const sendEditMobileSms = (mobile: Query, params: Query) => {
-  return getRequest<VoRow>(`/common/captcha/sendEditMobileSms/${mobile}`, params);
+  return getRequest<unknown>(`/common/captcha/sendEditMobileSms/${mobile}`, params);
 };
 // 通过手机重置密码
 export const resetByMobile = (params: Query) => {
@@ -92,11 +92,11 @@ export const resetByMobile = (params: Query) => {
 };
 // 发送重置密码邮件验证码
 export const sendResetEmail = (email: Query, params: Query) => {
-  return getRequest<VoRow>(`/email/sendResetCode/${email}`, params);
+  return getRequest<unknown>(`/email/sendResetCode/${email}`, params);
 };
 // 发送修改绑定邮件验证码
 export const sendEditEmail = (email: Query, params: Query) => {
-  return getRequest<VoRow>(`/email/sendEditCode/${email}`, params);
+  return getRequest<unknown>(`/email/sendEditCode/${email}`, params);
 };
 // 通过邮件重置密码
 export const resetByEmail = (params: Query) => {
@@ -108,7 +108,7 @@ export const smsLogin = (params: Query) => {
 };
 // IP天气信息
 export const ipInfo = (params: Query) => {
-  return getRequest<VoRow>("/common/ip/info", params);
+  return getRequest<unknown>("/common/ip/info", params);
 };
 // 个人中心编辑
 export const userInfoEdit = (params: Query) => {
@@ -116,7 +116,7 @@ export const userInfoEdit = (params: Query) => {
 };
 // 个人中心发送修改邮箱验证邮件
 export const sendCodeEmail = (email: Query, params: Query) => {
-  return getRequest<VoRow>(`/email/sendCode/${email}`, params);
+  return getRequest<unknown>(`/email/sendCode/${email}`, params);
 };
 // 个人中心发送修改邮箱验证邮件
 export const editEmail = (params: Query) => {
@@ -136,7 +136,7 @@ export const changeMobile = (params: Query) => {
 };
 // 获取绑定账号信息
 export const relatedInfo = (username: Query, params: Query) => {
-  return getRequest<VoRow>(`/relate/getRelatedInfo/${username}`, params);
+  return getRequest<unknown>(`/relate/getRelatedInfo/${username}`, params);
 };
 // 解绑账号
 export const unRelate = (params: Query) => {
@@ -144,19 +144,19 @@ export const unRelate = (params: Query) => {
 };
 // 分页获取绑定账号信息
 export const getRelatedListData = (params: Query) => {
-  return getRequest<VoRow>("/relate/findByCondition", params);
+  return getRequest<unknown>("/relate/findByCondition", params);
 };
 // 获取用户数据 多条件
 export const getUserListData = (params: Query) => {
-  return getRequest<VoRow>("/clerk", params);
+  return getRequest<unknown>("/clerk", params);
 };
 // 通过用户名搜索
 export const searchUserByName = (username: Query, params: Query) => {
-  return getRequest<VoRow>("/user/searchByName/" + username, params);
+  return getRequest<unknown>("/user/searchByName/" + username, params);
 };
 // 获取全部用户数据
 export const getAllUserData = (params: Query) => {
-  return getRequest<VoRow>("/user/getAll", params);
+  return getRequest<unknown>("/user/getAll", params);
 };
 
 // 添加用户
@@ -187,15 +187,15 @@ export const resetUserPass = (params: Query) => {
 
 // 分页获取日志数据
 export const getLogListData = (params: Query) => {
-  return getRequest<VoRow>("/log/getAllByPage", params);
+  return getRequest<unknown>("/log/getAllByPage", params);
 };
 // 分页获取消息数据
 export const getMessageData = (params: Query) => {
-  return getRequest<VoRow>("/message/storeMessage/getByCondition", params);
+  return getRequest<unknown>("/message/storeMessage/getByCondition", params);
 };
 // 获取单个消息详情
 export const getMessageDataById = (id: string | number, params: Query) => {
-  return getRequest<VoRow>(`/message/storeMessage/get/${id}`, params);
+  return getRequest<unknown>(`/message/storeMessage/get/${id}`, params);
 };
 // 添加消息
 export const addMessage = (params: Query) => {
@@ -219,11 +219,11 @@ export const deleteMessage = (ids: Query, params: Query) => {
 };
 // 分页获取消息推送数据
 export const getMessageSendData = (params: Query) => {
-  return getRequest<VoRow>("/message/storeMessage", params);
+  return getRequest<unknown>("/message/storeMessage", params);
 };
 // 进入消息中心首次加载全部数据
 export const getAllMessage = (params: Query) => {
-  return getRequest<VoRow[]>("/message/storeMessage/all", params);
+  return getRequest<unknown[]>("/message/storeMessage/all", params);
 };
 // 已读消息
 export const read = (id: string | number) => {
@@ -236,7 +236,7 @@ export const deleteMessageSend = (ids: Query, params: Query) => {
 
 // 分页获取文件数据
 export const getFileListData = (params: Query) => {
-  return getRequest<VoRow>(`${sellerUrl}/store/common/file`, params);
+  return getRequest<unknown>(`${sellerUrl}/store/common/file`, params);
 };
 
 
@@ -254,7 +254,7 @@ export const deleteFile = (ids: string | number, params: Query = {}) => {
 };
 // 下载文件
 export const aliDownloadFile = (fKey: Query, params: Query) => {
-  return getRequest<VoRow>(`${sellerUrl}/store/common/file/ali/download/${fKey}`, params);
+  return getRequest<unknown>(`${sellerUrl}/store/common/file/ali/download/${fKey}`, params);
 };
 
 
@@ -272,7 +272,7 @@ export const addGoodsUnit = (params: Query) => {
 };
 // 分页获取商品计量单位
 export const getGoodsUnitPage = (params: Query) => {
-  return getRequest<VoRow>(`/goods/goodsUnit`, params);
+  return getRequest<unknown>(`/goods/goodsUnit`, params);
 };
 // 编辑商品计量单位
 export const updateGoodsUnit = (id: string | number, params: Query) => {
@@ -285,7 +285,7 @@ export const delGoodsUnit = (ids: Query) => {
 
 // 获取一级部门
 export const initDepartment = (params: Query) => {
-  return getRequest<VoRow>("/department", params);
+  return getRequest<unknown>("/department", params);
 };
 // 添加部门
 export const addDepartment = (params: Query) => {
@@ -301,21 +301,21 @@ export const editDepartment = (ids: string | number, params: Query) => {
 };
 // 加载部门子级数据
 export const loadDepartment = (id: string | number) => {
-  return getRequest<VoRow>(`/department/${id}`);
+  return getRequest<unknown>(`/department/${id}`);
 };
 // 搜索部门
 export const searchDepartment = (params: Query) => {
-  return getRequest<VoRow>("/department", params);
+  return getRequest<unknown>("/department", params);
 };
 
 // 通过部门获取全部角色数据
 export const getUserByDepartmentId = (id: string | number, params: Query) => {
-  return getRequest<VoRow>(`/departmentRole/${id}`, params);
+  return getRequest<unknown>(`/departmentRole/${id}`, params);
 };
 
 // 分页获取角色数据
 export const getRoleList = (params: Query) => {
-  return getRequest<VoRow>("/role", params);
+  return getRequest<unknown>("/role", params);
 };
 
 // 通过部门修改绑定角色
@@ -325,7 +325,7 @@ export const updateDepartmentRole = (id: string | number, params: Query) => {
 
 // 获取全部权限数据
 export const getAllPermissionList = (params: Query) => {
-  return getRequest<VoRow>("/menu/tree", params);
+  return getRequest<unknown>("/menu/tree", params);
 };
 
 // 添加角色
@@ -347,7 +347,7 @@ export const editRolePerm = (params: Query) => {
 };
 // 查看某角色拥有的菜单
 export const selectRoleMenu = (id: string | number) => {
-  return getRequest<VoRow>(`/roleMenu/${id}`);
+  return getRequest<unknown>(`/roleMenu/${id}`);
 };
 // 保存角色菜单
 export const saveRoleMenu = (id: string | number, params: Query) => {
@@ -355,7 +355,7 @@ export const saveRoleMenu = (id: string | number, params: Query) => {
 };
 // 获取全部角色数据
 export const getAllRoleList = (params: Query) => {
-  return getRequest<VoRow>("/role", params);
+  return getRequest<unknown>("/role", params);
 };
 export const checkClerk = (mobile: Query) => {
   return postRequest<null>(`/clerk/${mobile}/check`);
@@ -376,7 +376,7 @@ export const enableClerk = (id: string | number, params: Query) => {
 };
 // 获取店员详细
 export const getClerk = (id: string | number) => {
-  return getRequest<VoRow>(`/clerk/${id}`);
+  return getRequest<unknown>(`/clerk/${id}`);
 };
 
 export const editOtherUser = (id: string | number, params: Query) => {
@@ -387,13 +387,13 @@ export const editOtherUser = (id: string | number, params: Query) => {
 //  *  搜索部门 先加入此api防止运行warn
 //  */
 // export const searchDepartment = (params: Query) => {
-//   return getRequest<VoRow>("/permission/department/search", params);
+//   return getRequest<unknown>("/permission/department/search", params);
 // };
 
 
 // 获取文件目录列表
 export const getFileDirectory = () => {
-  return getRequest<VoRow>(sellerUrl+`/store/common/fileDirectory`);
+  return getRequest<unknown>(sellerUrl+`/store/common/fileDirectory`);
 };
 
 // 添加文件目录

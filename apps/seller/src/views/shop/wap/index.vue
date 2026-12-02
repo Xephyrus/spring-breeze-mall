@@ -129,6 +129,7 @@ import {
 } from "@element-plus/icons-vue";
 import templates from "./template/index";
 import Draggable from "@/types/draggable";
+import { asPage } from "@/types/vo/common";
 import { modelData } from "@/constants/decorate-wap";
 import decorate from "./decorate.vue";
 import PanelPageSetting from "./config-panel/panel-page-setting.vue";
@@ -311,7 +312,7 @@ function init(): void {
         pageSize: 10,
         pageClientType: "H5",
       }).then((res) => {
-        const records = (res && res.result && res.result.records) || [];
+        const records = (res && res.result && asPage(res.result).records) || [];
         const active =
           (records as Array<Record<string, unknown>>).find(
             (r) => r.pageShow === "OPEN" || r.pageShow === true,

@@ -5,17 +5,13 @@
  * 就得有一份能被 import 的权威定义，而不是每个页面各写一遍。
  */
 
-/** 通用行：字段由后端契约决定，未收敛的模块先用它兜底 */
-export type VoRow = { id?: string | number; [key: string]: unknown };
-
 /** 通用分页返回（对应后端 PageResult） */
-export type PageRows<T = VoRow> = {
+export type PageRows<T = unknown> = {
   records: T[];
   total: number;
   current?: number;
   size?: number;
   pages?: number;
-  [key: string]: unknown;
 };
 
 /** 分类树节点（商品分类 / 店铺分类共用） */
@@ -28,7 +24,6 @@ export type CategoryNode = {
   commissionRate?: number;
   image?: string;
   children?: CategoryNode[];
-  [key: string]: unknown;
 };
 
 /** 地区节点（省 / 市 / 区 / 街道） */
@@ -37,5 +32,58 @@ export type RegionNode = {
   name?: string;
   level?: string;
   children?: RegionNode[];
-  [key: string]: unknown;
 };
+
+/**
+ * API 边界收窄助手：`unknown` → 具体形状。
+ *
+ * 与 buyer / manager 的同名函数保持一致，四端用同一套词汇：
+ * - `asObject`：unknown → Record<string, unknown>（非对象返回空对象）
+ * - `asArray`：unknown → T[]（非数组返回空数组）
+ * - `asPage`：unknown → PageRows<T>
+ * - `asVo`：unknown → T（调用方给出真实 VO）
+ * - `asString` / `asNumber` / `asId`：标量收窄
+ *
+ * 注意：这些函数**不是**万能类型 —— 返回值都是具体的，读字段仍需调用方给形状。
+ */
+export function asObject(value: unknown): Record<string, unknown> {
+  return value !== null && typeof value === "object" && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : {};
+}
+
+export function asArray<T = unknown>(value: unknown): T[] {
+  return Array.isArray(value) ? (value as T[]) : [];
+}
+
+export function asPage<T = unknown>(value: unknown): PageRows<T> {
+  const o = asObject(value);
+  return {
+    records: Array.isArray(o.records) ? (o.records as T[]) : [],
+    total: Number(o.total) || 0,
+    pages: o.pages != null ? Number(o.pages) : undefined,
+    current: o.current != null ? Number(o.current) : undefined,
+    size: o.size != null ? Number(o.size) : undefined,
+  };
+}
+
+export function asVo<T extends object>(value: unknown): T {
+  return asObject(value) as T;
+}
+
+export function asString(value: unknown, fallback = ""): string {
+  if (value == null) return fallback;
+  return String(value);
+}
+
+export function asNumber(value: unknown, fallback = 0): number {
+  const n = Number(value);
+  return Number.isFinite(n) ? n : fallback;
+}
+
+export function asId(value: unknown): string | number | undefined {
+  if (typeof value === "string" || typeof value === "number") return value;
+  if (value == null) return undefined;
+  const inner = asObject(value).id;
+  return typeof inner === "string" || typeof inner === "number" ? inner : undefined;
+}

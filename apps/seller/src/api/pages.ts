@@ -3,7 +3,6 @@ import {getRequest, postRequest, putRequest, deleteRequest} from '@/libs/axios';
 import type { Query } from "@/types/api";
 
 import type { PageRows } from "@/types/vo/common";
-import type { VoRow } from "@/types/vo/common";
 //保存导航栏
 export const save = (params: Query) => {
     return postRequest<null>('/siteNavigation/save', params)
@@ -57,7 +56,7 @@ export const delFocus = (ids: Query) => {
 
 //根据店铺编号查询页面数据（店铺编号为0则为平台）
 export const getPageData = (id: string | number) => {
-    return getRequest<VoRow>(`/page/get/${id}`)
+    return getRequest<unknown>(`/page/get/${id}`)
 }
 
 //保存页面数据
@@ -66,7 +65,7 @@ export const savePageData = (params: Query) => {
 }
 //获取分类列表数据
 export const getArticleCategory = (parent_id: Query) => {
-  return getRequest<VoRow>(`/article-category/${parent_id}/all-children`)
+  return getRequest<unknown>(`/article-category/${parent_id}/all-children`)
 }
 //文章分类添加
 export const saveArticleCategory = (params: Query) => {
@@ -91,7 +90,7 @@ export const updateArticle = (params: Query) => {
 }
 //查看文章
 export const seeArticle = (id: string | number) => {
-    return getRequest<VoRow>(`/other/article/${id}`)
+    return getRequest<unknown>(`/other/article/${id}`)
 }
 //获取文章列表数据
 export const getArticle = (params: Query) => {

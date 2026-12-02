@@ -97,6 +97,7 @@
 </template>
 
 <script setup lang="ts">
+import { asObject, asPage } from "@/types/vo/common";
 import { ref } from "vue";
 import { useTable } from "@/utils/use-table";
 import { getUserListData } from "@/api/index";
@@ -206,7 +207,7 @@ function loadClerks() {
   getUserListData({ pageNumber: 1, pageSize: 200 })
     .then((res) => {
       if (res.success) {
-        const records = res.result?.records || [];
+        const records = asPage(asObject(res.result)).records;
         const usedIds = new Set(
           (data.value || [])
             .filter((staff) => staff.id !== createForm.value.id)

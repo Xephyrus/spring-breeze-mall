@@ -133,6 +133,7 @@ import { getCategoryTree } from "@/api/goods";
 import { downloadBlob } from "@/utils/download-blob";
 import { unitPrice } from "@/utils/filters";
 import type { GoodsReportRow } from "@/types/report";
+import { asArray } from "@/types/vo/common";
 import type { CategoryNode } from "@/types/vo/common";
 
 defineOptions({ name: "seller-goods-comparison-report" });
@@ -196,7 +197,7 @@ function onDateTypeChange() {
 function loadOptions() {
   getCategoryTree()
     .then((res) => {
-      if (res.success) categoryList.value = res.result || [];
+      if (res.success) categoryList.value = asArray<CategoryNode>(res.result) || [];
     })
     .catch(() => {});
 }

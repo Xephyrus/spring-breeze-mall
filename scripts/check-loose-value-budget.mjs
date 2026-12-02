@@ -20,6 +20,9 @@ import path from "node:path";
 const PATTERNS = {
   "LooseValue/LooseArray": /\bLoose(Value|Array)\b/,
   LooseRecord: /\bLooseRecord\b/,
+  // 行类型兜底（`{ id?: Id; [key: string]: unknown }`）与它的收窄助手：同样是万能类型
+  VoRow: /\bVoRow\b/,
+  asDict: /\basDict\b/,
   "[key: string]: any": /\[\s*(?:key|k)\s*:\s*string\s*\]\s*:\s*any\b/,
   ": any": /:\s*any\b/,
   "as any": /\bas\s+any\b/,
@@ -36,6 +39,8 @@ const BUDGETS = {
   "apps/seller/src": {
     "LooseValue/LooseArray": 0,
     LooseRecord: 0,
+    VoRow: 0,
+    asDict: 0,
     "[key: string]: any": 0,
     ": any": 0,
     "as any": 0,
@@ -43,6 +48,8 @@ const BUDGETS = {
   "apps/buyer/src": {
     "LooseValue/LooseArray": 0,
     LooseRecord: 0,
+    VoRow: 59,
+    asDict: 66,
     "[key: string]: any": 0,
     ": any": 0,
     "as any": 0,
@@ -54,6 +61,8 @@ const BUDGETS = {
   "apps/manager/src": {
     "LooseValue/LooseArray": 32,
     LooseRecord: 42,
+    VoRow: 59,
+    asDict: 0,
     "[key: string]: any": 0,
     ": any": 12,
     "as any": 0,
@@ -61,6 +70,8 @@ const BUDGETS = {
   "apps/im/src": {
     "LooseValue/LooseArray": 183,
     LooseRecord: 0,
+    VoRow: 0,
+    asDict: 0,
     "[key: string]: any": 0,
     ": any": 0,
     "as any": 0,

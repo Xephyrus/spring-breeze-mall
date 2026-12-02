@@ -16,7 +16,6 @@ import {
 import { downloadBlob } from "@/utils/download-blob";
 import type { Query } from "@/types/api";
 
-import type { VoRow } from "@/types/vo/common";
 /** API-S-01a 下载卡密导入模板（同步文件流） */
 export const downloadImportTemplateBlob = () => {
   return getRequest<Blob>("/goods/card-key/import/template", {}, "blob");
@@ -42,7 +41,7 @@ export const addCardKey = (data: Query) => {
 
 /** API-S-03 卡池分页列表 */
 export const getCardKeyList = (params: Query) => {
-  return getRequest<VoRow[]>("/goods/card-key/list", params);
+  return getRequest<unknown[]>("/goods/card-key/list", params);
 };
 
 /** API-S-04 作废卡密 */
@@ -52,7 +51,7 @@ export const voidCardKey = (id: string | number) => {
 
 /** API-S-05 卡池状态统计 */
 export const getCardKeyStats = (skuId: string | number) => {
-  return getRequest<VoRow>(`/goods/card-key/stats/${skuId}`);
+  return getRequest<unknown>(`/goods/card-key/stats/${skuId}`);
 };
 
 /** API-S-07 卡池导出（同步文件流） */

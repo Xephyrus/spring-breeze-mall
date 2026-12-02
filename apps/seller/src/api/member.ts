@@ -2,15 +2,15 @@
 import { getRequest, putRequest, postRequest, deleteRequest } from "@/libs/axios";
 import type { Query } from "@/types/api";
 
-import type { PageRows, VoRow } from "@/types/vo/common";
+import type { PageRows } from "@/types/vo/common";
 // 分页获取会员评价
 export const getMemberReview = (params: Query) => {
-  return getRequest<VoRow>("/member/evaluation", params);
+  return getRequest<unknown>("/member/evaluation", params);
 };
 
 // 根据id获取评价详情
 export const getMemberInfoReview = (id: string | number) => {
-  return getRequest<VoRow>(`/member/evaluation/get/${id}`);
+  return getRequest<unknown>(`/member/evaluation/get/${id}`);
 };
 
 //回复评价信息
@@ -20,7 +20,7 @@ export const replyMemberReview = (id: string | number, params: Query) => {
 
 // 获取会员注册统计列表
 export const getStatisticsList = (params: Query) => {
-  return getRequest<VoRow[]>("/statistics/view/list", params);
+  return getRequest<unknown[]>("/statistics/view/list", params);
 };
 
 //   获取分页
@@ -35,12 +35,12 @@ export const insertOrUpdateMemberNotice = (params: Query) => {
 
 //  获取会员列表
 export const getMemberListData = (params: Query) => {
-  return getRequest<VoRow>("/member", params);
+  return getRequest<unknown>("/member", params);
 };
 
 //  获取会员详情
 export const getMemberInfoData = (id: string | number) => {
-  return getRequest<VoRow>(`/member/${id}`);
+  return getRequest<unknown>(`/member/${id}`);
 };
 
 //  添加会员基本信息
@@ -50,7 +50,7 @@ export const addMember = (params: Query) => {
 
 //  获取会员列表
 export const getMemberAll = () => {
-  return getRequest<VoRow>("/member/getAll");
+  return getRequest<unknown>("/member/getAll");
 };
 
 //  增加或修改会员列表
@@ -64,17 +64,17 @@ export const deleteMemberListData = (ids: Query) => {
 };
 // 获取充值记录列表数据
 export const getUserRecharge = (params: Query) => {
-  return getRequest<VoRow>("/wallet/recharge", params);
+  return getRequest<unknown>("/wallet/recharge", params);
 };
 
 // 获取预存款明细列表数据
 export const getUserDeposit = (params: Query) => {
-  return getRequest<VoRow>("/deposit", params);
+  return getRequest<unknown>("/deposit", params);
 };
 
 // 获取提现申请列表数据
 export const getUserWithdrawApply = (params: Query) => {
-  return getRequest<VoRow>("/members/withdraw-apply", params);
+  return getRequest<unknown>("/members/withdraw-apply", params);
 };
 
 // 审核提现申请

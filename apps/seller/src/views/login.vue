@@ -120,6 +120,7 @@
 <script setup lang="ts">
 import loginBgUrl from "@/assets/login-bg.jpg";
 import loginLogoUrl from "@/assets/logo-lilishop.png";
+import { asObject } from "@/types/vo/common";
 import { computed, reactive, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { User, Lock, Iphone, Message } from "@element-plus/icons-vue";
@@ -235,7 +236,7 @@ function afterLogin(res: LoginResult): void {
   setStore(STORAGE_KEYS.refreshToken, res.result?.refreshToken ?? "");
 
   userMsg({})
-    .then((res: { success: boolean; result?: Record<string, unknown> }) => {
+    .then((res) => {
       if (res.success) {
         setStore("saveLogin", saveLogin.value);
         const profile = util.pickSellerProfile(
@@ -250,7 +251,7 @@ function afterLogin(res: LoginResult): void {
         }
 
         util.initRouter();
-        appStore.setAvatarPath(String(res.result?.storeLogo ?? ""));
+        appStore.setAvatarPath(String(asObject(res.result).storeLogo ?? ""));
 
         const rawRedirect = route.query.redirect;
         const redirectRouter = Array.isArray(rawRedirect)

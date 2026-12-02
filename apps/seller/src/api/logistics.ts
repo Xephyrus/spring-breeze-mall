@@ -11,7 +11,6 @@ import type { Query } from "@/types/api";
 
 
 import type { PageRows } from "@/types/vo/common";
-import type { VoRow } from "@/types/vo/common";
 // 分页获取物流公司
 export const getLogisticsPage = (params: Query) => {
   return getRequest<PageRows>(`/other/logistics/getByPage`, params);
@@ -26,7 +25,7 @@ export const addLogistics = (params: Query) => {
 };
 // 通过id查询详情
 export const getLogisticsDetail = (id: string | number) => {
-  return getRequest<VoRow>(`/other/logistics/get/${id}`);
+  return getRequest<unknown>(`/other/logistics/get/${id}`);
 };
 // 编辑
 export const updateLogistics = (id: string | number, params: Query) => {
@@ -34,7 +33,7 @@ export const updateLogistics = (id: string | number, params: Query) => {
 };
 
 /** 获取商家已选择物流公司并且使用电子面单列表 */
-export const getCheckedOn = <T = VoRow>(params: Query = {}) => {
+export const getCheckedOn = <T = unknown>(params: Query = {}) => {
   return getRequest<T[]>(`/other/logistics/getCheckedFaceSheet`, params);
 }
 

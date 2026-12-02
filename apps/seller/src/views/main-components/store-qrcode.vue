@@ -37,6 +37,7 @@
 </template>
 
 <script setup lang="ts">
+import { asObject } from "@/types/vo/common";
 import { computed, ref } from "vue";
 import Cookies from "js-cookie";
 import vueQr from "vue-qr";
@@ -99,7 +100,7 @@ function loadCodes() {
   initStore();
   getBaseSite()
     .then((res) => {
-      const data = parseSettingValue(res && res.result && res.result.settingValue);
+      const data = parseSettingValue(res && res.result && asObject(res.result).settingValue);
       const fallback = (typeof window !== "undefined" ? window.BASE : undefined) ?? ({} as SellerBaseConfig);
       // wap/站点地址常配官网，H5、PC 店铺页用买家端域名
       wapUrl.value = fallback.WAP_URL || data.staticPageWapAddress || "";

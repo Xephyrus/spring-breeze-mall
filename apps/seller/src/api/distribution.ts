@@ -5,10 +5,9 @@ import type { Query } from "@/types/api";
 
 
 import type { PageRows } from "@/types/vo/common";
-import type { VoRow } from "@/types/vo/common";
 //获取分销商品列表
 export const getDistributionGoods = (params: Query) => {
-  return getRequest<VoRow>('/distribution/goods', params)
+  return getRequest<unknown>('/distribution/goods', params)
 }
 
 // 取消分销商品
@@ -58,13 +57,13 @@ export const saveDistributionSetting = (params: Query) => {
 
 //获取分销设置
 export const getDistributionSetting = (id: string | number, params: Query) => {
-    return getRequest<VoRow>(`/distribution/setting/get/${id}`, params)
+    return getRequest<unknown>(`/distribution/setting/get/${id}`, params)
 }
 
 
 //获取分销订单列表
 export const getDistributionOrder = (params: Query) => {
-    return getRequest<VoRow>('/distribution/order', params)
+    return getRequest<unknown>('/distribution/order', params)
 }
 
 

@@ -3,10 +3,9 @@ import { getRequest, postRequest, putRequest, deleteRequest, postRequestWithNoFo
 import type { Query } from "@/types/api";
 
 import type { PageRows } from "@/types/vo/common";
-import type { VoRow } from "@/types/vo/common";
 // 下载待发货的订单列表
 export const verificationCode = (verificationCode: Query) => {
-  return getRequest<VoRow>(`/order/order/getOrderByVerificationCode/${verificationCode}`);
+  return getRequest<unknown>(`/order/order/getOrderByVerificationCode/${verificationCode}`);
 };
 
 // 下载待发货的订单列表
@@ -15,7 +14,7 @@ export const downLoadDeliverExcel = (params: Query) => {
 };
 // 导出待发货订单
 export const queryExportOrder = (params: Query) => {
-  return getRequest<VoRow>(`/order/order/queryExportOrder`, params);
+  return getRequest<unknown>(`/order/order/queryExportOrder`, params);
 };
 
 /** 电子面单返回（快递鸟/快递100 返回 printTemplate + logisticCode；顺丰流程带 url/token） */
@@ -39,7 +38,7 @@ export const uploadDeliverExcel = (params: Query) => {
 
 // 获取普通订单列表
 export const getOrderList = (params: Query) => {
-  return getRequest<VoRow>(`/order/order`, params);
+  return getRequest<unknown>(`/order/order`, params);
 };
 
 //  导出订单列表
@@ -48,7 +47,7 @@ export const exportOrder = (params: Query) => {
 };
 
 // 获取普通订单详细信息
-export const getOrderDetail = <T = VoRow>(sn: string | number) => {
+export const getOrderDetail = <T = unknown>(sn: string | number) => {
   return getRequest<T>(`/order/order/${sn}`);
 };
 
@@ -74,13 +73,13 @@ export const editOrderConsignee = (sn: string | number, params: Query) => {
 };
 //获取投诉列表
 export const getComplainPage = (params: Query) => {
-  return getRequest<VoRow>(`/order/complain`, params);
+  return getRequest<unknown>(`/order/complain`, params);
 };
 export const getOrderComplain = getComplainPage;
 
 //获取投诉详情
 export const getComplainDetail = (id: string | number) => {
-  return getRequest<VoRow>(`/order/complain/${id}`);
+  return getRequest<unknown>(`/order/complain/${id}`);
 };
 export const getOrderComplainDetail = getComplainDetail;
 
@@ -107,7 +106,7 @@ export const appeal = (params: Query) => {
 
 //获取订单日志
 export const getOrderLog = (sn: Query, params: Query) => {
-  return getRequest<VoRow>(`/orderLog/${sn}`, params);
+  return getRequest<unknown>(`/orderLog/${sn}`, params);
 };
 
 // 订单发货（整单 / 拆单 / 无需配送）
@@ -123,7 +122,7 @@ export const orderShunFengDelivery = (sn: Query) => {
 };
 
 // 获取商家选中的物流公司
-export const getLogisticsChecked = <T = VoRow>() => {
+export const getLogisticsChecked = <T = unknown>() => {
   return getRequest<T[]>(`/other/logistics/getChecked`);
 };
 
@@ -133,7 +132,7 @@ export const orderTake = (sn: string | number, verificationCode: string | number
 };
 
 export const previewVerification = (code: string | number) => {
-  return getRequest<VoRow>(`/order/order/verification/preview`, { code });
+  return getRequest<unknown>(`/order/order/verification/preview`, { code });
 };
 
 export const confirmVerification = (code: string | number) => {
@@ -141,18 +140,18 @@ export const confirmVerification = (code: string | number) => {
 };
 
 export const getVerificationRecords = (params: Query) => {
-  return getRequest<VoRow>(`/order/order/verification/records`, params);
+  return getRequest<unknown>(`/order/order/verification/records`, params);
 };
 
 // 售后服务单
 export const afterSaleOrderPage = (params: Query) => {
-  return getRequest<VoRow>(`/order/afterSale/page`, params);
+  return getRequest<unknown>(`/order/afterSale/page`, params);
 };
 export const getAfterSaleOrderPage = afterSaleOrderPage;
 
 // 售后服务单详情
 export const afterSaleOrderDetail = (sn: string | number) => {
-  return getRequest<VoRow>(`/order/afterSale/${sn}`);
+  return getRequest<unknown>(`/order/afterSale/${sn}`);
 };
 export const getAfterSaleOrderDetail = afterSaleOrderDetail;
 
@@ -178,7 +177,7 @@ export const editAfterSaleReason = (id: string | number, params: Query) => {
 
 // 售后单商家收货信息
 export const storeAddress = (sn: string | number, params: Query = {}) => {
-  return getRequest<VoRow>(`/order/afterSale/getStoreAfterSaleAddress/${sn}`, params);
+  return getRequest<unknown>(`/order/afterSale/getStoreAfterSaleAddress/${sn}`, params);
 };
 
 // 售后退款
@@ -201,25 +200,25 @@ export const afterSaleSellerDelivery = (sn: Query, params: Query) => {
   return postRequest<null>(`/order/afterSale/${sn}/delivery`, params);
 };
 //查询物流
-export const getTraces = <T = VoRow>(sn: string | number, params: Query = {}) => {
+export const getTraces = <T = unknown>(sn: string | number, params: Query = {}) => {
   return getRequest<T>(`/order/order/getTraces/${sn}`, params);
 };
 //售后单查询物流
 export const getSellerDeliveryTraces = (sn: Query, params: Query) => {
-  return getRequest<VoRow>(`/order/afterSale/getSellerDeliveryTraces/${sn}`, params);
+  return getRequest<unknown>(`/order/afterSale/getSellerDeliveryTraces/${sn}`, params);
 };
 //售后单查询物流
 export const getAfterSaleTraces = (sn: string | number, params: Query = {}) => {
-  return getRequest<VoRow>(`/order/afterSale/getDeliveryTraces/${sn}`, params);
+  return getRequest<unknown>(`/order/afterSale/getDeliveryTraces/${sn}`, params);
 };
 //获取发票列表
 export const getReceiptPage = (params: Query) => {
-  return getRequest<VoRow>(`/trade/receipt`, params);
+  return getRequest<unknown>(`/trade/receipt`, params);
 };
 
 //获取发票详情
 export const getReceiptDetail = (id: string | number) => {
-  return getRequest<VoRow>(`/trade/receipt/get/${id}`);
+  return getRequest<unknown>(`/trade/receipt/get/${id}`);
 };
 
 //开发票
@@ -228,21 +227,21 @@ export const invoicing = (id: string | number, params: Query) => {
 };
 
 //查询包裹列表
-export const getPackage = <T = VoRow>(orderSn: string | number) => {
+export const getPackage = <T = unknown>(orderSn: string | number) => {
   return getRequest<T[]>(`/order/order/getPackage/${orderSn}`);
 }
 
 //查询物流
 export const getTracesList = (sn: Query) => {
-  return getRequest<VoRow>(`/order/order/getTracesList/${sn}`);
+  return getRequest<unknown>(`/order/order/getTracesList/${sn}`);
 }
 
 // 获取订单数量统计
 export const getOrderNum = (params: Query) => {
-  return getRequest<VoRow>(`/order/order/orderNum`, params);
+  return getRequest<unknown>(`/order/order/orderNum`, params);
 }
 
 // 获取售后数量统计
 export const getAfterSaleNumVO = (params: Query) => {
-  return getRequest<VoRow>(`/order/afterSale/afterSaleNumVO`, params);
+  return getRequest<unknown>(`/order/afterSale/afterSaleNumVO`, params);
 }
