@@ -108,17 +108,17 @@ import GoodsThumb from "@/components/goods/goods-thumb.vue";
 import * as apiGoods from "@/api/goods";
 import TopBar from '@/components/index-decorate/components/top-bar.vue';
 import SearchHeader from '@/components/index-decorate/components/search-header.vue';
-import { asObject, asPage, asArray, asVo, asDict } from "@/types/vo/common";
-import type { DynRow } from "@/types/vo/common";
+import { asPage } from "@/types/vo/common";
+import type { GoodsSku, PageQuery } from "@/types/vo/common";
 
 const route = useRoute();
 const router = useRouter();
 
 const sortIndex = ref(0); // 排序状态
 const priceSortIndex = ref(4);
-const sortPriceIndex = ref<DynRow>(false); // 判断价格升序还是降序
+const sortPriceIndex = ref<false | "asc" | "desc">(false); // 判断价格升序还是降序
 const searched = ref(false);
-const recommendList = ref<DynRow[]>([]);
+const recommendList = ref<GoodsSku[]>([]);
 // 排序类型
 const goodsTool = [
   { title: "综合", en: "" },
@@ -126,11 +126,11 @@ const goodsTool = [
   { title: "评论数", en: "commentNum" },
   { title: "新品", en: "releaseTime" },
 ];
-const goodsList = ref<DynRow[]>([]); // 商品列表
+const goodsList = ref<GoodsSku[]>([]); // 商品列表
 const loading = ref(false); // 加载状态
 const total = ref(0); // 列表总数
 // 请求参数
-const params = reactive<DynRow>({
+const params = reactive<PageQuery>({
   pageNumber: 1,
   pageSize: 20,
   categoryId: "",
@@ -251,8 +251,9 @@ function getGoodsList() {
     .then((res) => {
       loading.value = false;
       if (res.success) {
-        goodsList.value = asPage(res.result).records || [];
-        total.value = asPage(res.result).total;
+        const page = asPage<GoodsSku>(res.result);
+        goodsList.value = page.records || [];
+        total.value = page.total || 0;
         if (!goodsList.value.length) loadRecommend();
       }
     })
@@ -270,7 +271,7 @@ function loadRecommend() {
   apiGoods
     .goodsList({ pageNumber: 1, pageSize: 10, sort: "buyCount", order: "desc" })
     .then((res) => {
-      if (res.success) recommendList.value = asPage(res.result).records || [];
+      if (res.success) recommendList.value = asPage<GoodsSku>(res.result).records || [];
     })
     .catch(() => {
       // 推荐列表为可选数据，加载失败不阻塞搜索页

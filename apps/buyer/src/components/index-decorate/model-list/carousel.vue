@@ -83,8 +83,7 @@
 </template>
 
 <script setup lang="ts">
-import { asArray, asDict, asPage } from "@/types/vo/common";
-import type { DynRow } from "@/types/vo/common";
+import type { MemberInfo, VoRow } from "@/types/vo/common";
 import { computed, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import { Modal } from "@/utils/message";
@@ -107,8 +106,8 @@ const displaySlides = computed(() => {
   return carouselList.value.filter((item) => item && item.img);
 });
 
-const userInfo = ref<DynRow>({}); // 用户信息
-const entranceList = ref<DynRow[]>([
+const userInfo = ref<MemberInfo>({}); // 用户信息
+const entranceList = ref<VoRow[]>([
   {
     icon: "collage",
     label: "宝贝收藏",
@@ -130,7 +129,7 @@ const entranceList = ref<DynRow[]>([
     path: "/home/my-tracks"
   },
 ]);
-const appendList = ref<DynRow[]>([
+const appendList = ref<VoRow[]>([
   {
     icon: "support",
     label: "帮助中心",
@@ -152,7 +151,7 @@ const appendList = ref<DynRow[]>([
     path: "/home/msg-list"
   },
 ]);
-const recentList = ref<DynRow[]>([
+const recentList = ref<VoRow[]>([
   {
     value: "0",
     label: "购物车"

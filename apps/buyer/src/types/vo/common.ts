@@ -17,6 +17,7 @@ export type {
   CollectRow,
   ComplainRow,
   CouponRow,
+  DecorateRow,
   DecorateSelected,
   GiftCardRow,
   GoodsSku,

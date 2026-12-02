@@ -11,7 +11,7 @@
                       <el-card shadow="never" v-for="(item, index) in autoCoupList" :key="index" style="margin: 10px 15px">
                             <span v-if="item.couponType === 'PRICE'" class="fontsize_12 global_color" style="font-size: 15px;">￥<span class="price">{{ $filters.unitPrice(item.price) }}</span></span>
                             <span v-if="item.couponType === 'DISCOUNT'" class="fontsize_12 global_color" style="font-size: 15px;"><span class="price">{{item.discount}}</span>折</span>
-                            <span class="describe" style="font-size: 15px;margin-left: 5px;">{{ item.consumeThreshold > 0 ? '满' + item.consumeThreshold + '元可用' : '无门槛使用' }}</span>
+                            <span class="describe" style="font-size: 15px;margin-left: 5px;">{{ Number(item.consumeThreshold) > 0 ? '满' + item.consumeThreshold + '元可用' : '无门槛使用' }}</span>
                             <p style="font-size: 14px;">使用范围：{{useScope(item.scopeType, item.storeName)}}</p>
                             <p style="font-size: 14px;">有效期：{{item.endTime}}</p>
                       </el-card>
@@ -47,8 +47,8 @@
 </template>
 
 <script setup lang="ts">
-import { asDict, asArray, asPage } from "@/types/vo/common";
-import type { DynRow } from "@/types/vo/common";
+import { asDict, asArray } from "@/types/vo/common";
+import type { CouponRow, VoRow } from "@/types/vo/common";
 import { onMounted, onUnmounted, ref, computed } from "vue";
 import Search from '@/components/search.vue';
 import ModelForm from '@/components/index-decorate/model-form.vue';
@@ -68,10 +68,10 @@ const props = defineProps({
   },
 });
 
-const autoCoupList = ref<DynRow[]>([]);
+const autoCoupList = ref<CouponRow[]>([]);
 const showCpmodel = ref(false);
-const modelFormData = ref<DynRow>({ list: [] }); // 楼层装修数据
-const topAdvert = ref<DynRow>({}); // 顶部广告
+const modelFormData = ref<VoRow>({ list: [] }); // 楼层装修数据
+const topAdvert = ref<VoRow>({}); // 顶部广告
 const showNav = ref(false); // 是否展示分类栏
 const topSearchShow = ref(false); // 滚动后顶部搜索栏展示
 const carouselLarge = ref(false); // 不同轮播分类尺寸
@@ -141,7 +141,7 @@ function getcps() {
   let datas = data.getDate();
   getAutoCoup().then(res => { //调用自动发券
     if (res.success) {
-      autoCoupList.value.push(...(asArray<DynRow>(res.result) || []));
+      autoCoupList.value.push(...(asArray<CouponRow>(res.result) || []));
       let objs = {};
       autoCoupList.value = autoCoupList.value.reduce((cur, next) => {
         //对象去重
@@ -152,7 +152,7 @@ function getcps() {
           }
         }
         return cur;
-      }, []);
+      }, [] as CouponRow[]);
       if (autoCoupList.value && autoCoupList.value.length > 0) {
         showCpmodel.value = true;
       }

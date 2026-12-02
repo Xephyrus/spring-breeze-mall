@@ -39,7 +39,7 @@
               <div>
                 <span v-if="coupon.couponType === 'PRICE'" class="fontsize_12 global_color">￥<span class="price">{{ $filters.unitPrice(coupon.price) }}</span></span>
                 <span v-if="coupon.couponType === 'DISCOUNT'" class="fontsize_12 global_color"><span class="price">{{coupon.couponDiscount}}</span>折</span>
-                <span class="describe">{{ coupon.consumeThreshold > 0 ? '满' + coupon.consumeThreshold + '元可用' : '无门槛使用' }}</span>
+                <span class="describe">{{ Number(coupon.consumeThreshold) > 0 ? '满' + coupon.consumeThreshold + '元可用' : '无门槛使用' }}</span>
               </div>
               <p>使用范围：{{useScope(coupon.scopeType, coupon.storeName)}}</p>
               <p>有效期：{{coupon.endTime}}</p>
@@ -79,8 +79,8 @@
 </template>
 
 <script setup lang="ts">
-import { asArray, asDict, asPage } from "@/types/vo/common";
-import type { DynRow } from "@/types/vo/common";
+import { asDict, asPage } from "@/types/vo/common";
+import type { CartGoods, CollectRow, CouponRow, OrderRow } from "@/types/vo/common";
 import { ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { Message, Modal } from "@/utils/message";
@@ -104,11 +104,11 @@ const router = useRouter()
 const appStore = useAppStore()
 
 const loading = ref(false) // 控制spin显隐
-const cartList = ref<DynRow[]>([]) // 购物车列表
-const couponList = ref<DynRow[]>([]) // 优惠券列表
-const orderList = ref<DynRow[]>([]) // 订单列表
-const collectList = ref<DynRow[]>([]) // 收藏列表
-const tracksList = ref<DynRow[]>([]) // 足迹列表
+const cartList = ref<CartGoods[]>([]) // 购物车列表
+const couponList = ref<CouponRow[]>([]) // 优惠券列表
+const orderList = ref<OrderRow[]>([]) // 订单列表
+const collectList = ref<CollectRow[]>([]) // 收藏列表
+const tracksList = ref<CollectRow[]>([]) // 足迹列表
 const orderStatusList = ref([ // 订单状态
   {
     name: '未付款',
@@ -164,8 +164,8 @@ function getCartList () { // 获取购物车列表
   loading.value = true
   cartGoodsAll().then(res => {
     loading.value = false
-    const result = res.result as DynRow
-    cartList.value = result?.skuList ?? []
+    const result = asDict(res.result)
+    cartList.value = (result?.skuList as CartGoods[]) ?? []
   })
 }
 // 删除商品
@@ -254,8 +254,8 @@ function getCouponList () { // 获取优惠券列表
   fetchCouponList(params).then(res => {
     loading.value = false
     if (res.success) {
-      const result = res.result as DynRow
-      couponList.value = result?.records ?? []
+      const result = asDict(res.result)
+      couponList.value = (result?.records as CouponRow[]) ?? []
     }
   }).catch(() => { loading.value = false })
 }
@@ -269,8 +269,8 @@ function getOrderList () { // 获取订单列表
   fetchOrderList(params).then(res => {
     loading.value = false
     if (res.success) {
-      const result = res.result as DynRow
-      orderList.value = result?.records ?? [];
+      const result = asDict(res.result)
+      orderList.value = (result?.records as OrderRow[]) ?? [];
     }
   });
 }
@@ -283,8 +283,8 @@ function getCollectList () { // 获取收藏列表
   loading.value = true
   fetchCollectList(params).then(res => {
     loading.value = false
-    const result = res.result as DynRow
-    collectList.value = result?.records ?? []
+    const result = asDict(res.result)
+    collectList.value = (result?.records as CollectRow[]) ?? []
   })
 }
 function cancelCollect (id) { // 取消商品收藏
@@ -302,8 +302,8 @@ function getTracksList () { // 获取足迹列表
   }
   loading.value = true
   fetchTracksList(params).then(res => {
-    const result = res.result as DynRow
-    tracksList.value = result?.records ?? []
+    const result = asDict(res.result)
+    tracksList.value = (result?.records as CollectRow[]) ?? []
     loading.value = false
   }).catch(() => { loading.value = false })
 }
