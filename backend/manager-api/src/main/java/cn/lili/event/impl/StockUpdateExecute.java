@@ -17,7 +17,7 @@ import cn.lili.modules.order.order.entity.enums.PayStatusEnum;
 import cn.lili.modules.order.order.entity.enums.OrderStatusEnum;
 import cn.lili.modules.order.order.entity.vo.OrderDetailVO;
 import cn.lili.modules.order.order.service.OrderService;
-import cn.lili.modules.promotion.entity.dos.KanjiaActivity;
+import cn.lili.modules.promotion.entity.dos.BargainActivity;
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.modules.goods.entity.enums.GoodsTypeEnum;
 import cn.lili.modules.stock.entity.dto.StockFlowMessage;
@@ -26,11 +26,11 @@ import cn.lili.modules.stock.entity.enums.StockFlowTypeEnum;
 import cn.lili.modules.stock.event.StockFlowEvent;
 import org.springframework.context.ApplicationEventPublisher;
 import cn.lili.modules.promotion.entity.dos.PromotionGoods;
-import cn.lili.modules.promotion.entity.dto.KanjiaActivityGoodsDTO;
+import cn.lili.modules.promotion.entity.dto.BargainActivityGoodsDTO;
 import cn.lili.modules.promotion.entity.dto.search.PromotionGoodsSearchParams;
 import cn.lili.modules.promotion.entity.vos.PointsGoodsVO;
-import cn.lili.modules.promotion.service.KanjiaActivityGoodsService;
-import cn.lili.modules.promotion.service.KanjiaActivityService;
+import cn.lili.modules.promotion.service.BargainActivityGoodsService;
+import cn.lili.modules.promotion.service.BargainActivityService;
 import cn.lili.modules.promotion.service.PointsGoodsService;
 import cn.lili.modules.promotion.service.PromotionGoodsService;
 import lombok.extern.slf4j.Slf4j;
@@ -106,9 +106,9 @@ public class StockUpdateExecute implements OrderStatusChangeEvent {
     private Cache<Object> cache;
 
     @Autowired
-    private KanjiaActivityService kanjiaActivityService;
+    private BargainActivityService kanjiaActivityService;
     @Autowired
-    private KanjiaActivityGoodsService kanjiaActivityGoodsService;
+    private BargainActivityGoodsService kanjiaActivityGoodsService;
     @Autowired
     private PointsGoodsService pointsGoodsService;
 
@@ -392,8 +392,8 @@ public class StockUpdateExecute implements OrderStatusChangeEvent {
                             .ifPresent(promotionTypeEnum -> {
                                 String promotionId = orderItem.getPromotionId().split(",")[currentIndex];
                                 if (promotionTypeEnum.equals(PromotionTypeEnum.KANJIA)) {
-                                    KanjiaActivity kanjiaActivity = kanjiaActivityService.getById(promotionId);
-                                    KanjiaActivityGoodsDTO kanjiaActivityGoodsDTO =
+                                    BargainActivity kanjiaActivity = kanjiaActivityService.getById(promotionId);
+                                    BargainActivityGoodsDTO kanjiaActivityGoodsDTO =
                                             kanjiaActivityGoodsService.getKanjiaGoodsDetail(kanjiaActivity.getKanjiaActivityGoodsId());
                                     Integer stock = Integer.parseInt(cache.get(
                                             PromotionGoodsService.getPromotionGoodsStockCacheKey(
@@ -512,8 +512,8 @@ public class StockUpdateExecute implements OrderStatusChangeEvent {
 
                                 //修改砍价商品库存
                                 if (promotionTypeEnum.equals(PromotionTypeEnum.KANJIA)) {
-                                    KanjiaActivity kanjiaActivity = kanjiaActivityService.getById(promotionId);
-                                    KanjiaActivityGoodsDTO kanjiaActivityGoodsDTO = kanjiaActivityGoodsService.getKanjiaGoodsDetail(kanjiaActivity.getKanjiaActivityGoodsId());
+                                    BargainActivity kanjiaActivity = kanjiaActivityService.getById(promotionId);
+                                    BargainActivityGoodsDTO kanjiaActivityGoodsDTO = kanjiaActivityGoodsService.getKanjiaGoodsDetail(kanjiaActivity.getKanjiaActivityGoodsId());
 
                                     Integer stock = Integer.parseInt(cache.get(PromotionGoodsService.getPromotionGoodsStockCacheKey(promotionTypeEnum, promotionId, orderItem.getSkuId())).toString());
                                     kanjiaActivityGoodsDTO.setStock(stock);
@@ -619,8 +619,8 @@ public class StockUpdateExecute implements OrderStatusChangeEvent {
                                 String promotionId = orderItem.getPromotionId().split(",")[currentIndex];
                                 //修改砍价商品库存
                                 if (promotionTypeEnum.equals(PromotionTypeEnum.KANJIA)) {
-                                    KanjiaActivity kanjiaActivity = kanjiaActivityService.getById(promotionId);
-                                    KanjiaActivityGoodsDTO kanjiaActivityGoodsDTO = kanjiaActivityGoodsService.getKanjiaGoodsDetail(kanjiaActivity.getKanjiaActivityGoodsId());
+                                    BargainActivity kanjiaActivity = kanjiaActivityService.getById(promotionId);
+                                    BargainActivityGoodsDTO kanjiaActivityGoodsDTO = kanjiaActivityGoodsService.getKanjiaGoodsDetail(kanjiaActivity.getKanjiaActivityGoodsId());
 
                                     Integer stock = Integer.parseInt(cache.get(PromotionGoodsService.getPromotionGoodsStockCacheKey(promotionTypeEnum, promotionId, orderItem.getSkuId())).toString());
                                     kanjiaActivityGoodsDTO.setStock(stock);

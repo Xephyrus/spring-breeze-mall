@@ -25,7 +25,7 @@ import cn.lili.modules.order.cart.render.CartRenderStep;
 import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.order.order.service.OrderService;
 import cn.lili.modules.promotion.entity.dos.Coupon;
-import cn.lili.modules.promotion.entity.dos.Pintuan;
+import cn.lili.modules.promotion.entity.dos.GroupBuy;
 import cn.lili.modules.promotion.entity.dos.PointsGoods;
 import cn.lili.modules.promotion.entity.vos.CouponVO;
 import cn.lili.modules.promotion.service.PromotionGoodsService;
@@ -226,7 +226,7 @@ public class CheckDataRender implements CartRenderStep {
             if (tradeDTO.getSkuList().get(0).getPromotionMap() != null && !tradeDTO.getSkuList().get(0).getPromotionMap().isEmpty()) {
                 Optional<Map.Entry<String, Object>> pintuanPromotions = tradeDTO.getSkuList().get(0).getPromotionMap().entrySet().stream().filter(i -> i.getKey().contains(PromotionTypeEnum.PINTUAN.name())).findFirst();
                 if (pintuanPromotions.isPresent()) {
-                    Pintuan pintuan = JSON.parseObject(JSON.toJSONString(pintuanPromotions.get().getValue()), Pintuan.class);
+                    GroupBuy pintuan = JSON.parseObject(JSON.toJSONString(pintuanPromotions.get().getValue()), GroupBuy.class);
                     Integer limitNum = pintuan.getLimitNum();
                     for (CartSkuVO cartSkuVO : tradeDTO.getSkuList()) {
                         if (limitNum != 0 && cartSkuVO.getNum() > limitNum) {

@@ -40,7 +40,7 @@ public class PromotionServiceImpl implements PromotionService {
     private PromotionGoodsService promotionGoodsService;
 
     @Autowired
-    private KanjiaActivityGoodsService kanjiaActivityGoodsService;
+    private BargainActivityGoodsService kanjiaActivityGoodsService;
 
     /**
      * 获取当前进行的所有促销活动信息（满额活动按子类型拆分为 FULL_MINUS、FULL_RATE、FULL_GIFT 供装修组件选择，同时保留 FULL_DISCOUNT 兼容）

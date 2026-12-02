@@ -25,7 +25,7 @@ public class SkuPromotionQuerySupport {
     private static final String SKU_ID_COLUMN = "sku_id";
     private final PromotionGoodsMapper promotionGoodsMapper;
     private final CouponMapper couponMapper;
-    private final PintuanMapper pintuanMapper;
+    private final GroupBuyMapper pintuanMapper;
     private final FullDiscountMapper fullDiscountMapper;
     private final SeckillMapper seckillMapper;
     private final SeckillApplyMapper seckillApplyMapper;
@@ -46,7 +46,7 @@ public class SkuPromotionQuerySupport {
      */
     public SkuPromotionQuerySupport(PromotionGoodsMapper promotionGoodsMapper,
             CouponMapper couponMapper,
-            PintuanMapper pintuanMapper,
+            GroupBuyMapper pintuanMapper,
             FullDiscountMapper fullDiscountMapper,
             SeckillMapper seckillMapper,
             SeckillApplyMapper seckillApplyMapper,
@@ -133,7 +133,7 @@ public class SkuPromotionQuerySupport {
                     promotionMap.put(esPromotionKey, coupon);
                     break;
                 case PINTUAN:
-                    Pintuan pintuan = pintuanMapper.selectById(promotionGoods.getPromotionId());
+                    GroupBuy pintuan = pintuanMapper.selectById(promotionGoods.getPromotionId());
                     promotionMap.put(esPromotionKey, pintuan);
                     break;
                 case FULL_DISCOUNT:

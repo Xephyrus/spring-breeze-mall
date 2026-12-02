@@ -3,7 +3,7 @@ package cn.lili.modules.promotion.entity.dos;
 import cn.hutool.core.bean.BeanUtil;
 import cn.lili.common.enums.PromotionTypeEnum;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
-import cn.lili.modules.promotion.entity.dto.KanjiaActivityGoodsDTO;
+import cn.lili.modules.promotion.entity.dto.BargainActivityGoodsDTO;
 import cn.lili.modules.promotion.entity.enums.PromotionsScopeTypeEnum;
 import cn.lili.mybatis.BaseEntity;
 import com.baomidou.mybatisplus.annotation.TableField;
@@ -135,7 +135,7 @@ public class PromotionGoods extends BaseEntity {
     }
 
 
-    public PromotionGoods(KanjiaActivityGoodsDTO kanjiaActivityGoodsDTO) {
+    public PromotionGoods(BargainActivityGoodsDTO kanjiaActivityGoodsDTO) {
         if (kanjiaActivityGoodsDTO != null) {
             BeanUtil.copyProperties(kanjiaActivityGoodsDTO, this, "id");
             BeanUtil.copyProperties(kanjiaActivityGoodsDTO.getGoodsSku(), this, "id");

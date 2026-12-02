@@ -16,12 +16,12 @@ import cn.lili.modules.order.cart.entity.vo.CartVO;
 import cn.lili.modules.order.cart.render.CartRenderStep;
 import cn.lili.modules.order.order.entity.dto.DiscountPriceItem;
 import cn.lili.modules.order.order.entity.dto.PriceDetailDTO;
-import cn.lili.modules.promotion.entity.dto.search.KanjiaActivitySearchParams;
-import cn.lili.modules.promotion.entity.enums.KanJiaStatusEnum;
+import cn.lili.modules.promotion.entity.dto.search.BargainActivitySearchParams;
+import cn.lili.modules.promotion.entity.enums.BargainStatusEnum;
 import cn.lili.modules.promotion.entity.vos.PromotionSkuVO;
-import cn.lili.modules.promotion.entity.vos.kanjia.KanjiaActivityVO;
-import cn.lili.modules.promotion.service.KanjiaActivityGoodsService;
-import cn.lili.modules.promotion.service.KanjiaActivityService;
+import cn.lili.modules.promotion.entity.vos.bargain.BargainActivityVO;
+import cn.lili.modules.promotion.service.BargainActivityGoodsService;
+import cn.lili.modules.promotion.service.BargainActivityService;
 import cn.lili.modules.promotion.service.PointsGoodsService;
 import cn.lili.modules.promotion.service.PromotionGoodsService;
 import com.alibaba.fastjson2.JSON;
@@ -45,10 +45,10 @@ public class SkuPromotionRender implements CartRenderStep {
 
 
     @Autowired
-    private KanjiaActivityService kanjiaActivityService;
+    private BargainActivityService kanjiaActivityService;
 
     @Autowired
-    private KanjiaActivityGoodsService kanjiaActivityGoodsService;
+    private BargainActivityGoodsService kanjiaActivityGoodsService;
 
     @Autowired
     private PointsGoodsService pointsGoodsService;
@@ -143,12 +143,12 @@ public class SkuPromotionRender implements CartRenderStep {
             case KANJIA:
                 for (CartVO cartVO : tradeDTO.getCartList()) {
                     for (CartSkuVO cartSkuVO : cartVO.getCheckedSkuList()) {
-                        KanjiaActivitySearchParams kanjiaActivitySearchParams = new KanjiaActivitySearchParams();
+                        BargainActivitySearchParams kanjiaActivitySearchParams = new BargainActivitySearchParams();
                         kanjiaActivitySearchParams.setGoodsSkuId(cartSkuVO.getGoodsSku().getId());
                         kanjiaActivitySearchParams.setMemberId(Objects.requireNonNull(UserContext.getCurrentUser()).getId());
                         kanjiaActivitySearchParams.setKanjiaActivityId(cartSkuVO.getKanjiaId());
-                        kanjiaActivitySearchParams.setStatus(KanJiaStatusEnum.SUCCESS.name());
-                        KanjiaActivityVO kanjiaActivityVO = kanjiaActivityService.getKanjiaActivityVO(kanjiaActivitySearchParams);
+                        kanjiaActivitySearchParams.setStatus(BargainStatusEnum.SUCCESS.name());
+                        BargainActivityVO kanjiaActivityVO = kanjiaActivityService.getKanjiaActivityVO(kanjiaActivitySearchParams);
                         //可以砍价金额购买，则处理信息
                         if (Boolean.TRUE.equals(kanjiaActivityVO.getPass())) {
                             cartSkuVO.setKanjiaId(kanjiaActivityVO.getId());

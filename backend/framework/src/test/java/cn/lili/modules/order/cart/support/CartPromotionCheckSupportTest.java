@@ -14,7 +14,7 @@ import cn.lili.modules.member.service.MemberService;
 import cn.lili.modules.order.cart.entity.enums.CartTypeEnum;
 import cn.lili.modules.order.cart.entity.vo.CartSkuVO;
 import cn.lili.modules.promotion.entity.vos.PointsGoodsVO;
-import cn.lili.modules.promotion.service.KanjiaActivityService;
+import cn.lili.modules.promotion.service.BargainActivityService;
 import cn.lili.modules.promotion.service.PointsGoodsService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -38,7 +38,7 @@ class CartPromotionCheckSupportTest {
 
     private GoodsSkuService goodsSkuService;
     private CardKeyService cardKeyService;
-    private KanjiaActivityService kanjiaActivityService;
+    private BargainActivityService kanjiaActivityService;
     private PointsGoodsService pointsGoodsService;
     private MemberService memberService;
     private CartPromotionCheckSupport checkSupport;
@@ -47,7 +47,7 @@ class CartPromotionCheckSupportTest {
     void setUp() {
         goodsSkuService = mock(GoodsSkuService.class);
         cardKeyService = mock(CardKeyService.class);
-        kanjiaActivityService = mock(KanjiaActivityService.class);
+        kanjiaActivityService = mock(BargainActivityService.class);
         pointsGoodsService = mock(PointsGoodsService.class);
         memberService = mock(MemberService.class);
         checkSupport = new CartPromotionCheckSupport(

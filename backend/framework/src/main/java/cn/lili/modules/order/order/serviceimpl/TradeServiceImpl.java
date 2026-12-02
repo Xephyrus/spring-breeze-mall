@@ -23,7 +23,7 @@ import cn.lili.modules.order.order.mapper.TradeMapper;
 import cn.lili.modules.order.order.service.OrderService;
 import cn.lili.modules.order.order.service.TradeService;
 import cn.lili.modules.promotion.service.CouponService;
-import cn.lili.modules.promotion.service.KanjiaActivityService;
+import cn.lili.modules.promotion.service.BargainActivityService;
 import cn.lili.modules.promotion.service.MemberCouponService;
 import cn.lili.rocketmq.tags.OrderTagsEnum;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -71,7 +71,7 @@ public class TradeServiceImpl extends ServiceImpl<TradeMapper, Trade> implements
     @Autowired
     private MemberCouponService memberCouponService;
     @Autowired
-    private KanjiaActivityService kanjiaActivityService;
+    private BargainActivityService kanjiaActivityService;
     @Autowired
     private CardKeyService cardKeyService;
     @Autowired

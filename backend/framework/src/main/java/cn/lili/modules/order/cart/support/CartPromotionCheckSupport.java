@@ -14,11 +14,11 @@ import cn.lili.modules.member.entity.dos.Member;
 import cn.lili.modules.member.service.MemberService;
 import cn.lili.modules.order.cart.entity.enums.CartTypeEnum;
 import cn.lili.modules.order.cart.entity.vo.CartSkuVO;
-import cn.lili.modules.promotion.entity.dos.KanjiaActivity;
-import cn.lili.modules.promotion.entity.dto.search.KanjiaActivitySearchParams;
-import cn.lili.modules.promotion.entity.enums.KanJiaStatusEnum;
+import cn.lili.modules.promotion.entity.dos.BargainActivity;
+import cn.lili.modules.promotion.entity.dto.search.BargainActivitySearchParams;
+import cn.lili.modules.promotion.entity.enums.BargainStatusEnum;
 import cn.lili.modules.promotion.entity.vos.PointsGoodsVO;
-import cn.lili.modules.promotion.service.KanjiaActivityService;
+import cn.lili.modules.promotion.service.BargainActivityService;
 import cn.lili.modules.promotion.service.PointsGoodsService;
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONObject;
@@ -45,7 +45,7 @@ public class CartPromotionCheckSupport {
     private CardKeyService cardKeyService;
 
     @Autowired
-    private KanjiaActivityService kanjiaActivityService;
+    private BargainActivityService kanjiaActivityService;
 
     @Autowired
     private PointsGoodsService pointsGoodsService;
@@ -58,7 +58,7 @@ public class CartPromotionCheckSupport {
 
     public CartPromotionCheckSupport(GoodsSkuService goodsSkuService,
                                      CardKeyService cardKeyService,
-                                     KanjiaActivityService kanjiaActivityService,
+                                     BargainActivityService kanjiaActivityService,
                                      PointsGoodsService pointsGoodsService,
                                      MemberService memberService) {
         this.goodsSkuService = goodsSkuService;
@@ -176,15 +176,15 @@ public class CartPromotionCheckSupport {
                     .findFirst();
             if (kanjiaPromotions.isPresent()) {
                 JSONObject promotionsObj = JSON.parseObject(JSON.toJSONString(kanjiaPromotions.get().getValue()));
-                KanjiaActivitySearchParams kanjiaActivitySearchParams = new KanjiaActivitySearchParams();
+                BargainActivitySearchParams kanjiaActivitySearchParams = new BargainActivitySearchParams();
                 kanjiaActivitySearchParams.setKanjiaActivityGoodsId(promotionsObj.getString("id"));
                 kanjiaActivitySearchParams.setMemberId(UserContext.getCurrentUser().getId());
-                kanjiaActivitySearchParams.setStatus(KanJiaStatusEnum.SUCCESS.name());
-                KanjiaActivity kanjiaActivity = kanjiaActivityService.getKanjiaActivity(kanjiaActivitySearchParams);
+                kanjiaActivitySearchParams.setStatus(BargainStatusEnum.SUCCESS.name());
+                BargainActivity kanjiaActivity = kanjiaActivityService.getKanjiaActivity(kanjiaActivitySearchParams);
 
                 if (kanjiaActivity == null) {
                     throw new ServiceException(ResultCode.KANJIA_ACTIVITY_NOT_FOUND_ERROR);
-                } else if (!KanJiaStatusEnum.SUCCESS.name().equals(kanjiaActivity.getStatus())) {
+                } else if (!BargainStatusEnum.SUCCESS.name().equals(kanjiaActivity.getStatus())) {
                     cartSkuVO.setKanjiaId(kanjiaActivity.getId());
                     cartSkuVO.setPurchasePrice(0D);
                     throw new ServiceException(ResultCode.KANJIA_ACTIVITY_NOT_PASS_ERROR);

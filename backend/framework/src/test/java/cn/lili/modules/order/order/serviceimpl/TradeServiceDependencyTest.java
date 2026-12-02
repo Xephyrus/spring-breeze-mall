@@ -51,7 +51,7 @@ class TradeServiceDependencyTest {
     void initializesWithoutLazyOrCircularReferences(boolean reverse) throws NoSuchFieldException {
         List<Class<?>> targets = new ArrayList<>(List.of(TradeServiceImpl.class, OrderServiceImpl.class,
                 OrderCreateSupport.class, OrderQuerySupport.class, OrderDeliverySupport.class,
-                OrderVerificationSupport.class, OrderPintuanSupport.class, OrderStatusSupport.class,
+                OrderVerificationSupport.class, OrderGroupBuySupport.class, OrderStatusSupport.class,
                 OrderPaymentSupport.class, PickupCardOrderServiceImpl.class, PickupCardRuleServiceImpl.class,
                 GiftCardCashServiceImpl.class, CardKeyServiceImpl.class, AppointmentServiceImpl.class));
         if (reverse) {

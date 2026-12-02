@@ -5,8 +5,8 @@ import cn.lili.modules.promotion.entity.dos.FullDiscount;
 import cn.lili.modules.promotion.entity.enums.FullDiscountTypeEnum;
 import cn.lili.modules.promotion.service.CouponService;
 import cn.lili.modules.promotion.service.FullDiscountService;
-import cn.lili.modules.promotion.service.KanjiaActivityGoodsService;
-import cn.lili.modules.promotion.service.PintuanService;
+import cn.lili.modules.promotion.service.BargainActivityGoodsService;
+import cn.lili.modules.promotion.service.GroupBuyService;
 import cn.lili.modules.promotion.service.PointsGoodsService;
 import cn.lili.modules.promotion.service.SeckillService;
 import cn.lili.modules.statistics.entity.dto.StatisticsQueryParam;
@@ -37,11 +37,11 @@ public class MarketingStatisticsServiceImpl implements MarketingStatisticsServic
     @Autowired
     private SeckillService seckillService;
     @Autowired
-    private PintuanService pintuanService;
+    private GroupBuyService pintuanService;
     @Autowired
     private FullDiscountService fullDiscountService;
     @Autowired
-    private KanjiaActivityGoodsService kanjiaActivityGoodsService;
+    private BargainActivityGoodsService kanjiaActivityGoodsService;
     @Autowired
     private PointsGoodsService pointsGoodsService;
     @Autowired

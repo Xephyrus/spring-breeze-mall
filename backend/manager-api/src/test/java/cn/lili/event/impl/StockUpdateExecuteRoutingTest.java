@@ -12,8 +12,8 @@ import cn.lili.modules.order.order.entity.enums.PayStatusEnum;
 import cn.lili.modules.order.order.entity.vo.OrderDetailVO;
 import cn.lili.modules.order.order.service.OrderService;
 import cn.lili.modules.promotion.entity.dos.PromotionGoods;
-import cn.lili.modules.promotion.service.KanjiaActivityGoodsService;
-import cn.lili.modules.promotion.service.KanjiaActivityService;
+import cn.lili.modules.promotion.service.BargainActivityGoodsService;
+import cn.lili.modules.promotion.service.BargainActivityService;
 import cn.lili.modules.promotion.service.PointsGoodsService;
 import cn.lili.modules.promotion.service.PromotionGoodsService;
 import org.junit.jupiter.api.BeforeEach;
@@ -79,8 +79,8 @@ class StockUpdateExecuteRoutingTest {
         ReflectionTestUtils.setField(stockUpdateExecute, "quantityScript", quantityScript);
         ReflectionTestUtils.setField(stockUpdateExecute, "goodsSkuService", goodsSkuService);
         ReflectionTestUtils.setField(stockUpdateExecute, "promotionGoodsService", promotionGoodsService);
-        ReflectionTestUtils.setField(stockUpdateExecute, "kanjiaActivityService", mock(KanjiaActivityService.class));
-        ReflectionTestUtils.setField(stockUpdateExecute, "kanjiaActivityGoodsService", mock(KanjiaActivityGoodsService.class));
+        ReflectionTestUtils.setField(stockUpdateExecute, "kanjiaActivityService", mock(BargainActivityService.class));
+        ReflectionTestUtils.setField(stockUpdateExecute, "kanjiaActivityGoodsService", mock(BargainActivityGoodsService.class));
         ReflectionTestUtils.setField(stockUpdateExecute, "pointsGoodsService", mock(PointsGoodsService.class));
 
         when(stringRedisTemplate.opsForValue()).thenReturn(valueOperations);

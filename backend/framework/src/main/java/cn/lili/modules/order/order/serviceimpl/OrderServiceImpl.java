@@ -53,7 +53,7 @@ import java.util.Map;
  *     <li>{@link OrderQuerySupport}：买家/管理端订单查询、统计、详情装配与 Excel 导出</li>
  *     <li>{@link OrderDeliverySupport}：整单/拆包发货、物流跟踪与批量发货导入导出</li>
  *     <li>{@link OrderVerificationSupport}：自提与虚拟商品核销、预览与台账分页</li>
- *     <li>{@link OrderPintuanSupport}：拼团聚合判定、模拟成团调度与成团/失败流转</li>
+ *     <li>{@link OrderGroupBuySupport}：拼团聚合判定、模拟成团调度与成团/失败流转</li>
  *     <li>{@link OrderStatusSupport}：通用订单状态流转及状态 MQ 广播</li>
  *     <li>{@link OrderPaymentSupport}：支付记账与关单退款分摊</li>
  *     <li>{@link OrderLifecycleSupport}：通用订单完成、系统关单及对应操作日志</li>
@@ -120,7 +120,7 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
     @Autowired
     private OrderVerificationSupport orderVerificationSupport;
     @Autowired
-    private OrderPintuanSupport orderPintuanSupport;
+    private OrderGroupBuySupport orderPintuanSupport;
     @Autowired
     private OrderStatusSupport orderStatusSupport;
     @Autowired
@@ -168,7 +168,7 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
      *
      * @return 拼团订单支持组件
      */
-    public OrderPintuanSupport getOrderPintuanSupport() {
+    public OrderGroupBuySupport getOrderPintuanSupport() {
         return orderPintuanSupport;
     }
 

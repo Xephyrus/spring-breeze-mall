@@ -34,7 +34,7 @@ public class StoreChangeEvent implements StoreSettingChangeEvent {
      * 砍价活动商品
      */
     @Autowired
-    private KanjiaActivityGoodsService kanjiaActivityGoodsService;
+    private BargainActivityGoodsService kanjiaActivityGoodsService;
 
     /**
      * 积分商品
@@ -70,7 +70,7 @@ public class StoreChangeEvent implements StoreSettingChangeEvent {
      * 拼团
      */
     @Autowired
-    private PintuanService pintuanService;
+    private GroupBuyService pintuanService;
 
     /**
      * 秒杀活动

@@ -27,7 +27,7 @@ import static org.mockito.Mockito.*;
 class SkuPromotionQuerySupportTest {
     private final PromotionGoodsMapper bindings = mock(PromotionGoodsMapper.class);
     private final CouponMapper coupons = mock(CouponMapper.class);
-    private final PintuanMapper pintuans = mock(PintuanMapper.class);
+    private final GroupBuyMapper pintuans = mock(GroupBuyMapper.class);
     private final FullDiscountMapper discounts = mock(FullDiscountMapper.class);
     private final SeckillMapper seckills = mock(SeckillMapper.class);
     private final SeckillApplyMapper applications = mock(SeckillApplyMapper.class);
