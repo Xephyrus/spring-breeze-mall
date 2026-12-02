@@ -54,7 +54,7 @@ const BUDGETS = {
     "LooseValue/LooseArray": 0,
     LooseRecord: 0,
     VoRow: 59,
-    asDict: 66,
+    asDict: 65,
     "[key: string]: any": 0,
     ": any": 0,
     "as any": 0,
