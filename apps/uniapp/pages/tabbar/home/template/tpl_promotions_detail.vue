@@ -1,7 +1,7 @@
 <template>
   <view v-if="hasData" class="layout" :style="wrapperStyle">
     <!-- 拼团：红橙渐变头部 + 左图右文商品行（参考 CRMEB） -->
-    <view v-if="isPintuan" class="pt-card">
+    <view v-if="isGroupBuy" class="pt-card">
       <view class="pt-head" :style="ptHeadStyle">
         <image
           v-if="headTitleImage"
@@ -362,7 +362,7 @@
       </view>
     </view>
     <!-- 砍价：沿用秒杀风格（红渐变头部 + 横滑/列表），价格显示最低砍价 -->
-    <view v-else-if="isKanjia" class="sk-card" :style="seckillCardStyle">
+    <view v-else-if="isBargain" class="sk-card" :style="seckillCardStyle">
       <view class="sk-head">
         <image
           v-if="options.icon"
@@ -530,10 +530,10 @@ const displayList = computed(() => {
 const styled = computed(() => props.res && props.res.paddingTop !== undefined);
 const options = computed(() => props.res || {});
 const firstItem = computed(() => (props.res?.list && props.res.list[0]) || {});
-const isPintuan = computed(() => firstItem.value.type === "PINTUAN");
+const isGroupBuy = computed(() => firstItem.value.type === "PINTUAN");
 const isLive = computed(() => firstItem.value.type === "LIVE");
 const isSeckill = computed(() => firstItem.value.type === "SECKILL");
-const isKanjia = computed(() => firstItem.value.type === "KANJIA");
+const isBargain = computed(() => firstItem.value.type === "KANJIA");
 function isRealGoods(item: any) {
   if (!item) return false;
   const img = item.thumbnail || item.goodsImage || "";
@@ -595,13 +595,13 @@ const displayData = computed(() => {
 
 // 无活动数据时整块不渲染，避免展示空标题/空卡片
 const hasData = computed(() => {
-  if (isPintuan.value) {
+  if (isGroupBuy.value) {
     return displayData.value.length > 0;
   }
   if (isSeckill.value) {
     return seckillData.value.length > 0;
   }
-  if (isKanjia.value) {
+  if (isBargain.value) {
     return seckillData.value.length > 0;
   }
   if (isLive.value) {

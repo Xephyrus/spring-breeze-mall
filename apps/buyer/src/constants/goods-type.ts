@@ -52,7 +52,7 @@ export const E_COUPON_MAX_BUY_NUM = 999;
 /** 常规立即购买（秒杀/满减/券等） */
 export const E_COUPON_CART_BUY_NOW = "BUY_NOW";
 export const E_COUPON_CART_POINTS = "POINTS";
-export const E_COUPON_CART_KANJIA = "KANJIA";
+export const E_COUPON_CART_BARGAIN = "KANJIA";
 
 export function isECoupon(goodsType?: string | null): boolean {
   return goodsType === E_COUPON_GOODS_TYPE;
@@ -93,10 +93,10 @@ export function resolveECouponCartType({
   action = "",
 }: { routeWay?: string; action?: string } = {}): string {
   if (action === E_COUPON_CART_POINTS) return E_COUPON_CART_POINTS;
-  if (action === E_COUPON_CART_KANJIA) return E_COUPON_CART_KANJIA;
+  if (action === E_COUPON_CART_BARGAIN) return E_COUPON_CART_BARGAIN;
   if (action === E_COUPON_CART_BUY_NOW) return E_COUPON_CART_BUY_NOW;
   const way = routeWay ? String(routeWay).toUpperCase() : "";
-  if (way === "KANJIA") return E_COUPON_CART_KANJIA;
+  if (way === "KANJIA") return E_COUPON_CART_BARGAIN;
   if (way === "POINT" || way === "POINTS") return E_COUPON_CART_POINTS;
   return E_COUPON_CART_BUY_NOW;
 }
