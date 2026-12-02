@@ -56,8 +56,8 @@ function onFaceSwitchChange(value: boolean) {
     plus.device.getInfo({
       success(e) {
         setBiolofy({
-          mobile_type: deviceInfo.deviceModel || deviceInfo.model || '',
-          secret_key: e.uuid,
+          mobileType: deviceInfo.deviceModel || deviceInfo.model || '',
+          secretKey: e.uuid,
         }).then((res) => {
           if (res.statusCode === 200) {
             storage.setFaceLogin(true)

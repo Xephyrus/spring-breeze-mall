@@ -652,9 +652,9 @@ function receiveCouponsFun(id: any) {
   })
 }
 
-function navigateToStore(store_id: any) {
+function navigateToStore(storeId: any) {
   uni.navigateTo({
-    url: `/pages/product/shopPage?id=` + store_id,
+    url: `/pages/product/shopPage?id=` + storeId,
   })
 }
 

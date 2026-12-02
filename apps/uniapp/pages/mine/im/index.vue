@@ -360,12 +360,12 @@ function sendMessage() {
   }
   const text = msg.value
   const payload = {
-    operation_type: 'MESSAGE',
+    operationType: 'MESSAGE',
     to: toUser.value.userId,
     from: user.value.id,
-    message_type: 'MESSAGE',
+    messageType: 'MESSAGE',
     context: text,
-    talk_id: params.value.talkId,
+    talkId: params.value.talkId,
   }
   socketTask.send({
     data: JSON.stringify(payload),
@@ -430,12 +430,12 @@ function chooseAndSendImage() {
         }
         const imageUrl = data.result
         const payload = {
-          operation_type: 'MESSAGE',
+          operationType: 'MESSAGE',
           to: toUser.value.userId,
           from: user.value.id,
-          message_type: 'PICTURE',
+          messageType: 'PICTURE',
           context: imageUrl,
-          talk_id: params.value.talkId,
+          talkId: params.value.talkId,
         }
         if (!socketTask) {
           uni.showToast({ title: '连接已断开，正在重连', icon: 'none' })
@@ -470,12 +470,12 @@ function chooseAndSendImage() {
 
 function sendGoodsMessage() {
   const payload = {
-    operation_type: 'MESSAGE',
+    operationType: 'MESSAGE',
     to: toUser.value.userId,
     from: user.value.id,
-    message_type: 'GOODS',
+    messageType: 'GOODS',
     context: goodListData.value,
-    talk_id: params.value.talkId,
+    talkId: params.value.talkId,
   }
   if (!socketTask) return
   const data = JSON.stringify(payload)

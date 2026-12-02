@@ -113,7 +113,7 @@ onBackPress((e) => {
   if (e.from == 'backbutton') {
     if (routerVal.value.paid_member_sn) {
       uni.redirectTo({ url: '/pages/mine/paidMemberRecords' })
-    } else if (routerVal.value.recharge_sn) {
+    } else if (routerVal.value.rechargeSn) {
       uni.switchTab({ url: '/pages/tabbar/user/my' })
     } else {
       uni.navigateTo({ url: '/pages/order/myOrder?status=0' })
@@ -151,8 +151,8 @@ function cashierData() {
   if (routerVal.value.paid_member_sn) {
     sn.value = routerVal.value.paid_member_sn
     orderType.value = 'PAID_MEMBER'
-  } else if (routerVal.value.recharge_sn) {
-    sn.value = routerVal.value.recharge_sn
+  } else if (routerVal.value.rechargeSn) {
+    sn.value = routerVal.value.rechargeSn
     orderType.value = 'RECHARGE'
   } else if (routerVal.value.trade_sn) {
     sn.value = routerVal.value.trade_sn
@@ -173,7 +173,7 @@ function cashierData() {
       payList.value = res.data.result.support.filter((item: string) => item != 'ALIPAY')
       // #endif
 
-      if (routerVal.value.recharge_sn) {
+      if (routerVal.value.rechargeSn) {
         payList.value = res.data.result.support.filter((item: string) => item != 'WALLET')
       } else {
         payList.value = res.data.result.support

@@ -39,7 +39,7 @@ const BUDGETS = {
   "apps/seller/src": 0,
   "apps/buyer/src": 0,
   "apps/im/src": 0,
-  "apps/uniapp": 22,
+  "apps/uniapp": 0,
 };
 
 /**

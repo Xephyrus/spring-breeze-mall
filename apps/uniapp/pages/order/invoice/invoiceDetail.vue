@@ -31,7 +31,7 @@
     <u-cell-group :border="false">
       <u-cell title="发票类型" :border-top="false" :value="order.receiptType || '-'" :isLink="false"></u-cell>
       <u-cell title="发票内容" :value="order.receiptContent" :isLink="false"></u-cell>
-      <u-cell :title="title_type + '名称'" :value="getTitleNameValue()" :isLink="false"></u-cell>
+      <u-cell :title="titleType + '名称'" :value="getTitleNameValue()" :isLink="false"></u-cell>
       <u-cell title="纳税人识别号" v-if="order.taxpayerId" :value="order.taxpayerId" :isLink="false"></u-cell>
       <u-cell title="单位地址" v-if="order.companyAddress" :value="order.companyAddress" :isLink="false"></u-cell>
       <u-cell title="单位电话" v-if="order.companyPhone" :value="order.companyPhone" :isLink="false"></u-cell>
@@ -85,7 +85,7 @@ const store = useStore()
 const themeStyle = computed(() => getThemeStyle(store.state.theme))
 
 const order = ref<Record<string, any>>({})
-const title_type = ref('')
+const titleType = ref('')
 const showInvoicePopup = ref(false)
 
 onLoad((options) => {
@@ -96,12 +96,12 @@ function loadData(id: string) {
   getReceiptDetail(id).then((res) => {
     const result = res.data.result
     order.value = result
-    title_type.value = result.companyName || result.taxpayerId ? '单位' : '个人'
+    titleType.value = result.companyName || result.taxpayerId ? '单位' : '个人'
   })
 }
 
 function getTitleNameValue() {
-  return title_type.value === '单位'
+  return titleType.value === '单位'
     ? order.value.companyName || '-'
     : order.value.personalName || '-'
 }

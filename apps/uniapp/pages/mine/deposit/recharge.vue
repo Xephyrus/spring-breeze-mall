@@ -43,7 +43,7 @@ async function handlerRecharge() {
   const res = await recharge({ price: amount })
   if (res.data.success) {
     uni.navigateTo({
-      url: `/pages/cart/payment/payOrder?orderType=RECHARGE&recharge_sn=${res.data.result.rechargeSn}`,
+      url: `/pages/cart/payment/payOrder?orderType=RECHARGE&rechargeSn=${res.data.result.rechargeSn}`,
     })
   }
 }

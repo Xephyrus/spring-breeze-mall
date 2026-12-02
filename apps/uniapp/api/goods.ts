@@ -96,7 +96,7 @@ export function getPlateformTagGoods(tag_id) {
 
 /**
  * 获取首页商品分类 左侧列表
- * @param parent_id
+ * @param parentId
  */
 export function getCategoryList(id) {
   return http.request({

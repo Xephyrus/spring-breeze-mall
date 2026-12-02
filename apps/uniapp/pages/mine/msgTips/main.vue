@@ -13,11 +13,11 @@
           <view class="cell-more">
             <u-tag
               size="mini"
-              v-if="unreadCount.system_num > 0"
+              v-if="unreadCount.systemNum > 0"
               shape="circle"
               mode="dark"
               type="error"
-              :text="String(unreadCount.system_num)"
+              :text="String(unreadCount.systemNum)"
             ></u-tag>
             <span class="yticon icon-you"></span>
           </view>
@@ -32,7 +32,7 @@ import { ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import { getNoReadMessageNum } from '@/api/members'
 
-const unreadCount = ref<Record<string, number>>({ system_num: 0 })
+const unreadCount = ref<Record<string, number>>({ systemNum: 0 })
 
 onLoad(() => {
   fetchUnreadCount()
@@ -44,7 +44,7 @@ function navigateTo(url: string) {
 
 function fetchUnreadCount() {
   getNoReadMessageNum().then((response) => {
-    unreadCount.value = response.data || { system_num: 0 }
+    unreadCount.value = response.data || { systemNum: 0 }
   })
 }
 </script>

@@ -45,7 +45,7 @@ import { onLoad, onReachBottom, onNavigationBarButtonTap } from '@dcloudio/uni-a
 import * as API_Promotions from '@/api/promotions'
 import goodsTemplate from '@/components/m-goods-list/promotion.vue'
 
-const is_empty = ref(false)
+const isEmpty = ref(false)
 const search = ref(false)
 const title = ref('拼团活动')
 const popupFlag = ref(false)
@@ -125,9 +125,9 @@ function GET_AssembleGoods() {
       const data = response.data.result.records
 
       if (!data || !data.length) {
-        is_empty.value = true
+        isEmpty.value = true
       } else {
-        is_empty.value = false
+        isEmpty.value = false
         goodsList.value.push(...(data || []))
       }
     })

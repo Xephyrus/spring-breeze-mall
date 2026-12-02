@@ -8,14 +8,14 @@ class socketIO {
   connectNum: any;
   followFlake: any;
   heartbeatInterval: any;
-  is_open_socket: any;
+  isOpenSocket: any;
   reconnectTimeOut: any;
   socketTask: any;
   timeout: any;
   traderDetailIndex: any;
   constructor(data, time, url) {
     this.socketTask = null
-    this.is_open_socket = false //避免重复连接
+    this.isOpenSocket = false //避免重复连接
     this.url = config.baseWsUrl + '/' + storage.getAccessToken()  //连接地址
     this.data = data ? data : null
     this.connectNum = 1 // 重连次数
@@ -44,7 +44,7 @@ class socketIO {
       this.send(data)
       clearInterval(this.reconnectTimeOut)
       clearInterval(this.heartbeatInterval)
-      this.is_open_socket = true;
+      this.isOpenSocket = true;
       this.start();
       // 注：只有连接正常打开中 ，才能正常收到消息
       this.socketTask.onMessage((e) => {
@@ -60,7 +60,7 @@ class socketIO {
     uni.onSocketError((res) => {
       console.log('WebSocket连接打开失败，请检查！');
       this.socketTask = null
-      this.is_open_socket = false;
+      this.isOpenSocket = false;
       clearInterval(this.heartbeatInterval)
       clearInterval(this.reconnectTimeOut)
       uni.$off('getPositonsOrder')
@@ -81,7 +81,7 @@ class socketIO {
       console.log("已经被关闭了-------")
       clearInterval(this.heartbeatInterval)
       clearInterval(this.reconnectTimeOut)
-      this.is_open_socket = false;
+      this.isOpenSocket = false;
       this.socketTask = null
       uni.$off('getPositonsOrder')
       if (this.connectNum < 6) {
@@ -94,7 +94,7 @@ class socketIO {
   }
   // 主动关闭socket连接
   Close () {
-    if (!this.is_open_socket) {
+    if (!this.isOpenSocket) {
       return
     }
     this.socketTask.close({
@@ -133,7 +133,7 @@ class socketIO {
     //停止发送心跳
     clearInterval(this.heartbeatInterval)
     //如果不是人为关闭的话，进行重连
-    if (!this.is_open_socket && (this.traderDetailIndex == 2 || this.accountStateIndex == 0 || this
+    if (!this.isOpenSocket && (this.traderDetailIndex == 2 || this.accountStateIndex == 0 || this
       .followFlake)) {
       this.reconnectTimeOut = setInterval(() => {
         this.connectSocketInit(this.data);

@@ -264,11 +264,11 @@ export function deleteGoodsCollection(ids) {
 
 /**
  * 删除店铺收藏
- * @param store_id
+ * @param storeId
  */
-export function deleteStoreCollection(store_id) {
+export function deleteStoreCollection(storeId) {
   return http.request({
-    url: `/member/storeCollection/delete/STORE/${store_id}`,
+    url: `/member/storeCollection/delete/STORE/${storeId}`,
     method: Method.DELETE,
     needToken: true,
   });
@@ -291,9 +291,9 @@ export function getGoodsIsCollect(type, good_id) {
  * 获取商品是否被收藏
  * @param good_id
  */
-export function getStoreIsCollect(type, store_id) {
+export function getStoreIsCollect(type, storeId) {
   return http.request({
-    url: `/member/storeCollection/isCollection/${type}/${store_id}`,
+    url: `/member/storeCollection/isCollection/${type}/${storeId}`,
     method: Method.GET,
     needToken: true,
     loading: false,
@@ -302,12 +302,12 @@ export function getStoreIsCollect(type, store_id) {
 
 /**
  * 收藏店铺
- * @param store_id 店铺ID
+ * @param storeId 店铺ID
  * @returns {AxiosPromise}
  */
-export function collectionStore(store_id) {
+export function collectionStore(storeId) {
   return http.request({
-    url: `/member/storeCollection/add/STORE/${store_id}`,
+    url: `/member/storeCollection/add/STORE/${storeId}`,
     method: Method.POST,
     needToken: true,
   });

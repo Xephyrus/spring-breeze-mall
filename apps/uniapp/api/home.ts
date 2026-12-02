@@ -31,11 +31,11 @@ export function getAdvertisement() {
 
 /**
  * 获取首页商品分类
- * @param parent_id
+ * @param parentId
  */
-export function getCategory(parent_id = 0) {
+export function getCategory(parentId = 0) {
   return http.request({
-    url: `goods/categories/${parent_id}/children`,
+    url: `goods/categories/${parentId}/children`,
     method: Method.GET,
     loading: false,
   });
