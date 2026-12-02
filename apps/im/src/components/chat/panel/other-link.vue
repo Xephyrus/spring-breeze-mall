@@ -18,7 +18,15 @@
 </template>
 
 <script setup lang="ts">
-import type { LooseValue } from "@/types/loose";
+import {
+  asArray,
+  asObject,
+  asVo,
+  type ChatOrderRow,
+  type FootPrintRow,
+  type ShareGoodsInfo,
+  type StoreSummary,
+} from "@/types/vo";
 import { computed, nextTick, onMounted, reactive, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import {
@@ -61,17 +69,16 @@ const dialogueStore = useDialogueStore();
 const route = useRoute();
 
 const activeName = ref("history");
-const storeInfo = ref<Record<string, LooseValue>>({});
-const memberInfo = ref<Record<string, LooseValue>>({});
+const storeInfo = ref<StoreSummary>({});
 const footPrintParams = reactive({
   pageSize: 20,
   pageNumber: 1,
   memberId: "",
   storeId: "",
 });
-const goodsDetail = ref<Record<string, LooseValue>>({});
-const footPrintList = ref<LooseValue[]>([]);
-const orderPrintList = ref<LooseValue[]>([]);
+const goodsDetail = ref<ShareGoodsInfo>({});
+const footPrintList = ref<FootPrintRow[]>([]);
+const orderPrintList = ref<ChatOrderRow[]>([]);
 
 const talkItems = computed(() => talkStore.talkItems);
 const index_name = computed(() => dialogueStore.index_name);
@@ -120,7 +127,7 @@ function getStoreDetail() {
   ServeGetStoreDetail(props.toUser.userId, SIDE_REQUEST_OPTIONS)
     .then((res) => {
       if (res.success) {
-        storeInfo.value = (res.result ?? {}) as Record<string, LooseValue>;
+        storeInfo.value = asVo<StoreSummary>(res.result);
       }
     })
     .catch(() => {});
@@ -143,40 +150,30 @@ function getGoodsDetail() {
   ServeGetGoodsDetail(props.goodsParams, SIDE_REQUEST_OPTIONS)
     .then((res) => {
       if (res.success) {
-        const payload = res.result as Record<string, LooseValue> | undefined;
-        goodsDetail.value = (payload?.data ?? payload ?? {}) as Record<string, LooseValue>;
+        const payload = asObject(res.result);
+        goodsDetail.value = asVo<ShareGoodsInfo>(payload.data ?? payload);
       }
     })
     .catch(() => {});
 }
 
-function pageRecords(result: LooseValue): LooseValue[] {
-  const page = result as { records?: LooseValue[] } | null | undefined;
-  return Array.isArray(page?.records) ? page!.records! : [];
+function pageRecords<T>(result: unknown): T[] {
+  return asArray<T>(asObject(result).records);
 }
 
-function normalizeFootPrintRecords(records: LooseValue[] = []) {
+function normalizeFootPrintRecords(records: FootPrintRow[] = []): FootPrintRow[] {
   const goodsId = props.goodsParams?.goodsId;
   return records
-    .filter((item) => item != null)
-    .filter((item) => {
-      const row = item as Record<string, LooseValue>;
-      return !goodsId || row.goodsId !== goodsId;
-    })
-    .map((item) => {
-      const row = item as Record<string, LooseValue>;
-      return {
-        ...row,
-        btnHide: localStorage.getItem(String(row.goodsId ?? "")) ? 0 : 1,
-      };
-    });
+    .filter((row) => row != null)
+    .filter((row) => !goodsId || row.goodsId !== goodsId)
+    .map((row) => ({
+      ...row,
+      btnHide: localStorage.getItem(String(row.goodsId ?? "")) ? 0 : 1,
+    }));
 }
 
-function normalizeOrderRecords(records: LooseValue[] = []) {
-  return records.map((item) => ({
-    ...(item as Record<string, LooseValue>),
-    btnHide: 1,
-  }));
+function normalizeOrderRecords(records: ChatOrderRow[] = []): ChatOrderRow[] {
+  return records.map((row) => ({ ...row, btnHide: 1 }));
 }
 
 function getFootPrint() {
@@ -201,7 +198,7 @@ function getFootPrint() {
 function fetchBuyerSideData() {
   ServeGetFootPrint(footPrintParams, SIDE_REQUEST_OPTIONS)
     .then((res) => {
-      const rows = pageRecords(res?.result);
+      const rows = pageRecords<FootPrintRow>(res?.result);
       if (rows.length) {
         footPrintList.value.push(...normalizeFootPrintRecords(rows));
       }
@@ -210,7 +207,7 @@ function fetchBuyerSideData() {
 
   ServeGetOrderPrint(footPrintParams, SIDE_REQUEST_OPTIONS)
     .then((res) => {
-      const rows = pageRecords(res?.result);
+      const rows = pageRecords<ChatOrderRow>(res?.result);
       if (res?.code === 200 && rows.length) {
         orderPrintList.value.push(...normalizeOrderRecords(rows));
       }
@@ -221,7 +218,7 @@ function fetchBuyerSideData() {
 function fetchStoreSideData() {
   ServeStoreGetFootPrint(footPrintParams, SIDE_REQUEST_OPTIONS)
     .then((res) => {
-      const rows = pageRecords(res?.result);
+      const rows = pageRecords<FootPrintRow>(res?.result);
       if (rows.length) {
         footPrintList.value.push(...normalizeFootPrintRecords(rows));
       }
@@ -230,7 +227,7 @@ function fetchStoreSideData() {
 
   ServeStoreGetOrderPrint(footPrintParams, SIDE_REQUEST_OPTIONS)
     .then((res) => {
-      const rows = pageRecords(res?.result);
+      const rows = pageRecords<ChatOrderRow>(res?.result);
       if (res?.code === 200 && rows.length) {
         orderPrintList.value.push(...normalizeOrderRecords(rows));
       }
@@ -238,8 +235,8 @@ function fetchStoreSideData() {
     .catch(() => {});
 }
 
-function submitSendMessage(record: LooseValue, context: LooseValue, messageType: LooseValue) {
-  const row = record as Record<string, LooseValue>;
+function submitSendMessage(record: unknown, context: unknown, messageType: string) {
+  const row = asObject(record);
   SocketInstance.emit("event_talk", record);
   talkStore.UPDATE_TALK_ITEM({
     index_name: index_name.value,
@@ -273,27 +270,22 @@ function submitSendMessage(record: LooseValue, context: LooseValue, messageType:
   }
 }
 
-function formateDateAndTimeToString(date: LooseValue) {
-  var hours = date.getHours();
-  var mins = date.getMinutes();
-  var secs = date.getSeconds();
-  var msecs = date.getMilliseconds();
-  if (hours < 10) hours = "0" + hours;
-  if (mins < 10) mins = "0" + mins;
-  if (secs < 10) secs = "0" + secs;
-  if (msecs < 10) secs = "0" + msecs;
+function formateDateAndTimeToString(date: Date): string {
+  const pad = (n: number): string => (n < 10 ? "0" + n : String(n));
   return (
-    formatDateToString(date) + " " + hours + ":" + mins + ":" + secs
+    formatDateToString(date) +
+    " " +
+    pad(date.getHours()) +
+    ":" +
+    pad(date.getMinutes()) +
+    ":" +
+    pad(date.getSeconds())
   );
 }
 
-function formatDateToString(date: LooseValue) {
-  var year = date.getFullYear();
-  var month = date.getMonth() + 1;
-  var day = date.getDate();
-  if (month < 10) month = "0" + month;
-  if (day < 10) day = "0" + day;
-  return year + "-" + month + "-" + day;
+function formatDateToString(date: Date): string {
+  const pad = (n: number): string => (n < 10 ? "0" + n : String(n));
+  return date.getFullYear() + "-" + pad(date.getMonth() + 1) + "-" + pad(date.getDate());
 }
 </script>
 

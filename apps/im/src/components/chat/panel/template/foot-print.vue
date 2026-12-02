@@ -5,7 +5,7 @@
        @update:model-value="(v) => (activeName = String(v ?? ''))" @tab-click="handleClick" type="card" :stretch=true>
         <el-tab-pane label="最近浏览" name="goods">
           <dl v-if='list.length' class='base-list'>
-            <dd :key="index"  @click="linkToGoods(item.goodsId, item.id)" v-for="(item,index) in list">
+            <dd :key="index"  @click="linkToGoods(String(item.goodsId ?? ''), String(item.id ?? ''))" v-for="(item,index) in list">
               <div class="base">
                 <div>
                   <img style="width: 60px; height: 60px;margin-left:20px;box-sizing: border-box;" :src="item.thumbnail"
@@ -37,8 +37,8 @@
             <dd  v-for="(item, index) in orderList" :key="index">
               <div class="order-list">
                 <div class="order-head">
-                  <span class="order-sn" :title="item.sn" @click="linkToOrders(item.sn)">订单号:{{ item.sn }}</span>
-                  <el-tag  size="small" :type="col[item.orderStatus]">{{
+                  <span class="order-sn" :title="item.sn" @click="linkToOrders(item.sn ?? '')">订单号:{{ item.sn }}</span>
+                  <el-tag  size="small" :type="item.orderStatus ? col[item.orderStatus] : undefined">{{
                     item.orderStatus == 'STAY_PICKED_UP' ? '待自提'
                       : item.orderStatus == 'CANCELLED' ? '已取消' : item.orderStatus == 'UNPAID' ? '未付款' : item.orderStatus
                         ==
@@ -50,7 +50,7 @@
                 <div class="order-items" v-for="(order,orderIndex) in item.orderItems" :key="orderIndex">
                   <img :src="order.image" :onerror="defaultAvatar" alt="">
                   <div class="order-item-info">
-                    <span class="order-goods-name" :title="order.name" @click="linkToOrders(item.sn)">{{ order.name }}</span>
+                    <span class="order-goods-name" :title="order.name" @click="linkToOrders(item.sn ?? '')">{{ order.name }}</span>
                     <span class="price">{{ $filters.unitPrice(order.goodsPrice, "￥") }}</span>
                   </div>
                 </div>
@@ -71,7 +71,7 @@
 </template>
 
 <script setup lang="ts">
-import type { LooseValue } from "@/types/loose";
+import type { ChatOrderRow, FootPrintRow } from "@/types/vo";
 import { computed, onMounted, ref } from "vue";
 import { useTalkStore } from "@/stores/talk";
 import { useUserStore } from "@/stores/user";
@@ -85,8 +85,8 @@ const emit = defineEmits(["loadMore", "sendMessage"]);
 
 const props = withDefaults(
   defineProps<{
-    list?: LooseValue[];
-    orderList?: LooseValue[];
+    list?: FootPrintRow[];
+    orderList?: ChatOrderRow[];
   }>(),
   {
     list: () => [],
@@ -121,8 +121,10 @@ const defaultAvatar = computed(() => appStore.defaultAvatar);
 
 //跳转订单列表
 
-function scrollBottom(e: LooseValue) {
-  const { scrollTop, scrollHeight, clientHeight } = e.srcElement
+function scrollBottom(e: Event) {
+  const target = e.target;
+  if (!(target instanceof HTMLElement)) return;
+  const { scrollTop, scrollHeight, clientHeight } = target;
   if (scrollTop + clientHeight >= scrollHeight) {
     emit('loadMore')
   }
@@ -131,15 +133,14 @@ function loadMore () {
 
 }
 // 发送消息回调事件
-function submitSendGoodsMessage(item: LooseValue) {
-  const row = item as Record<string, LooseValue>;
+function submitSendGoodsMessage(item: FootPrintRow) {
   const context = {
-    id: row.id,
-    goodsId: row.goodsId,
-    thumbnail: row.thumbnail,
-    price: row.price,
-    goodsName: row.goodsName
-  }
+    id: item.id,
+    goodsId: item.goodsId,
+    thumbnail: item.thumbnail,
+    price: item.price,
+    goodsName: item.goodsName,
+  };
   const record = {
     operation_type: "MESSAGE",
     to: toUser.value.userId,
@@ -149,13 +150,13 @@ function submitSendGoodsMessage(item: LooseValue) {
     talk_id: toUser.value.id,
   };
   emit('sendMessage', record, context, 'GOODS');
-  localStorage.setItem(String(row.goodsId ?? ""), "0")
-  row.btnHide = 0
+  localStorage.setItem(String(item.goodsId ?? ""), "0");
+  item.btnHide = 0;
 }
+
 // 发送订单列表
-function submitSendOrderMessage(item: LooseValue, index: LooseValue) {
-  const row = item as Record<string, LooseValue>;
-  console.log(row, 'item');
+function submitSendOrderMessage(item: ChatOrderRow, index: number) {
+  const row = item;
 
   const context = {
     sn: row.sn,
@@ -175,11 +176,13 @@ function submitSendOrderMessage(item: LooseValue, index: LooseValue) {
     talk_id: toUser.value.id,
   };
   emit('sendMessage', record, context, 'ORDER');
-  localStorage.setItem(String(row.goodsId ?? ""), "0")
-  row.btnHide = 0
+  localStorage.setItem(String(item.sn ?? ""), "0");
+  item.btnHide = 0;
 }
-function handleClick(tab: LooseValue, event: LooseValue) {
 
+function handleClick(tab: unknown, event: Event): void {
+  void tab;
+  void event;
 }
 
 onMounted(() => {

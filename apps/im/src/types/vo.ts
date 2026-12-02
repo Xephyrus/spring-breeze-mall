@@ -46,6 +46,66 @@ export function asNumber(value: unknown, fallback = 0): number {
   return Number.isFinite(n) ? n : fallback;
 }
 
+
+/** 店铺资料（客服端聊天右侧「店铺信息」） */
+export interface StoreSummary {
+  id?: Id;
+  storeName?: string;
+  storeLogo?: string;
+  storeDesc?: string;
+  selfOperated?: boolean | number | string;
+  storeAddressPath?: string;
+  storeAddressDetail?: string;
+  /** 店铺评分（描述 / 服务 / 时效） */
+  descriptionScore?: number | string;
+  serviceScore?: number | string;
+  deliveryScore?: number | string;
+}
+
+/** 分享给客服的商品信息 */
+export interface ShareGoodsInfo {
+  id?: Id;
+  goodsId?: Id;
+  storeId?: Id;
+  goodsName?: string;
+  thumbnail?: string;
+  price?: number | string;
+  /** 本地标记：是否已发送过 */
+  btnHide?: number;
+}
+
+/** 订单里的一行商品 */
+export interface ChatOrderItem {
+  image?: string;
+  name?: string;
+  goodsPrice?: number | string;
+}
+
+/** 分享给客服的订单信息 */
+export interface ChatOrderRow {
+  sn?: string;
+  orderStatus?: string;
+  orderItems?: ChatOrderItem[];
+  /** 分享订单时带的聚合信息 */
+  groupImages?: string[];
+  groupName?: string;
+  paymentTime?: string;
+  flowPrice?: number | string;
+  /** 本地标记：是否已发送过 */
+  btnHide?: number;
+}
+
+/** 最近浏览（足迹）行 */
+export interface FootPrintRow {
+  id?: Id;
+  goodsId?: Id;
+  goodsName?: string;
+  thumbnail?: string;
+  price?: number | string;
+  /** 本地标记：是否已发送过 */
+  btnHide?: number;
+}
+
 /**
  * API 返回值的宽松类型（**全仓唯一允许的宽松点**）。
  *
