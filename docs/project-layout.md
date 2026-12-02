@@ -105,9 +105,33 @@ uniapp 的不一致是量级最大的，但它有**路由耦合**：页面路径
 
 后续立项时的清单见 `scripts/check-file-naming.mjs --report`。
 
-## 六、改名的操作约定
+## 六、治理结果与踩过的坑
 
-1. **先改文件，再改 import**：一次改完再跑 `typecheck` + `build`（Vite 解析失败会直接报错）。
+### 结果（2026-12 一轮）
+
+| 端 | 非 kebab 文件 | 非 kebab 目录 | 样式归置 | 现在 |
+|---|---:|---:|---:|---|
+| manager | 0 | 2 → **0** | 9 → **0** | ✅ 归零 |
+| seller | 35 → **0** | 0 | 3 → **0** | ✅ 归零 |
+| buyer | 11 → **0** | 0 | 0 | ✅ 归零 |
+| im | 0 | 0 | 7 → **0** | ✅ 归零 |
+| uniapp | 111 | 7 | 23 | ⏸ 冻结 |
+
+### 三个真实踩过的坑（下次别再踩）
+
+1. **Windows 下目录 rename 会被拒绝**（`EPERM`，即使有完整文件权限）。
+   可行做法：新建目标目录 → 逐个 `Move-Item` 文件/子目录 → `rmdir` 空目录。
+   单文件改名不受影响。
+2. **构建配置里的路径最容易漏**：`vite.config.ts` 的 `css.preprocessorOptions.scss.additionalData`
+   给每个 SFC 注入 `@import "@/…/variable.scss"`。它不在业务代码里，搜索 `assets/css` 时看不到，
+   但 relocation 后 `build` 会直接 sass ENOENT。**buyer 和 im 各踩了一次。**
+3. **批量替换相对路径必须从长到短**：`../../../assets/styles/coupon.scss` 会被
+   `../../assets/...` 先命中，拼出 `../@/styles/coupon.scss`。typecheck 抓不到（scss 不参与 TS），
+   只能靠 `build` 暴露。**改完务必跑 build，不能只跑 typecheck。**
+
+## 七、改名的操作约定
+
+1. **先改文件，再改 import**：一次改完再跑 `typecheck` **和 `build`**（scss 路径错误只有 build 会报）。
 2. **Windows 大小写不敏感**：`shopDetail.scss` → `shop-detail.scss` 这类改名要"先临时名、再终名"，
    否则可能留下旧文件（`git status` 会看到两个）。
 3. **不动落库数据契约**：装修 JSON 的 `type: "tpl_banner"`、`bk_color` 等字符串键一律不动 ——
@@ -116,7 +140,7 @@ uniapp 的不一致是量级最大的，但它有**路由耦合**：页面路径
    改 `views/**/*.vue` 的文件名/目录名前，先看 `VIEW_ALIASES`，必要时加别名（比改数据库安全）。
 5. **改完跑闸门**：`node scripts/check-file-naming.mjs`，数字降了就把基线调低一起提交。
 
-## 七、验证
+## 八、验证
 
 ```bash
 # 统计与明细（用来降基线）

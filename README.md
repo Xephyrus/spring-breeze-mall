@@ -94,6 +94,27 @@ WebSocket 入站协议同步改为驼峰规范形态，后端 `MessageOperation`
 保留旧的下划线写法，老客户端不受影响。
 
 规则、例外清单、操作约定见 [`docs/naming-convention.md`](docs/naming-convention.md)。
+
+### 目录与文件规范（前端）
+
+**文件名与目录名一律 kebab-case；全局样式只在 `src/styles/`。**
+
+| 端 | 非 kebab 文件 | 非 kebab 目录 | 样式归置违规 |
+|---|---:|---:|---:|
+| manager | 0 | 0 | 0 |
+| seller | 35 → **0** | 0 | 3 → **0** |
+| buyer | 11 → **0** | 0 | 0 |
+| im | 0 | 0 | 7 → **0** |
+| uniapp | 111（冻结） | 7（冻结） | 23（冻结） |
+
+- 四端的全局样式统一在 `src/styles/`（buyer 从 `assets/styles/`、im 从 `assets/css/` 迁入）
+- 页面/组件私有样式与组件同名同目录；目录级共享 partial 统一叫 `shared.scss`
+- seller 的 32 个 `tpl_*.vue` → `tpl-*.vue`；**装修 JSON 里的 `type: "tpl_banner"` 不动**（落库契约）
+- uniapp 因页面路径写在 `pages.json`（130 条）本轮冻结，闸门守住不新增
+
+`scripts/check-file-naming.mjs` 已接入 `ci:precheck`，三条规则各一条只降不升的基线。
+规则、例外清单、**治理时踩过的坑**（Windows 目录 rename、vite scss 注入路径、相对路径替换顺序）
+见 [`docs/project-layout.md`](docs/project-layout.md)。
 ---
 
 ## 技术栈
