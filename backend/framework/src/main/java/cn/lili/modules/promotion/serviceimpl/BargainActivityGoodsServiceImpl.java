@@ -145,27 +145,27 @@ public class BargainActivityGoodsServiceImpl extends AbstractPromotionsServiceIm
         }
         //校验活动库存是否超出此sku的库存
         if (goodsSku.getQuantity() < bargainActivityGoodsDTO.getStock()) {
-            throw new ServiceException(ResultCode.KANJIA_GOODS_ACTIVE_STOCK_ERROR);
+            throw new ServiceException(ResultCode.BARGAIN_GOODS_ACTIVE_STOCK_ERROR);
         }
         //校验最低购买金额不能高于商品金额
         if (goodsSku.getPrice() < bargainActivityGoodsDTO.getPurchasePrice()) {
-            throw new ServiceException(ResultCode.KANJIA_GOODS_ACTIVE_PRICE_ERROR);
+            throw new ServiceException(ResultCode.BARGAIN_GOODS_ACTIVE_PRICE_ERROR);
         }
         //校验结算价格不能超过商品金额
         if (goodsSku.getPrice() < bargainActivityGoodsDTO.getSettlementPrice()) {
-            throw new ServiceException(ResultCode.KANJIA_GOODS_ACTIVE_SETTLEMENT_PRICE_ERROR);
+            throw new ServiceException(ResultCode.BARGAIN_GOODS_ACTIVE_SETTLEMENT_PRICE_ERROR);
         }
         //校验最高砍价金额
         if (bargainActivityGoodsDTO.getHighestPrice() > goodsSku.getPrice() || bargainActivityGoodsDTO.getHighestPrice() <= 0) {
-            throw new ServiceException(ResultCode.KANJIA_GOODS_ACTIVE_HIGHEST_PRICE_ERROR);
+            throw new ServiceException(ResultCode.BARGAIN_GOODS_ACTIVE_HIGHEST_PRICE_ERROR);
         }
         //校验最低砍价金额
         if (bargainActivityGoodsDTO.getLowestPrice() > goodsSku.getPrice() || bargainActivityGoodsDTO.getLowestPrice() <= 0) {
-            throw new ServiceException(ResultCode.KANJIA_GOODS_ACTIVE_LOWEST_PRICE_ERROR);
+            throw new ServiceException(ResultCode.BARGAIN_GOODS_ACTIVE_LOWEST_PRICE_ERROR);
         }
         //校验最低砍价金额不能高与最低砍价金额
         if (bargainActivityGoodsDTO.getLowestPrice() > bargainActivityGoodsDTO.getHighestPrice()) {
-            throw new ServiceException(ResultCode.KANJIA_GOODS_ACTIVE_LOWEST_PRICE_ERROR);
+            throw new ServiceException(ResultCode.BARGAIN_GOODS_ACTIVE_LOWEST_PRICE_ERROR);
         }
     }
 
@@ -233,13 +233,13 @@ public class BargainActivityGoodsServiceImpl extends AbstractPromotionsServiceIm
         //获取砍价商品
         BargainActivityGoods bargainActivityGoods = this.getById(id);
         if (bargainActivityGoods == null) {
-            throw new ServiceException(ResultCode.KANJIA_ACTIVITY_NOT_FOUND_ERROR);
+            throw new ServiceException(ResultCode.BARGAIN_ACTIVITY_NOT_FOUND_ERROR);
         }
         //获取商品SKU
         GoodsSku goodsSku = this.goodsSkuService.getCanPromotionGoodsSkuByIdFromCache(bargainActivityGoods.getSkuId());
 
         if (goodsSku == null) {
-            throw new ServiceException(ResultCode.KANJIA_ACTIVITY_NOT_FOUND_ERROR);
+            throw new ServiceException(ResultCode.BARGAIN_ACTIVITY_NOT_FOUND_ERROR);
         }
         //填写活动商品价格、剩余数量
         bargainActivityGoodsVO.setGoodsSku(goodsSku);

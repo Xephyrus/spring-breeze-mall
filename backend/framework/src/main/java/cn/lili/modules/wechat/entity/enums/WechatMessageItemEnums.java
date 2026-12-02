@@ -51,7 +51,7 @@ public enum WechatMessageItemEnums {
     /**
      * 成团时间
      */
-    PINTUAN_TIME(new String[]{"成团时间"}),
+    GROUP_BUY_TIME(new String[]{"成团时间"}),
     /**
      * 售后单号
      */

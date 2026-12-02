@@ -123,7 +123,7 @@ public class BargainActivityServiceImpl extends ServiceImpl<BargainActivityMappe
         queryWrapper.eq("bargain_activity_goods_id", bargainActivityGoods.getId());
         queryWrapper.eq("member_id", member.getId());
         if (this.count(queryWrapper) > 0) {
-            throw new ServiceException(ResultCode.KANJIA_ACTIVITY_MEMBER_ERROR);
+            throw new ServiceException(ResultCode.BARGAIN_ACTIVITY_MEMBER_ERROR);
         }
         BargainActivity bargainActivity = new BargainActivity();
         //获取商品信息
@@ -155,7 +155,7 @@ public class BargainActivityServiceImpl extends ServiceImpl<BargainActivityMappe
     @Override
     public BargainActivityLog helpBargain(String bargainActivityId) {
         AuthUser authUser = Objects.requireNonNull(UserContext.getCurrentUser());
-        RLock lock = redissonClient.getLock("KANJIA_ACTIVITY_LOCK:" + bargainActivityId);
+        RLock lock = redissonClient.getLock("BARGAIN_ACTIVITY_LOCK:" + bargainActivityId);
         boolean locked = false;
         try {
             // 等待3秒，leaseTime=-1启用看门狗自动续期，避免长时间业务执行锁提前失效

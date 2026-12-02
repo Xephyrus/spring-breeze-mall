@@ -72,9 +72,9 @@ public class GroupBuyManagerController {
     @PutMapping("/status/{groupBuyIds}")
     public ResultMessage<String> openGroupBuy(@PathVariable String groupBuyIds, Long startTime, Long endTime) {
         if (groupBuyService.updateStatus(Arrays.asList(groupBuyIds.split(",")), startTime, endTime)) {
-            return ResultUtil.success(ResultCode.PINTUAN_MANUAL_OPEN_SUCCESS);
+            return ResultUtil.success(ResultCode.GROUP_BUY_MANUAL_OPEN_SUCCESS);
         }
-        throw new ServiceException(ResultCode.PINTUAN_MANUAL_OPEN_ERROR);
+        throw new ServiceException(ResultCode.GROUP_BUY_MANUAL_OPEN_ERROR);
 
     }
 

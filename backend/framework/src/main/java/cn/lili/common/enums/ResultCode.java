@@ -251,8 +251,8 @@ public enum ResultCode {
      */
     CART_ERROR(30001, "读取结算页的购物车异常"),
     CART_NUM_ERROR(30010, "购买数量必须大于0"),
-    CART_PINTUAN_NOT_EXIST_ERROR(30002, "拼团活动已关闭，请稍后重试"),
-    CART_PINTUAN_LIMIT_ERROR(30003, "购买数量超过拼团活动限制数量"),
+    CART_GROUP_BUY_NOT_EXIST_ERROR(30002, "拼团活动已关闭，请稍后重试"),
+    CART_GROUP_BUY_LIMIT_ERROR(30003, "购买数量超过拼团活动限制数量"),
     SHIPPING_NOT_APPLY(30005, "购物商品不支持当前收货地址配送"),
 
     /**
@@ -411,21 +411,21 @@ public enum ResultCode {
     /**
      * 拼团
      */
-    PINTUAN_MANUAL_OPEN_SUCCESS(42001, "手动开启拼团活动成功"),
-    PINTUAN_MANUAL_CLOSE_SUCCESS(42002, "手动关闭拼团活动成功"),
-    PINTUAN_ADD_SUCCESS(42003, "添加拼团活动成功"),
-    PINTUAN_EDIT_SUCCESS(42004, "修改拼团活动成功"),
-    PINTUAN_DELETE_SUCCESS(42005, "删除拼团活动成功"),
-    PINTUAN_MANUAL_OPEN_ERROR(42006, "手动开启拼团活动失败"),
-    PINTUAN_MANUAL_CLOSE_ERROR(42007, "手动关闭拼团活动失败"),
-    PINTUAN_ADD_ERROR(42008, "添加拼团活动失败"),
-    PINTUAN_EDIT_ERROR(42009, "修改拼团活动失败"),
-    PINTUAN_EDIT_ERROR_ITS_OPEN(42019, "拼团活动已开启，无法修改拼团活动！"),
-    PINTUAN_DELETE_ERROR(42010, "删除拼团活动失败"),
-    PINTUAN_JOIN_ERROR(42011, "不能参与自己发起的拼团活动！"),
-    PINTUAN_LIMIT_NUM_ERROR(42012, "购买数量超过拼团活动限制数量！"),
-    PINTUAN_NOT_EXIST_ERROR(42013, "当前拼团活动不存在！"),
-    PINTUAN_GOODS_NOT_EXIST_ERROR(42014, "当前拼团商品不存在！"),
+    GROUP_BUY_MANUAL_OPEN_SUCCESS(42001, "手动开启拼团活动成功"),
+    GROUP_BUY_MANUAL_CLOSE_SUCCESS(42002, "手动关闭拼团活动成功"),
+    GROUP_BUY_ADD_SUCCESS(42003, "添加拼团活动成功"),
+    GROUP_BUY_EDIT_SUCCESS(42004, "修改拼团活动成功"),
+    GROUP_BUY_DELETE_SUCCESS(42005, "删除拼团活动成功"),
+    GROUP_BUY_MANUAL_OPEN_ERROR(42006, "手动开启拼团活动失败"),
+    GROUP_BUY_MANUAL_CLOSE_ERROR(42007, "手动关闭拼团活动失败"),
+    GROUP_BUY_ADD_ERROR(42008, "添加拼团活动失败"),
+    GROUP_BUY_EDIT_ERROR(42009, "修改拼团活动失败"),
+    GROUP_BUY_EDIT_ERROR_ITS_OPEN(42019, "拼团活动已开启，无法修改拼团活动！"),
+    GROUP_BUY_DELETE_ERROR(42010, "删除拼团活动失败"),
+    GROUP_BUY_JOIN_ERROR(42011, "不能参与自己发起的拼团活动！"),
+    GROUP_BUY_LIMIT_NUM_ERROR(42012, "购买数量超过拼团活动限制数量！"),
+    GROUP_BUY_NOT_EXIST_ERROR(42013, "当前拼团活动不存在！"),
+    GROUP_BUY_GOODS_NOT_EXIST_ERROR(42014, "当前拼团商品不存在！"),
 
     /**
      * 满额活动
@@ -494,19 +494,19 @@ public enum ResultCode {
     /**
      * 砍价活动
      */
-    KANJIA_GOODS_ACTIVE_STOCK_ERROR(48001, "活动库存数量不能高于商品库存"),
-    KANJIA_GOODS_ACTIVE_PRICE_ERROR(48002, "最低购买金额不能高于商品金额"),
-    KANJIA_GOODS_ACTIVE_HIGHEST_PRICE_ERROR(48003, "最高砍价金额不能为0且不能超过商品金额"),
-    KANJIA_GOODS_ACTIVE_LOWEST_PRICE_ERROR(48004, "最低砍价金额不能为0且不能超过商品金额"),
-    KANJIA_GOODS_ACTIVE_HIGHEST_LOWEST_PRICE_ERROR(48005, "最低砍价金额不能高于最高砍价金额"),
-    KANJIA_GOODS_ACTIVE_SETTLEMENT_PRICE_ERROR(48006, "结算金额不能高于商品金额"),
-    KANJIA_GOODS_DELETE_ERROR(48007, "删除砍价商品异常"),
-    KANJIA_GOODS_UPDATE_ERROR(48012, "更新砍价商品异常"),
-    KANJIA_ACTIVITY_NOT_FOUND_ERROR(48008, "砍价记录不存在"),
-    KANJIA_ACTIVITY_LOG_MEMBER_ERROR(48009, "当前客户已经帮砍"),
-    KANJIA_ACTIVITY_MEMBER_ERROR(48010, "当前客户已经发起此砍价商品活动"),
-    KANJIA_ACTIVITY_NOT_PASS_ERROR(48011, "当前砍价未满足条件，不能进行购买"),
-    KANJIA_NUM_BUY_ERROR(48012, "砍价商品购买数量不正确"),
+    BARGAIN_GOODS_ACTIVE_STOCK_ERROR(48001, "活动库存数量不能高于商品库存"),
+    BARGAIN_GOODS_ACTIVE_PRICE_ERROR(48002, "最低购买金额不能高于商品金额"),
+    BARGAIN_GOODS_ACTIVE_HIGHEST_PRICE_ERROR(48003, "最高砍价金额不能为0且不能超过商品金额"),
+    BARGAIN_GOODS_ACTIVE_LOWEST_PRICE_ERROR(48004, "最低砍价金额不能为0且不能超过商品金额"),
+    BARGAIN_GOODS_ACTIVE_HIGHEST_LOWEST_PRICE_ERROR(48005, "最低砍价金额不能高于最高砍价金额"),
+    BARGAIN_GOODS_ACTIVE_SETTLEMENT_PRICE_ERROR(48006, "结算金额不能高于商品金额"),
+    BARGAIN_GOODS_DELETE_ERROR(48007, "删除砍价商品异常"),
+    BARGAIN_GOODS_UPDATE_ERROR(48012, "更新砍价商品异常"),
+    BARGAIN_ACTIVITY_NOT_FOUND_ERROR(48008, "砍价记录不存在"),
+    BARGAIN_ACTIVITY_LOG_MEMBER_ERROR(48009, "当前客户已经帮砍"),
+    BARGAIN_ACTIVITY_MEMBER_ERROR(48010, "当前客户已经发起此砍价商品活动"),
+    BARGAIN_ACTIVITY_NOT_PASS_ERROR(48011, "当前砍价未满足条件，不能进行购买"),
+    BARGAIN_NUM_BUY_ERROR(48012, "砍价商品购买数量不正确"),
     /**
      * 店铺
      */

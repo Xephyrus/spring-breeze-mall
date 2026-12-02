@@ -87,7 +87,7 @@ public class OrderCreateSupport {
         if (tradeDTO.getParentOrderSn() != null) {
             Order parentOrder = orderService.getBySn(tradeDTO.getParentOrderSn());
             if (parentOrder != null && parentOrder.getMemberId().equals(UserContext.getCurrentUser().getId())) {
-                throw new ServiceException(ResultCode.PINTUAN_JOIN_ERROR);
+                throw new ServiceException(ResultCode.GROUP_BUY_JOIN_ERROR);
             }
         }
     }

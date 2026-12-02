@@ -104,9 +104,9 @@ public class GroupBuyStoreController {
         groupBuy.setStoreId(currentUser.getStoreId());
         groupBuy.setStoreName(currentUser.getStoreName());
         if (groupBuyService.savePromotions(groupBuy)) {
-            return ResultUtil.success(ResultCode.PINTUAN_ADD_SUCCESS);
+            return ResultUtil.success(ResultCode.GROUP_BUY_ADD_SUCCESS);
         }
-        throw new ServiceException(ResultCode.PINTUAN_ADD_ERROR);
+        throw new ServiceException(ResultCode.GROUP_BUY_ADD_ERROR);
     }
 
     @PutMapping(consumes = "application/json", produces = "application/json")
@@ -124,9 +124,9 @@ public class GroupBuyStoreController {
             groupBuy.setScopeId(null);
         }
         if (groupBuyService.updatePromotions(groupBuy)) {
-            return ResultUtil.success(ResultCode.PINTUAN_EDIT_SUCCESS);
+            return ResultUtil.success(ResultCode.GROUP_BUY_EDIT_SUCCESS);
         }
-        throw new ServiceException(ResultCode.PINTUAN_EDIT_ERROR);
+        throw new ServiceException(ResultCode.GROUP_BUY_EDIT_ERROR);
     }
 
     @PutMapping("/status/{groupBuyId}")
@@ -137,9 +137,9 @@ public class GroupBuyStoreController {
     public ResultMessage<String> openGroupBuy(@PathVariable String groupBuyId, Long startTime, Long endTime) {
         OperationalJudgment.judgment(groupBuyService.getById(groupBuyId));
         if (groupBuyService.updateStatus(Collections.singletonList(groupBuyId), startTime, endTime)) {
-            return ResultUtil.success(ResultCode.PINTUAN_MANUAL_OPEN_SUCCESS);
+            return ResultUtil.success(ResultCode.GROUP_BUY_MANUAL_OPEN_SUCCESS);
         }
-        throw new ServiceException(ResultCode.PINTUAN_MANUAL_OPEN_ERROR);
+        throw new ServiceException(ResultCode.GROUP_BUY_MANUAL_OPEN_ERROR);
 
     }
 
@@ -149,9 +149,9 @@ public class GroupBuyStoreController {
     public ResultMessage<String> deleteGroupBuy(@PathVariable String groupBuyId) {
         OperationalJudgment.judgment(groupBuyService.getById(groupBuyId));
         if (groupBuyService.removePromotions(Collections.singletonList(groupBuyId))) {
-            return ResultUtil.success(ResultCode.PINTUAN_DELETE_SUCCESS);
+            return ResultUtil.success(ResultCode.GROUP_BUY_DELETE_SUCCESS);
         }
-        throw new ServiceException(ResultCode.PINTUAN_DELETE_ERROR);
+        throw new ServiceException(ResultCode.GROUP_BUY_DELETE_ERROR);
     }
 
 }

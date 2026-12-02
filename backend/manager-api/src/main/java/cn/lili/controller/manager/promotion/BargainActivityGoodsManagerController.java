@@ -67,7 +67,7 @@ public class BargainActivityGoodsManagerController {
     @PutMapping
     public ResultMessage<Object> updatePointsGoods(@RequestBody BargainActivityGoodsDTO bargainActivityGoodsDTO) {
         if (!bargainActivityGoodsService.updateBargainActivityGoods(bargainActivityGoodsDTO)) {
-            return ResultUtil.error(ResultCode.KANJIA_GOODS_UPDATE_ERROR);
+            return ResultUtil.error(ResultCode.BARGAIN_GOODS_UPDATE_ERROR);
         }
         return ResultUtil.success();
     }
@@ -80,7 +80,7 @@ public class BargainActivityGoodsManagerController {
         if (bargainActivityGoodsService.removePromotions(Arrays.asList(ids.split(",")))) {
             return ResultUtil.success();
         }
-        throw new ServiceException(ResultCode.KANJIA_GOODS_DELETE_ERROR);
+        throw new ServiceException(ResultCode.BARGAIN_GOODS_DELETE_ERROR);
     }
 
 

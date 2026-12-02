@@ -42,7 +42,7 @@ public class FullDiscountStoreController {
         fullDiscountVO.setStoreId(currentUser.getStoreId());
         fullDiscountVO.setStoreName(currentUser.getStoreName());
         if (!fullDiscountService.savePromotions(fullDiscountVO)) {
-            return ResultUtil.error(ResultCode.PINTUAN_ADD_ERROR);
+            return ResultUtil.error(ResultCode.GROUP_BUY_ADD_ERROR);
         }
         return ResultUtil.data(fullDiscountVO);
     }
@@ -75,7 +75,7 @@ public class FullDiscountStoreController {
         fullDiscountVO.setStoreId(currentUser.getStoreId());
         fullDiscountVO.setStoreName(currentUser.getStoreName());
         if (!fullDiscountService.updatePromotions(fullDiscountVO)) {
-            return ResultUtil.error(ResultCode.PINTUAN_EDIT_ERROR);
+            return ResultUtil.error(ResultCode.GROUP_BUY_EDIT_ERROR);
         }
         return ResultUtil.success(ResultCode.FULL_DISCOUNT_EDIT_SUCCESS);
     }

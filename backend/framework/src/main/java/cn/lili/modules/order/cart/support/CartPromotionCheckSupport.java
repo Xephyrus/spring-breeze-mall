@@ -158,7 +158,7 @@ public class CartPromotionCheckSupport {
                 cartSkuVO.setGroupBuyId(promotionsObj.get("id").toString());
                 Integer limitNum = promotionsObj.getInteger("limitNum");
                 if (limitNum != 0 && cartSkuVO.getNum() > limitNum) {
-                    throw new ServiceException(ResultCode.CART_PINTUAN_LIMIT_ERROR);
+                    throw new ServiceException(ResultCode.CART_GROUP_BUY_LIMIT_ERROR);
                 }
             }
         }
@@ -183,11 +183,11 @@ public class CartPromotionCheckSupport {
                 BargainActivity bargainActivity = bargainActivityService.getBargainActivity(bargainActivitySearchParams);
 
                 if (bargainActivity == null) {
-                    throw new ServiceException(ResultCode.KANJIA_ACTIVITY_NOT_FOUND_ERROR);
+                    throw new ServiceException(ResultCode.BARGAIN_ACTIVITY_NOT_FOUND_ERROR);
                 } else if (!BargainStatusEnum.SUCCESS.name().equals(bargainActivity.getStatus())) {
                     cartSkuVO.setBargainId(bargainActivity.getId());
                     cartSkuVO.setPurchasePrice(0D);
-                    throw new ServiceException(ResultCode.KANJIA_ACTIVITY_NOT_PASS_ERROR);
+                    throw new ServiceException(ResultCode.BARGAIN_ACTIVITY_NOT_PASS_ERROR);
                 }
                 cartSkuVO.setBargainId(bargainActivity.getId());
                 cartSkuVO.setNum(1);

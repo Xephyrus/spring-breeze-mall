@@ -219,7 +219,7 @@ public class CheckDataRender implements CartRenderStep {
                 Order parentOrder = orderService.getBySn(tradeDTO.getParentOrderSn());
                 //参与活动判定
                 if (parentOrder.getMemberId().equals(UserContext.getCurrentUser().getId())) {
-                    throw new ServiceException(ResultCode.PINTUAN_JOIN_ERROR);
+                    throw new ServiceException(ResultCode.GROUP_BUY_JOIN_ERROR);
                 }
             }
             //判断拼团商品的限购数量
@@ -230,7 +230,7 @@ public class CheckDataRender implements CartRenderStep {
                     Integer limitNum = groupBuy.getLimitNum();
                     for (CartSkuVO cartSkuVO : tradeDTO.getSkuList()) {
                         if (limitNum != 0 && cartSkuVO.getNum() > limitNum) {
-                            throw new ServiceException(ResultCode.PINTUAN_LIMIT_NUM_ERROR);
+                            throw new ServiceException(ResultCode.GROUP_BUY_LIMIT_NUM_ERROR);
                         }
                     }
                 }

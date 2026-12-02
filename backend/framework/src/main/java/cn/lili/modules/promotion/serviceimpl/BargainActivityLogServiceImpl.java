@@ -64,7 +64,7 @@ public class BargainActivityLogServiceImpl extends ServiceImpl<BargainActivityLo
         queryWrapper.eq(BargainActivityLog::getBargainMemberId, UserContext.getCurrentUser().getId());
         long count = this.baseMapper.selectCount(queryWrapper);
         if (count > 0) {
-            throw new ServiceException(ResultCode.KANJIA_ACTIVITY_LOG_MEMBER_ERROR);
+            throw new ServiceException(ResultCode.BARGAIN_ACTIVITY_LOG_MEMBER_ERROR);
         }
         //校验当前砍价商品是否有效
         BargainActivityGoods bargainActivityGoods = bargainActivityGoodsService.getById(bargainActivityDTO.getBargainActivityGoodsId());
@@ -80,13 +80,13 @@ public class BargainActivityLogServiceImpl extends ServiceImpl<BargainActivityLo
                 try {
                     result = this.save(bargainActivityLog);
                 } catch (DuplicateKeyException e) {
-                    throw new ServiceException(ResultCode.KANJIA_ACTIVITY_LOG_MEMBER_ERROR);
+                    throw new ServiceException(ResultCode.BARGAIN_ACTIVITY_LOG_MEMBER_ERROR);
                 }
                 if (result) {
                     return bargainActivityLog;
                 }
             }
-            throw new ServiceException(ResultCode.KANJIA_ACTIVITY_NOT_FOUND_ERROR);
+            throw new ServiceException(ResultCode.BARGAIN_ACTIVITY_NOT_FOUND_ERROR);
         }
         throw new ServiceException(ResultCode.PROMOTION_STATUS_END);
 

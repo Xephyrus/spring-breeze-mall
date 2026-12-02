@@ -138,7 +138,7 @@ public class OrderGroupBuySupport {
             TimeTriggerMsg timeTriggerMsg = new TimeTriggerMsg(TimeExecuteConstant.PROMOTION_EXECUTOR,
                     startTime,
                     groupBuyOrderMessage,
-                    DelayQueueTools.wrapperUniqueKey(DelayTypeEnums.PINTUAN_ORDER, (groupBuyId + parentOrderSn)),
+                    DelayQueueTools.wrapperUniqueKey(DelayTypeEnums.GROUP_BUY_ORDER, (groupBuyId + parentOrderSn)),
                     rocketmqCustomProperties.getPromotionTopic());
 
             this.timeTrigger.addDelay(timeTriggerMsg);

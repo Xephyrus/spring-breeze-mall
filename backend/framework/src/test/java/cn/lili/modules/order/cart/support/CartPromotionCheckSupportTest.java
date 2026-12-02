@@ -134,10 +134,10 @@ class CartPromotionCheckSupportTest {
     }
 
     /**
-     * 验证拼团活动超过限购数量时抛出 CART_PINTUAN_LIMIT_ERROR。
+     * 验证拼团活动超过限购数量时抛出 CART_GROUP_BUY_LIMIT_ERROR。
      */
     @Test
-    @DisplayName("拼团活动超过限购数抛出CART_PINTUAN_LIMIT_ERROR")
+    @DisplayName("拼团活动超过限购数抛出CART_GROUP_BUY_LIMIT_ERROR")
     void shouldThrowWhenGroupBuyLimitExceeded() {
         GoodsSku sku = new GoodsSku();
         sku.setId("PT-1");
@@ -152,7 +152,7 @@ class CartPromotionCheckSupportTest {
         assertThatThrownBy(() -> checkSupport.checkCart(CartTypeEnum.GROUP_BUY, cartSkuVO, "PT-1", 3))
                 .isInstanceOf(ServiceException.class)
                 .extracting(e -> ((ServiceException) e).getResultCode())
-                .isEqualTo(ResultCode.CART_PINTUAN_LIMIT_ERROR);
+                .isEqualTo(ResultCode.CART_GROUP_BUY_LIMIT_ERROR);
     }
 
     /**

@@ -124,7 +124,7 @@ public class GroupBuyServiceImpl extends AbstractPromotionsServiceImpl<GroupBuyM
         GroupBuy groupBuy = this.getById(id);
         if (groupBuy == null) {
             log.error("拼团活动id[" + id + "]的拼团活动不存在！");
-            throw new ServiceException(ResultCode.PINTUAN_NOT_EXIST_ERROR);
+            throw new ServiceException(ResultCode.GROUP_BUY_NOT_EXIST_ERROR);
         }
         GroupBuyVO groupBuyVO = new GroupBuyVO(groupBuy);
         PromotionGoodsSearchParams searchParams = new PromotionGoodsSearchParams();
@@ -172,7 +172,7 @@ public class GroupBuyServiceImpl extends AbstractPromotionsServiceImpl<GroupBuyM
             TimeTriggerMsg timeTriggerMsg = new TimeTriggerMsg(TimeExecuteConstant.PROMOTION_EXECUTOR,
                     promotions.getEndTime().getTime(),
                     promotions,
-                    DelayQueueTools.wrapperUniqueKey(DelayTypeEnums.PINTUAN_ORDER, (promotions.getId())),
+                    DelayQueueTools.wrapperUniqueKey(DelayTypeEnums.GROUP_BUY_ORDER, (promotions.getId())),
                     rocketmqCustomProperties.getPromotionTopic());
             //发送促销活动开始的延时任务
             this.timeTrigger.addDelay(timeTriggerMsg);
@@ -227,7 +227,7 @@ public class GroupBuyServiceImpl extends AbstractPromotionsServiceImpl<GroupBuyM
                 searchParams.setSkuId(skuId);
                 PromotionGoods promotionGoods = promotionGoodsService.getPromotionsGoods(searchParams);
                 if (promotionGoods == null) {
-                    throw new ServiceException(ResultCode.PINTUAN_GOODS_NOT_EXIST_ERROR);
+                    throw new ServiceException(ResultCode.GROUP_BUY_GOODS_NOT_EXIST_ERROR);
                 }
                 groupBuyShareVO.setPromotionGoods(promotionGoods);
                 GroupBuy groupBuyById = this.getById(order.getPromotionId());

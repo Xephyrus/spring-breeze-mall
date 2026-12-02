@@ -201,10 +201,10 @@ public class WechatMPMessageServiceImpl extends ServiceImpl<WechatMPMessageMappe
                 "拼团成功通知",
                 "766",
                 "gdEG644QpBsT_LBnjeCbwlueZx8-5RgCeEVs7y9Ei78",
-                Arrays.asList(WechatMessageItemEnums.GOODS_INFO, WechatMessageItemEnums.ORDER_SN, WechatMessageItemEnums.PINTUAN_TIME, WechatMessageItemEnums.REMARK),
+                Arrays.asList(WechatMessageItemEnums.GOODS_INFO, WechatMessageItemEnums.ORDER_SN, WechatMessageItemEnums.GROUP_BUY_TIME, WechatMessageItemEnums.REMARK),
                 Arrays.asList("thing1", "character_string13", "date7", "thing5"),
                 OrderStatusEnum.UNDELIVERED.name(),
-                NoticeMessageNodeEnum.PINTUAN_SUCCESS.name()
+                NoticeMessageNodeEnum.GROUP_BUY_SUCCESS.name()
         ));
 
         // 4. 售后审核通知 (2927)

@@ -89,9 +89,9 @@ public enum NoticeMessageNodeEnum {
     /**
      * 拼团 (会员)
      */
-    PINTUAN_CREATE("开团成功通知"),
-    PINTUAN_ERROR("拼团失败通知"),
-    PINTUAN_SUCCESS("拼团成功通知"),
+    GROUP_BUY_CREATE("开团成功通知"),
+    GROUP_BUY_ERROR("拼团失败通知"),
+    GROUP_BUY_SUCCESS("拼团成功通知"),
 
     /**
      * 积分 (会员)
