@@ -74,6 +74,26 @@
 [`docs/type-governance.md`](docs/type-governance.md)；分端改造记录见
 [`apps/seller/docs/type-debt.md`](apps/seller/docs/type-debt.md)、
 [`apps/buyer/docs/type-debt.md`](apps/buyer/docs/type-debt.md)。
+
+### 命名规范（前端 + WS 协议）
+
+代码层**一律 camelCase**，不允许 `index_name` / `talk_type` 这类下划线标识符。
+五个前端应用的命名基线（`scripts/check-naming.mjs`，已接入 `ci:precheck`，只降不升）**全部为 0**：
+
+| 端 | 治理前 | 现在 |
+|---|---:|---:|
+| im | 269 | **0** |
+| manager | 28 | **0** |
+| seller | 13 | **0** |
+| buyer | 1 | **0** |
+| uniapp | 22 | **0** |
+
+保留原键名的只有四类「改了要动别人东西」的契约：会落库的装修页 JSON / 表单设计器 schema、
+MinIO 设置键、TinyMCE 配置项、第三方支付协议字段 —— 逐键登记在白名单里。
+WebSocket 入站协议同步改为驼峰规范形态，后端 `MessageOperation` 用 `@JsonAlias`
+保留旧的下划线写法，老客户端不受影响。
+
+规则、例外清单、操作约定见 [`docs/naming-convention.md`](docs/naming-convention.md)。
 ---
 
 ## 技术栈

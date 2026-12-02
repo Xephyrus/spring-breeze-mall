@@ -92,15 +92,26 @@ tinymce.init({
 
 `node scripts/check-naming.mjs` 的输出（基线只降不升）：
 
-| 端 | 基线 | 主要成分 | 阶段 |
-|---|---:|---|---|
-| **im** | 269 | `talk_type` / `receiver_id` / `index_name` / `record_id` 等（老代码 + 前端自造字段） | 阶段 1（主体） |
-| **manager** | 28 | `auth_flag`、api 层形参 `category_id`、OSS 设置表单 `m_*` | 阶段 2 |
-| **seller** | 13 | api 层形参、`spec_id`、个别组件字段 | 阶段 3 |
-| **buyer** | 1 | `plugins/md5.ts` 的 `hex_tab` | 阶段 4 |
-| **uniapp** | 22 | IM 协议键 `talk_id`/`message_type`、`order_sn` 等 | 阶段 5 |
+| 端 | 治理前 | 现在 | 主要成分（治理前） | 阶段 |
+|---|---:|---:|---|---|
+| **im** | 269 | **0** | `talk_type` / `receiver_id` / `index_name` / `record_id` 等（老代码 + 前端自造字段） | 阶段 1 |
+| **manager** | 28 | **0** | `auth_flag`、api 层形参 `category_id`、`_examine` 死代码 | 阶段 2 |
+| **seller** | 13 | **0** | api 层形参、`spec_id`、`params_panel` | 阶段 3 |
+| **buyer** | 1 | **0** | `plugins/md5.ts` 的 `hex_tab` | 阶段 4 |
+| **uniapp** | 22 | **0** | IM 协议键 `talk_id`/`message_type`、`order_sn` 等 | 阶段 5 |
 
-**完成判据**：白名单外无下划线标识符，四端基线降到 0（uniapp 同步）。
+**五端基线已全部归零**，白名单外的下划线标识符为 0。
+
+### 治理期间顺带发现的问题（记录，不在命名批次修）
+
+| 问题 | 位置 | 说明 |
+|---|---|---|
+| `/passport/login/save/biology` 无后端路由 | uniapp 人脸/指纹登录 | 保存生物识别凭据的请求打不到后端 |
+| `members/member-nocice-logs/number` 无后端路由 | uniapp 消息未读数 | 所以 `system_num` 从未被任何响应匹配过 |
+| `/im/talk/message/*` 等 13 个端点无后端路由 | im 聊天 | 转发 / 撤回 / 投票 / 文件 / 收藏等功能后端未实现 |
+| `proxy.$contacts` 从未注册 | im 多选转发 | 调用即 TypeError（已在代码里显式判空并提示） |
+| `_examine()` 死函数 | manager 商品审核 | 已删；它还是 `authFlag: string` 冗余字段的唯一写入者 |
+
 
 ## 五、怎么改（操作约定）
 
