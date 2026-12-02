@@ -221,7 +221,8 @@
 </template>
 
 <script setup lang="ts">
-import type { LooseValue } from "@/types/loose";
+import { asDict, asPage } from "@/types/vo/common";
+import type { DynRow } from "@/types/vo/common";
 defineOptions({ name: "cart" });
 import { computed, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
@@ -238,16 +239,16 @@ const appStore = useAppStore();
 
 const logoImg = computed(() => appStore.logoImg);
 
-const couponAvailable = ref<LooseValue>(false); // 展示优惠券
+const couponAvailable = ref<boolean | number>(false); // false 关闭；number 为当前展开的店铺 index
 const stepIndex = ref(0); // 当前处于哪一步，购物车==0，填写订单信息==1，成功提交订单==2
 const goodsTotal = ref(0); // 商品数量
 const checkedNum = ref(0); // 选中数量
 const allChecked = ref<boolean | string | number>(false); // 全选
 const loading = ref(false); // 加载状态
-const cartList = ref<LooseValue[]>([]); // 购物车列表
-const couponList = ref<LooseValue[]>([]); // 优惠券列表
-const priceDetailDTO = ref<LooseValue>({}); // 价格明细
-const skuList = ref<LooseValue[]>([]); // sku列表
+const cartList = ref<DynRow[]>([]); // 购物车列表
+const couponList = ref<DynRow[]>([]); // 优惠券列表
+const priceDetailDTO = ref<DynRow>({}); // 价格明细
+const skuList = ref<DynRow[]>([]); // sku列表
 
 // 跳转商品详情
 function goGoodsDetail(skuId, goodsId) {
@@ -483,15 +484,16 @@ async function getCartList() {
     let res = await APICart.cartGoodsAll();
     loading.value = false;
     if (res.success) {
-      cartList.value = (res.result as LooseValue).cartList;
-      priceDetailDTO.value = (res.result as LooseValue).priceDetailDTO;
-      skuList.value = (res.result as LooseValue).skuList;
+      const result = asDict(res.result);
+      cartList.value = (result.cartList as DynRow[]) || [];
+      priceDetailDTO.value = (result.priceDetailDTO as DynRow) || {};
+      skuList.value = (result.skuList as DynRow[]) || [];
       checkedNum.value = 0;
       let allCheckedVal = true;
       for (let k = 0; k < cartList.value.length; k++) {
         let shop = cartList.value[k];
         let list = await APIMember.couponList({ storeId: shop.storeId });
-        shop.couponList.push(...list.result.records);
+        shop.couponList.push(...asPage(list.result).records);
       }
       for (let i = 0; i < skuList.value.length; i++) {
         if (skuList.value[i].checked) {

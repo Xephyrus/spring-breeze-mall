@@ -115,6 +115,7 @@ import { buyerUrl } from '@/plugins/request.js';
 
 
 import multipleMap from "@/components/map/multiple-map.vue";
+import { asObject, asPage, asArray, asVo } from "@/types/vo/common";
 
 const THIRD_APPLY_DRAFT_KEY = 'shopEntryThirdDraft';
 
@@ -260,7 +261,7 @@ function getAddress (val) {
 function getCategoryList () {
   getCategory(0).then((res) => {
     if (res.success) {
-      categoryList.value = res.result || [];
+      categoryList.value = asArray(res.result);
       syncCategorySelection();
     }
   });

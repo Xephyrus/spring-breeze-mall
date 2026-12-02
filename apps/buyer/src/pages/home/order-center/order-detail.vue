@@ -468,6 +468,7 @@
   </div>
 </template>
 <script setup lang="ts">
+import { asDict, asArray } from "@/types/vo/common";
 import type { LooseValue } from "@/types/loose";
 import { computed, onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
@@ -667,18 +668,18 @@ async function getDetail() {
   // 获取订单详情
   orderDetail(String(route.query.sn ?? "") as any).then(async (res) => {
     if (res.success) {
-      order.value = res.result;
+      order.value = asDict(res.result);
       const receiptId =
-        (res.result.order && res.result.order.receiptId) ||
-        res.result.receiptId ||
-        (res.result.receipt && res.result.receipt.id);
+        (asDict(asDict(res.result).order).receiptId) ||
+        asDict(res.result).receiptId ||
+        (asDict(asDict(res.result).receipt).id);
       if (receiptId) {
         const receiptRes = await receiptDetail(receiptId);
         if (receiptRes && receiptRes.success && receiptRes.result) {
           order.value["receipt"] = receiptRes.result;
         }
       }
-      progressList.value = (res.result.orderLogs || []).slice().sort((a, b) => {
+      progressList.value = asArray<Record<string, any>>(asDict(res.result).orderLogs).slice().sort((a, b) => {
         return new Date(a.createTime).getTime() - new Date(b.createTime).getTime();
       });
       if (order.value.order.deliveryMethod === 'LOGISTICS') {
@@ -789,7 +790,7 @@ function handleCancelOrder(sn) {
   cancelParams.orderSn = sn;
   afterSaleReason('CANCEL' as any).then((res) => {
     if (res.success) {
-      cancelReason.value = res.result;
+      cancelReason.value = asArray(res.result);
       cancelAvail.value = true;
       cancelParams.reason = cancelReason.value[0].reason;
     }

@@ -92,6 +92,7 @@
 
 <script setup lang="ts">
 import type { LooseValue } from "@/types/loose";
+import { asArray } from "@/types/vo/common";
 import { computed, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import { getCategory } from "@/api/goods";
@@ -171,8 +172,8 @@ function getCate() {
   if (props.hover) return false;
   getCategory(0).then((res) => {
     if (res.success) {
-      cateList.value = res.result;
-      appStore.setCategory(res.result);
+      cateList.value = asArray(res.result);
+      appStore.setCategory(asArray(res.result));
       // 过期时间
       var expirationTime = new Date().setHours(new Date().getHours() + 1);
       // 存放过期时间

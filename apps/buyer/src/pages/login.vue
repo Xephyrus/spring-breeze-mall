@@ -106,7 +106,8 @@
 </template>
 
 <script setup lang="ts">
-import type { LooseValue } from "@/types/loose";
+import { asDict } from "@/types/vo/common";
+import type { DynRow } from "@/types/vo/common";
 
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
@@ -139,12 +140,12 @@ const formRefs = {
 };
 
 const type = ref(true); // true 账号登录  false 验证码登录
-const formData = reactive<LooseValue>({
+const formData = reactive<DynRow>({
   // 登录表单
   username: "",
   password: "",
 });
-const formSms = reactive<LooseValue>({
+const formSms = reactive<DynRow>({
   // 手机号登录
   code: "",
   mobile: "",
@@ -192,12 +193,13 @@ function handleSubmit(name) {
           hideVerify();
           if (res.success) {
             Message.success("登录成功");
-            storage.setItem("accessToken", (res.result as LooseValue).accessToken);
-            storage.setItem("refreshToken", (res.result as LooseValue).refreshToken);
+            const tokens = asDict(res.result);
+            storage.setItem("accessToken", tokens.accessToken);
+            storage.setItem("refreshToken", tokens.refreshToken);
             storage.setItem('getTimes',0)
             apiLogin.getMemberMsg().then((res) => {
               if (res.success) {
-                storage.setItem("userInfo", res.result);
+                storage.setItem("userInfo", JSON.stringify(asDict(res.result)));
                 let query = route.query;
                 if (query.rePath) {
                   router.push({
@@ -240,7 +242,7 @@ function dispatchSms() {
     if (res.success) {
       Message.success("验证码发送成功");
       codeSent.value = true;
-      (interval as LooseValue).value = setInterval(() => {
+      interval.value = setInterval(() => {
         time.value--;
         if (time.value === 0) {
           time.value = 60;
@@ -274,7 +276,8 @@ function verifyChange(con) {
       .login(data)
       .then((res) => {
         if (res.success) {
-          loginSuccess((res.result as LooseValue).accessToken,(res.result as LooseValue).refreshToken);
+          const tokens = asDict(res.result);
+          loginSuccess(tokens.accessToken, tokens.refreshToken);
         } else {
           Spin.hide();
           Message.error(res.message);
@@ -300,7 +303,7 @@ function loginSuccess(accessToken,refreshToken){
   apiLogin.getMemberMsg().then((res) => {
     Spin.hide();
     if (res.success) {
-      storage.setItem("userInfo", res.result);
+      storage.setItem("userInfo", JSON.stringify(asDict(res.result)));
       let query = route.query;
       if (query.rePath) {
         router.push({
@@ -324,7 +327,8 @@ onMounted(() => {
     storage.setItem("uuid", String(uuid ?? ""));
     loginCallback(String(uuid ?? "") as any).then((res) => {
       if (res.success) {
-        loginSuccess((res.result as LooseValue).accessToken,(res.result as LooseValue).refreshToken);
+        const tokens = asDict(res.result);
+        loginSuccess(tokens.accessToken, tokens.refreshToken);
       }
     });
   }

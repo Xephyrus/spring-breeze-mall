@@ -196,6 +196,7 @@ import SearchHeader from '@/components/index-decorate/components/search-header.v
 import { shopList, getLicencePhoto } from "@/api/shopentry";
 import { goodsList as goodsListApi } from "@/api/goods";
 import { cancelStoreCollect, collectStore, isStoreCollection } from "@/api/member";
+import { asObject, asPage, asArray, asVo } from "@/types/vo/common";
 
 const route = useRoute();
 const router = useRouter();
@@ -335,8 +336,8 @@ function getStoreList() {
     .then((res) => {
       if (seq !== requestSeq) return;
       if (res.success) {
-        storeList.value = res.result.records || [];
-        total.value = res.result.total || 0;
+        storeList.value = asPage(res.result).records || [];
+        total.value = asPage(res.result).total || 0;
         loadStoreExtras(storeList.value);
       }
     })
@@ -368,7 +369,7 @@ function loadStoreExtras(list) {
         order: "desc",
       })
         .then((res) => {
-          goodsMap[storeId] = res && res.success ? res.result.records || [] : [];
+          goodsMap[storeId] = res && res.success ? asPage(res.result).records || [] : [];
         })
         .catch(() => {
           goodsMap[storeId] = [];

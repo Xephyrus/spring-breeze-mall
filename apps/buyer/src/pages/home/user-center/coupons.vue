@@ -60,6 +60,7 @@ import type { LooseValue } from "@/types/loose";
 import { computed, onMounted, reactive, ref } from "vue";
 import { useRouter } from "vue-router";
 import { memberCouponList } from "@/api/member.js";
+import { asObject, asPage, asArray, asVo } from "@/types/vo/common";
 
 defineOptions({ name: "coupons" });
 
@@ -94,8 +95,8 @@ function getList() {
     .then((res) => {
       loading.value = false;
       if (res.success) {
-        list.value = res.result.records || [];
-        total.value = res.result.total || 0;
+        list.value = asPage(res.result).records || [];
+        total.value = asPage(res.result).total || 0;
       }
     })
     .catch(() => {

@@ -56,14 +56,15 @@
 | 端 | `strict` | `strictTemplates` | `LooseValue`（= `any` 的别名） | 严格模式探针错误 |
 |---|---|---|---|---|
 | seller | 完整（无降级开关） | ✅ | **0**（已删 `types/loose.ts`） | **0** |
-| buyer | 不完整（`noImplicitAny` / `strictNullChecks` 为 false） | ✅ | **441** 处 / 82 文件（ratchet 已锁） | ~741 |
+| buyer | 不完整（`noImplicitAny` / `strictNullChecks` 为 false） | ✅ | **339** 处 / 75 文件（ratchet 已锁） | ~741 |
 | manager | 完整 | ✅ | 58 处 / 14 文件 | — |
 | im | 完整 | ✅ | 241 处 / 30 文件 | — |
 
 seller 的类型改造已收口：`LooseValue` 清零、`vue-augment` 的 18 个万能事件删除、
 严格模式探针 0 错。`scripts/check-loose-value-budget.mjs` 已接入 `ci:precheck`：
-seller 基线 **0**，buyer 基线 **441**（只减不增）。buyer 已完成 `vue-augment` 去
-LooseValue（B1）；完整 strict 与剩余 LooseValue 清零仍按 `type-debt.md` 批次推进。
+seller 基线 **0**，buyer 基线 **339**（只减不增）。buyer 已完成 B1（`vue-augment`）与
+B2（`api.ts` 默认 `unknown` + `types/vo` 收窄助手），并开始清支付/会员/订单等高频页；
+完整 strict 与剩余 LooseValue 清零仍按 `type-debt.md` 推进。
 债务与遗留功能缺口见 [`apps/seller/docs/type-debt.md`](apps/seller/docs/type-debt.md)。
 ---
 

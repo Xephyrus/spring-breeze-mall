@@ -48,6 +48,7 @@ import { useRouter } from "vue-router";
 import { Message, Modal } from "@/utils/message";
 import { Delete } from '@element-plus/icons-vue';
 import { tracksList, clearTracks, clearTracksById } from "@/api/member";
+import { asObject, asPage, asArray, asVo } from "@/types/vo/common";
 
 defineOptions({ name: "MyTrack" });
 
@@ -129,11 +130,11 @@ function getList() {
   spinShow.value = true;
   tracksList(params).then((res) => {
     if (version !== listRequestVersion) return;
-    if (res.success && res.result.records.length) {
-      list.value = res.result.records.filter(item =>{
+    if (res.success && asPage(res.result).records.length) {
+      list.value = asPage(res.result).records.filter(item =>{
         return item != null
       });
-      total.value = res.result.total
+      total.value = asPage(res.result).total
     } else {
       list.value = [];
     }

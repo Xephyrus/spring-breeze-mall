@@ -117,6 +117,7 @@
 </template>
 
 <script setup lang="ts">
+import { asDict } from "@/types/vo/common";
 import type { LooseValue } from "@/types/loose";
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -324,7 +325,7 @@ function getFilterList (params) {
   // 筛选、分类  列表
   APIGoods.filterList(params).then((res) => {
     if (res.success) {
-      const data = res.result;
+      const data = asDict(res.result);
       const hiddenKeys = new Set(selectedItem.value.map((item) => item.type));
       tagsContent.value = [{
         key: '品牌',

@@ -109,6 +109,7 @@ import GoodsThumb from "@/components/goods/goods-thumb.vue";
 import * as apiGoods from "@/api/goods";
 import TopBar from '@/components/index-decorate/components/top-bar.vue';
 import SearchHeader from '@/components/index-decorate/components/search-header.vue';
+import { asObject, asPage, asArray, asVo } from "@/types/vo/common";
 
 const route = useRoute();
 const router = useRouter();
@@ -250,8 +251,8 @@ function getGoodsList() {
     .then((res) => {
       loading.value = false;
       if (res.success) {
-        goodsList.value = res.result.records || [];
-        total.value = res.result.total;
+        goodsList.value = asPage(res.result).records || [];
+        total.value = asPage(res.result).total;
         if (!goodsList.value.length) loadRecommend();
       }
     })
@@ -269,7 +270,7 @@ function loadRecommend() {
   apiGoods
     .goodsList({ pageNumber: 1, pageSize: 10, sort: "buyCount", order: "desc" })
     .then((res) => {
-      if (res.success) recommendList.value = res.result.records || [];
+      if (res.success) recommendList.value = asPage(res.result).records || [];
     })
     .catch(() => {
       // 推荐列表为可选数据，加载失败不阻塞搜索页

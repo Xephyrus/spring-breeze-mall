@@ -62,6 +62,7 @@
   </div>
 </template>
 <script setup lang="ts">
+import { asDict } from "@/types/vo/common";
 import type { LooseValue } from "@/types/loose";
 import { getCurrentInstance, onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
@@ -91,13 +92,13 @@ const reasonList = ref<LooseValue[]>([]); // 投诉原因
 
 function getOrderDetail() { // 获取订单详情
   orderDetail(String(route.query.sn ?? "") as any).then(res => {
-    if (res.result?.order?.orderStatus === 'CANCELLED') {
+    if (asDict(asDict(res.result).order).orderStatus === 'CANCELLED') {
       Message.warning('订单已取消，无法发起投诉');
       router.push({ name: 'my-order' });
       return;
     }
-    order.value = res.result
-    orderGoods.value = (res.result as LooseValue).orderItems[String(route.query.index ?? "")]
+    order.value = asDict(res.result)
+    orderGoods.value = asDict(asDict(res.result).orderItems)[String(route.query.index ?? "")]
     orderGoods.value.uploadList = []
   })
   afterSaleReason('COMPLAIN' as any).then(res => {

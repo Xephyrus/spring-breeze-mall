@@ -9,6 +9,7 @@ import { onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import Index from './index.vue'
 import { getTopicData } from '@/api/index'
+import { asObject, asPage, asArray, asVo, asDict } from "@/types/vo/common";
 
 const route = useRoute()
 
@@ -18,8 +19,9 @@ async function init(id) {
   const res = await getTopicData(id)
   if (res.success) {
     // 直接复用首页就行
-    if (res.result.pageData) {
-      pageData.value = JSON.parse(res.result.pageData)
+    const page = asDict(res.result).pageData
+    if (page) {
+      pageData.value = JSON.parse(String(page))
     }
   }
 }

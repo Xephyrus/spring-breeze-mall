@@ -62,24 +62,25 @@
 </template>
 
 <script setup lang="ts">
-import type { LooseValue } from "@/types/loose";
 import { onMounted, reactive, ref } from 'vue'
 import TopBar from '@/components/index-decorate/components/top-bar.vue';
 import SearchHeader from '@/components/index-decorate/components/search-header.vue';
 import { useRoute } from 'vue-router'
 import { articleCateList, articleDetail, articleList as fetchArticleList } from '@/api/common.js'
+import { asArray, asDict, asPage } from '@/types/vo/common'
+import type { DynRow } from '@/types/vo/common'
 
 defineOptions({ name: 'ArticleIndex' })
 
 const route = useRoute()
 
-const list = ref<LooseValue[]>([])
-const detail = ref<LooseValue>({})
-const articleList = ref<LooseValue[]>([])
+const list = ref<DynRow[]>([])
+const detail = ref<DynRow>({})
+const articleList = ref<DynRow[]>([])
 const activeName = ref('')
-const openName = ref<LooseValue[]>([])
+const openName = ref<string[]>([])
 const menuKey = ref(0)
-const params = reactive<LooseValue>({ pageNumber: 1, pageSize: 20, categoryId: '', sort: 'sort' })
+const params = reactive<DynRow>({ pageNumber: 1, pageSize: 20, categoryId: '', sort: 'sort' })
 const showList = ref(true)
 const total = ref(0)
 const categoryError = ref(false)
@@ -104,7 +105,7 @@ async function getCateList() {
   try {
     const res = await articleCateList({ skipMessage: true })
     if (!res.success || !Array.isArray(res.result)) throw new Error('分类响应无效')
-    list.value = res.result
+    list.value = asArray<DynRow>(res.result)
     openName.value = list.value.filter(item => Array.isArray(item.children) && item.children.length)
       .map(item => String(item.id))
     menuKey.value++
@@ -124,10 +125,11 @@ async function getList(id = activeName.value) {
   params.categoryId = id || ''
   try {
     const res = await fetchArticleList({ ...params }, { skipMessage: true })
-    if (!res.success || !Array.isArray((res.result as LooseValue)?.records)) throw new Error("列表响应无效")
+    const page = asPage<DynRow>(res.result)
+    if (!res.success || !Array.isArray(page.records)) throw new Error("列表响应无效")
     if (requestId !== contentRequestId) return
-    articleList.value = (res.result as LooseValue).records
-    total.value = Number((res.result as LooseValue).total) || 0
+    articleList.value = page.records
+    total.value = page.total
   } catch {
     if (requestId === contentRequestId) contentError.value = '文章加载失败，请稍后重试。'
   } finally {
@@ -146,7 +148,7 @@ async function getDetail(id) {
     const res = await articleDetail(id, { skipMessage: true })
     if (!res.success || !res.result) throw new Error('文章不存在')
     if (requestId !== contentRequestId) return
-    detail.value = res.result
+    detail.value = asDict(res.result)
   } catch {
     if (requestId === contentRequestId) contentError.value = '文章详情加载失败或已不存在，请稍后重试。'
   } finally {

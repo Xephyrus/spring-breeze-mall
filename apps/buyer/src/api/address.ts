@@ -4,11 +4,12 @@ import request, {
 } from '@/plugins/request.js';
 
 // 会员收货地址列表
-export function memberAddress () {
+export function memberAddress(params: Query = {}): Promise<BuyerResponse> {
   return request({
     url: '/buyer/member/address',
     needToken: true,
-    method: Method.GET
+    method: Method.GET,
+    params,
   });
 }
 

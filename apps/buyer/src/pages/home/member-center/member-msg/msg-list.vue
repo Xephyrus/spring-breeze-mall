@@ -54,6 +54,7 @@ import { useRouter } from "vue-router";
 import { Message, Modal } from "@/utils/message";
 import {memberMsgList, readMemberMsg, delMemberMsg} from '@/api/member.js'
 import { useAppStore } from "@/stores/app";
+import { asObject, asPage, asArray, asVo } from "@/types/vo/common";
 
 const router = useRouter();
 const appStore = useAppStore();
@@ -97,7 +98,7 @@ function getList () {
     if (res.success) {
       messageData.value = res.result;
       if (params.status === 'UN_READY') {
-        appStore.setUnreadMsg(Number(res.result.total) || 0);
+        appStore.setUnreadMsg(Number(asPage(res.result).total) || 0);
       }
     }
   })

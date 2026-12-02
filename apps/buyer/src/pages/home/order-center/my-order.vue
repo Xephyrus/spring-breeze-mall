@@ -203,6 +203,7 @@
 </template>
 
 <script setup lang="ts">
+import { asArray } from "@/types/vo/common";
 import type { LooseValue } from "@/types/loose";
 import { catchHandledRequestError } from "@/utils/requestError";
 import { onMounted, reactive, ref, watch } from "vue";
@@ -407,7 +408,7 @@ function handleCancelOrder (sn) {
   cancelParams.orderSn = sn;
   afterSaleReason('CANCEL' as any).then(res => {
     if (res.success) {
-      cancelReason.value = res.result;
+      cancelReason.value = asArray(res.result);
       cancelAvail.value = true
       cancelParams.reason = cancelReason.value[0].reason
     }

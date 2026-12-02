@@ -52,6 +52,7 @@ import { Modal } from "@/utils/message";
 import storage from "@/plugins/storage";
 import SearchHeader from "@/components/index-decorate/components/search-header.vue";
 import { couponList, receiveCoupon } from "@/api/member.js";
+import { asObject, asPage, asArray, asVo } from "@/types/vo/common";
 
 const route = useRoute();
 const router = useRouter();
@@ -72,8 +73,8 @@ function getList() {
   couponList(params)
     .then((res) => {
       if (res && res.success && res.result) {
-        list.value = res.result.records || [];
-        total.value = res.result.total || 0;
+        list.value = asPage(res.result).records || [];
+        total.value = asPage(res.result).total || 0;
       } else {
         list.value = [];
         total.value = 0;

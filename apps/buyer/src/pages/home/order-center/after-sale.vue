@@ -136,7 +136,6 @@
 </template>
 
 <script setup lang="ts">
-import type { LooseValue } from "@/types/loose";
 import { catchHandledRequestError } from "@/utils/requestError";
 import { nextTick, onMounted, reactive, ref } from "vue";
 import { useRouter } from "vue-router";
@@ -144,6 +143,8 @@ import { Message, Modal } from "@/utils/message";
 import {afterSaleList, cancelAfterSale} from '@/api/member.js';
 import {afterSaleDelivery, getLogisticsCompany} from '@/api/order.js';
 import {afterSaleStatusList} from '../enumeration.js'
+import { asArray, asPage } from '@/types/vo/common'
+import type { DynRow } from '@/types/vo/common'
 
 defineOptions({ name: 'after-sale' });
 
@@ -151,8 +152,8 @@ const router = useRouter();
 
 const formRef = ref(null);
 
-const orderList = ref<LooseValue[]>([]); // 订单列表
-const params = reactive<LooseValue>({ // 请求参数
+const orderList = ref<DynRow[]>([]); // 订单列表
+const params = reactive<DynRow>({ // 请求参数
   pageNumber: 1,
   pageSize: 20,
   keywords: '',
@@ -164,10 +165,10 @@ const total = ref(0); // 订单总数
 const queryFailed = ref(false); // 区分加载失败与暂无记录，支持重新查询
 let listRequestVersion = 0; // 仅允许最后一次查询更新列表与加载状态
 const spinShow = ref(false); // 加载状态
-const companyList = ref<LooseValue[]>([]); // 物流公司列表
+const companyList = ref<DynRow[]>([]); // 物流公司列表
 const logisticsShow = ref(false); // 物流信息modal
-const singleOrder = ref<LooseValue>({}); // 单独的售后信息
-const form = reactive<LooseValue>({ // 物流信息数据
+const singleOrder = ref<DynRow>({}); // 单独的售后信息
+const form = reactive<DynRow>({ // 物流信息数据
   afterSaleSn: '',
   logisticsId: '',
   logisticsNo: '',
@@ -243,8 +244,9 @@ function getList() { // 获取售后列表
   afterSaleList(paramsData).then(res => {
     if (version !== listRequestVersion) return;
     if (res.success) {
-      orderList.value = (res.result as LooseValue).records;
-      total.value = (res.result as LooseValue).total;
+      const page = asPage<DynRow>(res.result);
+      orderList.value = page.records;
+      total.value = page.total;
     }
   }).catch((error) => {
     if (version !== listRequestVersion) {
@@ -286,7 +288,7 @@ function statusTagType(status) { // 售后状态对应标签类型
 function getCompany() {
   getLogisticsCompany().then(res => {
     if (res.success) {
-      companyList.value = (res.result as LooseValue[]) || []
+      companyList.value = asArray<DynRow>(res.result)
     }
   })
 }

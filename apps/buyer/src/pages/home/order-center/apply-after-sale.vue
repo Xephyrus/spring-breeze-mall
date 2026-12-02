@@ -96,6 +96,7 @@
   </div>
 </template>
 <script setup lang="ts">
+import { asArray } from "@/types/vo/common";
 import type { LooseValue } from "@/types/loose";
 import { nextTick, onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
@@ -165,7 +166,7 @@ function getInfo () { // 获取售后信息
 }
 function getReason (type) { // 获取售后原因
   afterSaleReason(type).then(res => {
-    if (res.success) reasonList.value = res.result
+    if (res.success) reasonList.value = asArray(res.result)
   })
 }
 function changeReason (type) { // 改变售后原因列表

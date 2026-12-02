@@ -180,13 +180,14 @@
 </template>
 
 <script setup lang="ts">
-import type { LooseValue } from "@/types/loose";
 import { computed, onMounted, reactive, ref } from "vue";
 import { useRouter } from "vue-router";
 import { Message } from "@/utils/message";
 import {getDepositLog, getMembersWallet, getRecharge, getWithdrawApply, recharge as apiRecharge, withdrawalApply as apiWithdrawalApply} from '@/api/member';
 import {withdrawalSettingVO} from "@/api/pay";
 import { Edit } from '@element-plus/icons-vue';
+import { asDict } from '@/types/vo/common';
+import type { DynRow } from '@/types/vo/common';
 
 defineOptions({ name: 'money-management' });
 
@@ -207,12 +208,12 @@ const memberDeposit = ref(0); // 余额
 
 const modal = ref(false); // 余额充值
 const withdrawApplyModal = ref(false); // 提现申请
-const formData = reactive<LooseValue>({
+const formData = reactive<DynRow>({
   // 充值金额
   price: 1
 });
 // 提现金额
-const withdrawApplyFormData = reactive<LooseValue>({
+const withdrawApplyFormData = reactive<DynRow>({
   price: 1,
   minPrice: 1,
   type: '',
@@ -220,19 +221,19 @@ const withdrawApplyFormData = reactive<LooseValue>({
   connectNumber: '',
 });
 // 余额日志
-const walletForm = reactive<LooseValue>({
+const walletForm = reactive<DynRow>({
   // 搜索框初始化对象
   pageNumber: 1,
   pageSize: 20
 });
 // 充值记录
-const rechargeForm = reactive<LooseValue>({
+const rechargeForm = reactive<DynRow>({
   // 搜索框初始化对象
   pageNumber: 1, // 当前页数
   pageSize: 20 // 页面大小
 });
 // 提现记录
-const withdrawApplyForm = reactive<LooseValue>({
+const withdrawApplyForm = reactive<DynRow>({
   // 搜索框初始化对象
   pageNumber: 1, // 当前页数
   pageSize: 20 // 页面大小
@@ -264,9 +265,9 @@ const formValidate = {
     }
   ]
 };
-const logColumnsData = ref<LooseValue>({});
-const rechargeListData = ref<LooseValue>({});
-const withdrawApplyColumnsListData = ref<LooseValue>({});
+const logColumnsData = ref<DynRow>({});
+const rechargeListData = ref<DynRow>({});
+const withdrawApplyColumnsListData = ref<DynRow>({});
 
 onMounted(() => {
   init();
@@ -275,12 +276,13 @@ onMounted(() => {
 // 初始化数据
 function init() {
   getMembersWallet().then((res) => {
-    frozenDeposit.value = (res.result as LooseValue).memberFrozenWallet;
-    memberDeposit.value = (res.result as LooseValue).memberWallet;
+    const wallet = asDict(res.result);
+    frozenDeposit.value = Number(wallet.memberFrozenWallet) || 0;
+    memberDeposit.value = Number(wallet.memberWallet) || 0;
   });
   getDepositLog(walletForm).then((res) => {
     if (res.message === 'success') {
-      logColumnsData.value = res.result;
+      logColumnsData.value = asDict(res.result);
     }
   });
 }
@@ -304,7 +306,7 @@ function handleTabChange(index) {
 function getRechargeData() {
   getRecharge(rechargeForm).then((res) => {
     if (res.message === 'success') {
-      rechargeListData.value = res.result;
+      rechargeListData.value = asDict(res.result);
     }
   });
 }
@@ -312,7 +314,7 @@ function getRechargeData() {
 function getWithdrawApplyData() {
   getWithdrawApply(withdrawApplyForm).then((res) => {
     if (res.message === 'success') {
-      withdrawApplyColumnsListData.value = res.result;
+      withdrawApplyColumnsListData.value = asDict(res.result);
     }
   });
 }
@@ -376,7 +378,7 @@ function rechargePrice() {
         if (res.message === 'success') {
           router.push({
             path: '/payment',
-            query: {orderType: 'RECHARGE', sn: (res.result as LooseValue).rechargeSn}
+            query: {orderType: 'RECHARGE', sn: String(asDict(res.result).rechargeSn ?? '')}
           });
         }
       });
@@ -393,8 +395,9 @@ function withdrawalApply() {
   withdrawApplyFormData.connectNumber = '';
   withdrawalSettingVO().then((res) => {
     if (res.code === 200) {
-      withdrawApplyFormData.minPrice = (res.result as LooseValue).minPrice;
-      withdrawApplyFormData.type = (res.result as LooseValue).type;
+      const setting = asDict(res.result);
+      withdrawApplyFormData.minPrice = setting.minPrice;
+      withdrawApplyFormData.type = setting.type;
       withdrawApplyFormData.price = 1;
     }
   });

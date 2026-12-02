@@ -13,7 +13,7 @@ import path from "node:path";
 /** 各端允许的上限（只减不增） */
 const BUDGETS = {
   "apps/seller/src": 0,
-  "apps/buyer/src": 441,
+  "apps/buyer/src": 339,
 };
 
 const GENERATED = new Set([

@@ -25,6 +25,7 @@ import { Message } from "@/utils/message";
 import AMapLoader from "@amap/amap-jsapi-loader";
 import { handleRegion } from "@/api/address.js";
 import config from "@/config/index";
+import { asObject, asPage, asArray, asVo, asDict } from "@/types/vo/common";
 
 defineOptions({ name: "map" });
 
@@ -53,8 +54,8 @@ function ok() {
     };
     handleRegion(params).then((res) => {
       if (res.success) {
-        addrContent.value.addr = res.result.name.replace(/,/g, " ");
-        addrContent.value.addrId = res.result.id;
+        addrContent.value.addr = String(asDict(res.result).name ?? "").replace(/,/g, " ");
+        addrContent.value.addrId = asDict(res.result).id;
         loading.value = false;
 
         emit("getAddress", addrContent.value);

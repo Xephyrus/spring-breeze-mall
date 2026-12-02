@@ -84,7 +84,7 @@ function loadUserInfo () {
   }
   getMemberMsg().then(res => {
     if (res.success && res.result) {
-      storage.setItem('userInfo', res.result);
+      storage.setItem('userInfo', JSON.stringify(res.result));
       applyUserInfo(res.result);
     } else {
       redirectToLogin();
@@ -143,7 +143,7 @@ function save () { // 保存
       editMemberInfo(params).then(res => {
         if (res.success) {
           Message.success('修改个人资料成功')
-          storage.setItem('userInfo', res.result)
+          storage.setItem('userInfo', JSON.stringify(res.result))
           router.go(0)
         }
       })

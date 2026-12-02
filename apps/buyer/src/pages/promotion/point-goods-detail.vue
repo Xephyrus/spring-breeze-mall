@@ -102,6 +102,7 @@ import TopBar from '@/components/index-decorate/components/top-bar.vue';
 import SearchHeader from '@/components/index-decorate/components/search-header.vue';
 import { addCartGoods } from "@/api/cart.js";
 import { pointGoodsDetail } from "@/api/promotion";
+import { asObject, asPage, asArray, asVo } from "@/types/vo/common";
 import {
   isECoupon,
   getECouponStock,
@@ -147,7 +148,7 @@ function getGoodsDetail() {
       isLoading.value = false;
       if (res.success) {
         goodsMsg.value = res.result;
-        goodsSku.value = res.result.goodsSku || {};
+        goodsSku.value = asObject(res.result).goodsSku || {};
         syncCountWithQuantity();
       } else {
         Message.error(res.message);

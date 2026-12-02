@@ -14,6 +14,7 @@ import type { LooseValue } from "@/types/loose";
 import type { CascaderValue } from "element-plus";
 import { ref, watch } from 'vue';
 import { getRegion } from '@/api/common.js';
+import { asObject, asPage, asArray, asVo, asDict } from "@/types/vo/common";
 
 const props = defineProps(['addressId']);
 const emit = defineEmits(['selected']);
@@ -33,10 +34,11 @@ function change (val: LooseValue, selectedData?: LooseValue) { // 选择地区
 function loadData (item, callback) { // 加载数据
   item.loading = true;
   getRegion(item.value).then((res) => {
-    if (res.result.length <= 0) {
+    if (asArray(res.result).length <= 0) {
       item.loading = false;
     } else {
-      res.result.forEach((child) => {
+      asArray(res.result).forEach((raw) => {
+        const child = asDict(raw);
         item.loading = false;
 
         let data = {
@@ -63,7 +65,8 @@ function loadData (item, callback) { // 加载数据
 async function init () { // 初始化地图数据
   let res = await getRegion(0);
   let arr = [];
-  res.result.forEach((item) => {
+  asArray(res.result).forEach((raw) => {
+    const item = asDict(raw);
     let obj;
     // 台湾省做处理
     if (item.name === '台湾省') {
@@ -94,7 +97,8 @@ async function reviewData () {
   let arr1 = [];
   let arr2 = [];
   // 第一级数据
-  res.result.forEach((item) => {
+  asArray(res.result).forEach((raw) => {
+    const item = asDict(raw);
     let obj;
     // 台湾省做处理
     if (item.name === '台湾省') {
@@ -115,7 +119,7 @@ async function reviewData () {
   // 根据选择的数据来加载数据列表
   if (length > 0) {
     const regionRes = await getRegion(addrArr[0]);
-    const children = handleData(regionRes.result);
+    const children = handleData(asArray(regionRes.result));
     arr0.forEach((e) => {
       if (e.value === addrArr[0]) {
         e.children = arr1 = children;
@@ -124,7 +128,7 @@ async function reviewData () {
   }
   if (length > 1) {
     const regionRes = await getRegion(addrArr[1]);
-    const children = handleData(regionRes.result);
+    const children = handleData(asArray(regionRes.result));
     arr1.forEach((e) => {
       if (e.value === addrArr[1]) {
         e.children = arr2 = children;
@@ -133,7 +137,7 @@ async function reviewData () {
   }
   if (length > 2) {
     const regionRes = await getRegion(addrArr[2]);
-    const children = handleData(regionRes.result);
+    const children = handleData(asArray(regionRes.result));
     arr2.forEach((e) => {
       if (e.value === addrArr[2]) {
         e.children = children;

@@ -163,7 +163,7 @@ function loadMobile () {
   if (!storage.getItem('accessToken')) return;
   getMemberMsg().then(res => {
     if (res.success && res.result) {
-      storage.setItem('userInfo', res.result);
+      storage.setItem('userInfo', JSON.stringify(res.result));
       mobile.value = (res.result as LooseValue).mobile || '';
     }
   }).catch((err) => {

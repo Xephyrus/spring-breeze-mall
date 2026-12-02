@@ -117,6 +117,7 @@
 </template>
 
 <script setup lang="ts">
+import { asDict, asPage, asArray } from "@/types/vo/common";
 import type { LooseValue } from "@/types/loose";
 
 import { reactive, ref } from "vue";
@@ -190,9 +191,9 @@ function getIndexData() {
     pageType: "STORE",
   })
     .then(async (res) => {
-      if (res.success && res.result?.pageData) {
+      if (res.success && asDict(res.result).pageData) {
         try {
-          await parsePageData(res.result.pageData);
+          await parsePageData(asDict(res.result).pageData);
           showFloorView.value = true;
         } catch {
           loadStoreGoodsView();
@@ -231,8 +232,8 @@ async function parsePageData(pageData) {
 
 async function getListByDay() {
   const res = await seckillByDay();
-  if (res.success && res.result?.length) {
-    return res.result;
+  if (res.success && asArray(res.result).length) {
+    return asArray(res.result);
   }
   return [];
 }
@@ -262,7 +263,7 @@ function getStoreMsg() {
   getDetailById(storeId)
     .then((res) => {
       if (res.success && res.result) {
-        storeMsg.value = res.result;
+        storeMsg.value = asDict(res.result);
         document.title = storeMsg.value.storeName || "店铺";
         checkStoreCollectionStatus();
         if (isFloorEnabled()) {
@@ -285,7 +286,7 @@ function getCateList() {
   // 店铺分类
   getCateById(String(route.query.id ?? "")).then((res) => {
     if (res.success) {
-      cateList.value = res.result;
+      cateList.value = asArray(res.result);
     }
   });
 }
@@ -295,8 +296,8 @@ function getGoodsList() {
   goodsListApi(params)
     .then((res) => {
       if (res.success) {
-        goodsList.value = res.result.records;
-        total.value = res.result.total;
+        goodsList.value = asPage(res.result).records;
+        total.value = asPage(res.result).total;
       }
     })
     .catch((err) => {

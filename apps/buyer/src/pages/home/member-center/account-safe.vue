@@ -183,7 +183,7 @@ function fetchWechatQrCode () {
   getWechatH5QrCode({ scene: userId })
     .then(res => {
       if (res && res.success) {
-        qrCodeBase64.value = res.result || ''
+        qrCodeBase64.value = String(res.result ?? '')
         return
       }
       qrCodeBase64.value = ''

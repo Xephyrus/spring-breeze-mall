@@ -34,6 +34,7 @@ import config from '@/config/index'
 const aMapSwitch = config.aMapSwitch
 import mapping from "@/components/map/index.vue";
 import * as API_Setup from "@/api/common.js";
+import { asObject, asPage, asArray, asVo } from "@/types/vo/common";
 
 const emit = defineEmits(['callback'])
 
@@ -69,13 +70,13 @@ function init(val: LooseValue, level: string | number = 'province', index = 0) {
   }
   else {
     API_Setup.getRegion(val.id).then((res) => {
-      if (res.result.length && val.id !== 0) {
+      if (asArray(res.result).length && val.id !== 0) {
         chiosend.value[index] = val
       }
-      else if (!res.result.length) {
+      else if (!asArray(res.result).length) {
         chiosend.value[index] = val
       }
-      data[level as string] = res.result;
+      data[level as string] = asArray(res.result);
       if (level == 'city') {
         data.area = []
         data.street = []

@@ -130,6 +130,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import { seckillByDay } from "@/api/promotion";
 import SearchHeader from "@/components/index-decorate/components/search-header.vue";
+import { asObject, asPage, asArray, asVo } from "@/types/vo/common";
 
 const router = useRouter();
 
@@ -180,8 +181,8 @@ watch(diffSeconds, (val) => {
 function getListByDay () {
   // 当天秒杀活动；result 可能为空数组（当天无活动），需判空避免取下标 0 报错
   seckillByDay().then((res) => {
-    if (res.success && res.result && res.result.length) {
-      list.value = res.result;
+    if (res.success && res.result && asArray(res.result).length) {
+      list.value = asArray(res.result);
       goodsList.value = list.value[0].seckillGoodsList || [];
       countDown(currIndex.value);
     }

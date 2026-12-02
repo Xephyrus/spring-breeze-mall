@@ -76,6 +76,7 @@ import { cancelStoreCollect, collectStore, isStoreCollection } from "@/api/membe
 import { getIMDetail } from "@/api/common";
 import { getMemberMsg } from "@/api/login";
 import storage from "@/plugins/storage.js";
+import { asObject, asPage, asArray, asVo, asDict } from "@/types/vo/common";
 
 defineOptions({ name: "StoreSide" });
 
@@ -156,9 +157,9 @@ function loadRecommend(id) {
     sort: "buyCount",
     order: "desc",
   }).then((res) => {
-    const records = (res.success && res.result && res.result.records) || [];
+    const records = (res.success && res.result && asPage(res.result).records) || [];
     recommends.value = records
-      .filter((item) => String(item.goodsId) !== String(props.goodsId))
+      .filter((item) => String(asDict(item).goodsId) !== String(props.goodsId))
       .slice(0, 4);
   }).catch(() => {
     // 推荐商品为可选数据，加载失败时静默

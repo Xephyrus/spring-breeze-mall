@@ -336,7 +336,6 @@
 </template>
 
 <script setup lang="ts">
-import type { LooseValue } from "@/types/loose";
 import { computed, getCurrentInstance, nextTick, onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { Message, Modal, Spin } from "@/utils/message";
@@ -359,6 +358,9 @@ import { getStoreAddress } from "@/api/shopentry.js"
 import { canUseCouponList } from "@/api/member.js";
 import { isECoupon, shouldSkipPaymentPage } from "@/constants/goodsType";
 import { useAppStore } from "@/stores/app";
+import type { Query } from "@/types/api";
+import { asObject, asPage, asVo, asDict } from "@/types/vo/common";
+import type { DynRow, IdList } from "@/types/vo/common";
 
 defineOptions({ name: "pay" });
 
@@ -372,25 +374,25 @@ const logoImg = computed(() => appStore.logoImg);
 const invModal = ref(null);
 const address = ref(null);
 
-const selectedStoreAddress = ref<LooseValue>({});
+const selectedStoreAddress = ref<DynRow>({});
 const selectMethod = ref('');
 const stepIndex = ref(1); // 顶部步骤条状态
 const invoiceAvailable = ref(false); // 发票编辑按钮
-const showEditBtn = ref<LooseValue>(""); // 鼠标移入显示编辑按钮
+const showEditBtn = ref<string | number>(""); // 鼠标移入：地址用 index，配送方式用 value
 const orderMark = ref(""); // 订单备注
-const remarkEditing = ref<LooseValue>({}); // 正在填写备注的店铺
+const remarkEditing = ref<Record<string, boolean>>({}); // 正在填写备注的店铺
 const goodsType = ref(""); // 商品类型
 const storeMoreAddr = ref(false);
-const invoiceData = ref<LooseValue>({
+const invoiceData = ref<DynRow>({
   // 发票数据
   //receiptContent: "不开发票",
 });
-const searchForm = reactive<LooseValue>({
+const searchForm = reactive<Query>({
   pageNumber: 1,
   pageSize: 100
 });
-const shippingMethod = ref<LooseValue[]>([]);
-const storeAddressList = ref<LooseValue[]>([]);
+const shippingMethod = ref<Array<{ value: string; label: string }>>([]);
+const storeAddressList = ref<DynRow[]>([]);
 const shippingWay = [
   {
     value: "LOGISTICS",
@@ -402,24 +404,24 @@ const shippingWay = [
   },
 ];
 const selectedDeliverMethod = ref('LOGISTICS');
-const addressList = ref<LooseValue[]>([]); // 地址列表
-const selectedAddress = ref<LooseValue>({}); // 所选地址
-const goodsList = ref<LooseValue[]>([]); // 商品列表
-const skuList = ref<LooseValue[]>([]); // 商品sku列表
-const priceDetailDTO = ref<LooseValue>({}); // 商品价格
+const addressList = ref<DynRow[]>([]); // 地址列表
+const selectedAddress = ref<DynRow>({}); // 所选地址
+const goodsList = ref<DynRow[]>([]); // 商品列表
+const skuList = ref<DynRow[]>([]); // 商品sku列表
+const priceDetailDTO = ref<DynRow>({}); // 商品价格
 const totalNum = ref(0); // 购买数量
 const addrId = ref(""); // 编辑地址传入的id
 const moreAddr = ref(false); // 更多地址
 const canUseCouponNum = ref(0); // 可用优惠券数量
-const couponList = ref<LooseValue[]>([]); // 可用优惠券列表
-const usedCouponId = ref<LooseValue[]>([]); // 已使用优惠券id
-const selectedCoupon = ref<LooseValue>({}); // 已选优惠券对象
+const couponList = ref<DynRow[]>([]); // 可用优惠券列表
+const usedCouponId = ref<IdList>([]); // 已使用优惠券id
+const selectedCoupon = ref<DynRow>({}); // 已选优惠券对象
 const storeId = ref(''); //店铺Id
-const giftCardList = ref<LooseValue[]>([]); // TradeDTO.canUseGiftCards
+const giftCardList = ref<DynRow[]>([]); // TradeDTO.canUseGiftCards
 const giftCardNoticeModal = ref(false);
-const giftCardDeductItems = ref<LooseValue[]>([]); // 已选礼品卡抵扣明细（TradeDTO.giftCardDeductItems）
-const tradeGiftCardDeductTotal = ref(null); // TradeDTO.giftCardDeductTotal
-const selectedGiftCardCredentialIds = ref<LooseValue[]>([]); // 已选凭证 id，与 deductItems 同步
+const giftCardDeductItems = ref<DynRow[]>([]); // 已选礼品卡抵扣明细（TradeDTO.giftCardDeductItems）
+const tradeGiftCardDeductTotal = ref<number | string | null>(null); // TradeDTO.giftCardDeductTotal
+const selectedGiftCardCredentialIds = ref<IdList>([]); // 已选凭证 id，与 deductItems 同步
 // 各店铺备注输入框组件实例，key 为 remarkKey(shop)
 const remarkInputRefs = {};
 
@@ -491,9 +493,9 @@ function goAddressManage() {
 }
 function getAddress() {
   // 获取收货地址列表
-  (memberAddress as LooseValue)(searchForm).then((res: LooseValue) => {
+  memberAddress(searchForm).then((res) => {
     if (res.success) {
-      addressList.value = (res.result as LooseValue)?.records || [];
+      addressList.value = asPage<DynRow>(res.result).records;
       addressList.value.forEach((e, index) => {
         if (e.id === selectedAddress.value.id && index > 2) {
           moreAddr.value = true;
@@ -531,7 +533,7 @@ async function getDistribution() {
 async function getStoreAddressList() {
   getStoreAddress(storeId.value, searchForm).then(res => {
     if (res.success) {
-      storeAddressList.value = (res.result as LooseValue)?.records || []
+      storeAddressList.value = asPage<DynRow>(res.result).records
       storeAddressList.value.forEach((e, index) => {
         if (e.id === selectedAddress.value.id && index > 2) {
           storeMoreAddr.value = true;
@@ -550,7 +552,7 @@ function getGoodsDetail() {
     .then((res) => {
       Spin.hide();
       if (res.success) {
-        const result = res.result || {};
+        const result = asDict(res.result);
         if (
           !result.checkedSkuList ||
           result.checkedSkuList.length === 0
@@ -733,7 +735,7 @@ function isGiftCardSelected(item) {
   return id && selectedGiftCardCredentialIds.value.includes(id);
 }
 function useGiftCard(credentialId, used) {
-  const params: LooseValue = {
+  const params: Query = {
     way: String(route.query.way ?? ''),
     used,
   };
@@ -752,7 +754,7 @@ function useGiftCard(credentialId, used) {
 function getCouponNum() {
   // 获取可用优惠券数量
   couponNum({ way: String(route.query.way ?? '') }).then((res) => {
-    canUseCouponNum.value = res.result;
+    canUseCouponNum.value = Number(res.result) || 0;
     if (res.result) {
       let storeArr = [];
       let skuArr = [];
@@ -772,7 +774,7 @@ function getCouponNum() {
       };
       canUseCouponList(params).then((res) => {
         // 可用优惠券列表
-        if (res.success) couponList.value = res.result?.records || [];
+        if (res.success) couponList.value = asPage<DynRow>(res.result).records;
         const couponKeys = Object.keys(selectedCoupon.value);
         usedCouponId.value = [];
         if (couponKeys.length) {
@@ -967,13 +969,13 @@ function pay() {
       Spin.hide();
       if (res.success) {
         const way = params.way;
-        if (shouldSkipPaymentPage(res.result, way)) {
+        if (shouldSkipPaymentPage(asVo(res.result), way)) {
           router.push("/pay-done");
           return;
         }
         router.push({
           path: "/payment",
-          query: { orderType: "TRADE", sn: (res.result as LooseValue).sn },
+          query: { orderType: "TRADE", sn: String(asObject(res.result).sn ?? "") },
         });
       } else if (res.message) {
         Message.warning(res.message);

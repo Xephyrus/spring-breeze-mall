@@ -48,6 +48,7 @@
 
 <script setup lang="ts">
 import type { LooseValue } from "@/types/loose";
+import { asDict, asArray } from "@/types/vo/common";
 import { onMounted, onUnmounted, ref, computed } from "vue";
 import Search from '@/components/search.vue';
 import ModelForm from '@/components/index-decorate/model-form.vue';
@@ -173,9 +174,9 @@ function getIndexData() {
   } else {
     // 获取首页装修数据
     indexData({ clientType: 'PC' }).then(async (res) => {
-      if (res.success && res.result?.pageData) {
+      if (res.success && asDict(res.result).pageData) {
         try {
-          await parsePageData((res.result as LooseValue).pageData);
+          await parsePageData(String(asDict(res.result).pageData));
         } catch {
           modelFormData.value = DOUBLE11_PAGE_DOCUMENT;
         }
@@ -226,8 +227,8 @@ async function parsePageData(pageData) {
 async function getListByDay() { // 当天秒杀活动
   try {
     const res = await seckillByDay();
-    if (res.success && res.result?.length) {
-      return res.result;
+    if (res.success && asArray(res.result).length) {
+      return asArray(res.result);
     }
   } catch {
     // 秒杀接口失败时不影响首页其他模块

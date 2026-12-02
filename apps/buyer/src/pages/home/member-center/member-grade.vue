@@ -88,30 +88,31 @@
 </template>
 
 <script setup lang="ts">
-import type { LooseValue } from "@/types/loose";
 import { computed, onMounted, reactive, ref } from 'vue'
 import MemberBenefitPanel from './member-benefit-panel.vue'
 import { memberGradeCurrent, memberGradeList, memberGradeRules } from '@/api/member.js'
+import { asDict } from '@/types/vo/common'
+import type { DynRow } from '@/types/vo/common'
 
 defineOptions({ name: 'member-grade' })
 
-const ruleList = ref<LooseValue[]>([])
+const ruleList = ref<DynRow[]>([])
 const rulesLoading = ref(false)
 const rulesDescription = ref('')
 /** 接口返回 List MemberGradeDetailVO，每项 { grade, benefits } */
-const gradeDetails = ref<LooseValue[]>([])
-const gradeList = ref<LooseValue[]>([])
-const currentGrade = ref<LooseValue>({})
+const gradeDetails = ref<DynRow[]>([])
+const gradeList = ref<DynRow[]>([])
+const currentGrade = ref<DynRow>({})
 const currentExperience = ref(0)
 const currentGradeId = ref('')
 const selectedRuleKey = ref('')
 const activeGradeTab = ref('rules')
 const logLoading = ref(false)
-const params = reactive<LooseValue>({
+const params = reactive<DynRow>({
   pageNumber: 1,
   pageSize: 20
 })
-const experienceLogs = ref<LooseValue>({})
+const experienceLogs = ref<DynRow>({})
 
 const rulesMap = computed(() => {
   const map = {}
@@ -186,8 +187,9 @@ function loadRules () {
   memberGradeRules()
     .then(res => {
       if (res && res.success) {
-        const items = res.result && Array.isArray((res.result as LooseValue).items) ? (res.result as LooseValue).items : []
-        rulesDescription.value = (res.result && (res.result as LooseValue).description) || ''
+        const result = asDict(res.result)
+        const items = Array.isArray(result.items) ? result.items : []
+        rulesDescription.value = (result.description as string) || ''
         ruleList.value = items
       }
     })
@@ -223,7 +225,7 @@ function loadGradeList () {
 
 function loadCurrent () {
   logLoading.value = true
-  const reqParams: LooseValue = {
+  const reqParams: DynRow = {
     pageNumber: params.pageNumber,
     pageSize: params.pageSize
   }
@@ -231,10 +233,11 @@ function loadCurrent () {
   memberGradeCurrent(reqParams)
     .then(res => {
       if (res && res.success && res.result) {
-        currentGrade.value = (res.result as LooseValue).grade || {}
-        currentExperience.value = (res.result as LooseValue).experience || 0
-        currentGradeId.value = (res.result as LooseValue).gradeId || (currentGrade.value && currentGrade.value.id) || ''
-        experienceLogs.value = (res.result as LooseValue).experienceLogs || {}
+        const result = asDict(res.result)
+        currentGrade.value = (result.grade as DynRow) || {}
+        currentExperience.value = Number(result.experience) || 0
+        currentGradeId.value = String(result.gradeId || currentGrade.value?.id || '')
+        experienceLogs.value = (result.experienceLogs as DynRow) || {}
       }
     })
     .finally(() => {

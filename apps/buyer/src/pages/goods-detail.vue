@@ -43,6 +43,7 @@ import empty from "@/components/empty/main.vue";
 import ShowGoodsDetail from "@/components/goods-detail/show-goods-detail.vue";
 import { goodsSkuDetail } from "@/api/goods";
 import { getGoodsDistribution } from "@/api/member";
+import { asObject, asPage, asArray, asVo, asDict } from "@/types/vo/common";
 
 const route = useRoute();
 const router = useRouter();
@@ -91,9 +92,9 @@ function getGoodsDetail (val?) {
       isLoading.value = false;
       if (res.success) {
 
-        const result = res.result;
-        const cateName = res.result.categoryName;
-        const cateId = result.data.categoryPath.split(",");
+        const result = asDict(res.result);
+        const cateName = result.categoryName;
+        const cateId = String(result.data?.categoryPath ?? "").split(",");
         const cateArr = [];
         cateId.forEach((e, index) => {
           // 插入分类id和name

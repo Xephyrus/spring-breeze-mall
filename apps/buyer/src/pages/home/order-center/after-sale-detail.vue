@@ -134,6 +134,7 @@
   </div>
 </template>
 <script setup lang="ts">
+import { asArray } from "@/types/vo/common";
 import type { LooseValue } from "@/types/loose";
 import { computed, nextTick, onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
@@ -208,7 +209,7 @@ function getDetail () { // 售后详情
 function getReason (type) { // 获取售后原因
   afterSaleReason(type).then(res => {
     if (res.success) {
-      reasonList.value = res.result
+      reasonList.value = asArray(res.result)
       reasonList.value.forEach(e => {
         if (e.id === afterSale.value.reason) {
           afterSale.value['reasonName'] = e.reason
@@ -219,7 +220,7 @@ function getReason (type) { // 获取售后原因
 }
 function getLog () { // 获取售后日志
   afterSaleLog(String(route.query.sn ?? "") as any).then(res => {
-    logList.value = (res.result || []).slice().sort((a, b) => {
+    logList.value = asArray<Record<string, any>>(res.result).slice().sort((a, b) => {
       return new Date(a.createTime).getTime() - new Date(b.createTime).getTime()
     })
   })

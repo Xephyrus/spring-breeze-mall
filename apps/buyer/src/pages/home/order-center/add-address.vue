@@ -42,6 +42,7 @@ import { onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import multipleMap from "@/components/map/multiple-map.vue";
 import * as RegExp from "@spring-breeze/shared/regexp";
+import { asObject, asPage, asArray, asVo, asDict } from "@/types/vo/common";
 import {
   newMemberAddress,
   editMemberAddress,
@@ -117,8 +118,8 @@ function getAddrById(id) {
   // 获取地址详情
   getAddrDetail(id).then((res) => {
     if (res.success) {
-      const data = res.result;
-      data.address = res.result.consigneeAddressPath.replace(/,/g, " ");
+      const data = asDict(res.result);
+      data.address = String(data.consigneeAddressPath ?? "").replace(/,/g, " ");
       formData.value = data;
     }
   });

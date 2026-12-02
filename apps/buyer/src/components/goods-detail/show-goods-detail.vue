@@ -139,6 +139,7 @@ import { Refresh } from '@element-plus/icons-vue';
 import { goodsComment, goodsCommentNum } from '@/api/member.js';
 import storage from '@/plugins/storage.js';
 import StoreSide from './store-side.vue';
+import { asObject, asPage, asArray, asVo } from "@/types/vo/common";
 
 defineOptions({ name: 'ShowGoodsDetail' });
 
@@ -253,8 +254,8 @@ function getList () {
   commentParams.goodsId = skuDetail.value.goodsId;
   goodsComment(commentParams).then(res => {
     if (res.success) {
-      commentList.value = res.result.records;
-      commentTotal.value = res.result.total;
+      commentList.value = asPage(res.result).records;
+      commentTotal.value = asPage(res.result).total;
     }
   }).catch(() => {
     // 评价为可选数据，加载失败时静默
