@@ -146,7 +146,6 @@ import {afterSaleDelivery, getLogisticsCompany} from '@/api/order.js';
 import {afterSaleStatusList} from '../enumeration.js'
 import { asArray, asPage, asString } from '@/types/vo/common'
 import type { AfterSaleRow, Id, LogisticsCompany, PageQuery } from '@/types/vo/common'
-import type { Query } from '@/types/api'
 
 /** 售后可操作项（后端按状态返回的按钮开关） */
 interface AfterSaleAllowOperation {

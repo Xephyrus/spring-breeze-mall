@@ -82,7 +82,7 @@
 import { asDict, asString } from "@/types/vo/common";
 import type { CartGoods, CollectRow, CouponRow, Id, OrderRow } from "@/types/vo/common";
 import { ref, watch } from 'vue'
-import type { Query } from "@/types/api";
+
 import { useRouter } from 'vue-router'
 import { Message, Modal } from "@/utils/message";
 import { Delete } from '@element-plus/icons-vue';

@@ -143,7 +143,6 @@ import { Message, Modal } from "@/utils/message";
 import { afterSaleDetail, afterSaleLog, afterSaleReason, cancelAfterSale } from '@/api/member.js';
 import { afterSaleDelivery, getLogisticsCompany } from '@/api/order.js';
 import { afterSaleStatusList } from '../enumeration.js'
-import type { Query } from "@/types/api";
 
 /** 售后可操作项（后端按状态返回的按钮开关） */
 interface AfterSaleAllowOperation {

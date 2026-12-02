@@ -86,7 +86,6 @@
         </div>
       </div>
 
-
       <!-- 拼图验证码 -->
       <verify ref="verifyRef" class="verify-con" verifyType="LOGIN" @change="verifyChange"></verify>
     </div>
@@ -108,7 +107,7 @@
 <script setup lang="ts">
 import { asObject, asVo } from "@/types/vo/common";
 import type { LoginForm, MemberInfo, SmsLoginForm, TokenPair } from "@/types/vo/common";
-import type { Query } from "@/types/api";
+
 import type { FormInstance } from "element-plus";
 
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
@@ -629,5 +628,4 @@ watch(
   }
 }
 </style>
-
 

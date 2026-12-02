@@ -206,7 +206,7 @@
 import { asArray, asPage, asString } from "@/types/vo/common";
 import type { AfterSaleRow, Id, OrderItem, OrderRow, PageQuery } from "@/types/vo/common";
 import type { OrderAllowOperation } from "@/types/vo/domain";
-import type { Query } from "@/types/api";
+
 import { catchHandledRequestError } from "@/utils/request-error";
 import { onMounted, reactive, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";

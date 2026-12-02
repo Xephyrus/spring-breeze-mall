@@ -469,8 +469,8 @@
   </div>
 </template>
 <script setup lang="ts">
-import { asDict, asArray, asId, asNumber, asObject, asPage, asString, asVo } from "@/types/vo/common";
-import type { Query } from "@/types/api";
+import { asDict, asArray, asId, asNumber, asObject, asString, asVo } from "@/types/vo/common";
+
 import type {
   CardKeyRow,
   InvoiceRow,
@@ -482,7 +482,6 @@ import type {
   OrderItem,
   OrderLog,
   OrderPackage,
-  OrderPackageItem,
 } from "@/types/vo/domain";
 import type { Id } from "@/types/vo/domain";
 import type { CardKeyFulfillLine } from "@/constants/goods-type";
@@ -1219,7 +1218,6 @@ onMounted(() => {
   border-radius: 1em;
   background-color: rgba(50,50,50,.1);
 }
-
 
 .div-express-log {
   border: solid 1px #e7e7e7;

@@ -265,7 +265,7 @@
 <script setup lang="ts">
 import { asArray, asNumber, asString } from "@/types/vo/common";
 import type { GoodsSku, Id, MediaItem, PromotionMap, SpecOption } from "@/types/vo/common";
-import type { Query } from "@/types/api";
+
 import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { Message } from "@/utils/message";
@@ -409,7 +409,6 @@ const hasPromotions = computed(() => {
 
 /** 优惠券位的数据：COUPON 位实际下发券结构，按 CouponPromotion 收窄 */
 const couponPromotions = computed<CouponPromotion[]>(() => asArray<CouponPromotion>(promotionMap.value.COUPON));
-
 
 /** 卡密商品：禁加购，仅立即购买；库存读 quantity（M-02 起支持促销） */
 const isECouponGoods = computed(() => {

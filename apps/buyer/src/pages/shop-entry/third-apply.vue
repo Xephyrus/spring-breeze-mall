@@ -113,9 +113,8 @@ import { getCategory } from '@/api/goods';
 import storage from '@/plugins/storage';
 import { buyerUrl } from '@/plugins/request.js';
 
-
 import multipleMap from "@/components/map/multiple-map.vue";
-import { asObject, asPage, asArray, asVo, asDict } from "@/types/vo/common";
+import { asArray } from "@/types/vo/common";
 import type { CategoryNode, ShopEntryForm, VoRow } from "@/types/vo/common";
 
 const THIRD_APPLY_DRAFT_KEY = 'shopEntryThirdDraft';

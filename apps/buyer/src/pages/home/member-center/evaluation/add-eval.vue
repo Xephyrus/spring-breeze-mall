@@ -77,7 +77,7 @@
 <script setup lang="ts">
 import { asArray, asDict, asVo } from "@/types/vo/common";
 import type { Id, OrderItem, OrderRow } from "@/types/vo/common";
-import type { Query } from "@/types/api";
+
 import type { UploadFile } from "element-plus";
 import { getCurrentInstance, onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";

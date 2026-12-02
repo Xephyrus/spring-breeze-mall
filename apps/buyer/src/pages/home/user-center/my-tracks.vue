@@ -49,7 +49,6 @@ import { Delete } from '@element-plus/icons-vue';
 import { tracksList, clearTracks, clearTracksById } from "@/api/member";
 import { asPage } from "@/types/vo/common";
 import type { CollectRow, Id, PageQuery } from "@/types/vo/common";
-import type { Query } from "@/types/api";
 
 defineOptions({ name: "MyTrack" });
 

@@ -9,7 +9,7 @@ import { onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import Index from './index.vue'
 import { getTopicData } from '@/api/index'
-import { asObject, asPage, asArray, asVo, asDict } from "@/types/vo/common";
+import { asDict } from "@/types/vo/common";
 
 const route = useRoute()
 
