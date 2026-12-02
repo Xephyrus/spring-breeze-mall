@@ -1,0 +1,615 @@
+/**
+ * buyer 业务 VO：模板 / 脚本实际用到的字段。
+ * 新代码优先本文件具体接口；迁移期索引暂用 `any`，随 B5 分批收紧。
+ */
+
+export type Id = string | number;
+
+/** id 列表（优惠券 / 礼品卡凭证等） */
+export type IdList = Array<string | number>;
+
+/** 地区节点（省 / 市 / 区 / 街道） */
+export type RegionNode = {
+  id?: Id;
+  name?: string;
+  level?: string;
+  children?: RegionNode[];
+  [key: string]: any;
+};
+
+/** 分类树节点 */
+export type CategoryNode = {
+  id?: Id;
+  name?: string;
+  level?: number | string;
+  parentId?: Id;
+  children?: CategoryNode[];
+  [key: string]: any;
+};
+
+/** 商品详情媒体项 */
+export interface MediaItem {
+  type?: "image" | "video" | string;
+  url?: string;
+  poster?: string;
+  [key: string]: any;
+}
+
+/** SKU 规格选项 */
+export interface SpecOption {
+  name?: string;
+  value?: string;
+  values?: Array<string | SpecOption>;
+  [key: string]: any;
+}
+
+/** 促销条目（秒杀 / 满减等） */
+export interface PromotionEntry {
+  endTime?: string | number;
+  startTime?: string | number;
+  fullMinus?: string | number;
+  fullRate?: string | number;
+  fullMoney?: string | number;
+  title?: string;
+  promotionName?: string;
+  [key: string]: any;
+}
+
+/** 商品页促销映射 */
+export interface PromotionMap {
+  SECKILL?: PromotionEntry;
+  SINGLE_REDUCTION?: PromotionEntry;
+  FULL_DISCOUNT?: PromotionEntry;
+  COUPON?: CouponRow[] | PromotionEntry[];
+  [key: string]: PromotionEntry | CouponRow[] | PromotionEntry[] | undefined;
+}
+
+/** SKU / 商品摘要（详情、列表、购物车、足迹等） */
+export interface GoodsSku {
+  id?: Id;
+  skuId?: Id;
+  goodsId?: Id;
+  goodsName?: string;
+  goodsTitle?: string;
+  name?: string;
+  sellingPoint?: string;
+  thumbnail?: string;
+  image?: string;
+  small?: string;
+  original?: string;
+  price?: string | number;
+  originalPrice?: string | number;
+  promotionPrice?: string | number;
+  quantity?: number;
+  buyCount?: number;
+  commentNum?: number;
+  grade?: number | string;
+  storeId?: Id;
+  storeName?: string;
+  sn?: string;
+  simpleSpecs?: string;
+  salesModel?: string;
+  goodsType?: string;
+  undercarriage?: boolean | number | string;
+  authFlag?: string;
+  marketEnable?: string;
+  categoryName?: string | string[];
+  categoryPath?: string;
+  intro?: string;
+  mobileIntro?: string;
+  goodsVideo?: string;
+  goodsGalleryList?: string[];
+  goodsGalleryListVO?: Array<{
+    original?: string;
+    small?: string;
+    thumbnail?: string;
+    [key: string]: any;
+  }>;
+  specs?: SpecOption[] | Record<string, unknown> | Array<Record<string, unknown>>;
+  specList?: SpecOption[];
+  data?: GoodsSku;
+  [key: string]: any;
+}
+
+/** 购物车行 */
+export interface CartGoods {
+  id?: Id;
+  num?: number;
+  checked?: boolean | number | string;
+  goodsSku?: GoodsSku;
+  storeId?: Id;
+  storeName?: string;
+  skuId?: Id;
+  goodsId?: Id;
+  price?: string | number;
+  purchasePrice?: string | number;
+  subTotal?: string | number;
+  errorMessage?: string;
+  isCollected?: boolean | number | string;
+  [key: string]: any;
+}
+
+/** 购物车店铺分组 */
+export interface CartShop {
+  id?: Id;
+  storeId?: Id;
+  storeName?: string;
+  checked?: boolean | number | string;
+  skuList?: CartGoods[];
+  couponList?: CouponRow[];
+  remark?: string;
+  deliveryMethod?: string;
+  promotionNotice?: string;
+  [key: string]: any;
+}
+
+/** 价格明细 */
+export interface PriceDetail {
+  goodsPrice?: string | number;
+  freightPrice?: string | number;
+  discountPrice?: string | number;
+  couponPrice?: string | number;
+  flowPrice?: string | number;
+  payPoint?: string | number;
+  billPrice?: string | number;
+  [key: string]: any;
+}
+
+/** 卡密行 */
+export interface CardKeyRow {
+  cardNo?: string;
+  cardSecret?: string;
+  allocatedTime?: string;
+  [key: string]: any;
+}
+
+/** 订单商品行 */
+export interface OrderItem {
+  id?: Id;
+  sn?: string;
+  skuId?: Id;
+  goodsId?: Id;
+  goodsName?: string;
+  image?: string;
+  thumbnail?: string;
+  num?: number;
+  price?: string | number;
+  goodsPrice?: string | number;
+  flowPrice?: string | number;
+  unitPrice?: string | number;
+  afterSaleStatus?: string;
+  complainStatus?: string;
+  commentStatus?: string;
+  promotionType?: string;
+  cardKeys?: CardKeyRow[];
+  cardKeyFulfillStatus?: string;
+  [key: string]: any;
+}
+
+/** 订单可操作项 */
+export interface OrderAllowOperation {
+  pay?: boolean;
+  rog?: boolean;
+  cancel?: boolean;
+  showLogistics?: boolean;
+  [key: string]: any;
+}
+
+/** 订单日志 */
+export interface OrderLog {
+  createTime?: string;
+  message?: string;
+  messageType?: string | number;
+  [key: string]: any;
+}
+
+/** 发货包裹 */
+export interface OrderPackage {
+  logisticsNo?: string;
+  logisticsCode?: string;
+  logisticsName?: string;
+  logisticsTime?: string;
+  deliveryRemark?: string;
+  fulfillmentMode?: string;
+  traces?: LogisticsTrace[];
+  [key: string]: any;
+}
+
+/** 物流轨迹点 */
+export interface LogisticsTrace {
+  AcceptTime?: string;
+  AcceptStation?: string;
+  [key: string]: any;
+}
+
+/** 物流详情 */
+export interface LogisticsInfo {
+  traces?: LogisticsTrace[];
+  shipper?: string;
+  logisticCode?: string;
+  [key: string]: any;
+}
+
+/** 订单（嵌套 order 对象 / 列表行） */
+export interface OrderRow {
+  id?: Id;
+  sn?: string;
+  orderStatus?: string;
+  orderStatusValue?: string;
+  payStatus?: string;
+  payStatusValue?: string;
+  deliverStatus?: string;
+  deliverStatusValue?: string;
+  createTime?: string;
+  updateTime?: string;
+  flowPrice?: string | number;
+  goodsPrice?: string | number;
+  freightPrice?: string | number;
+  storeId?: Id;
+  storeName?: string;
+  orderItems?: OrderItem[];
+  orderItemList?: OrderItem[];
+  memberName?: string;
+  consigneeName?: string;
+  consigneeMobile?: string;
+  consigneeDetail?: string;
+  consigneeAddressPath?: string;
+  deliveryMethod?: string;
+  deliveryMethodValue?: string;
+  paymentMethodValue?: string;
+  logisticsName?: string;
+  logisticsNo?: string;
+  clientType?: string;
+  canReturn?: boolean;
+  groupAfterSaleStatus?: string;
+  orderType?: string;
+  receiptId?: Id;
+  pickupCardId?: Id;
+  verificationCode?: string;
+  storeAddressPath?: string;
+  storeAddressMobile?: string;
+  [key: string]: any;
+}
+
+/**
+ * 订单详情页根对象（API result）。
+ * 含扁平字段 + 嵌套 order / orderItems / receipt。
+ */
+export interface OrderDetail {
+  sn?: string;
+  createTime?: string;
+  updateTime?: string;
+  deliveryMethod?: string;
+  deliveryMethodValue?: string;
+  paymentMethodValue?: string;
+  payStatus?: string;
+  payStatusValue?: string;
+  orderStatus?: string;
+  orderStatusValue?: string;
+  deliverStatusValue?: string;
+  verificationCode?: string;
+  consigneeName?: string;
+  consigneeMobile?: string;
+  consigneeAddressPath?: string;
+  consigneeDetail?: string;
+  storeAddressPath?: string;
+  storeAddressMobile?: string;
+  pickupCardId?: Id;
+  receiptId?: Id;
+  order?: OrderRow;
+  orderItems?: OrderItem[];
+  orderLogs?: OrderLog[];
+  allowOperation?: OrderAllowOperation;
+  allowOperationVO?: OrderAllowOperation;
+  receipt?: InvoiceRow;
+  [key: string]: any;
+}
+
+/** 优惠券 */
+export interface CouponRow {
+  id?: Id;
+  couponId?: Id;
+  couponName?: string;
+  couponType?: string;
+  price?: string | number;
+  couponDiscount?: string | number;
+  discount?: string | number;
+  consumeThreshold?: number | string;
+  scopeType?: string;
+  storeId?: Id;
+  storeName?: string;
+  startTime?: string;
+  endTime?: string;
+  getType?: string;
+  platformFlag?: boolean | string | number;
+  disabled?: boolean | number | string;
+  [key: string]: any;
+}
+
+/** 收货地址 */
+export interface AddressRow {
+  id?: Id;
+  name?: string;
+  mobile?: string;
+  /** 表单展示用地区文案（接口字段多为 consigneeAddressPath） */
+  address?: string;
+  /** 展示用地区路径（逗号分隔字符串） */
+  consigneeAddressPath?: string;
+  consigneeAddressIdPath?: string | string[];
+  detail?: string;
+  alias?: string;
+  isDefault?: boolean | number | string;
+  lat?: string | number;
+  lon?: string | number;
+  [key: string]: any;
+}
+
+/** 收藏 / 足迹 */
+export interface CollectRow {
+  id?: Id;
+  skuId?: Id;
+  goodsId?: Id;
+  goodsName?: string;
+  image?: string;
+  thumbnail?: string;
+  price?: string | number;
+  storeId?: Id;
+  storeName?: string;
+  [key: string]: any;
+}
+
+/** 店铺 */
+export interface StoreRow {
+  id?: Id;
+  storeId?: Id;
+  storeName?: string;
+  storeLogo?: string;
+  storeAddressPath?: string;
+  selfOperated?: boolean | number | string;
+  collectionNum?: number;
+  goodsNum?: number;
+  [key: string]: any;
+}
+
+/** 售后 */
+export interface AfterSaleRow {
+  id?: Id;
+  sn?: string;
+  orderSn?: string;
+  serviceStatus?: string;
+  serviceType?: string;
+  goodsId?: Id;
+  skuId?: Id;
+  goodsName?: string;
+  image?: string;
+  num?: number;
+  applyRefundPrice?: string | number;
+  storeId?: Id;
+  storeName?: string;
+  createTime?: string;
+  [key: string]: any;
+}
+
+/** 会员消息 */
+export interface MemberMessage {
+  id?: Id;
+  title?: string;
+  content?: string;
+  createTime?: string;
+  status?: string | number;
+  read?: boolean | number | string;
+  [key: string]: any;
+}
+
+/** 发票 */
+export interface InvoiceRow {
+  id?: Id;
+  receiptTitle?: string;
+  personalName?: string;
+  companyName?: string;
+  taxpayerId?: string;
+  receiptContent?: string;
+  receiptPhone?: string;
+  receiptEmail?: string;
+  companyAddress?: string;
+  companyPhone?: string;
+  bankName?: string;
+  bankAccount?: string;
+  receiptType?: string | number;
+  invoiceKind?: string;
+  invoiceAddress?: string;
+  invoiceFileUrl?: string;
+  [key: string]: any;
+}
+
+/** 会员资料 / 用户信息 */
+export interface MemberInfo {
+  id?: Id;
+  nickName?: string;
+  username?: string;
+  face?: string;
+  mobile?: string;
+  sex?: string | number;
+  birthday?: string;
+  region?: string;
+  regionId?: string | string[];
+  [key: string]: any;
+}
+
+/** 店铺入驻表单（三步共用松散字段，逐步收窄） */
+export interface ShopEntryForm {
+  companyName?: string;
+  companyAddressIdPath?: string | string[];
+  companyAddressPath?: string;
+  companyAddress?: string;
+  employeeNum?: string | number;
+  companyPhone?: string;
+  registeredCapital?: string | number;
+  linkName?: string;
+  linkPhone?: string;
+  companyEmail?: string;
+  licenseNum?: string;
+  scope?: string;
+  legalName?: string;
+  legalId?: string;
+  legalPhoto?: string[];
+  licencePhoto?: string[];
+  settlementBankAccountName?: string;
+  settlementBankAccountNum?: string;
+  settlementBankBranchName?: string;
+  settlementBankJointName?: string;
+  storeName?: string;
+  storeLogo?: string;
+  storeDesc?: string;
+  goodsManagementCategory?: string | string[];
+  [key: string]: any;
+}
+
+/** 装修楼层 / 行 */
+export interface DecorateRow {
+  type?: string;
+  list?: DecorateSelected[];
+  options?: Record<string, unknown>;
+  componentStyle?: Record<string, unknown>;
+  rowStyle?: Record<string, unknown>;
+  children?: DecorateRow[];
+  [key: string]: any;
+}
+
+/** 会员等级 */
+export interface MemberGrade {
+  id?: Id;
+  gradeName?: string;
+  gradeImage?: string;
+  gradeSort?: number | string;
+  requiredExperience?: number | string;
+  gradeState?: string;
+  [key: string]: any;
+}
+
+export interface MemberBenefit {
+  id?: Id;
+  benefitName?: string;
+  benefitState?: string;
+  benefitConfig?: string;
+  icon?: string;
+  description?: string;
+  [key: string]: any;
+}
+
+export interface MemberGradeDetail {
+  grade?: MemberGrade;
+  benefits?: MemberBenefit[];
+  [key: string]: any;
+}
+
+/** 文章 / 分类 */
+export interface ArticleRow {
+  id?: Id;
+  title?: string;
+  content?: string;
+  categoryId?: Id;
+  sort?: number | string;
+  [key: string]: any;
+}
+
+export interface ArticleCategory {
+  id?: Id;
+  articleCategoryName?: string;
+  name?: string;
+  children?: ArticleCategory[];
+  [key: string]: any;
+}
+
+/** 物流公司 */
+export interface LogisticsCompany {
+  id?: Id;
+  name?: string;
+  [key: string]: any;
+}
+
+/** 钱包 / 充值 / 提现列表行 */
+export interface WalletLogRow {
+  id?: Id;
+  money?: string | number;
+  detail?: string;
+  createTime?: string;
+  [key: string]: any;
+}
+
+export interface RechargeRow {
+  id?: Id;
+  rechargeSn?: string;
+  rechargeMoney?: string | number;
+  rechargeWay?: string;
+  payStatus?: string;
+  createTime?: string;
+  [key: string]: any;
+}
+
+export interface WithdrawRow {
+  id?: Id;
+  applyMoney?: string | number;
+  applyStatus?: string;
+  createTime?: string;
+  [key: string]: any;
+}
+
+/** 分页列表壳（模板常读 records / total） */
+export interface PageData<T = unknown> {
+  records?: T[];
+  total?: number;
+  pages?: number;
+  current?: number;
+  size?: number;
+  [key: string]: any;
+}
+
+/** 分页查询参数（表单 / 列表） */
+export interface PageQuery {
+  pageNumber?: number;
+  pageSize?: number;
+  sort?: string;
+  order?: string;
+  keywords?: string;
+  [key: string]: any;
+}
+
+/** 登录 / 短信表单 */
+export interface LoginForm {
+  username?: string;
+  password?: string;
+  [key: string]: any;
+}
+
+export interface SmsLoginForm {
+  mobile?: string;
+  code?: string;
+  [key: string]: any;
+}
+
+/** Token 对 */
+export interface TokenPair {
+  accessToken?: string;
+  refreshToken?: string;
+  [key: string]: any;
+}
+
+/** 验证码拼图数据 */
+export interface VerifyPuzzle {
+  backImage?: string;
+  slidingImage?: string;
+  originalHeight?: number;
+  originalWidth?: number;
+  sliderWidth?: number;
+  sliderHeight?: number;
+  [key: string]: any;
+}
+
+/** 装修 / 选中项（链接与展示） */
+export interface DecorateSelected {
+  url?: string;
+  name?: string;
+  img?: string;
+  [key: string]: any;
+}

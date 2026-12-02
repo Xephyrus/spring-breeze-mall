@@ -54,7 +54,9 @@ buyer 已完成：基础设施 TS、SFC 全量 `lang="ts"`、`allowJs: false`、
 
 尚未完成：打开 `noImplicitAny` / `strictNullChecks`（探针约 **741** 错）。
 
-迁移期兜底：`DynRow`（=`any`）与 `asDict` 仍用于表单 / 动态行；新代码优先具体 VO。
+迁移期兜底：`DynRow`（=`any`）与 `asDict` 仍用于未建模表单 / 动态行。
+业务形状逐步迁到 `apps/buyer/src/types/vo/domain.ts`（经 `common.ts` 再导出）。
+**约定**：每次只改少量文件，改完必须 `typecheck` 0；禁止整仓机械替换 `DynRow → VoRow(unknown)`。
 ratchet：`scripts/check-loose-value-budget.mjs` 对 buyer / seller 基线均为 **0**。
 
 | 指标 | 数值 |
@@ -63,7 +65,7 @@ ratchet：`scripts/check-loose-value-budget.mjs` 对 buyer / seller 基线均为
 | 严格模式探针错误（打开两个降级开关） | ~741 |
 | `strict` 降级开关 | 2 个（`noImplicitAny: false` + `strictNullChecks: false`） |
 | `vue-augment` | ✅ 已去万能事件；去掉全局 `onUpdate:modelValue` |
-| `api.ts` / `types/vo` | ✅ 默认 `unknown`；`asObject` / `asPage` / `asArray` / `asDict` / `DynRow` |
+| `api.ts` / `types/vo` | ✅ 默认 `unknown`；`domain` VO + `asObject` / `asPage` / `DynRow` |
 
 ### buyer 批次
 
@@ -74,5 +76,13 @@ ratchet：`scripts/check-loose-value-budget.mjs` 对 buyer / seller 基线均为
 | B2 | `api.ts` 默认 `unknown` + 高频 VO / 收窄助手 | ✅ |
 | B3 | pages：支付/购物车 → 订单/售后 → 会员/用户 → 其余 | ✅ |
 | B4 | components + index-decorate | ✅ |
-| B5 | 打开完整 `strict`（`noImplicitAny` + `strictNullChecks`） | ⏳ |
+| B5a | 落地 `types/vo/domain.ts`，按页把 `DynRow` 换成具体 VO | ⏳ 进行中 |
+| B5b | 打开完整 `strict`（`noImplicitAny` + `strictNullChecks`） | ⏳ |
 | B6 | 删 `loose.ts`、buyer 基线锁 0、文档与门禁 | ✅ |
+
+### B5a 已用 domain 的示例
+
+| 文件 | 类型 |
+|---|---|
+| `pages/article/detail.vue` | `ArticleRow` |
+| `pages/home/order-center/my-address.vue` | `AddressRow` |

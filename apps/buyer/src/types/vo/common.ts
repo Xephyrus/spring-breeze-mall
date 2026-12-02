@@ -1,18 +1,56 @@
 /**
- * buyer 端常用 VO / 收窄助手。
- * 边界数据用 unknown 进入，在使用处经 asObject / asPage / asArray / asVo 收窄。
+ * buyer 端 VO 助手与迁移期兜底。
+ *
+ * - 具体业务形状优先从 `./domain` 引入（或经本文件再导出）。
+ * - API 边界：`unknown` → `asObject` / `asPage` / `asArray` / `asVo` / `asDict`。
+ * - `DynRow` / `VoRow` 仅作过渡；打开完整 strict 前按页替换为 domain 类型。
  */
 
+export type {
+  AddressRow,
+  AfterSaleRow,
+  ArticleCategory,
+  ArticleRow,
+  CartGoods,
+  CartShop,
+  CategoryNode,
+  CollectRow,
+  CouponRow,
+  DecorateSelected,
+  GoodsSku,
+  Id,
+  IdList,
+  InvoiceRow,
+  LogisticsCompany,
+  LoginForm,
+  MemberBenefit,
+  MemberGrade,
+  MemberGradeDetail,
+  MemberMessage,
+  OrderItem,
+  OrderRow,
+  PageData,
+  PageQuery,
+  PriceDetail,
+  RechargeRow,
+  RegionNode,
+  SmsLoginForm,
+  StoreRow,
+  TokenPair,
+  VerifyPuzzle,
+  WalletLogRow,
+  WithdrawRow,
+} from "./domain";
+
 /**
- * 通用行：未收敛模块的对象兜底。
- * 迁移期用 `any` 索引以兼容模板深属性；有真实 VO 后应换成具体接口。
+ * 通用行兜底（迁移期）。
+ * 索引暂用 `any`，避免模板深属性在未开 strictNullChecks 时被 unknown 拖垮。
  */
 export type VoRow = { id?: string | number; [key: string]: any };
 
 /**
  * 动态值别名（迁移期 = any）。
- * 用于表单字段、分页参数、接口行、原始类型混用处。
- * 新代码优先具体 VO / Query / string|number。
+ * 表单 / 分页参数 / 未建模接口行仍可用；新代码优先 domain VO。
  */
 export type DynRow = any;
 
@@ -55,21 +93,19 @@ export function asArray<T = unknown>(value: unknown): T[] {
 }
 
 /**
- * 迁移期动态对象：字段可自由读取（内部仍是 any）。
- * 有真实 VO 后应换成 asVo<T>，不要长期依赖。
+ * 迁移期动态对象（内部仍是 any）。
+ * 有真实 VO 后换成 `asVo<T>`，不要长期依赖。
  */
 export function asDict(value: unknown): Record<string, any> {
   return asObject(value) as Record<string, any>;
 }
 
-/** id 列表（优惠券 / 礼品卡凭证等） */
-export type IdList = Array<string | number>;
+export function asString(value: unknown, fallback = ""): string {
+  if (value == null) return fallback;
+  return String(value);
+}
 
-/** 地区节点（省 / 市 / 区 / 街道） */
-export type RegionNode = {
-  id?: string | number;
-  name?: string;
-  level?: string;
-  children?: RegionNode[];
-  [key: string]: unknown;
-};
+export function asNumber(value: unknown, fallback = 0): number {
+  const n = Number(value);
+  return Number.isFinite(n) ? n : fallback;
+}

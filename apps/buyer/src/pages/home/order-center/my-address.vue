@@ -42,13 +42,13 @@ import { Message, Modal } from "@/utils/message";
 import { Delete, Edit } from '@element-plus/icons-vue';
 import { memberAddress, delMemberAddress } from '@/api/address.js';
 import { asPage } from '@/types/vo/common';
-import type { DynRow } from '@/types/vo/common';
+import type { AddressRow } from '@/types/vo/common';
 
 defineOptions({ name: 'my-address' });
 
 const router = useRouter();
 
-const list = ref<DynRow[]>([]); // 地址列表
+const list = ref<AddressRow[]>([]); // 地址列表
 
 function add () {
   router.push('/home/add-address');
@@ -82,7 +82,7 @@ function del (id) {
 function getAddrList () {
   memberAddress().then((res) => {
     if (res.success) {
-      list.value = asPage<DynRow>(res.result).records;
+      list.value = asPage<AddressRow>(res.result).records;
     }
   });
 }

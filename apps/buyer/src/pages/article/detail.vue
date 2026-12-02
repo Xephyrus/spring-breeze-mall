@@ -15,14 +15,14 @@ import { onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { articleDetail } from "@/api/common.js";
 import config from "@/config/index";
-import { asDict } from "@/types/vo/common";
-import type { DynRow } from "@/types/vo/common";
+import { asVo } from "@/types/vo/common";
+import type { ArticleRow } from "@/types/vo/common";
 
 const route = useRoute();
 const router = useRouter();
 
 const configData = ref(config);
-const detail = ref<DynRow>({});
+const detail = ref<ArticleRow>({});
 
 function back() {
   router.push("/");
@@ -34,7 +34,7 @@ function init() {
 
   articleDetail(id).then((res) => {
     if (res.success) {
-      detail.value = asDict(res.result);
+      detail.value = asVo<ArticleRow>(res.result);
     }
   });
 }

@@ -515,4 +515,5 @@ src/utils/request.ts(13,16): error TS7016: Could not find a declaration file for
 - ✅ seller wap 装修 16 文件 `lang="ts"`，且 seller 已完整 `strict`、`LooseValue` 清零（见 seller README / `docs/type-debt.md`）。
 - ✅ buyer LooseValue ratchet：`check-loose-value-budget.mjs` 基线 **0**（接入 `ci:precheck`）。
 - ✅ buyer B1–B4 / B6：`vue-augment`、`api.ts` unknown、`types/vo`、pages/components 清零，并删除 `types/loose.ts`。
-- ⏳ buyer B5：打开完整 `strict`（`noImplicitAny` + `strictNullChecks`，探针约 741 错；见 `apps/seller/docs/type-debt.md`）。
+- ⏳ buyer B5a：落地 `types/vo/domain.ts`，按页把 `DynRow` 换成具体 VO（每次少量、保持 typecheck 0）。
+- ⏳ buyer B5b：打开完整 `strict`（探针约 741 错；见 `apps/seller/docs/type-debt.md`）。
