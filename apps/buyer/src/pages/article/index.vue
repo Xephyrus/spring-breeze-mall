@@ -67,20 +67,20 @@ import TopBar from '@/components/index-decorate/components/top-bar.vue';
 import SearchHeader from '@/components/index-decorate/components/search-header.vue';
 import { useRoute } from 'vue-router'
 import { articleCateList, articleDetail, articleList as fetchArticleList } from '@/api/common.js'
-import { asArray, asDict, asPage } from '@/types/vo/common'
-import type { DynRow } from '@/types/vo/common'
+import { asArray, asPage, asVo } from '@/types/vo/common'
+import type { ArticleCategory, ArticleRow, PageQuery } from '@/types/vo/common'
 
 defineOptions({ name: 'ArticleIndex' })
 
 const route = useRoute()
 
-const list = ref<DynRow[]>([])
-const detail = ref<DynRow>({})
-const articleList = ref<DynRow[]>([])
+const list = ref<ArticleCategory[]>([])
+const detail = ref<ArticleRow>({})
+const articleList = ref<ArticleRow[]>([])
 const activeName = ref('')
 const openName = ref<string[]>([])
 const menuKey = ref(0)
-const params = reactive<DynRow>({ pageNumber: 1, pageSize: 20, categoryId: '', sort: 'sort' })
+const params = reactive<PageQuery>({ pageNumber: 1, pageSize: 20, categoryId: '', sort: 'sort' })
 const showList = ref(true)
 const total = ref(0)
 const categoryError = ref(false)
@@ -105,7 +105,7 @@ async function getCateList() {
   try {
     const res = await articleCateList({ skipMessage: true })
     if (!res.success || !Array.isArray(res.result)) throw new Error('分类响应无效')
-    list.value = asArray<DynRow>(res.result)
+    list.value = asArray<ArticleCategory>(res.result)
     openName.value = list.value.filter(item => Array.isArray(item.children) && item.children.length)
       .map(item => String(item.id))
     menuKey.value++
@@ -125,7 +125,7 @@ async function getList(id = activeName.value) {
   params.categoryId = id || ''
   try {
     const res = await fetchArticleList({ ...params }, { skipMessage: true })
-    const page = asPage<DynRow>(res.result)
+    const page = asPage<ArticleRow>(res.result)
     if (!res.success || !Array.isArray(page.records)) throw new Error("列表响应无效")
     if (requestId !== contentRequestId) return
     articleList.value = page.records
@@ -148,7 +148,7 @@ async function getDetail(id) {
     const res = await articleDetail(id, { skipMessage: true })
     if (!res.success || !res.result) throw new Error('文章不存在')
     if (requestId !== contentRequestId) return
-    detail.value = asDict(res.result)
+    detail.value = asVo<ArticleRow>(res.result)
   } catch {
     if (requestId === contentRequestId) contentError.value = '文章详情加载失败或已不存在，请稍后重试。'
   } finally {

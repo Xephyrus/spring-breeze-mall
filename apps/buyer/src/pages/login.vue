@@ -106,8 +106,8 @@
 </template>
 
 <script setup lang="ts">
-import { asDict } from "@/types/vo/common";
-import type { DynRow } from "@/types/vo/common";
+import { asVo } from "@/types/vo/common";
+import type { LoginForm, MemberInfo, SmsLoginForm, TokenPair } from "@/types/vo/common";
 
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
@@ -140,12 +140,12 @@ const formRefs = {
 };
 
 const type = ref(true); // true 账号登录  false 验证码登录
-const formData = reactive<DynRow>({
+const formData = reactive<LoginForm>({
   // 登录表单
   username: "",
   password: "",
 });
-const formSms = reactive<DynRow>({
+const formSms = reactive<SmsLoginForm>({
   // 手机号登录
   code: "",
   mobile: "",
@@ -193,13 +193,13 @@ function handleSubmit(name) {
           hideVerify();
           if (res.success) {
             Message.success("登录成功");
-            const tokens = asDict(res.result);
+            const tokens = asVo<TokenPair>(res.result);
             storage.setItem("accessToken", tokens.accessToken);
             storage.setItem("refreshToken", tokens.refreshToken);
             storage.setItem('getTimes',0)
             apiLogin.getMemberMsg().then((res) => {
               if (res.success) {
-                storage.setItem("userInfo", JSON.stringify(asDict(res.result)));
+                storage.setItem("userInfo", JSON.stringify(asVo<MemberInfo>(res.result)));
                 let query = route.query;
                 if (query.rePath) {
                   router.push({
@@ -276,7 +276,7 @@ function verifyChange(con) {
       .login(data)
       .then((res) => {
         if (res.success) {
-          const tokens = asDict(res.result);
+          const tokens = asVo<TokenPair>(res.result);
           loginSuccess(tokens.accessToken, tokens.refreshToken);
         } else {
           Spin.hide();
@@ -303,7 +303,7 @@ function loginSuccess(accessToken,refreshToken){
   apiLogin.getMemberMsg().then((res) => {
     Spin.hide();
     if (res.success) {
-      storage.setItem("userInfo", JSON.stringify(asDict(res.result)));
+      storage.setItem("userInfo", JSON.stringify(asVo<MemberInfo>(res.result)));
       let query = route.query;
       if (query.rePath) {
         router.push({
@@ -327,7 +327,7 @@ onMounted(() => {
     storage.setItem("uuid", String(uuid ?? ""));
     loginCallback(String(uuid ?? "") as any).then((res) => {
       if (res.success) {
-        const tokens = asDict(res.result);
+        const tokens = asVo<TokenPair>(res.result);
         loginSuccess(tokens.accessToken, tokens.refreshToken);
       }
     });

@@ -26,6 +26,7 @@ export type {
   MemberBenefit,
   MemberGrade,
   MemberGradeDetail,
+  MemberInfo,
   MemberMessage,
   OrderItem,
   OrderRow,

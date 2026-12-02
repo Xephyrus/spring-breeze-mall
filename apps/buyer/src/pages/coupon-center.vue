@@ -51,16 +51,16 @@ import { Modal } from "@/utils/message";
 import storage from "@/plugins/storage";
 import SearchHeader from "@/components/index-decorate/components/search-header.vue";
 import { couponList, receiveCoupon } from "@/api/member.js";
-import { asObject, asPage, asArray, asVo, asDict } from "@/types/vo/common";
-import type { DynRow } from "@/types/vo/common";
+import { asPage } from "@/types/vo/common";
+import type { CouponRow, PageQuery } from "@/types/vo/common";
 
 const route = useRoute();
 const router = useRouter();
 
-const list = ref<DynRow[]>([]); // 优惠券列表
+const list = ref<CouponRow[]>([]); // 优惠券列表
 const total = ref(0); // 优惠券总数
 const loading = ref(false);
-const params = reactive<DynRow>({
+const params = reactive<PageQuery>({
   // 请求参数
   getType: "FREE",
   pageNumber: 1,
@@ -73,8 +73,9 @@ function getList() {
   couponList(params)
     .then((res) => {
       if (res && res.success && res.result) {
-        list.value = asPage(res.result).records || [];
-        total.value = asPage(res.result).total || 0;
+        const page = asPage<CouponRow>(res.result);
+        list.value = page.records || [];
+        total.value = page.total || 0;
       } else {
         list.value = [];
         total.value = 0;

@@ -44,8 +44,8 @@
 </template>
 
 <script setup lang="ts">
-import { asArray, asDict, asPage } from "@/types/vo/common";
-import type { DynRow } from "@/types/vo/common";
+import { asVo } from "@/types/vo/common";
+import type { AddressRow } from "@/types/vo/common";
 import { ref, watch } from "vue";
 import { Message } from "@/utils/message";
 import multipleMap from "@/components/map/multiple-map.vue";
@@ -67,7 +67,7 @@ const props = defineProps({
 const emit = defineEmits(['change']);
 
 const showAddr = ref(false); // 控制模态框显隐
-const formData = ref<DynRow>({ // 表单数据
+const formData = ref<AddressRow>({ // 表单数据
   isDefault: false
 });
 const ruleInline = { // 验证规则
@@ -88,8 +88,8 @@ const ruleInline = { // 验证规则
 };
 const loading = ref(false); // 提交的加载状态
 
-const formRef = ref<DynRow>(null);
-const mapRef = ref<DynRow>(null);
+const formRef = ref(null);
+const mapRef = ref(null);
 
 function save () { // 保存地址
   formRef.value.validate((valid) => {
@@ -125,7 +125,7 @@ function getAddrById (id) {
   // 获取地址详情
   getAddrDetail(id).then((res) => {
     if (res.success) {
-      const data = res.result as Record<string, DynRow>;
+      const data = asVo<AddressRow>(res.result);
       data.address = String(data.consigneeAddressPath ?? "").replace(/,/g, ' ');
       formData.value = data;
     }

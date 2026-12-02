@@ -44,19 +44,19 @@ import { onMounted, ref } from "vue";
 import TopBar from '@/components/index-decorate/components/top-bar.vue';
 import SearchHeader from '@/components/index-decorate/components/search-header.vue';
 import { useRoute } from "vue-router";
-import type { DynRow } from "@/types/vo/common";
+import type { GoodsSku } from "@/types/vo/common";
 
 const route = useRoute();
 
-const detail = ref<DynRow>({}); // 商品详情
+const detail = ref<GoodsSku>({}); // 商品详情
 
 onMounted(() => {
   const { skuId, goodsId, thumbnail, goodsName } = route.query;
   detail.value = {
-    skuId,
-    goodsId,
-    thumbnail,
-    goodsName
+    skuId: skuId == null ? undefined : String(Array.isArray(skuId) ? skuId[0] : skuId),
+    goodsId: goodsId == null ? undefined : String(Array.isArray(goodsId) ? goodsId[0] : goodsId),
+    thumbnail: thumbnail == null ? undefined : String(Array.isArray(thumbnail) ? thumbnail[0] : thumbnail),
+    goodsName: goodsName == null ? undefined : String(Array.isArray(goodsName) ? goodsName[0] : goodsName),
   };
 });
 

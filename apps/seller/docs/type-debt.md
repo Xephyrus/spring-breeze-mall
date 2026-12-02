@@ -85,4 +85,9 @@ ratchet：`scripts/check-loose-value-budget.mjs` 对 buyer / seller 基线均为
 | 文件 | 类型 |
 |---|---|
 | `pages/article/detail.vue` | `ArticleRow` |
+| `pages/article/index.vue` | `ArticleCategory` / `ArticleRow` / `PageQuery` |
 | `pages/home/order-center/my-address.vue` | `AddressRow` |
+| `components/address-manage/index.vue` | `AddressRow` |
+| `pages/login.vue` | `LoginForm` / `SmsLoginForm` / `TokenPair` / `MemberInfo` |
+| `pages/coupon-center.vue` | `CouponRow` / `PageQuery` |
+| `pages/shopping-cart.vue` | `GoodsSku` |
