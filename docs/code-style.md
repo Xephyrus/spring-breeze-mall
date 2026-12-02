@@ -143,3 +143,23 @@ if (!name) return;
 1. 打开 `noUnusedLocals` / `noUnusedParameters`，看错误清单规模
 2. 逐文件清理（注意：`vue-tsc` 会正确识别模板里的使用，所以报出来的都是真死代码）
 3. 清理完成后把开关留在配置里，防止回潮
+## 六、为什么未使用代码没有全自动清理
+
+`apps/im` 是人工逐处清理的（501 行）。后来尝试把同样的清理脚本化推广到
+manager / seller / buyer，结果**三次都删坏了代码**，记录了原因，避免下次重犯：
+
+| 尝试 | 结果 |
+|---|---|
+| 按名字删除声明 | `map` / `res` / `router` 这类同名不同作用域的标识符，删错了那一个 → 引用处报 `Cannot find name` |
+| 按 tsconfig 的 `noUnusedLocals` 扫 `.vue` | **误报**：只在 `<template>` 里使用的变量被判为未使用（如 `addrContent`、`mapSearch`），删掉后模板报 `Property does not exist` |
+| 只扫 `.ts`（避开模板误报） | 仍会误删**被 `.vue` 使用的导出**（如 `api/index.ts` 的 `getHomeNotice`、`api/order.ts` 的 `getTracesList`）—— `.ts` 检查看不到 `.vue` 的引用 |
+
+**结论：`noUnusedLocals` 只在「整个应用一起检查」时才可靠**（含 `.vue` 与 `.ts`，
+像 `apps/im` 现在的 `typecheck` 那样），但它对「只在模板里用」的变量有已知误报，
+所以：
+
+1. **可以**把 `noUnusedLocals` 当作**回归闸门**：开启后 `typecheck` 会拦住新增的死代码；
+2. **不可以**把它当作**批量删除的指令**：报出来的每一条都要人工确认，
+   尤其要检查两处 —— `<template>` 里是否用到、是否被 `.vue` 引用（导出符号）。
+
+所以其它三端的清理只能逐个文件人工做，不能一把梭。
