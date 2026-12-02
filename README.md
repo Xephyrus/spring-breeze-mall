@@ -33,7 +33,7 @@
 | **manager** 平台运营端 | 商品、订单、会员、营销、分销、直播、装修、统计、系统设置 | ✅ Vue 3.5 + TS + Vite 8（路由/菜单 kebab 已对齐） |
 | **seller** 商家端 | 商家入驻、商品、订单、结算 | ✅ Vue 3 + TS + Vite 8（SFC 全量 `lang="ts"`；`strict` 完整生效 = `strictTemplates` + `noImplicitAny` + `strictNullChecks`，`LooseValue` 已清零） |
 | **buyer** PC 买家端 | 商城前台 | ✅ Vue 3 + TS + Vite 8（SFC 全量 `lang="ts"` + `strictTemplates`；`LooseValue` 已清零；`noImplicitAny`/`strictNullChecks` 仍降级） |
-| **im** 客服端 | 在线客服、实时会话 | ✅ Vue 3 + TS + Vite 8 + SCSS（路由 kebab 已对齐；typecheck 0） |
+| **im** 客服端 | 在线客服、实时会话 | ✅ Vue 3 + TS + Vite 8 + SCSS（路由 kebab 已对齐；`strict` 生效；`LooseValue` 已清零 —— 214 → 0，`types/loose.ts` 已删除） |
 | **uniapp** 移动端 | H5 / 小程序 / App | ✅ TS 全量（214 个 SFC + 112 个 `.ts`），构建仍走 HBuilderX |
 
 ### 质量门（CI 全绿）
