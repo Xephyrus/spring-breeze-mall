@@ -53,12 +53,12 @@
 
 ### 类型严格度（前端）
 
-| 端 | `strict` | `strictTemplates` | 类型兜底（`LooseValue` / `[key: string]: any` / `: any` / `as any`） | 严格模式探针错误 |
+| 端 | `strict` | `strictTemplates` | 类型兜底（`LooseValue` / `LooseRecord` / `[key: string]: any` / `: any` / `as any`） | 严格模式探针错误 |
 |---|---|---|---|---|
-| seller | 完整（无降级开关） | ✅ | 12 处 `: any`（axios 测试桩 11 + decorate 1） | **0** |
+| seller | 完整（无降级开关） | ✅ | **0**（`[key: string]: any` / `: any` / `as any` 全为 0） | **0** |
 | buyer | 完整（无降级开关） | ✅ | **0** | **0** |
-| manager | 完整 | ✅ | 58 处 `LooseValue` / 14 文件 | — |
-| im | 完整 | ✅ | 241 处 `LooseValue` / 30 文件 | — |
+| manager | 完整 | ✅ | `LooseValue` 32 + `LooseRecord` 42 + `: any` 12（`vue-augment` 已清零） | — |
+| im | 完整 | ✅ | `LooseValue` 183（`vue-augment` 已清零，`: any` 为 0） | — |
 
 seller 与 buyer 的类型改造都已收口：`LooseValue` 清零、`vue-augment` 的组件事件全局声明删除
 （只留原生 DOM 事件，带真实 `Event` 子类型）、`strict` / `strictNullChecks` / `strictTemplates`
