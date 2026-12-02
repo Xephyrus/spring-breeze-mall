@@ -429,8 +429,8 @@ export interface MemberInfo {
   username?: string;
   face?: string;
   mobile?: string;
-  sex?: string | number;
-  birthday?: string;
+  sex?: string | number | boolean;
+  birthday?: string | Date | number | null;
   region?: string;
   regionId?: string | string[];
   [key: string]: any;

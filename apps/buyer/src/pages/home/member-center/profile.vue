@@ -43,8 +43,8 @@
 </template>
 
 <script setup lang="ts">
-import { asArray, asDict, asPage } from "@/types/vo/common";
-import type { DynRow } from "@/types/vo/common";
+import { asVo } from "@/types/vo/common";
+import type { MemberInfo, TokenPair } from "@/types/vo/common";
 import { onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { Message } from "@/utils/message";
@@ -64,9 +64,9 @@ const formRef = ref(null);
 const rules = { // 验证规则
   nickName: [{required: true, message: '用户昵称不能为空'}, { max: 16, message: '用户昵称不能超过15个字符' }]
 };
-const formItem = ref<DynRow>({}); // 表单数据
+const formItem = ref<MemberInfo>({}); // 表单数据
 const action = buyerUrl + '/buyer/common/upload/file'; // 上传接口
-const accessToken = reactive<DynRow>({}); // 验证token
+const accessToken = reactive<TokenPair>({}); // 验证token
 
 onMounted(() => {
   accessToken.accessToken = storage.getItem('accessToken');
@@ -95,7 +95,7 @@ function loadUserInfo () {
   });
 }
 function applyUserInfo (userInfo) {
-  formItem.value = { ...userInfo };
+  formItem.value = { ...asVo<MemberInfo>(userInfo) };
   formItem.value.birthday = normalizeBirthday(formItem.value.birthday);
 }
 function redirectToLogin () {

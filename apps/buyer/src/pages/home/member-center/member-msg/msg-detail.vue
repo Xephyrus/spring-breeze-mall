@@ -28,8 +28,8 @@ import { useRoute, useRouter } from 'vue-router';
 import { Message, Modal } from "@/utils/message";
 import { delMemberMsg, getMemberMessage, readMemberMsg } from '@/api/member.js';
 import { refreshUnreadMessage } from '@/utils/unreadMessage';
-import { asDict } from '@/types/vo/common';
-import type { DynRow } from '@/types/vo/common';
+import { asVo } from '@/types/vo/common';
+import type { MemberMessage } from '@/types/vo/common';
 
 defineOptions({ name: 'msg-detail' });
 
@@ -38,7 +38,7 @@ const router = useRouter();
 
 const CACHE_KEY = 'buyer-member-message';
 
-const detail = ref<DynRow>({});
+const detail = ref<MemberMessage>({});
 const loaded = ref(false);
 
 function loadDetail () {
@@ -50,7 +50,7 @@ function loadDetail () {
   const cached = readCache(id)
   if (cached) detail.value = cached
   getMemberMessage(id).then(res => {
-    const result = asDict(res.result)
+    const result = asVo<MemberMessage>(res.result)
     if (res && res.success && res.result && result.id) {
       detail.value = result
       sessionStorage.setItem(CACHE_KEY, JSON.stringify(result))
@@ -63,11 +63,11 @@ function loadDetail () {
   })
 }
 
-function readCache (id) {
+function readCache (id): MemberMessage | null {
   try {
     const raw = sessionStorage.getItem(CACHE_KEY)
     if (!raw) return null
-    const message = JSON.parse(raw)
+    const message = asVo<MemberMessage>(JSON.parse(raw))
     return message && String(message.id) === String(id) ? message : null
   } catch (e) {
     return null

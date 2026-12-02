@@ -19,7 +19,7 @@ import { ref, watch } from 'vue';
 import { Message } from "@/utils/message";
 import { Refresh, ArrowRight } from '@element-plus/icons-vue';
 import { getVerifyImg, postVerifyImg } from './verify.js';
-import type { DynRow } from '@/types/vo/common';
+import type { VerifyPuzzle } from '@/types/vo/common';
 
 const props = defineProps({
   // 传入数据，判断是登录、注册、修改密码
@@ -33,7 +33,7 @@ const emit = defineEmits(['change']);
 
 const show = ref(false); // 验证码显隐
 const type = ref('LOGIN'); // 请求类型
-const data = ref<DynRow>({ // 验证码数据
+const data = ref<VerifyPuzzle>({ // 验证码数据
   backImage: '',
   slidingImage: '',
   originalHeight: 150,

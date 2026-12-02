@@ -91,3 +91,10 @@ ratchet：`scripts/check-loose-value-budget.mjs` 对 buyer / seller 基线均为
 | `pages/login.vue` | `LoginForm` / `SmsLoginForm` / `TokenPair` / `MemberInfo` |
 | `pages/coupon-center.vue` | `CouponRow` / `PageQuery` |
 | `pages/shopping-cart.vue` | `GoodsSku` |
+| `pages/home/member-center/member-msg/msg-detail.vue` | `MemberMessage` |
+| `pages/home/member-center/member-msg/msg-list.vue` | `PageData<MemberMessage>` / `PageQuery` |
+| `pages/home/user-center/my-tracks.vue` | `CollectRow` / `PageQuery` |
+| `pages/home/user-center/coupons.vue` | `CouponRow` / `PageQuery` |
+| `pages/home/member-center/profile.vue` | `MemberInfo` / `TokenPair` |
+| `pages/forget-password.vue` | `SmsLoginForm` / `LoginForm` |
+| `components/verify/index.vue` | `VerifyPuzzle` |

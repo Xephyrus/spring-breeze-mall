@@ -47,18 +47,18 @@ import { useRouter } from "vue-router";
 import { Message, Modal } from "@/utils/message";
 import { Delete } from '@element-plus/icons-vue';
 import { tracksList, clearTracks, clearTracksById } from "@/api/member";
-import { asObject, asPage, asArray, asVo } from "@/types/vo/common";
-import type { DynRow } from "@/types/vo/common";
+import { asPage } from "@/types/vo/common";
+import type { CollectRow, PageQuery } from "@/types/vo/common";
 
 defineOptions({ name: "MyTrack" });
 
 const router = useRouter();
 
-const list = ref<DynRow[]>([]); // 我的足迹，商品列表
+const list = ref<CollectRow[]>([]); // 我的足迹，商品列表
 const queryFailed = ref(false); // 区分加载失败与暂无记录，支持重新查询
 let listRequestVersion = 0; // 仅允许最后一次查询更新列表与加载状态
 const spinShow = ref(false); // 控制loading是否加载
-const params = reactive<DynRow>({
+const params = reactive<PageQuery>({
   pageNumber: 1,
   pageSize: 20,
   order: "desc",
@@ -130,11 +130,12 @@ function getList() {
   spinShow.value = true;
   tracksList(params).then((res) => {
     if (version !== listRequestVersion) return;
-    if (res.success && asPage(res.result).records.length) {
-      list.value = asPage(res.result).records.filter(item =>{
+    const page = asPage<CollectRow>(res.result);
+    if (res.success && page.records.length) {
+      list.value = page.records.filter(item =>{
         return item != null
       });
-      total.value = asPage(res.result).total
+      total.value = page.total
     } else {
       list.value = [];
     }

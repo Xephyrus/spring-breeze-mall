@@ -23,7 +23,7 @@
               v-if="item.couponType === 'DISCOUNT'"
               class="global_color coupon-amount"
               ><span class="price">{{ item.discount }}</span>折</span>
-            <span class="describe">{{ item.consumeThreshold > 0 ? '满' + item.consumeThreshold + '元可用' : '无门槛使用' }}</span>
+            <span class="describe">{{ Number(item.consumeThreshold) > 0 ? '满' + item.consumeThreshold + '元可用' : '无门槛使用' }}</span>
           </div>
           <p>使用范围：{{ useScope(item.scopeType, item.storeName) }}</p>
           <p class="coupon-expire">有效期：{{ formatValidity(item) }}</p>
@@ -59,32 +59,32 @@
 import { computed, onMounted, reactive, ref } from "vue";
 import { useRouter } from "vue-router";
 import { memberCouponList } from "@/api/member.js";
-import { asObject, asPage, asArray, asVo, asDict } from "@/types/vo/common";
-import type { DynRow } from "@/types/vo/common";
+import { asPage } from "@/types/vo/common";
+import type { CouponRow, PageQuery } from "@/types/vo/common";
 
 defineOptions({ name: "coupons" });
 
 const router = useRouter();
 
-const statusNameList = ref<DynRow[]>([
+const statusNameList = ref<string[]>([
   // 优惠券状态
   "未使用",
   "已使用",
   "已过期",
 ]);
-const statusList = ref<DynRow[]>(["NEW", "USED", "EXPIRE"]); // 优惠券状态
+const statusList = ref<string[]>(["NEW", "USED", "EXPIRE"]); // 优惠券状态
 const loading = ref(false); // 列表加载状态
-const params = reactive<DynRow>({
+const params = reactive<PageQuery>({
   // 请求参数
   pageNumber: 1,
   pageSize: 20,
   memberCouponStatus: "NEW",
 });
 const total = ref(0); // 优惠券总数
-const list = ref<DynRow[]>([]); // 优惠券列表
+const list = ref<CouponRow[]>([]); // 优惠券列表
 
 const activeStatusIndex = computed(() => {
-  const index = statusList.value.indexOf(params.memberCouponStatus);
+  const index = statusList.value.indexOf(String(params.memberCouponStatus ?? ""));
   return index > -1 ? index : 0;
 });
 
@@ -95,8 +95,9 @@ function getList() {
     .then((res) => {
       loading.value = false;
       if (res.success) {
-        list.value = asPage(res.result).records || [];
-        total.value = asPage(res.result).total || 0;
+        const page = asPage<CouponRow>(res.result);
+        list.value = page.records || [];
+        total.value = page.total || 0;
       }
     })
     .catch(() => {
