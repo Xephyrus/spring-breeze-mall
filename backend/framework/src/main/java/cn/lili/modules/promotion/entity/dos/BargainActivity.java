@@ -16,7 +16,7 @@ import lombok.EqualsAndHashCode;
  */
 @EqualsAndHashCode(callSuper = true)
 @Data
-@TableName("li_kanjia_activity")
+@TableName("li_bargain_activity")
 @Schema(description = "砍价活动参与对象")
 public class BargainActivity extends BaseEntity {
 

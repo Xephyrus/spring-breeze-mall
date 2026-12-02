@@ -14,7 +14,7 @@ import lombok.EqualsAndHashCode;
  * @date 2020-7-1 10:44 上午
  */
 @Data
-@TableName("li_kanjia_activity_log")
+@TableName("li_bargain_activity_log")
 @Schema(description = "砍价活动日志")
 @EqualsAndHashCode(callSuper = false)
 public class BargainActivityLog extends BaseEntity {

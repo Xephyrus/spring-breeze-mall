@@ -15,7 +15,7 @@ import lombok.EqualsAndHashCode;
  * @since 2020-03-19 10:44 上午
  */
 @Data
-@TableName("li_pintuan")
+@TableName("li_group_buy")
 @Schema(description = "拼团")
 @EqualsAndHashCode(callSuper = false)
 public class GroupBuy extends BasePromotions {
