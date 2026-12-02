@@ -364,7 +364,7 @@ function back() {
   if (window.history.length > 1) {
     router.go(-1);
   } else {
-    router.push({ name: "manager-groupBuy" });
+    router.push({ name: "manager-group-buy" });
   }
 }
 

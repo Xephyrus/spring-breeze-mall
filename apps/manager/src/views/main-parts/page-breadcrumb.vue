@@ -70,7 +70,7 @@ const PARENT_MAP: Record<string, string> = {
   "add-coupon-activity": "manager-coupon-activity",
   "edit-coupon-activity": "manager-coupon-activity",
   "coupon-activity-info": "manager-coupon-activity",
-  "group-buy-goods": "manager-groupBuy",
+  "group-buy-goods": "manager-group-buy",
   "full-discount-detail": "manager-full-discount",
   "manager-seckill-add": "manager-seckill",
   "add-bargain-activity-goods": "manager-bargain",

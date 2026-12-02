@@ -78,7 +78,7 @@ const VIEW_ALIASES: Record<string, string> = {
   "promotions/add-coupon-activity": "promotions/coupon-activity/coupon-publish",
   "promotions/edit-coupon-activity": "promotions/coupon-activity/coupon-publish",
   "promotions/coupon-activity-info": "promotions/coupon-activity/coupon-info",
-  "promotions/manager-groupBuy": "promotions/group-buy/group-buy",
+  "promotions/manager-group-buy": "promotions/group-buy/group-buy",
   "promotions/full-discount-detail": "promotions/full-discount/full-discount-detail",
   "promotions/seckill/manager-seckill-add": "promotions/seckill/seckill-add",
   "live-add": "live/add",
