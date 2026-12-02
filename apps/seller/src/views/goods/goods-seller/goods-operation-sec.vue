@@ -2360,6 +2360,47 @@ function handleRemoveSpecValue(item: SkuSpec, vIndex: number): void {
 /**
  * 渲染table所需要的column 和 data
  */
+/** 表格固定列：价格、（按商品类型）重量/库存/可预约数、SKU 编码 */
+function buildFixedColumns(): SkuColumn[] {
+  const columns: SkuColumn[] = [];
+  columns.push({
+    title: "价格",
+    slot: "price",
+  });
+
+  // 有重量的情况
+  if (needsLogistics.value) {
+    columns.push({
+      title: "重量",
+      slot: "weight",
+    });
+  }
+  if (isAppointmentGoods.value) {
+    columns.push({
+      title: "可预约数量",
+      slot: "appointmentCapacity",
+      minWidth: 160,
+    });
+  } else if (!isECouponGoods.value) {
+    columns.push({
+      title: "库存",
+      slot: "quantity",
+    });
+  }
+  columns.push(
+    // {
+    //   title: "库存预警",
+    //   slot: "alertQuantity",
+    // },
+    {
+      title: "SKU编码",
+      slot: "sn",
+    },
+  );
+
+  return columns;
+}
+
 function renderTableData(skus: SkuRow[]): void {
   skuTableColumn.value = [];
   const pushData: SkuColumn[] = [];
@@ -2372,40 +2413,7 @@ function renderTableData(skus: SkuRow[]): void {
       key: columnName,
     });
   });
-  pushData.push({
-    title: "价格",
-    slot: "price",
-  });
-
-  // 有重量的情况
-  if (needsLogistics.value) {
-    pushData.push({
-      title: "重量",
-      slot: "weight",
-    });
-  }
-  if (isAppointmentGoods.value) {
-    pushData.push({
-      title: "可预约数量",
-      slot: "appointmentCapacity",
-      minWidth: 160,
-    });
-  } else if (!isECouponGoods.value) {
-    pushData.push({
-      title: "库存",
-      slot: "quantity",
-    });
-  }
-  pushData.push(
-    // {
-    //   title: "库存预警",
-    //   slot: "alertQuantity",
-    // },
-    {
-      title: "SKU编码",
-      slot: "sn",
-    },
-  );
+  pushData.push(...buildFixedColumns());
 
   skuTableColumn.value = pushData;
 
