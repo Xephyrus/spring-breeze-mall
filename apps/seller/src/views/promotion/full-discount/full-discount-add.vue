@@ -784,24 +784,29 @@ function getDetail(targetId: string | number = String(id.value ?? ""), isCopy = 
 }
 
 /** 校验单品每件减额或阶梯规则；单品规则不带金额/件数门槛。 */
+/** 单品减额（SINGLE_REDUCTION）的校验：只有一条规则，减额小于所有参与 SKU 售价 */
+function validateSingleReductionRule(ruleList?: DiscountTier[]): boolean {
+  const amount = Number(ruleList?.[0]?.fullMinus);
+  if (
+    ruleList?.length !== 1 ||
+    !Number.isFinite(amount) ||
+    amount <= 0 ||
+    amount > 99999999 ||
+    Math.abs(amount * 100 - Math.round(amount * 100)) > 0.000001
+  ) {
+    Message.warning("请设置有效的每件减额，最多保留两位小数");
+    return false;
+  }
+  if ((form.value.promotionGoodsList ?? []).some((goods) => amount >= Number(goods.price))) {
+    Message.warning("每件减额必须小于所有参与SKU的售价");
+    return false;
+  }
+  return true;
+}
+
 function validateTiers(activityType: string, ruleList?: DiscountTier[]): boolean {
   if (activityType === "SINGLE_REDUCTION") {
-    const amount = Number(ruleList?.[0]?.fullMinus);
-    if (
-      ruleList?.length !== 1 ||
-      !Number.isFinite(amount) ||
-      amount <= 0 ||
-      amount > 99999999 ||
-      Math.abs(amount * 100 - Math.round(amount * 100)) > 0.000001
-    ) {
-      Message.warning("请设置有效的每件减额，最多保留两位小数");
-      return false;
-    }
-    if ((form.value.promotionGoodsList ?? []).some((goods) => amount >= Number(goods.price))) {
-      Message.warning("每件减额必须小于所有参与SKU的售价");
-      return false;
-    }
-    return true;
+    return validateSingleReductionRule(ruleList);
   }
   if (!Array.isArray(ruleList) || ruleList.length < 1 || ruleList.length > 3) {
     Message.warning("请配置 1 至 3 级阶梯优惠");
