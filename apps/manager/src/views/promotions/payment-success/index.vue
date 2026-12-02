@@ -164,7 +164,11 @@ const simulateMemberId=ref('');
 
 const targets=[{value:'COUPON_CENTER',label:'领券中心'},{value:'GOODS',label:'商品详情'},{value:'SPECIAL',label:'移动端专题'},{value:'COUPON_PACKAGE',label:'优惠券礼包'},{value:'SECKILL',label:'秒杀频道'},{value:'GROUP_BUY',label:'拼团频道'},{value:'CATEGORY',label:'商品分类'},{value:'STORE',label:'店铺'},{value:'ARTICLE',label:'文章'}];
 /** el-tree-select 需要 label / children（value 由运行时读取 id），写成变量避开对象字面量的多余属性检查 */
-const categoryTreeProps = { label: 'name', value: 'id', children: 'children' };
+const categoryTreeProps = {
+  label: 'name',
+  value: 'id',
+  children: 'children',
+};
 const channelTypes: Record<string, string> = {
   COUPON_CENTER: 'coupon',
   SECKILL: 'seckill',

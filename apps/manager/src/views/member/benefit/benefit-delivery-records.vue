@@ -50,7 +50,11 @@ const loading = ref(false),
 
 const query = reactive({memberId:'',status:'',pageNumber:1,pageSize:20});
 
-const statuses = {SUCCESS:'成功',FAILED:'失败',PENDING:'待发放'};
+const statuses = {
+  SUCCESS:'成功',
+  FAILED:'失败',
+  PENDING:'待发放',
+};
 
 async function load() {
   loading.value = true;
