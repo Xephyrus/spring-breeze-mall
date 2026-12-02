@@ -121,7 +121,7 @@
                   <div class="promotion" v-if="getSeckill(goods)">
                     <span>秒杀</span>
                     <promotion
-                      :time="getSeckill(goods).endTime"
+                      :time="Number(getSeckill(goods)?.endTime)"
                       type="cart"
                     ></promotion>
                   </div>
@@ -130,8 +130,8 @@
                   </div>
                   <div class="promotion" v-if="getSingleReduction(goods)">
                     <span>单品立减</span>
-                    <p v-if="getSingleReduction(goods).fullMinus">
-                      每件立减{{ getSingleReduction(goods).fullMinus }}元
+                    <p v-if="getSingleReduction(goods)?.fullMinus">
+                      每件立减{{ getSingleReduction(goods)?.fullMinus }}元
                     </p>
                   </div>
                 </div>
@@ -221,7 +221,7 @@
 </template>
 
 <script setup lang="ts">
-import { asDict, asPage } from "@/types/vo/common";
+import { asArray, asDict, asObject, asPage, asVo } from "@/types/vo/common";
 import type { CartGoods, CartShop, CouponRow, Id, PriceDetail } from "@/types/vo/common";
 defineOptions({ name: "cart" });
 import { computed, onMounted, ref } from "vue";
@@ -250,8 +250,32 @@ const couponList = ref<CouponRow[]>([]); // 优惠券列表
 const priceDetailDTO = ref<PriceDetail>({}); // 价格明细
 const skuList = ref<CartGoods[]>([]); // sku列表
 
+/** 购物车行上的促销活动（按 SECKILL-xxx / FULL_DISCOUNT-xxx 动态键下发） */
+interface CartPromotion {
+  activityType?: string;
+  promotionType?: string;
+  endTime?: string | number;
+  fullMinus?: string | number;
+  [key: string]: unknown;
+}
+
+/** 把购物车行的促销映射收成具体 VO 的键值表 */
+function promotionMapOf(goods?: CartGoods): Record<string, CartPromotion> {
+  const map = asObject(goods?.promotionMap);
+  const result: Record<string, CartPromotion> = {};
+  Object.keys(map).forEach((key) => {
+    if (map[key]) result[key] = asVo<CartPromotion>(map[key]);
+  });
+  return result;
+}
+
+/** 购物车行上按类型下发的促销数组 */
+function promotionsOf(goods?: CartGoods): CartPromotion[] {
+  return asArray<CartPromotion>(goods?.promotions);
+}
+
 // 跳转商品详情
-function goGoodsDetail(skuId, goodsId) {
+function goGoodsDetail(skuId: Id | undefined, goodsId: Id | undefined) {
   let routeUrl = router.resolve({
     path: "/goods-detail",
     query: { skuId, goodsId },
@@ -259,7 +283,7 @@ function goGoodsDetail(skuId, goodsId) {
   window.open(routeUrl.href, "_blank");
 }
 // 跳转店铺首页
-function goShopPage(id) {
+function goShopPage(id: Id | undefined) {
   router.push({
     path: "/merchant",
     query: { id },
@@ -298,7 +322,7 @@ async function syncCartCollectionStatus() {
   );
 }
 // 收藏 / 取消收藏商品
-function handleCollect(goods) {
+function handleCollect(goods: CartGoods) {
   const skuId = goods.goodsSku && goods.goodsSku.id;
   if (!skuId) return;
   if (goods.isCollected) {
@@ -380,29 +404,21 @@ function clearCart() {
   });
 }
 // 获取商品绑定的秒杀活动
-function getSeckill(goods) {
-  const map = goods?.promotionMap;
-  if (map) {
-    const key = Object.keys(map).find((k) => k.startsWith("SECKILL-"));
-    if (key && map[key]) return map[key];
-  }
-  return Array.isArray(goods?.promotions)
-    ? goods.promotions.find((p) => p && p.promotionType === "SECKILL") || null
-    : null;
+function getSeckill(goods?: CartGoods): CartPromotion | null {
+  const map = promotionMapOf(goods);
+  const key = Object.keys(map).find((k) => k.startsWith("SECKILL-"));
+  if (key && map[key]) return map[key];
+  return promotionsOf(goods).find((p) => p && p.promotionType === "SECKILL") || null;
 }
 // 获取商品绑定的满额/多件优惠活动
-function getFullDiscount(goods) {
-  const map = goods?.promotionMap;
-  if (map) {
-    const key = Object.keys(map).find((k) => k.startsWith("FULL_DISCOUNT-"));
-    if (key && map[key]) return map[key];
-  }
-  return Array.isArray(goods?.promotions)
-    ? goods.promotions.find((p) => p && p.promotionType === "FULL_DISCOUNT") || null
-    : null;
+function getFullDiscount(goods?: CartGoods): CartPromotion | null {
+  const map = promotionMapOf(goods);
+  const key = Object.keys(map).find((k) => k.startsWith("FULL_DISCOUNT-"));
+  if (key && map[key]) return map[key];
+  return promotionsOf(goods).find((p) => p && p.promotionType === "FULL_DISCOUNT") || null;
 }
 // 获取满额/多件优惠标签文本
-function getFullDiscountTag(goods) {
+function getFullDiscountTag(goods?: CartGoods) {
   const fd = getFullDiscount(goods);
   if (!fd) return "满减";
   if (fd.activityType === "FULL_COUNT_MINUS") return "多件优惠";
@@ -411,15 +427,11 @@ function getFullDiscountTag(goods) {
   return "满减";
 }
 // 获取商品绑定的单品立减活动
-function getSingleReduction(goods) {
-  const map = goods?.promotionMap;
-  if (map) {
-    const key = Object.keys(map).find((k) => k.startsWith("SINGLE_REDUCTION-"));
-    if (key && map[key]) return map[key];
-  }
-  return Array.isArray(goods?.promotions)
-    ? goods.promotions.find((p) => p && p.promotionType === "SINGLE_REDUCTION") || null
-    : null;
+function getSingleReduction(goods?: CartGoods): CartPromotion | null {
+  const map = promotionMapOf(goods);
+  const key = Object.keys(map).find((k) => k.startsWith("SINGLE_REDUCTION-"));
+  if (key && map[key]) return map[key];
+  return promotionsOf(goods).find((p) => p && p.promotionType === "SINGLE_REDUCTION") || null;
 }
 // 跳转支付页面
 function pay() {
@@ -439,11 +451,11 @@ function pay() {
   router.push({ path: "/pay", query: { way: "CART" } });
 }
 // 展示优惠券
-function showCoupon(storeId, index) {
+function showCoupon(storeId: Id | undefined, index: number) {
   couponAvailable.value = index;
 }
 // 设置购买数量
-function changeNum(val, id) {
+function changeNum(val: number | undefined, id?: Id) {
   if (val) {
     APICart.setCartGoodsNum({ skuId: id, num: val }).then((res) => {
       if (res.success) {
@@ -453,7 +465,7 @@ function changeNum(val, id) {
   }
 }
 // 设置商品选中状态
-async function changeChecked(status, type, id?) {
+async function changeChecked(status: boolean | string | number | undefined, type: string, id?: Id) {
   const check = status ? 1 : 0;
   if (type === "all") {
     // 全选
@@ -469,8 +481,9 @@ async function changeChecked(status, type, id?) {
   getCartList();
 }
 // 领取优惠券
-async function receiveShopCoupon(item) {
-  let res = await APIMember.receiveCoupon(item.id);
+async function receiveShopCoupon(item: CouponRow) {
+  // receiveCoupon 的入参是路径参数（Id），不是查询对象
+  let res = await APIMember.receiveCoupon(item.id ?? "");
   if (res.success) {
     item["disabled"] = true;
     Message.success("领取成功");

@@ -67,8 +67,8 @@ import TopBar from '@/components/index-decorate/components/top-bar.vue';
 import SearchHeader from '@/components/index-decorate/components/search-header.vue';
 import { useRoute } from 'vue-router'
 import { articleCateList, articleDetail, articleList as fetchArticleList } from '@/api/common.js'
-import { asArray, asPage, asVo } from '@/types/vo/common'
-import type { ArticleCategory, ArticleRow, PageQuery } from '@/types/vo/common'
+import { asArray, asId, asPage, asVo } from '@/types/vo/common'
+import type { ArticleCategory, ArticleRow, Id, PageQuery } from '@/types/vo/common'
 
 defineOptions({ name: 'ArticleIndex' })
 
@@ -77,7 +77,7 @@ const route = useRoute()
 const list = ref<ArticleCategory[]>([])
 const detail = ref<ArticleRow>({})
 const articleList = ref<ArticleRow[]>([])
-const activeName = ref('')
+const activeName = ref<string | number>('')
 const openName = ref<string[]>([])
 const menuKey = ref(0)
 /** 列表查询参数：分页键有默认值，收窄为必填避免模板里反复判空 */
@@ -89,12 +89,12 @@ const categoryError = ref(false)
 const categoryLoading = ref(false)
 const contentError = ref('')
 const contentLoading = ref(false)
-const detailId = ref('')
+const detailId = ref<string | number>('')
 let contentRequestId = 0
 
 /** 切换分类时重置分页，并使之前的列表或正文请求失效。 */
-function onSelect(id) {
-  activeName.value = id
+function onSelect(id: Id | undefined) {
+  activeName.value = id ?? ''
   params.pageNumber = 1
   return getList(id)
 }
@@ -119,7 +119,7 @@ async function getCateList() {
 }
 
 /** 按分类分页查询公开文章；只接收最新一次请求结果，失败不冒充空列表。 */
-async function getList(id = activeName.value) {
+async function getList(id: string | number = activeName.value) {
   const requestId = ++contentRequestId
   showList.value = true
   contentLoading.value = true
@@ -140,7 +140,9 @@ async function getList(id = activeName.value) {
 }
 
 /** 加载指定文章；失败可原地重试，过时的正文响应不得覆盖用户新选择。 */
-async function getDetail(id) {
+async function getDetail(id: Id | undefined) {
+  // 列表行的 id 可能缺失；没有 id 时不发无效的正文请求
+  if (id == null) return
   const requestId = ++contentRequestId
   detailId.value = id
   showList.value = false
@@ -164,14 +166,15 @@ function retryContent() {
 }
 
 /** 切换文章列表页码，沿用当前分类。 */
-function changePage(page) {
+function changePage(page: number) {
   params.pageNumber = page
   return getList()
 }
 
 onMounted(() => {
   getCateList()
-  if (route.query.id) getDetail(route.query.id)
+  const detailQueryId = asId(route.query.id)
+  if (detailQueryId) getDetail(detailQueryId)
   else getList()
 })
 </script>

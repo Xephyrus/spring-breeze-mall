@@ -105,7 +105,7 @@
 
 <script setup lang="ts">
 import { asDict, asPage } from "@/types/vo/common";
-import type { GiftCardRow, PageQuery } from "@/types/vo/common";
+import type { GiftCardRow, Id, PageQuery } from "@/types/vo/common";
 import { computed, nextTick, onMounted, reactive, ref } from "vue";
 import { useRouter } from "vue-router";
 import type { FormInstance } from "element-plus";
@@ -118,6 +118,16 @@ import {
 
 defineOptions({ name: "my-gift-cards" });
 
+/** 礼品卡列表行：接口额外返回卡类型、权益名称、余额与有效期 */
+interface GiftCardRecord extends GiftCardRow {
+  cardType?: string;
+  giftCardName?: string;
+  pickupCount?: number | string;
+  balance?: string | number;
+  expireTime?: string;
+  memberCardId?: Id;
+}
+
 const router = useRouter();
 
 const statusTab = ref<string | number>("AVAILABLE");
@@ -127,7 +137,7 @@ const pendingCount = ref<number | null>(null);
 const loadFailed = ref(false);
 let listRequestId = 0;
 let pendingCountRequestId = 0;
-const list = ref<GiftCardRow[]>([]);
+const list = ref<GiftCardRecord[]>([]);
 const params = reactive<PageQuery>({
   pageNumber: 1,
   pageSize: 20,
@@ -164,14 +174,17 @@ const pendingActivateLocked = computed(() => {
   return statusTab.value === "PENDING_ACTIVATION" && !!activatingId.value;
 });
 const statusChipLabel = computed(() => {
-  const map = { AVAILABLE: "可用", UNAVAILABLE: "不可用", PENDING_ACTIVATION: "待激活" };
-  return map[statusTab.value] || "";
+  const map: Record<string, string> = { AVAILABLE: "可用", UNAVAILABLE: "不可用", PENDING_ACTIVATION: "待激活" };
+  return map[String(statusTab.value)] || "";
 });
-const emptyDescription = computed(() => ({
-  AVAILABLE: "暂无可用礼品卡，可输入卡号和兑换码添加",
-  UNAVAILABLE: "暂无不可用礼品卡",
-  PENDING_ACTIVATION: "暂无待激活礼品卡",
-}[statusTab.value]));
+const emptyDescription = computed(() => {
+  const map: Record<string, string> = {
+    AVAILABLE: "暂无可用礼品卡，可输入卡号和兑换码添加",
+    UNAVAILABLE: "暂无不可用礼品卡",
+    PENDING_ACTIVATION: "暂无待激活礼品卡",
+  };
+  return map[String(statusTab.value)];
+});
 
 onMounted(() => {
   getList();
@@ -191,7 +204,7 @@ async function refreshPendingCount() {
   }
 }
 
-function formatYuan(val) {
+function formatYuan(val: string | number | null | undefined) {
   if (val == null || val === "") {
     return "—";
   }
@@ -202,7 +215,7 @@ function formatYuan(val) {
   return Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/\.?0+$/, "");
 }
 
-function formatValidity(row) {
+function formatValidity(row: GiftCardRecord | null | undefined) {
   const t = row && row.expireTime;
   if (!t) {
     return "长期有效";
@@ -220,7 +233,8 @@ function formatValidity(row) {
   return `${y}-${m}-${day} 到期`;
 }
 
-function onStatusTab(name) {
+function onStatusTab(name?: string | number) {
+  if (name == null) return;
   statusTab.value = name;
   params.memberCardStatus = name;
   params.pageNumber = 1;
@@ -240,7 +254,7 @@ function getList() {
       if (requestId !== listRequestId) return;
       loading.value = false;
       if (res.success && res.result) {
-        const page = asPage<GiftCardRow>(res.result);
+        const page = asPage<GiftCardRecord>(res.result);
         list.value = page.records || [];
         total.value = page.total || 0;
         if (p.memberCardStatus === "PENDING_ACTIVATION") {
@@ -258,12 +272,12 @@ function getList() {
     });
 }
 
-function changePage(val) {
+function changePage(val: number) {
   params.pageNumber = val;
   getList();
 }
 
-function changePageSize(val) {
+function changePageSize(val: number) {
   params.pageNumber = 1;
   params.pageSize = val;
   getList();
@@ -304,7 +318,7 @@ function submitBind() {
   });
 }
 
-function onCardPrimaryAction(item) {
+function onCardPrimaryAction(item: GiftCardRecord) {
   if (primaryActionDisabled.value) {
     return;
   }
@@ -336,7 +350,7 @@ function onCardPrimaryAction(item) {
   }
 }
 
-function resolveMemberCardId(row) {
+function resolveMemberCardId(row?: GiftCardRecord | null): string {
   if (!row) {
     return "";
   }
@@ -347,7 +361,7 @@ function resolveMemberCardId(row) {
       : "";
 }
 
-function isActivating(item) {
+function isActivating(item?: GiftCardRecord | null) {
   const id = resolveMemberCardId(item);
   return !!activatingId.value && activatingId.value === id;
 }

@@ -42,7 +42,7 @@ import { Message, Modal } from "@/utils/message";
 import { Delete, Edit } from '@element-plus/icons-vue';
 import { memberAddress, delMemberAddress } from '@/api/address.js';
 import { asPage } from '@/types/vo/common';
-import type { AddressRow } from '@/types/vo/common';
+import type { AddressRow, Id } from '@/types/vo/common';
 
 defineOptions({ name: 'my-address' });
 
@@ -55,12 +55,13 @@ function add () {
 }
 
 // 编辑地址
-function edit (id) {
+function edit (id?: Id) {
   router.push({ path: '/home/add-address', query: { id: id } });
 }
 
 // 删除地址
-function del (id) {
+function del (id?: Id) {
+  if (id == null) return;
   Modal.confirm({
     title: '提示',
     content: '你确定删除这个收货地址',

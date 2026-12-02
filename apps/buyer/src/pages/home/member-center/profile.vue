@@ -45,7 +45,7 @@
 <script setup lang="ts">
 import { asVo } from "@/types/vo/common";
 import type { MemberInfo, TokenPair } from "@/types/vo/common";
-import type { FormInstance } from "element-plus";
+import type { FormInstance, UploadFile } from "element-plus";
 import { onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { Message } from "@/utils/message";
@@ -95,7 +95,7 @@ function loadUserInfo () {
     redirectToLogin();
   });
 }
-function applyUserInfo (userInfo) {
+function applyUserInfo (userInfo: unknown) {
   formItem.value = { ...asVo<MemberInfo>(userInfo) };
   formItem.value.birthday = normalizeBirthday(formItem.value.birthday);
 }
@@ -108,7 +108,7 @@ function redirectToLogin () {
     },
   });
 }
-function normalizeBirthday (value) {
+function normalizeBirthday (value: MemberInfo["birthday"]): string | Date {
   if (!value) return ''
   if (value instanceof Date) return value
   if (typeof value === 'number') return new Date(value)
@@ -120,7 +120,7 @@ function normalizeBirthday (value) {
   }
   return ''
 }
-function formatBirthday (value) {
+function formatBirthday (value: MemberInfo["birthday"]): string | null {
   if (!value) return null
   if (typeof value === 'string') {
     const m = value.match(/^(\d{4})-(\d{2})-(\d{2})/)
@@ -154,8 +154,8 @@ function save () { // 保存
     }
   })
 }
-function handleSuccess (res, file) { // 上传成功
-  formItem.value['face'] = res.result
+function handleSuccess (res: { result?: string }, _file: UploadFile) { // 上传成功
+  formItem.value.face = res.result
 }
 </script>
 

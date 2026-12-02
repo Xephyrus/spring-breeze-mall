@@ -145,7 +145,8 @@ import {afterSaleList, cancelAfterSale} from '@/api/member.js';
 import {afterSaleDelivery, getLogisticsCompany} from '@/api/order.js';
 import {afterSaleStatusList} from '../enumeration.js'
 import { asArray, asPage, asString } from '@/types/vo/common'
-import type { AfterSaleRow, LogisticsCompany, PageQuery } from '@/types/vo/common'
+import type { AfterSaleRow, Id, LogisticsCompany, PageQuery } from '@/types/vo/common'
+import type { Query } from '@/types/api'
 
 /** 售后可操作项（后端按状态返回的按钮开关） */
 interface AfterSaleAllowOperation {
@@ -210,18 +211,22 @@ const changeWay = [
 ];
 const activeTab = ref(0);
 
-function goDetail(sn) { // 跳转售后详情
+/** el-tag 支持的语义色（与 element-plus TagProps.type 对齐） */
+type TagType = "primary" | "success" | "warning" | "info" | "danger";
+
+function goDetail(sn?: string) { // 跳转售后详情
   router.push({
     name: 'after-sale-detail',
     query: {sn}
   })
 }
-function cancel(sn) { // 取消售后申请
+function cancel(sn?: string) { // 取消售后申请
   Modal.confirm({
     title: '取消',
     content: '确定取消此次售后申请吗？',
     onOk: () => {
-      cancelAfterSale(sn).then(res => {
+      // cancelAfterSale 的入参类型是通用 Query，这里实际拼进 URL 的是售后单号
+      cancelAfterSale(String(sn ?? "")).then(res => {
         if (res.success) {
           Message.success('取消售后申请成功')
           getList()
@@ -232,7 +237,7 @@ function cancel(sn) { // 取消售后申请
     }
   });
 }
-function goodsDetail(skuId, goodsId) {
+function goodsDetail(skuId?: Id, goodsId?: Id) {
   // 跳转商品详情
   let routeUrl = router.resolve({
     path: '/goods-detail',
@@ -241,13 +246,13 @@ function goodsDetail(skuId, goodsId) {
   window.open(routeUrl.href, '_blank');
 }
 // 跳转店铺首页
-function shopPage(id) {
+function shopPage(id?: Id) {
   router.push({
     path: '/merchant',
     query: {id: id}
   });
 }
-function change(index) {
+function change(index: number) {
   activeTab.value = index
   params.pageNumber = 1
   const current = changeWay[index]
@@ -283,28 +288,28 @@ function getList() { // 获取售后列表
     if (version === listRequestVersion) spinShow.value = false;
   });
 }
-function changePageNum(val) { // 修改页码
+function changePageNum(val: number) { // 修改页码
   params.pageNumber = val;
   getList()
 }
-function changePageSize(val) { // 修改页数
+function changePageSize(val: number) { // 修改页数
   params.pageNumber = 1;
   params.pageSize = val;
   getList()
 }
-function filterOrderStatus(status) { // 获取订单状态中文
+function filterOrderStatus(status?: string) { // 获取订单状态中文
   const ob = afterSaleStatusList.filter(e => {
     return e.status === status
   });
   return ob && ob[0] ? ob[0].name : status
 }
-function statusTagType(status) { // 售后状态对应标签类型
-  const map = {
+function statusTagType(status?: string) { // 售后状态对应标签类型
+  const map: Record<string, TagType> = {
     APPLY: 'warning', APPLYING: 'warning',
     COMPLETE: 'success',
     CANCEL: 'info', EXPIRED: 'info'
   }
-  return map[status] || 'info'
+  return (status ? map[status] : undefined) ?? 'info'
 }
 // 获取物流公司列表
 function getCompany() {

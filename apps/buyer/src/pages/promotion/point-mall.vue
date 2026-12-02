@@ -96,11 +96,11 @@ onMounted(() => {
 });
 
 /** 列表 API 返回 PointsGoods（thumbnail/goodsName 在顶层）；详情 API 才有 goodsSku */
-function itemThumbnail(item) {
+function itemThumbnail(item: PointGoodsRow) {
   return item?.goodsSku?.thumbnail || item?.thumbnail || "";
 }
 
-function itemGoodsName(item) {
+function itemGoodsName(item: PointGoodsRow) {
   return item?.goodsSku?.goodsName || item?.goodsName || "";
 }
 
@@ -125,8 +125,10 @@ function getCate() {
 }
 
 // 选择商品分类
-function selectCate(val) {
-  const nextCateId = val === 0 || val === undefined || val === null ? "" : val;
+function selectCate(val: unknown) {
+  const nextCateId = typeof val === "string" || typeof val === "number"
+    ? (val === 0 ? "" : val)
+    : "";
   params.pageNumber = 1;
   params.pointsGoodsCategoryId = nextCateId;
   getList();
@@ -134,7 +136,7 @@ function selectCate(val) {
 }
 
 // 跳转商品详情
-function goGoodsDetail(id) {
+function goGoodsDetail(id: PointGoodsRow["id"]) {
   router.push({ path: "/point-goods-detail", query: { id } });
   // let routerUrl = router.resolve({
   //   path: '/point-goods-detail',
@@ -144,13 +146,13 @@ function goGoodsDetail(id) {
 }
 
 // 修改页码
-function changePageNum(val) {
+function changePageNum(val: number) {
   params.pageNumber = val;
   getList();
 }
 
 // 修改页数
-function changePageSize(val) {
+function changePageSize(val: number) {
   params.pageNumber = 1;
   params.pageSize = val;
   getList();

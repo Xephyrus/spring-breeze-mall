@@ -1,0 +1,26 @@
+src/components/index-decorate/model-list/seckill.vue(77,3): error TS2322: Type 'string | number' is not assignable to type 'number'.
+  Type 'string' is not assignable to type 'number'.
+src/components/index-decorate/model-list/seckill.vue(78,3): error TS2322: Type 'string | number' is not assignable to type 'number'.
+  Type 'string' is not assignable to type 'number'.
+src/components/index-decorate/model-list/seckill.vue(79,3): error TS2322: Type 'string | number' is not assignable to type 'number'.
+  Type 'string' is not assignable to type 'number'.
+src/components/invoice-modal/index.vue(10,83): error TS2322: Type '(val: string | number | boolean) => void' is not assignable to type '((val: string | number | boolean | undefined) => any) & ((value: unknown) => void)'.
+  Type '(val: string | number | boolean) => void' is not assignable to type '(val: string | number | boolean | undefined) => any'.
+    Types of parameters 'val' and 'val' are incompatible.
+      Type 'string | number | boolean | undefined' is not assignable to type 'string | number | boolean'.
+        Type 'undefined' is not assignable to type 'string | number | boolean'.
+src/components/invoice-modal/index.vue(19,82): error TS2322: Type '(val: string | number | boolean) => void' is not assignable to type '((val: string | number | boolean | undefined) => any) & ((value: unknown) => void)'.
+  Type '(val: string | number | boolean) => void' is not assignable to type '(val: string | number | boolean | undefined) => any'.
+    Types of parameters 'val' and 'val' are incompatible.
+      Type 'string | number | boolean | undefined' is not assignable to type 'string | number | boolean'.
+        Type 'undefined' is not assignable to type 'string | number | boolean'.
+src/pages/article/index.vue(97,3): error TS2322: Type 'Id' is not assignable to type 'string'.
+  Type 'number' is not assignable to type 'string'.
+src/pages/promotion/point-mall.vue(17,12): error TS2322: Type '(val: string | number) => void' is not assignable to type '((val: any) => any) & ((value: unknown) => void)'.
+  Type '(val: string | number) => void' is not assignable to type '(value: unknown) => void'.
+    Types of parameters 'val' and 'value' are incompatible.
+      Type 'unknown' is not assignable to type 'string | number'.
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in F:\yibase\mall\spring-breeze-mall\apps\buyer
+

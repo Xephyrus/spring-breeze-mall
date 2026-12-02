@@ -187,7 +187,10 @@ const comment = ref<HTMLElement | null>(null);
 const params = ref<HTMLElement | null>(null);
 const sectionRefs = { intro, comment, params };
 
-const detailTabs = ref([
+/** 详情锚点区块名：与 sectionRefs 的键、detailTabs 的 name 一一对应 */
+type DetailTabName = 'intro' | 'comment' | 'params';
+
+const detailTabs = ref<Array<{ name: DetailTabName; label: string }>>([
   { name: 'intro', label: '商品介绍' },
   { name: 'comment', label: '商品评价' },
   { name: 'params', label: '商品参数' }
@@ -237,7 +240,7 @@ function getNavOffset () {
   const nav = tabNav.value;
   return (nav ? nav.offsetHeight : 52) + 8;
 }
-function scrollToSection (name) {
+function scrollToSection (name: DetailTabName) {
   const el = sectionRefs[name] && sectionRefs[name].value;
   if (!el) return;
   activeDetailTab.value = name;
@@ -270,11 +273,11 @@ function handleScroll () {
     activeDetailTab.value = current;
   }
 }
-function changePageNum (val) {
+function changePageNum (val: number) {
   commentParams.pageNumber = val;
   getList();
 }
-function changePageSize (val) {
+function changePageSize (val: number) {
   commentParams.pageNumber = 1;
   commentParams.pageSize = val;
   getList();
@@ -301,7 +304,7 @@ function getList () {
     // 评价统计为可选数据，加载失败时静默
   });
 }
-function viewByGrade (grade) {
+function viewByGrade (grade: string) {
   commentParams.grade = grade;
   commentParams.pageNumber = 1;
   getList();

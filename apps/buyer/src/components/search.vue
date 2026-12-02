@@ -134,23 +134,28 @@ const appStore = useAppStore()
 const HISTORY_KEY = 'buyerSearchHistory'
 const HISTORY_LIMIT = 10
 
-function readHistory() {
+/** 热词/历史都按字符串列表使用，非字符串项直接丢弃 */
+function toWordList(values: unknown[]): string[] {
+  return values.filter((item): item is string => typeof item === 'string' && item.trim() !== '')
+}
+
+function readHistory(): string[] {
   try {
     const raw = localStorage.getItem(HISTORY_KEY)
-    const list = raw ? JSON.parse(raw) : []
-    return Array.isArray(list) ? list.filter((item) => typeof item === 'string' && item.trim()) : []
+    const list: unknown = raw ? JSON.parse(raw) : []
+    return Array.isArray(list) ? toWordList(list) : []
   } catch {
     return []
   }
 }
 
-function parseHotWords(raw) {
+function parseHotWords(raw: unknown): string[] {
   if (!raw) return []
-  if (Array.isArray(raw)) return raw.filter(Boolean)
+  if (Array.isArray(raw)) return toWordList(raw)
   if (typeof raw !== 'string') return []
   try {
-    const parsed = JSON.parse(raw)
-    if (Array.isArray(parsed)) return parsed.filter(Boolean)
+    const parsed: unknown = JSON.parse(raw)
+    if (Array.isArray(parsed)) return toWordList(parsed)
   } catch {
     // 旧数据可能是逗号拼接
   }
@@ -187,7 +192,7 @@ const showTypeSwitch = computed(() => !props.storeId && props.useClass !== 'fixe
 const isStoreMode = computed(() => searchType.value === 'store' && !props.storeId)
 const placeholderText = computed(() => (isStoreMode.value ? '输入你想查找的店铺' : '输入你想查找的商品'))
 
-function switchType(type) {
+function switchType(type: string) {
   if (searchType.value === type) return
   searchType.value = type
   suggestions.value = []
@@ -209,14 +214,14 @@ watch(
   }
 )
 
-function selectTags(item) {
+function selectTags(item: string) {
   // 热词/历史均为商品关键词，点击时按商品搜索
   searchType.value = 'goods'
   searchData.value = item
   search()
 }
 
-function remember(keyword) {
+function remember(keyword: string) {
   const next = [keyword, ...history.value.filter((item) => item !== keyword)].slice(0, HISTORY_LIMIT)
   history.value = next
   localStorage.setItem(HISTORY_KEY, JSON.stringify(next))
@@ -236,8 +241,9 @@ function closePanel() {
   panelVisible.value = false
 }
 
-function onDocumentClick(event) {
-  if (rootRef.value && !rootRef.value.contains(event.target)) closePanel()
+function onDocumentClick(event: MouseEvent) {
+  const target = event.target
+  if (rootRef.value && target instanceof Node && !rootRef.value.contains(target)) closePanel()
 }
 
 function queueSuggest() {
@@ -254,7 +260,7 @@ function queueSuggest() {
   suggestTimer = setTimeout(() => fetchSuggest(keyword), 300)
 }
 
-function fetchSuggest(keyword) {
+function fetchSuggest(keyword: string) {
   const seq = ++suggestSeq
   const params: Record<string, string | number> = { keyword, pageNumber: 1, pageSize: 8 }
   if (props.storeId) params.storeId = props.storeId
@@ -308,7 +314,7 @@ function search() {
   }
 }
 
-function applyHotWords(result) {
+function applyHotWords(result: unknown) {
   const list = parseHotWords(result)
   appStore.setHotWords(JSON.stringify(list))
   storage.setItem('hotWordsList', JSON.stringify(list))

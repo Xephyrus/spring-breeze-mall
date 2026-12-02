@@ -89,7 +89,7 @@ function getTradeDetail() {
 }
 
 // 支付
-function handlePay(way) {
+function handlePay(way: string) {
   // 余额支付则直接跳转
   if (way === 'WALLET') {
     // 如果待支付金额大于余额，则报错

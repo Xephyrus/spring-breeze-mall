@@ -39,7 +39,15 @@ function change (val: unknown, selectedData?: VoRow[]) { // 选择地区
   emit('selected', [val, labels]);
 }
 
-function loadData (item, callback) { // 加载数据
+/** el-cascader 懒加载节点：运行时是 CascaderNode，这里只声明本组件会读写的字段 */
+interface RegionCascadeNode {
+  value: string | number;
+  label?: string;
+  loading?: boolean;
+  children: Array<Record<string, unknown>>;
+}
+
+function loadData (item: RegionCascadeNode, callback: () => void) { // 加载数据
   item.loading = true;
   getRegion(item.value).then((res) => {
     if (asArray(res.result).length <= 0) {

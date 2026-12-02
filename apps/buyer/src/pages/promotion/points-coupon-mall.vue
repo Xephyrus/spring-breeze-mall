@@ -34,7 +34,7 @@ import { v4 as uuid } from 'uuid';
 import Storage from '@/plugins/storage';
 import { getMemberMsg } from '@/api/login';
 import { listPointsCoupons, exchangePointsCoupon } from '@/api/pointsCoupon';
-const rows = ref<CouponRow[]>([]), pageNumber = ref(1), total = ref(0), loading = ref(false), failed = ref(false), busy = ref('');
+const rows = ref<CouponRow[]>([]), pageNumber = ref(1), total = ref(0), loading = ref(false), failed = ref(false), busy = ref<string | number>('');
 const balance = ref<number | null>(null);
 let version = 0, alive = true;
 /** 账户标识用于隔离异步结果和重试请求号。 */
@@ -55,7 +55,10 @@ async function load() {
   finally { if (alive && current === version) loading.value = false; }
 }
 /** 展示券模板限定的适用范围，具体可用商品由结算服务校验。 */
-function scopeText(type) { return ({ ALL: '全品类', PORTION_GOODS: '指定商品', PORTION_GOODS_CATEGORY: '指定商品分类', PORTION_SHOP_CATEGORY: '指定店铺分类' })[type] || '以优惠券规则为准'; }
+function scopeText(type?: string) {
+  const scopeNames: Record<string, string> = { ALL: '全品类', PORTION_GOODS: '指定商品', PORTION_GOODS_CATEGORY: '指定商品分类', PORTION_SHOP_CATEGORY: '指定店铺分类' };
+  return scopeNames[type ?? ''] || '以优惠券规则为准';
+}
 /** 读取服务端当前余额，切换账户时不回写旧会员数据。 */
 async function refreshBalance() {
   const owner = account();
@@ -65,18 +68,20 @@ async function refreshBalance() {
   catch { /* 余额不可用时仍由兑换接口校验。 */ }
 }
 /** 确认积分后兑换；不确定结果保留sessionStorage请求号，刷新或重试也不会再次扣款。 */
-async function exchange(item) {
+async function exchange(item: CouponRow) {
   if (busy.value) return;
   const owner = account();
   if (!owner) return ElMessage.warning('请先登录后兑换');
-  busy.value = item.id;
+  const couponId = item.id;
+  if (couponId == null) return;
+  busy.value = couponId;
   try {
     await ElMessageBox.confirm(`确认消耗${item.points}积分兑换“${item.couponName}”一张？兑换成功后不支持主动退兑。`, '积分兑券');
     if (owner !== account()) return;
-    const key = `points-coupon:${owner}:${item.id}`;
+    const key = `points-coupon:${owner}:${couponId}`;
     let pending = JSON.parse(sessionStorage.getItem(key) || 'null');
     if (!pending) { pending = { requestId: uuid(), points: item.points }; sessionStorage.setItem(key, JSON.stringify(pending)); }
-    const res = await exchangePointsCoupon(item.id, pending);
+    const res = await exchangePointsCoupon(couponId, pending);
     if (!alive || owner !== account()) return;
     if (res.success) {
       sessionStorage.removeItem(key); ElMessage.success('兑换成功，已放入我的优惠券'); await Promise.all([load(), refreshBalance()]);
@@ -84,7 +89,7 @@ async function exchange(item) {
   } catch (error: unknown) {
     // 服务端明确拒绝可结束本请求；超时或网络失败保留请求号，下一次先查询原结果。
     const err = error as { response?: { data?: { success?: boolean } } };
-    if (err?.response?.data?.success === false && owner === account()) sessionStorage.removeItem(`points-coupon:${owner}:${item.id}`);
+    if (err?.response?.data?.success === false && owner === account()) sessionStorage.removeItem(`points-coupon:${owner}:${couponId}`);
   } finally { if (alive) busy.value = ''; }
 }
 onMounted(() => { load(); refreshBalance(); });

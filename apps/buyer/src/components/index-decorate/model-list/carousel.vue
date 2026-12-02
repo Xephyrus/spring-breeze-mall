@@ -18,7 +18,7 @@
             <div class="swiper-img">
               <img
                 :src="item.img"
-                @click="linkTo(item.url)"
+                @click="linkTo(item.url || '')"
                 class="hover-pointer"
               />
             </div>
@@ -98,7 +98,20 @@ const props = defineProps(["data"]);
 
 const router = useRouter();
 
-const carouselList = computed(() => {
+/** 轮播项：装修数据里的图片与跳转链接 */
+interface CarouselSlide {
+  img?: string;
+  url?: string;
+  [key: string]: unknown;
+}
+
+/** 站内跳转目标（path + 查询串） */
+interface CarouselLocation {
+  path: string;
+  query?: Record<string, string>;
+}
+
+const carouselList = computed<CarouselSlide[]>(() => {
   return props.data?.options?.list || [];
 });
 
@@ -178,11 +191,11 @@ const recentList = ref<VoRow[]>([
   },
 ]);
 
-function carouselItemKey(item, index) {
+function carouselItemKey(item: CarouselSlide, index: number) {
   return item?.img || item?.url || `slide-${index}`;
 }
 
-function resolveRoute(pathStr) {
+function resolveRoute(pathStr: string): CarouselLocation {
   if (!pathStr) return { path: "/" };
   const [path, search] = pathStr.split("?");
   if (!search) return { path };
@@ -192,17 +205,17 @@ function resolveRoute(pathStr) {
   };
 }
 
-function isMemberRoute(location) {
+function isMemberRoute(location: CarouselLocation) {
   const path = location.path && location.path.charAt(0) === "/" ? location.path : `/${location.path || ""}`;
   return path === "/home" || path.startsWith("/home/") || path === "/cart";
 }
 
-function normalizeLocation(location) {
+function normalizeLocation(location: CarouselLocation): CarouselLocation {
   if (!location.path || location.path.charAt(0) === "/") return location;
   return { ...location, path: `/${location.path}` };
 }
 
-function promptLoginThenNavigate(location) {
+function promptLoginThenNavigate(location: CarouselLocation) {
   Modal.confirm({
     title: "温馨提示",
     content: "请登录后执行此操作",
@@ -225,7 +238,7 @@ function goLogin() {
 }
 
 // 快捷跳转中心
-function entryControl(val) {
+function entryControl(val: { path: string }) {
   const location = normalizeLocation(resolveRoute(val.path));
   if (isMemberRoute(location) && !storage.getItem("userInfo")) {
     promptLoginThenNavigate(location);

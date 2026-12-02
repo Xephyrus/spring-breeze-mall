@@ -109,7 +109,7 @@ import * as apiGoods from "@/api/goods";
 import TopBar from '@/components/index-decorate/components/top-bar.vue';
 import SearchHeader from '@/components/index-decorate/components/search-header.vue';
 import { asPage } from "@/types/vo/common";
-import type { GoodsSku, PageQuery } from "@/types/vo/common";
+import type { GoodsSku, Id, PageQuery } from "@/types/vo/common";
 
 const route = useRoute();
 const router = useRouter();
@@ -163,7 +163,7 @@ watch(
     }
     if (keyword) {
       // handleSearch 内部会调 getGoodsList，此处不再重复请求
-      handleSearch(keyword);
+      handleSearch(String(keyword));
     } else {
       params.keyword = "";
       getGoodsList();
@@ -172,7 +172,7 @@ watch(
 );
 
 // 搜索
-function handleSearch(key) {
+function handleSearch(key: string) {
   params.keyword = key;
   route.query.keyword = key;
   params.pageNumber = 1;
@@ -180,7 +180,7 @@ function handleSearch(key) {
 }
 
 // 排序
-function orderBy(data, index) {
+function orderBy(data: string, index: number) {
   sortIndex.value = index;
   params.sort = data;
   params.order = "desc";
@@ -199,7 +199,7 @@ function orderBy(data, index) {
   getGoodsList();
 }
 
-function formatGrade(grade) {
+function formatGrade(grade: number | string | null | undefined) {
   if (grade === null || grade === undefined || grade === "") {
     return 100;
   }
@@ -211,7 +211,7 @@ function formatGrade(grade) {
   return fixed % 1 === 0 ? fixed.toFixed(0) : String(fixed);
 }
 
-function goGoodsDetail(skuId, goodsId) {
+function goGoodsDetail(skuId: Id | undefined, goodsId: Id | undefined) {
   const location = {
     path: "/goods-detail",
     query: { skuId, goodsId },
@@ -219,7 +219,7 @@ function goGoodsDetail(skuId, goodsId) {
   window.open(router.resolve(location).href, "_blank");
 }
 
-function goShopPage(id) {
+function goShopPage(id: Id | undefined) {
   if (!id) {
     Message.warning("店铺信息不存在");
     return;
@@ -231,13 +231,13 @@ function goShopPage(id) {
 }
 
 // 分页 修改页码
-function changePageNum(val) {
+function changePageNum(val: number) {
   params.pageNumber = val;
   getGoodsList();
 }
 
 // 分页 修改页数
-function changePageSize(val) {
+function changePageSize(val: number) {
   params.pageNumber = 1;
   params.pageSize = val;
   getGoodsList();
@@ -279,7 +279,7 @@ function loadRecommend() {
 }
 
 // 筛选条件回显
-function getParams(val) {
+function getParams(val: PageQuery) {
   Object.assign(params, val);
   getGoodsList();
 }

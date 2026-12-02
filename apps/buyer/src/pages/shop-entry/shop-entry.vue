@@ -142,13 +142,13 @@ const steps = [
 ];
 
 // 已完成步骤可点击回跳；审核状态页仅在 REFUSED 时允许回跳修改
-function canClickStep(i) {
+function canClickStep(i: number) {
   if (!agreementAccepted.value || i >= currentIndex.value) return false;
   if (currentIndex.value === 3) return storeDisable.value === "REFUSED";
   return true;
 }
 
-function onStepClick(i) {
+function onStepClick(i: number) {
   if (canClickStep(i)) nextPage(i);
 }
 
@@ -158,7 +158,7 @@ function confirmAgreement() {
   sessionStorage.setItem("shopEntryAgreementAccepted", "1");
 }
 
-function assignApplyData(data) {
+function assignApplyData(data: Record<string, unknown>) {
   const first = [
     "companyAddressPath",
     "companyAddress",
@@ -194,7 +194,7 @@ function assignApplyData(data) {
     "storeAddressDetail",
   ];
 
-  storeDisable.value = data.storeDisable || "";
+  storeDisable.value = asString(data.storeDisable);
   Object.assign(firstData, Object.fromEntries(first.map((key) => [key, data[key]])));
   Object.assign(secondData, Object.fromEntries(second.map((key) => [key, data[key]])));
   Object.assign(thirdData, Object.fromEntries(third.map((key) => [key, data[key]])));
@@ -207,7 +207,7 @@ function getArticle() {
   });
 }
 
-function getData(status) {
+function getData(status: string) {
   applyStatus().then((res) => {
     if (!res.success) {
       return;
@@ -219,7 +219,7 @@ function getData(status) {
       return;
     }
 
-    assignApplyData(res.result);
+    assignApplyData(asDict(res.result));
     if (status === "init") {
       agreementAccepted.value = true;
       sessionStorage.setItem("shopEntryAgreementAccepted", "1");
@@ -239,7 +239,7 @@ function getData(status) {
 function refreshApplyData() {
   return applyStatus().then((res) => {
     if (res.success && res.result) {
-      assignApplyData(res.result);
+      assignApplyData(asDict(res.result));
     }
   }).catch((err) => {
     console.warn('获取入驻申请状态失败', err);
@@ -247,7 +247,7 @@ function refreshApplyData() {
 }
 
 // 下一步：先拉最新申请数据，再切步骤，避免第三步挂载后再改 content 触发校验
-async function nextPage(step) {
+async function nextPage(step: unknown) {
   if (typeof step !== "number") return;
   if (step > 0 && step <= 3) {
     await refreshApplyData();

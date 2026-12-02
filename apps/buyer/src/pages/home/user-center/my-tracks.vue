@@ -48,7 +48,8 @@ import { Message, Modal } from "@/utils/message";
 import { Delete } from '@element-plus/icons-vue';
 import { tracksList, clearTracks, clearTracksById } from "@/api/member";
 import { asPage } from "@/types/vo/common";
-import type { CollectRow, PageQuery } from "@/types/vo/common";
+import type { CollectRow, Id, PageQuery } from "@/types/vo/common";
+import type { Query } from "@/types/api";
 
 defineOptions({ name: "MyTrack" });
 
@@ -66,7 +67,7 @@ const params = reactive<PageQuery>({
 });
 const total = ref(0);
 
-function goodsDetail(skuId, goodsId) {
+function goodsDetail(skuId?: Id, goodsId?: Id) {
   // 跳转商品详情
   let routeUrl = router.resolve({
     path: "/goods-detail",
@@ -76,7 +77,7 @@ function goodsDetail(skuId, goodsId) {
 }
 
 // 跳转店铺首页
-function shopPage(id) {
+function shopPage(id?: Id) {
   router.push({
     path: "/merchant",
     query: { id: id },
@@ -100,9 +101,11 @@ function clearAll() {
   });
 }
 
-function clearById(id) {
-  // 清除全部足迹
-  clearTracksById(id).then((res) => {
+function clearById(id?: Id) {
+  // 清除单条足迹
+  if (id == null) return;
+  // clearTracksById 的形参类型被声明为 Query，但实现直接拼进 URL 路径，这里按真实用法做边界断言。
+  clearTracksById(String(id)).then((res) => {
     if (res.success) {
       Message.success("删除成功");
       getList();
@@ -110,13 +113,13 @@ function clearById(id) {
   });
 }
 
-function changePageNum(val) {
+function changePageNum(val: number) {
   // 修改页码
   params.pageNumber = val;
   getList();
 }
 
-function changePageSize(val) {
+function changePageSize(val: number) {
   // 修改页数
   params.pageNumber = 1;
   params.pageSize = val;

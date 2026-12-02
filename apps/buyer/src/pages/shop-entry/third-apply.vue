@@ -120,6 +120,33 @@ import type { CategoryNode, ShopEntryForm, VoRow } from "@/types/vo/common";
 
 const THIRD_APPLY_DRAFT_KEY = 'shopEntryThirdDraft';
 
+/** 地区选择器返回的单个地区节点（multiple-map 组件按层级给出） */
+interface MapRegionNode {
+  id?: string | number;
+  name?: string;
+  /** 该地段中心点坐标，格式 "lng,lat" */
+  center?: string;
+}
+
+/** 高德地图选点结果（PositionPicker 成功回调固定带 position） */
+interface MapPickedAddress {
+  addr?: string;
+  addrId?: string;
+  position: { lat: string; lng: string };
+}
+
+/** 地图组件 callback 事件载荷：地区选择（select）或地图选点（map） */
+type MapCallbackPayload =
+  | { type: "select"; data: MapRegionNode[] }
+  | { type: "map"; data: MapPickedAddress };
+
+/** el-upload 成功回调的响应体（后端统一返回 { success, message, result }） */
+interface UploadResponse {
+  success?: boolean;
+  message?: string;
+  result?: string;
+}
+
 const emit = defineEmits(['change']);
 
 const props = defineProps({
@@ -194,7 +221,7 @@ function next () {
   });
 }
 // 上传之前
-function beforeUpload (file) {
+function beforeUpload (file: File) {
   uploadLoading.value = true;
   if ((form.value.storeLogo?.length ?? 0) >= 1) {
     Message.warning('最多上传一张图片')
@@ -203,7 +230,7 @@ function beforeUpload (file) {
   }
   return validateUploadFile(file);
 }
-function validateUploadFile (file) {
+function validateUploadFile (file: File) {
   const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif'];
   const isAllowedType = allowedTypes.includes(file.type);
   const isLt2M = file.size / 1024 / 1024 < 2;
@@ -220,7 +247,7 @@ function validateUploadFile (file) {
   return true;
 }
 // 上传成功回调（el-upload 只认 HTTP 状态码，业务失败 success:false 也会进这里，需要判断）
-function handleSuccess (res, file) {
+function handleSuccess (res: UploadResponse, file: unknown) {
   uploadLoading.value = false;
   if (res && res.success && res.result) {
     form.value.storeLogo = [res.result];
@@ -229,7 +256,7 @@ function handleSuccess (res, file) {
   }
 }
 // 上传失败（非 2xx：err.message 通常是响应体字符串，尝试解析出服务端提示）
-function uploadErr (err) {
+function uploadErr (err: Error) {
   uploadLoading.value = false;
   let msg = '上传失败，请重试';
   try {
@@ -239,7 +266,7 @@ function uploadErr (err) {
   Message.error(msg);
 }
 // 查看图片
-function handleView (item) {
+function handleView (item: string) {
   previewPicture.value = item;
   visible.value = true;
 }
@@ -249,13 +276,13 @@ function handleRemove (index: number, listName: 'storeLogo') {
   if (Array.isArray(list)) list.splice(index, 1);
 }
 // 选择坐标回调
-function getAddress (val) {
+function getAddress (val: MapCallbackPayload) {
   if(val.type === 'select'){
-    const paths = val.data.map(item => item.name).join(',')
-    const ids = val.data.map(item => item.id).join(',')
+    const paths = val.data.map((item) => item.name).join(',')
+    const ids = val.data.map((item) => item.id).join(',')
     form.value["storeAddressPath"] = paths;
     form.value["storeAddressIdPath"] = ids;
-    form.value.storeCenter = val.data[val.data.length - 1].center
+    form.value.storeCenter = val.data[val.data.length - 1]?.center
   }else{
     form.value["storeAddressPath"] = val.data.addr;
     form.value["storeAddressIdPath"] = val.data.addrId;
@@ -273,7 +300,7 @@ function getCategoryList () {
     }
   });
 }
-function normalizeCategoryId (id) {
+function normalizeCategoryId (id?: string | number) {
   return id == null ? '' : String(id);
 }
 function syncCategorySelection () {
@@ -297,7 +324,7 @@ function createEmptyForm () {
     storeCenter: "",
   };
 }
-function initFormFromContent (content) {
+function initFormFromContent (content?: Record<string, unknown>) {
   const src = content && Object.keys(content).length
     ? JSON.parse(JSON.stringify(content))
     : {};

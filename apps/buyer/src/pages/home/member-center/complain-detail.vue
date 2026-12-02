@@ -145,13 +145,15 @@ import { View } from "@element-plus/icons-vue";
 import { getComplainDetail } from "@/api/member.js";
 import { communication } from "@/api/order";
 import { asVo } from "@/types/vo/common";
-import type { ComplainRow } from "@/types/vo/common";
+import type { ComplainRow, Id } from "@/types/vo/common";
 
 const route = useRoute();
 const router = useRouter();
 
 /** 投诉详情（详情接口额外返回商品图） */
 interface ComplainDetailRow extends ComplainRow {
+  skuId?: Id;
+  goodsId?: Id;
   goodsImage?: string;
   appealTime?: string;
   appealContent?: string;
@@ -211,7 +213,7 @@ const communications = computed(() =>
     : []
 );
 
-function ownerName(owner) {
+function ownerName(owner?: string) {
   return owner === "PLATFORM" ? "平台" : owner === "BUYER" ? "买家" : "卖家";
 }
 
@@ -221,7 +223,7 @@ function getDetail() {
     if (res.success) detail.value = asVo<ComplainDetailRow>(res.result);
   });
 }
-function goGoodsDetail(skuId, goodsId) {
+function goGoodsDetail(skuId?: Id, goodsId?: Id) {
   // 跳转商品详情
   let routerUrl = router.resolve({
     path: "/goods-detail",
@@ -229,7 +231,7 @@ function goGoodsDetail(skuId, goodsId) {
   });
   window.open(routerUrl.href, "_blank");
 }
-function handleView(name) {
+function handleView(name: string) {
   // 预览图片
   previewImage.value = name;
   visible.value = true;

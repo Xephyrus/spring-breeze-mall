@@ -70,12 +70,12 @@ function getPoint() { // 获取积分详情
   })
 }
 
-function changePage(val) { // 修改页码
+function changePage(val: number) { // 修改页码
   params.pageNumber = val
   getHistory()
 }
 
-function changePageSize(val) { // 修改页数
+function changePageSize(val: number) { // 修改页数
   params.pageSize = val
   params.pageNumber = 1
   getHistory()

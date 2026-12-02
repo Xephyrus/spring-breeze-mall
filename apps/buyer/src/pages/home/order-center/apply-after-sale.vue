@@ -96,11 +96,11 @@
   </div>
 </template>
 <script setup lang="ts">
-import { asArray, asVo } from "@/types/vo/common";
+import { asArray, asString, asVo } from "@/types/vo/common";
 import type { AfterSaleRow, Id, OrderItem, VoRow } from "@/types/vo/common";
 import { nextTick, onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import type { FormInstance } from "element-plus";
+import type { FormInstance, FormItemRule } from "element-plus";
 import { Message, Notice } from "@/utils/message";
 import { Camera, Delete, View } from '@element-plus/icons-vue';
 import { afterSaleReason, afterSaleInfo, applyAfterSale } from '@/api/member.js'
@@ -145,7 +145,15 @@ const accessToken = reactive<VoRow>({}); // 验证token
 const visible = ref(false); // 图片预览
 const previewImage = ref(''); // 预览图片url
 
-const checkNum = (rule, value, callback) => {
+/** el-upload 成功回调的响应体（后端统一返回 { success, message, result }） */
+interface UploadResponse {
+  success?: boolean;
+  message?: string;
+  result?: string;
+}
+
+// 校验提交数量：类型由 FormItemRule 的 validator 签名推导
+const checkNum: FormItemRule["validator"] = (rule, value, callback) => {
   if (value === '') {
     callback(new Error('请填写提交数量'));
   } else if (value > (info.value.num ?? 0)) {
@@ -184,12 +192,12 @@ function getInfo () { // 获取售后信息
     }
   })
 }
-function getReason (type) { // 获取售后原因
-  afterSaleReason(type).then(res => {
+function getReason (type: unknown) { // 获取售后原因；serviceType 由 radio-group 给出（string / number / boolean）
+  afterSaleReason(type == null ? "" : String(type)).then(res => {
     if (res.success) reasonList.value = asArray<AfterSaleReasonRow>(res.result)
   })
 }
-function changeReason (type) { // 改变售后原因列表
+function changeReason (type: unknown) { // 改变售后原因列表
   form.reason = undefined
   getReason(type)
   nextTick(() => {
@@ -214,15 +222,15 @@ function apply () { // 售后申请提交
     }
   })
 }
-function handleView (name) { // 预览图片
+function handleView (name: string) { // 预览图片
   previewImage.value = name;
   visible.value = true;
 }
-function handleRemove (index) { // 移除图片
+function handleRemove (index: number) { // 移除图片
   uploadList.value.splice(index, 1)
 }
-function handleSuccess (res, file) { // 上传成功回调
-  uploadList.value.push(res.result)
+function handleSuccess (res: UploadResponse, file: unknown) { // 上传成功回调
+  uploadList.value.push(asString(res.result))
 }
 function handleBeforeUpload () { // 上传之前钩子函数
   const check = uploadList.value.length < 6;

@@ -75,9 +75,10 @@
   </div>
 </template>
 <script setup lang="ts">
-import { asDict, asVo } from "@/types/vo/common";
-import type { OrderItem, OrderRow } from "@/types/vo/common";
+import { asArray, asDict, asVo } from "@/types/vo/common";
+import type { Id, OrderItem, OrderRow } from "@/types/vo/common";
 import type { Query } from "@/types/api";
+import type { UploadFile } from "element-plus";
 import { getCurrentInstance, onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { Message, Notice } from "@/utils/message";
@@ -127,10 +128,11 @@ const rateThemeColors = ['var(--theme-color)', 'var(--theme-color)', 'var(--them
 function getOrderDetail () { // 获取订单详情
   // orderDetail 的形参虽声明为 Query，但实现是把它直接拼进 URL 路径，
   // 这里实际传的是订单号字符串，故按真实用法做边界断言。
-  orderDetail(String(route.query.sn ?? "") as unknown as Query).then(res => {
+  orderDetail(String(route.query.sn ?? "")).then(res => {
     order.value = asVo<EvalOrder>(res.result)
-    const items = asDict(res.result).orderItems
-    orderGoods.value = (items && items[String(route.query.index ?? "")]) || { uploadList: [] }
+    const rawIndex = String(route.query.index ?? "");
+    const items = asArray<EvalOrderGoods>(asDict(res.result).orderItems);
+    orderGoods.value = rawIndex === "" ? { uploadList: [] } : items[Number(rawIndex)] ?? { uploadList: [] }
     orderGoods.value['grade'] = 'GOOD'
     orderGoods.value.uploadList = []
   })
@@ -179,7 +181,7 @@ function save () { // 保存评价
   })
 }
 
-function goGoodsDetail (skuId, goodsId) { // 跳转商品详情
+function goGoodsDetail (skuId?: Id, goodsId?: Id) { // 跳转商品详情
   let routerUrl = router.resolve({
     path: '/goods-detail',
     query: {skuId, goodsId}
@@ -187,18 +189,19 @@ function goGoodsDetail (skuId, goodsId) { // 跳转商品详情
   window.open(routerUrl.href, '_blank')
 }
 
-function handleView (name) { // 预览图片
+function handleView (name: string) { // 预览图片
   previewImage.value = name;
   visible.value = true;
 }
 
-function handleRemove (index) { // 移除图片
+function handleRemove (index: number) { // 移除图片
   orderGoods.value.uploadList.splice(index, 1)
   instance?.proxy?.$forceUpdate()
 }
 
-function handleSuccess (res, file) { // 上传成功回调
-  orderGoods.value.uploadList.push(res.result)
+function handleSuccess (res: { result?: string }, _file: UploadFile) { // 上传成功回调
+  const url = res.result;
+  if (url) orderGoods.value.uploadList.push(url);
   instance?.proxy?.$forceUpdate()
 }
 

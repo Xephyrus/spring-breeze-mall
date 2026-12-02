@@ -81,9 +81,18 @@ type AMapPositionPicker = InstanceType<typeof AMapUI.PositionPicker> & {
   start(position?: number[]): void;
 };
 
+/** 高德 JSAPI 命名空间（由 loader 动态注入，只声明本页用到的构造器） */
+interface AMapNamespace {
+  Map: new (container: string, options: { zoom: number }) => AMapMapInstance;
+  ToolBar: new () => unknown;
+  Autocomplete: new (options?: { city?: string }) => AMapAutoCompleteInstance;
+  PlaceSearch: new () => unknown;
+  Geocoder: new (options?: { city?: string }) => unknown;
+}
+
 let map: AMapMapInstance | null = null; // 初始化地图
 let autoComplete: AMapAutoCompleteInstance | null = null; // 初始化搜索方法
-let geocoder = null; // 初始化地理、坐标转化
+let geocoder: unknown = null; // 初始化地理、坐标转化（SDK 实例，本页仅创建不读取）
 let positionPicker: AMapPositionPicker | null = null; // 地图拖拽选点
 const tips = ref<AMapSearchTip[]>([]); //搜索关键字列表
 const addrContent = ref<AMapAddrContent>({}); // 回显地址信息
@@ -133,7 +142,7 @@ function init() {
       plugins: ["misc/PositionPicker"], // 需要加载的 AMapUI ui插件
     },
   })
-    .then((AMap) => {
+    .then((AMap: AMapNamespace) => {
       const mapInstance: AMapMapInstance = new AMap.Map("map-container", {
         zoom: 12,
       });
@@ -166,7 +175,7 @@ function init() {
         addrContent.value = asVo<AMapAddrContent>(positionResult);
       });
     })
-    .catch((e) => {
+    .catch((e: unknown) => {
       console.warn('地图组件加载失败', e);
     });
 }

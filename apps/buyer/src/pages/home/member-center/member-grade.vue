@@ -256,12 +256,12 @@ function loadCurrent () {
     })
 }
 
-function changePage (val) {
+function changePage (val: number) {
   params.pageNumber = val
   loadCurrent()
 }
 
-function changePageSize (val) {
+function changePageSize (val: number) {
   params.pageSize = val
   params.pageNumber = 1
   loadCurrent()
@@ -274,7 +274,7 @@ function getRuleName (ruleKey?: unknown) {
 }
 
 function getRuleDesc (ruleKey?: string) {
-  const map = {
+  const map: Record<string, string> = {
     CONSUME: '客户消费1元可获取经验值，向下取整',
     REGISTER: '会员注册成功后可获取经验值',
     SIGN_IN: '客户每日签到后可获取的经验值',
@@ -291,7 +291,7 @@ function getRuleDesc (ruleKey?: string) {
   return map[ruleKey] || '-'
 }
 
-function getLogDeltaRaw (row) {
+function getLogDeltaRaw (row?: VoRow | null) {
   if (!row) return 0
   const candidate = row.variableExperience != null ? row.variableExperience : (row.changeExperience != null ? row.changeExperience : (row.experience != null ? row.experience : row.value))
   if (candidate == null) return 0
@@ -302,12 +302,12 @@ function getLogDeltaRaw (row) {
   return num
 }
 
-function getLogDeltaSign (row) {
+function getLogDeltaSign (row?: VoRow | null) {
   const num = getLogDeltaRaw(row)
   return num >= 0 ? '+' : '-'
 }
 
-function getLogDeltaAbsValue (row) {
+function getLogDeltaAbsValue (row?: VoRow | null) {
   const num = getLogDeltaRaw(row)
   return Math.abs(num)
 }

@@ -193,7 +193,7 @@ function getCate() {
   });
 }
 
-function showDetail(index) {
+function showDetail(index: number) {
   // 展示全部分类
   panel.value = true;
   panelIndex.value = index;

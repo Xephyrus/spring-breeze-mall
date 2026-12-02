@@ -108,14 +108,14 @@ function getList() {
 }
 
 // 切换优惠券状态
-function change(index) {
+function change(index: number) {
   params.memberCouponStatus = statusList.value[index];
   params.pageNumber = 1;
   getList();
 }
 
 // 根据使用条件跳转商品列表页面
-function go(item) {
+function go(item: CouponRow) {
   if (params.memberCouponStatus !== "NEW") return;
 
   router.push({
@@ -125,23 +125,23 @@ function go(item) {
 }
 
 // 分页改变页码
-function changePageNum(val) {
+function changePageNum(val: number) {
   params.pageNumber = val;
   getList();
 }
 
 // 分页改变页数
-function changePageSize(val) {
+function changePageSize(val: number) {
   params.pageNumber = 1;
   params.pageSize = val;
   getList();
 }
 
 // 根据字段返回 优惠券适用范围
-function useScope(type, storeName) {
+function useScope(type?: string, storeName?: string) {
   let shop = "平台";
   let goods = "全部商品";
-  if (storeName !== "platform") shop = storeName;
+  if (storeName && storeName !== "platform") shop = storeName;
   switch (type) {
     case "ALL":
       goods = "全部商品";
@@ -156,7 +156,7 @@ function useScope(type, storeName) {
   return `${shop}${goods}可用`;
 }
 
-function formatValidity(item) {
+function formatValidity(item: CouponRow | null | undefined) {
   const start = formatCouponTime(item && item.startTime);
   const end = formatCouponTime(item && item.endTime);
   if (start && end) return `${start} 至 ${end}`;
@@ -165,7 +165,7 @@ function formatValidity(item) {
   return "长期有效";
 }
 
-function formatCouponTime(value) {
+function formatCouponTime(value: unknown) {
   if (!value) return "";
   const text = String(value).trim();
   if (/^\d{4}-\d{2}-\d{2}/.test(text)) {
@@ -173,7 +173,7 @@ function formatCouponTime(value) {
   }
   const date = new Date(text);
   if (Number.isNaN(date.getTime())) return text;
-  const pad = (n) => String(n).padStart(2, "0");
+  const pad = (n: number) => String(n).padStart(2, "0");
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 

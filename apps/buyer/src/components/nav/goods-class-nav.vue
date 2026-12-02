@@ -242,7 +242,7 @@ function getNav () { // 获取商品分类，分类下展示
   tabBar.value = newTabBar
 }
 
-function cateClick (item, index) { // 点选分类
+function cateClick (item: CategoryNode, index: number) { // 点选分类
   switch (index) {
     case 1:
       router.push({

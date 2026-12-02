@@ -1,0 +1,22 @@
+$ vue-tsc --noEmit -p tsconfig.app.json --pretty false
+src/pages/forget-password.vue(85,12): error TS2322: Type '(con: { status: boolean; }) => void' is not assignable to type '((...args: any[]) => any) & ((value: unknown) => void)'.
+  Type '(con: { status: boolean; }) => void' is not assignable to type '(value: unknown) => void'.
+    Types of parameters 'con' and 'value' are incompatible.
+      Type 'unknown' is not assignable to type '{ status: boolean; }'.
+src/pages/home/order-center/apply-after-sale.vue(17,55): error TS2322: Type '(type: string | number | boolean | undefined) => void' is not assignable to type '((val: string | number | boolean | undefined) => any) & ((value: unknown) => void)'.
+  Type '(type: string | number | boolean | undefined) => void' is not assignable to type '(value: unknown) => void'.
+    Types of parameters 'type' and 'value' are incompatible.
+      Type 'unknown' is not assignable to type 'string | number | boolean | undefined'.
+src/pages/login.vue(91,70): error TS2322: Type '(con: { status: boolean; }) => void' is not assignable to type '((...args: any[]) => any) & ((value: unknown) => void)'.
+  Type '(con: { status: boolean; }) => void' is not assignable to type '(value: unknown) => void'.
+    Types of parameters 'con' and 'value' are incompatible.
+      Type 'unknown' is not assignable to type '{ status: boolean; }'.
+src/pages/sign-up.vue(75,12): error TS2322: Type '(con: { status: boolean; }) => void' is not assignable to type '((...args: any[]) => any) & ((value: unknown) => void)'.
+  Type '(con: { status: boolean; }) => void' is not assignable to type '(value: unknown) => void'.
+    Types of parameters 'con' and 'value' are incompatible.
+      Type 'unknown' is not assignable to type '{ status: boolean; }'.
+[ELIFECYCLE] Command failed with exit code 2.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in F:\yibase\mall\spring-breeze-mall\apps\buyer
+

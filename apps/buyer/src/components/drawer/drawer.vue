@@ -192,7 +192,7 @@ function filterOrderStatus (status?: string) { // 获取订单状态中文
 function receive (item: CouponRow) { // 领取优惠券
   if (item.id == null) return; // 缺 couponId 的券无法领取
   // receiveCoupon 的形参在 api 层被声明成 Query，实际拼进 URL 的是一个 couponId
-  receiveCoupon(String(item.id) as unknown as Query).then(res => {
+  receiveCoupon(String(item.id)).then(res => {
     if (res.success) {
       Modal.confirm({
         title: '领取优惠券',

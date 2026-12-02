@@ -1,4 +1,5 @@
 import type { Query, BuyerResponse } from "@/types/api";
+import type { Id } from "@/types/vo/domain";
 import request, {
   Method
 } from '@/plugins/request.js';
@@ -17,7 +18,7 @@ export function getOrderList(params: Query = {}): Promise<BuyerResponse> {
  * 订单明细
  * @param {orderSn} 订单编号
  */
-export function orderDetail(orderSn: Query): Promise<BuyerResponse> {
+export function orderDetail(orderSn: Id): Promise<BuyerResponse> {
   return request({
     url: `/buyer/order/order/${orderSn}`,
     method: Method.GET,
@@ -43,7 +44,7 @@ export function cancelOrder(params: Query = {}): Promise<BuyerResponse> {
  * 删除订单
  * @param {orderSn} 订单编号
  */
-export function delOrder(orderSn: Query): Promise<BuyerResponse> {
+export function delOrder(orderSn: Id): Promise<BuyerResponse> {
   return request({
     url: `/buyer/order/order/${orderSn}`,
     method: Method.DELETE,
@@ -55,7 +56,7 @@ export function delOrder(orderSn: Query): Promise<BuyerResponse> {
  * 确认收货
  * @param {orderSn} 订单编号
  */
-export function sureReceived(orderSn: Query): Promise<BuyerResponse> {
+export function sureReceived(orderSn: Id): Promise<BuyerResponse> {
   return request({
     url: `/buyer/order/order/${orderSn}/receiving`,
     method: Method.POST,
@@ -67,7 +68,7 @@ export function sureReceived(orderSn: Query): Promise<BuyerResponse> {
  * 查询物流
  * @param {orderSn} 订单编号
  */
-export function getTraces(orderSn: Query): Promise<BuyerResponse> {
+export function getTraces(orderSn: Id): Promise<BuyerResponse> {
   return request({
     url: `/buyer/order/order/getTraces/${orderSn}`,
     method: Method.POST,

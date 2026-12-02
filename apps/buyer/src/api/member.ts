@@ -1,5 +1,6 @@
 import request, {Method} from '@/plugins/request.js';
 import type { Query, BuyerResponse } from "@/types/api";
+import type { Id } from "@/types/vo/domain";
 
 // 查询账户余额
 export function getMembersWallet () {
@@ -240,7 +241,7 @@ export function canUseCouponList(params: Query = {}): Promise<BuyerResponse> {
 }
 
 // 领取优惠券
-export function receiveCoupon(couponId: Query): Promise<BuyerResponse> {
+export function receiveCoupon(couponId: Id): Promise<BuyerResponse> {
   return request({
     url: `/buyer/promotion/coupon/receive/${couponId}`,
     method: Method.GET,
@@ -303,7 +304,7 @@ export function applyAfterSale(params: Query = {}): Promise<BuyerResponse> {
 }
 
 // 取消售后申请
-export function cancelAfterSale(afterSaleSn: Query): Promise<BuyerResponse> {
+export function cancelAfterSale(afterSaleSn: Id): Promise<BuyerResponse> {
   return request({
     url: `/buyer/order/afterSale/cancel/${afterSaleSn}`,
     method: Method.POST,
@@ -382,7 +383,7 @@ export function clearTracks () {
  * 根据id删除足迹
  * @param {String} ids id集合
  */
-export function clearTracksById(ids: Query): Promise<BuyerResponse> {
+export function clearTracksById(ids: Id): Promise<BuyerResponse> {
   return request({
     url: `/buyer/member/footprint/delByIds/${ids}`,
     method: Method.DELETE,
@@ -487,7 +488,7 @@ export function delMemberMsg(id: string | number): Promise<BuyerResponse> {
  * 绑定分销
  * @param distributionId 商品分销ID
  */
-export function getGoodsDistribution(distributionId: Query): Promise<BuyerResponse> {
+export function getGoodsDistribution(distributionId: Id): Promise<BuyerResponse> {
   return request({
     url: `/buyer/distribution/distribution/bindingDistribution/${distributionId}`,
     method: Method.GET,

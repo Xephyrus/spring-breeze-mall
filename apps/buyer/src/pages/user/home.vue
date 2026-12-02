@@ -50,7 +50,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted } from "vue";
+import { computed, onBeforeUnmount, onMounted, type Component } from "vue";
 import { useRouter } from "vue-router";
 import {
   Bell,
@@ -83,7 +83,7 @@ defineOptions({ name: "Home" });
 const router = useRouter();
 const appStore = useAppStore();
 
-const MENU_ICONS = {
+const MENU_ICONS: Record<string, Component> = {
   Bell,
   ChatDotRound,
   Clock,
@@ -123,11 +123,11 @@ const unreadLabel = computed(() => {
   return unreadMsg.value > 99 ? "99+" : String(unreadMsg.value);
 });
 
-function menuIcon(name) {
+function menuIcon(name: string) {
   return MENU_ICONS[name] || Goods;
 }
 
-function onSelect(name) {
+function onSelect(name: string) {
   router.push({ name });
 }
 

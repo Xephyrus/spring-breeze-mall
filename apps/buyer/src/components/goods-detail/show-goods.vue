@@ -265,6 +265,7 @@
 <script setup lang="ts">
 import { asArray, asNumber, asString } from "@/types/vo/common";
 import type { GoodsSku, Id, MediaItem, PromotionMap, SpecOption } from "@/types/vo/common";
+import type { Query } from "@/types/api";
 import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { Message } from "@/utils/message";
@@ -355,6 +356,15 @@ interface CouponPromotion {
   consumeThreshold?: string | number;
   price?: string | number;
   couponDiscount?: string | number;
+}
+
+/** 满减/满折/满赠规则项：后端 ruleList / rulesJson 下发，字段随活动类型浮动 */
+interface FullDiscountRule {
+  fullNum?: number | string;
+  fullMinus?: number | string;
+  fullMoney?: number | string;
+  fullRate?: number | string;
+  giftItems?: Array<{ goodsName?: string; num?: number | string }>;
 }
 let dp: DPlayerInstance | null = null; // DPlayer 实例，有视频时进页即创建（静音自动播放）
 const skuDetail = ref<GoodsSku>({
@@ -459,7 +469,7 @@ function initVideoPlayer() {
 }
 
 // 悬停切换相册项：离开视频时暂停，回到视频时续播
-function switchMedia(index) {
+function switchMedia(index: number) {
   if (index === mediaIndex.value) return;
   const leavingVideo = isCurrentVideo.value;
   mediaIndex.value = index;
@@ -498,7 +508,7 @@ function syncCountWithQuantity() {
   }
 }
 
-function changeCount(val) {}
+function changeCount(val: unknown) {}
 
 function select(index: number, value: string) {
   // 选择规格
@@ -565,7 +575,7 @@ function pointPay() {
   startCheckout(E_COUPON_CART_POINTS, "loading");
 }
 
-function getFullDiscountTag(fd) {
+function getFullDiscountTag(fd: PromotionMap["FULL_DISCOUNT"]) {
   if (!fd) return "满优惠";
   if (fd.activityType === "FULL_COUNT_MINUS") return "多件优惠";
   if (fd.activityType === "FULL_RATE") return "满折";
@@ -576,18 +586,19 @@ function getFullDiscountTag(fd) {
   return "满减";
 }
 
-function formatFullDiscountDesc(fd) {
+function formatFullDiscountDesc(fd: PromotionMap["FULL_DISCOUNT"]) {
   if (!fd) return "";
-  let rules = fd.ruleList;
+  let rules: unknown = fd.ruleList;
   if (!rules && fd.rulesJson) {
     try {
-      rules = JSON.parse(fd.rulesJson);
+      rules = JSON.parse(String(fd.rulesJson));
     } catch (e) {
       rules = null;
     }
   }
-  if (Array.isArray(rules) && rules.length > 0) {
-    return rules
+  const ruleList = asArray<FullDiscountRule>(rules);
+  if (ruleList.length > 0) {
+    return ruleList
       .map((rule) => {
         if (fd.activityType === "FULL_COUNT_MINUS") return `满${rule.fullNum}件减${rule.fullMinus}元`;
         if (fd.activityType === "FULL_RATE") {
@@ -614,7 +625,7 @@ function formatFullDiscountDesc(fd) {
   return fd.title || "";
 }
 
-function startCheckout(action, loadingKey) {
+function startCheckout(action: string, loadingKey: "loading" | "loading1") {
   const params = {
     num: count.value,
     skuId: skuDetail.value.id,
@@ -722,9 +733,10 @@ function formatSku(list: SpecGroupRow[]) {
   skuList.value = list;
 }
 
-function handleReceiveCoupon(id) {
+// 领取优惠券；receiveCoupon 形参声明为 Query，运行时只把主键拼进 URL，这里按运行时契约传字符串
+function handleReceiveCoupon(id: CouponPromotion["id"]) {
   // 领取优惠券
-  receiveCoupon(id).then((res) => {
+  receiveCoupon(String(id)).then((res) => {
     if (res.success) {
       Message.success("优惠券领取成功");
     } else {

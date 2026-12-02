@@ -472,17 +472,20 @@
 import { asDict, asArray, asId, asNumber, asObject, asPage, asString, asVo } from "@/types/vo/common";
 import type { Query } from "@/types/api";
 import type {
+  CardKeyRow,
   InvoiceRow,
   LogisticsInfo,
   PriceDetail,
   LogisticsTrace,
   OrderAllowOperation,
   OrderDetail,
+  OrderItem,
   OrderLog,
   OrderPackage,
   OrderPackageItem,
 } from "@/types/vo/domain";
 import type { Id } from "@/types/vo/domain";
+import type { CardKeyFulfillLine } from "@/constants/goodsType";
 import { computed, onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { Message } from "@/utils/message";
@@ -586,8 +589,11 @@ const noDeliveryShipTime = computed(() => {
   const pkg = noDeliveryPackages.value[0];
   return pkg?.logisticsTime || "";
 });
-const statusTagType = computed(() => {
-  const map = {
+/** el-tag 支持的语义色（与 element-plus TagProps.type 对齐） */
+type TagType = "primary" | "success" | "warning" | "info" | "danger";
+
+const statusTagType = computed<TagType>(() => {
+  const map: Record<string, TagType> = {
     UNPAID: "warning",
     PAID: "warning",
     UNDELIVERED: "warning",
@@ -599,14 +605,14 @@ const statusTagType = computed(() => {
     CANCELLED: "info",
   };
   const status = order.value?.order?.orderStatus;
-  return (status ? map[status] : "") || "info";
+  return (status ? map[status] : undefined) ?? "info";
 });
 
-function lineCardKeyRows(line) {
+function lineCardKeyRows(line: CardKeyFulfillLine) {
   return line.cardKeys || [];
 }
 
-function copyCardKey(row) {
+function copyCardKey(row: CardKeyRow) {
   const text = `卡号：${row.cardNo || ""}\n卡密：${row.cardSecret || ""}`;
   copyText(text);
 }
@@ -618,7 +624,7 @@ function copyAllCardKeys() {
   copyText(text || "");
 }
 
-function copyText(text) {
+function copyText(text: string) {
   if (!text) return;
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(text).then(() => {
@@ -635,7 +641,7 @@ function copyText(text) {
   }
 }
 
-function isVatSpecialReceipt(receipt) {
+function isVatSpecialReceipt(receipt?: InvoiceRow) {
   if (!receipt) return false;
   const rt = receipt.receiptType != null ? String(receipt.receiptType).trim() : "";
   if (rt === "2" || rt === "增值税专用发票" || receipt.invoiceKind === "VAT_SPECIAL") {
@@ -644,18 +650,18 @@ function isVatSpecialReceipt(receipt) {
   return false;
 }
 
-function isPersonalReceipt(receipt) {
+function isPersonalReceipt(receipt?: InvoiceRow) {
   return !isVatSpecialReceipt(receipt);
 }
 
-function formatReceiptType(receipt) {
+function formatReceiptType(receipt?: InvoiceRow) {
   if (!receipt) return "";
   const rt = receipt.receiptType != null ? String(receipt.receiptType).trim() : "";
   if (rt === "电子普通发票" || rt === "增值税专用发票") return rt;
   return isVatSpecialReceipt(receipt) ? "增值税专用发票" : "电子普通发票";
 }
 
-function formatReceiptHeaderType(receipt) {
+function formatReceiptHeaderType(receipt?: InvoiceRow) {
   if (!receipt) return "";
   if (isVatSpecialReceipt(receipt)) return "单位";
   if (receipt.taxpayerId) return "单位";
@@ -673,12 +679,12 @@ function hasValidReceipt() {
   return Boolean(content || title || taxpayerId);
 }
 
-function getInvoiceAddress(receipt) {
+function getInvoiceAddress(receipt?: InvoiceRow) {
   if (!receipt) return "";
   return receipt.invoiceAddress || receipt.invoiceFileUrl || "";
 }
 
-function viewReceiptInvoice(receipt) {
+function viewReceiptInvoice(receipt?: InvoiceRow) {
   const invoiceAddress = getInvoiceAddress(receipt);
   if (!invoiceAddress) {
     Message.warning("暂无发票附件");
@@ -687,7 +693,7 @@ function viewReceiptInvoice(receipt) {
   window.open(invoiceAddress, "_blank");
 }
 
-function goodsDetail(skuId, goodsId) {
+function goodsDetail(skuId?: Id, goodsId?: Id) {
   // 跳转商品详情
   let routeUrl = router.resolve({
     path: "/goods-detail",
@@ -697,7 +703,7 @@ function goodsDetail(skuId, goodsId) {
 }
 
 // 跳转店铺首页
-function shopPage(id) {
+function shopPage(id?: Id) {
   router.push({
     path: "/merchant",
     query: { id: id },
@@ -707,7 +713,7 @@ function shopPage(id) {
 async function getDetail() {
   // 获取订单详情
   // orderDetail 的入参类型是通用 Query（被多个页面共用），这里实际拼进 URL 的是订单号
-  orderDetail(String(route.query.sn ?? "") as unknown as Query).then(async (res) => {
+  orderDetail(String(route.query.sn ?? "")).then(async (res) => {
     if (res.success) {
       order.value = asDict(res.result);
       const receiptId =
@@ -731,7 +737,7 @@ async function getDetail() {
   });
 }
 
-function getOrderPackage(sn) {
+function getOrderPackage(sn: string) {
   getPackage(sn).then(res => {
     if (res.success) {
       orderPackage.value = Array.isArray(res.result) ? res.result : [];
@@ -749,7 +755,7 @@ function getOrderPackage(sn) {
 function traces() {
   // 物流信息
   // getTraces 的入参类型是通用 Query（被多个页面共用），这里实际拼进 URL 的是订单号
-  getTraces(String(route.query.sn ?? "") as unknown as Query).then((res) => {
+  getTraces(String(route.query.sn ?? "")).then((res) => {
     if (res.success) {
       logistics.value = asVo<LogisticsInfo>(res.result);
     }
@@ -766,9 +772,10 @@ function logisticsList() {
   // });
 }
 
-function received(sn) {
+function received(sn?: string) {
   // 确认收货
-  sureReceived(sn).then((res) => {
+  // sureReceived 的入参类型是通用 Query，这里实际拼进 URL 的是订单号
+  sureReceived(String(sn ?? "")).then((res) => {
     if (res.success) {
       Message.success("确认收货成功");
       getDetail();
@@ -776,7 +783,7 @@ function received(sn) {
   });
 }
 
-function goPay(sn) {
+function goPay(sn?: string) {
   // 去支付
   router.push({
     path: "/payment",
@@ -784,13 +791,13 @@ function goPay(sn) {
   });
 }
 
-function isGiftItem(goods) {
+function isGiftItem(goods?: OrderItem) {
   if (!goods) return false;
   return goods.promotionType === 'GIFT' || (Number(goods.flowPrice) === 0 && goods.promotionType === 'GIFT');
 }
 
 /** 订单完成且商品尚未评价时显示入口；赠品沿用原有不单独评价的规则。 */
-function canEvaluateGoods(goods) {
+function canEvaluateGoods(goods?: OrderItem) {
   return !isGiftItem(goods) &&
     order.value.order?.orderStatus === 'COMPLETED' &&
     goods?.commentStatus === 'UNFINISHED';
@@ -800,22 +807,24 @@ function canEvaluateGoods(goods) {
  * 售后入口遵循服务端商品售后状态，取消、未支付、全部退款、卡密及提货卡兑换订单不展示。
  * 虚拟核销商品仍可申请；最终可退金额和资格由售后接口校验。
  */
-function canApplyGoodsAfterSale(goods) {
+function canApplyGoodsAfterSale(goods?: OrderItem) {
   const currentOrder = order.value.order;
+  const afterSaleStatus = goods?.afterSaleStatus;
   return !isGiftItem(goods) && !isECouponOrder.value &&
     currentOrder?.payStatus === 'PAID' &&
     currentOrder.orderStatus !== 'CANCELLED' &&
     !currentOrder.pickupCardId &&
     goods?.isRefund !== 'ALL_REFUND' &&
-    ['NOT_APPLIED', 'PART_AFTER_SALE'].includes(goods?.afterSaleStatus);
+    afterSaleStatus != null &&
+    ['NOT_APPLIED', 'PART_AFTER_SALE'].includes(afterSaleStatus);
 }
 
-function applyAfterSale(sn) {
+function applyAfterSale(sn?: string) {
   // 申请售后
   router.push({ name: "apply-after-sale", query: { sn: sn } });
 }
 
-function comment(sn, goodsIndex) {
+function comment(sn?: string, goodsIndex?: number) {
   // 评价
   router.push({
     path: "/home/add-eval",
@@ -823,14 +832,14 @@ function comment(sn, goodsIndex) {
   });
 }
 
-function complain(sn, goodsIndex) {
+function complain(sn?: string, goodsIndex?: number) {
   // 投诉
   router.push({ name: "complain", query: { sn, index: goodsIndex } });
 }
 
-function handleCancelOrder(sn) {
+function handleCancelOrder(sn?: string) {
   // 取消订单
-  cancelParams.orderSn = sn;
+  cancelParams.orderSn = sn ?? "";
   afterSaleReason('CANCEL').then((res) => {
     if (res.success) {
       cancelReason.value = asArray(res.result);

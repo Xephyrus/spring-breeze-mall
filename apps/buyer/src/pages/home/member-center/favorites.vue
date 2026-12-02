@@ -171,12 +171,13 @@ function getStoreList() { // 获取店铺收藏列表
   })
 }
 
-function change(index) { // tab栏切换
+function change(index: number) { // tab栏切换
   if (index === 0) { params.type = 'GOODS', getList() }
   if (index === 1) { params.type = 'STORE', getStoreList() }
 }
 
-function cancel(id) { // 取消收藏
+function cancel(id?: Id) { // 取消收藏
+  if (id == null) return;
   let typeName = params.type === 'GOODS' ? '商品' : '店铺'
   Modal.confirm({
     title: '取消收藏',
@@ -191,7 +192,8 @@ function cancel(id) { // 取消收藏
   });
 }
 
-function cancelStore(id) { // 取消收藏
+function cancelStore(id?: Id) { // 取消收藏
+  if (id == null) return;
   let typeName = params.type === 'GOODS' ? '商品' : '店铺'
   Modal.confirm({
     title: '取消收藏',
@@ -206,7 +208,7 @@ function cancelStore(id) { // 取消收藏
   });
 }
 
-function openItem (item) {
+function openItem (item: FavoriteRow) {
   if (params.type === 'STORE') {
     goShop(item.id)
     return
@@ -214,7 +216,7 @@ function openItem (item) {
   buynow(item.skuId, item.goodsId)
 }
 
-function buynow(skuId, goodsId, storeId?) { // 跳转详情
+function buynow(skuId?: Id, goodsId?: Id, storeId?: Id) { // 跳转详情
   let url
   if (params.type === 'STORE') {
     url = router.resolve({
@@ -232,7 +234,7 @@ function buynow(skuId, goodsId, storeId?) { // 跳转详情
 
 }
 
-function goShop(id) { // 跳转店铺页面
+function goShop(id?: Id) { // 跳转店铺页面
   router.push({
     path: '/merchant',
     query: { id }

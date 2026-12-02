@@ -144,8 +144,9 @@
 </template>
 
 <script setup lang="ts">
-import type { CollectRow, MemberGradeDetail, OrderRow, PointSummary } from "@/types/vo/common";
-import { asVo } from "@/types/vo/common";
+import type { CollectRow, Id, MemberGradeDetail, OrderItem, OrderRow, PointSummary } from "@/types/vo/common";
+import { asPage, asVo } from "@/types/vo/common";
+import type { BuyerResponse } from "@/types/api";
 import { computed, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import { Bell } from "@element-plus/icons-vue";
@@ -169,14 +170,19 @@ defineOptions({ name: "UserCenterHome" });
 const router = useRouter();
 const appStore = useAppStore();
 
-function totalOf(res) {
-  return res && res.success ? Number(res.result && res.result.total) || 0 : 0;
+/** 最近订单商品：接口部分字段名为 name（非 goodsName） */
+interface OrderPreview extends OrderItem {
+  name?: string;
 }
 
-function recordsOf(res) {
-  return res && res.success && res.result && Array.isArray(res.result.records)
-    ? res.result.records.filter((item) => item != null)
-    : [];
+function totalOf(res: BuyerResponse | null): number {
+  if (!res?.success) return 0;
+  return Number(asVo<{ total?: number | string }>(res.result).total) || 0;
+}
+
+function recordsOf<T>(res: BuyerResponse | null): T[] {
+  if (!res?.success) return [];
+  return asPage<T>(res.result).records.filter((item) => item != null);
 }
 
 const displayName = ref("会员");
@@ -214,13 +220,14 @@ function readUser() {
   }
 }
 
-function firstItem(order) {
-  return (order.orderItems && order.orderItems[0]) || {};
+function firstItem(order: OrderRow): OrderPreview {
+  const item = order.orderItems?.[0];
+  return item ? asVo<OrderPreview>(item) : {};
 }
 
-function orderStatusText(status) {
+function orderStatusText(status?: string): string {
   const hit = orderStatusList.find((e) => e.status === status);
-  return hit ? hit.name : status;
+  return hit ? hit.name : status || "";
 }
 
 function loadSummary() {
@@ -262,11 +269,11 @@ function loadSummary() {
       const walletInfo = wallet && wallet.success ? asVo<{ memberWallet?: string | number }>(wallet.result) : null;
       balance.value = Number(walletInfo?.memberWallet) || 0;
 
-      recentOrders.value = recordsOf(recent).filter((order) => order && order.sn);
+      recentOrders.value = recordsOf<OrderRow>(recent).filter((order) => order && order.sn);
       ordersLoaded.value = true;
-      tracks.value = recordsOf(tracksRes);
+      tracks.value = recordsOf<CollectRow>(tracksRes);
       tracksLoaded.value = true;
-      favorites.value = recordsOf(favoritesRes);
+      favorites.value = recordsOf<CollectRow>(favoritesRes);
       favoritesLoaded.value = true;
 
       point.value = pointRes && pointRes.success ? Number(asVo<PointSummary>(pointRes.result).point) || 0 : 0;
@@ -276,19 +283,19 @@ function loadSummary() {
   );
 }
 
-function go(name) {
+function go(name: string) {
   router.push({ name });
 }
 
-function goOrder(tag) {
+function goOrder(tag: string) {
   router.push({ name: "my-order", query: { tag } });
 }
 
-function goOrderDetail(sn) {
+function goOrderDetail(sn?: string) {
   router.push({ name: "order-detail", query: { sn } });
 }
 
-function openGoods(skuId, goodsId) {
+function openGoods(skuId?: Id, goodsId?: Id) {
   const routeUrl = router.resolve({ path: "/goods-detail", query: { skuId, goodsId } });
   window.open(routeUrl.href, "_blank");
 }

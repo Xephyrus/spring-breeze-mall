@@ -1,0 +1,12 @@
+src/components/invoice-modal/index.vue(10,83): error TS2322: Type '(val: string | number | boolean | undefined) => void' is not assignable to type '((val: string | number | boolean | undefined) => any) & ((value: unknown) => void)'.
+  Type '(val: string | number | boolean | undefined) => void' is not assignable to type '(value: unknown) => void'.
+    Types of parameters 'val' and 'value' are incompatible.
+      Type 'unknown' is not assignable to type 'string | number | boolean | undefined'.
+src/components/invoice-modal/index.vue(19,82): error TS2322: Type '(val: string | number | boolean | undefined) => void' is not assignable to type '((val: string | number | boolean | undefined) => any) & ((value: unknown) => void)'.
+  Type '(val: string | number | boolean | undefined) => void' is not assignable to type '(value: unknown) => void'.
+    Types of parameters 'val' and 'value' are incompatible.
+      Type 'unknown' is not assignable to type 'string | number | boolean | undefined'.
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in F:\yibase\mall\spring-breeze-mall\apps\buyer
+

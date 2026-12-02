@@ -117,8 +117,8 @@
 </template>
 
 <script setup lang="ts">
-import { asDict, asPage, asArray } from "@/types/vo/common";
-import type { CategoryNode, GoodsSku, PageQuery, StoreRow, VoRow } from "@/types/vo/common";
+import { asDict, asPage, asArray, asObject, asString, asVo } from "@/types/vo/common";
+import type { CategoryNode, DecorateRow, GoodsSku, Id, PageQuery, StoreRow, VoRow } from "@/types/vo/common";
 
 import { reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
@@ -207,27 +207,33 @@ function getIndexData() {
     });
 }
 
-async function parsePageData(pageData) {
-  const dataJson = typeof pageData === 'string' ? JSON.parse(pageData) : pageData;
-  if (dataJson.version === 2 || dataJson.version === '2.0') {
+async function parsePageData(pageData: unknown) {
+  const dataJson = asVo<DecorateRow>(
+    typeof pageData === "string" ? JSON.parse(pageData) : pageData
+  );
+  if (dataJson.version === 2 || dataJson.version === "2.0") {
     modelForm.value = dataJson;
     return;
   }
-  for (let i = 0; i < dataJson.list.length; i++) {
-    const type = dataJson.list[i].type;
+  const list = asArray<DecorateRow>(dataJson.list);
+  for (let i = 0; i < list.length; i++) {
+    const type = list[i].type;
     if (type === "carousel2") {
       carouselLarge.value = true;
     } else if (type === "carousel1") {
       carouselLarge.value = true;
       carouselOpacity.value = true;
     } else if (type === "seckill") {
-      dataJson.list[i].options.list = await getListByDay();
+      const row = list[i];
+      const options = asObject(row.options);
+      options.list = await getListByDay();
+      row.options = options;
     }
   }
   modelForm.value = dataJson;
-  storage.setItem("navList", dataJson.list[1]);
+  if (list[1]) storage.setItem("navList", String(list[1]));
   showNav.value = true;
-  topAdvert.value = dataJson.list[0];
+  if (list[0]) topAdvert.value = list[0];
 }
 
 async function getListByDay() {
@@ -306,7 +312,7 @@ function getGoodsList() {
     });
 }
 
-function goGoodsDetail(skuId, goodsId) {
+function goGoodsDetail(skuId: Id | undefined, goodsId: Id | undefined) {
   // 跳转商品详情
   let routeUrl = router.resolve({
     path: "/goods-detail",
@@ -315,27 +321,27 @@ function goGoodsDetail(skuId, goodsId) {
   window.open(routeUrl.href, "_blank");
 }
 
-function search(val) {
+function search(val: string) {
   // 搜索本店商品
   params.keyword = val;
   getGoodsList();
 }
 
-function searchByCate(cate) {
+function searchByCate(cate: CategoryNode) {
   // 搜索同分类下商品
   params.storeCatId = cate.id;
   params.pageNumber = 1;
-  cateName.value = cate.labelName;
+  cateName.value = asString(cate.labelName);
   getGoodsList();
 }
 
-function isCateActive(cate) {
+function isCateActive(cate?: CategoryNode | null) {
   if (!cate || !params.storeCatId) return false;
   if (params.storeCatId === cate.id) return true;
   return Array.isArray(cate.children) && cate.children.some((sec) => sec.id === params.storeCatId);
 }
 
-function formatGrade(grade) {
+function formatGrade(grade: number | string | null | undefined) {
   if (grade === null || grade === undefined || grade === "") return 100;
   const num = Number(grade);
   if (Number.isNaN(num)) return 100;
@@ -344,13 +350,13 @@ function formatGrade(grade) {
 }
 
 // 分页 修改页码
-function changePageNum(val) {
+function changePageNum(val: number) {
   params.pageNumber = val;
   getGoodsList();
 }
 
 // 分页 修改页数
-function changePageSize(val) {
+function changePageSize(val: number) {
   params.pageNumber = 1;
   params.pageSize = val;
   getGoodsList();
@@ -420,7 +426,7 @@ async function getIMDetailMethods() {
 }
 
 // 跳转im客服（原 talkIm mixin）
-async function IMService(id, goodsId, skuId) {
+async function IMService(id?: Id | null, goodsId?: Id | null, skuId?: Id | null) {
   if (!storage.getItem("accessToken")) {
     promptLogin();
     return;

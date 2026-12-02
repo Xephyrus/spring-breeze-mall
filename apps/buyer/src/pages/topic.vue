@@ -15,7 +15,7 @@ const route = useRoute()
 
 const pageData = ref("")
 
-async function init(id) {
+async function init(id: string | number) {
   const res = await getTopicData(id)
   if (res.success) {
     // 直接复用首页就行
@@ -28,8 +28,7 @@ async function init(id) {
 
 onMounted(() => {
   // 接收id进行查询
-  const id = route.query.id
-  init(id)
+  init(String(route.query.id ?? ""))
 })
 </script>
 

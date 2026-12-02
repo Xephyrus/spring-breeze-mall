@@ -84,18 +84,25 @@ import { Message, Modal } from "@/utils/message";
 import { Key, Link } from '@element-plus/icons-vue';
 // import { getPwdStatus } from '@/api/account';
 import storage from '@/plugins/storage'
+import { asArray } from '@/types/vo/common';
 import { bindThirdAccount, getThirdAccountBindList, getWechatH5QrCode, unbindThirdAccount } from '@/api/login.js'
 
 defineOptions({ name: 'account-safe' });
 
 const router = useRouter();
 
+/** 可绑定的第三方账号类型 */
+interface ThirdAccountType {
+  type: string;
+  label: string;
+}
+
 const pwdStatus = ref('');
 const connectLoading = ref(false);
 const bindModalVisible = ref(false);
 const bindSubmitLoading = ref(false);
 const connectBoundTypes = ref<string[]>([]);
-const thirdAccountTypes = ref<Array<{ type: string; label: string }>>([
+const thirdAccountTypes = ref<ThirdAccountType[]>([
   { type: 'WECHAT', label: '微信' }
 ]);
 const qrCodeLoading = ref(false);
@@ -141,7 +148,7 @@ function getPwdStatus () {}
 //     }
 //   });
 // }
-function isBound (type) {
+function isBound (type: string) {
   return connectBoundTypes.value.includes(type)
 }
 function refreshConnectBinds () {
@@ -149,14 +156,14 @@ function refreshConnectBinds () {
   return getThirdAccountBindList()
     .then(res => {
       if (res && res.success) {
-        connectBoundTypes.value = Array.isArray(res.result) ? res.result : []
+        connectBoundTypes.value = asArray<string>(res.result)
       }
     })
     .finally(() => {
       connectLoading.value = false
     })
 }
-function openBindModal (item) {
+function openBindModal (item: ThirdAccountType) {
   bindForm.type = item.type
   bindForm.typeLabel = item.label
   bindForm.unionID = ''
@@ -247,7 +254,7 @@ function submitBind () {
       bindSubmitLoading.value = false
     })
 }
-function confirmUnbind (item) {
+function confirmUnbind (item: ThirdAccountType) {
   Modal.confirm({
     title: '解绑确认',
     content: `<p>确定解绑 ${item.label} 吗？</p>`,

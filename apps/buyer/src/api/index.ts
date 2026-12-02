@@ -1,5 +1,6 @@
 import request, { Method } from "@/plugins/request.js";
 import type { Query, BuyerResponse } from "@/types/api";
+import type { TokenPair } from "@/types/vo/domain";
 
 /**
  * 获取首页专题数据
@@ -57,9 +58,11 @@ export function pageData(params: Query = {}): Promise<BuyerResponse> {
 }
 
 /**
- * 刷新token
+ * 刷新 token
+ *
+ * 接口返回新的令牌对，所以把 `TokenPair` 作为泛型参数带出来。
  */
-export function handleRefreshToken(token: Query): Promise<BuyerResponse> {
+export function handleRefreshToken(token: string): Promise<BuyerResponse<TokenPair>> {
   return request({
     url: `/buyer/passport/member/refresh/${token}`,
     method: Method.GET,

@@ -1,4 +1,5 @@
 import type { Query, BuyerResponse } from "@/types/api";
+import type { Id } from "@/types/vo/domain";
 import request, {
   Method
 } from '@/plugins/request.js';
@@ -258,7 +259,7 @@ export function receiptSelect(params: Query = {}): Promise<BuyerResponse> {
  * 设置自提地址ID
  * @param addressId
  */
- export function setStoreAddressId(storeAddressId: string | number, way: Query) {
+ export function setStoreAddressId(storeAddressId: Id, way: string) {
   return request({
     url: `/buyer/trade/carts/storeAddress?storeAddressId=${storeAddressId}&way=${way}`,
     method: Method.GET,

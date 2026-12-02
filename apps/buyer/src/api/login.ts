@@ -55,14 +55,14 @@ export function getMemberMsg(params: Query = {}): Promise<BuyerResponse> {
 /**
  * 第三方登录 支付宝，微博，qq,微信
  */
-export function webLogin(type: Query): void {
+export function webLogin(type: string): void {
   window.open(`${buyerUrl}/buyer/passport/connect/connect/login/web/${type}`, 'blank');
 }
 
 /**
  * 第三方登录成功 回调接口
  */
-export function loginCallback(uuid: Query): Promise<BuyerResponse> {
+export function loginCallback(uuid: string): Promise<BuyerResponse> {
   return request({
     url: `/buyer/passport/connect/connect/result?state=${uuid}`,
     method: Method.GET,

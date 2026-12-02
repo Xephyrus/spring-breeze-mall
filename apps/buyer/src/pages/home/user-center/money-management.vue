@@ -308,7 +308,7 @@ function init() {
     }
   });
 }
-function tabPaneChange(v) {
+function tabPaneChange(v: string) {
   activeWalletTab.value = v;
   if (v === 'recharge') {
     getRechargeData();
@@ -321,7 +321,7 @@ function tabPaneChange(v) {
   }
 }
 // 页签切换
-function handleTabChange(index) {
+function handleTabChange(index: number) {
   tabPaneChange(walletTabKeys[index]);
 }
 // 充值记录
@@ -340,49 +340,49 @@ function getWithdrawApplyData() {
     }
   });
 }
-function rechargeStatusText (status) {
-  const map = { PAID: '已付款', UNPAID: '未付款', CANCEL: '已取消' }
-  return map[status] || status || '—'
+function rechargeStatusText (status?: string): string {
+  const map: Record<string, string> = { PAID: '已付款', UNPAID: '未付款', CANCEL: '已取消' }
+  return (status && map[status]) || status || '—'
 }
-function rechargeWayText (way) {
-  const map = { ALIPAY: '支付宝', WECHAT: '微信', BANK_TRANSFER: '线下转账' }
-  return map[way] || way || '—'
+function rechargeWayText (way?: string): string {
+  const map: Record<string, string> = { ALIPAY: '支付宝', WECHAT: '微信', BANK_TRANSFER: '线下转账' }
+  return (way && map[way]) || way || '—'
 }
-function withdrawStatusText (status) {
-  const map = {
+function withdrawStatusText (status?: string): string {
+  const map: Record<string, string> = {
     APPLY: '申请中',
     VIA_AUDITING: '审核通过',
     SUCCESS: '提现成功',
     ERROR: '提现失败'
   }
-  return map[status] || '审核拒绝'
+  return (status && map[status]) || '审核拒绝'
 }
 // 余额日志
-function changePage(v) {
+function changePage(v: number) {
   walletForm.pageNumber = v;
   init();
 }
-function changePageSize(v) {
+function changePageSize(v: number) {
   walletForm.pageNumber = 1;
   walletForm.pageSize = v;
   init();
 }
 // 充值记录
-function rechargeChangePage(v) {
+function rechargeChangePage(v: number) {
   rechargeForm.pageNumber = v;
   getRechargeData();
 }
-function rechargeChangePageSize(v) {
+function rechargeChangePageSize(v: number) {
   rechargeForm.pageNumber = 1;
   rechargeForm.pageSize = v;
   getRechargeData();
 }
 // 提现记录
-function withdrawChangePage(v) {
+function withdrawChangePage(v: number) {
   withdrawApplyForm.pageNumber = v;
   getWithdrawApplyData();
 }
-function withdrawChangePageSize(v) {
+function withdrawChangePageSize(v: number) {
   withdrawApplyForm.pageNumber = 1;
   withdrawApplyForm.pageSize = v;
   getWithdrawApplyData();

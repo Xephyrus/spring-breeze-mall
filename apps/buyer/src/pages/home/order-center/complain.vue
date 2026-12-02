@@ -94,6 +94,13 @@ interface ComplainReasonRow {
   [key: string]: unknown;
 }
 
+/** el-upload 成功回调的响应体（后端统一返回 { success, message, result }） */
+interface UploadResponse {
+  success?: boolean;
+  message?: string;
+  result?: string;
+}
+
 const route = useRoute();
 const router = useRouter();
 const instance = getCurrentInstance();
@@ -114,7 +121,7 @@ const reasonList = ref<ComplainReasonRow[]>([]); // 投诉原因
 
 function getOrderDetail() { // 获取订单详情
   // orderDetail 的入参类型是通用 Query（被多个页面共用），这里实际拼进 URL 的是订单号
-  orderDetail(String(route.query.sn ?? "") as unknown as Query).then(res => {
+  orderDetail(String(route.query.sn ?? "")).then(res => {
     const detail = asVo<ComplainOrderDetail>(res.result);
     if (detail.order?.orderStatus === 'CANCELLED') {
       Message.warning('订单已取消，无法发起投诉');
@@ -156,7 +163,7 @@ function save() { // 提交投诉信息
   })
 }
 
-function goGoodsDetail(skuId, goodsId) { // 跳转商品详情
+function goGoodsDetail(skuId?: Id, goodsId?: Id) { // 跳转商品详情
   let routerUrl = router.resolve({
     path: '/goods-detail',
     query: {skuId, goodsId}
@@ -164,18 +171,18 @@ function goGoodsDetail(skuId, goodsId) { // 跳转商品详情
   window.open(routerUrl.href, '_blank')
 }
 
-function handleView(name) { // 预览图片
+function handleView(name: string) { // 预览图片
   previewImage.value = name;
   visible.value = true;
 }
 
-function handleRemove(index) { // 移除图片
+function handleRemove(index: number) { // 移除图片
   orderGoods.value.uploadList.splice(index, 1)
   instance?.proxy?.$forceUpdate()
 }
 
-function handleSuccess(res, file) { // 上传成功回调
-  orderGoods.value.uploadList.push(res.result)
+function handleSuccess(res: UploadResponse, file: unknown) { // 上传成功回调
+  orderGoods.value.uploadList.push(asString(res.result))
   instance?.proxy?.$forceUpdate()
 }
 

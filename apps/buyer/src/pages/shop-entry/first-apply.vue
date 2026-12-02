@@ -213,6 +213,31 @@ import { buyerUrl } from '@/plugins/request.js';
 import type { ShopEntryForm, VoRow } from '@/types/vo/common';
 const FIRST_APPLY_DRAFT_KEY = 'shopEntryFirstDraft';
 
+/** 地区选择器返回的单个地区节点（multiple-map 组件按层级给出） */
+interface MapRegionNode {
+  id?: string | number;
+  name?: string;
+}
+
+/** 高德地图选点结果 */
+interface MapPickedAddress {
+  addr?: string;
+  addrId?: string;
+  address?: string;
+}
+
+/** 地图组件 callback 事件载荷：地区选择（select）或地图选点（map） */
+type MapCallbackPayload =
+  | { type: "select"; data: MapRegionNode[] }
+  | { type: "map"; data: MapPickedAddress };
+
+/** el-upload 成功回调的响应体（后端统一返回 { success, message, result }） */
+interface UploadResponse {
+  success?: boolean;
+  message?: string;
+  result?: string;
+}
+
 const emit = defineEmits(['change']);
 const props = defineProps({
   content: {
@@ -292,10 +317,10 @@ function openMap() {
 }
 
 // 获取店铺地址
-function getAddress(val){
+function getAddress(val: MapCallbackPayload){
   if(val.type === 'select'){
-    const paths = val.data.map(item => item.name).join(',')
-    const ids = val.data.map(item => item.id).join(',')
+    const paths = val.data.map((item) => item.name).join(',')
+    const ids = val.data.map((item) => item.id).join(',')
     form.value['companyAddressIdPath'] = ids
     form.value['companyAddressPath'] = paths
   }else{
@@ -328,7 +353,7 @@ function next () {
 }
 
 // 上传之前
-function beforeUpload (file) {
+function beforeUpload (file: File) {
   uploadLoading.value = true;
   if ((form.value.licencePhoto?.length ?? 0) >= 1) {
     Message.warning('最多上传一张图片')
@@ -338,7 +363,7 @@ function beforeUpload (file) {
   return validateUploadFile(file);
 }
 // 上传之前
-function beforeUpload1 (file) {
+function beforeUpload1 (file: File) {
   uploadLoading1.value = true;
   if ((form.value.legalPhoto?.length ?? 0) >= 2) {
     Message.warning('最多上传两张图片')
@@ -347,7 +372,7 @@ function beforeUpload1 (file) {
   }
   return validateUploadFile(file);
 }
-function validateUploadFile (file) {
+function validateUploadFile (file: File) {
   const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif'];
   const isAllowedType = allowedTypes.includes(file.type);
   const isLt2M = file.size / 1024 / 1024 < 2;
@@ -366,7 +391,7 @@ function validateUploadFile (file) {
   return true;
 }
 // 上传成功回调（el-upload 只认 HTTP 状态码，业务失败 success:false 也会进这里，需要判断）
-function handleSuccess (res, file) {
+function handleSuccess (res: UploadResponse, file: unknown) {
   uploadLoading.value = false;
   if (res && res.success && res.result) {
     form.value.licencePhoto = [res.result];
@@ -375,7 +400,7 @@ function handleSuccess (res, file) {
   }
 }
 // 上传成功回调
-function handleSuccess1 (res, file) {
+function handleSuccess1 (res: UploadResponse, file: unknown) {
   uploadLoading1.value = false;
   if (res && res.success && res.result) {
     (form.value.legalPhoto ??= []).push(res.result);
@@ -384,7 +409,7 @@ function handleSuccess1 (res, file) {
   }
 }
 // 上传失败（非 2xx：err.message 通常是响应体字符串，尝试解析出服务端提示）
-function uploadErr (err) {
+function uploadErr (err: Error) {
   uploadLoading.value = false;
   uploadLoading1.value = false;
   let msg = '上传失败，请重试';
@@ -395,7 +420,7 @@ function uploadErr (err) {
   Message.error(msg);
 }
 // 图片查看
-function handleView (item) {
+function handleView (item: string) {
   previewPicture.value = item;
   visible.value = true;
 }
@@ -404,13 +429,13 @@ function handleRemove (index: number, listName: 'licencePhoto' | 'legalPhoto') {
   const list = form.value[listName];
   if (Array.isArray(list)) list.splice(index, 1);
 }
-function normalizeLicencePhoto (value) {
+function normalizeLicencePhoto (value: string | string[] | undefined) {
   if (Array.isArray(value)) {
     return value.length ? value[0] : '';
   }
   return value ? String(value).split(',').filter(Boolean)[0] || '' : '';
 }
-function initFormFromContent(content) {
+function initFormFromContent(content?: Record<string, unknown>) {
   if (!content || !Object.keys(content).length) return;
   form.value = JSON.parse(JSON.stringify(content));
   form.value.legalPhoto = content.legalPhoto

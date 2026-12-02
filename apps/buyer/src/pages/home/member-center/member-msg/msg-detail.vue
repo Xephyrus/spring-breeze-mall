@@ -63,7 +63,7 @@ function loadDetail () {
   })
 }
 
-function readCache (id): MemberMessage | null {
+function readCache (id: string): MemberMessage | null {
   try {
     const raw = sessionStorage.getItem(CACHE_KEY)
     if (!raw) return null

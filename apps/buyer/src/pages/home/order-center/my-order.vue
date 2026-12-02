@@ -203,9 +203,10 @@
 </template>
 
 <script setup lang="ts">
-import { asArray, asPage } from "@/types/vo/common";
-import type { Id, OrderRow, PageQuery } from "@/types/vo/common";
+import { asArray, asPage, asString } from "@/types/vo/common";
+import type { AfterSaleRow, Id, OrderItem, OrderRow, PageQuery } from "@/types/vo/common";
 import type { OrderAllowOperation } from "@/types/vo/domain";
+import type { Query } from "@/types/api";
 import { catchHandledRequestError } from "@/utils/requestError";
 import { onMounted, reactive, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
@@ -214,12 +215,22 @@ import { getOrderList, sureReceived, cancelOrder, delOrder as deleteOrder } from
 import { afterSaleReason } from '@/api/member';
 import { orderStatusList, afterSaleStatusList } from '../enumeration.js'
 
+/** 订单商品行：列表接口还会返回商品名与退款标记 */
+interface MyOrderItem extends OrderItem {
+  /** 列表接口返回的商品名（详情接口叫 goodsName） */
+  name?: string;
+  /** 退款标记：ALL_REFUND / PART_REFUND / NO_REFUND / REFUNDING */
+  isRefund?: string;
+  flowPrice?: string | number;
+}
+
 /** 订单列表行：订单行 + 售后混排字段 */
 interface MyOrderRow extends OrderRow {
   isAfterSale?: boolean;
   serviceSn?: string;
   serviceStatus?: string;
   allowOperationVO?: OrderAllowOperation;
+  orderItems?: MyOrderItem[];
 }
 
 /** 列表查询参数：固定 tag，其余沿用通用分页查询 */
@@ -235,6 +246,9 @@ interface CancelReasonRow {
   reason?: string;
   [key: string]: unknown;
 }
+
+/** el-tag 支持的语义色（与 element-plus TagProps.type 对齐） */
+type TagType = "primary" | "success" | "warning" | "info" | "danger";
 
 defineOptions({ name: 'my-order' });
 
@@ -271,11 +285,11 @@ const cancelAvail = ref(false); // 取消订单modal控制
 const cancelReason = ref<CancelReasonRow[]>([]); // 取消订单原因
 
 // 退款状态枚举
-function isGiftItem(goods) {
+function isGiftItem(goods?: MyOrderItem) {
   if (!goods) return false;
   return goods.promotionType === 'GIFT' || (Number(goods.flowPrice) === 0 && goods.promotionType === 'GIFT');
 }
-function refundPriceList(status) {
+function refundPriceList(status?: string) {
   switch (status) {
     case 'ALL_REFUND':
       return "全部退款";
@@ -289,12 +303,12 @@ function refundPriceList(status) {
       return "";
   }
 }
-function canShowRefundTag (order, goods) {
+function canShowRefundTag (order?: MyOrderRow, goods?: MyOrderItem) {
   // 未支付订单未发生资金交易，不展示退款标签
   if (!order || order.payStatus !== 'PAID') return false;
   return !!refundPriceList(goods?.isRefund);
 }
-function goodsDetail (skuId, goodsId) {
+function goodsDetail (skuId?: Id, goodsId?: Id) {
   // 跳转商品详情
   let routeUrl = router.resolve({
     path: '/goods-detail',
@@ -314,7 +328,7 @@ function applyRouteTag () {
   params.pageNumber = 1;
 }
 // 切换订单状态
-function change (index) {
+function change (index: number) {
   activeOrderTab.value = index;
   params.pageNumber = 1;
   delete params.commentStatus;
@@ -330,35 +344,37 @@ function change (index) {
   getList()
 }
 // 跳转店铺首页
-function shopPage (id) {
+function shopPage (id?: Id) {
   router.push({
     path: '/merchant',
     query: { id: id }
   });
 }
-function orderDetail (sn) {
+function orderDetail (sn?: string) {
   router.push({ name: 'order-detail', query: {sn} });
 }
-function goAfterSaleDetail (sn) {
+function goAfterSaleDetail (sn?: string) {
   router.push({ name: 'after-sale-detail', query: { sn } });
 }
-function received (sn) { // 确认收货
-  sureReceived(sn).then(res => {
+function received (sn?: string) { // 确认收货
+  // sureReceived 的入参类型是通用 Query，这里实际拼进 URL 的是订单号
+  sureReceived(String(sn ?? "")).then(res => {
     if (res.success) {
       Message.success('确认收货成功')
       getList()
     }
   })
 }
-function goPay (sn) { // 去支付
+function goPay (sn?: string) { // 去支付
   router.push({path: '/payment', query: {orderType: 'ORDER', sn}});
 }
-function delOrder (sn) { // 删除订单
+function delOrder (sn?: string) { // 删除订单
   Modal.confirm({
     title: '删除订单',
     content: '<p>确认删除当前订单吗？</p>',
     onOk: () => {
-      deleteOrder(sn).then(res => {
+      // delOrder 的入参类型是通用 Query，这里实际拼进 URL 的是订单号
+      deleteOrder(String(sn ?? "")).then(res => {
         if (res.success) {
           Message.success('删除成功');
           getList()
@@ -396,7 +412,7 @@ function getList () {
     if (version === listRequestVersion) spinShow.value = false;
   });
 }
-function mapAfterSaleOrder (item) {
+function mapAfterSaleOrder (item: AfterSaleRow) {
   return {
     ...item,
     isAfterSale: true,
@@ -417,19 +433,19 @@ function mapAfterSaleOrder (item) {
     allowOperationVO: {},
   }
 }
-function changePageNum (val) { // 修改页码
+function changePageNum (val: number) { // 修改页码
   params.pageNumber = val;
   getList()
 }
-function changePageSize (val) { // 修改页数
+function changePageSize (val: number) { // 修改页数
   params.pageNumber = 1;
   params.pageSize = val;
   getList()
 }
-function handleCancelOrder (sn) {
+function handleCancelOrder (sn?: string) {
   // 取消订单
   cancelIsPickup.value = !!orderList.value.find(order => order.sn === sn)?.pickupCardId;
-  cancelParams.orderSn = sn;
+  cancelParams.orderSn = sn ?? "";
   afterSaleReason('CANCEL').then(res => {
     if (res.success) {
       cancelReason.value = asArray<CancelReasonRow>(res.result);
@@ -447,16 +463,16 @@ function sureCancel () { // 确定取消
     }
   })
 }
-function filterOrderStatus (status) { // 获取订单状态中文
+function filterOrderStatus (status?: string) { // 获取订单状态中文
   const ob = orderStatusList.filter(e => { return e.status === status });
   return ob && ob[0] ? ob[0].name : status
 }
-function filterAfterSaleStatus (status) {
+function filterAfterSaleStatus (status?: string) {
   const ob = afterSaleStatusList.filter(e => e.status === status);
   return ob && ob[0] ? ob[0].name : status
 }
-function statusTagType (status) { // 订单/售后状态对应标签类型
-  const map = {
+function statusTagType (status?: string) { // 订单/售后状态对应标签类型
+  const map: Record<string, TagType> = {
     UNPAID: 'warning', WAIT_PAY: 'warning', PAID: 'warning',
     UNDELIVERED: 'warning', PARTS_DELIVERED: 'warning', DELIVERED: 'warning',
     WAIT_SHIP: 'warning', WAIT_USE: 'warning', TAKE: 'warning', STAY_PICKED_UP: 'warning',
@@ -464,17 +480,18 @@ function statusTagType (status) { // 订单/售后状态对应标签类型
     COMPLETED: 'success', COMPLETE: 'success',
     CANCELLED: 'info', CANCEL: 'info'
   }
-  return map[status] || 'info'
+  return (status ? map[status] : undefined) ?? 'info'
 }
-function paymentLabel (order) {
-  const map = {
+function paymentLabel (order: MyOrderRow) {
+  const map: Record<string, string> = {
     WECHAT: '微信支付',
     ALIPAY: '支付宝',
     WALLET: '余额支付',
     BANK_TRANSFER: '线下转账'
   }
-  if (order.paymentMethod && map[order.paymentMethod]) {
-    return map[order.paymentMethod]
+  const method = asString(order.paymentMethod);
+  if (method && map[method]) {
+    return map[method]
   }
   if (order.orderStatus === 'CANCELLED') {
     return ''
@@ -484,7 +501,7 @@ function paymentLabel (order) {
   }
   return ''
 }
-function isUnpaid (order) {
+function isUnpaid (order: MyOrderRow) {
   return (order.payStatus === 'UNPAID' || order.orderStatus === 'UNPAID') && order.orderStatus !== 'CANCELLED'
 }
 

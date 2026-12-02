@@ -66,7 +66,7 @@ const payWayName = computed(() => {
   return params.value.paymentMethod === 'ALIPAY' ? '支付宝' : '微信';
 });
 
-function formatPayError (rawMessage) {
+function formatPayError (rawMessage?: string) {
   const message = (rawMessage || '').trim();
   if (!message || message === '支付业务异常，请稍后重试') {
     return `${payWayName.value}支付暂不可用，请稍后重试或选择其他支付方式`;

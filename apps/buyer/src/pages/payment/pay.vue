@@ -419,7 +419,7 @@ interface CouponWrapper {
 }
 
 const selectedStoreAddress = ref<StoreAddressRow>({});
-const selectMethod = ref('');
+const selectMethod = ref<AddressRow | null>(null);
 const stepIndex = ref(1); // 顶部步骤条状态
 const invoiceAvailable = ref(false); // 发票编辑按钮
 const showEditBtn = ref<string | number>(""); // 鼠标移入：地址用 index，配送方式用 value
@@ -467,7 +467,7 @@ const giftCardDeductItems = ref<VoRow[]>([]); // 已选礼品卡抵扣明细（T
 const tradeGiftCardDeductTotal = ref<number | string | null>(null); // TradeDTO.giftCardDeductTotal
 const selectedGiftCardCredentialIds = ref<IdList>([]); // 已选凭证 id，与 deductItems 同步
 // 各店铺备注输入框组件实例，key 为 remarkKey(shop)
-const remarkInputRefs = {};
+const remarkInputRefs: Record<string, unknown> = {};
 
 const hasInvoiceInfo = computed(() => {
   const title =
@@ -555,9 +555,9 @@ function getAddress() {
 async function getDistribution() {
   try {
     let shopRes = await shippingMethodList({ way: String(route.query.way ?? '') });
-    let shopList;
+    let shopList: string[] = [];
     if (shopRes.success) {
-      shopList = shopRes.result || [];
+      shopList = asArray<string>(shopRes.result);
       let way: Array<{ value: string; label: string }> = [];
       shippingWay.forEach((item) => {
         shopList.forEach((child) => {
@@ -699,38 +699,41 @@ function getGoodsDetail() {
       console.warn("获取结算数据失败", err);
     });
 }
-function syncGiftCardSelectionFromCart(result) {
+function syncGiftCardSelectionFromCart(result: Record<string, unknown>) {
   if (!result) {
     selectedGiftCardCredentialIds.value = [];
     return;
   }
-  const selectedIds = result.selectedGiftCardIds;
-  if (Array.isArray(selectedIds) && selectedIds.length) {
+  const selectedIds = asArray<Id>(result.selectedGiftCardIds);
+  if (selectedIds.length) {
     selectedGiftCardCredentialIds.value = selectedIds
       .map((id) => (id != null && id !== "" ? String(id) : ""))
       .filter(Boolean);
     return;
   }
-  const items = Array.isArray(result.giftCardDeductItems) ? result.giftCardDeductItems : [];
+  const items = asArray<Record<string, unknown>>(result.giftCardDeductItems);
   if (items.length) {
     selectedGiftCardCredentialIds.value = items
       .map((it) => (it.credentialId != null && it.credentialId !== "" ? String(it.credentialId) : ""))
       .filter(Boolean);
     return;
   }
-  const pd = result.priceDetailDTO || {};
+  const pd = asObject(result.priceDetailDTO);
+  const selectedGiftCard = asObject(result.selectedGiftCard);
+  const giftCardCashSelected = asObject(result.giftCardCashSelected);
   const id =
     result.selectedGiftCardCredentialId ||
     result.usedGiftCardCredentialId ||
     pd.selectedGiftCardCredentialId ||
     pd.usedGiftCardCredentialId ||
-    (result.selectedGiftCard && (result.selectedGiftCard.id || result.selectedGiftCard.credentialId)) ||
-    (result.giftCardCashSelected && result.giftCardCashSelected.id) ||
+    selectedGiftCard.id ||
+    selectedGiftCard.credentialId ||
+    giftCardCashSelected.id ||
     null;
   selectedGiftCardCredentialIds.value =
     id != null && id !== "" ? [String(id)] : [];
 }
-function formatGiftFaceValue(val) {
+function formatGiftFaceValue(val: string | number | null | undefined) {
   if (val == null || val === "") {
     return "—";
   }
@@ -740,9 +743,12 @@ function formatGiftFaceValue(val) {
   }
   return Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/\.?0+$/, "");
 }
-function formatGiftExpire(row) {
-  const t = row && row.expireTime;
+function formatGiftExpire(row: GiftCardRow) {
+  const t = row.expireTime;
   if (!t) {
+    return "长期有效";
+  }
+  if (typeof t !== "string" && typeof t !== "number") {
     return "长期有效";
   }
   const d = new Date(t);
@@ -757,7 +763,7 @@ function formatGiftExpire(row) {
   const day = String(d.getDate()).padStart(2, "0");
   return `${y}-${m}-${day} 到期`;
 }
-function toggleGiftCard(item) {
+function toggleGiftCard(item: GiftCardRow) {
   if (!item || item.id == null || item.id === "") {
     return;
   }
@@ -767,14 +773,14 @@ function toggleGiftCard(item) {
     useGiftCard(item.id, true);
   }
 }
-function isGiftCardSelected(item) {
+function isGiftCardSelected(item: GiftCardRow) {
   if (!item || !selectedGiftCardCredentialIds.value.length) {
     return false;
   }
   const id = item.id != null ? String(item.id) : "";
   return id && selectedGiftCardCredentialIds.value.includes(id);
 }
-function useGiftCard(credentialId, used) {
+function useGiftCard(credentialId: Id | undefined, used: boolean) {
   const params: Query = {
     way: String(route.query.way ?? ''),
     used,
@@ -841,34 +847,36 @@ function getCouponNum() {
     console.warn("获取可用优惠券数量失败", err);
   });
 }
-function remarkKey(shop) {
-  return shop.storeId || shop.storeName;
+function remarkKey(shop: PayCartShop): string {
+  return String(shop.storeId || shop.storeName || "");
 }
-function remarkInputRef(shop) {
-  return (el) => {
+function remarkInputRef(shop: PayCartShop) {
+  return (el: unknown) => {
     remarkInputRefs[remarkKey(shop)] = el;
   };
 }
-function isRemarkOpen(shop) {
+function isRemarkOpen(shop: PayCartShop) {
   return !!remarkEditing.value[remarkKey(shop)];
 }
-function openRemark(shop) {
+function openRemark(shop: PayCartShop) {
   const key = remarkKey(shop);
   remarkEditing.value = { ...remarkEditing.value, [key]: true };
   nextTick(() => {
     const input = remarkInputRefs[remarkKey(shop)];
-    const target = Array.isArray(input) ? input[0] : input;
-    target?.focus?.();
+    const target: unknown = Array.isArray(input) ? input[0] : input;
+    if (target && typeof target === "object" && "focus" in target && typeof target.focus === "function") {
+      target.focus();
+    }
   });
 }
-function closeRemark(shop) {
+function closeRemark(shop: PayCartShop) {
   if (shop.remark) {
     shop.remark = String(shop.remark).trim();
   }
   const key = remarkKey(shop);
   remarkEditing.value = { ...remarkEditing.value, [key]: false };
 }
-function selectAddress(item) {
+function selectAddress(item: AddressRow) {
   // 选择地址
   let params = {
     way: String(route.query.way ?? ''),
@@ -885,11 +893,12 @@ function selectAddress(item) {
     console.warn("选择收货地址失败", err);
   });
 }
-function selectStoreAddress(item) {
+function selectStoreAddress(item: StoreAddressRow) {
   // 选择自提地址
+  if (item.id == null) return;
   // 接口签名把 way 声明为 Query，但实现是拼进 URL 的字符串（见 api/cart.ts），
   // 在 API 边界用 unknown 断言桥接签名与实际类型，不改请求行为
-  setStoreAddressId(item.id, String(route.query.way ?? "") as unknown as Query).then((res) => {
+  setStoreAddressId(item.id, String(route.query.way ?? "")).then((res) => {
     if (res.success) {
       Message.success("选择自提地址成功");
       selectedStoreAddress.value = item;
@@ -900,7 +909,7 @@ function selectStoreAddress(item) {
     console.warn("选择自提地址失败", err);
   });
 }
-function selectDeliverMethod(item) {
+function selectDeliverMethod(item: { value: string; label: string }) {
   let params = {
     way: String(route.query.way ?? ''),
     shippingMethod: item.value,
@@ -919,22 +928,24 @@ function selectDeliverMethod(item) {
 function isCouponUsed(id: Id | undefined): boolean {
   return id != null && usedCouponId.value.includes(id);
 }
-function editAddress(id) {
+function editAddress(id?: Id) {
   // 编辑地址
-  addrId.value = id;
+  addrId.value = String(id ?? "");
   address.value?.show();
 }
 function addrChange() {
   // 添加，编辑地址回显
   getAddress();
 }
-function delAddress(item) {
+function delAddress(item: AddressRow) {
   // 删除地址
+  const addressId = item.id;
+  if (addressId == null) return;
   Modal.confirm({
     title: "提示",
     content: "你确定删除这个收货地址",
     onOk: () => {
-      delMemberAddress(item.id).then((res) => {
+      delMemberAddress(addressId).then((res) => {
         if (res.success) {
           Message.success("删除成功");
           getAddress();
@@ -954,7 +965,7 @@ function getShopGifts(shop: PayCartShop): PayGiftItem[] {
   }
   return [];
 }
-function goGoodsDetail(skuId, goodsId) {
+function goGoodsDetail(skuId: Id | undefined, goodsId: Id | undefined) {
   // 跳转商品详情
   let routeUrl = router.resolve({
     path: "/goods-detail",
@@ -963,7 +974,7 @@ function goGoodsDetail(skuId, goodsId) {
   window.open(routeUrl.href, "_blank");
 }
 // 跳转店铺首页
-function goShopPage(id) {
+function goShopPage(id: Id | undefined) {
   router.push({
     path: "/merchant",
     query: { id: id },
@@ -989,7 +1000,7 @@ function editInvoice() {
   if (!invModal.value) return;
   invModal.value.invoiceAvailable = true;
 }
-function getInvMsg(item) {
+function getInvMsg(item?: unknown) {
   // 获取发票信息
   if (item) {
     init();
@@ -1043,10 +1054,10 @@ function pay() {
     });
 }
 // 优惠券可用范围
-function useScope(type, storeName) {
+function useScope(type?: string, storeName?: string) {
   let shop = "平台";
   let goods = "全部商品";
-  if (storeName !== "platform") shop = storeName;
+  if (storeName !== "platform") shop = String(storeName);
   switch (type) {
     case "ALL":
       goods = "全部商品";

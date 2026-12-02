@@ -85,10 +85,8 @@ declare module "vue" {
     onContextmenu?: (e: MouseEvent) => void;
     onKeyup?: (e: KeyboardEvent) => void;
     onKeydown?: (e: KeyboardEvent) => void;
-    onChange?: (value: unknown) => void;
-    onInput?: (value: unknown) => void;
     onSubmit?: (e: Event) => void;
-    onEnd?: (...args: unknown[]) => void;
+    /** 原生失焦：会在组件内冒泡（例如 el-form 上统一存草稿） */
     onFocusout?: (e: FocusEvent) => void;
     animation?: number;
     ghostClass?: string;

@@ -80,7 +80,7 @@
   </div>
 </template>
 <script setup lang="ts">
-import type { OrderItem, OrderRow } from "@/types/vo/common";
+import type { Id, OrderItem, OrderRow } from "@/types/vo/common";
 import { asString, asVo } from "@/types/vo/common";
 import { computed, onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
@@ -141,7 +141,7 @@ function hideBrokenImage(event: Event) { // 商品图加载失败时隐藏
   const target = event.target;
   if (target instanceof HTMLElement) target.style.visibility = "hidden";
 }
-function goGoodsDetail(skuId, goodsId) {
+function goGoodsDetail(skuId?: Id, goodsId?: Id) {
   // 跳转商品详情
   let routerUrl = router.resolve({
     path: "/goods-detail",
@@ -149,7 +149,7 @@ function goGoodsDetail(skuId, goodsId) {
   });
   window.open(routerUrl.href, "_blank");
 }
-function handleView(name) {
+function handleView(name: string) {
   // 预览图片
   previewImage.value = name;
   visible.value = true;

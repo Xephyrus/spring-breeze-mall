@@ -54,7 +54,7 @@ import { Message, Modal } from "@/utils/message";
 import {memberMsgList, readMemberMsg, delMemberMsg} from '@/api/member.js'
 import { useAppStore } from "@/stores/app";
 import { asPage, asVo } from "@/types/vo/common";
-import type { MemberMessage, PageData, PageQuery } from "@/types/vo/common";
+import type { Id, MemberMessage, PageData, PageQuery } from "@/types/vo/common";
 
 const router = useRouter();
 const appStore = useAppStore();
@@ -73,23 +73,23 @@ const activeStatusIndex = computed(() => {
   return index > -1 ? index : 0;
 });
 
-function statusChange (index) {
+function statusChange (index: number) {
   if (index === 0) { params.status = 'UN_READY' }
   if (index === 1) { params.status = 'ALREADY_READY' }
   if (index === 2) { params.status = 'ALREADY_REMOVE' }
   params.pageNumber = 1
   getList()
 }
-function changePage (v) {
+function changePage (v: number) {
   params.pageNumber = v;
   getList();
 }
-function changePageSize (v) {
+function changePageSize (v: number) {
   params.pageNumber = 1
   params.pageSize = v;
   getList();
 }
-function openDetail (row) {
+function openDetail (row: MemberMessage) {
   sessionStorage.setItem('buyer-member-message', JSON.stringify(row))
   router.push({ name: 'msg-detail', query: { id: row.id } })
 }
@@ -103,14 +103,16 @@ function getList () {
     }
   })
 }
-function setRead (id) {
+function setRead (id?: Id) {
+  if (id == null) return;
   readMemberMsg(id).then(res => {
     if (res.success) {
       getList()
     }
   })
 }
-function removeMessage (id) {
+function removeMessage (id?: Id) {
+  if (id == null) return;
   Modal.confirm({
     title: '确认删除',
     content: '确认要删除此消息?',

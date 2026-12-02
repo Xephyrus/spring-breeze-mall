@@ -143,6 +143,7 @@ import { Message, Modal } from "@/utils/message";
 import { afterSaleDetail, afterSaleLog, afterSaleReason, cancelAfterSale } from '@/api/member.js';
 import { afterSaleDelivery, getLogisticsCompany } from '@/api/order.js';
 import { afterSaleStatusList } from '../enumeration.js'
+import type { Query } from "@/types/api";
 
 /** 售后可操作项（后端按状态返回的按钮开关） */
 interface AfterSaleAllowOperation {
@@ -259,8 +260,8 @@ function getDetail () { // 售后详情
     }
   })
 }
-function getReason (type) { // 获取售后原因
-  afterSaleReason(type).then(res => {
+function getReason (type: string | number | undefined) { // 获取售后原因
+  afterSaleReason(type ?? "").then(res => {
     if (res.success) {
       reasonList.value = asArray<AfterSaleReasonRow>(res.result)
       reasonList.value.forEach(e => {
@@ -278,30 +279,31 @@ function getLog () { // 获取售后日志
     })
   })
 }
-function logDesc (log) {
+function logDesc (log: AfterSaleLogRow) {
   const operator = log.operatorName ? `操作人：${log.operatorName}` : ''
   return [operator, log.createTime].filter(Boolean).join('  ')
 }
-function shopPage (id) {
+function shopPage (id?: Id) {
   if (!id) return
   router.push({
     path: '/merchant',
     query: { id }
   })
 }
-function filterOrderStatus (status) { // 获取订单状态中文
+function filterOrderStatus (status?: string) { // 获取订单状态中文
   const ob = afterSaleStatusList.filter(e => { return e.status === status });
   if (ob.length) return ob[0].name
 }
-function perviewImg (img) { // 查看图片
+function perviewImg (img: string) { // 查看图片
   window.open(img, '_blank')
 }
-function cancel (sn) { // 取消售后申请
+function cancel (sn?: string) { // 取消售后申请
   Modal.confirm({
     title: '取消',
     content: '<p>确定取消此次售后申请吗？</p>',
     onOk: () => {
-      cancelAfterSale(sn).then(res => {
+      // cancelAfterSale 的入参类型是通用 Query，这里实际拼进 URL 的是售后单号
+      cancelAfterSale(String(sn ?? "")).then(res => {
         if (res.success) {
           Message.success('取消售后申请成功')
           getDetail()

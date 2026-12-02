@@ -252,7 +252,7 @@ function getTokenDebounce(): () => Promise<"success" | "fail"> {
     if (pending) return pending;
     const token = Storage.getItem("refreshToken") ?? "";
     if (!token) return Promise.resolve("fail");
-    pending = (handleRefreshToken(token as unknown as Query) as unknown as Promise<BuyerResponse<{ accessToken: string; refreshToken: string }>>)
+    pending = handleRefreshToken(token)
       .then((res) => {
         if (!res.success || !res.result?.accessToken || !res.result?.refreshToken) return "fail";
         Storage.setItem("accessToken", res.result.accessToken);

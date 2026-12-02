@@ -170,7 +170,7 @@ function signOutFun() { // 退出登录
   });
 }
 
-function goUserCenter(path) {
+function goUserCenter(path: string) {
   // 跳转我的订单，我的足迹、收藏等
   if (userInfo.value.username) {
     router.push({path: path});
@@ -218,7 +218,7 @@ function shopEntry() {
   });
 }
 
-function handleCartDropdownVisible(visible) {
+function handleCartDropdownVisible(visible: boolean) {
   if (visible) {
     getCartList();
   }

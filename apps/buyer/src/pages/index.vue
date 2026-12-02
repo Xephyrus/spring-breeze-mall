@@ -47,7 +47,7 @@
 </template>
 
 <script setup lang="ts">
-import { asDict, asArray } from "@/types/vo/common";
+import { asDict, asArray, asVo } from "@/types/vo/common";
 import type { CouponRow, VoRow } from "@/types/vo/common";
 import { onMounted, onUnmounted, ref, computed } from "vue";
 import Search from '@/components/search.vue';
@@ -60,6 +60,23 @@ import { DOUBLE11_PAGE_DOCUMENT } from '@/components/index-decorate/presets/doub
 import { seckillByDay } from '@/api/promotion';
 
 defineOptions({ name: "Index" });
+
+/** 首页装修楼层内的组件（v2 装修数据） */
+interface PageComponent {
+  type?: string;
+  options?: Record<string, unknown>;
+}
+/** 首页装修楼层行（v2 装修数据） */
+interface PageRow extends VoRow {
+  type?: string;
+  components?: PageComponent[];
+  options?: Record<string, unknown>;
+}
+/** 首页装修文档 */
+interface PageDocument extends VoRow {
+  version?: number | string;
+  list?: PageRow[];
+}
 
 const props = defineProps({
   pageData: {
@@ -82,29 +99,28 @@ const isVersion2 = computed(() => {
 });
 
 const searchHeaderOptions = computed(() => {
-  if (!Array.isArray(modelFormData.value?.list)) return {};
-  for (const row of modelFormData.value.list) {
-    if (Array.isArray(row.components)) {
-      const target = row.components.find(c => c && c.type === 'searchHeader');
-      if (target?.options) {
-        return target.options;
-      }
+  for (const row of asArray<PageRow>(modelFormData.value?.list)) {
+    const target = asArray<PageComponent>(row.components).find((c) => c && c.type === "searchHeader");
+    if (target?.options) {
+      return target.options;
     }
   }
   return {};
 });
 
-const hasComponentInV2 = (type) => {
-  if (!isVersion2.value || !Array.isArray(modelFormData.value?.list)) return false;
-  return modelFormData.value.list.some(r => r.components && r.components.some(c => c.type === type));
+const hasComponentInV2 = (type: string): boolean => {
+  if (!isVersion2.value) return false;
+  return asArray<PageRow>(modelFormData.value?.list).some((r) =>
+    asArray<PageComponent>(r.components).some((c) => c.type === type)
+  );
 };
 
 
 // 优惠券可用范围
-function useScope(type, storeName) {
+function useScope(type?: string, storeName?: string) {
   let shop = '平台';
   let goods = '全部商品';
-  if (storeName !== 'platform') shop = storeName;
+  if (storeName && storeName !== 'platform') shop = storeName;
   switch (type) {
     case 'ALL':
       goods = '全部商品';
@@ -142,12 +158,13 @@ function getcps() {
   getAutoCoup().then(res => { //调用自动发券
     if (res.success) {
       autoCoupList.value.push(...(asArray<CouponRow>(res.result) || []));
-      let objs = {};
+      const objs: Record<string, boolean> = {};
       autoCoupList.value = autoCoupList.value.reduce((cur, next) => {
         //对象去重
         if (next.id != undefined) {
-          if (!objs[next.id]) {
-            objs[next.id] = true;
+          const key = String(next.id);
+          if (!objs[key]) {
+            objs[key] = true;
             cur.push(next);
           }
         }
@@ -191,9 +208,10 @@ function getIndexData() {
   }
 }
 
-async function parsePageData(pageData) {
-  const dataJson = typeof pageData === "string" ? JSON.parse(pageData) : pageData;
-  if (!dataJson?.list?.length) {
+async function parsePageData(pageData: unknown) {
+  const dataJson: PageDocument = typeof pageData === "string" ? JSON.parse(pageData) : asVo<PageDocument>(pageData);
+  const rows = asArray<PageRow>(dataJson.list);
+  if (!rows.length) {
     return;
   }
   if (dataJson.version === 2 || dataJson.version === '2.0') {
@@ -202,25 +220,27 @@ async function parsePageData(pageData) {
   }
   // 秒杀活动不是装修的数据，需要调用接口判断是否有秒杀商品
   // 轮播图根据不同轮播，样式不同
-  for (let i = 0; i < dataJson.list.length; i++) {
-    let type = dataJson.list[i].type;
+  for (let i = 0; i < rows.length; i++) {
+    const row = rows[i];
+    const type = row.type;
     if (type === 'carousel2') {
       carouselLarge.value = true;
     } else if (type === 'carousel1') {
       carouselLarge.value = true;
       carouselOpacity.value = true;
     } else if (type === 'seckill') {
-      let seckill = await getListByDay();
-      dataJson.list[i].options.list = seckill;
+      const seckill = await getListByDay();
+      if (!row.options) row.options = {};
+      row.options.list = seckill;
     }
   }
   modelFormData.value = dataJson;
-  if (dataJson.list[1]) {
-    storage.setItem('navList', dataJson.list[1]);
+  if (rows[1]) {
+    storage.setItem('navList', String(rows[1]));
   }
   showNav.value = true;
-  if (dataJson.list[0]) {
-    topAdvert.value = dataJson.list[0];
+  if (rows[0]) {
+    topAdvert.value = rows[0];
   }
 }
 

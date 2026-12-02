@@ -134,13 +134,13 @@ watch(
 );
 
 // 没有评分或小于等于 0 时按满分展示
-function formatScore(value) {
+function formatScore(value: unknown) {
   const score = Number(value);
   if (!Number.isFinite(score) || score <= 0) return "5.00";
   return score.toFixed(2);
 }
 
-function loadStore(id) {
+function loadStore(id: string | number) {
   getStoreById(id).then((res) => {
     if (res.success && res.result) store.value = asVo<StoreRow>(res.result);
   }).catch((err) => {
@@ -149,7 +149,7 @@ function loadStore(id) {
 }
 
 // 按销量取店内商品，去掉当前商品，最多 4 个
-function loadRecommend(id) {
+function loadRecommend(id: string | number) {
   goodsList({
     storeId: id,
     pageNumber: 1,
@@ -167,7 +167,7 @@ function loadRecommend(id) {
 }
 
 // 同时有 token 和用户信息才查收藏，避免残留 userInfo 触发登录跳转
-function loadCollected(id) {
+function loadCollected(id: string | number) {
   if (!storage.getItem("accessToken") || !storage.getItem("userInfo")) return;
   isStoreCollection("STORE", id).then((res) => {
     if (res.success && res.result) collected.value = true;
@@ -181,7 +181,7 @@ function goStore() {
 }
 
 // 推荐商品新开详情页，店铺页仍在当前页打开
-function goGoods(item) {
+function goGoods(item: GoodsSku) {
   const href = router.resolve({
     path: "/goods-detail",
     query: { skuId: item.id, goodsId: item.goodsId },
@@ -217,7 +217,7 @@ async function getIMDetailMethods() {
 }
 
 // 跳转im客服（原 talkIm mixin；本组件无 storeMsg，mixin 的 storeMsg?.storeId 兜底恒为 undefined，等价于直接用传入的 id）
-async function IMService(id, goodsId, skuId) {
+async function IMService(id: string | number, goodsId: string | number, skuId: string | number) {
   if (!storage.getItem("accessToken")) {
     promptLogin();
     return;

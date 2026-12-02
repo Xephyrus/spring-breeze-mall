@@ -179,7 +179,7 @@ function loadMobile () {
   });
 }
 
-function normalizePwdError (message) {
+function normalizePwdError (message?: string) {
   if (!message) return '修改失败，请稍后重试';
   if (String(message).includes('旧密码') || String(message).includes('密码不正确')) {
     return '旧密码不正确';

@@ -129,7 +129,7 @@ const formRules = computed(() => {
   // 收票人邮箱可选：仅校验格式；提示文案须与手机区分，避免误用「请填写收票人手机」
   const receiptEmailRules = [
     {
-      validator (rule, val, cb) {
+      validator (rule: unknown, val: unknown, cb: (error?: string | Error) => void) {
         const s = val != null ? String(val).trim() : '';
         if (!s) {
           cb();
@@ -194,7 +194,7 @@ watch(() => props.invoiceData, (val) => {
     else type.value = 1;
   }
   // 兼容后端 receiptTitle 存「个人/单位」，实际名称在 personalName/companyName；旧数据名称可能只在 receiptTitle
-  const titleAsName = (t) => (t && t !== '个人' && t !== '单位' ? t : '');
+  const titleAsName = (t?: string) => (t && t !== '个人' && t !== '单位' ? t : '');
   if (invoice.value === 2) {
     invoiceForm.value.companyName = val.companyName || titleAsName(val.receiptTitle) || '';
   } else if (type.value === 2) {
@@ -215,7 +215,7 @@ watch(() => props.invoiceData, (val) => {
   }
 }, { deep: true, immediate: true });
 
-function onHeaderTypeChange (val) {
+function onHeaderTypeChange (val: unknown) {
   if (invoice.value === 1 && val === 1 && invoiceForm.value.personalName === '个人') {
     invoiceForm.value.personalName = '';
   }
@@ -224,7 +224,7 @@ function onHeaderTypeChange (val) {
   });
 }
 
-function onInvoiceKindChange (val) {
+function onInvoiceKindChange (val: unknown) {
   type.value = val === 2 ? 2 : 1;
   invoiceForm.value = {
     receiptTitle: '',

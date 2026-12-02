@@ -42,8 +42,8 @@ import { useRoute, useRouter } from "vue-router";
 import type { FormInstance } from "element-plus";
 import multipleMap from "@/components/map/multiple-map.vue";
 import * as RegExp from "@spring-breeze/shared/regexp";
-import { asVo } from "@/types/vo/common";
-import type { AddressRow, VoRow } from "@/types/vo/common";
+import { asId, asVo } from "@/types/vo/common";
+import type { AddressRow, Id, VoRow } from "@/types/vo/common";
 import {
   newMemberAddress,
   editMemberAddress,
@@ -81,6 +81,27 @@ const ruleInline = {
 const loading = ref(false); // 加载状态
 const mapMsg = ref<VoRow>({}); // 地图信息
 
+/** 地区选择器返回的单个地区节点（multiple-map 组件按层级给出） */
+interface MapRegionNode {
+  id?: Id;
+  name?: string;
+  /** 该地段中心点坐标，格式 "lng,lat" */
+  center?: string;
+}
+
+/** 高德地图选点结果（PositionPicker 成功回调固定带 position） */
+interface MapPickedAddress {
+  addr?: string;
+  addrId?: string;
+  address?: string;
+  position: { lat: string; lng: string };
+}
+
+/** 地图组件 callback 事件载荷：地区选择（select）或地图选点（map） */
+type MapCallbackPayload =
+  | { type: "select"; data: MapRegionNode[] }
+  | { type: "map"; data: MapPickedAddress };
+
 // 保存地址
 function save() {
   formRef.value?.validate((valid) => {
@@ -115,7 +136,7 @@ function save() {
     }
   });
 }
-function getAddrById(id) {
+function getAddrById(id: Id) {
   // 获取地址详情
   getAddrDetail(id).then((res) => {
     if (res.success) {
@@ -125,30 +146,28 @@ function getAddrById(id) {
     }
   });
 }
-function getAddress(val) {
+function getAddress(val: MapCallbackPayload) {
   // 获取地图选择信息
-  if(val.type === 'select'){
-    const paths = val.data.map(item => item.name).join(',')
-    const ids = val.data.map(item => item.id).join(',')
-    formData.value['address'] = paths
-    formData.value['consigneeAddressIdPath'] = ids
-    const coord = val.data[val.data.length - 1].center.split(',')
-    formData.value.lat = coord[1]
-    formData.value.lon = coord[0]
-  }else{
+  if (val.type === "select") {
+    const paths = val.data.map((item) => item.name).join(",");
+    const ids = val.data.map((item) => item.id).join(",");
+    formData.value["address"] = paths;
+    formData.value["consigneeAddressIdPath"] = ids;
+    const coord = String(val.data[val.data.length - 1]?.center ?? "").split(",");
+    formData.value.lat = coord[1];
+    formData.value.lon = coord[0];
+  } else {
     formData.value["address"] = val.data.addr;
     formData.value["consigneeAddressIdPath"] = val.data.addrId;
     formData.value["detail"] = val.data.address;
     formData.value.lat = val.data.position.lat;
     formData.value.lon = val.data.position.lng;
   }
-
-
 }
 
 onMounted(() => {
-  const id = route.query.id;
-  if (id) getAddrById(id);
+  const id = asId(route.query.id);
+  if (id != null) getAddrById(id);
 });
 </script>
 

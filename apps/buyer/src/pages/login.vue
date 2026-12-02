@@ -106,7 +106,7 @@
 </template>
 
 <script setup lang="ts">
-import { asVo } from "@/types/vo/common";
+import { asObject, asVo } from "@/types/vo/common";
 import type { LoginForm, MemberInfo, SmsLoginForm, TokenPair } from "@/types/vo/common";
 import type { Query } from "@/types/api";
 import type { FormInstance } from "element-plus";
@@ -273,9 +273,9 @@ function dispatchSms() {
     verifyStatus.value = false;
   });
 }
-function verifyChange(con) {
-  // 拼图验证码回显
-  if (!con.status) return;
+function verifyChange(con: unknown) {
+  // 拼图验证码回显：组件 change 事件回传 { status, distance }
+  if (!asObject(con).status) return;
 
   if (type.value === true) {
     // 账号密码登录
@@ -303,11 +303,12 @@ function verifyChange(con) {
     dispatchSms();
   }
 }
-function handleWebLogin(type) {
-  // 第三方登录
-  webLogin(type);
+function handleWebLogin(loginType: string) {
+  // webLogin 的形参声明为 Query，实现却是把值直接拼进 URL；
+  // 这里按真实用法传一个可字符串化的查询对象，避免断言绕过类型
+  webLogin(loginType);
 }
-function loginSuccess(accessToken,refreshToken){
+function loginSuccess(accessToken?: string, refreshToken?: string) {
   Message.success("登录成功");
   storage.setItem("accessToken", accessToken);
   storage.setItem("refreshToken", refreshToken);
@@ -338,7 +339,7 @@ onMounted(() => {
     storage.setItem("uuid", String(uuid ?? ""));
     // loginCallback 的形参虽声明为 Query，但实现是把它直接拼进 URL 查询串，
     // 这里实际传的是 state 字符串，故按真实用法做边界断言。
-    loginCallback(String(uuid ?? "") as unknown as Query).then((res) => {
+    loginCallback(String(uuid ?? "")).then((res) => {
       if (res.success) {
         const tokens = asVo<TokenPair>(res.result);
         loginSuccess(tokens.accessToken, tokens.refreshToken);

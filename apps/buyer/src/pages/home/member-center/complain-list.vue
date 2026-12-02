@@ -62,7 +62,7 @@
 
 <script setup lang="ts">
 import { asPage } from "@/types/vo/common";
-import type { ComplainRow, PageQuery } from "@/types/vo/common";
+import type { ComplainRow, Id, PageQuery } from "@/types/vo/common";
 import { reactive, ref, onMounted } from "vue";
 import { useRouter } from "vue-router";
 import { Message, Modal } from "@/utils/message";
@@ -128,18 +128,19 @@ function getList() { // 获取投诉列表
   })
 }
 
-function changePageNum(val) { // 改变页码
+function changePageNum(val: number) { // 改变页码
   params.pageNumber = val;
   getList()
 }
 
-function changePageSize(val) { // 改变页数
+function changePageSize(val: number) { // 改变页数
   params.pageNumber = 1;
   params.pageSize = val;
   getList()
 }
 
-function cancel(id) { // 取消投诉
+function cancel(id?: Id) { // 取消投诉
+  if (id == null) return;
   Modal.confirm({
     title: '取消投诉',
     content: '确定取消投诉吗？',
@@ -155,7 +156,7 @@ function cancel(id) { // 取消投诉
   });
 }
 
-function goDetail(id) { // 跳转投诉详情
+function goDetail(id?: Id) { // 跳转投诉详情
   router.push({ path: '/home/complain-detail', query: { id } })
 }
 

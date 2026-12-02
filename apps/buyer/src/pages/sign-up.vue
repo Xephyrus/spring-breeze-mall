@@ -97,6 +97,7 @@ import type { FormInstance } from "element-plus";
 import { onMounted, reactive, ref, computed } from "vue";
 import { useRouter } from "vue-router";
 import { Message } from "@/utils/message";
+import { asObject } from "@/types/vo/common";
 import * as RegExp from "@spring-breeze/shared/regexp";
 import { md5 } from '@/plugins/md5.js';
 import * as apiLogin from '@/api/login.js';
@@ -223,8 +224,9 @@ function dispatchSms () {
   });
 }
 
-function verifyChange (con) {
-  if (!con.status) return;
+function verifyChange (con: unknown) {
+  // 拼图验证码组件回传 { status, distance }
+  if (!asObject(con).status) return;
   hideVerify();
   verifyStatus.value = true;
   dispatchSms();

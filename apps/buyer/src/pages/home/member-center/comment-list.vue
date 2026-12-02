@@ -103,18 +103,18 @@ function getList () { // 获取评价列表
   })
 }
 
-function changePageNum (val) { // 修改页码
+function changePageNum (val: number) { // 修改页码
   params.pageNumber = val;
   getList()
 }
 
-function changePageSize (val) { // 修改页数
+function changePageSize (val: number) { // 修改页数
   params.pageNumber = 1;
   params.pageSize = val;
   getList()
 }
 
-function evaluateDetail (id) { // 跳转评价详情
+function evaluateDetail (id?: Id) { // 跳转评价详情
   router.push({path: '/home/eval-detail', query: { id }})
 }
 

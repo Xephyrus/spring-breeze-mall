@@ -90,18 +90,18 @@ function getList() {
     });
 }
 // 分页 改变页码
-function changePageNum(val) {
+function changePageNum(val: number) {
   params.pageNumber = val;
   getList();
 }
 // 分页 改变每页数
-function changePageSize(val) {
+function changePageSize(val: number) {
   params.pageNumber = 1;
   params.pageSize = val;
   getList();
 }
 // 领取优惠券
-function receive(item) {
+function receive(item: CouponRow) {
   if (isFinished(item)) return;
   const userInfo = storage.getItem("userInfo");
   const isLogin = userInfo && JSON.parse(userInfo).username;
@@ -123,7 +123,8 @@ function receive(item) {
     });
     return;
   }
-  receiveCoupon(item.id)
+  // receiveCoupon 的入参是路径参数（Id），不是查询对象
+  receiveCoupon(item.id ?? "")
     .then((res) => {
       if (!res || !res.success) return;
       Modal.confirm({
@@ -148,17 +149,17 @@ function receive(item) {
     });
 }
 // 发行量已领完
-function isFinished(item) {
+function isFinished(item: CouponRow) {
   return Number(item.publishNum) > 0 && Number(item.receivedNum) >= Number(item.publishNum);
 }
 // 使用门槛文案
-function thresholdText(item) {
+function thresholdText(item: CouponRow) {
   const threshold = Number(item.consumeThreshold);
   if (!threshold) return "无使用门槛";
   return `满${item.consumeThreshold}元可用`;
 }
 // 券范围。店铺名为 platform 时是平台通用券
-function scopeTag(type, storeName) {
+function scopeTag(type?: string, storeName?: string) {
   if (type === "PORTION_GOODS") return "商品券";
   if (type === "PORTION_GOODS_CATEGORY") return "分类券";
   if (storeName && storeName !== "platform") return "店铺券";

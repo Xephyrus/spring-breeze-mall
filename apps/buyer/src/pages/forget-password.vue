@@ -105,6 +105,7 @@
 
 <script setup lang="ts">
 import type { LoginForm, SmsLoginForm } from "@/types/vo/common";
+import { asObject } from "@/types/vo/common";
 import type { FormInstance } from "element-plus";
 import { computed, onMounted, reactive, ref } from "vue";
 import { useRouter } from "vue-router";
@@ -252,8 +253,9 @@ function sendCode () { // 发送验证码
   }
 }
 
-function verifyChange (con) { // 验证通过
-  if (!con.status) return;
+function verifyChange (con: unknown) { // 验证通过
+  // 拼图验证码组件回传 { status, distance }
+  if (!asObject(con).status) return;
   hideVerify();
   verifyStatus.value = true;
 }
@@ -265,7 +267,8 @@ function verifyBtnClick () {
 }
 
 onMounted(() => {
-  (document.querySelector('.forget-password') as HTMLElement | null)!.style.height = window.innerHeight + 'px'
+  const pageEl = document.querySelector<HTMLElement>('.forget-password')
+  if (pageEl) pageEl.style.height = window.innerHeight + 'px'
   formFirstRef.value?.resetFields();
 });
 </script>
