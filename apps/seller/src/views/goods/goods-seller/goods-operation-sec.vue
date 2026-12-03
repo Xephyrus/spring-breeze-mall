@@ -2792,6 +2792,83 @@ function buildSingleSku(submit: { goodsGalleryFiles?: unknown }): SkuRow | null 
   return skuCopy;
 }
 
+/** 多规格：校验规格值与规格图片并组装 SKU 列表；返回 true 表示应中止 */
+function buildMultiSku(submit: { skuList: SkuRow[] }): boolean {
+  if (skuTableData.value.length === 0 || skuTableData.value[0]._isPlaceholder) {
+    jumpToTab("price");
+    Message.error("已开启多规格，请至少添加一个有效的规格值！");
+    return true;
+  }
+  let skuInfoNames = skuInfo.value.map((n) => n.name);
+  let containEmptyImage = false;
+  skuTableData.value.map((sku) => {
+    const skuCopy: SkuRow = {
+      cost: 1,
+      price: sku.price,
+      quantity: resolveSubmitQuantity(sku),
+      sn: sku.sn,
+      images: [],
+    };
+    if (openImage.value) {
+      skuInfo.value[0].spec_values.forEach((item) => {
+        if (!item.images || item.images.length === 0) {
+          containEmptyImage = true;
+          return true;
+        }
+        const firstSpecName = String(skuInfo.value[0]?.name ?? "");
+        if (item.value === sku[firstSpecName]) {
+          skuCopy.images = item.images;
+        }
+      });
+    }
+    if (sku.weight) {
+      skuCopy.weight = sku.weight;
+    }
+    if (baseInfoForm.value.weight) {
+      skuCopy.weight = baseInfoForm.value.weight;
+    }
+    if (sku.id) {
+      skuCopy.id = sku.id;
+    }
+    for (const skuInfoName of skuInfoNames) {
+      const key = String(skuInfoName ?? "");
+      skuCopy[key] = sku[key];
+    }
+    if (isAppointmentGoods.value && appointmentPanel.value) {
+      skuCopy.slotCapacities = appointmentPanel.value.buildSkuSlotCapacities?.(
+        sku as unknown as Record<string, unknown>,
+      );
+    }
+    submit.skuList.push(skuCopy);
+  });
+
+  // 规格图片完整性校验
+  if (containEmptyImage) {
+    Message.error("开启规格图片，所有规格图片不能为空！");
+    jumpToTab("price");
+    return true;
+  }
+
+  // 前置校验：多规格下必须有至少一条 SKU 数据
+  if (!submit.skuList || submit.skuList.length === 0) {
+    jumpToTab("price");
+    Message.error("已开启多规格，请至少添加一个有效的规格值！");
+    return true;
+  }
+
+  // 检查 SKU 价格有效性
+  for (let i = 0; i < submit.skuList.length; i++) {
+    const skuPrice = submit.skuList[i].price;
+    if (skuPrice === "" || skuPrice == null || isNaN(Number(skuPrice)) || Number(skuPrice) < 0) {
+      jumpToTab("price");
+      Message.error(`请在价格库存中填写第 ${i + 1} 行规格的商品价格！`);
+      return true;
+    }
+  }
+
+  return false;
+}
+
 function save() {
   // 防重复提交：若当前已有请求处于 loading 状态，则直接拦截
   if (submitLoading.value) return;
@@ -2844,83 +2921,7 @@ function save() {
 
         submit.skuList.push(singleSkuRow);
       } else {
-        // --- 多规格模式校验与组装 ---
-        if (skuTableData.value.length === 0 || skuTableData.value[0]._isPlaceholder) {
-          jumpToTab("price");
-          Message.error("已开启多规格，请至少添加一个有效的规格值！");
-          return;
-        }
-        let skuInfoNames = skuInfo.value.map((n) => n.name);
-        let containEmptyImage = false;
-        skuTableData.value.map((sku) => {
-          const skuCopy: SkuRow = {
-            cost: 1,
-            price: sku.price,
-            quantity: resolveSubmitQuantity(sku),
-            sn: sku.sn,
-            images: [],
-          };
-          if (openImage.value) {
-            skuInfo.value[0].spec_values.forEach((item) => {
-              if (!item.images || item.images.length === 0) {
-                containEmptyImage = true;
-                return;
-              }
-              const firstSpecName = String(skuInfo.value[0]?.name ?? "");
-              if (item.value === sku[firstSpecName]) {
-                skuCopy.images = item.images;
-              }
-            });
-          }
-          if (sku.weight) {
-            skuCopy.weight = sku.weight;
-          }
-          if (baseInfoForm.value.weight) {
-            skuCopy.weight = baseInfoForm.value.weight;
-          }
-          if (sku.id) {
-            skuCopy.id = sku.id;
-          }
-          for (const skuInfoName of skuInfoNames) {
-            const key = String(skuInfoName ?? "");
-            skuCopy[key] = sku[key];
-          }
-          if (isAppointmentGoods.value && appointmentPanel.value) {
-            skuCopy.slotCapacities = appointmentPanel.value.buildSkuSlotCapacities?.(
-              sku as unknown as Record<string, unknown>,
-            );
-          }
-          submit.skuList.push(skuCopy);
-        });
-
-        // 规格图片完整性校验
-        if (containEmptyImage) {
-          Message.error("开启规格图片，所有规格图片不能为空！");
-          jumpToTab("price");
-          return;
-        }
-
-        // 前置校验：多规格下必须有至少一条 SKU 数据
-        if (!submit.skuList || submit.skuList.length === 0) {
-          jumpToTab("price");
-          Message.error("已开启多规格，请至少添加一个有效的规格值！");
-          return;
-        }
-
-        // 检查 SKU 价格有效性
-        for (let i = 0; i < submit.skuList.length; i++) {
-          const skuPrice = submit.skuList[i].price;
-          if (
-            skuPrice === "" ||
-            skuPrice == null ||
-            isNaN(Number(skuPrice)) ||
-            Number(skuPrice) < 0
-          ) {
-            jumpToTab("price");
-            Message.error(`请在价格库存中填写第 ${i + 1} 行规格的商品价格！`);
-            return;
-          }
-        }
+        if (buildMultiSku(submit)) return;
       }
 
       // 取第一个 SKU 或者价格最低的 SKU 的值赋给商品（SPU）价格
