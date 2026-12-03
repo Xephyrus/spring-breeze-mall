@@ -3,84 +3,17 @@ import TencentCloudChat from "@tencentcloud/chat";
 import { resolveImConfigFromDetail } from "./use-live-setting";
 import { genTestUserSig } from "../utils/generate-test-user-sig";
 
-const MAX_MESSAGE_COUNT = 100;
-
-const ADMIN_IM_USER_ID = "admin";
-
-/** 直播间详情：本组合式函数只透传给 resolveImConfigFromDetail */
-type LiveDetailLike = Record<string, unknown>;
-
-/** 当前管理员信息（登录后由后端返回） */
-type AdminUserInfo = {
-  nickName?: string;
-  username?: string;
-  face?: string;
-};
-
-/** IM 原始消息：按本文件用到的字段取子集 */
-type ImRawMessage = {
-  ID?: string;
-  type?: string;
-  from?: string;
-  nick?: string;
-  avatar?: string;
-  time?: number;
-  payload?: { text?: string; data?: string };
-};
-
-/** 组件内部渲染用的聊天消息 */
-type ChatMessage = {
-  username: string;
-  message: string;
-  avatar: string | null;
-  messageId?: string;
-  time?: number;
-  type?: string;
-  isSystem: boolean;
-};
-
-/** 新增消息的位置 */
-type AddMode = "append" | "prepend";
-
-/** 列表滚动信息 */
-type ScrollDetail = {
-  scrollTop: number;
-  scrollHeight: number;
-  clientHeight: number;
-};
-
-/**
- * IM 实例：只声明本文件用到的能力。
- * 腾讯云 SDK 自带类型体积大且版本耦合强，这里按需收窄，避免引入整个 SDK 类型。
- */
-type ImChatInstance = {
-  on: (event: string, handler: (payload: unknown) => void) => void;
-  off: (event: string, handler: (payload: unknown) => void) => void;
-  setLogLevel: (level: number) => void;
-  login: (options: {
-    userID: string;
-    userSig: string;
-  }) => Promise<{ data: { repeatLogin?: boolean } }>;
-  logout?: () => Promise<unknown>;
-  updateMyProfile: (profile: Record<string, unknown>) => Promise<unknown>;
-  joinGroup: (options: { groupID: string; type: string }) => Promise<unknown>;
-  getMessageList: (params: {
-    conversationID: string;
-    direction: number;
-    nextReqMessageID?: string;
-  }) => Promise<{
-    data: {
-      messageList: ImRawMessage[];
-      nextReqMessageID: string;
-      isCompleted: boolean;
-    };
-  }>;
-};
-
-/** 统一提取异常信息，兼容 throw 非 Error 的场景 */
-function errorMessage(error: unknown, fallback: string) {
-  return error instanceof Error && error.message ? error.message : fallback;
-}
+import { errorMessage, formatReceivedMessage } from "./live-chat/format-message";
+import { ADMIN_IM_USER_ID, MAX_MESSAGE_COUNT } from "./live-chat/types";
+import type {
+  AddMode,
+  AdminUserInfo,
+  ChatMessage,
+  ImChatInstance,
+  ImRawMessage,
+  LiveDetailLike,
+  ScrollDetail,
+} from "./live-chat/types";
 
 export function useChat(
   liveId: MaybeRef<string | number | undefined>,
@@ -336,51 +269,6 @@ export function useChat(
     } finally {
       isLoadingHistory.value = false;
     }
-  }
-
-  function formatReceivedMessage(message: ImRawMessage): ChatMessage {
-    // messageText / username 在下面所有分支都会被赋值，不需要初始值
-    let messageText: string;
-    let username: string;
-    let isSystem = false;
-
-    if (message.from === "@TIM#SYSTEM") {
-      username = "系统消息";
-      isSystem = true;
-    } else {
-      username = message.nick || message.from || "用户";
-    }
-
-    const avatar = message.avatar || null;
-    const textType = TencentCloudChat.TYPES.MSG_TEXT;
-    const customType = TencentCloudChat.TYPES.MSG_CUSTOM;
-
-    if (message.type === textType || message.type === "TIMTextElem") {
-      messageText = message.payload?.text || "";
-    } else if (message.type === customType || message.type === "TIMCustomElem") {
-      try {
-        const customData = JSON.parse(message.payload?.data ?? "{}") as { content?: string };
-        messageText = customData.content || "系统消息";
-        username = "系统消息";
-        isSystem = true;
-      } catch {
-        messageText = "系统消息";
-        username = "系统消息";
-        isSystem = true;
-      }
-    } else {
-      messageText = "欢迎加入直播间";
-    }
-
-    return {
-      username,
-      message: messageText,
-      avatar: isSystem ? null : avatar,
-      messageId: message.ID,
-      time: message.time,
-      type: message.type,
-      isSystem,
-    };
   }
 
   function onMessageReceived(event: unknown) {
