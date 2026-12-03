@@ -2715,6 +2715,30 @@ function applyECouponDefaults(submit: { templateId?: number; salesModel?: string
   }
 }
 
+/** 预约服务商品：不占用运费模板，校验预约规则与时段，并把预约参数并入提交体；返回 true 表示应中止 */
+function applyAppointmentDefaults(submit: { templateId?: number; salesModel?: string }): boolean {
+  if (!isAppointmentGoods.value) return false;
+
+  submit.templateId = 0;
+  submit.salesModel = "RETAIL";
+
+  const panel = appointmentPanel.value;
+  if (!panel?.validateRules?.()) {
+    jumpToTab("appointment");
+
+    return true;
+  }
+  if (!panel?.validateDivision?.()) {
+    jumpToTab("appointment");
+
+    return true;
+  }
+
+  Object.assign(submit, panel.buildSubmitPayload?.() ?? {});
+
+  return false;
+}
+
 function save() {
   // 防重复提交：若当前已有请求处于 loading 状态，则直接拦截
   if (submitLoading.value) return;
@@ -2754,28 +2778,7 @@ function save() {
 
       applyECouponDefaults(submit);
 
-      // 7. 预约服务商品特殊参数与预约时段规则校验
-      if (isAppointmentGoods.value) {
-        submit.templateId = 0;
-        submit.salesModel = "RETAIL";
-        const panel = appointmentPanel.value;
-        if (!panel?.validateRules?.()) {
-          jumpToTab("appointment");
-          return;
-        }
-        if (!panel?.validateDivision?.()) {
-          jumpToTab("appointment");
-          return;
-        }
-        Object.assign(submit, panel.buildSubmitPayload?.() ?? {});
-      }
-      let flag = false;
-      let paramValue = "";
-
-      if (flag) {
-        Message.error(paramValue + " 参数值不能为空");
-        return;
-      }
+      if (applyAppointmentDefaults(submit)) return;
 
       if (checkGoodsUnit(submit)) return;
 
