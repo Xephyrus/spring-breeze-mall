@@ -2707,6 +2707,14 @@ function checkGoodsGallery(submit: { goodsGalleryFiles?: unknown[] }): boolean {
   return false;
 }
 
+/** 电子卡券商品：不占用运费模板，销售模式固定为零售 */
+function applyECouponDefaults(submit: { templateId?: number; salesModel?: string }): void {
+  if (isECouponGoods.value) {
+    submit.templateId = 0;
+    submit.salesModel = "RETAIL";
+  }
+}
+
 function save() {
   // 防重复提交：若当前已有请求处于 loading 状态，则直接拦截
   if (submitLoading.value) return;
@@ -2744,11 +2752,7 @@ function save() {
       if (submit.templateId === "") submit.templateId = 0;
       if (submit.brandId === "" || submit.brandId == null) submit.brandId = 0;
 
-      // 6. 电子卡券商品特殊参数处理
-      if (isECouponGoods.value) {
-        submit.templateId = 0;
-        submit.salesModel = "RETAIL";
-      }
+      applyECouponDefaults(submit);
 
       // 7. 预约服务商品特殊参数与预约时段规则校验
       if (isAppointmentGoods.value) {
