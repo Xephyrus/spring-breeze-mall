@@ -2,7 +2,7 @@ import { defineConfig, loadEnv, type PluginOption } from "vite";
 import vue from "@vitejs/plugin-vue";
 import Components from "unplugin-vue-components/vite";
 import { ElementPlusResolver } from "unplugin-vue-components/resolvers";
-import svgSprite from "./vite-plugins/svg-sprite";
+import svgSprite from "./vite-plugins/svg-sprite.ts";
 import viteCompression from "vite-plugin-compression";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

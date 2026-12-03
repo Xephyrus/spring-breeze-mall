@@ -29,8 +29,6 @@ import static org.mockito.Mockito.when;
  * @author Bulbasaur
  * @since 2026-12-03
  */
-// mock BaseMapper 时泛型被擦除，无法避免 unchecked。
-@SuppressWarnings("unchecked")
 public class MemberRecycleServiceTest {
 
     private MemberServiceImpl memberService;

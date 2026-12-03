@@ -13,7 +13,7 @@
 
 - [功能概览](#功能概览)
 - [技术栈](#技术栈)
-- [目录结构](#目录结构)
+- [目录结构](#目录结构)（架构细节见 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)）
 - [环境要求](#环境要求)
 - [快速开始](#快速开始)
 - [Docker（可选）](#docker可选)
@@ -32,7 +32,7 @@
 |---|---|---|
 | **manager** 平台运营端 | 商品、订单、会员、营销、分销、直播、装修、统计、系统设置 | ✅ Vue 3.5 + TS + Vite 8（路由/菜单 kebab 已对齐） |
 | **seller** 商家端 | 商家入驻、商品、订单、结算 | ✅ Vue 3 + TS + Vite 8（SFC 全量 `lang="ts"`；`strict` 完整生效 = `strictTemplates` + `noImplicitAny` + `strictNullChecks`，`LooseValue` 已清零） |
-| **buyer** PC 买家端 | 商城前台 | ✅ Vue 3 + TS + Vite 8（SFC 全量 `lang="ts"` + `strictTemplates`；`LooseValue` 已清零；`noImplicitAny`/`strictNullChecks` 仍降级） |
+| **buyer** PC 买家端 | 商城前台 | ✅ Vue 3 + TS + Vite 8（SFC 全量 `lang="ts"`；`strict` / `strictTemplates` 生效；`LooseValue` 已清零） |
 | **im** 客服端 | 在线客服、实时会话 | ✅ Vue 3 + TS + Vite 8 + SCSS（路由 kebab 已对齐；`strict` 生效；`LooseValue` 已清零 —— 214 → 0，`types/loose.ts` 已删除） |
 | **uniapp** 移动端 | H5 / 小程序 / App | ✅ TS 全量（214 个 SFC + 112 个 `.ts`），构建仍走 HBuilderX |
 
@@ -128,7 +128,7 @@ WebSocket 入站协议同步改为驼峰规范形态，后端 `MessageOperation`
 | 前端（五个端） | Vue 3.5 · TypeScript 5.9 · Vite 8 · **统一 SCSS**（无 Less）；manager / seller / im 使用 Element Plus 2.14 |
 | 移动端 | uni-app 4.5 · uview-plus（**构建走 HBuilderX**，仓库不引 `@dcloudio/vite-plugin-uni`） |
 | 包管理 | pnpm **12.23.0**（`packageManager` 固定；workspace + catalog） |
-| 中间件 | MySQL 9.7 · Redis 8 · Elasticsearch（可选，IK 分词） |
+| 中间件 | MySQL 9.7 · Redis 8（Elasticsearch 已退役，商品检索走 MySQL） |
 | 富文本 | TinyMCE 6.4.2（**MIT**） |
 
 > 五个前端的 `vue-tsc` 均为 **0 错误**，`eslint` 全部 **0 error / 0 warning**（各端都是 `--max-warnings 0`，不再是 ratchet）。
@@ -152,9 +152,10 @@ spring-breeze-mall/
 │   ├── im-api/           # IM API
 │   ├── config/           # 外部配置目录（本地默认 127.0.0.1；dev 导入 local-secrets.yml）
 │   └── DB/               # 增量 SQL / 种子数据 / 文档（Flyway 说明见 MIGRATIONS.md）
-├── docker/               # 可选中间件（mysql / redis / es）与初始化 SQL
-├── packages/shared/      # 跨端共享：类型 / money / privacy / regexp / 组件 / 单测
-├── scripts/              # 仓库根脚本（ci:precheck、backend-mvnw.mjs 等）
+├── docker/               # 可选中间件（mysql / redis；ES 服务已注释）与初始化 SQL
+├── docs/                 # 架构 / API 约定 / 命名与类型治理等（见文档索引）
+├── packages/shared/      # 跨端共享：类型 / money / privacy / regexp / 组件 / list-search 样式 / 单测
+├── scripts/              # 仓库根脚本（ci:precheck、backend-mvnw.mjs、dev-all-apis.mjs 等）
 └── pnpm-workspace.yaml
 ```
 
@@ -192,15 +193,22 @@ pnpm dev:buyer     # http://localhost:10000
 pnpm dev:im        # http://localhost:8000
 # 或一次启动全部：pnpm dev:all-ui
 
-# 3. 启动后端（务必从仓库根用 pnpm 脚本，走 Maven reactor；默认 profile=dev）
+# 3. 启动后端（务必从仓库根用 pnpm 脚本；默认 profile=dev）
 pnpm backend:install     # 首次 / 改过 framework 后：install 到本地仓库，供 IDE 解析
-pnpm dev:manager-api     # 运营端 API :8887（会执行 Flyway）
-pnpm dev:buyer-api       # 买家端 API :8888
-pnpm dev:im-api          # IM API :8885
+pnpm dev:api             # 推荐：一次并行起 manager/buyer/im（先统一 install，再分别 spring-boot:run）
+# 或单独起：
+# pnpm dev:manager-api   # :8887（会执行 Flyway）
+# pnpm dev:buyer-api     # :8888
+# pnpm dev:im-api        # :8885
+# pnpm dev:api --stop    # 按端口清理残留 Java（关窗口强杀后用）
 ```
 
 后端就绪判断：`GET http://localhost:8887/manager/live/room/page` 返回 401/403 即为已启动。
 三个 API 均默认连本机 MySQL/Redis；生产走 `prod` profile + 环境变量。
+
+> **`pnpm dev:api` 依赖父 POM 的 `flatten-maven-plugin`**：install 进本地仓库的 pom
+> 会把 `${revision}` 写成真实版本，于是三个模块可以**不带 `-am`** 并行 `spring-boot:run`，
+> 避免各自编译抢写 `framework/target`。细节见 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)。
 
 > **不要**在 VS Code / IDEA Maven 视图里单独点 `manager-api → spring-boot → run`：
 > 会用 `-f manager-api/pom.xml` 脱离 reactor，`${revision}` / `framework` 解析失败。
@@ -358,13 +366,16 @@ corepack pnpm test:shared
 
 ```bash
 pnpm backend:install      # 首次 / 改过 framework 后：装到本地仓库，供 IDE 解析
-pnpm dev:manager-api      # 运营端 API :8887（等价 mvnw -pl manager-api -am spring-boot:run）
-pnpm dev:buyer-api        # 买家端 API
-pnpm dev:im-api           # IM API
+pnpm dev:api              # 并行启动三个 API（manager :8887 / buyer :8888 / im :8885）
+pnpm dev:api --only buyer-api   # 只起指定模块（逗号分隔）
+pnpm dev:api --stop       # 清理占用 8887/8888/8885 的残留进程
+pnpm dev:manager-api      # 单进程：运营端 API（仍带 -am，适合只改一处时）
+pnpm dev:buyer-api
+pnpm dev:im-api
 pnpm backend:package      # 打包（跳过测试）
 ```
 
-也可直接进 `backend/` 用 `./mvnw`（Windows：`mvnw.cmd`）。不要在 IDE Maven 视图里单独点子模块的 `spring-boot:run`，会解不开 `${revision}`。
+也可直接进 `backend/` 用 `./mvnw`（Windows：`mvnw.cmd`）。不要在 IDE Maven 视图里单独点子模块的 `spring-boot:run`，会解不开 `${revision}`（未 flatten 时）。
 
 ---
 
@@ -592,6 +603,8 @@ corepack pnpm ci:precheck      # 或 node scripts/check-case-sensitivity.mjs
 
 | 文档 | 内容 |
 |---|---|
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | **总体架构**：进程拓扑、Monorepo 职责、鉴权与中间件、本地开发入口 |
+| [`docs/API_CONVENTIONS.md`](docs/API_CONVENTIONS.md) | **API 约定**：路径前缀、`ResultMessage`、请求头、分页、命名与 IM Alias、上传与前端封装 |
 | [`apps/manager/NAMING-CONVENTIONS.md`](apps/manager/NAMING-CONVENTIONS.md) | 命名规范 + 四个阶段改造记录 |
 | [`apps/manager/API-TYPING-STATUS.md`](apps/manager/API-TYPING-STATUS.md) | api 类型化终报（601 个函数 / 已标注 398） |
 | [`apps/manager/VO-CONTRACTS.md`](apps/manager/VO-CONTRACTS.md) | VO 契约（40+ 类型字段表，脚本生成） |

@@ -10,7 +10,7 @@
 import { computed } from "vue";
 // 热区编辑器本体（接受 image / zonesInit、emit change）；
 // @/components/hotzone/index.vue 是「弹窗包装」，只暴露 open() 与 changeZone/closeFlag
-import hotzone from "@/components/hotzone/components/hotzone.vue";
+import hotzone from "@/components/hotzone/components/hotzone-editor.vue";
 import type { HotzoneSetting } from "@/components/hotzone/types";
 
 /** 单个装修项：这个模板只读 img 与 zoneInfo */

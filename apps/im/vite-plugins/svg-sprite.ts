@@ -84,12 +84,14 @@ export default function svgSprite(options: SvgSpriteOptions): Plugin {
     name: 'svg-sprite',
     // dev 与 build 都走 transformIndexHtml；这里按需重新扫描，改动 svg 后刷新即可生效
     transformIndexHtml() {
+      // Vite 只认 head / body / head-prepend / body-prepend；
+      // 误写 body-start 会落到 head，从而刷屏 “[div] can not be used inside the <head>”。
       return [
         {
           tag: 'div',
           attrs: { id: '__svg_sprite__', style: 'display:none' },
           children: buildSprite(),
-          injectTo: 'body-start',
+          injectTo: 'body-prepend',
         },
       ]
     },

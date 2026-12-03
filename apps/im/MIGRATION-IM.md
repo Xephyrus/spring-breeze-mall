@@ -327,3 +327,11 @@ ode_modules）
 - ue-tsc（strict + strictTemplates）清零；验收：	ypecheck / lint / 	est / uild 通过
 
 详见 [MIGRATION-BASELINE.md](./MIGRATION-BASELINE.md) 顶部「状态」节。
+
+## Vite ESM + SVG sprite 注入位（✅ 2026-12-03）
+
+| 项 | 说明 |
+|---|---|
+| `package.json` `"type": "module"` | 与 Vite 8 / Node ESM 对齐 |
+| `vite.config.ts` 导入 | `import svgSprite from "./vite-plugins/svg-sprite.ts"`（显式 `.ts` 后缀） |
+| `injectTo` | 必须用 Vite 合法值 `body-prepend`；误写 `body-start` 会落到 `<head>`，控制台刷屏 `[div] can not be used inside the <head>` |

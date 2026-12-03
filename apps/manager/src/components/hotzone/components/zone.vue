@@ -276,7 +276,7 @@ watch(
   { deep: true },
 );
 
-// 外部访问：父组件 Hotzone.vue 通过 $refs 调用 showModalFn/delItem；
+// 外部访问：父组件 hotzone-editor.vue 通过 $refs 调用 showModalFn/delItem；
 // 自定义指令 changeSize/dragItem 通过 binding.instance 调用 handlehideZone/changeInfo
 defineExpose({
   showModalFn,

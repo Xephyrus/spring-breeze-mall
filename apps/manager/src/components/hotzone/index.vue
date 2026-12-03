@@ -24,7 +24,7 @@
 </template>
 <script setup lang="ts">
 import { ref } from "vue";
-import hotzone from "./components/hotzone.vue";
+import hotzone from "./components/hotzone-editor.vue";
 
 import type { HotzoneSetting } from "./types";
 

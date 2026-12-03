@@ -66,7 +66,7 @@ type ZoneInstance = {
   delItem: (index: number) => void;
 };
 
-defineOptions({ name: "HotZone" });
+defineOptions({ name: "HotzoneEditor" });
 
 const props = defineProps<{
   image: string;
