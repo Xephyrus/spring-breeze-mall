@@ -233,12 +233,51 @@ function save() {
 
 ## 八、重复实现优先于长函数
 
-`autoNormalizeRows()` 在 manager 与 seller 各有一份 104 行的实现，逐行比对只有 6 行差异
-且全是等价写法（`?? ""` vs `?? 100`、参数名不同）。
+`autoNormalizeRows()` 曾在 manager 与 seller 各有一份 104 行实现；现已抽到
+`packages/shared` 的 `normalizeDecorationRows`（行列表 / 选中态 getter·setter /
+`createRow` / `onModified` / 重入锁盒共 7 参），两端只留薄包装。
 
 **发现这种重复时，先对齐再考虑抽取**：对齐成本极低，能立刻消除「改一边忘另一边」的风险；
-抽取到 `packages/shared` 需要先把组件内状态（`rows` / `createRow` / `selectedId` 等）
-改成显式参数，是独立的一次重构，不要顺手做。
+抽取到 `packages/shared` 需要先把组件内状态改成显式参数，是独立的一次重构，不要顺手做。
+
+> 实际抽取时用的签名（7 个参数）：`rows` 可变行列表、`getSelectedRowId` / `setSelectedRowId`、
+> `getSelectedCompId`、`createRow`、`onModified`、`normalizing`（重入锁盒）。
+> 选中态用 getter/setter 而不是传 ref，是为了让 shared 不依赖 vue 的响应式实现。
+
+## 九、案例：useChat 拆分（441 行 → 门面 101 行）
+
+直播间聊天组合式函数是"看起来像巨型函数、实际内部已经拆过"的典型：441 行里是 20 个小函数，
+被外层括号包住才被长度检查算成一个。处理顺序值得复用：
+
+1. **先建特征测试**（不动源码）：mock 腾讯云 IM SDK，用假实例手动触发
+   `SDK_READY` / `MESSAGE_RECEIVED` / `KICKED_OUT`，把当前行为钉死，包括**疑似 bug 的行为**
+   并标注「描述现状」。
+2. **按职责搬迁**，一个模块一次提交，每步跑同一套测试证明行为等价。
+3. **再做算法回归**：不看实现、先写期望，与现状对比后修缺陷。
+
+拆出的模块与职责：
+
+| 模块 | 职责 |
+|---|---|
+| `live-chat/connection.ts` | 创建实例、登录、入群、首屏历史、事件绑定、清理 |
+| `live-chat/message-list.ts` | 去重、按时间排序、100 条上限裁剪 |
+| `live-chat/scroll.ts` | 贴底判定、滚到底、未读清零 |
+| `live-chat/format-message.ts` | 原始消息 → 渲染用消息（纯函数） |
+| `live-chat/types.ts` | 类型与常量 |
+
+回归中发现并修掉的问题（都是"能跑但不对"）：
+
+| 编号 | 问题 | 说明 |
+|---|---|---|
+| F1 | 无 `messageId` 的消息互相顶掉 | 判重是 `item.messageId === message.messageId`，两边都 `undefined` 时成立 |
+| F2 | 重新初始化不清空列表 | `resetSessionState()` 不动 `messageList`，切直播后上一场消息残留 |
+| F4 | 未读数从不自增 | 三处置 0、零处 `+=`，徽标永远不出现；且新消息无条件强制回底，打断上滑阅读 |
+| F5 | `prepend` 分支无人调用且裁剪语义错 | 删的是"插入前数组末尾"，既不是最新也不是最早 |
+| F6 | 翻页状态从未被触发 | `hasMoreHistory` / `nextReqMessageID` / `if (nextReqId)` 全是死的 |
+
+**教训**：`unreadCount` 这类"只写不读"的状态，静态检查抓不到（它确实被读了），
+只有把"用户上滑时来消息"这个场景写成测试，才会发现徽标永远不亮。
+
 ### 用脚本切代码块时的三条硬规则
 
 长函数拆分常借助脚本按行切片，但这类脚本一旦写错就是**语法静默损坏**。
