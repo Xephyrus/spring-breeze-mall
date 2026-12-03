@@ -35,6 +35,11 @@ describe("sumWidthRatio / suggestWidthRatio", () => {
     expect(sumWidthRatio([])).toBe(0);
   });
 
+  it("显式 0 保留为 0，非法回落 100", () => {
+    expect(sumWidthRatio([comp("a", "x", "0%"), comp("b", "y", "50%")])).toBe(50);
+    expect(sumWidthRatio([comp("a", "x", "nope")])).toBe(100);
+  });
+
   it("按剩余宽度分段建议 ratio", () => {
     expect(suggestWidthRatio(50)).toBe("50%");
     expect(suggestWidthRatio(33)).toBe("33.33%");

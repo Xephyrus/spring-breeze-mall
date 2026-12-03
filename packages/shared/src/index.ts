@@ -32,3 +32,12 @@ export { formatPrice, unitPrice } from "./money";
 
 // 隐私展示
 export { secrecyMobile } from "./privacy";
+
+// PC 装修画布：自动清空白行 / 超宽拆行 / 邻行合并
+export {
+  normalizeDecorationRows,
+  DECORATE_ROW_WIDTH_LIMIT,
+  compWidthRatio,
+  type NormalizeRowLike,
+  type NormalizeRowCompLike,
+} from "./decorate-normalize-rows";

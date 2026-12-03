@@ -20,7 +20,7 @@ import path from "node:path";
 
 const LIMIT = 100;
 /** 各端允许的 100+ 行函数数量（棘轮，只降不升） */
-const BUDGETS = { manager: 3, seller: 2, buyer: 0, im: 0 };
+const BUDGETS = { manager: 2, seller: 1, buyer: 0, im: 0 };
 
 function measure(lines, startLine) {
   let depth = 0;

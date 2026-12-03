@@ -1,3 +1,4 @@
+import { compWidthRatio } from "@spring-breeze/shared";
 import type { PcComponent, PcRow } from "../types";
 
 /**
@@ -39,11 +40,9 @@ export const LEGACY_ROW_HEIGHTS = [
   "1270",
 ] as const;
 
-/** 合计组件 widthRatio；缺省按 100 */
+/** 合计组件 widthRatio（委托 shared.compWidthRatio，避免与自动规范化漂移） */
 export function sumWidthRatio(components: PcComponent[] | null | undefined): number {
-  return (components || []).reduce((sum, c) => {
-    return sum + (parseFloat(String(c.componentStyle?.widthRatio ?? "")) || 100);
-  }, 0);
+  return (components || []).reduce((sum, c) => sum + compWidthRatio(c), 0);
 }
 
 /**

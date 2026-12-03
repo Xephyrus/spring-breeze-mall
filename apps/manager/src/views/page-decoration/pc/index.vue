@@ -421,6 +421,7 @@ import {
 
 import { ElMessage } from "element-plus";
 import { Modal } from "@/utils/message";
+import { normalizeDecorationRows } from "@spring-breeze/shared";
 
 import * as API_floor from "@/api/other";
 
@@ -599,111 +600,21 @@ const componentGroups = (
 });
 
 // ==================== 智能同行自动合并 / 拆分机制 ====================
-let isNormalizing = false;
+const normalizing = { value: false };
 
 function autoNormalizeRows() {
-  if (isNormalizing) return;
   if (!pageDocument.value || !Array.isArray(pageDocument.value.list)) return;
-
-  isNormalizing = true;
-  try {
-    const rows = pageDocument.value.list;
-    let modified = false;
-
-    // 1. 清理孤立的完全空白行 (当页面有多行时，若某行 components 为空则自动清理，避免残留无用空行)
-    if (rows.length > 1) {
-      for (let i = rows.length - 1; i >= 0; i--) {
-        if (!rows[i].components || rows[i].components.length === 0) {
-          if (rows.length > 1) {
-            if (selectedRowId.value === rows[i].id) {
-              selectedRowId.value = rows[Math.max(0, i - 1)]?.id || null;
-            }
-            rows.splice(i, 1);
-            modified = true;
-          }
-        }
-      }
-    }
-
-    // 2. 检查单行内组件总宽度是否超标（例如用户将原本50%的组件改为100%，导致同行原本两个组件超100%）
-    // 若单行内组件总宽度超过 100.5%，将溢出的组件自动拆分到新行！
-    for (let i = 0; i < rows.length; i++) {
-      const row = rows[i];
-      if (!Array.isArray(row.components) || row.components.length <= 1) continue;
-
-      let currentSum = 0;
-      let splitIdx = -1;
-      for (let c = 0; c < row.components.length; c++) {
-        const w = parseFloat(String(row.components[c].componentStyle?.widthRatio ?? 100)) || 100;
-        if (currentSum + w > 100.5) {
-          splitIdx = c;
-          break;
-        }
-        currentSum += w;
-      }
-
-      if (splitIdx > 0) {
-        // 将 splitIdx 及之后的组件移入新行
-        const overflowComps = row.components.splice(splitIdx);
-        const newRow = createRow();
-        newRow.components = overflowComps;
-        rows.splice(i + 1, 0, newRow);
-        if (overflowComps.some((c) => c.id === selectedCompId.value)) {
-          selectedRowId.value = newRow.id;
-        }
-        modified = true;
-      }
-    }
-
-    // 3. 自动合并相邻未满一整行的行！（用户修改为 50%、33.33% 时无需拖拽，相邻自动合并为一行）
-    let i = 0;
-    while (i < rows.length - 1) {
-      const rowA = rows[i];
-      const rowB = rows[i + 1];
-
-      if (!rowA || !rowB || !Array.isArray(rowA.components) || !Array.isArray(rowB.components)) {
-        i++;
-        continue;
-      }
-
-      if (rowA.components.length === 0) {
-        i++;
-        continue;
-      }
-
-      if (rowB.components.length === 0) {
-        i++;
-        continue;
-      }
-
-      const widthA = rowA.components.reduce((sum: number, c) => {
-        return sum + (parseFloat(String(c.componentStyle?.widthRatio ?? 100)) || 100);
-      }, 0);
-
-      const widthB = rowB.components.reduce((sum: number, c) => {
-        return sum + (parseFloat(String(c.componentStyle?.widthRatio ?? 100)) || 100);
-      }, 0);
-
-      // 若两行组件宽度相加 <= 100.5% (例如 50% + 50% = 100%, 33.33% + 66.67% = 100%, 33.33% + 33.33% = 66.66%)，自动合并到第一行！
-      if (widthA > 0 && widthB > 0 && widthA + widthB <= 100.5) {
-        rowA.components.push(...rowB.components);
-        if (selectedRowId.value === rowB.id) {
-          selectedRowId.value = rowA.id;
-        }
-        rows.splice(i + 1, 1);
-        modified = true;
-        // 不递增 i，继续检查合并后的行是否还能再吸纳后续行（例如 1/3 + 1/3 + 1/3）
-      } else {
-        i++;
-      }
-    }
-
-    if (modified) {
-      markDirty();
-    }
-  } finally {
-    isNormalizing = false;
-  }
+  normalizeDecorationRows(
+    pageDocument.value.list,
+    () => selectedRowId.value,
+    (id) => {
+      selectedRowId.value = (id as string | null) ?? null;
+    },
+    () => selectedCompId.value,
+    () => createRow() as PcRow,
+    markDirty,
+    normalizing,
+  );
 }
 
 // 深度监听行数量与各组件排版宽度的变化，自动执行智能合并与拆分
@@ -1131,7 +1042,7 @@ function handleDuplicateComp(row: PcRow, cIndex: number, comp: PcComponent) {
   clone.id = `cmp_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
 
   const usedWidth = sumWidthRatio(row.components);
-  const compW = parseFloat(String(comp.componentStyle?.widthRatio ?? 100)) || 100;
+  const compW = sumWidthRatio([comp]);
 
   if (usedWidth + compW <= 101) {
     row.components.splice(cIndex + 1, 0, clone);
