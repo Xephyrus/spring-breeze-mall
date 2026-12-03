@@ -2869,6 +2869,25 @@ function buildMultiSku(submit: { skuList: SkuRow[] }): boolean {
   return false;
 }
 
+/** SPU 价格取所有有效 SKU 的最低价（无有效价时退回首个 SKU，最后兜底 0），并回写表单 */
+function syncSpuPrice(submit: { skuList: SkuRow[]; price?: number }): void {
+  const validPrices = (submit.skuList as SkuRow[])
+    .map((item) => Number(item.price))
+    .filter((price) => !isNaN(price) && price >= 0);
+  if (validPrices.length > 0) {
+    submit.price = Math.min(...validPrices);
+  } else if (
+    submit.skuList[0] &&
+    submit.skuList[0].price !== undefined &&
+    !isNaN(Number(submit.skuList[0].price))
+  ) {
+    submit.price = Number(submit.skuList[0].price);
+  } else {
+    submit.price = 0;
+  }
+  baseInfoForm.value.price = submit.price;
+}
+
 function save() {
   // 防重复提交：若当前已有请求处于 loading 状态，则直接拦截
   if (submitLoading.value) return;
@@ -2924,22 +2943,7 @@ function save() {
         if (buildMultiSku(submit)) return;
       }
 
-      // 取第一个 SKU 或者价格最低的 SKU 的值赋给商品（SPU）价格
-      const validPrices = (submit.skuList as SkuRow[])
-        .map((item) => Number(item.price))
-        .filter((price) => !isNaN(price) && price >= 0);
-      if (validPrices.length > 0) {
-        submit.price = Math.min(...validPrices);
-      } else if (
-        submit.skuList[0] &&
-        submit.skuList[0].price !== undefined &&
-        !isNaN(Number(submit.skuList[0].price))
-      ) {
-        submit.price = Number(submit.skuList[0].price);
-      } else {
-        submit.price = 0;
-      }
-      baseInfoForm.value.price = submit.price;
+      syncSpuPrice(submit);
 
       if (submit.goodsGalleryFiles && submit.goodsGalleryFiles.length > 0) {
         submit.goodsGalleryList = (submit.goodsGalleryFiles as string[]).map((item) => item);
