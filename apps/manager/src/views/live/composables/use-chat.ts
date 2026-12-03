@@ -1,17 +1,17 @@
-import { nextTick, ref, unref, watch, type MaybeRef } from "vue";
+import { ref, unref, type MaybeRef } from "vue";
 import TencentCloudChat from "@tencentcloud/chat";
 import { resolveImConfigFromDetail } from "./use-live-setting";
 import { genTestUserSig } from "../utils/generate-test-user-sig";
 
 import { errorMessage, formatReceivedMessage } from "./live-chat/format-message";
 import { createMessageList } from "./live-chat/message-list";
+import { useChatScroll } from "./live-chat/scroll";
 import { ADMIN_IM_USER_ID } from "./live-chat/types";
 import type {
   AdminUserInfo,
   ImChatInstance,
   ImRawMessage,
   LiveDetailLike,
-  ScrollDetail,
 } from "./live-chat/types";
 
 export function useChat(
@@ -22,10 +22,15 @@ export function useChat(
   const chat = ref<ImChatInstance | null>(null);
   const groupID = ref("");
   const { messageList, addMessageToList } = createMessageList();
-  const chatListRef = ref<HTMLElement | null>(null);
-  const bottomAnchorRef = ref<HTMLElement | null>(null);
-  const isAtBottom = ref(true);
-  const unreadCount = ref(0);
+  const {
+    chatListRef,
+    bottomAnchorRef,
+    isAtBottom,
+    unreadCount,
+    scrollToBottom,
+    scrollToBottomAndClearUnread,
+    onScroll,
+  } = useChatScroll(messageList);
   const isLoadingHistory = ref(false);
   const hasMoreHistory = ref(true);
   const nextReqMessageID = ref("");
@@ -284,70 +289,6 @@ export function useChat(
       unreadCount.value = 0;
       scrollToBottom(true);
     });
-  }
-
-  function scrollToBottom(force: boolean = false) {
-    if (!force && !isAtBottom.value) {
-      return;
-    }
-
-    nextTick(() => {
-      const run = () => {
-        const anchor = bottomAnchorRef.value;
-        if (anchor?.scrollIntoView) {
-          anchor.scrollIntoView({ block: "end" });
-        }
-        const el = chatListRef.value;
-        if (el) {
-          el.scrollTop = el.scrollHeight;
-        }
-      };
-
-      run();
-      requestAnimationFrame(run);
-      setTimeout(run, 50);
-      setTimeout(run, 150);
-    });
-  }
-
-  watch(
-    () => messageList.value.length,
-    () => {
-      if (isAtBottom.value) {
-        scrollToBottom(true);
-      }
-    },
-  );
-
-  function checkIfAtBottom(scrollDetail: ScrollDetail) {
-    const { scrollTop, scrollHeight, clientHeight } = scrollDetail;
-    const isNearBottom = scrollTop + clientHeight >= scrollHeight - 10;
-
-    if (isNearBottom && !isAtBottom.value) {
-      isAtBottom.value = true;
-      unreadCount.value = 0;
-    } else if (!isNearBottom && isAtBottom.value) {
-      isAtBottom.value = false;
-    }
-  }
-
-  function onScroll() {
-    const el = chatListRef.value;
-    if (!el) {
-      return;
-    }
-
-    checkIfAtBottom({
-      scrollTop: el.scrollTop,
-      scrollHeight: el.scrollHeight,
-      clientHeight: el.clientHeight,
-    });
-  }
-
-  function scrollToBottomAndClearUnread() {
-    unreadCount.value = 0;
-    isAtBottom.value = true;
-    scrollToBottom(true);
   }
 
   function setGroupID(id: string) {
