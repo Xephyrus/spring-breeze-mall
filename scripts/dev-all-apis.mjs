@@ -15,9 +15,16 @@
  * parent / framework pom 里 `${revision}` 是字面量（没接 flatten 插件），
  * 不带 -am 的模块解析依赖时会去找 `cn.lili:lili-shop-parent:pom:${revision}` 而失败。
  *
- * 用法：pnpm dev:api     （Ctrl+C 会把已经起来的进程一起停掉）
+ * 用法：
+ *   pnpm dev:api                        启动三个模块（串行，Ctrl+C 一起停）
+ *   pnpm dev:api --only buyer-api       只启动指定模块（逗号分隔）
+ *   pnpm dev:api --stop                 停掉占用 8887/8888/8885 的进程
+ *
+ * 关于退出：正常用 Ctrl+C（本脚本会 taskkill 整棵进程树）。
+ * 但父进程被强杀（关窗口/任务管理器结束/kill -9）时子 java 会留下来占端口，
+ * 这时用 `pnpm dev:api --stop` 清理——它按端口找 pid，不依赖父进程还活着。
  */
-import { spawn } from "node:child_process";
+import { execSync, spawn } from "node:child_process";
 import net from "node:net";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -153,6 +160,50 @@ function startApp(app, colorCode) {
       shutdown(code ?? 1);
     });
   });
+}
+
+/** 列出某个端口上的监听进程 pid（Windows 用 netstat，其它平台用 lsof） */
+function listenPids(port) {
+  try {
+    if (isWin) {
+      const out = execSync(`netstat -ano -p TCP`, { encoding: "utf8" });
+      return [
+        ...new Set(
+          out
+            .split(/\r?\n/)
+            .filter((line) => line.includes(`:${port}`) && /LISTENING/i.test(line))
+            .map((line) => line.trim().split(/\s+/).pop()),
+        ),
+      ].filter(Boolean);
+    }
+    const out = execSync(`lsof -nP -iTCP:${port} -sTCP:LISTEN -t`, { encoding: "utf8" });
+    return out.split(/\s+/).filter(Boolean);
+  } catch {
+    return [];
+  }
+}
+
+/** `--stop`：停掉三端（含上次异常退出、父进程没了但 java 还占着端口的情况） */
+function stopAll() {
+  let stopped = 0;
+  for (const app of APPS) {
+    for (const pid of listenPids(app.port)) {
+      try {
+        if (isWin) execSync(`taskkill /pid ${pid} /T /F`, { stdio: "ignore" });
+        else process.kill(Number(pid), "SIGTERM");
+        console.log(`✓ 已停止 ${app.module}（pid=${pid}，端口 ${app.port}）`);
+        stopped += 1;
+      } catch {
+        console.error(`✗ 停止 pid=${pid} 失败（可能已退出或权限不足）`);
+      }
+    }
+  }
+  if (stopped === 0) console.log("没有在跑的 api 进程（三个端口都空闲）");
+}
+
+if (process.argv.includes("--stop")) {
+  stopAll();
+  process.exit(0);
 }
 
 const selected = pickApps();
