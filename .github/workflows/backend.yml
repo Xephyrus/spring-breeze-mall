@@ -74,6 +74,28 @@ jobs:
         working-directory: backend
         run: ./mvnw -B test
 
+      # 防「测试文件还在、但其实没跑」：被 @Disabled、改名漏提交、或 surefire 排除掉时，
+      # ./mvnw test 依然会成功。这里点名确认几个关键用例类真的执行了。
+      - name: Verify critical backend tests executed
+        working-directory: backend/framework/target/surefire-reports
+        run: |
+          failed=0
+          for t in SpecificationServiceImplTest MemberRecycleServiceTest; do
+            file=$(ls *"$t".txt 2>/dev/null | head -1 || true)
+            if [ -z "$file" ]; then
+              echo "::error::$t 没有生成 surefire 报告（测试类可能被删除/改名/跳过）"
+              failed=1
+              continue
+            fi
+            if ! grep -qE "Tests run: [1-9][0-9]*, Failures: 0, Errors: 0" "$file"; then
+              echo "::error::$t 未全部通过或一条都没跑：$(head -3 "$file" | tr '\n' ' ')"
+              failed=1
+            else
+              echo "✓ $t：$(grep -oE 'Tests run: [0-9]+, Failures: 0, Errors: 0' "$file" | head -1)"
+            fi
+          done
+          exit $failed
+
       # 失败时把 surefire 报告里的失败用例打出来，免得要翻完整日志
       - name: Summarize failures
         if: failure()
