@@ -2739,6 +2739,59 @@ function applyAppointmentDefaults(submit: { templateId?: number; salesModel?: st
   return false;
 }
 
+/** 单规格：校验价格/库存/重量并组装唯一 SKU；校验失败返回 null（调用方中止） */
+function buildSingleSku(submit: { goodsGalleryFiles?: unknown }): SkuRow | null {
+  const p = singleSku.value.price;
+  if (p === "" || p == null || isNaN(Number(p)) || Number(p) < 0) {
+    jumpToTab("price");
+    Message.error("请在规格设置中填写商品价格！");
+    return null;
+  }
+  if (!isECouponGoods.value && !isAppointmentGoods.value) {
+    const q = singleSku.value.quantity;
+    if (q === "" || q == null || isNaN(Number(q)) || Number(q) < 0) {
+      jumpToTab("price");
+      Message.error("请在规格设置中填写商品库存！");
+      return null;
+    }
+  }
+  if (needsLogistics.value) {
+    const w = singleSku.value.weight;
+    if (w === "" || w == null || isNaN(Number(w)) || Number(w) < 0) {
+      jumpToTab("price");
+      Message.error("请在规格设置中填写商品物流重量！");
+      return null;
+    }
+  }
+
+  const skuCopy: SkuRow & {
+    slotCapacities?: Array<{
+      startTime: string;
+      endTime: string;
+      slotCapacity: number;
+    }>;
+  } = {
+    cost: 1,
+    price: Number(singleSku.value.price),
+    quantity: resolveSubmitQuantity(singleSku.value),
+    sn: singleSku.value.sn || "",
+    weight: needsLogistics.value ? Number(singleSku.value.weight || 0) : 0,
+    images:
+      singleSku.value.images && singleSku.value.images.length > 0
+        ? singleSku.value.images
+        : ((submit.goodsGalleryFiles as string[]) || []).slice(0, 1),
+  };
+  if (singleSku.value.id) {
+    skuCopy.id = singleSku.value.id;
+  }
+  if (isAppointmentGoods.value && appointmentPanel.value) {
+    skuCopy.slotCapacities = appointmentPanel.value.buildSkuSlotCapacities?.(
+      singleSku.value as unknown as Record<string, unknown>,
+    );
+  }
+  return skuCopy;
+}
+
 function save() {
   // 防重复提交：若当前已有请求处于 loading 状态，则直接拦截
   if (submitLoading.value) return;
@@ -2786,56 +2839,10 @@ function save() {
       submit.skuList = [];
 
       if (!isMultiSpec.value) {
-        // --- 单规格模式校验与组装 ---
-        const p = singleSku.value.price;
-        if (p === "" || p == null || isNaN(Number(p)) || Number(p) < 0) {
-          jumpToTab("price");
-          Message.error("请在规格设置中填写商品价格！");
-          return;
-        }
-        if (!isECouponGoods.value && !isAppointmentGoods.value) {
-          const q = singleSku.value.quantity;
-          if (q === "" || q == null || isNaN(Number(q)) || Number(q) < 0) {
-            jumpToTab("price");
-            Message.error("请在规格设置中填写商品库存！");
-            return;
-          }
-        }
-        if (needsLogistics.value) {
-          const w = singleSku.value.weight;
-          if (w === "" || w == null || isNaN(Number(w)) || Number(w) < 0) {
-            jumpToTab("price");
-            Message.error("请在规格设置中填写商品物流重量！");
-            return;
-          }
-        }
+        const singleSkuRow = buildSingleSku(submit);
+        if (!singleSkuRow) return;
 
-        const skuCopy: SkuRow & {
-          slotCapacities?: Array<{
-            startTime: string;
-            endTime: string;
-            slotCapacity: number;
-          }>;
-        } = {
-          cost: 1,
-          price: Number(singleSku.value.price),
-          quantity: resolveSubmitQuantity(singleSku.value),
-          sn: singleSku.value.sn || "",
-          weight: needsLogistics.value ? Number(singleSku.value.weight || 0) : 0,
-          images:
-            singleSku.value.images && singleSku.value.images.length > 0
-              ? singleSku.value.images
-              : ((submit.goodsGalleryFiles as string[]) || []).slice(0, 1),
-        };
-        if (singleSku.value.id) {
-          skuCopy.id = singleSku.value.id;
-        }
-        if (isAppointmentGoods.value && appointmentPanel.value) {
-          skuCopy.slotCapacities = appointmentPanel.value.buildSkuSlotCapacities?.(
-            singleSku.value as unknown as Record<string, unknown>,
-          );
-        }
-        submit.skuList.push(skuCopy);
+        submit.skuList.push(singleSkuRow);
       } else {
         // --- 多规格模式校验与组装 ---
         if (skuTableData.value.length === 0 || skuTableData.value[0]._isPlaceholder) {
