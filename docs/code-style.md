@@ -239,3 +239,30 @@ function save() {
 **发现这种重复时，先对齐再考虑抽取**：对齐成本极低，能立刻消除「改一边忘另一边」的风险；
 抽取到 `packages/shared` 需要先把组件内状态（`rows` / `createRow` / `selectedId` 等）
 改成显式参数，是独立的一次重构，不要顺手做。
+### 用脚本切代码块时的三条硬规则
+
+长函数拆分常借助脚本按行切片，但这类脚本一旦写错就是**语法静默损坏**。
+今天的实际教训（三次切坏、三次回退）：
+
+1. **先完整读一遍目标区块，再写脚本**
+   不读就切，等于盲改。`buildMultiSku` 那次就是因为没数清楚 `return;` 的层级。
+2. **括号配对必须明确起算点**
+   ```js
+   // ✗ 从 `} else {` 这行开始数：行内有 } 和 {，depth 先 -1 再 0，第一行就"闭合"
+   for (let i = elseIdx; i < lines.length; i++) { … }
+
+   // ✓ 从 else 行之后起算，并把起点的 { 计入
+   let depth = 1;
+   for (let i = elseIdx + 1; i < lines.length; i++) { … }
+   ```
+3. **`return` 的转换规则要按缩进通配，不能写死空格数**
+   ```js
+   // ✗ 只覆盖一种缩进，深层嵌套的 return; 会漏掉
+   body.map((l) => (/^\s{4}return;$/.test(l) ? "    return null;" : l));
+
+   // ✓ 保留原缩进
+   body.map((l) => l.replace(/^(\s*)return;$/, "$1return null;"));
+   ```
+
+补充：抽成 `: boolean` 的函数后，`return;` 在 TS 里**不报错**（`undefined` 可赋值给 `boolean` 的宽松场景），
+但语义变成"返回 false"，调用方会继续往下走 —— **必须人工核对每个 return 语句**。
