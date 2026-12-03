@@ -14,7 +14,6 @@
             v-model="searchForm.goodsName"
             placeholder="请输入商品名称"
             clearable
-            style="width: 240px"
           />
         </el-form-item>
         <el-form-item label="店铺名称" prop="storeName">
@@ -22,7 +21,6 @@
             v-model="searchForm.storeName"
             placeholder="请输入店铺名称"
             clearable
-            style="width: 240px"
           />
         </el-form-item>
         <el-form-item label="平台类目" prop="categoryId">
@@ -37,7 +35,6 @@
             clearable
             filterable
             placeholder="请选择平台类目"
-            style="width: 240px"
           />
         </el-form-item>
         <el-form-item label="商品品牌" prop="brandId">
@@ -46,7 +43,6 @@
             clearable
             filterable
             placeholder="请选择商品品牌"
-            style="width: 240px"
           >
             <el-option
               v-for="item in brandList"
@@ -58,6 +54,7 @@
         </el-form-item>
         <el-form-item>
           <el-button type="primary" class="search-btn" @click="handleSearch">搜索</el-button>
+          <el-button @click="resetSearch">重置</el-button>
         </el-form-item>
       </el-form>
     </el-card>
@@ -160,7 +157,7 @@
         </el-table-column>
       </el-table>
 
-      <div class="mt_10" style="display: flex; justify-content: flex-end">
+      <div class="mt_10 page-row">
         <TablePager
           v-model:page="searchForm.pageNumber"
           v-model:size="searchForm.pageSize"
@@ -270,6 +267,7 @@ const {
   handleCurrentChange,
   handleSizeChange,
   handleSearch,
+  resetSearch,
 } = useTable<DistributionGoodsRow>(getDistributionGoods, {
   form: {
     sort: "createTime",

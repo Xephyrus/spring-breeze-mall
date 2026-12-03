@@ -141,7 +141,7 @@
               alt="商品图片"
               v-if="row && row.original"
               :src="row.original"
-              style="height: 50px; width: 50px; object-fit: cover"
+              class="thumb-cover thumb-cover--goods"
             />
           </template>
         </el-table-column>
@@ -230,7 +230,7 @@
         </el-table-column>
       </el-table>
 
-      <div class="mt_10" style="display: flex; justify-content: flex-end">
+      <div class="mt_10 page-row">
         <el-pagination
           v-model:current-page="searchForm.pageNumber"
           v-model:page-size="searchForm.pageSize"

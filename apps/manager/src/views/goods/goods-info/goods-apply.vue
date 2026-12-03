@@ -14,7 +14,6 @@
             v-model="searchForm.goodsName"
             placeholder="请输入商品名称"
             clearable
-            style="width: 240px"
           />
         </el-form-item>
         <el-form-item label="商品编号" prop="id">
@@ -22,7 +21,6 @@
             v-model="searchForm.id"
             placeholder="请输入商品编号"
             clearable
-            style="width: 240px"
           />
         </el-form-item>
         <el-form-item>
@@ -69,7 +67,7 @@
         </el-table-column>
       </el-table>
 
-      <div class="mt_10" style="display: flex; justify-content: flex-end">
+      <div class="mt_10 page-row">
         <TablePager
           v-model:page="searchForm.pageNumber"
           v-model:size="searchForm.pageSize"

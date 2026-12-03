@@ -22,7 +22,7 @@
         </el-table-column>
         <el-table-column prop="quantity" label="库存数量" width="100" align="center" />
       </el-table>
-      <div class="mt_10" style="display: flex; justify-content: flex-end">
+      <div class="mt_10 page-row">
         <TablePager
           v-model:page="searchForm.pageNumber"
           v-model:size="searchForm.pageSize"

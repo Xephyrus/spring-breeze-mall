@@ -108,6 +108,7 @@
           </el-form-item>
           <el-form-item>
             <el-button type="primary" @click="handleSearch">查询</el-button>
+            <el-button @click="handleReset">重置</el-button>
             <el-button @click="handleExport">导出</el-button>
           </el-form-item>
         </div>
@@ -318,6 +319,18 @@ function buildParams() {
 function handleSearch() {
   params.pageNumber = 1;
   loadData();
+}
+
+function handleReset() {
+  dateType.value = "DAY";
+  params.storeId = "";
+  params.categoryId = "";
+  params.brandId = "";
+  params.clientType = "";
+  params.keyword = "";
+  params.sortType = "PRICE";
+  initDefaultRange();
+  handleSearch();
 }
 
 function loadData() {

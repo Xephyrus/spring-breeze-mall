@@ -33,7 +33,6 @@
             start-placeholder="开始日期"
             end-placeholder="结束日期"
             placeholder="选择时间"
-            style="width: 240px"
           />
         </el-form-item>
         <el-form-item label="当前关系">
@@ -68,6 +67,7 @@
         </el-form-item>
         <el-form-item>
           <el-button type="primary" class="search-btn" @click="handleSearch">搜索</el-button>
+          <el-button @click="resetSearch">重置</el-button>
         </el-form-item>
       </el-form>
     </el-card>
@@ -137,7 +137,7 @@
         </el-table-column>
       </el-table>
 
-      <div class="mt_10" style="display: flex; justify-content: flex-end">
+      <div class="mt_10 page-row">
         <TablePager
           v-model:page="searchForm.pageNumber"
           v-model:size="searchForm.pageSize"
@@ -425,6 +425,7 @@ const {
   handleCurrentChange,
   handleSizeChange,
   handleSearch,
+  resetSearch,
 } = useTable<RelationRow>(getCustomerRelations, {
   form: {
     memberMobile: "",

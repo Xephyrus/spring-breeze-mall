@@ -71,6 +71,22 @@
 删组件时不会漏删样式。全部内联进 `<style scoped>` 也可以，但会让 SFC 膨胀、diff 变噪 ——
 所以规则是"允许同目录同名"，不是"必须内联"。
 
+### 列表页样式约定（manager / seller）
+
+两端 `common.scss` 已引入共享 [`packages/shared/src/styles/list-search.scss`](../packages/shared/src/styles/list-search.scss)。
+写列表筛选 / 分页时**优先用这些 class**，不要在模板里堆重复 `style=`：
+
+| class | 用途 |
+|---|---|
+| `.search` / `.search-form` / `.search-btn` | 筛选区外壳、表单、主按钮间距 |
+| `.search-form` 内控件 | 默认宽 **240px**（特殊宽窄再覆盖） |
+| `.page-row` | 分页行右对齐（常与 `.mt_10` 组合） |
+| `.padding-row` / `.mt_10` / `.ml_10` 等 | 间距工具类（见各端 `common.scss`） |
+| `.thumb-cover` + `--avatar` / `--goods` / `--rounded` | 列表缩略图 |
+
+**不要**为单页发明新的全局工具类；多页重复、证据充分后再抽进 `list-search.scss` 或各端 `common.scss`。
+偶发布局留页面私有 scss 或局部 scoped。
+
 ## 四、目录职责（四端统一）
 
 | 目录 | 放什么 | 不放什么 |

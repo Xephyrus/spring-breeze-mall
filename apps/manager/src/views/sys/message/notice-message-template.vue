@@ -32,6 +32,7 @@
                   <el-button type="primary" class="search-btn" @click="handleSearch">
                     搜索
                   </el-button>
+                  <el-button @click="handleReset">重置</el-button>
                 </el-form-item>
               </el-form>
               <div class="operation" style="margin-top: 20px">
@@ -90,7 +91,7 @@
                   </template>
                 </el-table-column>
               </el-table>
-              <div class="mt_10 mb_10 mr_10" style="display: flex; justify-content: flex-end">
+              <div class="mt_10 mb_10 mr_10 page-row">
                 <TablePager
                   v-model:page="searchMessageForm.pageNumber"
                   v-model:size="searchMessageForm.pageSize"
@@ -133,7 +134,7 @@
                   </template>
                 </el-table-column>
               </el-table>
-              <div class="mt_10 mr_10" style="display: flex; justify-content: flex-end">
+              <div class="mt_10 mr_10 page-row">
                 <TablePager
                   v-model:page="searchForm.pageNumber"
                   v-model:size="searchForm.pageSize"
@@ -376,7 +377,7 @@
               </template>
             </el-table-column>
           </el-table>
-          <div class="mt_10" style="display: flex; justify-content: flex-end">
+          <div class="mt_10 page-row">
             <TablePager
               v-model:page="searchShopMessageForm.pageNumber"
               v-model:size="searchShopMessageForm.pageSize"
@@ -406,7 +407,7 @@
               </template>
             </el-table-column>
           </el-table>
-          <div class="mt_10" style="display: flex; justify-content: flex-end">
+          <div class="mt_10 page-row">
             <TablePager
               v-model:page="searchMemberMessageForm.pageNumber"
               v-model:size="searchMemberMessageForm.pageSize"
@@ -688,6 +689,12 @@ function changePageSize(v: number) {
 function handleSearch() {
   searchMessageForm.pageNumber = 1;
   getMessage();
+}
+
+function handleReset() {
+  searchMessageForm.title = "";
+  searchMessageForm.content = "";
+  handleSearch();
 }
 
 function messageChangePageSize(v: number) {

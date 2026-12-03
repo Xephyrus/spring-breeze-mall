@@ -14,7 +14,6 @@
             v-model="searchForm.promotionName"
             placeholder="请输入活动名称"
             clearable
-            style="width: 240px"
           />
         </el-form-item>
         <el-form-item label="活动状态" prop="promotionStatus">
@@ -22,7 +21,6 @@
             v-model="searchForm.promotionStatus"
             placeholder="请选择"
             clearable
-            style="width: 240px"
           >
             <el-option label="未开始" value="NEW" />
             <el-option label="已开始/上架" value="START" />
@@ -37,11 +35,11 @@
             clearable
             start-placeholder="开始日期"
             end-placeholder="结束日期"
-            style="width: 240px"
           />
         </el-form-item>
         <el-form-item>
           <el-button type="primary" class="search-btn" @click="handleSearch">搜索</el-button>
+          <el-button @click="resetSearch">重置</el-button>
         </el-form-item>
       </el-form>
     </el-card>
@@ -88,7 +86,7 @@
         </el-table-column>
       </el-table>
 
-      <div class="mt_10" style="display: flex; justify-content: flex-end">
+      <div class="mt_10 page-row">
         <TablePager
           v-model:page="searchForm.pageNumber"
           v-model:size="searchForm.pageSize"
@@ -145,6 +143,7 @@ const {
   handleCurrentChange,
   handleSizeChange,
   handleSearch,
+  resetSearch,
 } = useTable<GroupBuyRow>(getGroupBuyList, {
   form: { sort: "createTime", order: "desc", promotionName: "", promotionStatus: "" },
   pageSize: 20,

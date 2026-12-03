@@ -96,7 +96,7 @@
           </template>
         </el-table-column>
       </el-table>
-      <div class="mt_10" style="display: flex; justify-content: flex-end">
+      <div class="mt_10 page-row">
         <TablePager
           v-model:page="pickerSearch.pageNumber"
           v-model:size="pickerSearch.pageSize"

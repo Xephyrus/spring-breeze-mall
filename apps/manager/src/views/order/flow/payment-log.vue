@@ -14,7 +14,6 @@
             v-model="searchForm.sn"
             placeholder="订单/交易号"
             clearable
-            style="width: 240px"
           />
         </el-form-item>
         <el-form-item label="付款状态" prop="orderStatus">
@@ -22,7 +21,6 @@
             v-model="searchForm.payStatus"
             placeholder="请选择"
             clearable
-            style="width: 240px"
           >
             <el-option label="未付款" value="UNPAID" />
             <el-option label="已付款" value="PAID" />
@@ -33,7 +31,6 @@
             v-model="searchForm.paymentMethod"
             placeholder="请选择"
             clearable
-            style="width: 240px"
           >
             <el-option label="全部" value="" />
             <el-option label="微信" value="WECHAT" />
@@ -44,6 +41,7 @@
         </el-form-item>
         <el-form-item>
           <el-button type="primary" class="search-btn" @click="handleSearch">搜索</el-button>
+          <el-button @click="handleReset">重置</el-button>
         </el-form-item>
       </el-form>
     </el-card>
@@ -109,7 +107,7 @@
         </el-table-column>
       </el-table>
 
-      <div class="mt_10" style="display: flex; justify-content: flex-end">
+      <div class="mt_10 page-row">
         <TablePager
           v-model:page="searchForm.pageNumber"
           v-model:size="searchForm.pageSize"
@@ -133,11 +131,22 @@ defineOptions({ name: "paymentLog" });
 
 const searchFormRef = ref<{ resetFields?: () => void } | null>(null);
 
-const { loading, data, total, searchForm, getDataList } = useTable(API_Order.paymentLog, {
-  pageSize: 20,
-  immediate: false,
-  form: { sort: "createTime", order: "desc", sn: "", payStatus: "", startDate: "", endDate: "" },
-});
+const { loading, data, total, searchForm, getDataList, resetSearch } = useTable(
+  API_Order.paymentLog,
+  {
+    pageSize: 20,
+    immediate: false,
+    form: {
+      sort: "createTime",
+      order: "desc",
+      sn: "",
+      payStatus: "",
+      paymentMethod: "",
+      startDate: "",
+      endDate: "",
+    },
+  },
+);
 
 function init() {
   getDataList();
@@ -156,6 +165,10 @@ function handleSearch() {
   searchForm.pageNumber = 1;
   searchForm.pageSize = 20;
   getDataList();
+}
+
+function handleReset() {
+  resetSearch();
 }
 
 onMounted(() => {

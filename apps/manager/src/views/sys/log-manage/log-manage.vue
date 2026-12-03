@@ -14,7 +14,6 @@
             v-model="searchForm.searchKey"
             placeholder="请输入搜索日志内容"
             clearable
-            style="width: 240px"
           />
         </el-form-item>
         <el-form-item label="操作人" prop="operatorName">
@@ -22,7 +21,6 @@
             v-model="searchForm.operatorName"
             placeholder="请输入操作人"
             clearable
-            style="width: 240px"
           />
         </el-form-item>
         <el-form-item label="创建时间">
@@ -33,12 +31,12 @@
             clearable
             start-placeholder="开始日期"
             end-placeholder="结束日期"
-            style="width: 240px"
             @update:model-value="selectDateRange"
           />
         </el-form-item>
         <el-form-item>
           <el-button type="primary" class="search-btn" @click="handleSearch">搜索</el-button>
+          <el-button @click="handleReset">重置</el-button>
         </el-form-item>
       </el-form>
     </el-card>
@@ -78,7 +76,7 @@
         </el-table-column>
       </el-table>
 
-      <div class="mt_10" style="display: flex; justify-content: flex-end">
+      <div class="mt_10 page-row">
         <TablePager
           v-model:page="searchForm.pageNumber"
           v-model:size="searchForm.pageSize"
@@ -118,6 +116,7 @@ const {
   getDataList: getLogList,
   handleCurrentChange,
   handleSizeChange,
+  resetSearch,
 } = useTable<LogRow>(getLogListData, {
   form: {
     type: 1,
@@ -153,6 +152,11 @@ function handleSearch() {
     searchForm.endDate = selectDate.value[1];
   }
   getLogList();
+}
+
+function handleReset() {
+  selectDate.value = null;
+  resetSearch();
 }
 
 // 首屏数据由 useTable 的 immediate 负责

@@ -13,7 +13,6 @@
             v-model="searchForm.orderSn"
             clearable
             placeholder="请输入订单编号"
-            style="width: 240px"
           />
         </el-form-item>
         <el-form-item label="会员名称" prop="memberName">
@@ -21,7 +20,6 @@
             v-model="searchForm.memberName"
             clearable
             placeholder="请输入会员名称"
-            style="width: 240px"
           />
         </el-form-item>
         <el-form-item label="发票抬头" prop="receiptTitle">
@@ -29,7 +27,6 @@
             v-model="searchForm.receiptTitle"
             clearable
             placeholder="请输入发票抬头"
-            style="width: 240px"
           />
         </el-form-item>
         <el-form-item label="状态" prop="receiptStatus">
@@ -37,7 +34,6 @@
             v-model="searchForm.receiptStatus"
             placeholder="请选择"
             clearable
-            style="width: 240px"
           >
             <el-option label="未开票" :value="0" />
             <el-option label="已开票" :value="1" />
@@ -118,7 +114,7 @@
           </template>
         </el-table-column>
       </el-table>
-      <div class="mt_10" style="display: flex; justify-content: flex-end">
+      <div class="mt_10 page-row">
         <el-pagination
           v-model:current-page="searchForm.pageNumber"
           v-model:page-size="searchForm.pageSize"

@@ -14,7 +14,6 @@
             v-model="searchForm.id"
             placeholder="请输入客户ID"
             clearable
-            style="width: 240px"
           />
         </el-form-item>
         <el-form-item label="客户名称" prop="_username">
@@ -22,7 +21,6 @@
             v-model="searchForm._username"
             placeholder="请输入客户名称"
             clearable
-            style="width: 240px"
           />
         </el-form-item>
         <el-form-item label="会员昵称" prop="nickName">
@@ -30,7 +28,6 @@
             v-model="searchForm.nickName"
             placeholder="请输入会员昵称"
             clearable
-            style="width: 240px"
           />
         </el-form-item>
         <el-form-item label="联系方式" prop="mobile">
@@ -38,11 +35,10 @@
             v-model="searchForm.mobile"
             placeholder="请输入会员联系方式"
             clearable
-            style="width: 240px"
           />
         </el-form-item>
         <el-form-item label="会员分组" prop="groupId">
-          <el-select v-model="searchForm.groupId" clearable filterable style="width: 240px">
+          <el-select v-model="searchForm.groupId" clearable filterable>
             <el-option
               v-for="item in memberGroupList"
               :key="item.id"
@@ -52,7 +48,7 @@
           </el-select>
         </el-form-item>
         <el-form-item label="会员等级" prop="gradeId">
-          <el-select v-model="searchForm.gradeId" clearable filterable style="width: 240px">
+          <el-select v-model="searchForm.gradeId" clearable filterable>
             <el-option
               v-for="item in memberGradeList"
               :key="item.id"
@@ -63,6 +59,7 @@
         </el-form-item>
         <el-form-item>
           <el-button type="primary" class="search-btn" @click="handleSearch">搜索</el-button>
+          <el-button @click="resetSearch">重置</el-button>
         </el-form-item>
       </el-form>
     </el-card>
@@ -109,7 +106,7 @@
               v-if="row"
               :src="row.face || defaultPic"
               alt="头像"
-              style="width: 30px; height: 30px; border-radius: 50%; object-fit: cover"
+              class="thumb-cover thumb-cover--avatar"
             />
           </template>
         </el-table-column>
@@ -194,7 +191,7 @@
         </el-table-column>
       </el-table>
 
-      <div class="mt_10" style="display: flex; justify-content: flex-end">
+      <div class="mt_10 page-row">
         <TablePager
           v-model:page="searchForm.pageNumber"
           v-model:size="searchForm.pageSize"
@@ -537,6 +534,7 @@ const {
   handleCurrentChange,
   handleSizeChange,
   handleSearch,
+  resetSearch,
 } = useTable<MemberRow>(API_Member.getMemberListData, {
   form: {
     order: "desc",

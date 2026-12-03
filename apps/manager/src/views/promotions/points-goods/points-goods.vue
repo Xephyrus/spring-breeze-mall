@@ -24,7 +24,6 @@
               v-model="searchForm.goodsName"
               placeholder="请输入商品名称"
               clearable
-              style="width: 240px"
             />
           </el-form-item>
           <el-form-item label="积分区间">
@@ -43,7 +42,7 @@
             />
           </el-form-item>
           <el-form-item label="状态">
-            <el-select v-model="searchForm.promotionStatus" clearable style="width: 240px">
+            <el-select v-model="searchForm.promotionStatus" clearable>
               <el-option
                 v-for="item in statusList"
                 :key="item.value"
@@ -57,11 +56,11 @@
               v-model="searchForm.skuId"
               placeholder="请输入SKU编码"
               clearable
-              style="width: 240px"
             />
           </el-form-item>
           <el-form-item>
             <el-button type="primary" class="search-btn" @click="handleSearch">搜索</el-button>
+            <el-button @click="handleReset">重置</el-button>
           </el-form-item>
         </el-form>
       </el-card>
@@ -86,7 +85,7 @@
                 alt="商品图片"
                 v-if="row && asRow(row).thumbnail"
                 :src="asRow(row).thumbnail"
-                style="height: 50px; width: 50px; object-fit: cover"
+                class="thumb-cover thumb-cover--goods"
               />
             </template>
           </el-table-column>
@@ -165,7 +164,7 @@
           </el-table-column>
         </el-table>
 
-        <div class="mt_10" style="display: flex; justify-content: flex-end">
+        <div class="mt_10 page-row">
           <TablePager
             v-model:page="searchForm.pageNumber"
             v-model:size="searchForm.pageSize"
@@ -227,11 +226,22 @@ const searchFormRef = ref<FormInstance | null>(null);
 
 const tableRef = ref<TableInstance | null>(null);
 
-const { loading, data, total, searchForm, getDataList } = useTable(getPointsGoodsList, {
-  pageSize: 20,
-  immediate: false,
-  form: { sort: "createTime", order: "desc" },
-});
+const { loading, data, total, searchForm, getDataList, resetSearch } = useTable(
+  getPointsGoodsList,
+  {
+    pageSize: 20,
+    immediate: false,
+    form: {
+      sort: "createTime",
+      order: "desc",
+      goodsName: "",
+      pointsS: "",
+      pointsE: "",
+      points: "",
+      promotionStatus: "",
+    },
+  },
+);
 
 const statusList = ref([
   { label: "未开始", value: "NEW" },
@@ -297,8 +307,14 @@ function handleSearch() {
   searchForm.pageSize = 20;
   if (searchForm.pointsS) {
     searchForm.points = searchForm.pointsS + "_" + (searchForm.pointsE ? searchForm.pointsE : "");
+  } else {
+    searchForm.points = "";
   }
   getDataList();
+}
+
+function handleReset() {
+  resetSearch();
 }
 
 function edit(id: string | number | undefined) {

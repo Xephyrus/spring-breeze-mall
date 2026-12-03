@@ -16,7 +16,6 @@
             value-format="YYYY-MM-DD HH:mm:ss"
             placeholder="请选择"
             clearable
-            style="width: 240px"
           />
         </el-form-item>
         <el-form-item label="结束时间" prop="endDate">
@@ -26,7 +25,6 @@
             value-format="YYYY-MM-DD HH:mm:ss"
             placeholder="请选择"
             clearable
-            style="width: 240px"
           />
         </el-form-item>
         <el-form-item>
@@ -81,7 +79,7 @@
         </el-table-column>
       </el-table>
 
-      <div class="mt_10" style="display: flex; justify-content: flex-end">
+      <div class="mt_10 page-row">
         <el-pagination
           v-model:current-page="searchForm.pageNumber"
           v-model:page-size="searchForm.pageSize"

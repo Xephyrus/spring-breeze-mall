@@ -23,7 +23,6 @@
             v-model="dateRange"
             type="daterange"
             value-format="YYYY-MM-DD"
-            style="width: 240px"
           />
         </el-form-item>
         <el-form-item class="form-actions">

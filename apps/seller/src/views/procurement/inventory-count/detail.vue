@@ -62,7 +62,7 @@
         <el-table-column prop="quantity" label="库存数量" width="100" align="center" />
       </el-table>
 
-      <div class="mt_10" style="display: flex; justify-content: flex-end">
+      <div class="mt_10 page-row">
         <el-pagination
           v-model:current-page="searchForm.pageNumber"
           v-model:page-size="searchForm.pageSize"

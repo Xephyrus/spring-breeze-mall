@@ -14,7 +14,6 @@
             v-model="searchForm.clerkName"
             placeholder="请输入店员名称"
             clearable
-            style="width: 240px"
           />
         </el-form-item>
         <el-form-item label="联系方式">
@@ -23,7 +22,6 @@
             v-model="searchForm.mobile"
             placeholder="请输入联系方式"
             clearable
-            style="width: 240px"
           />
         </el-form-item>
         <el-form-item label="部门">
@@ -98,7 +96,7 @@
           </template>
         </el-table-column>
       </el-table>
-      <div class="mt_10" style="display: flex; justify-content: flex-end">
+      <div class="mt_10 page-row">
         <el-pagination
           v-model:current-page="searchForm.pageNumber"
           v-model:page-size="searchForm.pageSize"

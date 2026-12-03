@@ -13,7 +13,6 @@
             v-model="searchForm.memberName"
             placeholder="请输入会员名称"
             clearable
-            style="width: 240px"
           />
         </el-form-item>
         <el-form-item label="店铺名称" prop="storeName">
@@ -21,7 +20,6 @@
             v-model="searchForm.storeName"
             placeholder="请输入店铺名称"
             clearable
-            style="width: 240px"
           />
         </el-form-item>
         <el-form-item label="创建时间" prop="createTime">
@@ -33,7 +31,6 @@
             start-placeholder="开始时间"
             end-placeholder="结束时间"
             placeholder="选择起始时间"
-            style="width: 240px"
           />
         </el-form-item>
         <el-form-item>
@@ -56,7 +53,7 @@
         </el-table-column>
       </el-table>
 
-      <div class="mt_10" style="display: flex; justify-content: flex-end">
+      <div class="mt_10 page-row">
         <TablePager
           v-model:page="searchForm.pageNumber"
           v-model:size="searchForm.pageSize"

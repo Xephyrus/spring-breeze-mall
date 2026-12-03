@@ -14,7 +14,6 @@
             v-model="searchForm.goodsName"
             placeholder="请输入商品名称"
             clearable
-            style="width: 240px"
           />
         </el-form-item>
         <el-form-item label="SPU编码" prop="id">
@@ -22,7 +21,6 @@
             v-model="searchForm.id"
             placeholder="请输入SPU编码"
             clearable
-            style="width: 240px"
           />
         </el-form-item>
         <el-form-item label="店铺名称" prop="storeName">
@@ -30,7 +28,6 @@
             v-model="searchForm.storeName"
             placeholder="请输入店铺名称"
             clearable
-            style="width: 240px"
           />
         </el-form-item>
         <el-form-item label="商品类型" prop="goodsType">
@@ -38,7 +35,6 @@
             v-model="searchForm.goodsType"
             placeholder="请选择"
             clearable
-            style="width: 240px"
           >
             <el-option label="实物商品" value="PHYSICAL_GOODS" />
             <el-option label="虚拟商品" value="VIRTUAL_GOODS" />
@@ -53,7 +49,6 @@
             placeholder="请选择商品分组"
             clearable
             filterable
-            style="width: 240px"
           >
             <el-option
               v-for="item in goodsGroupList"
@@ -65,6 +60,7 @@
         </el-form-item>
         <el-form-item>
           <el-button type="primary" class="search-btn" @click="handleSearch">搜索</el-button>
+          <el-button @click="resetSearch">重置</el-button>
         </el-form-item>
       </el-form>
     </el-card>
@@ -140,7 +136,7 @@
               alt="商品图片"
               v-if="row && row.original"
               :src="row.original"
-              style="height: 50px; width: 50px; object-fit: cover"
+              class="thumb-cover thumb-cover--goods"
             />
           </template>
         </el-table-column>
@@ -216,7 +212,7 @@
         </el-table-column>
       </el-table>
 
-      <div class="mt_10" style="display: flex; justify-content: flex-end">
+      <div class="mt_10 page-row">
         <TablePager
           v-model:page="searchForm.pageNumber"
           v-model:size="searchForm.pageSize"
@@ -441,7 +437,7 @@ const {
   searchForm,
   getDataList,
   handleSearch,
-  resetSearch: _resetSearch,
+  resetSearch,
 } = useTable(getGoodsListData, {
   pageSize: 20,
   sort: "create_time",

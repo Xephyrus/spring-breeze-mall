@@ -14,7 +14,6 @@
             v-model="searchForm.type"
             placeholder="请选择系统类型"
             clearable
-            style="width: 240px"
           >
             <el-option label="苹果" value="IOS" />
             <el-option label="安卓" value="ANDROID" />
@@ -22,6 +21,7 @@
         </el-form-item>
         <el-form-item>
           <el-button type="primary" @click="handleSearch">搜索</el-button>
+          <el-button @click="resetSearch">重置</el-button>
         </el-form-item>
       </el-form>
     </el-card>
@@ -56,7 +56,7 @@
         </el-table-column>
       </el-table>
 
-      <div class="mt_10" style="display: flex; justify-content: flex-end">
+      <div class="mt_10 page-row">
         <TablePager
           v-model:page="searchForm.pageNumber"
           v-model:size="searchForm.pageSize"
@@ -196,6 +196,7 @@ const {
   handleCurrentChange,
   handleSizeChange,
   handleSearch,
+  resetSearch,
 } = useTable<AppVersionForm>(API_Setting.appVersionPage, {
   form: { sort: "createTime", order: "desc", type: "" },
   pageSize: 20,

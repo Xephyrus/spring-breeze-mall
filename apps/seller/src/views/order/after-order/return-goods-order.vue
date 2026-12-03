@@ -14,7 +14,6 @@
             v-model="searchForm.keywords"
             placeholder="请输入商品名称、订单编号搜索"
             clearable
-            style="width: 240px"
           />
         </el-form-item>
         <el-form-item label="订单编号" prop="orderSn">
@@ -22,7 +21,6 @@
             v-model="searchForm.orderSn"
             placeholder="请输入订单编号"
             clearable
-            style="width: 240px"
           />
         </el-form-item>
         <el-form-item label="售后单号" prop="sn">
@@ -30,7 +28,6 @@
             v-model="searchForm.sn"
             placeholder="请输入售后单号"
             clearable
-            style="width: 240px"
           />
         </el-form-item>
         <el-form-item label="申请时间">
@@ -50,7 +47,6 @@
             v-model="searchForm.storeName"
             placeholder="请输入商家名称"
             clearable
-            style="width: 240px"
           />
         </el-form-item>
         <el-form-item label="会员名称" prop="memberName">
@@ -58,7 +54,6 @@
             v-model="searchForm.memberName"
             placeholder="请输入会员名称"
             clearable
-            style="width: 240px"
           />
         </el-form-item>
         <el-form-item>
@@ -136,7 +131,7 @@
         </el-table-column>
       </el-table>
 
-      <div class="mt_10" style="display: flex; justify-content: flex-end">
+      <div class="mt_10 page-row">
         <el-pagination
           v-model:current-page="searchForm.pageNumber"
           v-model:page-size="searchForm.pageSize"

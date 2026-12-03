@@ -17,6 +17,7 @@
         </el-form-item>
         <el-form-item>
           <el-button type="primary" @click="handleSearch">搜索</el-button>
+          <el-button @click="resetSearch">重置</el-button>
         </el-form-item>
       </el-form>
       <el-table v-loading="loading" :data="data" border style="width: 100%">
@@ -38,7 +39,7 @@
           </template>
         </el-table-column>
       </el-table>
-      <div class="mt_10" style="display: flex; justify-content: flex-end">
+      <div class="mt_10 page-row">
         <TablePager
           v-model:page="searchForm.pageNumber"
           v-model:size="searchForm.pageSize"
@@ -62,7 +63,7 @@ defineOptions({ name: "manager-damage-report-list" });
 
 const router = useRouter();
 
-const { loading, data, total, searchForm, getDataList, handleSearch } = useTable(
+const { loading, data, total, searchForm, getDataList, handleSearch, resetSearch } = useTable(
   getDamageReportPage,
   { pageSize: 10, form: { storeId: "", status: "" } },
 );

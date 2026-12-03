@@ -19,6 +19,7 @@
         </el-form-item>
         <el-form-item>
           <el-button type="primary" @click="loadData">查询</el-button>
+          <el-button @click="handleReset">重置</el-button>
           <el-button @click="handleExport">导出</el-button>
         </el-form-item>
       </el-form>
@@ -91,6 +92,12 @@ function loadData() {
     loading.value = false;
     if (res.success) data.value = (res.result ?? []) as unknown as typeof data.value;
   });
+}
+
+function handleReset() {
+  dateRange.value = [];
+  params.value = { granularity: "DAY" };
+  loadData();
 }
 
 function handleExport() {

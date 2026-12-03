@@ -54,6 +54,7 @@
         </el-form-item>
         <el-form-item>
           <el-button type="primary" @click="handleSearch">查询</el-button>
+          <el-button @click="resetSearch">重置</el-button>
           <el-button @click="handleExport">导出</el-button>
         </el-form-item>
       </el-form>
@@ -171,6 +172,7 @@ const {
   searchForm: params,
   getDataList: loadData,
   handleSearch,
+  resetSearch,
 } = useTable(API_Statistics.getSalesOrderDetailReport, {
   pageSize: 20,
   immediate: false,

@@ -10,7 +10,6 @@
           clearable
           start-placeholder="开始日期"
           end-placeholder="结束日期"
-          style="width: 240px"
           @update:model-value="selectDateRange"
         />
       </el-form-item>
@@ -18,6 +17,7 @@
         <el-button type="primary" class="search-btn" :loading="loading" @click="handleSearch">
           查询
         </el-button>
+        <el-button @click="handleReset">重置</el-button>
       </el-form-item>
     </el-form>
 
@@ -124,6 +124,13 @@ function selectDateRange(v: string[] | null) {
 
 function handleSearch() {
   loadSummary();
+}
+
+function handleReset() {
+  selectDate.value = null;
+  searchForm.startTime = null;
+  searchForm.endTime = null;
+  handleSearch();
 }
 
 function loadSummary() {

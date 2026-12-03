@@ -9,8 +9,9 @@
   }
 }
 
+/* 显式标记的搜索输入：与 .search-form 默认控件宽一致 */
 .search-input {
-  width: 270px;
+  width: 240px;
   margin-right: 20px;
 }
 
@@ -24,6 +25,14 @@
   > .el-form-item {
     margin: 8px 10px !important;
   }
+
+  /* 筛选控件默认宽；特殊宽窄用内联或修饰 class 覆盖 */
+  .el-input,
+  .el-select,
+  .el-cascader,
+  .el-date-editor {
+    width: 240px;
+  }
 }
 
 .padding-row {
@@ -33,6 +42,13 @@
 
 .search-btn {
   margin-left: 20px;
+}
+
+/* 分页 / 右对齐操作行（常与 .mt_10 组合） */
+.page-row {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
 }
 
 .div-zoom {
@@ -46,4 +62,25 @@
 /* 列表页「筛选 Card + 列表 Card」间距 */
 .search > .el-card + .el-card {
   margin-top: 10px;
+}
+
+/* 列表缩略图：base + 尺寸修饰 */
+.thumb-cover {
+  object-fit: cover;
+  display: block;
+}
+
+.thumb-cover--avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+}
+
+.thumb-cover--goods {
+  width: 50px;
+  height: 50px;
+}
+
+.thumb-cover--rounded {
+  border-radius: 4px;
 }

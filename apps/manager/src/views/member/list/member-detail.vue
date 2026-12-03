@@ -216,6 +216,7 @@
             </el-form-item>
             <el-form-item>
               <el-button type="primary" class="search-btn" @click="getOrderData">搜索</el-button>
+              <el-button @click="resetOrderSearch">重置</el-button>
             </el-form-item>
           </el-form>
 
@@ -414,6 +415,7 @@
               <el-button type="primary" class="search-btn" @click="getReceiptRecordData">
                 搜索
               </el-button>
+              <el-button @click="resetReceiptSearch">重置</el-button>
             </el-form-item>
           </el-form>
           <el-table
@@ -878,6 +880,23 @@ function getOrderData() {
     }
   });
   loading.value = false;
+}
+
+function resetOrderSearch() {
+  orderSearchForm.value.orderSn = "";
+  orderSearchForm.value.orderStatus = "";
+  orderSearchForm.value.payStatus = "";
+  orderSearchForm.value.orderType = "";
+  orderSearchForm.value.clientType = "";
+  selectDate.value = null;
+  delete orderSearchForm.value.startDate;
+  delete orderSearchForm.value.endDate;
+  getOrderData();
+}
+
+function resetReceiptSearch() {
+  receiptRecordSearchForm.value.orderSn = "";
+  getReceiptRecordData();
 }
 
 function orderDetail(v: OrderRow) {

@@ -25,6 +25,7 @@
         </el-form-item>
         <el-form-item>
           <el-button type="primary" @click="handleSearch">搜索</el-button>
+          <el-button @click="resetSearch">重置</el-button>
         </el-form-item>
       </el-form>
     </el-card>
@@ -85,6 +86,7 @@ const {
   searchForm,
   getDataList: getData,
   handleSearch,
+  resetSearch,
 } = useTable(getManagerWorkOrderPage, {
   pageSize: 10,
   immediate: false,

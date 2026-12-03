@@ -14,7 +14,6 @@
             v-model="searchForm.orderSn"
             placeholder="请输入订单编号"
             clearable
-            style="width: 240px"
           />
         </el-form-item>
         <el-form-item label="分销员" prop="distributionName">
@@ -22,7 +21,6 @@
             v-model="searchForm.distributionName"
             placeholder="请输入分销员名称"
             clearable
-            style="width: 240px"
           />
         </el-form-item>
         <el-form-item label="店铺名称">
@@ -33,7 +31,6 @@
             remote
             :remote-method="searchChange"
             clearable
-            style="width: 240px"
           >
             <el-option
               v-for="item in shopList"
@@ -51,11 +48,11 @@
             start-placeholder="开始日期"
             end-placeholder="结束日期"
             placeholder="选择时间"
-            style="width: 240px"
           />
         </el-form-item>
         <el-form-item>
           <el-button type="primary" class="search-btn" @click="handleSearch">搜索</el-button>
+          <el-button @click="resetSearch">重置</el-button>
         </el-form-item>
       </el-form>
     </el-card>
@@ -143,7 +140,7 @@
         <el-table-column prop="createTime" label="创建时间" min-width="160" fixed="right" />
       </el-table>
 
-      <div class="mt_10" style="display: flex; justify-content: flex-end">
+      <div class="mt_10 page-row">
         <TablePager
           v-model:page="searchForm.pageNumber"
           v-model:size="searchForm.pageSize"
@@ -211,6 +208,7 @@ const {
   handleCurrentChange,
   handleSizeChange,
   handleSearch,
+  resetSearch,
 } = useTable<OrderRow>(getDistributionOrder, {
   form: {
     sort: "create_time",

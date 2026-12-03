@@ -14,7 +14,6 @@
             v-model="searchForm.orderSn"
             placeholder="请输入订单编号"
             clearable
-            style="width: 240px"
           />
         </el-form-item>
         <el-form-item label="分销员" prop="distributionName">
@@ -22,7 +21,6 @@
             v-model="searchForm.distributionName"
             placeholder="请输入分销员名称"
             clearable
-            style="width: 240px"
           />
         </el-form-item>
         <el-form-item label="订单时间">
@@ -33,7 +31,6 @@
             start-placeholder="开始日期"
             end-placeholder="结束日期"
             placeholder="选择时间"
-            style="width: 240px"
           />
         </el-form-item>
         <el-form-item>
@@ -120,7 +117,7 @@
         <el-table-column prop="createTime" label="创建时间" min-width="160" fixed="right" />
       </el-table>
 
-      <div class="mt_10" style="display: flex; justify-content: flex-end">
+      <div class="mt_10 page-row">
         <el-pagination
           v-model:current-page="searchForm.pageNumber"
           v-model:page-size="searchForm.pageSize"

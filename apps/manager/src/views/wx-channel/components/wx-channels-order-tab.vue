@@ -51,7 +51,6 @@
           clearable
           start-placeholder="开始日期"
           end-placeholder="结束日期"
-          style="width: 240px"
           @update:model-value="selectDateRange"
         />
       </el-form-item>
@@ -59,6 +58,7 @@
         <el-button type="primary" class="search-btn" :loading="loading" @click="handleSearch">
           搜索
         </el-button>
+        <el-button @click="handleReset">重置</el-button>
       </el-form-item>
     </el-form>
 
@@ -97,7 +97,7 @@
       <el-table-column prop="createTime" label="创建时间" min-width="160" show-overflow-tooltip />
     </el-table>
 
-    <div class="mt_10" style="display: flex; justify-content: flex-end">
+    <div class="mt_10 page-row">
       <TablePager
         v-model:page="searchForm.pageNumber"
         v-model:size="searchForm.pageSize"
@@ -190,6 +190,18 @@ function selectDateRange(v: string[] | null) {
 function handleSearch() {
   searchForm.pageNumber = 1;
   loadPage();
+}
+
+function handleReset() {
+  searchForm.channelOrderSn = "";
+  searchForm.memberNickName = "";
+  searchForm.goodsName = "";
+  searchForm.status = "";
+  searchForm.scene = "";
+  searchForm.startTime = null;
+  searchForm.endTime = null;
+  selectDate.value = null;
+  handleSearch();
 }
 
 function changePage(pageNumber: number) {

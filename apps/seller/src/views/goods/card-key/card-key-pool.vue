@@ -49,7 +49,6 @@
             v-model="searchForm.cardNo"
             placeholder="卡号模糊搜索"
             clearable
-            style="width: 240px"
           />
         </el-form-item>
         <el-form-item label="导入时间" prop="importRange">
@@ -135,7 +134,7 @@
         </el-table-column>
       </el-table>
 
-      <div class="mt_10" style="display: flex; justify-content: flex-end">
+      <div class="mt_10 page-row">
         <el-pagination
           v-model:current-page="searchForm.pageNumber"
           v-model:page-size="searchForm.pageSize"

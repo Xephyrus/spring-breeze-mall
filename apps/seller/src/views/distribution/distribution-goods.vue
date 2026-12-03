@@ -14,7 +14,6 @@
             v-model="searchForm.goodsName"
             placeholder="请输入商品名称"
             clearable
-            style="width: 240px"
           />
         </el-form-item>
         <el-form-item label="店铺分类" prop="storeCategoryPath">
@@ -26,7 +25,6 @@
             clearable
             filterable
             placeholder="请选择店铺分类"
-            style="width: 240px"
           />
         </el-form-item>
         <el-form-item label="商品类型" prop="goodsType">
@@ -34,7 +32,6 @@
             v-model="searchForm.goodsType"
             placeholder="请选择商品类型"
             clearable
-            style="width: 240px"
           >
             <el-option label="实物商品" value="PHYSICAL_GOODS" />
             <el-option label="虚拟商品" value="VIRTUAL_GOODS" />
@@ -121,7 +118,7 @@
         </el-table-column>
       </el-table>
 
-      <div class="mt_10" style="display: flex; justify-content: flex-end">
+      <div class="mt_10 page-row">
         <el-pagination
           v-model:current-page="searchForm.pageNumber"
           v-model:page-size="searchForm.pageSize"

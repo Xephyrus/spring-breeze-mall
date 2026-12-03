@@ -115,7 +115,7 @@
             <el-table-column prop="shareVisitorCount" label="分享引流" width="100" />
             <el-table-column prop="shareVisitCount" label="分享浏览量" width="110" />
           </el-table>
-          <div class="mt_10" style="display: flex; justify-content: flex-end">
+          <div class="mt_10 page-row">
             <TablePager
               v-model:page="behaviorPage.pageNumber"
               v-model:size="behaviorPage.pageSize"
@@ -155,7 +155,7 @@
               </template>
             </el-table-column>
           </el-table>
-          <div class="mt_10" style="display: flex; justify-content: flex-end">
+          <div class="mt_10 page-row">
             <TablePager
               v-model:page="goodsPage.pageNumber"
               v-model:size="goodsPage.pageSize"

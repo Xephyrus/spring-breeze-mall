@@ -14,7 +14,6 @@
             v-model="searchForm.orderSn"
             placeholder="请输入订单号"
             clearable
-            style="width: 240px"
           />
         </el-form-item>
         <el-form-item label="会员名称" prop="buyerName">
@@ -22,7 +21,6 @@
             v-model="searchForm.buyerName"
             placeholder="请输入会员名称"
             clearable
-            style="width: 240px"
           />
         </el-form-item>
         <el-form-item label="下单时间">
@@ -34,7 +32,6 @@
             start-placeholder="开始时间"
             end-placeholder="结束时间"
             placeholder="选择起始时间"
-            style="width: 240px"
             @update:model-value="selectDateRange"
           />
         </el-form-item>
@@ -112,7 +109,7 @@
         </el-table-column>
       </el-table>
 
-      <div class="mt_10" style="display: flex; justify-content: flex-end">
+      <div class="mt_10 page-row">
         <el-pagination
           v-model:current-page="searchForm.pageNumber"
           v-model:page-size="searchForm.pageSize"

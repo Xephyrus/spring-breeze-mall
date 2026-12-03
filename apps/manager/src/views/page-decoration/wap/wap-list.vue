@@ -59,7 +59,7 @@
           </el-table-column>
         </el-table>
       </div>
-      <div class="mt_10" style="display: flex; justify-content: flex-end">
+      <div class="mt_10 page-row">
         <TablePager
           v-model:page="params.pageNumber"
           v-model:size="params.pageSize"

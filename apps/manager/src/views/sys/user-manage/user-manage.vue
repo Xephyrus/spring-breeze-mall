@@ -13,7 +13,6 @@
             v-model="searchForm.username"
             placeholder="请输入用户名"
             clearable
-            style="width: 240px"
           />
         </el-form-item>
         <el-form-item label="联系方式">
@@ -21,14 +20,14 @@
             v-model="searchForm.mobile"
             placeholder="请输入联系方式"
             clearable
-            style="width: 240px"
           />
         </el-form-item>
         <el-form-item label="部门">
-          <department-choose @on-change="handleSelectDep" style="width: 240px" ref="depRef" />
+          <department-choose @on-change="handleSelectDep" ref="depRef" />
         </el-form-item>
         <el-form-item>
           <el-button type="primary" class="search-btn" @click="handleSearch">搜索</el-button>
+          <el-button @click="handleReset">重置</el-button>
         </el-form-item>
       </el-form>
     </el-card>
@@ -88,7 +87,7 @@
         </el-table-column>
       </el-table>
 
-      <div class="mt_10" style="display: flex; justify-content: flex-end">
+      <div class="mt_10 page-row">
         <TablePager
           v-model:page="searchForm.pageNumber"
           v-model:size="searchForm.pageSize"
@@ -335,6 +334,14 @@ function handleSearch() {
   searchForm.pageNumber = 1;
   searchForm.pageSize = 20;
   getUserList();
+}
+
+function handleReset() {
+  searchForm.username = "";
+  searchForm.mobile = "";
+  searchForm.departmentId = "";
+  depRef.value?.clearSelect?.();
+  handleSearch();
 }
 
 function changeSort(e: SortChangePayload) {

@@ -14,11 +14,10 @@
             v-model="query.memberId"
             placeholder="请输入会员ID"
             clearable
-            style="width: 240px"
           />
         </el-form-item>
         <el-form-item label="状态">
-          <el-select v-model="query.status" clearable placeholder="全部状态" style="width: 240px">
+          <el-select v-model="query.status" clearable placeholder="全部状态">
             <el-option label="成功" value="SUCCESS" />
             <el-option label="失败" value="FAILED" />
             <el-option label="待发放" value="PENDING" />

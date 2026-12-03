@@ -46,7 +46,6 @@
             start-placeholder="开始日期"
             end-placeholder="结束日期"
             placeholder="选择时间"
-            style="width: 240px"
           />
         </el-form-item>
 
@@ -85,7 +84,7 @@
         <el-table-column prop="upgradeTime" label="升级时间" min-width="170" />
       </el-table>
 
-      <div class="mt_10" style="display: flex; justify-content: flex-end">
+      <div class="mt_10 page-row">
         <TablePager
           v-model:page="searchForm.pageNumber"
           v-model:size="searchForm.pageSize"

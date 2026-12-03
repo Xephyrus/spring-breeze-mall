@@ -69,6 +69,7 @@
           </el-form-item>
           <el-form-item label-width="0" class="gcc-filter-actions">
             <el-button type="primary" @click="handleSearch">搜索</el-button>
+            <el-button @click="handleReset">重置</el-button>
           </el-form-item>
         </el-form>
 
@@ -436,6 +437,17 @@ function onLifecycleTab(key: TabPaneName) {
 function handleSearch() {
   searchForm.pageNumber = 1;
   loadList();
+}
+
+function handleReset() {
+  searchForm.cardNo = "";
+  searchForm.redeemMemberField = "nickName";
+  searchForm.redeemMemberKeyword = "";
+  searchForm.activateMemberField = "nickName";
+  searchForm.activateMemberKeyword = "";
+  redeemDateRange.value = [];
+  activateDateRange.value = [];
+  handleSearch();
 }
 
 function changePage(v: number) {

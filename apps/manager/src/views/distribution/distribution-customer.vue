@@ -56,6 +56,7 @@
             </el-form-item>
             <el-form-item>
               <el-button type="primary" @click="handleSearch">搜索</el-button>
+              <el-button @click="resetSearch">重置</el-button>
             </el-form-item>
           </el-form>
         </el-card>
@@ -95,7 +96,7 @@
               </template>
             </el-table-column>
           </el-table>
-          <div class="mt_10 page padding-row" style="display: flex; justify-content: flex-end">
+          <div class="mt_10 page padding-row page-row">
             <TablePager
               v-model:page="searchForm.pageNumber"
               v-model:size="searchForm.pageSize"
@@ -144,11 +145,11 @@
                 value-format="YYYY-MM-DD"
                 start-placeholder="开始"
                 end-placeholder="结束"
-                style="width: 240px"
               />
             </el-form-item>
             <el-form-item>
               <el-button type="primary" @click="handleLogSearch">搜索</el-button>
+              <el-button @click="handleLogReset">重置</el-button>
             </el-form-item>
           </el-form>
         </el-card>
@@ -165,7 +166,7 @@
             <el-table-column prop="operatorType" label="操作方" width="90" />
             <el-table-column prop="remark" label="备注" min-width="160" show-overflow-tooltip />
           </el-table>
-          <div class="mt_10 page padding-row" style="display: flex; justify-content: flex-end">
+          <div class="mt_10 page padding-row page-row">
             <TablePager
               v-model:page="logSearchForm.pageNumber"
               v-model:size="logSearchForm.pageSize"
@@ -293,6 +294,7 @@ const {
   handleCurrentChange,
   handleSizeChange,
   handleSearch,
+  resetSearch,
 } = useTable<CustomerRow>(getDistributionCustomerPage, {
   form: {
     sort: "bindStartTime",
@@ -315,6 +317,7 @@ const {
   getDataList: getLogList,
   handleCurrentChange: handleLogPageChange,
   handleSizeChange: handleLogSizeChange,
+  resetSearch: resetLogSearch,
 } = useTable<LogRow>(getDistributionBindLogPage, {
   // immediate: false —— 日志 tab 首次切过去才加载（原行为）
   form: {
@@ -379,6 +382,11 @@ function handleTabChange(name: TabPaneName) {
 function handleLogSearch() {
   logSearchForm.pageNumber = 1;
   getLogList();
+}
+
+function handleLogReset() {
+  logDateRange.value = [];
+  resetLogSearch();
 }
 
 function openRebind(row: CustomerRow) {

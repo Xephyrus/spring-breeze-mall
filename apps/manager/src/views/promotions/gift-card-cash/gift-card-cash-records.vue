@@ -123,7 +123,7 @@
                 </template>
               </el-table-column>
             </el-table>
-            <div class="mt_10" style="display: flex; justify-content: flex-end">
+            <div class="mt_10 page-row">
               <TablePager
                 v-model:page="createSearchForm.pageNumber"
                 v-model:size="createSearchForm.pageSize"
@@ -233,7 +233,7 @@
                 </template>
               </el-table-column>
             </el-table>
-            <div class="mt_10" style="display: flex; justify-content: flex-end">
+            <div class="mt_10 page-row">
               <TablePager
                 v-model:page="issueSearchForm.pageNumber"
                 v-model:size="issueSearchForm.pageSize"
@@ -358,7 +358,7 @@
                 </template>
               </el-table-column>
             </el-table>
-            <div class="mt_10" style="display: flex; justify-content: flex-end">
+            <div class="mt_10 page-row">
               <TablePager
                 v-model:page="usageSearchForm.pageNumber"
                 v-model:size="usageSearchForm.pageSize"

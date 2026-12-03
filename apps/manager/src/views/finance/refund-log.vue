@@ -7,6 +7,7 @@
         </el-form-item>
         <el-form-item>
           <el-button type="primary" @click="handleSearch">搜索</el-button>
+          <el-button @click="resetSearch">重置</el-button>
           <el-button @click="handleExport">导出</el-button>
         </el-form-item>
       </el-form>
@@ -20,7 +21,7 @@
         <el-table-column prop="isRefund" label="已退款" width="90" />
         <el-table-column prop="createTime" label="创建时间" width="170" />
       </el-table>
-      <div class="mt_10" style="display: flex; justify-content: flex-end">
+      <div class="mt_10 page-row">
         <TablePager
           v-model:page="searchForm.pageNumber"
           v-model:size="searchForm.pageSize"
@@ -40,7 +41,7 @@ import { downloadBlob } from "@/utils/download-blob";
 
 defineOptions({ name: "finance-refund-log" });
 
-const { loading, data, total, searchForm, getDataList, handleSearch } = useTable(
+const { loading, data, total, searchForm, getDataList, handleSearch, resetSearch } = useTable(
   API_Finance.refundLogPage,
   { pageSize: 20, form: { orderSn: "" } },
 );

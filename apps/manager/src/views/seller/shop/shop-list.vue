@@ -14,7 +14,6 @@
             v-model="searchForm.memberName"
             placeholder="请输入会员名称"
             clearable
-            style="width: 240px"
           />
         </el-form-item>
         <el-form-item label="店铺名称" prop="storeName">
@@ -22,11 +21,10 @@
             v-model="searchForm.storeName"
             placeholder="请输入店铺名称"
             clearable
-            style="width: 240px"
           />
         </el-form-item>
         <el-form-item label="店铺状态">
-          <el-select v-model="searchForm.storeDisable" clearable style="width: 240px">
+          <el-select v-model="searchForm.storeDisable" clearable>
             <el-option label="开启中" value="OPEN" />
             <el-option label="已关闭" value="CLOSED" />
             <el-option label="审核中" value="APPLYING" />
@@ -47,6 +45,7 @@
         </el-form-item>
         <el-form-item>
           <el-button type="primary" class="search-btn" @click="handleSearch">搜索</el-button>
+          <el-button @click="resetSearch">重置</el-button>
         </el-form-item>
       </el-form>
     </el-card>
@@ -125,7 +124,7 @@
         </el-table-column>
       </el-table>
 
-      <div class="mt_10" style="display: flex; justify-content: flex-end">
+      <div class="mt_10 page-row">
         <TablePager
           v-model:page="searchForm.pageNumber"
           v-model:size="searchForm.pageSize"
@@ -172,6 +171,7 @@ const {
   handleCurrentChange,
   handleSizeChange,
   handleSearch,
+  resetSearch,
 } = useTable<ShopRow>(getShopListData, {
   form: {
     sort: "createTime",

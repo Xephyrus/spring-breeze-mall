@@ -14,7 +14,6 @@
             v-model="searchForm.sn"
             placeholder="请输入账单编号"
             clearable
-            style="width: 240px"
           />
         </el-form-item>
         <el-form-item label="出帐时间" prop="createTime">
@@ -25,12 +24,12 @@
             clearable
             start-placeholder="开始时间"
             end-placeholder="结束时间"
-            style="width: 240px"
             @update:model-value="selectDateRange"
           />
         </el-form-item>
         <el-form-item>
           <el-button type="primary" class="search-btn" @click="handleSearch">搜索</el-button>
+          <el-button @click="handleReset">重置</el-button>
           <el-button class="search-btn" @click="handleExportList">导出列表</el-button>
           <el-button class="search-btn" :disabled="selectCount === 0" @click="handleBatchDownload">
             批量下载
@@ -77,7 +76,7 @@
         </el-table-column>
       </el-table>
 
-      <div class="mt_10" style="display: flex; justify-content: flex-end">
+      <div class="mt_10 page-row">
         <TablePager
           v-model:page="searchForm.pageNumber"
           v-model:size="searchForm.pageSize"
@@ -115,21 +114,29 @@ const table = ref<TableInstance | null>(null);
 
 // 分页 / loading / data / total / 查询 交给 useTable；
 // 时间格式转换与 billStatus 固定值放在 beforeRequest 里，行为与原来一致
-const { loading, data, total, searchForm, handleCurrentChange, handleSizeChange, handleSearch } =
-  useTable<BillRow>(API_Shop.getBuyBillPage, {
-    form: { sort: "createTime", order: "desc", startDate: "", endDate: "", sn: "" },
-    pageSize: 20,
-    beforeRequest: (params: Record<string, unknown>) => {
-      if (params.startTime) {
-        params.startTime = unixToDate(Number(params.startTime) / 1000);
-      }
-      if (params.endTime) {
-        params.endTime = unixToDate(Number(params.endTime) / 1000);
-      }
-      params.billStatus = "CHECK";
-      return params;
-    },
-  });
+const {
+  loading,
+  data,
+  total,
+  searchForm,
+  handleCurrentChange,
+  handleSizeChange,
+  handleSearch,
+  resetSearch,
+} = useTable<BillRow>(API_Shop.getBuyBillPage, {
+  form: { sort: "createTime", order: "desc", startDate: "", endDate: "", sn: "" },
+  pageSize: 20,
+  beforeRequest: (params: Record<string, unknown>) => {
+    if (params.startTime) {
+      params.startTime = unixToDate(Number(params.startTime) / 1000);
+    }
+    if (params.endTime) {
+      params.endTime = unixToDate(Number(params.endTime) / 1000);
+    }
+    params.billStatus = "CHECK";
+    return params;
+  },
+});
 
 const selectDate = ref<string[] | null>(null);
 
@@ -175,6 +182,11 @@ function selectDateRange(v: string[] | null) {
     searchForm.startDate = "";
     searchForm.endDate = "";
   }
+}
+
+function handleReset() {
+  selectDate.value = null;
+  resetSearch();
 }
 
 function detail(v: BillRow) {

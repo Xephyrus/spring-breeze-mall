@@ -14,7 +14,6 @@
             v-model="searchForm.couponName"
             placeholder="请输入优惠券名称"
             clearable
-            style="width: 240px"
           />
         </el-form-item>
         <el-form-item label="获取方式" prop="getType">
@@ -24,7 +23,6 @@
             :clearable="!isGetTypeFilterLocked"
             :disabled="isGetTypeFilterLocked"
             popper-class="coupon-filter-popper"
-            style="width: 240px"
           >
             <el-option
               v-for="item in getTypeFilterOptions"
@@ -41,7 +39,6 @@
             :clearable="!isPromotionStatusFilterLocked"
             :disabled="isPromotionStatusFilterLocked"
             popper-class="coupon-filter-popper"
-            style="width: 240px"
           >
             <el-option
               v-for="item in promotionStatusFilterOptions"
@@ -59,11 +56,11 @@
             popper-class="coupon-filter-popper"
             start-placeholder="开始日期"
             end-placeholder="结束日期"
-            style="width: 240px"
           />
         </el-form-item>
         <el-form-item>
           <el-button type="primary" class="search-btn" @click="handleSearch">搜索</el-button>
+          <el-button @click="resetSearch">重置</el-button>
         </el-form-item>
       </el-form>
     </el-card>
@@ -196,7 +193,7 @@
         </el-table-column>
       </el-table>
 
-      <div class="mt_10" style="display: flex; justify-content: flex-end">
+      <div class="mt_10 page-row">
         <TablePager
           v-model:page="searchForm.pageNumber"
           v-model:size="searchForm.pageSize"
@@ -282,6 +279,7 @@ const {
   handleCurrentChange,
   handleSizeChange,
   handleSearch,
+  resetSearch,
 } = useTable<CouponRow>(getPlatformCouponList, {
   form: { sort: "create_time", order: "desc", getType: "", promotionStatus: "", couponName: "" },
   pageSize: 20,

@@ -13,7 +13,6 @@
             v-model="searchForm.memberName"
             placeholder="请输入分销员名称"
             clearable
-            style="width: 240px"
           />
         </el-form-item>
         <el-form-item label="编号" prop="sn">
@@ -21,7 +20,6 @@
             v-model="searchForm.sn"
             placeholder="请输入编号"
             clearable
-            style="width: 240px"
           />
         </el-form-item>
         <el-form-item>
@@ -78,7 +76,7 @@
         </el-table-column>
       </el-table>
 
-      <div class="mt_10 page padding-row" style="display: flex; justify-content: flex-end">
+      <div class="mt_10 page padding-row page-row">
         <TablePager
           v-model:page="searchForm.pageNumber"
           v-model:size="searchForm.pageSize"

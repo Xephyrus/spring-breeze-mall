@@ -14,7 +14,6 @@
             v-model="searchForm.orderSn"
             placeholder="订单/交易号"
             clearable
-            style="width: 240px"
           />
         </el-form-item>
         <el-form-item label="退款状态">
@@ -22,7 +21,6 @@
             v-model="searchForm.isRefund"
             placeholder="请选择"
             clearable
-            style="width: 240px"
           >
             <el-option label="未退款" value="false" />
             <el-option label="已退款" value="true" />
@@ -35,12 +33,12 @@
             clearable
             start-placeholder="开始日期"
             end-placeholder="结束日期"
-            style="width: 240px"
             @update:model-value="selectDateRange"
           />
         </el-form-item>
         <el-form-item>
           <el-button type="primary" class="search-btn" @click="handleSearch">搜索</el-button>
+          <el-button @click="handleReset">重置</el-button>
         </el-form-item>
       </el-form>
     </el-card>
@@ -102,7 +100,7 @@
           </template>
         </el-table-column>
       </el-table>
-      <div class="mt_10" style="display: flex; justify-content: flex-end">
+      <div class="mt_10 page-row">
         <TablePager
           v-model:page="searchForm.pageNumber"
           v-model:size="searchForm.pageSize"
@@ -129,18 +127,21 @@ defineOptions({ name: "refundLog" });
 const searchFormRef = ref<FormRefLike | null>(null);
 
 const selectDate = ref<string[] | null>(null);
-const { loading, data, total, searchForm, getDataList } = useTable(API_Order.refundLog, {
-  pageSize: 20,
-  immediate: false,
-  form: {
-    sort: "createTime",
-    order: "desc",
-    startDate: "",
-    endDate: "",
-    orderSn: "",
-    isRefund: "",
+const { loading, data, total, searchForm, getDataList, resetSearch } = useTable(
+  API_Order.refundLog,
+  {
+    pageSize: 20,
+    immediate: false,
+    form: {
+      sort: "createTime",
+      order: "desc",
+      startDate: "",
+      endDate: "",
+      orderSn: "",
+      isRefund: "",
+    },
   },
-});
+);
 
 function init() {
   getDataList();
@@ -161,6 +162,11 @@ function handleSearch() {
   searchForm.pageNumber = 1;
   searchForm.pageSize = 20;
   getDataList();
+}
+
+function handleReset() {
+  selectDate.value = null;
+  resetSearch();
 }
 
 function selectDateRange(v: [string, string] | []) {

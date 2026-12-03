@@ -198,6 +198,7 @@
             </el-form-item>
             <el-form-item>
               <el-button type="primary" class="search-btn" @click="getClerkData">搜索</el-button>
+              <el-button @click="resetClerkSearch">重置</el-button>
             </el-form-item>
           </el-form>
 
@@ -341,6 +342,7 @@
             </el-form-item>
             <el-form-item>
               <el-button type="primary" class="search-btn" @click="getOrderData">搜索</el-button>
+              <el-button @click="resetOrderSearch">重置</el-button>
             </el-form-item>
           </el-form>
 
@@ -501,6 +503,7 @@
               <el-button type="primary" class="search-btn" @click="getAfterSaleData">
                 搜索
               </el-button>
+              <el-button @click="resetAfterSaleSearch">重置</el-button>
             </el-form-item>
           </el-form>
 
@@ -978,6 +981,39 @@ function getClerkData() {
     .finally(() => {
       clerkLoading.value = false;
     });
+}
+
+function resetClerkSearch() {
+  clerkSearchForm.clerkName = "";
+  clerkSearchForm.mobile = "";
+  clerkSearchForm.pageNumber = 1;
+  getClerkData();
+}
+
+function resetOrderSearch() {
+  orderSearchForm.orderSn = "";
+  orderSearchForm.orderStatus = "";
+  orderSearchForm.payStatus = "";
+  orderSearchForm.orderType = "";
+  orderSearchForm.clientType = "";
+  orderSearchForm.startDate = "";
+  orderSearchForm.endDate = "";
+  orderSelectDate.value = null;
+  orderSearchForm.pageNumber = 1;
+  getOrderData();
+}
+
+function resetAfterSaleSearch() {
+  afterSaleSearchForm.orderSn = "";
+  afterSaleSearchForm.sn = "";
+  afterSaleSearchForm.serviceType = "";
+  afterSaleSearchForm.serviceStatus = "";
+  afterSaleSearchForm.memberName = "";
+  afterSaleSearchForm.startDate = "";
+  afterSaleSearchForm.endDate = "";
+  afterSaleSelectDate.value = null;
+  afterSaleSearchForm.pageNumber = 1;
+  getAfterSaleData();
 }
 
 function clerkChangePage(v: number) {

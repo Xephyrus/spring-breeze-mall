@@ -14,7 +14,6 @@
             v-model="searchForm.goodsName"
             placeholder="请输入商品名称"
             clearable
-            style="width: 240px"
           />
         </el-form-item>
         <el-form-item label="活动状态" prop="promotionStatus">
@@ -22,7 +21,6 @@
             v-model="searchForm.promotionStatus"
             placeholder="请选择"
             clearable
-            style="width: 240px"
           >
             <el-option label="未开始" value="NEW" />
             <el-option label="已开始/上架" value="START" />
@@ -37,11 +35,11 @@
             clearable
             start-placeholder="开始日期"
             end-placeholder="结束日期"
-            style="width: 240px"
           />
         </el-form-item>
         <el-form-item>
           <el-button type="primary" class="search-btn" @click="handleSearch">搜索</el-button>
+          <el-button @click="handleReset">重置</el-button>
         </el-form-item>
       </el-form>
     </el-card>
@@ -67,7 +65,7 @@
               alt="商品图片"
               v-if="row && asRow(row).thumbnail"
               :src="asRow(row).thumbnail"
-              style="height: 50px; width: 50px; object-fit: cover"
+              class="thumb-cover thumb-cover--goods"
             />
           </template>
         </el-table-column>
@@ -134,7 +132,7 @@
         </el-table-column>
       </el-table>
 
-      <div class="page mt_10" style="display: flex; justify-content: flex-end">
+      <div class="page mt_10 page-row">
         <TablePager
           v-model:page="searchForm.pageNumber"
           v-model:size="searchForm.pageSize"
@@ -278,6 +276,15 @@ function handleSearch() {
   searchForm.pageNumber = 1;
   searchForm.pageSize = 20;
   getDataList();
+}
+
+function handleReset() {
+  searchForm.goodsName = "";
+  searchForm.promotionStatus = "";
+  selectDate.value = [];
+  searchForm.startTime = null;
+  searchForm.endTime = null;
+  handleSearch();
 }
 
 function changeSort(data: { prop: string | null; order: string | null }) {

@@ -14,7 +14,6 @@
             v-model="searchForm.keyword"
             placeholder="请输入权益名称"
             clearable
-            style="width: 240px"
           />
         </el-form-item>
         <el-form-item label="状态" prop="state">
@@ -22,7 +21,6 @@
             v-model="searchForm.state"
             placeholder="全部状态"
             clearable
-            style="width: 240px"
           >
             <el-option label="开启" value="OPEN" />
             <el-option label="关闭" value="CLOSE" />
@@ -30,6 +28,7 @@
         </el-form-item>
         <el-form-item>
           <el-button type="primary" class="search-btn" @click="searchBenefits">搜索</el-button>
+          <el-button @click="resetSearch">重置</el-button>
         </el-form-item>
       </el-form>
     </el-card>
@@ -844,6 +843,12 @@ function getData() {
 
 function searchBenefits() {
   getData();
+}
+
+function resetSearch() {
+  searchForm.value.keyword = "";
+  searchForm.value.state = "";
+  searchBenefits();
 }
 
 function openAdd() {

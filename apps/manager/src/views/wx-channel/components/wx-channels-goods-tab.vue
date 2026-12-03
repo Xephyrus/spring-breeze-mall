@@ -23,6 +23,7 @@
         <el-button type="primary" class="search-btn" :loading="loading" @click="handleSearch">
           搜索
         </el-button>
+        <el-button @click="handleReset">重置</el-button>
       </el-form-item>
     </el-form>
 
@@ -33,7 +34,7 @@
             v-if="row"
             :src="row.goodsImage || ''"
             alt="加载图片失败"
-            style="width: 50px; height: 50px; object-fit: cover; border-radius: 4px"
+            class="thumb-cover thumb-cover--goods thumb-cover--rounded"
           />
         </template>
       </el-table-column>
@@ -52,7 +53,7 @@
       </el-table-column>
     </el-table>
 
-    <div class="mt_10" style="display: flex; justify-content: flex-end">
+    <div class="mt_10 page-row">
       <TablePager
         v-model:page="searchForm.pageNumber"
         v-model:size="searchForm.pageSize"
@@ -123,6 +124,12 @@ function statusTagType(val: string | undefined): "success" | "warning" | "danger
 function handleSearch() {
   searchForm.pageNumber = 1;
   loadPage();
+}
+
+function handleReset() {
+  searchForm.goodsName = "";
+  searchForm.status = "";
+  handleSearch();
 }
 
 function changePage(pageNumber: number) {

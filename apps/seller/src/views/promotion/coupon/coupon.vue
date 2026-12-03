@@ -14,7 +14,6 @@
             v-model="searchForm.couponName"
             placeholder="请输入优惠券名称"
             clearable
-            style="width: 240px"
           />
         </el-form-item>
         <el-form-item label="优惠券类型" prop="couponType">
@@ -22,7 +21,6 @@
             v-model="searchForm.couponType"
             placeholder="请选择"
             clearable
-            style="width: 240px"
           >
             <el-option label="满减优惠券" value="PRICE" />
             <el-option label="满折优惠券" value="DISCOUNT" />
@@ -33,7 +31,6 @@
             v-model="searchForm.promotionStatus"
             placeholder="请选择"
             clearable
-            style="width: 240px"
           >
             <el-option label="未开始" value="NEW" />
             <el-option label="已开始/上架" value="START" />
@@ -48,7 +45,6 @@
             clearable
             start-placeholder="开始日期"
             end-placeholder="结束日期"
-            style="width: 240px"
           />
         </el-form-item>
         <el-form-item>
@@ -178,7 +174,7 @@
         </el-table-column>
       </el-table>
 
-      <div class="mt_10" style="display: flex; justify-content: flex-end">
+      <div class="mt_10 page-row">
         <el-pagination
           v-model:current-page="searchForm.pageNumber"
           v-model:page-size="searchForm.pageSize"

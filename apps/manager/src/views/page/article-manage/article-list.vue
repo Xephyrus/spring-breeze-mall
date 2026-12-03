@@ -35,6 +35,7 @@
           </el-form-item>
           <el-form-item>
             <el-button type="primary" class="search-btn" @click="handleSearch">搜索</el-button>
+            <el-button @click="handleReset">重置</el-button>
           </el-form-item>
         </el-form>
       </el-card>
@@ -81,7 +82,7 @@
           </el-table>
         </div>
 
-        <div class="mt_10" style="display: flex; justify-content: flex-end">
+        <div class="mt_10 page-row">
           <TablePager
             v-model:page="searchForm.pageNumber"
             v-model:size="searchForm.pageSize"
@@ -222,6 +223,11 @@ function handleSearch() {
   searchForm.value.pageNumber = 1;
   searchForm.value.pageSize = 20;
   getDataList();
+}
+
+function handleReset() {
+  searchForm.value.title = "";
+  handleSearch();
 }
 
 function getAllList(_parent_id?: string | number) {

@@ -9,6 +9,7 @@
         @keyup.enter="handleSearch"
       />
       <el-button type="primary" @click="handleSearch">搜索</el-button>
+      <el-button @click="handleReset">重置</el-button>
       <el-button @click="handleRefresh">
         <el-icon><Refresh /></el-icon>
         刷新
@@ -132,7 +133,7 @@
             </template>
           </el-table-column>
         </el-table>
-        <div class="mt_10" style="display: flex; justify-content: flex-end">
+        <div class="mt_10 page-row">
           <TablePager
             v-model:page="userPagination.pageNumber"
             v-model:size="userPagination.pageSize"
@@ -157,7 +158,7 @@
             </template>
           </el-table-column>
         </el-table>
-        <div class="mt_10" style="display: flex; justify-content: flex-end">
+        <div class="mt_10 page-row">
           <TablePager
             v-model:page="blockPagination.pageNumber"
             v-model:size="blockPagination.pageSize"
@@ -490,6 +491,11 @@ function onBlockPageSizeChange() {
 function handleSearch() {
   messagePagination.pageNumber = 1;
   loadMessages();
+}
+
+function handleReset() {
+  searchKeyword.value = "";
+  handleSearch();
 }
 
 function handleRefresh() {

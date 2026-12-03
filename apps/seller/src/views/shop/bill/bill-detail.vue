@@ -303,7 +303,7 @@
               </el-table-column>
             </el-table-column>
           </el-table>
-          <div class="mt_10" style="display: flex; justify-content: flex-end">
+          <div class="mt_10 page-row">
             <el-pagination
               v-model:current-page="orderParam.pageNumber"
               v-model:page-size="orderParam.pageSize"

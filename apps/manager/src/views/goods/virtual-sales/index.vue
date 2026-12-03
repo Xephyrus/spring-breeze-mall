@@ -14,7 +14,6 @@
             v-model="searchForm.goodsName"
             placeholder="请输入商品名称"
             clearable
-            style="width: 240px"
           />
         </el-form-item>
         <el-form-item label="SPU编码" prop="goodsId">
@@ -22,7 +21,6 @@
             v-model="searchForm.goodsId"
             placeholder="请输入SPU编码"
             clearable
-            style="width: 240px"
           />
         </el-form-item>
         <el-form-item label="SKU编码" prop="sn">
@@ -30,7 +28,6 @@
             v-model="searchForm.sn"
             placeholder="请输入SKU编码"
             clearable
-            style="width: 240px"
           />
         </el-form-item>
         <el-form-item label="店铺名称" prop="storeName">
@@ -38,7 +35,6 @@
             v-model="searchForm.storeName"
             placeholder="请输入店铺名称"
             clearable
-            style="width: 240px"
           />
         </el-form-item>
         <el-form-item>
@@ -151,7 +147,7 @@
         </el-table-column>
       </el-table>
 
-      <div class="mt_10" style="display: flex; justify-content: flex-end">
+      <div class="mt_10 page-row">
         <TablePager
           v-model:page="searchForm.pageNumber"
           v-model:size="searchForm.pageSize"
