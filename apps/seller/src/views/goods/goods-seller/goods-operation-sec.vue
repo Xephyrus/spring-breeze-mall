@@ -2913,6 +2913,52 @@ function prepareScheduledUpper(submit: {
   return { scheduledUpper, scheduledUpperTime };
 }
 
+/** 提交商品：编辑走 editGoods，新增/复制走 createGoods；成功后按需定时上架并跳转 */
+async function submitGoods(
+  submit: Parameters<typeof API_GOODS.editGoods>[1],
+  scheduledUpper: boolean,
+  scheduledUpperTime?: string,
+): Promise<void> {
+  submitLoading.value = true;
+  try {
+    // 编辑商品；新建/复制成功后重试也走编辑，避免重复创建
+    const editId = goodsId && !route.query.copyId ? goodsId : createdGoodsId;
+    if (editId) {
+      // 编辑商品
+      const res = await API_GOODS.editGoods(editId, submit);
+      if (res && res.success) {
+        if (scheduledUpper) {
+          await scheduleUpper(editId, scheduledUpperTime);
+        }
+        router.go(-1);
+      }
+    } else {
+      // 新增商品 / 复制商品
+      const res = await API_GOODS.createGoods(submit);
+      if (res && res.success) {
+        // 记录新商品ID：后续定时设置失败重试时走编辑而不是重复创建
+        if (res.result) {
+          createdGoodsId = res.result;
+        }
+        if (scheduledUpper && res.result) {
+          await scheduleUpper(res.result, scheduledUpperTime);
+        }
+        const parent = proxy?.$parent as { activestep?: { value: number } } | undefined;
+        if (parent?.activestep) {
+          parent.activestep.value = 2;
+        }
+        window.scrollTo(0, 0);
+      }
+    }
+  } catch (err) {
+    // 请求失败时，Axios 响应拦截器已统一弹出错误提示（如业务校验 400 报错）
+    console.error("保存商品请求异常:", err);
+  } finally {
+    // 关键兜底：无论成功、业务失败、网络超时还是接口报错，确保复位 submitLoading，防止按钮卡死
+    submitLoading.value = false;
+  }
+}
+
 function save() {
   // 防重复提交：若当前已有请求处于 loading 状态，则直接拦截
   if (submitLoading.value) return;
@@ -2982,44 +3028,7 @@ function save() {
       const { scheduledUpper, scheduledUpperTime } = scheduled;
 
       // 11. 前端所有校验均通过，正式发起网络请求并激活保存按钮 loading
-      submitLoading.value = true;
-      try {
-        // 编辑商品；新建/复制成功后重试也走编辑，避免重复创建
-        const editId = goodsId && !route.query.copyId ? goodsId : createdGoodsId;
-        if (editId) {
-          // 编辑商品
-          const res = await API_GOODS.editGoods(editId, submit);
-          if (res && res.success) {
-            if (scheduledUpper) {
-              await scheduleUpper(editId, scheduledUpperTime);
-            }
-            router.go(-1);
-          }
-        } else {
-          // 新增商品 / 复制商品
-          const res = await API_GOODS.createGoods(submit);
-          if (res && res.success) {
-            // 记录新商品ID：后续定时设置失败重试时走编辑而不是重复创建
-            if (res.result) {
-              createdGoodsId = res.result;
-            }
-            if (scheduledUpper && res.result) {
-              await scheduleUpper(res.result, scheduledUpperTime);
-            }
-            const parent = proxy?.$parent as { activestep?: { value: number } } | undefined;
-            if (parent?.activestep) {
-              parent.activestep.value = 2;
-            }
-            window.scrollTo(0, 0);
-          }
-        }
-      } catch (err) {
-        // 请求失败时，Axios 响应拦截器已统一弹出错误提示（如业务校验 400 报错）
-        console.error("保存商品请求异常:", err);
-      } finally {
-        // 关键兜底：无论成功、业务失败、网络超时还是接口报错，确保复位 submitLoading，防止按钮卡死
-        submitLoading.value = false;
-      }
+      await submitGoods(submit, scheduledUpper, scheduledUpperTime);
     } catch (e) {
       // 捕获表单数据组装阶段可能的意外异常，确保 loading 状态准确复位
       submitLoading.value = false;
