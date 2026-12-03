@@ -9,18 +9,10 @@
         class="search-form"
       >
         <el-form-item label="用户名">
-          <el-input
-            v-model="searchForm.username"
-            placeholder="请输入用户名"
-            clearable
-          />
+          <el-input v-model="searchForm.username" placeholder="请输入用户名" clearable />
         </el-form-item>
         <el-form-item label="联系方式">
-          <el-input
-            v-model="searchForm.mobile"
-            placeholder="请输入联系方式"
-            clearable
-          />
+          <el-input v-model="searchForm.mobile" placeholder="请输入联系方式" clearable />
         </el-form-item>
         <el-form-item label="部门">
           <department-choose @on-change="handleSelectDep" ref="depRef" />

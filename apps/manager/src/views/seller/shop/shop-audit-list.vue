@@ -9,18 +9,10 @@
         class="search-form"
       >
         <el-form-item label="会员名称" prop="memberName">
-          <el-input
-            v-model="searchForm.memberName"
-            placeholder="请输入会员名称"
-            clearable
-          />
+          <el-input v-model="searchForm.memberName" placeholder="请输入会员名称" clearable />
         </el-form-item>
         <el-form-item label="店铺名称" prop="storeName">
-          <el-input
-            v-model="searchForm.storeName"
-            placeholder="请输入店铺名称"
-            clearable
-          />
+          <el-input v-model="searchForm.storeName" placeholder="请输入店铺名称" clearable />
         </el-form-item>
         <el-form-item label="创建时间" prop="createTime">
           <el-date-picker

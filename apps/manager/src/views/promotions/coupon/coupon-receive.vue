@@ -11,35 +11,19 @@
         class="search-form mb_10"
       >
         <el-form-item label="优惠券名称" prop="couponName">
-          <el-input
-            v-model="searchForm.couponName"
-            placeholder="请输入优惠券名称"
-            clearable
-          />
+          <el-input v-model="searchForm.couponName" placeholder="请输入优惠券名称" clearable />
         </el-form-item>
         <el-form-item label="会员名称" prop="memberName">
-          <el-input
-            v-model="searchForm.memberName"
-            placeholder="请输入会员名称"
-            clearable
-          />
+          <el-input v-model="searchForm.memberName" placeholder="请输入会员名称" clearable />
         </el-form-item>
         <el-form-item label="获取方式" prop="getType">
-          <el-select
-            v-model="searchForm.getType"
-            placeholder="请选择"
-            clearable
-          >
+          <el-select v-model="searchForm.getType" placeholder="请选择" clearable>
             <el-option label="免费获取" value="FREE" />
             <el-option label="活动获取" value="ACTIVITY" />
           </el-select>
         </el-form-item>
         <el-form-item label="优惠券状态" prop="memberCouponStatus">
-          <el-select
-            v-model="searchForm.memberCouponStatus"
-            placeholder="请选择"
-            clearable
-          >
+          <el-select v-model="searchForm.memberCouponStatus" placeholder="请选择" clearable>
             <el-option label="已领取" value="NEW" />
             <el-option label="已使用" value="USED" />
             <el-option label="已过期" value="EXPIRE" />

@@ -10,18 +10,10 @@
         @keyup.enter="handleSearch"
       >
         <el-form-item label="搜索日志" prop="searchKey">
-          <el-input
-            v-model="searchForm.searchKey"
-            placeholder="请输入搜索日志内容"
-            clearable
-          />
+          <el-input v-model="searchForm.searchKey" placeholder="请输入搜索日志内容" clearable />
         </el-form-item>
         <el-form-item label="操作人" prop="operatorName">
-          <el-input
-            v-model="searchForm.operatorName"
-            placeholder="请输入操作人"
-            clearable
-          />
+          <el-input v-model="searchForm.operatorName" placeholder="请输入操作人" clearable />
         </el-form-item>
         <el-form-item label="创建时间">
           <el-date-picker

@@ -10,25 +10,13 @@
         @keyup.enter="handleSearch"
       >
         <el-form-item label="订单编号" prop="orderSn">
-          <el-input
-            v-model="searchForm.orderSn"
-            placeholder="请输入订单编号"
-            clearable
-          />
+          <el-input v-model="searchForm.orderSn" placeholder="请输入订单编号" clearable />
         </el-form-item>
         <el-form-item label="会员名称" prop="memberName">
-          <el-input
-            v-model="searchForm.memberName"
-            placeholder="请输入会员名称"
-            clearable
-          />
+          <el-input v-model="searchForm.memberName" placeholder="请输入会员名称" clearable />
         </el-form-item>
         <el-form-item label="状态" prop="status">
-          <el-select
-            v-model="searchForm.status"
-            placeholder="请选择"
-            clearable
-          >
+          <el-select v-model="searchForm.status" placeholder="请选择" clearable>
             <el-option label="新投诉" value="NEW" />
             <el-option label="已撤销" value="CANCEL" />
             <el-option label="待申诉" value="WAIT_APPEAL" />

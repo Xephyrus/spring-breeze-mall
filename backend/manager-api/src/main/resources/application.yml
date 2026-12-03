@@ -117,7 +117,7 @@ spring:
   #   V2 种子数据（27120 条 INSERT，从 lilishop.sql 的 DML 拆出）
   #   V3 热表索引（幂等，存量库可安全重放）
   #   V4 li_setting 默认值（幂等）
-  #   V5 枚举值 PINTUAN/KANJIA → GROUP_BUY/BARGAIN（注意 li_order.order_promotion_type）
+  #   V5 枚举值去拼音（订单促销类型改为 group_buy / bargain，注意 li_order.order_promotion_type）
   #   V6 表名去拼音 / V7 列名去拼音
   #   V8 菜单 path/front_route/front_component 前缀（注意 li_menu.front_component）
   #   V9 菜单 name/permission/尾段拼音 + li_store_menu

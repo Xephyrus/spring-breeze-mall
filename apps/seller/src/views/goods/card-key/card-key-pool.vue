@@ -45,11 +45,7 @@
         @keyup.enter="handleSearch"
       >
         <el-form-item label="卡号" prop="cardNo">
-          <el-input
-            v-model="searchForm.cardNo"
-            placeholder="卡号模糊搜索"
-            clearable
-          />
+          <el-input v-model="searchForm.cardNo" placeholder="卡号模糊搜索" clearable />
         </el-form-item>
         <el-form-item label="导入时间" prop="importRange">
           <el-date-picker

@@ -10,32 +10,16 @@
         @keyup.enter="handleSearch"
       >
         <el-form-item label="客户ID" prop="id">
-          <el-input
-            v-model="searchForm.id"
-            placeholder="请输入客户ID"
-            clearable
-          />
+          <el-input v-model="searchForm.id" placeholder="请输入客户ID" clearable />
         </el-form-item>
         <el-form-item label="客户名称" prop="_username">
-          <el-input
-            v-model="searchForm._username"
-            placeholder="请输入客户名称"
-            clearable
-          />
+          <el-input v-model="searchForm._username" placeholder="请输入客户名称" clearable />
         </el-form-item>
         <el-form-item label="会员昵称" prop="nickName">
-          <el-input
-            v-model="searchForm.nickName"
-            placeholder="请输入会员昵称"
-            clearable
-          />
+          <el-input v-model="searchForm.nickName" placeholder="请输入会员昵称" clearable />
         </el-form-item>
         <el-form-item label="联系方式" prop="mobile">
-          <el-input
-            v-model="searchForm.mobile"
-            placeholder="请输入会员联系方式"
-            clearable
-          />
+          <el-input v-model="searchForm.mobile" placeholder="请输入会员联系方式" clearable />
         </el-form-item>
         <el-form-item label="会员分组" prop="groupId">
           <el-select v-model="searchForm.groupId" clearable filterable>

@@ -10,28 +10,16 @@
         @keyup.enter="handleSearch"
       >
         <el-form-item label="优惠券名称" prop="couponName">
-          <el-input
-            v-model="searchForm.couponName"
-            placeholder="请输入优惠券名称"
-            clearable
-          />
+          <el-input v-model="searchForm.couponName" placeholder="请输入优惠券名称" clearable />
         </el-form-item>
         <el-form-item label="优惠券类型" prop="couponType">
-          <el-select
-            v-model="searchForm.couponType"
-            placeholder="请选择"
-            clearable
-          >
+          <el-select v-model="searchForm.couponType" placeholder="请选择" clearable>
             <el-option label="满减优惠券" value="PRICE" />
             <el-option label="满折优惠券" value="DISCOUNT" />
           </el-select>
         </el-form-item>
         <el-form-item label="活动状态" prop="promotionStatus">
-          <el-select
-            v-model="searchForm.promotionStatus"
-            placeholder="请选择"
-            clearable
-          >
+          <el-select v-model="searchForm.promotionStatus" placeholder="请选择" clearable>
             <el-option label="未开始" value="NEW" />
             <el-option label="已开始/上架" value="START" />
             <el-option label="已结束/下架" value="END" />

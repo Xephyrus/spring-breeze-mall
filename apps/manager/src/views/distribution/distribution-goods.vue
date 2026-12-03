@@ -10,18 +10,10 @@
         @keyup.enter.prevent="handleSearch"
       >
         <el-form-item label="商品名称" prop="goodsName">
-          <el-input
-            v-model="searchForm.goodsName"
-            placeholder="请输入商品名称"
-            clearable
-          />
+          <el-input v-model="searchForm.goodsName" placeholder="请输入商品名称" clearable />
         </el-form-item>
         <el-form-item label="店铺名称" prop="storeName">
-          <el-input
-            v-model="searchForm.storeName"
-            placeholder="请输入店铺名称"
-            clearable
-          />
+          <el-input v-model="searchForm.storeName" placeholder="请输入店铺名称" clearable />
         </el-form-item>
         <el-form-item label="平台类目" prop="categoryId">
           <el-cascader
@@ -38,12 +30,7 @@
           />
         </el-form-item>
         <el-form-item label="商品品牌" prop="brandId">
-          <el-select
-            v-model="searchForm.brandId"
-            clearable
-            filterable
-            placeholder="请选择商品品牌"
-          >
+          <el-select v-model="searchForm.brandId" clearable filterable placeholder="请选择商品品牌">
             <el-option
               v-for="item in brandList"
               :key="String(item.id ?? '')"

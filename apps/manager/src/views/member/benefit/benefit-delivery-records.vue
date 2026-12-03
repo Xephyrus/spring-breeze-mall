@@ -10,11 +10,7 @@
         @keyup.enter="search"
       >
         <el-form-item label="会员ID">
-          <el-input
-            v-model="query.memberId"
-            placeholder="请输入会员ID"
-            clearable
-          />
+          <el-input v-model="query.memberId" placeholder="请输入会员ID" clearable />
         </el-form-item>
         <el-form-item label="状态">
           <el-select v-model="query.status" clearable placeholder="全部状态">

@@ -10,11 +10,7 @@
         @keyup.enter="handleSearch"
       >
         <el-form-item label="系统类型" prop="orderSn">
-          <el-select
-            v-model="searchForm.type"
-            placeholder="请选择系统类型"
-            clearable
-          >
+          <el-select v-model="searchForm.type" placeholder="请选择系统类型" clearable>
             <el-option label="苹果" value="IOS" />
             <el-option label="安卓" value="ANDROID" />
           </el-select>

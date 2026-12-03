@@ -17,25 +17,13 @@
           />
         </el-form-item>
         <el-form-item label="订单编号" prop="orderSn">
-          <el-input
-            v-model="searchForm.orderSn"
-            placeholder="请输入订单编号"
-            clearable
-          />
+          <el-input v-model="searchForm.orderSn" placeholder="请输入订单编号" clearable />
         </el-form-item>
         <el-form-item label="售后单号" prop="sn">
-          <el-input
-            v-model="searchForm.sn"
-            placeholder="请输入售后单号"
-            clearable
-          />
+          <el-input v-model="searchForm.sn" placeholder="请输入售后单号" clearable />
         </el-form-item>
         <el-form-item label="会员名称" prop="memberName">
-          <el-input
-            v-model="searchForm.memberName"
-            placeholder="请输入会员名称"
-            clearable
-          />
+          <el-input v-model="searchForm.memberName" placeholder="请输入会员名称" clearable />
         </el-form-item>
         <el-form-item label="申请时间">
           <el-date-picker

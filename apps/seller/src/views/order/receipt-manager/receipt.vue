@@ -9,32 +9,16 @@
         class="search-form"
       >
         <el-form-item label="订单编号" prop="orderSn">
-          <el-input
-            v-model="searchForm.orderSn"
-            clearable
-            placeholder="请输入订单编号"
-          />
+          <el-input v-model="searchForm.orderSn" clearable placeholder="请输入订单编号" />
         </el-form-item>
         <el-form-item label="会员名称" prop="memberName">
-          <el-input
-            v-model="searchForm.memberName"
-            clearable
-            placeholder="请输入会员名称"
-          />
+          <el-input v-model="searchForm.memberName" clearable placeholder="请输入会员名称" />
         </el-form-item>
         <el-form-item label="发票抬头" prop="receiptTitle">
-          <el-input
-            v-model="searchForm.receiptTitle"
-            clearable
-            placeholder="请输入发票抬头"
-          />
+          <el-input v-model="searchForm.receiptTitle" clearable placeholder="请输入发票抬头" />
         </el-form-item>
         <el-form-item label="状态" prop="receiptStatus">
-          <el-select
-            v-model="searchForm.receiptStatus"
-            placeholder="请选择"
-            clearable
-          >
+          <el-select v-model="searchForm.receiptStatus" placeholder="请选择" clearable>
             <el-option label="未开票" :value="0" />
             <el-option label="已开票" :value="1" />
           </el-select>

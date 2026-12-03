@@ -10,18 +10,10 @@
         @keyup.enter="searchBenefits"
       >
         <el-form-item label="权益名称" prop="keyword">
-          <el-input
-            v-model="searchForm.keyword"
-            placeholder="请输入权益名称"
-            clearable
-          />
+          <el-input v-model="searchForm.keyword" placeholder="请输入权益名称" clearable />
         </el-form-item>
         <el-form-item label="状态" prop="state">
-          <el-select
-            v-model="searchForm.state"
-            placeholder="全部状态"
-            clearable
-          >
+          <el-select v-model="searchForm.state" placeholder="全部状态" clearable>
             <el-option label="开启" value="OPEN" />
             <el-option label="关闭" value="CLOSE" />
           </el-select>

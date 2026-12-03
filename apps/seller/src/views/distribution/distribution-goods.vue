@@ -10,11 +10,7 @@
         @keyup.enter.prevent="handleSearch"
       >
         <el-form-item label="商品名称" prop="goodsName">
-          <el-input
-            v-model="searchForm.goodsName"
-            placeholder="请输入商品名称"
-            clearable
-          />
+          <el-input v-model="searchForm.goodsName" placeholder="请输入商品名称" clearable />
         </el-form-item>
         <el-form-item label="店铺分类" prop="storeCategoryPath">
           <el-cascader
@@ -28,11 +24,7 @@
           />
         </el-form-item>
         <el-form-item label="商品类型" prop="goodsType">
-          <el-select
-            v-model="searchForm.goodsType"
-            placeholder="请选择商品类型"
-            clearable
-          >
+          <el-select v-model="searchForm.goodsType" placeholder="请选择商品类型" clearable>
             <el-option label="实物商品" value="PHYSICAL_GOODS" />
             <el-option label="虚拟商品" value="VIRTUAL_GOODS" />
             <el-option label="电子卡券" value="E_COUPON" />

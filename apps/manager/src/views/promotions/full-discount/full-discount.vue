@@ -15,18 +15,10 @@
         @keyup.enter="handleSearch"
       >
         <el-form-item label="活动名称" prop="promotionName">
-          <el-input
-            v-model="searchForm.promotionName"
-            placeholder="请输入活动名称"
-            clearable
-          />
+          <el-input v-model="searchForm.promotionName" placeholder="请输入活动名称" clearable />
         </el-form-item>
         <el-form-item label="活动状态" prop="promotionStatus">
-          <el-select
-            v-model="searchForm.promotionStatus"
-            placeholder="请选择"
-            clearable
-          >
+          <el-select v-model="searchForm.promotionStatus" placeholder="请选择" clearable>
             <el-option label="未开始" value="NEW" />
             <el-option label="已开始/上架" value="START" />
             <el-option label="已结束/下架" value="END" />

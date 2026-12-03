@@ -10,32 +10,16 @@
         @keyup.enter="handleSearch"
       >
         <el-form-item label="商品名称" prop="goodsName">
-          <el-input
-            v-model="searchForm.goodsName"
-            placeholder="请输入商品名称"
-            clearable
-          />
+          <el-input v-model="searchForm.goodsName" placeholder="请输入商品名称" clearable />
         </el-form-item>
         <el-form-item label="SPU编码" prop="id">
-          <el-input
-            v-model="searchForm.id"
-            placeholder="请输入SPU编码"
-            clearable
-          />
+          <el-input v-model="searchForm.id" placeholder="请输入SPU编码" clearable />
         </el-form-item>
         <el-form-item label="店铺名称" prop="storeName">
-          <el-input
-            v-model="searchForm.storeName"
-            placeholder="请输入店铺名称"
-            clearable
-          />
+          <el-input v-model="searchForm.storeName" placeholder="请输入店铺名称" clearable />
         </el-form-item>
         <el-form-item label="商品类型" prop="goodsType">
-          <el-select
-            v-model="searchForm.goodsType"
-            placeholder="请选择"
-            clearable
-          >
+          <el-select v-model="searchForm.goodsType" placeholder="请选择" clearable>
             <el-option label="实物商品" value="PHYSICAL_GOODS" />
             <el-option label="虚拟商品" value="VIRTUAL_GOODS" />
             <!-- E_COUPON：卡密商品；平台无卡池管理权限（S-04） -->
@@ -44,12 +28,7 @@
           </el-select>
         </el-form-item>
         <el-form-item label="商品分组" prop="groupId">
-          <el-select
-            v-model="searchForm.groupId"
-            placeholder="请选择商品分组"
-            clearable
-            filterable
-          >
+          <el-select v-model="searchForm.groupId" placeholder="请选择商品分组" clearable filterable>
             <el-option
               v-for="item in goodsGroupList"
               :key="item.id"
@@ -430,44 +409,40 @@ const submitLoading = ref(false);
 
 const currentStatus = ref(props.scheduledOnly ? props.scheduledStatus : "ALL");
 
-const {
-  loading,
-  data,
-  total,
-  searchForm,
-  getDataList,
-  handleSearch,
-  resetSearch,
-} = useTable(getGoodsListData, {
-  pageSize: 20,
-  sort: "create_time",
-  order: "desc",
-  immediate: false,
-  form: {
-    goodsName: "",
-    id: "",
-    storeName: "",
-    goodsType: "",
-    groupId: "",
-  },
-  beforeRequest: (p: Record<string, unknown>) => {
-    const params = { ...p };
-    const status = props.scheduledOnly ? props.scheduledStatus : currentStatus.value;
-    if (status && status !== "ALL") {
-      params.goodsStatus = status;
-      if (["SCHEDULED_UPPER", "SCHEDULED_DOWN"].includes(status)) {
-        params.sort = status === "SCHEDULED_UPPER" ? "scheduled_upper_time" : "scheduled_down_time";
-        params.order = "asc";
+const { loading, data, total, searchForm, getDataList, handleSearch, resetSearch } = useTable(
+  getGoodsListData,
+  {
+    pageSize: 20,
+    sort: "create_time",
+    order: "desc",
+    immediate: false,
+    form: {
+      goodsName: "",
+      id: "",
+      storeName: "",
+      goodsType: "",
+      groupId: "",
+    },
+    beforeRequest: (p: Record<string, unknown>) => {
+      const params = { ...p };
+      const status = props.scheduledOnly ? props.scheduledStatus : currentStatus.value;
+      if (status && status !== "ALL") {
+        params.goodsStatus = status;
+        if (["SCHEDULED_UPPER", "SCHEDULED_DOWN"].includes(status)) {
+          params.sort =
+            status === "SCHEDULED_UPPER" ? "scheduled_upper_time" : "scheduled_down_time";
+          params.order = "asc";
+        }
+      } else {
+        delete params.goodsStatus;
       }
-    } else {
-      delete params.goodsStatus;
-    }
-    return params;
+      return params;
+    },
+    onSuccess: () => {
+      getNumberData();
+    },
   },
-  onSuccess: () => {
-    getNumberData();
-  },
-});
+);
 
 const goodsNumerData = ref<Record<string, unknown>>({});
 /** 选中的行数据（后端商品行，字段多） */

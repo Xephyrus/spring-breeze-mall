@@ -10,11 +10,7 @@
         @keyup.enter="handleSearch"
       >
         <el-form-item label="优惠券名称" prop="couponName">
-          <el-input
-            v-model="searchForm.couponName"
-            placeholder="请输入优惠券名称"
-            clearable
-          />
+          <el-input v-model="searchForm.couponName" placeholder="请输入优惠券名称" clearable />
         </el-form-item>
         <el-form-item label="获取方式" prop="getType">
           <el-select

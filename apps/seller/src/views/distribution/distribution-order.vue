@@ -10,11 +10,7 @@
         @keyup.enter="handleSearch"
       >
         <el-form-item label="订单编号" prop="orderSn">
-          <el-input
-            v-model="searchForm.orderSn"
-            placeholder="请输入订单编号"
-            clearable
-          />
+          <el-input v-model="searchForm.orderSn" placeholder="请输入订单编号" clearable />
         </el-form-item>
         <el-form-item label="分销员" prop="distributionName">
           <el-input

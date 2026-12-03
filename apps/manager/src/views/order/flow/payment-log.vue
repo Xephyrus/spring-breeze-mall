@@ -10,28 +10,16 @@
         @keyup.enter="handleSearch"
       >
         <el-form-item label="订单号" prop="sn">
-          <el-input
-            v-model="searchForm.sn"
-            placeholder="订单/交易号"
-            clearable
-          />
+          <el-input v-model="searchForm.sn" placeholder="订单/交易号" clearable />
         </el-form-item>
         <el-form-item label="付款状态" prop="orderStatus">
-          <el-select
-            v-model="searchForm.payStatus"
-            placeholder="请选择"
-            clearable
-          >
+          <el-select v-model="searchForm.payStatus" placeholder="请选择" clearable>
             <el-option label="未付款" value="UNPAID" />
             <el-option label="已付款" value="PAID" />
           </el-select>
         </el-form-item>
         <el-form-item label="支付方式" prop="orderStatus">
-          <el-select
-            v-model="searchForm.paymentMethod"
-            placeholder="请选择"
-            clearable
-          >
+          <el-select v-model="searchForm.paymentMethod" placeholder="请选择" clearable>
             <el-option label="全部" value="" />
             <el-option label="微信" value="WECHAT" />
             <el-option label="支付宝" value="ALIPAY" />

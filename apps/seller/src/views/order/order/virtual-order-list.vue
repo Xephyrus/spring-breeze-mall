@@ -10,18 +10,10 @@
         @keyup.enter="handleSearch"
       >
         <el-form-item label="订单号" prop="orderSn">
-          <el-input
-            v-model="searchForm.orderSn"
-            placeholder="请输入订单号"
-            clearable
-          />
+          <el-input v-model="searchForm.orderSn" placeholder="请输入订单号" clearable />
         </el-form-item>
         <el-form-item label="会员名称" prop="buyerName">
-          <el-input
-            v-model="searchForm.buyerName"
-            placeholder="请输入会员名称"
-            clearable
-          />
+          <el-input v-model="searchForm.buyerName" placeholder="请输入会员名称" clearable />
         </el-form-item>
         <el-form-item label="下单时间">
           <el-date-picker

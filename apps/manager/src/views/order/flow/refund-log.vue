@@ -10,18 +10,10 @@
         @keyup.enter="handleSearch"
       >
         <el-form-item label="订单号" prop="orderSn">
-          <el-input
-            v-model="searchForm.orderSn"
-            placeholder="订单/交易号"
-            clearable
-          />
+          <el-input v-model="searchForm.orderSn" placeholder="订单/交易号" clearable />
         </el-form-item>
         <el-form-item label="退款状态">
-          <el-select
-            v-model="searchForm.isRefund"
-            placeholder="请选择"
-            clearable
-          >
+          <el-select v-model="searchForm.isRefund" placeholder="请选择" clearable>
             <el-option label="未退款" value="false" />
             <el-option label="已退款" value="true" />
           </el-select>

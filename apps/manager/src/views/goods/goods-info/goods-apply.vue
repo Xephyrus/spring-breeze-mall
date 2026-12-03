@@ -10,18 +10,10 @@
         @keyup.enter="handleSearch"
       >
         <el-form-item label="商品名称" prop="goodsName">
-          <el-input
-            v-model="searchForm.goodsName"
-            placeholder="请输入商品名称"
-            clearable
-          />
+          <el-input v-model="searchForm.goodsName" placeholder="请输入商品名称" clearable />
         </el-form-item>
         <el-form-item label="商品编号" prop="id">
-          <el-input
-            v-model="searchForm.id"
-            placeholder="请输入商品编号"
-            clearable
-          />
+          <el-input v-model="searchForm.id" placeholder="请输入商品编号" clearable />
         </el-form-item>
         <el-form-item>
           <el-button type="primary" class="search-btn" @click="handleSearch">搜索</el-button>

@@ -10,18 +10,10 @@
         @keyup.enter="handleSearch"
       >
         <el-form-item label="账单号">
-          <el-input
-            v-model="searchForm.sn"
-            placeholder="请输入账单号"
-            clearable
-          />
+          <el-input v-model="searchForm.sn" placeholder="请输入账单号" clearable />
         </el-form-item>
         <el-form-item label="店铺名称">
-          <el-input
-            v-model="searchForm.storeName"
-            placeholder="请输入店铺名称"
-            clearable
-          />
+          <el-input v-model="searchForm.storeName" placeholder="请输入店铺名称" clearable />
         </el-form-item>
         <el-form-item label="生成时间">
           <el-date-picker

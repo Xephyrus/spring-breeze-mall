@@ -19,11 +19,7 @@
           />
         </el-form-item>
         <el-form-item label="日期范围">
-          <el-date-picker
-            v-model="dateRange"
-            type="daterange"
-            value-format="YYYY-MM-DD"
-          />
+          <el-date-picker v-model="dateRange" type="daterange" value-format="YYYY-MM-DD" />
         </el-form-item>
         <el-form-item class="form-actions">
           <el-button type="primary" @click="handleSearch">搜索</el-button>

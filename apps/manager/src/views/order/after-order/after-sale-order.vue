@@ -17,18 +17,10 @@
           />
         </el-form-item>
         <el-form-item label="订单编号" prop="orderSn">
-          <el-input
-            v-model="searchForm.orderSn"
-            placeholder="请输入订单编号"
-            clearable
-          />
+          <el-input v-model="searchForm.orderSn" placeholder="请输入订单编号" clearable />
         </el-form-item>
         <el-form-item label="售后单号" prop="sn">
-          <el-input
-            v-model="searchForm.sn"
-            placeholder="请输入售后单号"
-            clearable
-          />
+          <el-input v-model="searchForm.sn" placeholder="请输入售后单号" clearable />
         </el-form-item>
         <el-form-item label="申请时间">
           <el-date-picker
@@ -43,25 +35,13 @@
           />
         </el-form-item>
         <el-form-item label="商家名称" prop="storeName">
-          <el-input
-            v-model="searchForm.storeName"
-            placeholder="请输入商家名称"
-            clearable
-          />
+          <el-input v-model="searchForm.storeName" placeholder="请输入商家名称" clearable />
         </el-form-item>
         <el-form-item label="会员名称" prop="memberName">
-          <el-input
-            v-model="searchForm.memberName"
-            placeholder="请输入会员名称"
-            clearable
-          />
+          <el-input v-model="searchForm.memberName" placeholder="请输入会员名称" clearable />
         </el-form-item>
         <el-form-item label="售后类型">
-          <el-select
-            v-model="searchForm.serviceType"
-            placeholder="全部"
-            clearable
-          >
+          <el-select v-model="searchForm.serviceType" placeholder="全部" clearable>
             <el-option label="退款" value="RETURN_MONEY" />
             <el-option label="退货" value="RETURN_GOODS" />
           </el-select>

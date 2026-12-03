@@ -10,11 +10,7 @@
         @keyup.enter="handleSearch"
       >
         <el-form-item label="账单编号" prop="sn">
-          <el-input
-            v-model="searchForm.sn"
-            placeholder="请输入账单编号"
-            clearable
-          />
+          <el-input v-model="searchForm.sn" placeholder="请输入账单编号" clearable />
         </el-form-item>
         <el-form-item label="出帐时间" prop="createTime">
           <el-date-picker
