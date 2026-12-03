@@ -146,30 +146,21 @@ import { ElMessage, ElMessageBox } from "element-plus";
 import type { FormInstance } from "element-plus";
 import type { FormRefLike, TableRefLike } from "@/types/el-refs";
 import type { GoodsSpecRow } from "@/types/vo/goods";
-import type { Id } from "@/types/api";
+import {
+  categoryCount,
+  isEditForm,
+  normalizeValues,
+  previewValues,
+  restValueCount,
+  SPEC_NAME_MAX,
+  SPEC_VALUE_MAX,
+  toValueRows,
+  validateValues,
+  buildPayload,
+  type SpecForm,
+} from "./spec-model";
 
 defineOptions({ name: "goodsSpec" });
-
-/** Element Plus 校验回调 */
-type ValidateCallback = (error?: Error) => void;
-
-/** 规格值按行编辑，提交前统一过滤空行 */
-type SpecValueRow = { value: string };
-
-/** 规格弹窗表单 */
-type SpecForm = {
-  id?: Id;
-  specName: string;
-  values: SpecValueRow[];
-};
-
-/** 表格里最多直接铺几个规格值，其余折成 +N，避免长规格把行撑爆 */
-const VALUE_PREVIEW_LIMIT = 6;
-
-/** 与后端列定义对齐：spec_name varchar(64)、spec_value varchar(255)，前端先拦一道 */
-const SPEC_NAME_MAX = 64;
-
-const SPEC_VALUE_MAX = 255;
 
 const searchFormRef = ref<FormRefLike | null>(null);
 
@@ -208,54 +199,6 @@ const {
   form: { specName: "" },
 });
 
-/** 取一条规格值的文本：后端可能给字符串，表单行是 { value } 对象，两种都要认 */
-function toValueText(item: unknown): string {
-  if (item !== null && typeof item === "object" && "value" in item) {
-    const raw = (item as { value?: unknown }).value;
-    return typeof raw === "string" ? raw.trim() : "";
-  }
-  return typeof item === "string" ? item.trim() : "";
-}
-
-/** 规整规格值列表：去空白、去空项 */
-function normalizeValues(values?: string[]): string[] {
-  if (!Array.isArray(values)) return [];
-  return values.map((item) => toValueText(item)).filter((text) => text.length > 0);
-}
-
-function previewValues(values?: string[]): string[] {
-  return normalizeValues(values).slice(0, VALUE_PREVIEW_LIMIT);
-}
-
-function restValueCount(values?: string[]): number {
-  return Math.max(normalizeValues(values).length - VALUE_PREVIEW_LIMIT, 0);
-}
-
-function categoryCount(categoryIds?: string[]): string {
-  if (!Array.isArray(categoryIds) || categoryIds.length === 0) return "-";
-  return `${categoryIds.length} 个`;
-}
-
-/** 规格值是一个数组，required 只能判断「非空数组」，逐项校验要自己写 */
-function validateValues(_rule: unknown, value: unknown, callback: ValidateCallback): void {
-  const texts = Array.isArray(value) ? value.map((item) => toValueText(item)) : [];
-  const filled = texts.filter((text) => text.length > 0);
-  if (filled.length === 0) {
-    callback(new Error("请至少填写一个规格值"));
-    return;
-  }
-  const tooLong = filled.some((text) => text.length > SPEC_VALUE_MAX);
-  if (tooLong) {
-    callback(new Error(`单个规格值不能超过${SPEC_VALUE_MAX}个字符`));
-    return;
-  }
-  if (new Set(filled).size !== filled.length) {
-    callback(new Error("规格值不能重复"));
-    return;
-  }
-  callback();
-}
-
 const formValidate = reactive({
   specName: [
     regular.REQUIRED,
@@ -266,11 +209,6 @@ const formValidate = reactive({
   ],
   values: [{ required: true, validator: validateValues, trigger: "change" }],
 });
-
-function toValueRows(values?: string[]): SpecValueRow[] {
-  const texts = normalizeValues(values);
-  return texts.length > 0 ? texts.map((text) => ({ value: text })) : [{ value: "" }];
-}
 
 function addValueRow(): void {
   form.value.values.push({ value: "" });
@@ -322,11 +260,8 @@ async function loadDetail(row: GoodsSpecRow): Promise<void> {
 function handleSubmit(): void {
   formRef.value?.validate((valid: boolean) => {
     if (!valid) return;
-    const payload: Record<string, unknown> = {
-      specName: form.value.specName.trim(),
-      values: normalizeValues(form.value.values.map((item) => item.value)),
-    };
-    const isEdit = form.value.id !== undefined && form.value.id !== "";
+    const payload = buildPayload(form.value);
+    const isEdit = isEditForm(form.value);
     const request = isEdit
       ? updateSpecification({
           ...payload,

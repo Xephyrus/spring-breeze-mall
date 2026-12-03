@@ -89,6 +89,7 @@ import ListActionBar from "@/components/list-action-bar.vue";
 import { ref } from "vue";
 import { useTable } from "@/utils/use-table";
 import { getMemberRecyclePage, purgeMember, restoreMember } from "@/api/member";
+import { avatarFallback, memberName, purgeConfirmText, showUsername } from "./member-display";
 import { ElMessage, ElMessageBox } from "element-plus";
 import type { FormRefLike, TableRefLike } from "@/types/el-refs";
 import type { MemberRecycleRow } from "@/types/vo/member";
@@ -114,22 +115,6 @@ const {
   form: { mobile: "" },
 });
 
-/** 主展示名：昵称优先，没有昵称就退回用户名 */
-function memberName(row: MemberRecycleRow): string {
-  return row.nickName || row.username || "-";
-}
-
-/** 已有昵称时把用户名作为副标题，方便运营对着手机号核对 */
-function showUsername(row: MemberRecycleRow): boolean {
-  return Boolean(row.nickName && row.username && row.username !== row.nickName);
-}
-
-/** 无头像时用名字首字兜底，避免一片空白头像 */
-function avatarFallback(row: MemberRecycleRow): string {
-  const name = row.nickName || row.username || "会员";
-  return name.slice(0, 1);
-}
-
 function restore(row: MemberRecycleRow): void {
   if (row.id === undefined || row.id === "") return;
   restoreMember(row.id)
@@ -142,17 +127,12 @@ function restore(row: MemberRecycleRow): void {
 }
 
 function purge(row: MemberRecycleRow): void {
-  const name = memberName(row);
-  ElMessageBox.confirm(
-    `彻底删除后，会员「${name}」的账号及相关数据将被永久清除，且无法恢复。确认继续？`,
-    "彻底删除",
-    {
-      type: "warning",
-      confirmButtonText: "彻底删除",
-      cancelButtonText: "取消",
-      confirmButtonClass: "el-button--danger",
-    },
-  )
+  ElMessageBox.confirm(purgeConfirmText(row), "彻底删除", {
+    type: "warning",
+    confirmButtonText: "彻底删除",
+    cancelButtonText: "取消",
+    confirmButtonClass: "el-button--danger",
+  })
     .then(() => {
       if (row.id === undefined || row.id === "") return null;
       return purgeMember(row.id).then((res) => {
