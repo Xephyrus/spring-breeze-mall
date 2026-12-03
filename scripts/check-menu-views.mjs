@@ -206,8 +206,7 @@ function viewExists(dir, route) {
  * 不算脚本失败。新增例外必须在这里写清原因，避免闸门形同虚设。
  */
 const KNOWN_MISSING = new Map([
-  ["member/list/member-recycle", "会员回收站页面已下线，菜单数据待清理"],
-  ["goods/goods-manage/spec", "商品规格页已并入商品管理，菜单数据待清理"],
+  // 目前没有例外。新增例外必须写清原因，否则闸门会形同虚设。
 ]);
 
 /** 非视图型 front_route（权限叶子、占位值），不参与检查 */

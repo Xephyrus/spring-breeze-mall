@@ -61,6 +61,20 @@ export type MemberPointsStatistics = {
   [key: string]: unknown;
 };
 
+/** 会员回收站行（`GET /passport/member/recycle`） */
+export type MemberRecycleRow = {
+  id?: string | number;
+  username?: string;
+  nickName?: string;
+  mobile?: string;
+  /** 头像地址 */
+  face?: string;
+  createTime?: string;
+  /** 契约里可选；当前回收站接口直接返回 Member 实体，暂未下发该字段 */
+  deleteTime?: string;
+  [key: string]: unknown;
+};
+
 /** 会员收货地址 */
 export type MemberAddressRow = {
   id?: string | number;

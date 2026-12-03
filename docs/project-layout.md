@@ -163,8 +163,8 @@ uniapp 的不一致是量级最大的，但它有**路由耦合**：页面路径
 > 它把 SQL 迁移里的 INSERT / UPDATE（含 `REPLACE(...)` 批量改名）依次应用，得到每行最终的
 > `front_route`，再到 `apps/{manager,seller}/src/views/` 下找文件（含 `index.vue` 兜底 + 各端别名表）。
 >
-> 目前登记了两条例外（页面已下线、菜单待清理）：`member/list/member-recycle`、
-> `goods/goods-manage/spec`。新增例外必须在脚本的 `KNOWN_MISSING` 里写明原因。
+> 目前没有登记例外（`KNOWN_MISSING` 为空）。新增例外必须在脚本里写明原因，
+> 并在这里同步说明，否则闸门会形同虚设。
 
 ## 八、验证
 

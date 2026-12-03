@@ -42,8 +42,6 @@ type RouteLeaf = {
 const DEPRECATED_FRONT_ROUTES = new Set([
   "sys/message/sms",
   "sys/message/smsSign",
-  "goods/goods-manage/spec",
-  "member/list/member-recycle",
   "order/order/fictitiousOrderList",
   "promotions/flash-discount",
   "promotions/nth-item-discount",

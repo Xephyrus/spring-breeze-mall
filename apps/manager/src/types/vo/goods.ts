@@ -23,6 +23,20 @@ export type GoodsNumVO = {
   [key: string]: unknown;
 };
 
+/**
+ * 商品规格（`GET /goods/specs` 列表行 / `GET /goods/specs/{id}` 详情，
+ * 两者形状一致，详情页直接复用）。
+ */
+export type GoodsSpecRow = {
+  id?: string | number;
+  specName?: string;
+  /** 规格值，后端按数组返回（不是逗号串） */
+  values?: string[];
+  /** 关联分类 id；新建可不传，编辑时回传原有关联，避免后端按全量覆盖处理时丢关联 */
+  categoryIds?: string[];
+  [key: string]: unknown;
+};
+
 /** 商品参数（按分类） */
 export type GoodsParameterRow = {
   id?: string | number;

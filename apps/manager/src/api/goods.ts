@@ -9,6 +9,7 @@ import type {
   GoodsNumVO,
   GoodsParameterRow,
   GoodsParamsDTO,
+  GoodsSpecRow,
   OrderOverviewVO,
 } from "@/types/vo/goods";
 
@@ -299,4 +300,30 @@ export const refundStatistics = (params?: Record<string, unknown>) => {
 // 获取退款统计金额
 export const refundPriceStatistics = (params?: Record<string, unknown>) => {
   return getRequest(`/statistics/refund/order/getPrice`, params);
+};
+
+// 规格分页列表
+export const getSpecificationPage = (params?: Record<string, unknown>) => {
+  return getRequest<PageRows<GoodsSpecRow>>("/goods/specs", params);
+};
+
+// 规格详情（编辑时用它拿最新的 values / categoryIds）
+export const getSpecificationDetail = (id: Id) => {
+  return getRequest<GoodsSpecRow>(`/goods/specs/${id}`);
+};
+
+// 新增规格
+export const addSpecification = (params?: Record<string, unknown>) => {
+  // 契约是 JSON body（values / categoryIds 都是数组），默认的表单编码会把它压成字符串
+  return postRequest<null>("/goods/specs", params, { "Content-Type": "application/json" });
+};
+
+// 修改规格
+export const updateSpecification = (params?: Record<string, unknown>) => {
+  return putRequest<null>("/goods/specs", params, { "Content-Type": "application/json" });
+};
+
+// 删除规格
+export const delSpecification = (id: Id) => {
+  return deleteRequest<null>(`/goods/specs/${id}`);
 };

@@ -9,6 +9,7 @@ import type {
   MemberGroupInfo,
   MemberInfo,
   MemberPointsStatistics,
+  MemberRecycleRow,
   MemberWallet,
 } from "@/types/vo/member";
 
@@ -281,3 +282,18 @@ export const getMemberBenefitDeliveries = (params: ApiParams) =>
 
 export const retryMemberBenefitDelivery = (id: Id) =>
   postRequest<null>("/member/benefit/deliveries/" + id + "/retry");
+
+// 回收站会员分页
+export const getMemberRecyclePage = (params?: Record<string, unknown>) => {
+  return getRequest<PageRows<MemberRecycleRow>>("/passport/member/recycle", params);
+};
+
+// 从回收站恢复会员
+export const restoreMember = (id: Id) => {
+  return putRequest<null>(`/passport/member/recycle/${id}/restore`);
+};
+
+// 彻底删除回收站会员（不可恢复）
+export const purgeMember = (id: Id) => {
+  return deleteRequest<null>(`/passport/member/recycle/${id}`);
+};

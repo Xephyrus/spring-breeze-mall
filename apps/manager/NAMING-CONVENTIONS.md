@@ -136,6 +136,11 @@
 | `Main` | 28 | `main` |
 | `member/list/memberRecycle` | 1 | `member/list/member-recycle` |
 
+> 后续：回收站与规格列表这两个「菜单在、页面不在」的入口已经补齐
+> （`views/member/list/member-recycle.vue`、`views/goods/goods-manage/spec.vue`，
+> 迁移 `V11` 建规格表、`V12` 把回收站 `front_route` 改成 kebab），
+> 因此 `DEPRECATED_FRONT_ROUTES` 里也移除了这两条 —— 它们不再是废弃菜单。
+
 ### 连带改动
 
 | 位置 | 改动 |
