@@ -122,7 +122,9 @@
 }
 
 #nprogress .peg {
-  box-shadow: 0 0 4px var(--el-color-primary, #409eff), 0 0 2px var(--el-color-primary, #409eff);
+  box-shadow:
+    0 0 4px var(--el-color-primary, #409eff),
+    0 0 2px var(--el-color-primary, #409eff);
 }
 
 /* 统一空状态：表格 / 树 / 列表无数据时的展示（未自定义 #empty 插槽的页面均生效） */

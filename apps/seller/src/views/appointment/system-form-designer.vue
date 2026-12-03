@@ -423,33 +423,33 @@ function setSelectedRequired(value: string | number | boolean | undefined): void
   field.required = Boolean(value);
 }
 
-const dateRangeValue = computed<[string, string] | null>({
-  get() {
+type RangeTuple = [string, string];
+
+const dateRangeValue = computed<RangeTuple | null>({
+  get(): RangeTuple | null {
     const field = selected.value;
-    if (!field) return null;
-    return field.default_date_start && field.default_date_end
-      ? [field.default_date_start, field.default_date_end]
-      : null;
+    if (!field?.default_date_start || !field.default_date_end) return null;
+    return [field.default_date_start, field.default_date_end];
   },
-  set(val) {
-    if (!selected.value) return;
-    selected.value.default_date_start = val?.[0] ?? null;
-    selected.value.default_date_end = val?.[1] ?? null;
+  set(val: RangeTuple | string[] | null) {
+    const field = selected.value;
+    if (!field) return;
+    field.default_date_start = val?.[0] ?? null;
+    field.default_date_end = val?.[1] ?? null;
   },
 });
 
-const timeRangeValue = computed<[string, string] | null>({
-  get() {
+const timeRangeValue = computed<RangeTuple | null>({
+  get(): RangeTuple | null {
     const field = selected.value;
-    if (!field) return null;
-    return field.default_time_start && field.default_time_end
-      ? [field.default_time_start, field.default_time_end]
-      : null;
+    if (!field?.default_time_start || !field.default_time_end) return null;
+    return [field.default_time_start, field.default_time_end];
   },
-  set(val) {
-    if (!selected.value) return;
-    selected.value.default_time_start = val?.[0] ?? null;
-    selected.value.default_time_end = val?.[1] ?? null;
+  set(val: RangeTuple | string[] | null) {
+    const field = selected.value;
+    if (!field) return;
+    field.default_time_start = val?.[0] ?? null;
+    field.default_time_end = val?.[1] ?? null;
   },
 });
 
