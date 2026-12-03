@@ -410,6 +410,33 @@ describe("useChat", () => {
     });
   });
 
+  describe("重新初始化", () => {
+    it("再次 initTencentIm 会清空上一轮的消息（F2）", async () => {
+      const useChat = await loadUseChat();
+      const chat = useChat(ref("group-1"), null, ref({}));
+      await chat.initTencentIm();
+      await flush();
+
+      fake.emit(EVENT.MESSAGE_RECEIVED, {
+        data: [
+          {
+            ID: "m1",
+            type: TYPES.MSG_TEXT,
+            from: "u1",
+            nick: "甲",
+            time: 1,
+            payload: { text: "上一场" },
+          },
+        ],
+      });
+      expect(chat.messageList.value).toHaveLength(1);
+
+      await chat.initTencentIm();
+      await flush();
+
+      expect(chat.messageList.value).toHaveLength(0);
+    });
+  });
   describe("清理", () => {
     it("cleanup 注销 4 个事件并登出", async () => {
       const useChat = await loadUseChat();

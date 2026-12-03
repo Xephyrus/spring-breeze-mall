@@ -21,7 +21,7 @@ export function useChat(
   userInfo: AdminUserInfo | null | undefined,
   liveDetail: MaybeRef<LiveDetailLike | undefined>,
 ) {
-  const { messageList, addMessageToList } = createMessageList();
+  const { messageList, addMessageToList, resetMessageList } = createMessageList();
 
   const {
     chatListRef,
@@ -65,6 +65,7 @@ export function useChat(
     userInfo,
     liveDetail,
     addMessageToList,
+    resetMessageList,
     scrollToBottom,
     onMessageReceived,
   });

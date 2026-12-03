@@ -17,6 +17,8 @@ export interface ImConnectionOptions {
   userInfo: AdminUserInfo | null | undefined;
   liveDetail: MaybeRef<LiveDetailLike | undefined>;
   addMessageToList: (message: ChatMessage) => void;
+  /** 重新初始化 / 清理时清空消息列表（F2：避免上一场直播的消息残留） */
+  resetMessageList: () => void;
   scrollToBottom: (force?: boolean) => void;
   /** 收到消息时的处理（由门面提供，避免 connection 反向依赖滚动与列表状态） */
   onMessageReceived: (event: unknown) => void;
@@ -27,6 +29,7 @@ export function useImConnection({
   userInfo,
   liveDetail,
   addMessageToList,
+  resetMessageList,
   scrollToBottom,
   onMessageReceived,
 }: ImConnectionOptions) {
@@ -43,6 +46,7 @@ export function useImConnection({
 
   function resetSessionState() {
     imReady.value = false;
+    resetMessageList();
     loginPromise = null;
     historyLoaded = false;
     hasMoreHistory.value = true;
