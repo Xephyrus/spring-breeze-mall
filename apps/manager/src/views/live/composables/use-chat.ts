@@ -4,11 +4,10 @@ import { resolveImConfigFromDetail } from "./use-live-setting";
 import { genTestUserSig } from "../utils/generate-test-user-sig";
 
 import { errorMessage, formatReceivedMessage } from "./live-chat/format-message";
-import { ADMIN_IM_USER_ID, MAX_MESSAGE_COUNT } from "./live-chat/types";
+import { createMessageList } from "./live-chat/message-list";
+import { ADMIN_IM_USER_ID } from "./live-chat/types";
 import type {
-  AddMode,
   AdminUserInfo,
-  ChatMessage,
   ImChatInstance,
   ImRawMessage,
   LiveDetailLike,
@@ -22,7 +21,7 @@ export function useChat(
 ) {
   const chat = ref<ImChatInstance | null>(null);
   const groupID = ref("");
-  const messageList = ref<ChatMessage[]>([]);
+  const { messageList, addMessageToList } = createMessageList();
   const chatListRef = ref<HTMLElement | null>(null);
   const bottomAnchorRef = ref<HTMLElement | null>(null);
   const isAtBottom = ref(true);
@@ -285,29 +284,6 @@ export function useChat(
       unreadCount.value = 0;
       scrollToBottom(true);
     });
-  }
-
-  function addMessageToList(message: ChatMessage, mode: AddMode = "append") {
-    const exists = messageList.value.some((item) => item.messageId === message.messageId);
-    if (exists) {
-      return;
-    }
-
-    if (mode === "append") {
-      messageList.value.push(message);
-      if (messageList.value.length > MAX_MESSAGE_COUNT) {
-        const removeCount = messageList.value.length - MAX_MESSAGE_COUNT;
-        messageList.value.splice(0, removeCount);
-      }
-    } else {
-      messageList.value.unshift(message);
-      if (messageList.value.length > MAX_MESSAGE_COUNT) {
-        const removeCount = messageList.value.length - MAX_MESSAGE_COUNT;
-        messageList.value.splice(-removeCount, removeCount);
-      }
-    }
-
-    messageList.value.sort((a, b) => (a.time ?? 0) - (b.time ?? 0));
   }
 
   function scrollToBottom(force: boolean = false) {
