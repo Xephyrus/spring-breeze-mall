@@ -333,6 +333,74 @@ describe("useChat", () => {
     });
   });
 
+  describe("未读计数（F4）", () => {
+    async function setup() {
+      const useChat = await loadUseChat();
+      const chat = useChat(ref("group-1"), null, ref({}));
+      await chat.initTencentIm();
+      await flush();
+      return chat;
+    }
+
+    it("贴着底部时来消息：不累加未读，直接滚动跟随", async () => {
+      const chat = await setup();
+
+      fake.emit(EVENT.MESSAGE_RECEIVED, {
+        data: [
+          {
+            ID: "m1",
+            type: TYPES.MSG_TEXT,
+            from: "u1",
+            nick: "甲",
+            time: 1,
+            payload: { text: "hi" },
+          },
+        ],
+      });
+
+      expect(chat.unreadCount.value).toBe(0);
+      expect(chat.isAtBottom.value).toBe(true);
+    });
+
+    it("用户上滑后连续来两条：未读累加到 2，且不被强制拉回底部", async () => {
+      const chat = await setup();
+
+      const el = document.createElement("div");
+      Object.defineProperty(el, "scrollTop", { value: 0, writable: true });
+      Object.defineProperty(el, "scrollHeight", { value: 500, writable: true });
+      Object.defineProperty(el, "clientHeight", { value: 400, writable: true });
+      chat.chatListRef.value = el;
+      chat.onScroll();
+      expect(chat.isAtBottom.value).toBe(false);
+
+      fake.emit(EVENT.MESSAGE_RECEIVED, {
+        data: [
+          {
+            ID: "m1",
+            type: TYPES.MSG_TEXT,
+            from: "u1",
+            nick: "甲",
+            time: 1,
+            payload: { text: "一" },
+          },
+          {
+            ID: "m2",
+            type: TYPES.MSG_TEXT,
+            from: "u2",
+            nick: "乙",
+            time: 2,
+            payload: { text: "二" },
+          },
+        ],
+      });
+
+      expect(chat.unreadCount.value).toBe(2);
+      expect(chat.isAtBottom.value).toBe(false);
+      // 点"N 条新消息"后归零
+      chat.scrollToBottomAndClearUnread();
+      expect(chat.unreadCount.value).toBe(0);
+    });
+  });
   describe("SDK 状态事件", () => {
     async function setup() {
       const useChat = await loadUseChat();

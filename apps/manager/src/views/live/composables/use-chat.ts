@@ -33,7 +33,14 @@ export function useChat(
     onScroll,
   } = useChatScroll(messageList);
 
-  /** 收到 IM 消息：格式化后入列表，并把视图标记为贴底、清空未读 */
+  /**
+   * 收到 IM 消息：格式化后入列表。
+   *
+   * 是否滚动 / 是否累加未读，取决于用户当前是否贴着底部：
+   * - 贴底：跟随最新消息（清空未读并滚到底）；
+   * - 已上滑：**不动视图、不强制回底**，只把未读数 +1，由"N 条新消息"提示用户。
+   * 早先的实现无条件把 isAtBottom 置 true 并把未读清零，导致未读徽标永远不出现。
+   */
   function onMessageReceived(event: unknown) {
     const msgList = (event as { data?: ImRawMessage[] } | undefined)?.data ?? [];
 
@@ -44,9 +51,13 @@ export function useChat(
       }
 
       addMessageToList(formattedMessage);
-      isAtBottom.value = true;
-      unreadCount.value = 0;
-      scrollToBottom(true);
+
+      if (isAtBottom.value) {
+        unreadCount.value = 0;
+        scrollToBottom(true);
+      } else {
+        unreadCount.value += 1;
+      }
     });
   }
 
