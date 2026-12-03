@@ -2688,6 +2688,25 @@ function checkGoodsUnit(submit: { goodsUnit?: string }): boolean {
   return false;
 }
 
+/** 商品主图相册校验：至少一张，且不能包含已失效的图片；返回 true 表示应中止 */
+function checkGoodsGallery(submit: { goodsGalleryFiles?: unknown[] }): boolean {
+  if (submit.goodsGalleryFiles && submit.goodsGalleryFiles.length <= 0) {
+    jumpToTab("specs");
+    Message.error("请上传商品图片");
+    return true;
+  }
+  const invalidGalleryFiles = ((submit.goodsGalleryFiles as string[]) || []).filter((url: string) =>
+    invalidGoodsGalleryFiles.value.includes(url),
+  );
+  if (invalidGalleryFiles.length > 0) {
+    jumpToTab("specs");
+    Message.error("存在已失效的商品主图，请删除后重新上传");
+    return true;
+  }
+
+  return false;
+}
+
 function save() {
   // 防重复提交：若当前已有请求处于 loading 状态，则直接拦截
   if (submitLoading.value) return;
@@ -2719,20 +2738,7 @@ function save() {
       let submit = JSON.parse(JSON.stringify(baseInfoForm.value));
       submit.salesModel = "RETAIL";
 
-      // 5. 商品主图相册校验
-      if (submit.goodsGalleryFiles && submit.goodsGalleryFiles.length <= 0) {
-        jumpToTab("specs");
-        Message.error("请上传商品图片");
-        return;
-      }
-      const invalidGalleryFiles = ((submit.goodsGalleryFiles as string[]) || []).filter(
-        (url: string) => invalidGoodsGalleryFiles.value.includes(url),
-      );
-      if (invalidGalleryFiles.length > 0) {
-        jumpToTab("specs");
-        Message.error("存在已失效的商品主图，请删除后重新上传");
-        return;
-      }
+      if (checkGoodsGallery(submit)) return;
 
       // 兜底运费模板与品牌默认值
       if (submit.templateId === "") submit.templateId = 0;
