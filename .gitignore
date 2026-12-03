@@ -92,3 +92,5 @@ __pycache__/
 *.bak
 *.orig
 .git-msg*
+# flatten-maven-plugin 的中间产物（resolveCiFriendliesOnly）
+.flattened-pom.xml

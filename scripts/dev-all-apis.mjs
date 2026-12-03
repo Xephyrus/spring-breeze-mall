@@ -1,27 +1,27 @@
 #!/usr/bin/env node
 /**
- * 同时启动三个后端 API 模块（manager / buyer / im）。
+ * 并行启动三个后端 API 模块（manager / buyer / im）。
  *
- * 为什么不直接并行跑三个 `dev:*-api`：
- * 每个 `dev:*-api` 都是 `mvnw -pl X -am spring-boot:run`，`-am` 会把共享模块 framework
- * 一起构建；三个进程同时往 `backend/framework/target/classes` 写 class，就会得到
- * 「类文件在偏移 0 处截断」这类假编译错误（javac 读到写了一半的文件）。
+ * 两段式：
+ *   1) 先用**一个** Maven 进程把三个模块 + 共享 framework 构建并 install 到本地仓库
+ *      （`-pl ...,... -am install`）
+ *   2) 再并行起三个 `spring-boot:run`，各自 `-pl X`（**不带 -am**），互不碰对方的 target
  *
- * 所以这里**串行启动**：起一个，等它日志里出现 "Started ... in x seconds"（或端口就绪）
- * 再起下一个。同一时刻只有一个 Maven 在写 target，不可能互相踩。
+ * 为什么现在可以这样：backend/pom.xml 接了 flatten-maven-plugin（resolveCiFriendliesOnly），
+ * install 到本地仓库的 pom 里 `${revision}` 已被替换成真实版本，所以不带 -am 的模块
+ * 能正常从仓库解析 framework。以前不带 -am 会报
+ * `Could not find artifact cn.lili:lili-shop-parent:pom:${revision}`。
  *
- * 为什么不用「先 install 再不带 -am 并行」：
- * 项目用 `<version>${revision}</version>`（CI-friendly 版本号），install 到本地仓库的
- * parent / framework pom 里 `${revision}` 是字面量（没接 flatten 插件），
- * 不带 -am 的模块解析依赖时会去找 `cn.lili:lili-shop-parent:pom:${revision}` 而失败。
+ * 以前的做法是三个模块串行启动（每个都带 -am 各自编译 framework），
+ * 慢且容易并发写坏 target；现在只有第 1 段会写 target，且是单进程。
  *
  * 用法：
- *   pnpm dev:api                        启动三个模块（串行，Ctrl+C 一起停）
- *   pnpm dev:api --only buyer-api       只启动指定模块（逗号分隔）
- *   pnpm dev:api --stop                 停掉占用 8887/8888/8885 的进程
+ *   pnpm dev:api                     启动三个模块（并行，Ctrl+C 一起停）
+ *   pnpm dev:api --only buyer-api    只启动指定模块（逗号分隔）
+ *   pnpm dev:api --stop              停掉占用 8887/8888/8885 的进程
  *
  * 关于退出：正常用 Ctrl+C（本脚本会 taskkill 整棵进程树）。
- * 但父进程被强杀（关窗口/任务管理器结束/kill -9）时子 java 会留下来占端口，
+ * 父进程被强杀（关窗口 / 任务管理器 / kill -9）时子 java 会留下来占端口，
  * 这时用 `pnpm dev:api --stop` 清理——它按端口找 pid，不依赖父进程还活着。
  */
 import { execSync, spawn } from "node:child_process";
@@ -41,8 +41,8 @@ const APPS = [
   { module: "im-api", port: 8885 },
 ];
 
-/** 单个模块启动的超时：首次要编译 framework，给足时间 */
-const START_TIMEOUT_MS = 5 * 60 * 1000;
+/** 单个模块启动的超时：构建段结束后通常 20~40 秒 */
+const START_TIMEOUT_MS = 3 * 60 * 1000;
 
 /** 启动成功标志（Spring Boot 打印之一即可） */
 const READY_PATTERNS = [
@@ -51,47 +51,28 @@ const READY_PATTERNS = [
   /Netty started on port/,
 ];
 
-/** 端口是否已被占用（已被别的 dev 进程占着时，没必要先花 40 秒编译再报错） */
-function isPortBusy(port) {
-  return new Promise((resolve) => {
-    const server = net.createServer();
-    server.once("error", () => resolve(true));
-    server.once("listening", () => server.close(() => resolve(false)));
-    server.listen(port, "127.0.0.1");
-  });
-}
-
-/** `--only manager-api,buyer-api` 只启动指定模块，便于单模块联调 */
-function pickApps() {
-  const index = process.argv.indexOf("--only");
-  if (index < 0) return APPS;
-  const wanted = (process.argv[index + 1] ?? "")
-    .split(",")
-    .map((item) => item.trim())
-    .filter(Boolean);
-  const picked = APPS.filter((app) => wanted.includes(app.module));
-  if (picked.length === 0) {
-    console.error(`✗ --only 没有匹配到模块，可选：${APPS.map((app) => app.module).join(", ")}`);
-    process.exit(2);
-  }
-  return picked;
-}
-
 const children = [];
 let shuttingDown = false;
 
-function killAll() {
-  for (const child of children) {
-    if (child.exitCode !== null || child.killed) continue;
-    if (isWin) spawn("taskkill", ["/pid", String(child.pid), "/T", "/F"], { stdio: "ignore" });
-    else child.kill("SIGTERM");
-  }
+/** 在 backend/ 下跑 mvnw */
+function runMaven(args, stdio) {
+  return spawn(
+    isWin ? process.env.ComSpec || "cmd.exe" : mvnw,
+    isWin ? ["/d", "/s", "/c", [mvnw, ...args].join(" ")] : args,
+    { cwd: backendDir, stdio, windowsVerbatimArguments: isWin, env: process.env },
+  );
+}
+
+function killTree(child) {
+  if (child.exitCode !== null || child.killed) return;
+  if (isWin) spawn("taskkill", ["/pid", String(child.pid), "/T", "/F"], { stdio: "ignore" });
+  else child.kill("SIGTERM");
 }
 
 function shutdown(code = 0) {
   if (shuttingDown) return;
   shuttingDown = true;
-  killAll();
+  for (const child of children) killTree(child);
   process.exit(code);
 }
 
@@ -113,33 +94,85 @@ function forward(stream, label, colorCode, onLine) {
   });
 }
 
-/**
- * 启动一个模块，等它就绪后 resolve；进程提前退出或超时则 reject。
- */
+/** 端口是否已被占用（已被别的 dev 进程占着时，没必要先花时间构建再报错） */
+function isPortBusy(port) {
+  return new Promise((resolve) => {
+    const server = net.createServer();
+    server.once("error", () => resolve(true));
+    server.once("listening", () => server.close(() => resolve(false)));
+    server.listen(port, "127.0.0.1");
+  });
+}
+
+/** 列出某个端口上的监听进程 pid（Windows 用 netstat，其它平台用 lsof） */
+function listenPids(port) {
+  try {
+    if (isWin) {
+      const out = execSync("netstat -ano -p TCP", { encoding: "utf8" });
+      return [
+        ...new Set(
+          out
+            .split(/\r?\n/)
+            .filter((line) => line.includes(`:${port}`) && /LISTENING/i.test(line))
+            .map((line) => line.trim().split(/\s+/).pop()),
+        ),
+      ].filter(Boolean);
+    }
+    const out = execSync(`lsof -nP -iTCP:${port} -sTCP:LISTEN -t`, { encoding: "utf8" });
+    return out.split(/\s+/).filter(Boolean);
+  } catch {
+    return [];
+  }
+}
+
+/** `--stop`：按端口停掉三端（覆盖强杀导致的残留） */
+function stopAll() {
+  let stopped = 0;
+  for (const app of APPS) {
+    for (const pid of listenPids(app.port)) {
+      try {
+        if (isWin) execSync(`taskkill /pid ${pid} /T /F`, { stdio: "ignore" });
+        else process.kill(Number(pid), "SIGTERM");
+        console.log(`✓ 已停止 ${app.module}（pid=${pid}，端口 ${app.port}）`);
+        stopped += 1;
+      } catch {
+        console.error(`✗ 停止 pid=${pid} 失败（可能已退出或权限不足）`);
+      }
+    }
+  }
+  if (stopped === 0) console.log("没有在跑的 api 进程（三个端口都空闲）");
+}
+
+/** `--only manager-api,buyer-api` 只启动指定模块 */
+function pickApps() {
+  const index = process.argv.indexOf("--only");
+  if (index < 0) return APPS;
+  const wanted = (process.argv[index + 1] ?? "")
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
+  const picked = APPS.filter((app) => wanted.includes(app.module));
+  if (picked.length === 0) {
+    console.error(`✗ --only 没有匹配到模块，可选：${APPS.map((app) => app.module).join(", ")}`);
+    process.exit(2);
+  }
+  return picked;
+}
+
+/** 启动一个模块，等它就绪；进程提前退出则 reject */
 function startApp(app, colorCode) {
   return new Promise((resolve, reject) => {
-    const args = ["-pl", app.module, "-am", "spring-boot:run"];
-    const child = spawn(
-      isWin ? process.env.ComSpec || "cmd.exe" : mvnw,
-      isWin ? ["/d", "/s", "/c", [mvnw, ...args].join(" ")] : args,
-      {
-        cwd: backendDir,
-        stdio: ["ignore", "pipe", "pipe"],
-        windowsVerbatimArguments: isWin,
-        env: process.env,
-      },
-    );
+    const args = ["-pl", app.module, "spring-boot:run"];
+    const child = runMaven(args, ["ignore", "pipe", "pipe"]);
     children.push(child);
 
     let ready = false;
     const timer = setTimeout(() => {
-      if (ready) return;
-      reject(new Error(`${app.module} 在 ${START_TIMEOUT_MS / 1000}s 内没有就绪`));
+      if (!ready) reject(new Error(`${app.module} 在 ${START_TIMEOUT_MS / 1000}s 内没有就绪`));
     }, START_TIMEOUT_MS);
 
     const check = (line) => {
-      if (ready) return;
-      if (!READY_PATTERNS.some((pattern) => pattern.test(line))) return;
+      if (ready || !READY_PATTERNS.some((pattern) => pattern.test(line))) return;
       ready = true;
       clearTimeout(timer);
       console.log(`✓ ${app.module} 已就绪 → http://127.0.0.1:${app.port}`);
@@ -162,52 +195,13 @@ function startApp(app, colorCode) {
   });
 }
 
-/** 列出某个端口上的监听进程 pid（Windows 用 netstat，其它平台用 lsof） */
-function listenPids(port) {
-  try {
-    if (isWin) {
-      const out = execSync(`netstat -ano -p TCP`, { encoding: "utf8" });
-      return [
-        ...new Set(
-          out
-            .split(/\r?\n/)
-            .filter((line) => line.includes(`:${port}`) && /LISTENING/i.test(line))
-            .map((line) => line.trim().split(/\s+/).pop()),
-        ),
-      ].filter(Boolean);
-    }
-    const out = execSync(`lsof -nP -iTCP:${port} -sTCP:LISTEN -t`, { encoding: "utf8" });
-    return out.split(/\s+/).filter(Boolean);
-  } catch {
-    return [];
-  }
-}
-
-/** `--stop`：停掉三端（含上次异常退出、父进程没了但 java 还占着端口的情况） */
-function stopAll() {
-  let stopped = 0;
-  for (const app of APPS) {
-    for (const pid of listenPids(app.port)) {
-      try {
-        if (isWin) execSync(`taskkill /pid ${pid} /T /F`, { stdio: "ignore" });
-        else process.kill(Number(pid), "SIGTERM");
-        console.log(`✓ 已停止 ${app.module}（pid=${pid}，端口 ${app.port}）`);
-        stopped += 1;
-      } catch {
-        console.error(`✗ 停止 pid=${pid} 失败（可能已退出或权限不足）`);
-      }
-    }
-  }
-  if (stopped === 0) console.log("没有在跑的 api 进程（三个端口都空闲）");
-}
-
 if (process.argv.includes("--stop")) {
   stopAll();
   process.exit(0);
 }
 
 const selected = pickApps();
-const colors = [36, 33, 35];
+const colors = { "manager-api": 36, "buyer-api": 33, "im-api": 35 };
 
 const busy = [];
 for (const app of selected) {
@@ -215,26 +209,35 @@ for (const app of selected) {
 }
 if (busy.length > 0) {
   for (const app of busy) {
-    console.error(
-      `✗ 端口 ${app.port} 已被占用（${app.module}）：可能已有一个 dev 进程在跑，先停掉或换端口`,
-    );
+    console.error(`✗ 端口 ${app.port} 已被占用（${app.module}）：先 pnpm dev:api --stop 或换端口`);
   }
   console.error("  未做任何构建，直接退出。");
   process.exit(1);
 }
 
-// 串行启动：同一时刻只有一个 Maven 在写 target
+// 第 1 段：单个 Maven 进程完成构建 + install（同一时刻只有一个进程写 target）
+const modules = selected.map((app) => app.module).join(",");
+console.log(`▶ 构建 + install：${modules}（含 framework，单进程串行，不会并发写 target）`);
+const install = runMaven(["-B", "-DskipTests", "-pl", modules, "-am", "install"], "inherit");
+children.push(install);
+
+const installCode = await new Promise((resolve) => install.on("exit", resolve));
+children.splice(children.indexOf(install), 1);
+if (shuttingDown) process.exit(0);
+if (installCode !== 0) {
+  console.error("✗ 构建失败，未启动任何模块。先修编译错误再重试。");
+  process.exit(installCode ?? 1);
+}
+
+// 第 2 段：并行启动，各自只碰自己的 target
+console.log(`▶ 构建完成，并行启动 ${selected.length} 个模块`);
 try {
-  for (const [index, app] of selected.entries()) {
-    console.log(
-      `▶ 启动 ${app.module}（第 ${index + 1}/${selected.length} 个，串行以避免并发写 target）`,
-    );
-    await startApp(app, colors[index % colors.length]);
-  }
-  console.log("\n✓ 全部启动完成：");
-  for (const app of selected) console.log(`  · ${app.module}  →  http://127.0.0.1:${app.port}`);
-  console.log("按 Ctrl+C 一起停止。\n");
+  await Promise.all(selected.map((app) => startApp(app, colors[app.module] ?? 36)));
 } catch (error) {
   console.error(`✗ ${error instanceof Error ? error.message : String(error)}`);
   shutdown(1);
 }
+
+console.log("\n✓ 全部启动完成：");
+for (const app of selected) console.log(`  · ${app.module}  →  http://127.0.0.1:${app.port}`);
+console.log("按 Ctrl+C 一起停止。\n");

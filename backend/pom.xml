@@ -200,6 +200,39 @@
                     <skip>true</skip>
                 </configuration>
             </plugin>
+            <!--
+                项目用 CI-friendly 版本号（<version>${revision}</version>）。
+                不做 flatten 时，install 到本地仓库的 pom 里 ${revision} 是**字面量**，
+                于是 `-pl buyer-api`（不带 -am）解析依赖会去找
+                `cn.lili:lili-shop-parent:pom:${revision}` 而失败。
+                resolveCiFriendliesOnly 只把 ${revision} 等属性替换成实际值再写 .flattened-pom.xml，
+                不改其它内容。
+            -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>flatten-maven-plugin</artifactId>
+                <version>1.6.0</version>
+                <configuration>
+                    <updatePomFile>true</updatePomFile>
+                    <flattenMode>resolveCiFriendliesOnly</flattenMode>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>flatten</id>
+                        <phase>process-resources</phase>
+                        <goals>
+                            <goal>flatten</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>flatten-clean</id>
+                        <phase>clean</phase>
+                        <goals>
+                            <goal>clean</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
         </plugins>
     </build>
 </project>
