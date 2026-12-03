@@ -43,6 +43,26 @@ interface SettingResult {
   [key: string]: unknown;
 }
 
+/**
+ * 会话列表加载状态[0:加载中;1:加载完成]。
+ *
+ * 提到模块级的原因：加载入口有三处 —— 买家的 `loadChatListInJs`、商家的
+ * `loadStoreChatList`、以及组件内给「联系客服」用的 `loadChatList`，它们必须写同一个状态。
+ * 早先这个 ref 建在 `useChatSession()` 里，且只有组件的 `loadChatList` 会置 1，
+ * 商家端走 `loadStoreChatList` 时没人置 1，于是列表为空也永远停在「数据加载中...」。
+ */
+const loadStatus = ref(0);
+
+/** 开始加载 */
+function startLoading(): void {
+  loadStatus.value = 0;
+}
+
+/** 加载结束（成功 / 空列表 / 失败都算结束），避免界面卡在加载态 */
+function finishLoading(): void {
+  loadStatus.value = 1;
+}
+
 /** 开启 WebSocket 连接（页面初始化时调用一次） */
 export function initializeChatSocket(): void {
   SocketInstance.connect();
@@ -92,7 +112,9 @@ export async function loadUserSetting(hooks: ChatSessionHooks = {}): Promise<voi
     // 后端还没准备好该用户信息：2 秒后重试（保持原行为）
     if (code === 200) {
       setTimeout(() => void loadUserSetting(hooks), 2000);
+      return;
     }
+    finishLoading();
     return;
   }
 
@@ -113,27 +135,36 @@ export async function loadUserSetting(hooks: ChatSessionHooks = {}): Promise<voi
 
   if (code === 200) {
     setTimeout(() => void loadUserSetting(hooks), 2000);
+    return;
   }
+  finishLoading();
 }
 
 /** 获取用户（买家）对话列表 */
 export function loadChatListInJs(): Promise<void> {
-  return ServeGetTalkList({}).then((raw) => {
-    const { code, result } = raw as { code?: number; result?: Record<string, unknown>[] };
-    if (code !== 200 || !Array.isArray(result)) return;
+  startLoading();
 
-    useNotifyStore().SET_UNREAD_NUM(0);
-    useTalkStore().SET_TALK_ITEMS({
-      items: result.map((item) => formatTalkItem(item)),
-    });
+  return ServeGetTalkList({})
+    .then((raw) => {
+      const { code, result } = raw as { code?: number; result?: Record<string, unknown>[] };
+      if (code !== 200 || !Array.isArray(result)) return;
 
-    // 消费一次「待打开会话」标记，避免下次进入时误跳
-    sessionStorage.removeItem("send_message_index_name");
-  });
+      useNotifyStore().SET_UNREAD_NUM(0);
+      useTalkStore().SET_TALK_ITEMS({
+        items: result.map((item) => formatTalkItem(item)),
+      });
+
+      // 消费一次「待打开会话」标记，避免下次进入时误跳
+      sessionStorage.removeItem("send_message_index_name");
+    })
+    .catch(() => undefined)
+    .finally(finishLoading);
 }
 
 /** 获取商家（店铺）会话列表，并按 `?id=` 自动切到对应会话 */
 export function loadStoreChatList(hooks: ChatSessionHooks = {}): Promise<void> {
+  startLoading();
+
   return ServeGetStoreTalkList({})
     .then((raw) => {
       const { code, result } = raw as { code?: number; result?: Record<string, unknown>[] };
@@ -159,7 +190,8 @@ export function loadStoreChatList(hooks: ChatSessionHooks = {}): Promise<void> {
 
       void nextTick(() => hooks.clickTab?.(targetId as string, takeData, takeIndex));
     })
-    .catch(() => undefined);
+    .catch(() => undefined)
+    .finally(finishLoading);
 }
 
 /** 重新渲染当前视图（由宿主页面注册） */
@@ -185,9 +217,6 @@ export function reloadView(): void {
 export function useChatSession(hooks: ChatSessionHooks = {}) {
   const talkStore = useTalkStore();
   const dialogueStore = useDialogueStore();
-
-  /** 会话列表加载状态[0:加载中;1:加载完成] */
-  const loadStatus = ref(0);
 
   /** 当前会话的未读数（模板里用来显示小红点） */
   const talkNum = computed(() => talkStore.talkNum);
