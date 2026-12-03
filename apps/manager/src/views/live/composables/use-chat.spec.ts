@@ -252,7 +252,7 @@ describe("useChat", () => {
       expect(chat.messageList.value).toHaveLength(1);
     });
 
-    it("描述现状：两条都没有 messageId 时只保留一条（去重把 undefined 也判为相同）", async () => {
+    it("两条都没有 messageId 的消息都会保留（F1 修复后）", async () => {
       const chat = await setup();
 
       fake.emit(EVENT.MESSAGE_RECEIVED, {
@@ -266,8 +266,8 @@ describe("useChat", () => {
         ],
       });
 
-      expect(chat.messageList.value).toHaveLength(1);
-      expect(chat.messageList.value[0].message).toBe("第一条");
+      expect(chat.messageList.value).toHaveLength(2);
+      expect(chat.messageList.value.map((m) => m.message)).toEqual(["第一条", "第二条"]);
     });
 
     it("系统来源的消息标记为 isSystem 且头像为空", async () => {

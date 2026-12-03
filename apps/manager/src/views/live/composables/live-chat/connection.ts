@@ -4,7 +4,7 @@ import { resolveImConfigFromDetail } from "../use-live-setting";
 import { genTestUserSig } from "../../utils/generate-test-user-sig";
 import { errorMessage, formatReceivedMessage } from "./format-message";
 import { ADMIN_IM_USER_ID } from "./types";
-import type { AddMode, AdminUserInfo, ChatMessage, ImChatInstance, LiveDetailLike } from "./types";
+import type { AdminUserInfo, ChatMessage, ImChatInstance, LiveDetailLike } from "./types";
 
 /**
  * 腾讯云 IM 的连接生命周期：创建实例、登录、入群、拉历史、事件绑定与清理。
@@ -16,7 +16,7 @@ export interface ImConnectionOptions {
   liveId: MaybeRef<string | number | undefined>;
   userInfo: AdminUserInfo | null | undefined;
   liveDetail: MaybeRef<LiveDetailLike | undefined>;
-  addMessageToList: (message: ChatMessage, mode?: AddMode) => void;
+  addMessageToList: (message: ChatMessage) => void;
   scrollToBottom: (force?: boolean) => void;
   /** 收到消息时的处理（由门面提供，避免 connection 反向依赖滚动与列表状态） */
   onMessageReceived: (event: unknown) => void;
@@ -260,7 +260,7 @@ export function useImConnection({
 
       const formattedMessages = msgList.map((msg) => formatReceivedMessage(msg));
       formattedMessages.forEach((msg) => {
-        addMessageToList(msg, "append");
+        addMessageToList(msg);
       });
 
       scrollToBottom(true);

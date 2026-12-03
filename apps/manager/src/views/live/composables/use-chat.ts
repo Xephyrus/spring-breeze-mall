@@ -43,7 +43,7 @@ export function useChat(
         return;
       }
 
-      addMessageToList(formattedMessage, "append");
+      addMessageToList(formattedMessage);
       isAtBottom.value = true;
       unreadCount.value = 0;
       scrollToBottom(true);
