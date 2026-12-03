@@ -2,11 +2,14 @@
 --
 -- 前端 router 的 path / lazy-loading 的 key 都来自 li_menu，
 -- 三处必须一致，否则菜单点开是空白页。
+--
+-- 注意：组件路径列名是 front_component（不是 component）；
+--       历史错误写法会导致 Unknown column 并使 Flyway 记一条 success=0。
 
-UPDATE li_menu SET component = REPLACE(component, 'promotions/pintuan', 'promotions/group-buy')
- WHERE component LIKE '%promotions/pintuan%';
-UPDATE li_menu SET component = REPLACE(component, 'promotions/kanjia', 'promotions/bargain')
- WHERE component LIKE '%promotions/kanjia%';
+UPDATE li_menu SET front_component = REPLACE(front_component, 'promotions/pintuan', 'promotions/group-buy')
+ WHERE front_component LIKE '%promotions/pintuan%';
+UPDATE li_menu SET front_component = REPLACE(front_component, 'promotions/kanjia', 'promotions/bargain')
+ WHERE front_component LIKE '%promotions/kanjia%';
 
 UPDATE li_menu SET front_route = REPLACE(front_route, 'promotions/pintuan', 'promotions/group-buy')
  WHERE front_route LIKE '%promotions/pintuan%';
@@ -31,7 +34,7 @@ UPDATE li_menu SET path = REPLACE(path, 'edit-kanJia-activity-goods', 'edit-barg
  WHERE path LIKE '%edit-kanJia-activity-goods%';
 
 -- 校验：应返回 0 行
--- SELECT id, name, path, front_route FROM li_menu
+-- SELECT id, name, path, front_route, front_component FROM li_menu
 --  WHERE path LIKE '%pintuan%' OR path LIKE '%kanJia%'
 --     OR front_route LIKE '%pintuan%' OR front_route LIKE '%kanJia%'
---     OR component LIKE '%pintuan%' OR component LIKE '%kanjia%';
+--     OR front_component LIKE '%pintuan%' OR front_component LIKE '%kanjia%';

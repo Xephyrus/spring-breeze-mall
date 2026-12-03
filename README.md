@@ -150,8 +150,8 @@ spring-breeze-mall/
 │   ├── manager-api/      # 运营端 + 商家端 API（:8887）
 │   ├── buyer-api/        # 买家端 API
 │   ├── im-api/           # IM API
-│   ├── config/           # 公共配置（含 application-dev.yml 指回本机）
-│   └── DB/               # 增量 SQL / 种子数据 / 文档
+│   ├── config/           # 外部配置目录（本地默认 127.0.0.1；dev 导入 local-secrets.yml）
+│   └── DB/               # 增量 SQL / 种子数据 / 文档（Flyway 说明见 MIGRATIONS.md）
 ├── docker/               # 可选中间件（mysql / redis / es）与初始化 SQL
 ├── packages/shared/      # 跨端共享：类型 / money / privacy / regexp / 组件 / 单测
 ├── scripts/              # 仓库根脚本（ci:precheck、backend-mvnw.mjs 等）
@@ -176,8 +176,9 @@ spring-breeze-mall/
 ## 快速开始
 
 ```bash
-# 0. 本机中间件（开发默认连 127.0.0.1）
-#    MySQL :3306 / Redis :6379（无密码；可用 F:\Redis\start-redis.bat 或 docker compose）
+# 0. 本机中间件（开发默认全部连 127.0.0.1，不再依赖旧集群地址）
+#    MySQL :3306 / Redis :6379（本机 Redis 默认无密码）
+#    数据库密码写在 gitignore 的 backend/local-secrets.yml（勿提交）
 
 # 1. 安装前端依赖
 corepack enable
@@ -191,12 +192,15 @@ pnpm dev:buyer     # http://localhost:10000
 pnpm dev:im        # http://localhost:8000
 # 或一次启动全部：pnpm dev:all-ui
 
-# 3. 启动后端（务必从仓库根用 pnpm 脚本，走 Maven reactor）
+# 3. 启动后端（务必从仓库根用 pnpm 脚本，走 Maven reactor；默认 profile=dev）
 pnpm backend:install     # 首次 / 改过 framework 后：install 到本地仓库，供 IDE 解析
-pnpm dev:manager-api     # 运营端 API :8887（buyer/im 见开发命令）
+pnpm dev:manager-api     # 运营端 API :8887（会执行 Flyway）
+pnpm dev:buyer-api       # 买家端 API :8888
+pnpm dev:im-api          # IM API :8885
 ```
 
 后端就绪判断：`GET http://localhost:8887/manager/live/room/page` 返回 401/403 即为已启动。
+三个 API 均默认连本机 MySQL/Redis；生产走 `prod` profile + 环境变量。
 
 > **不要**在 VS Code / IDEA Maven 视图里单独点 `manager-api → spring-boot → run`：
 > 会用 `-f manager-api/pom.xml` 脱离 reactor，`${revision}` / `framework` 解析失败。
@@ -213,7 +217,7 @@ docker compose up -d
 ```
 
 > `docker-compose.yml` 里的 Redis 带 `requirepass=lilishop`，与本机无密码 Redis 不同；
-> 启用 Docker Redis 时请同步修改 `backend/config/application-dev.yml`。
+> 启用 Docker Redis 时请同步改各 `*-api` / `backend/config` 下的 `application-dev.yml` Redis 密码。
 
 ### docker-compose 二进制（仓库未包含）
 
@@ -251,11 +255,15 @@ cd backend && ./mvnw -pl manager-api -am spring-boot:run -Dspring-boot.run.profi
 ```
 
 `manager-api` 启动时 Flyway 会**把库从零建起来**：V1 建 189 张表 → V2 灌种子数据 →
-V3 建索引 → V4 补默认值，实测 **8 秒**。只要目标库是空库（或者不存在，先
+V3 建索引 → V4 补默认值 → V5–V9 拼团/砍价去拼音（枚举值、表名、列名、菜单路径与残留），
+空库实测约 **8 秒**。只要目标库是空库（或者不存在，先
 `CREATE DATABASE lilishop DEFAULT CHARACTER SET utf8mb4;`），不需要手工导任何 SQL。
 
 已有库（以前手工导过 `lilishop.sql` 的）也一样：Flyway 会把当前状态记成 baseline v2，
-跳过建表和灌数据，只补跑后面的增量迁移。
+跳过建表和灌数据，只补跑后面的增量迁移（含 V5–V9）。
+
+> V5 / V8 曾因列名写错导致 `success=0` 卡死启动；V9 补齐菜单 `name`/`permission`/尾段拼音
+> 与 `li_store_menu`。详见 [`backend/DB/MIGRATIONS.md`](backend/DB/MIGRATIONS.md)。
 
 ### 方式二：手工导入（不走 Flyway 的兜底路径）
 
@@ -276,7 +284,7 @@ mysql -u root -p lilishop < docker/init/mysql/lilishop.sql   # 约 8 MB
 ### 增量补丁顺序
 
 > **2026-12-02 起，建库 + 结构变更全部由 Flyway 接管。**
-> V1（结构）/ V2（种子数据）/ V3（热表索引）/ V4（设置默认值）都在
+> V1–V4（结构/种子/索引/设置）与 V5–V9（拼团砍价去拼音，含菜单残留与店铺菜单）都在
 > `backend/framework/src/main/resources/db/migration/`，空库启动即自动建库。
 > 下表保留作为「老库 / 手工修复」的参考路径；新环境**不需要再手工执行任何一项**。
 
@@ -624,7 +632,7 @@ corepack pnpm ci:precheck      # 或 node scripts/check-case-sensitivity.mjs
 
 - **不要提交** `.env`、`backend/**/local-secrets.yml`（已在 `.gitignore` 中）
 - 数据库密码等敏感信息请放在 `backend/local-secrets.yml`，格式见 `backend/config/README.md`
-- 本地/开发 yml 里的 `password: lilishop` 是上游示例；**生产 profile 已改为必填环境变量，无默认口令**
+- 本地基线 yml 的数据库密码默认为空，由 `backend/local-secrets.yml` 覆盖；**生产 profile 已改为必填环境变量，无默认口令**
 - `docker/init/mysql/lilishop.sql` 里的第三方密钥字段均为空/占位符，可安全提交
 - **生产环境变量（缺一不可）**：
   - `LILI_JWT_SECRET` — JWT 签名密钥（开发 yml 仍有上游默认值，**切勿用于生产**）

@@ -1,6 +1,6 @@
 # 数据库变更管理（Flyway 已接入）
 
-> 更新时间：2026-12-01
+> 更新时间：2026-12-03
 
 ## 一、现状
 
@@ -36,6 +36,25 @@ Flyway 只在「schema 非空」时 baseline；「空 schema」会老老实实�
 | V2 | `V2__seed_data.sql` | 8.1 MB | 27120 条 INSERT（原 dump 的 DML） |
 | V3 | `V3__index_hot_tables.sql` | 3.8 KB | 13 个热表二级索引（幂等，存量库可重放） |
 | V4 | `V4__setting_defaults.sql` | 31.7 KB | 33 项 `li_setting` 默认值（幂等） |
+| V5 | `V5__rename_pintuan_kanjia_enum.sql` | — | 枚举值 `PINTUAN`→`GROUP_BUY`、`KANJIA`→`BARGAIN`（订单/`order_item`/促销商品/流水/装修 JSON） |
+| V6 | `V6__rename_pintuan_kanjia_tables.sql` | — | 4 张表去拼音（`li_pintuan`→`li_group_buy` 等） |
+| V7 | `V7__rename_pintuan_kanjia_columns.sql` | — | 相关列去拼音 |
+| V8 | `V8__rename_pintuan_kanjia_menu_paths.sql` | — | `li_menu` 的 path / front_route / front_component 前缀去拼音 |
+| V9 | `V9__rename_pintuan_kanjia_menu_residuals.sql` | — | 补齐 `name` / `permission` / front_route 尾段，并覆盖 `li_store_menu` |
+
+> **列名踩坑（2026-12-03，V5 / V8）**：
+> - V5 初版误写 `li_order.promotion_type`，真实列名是 `order_promotion_type`
+> - V8 初版误写 `li_menu.component`，真实列名是 `front_component`
+>
+> 两者都会 `Unknown column` → `flyway_schema_history.success=0`，之后每次启动
+> `Validate failed: Detected failed migration to version N`。
+> **从未成功过的**迁移允许改 SQL，再删失败记录重跑：
+> `DELETE FROM flyway_schema_history WHERE version IN ('5','8') AND success=0;`
+> （已成功的版本仍禁止改文件，`validate-on-migrate` 会因校验和失败。）
+
+> **V9 为什么还要一层（2026-12-03）**：V8 用 `REPLACE(..., 'promotions/pintuan', ...)` 只会改前缀，
+> `promotions/pintuan/pintuan` 会变成 `promotions/group-buy/pintuan`（尾段仍拼音）；
+> 且 `name` / `permission` 整列、商家端 `li_store_menu` 都没动。V9 做片段级替换并补 store 菜单。
 
 V1/V2 由 `docker/init/mysql/lilishop.sql` 一次性拆分而来（脚本已删除，产物手工维护）；
 V3 对应原来的 `backend/DB/2026-11-30-index-hot-tables.sql`，V4 对应
@@ -112,6 +131,15 @@ DROP PROCEDURE IF EXISTS `lili_flyway_add_index`;
 所以完整配置写在 `manager-api/src/main/resources/application.yml`（打进 jar，一定存在）。
 
 ## 三点五、落地验证（2026-12-02，本机 MySQL 9.7）
+
+### 补充：V5–V9 + 本机默认地址（2026-12-03）
+
+| 步骤 | 结果 |
+|---|---|
+| 各 `*-api` / `config` 基线地址 | 默认改为 `127.0.0.1`（MySQL `3306` / Redis `6379`），不再指向旧集群 |
+| `pnpm dev:manager-api`（dev） | 连本机库；`Successfully applied 1 migration … now at version v9`；Tomcat `:8887` |
+| 菜单残留 | `li_menu` / `li_store_menu` 拼音查询均为 0（`group-buy` / `bargain` 已对齐） |
+| `pnpm dev:buyer-api` / `dev:im-api` | 均 `Started *Application`，Redis `127.0.0.1:6379`，端口 `:8888` / `:8885` |
 
 不是「配好了就算」，是真起服务跑过的：
 

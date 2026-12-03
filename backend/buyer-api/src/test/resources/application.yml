@@ -26,9 +26,9 @@ spring:
   # Redis
   data:
     redis:
-      host: 192.168.31.100
-      port: 30379
-      password: lilishop
+      host: 127.0.0.1
+      port: 6379
+      password: ""
       lettuce:
         pool:
           max-active: 200
@@ -46,7 +46,7 @@ spring:
       # 关闭 jackson 对 json 做解析
       fail-on-empty-beans: false
   datasource:
-    url: jdbc:mysql://192.168.31.100:3306/lilishop?useUnicode=true&characterEncoding=utf-8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai
+    url: jdbc:mysql://127.0.0.1:3306/lilishop?useUnicode=true&characterEncoding=utf-8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai
     username: ${LILI_TEST_DB_USER:root}
     password: ${LILI_TEST_DB_PASSWORD:}
     driver-class-name: com.mysql.cj.jdbc.Driver

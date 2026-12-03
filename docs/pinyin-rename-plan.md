@@ -15,8 +15,13 @@
 > 终态：后端（排除 `db/migration` 历史）与五端前端的拼音残留**均为 0**，
 > 闸门已接入 `ci:precheck`（36 项）。
 >
-> **尚未在真实库上跑过迁移**（本地只有测试库）：上线前需启动后端让 Flyway 执行 V5–V8，
-> 再跑各迁移文件末尾的校验 SQL，并打开一张历史订单、一个历史装修页确认展示正常。
+> **本机库已跑通 V5–V9（2026-12-03）**：`flyway_schema_history` 到 v9；
+> `li_menu` / `li_store_menu` 拼音残留查询为 0。途中修了两处列名错误：
+> V5 用 `li_order.order_promotion_type`（不是 `promotion_type`）；
+> V8 用 `li_menu.front_component`（不是 `component`）。
+> V8 成功后 `front_route` 尾段、`name`/`permission`、以及整张 `li_store_menu` 仍有拼音，
+> 由 `V9__rename_pintuan_kanjia_menu_residuals.sql` 处理。
+> 详见 [`backend/DB/MIGRATIONS.md`](../backend/DB/MIGRATIONS.md)。
 >
 > 前端的标识符改名（`pintuan` → `groupBuy` 等）另见 `6bff790`、`fcceb41`、`1bd4d26`。
 

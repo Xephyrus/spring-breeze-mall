@@ -59,12 +59,12 @@ spring:
   # Redis 缓存与分布式锁连接配置
   data:
     redis:
-      # Redis 服务器地址
-      host: 192.168.31.100
+      # Redis 服务器地址（本地开发默认；生产见 application-prod.yml）
+      host: 127.0.0.1
       # Redis 端口
-      port: 30379
-      # Redis 认证密码
-      password: lilishop
+      port: 6379
+      # Redis 认证密码（本机默认无密码；生产用环境变量）
+      password: ""
       lettuce:
         pool:
           # 连接池最大连接数（使用负值表示没有限制，默认 8）
@@ -95,11 +95,11 @@ spring:
   # 主数据库连接池配置（阿里巴巴 Druid 连接池）
   datasource:
     # MySQL 数据库 JDBC 连接串
-    url: jdbc:mysql://192.168.31.100:3306/lilishop?useUnicode=true&characterEncoding=utf-8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai
+    url: jdbc:mysql://127.0.0.1:3306/lilishop?useUnicode=true&characterEncoding=utf-8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai
     # 数据库登录用户名
     username: root
-    # 数据库登录密码
-    password: lilishop
+    # 数据库登录密码（本地见 local-secrets.yml；生产用环境变量）
+    password: ""
     # MySQL 驱动类
     driver-class-name: com.mysql.cj.jdbc.Driver
     # 连接池类型
@@ -112,17 +112,21 @@ spring:
   #       但**只由 manager-api 执行**——buyer-api / im-api 显式 enabled=false，
   #       否则三个服务启动时会抢同一个库的迁移锁。
   #
-  # 版本编排（2026-12-02 起）：
+  # 版本编排（2026-12-02 起；V5–V9 为拼团/砍价去拼音）：
   #   V1 结构（189 张表 + 8 条热表索引，从 lilishop.sql 的 DDL 拆出）
   #   V2 种子数据（27120 条 INSERT，从 lilishop.sql 的 DML 拆出）
   #   V3 热表索引（幂等，存量库可安全重放）
   #   V4 li_setting 默认值（幂等）
+  #   V5 枚举值 PINTUAN/KANJIA → GROUP_BUY/BARGAIN（注意 li_order.order_promotion_type）
+  #   V6 表名去拼音 / V7 列名去拼音
+  #   V8 菜单 path/front_route/front_component 前缀（注意 li_menu.front_component）
+  #   V9 菜单 name/permission/尾段拼音 + li_store_menu
   #
   # 为什么 baseline-version=2：
   #   * 已有环境（docker/init/mysql/lilishop.sql + patches 建好的库）结构、数据都在，
-  #     记成 baseline v2 正好跳过 V1/V2，只补跑 V3/V4；
-  #   * 全新环境（空库）：Flyway 对「空 schema」不会 baseline，会从 V1 依次建表、
-  #     灌数据、建索引、补默认值 —— 一条命令建出完整库，不用再人工导入 SQL。
+  #     记成 baseline v2 正好跳过 V1/V2，只补跑 V3 起的增量；
+  #   * 全新环境（空库）：Flyway 对「空 schema」不会 baseline，会从 V1 依次执行 ——
+  #     一条命令建出完整库，不用再人工导入 SQL。
   # -------------------------------------------------------------------
   flyway:
     enabled: true

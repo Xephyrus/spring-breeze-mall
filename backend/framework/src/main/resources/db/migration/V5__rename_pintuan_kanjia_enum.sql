@@ -2,13 +2,47 @@
 --
 -- 背景：这三个枚举（PromotionTypeEnum / CartTypeEnum / OrderPromotionTypeEnum）的名字
 -- 会落库（订单促销类型、装修页 JSON 的 promotionsType/type），改名必须同步存量数据。
--- 迁移后残量必须为 0，见文件末尾的校验。
+--
+-- 注意：li_order 上的列名是 order_promotion_type（不是 promotion_type）；
+--       历史错误写法会导致 Unknown column 并使 Flyway 记一条 success=0，后续启动全挂。
 
 -- 1. 订单促销类型
-UPDATE li_order SET promotion_type = 'GROUP_BUY' WHERE promotion_type = 'PINTUAN';
-UPDATE li_order SET promotion_type = 'BARGAIN' WHERE promotion_type = 'KANJIA';
+UPDATE li_order
+SET order_promotion_type = 'GROUP_BUY'
+WHERE order_promotion_type = 'PINTUAN';
 
--- 2. 装修页 JSON（li_page_data.page_data 存整页 JSON，里面有 "promotionsType": "PINTUAN"）
+UPDATE li_order
+SET order_promotion_type = 'BARGAIN'
+WHERE order_promotion_type = 'KANJIA';
+
+-- 2. 订单行促销类型
+UPDATE li_order_item
+SET promotion_type = 'GROUP_BUY'
+WHERE promotion_type = 'PINTUAN';
+
+UPDATE li_order_item
+SET promotion_type = 'BARGAIN'
+WHERE promotion_type = 'KANJIA';
+
+-- 3. 促销商品工具类型
+UPDATE li_promotion_goods
+SET promotion_type = 'GROUP_BUY'
+WHERE promotion_type = 'PINTUAN';
+
+UPDATE li_promotion_goods
+SET promotion_type = 'BARGAIN'
+WHERE promotion_type = 'KANJIA';
+
+-- 4. 店铺流水上的订单促销类型（若有）
+UPDATE li_store_flow
+SET order_promotion_type = 'GROUP_BUY'
+WHERE order_promotion_type = 'PINTUAN';
+
+UPDATE li_store_flow
+SET order_promotion_type = 'BARGAIN'
+WHERE order_promotion_type = 'KANJIA';
+
+-- 5. 装修页 JSON（li_page_data.page_data 存整页 JSON，里面有 "promotionsType": "PINTUAN"）
 UPDATE li_page_data
 SET page_data = REPLACE(page_data, '"PINTUAN"', '"GROUP_BUY"')
 WHERE page_data LIKE '%"PINTUAN"%';
@@ -17,6 +51,8 @@ UPDATE li_page_data
 SET page_data = REPLACE(page_data, '"KANJIA"', '"BARGAIN"')
 WHERE page_data LIKE '%"KANJIA"%';
 
--- 3. 迁移校验：下面两条在有残留时会返回非 0 行，需人工确认后再上线
--- SELECT COUNT(*) AS legacy_order FROM li_order WHERE promotion_type IN ('PINTUAN', 'KANJIA');
--- SELECT COUNT(*) AS legacy_page  FROM li_page_data WHERE page_data LIKE '%"PINTUAN"%' OR page_data LIKE '%"KANJIA"%';
+-- 校验（手工）：
+-- SELECT COUNT(*) FROM li_order WHERE order_promotion_type IN ('PINTUAN', 'KANJIA');
+-- SELECT COUNT(*) FROM li_order_item WHERE promotion_type IN ('PINTUAN', 'KANJIA');
+-- SELECT COUNT(*) FROM li_promotion_goods WHERE promotion_type IN ('PINTUAN', 'KANJIA');
+-- SELECT COUNT(*) FROM li_page_data WHERE page_data LIKE '%"PINTUAN"%' OR page_data LIKE '%"KANJIA"%';
