@@ -36,8 +36,6 @@ export function useImConnection({
   const chat = ref<ImChatInstance | null>(null);
   const groupID = ref("");
   const isLoadingHistory = ref(false);
-  const hasMoreHistory = ref(true);
-  const nextReqMessageID = ref("");
   const imReady = ref(false);
   const initError = ref("");
 
@@ -49,8 +47,6 @@ export function useImConnection({
     resetMessageList();
     loginPromise = null;
     historyLoaded = false;
-    hasMoreHistory.value = true;
-    nextReqMessageID.value = "";
     isLoadingHistory.value = false;
   }
 
@@ -198,7 +194,7 @@ export function useImConnection({
       return;
     }
     await joinGroup();
-    await getHistoryMessageList("");
+    await getHistoryMessageList();
   }
 
   function updateUserInfo() {
@@ -230,47 +226,35 @@ export function useImConnection({
     }
   }
 
-  async function getHistoryMessageList(nextReqId: string) {
+  /**
+   * 加载首屏历史消息。
+   *
+   * 早先的实现留了 nextReqMessageID / hasMoreHistory 的翻页分支，但整个工程里
+   * 没有任何地方触发翻页（只有首屏调用一次），属于死代码；顺带那段"拉完历史无条件
+   * scrollToBottom(true)"也就永远只在首屏生效，不是 bug。这里把翻页分支删掉，
+   * 只保留首屏加载，避免留下误导性的 API。
+   */
+  async function getHistoryMessageList() {
     if (!chat.value || !imReady.value || !groupID.value) {
       return;
     }
-    if (isLoadingHistory.value || !hasMoreHistory.value) {
-      return;
-    }
-    if (!nextReqId && historyLoaded) {
+    if (isLoadingHistory.value || historyLoaded) {
       return;
     }
 
     isLoadingHistory.value = true;
 
-    const requestParams: {
-      conversationID: string;
-      direction: number;
-      nextReqMessageID?: string;
-    } = {
-      conversationID: `GROUP${groupID.value}`,
-      direction: 0,
-    };
-
-    if (nextReqId) {
-      requestParams.nextReqMessageID = nextReqId;
-    }
-
     try {
-      const imResponse = await chat.value.getMessageList(requestParams);
-      const msgList = imResponse.data.messageList;
-      const nextId = imResponse.data.nextReqMessageID;
-      const isCompleted = imResponse.data.isCompleted;
+      const imResponse = await chat.value.getMessageList({
+        conversationID: `GROUP${groupID.value}`,
+        direction: 0,
+      });
 
-      const formattedMessages = msgList.map((msg) => formatReceivedMessage(msg));
-      formattedMessages.forEach((msg) => {
-        addMessageToList(msg);
+      imResponse.data.messageList.forEach((msg) => {
+        addMessageToList(formatReceivedMessage(msg));
       });
 
       scrollToBottom(true);
-
-      nextReqMessageID.value = nextId;
-      hasMoreHistory.value = !isCompleted;
       historyLoaded = true;
     } catch (imError) {
       console.warn("getMessageList error:", imError);
@@ -303,7 +287,6 @@ export function useImConnection({
     imReady,
     initError,
     isLoadingHistory,
-    hasMoreHistory,
     initTencentIm,
     setGroupID,
     cleanup,

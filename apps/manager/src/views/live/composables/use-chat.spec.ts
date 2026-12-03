@@ -197,7 +197,6 @@ describe("useChat", () => {
       await flush();
 
       expect(chat.messageList.value.map((m) => m.message)).toEqual(["先", "后"]);
-      expect(chat.hasMoreHistory.value).toBe(true);
     });
   });
 
