@@ -2888,6 +2888,31 @@ function syncSpuPrice(submit: { skuList: SkuRow[]; price?: number }): void {
   baseInfoForm.value.price = submit.price;
 }
 
+/** 定时上架预检：校验时间并规范化 release / recommend；返回 null 表示校验失败，调用方中止 */
+function prepareScheduledUpper(submit: {
+  release?: number | boolean;
+  recommend?: boolean;
+  scheduledUpperTime?: string;
+}): { scheduledUpper: boolean; scheduledUpperTime?: string } | null {
+  const scheduledUpper = submit.release === 2;
+  const scheduledUpperTime = submit.scheduledUpperTime;
+  delete submit.scheduledUpperTime;
+  if (scheduledUpper) {
+    if (!scheduledUpperTime) {
+      Message.error("请选择定时上架时间！");
+      return null;
+    }
+    if (new Date(scheduledUpperTime.replace(/-/g, "/")).getTime() <= Date.now()) {
+      Message.error("定时上架时间必须晚于当前时间！");
+      return null;
+    }
+  }
+  submit.release = submit.release === 1;
+  submit.recommend ? (submit.recommend = true) : (submit.recommend = false);
+
+  return { scheduledUpper, scheduledUpperTime };
+}
+
 function save() {
   // 防重复提交：若当前已有请求处于 loading 状态，则直接拦截
   if (submitLoading.value) return;
@@ -2951,22 +2976,10 @@ function save() {
       /** 参数校验 **/
       /* Object.keys(submit.goodsParamsList).forEach((item) => {
       });*/
-      // 定时上架：先校验时间，保存时按下架处理，保存成功后再调用定时上架接口
-      const scheduledUpper = submit.release === 2;
-      const scheduledUpperTime = submit.scheduledUpperTime;
-      delete submit.scheduledUpperTime;
-      if (scheduledUpper) {
-        if (!scheduledUpperTime) {
-          Message.error("请选择定时上架时间！");
-          return;
-        }
-        if (new Date(scheduledUpperTime.replace(/-/g, "/")).getTime() <= Date.now()) {
-          Message.error("定时上架时间必须晚于当前时间！");
-          return;
-        }
-      }
-      submit.release = submit.release === 1;
-      submit.recommend ? (submit.recommend = true) : (submit.recommend = false);
+      const scheduled = prepareScheduledUpper(submit);
+      if (!scheduled) return;
+
+      const { scheduledUpper, scheduledUpperTime } = scheduled;
 
       // 11. 前端所有校验均通过，正式发起网络请求并激活保存按钮 loading
       submitLoading.value = true;
