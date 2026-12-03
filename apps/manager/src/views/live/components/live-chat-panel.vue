@@ -7,8 +7,8 @@
     <div ref="chatListRef" class="chat-list" @scroll="onScroll">
       <div v-if="isLoadingHistory" class="chat-loading">加载历史消息...</div>
       <div
-        v-for="msg in messageList"
-        :key="msg.messageId"
+        v-for="(msg, idx) in messageList"
+        :key="msg.messageId || `anon-${idx}-${msg.time ?? 0}`"
         class="chat-item"
         :class="{ 'is-system': msg.isSystem }"
       >

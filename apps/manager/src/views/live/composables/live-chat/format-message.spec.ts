@@ -21,6 +21,10 @@ async function load() {
   return mod.formatReceivedMessage;
 }
 
+async function loadHelpers() {
+  return import("./format-message");
+}
+
 describe("formatReceivedMessage", () => {
   describe("用户名与头像", () => {
     it("优先用 nick，其次 from，最后兜底「用户」", async () => {
@@ -126,5 +130,17 @@ describe("formatReceivedMessage", () => {
       expect(result.time).toBe(1730000000000);
       expect(result.type).toBe("TIMTextElem");
     });
+  });
+});
+
+describe("isDisplayableMessage", () => {
+  it("空/空白非系统丢弃；有文案或系统消息保留", async () => {
+    const { isDisplayableMessage } = await loadHelpers();
+    const base = { username: "u", avatar: null, isSystem: false };
+
+    expect(isDisplayableMessage({ ...base, message: "" })).toBe(false);
+    expect(isDisplayableMessage({ ...base, message: "   " })).toBe(false);
+    expect(isDisplayableMessage({ ...base, message: "hi" })).toBe(true);
+    expect(isDisplayableMessage({ ...base, message: "", isSystem: true })).toBe(true);
   });
 });

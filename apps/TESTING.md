@@ -1,6 +1,6 @@
 # 前端单元测试（Vitest）
 
-> 更新时间：2026-12-01
+> 更新时间：2026-12-03
 > 覆盖：manager / seller / im / buyer 四个 web 应用 + `packages/shared`；uniapp 用 `scripts/test-*.mjs`
 
 ## 一、为什么现在才加
@@ -36,7 +36,7 @@ pnpm --filter @spring-breeze/uniapp test    # uniapp 脚本套件
 
 CI 里四个应用的 job 各有一个 `Test (vitest)` 步骤；`precheck` job 里跑 `pnpm test:shared`。
 
-## 四、覆盖清单（约 298 个 Vitest 用例 + uniapp 脚本）
+## 四、覆盖清单（约 391 个 Vitest 用例 + uniapp 脚本）
 
 | 位置 | 被测函数 | 为什么值得测 |
 |---|---|---|
@@ -63,6 +63,12 @@ CI 里四个应用的 job 各有一个 `Test (vitest)` 步骤；`precheck` job �
 | `apps/manager/.../page-decoration/pc/config.spec.ts` | `createRow` / `createComponent` | PC 行/组件实例深拷贝与 defaultRowHeight，污染定义表会全站串数据 |
 | `apps/manager/.../page-decoration/wap/page-ops.spec.ts` | `mergePageData` / `resolveInsertModel` / `cloneModel` / `copyFloorAt` / `moveFloorAt` 等 | H5 装修交互：魔方默认风格、楼层克隆移动、画布样式 |
 | `apps/manager/.../page-decoration/pc/row-ops.spec.ts` | `normalizeRows` / `canMergeRows` / `mergeRowWithPrev` / `suggestWidthRatio` | PC 行高规范化与同行合并，错了布局会乱 |
+| `apps/manager/.../live/composables/use-chat.spec.ts` | `useChat` 初始化 / 收消息 / 未读 / 重 init / 清理 | 直播 IM 门面特征测试；mock SDK，钉住连接与未读语义 |
+| `apps/manager/.../live-chat/message-list.spec.ts` | 去重 / 排序 / 上限裁剪（先 sort 再删） | 无 id 误去重、乱序旧消息挤掉新窗口 |
+| `apps/manager/.../live-chat/scroll.spec.ts` | 贴底判定 / 清未读 / `resetScrollState` | 上滑阅读与重 init 后阅读位置 |
+| `apps/manager/.../live-chat/format-message.spec.ts` | `formatReceivedMessage` / `isDisplayableMessage` | 系统/自定义/欢迎语分支与空文本过滤 |
+| `apps/manager/.../live-chat/im-auth.spec.ts` | `resolveImCredentials` | 缺 AppId / 缺凭证 / 本地签 |
+| `apps/manager/src/utils/print.spec.ts` | `printElement` title 转义 | 发货单打印 iframe，防 title 注入 |
 | `apps/manager/.../config-panel/panel-ops.spec.ts` | `moveListItem` / `removeListItem` / `formatDecorateLinkText` / `applySelectedLink` / `applySelectedMoreUrl` | 各业务面板共用列表/链接操作；越界或清洗错会清空画布链接 |
 | `apps/manager/.../config-panel/panel-blank.spec.ts` | 默认高度打底、`update:options` | 辅助空白缺省高度为 0 时画布看不见间距 |
 | `apps/manager/.../page-decoration/wap/controls/slider-field.spec.ts` | rpx 折半提示、`update:modelValue` | 面板滑块数值错一半，画布间距/高度翻倍 |
@@ -85,10 +91,11 @@ CI 里四个应用的 job 各有一个 `Test (vitest)` 步骤；`precheck` job �
 | `packages/shared/test/http.spec.ts` | `createHttpClient`（拦截器 + 12 个请求方法） | 请求层要收敛到这一份实现，行为必须与各端现有实现逐条一致 |
 | `packages/shared/test/regexp.spec.ts` | 正整数 / 非负整数 / integerRule / 常用正则 | 原独立 `regexp.test.mjs` 已并入 Vitest |
 | `packages/shared/test/money.spec.ts` / `privacy.spec.ts` | `formatPrice` / `unitPrice` / 手机号打码等 | 从各端 Foundation/filters 下沉后的唯一实现 |
+| `packages/shared/test/decorate-normalize-rows.spec.ts` | `normalizeDecorationRows` / `compWidthRatio` | PC 装修自动清空白行/拆行/合并；阈值与手动合并对齐、显式宽度 0、id 比较 |
 | `packages/shared/test/table-pager.spec.ts` 等 | `TablePager` / `PriceColorScheme` / `SetPassword` | 管理端共用组件（文件名 kebab-case） |
 | `apps/uniapp/scripts/test-goods-type.mjs` | `isECoupon` / `hasECouponInCheckout` / 卡密履约行 | 卡密结算免地址、履约明文展平；错了用户拿不到卡或被要地址 |
 
-当前各端 Vitest 用例数：manager **114**、seller **85**、im **22**、buyer **38**、shared **72**（合计约 **331**）。
+当前各端 Vitest 用例数：manager **157**、seller **85**、im **22**、buyer **38**、shared **89**（合计约 **391**）。
 
 uniapp 脚本（16）：`lottery-wheel` / `payment-success` / `goods-sku` / `order-evaluation` / `loading` / `mqtt-app-runtime` / `check-bankno` / `goods-type` / `appointment-goods` / `gift-card` / `foundation` / `display-format` / `live-setting` / `decorate-link` / `order-delivery` / `distribution-status`。
 

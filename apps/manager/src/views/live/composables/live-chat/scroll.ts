@@ -86,6 +86,15 @@ export function useChatScroll(messageList: Ref<ChatMessage[]>) {
     scrollToBottom(true);
   }
 
+  /**
+   * 切换直播间 / 重新 init 时重置阅读位置。
+   * 只清 messageList 不够：历史里 force 滚底不会改 isAtBottom，未读徽标会残留且新消息不再跟随。
+   */
+  function resetScrollState() {
+    unreadCount.value = 0;
+    isAtBottom.value = true;
+  }
+
   return {
     chatListRef,
     bottomAnchorRef,
@@ -94,5 +103,6 @@ export function useChatScroll(messageList: Ref<ChatMessage[]>) {
     scrollToBottom,
     scrollToBottomAndClearUnread,
     onScroll,
+    resetScrollState,
   };
 }

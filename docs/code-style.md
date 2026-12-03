@@ -189,8 +189,11 @@ const searchFormRef = ref(null); // ← vue-tsc 认为"未读取"
   `defineTemplateRef`/`useTemplateRef` 这类显式 API），再谈自动化
 ## 七、长函数怎么拆：四段法
 
-存量里有 10 个超过 100 行的函数（`scripts/check-fn-length.mjs` 守着），
-最长的一个 441 行。拆的时候不必凭直觉，按下面四段找边界，通常一次就能拆干净：
+`scripts/check-fn-length.mjs`（已接入 `ci:precheck`）按花括号配对统计函数体行数，
+单函数超过 **100** 行就报警；各端预算**只降不升**，当前四端均为 **0**。
+（治理前最长 441 行的 `useChat`，中间曾卡在 manager 2 / seller 1。）
+
+拆的时候不必凭直觉，按下面四段找边界，通常一次就能拆干净：
 
 | 段 | 特征 | 拆成 |
 |---|---|---|
@@ -244,7 +247,7 @@ function save() {
 > `getSelectedCompId`、`createRow`、`onModified`、`normalizing`（重入锁盒）。
 > 选中态用 getter/setter 而不是传 ref，是为了让 shared 不依赖 vue 的响应式实现。
 
-## 九、案例：useChat 拆分（441 行 → 门面 101 行）
+## 九、案例：useChat 拆分与两轮算法回归
 
 直播间聊天组合式函数是"看起来像巨型函数、实际内部已经拆过"的典型：441 行里是 20 个小函数，
 被外层括号包住才被长度检查算成一个。处理顺序值得复用：
@@ -253,19 +256,26 @@ function save() {
    `SDK_READY` / `MESSAGE_RECEIVED` / `KICKED_OUT`，把当前行为钉死，包括**疑似 bug 的行为**
    并标注「描述现状」。
 2. **按职责搬迁**，一个模块一次提交，每步跑同一套测试证明行为等价。
-3. **再做算法回归**：不看实现、先写期望，与现状对比后修缺陷。
+3. **再做算法回归**：不看实现、先写期望，与现状对比后修缺陷（**历史代码不一定对**）。
 
-拆出的模块与职责：
+### 模块职责（含二次拆分）
 
 | 模块 | 职责 |
 |---|---|
-| `live-chat/connection.ts` | 创建实例、登录、入群、首屏历史、事件绑定、清理 |
+| `live-chat/connection.ts` | IM 连接门面（接线，自身 <100 行） |
+| `live-chat/im-auth.ts` | 凭证解析、登录、等待 `SDK_READY` |
+| `live-chat/im-events.ts` | 事件绑定与 SDK 回调 |
+| `live-chat/im-history.ts` | 入群、首屏历史 |
+| `live-chat/im-init.ts` | 初始化编排与清理 |
+| `live-chat/im-session-ctx.ts` | 子模块共享的显式依赖包（避免巨型闭包） |
 | `live-chat/message-list.ts` | 去重、按时间排序、100 条上限裁剪 |
-| `live-chat/scroll.ts` | 贴底判定、滚到底、未读清零 |
-| `live-chat/format-message.ts` | 原始消息 → 渲染用消息（纯函数） |
+| `live-chat/scroll.ts` | 贴底判定、滚到底、未读清零 / 会话复位 |
+| `live-chat/format-message.ts` | 原始消息 → 渲染用消息；`isDisplayableMessage` |
 | `live-chat/types.ts` | 类型与常量 |
 
-回归中发现并修掉的问题（都是"能跑但不对"）：
+同批清零闸门时：`printElement` 抽出 `print-invoice-styles.ts`；seller `createField` 改为模块级工厂表。
+
+### 第一轮回归（F1–F6）
 
 | 编号 | 问题 | 说明 |
 |---|---|---|
@@ -275,8 +285,23 @@ function save() {
 | F5 | `prepend` 分支无人调用且裁剪语义错 | 删的是"插入前数组末尾"，既不是最新也不是最早 |
 | F6 | 翻页状态从未被触发 | `hasMoreHistory` / `nextReqMessageID` / `if (nextReqId)` 全是死的 |
 
+### 第二轮回归（历史「能跑」仍不对）
+
+| 问题 | 说明 |
+|---|---|
+| 校验失败先 `reset` | 缺凭证也会清空上一场消息 → 先校验再清会话 |
+| 登录失败半成品实例 | 失败后仍挂事件 → 失败时 teardown |
+| 具体错误被盖住 | 「登录失败」被「初始化失败」覆盖 → 保留已有 `initError` |
+| `waitForSdkReady` 超时漏摘监听 | 超时也必须 `off` |
+| 历史 vs 实时过滤漂移 | 拉历史不丢空文本 → 共用 `isDisplayableMessage` |
+| 先删后排的裁剪 | 已满时插入更旧消息会挤掉仍该保留的次旧条 → **先 sort 再 splice** |
+| 重复投递仍加未读 | `addMessageToList` 返回是否写入；未写入不加未读 |
+| F2 不完整 | 重 init 只清列表，`isAtBottom` / `unreadCount` 残留 → 一并复位 |
+| 列表 `:key="messageId"` | 无 id 消息 key 冲突 → `messageId \|\| anon-${idx}-${time}` |
+
 **教训**：`unreadCount` 这类"只写不读"的状态，静态检查抓不到（它确实被读了），
 只有把"用户上滑时来消息"这个场景写成测试，才会发现徽标永远不亮。
+特征测试保搬迁等价；**算法回归**要故意质疑历史行为，否则 F2 半截、裁剪顺序这类问题会漏网。
 
 ### 用脚本切代码块时的三条硬规则
 

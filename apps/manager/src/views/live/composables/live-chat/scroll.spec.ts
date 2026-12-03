@@ -69,6 +69,22 @@ describe("useChatScroll", () => {
     expect(scroll.isAtBottom.value).toBe(true);
   });
 
+  it("resetScrollState 清未读并恢复贴底（供重新 init）", () => {
+    const messageList = ref<ChatMessage[]>([]);
+    const scroll = useChatScroll(messageList);
+    const el = document.createElement("div");
+    mount(el, 0, 500, 400);
+    scroll.chatListRef.value = el;
+    scroll.onScroll();
+    scroll.unreadCount.value = 4;
+    expect(scroll.isAtBottom.value).toBe(false);
+
+    scroll.resetScrollState();
+
+    expect(scroll.unreadCount.value).toBe(0);
+    expect(scroll.isAtBottom.value).toBe(true);
+  });
+
   it("force=false 且不在底部时不滚动（不抛异常即可）", () => {
     const messageList = ref<ChatMessage[]>([]);
     const scroll = useChatScroll(messageList);

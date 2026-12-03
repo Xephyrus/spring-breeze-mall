@@ -65,6 +65,28 @@ describe("createMessageList", () => {
       expect(messageList.value[0].message).toBe("第5条");
       expect(messageList.value[99].message).toBe("第104条");
     });
+
+    it("已满时插入更旧的消息应被丢掉，不得挤掉仍属最新窗口的条目", () => {
+      const { messageList, addMessageToList } = createMessageList();
+
+      for (let i = 1; i <= 100; i++) addMessageToList(msg(`m${i}`, i, `第${i}条`));
+      // 历史错误顺序是先 splice(0) 再 sort：会删掉 time=1，留下 time=0
+      const kept = addMessageToList(msg("old", 0, "更旧"));
+
+      expect(kept).toBe(false);
+      expect(messageList.value).toHaveLength(100);
+      expect(messageList.value[0].message).toBe("第1条");
+      expect(messageList.value[99].message).toBe("第100条");
+      expect(messageList.value.some((m) => m.message === "更旧")).toBe(false);
+    });
+
+    it("重复 messageId 返回 false 且不改列表", () => {
+      const { messageList, addMessageToList } = createMessageList();
+      expect(addMessageToList(msg("a", 1, "第一次"))).toBe(true);
+      expect(addMessageToList(msg("a", 1, "第二次"))).toBe(false);
+      expect(messageList.value).toHaveLength(1);
+      expect(messageList.value[0].message).toBe("第一次");
+    });
   });
 
   describe("清空", () => {

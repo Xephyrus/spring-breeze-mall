@@ -59,3 +59,12 @@ export function formatReceivedMessage(message: ImRawMessage): ChatMessage {
 export function errorMessage(error: unknown, fallback: string) {
   return error instanceof Error && error.message ? error.message : fallback;
 }
+
+/**
+ * 是否应进入聊天列表。
+ * 空文本且非系统的消息（含纯空白）丢弃；系统消息即使无文案也保留（公告占位）。
+ * 实时收消息与拉历史必须共用，避免两条路径行为漂移。
+ */
+export function isDisplayableMessage(message: ChatMessage): boolean {
+  return Boolean(message.message?.trim()) || message.isSystem;
+}

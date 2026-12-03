@@ -133,6 +133,93 @@ function defaultOptions(): FormFieldOption[] {
   ];
 }
 
+type FieldFactory = (base: FormField, fieldType: string) => FormField;
+
+/** 各类型默认字段工厂（模块级，避免塞进 createField 被长度闸门计入） */
+const FIELD_FACTORIES: Record<string, FieldFactory> = {
+  [FORM_FIELD_TYPE.CHECKBOX]: (base) => ({ ...base, options: defaultOptions() }),
+  [FORM_FIELD_TYPE.RADIO]: (base, fieldType) => ({
+    field_key: base.field_key,
+    field_type: fieldType,
+    field_label: "单选框",
+    options: defaultOptions(),
+    default_option_index: 0, // 默认选项一
+  }),
+  [FORM_FIELD_TYPE.SELECT]: (base) => ({
+    ...base,
+    field_label: "下拉框",
+    options: defaultOptions(),
+    default_option_index: 0,
+  }),
+  [FORM_FIELD_TYPE.CITY]: (base) => ({
+    ...base,
+    field_label: "城市",
+    city_level: CITY_LEVEL.PROVINCE_CITY_DISTRICT_STREET,
+    hint_text: "请选择",
+  }),
+  [FORM_FIELD_TYPE.DATE]: (base) => ({
+    ...base,
+    field_label: "日期",
+    default_visibility: "SHOW",
+    default_date_mode: "CURRENT_DATE",
+    default_date: null,
+    hint_text: "请选择",
+  }),
+  [FORM_FIELD_TYPE.DATE_RANGE]: (base) => ({
+    ...base,
+    field_label: "日期范围",
+    default_visibility: "SHOW",
+    default_date_mode: "CURRENT_DATE",
+    default_date_start: null,
+    default_date_end: null,
+    hint_text: "请选择",
+  }),
+  [FORM_FIELD_TYPE.TIME]: (base) => ({
+    ...base,
+    field_label: "时间",
+    default_visibility: "SHOW",
+    default_time_mode: "CURRENT_TIME",
+    default_time: null,
+    hint_text: "请选择",
+  }),
+  [FORM_FIELD_TYPE.TIME_RANGE]: (base) => ({
+    ...base,
+    field_label: "时间范围",
+    default_visibility: "SHOW",
+    default_time_mode: "CURRENT_TIME",
+    default_time_start: null,
+    default_time_end: null,
+    hint_text: "请选择",
+  }),
+  [FORM_FIELD_TYPE.TEXT]: (base) => ({
+    ...base,
+    field_label: "文本框",
+    content_type: TEXT_CONTENT_TYPE.TEXT,
+    default_value: "",
+    hint_text: "请填写",
+  }),
+  [FORM_FIELD_TYPE.RICH_TEXT]: (base, fieldType) => ({
+    field_key: base.field_key,
+    field_type: fieldType,
+    field_label: "富文本",
+    rich_text_content: "",
+  }),
+  [FORM_FIELD_TYPE.IMAGE]: (base) => ({
+    ...base,
+    field_label: "上传图片",
+    max_upload_count: 1,
+  }),
+};
+
+function defaultTextField(base: FormField): FormField {
+  return {
+    ...base,
+    field_type: FORM_FIELD_TYPE.TEXT,
+    content_type: TEXT_CONTENT_TYPE.TEXT,
+    hint_text: "请填写",
+  };
+}
+
 /** 按类型创建默认字段 */
 export function createField(type?: string): FormField {
   const fieldType = String(type || FORM_FIELD_TYPE.TEXT).toUpperCase();
@@ -142,98 +229,8 @@ export function createField(type?: string): FormField {
     field_label: FORM_FIELD_LABEL[fieldType] || "文本框",
     required: true,
   };
-  switch (fieldType) {
-    case FORM_FIELD_TYPE.CHECKBOX:
-      return { ...base, options: defaultOptions() };
-    case FORM_FIELD_TYPE.RADIO:
-      return {
-        field_key: base.field_key,
-        field_type: fieldType,
-        field_label: "单选框",
-        options: defaultOptions(),
-        default_option_index: 0, // 默认选项一
-      };
-    case FORM_FIELD_TYPE.SELECT:
-      return {
-        ...base,
-        field_label: "下拉框",
-        options: defaultOptions(),
-        default_option_index: 0,
-      };
-    case FORM_FIELD_TYPE.CITY:
-      return {
-        ...base,
-        field_label: "城市",
-        city_level: CITY_LEVEL.PROVINCE_CITY_DISTRICT_STREET,
-        hint_text: "请选择",
-      };
-    case FORM_FIELD_TYPE.DATE:
-      return {
-        ...base,
-        field_label: "日期",
-        default_visibility: "SHOW",
-        default_date_mode: "CURRENT_DATE",
-        default_date: null,
-        hint_text: "请选择",
-      };
-    case FORM_FIELD_TYPE.DATE_RANGE:
-      return {
-        ...base,
-        field_label: "日期范围",
-        default_visibility: "SHOW",
-        default_date_mode: "CURRENT_DATE",
-        default_date_start: null,
-        default_date_end: null,
-        hint_text: "请选择",
-      };
-    case FORM_FIELD_TYPE.TIME:
-      return {
-        ...base,
-        field_label: "时间",
-        default_visibility: "SHOW",
-        default_time_mode: "CURRENT_TIME",
-        default_time: null,
-        hint_text: "请选择",
-      };
-    case FORM_FIELD_TYPE.TIME_RANGE:
-      return {
-        ...base,
-        field_label: "时间范围",
-        default_visibility: "SHOW",
-        default_time_mode: "CURRENT_TIME",
-        default_time_start: null,
-        default_time_end: null,
-        hint_text: "请选择",
-      };
-    case FORM_FIELD_TYPE.TEXT:
-      return {
-        ...base,
-        field_label: "文本框",
-        content_type: TEXT_CONTENT_TYPE.TEXT,
-        default_value: "",
-        hint_text: "请填写",
-      };
-    case FORM_FIELD_TYPE.RICH_TEXT:
-      return {
-        field_key: base.field_key,
-        field_type: fieldType,
-        field_label: "富文本",
-        rich_text_content: "",
-      };
-    case FORM_FIELD_TYPE.IMAGE:
-      return {
-        ...base,
-        field_label: "上传图片",
-        max_upload_count: 1,
-      };
-    default:
-      return {
-        ...base,
-        field_type: FORM_FIELD_TYPE.TEXT,
-        content_type: TEXT_CONTENT_TYPE.TEXT,
-        hint_text: "请填写",
-      };
-  }
+  const factory = FIELD_FACTORIES[fieldType] ?? defaultTextField;
+  return factory(base, fieldType);
 }
 
 function normalizeType(raw?: unknown): string {

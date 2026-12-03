@@ -13,6 +13,11 @@
 
 本仓已全量 TypeScript（务实规范）：不强制调整 SFC 块顺序；超大页按需拆分。仅保留第三方压缩脚本 `views/live/utils/lib-generate-test-usersig-es.min.js`（配有 `.d.ts`）。
 
+直播间聊天在 `views/live/composables/`：`use-chat.ts` 为门面，具体职责在 `live-chat/`
+（`im-auth` / `im-events` / `im-history` / `im-init` / `message-list` / `scroll` / `format-message`）。
+PC 装修行规范化走 `@spring-breeze/shared` 的 `normalizeDecorationRows`。函数长度与拆分案例见仓库
+[`docs/code-style.md`](../../docs/code-style.md)。
+
 ## 脚本
 
 ```powershell

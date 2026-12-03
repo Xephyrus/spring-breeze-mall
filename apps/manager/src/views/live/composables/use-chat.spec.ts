@@ -503,7 +503,138 @@ describe("useChat", () => {
 
       expect(chat.messageList.value).toHaveLength(0);
     });
+
+    it("校验失败时不得清空已有消息（算法回归：先 reset 是错的）", async () => {
+      const useChat = await loadUseChat();
+      const chat = useChat(ref("group-1"), null, ref({}));
+      await chat.initTencentIm();
+      await flush();
+
+      fake.emit(EVENT.MESSAGE_RECEIVED, {
+        data: [
+          {
+            ID: "m1",
+            type: TYPES.MSG_TEXT,
+            from: "u1",
+            nick: "甲",
+            time: 1,
+            payload: { text: "还在看" },
+          },
+        ],
+      });
+      expect(chat.messageList.value).toHaveLength(1);
+
+      resolveImConfigFromDetailMock.mockReturnValue({ sdkAppId: 0 });
+      await chat.initTencentIm();
+
+      expect(chat.initError.value).toBe("直播间详情缺少 IM SDK APPID");
+      expect(chat.messageList.value).toHaveLength(1);
+      expect(chat.messageList.value[0].message).toBe("还在看");
+    });
+
+    it("成功重新 init 时复位未读与贴底状态（F2 补全）", async () => {
+      const useChat = await loadUseChat();
+      const chat = useChat(ref("group-1"), null, ref({}));
+      await chat.initTencentIm();
+      await flush();
+
+      const el = document.createElement("div");
+      Object.defineProperty(el, "scrollTop", { value: 0, writable: true });
+      Object.defineProperty(el, "scrollHeight", { value: 500, writable: true });
+      Object.defineProperty(el, "clientHeight", { value: 400, writable: true });
+      chat.chatListRef.value = el;
+      chat.onScroll();
+      chat.unreadCount.value = 7;
+      expect(chat.isAtBottom.value).toBe(false);
+
+      await chat.initTencentIm();
+      await flush();
+
+      expect(chat.messageList.value).toHaveLength(0);
+      expect(chat.unreadCount.value).toBe(0);
+      expect(chat.isAtBottom.value).toBe(true);
+    });
   });
+
+  describe("重复投递与未读", () => {
+    it("同 messageId 重投时不上滑场景不得再加未读", async () => {
+      const useChat = await loadUseChat();
+      const chat = useChat(ref("group-1"), null, ref({}));
+      await chat.initTencentIm();
+      await flush();
+
+      const el = document.createElement("div");
+      Object.defineProperty(el, "scrollTop", { value: 0, writable: true });
+      Object.defineProperty(el, "scrollHeight", { value: 500, writable: true });
+      Object.defineProperty(el, "clientHeight", { value: 400, writable: true });
+      chat.chatListRef.value = el;
+      chat.onScroll();
+
+      const raw = {
+        ID: "dup",
+        type: TYPES.MSG_TEXT,
+        from: "u1",
+        nick: "甲",
+        time: 1,
+        payload: { text: "只算一次" },
+      };
+      fake.emit(EVENT.MESSAGE_RECEIVED, { data: [raw] });
+      fake.emit(EVENT.MESSAGE_RECEIVED, { data: [raw] });
+
+      expect(chat.messageList.value).toHaveLength(1);
+      expect(chat.unreadCount.value).toBe(1);
+    });
+  });
+
+  describe("初始化失败后的实例状态", () => {
+    it("登录失败应拆掉半成品实例，避免继续挂事件", async () => {
+      fake.login.mockRejectedValueOnce("login-boom");
+      const useChat = await loadUseChat();
+      const chat = useChat(ref("group-1"), null, ref({}));
+
+      await chat.initTencentIm();
+      await flush();
+
+      expect(chat.initError.value).toBe("IM 登录失败");
+      expect(chat.chat.value).toBeNull();
+      expect(fake.off).toHaveBeenCalled();
+    });
+
+    it("拉历史时空文本非系统消息应丢弃（与实时收消息一致）", async () => {
+      fake.getMessageList.mockResolvedValue({
+        data: {
+          messageList: [
+            {
+              ID: "empty",
+              type: TYPES.MSG_TEXT,
+              from: "u1",
+              nick: "甲",
+              time: 1,
+              payload: { text: "   " },
+            },
+            {
+              ID: "ok",
+              type: TYPES.MSG_TEXT,
+              from: "u1",
+              nick: "甲",
+              time: 2,
+              payload: { text: "有效" },
+            },
+          ],
+          nextReqMessageID: "",
+          isCompleted: true,
+        },
+      });
+
+      const useChat = await loadUseChat();
+      const chat = useChat(ref("group-1"), null, ref({}));
+      await chat.initTencentIm();
+      await flush();
+
+      expect(chat.messageList.value.map((m) => m.message)).toEqual(["有效"]);
+    });
+  });
+
   describe("清理", () => {
     it("cleanup 注销 4 个事件并登出", async () => {
       const useChat = await loadUseChat();

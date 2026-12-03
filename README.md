@@ -40,16 +40,19 @@
 
 | 端 | `typecheck` | `lint` | 测试 |
 |---|---|---|---|
-| manager | 0 错误 | 0 error / 0 warning（ratchet） | vitest **114**（filters / axios / 装修 / 组件 / 售后等） |
-| seller | 0 错误（**strict 全开**） | 0 error / 0 warning | vitest **85**（发货 / 售后 / axios / 规格 / 组件） |
+| manager | 0 错误 | 0 error / 0 warning（ratchet） | vitest **157**（filters / axios / 装修 / 直播聊天 / 打印 / 组件 / 售后等） |
+| seller | 0 错误（**strict 全开**） | 0 error / 0 warning | vitest **85**（发货 / 售后 / axios / 规格 / 表单 schema / 组件） |
 | im | 0 错误 | 0 error / 0 warning | vitest **22**（date / request / loading） |
 | buyer | 0 错误 | 0 error / 0 warning | vitest **38**（filters / requestError / 主题 / 履约 / 组件） |
 | uniapp | **0 错误**（原 274） | 0 error / 0 warning（原 24，已清零） | **16** 个 node 脚本 |
-| shared | `packages/shared` 由各端 typecheck 覆盖 | — | vitest **72**（sanitize / validators / http / regexp / money / privacy / 组件） |
+| shared | `packages/shared` 由各端 typecheck 覆盖 | — | vitest **89**（sanitize / validators / http / regexp / money / privacy / 装修行规范化 / 组件） |
 | backend | — | — | **1044**（framework 871 + manager-api 96 + buyer-api 58 + im-api 19；10 个集成测试默认跳过，见 `backend/TEST-DEBT.md`） |
 
 
-前端 Vitest 合计约 **331** 例（四端 + shared），明细见 [`apps/TESTING.md`](apps/TESTING.md)。
+前端 Vitest 合计约 **391** 例（四端 + shared），明细见 [`apps/TESTING.md`](apps/TESTING.md)。
+
+函数长度闸门（`scripts/check-fn-length.mjs`，已接入 `ci:precheck`）四端 **100+ 行函数预算均为 0**；
+拆法与算法回归案例见 [`docs/code-style.md`](docs/code-style.md) §七–§九。
 
 ### 类型严格度（前端）
 
@@ -365,6 +368,7 @@ pnpm backend:package      # 打包（跳过测试）
 | 路由 path/name | **kebab-case**（`/pc-floor`、`order-list`） |
 | 菜单 `front_route` | 视图文件路径，kebab-case（`member/list/index`） |
 | 类型 | 严格模式；api 返回类型见 `apps/manager/VO-CONTRACTS.md` |
+| 函数长度 | 单函数 >100 行拦；存量已清零（`check-fn-length.mjs`，棘轮只降不升） |
 | Lint | 告警数只减不增（`package.json` 里的 `--max-warnings`） |
 | 依赖版本 | **多端共用的包一律写 `catalog:`**，版本只在 `pnpm-workspace.yaml` 维护一处 |
 
@@ -562,7 +566,8 @@ corepack pnpm ci:precheck      # 或 node scripts/check-case-sensitivity.mjs
 
 `@spring-breeze/shared` 放**跨端行为一致**的东西：`ResultMessage` / `PageResult` 等类型、
 `setStore/getStore/removeStore`、`regexp` 正则、`money` / `privacy`、`validatePassword/validateMobile/...`、
-`createHttpClient`，以及管理端共用组件（`TablePager` / `PriceColorScheme` / `SetPassword`）与装修样式片段。
+`createHttpClient`、PC 装修画布 `normalizeDecorationRows` / `compWidthRatio`，以及管理端共用组件
+（`TablePager` / `PriceColorScheme` / `SetPassword`）与装修样式片段。
 
 | 规则 | 说明 |
 |---|---|
