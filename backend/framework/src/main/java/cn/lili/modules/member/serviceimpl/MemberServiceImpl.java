@@ -44,6 +44,7 @@ import cn.lili.modules.member.token.StoreTokenGenerate;
 import cn.lili.modules.store.entity.dos.Store;
 import cn.lili.modules.store.entity.enums.StoreStatusEnum;
 import cn.lili.modules.store.service.StoreService;
+import cn.lili.mybatis.util.PageUtil;
 import cn.lili.rocketmq.tags.MemberTagsEnum;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
@@ -370,6 +371,21 @@ public class MemberServiceImpl extends ServiceImpl<MemberMapper, Member> impleme
     @Override
     public IPage<MemberVO> getMemberPage(MemberSearchVO memberSearchVO, PageVO page) {
         return getMemberManageSupport().getMemberPage(this.baseMapper, memberSearchVO, page);
+    }
+
+    @Override
+    public IPage<Member> getRecycleMemberPage(String mobile, PageVO page) {
+        return this.baseMapper.pageDeletedMember(PageUtil.initPage(page), mobile);
+    }
+
+    @Override
+    public boolean restoreMember(String id) {
+        return this.baseMapper.restoreDeletedMember(id) > 0;
+    }
+
+    @Override
+    public boolean purgeMember(String id) {
+        return this.baseMapper.purgeDeletedMember(id) > 0;
     }
 
     @Override

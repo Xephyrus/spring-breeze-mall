@@ -113,4 +113,28 @@ public class MemberManagerController {
         return ResultUtil.error();
     }
 
+    @Operation(description = "回收站客户分页列表")
+    @Parameter(name = "page", description = "分页参数", required = false)
+    @Parameter(name = "mobile", description = "客户手机号，模糊匹配", required = false)
+    @GetMapping("/recycle")
+    public ResultMessage<IPage<Member>> getRecyclePage(@RequestParam(required = false) String mobile, PageVO page) {
+        return ResultUtil.data(memberService.getRecycleMemberPage(mobile, page));
+    }
+
+    @Operation(description = "恢复回收站客户")
+    @Parameter(name = "id", description = "客户ID", required = true)
+    @PutMapping("/recycle/{id}/restore")
+    public ResultMessage<Object> restoreRecycleMember(@PathVariable String id) {
+        memberService.restoreMember(id);
+        return ResultUtil.success();
+    }
+
+    @Operation(description = "彻底删除回收站客户")
+    @Parameter(name = "id", description = "客户ID", required = true)
+    @DeleteMapping("/recycle/{id}")
+    public ResultMessage<Object> purgeRecycleMember(@PathVariable String id) {
+        memberService.purgeMember(id);
+        return ResultUtil.success();
+    }
+
 }

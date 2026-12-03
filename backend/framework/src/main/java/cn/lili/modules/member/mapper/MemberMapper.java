@@ -8,8 +8,10 @@ import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.Constants;
+import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.Update;
 
 
 /**
@@ -55,5 +57,43 @@ public interface MemberMapper extends BaseMapper<Member> {
      */
     @Select("SELECT SUM( total_point ) AS totalPoint,SUM( point ) AS unUsedPoint FROM li_member")
     MemberPointsStatisticsVO queryMemberPointsStatistics();
+
+    /**
+     * 分页查询回收站中的客户。
+     * <p>
+     * Member 没有 @TableLogic，普通 Wrapper 查询不会自动带删除条件，
+     * 这里显式限定 delete_flag = 1，保证回收站只出现已软删除的数据。
+     *
+     * @param page   分页参数
+     * @param mobile 手机号，模糊匹配，可为空
+     * @return 已删除客户分页
+     */
+    @Select("<script>SELECT * FROM li_member WHERE delete_flag = 1"
+            + "<if test=\"mobile != null and mobile != ''\"> AND mobile LIKE CONCAT('%', #{mobile}, '%')</if>"
+            + " ORDER BY update_time DESC, create_time DESC</script>")
+    IPage<Member> pageDeletedMember(IPage<Member> page, @Param("mobile") String mobile);
+
+    /**
+     * 恢复回收站客户，只把删除标志置回未删除。
+     * <p>
+     * 用显式 SQL 而不是 removeById/updateById，避免以后接入全局逻辑删除时
+     * 语句被框架追加 delete_flag 条件，导致恢复永远命中 0 行。
+     *
+     * @param id 客户ID
+     * @return 受影响行数，0 表示该客户不在回收站
+     */
+    @Update("UPDATE li_member SET delete_flag = 0, update_time = NOW() WHERE id = #{id} AND delete_flag = 1")
+    int restoreDeletedMember(@Param("id") String id);
+
+    /**
+     * 物理删除回收站客户。
+     * <p>
+     * 显式 DELETE 不依赖逻辑删除配置，保证「彻底删除」在任何配置下都是真删除。
+     *
+     * @param id 客户ID
+     * @return 受影响行数，0 表示该客户不在回收站
+     */
+    @Delete("DELETE FROM li_member WHERE id = #{id} AND delete_flag = 1")
+    int purgeDeletedMember(@Param("id") String id);
 
 }

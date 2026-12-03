@@ -207,6 +207,31 @@ public interface MemberService extends IService<Member> {
      */
     IPage<MemberVO> getMemberPage(MemberSearchVO memberSearchVO, PageVO page);
 
+    /**
+     * 分页查询回收站中的客户
+     *
+     * @param mobile 手机号，模糊匹配，可为空
+     * @param page   分页参数
+     * @return 已删除客户分页
+     */
+    IPage<Member> getRecycleMemberPage(String mobile, PageVO page);
+
+    /**
+     * 从回收站恢复客户，将删除标志置回未删除
+     *
+     * @param id 客户ID
+     * @return 是否恢复成功
+     */
+    boolean restoreMember(String id);
+
+    /**
+     * 彻底删除回收站客户（物理删除，不可恢复）
+     *
+     * @param id 客户ID
+     * @return 是否删除成功
+     */
+    boolean purgeMember(String id);
+
 
 //    /**
 //     * 一键注册客户
