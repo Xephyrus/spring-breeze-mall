@@ -285,3 +285,68 @@ App 端 `v-html` 跑在 webview 里，会执行 HTML。之前这些位置只能�
 3. 扫描器报「no upstream fixed release」的条目，不要硬压版本——记录 + 评估可达性 + 加固，
    比把版本号改成一个不存在的版本更安全；
 4. 改鉴权白名单或收银台查询路径时，补/跑收银台 IDOR 相关单测，并核对本节表格。
+
+---
+
+## 五、接口鉴权面审计（2026-12-05）
+
+### 5.1 先确认「哪些路径受保护」
+
+| 应用 | 过滤器链 | 覆盖路径 | 其余路径 |
+|---|---|---|---|
+| manager-api | `ManagerStoreSecurityConfig` | `/manager/**`（菜单权限）、`/store/**`（店员菜单权限） | `permitAll` |
+| buyer-api | `BuyerSecurityConfig` | `/buyer/**`（除 ignored 白名单） | `permitAll` |
+| im-api | `ImSecurityConfig` | `/im/**`、`/seat/**`、`/store/seat/**`、`/manager/seat/**` | `permitAll` |
+
+已核对：三个应用里所有 Controller 的类级映射都落在受保护前缀内
+（manager-api 只有 `/manager` 与 `/store`；buyer-api 只有 `/buyer`；im-api 的 6 个控制器均在上述前缀下），
+所以「某个接口挂到链外变成公开」这条不成立。
+
+Token 校验也确认过：
+- manager 过滤器要求 Redis 里存在 `ACCESS_TOKEN(MANAGER, id)+jwt`，store 型 token 不满足；
+- store 过滤器要求 `ACCESS_TOKEN(STORE, id)+jwt`，并且非超管按店员菜单做 GET/写操作分级鉴权；
+- 买家 token 与商家/管理端 token 的缓存命名空间分开，不能互相冒用。
+
+### 5.2 用脚本把候选缩到个位数
+
+新增 `backend/scripts/audit-authz.mjs`：扫 `/store/**` 与 `/buyer/**` 控制器里
+「接收 id/sn 参数、方法体看不到归属校验」的方法（`OperationalJudgment` / `UserContext` /
+`memberId()` 等都视为已校验）。它是巡检工具，不接入 CI（会误报，需人工确认）。
+
+```bash
+node backend/scripts/audit-authz.mjs          # 全部
+node backend/scripts/audit-authz.mjs store    # 只看商家端
+```
+
+### 5.3 本轮修复
+
+| 问题 | 位置 | 影响 | 修复 |
+|---|---|---|---|
+| 店铺部门详情只按 id 查 | `StoreDepartmentController.get` | 任意店铺可读别家部门结构（storeId/名称/层级） | 改走 `OperationalJudgment.judgment` |
+| 部门更新可篡改 storeId | `StoreDepartmentController.update` | 请求体里的 storeId 会被写回，可把部门「挪」到别家店铺 | storeId 强制取自当前登录店铺 |
+| 匿名店铺详情返回商户标识 | `StoreBuyerController.getStoreUserDetail` | `/buyer/store/**` 在白名单里，实体里的 `memberId`/`yzfSign`/`merchantEuid` 泄露给匿名调用方 | 返回前清空这四个字段，展示字段保留 |
+
+回归：`StoreDepartmentSecurityTest`（3 例）、`StoreBuyerControllerSecurityTest`（1 例）。
+
+### 5.4 复核后判定安全的候选
+
+| 候选 | 结论 |
+|---|---|
+| `ArticleStoreController.get(id)` | 平台文章，本来就是公开内容（买家端同接口也在白名单） |
+| `ClerkStoreController.get(id)` | 服务层 `clerkService.get` 内已校验 `storeId` |
+| `PickupCardBuyerController.detail(id)` | 会员 id 来自 `memberId()`（当前登录），服务层再按会员过滤 |
+| `MemberBuyerController.getImUserDetail(memberId)` | 只返回 `id/nickName/face` 的 VO，无手机号等 PII；需登录 |
+| `MiniProgramBuyerController.getScene(id)` | 短链页面参数，公开数据 |
+| 短信发送 `/buyer/common/sms/**`、`/store/common/sms/**` | 白名单，但有 `@LimitPoint`（同 IP 1 次/分钟）+ 同手机号 60 秒限流 |
+| 刷新 Token `/buyer/passport/member/refresh/**` | 校验 JWT 签名且要求 Redis 中存在 `REFRESH_TOKEN` 命名空间，access token 不能当 refresh 用 |
+
+### 5.5 仍存在的低风险项（记录，不阻塞）
+
+1. **refresh token 不轮换**：刷新后旧 refresh token 在过期前仍可用（`TokenUtil.refreshToken` 只新增不删除）。
+   要收紧的活可以在刷新成功后删掉旧 key，但会影响多端同时刷新的场景，需产品确认。
+2. **`/buyer/passport/member/app_confirm` 在白名单里**：方法内部要求 `UserContext`（匿名调用得到 500 而非 403）。
+   功能上安全，语义上可以移出白名单，让未登录直接 403。
+3. **匿名店铺详情仍返回整实体**：已清掉商户标识，但 `storeDisable`/`storeEndTime` 等运营字段仍会返回。
+   若前端不需要，建议后续换成精简 VO。
+4. **店员权限依赖菜单缓存**：`StoreAuthenticationFilter` 非超管走「店员菜单权限」，缓存失效时会回源重建；
+   但如果没有店员记录且 `isSuper=false`，权限为空 → 一律拒绝（安全但会让账号不可用），运维需注意。

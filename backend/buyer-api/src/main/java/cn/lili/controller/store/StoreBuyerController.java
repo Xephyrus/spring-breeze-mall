@@ -70,7 +70,16 @@ public class StoreBuyerController {
     @Parameter(name = "storeId", description = "店铺Id", required = true)
     @Operation(summary = "im-店铺ID获取店铺信息")
     public ResultMessage<Store> getStoreUserDetail(@PathVariable String storeId) {
-        return ResultUtil.data(storeService.getById(storeId));
+        Store store = storeService.getById(storeId);
+        if (store != null) {
+            // 该接口在匿名白名单里（/buyer/store/**），实体里的商户标识不能给到匿名调用方：
+            // memberId 可用于关联会员信息，yzfSign/merchantEuid 是支付渠道标识
+            store.setMemberId(null);
+            store.setYzfSign(null);
+            store.setYzfMpSign(null);
+            store.setMerchantEuid(null);
+        }
+        return ResultUtil.data(store);
     }
 
     @Operation(summary = "通过id获取店铺信息")

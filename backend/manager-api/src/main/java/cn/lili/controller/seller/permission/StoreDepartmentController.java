@@ -1,6 +1,7 @@
 package cn.lili.controller.seller.permission;
 
 import cn.lili.common.enums.ResultUtil;
+import cn.lili.common.security.OperationalJudgment;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.vo.ResultMessage;
 import cn.lili.common.vo.SearchVO;
@@ -34,7 +35,8 @@ public class StoreDepartmentController {
     @Operation(description = "查看部门详情")
     @Parameter(name = "id", description = "部门ID", required = true)
     public ResultMessage<StoreDepartment> get(@PathVariable String id) {
-        StoreDepartment storeDepartment = storeDepartmentService.getById(id);
+        // 部门详情必须校验归属：只按 id 查会让任意店铺读到别家的部门结构（storeId / 名称 / 层级）
+        StoreDepartment storeDepartment = OperationalJudgment.judgment(storeDepartmentService.getById(id));
         return ResultUtil.data(storeDepartment);
     }
 
@@ -61,6 +63,9 @@ public class StoreDepartmentController {
     @Parameter(name = "id", description = "部门ID", required = true)
     public ResultMessage<StoreDepartment> update(@PathVariable String id, StoreDepartment storeDepartment) {
         storeDepartment.setId(id);
+        // 请求体里的 storeId 不可信：不覆盖的话可以把部门改到别的店铺名下
+        //（服务层只校验「原部门属于我」，不校验新 storeId）
+        storeDepartment.setStoreId(UserContext.getCurrentUser().getStoreId());
         storeDepartmentService.update(storeDepartment);
         return ResultUtil.data(storeDepartment);
     }
