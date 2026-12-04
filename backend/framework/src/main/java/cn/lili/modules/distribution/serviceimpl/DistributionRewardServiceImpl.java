@@ -27,7 +27,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -162,14 +161,16 @@ public class DistributionRewardServiceImpl implements DistributionRewardService 
         if (order == null || !DistributionOrderStatusEnum.NO_COMPLETED.name().equals(order.getDistributionOrderStatus())) {
             return;
         }
-        Date now = new Date();
+        // 条件更新抢占：订单完成消息可能重复投递，只有抢到的调用方才结算钱包、累计等级指标，
+        // 否则第二次执行会把佣金增量再算一遍（等级指标虚高）
+        if (!persistSupport.claimSettlement(orderItemSn)) {
+            log.info("分销订单[{}]已完成结算，跳过重复结算", orderItemSn);
+            return;
+        }
         Map<String, BigDecimal> commissionDelta = new HashMap<>();
         Set<String> gradeRefreshIds = new HashSet<>();
 
         walletSupport.settleCommissions(order, commissionDelta, gradeRefreshIds);
-
-        order.setSettleTime(now);
-        persistSupport.updateDistributionOrderById(order);
 
         for (Map.Entry<String, BigDecimal> entry : commissionDelta.entrySet()) {
             contextSupport.addCommissionMetrics(entry.getKey(), entry.getValue());

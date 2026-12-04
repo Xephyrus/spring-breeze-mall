@@ -150,6 +150,15 @@ class DistributionRewardServiceImplPaymentRewardsTest {
             return 1;
         });
         when(distributionService.updateById(any(Distribution.class))).thenReturn(true);
+        // 结算抢占：条件更新成功，同时把内存里的订单状态推进（模拟数据库已更新）
+        when(distributionOrderMapper.update(any(), org.mockito.ArgumentMatchers.<Wrapper<DistributionOrder>>any()))
+                .thenAnswer(invocation -> {
+                    storedOrders.forEach(order -> {
+                        order.setDistributionOrderStatus(DistributionOrderStatusEnum.COMPLETE.name());
+                        order.setSettleTime(new java.util.Date());
+                    });
+                    return 1;
+                });
     }
 
     /**
@@ -292,7 +301,8 @@ class DistributionRewardServiceImplPaymentRewardsTest {
         assertThat(invite.getCommissionFrozen()).isZero();
         assertThat(direct.getCanRebate()).isEqualTo(2D);
         assertThat(invite.getCanRebate()).isEqualTo(4D);
-        verify(distributionOrderMapper).updateById(stored);
+        // 结算改为条件更新抢占：状态推进到 COMPLETE 即代表落库成功
+        assertThat(stored.getDistributionOrderStatus()).isEqualTo(DistributionOrderStatusEnum.COMPLETE.name());
     }
 
     /** 验证退款状态和退回金额通过Mapper保存，重复退款不重复冲回钱包或更新记录。 */
@@ -332,8 +342,6 @@ class DistributionRewardServiceImplPaymentRewardsTest {
         relation.setMemberId("M1");
         relation.setDistributionId(DIRECT_ID);
         when(customerRelationService.getActiveRelation("M1")).thenReturn(relation);
-        when(distributionService.getOne(org.mockito.ArgumentMatchers.<Wrapper<Distribution>>any())).thenReturn(null);
-
         direct = distributor(DIRECT_ID, "直推", INVITE_ID);
         invite = distributor(INVITE_ID, "邀请", null);
         when(distributionService.getById(anyString())).thenAnswer(invocation -> {
@@ -346,6 +354,16 @@ class DistributionRewardServiceImplPaymentRewardsTest {
             }
             return null;
         });
+        // 钱包变动会按 id 加行锁读取分销员：这里按 wrapper 里的 id 参数分流，
+        // 其余场景（自购判定）保持原语义返回 null。
+        when(distributionService.getOne(org.mockito.ArgumentMatchers.<Wrapper<Distribution>>any()))
+                .thenAnswer(invocation -> {
+                    Wrapper<Distribution> wrapper = invocation.getArgument(0);
+                    if (isForUpdate(wrapper)) {
+                        return distributorById(wrapper);
+                    }
+                    return null;
+                });
 
         DistributionGrade grade = new DistributionGrade();
         grade.setSortOrder(1);
@@ -407,6 +425,47 @@ class DistributionRewardServiceImplPaymentRewardsTest {
         distribution.setCanRebate(0D);
         distribution.setValidSalesAmount(BigDecimal.ZERO);
         return distribution;
+    }
+
+    /**
+     * 判断包装器是否带行锁。
+     *
+     * @param wrapper 查询包装器
+     * @return true 表示带 FOR UPDATE
+     */
+    private static boolean isForUpdate(Wrapper<Distribution> wrapper) {
+        try {
+            String sql = wrapper.getSqlSegment();
+            return sql != null && sql.toUpperCase().contains("FOR UPDATE");
+        } catch (Exception ignored) {
+            return String.valueOf(wrapper).toUpperCase().contains("FOR UPDATE");
+        }
+    }
+
+    /**
+     * 从带行锁的查询条件里取出分销员 id，返回对应分销员。
+     *
+     * @param wrapper 查询包装器
+     * @return 分销员，未命中时为 null
+     */
+    private Distribution distributorById(Wrapper<Distribution> wrapper) {
+        String id = null;
+        if (wrapper instanceof AbstractWrapper<?, ?, ?> abstractWrapper) {
+            try {
+                wrapper.getSqlSegment();
+            } catch (Exception ignored) {
+                // 触发参数填充
+            }
+            id = abstractWrapper.getParamNameValuePairs().values().stream()
+                    .map(String::valueOf).findFirst().orElse(null);
+        }
+        if (DIRECT_ID.equals(id)) {
+            return direct;
+        }
+        if (INVITE_ID.equals(id)) {
+            return invite;
+        }
+        return null;
     }
 
     /**

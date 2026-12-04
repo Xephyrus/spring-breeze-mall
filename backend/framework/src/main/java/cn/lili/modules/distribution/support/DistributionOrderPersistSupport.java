@@ -8,6 +8,7 @@ import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.order.order.entity.dos.OrderItem;
 import cn.lili.modules.order.order.service.OrderService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import lombok.extern.slf4j.Slf4j;
 import io.swagger.v3.oas.annotations.media.Schema;
 import org.springframework.dao.DuplicateKeyException;
@@ -199,6 +200,23 @@ public class DistributionOrderPersistSupport {
      */
     public void updateDistributionOrderById(DistributionOrder order) {
         distributionOrderMapper.updateById(order);
+    }
+
+    /**
+     * 抢占结算：把「未完成」条件更新为「已完成」。
+     *
+     * <p>抢到（返回 true）的调用方才去结算钱包。订单完成消息可能重复投递，
+     * 没有这个条件更新的话，第二次执行会重复结算并重复累计等级指标（佣金增量被算两次）。
+     *
+     * @param orderItemSn 订单明细编号
+     * @return true 表示本次抢占成功
+     */
+    public boolean claimSettlement(String orderItemSn) {
+        return distributionOrderMapper.update(null, new LambdaUpdateWrapper<DistributionOrder>()
+                .eq(DistributionOrder::getOrderItemSn, orderItemSn)
+                .eq(DistributionOrder::getDistributionOrderStatus, DistributionOrderStatusEnum.NO_COMPLETED.name())
+                .set(DistributionOrder::getDistributionOrderStatus, DistributionOrderStatusEnum.COMPLETE.name())
+                .set(DistributionOrder::getSettleTime, new Date())) > 0;
     }
 
     /**

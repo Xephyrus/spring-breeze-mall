@@ -481,7 +481,20 @@ node backend/scripts/audit-authz.mjs store    # 只看商家端
 
 现在：活动级 Redis 一次性标记（`groupbuy:fictitious:<id>`，7 天，处理失败时删除以允许重试）；
 状态推进改成按当前状态做条件更新，推进失败就跳过。
-### 6.8 记录在案的低风险项
+### 6.8 分销结算与钱包（本轮修复）
+
+- **分销钱包是「读 → 改 → updateById 整行写」**（`DistributionWalletAccountServiceImpl.mutateWallet`）：
+  同一分销员的冻结、结算、冲回并发执行时会互相覆盖（丢失更新，余额对不上）。
+  现在先对 `li_distribution` 行加锁再读改。
+- **幂等键检查在锁外**：重复的支付/完成消息会双双通过 `existsIdempotent` 检查。
+  拿到行锁后再检查、再写入，重复请求直接返回（表上本来就有 `uk_dwl_idempotent` 唯一索引兜底）。
+- **分销佣金结算没有抢占**（`settleRewardsByOrderItem`）：「读状态 → 结算 → updateById」，
+  订单完成消息重复投递时会再结算一遍并**重复累计等级指标**（佣金增量算两次，等级虚高）。
+  现在先 `claimSettlement`（`NO_COMPLETED → COMPLETE` 条件更新），抢不到就跳过。
+
+复核后确认已安全的：`StoreFlowServiceImpl.refundOrder` 有支付流水行锁 + 冲回流水去重；
+礼品卡绑定/扣减/退款都是按状态/余额条件更新（CAS）。
+### 6.9 记录在案的低风险项
 
 1. **领券「每人限领」检查是「先 count 再 insert」**：同一用户并发请求可能多领几张
    （只有自己能占到，不影响别人；发行量由原子 SQL 兜底）。要彻底收紧可加
