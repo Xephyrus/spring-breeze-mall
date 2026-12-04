@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.InputStreamResource;
 import org.springframework.core.io.Resource;
+import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -83,9 +84,8 @@ public class LocalFileController {
 
         String rangeHeader = request.getHeader(HttpHeaders.RANGE);
         if (CharSequenceUtil.isBlank(rangeHeader)) {
-            return ResponseEntity.ok()
+            return withSafeHeaders(ResponseEntity.ok(), target, mediaType)
                     .header(HttpHeaders.ACCEPT_RANGES, "bytes")
-                    .contentType(mediaType)
                     .contentLength(length)
                     .body(resource);
         }
@@ -100,14 +100,38 @@ public class LocalFileController {
         long start = range[0];
         long end = range[1];
         long regionLength = end - start + 1;
-        return ResponseEntity.status(HttpStatus.PARTIAL_CONTENT)
+        return withSafeHeaders(ResponseEntity.status(HttpStatus.PARTIAL_CONTENT), target, mediaType)
                 .header(HttpHeaders.ACCEPT_RANGES, "bytes")
                 .header(HttpHeaders.CONTENT_RANGE, "bytes " + start + "-" + end + "/" + length)
-                .contentType(mediaType)
                 .contentLength(regionLength)
                 .body(rangeResource(target, start, regionLength));
     }
 
+    /**
+     * 给文件响应补安全头。
+     *
+     * <p>为什么必须加：
+     * <ul>
+     *   <li>{@code X-Content-Type-Options: nosniff} —— 避免浏览器把未知类型嗅探成 HTML 执行；</li>
+     *   <li>SVG 是**可执行文档**：里面能放 {@code <script>}，直接在同源打开就是一个存储型 XSS
+     *       （上传接口允许 {@code image/svg+xml}，任何登录用户都能传）。
+     *       这里强制 {@code Content-Disposition: attachment}，直接访问就变成下载，
+     *       而 {@code <img src>} 引用不受影响（图片上下文里 SVG 脚本本来就不会执行）。</li>
+     * </ul>
+     */
+    private ResponseEntity.BodyBuilder withSafeHeaders(ResponseEntity.BodyBuilder builder, Path target, MediaType mediaType) {
+        ResponseEntity.BodyBuilder safe = builder
+                .header("X-Content-Type-Options", "nosniff")
+                .contentType(mediaType);
+        if (MediaType.valueOf("image/svg+xml").equalsTypeAndSubtype(mediaType)) {
+            safe.header(HttpHeaders.CONTENT_DISPOSITION,
+                    ContentDisposition.attachment()
+                            .filename(target.getFileName().toString(), StandardCharsets.UTF_8)
+                            .build()
+                            .toString());
+        }
+        return safe;
+    }
     /**
      * 从请求 URI 中截出 `/files/` 之后的相对路径。
      */

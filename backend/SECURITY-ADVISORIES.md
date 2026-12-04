@@ -178,6 +178,25 @@
 **遗留说明**：历史数据若曾被写入过实体编码的恶意内容，修复后它们只会以文本形式返回
 （不再被还原），无需批量清洗；但建议对 2026-12 之前的富文本做一次人工抽查。
 
+### 3.2 上传 SVG 的同源脚本执行风险（2026-12-05 已加固）
+
+**问题**：上传接口允许 `image/svg+xml`（`FileMagicValidator` 对无法识别魔数的格式放行），
+而 `LocalFileController` 按扩展名把 `.svg` 内联返回 `image/svg+xml`。
+任何登录用户都能上传一个带 `<script>` 的 SVG，诱导他人打开同源链接后，
+脚本在站点域下执行（可读取 localStorage 里的 accessToken）。
+
+**修复**（`LocalFileController`）：
+- 所有文件响应加 `X-Content-Type-Options: nosniff`；
+- `.svg` 强制 `Content-Disposition: attachment`（直接访问变下载；`<img src>` 引用不受影响，
+  图片上下文里 SVG 脚本本来就不会执行）；
+- Range（分段）响应同样处理。
+
+**回归**：`LocalFileControllerSecurityTest`（4 例：SVG 附件、PNG 内联、Range 头、未知扩展名按 octet-stream）。
+
+**残留**：走 OSS/MinIO 等对象存储插件时，文件由存储服务直接返回，后端无法加这些响应头；
+若线上启用对象存储，建议在 CDN/桶策略层面对 `image/svg+xml` 同样加 `attachment`，
+或直接禁止 SVG 上传。
+
 ## 四、维护方式
 
 1. 每次动依赖版本后跑：
