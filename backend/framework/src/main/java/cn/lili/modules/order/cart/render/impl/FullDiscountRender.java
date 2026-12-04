@@ -2,7 +2,7 @@ package cn.lili.modules.order.cart.render.impl;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.text.CharSequenceUtil;
-import com.alibaba.fastjson2.JSON;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.enums.PromotionTypeEnum;
 import cn.lili.common.utils.CurrencyUtil;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
@@ -181,9 +181,9 @@ public class FullDiscountRender implements CartRenderStep {
             return (FullDiscount) raw;
         }
         if (raw instanceof String) {
-            return JSON.parseObject((String) raw, FullDiscount.class);
+            return JsonUtil.parseObject((String) raw, FullDiscount.class);
         }
-        return JSON.parseObject(JSON.toJSONString(raw), FullDiscount.class);
+        return JsonUtil.parseObject(JsonUtil.toJson(raw), FullDiscount.class);
     }
 
     /**

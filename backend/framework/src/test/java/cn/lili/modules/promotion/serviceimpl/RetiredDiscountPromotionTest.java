@@ -11,7 +11,7 @@ import cn.lili.modules.promotion.service.PromotionGoodsService;
 import cn.lili.modules.promotion.tools.PromotionTools;
 import cn.lili.modules.search.entity.dos.GoodsIndex;
 import cn.lili.modules.search.service.GoodsIndexService;
-import com.alibaba.fastjson2.JSON;
+import cn.lili.common.utils.JsonUtil;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -38,12 +38,12 @@ class RetiredDiscountPromotionTest {
         String json = "{\"promotionTypeEnum\":\"" + type + "\",\"discountPrice\":12.5}";
         OrderItem orderItem = new OrderItem();
         orderItem.setPriceDetail("{\"discountPriceDetail\":[" + json + "]}");
-        for (DiscountPriceItem item : List.of(JSON.parseObject(json, DiscountPriceItem.class),
+        for (DiscountPriceItem item : List.of(JsonUtil.parseObject(json, DiscountPriceItem.class),
                 orderItem.getPriceDetailDTO().getDiscountPriceDetail().get(0))) {
             assertThat(item.getPromotionTypeEnum()).isNull();
             assertThat(item.getDiscountPrice()).isEqualTo(12.5D);
             assertThat(item.getPromotionName()).isEqualTo("历史优惠");
-            assertThat(JSON.parseObject(JSON.toJSONString(item)).getDouble("discountPrice")).isEqualTo(12.5D);
+            assertThat(JsonUtil.parseTree(JsonUtil.toJson(item)).path("discountPrice").asDouble()).isEqualTo(12.5D);
         }
     }
 
@@ -115,7 +115,7 @@ class RetiredDiscountPromotionTest {
     @ValueSource(strings = {"FLASH_DISCOUNT", "NTH_ITEM_DISCOUNT"})
     void staleActivityCannotSetSkuPromotionPrice(String type) {
         GoodsIndex index = new GoodsIndex();
-        index.setPromotionMapJson(JSON.toJSONString(Map.of(type + "-old", currentActivity())));
+        index.setPromotionMapJson(JsonUtil.toJson(Map.of(type + "-old", currentActivity())));
         GoodsIndexService indexService = mock(GoodsIndexService.class);
         when(indexService.findById("sku")).thenReturn(index);
         PromotionGoodsServiceImpl service = new PromotionGoodsServiceImpl();

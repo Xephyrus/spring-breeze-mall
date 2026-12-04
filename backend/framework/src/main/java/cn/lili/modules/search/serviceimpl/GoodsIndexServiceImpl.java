@@ -8,7 +8,7 @@ import cn.lili.modules.goods.support.GoodsSkuReadSupport;
 import cn.lili.modules.promotion.support.SkuPromotionQuerySupport;
 import cn.lili.modules.search.entity.dos.GoodsIndex;
 import cn.lili.modules.search.service.GoodsIndexService;
-import com.alibaba.fastjson2.JSON;
+import cn.lili.common.utils.JsonUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -53,7 +53,7 @@ public class GoodsIndexServiceImpl implements GoodsIndexService {
         GoodsIndex goodsIndex = new GoodsIndex(goodsSku);
         fillCategoryNamePath(goodsIndex);
         Map<String, Object> promotionMap = buildPromotionMap(goodsSku);
-        goodsIndex.setPromotionMapJson(JSON.toJSONString(promotionMap));
+        goodsIndex.setPromotionMapJson(JsonUtil.toJson(promotionMap));
         fillPromotionPrice(goodsIndex);
         return goodsIndex;
     }

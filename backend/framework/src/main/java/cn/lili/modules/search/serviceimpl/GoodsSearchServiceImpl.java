@@ -26,7 +26,7 @@ import cn.lili.modules.search.entity.dto.GoodsSearchDTO;
 import cn.lili.modules.search.entity.dto.ParamOptions;
 import cn.lili.modules.search.entity.dto.SelectorOptions;
 import cn.lili.modules.search.service.GoodsSearchService;
-import com.alibaba.fastjson2.JSON;
+import cn.lili.common.utils.JsonUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -368,7 +368,7 @@ public class GoodsSearchServiceImpl implements GoodsSearchService {
             return null;
         }
         Map<String, Object> promotionMap = buildPromotionMap(index);
-        index.setPromotionMapJson(JSON.toJSONString(promotionMap));
+        index.setPromotionMapJson(JsonUtil.toJson(promotionMap));
         fillPromotionPrice(index);
         return index;
     }

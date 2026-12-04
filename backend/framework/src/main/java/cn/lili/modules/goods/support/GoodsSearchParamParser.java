@@ -2,10 +2,9 @@ package cn.lili.modules.goods.support;
 
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.modules.goods.entity.dto.GoodsParamsItemDTO;
-import com.alibaba.fastjson2.JSON;
-import com.alibaba.fastjson2.JSONArray;
-import com.alibaba.fastjson2.JSONObject;
+import cn.lili.common.utils.JsonUtil;
 import lombok.extern.slf4j.Slf4j;
+import tools.jackson.databind.JsonNode;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -40,21 +39,17 @@ public final class GoodsSearchParamParser {
             return Collections.emptyList();
         }
         try {
-            JSONArray array = JSON.parseArray(paramsJson);
-            if (array == null || array.isEmpty()) {
+            JsonNode array = JsonUtil.parseTree(paramsJson);
+            if (array == null || !array.isArray() || array.isEmpty()) {
                 return Collections.emptyList();
             }
             List<GoodsParamsItemDTO> items = new ArrayList<>();
-            for (int i = 0; i < array.size(); i++) {
-                JSONObject element = array.getJSONObject(i);
-                if (element == null) {
-                    continue;
-                }
-                JSONArray nested = element.getJSONArray("goodsParamsItemDTOList");
-                if (nested != null) {
+            for (JsonNode element : array) {
+                JsonNode nested = element.path("goodsParamsItemDTOList");
+                if (nested.isArray()) {
                     appendItems(items, nested);
                 } else {
-                    GoodsParamsItemDTO item = element.to(GoodsParamsItemDTO.class);
+                    GoodsParamsItemDTO item = JsonUtil.parseObject(JsonUtil.toJson(element), GoodsParamsItemDTO.class);
                     if (item != null) {
                         items.add(item);
                     }
@@ -102,9 +97,9 @@ public final class GoodsSearchParamParser {
         return new ArrayList<>(unique.values());
     }
 
-    private static void appendItems(List<GoodsParamsItemDTO> items, JSONArray nested) {
-        for (int j = 0; j < nested.size(); j++) {
-            GoodsParamsItemDTO item = nested.getObject(j, GoodsParamsItemDTO.class);
+    private static void appendItems(List<GoodsParamsItemDTO> items, JsonNode nested) {
+        for (JsonNode node : nested) {
+            GoodsParamsItemDTO item = JsonUtil.parseObject(JsonUtil.toJson(node), GoodsParamsItemDTO.class);
             if (item != null) {
                 items.add(item);
             }

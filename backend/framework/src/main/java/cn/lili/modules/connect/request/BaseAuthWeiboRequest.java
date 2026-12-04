@@ -16,9 +16,9 @@ import cn.lili.modules.connect.entity.enums.AuthResponseStatus;
 import cn.lili.modules.connect.entity.enums.AuthUserGender;
 import cn.lili.modules.connect.entity.enums.ConnectEnum;
 import cn.lili.modules.connect.exception.AuthException;
-import com.alibaba.fastjson2.JSON;
-import com.alibaba.fastjson2.JSONObject;
+import cn.lili.common.utils.JsonUtil;
 import com.xkcoding.http.support.HttpHeader;
+import tools.jackson.databind.JsonNode;
 
 
 /**
@@ -36,15 +36,15 @@ public class BaseAuthWeiboRequest extends BaseAuthRequest {
     @Override
     protected AuthToken getAccessToken(AuthCallback authCallback) {
         String response = doPostAuthorizationCode(authCallback.getCode());
-        JSONObject accessTokenObject = JSON.parseObject(response);
-        if (accessTokenObject.containsKey("error")) {
-            throw new AuthException(accessTokenObject.getString("error_description"));
+        JsonNode accessTokenObject = JsonUtil.parseTree(response);
+        if (accessTokenObject.has("error")) {
+            throw new AuthException(accessTokenObject.path("error_description").asString(null));
         }
         return AuthToken.builder()
-                .accessToken(accessTokenObject.getString("access_token"))
-                .uid(accessTokenObject.getString("uid"))
-                .openId(accessTokenObject.getString("uid"))
-                .expireIn(accessTokenObject.getIntValue("expires_in"))
+                .accessToken(accessTokenObject.path("access_token").asString(null))
+                .uid(accessTokenObject.path("uid").asString(null))
+                .openId(accessTokenObject.path("uid").asString(null))
+                .expireIn(accessTokenObject.path("expires_in").asInt())
                 .build();
 
     }
@@ -59,21 +59,22 @@ public class BaseAuthWeiboRequest extends BaseAuthRequest {
         httpHeader.add("Authorization", "OAuth2 " + oauthParam);
         httpHeader.add("API-RemoteIP", IpUtils.getLocalIp());
         String userInfo = new HttpUtils(config.getHttpConfig()).get(userInfoUrl(authToken), null, httpHeader, false);
-        JSONObject object = JSON.parseObject(userInfo);
-        if (object.containsKey("error")) {
-            throw new AuthException(object.getString("error"));
+        JsonNode object = JsonUtil.parseTree(userInfo);
+        if (object.has("error")) {
+            throw new AuthException(object.path("error").asString(null));
         }
+        String url = object.path("url").asString(null);
         return ConnectAuthUser.builder()
-                .rawUserInfo(object)
-                .uuid(object.getString("id"))
-                .username(object.getString("name"))
-                .avatar(object.getString("profile_image_url"))
-                .blog(StringUtils.isEmpty(object.getString("url")) ? "https://weibo.com/" + object.getString("profile_url") : object
-                        .getString("url"))
-                .nickname(object.getString("screen_name"))
-                .location(object.getString("location"))
-                .remark(object.getString("description"))
-                .gender(AuthUserGender.getRealGender(object.getString("gender")))
+                // 原始报文原样透传；JSONObject 本就是 Map，用 Map 承接，不把 JsonNode 带进实体
+                .rawUserInfo(JsonUtil.parseMap(userInfo))
+                .uuid(object.path("id").asString(null))
+                .username(object.path("name").asString(null))
+                .avatar(object.path("profile_image_url").asString(null))
+                .blog(StringUtils.isEmpty(url) ? "https://weibo.com/" + object.path("profile_url").asString(null) : url)
+                .nickname(object.path("screen_name").asString(null))
+                .location(object.path("location").asString(null))
+                .remark(object.path("description").asString(null))
+                .gender(AuthUserGender.getRealGender(object.path("gender").asString(null)))
                 .token(authToken)
                 .source(ConnectEnum.WEIBO)
                 .build();
@@ -104,15 +105,15 @@ public class BaseAuthWeiboRequest extends BaseAuthRequest {
     @Override
     public AuthResponse<Object> revoke(AuthToken authToken) {
         String response = doGetRevoke(authToken);
-        JSONObject object = JSON.parseObject(response);
-        if (object.containsKey("error")) {
+        JsonNode object = JsonUtil.parseTree(response);
+        if (object.has("error")) {
             return AuthResponse.builder()
                     .code(AuthResponseStatus.FAILURE.getCode())
-                    .msg(object.getString("error"))
+                    .msg(object.path("error").asString(null))
                     .build();
         }
         //返回 result = true 表示取消授权成功，否则失败
-        AuthResponseStatus status = object.getBoolean("result") ? AuthResponseStatus.SUCCESS : AuthResponseStatus.FAILURE;
+        AuthResponseStatus status = object.path("result").asBoolean() ? AuthResponseStatus.SUCCESS : AuthResponseStatus.FAILURE;
         return AuthResponse.builder().code(status.getCode()).msg(status.getMsg()).build();
 
     }

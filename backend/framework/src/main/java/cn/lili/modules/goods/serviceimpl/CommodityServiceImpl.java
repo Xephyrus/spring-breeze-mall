@@ -6,6 +6,7 @@ import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.security.enums.UserEnums;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.goods.entity.dos.Commodity;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
@@ -25,13 +26,10 @@ import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.JsonNode;
 
 import java.util.List;
 import java.util.Objects;
-
-import com.alibaba.fastjson2.JSONArray;
-import com.alibaba.fastjson2.JSONObject;
-import com.alibaba.fastjson2.JSON;
 
 /**
  * 直播商品业务层实现
@@ -56,13 +54,13 @@ public class CommodityServiceImpl extends ServiceImpl<CommodityMapper, Commodity
             checkCommodity(commodity);
             commodity.setStoreId(storeId);
             //添加直播商品
-            JSONObject json = wechatLivePlayerUtil.addGoods(commodity);
-            if (!"0".equals(json.getString("errcode"))) {
-                log.error(json.getString("errmsg"));
+            JsonNode json = toJsonNode(wechatLivePlayerUtil.addGoods(commodity));
+            if (!"0".equals(json.path("errcode").asString())) {
+                log.error(json.path("errmsg").asString());
                 throw new ServiceException(ResultCode.COMMODITY_ERROR);
             }
-            commodity.setLiveGoodsId(Convert.toInt(json.getString("goodsId")));
-            commodity.setAuditId(json.getString("auditId"));
+            commodity.setLiveGoodsId(Convert.toInt(json.path("goodsId").asString()));
+            commodity.setAuditId(json.path("auditId").asString());
             //默认为待审核状态
             commodity.setAuditStatus("0");
             this.save(commodity);
@@ -88,8 +86,8 @@ public class CommodityServiceImpl extends ServiceImpl<CommodityMapper, Commodity
         if (currentUser == null || (currentUser.getRole().equals(UserEnums.STORE) && currentUser.getStoreId() == null)) {
             throw new ServiceException(ResultCode.USER_AUTHORITY_ERROR);
         }
-        JSONObject json = wechatLivePlayerUtil.deleteGoods(goodsId);
-        if ("0".equals(json.getString("errcode"))) {
+        JsonNode json = toJsonNode(wechatLivePlayerUtil.deleteGoods(goodsId));
+        if ("0".equals(json.path("errcode").asString())) {
             return this.remove(new LambdaQueryWrapper<Commodity>().eq(Commodity::getLiveGoodsId, goodsId).eq(Commodity::getStoreId, currentUser.getStoreId()));
         }
         return false;
@@ -102,10 +100,10 @@ public class CommodityServiceImpl extends ServiceImpl<CommodityMapper, Commodity
         List<String> goodsIdList = this.baseMapper.getAuditCommodity();
         if (!goodsIdList.isEmpty()) {
             //同步状态
-            JSONObject json = wechatLivePlayerUtil.getGoodsWareHouse(goodsIdList);
+            JsonNode json = toJsonNode(wechatLivePlayerUtil.getGoodsWareHouse(goodsIdList));
             //修改状态
-            JSONArray goodsArray = json.getJSONArray("goods");
-            List<CommodityDTO> commodityDTOList = JSON.parseArray(JSON.toJSONString(goodsArray), CommodityDTO.class);
+            JsonNode goodsArray = json.path("goods");
+            List<CommodityDTO> commodityDTOList = JsonUtil.parseArray(JsonUtil.toJson(goodsArray), CommodityDTO.class);
             for (CommodityDTO commodityDTO : commodityDTOList) {
                 //修改审核状态
                 this.update(new LambdaUpdateWrapper<Commodity>()
@@ -132,5 +130,16 @@ public class CommodityServiceImpl extends ServiceImpl<CommodityMapper, Commodity
     @Override
     public List<String> getSimpleCommodityByRoomId(Integer roomId) {
         return this.baseMapper.getSimpleCommodityByRoomId(roomId);
+    }
+
+    /**
+     * 微信接口返回对象由 {@link WechatLivePlayerUtil} 提供：这里统一转成 JSON 树，
+     * 不绑定它当前具体返回类型（JsonNode / JSONObject 均可），避免两个文件迁移节奏不同步。
+     */
+    private static JsonNode toJsonNode(Object response) {
+        if (response instanceof String text) {
+            return JsonUtil.parseTree(text);
+        }
+        return JsonUtil.parseTree(JsonUtil.toJson(response));
     }
 }

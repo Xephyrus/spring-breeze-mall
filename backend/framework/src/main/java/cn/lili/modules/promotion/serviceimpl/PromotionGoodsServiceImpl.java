@@ -19,8 +19,7 @@ import cn.lili.modules.search.entity.dos.GoodsIndex;
 import cn.lili.modules.search.service.GoodsIndexService;
 import cn.lili.modules.system.aspect.annotation.SystemLogPoint;
 import cn.lili.mybatis.util.PageUtil;
-import com.alibaba.fastjson2.JSON;
-import com.alibaba.fastjson2.JSONObject;
+import cn.lili.common.utils.JsonUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
@@ -29,6 +28,7 @@ import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.JsonNode;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -323,8 +323,8 @@ public class PromotionGoodsServiceImpl extends ServiceImpl<PromotionGoodsMapper,
             }
             PromotionGoodsSearchParams searchParams = new PromotionGoodsSearchParams();
             searchParams.setSkuId(dataSku.getId());
-            JSONObject promotionsObj = JSON.parseObject(JSON.toJSONString(entry.getValue()));
-            searchParams.setPromotionId(promotionsObj.getString("id"));
+            JsonNode promotionsObj = JsonUtil.parseTree(JsonUtil.toJson(entry.getValue()));
+            searchParams.setPromotionId(promotionsObj.path("id").asString());
             PromotionGoods promotionsGoods = this.getPromotionsGoods(searchParams);
             if (promotionsGoods == null || promotionsGoods.getPrice() == null) {
                 continue;

@@ -1,12 +1,12 @@
 package cn.lili.modules.payment.kit.plugin.alipay;
 
-import com.alibaba.fastjson2.JSON;
-import com.alibaba.fastjson2.JSONObject;
+import cn.lili.common.utils.JsonUtil;
 import com.alipay.api.AlipayApiException;
 import com.alipay.api.domain.*;
 import com.alipay.api.internal.util.StringUtils;
 import com.alipay.api.request.*;
 import com.alipay.api.response.*;
+import tools.jackson.databind.JsonNode;
 
 /**
  * 支付宝资金、退款与账务接口支持类
@@ -31,8 +31,8 @@ public class AliPayFundApi {
             return true;
         } else {
             //调用查询接口查询数据
-            JSONObject jsonObject = JSON.parseObject(result);
-            String outBizNo = jsonObject.getJSONObject("alipay_fund_trans_toaccount_transfer_response").getString("out_biz_no");
+            JsonNode jsonObject = JsonUtil.parseTree(result);
+            String outBizNo = jsonObject.path("alipay_fund_trans_toaccount_transfer_response").path("out_biz_no").asString();
             AlipayFundTransOrderQueryModel queryModel = new AlipayFundTransOrderQueryModel();
             model.setOutBizNo(outBizNo);
             return transferQuery(queryModel);

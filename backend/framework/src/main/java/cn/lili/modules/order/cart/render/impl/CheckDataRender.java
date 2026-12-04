@@ -29,7 +29,7 @@ import cn.lili.modules.promotion.entity.dos.GroupBuy;
 import cn.lili.modules.promotion.entity.dos.PointsGoods;
 import cn.lili.modules.promotion.entity.vos.CouponVO;
 import cn.lili.modules.promotion.service.PromotionGoodsService;
-import com.alibaba.fastjson2.JSON;
+import cn.lili.common.utils.JsonUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -183,7 +183,7 @@ public class CheckDataRender implements CartRenderStep {
                         //筛选属于当前店铺的优惠券
                         storeCart.getValue().forEach(i -> i.getPromotionMap().forEach((key, value) -> {
                             if (key.contains(PromotionTypeEnum.COUPON.name())) {
-                                Coupon coupon = JSON.parseObject(value.toString(), Coupon.class);
+                                Coupon coupon = JsonUtil.parseObject(value.toString(), Coupon.class);
                                 if (key.contains(PromotionTypeEnum.COUPON.name()) && coupon.getStoreId().equals(storeCart.getKey())) {
                                     cartVO.getCanReceiveCoupon().add(new CouponVO(coupon));
                                 }
@@ -226,7 +226,7 @@ public class CheckDataRender implements CartRenderStep {
             if (tradeDTO.getSkuList().get(0).getPromotionMap() != null && !tradeDTO.getSkuList().get(0).getPromotionMap().isEmpty()) {
                 Optional<Map.Entry<String, Object>> groupBuyPromotions = tradeDTO.getSkuList().get(0).getPromotionMap().entrySet().stream().filter(i -> i.getKey().contains(PromotionTypeEnum.GROUP_BUY.name())).findFirst();
                 if (groupBuyPromotions.isPresent()) {
-                    GroupBuy groupBuy = JSON.parseObject(JSON.toJSONString(groupBuyPromotions.get().getValue()), GroupBuy.class);
+                    GroupBuy groupBuy = JsonUtil.parseObject(JsonUtil.toJson(groupBuyPromotions.get().getValue()), GroupBuy.class);
                     Integer limitNum = groupBuy.getLimitNum();
                     for (CartSkuVO cartSkuVO : tradeDTO.getSkuList()) {
                         if (limitNum != 0 && cartSkuVO.getNum() > limitNum) {
@@ -240,7 +240,7 @@ public class CheckDataRender implements CartRenderStep {
             //获取积分商品VO
             Optional<Map.Entry<String, Object>> pointsPromotions = tradeDTO.getSkuList().get(0).getPromotionMap().entrySet().stream().filter(i -> i.getKey().contains(PromotionTypeEnum.POINTS_GOODS.name())).findFirst();
             if (pointsPromotions.isPresent()) {
-                PointsGoods pointsGoods = JSON.parseObject(JSON.toJSONString(pointsPromotions.get().getValue()), PointsGoods.class);
+                PointsGoods pointsGoods = JsonUtil.parseObject(JsonUtil.toJson(pointsPromotions.get().getValue()), PointsGoods.class);
                 if (pointsGoods == null) {
                     throw new ServiceException(ResultCode.POINT_GOODS_ERROR);
                 }

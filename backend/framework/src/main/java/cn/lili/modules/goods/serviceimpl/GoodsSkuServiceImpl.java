@@ -46,9 +46,7 @@ import cn.lili.modules.promotion.service.PromotionGoodsService;
 import cn.lili.modules.search.entity.dos.GoodsIndex;
 import cn.lili.modules.search.service.GoodsIndexService;
 import cn.lili.rocketmq.tags.GoodsTagsEnum;
-import com.alibaba.fastjson2.JSON;
-import com.alibaba.fastjson2.JSONArray;
-import com.alibaba.fastjson2.JSONObject;
+import cn.lili.common.utils.JsonUtil;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import java.util.ArrayList;
@@ -63,6 +61,7 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
+import tools.jackson.databind.JsonNode;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -243,30 +242,33 @@ public class GoodsSkuServiceImpl extends ServiceImpl<GoodsSkuMapper, GoodsSku> i
         AuthUser currentUser = UserContext.getCurrentUser();
         if (promotionMap != null && !promotionMap.isEmpty()) {
             promotionMap = promotionMap.entrySet().stream().parallel().filter(i -> {
-                JSONObject jsonObject = JSON.parseObject(String.valueOf(i.getValue()));
+                JsonNode jsonObject = toJsonNode(i.getValue());
                 if (i.getKey().contains(PromotionTypeEnum.COUPON.name()) && currentUser != null) {
-                    Integer couponLimitNum = jsonObject.getInteger("couponLimitNum");
-                    Coupon coupon = couponService.getById(jsonObject.getString("id"));
+                    int couponLimitNum = jsonObject.path("couponLimitNum").asInt();
+                    Coupon coupon = couponService.getById(jsonObject.path("id").asString());
                     if (coupon == null || (coupon.getPublishNum() != 0 && coupon.getReceivedNum() >= coupon.getPublishNum())) {
                         return false;
                     }
                     if (couponLimitNum > 0) {
-                        Long count = memberCouponService.getMemberCouponNum(currentUser.getId(), jsonObject.getString("id"));
+                        Long count = memberCouponService.getMemberCouponNum(currentUser.getId(), jsonObject.path("id").asString());
                         if (count >= couponLimitNum) {
                             return false;
                         }
                     }
                 }
-                return (jsonObject.get("getType") == null || CouponGetEnum.FREE.name().equals(jsonObject.getString("getType"))) && (jsonObject.get("startTime") != null && jsonObject.getObject("startTime", Date.class).getTime() <= System.currentTimeMillis()) && (jsonObject.get("endTime") == null || jsonObject.getObject("endTime", Date.class).getTime() >= System.currentTimeMillis());
+                return (!hasField(jsonObject, "getType") || CouponGetEnum.FREE.name().equals(jsonObject.path("getType").asString()))
+                        && hasField(jsonObject, "startTime")
+                        && toDate(jsonObject.path("startTime")).getTime() <= System.currentTimeMillis()
+                        && (!hasField(jsonObject, "endTime") || toDate(jsonObject.path("endTime")).getTime() >= System.currentTimeMillis());
             }).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
 
             Optional<Map.Entry<String, Object>> containsPromotion =
                     promotionMap.entrySet().stream().filter(i -> i.getKey().contains(PromotionTypeEnum.SECKILL.name()) || i.getKey().contains(PromotionTypeEnum.GROUP_BUY.name())).findFirst();
             if (containsPromotion.isPresent()) {
-                JSONObject jsonObject = JSON.parseObject(String.valueOf(containsPromotion.get().getValue()));
+                JsonNode jsonObject = toJsonNode(containsPromotion.get().getValue());
                 PromotionGoodsSearchParams searchParams = new PromotionGoodsSearchParams();
                 searchParams.setSkuId(skuId);
-                searchParams.setPromotionId(jsonObject.getString("id"));
+                searchParams.setPromotionId(jsonObject.path("id").asString());
                 PromotionGoods promotionsGoods = promotionGoodsService.getPromotionsGoods(searchParams);
                 if (promotionsGoods != null && promotionsGoods.getPrice() != null) {
                     goodsSkuDetail.setPromotionFlag(true);
@@ -308,6 +310,26 @@ public class GoodsSkuServiceImpl extends ServiceImpl<GoodsSkuMapper, GoodsSku> i
             return goodsIndex.getCategoryNamePath().split(",");
         }
         return null;
+    }
+
+    /**
+     * 促销活动值可能是索引里的 JSON 文本，也可能是已反序列化的对象；统一转成 JSON 树后按字段读取。
+     */
+    private static JsonNode toJsonNode(Object value) {
+        if (value instanceof String text) {
+            return JsonUtil.parseTree(text);
+        }
+        return JsonUtil.parseTree(JsonUtil.toJson(value));
+    }
+
+    /** 字段缺失或显式为 null 都按「无此字段」处理，与原先 JSONObject.get 的返回值一致。 */
+    private static boolean hasField(JsonNode node, String field) {
+        JsonNode value = node.path(field);
+        return !value.isMissingNode() && !value.isNull();
+    }
+
+    private static Date toDate(JsonNode node) {
+        return JsonUtil.parseObject(JsonUtil.toJson(node), Date.class);
     }
 
     @Override
@@ -595,9 +617,15 @@ public class GoodsSkuServiceImpl extends ServiceImpl<GoodsSkuMapper, GoodsSku> i
         if (goodsImages == null || goodsImages.isEmpty()) {
             return;
         }
-        JSONObject jsonObject = JSON.parseObject(goodsSku.getSpecs());
-        JSONArray imageArray = jsonObject == null ? null : jsonObject.getJSONArray("images");
-        List<String> images = imageArray == null ? null : imageArray.toJavaList(String.class);
+        JsonNode jsonObject = JsonUtil.parseTree(goodsSku.getSpecs());
+        JsonNode imageArray = jsonObject == null ? null : jsonObject.path("images");
+        List<String> images = null;
+        if (imageArray != null && imageArray.isArray()) {
+            images = new ArrayList<>(imageArray.size());
+            for (JsonNode image : imageArray) {
+                images.add(image.asString());
+            }
+        }
         GoodsGallery goodsGallery;
         if (images != null && !images.isEmpty()) {
             goodsGallery = goodsGalleryService.getGoodsGallery(images.get(0));

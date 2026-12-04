@@ -8,7 +8,7 @@ import cn.lili.modules.goods.service.GoodsSkuService;
 import cn.lili.modules.promotion.entity.dto.GiftCardCashActivityDTO;
 import cn.lili.modules.promotion.entity.vos.PickupCardSkuVO;
 import cn.lili.modules.promotion.service.PickupCardRuleService;
-import com.alibaba.fastjson2.JSON;
+import cn.lili.common.utils.JsonUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -71,7 +71,7 @@ public class PickupCardRuleServiceImpl implements PickupCardRuleService {
     public List<PickupCardSkuVO> goods(String skuIds) {
         if (skuIds == null || skuIds.isBlank()) return List.of();
         List<PickupCardSkuVO> result = new ArrayList<>();
-        for (String id : JSON.parseArray(skuIds, String.class)) {
+        for (String id : JsonUtil.parseArray(skuIds, String.class)) {
             GoodsSku sku = goodsSkuService.getById(id);
             PickupCardSkuVO vo = new PickupCardSkuVO();
             vo.setId(id);

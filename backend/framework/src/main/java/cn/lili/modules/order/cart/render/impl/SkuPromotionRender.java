@@ -24,10 +24,10 @@ import cn.lili.modules.promotion.service.BargainActivityGoodsService;
 import cn.lili.modules.promotion.service.BargainActivityService;
 import cn.lili.modules.promotion.service.PointsGoodsService;
 import cn.lili.modules.promotion.service.PromotionGoodsService;
-import com.alibaba.fastjson2.JSON;
-import com.alibaba.fastjson2.JSONObject;
+import cn.lili.common.utils.JsonUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import tools.jackson.databind.JsonNode;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -205,17 +205,15 @@ public class SkuPromotionRender implements CartRenderStep {
                             }
 
                             Object v = entry.getValue();
-                            JSONObject promotionsObj;
-                            if (v instanceof String) {
-                                promotionsObj = JSON.parseObject((String) v);
-                            } else if (v instanceof JSONObject) {
-                                promotionsObj = (JSONObject) v;
-                            } else if (v instanceof Map) {
-                                promotionsObj = JSON.parseObject(JSON.toJSONString(v));
+                            JsonNode promotionsObj;
+                            if (v instanceof String text) {
+                                promotionsObj = JsonUtil.parseTree(text);
+                            } else if (v instanceof JsonNode node) {
+                                promotionsObj = node;
                             } else {
-                                promotionsObj = JSON.parseObject(JSON.toJSONString(v));
+                                promotionsObj = JsonUtil.parseTree(JsonUtil.toJson(v));
                             }
-                            PromotionSkuVO promotionSkuVO = new PromotionSkuVO(entry.getKey().split("-")[0], promotionsObj.getString("id"));
+                            PromotionSkuVO promotionSkuVO = new PromotionSkuVO(entry.getKey().split("-")[0], promotionsObj.path("id").asString());
                             cartSkuVO.setSubTotal(CurrencyUtil.mul(cartSkuVO.getPurchasePrice(), cartSkuVO.getNum()));
                             // subTotal 已是会员实付小计，补回平台补贴保留结算基数，避免再次扣减会员优惠。
                             cartSkuVO.getPriceDetailDTO().setGoodsPrice(CurrencyUtil.add(cartSkuVO.getSubTotal(), cartSkuVO.getPriceDetailDTO().getPaidMemberSubsidy()));

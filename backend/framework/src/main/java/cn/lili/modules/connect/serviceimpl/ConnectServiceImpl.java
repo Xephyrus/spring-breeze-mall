@@ -33,14 +33,14 @@ import cn.lili.message.MessageSendCallbackBuilder;
 import cn.lili.rocketmq.tags.MemberTagsEnum;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
-import com.alibaba.fastjson2.JSON;
-import com.alibaba.fastjson2.JSONObject;
+import cn.lili.common.utils.JsonUtil;
 import lombok.extern.slf4j.Slf4j;
 import cn.lili.message.LiliMessageTemplate;
 import org.bouncycastle.jce.provider.BouncyCastleProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.JsonNode;
 
 import javax.crypto.Cipher;
 import javax.crypto.spec.IvParameterSpec;
@@ -124,11 +124,11 @@ public class ConnectServiceImpl extends ServiceImpl<ConnectMapper, Connect> impl
 
         Map<String, String> map = new HashMap<>(3);
         //得到微信小程序联合登录信息
-        JSONObject json = this.getConnect(params.getCode());
-        //存储session key 后续登录用得到
-        String sessionKey = json.getString("session_key");
-        String unionId = json.getString("unionid");
-        String openId = json.getString("openid");
+        JsonNode json = this.getConnect(params.getCode());
+        //存储session key 后续登录用得到（asString(null)：字段缺失时保留 null，与 fastjson 的 getString 一致）
+        String sessionKey = json.path("session_key").asString(null);
+        String unionId = json.path("unionid").asString(null);
+        String openId = json.path("openid").asString(null);
         map.put("sessionKey", sessionKey);
         map.put("unionId", unionId);
         map.put("openId", openId);
@@ -143,7 +143,7 @@ public class ConnectServiceImpl extends ServiceImpl<ConnectMapper, Connect> impl
      * @param code 微信code
      * @return 微信返回的信息
      */
-    public JSONObject getConnect(String code) {
+    public JsonNode getConnect(String code) {
         WechatConnectSettingItem setting = getWechatMPSetting();
         String url = "https://api.weixin.qq.com/sns/jscode2session?" +
                 "appid=" + setting.getAppId() + "&" +
@@ -151,7 +151,7 @@ public class ConnectServiceImpl extends ServiceImpl<ConnectMapper, Connect> impl
                 "js_code=" + code + "&" +
                 "grant_type=authorization_code";
         String content = HttpUtils.doGet(url, "UTF-8", 100, 1000);
-        return JSON.parseObject(content);
+        return JsonUtil.parseTree(content);
     }
 
     /**
@@ -169,15 +169,15 @@ public class ConnectServiceImpl extends ServiceImpl<ConnectMapper, Connect> impl
         try {
             String encryptedData = params.getEncryptedData();
             String iv = params.getIv();
-            JSONObject userInfo = this.getUserInfo(encryptedData, sessionKey, iv);
+            JsonNode userInfo = this.getUserInfo(encryptedData, sessionKey, iv);
 
             ConnectAuthUser connectAuthUser = new ConnectAuthUser();
             connectAuthUser.setUuid(openId);
             connectAuthUser.setNickname(params.getNickName());
             connectAuthUser.setAvatar(params.getImage());
 
-            if (userInfo.containsKey("purePhoneNumber")) {
-                String phone = (String) userInfo.get("purePhoneNumber");
+            if (userInfo.has("purePhoneNumber")) {
+                String phone = userInfo.path("purePhoneNumber").asString(null);
                 connectAuthUser.setUsername("m" + phone);
                 connectAuthUser.setPhone(phone);
             } else {
@@ -302,7 +302,7 @@ public class ConnectServiceImpl extends ServiceImpl<ConnectMapper, Connect> impl
             String destination =
                     rocketmqCustomProperties.getMemberTopic() + ":" + MemberTagsEnum.MEMBER_CONNECT_LOGIN.name();
             //发送用户第三方登录消息
-            liliMessageTemplate.asyncSend(destination, JSON.toJSONString(memberConnectLoginMessage),
+            liliMessageTemplate.asyncSend(destination, JsonUtil.toJson(memberConnectLoginMessage),
                     MessageSendCallbackBuilder.commonCallback());
 
             return memberTokenGenerate.createToken(member, longTerm);
@@ -343,7 +343,7 @@ public class ConnectServiceImpl extends ServiceImpl<ConnectMapper, Connect> impl
      * @return 用户信息
      * @throws ServiceException 参数编码非法或解密失败
      */
-    public JSONObject getUserInfo(String encryptedData, String sessionKey, String iv) {
+    public JsonNode getUserInfo(String encryptedData, String sessionKey, String iv) {
 
         try {
             // 客户端参数经过 XSS 清洗；服务端取得的 sessionKey 保持原样，禁止记录密钥和手机号明文。
@@ -370,7 +370,7 @@ public class ConnectServiceImpl extends ServiceImpl<ConnectMapper, Connect> impl
             byte[] resultByte = cipher.doFinal(dataByte);
             if (null != resultByte && resultByte.length > 0) {
                 String result = new String(resultByte, StandardCharsets.UTF_8);
-                return JSON.parseObject(result);
+                return JsonUtil.parseTree(result);
             }
         } catch (Exception e) {
             log.error("解密，获取微信信息错误", e);

@@ -1,7 +1,7 @@
 package cn.lili.modules.file.plugin;
 
 import cn.hutool.core.text.CharSequenceUtil;
-import com.alibaba.fastjson2.JSON;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.properties.LocalFileProperties;
 import cn.lili.modules.file.entity.enums.OssEnum;
@@ -47,7 +47,7 @@ public class FilePluginFactory {
             if (setting == null || CharSequenceUtil.isBlank(setting.getSettingValue())) {
                 ossSetting = this.createDefaultLocalSetting();
             } else {
-                ossSetting = JSON.parseObject(setting.getSettingValue(), OssSetting.class);
+                ossSetting = JsonUtil.parseObject(setting.getSettingValue(), OssSetting.class);
             }
 
             switch (OssEnum.valueOf(ossSetting.getType())) {

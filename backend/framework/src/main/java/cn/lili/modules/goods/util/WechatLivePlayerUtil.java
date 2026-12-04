@@ -7,11 +7,11 @@ import cn.lili.modules.goods.entity.dos.Commodity;
 import cn.lili.modules.goods.entity.dos.Studio;
 import cn.lili.modules.goods.entity.dto.GoodsInfo;
 import cn.lili.modules.wechat.util.WechatAccessTokenUtil;
-import com.alibaba.fastjson2.JSON;
-import com.alibaba.fastjson2.JSONObject;
+import cn.lili.common.utils.JsonUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.JsonNode;
 
 import java.util.HashMap;
 import java.util.List;
@@ -43,10 +43,10 @@ public class WechatLivePlayerUtil {
         String url = "https://api.weixin.qq.com/wxaapi/broadcast/room/create?access_token=";
         //添加直播间
         Map<String, String> map = this.mockRoom(studio);
-        JSONObject json = this.doPostWithJson(url, map);
+        JsonNode json = this.doPostWithJson(url, map);
         Map<String, String> roomMap = new HashMap<>(2);
-        roomMap.put("roomId", json.getString("roomId"));
-        roomMap.put("qrcodeUrl", json.getString("qrcode_url"));
+        roomMap.put("roomId", json.path("roomId").asString(null));
+        roomMap.put("qrcodeUrl", json.path("qrcode_url").asString(null));
         return roomMap;
     }
 
@@ -86,9 +86,9 @@ public class WechatLivePlayerUtil {
         map.put("start", "0");
         //每次拉取的数量，建议100以内
         map.put("limit", "1");
-        JSONObject json = this.doPostWithJson(url, map);
+        JsonNode json = this.doPostWithJson(url, map);
         //TODO get media_url
-        return json.getString("live_replay");
+        return json.path("live_replay").asString(null);
     }
 
     /**
@@ -137,7 +137,7 @@ public class WechatLivePlayerUtil {
      * @param commodity 直播商品
      * @return 添加结果
      */
-    public JSONObject addGoods(Commodity commodity) {
+    public JsonNode addGoods(Commodity commodity) {
         //发送url
         String url = "https://api.weixin.qq.com/wxaapi/broadcast/goods/add?access_token=";
 
@@ -162,7 +162,7 @@ public class WechatLivePlayerUtil {
      * @param goodsId 商品ID
      * @return 删除结果
      */
-    public JSONObject deleteGoods(String goodsId) {
+    public JsonNode deleteGoods(String goodsId) {
         //发送url
         String url = "https://api.weixin.qq.com/wxaapi/broadcast/goods/delete?access_token=";
         Map<String, Object> map = new HashMap<>(2);
@@ -176,7 +176,7 @@ public class WechatLivePlayerUtil {
      * @param goodsIdList 商品ID列表
      * @return 删除结果
      */
-    public JSONObject getGoodsWareHouse(List<String> goodsIdList) {
+    public JsonNode getGoodsWareHouse(List<String> goodsIdList) {
         //发送url
         String url = "https://api.weixin.qq.com/wxa/business/getgoodswarehouse?access_token=";
         Map<String, Object> map = new HashMap<>(2);
@@ -191,7 +191,7 @@ public class WechatLivePlayerUtil {
      * @param map 参数
      * @return 返回内容
      */
-    private JSONObject doPostWithJson(String url, Map<?, ?> map) {
+    private JsonNode doPostWithJson(String url, Map<?, ?> map) {
         //获取token
         String token = wechatAccessTokenUtil.cgiAccessToken(ClientTypeEnum.WECHAT_MP);
         //请求链接添加token
@@ -201,15 +201,15 @@ public class WechatLivePlayerUtil {
         //记录请求结果
         log.info("微信小程序请求结果：" + content);
         //获取请求内容，如果token过期则重新获取，如果出错则抛出错误
-        JSONObject jsonObject = JSON.parseObject(content);
-        int errcode = jsonObject.getIntValue("errcode");
+        JsonNode jsonObject = JsonUtil.parseTree(content);
+        int errcode = jsonObject.path("errcode").asInt();
         if (errcode == 0) {
             return jsonObject;
         } else if (errcode == 40001) {
             wechatAccessTokenUtil.removeAccessToken(ClientTypeEnum.WECHAT_MP);
             return this.doPostWithJson(url, map);
         } else {
-            throw new ServiceException(jsonObject.getString("errmsg"));
+            throw new ServiceException(jsonObject.path("errmsg").asString(null));
         }
     }
 

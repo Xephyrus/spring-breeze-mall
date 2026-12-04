@@ -1,6 +1,6 @@
 package cn.lili.listener;
 
-import com.alibaba.fastjson2.JSON;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.aop.annotation.RetryOperation;
 import cn.lili.event.GoodsCommentCompleteEvent;
 import cn.lili.modules.goods.entity.dos.Goods;
@@ -50,7 +50,7 @@ public class GoodsMessageListener {
     public void onMessage(QueueMessage messageExt) {
         switch (GoodsTagsEnum.valueOf(messageExt.getTags())) {
             case VIEW_GOODS:
-                FootPrint footPrint = JSON.parseObject(new String(messageExt.getBody()), FootPrint.class);
+                FootPrint footPrint = JsonUtil.parseObject(new String(messageExt.getBody()), FootPrint.class);
                 footprintService.saveFootprint(footPrint);
                 break;
             case GENERATOR_GOODS_INDEX:
@@ -78,14 +78,14 @@ public class GoodsMessageListener {
                 promotionService.removeByGoodsIds(new String(messageExt.getBody()));
                 break;
             case SKU_DELETE:
-                List<String> skuIds = JSON.parseArray(new String(messageExt.getBody()), String.class);
+                List<String> skuIds = JsonUtil.parseArray(new String(messageExt.getBody()), String.class);
                 goodsCollectionService.deleteSkuCollection(skuIds);
                 break;
             case CATEGORY_GOODS_NAME:
                 goodsService.categoryGoodsName(new String(messageExt.getBody()));
                 break;
             case GOODS_COMMENT_COMPLETE:
-                MemberEvaluation memberEvaluation = JSON.parseObject(new String(messageExt.getBody()), MemberEvaluation.class);
+                MemberEvaluation memberEvaluation = JsonUtil.parseObject(new String(messageExt.getBody()), MemberEvaluation.class);
                 for (GoodsCommentCompleteEvent goodsCommentCompleteEvent : goodsCommentCompleteEvents) {
                     try {
                         goodsCommentCompleteEvent.goodsComment(memberEvaluation);
@@ -105,7 +105,7 @@ public class GoodsMessageListener {
 
     private void goodsBuyComplete(QueueMessage messageExt) {
         String goodsCompleteMessageStr = new String(messageExt.getBody());
-        List<GoodsCompleteMessage> goodsCompleteMessageList = JSON.parseArray(goodsCompleteMessageStr, GoodsCompleteMessage.class);
+        List<GoodsCompleteMessage> goodsCompleteMessageList = JsonUtil.parseArray(goodsCompleteMessageStr, GoodsCompleteMessage.class);
         for (GoodsCompleteMessage goodsCompleteMessage : goodsCompleteMessageList) {
             Goods goods = goodsService.getById(goodsCompleteMessage.getGoodsId());
             if (goods != null) {

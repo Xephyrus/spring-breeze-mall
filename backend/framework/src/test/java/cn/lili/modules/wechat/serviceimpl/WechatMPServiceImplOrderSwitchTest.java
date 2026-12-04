@@ -19,8 +19,7 @@ import cn.lili.modules.wechat.service.WechatOrderSyncJournal;
 import cn.lili.modules.wechat.support.WechatOrderShippingBuilder;
 import cn.lili.modules.wechat.support.WechatOrderSyncException;
 import cn.lili.modules.wechat.util.WechatAccessTokenUtil;
-import com.alibaba.fastjson2.JSON;
-import com.alibaba.fastjson2.JSONWriter;
+import cn.lili.common.utils.JsonUtil;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
@@ -94,7 +93,7 @@ class WechatMPServiceImplOrderSwitchTest {
         configure(null);
         Setting payment = new Setting(); payment.setSettingValue("{\"mpAppId\":\"app-1\",\"mchId\":\"mch-1\"}");
         when(settings.get(SettingEnum.WECHAT_PAYMENT.name())).thenReturn(payment);
-        doReturn(JSON.parseObject("{\"errcode\":0,\"is_trade_managed\":true}")).when(service).doPostWithJson(anyString(), anyMap());
+        doReturn(JsonUtil.parseTree("{\"errcode\":0,\"is_trade_managed\":true}")).when(service).doPostWithJson(anyString(), anyMap());
         doCallRealMethod().when(journal).requireManager(any());
     }
 
@@ -142,7 +141,7 @@ class WechatMPServiceImplOrderSwitchTest {
         request.put("order_key", Map.of("order_number_type",2,"transaction_id",order.getReceivableNo()));
         request.put("payer", Map.of("openid","payer-openid"));
         sync.setStatus("SUCCESS");
-        sync.setRequestHash(DigestUtil.sha256Hex(JSON.toJSONString(request, JSONWriter.Feature.SortMapEntriesByKeys)));
+        sync.setRequestHash(DigestUtil.sha256Hex(JsonUtil.toCanonicalJson(request)));
         sync.setSuccessHash(sync.getRequestHash());
         service.uploadShippingInfo("order-1");
         // 暂停事件可以产生待处理结果，但不能抹掉已经成功的版本依据。
@@ -218,9 +217,9 @@ class WechatMPServiceImplOrderSwitchTest {
     void tokenExpiryRefreshesOnce() {
         doCallRealMethod().when(service).doPostWithJson(anyString(), anyMap());
         when(tokens.cgiAccessToken(ClientTypeEnum.WECHAT_MP)).thenReturn("old", "new");
-        doReturn(JSON.parseObject("{\"errcode\":40001}")).when(service).postJson(anyString(), anyMap(), eq("old"));
-        doReturn(JSON.parseObject("{\"errcode\":0}")).when(service).postJson(anyString(), anyMap(), eq("new"));
-        assertEquals(0, service.doPostWithJson("test/path", Map.of()).getIntValue("errcode"));
+        doReturn(JsonUtil.parseTree("{\"errcode\":40001}")).when(service).postJson(anyString(), anyMap(), eq("old"));
+        doReturn(JsonUtil.parseTree("{\"errcode\":0}")).when(service).postJson(anyString(), anyMap(), eq("new"));
+        assertEquals(0, service.doPostWithJson("test/path", Map.of()).path("errcode").asInt());
         verify(tokens).removeAccessToken(ClientTypeEnum.WECHAT_MP);
         verify(service).postJson(eq("test/path"), anyMap(), eq("new"));
     }
@@ -230,7 +229,7 @@ class WechatMPServiceImplOrderSwitchTest {
     void repeatedTokenExpiryStopsAfterTwoAttempts() {
         doCallRealMethod().when(service).doPostWithJson(anyString(), anyMap());
         when(tokens.cgiAccessToken(ClientTypeEnum.WECHAT_MP)).thenReturn("bad");
-        doReturn(JSON.parseObject("{\"errcode\":40001}")).when(service).postJson(anyString(), anyMap(), anyString());
+        doReturn(JsonUtil.parseTree("{\"errcode\":40001}")).when(service).postJson(anyString(), anyMap(), anyString());
         assertThrows(WechatOrderSyncException.class, () -> service.doPostWithJson("test/path", Map.of()));
         verify(service, times(2)).postJson(eq("test/path"), anyMap(), eq("bad"));
     }

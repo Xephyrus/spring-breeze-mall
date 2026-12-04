@@ -18,8 +18,7 @@ import cn.lili.modules.system.entity.dos.Setting;
 import cn.lili.modules.system.entity.dto.WechatOfficialAccountSetting;
 import cn.lili.modules.system.entity.enums.SettingEnum;
 import cn.lili.modules.system.service.SettingService;
-import com.alibaba.fastjson2.JSON;
-import com.alibaba.fastjson2.JSONObject;
+import cn.lili.common.utils.JsonUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.http.HttpEntity;
@@ -32,6 +31,7 @@ import org.apache.http.impl.client.HttpClients;
 import org.apache.http.protocol.HTTP;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.JsonNode;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -116,13 +116,13 @@ public class WechatUtil {
             HttpResponse httpResponse = httpClient.execute(httpPost);
             HttpEntity httpEntity = httpResponse.getEntity();
             String content = new String(toByteArray(httpEntity.getContent()), StandardCharsets.UTF_8);
-            JSONObject jsonObject = JSON.parseObject(content);
-            Integer errcode = jsonObject.getInteger("errcode");
-            if (errcode != null && errcode != 0) {
+            JsonNode jsonObject = JsonUtil.parseTree(content);
+            JsonNode errcodeNode = jsonObject.path("errcode");
+            if (errcodeNode.isNumber() && errcodeNode.asInt() != 0) {
                 log.error("微信公众号二维码创建失败:{}", content);
                 throw new ServiceException(ResultCode.WECHAT_QRCODE_ERROR);
             }
-            String ticket = jsonObject.getString("ticket");
+            String ticket = jsonObject.path("ticket").asString(null);
             if (CharSequenceUtil.isBlank(ticket)) {
                 log.error("微信公众号二维码创建返回缺少ticket:{}", content);
                 throw new ServiceException(ResultCode.WECHAT_QRCODE_ERROR);
@@ -309,13 +309,13 @@ public class WechatUtil {
                 HttpResponse httpResponse = httpClient.execute(httpGet);
                 HttpEntity httpEntity = httpResponse.getEntity();
                 String content = new String(toByteArray(httpEntity.getContent()), StandardCharsets.UTF_8);
-                JSONObject jsonObject = JSON.parseObject(content);
-                Integer errcode = jsonObject.getInteger("errcode");
-                if (errcode != null && errcode != 0) {
+                JsonNode jsonObject = JsonUtil.parseTree(content);
+                JsonNode errcodeNode = jsonObject.path("errcode");
+                if (errcodeNode.isNumber() && errcodeNode.asInt() != 0) {
                     log.info("获取微信unionId失败 openId={}, resp={}", openId, content);
                     return null;
                 }
-                return jsonObject.getString("unionid");
+                return jsonObject.path("unionid").asString(null);
             }
         } catch (Exception e) {
             log.error("获取微信unionId异常 openId={}", openId, e);

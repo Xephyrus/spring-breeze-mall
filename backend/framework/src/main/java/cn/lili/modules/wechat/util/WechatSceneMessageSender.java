@@ -12,11 +12,12 @@ import cn.lili.modules.wechat.entity.dos.WechatMPMessage;
 import cn.lili.modules.wechat.entity.dos.WechatMessage;
 import cn.lili.modules.wechat.service.WechatMPMessageService;
 import cn.lili.modules.wechat.service.WechatMessageService;
-import com.alibaba.fastjson2.JSON;
+import cn.lili.common.utils.JsonUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.JsonNode;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -84,7 +85,7 @@ public class WechatSceneMessageSender {
             map.put("touser", connect.getUnionId());
             map.put("template_id", template.getCode());
             map.put("data", wechatMessageData.createData());
-            String content = postJson("https://api.weixin.qq.com/cgi-bin/message/template/send?access_token=" + token, JSON.toJSONString(map));
+            String content = postJson("https://api.weixin.qq.com/cgi-bin/message/template/send?access_token=" + token, JsonUtil.toJson(map));
             log.info("微信公众号模板消息发送结果：scene={}, memberId={}, result={}", sceneCode, memberId, content);
             checkResult("微信公众号模板消息", sceneCode, memberId, content);
         } catch (Exception e) {
@@ -119,8 +120,8 @@ public class WechatSceneMessageSender {
             }
             String token = wechatAccessTokenUtil.cgiAccessToken(ClientTypeEnum.WECHAT_MP);
 
-            List<String> paramArray = JSON.parseArray(template.getKeywords(), String.class);
-            List<String> texts = JSON.parseArray(template.getKeywordsText(), String.class);
+            List<String> paramArray = JsonUtil.parseArray(template.getKeywords(), String.class);
+            List<String> texts = JsonUtil.parseArray(template.getKeywordsText(), String.class);
             Map<String, String> data = new LinkedHashMap<>();
             for (int i = 0; i < paramArray.size(); i++) {
                 String key = paramArray.get(i).toLowerCase();
@@ -141,7 +142,7 @@ public class WechatSceneMessageSender {
             if (CharSequenceUtil.isNotBlank(page)) {
                 map.put("page", page);
             }
-            String content = postJson("https://api.weixin.qq.com/cgi-bin/message/subscribe/send?access_token=" + token, JSON.toJSONString(map));
+            String content = postJson("https://api.weixin.qq.com/cgi-bin/message/subscribe/send?access_token=" + token, JsonUtil.toJson(map));
             log.info("小程序订阅消息发送结果：scene={}, memberId={}, result={}", sceneCode, memberId, content);
             checkResult("小程序订阅消息", sceneCode, memberId, content);
         } catch (Exception e) {
@@ -161,8 +162,8 @@ public class WechatSceneMessageSender {
      */
     protected void checkResult(String channel, String sceneCode, String memberId, String content) {
         try {
-            Integer errcode = JSON.parseObject(content).getInteger("errcode");
-            if (errcode != null && errcode != 0) {
+            JsonNode result = JsonUtil.parseTree(content);
+            if (result != null && result.path("errcode").isNumber() && result.path("errcode").asInt() != 0) {
                 log.error("{}发送失败：scene={}, memberId={}, result={}", channel, sceneCode, memberId, content);
             }
         } catch (Exception e) {

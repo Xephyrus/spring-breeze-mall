@@ -1,7 +1,7 @@
 package cn.lili.modules.order.cart.render.impl;
 
 import cn.hutool.core.text.CharSequenceUtil;
-import com.alibaba.fastjson2.JSON;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.enums.PromotionTypeEnum;
 import cn.lili.common.utils.CurrencyUtil;
 import cn.lili.modules.goods.service.CategoryService;
@@ -74,7 +74,7 @@ public class CommissionRender implements CartRenderStep {
                 if (tradeDTO.getCartTypeEnum().equals(CartTypeEnum.POINTS) && tradeDTO.getSkuList().get(0).getPromotionMap() != null && !tradeDTO.getSkuList().get(0).getPromotionMap().isEmpty()) {
                     Optional<Map.Entry<String, Object>> pointsPromotions = tradeDTO.getSkuList().get(0).getPromotionMap().entrySet().stream().filter(i -> i.getKey().contains(PromotionTypeEnum.POINTS_GOODS.name())).findFirst();
                     if (pointsPromotions.isPresent()) {
-                        PointsGoods pointsGoods = JSON.parseObject(JSON.toJSONString(pointsPromotions.get().getValue()), PointsGoods.class);
+                        PointsGoods pointsGoods = JsonUtil.parseObject(JsonUtil.toJson(pointsPromotions.get().getValue()), PointsGoods.class);
                         priceDetailDTO.setSettlementPrice(pointsGoods.getSettlementPrice());
                     }
                 }
@@ -82,7 +82,7 @@ public class CommissionRender implements CartRenderStep {
                 else if (tradeDTO.getCartTypeEnum().equals(CartTypeEnum.BARGAIN) && tradeDTO.getSkuList().get(0).getPromotionMap() != null && !tradeDTO.getSkuList().get(0).getPromotionMap().isEmpty()) {
                     Optional<Map.Entry<String, Object>> bargainPromotions = tradeDTO.getSkuList().get(0).getPromotionMap().entrySet().stream().filter(i -> i.getKey().contains(PromotionTypeEnum.BARGAIN.name())).findFirst();
                     if (bargainPromotions.isPresent()) {
-                        BargainActivityGoods bargainActivityGoods = JSON.parseObject(JSON.toJSONString(bargainPromotions.get().getValue()) , BargainActivityGoods.class);
+                        BargainActivityGoods bargainActivityGoods = JsonUtil.parseObject(JsonUtil.toJson(bargainPromotions.get().getValue()) , BargainActivityGoods.class);
 
                         priceDetailDTO.setSettlementPrice(CurrencyUtil.add(bargainActivityGoods.getSettlementPrice(),priceDetailDTO.getBillPrice()));
                     }

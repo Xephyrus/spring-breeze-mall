@@ -2,7 +2,7 @@ package cn.lili.message;
 
 import cn.hutool.core.thread.ThreadFactoryBuilder;
 import cn.lili.common.properties.RocketmqCustomProperties;
-import com.alibaba.fastjson2.JSON;
+import cn.lili.common.utils.JsonUtil;
 import jakarta.annotation.PreDestroy;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -142,7 +142,7 @@ public class RedisQueueConsumer {
                     for (String json : readyMessages) {
                         Long removed = stringRedisTemplate.opsForZSet().remove(LiliMessageTemplate.DELAY_KEY, json);
                         if (removed != null && removed > 0) {
-                            QueueMessage message = JSON.parseObject(json, QueueMessage.class);
+                            QueueMessage message = JsonUtil.parseObject(json, QueueMessage.class);
                             if (message != null && message.getTopic() != null) {
                                 stringRedisTemplate.opsForList()
                                         .leftPush(LiliMessageTemplate.QUEUE_PREFIX + message.getTopic(), json);
@@ -164,7 +164,7 @@ public class RedisQueueConsumer {
     private void dispatchJson(String json) {
         QueueMessage message = null;
         try {
-            message = JSON.parseObject(json, QueueMessage.class);
+            message = JsonUtil.parseObject(json, QueueMessage.class);
             messageDispatcher.dispatch(message);
         } catch (Exception e) {
             log.error("dispatch message failed, json={}", json, e);
@@ -181,14 +181,14 @@ public class RedisQueueConsumer {
             int retryCount = message.getRetryCount() == null ? 0 : message.getRetryCount();
             if (retryCount < MAX_RETRY_COUNT) {
                 message.setRetryCount(retryCount + 1);
-                String retryJson = JSON.toJSONString(message);
+                String retryJson = JsonUtil.toJson(message);
                 long delaySeconds = getRetryDelaySeconds(retryCount + 1);
                 double score = Instant.now().getEpochSecond() + delaySeconds;
                 stringRedisTemplate.opsForZSet().add(LiliMessageTemplate.DELAY_KEY, retryJson, score);
                 log.warn("message dispatch failed, scheduled retry: topic={}, tag={}, retryCount={}, delaySeconds={}",
                         message.getTopic(), message.getTag(), message.getRetryCount(), delaySeconds);
             } else {
-                String failedJson = JSON.toJSONString(message);
+                String failedJson = JsonUtil.toJson(message);
                 stringRedisTemplate.opsForList().leftPush(FAILED_KEY, failedJson);
                 log.error("message exceeded max retry limit ({}), moved to dead letter queue: topic={}, tag={}",
                         MAX_RETRY_COUNT, message.getTopic(), message.getTag());

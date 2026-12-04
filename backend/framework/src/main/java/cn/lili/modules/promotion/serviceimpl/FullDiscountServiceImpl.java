@@ -3,7 +3,7 @@ package cn.lili.modules.promotion.serviceimpl;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.text.CharSequenceUtil;
-import com.alibaba.fastjson2.JSON;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.enums.PromotionTypeEnum;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
@@ -384,7 +384,7 @@ public class FullDiscountServiceImpl extends AbstractPromotionsServiceImpl<FullD
             fullDiscount.setGiftId(firstTierGiftIds);
         }
 
-        fullDiscount.setRulesJson(JSON.toJSONString(ruleList));
+        fullDiscount.setRulesJson(JsonUtil.toJson(ruleList));
         if (fullDiscount instanceof FullDiscountVO) {
             ((FullDiscountVO) fullDiscount).setRuleList(ruleList);
         }
@@ -406,7 +406,7 @@ public class FullDiscountServiceImpl extends AbstractPromotionsServiceImpl<FullD
         }
         if (CharSequenceUtil.isNotBlank(fullDiscount.getRulesJson())) {
             try {
-                List<FullDiscountRuleDTO> parsed = JSON.parseArray(fullDiscount.getRulesJson(), FullDiscountRuleDTO.class);
+                List<FullDiscountRuleDTO> parsed = JsonUtil.parseArray(fullDiscount.getRulesJson(), FullDiscountRuleDTO.class);
                 if (CollUtil.isNotEmpty(parsed)) {
                     return parsed;
                 }

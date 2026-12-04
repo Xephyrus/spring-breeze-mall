@@ -12,7 +12,7 @@ import cn.lili.listener.StoreMessageListener;
 import cn.lili.listener.WxChannelsGoodsSyncListener;
 import cn.lili.trigger.TimeTriggerConsumer;
 import cn.lili.trigger.model.TimeTriggerMsg;
-import com.alibaba.fastjson2.JSON;
+import cn.lili.common.utils.JsonUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
@@ -97,7 +97,7 @@ public class MessageDispatcher {
             }
             if (topicEquals(message, properties.getPromotionTopic())) {
                 timeTriggerConsumer.onMessage(
-                        JSON.parseObject(new String(message.getBody(), StandardCharsets.UTF_8), TimeTriggerMsg.class)
+                        JsonUtil.parseObject(new String(message.getBody(), StandardCharsets.UTF_8), TimeTriggerMsg.class)
                 );
                 return;
             }

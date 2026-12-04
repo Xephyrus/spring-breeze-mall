@@ -9,7 +9,7 @@ import cn.lili.modules.wechat.entity.vo.WechatOrderVO;
 import cn.lili.modules.wechat.mapper.WechatOrderSyncMapper;
 import cn.lili.modules.wechat.mapper.WechatOrderSyncLogMapper;
 import cn.lili.modules.wechat.service.WechatOrderSyncJournal;
-import com.alibaba.fastjson2.JSON;
+import cn.lili.common.utils.JsonUtil;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
@@ -128,8 +128,8 @@ class WechatOrderSyncJournalTest {
         assertEquals("A", view.getSn()); assertEquals(88.0, view.getFlowPrice());
         assertEquals("测试商品", view.getOrderItems().get(0).getName());
         assertEquals("UNCHECKED", view.getWechatSyncStatus());
-        assertTrue(JSON.toJSONString(view).contains("wechatSyncStatus"));
-        assertFalse(JSON.toJSONString(original).contains("wechatSync"));
+        assertTrue(JsonUtil.toJson(view).contains("wechatSyncStatus"));
+        assertFalse(JsonUtil.toJson(original).contains("wechatSync"));
         assertSame(original, source.getRecords().get(0));
     }
 

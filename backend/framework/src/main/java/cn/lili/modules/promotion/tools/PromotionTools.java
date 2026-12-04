@@ -4,7 +4,7 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DateTime;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.text.CharSequenceUtil;
-import com.alibaba.fastjson2.JSON;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.enums.PromotionTypeEnum;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
@@ -208,8 +208,8 @@ public class PromotionTools {
                             && !PromotionTypeEnum.isRetired(entry.getKey().split("-", 2)[0]))
                     .filter(i -> {
                 try {
-                    if (JSON.isValid(JSON.toJSONString(i.getValue()))) {
-                        BasePromotions basePromotions = JSON.parseObject(JSON.toJSONString(i.getValue()), BasePromotions.class);
+                    if (JsonUtil.isValid(JsonUtil.toJson(i.getValue()))) {
+                        BasePromotions basePromotions = JsonUtil.parseObject(JsonUtil.toJson(i.getValue()), BasePromotions.class);
                         if (basePromotions != null && basePromotions.getStartTime() != null && basePromotions.getEndTime() != null) {
                             return basePromotions.getStartTime().getTime() <= System.currentTimeMillis() && basePromotions.getEndTime().getTime() >= System.currentTimeMillis();
                         }

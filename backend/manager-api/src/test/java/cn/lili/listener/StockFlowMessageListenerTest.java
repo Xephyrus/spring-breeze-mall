@@ -5,7 +5,8 @@ import cn.lili.modules.stock.entity.dto.StockFlowMessage;
 import cn.lili.modules.stock.entity.enums.StockFlowDirectionEnum;
 import cn.lili.modules.stock.entity.enums.StockFlowTypeEnum;
 import cn.lili.modules.stock.service.StockFlowService;
-import com.alibaba.fastjson2.JSON;
+import cn.lili.common.utils.JsonUtil;
+import java.nio.charset.StandardCharsets;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -48,7 +49,7 @@ class StockFlowMessageListenerTest {
 
         QueueMessage queueMessage = new QueueMessage();
         queueMessage.setTopic("STOCK_FLOW_TOPIC");
-        queueMessage.setBody(JSON.toJSONBytes(flowMessage));
+        queueMessage.setBody(JsonUtil.toJson(flowMessage).getBytes(StandardCharsets.UTF_8));
 
         assertDoesNotThrow(() -> listener.onMessage(queueMessage));
         verify(stockFlowService).saveFlowFromMessage(any(StockFlowMessage.class));

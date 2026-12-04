@@ -14,9 +14,7 @@ import cn.lili.modules.wechat.mapper.WechatMPMessageMapper;
 import cn.lili.modules.wechat.service.WechatMPMessageService;
 import cn.lili.modules.wechat.util.WechatAccessTokenUtil;
 import cn.lili.mybatis.util.PageUtil;
-import com.alibaba.fastjson2.JSON;
-import com.alibaba.fastjson2.JSONArray;
-import com.alibaba.fastjson2.JSONObject;
+import cn.lili.common.utils.JsonUtil;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import lombok.AllArgsConstructor;
@@ -25,6 +23,7 @@ import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import tools.jackson.databind.JsonNode;
 
 import java.util.*;
 
@@ -69,20 +68,20 @@ public class WechatMPMessageServiceImpl extends ServiceImpl<WechatMPMessageMappe
             if (StringUtils.isNotEmpty(accessToken)) {
                 String context = HttpUtil.get(allMsgTpl + accessToken);
                 log.info("获取微信线上全部订阅模版：{}", context);
-                JSONObject jsonObject = JSON.parseObject(context);
-                if (jsonObject != null && jsonObject.getIntValue("errcode") == 0 && jsonObject.containsKey("data")) {
+                JsonNode jsonObject = JsonUtil.parseTree(context);
+                if (jsonObject != null && jsonObject.path("errcode").asInt() == 0 && jsonObject.has("data")) {
                     List<String> validTitles = new ArrayList<>();
                     List<String> validCodes = new ArrayList<>();
                     for (WechatMPMessageData d : tmpList) {
                         validTitles.add(d.getTitle());
                         validCodes.add(d.getDefaultCode());
                     }
-                    JSONArray dataArr = jsonObject.getJSONArray("data");
-                    for (int i = 0; i < dataArr.size(); i++) {
-                        JSONObject item = dataArr.getJSONObject(i);
-                        if (item != null && StringUtils.isNotEmpty(item.getString("title")) && StringUtils.isNotEmpty(item.getString("priTmplId"))) {
-                            String rTitle = item.getString("title").trim();
-                            String rPriTmplId = item.getString("priTmplId").trim();
+                    for (JsonNode item : jsonObject.path("data")) {
+                        String title = item.path("title").asString();
+                        String priTmplId = item.path("priTmplId").asString();
+                        if (StringUtils.isNotEmpty(title) && StringUtils.isNotEmpty(priTmplId)) {
+                            String rTitle = title.trim();
+                            String rPriTmplId = priTmplId.trim();
                             if (validTitles.contains(rTitle) || validCodes.contains(rPriTmplId)) {
                                 remoteTitleToPriTmplId.put(rTitle, rPriTmplId);
                             } else {
@@ -114,10 +113,9 @@ public class WechatMPMessageServiceImpl extends ServiceImpl<WechatMPMessageMappe
                     Map<String, Object> params = new HashMap<>(4);
                     params.put("tid", tplData.getTid());
                     String keywordsItems = HttpUtil.get(keywords + accessToken, params);
-                    JSONObject kwJson = JSON.parseObject(keywordsItems);
-                    if (kwJson != null && kwJson.getIntValue("errcode") == 0 && kwJson.containsKey("data")) {
-                        JSONArray jsonArray = kwJson.getJSONArray("data");
-                        List<WechatMessageKeyword> keywordArray = JSON.parseArray(JSON.toJSONString(jsonArray), WechatMessageKeyword.class);
+                    JsonNode kwJson = JsonUtil.parseTree(keywordsItems);
+                    if (kwJson != null && kwJson.path("errcode").asInt() == 0 && kwJson.has("data")) {
+                        List<WechatMessageKeyword> keywordArray = JsonUtil.parseArray(kwJson.path("data").toString(), WechatMessageKeyword.class);
                         List<String> kids = new ArrayList<>(tplData.getKeyWord().size());
                         List<String> kidTexts = new ArrayList<>(tplData.getKeyWord().size());
                         keywordLoop:
@@ -139,9 +137,9 @@ public class WechatMPMessageServiceImpl extends ServiceImpl<WechatMPMessageMappe
                             addParams.put("sceneDesc", tplData.getSceneDesc());
                             String content = HttpUtils.doPostWithJson(addTpl + accessToken, addParams);
                             log.info("自动向微信添加订阅模版参数:{}, 响应:{}", addParams, content);
-                            JSONObject tplContent = JSON.parseObject(content);
-                            if (tplContent != null && tplContent.containsKey("priTmplId")) {
-                                finalCode = tplContent.getString("priTmplId");
+                            JsonNode tplContent = JsonUtil.parseTree(content);
+                            if (tplContent != null && tplContent.has("priTmplId")) {
+                                finalCode = tplContent.path("priTmplId").asString();
                                 finalKidTexts = kidTexts;
                             }
                         }
@@ -154,8 +152,8 @@ public class WechatMPMessageServiceImpl extends ServiceImpl<WechatMPMessageMappe
             wechatMPMessage.setName(tplData.getTitle());
             wechatMPMessage.setTemplateId(tplData.getTid());
             wechatMPMessage.setCode(finalCode);
-            wechatMPMessage.setKeywords(JSON.toJSONString(tplData.getKeyWord()));
-            wechatMPMessage.setKeywordsText(JSON.toJSONString(finalKidTexts));
+            wechatMPMessage.setKeywords(JsonUtil.toJson(tplData.getKeyWord()));
+            wechatMPMessage.setKeywordsText(JsonUtil.toJson(finalKidTexts));
             wechatMPMessage.setEnable(true);
             wechatMPMessage.setOrderStatus(tplData.getOrderStatus());
             wechatMPMessage.setSceneCode(tplData.getSceneCode());

@@ -25,9 +25,7 @@ import cn.lili.modules.wechat.service.WechatOrderSyncJournal;
 import cn.lili.modules.wechat.support.WechatOrderShippingBuilder;
 import cn.lili.modules.wechat.support.WechatOrderSyncException;
 import cn.lili.modules.wechat.util.WechatAccessTokenUtil;
-import com.alibaba.fastjson2.JSON;
-import com.alibaba.fastjson2.JSONObject;
-import com.alibaba.fastjson2.JSONWriter;
+import cn.lili.common.utils.JsonUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import org.redisson.api.RLock;
 import org.redisson.api.RedissonClient;
@@ -35,6 +33,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.JsonNode;
 
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
@@ -123,7 +122,7 @@ public class WechatMPServiceImpl implements WechatMPService {
                         || (!blank(sync.getMchId()) && !sync.getMchId().equals(payment.getMchId()))) {
                     throw failure("PAYMENT_CONFIG_CHANGED", "当前小程序或商户号与同步快照不一致，请核查历史支付配置");
                 }
-                if (!doPostWithJson("wxa/sec/order/is_trade_managed", Map.of("appid", payment.getMpAppId())).getBooleanValue("is_trade_managed")) {
+                if (!doPostWithJson("wxa/sec/order/is_trade_managed", Map.of("appid", payment.getMpAppId())).path("is_trade_managed").asBoolean()) {
                     throw pending("NOT_MANAGED", "微信侧尚未开通发货信息管理");
                 }
                 if ("SHIPPING".equals(operation)) {
@@ -135,7 +134,8 @@ public class WechatMPServiceImpl implements WechatMPService {
                     if (connect == null || blank(connect.getUnionId())) throw failure("MISSING_OPENID", "支付会员的小程序身份关联缺失，请核查");
                     request.put("order_key", Map.of("order_number_type", 2, "transaction_id", order.getReceivableNo()));
                     request.put("payer", Map.of("openid", connect.getUnionId()));
-                    String hash = DigestUtil.sha256Hex(JSON.toJSONString(request, JSONWriter.Feature.SortMapEntriesByKeys));
+                    // 哈希输入必须键有序，重试与成功快照才能判定为同版本
+                    String hash = DigestUtil.sha256Hex(JsonUtil.toCanonicalJson(request));
                     log.setRequestHash(hash);
                     log.setSummary(summary(group, request));
                     if (hash.equals(sync.getSuccessHash())) {
@@ -205,7 +205,7 @@ public class WechatMPServiceImpl implements WechatMPService {
     private boolean isOrderAutoUploadEnabled() {
         Setting setting = settingService.get(SettingEnum.ORDER_SETTING.name());
         if (setting == null || blank(setting.getSettingValue())) return true;
-        OrderSetting value = JSON.parseObject(setting.getSettingValue(), OrderSetting.class);
+        OrderSetting value = JsonUtil.parseObject(setting.getSettingValue(), OrderSetting.class);
         return value == null || !Boolean.FALSE.equals(value.getWechatOrderAutoUploadEnabled());
     }
 
@@ -213,7 +213,7 @@ public class WechatMPServiceImpl implements WechatMPService {
     private WechatPaymentSetting paymentSetting() {
         Setting setting = settingService.get(SettingEnum.WECHAT_PAYMENT.name());
         WechatPaymentSetting value = setting == null || blank(setting.getSettingValue()) ? null
-                : JSON.parseObject(setting.getSettingValue(), WechatPaymentSetting.class);
+                : JsonUtil.parseObject(setting.getSettingValue(), WechatPaymentSetting.class);
         if (value == null || blank(value.getMpAppId()) || blank(value.getMchId())) throw failure("MISSING_CONFIG", "小程序 AppID 或微信支付商户号未配置");
         return value;
     }
@@ -221,13 +221,12 @@ public class WechatMPServiceImpl implements WechatMPService {
     /** 查询微信物流编码；同次执行内由调用方按名称缓存，不将未匹配物流强行提交。 */
     private String deliveryCode(String name, Map<String, String> codes) {
         if (codes.isEmpty()) {
-            JSONObject response = doPostWithJson("cgi-bin/express/delivery/open_msg/get_delivery_list", Map.of());
-            if (response.getJSONArray("delivery_list") != null) {
-                for (Object raw : response.getJSONArray("delivery_list")) {
-                    JSONObject delivery = JSON.parseObject(JSON.toJSONString(raw));
-                    if (!blank(delivery.getString("delivery_name")) && !blank(delivery.getString("delivery_id"))) {
-                        codes.put(delivery.getString("delivery_name"), delivery.getString("delivery_id"));
-                    }
+            JsonNode response = doPostWithJson("cgi-bin/express/delivery/open_msg/get_delivery_list", Map.of());
+            for (JsonNode delivery : response.path("delivery_list")) {
+                String deliveryName = text(delivery, "delivery_name");
+                String deliveryId = text(delivery, "delivery_id");
+                if (!blank(deliveryName) && !blank(deliveryId)) {
+                    codes.put(deliveryName, deliveryId);
                 }
             }
         }
@@ -239,31 +238,41 @@ public class WechatMPServiceImpl implements WechatMPService {
      * 调用微信接口，15 秒超时；仅令牌失效允许刷新重试一次，URL 每次重新构造。
      * 不记录含令牌的 URL 或响应正文；仅明确 errcode=0 视作受理成功。
      */
-    protected JSONObject doPostWithJson(String path, Map<String, ?> request) {
+    protected JsonNode doPostWithJson(String path, Map<String, ?> request) {
         for (int attempt = 0; attempt < 2; attempt++) {
             String token = wechatAccessTokenUtil.cgiAccessToken(ClientTypeEnum.WECHAT_MP);
             if (blank(token)) throw failure("MISSING_TOKEN", "未获取到小程序访问令牌，请检查配置");
-            JSONObject result = postJson(path, request, token);
-            if (result == null || !result.containsKey("errcode")) throw failure("INVALID_RESPONSE", "微信响应缺少结果码，请核查后重试");
-            String code = result.getString("errcode");
+            JsonNode result = postJson(path, request, token);
+            if (result == null || !result.has("errcode")) throw failure("INVALID_RESPONSE", "微信响应缺少结果码，请核查后重试");
+            String code = text(result, "errcode");
             if ("0".equals(code)) return result;
             if (attempt == 0 && Set.of("40001", "40014", "42001").contains(code)) {
                 wechatAccessTokenUtil.removeAccessToken(ClientTypeEnum.WECHAT_MP);
                 continue;
             }
-            throw failure(code, "微信接口拒绝：" + safeMessage(result.getString("errmsg")));
+            throw failure(code, "微信接口拒绝：" + safeMessage(text(result, "errmsg")));
         }
         throw failure("TOKEN_EXPIRED", "微信访问令牌刷新后仍失效");
     }
 
     /** 单次 HTTP 调用，不输出带令牌 URL 或原始响应；令牌重试由外层统一限制次数。 */
-    protected JSONObject postJson(String path, Map<String, ?> request, String token) {
+    protected JsonNode postJson(String path, Map<String, ?> request, String token) {
         try (HttpResponse response = HttpRequest.post("https://api.weixin.qq.com/" + path + "?access_token=" + token)
                 .timeout(15000).header("Content-Type", "application/json")
-                .body(JSON.toJSONString(request)).execute()) {
+                .body(JsonUtil.toJson(request)).execute()) {
             if (!response.isOk()) throw failure("HTTP_" + response.getStatus(), "微信接口 HTTP 请求未成功，请核查后重试");
-            return JSON.parseObject(response.body());
+            return JsonUtil.parseTree(response.body());
         }
+    }
+
+    /**
+     * 取字段文本，语义对齐原 fastjson 的 {@code getString}：字段缺失或为 JSON null 时返回 null，
+     * 避免把结果码与错误文案改写成空串。
+     */
+    private static String text(JsonNode node, String field) {
+        if (node == null) return null;
+        JsonNode value = node.path(field);
+        return value.isMissingNode() || value.isNull() ? null : value.asString();
     }
 
     /** 日志摘要仅含商城订单号和配送数量，不保留收货地址、OpenID 或完整物流请求。 */

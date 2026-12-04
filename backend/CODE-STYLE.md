@@ -128,8 +128,7 @@ Cache<Object> cache = ...;
 
 ## 6. 日志与异常
 
-```java
-// ✅ 用 @Slf4j 的 log，占位符形式，禁止字符串拼接
+```java// ✅ 用 @Slf4j 的 log，占位符形式，禁止字符串拼接
 log.info("订单 {} 状态变更 {} -> {}", orderSn, from, to);
 
 // ❌
@@ -226,3 +225,24 @@ cd backend
 - [ ] 新增的 `Wrapper` / `Page` 都带了类型参数，或使用了 `<T>` helper / `Wrapper<?>`
 - [ ] 新增的 `@SuppressWarnings` 都写了理由注释
 - [ ] 没有把 `backend/pom.xml` 的临时 lint 参数提交上去
+
+---
+
+## 11. JSON 序列化与反序列化
+
+**统一用 `cn.lili.common.utils.JsonUtil`（Jackson 3），不要再引入任何第三方 JSON 库。**
+
+- 2026-12 已把 fastjson2 从代码里清干净（76 个文件 / 146 处调用），依赖也从 `framework/pom.xml` 移除；
+  `backend/scripts/check-json-deps.mjs` 会拦住重新引入。
+- `JsonUtil` 已按 fastjson 的历史输出对齐，不要绕过它直接 new `ObjectMapper`：
+  - 省略 null 字段（Jackson 默认会输出）
+  - 字段按字母序（fastjson 默认，Jackson 默认按声明序）
+  - 日期输出 `yyyy-MM-dd HH:mm:ss`、时区 `Asia/Shanghai`
+  - 未知字段忽略、未知枚举读成 `null`（历史数据里有已删除的枚举值）
+- 需要**稳定字节**（哈希/签名/幂等键）用 `JsonUtil.toCanonicalJson(...)`，它会把 Map 键排序；
+  普通落库/MQ 用 `JsonUtil.toJson(...)` 即可。
+- 只读几个字段时用 `JsonUtil.parseTree(...)` 返回的 `JsonNode`（`path("k").asString()/asInt()`），
+  不要为了取一个值就建 DTO；反过来，结构固定的报文优先建 DTO，别用动态 Map 糊。
+- **禁止**把 Jackson 的 `JsonNode` 放进实体/MQ 消息/缓存值：那会把 JSON 库类型泄漏到数据契约里。
+  需要保留动态结构时用 `Map<String,Object>` / `List<Map<String,Object>>`。
+- 缓存序列化器是 `JacksonRedisSerializer`（带 `@class` 类型信息 + 脏数据兜底），不要自己写 `RedisSerializer`。

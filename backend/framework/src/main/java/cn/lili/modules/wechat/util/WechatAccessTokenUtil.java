@@ -1,8 +1,7 @@
 package cn.lili.modules.wechat.util;
 
 import cn.hutool.http.HttpUtil;
-import com.alibaba.fastjson2.JSON;
-import com.alibaba.fastjson2.JSONObject;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.cache.Cache;
 import cn.lili.cache.CachePrefix;
 import cn.lili.common.enums.ClientTypeEnum;
@@ -18,6 +17,7 @@ import com.google.gson.Gson;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.JsonNode;
 
 /**
  * 微信API交互token
@@ -71,11 +71,11 @@ public class WechatAccessTokenUtil {
             String content = HttpUtil.get("https://api.weixin.qq.com/cgi-bin/token?grant_type=client_credential" +
                     "&appid=" + item.getAppId() + "&secret=" + item.getAppSecret());
 
-            JSONObject object = JSON.parseObject(content);
-            log.info("token获取【" + clientTypeEnum.name() + "】返回" + object.toString());
-            String accessToken = object.getString("access_token");
+            JsonNode object = JsonUtil.parseTree(content);
+            log.info("token获取【" + clientTypeEnum.name() + "】返回" + object);
+            String accessToken = object.path("access_token").asString(null);
             cache.put(CachePrefix.WECHAT_CGI_ACCESS_TOKEN.getPrefix() + clientTypeEnum.name(),
-                    object.getString("access_token"), object.getLong("expires_in"));
+                    accessToken, longValue(object, "expires_in"));
             return accessToken;
         } else {
             log.error("获取token客户端异常" + clientTypeEnum.name());
@@ -99,10 +99,9 @@ public class WechatAccessTokenUtil {
         try {
             String content = new HttpUtils().get("https://api.weixin.qq.com/cgi-bin/ticket/getticket?access_token=" + accessToken + "&type=jsapi");
 
-           JSONObject object = JSON.parseObject(content);
-            String ticket = object.getString("ticket");
-            Long expires = object.getLong("expires_in");
-            cache.put(CachePrefix.WECHAT_JS_API_TOKEN.getPrefix() + clientTypeEnum.name(), ticket, expires);
+            JsonNode object = JsonUtil.parseTree(content);
+            String ticket = object.path("ticket").asString(null);
+            cache.put(CachePrefix.WECHAT_JS_API_TOKEN.getPrefix() + clientTypeEnum.name(), ticket, longValue(object, "expires_in"));
             return ticket;
         } catch (Exception e) {
             log.error("微信JsApi签名异常", e);
@@ -117,6 +116,15 @@ public class WechatAccessTokenUtil {
      */
     public void removeAccessToken(ClientTypeEnum clientTypeEnum) {
         cache.remove(CachePrefix.WECHAT_CGI_ACCESS_TOKEN.getPrefix() + clientTypeEnum.name());
+    }
+
+    /**
+     * 取数值字段；缺失或非数字返回 null，与原先 fastjson 的 {@code getLong} 一致。
+     * 返回 null 而不是 0，避免把「接口没给有效期」误当成 0 秒缓存。
+     */
+    private static Long longValue(JsonNode object, String field) {
+        JsonNode value = object.path(field);
+        return value.isNumber() ? value.asLong() : null;
     }
 
 }

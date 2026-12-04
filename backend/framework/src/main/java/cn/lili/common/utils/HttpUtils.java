@@ -16,7 +16,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Iterator;
 import java.util.Map;
 
-import com.alibaba.fastjson2.JSON;
+import cn.lili.common.utils.JsonUtil;
 
 /**
  * HTTP 工具类
@@ -162,7 +162,7 @@ public class HttpUtils {
         HttpURLConnection urlConn = null;
         try {
             urlConn = createJsonPostConnection(reqUrl);
-            byte[] body = JSON.toJSONString(object).getBytes(StandardCharsets.UTF_8);
+            byte[] body = JsonUtil.toJson(object).getBytes(StandardCharsets.UTF_8);
             try (OutputStream out = urlConn.getOutputStream()) {
                 out.write(body);
                 out.flush();

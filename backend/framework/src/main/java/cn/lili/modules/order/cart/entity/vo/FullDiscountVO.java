@@ -2,7 +2,7 @@ package cn.lili.modules.order.cart.entity.vo;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.text.CharSequenceUtil;
-import com.alibaba.fastjson2.JSON;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.modules.promotion.entity.dos.FullDiscount;
 import cn.lili.modules.promotion.entity.dos.PromotionGoods;
 import cn.lili.modules.promotion.entity.dto.FullDiscountGiftItem;
@@ -65,7 +65,7 @@ public class FullDiscountVO extends FullDiscount {
         }
         if (CollUtil.isEmpty(this.ruleList) && CharSequenceUtil.isNotBlank(this.getRulesJson())) {
             try {
-                this.ruleList = JSON.parseArray(this.getRulesJson(), FullDiscountRuleDTO.class);
+                this.ruleList = JsonUtil.parseArray(this.getRulesJson(), FullDiscountRuleDTO.class);
             } catch (Exception ignored) {
                 this.ruleList = new ArrayList<>();
             }

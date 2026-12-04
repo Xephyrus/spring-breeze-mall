@@ -4,8 +4,7 @@ package cn.lili.modules.distribution.entity.dos;
 import cn.lili.modules.distribution.entity.enums.DistributionGoodsAuthEnum;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.mybatis.BaseIdEntity;
-import com.alibaba.fastjson2.JSON;
-import com.alibaba.fastjson2.JSONObject;
+import cn.lili.common.utils.JsonUtil;
 import com.baomidou.mybatisplus.annotation.FieldFill;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
@@ -20,6 +19,7 @@ import lombok.NoArgsConstructor;
 import org.springframework.data.annotation.CreatedBy;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.format.annotation.DateTimeFormat;
+import tools.jackson.databind.JsonNode;
 
 import java.util.Date;
 import java.util.Map;
@@ -101,10 +101,12 @@ public class DistributionGoods extends BaseIdEntity {
         this.goodsName = goodsSku.getGoodsName();
         this.skuId = goodsSku.getId();
         this.specs = "";
-        JSONObject jsonObject = JSON.parseObject(goodsSku.getSpecs());
-        for (Map.Entry<String, Object> entry : jsonObject.entrySet()) {
+        // 规格值可能是数组/对象，容器按 JSON 文本取值，保证 specs 展示串与旧 fastjson 输出一致
+        JsonNode specsNode = JsonUtil.parseTree(goodsSku.getSpecs());
+        for (Map.Entry<String, JsonNode> entry : specsNode.properties()) {
             if (!"images".equals(entry.getKey())) {
-                this.specs = this.specs + entry.getKey() + ":" + entry.getValue() + " ";
+                JsonNode value = entry.getValue();
+                this.specs = this.specs + entry.getKey() + ":" + (value.isContainer() ? value.toString() : value.asString()) + " ";
             }
         }
 

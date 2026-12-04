@@ -1,7 +1,7 @@
 package cn.lili.modules.order.order.entity.dos;
 
 import cn.hutool.core.text.CharSequenceUtil;
-import com.alibaba.fastjson2.JSON;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.enums.ClientTypeEnum;
 import cn.lili.common.enums.PromotionTypeEnum;
 import cn.lili.common.security.sensitive.Sensitive;
@@ -378,14 +378,14 @@ public class Order extends BaseEntity {
     public PriceDetailDTO getPriceDetailDTO() {
 
         try {
-            return JSON.parseObject(priceDetail, PriceDetailDTO.class);
+            return JsonUtil.parseObject(priceDetail, PriceDetailDTO.class);
         } catch (Exception e) {
             return null;
         }
     }
 
     public void setPriceDetailDTO(PriceDetailDTO priceDetail) {
-        this.priceDetail = JSON.toJSONString(priceDetail);
+        this.priceDetail = JsonUtil.toJson(priceDetail);
     }
 
 

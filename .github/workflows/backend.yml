@@ -63,6 +63,11 @@ jobs:
       - name: Check dependency downgrades
         run: node backend/scripts/check-dependency-downgrades.mjs
 
+      # JSON 依赖守门：业务代码已统一用 Jackson（JsonUtil），不允许再出现 fastjson2；
+      # 支付宝 SDK 带入的 fastjson 必须是 _noneautotype 加固版（曾因我们自己的版本锁定被覆盖回普通版）
+      - name: Check JSON dependencies
+        run: node backend/scripts/check-json-deps.mjs
+
       # 四个模块一起跑：framework 871 例 + manager-api 96 + buyer-api 58 + im-api 19
       # framework 是共享层、测试最密（约 1 分钟）；三个 api 模块此前从未进 CI。
       # 说明：

@@ -1,7 +1,7 @@
 package cn.lili.cache.config.redis;
 
 import cn.hutool.crypto.digest.DigestUtil;
-import com.alibaba.fastjson2.JSON;
+import cn.lili.common.utils.JsonUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.config.BeanDefinition;
 import org.springframework.cache.Cache;
@@ -33,7 +33,7 @@ public class RedisCachingConfigurer implements CachingConfigurer {
             for (int i = 0; i < params.length; i++) {
                 container.put(String.valueOf(i), params[i]);
             }
-            return DigestUtil.sha256Hex(JSON.toJSONString(container));
+            return DigestUtil.sha256Hex(JsonUtil.toJson(container));
         };
     }
 

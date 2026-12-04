@@ -1,6 +1,6 @@
 package cn.lili.message;
 
-import com.alibaba.fastjson2.JSON;
+import cn.lili.common.utils.JsonUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.messaging.Message;
@@ -109,7 +109,7 @@ public class LiliMessageTemplate {
                     parsed.tag(),
                     toBody(payload)
             );
-            String json = JSON.toJSONString(queueMessage);
+            String json = JsonUtil.toJson(queueMessage);
             if (delaySeconds != null && delaySeconds > 0) {
                 double score = Instant.now().getEpochSecond() + delaySeconds;
                 stringRedisTemplate.opsForZSet().add(DELAY_KEY, json, score);
@@ -134,7 +134,7 @@ public class LiliMessageTemplate {
         if (realPayload instanceof String text) {
             return text.getBytes(StandardCharsets.UTF_8);
         }
-        return JSON.toJSONString(realPayload).getBytes(StandardCharsets.UTF_8);
+        return JsonUtil.toJson(realPayload).getBytes(StandardCharsets.UTF_8);
     }
 
     private SendResult successResult() {

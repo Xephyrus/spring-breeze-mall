@@ -64,6 +64,16 @@ final class JsonDateTimeModule {
         public void serialize(Date value, JsonGenerator gen, SerializationContext ctxt) throws JacksonException {
             gen.writeString(formatter.format(value.toInstant()));
         }
+        @Override
+        public void serializeWithType(Date value, JsonGenerator gen, SerializationContext ctxt,
+                                      tools.jackson.databind.jsontype.TypeSerializer typeSer) throws JacksonException {
+            // 缓存序列化器开启了 default typing，带类型的序列化必须显式实现，
+            // 否则 Jackson 会抛 "Type id handling not implemented"（曾经导致商品详情 400）
+            tools.jackson.core.type.WritableTypeId typeId =
+                    typeSer.writeTypePrefix(gen, ctxt, typeSer.typeId(value, JsonToken.VALUE_STRING));
+            serialize(value, gen, ctxt);
+            typeSer.writeTypeSuffix(gen, ctxt, typeId);
+        }
     }
 
     private static final class DateDeserializer extends ValueDeserializer<Date> {
@@ -102,6 +112,16 @@ final class JsonDateTimeModule {
         public void serialize(LocalDateTime value, JsonGenerator gen, SerializationContext ctxt) throws JacksonException {
             gen.writeString(formatter.format(value));
         }
+        @Override
+        public void serializeWithType(LocalDateTime value, JsonGenerator gen, SerializationContext ctxt,
+                                      tools.jackson.databind.jsontype.TypeSerializer typeSer) throws JacksonException {
+            // 缓存序列化器开启了 default typing，带类型的序列化必须显式实现，
+            // 否则 Jackson 会抛 "Type id handling not implemented"（曾经导致商品详情 400）
+            tools.jackson.core.type.WritableTypeId typeId =
+                    typeSer.writeTypePrefix(gen, ctxt, typeSer.typeId(value, JsonToken.VALUE_STRING));
+            serialize(value, gen, ctxt);
+            typeSer.writeTypeSuffix(gen, ctxt, typeId);
+        }
     }
 
     private static final class LocalDateTimeDeserializer extends ValueDeserializer<LocalDateTime> {
@@ -132,6 +152,16 @@ final class JsonDateTimeModule {
         @Override
         public void serialize(LocalDate value, JsonGenerator gen, SerializationContext ctxt) throws JacksonException {
             gen.writeString(FORMATTER.format(value));
+        }
+        @Override
+        public void serializeWithType(LocalDate value, JsonGenerator gen, SerializationContext ctxt,
+                                      tools.jackson.databind.jsontype.TypeSerializer typeSer) throws JacksonException {
+            // 缓存序列化器开启了 default typing，带类型的序列化必须显式实现，
+            // 否则 Jackson 会抛 "Type id handling not implemented"（曾经导致商品详情 400）
+            tools.jackson.core.type.WritableTypeId typeId =
+                    typeSer.writeTypePrefix(gen, ctxt, typeSer.typeId(value, JsonToken.VALUE_STRING));
+            serialize(value, gen, ctxt);
+            typeSer.writeTypeSuffix(gen, ctxt, typeId);
         }
     }
 

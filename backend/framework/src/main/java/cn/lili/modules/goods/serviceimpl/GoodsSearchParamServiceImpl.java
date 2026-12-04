@@ -11,7 +11,7 @@ import cn.lili.modules.goods.mapper.GoodsMapper;
 import cn.lili.modules.goods.mapper.GoodsSearchParamMapper;
 import cn.lili.modules.goods.service.GoodsSearchParamService;
 import cn.lili.modules.goods.support.GoodsSearchParamParser;
-import com.alibaba.fastjson2.JSON;
+import cn.lili.common.utils.JsonUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
@@ -292,7 +292,7 @@ public class GoodsSearchParamServiceImpl extends ServiceImpl<GoodsSearchParamMap
             return false;
         }
         try {
-            JSON.parseArray(paramsJson);
+            JsonUtil.parseArray(paramsJson, Object.class);
             return false;
         } catch (Exception e) {
             return true;

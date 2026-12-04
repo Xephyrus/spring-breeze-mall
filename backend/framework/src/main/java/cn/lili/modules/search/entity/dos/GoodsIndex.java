@@ -3,7 +3,7 @@ package cn.lili.modules.search.entity.dos;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.entity.dto.GoodsParamsItemDTO;
 import cn.lili.modules.promotion.tools.PromotionTools;
-import com.alibaba.fastjson2.JSON;
+import cn.lili.common.utils.JsonUtil;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -13,6 +13,7 @@ import lombok.experimental.Accessors;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -193,10 +194,44 @@ public class GoodsIndex implements Serializable {
     }
 
     public Map<String, Object> getOriginPromotionMap() {
-        return JSON.parseObject(this.promotionMapJson);
+        return parsePromotionMap(this.promotionMapJson);
     }
 
     public Map<String, Object> getPromotionMap() {
-        return PromotionTools.filterInvalidPromotionsMap(JSON.parseObject(this.promotionMapJson));
+        return PromotionTools.filterInvalidPromotionsMap(parsePromotionMap(this.promotionMapJson));
+    }
+
+    /**
+     * 促销活动值的两种用法都必须保留：调用方既会用 {@code JsonUtil.toJson(value)} 序列化，
+     * 也会直接 {@code value.toString()} 当 JSON 文本解析。Jackson 的 JsonNode 能满足两者，
+     * 但购物车会把整个 TradeDTO 写入 Redis，序列化器只允许还原 {@code java.util.}/{@code cn.lili.}
+     * 前缀的类型，JsonNode 会被拒绝。因此这里用 Map 子类承载：本身是普通 Map，toString 输出 JSON。
+     */
+    private static Map<String, Object> parsePromotionMap(String promotionMapJson) {
+        Map<String, Object> raw = JsonUtil.parseMap(promotionMapJson);
+        if (raw == null) {
+            return null;
+        }
+        Map<String, Object> promotionMap = new LinkedHashMap<>(raw.size());
+        for (Map.Entry<String, Object> entry : raw.entrySet()) {
+            Object value = entry.getValue();
+            if (value instanceof Map<?, ?> nested) {
+                PromotionValue promotionValue = new PromotionValue();
+                for (Map.Entry<?, ?> field : nested.entrySet()) {
+                    promotionValue.put(String.valueOf(field.getKey()), field.getValue());
+                }
+                value = promotionValue;
+            }
+            promotionMap.put(entry.getKey(), value);
+        }
+        return promotionMap;
+    }
+
+    /** 促销活动对象：普通 Map，但 toString 输出 JSON，兼容按字符串解析活动信息的调用方。 */
+    public static class PromotionValue extends LinkedHashMap<String, Object> {
+        @Override
+        public String toString() {
+            return JsonUtil.toJson(this);
+        }
     }
 }

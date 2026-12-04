@@ -8,9 +8,9 @@ import cn.lili.common.exception.ServiceException;
 import cn.lili.modules.payment.kit.core.PaymentHttpResponse;
 import cn.lili.modules.payment.kit.core.enums.RequestMethodEnums;
 import cn.lili.modules.payment.kit.core.enums.SignType;
-import com.alibaba.fastjson2.JSON;
-import com.alibaba.fastjson2.JSONObject;
+import cn.lili.common.utils.JsonUtil;
 import lombok.extern.slf4j.Slf4j;
+import tools.jackson.databind.JsonNode;
 
 import java.io.BufferedInputStream;
 import java.io.InputStream;
@@ -665,11 +665,10 @@ public class WxPayKit {
             boolean verifySignature = WxPayKit.verifySignature(signature, body, nonce, timestamp, certificate.getPublicKey());
             if (verifySignature) {
 
-                JSONObject resultObject = JSON.parseObject(body);
-                JSONObject resource = resultObject.getJSONObject("resource");
-                String cipherText = resource.getString("ciphertext");
-                String nonceStr = resource.getString("nonce");
-                String associatedData = resource.getString("associated_data");
+                JsonNode resource = JsonUtil.parseTree(body).path("resource");
+                String cipherText = resource.path("ciphertext").asString();
+                String nonceStr = resource.path("nonce").asString();
+                String associatedData = resource.path("associated_data").asString();
 
                 AesUtil aesUtil = new AesUtil(key.getBytes(StandardCharsets.UTF_8));
                 //密文解密
@@ -703,11 +702,10 @@ public class WxPayKit {
             boolean verifySignature = WxPayKit.verifySignature(signature, body, nonce, timestamp, certificate.getPublicKey());
             if (verifySignature) {
 
-                JSONObject resultObject = JSON.parseObject(body);
-                JSONObject resource = resultObject.getJSONObject("resource");
-                String cipherText = resource.getString("ciphertext");
-                String nonceStr = resource.getString("nonce");
-                String associatedData = resource.getString("associated_data");
+                JsonNode resource = JsonUtil.parseTree(body).path("resource");
+                String cipherText = resource.path("ciphertext").asString();
+                String nonceStr = resource.path("nonce").asString();
+                String associatedData = resource.path("associated_data").asString();
 
                 AesUtil aesUtil = new AesUtil(key.getBytes(StandardCharsets.UTF_8));
                 //密文解密

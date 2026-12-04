@@ -5,7 +5,7 @@ import cn.lili.modules.message.entity.dos.MemberMessage;
 import cn.lili.modules.message.entity.dos.Message;
 import cn.lili.modules.message.service.MemberMessageService;
 import cn.lili.modules.message.service.StoreMessageService;
-import com.alibaba.fastjson2.JSON;
+import cn.lili.common.utils.JsonUtil;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -62,7 +62,7 @@ class NoticeSendMessageListenerTest {
         message.setUserNames(new String[]{"客户"});
 
         listener.onMessage(new QueueMessage("notice-send", "MESSAGE",
-                JSON.toJSONBytes(message)));
+                JsonUtil.toJson(message).getBytes(StandardCharsets.UTF_8)));
 
         ArgumentCaptor<List<MemberMessage>> saved = ArgumentCaptor.forClass(List.class);
         verify(memberMessages).save(saved.capture());

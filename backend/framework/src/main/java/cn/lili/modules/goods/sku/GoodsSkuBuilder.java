@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.*;
 
-import com.alibaba.fastjson2.JSON;
+import cn.lili.common.utils.JsonUtil;
 
 /**
  * @author paulG
@@ -100,7 +100,7 @@ public class GoodsSkuBuilder {
         goodsSku.setPrice(Convert.toDouble(skuInfo.get("price"), 0D));
         goodsSku.setCost(Convert.toDouble(skuInfo.get("cost"), 0D));
         goodsSku.setQuantity(Convert.toInt(skuInfo.get("quantity"), 0));
-        goodsSku.setSpecs(JSON.toJSONString(specMap));
+        goodsSku.setSpecs(JsonUtil.toJson(specMap));
         goodsSku.setSimpleSpecs(simpleSpecs.toString());
         goodsSku.setAlertQuantity(Convert.toInt(skuInfo.get("alertQuantity"), 0));
     }

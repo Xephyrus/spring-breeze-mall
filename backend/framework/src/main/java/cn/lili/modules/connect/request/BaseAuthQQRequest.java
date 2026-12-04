@@ -17,8 +17,8 @@ import cn.lili.modules.connect.entity.enums.AuthUserGender;
 import cn.lili.modules.connect.entity.enums.ConnectEnum;
 import cn.lili.modules.connect.exception.AuthException;
 import cn.lili.modules.connect.util.GlobalAuthUtils;
-import com.alibaba.fastjson2.JSON;
-import com.alibaba.fastjson2.JSONObject;
+import cn.lili.common.utils.JsonUtil;
+import tools.jackson.databind.JsonNode;
 
 import java.util.Map;
 
@@ -51,24 +51,25 @@ public class BaseAuthQQRequest extends BaseAuthRequest {
     protected ConnectAuthUser getUserInfo(AuthToken authToken) {
         String openId = this.getOpenId(authToken);
         String response = doGetUserInfo(authToken);
-        JSONObject object = JSON.parseObject(response);
-        if (object.getIntValue("ret") != 0) {
-            throw new AuthException(object.getString("msg"));
+        JsonNode object = JsonUtil.parseTree(response);
+        if (object.path("ret").asInt() != 0) {
+            throw new AuthException(object.path("msg").asString(null));
         }
-        String avatar = object.getString("figureurl_qq_2");
+        String avatar = object.path("figureurl_qq_2").asString(null);
         if (StringUtils.isEmpty(avatar)) {
-            avatar = object.getString("figureurl_qq_1");
+            avatar = object.path("figureurl_qq_1").asString(null);
         }
 
-        String location = String.format("%s-%s", object.getString("province"), object.getString("city"));
+        String location = String.format("%s-%s", object.path("province").asString(null), object.path("city").asString(null));
         return ConnectAuthUser.builder()
-                .rawUserInfo(object)
-                .username(object.getString("nickname"))
-                .nickname(object.getString("nickname"))
+                // 原始报文原样透传；JSONObject 本就是 Map，用 Map 承接，不把 JsonNode 带进实体
+                .rawUserInfo(JsonUtil.parseMap(response))
+                .username(object.path("nickname").asString(null))
+                .nickname(object.path("nickname").asString(null))
                 .avatar(avatar)
                 .location(location)
                 .uuid(openId)
-                .gender(AuthUserGender.getRealGender(object.getString("gender")))
+                .gender(AuthUserGender.getRealGender(object.path("gender").asString(null)))
                 .token(authToken)
                 .source(ConnectEnum.QQ)
                 .type(ClientTypeEnum.PC)
@@ -91,13 +92,13 @@ public class BaseAuthQQRequest extends BaseAuthRequest {
         String removePrefix = response.replace("callback(", "");
         String removeSuffix = removePrefix.replace(");", "");
         String openId = removeSuffix.trim();
-        JSONObject object = JSON.parseObject(openId);
-        if (object.containsKey("error")) {
-            throw new AuthException(object.get("error") + ":" + object.get("error_description"));
+        JsonNode object = JsonUtil.parseTree(openId);
+        if (object.has("error")) {
+            throw new AuthException(object.path("error").asString(null) + ":" + object.path("error_description").asString(null));
         }
-        authToken.setOpenId(object.getString("openid"));
-        if (object.containsKey("unionid")) {
-            authToken.setUnionId(object.getString("unionid"));
+        authToken.setOpenId(object.path("openid").asString(null));
+        if (object.has("unionid")) {
+            authToken.setUnionId(object.path("unionid").asString(null));
         }
         return StringUtils.isEmpty(authToken.getUnionId()) ? authToken.getOpenId() : authToken.getUnionId();
 

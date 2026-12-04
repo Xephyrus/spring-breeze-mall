@@ -8,10 +8,10 @@ import cn.lili.modules.system.entity.dos.Setting;
 import cn.lili.modules.system.entity.dto.OssSetting;
 import cn.lili.modules.system.entity.enums.SettingEnum;
 import cn.lili.modules.system.service.SettingService;
-import com.alibaba.fastjson2.JSON;
-import com.alibaba.fastjson2.JSONException;
+import cn.lili.common.utils.JsonUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import tools.jackson.core.JacksonException;
 
 import java.lang.reflect.Array;
 import java.lang.reflect.Field;
@@ -136,7 +136,7 @@ public class FileUrlService {
             try {
                 Setting dbSetting = settingService.get(SettingEnum.OSS_SETTING.name());
                 if (dbSetting != null && CharSequenceUtil.isNotBlank(dbSetting.getSettingValue())) {
-                    setting = JSON.parseObject(dbSetting.getSettingValue(), OssSetting.class);
+                    setting = JsonUtil.parseObject(dbSetting.getSettingValue(), OssSetting.class);
                 }
             } catch (Exception ignored) {
                 setting = null;
@@ -263,11 +263,11 @@ public class FileUrlService {
 
     private String rewriteJsonText(String text, OssSetting setting) {
         try {
-            Object json = JSON.parse(text);
+            Object json = JsonUtil.parseUntyped(text);
             Set<Object> visited = Collections.newSetFromMap(new IdentityHashMap<>());
             Object rewritten = rewriteValue(json, setting, visited);
-            return JSON.toJSONString(rewritten);
-        } catch (JSONException ignored) {
+            return JsonUtil.toJson(rewritten);
+        } catch (JacksonException ignored) {
             return text;
         }
     }

@@ -84,6 +84,32 @@ public class JacksonRedisSerializerTest {
         assertEquals("two", ((Map<?, ?>) restoredMap).get("b"));
     }
 
+    /** 带日期的业务对象：开启 default typing 后，日期序列化器必须实现 serializeWithType */
+    static class DatePayload {
+        public String name = "d1";
+        public java.util.Date createdAt = new java.util.Date(1700000000000L);
+        public java.time.LocalDateTime updatedAt = java.time.LocalDateTime.of(2026, 12, 4, 20, 0, 0);
+
+        public DatePayload() {
+        }
+    }
+
+    @Test
+    @DisplayName("带日期的对象在「带类型」序列化下不报错，且能原样读回")
+    void typedDateSerialization() {
+        // 回归：日期序列化器若不实现 serializeWithType，这里会抛
+        // "Type id handling (method serializeWithType()) not implemented"，
+        // 线上表现为「商品详情 400」（详情走缓存序列化）
+        DatePayload payload = new DatePayload();
+
+        Object restored = serializer.deserialize(bytes(payload));
+
+        assertInstanceOf(DatePayload.class, restored);
+        DatePayload actual = (DatePayload) restored;
+        assertEquals(payload.createdAt, actual.createdAt);
+        assertEquals(payload.updatedAt, actual.updatedAt);
+        assertEquals("d1", actual.name);
+    }
     @Test
     @DisplayName("序列化结果带类型信息（@class），否则无法还原具体类")
     void serializeWritesTypeProperty() {

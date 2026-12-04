@@ -23,7 +23,7 @@ import cn.lili.trigger.message.GoodsMarketMessage;
 import cn.lili.trigger.model.TimeExecuteConstant;
 import cn.lili.trigger.model.TimeTriggerMsg;
 import cn.lili.trigger.util.DelayQueueTools;
-import com.alibaba.fastjson2.JSON;
+import cn.lili.common.utils.JsonUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import lombok.NoArgsConstructor;
@@ -128,7 +128,7 @@ public class GoodsMarketAuditManager {
             goodsCacheKeys.add(CachePrefix.GOODS.getPrefix() + goodsId);
             if (rocketmqCustomProperties != null && liliMessageTemplate != null) {
                 String destination = rocketmqCustomProperties.getGoodsTopic() + ":" + GoodsTagsEnum.GOODS_AUDIT.name();
-                liliMessageTemplate.asyncSend(destination, JSON.toJSONString(goods), MessageSendCallbackBuilder.commonCallback());
+                liliMessageTemplate.asyncSend(destination, JsonUtil.toJson(goods), MessageSendCallbackBuilder.commonCallback());
             }
         }
         if (cache != null && !goodsCacheKeys.isEmpty()) {
@@ -358,7 +358,7 @@ public class GoodsMarketAuditManager {
 
         if (goodsStatusEnum.equals(GoodsStatusEnum.DOWN) && applicationEventPublisher != null && rocketmqCustomProperties != null) {
             applicationEventPublisher.publishEvent(new TransactionCommitSendMQEvent("下架商品",
-                    rocketmqCustomProperties.getGoodsTopic(), GoodsTagsEnum.DOWN.name(), JSON.toJSONString(goodsIds)));
+                    rocketmqCustomProperties.getGoodsTopic(), GoodsTagsEnum.DOWN.name(), JsonUtil.toJson(goodsIds)));
         }
     }
 
@@ -371,7 +371,7 @@ public class GoodsMarketAuditManager {
     public void notifyGoodsDelete(List<String> goodsIds) {
         if (goodsIds != null && !goodsIds.isEmpty() && applicationEventPublisher != null && rocketmqCustomProperties != null) {
             applicationEventPublisher.publishEvent(new TransactionCommitSendMQEvent("删除商品消息", rocketmqCustomProperties.getGoodsTopic(),
-                    GoodsTagsEnum.GOODS_DELETE.name(), JSON.toJSONString(goodsIds)));
+                    GoodsTagsEnum.GOODS_DELETE.name(), JsonUtil.toJson(goodsIds)));
         }
     }
 

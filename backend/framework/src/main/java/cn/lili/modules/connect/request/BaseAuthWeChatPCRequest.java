@@ -14,8 +14,8 @@ import cn.lili.modules.connect.entity.enums.AuthResponseStatus;
 import cn.lili.modules.connect.entity.enums.AuthUserGender;
 import cn.lili.modules.connect.entity.enums.ConnectEnum;
 import cn.lili.modules.connect.exception.AuthException;
-import com.alibaba.fastjson2.JSON;
-import com.alibaba.fastjson2.JSONObject;
+import cn.lili.common.utils.JsonUtil;
+import tools.jackson.databind.JsonNode;
 
 /**
  * 微信公众平台登录
@@ -43,24 +43,25 @@ public class BaseAuthWeChatPCRequest extends BaseAuthRequest {
     @Override
     protected ConnectAuthUser getUserInfo(AuthToken authToken) {
         String response = doGetUserInfo(authToken);
-        JSONObject object = JSON.parseObject(response);
+        JsonNode object = JsonUtil.parseTree(response);
 
         this.checkResponse(object);
 
-        String location = String.format("%s-%s-%s", object.getString("country"), object.getString("province"), object.getString("city"));
+        String location = String.format("%s-%s-%s", object.path("country").asString(null), object.path("province").asString(null), object.path("city").asString(null));
 
-        if (object.containsKey("unionid")) {
-            authToken.setUnionId(object.getString("unionid"));
+        if (object.has("unionid")) {
+            authToken.setUnionId(object.path("unionid").asString(null));
         }
 
         return ConnectAuthUser.builder()
-                .rawUserInfo(object)
-                .username(object.getString("unionid"))
-                .nickname(object.getString("nickname"))
-                .avatar(object.getString("headimgurl"))
+                // 原始报文原样透传；JSONObject 本就是 Map，用 Map 承接，不把 JsonNode 带进实体
+                .rawUserInfo(JsonUtil.parseMap(response))
+                .username(object.path("unionid").asString(null))
+                .nickname(object.path("nickname").asString(null))
+                .avatar(object.path("headimgurl").asString(null))
                 .location(location)
                 .uuid(authToken.getOpenId())
-                .gender(AuthUserGender.getWechatRealGender(object.getString("sex")))
+                .gender(AuthUserGender.getWechatRealGender(object.path("sex").asString(null)))
                 .token(authToken)
                 .source(ConnectEnum.WECHAT)
                 .type(ClientTypeEnum.PC)
@@ -80,9 +81,9 @@ public class BaseAuthWeChatPCRequest extends BaseAuthRequest {
      *
      * @param object 请求响应内容
      */
-    private void checkResponse(JSONObject object) {
-        if (object.containsKey("errcode")) {
-            throw new AuthException(object.getIntValue("errcode"), object.getString("errmsg"));
+    private void checkResponse(JsonNode object) {
+        if (object.has("errcode")) {
+            throw new AuthException(object.path("errcode").asInt(), object.path("errmsg").asString(null));
         }
     }
 
@@ -94,16 +95,16 @@ public class BaseAuthWeChatPCRequest extends BaseAuthRequest {
      */
     private AuthToken getToken(String accessTokenUrl) {
         String response = new HttpUtils(config.getHttpConfig()).get(accessTokenUrl);
-        JSONObject accessTokenObject = JSON.parseObject(response);
+        JsonNode accessTokenObject = JsonUtil.parseTree(response);
 
         this.checkResponse(accessTokenObject);
 
         return AuthToken.builder()
-                .accessToken(accessTokenObject.getString("access_token"))
-                .refreshToken(accessTokenObject.getString("refresh_token"))
-                .expireIn(accessTokenObject.getIntValue("expires_in"))
-                .openId(accessTokenObject.getString("openid"))
-                .scope(accessTokenObject.getString("scope"))
+                .accessToken(accessTokenObject.path("access_token").asString(null))
+                .refreshToken(accessTokenObject.path("refresh_token").asString(null))
+                .expireIn(accessTokenObject.path("expires_in").asInt())
+                .openId(accessTokenObject.path("openid").asString(null))
+                .scope(accessTokenObject.path("scope").asString(null))
                 .build();
     }
 

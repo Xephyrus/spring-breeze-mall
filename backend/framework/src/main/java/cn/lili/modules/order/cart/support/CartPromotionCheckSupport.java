@@ -20,10 +20,10 @@ import cn.lili.modules.promotion.entity.enums.BargainStatusEnum;
 import cn.lili.modules.promotion.entity.vos.PointsGoodsVO;
 import cn.lili.modules.promotion.service.BargainActivityService;
 import cn.lili.modules.promotion.service.PointsGoodsService;
-import com.alibaba.fastjson2.JSON;
-import com.alibaba.fastjson2.JSONObject;
+import cn.lili.common.utils.JsonUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.JsonNode;
 
 import java.util.Map;
 import java.util.Optional;
@@ -154,9 +154,9 @@ public class CartPromotionCheckSupport {
                     .filter(i -> i.getKey().contains(PromotionTypeEnum.GROUP_BUY.name()))
                     .findFirst();
             if (groupBuyPromotions.isPresent()) {
-                JSONObject promotionsObj = JSON.parseObject(JSON.toJSONString(groupBuyPromotions.get().getValue()));
-                cartSkuVO.setGroupBuyId(promotionsObj.get("id").toString());
-                Integer limitNum = promotionsObj.getInteger("limitNum");
+                JsonNode promotionsObj = toJsonNode(groupBuyPromotions.get().getValue());
+                cartSkuVO.setGroupBuyId(promotionsObj.path("id").asString());
+                int limitNum = promotionsObj.path("limitNum").asInt();
                 if (limitNum != 0 && cartSkuVO.getNum() > limitNum) {
                     throw new ServiceException(ResultCode.CART_GROUP_BUY_LIMIT_ERROR);
                 }
@@ -175,9 +175,9 @@ public class CartPromotionCheckSupport {
                     .filter(i -> i.getKey().contains(PromotionTypeEnum.BARGAIN.name()))
                     .findFirst();
             if (bargainPromotions.isPresent()) {
-                JSONObject promotionsObj = JSON.parseObject(JSON.toJSONString(bargainPromotions.get().getValue()));
+                JsonNode promotionsObj = toJsonNode(bargainPromotions.get().getValue());
                 BargainActivitySearchParams bargainActivitySearchParams = new BargainActivitySearchParams();
-                bargainActivitySearchParams.setBargainActivityGoodsId(promotionsObj.getString("id"));
+                bargainActivitySearchParams.setBargainActivityGoodsId(promotionsObj.path("id").asString());
                 bargainActivitySearchParams.setMemberId(UserContext.getCurrentUser().getId());
                 bargainActivitySearchParams.setStatus(BargainStatusEnum.SUCCESS.name());
                 BargainActivity bargainActivity = bargainActivityService.getBargainActivity(bargainActivitySearchParams);
@@ -214,5 +214,15 @@ public class CartPromotionCheckSupport {
             cartSkuVO.setPurchasePrice(0D);
             cartSkuVO.setPointsId(pointsGoodsVO.getId());
         }
+    }
+
+    /**
+     * 促销活动值可能是 JSON 文本，也可能是已反序列化的 Map/实体；统一转成 JSON 树后按字段读取。
+     */
+    private static JsonNode toJsonNode(Object value) {
+        if (value instanceof String text) {
+            return JsonUtil.parseTree(text);
+        }
+        return JsonUtil.parseTree(JsonUtil.toJson(value));
     }
 }

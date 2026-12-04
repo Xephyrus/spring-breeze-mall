@@ -35,7 +35,7 @@ import cn.lili.modules.promotion.mapper.GiftCardCashActivityMapper;
 import cn.lili.modules.promotion.mapper.GiftCardCashCredentialMapper;
 import cn.lili.modules.promotion.service.PickupCardRuleService;
 import cn.lili.modules.promotion.service.PickupCardService;
-import com.alibaba.fastjson2.JSON;
+import cn.lili.common.utils.JsonUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -252,7 +252,7 @@ public class PickupCardServiceImpl implements PickupCardService {
             throw error("提货卡未激活、已使用或已过期");
         GiftCardCashActivity activity = activityMapper.selectById(card.getActivityId());
         if (activity == null || Boolean.TRUE.equals(activity.getDeleteFlag())) throw error("提货卡活动不存在");
-        pickupCardRuleService.validateSelection(activity.getPickupMode(), activity.getPickupCount(), JSON.parseArray(activity.getPickupSkuIds(), String.class), dto.getSkuIds(), true);
+        pickupCardRuleService.validateSelection(activity.getPickupMode(), activity.getPickupCount(), JsonUtil.parseArray(activity.getPickupSkuIds(), String.class), dto.getSkuIds(), true);
         MemberAddress address = memberAddressService.getMemberAddress(dto.getAddressId());
         if (address == null || !Objects.equals(memberId, address.getMemberId()) || Boolean.TRUE.equals(address.getDeleteFlag()))
             throw error("收货地址不存在或不属于当前会员");

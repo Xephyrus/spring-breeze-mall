@@ -10,10 +10,10 @@ import cn.lili.modules.goods.service.CardKeyService;
 import cn.lili.modules.member.service.MemberAddressService;
 import cn.lili.modules.order.cart.entity.dto.TradeDTO;
 import cn.lili.modules.order.cart.entity.enums.CartTypeEnum;
-import com.alibaba.fastjson2.JSONException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.serializer.SerializationException;
 import org.springframework.stereotype.Component;
+import tools.jackson.core.JacksonException;
 
 /**
  * 购物车交易上下文缓存读写与读取初始化，供购物车服务和交易构造器共用，避免两者相互回调。
@@ -130,7 +130,7 @@ public class CartTradeCacheSupport {
     private boolean isCacheSerializationFailure(Throwable throwable) {
         Throwable current = throwable;
         while (current != null) {
-            if (current instanceof JSONException || current instanceof SerializationException) {
+            if (current instanceof JacksonException || current instanceof SerializationException) {
                 return true;
             }
             current = current.getCause();

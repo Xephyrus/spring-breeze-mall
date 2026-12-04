@@ -14,7 +14,7 @@ import cn.lili.modules.promotion.entity.vos.GiftCardCashMemberCardVO;
 import cn.lili.modules.promotion.entity.vos.GiftCardCashDeductPreviewVO;
 import cn.lili.modules.promotion.entity.vos.MemberCouponVO;
 import cn.lili.modules.store.entity.dos.StoreAddress;
-import com.alibaba.fastjson2.annotation.JSONField;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -155,7 +155,7 @@ public class TradeDTO implements Serializable {
      *
      * @return
      */
-    @JSONField(serialize = false)
+    @JsonIgnore
     public List<CartSkuVO> getCheckedSkuList() {
         if (skuList != null && !skuList.isEmpty()) {
             return skuList.stream().filter(CartSkuVO::getChecked).collect(Collectors.toList());

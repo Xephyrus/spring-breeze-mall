@@ -14,11 +14,10 @@ import cn.lili.modules.store.entity.dto.StoreDeliverGoodsAddressDTO;
 import cn.lili.modules.system.entity.dos.Logistics;
 import cn.lili.modules.system.entity.dto.LogisticsSetting;
 import cn.lili.modules.system.entity.vo.Traces;
-import com.alibaba.fastjson2.JSON;
-import com.alibaba.fastjson2.JSONArray;
-import com.alibaba.fastjson2.JSONObject;
+import cn.lili.common.utils.JsonUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import tools.jackson.databind.JsonNode;
 
 import java.io.*;
 import java.net.HttpURLConnection;
@@ -72,11 +71,12 @@ public class KdniaoPlugin implements LogisticsPlugin {
             params.put("DataType", "2");
 
             String result = sendPost(reqURL, params);
-            JSONArray tracesJson = JSON.parseObject(result).getJSONArray("Traces");
+            JsonNode tracesJson = JsonUtil.parseTree(result).path("Traces");
             List<Map<String, Object>> traces = new ArrayList<>();
-            if (tracesJson != null) {
-                for (int i = 0; i < tracesJson.size(); i++) {
-                    traces.add(tracesJson.getJSONObject(i));
+            if (tracesJson.isArray()) {
+                for (JsonNode item : tracesJson) {
+                    // Traces 对外是 List<Map<String,Object>>，逐条转成普通 Map，保持响应报文结构不变
+                    traces.add(JsonUtil.parseMap(item.toString()));
                 }
             }
             return new Traces(logistics.getName(), expNo, traces);
@@ -221,15 +221,17 @@ public class KdniaoPlugin implements LogisticsPlugin {
                 throw new ServiceException(ResultCode.LOGISTICS_CHECK_SETTING);
             }
             //根据公司业务处理返回的信息......
-            JSONObject obj = JSON.parseObject(result);
+            JsonNode obj = JsonUtil.parseTree(result);
             log.info("电子面单响应：{}", result);
-            if (!"100".equals(obj.getString("ResultCode"))) {
-                throw new ServiceException(obj.getString("Reason"));
+            if (!"100".equals(text(obj, "ResultCode"))) {
+                throw new ServiceException(text(obj, "Reason"));
             }
 
-            JSONObject orderJson = JSON.parseObject(obj.getString("Order"));
-            resultMap.put("printTemplate", obj.getString("PrintTemplate"));
-            resultMap.put("logisticCode", orderJson.getString("LogisticCode"));
+            // Order 在快递鸟报文里是「JSON 字符串」，兼容个别环境直接给对象的情况
+            JsonNode orderNode = obj.path("Order");
+            JsonNode orderJson = orderNode.isString() ? JsonUtil.parseTree(orderNode.asString()) : orderNode;
+            resultMap.put("printTemplate", text(obj, "PrintTemplate"));
+            resultMap.put("logisticCode", text(orderJson, "LogisticCode"));
             return resultMap;
         } catch (Exception e) {
             log.error("快递鸟电子面单下单异常", e);
@@ -240,6 +242,21 @@ public class KdniaoPlugin implements LogisticsPlugin {
     @Override
     public String createOrder(OrderDetailVO orderDetailVO) {
         return null;
+    }
+
+    /**
+     * 取字段文本，语义对齐原 fastjson 的 {@code getString}：字段缺失或为 JSON null 时返回 null，
+     * 数组/对象取其 JSON 文本（快递鸟部分字段可能返回 {@code []}，下游按此判定为空）。
+     */
+    private static String text(JsonNode node, String field) {
+        if (node == null) {
+            return null;
+        }
+        JsonNode value = node.path(field);
+        if (value.isMissingNode() || value.isNull()) {
+            return null;
+        }
+        return value.isContainer() ? value.toString() : value.asString();
     }
 
 

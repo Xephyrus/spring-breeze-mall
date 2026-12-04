@@ -8,9 +8,7 @@ import cn.lili.modules.system.entity.dos.Region;
 import cn.lili.modules.system.entity.vo.RegionVO;
 import cn.lili.modules.system.mapper.RegionMapper;
 import cn.lili.modules.system.service.RegionService;
-import com.alibaba.fastjson2.JSON;
-import com.alibaba.fastjson2.JSONArray;
-import com.alibaba.fastjson2.JSONObject;
+import cn.lili.common.utils.JsonUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
@@ -18,6 +16,7 @@ import org.apache.commons.lang3.ArrayUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.JsonNode;
 
 import java.util.*;
 
@@ -174,49 +173,57 @@ public class RegionServiceImpl extends ServiceImpl<RegionMapper, Region> impleme
      */
     private List<Region> initData(String jsonString) {
         List<Region> regions = new ArrayList<>();
-        JSONObject jsonObject = JSON.parseObject(jsonString);
+        JsonNode jsonObject = JsonUtil.parseTree(jsonString);
         //获取国家
-        JSONArray countryAll = jsonObject.getJSONArray("districts");
-        for (int i = 0; i < countryAll.size(); i++) {
-            JSONObject contry = countryAll.getJSONObject(i);
-            String countryId = insert(regions, "0", contry.getString("citycode"), contry.getString("adcode"), contry.getString("name"), contry.getString("center"), contry.getString("level"), 1);
-            JSONArray provinceAll = contry.getJSONArray("districts");
+        JsonNode countryAll = jsonObject.path("districts");
+        for (JsonNode contry : countryAll) {
+            String countryId = insert(regions, "0", text(contry, "citycode"), text(contry, "adcode"), text(contry, "name"), text(contry, "center"), text(contry, "level"), 1);
+            JsonNode provinceAll = contry.path("districts");
             //获取省
-            for (int j = 0; j < provinceAll.size(); j++) {
-                JSONObject province = provinceAll.getJSONObject(j);
-                String provinceId = insert(regions, countryId, province.getString("citycode"), province.getString("adcode"), province.getString("name"), province.getString("center"), province.getString("level"), 2);
+            for (JsonNode province : provinceAll) {
+                String provinceId = insert(regions, countryId, text(province, "citycode"), text(province, "adcode"), text(province, "name"), text(province, "center"), text(province, "level"), 2);
                 //如果省下面没有市，则跳过
-                if (province.getJSONArray("districts") == null) {
+                if (!province.path("districts").isArray()) {
                     continue;
                 }
-                JSONArray cityAll = province.getJSONArray("districts");
+                JsonNode cityAll = province.path("districts");
                 //获取市
-                for (int z = 0; z < cityAll.size(); z++) {
-                    JSONObject city = cityAll.getJSONObject(z);
-                    String cityId = insert(regions, provinceId, city.getString("citycode"), city.getString("adcode"), city.getString("name"), city.getString("center"), city.getString("level"), 3);
+                for (JsonNode city : cityAll) {
+                    String cityId = insert(regions, provinceId, text(city, "citycode"), text(city, "adcode"), text(city, "name"), text(city, "center"), text(city, "level"), 3);
                     //如果市下面没有区，则跳过
-                    if (city.getJSONArray("districts") == null) {
+                    if (!city.path("districts").isArray()) {
                         continue;
                     }
-                    JSONArray districtAll = city.getJSONArray("districts");
+                    JsonNode districtAll = city.path("districts");
                     //获取区
-                    for (int w = 0; w < districtAll.size(); w++) {
-                        JSONObject district = districtAll.getJSONObject(w);
-                        String districtId = insert(regions, cityId, district.getString("citycode"), district.getString("adcode"), district.getString("name"), district.getString("center"), district.getString("level"), 4);
+                    for (JsonNode district : districtAll) {
+                        String districtId = insert(regions, cityId, text(district, "citycode"), text(district, "adcode"), text(district, "name"), text(district, "center"), text(district, "level"), 4);
                         //如果区下面没有街道，则跳过
-                        if (district.getJSONArray("districts") == null) {
+                        if (!district.path("districts").isArray()) {
                             continue;
                         }
-                        JSONArray streetAll = district.getJSONArray("districts");
-                        for (int r = 0; r < streetAll.size(); r++) {
-                            JSONObject street = streetAll.getJSONObject(r);
-                            insert(regions, districtId, street.getString("citycode"), street.getString("adcode"), street.getString("name"), street.getString("center"), street.getString("level"), 5);
+                        JsonNode streetAll = district.path("districts");
+                        for (JsonNode street : streetAll) {
+                            insert(regions, districtId, text(street, "citycode"), text(street, "adcode"), text(street, "name"), text(street, "center"), text(street, "level"), 5);
                         }
                     }
                 }
             }
         }
         return regions;
+    }
+
+    /**
+     * 取字段文本，语义对齐原 fastjson 的 {@code getString}：字段缺失或为 JSON null 时返回 null；
+     * 高德对部分节点会给出空数组（如 {@code "citycode": []}），按原行为取数组文本 {@code "[]"}，
+     * 下游 {@code insert} 正是用 {@code "[]"} 判定该字段不落库。
+     */
+    private static String text(JsonNode node, String field) {
+        JsonNode value = node.path(field);
+        if (value.isMissingNode() || value.isNull()) {
+            return null;
+        }
+        return value.isContainer() ? value.toString() : value.asString();
     }
 
     /**

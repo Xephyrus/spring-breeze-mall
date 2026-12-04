@@ -13,8 +13,7 @@ import cn.lili.modules.wechat.mapper.WechatMessageMapper;
 import cn.lili.modules.wechat.service.WechatMessageService;
 import cn.lili.modules.wechat.util.WechatAccessTokenUtil;
 import cn.lili.modules.wechat.util.WechatMessageUtil;
-import com.alibaba.fastjson2.JSON;
-import com.alibaba.fastjson2.JSONObject;
+import cn.lili.common.utils.JsonUtil;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -22,6 +21,7 @@ import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import tools.jackson.databind.JsonNode;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -77,21 +77,16 @@ public class WechatMessageServiceImpl extends ServiceImpl<WechatMessageMapper, W
             log.info("设置模版请求{},设置行业响应：{}", setIndustryParams, context);
             //获取已有模版，删除
             context = HttpUtil.get(allMsgTpl + accessToken);
-            JSONObject jsonObject = JSON.parseObject(context);
+            JsonNode jsonObject = JsonUtil.parseTree(context);
 
 
             log.info("获取全部模版：{}", context);
             WechatMessageUtil.wechatHandler(jsonObject);
             List<String> oldList = new ArrayList<>();
-            if (jsonObject.containsKey("template_list")) {
-
-                jsonObject.getJSONArray("template_list").forEach(item -> {
-                    if (item instanceof JSONObject) {
-                        oldList.add(((JSONObject) item).getString("template_id"));
-                    } else {
-                        oldList.add(JSON.parseObject(JSON.toJSONString(item)).getString("template_id"));
-                    }
-                });
+            if (jsonObject.has("template_list")) {
+                for (JsonNode item : jsonObject.path("template_list")) {
+                    oldList.add(item.path("template_id").asString());
+                }
             }
 /*            if (oldList.size() != 0) {
                 oldList.forEach(templateId -> {
@@ -110,12 +105,12 @@ public class WechatMessageServiceImpl extends ServiceImpl<WechatMessageMapper, W
                 params.put("template_id_short", tplData.getMsgId());
                 String message = HttpUtils.doPostWithJson(addTpl + accessToken, params);
                 log.info("添加模版请求:{},添加模版响应：{}", params, message);
-                JSONObject tplContent = JSON.parseObject(message);
+                JsonNode tplContent = JsonUtil.parseTree(message);
                 WechatMessageUtil.wechatHandler(tplContent);
 
                 //如果包含模版id则进行操作，否则抛出异常
-                if (tplContent.containsKey("template_id")) {
-                    wechatMessage.setCode(tplContent.getString("template_id"));
+                if (tplContent.has("template_id")) {
+                    wechatMessage.setCode(tplContent.path("template_id").asString());
                 } else {
                     throw new ServiceException(ResultCode.WECHAT_MP_MESSAGE_TMPL_ERROR);
                 }

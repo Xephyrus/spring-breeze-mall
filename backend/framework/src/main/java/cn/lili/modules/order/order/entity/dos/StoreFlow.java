@@ -2,7 +2,7 @@ package cn.lili.modules.order.order.entity.dos;
 
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.text.CharSequenceUtil;
-import com.alibaba.fastjson2.JSON;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.BeanUtil;
 import cn.lili.common.utils.CurrencyUtil;
 import cn.lili.common.utils.SnowFlake;
@@ -190,7 +190,7 @@ public class StoreFlow extends BaseIdEntity {
         this.setGoodsName(item.getGoodsName());
         this.setOrderPromotionType(item.getPromotionType());
         //格式化订单价格详情
-        PriceDetailDTO priceDetailDTO = JSON.parseObject(item.getPriceDetail(), PriceDetailDTO.class);
+        PriceDetailDTO priceDetailDTO = JsonUtil.parseObject(item.getPriceDetail(), PriceDetailDTO.class);
         //站点优惠券比例=最大比例(100)-店铺承担比例
         this.setSiteCouponPoint(CurrencyUtil.sub(100, priceDetailDTO.getSiteCouponPoint()));
         //平台优惠券 使用金额

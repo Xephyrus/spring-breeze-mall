@@ -4,9 +4,7 @@ import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.entity.vos.GoodsSkuSpecVO;
 import cn.lili.modules.goods.entity.vos.GoodsSkuVO;
 import cn.lili.modules.goods.entity.vos.SpecValueVO;
-import com.alibaba.fastjson2.JSON;
-import com.alibaba.fastjson2.JSONArray;
-import com.alibaba.fastjson2.JSONObject;
+import cn.lili.common.utils.JsonUtil;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
@@ -59,7 +57,7 @@ public class GoodsSkuSpecAssembler {
             return goodsSkuVO;
         }
 
-        JSONObject jsonObject = JSON.parseObject(goodsSku.getSpecs());
+        Map<String, Object> jsonObject = JsonUtil.parseMap(goodsSku.getSpecs());
         List<SpecValueVO> specValueVOS = new ArrayList<>();
         List<String> goodsGalleryList = new ArrayList<>();
 
@@ -68,9 +66,11 @@ public class GoodsSkuSpecAssembler {
                 SpecValueVO specValueVO = new SpecValueVO();
                 if ("images".equals(entry.getKey())) {
                     specValueVO.setSpecName(entry.getKey());
-                    if (entry.getValue() instanceof JSONArray) {
-                        JSONArray jsonArray = (JSONArray) entry.getValue();
-                        List<String> specImages = jsonArray.toJavaList(String.class);
+                    if (entry.getValue() instanceof List<?> images) {
+                        List<String> specImages = new ArrayList<>(images.size());
+                        for (Object image : images) {
+                            specImages.add(image == null ? null : String.valueOf(image));
+                        }
                         specValueVO.setSpecImage(specImages);
                         goodsGalleryList = new ArrayList<>(specImages);
                     }

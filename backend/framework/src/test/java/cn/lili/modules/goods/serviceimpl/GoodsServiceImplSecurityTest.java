@@ -23,7 +23,7 @@ import cn.lili.modules.system.entity.dos.Setting;
 import cn.lili.modules.system.entity.dto.GoodsSetting;
 import cn.lili.modules.system.entity.enums.SettingEnum;
 import cn.lili.modules.system.service.SettingService;
-import com.alibaba.fastjson2.JSON;
+import cn.lili.common.utils.JsonUtil;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
@@ -99,7 +99,7 @@ class GoodsServiceImplSecurityTest {
         GoodsSetting goodsSetting = new GoodsSetting();
         goodsSetting.setGoodsCheck(false);
         Setting setting = new Setting();
-        setting.setSettingValue(JSON.toJSONString(goodsSetting));
+        setting.setSettingValue(JsonUtil.toJson(goodsSetting));
         when(settingService.get(SettingEnum.GOODS_SETTING.name())).thenReturn(setting);
 
         StoreVO storeVO = new StoreVO();

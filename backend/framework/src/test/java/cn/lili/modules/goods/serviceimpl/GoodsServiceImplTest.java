@@ -25,7 +25,7 @@ import cn.lili.modules.system.entity.dos.Setting;
 import cn.lili.modules.system.entity.dto.GoodsSetting;
 import cn.lili.modules.system.entity.enums.SettingEnum;
 import cn.lili.modules.system.service.SettingService;
-import com.alibaba.fastjson2.JSON;
+import cn.lili.common.utils.JsonUtil;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
@@ -122,7 +122,7 @@ class GoodsServiceImplTest {
         GoodsSetting goodsSetting = new GoodsSetting();
         goodsSetting.setGoodsCheck(false);
         Setting setting = new Setting();
-        setting.setSettingValue(JSON.toJSONString(goodsSetting));
+        setting.setSettingValue(JsonUtil.toJson(goodsSetting));
         when(settingService.get(SettingEnum.GOODS_SETTING.name())).thenReturn(setting);
         when(storeService.getStoreDetail()).thenReturn(buildStoreDetail());
 
@@ -169,7 +169,7 @@ class GoodsServiceImplTest {
         GoodsSetting config = new GoodsSetting();
         config.setGoodsCheck(goodsCheck);
         Setting setting = new Setting();
-        setting.setSettingValue(JSON.toJSONString(config));
+        setting.setSettingValue(JsonUtil.toJson(config));
         when(settingService.get(SettingEnum.GOODS_SETTING.name())).thenReturn(setting);
         GoodsOperationDTO dto = validDto();
         dto.setRelease(release);
@@ -199,7 +199,7 @@ class GoodsServiceImplTest {
         GoodsSetting config = new GoodsSetting();
         config.setGoodsCheck(goodsCheck);
         Setting setting = new Setting();
-        setting.setSettingValue(JSON.toJSONString(config));
+        setting.setSettingValue(JsonUtil.toJson(config));
         when(settingService.get(SettingEnum.GOODS_SETTING.name())).thenReturn(setting);
         GoodsOperationDTO dto = validDto();
         dto.setRelease(release);
@@ -224,7 +224,7 @@ class GoodsServiceImplTest {
         GoodsParamsItemDTO item = indexedItem("内存", "8G");
         GoodsOperationDTO dto = validDto();
         dto.setGoodsParamsDTOList(List.of(item));
-        String expectedJson = JSON.toJSONString(List.of(item));
+        String expectedJson = JsonUtil.toJson(List.of(item));
 
         try (MockedStatic<UserContext> userContext = mockStatic(UserContext.class)) {
             userContext.when(UserContext::getCurrentUser).thenReturn(storeUser());
@@ -264,7 +264,7 @@ class GoodsServiceImplTest {
         GoodsParamsItemDTO item = indexedItem("颜色", "黑色");
         GoodsOperationDTO dto = validDto();
         dto.setGoodsParamsDTOList(List.of(item));
-        String expectedJson = JSON.toJSONString(List.of(item));
+        String expectedJson = JsonUtil.toJson(List.of(item));
 
         try (MockedStatic<UserContext> userContext = mockStatic(UserContext.class)) {
             userContext.when(UserContext::getCurrentUser).thenReturn(storeUser());
@@ -326,7 +326,7 @@ class GoodsServiceImplTest {
         nonIndex.setParamValue("广东");
         nonIndex.setIsIndex(0);
         Goods goods = existingGoods();
-        goods.setParams(JSON.toJSONString(List.of(nonIndex)));
+        goods.setParams(JsonUtil.toJson(List.of(nonIndex)));
         doReturn(goods).when(goodsService).getById(GOODS_ID);
         when(goodsMapper.selectById(GOODS_ID)).thenReturn(goods);
         when(cache.get(any())).thenReturn(null);

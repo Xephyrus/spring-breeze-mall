@@ -4,13 +4,13 @@ import cn.lili.common.enums.ClientTypeEnum;
 import cn.lili.modules.connect.config.ConnectAuthEnum;
 import cn.lili.modules.connect.entity.enums.AuthUserGender;
 import cn.lili.modules.connect.entity.enums.ConnectEnum;
-import com.alibaba.fastjson2.JSONObject;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.io.Serializable;
+import java.util.Map;
 
 /**
  * AuthUser
@@ -82,8 +82,10 @@ public class ConnectAuthUser implements Serializable {
     private AuthToken token;
     /**
      * 第三方平台返回的原始用户信息
+     * <p>原类型是 fastjson 的 JSONObject（本身就是 Map）；这里只用普通 Map 原样透传，
+     * 不把 Jackson 的节点类型带进实体——该对象会进缓存/消息序列化，节点类型不在反序列化白名单内。
      */
-    private JSONObject rawUserInfo;
+    private Map<String, Object> rawUserInfo;
 
     /**
      * 联合登录类型

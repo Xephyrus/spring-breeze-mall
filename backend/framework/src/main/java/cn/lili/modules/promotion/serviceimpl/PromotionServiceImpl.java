@@ -2,7 +2,7 @@ package cn.lili.modules.promotion.serviceimpl;
 
 import cn.lili.modules.promotion.support.SkuPromotionQuerySupport;
 import cn.hutool.core.collection.CollUtil;
-import com.alibaba.fastjson2.JSON;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.enums.PromotionTypeEnum;
 import cn.lili.modules.promotion.entity.dos.*;
 import cn.lili.modules.promotion.entity.dto.search.PromotionGoodsSearchParams;
@@ -123,7 +123,7 @@ public class PromotionServiceImpl implements PromotionService {
 
     @Override
     public void removeByGoodsIds(String goodsIdsJsonStr) {
-        List<String> goodsIds = JSON.parseArray(goodsIdsJsonStr, String.class);
+        List<String> goodsIds = JsonUtil.parseArray(goodsIdsJsonStr, String.class);
         promotionGoodsService.deletePromotionGoodsByGoods(goodsIds);
         bargainActivityGoodsService.deleteByGoodsIds(goodsIds);
     }

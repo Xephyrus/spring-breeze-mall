@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import tools.jackson.core.JacksonException;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.cfg.EnumFeature;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.MapperFeature;
 import tools.jackson.databind.ObjectMapper;
@@ -57,6 +58,9 @@ public final class JsonUtil {
                 .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
                 .disable(SerializationFeature.FAIL_ON_EMPTY_BEANS)
                 .enable(DeserializationFeature.ACCEPT_EMPTY_STRING_AS_NULL_OBJECT)
+                // 历史数据里可能存着已删除的枚举值（如 FLASH_DISCOUNT）：
+                // fastjson2 读成 null，Jackson 默认抛异常，这里保持宽容
+                .enable(EnumFeature.READ_UNKNOWN_ENUM_VALUES_AS_NULL)
                 .addModule(JsonDateTimeModule.create());
         if (canonical) {
             builder.enable(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS);
@@ -105,6 +109,15 @@ public final class JsonUtil {
         return MAPPER.readValue(json, type);
     }
 
+    /**
+     * 解析为无类型对象（Map/List/String/Number），对应原先 {@code JSON.parse(...)} 的用法。
+     */
+    public static Object parseUntyped(String json) {
+        if (isBlank(json)) {
+            return null;
+        }
+        return MAPPER.readValue(json, Object.class);
+    }
     /**
      * 解析为带泛型的对象，例如 {@code new TypeReference<List<Foo>>(){}}。
      */

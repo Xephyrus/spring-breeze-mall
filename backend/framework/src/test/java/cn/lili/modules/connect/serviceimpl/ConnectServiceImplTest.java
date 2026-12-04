@@ -71,7 +71,7 @@ class ConnectServiceImplTest {
             assertTrue(iv.contains("&#43;"));
             assertTrue(iv.contains("&#61;"));
         }
-        assertEquals("13800138000", service.getUserInfo(data, keyBase64, iv).getString("purePhoneNumber"));
+        assertEquals("13800138000", service.getUserInfo(data, keyBase64, iv).path("purePhoneNumber").asString());
     }
 
     /**

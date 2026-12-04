@@ -5,11 +5,11 @@ import cn.lili.common.enums.ClientTypeEnum;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.modules.wechat.util.WechatAccessTokenUtil;
-import com.alibaba.fastjson2.JSON;
-import com.alibaba.fastjson2.JSONObject;
+import cn.lili.common.utils.JsonUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.JsonNode;
 
 import java.io.*;
 import java.net.HttpURLConnection;
@@ -109,17 +109,17 @@ public class WechatMediaUtil {
             log.error("微信媒体上传失败", e);
         }
         assert resultStr != null;
-        JSONObject jsonObject = JSON.parseObject(resultStr.toString());
+        JsonNode jsonObject = JsonUtil.parseTree(resultStr.toString());
         log.info("微信媒体上传:" + jsonObject);
         //判断是否传递成功，如果token过期则重新获取
-        int errcode = jsonObject.getIntValue("errcode");
+        int errcode = jsonObject.path("errcode").asInt();
         if (errcode == 40001) {
             wechatAccessTokenUtil.removeAccessToken(ClientTypeEnum.WECHAT_MP);
             return this.uploadMedia(type, mediaFileUrl);
         } else if (errcode != 0) {
-            throw new ServiceException(jsonObject.getString("errmsg"));
+            throw new ServiceException(jsonObject.path("errmsg").asString(null));
         } else {
-            return jsonObject.getString("media_id");
+            return jsonObject.path("media_id").asString(null);
         }
 
     }

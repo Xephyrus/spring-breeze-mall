@@ -5,7 +5,7 @@ import cn.lili.common.exception.ServiceException;
 import cn.lili.modules.sms.entity.enums.SmsEnum;
 import cn.lili.modules.sms.plugin.SmsPlugin;
 import cn.lili.modules.system.entity.dto.SmsSetting;
-import com.alibaba.fastjson2.JSON;
+import cn.lili.common.utils.JsonUtil;
 import com.aliyun.dysmsapi20170525.models.SendSmsRequest;
 import com.aliyun.dysmsapi20170525.models.SendSmsResponse;
 import com.aliyun.teaopenapi.models.Config;
@@ -40,7 +40,7 @@ public class AliSmsPlugin implements SmsPlugin {
                 .setSignName(signName)
                 .setPhoneNumbers(mobile)
                 .setTemplateCode(templateCode)
-                .setTemplateParam(JSON.toJSONString(param));
+                .setTemplateParam(JsonUtil.toJson(param));
         try {
             SendSmsResponse response = client.sendSms(sendSmsRequest);
             if (!("OK").equals(response.getBody().getCode())) {

@@ -7,6 +7,7 @@ import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.utils.SnowFlake;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.member.service.MemberService;
 import cn.lili.modules.order.aftersale.entity.dos.AfterSale;
@@ -412,7 +413,7 @@ public class GiftCardCashServiceImpl implements GiftCardCashService {
      */
     private boolean activityCoreEquals(GiftCardCashActivity a, GiftCardCashActivityDTO d) {
         if (!Objects.equals(a.getPickupMode(), d.getPickupMode()) || !Objects.equals(a.getPickupCount(), d.getPickupCount())
-                || !Objects.equals(a.getPickupSkuIds(), d.getPickupSkuIds() == null ? null : com.alibaba.fastjson2.JSON.toJSONString(d.getPickupSkuIds()))) {
+                || !Objects.equals(a.getPickupSkuIds(), d.getPickupSkuIds() == null ? null : JsonUtil.toJson(d.getPickupSkuIds()))) {
             return false;
         }
         if (a.getFaceValue().compareTo(d.getFaceValue().setScale(2, RoundingMode.HALF_UP)) != 0) {
@@ -441,7 +442,7 @@ public class GiftCardCashServiceImpl implements GiftCardCashService {
         entity.setCardType(dto.getCardType());
         entity.setPickupMode(dto.getPickupMode());
         entity.setPickupCount(dto.getPickupCount());
-        entity.setPickupSkuIds(dto.getPickupSkuIds() == null ? null : com.alibaba.fastjson2.JSON.toJSONString(dto.getPickupSkuIds()));
+        entity.setPickupSkuIds(dto.getPickupSkuIds() == null ? null : JsonUtil.toJson(dto.getPickupSkuIds()));
         entity.setFaceValue(dto.getFaceValue().setScale(2, RoundingMode.HALF_UP));
         entity.setValidityType(dto.getValidityType());
         entity.setValidEndTime(dto.getValidEndTime());

@@ -4,7 +4,7 @@ import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.modules.goods.entity.dos.Goods;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
-import com.alibaba.fastjson2.JSON;
+import cn.lili.common.utils.JsonUtil;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
@@ -40,16 +40,16 @@ class RetailGoodsCompatibilityTest {
     @NullAndEmptySource
     @ValueSource(strings = {"WHOLESALE", "RETAIL"})
     void legacyGoodsAndRequestsAreExposedAsRetail(String storedMode) {
-        String json = JSON.toJSONString(storedMode == null ? Map.of("price", 99D)
+        String json = JsonUtil.toJson(storedMode == null ? Map.of("price", 99D)
                 : Map.of("salesModel", storedMode, "price", 99D));
-        Goods goods = JSON.parseObject(json, Goods.class);
-        GoodsSku sku = JSON.parseObject(json, GoodsSku.class);
-        GoodsOperationDTO request = JSON.parseObject(json, GoodsOperationDTO.class);
+        Goods goods = JsonUtil.parseObject(json, Goods.class);
+        GoodsSku sku = JsonUtil.parseObject(json, GoodsSku.class);
+        GoodsOperationDTO request = JsonUtil.parseObject(json, GoodsOperationDTO.class);
 
         assertThat(goods.getSalesModel()).isEqualTo("RETAIL");
         assertThat(sku.getSalesModel()).isEqualTo("RETAIL");
         assertThat(request.getSalesModel()).isEqualTo("RETAIL");
-        assertThat(JSON.parseObject(JSON.toJSONString(sku)).getString("salesModel")).isEqualTo("RETAIL");
+        assertThat(JsonUtil.parseTree(JsonUtil.toJson(sku)).path("salesModel").asString()).isEqualTo("RETAIL");
         assertThat(sku.getPrice()).isEqualTo(99D);
     }
 

@@ -3,7 +3,7 @@ package cn.lili.listener;
 import cn.lili.message.QueueMessage;
 import cn.lili.modules.stock.entity.dto.StockFlowMessage;
 import cn.lili.modules.stock.service.StockFlowService;
-import com.alibaba.fastjson2.JSON;
+import cn.lili.common.utils.JsonUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -35,7 +35,7 @@ public class StockFlowMessageListener {
         }
         try {
             String json = new String(message.getBody(), StandardCharsets.UTF_8);
-            StockFlowMessage stockFlowMessage = JSON.parseObject(json, StockFlowMessage.class);
+            StockFlowMessage stockFlowMessage = JsonUtil.parseObject(json, StockFlowMessage.class);
             if (stockFlowMessage != null) {
                 stockFlowService.saveFlowFromMessage(stockFlowMessage);
             }

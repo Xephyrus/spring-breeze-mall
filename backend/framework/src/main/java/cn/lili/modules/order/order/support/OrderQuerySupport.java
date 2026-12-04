@@ -9,6 +9,7 @@ import cn.lili.common.enums.PromotionTypeEnum;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.utils.CurrencyUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.SearchVO;
 import cn.lili.modules.live.entity.vos.LiveRoomVO;
@@ -383,7 +384,7 @@ public class OrderQuerySupport {
             OrderExportDetailDTO orderExportDetailDTO = new OrderExportDetailDTO();
             BeanUtil.copyProperties(orderExportDTO, orderExportDetailDTO);
 
-            PriceDetailDTO priceDetailDTO = com.alibaba.fastjson2.JSON.parseObject(orderExportDTO.getPriceDetail(), PriceDetailDTO.class);
+            PriceDetailDTO priceDetailDTO = JsonUtil.parseObject(orderExportDTO.getPriceDetail(), PriceDetailDTO.class);
             if (priceDetailDTO != null) {
                 orderExportDetailDTO.setFreightPrice(priceDetailDTO.getFreightPrice());
                 orderExportDetailDTO.setDiscountPrice(CurrencyUtil.add(priceDetailDTO.getDiscountPrice(), priceDetailDTO.getCouponPrice()));

@@ -3,7 +3,7 @@ package cn.lili.modules.goods.entity.dos;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.http.HtmlUtil;
-import com.alibaba.fastjson2.JSON;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.modules.goods.entity.dto.GoodsOperationDTO;
@@ -197,7 +197,7 @@ public class Goods extends BaseEntity {
         this.goodsVideo = goodsOperationDTO.getGoodsVideo();
         this.price = goodsOperationDTO.getPrice();
         if (goodsOperationDTO.getGoodsParamsDTOList() != null) {
-            this.params = JSON.toJSONString(goodsOperationDTO.getGoodsParamsDTOList());
+            this.params = JsonUtil.toJson(goodsOperationDTO.getGoodsParamsDTOList());
         }
         //如果立即上架则
         this.marketEnable = Boolean.TRUE.equals(goodsOperationDTO.getRelease()) ? GoodsStatusEnum.UPPER.name() : GoodsStatusEnum.DOWN.name();

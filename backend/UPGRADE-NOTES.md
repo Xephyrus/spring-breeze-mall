@@ -105,3 +105,54 @@ MySQL(3306) 与 Redis(6379) 都在。
 2. 改了 pom 里的依赖版本（哪怕只是试一下再改回来），务必
    `Maven → Reload All Maven Projects`，必要时 `File → Invalidate Caches`；
 3. 现在 MP 已经是 3.5.18.1；再往上抬版本前先看本节第三节的「两处破坏性变更」。
+
+---
+
+## 移除 fastjson2，统一 Jackson（2026-12-04）
+
+### 范围
+业务代码原先 76 个文件、146 处 `com.alibaba.fastjson2` 调用（另有 26 个文件、120 处
+`JSONObject`/`JSONArray` 引用），全部改到 `cn.lili.common.utils.JsonUtil`（Jackson 3）。
+依赖侧的 `fastjson2` 已从 `framework/pom.xml` 删除。
+
+### 为什么不是「直接换个库」这么简单
+fastjson 有若干默认行为与 Jackson 不同，改了会让**数据悄悄变样**（不报错）。逐条对齐过：
+
+| 行为 | fastjson2（迁移前实测） | Jackson 默认 | 处理 |
+|---|---|---|---|
+| null 字段 | 省略 | 输出 | `NON_NULL`（值与 Map 内容两级） |
+| 字段顺序 | 字母序 | 声明序 | `MapperFeature.SORT_PROPERTIES_ALPHABETICALLY` |
+| `Date` | `yyyy-MM-dd HH:mm:ss` | ISO | 自定义序列化器 + 时区 Asia/Shanghai |
+| `LocalDateTime`/`LocalDate` | 空格分隔 | ISO | 同上 |
+| 未知字段 | 忽略 | 抛异常 | `FAIL_ON_UNKNOWN_PROPERTIES=false` |
+| 未知枚举值 | 读成 null | 抛异常 | `EnumFeature.READ_UNKNOWN_ENUM_VALUES_AS_NULL` |
+| 空串/`null` 字面量 | 返回 null | 抛异常 | `JsonUtil` 入口统一判空 |
+| 单引号/尾逗号 | 容忍 | 拒绝 | **不跟随**：业务解析保持严格，只有 Redis 反序列化保留清洗兜底 |
+
+这些行为由 `JsonUtilTest` 用「迁移前用 fastjson2 实测得到的黄金 JSON」逐字符锁死。
+
+### 缓存
+`FastJsonRedisSerializer` → `JacksonRedisSerializer`：
+- 写 `@class` 类型信息（等价原 `WriteClassName` + autoType），白名单限定 `cn.lili.`/`java.util.`/`java.time.`
+- 三级降级：带类型 → 清洗后带类型 → 清洗后按普通 JSON 读 → 仍失败记日志按未命中返回 null
+- 清洗逻辑（`RedisJsonSanitizer`）保留并修掉一个旧缺陷：嵌套 JSON 值的结束引号改用括号配对定位，
+  原启发式会在 `{"specs":"{...}"}` 上截断
+- **部署影响**：缓存值格式变了，旧值读不出来 → 上线后相当于冷缓存（token/session 失效，用户需重新登录）
+
+### 微信订单同步哈希
+`JSON.toJSONString(request, SortMapEntriesByKeys)` → `JsonUtil.toCanonicalJson(request)`。
+实测三类输入（典型发货报文、含 null 字段、嵌套 Map+数组乱序）与 fastjson 输出**逐字节一致**，
+SHA-256 相同，存量 `request_hash` 不受影响。
+
+### 支付宝 SDK 里的 fastjson 1.x（无法移除，但已加固）
+- 该依赖由 `alipay-sdk-java` 引入，排除会让支付宝登录/支付失效
+- 发现我们自己的 `dependencyManagement` 把 `fastjson.version` 钉成 `1.2.83`，
+  **覆盖了 SDK 自带的 `1.2.83_noneautotype`**（编译期关闭 autoType 的加固版）——已删除该锁定
+- `alipay-sdk-java` 升到 `4.40.1107.ALL`；`dependency:tree` 现在只剩 `1.2.83_noneautotype`
+- 新增 `backend/scripts/check-json-deps.mjs` 接入 CI：出现 `fastjson2` 或非 `_noneautotype` 变体即失败
+
+### 验证
+- 四模块 `clean compile` 通过；全量测试 912 / 96 / 58 / 19，0 失败
+- `check-dependency-downgrades` 与新增的 `check-json-deps` 均通过
+- 三端启动 + `/actuator/health` 200；`GET /buyer/common/site` 走缓存链路正常
+- 新增测试：`JsonUtilTest`（11 例，含黄金 JSON 对齐）、`JacksonRedisSerializerTest`（8 例）
