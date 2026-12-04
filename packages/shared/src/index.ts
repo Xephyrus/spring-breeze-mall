@@ -25,7 +25,7 @@ export { createHttpClient } from "./http";
 export type { HttpClient, HttpClientHooks, HttpClientOptions } from "./http";
 
 // 富文本 HTML 白名单清洗：统一给 v-html 用，避免存储型 XSS
-export { sanitizeHtml } from "./sanitize";
+export { sanitizeHtml, sanitizeHtmlStrict } from "./sanitize";
 
 // 金额展示（manager / seller 价格组件与 filters 共用）
 export { formatPrice, unitPrice } from "./money";

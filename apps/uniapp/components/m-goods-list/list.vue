@@ -9,7 +9,7 @@
 					</u-image>
 				</view>
 				<view class="goods-detail">
-					<div class="title clamp" v-html="lightSearchStr(keyword,item.goodsName)"
+					<div class="title clamp" v-html="sanitizeHtml(lightSearchStr(keyword, item.goodsName))"
 						@click="navigateToDetailPage(item)">
 
 					</div>
@@ -108,6 +108,7 @@ import { isLogin } from '@/utils/filters'
 import { useStore } from '@/store'
 import { useGoodsListCommon } from './common'
 import { goodsFormatPrice, goodsDisplayPrice } from '@/utils/filters'
+import { sanitizeHtml } from '@/utils/sanitize-html'
 
 const store = useStore()
 const mainColor = computed(() => (store && store.getters && store.getters.mainColor) || '#ff3c2a')

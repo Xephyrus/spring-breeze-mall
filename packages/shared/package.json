@@ -21,6 +21,10 @@
       "types": "./src/money.ts",
       "import": "./src/money.ts"
     },
+    "./sanitize": {
+      "types": "./src/sanitize.ts",
+      "import": "./src/sanitize.ts"
+    },
     "./privacy": {
       "types": "./src/privacy.ts",
       "import": "./src/privacy.ts"

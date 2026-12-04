@@ -16,7 +16,7 @@
         <view class="goods-detail">
           <div
             class="title clamp"
-            v-html="lightSearchStr(keyword, item.goodsName)"
+            v-html="sanitizeHtml(lightSearchStr(keyword, item.goodsName))"
             @click="navigateToDetailPage(item)"
           ></div>
           <view class="price-box" @click="navigateToDetailPage(item)">
@@ -116,6 +116,7 @@
 <script setup lang="ts">
 import { useGoodsListCommon } from './common'
 import { goodsFormatPrice, goodsDisplayPrice } from '@/utils/filters'
+import { sanitizeHtml } from '@/utils/sanitize-html'
 
 const { lightSearchStr, getPromotion, navigateToDetailPage, navigateToStoreDetailPage } = useGoodsListCommon()
 

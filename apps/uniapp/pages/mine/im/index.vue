@@ -29,7 +29,7 @@
             <view v-if="item.messageType === 'MESSAGE'" class="bubble bubble-self">
               <text style="word-break: break-all;"
                 v-if="!emojistwo.includes(item.text)">{{ item.text }}</text>
-              <view v-else v-html="textReplaceEmoji(item.text)"></view>
+              <view v-else v-html="sanitizeHtml(textReplaceEmoji(item.text))"></view>
             </view>
             <image v-else-if="item.messageType === 'PICTURE'" class="msg-image" :src="item.text" mode="widthFix"
               @click="previewImage(item.text)"></image>
@@ -78,7 +78,7 @@
             <view v-if="item.messageType === 'MESSAGE'" class="bubble bubble-other">
               <text style="word-break: break-all;"
                 v-if="!emojistwo.includes(item.text)">{{ item.text }}</text>
-              <view v-else v-html="textReplaceEmoji(item.text)"></view>
+              <view v-else v-html="sanitizeHtml(textReplaceEmoji(item.text))"></view>
             </view>
             <image v-else-if="item.messageType === 'PICTURE'" class="msg-image" :src="item.text" mode="widthFix"
               @click="previewImage(item.text)"></image>
@@ -175,6 +175,7 @@
 
 <script setup lang="ts">
 import { ref, nextTick, getCurrentInstance, computed } from 'vue'
+import { sanitizeHtml } from '@/utils/sanitize-html'
 import {
   onLoad,
   onShow,

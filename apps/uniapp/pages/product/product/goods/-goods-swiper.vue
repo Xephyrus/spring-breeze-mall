@@ -12,7 +12,7 @@
         <view style="width:100%; height:100%;">
           <!-- <video class="video" show-mute-btn style="width:100%; height:100%;" muted autoplay :src='video' loop
               object-fit="cover"></video> -->
-          <view v-html="html" style="width:100%; height:100%;"></view>
+          <view v-html="sanitizeHtml(html)" style="width:100%; height:100%;"></view>
         </view>
         <!-- #endif -->
 
@@ -29,6 +29,7 @@
 </template>
 <script setup lang="ts">
 import { ref, watch } from 'vue'
+import { sanitizeHtml } from '@/utils/sanitize-html'
 
 const props = defineProps<{
   res?: string[]
@@ -42,10 +43,18 @@ watch(
   () => props.video,
   (val) => {
     if (val) {
-      html.value =
-        '<video muted="muted"   ref="videoPlay" style="width:100%; height:100%;" src=' +
-        val +
-        '  page-gesture show-mute-btn   autoplay  webkit-playsinline="" playsinline="" ></video>'
+      // 视频地址来自后台数据：直接拼进未加引号的 src= 会被 `x onerror=...` 注入属性。
+      // 这里显式加引号并转义，最后再过一遍白名单清洗（App 的 v-html 跑在 webview 里，会执行 HTML）
+      const src = String(val)
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+      html.value = sanitizeHtml(
+        '<video muted="muted" style="width:100%; height:100%;" src="' +
+          src +
+          '" page-gesture show-mute-btn autoplay webkit-playsinline="" playsinline=""></video>'
+      )
     }
   },
   { immediate: true }

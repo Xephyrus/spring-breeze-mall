@@ -127,7 +127,7 @@
         class="form-field"
         :class="{ 'form-field-block': isBlockFormField(field) }"
       >
-        <view v-if="field.richText" class="rich-text" v-html="field.richTextContent" />
+        <view v-if="field.richText" class="rich-text" v-html="sanitizeHtml(field.richTextContent)" />
         <template v-else>
           <view class="field-label">
             <text v-if="field.required" class="required">*</text>
@@ -284,6 +284,7 @@ import * as API_trade from '@/api/trade'
 import { listSlots, bindCheckout, getGoodsExt } from '@/api/appointment'
 import uniNumberBox from '@/components/uni-number-box.vue'
 import { goodsFormatPrice, parseGoodsImageUrl } from '@/utils/filters'
+import { sanitizeHtml } from '@/utils/sanitize-html'
 import { getAppointmentMaxBuyNum } from '@/utils/goods-type'
 import { useStore } from '@/store'
 import { getThemeStyle } from '@/utils/theme'

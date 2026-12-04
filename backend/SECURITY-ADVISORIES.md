@@ -224,6 +224,30 @@
 | SVG 上传（对象存储） | 新上传已在对象元数据里写入 `Content-Disposition: attachment`；**存量对象**没有该元数据 | 存量 SVG 重新上传或批量补元数据；CDN 需保留该响应头 |
 | 过滤器不再转义纯文本 | 新写入的 `a=1&b=2` 会原样入库（带 `&`） | 前端用 `{{ }}` 渲染的字段显示正常；用 `v-html` 渲染的字段浏览器会正确解码 |
 
+### 3.4 uniapp 的客户端兜底（2026-12-05）
+
+**背景**：uniapp 在微信小程序 / App 端没有 `window`，`$sanitizeHtml`（DOMPurify）用不了；
+但它有 5 处 `v-html`（商品列表高亮、IM 聊天气泡、预约表单富文本、商品视频），
+App 端 `v-html` 跑在 webview 里，会执行 HTML。之前这些位置只能靠服务端清洗。
+
+**做法**：
+- `packages/shared/src/sanitize.ts` 新增 **不依赖 DOM** 的 `sanitizeHtmlStrict`：
+  单遍扫描 + 白名单标签/属性，危险标签（script/iframe/svg/form…）连内容整段丢弃，
+  URL 只放行 http(s)/mailto/tel/相对路径，`data:` 仅允许 `data:image/`；
+  文本里的 `<` 转义成 `&lt;`，输出可直接交给 `v-html`；
+- uniapp 统一入口 `apps/uniapp/utils/sanitize-html.ts`（`export { sanitizeHtmlStrict as sanitizeHtml }`），
+  5 处 `v-html` 全部套上；
+- 顺带修掉商品视频的注入点：原先把后台视频地址**拼进未加引号的 `src=`**，
+  `x onerror=alert(1)` 可直接注入属性；现在显式加引号 + 转义 + 清洗；
+- `scripts/check-v-html-sanitize.mjs` 原先**跳过 uniapp**（注释里写"走 rich-text 组件"，
+  与实际代码不符），现在把 uniapp 纳入检查并要求 `sanitizeHtml(`，防止回潮。
+
+**回归**：`packages/shared/test/sanitize-strict.spec.ts`（14 例：脚本剥离、事件属性、
+`javascript:`/`data:text`、未知标签保留文本、注释、幂等、媒体属性保留）。
+
+**定位说明**：这是**客户端兜底**，不是唯一防线——服务端清洗仍然生效；
+纯 TS 扫描器不追求完整 HTML 解析器语义，遇到畸形标签按"丢标签保内容"处理。
+
 ## 四、维护方式
 
 1. 每次动依赖版本后跑：
