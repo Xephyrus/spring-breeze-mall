@@ -1,7 +1,6 @@
 package cn.lili.common.utils;
 
 import cn.hutool.core.util.StrUtil;
-import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.modules.system.entity.dos.Setting;
 import cn.lili.modules.system.entity.enums.SettingEnum;

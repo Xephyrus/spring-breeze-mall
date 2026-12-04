@@ -88,7 +88,6 @@ public class SensitiveWordsHelper {
      * @param value 任意 JSON 节点（Map / List / 标量）
      * @return 过滤后的节点
      */
-    @SuppressWarnings("unchecked")
     private static Object filterJsonValue(Object value) {
         if (value instanceof Map<?, ?> map) {
             Map<String, Object> filtered = new LinkedHashMap<>(map.size());
