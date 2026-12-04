@@ -10,6 +10,7 @@ import org.springframework.stereotype.Component;
 
 import java.nio.charset.StandardCharsets;
 import java.util.*;
+import java.time.Duration;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 
@@ -73,7 +74,9 @@ public class RedisCache implements Cache<Object> {
 
     @Override
     public void put(Object key, Object value, Long exp, TimeUnit timeUnit) {
-        redisTemplate.opsForValue().set(key, value, exp, timeUnit);
+        // Spring Data Redis 4.1 起 set(key, value, long, TimeUnit) 已废弃，改用 Duration 重载；
+        // 对外仍保留 (Long, TimeUnit) 签名，避免改动 Cache 接口与十几个调用方。
+        redisTemplate.opsForValue().set(key, value, Duration.of(exp, timeUnit.toChronoUnit()));
     }
 
     @Override
@@ -213,7 +216,8 @@ public class RedisCache implements Cache<Object> {
         Long increment = entityIdCounter.getAndIncrement();
         //初始设置过期时间
         if (increment == 0 && liveTime > 0) {
-            entityIdCounter.expire(liveTime, TimeUnit.SECONDS);
+            // RedisAtomicLong.expire(long, TimeUnit) 同样在 Spring Data Redis 4.1 废弃，改用 Duration
+            entityIdCounter.expire(Duration.ofSeconds(liveTime));
         }
 
         return increment;
