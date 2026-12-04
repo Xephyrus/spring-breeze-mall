@@ -59,6 +59,15 @@ for (const file of files) {
   const text = fs.readFileSync(file, 'utf8')
   const display = relative.replace(`${backendDir.split(path.sep).join('/')}/`, '')
 
+  // 全限定写法（cn.hutool.json.JSONObject）不带 import，单独扫一遍；注释行不算
+  const codeOnly = text
+    .split(/\r?\n/)
+    .filter((line) => !/^\s*(\/\/|\*|\/\*)/.test(line))
+    .join("\n")
+  if (/cn\.hutool\.json\./.test(codeOnly)) {
+    problems.push(`${display}: 代码里仍引用了 cn.hutool.json（含全限定写法），统一用 JsonUtil（Jackson）`)
+  }
+
   for (const rule of FORBIDDEN_IMPORTS) {
     if (rule.pattern.test(text)) {
       problems.push(`${display}: ${rule.reason}`)

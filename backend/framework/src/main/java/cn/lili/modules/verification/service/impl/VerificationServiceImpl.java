@@ -152,10 +152,11 @@ public class VerificationServiceImpl implements VerificationService {
 
         Object object = cache.get(CachePrefix.VERIFICATION_IMAGE.getPrefix() + originalResource);
         if (object != null) {
-            // SpringBoot3兼容性：处理JSONObject类型转换问题
-            if (object instanceof cn.hutool.json.JSONObject) {
-                cn.hutool.json.JSONObject jsonObject = (cn.hutool.json.JSONObject) object;
-                String base64 = jsonObject.getStr("base64");
+            // 缓存里可能是不同版本的序列化结果：新值反序列化为实体，历史值是普通 JSON 对象。
+            // 统一按 Map 读（换序列化器后旧值走「普通 JSON」兜底，得到的就是 Map）。
+            if (object instanceof Map<?, ?> cachedJson) {
+                Object base64Value = cachedJson.get("base64");
+                String base64 = base64Value == null ? null : String.valueOf(base64Value);
                 if (base64 != null) {
                     SerializableStream stream = new SerializableStream();
                     stream.setBase64(base64);
