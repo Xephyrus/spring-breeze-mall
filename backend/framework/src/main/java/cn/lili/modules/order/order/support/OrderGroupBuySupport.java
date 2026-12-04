@@ -22,8 +22,11 @@ import cn.lili.trigger.model.TimeTriggerMsg;
 import cn.lili.trigger.util.DelayQueueTools;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.extern.slf4j.Slf4j;
+import org.redisson.api.RBucket;
+import org.redisson.api.RedissonClient;
 import org.springframework.stereotype.Component;
 
+import java.time.Duration;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -45,6 +48,12 @@ public class OrderGroupBuySupport {
     private final ECouponFulfillmentService eCouponFulfillmentService;
     private final ECouponOrderLifecycleSupport eCouponOrderLifecycleSupport;
     private final OrderStatusSupport orderStatusSupport;
+
+    /**
+     * 虚拟成团的一次性标记：活动结束的延时消息可能被重复投递，
+     * 重复执行会重复补「匿名占位订单」并把订单状态再推进一次。
+     */
+    private final RedissonClient redisson;
 
     /**
      * 按主键查询拼团配置，统一通过必需的Mapper读取，避免Service与Mapper备用路径。
@@ -71,13 +80,15 @@ public class OrderGroupBuySupport {
                                RocketmqCustomProperties rocketmqCustomProperties,
                                ECouponFulfillmentService eCouponFulfillmentService,
                                ECouponOrderLifecycleSupport eCouponOrderLifecycleSupport,
-                               OrderStatusSupport orderStatusSupport) {
+                               OrderStatusSupport orderStatusSupport,
+                               RedissonClient redisson) {
         this.groupBuyMapper = groupBuyMapper;
         this.timeTrigger = timeTrigger;
         this.rocketmqCustomProperties = rocketmqCustomProperties;
         this.eCouponFulfillmentService = eCouponFulfillmentService;
         this.eCouponOrderLifecycleSupport = eCouponOrderLifecycleSupport;
         this.orderStatusSupport = orderStatusSupport;
+        this.redisson = redisson;
     }
 
     /**
@@ -199,23 +210,37 @@ public class OrderGroupBuySupport {
      * @return 是否成功触发成团处理
      */
     public boolean checkFictitiousOrder(String groupBuyId, Integer requiredNum, Boolean fictitious, OrderService orderService) {
-        List<Order> list = orderService.queryListByPromotion(groupBuyId);
-        Map<String, List<Order>> map = list.stream().collect(Collectors.groupingBy(Order::getParentOrderSn));
-        for (Map.Entry<String, List<Order>> entry : map.entrySet()) {
-            if (Boolean.TRUE.equals(fictitious)) {
-                fictitiousGroupBuy(entry, requiredNum, orderService);
-            } else {
-                for (Order order : entry.getValue()) {
-                    if (OrderTypeEnum.E_COUPON.name().equals(order.getOrderType())) {
-                        eCouponFulfillmentService.releaseReservation(order.getSn());
-                        eCouponOrderLifecycleSupport.cancel(order.getSn(), "拼团人数不足，拼团失败！", true);
-                    } else {
-                        orderService.systemCancel(order.getSn(), "拼团人数不足，拼团失败！", true);
+        // 活动结束的延时消息会被重复投递：没有这个一次性标记，
+        // 第二次执行会再补一批「匿名占位订单」（它们带删除标记，查不出来），
+        // 并把已推进的订单状态再改一遍、重复发状态消息。
+        RBucket<String> finished = redisson.getBucket("groupbuy:fictitious:" + groupBuyId);
+        if (!finished.setIfAbsent("1", Duration.ofDays(7))) {
+            log.info("拼团活动[{}]的结束处理已执行过，跳过", groupBuyId);
+            return true;
+        }
+        try {
+            List<Order> list = orderService.queryListByPromotion(groupBuyId);
+            Map<String, List<Order>> map = list.stream().collect(Collectors.groupingBy(Order::getParentOrderSn));
+            for (Map.Entry<String, List<Order>> entry : map.entrySet()) {
+                if (Boolean.TRUE.equals(fictitious)) {
+                    fictitiousGroupBuy(entry, requiredNum, orderService);
+                } else {
+                    for (Order order : entry.getValue()) {
+                        if (OrderTypeEnum.E_COUPON.name().equals(order.getOrderType())) {
+                            eCouponFulfillmentService.releaseReservation(order.getSn());
+                            eCouponOrderLifecycleSupport.cancel(order.getSn(), "拼团人数不足，拼团失败！", true);
+                        } else {
+                            orderService.systemCancel(order.getSn(), "拼团人数不足，拼团失败！", true);
+                        }
                     }
                 }
             }
+            return true;
+        } catch (RuntimeException e) {
+            // 处理失败要允许重试
+            finished.delete();
+            throw e;
         }
-        return true;
     }
 
     /**
@@ -250,12 +275,22 @@ public class OrderGroupBuySupport {
             for (Order paidOrder : paidOrders) {
                 if (!CharSequenceUtil.equalsAny(paidOrder.getOrderStatus(), OrderStatusEnum.COMPLETED.name(), OrderStatusEnum.DELIVERED.name(),
                         OrderStatusEnum.TAKE.name(), OrderStatusEnum.STAY_PICKED_UP.name())) {
-                    if (OrderTypeEnum.NORMAL.name().equals(paidOrder.getOrderType())) {
-                        paidOrder.setOrderStatus(OrderStatusEnum.UNDELIVERED.name());
-                    } else if (OrderTypeEnum.VIRTUAL.name().equals(paidOrder.getOrderType())) {
-                        paidOrder.setOrderStatus(OrderStatusEnum.TAKE.name());
+                    // 条件更新：状态可能已被支付回调或成团判定推进过，不能再无条件覆盖
+                    OrderStatusEnum target = OrderTypeEnum.NORMAL.name().equals(paidOrder.getOrderType())
+                            ? OrderStatusEnum.UNDELIVERED
+                            : OrderTypeEnum.VIRTUAL.name().equals(paidOrder.getOrderType()) ? OrderStatusEnum.TAKE : null;
+                    if (target == null) {
+                        continue;
                     }
-                    orderService.updateById(paidOrder);
+                    boolean advanced = orderService.update(new com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper<Order>()
+                            .eq(Order::getSn, paidOrder.getSn())
+                            .eq(Order::getOrderStatus, paidOrder.getOrderStatus())
+                            .set(Order::getOrderStatus, target.name()));
+                    if (!advanced) {
+                        log.info("虚拟成团跳过订单[{}]：状态已被并发修改", paidOrder.getSn());
+                        continue;
+                    }
+                    paidOrder.setOrderStatus(target.name());
                     orderStatusSupport.orderStatusMessage(paidOrder, orderService);
                 }
             }

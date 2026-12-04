@@ -52,7 +52,8 @@ class OrderServiceImplGroupBuyECouponTest {
         groupBuyMapper = mock(GroupBuyMapper.class);
         ReflectionTestUtils.setField(orderService, "orderGroupBuySupport",
                 new OrderGroupBuySupport(groupBuyMapper, mock(TimeTrigger.class), mock(RocketmqCustomProperties.class),
-                        eCouponFulfillmentService, eCouponOrderLifecycleSupport, mock(OrderStatusSupport.class)));
+                        eCouponFulfillmentService, eCouponOrderLifecycleSupport, mock(OrderStatusSupport.class),
+                        mock(org.redisson.api.RedissonClient.class)));
     }
 
     /**

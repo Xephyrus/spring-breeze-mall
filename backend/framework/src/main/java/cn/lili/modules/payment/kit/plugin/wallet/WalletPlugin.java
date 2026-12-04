@@ -182,48 +182,52 @@ public class WalletPlugin implements Payment {
     public void callBack(PayParam payParam, CashierParam cashierParam) {
 
         //支付信息
-        try {
-            if (UserContext.getCurrentUser() == null) {
-                throw new ServiceException(ResultCode.USER_NOT_LOGIN);
-            }
-            boolean result = memberWalletService.reduce(new MemberWalletUpdateDTO(
-                            cashierParam.getPrice(),
-                            UserContext.getCurrentUser().getId(),
-                            "订单[" + cashierParam.getOrderSns() + "]支付金额[" + cashierParam.getPrice() + "]",
-                            DepositServiceTypeEnum.WALLET_PAY.name()
-                    )
-            );
-            if (result) {
-                try {
-                    PaymentSuccessParams paymentSuccessParams = new PaymentSuccessParams(
-                            PaymentMethodEnum.WALLET.name(),
-                            "",
-                            cashierParam.getPrice(),
-                            payParam
-                    );
-
-                    paymentService.success(paymentSuccessParams);
-                    log.info("支付回调通知：余额支付：{}", payParam);
-                } catch (ServiceException e) {
-                    //业务异常，则支付手动回滚
-                    memberWalletService.increase(new MemberWalletUpdateDTO(
-                            cashierParam.getPrice(),
-                            UserContext.getCurrentUser().getId(),
-                            "订单[" + cashierParam.getOrderSns() + "]支付异常，余额返还[" + cashierParam.getPrice() + "]",
-                            DepositServiceTypeEnum.WALLET_REFUND.name())
-                    );
-                    throw e;
-                }
-            } else {
-                throw new ServiceException(ResultCode.WALLET_INSUFFICIENT);
-            }
-        } catch (ServiceException e) {
-            throw e;
-        } catch (Exception e) {
-            log.info("余额支付异常", e);
+        if (UserContext.getCurrentUser() == null) {
+            throw new ServiceException(ResultCode.USER_NOT_LOGIN);
+        }
+        String memberId = UserContext.getCurrentUser().getId();
+        boolean result = memberWalletService.reduce(new MemberWalletUpdateDTO(
+                        cashierParam.getPrice(),
+                        memberId,
+                        "订单[" + cashierParam.getOrderSns() + "]支付金额[" + cashierParam.getPrice() + "]",
+                        DepositServiceTypeEnum.WALLET_PAY.name()
+                )
+        );
+        if (!result) {
             throw new ServiceException(ResultCode.WALLET_INSUFFICIENT);
         }
+        try {
+            PaymentSuccessParams paymentSuccessParams = new PaymentSuccessParams(
+                    PaymentMethodEnum.WALLET.name(),
+                    "",
+                    cashierParam.getPrice(),
+                    payParam
+            );
 
+            paymentService.success(paymentSuccessParams);
+            log.info("支付回调通知：余额支付：{}", payParam);
+        } catch (RuntimeException e) {
+            // 扣款已经发生，任何异常都必须把余额退回去。
+            // 原来只捕获 ServiceException：数据库异常之类的 RuntimeException 会让
+            // 「余额扣了、订单没付成功」，钱直接丢了。
+            try {
+                memberWalletService.increase(new MemberWalletUpdateDTO(
+                        cashierParam.getPrice(),
+                        memberId,
+                        "订单[" + cashierParam.getOrderSns() + "]支付异常，余额返还[" + cashierParam.getPrice() + "]",
+                        DepositServiceTypeEnum.WALLET_REFUND.name())
+                );
+            } catch (RuntimeException rollbackError) {
+                // 回滚都失败时只能留痕人工处理，不能把原始异常吞掉
+                log.error("余额支付回滚失败，需要人工核对：memberId={}, orderSns={}, price={}",
+                        memberId, cashierParam.getOrderSns(), cashierParam.getPrice(), rollbackError);
+            }
+            if (e instanceof ServiceException serviceException) {
+                throw serviceException;
+            }
+            log.error("余额支付处理异常，已退回余额：orderSns={}", cashierParam.getOrderSns(), e);
+            throw new ServiceException(ResultCode.PAY_ERROR, "余额支付异常，余额已退回");
+        }
     }
 
 }

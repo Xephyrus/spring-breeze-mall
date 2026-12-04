@@ -1,6 +1,5 @@
 package cn.lili.modules.payment.kit;
 
-import cn.lili.common.utils.SnowFlake;
 import cn.lili.common.utils.SpringContextUtil;
 import cn.lili.modules.order.aftersale.entity.dos.AfterSale;
 import cn.lili.modules.order.order.entity.dos.Order;
@@ -8,7 +7,9 @@ import cn.lili.modules.order.order.service.OrderService;
 import cn.lili.modules.order.order.service.StoreFlowService;
 import cn.lili.modules.payment.entity.RefundLog;
 import cn.lili.modules.payment.entity.enums.PaymentMethodEnum;
+import cn.lili.modules.payment.service.RefundLogService;
 import cn.lili.modules.promotion.service.GiftCardCashService;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -39,11 +40,26 @@ public class RefundSupport {
     private GiftCardCashService giftCardCashService;
 
     /**
+     * 退款流水：用于同一售后单的重复退款兜底
+     */
+    @Autowired
+    private RefundLogService refundLogService;
+
+    /**
      * 售后退款
      *
      * @param afterSale
      */
     public void refund(AfterSale afterSale) {
+        // 同一售后单只允许成功退款一次。售后状态流转已经加了行锁，
+        // 这里再挡一层：不同入口（售后审核、定时补偿、人工重试）都走这个方法。
+        long refundedCount = refundLogService.count(new LambdaQueryWrapper<RefundLog>()
+                .eq(RefundLog::getAfterSaleNo, afterSale.getSn())
+                .eq(RefundLog::getIsRefund, true));
+        if (refundedCount > 0) {
+            log.warn("售后单[{}]已存在成功退款流水，跳过重复退款", afterSale.getSn());
+            return;
+        }
         Order order = orderService.getBySn(afterSale.getOrderSn());
         BigDecimal channelRefund = giftCardCashService.resolveChannelRefundAfterGiftCardForAfterSale(afterSale);
         double channelRefundAmount = channelRefund.doubleValue();
@@ -60,7 +76,7 @@ public class RefundSupport {
                 .paymentName(order.getPaymentMethod())
                 .afterSaleNo(afterSale.getSn())
                 .paymentReceivableNo(order.getReceivableNo())
-                .outOrderNo("AF" + SnowFlake.getIdStr())
+                .outOrderNo("AF" + afterSale.getSn())
                 .orderSn(afterSale.getOrderSn())
                 .refundReason(afterSale.getReason())
                 .build();
