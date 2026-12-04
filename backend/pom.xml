@@ -31,6 +31,16 @@
         <docker-registry>registry.cn-beijing.aliyuncs.com/lili-images</docker-registry>
         <images-version>1</images-version>
         <alipay-sdk-version>4.40.1103.ALL</alipay-sdk-version>
+        <!--
+          MyBatis-Plus 暂锁 3.5.15（Boot 4.2 上已验证可用）。
+
+          不要直接改成 3.5.18：它把 IService / ServiceImpl 从
+          com.baomidou.mybatisplus.extension.service 挪到了 ...spring.service，
+          全仓 322 处 import 要跟着改，属于独立重构（见 backend/UPGRADE-NOTES.md）。
+          若只是想验证「能不能升」，用命令行临时传参，别改这里：
+            mvnw -Dmybatis-plus-version=3.5.18.1 -pl framework compile
+          改过再回退会让 IDE 留下陈旧模型，刷出大量「getById 未定义」的假报错。
+        -->
         <mybatis-plus-version>3.5.15</mybatis-plus-version>
         <Hutool-version>5.8.41</Hutool-version>
         <neetl-version>2.9.10</neetl-version>
