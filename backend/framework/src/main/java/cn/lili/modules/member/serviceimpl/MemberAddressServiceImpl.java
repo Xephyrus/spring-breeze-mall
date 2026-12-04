@@ -46,7 +46,7 @@ public class MemberAddressServiceImpl extends ServiceImpl<MemberAddressMapper, M
     @Override
     public MemberAddress getMemberAddress(String id) {
         AuthUser authUser = UserContext.getCurrentUser();
-        if (authUser.getIsSuper() || UserEnums.MANAGER.equals(authUser.getRole())){
+        if (Boolean.TRUE.equals(authUser.getIsSuper()) || UserEnums.MANAGER.equals(authUser.getRole())){
             return this.getOne(new QueryWrapper<MemberAddress>().eq("id", id));
         }else{
             return this.getOne(

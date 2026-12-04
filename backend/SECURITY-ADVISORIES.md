@@ -274,6 +274,49 @@ App 端 `v-html` 跑在 webview 里，会执行 HTML。之前这些位置只能�
 **回归**：`XssFilterEncodingTest` 新增 2 例（比较符号原样、像标签仍清洗），
 全量 976 / 96 / 58 / 19，0 失败。
 
+### 5.6 支付回调：验签之外还要核对「是不是这笔单」
+
+逐个看了支付链路的回调入口（`CashierController.notify` / `transfer/notify`、`CashierRefundController.notify`）：
+
+| 渠道 | 验签 | 金额/单据核对 | 结论 |
+|---|---|---|---|
+| 支付宝支付 | `rsaCertCheckV1` + `app_id` | `total_amount` 传下去后由 `OrderPaymentSupport.payOrder` 与订单应付比对 | 已有 |
+| 微信支付 | SDK `NotificationParser` + `mchid` + `appid` | 同上；`trade_state` 非 SUCCESS 直接返回 | 已有 |
+| 余额支付 | 内部调用（无回调） | 扣款失败即回滚 | 已有 |
+| 充值 | — | `RechargeServiceImpl.paySuccess` 比对充值金额 + 已支付幂等 | 已有 |
+| 整笔交易 | — | `TradeServiceImpl.payTrade` 比对 `flowPrice` | 已有 |
+| 付费会员 | — | `PaidMemberServiceImpl.paid` 比对 `amount`（`FOR UPDATE` + 已支付幂等） | 已有 |
+| 提现转账 | SDK 验签 | `outBillNo` 定位申请单，状态机 + CAS 幂等 | 已有 |
+
+**本轮补的一处**：微信**退款**回调（`WechatRefundSupport.refundNotify`）原来只按 `transactionId`
+找退款单、看到 `SUCCESS` 就置「已退款」，没有核对退款单号与金额——一次**部分退款**会被记成全额已退。
+现在要求 `out_refund_no` 等于退款单的 `outOrderNo`、且 `amount.refund` 等于退款单金额（分）才更新，
+不匹配只记错误日志（`matchesRefundLog`，5 个用例）。
+
+### 5.7 菜单权限边界
+
+1. **权限匹配的路径与真正执行的路径可能不一致**：两个过滤器都用
+   `request.getRequestURI()`（原始、未解码）去匹配菜单权限，而 Spring 分发用容器规整后的路径。
+   变形路径（`%2e%2e`、`%2f`、`%5c`、`..`、`//`）可能命中一个宽松前缀（如 `/manager/goods*`）
+   却实际执行另一个接口。新增 `PermissionPathChecker`：出现这些形态一律按无权限拒绝（403），
+   两个过滤器都已接入（`PermissionPathCheckerTest` 5 例）。
+2. **`isSuper` 为 null 时 fail-open**：原来写的是 `Boolean.FALSE.equals(authUser.getIsSuper())`，
+   `isSuper` 为 `null` 时条件不成立 → **跳过全部菜单权限校验**。改成 `!Boolean.TRUE.equals(...)`
+   （manager / store 两条链都改了）。另外买家地址接口的 `getIsSuper() ||` 拆箱会有 NPE 风险，一并改成 `Boolean.TRUE.equals(...)`。
+3. **权限缓存的失效**：确认所有「角色 / 菜单 / 部门角色 / 店员」的变更都会
+   `vagueDel(PERMISSION_LIST)`，不会出现「撤权后仍能用到缓存过期」；也确认了权限缓存的 key
+   在 manager 与 store 两个命名空间下互不干扰。
+
+### 5.8 文件与导出
+
+- 文件管理四个控制器（manager/store × 文件/分组）都按 `ownerId` 隔离，重命名/删除前校验归属；
+- 商家端导出逐个核对：财务流水、结算单、财务报表、售后、库存、卡密、销售报表都强制
+  `params.setStoreId(currentStoreId())` 或走 `OperationalJudgment`；
+- 订单导出用的是 `OrderSearchParams.queryWrapper()`，内部按 `UserContext` 角色注入
+  `store_id` / `member_id` 条件，商家不会导出到别家订单；
+- 商品/库存模板下载是静态模板，不含业务数据。
+
+**结论**：文件与导出没有发现新的越权点，已有实现是「强制用当前主体覆盖筛选条件」的写法。
 ## 四、维护方式
 
 1. 每次动依赖版本后跑：

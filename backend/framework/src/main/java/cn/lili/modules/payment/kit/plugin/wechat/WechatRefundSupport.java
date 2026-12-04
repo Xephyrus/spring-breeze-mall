@@ -123,6 +123,16 @@ public class WechatRefundSupport {
             RefundLog refundLog = refundLogService.getOne(new LambdaQueryWrapper<RefundLog>()
                     .eq(RefundLog::getPaymentReceivableNo, refund.getTransactionId()));
             if (refundLog != null) {
+                // 验签只能证明「通知来自微信」，还要确认这条通知说的就是本笔退款：
+                // 退款单号 + 金额都要对得上，否则可能把一次部分退款记成全额已退。
+                if (!matchesRefundLog(refundLog, refund)) {
+                    log.error("微信退款异步通知与退款单不匹配，拒绝更新。outRefundNo={}, 通知金额={}分, 退款单号={}, 退款单金额={}",
+                            refund.getOutRefundNo(),
+                            refund.getAmount() == null ? null : refund.getAmount().getRefund(),
+                            refundLog.getOutOrderNo(),
+                            CurrencyUtil.getFenLong(refundLog.getTotalAmount()));
+                    return;
+                }
                 if (refund.getStatus() != null && Status.SUCCESS.equals(refund.getStatus())) {
                     refundLog.setIsRefund(true);
                     refundLog.setReceivableNo(refund.getRefundId());
@@ -135,5 +145,30 @@ public class WechatRefundSupport {
         } catch (Exception e) {
             log.error("微信退款异步通知处理失败", e);
         }
+    }
+
+    /**
+     * 退款通知是否与退款单匹配（退款单号 + 退款金额）。
+     *
+     * <p>单独抽出来是为了能脱离「验签后的报文」直接测：SDK 的验签需要真实证书与签名，
+     * 但匹配规则本身是纯函数，可以按字段构造用例。
+     *
+     * @param refundLog 系统内的退款单
+     * @param refund    微信退款通知解析出的对象
+     * @return true-匹配
+     */
+    static boolean matchesRefundLog(RefundLog refundLog, Refund refund) {
+        if (refundLog == null || refund == null) {
+            return false;
+        }
+        String outRefundNo = refund.getOutRefundNo();
+        if (outRefundNo == null || !outRefundNo.equals(refundLog.getOutOrderNo())) {
+            return false;
+        }
+        if (refund.getAmount() == null || refund.getAmount().getRefund() == null) {
+            return false;
+        }
+        Long expectedFen = CurrencyUtil.getFenLong(refundLog.getTotalAmount());
+        return refund.getAmount().getRefund().equals(expectedFen);
     }
 }

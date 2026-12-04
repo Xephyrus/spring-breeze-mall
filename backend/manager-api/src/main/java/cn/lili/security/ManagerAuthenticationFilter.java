@@ -5,6 +5,7 @@ import cn.lili.common.utils.JsonUtil;
 import cn.lili.cache.Cache;
 import cn.lili.cache.CachePrefix;
 import cn.lili.common.security.AuthUser;
+import cn.lili.common.security.PermissionPathChecker;
 import cn.lili.common.security.enums.PermissionEnum;
 import cn.lili.common.security.enums.SecurityEnum;
 import cn.lili.common.security.enums.UserEnums;
@@ -114,10 +115,14 @@ public class ManagerAuthenticationFilter extends BasicAuthenticationFilter {
      */
     private void customAuthentication(HttpServletRequest request, HttpServletResponse response, UsernamePasswordAuthenticationToken authentication) throws NoPermissionException {
         AuthUser authUser = (AuthUser) authentication.getDetails();
-        String requestUrl = request.getRequestURI();
+        // 权限匹配用的是原始请求路径：先拒绝变形路径（%2e%2e、//、反斜杠），
+        // 避免「匹配到宽松前缀、实际执行另一个接口」
+        String requestUrl = PermissionPathChecker.check(request.getRequestURI());
 
         //如果不是超级管理员， 则鉴权
-        if (Boolean.FALSE.equals(authUser.getIsSuper())) {
+        // 用 !TRUE 而不是 FALSE.equals：isSuper 为 null 时也要走权限校验（fail-closed），
+        // 否则一条缺少该字段的旧 token 就能绕过全部菜单权限
+        if (!Boolean.TRUE.equals(authUser.getIsSuper())) {
             String permissionCacheKey = CachePrefix.PERMISSION_LIST.getPrefix(UserEnums.MANAGER) + authUser.getId();
             //获取缓存中的权限
             Map<String, List<String>> permission =
