@@ -144,8 +144,6 @@ ignored:
     - /buyer/passport/member/refresh/**
     - /buyer/passport/member/pc_session
     - /buyer/passport/member/session_login/**
-    - /buyer/passport/member/app_scanner
-    - /buyer/passport/member/app_confirm
     - /buyer/passport/member/logout
     # 拼团活动
     - /buyer/promotion/group-buy/**

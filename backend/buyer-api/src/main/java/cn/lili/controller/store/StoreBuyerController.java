@@ -72,12 +72,17 @@ public class StoreBuyerController {
     public ResultMessage<Store> getStoreUserDetail(@PathVariable String storeId) {
         Store store = storeService.getById(storeId);
         if (store != null) {
-            // 该接口在匿名白名单里（/buyer/store/**），实体里的商户标识不能给到匿名调用方：
-            // memberId 可用于关联会员信息，yzfSign/merchantEuid 是支付渠道标识
+            // 该接口在匿名白名单里（/buyer/store/**），实体里的内部字段不能给到匿名调用方：
+            // memberId/memberName 可关联到会员，yzfSign/merchantEuid 是支付渠道标识，
+            // storeAddressIdPath 是内部行政区划路径，storeEndTime 是入驻合约到期时间。
+            // 展示用的 storeName/storeLogo/storeDesc/地址/评分/selfOperated/storeDisable 保留。
             store.setMemberId(null);
+            store.setMemberName(null);
             store.setYzfSign(null);
             store.setYzfMpSign(null);
             store.setMerchantEuid(null);
+            store.setStoreAddressIdPath(null);
+            store.setStoreEndTime(null);
         }
         return ResultUtil.data(store);
     }

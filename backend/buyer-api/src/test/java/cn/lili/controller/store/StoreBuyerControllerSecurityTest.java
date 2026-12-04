@@ -41,9 +41,12 @@ class StoreBuyerControllerSecurityTest {
         store.setStoreLogo("/files/logo.png");
         store.setStoreDesc("店铺简介");
         store.setMemberId("member-1");
+        store.setMemberName("商户名");
         store.setYzfSign("yzf-sign");
         store.setYzfMpSign("yzf-mp-sign");
         store.setMerchantEuid("merchant-euid");
+        store.setStoreAddressIdPath("1,2,3");
+        store.setStoreEndTime(new java.util.Date());
         when(storeService.getById("store-1")).thenReturn(store);
 
         ResultMessage<Store> result = controller.getStoreUserDetail("store-1");
@@ -53,8 +56,11 @@ class StoreBuyerControllerSecurityTest {
         assertEquals("/files/logo.png", returned.getStoreLogo());
         assertEquals("店铺简介", returned.getStoreDesc());
         assertNull(returned.getMemberId());
+        assertNull(returned.getMemberName());
         assertNull(returned.getYzfSign());
         assertNull(returned.getYzfMpSign());
         assertNull(returned.getMerchantEuid());
+        assertNull(returned.getStoreAddressIdPath());
+        assertNull(returned.getStoreEndTime());
     }
 }

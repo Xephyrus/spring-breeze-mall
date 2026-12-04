@@ -131,8 +131,6 @@ ignored:
     - /buyer/passport/member/refresh/**         # 刷新买家端 Token
     - /buyer/passport/member/pc_session         # PC 端登录 session 会话
     - /buyer/passport/member/session_login/**   # 会话登录状态校验
-    - /buyer/passport/member/app_scanner        # App 扫码登录扫描确认
-    - /buyer/passport/member/app_confirm        # App 扫码确认登录
     - /buyer/passport/member/logout             # 登出退出登录
     - /buyer/promotion/group-buy/**               # 拼团营销活动浏览
     - /buyer/promotion/seckill/**               # 秒杀营销活动浏览

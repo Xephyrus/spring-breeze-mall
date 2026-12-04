@@ -388,10 +388,12 @@ node backend/scripts/audit-authz.mjs store    # 只看商家端
 
 1. ~~refresh token 不轮换~~ —— **更正：已经轮换**。`TokenUtil.refreshToken` 在签发新 refresh token 后
    会 `cache.remove` 掉旧的那个（L172），旧 token 无法二次使用。
-2. **`/buyer/passport/member/app_confirm` 在白名单里**：方法内部要求 `UserContext`（匿名调用得到 500 而非 403）。
-   功能上安全，语义上可以移出白名单，让未登录直接 403。
-3. **匿名店铺详情仍返回整实体**：已清掉商户标识，但 `storeDisable`/`storeEndTime` 等运营字段仍会返回。
-   若前端不需要，建议后续换成精简 VO。
+2. ~~`/buyer/passport/member/app_confirm` 在白名单里~~ —— **已移出**。`app_scanner` 与 `app_confirm`
+   都要求登录（内部读 `UserContext`），留在白名单只会让匿名调用得到 500。两个路径已从
+   `buyer-api`、`buyer-api` 测试配置与 `backend/config/application.yml` 三处白名单删除，
+   现在未登录直接 403。
+3. ~~匿名店铺详情仍返回整实体~~ —— **已收敛**。除商户标识外，再清空 `memberName`、
+   `storeAddressIdPath`、`storeEndTime`；展示字段（名称/logo/简介/地址/评分/自营标/店铺状态）保留。
 4. **店员权限依赖菜单缓存**：`StoreAuthenticationFilter` 非超管走「店员菜单权限」，缓存失效时会回源重建；
    但如果没有店员记录且 `isSuper=false`，权限为空 → 一律拒绝（安全但会让账号不可用），运维需注意。
 5. **改密码 / 注销会吊销 token**：已确认 `modifyPass` / `initPass` / `resetByMobile` 都调
