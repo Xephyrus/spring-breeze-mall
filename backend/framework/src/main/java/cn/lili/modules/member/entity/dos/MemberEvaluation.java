@@ -71,6 +71,16 @@ public class MemberEvaluation extends BaseEntity {
     @Schema(description = "订单号")
     private String orderNo;
 
+    /**
+     * 子订单编号。
+     *
+     * <p>评价的唯一单位是「子订单」而不是「订单」：一个订单有多个商品时，每个子订单各评一次。
+     * 这个字段就是 (order_item_sn) 唯一索引的载体，历史数据可能为空（V14 迁移按
+     * 订单号 + 商品 + 规格回填，无法唯一匹配的保持为空）。
+     */
+    @Schema(description = "子订单编号")
+    private String orderItemSn;
+
     @NotNull
     @Schema(description = "好中差评 , GOOD：好评，MODERATE：中评，WORSE：差评", allowableValues = "GOOD,MODERATE,WORSE")
     private String grade;
@@ -133,6 +143,8 @@ public class MemberEvaluation extends BaseEntity {
         this.storeName = order.getStoreName();
         //设置订单编号
         this.orderNo = order.getSn();
+        //子订单编号：评价以子订单为唯一单位（显式赋值，不依赖 BeanUtils 的隐式复制）
+        this.orderItemSn = memberEvaluationDTO.getOrderItemSn();
         //是否包含图片
         this.haveImage = CharSequenceUtil.isNotEmpty(memberEvaluationDTO.getImages());
         //默认开启评价

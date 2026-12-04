@@ -50,10 +50,7 @@ BEGIN
     DEALLOCATE PREPARE dup_stmt;
 
     IF @dup_groups > 0 THEN
-      SET @msg = CONCAT(
-        '无法创建唯一索引 ', p_index, '：表 ', p_table, ' 存在 ', @dup_groups,
-        ' 组重复数据。请先执行 backend/DB/2026-12-05-unique-business-keys-audit.sql 定位并清理。'
-      );
+      SET @msg = CONCAT('唯一索引创建失败：', p_table, ' 有 ', @dup_groups, ' 组重复数据，请先清理（见 DB 审计脚本）');
       SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = @msg;
     END IF;
 

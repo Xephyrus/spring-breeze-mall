@@ -114,8 +114,23 @@ GROUP BY store_id, start_time
 HAVING COUNT(*) > 1
 ORDER BY rows_cnt DESC;
 
+-- 2.7 同一子订单被评价多次（V14 会给 order_item_sn 加唯一索引，有重复会加不上去）
+--     注意：V14 之后 li_member_evaluation 才有 order_item_sn 列，所以这里按
+--     「订单 + 商品 + 规格」聚合（这正是 V14 回填时用来定位子订单的键）。
+--     如果 V14 已经执行过，可以把 goods_id/sku_id 换成 order_item_sn 再查一遍。
+SELECT e.order_no, e.goods_id, e.sku_id,
+       COUNT(*) AS rows_cnt,
+       GROUP_CONCAT(e.id ORDER BY e.create_time) AS eval_ids,
+       GROUP_CONCAT(e.member_id ORDER BY e.create_time) AS member_ids,
+       GROUP_CONCAT(e.grade ORDER BY e.create_time) AS grades,
+       MIN(e.create_time) AS first_time, MAX(e.create_time) AS last_time
+FROM li_member_evaluation e
+GROUP BY e.order_no, e.goods_id, e.sku_id
+HAVING COUNT(*) > 1
+ORDER BY rows_cnt DESC;
+
 -- -----------------------------------------------------------------------------
--- 三、索引是否已经存在（迁移执行后自检，期望 6 个业务唯一键都在）
+-- 三、索引是否已经存在（迁移执行后自检，期望 7 个业务唯一键都在）
 -- -----------------------------------------------------------------------------
 SELECT expected.table_name, expected.index_name,
        CASE WHEN s.index_name IS NULL THEN '缺失' ELSE '已存在' END AS status,
@@ -127,6 +142,7 @@ FROM (
   UNION ALL SELECT 'li_after_sale', 'uk_after_sale_sn'
   UNION ALL SELECT 'li_recharge', 'uk_recharge_sn'
   UNION ALL SELECT 'li_bill', 'uk_bill_store_start'
+  UNION ALL SELECT 'li_member_evaluation', 'uk_member_evaluation_order_item_sn'
 ) expected
 LEFT JOIN information_schema.statistics s
   ON s.table_schema = DATABASE()

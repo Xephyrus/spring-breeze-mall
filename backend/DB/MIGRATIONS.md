@@ -229,12 +229,32 @@ DELETE FROM flyway_schema_history WHERE version = '13' AND success = 0;
 
 再重启即可（V13 是幂等的：已建好的索引不会重复创建，已通过的检查不会重跑建索引）。
 
-### 还没解决的一个数据模型缺口
+### 数据模型缺口已补：V14 给评价表加子订单维度
 
-`li_member_evaluation` **没有 `order_item_sn` 列**（只有 `order_no` = 订单号），
-所以无法用唯一索引约束「一个子订单只评一次」。当前靠代码里的
-`order_item.comment_status` 条件更新保护（见 SECURITY-ADVISORIES §6.10）。
-要彻底解决需要加列并回填历史数据，属于独立的一轮改动。
+`li_member_evaluation` 原来只有 `order_no`（订单号），而评价的唯一单位是「子订单」。
+V14 补上 `order_item_sn` 列并加唯一索引：
+
+| 步骤 | 说明 |
+|---|---|
+| 加列 | `order_item_sn varchar(255) NULL`，历史行允许为空 |
+| 回填 | 按 `order_no + goods_id + sku_id` 反查 `li_order_item`，**只有能唯一定位到一个子订单时才回填**；同订单同商品同规格对应多个子订单时留空，不猜 |
+| 唯一索引 | `uk_member_evaluation_order_item_sn`（唯一索引允许多个 NULL，历史空值不会互相冲突） |
+
+代码侧同步：`MemberEvaluation` 增加 `orderItemSn` 字段，构造时显式从 DTO 赋值；
+`addMemberEvaluation` 捕获 `DuplicateKeyException` 转成「已评价」，
+`comment_status` 条件更新仍是第一道闸。
+
+**历史重复评价**：如果同一子订单已经被评价多次（第五节那个并发问题可能留下的数据），
+唯一索引加不上去，V14 会报「唯一索引创建失败：li_member_evaluation 有 N 组重复数据」。
+先跑 `backend/DB/2026-12-05-unique-business-keys-audit.sql` 的 **2.7** 查询定位，
+人工确认保留哪一条后再重跑。
+
+> **MESSAGE_TEXT 长度坑（2026-12-05）**：MySQL 的 `SIGNAL ... SET MESSAGE_TEXT` 上限是
+> **128 字符**，超了会报 `Data too long for condition item 'MESSAGE_TEXT'`，错误信息完全
+> 看不出是重复数据导致的。V13/V14 初版消息都超了，已一起改短。
+> 如果某个环境已经把旧版 V13 跑过（校验和因此变化），启动会报 checksum mismatch，
+> 执行 `flyway repair`（或删掉 `flyway_schema_history` 里 version=13 的记录后重跑）即可。
+
 
 ## 四、新增一次 schema 变更怎么做
 

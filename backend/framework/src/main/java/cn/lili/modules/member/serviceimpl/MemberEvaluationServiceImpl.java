@@ -141,10 +141,17 @@ public class MemberEvaluationServiceImpl extends ServiceImpl<MemberEvaluationMap
         //过滤商品咨询敏感词
         memberEvaluation.setContent(SensitiveWordsHelper.filter(SensitiveFilterScene.EVALUATION, memberEvaluation.getContent()));
         //添加评价
-        this.save(memberEvaluation);
+        try {
+            this.save(memberEvaluation);
+        } catch (org.springframework.dao.DuplicateKeyException e) {
+            // 最后一道防线：li_member_evaluation(order_item_sn) 唯一索引（V14）。
+            // 正常并发由下面的 comment_status 条件更新拦住，走到这里说明有更强的竞态（多实例、重试），
+            // 统一转成「已评价」而不是把 500 抛给用户。
+            throw new ServiceException(ResultCode.EVALUATION_DOUBLE_ERROR);
+        }
 
         // 抢占「未评价 → 已评价」：用户手点和系统自动好评并发时，只有抢到的请求能留下评价，
-        // 另一个在这里抛异常、事务回滚掉刚写入的评价（表上没有 order_item_sn 唯一约束）
+        // 另一个在这里抛异常、事务回滚掉刚写入的评价
         if (!orderItemService.markCommentFinished(orderItem.getSn())) {
             throw new ServiceException(ResultCode.EVALUATION_DOUBLE_ERROR);
         }

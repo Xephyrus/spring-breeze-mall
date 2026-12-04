@@ -583,9 +583,22 @@ DELETE FROM flyway_schema_history WHERE version = '13' AND success = 0;
 
 细节见 [backend/DB/MIGRATIONS.md](DB/MIGRATIONS.md) 三点六节。
 
-### 7.3 已知的数据模型缺口
+### 7.3 评价表的子订单维度（V14 已补）
 
-`li_member_evaluation` 没有 `order_item_sn` 列（只有 `order_no` = 订单号），
-因此「一个子订单只能评一次」无法用唯一索引表达，目前靠
-`OrderItemService.markCommentFinished` 的 `comment_status` 条件更新保护（§6.10）。
-彻底解决需要加列 + 回填历史数据，单独一轮做。
+`li_member_evaluation` 原来只有 `order_no`（订单号），而评价的唯一单位是「子订单」，
+数据库无法约束「一个子订单只能评一次」。V14 补上 `order_item_sn` 列：
+
+1. **加列**：`order_item_sn varchar(255) NULL`（历史行允许为空）；
+2. **回填**：按 `order_no + goods_id + sku_id` 反查 `li_order_item`，
+   只在能唯一定位到一个子订单时回填——同订单同商品同规格对应多个子订单时留空，不猜；
+3. **唯一索引**：`uk_member_evaluation_order_item_sn`（唯一索引允许多个 NULL，
+   历史空值不会互相冲突）。
+
+代码侧：`MemberEvaluation` 增加 `orderItemSn`，构造时显式从 DTO 赋值；
+`addMemberEvaluation` 捕获 `DuplicateKeyException` 转成「已评价」。
+`comment_status` 条件更新（§6.10）仍是第一道闸，唯一索引是最后一道。
+
+历史重复评价会让 V14 失败：先跑审计脚本的 **2.7** 查询定位并人工清理。
+另外记一笔：`SIGNAL ... MESSAGE_TEXT` 上限 **128 字符**，超长会变成
+`Data too long for condition item 'MESSAGE_TEXT'`——V13/V14 初版消息都超了，已改短并在
+[MIGRATIONS.md](DB/MIGRATIONS.md) 里记下这个坑与 checksum 修复办法。
