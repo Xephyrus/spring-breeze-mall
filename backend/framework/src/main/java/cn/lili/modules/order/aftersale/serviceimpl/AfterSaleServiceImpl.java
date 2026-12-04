@@ -138,7 +138,8 @@ public class AfterSaleServiceImpl extends ServiceImpl<AfterSaleMapper, AfterSale
     @Transactional(rollbackFor = Exception.class)
     @Override
     public AfterSale review(String afterSaleSn, String serviceStatus, String remark, Double actualRefundPrice) {
-        AfterSale afterSale = OperationalJudgment.judgment(this.getBySn(afterSaleSn));
+        // 行锁：审核会真的发起退款，两个并发审核（或重复点击）必须串行，否则会退两次
+        AfterSale afterSale = OperationalJudgment.judgment(this.getOne(lockBySn(afterSaleSn)));
         if (!afterSale.getServiceStatus().equals(AfterSaleStatusEnum.APPLY.name())) {
             throw new ServiceException(ResultCode.AFTER_SALES_DOUBLE_ERROR);
         }
@@ -172,9 +173,10 @@ public class AfterSaleServiceImpl extends ServiceImpl<AfterSaleMapper, AfterSale
 
     @AfterSaleLogPoint(sn = "#afterSaleSn", description = "'买家退货,物流填写:单号['+#afterSaleSn+']，物流单号为['+#logisticsNo+']'")
     @SystemLogPoint(description = "售后-买家退货,物流填写", customerLog = "'买家退货,物流填写:单号['+#afterSaleSn+']，物流单号为['+#logisticsNo+']'")
+    @Transactional(rollbackFor = Exception.class)
     @Override
     public AfterSale buyerDelivery(String afterSaleSn, String logisticsNo, String logisticsId, Date mDeliverTime) {
-        AfterSale afterSale = OperationalJudgment.judgment(this.getBySn(afterSaleSn));
+        AfterSale afterSale = OperationalJudgment.judgment(this.getOne(lockBySn(afterSaleSn)));
         if (!afterSale.getServiceStatus().equals(AfterSaleStatusEnum.PASS.name())) {
             throw new ServiceException(ResultCode.AFTER_STATUS_ERROR);
         }
@@ -207,7 +209,8 @@ public class AfterSaleServiceImpl extends ServiceImpl<AfterSaleMapper, AfterSale
             "'售后-商家收货:单号['+#afterSaleSn+'],处理结果[商家收货]':'售后-商家收货:单号['+#afterSaleSn+'],处理结果[商家拒收],原因['+#remark+']'")
     @Transactional(rollbackFor = Exception.class)
     public AfterSale storeConfirm(String afterSaleSn, String serviceStatus, String remark) {
-        AfterSale afterSale = OperationalJudgment.judgment(this.getBySn(afterSaleSn));
+        // 行锁：与审核/退款共用同一把锁，避免收货确认与买家取消互相覆盖
+        AfterSale afterSale = OperationalJudgment.judgment(this.getOne(lockBySn(afterSaleSn)));
         if (!afterSale.getServiceStatus().equals(AfterSaleStatusEnum.BUYER_RETURN.name())) {
             throw new ServiceException(ResultCode.AFTER_STATUS_ERROR);
         }
@@ -236,8 +239,7 @@ public class AfterSaleServiceImpl extends ServiceImpl<AfterSaleMapper, AfterSale
     @SystemLogPoint(description = "售后-平台退款", customerLog = "'售后-平台退款:单号['+#afterSaleSn+']，备注为['+#remark+']'")
     @Transactional(rollbackFor = Exception.class)
     public AfterSale refund(String afterSaleSn, String remark) {
-        AfterSale afterSale = OperationalJudgment.judgment(this.getOne(new LambdaQueryWrapper<AfterSale>()
-                .eq(AfterSale::getSn, afterSaleSn).last("FOR UPDATE")));
+        AfterSale afterSale = OperationalJudgment.judgment(this.getOne(lockBySn(afterSaleSn)));
         if (!AfterSaleStatusEnum.WAIT_REFUND.name().equals(afterSale.getServiceStatus())) {
             throw new ServiceException(ResultCode.AFTER_STATUS_ERROR);
         }
@@ -264,7 +266,7 @@ public class AfterSaleServiceImpl extends ServiceImpl<AfterSaleMapper, AfterSale
     @SystemLogPoint(description = "售后-取消售后", customerLog = "'售后-买家取消:单号['+#afterSaleSn+']'")
     @Transactional(rollbackFor = Exception.class)
     public AfterSale cancel(String afterSaleSn) {
-        AfterSale afterSale = OperationalJudgment.judgment(this.getBySn(afterSaleSn));
+        AfterSale afterSale = OperationalJudgment.judgment(this.getOne(lockBySn(afterSaleSn)));
         if (afterSale.getServiceStatus().equals(AfterSaleStatusEnum.APPLY.name())
                 || afterSale.getServiceStatus().equals(AfterSaleStatusEnum.PASS.name())) {
             afterSale.setServiceStatus(AfterSaleStatusEnum.BUYER_CANCEL.name());
@@ -284,6 +286,22 @@ public class AfterSaleServiceImpl extends ServiceImpl<AfterSaleMapper, AfterSale
         QueryWrapper<AfterSale> queryWrapper = new QueryWrapper<>();
         queryWrapper.eq("sn", sn);
         return this.getOne(queryWrapper);
+    }
+
+    /**
+     * 按售后单号加行锁读取。
+     *
+     * <p>售后状态流转（审核 → 收货 → 退款 → 取消）都要先拿这一行锁：
+     * 审核会真的发起退款，没有锁的话两个并发请求（重复点击、重试）会各自读到 APPLY
+     * 并双双退款。锁在事务结束时释放，调用方必须处于事务中。
+     *
+     * @param afterSaleSn 售后单号
+     * @return 查询条件（带 FOR UPDATE）
+     */
+    private LambdaQueryWrapper<AfterSale> lockBySn(String afterSaleSn) {
+        return new LambdaQueryWrapper<AfterSale>()
+                .eq(AfterSale::getSn, afterSaleSn)
+                .last("FOR UPDATE");
     }
 
     private void updateAfterSale(String afterSaleSn, AfterSale afterSale) {

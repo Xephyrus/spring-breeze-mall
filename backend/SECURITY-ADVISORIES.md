@@ -439,10 +439,36 @@ node backend/scripts/audit-authz.mjs store    # 只看商家端
   `PAY_POINT_ENOUGH` 回滚；
 - 积分变动的行锁（`lockPointMember`）本来就有，保证同一会员的加减不互相覆盖。
 
-### 6.4 记录在案的低风险项
+### 6.4 售后状态机（本轮修复）
+
+售后单的流转（审核 → 买家退货 → 商家收货 → 平台退款 → 取消）原来只有 `refund` 用了
+`FOR UPDATE` 行锁，其他几个入口都是「读 → 校验 → 无条件 update」：
+
+- **审核 `review` 会真的发起退款**（原路退回时直接调 `refundSupport.refund`）。
+  两个并发审核（重复点击、网关重试）会双双读到 `APPLY`，各自退一次款。现在审核先对售后单加行锁；
+- `storeConfirm`（商家收货）、`buyerDelivery`（买家填退货单号）、`cancel`（买家取消）同样加锁，
+  避免「买家取消」与「商家审核通过」并发时状态互相覆盖（可能退了款但状态是取消）。
+- `buyerDelivery` 原本没有 `@Transactional`，行锁在自动提交下会立刻释放，一并补上。
+
+### 6.5 拼团与秒杀并发（本轮修复）
+
+- **拼团成团判定会并发进入**：多个参团人同时支付时，各自的支付回调都会执行
+  `checkGroupBuyOrder`，人数达标后都会调 `groupBuyOrderSuccess` → `normalOrderConfirm`。
+  而 `normalOrderConfirm` 原来是无条件 `update`：重复执行会把订单状态从「已发货/已取消」
+  改回「未发货」，并重复发状态消息。现在改成 `eq(orderStatus=PAID)` 条件更新，抢不到就跳过
+  （`virtualOrderConfirm` 本来就有同样的条件更新，这次补齐普通订单）。
+- **订单完成 `complete` 也是无条件 `update`**：买家重复点「确认收货」或完成消息重投，
+  会把已取消订单复活，并**重复发送销量消息（销量翻倍）**。现在要求状态不是
+  `CANCELLED/COMPLETED` 才更新，更新不到直接返回，销量消息只发一次。
+- 秒杀/拼团的库存扣减本身走 Redis Lua（`quantity.lua`），与普通商品同一条原子路径；
+  活动商品库存回写 DB 是「按 Redis 快照覆盖」，属于展示/对账用的最终一致（见 6.6）。
+### 6.6 记录在案的低风险项
 
 1. **领券「每人限领」检查是「先 count 再 insert」**：同一用户并发请求可能多领几张
    （只有自己能占到，不影响别人；发行量由原子 SQL 兜底）。要彻底收紧可加
    `(coupon_id, member_id)` 维度的 Redis 短锁，或对 `limit=1` 的券加唯一索引。
-2. **库存以 Redis 为准**：Redis 丢数据后靠 DB 回填兜底，但「回填窗口内」的并发扣减仍可能读到旧值；
+2. **活动库存回写 DB 是快照覆盖**：`PromotionGoodsServiceImpl.updatePromotionGoodsStock` 与
+   秒杀销量回写都是「按当前 Redis 值覆盖 DB」。并发两笔订单时，后写的可能是较早的快照，
+   DB 会短暂偏大；由于扣减以 Redis 为准，不会造成实际超卖，但报表可能不准，下一轮同步会纠正。
+3. **库存以 Redis 为准**：Redis 丢数据后靠 DB 回填兜底，但「回填窗口内」的并发扣减仍可能读到旧值；
    这是当前架构的既定取舍，不是本轮改动引入的。

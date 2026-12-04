@@ -275,14 +275,29 @@ public class OrderStatusSupport {
     public void normalOrderConfirm(String orderSn, OrderService orderService) {
         OrderStatusEnum orderStatusEnum = null;
         Order order = orderService.getBySn(orderSn);
+        if (order == null) {
+            log.warn("订单[{}]确认失败：订单不存在", orderSn);
+            return;
+        }
         if (DeliveryMethodEnum.SELF_PICK_UP.name().equals(order.getDeliveryMethod())) {
             orderStatusEnum = OrderStatusEnum.STAY_PICKED_UP;
         } else if (DeliveryMethodEnum.LOGISTICS.name().equals(order.getDeliveryMethod())) {
             orderStatusEnum = OrderStatusEnum.UNDELIVERED;
         }
-        orderService.update(new LambdaUpdateWrapper<Order>()
+        if (orderStatusEnum == null) {
+            log.warn("订单[{}]确认失败：未知配送方式 {}", orderSn, order.getDeliveryMethod());
+            return;
+        }
+        // 只允许 PAID → 待发货/待自提：拼团成团可能被多个支付回调同时触发，
+        // 没有条件更新会把订单从后续状态（已发货/已取消）改回未发货，并重复发状态消息
+        boolean updated = orderService.update(new LambdaUpdateWrapper<Order>()
                 .eq(Order::getSn, orderSn)
+                .eq(Order::getOrderStatus, OrderStatusEnum.PAID.name())
                 .set(Order::getOrderStatus, orderStatusEnum.name()));
+        if (!updated) {
+            log.info("订单[{}]确认跳过：当前状态不是已支付，状态={}", orderSn, order.getOrderStatus());
+            return;
+        }
         OrderMessage orderMessage = new OrderMessage();
         orderMessage.setNewStatus(orderStatusEnum);
         orderMessage.setOrderSn(orderSn);
@@ -321,10 +336,19 @@ public class OrderStatusSupport {
      * @param orderSn      订单编号
      */
     public void complete(Order order, String orderSn) {
-        orderMapper.update(null, new LambdaUpdateWrapper<Order>().eq(Order::getSn, orderSn).set(Order::getOrderStatus, OrderStatusEnum.COMPLETED.name()));
+        // 条件更新：重复「确认收货」/重复完成消息不能把已取消订单复活，
+        // 也不能把已完成订单再算一次销量（销量消息在下面异步发送，发两次就是双倍销量）
+        int completed = orderMapper.update(null, new LambdaUpdateWrapper<Order>()
+                .eq(Order::getSn, orderSn)
+                .notIn(Order::getOrderStatus, OrderStatusEnum.CANCELLED.name(), OrderStatusEnum.COMPLETED.name())
+                .set(Order::getOrderStatus, OrderStatusEnum.COMPLETED.name())
+                .set(Order::getCompleteTime, new Date()));
+        if (completed == 0) {
+            log.warn("订单[{}]完成跳过：已取消或已完成，当前状态={}", orderSn, order.getOrderStatus());
+            return;
+        }
         orderItemService.update(new UpdateWrapper<OrderItem>().eq(ORDER_SN_COLUMN, orderSn)
                 .set("comment_status", CommentStatusEnum.UNFINISHED));
-        orderMapper.update(null, new LambdaUpdateWrapper<Order>().eq(Order::getSn, orderSn).set(Order::getCompleteTime, new Date()));
 
         updateOrderComplainStatus(orderSn);
 
