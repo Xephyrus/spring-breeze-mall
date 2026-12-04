@@ -1,5 +1,6 @@
 package cn.lili.modules.im.entity.dos;
 
+import cn.lili.common.security.XssSanitizer;
 import cn.lili.common.utils.SnowFlake;
 import cn.lili.modules.im.entity.enums.MessageTypeEnum;
 import cn.lili.modules.im.entity.vo.MessageOperation;
@@ -50,11 +51,30 @@ public class ImMessage extends BaseEntity {
         this.setFromUser(messageOperation.getFrom());
         this.setMessageType(messageOperation.getMessageType());
         this.setIsRead(false);
-        this.setText(messageOperation.getContext());
+        this.setText(normalizeText(messageOperation));
         this.setTalkId(messageOperation.getTalkId());
         this.setCreateTime(new Date());
         this.setToUser(messageOperation.getTo());
         this.setId(SnowFlake.getIdStr());
+    }
+
+    /**
+     * 消息内容的入库形态。
+     *
+     * <p>为什么在这里做：聊天消息走的是 WebSocket，**不经过 Servlet 的 XSS 过滤器**，
+     * 客户端发什么就存什么。而客户端（尤其 uniapp）用 {@code v-html} 渲染消息正文，
+     * 于是 `<img src=x onerror=...>` 就是一条存储型 XSS。
+     *
+     * <p>只处理纯文本消息：图片/语音的 context 是资源地址、商品/订单卡片是 JSON，
+     * 对它们做 HTML 转义会把 URL 与报文改坏（这些类型由各自的上传/校验链路保证安全）。
+     */
+    private static String normalizeText(MessageOperation messageOperation) {
+        MessageTypeEnum type = messageOperation.getMessageType();
+        String context = messageOperation.getContext();
+        if (type == null || type == MessageTypeEnum.MESSAGE) {
+            return XssSanitizer.escapePlainText(context);
+        }
+        return context;
     }
 
 }

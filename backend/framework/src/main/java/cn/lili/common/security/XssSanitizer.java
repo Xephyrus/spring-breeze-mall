@@ -101,6 +101,20 @@ public final class XssSanitizer {
     }
 
     /**
+     * 纯文本字段（聊天消息、备注等）的整体转义：不保留任何标签。
+     *
+     * <p>为什么不复用 {@link #sanitize(String)}：HTML 清洗器会顺带把 {@code =} 转成
+     * {@code &#61;}（对 HTML 正文无所谓，但对聊天/URL 这类纯文本会改坏内容）。
+     * 这里只做实体转义，前端 v-html 渲染时浏览器解码一次，显示仍是原文。
+     *
+     * @param value 原始纯文本
+     * @return 转义后的文本；null 原样返回
+     */
+    public static String escapePlainText(String value) {
+        return value == null ? null : HtmlUtil.escape(value);
+    }
+
+    /**
      * 把清洗结果里的「非 ASCII 数字实体」还原成原字符。
      * <p>
      * 安全性：HTML 危险字符（{@code < > & " '}）码位都小于 0x80，它们仍保持转义状态，

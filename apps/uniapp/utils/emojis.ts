@@ -138,8 +138,22 @@ export function textReplaceEmoji (content) {
   if (!content) {
     return ""
   }
-  return content.replace(new RegExp(`(${regEmoji})`, 'gi'), ($0, $1) => {
+  // 先整体转义再替换表情：消息正文来自 WebSocket，服务端会转义一次，
+  // 但历史消息与其它来源的数据不一定干净；这样保证「正文只能是文本，标签只来自表情表」
+  return escapeHtml(String(content)).replace(new RegExp(`(${regEmoji})`, 'gi'), ($0, $1) => {
     return emojis[$1];
   });
+}
+
+/**
+ * 把文本里的 HTML 特殊字符转成实体，避免被 v-html 当成标签解析。
+ */
+export function escapeHtml (text: string) {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
 }
 export const emojistwo = Object.keys(emojis)

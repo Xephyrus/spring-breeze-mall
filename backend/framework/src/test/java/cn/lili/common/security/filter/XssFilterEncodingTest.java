@@ -1,0 +1,112 @@
+package cn.lili.common.security.filter;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.mock.web.MockHttpServletRequest;
+
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * XSS 过滤器「纯文本 / URL 不应被改写」的回归测试。
+ *
+ * <p>历史行为是「所有值都按 HTML 清洗」，于是：
+ * <ul>
+ *   <li>{@code https://x.com/a?b=1&c=2} 被改成 {@code b&#61;1&amp;c&#61;2}，链接失效；</li>
+ *   <li>{@code a=1&b=2} 这类纯文本被改成实体，库里的值与用户输入不一致；</li>
+ *   <li>实体编码的标签（{@code &#60;img ...&#62;}）反而被还原成真实标签。</li>
+ * </ul>
+ * 现在的规则：只有原始值里出现真实 {@code <} 才清洗；其余原样保留。
+ *
+ * @author Bulishi
+ */
+class XssFilterEncodingTest {
+
+    private String param(String value) {
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.setParameter("p", value);
+        return new XssHttpServletRequestWrapper(request).getParameter("p");
+    }
+
+    private String jsonBody(String body) throws Exception {
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.setContentType("application/json");
+        request.setContent(body.getBytes(StandardCharsets.UTF_8));
+        try (InputStream in = new XssHttpServletRequestWrapper(request).getInputStream()) {
+            return new String(in.readAllBytes(), StandardCharsets.UTF_8);
+        }
+    }
+
+    @Test
+    @DisplayName("表单参数：URL 与纯文本原样保留")
+    void formParamKeepsPlainTextAndUrls() {
+        assertEquals("https://x.com/a?b=1&c=2", param("https://x.com/a?b=1&c=2"));
+        assertEquals("满100减20，a=1&b=2", param("满100减20，a=1&b=2"));
+        assertEquals("正常文案", param("正常文案"));
+    }
+
+    @Test
+    @DisplayName("表单参数：实体编码的标签保持为文本，不会被还原成标签")
+    void formParamKeepsEncodedPayloadAsText() {
+        String encoded = "&#60;img src=x onerror=alert(1)&#62;";
+
+        String result = param(encoded);
+
+        assertEquals(encoded, result);
+        assertFalse(result.contains("<img"));
+    }
+
+    @Test
+    @DisplayName("表单参数：真实标签被按白名单清洗")
+    void formParamSanitisesRealTags() {
+        String result = param("<img src=\"/a.png\" onerror=\"alert(1)\">");
+
+        assertFalse(result.contains("onerror"));
+        assertTrue(result.contains("/a.png"));
+        assertFalse(param("<script>alert(1)</script>").contains("<script"));
+    }
+
+    @Test
+    @DisplayName("JSON body：URL、纯文本、实体编码都原样保留")
+    void jsonBodyKeepsPlainValues() throws Exception {
+        String body = "{\"url\":\"https://example.com/path?a=1&b=2\","
+                + "\"note\":\"a=1&b=2\","
+                + "\"payload\":\"&#60;img src=x onerror=alert(1)&#62;\"}";
+
+        String result = jsonBody(body);
+
+        // 值必须逐一保持不变（键顺序会被 JSON 序列化重排，不影响语义）
+        var parsed = cn.lili.common.utils.JsonUtil.parseTree(result);
+        assertEquals("https://example.com/path?a=1&b=2", parsed.path("url").asString());
+        assertEquals("a=1&b=2", parsed.path("note").asString());
+        assertEquals("&#60;img src=x onerror=alert(1)&#62;", parsed.path("payload").asString());
+    }
+
+    @Test
+    @DisplayName("JSON body：嵌套结构与内嵌 JSON 字符串同样不被改坏")
+    void jsonBodyKeepsNestedValues() throws Exception {
+        String nestedUrl = "{\"nested\":{\"url\":\"https://a.com/x?id=1\"}}";
+        assertEquals("https://a.com/x?id=1",
+                cn.lili.common.utils.JsonUtil.parseTree(jsonBody(nestedUrl)).path("nested").path("url").asString());
+
+        // 叶子值是「JSON 里再放一段 JSON」（商品 specs 这种）
+        String innerJson = "{\"specs\":\"{\\\"images\\\":[\\\"a.png\\\"]}\"}";
+        assertEquals("{\"images\":[\"a.png\"]}",
+                cn.lili.common.utils.JsonUtil.parseTree(jsonBody(innerJson)).path("specs").asString());
+    }
+
+    @Test
+    @DisplayName("JSON body：富文本按白名单清洗，脚本被移除")
+    void jsonBodySanitisesRichText() throws Exception {
+        String rich = jsonBody("{\"intro\":\"<p>hi <strong>there</strong></p>\"}");
+        assertTrue(rich.contains("<p>hi <strong>there</strong></p>"));
+
+        String script = jsonBody("{\"intro\":\"<p>ok</p><script>alert(1)</script>\"}");
+        assertFalse(script.contains("<script"));
+        assertTrue(script.contains("<p>ok</p>"));
+    }
+}

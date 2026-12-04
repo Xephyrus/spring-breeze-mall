@@ -1,6 +1,17 @@
 import { useStore } from '@/store'
 
 /**
+ * 把文本里的 HTML 特殊字符转成实体，避免被 v-html 当成标签解析。
+ */
+const escapeHtml = (text: string) =>
+  text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+
+/**
  * 商品列表公共逻辑（原 common.vue mixin）
  * 提供高亮搜索、unicode 转换、促销标签、导航跳转等通用方法
  */
@@ -13,8 +24,10 @@ export function useGoodsListCommon() {
    * 高亮显示搜索内容
    */
   const lightSearchStr = (keyword: string, str: string) => {
+    // v-html 渲染，商品名必须转义后再拼高亮标签，否则商品名里的 <img onerror=...> 会执行
+    const safeStr = escapeHtml(str || '')
     if (!keyword) {
-      return str
+      return safeStr
     } else {
       let unicodes = ''
       for (const i of Array.from(keyword)) {
@@ -22,7 +35,7 @@ export function useGoodsListCommon() {
       }
       const rule = '(' + unicodes + ')'
       const reg = new RegExp(rule, 'gi')
-      return str ? str.replace(reg, (matchValue) =>
+      return safeStr ? safeStr.replace(reg, (matchValue) =>
         `<span style="color:${lightColor}">${matchValue}</span>`
       ) : ''
     }

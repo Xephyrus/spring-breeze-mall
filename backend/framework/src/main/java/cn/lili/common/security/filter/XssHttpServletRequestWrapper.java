@@ -1,6 +1,7 @@
 package cn.lili.common.security.filter;
 
 import cn.hutool.core.text.CharSequenceUtil;
+import cn.hutool.http.HtmlUtil;
 import cn.lili.common.security.XssSanitizer;
 import cn.lili.common.utils.JsonUtil;
 import jakarta.servlet.ReadListener;
@@ -196,7 +197,7 @@ public class XssHttpServletRequestWrapper extends HttpServletRequestWrapper {
                             // 字段值是「JSON 里再放一段 JSON」（典型：pageData 内嵌整份装修数据）：
                             // 必须按 JSON 递归清洗并原样序列化回字符串，不能交给 HTML 清洗器整段处理，
                             // 否则清洗器会把内嵌 JSON 的引号重新序列化成 src="\" 之类，整段 JSON 直接非法。
-                            resultMap.put(entry.getKey(), looksLikeJson(text) ? sanitizeJsonText(entry.getKey(), text) : filterXss(entry.getKey(), text));
+                            resultMap.put(entry.getKey(), sanitizeJsonValue(text));
                         } else if (looksLikeJson(String.valueOf(entry.getValue()))) {
                             resultMap.put(entry.getKey(), sanitizeJsonValue(entry.getValue()));
                         } else {
@@ -278,8 +279,18 @@ public class XssHttpServletRequestWrapper extends HttpServletRequestWrapper {
 
     /**
      * 对输入内容执行 XSS 安全清洗。
-     * 直接返回经 OWASP 策略清洗后的结果，禁止二次调用 HtmlUtil.unescape 进行反转义，
-     * 避免攻击者通过 HTML 实体编码绕过过滤器并在反转义后还原出恶意可执行脚本。
+     *
+     * <p>规则：**只有原始值里出现真实 {@code <} 才过 OWASP 策略**。
+     * <ul>
+     *   <li>纯文本与 URL 保持原样——否则 {@code ?a=1&b=2} 会被改成 {@code a&#61;1&amp;b&#61;2}，
+     *       链接/参数直接失效（这是历史遗留的「文本被双重转义」问题的主要来源）；</li>
+     *   <li>实体编码（{@code &lt;img ...&gt;} / {@code &#60;img ...&#62;}）也保持原样：
+     *       浏览器在文本上下文只会把它们显示成文字，不会变成标签；</li>
+     *   <li>确实带了标签的内容才按白名单清洗（脚本、事件属性被移除）。</li>
+     * </ul>
+     *
+     * <p>不能反过来「先解码再清洗」：那会把 {@code &#60;img onerror=...&#62;}
+     * 还原成一个真实标签（即使事件属性被剥掉，也等于允许用实体编码注入标签）。
      *
      * @param value 原始输入字符串
      * @return 清洗后的安全字符串
@@ -288,8 +299,12 @@ public class XssHttpServletRequestWrapper extends HttpServletRequestWrapper {
         if (value == null) {
             return null;
         }
+        if (value.indexOf('<') < 0) {
+            return value;
+        }
         return XssSanitizer.sanitize(value);
     }
+
 
 
     /**
@@ -403,7 +418,13 @@ public class XssHttpServletRequestWrapper extends HttpServletRequestWrapper {
             if (looksLikeUrl(text)) {
                 return text;
             }
-            return cleanXSS(text);
+            // 只有原始值里出现真实 < 才需要 HTML 清洗：
+            // 纯文本与 URL（?a=1&b=2）保持原样，否则链接会被改成 a&#61;1&amp;b&#61;2；
+            // 实体编码（&#60;img ...）也保持原样——它在文本上下文只会显示成文字。
+            if (text.indexOf('<') < 0) {
+                return text;
+            }
+            return XssSanitizer.sanitize(text);
         }
         if (value instanceof Map) {
             Map<String, Object> result = new LinkedHashMap<>();

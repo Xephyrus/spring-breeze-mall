@@ -66,10 +66,13 @@ class ConnectServiceImplTest {
             when(request.getParameter("encryptedData")).thenReturn(data);
             when(request.getParameter("iv")).thenReturn(iv);
             XssHttpServletRequestWrapper wrapper = new XssHttpServletRequestWrapper(request);
-            data = wrapper.getParameter("encryptedData");
-            iv = wrapper.getParameter("iv");
-            assertTrue(iv.contains("&#43;"));
-            assertTrue(iv.contains("&#61;"));
+            String filteredData = wrapper.getParameter("encryptedData");
+            String filteredIv = wrapper.getParameter("iv");
+            // 过滤器不再改写纯文本/Base64（历史行为会把 + = 转成实体，链接与密文都得再解码一次）
+            assertEquals(data, filteredData);
+            assertEquals(iv, filteredIv);
+            data = filteredData;
+            iv = filteredIv;
         }
         assertEquals("13800138000", service.getUserInfo(data, keyBase64, iv).path("purePhoneNumber").asString());
     }

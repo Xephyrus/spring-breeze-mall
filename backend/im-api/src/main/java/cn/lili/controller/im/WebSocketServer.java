@@ -155,7 +155,7 @@ public class WebSocketServer {
                 ImMessage imMessage = new ImMessage(messageOperation);
                 imMessageService.save(imMessage);
                 //修改最后消息信息
-                imTalkService.updateLastTalkMessage(messageOperation.getTalkId(), messageOperation.getContext(),
+                imTalkService.updateLastTalkMessage(messageOperation.getTalkId(), imMessage.getText(),
                     imMessage.getCreateTime(), imMessage.getMessageType() == null ? null : imMessage.getMessageType().name());
                 //发送消息
                 sendMessage(messageOperation.getTo(), new MessageVO(MessageResultType.MESSAGE, imMessage));
