@@ -4,7 +4,7 @@ import cn.lili.modules.procurement.entity.dos.ProcurementInbound;
 import cn.lili.modules.procurement.entity.dto.ProcurementInboundCreateDTO;
 import cn.lili.modules.procurement.entity.params.ProcurementInboundSearchParams;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.baomidou.mybatisplus.spring.service.IService;
 
 /**
  * 采购入库业务接口

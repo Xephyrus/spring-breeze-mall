@@ -3,7 +3,7 @@ package cn.lili.modules.distribution.service;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.distribution.entity.dos.DistributionWalletLog;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.baomidou.mybatisplus.spring.service.IService;
 
 /**
  * 分销钱包流水服务。

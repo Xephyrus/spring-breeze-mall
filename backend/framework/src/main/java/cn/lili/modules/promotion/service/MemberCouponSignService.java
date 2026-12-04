@@ -2,7 +2,7 @@ package cn.lili.modules.promotion.service;
 
 import cn.lili.modules.promotion.entity.dos.MemberCouponSign;
 import cn.lili.modules.promotion.entity.vos.CouponActivityVO;
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.baomidou.mybatisplus.spring.service.IService;
 
 import java.util.List;
 

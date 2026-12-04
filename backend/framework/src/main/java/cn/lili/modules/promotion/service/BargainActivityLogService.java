@@ -6,7 +6,7 @@ import cn.lili.modules.promotion.entity.dos.BargainActivityLog;
 import cn.lili.modules.promotion.entity.dto.BargainActivityDTO;
 import cn.lili.modules.promotion.entity.dto.search.BargainActivityLogQuery;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.baomidou.mybatisplus.spring.service.IService;
 
 
 /**

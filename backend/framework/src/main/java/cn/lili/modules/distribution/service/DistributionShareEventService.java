@@ -2,7 +2,7 @@ package cn.lili.modules.distribution.service;
 
 import cn.lili.modules.distribution.entity.dos.DistributionShareEvent;
 import cn.lili.modules.distribution.entity.dto.DistributionShareEventDTO;
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.baomidou.mybatisplus.spring.service.IService;
 
 /**
  * 分销商品分享行为记录服务。

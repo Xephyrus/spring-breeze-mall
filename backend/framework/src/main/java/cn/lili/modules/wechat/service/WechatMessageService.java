@@ -1,7 +1,7 @@
 package cn.lili.modules.wechat.service;
 
 import cn.lili.modules.wechat.entity.dos.WechatMessage;
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.baomidou.mybatisplus.spring.service.IService;
 
 /**
  * 微信消息 业务层

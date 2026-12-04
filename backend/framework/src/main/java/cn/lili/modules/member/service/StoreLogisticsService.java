@@ -3,7 +3,7 @@ package cn.lili.modules.member.service;
 import cn.lili.modules.store.entity.dos.StoreLogistics;
 import cn.lili.modules.store.entity.dto.StoreLogisticsCustomerDTO;
 import cn.lili.modules.system.entity.vo.StoreLogisticsVO;
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.baomidou.mybatisplus.spring.service.IService;
 
 import java.util.List;
 

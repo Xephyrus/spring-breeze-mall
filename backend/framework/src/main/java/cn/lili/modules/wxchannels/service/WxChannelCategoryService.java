@@ -5,7 +5,7 @@ import cn.lili.modules.wxchannels.entity.dos.WxChannelCategory;
 import cn.lili.modules.wxchannels.entity.dto.WxChannelCategorySubmitDTO;
 import cn.lili.modules.wxchannels.entity.dto.WxChannelsCategoryDTO;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.baomidou.mybatisplus.spring.service.IService;
 
 /**
  * 视频号小店-类目申请 服务接口

@@ -4,7 +4,7 @@ import cn.lili.modules.goods.entity.dos.CategorySpecification;
 import cn.lili.modules.goods.mapper.CategorySpecificationMapper;
 import cn.lili.modules.goods.service.CategorySpecificationService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
 
 /**

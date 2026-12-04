@@ -2,7 +2,7 @@ package cn.lili.modules.procurement.service;
 
 import cn.lili.modules.procurement.entity.dos.InventoryCount;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.baomidou.mybatisplus.spring.service.IService;
 import cn.lili.common.vo.PageVO;
 
 /**

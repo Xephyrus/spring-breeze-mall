@@ -141,11 +141,13 @@ public class MemberAccountSupport {
                 member.setStoreId(Boolean.TRUE.equals(haveStore) ? storeId : null);
             });
             // 沿用ServiceImpl.updateBatchById的SQL语句、参数和批次大小，保持Spring事务内批量执行。
+            // 注意：MyBatis-Plus 3.5.18 起 SqlHelper.executeBatch 的回调从 BiConsumer 改为
+            // BiFunction<SqlSession, E, Integer>，必须返回影响行数，否则编译不过。
             String statement = SqlHelper.getSqlStatement(MemberMapper.class, SqlMethod.UPDATE_BY_ID);
             SqlHelper.executeBatch(Member.class, BATCH_LOG, members, BATCH_SIZE, (session, member) -> {
                 MapperMethod.ParamMap<Member> params = new MapperMethod.ParamMap<>();
                 params.put(Constants.ENTITY, member);
-                session.update(statement, params);
+                return session.update(statement, params);
             });
         }
     }

@@ -3,7 +3,7 @@ package cn.lili.modules.wxchannels.service;
 import cn.lili.modules.wxchannels.entity.dos.WxChannelRefund;
 import cn.lili.modules.wxchannels.entity.dto.WxChannelRefundSearchParams;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.baomidou.mybatisplus.spring.service.IService;
 
 /**
  * 视频号小店-退单 服务接口

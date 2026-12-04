@@ -5,7 +5,7 @@ import cn.lili.modules.member.entity.dos.Member;
 import cn.lili.modules.member.entity.dos.MemberBenefit;
 import cn.lili.modules.member.entity.dos.MemberBenefitDelivery;
 import cn.lili.modules.member.entity.dos.PaidMemberOrder;
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.baomidou.mybatisplus.spring.service.IService;
 import java.util.List;
 import java.util.function.BiConsumer;
 

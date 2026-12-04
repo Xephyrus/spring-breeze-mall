@@ -1,6 +1,6 @@
 package cn.lili.modules.member.service;
 
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.baomidou.mybatisplus.spring.service.IService;
 import cn.lili.modules.member.entity.dos.MemberNoticeLog;
 
 /**

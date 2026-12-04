@@ -1,7 +1,7 @@
 package cn.lili.modules.goods.service;
 
 import cn.lili.modules.goods.entity.dos.CategoryParameter;
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.baomidou.mybatisplus.spring.service.IService;
 
 import java.util.List;
 

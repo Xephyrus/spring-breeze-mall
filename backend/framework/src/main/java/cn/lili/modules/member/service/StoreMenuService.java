@@ -4,7 +4,7 @@ import cn.lili.modules.member.entity.dos.StoreMenu;
 import cn.lili.modules.member.entity.vo.StoreMenuVO;
 import cn.lili.modules.member.entity.vo.StoreUserMenuVO;
 import cn.lili.modules.permission.entity.dto.MenuSearchParams;
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.baomidou.mybatisplus.spring.service.IService;
 import org.springframework.cache.annotation.CacheConfig;
 
 import java.util.List;

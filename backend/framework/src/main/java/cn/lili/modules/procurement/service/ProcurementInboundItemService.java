@@ -1,7 +1,7 @@
 package cn.lili.modules.procurement.service;
 
 import cn.lili.modules.procurement.entity.dos.ProcurementInboundItem;
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.baomidou.mybatisplus.spring.service.IService;
 
 /**
  * 采购入库明细业务接口

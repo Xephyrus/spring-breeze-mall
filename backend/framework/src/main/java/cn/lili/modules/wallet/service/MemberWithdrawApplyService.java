@@ -6,7 +6,7 @@ import cn.lili.modules.wallet.entity.dos.MemberWithdrawApply;
 import cn.lili.modules.wallet.entity.vo.MemberWithdrawApplyQueryVO;
 import cn.lili.modules.wallet.entity.vo.WechatTransferInfoVO;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.baomidou.mybatisplus.spring.service.IService;
 
 /**
  * 客户提现申请业务层

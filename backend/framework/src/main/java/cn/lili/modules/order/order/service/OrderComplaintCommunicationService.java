@@ -5,7 +5,7 @@ import cn.lili.modules.order.order.entity.dos.OrderComplaintCommunication;
 import cn.lili.modules.order.order.entity.vo.OrderComplaintCommunicationSearchParams;
 import cn.lili.modules.order.order.entity.vo.OrderComplaintCommunicationVO;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.baomidou.mybatisplus.spring.service.IService;
 
 /**
  * 订单投诉通信业务层

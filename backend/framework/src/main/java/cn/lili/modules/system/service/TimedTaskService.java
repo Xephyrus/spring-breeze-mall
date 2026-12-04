@@ -1,7 +1,7 @@
 package cn.lili.modules.system.service;
 
 import cn.lili.modules.system.entity.dos.TimedTask;
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.baomidou.mybatisplus.spring.service.IService;
 
 /**
  * 定时任务业务层接口

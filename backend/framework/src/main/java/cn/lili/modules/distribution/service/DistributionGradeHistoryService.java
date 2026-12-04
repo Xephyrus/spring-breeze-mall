@@ -4,7 +4,7 @@ import cn.lili.modules.distribution.entity.dos.DistributionGradeHistory;
 import cn.lili.modules.distribution.entity.dto.DistributionGradeHistorySearchParams;
 import cn.lili.modules.distribution.entity.vos.DistributionGradeHistoryVO;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.baomidou.mybatisplus.spring.service.IService;
 
 /**
  * 分销等级变更历史服务

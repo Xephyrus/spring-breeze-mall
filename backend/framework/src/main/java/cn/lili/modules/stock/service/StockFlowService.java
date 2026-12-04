@@ -4,7 +4,7 @@ import cn.lili.modules.stock.entity.dos.StockFlow;
 import cn.lili.modules.stock.entity.dto.StockFlowMessage;
 import cn.lili.modules.stock.entity.params.StockFlowSearchParams;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.baomidou.mybatisplus.spring.service.IService;
 
 /**
  * 库存流水服务接口

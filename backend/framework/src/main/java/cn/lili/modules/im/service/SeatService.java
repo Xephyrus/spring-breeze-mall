@@ -4,7 +4,7 @@ package cn.lili.modules.im.service;
 import cn.lili.common.security.token.Token;
 import cn.lili.modules.im.entity.dos.Seat;
 import cn.lili.modules.im.entity.vo.SeatVO;
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.baomidou.mybatisplus.spring.service.IService;
 
 import java.util.List;
 

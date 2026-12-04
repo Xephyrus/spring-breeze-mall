@@ -3,7 +3,7 @@ package cn.lili.modules.file.service;
 import cn.lili.common.security.enums.UserEnums;
 import cn.lili.modules.file.entity.FileDirectory;
 import cn.lili.modules.file.entity.dto.FileDirectoryDTO;
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.baomidou.mybatisplus.spring.service.IService;
 
 import java.util.List;
 

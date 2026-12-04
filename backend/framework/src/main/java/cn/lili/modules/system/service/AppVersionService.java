@@ -3,7 +3,7 @@ package cn.lili.modules.system.service;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.system.entity.dos.AppVersion;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.baomidou.mybatisplus.spring.service.IService;
 
 /**
  * app版本业务层

@@ -1,7 +1,7 @@
 package cn.lili.modules.store.service;
 
 import cn.lili.modules.store.entity.dos.FreightTemplateChild;
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.baomidou.mybatisplus.spring.service.IService;
 
 import java.util.List;
 

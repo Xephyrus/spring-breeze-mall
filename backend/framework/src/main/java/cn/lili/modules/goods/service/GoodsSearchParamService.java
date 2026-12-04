@@ -2,7 +2,7 @@ package cn.lili.modules.goods.service;
 
 import cn.lili.modules.goods.entity.dos.GoodsSearchParam;
 import cn.lili.modules.goods.entity.dto.RebuildStatus;
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.baomidou.mybatisplus.spring.service.IService;
 
 /**
  * 商品参数倒排（搜索用）

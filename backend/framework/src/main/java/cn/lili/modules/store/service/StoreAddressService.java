@@ -3,7 +3,7 @@ package cn.lili.modules.store.service;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.store.entity.dos.StoreAddress;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.baomidou.mybatisplus.spring.service.IService;
 
 /**
  * 店铺地址（自提点）详细业务层

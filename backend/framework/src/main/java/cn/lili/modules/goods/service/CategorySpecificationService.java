@@ -1,7 +1,7 @@
 package cn.lili.modules.goods.service;
 
 import cn.lili.modules.goods.entity.dos.CategorySpecification;
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.baomidou.mybatisplus.spring.service.IService;
 
 /**
  * 商品分类规格业务层

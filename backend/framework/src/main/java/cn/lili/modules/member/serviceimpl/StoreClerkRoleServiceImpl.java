@@ -4,7 +4,7 @@ import cn.lili.modules.member.entity.dos.StoreClerkRole;
 import cn.lili.modules.member.mapper.StoreClerkRoleMapper;
 import cn.lili.modules.member.service.StoreClerkRoleService;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

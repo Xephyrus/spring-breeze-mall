@@ -32,16 +32,19 @@
         <images-version>1</images-version>
         <alipay-sdk-version>4.40.1103.ALL</alipay-sdk-version>
         <!--
-          MyBatis-Plus 暂锁 3.5.15（Boot 4.2 上已验证可用）。
+          MyBatis-Plus 3.5.18.1（Boot 4.2 上已验证）。
 
-          不要直接改成 3.5.18：它把 IService / ServiceImpl 从
-          com.baomidou.mybatisplus.extension.service 挪到了 ...spring.service，
-          全仓 322 处 import 要跟着改，属于独立重构（见 backend/UPGRADE-NOTES.md）。
-          若只是想验证「能不能升」，用命令行临时传参，别改这里：
-            mvnw -Dmybatis-plus-version=3.5.18.1 -pl framework compile
-          改过再回退会让 IDE 留下陈旧模型，刷出大量「getById 未定义」的假报错。
+          3.5.18 有两处**编译期**破坏性变更，升级时已一并处理（详见 backend/UPGRADE-NOTES.md）：
+          1. IService / ServiceImpl 从 com.baomidou.mybatisplus.extension.service
+             挪到 com.baomidou.mybatisplus.spring.service（全仓 323 处 import）；
+             同批把 extension.spring.MybatisSqlSessionFactoryBean 挪到 spring.MybatisSqlSessionFactoryBean。
+          2. SqlHelper.executeBatch 的回调从 BiConsumer 改为 BiFunction<SqlSession, E, Integer>，
+             必须返回影响行数（MemberAccountSupport 已改）。
+
+          extension.plugins.* / extension.toolkit.* / extension.injector.* 位置不变，不要顺手替换。
+          再升级时：改版本号 → mvnw clean compile → 按编译错误修 import，不要只改 pom 就提交。
         -->
-        <mybatis-plus-version>3.5.15</mybatis-plus-version>
+        <mybatis-plus-version>3.5.18.1</mybatis-plus-version>
         <Hutool-version>5.8.41</Hutool-version>
         <neetl-version>2.9.10</neetl-version>
         <lombok-version>1.18.48</lombok-version>

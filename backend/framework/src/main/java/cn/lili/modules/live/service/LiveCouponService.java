@@ -1,7 +1,7 @@
 package cn.lili.modules.live.service;
 
 import cn.lili.modules.live.entity.dos.LiveCoupon;
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.baomidou.mybatisplus.spring.service.IService;
 
 import java.util.List;
 

@@ -7,7 +7,7 @@ import cn.lili.modules.member.entity.vo.MemberBenefitDetailVO;
 import cn.lili.modules.member.entity.vo.MemberBenefitGrantRecordVO;
 import cn.lili.modules.member.entity.vo.MemberCurrentBenefitVO;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.baomidou.mybatisplus.spring.service.IService;
 
 import java.util.List;
 

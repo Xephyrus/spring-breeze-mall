@@ -1,7 +1,7 @@
 package cn.lili.modules.order.order.service;
 
 import cn.lili.modules.order.order.entity.dos.OrderPackageItem;
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.baomidou.mybatisplus.spring.service.IService;
 
 import java.util.List;
 

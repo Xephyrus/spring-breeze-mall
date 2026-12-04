@@ -1,7 +1,7 @@
 package cn.lili.modules.stock.service;
 
 import cn.lili.modules.stock.entity.dos.StockOutboundItem;
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.baomidou.mybatisplus.spring.service.IService;
 
 import java.util.List;
 

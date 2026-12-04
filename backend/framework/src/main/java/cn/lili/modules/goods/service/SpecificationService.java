@@ -5,7 +5,7 @@ import cn.lili.modules.goods.entity.dto.SpecificationDTO;
 import cn.lili.modules.goods.entity.dto.SpecificationSearchDTO;
 import cn.lili.modules.goods.entity.vo.SpecificationVO;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.baomidou.mybatisplus.spring.service.IService;
 
 /**
  * 商品规格业务层

@@ -1,7 +1,7 @@
 package cn.lili.modules.statistics.service;
 
 import cn.lili.modules.promotion.entity.dos.Seckill;
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.baomidou.mybatisplus.spring.service.IService;
 
 /**
  * 秒杀统计

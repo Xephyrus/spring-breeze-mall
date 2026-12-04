@@ -5,7 +5,7 @@ import cn.lili.cache.CachePrefix;
 import cn.lili.modules.system.entity.dos.SensitiveWords;
 import cn.lili.modules.system.mapper.SensitiveWordsMapper;
 import cn.lili.modules.system.service.SensitiveWordsService;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 

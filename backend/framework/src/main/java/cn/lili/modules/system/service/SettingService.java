@@ -1,7 +1,7 @@
 package cn.lili.modules.system.service;
 
 import cn.lili.modules.system.entity.dos.Setting;
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.baomidou.mybatisplus.spring.service.IService;
 import org.springframework.cache.annotation.CacheConfig;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;

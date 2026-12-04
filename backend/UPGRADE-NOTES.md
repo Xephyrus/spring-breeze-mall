@@ -39,15 +39,37 @@
 
    启动日志也没有任何属性弃用警告。
 
-### 三、故意没做的事
+### 三、MyBatis-Plus 3.5.15 → 3.5.18.1（升级完成后补记）
+
+一开始把这条列为「故意不做」，理由是 3.5.18 移动了 `IService` / `ServiceImpl` 的包，
+全仓 322 处 import 要跟着改。后来单独做了这次迁移，实际工作量比预想小：
+**是机械替换 + 一处签名变更**，没有语义改动。
+
+两处破坏性变更（都用 jar 内容核对过，不靠猜）：
+
+| 变更 | 处理 |
+|---|---|
+| `IService` / `ServiceImpl` 从 `com.baomidou.mybatisplus.extension.service` 移到 `com.baomidou.mybatisplus.spring.service` | 脚本精确替换 322 处 import |
+| `extension.spring.MybatisSqlSessionFactoryBean` 移到 `spring.MybatisSqlSessionFactoryBean` | 1 处 import |
+| `SqlHelper.executeBatch` 的回调从 `BiConsumer<SqlSession, E>` 改为 **`BiFunction<SqlSession, E, Integer>`**（必须返回影响行数） | `MemberAccountSupport#updateHaveShop` 改为 `return session.update(...)` |
+
+**位置不变、不要顺手替换的包**（替换了会编译不过）：
+`extension.plugins.*`（`Page`、`MybatisPlusInterceptor`、`PaginationInnerInterceptor`）、
+`extension.toolkit.SqlHelper`、`extension.injector.methods.*`。
+
+验证：`clean compile` 四模块通过；全量测试 898 / 96 / 58 / 19 全绿；
+依赖降级检查 OK；三端启动 + `/actuator/health` 200；
+并真实打了一次 DB 查询接口 `GET /buyer/common/site` → 200（返回 `BASE_SETTING` 行），
+确认 MyBatis-Plus 的查询链路不只是「Bean 起来了」。
+
+### 四、故意没做的事
 
 | 事项 | 原因 |
 |---|---|
-| MyBatis-Plus 3.5.15 → 3.5.18.1 | 3.5.18 把 `IService` / `ServiceImpl` 从 `com.baomidou.mybatisplus.extension.service` 挪到 `com.baomidou.mybatisplus.spring.service`（已核对 jar 内容），全仓 322 处 import 要跟着改。3.5.15 在 4.2.0 上编译、测试、启动均正常，属于**独立重构**，不塞进框架升级 |
 | 迁移到 `RestClient` / `RestTestClient` | 项目里 0 处 `RestTemplate`，没有迁移对象 |
 | 引入 AMQP / RabbitMQ | 消息用 MQTT，不新增依赖 |
 
-### 四、验证方式（可复现）
+### 五、验证方式（可复现）
 
 ```bash
 cd backend
@@ -61,13 +83,13 @@ curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8887/actuator/health   #
 实测结果：编译通过、1071 个测试全绿、依赖降级检查 OK、三端 `/actuator/health` 均 200、
 Flyway 校验 13 个迁移且 schema 停在 V12（无需迁移）。
 
-### 五、环境备注
+### 六、环境备注
 
 冒烟时本地 Redis 没启动，`im-api` 启动失败（`Connection refused: /127.0.0.1:6379`），
 拉起 `F:\Redis\redis-server.exe` 后正常——与本升级无关，但下次做启动验证前先确认
 MySQL(3306) 与 Redis(6379) 都在。
 
-### 六、给 IDE 的提醒：不要临时改版本号「试一下」
+### 七、给 IDE 的提醒：改依赖版本后必须 reload
 
 升级过程中曾在 `pom.xml` 里把 `mybatis-plus-version` 临时改成 3.5.18.1 编译一次，
 随后回退。Maven 侧没有问题（命令行从零编译 + 全量测试都过），但 **IDE 会把那次
@@ -75,11 +97,11 @@ MySQL(3306) 与 Redis(6379) 都在。
 `com.baomidou.mybatisplus.extension.service` 移到了 `com.baomidou.mybatisplus.spring.service`，
 于是所有 `extends IService<T>` 的接口（`FileService`、`MemberAddressService`…）
 在 IDE 里都变成「`getById` / `save` / `list` 未定义」，一次能刷出两千条错误，
-而命令行构建完全正常。
+而命令行构建完全正常。清掉本地仓库里残留的 3.5.18.1 jar 并 `Reload All Maven Projects`
+之后，12 条残留错误（`Maven Dependencies` 引用了已删除的 jar）也一并消失。
 
 结论：
-1. 想验证「能不能升」时，用 `mvnw -Dmybatis-plus-version=3.5.18.1 -pl framework compile`
-   **临时传参**，不要改 pom；
-2. 真的改过 pom 又回退，务必在 IDE 里 `Maven → Reload All Maven Projects`，
-   必要时 `File → Invalidate Caches`；
-3. 判断「是不是真错」的唯一标准是命令行：`mvnw -pl <模块> -am clean compile`。
+1. 判断「是不是真错」的唯一标准是命令行：`mvnw -pl <模块> -am clean compile`；
+2. 改了 pom 里的依赖版本（哪怕只是试一下再改回来），务必
+   `Maven → Reload All Maven Projects`，必要时 `File → Invalidate Caches`；
+3. 现在 MP 已经是 3.5.18.1；再往上抬版本前先看本节第三节的「两处破坏性变更」。

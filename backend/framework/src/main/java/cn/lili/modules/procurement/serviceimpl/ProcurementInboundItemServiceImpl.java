@@ -3,7 +3,7 @@ package cn.lili.modules.procurement.serviceimpl;
 import cn.lili.modules.procurement.entity.dos.ProcurementInboundItem;
 import cn.lili.modules.procurement.mapper.ProcurementInboundItemMapper;
 import cn.lili.modules.procurement.service.ProcurementInboundItemService;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
 
 /**

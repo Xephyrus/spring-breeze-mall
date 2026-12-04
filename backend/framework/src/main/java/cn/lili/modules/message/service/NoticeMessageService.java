@@ -5,7 +5,7 @@ import cn.lili.modules.message.entity.dos.NoticeMessage;
 import cn.lili.modules.message.entity.dto.MessageTemplateAggregateDTO;
 import cn.lili.modules.message.entity.dto.NoticeMessageDTO;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.baomidou.mybatisplus.spring.service.IService;
 
 /**
  * 通知类消息模板业务层

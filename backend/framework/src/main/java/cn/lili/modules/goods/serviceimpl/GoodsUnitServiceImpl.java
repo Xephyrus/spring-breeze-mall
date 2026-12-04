@@ -3,7 +3,7 @@ package cn.lili.modules.goods.serviceimpl;
 import cn.lili.modules.goods.entity.dos.GoodsUnit;
 import cn.lili.modules.goods.mapper.GoodsUnitMapper;
 import cn.lili.modules.goods.service.GoodsUnitService;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
 
 

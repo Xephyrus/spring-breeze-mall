@@ -4,7 +4,7 @@ import cn.lili.common.vo.PageVO;
 import cn.lili.modules.member.entity.dos.MemberShareLog;
 import cn.lili.modules.member.entity.vo.MemberShareLogVO;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.baomidou.mybatisplus.spring.service.IService;
 
 import java.util.Date;
 

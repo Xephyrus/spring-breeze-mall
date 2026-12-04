@@ -2,7 +2,7 @@ package cn.lili.modules.statistics.service;
 
 import cn.lili.modules.store.entity.dos.Bill;
 import cn.lili.modules.store.entity.enums.BillStatusEnum;
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.baomidou.mybatisplus.spring.service.IService;
 
 /**
  * 结算单统计

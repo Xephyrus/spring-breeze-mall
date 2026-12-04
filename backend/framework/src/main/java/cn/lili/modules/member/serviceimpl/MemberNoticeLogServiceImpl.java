@@ -3,7 +3,7 @@ package cn.lili.modules.member.serviceimpl;
 import cn.lili.modules.member.entity.dos.MemberNoticeLog;
 import cn.lili.modules.member.mapper.MemberNoticeLogMapper;
 import cn.lili.modules.member.service.MemberNoticeLogService;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
 
 /**

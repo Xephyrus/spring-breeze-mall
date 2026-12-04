@@ -6,7 +6,7 @@ import cn.lili.modules.wxchannels.mapper.WxChannelGoodsMapper;
 import cn.lili.modules.wxchannels.service.WxChannelGoodsService;
 import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
 
 @Service

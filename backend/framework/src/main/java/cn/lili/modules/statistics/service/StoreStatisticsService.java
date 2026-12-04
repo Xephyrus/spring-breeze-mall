@@ -1,7 +1,7 @@
 package cn.lili.modules.statistics.service;
 
 import cn.lili.modules.store.entity.dos.Store;
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.baomidou.mybatisplus.spring.service.IService;
 
 /**
  * 店铺统计业务层

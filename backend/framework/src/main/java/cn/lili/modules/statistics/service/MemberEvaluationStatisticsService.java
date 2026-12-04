@@ -1,7 +1,7 @@
 package cn.lili.modules.statistics.service;
 
 import cn.lili.modules.member.entity.dos.MemberEvaluation;
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.baomidou.mybatisplus.spring.service.IService;
 
 /**
  * 客户商品评价统计

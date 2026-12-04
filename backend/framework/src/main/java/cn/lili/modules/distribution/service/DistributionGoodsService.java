@@ -8,7 +8,7 @@ import cn.lili.modules.distribution.entity.vos.DistributionGoodsPosterVO;
 import cn.lili.modules.distribution.entity.vos.DistributionGoodsShareVO;
 import cn.lili.modules.distribution.entity.vos.DistributionGoodsVO;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.baomidou.mybatisplus.spring.service.IService;
 
 import java.util.List;
 

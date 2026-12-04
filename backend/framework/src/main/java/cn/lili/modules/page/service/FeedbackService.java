@@ -1,7 +1,7 @@
 package cn.lili.modules.page.service;
 
 import cn.lili.modules.page.entity.dos.Feedback;
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.baomidou.mybatisplus.spring.service.IService;
 
 
 /**

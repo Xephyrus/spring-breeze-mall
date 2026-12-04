@@ -2,7 +2,7 @@ package cn.lili.modules.distribution.service;
 
 import cn.lili.modules.distribution.entity.dos.DistributionBankCard;
 import cn.lili.modules.distribution.entity.dto.DistributionBankCardAddDTO;
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.baomidou.mybatisplus.spring.service.IService;
 
 import java.util.List;
 

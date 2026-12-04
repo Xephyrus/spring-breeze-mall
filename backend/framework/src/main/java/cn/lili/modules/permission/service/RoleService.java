@@ -4,7 +4,7 @@ package cn.lili.modules.permission.service;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.permission.entity.dos.Role;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.baomidou.mybatisplus.spring.service.IService;
 
 import java.util.List;
 

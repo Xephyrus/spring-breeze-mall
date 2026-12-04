@@ -1,7 +1,7 @@
 package cn.lili.modules.statistics.service;
 
 import cn.lili.modules.order.order.entity.dos.OrderComplaint;
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.baomidou.mybatisplus.spring.service.IService;
 
 /**
  * 交易投诉统计
