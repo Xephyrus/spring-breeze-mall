@@ -17,6 +17,8 @@ import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 import org.springframework.scheduling.support.CronExpression;
 import org.springframework.scheduling.support.CronTrigger;
+import org.redisson.api.RLock;
+import org.redisson.api.RedissonClient;
 import org.springframework.stereotype.Component;
 
 import java.lang.reflect.InvocationTargetException;
@@ -24,6 +26,7 @@ import java.lang.reflect.Method;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ScheduledFuture;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Collectors;
 
@@ -47,6 +50,13 @@ public class DynamicTaskManager {
 
     @Autowired
     private ApplicationContext applicationContext;
+
+    /**
+     * 跨实例执行锁：同一个任务在集群里只允许一个节点执行。
+     * 下面的 runningMap 只能防同 JVM 内的重入，多节点/手工触发同时打进来时仍会重复执行。
+     */
+    @Autowired
+    private RedissonClient redisson;
 
     /**
      * 任务执行体缓存 (key: taskId)
@@ -223,6 +233,25 @@ public class DynamicTaskManager {
             return;
         }
 
+        // 跨实例锁：runningMap 只能防同一 JVM，集群里多个节点各自持有一份 runningMap
+        RLock lock = redisson.getLock("task:exec:" + taskId);
+        boolean locked = false;
+        try {
+            locked = lock.tryLock(0, 30, TimeUnit.MINUTES);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            running.set(false);
+            throw new ServiceException(ResultCode.ERROR, "任务被中断: " + taskId);
+        }
+        if (!locked) {
+            running.set(false);
+            log.warn("任务 [{}] 已在其他实例执行中，本次跳过 (是否手动: {})", taskId, isManual);
+            if (isManual) {
+                throw new ServiceException(ResultCode.ERROR, "任务正在其他实例执行中，请勿重复触发");
+            }
+            return;
+        }
+
         long startTime = System.currentTimeMillis();
         log.info("开始执行定时任务 [{} - {}]，触发方式: {}", task.getId(), task.getTaskName(), isManual ? "手动触发" : "定时调度");
         boolean success = true;
@@ -240,6 +269,12 @@ public class DynamicTaskManager {
         } finally {
             long cost = System.currentTimeMillis() - startTime;
             running.set(false);
+            try {
+                lock.unlock();
+            } catch (RuntimeException e) {
+                // 锁已因超时释放时 unlock 会抛异常，这里不能让它掩盖任务本身的执行结果
+                log.warn("任务 [{}] 执行锁释放失败，可能已超时自动释放", taskId, e);
+            }
             updateTaskExecutionStatus(taskId, success, cost, errorMessage);
         }
     }

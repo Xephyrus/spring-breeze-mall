@@ -513,7 +513,21 @@ node backend/scripts/audit-authz.mjs store    # 只看商家端
 
 复核后确认已安全的：提货卡兑换（卡行锁 + `BOUND→REDEEMED` 条件更新 + 重复请求返回同一交易）、
 提货取消（原兑换流水行锁 + 零金额取消记录幂等）。
-### 6.10 记录在案的低风险项
+### 6.10 礼包领取、自动好评与定时任务（本轮修复）
+
+- **券礼包可以被并发重复领取**：`receiveCouponPackage` 是「查领取标记 → 发券 → 写标记」，
+  而 `li_member_coupon_sign` 只有主键、没有 (活动 + 会员) 唯一约束。并发两次领取会双双通过检查、
+  各发一次礼包，还多消耗一份券库存。现在按「活动 + 会员」加 Redisson 锁。
+  （底层发券本身是原子的：`increaseReceivedNum` 带发行量条件。）
+- **自动好评会写重复评价**：`addMemberEvaluation` 是「查 comment_status → 写评价 → 改状态」，
+  `li_member_evaluation` 也没有 `order_item_sn` 唯一约束。用户手点评价与系统自动好评并发时，
+  两边都会写一条评价。现在写评价后用 `markCommentFinished`（`eq(comment_status=UNFINISHED)`）
+  抢占，抢不到的一方抛 `EVALUATION_DOUBLE_ERROR` 并回滚刚写入的评价。
+- **定时任务没有跨实例锁**：`DynamicTaskManager.executeTask` 只有 JVM 内的 `AtomicBoolean`
+  (`runningMap`)，集群里每个节点各自持有一份，同一任务会在所有节点同时跑
+  （自动收货、自动好评、结算单、统计等都受影响）。现在增加 Redisson 锁 `task:exec:<taskId>`，
+  抢不到就跳过（手工触发则提示「正在其他实例执行中」）。
+### 6.11 记录在案的低风险项
 
 1. **领券「每人限领」检查是「先 count 再 insert」**：同一用户并发请求可能多领几张
    （只有自己能占到，不影响别人；发行量由原子 SQL 兜底）。要彻底收紧可加

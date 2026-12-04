@@ -27,6 +27,17 @@ public interface OrderItemService extends IService<OrderItem> {
     void updateCommentStatus(String orderItemSn, CommentStatusEnum commentStatusEnum);
 
     /**
+     * 把「未评价」条件更新为「已评价」。
+     *
+     * <p>评价创建是「查状态 → 写评价 → 改状态」，并发提交（用户手点 + 系统自动好评）会各自写一条评价。
+     * 用这个条件更新做抢占：只有抢到的请求才算评价成功，其余回滚。
+     *
+     * @param orderItemSn 子订单编号
+     * @return true 表示本次抢占成功
+     */
+    boolean markCommentFinished(String orderItemSn);
+
+    /**
      * 更新可申请售后状态
      *
      * @param orderItemSn                  子订单编号

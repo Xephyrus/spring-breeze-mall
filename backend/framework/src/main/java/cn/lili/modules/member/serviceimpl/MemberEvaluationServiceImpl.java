@@ -143,8 +143,11 @@ public class MemberEvaluationServiceImpl extends ServiceImpl<MemberEvaluationMap
         //添加评价
         this.save(memberEvaluation);
 
-        //修改订单货物评价状态为已评价
-        orderItemService.updateCommentStatus(orderItem.getSn(), CommentStatusEnum.FINISHED);
+        // 抢占「未评价 → 已评价」：用户手点和系统自动好评并发时，只有抢到的请求能留下评价，
+        // 另一个在这里抛异常、事务回滚掉刚写入的评价（表上没有 order_item_sn 唯一约束）
+        if (!orderItemService.markCommentFinished(orderItem.getSn())) {
+            throw new ServiceException(ResultCode.EVALUATION_DOUBLE_ERROR);
+        }
         //发送商品评价消息
         applicationEventPublisher.publishEvent(new TransactionCommitSendMQEvent("同步商品评价消息",
                 rocketmqCustomProperties.getGoodsTopic(), GoodsTagsEnum.GOODS_COMMENT_COMPLETE.name(), JsonUtil.toJson(memberEvaluation)));

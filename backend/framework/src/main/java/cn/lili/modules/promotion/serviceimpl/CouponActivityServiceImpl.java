@@ -5,6 +5,8 @@ import cn.hutool.core.img.ImgUtil;
 import cn.lili.modules.wechat.util.WechatMpCodeUtil;
 import cn.lili.cache.Cache;
 import cn.lili.cache.CachePrefix;
+import org.redisson.api.RLock;
+import org.redisson.api.RedissonClient;
 import cn.lili.common.enums.PromotionTypeEnum;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
@@ -101,6 +103,12 @@ public class CouponActivityServiceImpl extends AbstractPromotionsServiceImpl<Cou
      */
     @Autowired
     private RocketmqCustomProperties rocketmqCustomProperties;
+
+    /**
+     * 礼包领取按「活动 + 会员」加锁：领取标记是「先查后写」，并发请求会双双通过检查、重复发券。
+     */
+    @Autowired
+    private RedissonClient redisson;
 
     @Override
     public CouponActivityVO getCouponActivityVO(String couponActivityId) {
@@ -547,6 +555,25 @@ public class CouponActivityServiceImpl extends AbstractPromotionsServiceImpl<Cou
             throw new ServiceException(ResultCode.USER_NOT_LOGIN);
         }
 
+        // 领取标记是「先查后写」，而 li_member_coupon_sign 没有 (活动+会员) 唯一约束：
+        // 不加锁的话并发两次领取会双双通过检查、各发一次礼包（同时多消耗一份券库存）。
+        RLock lock = redisson.getLock("coupon:package:" + couponActivityId + ":" + currentUser.getId());
+        lock.lock();
+        try {
+            return doReceiveCouponPackage(couponActivityId, currentUser);
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    /**
+     * 礼包领取主体，必须在「活动+会员」锁内执行。
+     *
+     * @param couponActivityId 优惠券活动ID
+     * @param currentUser      当前登录会员
+     * @return 成功发放的会员优惠券列表
+     */
+    private List<MemberCoupon> doReceiveCouponPackage(String couponActivityId, AuthUser currentUser) {
         CouponActivity couponActivity = this.getById(couponActivityId);
         if (couponActivity == null) {
             throw new ServiceException(ResultCode.PROMOTION_ACTIVITY_ERROR);

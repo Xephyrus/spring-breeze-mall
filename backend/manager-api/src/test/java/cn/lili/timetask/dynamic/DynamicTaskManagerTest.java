@@ -49,10 +49,18 @@ class DynamicTaskManagerTest {
      * 初始化当前用例的模拟依赖及测试数据。
      */
     @BeforeEach
-    void setUp() {
+    void setUp() throws InterruptedException {
         ReflectionTestUtils.setField(dynamicTaskManager, "taskScheduler", taskScheduler);
         ReflectionTestUtils.setField(dynamicTaskManager, "timedTaskService", timedTaskService);
         ReflectionTestUtils.setField(dynamicTaskManager, "applicationContext", applicationContext);
+        // 执行入口会先抢跨实例锁：这里给一个总是抢到的锁桩
+        org.redisson.api.RedissonClient redisson = org.mockito.Mockito.mock(org.redisson.api.RedissonClient.class);
+        org.redisson.api.RLock lock = org.mockito.Mockito.mock(org.redisson.api.RLock.class);
+        org.mockito.Mockito.lenient().when(redisson.getLock(org.mockito.ArgumentMatchers.anyString())).thenReturn(lock);
+        org.mockito.Mockito.lenient().when(lock.tryLock(org.mockito.ArgumentMatchers.anyLong(),
+                org.mockito.ArgumentMatchers.anyLong(),
+                org.mockito.ArgumentMatchers.any(java.util.concurrent.TimeUnit.class))).thenReturn(true);
+        ReflectionTestUtils.setField(dynamicTaskManager, "redisson", redisson);
     }
 
     /**

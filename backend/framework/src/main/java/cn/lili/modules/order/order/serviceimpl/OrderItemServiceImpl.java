@@ -39,6 +39,14 @@ public class OrderItemServiceImpl extends ServiceImpl<OrderItemMapper, OrderItem
     }
 
     @Override
+    public boolean markCommentFinished(String orderItemSn) {
+        return this.update(Wrappers.<OrderItem>lambdaUpdate()
+                .eq(OrderItem::getSn, orderItemSn)
+                .eq(OrderItem::getCommentStatus, CommentStatusEnum.UNFINISHED.name())
+                .set(OrderItem::getCommentStatus, CommentStatusEnum.FINISHED.name()));
+    }
+
+    @Override
     public void updateAfterSaleStatus(String orderItemSn, OrderItemAfterSaleStatusEnum orderItemAfterSaleStatusEnum) {
         LambdaUpdateWrapper<OrderItem> lambdaUpdateWrapper = Wrappers.lambdaUpdate();
         lambdaUpdateWrapper.set(OrderItem::getAfterSaleStatus, orderItemAfterSaleStatusEnum.name());
