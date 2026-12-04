@@ -12,6 +12,7 @@ import cn.lili.common.security.enums.UserEnums;
 import cn.lili.common.utils.Base64DecodeMultipartFile;
 import cn.lili.common.utils.CommonUtil;
 import cn.lili.common.utils.FileMagicValidator;
+import cn.lili.modules.file.support.UploadMediaPolicy;
 import cn.lili.common.utils.UploadPathSanitizer;
 import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.file.entity.File;
@@ -83,16 +84,19 @@ public class UploadStoreController {
         FileMagicValidator.validate(file);
         String result;
         String fileKey = CommonUtil.rename(Objects.requireNonNull(file.getOriginalFilename()));
+        // 类型与下载策略：.svg 一律按 image/svg+xml 处理并标记为「附件下载」，
+        // 避免落到对象存储后被内联渲染（SVG 里可以带脚本）
+        UploadMediaPolicy.UploadMeta uploadMeta = UploadMediaPolicy.resolve(file.getOriginalFilename(), file.getContentType());
         File newFile = new File();
         try {
             InputStream inputStream = file.getInputStream();
             String scene = this.buildUploadScene(authUser);
             fileKey = scene + "/" + directoryPath + "/" + fileKey;
-            result = filePluginFactory.filePlugin().inputStreamUpload(inputStream, fileKey, file.getContentType());
+            result = filePluginFactory.filePlugin().inputStreamUpload(inputStream, fileKey, uploadMeta.contentType(), uploadMeta.attachment());
             newFile.setName(file.getOriginalFilename());
             newFile.setFileSize(file.getSize());
-            newFile.setFileType(file.getContentType());
-            newFile.setFileCategory(FileCategoryEnum.fromContentType(file.getContentType()).name());
+            newFile.setFileType(uploadMeta.contentType());
+            newFile.setFileCategory(FileCategoryEnum.fromContentType(uploadMeta.contentType()).name());
             newFile.setFileKey(fileKey);
             newFile.setUrl(result);
             newFile.setCreateBy(authUser.getUsername());

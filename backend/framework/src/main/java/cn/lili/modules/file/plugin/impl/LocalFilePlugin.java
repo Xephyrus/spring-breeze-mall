@@ -49,6 +49,13 @@ public class LocalFilePlugin implements FilePlugin {
 
     @Override
     public String inputStreamUpload(InputStream inputStream, String key, String contentType) {
+        return inputStreamUpload(inputStream, key, contentType, false);
+    }
+
+    @Override
+    public String inputStreamUpload(InputStream inputStream, String key, String contentType, boolean attachment) {
+        // 本地存储的下载策略在 LocalFileController 里按扩展名统一处理（SVG 走 attachment），
+        // 这里不需要额外元数据。
         Path target = resolveSafePath(key);
         try (InputStream source = inputStream) {
             Files.createDirectories(target.getParent());

@@ -74,4 +74,25 @@ class LocalFilePluginTest {
         ));
         assertTrue(Files.notExists(tempDir.getParent().resolve("bad.txt")));
     }
+    /**
+     * 本地存储不依赖对象元数据：附件策略由 LocalFileController 按扩展名统一处理，
+     * 这里只要保证新增的重载不会影响正常写入即可。
+     */
+    @Test
+    void attachmentFlagIsIgnoredForLocalStorage() throws Exception {
+        OssSetting ossSetting = new OssSetting();
+        ossSetting.setLocalFilePath(tempDir.toString());
+        ossSetting.setLocalFileUrlPrefix("/files");
+        LocalFilePlugin plugin = new LocalFilePlugin(ossSetting);
+
+        String url = plugin.inputStreamUpload(
+                new ByteArrayInputStream("<svg/>".getBytes(StandardCharsets.UTF_8)),
+                "MANAGER/default/logo.svg",
+                "image/svg+xml",
+                true
+        );
+
+        assertEquals("/files/MANAGER/default/logo.svg", url);
+        assertEquals("<svg/>", Files.readString(tempDir.resolve("MANAGER/default/logo.svg")));
+    }
 }

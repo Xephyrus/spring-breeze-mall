@@ -193,9 +193,23 @@
 
 **回归**：`LocalFileControllerSecurityTest`（4 例：SVG 附件、PNG 内联、Range 头、未知扩展名按 octet-stream）。
 
-**残留**：走 OSS/MinIO 等对象存储插件时，文件由存储服务直接返回，后端无法加这些响应头；
-若线上启用对象存储，建议在 CDN/桶策略层面对 `image/svg+xml` 同样加 `attachment`，
-或直接禁止 SVG 上传。
+**对象存储（OSS / COS / OBS / MinIO）也一并处理**：
+这些场景文件由存储服务或 CDN 直接返回，后端加不了响应头，所以改成**上传时写进对象元数据**：
+
+- 新增 `UploadMediaPolicy`：`.svg` 扩展名优先于客户端声明的 Content-Type，
+  强制规范成 `image/svg+xml` 并标记「需要附件下载」（把 `a.svg` 声明成 `image/png` 绕不过去）；
+- `FilePlugin` 增加带 `attachment` 参数的重载（**必实现**，不是带默认实现的便利方法，
+  避免某个插件悄悄忽略策略）；四个云插件分别写入
+  `setContentDisposition("attachment")`（阿里/腾讯/华为）或 `headers(Content-Disposition)`（MinIO）；
+- 本地存储仍由 `LocalFileController` 按扩展名加头，插件侧无副作用。
+
+**回归**：`UploadMediaPolicyTest`（7 例）、`LocalFilePluginTest`（新增重载用例）。
+
+**存量与 CDN 注意**：
+- 本次只影响**新上传**；已经躺在桶里的 SVG 没有该元数据，需要重新上传，
+  或在桶策略/批量改写元数据时补上 `Content-Disposition: attachment`；
+- 若前面挂了 CDN，需确认 CDN 回源/缓存时**保留**对象的 `Content-Disposition`
+  （部分 CDN 默认只透传 Content-Type，需要在控制台显式开启）。
 
 ### 3.3 受影响数据与部署注意事项（2026-12-05）
 
@@ -207,7 +221,7 @@
 | 富文本历史数据（`goods.intro`、`article.content`、`page_data.page_data`） | 若曾被写入实体编码的恶意内容，修复后只会以文本返回，不会被还原 | 无需迁移；建议抽查 2026-12 之前的富文本 |
 | IM 历史消息（`li_im_message.text`） | 旧消息未经转义，可能含原始 HTML | 客户端已加固；建议用 SQL 排查：`SELECT id FROM li_im_message WHERE text LIKE '%<%'` |
 | 被旧过滤器转义过的 URL/纯文本 | 历史数据里可能存在 `&#61;` / `&amp;`（链接失效、文本显示异常） | 排查：`SELECT id FROM li_setting WHERE setting_value LIKE '%&#61;%'`；如有，按所在字段做一次性 `HtmlUtil.unescape` 修数脚本（需人工确认后再执行） |
-| SVG 上传（对象存储） | 后端只对本地存储加了 `attachment`；OSS/MinIO 由存储服务直接返回 | 在桶/CDN 策略层对 `image/svg+xml` 加 `Content-Disposition: attachment` 或禁传 |
+| SVG 上传（对象存储） | 新上传已在对象元数据里写入 `Content-Disposition: attachment`；**存量对象**没有该元数据 | 存量 SVG 重新上传或批量补元数据；CDN 需保留该响应头 |
 | 过滤器不再转义纯文本 | 新写入的 `a=1&b=2` 会原样入库（带 `&`） | 前端用 `{{ }}` 渲染的字段显示正常；用 `v-html` 渲染的字段浏览器会正确解码 |
 
 ## 四、维护方式

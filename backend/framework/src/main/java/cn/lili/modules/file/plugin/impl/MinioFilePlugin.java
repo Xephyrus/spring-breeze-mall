@@ -70,16 +70,25 @@ public class MinioFilePlugin implements FilePlugin {
 
     @Override
     public String inputStreamUpload(InputStream inputStream, String key, String contentType) {
+        return inputStreamUpload(inputStream, key, contentType, false);
+    }
+
+    @Override
+    public String inputStreamUpload(InputStream inputStream, String key, String contentType, boolean attachment) {
         String bucket = "";
         try {
             MinioClient client = getOssClient();
             bucket = ossSetting.getM_bucketName();
-            PutObjectArgs putObjectArgs = PutObjectArgs.builder()
+            PutObjectArgs.Builder builder = PutObjectArgs.builder()
                     .bucket(bucket).stream(inputStream, inputStream.available(), 5 * 1024 * 1024)
                     .object(key)
-                    .contentType(contentType)
-                    .build();
-            client.putObject(putObjectArgs);
+                    .contentType(contentType);
+            if (attachment) {
+                // MinIO 没有专门的 disposition 方法，通过 headers 透传；
+                // 直接访问时按附件下载，不再内联渲染（SVG 里的脚本无法执行）
+                builder.headers(java.util.Map.of("Content-Disposition", "attachment"));
+            }
+            client.putObject(builder.build());
         } catch (Exception e) {
             log.error("上传失败2，", e);
             throw new ServiceException(ResultCode.OSS_DELETE_ERROR, e.getMessage());

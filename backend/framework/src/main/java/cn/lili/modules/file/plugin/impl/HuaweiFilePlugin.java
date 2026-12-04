@@ -70,11 +70,20 @@ public class HuaweiFilePlugin implements FilePlugin {
 
     @Override
     public String inputStreamUpload(InputStream inputStream, String key, String contentType) {
+        return inputStreamUpload(inputStream, key, contentType, false);
+    }
+
+    @Override
+    public String inputStreamUpload(InputStream inputStream, String key, String contentType, boolean attachment) {
         ObsClient obsClient = getObsClient();
         try {
             PutObjectRequest putObjectRequest = new PutObjectRequest(ossSetting.getHuaweicloudOBSBucketName(), key, inputStream);
             ObjectMetadata objectMetadata = new ObjectMetadata();
             objectMetadata.setContentType(contentType);
+            if (attachment) {
+                // 直接访问时按附件下载，不再内联渲染（SVG 里的脚本无法执行）
+                objectMetadata.setContentDisposition("attachment");
+            }
             putObjectRequest.setMetadata(objectMetadata);
             obsClient.putObject(putObjectRequest);
         } catch (ObsException obsException) {

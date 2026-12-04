@@ -85,10 +85,19 @@ public class TencentFilePlugin implements FilePlugin {
 
     @Override
     public String inputStreamUpload(InputStream inputStream, String key, String contentType) {
+        return inputStreamUpload(inputStream, key, contentType, false);
+    }
+
+    @Override
+    public String inputStreamUpload(InputStream inputStream, String key, String contentType, boolean attachment) {
         COSClient cosClient = getCOSClient();
         try {
             ObjectMetadata meta = new ObjectMetadata();
             meta.setContentType(contentType);
+            if (attachment) {
+                // 直接访问时按附件下载，不再内联渲染（SVG 里的脚本无法执行）
+                meta.setContentDisposition("attachment");
+            }
             cosClient.putObject(ossSetting.getTencentCOSBucket(), key, inputStream, meta);
         } catch (CosServiceException oe) {
             throw new ServiceException(ResultCode.OSS_EXCEPTION_ERROR);

@@ -90,10 +90,19 @@ public class AliFilePlugin implements FilePlugin {
 
     @Override
     public String inputStreamUpload(InputStream inputStream, String key, String contentType) {
+        return inputStreamUpload(inputStream, key, contentType, false);
+    }
+
+    @Override
+    public String inputStreamUpload(InputStream inputStream, String key, String contentType, boolean attachment) {
         OSS ossClient = getOssClient();
         try {
             ObjectMetadata meta = new ObjectMetadata();
             meta.setContentType(contentType);
+            if (attachment) {
+                // 直接访问时按附件下载，不再内联渲染（SVG 里的脚本无法执行）
+                meta.setContentDisposition("attachment");
+            }
             ossClient.putObject(ossSetting.getAliyunOSSBucketName(), key, inputStream, meta);
         } catch (OSSException oe) {
             log.error("Caught an OSSException, which means your request made it to OSS, "
