@@ -197,6 +197,19 @@
 若线上启用对象存储，建议在 CDN/桶策略层面对 `image/svg+xml` 同样加 `attachment`，
 或直接禁止 SVG 上传。
 
+### 3.3 受影响数据与部署注意事项（2026-12-05）
+
+**需要部署的顺序**：后端先行（过滤器 + 实体 getter），前端（uniapp）随后。
+新后端对旧客户端仍然安全（服务端已转义/清洗），反之不成立，所以不要反过来发。
+
+| 项 | 影响 | 处置 |
+|---|---|---|
+| 富文本历史数据（`goods.intro`、`article.content`、`page_data.page_data`） | 若曾被写入实体编码的恶意内容，修复后只会以文本返回，不会被还原 | 无需迁移；建议抽查 2026-12 之前的富文本 |
+| IM 历史消息（`li_im_message.text`） | 旧消息未经转义，可能含原始 HTML | 客户端已加固；建议用 SQL 排查：`SELECT id FROM li_im_message WHERE text LIKE '%<%'` |
+| 被旧过滤器转义过的 URL/纯文本 | 历史数据里可能存在 `&#61;` / `&amp;`（链接失效、文本显示异常） | 排查：`SELECT id FROM li_setting WHERE setting_value LIKE '%&#61;%'`；如有，按所在字段做一次性 `HtmlUtil.unescape` 修数脚本（需人工确认后再执行） |
+| SVG 上传（对象存储） | 后端只对本地存储加了 `attachment`；OSS/MinIO 由存储服务直接返回 | 在桶/CDN 策略层对 `image/svg+xml` 加 `Content-Disposition: attachment` 或禁传 |
+| 过滤器不再转义纯文本 | 新写入的 `a=1&b=2` 会原样入库（带 `&`） | 前端用 `{{ }}` 渲染的字段显示正常；用 `v-html` 渲染的字段浏览器会正确解码 |
+
 ## 四、维护方式
 
 1. 每次动依赖版本后跑：

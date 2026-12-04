@@ -109,4 +109,26 @@ class XssFilterEncodingTest {
         assertFalse(script.contains("<script"));
         assertTrue(script.contains("<p>ok</p>"));
     }
+    @Test
+    @DisplayName("JSON body：\\u003c 这类 Unicode 转义在解析后仍会被清洗（解析先解码，清洗在后）")
+    void unicodeEscapedPayloadIsSanitised() throws Exception {
+        // 原始报文里没有 <，只有 \u003c；Jackson 解析后才是真正的标签，所以清洗必须发生在解析之后
+        String body = "{\"intro\":\"\\u003cimg src=x onerror=alert(1)\\u003e\"}";
+
+        String result = jsonBody(body);
+        String intro = cn.lili.common.utils.JsonUtil.parseTree(result).path("intro").asString();
+
+        assertFalse(intro.contains("onerror"));
+        assertFalse(intro.contains("<script"));
+    }
+
+    @Test
+    @DisplayName("JSON body：\\u003cscript\\u003e 不会被执行，脚本被移除")
+    void unicodeEscapedScriptIsRemoved() throws Exception {
+        String body = "{\"intro\":\"\\u003cscript\\u003ealert(1)\\u003c/script\\u003e\"}";
+
+        String intro = cn.lili.common.utils.JsonUtil.parseTree(jsonBody(body)).path("intro").asString();
+
+        assertFalse(intro.contains("<script"));
+    }
 }
