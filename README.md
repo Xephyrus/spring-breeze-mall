@@ -124,7 +124,7 @@ WebSocket 入站协议同步改为驼峰规范形态，后端 `MessageOperation`
 
 | 层 | 选型 |
 |---|---|
-| 后端 | JDK 25 · Spring Boot 4.0.7 · MyBatis-Plus · Maven（`backend/mvnw`） |
+| 后端 | JDK 25 · Spring Boot 4.2.0 · MyBatis-Plus · Maven（`backend/mvnw`） |
 | 前端（五个端） | Vue 3.5 · TypeScript 5.9 · Vite 8 · **统一 SCSS**（无 Less）；manager / seller / im 使用 Element Plus 2.14 |
 | 移动端 | uni-app 4.5 · uview-plus（**构建走 HBuilderX**，仓库不引 `@dcloudio/vite-plugin-uni`） |
 | 包管理 | pnpm **12.23.0**（`packageManager` 固定；workspace + catalog） |

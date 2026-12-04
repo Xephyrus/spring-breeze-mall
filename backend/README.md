@@ -7,7 +7,7 @@
     <a href="https://gitee.com/beijing_hongye_huicheng/lilishop"><img src="https://gitee.com/beijing_hongye_huicheng/lilishop/badge/star.svg?theme=dark" alt="Gitee Stars" /></a>
     <a href="./LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue.svg" alt="License" /></a>
     <a href="https://openjdk.org/projects/jdk/25/"><img src="https://img.shields.io/badge/Java-25-orange.svg" alt="Java 25" /></a>
-    <a href="https://spring.io/projects/spring-boot"><img src="https://img.shields.io/badge/Spring%20Boot-4.0.7-brightgreen.svg" alt="Spring Boot 4.0.7" /></a>
+    <a href="https://spring.io/projects/spring-boot"><img src="https://img.shields.io/badge/Spring%20Boot-4.2.0-brightgreen.svg" alt="Spring Boot 4.2.0" /></a>
   </p>
 
   <p>
@@ -28,7 +28,7 @@
 
 ### ✨ 为什么选择 Lilishop
 - 🟢 **真 Apache-2.0 协议**：支持免费商用与私有化闭源二开，无版权后顾之忧。
-- 🚀 **JDK 25 + Spring Boot 4 全新栈**：本 monorepo 后端采用 `Spring Boot 4.0.7 + JDK 25 + MyBatis-Plus`，前端为 `Vue 3.5 + uni-app`。完整说明见仓库根 [`README.md`](../README.md)。
+- 🚀 **JDK 25 + Spring Boot 4 全新栈**：本 monorepo 后端采用 `Spring Boot 4.2.0 + JDK 25 + MyBatis-Plus`，前端为 `Vue 3.5 + uni-app`。完整说明见仓库根 [`README.md`](../README.md)。
 - 🧩 **全端生产级完整闭环**：覆盖 **平台端、商家端、PC 端、H5、微信小程序、APP、IM 客服端**，内置商品、订单、售后、多商家结算、秒杀拼团、二级分销、直播、多维统计报表等完整电商业务。
 
 ---
@@ -36,7 +36,7 @@
 ## 1. 项目简介
 
 **Lilishop** 是一款功能完善的 B2B2C 多商户商城系统，采用前后端分离架构，全端代码开源。  
-后端基于 **Spring Boot 4.0.5**（Java 21）构建，具备高内聚、低耦合的特性，按角色职责拆分为独立的 API 服务模块，支持独立部署与弹性扩展；前端覆盖 PC、管理后台、H5、小程序和 APP，基于 **Vue 3** 和 **uni-app** 开发。
+后端基于 **Spring Boot 4.2.0**（Java 21）构建，具备高内聚、低耦合的特性，按角色职责拆分为独立的 API 服务模块，支持独立部署与弹性扩展；前端覆盖 PC、管理后台、H5、小程序和 APP，基于 **Vue 3** 和 **uni-app** 开发。
 
 本仓库（`lilishop`）为 **Java 后端服务源码主仓库**。
 
@@ -85,7 +85,7 @@
 | 类别 | 技术选型 | 说明 |
 | :--- | :--- | :--- |
 | 基础运行环境 | `JDK 25` | 已验证 Temurin 25 |
-| 核心框架 | `Spring Boot 4.0.7` | 核心 Web、AOP、事务与自动装配底座 |
+| 核心框架 | `Spring Boot 4.2.0` | 核心 Web、AOP、事务与自动装配底座 |
 | 安全与认证 | `Spring Security` + `JWT (jjwt 0.13)` | 多角色（买家/商家/管理员）无状态认证与权限控制 |
 | ORM 与数据库 | `MyBatis-Plus 3.5.15` + `Druid` + `MySQL 8.x` | 数据持久化、分页、连接池监控 |
 | 缓存与分布式协调 | `Redis` + `Redisson 3.52` | 分布式缓存、分布式锁、限流与延时任务队列 |

@@ -184,7 +184,7 @@ flowchart LR
 | 项 | 约定 |
 |----|------|
 | JDK | **25**（Temurin 已验证） |
-| 后端 | Spring Boot **4.0.7** · MyBatis-Plus · Maven Wrapper · flatten-maven-plugin |
+| 后端 | Spring Boot **4.2.0** · MyBatis-Plus · Maven Wrapper · flatten-maven-plugin |
 | Node | **≥ 24** |
 | 包管理 | **pnpm 12.23.0**（`packageManager` + workspace catalog） |
 | 前端 | Vue **3.5** · Vite **8** · TypeScript **5.9** · Element Plus **2.14**（manager/seller/im） |
