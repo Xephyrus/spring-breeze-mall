@@ -20,6 +20,7 @@ import cn.lili.modules.page.entity.vos.PageDataListVO;
 import cn.lili.modules.page.entity.vos.PageDataVO;
 import cn.lili.modules.page.mapper.PageDataMapper;
 import cn.lili.modules.page.service.PageDataService;
+import cn.lili.modules.page.support.PageDataJsonSanitizer;
 import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
@@ -72,7 +73,10 @@ public class PageDataServiceImpl extends ServiceImpl<PageDataMapper, PageData> i
         //过滤楼层装修敏感词
         pageData.setName(SensitiveWordsHelper.filter(SensitiveFilterScene.DECORATION, pageData.getName()));
         assertPageDataJson(pageData.getPageData());
-        pageData.setPageData(SensitiveWordsHelper.filterJson(SensitiveFilterScene.DECORATION, pageData.getPageData()));
+        // 按 JSON 结构逐字段「解码 + 清洗」：装修里的富文本要保持是真正的 HTML，
+        // 而实体编码必须在这里被解码后立刻清洗，否则出库时会还原成活标签（存储型 XSS）
+        String sanitizedPageData = PageDataJsonSanitizer.sanitize(pageData.getPageData());
+        pageData.setPageData(SensitiveWordsHelper.filterJson(SensitiveFilterScene.DECORATION, sanitizedPageData));
         AuthUser currentUser = Objects.requireNonNull(UserContext.getCurrentUser());
         //演示站点判定
         if (Boolean.TRUE.equals(systemSettingProperties.getDemoSite()) && (pageData.getPageShow().equals(SwitchEnum.OPEN.name()) && pageData.getPageType().equals(PageEnum.INDEX.name()))) {
@@ -102,7 +106,10 @@ public class PageDataServiceImpl extends ServiceImpl<PageDataMapper, PageData> i
         //过滤楼层装修敏感词
         pageData.setName(SensitiveWordsHelper.filter(SensitiveFilterScene.DECORATION, pageData.getName()));
         assertPageDataJson(pageData.getPageData());
-        pageData.setPageData(SensitiveWordsHelper.filterJson(SensitiveFilterScene.DECORATION, pageData.getPageData()));
+        // 按 JSON 结构逐字段「解码 + 清洗」：装修里的富文本要保持是真正的 HTML，
+        // 而实体编码必须在这里被解码后立刻清洗，否则出库时会还原成活标签（存储型 XSS）
+        String sanitizedPageData = PageDataJsonSanitizer.sanitize(pageData.getPageData());
+        pageData.setPageData(SensitiveWordsHelper.filterJson(SensitiveFilterScene.DECORATION, sanitizedPageData));
         AuthUser currentUser = Objects.requireNonNull(UserContext.getCurrentUser());
         //如果页面为发布，则关闭其他页面，开启此页面
         if (pageData.getPageShow() != null && pageData.getPageShow().equals(SwitchEnum.OPEN.name())) {

@@ -146,6 +146,38 @@
 
 单测护航：`CashierMemberGuardTest`、`OrderCashierIdorTest`、`UploadPathSanitizerTest`。
 
+### 3.1 存储型 XSS：实体编码「二次解码」漏洞（2026-12-05 已修）
+
+**问题**：入站 XSS 过滤器（`XssHttpServletRequestWrapper`）会把正文里的 `<` 转义成 `&lt;` 落库，
+但 `Goods#getIntro()` / `Goods#getMobileIntro()` / `Article#getContent()` / `PageData#getPageData()`
+四个 getter 在**出库时又调用 `HtmlUtil.unescape` 还原**。于是：
+
+```
+攻击者提交：&#60;img src=x onerror=alert(1)&#62;
+过滤器落库：&amp;#60;img ...（当成文本转义）
+出库 unescape：&#60;img ... → 有人再解一次就是活标签
+```
+
+实测（`jshell` + 真实 wrapper）确认：提交 `&#60;img src=x onerror=alert(1)&#62;`
+经过过滤器后再 `unescape`，拿到的是 `<img src=x onerror=alert(1)>`——即服务端把一个
+可执行标签交给了前端。所有富文本都用 `v-html` 渲染，构成存储型 XSS。
+
+**修复**：
+1. 四个 getter **不再反转义**（只清洗一次，出库原样返回）；
+2. 清洗策略抽成 `cn.lili.common.security.XssSanitizer`（全仓唯一），新增 `decodeThenSanitize`
+   表示「先解码、立刻清洗」这个唯一安全顺序；
+3. 装修数据是「JSON 里套 HTML」，新增 `PageDataJsonSanitizer`：
+   按 JSON 结构逐字段处理——先解码，**只有解码后含 `<` 的值**才进 HTML 清洗，
+   普通文本/链接里的 `=`、`&` 保持原样（否则 `/pages/x?id=1` 会被改成 `id&#61;1`）；
+4. 过滤器、实体、装修三条路径共用同一份策略，避免再次出现「两处策略不一致」。
+
+**回归测试**：`XssSanitizerTest`（7）、`PageDataJsonSanitizerTest`（9）、
+`RichTextGetterSecurityTest`（3）；另外用库里 7 条真实装修数据（最大 260 KB）验证
+`PageDataJsonSanitizer.sanitize` 输出**逐字节不变**，即老页面重新保存不会漂移。
+
+**遗留说明**：历史数据若曾被写入过实体编码的恶意内容，修复后它们只会以文本形式返回
+（不再被还原），无需批量清洗；但建议对 2026-12 之前的富文本做一次人工抽查。
+
 ## 四、维护方式
 
 1. 每次动依赖版本后跑：

@@ -1,7 +1,5 @@
 package cn.lili.modules.page.entity.dos;
 
-import cn.hutool.core.text.CharSequenceUtil;
-import cn.hutool.http.HtmlUtil;
 import cn.lili.modules.page.entity.enums.ArticleEnum;
 import cn.lili.mybatis.BaseEntity;
 import com.baomidou.mybatisplus.annotation.TableName;
@@ -50,10 +48,13 @@ public class Article extends BaseEntity {
     @Schema(description = "类型")
     private String type;
 
+    /**
+     * 文章正文。
+     *
+     * <p>不做反转义，原因见 {@code Goods#getIntro()}：入库时已按白名单清洗，出库再解码
+     * 会把攻击者预先编码好的 {@code &#60;script&#62;} 还原成活标签（存储型 XSS）。
+     */
     public String getContent() {
-        if (CharSequenceUtil.isNotEmpty(content)) {
-            return HtmlUtil.unescape(content);
-        }
         return content;
     }
 

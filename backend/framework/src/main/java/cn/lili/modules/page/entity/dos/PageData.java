@@ -1,9 +1,7 @@
 package cn.lili.modules.page.entity.dos;
 
-import cn.hutool.http.HtmlUtil;
 import cn.lili.common.enums.ClientTypeEnum;
 import cn.lili.common.enums.SwitchEnum;
-import cn.lili.common.utils.StringUtils;
 import cn.lili.modules.page.entity.enums.PageEnum;
 import cn.lili.mybatis.BaseEntity;
 import com.baomidou.mybatisplus.annotation.TableName;
@@ -65,10 +63,14 @@ public class PageData extends BaseEntity {
         this.pageType = PageEnum.STORE.name();
     }
 
+    /**
+     * 装修数据（整页组件树 JSON）。
+     *
+     * <p>不做反转义：整份数据在写入时由 {@code PageDataJsonSanitizer} 按 JSON 结构逐字段
+     * 解码并清洗，存进来就是可安全渲染的内容。这里再 unescape 会把实体编码还原成标签，
+     * 变成存储型 XSS（前端又是 v-html 渲染）。
+     */
     public String getPageData() {
-        if (StringUtils.isNotEmpty(pageData)) {
-            return HtmlUtil.unescape(pageData);
-        }
         return pageData;
     }
 }

@@ -2,7 +2,6 @@ package cn.lili.modules.goods.entity.dos;
 
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.text.CharSequenceUtil;
-import cn.hutool.http.HtmlUtil;
 import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
@@ -234,17 +233,22 @@ public class Goods extends BaseEntity {
         }
     }
 
+    /**
+     * 商品详情富文本。
+     *
+     * <p>这里**不做反转义**：XSS 过滤器入库时已按白名单清洗，正文里的 {@code <} 会存成
+     * {@code &lt;}，出库原样返回，前端 v-html 渲染时浏览器解码一次，正好显示成文字。
+     * 若在这里再 unescape，攻击者提交 {@code &#60;img src=x onerror=alert(1)&#62;}
+     * 就会在出库这一步还原成活标签，形成存储型 XSS。
+     */
     public String getIntro() {
-        if (CharSequenceUtil.isNotEmpty(intro)) {
-            return HtmlUtil.unescape(intro);
-        }
         return intro;
     }
 
+    /**
+     * 移动端商品详情富文本，处理方式同 {@link #getIntro()}：只清洗一次、不反转义。
+     */
     public String getMobileIntro() {
-        if (CharSequenceUtil.isNotEmpty(mobileIntro)) {
-            return HtmlUtil.unescape(mobileIntro);
-        }
         return mobileIntro;
     }
 

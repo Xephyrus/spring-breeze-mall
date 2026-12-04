@@ -1,14 +1,13 @@
 package cn.lili.common.security.filter;
 
 import cn.hutool.core.text.CharSequenceUtil;
+import cn.lili.common.security.XssSanitizer;
 import cn.lili.common.utils.JsonUtil;
 import jakarta.servlet.ReadListener;
 import jakarta.servlet.ServletInputStream;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletRequestWrapper;
 import lombok.extern.slf4j.Slf4j;
-import org.owasp.html.HtmlPolicyBuilder;
-import org.owasp.html.PolicyFactory;
 
 import java.io.BufferedReader;
 import java.io.ByteArrayInputStream;
@@ -24,8 +23,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Map;
 import java.util.Set;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * 防止Xss
@@ -36,39 +33,6 @@ import java.util.regex.Pattern;
  */
 @Slf4j
 public class XssHttpServletRequestWrapper extends HttpServletRequestWrapper {
-
-    //允许的标签（刻意不含 iframe，避免装修/富文本存库后形成存储型 XSS）
-    private static final String[] allowedTags = {"h1", "h2", "h3", "h4", "h5", "h6",
-            "span", "strong",
-            "img", "video", "source", "code",
-            "blockquote", "p", "div",
-            "ul", "ol", "li",
-            "table", "thead", "caption", "tbody", "tr", "th", "td", "br",
-            "a"
-    };
-
-    //需要转化的标签
-    private static final String[] needTransformTags = {"article", "aside", "command", "datalist", "details", "figcaption", "figure",
-            "footer", "header", "hgroup", "section", "summary"};
-
-    //带有超链接的标签（不含 iframe，与 allowedTags 一致）
-    private static final String[] linkTags = {"img", "video", "source", "a", "p"};
-
-    //带有超链接的标签
-    private static final String[] allowAttributes = {"style", "src", "href", "target", "width", "height"};
-
-    /**
-     * OWASP HTML 安全清洗策略（不可变且线程安全，作为静态常量全局单例复用，避免每次请求重复构建）
-     */
-    private static final PolicyFactory POLICY = new HtmlPolicyBuilder()
-            .allowStandardUrlProtocols()
-            // 所有允许的标签
-            .allowElements(allowedTags)
-            // 内容标签转化为div
-            .allowElements((elementName, attributes) -> "div", needTransformTags)
-            .allowAttributes(allowAttributes).onElements(linkTags)
-            .allowStyling()
-            .toFactory();
 
     /**
      * 这些请求头的值是 HTTP 协议语义，从不作为 HTML 渲染，不能做 HTML 清洗。
@@ -82,16 +46,6 @@ public class XssHttpServletRequestWrapper extends HttpServletRequestWrapper {
             "cache-control", "pragma", "expires", "user-agent",
             "x-forwarded-for", "x-real-ip", "x-requested-with", "clienttype"
     );
-
-    /**
-     * 数字字符引用（如 &#xff0c; / &#65292;）。
-     * <p>
-     * OWASP 清洗器输出 HTML 时，会把不属于 ASCII 的字符序列化成数字实体 ——
-     * 中文全角标点全部中招：写入「神秘的铂金会员，其数量寥寥无几」，
-     * 库里存的却是「神秘的铂金会员&#xff0c;其数量寥寥无几」，列表/详情都会显示成实体。
-     */
-    private static final Pattern NUMERIC_ENTITY =
-            Pattern.compile("&#(?:[xX]([0-9a-fA-F]{1,6})|([0-9]{1,7}));");
 
     public XssHttpServletRequestWrapper(HttpServletRequest request) {
         super(request);
@@ -334,42 +288,9 @@ public class XssHttpServletRequestWrapper extends HttpServletRequestWrapper {
         if (value == null) {
             return null;
         }
-        return restoreNonAsciiEntities(POLICY.sanitize(value));
+        return XssSanitizer.sanitize(value);
     }
 
-    /**
-     * 把清洗结果里的「非 ASCII 数字实体」还原成原字符。
-     * <p>
-     * 安全性：HTML 危险字符（{@code < > & " '}）码位都小于 0x80，它们仍保持转义状态，
-     * 因此该还原不会重新引入可执行标签；被还原的只有中文、全角标点、emoji 等文本字符。
-     *
-     * @param value 清洗后的字符串
-     * @return 还原了非 ASCII 字符的字符串
-     */
-    private static String restoreNonAsciiEntities(String value) {
-        if (value == null || value.indexOf("&#") < 0) {
-            return value;
-        }
-        Matcher matcher = NUMERIC_ENTITY.matcher(value);
-        StringBuilder sb = new StringBuilder(value.length());
-        while (matcher.find()) {
-            String hex = matcher.group(1);
-            int codePoint;
-            try {
-                codePoint = hex != null ? Integer.parseInt(hex, 16) : Integer.parseInt(matcher.group(2));
-            } catch (NumberFormatException e) {
-                matcher.appendReplacement(sb, Matcher.quoteReplacement(matcher.group()));
-                continue;
-            }
-            // 只还原 >= 0x80 的码位
-            String replacement = codePoint >= 0x80 && Character.isValidCodePoint(codePoint)
-                    ? new String(Character.toChars(codePoint))
-                    : matcher.group();
-            matcher.appendReplacement(sb, Matcher.quoteReplacement(replacement));
-        }
-        matcher.appendTail(sb);
-        return sb.toString();
-    }
 
     /**
      * 过滤xss
