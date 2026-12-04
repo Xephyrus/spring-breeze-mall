@@ -1,7 +1,11 @@
 package cn.lili.controller.store.seat;
 
+import cn.lili.common.enums.ResultCode;
 import cn.lili.common.enums.ResultUtil;
+import cn.lili.common.exception.ServiceException;
+import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
+import cn.lili.common.security.enums.UserEnums;
 import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.im.entity.dos.SeatSetting;
 import cn.lili.modules.im.service.SeatSettingService;
@@ -33,6 +37,9 @@ public class SeatSettingStoreController {
     @Operation(description = "查询坐席设置")
     @GetMapping
     public ResultMessage<SeatSetting> getSetting() {
+        // im-api 的安全链只要求「已登录」，任何角色（含买家）的 token 都能进来；
+        // 坐席设置是店铺维度数据，必须在这里按角色再次收口
+        requireStoreOperator();
         return ResultUtil.data(seatSettingService.getSetting(UserContext.getCurrentUser().getTenantId()));
     }
 
@@ -40,7 +47,23 @@ public class SeatSettingStoreController {
     @Parameter(name = "seatSetting", description = "坐席设置")
     @PutMapping
     public void update(SeatSetting seatSetting) {
+        requireStoreOperator();
         seatSetting.setTenantId(UserContext.getCurrentUser().getTenantId());
         seatSettingService.updateByStore(seatSetting);
     }
+
+    /**
+     * 坐席设置只允许商家端与平台管理员操作。
+     *
+     * <p>为什么在 Controller 再做一次：im-api 的过滤器只解析 token 不校验角色，
+     * 买家 token 同样能通过安全链，所以角色必须显式校验。
+     */
+    private void requireStoreOperator() {
+        AuthUser user = UserContext.getCurrentUser();
+        if (user == null
+                || !(UserEnums.STORE.equals(user.getRole()) || UserEnums.MANAGER.equals(user.getRole()))) {
+            throw new ServiceException(ResultCode.USER_AUTHORITY_ERROR);
+        }
+    }
 }
+

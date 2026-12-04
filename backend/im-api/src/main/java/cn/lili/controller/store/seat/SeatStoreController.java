@@ -1,7 +1,11 @@
 package cn.lili.controller.store.seat;
 
+import cn.lili.common.enums.ResultCode;
 import cn.lili.common.enums.ResultUtil;
+import cn.lili.common.exception.ServiceException;
+import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
+import cn.lili.common.security.enums.UserEnums;
 import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.im.entity.vo.SeatVO;
 import cn.lili.modules.im.service.SeatService;
@@ -35,8 +39,15 @@ public class SeatStoreController {
     @Operation(description = "分页获取坐席")
     @GetMapping("/list")
     public ResultMessage<List<SeatVO>> getSeats() {
-        return ResultUtil.data(seatService.seatVoList(UserContext.getCurrentUser().getTenantId()));
+        // im-api 安全链只要求已登录，买家 token 也能进来；坐席列表按店铺维度返回，这里补角色校验
+        AuthUser user = UserContext.getCurrentUser();
+        if (user == null
+                || !(UserEnums.STORE.equals(user.getRole()) || UserEnums.MANAGER.equals(user.getRole()))) {
+            throw new ServiceException(ResultCode.USER_AUTHORITY_ERROR);
+        }
+        return ResultUtil.data(seatService.seatVoList(user.getTenantId()));
     }
 
 
 }
+

@@ -325,6 +325,7 @@ node backend/scripts/audit-authz.mjs store    # 只看商家端
 | 店铺部门详情只按 id 查 | `StoreDepartmentController.get` | 任意店铺可读别家部门结构（storeId/名称/层级） | 改走 `OperationalJudgment.judgment` |
 | 部门更新可篡改 storeId | `StoreDepartmentController.update` | 请求体里的 storeId 会被写回，可把部门「挪」到别家店铺 | storeId 强制取自当前登录店铺 |
 | 匿名店铺详情返回商户标识 | `StoreBuyerController.getStoreUserDetail` | `/buyer/store/**` 在白名单里，实体里的 `memberId`/`yzfSign`/`merchantEuid` 泄露给匿名调用方 | 返回前清空这四个字段，展示字段保留 |
+| IM 坐席接口缺少角色校验 | `SeatSettingStoreController`、`SeatStoreController`、`SeatStoreManagerController` | im-api 过滤器只解析 token 不校验角色，安全链对 `/store/seat/**`、`/manager/seat/**` 只要求已登录 → **买家 token 也能读写店铺坐席设置、按任意 storeId 看别家坐席** | 安全链加 `hasAnyRole("STORE","MANAGER")` / `hasRole("MANAGER")`，Controller 内再显式校验一次 |
 
 回归：`StoreDepartmentSecurityTest`（3 例）、`StoreBuyerControllerSecurityTest`（1 例）。
 

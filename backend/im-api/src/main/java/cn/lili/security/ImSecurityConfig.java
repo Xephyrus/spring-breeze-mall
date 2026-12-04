@@ -53,6 +53,10 @@ public class ImSecurityConfig {
                 .requestMatchers(ignored).permitAll()
                 .requestMatchers("/lili/webSocket/**").permitAll()
                 .requestMatchers("/seat/login/**").permitAll()
+                // 坐席设置/列表是店铺与平台维度数据：过滤器只解析 token 不校验角色，
+                // 这里按角色收口（Controller 里还有一层显式校验，防止以后改配置漏掉）
+                .requestMatchers("/store/seat/**").hasAnyRole("STORE", "MANAGER")
+                .requestMatchers("/manager/seat/**").hasRole("MANAGER")
                 .anyRequest().authenticated())
             .cors(c -> c.configurationSource(corsConfigurationSource))
             .csrf(csrf -> csrf.disable())
