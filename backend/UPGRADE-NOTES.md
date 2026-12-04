@@ -66,3 +66,20 @@ Flyway 校验 13 个迁移且 schema 停在 V12（无需迁移）。
 冒烟时本地 Redis 没启动，`im-api` 启动失败（`Connection refused: /127.0.0.1:6379`），
 拉起 `F:\Redis\redis-server.exe` 后正常——与本升级无关，但下次做启动验证前先确认
 MySQL(3306) 与 Redis(6379) 都在。
+
+### 六、给 IDE 的提醒：不要临时改版本号「试一下」
+
+升级过程中曾在 `pom.xml` 里把 `mybatis-plus-version` 临时改成 3.5.18.1 编译一次，
+随后回退。Maven 侧没有问题（命令行从零编译 + 全量测试都过），但 **IDE 会把那次
+导入的 3.5.18.1 模型留在索引里**：3.5.18 把 `IService` / `ServiceImpl` 从
+`com.baomidou.mybatisplus.extension.service` 移到了 `com.baomidou.mybatisplus.spring.service`，
+于是所有 `extends IService<T>` 的接口（`FileService`、`MemberAddressService`…）
+在 IDE 里都变成「`getById` / `save` / `list` 未定义」，一次能刷出两千条错误，
+而命令行构建完全正常。
+
+结论：
+1. 想验证「能不能升」时，用 `mvnw -Dmybatis-plus-version=3.5.18.1 -pl framework compile`
+   **临时传参**，不要改 pom；
+2. 真的改过 pom 又回退，务必在 IDE 里 `Maven → Reload All Maven Projects`，
+   必要时 `File → Invalidate Caches`；
+3. 判断「是不是真错」的唯一标准是命令行：`mvnw -pl <模块> -am clean compile`。
