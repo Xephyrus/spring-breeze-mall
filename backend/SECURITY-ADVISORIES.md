@@ -386,11 +386,14 @@ node backend/scripts/audit-authz.mjs store    # 只看商家端
 
 ### 5.5 仍存在的低风险项（记录，不阻塞）
 
-1. **refresh token 不轮换**：刷新后旧 refresh token 在过期前仍可用（`TokenUtil.refreshToken` 只新增不删除）。
-   要收紧的活可以在刷新成功后删掉旧 key，但会影响多端同时刷新的场景，需产品确认。
+1. ~~refresh token 不轮换~~ —— **更正：已经轮换**。`TokenUtil.refreshToken` 在签发新 refresh token 后
+   会 `cache.remove` 掉旧的那个（L172），旧 token 无法二次使用。
 2. **`/buyer/passport/member/app_confirm` 在白名单里**：方法内部要求 `UserContext`（匿名调用得到 500 而非 403）。
    功能上安全，语义上可以移出白名单，让未登录直接 403。
 3. **匿名店铺详情仍返回整实体**：已清掉商户标识，但 `storeDisable`/`storeEndTime` 等运营字段仍会返回。
    若前端不需要，建议后续换成精简 VO。
 4. **店员权限依赖菜单缓存**：`StoreAuthenticationFilter` 非超管走「店员菜单权限」，缓存失效时会回源重建；
    但如果没有店员记录且 `isSuper=false`，权限为空 → 一律拒绝（安全但会让账号不可用），运维需注意。
+5. **改密码 / 注销会吊销 token**：已确认 `modifyPass` / `initPass` / `resetByMobile` 都调
+   `revokeMemberTokens`，管理员改密码会 `logout`；`MemberPasswordRevokeTest` 覆盖。多端登录时
+   改密码会让所有端掉线，这是预期行为。
