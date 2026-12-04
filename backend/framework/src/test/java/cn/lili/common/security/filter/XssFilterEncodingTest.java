@@ -131,4 +131,25 @@ class XssFilterEncodingTest {
 
         assertFalse(intro.contains("<script"));
     }
+    @Test
+    @DisplayName("纯文本里的比较符号原样保留（a < b / i<10 / <3 不会被转义成 &lt;）")
+    void plainTextWithLessThanSurvives() throws Exception {
+        assertEquals("a < b", param("a < b"));
+        assertEquals("i<10", param("i<10"));
+        assertEquals("<3", param("<3"));
+        assertEquals("5 < 3 && a=1", param("5 < 3 && a=1"));
+
+        String json = jsonBody("{\"note\":\"a < b\"}");
+        assertEquals("a < b",
+                cn.lili.common.utils.JsonUtil.parseTree(json).path("note").asString());
+    }
+
+    @Test
+    @DisplayName("像标签的片段仍然清洗（包括无结束符的 <script 与 <<script>）")
+    void tagLikeSegmentsAreStillSanitised() {
+        assertFalse(param("<script>alert(1)</script>").contains("<script"));
+        assertFalse(param("<<script>alert(1)</script>").contains("<script"));
+        assertFalse(param("<img src=x onerror=alert(1)>").contains("onerror"));
+        assertTrue(param("<p>hi</p>").contains("<p>hi</p>"));
+    }
 }

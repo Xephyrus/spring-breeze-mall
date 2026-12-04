@@ -24,6 +24,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 /**
  * 防止Xss
@@ -34,6 +35,13 @@ import java.util.Set;
  */
 @Slf4j
 public class XssHttpServletRequestWrapper extends HttpServletRequestWrapper {
+
+    /**
+     * 「像标签」的判定：`<` 后紧跟字母、`/` 或 `!`（如 `<p>`、`</div>`、`<!--`）。
+     * 只有这类片段才可能被浏览器解析成标签，才需要走 HTML 白名单清洗；
+     * 普通比较符号（`a < b`、`i<10`）与颜文字（`<3`）不会被误伤。
+     */
+    private static final Pattern TAG_LIKE = Pattern.compile("<[a-zA-Z/!]");
 
     /**
      * 这些请求头的值是 HTTP 协议语义，从不作为 HTML 渲染，不能做 HTML 清洗。
@@ -280,17 +288,20 @@ public class XssHttpServletRequestWrapper extends HttpServletRequestWrapper {
     /**
      * 对输入内容执行 XSS 安全清洗。
      *
-     * <p>规则：**只有原始值里出现真实 {@code <} 才过 OWASP 策略**。
+     * <p>规则：**只有出现「像标签」的片段才过 OWASP 策略**（{@code <} 后面紧跟字母、{@code /} 或 {@code !}）。
      * <ul>
-     *   <li>纯文本与 URL 保持原样——否则 {@code ?a=1&b=2} 会被改成 {@code a&#61;1&amp;b&#61;2}，
-     *       链接/参数直接失效（这是历史遗留的「文本被双重转义」问题的主要来源）；</li>
+     *   <li>纯文本、URL、普通比较符号保持原样——{@code a < b}、{@code i<10}、{@code <3}、{@code ?a=1&b=2}
+     *       都不会被改写。这是「纯文本字段双重转义」问题的根治点：以前只要出现 {@code <}
+     *       就清洗，用户输入 {@code a < b} 会存成 {@code a &lt; b}，前端用 {@code {{ }}} 渲染时
+     *       就原样显示成 {@code &lt;}；</li>
      *   <li>实体编码（{@code &lt;img ...&gt;} / {@code &#60;img ...&#62;}）也保持原样：
      *       浏览器在文本上下文只会把它们显示成文字，不会变成标签；</li>
-     *   <li>确实带了标签的内容才按白名单清洗（脚本、事件属性被移除）。</li>
+     *   <li>确实像标签的内容（{@code <p>}、{@code <img ...>}、{@code </div>}、{@code <!--}）才按白名单清洗。</li>
      * </ul>
      *
-     * <p>不能反过来「先解码再清洗」：那会把 {@code &#60;img onerror=...&#62;}
-     * 还原成一个真实标签（即使事件属性被剥掉，也等于允许用实体编码注入标签）。
+     * <p>为什么用「像标签」而不是「包含 {@code <}」：{@code <} 在中文语境里大量出现在
+     * 小于号、箭头、颜文字中；过度清洗会把正常文本改坏。反过来，只要没有「像标签」的片段，
+     * 浏览器就不会把它当标签解析。
      *
      * @param value 原始输入字符串
      * @return 清洗后的安全字符串
@@ -299,7 +310,7 @@ public class XssHttpServletRequestWrapper extends HttpServletRequestWrapper {
         if (value == null) {
             return null;
         }
-        if (value.indexOf('<') < 0) {
+        if (!TAG_LIKE.matcher(value).find()) {
             return value;
         }
         return XssSanitizer.sanitize(value);
@@ -418,10 +429,10 @@ public class XssHttpServletRequestWrapper extends HttpServletRequestWrapper {
             if (looksLikeUrl(text)) {
                 return text;
             }
-            // 只有原始值里出现真实 < 才需要 HTML 清洗：
-            // 纯文本与 URL（?a=1&b=2）保持原样，否则链接会被改成 a&#61;1&amp;b&#61;2；
+            // 只有「像标签」的片段才需要 HTML 清洗：
+            // 纯文本（a < b、i<10）与 URL 保持原样，否则会被转义成实体、前端显示成 &lt;；
             // 实体编码（&#60;img ...）也保持原样——它在文本上下文只会显示成文字。
-            if (text.indexOf('<') < 0) {
+            if (!TAG_LIKE.matcher(text).find()) {
                 return text;
             }
             return XssSanitizer.sanitize(text);
