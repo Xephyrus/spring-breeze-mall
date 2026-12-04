@@ -1,0 +1,176 @@
+package cn.lili.common.utils;
+
+import com.fasterxml.jackson.annotation.JsonInclude;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.MapperFeature;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.SerializationFeature;
+import tools.jackson.databind.JacksonModule;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.module.SimpleModule;
+
+import java.util.List;
+import java.util.Map;
+
+/**
+ * JSON 工具：全项目统一的 Jackson 入口（替代原先直接调用 fastjson2 的写法）。
+ *
+ * <p>为什么要有这一层：
+ * <ol>
+ *   <li>原代码是 {@code JSON.parseObject(...)} 这种静态调用，散落在 70 多个文件里；
+ *       统一走这里，迁移时调用点只换 import，语义集中在一处，后续再换实现成本也低。</li>
+ *   <li>**显式对齐历史输出**。fastjson2 有几个默认行为与 Jackson 不同（空字段省略、字段按字母序、
+ *       日期输出 {@code yyyy-MM-dd HH:mm:ss}），这些差异会悄悄改变落库 JSON、MQ 消息与哈希值，
+ *       所以在这里一次性配置成与旧输出一致，而不是让每个调用方各自处理。</li>
+ * </ol>
+ *
+ * <p>注意：这里**不用** Spring 的 ObjectMapper（那个服务于 HTTP 响应，保持 Boot 默认行为），
+ * 两者互不干扰。缓存序列化另有 {@code JacksonRedisSerializer}，它额外需要类型信息与容错。
+ *
+ * @author Bulishi
+ */
+public final class JsonUtil {
+
+
+    /** 业务默认 mapper：严格解析 + 与旧输出对齐 */
+    private static final ObjectMapper MAPPER = buildMapper(false);
+
+    /** 规范 mapper：Map 键排序，用于哈希/签名等需要稳定字节的场景 */
+    private static final ObjectMapper CANONICAL_MAPPER = buildMapper(true);
+
+    private JsonUtil() {
+    }
+
+    private static ObjectMapper buildMapper(boolean canonical) {
+        JsonMapper.Builder builder = JsonMapper.builder()
+                // fastjson 默认省略 null 字段，Jackson 默认输出，必须对齐
+                .changeDefaultPropertyInclusion(include -> include
+                        .withValueInclusion(JsonInclude.Include.NON_NULL)
+                        // Map 的 null 值由内容包含策略控制，与 fastjson「省略 null」对齐
+                        .withContentInclusion(JsonInclude.Include.NON_NULL))
+                // fastjson 默认按字段名字母序输出，Jackson 默认按声明序
+                .enable(MapperFeature.SORT_PROPERTIES_ALPHABETICALLY)
+                // fastjson 忽略多余字段、空 bean 输出 {}
+                .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+                .disable(SerializationFeature.FAIL_ON_EMPTY_BEANS)
+                .enable(DeserializationFeature.ACCEPT_EMPTY_STRING_AS_NULL_OBJECT)
+                .addModule(JsonDateTimeModule.create());
+        if (canonical) {
+            builder.enable(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS);
+        }
+        return builder.build();
+    }
+
+    /**
+     * 日期模块（供缓存序列化器等复用，保证各处时间格式一致）。
+     */
+    public static JacksonModule dateModule() {
+        return JsonDateTimeModule.create();
+    }
+    /** 业务默认 mapper（只读用，禁止在调用方修改配置） */
+    public static ObjectMapper mapper() {
+        return MAPPER;
+    }
+
+    /**
+     * 序列化为 JSON；null 输出 {@code null} 字面量，与 fastjson 一致。
+     */
+    public static String toJson(Object value) {
+        if (value == null) {
+            return "null";
+        }
+        return MAPPER.writeValueAsString(value);
+    }
+
+    /**
+     * 序列化为「键有序」的 JSON，用于哈希/签名：同样输入必须得到同样字节。
+     */
+    public static String toCanonicalJson(Object value) {
+        if (value == null) {
+            return "null";
+        }
+        return CANONICAL_MAPPER.writeValueAsString(value);
+    }
+
+    /**
+     * 解析为对象；空串/空白返回 {@code null}（fastjson2 的行为，Jackson 默认会抛异常）。
+     */
+    public static <T> T parseObject(String json, Class<T> type) {
+        if (isBlank(json)) {
+            return null;
+        }
+        return MAPPER.readValue(json, type);
+    }
+
+    /**
+     * 解析为带泛型的对象，例如 {@code new TypeReference<List<Foo>>(){}}。
+     */
+    public static <T> T parseObject(String json, TypeReference<T> type) {
+        if (isBlank(json)) {
+            return null;
+        }
+        return MAPPER.readValue(json, type);
+    }
+
+    /**
+     * 解析为列表；空串返回空列表（避免调用方到处判空）。
+     */
+    public static <T> List<T> parseArray(String json, Class<T> type) {
+        if (isBlank(json)) {
+            return List.of();
+        }
+        return MAPPER.readValue(json, MAPPER.getTypeFactory().constructCollectionType(List.class, type));
+    }
+
+    /**
+     * 解析为 {@code Map<String, Object>}，用于原先 {@code JSON.parseObject(str)} 的场景。
+     */
+    public static Map<String, Object> parseMap(String json) {
+        return parseObject(json, new TypeReference<Map<String, Object>>() {
+        });
+    }
+
+    /**
+     * 解析为 {@code List<Map<String, Object>>}，用于原先 {@code JSON.parseArray(str)} 的场景。
+     */
+    public static List<Map<String, Object>> parseMapList(String json) {
+        if (isBlank(json)) {
+            return List.of();
+        }
+        return MAPPER.readValue(json, new TypeReference<List<Map<String, Object>>>() {
+        });
+    }
+
+    /**
+     * 解析为 {@link JsonNode} 树，用于只需要按 key 取值、不打算建 DTO 的场景。
+     */
+    public static JsonNode parseTree(String json) {
+        if (isBlank(json)) {
+            return null;
+        }
+        return MAPPER.readTree(json);
+    }
+
+    /** 是否为 null / 空白 / 字面量 {@code null} */
+    public static boolean isBlank(String json) {
+        return json == null || json.isBlank() || "null".equals(json.trim());
+    }
+
+    /**
+     * 判断字符串是否是合法 JSON 对象/数组（替代原先的「解析 + catch」写法）。
+     */
+    public static boolean isValid(String json) {
+        if (isBlank(json)) {
+            return false;
+        }
+        try {
+            MAPPER.readTree(json);
+            return true;
+        } catch (JacksonException ex) {
+            return false;
+        }
+    }
+}

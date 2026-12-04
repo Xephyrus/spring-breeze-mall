@@ -65,8 +65,8 @@ public class RedisConfig {
         //初始化一个RedisCacheWriter
         RedisCacheWriter redisCacheWriter = RedisCacheWriter.nonLockingRedisCacheWriter(connectionFactory);
         //序列化方式2
-        FastJsonRedisSerializer<Object> fastJsonRedisSerializer = new FastJsonRedisSerializer<>(Object.class);
-        RedisSerializationContext.SerializationPair<Object> pair = RedisSerializationContext.SerializationPair.fromSerializer(fastJsonRedisSerializer);
+        JacksonRedisSerializer jacksonRedisSerializer = new JacksonRedisSerializer();
+        RedisSerializationContext.SerializationPair<Object> pair = RedisSerializationContext.SerializationPair.fromSerializer(jacksonRedisSerializer);
         RedisCacheConfiguration defaultCacheConfig = RedisCacheConfiguration.defaultCacheConfig().serializeValuesWith(pair);
         //设置过期时间
         defaultCacheConfig = defaultCacheConfig.entryTtl(Duration.ofSeconds(timeout));
@@ -78,11 +78,11 @@ public class RedisConfig {
     @ConditionalOnMissingBean(name = "redisTemplate")
     public RedisTemplate<Object, Object> redisTemplate(LettuceConnectionFactory lettuceConnectionFactory) {
         RedisTemplate<Object, Object> template = new RedisTemplate<>();
-        //使用fastjson序列化
-        FastJsonRedisSerializer<Object> fastJsonRedisSerializer = new FastJsonRedisSerializer<>(Object.class);
-        //value值的序列化采用fastJsonRedisSerializer
-        template.setValueSerializer(fastJsonRedisSerializer);
-        template.setHashValueSerializer(fastJsonRedisSerializer);
+        //使用 Jackson 序列化（带类型信息与脏数据兜底）
+        JacksonRedisSerializer jacksonRedisSerializer = new JacksonRedisSerializer();
+        //value 值的序列化采用 Jackson（替代原 fastjson）
+        template.setValueSerializer(jacksonRedisSerializer);
+        template.setHashValueSerializer(jacksonRedisSerializer);
         //key的序列化采用StringRedisSerializer
         template.setKeySerializer(new StringRedisSerializer());
         template.setHashKeySerializer(new StringRedisSerializer());
