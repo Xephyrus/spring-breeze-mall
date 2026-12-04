@@ -23,6 +23,7 @@ import cn.lili.modules.system.entity.dto.LiveSetting;
 import cn.lili.modules.system.entity.enums.SettingEnum;
 import cn.lili.modules.system.service.SettingService;
 import cn.lili.mybatis.util.PageUtil;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import lombok.RequiredArgsConstructor;
@@ -115,9 +116,15 @@ public class LiveRoomServiceImpl extends ServiceImpl<LiveRoomMapper, LiveRoom> i
         if(ObjectUtil.isNull(liveRoom.getImGroupId())){
             tencentLiveUtil.createImGroup(liveRoom);
         }
-        // 6. 更新直播流状态为直播中
+        // 6. 条件更新为直播中：并发「开始直播」只允许一个成功，避免重复推送开播消息
+        boolean started = this.update(new LambdaUpdateWrapper<LiveRoom>()
+                .eq(LiveRoom::getId, LiveRoomId)
+                .ne(LiveRoom::getLiveStatus, LiveStautsEnum.LIVING.name())
+                .set(LiveRoom::getLiveStatus, LiveStautsEnum.LIVING.name()));
+        if (!started) {
+            throw new ServiceException(ResultCode.LIVE_ROOM_NOT_LIVING);
+        }
         liveRoom.setLiveStatus(LiveStautsEnum.LIVING.name());
-        this.updateById(liveRoom);
         sendLiveData(liveRoom);
     }
 
@@ -133,10 +140,8 @@ public class LiveRoomServiceImpl extends ServiceImpl<LiveRoomMapper, LiveRoom> i
         if (!liveRoom.getLiveStatus().equals(LiveStautsEnum.LIVING.name())) {
             throw new ServiceException(ResultCode.LIVE_ROOM_NOT_ENDED);
         }
-        // 6. 更新直播流状态为已结束
-        liveRoom.setLiveStatus(LiveStautsEnum.ENDED.name());
-        liveRoom.setEndTime(new Date());
-
+        // 6. 先算统计值，再用条件更新一次性落库：并发「结束直播」只有一次能改成功，
+        //    避免重复切断推流、重复推送结束消息
         //获取真实观看人数
         liveRoom.setActualViewNumber(liveUserService.queryLiveUserCount(LiveRoomId));
         //获取评论人数
@@ -153,9 +158,21 @@ public class LiveRoomServiceImpl extends ServiceImpl<LiveRoomMapper, LiveRoom> i
         } else {
             liveRoom.setTotalComments(0);
         }
+        boolean ended = this.update(new LambdaUpdateWrapper<LiveRoom>()
+                .eq(LiveRoom::getId, LiveRoomId)
+                .eq(LiveRoom::getLiveStatus, LiveStautsEnum.LIVING.name())
+                .set(LiveRoom::getLiveStatus, LiveStautsEnum.ENDED.name())
+                .set(LiveRoom::getEndTime, new Date())
+                .set(LiveRoom::getActualViewNumber, liveRoom.getActualViewNumber())
+                .set(LiveRoom::getCommentPeopleNumber, liveRoom.getCommentPeopleNumber())
+                .set(LiveRoom::getTotalComments, liveRoom.getTotalComments()));
+        if (!ended) {
+            throw new ServiceException(ResultCode.LIVE_ROOM_NOT_ENDED);
+        }
+        liveRoom.setLiveStatus(LiveStautsEnum.ENDED.name());
+        liveRoom.setEndTime(new Date());
         //直播结束切断推流
         tencentLiveUtil.forbidLiveStream(liveRoom.getId());
-        this.updateById(liveRoom);
         sendLiveData(liveRoom);
     }
 

@@ -602,3 +602,43 @@ DELETE FROM flyway_schema_history WHERE version = '13' AND success = 0;
 另外记一笔：`SIGNAL ... MESSAGE_TEXT` 上限 **128 字符**，超长会变成
 `Data too long for condition item 'MESSAGE_TEXT'`——V13/V14 初版消息都超了，已改短并在
 [MIGRATIONS.md](DB/MIGRATIONS.md) 里记下这个坑与 checksum 修复办法。
+
+---
+
+## 八、内容层与守门脚本（2026-12-05 收尾）
+
+### 8.1 自动发券的领取标记防重
+
+`MemberCouponSignServiceImpl.receiveCoupon` 负责「新人赠券 / 自动赠券 / 精准发券」：
+先查该会员的领取标记、没有标记的活动才发券、最后批量写标记。这段是「先查后写」，
+注册事件与登录事件、MQ 重投同时打进来，同一个会员会把同一批自动券领两次
+（`li_member_coupon_sign` 按设计不能加唯一索引——周期券要允许过期后重领）。
+
+现在按会员加 Redisson 锁（`coupon:auto:<memberId>`），锁内重新查标记；
+锁粒度是会员，不同用户之间不互相排队。
+
+### 8.2 直播开播/结束的状态条件更新
+
+`startLiveRoom` / `endLiveRoom` 原来是「读状态 → 判断 → `updateById`」：
+并发点两次会重复建 IM 群、重复推送开播/结束消息、重复切断推流。
+现在改成按当前状态条件更新（`ne LIVING` / `eq LIVING`），抢不到就抛既有的业务异常；
+结束时的观看人数、评论数一并写进同一条条件更新。
+
+### 8.3 迁移守门脚本（CI）
+
+`backend/scripts/check-db-migrations.mjs` 接入 `ci:precheck`，把「迁移文件怎么改」的约定
+从文档变成会失败的检查：文件名/版本唯一、禁止破坏性语句、`SIGNAL MESSAGE_TEXT` ≤128 字符、
+新增迁移的 `ADD INDEX`/`ADD COLUMN` 必须查 `information_schema`、新建表必须带 `UNIQUE KEY`。
+
+这条脚本的直接收益：本轮实际踩过一次 `MESSAGE_TEXT` 超长导致错误信息变成
+`Data too long for condition item 'MESSAGE_TEXT'`，以后这类问题在提交时就会被拦住。
+
+### 8.4 资金一致性审计脚本
+
+`backend/DB/2026-12-06-money-consistency-audit.sql`（只读）覆盖 9 条硬不变量
+（已支付无流水、无明细、单条/累计超退、钱包负余额、分销钱包超发、礼品卡余额越界、
+退款超订单实付）+ 3 条对账参考。和业务唯一键审计一起，构成发布前必跑的两份检查。
+
+一个刻意的取舍：**没有做「钱包余额 = 流水汇总」的核对**——`li_wallet_log.money` 有符号，
+但提现冻结/解冻与余额变动共用 `service_type=WALLET_WITHDRAWAL`，仅凭日志分不出
+可用余额与冻结余额，硬凑一个等式只会给出误导性结果。这条写进脚本头部注释了。

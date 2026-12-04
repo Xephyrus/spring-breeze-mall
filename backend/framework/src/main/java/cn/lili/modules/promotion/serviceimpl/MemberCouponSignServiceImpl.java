@@ -12,6 +12,9 @@ import cn.lili.modules.promotion.mapper.MemberCouponSignMapper;
 import cn.lili.modules.promotion.service.MemberCouponSignService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
+import org.redisson.api.RLock;
+import org.redisson.api.RedissonClient;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -30,6 +33,13 @@ import java.util.List;
 @Service
 public class MemberCouponSignServiceImpl extends ServiceImpl<MemberCouponSignMapper, MemberCouponSign> implements MemberCouponSignService {
 
+    /**
+     * 自动发券按会员加锁：领取标记是「先查后写」，并发触发（注册事件 + 登录事件、MQ 重投）
+     * 会让同一个会员把同一批自动券领两次。
+     */
+    @Autowired
+    private RedissonClient redisson;
+
 
     @Override
     public void clean() {
@@ -40,12 +50,33 @@ public class MemberCouponSignServiceImpl extends ServiceImpl<MemberCouponSignMap
 
     @Override
     public List<CouponActivityVO> receiveCoupon(List<CouponActivityVO> couponActivity) {
+        // 按会员加锁：下面「查领取标记 → 写标记 → 发券」不是原子的，
+        // 注册事件与登录事件、MQ 重投同时打到同一个人时，会各发一次同一批自动券。
+        // 锁粒度用会员，避免不同用户之间互相排队。
+        String memberId = UserContext.getCurrentUser().getId();
+        RLock lock = redisson.getLock("coupon:auto:" + memberId);
+        lock.lock();
+        try {
+            return doReceiveCoupon(couponActivity, memberId);
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    /**
+     * 自动发券主体，必须在「会员」锁内执行。
+     *
+     * @param couponActivity 进行中的活动
+     * @param memberId       会员ID
+     * @return 本次真正发放的活动
+     */
+    private List<CouponActivityVO> doReceiveCoupon(List<CouponActivityVO> couponActivity, String memberId) {
         List<MemberCouponSign> memberCouponSigns = new ArrayList<>();
 
 
         //查询当前用户领取标记
         LambdaQueryWrapper<MemberCouponSign> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(MemberCouponSign::getMemberId, UserContext.getCurrentUser().getId());
+        queryWrapper.eq(MemberCouponSign::getMemberId, memberId);
         List<MemberCouponSign> oldMemberCouponSigns = this.list(queryWrapper);
 
         //定义生效的活动
@@ -63,7 +94,7 @@ public class MemberCouponSignServiceImpl extends ServiceImpl<MemberCouponSignMap
             assertCouponActivity.add(activity);
 
             MemberCouponSign memberCouponSign = new MemberCouponSign();
-            memberCouponSign.setMemberId(UserContext.getCurrentUser().getId());
+            memberCouponSign.setMemberId(memberId);
             memberCouponSign.setCouponActivityId(activity.getId());
             memberCouponSign.setInvalidTime(getInvalidTime(activity));
             memberCouponSigns.add(memberCouponSign);

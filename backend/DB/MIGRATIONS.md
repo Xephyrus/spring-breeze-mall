@@ -290,3 +290,26 @@ SELECT * FROM flyway_schema_history WHERE success = 0;
 1. 一次性修库脚本仍可放 `backend/DB/YYYY-MM-DD-<内容>.sql`，**必须幂等**；
 2. 不要再用这类脚本改结构——结构变更走 Flyway 迁移；
 3. 数据修复类脚本（如菜单 kebab）可以继续手工执行，执行完在 README 的补丁表里标状态。
+
+### 只读审计脚本（发布前/出问题时跑）
+
+| 脚本 | 用途 | 什么时候跑 |
+|---|---|---|
+| `backend/DB/2026-12-05-unique-business-keys-audit.sql` | 业务唯一键重复检测 + 索引自检 | **每次发布前**（`dup_groups` 必须全 0） |
+| `backend/DB/2026-12-06-money-consistency-audit.sql` | 资金一致性：已支付无流水、超退、负余额、礼品卡越界、退款与售后状态不同步 | 发布前、对账、资金投诉排查 |
+
+两个脚本都只读，返回空结果集表示没有问题。
+
+### 迁移守门（CI）
+
+`backend/scripts/check-db-migrations.mjs` 已接入 `pnpm ci:precheck`，检查：
+
+1. 文件名 `V<整数>__<snake_case>.sql`、版本号唯一；
+2. 禁止 `DROP TABLE` / `DROP DATABASE` / `TRUNCATE`；
+3. `SIGNAL ... MESSAGE_TEXT` 静态字面量不超过 128 字符（MySQL 硬上限，超了会报
+   `Data too long for condition item 'MESSAGE_TEXT'`，真实原因完全看不出来）；
+4. **V13 起**：`ADD INDEX` / `ADD COLUMN` 必须查 `information_schema`（迁移要能重放）；
+5. **V13 起**：新建表必须带 `UNIQUE KEY`（业务唯一键是并发问题的根防线）；
+6. 文件非空、以换行结尾。
+
+V1–V12 是历史档案（已执行、不可改），所以 4/5 只对新增迁移生效。
