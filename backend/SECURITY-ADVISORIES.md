@@ -399,3 +399,50 @@ node backend/scripts/audit-authz.mjs store    # 只看商家端
 5. **改密码 / 注销会吊销 token**：已确认 `modifyPass` / `initPass` / `resetByMobile` 都调
    `revokeMemberTokens`，管理员改密码会 `logout`；`MemberPasswordRevokeTest` 覆盖。多端登录时
    改密码会让所有端掉线，这是预期行为。
+
+---
+
+## 六、业务逻辑层并发与状态机审计（2026-12-05）
+
+### 6.1 订单状态机
+
+逐个看了状态流转入口（下单、支付、取消、发货、收货、完成）：
+
+| 入口 | 并发保护 |
+|---|---|
+| 支付 `OrderPaymentSupport.payOrder` | 条件更新（`eq orderStatus UNPAID`）+ 金额比对 + 重复支付识别 |
+| 系统关单 `systemCancel` | 条件更新（按允许状态集合 CAS），0 行即放弃 |
+| 电子卡券生命周期 `ECouponOrderLifecycleSupport` | 条件更新（`eq PAID`），重复调用返回已取消 |
+| **用户/商家取消 `OrderStatusSupport.cancel`** | ~~无 CAS~~ → **本轮修复**：改成 `eq(orderSn).eq(当前状态)` 条件更新，抢不到就抛 `ORDER_CAN_NOT_CANCEL` |
+
+修复前 `cancel` 是「读 → 校验 → updateById」：并发两次取消（或取消撞上支付回调）会双双通过检查，
+导致**重复退款 + 重复还库存**（`OrderCancelledEvent` 发两次）。
+
+### 6.2 库存扣减与超卖
+
+- 扣减以 Redis + Lua（`quantity.lua`）为原子入口：多 SKU 一起扣、任一不足则整批回滚；
+- 支付成功扣减前会 `checkStocks` 校验缓存完整性，缺失就从 DB 回填（防止「缓存击穿→误判库存不足」）；
+- **本轮修复两处**：
+  1. **取消回退前没预热缓存**：Lua 把「key 不存在」当 0，直接 +n 会让库存从 0 变成 n（虚增），
+     现在 `restoreCancelledStock` 先 `initSkuCache` 再执行脚本；
+  2. **取消回退没有幂等**：MQ 至少投递一次，重复的 CANCELLED 消息会还两次库存。
+     加了 Redis 标记 `order:cancel:stock:<sn>`（7 天，失败时删除以允许重试）。
+
+### 6.3 优惠券与积分
+
+- 券发行量：`CouponMapper.increaseReceivedNum` 是带 `received_num + n <= publish_num` 条件的原子 SQL；
+- **券核销（本轮修复）**：`MemberCouponServiceImpl.used` 原来是「先查状态、再 `updateBatchById`」，
+  并发下同一张券能被两个订单同时核销；而且**完全不校验券属于谁**，拿别人的券 id 也能核销。
+  现在：校验 `memberId` 归属 + 逐张 `eq(status=NEW)` 条件更新，更新不到即整笔回滚；
+- **积分扣减（本轮修复）**：`updateMemberPoint` 在余额不足时原来会「扣到 0 并返回成功」，
+  两个并发订单各自清零后都能拿到积分抵扣。现在余额不足直接返回 false，由下单事务抛
+  `PAY_POINT_ENOUGH` 回滚；
+- 积分变动的行锁（`lockPointMember`）本来就有，保证同一会员的加减不互相覆盖。
+
+### 6.4 记录在案的低风险项
+
+1. **领券「每人限领」检查是「先 count 再 insert」**：同一用户并发请求可能多领几张
+   （只有自己能占到，不影响别人；发行量由原子 SQL 兜底）。要彻底收紧可加
+   `(coupon_id, member_id)` 维度的 Redis 短锁，或对 `limit=1` 的券加唯一索引。
+2. **库存以 Redis 为准**：Redis 丢数据后靠 DB 回填兜底，但「回填窗口内」的并发扣减仍可能读到旧值；
+   这是当前架构的既定取舍，不是本轮改动引入的。

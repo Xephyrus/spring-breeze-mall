@@ -1,0 +1,115 @@
+package cn.lili.modules.promotion.serviceimpl;
+
+import cn.lili.common.enums.ResultCode;
+import cn.lili.common.exception.ServiceException;
+import cn.lili.modules.promotion.entity.dos.MemberCoupon;
+import cn.lili.modules.promotion.entity.enums.MemberCouponStatusEnum;
+import com.baomidou.mybatisplus.core.conditions.Wrapper;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
+
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.times;
+
+/**
+ * 优惠券核销的归属校验与并发保护。
+ *
+ * <p>原来的 `used` 是「先查状态、再 updateBatchById」：并发下同一张券能被两个订单同时核销；
+ * 而且完全不校验券属于谁，拿别人的券 id 也能核销。现在改成归属校验 + 逐张 CAS。
+ *
+ * @author Bulishi
+ */
+@SuppressWarnings("unchecked")
+class MemberCouponUsedCasTest {
+
+    @BeforeAll
+    static void initMybatisEntityCache() {
+        com.baomidou.mybatisplus.core.metadata.TableInfoHelper.initTableInfo(
+                new org.apache.ibatis.builder.MapperBuilderAssistant(
+                        new com.baomidou.mybatisplus.core.MybatisConfiguration(), ""),
+                MemberCoupon.class);
+    }
+
+    private MemberCoupon coupon(String id, String memberId, String status) {
+        MemberCoupon memberCoupon = new MemberCoupon();
+        memberCoupon.setId(id);
+        memberCoupon.setMemberId(memberId);
+        memberCoupon.setMemberCouponStatus(status);
+        return memberCoupon;
+    }
+
+    @Test
+    @DisplayName("核销别人名下的券被拒绝")
+    void rejectsCouponOwnedByAnotherMember() {
+        MemberCouponServiceImpl service = Mockito.spy(new MemberCouponServiceImpl());
+        doReturn(List.of(coupon("C-1", "M-OTHER", MemberCouponStatusEnum.NEW.name())))
+                .when(service).listByIds(any());
+
+        ServiceException exception = assertThrows(ServiceException.class,
+                () -> service.used("M-1", List.of("C-1")));
+
+        assertEquals(ResultCode.USER_AUTHORITY_ERROR, exception.getResultCode());
+        verify(service, never()).update(any(Wrapper.class));
+    }
+
+    @Test
+    @DisplayName("并发核销：CAS 更新不到任何行时抛券已失效")
+    void rejectsWhenCasUpdateLosesRace() {
+        MemberCouponServiceImpl service = Mockito.spy(new MemberCouponServiceImpl());
+        doReturn(List.of(coupon("C-1", "M-1", MemberCouponStatusEnum.NEW.name())))
+                .when(service).listByIds(any());
+        doReturn(false).when(service).update(any(Wrapper.class));
+
+        ServiceException exception = assertThrows(ServiceException.class,
+                () -> service.used("M-1", List.of("C-1")));
+
+        assertEquals(ResultCode.COUPON_EXPIRED, exception.getResultCode());
+    }
+
+    @Test
+    @DisplayName("正常核销：每张券都走一次带状态条件的更新")
+    void marksCouponsUsedOneByOne() {
+        MemberCouponServiceImpl service = Mockito.spy(new MemberCouponServiceImpl());
+        doReturn(List.of(
+                coupon("C-1", "M-1", MemberCouponStatusEnum.NEW.name()),
+                coupon("C-2", "M-1", MemberCouponStatusEnum.NEW.name())))
+                .when(service).listByIds(any());
+        doReturn(true).when(service).update(any(Wrapper.class));
+
+        service.used("M-1", List.of("C-1", "C-2"));
+
+        verify(service, times(2)).update(any(Wrapper.class));
+    }
+
+    @Test
+    @DisplayName("已使用/已过期的券直接被拒绝")
+    void rejectsAlreadyUsedCoupon() {
+        MemberCouponServiceImpl service = Mockito.spy(new MemberCouponServiceImpl());
+        doReturn(List.of(coupon("C-1", "M-1", MemberCouponStatusEnum.USED.name())))
+                .when(service).listByIds(any());
+
+        ServiceException exception = assertThrows(ServiceException.class,
+                () -> service.used("M-1", List.of("C-1")));
+
+        assertEquals(ResultCode.COUPON_EXPIRED, exception.getResultCode());
+    }
+
+    @Test
+    @DisplayName("ids 为空时直接返回，不做任何查询")
+    void emptyIdsIsNoop() {
+        MemberCouponServiceImpl service = Mockito.spy(new MemberCouponServiceImpl());
+
+        service.used("M-1", List.of());
+
+        verify(service, never()).listByIds(any());
+    }
+}

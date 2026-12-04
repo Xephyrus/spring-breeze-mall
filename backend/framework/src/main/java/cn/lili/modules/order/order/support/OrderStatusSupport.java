@@ -153,9 +153,20 @@ public class OrderStatusSupport {
                 OrderStatusEnum.PAID.name(),
                 OrderStatusEnum.TAKE.name())) {
 
+            // CAS 更新：只有订单状态仍是刚才读到的那个才允许取消。
+            // 不加这个条件的话，并发两次取消（或取消撞上支付回调）会双双通过状态检查，
+            // 结果是重复退款 + 重复还库存（OrderCancelledEvent 会被发两次）。
+            boolean cancelled = orderService.update(new LambdaUpdateWrapper<Order>()
+                    .eq(Order::getSn, orderSn)
+                    .eq(Order::getOrderStatus, order.getOrderStatus())
+                    .set(Order::getOrderStatus, OrderStatusEnum.CANCELLED.name())
+                    .set(Order::getCancelReason, reason));
+            if (!cancelled) {
+                log.warn("订单[{}]取消失败：状态已被并发修改，当前读取状态={}", orderSn, order.getOrderStatus());
+                throw new ServiceException(ResultCode.ORDER_CAN_NOT_CANCEL);
+            }
             order.setOrderStatus(OrderStatusEnum.CANCELLED.name());
             order.setCancelReason(reason);
-            orderService.updateById(order);
 
             boolean isPaid = PayStatusEnum.PAID.name().equals(order.getPayStatus());
             boolean isPickupOrder = pickupCardOrderService.isPickupOrder(order.getSn());

@@ -269,23 +269,39 @@ public class MemberCouponServiceImpl extends ServiceImpl<MemberCouponMapper, Mem
     @CacheEvict(key = "#memberId")
     @Transactional(rollbackFor = Exception.class)
     public void used(String memberId, List<String> ids) {
-        if (ids != null && !ids.isEmpty()) {
-            List<MemberCoupon> memberCoupons = this.listByIds(ids);
+        if (ids == null || ids.isEmpty()) {
+            return;
+        }
+        List<MemberCoupon> memberCoupons = this.listByIds(ids);
 
-            //如果查出来的优惠券数量不一致
-            if (memberCoupons.size() != ids.size()) {
+        //如果查出来的优惠券数量不一致
+        if (memberCoupons.size() != ids.size()) {
+            throw new ServiceException(ResultCode.COUPON_EXPIRED);
+        }
+        for (MemberCoupon memberCoupon : memberCoupons) {
+            // 券必须属于当前会员：否则可以拿别人的券 id 来核销（对方的券被作废，自己却拿到折扣）
+            if (!memberId.equals(memberCoupon.getMemberId())) {
+                throw new ServiceException(ResultCode.USER_AUTHORITY_ERROR);
+            }
+            if (!MemberCouponStatusEnum.NEW.name().equals(memberCoupon.getMemberCouponStatus())) {
                 throw new ServiceException(ResultCode.COUPON_EXPIRED);
             }
-            //循环处理
-            memberCoupons.forEach(item -> {
-                if (!item.getMemberCouponStatus().equals(MemberCouponStatusEnum.NEW.name())) {
-                    throw new ServiceException(ResultCode.COUPON_EXPIRED);
-                }
-                item.setMemberCouponStatus(MemberCouponStatusEnum.USED.name());
-                item.setConsumptionTime(new Date());
-            });
+        }
 
-            this.updateBatchById(memberCoupons);
+        // 逐张 CAS：只有仍是 NEW 才能改成 USED。
+        // 原来「先查状态、再 updateBatchById」的写法在并发下会让同一张券被两个订单同时核销。
+        Date now = new Date();
+        for (String id : ids) {
+            boolean updated = this.update(new LambdaUpdateWrapper<MemberCoupon>()
+                    .eq(MemberCoupon::getId, id)
+                    .eq(MemberCoupon::getMemberId, memberId)
+                    .eq(MemberCoupon::getMemberCouponStatus, MemberCouponStatusEnum.NEW.name())
+                    .set(MemberCoupon::getMemberCouponStatus, MemberCouponStatusEnum.USED.name())
+                    .set(MemberCoupon::getConsumptionTime, now));
+            if (!updated) {
+                // 已经被并发核销/关闭：整笔交易回滚
+                throw new ServiceException(ResultCode.COUPON_EXPIRED);
+            }
         }
     }
 

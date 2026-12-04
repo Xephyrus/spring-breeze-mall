@@ -70,6 +70,16 @@ public class StockUpdateExecute implements OrderStatusChangeEvent {
      */
     private static final long PAID_HANDLE_LOCK_SECONDS = 120L;
     private static final String PAID_HANDLE_LOCK_PREFIX = "order:paid:handle:";
+
+    /**
+     * 取消订单「库存已回退」标记。
+     *
+     * <p>MQ 至少投递一次：同一条 CANCELLED 消息被重复消费时不能再还一次库存。
+     * 7 天足够覆盖消息重投窗口，也避免标记无限堆积。
+     */
+    private static final String CANCEL_STOCK_MARKER_PREFIX = "order:cancel:stock:";
+    private static final Duration CANCEL_STOCK_MARKER_TTL = Duration.ofDays(7);
+
     /**
      * Redis
      */
@@ -158,26 +168,21 @@ public class StockUpdateExecute implements OrderStatusChangeEvent {
                 //判定是否已支付 并且 非库存不足导致库存回滚 则需要考虑订单库存返还业务
                 if (order.getOrder().getPayStatus().equals(PayStatusEnum.PAID.name())
                         && !order.getOrder().getCancelReason().equals(outOfStockMessage)) {
-                    //库存key 和 还原数量
-                    List<String> keys = new ArrayList<>();
-                    List<String> values = new ArrayList<>();
-
-                    //返还商品库存，促销库存不与返还，不然前台展示层有展示逻辑错误
-                    for (OrderItem orderItem : order.getOrderItems()) {
-                        keys.add(GoodsSkuService.getStockCacheKey(orderItem.getSkuId()));
-                        int i = orderItem.getNum();
-                        values.add(Integer.toString(i));
-                        setPromotionStock(keys, values, orderItem, false);
+                    // MQ 至少投递一次：重复的 CANCELLED 消息不能再还一次库存
+                    String restoredMarker = CANCEL_STOCK_MARKER_PREFIX + orderMessage.getOrderSn();
+                    Boolean firstHandle = stringRedisTemplate.opsForValue()
+                            .setIfAbsent(restoredMarker, "1", CANCEL_STOCK_MARKER_TTL);
+                    if (!Boolean.TRUE.equals(firstHandle)) {
+                        log.info("取消库存回退跳过，已处理过，orderSn={}", orderMessage.getOrderSn());
+                        break;
                     }
-                    //批量脚本执行库存回退
-                    Boolean skuResult = stringRedisTemplate.execute(quantityScript, keys, values.toArray());
-
-                    //返还失败，则记录日志
-                    if (Boolean.FALSE.equals(skuResult)) {
-                        log.error("库存回退异常，keys：{},回复库存值为: {}", keys, values);
+                    try {
+                        restoreCancelledStock(order);
+                    } catch (RuntimeException e) {
+                        // 处理失败要允许重试：清掉标记，让下一条消息重新执行
+                        stringRedisTemplate.delete(restoredMarker);
+                        throw e;
                     }
-                    rollbackOrderStock(order);
-                    publishOrderStockFlow(order, StockFlowTypeEnum.ORDER_CANCEL, StockFlowDirectionEnum.IN);
                 }
                 break;
             }
@@ -253,6 +258,40 @@ public class StockUpdateExecute implements OrderStatusChangeEvent {
         }
     }
 
+
+    /**
+     * 已支付订单取消后的库存回退。
+     *
+     * <p>注意顺序：**先把 SKU 库存缓存补齐，再执行 Lua 脚本**。Lua 把「key 不存在」当成 0，
+     * 此时直接 +n 会让库存从 0 变成 n（而不是真实值 +n）——Redis 重启或 key 被淘汰后
+     * 会造成库存虚增，进而超卖。
+     *
+     * @param order 订单详情
+     */
+    private void restoreCancelledStock(OrderDetailVO order) {
+        initSkuCache(order.getOrderItems());
+
+        //库存key 和 还原数量
+        List<String> keys = new ArrayList<>();
+        List<String> values = new ArrayList<>();
+
+        //返还商品库存，促销库存不与返还，不然前台展示层有展示逻辑错误
+        for (OrderItem orderItem : order.getOrderItems()) {
+            keys.add(GoodsSkuService.getStockCacheKey(orderItem.getSkuId()));
+            int i = orderItem.getNum();
+            values.add(Integer.toString(i));
+            setPromotionStock(keys, values, orderItem, false);
+        }
+        //批量脚本执行库存回退
+        Boolean skuResult = stringRedisTemplate.execute(quantityScript, keys, values.toArray());
+
+        //返还失败，则记录日志
+        if (Boolean.FALSE.equals(skuResult)) {
+            log.error("库存回退异常，keys：{},回复库存值为: {}", keys, values);
+        }
+        rollbackOrderStock(order);
+        publishOrderStockFlow(order, StockFlowTypeEnum.ORDER_CANCEL, StockFlowDirectionEnum.IN);
+    }
 
     /**
      * 校验库存缓存是否完整

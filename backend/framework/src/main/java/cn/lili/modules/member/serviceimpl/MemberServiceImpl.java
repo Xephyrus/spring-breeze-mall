@@ -407,7 +407,14 @@ public class MemberServiceImpl extends ServiceImpl<MemberMapper, Member> impleme
                 currentPoint = member.getPoint() + point;
                 totalPoint = totalPoint + point;
             } else {
-                currentPoint = member.getPoint() - point < 0 ? 0 : member.getPoint() - point;
+                // 扣减时余额必须够：不够就返回 false，由调用方回滚整笔下单。
+                // 以前是「不足就扣到 0 并返回成功」，两个并发订单各自把余额清零后
+                // 都能拿到积分抵扣，等于积分超支。
+                if (member.getPoint() < point) {
+                    log.warn("会员[{}]积分不足，扣减失败：需要 {}，当前 {}", memberId, point, member.getPoint());
+                    return false;
+                }
+                currentPoint = member.getPoint() - point;
             }
             member.setPoint(currentPoint);
             member.setTotalPoint(totalPoint);
