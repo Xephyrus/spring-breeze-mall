@@ -151,6 +151,7 @@ SHA-256 相同，存量 `request_hash` 不受影响。
 - `alipay-sdk-java` 升到 `4.40.1107.ALL`；`dependency:tree` 现在只剩 `1.2.83_noneautotype`
 - 新增 `backend/scripts/check-json-deps.mjs` 接入 CI：出现 `fastjson2` 或非 `_noneautotype` 变体即失败
 
+
 ### 验证
 - 四模块 `clean compile` 通过；全量测试 912 / 96 / 58 / 19，0 失败
 - `check-dependency-downgrades` 与新增的 `check-json-deps` 均通过
@@ -207,6 +208,19 @@ SHA-256 相同，存量 `request_hash` 不受影响。
 新增 `backend/scripts/check-json-imports.mjs`（已接入 backend CI）：
 - 禁止 `import cn.hutool.json.*`、`import com.alibaba.fastjson*`
 - 禁止在 `JsonUtil` / `JacksonRedisSerializer` 之外出现 `new ObjectMapper` / `JsonMapper.builder()`
+
+### 装修页（page_data）专项验证
+装修数据是整页组件树（最大一条 260 KB），保存时会走「XSS 清洗 → 反转义 → 严格校验 →
+敏感词过滤（重新序列化）→ 落库」，是最容易被 JSON 库替换影响的地方。用库里 7 条真实数据实测：
+
+- 迁移前（Hutool `parse` → `toJsonStr`）与迁移后（`parseUntyped` → `toJson`）**输出逐字节相同**
+  （3 条主样本 MD5 完全一致，含 260 KB、69 KB、26 KB）
+- 7 条数据全部能通过新的严格 JSON 校验，不会出现「老页面打开就报格式非法」
+- `XSS 清洗 → HtmlUtil.unescape` 往返对 7 条数据同样逐字节不变（字号/颜色/#F5F5F5 等都没被动过）
+- 读路径实测：`GET /buyer/other/pageData/getIndex?clientType=PC|H5` 返回的 `pageData`
+  与库里内容**完全一致**，且可被严格 JSON 解析
+- 新增 `PageDataJsonRoundTripTest` 锁住这条：组件数组、嵌套 options、整数/小数、中文、emoji、
+  富文本 HTML、字符串内转义引号往返后不变；null 字段被省略（与 Hutool 行为一致）
 
 ### 验证
 - 四模块 `clean compile` 通过
