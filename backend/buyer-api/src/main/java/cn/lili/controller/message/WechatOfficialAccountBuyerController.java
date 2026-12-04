@@ -1,6 +1,6 @@
 package cn.lili.controller.message;
 
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
@@ -45,7 +45,7 @@ public class WechatOfficialAccountBuyerController {
         Setting setting = settingService.get(SettingEnum.WECHAT_OFFICIAL_ACCOUNT_SETTING.name());
         WechatOfficialAccountSetting oaSetting = setting == null || setting.getSettingValue() == null
                 ? new WechatOfficialAccountSetting()
-                : JSONUtil.toBean(setting.getSettingValue(), WechatOfficialAccountSetting.class);
+                : JsonUtil.parseObject(setting.getSettingValue(), WechatOfficialAccountSetting.class);
 
         boolean enabled = Boolean.TRUE.equals(oaSetting.getEnabled()) && oaSetting.getArticleUrl() != null;
         vo.setEnabled(enabled);

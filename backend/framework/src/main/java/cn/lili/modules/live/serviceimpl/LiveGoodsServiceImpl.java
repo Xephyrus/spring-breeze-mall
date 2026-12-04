@@ -1,7 +1,7 @@
 package cn.lili.modules.live.serviceimpl;
 
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.cache.Cache;
 import cn.lili.cache.CachePrefix;
 import cn.lili.common.enums.ResultCode;
@@ -289,7 +289,7 @@ public class LiveGoodsServiceImpl extends ServiceImpl<LiveGoodsMapper, LiveGoods
         cache.put(getCacheKey(liveRoomId), liveGoodsList, 86400L);
 
         // 发送mqtt
-        String jsonStr = JSONUtil.toJsonStr(liveGoodsList);
+        String jsonStr = JsonUtil.toJson(liveGoodsList);
         mqttUtil.sendSensorData(GOODS + liveRoomId, jsonStr);
     }
 

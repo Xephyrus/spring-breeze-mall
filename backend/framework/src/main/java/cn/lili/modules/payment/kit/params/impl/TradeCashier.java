@@ -1,7 +1,7 @@
 package cn.lili.modules.payment.kit.params.impl;
 
 import cn.hutool.core.text.CharSequenceUtil;
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.modules.payment.kit.CashierMemberGuard;
@@ -87,7 +87,7 @@ public class TradeCashier implements CashierExecute {
             cashierParam.setPrice(trade.getFlowPrice());
 
             try {
-                BaseSetting baseSetting = JSONUtil.toBean(settingService.get(SettingEnum.BASE_SETTING.name()).getSettingValue(), BaseSetting.class);
+                BaseSetting baseSetting = JsonUtil.parseObject(settingService.get(SettingEnum.BASE_SETTING.name()).getSettingValue(), BaseSetting.class);
                 cashierParam.setTitle(baseSetting.getSiteName());
             } catch (Exception e) {
                 cashierParam.setTitle("多用户商城，在线支付");

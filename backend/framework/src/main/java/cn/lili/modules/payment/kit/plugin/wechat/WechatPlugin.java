@@ -1,7 +1,7 @@
 package cn.lili.modules.payment.kit.plugin.wechat;
 
 import cn.hutool.core.text.CharSequenceUtil;
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.context.ThreadContextHolder;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.enums.ResultUtil;
@@ -461,7 +461,7 @@ public class WechatPlugin implements Payment {
         Integer fen = CurrencyUtil.fen(cashierParam.getPrice());
         String outOrderNo = SnowFlake.getIdStr();
         String timeExpire = DateTimeZoneUtil.dateToTimeZone(System.currentTimeMillis() + 1000 * 60 * 3);
-        String attach = java.net.URLEncoder.encode(JSONUtil.toJsonStr(payParam), StandardCharsets.UTF_8.name());
+        String attach = java.net.URLEncoder.encode(JsonUtil.toJson(payParam), StandardCharsets.UTF_8.name());
         WechatPaymentSetting setting = wechatConfigSupport.getPaymentSetting();
         Config config = wechatConfigSupport.getWechatConfig(setting);
 

@@ -1,6 +1,6 @@
 package cn.lili.modules.payment.kit;
 
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.enums.ClientTypeEnum;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
@@ -256,7 +256,7 @@ public class CashierSupport {
             if (CashierEnum.PAID_MEMBER.name().equals(payParam.getOrderType())) cashierParam.setSupport(cashierParam.getSupport().stream()
                     .filter(method -> java.util.List.of("WECHAT", "ALIPAY", "WALLET").contains(method)).toList());
             cashierParam.setWalletValue(memberWalletService.getMemberWallet(UserContext.getCurrentUser().getId()).getMemberWallet());
-            OrderSetting orderSetting = JSONUtil.toBean(settingService.get(SettingEnum.ORDER_SETTING.name()).getSettingValue(), OrderSetting.class);
+            OrderSetting orderSetting = JsonUtil.parseObject(settingService.get(SettingEnum.ORDER_SETTING.name()).getSettingValue(), OrderSetting.class);
             Integer minute = orderSetting.getAutoCancel();
             if (cashierParam.getAutoCancel() == null) cashierParam.setAutoCancel(cashierParam.getCreateTime().getTime() + minute * 1000 * 60);
             return cashierParam;

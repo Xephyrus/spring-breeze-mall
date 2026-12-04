@@ -1,6 +1,6 @@
 package cn.lili.trigger.listen;
 
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.trigger.AbstractDelayQueueListen;
 import cn.lili.trigger.enums.DelayQueueEnums;
 import cn.lili.trigger.interfaces.TimeTrigger;
@@ -24,7 +24,7 @@ public class PromotionDelayQueueListen extends AbstractDelayQueueListen {
 
     @Override
     public void invoke(String jobId) {
-        timeTrigger.execute(JSONUtil.toBean(jobId, TimeTriggerMsg.class));
+        timeTrigger.execute(JsonUtil.parseObject(jobId, TimeTriggerMsg.class));
     }
 
 

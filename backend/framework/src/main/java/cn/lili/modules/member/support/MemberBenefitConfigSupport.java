@@ -1,9 +1,7 @@
 package cn.lili.modules.member.support;
 
 import cn.hutool.core.text.CharSequenceUtil;
-import cn.hutool.json.JSONArray;
-import cn.hutool.json.JSONObject;
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.enums.SwitchEnum;
 import cn.lili.common.exception.ServiceException;
@@ -14,6 +12,7 @@ import cn.lili.modules.promotion.entity.dos.Coupon;
 import cn.lili.modules.promotion.service.CouponService;
 
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.JsonNode;
 
 import java.math.BigDecimal;
 import java.util.HashSet;
@@ -82,7 +81,7 @@ public class MemberBenefitConfigSupport {
         if (CharSequenceUtil.isBlank(memberBenefit.getBenefitDesc()))
             throw new ServiceException(ResultCode.PARAMS_ERROR, "权益介绍不能为空");
         memberBenefit.setBenefitDesc(MemberBenefitRules.description(memberBenefit.getBenefitDesc()));
-        JSONObject config = MemberBenefitRules.config(memberBenefit.getBenefitConfig());
+        JsonNode config = MemberBenefitRules.config(memberBenefit.getBenefitConfig());
         if (MemberBenefitTypeEnum.POINT_MULTIPLIER.name().equals(memberBenefit.getBenefitType())) {
             MemberBenefitRules.number(config, "multiplier", BigDecimal.ONE, BigDecimal.valueOf(100), 2);
         }
@@ -109,27 +108,21 @@ public class MemberBenefitConfigSupport {
         if (CharSequenceUtil.isBlank(benefitConfig)) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "赠送积分权益需填写赠送积分数量（扩展配置 JSON 中设置 giftPoint）");
         }
-        JSONObject obj;
+        JsonNode obj;
         try {
-            obj = JSONUtil.parseObj(benefitConfig);
+            obj = JsonUtil.parseTree(benefitConfig);
         } catch (Exception e) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "赠送积分权益的扩展配置须为合法 JSON");
         }
-        if (obj == null || obj.isEmpty()) {
+        if (obj == null || obj.isNull() || obj.isObject() && obj.size() == 0) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "赠送积分权益需填写赠送积分数量（扩展配置 JSON 中设置 giftPoint）");
         }
-        Object raw = obj.get("giftPoint");
-        if (raw == null) {
+        JsonNode raw = obj.get("giftPoint");
+        if (raw == null || raw.isNull()) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "赠送积分权益需在扩展配置中设置 giftPoint（0-" + GIFT_POINT_CONFIG_MAX + "）");
         }
-        int giftPoint;
-        try {
-            if (raw instanceof Number) {
-                giftPoint = ((Number) raw).intValue();
-            } else {
-                giftPoint = Integer.parseInt(raw.toString().trim());
-            }
-        } catch (NumberFormatException e) {
+        Integer giftPoint = JsonUtil.getInt(obj, "giftPoint");
+        if (giftPoint == null) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "赠送积分 giftPoint 须为整数");
         }
         if (giftPoint < 0 || giftPoint > GIFT_POINT_CONFIG_MAX) {
@@ -148,27 +141,27 @@ public class MemberBenefitConfigSupport {
         if (CharSequenceUtil.isBlank(benefitConfig)) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "券礼包权益需配置优惠券（扩展配置 JSON，含 coupons 列表）");
         }
-        JSONObject obj;
+        JsonNode obj;
         try {
-            obj = JSONUtil.parseObj(benefitConfig);
+            obj = JsonUtil.parseTree(benefitConfig);
         } catch (Exception e) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "券礼包权益的扩展配置须为合法 JSON");
         }
-        if (obj == null || obj.isEmpty()) {
+        if (obj == null || obj.isNull() || obj.isObject() && obj.size() == 0) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "券礼包权益需配置 coupons");
         }
-        JSONArray coupons = obj.getJSONArray("coupons");
-        if (coupons == null || coupons.isEmpty()) {
+        JsonNode coupons = obj.get("coupons");
+        if (coupons == null || !coupons.isArray() || coupons.size() == 0) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "券礼包请至少配置一张优惠券（coupons 数组内需包含 couponId、quantity）");
         }
         if (coupons.size() > 10) throw new ServiceException(ResultCode.PARAMS_ERROR, "券礼包最多选择10张优惠券");
         Set<String> couponIds = new HashSet<>();
         for (int i = 0; i < coupons.size(); i++) {
-            JSONObject item = coupons.getJSONObject(i);
-            if (item == null || item.isEmpty()) {
+            JsonNode item = coupons.get(i);
+            if (item == null || !item.isObject() || item.size() == 0) {
                 throw new ServiceException(ResultCode.PARAMS_ERROR, "券礼包 coupons[" + i + "] 格式不正确");
             }
-            String couponId = item.getStr("couponId");
+            String couponId = JsonUtil.getText(item, "couponId");
             if (CharSequenceUtil.isBlank(couponId)) {
                 throw new ServiceException(ResultCode.PARAMS_ERROR, "券礼包 coupons[" + i + "] 缺少 couponId（平台优惠券 ID）");
             }
@@ -179,18 +172,12 @@ public class MemberBenefitConfigSupport {
             Coupon configuredCoupon = couponService.getById(couponId.trim());
             if (configuredCoupon == null || !"0".equals(configuredCoupon.getStoreId()))
                 throw new ServiceException(ResultCode.PARAMS_ERROR, "请选择有效的平台优惠券");
-            Object qtyRaw = item.get("quantity");
-            if (qtyRaw == null) {
+            JsonNode qtyRaw = item.get("quantity");
+            if (qtyRaw == null || qtyRaw.isNull()) {
                 throw new ServiceException(ResultCode.PARAMS_ERROR, "券礼包 coupons[" + i + "] 缺少 quantity（赠送份数 " + COUPON_PKG_QTY_MIN + "-" + COUPON_PKG_QTY_MAX + "）");
             }
-            int quantity;
-            try {
-                if (qtyRaw instanceof Number) {
-                    quantity = ((Number) qtyRaw).intValue();
-                } else {
-                    quantity = Integer.parseInt(qtyRaw.toString().trim());
-                }
-            } catch (NumberFormatException e) {
+            Integer quantity = JsonUtil.getInt(item, "quantity");
+            if (quantity == null) {
                 throw new ServiceException(ResultCode.PARAMS_ERROR, "券礼包 quantity 须为整数");
             }
             if (quantity < COUPON_PKG_QTY_MIN || quantity > COUPON_PKG_QTY_MAX) {

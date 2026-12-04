@@ -1,6 +1,6 @@
 package cn.lili.modules.promotion.serviceimpl;
 
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import cn.lili.common.enums.PromotionTypeEnum;
 import cn.lili.common.enums.ResultCode;
@@ -266,7 +266,7 @@ class FullDiscountServiceImplGiftValidationTest {
         FullDiscountRuleDTO m2 = new FullDiscountRuleDTO();
         m2.setFullMoney(200D);
         m2.setFullMinus(30D);
-        minusAct.setRulesJson(JSONUtil.toJsonStr(Arrays.asList(m1, m2)));
+        minusAct.setRulesJson(JsonUtil.toJson(Arrays.asList(m1, m2)));
 
         // 活动2：满赠活动（满100送GIFT_1x2、GIFT_2x3），绑定 SKU_2（小计120元，命中一档）
         FullDiscount giftAct = new FullDiscount();
@@ -278,7 +278,7 @@ class FullDiscountServiceImplGiftValidationTest {
         FullDiscountRuleDTO g1 = new FullDiscountRuleDTO();
         g1.setFullMoney(100D);
         g1.setGiftItems(Arrays.asList(buildGiftItem("GIFT_1", 2), buildGiftItem("GIFT_2", 3)));
-        giftAct.setRulesJson(JSONUtil.toJsonStr(Collections.singletonList(g1)));
+        giftAct.setRulesJson(JsonUtil.toJson(Collections.singletonList(g1)));
 
         CartSkuVO sku1 = buildCartSku("SKU_1", 250D, PromotionTypeEnum.FULL_DISCOUNT.name() + "-ACT_MINUS", minusAct);
         CartSkuVO sku2 = buildCartSku("SKU_2", 120D, PromotionTypeEnum.FULL_DISCOUNT.name() + "-ACT_GIFT", giftAct);

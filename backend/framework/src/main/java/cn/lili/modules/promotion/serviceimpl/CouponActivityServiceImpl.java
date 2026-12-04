@@ -1,7 +1,6 @@
 package cn.lili.modules.promotion.serviceimpl;
 
-import cn.hutool.json.JSONArray;
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.hutool.core.img.ImgUtil;
 import cn.lili.modules.wechat.util.WechatMpCodeUtil;
 import cn.lili.cache.Cache;
@@ -49,6 +48,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.JsonNode;
 
 import java.util.ArrayList;
 import java.util.Date;
@@ -174,7 +174,7 @@ public class CouponActivityServiceImpl extends AbstractPromotionsServiceImpl<Cou
             CouponActivityDTO couponActivityDTO = (CouponActivityDTO) promotions;
             //如果有客户，则写入客户信息
             if (couponActivityDTO.getMemberDTOS() != null && !couponActivityDTO.getMemberDTOS().isEmpty()) {
-                couponActivityDTO.setActivityScopeInfo(JSONUtil.toJsonStr(couponActivityDTO.getMemberDTOS()));
+                couponActivityDTO.setActivityScopeInfo(JsonUtil.toJson(couponActivityDTO.getMemberDTOS()));
             }
         }
     }
@@ -443,10 +443,18 @@ public class CouponActivityServiceImpl extends AbstractPromotionsServiceImpl<Cou
         List<String> ids = new ArrayList<>();
         String scopeInfo = couponActivity.getActivityScopeInfo();
         try {
-            JSONArray array = JSONUtil.parseArray(scopeInfo);
-            ids = array.toList(Map.class).stream().map(i -> i.get("id").toString()).collect(Collectors.toList());
+            // 存量 activityScopeInfo 是 JSON 数组；只取每项的 id，非数组/缺 id 时保持列表为空
+            JsonNode array = JsonUtil.parseTree(scopeInfo);
+            if (array != null && array.isArray()) {
+                for (JsonNode item : array) {
+                    JsonNode id = item.get("id");
+                    if (id != null && !id.isNull()) {
+                        ids.add(id.asString());
+                    }
+                }
+            }
         } catch (Exception ignore) {
-            // 非数组或格式错误时忽略，保持 ids 为空列表
+            // 格式错误时忽略，保持 ids 为空列表
         }
         return memberService.listFieldsByMemberIds("id,nick_name", ids);
     }
@@ -603,7 +611,7 @@ public class CouponActivityServiceImpl extends AbstractPromotionsServiceImpl<Cou
             try {
                 Setting setting = settingService.get(SettingEnum.BASE_SETTING.name());
                 if (setting != null && CharSequenceUtil.isNotEmpty(setting.getSettingValue())) {
-                    BaseSetting baseSetting = JSONUtil.toBean(setting.getSettingValue(), BaseSetting.class);
+                    BaseSetting baseSetting = JsonUtil.parseObject(setting.getSettingValue(), BaseSetting.class);
                     if (baseSetting != null && CharSequenceUtil.isNotEmpty(baseSetting.getStaticPageWapAddress())) {
                         h5BaseUrl = baseSetting.getStaticPageWapAddress();
                     }

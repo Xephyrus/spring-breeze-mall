@@ -1,6 +1,6 @@
 package cn.lili.modules.logistics;
 
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.modules.logistics.entity.enums.LogisticsEnum;
 import cn.lili.modules.logistics.plugin.kdniao.KdniaoPlugin;
@@ -38,7 +38,7 @@ public class LogisticsPluginFactory {
         LogisticsSetting logisticsSetting = null;
         try {
             Setting setting = settingService.get(SettingEnum.LOGISTICS_SETTING.name());
-            logisticsSetting = JSONUtil.toBean(setting.getSettingValue(), LogisticsSetting.class);
+            logisticsSetting = JsonUtil.parseObject(setting.getSettingValue(), LogisticsSetting.class);
             switch (LogisticsEnum.valueOf(logisticsSetting.getType())) {
                 case KDNIAO:
                     return new KdniaoPlugin(logisticsSetting);

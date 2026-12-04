@@ -1,7 +1,7 @@
 package cn.lili.modules.wechat.util;
 
 import cn.hutool.core.text.CharSequenceUtil;
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.cache.Cache;
 import cn.lili.common.enums.ClientTypeEnum;
 import cn.lili.common.enums.ResultCode;
@@ -21,6 +21,7 @@ import org.apache.http.protocol.HTTP;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.JsonNode;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -77,7 +78,7 @@ public class WechatMpCodeUtil {
             HttpPost httpPost = new HttpPost(CREATE_QR_CODE + accessToken);
             httpPost.addHeader(HTTP.CONTENT_TYPE, "application/json");
             //必须是json模式的 post
-            String body = JSONUtil.toJsonStr(params);
+            String body = JsonUtil.toJson(params);
             StringEntity entity = new StringEntity(body);
             entity.setContentType("image/png");
             httpPost.setEntity(entity);
@@ -132,7 +133,7 @@ public class WechatMpCodeUtil {
             HttpPost httpPost = new HttpPost(UN_LIMIT_API + accessToken);
             httpPost.addHeader(HTTP.CONTENT_TYPE, "application/json");
             //必须是json模式的 post
-            String body = JSONUtil.toJsonStr(params);
+            String body = JsonUtil.toJson(params);
             StringEntity entity = new StringEntity(body);
             entity.setContentType("image/png");
             httpPost.setEntity(entity);
@@ -249,9 +250,12 @@ public class WechatMpCodeUtil {
                 log.error("生成小程序 URL Link 失败：微信接口无响应，env_version={}", envVersion);
                 return null;
             }
-            cn.hutool.json.JSONObject json = JSONUtil.parseObj(response);
-            if (json.getInt("errcode", -1) == 0 && CharSequenceUtil.isNotBlank(json.getStr("url_link"))) {
-                return json.getStr("url_link");
+            JsonNode json = JsonUtil.parseTree(response);
+            Integer errcode = JsonUtil.getInt(json, "errcode");
+            String urlLink = JsonUtil.getText(json, "url_link");
+            // errcode 缺失时不再按 -1 判定成功，只有显式返回 0 才取 url_link
+            if (errcode != null && errcode == 0 && CharSequenceUtil.isNotBlank(urlLink)) {
+                return urlLink;
             }
             log.error("生成小程序 URL Link 失败，env_version={}，微信返回：{}", envVersion, response);
         } catch (Exception e) {

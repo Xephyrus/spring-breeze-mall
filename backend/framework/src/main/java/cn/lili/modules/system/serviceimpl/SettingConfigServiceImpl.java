@@ -1,7 +1,6 @@
 package cn.lili.modules.system.serviceimpl;
 
-import cn.hutool.json.JSONObject;
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.cache.Cache;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
@@ -20,6 +19,8 @@ import jakarta.validation.Validator;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 /**
  * 系统配置应用服务，统一处理配置读取、类型转换、业务校验和保存。
@@ -50,7 +51,7 @@ public class SettingConfigServiceImpl implements SettingConfigService {
     @Override
     public void saveConfig(SettingEnum settingEnum, String configValue) {
         if (settingEnum == SettingEnum.PAID_MEMBER_SETTING) {
-            paidMemberService.saveConfig(JSONUtil.toBean(configValue, PaidMemberSetting.class));
+            paidMemberService.saveConfig(JsonUtil.parseObject(configValue, PaidMemberSetting.class));
             return;
         }
         //获取系统配置
@@ -75,24 +76,24 @@ public class SettingConfigServiceImpl implements SettingConfigService {
      */
     private String filter(SettingEnum settingEnum, String configValue) {
         if (settingEnum == SettingEnum.IM_SETTING) {
-            ImSetting imSetting = JSONUtil.toBean(configValue, ImSetting.class);
+            ImSetting imSetting = JsonUtil.parseObject(configValue, ImSetting.class);
             imImageStorageSettings.validate(imSetting);
-            configValue = JSONUtil.toJsonStr(imSetting);
+            configValue = JsonUtil.toJson(imSetting);
         }
         if (settingEnum.equals(SettingEnum.POINT_SETTING)) {
-            PointSetting pointSetting = JSONUtil.toBean(configValue, PointSetting.class);
+            PointSetting pointSetting = JsonUtil.parseObject(configValue, PointSetting.class);
             if (pointSetting.getPointSettingItems() != null && pointSetting.getPointSettingItems().size() > 0) {
                 Collections.sort(pointSetting.getPointSettingItems());
                 if (pointSetting.getPointSettingItems().size() > 4) {
                     pointSetting.setPointSettingItems(pointSetting.getPointSettingItems().subList(0, 4));
                 }
             }
-            configValue = JSONUtil.toJsonStr(pointSetting);
+            configValue = JsonUtil.toJson(pointSetting);
         }
         if (settingEnum.equals(SettingEnum.DISTRIBUTION_SETTING)) {
-            DistributionSetting distributionSetting = JSONUtil.toBean(configValue, DistributionSetting.class);
+            DistributionSetting distributionSetting = JsonUtil.parseObject(configValue, DistributionSetting.class);
             distributionSettingSupport.normalize(distributionSetting);
-            configValue = JSONUtil.toJsonStr(distributionSetting);
+            configValue = JsonUtil.toJson(distributionSetting);
         }
         if (settingEnum.equals(SettingEnum.WITHDRAWAL_SETTING)) {
             configValue = validatedSetting(configValue, WithdrawalSetting.class);
@@ -113,11 +114,15 @@ public class SettingConfigServiceImpl implements SettingConfigService {
      * @return 完成类型转换的配置对象；读取历史配置时不执行保存约束
      */
     private <T> T parseSetting(String configValue, Class<T> type) {
-        JSONObject json = JSONUtil.parseObj(configValue);
+        Map<String, Object> json = JsonUtil.parseMap(configValue);
+        if (json == null) {
+            json = new LinkedHashMap<>();
+        }
         json.replaceAll((key, value) -> value instanceof String ? ((String) value).trim() : value);
         json.entrySet().removeIf(entry -> entry.getValue() == null || "".equals(entry.getValue()) || "null".equals(entry.getValue()));
         try {
-            return json.toBean(type);
+            // 先按 JSON 文本还原类型，再交给统一 mapper 反序列化，避免配置文件中的数字/布尔被强转
+            return JsonUtil.parseObject(JsonUtil.toJson(json), type);
         } catch (RuntimeException e) {
             throw new ServiceException("配置字段类型不正确");
         }
@@ -136,7 +141,7 @@ public class SettingConfigServiceImpl implements SettingConfigService {
         T config = parseSetting(configValue, type);
         var violations = validator.validate(config);
         if (!violations.isEmpty()) throw new ServiceException(violations.iterator().next().getMessage());
-        return JSONUtil.toJsonStr(config);
+        return JsonUtil.toJson(config);
     }
 
 
@@ -154,7 +159,7 @@ public class SettingConfigServiceImpl implements SettingConfigService {
             case BASE_SETTING:
                 return setting == null ?
                         new BaseSetting() :
-                        JSONUtil.toBean(setting.getSettingValue(), BaseSetting.class);
+                        JsonUtil.parseObject(setting.getSettingValue(), BaseSetting.class);
             case WITHDRAWAL_SETTING:
                 return setting == null ?
                         new WithdrawalSetting() :
@@ -164,51 +169,51 @@ public class SettingConfigServiceImpl implements SettingConfigService {
             case EMAIL_SETTING:
                 return setting == null ?
                         new EmailSetting() :
-                        JSONUtil.toBean(setting.getSettingValue(), EmailSetting.class);
+                        JsonUtil.parseObject(setting.getSettingValue(), EmailSetting.class);
             case GOODS_SETTING:
                 return setting == null ?
                         new GoodsSetting() :
-                        JSONUtil.toBean(setting.getSettingValue(), GoodsSetting.class);
+                        JsonUtil.parseObject(setting.getSettingValue(), GoodsSetting.class);
             case LOGISTICS_SETTING:
                 return setting == null ?
                         new LogisticsSetting() :
-                        JSONUtil.toBean(setting.getSettingValue(), LogisticsSetting.class);
+                        JsonUtil.parseObject(setting.getSettingValue(), LogisticsSetting.class);
             case ORDER_SETTING:
                 return setting == null ?
                         new OrderSetting() :
-                        JSONUtil.toBean(setting.getSettingValue(), OrderSetting.class);
+                        JsonUtil.parseObject(setting.getSettingValue(), OrderSetting.class);
             case OSS_SETTING:
                 return setting == null ?
                         new OssSetting() :
-                        JSONUtil.toBean(setting.getSettingValue(), OssSetting.class);
+                        JsonUtil.parseObject(setting.getSettingValue(), OssSetting.class);
             case SMS_SETTING:
                 return setting == null ?
                         new SmsSetting() :
-                        JSONUtil.toBean(setting.getSettingValue(), SmsSetting.class);
+                        JsonUtil.parseObject(setting.getSettingValue(), SmsSetting.class);
             case POINT_SETTING:
                 return setting == null ?
                         new PointSetting() :
-                        JSONUtil.toBean(setting.getSettingValue(), PointSetting.class);
+                        JsonUtil.parseObject(setting.getSettingValue(), PointSetting.class);
             case QQ_CONNECT:
                 return setting == null ?
                         new QQConnectSetting() :
-                        JSONUtil.toBean(setting.getSettingValue(), QQConnectSetting.class);
+                        JsonUtil.parseObject(setting.getSettingValue(), QQConnectSetting.class);
             case CONNECT_SETTING:
                 return setting == null ?
                         new ConnectSetting() :
-                        JSONUtil.toBean(setting.getSettingValue(), ConnectSetting.class);
+                        JsonUtil.parseObject(setting.getSettingValue(), ConnectSetting.class);
             case PAYMENT_SUPPORT:
                 return setting == null ?
                         new PaymentSupportSetting(new PaymentSupportForm()) :
-                        JSONUtil.toBean(setting.getSettingValue(), PaymentSupportSetting.class);
+                        JsonUtil.parseObject(setting.getSettingValue(), PaymentSupportSetting.class);
             case ALIPAY_PAYMENT:
                 return setting == null ?
                         new AlipayPaymentSetting() :
-                        JSONUtil.toBean(setting.getSettingValue(), AlipayPaymentSetting.class);
+                        JsonUtil.parseObject(setting.getSettingValue(), AlipayPaymentSetting.class);
             case WECHAT_CONNECT:
                 return setting == null ?
                         new WechatConnectSetting() :
-                        JSONUtil.toBean(setting.getSettingValue(), WechatConnectSetting.class);
+                        JsonUtil.parseObject(setting.getSettingValue(), WechatConnectSetting.class);
             case WECHAT_OFFICIAL_ACCOUNT_SETTING:
                 return setting == null ?
                         new WechatOfficialAccountSetting() :
@@ -216,57 +221,57 @@ public class SettingConfigServiceImpl implements SettingConfigService {
             case WECHAT_PAYMENT:
                 return setting == null ?
                         new WechatPaymentSetting() :
-                        JSONUtil.toBean(setting.getSettingValue(), WechatPaymentSetting.class);
+                        JsonUtil.parseObject(setting.getSettingValue(), WechatPaymentSetting.class);
             case SECKILL_SETTING:
                 return setting == null ?
                         new SeckillSetting() :
-                        JSONUtil.toBean(setting.getSettingValue(), SeckillSetting.class);
+                        JsonUtil.parseObject(setting.getSettingValue(), SeckillSetting.class);
             case EXPERIENCE_SETTING:
                 return setting == null ?
                         new ExperienceSetting() :
-                        JSONUtil.toBean(setting.getSettingValue(), ExperienceSetting.class);
+                        JsonUtil.parseObject(setting.getSettingValue(), ExperienceSetting.class);
             case IM_SETTING:
                 return setting == null ?
                         new ImSetting() :
-                        JSONUtil.toBean(setting.getSettingValue(), ImSetting.class);
+                        JsonUtil.parseObject(setting.getSettingValue(), ImSetting.class);
             case HOT_WORDS:
                 return setting == null ?
                         new HotWordsSetting() :
-                        JSONUtil.toBean(setting.getSettingValue(), HotWordsSetting.class);
+                        JsonUtil.parseObject(setting.getSettingValue(), HotWordsSetting.class);
             case WX_CHANNELS:
                 return setting == null ?
                         new WxChannelsSetting() :
-                        JSONUtil.toBean(setting.getSettingValue(), WxChannelsSetting.class);
+                        JsonUtil.parseObject(setting.getSettingValue(), WxChannelsSetting.class);
             case LIVE_SETTING:
                 return setting == null ?
                         new LiveSetting() :
-                        JSONUtil.toBean(setting.getSettingValue(), LiveSetting.class);
+                        JsonUtil.parseObject(setting.getSettingValue(), LiveSetting.class);
             case VERIFICATION_SETTING:
                 return setting == null ?
                         new VerificationSetting() :
-                        JSONUtil.toBean(setting.getSettingValue(), VerificationSetting.class);
+                        JsonUtil.parseObject(setting.getSettingValue(), VerificationSetting.class);
             case SECURITY_SETTING:
                 return setting == null ?
                         new SecuritySetting() :
-                        JSONUtil.toBean(setting.getSettingValue(), SecuritySetting.class);
+                        JsonUtil.parseObject(setting.getSettingValue(), SecuritySetting.class);
             case THEME_SETTING:
                 return setting == null ?
                         new ThemeSetting() :
-                        JSONUtil.toBean(setting.getSettingValue(), ThemeSetting.class);
+                        JsonUtil.parseObject(setting.getSettingValue(), ThemeSetting.class);
             case CATEGORY_PAGE_SETTING:
                 return setting == null ?
                         new CategoryPageSetting() :
-                        JSONUtil.toBean(setting.getSettingValue(), CategoryPageSetting.class);
+                        JsonUtil.parseObject(setting.getSettingValue(), CategoryPageSetting.class);
             case PAID_MEMBER_SETTING:
                 return paidMemberService.config();
             case  SENSITIVE_WORDS_SETTING:
                 return setting == null ?
                         new SensitiveWordsSetting() :
-                        JSONUtil.toBean(setting.getSettingValue(), SensitiveWordsSetting.class);
+                        JsonUtil.parseObject(setting.getSettingValue(), SensitiveWordsSetting.class);
             case PAYMENT_SUCCESS_SETTING:
                 return setting == null ?
                         new PaymentSuccessSetting() :
-                        JSONUtil.toBean(setting.getSettingValue(), PaymentSuccessSetting.class);
+                        JsonUtil.parseObject(setting.getSettingValue(), PaymentSuccessSetting.class);
             default:
                 throw new ServiceException(ResultCode.SETTING_NOT_TO_SET);
         }

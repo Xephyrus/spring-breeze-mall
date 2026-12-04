@@ -3,7 +3,7 @@ package cn.lili.event.impl;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.text.CharSequenceUtil;
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.cache.Cache;
 import cn.lili.cache.CachePrefix;
 import cn.lili.common.properties.RocketmqCustomProperties;
@@ -107,7 +107,7 @@ public class FullDiscountExecute implements TradeEvent, OrderStatusChangeEvent {
                     || (cartVO.getGiftList() != null && !cartVO.getGiftList().isEmpty())
                     || (cartVO.getGiftPoint() != null && cartVO.getGiftPoint() > 0)
                     || (cartVO.getGiftCouponList() != null && !cartVO.getGiftCouponList().isEmpty())) {
-                cache.put(CachePrefix.ORDER.getPrefix() + cartVO.getSn(), JSONUtil.toJsonStr(cartVO));
+                cache.put(CachePrefix.ORDER.getPrefix() + cartVO.getSn(), JsonUtil.toJson(cartVO));
             }
         });
     }
@@ -118,7 +118,7 @@ public class FullDiscountExecute implements TradeEvent, OrderStatusChangeEvent {
             log.debug("满优惠活动，订单已支付处理 {}", CachePrefix.ORDER.getPrefix() + orderMessage.getOrderSn());
             String cachedCart = cache.getString(CachePrefix.ORDER.getPrefix() + orderMessage.getOrderSn());
             if (CharSequenceUtil.isNotBlank(cachedCart)) {
-                renderGift(JSONUtil.toBean(cachedCart, CartVO.class), orderMessage);
+                renderGift(JsonUtil.parseObject(cachedCart, CartVO.class), orderMessage);
             }
         } else if (orderMessage.getNewStatus().equals(OrderStatusEnum.CANCELLED)) {
             log.debug("满优惠活动，取消订单状态操作 {}", CachePrefix.ORDER.getPrefix() + orderMessage.getOrderSn());
@@ -377,7 +377,7 @@ public class FullDiscountExecute implements TradeEvent, OrderStatusChangeEvent {
         orderMessage.setNewStatus(OrderStatusEnum.PAID);
 
         String destination = rocketmqCustomProperties.getOrderTopic() + ":" + OrderTagsEnum.STATUS_CHANGE.name();
-        liliMessageTemplate.asyncSend(destination, JSONUtil.toJsonStr(orderMessage),
+        liliMessageTemplate.asyncSend(destination, JsonUtil.toJson(orderMessage),
                 MessageSendCallbackBuilder.commonCallback());
     }
 }

@@ -2,7 +2,7 @@ package cn.lili.modules.order.order.support;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.text.CharSequenceUtil;
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.event.TransactionCommitSendMQEvent;
 import cn.lili.common.exception.ServiceException;
@@ -334,7 +334,7 @@ public class OrderStatusSupport {
         }
         if (!goodsCompleteMessageList.isEmpty()) {
             String destination = rocketmqCustomProperties.getGoodsTopic() + ":" + GoodsTagsEnum.BUY_GOODS_COMPLETE.name();
-            liliMessageTemplate.asyncSend(destination, JSONUtil.toJsonStr(goodsCompleteMessageList), MessageSendCallbackBuilder.commonCallback());
+            liliMessageTemplate.asyncSend(destination, JsonUtil.toJson(goodsCompleteMessageList), MessageSendCallbackBuilder.commonCallback());
         }
     }
 
@@ -359,7 +359,7 @@ public class OrderStatusSupport {
     public void sendUpdateStatusMessage(OrderMessage orderMessage) {
         applicationEventPublisher.publishEvent(new TransactionCommitSendMQEvent("发送订单状态变更MQ消息",
                 rocketmqCustomProperties.getOrderTopic(),
-                OrderTagsEnum.STATUS_CHANGE.name(), JSONUtil.toJsonStr(orderMessage)));
+                OrderTagsEnum.STATUS_CHANGE.name(), JsonUtil.toJson(orderMessage)));
     }
 
     /**
@@ -439,7 +439,7 @@ public class OrderStatusSupport {
         if (setting == null || CharSequenceUtil.isBlank(setting.getSettingValue())) {
             return;
         }
-        OrderSetting orderSetting = JSONUtil.toBean(setting.getSettingValue(), OrderSetting.class);
+        OrderSetting orderSetting = JsonUtil.parseObject(setting.getSettingValue(), OrderSetting.class);
         if (orderSetting == null || orderSetting.getCloseComplaint() > 0) {
             return;
         }

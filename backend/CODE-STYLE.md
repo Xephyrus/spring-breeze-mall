@@ -232,17 +232,22 @@ cd backend
 
 **统一用 `cn.lili.common.utils.JsonUtil`（Jackson 3），不要再引入任何第三方 JSON 库。**
 
-- 2026-12 已把 fastjson2 从代码里清干净（76 个文件 / 146 处调用），依赖也从 `framework/pom.xml` 移除；
-  `backend/scripts/check-json-deps.mjs` 会拦住重新引入。
-- `JsonUtil` 已按 fastjson 的历史输出对齐，不要绕过它直接 new `ObjectMapper`：
+- 2026-12 已把 fastjson2 与 Hutool JSON（`cn.hutool.json`，102 个文件）都清干净；
+  `backend/scripts/check-json-deps.mjs` + `check-json-imports.mjs` 会拦住重新引入。
+  Hutool 的其它工具（`StrUtil`/`DigestUtil`/`Convert`/`HttpUtil`）继续可用，只禁 JSON。
+- `JsonUtil` 已按历史输出对齐，不要绕过它直接 new `ObjectMapper`（守门脚本会报）：
   - 省略 null 字段（Jackson 默认会输出）
   - 字段按字母序（fastjson 默认，Jackson 默认按声明序）
-  - 日期输出 `yyyy-MM-dd HH:mm:ss`、时区 `Asia/Shanghai`
-  - 未知字段忽略、未知枚举读成 `null`（历史数据里有已删除的枚举值）
-- 需要**稳定字节**（哈希/签名/幂等键）用 `JsonUtil.toCanonicalJson(...)`，它会把 Map 键排序；
-  普通落库/MQ 用 `JsonUtil.toJson(...)` 即可。
-- 只读几个字段时用 `JsonUtil.parseTree(...)` 返回的 `JsonNode`（`path("k").asString()/asInt()`），
-  不要为了取一个值就建 DTO；反过来，结构固定的报文优先建 DTO，别用动态 Map 糊。
+  - 日期输出 `yyyy-MM-dd HH:mm:ss`、时区 `Asia/Shanghai`、**严格解析**（2026-02-30 会被拒绝）
+  - 未知字段忽略、未知枚举读成 `null`、布尔接受 `"1"/"0"`（都是历史数据里真实存在的写法）
+- **读**：`JsonUtil.parseTree(str)` 拿 `JsonNode`，取值统一用 `JsonUtil.getText/getInt/getBool`
+  （对齐原 Hutool `getStr/getInt/getBool`：缺失给 `null`、嵌套对象给 JSON 文本、文本 `"7"` 能读成 7）。
+  不要用 `path(...).asString()` —— 它对缺失字段给空串，会把「没配」和「配了空串」混为一谈。
+- **建**：用 `LinkedHashMap` / `ArrayList` 组织，最后 `JsonUtil.toJson(map)`；null 值会被省略。
+  不要用 `ObjectNode` 承载要落库/进消息的结构。
+- 需要**稳定字节**（哈希/签名/幂等键）用 `JsonUtil.toCanonicalJson(...)`（Map 键排序）；
+  拼签名串里的单个参数值用 `JsonUtil.toSignValue(...)`（字符串裸文本、其它按 JSON）。
+- 只读几个字段时用 `JsonNode`，不要为了取一个值就建 DTO；反过来，结构固定的报文优先建 DTO。
 - **禁止**把 Jackson 的 `JsonNode` 放进实体/MQ 消息/缓存值：那会把 JSON 库类型泄漏到数据契约里。
   需要保留动态结构时用 `Map<String,Object>` / `List<Map<String,Object>>`。
 - 缓存序列化器是 `JacksonRedisSerializer`（带 `@class` 类型信息 + 脏数据兜底），不要自己写 `RedisSerializer`。

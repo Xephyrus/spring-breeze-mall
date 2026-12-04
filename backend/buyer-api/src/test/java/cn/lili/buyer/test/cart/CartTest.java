@@ -1,6 +1,6 @@
 package cn.lili.buyer.test.cart;
 
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.modules.goods.entity.vos.CategoryVO;
 import cn.lili.modules.goods.service.CategoryService;
 import cn.lili.modules.order.cart.entity.dto.TradeDTO;
@@ -47,7 +47,7 @@ class CartTest {
     void getAll() {
         TradeDTO allTradeDTO = cartService.getAllTradeDTO();
         Assertions.assertNotNull(allTradeDTO);
-        log.info("{}", JSONUtil.toJsonStr(allTradeDTO));
+        log.info("{}", JsonUtil.toJson(allTradeDTO));
     }
 
     /**

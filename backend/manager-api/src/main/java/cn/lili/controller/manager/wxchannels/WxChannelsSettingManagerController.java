@@ -1,6 +1,6 @@
 package cn.lili.controller.manager.wxchannels;
 
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.system.entity.dos.Setting;
@@ -27,7 +27,7 @@ public class WxChannelsSettingManagerController {
         if (s == null || s.getSettingValue() == null) {
             return ResultUtil.data(new WxChannelsSetting());
         }
-        return ResultUtil.data(JSONUtil.toBean(s.getSettingValue(), WxChannelsSetting.class));
+        return ResultUtil.data(JsonUtil.parseObject(s.getSettingValue(), WxChannelsSetting.class));
     }
 
     @PostMapping
@@ -35,7 +35,7 @@ public class WxChannelsSettingManagerController {
     public ResultMessage<Object> save(@RequestBody WxChannelsSetting setting) {
         Setting s = new Setting();
         s.setId(SettingEnum.WX_CHANNELS.name());
-        s.setSettingValue(JSONUtil.toJsonStr(setting));
+        s.setSettingValue(JsonUtil.toJson(setting));
         settingService.saveUpdate(s);
         return ResultUtil.success();
     }

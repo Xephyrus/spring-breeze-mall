@@ -2,7 +2,7 @@ package cn.lili.modules.distribution.support;
 
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.IdUtil;
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.modules.distribution.entity.enums.DistributionRecruitFieldTypeEnum;
@@ -45,7 +45,7 @@ public class DistributionRecruitSettingSupport {
         if (setting == null || CharSequenceUtil.isBlank(setting.getSettingValue())) {
             return DistributionRecruitSetting.defaultSetting();
         }
-        DistributionRecruitSetting value = JSONUtil.toBean(setting.getSettingValue(), DistributionRecruitSetting.class);
+        DistributionRecruitSetting value = JsonUtil.parseObject(setting.getSettingValue(), DistributionRecruitSetting.class);
         if (value == null) {
             return DistributionRecruitSetting.defaultSetting();
         }
@@ -74,7 +74,7 @@ public class DistributionRecruitSettingSupport {
             entity = new Setting();
             entity.setId(SETTING_KEY);
         }
-        entity.setSettingValue(JSONUtil.toJsonStr(incoming));
+        entity.setSettingValue(JsonUtil.toJson(incoming));
         settingService.saveUpdate(entity);
         return incoming;
     }
@@ -202,7 +202,7 @@ public class DistributionRecruitSettingSupport {
         if (setting == null || CharSequenceUtil.isBlank(setting.getSettingValue())) {
             return null;
         }
-        return JSONUtil.toBean(setting.getSettingValue(), DistributionRecruitSetting.class);
+        return JsonUtil.parseObject(setting.getSettingValue(), DistributionRecruitSetting.class);
     }
 
     private void validateField(DistributionRecruitFieldSetting field) {

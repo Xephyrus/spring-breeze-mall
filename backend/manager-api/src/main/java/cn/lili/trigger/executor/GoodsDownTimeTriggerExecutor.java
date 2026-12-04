@@ -1,6 +1,6 @@
 package cn.lili.trigger.executor;
 
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.modules.goods.entity.dos.Goods;
 import cn.lili.modules.goods.entity.enums.GoodsStatusEnum;
 import cn.lili.modules.goods.service.GoodsService;
@@ -25,7 +25,7 @@ public class GoodsDownTimeTriggerExecutor implements TimeTriggerExecutor {
 
     @Override
     public void execute(Object object) {
-        GoodsMarketMessage message = JSONUtil.toBean(JSONUtil.parseObj(object), GoodsMarketMessage.class);
+        GoodsMarketMessage message = JsonUtil.parseObject(JsonUtil.toJson(object), GoodsMarketMessage.class);
         if (message == null || message.getGoodsIds() == null || message.getGoodsIds().isEmpty()) {
             return;
         }

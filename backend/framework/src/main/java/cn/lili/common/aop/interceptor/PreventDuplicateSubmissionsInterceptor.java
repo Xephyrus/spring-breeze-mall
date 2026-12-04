@@ -1,6 +1,6 @@
 package cn.lili.common.aop.interceptor;
 
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.cache.Cache;
 import cn.lili.common.aop.annotation.PreventDuplicateSubmissions;
 import cn.lili.common.enums.ResultCode;
@@ -63,7 +63,7 @@ public class PreventDuplicateSubmissionsInterceptor {
 
         //参数不为空则拼接参数
         if (!request.getParameterMap().isEmpty()) {
-            stringBuilder.append(JSONUtil.toJsonStr(request.getParameterMap()));
+            stringBuilder.append(JsonUtil.toSignValue(request.getParameterMap()));
         }
         //用户隔离设置为开启，则选择当前用回顾
         if (userIsolation) {

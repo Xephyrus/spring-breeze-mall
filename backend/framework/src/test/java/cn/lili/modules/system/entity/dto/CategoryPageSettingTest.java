@@ -1,6 +1,6 @@
 package cn.lili.modules.system.entity.dto;
 
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -26,7 +26,7 @@ class CategoryPageSettingTest {
      */
     @Test
     void missing_keys_fall_back_to_defaults() {
-        CategoryPageSetting s = JSONUtil.toBean("{\"template\":2}", CategoryPageSetting.class);
+        CategoryPageSetting s = JsonUtil.parseObject("{\"template\":2}", CategoryPageSetting.class);
         assertThat(s.getTemplate()).isEqualTo(2);
         assertThat(s.getShowFields().getCart()).isTrue();
     }

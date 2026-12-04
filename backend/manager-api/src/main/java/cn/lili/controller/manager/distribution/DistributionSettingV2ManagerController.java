@@ -1,6 +1,6 @@
 package cn.lili.controller.manager.distribution;
 
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.aop.annotation.DemoSite;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.enums.ResultUtil;
@@ -74,7 +74,7 @@ public class DistributionSettingV2ManagerController {
         if (setting == null || setting.getSettingValue() == null) {
             return ResultUtil.data(null);
         }
-        return ResultUtil.data(JSONUtil.toBean(setting.getSettingValue(), DistributionCustomerSetting.class));
+        return ResultUtil.data(JsonUtil.parseObject(setting.getSettingValue(), DistributionCustomerSetting.class));
     }
 
     @DemoSite
@@ -156,7 +156,7 @@ public class DistributionSettingV2ManagerController {
         if (setting == null || setting.getSettingValue() == null) {
             return defaultValue;
         }
-        return JSONUtil.toBean(setting.getSettingValue(), clazz);
+        return JsonUtil.parseObject(setting.getSettingValue(), clazz);
     }
 
     /**
@@ -171,7 +171,7 @@ public class DistributionSettingV2ManagerController {
             setting = new Setting();
             setting.setId(settingEnum.name());
         }
-        setting.setSettingValue(JSONUtil.toJsonStr(value));
+        setting.setSettingValue(JsonUtil.toJson(value));
         settingService.saveUpdate(setting);
     }
 

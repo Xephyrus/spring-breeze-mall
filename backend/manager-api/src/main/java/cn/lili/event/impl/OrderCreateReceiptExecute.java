@@ -1,6 +1,6 @@
 package cn.lili.event.impl;
 
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.BeanUtil;
 import cn.lili.event.TradeEvent;
 import cn.lili.modules.order.cart.entity.dto.TradeDTO;
@@ -47,7 +47,7 @@ public class OrderCreateReceiptExecute implements TradeEvent {
                 receipt.setStoreId(orderVO.getStoreId());
                 receipt.setStoreName(orderVO.getStoreName());
                 receipt.setOrderSn(orderVO.getSn());
-                receipt.setReceiptDetail(JSONUtil.toJsonStr(orderVO.getOrderItems()));
+                receipt.setReceiptDetail(JsonUtil.toJson(orderVO.getOrderItems()));
                 receipt.setReceiptPrice(orderVO.getFlowPrice());
                 receipt.setReceiptStatus(0);
                 receipts.add(receipt);

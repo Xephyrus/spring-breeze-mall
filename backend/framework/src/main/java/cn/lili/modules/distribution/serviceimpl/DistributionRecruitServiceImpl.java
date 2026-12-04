@@ -1,6 +1,6 @@
 package cn.lili.modules.distribution.serviceimpl;
 
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.context.UserContext;
@@ -218,7 +218,7 @@ public class DistributionRecruitServiceImpl implements DistributionRecruitServic
                 && !Boolean.TRUE.equals(conditionProgress.getSatisfied())) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "尚未满足加入条件");
         }
-        application.setConditionSnapshot(JSONUtil.toJsonStr(conditionProgress));
+        application.setConditionSnapshot(JsonUtil.toJson(conditionProgress));
         application.setApplyFormSnapshot(buildApplyFormSnapshot(setting, dto.getFormItems()));
         // 记录当前绑定的推广分销员，审核通过时用于确定上级归属
         DistributionCustomerRelation relation = customerRelationService.getActiveRelation(memberId);
@@ -647,6 +647,6 @@ public class DistributionRecruitServiceImpl implements DistributionRecruitServic
             }
             snapshots.add(snapshot);
         }
-        return snapshots.isEmpty() ? null : JSONUtil.toJsonStr(snapshots);
+        return snapshots.isEmpty() ? null : JsonUtil.toJson(snapshots);
     }
 }

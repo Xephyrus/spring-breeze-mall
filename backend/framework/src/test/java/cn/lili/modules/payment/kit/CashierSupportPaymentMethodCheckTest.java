@@ -12,7 +12,7 @@ import cn.lili.modules.system.entity.dto.payment.PaymentSupportSetting;
 import cn.lili.modules.system.entity.dto.payment.dto.PaymentSupportItem;
 import cn.lili.modules.system.entity.enums.SettingEnum;
 import cn.lili.modules.system.service.SettingService;
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.junit.jupiter.api.BeforeEach;
@@ -58,7 +58,7 @@ class CashierSupportPaymentMethodCheckTest {
         supportSetting.setPaymentSupportItems(List.of(item));
 
         Setting setting = new Setting();
-        setting.setSettingValue(JSONUtil.toJsonStr(supportSetting));
+        setting.setSettingValue(JsonUtil.toJson(supportSetting));
         when(settingService.get(SettingEnum.PAYMENT_SUPPORT.name())).thenReturn(setting);
 
         PayParam payParam = new PayParam();
@@ -94,7 +94,7 @@ class CashierSupportPaymentMethodCheckTest {
         supportSetting.setPaymentSupportItems(List.of(item));
 
         Setting setting = new Setting();
-        setting.setSettingValue(JSONUtil.toJsonStr(supportSetting));
+        setting.setSettingValue(JsonUtil.toJson(supportSetting));
         when(settingService.get(SettingEnum.PAYMENT_SUPPORT.name())).thenReturn(setting);
 
         PayParam payParam = new PayParam();

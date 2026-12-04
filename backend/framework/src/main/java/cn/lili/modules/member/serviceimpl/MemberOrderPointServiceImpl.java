@@ -10,7 +10,7 @@ import cn.lili.modules.member.service.MemberBenefitService;
 import cn.lili.modules.system.service.SettingService;
 import cn.lili.modules.system.entity.dto.PointSetting;
 import cn.lili.modules.system.entity.enums.SettingEnum;
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.modules.order.aftersale.mapper.AfterSaleMapper;
 import cn.lili.modules.order.aftersale.entity.dos.AfterSale;
 import cn.lili.modules.order.order.entity.dos.Order;
@@ -136,7 +136,7 @@ public class MemberOrderPointServiceImpl implements MemberOrderPointService {
         }
         var setting = settings.get(SettingEnum.POINT_SETTING.name());
         if (setting == null) throw new IllegalStateException("积分设置不存在");
-        PointSetting config = JSONUtil.toBean(setting.getSettingValue(), PointSetting.class);
+        PointSetting config = JsonUtil.parseObject(setting.getSettingValue(), PointSetting.class);
         BigDecimal rate = BigDecimal.valueOf(config.getConsumer());
         if (rate.signum() == 0) return 0;
         BigDecimal multiplier = benefits.getPointMultiplier(order.getMemberId());

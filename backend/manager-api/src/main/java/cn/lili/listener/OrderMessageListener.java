@@ -1,6 +1,6 @@
 package cn.lili.listener;
 
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.cache.Cache;
 import cn.lili.event.OrderStatusChangeEvent;
 import cn.lili.event.TradeEvent;
@@ -64,7 +64,7 @@ public class OrderMessageListener {
                     log.error("TradeDTO 缓存未命中，key: {}", key);
                     throw new RuntimeException("TradeDTO not found in cache: " + key);
                 }
-                TradeDTO tradeDTO = JSONUtil.toBean(cacheContent, TradeDTO.class);
+                TradeDTO tradeDTO = JsonUtil.parseObject(cacheContent, TradeDTO.class);
                 boolean result = true;
                 for (TradeEvent event : tradeEvent) {
                     try {
@@ -88,7 +88,7 @@ public class OrderMessageListener {
             case STATUS_CHANGE:
                 for (OrderStatusChangeEvent orderStatusChangeEvent : orderStatusChangeEvents) {
                     try {
-                        OrderMessage orderMessage = JSONUtil.toBean(new String(messageExt.getBody()), OrderMessage.class);
+                        OrderMessage orderMessage = JsonUtil.parseObject(new String(messageExt.getBody()), OrderMessage.class);
                         orderStatusChangeEvent.orderChange(orderMessage);
                     } catch (Exception e) {
                         log.error("订单消息 [{}]，事件处理器 [{}] 执行发生异常",

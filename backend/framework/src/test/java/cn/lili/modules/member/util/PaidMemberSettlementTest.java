@@ -1,5 +1,5 @@
 package cn.lili.modules.member.util;
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.modules.order.order.entity.dto.PriceDetailDTO;
 import org.junit.jupiter.api.Test;
 import java.util.List;
@@ -27,5 +27,5 @@ class PaidMemberSettlementTest {
      */
     @Test void buyerPays88PlatformPays12MerchantSettlesOn100(){var p=price();assertThat(p.getFlowPrice()).isEqualTo(88D);assertThat(p.getPlatFormCommission()).isEqualTo(10D);assertThat(p.getBillPrice()).isEqualTo(90D);}
     @Test void merchantCouponAndGiftCardKeepCorrectSettlement(){var p=price();p.setCouponPrice(10D);assertThat(p.getFlowPrice()).isEqualTo(78D);assertThat(p.getBillPrice()).isEqualTo(81D);p.setGiftCardPrice(20D);assertThat(p.getFlowPrice()).isEqualTo(58D);assertThat(p.getBillPrice()).isEqualTo(81D);}
-    @Test void aggregatesSubsidyAndLegacyJsonDefaultsToZero(){var total=new PriceDetailDTO();total.accumulationPriceDTO(List.of(price(),price()));assertThat(total.getPaidMemberSubsidy()).isEqualTo(24D);assertThat(total.getFlowPrice()).isEqualTo(176D);assertThat(total.getBillPrice()).isEqualTo(180D);var legacy=JSONUtil.toBean("{\"goodsPrice\":100,\"discountPrice\":0}",PriceDetailDTO.class);assertThat(legacy.getPaidMemberSubsidy()).isZero();assertThat(legacy.getFlowPrice()).isEqualTo(100D);}
+    @Test void aggregatesSubsidyAndLegacyJsonDefaultsToZero(){var total=new PriceDetailDTO();total.accumulationPriceDTO(List.of(price(),price()));assertThat(total.getPaidMemberSubsidy()).isEqualTo(24D);assertThat(total.getFlowPrice()).isEqualTo(176D);assertThat(total.getBillPrice()).isEqualTo(180D);var legacy=JsonUtil.parseObject("{\"goodsPrice\":100,\"discountPrice\":0}",PriceDetailDTO.class);assertThat(legacy.getPaidMemberSubsidy()).isZero();assertThat(legacy.getFlowPrice()).isEqualTo(100D);}
 }

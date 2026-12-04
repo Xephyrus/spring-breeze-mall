@@ -2,7 +2,6 @@ package cn.lili.modules.wechat.util;
 
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.crypto.digest.DigestUtil;
-import cn.hutool.json.JSONUtil;
 import cn.lili.common.enums.ClientTypeEnum;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
@@ -108,7 +107,7 @@ public class WechatUtil {
         try (CloseableHttpClient httpClient = HttpClients.createDefault()) {
             HttpPost httpPost = new HttpPost(CREATE_QR_CODE_API + accessToken);
             httpPost.addHeader(HTTP.CONTENT_TYPE, "application/json");
-            String body = JSONUtil.toJsonStr(params);
+            String body = JsonUtil.toJson(params);
             StringEntity entity = new StringEntity(body, StandardCharsets.UTF_8);
             entity.setContentType("application/json");
             httpPost.setEntity(entity);
@@ -283,7 +282,7 @@ public class WechatUtil {
         try {
             Setting setting = settingService.get(SettingEnum.WECHAT_OFFICIAL_ACCOUNT_SETTING.name());
             if (setting != null && CharSequenceUtil.isNotBlank(setting.getSettingValue())) {
-                return JSONUtil.toBean(setting.getSettingValue(), WechatOfficialAccountSetting.class);
+                return JsonUtil.parseObject(setting.getSettingValue(), WechatOfficialAccountSetting.class);
             }
         } catch (Exception e) {
             log.warn("获取公众号通知配置异常", e);

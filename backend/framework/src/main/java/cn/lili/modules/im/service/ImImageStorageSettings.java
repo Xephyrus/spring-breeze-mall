@@ -1,7 +1,7 @@
 package cn.lili.modules.im.service;
 
 import cn.hutool.core.util.StrUtil;
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.modules.system.entity.dos.Setting;
 import cn.lili.modules.system.entity.dto.ImSetting;
@@ -42,7 +42,7 @@ public class ImImageStorageSettings {
         }
         Setting common = settingService.get(SettingEnum.OSS_SETTING.name());
         if (common != null && StrUtil.isNotBlank(common.getSettingValue())) {
-            OssSetting storage = JSONUtil.toBean(common.getSettingValue(), OssSetting.class);
+            OssSetting storage = JsonUtil.parseObject(common.getSettingValue(), OssSetting.class);
             if (value.getImageOssBucket().equals(StrUtil.trim(storage.getAliyunOSSBucketName()))) {
                 throw new ServiceException("客服图片必须使用独立 Bucket，不能与通用文件桶相同");
             }
@@ -56,7 +56,7 @@ public class ImImageStorageSettings {
     public OssSetting getStorage() {
         Setting setting = settingService.get(SettingEnum.IM_SETTING.name());
         ImSetting value = setting == null || StrUtil.isBlank(setting.getSettingValue())
-                ? new ImSetting() : JSONUtil.toBean(setting.getSettingValue(), ImSetting.class);
+                ? new ImSetting() : JsonUtil.parseObject(setting.getSettingValue(), ImSetting.class);
         validate(value);
         if (StrUtil.isBlank(value.getImageOssBucket())) {
             throw new ServiceException("请先在客服设置中配置客服图片专用 OSS");

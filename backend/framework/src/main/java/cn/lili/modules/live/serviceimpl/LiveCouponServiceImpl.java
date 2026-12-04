@@ -1,6 +1,6 @@
 package cn.lili.modules.live.serviceimpl;
 
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.cache.Cache;
 import cn.lili.cache.CachePrefix;
 import cn.lili.modules.live.entity.dos.LiveCoupon;
@@ -119,7 +119,7 @@ public class LiveCouponServiceImpl extends ServiceImpl<LiveCouponMapper, LiveCou
 
         cache.put(CachePrefix.LIVE_COUPON_LIST.getPrefix() + liveRoomId, liveCouponList, 86400L);
 
-        String jsonStr = JSONUtil.toJsonStr(liveCouponList);
+        String jsonStr = JsonUtil.toJson(liveCouponList);
         mqttUtil.sendSensorData(COUPON + liveRoomId, jsonStr);
     }
 }

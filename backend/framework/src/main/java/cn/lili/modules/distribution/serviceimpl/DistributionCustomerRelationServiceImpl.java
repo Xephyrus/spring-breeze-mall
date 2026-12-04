@@ -1,7 +1,7 @@
 package cn.lili.modules.distribution.serviceimpl;
 
 import cn.lili.modules.distribution.support.DistributionBuyerCustomerSupport;
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.cache.Cache;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
@@ -79,7 +79,7 @@ public class DistributionCustomerRelationServiceImpl
         if (setting == null || setting.getSettingValue() == null) {
             return DistributionCustomerRelationBindSupport.defaultCustomerSetting();
         }
-        return JSONUtil.toBean(setting.getSettingValue(), DistributionCustomerSetting.class);
+        return JsonUtil.parseObject(setting.getSettingValue(), DistributionCustomerSetting.class);
     }
 
     @Override

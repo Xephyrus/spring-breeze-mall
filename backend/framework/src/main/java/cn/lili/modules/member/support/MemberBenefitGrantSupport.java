@@ -1,9 +1,7 @@
 package cn.lili.modules.member.support;
 
 import cn.hutool.core.text.CharSequenceUtil;
-import cn.hutool.json.JSONArray;
-import cn.hutool.json.JSONObject;
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.modules.member.entity.dos.Member;
 import cn.lili.modules.member.entity.dos.MemberBenefit;
 import cn.lili.modules.member.entity.enums.MemberBenefitTypeEnum;
@@ -14,6 +12,7 @@ import cn.lili.modules.promotion.service.MemberCouponService;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.JsonNode;
 
 /**
  * 权益发放回调，按账本快照赠送积分及优惠券；事务、资格核验和幂等由调用方发放服务管理。
@@ -62,38 +61,29 @@ public class MemberBenefitGrantSupport {
             if (CharSequenceUtil.isBlank(benefit.getBenefitConfig())) {
                 return;
             }
-            JSONObject obj;
+            JsonNode obj;
             try {
-                obj = JSONUtil.parseObj(benefit.getBenefitConfig());
+                obj = JsonUtil.parseTree(benefit.getBenefitConfig());
             } catch (Exception e) {
                 log.warn("券礼包权益配置解析失败 benefitId={}", benefit.getId(), e);
                 return;
             }
-            JSONArray coupons = obj.getJSONArray("coupons");
-            if (coupons == null || coupons.isEmpty()) {
+            JsonNode coupons = obj == null ? null : obj.get("coupons");
+            if (coupons == null || !coupons.isArray() || coupons.size() == 0) {
                 return;
             }
             for (int i = 0; i < coupons.size(); i++) {
-                JSONObject item = coupons.getJSONObject(i);
-                if (item == null) {
+                JsonNode item = coupons.get(i);
+                if (item == null || !item.isObject()) {
                     continue;
                 }
-                String couponId = item.getStr("couponId");
-                Object qtyRaw = item.get("quantity");
-                if (CharSequenceUtil.isBlank(couponId) || qtyRaw == null) {
+                String couponId = JsonUtil.getText(item, "couponId");
+                JsonNode qtyRaw = item.get("quantity");
+                if (CharSequenceUtil.isBlank(couponId) || qtyRaw == null || qtyRaw.isNull()) {
                     continue;
                 }
-                int quantity;
-                try {
-                    if (qtyRaw instanceof Number) {
-                        quantity = ((Number) qtyRaw).intValue();
-                    } else {
-                        quantity = Integer.parseInt(qtyRaw.toString().trim());
-                    }
-                } catch (NumberFormatException e) {
-                    continue;
-                }
-                if (quantity < 1) {
+                Integer quantity = JsonUtil.getInt(item, "quantity");
+                if (quantity == null || quantity < 1) {
                     continue;
                 }
                 for (int k = 0; k < quantity; k++) {
@@ -114,15 +104,15 @@ public class MemberBenefitGrantSupport {
             return null;
         }
         try {
-            JSONObject obj = JSONUtil.parseObj(benefitConfig);
-            Object raw = obj.get("giftPoint");
-            if (raw == null) {
+            JsonNode obj = JsonUtil.parseTree(benefitConfig);
+            JsonNode raw = obj == null ? null : obj.get("giftPoint");
+            if (raw == null || raw.isNull()) {
                 return null;
             }
-            if (raw instanceof Number) {
-                return ((Number) raw).intValue();
+            if (raw.isNumber()) {
+                return raw.asInt();
             }
-            return Integer.parseInt(raw.toString().trim());
+            return Integer.parseInt(raw.asString().trim());
         } catch (Exception e) {
             return null;
         }

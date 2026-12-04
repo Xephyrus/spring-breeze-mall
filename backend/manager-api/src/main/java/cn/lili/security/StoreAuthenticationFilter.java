@@ -1,7 +1,7 @@
 package cn.lili.security;
 
 import cn.hutool.core.util.StrUtil;
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.cache.Cache;
 import cn.lili.cache.CachePrefix;
 import cn.lili.common.security.AuthUser;
@@ -174,7 +174,7 @@ public class StoreAuthenticationFilter extends BasicAuthenticationFilter {
                         || match(permission.get(PermissionEnum.QUERY.name()), requestUrl)) {
                 } else {
                     ResponseUtil.output(response, ResponseUtil.resultMap(false, 400, "权限不足"));
-                    log.error("当前请求路径：{},所拥有权限：{}", requestUrl, JSONUtil.toJsonStr(permission));
+                    log.error("当前请求路径：{},所拥有权限：{}", requestUrl, JsonUtil.toJson(permission));
                     throw new NoPermissionException("权限不足");
                 }
             }
@@ -182,7 +182,7 @@ public class StoreAuthenticationFilter extends BasicAuthenticationFilter {
             else {
                 if (!match(permission.get(PermissionEnum.SUPER.name()), requestUrl)) {
                     ResponseUtil.output(response, ResponseUtil.resultMap(false, 400, "权限不足"));
-                    log.error("当前请求路径：{},所拥有权限：{}", requestUrl, JSONUtil.toJsonStr(permission));
+                    log.error("当前请求路径：{},所拥有权限：{}", requestUrl, JsonUtil.toJson(permission));
                     throw new NoPermissionException("权限不足");
                 }
             }

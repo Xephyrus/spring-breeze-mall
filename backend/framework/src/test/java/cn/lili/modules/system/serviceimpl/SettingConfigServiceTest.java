@@ -1,6 +1,6 @@
 package cn.lili.modules.system.serviceimpl;
 
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.modules.system.entity.dos.Setting;
 import cn.lili.modules.system.entity.dto.WithdrawalSetting;
 import cn.lili.modules.system.entity.dto.BaseSetting;
@@ -53,11 +53,11 @@ class SettingConfigServiceTest {
     /** 字符串历史配置保存后恢复数字和布尔类型，空值不再写成字符串 null。 */
     @Test void withdrawalUsesTypedFields() {
         service.saveConfig(SettingEnum.WITHDRAWAL_SETTING, "{\"minPrice\":\"10.50\",\"fee\":\"null\",\"apply\":\"false\",\"type\":\"WECHAT\",\"wechatAppId\":\" wx123 \"}");
-        var json = JSONUtil.parseObj(savedValue());
+        var json = JsonUtil.parseMap(savedValue());
         assertThat(json.get("minPrice")).isInstanceOf(Number.class);
         assertThat(json.get("apply")).isEqualTo(false);
         assertThat(json.get("fee")).isNull();
-        assertThat(json.getStr("wechatAppId")).isEqualTo("wx123");
+        assertThat(json.get("wechatAppId")).isEqualTo("wx123");
     }
 
     /** 读取旧的空值配置不触发保存约束，也不会把空值转换为文本。 */
@@ -90,8 +90,8 @@ class SettingConfigServiceTest {
     /** 正常配置去除首尾空格，校验用派生属性不得写入 JSON。 */
     @Test void officialAccountStoresOnlyBusinessFields() {
         service.saveConfig(SettingEnum.WECHAT_OFFICIAL_ACCOUNT_SETTING, "{\"enabled\":true,\"articleUrl\":\" https://mp.weixin.qq.com/s/test \",\"encodingAesKey\":\"null\"}");
-        var json = JSONUtil.parseObj(savedValue());
-        assertThat(json.getStr("articleUrl")).isEqualTo("https://mp.weixin.qq.com/s/test");
+        var json = JsonUtil.parseMap(savedValue());
+        assertThat(json.get("articleUrl")).isEqualTo("https://mp.weixin.qq.com/s/test");
         assertThat(json.get("enabled")).isEqualTo(true);
         assertThat(json.get("encodingAesKey")).isNull();
         assertThat(json.containsKey("articleConfigured")).isFalse();

@@ -3,7 +3,7 @@ package cn.lili.modules.live.util;
 import cn.hutool.core.util.URLUtil;
 import cn.hutool.http.HttpRequest;
 import cn.hutool.http.HttpResponse;
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.modules.live.entity.dos.LiveMessage;
 import cn.lili.modules.live.entity.dos.LiveRoom;
 import cn.lili.modules.system.entity.dos.Setting;
@@ -100,7 +100,7 @@ public class TencentLiveUtil {
         String groupId = "20" + timestampMillis;
         contentTypeMap.put("GroupId", groupId);
         contentTypeMap.put("Name", "ZSYK" + liveRoom.getId());
-        String contentTypeJson = JSONUtil.toJsonStr(contentTypeMap);
+        String contentTypeJson = JsonUtil.toJson(contentTypeMap);
 
         try {
             HttpResponse response = postTimRequest("/v4/group_open_http_svc/create_group",
@@ -132,7 +132,7 @@ public class TencentLiveUtil {
         msgBodyMap.put("MsgContent", msgContentMap);
         msgBodyList.add(msgBodyMap);
         contentTypeMap.put("MsgBody", msgBodyList);
-        String contentTypeJson = JSONUtil.toJsonStr(contentTypeMap);
+        String contentTypeJson = JsonUtil.toJson(contentTypeMap);
 
         try {
             HttpResponse response = postTimRequest("/v4/group_open_http_svc/send_group_msg",
@@ -152,7 +152,7 @@ public class TencentLiveUtil {
         Map<String, Object> contentTypeMap = new HashMap<>();
         contentTypeMap.put("GroupId", groupId);
         contentTypeMap.put("Sender_Account", userId);
-        String contentTypeJson = JSONUtil.toJsonStr(contentTypeMap);
+        String contentTypeJson = JsonUtil.toJson(contentTypeMap);
 
         try {
             HttpResponse response = postTimRequest("/v4/group_open_http_svc/delete_group_msg_by_sender",
@@ -243,7 +243,7 @@ public class TencentLiveUtil {
             throw new ServiceException(
                     "尚未配置腾讯云直播参数，请先在【平台设置 → 直播设置】填写推流域名、拉流域名、AppName、StreamName、Key");
         }
-        LiveSetting liveSetting = JSONUtil.toBean(setting.getSettingValue(), LiveSetting.class);
+        LiveSetting liveSetting = JsonUtil.parseObject(setting.getSettingValue(), LiveSetting.class);
         if (liveSetting == null
                 || StrUtil.isBlank(liveSetting.getDomain())
                 || StrUtil.isBlank(liveSetting.getPullDomain())

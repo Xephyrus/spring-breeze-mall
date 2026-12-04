@@ -1,7 +1,7 @@
 package cn.lili.listener;
 
 import cn.hutool.core.text.CharSequenceUtil;
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.message.MemberMessageOrchestrator;
 import cn.lili.message.QueueMessage;
 import cn.lili.modules.message.entity.dto.NoticeMessageDTO;
@@ -35,7 +35,7 @@ public class NoticeMessageListener {
      */
     public void onMessage(QueueMessage messageExt) {
         String body = new String(messageExt.getBody());
-        String nodeName = JSONUtil.parseObj(body).getStr("noticeMessageNodeEnum");
+        String nodeName = JsonUtil.getText(JsonUtil.parseTree(body), "noticeMessageNodeEnum");
         if (CharSequenceUtil.isNotBlank(nodeName)) {
             try {
                 NoticeMessageNodeEnum.valueOf(nodeName);
@@ -44,7 +44,7 @@ public class NoticeMessageListener {
                 return;
             }
         }
-        NoticeMessageDTO noticeMessageDTO = JSONUtil.toBean(body, NoticeMessageDTO.class);
+        NoticeMessageDTO noticeMessageDTO = JsonUtil.parseObject(body, NoticeMessageDTO.class);
         memberMessageOrchestrator.orchestrate(noticeMessageDTO);
     }
 }

@@ -1,6 +1,6 @@
 package cn.lili.trigger;
 
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.cache.Cache;
 import cn.lili.trigger.model.TimeTriggerMsg;
 import cn.lili.trigger.util.DelayQueueTools;
@@ -31,7 +31,7 @@ public class TimeTriggerConsumer {
             }
 
             log.info("执行器执行：" + timeTriggerMsg.getTriggerExecutor());
-            log.info("执行器参数：" + JSONUtil.toJsonStr(timeTriggerMsg.getParam()));
+            log.info("执行器参数：" + JsonUtil.toJson(timeTriggerMsg.getParam()));
 
             cache.remove(key);
 

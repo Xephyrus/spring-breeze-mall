@@ -1,6 +1,6 @@
 package cn.lili.listener;
 
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.event.StoreSettingChangeEvent;
 import cn.lili.modules.store.entity.dos.Store;
 import cn.lili.message.QueueMessage;
@@ -28,7 +28,7 @@ public class StoreMessageListener {
             case EDIT_STORE_SETTING:
                 for (StoreSettingChangeEvent storeSettingChangeEvent : storeSettingChangeEventList) {
                     try {
-                        Store store = JSONUtil.toBean(new String(messageExt.getBody()), Store.class);
+                        Store store = JsonUtil.parseObject(new String(messageExt.getBody()), Store.class);
                         storeSettingChangeEvent.storeSettingChange(store);
                     } catch (Exception e) {
                         log.error("客户{},在{}业务中，状态修改事件执行异常",

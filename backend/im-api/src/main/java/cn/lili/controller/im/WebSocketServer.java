@@ -1,7 +1,7 @@
 package cn.lili.controller.im;
 
 import cn.hutool.core.util.StrUtil;
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.cache.Cache;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
@@ -15,7 +15,7 @@ import cn.lili.modules.im.service.ImMessageService;
 import cn.lili.modules.im.service.ImTalkService;
 import cn.lili.modules.im.service.ImImageService;
 import cn.lili.modules.im.entity.enums.MessageTypeEnum;
-import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.ObjectMapper;
 import jakarta.websocket.*;
 import jakarta.websocket.server.PathParam;
 import jakarta.websocket.server.ServerEndpoint;
@@ -48,7 +48,7 @@ public class WebSocketServer {
     private final ImTalkService imTalkService;
     private final ImImageService imImageService;
     private final Cache<Object> cache;
-    private final JsonMapper jsonMapper;
+    private final ObjectMapper jsonMapper;
 
     /**
      * 建立连接
@@ -102,7 +102,7 @@ public class WebSocketServer {
             return;
         }
         String sessionId = UserEnums.STORE.equals(authUser.getRole()) ? authUser.getStoreId() : authUser.getId();
-        log.info("用户断开连接:{}", JSONUtil.toJsonStr(authUser));
+        log.info("用户断开连接:{}", JsonUtil.toJson(authUser));
         sessionPools.remove(sessionId);
     }
 
@@ -198,7 +198,7 @@ public class WebSocketServer {
     private void sendMessage(Session session, MessageVO message) {
         if (session != null) {
             try {
-                session.getBasicRemote().sendText(JSONUtil.toJsonStr(message));
+                session.getBasicRemote().sendText(JsonUtil.toJson(message));
             } catch (Exception e) {
                 log.error("发送消息异常", e);
             }

@@ -1,7 +1,7 @@
 package cn.lili.common.security.filter;
 
 import cn.hutool.core.text.CharSequenceUtil;
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import jakarta.servlet.ReadListener;
 import jakarta.servlet.ServletInputStream;
 import jakarta.servlet.http.HttpServletRequest;
@@ -223,11 +223,11 @@ public class XssHttpServletRequestWrapper extends HttpServletRequestWrapper {
                 line = bufferedReader.readLine();
             }
 
-            // 兼容替换：不再使用过时的 JSONUtil.isJsonObj(String)，改为尝试解析并捕获异常
+            // 仅接受 JSON 对象；解析失败/非对象时原样放行（等价于原先 parseObj + 捕获异常）
             if (CharSequenceUtil.isNotEmpty(body)) {
                 Map<String, Object> map = null;
                 try {
-                    map = JSONUtil.parseObj(body.toString());
+                    map = JsonUtil.parseMap(body.toString());
                 } catch (Exception ignore) {
                     map = null;
                 }
@@ -251,7 +251,7 @@ public class XssHttpServletRequestWrapper extends HttpServletRequestWrapper {
                     }
 
                     //将resultMap转换为json字符串
-                    String resultStr = JSONUtil.toJsonStr(resultMap);
+                    String resultStr = JsonUtil.toJson(resultMap);
                     //将json字符串转换为字节
                     final ByteArrayInputStream resultBIS = new ByteArrayInputStream(resultStr.getBytes(StandardCharsets.UTF_8));
 
@@ -457,8 +457,8 @@ public class XssHttpServletRequestWrapper extends HttpServletRequestWrapper {
      */
     private String sanitizeJsonText(String key, String text) {
         try {
-            Object parsed = JSONUtil.parse(text);
-            return JSONUtil.toJsonStr(sanitizeJsonValue(parsed));
+            Object parsed = JsonUtil.parseUntyped(text);
+            return JsonUtil.toJson(sanitizeJsonValue(parsed));
         } catch (Exception e) {
             // 解析失败说明这份 JSON 已经坏了：此时绝不能交给 HTML 清洗器（会把引号重新序列化，
             // 让内容彻底不可恢复），原样放行，由业务层决定如何处理。

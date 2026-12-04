@@ -11,7 +11,7 @@ import cn.lili.modules.system.entity.dto.SecuritySetting;
 import cn.lili.modules.system.entity.enums.SettingEnum;
 import cn.lili.modules.system.service.SettingService;
 import cn.hutool.core.text.CharSequenceUtil;
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.enums.SecurityEnum;
 import cn.lili.common.security.enums.UserEnums;
@@ -45,7 +45,7 @@ public class TokenUtil {
                 if (settingService != null) {
                     Setting setting = settingService.get(SettingEnum.SECURITY_SETTING.name());
                     if (setting != null && CharSequenceUtil.isNotBlank(setting.getSettingValue())) {
-                        SecuritySetting securitySetting = JSONUtil.toBean(setting.getSettingValue(), SecuritySetting.class);
+                        SecuritySetting securitySetting = JsonUtil.parseObject(setting.getSettingValue(), SecuritySetting.class);
                         if (UserEnums.MEMBER.equals(authUser.getRole())) {
                             if (securitySetting.getBuyerTokenExpireTime() != null) {
                                 return securitySetting.getBuyerTokenExpireTime();
@@ -78,7 +78,7 @@ public class TokenUtil {
                 if (settingService != null) {
                     Setting setting = settingService.get(SettingEnum.SECURITY_SETTING.name());
                     if (setting != null && CharSequenceUtil.isNotBlank(setting.getSettingValue())) {
-                        SecuritySetting securitySetting = JSONUtil.toBean(setting.getSettingValue(), SecuritySetting.class);
+                        SecuritySetting securitySetting = JsonUtil.parseObject(setting.getSettingValue(), SecuritySetting.class);
                         if (UserEnums.MEMBER.equals(authUser.getRole()) && securitySetting.getBuyerRefreshTokenExpireTime() != null) {
                             return securitySetting.getBuyerRefreshTokenExpireTime();
                         }

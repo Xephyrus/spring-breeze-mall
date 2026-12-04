@@ -168,4 +168,82 @@ public class JsonUtilTest {
         assertFalse(JsonUtil.isValid(""));
         assertFalse(JsonUtil.isValid("not json"));
     }
+    // ------------------------------------------------------------------
+    // 以下断言对齐原 Hutool `JSONObject.getStr/getInt/getBool` 的实测行为：
+    //   缺失 → null；数字/布尔 → 文本；嵌套对象 → JSON 文本；文本 "7" → 7
+    // ------------------------------------------------------------------
+
+    @Test
+    @DisplayName("getText：缺失给 null，数字/布尔转文本，嵌套对象转 JSON 文本")
+    void getTextMatchesHutoolSemantics() {
+        var node = JsonUtil.parseTree("{\"num\":5,\"b\":true,\"nested\":{\"k\":1},\"empty\":null,\"blank\":\"\"}");
+
+        assertNull(JsonUtil.getText(node, "missing"));
+        assertNull(JsonUtil.getText(node, "empty"));
+        assertEquals("", JsonUtil.getText(node, "blank"));
+        assertEquals("5", JsonUtil.getText(node, "num"));
+        assertEquals("true", JsonUtil.getText(node, "b"));
+        assertEquals("{\"k\":1}", JsonUtil.getText(node, "nested"));
+        assertNull(JsonUtil.getText(null, "any"));
+    }
+
+    @Test
+    @DisplayName("getInt：文本 \"7\" 也能读成 7，读不出给 null")
+    void getIntMatchesHutoolSemantics() {
+        var node = JsonUtil.parseTree("{\"n\":3,\"s\":\"7\",\"bad\":\"x\",\"empty\":null}");
+
+        assertEquals(3, JsonUtil.getInt(node, "n"));
+        assertEquals(7, JsonUtil.getInt(node, "s"));
+        assertNull(JsonUtil.getInt(node, "bad"));
+        assertNull(JsonUtil.getInt(node, "empty"));
+        assertNull(JsonUtil.getInt(node, "missing"));
+    }
+
+    @Test
+    @DisplayName("getBool：文本 true/1 都能读成 true，读不出给 null")
+    void getBoolMatchesHutoolSemantics() {
+        var node = JsonUtil.parseTree("{\"b\":true,\"t\":\"true\",\"one\":\"1\",\"f\":\"false\",\"zero\":\"0\",\"bad\":\"x\"}");
+
+        assertEquals(Boolean.TRUE, JsonUtil.getBool(node, "b"));
+        assertEquals(Boolean.TRUE, JsonUtil.getBool(node, "t"));
+        assertEquals(Boolean.TRUE, JsonUtil.getBool(node, "one"));
+        assertEquals(Boolean.FALSE, JsonUtil.getBool(node, "f"));
+        assertEquals(Boolean.FALSE, JsonUtil.getBool(node, "zero"));
+        assertNull(JsonUtil.getBool(node, "bad"));
+    }
+
+    @Test
+    @DisplayName("toSignValue：字符串裸文本、数字/布尔保持原样、对象转 JSON")
+    void toSignValueKeepsSignatureStable() {
+        assertEquals("abc", JsonUtil.toSignValue("abc"));
+        assertEquals("2", JsonUtil.toSignValue(2));
+        assertEquals("true", JsonUtil.toSignValue(true));
+        assertEquals("null", JsonUtil.toSignValue(null));
+        assertEquals("{\"a\":1}", JsonUtil.toSignValue(java.util.Map.of("a", 1)));
+    }
+
+    @Test
+    @DisplayName("isJsonObject：只认 JSON 对象，数组/标量/空串都不算")
+    void isJsonObjectDetectsObjectOnly() {
+        assertTrue(JsonUtil.isJsonObject("{\"a\":1}"));
+        assertFalse(JsonUtil.isJsonObject("[1,2]"));
+        assertFalse(JsonUtil.isJsonObject("abc"));
+        assertFalse(JsonUtil.isJsonObject(""));
+        assertFalse(JsonUtil.isJsonObject("{'a':1}"));
+    }
+    /** 布尔字段要能读历史数据里的 "1"/"0" 与数字 1/0（Hutool 曾这样强转） */
+    static class BoolProbe {
+        public Boolean enabled;
+        public boolean flag;
+    }
+
+    @Test
+    @DisplayName("布尔兼容：\"1\"/\"0\" 与数字 1/0 都能读")
+    void lenientBoolean() {
+        assertEquals(Boolean.TRUE, JsonUtil.parseObject("{\"enabled\":\"1\"}", BoolProbe.class).enabled);
+        assertEquals(Boolean.FALSE, JsonUtil.parseObject("{\"enabled\":\"0\"}", BoolProbe.class).enabled);
+        assertEquals(Boolean.TRUE, JsonUtil.parseObject("{\"enabled\":1}", BoolProbe.class).enabled);
+        assertEquals(Boolean.FALSE, JsonUtil.parseObject("{\"enabled\":0}", BoolProbe.class).enabled);
+        assertEquals(Boolean.TRUE, JsonUtil.parseObject("{\"flag\":\"true\"}", BoolProbe.class).flag);
+    }
 }

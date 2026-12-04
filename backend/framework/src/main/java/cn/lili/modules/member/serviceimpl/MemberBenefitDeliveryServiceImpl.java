@@ -3,6 +3,7 @@ package cn.lili.modules.member.serviceimpl;
 import cn.hutool.crypto.digest.DigestUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.modules.member.entity.dos.*;
 import cn.lili.modules.member.mapper.MemberBenefitDeliveryMapper;
 import cn.lili.modules.member.mapper.MemberBenefitMapper;
@@ -83,7 +84,7 @@ public class MemberBenefitDeliveryServiceImpl extends ServiceImpl<MemberBenefitD
                 gradeGrantMapper.insert(claim);
                 for (MemberBenefit benefit : benefits) {
                     if ("GIFT_POINT".equals(benefit.getBenefitType()) || ("COUPON_PACKAGE".equals(benefit.getBenefitType())
-                            && "ONCE".equals(MemberBenefitRules.config(benefit.getBenefitConfig()).getStr("grantRule", "ONCE")))) {
+                            && isOnceCouponPackage(benefit.getBenefitConfig()))) {
                         baseMapper.reserve(snapshot(memberId, gradeId, benefit, "ONCE"));
                     }
                 }
@@ -165,6 +166,17 @@ public class MemberBenefitDeliveryServiceImpl extends ServiceImpl<MemberBenefitD
     }
 
     /**
+     * 一次性券礼包判定：未配置 grantRule 时按 ONCE 处理，与历史配置保持兼容。
+     *
+     * @param benefitConfig 权益扩展配置JSON
+     * @return 是否为一次性券礼包
+     */
+    private static boolean isOnceCouponPackage(String benefitConfig) {
+        String rule = JsonUtil.getText(MemberBenefitRules.config(benefitConfig), "grantRule");
+        return rule == null || "ONCE".equals(rule);
+    }
+
+    /**
      * 重试指定发放明细，沿用首次预占的权益配置快照。
      * 调用方负责重试入口的状态、领取资格及自动重试次数限制，本方法不额外限制尝试次数。
      *
@@ -200,7 +212,7 @@ public class MemberBenefitDeliveryServiceImpl extends ServiceImpl<MemberBenefitD
                     java.util.Date now = new java.util.Date();
                     if (order == null || !order.getMemberId().equals(record.getMemberId()) || !"PAID".equals(order.getStatus()) || order.getStartTime().after(now) || !order.getEndTime().after(now)
                             || currentBenefit == null || !"OPEN".equals(currentBenefit.getBenefitState())
-                            || !cn.hutool.json.JSONUtil.toBean(order.getConfigSnapshot(), cn.lili.modules.system.entity.dto.PaidMemberSetting.class).getBenefitIds().contains(record.getBenefitId()))
+                            || !JsonUtil.parseObject(order.getConfigSnapshot(), cn.lili.modules.system.entity.dto.PaidMemberSetting.class).getBenefitIds().contains(record.getBenefitId()))
                         throw new ServiceException(ResultCode.PARAMS_ERROR, "付费会员权益已失效");
                 }
                 MemberBenefit benefit = new MemberBenefit();

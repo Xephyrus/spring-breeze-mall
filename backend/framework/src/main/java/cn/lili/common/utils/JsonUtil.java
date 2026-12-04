@@ -61,7 +61,9 @@ public final class JsonUtil {
                 // 历史数据里可能存着已删除的枚举值（如 FLASH_DISCOUNT）：
                 // fastjson2 读成 null，Jackson 默认抛异常，这里保持宽容
                 .enable(EnumFeature.READ_UNKNOWN_ENUM_VALUES_AS_NULL)
-                .addModule(JsonDateTimeModule.create());
+                .addModule(JsonDateTimeModule.create())
+                // 布尔兼容 "1"/"0"（历史 Hutool 落库的配置里有这种写法）
+                .addModule(JsonScalarModule.create());
         if (canonical) {
             builder.enable(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS);
         }
@@ -182,6 +184,102 @@ public final class JsonUtil {
         try {
             MAPPER.readTree(json);
             return true;
+        } catch (JacksonException ex) {
+            return false;
+        }
+    }
+    /**
+     * 取字符串字段，语义与原 Hutool `JSONObject.getStr` 对齐：
+     * 缺失/JSON null → {@code null}；数字/布尔 → 文本；对象/数组 → 其 JSON 文本。
+     *
+     * <p>为什么不直接用 {@code node.path(k).asString()}：那对缺失字段返回空串、
+     * 对对象节点返回 null，会把「没配」和「配了空串」混为一谈，也读不到嵌套 JSON。
+     */
+    public static String getText(JsonNode node, String field) {
+        JsonNode value = node == null ? null : node.get(field);
+        if (value == null || value.isNull() || value.isMissingNode()) {
+            return null;
+        }
+        if (value.isContainer()) {
+            return toJson(value);
+        }
+        return value.asString();
+    }
+
+    /**
+     * 取整数字段，语义与原 Hutool `JSONObject.getInt` 对齐：文本 "7" 也能读成 7，读不出返回 null。
+     */
+    public static Integer getInt(JsonNode node, String field) {
+        JsonNode value = node == null ? null : node.get(field);
+        if (value == null || value.isNull() || value.isMissingNode()) {
+            return null;
+        }
+        if (value.isNumber()) {
+            return value.asInt();
+        }
+        String text = value.asString();
+        if (text == null || text.isBlank()) {
+            return null;
+        }
+        try {
+            return Integer.valueOf(text.trim());
+        } catch (NumberFormatException ex) {
+            return null;
+        }
+    }
+
+    /**
+     * 取布尔字段，语义与原 Hutool `JSONObject.getBool` 对齐：文本 "true"/"1" 也能读成 true。
+     */
+    public static Boolean getBool(JsonNode node, String field) {
+        JsonNode value = node == null ? null : node.get(field);
+        if (value == null || value.isNull() || value.isMissingNode()) {
+            return null;
+        }
+        if (value.isBoolean()) {
+            return value.asBoolean();
+        }
+        String text = value.asString();
+        if (text == null || text.isBlank()) {
+            return null;
+        }
+        String normalized = text.trim();
+        if ("true".equalsIgnoreCase(normalized) || "1".equals(normalized)) {
+            return Boolean.TRUE;
+        }
+        if ("false".equalsIgnoreCase(normalized) || "0".equals(normalized)) {
+            return Boolean.FALSE;
+        }
+        return null;
+    }
+
+    /**
+     * 拼签名/幂等串时用的取值：字符串保持裸文本，其它类型走 JSON。
+     *
+     * <p>为什么单独一个方法：Hutool 的 `toJsonStr` 对标量的行为反直觉
+     * （数字、布尔会得到 {@code {}}），而直接把 Jackson 的 {@code toJson} 放进来
+     * 又会给字符串加引号，两者都会改变签名结果。这里按「签名需要什么」显式定义一次。
+     */
+    public static String toSignValue(Object value) {
+        if (value == null) {
+            return "null";
+        }
+        if (value instanceof CharSequence || value instanceof Number || value instanceof Boolean
+                || value instanceof Character || value instanceof Enum<?>) {
+            return String.valueOf(value);
+        }
+        return toJson(value);
+    }
+
+    /**
+     * 是否是合法的 JSON 对象（对应原 Hutool `isJsonObj` 的用法）。
+     */
+    public static boolean isJsonObject(String json) {
+        if (isBlank(json)) {
+            return false;
+        }
+        try {
+            return MAPPER.readTree(json).isObject();
         } catch (JacksonException ex) {
             return false;
         }

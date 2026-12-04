@@ -1,7 +1,7 @@
 package cn.lili.modules.page.serviceimpl;
 
 import cn.hutool.core.text.CharSequenceUtil;
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.enums.ClientTypeEnum;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.enums.SwitchEnum;
@@ -149,7 +149,7 @@ public class PageDataServiceImpl extends ServiceImpl<PageDataMapper, PageData> i
             return;
         }
         try {
-            JSONUtil.parse(pageData);
+            JsonUtil.parseUntyped(pageData);
         } catch (Exception e) {
             // 把出错位置附近的片段写进日志，便于直接定位是哪段数据坏了（只进日志，不回显给前端）
             String snippet = snippetAround(pageData, e.getMessage(), 80);

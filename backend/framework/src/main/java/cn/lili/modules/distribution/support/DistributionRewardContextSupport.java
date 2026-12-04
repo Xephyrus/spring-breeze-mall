@@ -1,6 +1,6 @@
 package cn.lili.modules.distribution.support;
 
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.StringUtils;
 import cn.lili.modules.distribution.entity.dos.Distribution;
 import cn.lili.modules.distribution.entity.dos.DistributionCustomerRelation;
@@ -254,7 +254,7 @@ public class DistributionRewardContextSupport {
             settlementSetting.setSelfPurchaseCommissionMode(DistributionSelfPurchaseModeEnum.SELF.name());
             return settlementSetting;
         }
-        return JSONUtil.toBean(setting.getSettingValue(), DistributionSettlementSetting.class);
+        return JsonUtil.parseObject(setting.getSettingValue(), DistributionSettlementSetting.class);
     }
 
     private <T> List<T> queryInBatches(List<String> ids, Function<List<String>, List<T>> query) {

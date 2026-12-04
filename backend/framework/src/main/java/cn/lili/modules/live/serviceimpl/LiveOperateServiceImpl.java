@@ -1,6 +1,6 @@
 package cn.lili.modules.live.serviceimpl;
 
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.cache.Cache;
 import cn.lili.cache.CachePrefix;
 import cn.lili.common.enums.ResultCode;
@@ -175,7 +175,7 @@ public class LiveOperateServiceImpl extends ServiceImpl<LiveRoomMapper, LiveRoom
     }
 
     private void sendMessageData(LiveMessage liveMessage) {
-        String jsonStr = JSONUtil.toJsonStr(liveMessage);
+        String jsonStr = JsonUtil.toJson(liveMessage);
         mqttUtil.sendSensorData(MESSAGE + liveMessage.getLiveRoomId(), jsonStr);
     }
 

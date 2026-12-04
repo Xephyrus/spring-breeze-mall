@@ -1,7 +1,7 @@
 package cn.lili.modules.distribution.support;
 
 import cn.hutool.core.text.CharSequenceUtil;
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.modules.distribution.entity.enums.DistributionGoodsDefaultSortEnum;
 import cn.lili.modules.system.entity.dos.Setting;
 import cn.lili.modules.system.entity.dto.DistributionFeaturedGoodsSetting;
@@ -29,7 +29,7 @@ public class DistributionGoodsSettingSupport {
     public DistributionFeaturedGoodsSetting readSetting() {
         Setting setting = settingService.get(SettingEnum.DISTRIBUTION_FEATURED_GOODS_SETTING.name());
         if (setting != null && setting.getSettingValue() != null) {
-            DistributionFeaturedGoodsSetting value = JSONUtil.toBean(setting.getSettingValue(), DistributionFeaturedGoodsSetting.class);
+            DistributionFeaturedGoodsSetting value = JsonUtil.parseObject(setting.getSettingValue(), DistributionFeaturedGoodsSetting.class);
             if (value != null) {
                 return value;
             }

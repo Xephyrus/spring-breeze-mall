@@ -1,28 +1,26 @@
 package cn.lili.common.sensitive;
 
 import cn.hutool.core.text.CharSequenceUtil;
-import cn.hutool.json.JSONArray;
-import cn.hutool.json.JSONObject;
-import cn.hutool.json.JSONUtil;
 import cn.lili.common.properties.SystemSettingProperties;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.SpringContextUtil;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
- * 敏感词过滤助手
- * 根据敏感词过滤开关设置，对指定场景的内容进行过滤
- *
- * @author Bulbasaur
- * @date 2026-10-29
+ * 敏感词过滤辅助类
  */
 @Slf4j
+@Component
 public class SensitiveWordsHelper {
 
     /**
-     * 对文本进行敏感词过滤
-     * 场景分组关闭过滤时原样返回
+     * 对纯文本做敏感词过滤。
      *
      * @param scene 敏感词过滤场景分组
      * @param text  待过滤文本
@@ -40,13 +38,16 @@ public class SensitiveWordsHelper {
     }
 
     /**
-     * 对JSON字符串进行敏感词过滤
-     * 递归遍历对象和数组，对每个字符串值进行过滤；
-     * 场景分组关闭过滤或JSON解析失败时原样返回
+     * 对 JSON 文本中的字符串值做敏感词过滤。
      *
-     * @param scene 敏感词过滤场景分组
-     * @param json  待过滤JSON字符串
-     * @return 过滤后的JSON字符串
+     * <p>关键点：**不能就地修改**。原先基于 Hutool 的 JSONObject 是可变的，
+     * 递归里直接 `set` 回原节点即可；换成 Jackson 后解析出来的是 Map/List，
+     * 而 Map 的 value 可能是不可变集合，就地改容易踩 UnsupportedOperationException，
+     * 所以统一用「递归重建结构」的写法，语义等价（只过滤字符串值，结构不变）。
+     *
+     * @param scene 敏感词场景分组
+     * @param json  原始 JSON 文本
+     * @return 过滤后的 JSON 文本；未开启过滤或解析失败时原样返回
      */
     public static String filterJson(SensitiveFilterScene scene, String json) {
         //开关判断与词表加载提到递归之外，同一次调用只执行一次
@@ -54,9 +55,9 @@ public class SensitiveWordsHelper {
             return json;
         }
         try {
-            Object parsed = JSONUtil.parse(json);
-            filterJsonValue(parsed);
-            return JSONUtil.toJsonStr(parsed);
+            Object parsed = JsonUtil.parseUntyped(json);
+            Object filtered = filterJsonValue(parsed);
+            return JsonUtil.toJson(filtered);
         } catch (Exception e) {
             log.warn("敏感词过滤JSON解析失败，返回原始内容", e);
             return json;
@@ -82,31 +83,36 @@ public class SensitiveWordsHelper {
     }
 
     /**
-     * 递归遍历JSON，对字符串值进行敏感词过滤
+     * 递归遍历 JSON 结构，对字符串值做敏感词过滤并重建结构。
      *
-     * @param value JSON节点
+     * @param value 任意 JSON 节点（Map / List / 标量）
+     * @return 过滤后的节点
      */
-    private static void filterJsonValue(Object value) {
-        if (value instanceof JSONObject) {
-            JSONObject jsonObject = (JSONObject) value;
-            for (Map.Entry<String, Object> entry : jsonObject.entrySet()) {
+    @SuppressWarnings("unchecked")
+    private static Object filterJsonValue(Object value) {
+        if (value instanceof Map<?, ?> map) {
+            Map<String, Object> filtered = new LinkedHashMap<>(map.size());
+            for (Map.Entry<?, ?> entry : map.entrySet()) {
                 Object entryValue = entry.getValue();
-                if (entryValue instanceof String) {
-                    jsonObject.set(entry.getKey(), SensitiveWordsFilter.filter((String) entryValue));
+                if (entryValue instanceof String text) {
+                    filtered.put(String.valueOf(entry.getKey()), SensitiveWordsFilter.filter(text));
                 } else {
-                    filterJsonValue(entryValue);
+                    filtered.put(String.valueOf(entry.getKey()), filterJsonValue(entryValue));
                 }
             }
-        } else if (value instanceof JSONArray) {
-            JSONArray jsonArray = (JSONArray) value;
-            for (int i = 0; i < jsonArray.size(); i++) {
-                Object item = jsonArray.get(i);
-                if (item instanceof String) {
-                    jsonArray.set(i, SensitiveWordsFilter.filter((String) item));
-                } else {
-                    filterJsonValue(item);
-                }
-            }
+            return filtered;
         }
+        if (value instanceof List<?> list) {
+            List<Object> filtered = new ArrayList<>(list.size());
+            for (Object item : list) {
+                if (item instanceof String text) {
+                    filtered.add(SensitiveWordsFilter.filter(text));
+                } else {
+                    filtered.add(filterJsonValue(item));
+                }
+            }
+            return filtered;
+        }
+        return value;
     }
 }

@@ -1,7 +1,7 @@
 package cn.lili.common.utils;
 
 import cn.hutool.core.util.StrUtil;
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.modules.system.entity.dos.Setting;
 import cn.lili.modules.system.entity.enums.SettingEnum;
@@ -94,7 +94,7 @@ public final class SettingValues {
         if (setting == null || StrUtil.isBlank(setting.getSettingValue())) {
             return null;
         }
-        return JSONUtil.toBean(setting.getSettingValue(), clazz);
+        return JsonUtil.parseObject(setting.getSettingValue(), clazz);
     }
 
     /**

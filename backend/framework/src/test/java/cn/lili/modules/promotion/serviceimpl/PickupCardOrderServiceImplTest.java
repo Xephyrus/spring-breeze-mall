@@ -12,7 +12,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.json.JsonMapper;
+import cn.lili.common.utils.JsonUtil;
 import org.apache.ibatis.builder.MapperBuilderAssistant;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -34,7 +34,7 @@ class PickupCardOrderServiceImplTest {
 
     /** 关联查询只使用原兑换记录，批量输入只查询一次数据库。 */
     /** Jackson 3 的 mapper；拿掉 Jackson 2 依赖后仍能断言序列化结果 */
-    private static final JsonMapper JSON_MAPPER = JsonMapper.builder().build();
+    
 
     @Test
     void resolvesCredentialIdsInOneQuery() {
@@ -103,12 +103,12 @@ class PickupCardOrderServiceImplTest {
         order.setPriceDetail(null);
         OrderDetailVO detail = new OrderDetailVO(new OrderInfoVO(order, "card"), List.of(), List.of(), null);
 
-        JsonNode json = JSON_MAPPER.valueToTree(detail);
+        JsonNode json = JsonUtil.mapper().valueToTree(detail);
 
         assertThat(json.path("order").path("pickupCardId").asString()).isEqualTo("card");
         assertThat(json.path("order").path("sn").asString()).isEqualTo("order");
         assertThat(json.path("order").path("goodsPrice").asDouble()).isEqualTo(123.45D);
         assertThat(detail.getOrder().getPriceDetail()).isNull();
-        assertThat(JSON_MAPPER.valueToTree(order).has("pickupCardId")).isFalse();
+        assertThat(JsonUtil.mapper().valueToTree(order).has("pickupCardId")).isFalse();
     }
 }

@@ -1,6 +1,6 @@
 package cn.lili.trigger;
 
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.cache.Cache;
 import cn.lili.common.utils.ThreadPoolUtil;
 import lombok.extern.slf4j.Slf4j;
@@ -41,7 +41,7 @@ public abstract class AbstractDelayQueueListen implements ApplicationRunner {
 
                 //如果任务不为空
                 if (!CollectionUtils.isEmpty(tuples)) {
-                    log.info("执行任务:{}", JSONUtil.toJsonStr(tuples));
+                    log.info("执行任务:{}", JsonUtil.toJson(tuples));
 
                     for (ZSetOperations.TypedTuple<Object> tuple : tuples) {
                         String jobId = (String) tuple.getValue();

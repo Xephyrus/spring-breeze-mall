@@ -1,6 +1,6 @@
 package cn.lili.modules.payment.kit.plugin.wechat;
 
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.modules.system.entity.dos.Setting;
@@ -38,7 +38,7 @@ public class WechatConfigSupport {
     public WechatPaymentSetting getPaymentSetting() {
         try {
             Setting systemSetting = settingService.get(SettingEnum.WECHAT_PAYMENT.name());
-            return JSONUtil.toBean(systemSetting.getSettingValue(), WechatPaymentSetting.class);
+            return JsonUtil.parseObject(systemSetting.getSettingValue(), WechatPaymentSetting.class);
         } catch (Exception e) {
             log.error("微信支付配置读取失败或暂不支持", e);
             throw new ServiceException(ResultCode.PAY_NOT_SUPPORT);

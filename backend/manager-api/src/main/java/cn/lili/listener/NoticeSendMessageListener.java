@@ -1,6 +1,6 @@
 package cn.lili.listener;
 
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.enums.SwitchEnum;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.member.entity.vo.MemberSearchVO;
@@ -60,7 +60,7 @@ public class NoticeSendMessageListener {
         if (!OtherTagsEnum.MESSAGE.name().equals(messageExt.getTags())) {
             return;
         }
-        Message message = JSONUtil.toBean(new String(messageExt.getBody()), Message.class);
+        Message message = JsonUtil.parseObject(new String(messageExt.getBody()), Message.class);
         if (MessageSendClient.STORE.name().toLowerCase().equals(message.getMessageClient())) {
             saveStoreMessage(message);
         } else {

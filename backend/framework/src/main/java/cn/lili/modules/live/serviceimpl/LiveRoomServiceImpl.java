@@ -2,7 +2,7 @@ package cn.lili.modules.live.serviceimpl;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.ObjectUtil;
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.cache.Cache;
 import cn.lili.cache.CachePrefix;
 import cn.lili.common.enums.ResultCode;
@@ -266,7 +266,7 @@ public class LiveRoomServiceImpl extends ServiceImpl<LiveRoomMapper, LiveRoom> i
         //清除缓存
         cache.remove(CachePrefix.LIVE_DETAIL + liveRoom.getId());
         //发送mqtt消息
-        String jsonStr = JSONUtil.toJsonStr(liveRoom);
+        String jsonStr = JsonUtil.toJson(liveRoom);
         mqttUtil.sendSensorData(LIVE_ROOM + liveRoom.getId(), jsonStr);
     }
 

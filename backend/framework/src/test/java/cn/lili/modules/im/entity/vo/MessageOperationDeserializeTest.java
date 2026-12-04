@@ -1,13 +1,13 @@
 package cn.lili.modules.im.entity.vo;
 
 import org.junit.jupiter.api.Test;
-import tools.jackson.databind.json.JsonMapper;
+import cn.lili.common.utils.JsonUtil;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 class MessageOperationDeserializeTest {
 
-    private final JsonMapper jsonMapper = JsonMapper.builder().build();
+    
 
     /**
      * 规范形态：camelCase。
@@ -30,7 +30,7 @@ class MessageOperationDeserializeTest {
                 }
                 """;
 
-        MessageOperation messageOperation = jsonMapper.readValue(payload, MessageOperation.class);
+        MessageOperation messageOperation = JsonUtil.parseObject(payload, MessageOperation.class);
 
         assertThat(messageOperation.getOperationType())
                 .isEqualTo(cn.lili.modules.im.entity.enums.OperationType.MESSAGE);
@@ -63,7 +63,7 @@ class MessageOperationDeserializeTest {
                 }
                 """;
 
-        MessageOperation messageOperation = jsonMapper.readValue(payload, MessageOperation.class);
+        MessageOperation messageOperation = JsonUtil.parseObject(payload, MessageOperation.class);
 
         assertThat(messageOperation.getOperationType())
                 .isEqualTo(cn.lili.modules.im.entity.enums.OperationType.MESSAGE);
@@ -87,7 +87,7 @@ class MessageOperationDeserializeTest {
                 }
                 """;
 
-        MessageOperation messageOperation = jsonMapper.readValue(payload, MessageOperation.class);
+        MessageOperation messageOperation = JsonUtil.parseObject(payload, MessageOperation.class);
 
         assertThat(messageOperation.getContext()).isEqualTo("你好");
     }

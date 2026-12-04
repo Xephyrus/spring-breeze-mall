@@ -2,7 +2,7 @@ package cn.lili.modules.member.serviceimpl;
 
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.crypto.digest.DigestUtil;
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.utils.SnowFlake;
@@ -67,7 +67,7 @@ public class PaidMemberServiceImpl implements PaidMemberService {
     @Override
     public PaidMemberSetting config() {
         Setting setting = settings.get(SettingEnum.PAID_MEMBER_SETTING.name());
-        return setting == null || CharSequenceUtil.isBlank(setting.getSettingValue()) ? new PaidMemberSetting() : JSONUtil.toBean(setting.getSettingValue(), PaidMemberSetting.class);
+        return setting == null || CharSequenceUtil.isBlank(setting.getSettingValue()) ? new PaidMemberSetting() : JsonUtil.parseObject(setting.getSettingValue(), PaidMemberSetting.class);
     }
 
     /**
@@ -78,7 +78,7 @@ public class PaidMemberServiceImpl implements PaidMemberService {
      */
     @Override
     public String version(PaidMemberSetting config) {
-        return DigestUtil.sha256Hex(JSONUtil.toJsonStr(config));
+        return DigestUtil.sha256Hex(JsonUtil.toJson(config));
     }
 
     /**
@@ -118,7 +118,7 @@ public class PaidMemberServiceImpl implements PaidMemberService {
             entity = new Setting();
             entity.setId(SettingEnum.PAID_MEMBER_SETTING.name());
         }
-        entity.setSettingValue(JSONUtil.toJsonStr(config));
+        entity.setSettingValue(JsonUtil.toJson(config));
         if (!settings.saveUpdate(entity)) throw error("付费会员配置保存失败");
     }
 
@@ -145,7 +145,7 @@ public class PaidMemberServiceImpl implements PaidMemberService {
      */
     @Override
     public PaidMemberSetting snapshot(PaidMemberOrder order) {
-        return JSONUtil.toBean(order.getConfigSnapshot(), PaidMemberSetting.class);
+        return JsonUtil.parseObject(order.getConfigSnapshot(), PaidMemberSetting.class);
     }
 
     /**
@@ -230,7 +230,7 @@ public class PaidMemberServiceImpl implements PaidMemberService {
         order.setAmount(config.getPrice());
         order.setMonths(config.getMonths());
         order.setStatus("UNPAID");
-        order.setConfigSnapshot(JSONUtil.toJsonStr(config));
+        order.setConfigSnapshot(JsonUtil.toJson(config));
         order.setConfigVersion(version(config));
         order.setPayDeadline(new Date(System.currentTimeMillis() + 30 * 60 * 1000L));
         orders.insert(order);

@@ -1,6 +1,6 @@
 package cn.lili.controller.seller.common;
 
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.exception.ServiceException;
@@ -37,7 +37,7 @@ public class IMStoreController {
         String imUrl;
         try {
             Setting imSettingVal = settingService.get(SettingEnum.IM_SETTING.name());
-            ImSetting imSetting = JSONUtil.toBean(imSettingVal.getSettingValue(), ImSetting.class);
+            ImSetting imSetting = JsonUtil.parseObject(imSettingVal.getSettingValue(), ImSetting.class);
             imUrl = imSetting.getHttpUrl();
         } catch (Exception e) {
             throw new ServiceException(ResultCode.PLATFORM_NOT_SUPPORTED_IM);

@@ -1,7 +1,7 @@
 package cn.lili.modules.distribution.support;
 
 import cn.hutool.core.text.CharSequenceUtil;
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.modules.system.entity.dos.Setting;
@@ -32,7 +32,7 @@ public class DistributionInviteCardSettingSupport {
     public DistributionInviteCardSetting readSetting() {
         Setting setting = settingService.get(SettingEnum.DISTRIBUTION_INVITE_CARD_SETTING.name());
         if (setting != null && CharSequenceUtil.isNotBlank(setting.getSettingValue())) {
-            DistributionInviteCardSetting value = JSONUtil.toBean(
+            DistributionInviteCardSetting value = JsonUtil.parseObject(
                     setting.getSettingValue(), DistributionInviteCardSetting.class);
             if (value != null) {
                 normalize(value);
@@ -56,7 +56,7 @@ public class DistributionInviteCardSettingSupport {
             entity = new Setting();
             entity.setId(SettingEnum.DISTRIBUTION_INVITE_CARD_SETTING.name());
         }
-        entity.setSettingValue(JSONUtil.toJsonStr(setting));
+        entity.setSettingValue(JsonUtil.toJson(setting));
         settingService.saveUpdate(entity);
     }
 

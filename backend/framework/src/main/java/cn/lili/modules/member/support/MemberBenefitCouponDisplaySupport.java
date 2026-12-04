@@ -2,9 +2,7 @@ package cn.lili.modules.member.support;
 
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.text.CharSequenceUtil;
-import cn.hutool.json.JSONArray;
-import cn.hutool.json.JSONObject;
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.modules.member.entity.vo.MemberBenefitCouponItemVO;
 import cn.lili.modules.promotion.entity.dos.Coupon;
 import cn.lili.modules.promotion.entity.enums.CouponRangeDayEnum;
@@ -12,6 +10,7 @@ import cn.lili.modules.promotion.entity.enums.CouponTypeEnum;
 import cn.lili.modules.promotion.service.CouponService;
 
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.JsonNode;
 
 import java.util.ArrayList;
 import java.util.Date;
@@ -49,22 +48,22 @@ public class MemberBenefitCouponDisplaySupport {
         if (CharSequenceUtil.isBlank(benefitConfig)) {
             return list;
         }
-        JSONObject obj;
+        JsonNode obj;
         try {
-            obj = JSONUtil.parseObj(benefitConfig);
+            obj = JsonUtil.parseTree(benefitConfig);
         } catch (Exception e) {
             return list;
         }
-        JSONArray coupons = obj.getJSONArray("coupons");
-        if (coupons == null || coupons.isEmpty()) {
+        JsonNode coupons = obj == null ? null : obj.get("coupons");
+        if (coupons == null || !coupons.isArray() || coupons.size() == 0) {
             return list;
         }
         for (int i = 0; i < coupons.size(); i++) {
-            JSONObject item = coupons.getJSONObject(i);
-            if (item == null) {
+            JsonNode item = coupons.get(i);
+            if (item == null || !item.isObject()) {
                 continue;
             }
-            String couponId = item.getStr("couponId");
+            String couponId = JsonUtil.getText(item, "couponId");
             Integer quantity = this.parseCouponQuantity(item.get("quantity"));
             MemberBenefitCouponItemVO row = new MemberBenefitCouponItemVO();
             row.setCouponId(CharSequenceUtil.isNotBlank(couponId) ? couponId.trim() : null);
@@ -91,15 +90,18 @@ public class MemberBenefitCouponDisplaySupport {
      * @param qtyRaw 配置中的原始quantity值
      * @return 解析后的数量，缺失或字符串解析失败时为null
      */
-    private Integer parseCouponQuantity(Object qtyRaw) {
-        if (qtyRaw == null) {
+    private Integer parseCouponQuantity(JsonNode qtyRaw) {
+        if (qtyRaw == null || qtyRaw.isNull()) {
+            return null;
+        }
+        if (qtyRaw.isNumber()) {
+            return qtyRaw.asInt();
+        }
+        if (!qtyRaw.isString()) {
             return null;
         }
         try {
-            if (qtyRaw instanceof Number) {
-                return ((Number) qtyRaw).intValue();
-            }
-            return Integer.parseInt(qtyRaw.toString().trim());
+            return Integer.parseInt(qtyRaw.asString().trim());
         } catch (NumberFormatException e) {
             return null;
         }

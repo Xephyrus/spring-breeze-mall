@@ -1,7 +1,7 @@
 package cn.lili.event.impl;
 
 import cn.hutool.core.lang.Snowflake;
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.cache.Cache;
 import cn.lili.common.properties.RocketmqCustomProperties;
 import cn.lili.common.utils.SnowFlake;
@@ -184,7 +184,7 @@ class FullDiscountExecuteGiftOrderTest {
         CartVO cartVO = new CartVO();
         cartVO.setSn("P100");
         cartVO.setGiftItemList(Arrays.asList(item1, item2));
-        when(cache.getString(any())).thenReturn(JSONUtil.toJsonStr(cartVO));
+        when(cache.getString(any())).thenReturn(JsonUtil.toJson(cartVO));
 
         OrderMessage orderMessage = new OrderMessage();
         orderMessage.setOrderSn("P100");
@@ -235,7 +235,7 @@ class FullDiscountExecuteGiftOrderTest {
         CartVO cartVO = new CartVO();
         cartVO.setSn("P100");
         cartVO.setGiftItemList(List.of(item));
-        when(cache.getString(any())).thenReturn(JSONUtil.toJsonStr(cartVO));
+        when(cache.getString(any())).thenReturn(JsonUtil.toJson(cartVO));
 
         OrderMessage orderMessage = new OrderMessage();
         orderMessage.setOrderSn("P100");

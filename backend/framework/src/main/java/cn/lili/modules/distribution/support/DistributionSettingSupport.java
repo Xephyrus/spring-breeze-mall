@@ -1,6 +1,6 @@
 package cn.lili.modules.distribution.support;
 
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.modules.system.entity.dos.Setting;
@@ -31,7 +31,7 @@ public class DistributionSettingSupport {
         Setting setting = settingService.get(SettingEnum.DISTRIBUTION_SETTING.name());
         DistributionSetting distributionSetting = setting == null || setting.getSettingValue() == null
                 ? DistributionSetting.defaultSetting()
-                : JSONUtil.toBean(setting.getSettingValue(), DistributionSetting.class);
+                : JsonUtil.parseObject(setting.getSettingValue(), DistributionSetting.class);
         distributionSetting.applyDefaults();
         return distributionSetting;
     }
@@ -51,7 +51,7 @@ public class DistributionSettingSupport {
             entity = new Setting();
             entity.setId(SettingEnum.DISTRIBUTION_SETTING.name());
         }
-        entity.setSettingValue(JSONUtil.toJsonStr(setting));
+        entity.setSettingValue(JsonUtil.toJson(setting));
         settingService.saveUpdate(entity);
     }
 

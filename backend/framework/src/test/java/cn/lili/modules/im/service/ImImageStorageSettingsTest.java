@@ -1,6 +1,6 @@
 package cn.lili.modules.im.service;
 
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.modules.system.entity.dos.Setting;
 import cn.lili.modules.system.entity.dto.ImSetting;
@@ -86,7 +86,7 @@ class ImImageStorageSettingsTest {
         OssSetting common = new OssSetting();
         common.setAliyunOSSBucketName("common-bucket");
         Setting settingEntity = new Setting();
-        settingEntity.setSettingValue(JSONUtil.toJsonStr(common));
+        settingEntity.setSettingValue(JsonUtil.toJson(common));
 
         when(settingService.get(SettingEnum.OSS_SETTING.name())).thenReturn(settingEntity);
 
@@ -113,7 +113,7 @@ class ImImageStorageSettingsTest {
         imSetting.setImageOssAccessKeySecret("test-sk");
 
         Setting settingEntity = new Setting();
-        settingEntity.setSettingValue(JSONUtil.toJsonStr(imSetting));
+        settingEntity.setSettingValue(JsonUtil.toJson(imSetting));
         when(settingService.get(SettingEnum.IM_SETTING.name())).thenReturn(settingEntity);
 
         OssSetting oss = storageSettings.getStorage();

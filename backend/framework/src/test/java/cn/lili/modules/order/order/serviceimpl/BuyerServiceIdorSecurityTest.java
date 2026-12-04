@@ -1,6 +1,6 @@
 package cn.lili.modules.order.order.serviceimpl;
 
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
@@ -243,7 +243,7 @@ class BuyerServiceIdorSecurityTest {
         WechatPaymentSetting wechatPaymentSetting = new WechatPaymentSetting();
         wechatPaymentSetting.setMchId("mch-888");
         Setting settingPayment = new Setting();
-        settingPayment.setSettingValue(JSONUtil.toJsonStr(wechatPaymentSetting));
+        settingPayment.setSettingValue(JsonUtil.toJson(wechatPaymentSetting));
         when(settingService.get(SettingEnum.WECHAT_PAYMENT.name())).thenReturn(settingPayment);
 
         WechatTransferInfoVO vo = memberWithdrawApplyService.getWechatTransferInfo(WITHDRAW_APPLY_ID);

@@ -1,8 +1,8 @@
 package cn.lili.common.security.filter;
 
 import cn.hutool.core.io.IoUtil;
-import cn.hutool.json.JSONObject;
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
+import tools.jackson.databind.JsonNode;
 import jakarta.servlet.ReadListener;
 import jakarta.servlet.ServletInputStream;
 import jakarta.servlet.http.HttpServletRequest;
@@ -127,11 +127,11 @@ class XssFilterTest {
         ServletInputStream in = wrapper.getInputStream();
         String resultJson = IoUtil.read(in, StandardCharsets.UTF_8);
 
-        JSONObject obj = JSONUtil.parseObj(resultJson);
-        assertThat(obj.getStr("content")).isEmpty();
+        JsonNode obj = JsonUtil.parseTree(resultJson);
+        assertThat(JsonUtil.getText(obj, "content")).isEmpty();
         // 实体编码不能还原成真实的 <script>
-        assertThat(obj.getStr("title")).doesNotContain("<script>");
-        assertThat(obj.getInt("count")).isEqualTo(10);
+        assertThat(JsonUtil.getText(obj, "title")).doesNotContain("<script>");
+        assertThat(JsonUtil.getInt(obj, "count")).isEqualTo(10);
     }
 
     /**

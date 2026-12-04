@@ -1,6 +1,6 @@
 package cn.lili.timetask.handler.impl.hotwords;
 
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.cache.Cache;
 import cn.lili.cache.CachePrefix;
 import cn.lili.modules.search.entity.dos.HotWordsHistory;
@@ -71,7 +71,7 @@ public class HotWordsEveryDayTaskExecute implements EveryDayExecute {
         if (setting == null) {
             return;
         }
-        HotWordsSetting hotWordsSetting = JSONUtil.toBean(setting.getSettingValue(), HotWordsSetting.class);
+        HotWordsSetting hotWordsSetting = JsonUtil.parseObject(setting.getSettingValue(), HotWordsSetting.class);
         List<HotWordsSettingItem> hotWordsSettingItems = hotWordsSetting.getHotWordsSettingItems();
         if (hotWordsSettingItems != null && !hotWordsSettingItems.isEmpty()) {
             for (HotWordsSettingItem hotWordsSettingItem : hotWordsSettingItems) {

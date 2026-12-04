@@ -10,7 +10,7 @@ import cn.lili.modules.promotion.service.PickupCardRuleService;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.json.JsonMapper;
+import cn.lili.common.utils.JsonUtil;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -32,7 +32,7 @@ class GiftCardCashActivityDetailTest {
 
     /** Jackson 3 的 mapper；拿掉 Jackson 2 依赖后仍能断言序列化结果 */
 
-    private static final JsonMapper JSON_MAPPER = JsonMapper.builder().build();
+    
 
 
     private GiftCardCashServiceImpl service;
@@ -76,7 +76,7 @@ class GiftCardCashActivityDetailTest {
         when(pickupCardRuleService.goods(activity.getPickupSkuIds())).thenReturn(List.of(goods));
 
         GiftCardCashActivityVO detail = service.getActivity("activity");
-        JsonNode json = JSON_MAPPER.valueToTree(detail);
+        JsonNode json = JsonUtil.mapper().valueToTree(detail);
 
         assertThat(json.path("id").asString()).isEqualTo("activity");
         assertThat(json.path("giftCardName").asString()).isEqualTo("活动名称");
@@ -118,7 +118,7 @@ class GiftCardCashActivityDetailTest {
         request.setPageSize(20);
 
         IPage<GiftCardCashActivityVO> result = service.pageActivity(null, request);
-        JsonNode json = JSON_MAPPER.valueToTree(result);
+        JsonNode json = JsonUtil.mapper().valueToTree(result);
 
         assertThat(result.getCurrent()).isEqualTo(2);
         assertThat(result.getSize()).isEqualTo(20);

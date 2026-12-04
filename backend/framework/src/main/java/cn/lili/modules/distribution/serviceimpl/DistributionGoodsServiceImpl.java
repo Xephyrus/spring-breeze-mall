@@ -2,7 +2,7 @@ package cn.lili.modules.distribution.serviceimpl;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.text.CharSequenceUtil;
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
@@ -569,7 +569,7 @@ public class DistributionGoodsServiceImpl extends ServiceImpl<DistributionGoodsM
         if (setting == null || CharSequenceUtil.isBlank(setting.getSettingValue())) {
             return sharePath;
         }
-        BaseSetting baseSetting = JSONUtil.toBean(setting.getSettingValue(), BaseSetting.class);
+        BaseSetting baseSetting = JsonUtil.parseObject(setting.getSettingValue(), BaseSetting.class);
         String wapAddress = baseSetting == null ? null : baseSetting.getStaticPageWapAddress();
         if (CharSequenceUtil.isBlank(wapAddress)) {
             return sharePath;

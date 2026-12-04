@@ -1,7 +1,7 @@
 package cn.lili.common.properties;
 
 import cn.hutool.core.text.CharSequenceUtil;
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.cache.Cache;
 import cn.lili.cache.CachePrefix;
 import cn.lili.common.sensitive.SensitiveFilterScene;
@@ -55,7 +55,7 @@ public class SystemSettingProperties {
             if (settingService != null) {
                 Setting setting = settingService.get(SettingEnum.SECURITY_SETTING.name());
                 if (setting != null && CharSequenceUtil.isNotBlank(setting.getSettingValue())) {
-                    return JSONUtil.toBean(setting.getSettingValue(), SecuritySetting.class);
+                    return JsonUtil.parseObject(setting.getSettingValue(), SecuritySetting.class);
                 }
             }
         } catch (Exception ignored) {
@@ -102,7 +102,7 @@ public class SystemSettingProperties {
             if (cache != null) {
                 String cacheValue = cache.getString(cacheKey);
                 if (CharSequenceUtil.isNotBlank(cacheValue)) {
-                    return JSONUtil.toBean(cacheValue, SensitiveWordsSetting.class);
+                    return JsonUtil.parseObject(cacheValue, SensitiveWordsSetting.class);
                 }
             }
             SettingService settingService = SpringContextUtil.getBean(SettingService.class);
@@ -112,7 +112,7 @@ public class SystemSettingProperties {
                     if (cache != null) {
                         cache.put(cacheKey, setting.getSettingValue(), SENSITIVE_WORDS_SETTING_CACHE_TIME);
                     }
-                    return JSONUtil.toBean(setting.getSettingValue(), SensitiveWordsSetting.class);
+                    return JsonUtil.parseObject(setting.getSettingValue(), SensitiveWordsSetting.class);
                 }
             }
         } catch (Exception ignored) {

@@ -1,6 +1,5 @@
 package cn.lili.modules.member.util;
 
-import cn.hutool.json.JSONObject;
 import cn.lili.common.exception.ServiceException;
 import org.junit.jupiter.api.Test;
 import java.math.BigDecimal;
@@ -49,14 +48,14 @@ class MemberBenefitRulesTest {
         for(String json : new String[]{"{\"grantRule\":\"INVALID\"}","{\"grantRule\":\"PERIOD\",\"periodMonths\":0}","{\"grantRule\":\"MONTHLY\",\"grantDay\":1.5}"}) {
             assertThatThrownBy(()->MemberBenefitRules.validateSchedule(MemberBenefitRules.config(json))).isInstanceOf(ServiceException.class);
         }
-        assertThatThrownBy(()->MemberBenefitRules.number(new JSONObject("{\"giftPoint\":1.5}"),"giftPoint",BigDecimal.ZERO,BigDecimal.valueOf(99999),0)).isInstanceOf(ServiceException.class);
+        assertThatThrownBy(()->MemberBenefitRules.number(MemberBenefitRules.config("{\"giftPoint\":1.5}"),"giftPoint",BigDecimal.ZERO,BigDecimal.valueOf(99999),0)).isInstanceOf(ServiceException.class);
     }
     /**
      * 验证旧配置未填写发放规则时按ONCE处理，积分倍率允许合法小数，例如1.5倍。
      */
     @Test void acceptsLegacyOnceAndDecimalMultiplier() {
-        assertThat(MemberBenefitRules.cycle(new JSONObject(),LocalDate.now(),LocalDate.now())).isEqualTo("ONCE");
-        assertThat(MemberBenefitRules.number(new JSONObject("{\"multiplier\":1.5}"),"multiplier",BigDecimal.ONE,BigDecimal.valueOf(100),2)).isEqualByComparingTo("1.5");
+        assertThat(MemberBenefitRules.cycle(MemberBenefitRules.config("{}"),LocalDate.now(),LocalDate.now())).isEqualTo("ONCE");
+        assertThat(MemberBenefitRules.number(MemberBenefitRules.config("{\"multiplier\":1.5}"),"multiplier",BigDecimal.ONE,BigDecimal.valueOf(100),2)).isEqualByComparingTo("1.5");
     }
     /**
      * 验证权益富文本清理保留可展示正文，同时去除脚本标签、事件属性和javascript协议链接。

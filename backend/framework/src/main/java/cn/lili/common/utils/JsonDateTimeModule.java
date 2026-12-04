@@ -4,7 +4,7 @@ import tools.jackson.core.JacksonException;
 import tools.jackson.core.JsonGenerator;
 import tools.jackson.core.JsonParser;
 import tools.jackson.core.JsonToken;
-import tools.jackson.databind.DatabindException;
+import tools.jackson.databind.exc.InvalidFormatException;
 import tools.jackson.databind.DeserializationContext;
 import tools.jackson.databind.SerializationContext;
 import tools.jackson.databind.ValueDeserializer;
@@ -17,6 +17,7 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.time.format.ResolverStyle;
 import java.util.Date;
 
 /**
@@ -41,6 +42,17 @@ final class JsonDateTimeModule {
     private JsonDateTimeModule() {
     }
 
+    /** 严格解析：`uuuu` + STRICT 才会拒绝 2026-02-30 这种不存在的日期 */
+    private static final class DateFormats {
+        private static final DateTimeFormatter DATE_TIME =
+                DateTimeFormatter.ofPattern("uuuu-MM-dd HH:mm:ss").withResolverStyle(ResolverStyle.STRICT);
+        private static final DateTimeFormatter DATE =
+                DateTimeFormatter.ofPattern("uuuu-MM-dd").withResolverStyle(ResolverStyle.STRICT);
+
+        private DateFormats() {
+        }
+    }
+
     static SimpleModule create() {
         SimpleModule module = new SimpleModule("lili-json-date");
         module.addSerializer(Date.class, new DateSerializer());
@@ -57,7 +69,7 @@ final class JsonDateTimeModule {
         private final DateTimeFormatter formatter;
 
         private DateSerializer() {
-            this.formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss").withZone(ZONE);
+            this.formatter = DateFormats.DATE_TIME.withZone(ZONE);
         }
 
         @Override
@@ -80,7 +92,7 @@ final class JsonDateTimeModule {
         private final DateTimeFormatter formatter;
 
         private DateDeserializer() {
-            this.formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss").withZone(ZONE);
+            this.formatter = DateFormats.DATE_TIME.withZone(ZONE);
         }
 
         @Override
@@ -99,14 +111,14 @@ final class JsonDateTimeModule {
                 try {
                     return Date.from(Instant.parse(text));
                 } catch (DateTimeParseException ex) {
-                    throw DatabindException.from(ctxt, "无法解析日期: " + text, ex);
+                    throw InvalidFormatException.from(parser, "无法解析日期: " + text, text, Date.class);
                 }
             }
         }
     }
 
     private static final class LocalDateTimeSerializer extends ValueSerializer<LocalDateTime> {
-        private final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+        private final DateTimeFormatter formatter = DateFormats.DATE_TIME;
 
         @Override
         public void serialize(LocalDateTime value, JsonGenerator gen, SerializationContext ctxt) throws JacksonException {
@@ -140,14 +152,14 @@ final class JsonDateTimeModule {
                 try {
                     return LocalDateTime.parse(text);
                 } catch (DateTimeParseException ex) {
-                    throw DatabindException.from(ctxt, "无法解析时间: " + text, ex);
+                    throw InvalidFormatException.from(parser, "无法解析时间: " + text, text, LocalDateTime.class);
                 }
             }
         }
     }
 
     private static final class LocalDateSerializer extends ValueSerializer<LocalDate> {
-        private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+        private static final DateTimeFormatter FORMATTER = DateFormats.DATE;
 
         @Override
         public void serialize(LocalDate value, JsonGenerator gen, SerializationContext ctxt) throws JacksonException {
@@ -177,7 +189,7 @@ final class JsonDateTimeModule {
             try {
                 return LocalDate.parse(text, FORMATTER);
             } catch (DateTimeParseException ex) {
-                throw DatabindException.from(ctxt, "无法解析日期: " + text, ex);
+                throw InvalidFormatException.from(parser, "无法解析日期: " + text, text, LocalDate.class);
             }
         }
     }

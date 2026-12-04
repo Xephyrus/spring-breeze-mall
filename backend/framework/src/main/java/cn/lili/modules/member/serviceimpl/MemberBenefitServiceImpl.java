@@ -1,6 +1,7 @@
 package cn.lili.modules.member.serviceimpl;
 
 import cn.hutool.core.text.CharSequenceUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.enums.SwitchEnum;
 import cn.lili.common.exception.ServiceException;
@@ -459,7 +460,10 @@ public class MemberBenefitServiceImpl extends ServiceImpl<MemberBenefitMapper, M
     public BigDecimal getPointMultiplier(String memberId) {
         return Stream.concat(getCurrentMemberBenefits(memberId).getBenefits().stream(), paidMembers.activeBenefits(memberId).stream())
                 .filter(b -> MemberBenefitTypeEnum.POINT_MULTIPLIER.name().equals(b.getBenefitType()))
-                .map(b -> MemberBenefitRules.config(b.getBenefitConfig()).getBigDecimal("multiplier", BigDecimal.ONE))
+                .map(b -> {
+                    String multiplier = JsonUtil.getText(MemberBenefitRules.config(b.getBenefitConfig()), "multiplier");
+                    return multiplier == null || multiplier.isBlank() ? BigDecimal.ONE : new BigDecimal(multiplier);
+                })
                 .max(BigDecimal::compareTo).orElse(BigDecimal.ONE);
     }
 

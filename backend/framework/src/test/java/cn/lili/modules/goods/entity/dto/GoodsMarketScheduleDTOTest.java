@@ -4,7 +4,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import tools.jackson.databind.exc.InvalidFormatException;
-import tools.jackson.databind.json.JsonMapper;
+import cn.lili.common.utils.JsonUtil;
 
 import java.time.OffsetDateTime;
 
@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class GoodsMarketScheduleDTOTest {
 
-    private final JsonMapper mapper = JsonMapper.builder().build();
+    
 
     /**
      * 验证前端日期时间字符串按东八区解析，并保留商品ID及计划类型
@@ -25,7 +25,7 @@ class GoodsMarketScheduleDTOTest {
     void acceptsFrontendDateTimeInChinaTimeZone(String time) {
         String json = "{\"goodsIds\":[\"goods-1\"],\"status\":\"UPPER\",\"triggerTime\":\"" + time + "\"}";
 
-        GoodsMarketScheduleDTO dto = mapper.readValue(json, GoodsMarketScheduleDTO.class);
+        GoodsMarketScheduleDTO dto = JsonUtil.parseObject(json, GoodsMarketScheduleDTO.class);
 
         assertThat(dto.getTriggerTime().toInstant())
                 .isEqualTo(OffsetDateTime.parse(time.replace(' ', 'T') + "+08:00").toInstant());
@@ -39,7 +39,7 @@ class GoodsMarketScheduleDTOTest {
     @Test
     void stillAcceptsEpochMilliseconds() {
         long timestamp = OffsetDateTime.parse("2026-11-12T00:00:00+08:00").toInstant().toEpochMilli();
-        GoodsMarketScheduleDTO dto = mapper.readValue("{\"triggerTime\":" + timestamp + "}", GoodsMarketScheduleDTO.class);
+        GoodsMarketScheduleDTO dto = JsonUtil.parseObject("{\"triggerTime\":" + timestamp + "}", GoodsMarketScheduleDTO.class);
 
         assertThat(dto.getTriggerTime().getTime()).isEqualTo(timestamp);
     }
@@ -53,6 +53,6 @@ class GoodsMarketScheduleDTOTest {
     @ValueSource(strings = {"not-a-date", "2026-02-30 00:00:00"})
     void rejectsInvalidDates(String time) {
         assertThrows(InvalidFormatException.class,
-                () -> mapper.readValue("{\"triggerTime\":\"" + time + "\"}", GoodsMarketScheduleDTO.class));
+                () -> JsonUtil.parseObject("{\"triggerTime\":\"" + time + "\"}", GoodsMarketScheduleDTO.class));
     }
 }

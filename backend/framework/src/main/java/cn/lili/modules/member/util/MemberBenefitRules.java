@@ -1,9 +1,10 @@
 package cn.lili.modules.member.util;
 
-import cn.hutool.json.JSONObject;
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
+import tools.jackson.databind.JsonNode;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
@@ -39,9 +40,13 @@ public final class MemberBenefitRules {
      * @return 配置对象
      * @throws ServiceException 非空配置无法解析为JSON对象
      */
-    public static JSONObject config(String json) {
+    public static JsonNode config(String json) {
         try {
-            return json == null || json.isBlank() ? new JSONObject() : JSONUtil.parseObj(json);
+            if (json == null || json.isBlank()) {
+                return JsonUtil.parseTree("{}");
+            }
+            JsonNode parsed = JsonUtil.parseTree(json);
+            return parsed == null ? JsonUtil.parseTree("{}") : parsed;
         } catch (Exception e) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "权益配置不是合法JSON");
         }
@@ -58,9 +63,9 @@ public final class MemberBenefitRules {
      * @return 合法数值
      * @throws ServiceException 字段缺失、非数字、越界或超出精度
      */
-    public static BigDecimal number(JSONObject config, String key, BigDecimal min, BigDecimal max, int scale) {
+    public static BigDecimal number(JsonNode config, String key, BigDecimal min, BigDecimal max, int scale) {
         try {
-            BigDecimal value = new BigDecimal(String.valueOf(config.get(key)));
+            BigDecimal value = new BigDecimal(config.get(key).asString());
             if (value.compareTo(min) < 0 || value.compareTo(max) > 0 || value.stripTrailingZeros().scale() > scale) {
                 throw new IllegalArgumentException();
             }
@@ -76,8 +81,8 @@ public final class MemberBenefitRules {
      * @param config 权益扩展配置
      * @throws ServiceException 发放类型、日期或周期月数非法
      */
-    public static void validateSchedule(JSONObject config) {
-        String rule = config.getStr("grantRule", "ONCE");
+    public static void validateSchedule(JsonNode config) {
+        String rule = grantRule(config);
         switch (rule) {
             case "ONCE": break;
             case "MONTHLY": number(config, "grantDay", BigDecimal.ONE, BigDecimal.valueOf(31), 0); break;
@@ -96,19 +101,27 @@ public final class MemberBenefitRules {
      * @param today 当前业务日期，由调用方按上海时区转换
      * @return ONCE、MONTH:年月或PERIOD:月数:区间编号；资格尚未开始或本月尚未到期时为null
      */
-    public static String cycle(JSONObject config, LocalDate reached, LocalDate today) {
+    public static String cycle(JsonNode config, LocalDate reached, LocalDate today) {
         if (today.isBefore(reached)) return null;
-        String rule = config.getStr("grantRule", "ONCE");
+        String rule = grantRule(config);
         if ("ONCE".equals(rule)) return "ONCE";
         if ("MONTHLY".equals(rule)) {
-            int day = Math.min(config.getInt("grantDay"), today.lengthOfMonth());
+            int day = Math.min(JsonUtil.getInt(config, "grantDay"), today.lengthOfMonth());
             LocalDate due = today.withDayOfMonth(day);
             return today.isBefore(due) || due.isBefore(reached) ? null : "MONTH:" + YearMonth.from(today);
         }
-        int months = config.getInt("periodMonths");
+        int months = JsonUtil.getInt(config, "periodMonths");
         long elapsed = ChronoUnit.MONTHS.between(YearMonth.from(reached), YearMonth.from(today));
         long index = elapsed / months;
         if (today.isBefore(reached.plusMonths(index * months))) index--;
         return index < 0 ? null : "PERIOD:" + months + ":" + index;
+    }
+
+    /**
+     * 发放规则缺省为ONCE，与历史配置（未写 grantRule）保持兼容。
+     */
+    private static String grantRule(JsonNode config) {
+        String rule = JsonUtil.getText(config, "grantRule");
+        return rule == null ? "ONCE" : rule;
     }
 }

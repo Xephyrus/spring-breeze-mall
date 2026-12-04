@@ -2,8 +2,7 @@ package cn.lili.modules.appointment.support;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.text.CharSequenceUtil;
-import cn.hutool.json.JSONObject;
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.utils.SnowFlake;
@@ -30,9 +29,12 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.JsonNode;
 
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -195,11 +197,11 @@ public class AppointmentCheckoutSupport {
         if (config == null || CharSequenceUtil.isBlank(config.getConfigJson())) {
             return null;
         }
-        JSONObject json = JSONUtil.parseObj(config.getConfigJson());
-        if (!json.getBool("serviceAreaEnabled", false)) {
+        JsonNode json = JsonUtil.parseTree(config.getConfigJson());
+        if (!Boolean.TRUE.equals(JsonUtil.getBool(json, "serviceAreaEnabled"))) {
             return null;
         }
-        List<List<double[]>> polygons = AppointmentGeoFence.parsePolygons(json.getStr("serviceAreaGeo"));
+        List<List<double[]>> polygons = AppointmentGeoFence.parsePolygons(JsonUtil.getText(json, "serviceAreaGeo"));
         return polygons.isEmpty() ? null : polygons;
     }
 
@@ -254,10 +256,10 @@ public class AppointmentCheckoutSupport {
         if (goodsExt == null) {
             return null;
         }
-        JSONObject json = new JSONObject();
-        json.set("cancelMode", goodsExt.getCancelMode());
-        json.set("cancelHours", goodsExt.getCancelHours());
-        return json.toString();
+        Map<String, Object> json = new LinkedHashMap<>();
+        json.put("cancelMode", goodsExt.getCancelMode());
+        json.put("cancelHours", goodsExt.getCancelHours());
+        return JsonUtil.toJson(json);
     }
 
     /**

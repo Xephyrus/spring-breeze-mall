@@ -1,7 +1,7 @@
 package cn.lili.modules.order.order.support;
 
 import cn.hutool.core.text.CharSequenceUtil;
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.event.TransactionCommitSendMQEvent;
 import cn.lili.common.properties.RocketmqCustomProperties;
 import cn.lili.message.LiliMessageTemplate;
@@ -157,7 +157,7 @@ public class ECouponOrderLifecycleSupport {
         }
         if (!completed.isEmpty()) {
             messages.asyncSend(mqProperties.getGoodsTopic() + ":" + GoodsTagsEnum.BUY_GOODS_COMPLETE.name(),
-                    JSONUtil.toJsonStr(completed), MessageSendCallbackBuilder.commonCallback());
+                    JsonUtil.toJson(completed), MessageSendCallbackBuilder.commonCallback());
         }
     }
 
@@ -171,7 +171,7 @@ public class ECouponOrderLifecycleSupport {
         if (setting == null || CharSequenceUtil.isBlank(setting.getSettingValue())) {
             return;
         }
-        OrderSetting config = JSONUtil.toBean(setting.getSettingValue(), OrderSetting.class);
+        OrderSetting config = JsonUtil.parseObject(setting.getSettingValue(), OrderSetting.class);
         if (config == null || config.getCloseComplaint() > 0) {
             return;
         }
@@ -190,6 +190,6 @@ public class ECouponOrderLifecycleSupport {
         message.setOrderSn(orderSn);
         message.setNewStatus(status);
         events.publishEvent(new TransactionCommitSendMQEvent("发送订单状态变更MQ消息",
-                mqProperties.getOrderTopic(), OrderTagsEnum.STATUS_CHANGE.name(), JSONUtil.toJsonStr(message)));
+                mqProperties.getOrderTopic(), OrderTagsEnum.STATUS_CHANGE.name(), JsonUtil.toJson(message)));
     }
 }

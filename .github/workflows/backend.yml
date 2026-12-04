@@ -68,6 +68,11 @@ jobs:
       - name: Check JSON dependencies
         run: node backend/scripts/check-json-deps.mjs
 
+      # JSON 入口守门：禁止 Hutool JSON / fastjson，禁止在 JsonUtil 之外自建 ObjectMapper
+      # （把「JSON 只有一种做法」变成 CI 能拦住的规则，而不是靠口头约定）
+      - name: Check JSON entry points
+        run: node backend/scripts/check-json-imports.mjs
+
       # 四个模块一起跑：framework 871 例 + manager-api 96 + buyer-api 58 + im-api 19
       # framework 是共享层、测试最密（约 1 分钟）；三个 api 模块此前从未进 CI。
       # 说明：

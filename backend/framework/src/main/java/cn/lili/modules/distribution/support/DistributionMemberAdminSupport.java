@@ -1,7 +1,7 @@
 package cn.lili.modules.distribution.support;
 
 import cn.hutool.core.text.CharSequenceUtil;
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.context.UserContext;
@@ -243,7 +243,7 @@ public class DistributionMemberAdminSupport {
         }
         try {
             List<DistributionRecruitApplyFormItemSnapshot> items =
-                    JSONUtil.toList(applyFormSnapshot, DistributionRecruitApplyFormItemSnapshot.class);
+                    JsonUtil.parseArray(applyFormSnapshot, DistributionRecruitApplyFormItemSnapshot.class);
             return items == null ? Collections.emptyList() : items;
         } catch (Exception e) {
             return Collections.emptyList();

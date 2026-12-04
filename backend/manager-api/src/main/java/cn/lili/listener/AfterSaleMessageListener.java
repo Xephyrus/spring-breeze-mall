@@ -1,6 +1,6 @@
 package cn.lili.listener;
 
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.event.AfterSaleStatusChangeEvent;
 import cn.lili.modules.order.aftersale.entity.dos.AfterSale;
 import cn.lili.message.QueueMessage;
@@ -30,7 +30,7 @@ public class AfterSaleMessageListener {
         if (AfterSaleTagsEnum.valueOf(messageExt.getTags()) == AfterSaleTagsEnum.AFTER_SALE_STATUS_CHANGE) {
             for (AfterSaleStatusChangeEvent afterSaleStatusChangeEvent : afterSaleStatusChangeEvents) {
                 try {
-                    AfterSale afterSale = JSONUtil.toBean(new String(messageExt.getBody()), AfterSale.class);
+                    AfterSale afterSale = JsonUtil.parseObject(new String(messageExt.getBody()), AfterSale.class);
                     afterSaleStatusChangeEvent.afterSaleStatusChange(afterSale);
                 } catch (Exception e) {
                     log.error("售后{},在{}业务中，状态修改事件执行异常",

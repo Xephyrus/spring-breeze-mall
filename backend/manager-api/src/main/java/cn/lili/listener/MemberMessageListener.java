@@ -1,6 +1,6 @@
 package cn.lili.listener;
 
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.event.*;
 import cn.lili.modules.connect.entity.dto.MemberConnectLoginMessage;
 import cn.lili.modules.member.entity.dos.Member;
@@ -63,7 +63,7 @@ public class MemberMessageListener {
             case MEMBER_REGISTER:
                 for (MemberRegisterEvent memberRegisterEvent : memberSignEvents) {
                     try {
-                        Member member = JSONUtil.toBean(new String(messageExt.getBody()), Member.class);
+                        Member member = JsonUtil.parseObject(new String(messageExt.getBody()), Member.class);
                         memberRegisterEvent.memberRegister(member);
                     } catch (Exception e) {
                         log.error("客户{},在{}业务中，状态修改事件执行异常",
@@ -78,7 +78,7 @@ public class MemberMessageListener {
 
                 for (MemberLoginEvent memberLoginEvent : memberLoginEvents) {
                     try {
-                        Member member = JSONUtil.toBean(new String(messageExt.getBody()), Member.class);
+                        Member member = JsonUtil.parseObject(new String(messageExt.getBody()), Member.class);
                         memberLoginEvent.memberLogin(member);
                     } catch (Exception e) {
                         log.error("客户{},在{}业务中，状态修改事件执行异常",
@@ -90,14 +90,14 @@ public class MemberMessageListener {
                 break;
             //客户签到
             case MEMBER_SING:
-                MemberSign memberSign = JSONUtil.toBean(new String(messageExt.getBody()), MemberSign.class);
+                MemberSign memberSign = JsonUtil.parseObject(new String(messageExt.getBody()), MemberSign.class);
                 memberSignService.memberSignSendPoint(memberSign.getMemberId(), memberSign.getSignDay());
                 break;
             //客户积分变动
             case MEMBER_POINT_CHANGE:
                 for (MemberPointChangeEvent memberPointChangeEvent : memberPointChangeEvents) {
                     try {
-                        MemberPointMessage memberPointMessage = JSONUtil.toBean(new String(messageExt.getBody()), MemberPointMessage.class);
+                        MemberPointMessage memberPointMessage = JsonUtil.parseObject(new String(messageExt.getBody()), MemberPointMessage.class);
                         memberPointChangeEvent.memberPointChange(memberPointMessage);
                     } catch (Exception e) {
                         log.error("客户{},在{}业务中，状态修改事件执行异常",
@@ -111,7 +111,7 @@ public class MemberMessageListener {
             case MEMBER_INFO_EDIT:
                 for (MemberInfoChangeEvent memberInfoChangeEvent : memberInfoChangeEvents) {
                     try {
-                        Member member = JSONUtil.toBean(new String(messageExt.getBody()), Member.class);
+                        Member member = JsonUtil.parseObject(new String(messageExt.getBody()), Member.class);
                         memberInfoChangeEvent.memberInfoChange(member);
                     } catch (Exception e) {
                         log.error("客户{},在{}业务中，提现事件执行异常",
@@ -125,7 +125,7 @@ public class MemberMessageListener {
             case MEMBER_WITHDRAWAL:
                 for (MemberWithdrawalEvent memberWithdrawalEvent : memberWithdrawalEvents) {
                     try {
-                        MemberWithdrawalMessage memberWithdrawalMessage = JSONUtil.toBean(new String(messageExt.getBody()), MemberWithdrawalMessage.class);
+                        MemberWithdrawalMessage memberWithdrawalMessage = JsonUtil.parseObject(new String(messageExt.getBody()), MemberWithdrawalMessage.class);
                         memberWithdrawalEvent.memberWithdrawal(memberWithdrawalMessage);
                     } catch (Exception e) {
                         log.error("客户{},在{}业务中，提现事件执行异常",
@@ -139,7 +139,7 @@ public class MemberMessageListener {
             case MEMBER_CONNECT_LOGIN:
                 for (MemberConnectLoginEvent memberConnectLoginEvent : memberConnectLoginEvents) {
                     try {
-                        MemberConnectLoginMessage memberConnectLoginMessage = JSONUtil.toBean(new String(messageExt.getBody()), MemberConnectLoginMessage.class);
+                        MemberConnectLoginMessage memberConnectLoginMessage = JsonUtil.parseObject(new String(messageExt.getBody()), MemberConnectLoginMessage.class);
                         memberConnectLoginEvent.memberConnectLogin(memberConnectLoginMessage.getMember(), memberConnectLoginMessage.getConnectAuthUser());
                     } catch (Exception e) {
                         log.error("客户{},在{}业务中，状态修改事件执行异常",

@@ -1,6 +1,6 @@
 package cn.lili.modules.order.order.serviceimpl;
 
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.cache.Cache;
 import cn.lili.cache.CachePrefix;
 import cn.lili.common.enums.ResultCode;
@@ -99,7 +99,7 @@ public class TradeServiceImpl extends ServiceImpl<TradeMapper, Trade> implements
         //砍价订单处理
         bargainPretreatment(tradeDTO);
         //写入缓存，给消费者调用
-        cache.put(key, JSONUtil.toJsonStr(tradeDTO));
+        cache.put(key, JsonUtil.toJson(tradeDTO));
         applicationEventPublisher.publishEvent(new TransactionCommitSendMQEvent("订单创建消息", rocketmqCustomProperties.getOrderTopic(),
                 OrderTagsEnum.ORDER_CREATE.name(), key));
         return trade;

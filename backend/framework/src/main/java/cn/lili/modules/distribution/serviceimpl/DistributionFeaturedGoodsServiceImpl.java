@@ -3,7 +3,7 @@ package cn.lili.modules.distribution.serviceimpl;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.modules.distribution.entity.dos.DistributionGoods;
@@ -25,6 +25,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.JsonNode;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -240,7 +241,7 @@ public class DistributionFeaturedGoodsServiceImpl implements DistributionFeature
         // 优先读取独立配置项，兼容旧版 DISTRIBUTION_SETTING 内嵌节点
         Setting setting = settingService.get(SettingEnum.DISTRIBUTION_FEATURED_GOODS_SETTING.name());
         if (setting != null && setting.getSettingValue() != null) {
-            DistributionFeaturedGoodsSetting value = JSONUtil.toBean(setting.getSettingValue(), DistributionFeaturedGoodsSetting.class);
+            DistributionFeaturedGoodsSetting value = JsonUtil.parseObject(setting.getSettingValue(), DistributionFeaturedGoodsSetting.class);
             normalizeSetting(value);
             return value;
         }
@@ -262,11 +263,16 @@ public class DistributionFeaturedGoodsServiceImpl implements DistributionFeature
         if (setting == null || setting.getSettingValue() == null) {
             return null;
         }
-        cn.hutool.json.JSONObject json = JSONUtil.parseObj(setting.getSettingValue());
-        if (!json.containsKey("featuredGoods") || json.get("featuredGoods") == null) {
+        JsonNode json = JsonUtil.parseTree(setting.getSettingValue());
+        if (json == null || !json.has("featuredGoods")) {
             return null;
         }
-        return json.getBean("featuredGoods", DistributionFeaturedGoodsSetting.class);
+        // 走文本再反序列化，兼容节点为对象或 JSON 字符串两种历史写法
+        String featuredGoods = JsonUtil.getText(json, "featuredGoods");
+        if (featuredGoods == null) {
+            return null;
+        }
+        return JsonUtil.parseObject(featuredGoods, DistributionFeaturedGoodsSetting.class);
     }
 
     /**
@@ -280,7 +286,7 @@ public class DistributionFeaturedGoodsServiceImpl implements DistributionFeature
             entity = new Setting();
             entity.setId(SettingEnum.DISTRIBUTION_FEATURED_GOODS_SETTING.name());
         }
-        entity.setSettingValue(JSONUtil.toJsonStr(setting));
+        entity.setSettingValue(JsonUtil.toJson(setting));
         settingService.saveUpdate(entity);
     }
 

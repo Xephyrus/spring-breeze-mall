@@ -1,6 +1,6 @@
 package cn.lili.trigger.interfaces.impl;
 
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.cache.Cache;
 import cn.lili.message.MessageSendCallbackBuilder;
 import cn.lili.trigger.delay.queue.PromotionDelayQueue;
@@ -44,7 +44,7 @@ public class RocketmqTimerTrigger implements TimeTrigger {
         String generateKey = DelayQueueTools.generateKey(timeTriggerMsg.getTriggerExecutor(), timeTriggerMsg.getTriggerTime(), uniqueKey);
         this.cache.put(generateKey, 1);
         //设置延时任务
-        if (Boolean.TRUE.equals(promotionDelayQueue.addJob(JSONUtil.toJsonStr(timeTriggerMsg), timeTriggerMsg.getTriggerTime()))) {
+        if (Boolean.TRUE.equals(promotionDelayQueue.addJob(JsonUtil.toJson(timeTriggerMsg), timeTriggerMsg.getTriggerTime()))) {
             log.info("延时任务标识： {}", generateKey);
             log.info("定时执行在【" + DateUtil.toString(timeTriggerMsg.getTriggerTime(), "yyyy-MM-dd HH:mm:ss") + "】，消费【" + timeTriggerMsg.getParam().toString() + "】");
         } else {

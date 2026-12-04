@@ -2,8 +2,7 @@ package cn.lili.modules.appointment.support;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.text.CharSequenceUtil;
-import cn.hutool.json.JSONObject;
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.utils.SnowFlake;
@@ -25,6 +24,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.JsonNode;
 
 import java.util.*;
 
@@ -120,16 +120,17 @@ public class AppointmentConfigSupport {
      */
     public Map<String, Object> getOnSiteSettings(String storeId) {
         AppointmentStoreConfig config = loadStoreConfig(storeId, AppointmentServiceModeEnum.ON_SITE.name());
-        JSONObject json = config == null || CharSequenceUtil.isBlank(config.getConfigJson())
-                ? new JSONObject() : JSONUtil.parseObj(config.getConfigJson());
+        JsonNode json = config == null || CharSequenceUtil.isBlank(config.getConfigJson())
+                ? null : JsonUtil.parseTree(config.getConfigJson());
         Map<String, Object> form = new LinkedHashMap<>();
         form.put("userBooking", true);
         form.put("acceptOrder", config == null || !Boolean.FALSE.equals(config.getAcceptOrderEnabled()));
-        form.put("onSiteCheckin", json.getBool("onSiteCheckin", true));
-        form.put("serviceEvidence", json.getBool("serviceEvidence", false));
+        form.put("onSiteCheckin", booleanValue(json, "onSiteCheckin", true));
+        form.put("serviceEvidence", booleanValue(json, "serviceEvidence", false));
         form.put("endService", true);
-        form.put("serviceAreaEnabled", json.getBool("serviceAreaEnabled", false));
-        form.put("serviceAreaGeo", json.getStr("serviceAreaGeo", ""));
+        form.put("serviceAreaEnabled", booleanValue(json, "serviceAreaEnabled", false));
+        String serviceAreaGeo = JsonUtil.getText(json, "serviceAreaGeo");
+        form.put("serviceAreaGeo", serviceAreaGeo == null ? "" : serviceAreaGeo);
         return form;
     }
 
@@ -141,9 +142,9 @@ public class AppointmentConfigSupport {
      */
     @Transactional(rollbackFor = Exception.class)
     public void saveOnSiteSettings(String storeId, Map<String, Object> form) {
-        JSONObject json = new JSONObject();
-        json.set("onSiteCheckin", readBoolean(form, "onSiteCheckin", true));
-        json.set("serviceEvidence", readBoolean(form, "serviceEvidence", false));
+        Map<String, Object> json = new LinkedHashMap<>();
+        json.put("onSiteCheckin", readBoolean(form, "onSiteCheckin", true));
+        json.put("serviceEvidence", readBoolean(form, "serviceEvidence", false));
         boolean serviceAreaEnabled = readBoolean(form, "serviceAreaEnabled", false);
         String serviceAreaGeo = form == null ? "" : Objects.toString(form.get("serviceAreaGeo"), "");
         if (serviceAreaEnabled) {
@@ -158,13 +159,13 @@ public class AppointmentConfigSupport {
                 serviceAreaGeo = normalized;
             }
         }
-        json.set("serviceAreaEnabled", serviceAreaEnabled);
-        json.set("serviceAreaGeo", serviceAreaGeo);
+        json.put("serviceAreaEnabled", serviceAreaEnabled);
+        json.put("serviceAreaGeo", serviceAreaGeo);
 
         AppointmentStoreConfigDTO dto = new AppointmentStoreConfigDTO();
         dto.setServiceMode(AppointmentServiceModeEnum.ON_SITE.name());
         dto.setAcceptOrderEnabled(readBoolean(form, "acceptOrder", true));
-        dto.setConfigJson(json.toString());
+        dto.setConfigJson(JsonUtil.toJson(json));
         saveStoreConfig(storeId, dto);
     }
 
@@ -292,7 +293,7 @@ public class AppointmentConfigSupport {
         if (setting == null || CharSequenceUtil.isBlank(setting.getSettingValue())) {
             return new AppointmentOrderSetting();
         }
-        return JSONUtil.toBean(setting.getSettingValue(), AppointmentOrderSetting.class);
+        return JsonUtil.parseObject(setting.getSettingValue(), AppointmentOrderSetting.class);
     }
 
     /**
@@ -310,7 +311,7 @@ public class AppointmentConfigSupport {
             entity = new Setting();
             entity.setId(SettingEnum.APPOINTMENT_ORDER_SETTING.name());
         }
-        entity.setSettingValue(JSONUtil.toJsonStr(setting));
+        entity.setSettingValue(JsonUtil.toJson(setting));
         settingService.saveUpdate(entity);
     }
 
@@ -331,5 +332,13 @@ public class AppointmentConfigSupport {
             return (Boolean) value;
         }
         return Boolean.parseBoolean(String.valueOf(value));
+    }
+
+    /**
+     * 从已落库的上门配置读取布尔值，缺失或无法识别时取缺省值。
+     */
+    private static boolean booleanValue(JsonNode json, String field, boolean defaultValue) {
+        Boolean value = JsonUtil.getBool(json, field);
+        return value == null ? defaultValue : value;
     }
 }

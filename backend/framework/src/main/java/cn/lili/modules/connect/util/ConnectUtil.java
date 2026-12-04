@@ -1,6 +1,6 @@
 package cn.lili.modules.connect.util;
 
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.cache.Cache;
 import cn.lili.cache.CachePrefix;
 import cn.lili.common.enums.ClientTypeEnum;
@@ -101,7 +101,7 @@ public class ConnectUtil {
         cache.put(CachePrefix.CONNECT_RESULT.getPrefix() + callback.getCode(), resultMessage, 300L);
 
         //登录设置
-        ConnectSetting connectSetting = JSONUtil.toBean(settingService.get(SettingEnum.CONNECT_SETTING.name()).getSettingValue(), ConnectSetting.class);
+        ConnectSetting connectSetting = JsonUtil.parseObject(settingService.get(SettingEnum.CONNECT_SETTING.name()).getSettingValue(), ConnectSetting.class);
 
         //跳转地址
         String url = this.check(httpServletRequest.getHeader("user-agent")) ?
@@ -166,7 +166,7 @@ public class ConnectUtil {
                 //寻找配置
                 WechatConnectSetting wechatConnectSetting = SettingValues.require(settingService, SettingEnum.WECHAT_CONNECT, WechatConnectSetting.class);
                 //登录设置
-                ConnectSetting connectSetting = JSONUtil.toBean(settingService.get(SettingEnum.CONNECT_SETTING.name()).getSettingValue(), ConnectSetting.class);
+                ConnectSetting connectSetting = JsonUtil.parseObject(settingService.get(SettingEnum.CONNECT_SETTING.name()).getSettingValue(), ConnectSetting.class);
                 for (WechatConnectSettingItem wechatConnectSettingItem : wechatConnectSetting.getWechatConnectSettingItems()) {
                     if (wechatConnectSettingItem.getClientType().equals(ClientTypeEnum.PC.name())) {
                         authRequest = new BaseAuthWeChatPCRequest(AuthConfig.builder()
@@ -183,7 +183,7 @@ public class ConnectUtil {
                 //寻找配置
                 QQConnectSetting qqConnectSetting = SettingValues.require(settingService, SettingEnum.QQ_CONNECT, QQConnectSetting.class);
                 //登录设置
-                ConnectSetting connectSetting = JSONUtil.toBean(settingService.get(SettingEnum.CONNECT_SETTING.name()).getSettingValue(), ConnectSetting.class);
+                ConnectSetting connectSetting = JsonUtil.parseObject(settingService.get(SettingEnum.CONNECT_SETTING.name()).getSettingValue(), ConnectSetting.class);
                 for (QQConnectSettingItem qqConnectSettingItem : qqConnectSetting.getQqConnectSettingItemList()) {
                     if (qqConnectSettingItem.getClientType().equals(ClientTypeEnum.PC.name())) {
                         authRequest = new BaseAuthQQRequest(AuthConfig.builder()

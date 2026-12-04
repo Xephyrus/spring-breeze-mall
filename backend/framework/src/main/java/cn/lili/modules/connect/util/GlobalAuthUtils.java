@@ -1,6 +1,6 @@
 package cn.lili.modules.connect.util;
 
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.Base64Utils;
 import cn.lili.common.utils.StringUtils;
 import cn.lili.modules.connect.exception.AuthException;
@@ -241,7 +241,9 @@ public class GlobalAuthUtils {
         sorted.put("timestamp", timestamp);
         StringBuffer string = new StringBuffer();
         for (Map.Entry<String, Object> entry : sorted.entrySet()) {
-            string.append(entry.getKey()).append("=").append(JSONUtil.toJsonStr(entry.getValue()));
+            // 签名串里的取值必须稳定：字符串保持裸文本，数值/布尔按原样，容器走 JSON。
+            // 不能用 JsonUtil.toJson 统一处理 —— 它会给字符串加引号，签名就变了。
+            string.append(entry.getKey()).append("=").append(JsonUtil.toSignValue(entry.getValue()));
         }
         String splice = String.format("%s%s%s%s", action, token, string, secret);
         String calculatedSignature = md5(splice);

@@ -2,7 +2,7 @@ package cn.lili.listener;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.text.CharSequenceUtil;
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.modules.goods.entity.dos.Category;
 import cn.lili.modules.goods.entity.dos.Goods;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
@@ -44,7 +44,7 @@ public class WxChannelsGoodsSyncListener {
         switch (tag) {
             case UPDATE_GOODS_INDEX:
                 try {
-                    List<String> goodsIds = JSONUtil.parseArray(new String(messageExt.getBody())).toList(String.class);
+                    List<String> goodsIds = JsonUtil.parseArray(new String(messageExt.getBody()), String.class);
                     for (String goodsId : goodsIds) {
                         syncGoods(goodsId);
                     }
@@ -53,14 +53,14 @@ public class WxChannelsGoodsSyncListener {
                 break;
             case GOODS_AUDIT:
                 try {
-                    Goods goods = JSONUtil.toBean(new String(messageExt.getBody()), Goods.class);
+                    Goods goods = JsonUtil.parseObject(new String(messageExt.getBody()), Goods.class);
                     syncGoods(goods.getId());
                 } catch (Exception e) {
                 }
                 break;
             case DOWN:
                 try {
-                    List<String> goodsIds = JSONUtil.parseArray(new String(messageExt.getBody())).toList(String.class);
+                    List<String> goodsIds = JsonUtil.parseArray(new String(messageExt.getBody()), String.class);
                     for (String goodsId : goodsIds) {
                         updateStatus(goodsId, "PENDING");
                     }
@@ -69,7 +69,7 @@ public class WxChannelsGoodsSyncListener {
                 break;
             case GOODS_DELETE:
                 try {
-                    List<String> goodsIds = JSONUtil.parseArray(new String(messageExt.getBody())).toList(String.class);
+                    List<String> goodsIds = JsonUtil.parseArray(new String(messageExt.getBody()), String.class);
                     for (String goodsId : goodsIds) {
                         removeByGoodsId(goodsId);
                     }

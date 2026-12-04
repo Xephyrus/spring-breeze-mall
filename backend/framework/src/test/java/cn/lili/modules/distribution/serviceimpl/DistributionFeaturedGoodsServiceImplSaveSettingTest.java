@@ -1,6 +1,6 @@
 package cn.lili.modules.distribution.serviceimpl;
 
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.modules.distribution.entity.dos.DistributionGoods;
 import cn.lili.modules.distribution.entity.dto.DistributionFeaturedGoodsSettingSaveDTO;
@@ -199,7 +199,7 @@ class DistributionFeaturedGoodsServiceImplSaveSettingTest {
     private DistributionFeaturedGoodsSetting savedSetting() {
         ArgumentCaptor<Setting> captor = ArgumentCaptor.forClass(Setting.class);
         verify(settingService).saveUpdate(captor.capture());
-        return JSONUtil.toBean(captor.getValue().getSettingValue(), DistributionFeaturedGoodsSetting.class);
+        return JsonUtil.parseObject(captor.getValue().getSettingValue(), DistributionFeaturedGoodsSetting.class);
     }
 
     /**

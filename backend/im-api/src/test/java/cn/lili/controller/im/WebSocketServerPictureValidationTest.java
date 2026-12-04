@@ -24,7 +24,7 @@ import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
 
-import tools.jackson.databind.json.JsonMapper;
+import cn.lili.common.utils.JsonUtil;
 import static org.mockito.Mockito.*;
 
 /**
@@ -59,7 +59,7 @@ class WebSocketServerPictureValidationTest {
 
     @BeforeEach
     void setUp() {
-        webSocketServer = new WebSocketServer(imMessageService, imTalkService, imImageService, cache, JsonMapper.builder().build());
+        webSocketServer = new WebSocketServer(imMessageService, imTalkService, imImageService, cache, JsonUtil.mapper());
         userContextMock = mockStatic(UserContext.class);
     }
 

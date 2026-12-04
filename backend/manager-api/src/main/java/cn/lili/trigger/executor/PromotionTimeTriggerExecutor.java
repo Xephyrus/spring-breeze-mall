@@ -1,6 +1,6 @@
 package cn.lili.trigger.executor;
 
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.modules.order.order.service.OrderService;
 import cn.lili.modules.promotion.entity.dos.GroupBuy;
 import cn.lili.modules.promotion.service.GroupBuyService;
@@ -33,7 +33,7 @@ public class PromotionTimeTriggerExecutor implements TimeTriggerExecutor {
     @Override
     public void execute(Object object) {
         //拼团订单消息
-        GroupBuyOrderMessage groupBuyOrderMessage = JSONUtil.toBean(JSONUtil.parseObj(object), GroupBuyOrderMessage.class);
+        GroupBuyOrderMessage groupBuyOrderMessage = JsonUtil.parseObject(JsonUtil.toJson(object), GroupBuyOrderMessage.class);
         if (groupBuyOrderMessage != null && groupBuyOrderMessage.getGroupBuyId() != null) {
             log.info("拼团订单信息消费：{}", groupBuyOrderMessage);
             //拼团订单自动处理

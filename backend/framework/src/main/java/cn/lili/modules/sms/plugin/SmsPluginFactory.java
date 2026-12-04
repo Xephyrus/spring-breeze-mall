@@ -1,6 +1,6 @@
 package cn.lili.modules.sms.plugin;
 
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.modules.sms.entity.enums.SmsEnum;
 import cn.lili.modules.sms.plugin.impl.AliSmsPlugin;
@@ -38,7 +38,7 @@ public class SmsPluginFactory {
         try {
             Setting setting = settingService.get(SettingEnum.SMS_SETTING.name());
 
-            smsSetting = JSONUtil.toBean(setting.getSettingValue(), SmsSetting.class);
+            smsSetting = JsonUtil.parseObject(setting.getSettingValue(), SmsSetting.class);
 
 
             switch (SmsEnum.valueOf(smsSetting.getType())) {

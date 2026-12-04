@@ -1,6 +1,6 @@
 package cn.lili.trigger.executor;
 
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.modules.goods.service.StudioService;
 import cn.lili.trigger.TimeTriggerExecutor;
 import cn.lili.trigger.message.BroadcastMessage;
@@ -26,7 +26,7 @@ public class BroadcastTimeTriggerExecutor implements TimeTriggerExecutor {
     @Override
     public void execute(Object object) {
         //直播间订单消息
-        BroadcastMessage broadcastMessage = JSONUtil.toBean(JSONUtil.parseObj(object), BroadcastMessage.class);
+        BroadcastMessage broadcastMessage = JsonUtil.parseObject(JsonUtil.toJson(object), BroadcastMessage.class);
         if (broadcastMessage != null && broadcastMessage.getStudioId() != null) {
             log.info("直播间消费：{}", broadcastMessage);
             //修改直播间状态

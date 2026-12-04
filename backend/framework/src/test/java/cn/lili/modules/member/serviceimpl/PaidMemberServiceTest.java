@@ -3,7 +3,7 @@ package cn.lili.modules.member.serviceimpl;
 import cn.lili.modules.member.service.PaidMemberService;
 
 import cn.lili.modules.member.service.MemberBenefitQueryService;
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.modules.member.entity.dos.*;
 import cn.lili.modules.system.entity.dto.PaidMemberSetting;
 import cn.lili.modules.member.mapper.PaidMemberOrderMapper;
@@ -72,7 +72,7 @@ class PaidMemberServiceTest {
         ReflectionTestUtils.setField(service,"skus",skus);
         ReflectionTestUtils.setField(service,"events",events);
         var member=new Member();member.setId("member");member.setNickName("测试会员");when(members.getOne(any())).thenReturn(member);
-        config.setEnabled(true);config.setAgreement("测试会员协议");var setting=new Setting();setting.setId(SettingEnum.PAID_MEMBER_SETTING.name());setting.setSettingValue(JSONUtil.toJsonStr(config));when(settings.get(SettingEnum.PAID_MEMBER_SETTING.name())).thenReturn(setting);
+        config.setEnabled(true);config.setAgreement("测试会员协议");var setting=new Setting();setting.setId(SettingEnum.PAID_MEMBER_SETTING.name());setting.setSettingValue(JsonUtil.toJson(config));when(settings.get(SettingEnum.PAID_MEMBER_SETTING.name())).thenReturn(setting);
         when(settings.saveUpdate(any(Setting.class))).thenReturn(true);
         TransactionSynchronizationManager.initSynchronization();
     }
@@ -90,7 +90,7 @@ class PaidMemberServiceTest {
         var saved=org.mockito.ArgumentCaptor.forClass(Setting.class);
         verify(settings).saveUpdate(saved.capture());
         assertThat(saved.getValue().getId()).isEqualTo("PAID_MEMBER_SETTING");
-        var restored=JSONUtil.toBean(saved.getValue().getSettingValue(),PaidMemberSetting.class);
+        var restored=JsonUtil.parseObject(saved.getValue().getSettingValue(),PaidMemberSetting.class);
         assertThat(restored.getPrice()).isEqualByComparingTo(config.getPrice());
         assertThat(restored.getUnopenedText()).isEqualTo(config.getUnopenedText());
     }
@@ -99,9 +99,9 @@ class PaidMemberServiceTest {
      */
     @Test void priceLabelUsesCurrentDisplaySettingsWithoutChangingPaidDiscountSnapshot() {
         var oldConfig=new PaidMemberSetting();oldConfig.setDiscount(new BigDecimal("8.8"));oldConfig.setPriceLabel("old.png");
-        var order=unpaid();order.setConfigSnapshot(JSONUtil.toJsonStr(oldConfig));when(orders.selectOne(any())).thenReturn(order);
+        var order=unpaid();order.setConfigSnapshot(JsonUtil.toJson(oldConfig));when(orders.selectOne(any())).thenReturn(order);
         config.setPriceLabel("https://example.com/member-label.png");
-        var setting=new Setting();setting.setId(SettingEnum.PAID_MEMBER_SETTING.name());setting.setSettingValue(JSONUtil.toJsonStr(config));when(settings.get(SettingEnum.PAID_MEMBER_SETTING.name())).thenReturn(setting);
+        var setting=new Setting();setting.setId(SettingEnum.PAID_MEMBER_SETTING.name());setting.setSettingValue(JsonUtil.toJson(config));when(settings.get(SettingEnum.PAID_MEMBER_SETTING.name())).thenReturn(setting);
         var sku=new GoodsSku();sku.setId("sku");sku.setStoreId("self");sku.setSalesModel("RETAIL");sku.setGoodsType("PHYSICAL_GOODS");sku.setMarketEnable("UPPER");sku.setAuthFlag("PASS");sku.setPrice(100D);
         when(skus.listByIds(anyCollection())).thenReturn(List.of(sku));var store=new Store();store.setSelfOperated(true);when(stores.getById("self")).thenReturn(store);
         var quote=(Map<?,?>)service.quotes("member",List.of("sku")).get("sku");
@@ -146,7 +146,7 @@ class PaidMemberServiceTest {
      *
      * @return 购买与回调场景共用的订单样本
      */
-    private PaidMemberOrder unpaid(){var order=new PaidMemberOrder();order.setId("order");order.setSn("PM-order");order.setMemberId("member");order.setAmount(new BigDecimal("99"));order.setMonths(12);order.setStatus("UNPAID");order.setConfigSnapshot(JSONUtil.toJsonStr(config));return order;}
+    private PaidMemberOrder unpaid(){var order=new PaidMemberOrder();order.setId("order");order.setSn("PM-order");order.setMemberId("member");order.setAmount(new BigDecimal("99"));order.setMonths(12);order.setStatus("UNPAID");order.setConfigSnapshot(JsonUtil.toJson(config));return order;}
     /**
      * 验证购买须同意协议且配置版本一致，合法购买保存未支付状态及快照。
      */
@@ -171,7 +171,7 @@ class PaidMemberServiceTest {
      * 验证关闭购买阻止新订单，但不撤销已支付且有效的会员资格。
      */
     @Test void disabledPurchaseDoesNotChangeAlreadyPaidQualification(){
-        var setting=new Setting();setting.setId(SettingEnum.PAID_MEMBER_SETTING.name());config.setEnabled(false);setting.setSettingValue(JSONUtil.toJsonStr(config));when(settings.get(SettingEnum.PAID_MEMBER_SETTING.name())).thenReturn(setting);
+        var setting=new Setting();setting.setId(SettingEnum.PAID_MEMBER_SETTING.name());config.setEnabled(false);setting.setSettingValue(JsonUtil.toJson(config));when(settings.get(SettingEnum.PAID_MEMBER_SETTING.name())).thenReturn(setting);
         assertThatThrownBy(()->service.create("member","request_123",service.version(config),true)).isInstanceOf(RuntimeException.class);
         var active=unpaid();active.setStatus("PAID");active.setStartTime(new Date(System.currentTimeMillis()-10000));active.setEndTime(new Date(System.currentTimeMillis()+10000));assertThat(service.isActive(active)).isTrue();
     }

@@ -1,12 +1,13 @@
 package cn.lili.modules.appointment.util;
 
 import cn.hutool.core.text.CharSequenceUtil;
-import cn.hutool.json.JSONArray;
-import cn.hutool.json.JSONObject;
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
+import tools.jackson.databind.JsonNode;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 上门服务电子围栏。坐标为腾讯地图 GCJ-02，path 为 [经度, 纬度]。
@@ -20,15 +21,15 @@ public final class AppointmentGeoFence {
      * 解析全部围栏。兼容旧数据 {"path":[[lng,lat],...]} 和新数据 {"paths":[...]}。
      */
     public static List<List<double[]>> parsePolygons(String raw) {
-        if (CharSequenceUtil.isBlank(raw) || !JSONUtil.isTypeJSON(raw)) {
+        if (CharSequenceUtil.isBlank(raw) || !JsonUtil.isValid(raw)) {
             return List.of();
         }
-        JSONObject json = JSONUtil.parseObj(raw);
+        JsonNode json = JsonUtil.parseTree(raw);
         List<List<double[]>> polygons = new ArrayList<>();
-        JSONArray paths = json.getJSONArray("paths");
-        if (paths != null) {
-            for (int i = 0; i < paths.size(); i++) {
-                List<double[]> ring = readRing(paths.getJSONArray(i));
+        JsonNode paths = json == null ? null : json.path("paths");
+        if (paths != null && paths.isArray()) {
+            for (JsonNode path : paths) {
+                List<double[]> ring = readRing(path);
                 if (ring.size() >= 3) {
                     polygons.add(ring);
                 }
@@ -37,7 +38,7 @@ public final class AppointmentGeoFence {
         if (!polygons.isEmpty()) {
             return polygons;
         }
-        List<double[]> single = readRing(json.getJSONArray("path"));
+        List<double[]> single = readRing(json == null ? null : json.path("path"));
         if (single.size() >= 3) {
             polygons.add(single);
         }
@@ -60,20 +61,17 @@ public final class AppointmentGeoFence {
         if (polygons.isEmpty()) {
             return null;
         }
-        JSONArray paths = new JSONArray();
+        List<List<List<Double>>> paths = new ArrayList<>();
         for (List<double[]> polygon : polygons) {
-            JSONArray path = new JSONArray();
+            List<List<Double>> path = new ArrayList<>();
             for (double[] point : polygon) {
-                JSONArray item = new JSONArray();
-                item.add(round6(point[0]));
-                item.add(round6(point[1]));
-                path.add(item);
+                path.add(List.of(round6(point[0]), round6(point[1])));
             }
             paths.add(path);
         }
-        JSONObject json = new JSONObject();
-        json.set("paths", paths);
-        return json.toString();
+        Map<String, Object> json = new LinkedHashMap<>();
+        json.put("paths", paths);
+        return JsonUtil.toJson(json);
     }
 
     /**
@@ -91,18 +89,18 @@ public final class AppointmentGeoFence {
         return false;
     }
 
-    private static List<double[]> readRing(JSONArray path) {
-        if (path == null || path.size() < 3) {
+    private static List<double[]> readRing(JsonNode path) {
+        if (path == null || !path.isArray() || path.size() < 3) {
             return List.of();
         }
         List<double[]> points = new ArrayList<>();
         for (int i = 0; i < path.size(); i++) {
-            JSONArray point = path.getJSONArray(i);
-            if (point == null || point.size() < 2) {
+            JsonNode point = path.get(i);
+            if (point == null || !point.isArray() || point.size() < 2) {
                 continue;
             }
-            Double lng = point.getDouble(0);
-            Double lat = point.getDouble(1);
+            Double lng = doubleValue(point.get(0));
+            Double lat = doubleValue(point.get(1));
             if (!valid(lng, lat)) {
                 continue;
             }
@@ -145,6 +143,27 @@ public final class AppointmentGeoFence {
             }
         }
         return inside;
+    }
+
+    private static Double doubleValue(JsonNode node) {
+        if (node == null || node.isNull()) {
+            return null;
+        }
+        if (node.isNumber()) {
+            return node.asDouble();
+        }
+        if (!node.isString()) {
+            return null;
+        }
+        String text = node.asString();
+        if (CharSequenceUtil.isBlank(text)) {
+            return null;
+        }
+        try {
+            return Double.valueOf(text.trim());
+        } catch (NumberFormatException e) {
+            return null;
+        }
     }
 
     private static boolean valid(Double lng, Double lat) {

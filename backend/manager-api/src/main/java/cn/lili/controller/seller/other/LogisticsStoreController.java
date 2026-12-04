@@ -1,7 +1,7 @@
 package cn.lili.controller.seller.other;
 
 
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.exception.ServiceException;
@@ -109,7 +109,7 @@ public class LogisticsStoreController {
         String logisticsType;
         try {
             Setting logisticsSettingVal = settingService.get(SettingEnum.LOGISTICS_SETTING.name());
-            LogisticsSetting logisticsSetting = JSONUtil.toBean(logisticsSettingVal.getSettingValue(), LogisticsSetting.class);
+            LogisticsSetting logisticsSetting = JsonUtil.parseObject(logisticsSettingVal.getSettingValue(), LogisticsSetting.class);
             logisticsType = logisticsSetting.getType();
         } catch (Exception e) {
             throw new ServiceException(ResultCode.ORDER_LOGISTICS_ERROR);

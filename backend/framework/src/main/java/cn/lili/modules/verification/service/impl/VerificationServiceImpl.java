@@ -9,7 +9,7 @@ import cn.lili.common.properties.LocalFileProperties;
 import cn.lili.common.utils.LocalDataPathResolver;
 import cn.lili.common.utils.StringUtils;
 import cn.lili.common.vo.SerializableStream;
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.modules.system.entity.dos.Setting;
 import cn.lili.modules.system.entity.dto.VerificationSetting;
 import cn.lili.modules.system.entity.enums.SettingEnum;
@@ -69,7 +69,7 @@ public class VerificationServiceImpl implements VerificationService {
             try {
                 Setting setting = settingService.get(SettingEnum.VERIFICATION_SETTING.name());
                 if (setting != null && CharSequenceUtil.isNotBlank(setting.getSettingValue())) {
-                    return JSONUtil.toBean(setting.getSettingValue(), VerificationSetting.class);
+                    return JsonUtil.parseObject(setting.getSettingValue(), VerificationSetting.class);
                 }
             } catch (Exception e) {
                 log.error("获取验证码系统设置失败，使用默认配置", e);

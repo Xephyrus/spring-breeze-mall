@@ -1,7 +1,7 @@
 package cn.lili.modules.distribution.support;
 
 import cn.hutool.core.text.CharSequenceUtil;
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.modules.system.entity.dos.Setting;
@@ -10,6 +10,7 @@ import cn.lili.modules.system.entity.enums.SettingEnum;
 import cn.lili.modules.system.service.SettingService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.JsonNode;
 
 /**
  * 分销平台海报设置
@@ -32,7 +33,7 @@ public class DistributionPromotionPosterSettingSupport {
     public DistributionPromotionPosterSetting readSetting() {
         Setting setting = settingService.get(SettingEnum.DISTRIBUTION_PROMOTION_POSTER_SETTING.name());
         if (setting != null && CharSequenceUtil.isNotBlank(setting.getSettingValue())) {
-            DistributionPromotionPosterSetting value = JSONUtil.toBean(
+            DistributionPromotionPosterSetting value = JsonUtil.parseObject(
                     setting.getSettingValue(), DistributionPromotionPosterSetting.class);
             if (value != null) {
                 normalize(value);
@@ -56,7 +57,7 @@ public class DistributionPromotionPosterSettingSupport {
             entity = new Setting();
             entity.setId(SettingEnum.DISTRIBUTION_PROMOTION_POSTER_SETTING.name());
         }
-        entity.setSettingValue(JSONUtil.toJsonStr(setting));
+        entity.setSettingValue(JsonUtil.toJson(setting));
         settingService.saveUpdate(entity);
     }
 
@@ -113,10 +114,10 @@ public class DistributionPromotionPosterSettingSupport {
         DistributionPromotionPosterSetting legacy = new DistributionPromotionPosterSetting();
         Setting featuredSetting = settingService.get(SettingEnum.DISTRIBUTION_FEATURED_GOODS_SETTING.name());
         if (featuredSetting != null && CharSequenceUtil.isNotBlank(featuredSetting.getSettingValue())) {
-            cn.hutool.json.JSONObject json = JSONUtil.parseObj(featuredSetting.getSettingValue());
-            legacy.setBackgroundImage(json.getStr("promotionPosterBackground"));
-            if (CharSequenceUtil.isNotBlank(json.getStr("promotionPosterSlogan"))) {
-                legacy.setSlogan(json.getStr("promotionPosterSlogan"));
+            JsonNode json = JsonUtil.parseTree(featuredSetting.getSettingValue());
+            legacy.setBackgroundImage(JsonUtil.getText(json, "promotionPosterBackground"));
+            if (CharSequenceUtil.isNotBlank(JsonUtil.getText(json, "promotionPosterSlogan"))) {
+                legacy.setSlogan(JsonUtil.getText(json, "promotionPosterSlogan"));
             }
         }
         // 补全默认推荐语与文字颜色

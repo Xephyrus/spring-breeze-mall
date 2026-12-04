@@ -1,9 +1,7 @@
 package cn.lili.modules.order.order.entity.vo;
 
 import cn.hutool.core.text.CharSequenceUtil;
-import cn.hutool.json.JSONArray;
-import cn.hutool.json.JSONObject;
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.security.sensitive.Sensitive;
 import cn.lili.common.security.sensitive.enums.SensitiveStrategy;
 import cn.lili.modules.order.order.entity.enums.OrderItemAfterSaleStatusEnum;
@@ -13,6 +11,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.Setter;
 import org.springframework.format.annotation.DateTimeFormat;
+import tools.jackson.databind.JsonNode;
 
 import java.util.ArrayList;
 import java.util.Date;
@@ -224,17 +223,18 @@ public class OrderSimpleVO {
             return trimmed;
         }
         try {
-            JSONObject obj = JSONUtil.parseObj(trimmed);
+            JsonNode obj = JsonUtil.parseTree(trimmed);
             StringBuilder text = new StringBuilder();
-            for (Map.Entry<String, Object> entry : obj.entrySet()) {
-                if ("images".equals(entry.getKey()) || entry.getValue() == null) {
+            for (Map.Entry<String, JsonNode> entry : obj.properties()) {
+                if ("images".equals(entry.getKey())) {
                     continue;
                 }
-                Object value = entry.getValue();
-                if (value instanceof JSONObject || value instanceof JSONArray) {
+                JsonNode value = entry.getValue();
+                // 嵌套结构（相册、多级规格）不适合拼进一行文案，跳过；JSON null 视为空值
+                if (value == null || value.isNull() || value.isContainer()) {
                     continue;
                 }
-                String specValue = String.valueOf(value).trim();
+                String specValue = value.asString().trim();
                 if (specValue.isEmpty()) {
                     continue;
                 }

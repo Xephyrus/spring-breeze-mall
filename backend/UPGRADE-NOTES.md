@@ -156,3 +156,61 @@ SHA-256 相同，存量 `request_hash` 不受影响。
 - `check-dependency-downgrades` 与新增的 `check-json-deps` 均通过
 - 三端启动 + `/actuator/health` 200；`GET /buyer/common/site` 走缓存链路正常
 - 新增测试：`JsonUtilTest`（11 例，含黄金 JSON 对齐）、`JacksonRedisSerializerTest`（8 例）
+
+---
+
+## 移除 Hutool JSON（2026-12-04）
+
+### 范围
+`cn.hutool.json` 原先散布在 102 个文件、224 处调用（`toBean` 107、`toJsonStr` 78、`parseObj` 24…），
+另有 15 个方法签名暴露 `JSONObject`/`JSONArray`。全部迁到 `JsonUtil`（Jackson 3）。
+**Hutool 库本身保留**：`StrUtil`/`DigestUtil`/`Convert`/`HttpUtil` 仍在用，只清掉 JSON 那部分。
+
+### 迁移前实测的 Hutool 行为（jshell 对 5.8.41 跑出来的）
+| 行为 | Hutool |
+|---|---|
+| bean 字段顺序 | 声明顺序（JsonUtil 是字母序） |
+| null 字段 | 省略（一致） |
+| `BigDecimal("12.30")` | `12.3`（JsonUtil 是 `12.30`） |
+| `getStr(缺失)` | `null`（Jackson `asString()` 给空串 → 所以统一走 `JsonUtil.getText`） |
+| `getStr(嵌套对象)` | 该对象的 JSON 文本 |
+| `getInt("7")` | `7`（Jackson `asInt()` 给 0） |
+| `toBean` 未知字段/未知枚举 | 忽略 / `null`（已对齐） |
+| `toBean("")` | **抛异常**（JsonUtil 返回 null，偏安全） |
+| `toJsonStr("abc")` | `abc`（无引号；Jackson 会加引号） |
+| `isTypeJSON("{'a':1}")` | `true`（容忍单引号；JsonUtil 严格） |
+| `JSONObject.set(k,null)` | 忽略（Map + JsonUtil 同样省略 null） |
+
+### 因此新增/加强的能力（都在 `JsonUtil`，只用这一处）
+- `getText/getInt/getBool`：对齐 Hutool 的取值语义（缺失 null、嵌套转 JSON 文本、文本转数字）
+- `toSignValue`：拼签名/幂等串的取值（字符串裸文本，其它 JSON）
+- `isJsonObject`
+- 日期改为 **严格解析**（`uuuu` + STRICT），`2026-02-30` 会被拒绝并抛 `InvalidFormatException`
+- `JsonScalarModule`：布尔接受 `"1"/"0"`、数字 1/0（历史配置里确有这种写法）
+
+### 三处必须单独处理的地方
+1. **饿了么签名**（`GlobalAuthUtils.generateElemeSignature`）：签名串里拼参数值，
+   Hutool 对字符串给裸文本、对数字/布尔却给 `{}`（反直觉的历史行为）。
+   已用 `toSignValue` 明确成「字符串裸文本、数值原样、容器 JSON」，并用固定入参的签名测试锁死。
+   该方法目前**没有调用方**，属于潜伏 bug 的顺手修正。
+2. **`PaidMemberServiceImpl.version()`**：`sha256(JSONUtil.toJsonStr(config))` → `sha256(JsonUtil.toJson(config))`。
+   字段顺序变为字母序，哈希值会变；它只在「客户端确认购买」时与内存配置比对，
+   影响是部署窗口内一次「配置已更新，请刷新」（自愈）。
+3. **`PreventDuplicateSubmissionsInterceptor`** 幂等 key：参数 JSON 顺序变化只影响去重窗口内的 key。
+
+### 顺带修掉的两个问题
+- `SensitiveWordsHelper` 重构后一度丢了 `filter(scene,text)` 方法（12 处调用编译失败），已补回；
+  同时把 `filterJson` 的递归从「就地 set」改成「重建 Map/List」——Jackson 解析出来的不可变集合不能就地改。
+- `WebSocketServer` 的构造参数从 `JsonMapper` 收窄为 `ObjectMapper`，让调用方可以传 `JsonUtil.mapper()`。
+
+### 守门（落实「只有一种做法」）
+新增 `backend/scripts/check-json-imports.mjs`（已接入 backend CI）：
+- 禁止 `import cn.hutool.json.*`、`import com.alibaba.fastjson*`
+- 禁止在 `JsonUtil` / `JacksonRedisSerializer` 之外出现 `new ObjectMapper` / `JsonMapper.builder()`
+
+### 验证
+- 四模块 `clean compile` 通过
+- 全量测试 922 / 96 / 58 / 19，0 失败（framework 922 = 上一轮 913 + 新增 helper/签名/布尔用例）
+- `check-json-imports`、`check-json-deps`、`check-dependency-downgrades`、`ci:precheck` 全过
+- 三端启动 + `/actuator/health` 200；`/buyer/common/site`、商品列表与详情（含 specs/params
+  与 appointmentSettings 动态结构）均 200

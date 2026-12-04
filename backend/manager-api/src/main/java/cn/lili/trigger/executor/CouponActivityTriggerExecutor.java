@@ -1,6 +1,6 @@
 package cn.lili.trigger.executor;
 
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.modules.promotion.service.CouponActivityService;
 import cn.lili.trigger.TimeTriggerExecutor;
 import cn.lili.trigger.message.CouponActivityMessage;
@@ -25,7 +25,7 @@ public class CouponActivityTriggerExecutor implements TimeTriggerExecutor {
 
     @Override
     public void execute(Object object) {
-        CouponActivityMessage couponActivityMessage = JSONUtil.toBean(JSONUtil.parseObj(object), CouponActivityMessage.class);
+        CouponActivityMessage couponActivityMessage = JsonUtil.parseObject(JsonUtil.toJson(object), CouponActivityMessage.class);
         couponActivityService.specifyCoupon(couponActivityMessage.getCouponActivityId());
     }
 }

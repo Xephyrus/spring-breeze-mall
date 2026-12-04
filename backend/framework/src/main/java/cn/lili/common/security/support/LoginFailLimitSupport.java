@@ -2,7 +2,7 @@ package cn.lili.common.security.support;
 
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.text.CharSequenceUtil;
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.cache.Cache;
 import cn.lili.cache.CachePrefix;
 import cn.lili.common.enums.ResultCode;
@@ -161,7 +161,7 @@ public class LoginFailLimitSupport {
             if (settingService != null) {
                 Setting setting = settingService.get(SettingEnum.SECURITY_SETTING.name());
                 if (setting != null && CharSequenceUtil.isNotBlank(setting.getSettingValue())) {
-                    return JSONUtil.toBean(setting.getSettingValue(), SecuritySetting.class);
+                    return JsonUtil.parseObject(setting.getSettingValue(), SecuritySetting.class);
                 }
             }
         } catch (Exception ignored) {

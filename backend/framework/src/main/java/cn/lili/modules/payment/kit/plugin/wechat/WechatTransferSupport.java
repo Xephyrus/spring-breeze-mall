@@ -1,6 +1,6 @@
 package cn.lili.modules.payment.kit.plugin.wechat;
 
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.CurrencyUtil;
 import cn.lili.common.utils.SnowFlake;
 import cn.lili.common.utils.StringUtils;
@@ -168,7 +168,7 @@ public class WechatTransferSupport {
                     && !StringUtils.isEmpty(response.getTransferBillNo())
                     && !"FAIL".equals(response.getState())
                     && !"CANCELLED".equals(response.getState());
-            return TransferResultDTO.builder().result(accepted).response(accepted ? null : JSONUtil.toJsonStr(response)).build();
+            return TransferResultDTO.builder().result(accepted).response(accepted ? null : JsonUtil.toJson(response)).build();
         } catch (Exception e) {
             log.error("用户微信提现异常", e);
             return TransferResultDTO.builder().result(false).response(e.getMessage()).build();

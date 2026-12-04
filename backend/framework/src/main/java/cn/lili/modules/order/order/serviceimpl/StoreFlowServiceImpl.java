@@ -1,7 +1,7 @@
 package cn.lili.modules.order.order.serviceimpl;
 
 import cn.hutool.core.text.CharSequenceUtil;
-import cn.hutool.json.JSONUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.CurrencyUtil;
 import cn.lili.common.utils.SnowFlake;
 import cn.lili.common.vo.PageVO;
@@ -223,7 +223,7 @@ public class StoreFlowServiceImpl extends ServiceImpl<StoreFlowMapper, StoreFlow
 
 
         //修改付款的StoreFlow
-        StoreFlowProfitSharingDTO storeFlowProfitSharingDTO = JSONUtil.toBean(payStoreFlow.getProfitSharing(), StoreFlowProfitSharingDTO.class);
+        StoreFlowProfitSharingDTO storeFlowProfitSharingDTO = JsonUtil.parseObject(payStoreFlow.getProfitSharing(), StoreFlowProfitSharingDTO.class);
         if (storeFlow.getBillPrice()
                 .equals(payStoreFlow.getFinalPrice())) {
             payStoreFlow.setFullRefund(true);
@@ -265,7 +265,7 @@ public class StoreFlowServiceImpl extends ServiceImpl<StoreFlowMapper, StoreFlow
                 storeFlowProfitSharingDTO.setDistributionPrice(CurrencyUtil.mul(payStoreFlow.getDistributionRebate(), proportion));
             }
         }
-        payStoreFlow.setProfitSharing(JSONUtil.toJsonStr(storeFlowProfitSharingDTO));
+        payStoreFlow.setProfitSharing(JsonUtil.toJson(storeFlowProfitSharingDTO));
         //修改付款流水
         this.updateById(payStoreFlow);
         //保存退款流水·
@@ -422,7 +422,7 @@ public class StoreFlowServiceImpl extends ServiceImpl<StoreFlowMapper, StoreFlow
                 storeFlow.getSiteCouponCommission() == null ? 0 : storeFlow.getSiteCouponCommission(),
                 storeFlow.getGiftCardSubsidyPrice() == null ? 0 : storeFlow.getGiftCardSubsidyPrice(), storeFlow.getPaidMemberSubsidyPrice()));
         //分账详情
-        storeFlow.setProfitSharing(JSONUtil.toJsonStr(storeFlowProfitSharingDTO));
+        storeFlow.setProfitSharing(JsonUtil.toJson(storeFlowProfitSharingDTO));
         //分账状态
         storeFlow.setProfitSharingStatus(ProfitSharingStatusEnum.WAIT_COMPLETE.name());
 
