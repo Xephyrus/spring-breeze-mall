@@ -23,6 +23,7 @@ import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -38,6 +39,7 @@ import java.util.Date;
  * @author Chopper
  * @since 2020/11/17 4:28 下午
  */
+@Slf4j
 @Service
 public class BillServiceImpl extends ServiceImpl<BillMapper, Bill> implements BillService {
 
@@ -54,7 +56,19 @@ public class BillServiceImpl extends ServiceImpl<BillMapper, Bill> implements Bi
     private BillQuerySupport billQueries;
 
     @Override
+    @Transactional(propagation = Propagation.REQUIRED, rollbackFor = Exception.class)
     public void createBill(String storeId, Date startTime, DateTime endTime) {
+
+        // 幂等：同一店铺 + 同一结算周期起点只允许存在一张结算单。
+        // 定时任务和运营手工触发可能落在同一天（或进程在「建单」与「推进结算日」之间崩溃后重跑），
+        // 没有这个检查会生成两张结算单，等于给商家结算两次。
+        long existing = this.count(Wrappers.<Bill>lambdaQuery()
+                .eq(Bill::getStoreId, storeId)
+                .eq(Bill::getStartTime, startTime));
+        if (existing > 0) {
+            log.info("店铺[{}]结算周期起点[{}]已生成过结算单，跳过重复生成", storeId, startTime);
+            return;
+        }
 
         //获取结算店铺
         StoreDetailVO store = storeDetailService.getStoreDetailVO(storeId);
@@ -148,7 +162,10 @@ public class BillServiceImpl extends ServiceImpl<BillMapper, Bill> implements Bi
             bill.setGiftCardSubsidy(orderBill.getGiftCardSubsidy() != null ? orderBill.getGiftCardSubsidy() : 0D);
         }
         //最终结算金额=入款结算金额-退款结算金额
-        Double finalPrice = CurrencyUtil.sub(orderBill.getBillPrice(), refundBill.getBillPrice());
+        //周期内没有入款或没有退款时，汇总结果可能是 null：按 0 处理，否则整个结算单生成会 NPE
+        double orderBillPrice = orderBill == null || orderBill.getBillPrice() == null ? 0D : orderBill.getBillPrice();
+        double refundBillPrice = refundBill == null || refundBill.getBillPrice() == null ? 0D : refundBill.getBillPrice();
+        Double finalPrice = CurrencyUtil.sub(orderBillPrice, refundBillPrice);
         //店铺最终结算金额=最终结算金额
         bill.setBillPrice(finalPrice);
 
@@ -206,10 +223,11 @@ public class BillServiceImpl extends ServiceImpl<BillMapper, Bill> implements Bi
         if (!UserContext.getCurrentUser().getRole().equals(UserEnums.STORE)) {
             throw new ServiceException(ResultCode.USER_AUTHORITY_ERROR);
         }
-        LambdaUpdateWrapper<Bill> lambdaUpdateWrapper = Wrappers.lambdaUpdate();
-        lambdaUpdateWrapper.eq(Bill::getId, id);
-        lambdaUpdateWrapper.set(Bill::getBillStatus, BillStatusEnum.CHECK.name());
-        return this.update(lambdaUpdateWrapper);
+        // 条件更新：核对/完成是「读状态 → 改状态」，并发重复点击会双双通过检查
+        return this.update(Wrappers.<Bill>lambdaUpdate()
+                .eq(Bill::getId, id)
+                .eq(Bill::getBillStatus, BillStatusEnum.OUT.name())
+                .set(Bill::getBillStatus, BillStatusEnum.CHECK.name()));
     }
 
     @Override
@@ -223,11 +241,12 @@ public class BillServiceImpl extends ServiceImpl<BillMapper, Bill> implements Bi
         if (!UserContext.getCurrentUser().getRole().equals(UserEnums.MANAGER)) {
             throw new ServiceException(ResultCode.USER_AUTHORITY_ERROR);
         }
-        LambdaUpdateWrapper<Bill> lambdaUpdateWrapper = Wrappers.lambdaUpdate();
-        lambdaUpdateWrapper.eq(Bill::getId, id);
-        lambdaUpdateWrapper.set(Bill::getPayTime, new Date());
-        lambdaUpdateWrapper.set(Bill::getBillStatus, BillStatusEnum.COMPLETE.name());
-        return this.update(lambdaUpdateWrapper);
+        // 条件更新：只有「已核对」的结算单能被完成，重复请求第二次返回 false
+        return this.update(Wrappers.<Bill>lambdaUpdate()
+                .eq(Bill::getId, id)
+                .eq(Bill::getBillStatus, BillStatusEnum.CHECK.name())
+                .set(Bill::getPayTime, new Date())
+                .set(Bill::getBillStatus, BillStatusEnum.COMPLETE.name()));
     }
 
     /**

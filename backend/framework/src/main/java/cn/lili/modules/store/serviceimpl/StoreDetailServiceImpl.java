@@ -173,6 +173,16 @@ public class StoreDetailServiceImpl extends ServiceImpl<StoreDetailMapper, Store
     }
 
     @Override
+    public boolean claimSettlementDay(String storeId, java.util.Date oldDay, DateTime newDay) {
+        return this.baseMapper.updateSettlementDayIfUnchanged(storeId, oldDay, newDay) > 0;
+    }
+
+    @Override
+    public void revertSettlementDay(String storeId, DateTime claimedDay, java.util.Date oldDay) {
+        this.baseMapper.revertSettlementDay(storeId, claimedDay, oldDay);
+    }
+
+    @Override
     public StoreBasicInfoVO getStoreBasicInfoDTO(String storeId) {
         return this.baseMapper.getStoreBasicInfoDTO(storeId);
     }

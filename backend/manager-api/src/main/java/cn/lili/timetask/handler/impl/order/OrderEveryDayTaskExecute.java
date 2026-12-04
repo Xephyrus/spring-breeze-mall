@@ -298,12 +298,20 @@ public class OrderEveryDayTaskExecute implements EveryDayExecute {
         DateTime endTime = DateUtil.date();
         //批量商家结算
         for (StoreSettlementDay storeSettlementDay : storeList) {
-
-            //生成结算单
-            billService.createBill(storeSettlementDay.getStoreId(), storeSettlementDay.getSettlementDay(), endTime);
-
-            //修改店铺结算时间
-            storeDetailService.updateSettlementDay(storeSettlementDay.getStoreId(), endTime);
+            String storeId = storeSettlementDay.getStoreId();
+            // 先条件推进结算日：多实例/手工触发同时跑时，只有一个实例能抢到并生成结算单
+            if (!storeDetailService.claimSettlementDay(storeId, storeSettlementDay.getSettlementDay(), endTime)) {
+                log.info("店铺[{}]结算日已被其他实例推进，跳过本次结算", storeId);
+                continue;
+            }
+            try {
+                //生成结算单（内部还会按「店铺+周期起点」再幂等一次，防崩溃重跑）
+                billService.createBill(storeId, storeSettlementDay.getSettlementDay(), endTime);
+            } catch (RuntimeException e) {
+                // 建单失败要把结算日退回去，保证下一轮还能补这张结算单
+                storeDetailService.revertSettlementDay(storeId, endTime, storeSettlementDay.getSettlementDay());
+                log.error("店铺[{}]结算单生成失败，已回滚结算日", storeId, e);
+            }
         }
     }
 

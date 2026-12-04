@@ -129,6 +129,25 @@ public interface StoreDetailService extends IService<StoreDetail> {
      */
     void updateSettlementDay(String storeId, DateTime dateTime);
 
+    /**
+     * 条件推进结算日，抢到推进权的实例才继续生成结算单。
+     *
+     * @param storeId  店铺ID
+     * @param oldDay   读取到的旧结算日
+     * @param newDay   新的结算日
+     * @return true 表示本次推进成功
+     */
+    boolean claimSettlementDay(String storeId, java.util.Date oldDay, DateTime newDay);
+
+    /**
+     * 回滚结算日，结算单生成失败时保证下一轮还能补。
+     *
+     * @param storeId    店铺ID
+     * @param claimedDay 本实例推进后的结算日
+     * @param oldDay     需要恢复的旧结算日
+     */
+    void revertSettlementDay(String storeId, DateTime claimedDay, java.util.Date oldDay);
+
 
     /**
      * 获取当前登录店铺发件地址

@@ -10,6 +10,7 @@ import cn.lili.modules.store.entity.vos.StoreDetailVO;
 import cn.lili.modules.store.entity.vos.StoreOtherVO;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Update;
 
 import java.util.List;
@@ -82,6 +83,34 @@ public interface StoreDetailMapper extends BaseMapper<StoreDetail> {
      */
     @Update("UPDATE li_store_detail SET settlement_day=#{dateTime} WHERE store_id=#{storeId}")
     void updateSettlementDay(String storeId, DateTime dateTime);
+
+    /**
+     * 条件推进结算日：只有当前结算日仍是读取时的旧值才更新。
+     *
+     * <p>多个实例/手工触发同时跑结算任务时，只有抢到这次更新的实例才去生成结算单，
+     * 避免同一周期生成两张结算单。
+     *
+     * @param storeId  店铺ID
+     * @param oldDay   读取到的旧结算日
+     * @param dateTime 新的结算日
+     * @return 影响行数，0 表示已被别的实例推进
+     */
+    @Update("UPDATE li_store_detail SET settlement_day=#{dateTime} WHERE store_id=#{storeId} " +
+            "AND (settlement_day = #{oldDay} OR (settlement_day IS NULL AND #{oldDay} IS NULL))")
+    int updateSettlementDayIfUnchanged(@Param("storeId") String storeId, @Param("oldDay") java.util.Date oldDay,
+                                       @Param("dateTime") DateTime dateTime);
+
+    /**
+     * 回滚结算日：仅当结算日仍是被本实例推进后的值时才回退，避免覆盖后续正常推进。
+     *
+     * @param storeId    店铺ID
+     * @param claimedDay 本实例推进后的结算日
+     * @param oldDay     需要恢复的旧结算日
+     * @return 影响行数
+     */
+    @Update("UPDATE li_store_detail SET settlement_day=#{oldDay} WHERE store_id=#{storeId} AND settlement_day=#{claimedDay}")
+    int revertSettlementDay(@Param("storeId") String storeId, @Param("claimedDay") DateTime claimedDay,
+                            @Param("oldDay") java.util.Date oldDay);
 
     /**
      * 查看店铺营业执照信息

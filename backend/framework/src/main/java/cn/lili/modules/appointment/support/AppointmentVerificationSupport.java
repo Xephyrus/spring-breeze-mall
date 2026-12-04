@@ -249,13 +249,24 @@ public class AppointmentVerificationSupport {
         }
 
         Date now = new Date();
+        // 条件更新：同一个核销码被两次扫码（收银台重复点击、多终端同时扫）时，
+        // 只有第一次能把 UNUSED 改成 USED，第二次明确报「已核销」而不是假装成功。
+        int consumed = verificationCodeMapper.update(null, new LambdaUpdateWrapper<AppointmentVerificationCode>()
+                .eq(AppointmentVerificationCode::getId, verificationCode.getId())
+                .eq(AppointmentVerificationCode::getStatus, AppointmentVerificationCodeStatusEnum.UNUSED.name())
+                .set(AppointmentVerificationCode::getStatus, AppointmentVerificationCodeStatusEnum.USED.name())
+                .set(AppointmentVerificationCode::getVerifiedTime, now)
+                .set(AppointmentVerificationCode::getVerifiedByUserId, userId)
+                .set(withStaff, AppointmentVerificationCode::getStaffId, staffId));
+        if (consumed == 0) {
+            throw new ServiceException(ResultCode.APPOINTMENT_CODE_ALREADY_USED);
+        }
         verificationCode.setStatus(AppointmentVerificationCodeStatusEnum.USED.name());
         verificationCode.setVerifiedTime(now);
         verificationCode.setVerifiedByUserId(userId);
         if (withStaff) {
             verificationCode.setStaffId(staffId);
         }
-        verificationCodeMapper.updateById(verificationCode);
 
         List<AppointmentVerificationCode> orderCodes = listOrderVerificationCodes(verificationCode.getOrderSn());
         int totalCount = orderCodes.size();
