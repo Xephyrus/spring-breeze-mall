@@ -41,6 +41,10 @@ Flyway 只在「schema 非空」时 baseline；「空 schema」会老老实实�
 | V7 | `V7__rename_pintuan_kanjia_columns.sql` | — | 相关列去拼音 |
 | V8 | `V8__rename_pintuan_kanjia_menu_paths.sql` | — | `li_menu` 的 path / front_route / front_component 前缀去拼音 |
 | V9 | `V9__rename_pintuan_kanjia_menu_residuals.sql` | — | 补齐 `name` / `permission` / front_route 尾段，并覆盖 `li_store_menu` |
+| V10 | `V10__fix_menu_front_route_residuals.sql` | — | 修 `li_menu.front_route` 残留 |
+| V11 | `V11__create_specification_tables.sql` | — | 规格/规格值两张表 |
+| V12 | `V12__rename_member_recycle_front_route.sql` | — | 会员回收站菜单前端路由改名 |
+| V13 | `V13__unique_business_keys.sql` | 6.8 KB | **业务唯一键**：5 个 sn + 结算周期唯一索引，另补 5 个查询索引（幂等，见三点六节） |
 
 > **列名踩坑（2026-12-03，V5 / V8）**：
 > - V5 初版误写 `li_order.promotion_type`，真实列名是 `order_promotion_type`
@@ -175,6 +179,62 @@ DB: PROCEDURE lilishop.lili_flyway_add_index does not exist (SQL State: 42000 - 
 只跑 `package` 时 `target/classes/db/migration` 里会残留旧版本的迁移文件
 （`V1__baseline.sql` / `V2__index_hot_tables.sql` …），Flyway 会因为版本号重复而启动失败。
 
+
+## 三点六、业务唯一键约束（V13，2026-12-05）
+
+### 为什么加
+
+2026-12-05 这轮并发审计修掉的 16 个问题里，13 个是同一个模式：**读 → 判断 → 无条件写**。
+代码层已经补了条件更新 / 行锁 / 分布式锁，但根因是这些业务键在数据库层没有唯一约束——
+任何漏网路径都会静默写出重复行，而且不会报错。
+
+V13 加的是「代码本来就假定唯一」的键：
+
+| 索引 | 表 | 含义 | 重复的后果 |
+|---|---|---|---|
+| `uk_order_sn` | `li_order` | 订单号 | `getBySn` 抛 TooManyResults；支付回调重复记账 |
+| `uk_order_item_sn` | `li_order_item` | 子订单号 | 库存回退、评价、售后定位错乱 |
+| `uk_trade_sn` | `li_trade` | 交易号 | 整笔交易被支付两次 |
+| `uk_after_sale_sn` | `li_after_sale` | 售后单号 | 退款被发起两次 |
+| `uk_recharge_sn` | `li_recharge` | 充值单号 | 余额被加两次 |
+| `uk_bill_store_start` | `li_bill` | 店铺 + 结算周期起点 | **同一周期两张结算单 = 结算两次** |
+
+另外补了 5 个查询索引（`li_member_coupon_sign`、`li_member_evaluation`、`li_after_sale`、`li_recharge`），
+都是「先查后写」里高频、但表上没有二级索引的过滤条件。
+
+### 上线前必须做的一件事
+
+迁移**遇到重复数据会失败**（`SIGNAL SQLSTATE '45000'`，报错信息带表名与重复组数）。
+这是有意的：业务键重复说明数据已经错了，索引加不上去。发布前先在目标库跑只读审计：
+
+```bash
+mysql -u<user> -p --default-character-set=utf8mb4 --table <DB> \
+  < backend/DB/2026-12-05-unique-business-keys-audit.sql
+```
+
+第一条汇总查询的 `dup_groups` **必须全部为 0** 才能发布。不为 0 时：
+
+1. 跑脚本里对应的「定位重复行」查询，看清是谁、什么时候写进来的；
+2. 按业务含义合并/作废（订单、结算单、售后都有关联流水，**不要**直接删）；
+3. 重跑审计直到全 0，再启动应用。
+
+### 迁移失败了怎么恢复
+
+Flyway 会在 `flyway_schema_history` 留一条 `success=0` 的记录，之后每次启动都会
+`Validate failed: Detected failed migration to version 13`。清理完数据后：
+
+```sql
+DELETE FROM flyway_schema_history WHERE version = '13' AND success = 0;
+```
+
+再重启即可（V13 是幂等的：已建好的索引不会重复创建，已通过的检查不会重跑建索引）。
+
+### 还没解决的一个数据模型缺口
+
+`li_member_evaluation` **没有 `order_item_sn` 列**（只有 `order_no` = 订单号），
+所以无法用唯一索引约束「一个子订单只评一次」。当前靠代码里的
+`order_item.comment_status` 条件更新保护（见 SECURITY-ADVISORIES §6.10）。
+要彻底解决需要加列并回填历史数据，属于独立的一轮改动。
 
 ## 四、新增一次 schema 变更怎么做
 

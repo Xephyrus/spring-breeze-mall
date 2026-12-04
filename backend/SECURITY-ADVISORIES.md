@@ -540,3 +540,52 @@ node backend/scripts/audit-authz.mjs store    # 只看商家端
    需要增加按会员统计已购数量的校验（并在下单事务里加锁）。
 4. **库存以 Redis 为准**：Redis 丢数据后靠 DB 回填兜底，但「回填窗口内」的并发扣减仍可能读到旧值；
    这是当前架构的既定取舍，不是本轮改动引入的。
+
+---
+
+## 七、数据库约束治理（2026-12-05）
+
+第六节修掉的 16 个并发问题里，**13 个是同一个模式**：`读 → 判断 → 无条件写`。
+代码层已经补了条件更新 / 行锁 / 分布式锁，但那只是「让正确的路径不被并发打扰」；
+真正的根因是这些业务键在数据库层**没有唯一约束**——任何漏网路径都能静默写出重复行。
+
+### 7.1 新增的唯一约束（`V13__unique_business_keys.sql`）
+
+| 索引 | 表 | 含义 | 重复的后果 |
+|---|---|---|---|
+| `uk_order_sn` | `li_order` | 订单号 | `getBySn` 抛 TooManyResults；支付回调重复记账 |
+| `uk_order_item_sn` | `li_order_item` | 子订单号 | 库存回退、评价、售后定位错乱 |
+| `uk_trade_sn` | `li_trade` | 交易号 | 整笔交易被支付两次 |
+| `uk_after_sale_sn` | `li_after_sale` | 售后单号 | 退款被发起两次 |
+| `uk_recharge_sn` | `li_recharge` | 充值单号 | 余额被加两次 |
+| `uk_bill_store_start` | `li_bill` | 店铺 + 结算周期起点 | 同一周期两张结算单 = **结算两次** |
+
+另补 5 个「先查后写」高频查询的非唯一索引（`li_member_coupon_sign`、`li_member_evaluation`、
+`li_after_sale`、`li_recharge`）。
+
+### 7.2 上线前检查（必须做）
+
+迁移**遇到重复数据会失败**（`SIGNAL 45000`，报错带表名和重复组数）。发布前先在目标库跑只读审计：
+
+```bash
+mysql -u<user> -p --default-character-set=utf8mb4 --table <DB> \
+  < backend/DB/2026-12-05-unique-business-keys-audit.sql
+```
+
+第一条汇总查询的 `dup_groups` **必须全为 0**。不为 0 时按脚本里的「定位重复行」查询确认，
+按业务含义合并/作废（订单、结算单、售后都有关联流水，不要直接删），清理后重跑审计。
+
+迁移失败后 `flyway_schema_history` 会留 `success=0` 记录，清理完数据删掉它再重启：
+
+```sql
+DELETE FROM flyway_schema_history WHERE version = '13' AND success = 0;
+```
+
+细节见 [backend/DB/MIGRATIONS.md](DB/MIGRATIONS.md) 三点六节。
+
+### 7.3 已知的数据模型缺口
+
+`li_member_evaluation` 没有 `order_item_sn` 列（只有 `order_no` = 订单号），
+因此「一个子订单只能评一次」无法用唯一索引表达，目前靠
+`OrderItemService.markCommentFinished` 的 `comment_status` 条件更新保护（§6.10）。
+彻底解决需要加列 + 回填历史数据，单独一轮做。
