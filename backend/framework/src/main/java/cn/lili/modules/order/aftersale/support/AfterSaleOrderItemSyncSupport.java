@@ -12,7 +12,6 @@ import cn.lili.modules.order.order.service.OrderService;
 import cn.lili.modules.order.trade.entity.enums.AfterSaleStatusEnum;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 /**
@@ -25,21 +24,14 @@ import org.springframework.stereotype.Component;
 @Component
 public class AfterSaleOrderItemSyncSupport {
 
-    @Autowired
-    private OrderItemService orderItemService;
+    private final OrderItemService orderItemService;
 
-    @Autowired
-    private OrderService orderService;
+    private final OrderService orderService;
 
-    @Autowired
-    private AppointmentService appointmentService;
+    private final AppointmentService appointmentService;
 
-    public AfterSaleOrderItemSyncSupport() {
-    }
-
-    public AfterSaleOrderItemSyncSupport(OrderItemService orderItemService,
-                                         OrderService orderService,
-                                         AppointmentService appointmentService) {
+    public AfterSaleOrderItemSyncSupport(
+            OrderItemService orderItemService, OrderService orderService, AppointmentService appointmentService) {
         this.orderItemService = orderItemService;
         this.orderService = orderService;
         this.appointmentService = appointmentService;
@@ -88,7 +80,8 @@ public class AfterSaleOrderItemSyncSupport {
             return;
         }
         double amount = afterSale.getActualRefundPrice() == null
-                ? afterSale.getApplyRefundPrice() : afterSale.getActualRefundPrice();
+                ? afterSale.getApplyRefundPrice()
+                : afterSale.getActualRefundPrice();
         appointmentService.onRefundSuccess(afterSale.getOrderSn(), amount);
     }
 
@@ -99,7 +92,8 @@ public class AfterSaleOrderItemSyncSupport {
      * @param afterSale 售后单
      */
     private void updateOrderItem(OrderItem orderItem, AfterSale afterSale) {
-        OrderItemAfterSaleStatusEnum afterSaleTypeEnum = OrderItemAfterSaleStatusEnum.valueOf(orderItem.getAfterSaleStatus());
+        OrderItemAfterSaleStatusEnum afterSaleTypeEnum =
+                OrderItemAfterSaleStatusEnum.valueOf(orderItem.getAfterSaleStatus());
         switch (afterSaleTypeEnum) {
             case NOT_APPLIED:
             case NEW:
@@ -131,9 +125,9 @@ public class AfterSaleOrderItemSyncSupport {
             }
         } else if (afterSale.getServiceStatus().equals(AfterSaleStatusEnum.APPLY.name())) {
             lambdaUpdateWrapper.set(OrderItem::getIsRefund, RefundStatusEnum.REFUNDING.name());
-        } else if (afterSale.getServiceStatus().equals(AfterSaleStatusEnum.REFUSE.name()) ||
-                afterSale.getServiceStatus().equals(AfterSaleStatusEnum.BUYER_CANCEL.name()) ||
-                afterSale.getServiceStatus().equals(AfterSaleStatusEnum.SELLER_TERMINATION.name())) {
+        } else if (afterSale.getServiceStatus().equals(AfterSaleStatusEnum.REFUSE.name())
+                || afterSale.getServiceStatus().equals(AfterSaleStatusEnum.BUYER_CANCEL.name())
+                || afterSale.getServiceStatus().equals(AfterSaleStatusEnum.SELLER_TERMINATION.name())) {
             lambdaUpdateWrapper.set(OrderItem::getIsRefund, RefundStatusEnum.NO_REFUND.name());
         }
 

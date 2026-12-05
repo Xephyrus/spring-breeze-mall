@@ -67,7 +67,8 @@ class PaymentNotificationValidationTest {
     @Test
     @DisplayName("整笔交易入账金额不一致拦截测试")
     void payTradeRejectsMismatchedAmount() {
-        TradeServiceImpl tradeService = spy(new TradeServiceImpl());
+        TradeServiceImpl tradeService =
+                spy(new TradeServiceImpl(null, null, null, null, null, null, null, null, null, null, null));
         OrderService orderService = mock(OrderService.class);
         ReflectionTestUtils.setField(tradeService, "orderService", orderService);
 

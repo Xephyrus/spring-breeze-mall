@@ -33,13 +33,12 @@ import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.util.Date;
 import java.util.List;
 import java.util.Objects;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 交易投诉业务层实现
@@ -48,28 +47,26 @@ import java.util.Objects;
  * @since 2020/12/5
  **/
 @Service
-public class OrderComplaintServiceImpl extends ServiceImpl<OrderComplaintMapper, OrderComplaint> implements OrderComplaintService {
+@RequiredArgsConstructor
+public class OrderComplaintServiceImpl extends ServiceImpl<OrderComplaintMapper, OrderComplaint>
+        implements OrderComplaintService {
 
     /**
      * 订单
      */
-    @Autowired
-    private OrderService orderService;
+    private final OrderService orderService;
     /**
      * 订单货物
      */
-    @Autowired
-    private OrderItemService orderItemService;
+    private final OrderItemService orderItemService;
     /**
      * 商品规格
      */
-    @Autowired
-    private GoodsSkuService goodsSkuService;
+    private final GoodsSkuService goodsSkuService;
     /**
      * 交易投诉沟通
      */
-    @Autowired
-    private OrderComplaintCommunicationService orderComplaintCommunicationService;
+    private final OrderComplaintCommunicationService orderComplaintCommunicationService;
 
     /**
      * 分页获取交易投诉信息
@@ -127,9 +124,10 @@ public class OrderComplaintServiceImpl extends ServiceImpl<OrderComplaintMapper,
 
         try {
             AuthUser currentUser = Objects.requireNonNull(UserContext.getCurrentUser());
-            //查询订单信息
+            // 查询订单信息
             OrderDetailVO orderDetailVO = orderService.queryDetail(orderComplaintDTO.getOrderSn());
-            if (!UserEnums.MANAGER.equals(currentUser.getRole()) && !currentUser.getId().equals(orderDetailVO.getOrder().getMemberId())) {
+            if (!UserEnums.MANAGER.equals(currentUser.getRole())
+                    && !currentUser.getId().equals(orderDetailVO.getOrder().getMemberId())) {
                 throw new ServiceException(ResultCode.USER_AUTHORITY_ERROR);
             }
             Order order = orderDetailVO.getOrder();
@@ -143,7 +141,10 @@ public class OrderComplaintServiceImpl extends ServiceImpl<OrderComplaintMapper,
             }
 
             List<OrderItem> orderItems = orderDetailVO.getOrderItems();
-            OrderItem orderItem = orderItems.stream().filter(i -> orderComplaintDTO.getSkuId().equals(i.getSkuId())).findFirst().orElse(null);
+            OrderItem orderItem = orderItems.stream()
+                    .filter(i -> orderComplaintDTO.getSkuId().equals(i.getSkuId()))
+                    .findFirst()
+                    .orElse(null);
 
             if (orderItem == null) {
                 throw new ServiceException(ResultCode.COMPLAINT_ORDER_ITEM_EMPTY_ERROR);
@@ -154,11 +155,11 @@ public class OrderComplaintServiceImpl extends ServiceImpl<OrderComplaintMapper,
                 throw new ServiceException(ResultCode.COMPLAINT_ORDER_STATUS_ERROR);
             }
 
-            //新建交易投诉
+            // 新建交易投诉
             OrderComplaint orderComplaint = new OrderComplaint();
             BeanUtil.copyProperties(orderComplaintDTO, orderComplaint);
 
-            //获取商品规格信息
+            // 获取商品规格信息
             GoodsSku goodsSku = goodsSkuService.getGoodsSkuByIdFromCache(orderItem.getSkuId());
             if (goodsSku == null) {
                 throw new ServiceException(ResultCode.COMPLAINT_SKU_EMPTY_ERROR);
@@ -170,27 +171,33 @@ public class OrderComplaintServiceImpl extends ServiceImpl<OrderComplaintMapper,
             orderComplaint.setGoodsPrice(goodsSku.getPrice());
             orderComplaint.setNum(orderItem.getNum());
 
-            //获取订单信息
+            // 获取订单信息
             orderComplaint.setOrderTime(orderDetailVO.getOrder().getCreateTime());
-            orderComplaint.setOrderPrice(orderDetailVO.getOrder().getPriceDetailDTO().getBillPrice());
+            orderComplaint.setOrderPrice(
+                    orderDetailVO.getOrder().getPriceDetailDTO().getBillPrice());
             orderComplaint.setNum(orderDetailVO.getOrder().getGoodsNum());
-            orderComplaint.setFreightPrice(orderDetailVO.getOrder().getPriceDetailDTO().getFreightPrice());
+            orderComplaint.setFreightPrice(
+                    orderDetailVO.getOrder().getPriceDetailDTO().getFreightPrice());
             orderComplaint.setLogisticsNo(orderDetailVO.getOrder().getLogisticsNo());
             orderComplaint.setConsigneeMobile(orderDetailVO.getOrder().getConsigneeMobile());
             orderComplaint.setConsigneeAddressPath(orderDetailVO.getOrder().getConsigneeAddressPath());
             orderComplaint.setConsigneeName(orderDetailVO.getOrder().getConsigneeName());
 
-            //获取商家信息
+            // 获取商家信息
             orderComplaint.setStoreId(orderDetailVO.getOrder().getStoreId());
             orderComplaint.setStoreName(orderDetailVO.getOrder().getStoreName());
 
             orderComplaint.setMemberId(currentUser.getId());
             orderComplaint.setMemberName(currentUser.getUsername());
-            //保存订单投诉
+            // 保存订单投诉
             this.save(orderComplaint);
 
-            //更新订单投诉状态
-            orderItemService.updateOrderItemsComplainStatus(orderComplaint.getOrderSn(), orderComplaint.getSkuId(), orderComplaint.getId(), OrderComplaintStatusEnum.APPLYING);
+            // 更新订单投诉状态
+            orderItemService.updateOrderItemsComplainStatus(
+                    orderComplaint.getOrderSn(),
+                    orderComplaint.getSkuId(),
+                    orderComplaint.getId(),
+                    OrderComplaintStatusEnum.APPLYING);
             return orderComplaint;
         } catch (ServiceException e) {
             throw e;
@@ -220,7 +227,8 @@ public class OrderComplaintServiceImpl extends ServiceImpl<OrderComplaintMapper,
      */
     @Override
     public OrderComplaint updateOrderComplainByStatus(OrderComplaintOperationParams operationParam) {
-        OrderComplaint orderComplaint = OperationalJudgment.judgment(this.checkOrderComplainExist(operationParam.getComplainId()));
+        OrderComplaint orderComplaint =
+                OperationalJudgment.judgment(this.checkOrderComplainExist(operationParam.getComplainId()));
         this.checkOperationParams(operationParam, orderComplaint);
         orderComplaint.setComplainStatus(operationParam.getComplainStatus());
         this.updateById(orderComplaint);
@@ -231,15 +239,17 @@ public class OrderComplaintServiceImpl extends ServiceImpl<OrderComplaintMapper,
     public long waitComplainNum() {
         QueryWrapper<OrderComplaint> queryWrapper = Wrappers.query();
         queryWrapper.ne("complain_status", ComplaintStatusEnum.COMPLETE.name());
-        queryWrapper.eq(CharSequenceUtil.equals(UserContext.getCurrentUser().getRole().name(), UserEnums.STORE.name()),
-                "store_id", UserContext.getCurrentUser().getStoreId());
+        queryWrapper.eq(
+                CharSequenceUtil.equals(UserContext.getCurrentUser().getRole().name(), UserEnums.STORE.name()),
+                "store_id",
+                UserContext.getCurrentUser().getStoreId());
         return this.count(queryWrapper);
     }
 
     @Override
     public boolean cancel(String id) {
         OrderComplaint orderComplaint = OperationalJudgment.judgment(this.getById(id));
-        //如果以及仲裁，则不可以进行申诉取消
+        // 如果以及仲裁，则不可以进行申诉取消
         if (orderComplaint.getComplainStatus().equals(ComplaintStatusEnum.COMPLETE.name())) {
             throw new ServiceException(ResultCode.COMPLAINT_CANCEL_ERROR);
         }
@@ -251,8 +261,9 @@ public class OrderComplaintServiceImpl extends ServiceImpl<OrderComplaintMapper,
 
     @Override
     public boolean appeal(StoreAppealVO storeAppealVO) {
-        //获取投诉信息
-        OrderComplaint orderComplaint = OperationalJudgment.judgment(this.checkOrderComplainExist(storeAppealVO.getOrderComplaintId()));
+        // 获取投诉信息
+        OrderComplaint orderComplaint =
+                OperationalJudgment.judgment(this.checkOrderComplainExist(storeAppealVO.getOrderComplaintId()));
         orderComplaint.setAppealContent(storeAppealVO.getAppealContent());
         orderComplaint.setAppealImages(storeAppealVO.getAppealImages());
         orderComplaint.setAppealTime(new Date());
@@ -278,5 +289,4 @@ public class OrderComplaintServiceImpl extends ServiceImpl<OrderComplaintMapper,
             orderComplaint.setArbitrationResult(operationParam.getArbitrationResult());
         }
     }
-
 }

@@ -22,14 +22,12 @@ import cn.lili.modules.payment.kit.Payment;
 import cn.lili.modules.promotion.service.GiftCardCashService;
 import cn.lili.modules.promotion.service.PickupCardOrderService;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.ApplicationEventPublisher;
-import org.springframework.stereotype.Component;
-
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Date;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.stereotype.Component;
 
 /**
  * 订单支付与退款结算支撑组件
@@ -49,25 +47,19 @@ import java.util.Date;
 @Component
 public class OrderPaymentSupport {
 
-    @Autowired
-    private PickupCardOrderService pickupCardOrderService;
+    private final PickupCardOrderService pickupCardOrderService;
 
-    @Autowired
-    private GiftCardCashService giftCardCashService;
+    private final GiftCardCashService giftCardCashService;
 
-    @Autowired
-    private OrderLogService orderLogService;
+    private final OrderLogService orderLogService;
 
-    @Autowired
-    private ApplicationEventPublisher applicationEventPublisher;
+    private final ApplicationEventPublisher applicationEventPublisher;
 
-    public OrderPaymentSupport() {
-    }
-
-    public OrderPaymentSupport(PickupCardOrderService pickupCardOrderService,
-                               GiftCardCashService giftCardCashService,
-                               OrderLogService orderLogService,
-                               ApplicationEventPublisher applicationEventPublisher) {
+    public OrderPaymentSupport(
+            PickupCardOrderService pickupCardOrderService,
+            GiftCardCashService giftCardCashService,
+            OrderLogService orderLogService,
+            ApplicationEventPublisher applicationEventPublisher) {
         this.pickupCardOrderService = pickupCardOrderService;
         this.giftCardCashService = giftCardCashService;
         this.orderLogService = orderLogService;
@@ -81,7 +73,8 @@ public class OrderPaymentSupport {
      * @return BigDecimal金额
      */
     public BigDecimal toMoney(Double value) {
-        return value == null ? BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP)
+        return value == null
+                ? BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP)
                 : BigDecimal.valueOf(value).setScale(2, RoundingMode.HALF_UP);
     }
 
@@ -101,7 +94,8 @@ public class OrderPaymentSupport {
      * @param price         校验金额
      * @param orderService  订单服务接口
      */
-    public void payOrder(String orderSn, String paymentMethod, String receivableNo, Double price, OrderService orderService) {
+    public void payOrder(
+            String orderSn, String paymentMethod, String receivableNo, Double price, OrderService orderService) {
         Order order = orderService.getBySn(orderSn);
         if (order == null) {
             log.error("订单[ {} ]不存在，无法支付", orderSn);
@@ -112,8 +106,7 @@ public class OrderPaymentSupport {
             BigDecimal paidAmount = toMoney(price);
             BigDecimal orderAmount = toMoney(order.getFlowPrice());
             if (paidAmount.compareTo(orderAmount) != 0) {
-                log.error("订单[{}]支付金额不一致，拒绝记账，通知金额={}, 订单应付={}",
-                        orderSn, paidAmount, orderAmount);
+                log.error("订单[{}]支付金额不一致，拒绝记账，通知金额={}, 订单应付={}", orderSn, paidAmount, orderAmount);
                 throw new ServiceException(ResultCode.PAY_INCONSISTENT_ERROR);
             }
         }
@@ -124,15 +117,21 @@ public class OrderPaymentSupport {
         }
 
         if (OrderStatusEnum.CANCELLED.name().equals(order.getOrderStatus())) {
-            log.warn("订单[{}]已处于取消状态，收到延迟支付通知，拒绝复活订单，执行原路自动退款：paymentMethod={}, receivableNo={}",
-                    orderSn, paymentMethod, receivableNo);
+            log.warn(
+                    "订单[{}]已处于取消状态，收到延迟支付通知，拒绝复活订单，执行原路自动退款：paymentMethod={}, receivableNo={}",
+                    orderSn,
+                    paymentMethod,
+                    receivableNo);
             refundLatePaymentForCancelledOrder(order, paymentMethod, receivableNo);
             return;
         }
 
         if (!OrderStatusEnum.UNPAID.name().equals(order.getOrderStatus())) {
-            log.warn("订单[{}]非待付款状态，拒绝执行支付记账，orderStatus={}, payStatus={}",
-                    orderSn, order.getOrderStatus(), order.getPayStatus());
+            log.warn(
+                    "订单[{}]非待付款状态，拒绝执行支付记账，orderStatus={}, payStatus={}",
+                    orderSn,
+                    order.getOrderStatus(),
+                    order.getPayStatus());
             throw new ServiceException(ResultCode.PAY_BAN);
         }
 
@@ -147,14 +146,19 @@ public class OrderPaymentSupport {
                 .set(Order::getPayStatus, PayStatusEnum.PAID.name())
                 .set(Order::getOrderStatus, OrderStatusEnum.PAID.name())
                 .set(Order::getReceivableNo, receivableNo)
-                .set(Order::getCanReturn, !pickupOrder && !PaymentMethodEnum.BANK_TRANSFER.name().equals(paymentMethod)));
+                .set(
+                        Order::getCanReturn,
+                        !pickupOrder && !PaymentMethodEnum.BANK_TRANSFER.name().equals(paymentMethod)));
 
         if (!updated) {
             Order fresh = orderService.getBySn(orderSn);
             if (fresh != null && PayStatusEnum.PAID.name().equals(fresh.getPayStatus())) {
                 if (CharSequenceUtil.isNotEmpty(receivableNo) && !receivableNo.equals(fresh.getReceivableNo())) {
-                    log.warn("订单[{}]并发期间已被支付流水[{}]记账，当前流水[{}]判定为重复付款，执行原路自动退款",
-                            orderSn, fresh.getReceivableNo(), receivableNo);
+                    log.warn(
+                            "订单[{}]并发期间已被支付流水[{}]记账，当前流水[{}]判定为重复付款，执行原路自动退款",
+                            orderSn,
+                            fresh.getReceivableNo(),
+                            receivableNo);
                     refundDuplicatePayment(fresh, paymentMethod, receivableNo);
                     return;
                 }
@@ -162,8 +166,11 @@ public class OrderPaymentSupport {
                 return;
             }
             if (fresh != null && OrderStatusEnum.CANCELLED.name().equals(fresh.getOrderStatus())) {
-                log.warn("订单[{}]并发期间已被取消，拒绝复活订单，执行原路自动退款：paymentMethod={}, receivableNo={}",
-                        orderSn, paymentMethod, receivableNo);
+                log.warn(
+                        "订单[{}]并发期间已被取消，拒绝复活订单，执行原路自动退款：paymentMethod={}, receivableNo={}",
+                        orderSn,
+                        paymentMethod,
+                        receivableNo);
                 refundLatePaymentForCancelledOrder(fresh, paymentMethod, receivableNo);
                 return;
             }
@@ -176,7 +183,8 @@ public class OrderPaymentSupport {
         order.setPayStatus(PayStatusEnum.PAID.name());
         order.setOrderStatus(OrderStatusEnum.PAID.name());
         order.setReceivableNo(receivableNo);
-        order.setCanReturn(!pickupOrder && !PaymentMethodEnum.BANK_TRANSFER.name().equals(paymentMethod));
+        order.setCanReturn(
+                !pickupOrder && !PaymentMethodEnum.BANK_TRANSFER.name().equals(paymentMethod));
 
         // 发布订单支付领域事件（解耦触发店铺财务流水记录）
         applicationEventPublisher.publishEvent(new OrderPaidEvent(this, order));
@@ -190,7 +198,8 @@ public class OrderPaymentSupport {
         if (!pickupOrder) {
             applicationEventPublisher.publishEvent(new DistributionPaymentRewardsEvent(this, orderSn));
             if (CharSequenceUtil.isNotBlank(order.getMemberId())) {
-                applicationEventPublisher.publishEvent(new DistributionRecruitAutoApplyEvent(this, order.getMemberId()));
+                applicationEventPublisher.publishEvent(
+                        new DistributionRecruitAutoApplyEvent(this, order.getMemberId()));
             }
         }
         String message = "订单付款，付款方式[" + PaymentMethodEnum.valueOf(paymentMethod).paymentName() + "]";
@@ -235,8 +244,11 @@ public class OrderPaymentSupport {
             Payment payment = (Payment) SpringContextUtil.getBean(paymentMethodEnum.getPlugin());
             if (payment != null) {
                 payment.refund(refundLog);
-                log.info("已取消订单[{}]迟到支付原路退款成功，receivableNo={}, refundAmount={}",
-                        order.getSn(), receivableNo, refundAmount);
+                log.info(
+                        "已取消订单[{}]迟到支付原路退款成功，receivableNo={}, refundAmount={}",
+                        order.getSn(),
+                        receivableNo,
+                        refundAmount);
             }
         } catch (Exception e) {
             log.error("已取消订单[{}]迟到支付原路退款失败，receivableNo={}", order.getSn(), receivableNo, e);
@@ -283,8 +295,11 @@ public class OrderPaymentSupport {
             Payment payment = (Payment) SpringContextUtil.getBean(paymentMethodEnum.getPlugin());
             if (payment != null) {
                 payment.refund(refundLog);
-                log.info("已支付订单[{}]重复支付原路退款成功，receivableNo={}, refundAmount={}",
-                        order.getSn(), receivableNo, refundAmount);
+                log.info(
+                        "已支付订单[{}]重复支付原路退款成功，receivableNo={}, refundAmount={}",
+                        order.getSn(),
+                        receivableNo,
+                        refundAmount);
             }
         } catch (Exception e) {
             log.error("已支付订单[{}]重复支付原路退款失败，receivableNo={}", order.getSn(), receivableNo, e);
@@ -308,7 +323,8 @@ public class OrderPaymentSupport {
             giftCardCashService.resolveChannelRefundAfterGiftCard(order.getSn(), BigDecimal.ZERO);
             return;
         }
-        BigDecimal channelRefund = giftCardCashService.resolveChannelRefundAfterGiftCard(order.getSn(), toMoney(order.getFlowPrice()));
+        BigDecimal channelRefund =
+                giftCardCashService.resolveChannelRefundAfterGiftCard(order.getSn(), toMoney(order.getFlowPrice()));
         if (channelRefund.compareTo(BigDecimal.ZERO) <= 0) {
             return;
         }

@@ -1,5 +1,10 @@
 package cn.lili.modules.order.order.serviceimpl;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.modules.order.order.entity.dos.Order;
@@ -7,16 +12,10 @@ import cn.lili.modules.order.order.entity.dos.Trade;
 import cn.lili.modules.order.order.entity.enums.PayStatusEnum;
 import cn.lili.modules.order.order.service.OrderService;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
-
-import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
 
 /**
  * 交易服务支付协调回归测试，覆盖金额核验、分订单入账和失败传播，不连接数据库或支付渠道。
@@ -26,7 +25,8 @@ import static org.mockito.Mockito.*;
  */
 class TradeServiceImplTest {
     private final OrderService orders = mock(OrderService.class);
-    private final TradeServiceImpl service = spy(new TradeServiceImpl());
+    private final TradeServiceImpl service =
+            spy(new TradeServiceImpl(null, null, null, null, null, null, null, null, null, null, null));
     private final Trade trade = new Trade();
 
     /** 准备应付100元的交易及订单服务依赖，交易保存使用模拟对象验证调用。 */
@@ -54,7 +54,8 @@ class TradeServiceImplTest {
     @Test
     void inconsistentRoundedAmountDoesNotWritePayment() {
         assertThatThrownBy(() -> service.payTrade("trade", "WECHAT", "receipt", 100.005D))
-                .isInstanceOfSatisfying(ServiceException.class,
+                .isInstanceOfSatisfying(
+                        ServiceException.class,
                         error -> assertThat(error.getResultCode()).isEqualTo(ResultCode.PAY_INCONSISTENT_ERROR));
         assertThat(trade.getPayStatus()).isEqualTo(PayStatusEnum.UNPAID.name());
         verifyNoInteractions(orders);
@@ -91,7 +92,8 @@ class TradeServiceImplTest {
         RuntimeException failure = new IllegalStateException("订单支付失败");
         doThrow(failure).when(orders).payOrder("order", "WECHAT", "receipt", 100D);
 
-        assertThatThrownBy(() -> service.payTrade("trade", "WECHAT", "receipt", 100D)).isSameAs(failure);
+        assertThatThrownBy(() -> service.payTrade("trade", "WECHAT", "receipt", 100D))
+                .isSameAs(failure);
         assertThat(trade.getPayStatus()).isEqualTo(PayStatusEnum.UNPAID.name());
         verify(service, never()).saveOrUpdate(any(Trade.class));
     }

@@ -1,5 +1,9 @@
 package cn.lili.modules.order.cart.render;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.entity.enums.GoodsTypeEnum;
 import cn.lili.modules.goods.service.CardKeyService;
@@ -9,15 +13,10 @@ import cn.lili.modules.order.cart.entity.vo.CartSkuVO;
 import cn.lili.modules.order.cart.entity.vo.CartVO;
 import cn.lili.modules.order.cart.render.impl.CartPriceRender;
 import cn.lili.modules.order.cart.render.impl.SkuPromotionRender;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
-
-import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 /**
  * E_COUPON 专用渲染链须回填 basePrice，避免 flowPrice=0。
@@ -36,7 +35,7 @@ class ECouponPriceRenderTest {
      */
     @BeforeEach
     void setUp() {
-        skuPromotionRender = new SkuPromotionRender();
+        skuPromotionRender = new SkuPromotionRender(null, null, null, null, null, null, null);
         cartPriceRender = new CartPriceRender();
         cardKeyService = mock(CardKeyService.class);
         ReflectionTestUtils.setField(skuPromotionRender, "cardKeyService", cardKeyService);
@@ -54,7 +53,8 @@ class ECouponPriceRenderTest {
         cartPriceRender.render(tradeDTO);
 
         assertThat(tradeDTO.getPriceDetailDTO().getFlowPrice()).isEqualTo(316.0);
-        assertThat(tradeDTO.getCheckedSkuList().get(0).getPriceDetailDTO().getGoodsPrice()).isEqualTo(316.0);
+        assertThat(tradeDTO.getCheckedSkuList().get(0).getPriceDetailDTO().getGoodsPrice())
+                .isEqualTo(316.0);
     }
 
     /**

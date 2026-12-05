@@ -1,30 +1,5 @@
 package cn.lili.modules.order.order.support;
 
-import cn.lili.common.properties.RocketmqCustomProperties;
-import cn.lili.modules.order.order.entity.dos.Order;
-import cn.lili.modules.order.order.entity.dos.OrderItem;
-import cn.lili.modules.order.cart.entity.enums.DeliveryMethodEnum;
-import cn.lili.modules.order.order.entity.enums.OrderStatusEnum;
-import cn.lili.modules.order.order.mapper.OrderMapper;
-import cn.lili.modules.order.order.service.OrderItemService;
-import cn.lili.modules.order.trade.service.OrderLogService;
-import cn.lili.modules.order.order.service.OrderService;
-import cn.lili.modules.order.order.service.ReceiptService;
-import cn.lili.modules.promotion.service.PickupCardOrderService;
-import cn.lili.modules.system.service.SettingService;
-import com.baomidou.mybatisplus.core.MybatisConfiguration;
-import com.baomidou.mybatisplus.core.conditions.Wrapper;
-import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
-import org.apache.ibatis.builder.MapperBuilderAssistant;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-import org.springframework.context.ApplicationEventPublisher;
-import org.springframework.test.util.ReflectionTestUtils;
-
-import java.util.List;
-
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
@@ -33,6 +8,30 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+
+import cn.lili.common.properties.RocketmqCustomProperties;
+import cn.lili.modules.order.cart.entity.enums.DeliveryMethodEnum;
+import cn.lili.modules.order.order.entity.dos.Order;
+import cn.lili.modules.order.order.entity.dos.OrderItem;
+import cn.lili.modules.order.order.entity.enums.OrderStatusEnum;
+import cn.lili.modules.order.order.mapper.OrderMapper;
+import cn.lili.modules.order.order.service.OrderItemService;
+import cn.lili.modules.order.order.service.OrderService;
+import cn.lili.modules.order.order.service.ReceiptService;
+import cn.lili.modules.order.trade.service.OrderLogService;
+import cn.lili.modules.promotion.service.PickupCardOrderService;
+import cn.lili.modules.system.service.SettingService;
+import com.baomidou.mybatisplus.core.MybatisConfiguration;
+import com.baomidou.mybatisplus.core.conditions.Wrapper;
+import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
+import java.util.List;
+import org.apache.ibatis.builder.MapperBuilderAssistant;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.test.util.ReflectionTestUtils;
 
 /**
  * 订单「确认发货」与「确认完成」的并发保护。
@@ -62,6 +61,7 @@ class OrderStatusConfirmCasTest {
     @BeforeEach
     void setUp() {
         support = new OrderStatusSupport(
+                null,
                 orderItemService = mock(OrderItemService.class),
                 mock(OrderLogService.class),
                 mock(PickupCardOrderService.class),
@@ -119,7 +119,8 @@ class OrderStatusConfirmCasTest {
     @Test
     @DisplayName("非已支付订单不再重复确认发货（拼团回调并发场景）")
     void normalConfirmSkipsWhenNotPaid() {
-        when(orderService.getBySn("O-1")).thenReturn(order(OrderStatusEnum.UNDELIVERED.name(), DeliveryMethodEnum.LOGISTICS.name()));
+        when(orderService.getBySn("O-1"))
+                .thenReturn(order(OrderStatusEnum.UNDELIVERED.name(), DeliveryMethodEnum.LOGISTICS.name()));
         when(orderService.update(any(Wrapper.class))).thenReturn(false);
 
         support.normalOrderConfirm("O-1", orderService);
@@ -130,7 +131,8 @@ class OrderStatusConfirmCasTest {
     @Test
     @DisplayName("已支付订单确认发货并发送一次状态消息")
     void normalConfirmMovesPaidToUndelivered() {
-        when(orderService.getBySn("O-1")).thenReturn(order(OrderStatusEnum.PAID.name(), DeliveryMethodEnum.LOGISTICS.name()));
+        when(orderService.getBySn("O-1"))
+                .thenReturn(order(OrderStatusEnum.PAID.name(), DeliveryMethodEnum.LOGISTICS.name()));
         when(orderService.update(any(Wrapper.class))).thenReturn(true);
 
         support.normalOrderConfirm("O-1", orderService);
@@ -141,7 +143,8 @@ class OrderStatusConfirmCasTest {
     @Test
     @DisplayName("自提单确认后进入待自提")
     void normalConfirmSelfPickUp() {
-        when(orderService.getBySn("O-1")).thenReturn(order(OrderStatusEnum.PAID.name(), DeliveryMethodEnum.SELF_PICK_UP.name()));
+        when(orderService.getBySn("O-1"))
+                .thenReturn(order(OrderStatusEnum.PAID.name(), DeliveryMethodEnum.SELF_PICK_UP.name()));
         when(orderService.update(any(Wrapper.class))).thenReturn(true);
 
         support.normalOrderConfirm("O-1", orderService);

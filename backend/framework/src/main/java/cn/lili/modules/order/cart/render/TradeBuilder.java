@@ -8,11 +8,10 @@ import cn.lili.modules.order.cart.entity.enums.RenderStepEnums;
 import cn.lili.modules.order.cart.support.CartTradeCacheSupport;
 import cn.lili.modules.order.order.entity.dos.Trade;
 import cn.lili.modules.order.order.service.TradeService;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-
 import java.util.List;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
 
 /**
  * 交易构造&&创建
@@ -23,17 +22,13 @@ import java.util.List;
  */
 @Service
 @Slf4j
+@RequiredArgsConstructor
 public class TradeBuilder {
 
-    @Autowired
-    private List<CartRenderStep> cartRenderSteps;
-    @Autowired
-    private TradeService tradeService;
-    @Autowired
-    private CartTradeCacheSupport tradeCache;
-    @Autowired
-    private CardKeyService cardKeyService;
-
+    private final List<CartRenderStep> cartRenderSteps;
+    private final TradeService tradeService;
+    private final CartTradeCacheSupport tradeCache;
+    private final CardKeyService cardKeyService;
 
     /**
      * 构造购物车
@@ -43,16 +38,16 @@ public class TradeBuilder {
      * @return 购物车展示信息
      */
     public TradeDTO buildCart(CartTypeEnum checkedWay) {
-        //读取对应购物车的商品信息
+        // 读取对应购物车的商品信息
         TradeDTO tradeDTO = tradeCache.readDTO(checkedWay);
 
-        //购物车需要将交易中的优惠券取消掉
+        // 购物车需要将交易中的优惠券取消掉
         if (checkedWay.equals(CartTypeEnum.CART)) {
             tradeDTO.setStoreCoupons(null);
             tradeDTO.setPlatformCoupon(null);
         }
 
-        //按照计划进行渲染
+        // 按照计划进行渲染
         renderCartBySteps(tradeDTO, RenderStepStatement.cartRender);
         return tradeDTO;
     }
@@ -61,7 +56,7 @@ public class TradeBuilder {
      * 构造结算页面；纯 E_COUPON 仍归一化免地址/虚拟发货，渲染链按 cartType 复用标准步骤。
      */
     public TradeDTO buildChecked(CartTypeEnum checkedWay) {
-        //读取对应购物车的商品信息
+        // 读取对应购物车的商品信息
         TradeDTO tradeDTO = tradeCache.readDTO(checkedWay);
         if (cardKeyService.isECouponOnlyTrade(tradeDTO)) {
             cardKeyService.normalizeECouponTrade(tradeDTO);
@@ -99,7 +94,7 @@ public class TradeBuilder {
             renderCartBySteps(tradeDTO, RenderStepStatement.tradeRender);
         }
 
-        //添加order订单及order_item子订单并返回
+        // 添加order订单及order_item子订单并返回
         return tradeService.createTrade(tradeDTO);
     }
 
@@ -110,7 +105,7 @@ public class TradeBuilder {
      * @return 返回是否单品
      */
     private boolean isSingle(CartTypeEnum checkedWay) {
-        //拼团   积分   砍价商品
+        // 拼团   积分   砍价商品
 
         return (checkedWay.equals(CartTypeEnum.POINTS) || checkedWay.equals(CartTypeEnum.BARGAIN));
     }

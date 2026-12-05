@@ -1,5 +1,11 @@
 package cn.lili.modules.order.order.serviceimpl;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.when;
+
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
@@ -19,20 +25,13 @@ import cn.lili.modules.order.order.entity.vo.OrderDetailVO;
 import cn.lili.modules.order.order.service.OrderItemService;
 import cn.lili.modules.order.order.service.OrderService;
 import cn.lili.modules.promotion.service.PickupCardOrderService;
+import java.util.Collections;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 import org.springframework.test.util.ReflectionTestUtils;
-
-import java.util.Collections;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.mockStatic;
-import static org.mockito.Mockito.when;
 
 /**
  * 已取消订单投诉与售后申请前置校验单元测试
@@ -55,7 +54,7 @@ class OrderCancelledComplaintAndAfterSaleTest {
      */
     @BeforeEach
     void setUp() {
-        orderComplaintService = new OrderComplaintServiceImpl();
+        orderComplaintService = new OrderComplaintServiceImpl(null, null, null, null);
         afterSaleService = new AfterSaleServiceImpl();
         orderService = mock(OrderService.class);
         orderItemService = mock(OrderItemService.class);
@@ -115,7 +114,8 @@ class OrderCancelledComplaintAndAfterSaleTest {
         complaintDTO.setOrderSn(orderSn);
         complaintDTO.setSkuId(skuId);
 
-        ServiceException ex = assertThrows(ServiceException.class, () -> orderComplaintService.addOrderComplain(complaintDTO));
+        ServiceException ex =
+                assertThrows(ServiceException.class, () -> orderComplaintService.addOrderComplain(complaintDTO));
         assertThat(ex.getResultCode()).isEqualTo(ResultCode.COMPLAINT_ORDER_STATUS_ERROR);
     }
 
@@ -149,7 +149,8 @@ class OrderCancelledComplaintAndAfterSaleTest {
         complaintDTO.setOrderSn(orderSn);
         complaintDTO.setSkuId(skuId);
 
-        ServiceException ex = assertThrows(ServiceException.class, () -> orderComplaintService.addOrderComplain(complaintDTO));
+        ServiceException ex =
+                assertThrows(ServiceException.class, () -> orderComplaintService.addOrderComplain(complaintDTO));
         assertThat(ex.getResultCode()).isEqualTo(ResultCode.COMPLAINT_ORDER_STATUS_ERROR);
     }
 

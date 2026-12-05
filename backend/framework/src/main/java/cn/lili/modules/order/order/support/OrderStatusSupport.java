@@ -2,13 +2,13 @@ package cn.lili.modules.order.order.support;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.text.CharSequenceUtil;
-import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.event.TransactionCommitSendMQEvent;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.properties.RocketmqCustomProperties;
 import cn.lili.common.security.OperationalJudgment;
 import cn.lili.common.security.context.UserContext;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.message.LiliMessageTemplate;
 import cn.lili.message.MessageSendCallbackBuilder;
 import cn.lili.modules.goods.entity.dto.GoodsCompleteMessage;
@@ -20,10 +20,9 @@ import cn.lili.modules.order.order.entity.dos.Receipt;
 import cn.lili.modules.order.order.entity.dto.OrderMessage;
 import cn.lili.modules.order.order.entity.enums.*;
 import cn.lili.modules.order.order.event.OrderCancelledEvent;
+import cn.lili.modules.order.order.mapper.OrderMapper;
 import cn.lili.modules.order.order.service.OrderItemService;
 import cn.lili.modules.order.order.service.OrderService;
-import cn.lili.modules.order.order.mapper.OrderMapper;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import cn.lili.modules.order.order.service.ReceiptService;
 import cn.lili.modules.order.trade.entity.dos.OrderLog;
 import cn.lili.modules.order.trade.service.OrderLogService;
@@ -34,17 +33,16 @@ import cn.lili.modules.system.entity.enums.SettingEnum;
 import cn.lili.modules.system.service.SettingService;
 import cn.lili.rocketmq.tags.GoodsTagsEnum;
 import cn.lili.rocketmq.tags.OrderTagsEnum;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.ApplicationEventPublisher;
-import org.springframework.stereotype.Component;
-
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.stereotype.Component;
 
 /**
  * 订单状态流转与生命周期支撑组件
@@ -60,48 +58,38 @@ public class OrderStatusSupport {
 
     private static final String ORDER_SN_COLUMN = "order_sn";
 
-    @Autowired
-    private OrderMapper orderMapper;
+    private final OrderMapper orderMapper;
 
-    @Autowired
-    private OrderItemService orderItemService;
+    private final OrderItemService orderItemService;
 
-    @Autowired
-    private OrderLogService orderLogService;
+    private final OrderLogService orderLogService;
 
-    @Autowired
-    private PickupCardOrderService pickupCardOrderService;
+    private final PickupCardOrderService pickupCardOrderService;
 
-    @Autowired
-    private SettingService settingService;
+    private final SettingService settingService;
 
-    @Autowired
-    private LiliMessageTemplate liliMessageTemplate;
+    private final LiliMessageTemplate liliMessageTemplate;
 
-    @Autowired
-    private RocketmqCustomProperties rocketmqCustomProperties;
+    private final RocketmqCustomProperties rocketmqCustomProperties;
 
-    @Autowired
-    private ApplicationEventPublisher applicationEventPublisher;
+    private final ApplicationEventPublisher applicationEventPublisher;
 
-    @Autowired
-    private ReceiptService receiptService;
+    private final ReceiptService receiptService;
 
-    @Autowired
-    private OrderPaymentSupport orderPaymentSupport;
+    private final OrderPaymentSupport orderPaymentSupport;
 
-    public OrderStatusSupport() {
-    }
-
-    public OrderStatusSupport(OrderItemService orderItemService,
-                              OrderLogService orderLogService,
-                              PickupCardOrderService pickupCardOrderService,
-                              SettingService settingService,
-                              LiliMessageTemplate liliMessageTemplate,
-                              RocketmqCustomProperties rocketmqCustomProperties,
-                              ApplicationEventPublisher applicationEventPublisher,
-                              ReceiptService receiptService,
-                              OrderPaymentSupport orderPaymentSupport) {
+    public OrderStatusSupport(
+            OrderMapper orderMapper,
+            OrderItemService orderItemService,
+            OrderLogService orderLogService,
+            PickupCardOrderService pickupCardOrderService,
+            SettingService settingService,
+            LiliMessageTemplate liliMessageTemplate,
+            RocketmqCustomProperties rocketmqCustomProperties,
+            ApplicationEventPublisher applicationEventPublisher,
+            ReceiptService receiptService,
+            OrderPaymentSupport orderPaymentSupport) {
+        this.orderMapper = orderMapper;
         this.orderItemService = orderItemService;
         this.orderLogService = orderLogService;
         this.pickupCardOrderService = pickupCardOrderService;
@@ -113,14 +101,7 @@ public class OrderStatusSupport {
         this.orderPaymentSupport = orderPaymentSupport;
     }
 
-    public void setOrderPaymentSupport(OrderPaymentSupport orderPaymentSupport) {
-        this.orderPaymentSupport = orderPaymentSupport;
-    }
-
     private OrderPaymentSupport getOrderPaymentSupport() {
-        if (orderPaymentSupport == null) {
-            orderPaymentSupport = new OrderPaymentSupport();
-        }
         return orderPaymentSupport;
     }
 
@@ -142,11 +123,15 @@ public class OrderStatusSupport {
     public Order cancel(String orderSn, String reason, OrderService orderService) {
         Order order = OperationalJudgment.judgment(orderService.getBySn(orderSn));
         if (OrderPromotionTypeEnum.GROUP_BUY.name().equals(order.getOrderPromotionType())
-                && !CharSequenceUtil.equalsAny(order.getOrderStatus(), OrderStatusEnum.TAKE.name(),
-                OrderStatusEnum.UNDELIVERED.name(), OrderStatusEnum.STAY_PICKED_UP.name())) {
+                && !CharSequenceUtil.equalsAny(
+                        order.getOrderStatus(),
+                        OrderStatusEnum.TAKE.name(),
+                        OrderStatusEnum.UNDELIVERED.name(),
+                        OrderStatusEnum.STAY_PICKED_UP.name())) {
             throw new ServiceException(ResultCode.ORDER_CAN_NOT_CANCEL);
         }
-        if (CharSequenceUtil.equalsAny(order.getOrderStatus(),
+        if (CharSequenceUtil.equalsAny(
+                order.getOrderStatus(),
                 OrderStatusEnum.UNDELIVERED.name(),
                 OrderStatusEnum.UNPAID.name(),
                 OrderStatusEnum.STAY_PICKED_UP.name(),
@@ -212,11 +197,13 @@ public class OrderStatusSupport {
                 log.warn("系统自动关单拒绝：订单[{}]非待支付状态，拒绝执行不退款关单，当前状态：{}", orderSn, order.getOrderStatus());
                 return;
             }
-            int updated = orderMapper.update(null, new LambdaUpdateWrapper<Order>()
-                    .eq(Order::getSn, orderSn)
-                    .eq(Order::getOrderStatus, OrderStatusEnum.UNPAID.name())
-                    .set(Order::getOrderStatus, OrderStatusEnum.CANCELLED.name())
-                    .set(Order::getCancelReason, reason));
+            int updated = orderMapper.update(
+                    null,
+                    new LambdaUpdateWrapper<Order>()
+                            .eq(Order::getSn, orderSn)
+                            .eq(Order::getOrderStatus, OrderStatusEnum.UNPAID.name())
+                            .set(Order::getOrderStatus, OrderStatusEnum.CANCELLED.name())
+                            .set(Order::getCancelReason, reason));
             if (updated == 0) {
                 log.warn("系统自动关单冲突：订单[{}]状态已被改变，取消终止", orderSn);
                 return;
@@ -226,16 +213,19 @@ public class OrderStatusSupport {
                 log.warn("系统自动关单拒绝：订单[{}]已完成，禁止系统取消", orderSn);
                 return;
             }
-            int updated = orderMapper.update(null, new LambdaUpdateWrapper<Order>()
-                    .eq(Order::getSn, orderSn)
-                    .in(Order::getOrderStatus, Arrays.asList(
-                            OrderStatusEnum.UNPAID.name(),
-                            OrderStatusEnum.PAID.name(),
-                            OrderStatusEnum.UNDELIVERED.name(),
-                            OrderStatusEnum.STAY_PICKED_UP.name()
-                    ))
-                    .set(Order::getOrderStatus, OrderStatusEnum.CANCELLED.name())
-                    .set(Order::getCancelReason, reason));
+            int updated = orderMapper.update(
+                    null,
+                    new LambdaUpdateWrapper<Order>()
+                            .eq(Order::getSn, orderSn)
+                            .in(
+                                    Order::getOrderStatus,
+                                    Arrays.asList(
+                                            OrderStatusEnum.UNPAID.name(),
+                                            OrderStatusEnum.PAID.name(),
+                                            OrderStatusEnum.UNDELIVERED.name(),
+                                            OrderStatusEnum.STAY_PICKED_UP.name()))
+                            .set(Order::getOrderStatus, OrderStatusEnum.CANCELLED.name())
+                            .set(Order::getCancelReason, reason));
             if (updated == 0) {
                 log.warn("系统自动关单冲突：订单[{}]状态已被改变，取消终止", orderSn);
                 return;
@@ -254,10 +244,13 @@ public class OrderStatusSupport {
                 .set(OrderItem::getAfterSaleStatus, OrderItemAfterSaleStatusEnum.EXPIRED.name())
                 .set(OrderItem::getComplainStatus, OrderComplaintStatusEnum.EXPIRED.name()));
 
-        if (Boolean.TRUE.equals(refundMoney) || !PayStatusEnum.PAID.name().equals(order.getPayStatus()) || pickupCardOrderService.isPickupOrder(order.getSn())) {
+        if (Boolean.TRUE.equals(refundMoney)
+                || !PayStatusEnum.PAID.name().equals(order.getPayStatus())
+                || pickupCardOrderService.isPickupOrder(order.getSn())) {
             getOrderPaymentSupport().refundCanceledOrderBySplit(order, reason);
         }
-        if (PayStatusEnum.PAID.name().equals(order.getPayStatus()) || pickupCardOrderService.isPickupOrder(order.getSn())) {
+        if (PayStatusEnum.PAID.name().equals(order.getPayStatus())
+                || pickupCardOrderService.isPickupOrder(order.getSn())) {
             applicationEventPublisher.publishEvent(new OrderCancelledEvent(this, order, reason));
         }
         OrderMessage message = new OrderMessage();
@@ -338,16 +331,22 @@ public class OrderStatusSupport {
     public void complete(Order order, String orderSn) {
         // 条件更新：重复「确认收货」/重复完成消息不能把已取消订单复活，
         // 也不能把已完成订单再算一次销量（销量消息在下面异步发送，发两次就是双倍销量）
-        int completed = orderMapper.update(null, new LambdaUpdateWrapper<Order>()
-                .eq(Order::getSn, orderSn)
-                .notIn(Order::getOrderStatus, OrderStatusEnum.CANCELLED.name(), OrderStatusEnum.COMPLETED.name())
-                .set(Order::getOrderStatus, OrderStatusEnum.COMPLETED.name())
-                .set(Order::getCompleteTime, new Date()));
+        int completed = orderMapper.update(
+                null,
+                new LambdaUpdateWrapper<Order>()
+                        .eq(Order::getSn, orderSn)
+                        .notIn(
+                                Order::getOrderStatus,
+                                OrderStatusEnum.CANCELLED.name(),
+                                OrderStatusEnum.COMPLETED.name())
+                        .set(Order::getOrderStatus, OrderStatusEnum.COMPLETED.name())
+                        .set(Order::getCompleteTime, new Date()));
         if (completed == 0) {
             log.warn("订单[{}]完成跳过：已取消或已完成，当前状态={}", orderSn, order.getOrderStatus());
             return;
         }
-        orderItemService.update(new UpdateWrapper<OrderItem>().eq(ORDER_SN_COLUMN, orderSn)
+        orderItemService.update(new UpdateWrapper<OrderItem>()
+                .eq(ORDER_SN_COLUMN, orderSn)
                 .set("comment_status", CommentStatusEnum.UNFINISHED));
 
         updateOrderComplainStatus(orderSn);
@@ -368,8 +367,12 @@ public class OrderStatusSupport {
             goodsCompleteMessageList.add(goodsCompleteMessage);
         }
         if (!goodsCompleteMessageList.isEmpty()) {
-            String destination = rocketmqCustomProperties.getGoodsTopic() + ":" + GoodsTagsEnum.BUY_GOODS_COMPLETE.name();
-            liliMessageTemplate.asyncSend(destination, JsonUtil.toJson(goodsCompleteMessageList), MessageSendCallbackBuilder.commonCallback());
+            String destination =
+                    rocketmqCustomProperties.getGoodsTopic() + ":" + GoodsTagsEnum.BUY_GOODS_COMPLETE.name();
+            liliMessageTemplate.asyncSend(
+                    destination,
+                    JsonUtil.toJson(goodsCompleteMessageList),
+                    MessageSendCallbackBuilder.commonCallback());
         }
     }
 
@@ -392,9 +395,11 @@ public class OrderStatusSupport {
      * @param orderMessage 订单变更消息
      */
     public void sendUpdateStatusMessage(OrderMessage orderMessage) {
-        applicationEventPublisher.publishEvent(new TransactionCommitSendMQEvent("发送订单状态变更MQ消息",
+        applicationEventPublisher.publishEvent(new TransactionCommitSendMQEvent(
+                "发送订单状态变更MQ消息",
                 rocketmqCustomProperties.getOrderTopic(),
-                OrderTagsEnum.STATUS_CHANGE.name(), JsonUtil.toJson(orderMessage)));
+                OrderTagsEnum.STATUS_CHANGE.name(),
+                JsonUtil.toJson(orderMessage)));
     }
 
     /**
@@ -409,8 +414,11 @@ public class OrderStatusSupport {
             log.error("编号为" + sn + "的订单不存在！");
             throw new ServiceException();
         }
-        orderService.update(new LambdaUpdateWrapper<Order>().eq(Order::getSn, sn).set(Order::getDeleteFlag, true));
-        orderItemService.update(new LambdaUpdateWrapper<OrderItem>().eq(OrderItem::getOrderSn, sn).set(OrderItem::getDeleteFlag, true));
+        orderService.update(
+                new LambdaUpdateWrapper<Order>().eq(Order::getSn, sn).set(Order::getDeleteFlag, true));
+        orderItemService.update(new LambdaUpdateWrapper<OrderItem>()
+                .eq(OrderItem::getOrderSn, sn)
+                .set(OrderItem::getDeleteFlag, true));
     }
 
     /**
@@ -453,13 +461,17 @@ public class OrderStatusSupport {
      */
     public Order updateConsignee(String orderSn, MemberAddressDTO memberAddressDTO, OrderService orderService) {
         Order order = OperationalJudgment.judgment(orderService.getBySn(orderSn));
-        String message = "订单[" + orderSn + "]收货地址修改，由[" + order.getConsigneeDetail() + "]修改为[" + memberAddressDTO.getConsigneeDetail() + "]";
+        String message = "订单[" + orderSn + "]收货地址修改，由[" + order.getConsigneeDetail() + "]修改为["
+                + memberAddressDTO.getConsigneeDetail() + "]";
         BeanUtil.copyProperties(memberAddressDTO, order);
         orderService.updateById(order);
 
-        OrderLog orderLog = new OrderLog(orderSn, UserContext.getCurrentUser().getId(),
+        OrderLog orderLog = new OrderLog(
+                orderSn,
+                UserContext.getCurrentUser().getId(),
                 UserContext.getCurrentUser().getRole().getRole(),
-                UserContext.getCurrentUser().getUsername(), message);
+                UserContext.getCurrentUser().getUsername(),
+                message);
         orderLogService.save(orderLog);
         return order;
     }

@@ -1,5 +1,9 @@
 package cn.lili.modules.order.cart.render;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.order.cart.entity.dto.MemberCouponDTO;
 import cn.lili.modules.order.cart.entity.dto.TradeDTO;
@@ -7,16 +11,11 @@ import cn.lili.modules.order.cart.entity.vo.CartSkuVO;
 import cn.lili.modules.order.cart.render.impl.CouponRender;
 import cn.lili.modules.promotion.entity.dos.MemberCoupon;
 import cn.lili.modules.promotion.service.MemberCouponService;
-import org.junit.jupiter.api.Test;
-import org.springframework.test.util.ReflectionTestUtils;
-
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
+import org.junit.jupiter.api.Test;
+import org.springframework.test.util.ReflectionTestUtils;
 
 /**
  * 立减券（现金券 + 零门槛）在购物车渲染链路（{@link CouponRender}）中的行为测试。
@@ -80,7 +79,7 @@ class DirectReductionCouponRenderTest {
     private void render(TradeDTO trade, MemberCoupon coupon) {
         MemberCouponService service = mock(MemberCouponService.class);
         when(service.getMemberCoupons("member")).thenReturn(List.of(coupon));
-        CouponRender render = new CouponRender();
+        CouponRender render = new CouponRender(null);
         ReflectionTestUtils.setField(render, "memberCouponService", service);
         render.render(trade);
     }
@@ -92,16 +91,18 @@ class DirectReductionCouponRenderTest {
      */
     @Test
     void platformAndStoreCouponsCapDeductionWithoutChangingFaceValue() {
-        for (boolean platform : new boolean[]{true, false}) {
+        for (boolean platform : new boolean[] {true, false}) {
             MemberCoupon coupon = coupon(platform);
             TradeDTO small = trade(coupon, 15);
             render(small, coupon);
             assertThat(small.getCanUseCoupons()).containsExactly(coupon);
-            assertThat(small.getSkuList().get(0).getPriceDetailDTO().getCouponPrice()).isEqualTo(15D);
+            assertThat(small.getSkuList().get(0).getPriceDetailDTO().getCouponPrice())
+                    .isEqualTo(15D);
             assertThat(coupon.getPrice()).isEqualTo(20D);
             TradeDTO larger = trade(coupon, 30);
             render(larger, coupon);
-            assertThat(larger.getSkuList().get(0).getPriceDetailDTO().getCouponPrice()).isEqualTo(20D);
+            assertThat(larger.getSkuList().get(0).getPriceDetailDTO().getCouponPrice())
+                    .isEqualTo(20D);
         }
     }
 

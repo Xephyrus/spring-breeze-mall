@@ -7,6 +7,7 @@ import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.utils.CurrencyUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.entity.enums.GoodsAuthEnum;
 import cn.lili.modules.goods.entity.enums.GoodsStatusEnum;
@@ -29,16 +30,14 @@ import cn.lili.modules.promotion.entity.dos.GroupBuy;
 import cn.lili.modules.promotion.entity.dos.PointsGoods;
 import cn.lili.modules.promotion.entity.vos.CouponVO;
 import cn.lili.modules.promotion.service.PromotionGoodsService;
-import cn.lili.common.utils.JsonUtil;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
 
 /**
  * 商品有效性校验
@@ -48,25 +47,21 @@ import java.util.stream.Collectors;
  */
 @Service
 @Slf4j
+@RequiredArgsConstructor
 public class CheckDataRender implements CartRenderStep {
 
-    @Autowired
-    private GoodsSkuService goodsSkuService;
+    private final GoodsSkuService goodsSkuService;
 
-    @Autowired
-    private CardKeyService cardKeyService;
+    private final CardKeyService cardKeyService;
 
-    @Autowired
-    private OrderService orderService;
+    private final OrderService orderService;
 
-    @Autowired
-    private MemberService memberService;
+    private final MemberService memberService;
 
     /**
      * 商品索引
      */
-    @Autowired
-    private PromotionGoodsService promotionGoodsService;
+    private final PromotionGoodsService promotionGoodsService;
 
     @Override
     public RenderStepEnums step() {
@@ -76,16 +71,14 @@ public class CheckDataRender implements CartRenderStep {
     @Override
     public void render(TradeDTO tradeDTO) {
 
-
-        //校验商品有效性
+        // 校验商品有效性
         checkData(tradeDTO);
 
-        //预校验
+        // 预校验
         preCalibration(tradeDTO);
 
-        //店铺分组数据初始化
+        // 店铺分组数据初始化
         groupStore(tradeDTO);
-
     }
 
     /**
@@ -96,62 +89,68 @@ public class CheckDataRender implements CartRenderStep {
     private void checkData(TradeDTO tradeDTO) {
         List<CartSkuVO> cartSkuVOS = tradeDTO.getSkuList();
 
-        //循环购物车中的商品
+        // 循环购物车中的商品
         for (CartSkuVO cartSkuVO : cartSkuVOS) {
 
-            //如果失效，确认sku为未选中状态
+            // 如果失效，确认sku为未选中状态
             if (Boolean.TRUE.equals(cartSkuVO.getInvalid())) {
-                //设置购物车未选中
+                // 设置购物车未选中
                 cartSkuVO.setChecked(false);
             }
 
-            //缓存中的商品信息
-            GoodsSku dataSku = goodsSkuService.getGoodsSkuByIdFromCache(cartSkuVO.getGoodsSku().getId());
+            // 缓存中的商品信息
+            GoodsSku dataSku = goodsSkuService.getGoodsSkuByIdFromCache(
+                    cartSkuVO.getGoodsSku().getId());
 
-            //商品上架状态判定  sku为空、sku非上架状态、sku审核不通过
-            boolean checkGoodsStatus = dataSku == null || !GoodsAuthEnum.PASS.name().equals(dataSku.getAuthFlag()) || !GoodsStatusEnum.UPPER.name().equals(dataSku.getMarketEnable());
-            //商品有效性判定 sku不为空且sku的更新时间不为空且sku的更新时间在购物车sku的更新时间之后
-            boolean checkGoodsValid = dataSku != null &&
-                    dataSku.getUpdateTime() != null &&
-                    cartSkuVO.getGoodsSku() != null &&
-                    cartSkuVO.getGoodsSku().getUpdateTime() != null &&
-                    dataSku.getUpdateTime().after(cartSkuVO.getGoodsSku().getUpdateTime());
-
+            // 商品上架状态判定  sku为空、sku非上架状态、sku审核不通过
+            boolean checkGoodsStatus = dataSku == null
+                    || !GoodsAuthEnum.PASS.name().equals(dataSku.getAuthFlag())
+                    || !GoodsStatusEnum.UPPER.name().equals(dataSku.getMarketEnable());
+            // 商品有效性判定 sku不为空且sku的更新时间不为空且sku的更新时间在购物车sku的更新时间之后
+            boolean checkGoodsValid = dataSku != null
+                    && dataSku.getUpdateTime() != null
+                    && cartSkuVO.getGoodsSku() != null
+                    && cartSkuVO.getGoodsSku().getUpdateTime() != null
+                    && dataSku.getUpdateTime().after(cartSkuVO.getGoodsSku().getUpdateTime());
 
             if (checkGoodsStatus || checkGoodsValid) {
                 if (checkGoodsValid) {
                     cartSkuVO.rebuildBySku(dataSku);
                 }
                 if (checkGoodsStatus) {
-                    //设置购物车未选中
+                    // 设置购物车未选中
                     cartSkuVO.setChecked(false);
-                    //设置购物车此sku商品已失效
+                    // 设置购物车此sku商品已失效
                     cartSkuVO.setInvalid(true);
-                    //设置失效消息
+                    // 设置失效消息
                     cartSkuVO.setErrorMessage("商品已下架");
                     continue;
                 }
-
             }
 
-            //商品库存判定。预约商品 SKU quantity 固定为 0，可售性在结算页按时段校验
+            // 商品库存判定。预约商品 SKU quantity 固定为 0，可售性在结算页按时段校验
             boolean appointmentGoods = GoodsTypeEnum.APPOINTMENT_GOODS.name().equals(dataSku.getGoodsType());
             if (!appointmentGoods && dataSku.getQuantity() < cartSkuVO.getNum()) {
-                //设置购物车未选中
+                // 设置购物车未选中
                 cartSkuVO.setChecked(false);
-                //设置失效消息
+                // 设置失效消息
                 cartSkuVO.setErrorMessage("商品库存不足,现有库存数量[" + dataSku.getQuantity() + "]");
-            } else if (!cartSkuVO.getCartType().equals(CartTypeEnum.POINTS) && (CollUtil.isNotEmpty(cartSkuVO.getNotFilterPromotionMap()) || Boolean.TRUE.equals(cartSkuVO.getGoodsSku().getPromotionFlag()))) {
-                //如果存在商品促销活动，则判定商品促销状态
-                //获取当前最新的促销信息
-                cartSkuVO.setPromotionMap(this.promotionGoodsService.getCurrentGoodsPromotion(cartSkuVO.getGoodsSku(), tradeDTO.getCartTypeEnum().name()));
-                //设定商品价格
-                Double goodsPrice = cartSkuVO.getGoodsSku().getPromotionFlag() != null && cartSkuVO.getGoodsSku().getPromotionFlag() ? cartSkuVO.getGoodsSku().getPromotionPrice() : cartSkuVO.getGoodsSku().getPrice();
+            } else if (!cartSkuVO.getCartType().equals(CartTypeEnum.POINTS)
+                    && (CollUtil.isNotEmpty(cartSkuVO.getNotFilterPromotionMap())
+                            || Boolean.TRUE.equals(cartSkuVO.getGoodsSku().getPromotionFlag()))) {
+                // 如果存在商品促销活动，则判定商品促销状态
+                // 获取当前最新的促销信息
+                cartSkuVO.setPromotionMap(this.promotionGoodsService.getCurrentGoodsPromotion(
+                        cartSkuVO.getGoodsSku(), tradeDTO.getCartTypeEnum().name()));
+                // 设定商品价格
+                Double goodsPrice = cartSkuVO.getGoodsSku().getPromotionFlag() != null
+                                && cartSkuVO.getGoodsSku().getPromotionFlag()
+                        ? cartSkuVO.getGoodsSku().getPromotionPrice()
+                        : cartSkuVO.getGoodsSku().getPrice();
                 cartSkuVO.setPurchasePrice(goodsPrice);
                 cartSkuVO.setUtilPrice(goodsPrice);
                 cartSkuVO.setSubTotal(CurrencyUtil.mul(cartSkuVO.getPurchasePrice(), cartSkuVO.getNum()));
             }
-
         }
     }
 
@@ -161,11 +160,12 @@ public class CheckDataRender implements CartRenderStep {
      * @param tradeDTO
      */
     private void groupStore(TradeDTO tradeDTO) {
-        //渲染的购物车
+        // 渲染的购物车
         List<CartVO> cartList = new ArrayList<>();
         if (tradeDTO.getCartList() == null || tradeDTO.getCartList().size() == 0) {
-            //根据店铺分组
-            Map<String, List<CartSkuVO>> storeCollect = tradeDTO.getSkuList().stream().collect(Collectors.groupingBy(CartSkuVO::getStoreId));
+            // 根据店铺分组
+            Map<String, List<CartSkuVO>> storeCollect =
+                    tradeDTO.getSkuList().stream().collect(Collectors.groupingBy(CartSkuVO::getStoreId));
             for (Map.Entry<String, List<CartSkuVO>> storeCart : storeCollect.entrySet()) {
                 if (!storeCart.getValue().isEmpty()) {
                     CartVO cartVO = new CartVO(storeCart.getValue().get(0));
@@ -173,33 +173,38 @@ public class CheckDataRender implements CartRenderStep {
                         // 店铺购物车含 E_COUPON 时默认虚拟发货，无需物流地址
                         boolean eCouponStore = storeCart.getValue().stream()
                                 .anyMatch(s -> s.getGoodsSku() != null
-                                        && GoodsTypeEnum.E_COUPON.name().equals(s.getGoodsSku().getGoodsType()));
-                        cartVO.setDeliveryMethod(eCouponStore
-                                ? DeliveryMethodEnum.VIRTUAL.name()
-                                : DeliveryMethodEnum.LOGISTICS.name());
+                                        && GoodsTypeEnum.E_COUPON
+                                                .name()
+                                                .equals(s.getGoodsSku().getGoodsType()));
+                        cartVO.setDeliveryMethod(
+                                eCouponStore ? DeliveryMethodEnum.VIRTUAL.name() : DeliveryMethodEnum.LOGISTICS.name());
                     }
                     cartVO.setSkuList(storeCart.getValue());
                     try {
-                        //筛选属于当前店铺的优惠券
-                        storeCart.getValue().forEach(i -> i.getPromotionMap().forEach((key, value) -> {
-                            if (key.contains(PromotionTypeEnum.COUPON.name())) {
-                                Coupon coupon = JsonUtil.parseObject(value.toString(), Coupon.class);
-                                if (key.contains(PromotionTypeEnum.COUPON.name()) && coupon.getStoreId().equals(storeCart.getKey())) {
-                                    cartVO.getCanReceiveCoupon().add(new CouponVO(coupon));
-                                }
-                            }
-                        }));
+                        // 筛选属于当前店铺的优惠券
+                        storeCart
+                                .getValue()
+                                .forEach(i -> i.getPromotionMap().forEach((key, value) -> {
+                                    if (key.contains(PromotionTypeEnum.COUPON.name())) {
+                                        Coupon coupon = JsonUtil.parseObject(value.toString(), Coupon.class);
+                                        if (key.contains(PromotionTypeEnum.COUPON.name())
+                                                && coupon.getStoreId().equals(storeCart.getKey())) {
+                                            cartVO.getCanReceiveCoupon().add(new CouponVO(coupon));
+                                        }
+                                    }
+                                }));
                     } catch (Exception e) {
                         log.error("筛选属于当前店铺的优惠券发生异常！", e);
                     }
-                    storeCart.getValue().stream().filter(i -> Boolean.TRUE.equals(i.getChecked())).findFirst().ifPresent(cartSkuVO -> cartVO.setChecked(true));
+                    storeCart.getValue().stream()
+                            .filter(i -> Boolean.TRUE.equals(i.getChecked()))
+                            .findFirst()
+                            .ifPresent(cartSkuVO -> cartVO.setChecked(true));
                     cartList.add(cartVO);
                 }
             }
             tradeDTO.setCartList(cartList);
         }
-
-
     }
 
     /**
@@ -211,22 +216,29 @@ public class CheckDataRender implements CartRenderStep {
      */
     private void preCalibration(TradeDTO tradeDTO) {
 
-        //拼团订单预校验
+        // 拼团订单预校验
         if (tradeDTO.getCartTypeEnum().equals(CartTypeEnum.GROUP_BUY)) {
-            //拼团判定，不能参与自己创建的拼团
+            // 拼团判定，不能参与自己创建的拼团
             if (tradeDTO.getParentOrderSn() != null) {
-                //订单接收
+                // 订单接收
                 Order parentOrder = orderService.getBySn(tradeDTO.getParentOrderSn());
-                //参与活动判定
-                if (parentOrder.getMemberId().equals(UserContext.getCurrentUser().getId())) {
+                // 参与活动判定
+                if (parentOrder
+                        .getMemberId()
+                        .equals(UserContext.getCurrentUser().getId())) {
                     throw new ServiceException(ResultCode.GROUP_BUY_JOIN_ERROR);
                 }
             }
-            //判断拼团商品的限购数量
-            if (tradeDTO.getSkuList().get(0).getPromotionMap() != null && !tradeDTO.getSkuList().get(0).getPromotionMap().isEmpty()) {
-                Optional<Map.Entry<String, Object>> groupBuyPromotions = tradeDTO.getSkuList().get(0).getPromotionMap().entrySet().stream().filter(i -> i.getKey().contains(PromotionTypeEnum.GROUP_BUY.name())).findFirst();
+            // 判断拼团商品的限购数量
+            if (tradeDTO.getSkuList().get(0).getPromotionMap() != null
+                    && !tradeDTO.getSkuList().get(0).getPromotionMap().isEmpty()) {
+                Optional<Map.Entry<String, Object>> groupBuyPromotions =
+                        tradeDTO.getSkuList().get(0).getPromotionMap().entrySet().stream()
+                                .filter(i -> i.getKey().contains(PromotionTypeEnum.GROUP_BUY.name()))
+                                .findFirst();
                 if (groupBuyPromotions.isPresent()) {
-                    GroupBuy groupBuy = JsonUtil.parseObject(JsonUtil.toJson(groupBuyPromotions.get().getValue()), GroupBuy.class);
+                    GroupBuy groupBuy = JsonUtil.parseObject(
+                            JsonUtil.toJson(groupBuyPromotions.get().getValue()), GroupBuy.class);
                     Integer limitNum = groupBuy.getLimitNum();
                     for (CartSkuVO cartSkuVO : tradeDTO.getSkuList()) {
                         if (limitNum != 0 && cartSkuVO.getNum() > limitNum) {
@@ -235,12 +247,18 @@ public class CheckDataRender implements CartRenderStep {
                     }
                 }
             }
-            //积分商品，判断用户积分是否满足
-        } else if (tradeDTO.getCartTypeEnum().equals(CartTypeEnum.POINTS) && tradeDTO.getSkuList().get(0).getPromotionMap() != null && !tradeDTO.getSkuList().get(0).getPromotionMap().isEmpty()) {
-            //获取积分商品VO
-            Optional<Map.Entry<String, Object>> pointsPromotions = tradeDTO.getSkuList().get(0).getPromotionMap().entrySet().stream().filter(i -> i.getKey().contains(PromotionTypeEnum.POINTS_GOODS.name())).findFirst();
+            // 积分商品，判断用户积分是否满足
+        } else if (tradeDTO.getCartTypeEnum().equals(CartTypeEnum.POINTS)
+                && tradeDTO.getSkuList().get(0).getPromotionMap() != null
+                && !tradeDTO.getSkuList().get(0).getPromotionMap().isEmpty()) {
+            // 获取积分商品VO
+            Optional<Map.Entry<String, Object>> pointsPromotions =
+                    tradeDTO.getSkuList().get(0).getPromotionMap().entrySet().stream()
+                            .filter(i -> i.getKey().contains(PromotionTypeEnum.POINTS_GOODS.name()))
+                            .findFirst();
             if (pointsPromotions.isPresent()) {
-                PointsGoods pointsGoods = JsonUtil.parseObject(JsonUtil.toJson(pointsPromotions.get().getValue()), PointsGoods.class);
+                PointsGoods pointsGoods = JsonUtil.parseObject(
+                        JsonUtil.toJson(pointsPromotions.get().getValue()), PointsGoods.class);
                 if (pointsGoods == null) {
                     throw new ServiceException(ResultCode.POINT_GOODS_ERROR);
                 }
@@ -249,11 +267,6 @@ public class CheckDataRender implements CartRenderStep {
                     throw new ServiceException(ResultCode.USER_POINTS_ERROR);
                 }
             }
-
         }
-
-
     }
-
-
 }

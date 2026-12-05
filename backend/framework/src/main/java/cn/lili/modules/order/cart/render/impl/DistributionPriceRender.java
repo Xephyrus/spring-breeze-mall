@@ -3,8 +3,8 @@ package cn.lili.modules.order.cart.render.impl;
 import cn.lili.cache.Cache;
 import cn.lili.cache.CachePrefix;
 import cn.lili.common.utils.CurrencyUtil;
-import cn.lili.modules.distribution.entity.dos.DistributionGoods;
 import cn.lili.modules.distribution.entity.dos.DistributionCustomerRelation;
+import cn.lili.modules.distribution.entity.dos.DistributionGoods;
 import cn.lili.modules.distribution.service.DistributionCustomerRelationService;
 import cn.lili.modules.distribution.service.DistributionGoodsService;
 import cn.lili.modules.order.cart.entity.dto.TradeDTO;
@@ -12,11 +12,10 @@ import cn.lili.modules.order.cart.entity.enums.RenderStepEnums;
 import cn.lili.modules.order.cart.entity.vo.CartSkuVO;
 import cn.lili.modules.order.cart.render.CartRenderStep;
 import com.xkcoding.http.util.StringUtil;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-
 import java.util.List;
 import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
 
 /**
  * 分销佣金计算
@@ -25,18 +24,16 @@ import java.util.stream.Collectors;
  * @since 2020-07-02 14:47
  */
 @Service
+@RequiredArgsConstructor
 public class DistributionPriceRender implements CartRenderStep {
     /**
      * 缓存
      */
-    @Autowired
-    private Cache<Object> cache;
+    private final Cache<Object> cache;
 
-    @Autowired
-    private DistributionGoodsService distributionGoodsService;
+    private final DistributionGoodsService distributionGoodsService;
 
-    @Autowired
-    private DistributionCustomerRelationService customerRelationService;
+    private final DistributionCustomerRelationService customerRelationService;
 
     /**
      * 返回分销佣金渲染步骤标识。
@@ -78,9 +75,11 @@ public class DistributionPriceRender implements CartRenderStep {
         }
         tradeDTO.setDistributionId(distributionId);
 
-        List<String> skuIds = tradeDTO.getCheckedSkuList().stream().map(cartSkuVO -> {
-            return cartSkuVO.getGoodsSku().getId();
-        }).collect(Collectors.toList());
+        List<String> skuIds = tradeDTO.getCheckedSkuList().stream()
+                .map(cartSkuVO -> {
+                    return cartSkuVO.getGoodsSku().getId();
+                })
+                .collect(Collectors.toList());
         // 批量查询勾选 SKU 对应的分销商品配置
         List<DistributionGoods> distributionGoods = distributionGoodsService.distributionGoods(skuIds);
         if (distributionGoods != null && !distributionGoods.isEmpty()) {
@@ -95,9 +94,12 @@ public class DistributionPriceRender implements CartRenderStep {
         for (CartSkuVO cartSkuVO : tradeDTO.getCheckedSkuList()) {
             if (cartSkuVO.getDistributionGoods() != null) {
                 // 行佣金 = 单品固定佣金 × 购买数量
-                cartSkuVO.getPriceDetailDTO().setDistributionCommission(CurrencyUtil.mul(cartSkuVO.getNum(), cartSkuVO.getDistributionGoods().getCommission()));
+                cartSkuVO
+                        .getPriceDetailDTO()
+                        .setDistributionCommission(CurrencyUtil.mul(
+                                cartSkuVO.getNum(),
+                                cartSkuVO.getDistributionGoods().getCommission()));
             }
         }
-
     }
 }

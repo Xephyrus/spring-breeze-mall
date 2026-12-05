@@ -20,20 +20,18 @@ import cn.lili.modules.order.order.entity.enums.OrderComplaintStatusEnum;
 import cn.lili.modules.order.order.entity.enums.OrderItemAfterSaleStatusEnum;
 import cn.lili.modules.order.order.entity.enums.OrderTypeEnum;
 import cn.lili.modules.order.order.entity.vo.OrderVO;
+import cn.lili.modules.order.order.event.TradeIntoDbEvent;
 import cn.lili.modules.order.order.service.OrderItemService;
 import cn.lili.modules.order.order.service.OrderService;
 import cn.lili.modules.order.trade.entity.dos.OrderLog;
 import cn.lili.modules.order.trade.service.OrderLogService;
 import cn.lili.modules.promotion.entity.dto.FullDiscountGiftItem;
 import cn.lili.modules.promotion.service.GiftCardCashService;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.ApplicationEventPublisher;
-import cn.lili.modules.order.order.event.TradeIntoDbEvent;
-import org.springframework.stereotype.Component;
-
 import java.util.*;
 import java.util.stream.Collectors;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.stereotype.Component;
 
 /**
  * 订单创建与落库支撑组件
@@ -47,29 +45,22 @@ import java.util.stream.Collectors;
 @Component
 public class OrderCreateSupport {
 
-    @Autowired
-    private GoodsSkuService goodsSkuService;
+    private final GoodsSkuService goodsSkuService;
 
-    @Autowired
-    private GiftCardCashService giftCardCashService;
+    private final GiftCardCashService giftCardCashService;
 
-    @Autowired
-    private OrderItemService orderItemService;
+    private final OrderItemService orderItemService;
 
-    @Autowired
-    private OrderLogService orderLogService;
+    private final OrderLogService orderLogService;
 
-    @Autowired
-    private ApplicationEventPublisher applicationEventPublisher;
+    private final ApplicationEventPublisher applicationEventPublisher;
 
-    public OrderCreateSupport() {
-    }
-
-    public OrderCreateSupport(GoodsSkuService goodsSkuService,
-                              GiftCardCashService giftCardCashService,
-                              OrderItemService orderItemService,
-                              OrderLogService orderLogService,
-                              ApplicationEventPublisher applicationEventPublisher) {
+    public OrderCreateSupport(
+            GoodsSkuService goodsSkuService,
+            GiftCardCashService giftCardCashService,
+            OrderItemService orderItemService,
+            OrderLogService orderLogService,
+            ApplicationEventPublisher applicationEventPublisher) {
         this.goodsSkuService = goodsSkuService;
         this.giftCardCashService = giftCardCashService;
         this.orderItemService = orderItemService;
@@ -86,7 +77,10 @@ public class OrderCreateSupport {
     public void checkTradeDTO(TradeDTO tradeDTO, OrderService orderService) {
         if (tradeDTO.getParentOrderSn() != null) {
             Order parentOrder = orderService.getBySn(tradeDTO.getParentOrderSn());
-            if (parentOrder != null && parentOrder.getMemberId().equals(UserContext.getCurrentUser().getId())) {
+            if (parentOrder != null
+                    && parentOrder
+                            .getMemberId()
+                            .equals(UserContext.getCurrentUser().getId())) {
                 throw new ServiceException(ResultCode.GROUP_BUY_JOIN_ERROR);
             }
         }
@@ -112,9 +106,12 @@ public class OrderCreateSupport {
             BeanUtil.copyProperties(order, orderVO);
             orders.add(order);
             String message = "订单[" + item.getSn() + "]创建";
-            orderLogs.add(new OrderLog(item.getSn(), UserContext.getCurrentUser().getId(),
+            orderLogs.add(new OrderLog(
+                    item.getSn(),
+                    UserContext.getCurrentUser().getId(),
                     UserContext.getCurrentUser().getRole().getRole(),
-                    UserContext.getCurrentUser().getUsername(), message));
+                    UserContext.getCurrentUser().getUsername(),
+                    message));
             item.getCheckedSkuList().forEach(sku -> {
                 orderItems.add(new OrderItem(sku, item, tradeDTO));
                 currentOrderItems.add(new OrderItem(sku, item, tradeDTO));
@@ -158,7 +155,8 @@ public class OrderCreateSupport {
             return;
         }
         Map<String, Order> orderMap = orders.stream().collect(Collectors.toMap(Order::getSn, o -> o, (a, b) -> a));
-        Map<String, OrderVO> orderVOMap = tradeDTO.getOrderVO() == null ? Collections.emptyMap()
+        Map<String, OrderVO> orderVOMap = tradeDTO.getOrderVO() == null
+                ? Collections.emptyMap()
                 : tradeDTO.getOrderVO().stream().collect(Collectors.toMap(OrderVO::getSn, vo -> vo, (a, b) -> a));
 
         for (CartVO cartVO : tradeDTO.getCartList()) {
@@ -184,7 +182,8 @@ public class OrderCreateSupport {
                 continue;
             }
 
-            List<GoodsSku> giftSkus = goodsSkuService.getGoodsSkuByIdFromCache(new ArrayList<>(requestedQtyMap.keySet()));
+            List<GoodsSku> giftSkus =
+                    goodsSkuService.getGoodsSkuByIdFromCache(new ArrayList<>(requestedQtyMap.keySet()));
             if (CollUtil.isEmpty(giftSkus)) {
                 continue;
             }
@@ -206,8 +205,12 @@ public class OrderCreateSupport {
                 int available = sku.getQuantity() == null ? Integer.MAX_VALUE : Math.max(0, sku.getQuantity());
                 int actual = Math.min(requested, available);
                 if (actual <= 0) {
-                    log.warn("满赠实物赠品库存不足，随单落库跳过赠送，orderSn={} skuId={} requested={} available={}",
-                            order.getSn(), sku.getId(), requested, available);
+                    log.warn(
+                            "满赠实物赠品库存不足，随单落库跳过赠送，orderSn={} skuId={} requested={} available={}",
+                            order.getSn(),
+                            sku.getId(),
+                            requested,
+                            available);
                     continue;
                 }
 
@@ -228,16 +231,16 @@ public class OrderCreateSupport {
                 giftOrderItem.setSkuId(sku.getId());
                 giftOrderItem.setNum(actual);
                 if (CharSequenceUtil.isNotBlank(sku.getCategoryPath())) {
-                    giftOrderItem.setCategoryId(sku.getCategoryPath().substring(
-                            sku.getCategoryPath().lastIndexOf(",") + 1
-                    ));
+                    giftOrderItem.setCategoryId(sku.getCategoryPath()
+                            .substring(sku.getCategoryPath().lastIndexOf(",") + 1));
                 }
                 giftOrderItem.setGoodsPrice(sku.getPrice());
                 giftOrderItem.setUnitPrice(0D);
                 giftOrderItem.setFlowPrice(0D);
                 giftOrderItem.setSubTotal(0D);
                 giftOrderItem.setPromotionType("GIFT");
-                if (cartVO.getFullDiscount() != null && CharSequenceUtil.isNotBlank(cartVO.getFullDiscount().getId())) {
+                if (cartVO.getFullDiscount() != null
+                        && CharSequenceUtil.isNotBlank(cartVO.getFullDiscount().getId())) {
                     giftOrderItem.setPromotionId(cartVO.getFullDiscount().getId());
                 }
                 giftOrderItem.setAfterSaleStatus(OrderItemAfterSaleStatusEnum.EXPIRED.name());

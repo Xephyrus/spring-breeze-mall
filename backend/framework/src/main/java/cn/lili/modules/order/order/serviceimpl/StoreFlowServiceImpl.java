@@ -1,8 +1,8 @@
 package cn.lili.modules.order.order.serviceimpl;
 
 import cn.hutool.core.text.CharSequenceUtil;
-import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.CurrencyUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.SnowFlake;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.distribution.service.DistributionOrderService;
@@ -16,9 +16,9 @@ import cn.lili.modules.order.order.entity.dto.StoreFlowQueryDTO;
 import cn.lili.modules.order.order.entity.enums.FlowTypeEnum;
 import cn.lili.modules.order.order.entity.enums.PayStatusEnum;
 import cn.lili.modules.order.order.entity.enums.ProfitSharingStatusEnum;
+import cn.lili.modules.order.order.mapper.OrderMapper;
 import cn.lili.modules.order.order.mapper.StoreFlowMapper;
 import cn.lili.modules.order.order.service.OrderItemService;
-import cn.lili.modules.order.order.mapper.OrderMapper;
 import cn.lili.modules.order.order.service.StoreFlowService;
 import cn.lili.modules.payment.entity.RefundLog;
 import cn.lili.modules.payment.service.RefundLogService;
@@ -33,15 +33,14 @@ import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-
 import java.util.ArrayList;
 import java.util.Date;
-import java.util.List;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
 
 /**
  * 商家订单流水业务层实现
@@ -52,20 +51,15 @@ import java.util.Map;
  */
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class StoreFlowServiceImpl extends ServiceImpl<StoreFlowMapper, StoreFlow> implements StoreFlowService {
 
-    @Autowired
-    private OrderMapper orderMapper;
-    @Autowired
-    private OrderItemService orderItemService;
-    @Autowired
-    private RefundLogService refundLogService;
-    @Autowired
-    private BillQuerySupport billQueries;
-    @Autowired
-    private DistributionOrderService distributionOrderService;
-    @Autowired
-    private MemberOrderPointService memberOrderPointService;
+    private final OrderMapper orderMapper;
+    private final OrderItemService orderItemService;
+    private final RefundLogService refundLogService;
+    private final BillQuerySupport billQueries;
+    private final DistributionOrderService distributionOrderService;
+    private final MemberOrderPointService memberOrderPointService;
 
     /**
      * 店铺订单支付流水
@@ -85,13 +79,13 @@ public class StoreFlowServiceImpl extends ServiceImpl<StoreFlowMapper, StoreFlow
         if (order == null) {
             return;
         }
-        //根据订单编号获取子订单列表
+        // 根据订单编号获取子订单列表
         List<OrderItem> orderItems = orderItemService.getByOrderSn(order.getSn());
-        //循环子订单记录流水
+        // 循环子订单记录流水
         for (OrderItem item : orderItems) {
             StoreFlow storeFlow = new StoreFlow(order, item, FlowTypeEnum.PAY);
             saveProfitSharing(storeFlow);
-            //添加付款交易流水
+            // 添加付款交易流水
             this.save(storeFlow);
         }
     }
@@ -116,14 +110,14 @@ public class StoreFlowServiceImpl extends ServiceImpl<StoreFlowMapper, StoreFlow
         List<OrderItem> items = orderItemService.getByOrderSn(order.getSn());
         List<StoreFlow> storeFlows = new ArrayList<>();
 
-        //修改付款记录
+        // 修改付款记录
         this.update(new LambdaUpdateWrapper<StoreFlow>()
                 .eq(StoreFlow::getOrderSn, order.getSn())
                 .set(StoreFlow::getBillTime, new Date())
                 .set(StoreFlow::getProfitSharingStatus, ProfitSharingStatusEnum.ORDER_CANCEL.name())
                 .set(StoreFlow::getFullRefund, true));
 
-        //记录退款记录
+        // 记录退款记录
         for (OrderItem item : items) {
             StoreFlow storeFlow = new StoreFlow(order, item, FlowTypeEnum.REFUND);
             storeFlow.setProfitSharingStatus(ProfitSharingStatusEnum.ORDER_CANCEL.name());
@@ -132,7 +126,6 @@ public class StoreFlowServiceImpl extends ServiceImpl<StoreFlowMapper, StoreFlow
         }
         this.saveBatch(storeFlows);
     }
-
 
     /**
      * 店铺订单退款流水
@@ -143,12 +136,17 @@ public class StoreFlowServiceImpl extends ServiceImpl<StoreFlowMapper, StoreFlow
     @org.springframework.transaction.annotation.Transactional(rollbackFor = Exception.class)
     public void refundOrder(AfterSale afterSale) {
         // 串行锁定同一商品支付流水，防止并发售后重复回收平台补贴。
-        StoreFlow payStoreFlow = this.getOne(new LambdaQueryWrapper<StoreFlow>().eq(StoreFlow::getOrderItemSn, afterSale.getOrderItemSn())
-                .eq(StoreFlow::getFlowType, FlowTypeEnum.PAY.name()).last("FOR UPDATE"));
+        StoreFlow payStoreFlow = this.getOne(new LambdaQueryWrapper<StoreFlow>()
+                .eq(StoreFlow::getOrderItemSn, afterSale.getOrderItemSn())
+                .eq(StoreFlow::getFlowType, FlowTypeEnum.PAY.name())
+                .last("FOR UPDATE"));
         // 会员补贴按原支付流水分摊；同一售后单不能重复生成冲回流水。
-        if (this.count(new LambdaQueryWrapper<StoreFlow>().eq(StoreFlow::getRefundSn, afterSale.getSn()).eq(StoreFlow::getFlowType, FlowTypeEnum.REFUND.name())) > 0) return;
+        if (this.count(new LambdaQueryWrapper<StoreFlow>()
+                        .eq(StoreFlow::getRefundSn, afterSale.getSn())
+                        .eq(StoreFlow::getFlowType, FlowTypeEnum.REFUND.name()))
+                > 0) return;
         StoreFlow storeFlow = new StoreFlow();
-        //退款
+        // 退款
         storeFlow.setFlowType(FlowTypeEnum.REFUND.name());
         storeFlow.setSn(SnowFlake.createStr("SF"));
         storeFlow.setRefundSn(afterSale.getSn());
@@ -164,68 +162,77 @@ public class StoreFlowServiceImpl extends ServiceImpl<StoreFlowMapper, StoreFlow
         storeFlow.setImage(afterSale.getGoodsImage());
         storeFlow.setSpecs(afterSale.getSpecs());
 
-
-
-        //获取付款信息
-        if (payStoreFlow == null) throw new cn.lili.common.exception.ServiceException(cn.lili.common.enums.ResultCode.PARAMS_ERROR, "订单支付流水不存在");
-        //申请商品退款数量
+        // 获取付款信息
+        if (payStoreFlow == null)
+            throw new cn.lili.common.exception.ServiceException(
+                    cn.lili.common.enums.ResultCode.PARAMS_ERROR, "订单支付流水不存在");
+        // 申请商品退款数量
         if (payStoreFlow.getPaidMemberSubsidyPrice() > 0) {
             Integer priorQuantity = this.baseMapper.getRefundNum(payStoreFlow.getOrderItemSn());
             var subsidy = cn.lili.modules.member.util.PaidMemberRules.refundSubsidy(
-                    java.math.BigDecimal.valueOf(payStoreFlow.getPaidMemberSubsidyPrice()), payStoreFlow.getNum(), priorQuantity == null ? 0 : priorQuantity, afterSale.getNum());
+                    java.math.BigDecimal.valueOf(payStoreFlow.getPaidMemberSubsidyPrice()),
+                    payStoreFlow.getNum(),
+                    priorQuantity == null ? 0 : priorQuantity,
+                    afterSale.getNum());
             storeFlow.setPaidMemberSubsidyPrice(subsidy.doubleValue());
         }
         storeFlow.setNum(afterSale.getNum());
-        //分类ID
+        // 分类ID
         storeFlow.setCategoryId(payStoreFlow.getCategoryId());
-        //佣金 = （佣金/订单商品数量）* 售后商品数量
-        storeFlow.setCommissionPrice(CurrencyUtil.mul(CurrencyUtil.div(payStoreFlow.getCommissionPrice(), payStoreFlow.getNum()), afterSale.getNum()));
-        //分销佣金 =（分销佣金/订单商品数量）* 售后商品数量
-        storeFlow.setDistributionRebate(CurrencyUtil.mul(CurrencyUtil.div(payStoreFlow.getDistributionRebate(), payStoreFlow.getNum()), afterSale.getNum()));
-        //流水金额 = 支付最终结算金额
+        // 佣金 = （佣金/订单商品数量）* 售后商品数量
+        storeFlow.setCommissionPrice(CurrencyUtil.mul(
+                CurrencyUtil.div(payStoreFlow.getCommissionPrice(), payStoreFlow.getNum()), afterSale.getNum()));
+        // 分销佣金 =（分销佣金/订单商品数量）* 售后商品数量
+        storeFlow.setDistributionRebate(CurrencyUtil.mul(
+                CurrencyUtil.div(payStoreFlow.getDistributionRebate(), payStoreFlow.getNum()), afterSale.getNum()));
+        // 流水金额 = 支付最终结算金额
         storeFlow.setFinalPrice(afterSale.getActualRefundPrice());
-        //站点优惠券补贴返还金额=(站点优惠券补贴金额/购买商品数量)*退款商品数量
-        storeFlow.setSiteCouponCommission(CurrencyUtil.mul(CurrencyUtil.div(payStoreFlow.getSiteCouponCommission() == null ? 0 : payStoreFlow.getSiteCouponCommission(), payStoreFlow.getNum()), afterSale.getNum()));
-        //平台优惠券 使用金额
+        // 站点优惠券补贴返还金额=(站点优惠券补贴金额/购买商品数量)*退款商品数量
+        storeFlow.setSiteCouponCommission(CurrencyUtil.mul(
+                CurrencyUtil.div(
+                        payStoreFlow.getSiteCouponCommission() == null ? 0 : payStoreFlow.getSiteCouponCommission(),
+                        payStoreFlow.getNum()),
+                afterSale.getNum()));
+        // 平台优惠券 使用金额
         storeFlow.setSiteCouponPrice(payStoreFlow.getSiteCouponPrice());
-        //站点优惠券佣金比例
+        // 站点优惠券佣金比例
         storeFlow.setSiteCouponPoint(payStoreFlow.getSiteCouponPoint());
         storeFlow.setGiftCardSubsidyPrice(CurrencyUtil.mul(
-                CurrencyUtil.div(payStoreFlow.getGiftCardSubsidyPrice() == null ? 0 : payStoreFlow.getGiftCardSubsidyPrice(), payStoreFlow.getNum()),
+                CurrencyUtil.div(
+                        payStoreFlow.getGiftCardSubsidyPrice() == null ? 0 : payStoreFlow.getGiftCardSubsidyPrice(),
+                        payStoreFlow.getNum()),
                 afterSale.getNum()));
         storeFlow.setSettlementBasePrice(CurrencyUtil.mul(
-                CurrencyUtil.div(payStoreFlow.getSettlementBasePrice() == null ? 0 : payStoreFlow.getSettlementBasePrice(), payStoreFlow.getNum()),
+                CurrencyUtil.div(
+                        payStoreFlow.getSettlementBasePrice() == null ? 0 : payStoreFlow.getSettlementBasePrice(),
+                        payStoreFlow.getNum()),
                 afterSale.getNum()));
 
         // 退单结算金额 相当于付款结算金额反计算逻辑，对平台收取的佣金，分销收取的佣金进行返还，对平台优惠券的补贴应该相加
         // 由于退单的结算金额为正数，所以需要将结算金额计算方式，相较于付款结算金额计算方式进行反转
 
-        // 退款结算金额 = flowPrice(实际退款金额) + storeCouponCommission(getSiteCouponCommission) - platFormCommission(平台收取交易佣金) - distributionCommission(单品分销返现支出) ")
+        // 退款结算金额 = flowPrice(实际退款金额) + storeCouponCommission(getSiteCouponCommission) - platFormCommission(平台收取交易佣金) -
+        // distributionCommission(单品分销返现支出) ")
 
-        storeFlow.setBillPrice(
-                CurrencyUtil.add(
-                        afterSale.getActualRefundPrice(),
-                        storeFlow.getPaidMemberSubsidyPrice(),
-                        storeFlow.getSiteCouponCommission(),
-                        -storeFlow.getCommissionPrice(),
-                        -storeFlow.getDistributionRebate()
-                )
-        );
-        //退款日志
+        storeFlow.setBillPrice(CurrencyUtil.add(
+                afterSale.getActualRefundPrice(),
+                storeFlow.getPaidMemberSubsidyPrice(),
+                storeFlow.getSiteCouponCommission(),
+                -storeFlow.getCommissionPrice(),
+                -storeFlow.getDistributionRebate()));
+        // 退款日志
         RefundLog refundLog = refundLogService.queryByAfterSaleSn(afterSale.getSn());
         if (refundLog != null) {
-            //第三方流水单号
+            // 第三方流水单号
             storeFlow.setTransactionId(refundLog.getReceivableNo());
-            //支付方式
+            // 支付方式
             storeFlow.setPaymentName(refundLog.getPaymentName());
         }
 
-
-
-        //修改付款的StoreFlow
-        StoreFlowProfitSharingDTO storeFlowProfitSharingDTO = JsonUtil.parseObject(payStoreFlow.getProfitSharing(), StoreFlowProfitSharingDTO.class);
-        if (storeFlow.getBillPrice()
-                .equals(payStoreFlow.getFinalPrice())) {
+        // 修改付款的StoreFlow
+        StoreFlowProfitSharingDTO storeFlowProfitSharingDTO =
+                JsonUtil.parseObject(payStoreFlow.getProfitSharing(), StoreFlowProfitSharingDTO.class);
+        if (storeFlow.getBillPrice().equals(payStoreFlow.getFinalPrice())) {
             payStoreFlow.setFullRefund(true);
             storeFlowProfitSharingDTO.setPrice(0D);
             storeFlowProfitSharingDTO.setStorePrice(0D);
@@ -234,10 +241,10 @@ public class StoreFlowServiceImpl extends ServiceImpl<StoreFlowMapper, StoreFlow
             storeFlowProfitSharingDTO.setSubsidies(0D);
             payStoreFlow.setBillTime(new Date());
             payStoreFlow.setProfitSharingStatus(ProfitSharingStatusEnum.ORDER_CANCEL.name());
-            //设置退款时间
+            // 设置退款时间
             storeFlow.setBillTime(new Date());
         } else {
-            //计算 累计订单退款金额，修改分账信息
+            // 计算 累计订单退款金额，修改分账信息
             Integer refundNum = this.baseMapper.getRefundNum(payStoreFlow.getOrderItemSn());
             refundNum = refundNum == null ? 0 : refundNum;
             int allNum = storeFlow.getNum() + refundNum;
@@ -251,27 +258,33 @@ public class StoreFlowServiceImpl extends ServiceImpl<StoreFlowMapper, StoreFlow
                 storeFlowProfitSharingDTO.setSubsidies(0D);
                 payStoreFlow.setBillTime(new Date());
                 payStoreFlow.setProfitSharingStatus(ProfitSharingStatusEnum.ORDER_CANCEL.name());
-                //设置退款时间
+                // 设置退款时间
                 storeFlow.setBillTime(new Date());
             } else {
                 storeFlowProfitSharingDTO.setPrice(CurrencyUtil.mul(payStoreFlow.getFinalPrice(), proportion));
                 storeFlowProfitSharingDTO.setStorePrice(CurrencyUtil.mul(payStoreFlow.getBillPrice(), proportion));
-                storeFlowProfitSharingDTO.setPlatformPrice(CurrencyUtil.mul(payStoreFlow.getCommissionPrice(), proportion));
+                storeFlowProfitSharingDTO.setPlatformPrice(
+                        CurrencyUtil.mul(payStoreFlow.getCommissionPrice(), proportion));
                 storeFlowProfitSharingDTO.setSubsidies(CurrencyUtil.mul(
                         CurrencyUtil.add(
-                                payStoreFlow.getSiteCouponCommission() == null ? 0 : payStoreFlow.getSiteCouponCommission(),
-                                payStoreFlow.getGiftCardSubsidyPrice() == null ? 0 : payStoreFlow.getGiftCardSubsidyPrice(), payStoreFlow.getPaidMemberSubsidyPrice()),
+                                payStoreFlow.getSiteCouponCommission() == null
+                                        ? 0
+                                        : payStoreFlow.getSiteCouponCommission(),
+                                payStoreFlow.getGiftCardSubsidyPrice() == null
+                                        ? 0
+                                        : payStoreFlow.getGiftCardSubsidyPrice(),
+                                payStoreFlow.getPaidMemberSubsidyPrice()),
                         proportion));
-                storeFlowProfitSharingDTO.setDistributionPrice(CurrencyUtil.mul(payStoreFlow.getDistributionRebate(), proportion));
+                storeFlowProfitSharingDTO.setDistributionPrice(
+                        CurrencyUtil.mul(payStoreFlow.getDistributionRebate(), proportion));
             }
         }
         payStoreFlow.setProfitSharing(JsonUtil.toJson(storeFlowProfitSharingDTO));
-        //修改付款流水
+        // 修改付款流水
         this.updateById(payStoreFlow);
-        //保存退款流水·
+        // 保存退款流水·
         this.save(storeFlow);
     }
-
 
     @Override
     public IPage<StoreFlow> getStoreFlow(StoreFlowQueryDTO storeFlowQueryDTO) {
@@ -293,17 +306,18 @@ public class StoreFlowServiceImpl extends ServiceImpl<StoreFlowMapper, StoreFlow
         return baseMapper.getStoreFlowRefundDownloadVO(generatorQueryWrapper(storeFlowQueryDTO));
     }
 
-
     @Override
     public IPage<StoreFlow> getStoreFlow(String id, String type, PageVO pageVO) {
         Bill bill = billQueries.getById(id);
-        return this.getStoreFlow(StoreFlowQueryDTO.builder().type(type).pageVO(pageVO).bill(bill).build());
+        return this.getStoreFlow(
+                StoreFlowQueryDTO.builder().type(type).pageVO(pageVO).bill(bill).build());
     }
 
     @Override
     public IPage<StoreFlow> getDistributionFlow(String id, PageVO pageVO) {
         Bill bill = billQueries.getById(id);
-        return this.getStoreFlow(StoreFlowQueryDTO.builder().pageVO(pageVO).bill(bill).build());
+        return this.getStoreFlow(
+                StoreFlowQueryDTO.builder().pageVO(pageVO).bill(bill).build());
     }
 
     @Override
@@ -337,7 +351,9 @@ public class StoreFlowServiceImpl extends ServiceImpl<StoreFlowMapper, StoreFlow
                 // 两项均成功后，只推进本次处理的流水 ID，避免将处理期间新增的流水一并出账。
                 // WAIT_COMPLETE 转为 PROCESSING，并记录入账时间，供后续账单生成使用。
                 this.update(new LambdaUpdateWrapper<StoreFlow>()
-                        .in(StoreFlow::getId, entry.getValue().stream().map(StoreFlow::getId).toList())
+                        .in(
+                                StoreFlow::getId,
+                                entry.getValue().stream().map(StoreFlow::getId).toList())
                         .eq(StoreFlow::getProfitSharingStatus, ProfitSharingStatusEnum.WAIT_COMPLETE.name())
                         .set(StoreFlow::getProfitSharingStatus, ProfitSharingStatusEnum.PROCESSING.name())
                         .set(StoreFlow::getBillTime, new Date()));
@@ -358,7 +374,6 @@ public class StoreFlowServiceImpl extends ServiceImpl<StoreFlowMapper, StoreFlow
         return this.baseMapper.getOrderBill(searchParams.queryWrapper());
     }
 
-
     /**
      * 生成查询wrapper
      *
@@ -367,39 +382,51 @@ public class StoreFlowServiceImpl extends ServiceImpl<StoreFlowMapper, StoreFlow
      */
     private LambdaQueryWrapper<StoreFlow> generatorQueryWrapper(StoreFlowQueryDTO storeFlowQueryDTO) {
 
-
         LambdaQueryWrapper<StoreFlow> lambdaQueryWrapper = Wrappers.lambdaQuery();
-        //分销订单过滤是否判定
-        lambdaQueryWrapper.isNotNull(storeFlowQueryDTO.getJustDistribution() != null && storeFlowQueryDTO.getJustDistribution(),
+        // 分销订单过滤是否判定
+        lambdaQueryWrapper.isNotNull(
+                storeFlowQueryDTO.getJustDistribution() != null && storeFlowQueryDTO.getJustDistribution(),
                 StoreFlow::getDistributionRebate);
 
-        //流水类型判定
-        lambdaQueryWrapper.eq(CharSequenceUtil.isNotEmpty(storeFlowQueryDTO.getType()),
-                StoreFlow::getFlowType, storeFlowQueryDTO.getType());
+        // 流水类型判定
+        lambdaQueryWrapper.eq(
+                CharSequenceUtil.isNotEmpty(storeFlowQueryDTO.getType()),
+                StoreFlow::getFlowType,
+                storeFlowQueryDTO.getType());
 
-        //售后编号判定
-        lambdaQueryWrapper.eq(CharSequenceUtil.isNotEmpty(storeFlowQueryDTO.getRefundSn()),
-                StoreFlow::getRefundSn, storeFlowQueryDTO.getRefundSn());
+        // 售后编号判定
+        lambdaQueryWrapper.eq(
+                CharSequenceUtil.isNotEmpty(storeFlowQueryDTO.getRefundSn()),
+                StoreFlow::getRefundSn,
+                storeFlowQueryDTO.getRefundSn());
 
-        //订单编号判定
-        lambdaQueryWrapper.eq(CharSequenceUtil.isNotEmpty(storeFlowQueryDTO.getOrderSn()),
-                StoreFlow::getOrderSn, storeFlowQueryDTO.getOrderSn());
+        // 订单编号判定
+        lambdaQueryWrapper.eq(
+                CharSequenceUtil.isNotEmpty(storeFlowQueryDTO.getOrderSn()),
+                StoreFlow::getOrderSn,
+                storeFlowQueryDTO.getOrderSn());
 
-        //订单货物编号
-        lambdaQueryWrapper.eq(CharSequenceUtil.isNotEmpty(storeFlowQueryDTO.getOrderItemSn()),
-                StoreFlow::getOrderItemSn, storeFlowQueryDTO.getOrderItemSn());
-        //结算单非空，则校对结算单参数
+        // 订单货物编号
+        lambdaQueryWrapper.eq(
+                CharSequenceUtil.isNotEmpty(storeFlowQueryDTO.getOrderItemSn()),
+                StoreFlow::getOrderItemSn,
+                storeFlowQueryDTO.getOrderItemSn());
+        // 结算单非空，则校对结算单参数
         if (storeFlowQueryDTO.getBill() != null) {
             Bill bill = storeFlowQueryDTO.getBill();
-            lambdaQueryWrapper.eq(CharSequenceUtil.isNotEmpty(bill.getStoreId()), StoreFlow::getStoreId, bill.getStoreId());
-            lambdaQueryWrapper.ge(bill.getStartTime() != null && bill.getEndTime() != null,
-                    StoreFlow::getBillTime, bill.getStartTime());
-            lambdaQueryWrapper.lt(bill.getStartTime() != null && bill.getEndTime() != null,
-                    StoreFlow::getBillTime, bill.getEndTime());
+            lambdaQueryWrapper.eq(
+                    CharSequenceUtil.isNotEmpty(bill.getStoreId()), StoreFlow::getStoreId, bill.getStoreId());
+            lambdaQueryWrapper.ge(
+                    bill.getStartTime() != null && bill.getEndTime() != null,
+                    StoreFlow::getBillTime,
+                    bill.getStartTime());
+            lambdaQueryWrapper.lt(
+                    bill.getStartTime() != null && bill.getEndTime() != null,
+                    StoreFlow::getBillTime,
+                    bill.getEndTime());
         }
         return lambdaQueryWrapper;
     }
-
 
     /**
      * 添加分账内容
@@ -409,22 +436,22 @@ public class StoreFlowServiceImpl extends ServiceImpl<StoreFlowMapper, StoreFlow
     private void saveProfitSharing(StoreFlow storeFlow) {
 
         StoreFlowProfitSharingDTO storeFlowProfitSharingDTO = new StoreFlowProfitSharingDTO();
-        //店铺获取
+        // 店铺获取
         storeFlowProfitSharingDTO.setStorePrice(storeFlow.getBillPrice());
-        //平台佣金
+        // 平台佣金
         storeFlowProfitSharingDTO.setPlatformPrice(storeFlow.getCommissionPrice());
-        //分销佣金
+        // 分销佣金
         storeFlowProfitSharingDTO.setDistributionPrice(storeFlow.getDistributionRebate());
-        //总金额
+        // 总金额
         storeFlowProfitSharingDTO.setPrice(storeFlow.getFinalPrice());
         // 平台补差（站点优惠券 + 礼品卡补贴）
         storeFlowProfitSharingDTO.setSubsidies(CurrencyUtil.add(
                 storeFlow.getSiteCouponCommission() == null ? 0 : storeFlow.getSiteCouponCommission(),
-                storeFlow.getGiftCardSubsidyPrice() == null ? 0 : storeFlow.getGiftCardSubsidyPrice(), storeFlow.getPaidMemberSubsidyPrice()));
-        //分账详情
+                storeFlow.getGiftCardSubsidyPrice() == null ? 0 : storeFlow.getGiftCardSubsidyPrice(),
+                storeFlow.getPaidMemberSubsidyPrice()));
+        // 分账详情
         storeFlow.setProfitSharing(JsonUtil.toJson(storeFlowProfitSharingDTO));
-        //分账状态
+        // 分账状态
         storeFlow.setProfitSharingStatus(ProfitSharingStatusEnum.WAIT_COMPLETE.name());
-
     }
 }

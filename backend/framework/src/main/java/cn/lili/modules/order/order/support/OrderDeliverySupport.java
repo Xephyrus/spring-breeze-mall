@@ -35,17 +35,15 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import jakarta.servlet.ServletOutputStream;
 import jakarta.servlet.http.HttpServletResponse;
-import lombok.extern.slf4j.Slf4j;
-import org.apache.poi.ss.util.CellRangeAddressList;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
-import org.springframework.web.multipart.MultipartFile;
-
 import java.io.InputStream;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.stream.Collectors;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.poi.ss.util.CellRangeAddressList;
+import org.springframework.stereotype.Component;
+import org.springframework.web.multipart.MultipartFile;
 
 /**
  * 订单发货与物流履约支撑组件
@@ -62,30 +60,19 @@ public class OrderDeliverySupport {
     private static final String ORDER_SN_COLUMN = "order_sn";
     private static final int MAX_DELIVERY_REMARK_LENGTH = 500;
 
-    @Autowired
-    private OrderItemService orderItemService;
+    private final OrderItemService orderItemService;
 
-    @Autowired
-    private OrderPackageService orderPackageService;
+    private final OrderPackageService orderPackageService;
 
-    @Autowired
-    private OrderPackageItemService orderPackageItemService;
+    private final OrderPackageItemService orderPackageItemService;
 
-    @Autowired
-    private LogisticsGatewaySupport logisticsGateway;
+    private final LogisticsGatewaySupport logisticsGateway;
 
-    @Autowired
-    private OrderLogService orderLogService;
+    private final OrderLogService orderLogService;
 
-    @Autowired
-    private StoreDetailService storeDetailService;
+    private final StoreDetailService storeDetailService;
 
-    @Autowired
-    private PickupCardOrderService pickupCardOrderService;
-
-    public OrderDeliverySupport() {
-    }
-
+    private final PickupCardOrderService pickupCardOrderService;
     /**
      * 注入订单履约所需存储服务、独立物流网关和订单来源查询。
      *
@@ -97,13 +84,14 @@ public class OrderDeliverySupport {
      * @param storeDetailService 店铺寄件信息查询
      * @param pickupCardOrderService 提货卡订单来源查询
      */
-    public OrderDeliverySupport(OrderItemService orderItemService,
-                                OrderPackageService orderPackageService,
-                                OrderPackageItemService orderPackageItemService,
-                                LogisticsGatewaySupport logisticsGateway,
-                                OrderLogService orderLogService,
-                                StoreDetailService storeDetailService,
-                                PickupCardOrderService pickupCardOrderService) {
+    public OrderDeliverySupport(
+            OrderItemService orderItemService,
+            OrderPackageService orderPackageService,
+            OrderPackageItemService orderPackageItemService,
+            LogisticsGatewaySupport logisticsGateway,
+            OrderLogService orderLogService,
+            StoreDetailService storeDetailService,
+            PickupCardOrderService pickupCardOrderService) {
         this.orderItemService = orderItemService;
         this.orderPackageService = orderPackageService;
         this.orderPackageItemService = orderPackageItemService;
@@ -123,8 +111,12 @@ public class OrderDeliverySupport {
      * @param orderMapper  订单持久层映射器
      * @return 发货后的订单实体
      */
-    public Order delivery(String orderSn, String logisticsNo, String logisticsId,
-                          OrderService orderService, OrderMapper orderMapper) {
+    public Order delivery(
+            String orderSn,
+            String logisticsNo,
+            String logisticsId,
+            OrderService orderService,
+            OrderMapper orderMapper) {
         OrderFulfillParamsDTO params = new OrderFulfillParamsDTO();
         params.setOrderSn(orderSn);
         params.setFulfillmentMode(FulfillmentModeEnum.WHOLE.name());
@@ -159,8 +151,8 @@ public class OrderDeliverySupport {
         validateDeliverableOrder(order, mode);
 
         List<OrderItem> orderItems = orderItemService.getByOrderSn(orderSn);
-        Map<String, OrderItem> itemMap = orderItems.stream()
-                .collect(Collectors.toMap(OrderItem::getId, item -> item, (a, b) -> a));
+        Map<String, OrderItem> itemMap =
+                orderItems.stream().collect(Collectors.toMap(OrderItem::getId, item -> item, (a, b) -> a));
         Map<String, Integer> deliveryLines = resolveDeliveryLines(mode, orderItems, params.getItems());
         if (deliveryLines.isEmpty()) {
             throw new ServiceException(ResultCode.ORDER_DELIVER_NUM_ERROR);
@@ -168,14 +160,16 @@ public class OrderDeliverySupport {
 
         Logistics logistics = null;
         if (mode == FulfillmentModeEnum.WHOLE || mode == FulfillmentModeEnum.SPLIT) {
-            if (CharSequenceUtil.isBlank(params.getLogisticsId()) || CharSequenceUtil.isBlank(params.getLogisticsNo())) {
+            if (CharSequenceUtil.isBlank(params.getLogisticsId())
+                    || CharSequenceUtil.isBlank(params.getLogisticsNo())) {
                 throw new ServiceException(ResultCode.ORDER_LOGISTICS_ERROR);
             }
             logistics = logisticsGateway.getById(params.getLogisticsId());
             if (logistics == null) {
                 throw new ServiceException(ResultCode.ORDER_LOGISTICS_ERROR);
             }
-        } else if (CharSequenceUtil.isNotBlank(params.getLogisticsId()) || CharSequenceUtil.isNotBlank(params.getLogisticsNo())) {
+        } else if (CharSequenceUtil.isNotBlank(params.getLogisticsId())
+                || CharSequenceUtil.isNotBlank(params.getLogisticsNo())) {
             throw new ServiceException(ResultCode.ORDER_DELIVER_ERROR);
         }
 
@@ -220,9 +214,14 @@ public class OrderDeliverySupport {
             orderPackageItem.setThumbnail(orderItem.getImage());
             orderPackageItemService.save(orderPackageItem);
 
-            String logMessage = buildDeliveryLogMessage(orderSn, orderItem.getGoodsName(), deliveryNum, mode, orderPackage);
-            orderLogList.add(new OrderLog(orderSn, UserContext.getCurrentUser().getId(),
-                    UserContext.getCurrentUser().getRole().getRole(), UserContext.getCurrentUser().getUsername(), logMessage));
+            String logMessage =
+                    buildDeliveryLogMessage(orderSn, orderItem.getGoodsName(), deliveryNum, mode, orderPackage);
+            orderLogList.add(new OrderLog(
+                    orderSn,
+                    UserContext.getCurrentUser().getId(),
+                    UserContext.getCurrentUser().getRole().getRole(),
+                    UserContext.getCurrentUser().getUsername(),
+                    logMessage));
         }
         orderItemService.updateBatchById(orderItems);
         if (!orderLogList.isEmpty()) {
@@ -265,7 +264,8 @@ public class OrderDeliverySupport {
      */
     public Traces getTraces(String orderSn, OrderService orderService) {
         Order order = orderService.getBySn(orderSn);
-        return logisticsGateway.getLogisticTrack(order.getLogisticsCode(), order.getLogisticsNo(), order.getConsigneeMobile());
+        return logisticsGateway.getLogisticTrack(
+                order.getLogisticsCode(), order.getLogisticsNo(), order.getConsigneeMobile());
     }
 
     /**
@@ -277,11 +277,20 @@ public class OrderDeliverySupport {
      */
     public Traces getMapTraces(String orderSn, OrderService orderService) {
         Order order = orderService.getBySn(orderSn);
-        StoreDeliverGoodsAddressDTO storeDeliverGoodsAddressDTO = storeDetailService.getStoreDeliverGoodsAddressDto(order.getStoreId());
-        String from = storeDeliverGoodsAddressDTO.getSalesConsignorAddressPath().substring(0,
-                storeDeliverGoodsAddressDTO.getSalesConsignorAddressPath().indexOf(",") - 1);
-        String to = order.getConsigneeAddressPath().substring(0, order.getConsigneeAddressPath().indexOf(",") - 1);
-        return logisticsGateway.getLogisticMapTrack(order.getLogisticsCode(), order.getLogisticsNo(), order.getConsigneeMobile(), from, to);
+        StoreDeliverGoodsAddressDTO storeDeliverGoodsAddressDTO =
+                storeDetailService.getStoreDeliverGoodsAddressDto(order.getStoreId());
+        String from = storeDeliverGoodsAddressDTO
+                .getSalesConsignorAddressPath()
+                .substring(
+                        0,
+                        storeDeliverGoodsAddressDTO
+                                        .getSalesConsignorAddressPath()
+                                        .indexOf(",")
+                                - 1);
+        String to = order.getConsigneeAddressPath()
+                .substring(0, order.getConsigneeAddressPath().indexOf(",") - 1);
+        return logisticsGateway.getLogisticMapTrack(
+                order.getLogisticsCode(), order.getLogisticsNo(), order.getConsigneeMobile(), from, to);
     }
 
     /**
@@ -298,14 +307,16 @@ public class OrderDeliverySupport {
         rows.add("物流单号");
         writer.writeHeadRow(rows);
 
-        String[] logiList = logisticsName.toArray(new String[]{});
+        String[] logiList = logisticsName.toArray(new String[] {});
         CellRangeAddressList cellRangeAddressList = new CellRangeAddressList(1, 200, 1, 1);
         writer.addSelect(cellRangeAddressList, logiList);
 
         ServletOutputStream out = null;
         try {
             response.setContentType("application/vnd.ms-excel;charset=utf-8");
-            response.setHeader("Content-Disposition", "attachment;filename=" + URLEncoder.encode("发货单模版", StandardCharsets.UTF_8) + ".xls");
+            response.setHeader(
+                    "Content-Disposition",
+                    "attachment;filename=" + URLEncoder.encode("发货单模版", StandardCharsets.UTF_8) + ".xls");
             out = response.getOutputStream();
             writer.flush(out, true);
         } catch (Exception e) {
@@ -342,7 +353,10 @@ public class OrderDeliverySupport {
         }
         checkBatchDeliver(orderBatchDeliverDTOList, orderService);
         for (OrderBatchDeliverDTO orderBatchDeliverDTO : orderBatchDeliverDTOList) {
-            orderService.delivery(orderBatchDeliverDTO.getOrderSn(), orderBatchDeliverDTO.getLogisticsNo(), orderBatchDeliverDTO.getLogisticsId());
+            orderService.delivery(
+                    orderBatchDeliverDTO.getOrderSn(),
+                    orderBatchDeliverDTO.getLogisticsNo(),
+                    orderBatchDeliverDTO.getLogisticsId());
         }
     }
 
@@ -353,8 +367,8 @@ public class OrderDeliverySupport {
      * @param orderService 订单服务接口
      */
     public void checkBatchDeliver(List<OrderBatchDeliverDTO> list, OrderService orderService) {
-        Map<String, String> logisticsMap = logisticsGateway.list().stream()
-                .collect(Collectors.toMap(Logistics::getName, Logistics::getId));
+        Map<String, String> logisticsMap =
+                logisticsGateway.list().stream().collect(Collectors.toMap(Logistics::getName, Logistics::getId));
         for (OrderBatchDeliverDTO orderBatchDeliverDTO : list) {
             Order order = orderService.getOne(new LambdaQueryWrapper<Order>()
                     .eq(Order::getStoreId, UserContext.getCurrentUser().getStoreId())
@@ -382,7 +396,8 @@ public class OrderDeliverySupport {
      * @param orderMapper           订单持久层映射器
      * @return 发货后的订单
      */
-    public Order partDelivery(PartDeliveryParamsDTO partDeliveryParamsDTO, OrderService orderService, OrderMapper orderMapper) {
+    public Order partDelivery(
+            PartDeliveryParamsDTO partDeliveryParamsDTO, OrderService orderService, OrderMapper orderMapper) {
         if (partDeliveryParamsDTO == null || CharSequenceUtil.isBlank(partDeliveryParamsDTO.getOrderSn())) {
             throw new ServiceException(ResultCode.ORDER_DELIVER_ERROR);
         }
@@ -418,9 +433,9 @@ public class OrderDeliverySupport {
             throw new ServiceException(ResultCode.ORDER_DELIVER_ERROR);
         }
         boolean deliverableStatus = (DeliverStatusEnum.UNDELIVERED.name().equals(order.getDeliverStatus())
-                || DeliverStatusEnum.PARTS_DELIVERED.name().equals(order.getDeliverStatus()))
+                        || DeliverStatusEnum.PARTS_DELIVERED.name().equals(order.getDeliverStatus()))
                 && (OrderStatusEnum.UNDELIVERED.name().equals(order.getOrderStatus())
-                || OrderStatusEnum.PARTS_DELIVERED.name().equals(order.getOrderStatus()));
+                        || OrderStatusEnum.PARTS_DELIVERED.name().equals(order.getOrderStatus()));
         if (!deliverableStatus) {
             throw new ServiceException(ResultCode.ORDER_DELIVER_ERROR);
         }
@@ -444,8 +459,8 @@ public class OrderDeliverySupport {
      * @param requestItems 请求发货项
      * @return 订单项ID与本次发货数量映射
      */
-    public Map<String, Integer> resolveDeliveryLines(FulfillmentModeEnum mode, List<OrderItem> orderItems,
-                                                     List<OrderFulfillItemDTO> requestItems) {
+    public Map<String, Integer> resolveDeliveryLines(
+            FulfillmentModeEnum mode, List<OrderItem> orderItems, List<OrderFulfillItemDTO> requestItems) {
         Map<String, Integer> lines = new LinkedHashMap<>();
         if (mode == FulfillmentModeEnum.WHOLE || mode == FulfillmentModeEnum.NO_DELIVERY) {
             for (OrderItem orderItem : orderItems) {
@@ -510,12 +525,13 @@ public class OrderDeliverySupport {
      * @param orderPackage 发货包裹
      * @return 日志文本
      */
-    public String buildDeliveryLogMessage(String orderSn, String goodsName, int deliveryNum,
-                                          FulfillmentModeEnum mode, OrderPackage orderPackage) {
+    public String buildDeliveryLogMessage(
+            String orderSn, String goodsName, int deliveryNum, FulfillmentModeEnum mode, OrderPackage orderPackage) {
         if (mode == FulfillmentModeEnum.NO_DELIVERY) {
             return "订单 [ " + orderSn + " ] 商品 [ " + goodsName + " ] 无需物流发货 [ " + deliveryNum + " ]"
                     + (CharSequenceUtil.isNotBlank(orderPackage.getDeliveryRemark())
-                    ? "，发货备注 [ " + orderPackage.getDeliveryRemark() + " ]" : "");
+                            ? "，发货备注 [ " + orderPackage.getDeliveryRemark() + " ]"
+                            : "");
         }
         return "订单 [ " + orderSn + " ] 商品 [ " + goodsName + " ] 发货 [ " + deliveryNum + " ]，发货单号 [ "
                 + orderPackage.getLogisticsNo() + " ]";
@@ -529,8 +545,8 @@ public class OrderDeliverySupport {
      * @param mode         履约模式
      * @param orderService 订单服务接口
      */
-    public void finalizeOrderDelivered(Order order, OrderPackage orderPackage,
-                                       FulfillmentModeEnum mode, OrderService orderService) {
+    public void finalizeOrderDelivered(
+            Order order, OrderPackage orderPackage, FulfillmentModeEnum mode, OrderService orderService) {
         if (mode == FulfillmentModeEnum.NO_DELIVERY) {
             order.setLogisticsCode(null);
             order.setLogisticsName(null);
@@ -544,8 +560,13 @@ public class OrderDeliverySupport {
         order.setDeliverStatus(DeliverStatusEnum.DELIVERED.name());
         orderService.updateById(order);
         orderMapperUpdateStatus(order.getSn(), OrderStatusEnum.DELIVERED, orderService);
-        orderItemService.update(new UpdateWrapper<OrderItem>().eq(ORDER_SN_COLUMN, order.getSn())
-                .set("after_sale_status", !pickupCardOrderService.isPickupOrder(order.getSn()) ? OrderItemAfterSaleStatusEnum.NOT_APPLIED : OrderItemAfterSaleStatusEnum.EXPIRED)
+        orderItemService.update(new UpdateWrapper<OrderItem>()
+                .eq(ORDER_SN_COLUMN, order.getSn())
+                .set(
+                        "after_sale_status",
+                        !pickupCardOrderService.isPickupOrder(order.getSn())
+                                ? OrderItemAfterSaleStatusEnum.NOT_APPLIED
+                                : OrderItemAfterSaleStatusEnum.EXPIRED)
                 .set("complain_status", OrderComplaintStatusEnum.NO_APPLY));
         OrderMessage orderMessage = new OrderMessage();
         orderMessage.setNewStatus(OrderStatusEnum.DELIVERED);

@@ -16,6 +16,7 @@ import cn.lili.modules.live.entity.vos.LiveRoomVO;
 import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.order.order.entity.dos.OrderItem;
 import cn.lili.modules.order.order.entity.dos.Receipt;
+import cn.lili.modules.order.order.entity.dos.Trade;
 import cn.lili.modules.order.order.entity.dto.OrderExportDTO;
 import cn.lili.modules.order.order.entity.dto.OrderExportDetailDTO;
 import cn.lili.modules.order.order.entity.dto.OrderSearchParams;
@@ -30,11 +31,10 @@ import cn.lili.modules.order.order.entity.vo.OrderNumVO;
 import cn.lili.modules.order.order.entity.vo.OrderSimpleVO;
 import cn.lili.modules.order.order.entity.vo.PaymentLog;
 import cn.lili.modules.order.order.mapper.OrderMapper;
+import cn.lili.modules.order.order.mapper.TradeMapper;
 import cn.lili.modules.order.order.service.OrderItemService;
 import cn.lili.modules.order.order.service.OrderService;
 import cn.lili.modules.order.order.service.ReceiptService;
-import cn.lili.modules.order.order.entity.dos.Trade;
-import cn.lili.modules.order.order.mapper.TradeMapper;
 import cn.lili.modules.order.trade.entity.dos.OrderLog;
 import cn.lili.modules.order.trade.service.OrderLogService;
 import cn.lili.modules.payment.entity.enums.PaymentMethodEnum;
@@ -46,17 +46,15 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import jakarta.servlet.ServletOutputStream;
 import jakarta.servlet.http.HttpServletResponse;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.util.*;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
-
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
-import java.util.*;
 
 /**
  * 订单查询与导出支撑组件
@@ -70,29 +68,22 @@ import java.util.*;
 @Component
 public class OrderQuerySupport {
 
-    @Autowired
-    private PickupCardOrderService pickupCardOrderService;
+    private final PickupCardOrderService pickupCardOrderService;
 
-    @Autowired
-    private OrderItemService orderItemService;
+    private final OrderItemService orderItemService;
 
-    @Autowired
-    private OrderLogService orderLogService;
+    private final OrderLogService orderLogService;
 
-    @Autowired
-    private ReceiptService receiptService;
+    private final ReceiptService receiptService;
 
-    @Autowired
-    private TradeMapper tradeMapper;
+    private final TradeMapper tradeMapper;
 
-    public OrderQuerySupport() {
-    }
-
-    public OrderQuerySupport(PickupCardOrderService pickupCardOrderService,
-                             OrderItemService orderItemService,
-                             OrderLogService orderLogService,
-                             ReceiptService receiptService,
-                             TradeMapper tradeMapper) {
+    public OrderQuerySupport(
+            PickupCardOrderService pickupCardOrderService,
+            OrderItemService orderItemService,
+            OrderLogService orderLogService,
+            ReceiptService receiptService,
+            TradeMapper tradeMapper) {
         this.pickupCardOrderService = pickupCardOrderService;
         this.orderItemService = orderItemService;
         this.orderLogService = orderLogService;
@@ -137,7 +128,8 @@ public class OrderQuerySupport {
      * @return 买家端订单简要信息分页
      */
     public IPage<OrderSimpleVO> queryBuyerByParams(OrderSearchParams orderSearchParams, OrderMapper orderMapper) {
-        return fillPickupOrderInfo(orderMapper.queryBuyerByParams(PageUtil.initPage(orderSearchParams), orderListWrapper(orderSearchParams)));
+        return fillPickupOrderInfo(orderMapper.queryBuyerByParams(
+                PageUtil.initPage(orderSearchParams), orderListWrapper(orderSearchParams)));
     }
 
     /**
@@ -148,7 +140,8 @@ public class OrderQuerySupport {
      * @return 管理端订单简要信息分页
      */
     public IPage<OrderSimpleVO> queryManageByParams(OrderSearchParams orderSearchParams, OrderMapper orderMapper) {
-        return fillPickupOrderInfo(orderMapper.queryManageByParams(PageUtil.initPage(orderSearchParams), orderListWrapper(orderSearchParams)));
+        return fillPickupOrderInfo(orderMapper.queryManageByParams(
+                PageUtil.initPage(orderSearchParams), orderListWrapper(orderSearchParams)));
     }
 
     /**
@@ -183,10 +176,15 @@ public class OrderQuerySupport {
      * @param orderMapper        订单持久层映射器
      * @return 订单列表
      */
-    public List<Order> queryListByPromotion(String orderPromotionType, String payStatus,
-                                           String parentOrderSn, String orderSn, OrderMapper orderMapper) {
+    public List<Order> queryListByPromotion(
+            String orderPromotionType,
+            String payStatus,
+            String parentOrderSn,
+            String orderSn,
+            OrderMapper orderMapper) {
         LambdaQueryWrapper<Order> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(Order::getOrderPromotionType, orderPromotionType)
+        queryWrapper
+                .eq(Order::getOrderPromotionType, orderPromotionType)
                 .eq(Order::getPayStatus, payStatus)
                 .and(i -> i.eq(Order::getParentOrderSn, parentOrderSn).or(j -> j.eq(Order::getSn, orderSn)));
         return orderMapper.selectList(queryWrapper);
@@ -202,10 +200,15 @@ public class OrderQuerySupport {
      * @param orderMapper        订单持久层映射器
      * @return 订单总数
      */
-    public long queryCountByPromotion(String orderPromotionType, String payStatus,
-                                      String parentOrderSn, String orderSn, OrderMapper orderMapper) {
+    public long queryCountByPromotion(
+            String orderPromotionType,
+            String payStatus,
+            String parentOrderSn,
+            String orderSn,
+            OrderMapper orderMapper) {
         LambdaQueryWrapper<Order> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(Order::getOrderPromotionType, orderPromotionType)
+        queryWrapper
+                .eq(Order::getOrderPromotionType, orderPromotionType)
                 .eq(Order::getPayStatus, payStatus)
                 .and(i -> i.eq(Order::getParentOrderSn, parentOrderSn).or(j -> j.eq(Order::getSn, orderSn)));
         return orderMapper.selectCount(queryWrapper);
@@ -235,7 +238,8 @@ public class OrderQuerySupport {
      * @param orderSearchParams 查询参数
      * @param orderMapper       订单持久层映射器
      */
-    public void queryExportOrder(HttpServletResponse response, OrderSearchParams orderSearchParams, OrderMapper orderMapper) {
+    public void queryExportOrder(
+            HttpServletResponse response, OrderSearchParams orderSearchParams, OrderMapper orderMapper) {
         XSSFWorkbook workbook = initOrderExportData(orderMapper.queryExportOrder(orderSearchParams.queryWrapper()));
         try {
             String fileName = URLEncoder.encode("订单列表", StandardCharsets.UTF_8);
@@ -269,8 +273,11 @@ public class OrderQuerySupport {
         List<OrderItem> orderItems = orderItemService.getByOrderSn(orderSn);
         List<OrderLog> orderLogs = orderLogService.getOrderLog(orderSn);
         Receipt receipt = receiptService.getByOrderSn(orderSn);
-        return new OrderDetailVO(new OrderInfoVO(order, pickupCardOrderService.getCredentialId(orderSn)),
-                orderItems, orderLogs, receipt);
+        return new OrderDetailVO(
+                new OrderInfoVO(order, pickupCardOrderService.getCredentialId(orderSn)),
+                orderItems,
+                orderLogs,
+                receipt);
     }
 
     /**
@@ -302,7 +309,8 @@ public class OrderQuerySupport {
             return 0D;
         }
         Trade trade = getTradeBySn(order.getTradeSn());
-        if (trade != null && CharSequenceUtil.isNotEmpty(trade.getPayStatus())
+        if (trade != null
+                && CharSequenceUtil.isNotEmpty(trade.getPayStatus())
                 && trade.getPayStatus().equals(PayStatusEnum.PAID.name())) {
             return trade.getFlowPrice();
         }
@@ -324,7 +332,8 @@ public class OrderQuerySupport {
      * @param orderMapper  订单持久层映射器
      * @return 支付日志分页结果
      */
-    public IPage<PaymentLog> queryPaymentLogs(IPage<PaymentLog> page, Wrapper<PaymentLog> queryWrapper, OrderMapper orderMapper) {
+    public IPage<PaymentLog> queryPaymentLogs(
+            IPage<PaymentLog> page, Wrapper<PaymentLog> queryWrapper, OrderMapper orderMapper) {
         return orderMapper.queryPaymentLogs(page, queryWrapper);
     }
 
@@ -355,8 +364,15 @@ public class OrderQuerySupport {
                 .select(Order::getMemberId)
                 .eq(Order::getLiveRoomId, liveRoomVO.getId())
                 .eq(Order::getPayStatus, PayStatusEnum.PAID.name())
-                .in(Order::getOrderStatus, OrderStatusEnum.PAID.name(), OrderStatusEnum.TAKE.name(), OrderStatusEnum.STAY_PICKED_UP.name(),
-                        OrderStatusEnum.UNDELIVERED.name(), OrderStatusEnum.PARTS_DELIVERED.name(), OrderStatusEnum.DELIVERED.name(), OrderStatusEnum.COMPLETED.name()));
+                .in(
+                        Order::getOrderStatus,
+                        OrderStatusEnum.PAID.name(),
+                        OrderStatusEnum.TAKE.name(),
+                        OrderStatusEnum.STAY_PICKED_UP.name(),
+                        OrderStatusEnum.UNDELIVERED.name(),
+                        OrderStatusEnum.PARTS_DELIVERED.name(),
+                        OrderStatusEnum.DELIVERED.name(),
+                        OrderStatusEnum.COMPLETED.name()));
 
         if (orderList == null || orderList.isEmpty()) {
             liveRoomVO.setOrderCount(0);
@@ -387,26 +403,37 @@ public class OrderQuerySupport {
             PriceDetailDTO priceDetailDTO = JsonUtil.parseObject(orderExportDTO.getPriceDetail(), PriceDetailDTO.class);
             if (priceDetailDTO != null) {
                 orderExportDetailDTO.setFreightPrice(priceDetailDTO.getFreightPrice());
-                orderExportDetailDTO.setDiscountPrice(CurrencyUtil.add(priceDetailDTO.getDiscountPrice(), priceDetailDTO.getCouponPrice()));
+                orderExportDetailDTO.setDiscountPrice(
+                        CurrencyUtil.add(priceDetailDTO.getDiscountPrice(), priceDetailDTO.getCouponPrice()));
                 orderExportDetailDTO.setUpdatePrice(priceDetailDTO.getUpdatePrice());
                 orderExportDetailDTO.setStoreMarketingCost(priceDetailDTO.getSiteCouponCommission());
-                orderExportDetailDTO.setSiteMarketingCost(CurrencyUtil.sub(orderExportDetailDTO.getDiscountPrice(), orderExportDetailDTO.getStoreMarketingCost()));
+                orderExportDetailDTO.setSiteMarketingCost(CurrencyUtil.sub(
+                        orderExportDetailDTO.getDiscountPrice(), orderExportDetailDTO.getStoreMarketingCost()));
             }
 
             if (StrUtil.isNotBlank(orderExportDTO.getConsigneeAddressPath())) {
-                String[] receiveAddress = orderExportDTO.getConsigneeAddressPath().split(",");
+                String[] receiveAddress =
+                        orderExportDTO.getConsigneeAddressPath().split(",");
                 orderExportDetailDTO.setProvince(receiveAddress[0]);
                 orderExportDetailDTO.setCity(receiveAddress.length > 1 ? receiveAddress[1] : "");
                 orderExportDetailDTO.setDistrict(receiveAddress.length > 2 ? receiveAddress[2] : "");
                 orderExportDetailDTO.setStreet(receiveAddress.length > 3 ? receiveAddress[3] : "");
             }
 
-            orderExportDetailDTO.setOrderStatus(OrderStatusEnum.valueOf(orderExportDTO.getOrderStatus()).description());
-            orderExportDetailDTO.setPaymentMethod(CharSequenceUtil.isNotBlank(orderExportDTO.getPaymentMethod())
-                    ? PaymentMethodEnum.valueOf(orderExportDTO.getPaymentMethod()).paymentName() : "");
-            orderExportDetailDTO.setClientType(ClientTypeEnum.valueOf(orderExportDTO.getClientType()).value());
-            orderExportDetailDTO.setOrderType(OrderTypeEnum.NORMAL.name().equals(orderExportDTO.getOrderType()) ? "普通订单" : "虚拟订单");
-            orderExportDetailDTO.setAfterSaleStatus(OrderItemAfterSaleStatusEnum.valueOf(orderExportDTO.getAfterSaleStatus()).description());
+            orderExportDetailDTO.setOrderStatus(
+                    OrderStatusEnum.valueOf(orderExportDTO.getOrderStatus()).description());
+            orderExportDetailDTO.setPaymentMethod(
+                    CharSequenceUtil.isNotBlank(orderExportDTO.getPaymentMethod())
+                            ? PaymentMethodEnum.valueOf(orderExportDTO.getPaymentMethod())
+                                    .paymentName()
+                            : "");
+            orderExportDetailDTO.setClientType(
+                    ClientTypeEnum.valueOf(orderExportDTO.getClientType()).value());
+            orderExportDetailDTO.setOrderType(
+                    OrderTypeEnum.NORMAL.name().equals(orderExportDTO.getOrderType()) ? "普通订单" : "虚拟订单");
+            orderExportDetailDTO.setAfterSaleStatus(
+                    OrderItemAfterSaleStatusEnum.valueOf(orderExportDTO.getAfterSaleStatus())
+                            .description());
 
             orderExportDetailDTO.setCreateTime(DateUtil.formatDateTime(orderExportDTO.getCreateTime()));
             orderExportDetailDTO.setPaymentTime(DateUtil.formatDateTime(orderExportDTO.getPaymentTime()));
@@ -419,10 +446,11 @@ public class OrderQuerySupport {
         Sheet sheet = workbook.createSheet("订单列表");
 
         Row header = sheet.createRow(0);
-        String[] headers = {"订单号", "子订单号", "所选商品", "商品数量", "商品ID", "商品单价", "应付金额",
-                "运费", "优惠总金额", "平台优惠", "商家优惠", "商家改价", "支付方式", "收件人", "收件人手机",
-                "省", "市", "区", "街道", "详细地址", "备注", "订单提交时间", "支付时间", "来源",
-                "订单状态", "订单类型", "售后状态", "取消原因", "发货时间", "完成时间", "店铺名称"};
+        String[] headers = {
+            "订单号", "子订单号", "所选商品", "商品数量", "商品ID", "商品单价", "应付金额", "运费", "优惠总金额", "平台优惠", "商家优惠", "商家改价", "支付方式", "收件人",
+            "收件人手机", "省", "市", "区", "街道", "详细地址", "备注", "订单提交时间", "支付时间", "来源", "订单状态", "订单类型", "售后状态", "取消原因", "发货时间",
+            "完成时间", "店铺名称"
+        };
 
         for (int i = 0; i < headers.length; i++) {
             Cell cell = header.createCell(i);
@@ -441,8 +469,10 @@ public class OrderQuerySupport {
             row.createCell(6).setCellValue(Objects.nonNull(dto.getFlowPrice()) ? dto.getFlowPrice() : 0);
             row.createCell(7).setCellValue(Objects.nonNull(dto.getFreightPrice()) ? dto.getFreightPrice() : 0);
             row.createCell(8).setCellValue(Objects.nonNull(dto.getDiscountPrice()) ? dto.getDiscountPrice() : 0);
-            row.createCell(9).setCellValue(Objects.nonNull(dto.getSiteMarketingCost()) ? dto.getSiteMarketingCost() : 0);
-            row.createCell(10).setCellValue(Objects.nonNull(dto.getStoreMarketingCost()) ? dto.getStoreMarketingCost() : 0);
+            row.createCell(9)
+                    .setCellValue(Objects.nonNull(dto.getSiteMarketingCost()) ? dto.getSiteMarketingCost() : 0);
+            row.createCell(10)
+                    .setCellValue(Objects.nonNull(dto.getStoreMarketingCost()) ? dto.getStoreMarketingCost() : 0);
             row.createCell(11).setCellValue(Objects.nonNull(dto.getUpdatePrice()) ? dto.getUpdatePrice() : 0);
             row.createCell(12).setCellValue(dto.getPaymentMethod());
             row.createCell(13).setCellValue(dto.getConsigneeName());

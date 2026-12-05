@@ -1,11 +1,12 @@
 package cn.lili.modules.order.order.serviceimpl;
 
+import cn.lili.common.properties.RocketmqCustomProperties;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.SearchVO;
 import cn.lili.message.LiliMessageTemplate;
 import cn.lili.modules.appointment.support.AppointmentCheckoutSupport;
-import cn.lili.modules.goods.support.CardKeyTradeSupport;
 import cn.lili.modules.goods.service.GoodsSkuService;
+import cn.lili.modules.goods.support.CardKeyTradeSupport;
 import cn.lili.modules.live.entity.vos.LiveRoomVO;
 import cn.lili.modules.member.entity.dto.MemberAddressDTO;
 import cn.lili.modules.order.cart.entity.dto.TradeDTO;
@@ -15,10 +16,10 @@ import cn.lili.modules.order.order.entity.dos.OrderItem;
 import cn.lili.modules.order.order.entity.dto.*;
 import cn.lili.modules.order.order.entity.vo.*;
 import cn.lili.modules.order.order.mapper.OrderMapper;
+import cn.lili.modules.order.order.mapper.TradeMapper;
 import cn.lili.modules.order.order.service.*;
 import cn.lili.modules.order.order.support.*;
 import cn.lili.modules.order.trade.service.OrderLogService;
-import cn.lili.modules.order.order.mapper.TradeMapper;
 import cn.lili.modules.promotion.service.GiftCardCashService;
 import cn.lili.modules.promotion.service.PickupCardOrderService;
 import cn.lili.modules.store.service.StoreDetailService;
@@ -26,12 +27,14 @@ import cn.lili.modules.system.aspect.annotation.SystemLogPoint;
 import cn.lili.modules.system.entity.vo.Traces;
 import cn.lili.modules.system.service.SettingService;
 import cn.lili.trigger.interfaces.TimeTrigger;
-import cn.lili.common.properties.RocketmqCustomProperties;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import jakarta.servlet.http.HttpServletResponse;
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
@@ -39,10 +42,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.multipart.MultipartFile;
-
-import java.math.BigDecimal;
-import java.util.List;
-import java.util.Map;
 
 /**
  * 子订单业务实现
@@ -83,69 +82,90 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
 
     @Autowired
     private PickupCardOrderService pickupCardOrderService;
+
     @Autowired
     private TimeTrigger timeTrigger;
+
     @Autowired
     private ReceiptService receiptService;
+
     @Autowired
     private OrderItemService orderItemService;
+
     @Autowired
     private OrderLogService orderLogService;
+
     @Autowired
     private LiliMessageTemplate liliMessageTemplate;
+
     @Autowired
     private RocketmqCustomProperties rocketmqCustomProperties;
+
     @Autowired
     private TradeMapper tradeMapper;
+
     @Autowired
     private ApplicationEventPublisher applicationEventPublisher;
+
     @Autowired
     private StoreDetailService storeDetailService;
+
     @Autowired
     private OrderPackageService orderPackageService;
+
     @Autowired
     private OrderPackageItemService orderPackageItemService;
+
     @Autowired
     private SettingService settingService;
+
     @Autowired
     private GiftCardCashService giftCardCashService;
+
     @Autowired
     private GoodsSkuService goodsSkuService;
+
     @Autowired
     private OrderCreateSupport orderCreateSupport;
+
     @Autowired
     private OrderQuerySupport orderQuerySupport;
+
     @Autowired
     private OrderDeliverySupport orderDeliverySupport;
+
     @Autowired
     private OrderVerificationSupport orderVerificationSupport;
+
     @Autowired
     private OrderGroupBuySupport orderGroupBuySupport;
+
     @Autowired
     private OrderStatusSupport orderStatusSupport;
+
     @Autowired
     private OrderPaymentSupport orderPaymentSupport;
 
     public OrderPaymentSupport getOrderPaymentSupport() {
         if (orderPaymentSupport == null) {
-            orderPaymentSupport = new OrderPaymentSupport(pickupCardOrderService,
-                    giftCardCashService, orderLogService, applicationEventPublisher);
+            orderPaymentSupport = new OrderPaymentSupport(
+                    pickupCardOrderService, giftCardCashService, orderLogService, applicationEventPublisher);
         }
         return orderPaymentSupport;
     }
 
     public OrderCreateSupport getOrderCreateSupport() {
         if (orderCreateSupport == null) {
-            orderCreateSupport = new OrderCreateSupport(goodsSkuService, giftCardCashService,
-                    orderItemService, orderLogService, applicationEventPublisher);
+            orderCreateSupport = new OrderCreateSupport(
+                    goodsSkuService, giftCardCashService, orderItemService, orderLogService, applicationEventPublisher);
         }
         return orderCreateSupport;
     }
 
     public OrderQuerySupport getOrderQuerySupport() {
         if (orderQuerySupport == null) {
-            orderQuerySupport = new OrderQuerySupport(pickupCardOrderService, orderItemService,
-                    orderLogService, receiptService, tradeMapper);
+            orderQuerySupport = new OrderQuerySupport(
+                    pickupCardOrderService, orderItemService, orderLogService, receiptService, tradeMapper);
         }
         return orderQuerySupport;
     }
@@ -174,9 +194,17 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
 
     public OrderStatusSupport getOrderStatusSupport() {
         if (orderStatusSupport == null) {
-            orderStatusSupport = new OrderStatusSupport(orderItemService, orderLogService,
-                    pickupCardOrderService, settingService, liliMessageTemplate, rocketmqCustomProperties,
-                    applicationEventPublisher, receiptService, getOrderPaymentSupport());
+            orderStatusSupport = new OrderStatusSupport(
+                    baseMapper,
+                    orderItemService,
+                    orderLogService,
+                    pickupCardOrderService,
+                    settingService,
+                    liliMessageTemplate,
+                    rocketmqCustomProperties,
+                    applicationEventPublisher,
+                    receiptService,
+                    getOrderPaymentSupport());
         }
         return orderStatusSupport;
     }
@@ -212,13 +240,17 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
     }
 
     @Override
-    public List<Order> queryListByPromotion(String orderPromotionType, String payStatus, String parentOrderSn, String orderSn) {
-        return getOrderQuerySupport().queryListByPromotion(orderPromotionType, payStatus, parentOrderSn, orderSn, this.baseMapper);
+    public List<Order> queryListByPromotion(
+            String orderPromotionType, String payStatus, String parentOrderSn, String orderSn) {
+        return getOrderQuerySupport()
+                .queryListByPromotion(orderPromotionType, payStatus, parentOrderSn, orderSn, this.baseMapper);
     }
 
     @Override
-    public long queryCountByPromotion(String orderPromotionType, String payStatus, String parentOrderSn, String orderSn) {
-        return getOrderQuerySupport().queryCountByPromotion(orderPromotionType, payStatus, parentOrderSn, orderSn, this.baseMapper);
+    public long queryCountByPromotion(
+            String orderPromotionType, String payStatus, String parentOrderSn, String orderSn) {
+        return getOrderQuerySupport()
+                .queryCountByPromotion(orderPromotionType, payStatus, parentOrderSn, orderSn, this.baseMapper);
     }
 
     @Override
@@ -283,34 +315,48 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
         if (order == null) {
             return;
         }
-        if (cn.lili.modules.order.order.entity.enums.OrderPromotionTypeEnum.GROUP_BUY.name().equals(order.getOrderPromotionType())) {
-            String parentOrderSn = cn.hutool.core.text.CharSequenceUtil.isEmpty(order.getParentOrderSn()) ? orderSn : order.getParentOrderSn();
-            if (cn.lili.modules.order.order.entity.enums.OrderTypeEnum.E_COUPON.name().equals(order.getOrderType())
+        if (cn.lili.modules.order.order.entity.enums.OrderPromotionTypeEnum.GROUP_BUY
+                .name()
+                .equals(order.getOrderPromotionType())) {
+            String parentOrderSn = cn.hutool.core.text.CharSequenceUtil.isEmpty(order.getParentOrderSn())
+                    ? orderSn
+                    : order.getParentOrderSn();
+            if (cn.lili.modules.order.order.entity.enums.OrderTypeEnum.E_COUPON
+                            .name()
+                            .equals(order.getOrderType())
                     && CardKeyTradeSupport.isECouponFulfillmentEligible(order)) {
                 eCouponFulfillmentService.reserveByOrder(orderSn);
             }
             this.checkGroupBuyOrder(order.getPromotionId(), parentOrderSn);
             return;
         }
-        if (cn.lili.modules.order.order.entity.enums.OrderTypeEnum.E_COUPON.name().equals(order.getOrderType())) {
+        if (cn.lili.modules.order.order.entity.enums.OrderTypeEnum.E_COUPON
+                .name()
+                .equals(order.getOrderType())) {
             if (CardKeyTradeSupport.isECouponFulfillmentEligible(order)) {
                 eCouponFulfillmentService.fulfillAfterPayment(orderSn);
             }
             return;
         }
-        if (cn.lili.modules.order.order.entity.enums.OrderTypeEnum.APPOINTMENT.name().equals(order.getOrderType())) {
+        if (cn.lili.modules.order.order.entity.enums.OrderTypeEnum.APPOINTMENT
+                .name()
+                .equals(order.getOrderType())) {
             appointmentCheckoutSupport.fulfillAfterPayment(orderSn);
             return;
         }
         if (cn.lili.modules.order.order.entity.enums.OrderTypeEnum.NORMAL.name().equals(order.getOrderType())) {
             this.normalOrderConfirm(orderSn);
-        } else if (cn.lili.modules.order.order.entity.enums.OrderTypeEnum.VIRTUAL.name().equals(order.getOrderType())) {
+        } else if (cn.lili.modules.order.order.entity.enums.OrderTypeEnum.VIRTUAL
+                .name()
+                .equals(order.getOrderType())) {
             this.virtualOrderConfirm(orderSn);
         }
     }
 
     @Override
-    @SystemLogPoint(description = "修改订单", customerLog = "'订单[' + #orderSn + ']收货信息修改，修改为'+#memberAddressDTO.consigneeDetail")
+    @SystemLogPoint(
+            description = "修改订单",
+            customerLog = "'订单[' + #orderSn + ']收货信息修改，修改为'+#memberAddressDTO.consigneeDetail")
     @Transactional(rollbackFor = Exception.class)
     public Order updateConsignee(String orderSn, MemberAddressDTO memberAddressDTO) {
         return getOrderStatusSupport().updateConsignee(orderSn, memberAddressDTO, this);

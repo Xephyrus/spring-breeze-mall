@@ -12,13 +12,12 @@ import cn.lili.modules.order.order.entity.dto.PriceDetailDTO;
 import cn.lili.modules.promotion.entity.dto.GiftCardCashDeductPreviewDTO;
 import cn.lili.modules.promotion.entity.vos.GiftCardCashDeductPreviewVO;
 import cn.lili.modules.promotion.service.GiftCardCashService;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
 
 /**
  * 购物车礼品卡抵扣渲染步骤（试算抵扣并将优惠分摊到SKU价格明细）
@@ -27,10 +26,10 @@ import java.util.List;
  * @since 2026-05-22
  */
 @Service
+@RequiredArgsConstructor
 public class GiftCardRender implements CartRenderStep {
 
-    @Autowired
-    private GiftCardCashService giftCardCashService;
+    private final GiftCardCashService giftCardCashService;
 
     @Override
     public RenderStepEnums step() {
@@ -51,7 +50,9 @@ public class GiftCardRender implements CartRenderStep {
         // 没有已选礼品卡时，统一清空礼品卡相关金额与明细，避免脏数据。
         if (CollUtil.isEmpty(selectedIds)) {
             tradeDTO.setGiftCardDeductTotal(BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP));
-            tradeDTO.setCashPayTotal(BigDecimal.valueOf(tradeDTO.getPriceDetailDTO().getFlowPrice()).setScale(2, RoundingMode.HALF_UP));
+            tradeDTO.setCashPayTotal(
+                    BigDecimal.valueOf(tradeDTO.getPriceDetailDTO().getFlowPrice())
+                            .setScale(2, RoundingMode.HALF_UP));
             tradeDTO.setGiftCardDeductItems(new ArrayList<>());
             tradeDTO.getPriceDetailDTO().setGiftCardPrice(0D);
             return;
@@ -70,12 +71,14 @@ public class GiftCardRender implements CartRenderStep {
         GiftCardCashDeductPreviewDTO previewDTO = new GiftCardCashDeductPreviewDTO();
         previewDTO.setCredentialIds(selectedIds);
         previewDTO.setOrderAmount(orderAmount);
-        GiftCardCashDeductPreviewVO preview = giftCardCashService.previewMemberCardDeduction(tradeDTO.getMemberId(), previewDTO);
+        GiftCardCashDeductPreviewVO preview =
+                giftCardCashService.previewMemberCardDeduction(tradeDTO.getMemberId(), previewDTO);
         // 回填交易级结果，供下单与前端展示使用。
         tradeDTO.setGiftCardDeductTotal(preview.getGiftCardDeductAmount());
         tradeDTO.setCashPayTotal(preview.getCashPayAmount());
         tradeDTO.setGiftCardDeductItems(preview.getDeductItems());
-        tradeDTO.getPriceDetailDTO().setGiftCardPrice(preview.getGiftCardDeductAmount().doubleValue());
+        tradeDTO.getPriceDetailDTO()
+                .setGiftCardPrice(preview.getGiftCardDeductAmount().doubleValue());
         // 将交易级礼品卡抵扣按SKU金额比例分摊，保证订单项层面的金额可追踪。
         allocateGiftCardToSku(tradeDTO, preview.getGiftCardDeductAmount());
     }
@@ -91,9 +94,10 @@ public class GiftCardRender implements CartRenderStep {
                 if (sku.getPriceDetailDTO() == null) {
                     continue;
                 }
-                orderAmount = orderAmount.add(
-                        BigDecimal.valueOf(sku.getPriceDetailDTO().getFlowPrice()).setScale(2, RoundingMode.HALF_UP)
-                ).setScale(2, RoundingMode.HALF_UP);
+                orderAmount = orderAmount
+                        .add(BigDecimal.valueOf(sku.getPriceDetailDTO().getFlowPrice())
+                                .setScale(2, RoundingMode.HALF_UP))
+                        .setScale(2, RoundingMode.HALF_UP);
             }
             return orderAmount;
         }
@@ -121,7 +125,8 @@ public class GiftCardRender implements CartRenderStep {
         }
         BigDecimal goodsTotal = BigDecimal.ZERO;
         for (CartSkuVO sku : checkedSkus) {
-            goodsTotal = goodsTotal.add(BigDecimal.valueOf(sku.getPriceDetailDTO().getGoodsPrice()).setScale(2, RoundingMode.HALF_UP));
+            goodsTotal = goodsTotal.add(
+                    BigDecimal.valueOf(sku.getPriceDetailDTO().getGoodsPrice()).setScale(2, RoundingMode.HALF_UP));
         }
         if (goodsTotal.compareTo(BigDecimal.ZERO) <= 0) {
             return;

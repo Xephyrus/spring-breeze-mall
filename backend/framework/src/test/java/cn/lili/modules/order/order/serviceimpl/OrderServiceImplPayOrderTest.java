@@ -1,33 +1,5 @@
 package cn.lili.modules.order.order.serviceimpl;
 
-import cn.lili.common.event.TransactionCommitSendMQEvent;
-import cn.lili.common.exception.ServiceException;
-import cn.lili.common.properties.RocketmqCustomProperties;
-import cn.lili.modules.distribution.event.DistributionPaymentRewardsEvent;
-import cn.lili.modules.order.order.entity.dos.Order;
-import cn.lili.modules.order.order.entity.dos.OrderItem;
-import cn.lili.modules.order.order.entity.enums.OrderStatusEnum;
-import cn.lili.modules.order.order.entity.enums.PayStatusEnum;
-import cn.lili.modules.order.order.service.OrderItemService;
-import cn.lili.modules.order.order.event.OrderPaidEvent;
-import cn.lili.modules.promotion.service.GiftCardCashService;
-import cn.lili.modules.order.trade.entity.dos.OrderLog;
-import cn.lili.modules.order.trade.service.OrderLogService;
-import cn.lili.modules.payment.entity.enums.PaymentMethodEnum;
-import cn.lili.rocketmq.tags.OrderTagsEnum;
-import com.baomidou.mybatisplus.core.MybatisConfiguration;
-import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
-import org.apache.ibatis.builder.MapperBuilderAssistant;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
-import org.springframework.context.ApplicationEvent;
-import org.springframework.context.ApplicationEventPublisher;
-import org.springframework.test.util.ReflectionTestUtils;
-
-import java.util.List;
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -38,6 +10,33 @@ import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+
+import cn.lili.common.event.TransactionCommitSendMQEvent;
+import cn.lili.common.exception.ServiceException;
+import cn.lili.common.properties.RocketmqCustomProperties;
+import cn.lili.modules.distribution.event.DistributionPaymentRewardsEvent;
+import cn.lili.modules.order.order.entity.dos.Order;
+import cn.lili.modules.order.order.entity.dos.OrderItem;
+import cn.lili.modules.order.order.entity.enums.OrderStatusEnum;
+import cn.lili.modules.order.order.entity.enums.PayStatusEnum;
+import cn.lili.modules.order.order.event.OrderPaidEvent;
+import cn.lili.modules.order.order.service.OrderItemService;
+import cn.lili.modules.order.trade.entity.dos.OrderLog;
+import cn.lili.modules.order.trade.service.OrderLogService;
+import cn.lili.modules.payment.entity.enums.PaymentMethodEnum;
+import cn.lili.modules.promotion.service.GiftCardCashService;
+import cn.lili.rocketmq.tags.OrderTagsEnum;
+import com.baomidou.mybatisplus.core.MybatisConfiguration;
+import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
+import java.util.List;
+import org.apache.ibatis.builder.MapperBuilderAssistant;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.springframework.context.ApplicationEvent;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.test.util.ReflectionTestUtils;
 
 /**
  * payOrder 只发布分销入账事件，支付事务内不再同步写分销。
@@ -71,7 +70,10 @@ class OrderServiceImplPayOrderTest {
     @BeforeEach
     void setUp() {
         orderService = spy(new OrderServiceImpl());
-        ReflectionTestUtils.setField(orderService, "pickupCardOrderService", org.mockito.Mockito.mock(cn.lili.modules.promotion.service.PickupCardOrderService.class));
+        ReflectionTestUtils.setField(
+                orderService,
+                "pickupCardOrderService",
+                org.mockito.Mockito.mock(cn.lili.modules.promotion.service.PickupCardOrderService.class));
         orderLogService = mock(OrderLogService.class);
         applicationEventPublisher = mock(ApplicationEventPublisher.class);
         RocketmqCustomProperties rocketmqCustomProperties = mock(RocketmqCustomProperties.class);
@@ -118,7 +120,8 @@ class OrderServiceImplPayOrderTest {
         TransactionCommitSendMQEvent mqEvent = (TransactionCommitSendMQEvent) events.get(1);
         assertThat(mqEvent.getTag()).isEqualTo(OrderTagsEnum.STATUS_CHANGE.name());
         assertThat(events.get(2)).isInstanceOf(DistributionPaymentRewardsEvent.class);
-        assertThat(((DistributionPaymentRewardsEvent) events.get(2)).getOrderSn()).isEqualTo("O001");
+        assertThat(((DistributionPaymentRewardsEvent) events.get(2)).getOrderSn())
+                .isEqualTo("O001");
     }
 
     /**
@@ -213,17 +216,16 @@ class OrderServiceImplPayOrderTest {
     private cn.lili.modules.order.order.support.OrderStatusSupport statusSupport() {
         cn.lili.modules.order.order.support.OrderStatusSupport support =
                 new cn.lili.modules.order.order.support.OrderStatusSupport(
-                statusSupportItems,
-                orderLogService,
-                statusSupportPickup,
-                mock(cn.lili.modules.system.service.SettingService.class),
-                mock(cn.lili.message.LiliMessageTemplate.class),
-                statusSupportRocketmq,
-                applicationEventPublisher,
-                mock(cn.lili.modules.order.order.service.ReceiptService.class),
-                mock(cn.lili.modules.order.order.support.OrderPaymentSupport.class));
-        // orderMapper 是字段注入（不在构造器参数里），这里补上
-        org.springframework.test.util.ReflectionTestUtils.setField(support, "orderMapper", statusSupportMapper);
+                        statusSupportMapper,
+                        statusSupportItems,
+                        orderLogService,
+                        statusSupportPickup,
+                        mock(cn.lili.modules.system.service.SettingService.class),
+                        mock(cn.lili.message.LiliMessageTemplate.class),
+                        statusSupportRocketmq,
+                        applicationEventPublisher,
+                        mock(cn.lili.modules.order.order.service.ReceiptService.class),
+                        mock(cn.lili.modules.order.order.support.OrderPaymentSupport.class));
         return support;
     }
 

@@ -1,30 +1,29 @@
 package cn.lili.modules.order.order.serviceimpl;
 
 import cn.hutool.core.text.CharSequenceUtil;
-import cn.lili.modules.order.order.entity.dos.OrderPackage;
-import cn.lili.modules.order.order.entity.dos.OrderPackageItem;
-import cn.lili.modules.order.order.entity.vo.OrderPackageVO;
-import cn.lili.modules.order.order.mapper.OrderPackageMapper;
-import cn.lili.modules.order.order.service.OrderPackageItemService;
-import cn.lili.modules.order.order.service.OrderPackageService;
-import cn.lili.modules.system.entity.vo.Traces;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.security.enums.UserEnums;
 import cn.lili.modules.order.order.entity.dos.Order;
+import cn.lili.modules.order.order.entity.dos.OrderPackage;
+import cn.lili.modules.order.order.entity.dos.OrderPackageItem;
+import cn.lili.modules.order.order.entity.vo.OrderPackageVO;
 import cn.lili.modules.order.order.mapper.OrderMapper;
+import cn.lili.modules.order.order.mapper.OrderPackageMapper;
+import cn.lili.modules.order.order.service.OrderPackageItemService;
+import cn.lili.modules.order.order.service.OrderPackageService;
+import cn.lili.modules.system.entity.vo.Traces;
 import cn.lili.modules.system.support.LogisticsGatewaySupport;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 订单包裹业务层实现
@@ -35,16 +34,15 @@ import java.util.List;
  */
 @Service
 @Transactional(rollbackFor = Exception.class)
-public class OrderPackageServiceImpl extends ServiceImpl<OrderPackageMapper, OrderPackage> implements OrderPackageService {
+@RequiredArgsConstructor
+public class OrderPackageServiceImpl extends ServiceImpl<OrderPackageMapper, OrderPackage>
+        implements OrderPackageService {
 
-    @Autowired
-    private OrderPackageItemService orderpackageItemService;
+    private final OrderPackageItemService orderpackageItemService;
 
-    @Autowired
-    private LogisticsGatewaySupport logisticsGateway;
+    private final LogisticsGatewaySupport logisticsGateway;
 
-    @Autowired
-    private OrderMapper orderMapper;
+    private final OrderMapper orderMapper;
 
     @Override
     public List<OrderPackage> orderPackageList(String orderSn) {
@@ -59,10 +57,12 @@ public class OrderPackageServiceImpl extends ServiceImpl<OrderPackageMapper, Ord
                     .select(Order::getId, Order::getMemberId, Order::getStoreId)
                     .eq(Order::getSn, orderSn));
             if (order != null) {
-                if (UserEnums.MEMBER.equals(currentUser.getRole()) && !currentUser.getId().equals(order.getMemberId())) {
+                if (UserEnums.MEMBER.equals(currentUser.getRole())
+                        && !currentUser.getId().equals(order.getMemberId())) {
                     throw new ServiceException(ResultCode.USER_AUTHORITY_ERROR);
                 }
-                if (UserEnums.STORE.equals(currentUser.getRole()) && !currentUser.getStoreId().equals(order.getStoreId())) {
+                if (UserEnums.STORE.equals(currentUser.getRole())
+                        && !currentUser.getStoreId().equals(order.getStoreId())) {
                     throw new ServiceException(ResultCode.USER_AUTHORITY_ERROR);
                 }
             }
@@ -74,7 +74,8 @@ public class OrderPackageServiceImpl extends ServiceImpl<OrderPackageMapper, Ord
         List<OrderPackageVO> orderPackageVOS = new ArrayList<>();
         orderPackages.forEach(orderPackage -> {
             OrderPackageVO orderPackageVO = new OrderPackageVO(orderPackage);
-            List<OrderPackageItem> orderPackageItemList = orderpackageItemService.getOrderPackageItemListByPno(orderPackage.getPackageNo());
+            List<OrderPackageItem> orderPackageItemList =
+                    orderpackageItemService.getOrderPackageItemListByPno(orderPackage.getPackageNo());
             orderPackageVO.setOrderPackageItemList(orderPackageItemList);
             if (Boolean.TRUE.equals(orderPackageVO.getLogisticsRequired())
                     && CharSequenceUtil.isNotBlank(orderPackage.getLogisticsCode())
@@ -82,7 +83,8 @@ public class OrderPackageServiceImpl extends ServiceImpl<OrderPackageMapper, Ord
                     && CharSequenceUtil.isNotBlank(orderPackage.getConsigneeMobile())) {
                 String mobile = orderPackage.getConsigneeMobile();
                 String suffix = mobile.length() >= 4 ? mobile.substring(mobile.length() - 4) : mobile;
-                Traces traces = logisticsGateway.getLogisticTrack(orderPackage.getLogisticsCode(), orderPackage.getLogisticsNo(), suffix);
+                Traces traces = logisticsGateway.getLogisticTrack(
+                        orderPackage.getLogisticsCode(), orderPackage.getLogisticsNo(), suffix);
                 orderPackageVO.setTraces(traces);
             }
             orderPackageVOS.add(orderPackageVO);

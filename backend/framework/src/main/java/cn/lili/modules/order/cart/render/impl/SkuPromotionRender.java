@@ -6,6 +6,7 @@ import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.utils.CurrencyUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.modules.goods.service.CardKeyService;
 import cn.lili.modules.member.entity.dos.Member;
 import cn.lili.modules.member.service.MemberService;
@@ -24,15 +25,13 @@ import cn.lili.modules.promotion.service.BargainActivityGoodsService;
 import cn.lili.modules.promotion.service.BargainActivityService;
 import cn.lili.modules.promotion.service.PointsGoodsService;
 import cn.lili.modules.promotion.service.PromotionGoodsService;
-import cn.lili.common.utils.JsonUtil;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import tools.jackson.databind.JsonNode;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import tools.jackson.databind.JsonNode;
 
 /**
  * 购物促销信息渲染实现
@@ -41,32 +40,25 @@ import java.util.Objects;
  * @since 2020-07-02 14:47
  */
 @Service
+@RequiredArgsConstructor
 public class SkuPromotionRender implements CartRenderStep {
 
+    private final BargainActivityService bargainActivityService;
 
-    @Autowired
-    private BargainActivityService bargainActivityService;
+    private final BargainActivityGoodsService bargainActivityGoodsService;
 
-    @Autowired
-    private BargainActivityGoodsService bargainActivityGoodsService;
-
-    @Autowired
-    private PointsGoodsService pointsGoodsService;
+    private final PointsGoodsService pointsGoodsService;
 
     /**
      * 促销商品
      */
-    @Autowired
-    private PromotionGoodsService promotionGoodsService;
+    private final PromotionGoodsService promotionGoodsService;
 
-    @Autowired
-    private MemberService memberService;
+    private final MemberService memberService;
 
-    @Autowired
-    private Cache<Object> cache;
+    private final Cache<Object> cache;
 
-    @Autowired
-    private CardKeyService cardKeyService;
+    private final CardKeyService cardKeyService;
 
     @Override
     public RenderStepEnums step() {
@@ -76,14 +68,12 @@ public class SkuPromotionRender implements CartRenderStep {
     @Override
     public void render(TradeDTO tradeDTO) {
 
-        //基础价格渲染
+        // 基础价格渲染
         renderBasePrice(tradeDTO);
-        //渲染单品促销
+        // 渲染单品促销
         renderSkuPromotion(tradeDTO);
-        //检查促销库存
+        // 检查促销库存
         checkPromotionQuantity(tradeDTO);
-
-
     }
 
     /**
@@ -92,15 +82,15 @@ public class SkuPromotionRender implements CartRenderStep {
      * @param tradeDTO 交易数据
      */
     private void renderBasePrice(TradeDTO tradeDTO) {
-        tradeDTO.getCartList().forEach(
-                cartVO -> cartVO.getCheckedSkuList().forEach(cartSkuVO -> {
+        tradeDTO.getCartList()
+                .forEach(cartVO -> cartVO.getCheckedSkuList().forEach(cartSkuVO -> {
                     PriceDetailDTO priceDetailDTO = cartSkuVO.getPriceDetailDTO();
-                    priceDetailDTO.setGoodsPrice(CurrencyUtil.add(cartSkuVO.getSubTotal(), priceDetailDTO.getPaidMemberSubsidy()));
-                    priceDetailDTO.setDiscountPrice(CurrencyUtil.sub(priceDetailDTO.getOriginalPrice(), cartSkuVO.getSubTotal()));
-                })
-        );
+                    priceDetailDTO.setGoodsPrice(
+                            CurrencyUtil.add(cartSkuVO.getSubTotal(), priceDetailDTO.getPaidMemberSubsidy()));
+                    priceDetailDTO.setDiscountPrice(
+                            CurrencyUtil.sub(priceDetailDTO.getOriginalPrice(), cartSkuVO.getSubTotal()));
+                }));
     }
-
 
     /**
      * 渲染单品优惠 积分/拼团/秒杀/砍价
@@ -109,31 +99,32 @@ public class SkuPromotionRender implements CartRenderStep {
      */
     private void renderSkuPromotion(TradeDTO tradeDTO) {
 
-
         switch (tradeDTO.getCartTypeEnum()) {
 
-            //这里是双重循环，但是实际积分购买或者是砍价购买时，购物车只有一个商品，所以没有循环操作数据库或者其他的问题
+            // 这里是双重循环，但是实际积分购买或者是砍价购买时，购物车只有一个商品，所以没有循环操作数据库或者其他的问题
             case POINTS:
                 Member userInfo = memberService.getUserInfo();
                 long totalPayPoints = 0;
-                //处理积分商品购买
+                // 处理积分商品购买
                 for (CartVO cartVO : tradeDTO.getCartList()) {
                     for (CartSkuVO cartSkuVO : cartVO.getCheckedSkuList()) {
                         cartSkuVO.getPriceDetailDTO().setPayPoint(cartSkuVO.getPoint());
-                        PromotionSkuVO promotionSkuVO = new PromotionSkuVO(PromotionTypeEnum.POINTS_GOODS.name(), cartSkuVO.getPointsId());
+                        PromotionSkuVO promotionSkuVO =
+                                new PromotionSkuVO(PromotionTypeEnum.POINTS_GOODS.name(), cartSkuVO.getPointsId());
                         cartSkuVO.getPriceDetailDTO().getJoinPromotion().add(promotionSkuVO);
                         totalPayPoints += cartSkuVO.getPoint();
 
-                        //记录优惠由来
-                        cartSkuVO.getPriceDetailDTO().setDiscountPriceItem(
-                                DiscountPriceItem.builder()
-                                        .discountPrice(CurrencyUtil.sub(cartSkuVO.getGoodsSku().getPrice(), cartSkuVO.getPurchasePrice()))
+                        // 记录优惠由来
+                        cartSkuVO
+                                .getPriceDetailDTO()
+                                .setDiscountPriceItem(DiscountPriceItem.builder()
+                                        .discountPrice(CurrencyUtil.sub(
+                                                cartSkuVO.getGoodsSku().getPrice(), cartSkuVO.getPurchasePrice()))
                                         .promotionId(promotionSkuVO.getActivityId())
                                         .promotionTypeEnum(PromotionTypeEnum.POINTS_GOODS)
                                         .skuId(cartSkuVO.getGoodsSku().getId())
                                         .goodsId(cartSkuVO.getGoodsSku().getGoodsId())
-                                        .build()
-                        );
+                                        .build());
                     }
                 }
                 if (userInfo.getPoint() < totalPayPoints) {
@@ -144,62 +135,70 @@ public class SkuPromotionRender implements CartRenderStep {
                 for (CartVO cartVO : tradeDTO.getCartList()) {
                     for (CartSkuVO cartSkuVO : cartVO.getCheckedSkuList()) {
                         BargainActivitySearchParams bargainActivitySearchParams = new BargainActivitySearchParams();
-                        bargainActivitySearchParams.setGoodsSkuId(cartSkuVO.getGoodsSku().getId());
-                        bargainActivitySearchParams.setMemberId(Objects.requireNonNull(UserContext.getCurrentUser()).getId());
+                        bargainActivitySearchParams.setGoodsSkuId(
+                                cartSkuVO.getGoodsSku().getId());
+                        bargainActivitySearchParams.setMemberId(Objects.requireNonNull(UserContext.getCurrentUser())
+                                .getId());
                         bargainActivitySearchParams.setBargainActivityId(cartSkuVO.getBargainId());
                         bargainActivitySearchParams.setStatus(BargainStatusEnum.SUCCESS.name());
-                        BargainActivityVO bargainActivityVO = bargainActivityService.getBargainActivityVO(bargainActivitySearchParams);
-                        //可以砍价金额购买，则处理信息
+                        BargainActivityVO bargainActivityVO =
+                                bargainActivityService.getBargainActivityVO(bargainActivitySearchParams);
+                        // 可以砍价金额购买，则处理信息
                         if (Boolean.TRUE.equals(bargainActivityVO.getPass())) {
                             cartSkuVO.setBargainId(bargainActivityVO.getId());
                             cartSkuVO.setPurchasePrice(bargainActivityVO.getPurchasePrice());
                             cartSkuVO.setSubTotal(bargainActivityVO.getPurchasePrice());
                             cartSkuVO.getPriceDetailDTO().setGoodsPrice(bargainActivityVO.getPurchasePrice());
                         }
-                        PromotionSkuVO promotionSkuVO = new PromotionSkuVO(PromotionTypeEnum.BARGAIN.name(), cartSkuVO.getBargainId());
+                        PromotionSkuVO promotionSkuVO =
+                                new PromotionSkuVO(PromotionTypeEnum.BARGAIN.name(), cartSkuVO.getBargainId());
                         cartSkuVO.getPriceDetailDTO().getJoinPromotion().add(promotionSkuVO);
 
-                        //记录优惠由来
-                        cartSkuVO.getPriceDetailDTO().setDiscountPriceItem(
-                                DiscountPriceItem.builder()
-                                        .discountPrice(CurrencyUtil.sub(cartSkuVO.getGoodsSku().getPrice(), cartSkuVO.getPurchasePrice()))
+                        // 记录优惠由来
+                        cartSkuVO
+                                .getPriceDetailDTO()
+                                .setDiscountPriceItem(DiscountPriceItem.builder()
+                                        .discountPrice(CurrencyUtil.sub(
+                                                cartSkuVO.getGoodsSku().getPrice(), cartSkuVO.getPurchasePrice()))
                                         .promotionId(promotionSkuVO.getActivityId())
                                         .promotionTypeEnum(PromotionTypeEnum.BARGAIN)
                                         .skuId(cartSkuVO.getGoodsSku().getId())
                                         .goodsId(cartSkuVO.getGoodsSku().getGoodsId())
-                                        .build()
-                        );
+                                        .build());
                     }
                 }
                 return;
             case GROUP_BUY:
                 for (CartVO cartVO : tradeDTO.getCartList()) {
                     for (CartSkuVO cartSkuVO : cartVO.getCheckedSkuList()) {
-                        PromotionSkuVO promotionSkuVO = new PromotionSkuVO(PromotionTypeEnum.GROUP_BUY.name(), cartSkuVO.getGroupBuyId());
+                        PromotionSkuVO promotionSkuVO =
+                                new PromotionSkuVO(PromotionTypeEnum.GROUP_BUY.name(), cartSkuVO.getGroupBuyId());
                         cartSkuVO.getPriceDetailDTO().getJoinPromotion().add(promotionSkuVO);
 
-                        //记录优惠由来
-                        cartSkuVO.getPriceDetailDTO().setDiscountPriceItem(
-                                DiscountPriceItem.builder()
-                                        .discountPrice(CurrencyUtil.sub(cartSkuVO.getGoodsSku().getPrice(), cartSkuVO.getPurchasePrice()))
+                        // 记录优惠由来
+                        cartSkuVO
+                                .getPriceDetailDTO()
+                                .setDiscountPriceItem(DiscountPriceItem.builder()
+                                        .discountPrice(CurrencyUtil.sub(
+                                                cartSkuVO.getGoodsSku().getPrice(), cartSkuVO.getPurchasePrice()))
                                         .promotionId(promotionSkuVO.getActivityId())
                                         .promotionTypeEnum(PromotionTypeEnum.GROUP_BUY)
                                         .skuId(cartSkuVO.getGoodsSku().getId())
                                         .goodsId(cartSkuVO.getGoodsSku().getGoodsId())
-                                        .build()
-                        );
+                                        .build());
                     }
                 }
                 return;
             case CART:
             case BUY_NOW:
             case VIRTUAL:
-                //循环购物车
+                // 循环购物车
                 for (CartVO cartVO : tradeDTO.getCartList()) {
-                    //循环sku
+                    // 循环sku
                     for (CartSkuVO cartSkuVO : cartVO.getCheckedSkuList()) {
-                        //赋予商品促销信息
-                        for (Map.Entry<String, Object> entry : cartSkuVO.getPromotionMap().entrySet()) {
+                        // 赋予商品促销信息
+                        for (Map.Entry<String, Object> entry :
+                                cartSkuVO.getPromotionMap().entrySet()) {
                             if (ignorePromotion(entry.getKey())) {
                                 continue;
                             }
@@ -213,10 +212,16 @@ public class SkuPromotionRender implements CartRenderStep {
                             } else {
                                 promotionsObj = JsonUtil.parseTree(JsonUtil.toJson(v));
                             }
-                            PromotionSkuVO promotionSkuVO = new PromotionSkuVO(entry.getKey().split("-")[0], promotionsObj.path("id").asString());
+                            PromotionSkuVO promotionSkuVO = new PromotionSkuVO(
+                                    entry.getKey().split("-")[0],
+                                    promotionsObj.path("id").asString());
                             cartSkuVO.setSubTotal(CurrencyUtil.mul(cartSkuVO.getPurchasePrice(), cartSkuVO.getNum()));
                             // subTotal 已是会员实付小计，补回平台补贴保留结算基数，避免再次扣减会员优惠。
-                            cartSkuVO.getPriceDetailDTO().setGoodsPrice(CurrencyUtil.add(cartSkuVO.getSubTotal(), cartSkuVO.getPriceDetailDTO().getPaidMemberSubsidy()));
+                            cartSkuVO
+                                    .getPriceDetailDTO()
+                                    .setGoodsPrice(CurrencyUtil.add(
+                                            cartSkuVO.getSubTotal(),
+                                            cartSkuVO.getPriceDetailDTO().getPaidMemberSubsidy()));
 
                             cartSkuVO.getPriceDetailDTO().getJoinPromotion().add(promotionSkuVO);
 
@@ -226,17 +231,19 @@ public class SkuPromotionRender implements CartRenderStep {
                                     cartSkuVO.getPriceDetailDTO().setDiscountPriceDetail(new ArrayList<>());
                                 }
                                 DiscountPriceItem item = DiscountPriceItem.builder()
-                                        .discountPrice(CurrencyUtil.sub(cartSkuVO.getGoodsSku().getPrice(), cartSkuVO.getPurchasePrice()))
+                                        .discountPrice(CurrencyUtil.sub(
+                                                cartSkuVO.getGoodsSku().getPrice(), cartSkuVO.getPurchasePrice()))
                                         .promotionId(promotionSkuVO.getActivityId())
                                         .promotionTypeEnum(type)
                                         .skuId(cartSkuVO.getGoodsSku().getId())
                                         .goodsId(cartSkuVO.getGoodsSku().getGoodsId())
                                         .build();
-                                cartSkuVO.getPriceDetailDTO().getDiscountPriceDetail().add(item);
+                                cartSkuVO
+                                        .getPriceDetailDTO()
+                                        .getDiscountPriceDetail()
+                                        .add(item);
                                 cartSkuVO.getPriceDetailDTO().setDiscountPriceItem(item);
                             }
-
-
                         }
                     }
                 }
@@ -262,32 +269,42 @@ public class SkuPromotionRender implements CartRenderStep {
     }
 
     private void checkPromotionGoodsQuantity(CartSkuVO cartSkuVO, PromotionSkuVO promotionSkuVO) {
-        String promotionGoodsStockCacheKey = PromotionGoodsService.getPromotionGoodsStockCacheKey(PromotionTypeEnum.valueOf(promotionSkuVO.getPromotionType()), promotionSkuVO.getActivityId(), cartSkuVO.getGoodsSku().getId());
+        String promotionGoodsStockCacheKey = PromotionGoodsService.getPromotionGoodsStockCacheKey(
+                PromotionTypeEnum.valueOf(promotionSkuVO.getPromotionType()),
+                promotionSkuVO.getActivityId(),
+                cartSkuVO.getGoodsSku().getId());
         Object quantity = cache.get(promotionGoodsStockCacheKey);
 
         if (quantity == null) {
-            //如果促销有库存信息
+            // 如果促销有库存信息
             PromotionTypeEnum promotionTypeEnum = PromotionTypeEnum.valueOf(promotionSkuVO.getPromotionType());
             switch (promotionTypeEnum) {
                 case BARGAIN:
-                    quantity = bargainActivityGoodsService.getBargainGoodsBySkuId(cartSkuVO.getGoodsSku().getId()).getStock();
+                    quantity = bargainActivityGoodsService
+                            .getBargainGoodsBySkuId(cartSkuVO.getGoodsSku().getId())
+                            .getStock();
                     break;
                 case POINTS_GOODS:
-                    quantity = pointsGoodsService.getPointsGoodsDetailBySkuId(cartSkuVO.getGoodsSku().getId()).getActiveStock();
+                    quantity = pointsGoodsService
+                            .getPointsGoodsDetailBySkuId(cartSkuVO.getGoodsSku().getId())
+                            .getActiveStock();
                     break;
                 case SECKILL:
                 case GROUP_BUY:
-                    quantity = promotionGoodsService.getPromotionGoodsStock(PromotionTypeEnum.valueOf(promotionSkuVO.getPromotionType()), promotionSkuVO.getActivityId(), cartSkuVO.getGoodsSku().getId());
+                    quantity = promotionGoodsService.getPromotionGoodsStock(
+                            PromotionTypeEnum.valueOf(promotionSkuVO.getPromotionType()),
+                            promotionSkuVO.getActivityId(),
+                            cartSkuVO.getGoodsSku().getId());
                     break;
                 default:
                     return;
             }
         }
 
-        //设置购物车未选中
+        // 设置购物车未选中
         if (quantity != null && cartSkuVO.getNum() > (Integer) quantity) {
             cartSkuVO.setChecked(false);
-            //设置失效消息
+            // 设置失效消息
             cartSkuVO.setErrorMessage("促销商品库存不足,现有库存数量[" + quantity + "]");
         }
     }
@@ -308,5 +325,4 @@ public class SkuPromotionRender implements CartRenderStep {
                 || promotionKey.contains(PromotionTypeEnum.COUPON.name())
                 || promotionKey.contains(PromotionTypeEnum.GROUP_BUY.name());
     }
-
 }

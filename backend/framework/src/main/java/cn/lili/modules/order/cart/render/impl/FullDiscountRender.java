@@ -2,9 +2,9 @@ package cn.lili.modules.order.cart.render.impl;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.text.CharSequenceUtil;
-import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.enums.PromotionTypeEnum;
 import cn.lili.common.utils.CurrencyUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.service.GoodsSkuService;
 import cn.lili.modules.order.cart.entity.dto.TradeDTO;
@@ -21,9 +21,6 @@ import cn.lili.modules.promotion.entity.dto.FullDiscountGiftItem;
 import cn.lili.modules.promotion.entity.dto.FullDiscountRuleDTO;
 import cn.lili.modules.promotion.entity.enums.FullDiscountTypeEnum;
 import cn.lili.modules.promotion.entity.enums.PromotionsScopeTypeEnum;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
@@ -33,6 +30,8 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
 
 /**
  * 满优惠（满减 / 满折 / 满赠）多活动分组与三级阶梯渲染器
@@ -48,10 +47,10 @@ import java.util.stream.Collectors;
  * @since 2020-04-01 10:27 上午
  */
 @Service
+@RequiredArgsConstructor
 public class FullDiscountRender implements CartRenderStep {
 
-    @Autowired
-    private GoodsSkuService goodsSkuService;
+    private final GoodsSkuService goodsSkuService;
 
     @Override
     public RenderStepEnums step() {
@@ -102,13 +101,22 @@ public class FullDiscountRender implements CartRenderStep {
                     String activityType = fullDiscountVO.resolveCompatibleActivityType();
 
                     if (FullDiscountTypeEnum.FULL_MINUS.name().equals(activityType)
-                            && matchedRule.getFullMinus() != null && matchedRule.getFullMinus() > 0) {
-                        PromotionPriceUtil.recountPrice(tradeDTO, skuPriceDetail, matchedRule.getFullMinus(),
-                                PromotionTypeEnum.FULL_DISCOUNT, fullDiscountVO.getId());
+                            && matchedRule.getFullMinus() != null
+                            && matchedRule.getFullMinus() > 0) {
+                        PromotionPriceUtil.recountPrice(
+                                tradeDTO,
+                                skuPriceDetail,
+                                matchedRule.getFullMinus(),
+                                PromotionTypeEnum.FULL_DISCOUNT,
+                                fullDiscountVO.getId());
                     } else if (FullDiscountTypeEnum.FULL_RATE.name().equals(activityType)
-                            && matchedRule.getFullRate() != null && matchedRule.getFullRate() > 0) {
-                        this.renderFullRate(cart, skuPriceDetail,
-                                CurrencyUtil.div(matchedRule.getFullRate(), 10), fullDiscountVO.getId());
+                            && matchedRule.getFullRate() != null
+                            && matchedRule.getFullRate() > 0) {
+                        this.renderFullRate(
+                                cart,
+                                skuPriceDetail,
+                                CurrencyUtil.div(matchedRule.getFullRate(), 10),
+                                fullDiscountVO.getId());
                     } else if (FullDiscountTypeEnum.FULL_GIFT.name().equals(activityType)) {
                         collectMatchedGifts(matchedRule, fullDiscountVO, mergedGifts, legacyGiftSkuIds);
                     }
@@ -156,7 +164,8 @@ public class FullDiscountRender implements CartRenderStep {
                 continue;
             }
             for (Map.Entry<String, Object> entry : skuVO.getPromotionMap().entrySet()) {
-                if (entry.getKey() == null || !entry.getKey().contains(PromotionTypeEnum.FULL_DISCOUNT.name())
+                if (entry.getKey() == null
+                        || !entry.getKey().contains(PromotionTypeEnum.FULL_DISCOUNT.name())
                         || entry.getValue() == null) {
                     continue;
                 }
@@ -194,7 +203,8 @@ public class FullDiscountRender implements CartRenderStep {
      */
     private FullDiscountVO buildFullDiscountVO(FullDiscount fullDiscount) {
         FullDiscountVO fullDiscountVO = new FullDiscountVO(fullDiscount);
-        if (Boolean.TRUE.equals(fullDiscount.getGiftFlag()) && CharSequenceUtil.isNotBlank(fullDiscount.getGiftId())
+        if (Boolean.TRUE.equals(fullDiscount.getGiftFlag())
+                && CharSequenceUtil.isNotBlank(fullDiscount.getGiftId())
                 && goodsSkuService != null) {
             String firstGiftId = fullDiscount.getGiftId().split(",")[0].trim();
             GoodsSku goodsSku = goodsSkuService.getGoodsSkuByIdFromCache(firstGiftId);
@@ -210,7 +220,8 @@ public class FullDiscountRender implements CartRenderStep {
                     continue;
                 }
                 for (FullDiscountGiftItem item : rule.getGiftItems()) {
-                    if (item != null && CharSequenceUtil.isNotBlank(item.getSkuId())
+                    if (item != null
+                            && CharSequenceUtil.isNotBlank(item.getSkuId())
                             && CharSequenceUtil.isBlank(item.getGoodsName())) {
                         GoodsSku sku = goodsSkuService.getGoodsSkuByIdFromCache(item.getSkuId());
                         if (sku != null) {
@@ -254,10 +265,12 @@ public class FullDiscountRender implements CartRenderStep {
             }
             // 若该 SKU 自身带有 promotionMap 且仅参与特定活动，校验是否包含当前活动（全品类活动直接放行）
             if (!PromotionsScopeTypeEnum.ALL.name().equals(fullDiscountVO.getScopeType())
-                    && scopeSkuSet == null && CharSequenceUtil.isNotBlank(fullDiscountVO.getId())) {
+                    && scopeSkuSet == null
+                    && CharSequenceUtil.isNotBlank(fullDiscountVO.getId())) {
                 boolean boundToActivity = cartSkuVO.getPromotionMap() != null
                         && cartSkuVO.getPromotionMap().keySet().stream()
-                        .anyMatch(k -> k.equals(PromotionTypeEnum.FULL_DISCOUNT.name() + "-" + fullDiscountVO.getId()));
+                                .anyMatch(k -> k.equals(
+                                        PromotionTypeEnum.FULL_DISCOUNT.name() + "-" + fullDiscountVO.getId()));
                 if (!boundToActivity) {
                     continue;
                 }
@@ -299,10 +312,11 @@ public class FullDiscountRender implements CartRenderStep {
      * @param mergedGifts      汇总的赠品项 Map
      * @param legacyGiftSkuIds 兼容旧版的赠品 SKU ID 集合
      */
-    private void collectMatchedGifts(FullDiscountRuleDTO matchedRule,
-                                     FullDiscountVO fullDiscountVO,
-                                     Map<String, FullDiscountGiftItem> mergedGifts,
-                                     Set<String> legacyGiftSkuIds) {
+    private void collectMatchedGifts(
+            FullDiscountRuleDTO matchedRule,
+            FullDiscountVO fullDiscountVO,
+            Map<String, FullDiscountGiftItem> mergedGifts,
+            Set<String> legacyGiftSkuIds) {
         if (matchedRule != null && CollUtil.isNotEmpty(matchedRule.getGiftItems())) {
             for (FullDiscountGiftItem item : matchedRule.getGiftItems()) {
                 if (item == null || CharSequenceUtil.isBlank(item.getSkuId())) {
@@ -312,18 +326,24 @@ public class FullDiscountRender implements CartRenderStep {
                 legacyGiftSkuIds.add(skuId);
                 FullDiscountGiftItem existing = mergedGifts.get(skuId);
                 if (existing == null) {
-                    mergedGifts.put(skuId, FullDiscountGiftItem.builder()
-                            .skuId(skuId)
-                            .goodsId(item.getGoodsId())
-                            .goodsName(CharSequenceUtil.isNotBlank(item.getGoodsName())
-                                    ? item.getGoodsName() : fullDiscountVO.getGiftSkuName())
-                            .thumbnail(CharSequenceUtil.isNotBlank(item.getThumbnail())
-                                    ? item.getThumbnail() : fullDiscountVO.getGiftSkuThumbnail())
-                            .simpleSpecs(item.getSimpleSpecs())
-                            .goodsType(item.getGoodsType())
-                            .price(item.getPrice())
-                            .num(item.validNum())
-                            .build());
+                    mergedGifts.put(
+                            skuId,
+                            FullDiscountGiftItem.builder()
+                                    .skuId(skuId)
+                                    .goodsId(item.getGoodsId())
+                                    .goodsName(
+                                            CharSequenceUtil.isNotBlank(item.getGoodsName())
+                                                    ? item.getGoodsName()
+                                                    : fullDiscountVO.getGiftSkuName())
+                                    .thumbnail(
+                                            CharSequenceUtil.isNotBlank(item.getThumbnail())
+                                                    ? item.getThumbnail()
+                                                    : fullDiscountVO.getGiftSkuThumbnail())
+                                    .simpleSpecs(item.getSimpleSpecs())
+                                    .goodsType(item.getGoodsType())
+                                    .price(item.getPrice())
+                                    .num(item.validNum())
+                                    .build());
                 } else {
                     existing.setNum(existing.validNum() + item.validNum());
                 }
@@ -336,12 +356,14 @@ public class FullDiscountRender implements CartRenderStep {
                     continue;
                 }
                 legacyGiftSkuIds.add(skuId);
-                mergedGifts.putIfAbsent(skuId, FullDiscountGiftItem.builder()
-                        .skuId(skuId)
-                        .goodsName(fullDiscountVO.getGiftSkuName())
-                        .thumbnail(fullDiscountVO.getGiftSkuThumbnail())
-                        .num(1)
-                        .build());
+                mergedGifts.putIfAbsent(
+                        skuId,
+                        FullDiscountGiftItem.builder()
+                                .skuId(skuId)
+                                .goodsName(fullDiscountVO.getGiftSkuName())
+                                .thumbnail(fullDiscountVO.getGiftSkuThumbnail())
+                                .num(1)
+                                .build());
             }
         }
     }
@@ -349,11 +371,12 @@ public class FullDiscountRender implements CartRenderStep {
     /**
      * 兼容渲染历史旧版满优惠活动中的附属权益（送券、送积分、免邮、满减附带赠品）
      */
-    private void renderLegacyExtraRights(CartVO cartVO,
-                                         FullDiscountVO fullDiscount,
-                                         FullDiscountRuleDTO matchedRule,
-                                         Map<String, FullDiscountGiftItem> mergedGifts,
-                                         Set<String> legacyGiftSkuIds) {
+    private void renderLegacyExtraRights(
+            CartVO cartVO,
+            FullDiscountVO fullDiscount,
+            FullDiscountRuleDTO matchedRule,
+            Map<String, FullDiscountGiftItem> mergedGifts,
+            Set<String> legacyGiftSkuIds) {
         if (Boolean.TRUE.equals(fullDiscount.getCouponFlag())
                 && CharSequenceUtil.isNotBlank(fullDiscount.getCouponId())) {
             cartVO.getGiftCouponList().add(fullDiscount.getCouponId());
@@ -382,10 +405,8 @@ public class FullDiscountRender implements CartRenderStep {
      * @param matchedIndex   当前命中的最高阶梯下标（-1 表示未达首档）
      * @return 凑单提示文案
      */
-    private String buildTierPromotionNotice(Double price,
-                                            FullDiscountVO fullDiscountVO,
-                                            List<FullDiscountRuleDTO> ruleList,
-                                            int matchedIndex) {
+    private String buildTierPromotionNotice(
+            Double price, FullDiscountVO fullDiscountVO, List<FullDiscountRuleDTO> ruleList, int matchedIndex) {
         if (CollUtil.isEmpty(ruleList)) {
             return "";
         }
@@ -399,8 +420,8 @@ public class FullDiscountRender implements CartRenderStep {
         if (matchedIndex + 1 < ruleList.size()) {
             FullDiscountRuleDTO nextRule = ruleList.get(matchedIndex + 1);
             Double diff = CurrencyUtil.sub(nextRule.getFullMoney(), price);
-            return "正在参与活动[" + activityName + "]已享" + fullDiscountVO.formatTierNotice(currentRule)
-                    + "，再买" + diff + "元可享" + fullDiscountVO.formatTierNotice(nextRule);
+            return "正在参与活动[" + activityName + "]已享" + fullDiscountVO.formatTierNotice(currentRule) + "，再买" + diff
+                    + "元可享" + fullDiscountVO.formatTierNotice(nextRule);
         }
         return "正在参与活动[" + activityName + "]已享" + fullDiscountVO.formatTierNotice(currentRule);
     }
@@ -416,18 +437,16 @@ public class FullDiscountRender implements CartRenderStep {
     private void renderFullRate(CartVO cart, Map<String, Double> skuPriceDetail, Double rate, String activityId) {
         List<CartSkuVO> cartSkuVOS = cart.getCheckedSkuList().stream()
                 .filter(Objects::nonNull)
-                .filter(cartSkuVO -> skuPriceDetail.containsKey(cartSkuVO.getGoodsSku().getId()))
+                .filter(cartSkuVO ->
+                        skuPriceDetail.containsKey(cartSkuVO.getGoodsSku().getId()))
                 .collect(Collectors.toList());
 
         cartSkuVOS.forEach(cartSkuVO -> {
             PriceDetailDTO priceDetailDTO = cartSkuVO.getPriceDetailDTO();
             Double discountPrice = CurrencyUtil.mul(
                     CurrencyUtil.sub(priceDetailDTO.getGoodsPrice(), priceDetailDTO.getPaidMemberSubsidy()),
-                    CurrencyUtil.sub(1, rate)
-            );
-            priceDetailDTO.setDiscountPrice(
-                    CurrencyUtil.add(priceDetailDTO.getDiscountPrice(), discountPrice)
-            );
+                    CurrencyUtil.sub(1, rate));
+            priceDetailDTO.setDiscountPrice(CurrencyUtil.add(priceDetailDTO.getDiscountPrice(), discountPrice));
             priceDetailDTO.addDiscountPriceItem(DiscountPriceItem.builder()
                     .discountPrice(discountPrice)
                     .promotionTypeEnum(PromotionTypeEnum.FULL_DISCOUNT)
