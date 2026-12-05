@@ -307,17 +307,32 @@ async function smoke() {
 // 日志观察
 // ---------------------------------------------------------------------------
 
+/**
+ * 已知的外部依赖噪音：本机没有对应的外部服务/网络，启动时会报连接失败。
+ * 只放行「明确的第三方链路」且必须逐条写清原因，避免这里变成掩盖真实错误的垃圾桶。
+ */
+const BENIGN_LOG_ERRORS = [
+  // 直播 MQTT 推送走公网 broker（wss://lilishop-mqtt-push.*），本地回归环境不可达时必然重连失败
+  /MqttUtil.*connection lost/i,
+];
+
 function scanLogs() {
   const hits = [];
+  const ignored = [];
   for (const [module, file] of logFiles) {
     if (!fs.existsSync(file)) continue;
     const lines = fs.readFileSync(file, "utf8").split(/\r?\n/);
     for (const line of lines) {
-      if (line.includes(" ERROR ")) hits.push(`${module}: ${line.trim()}`);
-      else if (line.includes("APPLICATION FAILED TO START")) hits.push(`${module}: ${line.trim()}`);
+      const isError = line.includes(" ERROR ") || line.includes("APPLICATION FAILED TO START");
+      if (!isError) continue;
+      if (BENIGN_LOG_ERRORS.some((pattern) => pattern.test(line))) {
+        ignored.push(`${module}: ${line.trim()}`);
+        continue;
+      }
+      hits.push(`${module}: ${line.trim()}`);
     }
   }
-  return hits;
+  return { hits, ignored };
 }
 
 // ---------------------------------------------------------------------------
@@ -391,9 +406,12 @@ async function main() {
   }
 
   console.log("\n=== 日志检查 ===");
-  const errors = scanLogs();
+  const { hits: errors, ignored } = scanLogs();
   record("日志无 ERROR", errors.length === 0, errors.length === 0 ? "0 条" : `${errors.length} 条`);
   for (const line of errors.slice(0, 5)) console.log(`    ${line.slice(0, 200)}`);
+  if (ignored.length > 0) {
+    console.log(`  · 已忽略 ${ignored.length} 条外部依赖噪音（MQTT 公网 broker 等，见 BENIGN_LOG_ERRORS）`);
+  }
 
   const failed = results.filter((r) => !r.ok);
   console.log("\n=== 结果 ===");

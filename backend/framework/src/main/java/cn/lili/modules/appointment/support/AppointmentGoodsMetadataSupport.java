@@ -1,6 +1,5 @@
 package cn.lili.modules.appointment.support;
 
-import cn.hutool.core.bean.BeanUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
@@ -8,6 +7,7 @@ import cn.lili.common.security.context.UserContext;
 import cn.lili.common.utils.CollUtils;
 import cn.lili.common.utils.SnowFlake;
 import cn.lili.common.utils.Strings;
+import cn.lili.modules.appointment.convert.AppointmentConvertMapper;
 import cn.lili.modules.appointment.entity.dos.AppointmentGoodsExt;
 import cn.lili.modules.appointment.entity.dos.AppointmentSlotTemplate;
 import cn.lili.modules.appointment.entity.dos.AppointmentSystemForm;
@@ -152,14 +152,14 @@ public class AppointmentGoodsMetadataSupport {
                 .eq(AppointmentGoodsExt::getGoodsId, dto.getGoodsId())
                 .eq(AppointmentGoodsExt::getDeleteFlag, false));
         if (ext == null) {
-            ext = BeanUtil.copyProperties(dto, AppointmentGoodsExt.class);
+            ext = AppointmentConvertMapper.INSTANCE.toExt(dto);
             ext.setId(SnowFlake.getIdStr());
             ext.setStoreId(goods.getStoreId());
             ext.setDeleteFlag(false);
             fillSystemFormSnapshot(ext, goods.getStoreId());
             extMapper.insert(ext);
         } else {
-            BeanUtil.copyProperties(dto, ext, "id", "goodsId", "storeId");
+            AppointmentConvertMapper.INSTANCE.updateExt(dto, ext);
             fillSystemFormSnapshot(ext, goods.getStoreId());
             extMapper.updateById(ext);
         }
@@ -167,7 +167,7 @@ public class AppointmentGoodsMetadataSupport {
             slotTemplateMapper.delete(new LambdaQueryWrapper<AppointmentSlotTemplate>()
                     .eq(AppointmentSlotTemplate::getGoodsId, dto.getGoodsId()));
             for (AppointmentSlotTemplateDTO templateDTO : dto.getSlotTemplates()) {
-                AppointmentSlotTemplate template = BeanUtil.copyProperties(templateDTO, AppointmentSlotTemplate.class);
+                AppointmentSlotTemplate template = AppointmentConvertMapper.INSTANCE.toTemplate(templateDTO);
                 template.setId(SnowFlake.getIdStr());
                 template.setGoodsId(dto.getGoodsId());
                 template.setStoreId(goods.getStoreId());

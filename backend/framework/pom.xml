@@ -241,6 +241,13 @@
             <artifactId>commons-lang3</artifactId>
         </dependency>
 
+        <!-- MapStruct：编译期生成 Bean 转换实现，替代 BeanUtil/BeanUtils 反射拷贝 -->
+        <dependency>
+            <groupId>org.mapstruct</groupId>
+            <artifactId>mapstruct</artifactId>
+            <version>${mapstruct-version}</version>
+        </dependency>
+
 
         <!--druid-->
         <dependency>
