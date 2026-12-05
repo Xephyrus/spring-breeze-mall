@@ -1,7 +1,7 @@
 package cn.lili.modules.store.entity.vos;
 
-import cn.lili.common.utils.BeanUtil;
 import cn.lili.modules.goods.entity.dos.Category;
+import cn.lili.modules.store.convert.StoreConvertMapper;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -21,7 +21,6 @@ public class StoreManagementCategoryVO extends Category {
     private Boolean selected;
 
     public StoreManagementCategoryVO(Category category) {
-        BeanUtil.copyProperties(this, category);
+        StoreConvertMapper.INSTANCE.copyCategory(category, this);
     }
-
 }

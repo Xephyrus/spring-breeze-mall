@@ -5,12 +5,12 @@ import cn.lili.cache.CachePrefix;
 import cn.lili.common.properties.RocketmqCustomProperties;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
-import cn.lili.common.utils.BeanUtil;
 import cn.lili.message.LiliMessageTemplate;
 import cn.lili.message.MessageSendCallbackBuilder;
 import cn.lili.modules.goods.entity.dos.Category;
 import cn.lili.modules.goods.service.CategoryService;
 import cn.lili.modules.goods.support.GoodsStoreMetadataSupport;
+import cn.lili.modules.store.convert.StoreConvertMapper;
 import cn.lili.modules.store.entity.dos.Store;
 import cn.lili.modules.store.entity.dos.StoreDetail;
 import cn.lili.modules.store.entity.dto.StoreAfterSaleAddressDTO;
@@ -85,7 +85,7 @@ public class StoreDetailServiceImpl extends ServiceImpl<StoreDetailMapper, Store
         AuthUser tokenUser = Objects.requireNonNull(UserContext.getCurrentUser());
         // 修改店铺
         Store store = storeMapper.selectById(tokenUser.getStoreId());
-        BeanUtil.copyProperties(storeSettingDTO, store);
+        StoreConvertMapper.INSTANCE.applySetting(storeSettingDTO, store);
         boolean result = storeMapper.updateById(store) > 0;
         if (result) {
             this.updateStoreGoodsInfo(store);

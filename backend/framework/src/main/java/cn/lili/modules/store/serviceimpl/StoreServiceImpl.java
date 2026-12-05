@@ -10,7 +10,6 @@ import cn.lili.common.security.context.UserContext;
 import cn.lili.common.security.enums.UserEnums;
 import cn.lili.common.sensitive.SensitiveFilterScene;
 import cn.lili.common.sensitive.SensitiveWordsHelper;
-import cn.lili.common.utils.BeanUtil;
 import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.PageVO;
 import cn.lili.message.LiliMessageTemplate;
@@ -26,6 +25,7 @@ import cn.lili.modules.member.entity.dto.CollectionDTO;
 import cn.lili.modules.member.mapper.FootprintMapper;
 import cn.lili.modules.member.service.ClerkService;
 import cn.lili.modules.member.support.MemberAccountSupport;
+import cn.lili.modules.store.convert.StoreConvertMapper;
 import cn.lili.modules.store.entity.dos.Store;
 import cn.lili.modules.store.entity.dos.StoreDetail;
 import cn.lili.modules.store.entity.dto.*;
@@ -159,7 +159,7 @@ public class StoreServiceImpl extends ServiceImpl<StoreMapper, Store> implements
     private Store updateStore(StoreEditDTO storeEditDTO) {
         Store store = this.getById(storeEditDTO.getStoreId());
         if (store != null) {
-            BeanUtil.copyProperties(storeEditDTO, store);
+            StoreConvertMapper.INSTANCE.applyStoreEdit(storeEditDTO, store);
             store.setId(storeEditDTO.getStoreId());
             boolean result = this.updateById(store);
             if (result) {
@@ -182,7 +182,7 @@ public class StoreServiceImpl extends ServiceImpl<StoreMapper, Store> implements
      */
     private void updateStoreDetail(StoreEditDTO storeEditDTO) {
         StoreDetail storeDetail = new StoreDetail();
-        BeanUtil.copyProperties(storeEditDTO, storeDetail);
+        StoreConvertMapper.INSTANCE.applyStoreEditDetail(storeEditDTO, storeDetail);
         storeDetailService.update(
                 storeDetail, new QueryWrapper<StoreDetail>().eq("store_id", storeEditDTO.getStoreId()));
     }
@@ -281,18 +281,18 @@ public class StoreServiceImpl extends ServiceImpl<StoreMapper, Store> implements
             Member member = memberAccounts.getById(authUser.getId());
             // 根据客户创建店铺
             store = new Store(member);
-            BeanUtil.copyProperties(storeCompanyDTO, store);
+            StoreConvertMapper.INSTANCE.applyCompany(storeCompanyDTO, store);
             this.save(store);
             StoreDetail storeDetail = new StoreDetail();
             storeDetail.setStoreId(store.getId());
-            BeanUtil.copyProperties(storeCompanyDTO, storeDetail);
+            StoreConvertMapper.INSTANCE.applyCompanyDetail(storeCompanyDTO, storeDetail);
             return storeDetailService.save(storeDetail);
         } else {
 
             // 校验迪纳普状态
             checkStoreStatus(store);
             // 复制参数 修改已存在店铺
-            BeanUtil.copyProperties(storeCompanyDTO, store);
+            StoreConvertMapper.INSTANCE.applyCompany(storeCompanyDTO, store);
             this.updateById(store);
             // 判断是否存在店铺详情，如果没有则进行新建，如果存在则进行修改
             StoreDetail storeDetail = storeDetailService.getStoreDetail(store.getId());
@@ -300,10 +300,10 @@ public class StoreServiceImpl extends ServiceImpl<StoreMapper, Store> implements
             if (storeDetail == null) {
                 storeDetail = new StoreDetail();
                 storeDetail.setStoreId(store.getId());
-                BeanUtil.copyProperties(storeCompanyDTO, storeDetail);
+                StoreConvertMapper.INSTANCE.applyCompanyDetail(storeCompanyDTO, storeDetail);
                 return storeDetailService.save(storeDetail);
             } else {
-                BeanUtil.copyProperties(storeCompanyDTO, storeDetail);
+                StoreConvertMapper.INSTANCE.applyCompanyDetail(storeCompanyDTO, storeDetail);
                 return storeDetailService.updateById(storeDetail);
             }
         }
@@ -325,7 +325,7 @@ public class StoreServiceImpl extends ServiceImpl<StoreMapper, Store> implements
         checkStoreStatus(store);
         StoreDetail storeDetail = storeDetailService.getStoreDetail(store.getId());
         // 设置店铺的银行信息
-        BeanUtil.copyProperties(storeBankDTO, storeDetail);
+        StoreConvertMapper.INSTANCE.applyBankDetail(storeBankDTO, storeDetail);
         return storeDetailService.updateById(storeDetail);
     }
 
@@ -339,11 +339,11 @@ public class StoreServiceImpl extends ServiceImpl<StoreMapper, Store> implements
 
         // 校验店铺状态
         checkStoreStatus(store);
-        BeanUtil.copyProperties(storeOtherInfoDTO, store);
+        StoreConvertMapper.INSTANCE.applyOtherInfo(storeOtherInfoDTO, store);
 
         StoreDetail storeDetail = storeDetailService.getStoreDetail(store.getId());
         // 设置店铺的其他信息
-        BeanUtil.copyProperties(storeOtherInfoDTO, storeDetail);
+        StoreConvertMapper.INSTANCE.applyOtherInfoDetail(storeOtherInfoDTO, storeDetail);
         // 设置店铺经营范围
         storeDetail.setGoodsManagementCategory(storeOtherInfoDTO.getGoodsManagementCategory());
         // 修改店铺详细信息
