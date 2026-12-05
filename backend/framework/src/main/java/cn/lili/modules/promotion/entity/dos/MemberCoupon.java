@@ -1,8 +1,6 @@
 package cn.lili.modules.promotion.entity.dos;
 
-import cn.hutool.core.date.DateField;
-import cn.hutool.core.date.DateTime;
-import cn.hutool.core.date.DateUtil;
+import cn.lili.common.utils.DateUtil;
 import cn.lili.modules.promotion.entity.enums.CouponRangeDayEnum;
 import cn.lili.modules.promotion.entity.enums.MemberCouponStatusEnum;
 import cn.lili.modules.promotion.entity.enums.PromotionsScopeTypeEnum;
@@ -10,10 +8,9 @@ import cn.lili.mybatis.BaseEntity;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.util.Date;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-
-import java.util.Date;
 
 /**
  * 客户优惠券
@@ -67,7 +64,6 @@ public class MemberCoupon extends BaseEntity {
     @Schema(description = "活动类型")
     private String couponType;
 
-
     @Schema(description = "范围关联的id")
     private String scopeId;
 
@@ -106,8 +102,7 @@ public class MemberCoupon extends BaseEntity {
     @Schema(description = "领取来源直播间名称")
     private String liveRoomName;
 
-    public MemberCoupon() {
-    }
+    public MemberCoupon() {}
 
     public MemberCoupon(Coupon coupon) {
         setCouponId(coupon.getId());
@@ -126,7 +121,8 @@ public class MemberCoupon extends BaseEntity {
         if (coupon.getRangeDayType().equals(CouponRangeDayEnum.FIXEDTIME.name())) {
             setEndTime(coupon.getEndTime());
         } else {
-            setEndTime(DateUtil.endOfDay(DateUtil.offset(new DateTime(), DateField.DAY_OF_YEAR, (coupon.getEffectiveDays() - 1))));
+            setEndTime(DateUtil.endOfDay(
+                    DateUtil.offset(new Date(), java.util.Calendar.DAY_OF_YEAR, (coupon.getEffectiveDays() - 1))));
         }
     }
 }

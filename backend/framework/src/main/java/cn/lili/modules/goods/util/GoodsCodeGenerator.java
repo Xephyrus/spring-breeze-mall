@@ -1,6 +1,6 @@
 package cn.lili.modules.goods.util;
 
-import cn.hutool.core.date.DateUtil;
+import cn.lili.common.utils.DateUtil;
 import cn.lili.common.utils.Randoms;
 import java.util.Date;
 

@@ -1,6 +1,6 @@
 package cn.lili.modules.distribution.serviceimpl;
 
-import cn.hutool.core.date.DateUtil;
+import cn.lili.common.utils.DateUtil;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.distribution.entity.dos.Distribution;
 import cn.lili.modules.distribution.entity.dos.DistributionOrder;

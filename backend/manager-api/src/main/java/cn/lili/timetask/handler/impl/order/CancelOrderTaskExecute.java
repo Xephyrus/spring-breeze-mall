@@ -1,7 +1,6 @@
 package cn.lili.timetask.handler.impl.order;
 
-import cn.hutool.core.date.DateTime;
-import cn.hutool.core.date.DateUtil;
+import cn.lili.common.utils.DateUtil;
 import cn.lili.common.utils.SettingValues;
 import cn.lili.common.utils.StringUtils;
 import cn.lili.modules.order.order.entity.dos.Order;
@@ -19,6 +18,7 @@ import cn.lili.modules.system.entity.enums.SettingEnum;
 import cn.lili.modules.system.service.SettingService;
 import cn.lili.timetask.handler.EveryMinuteExecute;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import java.util.Date;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -57,7 +57,7 @@ public class CancelOrderTaskExecute implements EveryMinuteExecute {
                 SettingValues.optional(settingService, SettingEnum.ORDER_SETTING, OrderSetting.class);
         if (orderSetting != null && orderSetting.getAutoCancel() != null) {
             // 订单自动取消时间 = 当前时间 - 自动取消时间分钟数
-            DateTime cancelTime = DateUtil.offsetMinute(DateUtil.date(), -orderSetting.getAutoCancel());
+            Date cancelTime = DateUtil.offsetMinute(DateUtil.date(), -orderSetting.getAutoCancel());
             LambdaQueryWrapper<Order> queryWrapper = new LambdaQueryWrapper<>();
             queryWrapper.eq(Order::getOrderStatus, OrderStatusEnum.UNPAID.name());
             // 订单创建时间 <= 订单自动取消时间

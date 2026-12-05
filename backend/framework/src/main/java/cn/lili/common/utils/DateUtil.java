@@ -1,10 +1,9 @@
 package cn.lili.common.utils;
 
-import lombok.extern.slf4j.Slf4j;
-
 import java.text.SimpleDateFormat;
 import java.time.*;
 import java.util.*;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * 日期相关的操作
@@ -21,7 +20,6 @@ public class DateUtil {
     public static final String STANDARD_DATE_NO_UNDERLINE_FORMAT = "yyyyMMdd";
 
     public static final String FULL_DATE = "yyyyMMddHHmmss";
-
 
     /**
      * 当天的开始时间
@@ -170,18 +168,18 @@ public class DateUtil {
      * @return 上个月的开始结束时间
      */
     public static Long[] getLastMonth() {
-        //取得系统当前时间
+        // 取得系统当前时间
         Calendar cal = Calendar.getInstance();
         int year = cal.get(Calendar.YEAR);
         int month = cal.get(Calendar.MONTH) + 1;
 
-        //取得系统当前时间所在月第一天时间对象
+        // 取得系统当前时间所在月第一天时间对象
         cal.set(Calendar.DAY_OF_MONTH, 1);
 
-        //日期减一,取得上月最后一天时间对象
+        // 日期减一,取得上月最后一天时间对象
         cal.add(Calendar.DAY_OF_MONTH, -1);
 
-        //输出上月最后一天日期
+        // 输出上月最后一天日期
         int day = cal.get(Calendar.DAY_OF_MONTH);
 
         String months = "";
@@ -345,7 +343,7 @@ public class DateUtil {
         SimpleDateFormat format = new SimpleDateFormat(STANDARD_FORMAT);
         Calendar c = Calendar.getInstance();
 
-        //过去一月
+        // 过去一月
         c.setTime(new Date());
         c.add(Calendar.MONTH, (0 - beforeMonth));
         Date m = c.getTime();
@@ -409,7 +407,7 @@ public class DateUtil {
      */
     public static Integer getDelayTime(Long startTime) {
         int time = Math.toIntExact((startTime - System.currentTimeMillis()) / 1000);
-        //如果时间为负数则改为一秒后执行
+        // 如果时间为负数则改为一秒后执行
         if (time <= 0) {
             time = 1;
         }
@@ -430,7 +428,6 @@ public class DateUtil {
         ZonedDateTime zonedDateTime = startOfDay.atZone(ZoneId.of("Asia/Shanghai"));
 
         return Date.from(zonedDateTime.toInstant());
-
     }
 
     /**
@@ -446,5 +443,294 @@ public class DateUtil {
         LocalDateTime localDateTime = endOfMonth.atTime(23, 59, 59, 999);
         ZonedDateTime zonedDateTime = localDateTime.atZone(ZoneId.of("Asia/Shanghai"));
         return Date.from(zonedDateTime.toInstant());
+    }
+    /** 常用日期模式：yyyy-MM-dd */
+    public static final String NORM_DATE_PATTERN = "yyyy-MM-dd";
+
+    /** 常用日期时间模式：yyyy-MM-dd HH:mm */
+    public static final String NORM_DATETIME_MINUTE_PATTERN = "yyyy-MM-dd HH:mm";
+
+    /** 常用日期时间模式：yyyy-MM-dd HH:mm:ss */
+    public static final String NORM_DATETIME_PATTERN = "yyyy-MM-dd HH:mm:ss";
+
+    /** 支持的自动解析模式，按“精度从高到低”尝试 */
+    private static final String[] PARSE_PATTERNS = {
+        "yyyy-MM-dd HH:mm:ss",
+        "yyyy-MM-dd HH:mm",
+        "yyyy-MM-dd HH",
+        "yyyy-MM-dd",
+        "yyyy/MM/dd HH:mm:ss",
+        "yyyy/MM/dd",
+        "yyyyMMddHHmmss",
+        "yyyyMMdd",
+        "yyyy-MM",
+        "yyyyMM"
+    };
+
+    /**
+     * 解析日期字符串：按常见格式依次尝试，无法识别时抛 IllegalArgumentException。
+     *
+     * <p>刻意不静默返回 null：调用点多是查询条件，解析失败应当立刻暴露而不是查出一片空数据。
+     *
+     * @param text 日期字符串
+     * @return 日期
+     */
+    public static Date parse(String text) {
+        if (text == null || text.trim().isEmpty()) {
+            throw new IllegalArgumentException("日期字符串为空");
+        }
+        String value = text.trim();
+        // ISO-8601（含 T 分隔、Z 时区）
+        try {
+            return Date.from(java.time.Instant.parse(value));
+        } catch (RuntimeException ignored) {
+            // 继续尝试其它格式
+        }
+        try {
+            return Date.from(
+                    java.time.LocalDateTime.parse(value, java.time.format.DateTimeFormatter.ISO_LOCAL_DATE_TIME)
+                            .atZone(java.time.ZoneId.systemDefault())
+                            .toInstant());
+        } catch (RuntimeException ignored) {
+            // 继续尝试其它格式
+        }
+        for (String pattern : PARSE_PATTERNS) {
+            try {
+                return new SimpleDateFormat(pattern).parse(value);
+            } catch (Exception ignored) {
+                // 换下一个模式
+            }
+        }
+        throw new IllegalArgumentException("无法解析日期字符串: " + text);
+    }
+
+    /**
+     * 按指定格式解析日期。
+     *
+     * @param text    日期字符串
+     * @param pattern 格式
+     * @return 日期
+     */
+    public static Date parse(String text, String pattern) {
+        try {
+            return new SimpleDateFormat(pattern).parse(text);
+        } catch (Exception e) {
+            throw new IllegalArgumentException("无法按格式 " + pattern + " 解析日期: " + text, e);
+        }
+    }
+
+    /**
+     * 格式化日期。
+     *
+     * @param date    日期
+     * @param pattern 格式
+     * @return 结果
+     */
+    public static String format(Date date, String pattern) {
+        return date == null ? null : new SimpleDateFormat(pattern).format(date);
+    }
+
+    /**
+     * 格式化为 yyyy-MM-dd。
+     *
+     * @param date 日期
+     * @return 结果
+     */
+    public static String formatDate(Date date) {
+        return format(date, NORM_DATE_PATTERN);
+    }
+
+    /**
+     * 格式化为 yyyy-MM-dd HH:mm:ss。
+     *
+     * @param date 日期
+     * @return 结果
+     */
+    public static String formatDateTime(Date date) {
+        return format(date, NORM_DATETIME_PATTERN);
+    }
+
+    /**
+     * 当天开始时间（00:00:00.000）。
+     *
+     * @param date 日期
+     * @return 结果
+     */
+    public static Date beginOfDay(Date date) {
+        if (date == null) {
+            return null;
+        }
+        Calendar calendar = Calendar.getInstance();
+        calendar.setTime(date);
+        calendar.set(Calendar.HOUR_OF_DAY, 0);
+        calendar.set(Calendar.MINUTE, 0);
+        calendar.set(Calendar.SECOND, 0);
+        calendar.set(Calendar.MILLISECOND, 0);
+        return calendar.getTime();
+    }
+
+    /**
+     * 当天结束时间（23:59:59.999）。
+     *
+     * @param date 日期
+     * @return 结果
+     */
+    public static Date endOfDay(Date date) {
+        if (date == null) {
+            return null;
+        }
+        Calendar calendar = Calendar.getInstance();
+        calendar.setTime(date);
+        calendar.set(Calendar.HOUR_OF_DAY, 23);
+        calendar.set(Calendar.MINUTE, 59);
+        calendar.set(Calendar.SECOND, 59);
+        calendar.set(Calendar.MILLISECOND, 999);
+        return calendar.getTime();
+    }
+
+    /**
+     * 当月最后一天结束时间。
+     *
+     * @param date 日期
+     * @return 结果
+     */
+    public static Date endOfMonth(Date date) {
+        if (date == null) {
+            return null;
+        }
+        Calendar calendar = Calendar.getInstance();
+        calendar.setTime(date);
+        calendar.set(Calendar.DAY_OF_MONTH, calendar.getActualMaximum(Calendar.DAY_OF_MONTH));
+        return endOfDay(calendar.getTime());
+    }
+
+    /**
+     * 当前时间。
+     *
+     * @return 当前时间
+     */
+    public static Date date() {
+        return new Date();
+    }
+
+    /**
+     * 指定毫秒时间戳对应的时间。
+     *
+     * @param millis 毫秒时间戳
+     * @return 时间
+     */
+    public static Date date(long millis) {
+        return new Date(millis);
+    }
+
+    /**
+     * 昨天同一时刻。
+     *
+     * @return 昨天
+     */
+    public static Date yesterday() {
+        return offsetDay(new Date(), -1);
+    }
+
+    /**
+     * 当前秒级时间戳。
+     *
+     * @return 秒
+     */
+    public static long currentSeconds() {
+        return System.currentTimeMillis() / 1000;
+    }
+
+    /**
+     * 比较两个时间（null 视为更早）。
+     *
+     * @param date1 时间1
+     * @param date2 时间2
+     * @return 负数/0/正数
+     */
+    public static int compare(Date date1, Date date2) {
+        if (date1 == null && date2 == null) {
+            return 0;
+        }
+        if (date1 == null) {
+            return -1;
+        }
+        if (date2 == null) {
+            return 1;
+        }
+        return date1.compareTo(date2);
+    }
+
+    /**
+     * 偏移天数。
+     *
+     * @param date 基准时间
+     * @param days 天数（可负）
+     * @return 结果
+     */
+    public static Date offsetDay(Date date, int days) {
+        return offset(date, Calendar.DAY_OF_MONTH, days);
+    }
+
+    /**
+     * 偏移小时。
+     *
+     * @param date  基准时间
+     * @param hours 小时（可负）
+     * @return 结果
+     */
+    public static Date offsetHour(Date date, int hours) {
+        return offset(date, Calendar.HOUR_OF_DAY, hours);
+    }
+
+    /**
+     * 偏移分钟。
+     *
+     * @param date    基准时间
+     * @param minutes 分钟（可负）
+     * @return 结果
+     */
+    public static Date offsetMinute(Date date, int minutes) {
+        return offset(date, Calendar.MINUTE, minutes);
+    }
+
+    /**
+     * 偏移指定日历字段。
+     *
+     * @param date   基准时间
+     * @param field  {@link Calendar} 字段
+     * @param amount 偏移量（可负）
+     * @return 结果
+     */
+    public static Date offset(Date date, int field, int amount) {
+        if (date == null) {
+            return null;
+        }
+        Calendar calendar = Calendar.getInstance();
+        calendar.setTime(date);
+        calendar.add(field, amount);
+        return calendar.getTime();
+    }
+
+    /**
+     * 取月份中的第几天（1-31）。
+     *
+     * @param date 日期
+     * @return 天
+     */
+    public static int dayOfMonth(Date date) {
+        Calendar calendar = Calendar.getInstance();
+        calendar.setTime(date);
+        return calendar.get(Calendar.DAY_OF_MONTH);
+    }
+    /**
+     * 两个时间相差的小时数（绝对值）。
+     *
+     * @param date1 时间1
+     * @param date2 时间2
+     * @return 小时数
+     */
+    public static long betweenHours(Date date1, Date date2) {
+        return Math.abs(date2.getTime() - date1.getTime()) / (60L * 60L * 1000L);
     }
 }

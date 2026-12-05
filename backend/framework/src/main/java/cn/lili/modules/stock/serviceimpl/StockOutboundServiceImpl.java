@@ -1,12 +1,12 @@
 package cn.lili.modules.stock.serviceimpl;
 
-import cn.hutool.core.date.DateUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.OperationalJudgment;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.utils.BeanUtil;
+import cn.lili.common.utils.DateUtil;
 import cn.lili.common.utils.SnowFlake;
 import cn.lili.common.utils.Strings;
 import cn.lili.modules.goods.entity.dos.GoodsSku;

@@ -1,9 +1,7 @@
 package cn.lili.modules.promotion.support;
 
-import cn.hutool.core.date.DatePattern;
-import cn.hutool.core.date.DateTime;
-import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.ArrayUtil;
+import cn.lili.common.utils.DateUtil;
 import cn.lili.modules.promotion.entity.dos.Seckill;
 import cn.lili.modules.promotion.entity.dos.SeckillApply;
 import cn.lili.modules.promotion.entity.dto.search.SeckillSearchParams;
@@ -14,10 +12,10 @@ import cn.lili.modules.promotion.tools.PromotionTools;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
+import java.util.Date;
+import java.util.List;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 /**
  * 秒杀活动基础读取、商品数量和参与范围维护，供活动与申请服务共用，避免服务相互回调。
@@ -91,7 +89,8 @@ public class SeckillMetadataSupport {
     @Transactional(rollbackFor = Exception.class)
     public void syncSeckillScope(Seckill seckill, List<SeckillApply> seckillApplies) {
         if (seckillApplies != null && !seckillApplies.isEmpty()) {
-            seckill.setScopeId(ArrayUtil.join(seckillApplies.stream().map(SeckillApply::getSkuId).toArray(), ","));
+            seckill.setScopeId(ArrayUtil.join(
+                    seckillApplies.stream().map(SeckillApply::getSkuId).toArray(), ","));
             UpdateWrapper<Seckill> updateWrapper = new UpdateWrapper<>();
             updateWrapper.eq("id", seckill.getId());
             updateWrapper.set("scope_id", seckill.getScopeId());
@@ -113,11 +112,11 @@ public class SeckillMetadataSupport {
      */
     public void setSeckillApplyTime(Seckill seckill, SeckillApply seckillApply) {
         int nextHour = PromotionTools.nextHour(seckill.getHours().split(","), seckillApply.getTimeLine());
-        String format = DateUtil.format(seckill.getStartTime(), DatePattern.NORM_DATE_PATTERN);
-        DateTime parseStartTime = DateUtil.parse((format + " " + seckillApply.getTimeLine()), "yyyy-MM-dd HH");
-        DateTime parseEndTime = DateUtil.parse((format + " " + nextHour), "yyyy-MM-dd HH");
+        String format = DateUtil.format(seckill.getStartTime(), DateUtil.NORM_DATE_PATTERN);
+        Date parseStartTime = DateUtil.parse((format + " " + seckillApply.getTimeLine()), "yyyy-MM-dd HH");
+        Date parseEndTime = DateUtil.parse((format + " " + nextHour), "yyyy-MM-dd HH");
         if (nextHour == seckillApply.getTimeLine()) {
-            parseEndTime = DateUtil.parse((format + " " + nextHour + ":59:59"), DatePattern.NORM_DATETIME_PATTERN);
+            parseEndTime = DateUtil.parse((format + " " + nextHour + ":59:59"), DateUtil.NORM_DATETIME_PATTERN);
         }
         seckill.setStartTime(parseStartTime);
         seckill.setEndTime(parseEndTime);

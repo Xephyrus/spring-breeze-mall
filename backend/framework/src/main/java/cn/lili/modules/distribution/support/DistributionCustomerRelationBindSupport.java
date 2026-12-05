@@ -1,10 +1,10 @@
 package cn.lili.modules.distribution.support;
 
-import cn.hutool.core.date.DateUtil;
 import cn.lili.cache.Cache;
 import cn.lili.cache.CachePrefix;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.utils.DateUtil;
 import cn.lili.common.utils.StringUtils;
 import cn.lili.modules.distribution.entity.dos.Distribution;
 import cn.lili.modules.distribution.entity.dos.DistributionCustomerRelation;
@@ -18,7 +18,6 @@ import cn.lili.modules.distribution.mapper.DistributionMapper;
 import cn.lili.modules.distribution.serviceimpl.DistributionCustomerRelationServiceImpl;
 import cn.lili.modules.system.entity.dto.DistributionCustomerSetting;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-
 import java.util.Date;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
@@ -35,20 +34,20 @@ public class DistributionCustomerRelationBindSupport {
             DistributionRelationStatusEnum.PENDING.name(),
             DistributionRelationStatusEnum.TEMPORARY.name(),
             DistributionRelationStatusEnum.PERMANENT.name(),
-            DistributionRelationStatusEnum.SELF_BIND.name()
-    );
+            DistributionRelationStatusEnum.SELF_BIND.name());
 
     /**
      * 买家扫码绑定分销员关系。
      */
-    public static void bindOnScan(DistributionCustomerRelationServiceImpl service,
-                                  DistributionMemberSupport distributionMemberSupport,
-                                  DistributionCustomerRelationLogMapper relationLogMapper,
-                                  DistributionMapper distributionMapper,
-                                  Cache<Object> cache,
-                                  String distributionId,
-                                  String memberId,
-                                  String source) {
+    public static void bindOnScan(
+            DistributionCustomerRelationServiceImpl service,
+            DistributionMemberSupport distributionMemberSupport,
+            DistributionCustomerRelationLogMapper relationLogMapper,
+            DistributionMapper distributionMapper,
+            Cache<Object> cache,
+            String distributionId,
+            String memberId,
+            String source) {
         // 校验目标分销员存在且已通过审核
         Distribution distribution = distributionMemberSupport.getById(distributionId);
         if (distribution == null || !DistributionStatusEnum.PASS.name().equals(distribution.getDistributionStatus())) {
@@ -97,7 +96,15 @@ public class DistributionCustomerRelationBindSupport {
         relation.setLastScanTime(now);
         applyBindMode(relation, setting, now);
         service.saveOrUpdate(relation);
-        DistributionCustomerRelationLogSupport.writeLog(relationLogMapper, relation, "CREATE", beforeDistributionId, beforeStatus, beforeExpireAt, source, null);
+        DistributionCustomerRelationLogSupport.writeLog(
+                relationLogMapper,
+                relation,
+                "CREATE",
+                beforeDistributionId,
+                beforeStatus,
+                beforeExpireAt,
+                source,
+                null);
         cacheRelation(cache, memberId, distributionId, setting);
         syncValidCustomerCount(distributionMapper, beforeDistributionId);
         syncValidCustomerCount(distributionMapper, distributionId);
@@ -106,11 +113,12 @@ public class DistributionCustomerRelationBindSupport {
     /**
      * 支付完成触发转永久绑定。
      */
-    public static void bindPermanentOnPaid(DistributionCustomerRelationServiceImpl service,
-                                          DistributionCustomerRelationLogMapper relationLogMapper,
-                                          DistributionMapper distributionMapper,
-                                          String memberId,
-                                          String orderSn) {
+    public static void bindPermanentOnPaid(
+            DistributionCustomerRelationServiceImpl service,
+            DistributionCustomerRelationLogMapper relationLogMapper,
+            DistributionMapper distributionMapper,
+            String memberId,
+            String orderSn) {
         DistributionCustomerRelation relation = service.getOne(new LambdaQueryWrapper<DistributionCustomerRelation>()
                 .eq(DistributionCustomerRelation::getMemberId, memberId));
         if (relation == null) {
@@ -132,14 +140,23 @@ public class DistributionCustomerRelationBindSupport {
         relation.setExpireAt(null);
         relation.setTriggerOrderSn(orderSn);
         service.updateById(relation);
-        DistributionCustomerRelationLogSupport.writeLog(relationLogMapper, relation, "TO_PERMANENT", relation.getDistributionId(), beforeStatus, beforeExpireAt, "ORDER", null);
+        DistributionCustomerRelationLogSupport.writeLog(
+                relationLogMapper,
+                relation,
+                "TO_PERMANENT",
+                relation.getDistributionId(),
+                beforeStatus,
+                beforeExpireAt,
+                "ORDER",
+                null);
         syncValidCustomerCount(distributionMapper, relation.getDistributionId());
     }
 
     /**
      * 获取会员当前生效中的客户关系。
      */
-    public static DistributionCustomerRelation getActiveRelation(DistributionCustomerRelationServiceImpl service, String memberId) {
+    public static DistributionCustomerRelation getActiveRelation(
+            DistributionCustomerRelationServiceImpl service, String memberId) {
         DistributionCustomerRelation relation = service.getOne(new LambdaQueryWrapper<DistributionCustomerRelation>()
                 .eq(DistributionCustomerRelation::getMemberId, memberId));
         // 非有效状态或已过到期时间视为无绑定
@@ -155,14 +172,15 @@ public class DistributionCustomerRelationBindSupport {
     /**
      * 管理端手动为会员重新绑定分销员。
      */
-    public static void adminRebind(DistributionCustomerRelationServiceImpl service,
-                                   DistributionCustomerRelationLogMapper relationLogMapper,
-                                   DistributionMapper distributionMapper,
-                                   Cache<Object> cache,
-                                   String memberId,
-                                   String distributionId,
-                                   String reason,
-                                   String operatorId) {
+    public static void adminRebind(
+            DistributionCustomerRelationServiceImpl service,
+            DistributionCustomerRelationLogMapper relationLogMapper,
+            DistributionMapper distributionMapper,
+            Cache<Object> cache,
+            String memberId,
+            String distributionId,
+            String reason,
+            String operatorId) {
         DistributionCustomerRelation relation = service.getOne(new LambdaQueryWrapper<DistributionCustomerRelation>()
                 .eq(DistributionCustomerRelation::getMemberId, memberId));
         String beforeDistributionId = relation == null ? null : relation.getDistributionId();
@@ -185,7 +203,15 @@ public class DistributionCustomerRelationBindSupport {
         relation.setPermanentAt(now);
         relation.setExpireAt(null);
         service.saveOrUpdate(relation);
-        DistributionCustomerRelationLogSupport.writeLog(relationLogMapper, relation, "ADMIN_REBIND", beforeDistributionId, beforeStatus, beforeExpireAt, reason, operatorId);
+        DistributionCustomerRelationLogSupport.writeLog(
+                relationLogMapper,
+                relation,
+                "ADMIN_REBIND",
+                beforeDistributionId,
+                beforeStatus,
+                beforeExpireAt,
+                reason,
+                operatorId);
         cacheRelation(cache, memberId, distributionId, setting);
         syncValidCustomerCount(distributionMapper, beforeDistributionId);
         syncValidCustomerCount(distributionMapper, distributionId);
@@ -194,13 +220,14 @@ public class DistributionCustomerRelationBindSupport {
     /**
      * 管理端手动解绑会员与分销员的关系。
      */
-    public static void adminUnbind(DistributionCustomerRelationServiceImpl service,
-                                   DistributionCustomerRelationLogMapper relationLogMapper,
-                                   DistributionMapper distributionMapper,
-                                   Cache<Object> cache,
-                                   String memberId,
-                                   String reason,
-                                   String operatorId) {
+    public static void adminUnbind(
+            DistributionCustomerRelationServiceImpl service,
+            DistributionCustomerRelationLogMapper relationLogMapper,
+            DistributionMapper distributionMapper,
+            Cache<Object> cache,
+            String memberId,
+            String reason,
+            String operatorId) {
         DistributionCustomerRelation relation = service.getOne(new LambdaQueryWrapper<DistributionCustomerRelation>()
                 .eq(DistributionCustomerRelation::getMemberId, memberId));
         if (relation == null) {
@@ -214,7 +241,15 @@ public class DistributionCustomerRelationBindSupport {
         relation.setRelationStatus(DistributionRelationStatusEnum.UNBOUND.name());
         relation.setExpireAt(null);
         service.updateById(relation);
-        DistributionCustomerRelationLogSupport.writeLog(relationLogMapper, relation, "ADMIN_UNBIND", beforeDistributionId, beforeStatus, beforeExpireAt, reason, operatorId);
+        DistributionCustomerRelationLogSupport.writeLog(
+                relationLogMapper,
+                relation,
+                "ADMIN_UNBIND",
+                beforeDistributionId,
+                beforeStatus,
+                beforeExpireAt,
+                reason,
+                operatorId);
         cache.remove(CachePrefix.DISTRIBUTION.getPrefix() + "_" + memberId);
         syncValidCustomerCount(distributionMapper, beforeDistributionId);
     }
@@ -222,17 +257,20 @@ public class DistributionCustomerRelationBindSupport {
     /**
      * 定时扫描并将超期未支付/超期绑定的关系标记失效。
      */
-    public static int expirePendingRelations(DistributionCustomerRelationServiceImpl service,
-                                             DistributionCustomerRelationLogMapper relationLogMapper,
-                                             DistributionMapper distributionMapper,
-                                             Cache<Object> cache) {
+    public static int expirePendingRelations(
+            DistributionCustomerRelationServiceImpl service,
+            DistributionCustomerRelationLogMapper relationLogMapper,
+            DistributionMapper distributionMapper,
+            Cache<Object> cache) {
         Date now = new Date();
         // 待转永久超期
-        List<DistributionCustomerRelation> expiredPending = service.list(new LambdaQueryWrapper<DistributionCustomerRelation>()
+        List<DistributionCustomerRelation> expiredPending = service.list(new LambdaQueryWrapper<
+                        DistributionCustomerRelation>()
                 .eq(DistributionCustomerRelation::getRelationStatus, DistributionRelationStatusEnum.PENDING.name())
                 .lt(DistributionCustomerRelation::getPendingPermanentDeadline, now));
         // 短期绑定到期
-        List<DistributionCustomerRelation> expiredTemporary = service.list(new LambdaQueryWrapper<DistributionCustomerRelation>()
+        List<DistributionCustomerRelation> expiredTemporary = service.list(new LambdaQueryWrapper<
+                        DistributionCustomerRelation>()
                 .eq(DistributionCustomerRelation::getRelationStatus, DistributionRelationStatusEnum.TEMPORARY.name())
                 .lt(DistributionCustomerRelation::getExpireAt, now));
         int count = 0;
@@ -241,7 +279,8 @@ public class DistributionCustomerRelationBindSupport {
             count++;
         }
         for (DistributionCustomerRelation relation : expiredTemporary) {
-            expireRelation(service, relationLogMapper, distributionMapper, cache, relation, "TEMPORARY relation expired");
+            expireRelation(
+                    service, relationLogMapper, distributionMapper, cache, relation, "TEMPORARY relation expired");
             count++;
         }
         return count;
@@ -250,17 +289,26 @@ public class DistributionCustomerRelationBindSupport {
     /**
      * 将客户关系标记为已失效并记录日志、刷新缓存与有效客户数。
      */
-    public static void expireRelation(DistributionCustomerRelationServiceImpl service,
-                                      DistributionCustomerRelationLogMapper relationLogMapper,
-                                      DistributionMapper distributionMapper,
-                                      Cache<Object> cache,
-                                      DistributionCustomerRelation relation,
-                                      String reason) {
+    public static void expireRelation(
+            DistributionCustomerRelationServiceImpl service,
+            DistributionCustomerRelationLogMapper relationLogMapper,
+            DistributionMapper distributionMapper,
+            Cache<Object> cache,
+            DistributionCustomerRelation relation,
+            String reason) {
         String beforeStatus = relation.getRelationStatus();
         Date beforeExpireAt = relation.getExpireAt();
         relation.setRelationStatus(DistributionRelationStatusEnum.EXPIRED.name());
         service.updateById(relation);
-        DistributionCustomerRelationLogSupport.writeLog(relationLogMapper, relation, "EXPIRE", relation.getDistributionId(), beforeStatus, beforeExpireAt, reason, null);
+        DistributionCustomerRelationLogSupport.writeLog(
+                relationLogMapper,
+                relation,
+                "EXPIRE",
+                relation.getDistributionId(),
+                beforeStatus,
+                beforeExpireAt,
+                reason,
+                null);
         cache.remove(CachePrefix.DISTRIBUTION.getPrefix() + "_" + relation.getMemberId());
         syncValidCustomerCount(distributionMapper, relation.getDistributionId());
     }
@@ -268,12 +316,13 @@ public class DistributionCustomerRelationBindSupport {
     /**
      * 保存分销员自绑定关系（扫码绑定自身）。
      */
-    public static void saveSelfBind(DistributionCustomerRelationServiceImpl service,
-                                    DistributionCustomerRelationLogMapper relationLogMapper,
-                                    DistributionMapper distributionMapper,
-                                    String memberId,
-                                    String distributionId,
-                                    String source) {
+    public static void saveSelfBind(
+            DistributionCustomerRelationServiceImpl service,
+            DistributionCustomerRelationLogMapper relationLogMapper,
+            DistributionMapper distributionMapper,
+            String memberId,
+            String distributionId,
+            String source) {
         DistributionCustomerRelation relation = service.getOne(new LambdaQueryWrapper<DistributionCustomerRelation>()
                 .eq(DistributionCustomerRelation::getMemberId, memberId));
         String beforeDistributionId = relation == null ? null : relation.getDistributionId();
@@ -288,9 +337,15 @@ public class DistributionCustomerRelationBindSupport {
         relation.setRelationStatus(DistributionRelationStatusEnum.SELF_BIND.name());
         relation.setBindTime(new Date());
         service.saveOrUpdate(relation);
-        DistributionCustomerRelationLogSupport.writeLog(relationLogMapper, relation,
+        DistributionCustomerRelationLogSupport.writeLog(
+                relationLogMapper,
+                relation,
                 DistributionCustomerRelationChangeTypeEnum.CREATE.getCode(),
-                beforeDistributionId, beforeStatus, beforeExpireAt, source, null);
+                beforeDistributionId,
+                beforeStatus,
+                beforeExpireAt,
+                source,
+                null);
         syncValidCustomerCount(distributionMapper, beforeDistributionId);
         syncValidCustomerCount(distributionMapper, distributionId);
     }
@@ -308,7 +363,8 @@ public class DistributionCustomerRelationBindSupport {
     /**
      * 按客户绑定配置设置关系状态及到期时间。
      */
-    public static void applyBindMode(DistributionCustomerRelation relation, DistributionCustomerSetting setting, Date now) {
+    public static void applyBindMode(
+            DistributionCustomerRelation relation, DistributionCustomerSetting setting, Date now) {
         if (DistributionBindModeEnum.PERMANENT.name().equals(setting.getBindMode())) {
             // 永久绑定：扫码即永久，或支付后 N 天内转永久
             if (DistributionPermanentBindModeEnum.SCAN_IMMEDIATE.name().equals(setting.getPermanentBindMode())) {
@@ -318,7 +374,8 @@ public class DistributionCustomerRelationBindSupport {
             } else {
                 relation.setRelationStatus(DistributionRelationStatusEnum.PENDING.name());
                 int days = setting.getPermanentPaidDays() == null || setting.getPermanentPaidDays() < 1
-                        ? 1 : setting.getPermanentPaidDays();
+                        ? 1
+                        : setting.getPermanentPaidDays();
                 relation.setPendingPermanentDeadline(DateUtil.offsetDay(now, days));
             }
             return;
@@ -332,7 +389,8 @@ public class DistributionCustomerRelationBindSupport {
     /**
      * 将会员与分销员关系写入缓存。
      */
-    public static void cacheRelation(Cache<Object> cache, String memberId, String distributionId, DistributionCustomerSetting setting) {
+    public static void cacheRelation(
+            Cache<Object> cache, String memberId, String distributionId, DistributionCustomerSetting setting) {
         int days = setting.getShortTermBindDays() == null ? 7 : setting.getShortTermBindDays();
         cache.put(CachePrefix.DISTRIBUTION.getPrefix() + "_" + memberId, distributionId, (long) days, TimeUnit.DAYS);
     }

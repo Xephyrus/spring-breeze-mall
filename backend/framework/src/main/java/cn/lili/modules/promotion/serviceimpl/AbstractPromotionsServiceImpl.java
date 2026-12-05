@@ -2,12 +2,12 @@ package cn.lili.modules.promotion.serviceimpl;
 
 import static cn.lili.modules.promotion.tools.PromotionTools.queryPromotionStatus;
 
-import cn.hutool.core.date.DateUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.properties.RocketmqCustomProperties;
 import cn.lili.common.sensitive.SensitiveFilterScene;
 import cn.lili.common.sensitive.SensitiveWordsHelper;
+import cn.lili.common.utils.DateUtil;
 import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.promotion.entity.dos.BasePromotions;

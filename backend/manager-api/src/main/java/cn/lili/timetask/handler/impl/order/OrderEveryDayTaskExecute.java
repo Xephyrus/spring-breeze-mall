@@ -1,9 +1,8 @@
 package cn.lili.timetask.handler.impl.order;
 
-import cn.hutool.core.date.DateTime;
-import cn.hutool.core.date.DateUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.utils.DateUtil;
 import cn.lili.common.utils.SettingValues;
 import cn.lili.modules.member.entity.dto.MemberEvaluationDTO;
 import cn.lili.modules.member.entity.enums.EvaluationGradeEnum;
@@ -27,6 +26,7 @@ import cn.lili.modules.system.service.SettingService;
 import cn.lili.timetask.handler.EveryDayExecute;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
@@ -167,7 +167,7 @@ public class OrderEveryDayTaskExecute implements EveryDayExecute {
     private void completedOrder(OrderSetting orderSetting) {
 
         // 订单自动收货时间 = 当前时间 - 自动收货时间天数
-        DateTime receiveTime = DateUtil.offsetDay(DateUtil.date(), -orderSetting.getAutoReceive());
+        Date receiveTime = DateUtil.offsetDay(DateUtil.date(), -orderSetting.getAutoReceive());
         LambdaQueryWrapper<Order> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.eq(Order::getOrderStatus, OrderStatusEnum.DELIVERED.name());
 
@@ -195,7 +195,7 @@ public class OrderEveryDayTaskExecute implements EveryDayExecute {
      */
     private void memberEvaluation(OrderSetting orderSetting) {
         // 订单自动收货时间 = 当前时间 - 自动收货时间天数
-        DateTime receiveTime = DateUtil.offsetDay(DateUtil.date(), -orderSetting.getAutoEvaluation());
+        Date receiveTime = DateUtil.offsetDay(DateUtil.date(), -orderSetting.getAutoEvaluation());
 
         // 订单完成时间 <= 订单自动好评时间
         OrderItemOperationDTO orderItemOperationDTO = OrderItemOperationDTO.builder()
@@ -235,7 +235,7 @@ public class OrderEveryDayTaskExecute implements EveryDayExecute {
      */
     public void closeAfterSale(OrderSetting orderSetting) {
         // 订单关闭售后申请时间 = 当前时间 - 自动关闭售后申请天数
-        DateTime receiveTime = DateUtil.offsetDay(DateUtil.date(), -orderSetting.getCloseAfterSale());
+        Date receiveTime = DateUtil.offsetDay(DateUtil.date(), -orderSetting.getCloseAfterSale());
 
         // 关闭售后订单=未售后订单+小于订单关闭售后申请时间
         orderItemService.expiredAfterSaleStatus(receiveTime);
@@ -253,7 +253,7 @@ public class OrderEveryDayTaskExecute implements EveryDayExecute {
             return;
         }
         // 订单关闭交易投诉申请时间 = 当前时间 - 自动关闭交易投诉申请天数
-        DateTime receiveTime = DateUtil.offsetDay(DateUtil.date(), -orderSetting.getCloseComplaint());
+        Date receiveTime = DateUtil.offsetDay(DateUtil.date(), -orderSetting.getCloseComplaint());
 
         // 关闭售后订单=未售后订单+小于订单关闭售后申请时间
         OrderItemOperationDTO build = OrderItemOperationDTO.builder()
@@ -284,13 +284,13 @@ public class OrderEveryDayTaskExecute implements EveryDayExecute {
      */
     private void createBill() {
         // 获取当前天数
-        int day = DateUtil.date().dayOfMonth();
+        int day = DateUtil.dayOfMonth(DateUtil.date());
 
         // 获取待结算商家列表
         List<StoreSettlementDay> storeList = storeDetailService.getSettlementStore(day);
 
         // 获取当前时间
-        DateTime endTime = DateUtil.date();
+        Date endTime = DateUtil.date();
         // 批量商家结算
         for (StoreSettlementDay storeSettlementDay : storeList) {
             String storeId = storeSettlementDay.getStoreId();

@@ -1,11 +1,10 @@
 package cn.lili.modules.promotion.tools;
 
-import cn.hutool.core.date.DateTime;
-import cn.hutool.core.date.DateUtil;
 import cn.lili.common.enums.PromotionTypeEnum;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.utils.CollUtils;
+import cn.lili.common.utils.DateUtil;
 import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.Strings;
 import cn.lili.modules.promotion.entity.dos.BasePromotions;
@@ -49,7 +48,7 @@ public class PromotionTools {
             throw new ServiceException(ResultCode.PROMOTION_TIME_NOT_EXIST);
         }
 
-        DateTime now = DateUtil.date();
+        Date now = DateUtil.date();
 
         // 如果活动起始时间小于现在时间
         //        if (now.after(startTime)) {

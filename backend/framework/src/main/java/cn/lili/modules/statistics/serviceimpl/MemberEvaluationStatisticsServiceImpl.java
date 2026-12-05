@@ -1,9 +1,8 @@
 package cn.lili.modules.statistics.serviceimpl;
 
-import cn.hutool.core.date.DateTime;
-import cn.hutool.core.date.DateUtil;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.security.enums.UserEnums;
+import cn.lili.common.utils.DateUtil;
 import cn.lili.common.utils.Strings;
 import cn.lili.modules.member.entity.dos.MemberEvaluation;
 import cn.lili.modules.statistics.mapper.MemberEvaluationStatisticsMapper;
@@ -12,6 +11,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
+import java.util.Date;
 import java.util.Objects;
 import org.springframework.stereotype.Service;
 
@@ -29,7 +29,7 @@ public class MemberEvaluationStatisticsServiceImpl
     @Override
     public long todayMemberEvaluation() {
         return this.count(new LambdaQueryWrapper<MemberEvaluation>()
-                .ge(MemberEvaluation::getCreateTime, DateUtil.beginOfDay(new DateTime())));
+                .ge(MemberEvaluation::getCreateTime, DateUtil.beginOfDay(new Date())));
     }
 
     @Override

@@ -1,11 +1,9 @@
 package cn.lili.modules.distribution.mapper;
 
-import cn.hutool.core.date.DateTime;
 import cn.lili.modules.distribution.entity.dos.DistributionOrder;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import org.apache.ibatis.annotations.Update;
-
 import java.util.Date;
+import org.apache.ibatis.annotations.Update;
 
 /**
  * 分销订单数据处理层
@@ -34,7 +32,7 @@ public interface DistributionOrderMapper extends BaseMapper<DistributionOrder> {
             + "    AND dorder.settle_cycle < #{settleCycle} "
             + "    AND dorder.distribution_id = d.id"
             + "))")
-    void rebate(String distributionOrderStatus, DateTime settleCycle);
+    void rebate(String distributionOrderStatus, Date settleCycle);
 
     /**
      * 将已过售后期且未结算的分销订单标记为待结算，并写入解冻周期。

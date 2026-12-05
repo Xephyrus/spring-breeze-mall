@@ -1,8 +1,8 @@
 package cn.lili.modules.appointment.support;
 
-import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.NumberUtil;
 import cn.lili.common.utils.CollUtils;
+import cn.lili.common.utils.DateUtil;
 import cn.lili.common.utils.Strings;
 import cn.lili.modules.appointment.entity.dos.AppointmentGoodsExt;
 import cn.lili.modules.appointment.entity.dos.AppointmentSlotTemplate;

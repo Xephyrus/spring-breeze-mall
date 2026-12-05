@@ -1,8 +1,7 @@
 package cn.lili.modules.store.entity.dos;
 
-
 import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.core.date.DateUtil;
+import cn.lili.common.utils.DateUtil;
 import cn.lili.common.validation.Mobile;
 import cn.lili.common.validation.Phone;
 import cn.lili.modules.store.entity.dto.AdminStoreApplyDTO;
@@ -15,13 +14,12 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+import java.util.Date;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import org.hibernate.validator.constraints.Length;
 import org.springframework.format.annotation.DateTimeFormat;
-
-import java.util.Date;
 
 /**
  * 店铺详细
@@ -146,7 +144,6 @@ public class StoreDetail extends BaseIdEntity {
     @Schema(description = "结算日", hidden = true)
     private Date settlementDay;
 
-
     /**
      * 同城配送达达店铺编码
      */
@@ -154,7 +151,7 @@ public class StoreDetail extends BaseIdEntity {
     @TableField(value = "dd_code")
     private String ddCode;
 
-    //店铺退货收件地址
+    // 店铺退货收件地址
 
     @Schema(description = "收货人姓名")
     private String salesConsigneeName;
@@ -171,8 +168,7 @@ public class StoreDetail extends BaseIdEntity {
     @Schema(description = "详细地址")
     private String salesConsigneeDetail;
 
-
-    //店铺发货地址
+    // 店铺发货地址
     @Schema(description = "发货人姓名")
     private String salesConsignorName;
 
@@ -190,7 +186,7 @@ public class StoreDetail extends BaseIdEntity {
 
     public StoreDetail(Store store, AdminStoreApplyDTO adminStoreApplyDTO) {
         this.storeId = store.getId();
-        //设置店铺公司信息、设置店铺银行信息、设置店铺其他信息
+        // 设置店铺公司信息、设置店铺银行信息、设置店铺其他信息
         BeanUtil.copyProperties(adminStoreApplyDTO, this);
         this.settlementDay = DateUtil.date();
     }

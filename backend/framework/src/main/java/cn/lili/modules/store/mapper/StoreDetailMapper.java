@@ -1,6 +1,5 @@
 package cn.lili.modules.store.mapper;
 
-import cn.hutool.core.date.DateTime;
 import cn.lili.modules.store.entity.dos.StoreDetail;
 import cn.lili.modules.store.entity.dto.StoreAfterSaleAddressDTO;
 import cn.lili.modules.store.entity.dto.StoreDeliverGoodsAddressDTO;
@@ -9,11 +8,11 @@ import cn.lili.modules.store.entity.vos.StoreBasicInfoVO;
 import cn.lili.modules.store.entity.vos.StoreDetailVO;
 import cn.lili.modules.store.entity.vos.StoreOtherVO;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import org.apache.ibatis.annotations.Select;
-import org.apache.ibatis.annotations.Param;
-import org.apache.ibatis.annotations.Update;
-
+import java.util.Date;
 import java.util.List;
+import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.Update;
 
 /**
  * 店铺详细数据处理层
@@ -29,8 +28,9 @@ public interface StoreDetailMapper extends BaseMapper<StoreDetail> {
      * @param storeId 店铺ID
      * @return 店铺详情VO
      */
-    @Select("select s.store_logo,s.member_name,s.store_name,s.store_disable,s.self_operated,s.store_address_detail,s.store_address_path,s.store_address_id_path,s.store_center,s.store_desc,s.yzf_sign,s.yzf_mp_sign,s.create_time," +
-            "d.* from li_store s inner join li_store_detail d on s.id=d.store_id where s.id=#{storeId}")
+    @Select(
+            "select s.store_logo,s.member_name,s.store_name,s.store_disable,s.self_operated,s.store_address_detail,s.store_address_path,s.store_address_id_path,s.store_center,s.store_desc,s.yzf_sign,s.yzf_mp_sign,s.create_time,"
+                    + "d.* from li_store s inner join li_store_detail d on s.id=d.store_id where s.id=#{storeId}")
     StoreDetailVO getStoreDetail(String storeId);
 
     /**
@@ -39,8 +39,9 @@ public interface StoreDetailMapper extends BaseMapper<StoreDetail> {
      * @param memberId 客户ID
      * @return 店铺详情
      */
-    @Select("select s.member_name,s.store_name,s.store_disable,s.self_operated,s.store_center,s.store_logo,s.store_desc,s.store_address_detail,s.store_address_path,s.store_address_id_path,s.create_time,d.* " +
-            "from li_store s inner join li_store_detail d on s.id=d.store_id where s.member_id=#{memberId}")
+    @Select(
+            "select s.member_name,s.store_name,s.store_disable,s.self_operated,s.store_center,s.store_logo,s.store_desc,s.store_address_detail,s.store_address_path,s.store_address_id_path,s.create_time,d.* "
+                    + "from li_store s inner join li_store_detail d on s.id=d.store_id where s.member_id=#{memberId}")
     StoreDetailVO getStoreDetailByMemberId(String memberId);
 
     /**
@@ -58,8 +59,9 @@ public interface StoreDetailMapper extends BaseMapper<StoreDetail> {
      * @param storeId 店铺ID
      * @return 店铺售后地址DTO
      */
-    @Select("select s.sales_consignee_name,s.sales_consignee_mobile,s.sales_consignee_address_id,s.sales_consignee_address_path,s.sales_consignee_detail " +
-            "from li_store_detail s  where s.store_id=#{storeId}")
+    @Select(
+            "select s.sales_consignee_name,s.sales_consignee_mobile,s.sales_consignee_address_id,s.sales_consignee_address_path,s.sales_consignee_detail "
+                    + "from li_store_detail s  where s.store_id=#{storeId}")
     StoreAfterSaleAddressDTO getStoreAfterSaleAddressDTO(String storeId);
 
     /**
@@ -68,11 +70,10 @@ public interface StoreDetailMapper extends BaseMapper<StoreDetail> {
      * @param day 结算日
      * @return 待结算店铺列表
      */
-    @Select("SELECT store_id,settlement_day FROM li_store_detail " +
-            "WHERE settlement_cycle LIKE concat(#{day},',%')  " +
-            "OR settlement_cycle LIKE concat('%,',#{day},',%') " +
-            "OR settlement_cycle LIKE concat('%,',#{day})"+
-            "OR settlement_cycle = #{day}")
+    @Select("SELECT store_id,settlement_day FROM li_store_detail " + "WHERE settlement_cycle LIKE concat(#{day},',%')  "
+            + "OR settlement_cycle LIKE concat('%,',#{day},',%') "
+            + "OR settlement_cycle LIKE concat('%,',#{day})"
+            + "OR settlement_cycle = #{day}")
     List<StoreSettlementDay> getSettlementStore(int day);
 
     /**
@@ -82,7 +83,7 @@ public interface StoreDetailMapper extends BaseMapper<StoreDetail> {
      * @param dateTime 结算日
      */
     @Update("UPDATE li_store_detail SET settlement_day=#{dateTime} WHERE store_id=#{storeId}")
-    void updateSettlementDay(String storeId, DateTime dateTime);
+    void updateSettlementDay(String storeId, Date dateTime);
 
     /**
      * 条件推进结算日：只有当前结算日仍是读取时的旧值才更新。
@@ -95,10 +96,10 @@ public interface StoreDetailMapper extends BaseMapper<StoreDetail> {
      * @param dateTime 新的结算日
      * @return 影响行数，0 表示已被别的实例推进
      */
-    @Update("UPDATE li_store_detail SET settlement_day=#{dateTime} WHERE store_id=#{storeId} " +
-            "AND (settlement_day = #{oldDay} OR (settlement_day IS NULL AND #{oldDay} IS NULL))")
-    int updateSettlementDayIfUnchanged(@Param("storeId") String storeId, @Param("oldDay") java.util.Date oldDay,
-                                       @Param("dateTime") DateTime dateTime);
+    @Update("UPDATE li_store_detail SET settlement_day=#{dateTime} WHERE store_id=#{storeId} "
+            + "AND (settlement_day = #{oldDay} OR (settlement_day IS NULL AND #{oldDay} IS NULL))")
+    int updateSettlementDayIfUnchanged(
+            @Param("storeId") String storeId, @Param("oldDay") java.util.Date oldDay, @Param("dateTime") Date dateTime);
 
     /**
      * 回滚结算日：仅当结算日仍是被本实例推进后的值时才回退，避免覆盖后续正常推进。
@@ -108,9 +109,12 @@ public interface StoreDetailMapper extends BaseMapper<StoreDetail> {
      * @param oldDay     需要恢复的旧结算日
      * @return 影响行数
      */
-    @Update("UPDATE li_store_detail SET settlement_day=#{oldDay} WHERE store_id=#{storeId} AND settlement_day=#{claimedDay}")
-    int revertSettlementDay(@Param("storeId") String storeId, @Param("claimedDay") DateTime claimedDay,
-                            @Param("oldDay") java.util.Date oldDay);
+    @Update(
+            "UPDATE li_store_detail SET settlement_day=#{oldDay} WHERE store_id=#{storeId} AND settlement_day=#{claimedDay}")
+    int revertSettlementDay(
+            @Param("storeId") String storeId,
+            @Param("claimedDay") Date claimedDay,
+            @Param("oldDay") java.util.Date oldDay);
 
     /**
      * 查看店铺营业执照信息
@@ -125,7 +129,8 @@ public interface StoreDetailMapper extends BaseMapper<StoreDetail> {
      * @param storeId 店铺ID
      * @return 店铺发货地址DTO
      */
-    @Select("select s.sales_consignor_name,s.sales_consignor_mobile,s.sales_consignor_address_id,s.sales_consignor_address_path,s.sales_consignor_detail "+
-            "from li_store_detail s  where s.store_id=#{storeId}")
+    @Select(
+            "select s.sales_consignor_name,s.sales_consignor_mobile,s.sales_consignor_address_id,s.sales_consignor_address_path,s.sales_consignor_detail "
+                    + "from li_store_detail s  where s.store_id=#{storeId}")
     StoreDeliverGoodsAddressDTO getStoreDeliverGoodsAddressDto(String storeId);
 }

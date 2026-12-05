@@ -1,20 +1,18 @@
 package cn.lili.modules.promotion.entity.dos;
 
-import cn.hutool.core.date.DateTime;
-import cn.hutool.core.date.DateUtil;
+import cn.lili.common.utils.DateUtil;
 import cn.lili.modules.promotion.entity.vos.SeckillVO;
 import cn.lili.modules.promotion.tools.PromotionTools;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
+import java.util.Date;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
 import org.springframework.beans.BeanUtils;
-
-import java.util.Date;
 
 /**
  * 秒杀活动实体类
@@ -54,13 +52,13 @@ public class Seckill extends BasePromotions {
     private Integer goodsNum;
 
     public Seckill(int day, String hours, String seckillRule) {
-        //默认创建*天后的秒杀活动
-        DateTime dateTime = DateUtil.beginOfDay(DateUtil.offsetDay(new Date(), day));
+        // 默认创建*天后的秒杀活动
+        Date dateTime = DateUtil.beginOfDay(DateUtil.offsetDay(new Date(), day));
         this.applyEndTime = dateTime;
         this.hours = hours;
         this.seckillRule = seckillRule;
         this.goodsNum = 0;
-        //BasePromotion
+        // BasePromotion
         this.setStoreName(PromotionTools.PLATFORM_NAME);
         this.setStoreId(PromotionTools.PLATFORM_ID);
         this.setPromotionName(DateUtil.formatDate(dateTime) + " 秒杀活动");

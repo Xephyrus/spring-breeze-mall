@@ -1,7 +1,7 @@
 package cn.lili.modules.goods.entity.dto;
 
-import cn.hutool.core.date.DateUtil;
 import cn.lili.common.utils.CollUtils;
+import cn.lili.common.utils.DateUtil;
 import cn.lili.common.utils.StringUtils;
 import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.PageVO;

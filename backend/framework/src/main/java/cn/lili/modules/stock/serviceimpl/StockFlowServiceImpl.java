@@ -1,6 +1,6 @@
 package cn.lili.modules.stock.serviceimpl;
 
-import cn.hutool.core.date.DateUtil;
+import cn.lili.common.utils.DateUtil;
 import cn.lili.common.utils.Strings;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.mapper.GoodsSkuMapper;

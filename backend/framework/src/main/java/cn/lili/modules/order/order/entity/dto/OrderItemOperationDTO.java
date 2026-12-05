@@ -1,7 +1,7 @@
 package cn.lili.modules.order.order.entity.dto;
 
-import cn.hutool.core.date.DateTime;
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.util.Date;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -17,7 +17,7 @@ import lombok.NoArgsConstructor;
 public class OrderItemOperationDTO {
 
     @Schema(description = "订单完成时间")
-    DateTime receiveTime;
+    Date receiveTime;
 
     @Schema(description = "订单售后状态")
     String afterSaleStatus;
@@ -27,5 +27,4 @@ public class OrderItemOperationDTO {
 
     @Schema(description = "订单投诉状态")
     String complainStatus;
-
 }

@@ -1,6 +1,5 @@
 package cn.lili.modules.wallet.serviceimpl;
 
-import cn.hutool.core.date.DateTime;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
@@ -115,7 +114,7 @@ public class RechargeServiceImpl extends ServiceImpl<RechargeMapper, Recharge> i
             // 将此账单支付状态更改为已支付
             recharge.setPayStatus(PayStatusEnum.PAID.name());
             recharge.setReceivableNo(receivableNo);
-            recharge.setPayTime(new DateTime());
+            recharge.setPayTime(new Date());
             recharge.setRechargeWay(paymentMethod);
             // 执行保存操作
             this.updateById(recharge);

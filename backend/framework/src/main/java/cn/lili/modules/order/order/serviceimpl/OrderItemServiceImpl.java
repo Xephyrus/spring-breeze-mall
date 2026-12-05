@@ -1,6 +1,5 @@
 package cn.lili.modules.order.order.serviceimpl;
 
-import cn.hutool.core.date.DateTime;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.utils.Strings;
@@ -17,6 +16,7 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
+import java.util.Date;
 import java.util.List;
 import org.springframework.stereotype.Service;
 
@@ -116,7 +116,7 @@ public class OrderItemServiceImpl extends ServiceImpl<OrderItemMapper, OrderItem
     }
 
     @Override
-    public void expiredAfterSaleStatus(DateTime expiredTime) {
+    public void expiredAfterSaleStatus(Date expiredTime) {
         // 更新订单项售后状态
         this.baseMapper.expiredAfterSaleStatus(expiredTime);
         // 更新订单项售后状态执行

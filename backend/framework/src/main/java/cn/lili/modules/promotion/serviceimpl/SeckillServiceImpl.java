@@ -1,12 +1,10 @@
 package cn.lili.modules.promotion.serviceimpl;
 
-import cn.hutool.core.date.DatePattern;
-import cn.hutool.core.date.DateTime;
-import cn.hutool.core.date.DateUtil;
 import cn.lili.common.enums.PromotionTypeEnum;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.properties.RocketmqCustomProperties;
+import cn.lili.common.utils.DateUtil;
 import cn.lili.common.utils.Numbers;
 import cn.lili.common.utils.SettingValues;
 import cn.lili.common.utils.Strings;
@@ -97,7 +95,7 @@ public class SeckillServiceImpl extends AbstractPromotionsServiceImpl<SeckillMap
 
     @Override
     public long getApplyNum() {
-        DateTime now = DateUtil.date();
+        Date now = DateUtil.date();
         LambdaQueryWrapper<Seckill> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.ge(Seckill::getApplyEndTime, now);
         queryWrapper.le(Seckill::getStartTime, now);
@@ -217,8 +215,8 @@ public class SeckillServiceImpl extends AbstractPromotionsServiceImpl<SeckillMap
             Integer[] split = Numbers.toIntArray(promotions.getHours().split(","));
             Arrays.sort(split);
             String startTimeStr =
-                    DateUtil.format(promotions.getStartTime(), DatePattern.NORM_DATE_PATTERN) + " " + split[0] + ":00";
-            promotions.setStartTime(DateUtil.parse(startTimeStr, DatePattern.NORM_DATETIME_MINUTE_PATTERN));
+                    DateUtil.format(promotions.getStartTime(), DateUtil.NORM_DATE_PATTERN) + " " + split[0] + ":00";
+            promotions.setStartTime(DateUtil.parse(startTimeStr, DateUtil.NORM_DATETIME_MINUTE_PATTERN));
             promotions.setEndTime(DateUtil.endOfDay(promotions.getStartTime()));
         }
     }

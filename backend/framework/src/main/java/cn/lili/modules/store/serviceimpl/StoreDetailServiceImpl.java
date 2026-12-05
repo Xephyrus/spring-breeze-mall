@@ -1,6 +1,5 @@
 package cn.lili.modules.store.serviceimpl;
 
-import cn.hutool.core.date.DateTime;
 import cn.lili.cache.Cache;
 import cn.lili.cache.CachePrefix;
 import cn.lili.common.properties.RocketmqCustomProperties;
@@ -165,18 +164,18 @@ public class StoreDetailServiceImpl extends ServiceImpl<StoreDetailMapper, Store
      * @param dateTime 结算日
      */
     @Override
-    public void updateSettlementDay(String storeId, DateTime dateTime) {
+    public void updateSettlementDay(String storeId, Date dateTime) {
         this.removeCache(storeId);
         this.baseMapper.updateSettlementDay(storeId, dateTime);
     }
 
     @Override
-    public boolean claimSettlementDay(String storeId, java.util.Date oldDay, DateTime newDay) {
+    public boolean claimSettlementDay(String storeId, java.util.Date oldDay, Date newDay) {
         return this.baseMapper.updateSettlementDayIfUnchanged(storeId, oldDay, newDay) > 0;
     }
 
     @Override
-    public void revertSettlementDay(String storeId, DateTime claimedDay, java.util.Date oldDay) {
+    public void revertSettlementDay(String storeId, Date claimedDay, java.util.Date oldDay) {
         this.baseMapper.revertSettlementDay(storeId, claimedDay, oldDay);
     }
 

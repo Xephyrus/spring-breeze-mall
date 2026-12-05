@@ -1,8 +1,8 @@
 package cn.lili.modules.order.order.entity.dos;
 
-import cn.hutool.core.date.DateUtil;
 import cn.lili.common.utils.BeanUtil;
 import cn.lili.common.utils.CurrencyUtil;
+import cn.lili.common.utils.DateUtil;
 import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.SnowFlake;
 import cn.lili.common.utils.Strings;

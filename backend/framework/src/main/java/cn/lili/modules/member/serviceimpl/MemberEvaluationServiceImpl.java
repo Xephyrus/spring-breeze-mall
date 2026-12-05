@@ -1,7 +1,5 @@
 package cn.lili.modules.member.serviceimpl;
 
-import cn.hutool.core.date.DateTime;
-import cn.hutool.core.date.DateUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.enums.SwitchEnum;
 import cn.lili.common.event.TransactionCommitSendMQEvent;
@@ -11,6 +9,7 @@ import cn.lili.common.security.context.UserContext;
 import cn.lili.common.security.enums.UserEnums;
 import cn.lili.common.sensitive.SensitiveFilterScene;
 import cn.lili.common.sensitive.SensitiveWordsHelper;
+import cn.lili.common.utils.DateUtil;
 import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.Strings;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
@@ -41,6 +40,7 @@ import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
@@ -259,7 +259,7 @@ public class MemberEvaluationServiceImpl extends ServiceImpl<MemberEvaluationMap
     @Override
     public long todayMemberEvaluation() {
         return this.count(new LambdaQueryWrapper<MemberEvaluation>()
-                .ge(MemberEvaluation::getCreateTime, DateUtil.beginOfDay(new DateTime())));
+                .ge(MemberEvaluation::getCreateTime, DateUtil.beginOfDay(new Date())));
     }
 
     @Override
@@ -285,7 +285,7 @@ public class MemberEvaluationServiceImpl extends ServiceImpl<MemberEvaluationMap
     }
 
     @Override
-    public List<Map<String, Object>> memberEvaluationNum(DateTime startDate, DateTime endDate) {
+    public List<Map<String, Object>> memberEvaluationNum(Date startDate, Date endDate) {
         return this.baseMapper.memberEvaluationNum(
                 new QueryWrapper<MemberEvaluation>().between("create_time", startDate, endDate));
     }

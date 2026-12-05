@@ -1,6 +1,6 @@
 package cn.lili.modules.distribution.serviceimpl;
 
-import cn.hutool.core.date.DateUtil;
+import cn.lili.common.utils.DateUtil;
 import cn.lili.common.utils.Ids;
 import cn.lili.common.utils.Strings;
 import cn.lili.modules.distribution.entity.dos.DistributionShareEvent;

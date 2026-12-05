@@ -1,11 +1,11 @@
 package cn.lili.timetask.handler.impl.goods;
 
-import cn.hutool.core.date.DateTime;
-import cn.hutool.core.date.DateUtil;
+import cn.lili.common.utils.DateUtil;
 import cn.lili.common.utils.Numbers;
 import cn.lili.modules.goods.service.GoodsService;
 import cn.lili.modules.member.service.MemberEvaluationService;
 import cn.lili.timetask.handler.EveryDayExecute;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
@@ -36,8 +36,7 @@ public class GoodsExecute implements EveryDayExecute {
     public void execute() {
 
         // 查询上次统计到本次的评价数量
-        List<Map<String, Object>> list =
-                memberEvaluationService.memberEvaluationNum(DateUtil.yesterday(), new DateTime());
+        List<Map<String, Object>> list = memberEvaluationService.memberEvaluationNum(DateUtil.yesterday(), new Date());
 
         for (Map<String, Object> map : list) {
             goodsService.addGoodsCommentNum(

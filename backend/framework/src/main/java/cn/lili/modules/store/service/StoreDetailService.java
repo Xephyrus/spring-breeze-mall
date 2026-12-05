@@ -1,6 +1,5 @@
 package cn.lili.modules.store.service;
 
-import cn.hutool.core.date.DateTime;
 import cn.lili.modules.store.entity.dos.Store;
 import cn.lili.modules.store.entity.dos.StoreDetail;
 import cn.lili.modules.store.entity.dto.*;
@@ -9,7 +8,7 @@ import cn.lili.modules.store.entity.vos.StoreDetailVO;
 import cn.lili.modules.store.entity.vos.StoreManagementCategoryVO;
 import cn.lili.modules.store.entity.vos.StoreOtherVO;
 import com.baomidou.mybatisplus.spring.service.IService;
-
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -127,7 +126,7 @@ public interface StoreDetailService extends IService<StoreDetail> {
      * @param storeId  店铺ID
      * @param dateTime 结算日
      */
-    void updateSettlementDay(String storeId, DateTime dateTime);
+    void updateSettlementDay(String storeId, Date dateTime);
 
     /**
      * 条件推进结算日，抢到推进权的实例才继续生成结算单。
@@ -137,7 +136,7 @@ public interface StoreDetailService extends IService<StoreDetail> {
      * @param newDay   新的结算日
      * @return true 表示本次推进成功
      */
-    boolean claimSettlementDay(String storeId, java.util.Date oldDay, DateTime newDay);
+    boolean claimSettlementDay(String storeId, java.util.Date oldDay, Date newDay);
 
     /**
      * 回滚结算日，结算单生成失败时保证下一轮还能补。
@@ -146,8 +145,7 @@ public interface StoreDetailService extends IService<StoreDetail> {
      * @param claimedDay 本实例推进后的结算日
      * @param oldDay     需要恢复的旧结算日
      */
-    void revertSettlementDay(String storeId, DateTime claimedDay, java.util.Date oldDay);
-
+    void revertSettlementDay(String storeId, Date claimedDay, java.util.Date oldDay);
 
     /**
      * 获取当前登录店铺发件地址

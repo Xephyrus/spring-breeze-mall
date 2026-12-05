@@ -1,6 +1,5 @@
 package cn.lili.modules.store.serviceimpl;
 
-import cn.hutool.core.date.DateTime;
 import cn.lili.cache.Cache;
 import cn.lili.cache.CachePrefix;
 import cn.lili.common.enums.ResultCode;
@@ -45,6 +44,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.Objects;
 import lombok.RequiredArgsConstructor;
@@ -211,7 +211,7 @@ public class StoreServiceImpl extends ServiceImpl<StoreMapper, Store> implements
             // 设定商家的结算日
             storeDetailService.update(new LambdaUpdateWrapper<StoreDetail>()
                     .eq(StoreDetail::getStoreId, id)
-                    .set(StoreDetail::getSettlementDay, new DateTime()));
+                    .set(StoreDetail::getSettlementDay, new Date()));
         } else {
             store.setStoreDisable(StoreStatusEnum.REFUSED.value());
         }

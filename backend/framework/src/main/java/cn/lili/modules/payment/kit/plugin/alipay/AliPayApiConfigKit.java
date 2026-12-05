@@ -1,9 +1,9 @@
 package cn.lili.modules.payment.kit.plugin.alipay;
 
-import cn.hutool.core.date.DateUtil;
-import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.utils.DateUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.SpringContextUtil;
 import cn.lili.modules.system.entity.dos.Setting;
 import cn.lili.modules.system.entity.dto.payment.AlipayPaymentSetting;
@@ -12,7 +12,6 @@ import cn.lili.modules.system.service.SettingService;
 import com.alipay.api.AlipayApiException;
 import com.alipay.api.CertAlipayRequest;
 import com.alipay.api.DefaultAlipayClient;
-
 import java.util.Date;
 
 /**
@@ -46,7 +45,7 @@ public class AliPayApiConfigKit {
      */
     public static synchronized DefaultAlipayClient getAliPayApiConfig() throws AlipayApiException {
         Date date = new Date();
-        //如果过期，则重新构建
+        // 如果过期，则重新构建
         if (nextRebuildDate == null || date.after(nextRebuildDate)) {
             return rebuild();
         }
@@ -73,7 +72,7 @@ public class AliPayApiConfigKit {
         certAlipayRequest.setAlipayPublicCertPath(setting.getAlipayPublicCertPath());
         certAlipayRequest.setRootCertPath(setting.getRootCertPath());
         defaultAlipayClient = new DefaultAlipayClient(certAlipayRequest);
-        nextRebuildDate = DateUtil.date(System.currentTimeMillis()+ refreshInterval);
+        nextRebuildDate = DateUtil.date(System.currentTimeMillis() + refreshInterval);
         return defaultAlipayClient;
     }
 }

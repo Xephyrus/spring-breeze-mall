@@ -1,6 +1,6 @@
 package cn.lili.modules.store.entity.vos;
 
-import cn.hutool.core.date.DateUtil;
+import cn.lili.common.utils.DateUtil;
 import cn.lili.common.utils.StringUtils;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.store.entity.enums.StoreStatusEnum;
@@ -8,7 +8,6 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-
 
 /**
  * 店铺搜索参数VO
@@ -53,9 +52,11 @@ public class StoreSearchParams extends PageVO {
         if (StringUtils.isNotEmpty(storeDisable)) {
             queryWrapper.eq("store_disable", storeDisable);
         } else {
-            queryWrapper.and(Wrapper -> Wrapper.eq("store_disable", StoreStatusEnum.OPEN.name()).or().eq("store_disable", StoreStatusEnum.CLOSED.name()));
+            queryWrapper.and(Wrapper -> Wrapper.eq("store_disable", StoreStatusEnum.OPEN.name())
+                    .or()
+                    .eq("store_disable", StoreStatusEnum.CLOSED.name()));
         }
-        //按时间查询
+        // 按时间查询
         if (StringUtils.isNotEmpty(startDate)) {
             queryWrapper.ge("create_time", DateUtil.parse(startDate));
         }

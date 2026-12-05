@@ -1,6 +1,5 @@
 package cn.lili.modules.store.serviceimpl;
 
-import cn.hutool.core.date.DateTime;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.context.UserContext;
@@ -53,7 +52,7 @@ public class BillServiceImpl extends ServiceImpl<BillMapper, Bill> implements Bi
 
     @Override
     @Transactional(propagation = Propagation.REQUIRED, rollbackFor = Exception.class)
-    public void createBill(String storeId, Date startTime, DateTime endTime) {
+    public void createBill(String storeId, Date startTime, Date endTime) {
 
         // 幂等：同一店铺 + 同一结算周期起点只允许存在一张结算单。
         // 定时任务和运营手工触发可能落在同一天（或进程在「建单」与「推进结算日」之间崩溃后重跑），
@@ -103,7 +102,7 @@ public class BillServiceImpl extends ServiceImpl<BillMapper, Bill> implements Bi
      * @param startTime 开始时间
      * @param endTime   结束时间
      */
-    private void initBillPrice(Bill bill, String storeId, Date startTime, DateTime endTime) {
+    private void initBillPrice(Bill bill, String storeId, Date startTime, Date endTime) {
 
         // 退款结算信息
         Bill refundBill = storeFlowService.getRefundBill(BillSearchParams.builder()

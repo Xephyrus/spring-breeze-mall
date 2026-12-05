@@ -1,6 +1,5 @@
 package cn.lili.modules.member.service;
 
-import cn.hutool.core.date.DateTime;
 import cn.lili.modules.member.entity.dos.MemberEvaluation;
 import cn.lili.modules.member.entity.dto.EvaluationQueryParams;
 import cn.lili.modules.member.entity.dto.MemberEvaluationDTO;
@@ -10,7 +9,7 @@ import cn.lili.modules.member.entity.vo.MemberEvaluationVO;
 import cn.lili.modules.member.entity.vo.StoreRatingVO;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.spring.service.IService;
-
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
@@ -125,8 +124,7 @@ public interface MemberEvaluationService extends IService<MemberEvaluation> {
      */
     long getEvaluationCount(EvaluationQueryParams evaluationQueryParams);
 
-    List<Map<String, Object>> memberEvaluationNum(DateTime startDate, DateTime endDate);
+    List<Map<String, Object>> memberEvaluationNum(Date startDate, Date endDate);
 
     StoreRatingVO getStoreRatingVO(String storeId, String status);
-
 }

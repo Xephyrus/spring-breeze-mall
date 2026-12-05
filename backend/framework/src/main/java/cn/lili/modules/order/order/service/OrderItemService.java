@@ -1,13 +1,12 @@
 package cn.lili.modules.order.order.service;
 
-import cn.hutool.core.date.DateTime;
 import cn.lili.modules.order.order.entity.dos.OrderItem;
 import cn.lili.modules.order.order.entity.dto.OrderItemOperationDTO;
 import cn.lili.modules.order.order.entity.enums.CommentStatusEnum;
 import cn.lili.modules.order.order.entity.enums.OrderComplaintStatusEnum;
 import cn.lili.modules.order.order.entity.enums.OrderItemAfterSaleStatusEnum;
 import com.baomidou.mybatisplus.spring.service.IService;
-
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -59,7 +58,8 @@ public interface OrderItemService extends IService<OrderItem> {
      * @param complainId         订单交易投诉ID
      * @param complainStatusEnum 修改状态
      */
-    void updateOrderItemsComplainStatus(String orderSn, String skuId, String complainId, OrderComplaintStatusEnum complainStatusEnum);
+    void updateOrderItemsComplainStatus(
+            String orderSn, String skuId, String complainId, OrderComplaintStatusEnum complainStatusEnum);
 
     /**
      * 根据子订单编号获取子订单信息
@@ -96,5 +96,5 @@ public interface OrderItemService extends IService<OrderItem> {
      * 更新子订单售后状态为过期
      * @param expiredTime 过期时间
      */
-    void expiredAfterSaleStatus(DateTime expiredTime);
+    void expiredAfterSaleStatus(Date expiredTime);
 }

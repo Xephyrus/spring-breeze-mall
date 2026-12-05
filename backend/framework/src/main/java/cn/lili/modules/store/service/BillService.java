@@ -1,15 +1,13 @@
 package cn.lili.modules.store.service;
 
-import cn.hutool.core.date.DateTime;
 import cn.lili.modules.store.entity.dos.Bill;
 import cn.lili.modules.store.entity.dto.BillSearchParams;
 import cn.lili.modules.store.entity.vos.BillListVO;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.spring.service.IService;
-import org.springframework.cache.annotation.CacheConfig;
-
 import jakarta.servlet.http.HttpServletResponse;
 import java.util.Date;
+import org.springframework.cache.annotation.CacheConfig;
 
 /**
  * 结算单业务层
@@ -27,8 +25,7 @@ public interface BillService extends IService<Bill> {
      * @param startTime 开始时间
      * @param endTime   结束时间
      */
-    void createBill(String storeId, Date startTime, DateTime endTime);
-
+    void createBill(String storeId, Date startTime, Date endTime);
 
     /**
      * 立即结算

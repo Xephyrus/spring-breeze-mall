@@ -1,10 +1,10 @@
 package cn.lili.modules.appointment.support;
 
-import cn.hutool.core.date.DateUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.utils.CollUtils;
 import cn.lili.common.utils.CurrencyUtil;
+import cn.lili.common.utils.DateUtil;
 import cn.lili.common.utils.SnowFlake;
 import cn.lili.common.utils.SpringContextUtil;
 import cn.lili.common.utils.Strings;
@@ -294,7 +294,7 @@ public class AppointmentAfterSaleSupport {
             if (!start.after(now)) {
                 continue;
             }
-            long hours = DateUtil.between(now, start, cn.hutool.core.date.DateUnit.HOUR);
+            long hours = DateUtil.betweenHours(now, start);
             if (hours > cfg.getServiceStartRemindMemberHours() || hours <= 0) {
                 continue;
             }
