@@ -1,7 +1,7 @@
 package cn.lili.modules.order.order.entity.vo;
 
-import cn.lili.common.utils.BeanUtil;
 import cn.lili.common.utils.Strings;
+import cn.lili.modules.order.convert.OrderConvertMapper;
 import cn.lili.modules.order.order.entity.dos.OrderPackage;
 import cn.lili.modules.order.order.entity.dos.OrderPackageItem;
 import cn.lili.modules.order.order.entity.enums.FulfillmentModeEnum;
@@ -77,7 +77,7 @@ public class OrderPackageVO implements Serializable {
     private Boolean logisticsRequired;
 
     public OrderPackageVO(OrderPackage orderPackage) {
-        BeanUtil.copyProperties(orderPackage, this);
+        OrderConvertMapper.INSTANCE.copyPackage(orderPackage, this);
         if (this.logisticsTime == null) {
             this.logisticsTime = orderPackage.getLogisticsTime();
         }

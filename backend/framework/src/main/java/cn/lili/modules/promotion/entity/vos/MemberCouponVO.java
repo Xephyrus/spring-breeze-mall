@@ -1,6 +1,6 @@
 package cn.lili.modules.promotion.entity.vos;
 
-import cn.lili.common.utils.BeanUtil;
+import cn.lili.modules.promotion.convert.PromotionConvertMapper;
 import cn.lili.modules.promotion.entity.dos.MemberCoupon;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
@@ -28,8 +28,7 @@ public class MemberCouponVO extends MemberCoupon {
     private String reason;
 
     public MemberCouponVO(MemberCoupon memberCoupon, String reason) {
-        BeanUtil.copyProperties(memberCoupon, this);
+        PromotionConvertMapper.INSTANCE.copyMemberCoupon(memberCoupon, this);
         this.reason = reason;
     }
-
 }

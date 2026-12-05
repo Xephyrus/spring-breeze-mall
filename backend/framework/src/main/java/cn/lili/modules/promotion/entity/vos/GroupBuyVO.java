@@ -1,13 +1,12 @@
 package cn.lili.modules.promotion.entity.vos;
 
+import cn.lili.modules.promotion.convert.PromotionConvertMapper;
 import cn.lili.modules.promotion.entity.dos.GroupBuy;
 import cn.lili.modules.promotion.entity.dos.PromotionGoods;
+import java.util.List;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
-import org.springframework.beans.BeanUtils;
-
-import java.util.List;
 
 /**
  * 拼团视图对象
@@ -25,6 +24,6 @@ public class GroupBuyVO extends GroupBuy {
     private List<PromotionGoods> promotionGoodsList;
 
     public GroupBuyVO(GroupBuy groupBuy) {
-        BeanUtils.copyProperties(groupBuy, this);
+        PromotionConvertMapper.INSTANCE.copyGroupBuy(groupBuy, this);
     }
 }

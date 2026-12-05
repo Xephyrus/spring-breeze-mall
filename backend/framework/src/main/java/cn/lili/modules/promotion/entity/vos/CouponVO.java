@@ -1,15 +1,14 @@
 package cn.lili.modules.promotion.entity.vos;
 
+import cn.lili.modules.promotion.convert.PromotionConvertMapper;
 import cn.lili.modules.promotion.entity.dos.Coupon;
 import cn.lili.modules.promotion.entity.dos.PromotionGoods;
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.util.List;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
-import org.springframework.beans.BeanUtils;
-
-import java.util.List;
 
 /**
  * 优惠券视图对象
@@ -36,6 +35,6 @@ public class CouponVO extends Coupon {
         if (coupon == null) {
             return;
         }
-        BeanUtils.copyProperties(coupon, this);
+        PromotionConvertMapper.INSTANCE.copyCoupon(coupon, this);
     }
 }

@@ -1,10 +1,10 @@
 package cn.lili.modules.order.order.entity.vo;
 
+import cn.lili.modules.order.convert.OrderConvertMapper;
 import cn.lili.modules.order.order.entity.dos.Order;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-import org.springframework.beans.BeanUtils;
 
 /**
  * 订单详情中的订单展示对象，保留原响应结构并承载从兑换流水读取的提货卡关联。
@@ -26,7 +26,7 @@ public class OrderInfoVO extends Order {
      * @param pickupCardId 原兑换流水中的凭据 ID，非提货订单为空
      */
     public OrderInfoVO(Order order, String pickupCardId) {
-        BeanUtils.copyProperties(order, this);
+        OrderConvertMapper.INSTANCE.copyOrderInfo(order, this);
         this.setPriceDetail(order.getPriceDetail());
         this.pickupCardId = pickupCardId;
     }

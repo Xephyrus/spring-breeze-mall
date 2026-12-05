@@ -81,6 +81,7 @@ JDK 25 工具链验证结论（踩坑记录）：
 | 冗余注解 | `@RequiredArgsConstructor(onConstructor = @__(@Autowired))` 5 处简化为 `@RequiredArgsConstructor`；清理 `SystemLogAspect` 里注释掉的字段 |
 | promotion 抽象基类 | `AbstractPromotionsServiceImpl` 3 个依赖改 protected 构造器；7 个子类全部生成显式构造器并 `super(...)`，自有依赖逐个赋值 |
 | cart/member support 收尾 | 7 个 support 类全部迁移：给 `CartServiceImpl` 补 9 个依赖、`MemberServiceImpl` 补 3 个依赖，回退分支改为传全参；support 的「显式全参构造 + 空无参构造」组合删掉无参部分 |
+| MapStruct 第 4 批：VO 构造器 | 新增 `OrderConvertMapper`(4) + `PromotionConvertMapper`(4)，替换 8 个 VO 构造器里的反射拷贝；**106 → 98**；SpotBugs 221 → 218 |
 | MapStruct 第 3 批：store | 新增 `StoreConvertMapper`（9 个方法，局部更新显式声明 `unmappedTargetPolicy=IGNORE`），替换 `StoreServiceImpl`(8) + `StoreDetailServiceImpl`(1) + `StoreManagementCategoryVO`(1)；**117 → 106** |
 | MapStruct 第 2 批：appointment | 同一个 mapper 扩到 10 个方法，替换 6 个文件的 10 处 `copyProperties`；**127 → 117** |
 | MapStruct 专项启动 | 接入 `mapstruct 1.6.3` + `lombok-mapstruct-binding`（父 pom 处理器链）；新增 `AppointmentConvertMapper` 并替换 `AppointmentGoodsMetadataSupport` 的 3 处 `BeanUtil.copyProperties`；**128 → 127**（试点） |

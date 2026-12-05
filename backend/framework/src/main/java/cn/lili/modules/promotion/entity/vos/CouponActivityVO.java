@@ -1,13 +1,12 @@
 package cn.lili.modules.promotion.entity.vos;
 
-import cn.lili.common.utils.BeanUtil;
+import cn.lili.modules.promotion.convert.PromotionConvertMapper;
 import cn.lili.modules.promotion.entity.dos.CouponActivity;
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.util.List;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
-
-import java.util.List;
 
 /**
  * 优惠券活动VO
@@ -24,7 +23,7 @@ public class CouponActivityVO extends CouponActivity {
     private List<CouponActivityItemVO> couponActivityItems;
 
     public CouponActivityVO(CouponActivity couponActivity, List<CouponActivityItemVO> couponActivityItemVOS) {
-        BeanUtil.copyProperties(couponActivity, this);
+        PromotionConvertMapper.INSTANCE.copyCouponActivity(couponActivity, this);
         this.couponActivityItems = couponActivityItemVOS;
     }
 }
