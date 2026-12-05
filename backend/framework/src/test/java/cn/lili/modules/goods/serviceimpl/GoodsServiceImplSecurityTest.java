@@ -1,45 +1,5 @@
 package cn.lili.modules.goods.serviceimpl;
 
-import cn.lili.cache.Cache;
-import cn.lili.modules.goods.support.GoodsStoreMarketSupport;
-import cn.lili.modules.goods.support.GoodsSkuStatusSupport;
-import cn.lili.common.enums.ResultCode;
-import cn.lili.common.exception.ServiceException;
-import cn.lili.common.security.AuthUser;
-import cn.lili.common.security.context.UserContext;
-import cn.lili.common.security.enums.UserEnums;
-import cn.lili.modules.goods.entity.dos.Goods;
-import cn.lili.modules.goods.entity.dto.GoodsOperationDTO;
-import cn.lili.modules.goods.entity.enums.GoodsStatusEnum;
-import cn.lili.modules.goods.entity.enums.GoodsTypeEnum;
-import cn.lili.modules.goods.service.GoodsSkuService;
-import cn.lili.modules.goods.mapper.GoodsMapper;
-import cn.lili.modules.goods.support.GoodsSkuReadSupport;
-import cn.lili.modules.store.entity.dos.FreightTemplate;
-import cn.lili.modules.store.entity.vos.StoreVO;
-import cn.lili.modules.store.service.FreightTemplateService;
-import cn.lili.modules.store.service.StoreService;
-import cn.lili.modules.system.entity.dos.Setting;
-import cn.lili.modules.system.entity.dto.GoodsSetting;
-import cn.lili.modules.system.entity.enums.SettingEnum;
-import cn.lili.modules.system.service.SettingService;
-import cn.lili.common.utils.JsonUtil;
-import com.baomidou.mybatisplus.core.MybatisConfiguration;
-import com.baomidou.mybatisplus.core.conditions.Wrapper;
-import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
-import org.apache.ibatis.builder.MapperBuilderAssistant;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
-import org.springframework.test.util.ReflectionTestUtils;
-
-import java.util.Date;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
@@ -48,6 +8,45 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.when;
+
+import cn.lili.cache.Cache;
+import cn.lili.common.enums.ResultCode;
+import cn.lili.common.exception.ServiceException;
+import cn.lili.common.security.AuthUser;
+import cn.lili.common.security.context.UserContext;
+import cn.lili.common.security.enums.UserEnums;
+import cn.lili.common.utils.JsonUtil;
+import cn.lili.modules.goods.entity.dos.Goods;
+import cn.lili.modules.goods.entity.dto.GoodsOperationDTO;
+import cn.lili.modules.goods.entity.enums.GoodsStatusEnum;
+import cn.lili.modules.goods.entity.enums.GoodsTypeEnum;
+import cn.lili.modules.goods.mapper.GoodsMapper;
+import cn.lili.modules.goods.service.GoodsSkuService;
+import cn.lili.modules.goods.support.GoodsSkuReadSupport;
+import cn.lili.modules.goods.support.GoodsSkuStatusSupport;
+import cn.lili.modules.goods.support.GoodsStoreMarketSupport;
+import cn.lili.modules.store.entity.dos.FreightTemplate;
+import cn.lili.modules.store.entity.vos.StoreVO;
+import cn.lili.modules.store.service.FreightTemplateService;
+import cn.lili.modules.store.service.StoreService;
+import cn.lili.modules.system.entity.dos.Setting;
+import cn.lili.modules.system.entity.dto.GoodsSetting;
+import cn.lili.modules.system.entity.enums.SettingEnum;
+import cn.lili.modules.system.service.SettingService;
+import com.baomidou.mybatisplus.core.MybatisConfiguration;
+import com.baomidou.mybatisplus.core.conditions.Wrapper;
+import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import org.apache.ibatis.builder.MapperBuilderAssistant;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.mockito.MockedStatic;
+import org.springframework.test.util.ReflectionTestUtils;
 
 /**
  * 商品服务越权防护单元测试，覆盖商家跨店铺编辑商品、批量设置运费模板及定时上下架的安全隔离校验。
@@ -80,7 +79,9 @@ class GoodsServiceImplSecurityTest {
 
     @BeforeEach
     void setUp() {
-        goodsService = spy(new GoodsServiceImpl());
+        goodsService = spy(new GoodsServiceImpl(
+                null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null,
+                null, null));
         skuReads = mock(GoodsSkuReadSupport.class);
         goodsMapper = mock(GoodsMapper.class);
         ReflectionTestUtils.setField(goodsService, "baseMapper", goodsMapper);
@@ -107,12 +108,22 @@ class GoodsServiceImplSecurityTest {
         storeVO.setStoreName("Current Store");
         storeVO.setSelfOperated(false);
         when(storeService.getStoreDetail()).thenReturn(storeVO);
-        ReflectionTestUtils.setField(goodsService, "goodsVOAssembler",
+        ReflectionTestUtils.setField(
+                goodsService,
+                "goodsVOAssembler",
                 new cn.lili.modules.goods.support.GoodsVOAssembler(goodsMapper, null, skuReads, null, null, cache));
-        ReflectionTestUtils.setField(goodsService, "goodsMarketAuditManager",
-                new cn.lili.modules.goods.support.GoodsMarketAuditManager(goodsMapper,
-                        new GoodsStoreMarketSupport(goodsMapper, mock(GoodsSkuStatusSupport.class)), goodsSkuService,
-                        cache, null, null, null, null));
+        ReflectionTestUtils.setField(
+                goodsService,
+                "goodsMarketAuditManager",
+                new cn.lili.modules.goods.support.GoodsMarketAuditManager(
+                        goodsMapper,
+                        new GoodsStoreMarketSupport(goodsMapper, mock(GoodsSkuStatusSupport.class)),
+                        goodsSkuService,
+                        cache,
+                        null,
+                        null,
+                        null,
+                        null));
     }
 
     private AuthUser currentStoreUser() {
@@ -157,8 +168,8 @@ class GoodsServiceImplSecurityTest {
         try (MockedStatic<UserContext> userContext = mockStatic(UserContext.class)) {
             userContext.when(UserContext::getCurrentUser).thenReturn(currentStoreUser());
 
-            ServiceException exception = assertThrows(ServiceException.class,
-                    () -> goodsService.editGoods(dto, GOODS_ID));
+            ServiceException exception =
+                    assertThrows(ServiceException.class, () -> goodsService.editGoods(dto, GOODS_ID));
 
             assertThat(exception.getResultCode()).isEqualTo(ResultCode.USER_AUTHORITY_ERROR);
         }
@@ -180,8 +191,8 @@ class GoodsServiceImplSecurityTest {
         try (MockedStatic<UserContext> userContext = mockStatic(UserContext.class)) {
             userContext.when(UserContext::getCurrentUser).thenReturn(currentStoreUser());
 
-            ServiceException exception = assertThrows(ServiceException.class,
-                    () -> goodsService.freight(goodsIds, templateId));
+            ServiceException exception =
+                    assertThrows(ServiceException.class, () -> goodsService.freight(goodsIds, templateId));
 
             assertThat(exception.getResultCode()).isEqualTo(ResultCode.USER_AUTHORITY_ERROR);
         }
@@ -205,8 +216,10 @@ class GoodsServiceImplSecurityTest {
         try (MockedStatic<UserContext> userContext = mockStatic(UserContext.class)) {
             userContext.when(UserContext::getCurrentUser).thenReturn(currentStoreUser());
 
-            ServiceException exception = assertThrows(ServiceException.class,
-                    () -> goodsService.scheduleGoodsMarket(List.of("g-1", "g-2"), GoodsStatusEnum.UPPER, future, "定时上架"));
+            ServiceException exception = assertThrows(
+                    ServiceException.class,
+                    () -> goodsService.scheduleGoodsMarket(
+                            List.of("g-1", "g-2"), GoodsStatusEnum.UPPER, future, "定时上架"));
 
             assertThat(exception.getResultCode()).isEqualTo(ResultCode.USER_AUTHORITY_ERROR);
         }

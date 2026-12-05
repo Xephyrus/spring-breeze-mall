@@ -1,6 +1,5 @@
 package cn.lili.modules.goods.serviceimpl;
 
-import cn.lili.modules.goods.support.GoodsImportV2TemplateSupport;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
@@ -14,12 +13,9 @@ import cn.lili.modules.goods.service.GoodsImportV2Service;
 import cn.lili.modules.goods.service.GoodsService;
 import cn.lili.modules.goods.service.GoodsUnitService;
 import cn.lili.modules.goods.service.StoreGoodsLabelService;
+import cn.lili.modules.goods.support.GoodsImportV2TemplateSupport;
 import cn.lili.modules.store.service.FreightTemplateService;
 import cn.lili.modules.store.service.StoreDetailService;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.web.multipart.MultipartFile;
-
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.io.InputStream;
@@ -28,6 +24,9 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 /**
  * 商品批量导入v2业务层实现：解析多规格商品 Excel（第 1 行说明、第 2 行表头、第 3 行起数据），
@@ -41,24 +40,17 @@ import java.util.Map;
  * @since 2026-10-20
  */
 @Service
+@RequiredArgsConstructor
 public class GoodsImportV2ServiceImpl implements GoodsImportV2Service {
 
-    @Autowired
-    private CategoryService categoryService;
-    @Autowired
-    private CategoryBrandService categoryBrandService;
-    @Autowired
-    private FreightTemplateService freightTemplateService;
-    @Autowired
-    private GoodsUnitService goodsUnitService;
-    @Autowired
-    private StoreGoodsLabelService storeGoodsLabelService;
-    @Autowired
-    private GoodsService goodsService;
-    @Autowired
-    private BrandService brandService;
-    @Autowired
-    private StoreDetailService storeDetailService;
+    private final CategoryService categoryService;
+    private final CategoryBrandService categoryBrandService;
+    private final FreightTemplateService freightTemplateService;
+    private final GoodsUnitService goodsUnitService;
+    private final StoreGoodsLabelService storeGoodsLabelService;
+    private final GoodsService goodsService;
+    private final BrandService brandService;
+    private final StoreDetailService storeDetailService;
 
     /**
      * 模板列数（A-T 共 20 列）
@@ -109,8 +101,8 @@ public class GoodsImportV2ServiceImpl implements GoodsImportV2Service {
         }
         GroupingResult grouping = splitValidGroups(rows);
         if (grouping.groups.size() > MAX_GOODS_COUNT) {
-            throw new ServiceException("单次最多导入" + MAX_GOODS_COUNT + "个商品（按商品序号计），当前文件共"
-                    + grouping.groups.size() + "个，请拆分后重试");
+            throw new ServiceException(
+                    "单次最多导入" + MAX_GOODS_COUNT + "个商品（按商品序号计），当前文件共" + grouping.groups.size() + "个，请拆分后重试");
         }
         GoodsImportResultVO result = new GoodsImportResultVO();
         result.getFailList().addAll(grouping.fails);
@@ -137,8 +129,15 @@ public class GoodsImportV2ServiceImpl implements GoodsImportV2Service {
 
     @Override
     public void downloadTemplate(HttpServletResponse response) {
-        GoodsImportV2TemplateSupport.downloadTemplate(response, currentStoreId(), categoryService,
-                storeGoodsLabelService, brandService, freightTemplateService, goodsUnitService, storeDetailService);
+        GoodsImportV2TemplateSupport.downloadTemplate(
+                response,
+                currentStoreId(),
+                categoryService,
+                storeGoodsLabelService,
+                brandService,
+                freightTemplateService,
+                goodsUnitService,
+                storeDetailService);
     }
 
     /**
@@ -148,8 +147,14 @@ public class GoodsImportV2ServiceImpl implements GoodsImportV2Service {
      * @return 商品操作 DTO
      */
     private GoodsOperationDTO buildGoodsOperationDTO(List<Row> rows) {
-        return GoodsImportV2DtoBuilder.buildGoodsOperationDTO(rows, categoryService, categoryBrandService,
-                freightTemplateService, goodsUnitService, storeGoodsLabelService, currentStoreId());
+        return GoodsImportV2DtoBuilder.buildGoodsOperationDTO(
+                rows,
+                categoryService,
+                categoryBrandService,
+                freightTemplateService,
+                goodsUnitService,
+                storeGoodsLabelService,
+                currentStoreId());
     }
 
     /**
@@ -191,8 +196,15 @@ public class GoodsImportV2ServiceImpl implements GoodsImportV2Service {
      * @return null 表示通过，否则返回失败原因
      */
     String validateGroup(Integer goodsNo, List<Row> rows) {
-        return GoodsImportV2Validator.validateGroup(goodsNo, rows, categoryService, categoryBrandService,
-                freightTemplateService, goodsUnitService, storeGoodsLabelService, currentStoreId());
+        return GoodsImportV2Validator.validateGroup(
+                goodsNo,
+                rows,
+                categoryService,
+                categoryBrandService,
+                freightTemplateService,
+                goodsUnitService,
+                storeGoodsLabelService,
+                currentStoreId());
     }
 
     /**

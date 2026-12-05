@@ -2,6 +2,7 @@ package cn.lili.modules.goods.serviceimpl;
 
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.cache.Cache;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.modules.goods.config.GoodsSearchParamRebuildConfig;
 import cn.lili.modules.goods.entity.dos.Goods;
 import cn.lili.modules.goods.entity.dos.GoodsSearchParam;
@@ -11,25 +12,22 @@ import cn.lili.modules.goods.mapper.GoodsMapper;
 import cn.lili.modules.goods.mapper.GoodsSearchParamMapper;
 import cn.lili.modules.goods.service.GoodsSearchParamService;
 import cn.lili.modules.goods.support.GoodsSearchParamParser;
-import cn.lili.common.utils.JsonUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.concurrent.TimeUnit;
 import lombok.extern.slf4j.Slf4j;
 import org.redisson.api.RLock;
 import org.redisson.api.RedissonClient;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
-
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.concurrent.TimeUnit;
 
 /**
  * 商品参数倒排：写侧按 goods_id 物理删除后重建；全量重建走专用单线程执行器。
@@ -57,23 +55,35 @@ public class GoodsSearchParamServiceImpl extends ServiceImpl<GoodsSearchParamMap
         }
     }
 
-    @Autowired
-    private GoodsMapper goodsMapper;
-    @Autowired
-    private RedissonClient redissonClient;
-    @Autowired
-    private Cache<Object> cache;
-    @Autowired
+    private final GoodsMapper goodsMapper;
+    private final RedissonClient redissonClient;
+    private final Cache<Object> cache;
+
     @Qualifier(GoodsSearchParamRebuildConfig.EXECUTOR_BEAN_NAME)
-    private ThreadPoolTaskExecutor rebuildExecutor;
+    private final ThreadPoolTaskExecutor rebuildExecutor;
+
     private final TransactionTemplate rebuildTransaction;
 
     /**
-     * 配置单商品重建的独立事务，存在外层事务时先挂起，避免一个商品失败影响其他商品。
+     * 依赖全部走构造器注入；单商品重建用独立事务（REQUIRES_NEW），
+     * 存在外层事务时先挂起，避免一个商品失败影响其他商品。
      *
+     * @param goodsMapper        商品数据访问
+     * @param redissonClient     重建任务的状态与锁
+     * @param cache              商品缓存
+     * @param rebuildExecutor    重建线程池（按 bean 名限定，容器里有多个 TaskExecutor）
      * @param transactionManager 商品倒排写入使用的事务管理器
      */
-    public GoodsSearchParamServiceImpl(PlatformTransactionManager transactionManager) {
+    public GoodsSearchParamServiceImpl(
+            GoodsMapper goodsMapper,
+            RedissonClient redissonClient,
+            Cache<Object> cache,
+            @Qualifier(GoodsSearchParamRebuildConfig.EXECUTOR_BEAN_NAME) ThreadPoolTaskExecutor rebuildExecutor,
+            PlatformTransactionManager transactionManager) {
+        this.goodsMapper = goodsMapper;
+        this.redissonClient = redissonClient;
+        this.cache = cache;
+        this.rebuildExecutor = rebuildExecutor;
         this.rebuildTransaction = new TransactionTemplate(transactionManager);
         this.rebuildTransaction.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
     }

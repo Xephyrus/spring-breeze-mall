@@ -1,5 +1,15 @@
 package cn.lili.modules.goods.serviceimpl;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
+
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
@@ -17,6 +27,12 @@ import cn.lili.modules.goods.service.GoodsUnitService;
 import cn.lili.modules.goods.service.StoreGoodsLabelService;
 import cn.lili.modules.store.entity.vos.FreightTemplateVO;
 import cn.lili.modules.store.service.FreightTemplateService;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
@@ -26,23 +42,6 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.MockedStatic;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.util.ReflectionTestUtils;
-
-import java.io.ByteArrayOutputStream;
-import java.io.InputStream;
-import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.mockStatic;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
-import static org.mockito.Mockito.when;
 
 /**
  * 商品批量导入v2：importGoods 主流程（部分成功、DTO 组装规则、文件级上限与后缀校验）。
@@ -62,7 +61,7 @@ class GoodsImportV2ServiceImplImportTest {
      */
     @BeforeEach
     void setUp() {
-        service = new GoodsImportV2ServiceImpl();
+        service = new GoodsImportV2ServiceImpl(null, null, null, null, null, null, null, null);
         goodsService = mock(GoodsService.class);
         CategoryService categoryService = mock(CategoryService.class);
         CategoryBrandService categoryBrandService = mock(CategoryBrandService.class);
@@ -120,10 +119,8 @@ class GoodsImportV2ServiceImplImportTest {
     void partialSuccessAssemblesGoodsOperationDTO() throws Exception {
         String[] badPriceCells = firstRowCells("2", "均码");
         badPriceCells[15] = "abc";
-        MockMultipartFile file = xlsxFile(List.<String[]>of(
-                firstRowCells("1", "红色"),
-                continuationCells("蓝色", "8.5"),
-                badPriceCells));
+        MockMultipartFile file =
+                xlsxFile(List.<String[]>of(firstRowCells("1", "红色"), continuationCells("蓝色", "8.5"), badPriceCells));
         when(goodsService.addGoods(any())).thenReturn("goods-1");
 
         GoodsImportResultVO result = withStoreUser(() -> service.importGoods(file));
@@ -174,9 +171,7 @@ class GoodsImportV2ServiceImplImportTest {
      */
     @Test
     void addGoodsFailureDoesNotInterruptFollowingGroups() throws Exception {
-        MockMultipartFile file = xlsxFile(List.<String[]>of(
-                firstRowCells("1", "红色"),
-                firstRowCells("2", "均码")));
+        MockMultipartFile file = xlsxFile(List.<String[]>of(firstRowCells("1", "红色"), firstRowCells("2", "均码")));
         when(goodsService.addGoods(any()))
                 .thenThrow(new ServiceException("商品名称包含敏感词"))
                 .thenReturn("goods-2");
@@ -246,8 +241,8 @@ class GoodsImportV2ServiceImplImportTest {
         Map<String, Object> sku = captor.getValue().getSkuList().get(0);
         assertThat(captor.getValue().getSkuList()).hasSize(1);
         assertThat(sku).doesNotContainKey("sn");
-        assertThat(sku.keySet()).containsExactlyInAnyOrder(
-                "price", "cost", "quantity", "weight", "alertQuantity", "images");
+        assertThat(sku.keySet())
+                .containsExactlyInAnyOrder("price", "cost", "quantity", "weight", "alertQuantity", "images");
     }
 
     /**
@@ -327,7 +322,8 @@ class GoodsImportV2ServiceImplImportTest {
      * @return xlsx 导入文件
      */
     private MockMultipartFile xlsxFile(List<String[]> dataRows) throws Exception {
-        try (Workbook workbook = new XSSFWorkbook(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+        try (Workbook workbook = new XSSFWorkbook();
+                ByteArrayOutputStream out = new ByteArrayOutputStream()) {
             Sheet sheet = workbook.createSheet("商品导入");
             sheet.createRow(0).createCell(0).setCellValue("填写说明");
             sheet.createRow(1).createCell(0).setCellValue("表头");
@@ -353,9 +349,28 @@ class GoodsImportV2ServiceImplImportTest {
      * @return 20 列单元格数组
      */
     private String[] firstRowCells(String goodsNo, String spec1Value) {
-        return new String[]{goodsNo, "测试商品", "c3-三级分类", "s1", "b1", "f1", "件",
-                "https://example.com/a.jpg", "颜色", spec1Value, "", "", "", "",
-                "", "10.5", "5", "100", "0.5", ""};
+        return new String[] {
+            goodsNo,
+            "测试商品",
+            "c3-三级分类",
+            "s1",
+            "b1",
+            "f1",
+            "件",
+            "https://example.com/a.jpg",
+            "颜色",
+            spec1Value,
+            "",
+            "",
+            "",
+            "",
+            "",
+            "10.5",
+            "5",
+            "100",
+            "0.5",
+            ""
+        };
     }
 
     /**
@@ -366,7 +381,8 @@ class GoodsImportV2ServiceImplImportTest {
      * @return 20 列单元格数组
      */
     private String[] continuationCells(String spec1Value, String price) {
-        return new String[]{"", "", "", "", "", "", "", "", "", spec1Value, "", "", "", "",
-                "", price, "5", "100", "0.5", ""};
+        return new String[] {
+            "", "", "", "", "", "", "", "", "", spec1Value, "", "", "", "", "", price, "5", "100", "0.5", ""
+        };
     }
 }

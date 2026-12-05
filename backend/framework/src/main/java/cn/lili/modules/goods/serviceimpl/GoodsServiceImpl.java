@@ -1,5 +1,6 @@
 package cn.lili.modules.goods.serviceimpl;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.cache.Cache;
 import cn.lili.cache.CachePrefix;
@@ -9,19 +10,16 @@ import cn.lili.common.properties.RocketmqCustomProperties;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.security.enums.UserEnums;
-import cn.lili.common.sensitive.SensitiveWordsHelper;
-import cn.hutool.core.collection.CollUtil;
 import cn.lili.common.sensitive.SensitiveFilterScene;
-import cn.lili.modules.goods.entity.dto.GoodsParamsItemDTO;
-import cn.lili.modules.store.entity.dos.FreightTemplate;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import cn.lili.mybatis.util.PageUtil;
+import cn.lili.common.sensitive.SensitiveWordsHelper;
+import cn.lili.common.utils.SettingValues;
 import cn.lili.message.LiliMessageTemplate;
 import cn.lili.modules.appointment.support.AppointmentGoodsMetadataSupport;
 import cn.lili.modules.goods.entity.dos.Goods;
 import cn.lili.modules.goods.entity.dos.GoodsGallery;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.entity.dto.GoodsOperationDTO;
+import cn.lili.modules.goods.entity.dto.GoodsParamsItemDTO;
 import cn.lili.modules.goods.entity.dto.GoodsSearchParams;
 import cn.lili.modules.goods.entity.enums.GoodsAuthEnum;
 import cn.lili.modules.goods.entity.enums.GoodsStatusEnum;
@@ -30,15 +28,16 @@ import cn.lili.modules.goods.entity.vos.GoodsNumVO;
 import cn.lili.modules.goods.entity.vos.GoodsVO;
 import cn.lili.modules.goods.mapper.GoodsMapper;
 import cn.lili.modules.goods.service.*;
-import cn.lili.modules.goods.support.GoodsMarketAuditManager;
-import cn.lili.modules.goods.support.GoodsVOAssembler;
 import cn.lili.modules.goods.support.CardKeyPoolSupport;
+import cn.lili.modules.goods.support.GoodsMarketAuditManager;
 import cn.lili.modules.goods.support.GoodsStockAggregateSupport;
-import cn.lili.modules.goods.support.GoodsStoreMetadataSupport;
 import cn.lili.modules.goods.support.GoodsStoreMarketSupport;
+import cn.lili.modules.goods.support.GoodsStoreMetadataSupport;
+import cn.lili.modules.goods.support.GoodsVOAssembler;
 import cn.lili.modules.goods.util.GoodsCodeGenerator;
 import cn.lili.modules.member.entity.dto.EvaluationQueryParams;
 import cn.lili.modules.member.mapper.MemberEvaluationMapper;
+import cn.lili.modules.store.entity.dos.FreightTemplate;
 import cn.lili.modules.store.entity.dos.Store;
 import cn.lili.modules.store.entity.vos.StoreVO;
 import cn.lili.modules.store.service.FreightTemplateService;
@@ -47,20 +46,20 @@ import cn.lili.modules.system.aspect.annotation.SystemLogPoint;
 import cn.lili.modules.system.entity.dto.GoodsSetting;
 import cn.lili.modules.system.entity.enums.SettingEnum;
 import cn.lili.modules.system.service.SettingService;
+import cn.lili.mybatis.util.PageUtil;
 import cn.lili.trigger.interfaces.TimeTrigger;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
-import org.springframework.beans.factory.annotation.Autowired;
+import java.util.*;
+import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.*;
-import java.util.stream.Collectors;
-import cn.lili.common.utils.SettingValues;
 
 /**
  * 商品业务层实现，商品查询、库存汇总、卡密池及预约发品通过独立组件协作，避免服务相互依赖。
@@ -69,64 +68,46 @@ import cn.lili.common.utils.SettingValues;
  * @since 2020-02-23 15:18:56
  */
 @Service
+@RequiredArgsConstructor
 public class GoodsServiceImpl extends ServiceImpl<GoodsMapper, Goods> implements GoodsService {
 
-    @Autowired
-    private SettingService settingService;
+    private final SettingService settingService;
 
-    @Autowired
-    private GoodsGalleryService goodsGalleryService;
+    private final GoodsGalleryService goodsGalleryService;
 
-    @Autowired
-    private GoodsSkuService goodsSkuService;
+    private final GoodsSkuService goodsSkuService;
 
-    @Autowired
-    private StoreService storeService;
+    private final StoreService storeService;
 
-    @Autowired
-    private MemberEvaluationMapper memberEvaluationMapper;
+    private final MemberEvaluationMapper memberEvaluationMapper;
 
-    @Autowired
-    private CardKeyPoolSupport cardKeyPoolSupport;
+    private final CardKeyPoolSupport cardKeyPoolSupport;
 
-    @Autowired
-    private AppointmentGoodsMetadataSupport appointmentGoodsMetadataSupport;
+    private final AppointmentGoodsMetadataSupport appointmentGoodsMetadataSupport;
 
-    @Autowired
-    private LiliMessageTemplate liliMessageTemplate;
+    private final LiliMessageTemplate liliMessageTemplate;
 
-    @Autowired
-    private RocketmqCustomProperties rocketmqCustomProperties;
+    private final RocketmqCustomProperties rocketmqCustomProperties;
 
-    @Autowired
-    private TimeTrigger timeTrigger;
+    private final TimeTrigger timeTrigger;
 
-    @Autowired
-    private ApplicationEventPublisher applicationEventPublisher;
+    private final ApplicationEventPublisher applicationEventPublisher;
 
-    @Autowired
-    private FreightTemplateService freightTemplateService;
+    private final FreightTemplateService freightTemplateService;
 
-    @Autowired
-    private Cache<Object> cache;
+    private final Cache<Object> cache;
 
-    @Autowired
-    private GoodsSearchParamService goodsSearchParamService;
+    private final GoodsSearchParamService goodsSearchParamService;
 
-    @Autowired
-    private GoodsVOAssembler goodsVOAssembler;
+    private final GoodsVOAssembler goodsVOAssembler;
 
-    @Autowired
-    private GoodsStockAggregateSupport stockAggregates;
+    private final GoodsStockAggregateSupport stockAggregates;
 
-    @Autowired
-    private GoodsStoreMetadataSupport storeMetadata;
+    private final GoodsStoreMetadataSupport storeMetadata;
 
-    @Autowired
-    private GoodsStoreMarketSupport storeMarkets;
+    private final GoodsStoreMarketSupport storeMarkets;
 
-    @Autowired
-    private GoodsMarketAuditManager goodsMarketAuditManager;
+    private final GoodsMarketAuditManager goodsMarketAuditManager;
 
     private GoodsVOAssembler getGoodsVOAssembler() {
         return this.goodsVOAssembler;
@@ -164,12 +145,14 @@ public class GoodsServiceImpl extends ServiceImpl<GoodsMapper, Goods> implements
             goods.setSpuSn(GoodsCodeGenerator.spuCode());
         }
         this.checkGoods(goods);
-        if (goodsOperationDTO.getGoodsGalleryList() != null && !goodsOperationDTO.getGoodsGalleryList().isEmpty()) {
+        if (goodsOperationDTO.getGoodsGalleryList() != null
+                && !goodsOperationDTO.getGoodsGalleryList().isEmpty()) {
             this.setGoodsGalleryParam(goodsOperationDTO.getGoodsGalleryList().get(0), goods);
         }
 
         int totalStock = 0;
-        if (goodsOperationDTO.getSkuList() != null && !goodsOperationDTO.getSkuList().isEmpty()) {
+        if (goodsOperationDTO.getSkuList() != null
+                && !goodsOperationDTO.getSkuList().isEmpty()) {
             for (Map<String, Object> sku : goodsOperationDTO.getSkuList()) {
                 Object quantityObj = sku.get("quantity");
                 if (quantityObj != null) {
@@ -187,7 +170,8 @@ public class GoodsServiceImpl extends ServiceImpl<GoodsMapper, Goods> implements
             goodsSearchParamService.syncByGoodsId(goods.getId(), goods.getParams());
         }
         this.goodsSkuService.add(goods, goodsOperationDTO);
-        if (goodsOperationDTO.getGoodsGalleryList() != null && !goodsOperationDTO.getGoodsGalleryList().isEmpty()) {
+        if (goodsOperationDTO.getGoodsGalleryList() != null
+                && !goodsOperationDTO.getGoodsGalleryList().isEmpty()) {
             this.goodsGalleryService.add(goodsOperationDTO.getGoodsGalleryList(), goods.getId());
         }
         if (GoodsTypeEnum.APPOINTMENT_GOODS.name().equals(goods.getGoodsType())) {
@@ -204,12 +188,14 @@ public class GoodsServiceImpl extends ServiceImpl<GoodsMapper, Goods> implements
         Goods goods = new Goods(goodsOperationDTO);
         goods.setId(goodsId);
         this.checkGoods(goods);
-        if (goodsOperationDTO.getGoodsGalleryList() != null && !goodsOperationDTO.getGoodsGalleryList().isEmpty()) {
+        if (goodsOperationDTO.getGoodsGalleryList() != null
+                && !goodsOperationDTO.getGoodsGalleryList().isEmpty()) {
             this.setGoodsGalleryParam(goodsOperationDTO.getGoodsGalleryList().get(0), goods);
         }
 
         int totalStock = 0;
-        if (goodsOperationDTO.getSkuList() != null && !goodsOperationDTO.getSkuList().isEmpty()) {
+        if (goodsOperationDTO.getSkuList() != null
+                && !goodsOperationDTO.getSkuList().isEmpty()) {
             for (Map<String, Object> sku : goodsOperationDTO.getSkuList()) {
                 Object quantityObj = sku.get("quantity");
                 if (quantityObj != null) {
@@ -222,10 +208,11 @@ public class GoodsServiceImpl extends ServiceImpl<GoodsMapper, Goods> implements
             goods.setMarketEnable(GoodsStatusEnum.DOWN.name());
         }
 
-        //修改商品
+        // 修改商品
         this.updateById(goods);
         LambdaUpdateWrapper<Goods> scheduleClearWrapper = new LambdaUpdateWrapper<>();
-        scheduleClearWrapper.eq(Goods::getId, goodsId)
+        scheduleClearWrapper
+                .eq(Goods::getId, goodsId)
                 .set(Goods::getScheduledUpperTime, null)
                 .set(Goods::getScheduledUpperReason, null)
                 .set(Goods::getScheduledDownTime, null)
@@ -235,7 +222,8 @@ public class GoodsServiceImpl extends ServiceImpl<GoodsMapper, Goods> implements
             goodsSearchParamService.syncByGoodsId(goods.getId(), goods.getParams());
         }
         this.goodsSkuService.update(goods, goodsOperationDTO);
-        if (goodsOperationDTO.getGoodsGalleryList() != null && !goodsOperationDTO.getGoodsGalleryList().isEmpty()) {
+        if (goodsOperationDTO.getGoodsGalleryList() != null
+                && !goodsOperationDTO.getGoodsGalleryList().isEmpty()) {
             this.goodsGalleryService.add(goodsOperationDTO.getGoodsGalleryList(), goods.getId());
         }
         if (GoodsAuthEnum.TOBEAUDITED.name().equals(goods.getAuthFlag())) {
@@ -251,14 +239,20 @@ public class GoodsServiceImpl extends ServiceImpl<GoodsMapper, Goods> implements
         if (goodsOperationDTO == null) {
             return;
         }
-        goodsOperationDTO.setGoodsName(SensitiveWordsHelper.filter(SensitiveFilterScene.GOODS, goodsOperationDTO.getGoodsName()));
-        goodsOperationDTO.setSellingPoint(SensitiveWordsHelper.filter(SensitiveFilterScene.GOODS, goodsOperationDTO.getSellingPoint()));
-        goodsOperationDTO.setIntro(SensitiveWordsHelper.filter(SensitiveFilterScene.GOODS, goodsOperationDTO.getIntro()));
-        goodsOperationDTO.setMobileIntro(SensitiveWordsHelper.filter(SensitiveFilterScene.GOODS, goodsOperationDTO.getMobileIntro()));
+        goodsOperationDTO.setGoodsName(
+                SensitiveWordsHelper.filter(SensitiveFilterScene.GOODS, goodsOperationDTO.getGoodsName()));
+        goodsOperationDTO.setSellingPoint(
+                SensitiveWordsHelper.filter(SensitiveFilterScene.GOODS, goodsOperationDTO.getSellingPoint()));
+        goodsOperationDTO.setIntro(
+                SensitiveWordsHelper.filter(SensitiveFilterScene.GOODS, goodsOperationDTO.getIntro()));
+        goodsOperationDTO.setMobileIntro(
+                SensitiveWordsHelper.filter(SensitiveFilterScene.GOODS, goodsOperationDTO.getMobileIntro()));
         if (CollUtil.isNotEmpty(goodsOperationDTO.getGoodsParamsDTOList())) {
             for (GoodsParamsItemDTO goodsParamsItemDTO : goodsOperationDTO.getGoodsParamsDTOList()) {
-                goodsParamsItemDTO.setParamName(SensitiveWordsHelper.filter(SensitiveFilterScene.GOODS, goodsParamsItemDTO.getParamName()));
-                goodsParamsItemDTO.setParamValue(SensitiveWordsHelper.filter(SensitiveFilterScene.GOODS, goodsParamsItemDTO.getParamValue()));
+                goodsParamsItemDTO.setParamName(
+                        SensitiveWordsHelper.filter(SensitiveFilterScene.GOODS, goodsParamsItemDTO.getParamName()));
+                goodsParamsItemDTO.setParamValue(
+                        SensitiveWordsHelper.filter(SensitiveFilterScene.GOODS, goodsParamsItemDTO.getParamValue()));
             }
         }
     }
@@ -277,14 +271,11 @@ public class GoodsServiceImpl extends ServiceImpl<GoodsMapper, Goods> implements
     public GoodsNumVO getGoodsNumVO(GoodsSearchParams goodsSearchParams) {
         GoodsNumVO goodsNumVO = new GoodsNumVO();
         QueryWrapper<Goods> baseWrapper = goodsSearchParams.queryWrapper();
-        List<Map<String, Object>> results = this.baseMapper.selectMaps(
-            baseWrapper.select(
+        List<Map<String, Object>> results = this.baseMapper.selectMaps(baseWrapper.select(
                 "COUNT(CASE WHEN auth_flag = 'PASS' AND market_enable = 'UPPER' THEN 1 END) as upperGoodsNum",
                 "COUNT(CASE WHEN auth_flag = 'PASS' AND market_enable = 'DOWN' THEN 1 END) as downGoodsNum",
                 "COUNT(CASE WHEN auth_flag = 'TOBEAUDITED' THEN 1 END) as auditGoodsNum",
-                "COUNT(CASE WHEN auth_flag = 'REFUSE' THEN 1 END) as refuseGoodsNum"
-            )
-        );
+                "COUNT(CASE WHEN auth_flag = 'REFUSE' THEN 1 END) as refuseGoodsNum"));
         if (!results.isEmpty()) {
             Map<String, Object> result = results.get(0);
             goodsNumVO.setUpperGoodsNum(((Number) result.get("upperGoodsNum")).intValue());
@@ -314,21 +305,28 @@ public class GoodsServiceImpl extends ServiceImpl<GoodsMapper, Goods> implements
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    @SystemLogPoint(description = "商品状态操作", customerLog = "'操作类型:['+#goodsStatusEnum+']，操作对象:['+#goodsIds+']，操作原因:['+#underReason+']'")
+    @SystemLogPoint(
+            description = "商品状态操作",
+            customerLog = "'操作类型:['+#goodsStatusEnum+']，操作对象:['+#goodsIds+']，操作原因:['+#underReason+']'")
     public Boolean updateGoodsMarketAble(List<String> goodsIds, GoodsStatusEnum goodsStatusEnum, String underReason) {
         return getGoodsMarketAuditManager().updateGoodsMarketAble(goodsIds, goodsStatusEnum, underReason);
     }
 
     @Override
-    @SystemLogPoint(description = "店铺关闭下架商品", customerLog = "'操作类型:['+#goodsStatusEnum+']，操作对象:['+#storeId+']，操作原因:['+#underReason+']'")
+    @SystemLogPoint(
+            description = "店铺关闭下架商品",
+            customerLog = "'操作类型:['+#goodsStatusEnum+']，操作对象:['+#storeId+']，操作原因:['+#underReason+']'")
     public Boolean updateGoodsMarketAbleByStoreId(String storeId, GoodsStatusEnum goodsStatusEnum, String underReason) {
         return getGoodsMarketAuditManager().updateGoodsMarketAbleByStoreId(storeId, goodsStatusEnum, underReason);
     }
 
     @Override
-    @SystemLogPoint(description = "管理员关闭下架商品", customerLog = "'操作类型:['+#goodsStatusEnum+']，操作对象:['+#goodsIds+']，操作原因:['+#underReason+']'")
+    @SystemLogPoint(
+            description = "管理员关闭下架商品",
+            customerLog = "'操作类型:['+#goodsStatusEnum+']，操作对象:['+#goodsIds+']，操作原因:['+#underReason+']'")
     @Transactional(rollbackFor = Exception.class)
-    public Boolean managerUpdateGoodsMarketAble(List<String> goodsIds, GoodsStatusEnum goodsStatusEnum, String underReason) {
+    public Boolean managerUpdateGoodsMarketAble(
+            List<String> goodsIds, GoodsStatusEnum goodsStatusEnum, String underReason) {
         return getGoodsMarketAuditManager().managerUpdateGoodsMarketAble(goodsIds, goodsStatusEnum, underReason);
     }
 
@@ -394,7 +392,9 @@ public class GoodsServiceImpl extends ServiceImpl<GoodsMapper, Goods> implements
         if (authUser != null) {
             lambdaUpdateWrapper.eq(Goods::getStoreId, authUser.getStoreId());
         }
-        List<String> goodsCache = distinctGoodsIds.stream().map(item -> CachePrefix.GOODS.getPrefix() + item).collect(Collectors.toList());
+        List<String> goodsCache = distinctGoodsIds.stream()
+                .map(item -> CachePrefix.GOODS.getPrefix() + item)
+                .collect(Collectors.toList());
         cache.multiDel(goodsCache);
         goodsSkuService.freight(distinctGoodsIds, templateId);
         return this.update(lambdaUpdateWrapper);
@@ -519,7 +519,8 @@ public class GoodsServiceImpl extends ServiceImpl<GoodsMapper, Goods> implements
             goods.setGrade(100.0);
         }
 
-        GoodsSetting goodsSetting = SettingValues.require(settingService, SettingEnum.GOODS_SETTING, GoodsSetting.class);
+        GoodsSetting goodsSetting =
+                SettingValues.require(settingService, SettingEnum.GOODS_SETTING, GoodsSetting.class);
         AuthUser currentUser = Objects.requireNonNull(UserContext.getCurrentUser());
         if (currentUser.getRole().equals(UserEnums.STORE)) {
             if (oldGoods != null && !currentUser.getStoreId().equals(oldGoods.getStoreId())) {
@@ -534,8 +535,8 @@ public class GoodsServiceImpl extends ServiceImpl<GoodsMapper, Goods> implements
                     && goodsSetting.getSelfOperatedGoodsCheck() != null) {
                 needsReview = goodsSetting.getSelfOperatedGoodsCheck();
             }
-            goods.setAuthFlag(Boolean.TRUE.equals(needsReview)
-                    ? GoodsAuthEnum.TOBEAUDITED.name() : GoodsAuthEnum.PASS.name());
+            goods.setAuthFlag(
+                    Boolean.TRUE.equals(needsReview) ? GoodsAuthEnum.TOBEAUDITED.name() : GoodsAuthEnum.PASS.name());
         } else {
             throw new ServiceException(ResultCode.STORE_NOT_LOGIN_ERROR);
         }
@@ -558,7 +559,9 @@ public class GoodsServiceImpl extends ServiceImpl<GoodsMapper, Goods> implements
 
     private AuthUser checkStoreAuthority() {
         AuthUser currentUser = UserContext.getCurrentUser();
-        if (currentUser == null || currentUser.getRole() == null || !currentUser.getRole().equals(UserEnums.STORE)) {
+        if (currentUser == null
+                || currentUser.getRole() == null
+                || !currentUser.getRole().equals(UserEnums.STORE)) {
             throw new ServiceException(ResultCode.STORE_NOT_LOGIN_ERROR);
         }
         return currentUser;

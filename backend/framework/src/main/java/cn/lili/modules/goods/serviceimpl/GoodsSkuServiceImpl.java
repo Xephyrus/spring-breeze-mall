@@ -2,12 +2,13 @@ package cn.lili.modules.goods.serviceimpl;
 
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.cache.Cache;
+import cn.lili.common.enums.PromotionTypeEnum;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.properties.RocketmqCustomProperties;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
-import cn.lili.mybatis.util.PageUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.message.LiliMessageTemplate;
 import cn.lili.modules.goods.entity.dos.Goods;
 import cn.lili.modules.goods.entity.dos.GoodsGallery;
@@ -16,55 +17,53 @@ import cn.lili.modules.goods.entity.dto.GoodsOperationDTO;
 import cn.lili.modules.goods.entity.dto.GoodsSearchParams;
 import cn.lili.modules.goods.entity.dto.GoodsSkuDTO;
 import cn.lili.modules.goods.entity.dto.GoodsSkuStockDTO;
-import cn.lili.modules.stock.entity.dto.StockFlowContext;
 import cn.lili.modules.goods.entity.enums.GoodsAuthEnum;
 import cn.lili.modules.goods.entity.enums.GoodsStatusEnum;
-import cn.lili.modules.system.entity.dto.PaymentSuccessSetting;
 import cn.lili.modules.goods.entity.enums.GoodsTypeEnum;
 import cn.lili.modules.goods.entity.vos.GoodsSkuSpecVO;
 import cn.lili.modules.goods.entity.vos.GoodsSkuVO;
 import cn.lili.modules.goods.entity.vos.GoodsVO;
 import cn.lili.modules.goods.mapper.GoodsSkuMapper;
 import cn.lili.modules.goods.service.GoodsGalleryService;
-import cn.lili.modules.goods.support.GoodsVOAssembler;
-import cn.lili.modules.goods.support.GoodsSkuReadSupport;
-import cn.lili.modules.goods.support.GoodsSkuStatusSupport;
 import cn.lili.modules.goods.service.GoodsSkuService;
 import cn.lili.modules.goods.sku.GoodsSkuBuilder;
+import cn.lili.modules.goods.support.GoodsSkuReadSupport;
 import cn.lili.modules.goods.support.GoodsSkuSpecAssembler;
+import cn.lili.modules.goods.support.GoodsSkuStatusSupport;
 import cn.lili.modules.goods.support.GoodsSkuStockExcelSupport;
 import cn.lili.modules.goods.support.GoodsSkuStockManager;
+import cn.lili.modules.goods.support.GoodsVOAssembler;
 import cn.lili.modules.member.entity.dos.FootPrint;
-import cn.lili.modules.promotion.service.MemberCouponService;
 import cn.lili.modules.promotion.entity.dos.Coupon;
 import cn.lili.modules.promotion.entity.dos.PromotionGoods;
 import cn.lili.modules.promotion.entity.dto.search.PromotionGoodsSearchParams;
 import cn.lili.modules.promotion.entity.enums.CouponGetEnum;
-import cn.lili.common.enums.PromotionTypeEnum;
 import cn.lili.modules.promotion.service.CouponService;
+import cn.lili.modules.promotion.service.MemberCouponService;
 import cn.lili.modules.promotion.service.PromotionGoodsService;
 import cn.lili.modules.search.entity.dos.GoodsIndex;
 import cn.lili.modules.search.service.GoodsIndexService;
+import cn.lili.modules.stock.entity.dto.StockFlowContext;
+import cn.lili.modules.system.entity.dto.PaymentSuccessSetting;
+import cn.lili.mybatis.util.PageUtil;
 import cn.lili.rocketmq.tags.GoodsTagsEnum;
-import cn.lili.common.utils.JsonUtil;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import java.util.ArrayList;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import jakarta.servlet.http.HttpServletResponse;
+import java.util.*;
+import java.util.ArrayList;
+import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import tools.jackson.databind.JsonNode;
-
-import java.util.*;
-import java.util.stream.Collectors;
 
 /**
  * 商品SKU业务层实现，复用基础读取和商品视图组件，不反向依赖完整商品业务服务。
@@ -74,64 +73,40 @@ import java.util.stream.Collectors;
  */
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class GoodsSkuServiceImpl extends ServiceImpl<GoodsSkuMapper, GoodsSku> implements GoodsSkuService {
 
-    @Autowired
-    private Cache<Object> cache;
+    private final Cache<Object> cache;
 
-    @Autowired
-    private MemberCouponService memberCouponService;
+    private final MemberCouponService memberCouponService;
 
-    @Autowired
-    private GoodsGalleryService goodsGalleryService;
+    private final GoodsGalleryService goodsGalleryService;
 
-    @Autowired
-    private LiliMessageTemplate liliMessageTemplate;
+    private final LiliMessageTemplate liliMessageTemplate;
 
-    @Autowired
-    private RocketmqCustomProperties rocketmqCustomProperties;
+    private final RocketmqCustomProperties rocketmqCustomProperties;
 
-    @Autowired
-    private GoodsVOAssembler goodsVOAssembler;
+    private final GoodsVOAssembler goodsVOAssembler;
 
-    @Autowired
-    private GoodsSkuReadSupport skuReads;
+    private final GoodsSkuReadSupport skuReads;
 
-    @Autowired
-    private GoodsSkuStatusSupport skuStatus;
+    private final GoodsSkuStatusSupport skuStatus;
 
-    @Autowired
-    private GoodsIndexService goodsIndexService;
+    private final GoodsIndexService goodsIndexService;
 
-    @Autowired
-    private PromotionGoodsService promotionGoodsService;
+    private final PromotionGoodsService promotionGoodsService;
 
-    @Autowired
-    private ApplicationEventPublisher applicationEventPublisher;
+    private final ApplicationEventPublisher applicationEventPublisher;
 
-    @Autowired
-    private CouponService couponService;
+    private final CouponService couponService;
 
-    @Autowired
-    private GoodsSkuStockExcelSupport goodsSkuStockExcelSupport;
+    private final GoodsSkuStockExcelSupport goodsSkuStockExcelSupport;
 
-    @Autowired
-    private GoodsSkuSpecAssembler goodsSkuSpecAssembler;
+    private final GoodsSkuSpecAssembler goodsSkuSpecAssembler;
 
-    @Autowired
-    private GoodsSkuStockManager goodsSkuStockManager;
+    private final GoodsSkuStockManager goodsSkuStockManager;
 
-    private GoodsSkuStockExcelSupport getGoodsSkuStockExcelSupport() {
-        return this.goodsSkuStockExcelSupport != null ? this.goodsSkuStockExcelSupport : new GoodsSkuStockExcelSupport();
-    }
-
-    private GoodsSkuSpecAssembler getGoodsSkuSpecAssembler() {
-        return this.goodsSkuSpecAssembler != null ? this.goodsSkuSpecAssembler : new GoodsSkuSpecAssembler();
-    }
-
-    private GoodsSkuStockManager getGoodsSkuStockManager() {
-        return this.goodsSkuStockManager;
-    }
+    // 构造器注入后依赖一定存在，不再需要「null 就 new 一个」的懒回退
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -177,8 +152,12 @@ public class GoodsSkuServiceImpl extends ServiceImpl<GoodsSkuMapper, GoodsSku> i
     }
 
     private void closePromotion(List<GoodsSku> list, List<GoodsSku> skuList) {
-        List<String> skuIds = skuList.stream().map(GoodsSku::getId).filter(CharSequenceUtil::isNotEmpty).collect(Collectors.toList());
-        List<GoodsSku> deleteSkuList = list.stream().filter(i -> !skuIds.contains(i.getId())).collect(Collectors.toList());
+        List<String> skuIds = skuList.stream()
+                .map(GoodsSku::getId)
+                .filter(CharSequenceUtil::isNotEmpty)
+                .collect(Collectors.toList());
+        List<GoodsSku> deleteSkuList =
+                list.stream().filter(i -> !skuIds.contains(i.getId())).collect(Collectors.toList());
         for (GoodsSku deleteSku : deleteSkuList) {
             promotionGoodsService.deletePromotionGoods(Collections.singletonList(deleteSku.getId()));
         }
@@ -199,7 +178,7 @@ public class GoodsSkuServiceImpl extends ServiceImpl<GoodsSkuMapper, GoodsSku> i
     }
 
     private void clearStockRelatedCache(String skuId, String goodsId) {
-        getGoodsSkuStockManager().clearStockRelatedCache(skuId, goodsId);
+        goodsSkuStockManager.clearStockRelatedCache(skuId, goodsId);
     }
 
     @Override
@@ -227,7 +206,9 @@ public class GoodsSkuServiceImpl extends ServiceImpl<GoodsSkuMapper, GoodsSku> i
             throw new ServiceException(ResultCode.GOODS_NOT_EXIST);
         }
 
-        if (GoodsStatusEnum.DOWN.name().equals(goodsVO.getMarketEnable()) || !GoodsAuthEnum.PASS.name().equals(goodsVO.getAuthFlag()) || Boolean.TRUE.equals(goodsVO.getDeleteFlag())) {
+        if (GoodsStatusEnum.DOWN.name().equals(goodsVO.getMarketEnable())
+                || !GoodsAuthEnum.PASS.name().equals(goodsVO.getAuthFlag())
+                || Boolean.TRUE.equals(goodsVO.getDeleteFlag())) {
             throw new ServiceException(ResultCode.GOODS_NOT_EXIST);
         }
 
@@ -241,29 +222,46 @@ public class GoodsSkuServiceImpl extends ServiceImpl<GoodsSkuMapper, GoodsSku> i
         Map<String, Object> promotionMap = goodsIndex == null ? Collections.emptyMap() : goodsIndex.getPromotionMap();
         AuthUser currentUser = UserContext.getCurrentUser();
         if (promotionMap != null && !promotionMap.isEmpty()) {
-            promotionMap = promotionMap.entrySet().stream().parallel().filter(i -> {
-                JsonNode jsonObject = toJsonNode(i.getValue());
-                if (i.getKey().contains(PromotionTypeEnum.COUPON.name()) && currentUser != null) {
-                    int couponLimitNum = jsonObject.path("couponLimitNum").asInt();
-                    Coupon coupon = couponService.getById(jsonObject.path("id").asString());
-                    if (coupon == null || (coupon.getPublishNum() != 0 && coupon.getReceivedNum() >= coupon.getPublishNum())) {
-                        return false;
-                    }
-                    if (couponLimitNum > 0) {
-                        Long count = memberCouponService.getMemberCouponNum(currentUser.getId(), jsonObject.path("id").asString());
-                        if (count >= couponLimitNum) {
-                            return false;
+            promotionMap = promotionMap.entrySet().stream()
+                    .parallel()
+                    .filter(i -> {
+                        JsonNode jsonObject = toJsonNode(i.getValue());
+                        if (i.getKey().contains(PromotionTypeEnum.COUPON.name()) && currentUser != null) {
+                            int couponLimitNum =
+                                    jsonObject.path("couponLimitNum").asInt();
+                            Coupon coupon =
+                                    couponService.getById(jsonObject.path("id").asString());
+                            if (coupon == null
+                                    || (coupon.getPublishNum() != 0
+                                            && coupon.getReceivedNum() >= coupon.getPublishNum())) {
+                                return false;
+                            }
+                            if (couponLimitNum > 0) {
+                                Long count = memberCouponService.getMemberCouponNum(
+                                        currentUser.getId(),
+                                        jsonObject.path("id").asString());
+                                if (count >= couponLimitNum) {
+                                    return false;
+                                }
+                            }
                         }
-                    }
-                }
-                return (!hasField(jsonObject, "getType") || CouponGetEnum.FREE.name().equals(jsonObject.path("getType").asString()))
-                        && hasField(jsonObject, "startTime")
-                        && toDate(jsonObject.path("startTime")).getTime() <= System.currentTimeMillis()
-                        && (!hasField(jsonObject, "endTime") || toDate(jsonObject.path("endTime")).getTime() >= System.currentTimeMillis());
-            }).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+                        return (!hasField(jsonObject, "getType")
+                                        || CouponGetEnum.FREE
+                                                .name()
+                                                .equals(jsonObject
+                                                        .path("getType")
+                                                        .asString()))
+                                && hasField(jsonObject, "startTime")
+                                && toDate(jsonObject.path("startTime")).getTime() <= System.currentTimeMillis()
+                                && (!hasField(jsonObject, "endTime")
+                                        || toDate(jsonObject.path("endTime")).getTime() >= System.currentTimeMillis());
+                    })
+                    .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
 
-            Optional<Map.Entry<String, Object>> containsPromotion =
-                    promotionMap.entrySet().stream().filter(i -> i.getKey().contains(PromotionTypeEnum.SECKILL.name()) || i.getKey().contains(PromotionTypeEnum.GROUP_BUY.name())).findFirst();
+            Optional<Map.Entry<String, Object>> containsPromotion = promotionMap.entrySet().stream()
+                    .filter(i -> i.getKey().contains(PromotionTypeEnum.SECKILL.name())
+                            || i.getKey().contains(PromotionTypeEnum.GROUP_BUY.name()))
+                    .findFirst();
             if (containsPromotion.isPresent()) {
                 JsonNode jsonObject = toJsonNode(containsPromotion.get().getValue());
                 PromotionGoodsSearchParams searchParams = new PromotionGoodsSearchParams();
@@ -279,7 +277,8 @@ public class GoodsSkuServiceImpl extends ServiceImpl<GoodsSkuMapper, GoodsSku> i
                 goodsSkuDetail.setPromotionPrice(null);
             }
         }
-        if (goodsSkuDetail.getGoodsGalleryList() == null || goodsSkuDetail.getGoodsGalleryList().isEmpty()) {
+        if (goodsSkuDetail.getGoodsGalleryList() == null
+                || goodsSkuDetail.getGoodsGalleryList().isEmpty()) {
             goodsSkuDetail.setGoodsGalleryList(goodsVO.getGoodsGalleryList());
         } else {
             goodsSkuDetail.getGoodsGalleryList().addAll(goodsVO.getGoodsGalleryList());
@@ -289,7 +288,8 @@ public class GoodsSkuServiceImpl extends ServiceImpl<GoodsSkuMapper, GoodsSku> i
         map.put("specs", this.groupBySkuAndSpec(goodsVO.getSkuList()));
         map.put("promotionMap", promotionMap);
 
-        if (goodsVO.getGoodsParamsDTOList() != null && !goodsVO.getGoodsParamsDTOList().isEmpty()) {
+        if (goodsVO.getGoodsParamsDTOList() != null
+                && !goodsVO.getGoodsParamsDTOList().isEmpty()) {
             map.put("goodsParamsDTOList", goodsVO.getGoodsParamsDTOList());
         }
 
@@ -406,12 +406,12 @@ public class GoodsSkuServiceImpl extends ServiceImpl<GoodsSkuMapper, GoodsSku> i
 
     @Override
     public List<GoodsSkuVO> getGoodsSkuVOList(List<GoodsSku> list) {
-        return getGoodsSkuSpecAssembler().toVOList(list);
+        return goodsSkuSpecAssembler.toVOList(list);
     }
 
     @Override
     public GoodsSkuVO getGoodsSkuVO(GoodsSku goodsSku) {
-        return getGoodsSkuSpecAssembler().toVO(goodsSku);
+        return goodsSkuSpecAssembler.toVO(goodsSku);
     }
 
     @Override
@@ -421,17 +421,17 @@ public class GoodsSkuServiceImpl extends ServiceImpl<GoodsSkuMapper, GoodsSku> i
 
     @Override
     public void queryExportStock(HttpServletResponse response, GoodsSearchParams searchParams) {
-        getGoodsSkuStockExcelSupport().queryExportStock(response, searchParams);
+        goodsSkuStockExcelSupport.queryExportStock(response, searchParams);
     }
 
     @Override
     public void downloadStockTemplate(HttpServletResponse response) {
-        getGoodsSkuStockExcelSupport().downloadStockTemplate(response);
+        goodsSkuStockExcelSupport.downloadStockTemplate(response);
     }
 
     @Override
     public void importStock(String storeId, MultipartFile file) {
-        getGoodsSkuStockExcelSupport().importStock(storeId, file);
+        goodsSkuStockExcelSupport.importStock(storeId, file);
     }
 
     @Override
@@ -446,77 +446,77 @@ public class GoodsSkuServiceImpl extends ServiceImpl<GoodsSkuMapper, GoodsSku> i
 
     @Override
     public void updateStocks(List<GoodsSkuStockDTO> goodsSkuStockDTOS) {
-        getGoodsSkuStockManager().updateStocks(goodsSkuStockDTOS);
+        goodsSkuStockManager.updateStocks(goodsSkuStockDTOS);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void updateStocks(List<GoodsSkuStockDTO> goodsSkuStockDTOS, StockFlowContext flowContext) {
-        getGoodsSkuStockManager().updateStocks(goodsSkuStockDTOS, flowContext);
+        goodsSkuStockManager.updateStocks(goodsSkuStockDTOS, flowContext);
     }
 
     @Override
     public void updateStocksByType(List<GoodsSkuStockDTO> goodsSkuStockDTOS) {
-        getGoodsSkuStockManager().updateStocksByType(goodsSkuStockDTOS);
+        goodsSkuStockManager.updateStocksByType(goodsSkuStockDTOS);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void updateStocksByType(List<GoodsSkuStockDTO> goodsSkuStockDTOS, StockFlowContext flowContext) {
-        getGoodsSkuStockManager().updateStocksByType(goodsSkuStockDTOS, flowContext);
+        goodsSkuStockManager.updateStocksByType(goodsSkuStockDTOS, flowContext);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void updateAlertQuantity(GoodsSkuStockDTO goodsSkuStockDTO) {
-        getGoodsSkuStockManager().updateAlertQuantity(goodsSkuStockDTO);
+        goodsSkuStockManager.updateAlertQuantity(goodsSkuStockDTO);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void batchUpdateAlertQuantity(List<GoodsSkuStockDTO> goodsSkuStockDTOS) {
-        getGoodsSkuStockManager().batchUpdateAlertQuantity(goodsSkuStockDTOS);
+        goodsSkuStockManager.batchUpdateAlertQuantity(goodsSkuStockDTOS);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void updateStock(String skuId, Integer quantity) {
-        getGoodsSkuStockManager().updateStock(skuId, quantity);
+        goodsSkuStockManager.updateStock(skuId, quantity);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void updateStock(String skuId, Integer quantity, StockFlowContext flowContext) {
-        getGoodsSkuStockManager().updateStock(skuId, quantity, flowContext);
+        goodsSkuStockManager.updateStock(skuId, quantity, flowContext);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void updateStockFromCardKeySync(String skuId, Integer quantity) {
-        getGoodsSkuStockManager().updateStockFromCardKeySync(skuId, quantity);
+        goodsSkuStockManager.updateStockFromCardKeySync(skuId, quantity);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void updateStock(String skuId, Integer quantity, String type) {
-        getGoodsSkuStockManager().updateStock(skuId, quantity, type);
+        goodsSkuStockManager.updateStock(skuId, quantity, type);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void updateStock(String skuId, Integer quantity, String type, StockFlowContext flowContext) {
-        getGoodsSkuStockManager().updateStock(skuId, quantity, type, flowContext);
+        goodsSkuStockManager.updateStock(skuId, quantity, type, flowContext);
     }
 
     @Override
     public Integer getStock(String skuId) {
-        return getGoodsSkuStockManager().getStock(skuId);
+        return goodsSkuStockManager.getStock(skuId);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void updateGoodsStock(List<GoodsSku> goodsSkus) {
-        getGoodsSkuStockManager().updateGoodsStock(goodsSkus);
+        goodsSkuStockManager.updateGoodsStock(goodsSkus);
     }
 
     @Override
@@ -545,7 +545,8 @@ public class GoodsSkuServiceImpl extends ServiceImpl<GoodsSkuMapper, GoodsSku> i
 
     @Override
     public void updateGoodsSkuBuyCount(String skuId, int buyCount) {
-        this.update(new LambdaUpdateWrapper<GoodsSku>().eq(GoodsSku::getId, skuId).set(GoodsSku::getBuyCount, buyCount));
+        this.update(
+                new LambdaUpdateWrapper<GoodsSku>().eq(GoodsSku::getId, skuId).set(GoodsSku::getBuyCount, buyCount));
     }
 
     @Override
@@ -577,7 +578,7 @@ public class GoodsSkuServiceImpl extends ServiceImpl<GoodsSkuMapper, GoodsSku> i
 
     @Override
     public Integer getGoodsStock(String goodsId) {
-        return getGoodsSkuStockManager().getGoodsStock(goodsId);
+        return goodsSkuStockManager.getGoodsStock(goodsId);
     }
 
     @Override
@@ -640,12 +641,13 @@ public class GoodsSkuServiceImpl extends ServiceImpl<GoodsSkuMapper, GoodsSku> i
     }
 
     private List<GoodsSkuSpecVO> groupBySkuAndSpec(List<GoodsSkuVO> goodsSkuVOList) {
-        return getGoodsSkuSpecAssembler().groupBySkuAndSpec(goodsSkuVOList);
+        return goodsSkuSpecAssembler.groupBySkuAndSpec(goodsSkuVOList);
     }
 
     private void asyncSendIfPresent(String destination, Object payload) {
         if (liliMessageTemplate != null) {
-            liliMessageTemplate.asyncSend(destination, payload, cn.lili.message.MessageSendCallbackBuilder.commonCallback());
+            liliMessageTemplate.asyncSend(
+                    destination, payload, cn.lili.message.MessageSendCallbackBuilder.commonCallback());
         }
     }
     /**

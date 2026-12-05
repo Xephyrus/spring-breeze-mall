@@ -1,5 +1,12 @@
 package cn.lili.modules.goods.serviceimpl;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.when;
+
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
@@ -16,6 +23,11 @@ import cn.lili.modules.store.entity.dos.StoreDetail;
 import cn.lili.modules.store.entity.vos.FreightTemplateVO;
 import cn.lili.modules.store.service.FreightTemplateService;
 import cn.lili.modules.store.service.StoreDetailService;
+import java.io.ByteArrayInputStream;
+import java.math.BigDecimal;
+import java.net.URLEncoder;
+import java.util.ArrayList;
+import java.util.List;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
@@ -25,19 +37,6 @@ import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.util.ReflectionTestUtils;
-
-import java.io.ByteArrayInputStream;
-import java.math.BigDecimal;
-import java.net.URLEncoder;
-import java.util.ArrayList;
-import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.mockStatic;
-import static org.mockito.Mockito.when;
 
 /**
  * 商品批量导入v2：downloadTemplate 模板下载——验证响应头（xlsx Content-Type 与 URLEncoder 文件名）、
@@ -55,10 +54,11 @@ class GoodsImportV2TemplateTest {
      * 与解析层 20 列（A-T）一一对应的期望表头文案，硬编码以保证模板列顺序不被悄悄改动
      */
     private static final String[] EXPECTED_HEADERS = {
-            "商品序号", "商品名称", "平台分类", "店铺分类", "品牌",
-            "运费模板", "计量单位", "商品图片", "规格1名称", "规格1值",
-            "规格2名称", "规格2值", "规格3名称", "规格3值", "SKU编码",
-            "销售价", "成本价", "库存", "重量", "预警库存"};
+        "商品序号", "商品名称", "平台分类", "店铺分类", "品牌",
+        "运费模板", "计量单位", "商品图片", "规格1名称", "规格1值",
+        "规格2名称", "规格2值", "规格3名称", "规格3值", "SKU编码",
+        "销售价", "成本价", "库存", "重量", "预警库存"
+    };
 
     private GoodsImportV2ServiceImpl service;
 
@@ -68,7 +68,7 @@ class GoodsImportV2TemplateTest {
      */
     @BeforeEach
     void setUp() {
-        service = new GoodsImportV2ServiceImpl();
+        service = new GoodsImportV2ServiceImpl(null, null, null, null, null, null, null, null);
         CategoryService categoryService = mock(CategoryService.class);
         FreightTemplateService freightTemplateService = mock(FreightTemplateService.class);
         GoodsUnitService goodsUnitService = mock(GoodsUnitService.class);
@@ -125,8 +125,7 @@ class GoodsImportV2TemplateTest {
 
         assertThat(response.getContentType())
                 .isEqualTo("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
-        assertThat(response.getHeader("Content-Disposition"))
-                .contains(URLEncoder.encode("商品导入模板.xlsx", "UTF-8"));
+        assertThat(response.getHeader("Content-Disposition")).contains(URLEncoder.encode("商品导入模板.xlsx", "UTF-8"));
 
         try (Workbook workbook = WorkbookFactory.create(new ByteArrayInputStream(response.getContentAsByteArray()))) {
             Sheet sheet = workbook.getSheetAt(0);
@@ -159,8 +158,7 @@ class GoodsImportV2TemplateTest {
                     }
                 }
             }
-            assertThat(hiddenValues).contains(
-                    "c3-三级分类", "s1-热销", "b1-品牌一", "f1-包邮", "u1-件");
+            assertThat(hiddenValues).contains("c3-三级分类", "s1-热销", "b1-品牌一", "f1-包邮", "u1-件");
             assertThat(sheet.getDataValidations()).isNotEmpty();
         }
     }
@@ -184,12 +182,14 @@ class GoodsImportV2TemplateTest {
      */
     private void withStoreUser(Runnable action) {
         try (MockedStatic<UserContext> userContext = mockStatic(UserContext.class)) {
-            userContext.when(UserContext::getCurrentUser).thenReturn(AuthUser.builder()
-                    .id("clerk-1")
-                    .storeId(STORE_ID)
-                    .role(UserEnums.STORE)
-                    .username("merchant")
-                    .build());
+            userContext
+                    .when(UserContext::getCurrentUser)
+                    .thenReturn(AuthUser.builder()
+                            .id("clerk-1")
+                            .storeId(STORE_ID)
+                            .role(UserEnums.STORE)
+                            .username("merchant")
+                            .build());
             action.run();
         }
     }

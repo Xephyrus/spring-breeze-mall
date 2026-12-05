@@ -1,50 +1,5 @@
 package cn.lili.modules.goods.serviceimpl;
 
-import cn.lili.cache.Cache;
-import cn.lili.modules.goods.support.GoodsStoreMarketSupport;
-import cn.lili.modules.goods.support.GoodsSkuStatusSupport;
-import cn.lili.common.security.AuthUser;
-import cn.lili.common.security.context.UserContext;
-import cn.lili.common.security.enums.UserEnums;
-import cn.lili.modules.goods.entity.dos.Goods;
-import cn.lili.modules.goods.entity.dos.GoodsGallery;
-import cn.lili.modules.goods.entity.dto.GoodsOperationDTO;
-import cn.lili.modules.goods.entity.dto.GoodsParamsItemDTO;
-import cn.lili.modules.goods.entity.enums.GoodsSalesModeEnum;
-import cn.lili.modules.goods.entity.enums.GoodsTypeEnum;
-import cn.lili.modules.goods.entity.vos.GoodsVO;
-import cn.lili.modules.goods.service.CategoryService;
-import cn.lili.modules.goods.service.GoodsGalleryService;
-import cn.lili.modules.goods.service.GoodsSearchParamService;
-import cn.lili.modules.goods.service.GoodsSkuService;
-import cn.lili.modules.goods.mapper.GoodsMapper;
-import cn.lili.modules.goods.support.GoodsSkuReadSupport;
-import cn.lili.modules.store.entity.vos.StoreVO;
-import cn.lili.modules.store.service.StoreService;
-import cn.lili.modules.system.entity.dos.Setting;
-import cn.lili.modules.system.entity.dto.GoodsSetting;
-import cn.lili.modules.system.entity.enums.SettingEnum;
-import cn.lili.modules.system.service.SettingService;
-import cn.lili.common.utils.JsonUtil;
-import com.baomidou.mybatisplus.core.MybatisConfiguration;
-import com.baomidou.mybatisplus.core.conditions.Wrapper;
-import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
-import org.apache.ibatis.builder.MapperBuilderAssistant;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
-import org.mockito.ArgumentCaptor;
-import org.mockito.MockedStatic;
-import org.springframework.test.util.ReflectionTestUtils;
-
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
@@ -59,6 +14,50 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+
+import cn.lili.cache.Cache;
+import cn.lili.common.security.AuthUser;
+import cn.lili.common.security.context.UserContext;
+import cn.lili.common.security.enums.UserEnums;
+import cn.lili.common.utils.JsonUtil;
+import cn.lili.modules.goods.entity.dos.Goods;
+import cn.lili.modules.goods.entity.dos.GoodsGallery;
+import cn.lili.modules.goods.entity.dto.GoodsOperationDTO;
+import cn.lili.modules.goods.entity.dto.GoodsParamsItemDTO;
+import cn.lili.modules.goods.entity.enums.GoodsSalesModeEnum;
+import cn.lili.modules.goods.entity.enums.GoodsTypeEnum;
+import cn.lili.modules.goods.entity.vos.GoodsVO;
+import cn.lili.modules.goods.mapper.GoodsMapper;
+import cn.lili.modules.goods.service.CategoryService;
+import cn.lili.modules.goods.service.GoodsGalleryService;
+import cn.lili.modules.goods.service.GoodsSearchParamService;
+import cn.lili.modules.goods.service.GoodsSkuService;
+import cn.lili.modules.goods.support.GoodsSkuReadSupport;
+import cn.lili.modules.goods.support.GoodsSkuStatusSupport;
+import cn.lili.modules.goods.support.GoodsStoreMarketSupport;
+import cn.lili.modules.store.entity.vos.StoreVO;
+import cn.lili.modules.store.service.StoreService;
+import cn.lili.modules.system.entity.dos.Setting;
+import cn.lili.modules.system.entity.dto.GoodsSetting;
+import cn.lili.modules.system.entity.enums.SettingEnum;
+import cn.lili.modules.system.service.SettingService;
+import com.baomidou.mybatisplus.core.MybatisConfiguration;
+import com.baomidou.mybatisplus.core.conditions.Wrapper;
+import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import org.apache.ibatis.builder.MapperBuilderAssistant;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.mockito.ArgumentCaptor;
+import org.mockito.MockedStatic;
+import org.springframework.test.util.ReflectionTestUtils;
 
 /**
  * params 三态契约与 getGoodsVO 参数保真。
@@ -99,11 +98,14 @@ class GoodsServiceImplTest {
      */
     @BeforeEach
     void setUp() {
-        goodsService = spy(new GoodsServiceImpl());
+        goodsService = spy(new GoodsServiceImpl(
+                null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null,
+                null, null));
         skuReads = mock(GoodsSkuReadSupport.class);
         goodsMapper = mock(GoodsMapper.class);
         ReflectionTestUtils.setField(goodsService, "baseMapper", goodsMapper);
-        when(goodsMapper.update(org.mockito.ArgumentMatchers.<Goods>isNull(), any(Wrapper.class))).thenReturn(1);
+        when(goodsMapper.update(org.mockito.ArgumentMatchers.<Goods>isNull(), any(Wrapper.class)))
+                .thenReturn(1);
         goodsSearchParamService = mock(GoodsSearchParamService.class);
         goodsSkuService = mock(GoodsSkuService.class);
         goodsGalleryService = mock(GoodsGalleryService.class);
@@ -133,12 +135,14 @@ class GoodsServiceImplTest {
         when(goodsGalleryService.getGoodsGallery(anyString())).thenReturn(gallery);
 
         doAnswer(invocation -> {
-            Goods goods = invocation.getArgument(0);
-            if (goods.getId() == null) {
-                goods.setId(GOODS_ID);
-            }
-            return true;
-        }).when(goodsService).save(any(Goods.class));
+                    Goods goods = invocation.getArgument(0);
+                    if (goods.getId() == null) {
+                        goods.setId(GOODS_ID);
+                    }
+                    return true;
+                })
+                .when(goodsService)
+                .save(any(Goods.class));
         doReturn(true).when(goodsService).updateById(any(Goods.class));
         doReturn(true).when(goodsService).update(any(Wrapper.class));
         doNothing().when(goodsService).notifyGoodsDelete(anyList());
@@ -148,12 +152,23 @@ class GoodsServiceImplTest {
         doNothing().when(goodsSkuService).update(any(Goods.class), any(GoodsOperationDTO.class));
         doNothing().when(goodsGalleryService).add(anyList(), anyString());
         when(cache.remove(any())).thenReturn(true);
-        ReflectionTestUtils.setField(goodsService, "goodsVOAssembler",
-                new cn.lili.modules.goods.support.GoodsVOAssembler(goodsMapper, goodsGalleryService, skuReads, categoryService, null, cache));
-        ReflectionTestUtils.setField(goodsService, "goodsMarketAuditManager",
-                new cn.lili.modules.goods.support.GoodsMarketAuditManager(goodsMapper,
-                        new GoodsStoreMarketSupport(goodsMapper, mock(GoodsSkuStatusSupport.class)), goodsSkuService,
-                        cache, null, null, null, null));
+        ReflectionTestUtils.setField(
+                goodsService,
+                "goodsVOAssembler",
+                new cn.lili.modules.goods.support.GoodsVOAssembler(
+                        goodsMapper, goodsGalleryService, skuReads, categoryService, null, cache));
+        ReflectionTestUtils.setField(
+                goodsService,
+                "goodsMarketAuditManager",
+                new cn.lili.modules.goods.support.GoodsMarketAuditManager(
+                        goodsMapper,
+                        new GoodsStoreMarketSupport(goodsMapper, mock(GoodsSkuStatusSupport.class)),
+                        goodsSkuService,
+                        cache,
+                        null,
+                        null,
+                        null,
+                        null));
     }
 
     /**
@@ -359,23 +374,35 @@ class GoodsServiceImplTest {
         doReturn(goods).when(goodsService).getById(GOODS_ID);
         when(goodsMapper.selectById(GOODS_ID)).thenReturn(goods);
         cn.lili.trigger.interfaces.TimeTrigger trigger = mock(cn.lili.trigger.interfaces.TimeTrigger.class);
-        cn.lili.common.properties.RocketmqCustomProperties properties = new cn.lili.common.properties.RocketmqCustomProperties();
+        cn.lili.common.properties.RocketmqCustomProperties properties =
+                new cn.lili.common.properties.RocketmqCustomProperties();
         properties.setPromotionTopic("promotion");
         ReflectionTestUtils.setField(goodsService, "timeTrigger", trigger);
-        ReflectionTestUtils.setField(ReflectionTestUtils.getField(goodsService, "goodsMarketAuditManager"), "timeTrigger", trigger);
+        ReflectionTestUtils.setField(
+                ReflectionTestUtils.getField(goodsService, "goodsMarketAuditManager"), "timeTrigger", trigger);
         ReflectionTestUtils.setField(goodsService, "rocketmqCustomProperties", properties);
-        ReflectionTestUtils.setField(ReflectionTestUtils.getField(goodsService, "goodsMarketAuditManager"), "rocketmqCustomProperties", properties);
+        ReflectionTestUtils.setField(
+                ReflectionTestUtils.getField(goodsService, "goodsMarketAuditManager"),
+                "rocketmqCustomProperties",
+                properties);
         try (MockedStatic<UserContext> context = mockStatic(UserContext.class)) {
             context.when(UserContext::getCurrentUser).thenReturn(storeUser());
-            if (manager) context.when(UserContext::getCurrentUser).thenReturn(AuthUser.builder().role(UserEnums.MANAGER).id("manager-1").build());
-            goodsService.cancelGoodsMarketSchedule(GOODS_ID,
-                    cn.lili.modules.goods.entity.enums.GoodsStatusEnum.valueOf(direction));
+            if (manager)
+                context.when(UserContext::getCurrentUser)
+                        .thenReturn(AuthUser.builder()
+                                .role(UserEnums.MANAGER)
+                                .id("manager-1")
+                                .build());
+            goodsService.cancelGoodsMarketSchedule(
+                    GOODS_ID, cn.lili.modules.goods.entity.enums.GoodsStatusEnum.valueOf(direction));
         }
-        ArgumentCaptor<com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper<Goods>> wrapper = ArgumentCaptor.forClass(com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper.class);
+        ArgumentCaptor<com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper<Goods>> wrapper =
+                ArgumentCaptor.forClass(com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper.class);
         verify(goodsMapper).update(org.mockito.ArgumentMatchers.<Goods>isNull(), wrapper.capture());
         String prefix = direction.equals("UPPER") ? "scheduled_upper" : "scheduled_down";
         String other = direction.equals("UPPER") ? "scheduled_down" : "scheduled_upper";
-        assertThat(wrapper.getValue().getSqlSet()).contains(prefix + "_time", prefix + "_reason")
+        assertThat(wrapper.getValue().getSqlSet())
+                .contains(prefix + "_time", prefix + "_reason")
                 .doesNotContain(other, "market_enable");
         verify(trigger).delete(anyString(), eq(time.getTime()), anyString(), eq("promotion"));
         verify(cache).remove(any());
@@ -393,8 +420,10 @@ class GoodsServiceImplTest {
         when(goodsMapper.selectById(GOODS_ID)).thenReturn(goods);
         try (MockedStatic<UserContext> context = mockStatic(UserContext.class)) {
             context.when(UserContext::getCurrentUser).thenReturn(storeUser());
-            org.junit.jupiter.api.Assertions.assertThrows(cn.lili.common.exception.ServiceException.class,
-                    () -> goodsService.cancelGoodsMarketSchedule(GOODS_ID, cn.lili.modules.goods.entity.enums.GoodsStatusEnum.UPPER));
+            org.junit.jupiter.api.Assertions.assertThrows(
+                    cn.lili.common.exception.ServiceException.class,
+                    () -> goodsService.cancelGoodsMarketSchedule(
+                            GOODS_ID, cn.lili.modules.goods.entity.enums.GoodsStatusEnum.UPPER));
         }
         verify(goodsService, never()).update(any(Wrapper.class));
         verify(goodsMapper, never()).update(org.mockito.ArgumentMatchers.<Goods>isNull(), any(Wrapper.class));

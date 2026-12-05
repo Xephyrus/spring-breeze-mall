@@ -1,5 +1,13 @@
 package cn.lili.modules.goods.serviceimpl;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.when;
+
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
@@ -18,20 +26,11 @@ import cn.lili.modules.promotion.entity.dos.MemberCoupon;
 import cn.lili.modules.store.entity.dos.Store;
 import cn.lili.modules.store.entity.enums.StoreStatusEnum;
 import cn.lili.modules.store.service.StoreService;
+import java.util.HashMap;
+import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
-
-import java.util.HashMap;
-import java.util.Map;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.Mockito.doReturn;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.spy;
-import static org.mockito.Mockito.when;
 
 /**
  * E_COUPON 下单/结算规则校验单元测试（混单、卡池库存、促销允许等）。
@@ -48,7 +47,7 @@ class CardKeyServiceImplValidationTest {
      */
     @BeforeEach
     void setUp() {
-        cardKeyService = new CardKeyServiceImpl();
+        cardKeyService = new CardKeyServiceImpl(null, null, null, null, null, null, null, null, null);
     }
 
     /**
@@ -250,7 +249,7 @@ class CardKeyServiceImplValidationTest {
      */
     @Test
     void normalizeECouponTradeClearsAddressAndPreservesCoupons() {
-        CardKeyServiceImpl service = new CardKeyServiceImpl();
+        CardKeyServiceImpl service = new CardKeyServiceImpl(null, null, null, null, null, null, null, null, null);
         TradeDTO tradeDTO = buildECouponTrade(CartTypeEnum.BUY_NOW, 1);
         tradeDTO.setMemberAddress(new cn.lili.modules.member.entity.dos.MemberAddress());
         tradeDTO.setPlatformCoupon(new MemberCouponDTO(Map.of("sku-1", 158D), new MemberCoupon()));
@@ -274,7 +273,7 @@ class CardKeyServiceImplValidationTest {
      * @return 使用指定卡池库存的卡密服务
      */
     private CardKeyServiceImpl buildServiceWithPoolStock(int stock) {
-        CardKeyServiceImpl service = spy(new CardKeyServiceImpl());
+        CardKeyServiceImpl service = spy(new CardKeyServiceImpl(null, null, null, null, null, null, null, null, null));
         doReturn(stock).when(service).countUnusedPoolStock("sku-1");
         StoreService storeService = mock(StoreService.class);
         Store store = new Store();
@@ -333,4 +332,3 @@ class CardKeyServiceImplValidationTest {
         return cartSkuVO;
     }
 }
-

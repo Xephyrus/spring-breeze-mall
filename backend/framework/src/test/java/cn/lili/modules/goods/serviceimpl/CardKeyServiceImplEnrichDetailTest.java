@@ -1,5 +1,12 @@
 package cn.lili.modules.goods.serviceimpl;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.when;
+
 import cn.lili.modules.goods.entity.dos.CardKey;
 import cn.lili.modules.goods.entity.enums.CardKeyFulfillStatusEnum;
 import cn.lili.modules.goods.entity.enums.CardKeyStatusEnum;
@@ -14,18 +21,10 @@ import cn.lili.modules.order.order.entity.vo.OrderDetailVO;
 import cn.lili.modules.order.order.mapper.OrderMapper;
 import cn.lili.modules.order.order.service.OrderItemService;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
-
-import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doReturn;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.spy;
-import static org.mockito.Mockito.when;
 
 /**
  * enrichOrderDetail 卡密履约状态与满赠子单聚合测试。
@@ -46,12 +45,13 @@ class CardKeyServiceImplEnrichDetailTest {
      */
     @BeforeEach
     void setUp() {
-        cardKeyService = spy(new CardKeyServiceImpl());
+        cardKeyService = spy(new CardKeyServiceImpl(null, null, null, null, null, null, null, null, null));
         orderMapper = mock(OrderMapper.class);
         orderItemService = mock(OrderItemService.class);
         ReflectionTestUtils.setField(cardKeyService, "orderMapper", orderMapper);
         ReflectionTestUtils.setField(cardKeyService, "orderItemService", orderItemService);
-        ReflectionTestUtils.setField(cardKeyService, "cardKeySecretUtil", new cn.lili.modules.goods.util.CardKeySecretUtil());
+        ReflectionTestUtils.setField(
+                cardKeyService, "cardKeySecretUtil", new cn.lili.modules.goods.util.CardKeySecretUtil());
     }
 
     /**
@@ -93,8 +93,7 @@ class CardKeyServiceImplEnrichDetailTest {
 
         assertThat(vo.getOrderItems().get(0).getCardKeyFulfillStatus())
                 .isEqualTo(CardKeyFulfillStatusEnum.FAILED.name());
-        assertThat(vo.getOrderItems().get(0).getCardKeyFulfillMessage())
-                .contains("主订单不受影响");
+        assertThat(vo.getOrderItems().get(0).getCardKeyFulfillMessage()).contains("主订单不受影响");
         assertThat(vo.getOrderItems().get(0).getCardKeyDelivered()).isFalse();
         assertThat(vo.getGiftECouponOrders()).isNull();
     }

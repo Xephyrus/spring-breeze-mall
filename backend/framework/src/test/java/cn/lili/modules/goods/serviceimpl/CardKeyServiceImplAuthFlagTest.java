@@ -1,5 +1,11 @@
 package cn.lili.modules.goods.serviceimpl;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.modules.goods.entity.dos.Goods;
@@ -16,12 +22,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.springframework.test.util.ReflectionTestUtils;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 /**
  * 审核拒绝禁管卡池；待审核可备货。
@@ -45,7 +45,7 @@ class CardKeyServiceImplAuthFlagTest {
      */
     @BeforeEach
     void setUp() {
-        cardKeyService = new CardKeyServiceImpl();
+        cardKeyService = new CardKeyServiceImpl(null, null, null, null, null, null, null, null, null);
         goodsSkuService = mock(GoodsSkuService.class);
         goodsService = mock(GoodsService.class);
         storeService = mock(StoreService.class);
@@ -64,8 +64,7 @@ class CardKeyServiceImplAuthFlagTest {
     void validateSkuForManageRejectsRefusedGoods() {
         when(goodsService.getById(GOODS_ID)).thenReturn(buildGoods(GoodsAuthEnum.REFUSE));
 
-        ServiceException ex = assertThrows(ServiceException.class,
-                () -> invokeValidateSkuForManage(SKU_ID, STORE_ID));
+        ServiceException ex = assertThrows(ServiceException.class, () -> invokeValidateSkuForManage(SKU_ID, STORE_ID));
         assertThat(ex.getResultCode()).isEqualTo(ResultCode.CARD_KEY_GOODS_AUTH_REFUSE);
     }
 
@@ -75,7 +74,9 @@ class CardKeyServiceImplAuthFlagTest {
      * @param authFlag 认证开关
      */
     @ParameterizedTest
-    @EnumSource(value = GoodsAuthEnum.class, names = {"TOBEAUDITED", "PASS"})
+    @EnumSource(
+            value = GoodsAuthEnum.class,
+            names = {"TOBEAUDITED", "PASS"})
     void validateSkuForManageAllowsNonRefusedAuthFlags(GoodsAuthEnum authFlag) {
         when(goodsService.getById(GOODS_ID)).thenReturn(buildGoods(authFlag));
 

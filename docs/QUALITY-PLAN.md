@@ -45,13 +45,29 @@ JDK 25 工具链验证结论（踩坑记录）：
 - 覆盖率爬坡：预算只防下降，S4 再设「核心域 ≥60%」并逐 sprint 抬升；
 - `MODULES` 名单硬编码：新增模块时要记得加进脚本（已写注释）。
 
-基线里不是垃圾，有真问题（S1 可顺手修）：
+基线里的真问题（S1 起逐步修）：
 
-- `EQ_OVERRIDING_EQUALS_NOT_SYMMETRIC` **58** 条：DTO 继承 `PageVO` 且 `@EqualsAndHashCode(callSuper = false)`，
-  `dto.equals(pageVO)` 与反向可能不等价，`List.contains`/`Set` 去重会行为不一致；
 - `NP_NULL_ON_SOME_PATH_FROM_RETURN_VALUE` **29** 条：NPE 风险；
 - `CT_CONSTRUCTOR_THROW` **18** 条：构造器抛异常（可能留下半初始化对象）；
 - `WMI_WRONG_MAP_ITERATOR` **7** 条：`entrySet` 遍历写错，性能与语义都有问题。
+
+一条**误报**的更正：`EQ_OVERRIDING_EQUALS_NOT_SYMMETRIC` 最初看像真问题（58 条 DTO 继承了 `PageVO`
+且 `callSuper = false`），实测是 Lombok 误报：`javap` 确认父子类都生成了 `canEqual`，
+`jshell` 跑 `dto.equals(vo)` / `vo.equals(dto)` 都是 `false`，对称成立；SpotBugs 不认识 Lombok
+生成的 `canEqual`。已按 entity 包排除（不是全量），基线 SpotBugs 395 → **340**。
+
+### S1 进度：goods 域（2026-12-05 完成）
+
+| 项 | 结果 |
+|---|---|
+| 字段注入 | goods 域 **20 个文件 / 107 个字段**全部改构造器注入（`@RequiredArgsConstructor` + `private final`） |
+| 全仓库 `@Autowired` | 1521 → **1433**（本切片 -88；剩余按域推进） |
+| 特殊处理 | 3 个 support 类已有显式全参构造器（去掉冲突的 Lombok 注解）；`GoodsSearchParamServiceImpl` 手写构造器（`REQUIRES_NEW` 事务模板）；`@Qualifier` 通过 `backend/lombok.config` 的 `copyableAnnotations` 复制到构造器参数 |
+| 删掉的懒回退 | `GoodsSkuServiceImpl` 里 3 个「字段为 null 就 new 一个」的 getter，构造器注入后依赖必然存在 |
+| 测试 | 16 个测试类改成显式构造器（传 null 后仍用 `ReflectionTestUtils` 注入 mock，验证过 final 字段可反射赋值） |
+| 架构基线 | 字段注入 store **490.5 KB → 205.4 KB**，goods 域条目归零（重新冻结） |
+| 验证 | framework 1030 全绿；全量 1030 / 101 / 59 / 25 / 架构 5；`pnpm regression` 14/14，三服务启动无循环依赖 |
+| 质量预算 | PMD 113，SpotBugs **340**，覆盖率 **25.41%**（均通过） |
 
 下一步：S1（构造器注入 / MapStruct / Hutool 收敛 / catch 归类），按域切片推进。
 

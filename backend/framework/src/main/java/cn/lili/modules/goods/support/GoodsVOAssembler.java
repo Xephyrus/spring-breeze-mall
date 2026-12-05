@@ -12,13 +12,10 @@ import cn.lili.modules.goods.entity.vos.GoodsVO;
 import cn.lili.modules.goods.mapper.GoodsMapper;
 import cn.lili.modules.goods.service.CategoryService;
 import cn.lili.modules.goods.service.GoodsGalleryService;
-import lombok.NoArgsConstructor;
-import org.springframework.beans.BeanUtils;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
-
 import java.util.ArrayList;
 import java.util.List;
+import org.springframework.beans.BeanUtils;
+import org.springframework.stereotype.Component;
 
 /**
  * 商品 SPU 视图对象组装器，商品实体统一通过Mapper查询，不反向依赖商品服务
@@ -29,26 +26,19 @@ import java.util.List;
  * @since 2026-11-12
  */
 @Component
-@NoArgsConstructor
 public class GoodsVOAssembler {
 
-    @Autowired
-    private GoodsMapper goodsMapper;
+    private final GoodsMapper goodsMapper;
 
-    @Autowired
-    private GoodsGalleryService goodsGalleryService;
+    private final GoodsGalleryService goodsGalleryService;
 
-    @Autowired
-    private GoodsSkuReadSupport skuReads;
+    private final GoodsSkuReadSupport skuReads;
 
-    @Autowired
-    private CategoryService categoryService;
+    private final CategoryService categoryService;
 
-    @Autowired
-    private AppointmentGoodsMetadataSupport appointmentGoodsMetadataSupport;
+    private final AppointmentGoodsMetadataSupport appointmentGoodsMetadataSupport;
 
-    @Autowired
-    private Cache<Object> cache;
+    private final Cache<Object> cache;
 
     /**
      * 全参构造函数，用于单元测试或非 Spring 环境灵活装配
@@ -60,12 +50,13 @@ public class GoodsVOAssembler {
      * @param appointmentGoodsMetadataSupport 预约发品元数据组件
      * @param cache               缓存客户端
      */
-    public GoodsVOAssembler(GoodsMapper goodsMapper,
-                            GoodsGalleryService goodsGalleryService,
-                            GoodsSkuReadSupport skuReads,
-                            CategoryService categoryService,
-                            AppointmentGoodsMetadataSupport appointmentGoodsMetadataSupport,
-                            Cache<Object> cache) {
+    public GoodsVOAssembler(
+            GoodsMapper goodsMapper,
+            GoodsGalleryService goodsGalleryService,
+            GoodsSkuReadSupport skuReads,
+            CategoryService categoryService,
+            AppointmentGoodsMetadataSupport appointmentGoodsMetadataSupport,
+            Cache<Object> cache) {
         this.goodsMapper = goodsMapper;
         this.goodsGalleryService = goodsGalleryService;
         this.skuReads = skuReads;
@@ -121,7 +112,8 @@ public class GoodsVOAssembler {
             goodsVO.setGoodsParamsDTOList(GoodsSearchParamParser.parseAll(goods.getParams()));
         }
 
-        if (GoodsTypeEnum.APPOINTMENT_GOODS.name().equals(goods.getGoodsType()) && appointmentGoodsMetadataSupport != null) {
+        if (GoodsTypeEnum.APPOINTMENT_GOODS.name().equals(goods.getGoodsType())
+                && appointmentGoodsMetadataSupport != null) {
             appointmentGoodsMetadataSupport.enrichGoodsVoForSeller(goodsVO);
         }
 

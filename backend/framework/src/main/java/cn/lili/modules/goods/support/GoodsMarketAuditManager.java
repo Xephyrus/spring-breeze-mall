@@ -9,6 +9,7 @@ import cn.lili.common.properties.RocketmqCustomProperties;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.security.enums.UserEnums;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.message.LiliMessageTemplate;
 import cn.lili.message.MessageSendCallbackBuilder;
 import cn.lili.modules.goods.entity.dos.Goods;
@@ -23,22 +24,18 @@ import cn.lili.trigger.message.GoodsMarketMessage;
 import cn.lili.trigger.model.TimeExecuteConstant;
 import cn.lili.trigger.model.TimeTriggerMsg;
 import cn.lili.trigger.util.DelayQueueTools;
-import cn.lili.common.utils.JsonUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
-import lombok.NoArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.ApplicationEventPublisher;
-import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 商品审核、上下架及定时上下架管理器，SPU读写统一使用Mapper，保留SKU联动、缓存和事件处理
@@ -50,32 +47,23 @@ import java.util.stream.Collectors;
  */
 @Slf4j
 @Component
-@NoArgsConstructor
 public class GoodsMarketAuditManager {
 
-    @Autowired
-    private GoodsMapper goodsMapper;
+    private final GoodsMapper goodsMapper;
 
-    @Autowired
-    private GoodsStoreMarketSupport storeMarkets;
+    private final GoodsStoreMarketSupport storeMarkets;
 
-    @Autowired
-    private GoodsSkuService goodsSkuService;
+    private final GoodsSkuService goodsSkuService;
 
-    @Autowired
-    private Cache<Object> cache;
+    private final Cache<Object> cache;
 
-    @Autowired
-    private LiliMessageTemplate liliMessageTemplate;
+    private final LiliMessageTemplate liliMessageTemplate;
 
-    @Autowired
-    private RocketmqCustomProperties rocketmqCustomProperties;
+    private final RocketmqCustomProperties rocketmqCustomProperties;
 
-    @Autowired
-    private TimeTrigger timeTrigger;
+    private final TimeTrigger timeTrigger;
 
-    @Autowired
-    private ApplicationEventPublisher applicationEventPublisher;
+    private final ApplicationEventPublisher applicationEventPublisher;
 
     /**
      * 全参构造函数，用于单元测试与非 Spring 环境装配
@@ -89,14 +77,15 @@ public class GoodsMarketAuditManager {
      * @param timeTrigger              延时队列调度器
      * @param applicationEventPublisher 领域事件发布器
      */
-    public GoodsMarketAuditManager(GoodsMapper goodsMapper,
-                                   GoodsStoreMarketSupport storeMarkets,
-                                   GoodsSkuService goodsSkuService,
-                                   Cache<Object> cache,
-                                   LiliMessageTemplate liliMessageTemplate,
-                                   RocketmqCustomProperties rocketmqCustomProperties,
-                                   TimeTrigger timeTrigger,
-                                   ApplicationEventPublisher applicationEventPublisher) {
+    public GoodsMarketAuditManager(
+            GoodsMapper goodsMapper,
+            GoodsStoreMarketSupport storeMarkets,
+            GoodsSkuService goodsSkuService,
+            Cache<Object> cache,
+            LiliMessageTemplate liliMessageTemplate,
+            RocketmqCustomProperties rocketmqCustomProperties,
+            TimeTrigger timeTrigger,
+            ApplicationEventPublisher applicationEventPublisher) {
         this.goodsMapper = goodsMapper;
         this.storeMarkets = storeMarkets;
         this.goodsSkuService = goodsSkuService;
@@ -128,7 +117,8 @@ public class GoodsMarketAuditManager {
             goodsCacheKeys.add(CachePrefix.GOODS.getPrefix() + goodsId);
             if (rocketmqCustomProperties != null && liliMessageTemplate != null) {
                 String destination = rocketmqCustomProperties.getGoodsTopic() + ":" + GoodsTagsEnum.GOODS_AUDIT.name();
-                liliMessageTemplate.asyncSend(destination, JsonUtil.toJson(goods), MessageSendCallbackBuilder.commonCallback());
+                liliMessageTemplate.asyncSend(
+                        destination, JsonUtil.toJson(goods), MessageSendCallbackBuilder.commonCallback());
             }
         }
         if (cache != null && !goodsCacheKeys.isEmpty()) {
@@ -189,7 +179,8 @@ public class GoodsMarketAuditManager {
      * @return 操作结果
      */
     @Transactional(rollbackFor = Exception.class)
-    public Boolean managerUpdateGoodsMarketAble(List<String> goodsIds, GoodsStatusEnum goodsStatusEnum, String underReason) {
+    public Boolean managerUpdateGoodsMarketAble(
+            List<String> goodsIds, GoodsStatusEnum goodsStatusEnum, String underReason) {
         if (goodsIds == null || goodsIds.isEmpty()) {
             return true;
         }
@@ -240,7 +231,8 @@ public class GoodsMarketAuditManager {
             throw new ServiceException(ResultCode.GOODS_NOT_EXIST);
         }
         if (!manager) {
-            boolean allMatch = oldGoodsList.stream().allMatch(g -> user.getStoreId().equals(g.getStoreId()));
+            boolean allMatch =
+                    oldGoodsList.stream().allMatch(g -> user.getStoreId().equals(g.getStoreId()));
             if (!allMatch) {
                 throw new ServiceException(ResultCode.USER_AUTHORITY_ERROR);
             }
@@ -268,18 +260,23 @@ public class GoodsMarketAuditManager {
             String uniqueKey = DelayQueueTools.wrapperUniqueKey(DelayTypeEnums.GOODS, goodsId);
             Date oldTime = oldGoodsList.stream()
                     .filter(g -> g.getId().equals(goodsId))
-                    .map(g -> GoodsStatusEnum.UPPER.equals(status) ? g.getScheduledUpperTime() : g.getScheduledDownTime())
+                    .map(g ->
+                            GoodsStatusEnum.UPPER.equals(status) ? g.getScheduledUpperTime() : g.getScheduledDownTime())
                     .filter(Objects::nonNull)
                     .findFirst()
                     .orElse(null);
             if (oldTime != null && timeTrigger != null && rocketmqCustomProperties != null) {
-                timeTrigger.delete(executor, (oldTime.getTime() / 1000L) * 1000L, uniqueKey,
+                timeTrigger.delete(
+                        executor,
+                        (oldTime.getTime() / 1000L) * 1000L,
+                        uniqueKey,
                         rocketmqCustomProperties.getPromotionTopic());
             }
             if (timeTrigger != null && rocketmqCustomProperties != null) {
-                GoodsMarketMessage payload = new GoodsMarketMessage(Collections.singletonList(goodsId), reason, normalizedMs);
-                TimeTriggerMsg timeTriggerMsg = new TimeTriggerMsg(executor, normalizedMs, payload, uniqueKey,
-                        rocketmqCustomProperties.getPromotionTopic());
+                GoodsMarketMessage payload =
+                        new GoodsMarketMessage(Collections.singletonList(goodsId), reason, normalizedMs);
+                TimeTriggerMsg timeTriggerMsg = new TimeTriggerMsg(
+                        executor, normalizedMs, payload, uniqueKey, rocketmqCustomProperties.getPromotionTopic());
                 timeTrigger.addDelay(timeTriggerMsg);
             }
         }
@@ -312,13 +309,16 @@ public class GoodsMarketAuditManager {
         }
 
         LambdaUpdateWrapper<Goods> update = new LambdaUpdateWrapper<Goods>()
-                .eq(Goods::getId, goodsId).eq(!manager, Goods::getStoreId, user.getStoreId());
+                .eq(Goods::getId, goodsId)
+                .eq(!manager, Goods::getStoreId, user.getStoreId());
         if (upper) {
             update.eq(Goods::getScheduledUpperTime, time)
-                    .set(Goods::getScheduledUpperTime, null).set(Goods::getScheduledUpperReason, null);
+                    .set(Goods::getScheduledUpperTime, null)
+                    .set(Goods::getScheduledUpperReason, null);
         } else {
             update.eq(Goods::getScheduledDownTime, time)
-                    .set(Goods::getScheduledDownTime, null).set(Goods::getScheduledDownReason, null);
+                    .set(Goods::getScheduledDownTime, null)
+                    .set(Goods::getScheduledDownReason, null);
         }
         boolean updateSuccess = this.goodsMapper.update(null, update) > 0;
         if (!updateSuccess) {
@@ -328,8 +328,10 @@ public class GoodsMarketAuditManager {
             cache.remove(CachePrefix.GOODS.getPrefix() + goodsId);
         }
         if (timeTrigger != null && rocketmqCustomProperties != null) {
-            timeTrigger.delete(upper ? TimeExecuteConstant.GOODS_UPPER_EXECUTOR : TimeExecuteConstant.GOODS_DOWN_EXECUTOR,
-                    time.getTime(), DelayQueueTools.wrapperUniqueKey(DelayTypeEnums.GOODS, goodsId),
+            timeTrigger.delete(
+                    upper ? TimeExecuteConstant.GOODS_UPPER_EXECUTOR : TimeExecuteConstant.GOODS_DOWN_EXECUTOR,
+                    time.getTime(),
+                    DelayQueueTools.wrapperUniqueKey(DelayTypeEnums.GOODS, goodsId),
                     rocketmqCustomProperties.getPromotionTopic());
         }
     }
@@ -356,9 +358,14 @@ public class GoodsMarketAuditManager {
             this.notifyGoodsDelete(goodsIds);
         }
 
-        if (goodsStatusEnum.equals(GoodsStatusEnum.DOWN) && applicationEventPublisher != null && rocketmqCustomProperties != null) {
-            applicationEventPublisher.publishEvent(new TransactionCommitSendMQEvent("下架商品",
-                    rocketmqCustomProperties.getGoodsTopic(), GoodsTagsEnum.DOWN.name(), JsonUtil.toJson(goodsIds)));
+        if (goodsStatusEnum.equals(GoodsStatusEnum.DOWN)
+                && applicationEventPublisher != null
+                && rocketmqCustomProperties != null) {
+            applicationEventPublisher.publishEvent(new TransactionCommitSendMQEvent(
+                    "下架商品",
+                    rocketmqCustomProperties.getGoodsTopic(),
+                    GoodsTagsEnum.DOWN.name(),
+                    JsonUtil.toJson(goodsIds)));
         }
     }
 
@@ -369,9 +376,15 @@ public class GoodsMarketAuditManager {
      */
     @Transactional
     public void notifyGoodsDelete(List<String> goodsIds) {
-        if (goodsIds != null && !goodsIds.isEmpty() && applicationEventPublisher != null && rocketmqCustomProperties != null) {
-            applicationEventPublisher.publishEvent(new TransactionCommitSendMQEvent("删除商品消息", rocketmqCustomProperties.getGoodsTopic(),
-                    GoodsTagsEnum.GOODS_DELETE.name(), JsonUtil.toJson(goodsIds)));
+        if (goodsIds != null
+                && !goodsIds.isEmpty()
+                && applicationEventPublisher != null
+                && rocketmqCustomProperties != null) {
+            applicationEventPublisher.publishEvent(new TransactionCommitSendMQEvent(
+                    "删除商品消息",
+                    rocketmqCustomProperties.getGoodsTopic(),
+                    GoodsTagsEnum.GOODS_DELETE.name(),
+                    JsonUtil.toJson(goodsIds)));
         }
     }
 
@@ -391,7 +404,9 @@ public class GoodsMarketAuditManager {
      */
     public AuthUser checkManagerAuthority() {
         AuthUser currentUser = UserContext.getCurrentUser();
-        if (currentUser == null || currentUser.getRole() == null || !currentUser.getRole().equals(UserEnums.MANAGER)) {
+        if (currentUser == null
+                || currentUser.getRole() == null
+                || !currentUser.getRole().equals(UserEnums.MANAGER)) {
             throw new ServiceException(ResultCode.USER_AUTHORITY_ERROR);
         }
         return currentUser;

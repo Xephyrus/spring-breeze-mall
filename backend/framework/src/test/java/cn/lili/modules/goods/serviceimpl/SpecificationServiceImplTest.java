@@ -1,26 +1,5 @@
 package cn.lili.modules.goods.serviceimpl;
 
-import cn.lili.common.exception.ServiceException;
-import cn.lili.modules.goods.entity.dos.CategorySpecification;
-import cn.lili.modules.goods.entity.dos.Specification;
-import cn.lili.modules.goods.entity.dos.SpecificationValue;
-import cn.lili.modules.goods.entity.dto.SpecificationDTO;
-import cn.lili.modules.goods.entity.vo.SpecificationVO;
-import cn.lili.modules.goods.mapper.SpecificationMapper;
-import cn.lili.modules.goods.mapper.SpecificationValueMapper;
-import cn.lili.modules.goods.service.CategorySpecificationService;
-import com.baomidou.mybatisplus.core.conditions.Wrapper;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
-import org.springframework.test.util.ReflectionTestUtils;
-
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -34,6 +13,26 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+
+import cn.lili.common.exception.ServiceException;
+import cn.lili.modules.goods.entity.dos.CategorySpecification;
+import cn.lili.modules.goods.entity.dos.Specification;
+import cn.lili.modules.goods.entity.dos.SpecificationValue;
+import cn.lili.modules.goods.entity.dto.SpecificationDTO;
+import cn.lili.modules.goods.entity.vo.SpecificationVO;
+import cn.lili.modules.goods.mapper.SpecificationMapper;
+import cn.lili.modules.goods.mapper.SpecificationValueMapper;
+import cn.lili.modules.goods.service.CategorySpecificationService;
+import com.baomidou.mybatisplus.core.conditions.Wrapper;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.springframework.test.util.ReflectionTestUtils;
 
 /**
  * 商品规格服务单元测试
@@ -62,10 +61,11 @@ public class SpecificationServiceImplTest {
         specificationValueMapper = mock(SpecificationValueMapper.class);
         categorySpecificationService = mock(CategorySpecificationService.class);
 
-        specificationService = new SpecificationServiceImpl();
+        specificationService = new SpecificationServiceImpl(null, null);
         ReflectionTestUtils.setField(specificationService, "baseMapper", specificationMapper);
         ReflectionTestUtils.setField(specificationService, "specificationValueMapper", specificationValueMapper);
-        ReflectionTestUtils.setField(specificationService, "categorySpecificationService", categorySpecificationService);
+        ReflectionTestUtils.setField(
+                specificationService, "categorySpecificationService", categorySpecificationService);
 
         // 模拟 MyBatis-Plus 插入后回填主键（真实环境由 IdWorker 完成）
         when(specificationMapper.insert(any(Specification.class))).thenAnswer(invocation -> {
@@ -141,14 +141,16 @@ public class SpecificationServiceImplTest {
     void updateRejectsUnknownId() {
         when(specificationMapper.selectById("missing")).thenReturn(null);
 
-        assertThrows(ServiceException.class,
+        assertThrows(
+                ServiceException.class,
                 () -> specificationService.update(dto("missing", "颜色", Collections.singletonList("红色"), null)));
     }
 
     @Test
     @DisplayName("编辑：id 为空时抛业务异常")
     void updateRejectsBlankId() {
-        assertThrows(ServiceException.class,
+        assertThrows(
+                ServiceException.class,
                 () -> specificationService.update(dto("", "颜色", Collections.singletonList("红色"), null)));
     }
 
@@ -184,7 +186,8 @@ public class SpecificationServiceImplTest {
         when(specificationMapper.selectById("spec-1")).thenReturn(new Specification());
         when(specificationMapper.updateById(any(Specification.class))).thenReturn(1);
 
-        specificationService.update(dto("spec-1", "颜色", Collections.singletonList("红色"), Collections.singletonList("c9")));
+        specificationService.update(
+                dto("spec-1", "颜色", Collections.singletonList("红色"), Collections.singletonList("c9")));
 
         verify(categorySpecificationService).remove(any());
         ArgumentCaptor<List<CategorySpecification>> captor = ArgumentCaptor.forClass(List.class);
@@ -198,7 +201,8 @@ public class SpecificationServiceImplTest {
         when(specificationMapper.selectById("spec-1")).thenReturn(new Specification());
         when(specificationMapper.updateById(any(Specification.class))).thenReturn(0);
 
-        assertThrows(ServiceException.class,
+        assertThrows(
+                ServiceException.class,
                 () -> specificationService.update(dto("spec-1", "颜色", Collections.singletonList("红色"), null)));
         verifyNoInteractions(specificationValueMapper);
     }

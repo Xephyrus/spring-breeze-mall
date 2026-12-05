@@ -11,6 +11,14 @@ import cn.lili.modules.goods.mapper.GoodsSkuMapper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import jakarta.servlet.ServletOutputStream;
 import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.io.InputStream;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellStyle;
@@ -27,17 +35,8 @@ import org.apache.poi.ss.usermodel.WorkbookFactory;
 import org.apache.poi.ss.util.CellRangeAddress;
 import org.apache.poi.ss.util.CellRangeAddressList;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;
-
-import java.io.IOException;
-import java.io.InputStream;
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.Iterator;
-import java.util.List;
 
 /**
  * 商品 SKU 库存 Excel 导入导出支持类
@@ -49,13 +48,12 @@ import java.util.List;
  */
 @Slf4j
 @Component
+@RequiredArgsConstructor
 public class GoodsSkuStockExcelSupport {
 
-    @Autowired
-    private GoodsSkuMapper goodsSkuMapper;
+    private final GoodsSkuMapper goodsSkuMapper;
 
-    @Autowired
-    private GoodsSkuStockManager stockManager;
+    private final GoodsSkuStockManager stockManager;
 
     /**
      * 导出商品 SKU 库存数据至 Excel 文件
@@ -144,18 +142,21 @@ public class GoodsSkuStockExcelSupport {
                 log.error(getCellValue(row.getCell(3)));
                 if (!"加".equals(getCellValue(row.getCell(2))) && !"减".equals(getCellValue(row.getCell(2)))) {
                     throw new ServiceException(ResultCode.GOODS_STOCK_IMPORT_ERROR, "修改方向数据必须填写“加”或者“减”");
-                } else if (!NumberUtil.isInteger(getCellValue(row.getCell(3))) || Integer.parseInt(getCellValue(row.getCell(3))) < 0) {
+                } else if (!NumberUtil.isInteger(getCellValue(row.getCell(3)))
+                        || Integer.parseInt(getCellValue(row.getCell(3))) < 0) {
                     throw new ServiceException(ResultCode.GOODS_STOCK_IMPORT_ERROR, "库存必须为正整数");
                 } else if (this.goodsSkuMapper.selectCount(new LambdaQueryWrapper<GoodsSku>()
-                        .eq(GoodsSku::getGoodsId, getCellValue(row.getCell(0)))
-                        .eq(GoodsSku::getId, getCellValue(row.getCell(1)))
-                        .eq(GoodsSku::getStoreId, storeId)) == 0) {
+                                .eq(GoodsSku::getGoodsId, getCellValue(row.getCell(0)))
+                                .eq(GoodsSku::getId, getCellValue(row.getCell(1)))
+                                .eq(GoodsSku::getStoreId, storeId))
+                        == 0) {
                     throw new ServiceException(ResultCode.GOODS_STOCK_IMPORT_ERROR, "第" + rowIndex + "行商品信息不存在");
                 }
                 GoodsSkuStockDTO goodsSkuStockDTO = new GoodsSkuStockDTO();
                 goodsSkuStockDTO.setGoodsId(getCellValue(row.getCell(0)));
                 goodsSkuStockDTO.setSkuId(getCellValue(row.getCell(1)));
-                goodsSkuStockDTO.setType(GoodsStockTypeEnum.fromDescription(getCellValue(row.getCell(2))).name());
+                goodsSkuStockDTO.setType(GoodsStockTypeEnum.fromDescription(getCellValue(row.getCell(2)))
+                        .name());
                 goodsSkuStockDTO.setQuantity(Integer.parseInt(getCellValue(row.getCell(3))));
                 goodsSkuStockDTOList.add(goodsSkuStockDTO);
             }
@@ -225,10 +226,9 @@ public class GoodsSkuStockExcelSupport {
         Row description = templateSheet.createRow(0);
         description.setHeightInPoints(90);
         Cell descriptionCell = description.createCell(0);
-        descriptionCell.setCellValue("填写说明（请勿删除本说明）：\n" +
-                "1.可批量设置多个商品的库存，一次最多10000行\n" +
-                "2.库存修改方向：选择库存方向后，会在原先库存基础上进行增加或者减少\n" +
-                "3.库存变更数量：需要为整数，不能填写0和负数");
+        descriptionCell.setCellValue("填写说明（请勿删除本说明）：\n" + "1.可批量设置多个商品的库存，一次最多10000行\n"
+                + "2.库存修改方向：选择库存方向后，会在原先库存基础上进行增加或者减少\n"
+                + "3.库存变更数量：需要为整数，不能填写0和负数");
         templateSheet.addMergedRegion(new CellRangeAddress(0, 0, 0, 3));
 
         CellStyle descriptionStyle = workbook.createCellStyle();
@@ -256,7 +256,7 @@ public class GoodsSkuStockExcelSupport {
         templateSheet.setColumnWidth(3, 25 * 256);
 
         DataValidationHelper validationHelper = templateSheet.getDataValidationHelper();
-        DataValidationConstraint constraint = validationHelper.createExplicitListConstraint(new String[]{"加", "减"});
+        DataValidationConstraint constraint = validationHelper.createExplicitListConstraint(new String[] {"加", "减"});
         CellRangeAddressList addressList = new CellRangeAddressList(2, 10001, 2, 2);
         DataValidation validation = validationHelper.createValidation(constraint, addressList);
         validation.setSuppressDropDownArrow(true);

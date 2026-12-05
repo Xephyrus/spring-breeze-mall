@@ -1,19 +1,18 @@
 package cn.lili.modules.goods.serviceimpl;
 
-import cn.lili.modules.goods.entity.dos.Category;
-import com.baomidou.mybatisplus.core.MybatisConfiguration;
-import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
-import org.apache.ibatis.builder.MapperBuilderAssistant;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-
-import java.util.List;
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.spy;
+
+import cn.lili.modules.goods.entity.dos.Category;
+import com.baomidou.mybatisplus.core.MybatisConfiguration;
+import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
+import java.util.List;
+import org.apache.ibatis.builder.MapperBuilderAssistant;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 /**
  * categoryPath → 按 level 排序的分类名称列表。
@@ -36,7 +35,7 @@ class CategoryServiceImplGetCategoryNamesByPathTest {
      */
     @BeforeEach
     void setUp() {
-        categoryService = spy(new CategoryServiceImpl());
+        categoryService = spy(new CategoryServiceImpl(null, null, null, null, null, null, null));
     }
 
     /**

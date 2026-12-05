@@ -20,6 +20,20 @@
     </Match>
 
     <!--
+        EQ_OVERRIDING_EQUALS_NOT_SYMMETRIC（58 条）是 Lombok 的误报，不是真问题：
+        这些类都是 `@Data + @EqualsAndHashCode(callSuper = false)` 的数据载体，
+        Lombok 生成的 equals 里带 canEqual 检查——`javap` 确认父子类都有 canEqual，
+        `jshell` 实测 `dto.equals(vo)` 与 `vo.equals(dto)` 都是 false，对称成立。
+        SpotBugs 不认识 Lombok 生成的 canEqual，只看见「子类重写 equals 但没调 super」。
+
+        只对 entity 包排除；如果哪天在 entity 里手写 equals，需要把这类从排除里拿出来。
+    -->
+    <Match>
+        <Class name="~cn\.lili\..*\.entity\..*"/>
+        <Bug pattern="EQ_OVERRIDING_EQUALS_NOT_SYMMETRIC"/>
+    </Match>
+
+    <!--
         Spring 单例 Bean 常持有可变状态（Cache / RedissonClient / 配置对象），
         MS_SHOULD_BE_FINAL / MS_PKGPROTECT / MS_CANNOT_BE_FINAL 在 Spring 项目里噪音大。
     -->

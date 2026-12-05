@@ -1,5 +1,11 @@
 package cn.lili.modules.goods.serviceimpl;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.when;
+
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.security.enums.UserEnums;
@@ -14,19 +20,12 @@ import cn.lili.modules.goods.service.GoodsUnitService;
 import cn.lili.modules.goods.service.StoreGoodsLabelService;
 import cn.lili.modules.store.entity.vos.FreightTemplateVO;
 import cn.lili.modules.store.service.FreightTemplateService;
+import java.math.BigDecimal;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 import org.springframework.test.util.ReflectionTestUtils;
-
-import java.math.BigDecimal;
-import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.mockStatic;
-import static org.mockito.Mockito.spy;
-import static org.mockito.Mockito.when;
 
 /**
  * 商品批量导入v2：两级校验、组内继承与序号预检（非法/空缺/复用序号转失败记录）。
@@ -50,7 +49,7 @@ class GoodsImportV2ServiceImplValidateTest {
      */
     @BeforeEach
     void setUp() {
-        service = spy(new GoodsImportV2ServiceImpl());
+        service = spy(new GoodsImportV2ServiceImpl(null, null, null, null, null, null, null, null));
         categoryService = mock(CategoryService.class);
         categoryBrandService = mock(CategoryBrandService.class);
         freightTemplateService = mock(FreightTemplateService.class);
@@ -325,9 +324,28 @@ class GoodsImportV2ServiceImplValidateTest {
      * @return 20 列单元格数组
      */
     private String[] firstRowCells(String goodsNo, String spec1Value) {
-        return new String[]{goodsNo, "测试商品", "c3-三级分类", "s1", "b1", "f1", "件",
-                "https://example.com/a.jpg", "颜色", spec1Value, "", "", "", "",
-                "", "10.5", "5", "100", "0.5", "0"};
+        return new String[] {
+            goodsNo,
+            "测试商品",
+            "c3-三级分类",
+            "s1",
+            "b1",
+            "f1",
+            "件",
+            "https://example.com/a.jpg",
+            "颜色",
+            spec1Value,
+            "",
+            "",
+            "",
+            "",
+            "",
+            "10.5",
+            "5",
+            "100",
+            "0.5",
+            "0"
+        };
     }
 
     /**
@@ -337,7 +355,8 @@ class GoodsImportV2ServiceImplValidateTest {
      * @return 20 列单元格数组
      */
     private String[] continuationCells(String spec1Value) {
-        return new String[]{"", "", "", "", "", "", "", "", "", spec1Value, "", "", "", "",
-                "", "10.5", "5", "100", "0.5", "0"};
+        return new String[] {
+            "", "", "", "", "", "", "", "", "", spec1Value, "", "", "", "", "", "10.5", "5", "100", "0.5", "0"
+        };
     }
 }

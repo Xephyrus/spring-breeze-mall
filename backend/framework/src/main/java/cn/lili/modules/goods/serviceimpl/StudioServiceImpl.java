@@ -2,7 +2,6 @@ package cn.lili.modules.goods.serviceimpl;
 
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.text.CharSequenceUtil;
-import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.properties.RocketmqCustomProperties;
@@ -10,6 +9,7 @@ import cn.lili.common.security.context.UserContext;
 import cn.lili.common.security.enums.UserEnums;
 import cn.lili.common.utils.BeanUtil;
 import cn.lili.common.utils.DateUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.goods.entity.dos.Goods;
 import cn.lili.modules.goods.entity.dos.Studio;
@@ -34,14 +34,13 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 小程序直播间业务层实现
@@ -50,54 +49,51 @@ import java.util.Objects;
  * @since 2021/5/17 10:04 上午
  */
 @Service
+@RequiredArgsConstructor
 public class StudioServiceImpl extends ServiceImpl<StudioMapper, Studio> implements StudioService {
 
-    @Autowired
-    private WechatLivePlayerUtil wechatLivePlayerUtil;
-    @Autowired
-    private StudioCommodityService studioCommodityService;
-    @Autowired
-    private CommodityService commodityService;
-    @Autowired
-    private TimeTrigger timeTrigger;
-    @Autowired
-    private RocketmqCustomProperties rocketmqCustomProperties;
-    @Autowired
-    private GoodsService goodsService;
+    private final WechatLivePlayerUtil wechatLivePlayerUtil;
+    private final StudioCommodityService studioCommodityService;
+    private final CommodityService commodityService;
+    private final TimeTrigger timeTrigger;
+    private final RocketmqCustomProperties rocketmqCustomProperties;
+    private final GoodsService goodsService;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Boolean create(Studio studio) {
         studio.setStoreId(Objects.requireNonNull(UserContext.getCurrentUser()).getStoreId());
-        //创建小程序直播
+        // 创建小程序直播
         Map<String, String> roomMap = wechatLivePlayerUtil.create(studio);
         studio.setRoomId(Convert.toInt(roomMap.get("roomId")));
         studio.setQrCodeUrl(roomMap.get("qrcodeUrl"));
         studio.setStatus(StudioStatusEnum.NEW.name());
-        //直播间添加成功发送直播间开启、关闭延时任务
+        // 直播间添加成功发送直播间开启、关闭延时任务
         if (this.save(studio)) {
-            //直播开启延时任务
+            // 直播开启延时任务
             BroadcastMessage broadcastMessage = new BroadcastMessage(studio.getId(), StudioStatusEnum.START.name());
-            TimeTriggerMsg timeTriggerMsg = new TimeTriggerMsg(TimeExecuteConstant.BROADCAST_EXECUTOR,
+            TimeTriggerMsg timeTriggerMsg = new TimeTriggerMsg(
+                    TimeExecuteConstant.BROADCAST_EXECUTOR,
                     Long.parseLong(studio.getStartTime()) * 1000L,
                     broadcastMessage,
                     DelayQueueTools.wrapperUniqueKey(DelayTypeEnums.BROADCAST, studio.getId()),
                     rocketmqCustomProperties.getPromotionTopic());
 
-            //发送促销活动开始的延时任务
+            // 发送促销活动开始的延时任务
             this.timeTrigger.addDelay(timeTriggerMsg);
 
-            //直播结束延时任务
+            // 直播结束延时任务
             broadcastMessage = new BroadcastMessage(studio.getId(), StudioStatusEnum.END.name());
-            timeTriggerMsg = new TimeTriggerMsg(TimeExecuteConstant.BROADCAST_EXECUTOR,
-                    Long.parseLong(studio.getEndTime()) * 1000L, broadcastMessage,
+            timeTriggerMsg = new TimeTriggerMsg(
+                    TimeExecuteConstant.BROADCAST_EXECUTOR,
+                    Long.parseLong(studio.getEndTime()) * 1000L,
+                    broadcastMessage,
                     DelayQueueTools.wrapperUniqueKey(DelayTypeEnums.BROADCAST, studio.getId()),
                     rocketmqCustomProperties.getPromotionTopic());
-            //发送促销活动开始的延时任务
+            // 发送促销活动开始的延时任务
             this.timeTrigger.addDelay(timeTriggerMsg);
         }
         return true;
-
     }
 
     @Override
@@ -106,8 +102,8 @@ public class StudioServiceImpl extends ServiceImpl<StudioMapper, Studio> impleme
         Studio oldStudio = this.getById(studio.getId());
         wechatLivePlayerUtil.editRoom(studio);
         if (this.updateById(studio)) {
-            //发送更新延时任务
-            //直播间开始
+            // 发送更新延时任务
+            // 直播间开始
             BroadcastMessage broadcastMessage = new BroadcastMessage(studio.getId(), StudioStatusEnum.START.name());
             this.timeTrigger.edit(
                     TimeExecuteConstant.BROADCAST_EXECUTOR,
@@ -118,7 +114,7 @@ public class StudioServiceImpl extends ServiceImpl<StudioMapper, Studio> impleme
                     DateUtil.getDelayTime(Long.parseLong(studio.getStartTime())),
                     rocketmqCustomProperties.getPromotionTopic());
 
-            //直播间结束
+            // 直播间结束
             broadcastMessage = new BroadcastMessage(studio.getId(), StudioStatusEnum.END.name());
             this.timeTrigger.edit(
                     TimeExecuteConstant.BROADCAST_EXECUTOR,
@@ -136,9 +132,9 @@ public class StudioServiceImpl extends ServiceImpl<StudioMapper, Studio> impleme
     public StudioVO getStudioVO(String id) {
         StudioVO studioVO = new StudioVO();
         Studio studio = this.getById(id);
-        //获取直播间信息
+        // 获取直播间信息
         BeanUtil.copyProperties(studio, studioVO);
-        //获取直播间商品信息
+        // 获取直播间商品信息
         studioVO.setCommodityList(commodityService.getCommodityByRoomId(studioVO.getRoomId()));
         return studioVO;
     }
@@ -146,7 +142,7 @@ public class StudioServiceImpl extends ServiceImpl<StudioMapper, Studio> impleme
     @Override
     public String getLiveInfo(Integer roomId) {
         Studio studio = this.getByRoomId(roomId);
-        //获取直播间并判断回放内容是否为空，如果为空则获取直播间回放并保存
+        // 获取直播间并判断回放内容是否为空，如果为空则获取直播间回放并保存
         if (studio.getMediaUrl() != null) {
             return studio.getMediaUrl();
         } else {
@@ -161,25 +157,27 @@ public class StudioServiceImpl extends ServiceImpl<StudioMapper, Studio> impleme
     @Transactional(rollbackFor = Exception.class)
     public Boolean push(Integer roomId, Integer liveGoodsId, String storeId, String goodsId) {
 
-        //判断直播间是否已添加商品
-        if (studioCommodityService.getOne(
-                new LambdaQueryWrapper<StudioCommodity>().eq(StudioCommodity::getRoomId, roomId)
-                        .eq(StudioCommodity::getGoodsId, liveGoodsId)) != null) {
+        // 判断直播间是否已添加商品
+        if (studioCommodityService.getOne(new LambdaQueryWrapper<StudioCommodity>()
+                        .eq(StudioCommodity::getRoomId, roomId)
+                        .eq(StudioCommodity::getGoodsId, liveGoodsId))
+                != null) {
             throw new ServiceException(ResultCode.STODIO_GOODS_EXIST_ERROR);
         }
 
-        Goods goods = goodsService.getOne(new LambdaQueryWrapper<Goods>().eq(Goods::getId, goodsId).eq(Goods::getStoreId, storeId));
+        Goods goods = goodsService.getOne(
+                new LambdaQueryWrapper<Goods>().eq(Goods::getId, goodsId).eq(Goods::getStoreId, storeId));
         if (goods == null) {
             throw new ServiceException(ResultCode.USER_AUTHORITY_ERROR);
         }
 
-        //调用微信接口添加直播间商品并进行记录
+        // 调用微信接口添加直播间商品并进行记录
         if (Boolean.TRUE.equals(wechatLivePlayerUtil.pushGoods(roomId, liveGoodsId))) {
             studioCommodityService.save(new StudioCommodity(roomId, liveGoodsId));
-            //添加直播间商品数量
+            // 添加直播间商品数量
             Studio studio = this.getByRoomId(roomId);
             studio.setRoomGoodsNum(studio.getRoomGoodsNum() != null ? studio.getRoomGoodsNum() + 1 : 1);
-            //设置直播间默认的商品（前台展示）只展示两个
+            // 设置直播间默认的商品（前台展示）只展示两个
             if (studio.getRoomGoodsNum() < 3) {
                 studio.setRoomGoodsList(JsonUtil.toJson(commodityService.getSimpleCommodityByRoomId(roomId)));
             }
@@ -191,17 +189,19 @@ public class StudioServiceImpl extends ServiceImpl<StudioMapper, Studio> impleme
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Boolean goodsDeleteInRoom(Integer roomId, Integer goodsId, String storeId) {
-        Goods goods = goodsService.getOne(new LambdaQueryWrapper<Goods>().eq(Goods::getId, goodsId).eq(Goods::getStoreId, storeId));
+        Goods goods = goodsService.getOne(
+                new LambdaQueryWrapper<Goods>().eq(Goods::getId, goodsId).eq(Goods::getStoreId, storeId));
         if (goods == null) {
             throw new ServiceException(ResultCode.USER_AUTHORITY_ERROR);
         }
-        //调用微信接口删除直播间商品并进行记录
+        // 调用微信接口删除直播间商品并进行记录
         if (Boolean.TRUE.equals(wechatLivePlayerUtil.goodsDeleteInRoom(roomId, goodsId))) {
-            studioCommodityService.remove(new QueryWrapper<StudioCommodity>().eq("room_id", roomId).eq("goods_id", goodsId));
-            //减少直播间商品数量
+            studioCommodityService.remove(
+                    new QueryWrapper<StudioCommodity>().eq("room_id", roomId).eq("goods_id", goodsId));
+            // 减少直播间商品数量
             Studio studio = this.getByRoomId(roomId);
             studio.setRoomGoodsNum(studio.getRoomGoodsNum() - 1);
-            //设置直播间默认的商品（前台展示）只展示两个
+            // 设置直播间默认的商品（前台展示）只展示两个
             if (studio.getRoomGoodsNum() < 3) {
                 studio.setRoomGoodsList(JsonUtil.toJson(commodityService.getSimpleCommodityByRoomId(roomId)));
             }
@@ -216,7 +216,8 @@ public class StudioServiceImpl extends ServiceImpl<StudioMapper, Studio> impleme
                 .eq(recommend != null, "recommend", true)
                 .eq(CharSequenceUtil.isNotEmpty(status), "status", status)
                 .orderByDesc("create_time");
-        if (UserContext.getCurrentUser() != null && UserContext.getCurrentUser().getRole().equals(UserEnums.STORE)) {
+        if (UserContext.getCurrentUser() != null
+                && UserContext.getCurrentUser().getRole().equals(UserEnums.STORE)) {
             queryWrapper.eq("store_id", UserContext.getCurrentUser().getStoreId());
         }
         IPage<Studio> studioPage = this.page(PageUtil.initPage(pageVO), queryWrapper);
@@ -224,14 +225,13 @@ public class StudioServiceImpl extends ServiceImpl<StudioMapper, Studio> impleme
         List<StudioVO> studioVOS = new ArrayList<>();
         for (Studio record : records) {
             StudioVO studioVO = new StudioVO();
-            //获取直播间信息
+            // 获取直播间信息
             BeanUtil.copyProperties(record, studioVO);
-            //获取直播间商品信息
+            // 获取直播间商品信息
             studioVO.setCommodityList(commodityService.getCommodityByRoomId(studioVO.getRoomId()));
             studioVOS.add(studioVO);
         }
         return PageUtil.convertPage(studioPage, studioVOS);
-
     }
 
     @Override
@@ -243,9 +243,8 @@ public class StudioServiceImpl extends ServiceImpl<StudioMapper, Studio> impleme
 
     @Override
     public boolean updateRecommend(String id, boolean recommend) {
-        return this.update(new LambdaUpdateWrapper<Studio>()
-                .eq(Studio::getId, id)
-                .set(Studio::isRecommend, recommend));
+        return this.update(
+                new LambdaUpdateWrapper<Studio>().eq(Studio::getId, id).set(Studio::isRecommend, recommend));
     }
 
     /**

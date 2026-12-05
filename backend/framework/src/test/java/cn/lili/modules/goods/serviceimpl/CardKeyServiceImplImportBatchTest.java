@@ -1,11 +1,20 @@
 package cn.lili.modules.goods.serviceimpl;
 
-import cn.lili.common.enums.ResultCode;
-import cn.lili.common.utils.SnowFlake;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.verify;
+
 import cn.hutool.core.lang.Snowflake;
+import cn.lili.common.enums.ResultCode;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.security.enums.UserEnums;
+import cn.lili.common.utils.SnowFlake;
 import cn.lili.modules.goods.entity.dos.CardKey;
 import cn.lili.modules.goods.entity.dos.Goods;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
@@ -20,23 +29,13 @@ import cn.lili.modules.store.entity.enums.StoreStatusEnum;
 import cn.lili.modules.store.service.StoreService;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
+import java.util.List;
 import org.apache.ibatis.builder.MapperBuilderAssistant;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 import org.springframework.test.util.ReflectionTestUtils;
-
-import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doNothing;
-import static org.mockito.Mockito.doReturn;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.mockStatic;
-import static org.mockito.Mockito.spy;
-import static org.mockito.Mockito.verify;
 
 /**
  * 卡密批量导入：成功计数与重复卡号拒绝。
@@ -69,14 +68,15 @@ class CardKeyServiceImplImportBatchTest {
      */
     @BeforeEach
     void setUp() {
-        cardKeyService = spy(new CardKeyServiceImpl());
+        cardKeyService = spy(new CardKeyServiceImpl(null, null, null, null, null, null, null, null, null));
         goodsSkuService = mock(GoodsSkuService.class);
         goodsService = mock(GoodsService.class);
         storeService = mock(StoreService.class);
         ReflectionTestUtils.setField(cardKeyService, "goodsSkuService", goodsSkuService);
         ReflectionTestUtils.setField(cardKeyService, "goodsService", goodsService);
         ReflectionTestUtils.setField(cardKeyService, "storeService", storeService);
-        ReflectionTestUtils.setField(cardKeyService, "cardKeySecretUtil", new cn.lili.modules.goods.util.CardKeySecretUtil());
+        ReflectionTestUtils.setField(
+                cardKeyService, "cardKeySecretUtil", new cn.lili.modules.goods.util.CardKeySecretUtil());
 
         whenMocks();
         doReturn(true).when(cardKeyService).saveBatch(any());
@@ -92,9 +92,9 @@ class CardKeyServiceImplImportBatchTest {
             userContext.when(UserContext::getCurrentUser).thenReturn(storeUser());
             doReturn(0L).when(cardKeyService).count(any());
 
-            CardKeyImportResultVO result = cardKeyService.importBatch(SKU_ID, List.of(
-                    new CardKeyImportDTO(2, "A001", "sec-1"),
-                    new CardKeyImportDTO(3, "A002", "sec-2")));
+            CardKeyImportResultVO result = cardKeyService.importBatch(
+                    SKU_ID,
+                    List.of(new CardKeyImportDTO(2, "A001", "sec-1"), new CardKeyImportDTO(3, "A002", "sec-2")));
 
             assertThat(result.getSuccessCount()).isEqualTo(2);
             assertThat(result.getFailCount()).isZero();
@@ -111,8 +111,8 @@ class CardKeyServiceImplImportBatchTest {
             userContext.when(UserContext::getCurrentUser).thenReturn(storeUser());
             doReturn(1L).when(cardKeyService).count(any());
 
-            CardKeyImportResultVO result = cardKeyService.importBatch(SKU_ID, List.of(
-                    new CardKeyImportDTO(2, "A001", "sec-1")));
+            CardKeyImportResultVO result =
+                    cardKeyService.importBatch(SKU_ID, List.of(new CardKeyImportDTO(2, "A001", "sec-1")));
 
             assertThat(result.getSuccessCount()).isZero();
             assertThat(result.getFailCount()).isEqualTo(1);

@@ -23,13 +23,12 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
-import org.springframework.beans.factory.annotation.Autowired;
+import java.util.List;
+import java.util.Objects;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.JsonNode;
-
-import java.util.List;
-import java.util.Objects;
 
 /**
  * 直播商品业务层实现
@@ -38,22 +37,21 @@ import java.util.Objects;
  * @since 2021/5/17 11:16 上午
  */
 @Service
+@RequiredArgsConstructor
 public class CommodityServiceImpl extends ServiceImpl<CommodityMapper, Commodity> implements CommodityService {
 
-    @Autowired
-    private WechatLivePlayerUtil wechatLivePlayerUtil;
-    @Autowired
-    private GoodsSkuService goodsSkuService;
+    private final WechatLivePlayerUtil wechatLivePlayerUtil;
+    private final GoodsSkuService goodsSkuService;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean addCommodity(List<Commodity> commodityList) {
         String storeId = Objects.requireNonNull(UserContext.getCurrentUser()).getStoreId();
         for (Commodity commodity : commodityList) {
-            //检测直播商品
+            // 检测直播商品
             checkCommodity(commodity);
             commodity.setStoreId(storeId);
-            //添加直播商品
+            // 添加直播商品
             JsonNode json = toJsonNode(wechatLivePlayerUtil.addGoods(commodity));
             if (!"0".equals(json.path("errcode").asString())) {
                 log.error(json.path("errmsg").asString());
@@ -61,7 +59,7 @@ public class CommodityServiceImpl extends ServiceImpl<CommodityMapper, Commodity
             }
             commodity.setLiveGoodsId(Convert.toInt(json.path("goodsId").asString()));
             commodity.setAuditId(json.path("auditId").asString());
-            //默认为待审核状态
+            // 默认为待审核状态
             commodity.setAuditStatus("0");
             this.save(commodity);
         }
@@ -69,12 +67,12 @@ public class CommodityServiceImpl extends ServiceImpl<CommodityMapper, Commodity
     }
 
     private void checkCommodity(Commodity commodity) {
-        //商品是否审核通过
+        // 商品是否审核通过
         GoodsSku goodsSku = goodsSkuService.getById(commodity.getSkuId());
         if (!goodsSku.getAuthFlag().equals(GoodsAuthEnum.PASS.name())) {
             throw new ServiceException(goodsSku.getGoodsName() + " 未审核通过，不能添加直播商品");
         }
-        //是否已添加规格商品
+        // 是否已添加规格商品
         if (this.count(new LambdaQueryWrapper<Commodity>().eq(Commodity::getSkuId, commodity.getSkuId())) > 0) {
             throw new ServiceException(goodsSku.getGoodsName() + " 已添加规格商品，无法重复增加");
         }
@@ -83,12 +81,15 @@ public class CommodityServiceImpl extends ServiceImpl<CommodityMapper, Commodity
     @Override
     public boolean deleteCommodity(String goodsId) {
         AuthUser currentUser = UserContext.getCurrentUser();
-        if (currentUser == null || (currentUser.getRole().equals(UserEnums.STORE) && currentUser.getStoreId() == null)) {
+        if (currentUser == null
+                || (currentUser.getRole().equals(UserEnums.STORE) && currentUser.getStoreId() == null)) {
             throw new ServiceException(ResultCode.USER_AUTHORITY_ERROR);
         }
         JsonNode json = toJsonNode(wechatLivePlayerUtil.deleteGoods(goodsId));
         if ("0".equals(json.path("errcode").asString())) {
-            return this.remove(new LambdaQueryWrapper<Commodity>().eq(Commodity::getLiveGoodsId, goodsId).eq(Commodity::getStoreId, currentUser.getStoreId()));
+            return this.remove(new LambdaQueryWrapper<Commodity>()
+                    .eq(Commodity::getLiveGoodsId, goodsId)
+                    .eq(Commodity::getStoreId, currentUser.getStoreId()));
         }
         return false;
     }
@@ -96,16 +97,16 @@ public class CommodityServiceImpl extends ServiceImpl<CommodityMapper, Commodity
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void getGoodsWareHouse() {
-        //查询审核中的商品
+        // 查询审核中的商品
         List<String> goodsIdList = this.baseMapper.getAuditCommodity();
         if (!goodsIdList.isEmpty()) {
-            //同步状态
+            // 同步状态
             JsonNode json = toJsonNode(wechatLivePlayerUtil.getGoodsWareHouse(goodsIdList));
-            //修改状态
+            // 修改状态
             JsonNode goodsArray = json.path("goods");
             List<CommodityDTO> commodityDTOList = JsonUtil.parseArray(JsonUtil.toJson(goodsArray), CommodityDTO.class);
             for (CommodityDTO commodityDTO : commodityDTOList) {
-                //修改审核状态
+                // 修改审核状态
                 this.update(new LambdaUpdateWrapper<Commodity>()
                         .eq(Commodity::getLiveGoodsId, commodityDTO.getGoods_id())
                         .set(Commodity::getAuditStatus, commodityDTO.getAudit_status()));
@@ -115,10 +116,17 @@ public class CommodityServiceImpl extends ServiceImpl<CommodityMapper, Commodity
 
     @Override
     public IPage<CommodityVO> commodityList(PageVO pageVO, String name, String auditStatus) {
-        return this.baseMapper.commodityVOList(PageUtil.initPage(pageVO),
-                new QueryWrapper<CommodityVO>().like(name != null, "c.name", name)
+        return this.baseMapper.commodityVOList(
+                PageUtil.initPage(pageVO),
+                new QueryWrapper<CommodityVO>()
+                        .like(name != null, "c.name", name)
                         .eq(auditStatus != null, "c.audit_status", auditStatus)
-                        .eq(Objects.requireNonNull(UserContext.getCurrentUser()).getRole().equals(UserEnums.STORE), "c.store_id", UserContext.getCurrentUser().getStoreId())
+                        .eq(
+                                Objects.requireNonNull(UserContext.getCurrentUser())
+                                        .getRole()
+                                        .equals(UserEnums.STORE),
+                                "c.store_id",
+                                UserContext.getCurrentUser().getStoreId())
                         .orderByDesc("create_time"));
     }
 

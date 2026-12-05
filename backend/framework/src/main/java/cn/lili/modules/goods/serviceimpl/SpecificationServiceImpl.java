@@ -17,16 +17,15 @@ import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 商品规格业务层实现
@@ -35,13 +34,13 @@ import java.util.Objects;
  * @since 2020-02-23 9:14:33
  */
 @Service
-public class SpecificationServiceImpl extends ServiceImpl<SpecificationMapper, Specification> implements SpecificationService {
+@RequiredArgsConstructor
+public class SpecificationServiceImpl extends ServiceImpl<SpecificationMapper, Specification>
+        implements SpecificationService {
 
-    @Autowired
-    private SpecificationValueMapper specificationValueMapper;
+    private final SpecificationValueMapper specificationValueMapper;
 
-    @Autowired
-    private CategorySpecificationService categorySpecificationService;
+    private final CategorySpecificationService categorySpecificationService;
 
     @Override
     public IPage<SpecificationVO> page(SpecificationSearchDTO specificationSearchDTO) {
@@ -84,7 +83,8 @@ public class SpecificationServiceImpl extends ServiceImpl<SpecificationMapper, S
         specificationVO.setId(specification.getId());
         specificationVO.setSpecName(specification.getSpecName());
         specificationVO.setValues(this.loadValueMap(specificationIds).getOrDefault(id, Collections.emptyList()));
-        specificationVO.setCategoryIds(this.loadCategoryMap(specificationIds).getOrDefault(id, Collections.emptyList()));
+        specificationVO.setCategoryIds(
+                this.loadCategoryMap(specificationIds).getOrDefault(id, Collections.emptyList()));
         return specificationVO;
     }
 
@@ -99,7 +99,8 @@ public class SpecificationServiceImpl extends ServiceImpl<SpecificationMapper, S
 
         this.saveSpecificationValues(specification.getId(), specificationDTO.getValues());
         // 新建时允许多次绑定前先有规格，再回到分类里关联；只有显式传了分类才写关联
-        if (specificationDTO.getCategoryIds() != null && !specificationDTO.getCategoryIds().isEmpty()) {
+        if (specificationDTO.getCategoryIds() != null
+                && !specificationDTO.getCategoryIds().isEmpty()) {
             this.saveCategorySpecification(specification.getId(), specificationDTO.getCategoryIds());
         }
         return true;
@@ -125,7 +126,8 @@ public class SpecificationServiceImpl extends ServiceImpl<SpecificationMapper, S
         this.saveSpecificationValues(specificationDTO.getId(), specificationDTO.getValues());
 
         // 未传 categoryIds 表示本次不调整类目关联，避免编辑名称时误清空已有绑定
-        if (specificationDTO.getCategoryIds() != null && !specificationDTO.getCategoryIds().isEmpty()) {
+        if (specificationDTO.getCategoryIds() != null
+                && !specificationDTO.getCategoryIds().isEmpty()) {
             categorySpecificationService.remove(new LambdaQueryWrapper<CategorySpecification>()
                     .eq(CategorySpecification::getSpecificationId, specificationDTO.getId()));
             this.saveCategorySpecification(specificationDTO.getId(), specificationDTO.getCategoryIds());
@@ -140,10 +142,10 @@ public class SpecificationServiceImpl extends ServiceImpl<SpecificationMapper, S
             return false;
         }
         // 先清关联再删主表，避免留下指向不存在规格的孤儿数据
-        specificationValueMapper.delete(new LambdaQueryWrapper<SpecificationValue>()
-                .eq(SpecificationValue::getSpecificationId, id));
-        categorySpecificationService.remove(new LambdaQueryWrapper<CategorySpecification>()
-                .eq(CategorySpecification::getSpecificationId, id));
+        specificationValueMapper.delete(
+                new LambdaQueryWrapper<SpecificationValue>().eq(SpecificationValue::getSpecificationId, id));
+        categorySpecificationService.remove(
+                new LambdaQueryWrapper<CategorySpecification>().eq(CategorySpecification::getSpecificationId, id));
         return this.removeById(id);
     }
 
@@ -200,12 +202,13 @@ public class SpecificationServiceImpl extends ServiceImpl<SpecificationMapper, S
         if (specificationIds == null || specificationIds.isEmpty()) {
             return valueMap;
         }
-        List<SpecificationValue> values = specificationValueMapper.selectList(
-                new LambdaQueryWrapper<SpecificationValue>()
+        List<SpecificationValue> values =
+                specificationValueMapper.selectList(new LambdaQueryWrapper<SpecificationValue>()
                         .in(SpecificationValue::getSpecificationId, specificationIds)
                         .orderByAsc(SpecificationValue::getSortOrder));
         for (SpecificationValue value : values) {
-            valueMap.computeIfAbsent(value.getSpecificationId(), key -> new ArrayList<>()).add(value.getSpecValue());
+            valueMap.computeIfAbsent(value.getSpecificationId(), key -> new ArrayList<>())
+                    .add(value.getSpecValue());
         }
         return valueMap;
     }
@@ -221,11 +224,12 @@ public class SpecificationServiceImpl extends ServiceImpl<SpecificationMapper, S
         if (specificationIds == null || specificationIds.isEmpty()) {
             return categoryMap;
         }
-        List<CategorySpecification> relations = categorySpecificationService.list(
-                new LambdaQueryWrapper<CategorySpecification>()
+        List<CategorySpecification> relations =
+                categorySpecificationService.list(new LambdaQueryWrapper<CategorySpecification>()
                         .in(CategorySpecification::getSpecificationId, specificationIds));
         for (CategorySpecification relation : relations) {
-            categoryMap.computeIfAbsent(relation.getSpecificationId(), key -> new ArrayList<>())
+            categoryMap
+                    .computeIfAbsent(relation.getSpecificationId(), key -> new ArrayList<>())
                     .add(relation.getCategoryId());
         }
         return categoryMap;

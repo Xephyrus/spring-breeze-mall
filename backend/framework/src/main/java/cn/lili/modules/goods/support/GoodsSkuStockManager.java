@@ -18,18 +18,15 @@ import cn.lili.modules.stock.entity.dto.StockFlowMessage;
 import cn.lili.modules.stock.entity.enums.StockFlowDirectionEnum;
 import cn.lili.modules.stock.event.StockFlowEvent;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
-import lombok.NoArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.ApplicationEventPublisher;
-import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 商品 SKU 库存与预警管理器，SKU持久化统一使用Mapper，不反向调用SKU服务
@@ -42,23 +39,17 @@ import java.util.stream.Collectors;
  */
 @Slf4j
 @Component
-@NoArgsConstructor
 public class GoodsSkuStockManager {
 
-    @Autowired
-    private GoodsSkuMapper goodsSkuMapper;
+    private final GoodsSkuMapper goodsSkuMapper;
 
-    @Autowired
-    private GoodsStockAggregateSupport stockAggregates;
+    private final GoodsStockAggregateSupport stockAggregates;
 
-    @Autowired
-    private PromotionGoodsService promotionGoodsService;
+    private final PromotionGoodsService promotionGoodsService;
 
-    @Autowired
-    private Cache<Object> cache;
+    private final Cache<Object> cache;
 
-    @Autowired
-    private ApplicationEventPublisher applicationEventPublisher;
+    private final ApplicationEventPublisher applicationEventPublisher;
 
     /**
      * 全参构造函数，用于非 Spring 托管环境及单元测试装配
@@ -69,11 +60,12 @@ public class GoodsSkuStockManager {
      * @param cache                     缓存客户端
      * @param applicationEventPublisher 领域事件发布器
      */
-    public GoodsSkuStockManager(GoodsSkuMapper goodsSkuMapper,
-                                GoodsStockAggregateSupport stockAggregates,
-                                PromotionGoodsService promotionGoodsService,
-                                Cache<Object> cache,
-                                ApplicationEventPublisher applicationEventPublisher) {
+    public GoodsSkuStockManager(
+            GoodsSkuMapper goodsSkuMapper,
+            GoodsStockAggregateSupport stockAggregates,
+            PromotionGoodsService promotionGoodsService,
+            Cache<Object> cache,
+            ApplicationEventPublisher applicationEventPublisher) {
         this.goodsSkuMapper = goodsSkuMapper;
         this.stockAggregates = stockAggregates;
         this.promotionGoodsService = promotionGoodsService;
@@ -102,9 +94,12 @@ public class GoodsSkuStockManager {
         if (goodsSkuStockDTOS == null || goodsSkuStockDTOS.isEmpty()) {
             return;
         }
-        List<String> skuIds = goodsSkuStockDTOS.stream().map(GoodsSkuStockDTO::getSkuId).collect(Collectors.toList());
-        List<GoodsSkuStockDTO> goodsSkuStockList = this.goodsSkuMapper.queryStocks(GoodsSearchParams.builder().ids(skuIds).build().queryWrapper());
-        Map<String, List<GoodsSkuStockDTO>> groupByGoodsIds = goodsSkuStockList.stream().collect(Collectors.groupingBy(GoodsSkuStockDTO::getGoodsId));
+        List<String> skuIds =
+                goodsSkuStockDTOS.stream().map(GoodsSkuStockDTO::getSkuId).collect(Collectors.toList());
+        List<GoodsSkuStockDTO> goodsSkuStockList = this.goodsSkuMapper.queryStocks(
+                GoodsSearchParams.builder().ids(skuIds).build().queryWrapper());
+        Map<String, List<GoodsSkuStockDTO>> groupByGoodsIds =
+                goodsSkuStockList.stream().collect(Collectors.groupingBy(GoodsSkuStockDTO::getGoodsId));
 
         for (Map.Entry<String, List<GoodsSkuStockDTO>> entry : groupByGoodsIds.entrySet()) {
             for (GoodsSkuStockDTO goodsSku : entry.getValue()) {
@@ -150,7 +145,11 @@ public class GoodsSkuStockManager {
                 .collect(Collectors.toList());
 
         for (GoodsSkuStockDTO goodsSkuStockDTO : goodsSkuStockDTOS) {
-            this.updateStock(goodsSkuStockDTO.getSkuId(), goodsSkuStockDTO.getQuantity(), goodsSkuStockDTO.getType(), flowContext);
+            this.updateStock(
+                    goodsSkuStockDTO.getSkuId(),
+                    goodsSkuStockDTO.getQuantity(),
+                    goodsSkuStockDTO.getType(),
+                    flowContext);
         }
         if (this.stockAggregates != null) {
             for (String goodsId : goodsIds) {
@@ -192,9 +191,12 @@ public class GoodsSkuStockManager {
         if (goodsSkuStockDTOS == null || goodsSkuStockDTOS.isEmpty()) {
             return;
         }
-        List<String> skuIds = goodsSkuStockDTOS.stream().map(GoodsSkuStockDTO::getSkuId).collect(Collectors.toList());
-        List<GoodsSkuStockDTO> goodsSkuStockList = this.goodsSkuMapper.queryStocks(GoodsSearchParams.builder().ids(skuIds).build().queryWrapper());
-        List<String> goodsIdList = goodsSkuStockList.stream().map(GoodsSkuStockDTO::getGoodsId).collect(Collectors.toList());
+        List<String> skuIds =
+                goodsSkuStockDTOS.stream().map(GoodsSkuStockDTO::getSkuId).collect(Collectors.toList());
+        List<GoodsSkuStockDTO> goodsSkuStockList = this.goodsSkuMapper.queryStocks(
+                GoodsSearchParams.builder().ids(skuIds).build().queryWrapper());
+        List<String> goodsIdList =
+                goodsSkuStockList.stream().map(GoodsSkuStockDTO::getGoodsId).collect(Collectors.toList());
         HashSet<String> uniqueSet = new HashSet<>(goodsIdList);
 
         if (cache != null) {
@@ -308,7 +310,8 @@ public class GoodsSkuStockManager {
         if (CharSequenceUtil.isEmpty(skuId) || quantity == null || quantity <= 0) {
             throw new ServiceException(ResultCode.PARAMS_ERROR);
         }
-        if (!GoodsStockTypeEnum.ADD.name().equals(type) && !GoodsStockTypeEnum.SUB.name().equals(type)) {
+        if (!GoodsStockTypeEnum.ADD.name().equals(type)
+                && !GoodsStockTypeEnum.SUB.name().equals(type)) {
             throw new ServiceException(ResultCode.PARAMS_ERROR);
         }
         GoodsSku goodsSku = loadGoodsSkuForStockUpdate(skuId);
@@ -384,8 +387,8 @@ public class GoodsSkuStockManager {
         if (goodsSkus == null || goodsSkus.isEmpty()) {
             return;
         }
-        Map<String, List<GoodsSku>> groupByGoodsIds = goodsSkus.stream()
-                .collect(Collectors.groupingBy(GoodsSku::getGoodsId));
+        Map<String, List<GoodsSku>> groupByGoodsIds =
+                goodsSkus.stream().collect(Collectors.groupingBy(GoodsSku::getGoodsId));
         for (Map.Entry<String, List<GoodsSku>> entry : groupByGoodsIds.entrySet()) {
             for (GoodsSku goodsSku : entry.getValue()) {
                 int quantity = goodsSku.getQuantity() == null ? 0 : goodsSku.getQuantity();
@@ -467,7 +470,8 @@ public class GoodsSkuStockManager {
      */
     private void applyStockQuantityUpdate(GoodsSku goodsSku, String skuId, Integer quantity) {
         goodsSku.setQuantity(quantity);
-        int rows = this.goodsSkuMapper.update(null,
+        int rows = this.goodsSkuMapper.update(
+                null,
                 new LambdaUpdateWrapper<GoodsSku>().eq(GoodsSku::getId, skuId).set(GoodsSku::getQuantity, quantity));
         if (rows > 0) {
             clearStockRelatedCache(skuId, goodsSku.getGoodsId());

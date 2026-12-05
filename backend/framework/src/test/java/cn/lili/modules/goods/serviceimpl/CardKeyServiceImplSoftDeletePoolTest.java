@@ -1,11 +1,19 @@
 package cn.lili.modules.goods.serviceimpl;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import cn.lili.modules.goods.entity.dos.CardKey;
 import cn.lili.modules.goods.entity.enums.CardKeyStatusEnum;
 import cn.lili.modules.goods.mapper.CardKeyMapper;
 import cn.lili.modules.goods.support.CardKeyPoolSupport;
-import static org.mockito.Mockito.when;
-import static org.mockito.ArgumentMatchers.isNull;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
@@ -15,14 +23,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.test.util.ReflectionTestUtils;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.doNothing;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.spy;
-import static org.mockito.Mockito.verify;
 
 /**
  * TS-32 / SVC-05：SKU 删除时软删 UNUSED/VOIDED 卡池并 syncSkuStock。
@@ -54,7 +54,7 @@ class CardKeyServiceImplSoftDeletePoolTest {
      */
     @BeforeEach
     void setUp() {
-        cardKeyService = spy(new CardKeyServiceImpl());
+        cardKeyService = spy(new CardKeyServiceImpl(null, null, null, null, null, null, null, null, null));
         mapper = mock(CardKeyMapper.class);
         pool = spy(new CardKeyPoolSupport(mapper, null, null, null));
         ReflectionTestUtils.setField(cardKeyService, "cardKeyPoolSupport", pool);

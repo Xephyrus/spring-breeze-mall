@@ -1,10 +1,17 @@
 package cn.lili.modules.goods.serviceimpl;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.when;
+
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.security.enums.UserEnums;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.modules.goods.entity.dos.Goods;
 import cn.lili.modules.goods.entity.enums.GoodsAuthEnum;
 import cn.lili.modules.goods.entity.enums.GoodsTypeEnum;
@@ -14,19 +21,12 @@ import cn.lili.modules.system.entity.dos.Setting;
 import cn.lili.modules.system.entity.dto.GoodsSetting;
 import cn.lili.modules.system.entity.enums.SettingEnum;
 import cn.lili.modules.system.service.SettingService;
-import cn.lili.common.utils.JsonUtil;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.MockedStatic;
 import org.springframework.test.util.ReflectionTestUtils;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.mockStatic;
-import static org.mockito.Mockito.when;
 
 /**
  * GoodsServiceImpl.checkGoods：E_COUPON 强制 templateId=0；实物需运费模板。
@@ -48,7 +48,9 @@ class GoodsServiceImplCheckGoodsTest {
      */
     @BeforeEach
     void setUp() {
-        goodsService = new GoodsServiceImpl();
+        goodsService = new GoodsServiceImpl(
+                null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null,
+                null, null);
         settingService = mock(SettingService.class);
         storeService = mock(StoreService.class);
         ReflectionTestUtils.setField(goodsService, "settingService", settingService);
@@ -121,11 +123,16 @@ class GoodsServiceImplCheckGoodsTest {
         Goods goods = newGoods(GoodsTypeEnum.E_COUPON.name(), "0");
 
         try (MockedStatic<UserContext> userContext = mockStatic(UserContext.class)) {
-            userContext.when(UserContext::getCurrentUser).thenReturn(
-                    AuthUser.builder().id("member-1").role(UserEnums.MEMBER).username("buyer").build());
+            userContext
+                    .when(UserContext::getCurrentUser)
+                    .thenReturn(AuthUser.builder()
+                            .id("member-1")
+                            .role(UserEnums.MEMBER)
+                            .username("buyer")
+                            .build());
 
-            ServiceException ex = assertThrows(ServiceException.class,
-                    () -> ReflectionTestUtils.invokeMethod(goodsService, "checkGoods", goods));
+            ServiceException ex = assertThrows(
+                    ServiceException.class, () -> ReflectionTestUtils.invokeMethod(goodsService, "checkGoods", goods));
             assertThat(ex.getResultCode()).isEqualTo(ResultCode.STORE_NOT_LOGIN_ERROR);
         }
     }
@@ -139,16 +146,18 @@ class GoodsServiceImplCheckGoodsTest {
      * @param expected               预期结果
      */
     @ParameterizedTest
-    @CsvSource(value = {
-            "true,true,true,TOBEAUDITED", "true,true,false,PASS",
-            "true,false,true,TOBEAUDITED", "true,false,false,PASS",
-            "false,true,true,TOBEAUDITED", "false,true,false,TOBEAUDITED",
-            "false,false,true,PASS", "false,false,false,PASS",
-            "true,true,null,TOBEAUDITED", "true,false,null,PASS",
-            "null,true,false,TOBEAUDITED"
-    }, nullValues = "null")
-    void checkGoodsSelectsAuditRuleFromServerStoreType(Boolean selfOperated, boolean goodsCheck,
-                                                      Boolean selfOperatedGoodsCheck, String expected) {
+    @CsvSource(
+            value = {
+                "true,true,true,TOBEAUDITED", "true,true,false,PASS",
+                "true,false,true,TOBEAUDITED", "true,false,false,PASS",
+                "false,true,true,TOBEAUDITED", "false,true,false,TOBEAUDITED",
+                "false,false,true,PASS", "false,false,false,PASS",
+                "true,true,null,TOBEAUDITED", "true,false,null,PASS",
+                "null,true,false,TOBEAUDITED"
+            },
+            nullValues = "null")
+    void checkGoodsSelectsAuditRuleFromServerStoreType(
+            Boolean selfOperated, boolean goodsCheck, Boolean selfOperatedGoodsCheck, String expected) {
         GoodsSetting config = new GoodsSetting();
         config.setGoodsCheck(goodsCheck);
         config.setSelfOperatedGoodsCheck(selfOperatedGoodsCheck);

@@ -1,31 +1,5 @@
 package cn.lili.modules.goods.serviceimpl;
 
-import cn.lili.cache.Cache;
-import cn.lili.modules.goods.entity.dos.Goods;
-import cn.lili.modules.goods.entity.dos.GoodsSearchParam;
-import cn.lili.modules.goods.entity.dto.RebuildStatus;
-import cn.lili.modules.goods.mapper.GoodsMapper;
-import com.baomidou.mybatisplus.core.MybatisConfiguration;
-import com.baomidou.mybatisplus.core.conditions.Wrapper;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
-import org.apache.ibatis.builder.MapperBuilderAssistant;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
-import org.redisson.api.RLock;
-import org.redisson.api.RedissonClient;
-import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
-import org.springframework.test.util.ReflectionTestUtils;
-import org.springframework.transaction.PlatformTransactionManager;
-import org.springframework.transaction.support.SimpleTransactionStatus;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicInteger;
-
 import static cn.lili.modules.goods.serviceimpl.GoodsSearchParamServiceImpl.REBUILD_BATCH_SIZE;
 import static cn.lili.modules.goods.serviceimpl.GoodsSearchParamServiceImpl.REBUILD_LOCK_KEY;
 import static cn.lili.modules.goods.serviceimpl.GoodsSearchParamServiceImpl.REBUILD_STATUS_KEY;
@@ -44,6 +18,31 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+
+import cn.lili.cache.Cache;
+import cn.lili.modules.goods.entity.dos.Goods;
+import cn.lili.modules.goods.entity.dos.GoodsSearchParam;
+import cn.lili.modules.goods.entity.dto.RebuildStatus;
+import cn.lili.modules.goods.mapper.GoodsMapper;
+import com.baomidou.mybatisplus.core.MybatisConfiguration;
+import com.baomidou.mybatisplus.core.conditions.Wrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
+import org.apache.ibatis.builder.MapperBuilderAssistant;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.redisson.api.RLock;
+import org.redisson.api.RedissonClient;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
+import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.SimpleTransactionStatus;
 
 /**
  * 全量重建：controller 只提交；锁在 worker 内 tryLock；进度写入 Redis 并重置 TTL。
@@ -79,7 +78,7 @@ class GoodsSearchParamRebuildTest {
     void setUp() {
         PlatformTransactionManager transactionManager = mock(PlatformTransactionManager.class);
         when(transactionManager.getTransaction(any())).thenAnswer(invocation -> new SimpleTransactionStatus());
-        service = spy(new GoodsSearchParamServiceImpl(transactionManager));
+        service = spy(new GoodsSearchParamServiceImpl(null, null, null, null, transactionManager));
         goodsMapper = mock(GoodsMapper.class);
         redissonClient = mock(RedissonClient.class);
         lock = mock(RLock.class);
@@ -191,7 +190,9 @@ class GoodsSearchParamRebuildTest {
         when(lock.tryLock(0, -1, TimeUnit.SECONDS)).thenReturn(true);
         when(lock.isHeldByCurrentThread()).thenReturn(true);
         doReturn(2).when(service).rebuildByGoodsId("g1");
-        doThrow(new IllegalStateException("illegal goods params json, goodsId=g2")).when(service).rebuildByGoodsId("g2");
+        doThrow(new IllegalStateException("illegal goods params json, goodsId=g2"))
+                .when(service)
+                .rebuildByGoodsId("g2");
 
         AtomicInteger calls = new AtomicInteger();
         List<QueryWrapper<Goods>> wrappers = new ArrayList<>();
@@ -220,7 +221,8 @@ class GoodsSearchParamRebuildTest {
         verify(lock).unlock();
 
         ArgumentCaptor<RebuildStatus> statusCaptor = ArgumentCaptor.forClass(RebuildStatus.class);
-        verify(cache, atLeastOnce()).put(eq(REBUILD_STATUS_KEY), statusCaptor.capture(), eq(REBUILD_STATUS_TTL_SECONDS));
+        verify(cache, atLeastOnce())
+                .put(eq(REBUILD_STATUS_KEY), statusCaptor.capture(), eq(REBUILD_STATUS_TTL_SECONDS));
         RebuildStatus finished = statusCaptor.getValue();
         assertThat(finished.getRunning()).isFalse();
         assertThat(finished.getScanned()).isEqualTo(2);
@@ -288,7 +290,8 @@ class GoodsSearchParamRebuildTest {
 
         ReflectionTestUtils.invokeMethod(service, "runRebuildAllWorker");
 
-        verify(cache, atLeastOnce()).put(eq(REBUILD_STATUS_KEY), any(RebuildStatus.class), eq(REBUILD_STATUS_TTL_SECONDS));
+        verify(cache, atLeastOnce())
+                .put(eq(REBUILD_STATUS_KEY), any(RebuildStatus.class), eq(REBUILD_STATUS_TTL_SECONDS));
         verify(cache, never()).put(eq(REBUILD_STATUS_KEY), any(RebuildStatus.class));
     }
 

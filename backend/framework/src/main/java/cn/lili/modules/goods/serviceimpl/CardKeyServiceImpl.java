@@ -1,10 +1,5 @@
 package cn.lili.modules.goods.serviceimpl;
 
-import cn.lili.modules.goods.support.CardKeyPoolSupport;
-import cn.lili.modules.goods.support.CardKeyAllocationSupport;
-import cn.lili.modules.order.order.serviceimpl.ECouponFulfillmentService;
-import cn.lili.modules.goods.support.CardKeyImportSupport;
-import cn.lili.modules.goods.support.CardKeyTradeSupport;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.ResultCode;
@@ -29,12 +24,17 @@ import cn.lili.modules.goods.mapper.CardKeyMapper;
 import cn.lili.modules.goods.service.CardKeyService;
 import cn.lili.modules.goods.service.GoodsService;
 import cn.lili.modules.goods.service.GoodsSkuService;
+import cn.lili.modules.goods.support.CardKeyAllocationSupport;
+import cn.lili.modules.goods.support.CardKeyImportSupport;
+import cn.lili.modules.goods.support.CardKeyPoolSupport;
+import cn.lili.modules.goods.support.CardKeyTradeSupport;
 import cn.lili.modules.goods.util.CardKeySecretUtil;
 import cn.lili.modules.order.cart.entity.dto.TradeDTO;
 import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.order.order.entity.vo.OrderDetailVO;
 import cn.lili.modules.order.order.mapper.OrderMapper;
 import cn.lili.modules.order.order.service.OrderItemService;
+import cn.lili.modules.order.order.serviceimpl.ECouponFulfillmentService;
 import cn.lili.modules.store.entity.dos.Store;
 import cn.lili.modules.store.entity.enums.StoreStatusEnum;
 import cn.lili.modules.store.service.StoreService;
@@ -44,17 +44,16 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import jakarta.servlet.http.HttpServletResponse;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.multipart.MultipartFile;
-
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 /**
  * 电子卡券卡密服务实现。
@@ -67,34 +66,26 @@ import java.util.stream.Collectors;
  */
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class CardKeyServiceImpl extends ServiceImpl<CardKeyMapper, CardKey> implements CardKeyService {
 
-    @Autowired
-    private CardKeyAllocationSupport cardKeyAllocationSupport;
+    private final CardKeyAllocationSupport cardKeyAllocationSupport;
 
-    @Autowired
-    private ECouponFulfillmentService eCouponFulfillmentService;
+    private final ECouponFulfillmentService eCouponFulfillmentService;
 
-    @Autowired
-    private CardKeyPoolSupport cardKeyPoolSupport;
+    private final CardKeyPoolSupport cardKeyPoolSupport;
 
-    @Autowired
-    private GoodsSkuService goodsSkuService;
+    private final GoodsSkuService goodsSkuService;
 
-    @Autowired
-    private GoodsService goodsService;
+    private final GoodsService goodsService;
 
-    @Autowired
-    private StoreService storeService;
+    private final StoreService storeService;
 
-    @Autowired
-    private CardKeySecretUtil cardKeySecretUtil;
+    private final CardKeySecretUtil cardKeySecretUtil;
 
-    @Autowired
-    private OrderMapper orderMapper;
+    private final OrderMapper orderMapper;
 
-    @Autowired
-    private OrderItemService orderItemService;
+    private final OrderItemService orderItemService;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -117,8 +108,8 @@ public class CardKeyServiceImpl extends ServiceImpl<CardKeyMapper, CardKey> impl
     @Transactional(rollbackFor = Exception.class)
     public CardKeyPoolVO addCardKey(CardKeyAddDTO dto) {
         GoodsSku sku = validateSkuForManage(dto.getSkuId(), currentStoreId());
-        CardKeyImportResultVO result = importBatch(sku.getId(), CollUtil.newArrayList(
-                new CardKeyImportDTO(null, dto.getCardNo(), dto.getCardSecret())));
+        CardKeyImportResultVO result = importBatch(
+                sku.getId(), CollUtil.newArrayList(new CardKeyImportDTO(null, dto.getCardNo(), dto.getCardSecret())));
         if (result.getSuccessCount() == 0) {
             CardKeyImportResultVO.FailRow failRow = result.getFailRows().get(0);
             throw new ServiceException(ResultCode.ERROR, failRow.getReason());
@@ -207,17 +198,21 @@ public class CardKeyServiceImpl extends ServiceImpl<CardKeyMapper, CardKey> impl
         List<CardKey> toSave = new ArrayList<>();
         for (CardKeyImportDTO row : rows) {
             String cardNo = row.getCardNo() == null ? "" : row.getCardNo().trim();
-            String cardSecret = row.getCardSecret() == null ? "" : row.getCardSecret().trim();
+            String cardSecret =
+                    row.getCardSecret() == null ? "" : row.getCardSecret().trim();
             if (CharSequenceUtil.isBlank(cardNo)) {
-                CardKeyImportSupport.addFailRow(result, row.getRow(), cardNo, ResultCode.CARD_KEY_CARD_NO_REQUIRED.message());
+                CardKeyImportSupport.addFailRow(
+                        result, row.getRow(), cardNo, ResultCode.CARD_KEY_CARD_NO_REQUIRED.message());
                 continue;
             }
             if (CharSequenceUtil.isBlank(cardSecret)) {
-                CardKeyImportSupport.addFailRow(result, row.getRow(), cardNo, ResultCode.CARD_KEY_CARD_SECRET_REQUIRED.message());
+                CardKeyImportSupport.addFailRow(
+                        result, row.getRow(), cardNo, ResultCode.CARD_KEY_CARD_SECRET_REQUIRED.message());
                 continue;
             }
             if (!batchCardNos.add(cardNo)) {
-                CardKeyImportSupport.addFailRow(result, row.getRow(), cardNo, ResultCode.CARD_KEY_DUPLICATE_CARD_NO.message());
+                CardKeyImportSupport.addFailRow(
+                        result, row.getRow(), cardNo, ResultCode.CARD_KEY_DUPLICATE_CARD_NO.message());
                 continue;
             }
             long exists = this.count(new LambdaQueryWrapper<CardKey>()
@@ -225,7 +220,8 @@ public class CardKeyServiceImpl extends ServiceImpl<CardKeyMapper, CardKey> impl
                     .eq(CardKey::getCardNo, cardNo)
                     .eq(CardKey::getDeleteFlag, false));
             if (exists > 0) {
-                CardKeyImportSupport.addFailRow(result, row.getRow(), cardNo, ResultCode.CARD_KEY_DUPLICATE_CARD_NO.message());
+                CardKeyImportSupport.addFailRow(
+                        result, row.getRow(), cardNo, ResultCode.CARD_KEY_DUPLICATE_CARD_NO.message());
                 continue;
             }
             CardKey cardKey = new CardKey();
@@ -330,13 +326,15 @@ public class CardKeyServiceImpl extends ServiceImpl<CardKeyMapper, CardKey> impl
         CardKeyTradeSupport.validateTradeForECoupon(tradeDTO, storeService, () -> {
             List<cn.lili.modules.order.cart.entity.vo.CartSkuVO> checked = tradeDTO.getCheckedSkuList();
             return (checked != null && !checked.isEmpty() && checked.get(0).getGoodsSku() != null)
-                    ? countUnusedPoolStock(checked.get(0).getGoodsSku().getId()) : 0;
+                    ? countUnusedPoolStock(checked.get(0).getGoodsSku().getId())
+                    : 0;
         });
     }
 
     @Override
     public void validateAddToCart(String skuId, Integer num, String cartType) {
-        CardKeyTradeSupport.validateAddToCart(skuId, num, cartType, goodsSkuService, storeService, () -> countUnusedPoolStock(skuId));
+        CardKeyTradeSupport.validateAddToCart(
+                skuId, num, cartType, goodsSkuService, storeService, () -> countUnusedPoolStock(skuId));
     }
 
     @Override
@@ -381,9 +379,10 @@ public class CardKeyServiceImpl extends ServiceImpl<CardKeyMapper, CardKey> impl
 
     public boolean alreadyBound(String orderSn, CardKeyStatusEnum status) {
         return this.count(new LambdaQueryWrapper<CardKey>()
-                .eq(CardKey::getOrderSn, orderSn)
-                .eq(CardKey::getStatus, status.name())
-                .eq(CardKey::getDeleteFlag, false)) > 0;
+                        .eq(CardKey::getOrderSn, orderSn)
+                        .eq(CardKey::getStatus, status.name())
+                        .eq(CardKey::getDeleteFlag, false))
+                > 0;
     }
 
     private int countByStatus(String skuId, CardKeyStatusEnum status) {

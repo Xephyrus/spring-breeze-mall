@@ -14,14 +14,13 @@ import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
-import org.springframework.beans.BeanUtils;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.beans.BeanUtils;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 商品参数定义及分类关联服务，不回写商品已保存的参数内容或发送商品索引消息。
@@ -30,10 +29,10 @@ import java.util.List;
  * @since 2020-03-02 16:18:56
  */
 @Service
+@RequiredArgsConstructor
 public class ParametersServiceImpl extends ServiceImpl<ParametersMapper, Parameters> implements ParametersService {
 
-    @Autowired
-    private CategoryParameterService categoryParameterService;
+    private final CategoryParameterService categoryParameterService;
 
     /**
      * 按参数名称模糊分页查询商品参数定义，并按创建时间倒序排列。
@@ -109,7 +108,8 @@ public class ParametersServiceImpl extends ServiceImpl<ParametersMapper, Paramet
         GoodsParamsDTO goodsParamsDTO = new GoodsParamsDTO();
         Parameters parameters = this.getById(id);
         BeanUtils.copyProperties(parameters, goodsParamsDTO);
-        goodsParamsDTO.setCategoryParameterList(categoryParameterService.getCategoryParamListByParameterId(parameters.getId()));
+        goodsParamsDTO.setCategoryParameterList(
+                categoryParameterService.getCategoryParamListByParameterId(parameters.getId()));
         return goodsParamsDTO;
     }
 
