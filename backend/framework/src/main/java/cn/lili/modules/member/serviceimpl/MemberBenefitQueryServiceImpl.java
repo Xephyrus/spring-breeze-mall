@@ -1,15 +1,14 @@
 package cn.lili.modules.member.serviceimpl;
 
-import cn.hutool.core.collection.CollUtil;
 import cn.lili.common.enums.SwitchEnum;
+import cn.lili.common.utils.CollUtils;
 import cn.lili.modules.member.entity.dos.MemberBenefit;
 import cn.lili.modules.member.mapper.MemberBenefitMapper;
 import cn.lili.modules.member.service.MemberBenefitQueryService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import org.springframework.stereotype.Service;
-
 import java.util.Collections;
 import java.util.List;
+import org.springframework.stereotype.Service;
 
 /**
  * 客户权益公共查询服务，供普通等级及付费会员复用，不依赖会员资格或权益发放服务。
@@ -42,7 +41,7 @@ public class MemberBenefitQueryServiceImpl implements MemberBenefitQueryService 
      */
     @Override
     public List<MemberBenefit> listByIdList(List<String> ids, Boolean onlyOpen) {
-        if (CollUtil.isEmpty(ids)) return Collections.emptyList();
+        if (CollUtils.isEmpty(ids)) return Collections.emptyList();
         return mapper.selectList(new LambdaQueryWrapper<MemberBenefit>()
                 .ne(MemberBenefit::getBenefitType, "MEMBER_DISCOUNT")
                 .in(MemberBenefit::getId, ids)

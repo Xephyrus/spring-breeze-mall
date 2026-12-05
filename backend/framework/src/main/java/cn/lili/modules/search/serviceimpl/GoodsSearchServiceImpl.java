@@ -1,7 +1,7 @@
 package cn.lili.modules.search.serviceimpl;
 
-import cn.hutool.core.collection.CollUtil;
 import cn.lili.common.enums.PromotionTypeEnum;
+import cn.lili.common.utils.CollUtils;
 import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.StringUtils;
 import cn.lili.common.utils.Strings;
@@ -84,7 +84,7 @@ public class GoodsSearchServiceImpl implements GoodsSearchService {
         applyOrderBy(queryWrapper, pageVo);
         IPage<GoodsSkuDTO> result = goodsSkuService.getGoodsSkuDTOByPage(skuPage, queryWrapper);
         Page<GoodsIndex> page = new Page<>(skuPage.getCurrent(), skuPage.getSize());
-        if (result == null || CollUtil.isEmpty(result.getRecords())) {
+        if (result == null || CollUtils.isEmpty(result.getRecords())) {
             page.setTotal(result == null ? 0 : result.getTotal());
             page.setRecords(Collections.emptyList());
             return page;
@@ -109,7 +109,7 @@ public class GoodsSearchServiceImpl implements GoodsSearchService {
 
     @Override
     public List<GoodsIndex> getGoodsBySkuIds(List<String> skuIds, PageVO pageVo) {
-        if (CollUtil.isEmpty(skuIds)) {
+        if (CollUtils.isEmpty(skuIds)) {
             return Collections.emptyList();
         }
         GoodsSearchParams params = new GoodsSearchParams();
@@ -136,7 +136,7 @@ public class GoodsSearchServiceImpl implements GoodsSearchService {
         QueryWrapper<GoodsSkuDTO> wrapper = buildSharedWhere(searchDTO, selectedProps);
         wrapper.ne("gs.brand_id", "0");
         List<GoodsSkuDTO> rows = goodsSkuMapper.selectSelectorBrands(wrapper);
-        if (CollUtil.isEmpty(rows)) {
+        if (CollUtils.isEmpty(rows)) {
             return Collections.emptyList();
         }
         List<SelectorOptions> options = new ArrayList<>();
@@ -164,7 +164,7 @@ public class GoodsSearchServiceImpl implements GoodsSearchService {
      * allIds 为空时不发起查询，避免 MP 生成 {@code IN ()}。
      */
     private List<SelectorOptions> resolveCategorySelector(List<String> paths) {
-        if (CollUtil.isEmpty(paths)) {
+        if (CollUtils.isEmpty(paths)) {
             return Collections.emptyList();
         }
         List<String> distinctPaths =
@@ -180,7 +180,7 @@ public class GoodsSearchServiceImpl implements GoodsSearchService {
         Map<String, String> nameById = new HashMap<>();
         if (categoryService != null) {
             List<Category> categories = categoryService.listByIdsOrderByLevel(new ArrayList<>(allIds));
-            if (CollUtil.isNotEmpty(categories)) {
+            if (CollUtils.isNotEmpty(categories)) {
                 nameById = categories.stream()
                         .filter(c -> c != null && Strings.isNotEmpty(c.getId()))
                         .collect(Collectors.toMap(Category::getId, Category::getName, (a, b) -> a));
@@ -215,7 +215,7 @@ public class GoodsSearchServiceImpl implements GoodsSearchService {
      * 按参数名分组；维度顺序：有 sort 的在前（取 MIN），sort 为 null 的排最后。
      */
     private List<ParamOptions> toParamOptions(List<GoodsSearchParamFacetRow> rows) {
-        if (CollUtil.isEmpty(rows)) {
+        if (CollUtils.isEmpty(rows)) {
             return Collections.emptyList();
         }
         Map<String, Integer> minSortByName = new LinkedHashMap<>();
@@ -350,7 +350,7 @@ public class GoodsSearchServiceImpl implements GoodsSearchService {
             return;
         }
         selectedProps.forEach((name, values) -> {
-            if (Strings.isEmpty(name) || CollUtil.isEmpty(values)) {
+            if (Strings.isEmpty(name) || CollUtils.isEmpty(values)) {
                 return;
             }
             String placeholders = IntStream.range(1, values.size() + 1)

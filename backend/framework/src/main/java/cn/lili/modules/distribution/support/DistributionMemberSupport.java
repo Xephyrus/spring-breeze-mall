@@ -1,6 +1,6 @@
 package cn.lili.modules.distribution.support;
 
-import cn.hutool.core.util.RandomUtil;
+import cn.lili.common.utils.Randoms;
 import cn.lili.modules.distribution.entity.dos.Distribution;
 import cn.lili.modules.distribution.entity.enums.DistributionStatusEnum;
 import cn.lili.modules.distribution.mapper.DistributionMapper;
@@ -83,7 +83,7 @@ public class DistributionMemberSupport {
         String code;
         // 碰撞则重试，直至全局唯一
         do {
-            code = RandomUtil.randomStringUpper(8);
+            code = Randoms.randomStringUpper(8);
         } while (distributionMapper.selectCount(
                         new LambdaQueryWrapper<Distribution>().eq(Distribution::getInviteCode, code))
                 > 0);

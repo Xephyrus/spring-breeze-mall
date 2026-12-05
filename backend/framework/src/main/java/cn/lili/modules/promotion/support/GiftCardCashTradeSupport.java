@@ -1,8 +1,8 @@
 package cn.lili.modules.promotion.support;
 
-import cn.hutool.core.collection.CollUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.utils.CollUtils;
 import cn.lili.common.utils.SnowFlake;
 import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.PageVO;
@@ -61,7 +61,7 @@ public class GiftCardCashTradeSupport {
         result.setOrderAmount(orderAmount);
         result.setGiftCardDeductAmount(zeroMoney());
         result.setCashPayAmount(orderAmount);
-        if (CollUtil.isEmpty(dto.getCredentialIds()) || orderAmount.compareTo(BigDecimal.ZERO) == 0) {
+        if (CollUtils.isEmpty(dto.getCredentialIds()) || orderAmount.compareTo(BigDecimal.ZERO) == 0) {
             return result;
         }
         List<String> credentialIds = new ArrayList<>(new LinkedHashSet<>(dto.getCredentialIds()));
@@ -126,7 +126,7 @@ public class GiftCardCashTradeSupport {
             GiftCardCashCredentialMapper credentialMapper,
             String memberId,
             List<GiftCardCashDeductPreviewVO.DeductItem> deductItems) {
-        if (CollUtil.isEmpty(deductItems)) {
+        if (CollUtils.isEmpty(deductItems)) {
             return;
         }
         Date now = new Date();
@@ -192,13 +192,13 @@ public class GiftCardCashTradeSupport {
             TradeDTO tradeDTO,
             List<Order> orders,
             List<OrderItem> orderItems) {
-        if (tradeDTO == null || CollUtil.isEmpty(orders)) {
+        if (tradeDTO == null || CollUtils.isEmpty(orders)) {
             return;
         }
         Map<String, BigDecimal> orderDeductMap = applyGiftCardAllocation(orders, orderItems, tradeDTO);
         List<OrderGiftCardRecord> records =
                 buildOrderGiftCardRecords(credentialMapper, tradeDTO, orders, orderDeductMap);
-        if (CollUtil.isNotEmpty(records)) {
+        if (CollUtils.isNotEmpty(records)) {
             records.forEach(orderGiftCardRecordMapper::insert);
         }
         deductMemberCardBalance(credentialMapper, tradeDTO.getMemberId(), tradeDTO.getGiftCardDeductItems());
@@ -257,7 +257,7 @@ public class GiftCardCashTradeSupport {
             return zeroMoney();
         }
         List<OrderGiftCardRecord> records = listOrderGiftCardRecords(orderGiftCardRecordMapper, orderSn);
-        if (CollUtil.isEmpty(records)) {
+        if (CollUtils.isEmpty(records)) {
             return zeroMoney();
         }
         BigDecimal orderGiftCardTotal = records.stream()
@@ -290,7 +290,7 @@ public class GiftCardCashTradeSupport {
                 .filter(record -> record.getDeductAmount() != null
                         && record.getDeductAmount().compareTo(BigDecimal.ZERO) > 0)
                 .collect(Collectors.toList());
-        if (CollUtil.isEmpty(deductRecords)) {
+        if (CollUtils.isEmpty(deductRecords)) {
             return zeroMoney();
         }
         BigDecimal refundedAssigned = zeroMoney();

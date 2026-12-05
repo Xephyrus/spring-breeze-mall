@@ -1,8 +1,8 @@
 package cn.lili.modules.appointment.support;
 
-import cn.hutool.core.collection.CollUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.utils.CollUtils;
 import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.SnowFlake;
 import cn.lili.common.utils.Strings;
@@ -87,10 +87,10 @@ public class AppointmentCheckoutSupport {
      */
     public void validateAndEnrichCheckout(TradeDTO tradeDTO, AppointmentCheckoutDTO checkout) {
         List<CartSkuVO> checked = tradeDTO.getCheckedSkuList();
-        if (CollUtil.isEmpty(checked)) {
+        if (CollUtils.isEmpty(checked)) {
             checked = tradeDTO.getSkuList();
         }
-        if (CollUtil.isEmpty(checked) || checked.get(0).getGoodsSku() == null) {
+        if (CollUtils.isEmpty(checked) || checked.get(0).getGoodsSku() == null) {
             throw new ServiceException(ResultCode.APPOINTMENT_SKU_NOT_FOUND);
         }
         CartSkuVO line = checked.get(0);
@@ -301,7 +301,7 @@ public class AppointmentCheckoutSupport {
             throw new ServiceException(ResultCode.APPOINTMENT_CHECKOUT_CONTEXT_MISSING);
         }
         List<OrderItem> items = orderItemService.getByOrderSn(orderSn);
-        if (CollUtil.isEmpty(items)) {
+        if (CollUtils.isEmpty(items)) {
             throw new ServiceException(ResultCode.ORDER_NOT_EXIST);
         }
         OrderItem item = items.get(0);
@@ -440,7 +440,7 @@ public class AppointmentCheckoutSupport {
         workOrderMapper.insert(workOrder);
 
         List<OrderItem> items = orderItemService.getByOrderSn(order.getSn());
-        String orderItemSn = CollUtil.isEmpty(items) ? null : items.get(0).getSn();
+        String orderItemSn = CollUtils.isEmpty(items) ? null : items.get(0).getSn();
         Set<String> usedCodes = new HashSet<>();
         for (int i = 1; i <= quantity; i++) {
             AppointmentVerificationCode code = new AppointmentVerificationCode();

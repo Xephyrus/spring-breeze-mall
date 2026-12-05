@@ -1,8 +1,8 @@
 package cn.lili.modules.member.serviceimpl;
 
-import cn.hutool.core.util.RandomUtil;
 import cn.lili.cache.Cache;
 import cn.lili.cache.CachePrefix;
+import cn.lili.common.utils.Randoms;
 import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.member.entity.dos.Member;
@@ -157,12 +157,12 @@ public class MemberShareRegisterServiceImpl implements MemberShareRegisterServic
 
     private String generateUniqueShareCode() {
         for (int i = 0; i < 10; i++) {
-            String shareCode = RandomUtil.randomStringUpper(8);
+            String shareCode = Randoms.randomStringUpper(8);
             MemberShareCode existed = memberShareCodeMapper.findByShareCode(shareCode);
             if (existed == null) {
                 return shareCode;
             }
         }
-        return RandomUtil.randomStringUpper(10);
+        return Randoms.randomStringUpper(10);
     }
 }

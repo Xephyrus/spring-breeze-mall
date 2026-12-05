@@ -1,6 +1,6 @@
 package cn.lili.event.impl;
 
-import cn.hutool.core.util.RandomUtil;
+import cn.lili.common.utils.Randoms;
 import cn.lili.event.OrderStatusChangeEvent;
 import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.order.order.entity.dos.OrderItem;
@@ -65,7 +65,7 @@ public class VerificationOrderExecute implements OrderStatusChangeEvent {
      */
     private String getCode(String storeId) {
         // 获取八位验证码
-        String code = Long.toString(RandomUtil.randomLong(10000000, 99999999));
+        String code = Long.toString(Randoms.randomLong(10000000, 99999999));
 
         LambdaQueryWrapper<Order> lambdaQueryWrapper = new LambdaQueryWrapper<Order>()
                 .eq(Order::getVerificationCode, code)

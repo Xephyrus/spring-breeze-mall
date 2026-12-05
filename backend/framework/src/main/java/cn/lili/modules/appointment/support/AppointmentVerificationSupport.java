@@ -1,9 +1,9 @@
 package cn.lili.modules.appointment.support;
 
 import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.core.collection.CollUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.utils.CollUtils;
 import cn.lili.common.utils.Strings;
 import cn.lili.modules.appointment.entity.dos.AppointmentOrderExt;
 import cn.lili.modules.appointment.entity.dos.AppointmentVerificationCode;
@@ -417,7 +417,7 @@ public class AppointmentVerificationSupport {
      * 计算已核销的码数量
      */
     public int countUsedCodes(List<AppointmentVerificationCode> codes) {
-        if (CollUtil.isEmpty(codes)) {
+        if (CollUtils.isEmpty(codes)) {
             return 0;
         }
         return (int) codes.stream()

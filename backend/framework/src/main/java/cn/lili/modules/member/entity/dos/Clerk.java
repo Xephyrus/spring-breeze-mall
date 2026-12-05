@@ -1,6 +1,6 @@
 package cn.lili.modules.member.entity.dos;
 
-import cn.hutool.core.collection.CollUtil;
+import cn.lili.common.utils.CollUtils;
 import cn.lili.common.utils.Strings;
 import cn.lili.modules.member.entity.dto.ClerkAddDTO;
 import cn.lili.modules.store.entity.dos.Store;
@@ -60,7 +60,7 @@ public class Clerk extends BaseEntity {
      * @param clerkAddDTO
      */
     public Clerk(ClerkAddDTO clerkAddDTO) {
-        if (CollUtil.isNotEmpty(clerkAddDTO.getRoles())
+        if (CollUtils.isNotEmpty(clerkAddDTO.getRoles())
                 && !clerkAddDTO.getRoles().isEmpty()) {
             this.roleIds = Strings.join(",", clerkAddDTO.getRoles());
         }

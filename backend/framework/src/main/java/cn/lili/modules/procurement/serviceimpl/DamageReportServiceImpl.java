@@ -1,12 +1,12 @@
 package cn.lili.modules.procurement.serviceimpl;
 
-import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.NumberUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.OperationalJudgment;
 import cn.lili.common.security.context.UserContext;
+import cn.lili.common.utils.Numbers;
 import cn.lili.common.utils.SnowFlake;
 import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.PageVO;
@@ -79,9 +79,9 @@ public class DamageReportServiceImpl extends ServiceImpl<DamageReportMapper, Dam
                 item.setGoodsName(resolveGoodsName(it.getGoodsName(), it.getSkuId()));
                 item.setQuantity(it.getQuantity());
                 item.setUnitPrice(it.getUnitPrice());
-                double amount = NumberUtil.mul(Convert.toDouble(it.getUnitPrice()), Convert.toDouble(it.getQuantity()));
+                double amount = NumberUtil.mul(Numbers.toDouble(it.getUnitPrice()), Numbers.toDouble(it.getQuantity()));
                 item.setAmount(amount);
-                totalQty += Convert.toInt(it.getQuantity());
+                totalQty += Numbers.toInt(it.getQuantity());
                 totalAmount = NumberUtil.add(totalAmount, amount);
                 items.add(item);
             }

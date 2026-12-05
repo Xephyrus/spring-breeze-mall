@@ -1,10 +1,10 @@
 package cn.lili.modules.goods.serviceimpl;
 
-import cn.hutool.core.convert.Convert;
 import cn.hutool.poi.excel.ExcelReader;
 import cn.hutool.poi.excel.ExcelUtil;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.context.UserContext;
+import cn.lili.common.utils.Numbers;
 import cn.lili.common.utils.Strings;
 import cn.lili.modules.goods.entity.dos.Category;
 import cn.lili.modules.goods.entity.dos.GoodsUnit;
@@ -227,10 +227,10 @@ public class GoodsImportServiceImpl implements GoodsImportService {
             goodsImportDTO.setImages(goodsGalleryList);
             goodsImportDTO.setGoodsGalleryList(goodsGalleryList);
 
-            goodsImportDTO.setCost(Convert.toDouble(objects.get(7)));
-            goodsImportDTO.setPrice(Convert.toDouble(objects.get(8)));
-            goodsImportDTO.setQuantity(Convert.toInt(objects.get(9)));
-            goodsImportDTO.setWeight(Convert.toDouble(objects.get(10)));
+            goodsImportDTO.setCost(Numbers.toDouble(objects.get(7)));
+            goodsImportDTO.setPrice(Numbers.toDouble(objects.get(8)));
+            goodsImportDTO.setQuantity(Numbers.toInt(objects.get(9)));
+            goodsImportDTO.setWeight(Numbers.toDouble(objects.get(10)));
             goodsImportDTO.setSn(objects.get(11).toString());
             goodsImportDTO.setIntro("<p>" + objects.get(12).toString() + "</p>");
             goodsImportDTO.setSkuKey(objects.get(13).toString());

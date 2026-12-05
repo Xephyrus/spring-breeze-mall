@@ -1,8 +1,8 @@
 package cn.lili.modules.promotion.support;
 
-import cn.hutool.core.collection.CollUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.utils.CollUtils;
 import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.member.entity.dos.Member;
@@ -78,7 +78,7 @@ public class GiftCardCashCredentialSupport {
                 List<Member> members = memberService.list(new LambdaQueryWrapper<Member>()
                         .eq(Member::getMobile, params.getMemberMobile().trim())
                         .eq(Member::getDeleteFlag, false));
-                if (CollUtil.isEmpty(members)) {
+                if (CollUtils.isEmpty(members)) {
                     Page<GiftCardCashCredentialVO> empty = new Page<>(mpPage.getCurrent(), mpPage.getSize(), 0);
                     empty.setRecords(Collections.emptyList());
                     return empty;
@@ -120,7 +120,7 @@ public class GiftCardCashCredentialSupport {
                         .eq(GiftCardCashActivity::getValidityType, GiftCardCashValidityTypeEnum.FIXED_UNTIL.name())
                         .isNotNull(GiftCardCashActivity::getValidEndTime)
                         .le(GiftCardCashActivity::getValidEndTime, now));
-        if (CollUtil.isNotEmpty(expiredActivities)) {
+        if (CollUtils.isNotEmpty(expiredActivities)) {
             List<String> activityIds =
                     expiredActivities.stream().map(GiftCardCashActivity::getId).collect(Collectors.toList());
             total += credentialMapper.update(

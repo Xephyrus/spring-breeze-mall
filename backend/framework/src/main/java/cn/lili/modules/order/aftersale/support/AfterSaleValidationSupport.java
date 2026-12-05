@@ -1,12 +1,12 @@
 package cn.lili.modules.order.aftersale.support;
 
-import cn.hutool.core.collection.CollUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.OperationalJudgment;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.utils.BeanUtil;
+import cn.lili.common.utils.CollUtils;
 import cn.lili.common.utils.CurrencyUtil;
 import cn.lili.common.utils.SnowFlake;
 import cn.lili.common.utils.Strings;
@@ -353,7 +353,7 @@ public class AfterSaleValidationSupport {
 
     private double sumRefundedAmount(AfterSaleMapper afterSaleMapper, LambdaQueryWrapper<AfterSale> queryWrapper) {
         List<AfterSale> list = afterSaleMapper.selectList(queryWrapper);
-        if (CollUtil.isEmpty(list)) {
+        if (CollUtils.isEmpty(list)) {
             return 0.0;
         }
         double total = 0.0;

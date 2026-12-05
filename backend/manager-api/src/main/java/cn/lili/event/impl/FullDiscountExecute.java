@@ -1,11 +1,11 @@
 package cn.lili.event.impl;
 
 import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.core.collection.CollUtil;
 import cn.lili.cache.Cache;
 import cn.lili.cache.CachePrefix;
 import cn.lili.common.properties.RocketmqCustomProperties;
 import cn.lili.common.security.enums.UserEnums;
+import cn.lili.common.utils.CollUtils;
 import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.SnowFlake;
 import cn.lili.common.utils.Strings;
@@ -182,13 +182,13 @@ public class FullDiscountExecute implements TradeEvent, OrderStatusChangeEvent {
      */
     private Map<String, Integer> resolveRequestedGiftQuantities(CartVO cartVO) {
         Map<String, Integer> qtyMap = new LinkedHashMap<>();
-        if (CollUtil.isNotEmpty(cartVO.getGiftItemList())) {
+        if (CollUtils.isNotEmpty(cartVO.getGiftItemList())) {
             for (FullDiscountGiftItem item : cartVO.getGiftItemList()) {
                 if (item != null && Strings.isNotBlank(item.getSkuId())) {
                     qtyMap.merge(item.getSkuId().trim(), item.validNum(), Integer::sum);
                 }
             }
-        } else if (CollUtil.isNotEmpty(cartVO.getGiftList())) {
+        } else if (CollUtils.isNotEmpty(cartVO.getGiftList())) {
             for (String skuId : cartVO.getGiftList()) {
                 if (Strings.isNotBlank(skuId)) {
                     qtyMap.merge(skuId.trim(), 1, Integer::sum);

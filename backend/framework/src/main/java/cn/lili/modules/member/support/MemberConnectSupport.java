@@ -1,12 +1,12 @@
 package cn.lili.modules.member.support;
 
-import cn.hutool.core.convert.Convert;
 import cn.lili.cache.Cache;
 import cn.lili.common.context.ThreadContextHolder;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.utils.CommonUtil;
 import cn.lili.common.utils.CookieUtil;
+import cn.lili.common.utils.Numbers;
 import cn.lili.common.utils.Strings;
 import cn.lili.common.utils.UuidUtils;
 import cn.lili.modules.connect.entity.Connect;
@@ -72,7 +72,7 @@ public class MemberConnectSupport {
                     authUser.getAvatar(),
                     authUser.getNickname(),
                     authUser.getGender() != null
-                            ? Convert.toInt(authUser.getGender().getCode())
+                            ? Numbers.toInt(authUser.getGender().getCode())
                             : 0,
                     authUser.getPhone());
             member.setPassword(MemberService.DEFAULT_PASSWORD);

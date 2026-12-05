@@ -1,9 +1,6 @@
 package cn.lili.modules.promotion.support;
 
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.convert.Convert;
 import cn.hutool.core.io.IoUtil;
-import cn.hutool.core.util.RandomUtil;
 import cn.hutool.poi.excel.ExcelReader;
 import cn.hutool.poi.excel.ExcelUtil;
 import cn.hutool.poi.excel.ExcelWriter;
@@ -11,6 +8,9 @@ import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
+import cn.lili.common.utils.CollUtils;
+import cn.lili.common.utils.Numbers;
+import cn.lili.common.utils.Randoms;
 import cn.lili.common.utils.SnowFlake;
 import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.PageVO;
@@ -105,7 +105,7 @@ public class GiftCardCashBatchSupport {
             cred.setCreateBatchId(batchId);
             // 卡号按批次内递增生成：保证可读顺序；batchId 唯一保证跨批次不重复
             cred.setCardNo(buildSequentialCardNo(batchId, i + 1));
-            cred.setCardSecret(RandomUtil.randomStringUpper(12));
+            cred.setCardSecret(Randoms.randomStringUpper(12));
             cred.setCardType(activity.getCardType());
             cred.setFaceValue(face);
             cred.setBalance(face);
@@ -225,9 +225,9 @@ public class GiftCardCashBatchSupport {
         GiftCardCashActivity activity = getActivityOrThrow(activityMapper, batch.getActivityId());
         String batchLabel = Strings.blankToDefault(activity.getGiftCardName(), "-");
         ExcelWriter writer = ExcelUtil.getWriter(true);
-        writer.writeHeadRow(CollUtil.newArrayList("卡号", "卡密", "面值", "礼品卡名称", "制卡批次ID", "卡类型", "兑换方式", "兑换种数"));
+        writer.writeHeadRow(CollUtils.newArrayList("卡号", "卡密", "面值", "礼品卡名称", "制卡批次ID", "卡类型", "兑换方式", "兑换种数"));
         for (GiftCardCashCredential cred : list) {
-            writer.writeRow(CollUtil.newArrayList(
+            writer.writeRow(CollUtils.newArrayList(
                     cred.getCardNo(),
                     cred.getCardSecret(),
                     cred.getFaceValue().toPlainString(),
@@ -260,7 +260,7 @@ public class GiftCardCashBatchSupport {
      */
     public static void downloadIssueTemplate(HttpServletResponse response) {
         ExcelWriter writer = ExcelUtil.getWriter(true);
-        writer.writeHeadRow(CollUtil.newArrayList("手机号", "发卡数量"));
+        writer.writeHeadRow(CollUtils.newArrayList("手机号", "发卡数量"));
         ServletOutputStream out = null;
         try {
             response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=utf-8");
@@ -426,7 +426,7 @@ public class GiftCardCashBatchSupport {
             cred.setActivityId(activityId);
             cred.setIssueBatchId(issueBatchId);
             cred.setCardNo(buildSequentialCardNo(issueBatchId, sequence));
-            cred.setCardSecret(RandomUtil.randomStringUpper(12));
+            cred.setCardSecret(Randoms.randomStringUpper(12));
             cred.setCardType(activity.getCardType());
             cred.setFaceValue(face);
             cred.setBalance(null);
@@ -459,14 +459,14 @@ public class GiftCardCashBatchSupport {
                     continue;
                 }
                 Object c0 = objects.get(0);
-                if (c0 == null || Strings.isBlank(Convert.toStr(c0))) {
+                if (c0 == null || Strings.isBlank(Numbers.toStr(c0))) {
                     continue;
                 }
                 String mobile = normalizeMobile(c0);
                 if (objects.size() < 2 || objects.get(1) == null) {
                     throw new ServiceException(ResultCode.GIFT_CARD_CASH_ISSUE_ROW_ERROR);
                 }
-                int qty = Convert.toInt(objects.get(1), 0);
+                int qty = Numbers.toInt(objects.get(1), 0);
                 if (qty < 1 || qty > 10000) {
                     throw new ServiceException(ResultCode.GIFT_CARD_CASH_ISSUE_ROW_ERROR);
                 }
@@ -483,7 +483,7 @@ public class GiftCardCashBatchSupport {
 
     /** 标准化手机号单元格文本，去掉Excel数字格式带出的“.0”尾缀。 */
     private static String normalizeMobile(Object cell) {
-        String s = Convert.toStr(cell, "").trim();
+        String s = Numbers.toStr(cell, "").trim();
         if (s.endsWith(".0")) {
             s = s.substring(0, s.length() - 2);
         }

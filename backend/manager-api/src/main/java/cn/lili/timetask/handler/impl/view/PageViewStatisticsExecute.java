@@ -1,9 +1,9 @@
 package cn.lili.timetask.handler.impl.view;
 
-import cn.hutool.core.convert.Convert;
 import cn.lili.cache.Cache;
 import cn.lili.cache.CachePrefix;
 import cn.lili.common.utils.BeanUtil;
+import cn.lili.common.utils.Numbers;
 import cn.lili.modules.statistics.entity.dos.PlatformViewData;
 import cn.lili.modules.statistics.service.PlatformViewService;
 import cn.lili.timetask.handler.EveryDayExecute;
@@ -66,7 +66,7 @@ public class PageViewStatisticsExecute implements EveryDayExecute {
                 PageViewStatistics pageViewStatistics = new PageViewStatistics(key);
                 PlatformViewData platformPVData = new PlatformViewData();
                 BeanUtil.copyProperties(pageViewStatistics, platformPVData);
-                platformPVData.setPvNum(Convert.toLong(pvValues.get(i)));
+                platformPVData.setPvNum(Numbers.toLong(pvValues.get(i)));
                 // 根据pvkey 获取 uvkey
                 String uvKey = getUvKey(key);
                 uvKeys.add(uvKey);
@@ -84,7 +84,7 @@ public class PageViewStatisticsExecute implements EveryDayExecute {
                 PageViewStatistics pageViewStatistics = new PageViewStatistics(key);
                 PlatformViewData storePVData = new PlatformViewData();
                 BeanUtil.copyProperties(pageViewStatistics, storePVData);
-                storePVData.setPvNum(Convert.toLong(storePvValues.get(i)));
+                storePVData.setPvNum(Numbers.toLong(storePvValues.get(i)));
                 // 根据pvkey 获取 uvkey
                 String uvKey = getUvKey(key);
                 uvKeys.add(uvKey);
@@ -169,15 +169,15 @@ class PageViewStatistics {
         // 将字符串解析成需要的对象
         str = str.substring(str.indexOf("}") + 2);
         String[] dateStr = str.split("-");
-        Integer year = Convert.toInt(dateStr[0]);
-        Integer month = Convert.toInt(dateStr[1]);
+        Integer year = Numbers.toInt(dateStr[0]);
+        Integer month = Numbers.toInt(dateStr[1]);
         Integer day;
         // 是否有店铺id
         if (dateStr.length > 3) {
-            day = Convert.toInt(dateStr[2]);
+            day = Numbers.toInt(dateStr[2]);
             this.storeId = dateStr[3];
         } else {
-            day = Convert.toInt(dateStr[2]);
+            day = Numbers.toInt(dateStr[2]);
         }
         Calendar calendar = Calendar.getInstance();
         calendar.set(Calendar.YEAR, year);

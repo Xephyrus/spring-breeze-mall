@@ -1,11 +1,11 @@
 package cn.lili.modules.appointment.support;
 
 import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.core.collection.CollUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
+import cn.lili.common.utils.CollUtils;
 import cn.lili.common.utils.SnowFlake;
 import cn.lili.common.utils.Strings;
 import cn.lili.modules.appointment.entity.dos.AppointmentGoodsExt;
@@ -163,7 +163,7 @@ public class AppointmentGoodsMetadataSupport {
             fillSystemFormSnapshot(ext, goods.getStoreId());
             extMapper.updateById(ext);
         }
-        if (CollUtil.isNotEmpty(dto.getSlotTemplates())) {
+        if (CollUtils.isNotEmpty(dto.getSlotTemplates())) {
             slotTemplateMapper.delete(new LambdaQueryWrapper<AppointmentSlotTemplate>()
                     .eq(AppointmentSlotTemplate::getGoodsId, dto.getGoodsId()));
             for (AppointmentSlotTemplateDTO templateDTO : dto.getSlotTemplates()) {

@@ -1,9 +1,10 @@
 package cn.lili.modules.connect.request;
 
-import cn.hutool.core.convert.Convert;
 import cn.lili.cache.Cache;
 import cn.lili.common.enums.ClientTypeEnum;
 import cn.lili.common.utils.HttpUtils;
+import cn.lili.common.utils.JsonUtil;
+import cn.lili.common.utils.Numbers;
 import cn.lili.common.utils.StringUtils;
 import cn.lili.common.utils.UrlBuilder;
 import cn.lili.modules.connect.config.AuthConfig;
@@ -17,10 +18,8 @@ import cn.lili.modules.connect.entity.enums.AuthUserGender;
 import cn.lili.modules.connect.entity.enums.ConnectEnum;
 import cn.lili.modules.connect.exception.AuthException;
 import cn.lili.modules.connect.util.GlobalAuthUtils;
-import cn.lili.common.utils.JsonUtil;
-import tools.jackson.databind.JsonNode;
-
 import java.util.Map;
+import tools.jackson.databind.JsonNode;
 
 /**
  * qq登录
@@ -44,7 +43,10 @@ public class BaseAuthQQRequest extends BaseAuthRequest {
     @Override
     public AuthResponse<AuthToken> refresh(AuthToken authToken) {
         String response = new HttpUtils(config.getHttpConfig()).get(refreshTokenUrl(authToken.getRefreshToken()));
-        return AuthResponse.<AuthToken>builder().code(AuthResponseStatus.SUCCESS.getCode()).data(getAuthToken(response)).build();
+        return AuthResponse.<AuthToken>builder()
+                .code(AuthResponseStatus.SUCCESS.getCode())
+                .data(getAuthToken(response))
+                .build();
     }
 
     @Override
@@ -60,7 +62,9 @@ public class BaseAuthQQRequest extends BaseAuthRequest {
             avatar = object.path("figureurl_qq_1").asString(null);
         }
 
-        String location = String.format("%s-%s", object.path("province").asString(null), object.path("city").asString(null));
+        String location = String.format(
+                "%s-%s",
+                object.path("province").asString(null), object.path("city").asString(null));
         return ConnectAuthUser.builder()
                 // 原始报文原样透传；JSONObject 本就是 Map，用 Map 承接，不把 JsonNode 带进实体
                 .rawUserInfo(JsonUtil.parseMap(response))
@@ -74,7 +78,6 @@ public class BaseAuthQQRequest extends BaseAuthRequest {
                 .source(ConnectEnum.QQ)
                 .type(ClientTypeEnum.PC)
                 .build();
-
     }
 
     /**
@@ -85,23 +88,24 @@ public class BaseAuthQQRequest extends BaseAuthRequest {
      * @return openId
      */
     private String getOpenId(AuthToken authToken) {
-        String response = new HttpUtils(config.getHttpConfig()).get(UrlBuilder.fromBaseUrl("https://graph.qq.com/oauth2.0/me")
-                .queryParam("access_token", authToken.getAccessToken())
-                .queryParam("unionid", config.isUnionId() ? 1 : 0)
-                .build());
+        String response = new HttpUtils(config.getHttpConfig())
+                .get(UrlBuilder.fromBaseUrl("https://graph.qq.com/oauth2.0/me")
+                        .queryParam("access_token", authToken.getAccessToken())
+                        .queryParam("unionid", config.isUnionId() ? 1 : 0)
+                        .build());
         String removePrefix = response.replace("callback(", "");
         String removeSuffix = removePrefix.replace(");", "");
         String openId = removeSuffix.trim();
         JsonNode object = JsonUtil.parseTree(openId);
         if (object.has("error")) {
-            throw new AuthException(object.path("error").asString(null) + ":" + object.path("error_description").asString(null));
+            throw new AuthException(object.path("error").asString(null) + ":"
+                    + object.path("error_description").asString(null));
         }
         authToken.setOpenId(object.path("openid").asString(null));
         if (object.has("unionid")) {
             authToken.setUnionId(object.path("unionid").asString(null));
         }
         return StringUtils.isEmpty(authToken.getUnionId()) ? authToken.getOpenId() : authToken.getUnionId();
-
     }
 
     /**
@@ -126,7 +130,7 @@ public class BaseAuthQQRequest extends BaseAuthRequest {
         }
         return AuthToken.builder()
                 .accessToken(accessTokenObject.get("access_token"))
-                .expireIn(Convert.toInt(accessTokenObject.getOrDefault("expires_in", "0")))
+                .expireIn(Numbers.toInt(accessTokenObject.getOrDefault("expires_in", "0")))
                 .refreshToken(accessTokenObject.get("refresh_token"))
                 .build();
     }

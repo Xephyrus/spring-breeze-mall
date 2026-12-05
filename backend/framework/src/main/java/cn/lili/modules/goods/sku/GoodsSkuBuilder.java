@@ -1,8 +1,8 @@
 package cn.lili.modules.goods.sku;
 
-import cn.hutool.core.convert.Convert;
 import cn.hutool.core.lang.Assert;
 import cn.lili.common.utils.JsonUtil;
+import cn.lili.common.utils.Numbers;
 import cn.lili.common.utils.Strings;
 import cn.lili.modules.goods.entity.dos.Goods;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
@@ -93,17 +93,17 @@ public class GoodsSkuBuilder {
         goodsSku.setGoodsName(goodsName.toString());
 
         // 规格信息
-        goodsSku.setId(Convert.toStr(skuInfo.get("id"), ""));
+        goodsSku.setId(Numbers.toStr(skuInfo.get("id"), ""));
         // SKU编码：已有值保留（编辑场景），为空则自动生成
-        String sn = Convert.toStr(skuInfo.get("sn"));
+        String sn = Numbers.toStr(skuInfo.get("sn"));
         goodsSku.setSn(Strings.isBlank(sn) ? GoodsCodeGenerator.skuCode() : sn);
-        goodsSku.setWeight(Convert.toDouble(skuInfo.get("weight"), 0D));
-        goodsSku.setPrice(Convert.toDouble(skuInfo.get("price"), 0D));
-        goodsSku.setCost(Convert.toDouble(skuInfo.get("cost"), 0D));
-        goodsSku.setQuantity(Convert.toInt(skuInfo.get("quantity"), 0));
+        goodsSku.setWeight(Numbers.toDouble(skuInfo.get("weight"), 0D));
+        goodsSku.setPrice(Numbers.toDouble(skuInfo.get("price"), 0D));
+        goodsSku.setCost(Numbers.toDouble(skuInfo.get("cost"), 0D));
+        goodsSku.setQuantity(Numbers.toInt(skuInfo.get("quantity"), 0));
         goodsSku.setSpecs(JsonUtil.toJson(specMap));
         goodsSku.setSimpleSpecs(simpleSpecs.toString());
-        goodsSku.setAlertQuantity(Convert.toInt(skuInfo.get("alertQuantity"), 0));
+        goodsSku.setAlertQuantity(Numbers.toInt(skuInfo.get("alertQuantity"), 0));
     }
 
     private static boolean isScalarSpecValue(Object value) {

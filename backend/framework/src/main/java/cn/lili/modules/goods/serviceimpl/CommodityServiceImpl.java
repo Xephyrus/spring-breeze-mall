@@ -1,12 +1,12 @@
 package cn.lili.modules.goods.serviceimpl;
 
-import cn.hutool.core.convert.Convert;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.security.enums.UserEnums;
 import cn.lili.common.utils.JsonUtil;
+import cn.lili.common.utils.Numbers;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.goods.entity.dos.Commodity;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
@@ -57,7 +57,7 @@ public class CommodityServiceImpl extends ServiceImpl<CommodityMapper, Commodity
                 log.error(json.path("errmsg").asString());
                 throw new ServiceException(ResultCode.COMMODITY_ERROR);
             }
-            commodity.setLiveGoodsId(Convert.toInt(json.path("goodsId").asString()));
+            commodity.setLiveGoodsId(Numbers.toInt(json.path("goodsId").asString()));
             commodity.setAuditId(json.path("auditId").asString());
             // 默认为待审核状态
             commodity.setAuditStatus("0");

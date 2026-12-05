@@ -1,8 +1,8 @@
 package cn.lili.modules.appointment.support;
 
-import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.NumberUtil;
+import cn.lili.common.utils.CollUtils;
 import cn.lili.common.utils.Strings;
 import cn.lili.modules.appointment.entity.dos.AppointmentGoodsExt;
 import cn.lili.modules.appointment.entity.dos.AppointmentSlotTemplate;
@@ -119,7 +119,7 @@ public final class AppointmentGoodsPublishSupport {
             map.put("autoStartTime", ext.getAutoStartTime());
             map.put("autoEndTime", ext.getAutoEndTime());
         }
-        if (CollUtil.isEmpty(templates)) {
+        if (CollUtils.isEmpty(templates)) {
             map.put("slots", Collections.emptyList());
             return map;
         }
@@ -145,7 +145,7 @@ public final class AppointmentGoodsPublishSupport {
      * @param templates 时段模板
      */
     public static void attachSkuSlotCapacities(GoodsVO goodsVO, List<AppointmentSlotTemplate> templates) {
-        if (goodsVO == null || CollUtil.isEmpty(goodsVO.getSkuList()) || CollUtil.isEmpty(templates)) {
+        if (goodsVO == null || CollUtils.isEmpty(goodsVO.getSkuList()) || CollUtils.isEmpty(templates)) {
             return;
         }
         Map<String, List<AppointmentSlotTemplate>> bySku = templates.stream()
@@ -197,11 +197,11 @@ public final class AppointmentGoodsPublishSupport {
     @SuppressWarnings("unchecked")
     private static List<AppointmentSlotTemplateDTO> buildSlotTemplates(
             Map<String, Object> slotTemplate, List<Map<String, Object>> skuList, List<GoodsSku> persistedSkus) {
-        if (slotTemplate == null || CollUtil.isEmpty(persistedSkus)) {
+        if (slotTemplate == null || CollUtils.isEmpty(persistedSkus)) {
             return Collections.emptyList();
         }
         List<Map<String, Object>> slots = (List<Map<String, Object>>) slotTemplate.get("slots");
-        if (CollUtil.isEmpty(slots)) {
+        if (CollUtils.isEmpty(slots)) {
             return Collections.emptyList();
         }
         List<AppointmentSlotTemplateDTO> result = new ArrayList<>();
@@ -230,7 +230,7 @@ public final class AppointmentGoodsPublishSupport {
     }
 
     private static Integer resolveCapacity(List<Map<String, Object>> capacities, String start, String end) {
-        if (CollUtil.isEmpty(capacities)) {
+        if (CollUtils.isEmpty(capacities)) {
             return 0;
         }
         for (Map<String, Object> cap : capacities) {
@@ -242,7 +242,7 @@ public final class AppointmentGoodsPublishSupport {
     }
 
     private static Map<String, Object> matchSkuMap(GoodsSku sku, List<Map<String, Object>> skuList, int index) {
-        if (CollUtil.isEmpty(skuList)) {
+        if (CollUtils.isEmpty(skuList)) {
             return null;
         }
         for (Map<String, Object> map : skuList) {

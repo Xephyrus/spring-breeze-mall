@@ -1,7 +1,8 @@
 package cn.lili.modules.connect.request;
 
-import cn.hutool.core.convert.Convert;
 import cn.lili.cache.Cache;
+import cn.lili.common.utils.JsonUtil;
+import cn.lili.common.utils.Numbers;
 import cn.lili.common.utils.StringUtils;
 import cn.lili.common.utils.UrlBuilder;
 import cn.lili.modules.connect.config.AuthConfig;
@@ -14,7 +15,6 @@ import cn.lili.modules.connect.entity.enums.AuthResponseStatus;
 import cn.lili.modules.connect.entity.enums.AuthUserGender;
 import cn.lili.modules.connect.entity.enums.ConnectEnum;
 import cn.lili.modules.connect.exception.AuthException;
-import cn.lili.common.utils.JsonUtil;
 import com.alipay.api.AlipayApiException;
 import com.alipay.api.AlipayClient;
 import com.alipay.api.DefaultAlipayClient;
@@ -22,7 +22,6 @@ import com.alipay.api.request.AlipaySystemOauthTokenRequest;
 import com.alipay.api.request.AlipayUserInfoShareRequest;
 import com.alipay.api.response.AlipaySystemOauthTokenResponse;
 import com.alipay.api.response.AlipayUserInfoShareResponse;
-
 
 /**
  * 支付宝登录
@@ -34,11 +33,16 @@ public class BaseAuthAlipayRequest extends BaseAuthRequest {
 
     private final AlipayClient alipayClient;
 
-
     public BaseAuthAlipayRequest(AuthConfig config, Cache<Object> cache) {
         super(config, ConnectAuthEnum.ALIPAY, cache);
-        this.alipayClient = new DefaultAlipayClient(ConnectAuthEnum.ALIPAY.accessToken(), config.getClientId(), config.getClientSecret(), "json", "UTF-8", config
-                .getAlipayPublicKey(), "RSA2");
+        this.alipayClient = new DefaultAlipayClient(
+                ConnectAuthEnum.ALIPAY.accessToken(),
+                config.getClientId(),
+                config.getClientSecret(),
+                "json",
+                "UTF-8",
+                config.getAlipayPublicKey(),
+                "RSA2");
     }
 
     @Override
@@ -58,7 +62,7 @@ public class BaseAuthAlipayRequest extends BaseAuthRequest {
         return AuthToken.builder()
                 .accessToken(response.getAccessToken())
                 .uid(response.getUserId())
-                .expireIn(Convert.toInt(response.getExpiresIn()))
+                .expireIn(Numbers.toInt(response.getExpiresIn()))
                 .refreshToken(response.getRefreshToken())
                 .build();
     }
@@ -88,7 +92,7 @@ public class BaseAuthAlipayRequest extends BaseAuthRequest {
                 .data(AuthToken.builder()
                         .accessToken(response.getAccessToken())
                         .uid(response.getUserId())
-                        .expireIn(Convert.toInt(response.getExpiresIn()))
+                        .expireIn(Numbers.toInt(response.getExpiresIn()))
                         .refreshToken(response.getRefreshToken())
                         .build())
                 .build();
@@ -109,7 +113,8 @@ public class BaseAuthAlipayRequest extends BaseAuthRequest {
         }
 
         String province = response.getProvince(), city = response.getCity();
-        String location = String.format("%s %s", StringUtils.isEmpty(province) ? "" : province, StringUtils.isEmpty(city) ? "" : city);
+        String location = String.format(
+                "%s %s", StringUtils.isEmpty(province) ? "" : province, StringUtils.isEmpty(city) ? "" : city);
 
         return ConnectAuthUser.builder()
                 // 原始报文原样透传；JSONObject 本就是 Map，用 Map 承接，不把 JsonNode 带进实体
@@ -123,7 +128,6 @@ public class BaseAuthAlipayRequest extends BaseAuthRequest {
                 .token(authToken)
                 .source(ConnectEnum.ALIPAY)
                 .build();
-
     }
 
     /**
@@ -142,5 +146,4 @@ public class BaseAuthAlipayRequest extends BaseAuthRequest {
                 .queryParam("state", getRealState(state))
                 .build();
     }
-
 }

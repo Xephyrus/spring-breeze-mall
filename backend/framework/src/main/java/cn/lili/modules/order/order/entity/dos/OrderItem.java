@@ -1,9 +1,9 @@
 package cn.lili.modules.order.order.entity.dos;
 
-import cn.hutool.core.collection.CollUtil;
-import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.enums.PromotionTypeEnum;
 import cn.lili.common.utils.BeanUtil;
+import cn.lili.common.utils.CollUtils;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.SnowFlake;
 import cn.lili.modules.goods.entity.vo.CardKeyVO;
 import cn.lili.modules.order.cart.entity.dto.TradeDTO;
@@ -19,13 +19,12 @@ import cn.lili.mybatis.BaseEntity;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.util.List;
+import java.util.stream.Collectors;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
-
-import java.util.stream.Collectors;
-import java.util.List;
 
 /**
  * 子订单
@@ -166,7 +165,7 @@ public class OrderItem extends BaseEntity {
     private String cardKeyFulfillMessage;
 
     public Integer getDeliverNumber() {
-        if(deliverNumber == null){
+        if (deliverNumber == null) {
             return 0;
         }
         return deliverNumber;
@@ -189,11 +188,23 @@ public class OrderItem extends BaseEntity {
         BeanUtil.copyProperties(cartSkuVO.getPriceDetailDTO(), this);
         BeanUtil.copyProperties(cartSkuVO, this);
         this.setId(oldId);
-        if (cartSkuVO.getPriceDetailDTO().getJoinPromotion() != null && !cartSkuVO.getPriceDetailDTO().getJoinPromotion().isEmpty()) {
-            this.setPromotionType(CollUtil.join(cartSkuVO.getPriceDetailDTO().getJoinPromotion().stream().map(PromotionSkuVO::getPromotionType).collect(Collectors.toList()), ","));
-            this.setPromotionId(CollUtil.join(cartSkuVO.getPriceDetailDTO().getJoinPromotion().stream().map(PromotionSkuVO::getActivityId).collect(Collectors.toList()), ","));
+        if (cartSkuVO.getPriceDetailDTO().getJoinPromotion() != null
+                && !cartSkuVO.getPriceDetailDTO().getJoinPromotion().isEmpty()) {
+            this.setPromotionType(CollUtils.join(
+                    cartSkuVO.getPriceDetailDTO().getJoinPromotion().stream()
+                            .map(PromotionSkuVO::getPromotionType)
+                            .collect(Collectors.toList()),
+                    ","));
+            this.setPromotionId(CollUtils.join(
+                    cartSkuVO.getPriceDetailDTO().getJoinPromotion().stream()
+                            .map(PromotionSkuVO::getActivityId)
+                            .collect(Collectors.toList()),
+                    ","));
         }
-        this.setAfterSaleStatus(tradeDTO.getPickupCardId() == null ? OrderItemAfterSaleStatusEnum.NEW.name() : OrderItemAfterSaleStatusEnum.EXPIRED.name());
+        this.setAfterSaleStatus(
+                tradeDTO.getPickupCardId() == null
+                        ? OrderItemAfterSaleStatusEnum.NEW.name()
+                        : OrderItemAfterSaleStatusEnum.EXPIRED.name());
         this.setCommentStatus(CommentStatusEnum.NEW.name());
         this.setComplainStatus(OrderComplaintStatusEnum.NEW.name());
         this.setPriceDetailDTO(cartSkuVO.getPriceDetailDTO());
@@ -202,15 +213,14 @@ public class OrderItem extends BaseEntity {
         this.setImage(cartSkuVO.getGoodsSku().getThumbnail());
         this.setGoodsName(cartSkuVO.getGoodsSku().getGoodsName());
         this.setSkuId(cartSkuVO.getGoodsSku().getId());
-        this.setCategoryId(cartSkuVO.getGoodsSku().getCategoryPath().substring(
-                cartSkuVO.getGoodsSku().getCategoryPath().lastIndexOf(",") + 1
-        ));
+        this.setCategoryId(cartSkuVO
+                .getGoodsSku()
+                .getCategoryPath()
+                .substring(cartSkuVO.getGoodsSku().getCategoryPath().lastIndexOf(",") + 1));
         this.setGoodsPrice(cartSkuVO.getGoodsSku().getPrice());
         this.setUnitPrice(cartSkuVO.getPurchasePrice());
         this.setSubTotal(cartSkuVO.getSubTotal());
         this.setSn(SnowFlake.createStr("OI"));
-
-
     }
 
     public String getIsRefund() {

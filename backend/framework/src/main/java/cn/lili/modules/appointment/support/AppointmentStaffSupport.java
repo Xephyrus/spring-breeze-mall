@@ -1,9 +1,9 @@
 package cn.lili.modules.appointment.support;
 
 import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.core.collection.CollUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.utils.CollUtils;
 import cn.lili.common.utils.SnowFlake;
 import cn.lili.common.utils.Strings;
 import cn.lili.modules.appointment.entity.dos.AppointmentServiceStaff;
@@ -186,7 +186,7 @@ public class AppointmentStaffSupport {
      * @return staffId -> staffName
      */
     public Map<String, String> loadStaffNameMap(Collection<AppointmentWorkOrder> records) {
-        if (CollUtil.isEmpty(records)) {
+        if (CollUtils.isEmpty(records)) {
             return Collections.emptyMap();
         }
         Set<String> staffIds = records.stream()
@@ -203,7 +203,7 @@ public class AppointmentStaffSupport {
      * @return staffId -> staffName
      */
     public Map<String, String> loadStaffNameIds(Collection<String> staffIds) {
-        if (CollUtil.isEmpty(staffIds)) {
+        if (CollUtils.isEmpty(staffIds)) {
             return Collections.emptyMap();
         }
         return serviceStaffMapper.selectByIds(staffIds).stream()

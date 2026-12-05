@@ -1,8 +1,8 @@
 package cn.lili.modules.order.cart.render.impl;
 
-import cn.hutool.core.collection.CollUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.utils.CollUtils;
 import cn.lili.common.utils.CurrencyUtil;
 import cn.lili.modules.order.cart.entity.dto.TradeDTO;
 import cn.lili.modules.order.cart.entity.enums.RenderStepEnums;
@@ -48,7 +48,7 @@ public class GiftCardRender implements CartRenderStep {
         clearSkuGiftCardPrice(tradeDTO);
         List<String> selectedIds = tradeDTO.getSelectedGiftCardIds();
         // 没有已选礼品卡时，统一清空礼品卡相关金额与明细，避免脏数据。
-        if (CollUtil.isEmpty(selectedIds)) {
+        if (CollUtils.isEmpty(selectedIds)) {
             tradeDTO.setGiftCardDeductTotal(BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP));
             tradeDTO.setCashPayTotal(
                     BigDecimal.valueOf(tradeDTO.getPriceDetailDTO().getFlowPrice())
@@ -89,7 +89,7 @@ public class GiftCardRender implements CartRenderStep {
     private BigDecimal calculateOrderAmountBeforeCartSummary(TradeDTO tradeDTO) {
         BigDecimal orderAmount = BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
         List<CartSkuVO> checkedSkus = tradeDTO.getCheckedSkuList();
-        if (CollUtil.isNotEmpty(checkedSkus)) {
+        if (CollUtils.isNotEmpty(checkedSkus)) {
             for (CartSkuVO sku : checkedSkus) {
                 if (sku.getPriceDetailDTO() == null) {
                     continue;
@@ -120,7 +120,7 @@ public class GiftCardRender implements CartRenderStep {
             return;
         }
         List<CartSkuVO> checkedSkus = tradeDTO.getCheckedSkuList();
-        if (CollUtil.isEmpty(checkedSkus)) {
+        if (CollUtils.isEmpty(checkedSkus)) {
             return;
         }
         BigDecimal goodsTotal = BigDecimal.ZERO;

@@ -1,7 +1,7 @@
 package cn.lili.modules.order.cart.render.impl;
 
-import cn.hutool.core.collection.CollUtil;
 import cn.lili.common.enums.PromotionTypeEnum;
+import cn.lili.common.utils.CollUtils;
 import cn.lili.common.utils.CurrencyUtil;
 import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.Strings;
@@ -60,12 +60,12 @@ public class FullDiscountRender implements CartRenderStep {
     @Override
     public void render(TradeDTO tradeDTO) {
         List<CartVO> cartList = tradeDTO.getCartList();
-        if (CollUtil.isEmpty(cartList)) {
+        if (CollUtils.isEmpty(cartList)) {
             return;
         }
 
         for (CartVO cart : cartList) {
-            if (CollUtil.isEmpty(cart.getSkuList())) {
+            if (CollUtils.isEmpty(cart.getSkuList())) {
                 continue;
             }
             // 提取当前店铺购物车内所有 SKU 关联的满额活动（按活动 ID 保序去重）
@@ -160,7 +160,7 @@ public class FullDiscountRender implements CartRenderStep {
     private Map<String, FullDiscount> extractDistinctFullDiscounts(List<CartSkuVO> skuList) {
         Map<String, FullDiscount> map = new LinkedHashMap<>();
         for (CartSkuVO skuVO : skuList) {
-            if (skuVO == null || CollUtil.isEmpty(skuVO.getPromotionMap())) {
+            if (skuVO == null || CollUtils.isEmpty(skuVO.getPromotionMap())) {
                 continue;
             }
             for (Map.Entry<String, Object> entry : skuVO.getPromotionMap().entrySet()) {
@@ -214,9 +214,9 @@ public class FullDiscountRender implements CartRenderStep {
                 fullDiscountVO.setGiftSkuThumbnail(goodsSku.getThumbnail());
             }
         }
-        if (CollUtil.isNotEmpty(fullDiscountVO.getRuleList()) && goodsSkuService != null) {
+        if (CollUtils.isNotEmpty(fullDiscountVO.getRuleList()) && goodsSkuService != null) {
             for (FullDiscountRuleDTO rule : fullDiscountVO.getRuleList()) {
-                if (rule == null || CollUtil.isEmpty(rule.getGiftItems())) {
+                if (rule == null || CollUtils.isEmpty(rule.getGiftItems())) {
                     continue;
                 }
                 for (FullDiscountGiftItem item : rule.getGiftItems()) {
@@ -289,7 +289,7 @@ public class FullDiscountRender implements CartRenderStep {
      * @return 命中的最高阶梯下标，未命中返回 -1
      */
     private int matchHighestTierIndex(Double countPrice, List<FullDiscountRuleDTO> ruleList) {
-        if (countPrice == null || CollUtil.isEmpty(ruleList)) {
+        if (countPrice == null || CollUtils.isEmpty(ruleList)) {
             return -1;
         }
         int matched = -1;
@@ -315,7 +315,7 @@ public class FullDiscountRender implements CartRenderStep {
             FullDiscountVO fullDiscountVO,
             Map<String, FullDiscountGiftItem> mergedGifts,
             Set<String> legacyGiftSkuIds) {
-        if (matchedRule != null && CollUtil.isNotEmpty(matchedRule.getGiftItems())) {
+        if (matchedRule != null && CollUtils.isNotEmpty(matchedRule.getGiftItems())) {
             for (FullDiscountGiftItem item : matchedRule.getGiftItems()) {
                 if (item == null || Strings.isBlank(item.getSkuId())) {
                     continue;
@@ -404,7 +404,7 @@ public class FullDiscountRender implements CartRenderStep {
      */
     private String buildTierPromotionNotice(
             Double price, FullDiscountVO fullDiscountVO, List<FullDiscountRuleDTO> ruleList, int matchedIndex) {
-        if (CollUtil.isEmpty(ruleList)) {
+        if (CollUtils.isEmpty(ruleList)) {
             return "";
         }
         String activityName = Strings.blankToDefault(fullDiscountVO.getPromotionName(), "满优惠");

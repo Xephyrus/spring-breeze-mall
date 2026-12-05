@@ -1,8 +1,8 @@
 package cn.lili.modules.appointment.support;
 
-import cn.hutool.core.collection.CollUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.utils.CollUtils;
 import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.Strings;
 import java.util.ArrayList;
@@ -106,7 +106,7 @@ public final class AppointmentFormAnswerSupport {
      */
     public static String normalize(
             String rawJson, String schemaJson, String systemFormId, String formSubmitMode, int quantity) {
-        if (Strings.isBlank(systemFormId) && CollUtil.isEmpty(parseFillableFields(schemaJson))) {
+        if (Strings.isBlank(systemFormId) && CollUtils.isEmpty(parseFillableFields(schemaJson))) {
             return null;
         }
         List<JsonNode> fields = parseFields(schemaJson);
@@ -279,7 +279,7 @@ public final class AppointmentFormAnswerSupport {
 
     private static Map<String, Object> restrictToFields(Map<String, Object> values, List<JsonNode> fillable) {
         Map<String, Object> restricted = new LinkedHashMap<>();
-        if (CollUtil.isEmpty(fillable)) {
+        if (CollUtils.isEmpty(fillable)) {
             restricted.putAll(values);
             return restricted;
         }

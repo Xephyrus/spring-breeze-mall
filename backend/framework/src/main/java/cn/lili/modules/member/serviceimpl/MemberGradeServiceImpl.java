@@ -1,9 +1,9 @@
 package cn.lili.modules.member.serviceimpl;
 
-import cn.hutool.core.collection.CollUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.enums.SwitchEnum;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.utils.CollUtils;
 import cn.lili.common.utils.Strings;
 import cn.lili.modules.member.entity.dos.Member;
 import cn.lili.modules.member.entity.dos.MemberBenefit;
@@ -124,7 +124,7 @@ public class MemberGradeServiceImpl extends ServiceImpl<MemberGradeMapper, Membe
         List<MemberGrade> grades = this.listForUpgrade().stream()
                 .filter(g -> SwitchEnum.OPEN.name().equals(g.getGradeState()))
                 .collect(Collectors.toList());
-        if (CollUtil.isEmpty(grades)) {
+        if (CollUtils.isEmpty(grades)) {
             return Collections.emptyList();
         }
         List<MemberGradeDetailVO> result = new ArrayList<>(grades.size());
@@ -154,7 +154,7 @@ public class MemberGradeServiceImpl extends ServiceImpl<MemberGradeMapper, Membe
         MemberGradeDetailVO vo = new MemberGradeDetailVO();
         vo.setGrade(grade);
         List<String> ids = parseBenefitIdList(grade.getBenefitIds());
-        if (CollUtil.isEmpty(ids)) {
+        if (CollUtils.isEmpty(ids)) {
             vo.setBenefits(Collections.emptyList());
             return vo;
         }
@@ -205,7 +205,7 @@ public class MemberGradeServiceImpl extends ServiceImpl<MemberGradeMapper, Membe
             throw new ServiceException(ResultCode.USER_NOT_EXIST, "客户等级不存在");
         }
         List<String> normalized = this.normalizeBenefitIds(benefitIds);
-        if (CollUtil.isNotEmpty(normalized)) {
+        if (CollUtils.isNotEmpty(normalized)) {
             Long count = memberBenefitMapper.selectCount(new LambdaQueryWrapper<MemberBenefit>()
                     .ne(MemberBenefit::getBenefitType, "MEMBER_DISCOUNT")
                     .in(MemberBenefit::getId, normalized));
@@ -275,7 +275,7 @@ public class MemberGradeServiceImpl extends ServiceImpl<MemberGradeMapper, Membe
 
         List<String> benefitIdList = parseBenefitIdList(memberGrade.getBenefitIds());
         List<String> normalizedBenefitIdList = normalizeBenefitIds(benefitIdList);
-        if (CollUtil.isNotEmpty(normalizedBenefitIdList)) {
+        if (CollUtils.isNotEmpty(normalizedBenefitIdList)) {
             Long count = memberBenefitMapper.selectCount(new LambdaQueryWrapper<MemberBenefit>()
                     .ne(MemberBenefit::getBenefitType, "MEMBER_DISCOUNT")
                     .in(MemberBenefit::getId, normalizedBenefitIdList));
@@ -313,7 +313,7 @@ public class MemberGradeServiceImpl extends ServiceImpl<MemberGradeMapper, Membe
         }
         List<String> parts = Strings.splitTrim(benefitIds, ',');
         List<String> result = new ArrayList<>();
-        if (CollUtil.isEmpty(parts)) {
+        if (CollUtils.isEmpty(parts)) {
             return result;
         }
         for (String part : parts) {
@@ -331,7 +331,7 @@ public class MemberGradeServiceImpl extends ServiceImpl<MemberGradeMapper, Membe
      * @return 去重后的主键列表，空入参返回空列表
      */
     private List<String> normalizeBenefitIds(List<String> benefitIds) {
-        if (CollUtil.isEmpty(benefitIds)) {
+        if (CollUtils.isEmpty(benefitIds)) {
             return new ArrayList<>();
         }
         Set<String> set = new LinkedHashSet<>();

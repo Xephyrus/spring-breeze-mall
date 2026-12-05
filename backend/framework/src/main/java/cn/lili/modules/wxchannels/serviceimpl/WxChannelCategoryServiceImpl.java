@@ -1,10 +1,10 @@
 package cn.lili.modules.wxchannels.serviceimpl;
 
-import cn.hutool.core.collection.CollUtil;
 import cn.lili.cache.Cache;
 import cn.lili.cache.CachePrefix;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.utils.CollUtils;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.wxchannels.entity.dos.WxChannelCategory;
 import cn.lili.modules.wxchannels.entity.dto.WxChannelCategorySubmitDTO;
@@ -46,7 +46,7 @@ public class WxChannelCategoryServiceImpl extends ServiceImpl<WxChannelCategoryM
 
     @Override
     public void submit(WxChannelCategorySubmitDTO dto) {
-        if (dto == null || CollUtil.isEmpty(dto.getItems())) {
+        if (dto == null || CollUtils.isEmpty(dto.getItems())) {
             throw new ServiceException(ResultCode.PARAMS_ERROR);
         }
         if (dto.getItems().size() > 10) {

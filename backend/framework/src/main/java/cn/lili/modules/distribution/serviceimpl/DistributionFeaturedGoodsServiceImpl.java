@@ -1,9 +1,9 @@
 package cn.lili.modules.distribution.serviceimpl;
 
 import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.core.collection.CollUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.utils.CollUtils;
 import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.Strings;
 import cn.lili.modules.distribution.entity.dos.DistributionGoods;
@@ -120,7 +120,7 @@ public class DistributionFeaturedGoodsServiceImpl implements DistributionFeature
      */
     private List<DistributionFeaturedGoodsItemVO> listCustomGoods(
             DistributionFeaturedGoodsSetting setting, Integer limit) {
-        if (CollUtil.isEmpty(setting.getSkuIds())) {
+        if (CollUtils.isEmpty(setting.getSkuIds())) {
             return Collections.emptyList();
         }
         List<String> skuIds = setting.getSkuIds().stream()
@@ -131,7 +131,7 @@ public class DistributionFeaturedGoodsServiceImpl implements DistributionFeature
         if (limit != null) {
             skuIds = skuIds.stream().limit(limit).collect(Collectors.toList());
         }
-        if (CollUtil.isEmpty(skuIds)) {
+        if (CollUtils.isEmpty(skuIds)) {
             return Collections.emptyList();
         }
         return orderBySkuIds(distributionFeaturedGoodsMapper.listBySkuIds(skuIds), skuIds);
@@ -165,7 +165,7 @@ public class DistributionFeaturedGoodsServiceImpl implements DistributionFeature
      */
     private List<DistributionFeaturedGoodsItemVO> orderBySkuIds(
             List<DistributionFeaturedGoodsItemVO> items, List<String> skuIds) {
-        if (CollUtil.isEmpty(items) || CollUtil.isEmpty(skuIds)) {
+        if (CollUtils.isEmpty(items) || CollUtils.isEmpty(skuIds)) {
             return Collections.emptyList();
         }
         // 先建 SKU -> 商品映射，再按配置中的 SKU 顺序重排
@@ -194,13 +194,13 @@ public class DistributionFeaturedGoodsServiceImpl implements DistributionFeature
      */
     private List<String> resolveValidSkuIds(List<String> skuIds) {
         List<String> distinctSkuIds = normalizeSkuIds(skuIds);
-        if (CollUtil.isEmpty(distinctSkuIds)) {
+        if (CollUtils.isEmpty(distinctSkuIds)) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "请至少选择一个自定义主推商品");
         }
         List<DistributionGoods> goodsList = distributionGoodsService.list(new LambdaQueryWrapper<DistributionGoods>()
                 .in(DistributionGoods::getSkuId, distinctSkuIds)
                 .eq(DistributionGoods::getAuthStatus, DistributionGoodsAuthEnum.PASS.name()));
-        if (CollUtil.isEmpty(goodsList)) {
+        if (CollUtils.isEmpty(goodsList)) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "请选择已审核通过的分销商品");
         }
         Map<String, DistributionGoods> goodsBySkuId = goodsList.stream()
@@ -213,7 +213,7 @@ public class DistributionFeaturedGoodsServiceImpl implements DistributionFeature
                 validSkuIds.add(skuId);
             }
         }
-        if (CollUtil.isEmpty(validSkuIds)) {
+        if (CollUtils.isEmpty(validSkuIds)) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "请选择已审核通过的分销商品");
         }
         return validSkuIds;
@@ -226,7 +226,7 @@ public class DistributionFeaturedGoodsServiceImpl implements DistributionFeature
      * @return 规范化后的 SKU 列表
      */
     private List<String> normalizeSkuIds(List<String> skuIds) {
-        if (CollUtil.isEmpty(skuIds)) {
+        if (CollUtils.isEmpty(skuIds)) {
             return Collections.emptyList();
         }
         return skuIds.stream()
@@ -304,7 +304,7 @@ public class DistributionFeaturedGoodsServiceImpl implements DistributionFeature
      */
     private void applySalesVisibility(
             DistributionFeaturedGoodsSetting setting, List<DistributionFeaturedGoodsItemVO> list) {
-        if (CollUtil.isEmpty(list)) {
+        if (CollUtils.isEmpty(list)) {
             return;
         }
         // 未开启销量展示时统一置空；开启后零销量也不展示
@@ -392,7 +392,7 @@ public class DistributionFeaturedGoodsServiceImpl implements DistributionFeature
             }
             return;
         }
-        if (CollUtil.isEmpty(dto.getSkuIds())) {
+        if (CollUtils.isEmpty(dto.getSkuIds())) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "请至少选择一个自定义主推商品");
         }
         int displayCount = normalizeDisplayCount(dto.getDisplayCount());

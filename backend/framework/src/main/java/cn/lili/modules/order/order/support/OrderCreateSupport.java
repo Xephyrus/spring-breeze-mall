@@ -1,10 +1,10 @@
 package cn.lili.modules.order.order.support;
 
 import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.core.collection.CollUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.context.UserContext;
+import cn.lili.common.utils.CollUtils;
 import cn.lili.common.utils.SnowFlake;
 import cn.lili.common.utils.Strings;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
@@ -151,7 +151,7 @@ public class OrderCreateSupport {
      * @param orderItems 待批量保存的订单项列表
      */
     public void appendPhysicalGiftOrderItems(List<Order> orders, TradeDTO tradeDTO, List<OrderItem> orderItems) {
-        if (tradeDTO == null || CollUtil.isEmpty(tradeDTO.getCartList()) || CollUtil.isEmpty(orders)) {
+        if (tradeDTO == null || CollUtils.isEmpty(tradeDTO.getCartList()) || CollUtils.isEmpty(orders)) {
             return;
         }
         Map<String, Order> orderMap = orders.stream().collect(Collectors.toMap(Order::getSn, o -> o, (a, b) -> a));
@@ -165,13 +165,13 @@ public class OrderCreateSupport {
                 continue;
             }
             Map<String, Integer> requestedQtyMap = new LinkedHashMap<>();
-            if (CollUtil.isNotEmpty(cartVO.getGiftItemList())) {
+            if (CollUtils.isNotEmpty(cartVO.getGiftItemList())) {
                 for (FullDiscountGiftItem giftItem : cartVO.getGiftItemList()) {
                     if (giftItem != null && Strings.isNotBlank(giftItem.getSkuId())) {
                         requestedQtyMap.merge(giftItem.getSkuId().trim(), giftItem.validNum(), Integer::sum);
                     }
                 }
-            } else if (CollUtil.isNotEmpty(cartVO.getGiftList())) {
+            } else if (CollUtils.isNotEmpty(cartVO.getGiftList())) {
                 for (String skuId : cartVO.getGiftList()) {
                     if (Strings.isNotBlank(skuId)) {
                         requestedQtyMap.merge(skuId.trim(), 1, Integer::sum);
@@ -184,7 +184,7 @@ public class OrderCreateSupport {
 
             List<GoodsSku> giftSkus =
                     goodsSkuService.getGoodsSkuByIdFromCache(new ArrayList<>(requestedQtyMap.keySet()));
-            if (CollUtil.isEmpty(giftSkus)) {
+            if (CollUtils.isEmpty(giftSkus)) {
                 continue;
             }
 

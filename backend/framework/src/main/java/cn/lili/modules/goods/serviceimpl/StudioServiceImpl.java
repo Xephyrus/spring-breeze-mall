@@ -1,6 +1,5 @@
 package cn.lili.modules.goods.serviceimpl;
 
-import cn.hutool.core.convert.Convert;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.properties.RocketmqCustomProperties;
@@ -9,6 +8,7 @@ import cn.lili.common.security.enums.UserEnums;
 import cn.lili.common.utils.BeanUtil;
 import cn.lili.common.utils.DateUtil;
 import cn.lili.common.utils.JsonUtil;
+import cn.lili.common.utils.Numbers;
 import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.goods.entity.dos.Goods;
@@ -65,7 +65,7 @@ public class StudioServiceImpl extends ServiceImpl<StudioMapper, Studio> impleme
         studio.setStoreId(Objects.requireNonNull(UserContext.getCurrentUser()).getStoreId());
         // 创建小程序直播
         Map<String, String> roomMap = wechatLivePlayerUtil.create(studio);
-        studio.setRoomId(Convert.toInt(roomMap.get("roomId")));
+        studio.setRoomId(Numbers.toInt(roomMap.get("roomId")));
         studio.setQrCodeUrl(roomMap.get("qrcodeUrl"));
         studio.setStatus(StudioStatusEnum.NEW.name());
         // 直播间添加成功发送直播间开启、关闭延时任务

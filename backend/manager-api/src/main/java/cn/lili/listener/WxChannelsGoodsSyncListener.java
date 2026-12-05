@@ -1,6 +1,6 @@
 package cn.lili.listener;
 
-import cn.hutool.core.collection.CollUtil;
+import cn.lili.common.utils.CollUtils;
 import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.Strings;
 import cn.lili.message.QueueMessage;
@@ -82,7 +82,7 @@ public class WxChannelsGoodsSyncListener {
             return;
         }
         List<GoodsSku> skus = goodsSkuService.getGoodsSkuListByGoodsId(goodsId);
-        if (CollUtil.isEmpty(skus)) {
+        if (CollUtils.isEmpty(skus)) {
             return;
         }
         String[] cids = Strings.splitToArray(goods.getCategoryPath(), ",");
@@ -151,7 +151,7 @@ public class WxChannelsGoodsSyncListener {
     private void removeByGoodsId(String goodsId) {
         List<WxChannelGoods> list = wxChannelGoodsService.list(
                 new LambdaQueryWrapper<WxChannelGoods>().eq(WxChannelGoods::getGoodsId, goodsId));
-        if (CollUtil.isNotEmpty(list)) {
+        if (CollUtils.isNotEmpty(list)) {
             List<String> ids = list.stream().map(WxChannelGoods::getId).collect(Collectors.toList());
             wxChannelGoodsService.removeByIds(ids);
         }

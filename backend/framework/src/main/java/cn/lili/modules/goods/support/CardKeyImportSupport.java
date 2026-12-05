@@ -1,13 +1,13 @@
 package cn.lili.modules.goods.support;
 
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.convert.Convert;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.poi.excel.ExcelReader;
 import cn.hutool.poi.excel.ExcelUtil;
 import cn.hutool.poi.excel.ExcelWriter;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.utils.CollUtils;
+import cn.lili.common.utils.Numbers;
 import cn.lili.common.utils.Strings;
 import cn.lili.modules.goods.entity.dos.CardKey;
 import cn.lili.modules.goods.entity.dto.CardKeyImportDTO;
@@ -58,8 +58,8 @@ public class CardKeyImportSupport {
             List<CardKeyImportDTO> rows = new ArrayList<>();
             int rowNum = 2;
             for (List<Object> line : raw) {
-                String cardNo = line.size() > 0 ? Convert.toStr(line.get(0)) : "";
-                String cardSecret = line.size() > 1 ? Convert.toStr(line.get(1)) : "";
+                String cardNo = line.size() > 0 ? Numbers.toStr(line.get(0)) : "";
+                String cardSecret = line.size() > 1 ? Numbers.toStr(line.get(1)) : "";
                 rows.add(new CardKeyImportDTO(rowNum++, cardNo, cardSecret));
             }
             return rows;
@@ -77,7 +77,7 @@ public class CardKeyImportSupport {
     public static void downloadImportTemplate(HttpServletResponse response) {
         ExcelWriter writer = ExcelUtil.getWriter(true);
         try {
-            writer.writeHeadRow(CollUtil.newArrayList("卡号", "卡密"));
+            writer.writeHeadRow(CollUtils.newArrayList("卡号", "卡密"));
             response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=utf-8");
             response.setHeader(
                     "Content-Disposition",
@@ -110,9 +110,9 @@ public class CardKeyImportSupport {
         String filename = "card-key-" + skuPart + "-" + DateUtil.format(new Date(), "yyyyMMddHHmmss") + ".xlsx";
         ExcelWriter writer = ExcelUtil.getWriter(true);
         try {
-            writer.writeHeadRow(CollUtil.newArrayList("卡号", "卡密", "状态", "导入时间", "发卡时间", "订单号"));
+            writer.writeHeadRow(CollUtils.newArrayList("卡号", "卡密", "状态", "导入时间", "发卡时间", "订单号"));
             for (CardKey cardKey : list) {
-                writer.writeRow(CollUtil.newArrayList(
+                writer.writeRow(CollUtils.newArrayList(
                         cardKey.getCardNo(),
                         cardKeySecretUtil.decrypt(cardKey.getCardSecret()),
                         cardKey.getStatus(),

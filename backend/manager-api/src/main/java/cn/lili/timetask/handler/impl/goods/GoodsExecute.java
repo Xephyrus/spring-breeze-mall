@@ -1,8 +1,8 @@
 package cn.lili.timetask.handler.impl.goods;
 
-import cn.hutool.core.convert.Convert;
 import cn.hutool.core.date.DateTime;
 import cn.hutool.core.date.DateUtil;
+import cn.lili.common.utils.Numbers;
 import cn.lili.modules.goods.service.GoodsService;
 import cn.lili.modules.member.service.MemberEvaluationService;
 import cn.lili.timetask.handler.EveryDayExecute;
@@ -41,7 +41,7 @@ public class GoodsExecute implements EveryDayExecute {
 
         for (Map<String, Object> map : list) {
             goodsService.addGoodsCommentNum(
-                    Convert.toInt(map.get("num").toString()),
+                    Numbers.toInt(map.get("num").toString()),
                     map.get("goods_id").toString());
         }
     }

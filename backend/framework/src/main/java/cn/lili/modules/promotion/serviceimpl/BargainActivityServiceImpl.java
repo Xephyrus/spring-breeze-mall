@@ -1,13 +1,13 @@
 package cn.lili.modules.promotion.serviceimpl;
 
-import cn.hutool.core.convert.Convert;
-import cn.hutool.core.util.RandomUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.utils.BeanUtil;
 import cn.lili.common.utils.CurrencyUtil;
+import cn.lili.common.utils.Numbers;
+import cn.lili.common.utils.Randoms;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.service.GoodsSkuService;
@@ -259,9 +259,9 @@ public class BargainActivityServiceImpl extends ServiceImpl<BargainActivityMappe
             return bargainActivityGoods.getLowestPrice();
         }
         // 获取随机砍价金额
-        BigDecimal bigDecimal = RandomUtil.randomBigDecimal(
-                Convert.toBigDecimal(bargainActivityGoods.getLowestPrice()),
-                Convert.toBigDecimal(bargainActivityGoods.getHighestPrice()));
+        BigDecimal bigDecimal = Randoms.randomBigDecimal(
+                Numbers.toBigDecimal(bargainActivityGoods.getLowestPrice()),
+                Numbers.toBigDecimal(bargainActivityGoods.getHighestPrice()));
 
         if (bigDecimal.setScale(2, RoundingMode.UP).doubleValue() > surplusPrice) {
             return surplusPrice;

@@ -1,9 +1,9 @@
 package cn.lili.modules.appointment.support;
 
-import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DateUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.utils.CollUtils;
 import cn.lili.common.utils.CurrencyUtil;
 import cn.lili.common.utils.SnowFlake;
 import cn.lili.common.utils.SpringContextUtil;
@@ -424,7 +424,7 @@ public class AppointmentAfterSaleSupport {
      */
     public String getGoodsName(String orderSn) {
         List<OrderItem> items = orderItemService.getByOrderSn(orderSn);
-        return CollUtil.isEmpty(items) ? "" : items.get(0).getGoodsName();
+        return CollUtils.isEmpty(items) ? "" : items.get(0).getGoodsName();
     }
 
     /**

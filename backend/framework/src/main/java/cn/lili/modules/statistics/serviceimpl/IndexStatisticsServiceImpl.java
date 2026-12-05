@@ -1,7 +1,7 @@
 package cn.lili.modules.statistics.serviceimpl;
 
-import cn.hutool.core.convert.Convert;
 import cn.lili.common.security.context.UserContext;
+import cn.lili.common.utils.Numbers;
 import cn.lili.modules.appointment.entity.dos.AppointmentWorkOrder;
 import cn.lili.modules.appointment.entity.enums.AppointmentWorkOrderStatusEnum;
 import cn.lili.modules.appointment.mapper.AppointmentWorkOrderMapper;
@@ -198,7 +198,7 @@ public class IndexStatisticsServiceImpl implements IndexStatisticsService {
         storeIndexStatisticsVO.setGoodsNum(goodsStatisticsService.goodsNum(GoodsStatusEnum.UPPER, null));
         // 订单总数量、订单总金额
         Map<String, Object> map = storeFlowStatisticsService.getOrderStatisticsPrice();
-        storeIndexStatisticsVO.setOrderNum(Convert.toInt(map.get("num").toString()));
+        storeIndexStatisticsVO.setOrderNum(Numbers.toInt(map.get("num").toString()));
         storeIndexStatisticsVO.setOrderPrice(
                 map.get("price") != null ? Double.parseDouble(map.get("price").toString()) : 0.0);
         storeIndexStatisticsVO.setAlertQuantityNum(goodsStatisticsService.alertQuantityNum());

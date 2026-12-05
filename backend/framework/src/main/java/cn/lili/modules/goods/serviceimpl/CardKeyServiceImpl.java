@@ -1,10 +1,10 @@
 package cn.lili.modules.goods.serviceimpl;
 
-import cn.hutool.core.collection.CollUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
+import cn.lili.common.utils.CollUtils;
 import cn.lili.common.utils.SnowFlake;
 import cn.lili.common.utils.Strings;
 import cn.lili.modules.goods.entity.dos.CardKey;
@@ -109,7 +109,7 @@ public class CardKeyServiceImpl extends ServiceImpl<CardKeyMapper, CardKey> impl
     public CardKeyPoolVO addCardKey(CardKeyAddDTO dto) {
         GoodsSku sku = validateSkuForManage(dto.getSkuId(), currentStoreId());
         CardKeyImportResultVO result = importBatch(
-                sku.getId(), CollUtil.newArrayList(new CardKeyImportDTO(null, dto.getCardNo(), dto.getCardSecret())));
+                sku.getId(), CollUtils.newArrayList(new CardKeyImportDTO(null, dto.getCardNo(), dto.getCardSecret())));
         if (result.getSuccessCount() == 0) {
             CardKeyImportResultVO.FailRow failRow = result.getFailRows().get(0);
             throw new ServiceException(ResultCode.ERROR, failRow.getReason());

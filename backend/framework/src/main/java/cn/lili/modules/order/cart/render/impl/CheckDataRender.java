@@ -1,10 +1,10 @@
 package cn.lili.modules.order.cart.render.impl;
 
-import cn.hutool.core.collection.CollUtil;
 import cn.lili.common.enums.PromotionTypeEnum;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.context.UserContext;
+import cn.lili.common.utils.CollUtils;
 import cn.lili.common.utils.CurrencyUtil;
 import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.Strings;
@@ -136,7 +136,7 @@ public class CheckDataRender implements CartRenderStep {
                 // 设置失效消息
                 cartSkuVO.setErrorMessage("商品库存不足,现有库存数量[" + dataSku.getQuantity() + "]");
             } else if (!cartSkuVO.getCartType().equals(CartTypeEnum.POINTS)
-                    && (CollUtil.isNotEmpty(cartSkuVO.getNotFilterPromotionMap())
+                    && (CollUtils.isNotEmpty(cartSkuVO.getNotFilterPromotionMap())
                             || Boolean.TRUE.equals(cartSkuVO.getGoodsSku().getPromotionFlag()))) {
                 // 如果存在商品促销活动，则判定商品促销状态
                 // 获取当前最新的促销信息

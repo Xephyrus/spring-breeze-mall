@@ -1,9 +1,9 @@
 package cn.lili.modules.goods.entity.dos;
 
-import cn.hutool.core.convert.Convert;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.utils.JsonUtil;
+import cn.lili.common.utils.Numbers;
 import cn.lili.common.utils.Strings;
 import cn.lili.modules.goods.entity.dto.GoodsOperationDTO;
 import cn.lili.modules.goods.entity.enums.GoodsAuthEnum;
@@ -204,12 +204,12 @@ public class Goods extends BaseEntity {
             // SKU编码(sn)由后端自动生成，不再要求前端必传
             if ((!sku.containsKey("price")
                     || StringUtil.isEmpty(sku.get("price").toString())
-                    || Convert.toDouble(sku.get("price")) <= 0)) {
+                    || Numbers.toDouble(sku.get("price")) <= 0)) {
                 throw new ServiceException(ResultCode.GOODS_SKU_PRICE_ERROR);
             }
             if ((!sku.containsKey("cost")
                     || StringUtil.isEmpty(sku.get("cost").toString())
-                    || Convert.toDouble(sku.get("cost")) <= 0)) {
+                    || Numbers.toDouble(sku.get("cost")) <= 0)) {
                 throw new ServiceException(ResultCode.GOODS_SKU_COST_ERROR);
             }
             // 虚拟商品没有重量字段
@@ -217,14 +217,14 @@ public class Goods extends BaseEntity {
                     && (!sku.containsKey("weight")
                             || sku.containsKey("weight")
                                     && (StringUtil.isEmpty(sku.get("weight").toString())
-                                            || Convert.toDouble(
+                                            || Numbers.toDouble(
                                                             sku.get("weight").toString())
                                                     < 0))) {
                 throw new ServiceException(ResultCode.GOODS_SKU_WEIGHT_ERROR);
             }
             if (!sku.containsKey("quantity")
                     || StringUtil.isEmpty(sku.get("quantity").toString())
-                    || Convert.toInt(sku.get("quantity").toString()) < 0) {
+                    || Numbers.toInt(sku.get("quantity").toString()) < 0) {
                 throw new ServiceException(ResultCode.GOODS_SKU_QUANTITY_ERROR);
             }
             sku.forEach((key, value) -> {

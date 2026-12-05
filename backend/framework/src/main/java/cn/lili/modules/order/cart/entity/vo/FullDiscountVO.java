@@ -1,6 +1,6 @@
 package cn.lili.modules.order.cart.entity.vo;
 
-import cn.hutool.core.collection.CollUtil;
+import cn.lili.common.utils.CollUtils;
 import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.Strings;
 import cn.lili.modules.promotion.entity.dos.FullDiscount;
@@ -62,14 +62,14 @@ public class FullDiscountVO extends FullDiscount {
         if (Strings.isBlank(this.getActivityType())) {
             this.setActivityType(resolveCompatibleActivityType());
         }
-        if (CollUtil.isEmpty(this.ruleList) && Strings.isNotBlank(this.getRulesJson())) {
+        if (CollUtils.isEmpty(this.ruleList) && Strings.isNotBlank(this.getRulesJson())) {
             try {
                 this.ruleList = JsonUtil.parseArray(this.getRulesJson(), FullDiscountRuleDTO.class);
             } catch (Exception ignored) {
                 this.ruleList = new ArrayList<>();
             }
         }
-        if (CollUtil.isEmpty(this.ruleList) && this.getFullMoney() != null) {
+        if (CollUtils.isEmpty(this.ruleList) && this.getFullMoney() != null) {
             FullDiscountRuleDTO legacyRule = new FullDiscountRuleDTO();
             legacyRule.setFullMoney(this.getFullMoney());
             legacyRule.setFullMinus(this.getFullMinus());
@@ -90,7 +90,7 @@ public class FullDiscountVO extends FullDiscount {
             }
             this.ruleList = new ArrayList<>(Collections.singletonList(legacyRule));
         }
-        if (CollUtil.isNotEmpty(this.ruleList)) {
+        if (CollUtils.isNotEmpty(this.ruleList)) {
             this.ruleList.sort(Comparator.comparing(r -> r.getFullMoney() == null ? 0D : r.getFullMoney()));
         }
     }
@@ -119,7 +119,7 @@ public class FullDiscountVO extends FullDiscount {
      * @return 阶梯规则列表
      */
     public List<FullDiscountRuleDTO> resolveRuleList() {
-        if (CollUtil.isEmpty(this.ruleList)) {
+        if (CollUtils.isEmpty(this.ruleList)) {
             this.initFromEntity();
         }
         return this.ruleList == null ? Collections.emptyList() : this.ruleList;
@@ -141,7 +141,7 @@ public class FullDiscountVO extends FullDiscount {
         if (FullDiscountTypeEnum.FULL_RATE.name().equals(type) && rule.getFullRate() != null) {
             sb.append("打").append(stripTrailingZeros(rule.getFullRate())).append("折");
         } else if (FullDiscountTypeEnum.FULL_GIFT.name().equals(type)) {
-            if (CollUtil.isNotEmpty(rule.getGiftItems())) {
+            if (CollUtils.isNotEmpty(rule.getGiftItems())) {
                 String giftText = rule.getGiftItems().stream()
                         .filter(Objects::nonNull)
                         .map(item -> {
@@ -171,7 +171,7 @@ public class FullDiscountVO extends FullDiscount {
      */
     public String notice() {
         List<FullDiscountRuleDTO> rules = resolveRuleList();
-        if (CollUtil.isNotEmpty(rules)) {
+        if (CollUtils.isNotEmpty(rules)) {
             String tierText = rules.stream()
                     .map(this::formatTierNotice)
                     .filter(Strings::isNotBlank)

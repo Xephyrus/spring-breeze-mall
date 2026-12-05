@@ -1,8 +1,8 @@
 package cn.lili.modules.order.cart.support;
 
-import cn.hutool.core.collection.CollUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.utils.CollUtils;
 import cn.lili.common.utils.Strings;
 import cn.lili.modules.appointment.service.AppointmentService;
 import cn.lili.modules.goods.entity.enums.GoodsTypeEnum;
@@ -112,7 +112,7 @@ public class CartTradeSettingSupport {
      */
     public void applyGiftCardSelection(TradeDTO tradeDTO, String credentialId, boolean use) {
         List<String> selectedIds = new ArrayList<>();
-        if (CollUtil.isNotEmpty(tradeDTO.getSelectedGiftCardIds())) {
+        if (CollUtils.isNotEmpty(tradeDTO.getSelectedGiftCardIds())) {
             selectedIds.addAll(tradeDTO.getSelectedGiftCardIds());
         }
         if (use) {
@@ -129,7 +129,7 @@ public class CartTradeSettingSupport {
                 selectedIds.removeIf(id -> Objects.equals(id, credentialId));
             }
         }
-        if (CollUtil.isEmpty(selectedIds)) {
+        if (CollUtils.isEmpty(selectedIds)) {
             tradeDTO.setSelectedGiftCardIds(new ArrayList<>());
             return;
         }

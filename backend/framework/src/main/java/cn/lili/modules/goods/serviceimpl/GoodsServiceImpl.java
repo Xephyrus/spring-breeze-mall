@@ -1,6 +1,5 @@
 package cn.lili.modules.goods.serviceimpl;
 
-import cn.hutool.core.collection.CollUtil;
 import cn.lili.cache.Cache;
 import cn.lili.cache.CachePrefix;
 import cn.lili.common.enums.ResultCode;
@@ -11,6 +10,7 @@ import cn.lili.common.security.context.UserContext;
 import cn.lili.common.security.enums.UserEnums;
 import cn.lili.common.sensitive.SensitiveFilterScene;
 import cn.lili.common.sensitive.SensitiveWordsHelper;
+import cn.lili.common.utils.CollUtils;
 import cn.lili.common.utils.SettingValues;
 import cn.lili.common.utils.Strings;
 import cn.lili.message.LiliMessageTemplate;
@@ -247,7 +247,7 @@ public class GoodsServiceImpl extends ServiceImpl<GoodsMapper, Goods> implements
                 SensitiveWordsHelper.filter(SensitiveFilterScene.GOODS, goodsOperationDTO.getIntro()));
         goodsOperationDTO.setMobileIntro(
                 SensitiveWordsHelper.filter(SensitiveFilterScene.GOODS, goodsOperationDTO.getMobileIntro()));
-        if (CollUtil.isNotEmpty(goodsOperationDTO.getGoodsParamsDTOList())) {
+        if (CollUtils.isNotEmpty(goodsOperationDTO.getGoodsParamsDTOList())) {
             for (GoodsParamsItemDTO goodsParamsItemDTO : goodsOperationDTO.getGoodsParamsDTOList()) {
                 goodsParamsItemDTO.setParamName(
                         SensitiveWordsHelper.filter(SensitiveFilterScene.GOODS, goodsParamsItemDTO.getParamName()));

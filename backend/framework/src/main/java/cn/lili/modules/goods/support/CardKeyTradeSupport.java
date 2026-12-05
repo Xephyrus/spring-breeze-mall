@@ -1,8 +1,8 @@
 package cn.lili.modules.goods.support;
 
-import cn.hutool.core.collection.CollUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.utils.CollUtils;
 import cn.lili.common.utils.Strings;
 import cn.lili.modules.goods.entity.dos.CardKey;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
@@ -68,7 +68,7 @@ public class CardKeyTradeSupport {
         }
         Order order = orderDetailVO.getOrder();
         if (OrderTypeEnum.E_COUPON.name().equals(order.getOrderType())
-                && CollUtil.isNotEmpty(orderDetailVO.getOrderItems())) {
+                && CollUtils.isNotEmpty(orderDetailVO.getOrderItems())) {
             for (OrderItem orderItem : orderDetailVO.getOrderItems()) {
                 applyCardKeyFulfillToOrderItem(service, order, orderItem, cardKeySecretUtil);
             }
@@ -155,7 +155,7 @@ public class CardKeyTradeSupport {
                 .eq(Order::getParentOrderSn, parentOrderSn)
                 .eq(Order::getOrderPromotionType, OrderPromotionTypeEnum.GIFT.name())
                 .eq(Order::getOrderType, OrderTypeEnum.E_COUPON.name()));
-        if (CollUtil.isEmpty(giftOrders)) {
+        if (CollUtils.isEmpty(giftOrders)) {
             return new ArrayList<>();
         }
         List<GiftECouponOrderSummaryVO> summaries = new ArrayList<>();
@@ -168,7 +168,7 @@ public class CardKeyTradeSupport {
             summary.setCardKeyFulfillStatus(status.name());
             summary.setCardKeyFulfillMessage(resolveCardKeyFulfillMessage(giftOrder, status));
             List<OrderItem> giftItems = orderItemService.getByOrderSn(giftOrder.getSn());
-            if (CollUtil.isNotEmpty(giftItems)) {
+            if (CollUtils.isNotEmpty(giftItems)) {
                 OrderItem first = giftItems.get(0);
                 summary.setGoodsName(first.getGoodsName());
                 summary.setSkuId(first.getSkuId());
@@ -226,10 +226,10 @@ public class CardKeyTradeSupport {
             return false;
         }
         List<CartSkuVO> lines = tradeDTO.getCheckedSkuList();
-        if (CollUtil.isEmpty(lines)) {
+        if (CollUtils.isEmpty(lines)) {
             lines = tradeDTO.getSkuList();
         }
-        if (CollUtil.isEmpty(lines)) {
+        if (CollUtils.isEmpty(lines)) {
             return false;
         }
         return lines.stream()
@@ -275,7 +275,7 @@ public class CardKeyTradeSupport {
     public static void validateTradeForECoupon(
             TradeDTO tradeDTO, StoreService storeService, IntSupplier stockSupplier) {
         List<CartSkuVO> checked = tradeDTO.getCheckedSkuList();
-        if (CollUtil.isEmpty(checked)) {
+        if (CollUtils.isEmpty(checked)) {
             return;
         }
         long eCouponCount = checked.stream()

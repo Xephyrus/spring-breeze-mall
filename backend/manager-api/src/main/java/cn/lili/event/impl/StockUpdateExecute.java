@@ -1,8 +1,8 @@
 package cn.lili.event.impl;
 
-import cn.hutool.core.convert.Convert;
 import cn.lili.cache.Cache;
 import cn.lili.common.enums.PromotionTypeEnum;
+import cn.lili.common.utils.Numbers;
 import cn.lili.common.utils.Strings;
 import cn.lili.event.OrderStatusChangeEvent;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
@@ -478,7 +478,7 @@ public class StockUpdateExecute implements OrderStatusChangeEvent {
             for (int i = 0; i < promotionKey.size(); i++) {
                 promotionGoods
                         .get(i)
-                        .setQuantity(Convert.toInt(promotionStocks.get(i).toString()));
+                        .setQuantity(Numbers.toInt(promotionStocks.get(i).toString()));
                 Integer num = promotionGoods.get(i).getNum();
                 promotionGoods
                         .get(i)
@@ -615,7 +615,7 @@ public class StockUpdateExecute implements OrderStatusChangeEvent {
             for (int i = 0; i < skuStocks.size(); i++) {
                 Object stockObj = skuStocks.get(i);
                 if (stockObj != null) {
-                    goodsSkus.get(i).setQuantity(Convert.toInt(stockObj));
+                    goodsSkus.get(i).setQuantity(Numbers.toInt(stockObj));
                 }
             }
         }
@@ -627,7 +627,7 @@ public class StockUpdateExecute implements OrderStatusChangeEvent {
                 for (int i = 0; i < promotionKey.size() && i < promotionStocks.size(); i++) {
                     Object pStockObj = promotionStocks.get(i);
                     if (pStockObj != null) {
-                        promotionGoods.get(i).setQuantity(Convert.toInt(pStockObj));
+                        promotionGoods.get(i).setQuantity(Numbers.toInt(pStockObj));
                     }
                     Integer num = promotionGoods.get(i).getNum();
                     promotionGoods
@@ -734,7 +734,7 @@ public class StockUpdateExecute implements OrderStatusChangeEvent {
         List<Object> skuStocks = cache.multiGet(skuKeys);
         // 循环写入商品SKU库存
         for (int i = 0; i < skuStocks.size(); i++) {
-            goodsSkus.get(i).setQuantity(Convert.toInt(skuStocks.get(i).toString()));
+            goodsSkus.get(i).setQuantity(Numbers.toInt(skuStocks.get(i).toString()));
         }
         // 促销库存处理
         if (!promotionKey.isEmpty()) {
@@ -743,7 +743,7 @@ public class StockUpdateExecute implements OrderStatusChangeEvent {
                 for (int i = 0; i < promotionKey.size() && i < promotionStocks.size(); i++) {
                     Object pStockObj = promotionStocks.get(i);
                     if (pStockObj != null) {
-                        promotionGoods.get(i).setQuantity(Convert.toInt(pStockObj));
+                        promotionGoods.get(i).setQuantity(Numbers.toInt(pStockObj));
                     }
                     Integer num = promotionGoods.get(i).getNum();
                     promotionGoods

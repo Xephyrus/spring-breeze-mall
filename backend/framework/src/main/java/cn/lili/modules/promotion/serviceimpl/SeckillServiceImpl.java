@@ -1,6 +1,5 @@
 package cn.lili.modules.promotion.serviceimpl;
 
-import cn.hutool.core.convert.Convert;
 import cn.hutool.core.date.DatePattern;
 import cn.hutool.core.date.DateTime;
 import cn.hutool.core.date.DateUtil;
@@ -8,6 +7,7 @@ import cn.lili.common.enums.PromotionTypeEnum;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.properties.RocketmqCustomProperties;
+import cn.lili.common.utils.Numbers;
 import cn.lili.common.utils.SettingValues;
 import cn.lili.common.utils.Strings;
 import cn.lili.modules.promotion.entity.dos.Seckill;
@@ -214,7 +214,7 @@ public class SeckillServiceImpl extends AbstractPromotionsServiceImpl<SeckillMap
     public void checkStatus(Seckill promotions) {
         super.checkStatus(promotions);
         if (promotions.getStartTime() != null && Strings.isNotEmpty(promotions.getHours())) {
-            Integer[] split = Convert.toIntArray(promotions.getHours().split(","));
+            Integer[] split = Numbers.toIntArray(promotions.getHours().split(","));
             Arrays.sort(split);
             String startTimeStr =
                     DateUtil.format(promotions.getStartTime(), DatePattern.NORM_DATE_PATTERN) + " " + split[0] + ":00";

@@ -1,7 +1,7 @@
 package cn.lili.modules.goods.entity.dto;
 
-import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DateUtil;
+import cn.lili.common.utils.CollUtils;
 import cn.lili.common.utils.StringUtils;
 import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.PageVO;
@@ -147,7 +147,7 @@ public class GoodsSearchParams extends PageVO {
         if (Strings.isNotEmpty(skuId)) {
             queryWrapper.eq("id", skuId);
         }
-        if (CollUtil.isNotEmpty(skuIds)) {
+        if (CollUtils.isNotEmpty(skuIds)) {
             queryWrapper.in("id", skuIds);
         }
         if (Strings.isNotEmpty(goodsName)) {
@@ -173,8 +173,8 @@ public class GoodsSearchParams extends PageVO {
             queryWrapper.in("id", Arrays.asList(id.split(",")));
         }
 
-        // 统一使用 CollUtil.isNotEmpty() 处理集合
-        if (CollUtil.isNotEmpty(ids)) {
+        // 统一使用 CollUtils.isNotEmpty() 处理集合
+        if (CollUtils.isNotEmpty(ids)) {
             queryWrapper.in("id", ids);
         }
 
@@ -261,7 +261,7 @@ public class GoodsSearchParams extends PageVO {
             queryWrapper.ge("alert_quantity", 0);
         }
 
-        queryWrapper.in(CollUtil.isNotEmpty(ids), "id", ids);
+        queryWrapper.in(CollUtils.isNotEmpty(ids), "id", ids);
         queryWrapper.eq("delete_flag", false);
         if (StringUtils.isNotEmpty(startDate)) {
             queryWrapper.ge("create_time", DateUtil.parse(startDate));

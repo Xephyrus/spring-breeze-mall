@@ -1,12 +1,12 @@
 package cn.lili.common.security.support;
 
-import cn.hutool.core.convert.Convert;
 import cn.lili.cache.Cache;
 import cn.lili.cache.CachePrefix;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.enums.UserEnums;
 import cn.lili.common.utils.JsonUtil;
+import cn.lili.common.utils.Numbers;
 import cn.lili.common.utils.SpringContextUtil;
 import cn.lili.common.utils.Strings;
 import cn.lili.modules.system.entity.dos.Setting;
@@ -67,7 +67,7 @@ public class LoginFailLimitSupport {
         String key = getLockKey(userEnum, username);
         Object value = cache.get(key);
         if (value != null) {
-            int failCount = Convert.toInt(value, 0);
+            int failCount = Numbers.toInt(value, 0);
             int maxRetry = getMaxRetry();
             if (failCount >= maxRetry) {
                 log.warn("用户登录被拦截：连续密码错误超限已被锁定，role={}, username={}", userEnum.name(), username);
@@ -89,7 +89,7 @@ public class LoginFailLimitSupport {
             throw new ServiceException(ResultCode.USER_PASSWORD_ERROR);
         }
         String key = getLockKey(userEnum, username);
-        int currentCount = Convert.toInt(cache.get(key), 0);
+        int currentCount = Numbers.toInt(cache.get(key), 0);
         int failCount = currentCount + 1;
         long lockMinutes = getLockMinutes();
         int maxRetry = getMaxRetry();

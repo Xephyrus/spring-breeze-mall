@@ -1,10 +1,10 @@
 package cn.lili.modules.appointment.support;
 
 import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DateUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.utils.CollUtils;
 import cn.lili.common.utils.SnowFlake;
 import cn.lili.common.utils.Strings;
 import cn.lili.modules.appointment.entity.dos.AppointmentGoodsExt;
@@ -170,7 +170,7 @@ public class AppointmentSlotStockSupport {
                 .eq(AppointmentOrderExt::getSlotDate, date)
                 .eq(AppointmentOrderExt::getDeleteFlag, false)
                 .orderByAsc(AppointmentOrderExt::getSlotStartTime));
-        if (CollUtil.isEmpty(orderExts)) {
+        if (CollUtils.isEmpty(orderExts)) {
             return Collections.emptyList();
         }
         List<String> orderSns =

@@ -2,12 +2,12 @@ package cn.lili.modules.promotion.serviceimpl;
 
 import static cn.lili.modules.promotion.tools.PromotionTools.queryPromotionStatus;
 
-import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DateUtil;
 import cn.lili.common.enums.PromotionTypeEnum;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.properties.RocketmqCustomProperties;
+import cn.lili.common.utils.CollUtils;
 import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.Strings;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
@@ -235,7 +235,7 @@ public class FullDiscountServiceImpl extends AbstractPromotionsServiceImpl<FullD
                 .or(k -> k.le("start_time", promotions.getStartTime()).ge("end_time", promotions.getEndTime()))));
 
         List<FullDiscount> candidateList = this.list(queryWrapper);
-        if (CollUtil.isEmpty(candidateList)) {
+        if (CollUtils.isEmpty(candidateList)) {
             return;
         }
 
@@ -282,7 +282,7 @@ public class FullDiscountServiceImpl extends AbstractPromotionsServiceImpl<FullD
         }
         if (promotions instanceof FullDiscountVO) {
             FullDiscountVO vo = (FullDiscountVO) promotions;
-            if (CollUtil.isNotEmpty(vo.getPromotionGoodsList())) {
+            if (CollUtils.isNotEmpty(vo.getPromotionGoodsList())) {
                 vo.getPromotionGoodsList().stream()
                         .filter(Objects::nonNull)
                         .map(PromotionGoods::getSkuId)
@@ -320,7 +320,7 @@ public class FullDiscountServiceImpl extends AbstractPromotionsServiceImpl<FullD
         }
         fullDiscount.setActivityType(activityType);
 
-        if (CollUtil.isEmpty(ruleList) || ruleList.size() > MAX_TIER_SIZE) {
+        if (CollUtils.isEmpty(ruleList) || ruleList.size() > MAX_TIER_SIZE) {
             throw new ServiceException(ResultCode.FULL_DISCOUNT_TIER_SIZE_ERROR);
         }
 
@@ -418,7 +418,7 @@ public class FullDiscountServiceImpl extends AbstractPromotionsServiceImpl<FullD
     private List<FullDiscountRuleDTO> extractRuleList(FullDiscount fullDiscount) {
         if (fullDiscount instanceof FullDiscountVO) {
             FullDiscountVO vo = (FullDiscountVO) fullDiscount;
-            if (CollUtil.isNotEmpty(vo.getRuleList())) {
+            if (CollUtils.isNotEmpty(vo.getRuleList())) {
                 return vo.getRuleList();
             }
         }
@@ -426,7 +426,7 @@ public class FullDiscountServiceImpl extends AbstractPromotionsServiceImpl<FullD
             try {
                 List<FullDiscountRuleDTO> parsed =
                         JsonUtil.parseArray(fullDiscount.getRulesJson(), FullDiscountRuleDTO.class);
-                if (CollUtil.isNotEmpty(parsed)) {
+                if (CollUtils.isNotEmpty(parsed)) {
                     return parsed;
                 }
             } catch (Exception ignored) {
@@ -475,7 +475,7 @@ public class FullDiscountServiceImpl extends AbstractPromotionsServiceImpl<FullD
         if (Boolean.TRUE.equals(fullDiscount.getGiftFlag())) {
             return FullDiscountTypeEnum.FULL_GIFT.name();
         }
-        if (CollUtil.isNotEmpty(ruleList)) {
+        if (CollUtils.isNotEmpty(ruleList)) {
             FullDiscountRuleDTO first = ruleList.get(0);
             if (first != null) {
                 if (first.getFullMinus() != null && first.getFullMinus() > 0) {
@@ -484,7 +484,7 @@ public class FullDiscountServiceImpl extends AbstractPromotionsServiceImpl<FullD
                 if (first.getFullRate() != null && first.getFullRate() > 0) {
                     return FullDiscountTypeEnum.FULL_RATE.name();
                 }
-                if (CollUtil.isNotEmpty(first.getGiftItems())) {
+                if (CollUtils.isNotEmpty(first.getGiftItems())) {
                     return FullDiscountTypeEnum.FULL_GIFT.name();
                 }
             }
@@ -499,7 +499,7 @@ public class FullDiscountServiceImpl extends AbstractPromotionsServiceImpl<FullD
      */
     private void checkTierGiftItems(FullDiscountRuleDTO rule) {
         List<FullDiscountGiftItem> giftItems = rule.getGiftItems();
-        if (CollUtil.isEmpty(giftItems)) {
+        if (CollUtils.isEmpty(giftItems)) {
             throw new ServiceException(ResultCode.FULL_DISCOUNT_GIFT_ERROR);
         }
         if (giftItems.size() > MAX_GIFT_PER_TIER) {
@@ -534,11 +534,11 @@ public class FullDiscountServiceImpl extends AbstractPromotionsServiceImpl<FullD
      * @param fullDiscountVO 满额活动 VO
      */
     private void enrichGiftItemMetadata(FullDiscountVO fullDiscountVO) {
-        if (fullDiscountVO == null || CollUtil.isEmpty(fullDiscountVO.getRuleList())) {
+        if (fullDiscountVO == null || CollUtils.isEmpty(fullDiscountVO.getRuleList())) {
             return;
         }
         for (FullDiscountRuleDTO rule : fullDiscountVO.getRuleList()) {
-            if (rule == null || CollUtil.isEmpty(rule.getGiftItems())) {
+            if (rule == null || CollUtils.isEmpty(rule.getGiftItems())) {
                 continue;
             }
             for (FullDiscountGiftItem item : rule.getGiftItems()) {
@@ -587,7 +587,7 @@ public class FullDiscountServiceImpl extends AbstractPromotionsServiceImpl<FullD
             } else if (FullDiscountTypeEnum.FULL_RATE.name().equals(activityType)) {
                 parts.add("满" + rule.getFullMoney() + " 打" + rule.getFullRate() + "折");
             } else if (FullDiscountTypeEnum.FULL_GIFT.name().equals(activityType)) {
-                String giftNames = CollUtil.isEmpty(rule.getGiftItems())
+                String giftNames = CollUtils.isEmpty(rule.getGiftItems())
                         ? "赠礼"
                         : rule.getGiftItems().stream()
                                 .map(g -> (Strings.isNotBlank(g.getGoodsName()) ? g.getGoodsName() : "赠品") + "×"

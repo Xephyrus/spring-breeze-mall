@@ -1,7 +1,7 @@
 package cn.lili.modules.promotion.serviceimpl;
 
-import cn.hutool.core.collection.CollUtil;
 import cn.lili.common.enums.PromotionTypeEnum;
+import cn.lili.common.utils.CollUtils;
 import cn.lili.common.utils.JsonUtil;
 import cn.lili.modules.promotion.entity.dos.*;
 import cn.lili.modules.promotion.entity.dto.search.PromotionGoodsSearchParams;
@@ -57,7 +57,7 @@ public class PromotionServiceImpl implements PromotionService {
         grouped.putIfAbsent(FullDiscountTypeEnum.FULL_GIFT.name(), new ArrayList<>());
 
         List<PromotionGoods> fullDiscountGoods = grouped.get(PromotionTypeEnum.FULL_DISCOUNT.name());
-        if (CollUtil.isNotEmpty(fullDiscountGoods)) {
+        if (CollUtils.isNotEmpty(fullDiscountGoods)) {
             List<String> promotionIds = fullDiscountGoods.stream()
                     .map(PromotionGoods::getPromotionId)
                     .filter(Objects::nonNull)

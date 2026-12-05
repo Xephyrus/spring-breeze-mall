@@ -1,9 +1,9 @@
 package cn.lili.modules.promotion.serviceimpl;
 
-import cn.hutool.core.convert.Convert;
 import cn.lili.cache.Cache;
 import cn.lili.common.enums.PromotionTypeEnum;
 import cn.lili.common.utils.JsonUtil;
+import cn.lili.common.utils.Numbers;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.order.cart.entity.enums.CartTypeEnum;
@@ -149,7 +149,7 @@ public class PromotionGoodsServiceImpl extends ServiceImpl<PromotionGoodsMapper,
 
         // 库存如果不为空，则直接返回
         if (promotionGoodsStock != null) {
-            return Convert.toInt(promotionGoodsStock);
+            return Numbers.toInt(promotionGoodsStock);
         }
         // 如果为空
         else {

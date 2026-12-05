@@ -1,9 +1,9 @@
 package cn.lili.modules.appointment.serviceimpl;
 
 import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.core.collection.CollUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.utils.CollUtils;
 import cn.lili.common.utils.Strings;
 import cn.lili.modules.appointment.entity.dos.*;
 import cn.lili.modules.appointment.entity.dto.*;
@@ -99,7 +99,7 @@ public class AppointmentServiceImpl extends ServiceImpl<AppointmentGoodsExtMappe
     @Override
     public void validateTrade(TradeDTO tradeDTO) {
         List<CartSkuVO> checked = tradeDTO.getCheckedSkuList();
-        if (CollUtil.isEmpty(checked)) {
+        if (CollUtils.isEmpty(checked)) {
             return;
         }
         long appointmentCount = checked.stream()
@@ -154,10 +154,10 @@ public class AppointmentServiceImpl extends ServiceImpl<AppointmentGoodsExtMappe
             return false;
         }
         List<CartSkuVO> lines = tradeDTO.getCheckedSkuList();
-        if (CollUtil.isEmpty(lines)) {
+        if (CollUtils.isEmpty(lines)) {
             lines = tradeDTO.getSkuList();
         }
-        if (CollUtil.isEmpty(lines)) {
+        if (CollUtils.isEmpty(lines)) {
             return false;
         }
         return lines.stream()
@@ -254,7 +254,7 @@ public class AppointmentServiceImpl extends ServiceImpl<AppointmentGoodsExtMappe
 
     @Override
     public void stashCheckoutForPayment(TradeDTO tradeDTO) {
-        if (!isAppointmentOnlyTrade(tradeDTO) || CollUtil.isEmpty(tradeDTO.getOrderVO())) {
+        if (!isAppointmentOnlyTrade(tradeDTO) || CollUtils.isEmpty(tradeDTO.getOrderVO())) {
             return;
         }
         AppointmentCheckoutDTO checkout = appointmentCheckoutSupport.resolveCheckout(tradeDTO);
@@ -286,7 +286,7 @@ public class AppointmentServiceImpl extends ServiceImpl<AppointmentGoodsExtMappe
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void persistOrderExtFromTrade(TradeDTO tradeDTO) {
-        if (tradeDTO == null || !isAppointmentOnlyTrade(tradeDTO) || CollUtil.isEmpty(tradeDTO.getOrderVO())) {
+        if (tradeDTO == null || !isAppointmentOnlyTrade(tradeDTO) || CollUtils.isEmpty(tradeDTO.getOrderVO())) {
             return;
         }
         AppointmentCheckoutDTO checkout = appointmentCheckoutSupport.resolveCheckout(tradeDTO);

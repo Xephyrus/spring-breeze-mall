@@ -1,11 +1,11 @@
 package cn.lili.modules.distribution.serviceimpl;
 
-import cn.hutool.core.collection.CollUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.security.enums.UserEnums;
+import cn.lili.common.utils.CollUtils;
 import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.Strings;
 import cn.lili.modules.distribution.entity.dos.Distribution;
@@ -504,7 +504,7 @@ public class DistributionGoodsServiceImpl extends ServiceImpl<DistributionGoodsM
     private List<String> resolveShareImages(DistributionGoods distributionGoods, GoodsSkuVO goodsSkuVO) {
         LinkedHashSet<String> imageSet = new LinkedHashSet<>();
         // 图集优先，再补充分销缩略图与 SKU 缩略图（去重保序）
-        if (goodsSkuVO != null && CollUtil.isNotEmpty(goodsSkuVO.getGoodsGalleryList())) {
+        if (goodsSkuVO != null && CollUtils.isNotEmpty(goodsSkuVO.getGoodsGalleryList())) {
             goodsSkuVO.getGoodsGalleryList().stream()
                     .filter(Strings::isNotBlank)
                     .forEach(imageSet::add);

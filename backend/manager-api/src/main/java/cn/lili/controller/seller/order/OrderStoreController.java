@@ -1,6 +1,5 @@
 package cn.lili.controller.seller.order;
 
-import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.NumberUtil;
 import cn.lili.common.aop.annotation.PreventDuplicateSubmissions;
 import cn.lili.common.context.ThreadContextHolder;
@@ -8,6 +7,7 @@ import cn.lili.common.enums.ResultCode;
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.security.OperationalJudgment;
 import cn.lili.common.security.context.UserContext;
+import cn.lili.common.utils.Numbers;
 import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.goods.service.CardKeyService;
 import cn.lili.modules.member.entity.dto.MemberAddressDTO;
@@ -114,7 +114,7 @@ public class OrderStoreController {
     @PutMapping("/update/{orderSn}/price")
     public ResultMessage<Object> updateOrderPrice(
             @PathVariable String orderSn, @NotNull(message = "订单价格不能为空") @RequestParam Double orderPrice) {
-        if (NumberUtil.isGreater(Convert.toBigDecimal(orderPrice), Convert.toBigDecimal(0))) {
+        if (NumberUtil.isGreater(Numbers.toBigDecimal(orderPrice), Numbers.toBigDecimal(0))) {
             return ResultUtil.data(orderPriceService.updatePrice(orderSn, orderPrice));
         } else {
             return ResultUtil.error(ResultCode.ORDER_PRICE_ERROR);

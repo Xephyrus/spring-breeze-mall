@@ -1,11 +1,11 @@
 package cn.lili.modules.promotion.tools;
 
-import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DateTime;
 import cn.hutool.core.date.DateUtil;
 import cn.lili.common.enums.PromotionTypeEnum;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.utils.CollUtils;
 import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.Strings;
 import cn.lili.modules.promotion.entity.dos.BasePromotions;
@@ -208,7 +208,7 @@ public class PromotionTools {
      * @return 过滤后的促销活动map
      */
     public static Map<String, Object> filterInvalidPromotionsMap(Map<String, Object> map) {
-        if (CollUtil.isEmpty(map)) {
+        if (CollUtils.isEmpty(map)) {
             return new HashMap<>();
         }
         try {

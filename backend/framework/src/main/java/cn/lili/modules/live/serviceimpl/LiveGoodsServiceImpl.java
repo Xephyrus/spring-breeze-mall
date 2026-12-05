@@ -1,10 +1,10 @@
 package cn.lili.modules.live.serviceimpl;
 
-import cn.hutool.core.collection.CollUtil;
 import cn.lili.cache.Cache;
 import cn.lili.cache.CachePrefix;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.utils.CollUtils;
 import cn.lili.common.utils.JsonUtil;
 import cn.lili.modules.live.entity.dos.LiveGoods;
 import cn.lili.modules.live.mapper.LiveGoodsMapper;
@@ -143,7 +143,7 @@ public class LiveGoodsServiceImpl extends ServiceImpl<LiveGoodsMapper, LiveGoods
 
         liveGoods = this.getLiveGoodsById(liveGoodsIdList);
 
-        if (!CollUtil.isEmpty(liveGoods)) {
+        if (!CollUtils.isEmpty(liveGoods)) {
             // 增加购买数量
             liveGoods.forEach(item -> {
                 for (OrderItem orderItem : orderItemList) {
