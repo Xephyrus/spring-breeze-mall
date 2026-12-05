@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    SpotBugs 排除规则：只排除「明确是误报或与本项目约定冲突」的类别，
+    其余全部保留（报告不直接 fail，由 scripts/check-java-quality.mjs 按预算判定）。
+
+    每条都要写清楚为什么排除，避免这个文件变成「让报告变绿的垃圾桶」。
+-->
+<FindBugsFilter>
+    <!--
+        本项目用 Lombok @Data 生成 getter/setter，SpotBugs 会报
+        EI_EXPOSE_REP / EI_EXPOSE_REP2（把可变字段直接暴露/存入）。
+        这是有意取舍：实体/DTO 是可变 JavaBean（MyBatis-Plus 需要），
+        改成不可变会牵动 187 张表映射，收益低风险高。
+    -->
+    <Match>
+        <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/>
+    </Match>
+
+    <!--
+        Spring 注入的 Bean 常是单例并持有可变状态（如 Cache、RedissonClient），
+        SpotBugs 的 MS_SHOULD_BE_FINAL / MS_PKGPROTECT 在 Spring 项目里噪音大。
+    -->
+    <Match>
+        <Bug pattern="MS_SHOULD_BE_FINAL,MS_PKGPROTECT,MS_CANNOT_BE_FINAL"/>
+    </Match>
+
+    <!--
+        序列化相关：项目里有大量 MyBatis/Jackson 模型实现 Serializable 但没有 serialVersionUID，
+        对缓存键/JSON 没有实际影响。
+    -->
+    <Match>
+        <Bug pattern="SE_NO_SERIALVERSIONID"/>
+    </Match>
+
+    <!--
+        Spring 配置类/枚举里的空构造、静态初始化顺序告警，属于框架写法。
+    -->
+    <Match>
+        <Bug pattern="UWF_FIELD_NOT_INITIALIZED_IN_CONSTRUCTOR,SI_INSTANCE_BEFORE_FINALS_ASSIGNED"/>
+    </Match>
+</FindBugsFilter>

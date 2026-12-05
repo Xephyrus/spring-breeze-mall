@@ -89,9 +89,20 @@ jobs:
       # - 10 个 @SpringBootTest 集成测试断言的是某个环境里已存在的数据，
       #   默认由 @EnabledIfEnvironmentVariable 跳过（需要时 LILI_TEST_IT=true 并配好
       #   LILI_TEST_DB_URL / LILI_TEST_REDIS_HOST），所以 CI 不需要 MySQL/Redis
-      - name: Test all modules
+      # - name: Test all modules
+      #   working-directory: backend
+      #   run: ./mvnw -B test
+      #
+      # 用 -Pquality 跑：同一次测试顺带产出 JaCoCo 覆盖率、PMD、SpotBugs 报告，
+      # 再由下一步按基线预算判定（只拦增量，不因存量违规把 CI 打红）。
+      - name: Test all modules (with quality reports)
         working-directory: backend
-        run: ./mvnw -B test
+        run: ./mvnw -B -Pquality test
+
+      # Java 质量预算：PMD / SpotBugs 条数不得增加，行覆盖率不得明显下降。
+      # 修完存量后本地 `node scripts/check-java-quality.mjs --update` 收窄基线。
+      - name: Check Java quality budget
+        run: node scripts/check-java-quality.mjs
 
       # 防「测试文件还在、但其实没跑」：被 @Disabled、改名漏提交、或 surefire 排除掉时，
       # ./mvnw test 依然会成功。这里点名确认几个关键用例类真的执行了。

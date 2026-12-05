@@ -283,4 +283,96 @@
             </plugin>
         </plugins>
     </build>
+
+    <!--
+        `-Pquality`：只做「报告 + 预算」，不直接把构建打红。
+        门禁由 scripts/check-java-quality.mjs 读取报告后按基线预算判定：
+        存量违规上万条，一次性 fail 会让所有人无法提交；预算模式只拦增量
+        （和前端 ts-nocheck 预算、迁移守门是同一套思路）。
+    -->
+    <profiles>
+        <profile>
+            <id>quality</id>
+            <build>
+                <plugins>
+                    <!-- 覆盖率：prepare-agent 挂到测试 JVM，report 产出 target/site/jacoco/jacoco.xml -->
+                    <plugin>
+                        <groupId>org.jacoco</groupId>
+                        <artifactId>jacoco-maven-plugin</artifactId>
+                        <version>0.8.16</version>
+                        <executions>
+                            <execution>
+                                <id>jacoco-prepare</id>
+                                <phase>initialize</phase>
+                                <goals>
+                                    <goal>prepare-agent</goal>
+                                </goals>
+                            </execution>
+                            <execution>
+                                <id>jacoco-report</id>
+                                <phase>test</phase>
+                                <goals>
+                                    <goal>report</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+
+                    <!-- PMD：只跑高信号规则集，报告落 target/pmd.xml -->
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-pmd-plugin</artifactId>
+                        <version>3.28.0</version>
+                        <configuration>
+                            <rulesets>
+                                <ruleset>${project.basedir}/../.quality/pmd-ruleset.xml</ruleset>
+                            </rulesets>
+                            <printFailingErrors>true</printFailingErrors>
+                            <failOnViolation>false</failOnViolation>
+                            <failurePriority>5</failurePriority>
+                            <includeTests>false</includeTests>
+                            <targetJdk>25</targetJdk>
+                            <excludes>
+                                <!-- PMD 7 解析不了支付宝 SDK 的泛型签名（SemanticException），
+                                     报错只是噪音、不是我们代码的问题；该文件规则覆盖由 SpotBugs 兜底 -->
+                                <exclude>**/payment/kit/plugin/alipay/AliPayApi.java</exclude>
+                            </excludes>
+                        </configuration>
+                        <executions>
+                            <execution>
+                                <id>pmd-check</id>
+                                <phase>test</phase>
+                                <goals>
+                                    <goal>pmd</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+
+                    <!-- SpotBugs：报告落 target/spotbugsXml.xml，不直接 fail -->
+                    <plugin>
+                        <groupId>com.github.spotbugs</groupId>
+                        <artifactId>spotbugs-maven-plugin</artifactId>
+                        <version>4.10.5.0</version>
+                        <configuration>
+                            <effort>Max</effort>
+                            <threshold>Medium</threshold>
+                            <failOnError>false</failOnError>
+                            <xmlOutput>true</xmlOutput>
+                            <excludeFilterFile>${project.basedir}/../.quality/spotbugs-exclude.xml</excludeFilterFile>
+                        </configuration>
+                        <executions>
+                            <execution>
+                                <id>spotbugs-check</id>
+                                <phase>test</phase>
+                                <goals>
+                                    <goal>spotbugs</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 </project>

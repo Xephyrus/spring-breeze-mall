@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    高信号规则集：只保留「大概率是真问题」的 PMD 规则，避免上万条噪音淹没门禁。
+    门禁不是靠 PMD fail，而是 scripts/check-java-quality.mjs 按基线预算判定。
+
+    刻意不写 xsi:schemaLocation：远程 XSD 校验在离线/受限网络下会报
+    「An XML validation error occurred」，而规则集本身是合法 XML。
+-->
+<ruleset name="lili-quality"
+         xmlns="http://pmd.sourceforge.net/ruleset/2.0.0">
+
+    <description>lili-shop 高信号 PMD 规则集</description>
+
+    <!-- 明确是 bug 的写法 -->
+    <rule ref="category/java/errorprone.xml/EmptyCatchBlock"/>
+    <rule ref="category/java/errorprone.xml/CloseResource"/>
+    <rule ref="category/java/errorprone.xml/CompareObjectsWithEquals"/>
+    <rule ref="category/java/errorprone.xml/EqualsNull"/>
+
+    <!-- 死代码与明显低效 -->
+    <rule ref="category/java/bestpractices.xml/UnusedLocalVariable"/>
+    <rule ref="category/java/bestpractices.xml/UnusedPrivateField"/>
+    <rule ref="category/java/bestpractices.xml/UnusedPrivateMethod"/>
+    <rule ref="category/java/bestpractices.xml/SystemPrintln"/>
+    <rule ref="category/java/bestpractices.xml/UseCollectionIsEmpty"/>
+    <rule ref="category/java/performance.xml/StringInstantiation"/>
+</ruleset>

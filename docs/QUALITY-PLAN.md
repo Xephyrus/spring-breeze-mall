@@ -8,6 +8,30 @@
 
 ---
 
+## 执行进度
+
+### S0 质量门禁与基线 —— 已完成（2026-12-05）
+
+| 项 | 落地 | 结果 |
+|---|---|---|
+| 格式守门 | `spotless-maven-plugin 3.12.0` + `palantir-java-format 2.103.0`，`ratchetFrom=origin/main` | `pnpm format:java` / `format:java:check`；CI 只检查改动文件 |
+| 架构规则 | 新增 `backend/architecture-tests` 模块 + `archunit-junit5 1.5.1` | 4 条规则冻结存量：字段注入 / 实体出参 / Hutool 依赖 / 分层方向 |
+| 静态分析 | `-Pquality`：JaCoCo 0.8.16 + PMD 7.17 + SpotBugs 4.10.5 | 三份报告 + `scripts/check-java-quality.mjs` 预算门禁 |
+| 基线 | `backend/.quality/baseline.json` | PMD **113** 条、SpotBugs **271** 条、行覆盖率 **25.4%** |
+| CI | `backend.yml`：`-Pquality test` → 预算校验；`fetch-depth: 0` | 只拦增量，不因存量违规变红 |
+
+JDK 25 工具链验证结论（踩坑记录）：
+
+- palantir-java-format **2.57.0 不可用**（`NoSuchMethodError: Log$DeferredDiagnosticHandler.getDiagnostics`），
+  升到 2.103.0 正常；
+- PMD 规则集**不要写 `xsi:schemaLocation`**（远程 XSD 校验在受限网络下报 XML validation error）；
+- PMD 7 解析不了支付宝 SDK 泛型（`SemanticException`），已按文件排除，避免 CI 日志噪音；
+- SpotBugs 4.10.5 / JaCoCo 0.8.16 对 Java 25 字节码工作正常。
+
+下一步：S1（构造器注入 / MapStruct / Hutool 收敛 / catch 归类），按域切片推进。
+
+---
+
 ## 一、现状体检
 
 ### 1.1 规模
