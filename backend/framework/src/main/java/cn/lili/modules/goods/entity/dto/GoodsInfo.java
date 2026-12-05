@@ -1,6 +1,6 @@
 package cn.lili.modules.goods.entity.dto;
 
-import cn.lili.common.utils.BeanUtil;
+import cn.lili.modules.goods.convert.GoodsConvertMapper;
 import cn.lili.modules.goods.entity.dos.Commodity;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
@@ -40,6 +40,6 @@ public class GoodsInfo {
     private String url;
 
     public GoodsInfo(Commodity commodity) {
-        BeanUtil.copyProperties(commodity, this);
+        GoodsConvertMapper.INSTANCE.copyCommodity(commodity, this);
     }
 }

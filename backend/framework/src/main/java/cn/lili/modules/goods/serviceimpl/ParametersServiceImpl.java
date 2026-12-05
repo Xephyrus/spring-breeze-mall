@@ -3,6 +3,7 @@ package cn.lili.modules.goods.serviceimpl;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.utils.Strings;
+import cn.lili.modules.goods.convert.GoodsConvertMapper;
 import cn.lili.modules.goods.entity.dos.CategoryParameter;
 import cn.lili.modules.goods.entity.dos.Parameters;
 import cn.lili.modules.goods.entity.dto.GoodsParamsDTO;
@@ -18,7 +19,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -61,7 +61,7 @@ public class ParametersServiceImpl extends ServiceImpl<ParametersMapper, Paramet
     public boolean addParameter(GoodsParamsDTO goodsParamsDTO) {
 
         Parameters parameters = new Parameters();
-        BeanUtils.copyProperties(goodsParamsDTO, parameters);
+        GoodsConvertMapper.INSTANCE.applyParams(goodsParamsDTO, parameters);
         Boolean isSave = this.save(parameters);
         List<String> categoryIds = new ArrayList<>();
         for (CategoryParameter categoryParameter : goodsParamsDTO.getCategoryParameterList()) {
@@ -107,7 +107,7 @@ public class ParametersServiceImpl extends ServiceImpl<ParametersMapper, Paramet
 
         GoodsParamsDTO goodsParamsDTO = new GoodsParamsDTO();
         Parameters parameters = this.getById(id);
-        BeanUtils.copyProperties(parameters, goodsParamsDTO);
+        GoodsConvertMapper.INSTANCE.toParamsDto(parameters, goodsParamsDTO);
         goodsParamsDTO.setCategoryParameterList(
                 categoryParameterService.getCategoryParamListByParameterId(parameters.getId()));
         return goodsParamsDTO;

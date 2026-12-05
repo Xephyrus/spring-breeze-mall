@@ -5,12 +5,12 @@ import cn.lili.common.exception.ServiceException;
 import cn.lili.common.properties.RocketmqCustomProperties;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.security.enums.UserEnums;
-import cn.lili.common.utils.BeanUtil;
 import cn.lili.common.utils.DateUtil;
 import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.Numbers;
 import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.PageVO;
+import cn.lili.modules.goods.convert.GoodsConvertMapper;
 import cn.lili.modules.goods.entity.dos.Goods;
 import cn.lili.modules.goods.entity.dos.Studio;
 import cn.lili.modules.goods.entity.dos.StudioCommodity;
@@ -133,7 +133,7 @@ public class StudioServiceImpl extends ServiceImpl<StudioMapper, Studio> impleme
         StudioVO studioVO = new StudioVO();
         Studio studio = this.getById(id);
         // 获取直播间信息
-        BeanUtil.copyProperties(studio, studioVO);
+        GoodsConvertMapper.INSTANCE.copyStudio(studio, studioVO);
         // 获取直播间商品信息
         studioVO.setCommodityList(commodityService.getCommodityByRoomId(studioVO.getRoomId()));
         return studioVO;
@@ -226,7 +226,7 @@ public class StudioServiceImpl extends ServiceImpl<StudioMapper, Studio> impleme
         for (Studio record : records) {
             StudioVO studioVO = new StudioVO();
             // 获取直播间信息
-            BeanUtil.copyProperties(record, studioVO);
+            GoodsConvertMapper.INSTANCE.copyStudio(record, studioVO);
             // 获取直播间商品信息
             studioVO.setCommodityList(commodityService.getCommodityByRoomId(studioVO.getRoomId()));
             studioVOS.add(studioVO);

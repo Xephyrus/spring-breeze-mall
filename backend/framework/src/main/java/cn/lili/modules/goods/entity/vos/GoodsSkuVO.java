@@ -1,15 +1,14 @@
 package cn.lili.modules.goods.entity.vos;
 
-import cn.hutool.core.bean.BeanUtil;
+import cn.lili.modules.goods.convert.GoodsConvertMapper;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.util.List;
+import java.util.Map;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
-
-import java.util.List;
-import java.util.Map;
 
 /**
  * 商品规格VO
@@ -35,7 +34,6 @@ public class GoodsSkuVO extends GoodsSku {
     private List<Map<String, Object>> slotCapacities;
 
     public GoodsSkuVO(GoodsSku goodsSku) {
-        BeanUtil.copyProperties(goodsSku, this);
+        GoodsConvertMapper.INSTANCE.copyGoodsSku(goodsSku, this);
     }
 }
-

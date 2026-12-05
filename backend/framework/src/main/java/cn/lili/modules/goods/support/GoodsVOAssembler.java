@@ -4,6 +4,7 @@ import cn.lili.cache.Cache;
 import cn.lili.cache.CachePrefix;
 import cn.lili.common.utils.Strings;
 import cn.lili.modules.appointment.support.AppointmentGoodsMetadataSupport;
+import cn.lili.modules.goods.convert.GoodsConvertMapper;
 import cn.lili.modules.goods.entity.dos.Goods;
 import cn.lili.modules.goods.entity.dos.GoodsGallery;
 import cn.lili.modules.goods.entity.enums.GoodsTypeEnum;
@@ -14,7 +15,6 @@ import cn.lili.modules.goods.service.CategoryService;
 import cn.lili.modules.goods.service.GoodsGalleryService;
 import java.util.ArrayList;
 import java.util.List;
-import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Component;
 
 /**
@@ -83,7 +83,7 @@ public class GoodsVOAssembler {
         }
 
         goodsVO = new GoodsVO();
-        BeanUtils.copyProperties(goods, goodsVO);
+        GoodsConvertMapper.INSTANCE.copyGoods(goods, goodsVO);
         goodsVO.setId(goods.getId());
 
         List<String> images = new ArrayList<>();

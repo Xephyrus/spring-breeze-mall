@@ -1,16 +1,15 @@
 package cn.lili.modules.goods.entity.dto;
 
+import cn.lili.modules.goods.convert.GoodsConvertMapper;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import com.baomidou.mybatisplus.annotation.TableField;
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.util.Date;
+import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
-import org.springframework.beans.BeanUtils;
-
-import java.util.Date;
-import java.util.List;
 
 /**
  * @author paulG
@@ -41,9 +40,8 @@ public class GoodsSkuDTO extends GoodsSku {
     @TableField(exist = false)
     private Date goodsCreateTime;
 
-
     public GoodsSkuDTO(GoodsSku goodsSku, List<GoodsParamsDTO> goodsParamDTOS) {
-        BeanUtils.copyProperties(goodsSku, this);
+        GoodsConvertMapper.INSTANCE.copyGoodsSkuDto(goodsSku, this);
         this.goodsParamDTOS = goodsParamDTOS;
     }
 }

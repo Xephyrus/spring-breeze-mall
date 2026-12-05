@@ -1,0 +1,99 @@
+package cn.lili.modules.goods.convert;
+
+import cn.lili.modules.goods.entity.dos.Category;
+import cn.lili.modules.goods.entity.dos.Commodity;
+import cn.lili.modules.goods.entity.dos.Goods;
+import cn.lili.modules.goods.entity.dos.GoodsSku;
+import cn.lili.modules.goods.entity.dos.Parameters;
+import cn.lili.modules.goods.entity.dos.Studio;
+import cn.lili.modules.goods.entity.dto.GoodsInfo;
+import cn.lili.modules.goods.entity.dto.GoodsParamsDTO;
+import cn.lili.modules.goods.entity.dto.GoodsSkuDTO;
+import cn.lili.modules.goods.entity.vos.CategoryVO;
+import cn.lili.modules.goods.entity.vos.GoodsSkuVO;
+import cn.lili.modules.goods.entity.vos.GoodsVO;
+import cn.lili.modules.goods.entity.vos.StudioVO;
+import org.mapstruct.Mapper;
+import org.mapstruct.MappingTarget;
+import org.mapstruct.ReportingPolicy;
+import org.mapstruct.factory.Mappers;
+
+/**
+ * 商品域转换：实体 ↔ VO/DTO。
+ *
+ * <p>替代原来的 {@code BeanUtil/BeanUtils.copyProperties} 反射拷贝。
+ * 视图/DTO 上由业务另行填充的字段不参与映射，故显式声明
+ * {@code unmappedTargetPolicy = IGNORE}。
+ *
+ * @author Bulishi
+ */
+@Mapper(unmappedTargetPolicy = ReportingPolicy.IGNORE)
+public interface GoodsConvertMapper {
+
+    /** 静态实例：调用方不需要 Spring 注入 */
+    GoodsConvertMapper INSTANCE = Mappers.getMapper(GoodsConvertMapper.class);
+
+    /**
+     * 分类 → 分类视图。
+     *
+     * @param category 分类
+     * @param target   目标视图
+     */
+    void copyCategory(Category category, @MappingTarget CategoryVO target);
+
+    /**
+     * 商品 SKU → SKU 视图。
+     *
+     * @param goodsSku 商品 SKU
+     * @param target   目标视图
+     */
+    void copyGoodsSku(GoodsSku goodsSku, @MappingTarget GoodsSkuVO target);
+
+    /**
+     * 商品 SKU → SKU DTO。
+     *
+     * @param goodsSku 商品 SKU
+     * @param target   目标 DTO
+     */
+    void copyGoodsSkuDto(GoodsSku goodsSku, @MappingTarget GoodsSkuDTO target);
+
+    /**
+     * 商品信息 → 商品 DTO。
+     *
+     * @param commodity 商品信息
+     * @param target    目标 DTO
+     */
+    void copyCommodity(Commodity commodity, @MappingTarget GoodsInfo target);
+
+    /**
+     * 直播间 → 直播间视图。
+     *
+     * @param studio 直播间
+     * @param target 目标视图
+     */
+    void copyStudio(Studio studio, @MappingTarget StudioVO target);
+
+    /**
+     * 商品 → 商品视图。
+     *
+     * @param goods  商品
+     * @param target 目标视图
+     */
+    void copyGoods(Goods goods, @MappingTarget GoodsVO target);
+
+    /**
+     * 参数 DTO → 参数实体。
+     *
+     * @param dto    参数 DTO
+     * @param target 目标实体
+     */
+    void applyParams(GoodsParamsDTO dto, @MappingTarget Parameters target);
+
+    /**
+     * 参数实体 → 参数 DTO。
+     *
+     * @param parameters 参数实体
+     * @param target     目标 DTO
+     */
+    void toParamsDto(Parameters parameters, @MappingTarget GoodsParamsDTO target);
+}
