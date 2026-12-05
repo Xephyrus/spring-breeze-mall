@@ -123,6 +123,31 @@ class ArchitectureTest {
             .haveFullyQualifiedName("cn.hutool.core.bean.BeanUtil")
             .because("实体装配应显式进行（MapStruct/装配器），反射拷贝会静默丢字段");
     /**
+     * 规则 6：不得新增 Hutool {@code BeanUtil} 依赖（即 `BeanUtil.copyProperties` 反射拷贝）。
+     *
+     * <p>存量用冻结基线记录，只拦新增；修完存量后重新冻结即可收窄。
+     */
+    @ArchTest
+    static final ArchRule noHutoolBeanUtil = FreezingArchRule.freeze(noClasses()
+            .that()
+            .resideInAPackage("cn.lili..")
+            .should()
+            .dependOnClassesThat()
+            .haveFullyQualifiedName("cn.hutool.core.bean.BeanUtil")
+            .because("运行期反射拷贝在字段改名/类型变化时静默失效，改用 MapStruct 编译期生成"));
+
+    /**
+     * 规则 7：不得新增 Spring {@code BeanUtils} 依赖（同样是反射拷贝）。
+     */
+    @ArchTest
+    static final ArchRule noSpringBeanUtils = FreezingArchRule.freeze(noClasses()
+            .that()
+            .resideInAPackage("cn.lili..")
+            .should()
+            .dependOnClassesThat()
+            .haveFullyQualifiedName("org.springframework.beans.BeanUtils")
+            .because("Spring BeanUtils.copyProperties 也是反射拷贝，问题同上"));
+    /**
      * 判断方法返回值（含泛型实参）里是否出现 {@code cn.lili.modules.*.entity.dos} 下的实体。
      *
      * @return ArchUnit 条件
