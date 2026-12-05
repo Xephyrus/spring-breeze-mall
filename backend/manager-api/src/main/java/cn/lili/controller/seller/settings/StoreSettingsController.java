@@ -1,6 +1,5 @@
 package cn.lili.controller.seller.settings;
 
-
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.enums.ResultUtil;
@@ -19,13 +18,12 @@ import cn.lili.modules.wechat.util.WechatMpCodeUtil;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import jakarta.validation.Valid;
 
 /**
  * 店铺端,店铺设置接口
@@ -36,21 +34,19 @@ import jakarta.validation.Valid;
 @RestController
 @Tag(name = "店铺端,店铺设置接口")
 @RequestMapping("/store/settings/storeSettings")
+@RequiredArgsConstructor
 public class StoreSettingsController {
 
     /**
      * 店铺
      */
-    @Autowired
-    private StoreService storeService;
+    private final StoreService storeService;
     /**
      * 店铺详情
      */
-    @Autowired
-    private StoreDetailService storeDetailService;
+    private final StoreDetailService storeDetailService;
 
-    @Autowired
-    private WechatMpCodeUtil wechatMpCodeUtil;
+    private final WechatMpCodeUtil wechatMpCodeUtil;
 
     @Operation(summary = "当前店铺首页小程序葵花码")
     @GetMapping("/mp-qrcode")
@@ -62,18 +58,16 @@ public class StoreSettingsController {
         String storeId = user.getStoreId();
         try {
             // unlimited 的 scene 走短链，扫码后店铺页用 scene 换回 id
-            return ResultUtil.data(wechatMpCodeUtil.createCode(
-                    "pages/product/shopPage", "id=" + storeId));
+            return ResultUtil.data(wechatMpCodeUtil.createCode("pages/product/shopPage", "id=" + storeId));
         } catch (Exception e) {
-            return ResultUtil.data(wechatMpCodeUtil.createQrCode(
-                    "pages/product/shopPage?id=" + storeId));
+            return ResultUtil.data(wechatMpCodeUtil.createQrCode("pages/product/shopPage?id=" + storeId));
         }
     }
 
     @Operation(description = "获取商家设置")
     @GetMapping
     public ResultMessage<StoreVO> get() {
-        //获取当前登录商家内容
+        // 获取当前登录商家内容
         return ResultUtil.data(storeService.getStoreDetail());
     }
 
@@ -96,7 +90,7 @@ public class StoreSettingsController {
     @Parameter(name = "storeSettingDTO", description = "商家设置DTO", required = true)
     @PutMapping
     public ResultMessage<Object> edit(@Valid StoreSettingDTO storeSettingDTO) {
-        //修改商家设置
+        // 修改商家设置
         Boolean result = storeDetailService.editStoreSetting(storeSettingDTO);
         return ResultUtil.data(result);
     }
@@ -105,7 +99,7 @@ public class StoreSettingsController {
     @Parameter(name = "merchantEuid", description = "商家EUID", required = true)
     @PutMapping("/merchantEuid")
     public ResultMessage<Object> edit(String merchantEuid) {
-        //修改UDESK设置
+        // 修改UDESK设置
         Boolean result = storeDetailService.editMerchantEuid(merchantEuid);
         return ResultUtil.data(result);
     }
@@ -113,7 +107,7 @@ public class StoreSettingsController {
     @Operation(description = "获取商家退货收件地址")
     @GetMapping("/storeAfterSaleAddress")
     public ResultMessage<StoreAfterSaleAddressDTO> getStoreAfterSaleAddress() {
-        //获取当前登录商家内容
+        // 获取当前登录商家内容
         return ResultUtil.data(storeDetailService.getStoreAfterSaleAddressDTO());
     }
 
@@ -121,23 +115,23 @@ public class StoreSettingsController {
     @Parameter(name = "storeAfterSaleAddressDTO", description = "商家退货收件地址DTO", required = true)
     @PutMapping("/storeAfterSaleAddress")
     public ResultMessage<Object> editStoreAfterSaleAddress(@Valid StoreAfterSaleAddressDTO storeAfterSaleAddressDTO) {
-        //修改商家退货收件地址
+        // 修改商家退货收件地址
         boolean result = storeDetailService.editStoreAfterSaleAddressDTO(storeAfterSaleAddressDTO);
         return ResultUtil.data(result);
     }
 
-
     @Operation(description = "获取商家发货地址")
     @GetMapping("/storeDeliverGoodsAddress")
-    public ResultMessage<StoreDeliverGoodsAddressDTO> getStoreDeliverGoodsAddress(){
+    public ResultMessage<StoreDeliverGoodsAddressDTO> getStoreDeliverGoodsAddress() {
         return ResultUtil.data(storeDetailService.getStoreDeliverGoodsAddressDto());
     }
 
     @Operation(description = "修改商家发货地址")
     @Parameter(name = "storeDeliverGoodsAddressDTO", description = "商家发货地址DTO", required = true)
     @PutMapping("/storeDeliverGoodsAddress")
-    public ResultMessage<Object> editStoreDeliverGoodsAddress(@Valid StoreDeliverGoodsAddressDTO storeDeliverGoodsAddressDTO) {
-        //修改商家退货收件地址
+    public ResultMessage<Object> editStoreDeliverGoodsAddress(
+            @Valid StoreDeliverGoodsAddressDTO storeDeliverGoodsAddressDTO) {
+        // 修改商家退货收件地址
         boolean result = storeDetailService.editStoreDeliverGoodsAddressDTO(storeDeliverGoodsAddressDTO);
         return ResultUtil.data(result);
     }

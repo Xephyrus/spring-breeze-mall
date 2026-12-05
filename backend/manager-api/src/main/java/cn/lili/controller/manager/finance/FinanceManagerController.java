@@ -13,10 +13,9 @@ import cn.lili.modules.payment.entity.RefundLog;
 import cn.lili.modules.store.entity.dto.BillSearchParams;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
-
 import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 管理端财务中心 API。
@@ -27,13 +26,12 @@ import java.util.List;
 @RestController
 @Tag(name = "管理端,财务中心")
 @RequestMapping("/manager/finance")
+@RequiredArgsConstructor
 public class FinanceManagerController {
 
-    @Autowired
-    private FinanceExportService financeExportService;
+    private final FinanceExportService financeExportService;
 
-    @Autowired
-    private FinanceReportService financeReportService;
+    private final FinanceReportService financeReportService;
 
     @Operation(summary = "导出支付流水")
     @GetMapping(value = "/payment-flow/export", produces = "application/octet-stream")
@@ -49,12 +47,13 @@ public class FinanceManagerController {
 
     @Operation(summary = "导出钱包流水")
     @GetMapping(value = "/wallet-log/export", produces = "application/octet-stream")
-    public void exportWalletLog(@RequestParam(required = false) String memberId,
-                                @RequestParam(required = false) String memberName,
-                                @RequestParam(required = false) String startDate,
-                                @RequestParam(required = false) String endDate) {
-        financeExportService.exportWalletLog(ThreadContextHolder.getHttpResponse(),
-                memberId, memberName, startDate, endDate);
+    public void exportWalletLog(
+            @RequestParam(required = false) String memberId,
+            @RequestParam(required = false) String memberName,
+            @RequestParam(required = false) String startDate,
+            @RequestParam(required = false) String endDate) {
+        financeExportService.exportWalletLog(
+                ThreadContextHolder.getHttpResponse(), memberId, memberName, startDate, endDate);
     }
 
     @Operation(summary = "导出结算单列表")

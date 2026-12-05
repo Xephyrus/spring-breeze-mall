@@ -1,5 +1,15 @@
 package cn.lili.event.impl;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.inOrder;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import cn.lili.cache.Cache;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.service.CardKeyService;
@@ -13,6 +23,8 @@ import cn.lili.modules.order.order.entity.vo.OrderDetailVO;
 import cn.lili.modules.order.order.service.OrderService;
 import cn.lili.modules.promotion.service.PickupCardOrderService;
 import cn.lili.modules.promotion.service.PromotionGoodsService;
+import java.time.Duration;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -22,19 +34,6 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.ValueOperations;
 import org.springframework.data.redis.core.script.DefaultRedisScript;
 import org.springframework.test.util.ReflectionTestUtils;
-
-import java.time.Duration;
-import java.util.List;
-
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyList;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.inOrder;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 /**
  * 订单取消（CANCELLED）库存回退的幂等与缓存预热测试。
@@ -66,7 +65,7 @@ class StockUpdateExecuteCancelIdempotencyTest {
 
     @BeforeEach
     void setUp() {
-        execute = new StockUpdateExecute();
+        execute = new StockUpdateExecute(null, null, null, null, null, null, null, null, null, null, null, null, null);
         orderService = mock(OrderService.class);
         cache = mock(Cache.class);
         stringRedisTemplate = mock(StringRedisTemplate.class);
@@ -135,10 +134,12 @@ class StockUpdateExecuteCancelIdempotencyTest {
     @Test
     @DisplayName("首次取消：先预热 SKU 缓存，再执行库存回退脚本")
     void firstCancelWarmsCacheBeforeLua() {
-        when(valueOperations.setIfAbsent(anyString(), eq("1"), any(Duration.class))).thenReturn(true);
+        when(valueOperations.setIfAbsent(anyString(), eq("1"), any(Duration.class)))
+                .thenReturn(true);
         when(cache.hasKey(anyString())).thenReturn(false);
         when(cache.multiGet(anyList())).thenReturn(List.of("5", "5"));
-        when(stringRedisTemplate.execute(any(DefaultRedisScript.class), anyList(), any())).thenReturn(true);
+        when(stringRedisTemplate.execute(any(DefaultRedisScript.class), anyList(), any()))
+                .thenReturn(true);
         GoodsSku sku = new GoodsSku();
         sku.setId(SKU_ID);
         sku.setQuantity(5);

@@ -13,22 +13,20 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @Tag(name = "管理端,客户分组接口")
 @RequestMapping("/manager/member/memberGroup")
+@RequiredArgsConstructor
 public class MemberGroupManagerController {
 
-    @Autowired
-    private MemberGroupService memberGroupService;
+    private final MemberGroupService memberGroupService;
 
-    @Autowired
-    private MemberGroupUserService memberGroupUserService;
+    private final MemberGroupUserService memberGroupUserService;
 
     @Operation(description = "通过id获取客户分组")
     @Parameter(name = "id", description = "客户分组ID", required = true)
@@ -124,12 +122,13 @@ public class MemberGroupManagerController {
         }
         return ResultUtil.error(ResultCode.ERROR);
     }
+
     @Operation(description = "批量给客户设定同一分组")
     @Parameter(name = "memberIds", description = "客户ID列表", required = true)
     @Parameter(name = "groupIds", description = "分组ID列表", required = true)
     @PostMapping("/users/groups")
-    public ResultMessage<Object> setUsersGroups(@RequestParam List<String> memberIds,
-                                                @RequestParam List<String> groupIds) {
+    public ResultMessage<Object> setUsersGroups(
+            @RequestParam List<String> memberIds, @RequestParam List<String> groupIds) {
         if (memberGroupUserService.updateUsersGroups(memberIds, groupIds)) {
             return ResultUtil.success(ResultCode.SUCCESS);
         }

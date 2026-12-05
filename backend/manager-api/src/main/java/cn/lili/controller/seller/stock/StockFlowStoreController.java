@@ -10,12 +10,11 @@ import cn.lili.modules.stock.service.StockFlowService;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
+import java.util.Objects;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.Objects;
 
 /**
  * 商家端库存流水控制器
@@ -27,10 +26,10 @@ import java.util.Objects;
 @Tag(name = "店铺端,库存流水接口")
 @RestController
 @RequestMapping("/store/stock/flow")
+@RequiredArgsConstructor
 public class StockFlowStoreController {
 
-    @Autowired
-    private StockFlowService stockFlowService;
+    private final StockFlowService stockFlowService;
 
     @Operation(summary = "库存流水分页列表")
     @GetMapping

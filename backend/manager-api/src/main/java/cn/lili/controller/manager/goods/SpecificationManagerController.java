@@ -13,7 +13,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -32,10 +32,10 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @Tag(name = "管理端,商品规格管理接口")
 @RequestMapping("/manager/goods/specs")
+@RequiredArgsConstructor
 public class SpecificationManagerController {
 
-    @Autowired
-    private SpecificationService specificationService;
+    private final SpecificationService specificationService;
 
     @Operation(summary = "规格分页列表")
     @Parameter(name = "specificationSearchDTO", description = "规格查询参数")

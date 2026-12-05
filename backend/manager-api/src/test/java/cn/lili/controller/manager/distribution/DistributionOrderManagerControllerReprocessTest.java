@@ -1,14 +1,14 @@
 package cn.lili.controller.manager.distribution;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+
 import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.distribution.service.DistributionOrderService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
 
 /**
  * 分销失败且 MQ 不在时，reprocess 接口可补入账。
@@ -26,7 +26,7 @@ class DistributionOrderManagerControllerReprocessTest {
      */
     @BeforeEach
     void setUp() {
-        controller = new DistributionOrderManagerController();
+        controller = new DistributionOrderManagerController(null);
         distributionOrderService = mock(DistributionOrderService.class);
         ReflectionTestUtils.setField(controller, "distributionOrderService", distributionOrderService);
     }

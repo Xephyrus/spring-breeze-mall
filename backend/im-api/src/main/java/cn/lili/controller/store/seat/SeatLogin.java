@@ -6,8 +6,8 @@ import cn.lili.modules.im.service.SeatService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -23,10 +23,10 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @Tag(name = "坐席端")
 @RequestMapping("/seat/login")
+@RequiredArgsConstructor
 public class SeatLogin {
 
-    @Autowired
-    private SeatService seatService;
+    private final SeatService seatService;
 
     @Operation(description = "登录接口")
     @Parameter(name = "username", description = "用户名", required = true)
@@ -43,15 +43,12 @@ public class SeatLogin {
         return ResultUtil.data(this.seatService.quickLogin(code));
     }
 
-
     @Operation(description = "登出")
     @PostMapping("/logout")
     public ResultMessage<Object> logout() {
-        //todo
-//        UserContext.getCurrentUser().getId()
-//        verificationServiceClient.check(uuid);
+        // todo
+        //        UserContext.getCurrentUser().getId()
+        //        verificationServiceClient.check(uuid);
         return ResultUtil.success();
     }
-
-
 }

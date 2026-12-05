@@ -3,6 +3,7 @@ package cn.lili.listener;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.utils.JsonUtil;
+import cn.lili.message.QueueMessage;
 import cn.lili.modules.goods.entity.dos.Category;
 import cn.lili.modules.goods.entity.dos.Goods;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
@@ -14,30 +15,24 @@ import cn.lili.modules.goods.service.GoodsSkuService;
 import cn.lili.modules.wxchannels.entity.dos.WxChannelGoods;
 import cn.lili.modules.wxchannels.service.WxChannelGoodsService;
 import cn.lili.modules.wxchannels.service.WxChannelsApiService;
-import cn.lili.message.QueueMessage;
 import cn.lili.rocketmq.tags.GoodsTagsEnum;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
-
 import java.util.*;
 import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
 
 @Component
 @Slf4j
+@RequiredArgsConstructor
 public class WxChannelsGoodsSyncListener {
 
-    @Autowired
-    private GoodsService goodsService;
-    @Autowired
-    private GoodsSkuService goodsSkuService;
-    @Autowired
-    private CategoryService categoryService;
-    @Autowired
-    private WxChannelGoodsService wxChannelGoodsService;
-    @Autowired
-    private WxChannelsApiService wxChannelsApiService;
+    private final GoodsService goodsService;
+    private final GoodsSkuService goodsSkuService;
+    private final CategoryService categoryService;
+    private final WxChannelGoodsService wxChannelGoodsService;
+    private final WxChannelsApiService wxChannelsApiService;
 
     public void onMessage(QueueMessage messageExt) {
         GoodsTagsEnum tag = GoodsTagsEnum.valueOf(messageExt.getTags());
@@ -103,7 +98,10 @@ public class WxChannelsGoodsSyncListener {
             WxChannelGoods cg = findOrNew(goods.getId(), sku.getId());
             cg.setGoodsId(goods.getId());
             cg.setSkuId(sku.getId());
-            cg.setGoodsName(CharSequenceUtil.isNotEmpty(sku.getSimpleSpecs()) ? goods.getGoodsName() + " " + sku.getSimpleSpecs() : goods.getGoodsName());
+            cg.setGoodsName(
+                    CharSequenceUtil.isNotEmpty(sku.getSimpleSpecs())
+                            ? goods.getGoodsName() + " " + sku.getSimpleSpecs()
+                            : goods.getGoodsName());
             cg.setGoodsImage(sku.getThumbnail());
             cg.setCategoryId(lastCid);
             cg.setCategoryName(categoryName);
@@ -141,7 +139,8 @@ public class WxChannelsGoodsSyncListener {
     }
 
     private void updateStatus(String goodsId, String status) {
-        List<WxChannelGoods> list = wxChannelGoodsService.list(new LambdaQueryWrapper<WxChannelGoods>().eq(WxChannelGoods::getGoodsId, goodsId));
+        List<WxChannelGoods> list = wxChannelGoodsService.list(
+                new LambdaQueryWrapper<WxChannelGoods>().eq(WxChannelGoods::getGoodsId, goodsId));
         for (WxChannelGoods g : list) {
             g.setStatus(status);
             wxChannelGoodsService.updateById(g);
@@ -150,7 +149,8 @@ public class WxChannelsGoodsSyncListener {
     }
 
     private void removeByGoodsId(String goodsId) {
-        List<WxChannelGoods> list = wxChannelGoodsService.list(new LambdaQueryWrapper<WxChannelGoods>().eq(WxChannelGoods::getGoodsId, goodsId));
+        List<WxChannelGoods> list = wxChannelGoodsService.list(
+                new LambdaQueryWrapper<WxChannelGoods>().eq(WxChannelGoods::getGoodsId, goodsId));
         if (CollUtil.isNotEmpty(list)) {
             List<String> ids = list.stream().map(WxChannelGoods::getId).collect(Collectors.toList());
             wxChannelGoodsService.removeByIds(ids);

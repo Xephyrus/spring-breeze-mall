@@ -2,19 +2,18 @@ package cn.lili.timetask.handler.impl.statistics;
 
 import cn.lili.cache.Cache;
 import cn.lili.cache.CachePrefix;
-import cn.lili.common.security.enums.UserEnums;
 import cn.lili.common.properties.StatisticsProperties;
+import cn.lili.common.security.enums.UserEnums;
 import cn.lili.modules.statistics.entity.vo.OnlineMemberVO;
 import cn.lili.timetask.handler.EveryHourExecute;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
-
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 实时在线人数统计
@@ -23,19 +22,17 @@ import java.util.stream.Collectors;
  * @since 2021-02-21 09:47
  */
 @Component
+@RequiredArgsConstructor
 public class OnlineMemberStatistics implements EveryHourExecute {
 
     /**
      * 缓存
      */
-    @Autowired
-    private Cache<Object> cache;
+    private final Cache<Object> cache;
     /**
      * 统计小时
      */
-    @Autowired
-    private StatisticsProperties statisticsProperties;
-
+    private final StatisticsProperties statisticsProperties;
 
     @Override
     public void execute() {
@@ -48,7 +45,7 @@ public class OnlineMemberStatistics implements EveryHourExecute {
             onlineMemberVOS = new ArrayList<>();
         }
 
-        //过滤 有效统计时间
+        // 过滤 有效统计时间
         calendar.set(Calendar.HOUR_OF_DAY, calendar.get(Calendar.HOUR_OF_DAY) - statisticsProperties.getOnlineMember());
         calendar.set(Calendar.MINUTE, 0);
         calendar.set(Calendar.SECOND, 0);
@@ -59,7 +56,7 @@ public class OnlineMemberStatistics implements EveryHourExecute {
         AtomicReference<Integer> lastNum = new AtomicReference<>(0);
         onlineMemberVOS = onlineMemberVOS.stream()
                 .filter(onlineMemberVO -> {
-                    //如果为过滤参数，则记录为过期参数，则为统一时段上一周期的在线人数
+                    // 如果为过滤参数，则记录为过期参数，则为统一时段上一周期的在线人数
                     if (!onlineMemberVO.getDate().after(finalCalendar.getTime())) {
                         lastNum.set(onlineMemberVO.getNum());
                     }
@@ -67,18 +64,20 @@ public class OnlineMemberStatistics implements EveryHourExecute {
                 })
                 .collect(Collectors.toList());
 
-        //计入新数据
+        // 计入新数据
         calendar = Calendar.getInstance();
         calendar.set(Calendar.MINUTE, 0);
         calendar.set(Calendar.SECOND, 0);
         calendar.set(Calendar.MILLISECOND, 0);
-        onlineMemberVOS.add(new OnlineMemberVO(calendar.getTime(), cache.keys(CachePrefix.ACCESS_TOKEN.getPrefix(UserEnums.MEMBER) + "*").size(),
+        onlineMemberVOS.add(new OnlineMemberVO(
+                calendar.getTime(),
+                cache.keys(CachePrefix.ACCESS_TOKEN.getPrefix(UserEnums.MEMBER) + "*")
+                        .size(),
                 lastNum.get()));
 
-        //写入缓存
+        // 写入缓存
         cache.put(CachePrefix.ONLINE_MEMBER.getPrefix(), onlineMemberVOS);
     }
-
 
     /**
      * 手动设置某一时间，活跃人数
@@ -96,7 +95,7 @@ public class OnlineMemberStatistics implements EveryHourExecute {
 
         Calendar calendar = Calendar.getInstance();
         calendar.setTime(time);
-        //过滤 有效统计时间
+        // 过滤 有效统计时间
         calendar.set(Calendar.MINUTE, 0);
         calendar.set(Calendar.SECOND, 0);
         calendar.set(Calendar.MILLISECOND, 0);
@@ -107,8 +106,7 @@ public class OnlineMemberStatistics implements EveryHourExecute {
                 .collect(Collectors.toList());
         onlineMemberVOS.add(new OnlineMemberVO(time, num, num));
 
-        //写入缓存
+        // 写入缓存
         cache.put(CachePrefix.ONLINE_MEMBER.getPrefix(), onlineMemberVOS);
     }
-
 }

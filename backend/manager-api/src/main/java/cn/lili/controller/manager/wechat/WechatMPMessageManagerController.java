@@ -11,11 +11,9 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
-
 import java.util.List;
-
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * @author Chopper
@@ -23,9 +21,9 @@ import java.util.List;
 @RestController
 @Tag(name = "微信小程序消息订阅接口")
 @RequestMapping("/manager/wechat/wechatMPMessage")
+@RequiredArgsConstructor
 public class WechatMPMessageManagerController {
-    @Autowired
-    private WechatMPMessageService wechatMPMessageService;
+    private final WechatMPMessageService wechatMPMessageService;
 
     @DemoSite
     @GetMapping("/init")
@@ -49,9 +47,7 @@ public class WechatMPMessageManagerController {
     @Parameter(name = "entity", description = "微信小程序消息订阅查询参数", required = true)
     @Parameter(name = "searchVo", description = "分页参数", required = true)
     @Parameter(name = "page", description = "分页参数", required = true)
-    public ResultMessage<IPage<WechatMPMessage>> getByPage(WechatMPMessage entity,
-                                                           SearchVO searchVo,
-                                                           PageVO page) {
+    public ResultMessage<IPage<WechatMPMessage>> getByPage(WechatMPMessage entity, SearchVO searchVo, PageVO page) {
         IPage<WechatMPMessage> data = wechatMPMessageService.getByPage(entity, searchVo, page);
         return new ResultUtil<IPage<WechatMPMessage>>().setData(data);
     }

@@ -14,14 +14,13 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.format.annotation.DateTimeFormat;
-import org.springframework.web.bind.annotation.*;
-
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import lombok.RequiredArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 店铺端报损单接口
@@ -32,12 +31,11 @@ import java.util.Objects;
 @RestController
 @Tag(name = "店铺端,报损单接口")
 @RequestMapping("/store/procurement/damage-report")
+@RequiredArgsConstructor
 public class DamageReportStoreController {
 
-    @Autowired
-    private DamageReportService damageReportService;
-    @Autowired
-    private DamageReportItemService damageReportItemService;
+    private final DamageReportService damageReportService;
+    private final DamageReportItemService damageReportItemService;
 
     @Operation(summary = "新建报损单")
     @PostMapping
@@ -98,10 +96,11 @@ public class DamageReportStoreController {
 
     @Operation(summary = "分页查询报损单")
     @GetMapping("/page")
-    public ResultMessage<IPage<DamageReport>> page(PageVO page,
-                                                   @RequestParam(required = false) String status,
-                                                   @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") @RequestParam(required = false) Date startDate,
-                                                   @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") @RequestParam(required = false) Date endDate) {
+    public ResultMessage<IPage<DamageReport>> page(
+            PageVO page,
+            @RequestParam(required = false) String status,
+            @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") @RequestParam(required = false) Date startDate,
+            @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") @RequestParam(required = false) Date endDate) {
         String storeId = Objects.requireNonNull(UserContext.getCurrentUser()).getStoreId();
         return ResultUtil.data(damageReportService.pageByCondition(page, storeId, status, startDate, endDate));
     }

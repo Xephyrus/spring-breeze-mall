@@ -9,12 +9,11 @@ import cn.lili.modules.statistics.service.DistributionStatisticsService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.List;
 
 /**
  * 管理端,分销统计接口
@@ -25,10 +24,10 @@ import java.util.List;
 @Tag(name = "管理端,分销统计接口")
 @RestController
 @RequestMapping("/manager/statistics/distribution")
+@RequiredArgsConstructor
 public class DistributionStatisticsManagerController {
 
-    @Autowired
-    private DistributionStatisticsService distributionStatisticsService;
+    private final DistributionStatisticsService distributionStatisticsService;
 
     @Operation(summary = "分销概况")
     @Parameter(name = "statisticsQueryParam", description = "统计查询参数")

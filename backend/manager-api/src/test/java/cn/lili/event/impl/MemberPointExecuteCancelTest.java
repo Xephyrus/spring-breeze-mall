@@ -1,5 +1,13 @@
 package cn.lili.event.impl;
 
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import cn.lili.cache.Cache;
 import cn.lili.modules.member.entity.enums.PointSourceEnum;
 import cn.lili.modules.member.entity.enums.PointTypeEnum;
@@ -11,20 +19,11 @@ import cn.lili.modules.order.order.entity.enums.OrderStatusEnum;
 import cn.lili.modules.order.order.entity.enums.PayStatusEnum;
 import cn.lili.modules.order.order.service.OrderService;
 import cn.lili.modules.system.service.SettingService;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
-
-import java.util.concurrent.TimeUnit;
-
-import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 /**
  * 订单取消时积分返还单元测试
@@ -43,7 +42,7 @@ class MemberPointExecuteCancelTest {
 
     @BeforeEach
     void setUp() {
-        memberPointExecute = new MemberPointExecute();
+        memberPointExecute = new MemberPointExecute(null, null, null, null);
         memberService = mock(MemberService.class);
         orderService = mock(OrderService.class);
         SettingService settingService = mock(SettingService.class);
@@ -54,7 +53,8 @@ class MemberPointExecuteCancelTest {
         ReflectionTestUtils.setField(memberPointExecute, "settingService", settingService);
         ReflectionTestUtils.setField(memberPointExecute, "cache", cache);
 
-        when(memberService.updateMemberPoint(anyLong(), anyString(), anyString(), anyString(), anyString())).thenReturn(true);
+        when(memberService.updateMemberPoint(anyLong(), anyString(), anyString(), anyString(), anyString()))
+                .thenReturn(true);
     }
 
     /**
@@ -83,13 +83,13 @@ class MemberPointExecuteCancelTest {
         memberPointExecute.orderChange(message);
 
         // 验证调用了加积分
-        verify(memberService).updateMemberPoint(
-                eq(150L),
-                eq(PointTypeEnum.INCREASE.name()),
-                eq("M_001"),
-                eq("订单取消，积分返还：150分"),
-                eq(PointSourceEnum.ORDER.name())
-        );
+        verify(memberService)
+                .updateMemberPoint(
+                        eq(150L),
+                        eq(PointTypeEnum.INCREASE.name()),
+                        eq("M_001"),
+                        eq("订单取消，积分返还：150分"),
+                        eq(PointSourceEnum.ORDER.name()));
 
         // 验证写入缓存防重
         verify(cache).put(eq("order:point:refund:O_POINT_001"), eq(1), eq(7L), eq(TimeUnit.DAYS));

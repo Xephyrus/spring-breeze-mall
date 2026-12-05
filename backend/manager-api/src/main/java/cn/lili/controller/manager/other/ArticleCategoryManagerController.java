@@ -8,12 +8,11 @@ import cn.lili.modules.page.service.ArticleCategoryService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
-
 import jakarta.validation.Valid;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 管理端,文章分类管理接口
@@ -25,13 +24,13 @@ import java.util.List;
 @RestController
 @Tag(name = "管理端,文章分类管理接口")
 @RequestMapping("/manager/other/articleCategory")
+@RequiredArgsConstructor
 public class ArticleCategoryManagerController {
 
     /**
      * 文章分类
      */
-    @Autowired
-    private ArticleCategoryService articleCategoryService;
+    private final ArticleCategoryService articleCategoryService;
 
     @Operation(summary = "查询分类列表")
     @GetMapping("/all-children")
@@ -47,8 +46,7 @@ public class ArticleCategoryManagerController {
     @Operation(summary = "查看文章分类")
     @Parameter(name = "id", description = "文章分类ID", required = true)
     @GetMapping("/{id}")
-    public ResultMessage<ArticleCategory> getArticleCategory(
-            @PathVariable String id) {
+    public ResultMessage<ArticleCategory> getArticleCategory(@PathVariable String id) {
         return ResultUtil.data(this.articleCategoryService.getById(id));
     }
 
@@ -70,8 +68,8 @@ public class ArticleCategoryManagerController {
     @PutMapping("/update/{id}")
     @Parameter(name = "articleCategory", description = "文章分类信息", required = true)
     @Parameter(name = "id", description = "文章分类ID", required = true)
-    public ResultMessage<ArticleCategory> update(@Valid ArticleCategory articleCategory, 
-            @PathVariable("id") String id) {
+    public ResultMessage<ArticleCategory> update(
+            @Valid ArticleCategory articleCategory, @PathVariable("id") String id) {
 
         if (articleCategory.getLevel() == null) {
             articleCategory.setLevel(0);
@@ -87,8 +85,7 @@ public class ArticleCategoryManagerController {
     @Operation(summary = "删除文章分类")
     @Parameter(name = "id", description = "文章分类ID", required = true)
     @DeleteMapping("/{id}")
-    public ResultMessage<ArticleCategory> deleteById(
-            @PathVariable String id) {
+    public ResultMessage<ArticleCategory> deleteById(@PathVariable String id) {
         articleCategoryService.deleteById(id);
         return ResultUtil.success();
     }

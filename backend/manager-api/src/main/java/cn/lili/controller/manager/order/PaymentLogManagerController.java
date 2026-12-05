@@ -11,11 +11,10 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
 
 /**
  * 管理端,收款日志接口
@@ -26,20 +25,17 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @Tag(name = "管理端,收款日志接口")
 @RequestMapping("/manager/order/paymentLog")
+@RequiredArgsConstructor
 public class PaymentLogManagerController {
 
-    @Autowired
-    private OrderService orderService;
-
+    private final OrderService orderService;
 
     @GetMapping
     @Operation(description = "分页获取支付日志")
     @Parameter(name = "order", description = "查询参数")
     @Parameter(name = "searchVo", description = "查询参数")
     @Parameter(name = "page", description = "分页参数")
-    public ResultMessage<IPage<PaymentLog>> getByPage(Order order,
-                                                      SearchVO searchVo,
-                                                      PageVO page) {
+    public ResultMessage<IPage<PaymentLog>> getByPage(Order order, SearchVO searchVo, PageVO page) {
         return ResultUtil.data(orderService.queryPaymentLogs(order, searchVo, page));
     }
 }

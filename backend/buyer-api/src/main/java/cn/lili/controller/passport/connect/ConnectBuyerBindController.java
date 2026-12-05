@@ -1,6 +1,5 @@
 package cn.lili.controller.passport.connect;
 
-
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.connect.service.ConnectService;
@@ -8,10 +7,9 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Parameters;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
-
 import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 买家端,第三方账户绑定
@@ -22,15 +20,15 @@ import java.util.List;
 @RestController
 @Tag(name = "买家端,第三方账户绑定")
 @RequestMapping("/buyer/passport/connect/bind")
+@RequiredArgsConstructor
 public class ConnectBuyerBindController {
 
-    @Autowired
-    private ConnectService connectService;
+    private final ConnectService connectService;
 
     @Operation(summary = "unionID 绑定")
     @Parameters({
-            @Parameter(name = "unionID", description = "unionID", required = true),
-            @Parameter(name = "type", description = "type", required = true)
+        @Parameter(name = "unionID", description = "unionID", required = true),
+        @Parameter(name = "type", description = "type", required = true)
     })
     @PostMapping
     public void unionIDBind(@RequestParam String unionID, @RequestParam String type) {
@@ -44,12 +42,9 @@ public class ConnectBuyerBindController {
         connectService.unbind(type);
     }
 
-
     @GetMapping("/list")
     @Operation(summary = "绑定列表")
     public ResultMessage<List<String>> bindList() {
         return ResultUtil.data(connectService.bindList());
     }
-
-
 }

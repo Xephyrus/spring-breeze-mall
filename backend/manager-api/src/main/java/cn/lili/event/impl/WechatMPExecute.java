@@ -3,8 +3,8 @@ package cn.lili.event.impl;
 import cn.lili.event.OrderStatusChangeEvent;
 import cn.lili.modules.order.order.entity.dto.OrderMessage;
 import cn.lili.modules.wechat.service.WechatMPService;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 /**
@@ -15,11 +15,10 @@ import org.springframework.stereotype.Service;
  */
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class WechatMPExecute implements OrderStatusChangeEvent {
 
-    @Autowired
-    private WechatMPService wechatMPService;
-
+    private final WechatMPService wechatMPService;
 
     /**
      * 支付、部分发货及交付节点记录同步进度，整笔支付全部履约后提交发货快照；完成时先补齐发货再通知收货。
@@ -54,6 +53,4 @@ public class WechatMPExecute implements OrderStatusChangeEvent {
                 break;
         }
     }
-
-
 }

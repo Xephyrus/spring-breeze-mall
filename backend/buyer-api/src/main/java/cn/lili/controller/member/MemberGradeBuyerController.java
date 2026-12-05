@@ -19,15 +19,14 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 买家端,客户等级接口
@@ -38,14 +37,12 @@ import java.util.Objects;
 @RestController
 @Tag(name = "买家端,客户等级接口")
 @RequestMapping("/buyer/member/memberGrade")
+@RequiredArgsConstructor
 public class MemberGradeBuyerController {
 
-    @Autowired
-    private MemberService memberService;
-    @Autowired
-    private MemberGradeService memberGradeService;
-    @Autowired
-    private MemberExperienceService memberExperienceService;
+    private final MemberService memberService;
+    private final MemberGradeService memberGradeService;
+    private final MemberExperienceService memberExperienceService;
 
     @Operation(summary = "获取当前客户等级信息与经验值记录")
     @Parameter(name = "ruleKey", description = "规则编码(可选)", required = false)
@@ -64,7 +61,8 @@ public class MemberGradeBuyerController {
         if (grade == null || !"OPEN".equals(grade.getGradeState())) {
             grade = memberGradeService.getCurrentGradeByExperience(member.getExperience());
         }
-        IPage<MemberExperienceLog> experiencePage = memberExperienceService.getExperiencePageByMemberId(memberId, ruleKey, page);
+        IPage<MemberExperienceLog> experiencePage =
+                memberExperienceService.getExperiencePageByMemberId(memberId, ruleKey, page);
 
         Map<String, Object> result = new HashMap<>(4);
         result.put("grade", grade);

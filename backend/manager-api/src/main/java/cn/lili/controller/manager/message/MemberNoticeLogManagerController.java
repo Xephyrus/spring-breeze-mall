@@ -8,12 +8,11 @@ import cn.lili.modules.member.service.MemberNoticeLogService;
 import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
 import io.swagger.v3.oas.annotations.Parameter;
-
+import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 管理端,客户消息接口
@@ -24,9 +23,9 @@ import java.util.List;
 @RestController
 @Tag(name = "管理端,客户消息接口")
 @RequestMapping("/manager/message/memberNoticeLog")
+@RequiredArgsConstructor
 public class MemberNoticeLogManagerController {
-    @Autowired
-    private MemberNoticeLogService memberNoticeLogService;
+    private final MemberNoticeLogService memberNoticeLogService;
 
     @Operation(summary = "通过id获取")
     @Parameter(name = "id", description = "客户消息日志ID", required = true)

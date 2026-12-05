@@ -3,11 +3,10 @@ package cn.lili.timetask;
 import cn.lili.timetask.handler.EveryDayExecute;
 import cn.lili.timetask.handler.EveryHourExecute;
 import cn.lili.timetask.handler.EveryMinuteExecute;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
-
 import java.util.List;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
 
 /**
  * 定时器任务（由 {@link cn.lili.timetask.config.TimedTaskScheduler} 调度）
@@ -16,16 +15,14 @@ import java.util.List;
  */
 @Slf4j
 @Component
+@RequiredArgsConstructor
 public class TimedTaskJobHandler {
 
-    @Autowired
-    private List<EveryMinuteExecute> everyMinuteExecutes;
+    private final List<EveryMinuteExecute> everyMinuteExecutes;
 
-    @Autowired
-    private List<EveryHourExecute> everyHourExecutes;
+    private final List<EveryHourExecute> everyHourExecutes;
 
-    @Autowired
-    private List<EveryDayExecute> everyDayExecutes;
+    private final List<EveryDayExecute> everyDayExecutes;
 
     public void everyMinuteExecute(String param) {
         log.info("每分钟任务执行");

@@ -9,15 +9,14 @@ import cn.lili.modules.message.service.ShortLinkService;
 import cn.lili.modules.wechat.entity.dos.WechatMPMessage;
 import cn.lili.modules.wechat.service.WechatMPMessageService;
 import cn.lili.modules.wechat.util.WechatMpCodeUtil;
+import lombok.RequiredArgsConstructor;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
+import java.util.List;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.List;
 
 /**
  * 买家端,小程序登录接口
@@ -28,17 +27,14 @@ import java.util.List;
 @RestController
 @RequestMapping("/buyer/passport/connect/miniProgram")
 @Tag(name = "买家端,小程序登录接口")
+@RequiredArgsConstructor
 public class MiniProgramBuyerController {
 
-    @Autowired
-    public ConnectService connectService;
-    @Autowired
-    public WechatMpCodeUtil wechatMpCodeUtil;
-    @SuppressWarnings("AlibabaLowerCamelCaseVariableNaming")
-    @Autowired
-    public WechatMPMessageService wechatMPMessageService;
-    @Autowired
-    public ShortLinkService shortLinkService;
+    private final ConnectService connectService;
+    private final WechatMpCodeUtil wechatMpCodeUtil;
+    private final WechatMPMessageService wechatMPMessageService;
+
+    private final ShortLinkService shortLinkService;
 
     @GetMapping("/auto-login")
     @Operation(summary = "小程序自动登录")
@@ -72,5 +68,4 @@ public class MiniProgramBuyerController {
     public ResultMessage<String> getScene(String id) {
         return ResultUtil.data(shortLinkService.getById(id).getOriginalParams());
     }
-
 }

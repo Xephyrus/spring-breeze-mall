@@ -14,15 +14,14 @@ import cn.lili.modules.store.entity.dto.StoreAfterSaleAddressDTO;
 import cn.lili.modules.system.entity.vo.Traces;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Parameter;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
-
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import java.util.List;
 import java.util.Objects;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 店铺端,售后管理接口
@@ -33,10 +32,10 @@ import java.util.Objects;
 @RestController
 @Tag(name = "店铺端,售后管理接口")
 @RequestMapping("/store/order/afterSale")
+@RequiredArgsConstructor
 public class AfterSaleStoreController {
 
-    @Autowired
-    private AfterSaleService afterSaleService;
+    private final AfterSaleService afterSaleService;
 
     @Operation(summary = "查看售后服务详情")
     @Parameter(name = "sn", description = "售后单号", required = true)
@@ -78,15 +77,14 @@ public class AfterSaleStoreController {
     @Parameter(name = "remark", description = "备注")
     @Parameter(name = "actualRefundPrice", description = "实际退款金额")
     @PutMapping("/review/{afterSaleSn}")
-    public ResultMessage<AfterSale> review(@NotNull(message = "请选择售后单") @PathVariable String afterSaleSn,
-                                           @NotNull(message = "请审核") String serviceStatus,
-                                           String remark,
-                                           @Min(value = 0, message = "实际退款金额不能小于0") Double actualRefundPrice) {
+    public ResultMessage<AfterSale> review(
+            @NotNull(message = "请选择售后单") @PathVariable String afterSaleSn,
+            @NotNull(message = "请审核") String serviceStatus,
+            String remark,
+            @Min(value = 0, message = "实际退款金额不能小于0") Double actualRefundPrice) {
 
-        return ResultUtil.data(afterSaleService.review(afterSaleSn, serviceStatus, remark,actualRefundPrice));
+        return ResultUtil.data(afterSaleService.review(afterSaleSn, serviceStatus, remark, actualRefundPrice));
     }
-
-            
 
     @PreventDuplicateSubmissions
     @Operation(summary = "卖家确认收货")
@@ -94,9 +92,10 @@ public class AfterSaleStoreController {
     @Parameter(name = "serviceStatus", description = "PASS：审核通过，REFUSE：审核未通过", required = true)
     @Parameter(name = "remark", description = "备注")
     @PutMapping("/confirm/{afterSaleSn}")
-    public ResultMessage<AfterSale> confirm(@NotNull(message = "请选择售后单") @PathVariable String afterSaleSn,
-                                            @NotNull(message = "请审核") String serviceStatus,
-                                            String remark) {
+    public ResultMessage<AfterSale> confirm(
+            @NotNull(message = "请选择售后单") @PathVariable String afterSaleSn,
+            @NotNull(message = "请审核") String serviceStatus,
+            String remark) {
         return ResultUtil.data(afterSaleService.storeConfirm(afterSaleSn, serviceStatus, remark));
     }
 
@@ -110,8 +109,8 @@ public class AfterSaleStoreController {
     @Operation(summary = "获取商家售后收件地址")
     @Parameter(name = "sn", description = "售后单号", required = true)
     @GetMapping("/getStoreAfterSaleAddress/{sn}")
-    public ResultMessage<StoreAfterSaleAddressDTO> getStoreAfterSaleAddress(@NotNull(message = "售后单号") @PathVariable("sn") String sn) {
+    public ResultMessage<StoreAfterSaleAddressDTO> getStoreAfterSaleAddress(
+            @NotNull(message = "售后单号") @PathVariable("sn") String sn) {
         return ResultUtil.data(afterSaleService.getStoreAfterSaleAddressDTO(sn));
     }
-
 }

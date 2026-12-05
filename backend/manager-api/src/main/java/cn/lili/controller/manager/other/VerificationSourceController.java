@@ -10,13 +10,11 @@ import cn.lili.modules.verification.service.VerificationService;
 import cn.lili.modules.verification.service.VerificationSourceService;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
 import io.swagger.v3.oas.annotations.Parameter;
-
+import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
-
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 管理端,验证码资源维护接口
@@ -27,13 +25,12 @@ import java.util.List;
 @RestController
 @Tag(name = "管理端,验证码资源维护接口")
 @RequestMapping("/manager/other/verificationSource")
+@RequiredArgsConstructor
 public class VerificationSourceController {
 
-    @Autowired
-    private VerificationSourceService verificationSourceService;
+    private final VerificationSourceService verificationSourceService;
 
-    @Autowired
-    private VerificationService verificationService;
+    private final VerificationService verificationService;
 
     @GetMapping("/{id}")
     @Operation(summary = "查看验证码资源维护详情")
@@ -45,9 +42,8 @@ public class VerificationSourceController {
 
     @GetMapping
     @Operation(summary = "分页获取验证码资源维护")
-    public ResultMessage<IPage<VerificationSource>> getByPage(VerificationSource entity,
-                                                              SearchVO searchVo,
-                                                              PageVO page) {
+    public ResultMessage<IPage<VerificationSource>> getByPage(
+            VerificationSource entity, SearchVO searchVo, PageVO page) {
         IPage<VerificationSource> data = verificationSourceService.getByPage(entity, searchVo, page);
         return ResultUtil.data(data);
     }
@@ -66,9 +62,10 @@ public class VerificationSourceController {
 
     @PutMapping("/{id}")
     @Operation(summary = "更新验证码资源维护")
-
     @DemoSite
-    public ResultMessage<VerificationSource> update(@Parameter(description = "验证码资源ID", required = true) @PathVariable String id, VerificationSource verificationSource) {
+    public ResultMessage<VerificationSource> update(
+            @Parameter(description = "验证码资源ID", required = true) @PathVariable String id,
+            VerificationSource verificationSource) {
         verificationSource.setId(id);
         verificationService.checkCreateVerification(verificationSource.getType(), verificationSource.getResource());
         verificationSourceService.updateById(verificationSource);

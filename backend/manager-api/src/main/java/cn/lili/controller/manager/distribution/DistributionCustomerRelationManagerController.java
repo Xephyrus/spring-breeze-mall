@@ -12,10 +12,9 @@ import cn.lili.modules.distribution.service.DistributionCustomerRelationService;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
-
 import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 管理端,分销客户关系接口
@@ -26,14 +25,15 @@ import java.util.List;
 @RestController
 @Tag(name = "管理端,分销客户关系接口")
 @RequestMapping("/manager/distribution/customerRelation")
+@RequiredArgsConstructor
 public class DistributionCustomerRelationManagerController {
 
-    @Autowired
-    private DistributionCustomerRelationService customerRelationService;
+    private final DistributionCustomerRelationService customerRelationService;
 
     @Operation(summary = "客户关系分页")
     @GetMapping
-    public ResultMessage<IPage<DistributionCustomerRelationVO>> page(DistributionCustomerRelationSearchParams params, PageVO page) {
+    public ResultMessage<IPage<DistributionCustomerRelationVO>> page(
+            DistributionCustomerRelationSearchParams params, PageVO page) {
         return ResultUtil.data(customerRelationService.relationPage(params, page));
     }
 
@@ -52,9 +52,10 @@ public class DistributionCustomerRelationManagerController {
     @PreventDuplicateSubmissions
     @Operation(summary = "后台换绑")
     @PutMapping("/rebind")
-    public ResultMessage<Object> rebind(@RequestParam String memberId,
-                                        @RequestParam String distributionId,
-                                        @RequestParam(required = false) String reason) {
+    public ResultMessage<Object> rebind(
+            @RequestParam String memberId,
+            @RequestParam String distributionId,
+            @RequestParam(required = false) String reason) {
         customerRelationService.adminRebind(memberId, distributionId, reason, null);
         return ResultUtil.success();
     }
@@ -62,8 +63,7 @@ public class DistributionCustomerRelationManagerController {
     @PreventDuplicateSubmissions
     @Operation(summary = "后台解绑")
     @PutMapping("/unbind")
-    public ResultMessage<Object> unbind(@RequestParam String memberId,
-                                        @RequestParam(required = false) String reason) {
+    public ResultMessage<Object> unbind(@RequestParam String memberId, @RequestParam(required = false) String reason) {
         customerRelationService.adminUnbind(memberId, reason, null);
         return ResultUtil.success();
     }

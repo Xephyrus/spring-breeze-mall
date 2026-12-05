@@ -10,7 +10,7 @@ import cn.lili.modules.member.service.MemberPointsHistoryService;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -24,21 +24,21 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @Tag(name = "买家端,客户积分历史接口")
 @RequestMapping("/buyer/member/memberPointsHistory")
+@RequiredArgsConstructor
 public class PointsHistoryBuyerController {
-    @Autowired
-    private MemberPointsHistoryService memberPointsHistoryService;
+    private final MemberPointsHistoryService memberPointsHistoryService;
 
     @Operation(summary = "分页获取")
     @GetMapping("/getByPage")
     public ResultMessage<IPage<MemberPointsHistory>> getByPage(PageVO page) {
-        return ResultUtil.data(memberPointsHistoryService.pageByMemberId(UserContext.getCurrentUser().getId(), page));
+        return ResultUtil.data(memberPointsHistoryService.pageByMemberId(
+                UserContext.getCurrentUser().getId(), page));
     }
 
     @Operation(summary = "获取客户积分VO")
     @GetMapping("/getMemberPointsHistoryVO")
     public ResultMessage<MemberPointsHistoryVO> getMemberPointsHistoryVO() {
-        return ResultUtil.data(memberPointsHistoryService.getMemberPointsHistoryVO(UserContext.getCurrentUser().getId()));
+        return ResultUtil.data(memberPointsHistoryService.getMemberPointsHistoryVO(
+                UserContext.getCurrentUser().getId()));
     }
-
-
 }

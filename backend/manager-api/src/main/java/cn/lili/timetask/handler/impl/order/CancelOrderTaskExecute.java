@@ -2,6 +2,7 @@ package cn.lili.timetask.handler.impl.order;
 
 import cn.hutool.core.date.DateTime;
 import cn.hutool.core.date.DateUtil;
+import cn.lili.common.utils.SettingValues;
 import cn.lili.common.utils.StringUtils;
 import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.order.order.entity.enums.OrderStatusEnum;
@@ -18,12 +19,10 @@ import cn.lili.modules.system.entity.enums.SettingEnum;
 import cn.lili.modules.system.service.SettingService;
 import cn.lili.timetask.handler.EveryMinuteExecute;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
-
 import java.util.List;
-import cn.lili.common.utils.SettingValues;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
 
 /**
  * 订单自动取消（每分钟执行）
@@ -33,37 +32,35 @@ import cn.lili.common.utils.SettingValues;
  **/
 @Slf4j
 @Component
+@RequiredArgsConstructor
 public class CancelOrderTaskExecute implements EveryMinuteExecute {
     /**
      * 订单
      */
-    @Autowired
-    private OrderService orderService;
+    private final OrderService orderService;
     /**
      * 设置
      */
-    @Autowired
-    private SettingService settingService;
+    private final SettingService settingService;
     /**
      * 收银台工具支持
      */
-    @Autowired
-    private CashierSupport cashierSupport;
+    private final CashierSupport cashierSupport;
     /**
      * 支付业务
      */
-    @Autowired
-    private PaymentService paymentService;
+    private final PaymentService paymentService;
 
     @Override
     public void execute() {
-        OrderSetting orderSetting = SettingValues.optional(settingService, SettingEnum.ORDER_SETTING, OrderSetting.class);
+        OrderSetting orderSetting =
+                SettingValues.optional(settingService, SettingEnum.ORDER_SETTING, OrderSetting.class);
         if (orderSetting != null && orderSetting.getAutoCancel() != null) {
-            //订单自动取消时间 = 当前时间 - 自动取消时间分钟数
+            // 订单自动取消时间 = 当前时间 - 自动取消时间分钟数
             DateTime cancelTime = DateUtil.offsetMinute(DateUtil.date(), -orderSetting.getAutoCancel());
             LambdaQueryWrapper<Order> queryWrapper = new LambdaQueryWrapper<>();
             queryWrapper.eq(Order::getOrderStatus, OrderStatusEnum.UNPAID.name());
-            //订单创建时间 <= 订单自动取消时间
+            // 订单创建时间 <= 订单自动取消时间
             queryWrapper.le(Order::getCreateTime, cancelTime);
             List<Order> list = orderService.list(queryWrapper);
             for (Order order : list) {
@@ -89,7 +86,8 @@ public class CancelOrderTaskExecute implements EveryMinuteExecute {
             return;
         }
 
-        String outTradeNo = StringUtils.isNotEmpty(freshOrder.getPayOrderNo()) ? freshOrder.getPayOrderNo() : freshOrder.getSn();
+        String outTradeNo =
+                StringUtils.isNotEmpty(freshOrder.getPayOrderNo()) ? freshOrder.getPayOrderNo() : freshOrder.getSn();
         String paymentMethod = freshOrder.getPaymentMethod();
 
         // 如果既没有发起过第三方支付流水号，也没有选择过支付方式，直接执行系统取消
@@ -104,14 +102,19 @@ public class CancelOrderTaskExecute implements EveryMinuteExecute {
 
         // 若渠道已支付，则触发补单
         if (queryResult != null && Boolean.TRUE.equals(queryResult.getIsPaid())) {
-            log.warn("超时未支付订单在支付渠道已支付成功，触发补单：orderSn={}, paymentMethod={}, receivableNo={}",
-                    freshOrder.getSn(), queryResult.getPaymentMethod(), queryResult.getReceivableNo());
+            log.warn(
+                    "超时未支付订单在支付渠道已支付成功，触发补单：orderSn={}, paymentMethod={}, receivableNo={}",
+                    freshOrder.getSn(),
+                    queryResult.getPaymentMethod(),
+                    queryResult.getReceivableNo());
             compensatePaidOrder(freshOrder, queryResult);
             return;
         }
 
         // 未支付再关闭渠道订单
-        if (queryResult != null && Boolean.TRUE.equals(queryResult.getExists()) && !Boolean.TRUE.equals(queryResult.getIsClosed())) {
+        if (queryResult != null
+                && Boolean.TRUE.equals(queryResult.getExists())
+                && !Boolean.TRUE.equals(queryResult.getIsClosed())) {
             PaymentMethodEnum methodEnum = PaymentMethodEnum.paymentNameOf(queryResult.getPaymentMethod());
             if (methodEnum != null) {
                 try {
@@ -167,7 +170,11 @@ public class CancelOrderTaskExecute implements EveryMinuteExecute {
             log.warn("超时关单支付宝查单异常：outTradeNo={}", outTradeNo, e);
         }
 
-        return PaymentQueryResult.builder().exists(false).isPaid(false).isClosed(false).build();
+        return PaymentQueryResult.builder()
+                .exists(false)
+                .isPaid(false)
+                .isClosed(false)
+                .build();
     }
 
     /**
@@ -187,11 +194,7 @@ public class CancelOrderTaskExecute implements EveryMinuteExecute {
         }
 
         PaymentSuccessParams successParams = new PaymentSuccessParams(
-                queryResult.getPaymentMethod(),
-                queryResult.getReceivableNo(),
-                queryResult.getTotalAmount(),
-                payParam
-        );
+                queryResult.getPaymentMethod(), queryResult.getReceivableNo(), queryResult.getTotalAmount(), payParam);
         paymentService.success(successParams);
     }
 }

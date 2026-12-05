@@ -14,12 +14,11 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
-
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 管理端,积分商品接口
@@ -30,9 +29,9 @@ import java.util.Objects;
 @RestController
 @Tag(name = "管理端,积分商品接口")
 @RequestMapping("/manager/promotion/pointsGoods")
+@RequiredArgsConstructor
 public class PointsGoodsManagerController {
-    @Autowired
-    private PointsGoodsService pointsGoodsService;
+    private final PointsGoodsService pointsGoodsService;
 
     @Operation(summary = "添加积分商品")
     @Parameter(name = "pointsGoodsList", description = "积分商品列表", required = true)
@@ -91,5 +90,4 @@ public class PointsGoodsManagerController {
         PointsGoodsVO pointsGoodsDetail = pointsGoodsService.getPointsGoodsDetail(id);
         return ResultUtil.data(pointsGoodsDetail);
     }
-
 }

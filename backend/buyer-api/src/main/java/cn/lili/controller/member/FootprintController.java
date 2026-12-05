@@ -11,11 +11,9 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.NotNull;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
-
 import java.util.List;
-
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 买家端,浏览历史接口
@@ -26,13 +24,13 @@ import java.util.List;
 @RestController
 @Tag(name = "买家端,浏览历史接口")
 @RequestMapping("/buyer/member/footprint")
+@RequiredArgsConstructor
 public class FootprintController {
 
     /**
      * 客户足迹
      */
-    @Autowired
-    private FootprintService footprintService;
+    private final FootprintService footprintService;
 
     @Operation(summary = "分页获取")
     @GetMapping
@@ -47,7 +45,6 @@ public class FootprintController {
     public ResultMessage<Object> delAllByIds(@NotNull(message = "商品ID不能为空") @PathVariable("ids") List<String> ids) {
         footprintService.deleteByIds(ids);
         return ResultUtil.success();
-
     }
 
     @Operation(summary = "清空足迹")
@@ -62,7 +59,6 @@ public class FootprintController {
     public ResultMessage<Object> getFootprintNum() {
         return ResultUtil.data(footprintService.getFootprintNum());
     }
-
 
     @GetMapping("/history")
     @Operation(summary = "获取客户的历史足迹")

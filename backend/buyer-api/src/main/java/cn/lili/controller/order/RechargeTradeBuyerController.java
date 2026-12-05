@@ -9,14 +9,13 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Parameters;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import jakarta.validation.constraints.Max;
-import jakarta.validation.constraints.Min;
 
 /**
  * 买家端,预存款充值记录接口
@@ -28,23 +27,19 @@ import jakarta.validation.constraints.Min;
 @Tag(name = "买家端,预存款充值记录接口")
 @RequestMapping("/buyer/trade/recharge")
 @Validated
+@RequiredArgsConstructor
 public class RechargeTradeBuyerController {
 
-    @Autowired
-    private RechargeService rechargeService;
+    private final RechargeService rechargeService;
 
     @PreventDuplicateSubmissions
     @PostMapping
     @Operation(summary = "创建余额充值订单")
-    @Parameters({
-            @Parameter(name = "price", description = "充值金额", required = true)
-    })
+    @Parameters({@Parameter(name = "price", description = "充值金额", required = true)})
     public ResultMessage<Recharge> create(
-            @Max(value = 10000, message = "充值金额单次最多允许充值10000元")
-            @Min(value = 1, message = "充值金额单次最少充值金额为1元")
-            Double price) {
+            @Max(value = 10000, message = "充值金额单次最多允许充值10000元") @Min(value = 1, message = "充值金额单次最少充值金额为1元")
+                    Double price) {
         Recharge recharge = this.rechargeService.recharge(price);
         return ResultUtil.data(recharge);
     }
-
 }

@@ -19,14 +19,13 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.*;
-
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 管理端：商品分组接口。
@@ -40,16 +39,14 @@ import java.util.stream.Collectors;
 @RestController
 @Tag(name = "管理端,商品分组接口")
 @RequestMapping("/manager/goods/goodsGroup")
+@RequiredArgsConstructor
 public class GoodsGroupManagerController {
 
-    @Autowired
-    private GoodsGroupService goodsGroupService;
+    private final GoodsGroupService goodsGroupService;
 
-    @Autowired
-    private GoodsGroupGoodsService goodsGroupGoodsService;
+    private final GoodsGroupGoodsService goodsGroupGoodsService;
 
-    @Autowired
-    private GoodsService goodsService;
+    private final GoodsService goodsService;
 
     /**
      * 通过ID获取商品分组。
@@ -111,8 +108,8 @@ public class GoodsGroupManagerController {
     @Parameter(name = "groupId", description = "商品分组ID", required = true)
     @Parameter(name = "goodsIds", description = "商品ID列表，逗号分隔", required = true)
     @PostMapping("/{groupId}/goods")
-    public ResultMessage<Object> addGoods(@PathVariable String groupId,
-                                          @RequestParam(required = false) String goodsIds) {
+    public ResultMessage<Object> addGoods(
+            @PathVariable String groupId, @RequestParam(required = false) String goodsIds) {
         List<String> goodsIdList = parseIds(goodsIds);
         if (goodsGroupGoodsService.updateGroupGoods(groupId, goodsIdList)) {
             return ResultUtil.success(ResultCode.SUCCESS);
@@ -123,7 +120,8 @@ public class GoodsGroupManagerController {
     @Operation(description = "按分组分页查询商品")
     @Parameter(name = "groupId", description = "商品分组ID", required = true)
     @GetMapping("/{groupId}/goods/getByPage")
-    public ResultMessage<IPage<Goods>> getGoodsByGroup(@PathVariable String groupId, GoodsSearchParams goodsSearchParams) {
+    public ResultMessage<IPage<Goods>> getGoodsByGroup(
+            @PathVariable String groupId, GoodsSearchParams goodsSearchParams) {
         goodsSearchParams.setGroupId(groupId);
         return ResultUtil.data(goodsService.queryByParams(goodsSearchParams));
     }
@@ -145,4 +143,3 @@ public class GoodsGroupManagerController {
                 .collect(Collectors.toList());
     }
 }
-

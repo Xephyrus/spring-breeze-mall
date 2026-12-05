@@ -12,7 +12,7 @@ import cn.lili.modules.im.service.SeatSettingService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -29,10 +29,10 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "店铺端,坐席设置")
 @RequestMapping("/store/seat/setting")
 @Transactional(rollbackFor = Exception.class)
+@RequiredArgsConstructor
 public class SeatSettingStoreController {
 
-    @Autowired
-    private SeatSettingService seatSettingService;
+    private final SeatSettingService seatSettingService;
 
     @Operation(description = "查询坐席设置")
     @GetMapping
@@ -40,7 +40,8 @@ public class SeatSettingStoreController {
         // im-api 的安全链只要求「已登录」，任何角色（含买家）的 token 都能进来；
         // 坐席设置是店铺维度数据，必须在这里按角色再次收口
         requireStoreOperator();
-        return ResultUtil.data(seatSettingService.getSetting(UserContext.getCurrentUser().getTenantId()));
+        return ResultUtil.data(
+                seatSettingService.getSetting(UserContext.getCurrentUser().getTenantId()));
     }
 
     @Operation(description = "更新坐席设置")
@@ -60,10 +61,8 @@ public class SeatSettingStoreController {
      */
     private void requireStoreOperator() {
         AuthUser user = UserContext.getCurrentUser();
-        if (user == null
-                || !(UserEnums.STORE.equals(user.getRole()) || UserEnums.MANAGER.equals(user.getRole()))) {
+        if (user == null || !(UserEnums.STORE.equals(user.getRole()) || UserEnums.MANAGER.equals(user.getRole()))) {
             throw new ServiceException(ResultCode.USER_AUTHORITY_ERROR);
         }
     }
 }
-

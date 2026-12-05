@@ -10,10 +10,9 @@ import cn.lili.timetask.handler.EveryDayExecute;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
-
 import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 店铺评分
@@ -22,29 +21,29 @@ import java.util.List;
  * @since 2021/3/15 5:30 下午
  */
 @Component
+@RequiredArgsConstructor
 public class StoreRatingExecute implements EveryDayExecute {
     /**
      * 店铺
      */
-    @Autowired
-    private StoreService storeService;
+    private final StoreService storeService;
     /**
      * 客户评价
      */
-    @Autowired
-    private MemberEvaluationService memberEvaluationService;
-
+    private final MemberEvaluationService memberEvaluationService;
 
     @Override
     public void execute() {
-        //获取所有开启的店铺
-        List<Store> storeList = storeService.list(new LambdaQueryWrapper<Store>().eq(Store::getStoreDisable, StoreStatusEnum.OPEN.name()));
+        // 获取所有开启的店铺
+        List<Store> storeList = storeService.list(
+                new LambdaQueryWrapper<Store>().eq(Store::getStoreDisable, StoreStatusEnum.OPEN.name()));
         for (Store store : storeList) {
-            //店铺所有开启的评价
-            StoreRatingVO storeRatingVO = memberEvaluationService.getStoreRatingVO(store.getId(), SwitchEnum.OPEN.name());
+            // 店铺所有开启的评价
+            StoreRatingVO storeRatingVO =
+                    memberEvaluationService.getStoreRatingVO(store.getId(), SwitchEnum.OPEN.name());
 
             if (storeRatingVO != null) {
-                //保存评分
+                // 保存评分
                 LambdaUpdateWrapper<Store> lambdaUpdateWrapper = Wrappers.lambdaUpdate();
                 lambdaUpdateWrapper.eq(Store::getId, store.getId());
                 lambdaUpdateWrapper.set(Store::getDescriptionScore, storeRatingVO.getDescriptionScore());
@@ -52,9 +51,6 @@ public class StoreRatingExecute implements EveryDayExecute {
                 lambdaUpdateWrapper.set(Store::getServiceScore, storeRatingVO.getServiceScore());
                 storeService.update(lambdaUpdateWrapper);
             }
-
         }
-
-
     }
 }

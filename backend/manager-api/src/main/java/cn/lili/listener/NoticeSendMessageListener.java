@@ -1,8 +1,9 @@
 package cn.lili.listener;
 
-import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.enums.SwitchEnum;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.vo.PageVO;
+import cn.lili.message.QueueMessage;
 import cn.lili.modules.member.entity.vo.MemberSearchVO;
 import cn.lili.modules.member.entity.vo.MemberVO;
 import cn.lili.modules.member.service.MemberService;
@@ -15,15 +16,13 @@ import cn.lili.modules.message.service.MemberMessageService;
 import cn.lili.modules.message.service.StoreMessageService;
 import cn.lili.modules.store.entity.dos.Store;
 import cn.lili.modules.store.service.StoreService;
-import cn.lili.message.QueueMessage;
 import cn.lili.rocketmq.tags.OtherTagsEnum;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
-
 import java.util.ArrayList;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 消息发送
@@ -32,28 +31,25 @@ import java.util.List;
  * @since 2020/12/9
  */
 @Component
+@RequiredArgsConstructor
 public class NoticeSendMessageListener {
 
     /**
      * 店铺消息
      */
-    @Autowired
-    private StoreMessageService storeMessageService;
+    private final StoreMessageService storeMessageService;
     /**
      * 客户消息
      */
-    @Autowired
-    private MemberMessageService memberMessageService;
+    private final MemberMessageService memberMessageService;
     /**
      * 店铺
      */
-    @Autowired
-    private StoreService storeService;
+    private final StoreService storeService;
     /**
      * 客户
      */
-    @Autowired
-    private MemberService memberService;
+    private final MemberService memberService;
 
     public void onMessage(QueueMessage messageExt) {
         // 忽略已下线或未知任务，避免旧队列消息反复重试。
@@ -75,7 +71,7 @@ public class NoticeSendMessageListener {
      */
     private void saveStoreMessage(Message message) {
         List<StoreMessage> list = new ArrayList<>();
-        //发送全部商家情况
+        // 发送全部商家情况
         if ("ALL".equals(message.getMessageRange())) {
             List<Store> storeList = storeService.list(new QueryWrapper<Store>().eq("store_disable", "OPEN"));
             storeList.forEach(item -> {
@@ -89,7 +85,7 @@ public class NoticeSendMessageListener {
                 list.add(storeMessage);
             });
         } else {
-            //发送给指定商家情况
+            // 发送给指定商家情况
             int i = 0;
             for (String str : message.getUserIds()) {
                 StoreMessage storeMessage = new StoreMessage();
@@ -104,7 +100,7 @@ public class NoticeSendMessageListener {
             }
         }
         if (list.size() > 0) {
-            //执行保存
+            // 执行保存
             storeMessageService.save(list);
         }
     }
@@ -116,14 +112,14 @@ public class NoticeSendMessageListener {
      */
     private void saveMemberMessage(Message message) {
         List<MemberMessage> list = new ArrayList<>();
-        //如果是给所有客户发送消息
+        // 如果是给所有客户发送消息
         if ("ALL".equals(message.getMessageRange())) {
-            //查询所有客户总数，因为客户总数比较大 如果一次性查出来会占用数据库资源，所以要分页查询
+            // 查询所有客户总数，因为客户总数比较大 如果一次性查出来会占用数据库资源，所以要分页查询
             MemberSearchVO memberSearchVO = new MemberSearchVO();
             memberSearchVO.setDisabled(SwitchEnum.OPEN.name());
             long memberNum = memberService.getMemberNum(memberSearchVO);
-            //构建分页查询参数
-            //100条查一次
+            // 构建分页查询参数
+            // 100条查一次
             int pageSize = 100;
             int pageCount;
             pageCount = (int) (memberNum / pageSize);
@@ -133,7 +129,7 @@ public class NoticeSendMessageListener {
                 pageVO.setPageSize(pageSize);
                 pageVO.setPageNumber(i);
                 IPage<MemberVO> page = memberService.getMemberPage(memberSearchVO, pageVO);
-                //循环要保存的信息
+                // 循环要保存的信息
                 page.getRecords().forEach(item -> {
                     MemberMessage memberMessage = new MemberMessage();
                     memberMessage.setContent(message.getContent());
@@ -147,7 +143,7 @@ public class NoticeSendMessageListener {
             }
 
         } else {
-            //如果是给指定客户发送消息
+            // 如果是给指定客户发送消息
             int i = 0;
             for (String str : message.getUserIds()) {
                 MemberMessage memberMessage = new MemberMessage();
@@ -162,11 +158,8 @@ public class NoticeSendMessageListener {
             }
         }
         if (list.size() > 0) {
-            //执行保存
+            // 执行保存
             memberMessageService.save(list);
         }
-
     }
-
-
 }

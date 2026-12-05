@@ -10,9 +10,9 @@ import cn.lili.modules.promotion.entity.dto.search.GiftCardCashCreateBatchSearch
 import cn.lili.modules.promotion.entity.dto.search.GiftCardCashCredentialSearchParams;
 import cn.lili.modules.promotion.entity.dto.search.GiftCardCashIssueBatchSearchParams;
 import cn.lili.modules.promotion.entity.dto.search.GiftCardUsageRecordSearchParams;
-import cn.lili.modules.promotion.entity.vos.GiftCardCashCredentialVO;
 import cn.lili.modules.promotion.entity.vos.GiftCardCashActivityVO;
 import cn.lili.modules.promotion.entity.vos.GiftCardCashCreateBatchVO;
+import cn.lili.modules.promotion.entity.vos.GiftCardCashCredentialVO;
 import cn.lili.modules.promotion.entity.vos.GiftCardCashIssueBatchVO;
 import cn.lili.modules.promotion.entity.vos.GiftCardUsageRecordVO;
 import cn.lili.modules.promotion.service.GiftCardCashService;
@@ -22,7 +22,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -36,10 +36,10 @@ import org.springframework.web.multipart.MultipartFile;
 @RestController
 @Tag(name = "管理端,礼品卡接口")
 @RequestMapping("/manager/promotion/giftCardCash")
+@RequiredArgsConstructor
 public class GiftCardCashManagerController {
 
-    @Autowired
-    private GiftCardCashService giftCardCashService;
+    private final GiftCardCashService giftCardCashService;
 
     @Operation(description = "新建礼品卡活动")
     @PostMapping(value = "/activity", consumes = MediaType.APPLICATION_JSON_VALUE)
@@ -58,7 +58,8 @@ public class GiftCardCashManagerController {
 
     @Operation(description = "删除礼品卡活动（无制卡批次且无凭证时允许）")
     @DeleteMapping("/activity/{id}")
-    public ResultMessage<Object> deleteActivity(@Parameter(description = "活动ID", required = true) @PathVariable String id) {
+    public ResultMessage<Object> deleteActivity(
+            @Parameter(description = "活动ID", required = true) @PathVariable String id) {
         giftCardCashService.deleteActivity(id);
         return ResultUtil.success();
     }
@@ -71,7 +72,8 @@ public class GiftCardCashManagerController {
 
     @Operation(description = "礼品卡-制卡活动分页列表")
     @GetMapping("/activity")
-    public ResultMessage<IPage<GiftCardCashActivityVO>> pageActivity(GiftCardCashActivitySearchParams params, PageVO page) {
+    public ResultMessage<IPage<GiftCardCashActivityVO>> pageActivity(
+            GiftCardCashActivitySearchParams params, PageVO page) {
         return ResultUtil.data(giftCardCashService.pageActivity(params, page));
     }
 
@@ -86,25 +88,29 @@ public class GiftCardCashManagerController {
 
     @Operation(description = "礼品卡-制卡批次分页")
     @GetMapping("/createBatch")
-    public ResultMessage<IPage<GiftCardCashCreateBatchVO>> pageCreateBatch(GiftCardCashCreateBatchSearchParams params, PageVO page) {
+    public ResultMessage<IPage<GiftCardCashCreateBatchVO>> pageCreateBatch(
+            GiftCardCashCreateBatchSearchParams params, PageVO page) {
         return ResultUtil.data(giftCardCashService.pageCreateBatch(params, page));
     }
 
     @Operation(description = "卡密凭证分页（平台库存+会员资产）")
     @GetMapping("/credential")
-    public ResultMessage<IPage<GiftCardCashCredentialVO>> pageCredential(GiftCardCashCredentialSearchParams params, PageVO page) {
+    public ResultMessage<IPage<GiftCardCashCredentialVO>> pageCredential(
+            GiftCardCashCredentialSearchParams params, PageVO page) {
         return ResultUtil.data(giftCardCashService.pageCredential(params, page));
     }
 
     @Operation(description = "礼品卡-发卡/发送记录分页")
     @GetMapping("/issueBatch")
-    public ResultMessage<IPage<GiftCardCashIssueBatchVO>> pageIssueBatch(GiftCardCashIssueBatchSearchParams params, PageVO page) {
+    public ResultMessage<IPage<GiftCardCashIssueBatchVO>> pageIssueBatch(
+            GiftCardCashIssueBatchSearchParams params, PageVO page) {
         return ResultUtil.data(giftCardCashService.pageIssueBatch(params, page));
     }
 
     @Operation(description = "礼品卡使用记录分页")
     @GetMapping("/usageRecord")
-    public ResultMessage<IPage<GiftCardUsageRecordVO>> pageUsageRecord(GiftCardUsageRecordSearchParams params, PageVO page) {
+    public ResultMessage<IPage<GiftCardUsageRecordVO>> pageUsageRecord(
+            GiftCardUsageRecordSearchParams params, PageVO page) {
         return ResultUtil.data(giftCardCashService.pageUsageRecord(params, page));
     }
 

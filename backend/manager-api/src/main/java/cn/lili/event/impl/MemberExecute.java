@@ -9,8 +9,8 @@ import cn.lili.modules.connect.service.ConnectService;
 import cn.lili.modules.member.entity.dos.Member;
 import cn.lili.modules.member.service.MemberService;
 import cn.lili.modules.system.service.SettingService;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 /**
@@ -23,13 +23,11 @@ import org.springframework.stereotype.Service;
  */
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class MemberExecute implements MemberLoginEvent, MemberConnectLoginEvent {
-    @Autowired
-    private MemberService memberService;
-    @Autowired
-    private ConnectService connectService;
-    @Autowired
-    private SettingService settingService;
+    private final MemberService memberService;
+    private final ConnectService connectService;
+    private final SettingService settingService;
 
     @Override
     public void memberLogin(Member member) {
@@ -38,21 +36,23 @@ public class MemberExecute implements MemberLoginEvent, MemberConnectLoginEvent 
 
     @Override
     public void memberConnectLogin(Member member, ConnectAuthUser authUser) {
-        //保存UnionID
+        // 保存UnionID
         if (StrUtil.isNotBlank(authUser.getToken().getUnionId())) {
-            connectService.loginBindUser(member.getId(), authUser.getToken().getUnionId(), authUser.getSource().name());
+            connectService.loginBindUser(
+                    member.getId(),
+                    authUser.getToken().getUnionId(),
+                    authUser.getSource().name());
         }
-        //保存OpenID
+        // 保存OpenID
         if (StrUtil.isNotBlank(authUser.getUuid())) {
             SourceEnum sourceEnum = SourceEnum.getSourceEnum(authUser.getSource(), authUser.getType());
             if (!StrUtil.equals(authUser.getUuid(), authUser.getToken().getUnionId())) {
                 connectService.loginBindUser(member.getId(), authUser.getUuid(), sourceEnum.name());
             }
         }
-        //保存手机号，判断用户是否存手机号，如果不存在则保存手机号
-        if (StrUtil.isNotBlank(authUser.getPhone())&&StrUtil.isBlank(member.getMobile())) {
-            memberService.changeMobile(member.getId(),member.getMobile());
+        // 保存手机号，判断用户是否存手机号，如果不存在则保存手机号
+        if (StrUtil.isNotBlank(authUser.getPhone()) && StrUtil.isBlank(member.getMobile())) {
+            memberService.changeMobile(member.getId(), member.getMobile());
         }
-
     }
 }

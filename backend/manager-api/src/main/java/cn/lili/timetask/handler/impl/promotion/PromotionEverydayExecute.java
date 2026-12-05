@@ -1,6 +1,7 @@
 package cn.lili.timetask.handler.impl.promotion;
 
 import cn.lili.common.enums.PromotionTypeEnum;
+import cn.lili.common.utils.SettingValues;
 import cn.lili.modules.promotion.entity.dos.Seckill;
 import cn.lili.modules.promotion.service.SeckillService;
 import cn.lili.modules.promotion.tools.PromotionTools;
@@ -8,10 +9,9 @@ import cn.lili.modules.system.entity.dto.SeckillSetting;
 import cn.lili.modules.system.entity.enums.SettingEnum;
 import cn.lili.modules.system.service.SettingService;
 import cn.lili.timetask.handler.EveryDayExecute;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
-import cn.lili.common.utils.SettingValues;
 
 /**
  * 促销活动每日定时器
@@ -21,15 +21,14 @@ import cn.lili.common.utils.SettingValues;
  */
 @Slf4j
 @Component
+@RequiredArgsConstructor
 public class PromotionEverydayExecute implements EveryDayExecute {
 
-    @Autowired
-    private SettingService settingService;
+    private final SettingService settingService;
     /**
      * 秒杀活动
      */
-    @Autowired
-    private SeckillService seckillService;
+    private final SeckillService seckillService;
 
     /**
      * 将已过期的促销活动置为结束
@@ -49,7 +48,8 @@ public class PromotionEverydayExecute implements EveryDayExecute {
      * 添加明天后的秒杀活动
      */
     private void addSeckill() {
-        SeckillSetting seckillSetting = SettingValues.optional(settingService, SettingEnum.SECKILL_SETTING, SeckillSetting.class);
+        SeckillSetting seckillSetting =
+                SettingValues.optional(settingService, SettingEnum.SECKILL_SETTING, SeckillSetting.class);
         if (seckillSetting == null) {
             log.warn("未配置秒杀设置，跳过今日秒杀活动生成");
             return;
@@ -59,9 +59,15 @@ public class PromotionEverydayExecute implements EveryDayExecute {
             Seckill seckill = new Seckill(i, seckillSetting.getHours(), seckillSetting.getSeckillRule());
             seckill.setApplyEndTime(null);
 
-            //如果已经存在促销，则不再次保存
-            if (seckillService.list(
-                    PromotionTools.checkActiveTime(seckill.getStartTime(), seckill.getEndTime(), PromotionTypeEnum.SECKILL, null, seckill.getId())).isEmpty()) {
+            // 如果已经存在促销，则不再次保存
+            if (seckillService
+                    .list(PromotionTools.checkActiveTime(
+                            seckill.getStartTime(),
+                            seckill.getEndTime(),
+                            PromotionTypeEnum.SECKILL,
+                            null,
+                            seckill.getId()))
+                    .isEmpty()) {
                 boolean result = seckillService.savePromotions(seckill);
                 log.info("生成秒杀活动参数：{},结果：{}", seckill, result);
             }

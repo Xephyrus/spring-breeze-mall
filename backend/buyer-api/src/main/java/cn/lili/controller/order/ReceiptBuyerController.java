@@ -16,11 +16,10 @@ import cn.lili.modules.order.order.service.ReceiptService;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
-
 import jakarta.validation.Valid;
 import java.util.Objects;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 买家端,发票接口
@@ -31,10 +30,10 @@ import java.util.Objects;
 @RestController
 @Tag(name = "买家端,发票接口")
 @RequestMapping("/buyer/trade/receipt")
+@RequiredArgsConstructor
 public class ReceiptBuyerController {
 
-    @Autowired
-    private ReceiptService receiptService;
+    private final ReceiptService receiptService;
 
     @Operation(summary = "获取发票详情")
     @GetMapping("/{id}")
@@ -74,5 +73,4 @@ public class ReceiptBuyerController {
         receipt.setMemberName(currentUser.getUsername());
         return ResultUtil.data(receiptService.saveReceipt(receipt));
     }
-
 }

@@ -1,8 +1,8 @@
 package cn.lili.controller.seller.procurement;
 
 import cn.lili.common.enums.ResultUtil;
-import cn.lili.common.vo.ResultMessage;
 import cn.lili.common.security.OperationalJudgment;
+import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.procurement.entity.dos.ProcurementInbound;
 import cn.lili.modules.procurement.entity.dos.ProcurementInboundItem;
 import cn.lili.modules.procurement.entity.dto.ProcurementInboundCreateDTO;
@@ -14,10 +14,9 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
-
 import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 店铺端采购入库接口
@@ -28,12 +27,11 @@ import java.util.List;
 @Tag(name = "店铺端,采购入库接口")
 @RestController
 @RequestMapping("/store/procurement/inbound")
+@RequiredArgsConstructor
 public class ProcurementInboundStoreController {
 
-    @Autowired
-    private ProcurementInboundService procurementInboundService;
-    @Autowired
-    private ProcurementInboundItemService procurementInboundItemService;
+    private final ProcurementInboundService procurementInboundService;
+    private final ProcurementInboundItemService procurementInboundItemService;
 
     @Operation(summary = "创建入库单")
     @PostMapping

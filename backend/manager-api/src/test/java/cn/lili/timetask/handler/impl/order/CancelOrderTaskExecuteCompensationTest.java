@@ -1,5 +1,16 @@
 package cn.lili.timetask.handler.impl.order;
 
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import cn.lili.common.exception.ServiceException;
 import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.order.order.entity.enums.OrderStatusEnum;
@@ -12,17 +23,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
-
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyBoolean;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.argThat;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 /**
  * 超时关单补偿查单逻辑测试
@@ -40,7 +40,7 @@ class CancelOrderTaskExecuteCompensationTest {
 
     @BeforeEach
     void setUp() {
-        taskExecute = new CancelOrderTaskExecute();
+        taskExecute = new CancelOrderTaskExecute(null, null, null, null);
         orderService = mock(OrderService.class);
         cashierSupport = mock(CashierSupport.class);
         paymentService = mock(PaymentService.class);
@@ -77,12 +77,11 @@ class CancelOrderTaskExecuteCompensationTest {
         taskExecute.handleUnpaidOrderCancel(order);
 
         // 验证补单被触发
-        verify(paymentService).success(argThat(params ->
-                "recv-wx-999".equals(params.getReceivableNo())
+        verify(paymentService)
+                .success(argThat(params -> "recv-wx-999".equals(params.getReceivableNo())
                         && PaymentMethodEnum.WECHAT.name().equals(params.getPaymentMethod())
                         && Double.valueOf(88.0).equals(params.getPrice())
-                        && "O1001".equals(params.getPayParam().getSn())
-        ));
+                        && "O1001".equals(params.getPayParam().getSn())));
 
         // 验证系统关单未执行
         verify(orderService, never()).systemCancel(anyString(), anyString(), anyBoolean());
@@ -139,8 +138,7 @@ class CancelOrderTaskExecuteCompensationTest {
         when(cashierSupport.query(eq(PaymentMethodEnum.WECHAT), eq("pay-1003")))
                 .thenThrow(new ServiceException("微信接口网络超时"));
 
-        assertThatThrownBy(() -> taskExecute.handleUnpaidOrderCancel(order))
-                .isInstanceOf(ServiceException.class);
+        assertThatThrownBy(() -> taskExecute.handleUnpaidOrderCancel(order)).isInstanceOf(ServiceException.class);
 
         // 验证系统取消未被执行
         verify(orderService, never()).systemCancel(anyString(), anyString(), anyBoolean());

@@ -13,12 +13,11 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
-
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import java.util.Objects;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 店铺端,页面设置管理接口
@@ -29,16 +28,17 @@ import java.util.Objects;
 @RestController
 @Tag(name = "店铺端,页面设置管理接口")
 @RequestMapping("/store/settings/pageData")
+@RequiredArgsConstructor
 public class PageDataStoreController {
 
-    @Autowired
-    private PageDataService pageDataService;
+    private final PageDataService pageDataService;
 
     @Operation(description = "页面列表")
     @Parameter(name = "pageClientType", description = "客户端类型", required = true)
     @Parameter(name = "pageVO", description = "分页VO")
     @GetMapping("/{pageClientType}/pageDataList")
-    public ResultMessage<IPage<PageDataListVO>> pageDataList(@PathVariable String pageClientType, @Valid PageVO pageVO) {
+    public ResultMessage<IPage<PageDataListVO>> pageDataList(
+            @PathVariable String pageClientType, @Valid PageVO pageVO) {
         String storeId = Objects.requireNonNull(UserContext.getCurrentUser()).getStoreId();
         PageDataDTO pageDataDTO = new PageDataDTO();
         pageDataDTO.setPageType(PageEnum.STORE.name());
@@ -51,15 +51,16 @@ public class PageDataStoreController {
     @Parameter(name = "id", description = "页面ID", required = true)
     @GetMapping("/{id}")
     public ResultMessage<PageData> getPageData(@PathVariable String id) {
-        //查询当前店铺下的页面数据
-        PageData pageData = pageDataService.getStorePageData(UserContext.getCurrentUser().getStoreId(), id);
+        // 查询当前店铺下的页面数据
+        PageData pageData =
+                pageDataService.getStorePageData(UserContext.getCurrentUser().getStoreId(), id);
         return ResultUtil.data(pageData);
     }
 
     @Operation(description = "添加页面")
     @PostMapping("/save")
     public ResultMessage<PageData> addPageData(@Valid PageData pageData) {
-        //添加店铺类型，填写店铺ID
+        // 添加店铺类型，填写店铺ID
         pageData.setPageType(PageEnum.STORE.name());
         pageData.setNum(UserContext.getCurrentUser().getStoreId());
         return ResultUtil.data(pageDataService.addPageData(pageData));
@@ -72,12 +73,11 @@ public class PageDataStoreController {
     public ResultMessage<PageData> updatePageData(@Valid PageData pageData, @NotNull @PathVariable String id) {
         this.checkAuthority(id);
         pageData.setId(id);
-        //添加店铺类型，填写店铺ID
+        // 添加店铺类型，填写店铺ID
         pageData.setPageType(PageEnum.STORE.name());
         pageData.setNum(UserContext.getCurrentUser().getStoreId());
         return ResultUtil.data(pageDataService.updatePageData(pageData));
     }
-
 
     @Operation(description = "发布页面")
     @Parameter(name = "id", description = "页面ID", required = true)
@@ -94,7 +94,6 @@ public class PageDataStoreController {
         this.checkAuthority(id);
         return ResultUtil.data(pageDataService.removePageData(id));
     }
-
 
     /**
      * 店铺权限判定

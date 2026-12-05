@@ -4,6 +4,7 @@ import cn.hutool.core.date.DateTime;
 import cn.hutool.core.date.DateUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.utils.SettingValues;
 import cn.lili.modules.member.entity.dto.MemberEvaluationDTO;
 import cn.lili.modules.member.entity.enums.EvaluationGradeEnum;
 import cn.lili.modules.member.service.MemberEvaluationService;
@@ -26,13 +27,11 @@ import cn.lili.modules.system.service.SettingService;
 import cn.lili.timetask.handler.EveryDayExecute;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
-
 import java.util.List;
 import java.util.stream.Collectors;
-import cn.lili.common.utils.SettingValues;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
 
 /**
  * 订单每日维护：自动收货、评价、售后关闭与最终购物积分结算，以及分账和账单处理。
@@ -42,23 +41,16 @@ import cn.lili.common.utils.SettingValues;
  **/
 @Slf4j
 @Component
-
+@RequiredArgsConstructor
 public class OrderEveryDayTaskExecute implements EveryDayExecute {
 
-    @Autowired
-    private OrderService orderService;
-    @Autowired
-    private OrderItemService orderItemService;
-    @Autowired
-    private SettingService settingService;
-    @Autowired
-    private MemberEvaluationService memberEvaluationService;
-    @Autowired
-    private StoreFlowService storeFlowService;
-    @Autowired
-    private BillService billService;
-    @Autowired
-    private StoreDetailService storeDetailService;
+    private final OrderService orderService;
+    private final OrderItemService orderItemService;
+    private final SettingService settingService;
+    private final MemberEvaluationService memberEvaluationService;
+    private final StoreFlowService storeFlowService;
+    private final BillService billService;
+    private final StoreDetailService storeDetailService;
 
     /**
      * 执行每日任务
@@ -66,51 +58,51 @@ public class OrderEveryDayTaskExecute implements EveryDayExecute {
     @Override
     public void execute() {
 
-        //订单设置
-        OrderSetting orderSetting = SettingValues.optional(settingService, SettingEnum.ORDER_SETTING, OrderSetting.class);
+        // 订单设置
+        OrderSetting orderSetting =
+                SettingValues.optional(settingService, SettingEnum.ORDER_SETTING, OrderSetting.class);
         if (orderSetting == null) {
             throw new ServiceException(ResultCode.ORDER_SETTING_ERROR);
         }
 
         try {
-            //自动确认收货
+            // 自动确认收货
             completedOrder(orderSetting);
         } catch (Exception e) {
             log.error(e.getMessage(), e);
         }
         try {
-            //自动好评
+            // 自动好评
             memberEvaluation(orderSetting);
         } catch (Exception e) {
             log.error(e.getMessage(), e);
         }
         try {
-            //关闭允许售后申请
+            // 关闭允许售后申请
             this.closeAfterSale(orderSetting);
         } catch (Exception e) {
             log.error(e.getMessage(), e);
         }
         try {
-            //关闭允许投诉
+            // 关闭允许投诉
             closeComplaint(orderSetting);
         } catch (Exception e) {
             log.error(e.getMessage(), e);
         }
 
-        //修改分账状态
+        // 修改分账状态
         try {
             storeFlowService.updateProfitSharingStatus();
         } catch (Exception e) {
             log.error("修改分账状态失败", e);
         }
 
-        //生成店铺结算单
+        // 生成店铺结算单
         try {
             createBill();
         } catch (Exception e) {
             log.error("生成店铺结算单", e);
         }
-
     }
 
     /**
@@ -159,7 +151,8 @@ public class OrderEveryDayTaskExecute implements EveryDayExecute {
      * 读取订单系统配置，配置缺失时抛出异常。
      */
     private OrderSetting getOrderSetting() {
-        OrderSetting orderSetting = SettingValues.optional(settingService, SettingEnum.ORDER_SETTING, OrderSetting.class);
+        OrderSetting orderSetting =
+                SettingValues.optional(settingService, SettingEnum.ORDER_SETTING, OrderSetting.class);
         if (orderSetting == null) {
             throw new ServiceException(ResultCode.ORDER_SETTING_ERROR);
         }
@@ -173,17 +166,17 @@ public class OrderEveryDayTaskExecute implements EveryDayExecute {
      */
     private void completedOrder(OrderSetting orderSetting) {
 
-        //订单自动收货时间 = 当前时间 - 自动收货时间天数
+        // 订单自动收货时间 = 当前时间 - 自动收货时间天数
         DateTime receiveTime = DateUtil.offsetDay(DateUtil.date(), -orderSetting.getAutoReceive());
         LambdaQueryWrapper<Order> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.eq(Order::getOrderStatus, OrderStatusEnum.DELIVERED.name());
 
-        //订单发货时间 >= 订单自动收货时间
+        // 订单发货时间 >= 订单自动收货时间
         queryWrapper.le(Order::getLogisticsTime, receiveTime);
         List<Order> list = orderService.list(queryWrapper);
 
         try {
-            //判断是否有符合条件的订单，进行订单完成处理
+            // 判断是否有符合条件的订单，进行订单完成处理
             if (!list.isEmpty()) {
                 List<String> receiveSnList = list.stream().map(Order::getSn).collect(Collectors.toList());
                 for (String orderSn : receiveSnList) {
@@ -201,16 +194,17 @@ public class OrderEveryDayTaskExecute implements EveryDayExecute {
      * @param orderSetting 订单设置
      */
     private void memberEvaluation(OrderSetting orderSetting) {
-        //订单自动收货时间 = 当前时间 - 自动收货时间天数
+        // 订单自动收货时间 = 当前时间 - 自动收货时间天数
         DateTime receiveTime = DateUtil.offsetDay(DateUtil.date(), -orderSetting.getAutoEvaluation());
 
-        //订单完成时间 <= 订单自动好评时间
-        OrderItemOperationDTO orderItemOperationDTO =
-                OrderItemOperationDTO.builder().receiveTime(receiveTime).commentStatus(CommentStatusEnum.UNFINISHED.name())
-                        .build();
+        // 订单完成时间 <= 订单自动好评时间
+        OrderItemOperationDTO orderItemOperationDTO = OrderItemOperationDTO.builder()
+                .receiveTime(receiveTime)
+                .commentStatus(CommentStatusEnum.UNFINISHED.name())
+                .build();
         List<OrderItem> orderItems = orderItemService.waitOperationOrderItem(orderItemOperationDTO);
 
-        //判断是否有符合条件的订单，进行自动评价处理
+        // 判断是否有符合条件的订单，进行自动评价处理
         if (!orderItems.isEmpty()) {
             for (OrderItem orderItem : orderItems) {
                 MemberEvaluationDTO memberEvaluationDTO = new MemberEvaluationDTO();
@@ -240,12 +234,11 @@ public class OrderEveryDayTaskExecute implements EveryDayExecute {
      * @param orderSetting 订单设置
      */
     public void closeAfterSale(OrderSetting orderSetting) {
-        //订单关闭售后申请时间 = 当前时间 - 自动关闭售后申请天数
+        // 订单关闭售后申请时间 = 当前时间 - 自动关闭售后申请天数
         DateTime receiveTime = DateUtil.offsetDay(DateUtil.date(), -orderSetting.getCloseAfterSale());
 
-        //关闭售后订单=未售后订单+小于订单关闭售后申请时间
+        // 关闭售后订单=未售后订单+小于订单关闭售后申请时间
         orderItemService.expiredAfterSaleStatus(receiveTime);
-
     }
 
     /**
@@ -255,31 +248,33 @@ public class OrderEveryDayTaskExecute implements EveryDayExecute {
      */
     private void closeComplaint(OrderSetting orderSetting) {
 
-        //为0则不限制
+        // 为0则不限制
         if (orderSetting.getCloseComplaint() == null || orderSetting.getCloseComplaint() == 0) {
             return;
         }
-        //订单关闭交易投诉申请时间 = 当前时间 - 自动关闭交易投诉申请天数
+        // 订单关闭交易投诉申请时间 = 当前时间 - 自动关闭交易投诉申请天数
         DateTime receiveTime = DateUtil.offsetDay(DateUtil.date(), -orderSetting.getCloseComplaint());
 
-        //关闭售后订单=未售后订单+小于订单关闭售后申请时间
-        OrderItemOperationDTO build = OrderItemOperationDTO.builder().receiveTime(receiveTime)
-                .complainStatus(OrderComplaintStatusEnum.NO_APPLY.name()).build();
+        // 关闭售后订单=未售后订单+小于订单关闭售后申请时间
+        OrderItemOperationDTO build = OrderItemOperationDTO.builder()
+                .receiveTime(receiveTime)
+                .complainStatus(OrderComplaintStatusEnum.NO_APPLY.name())
+                .build();
         List<OrderItem> orderItems = orderItemService.waitOperationOrderItem(build);
 
-        //判断是否有符合条件的订单，关闭允许售后申请处理
+        // 判断是否有符合条件的订单，关闭允许售后申请处理
         if (!orderItems.isEmpty()) {
 
-            //获取订单货物ID
-            List<String> orderItemIdList = orderItems.stream().map(OrderItem::getId).collect(Collectors.toList());
+            // 获取订单货物ID
+            List<String> orderItemIdList =
+                    orderItems.stream().map(OrderItem::getId).collect(Collectors.toList());
 
-            //修改订单投诉状态
-            LambdaUpdateWrapper<OrderItem> lambdaUpdateWrapper =
-                    new LambdaUpdateWrapper<OrderItem>().set(OrderItem::getComplainStatus,
-                            OrderItemAfterSaleStatusEnum.EXPIRED.name()).in(OrderItem::getId, orderItemIdList);
+            // 修改订单投诉状态
+            LambdaUpdateWrapper<OrderItem> lambdaUpdateWrapper = new LambdaUpdateWrapper<OrderItem>()
+                    .set(OrderItem::getComplainStatus, OrderItemAfterSaleStatusEnum.EXPIRED.name())
+                    .in(OrderItem::getId, orderItemIdList);
             orderItemService.update(lambdaUpdateWrapper);
         }
-
     }
 
     /**
@@ -288,15 +283,15 @@ public class OrderEveryDayTaskExecute implements EveryDayExecute {
      * 3.记录商家结算日
      */
     private void createBill() {
-        //获取当前天数
+        // 获取当前天数
         int day = DateUtil.date().dayOfMonth();
 
-        //获取待结算商家列表
+        // 获取待结算商家列表
         List<StoreSettlementDay> storeList = storeDetailService.getSettlementStore(day);
 
-        //获取当前时间
+        // 获取当前时间
         DateTime endTime = DateUtil.date();
-        //批量商家结算
+        // 批量商家结算
         for (StoreSettlementDay storeSettlementDay : storeList) {
             String storeId = storeSettlementDay.getStoreId();
             // 先条件推进结算日：多实例/手工触发同时跑时，只有一个实例能抢到并生成结算单
@@ -305,7 +300,7 @@ public class OrderEveryDayTaskExecute implements EveryDayExecute {
                 continue;
             }
             try {
-                //生成结算单（内部还会按「店铺+周期起点」再幂等一次，防崩溃重跑）
+                // 生成结算单（内部还会按「店铺+周期起点」再幂等一次，防崩溃重跑）
                 billService.createBill(storeId, storeSettlementDay.getSettlementDay(), endTime);
             } catch (RuntimeException e) {
                 // 建单失败要把结算日退回去，保证下一轮还能补这张结算单
@@ -314,5 +309,4 @@ public class OrderEveryDayTaskExecute implements EveryDayExecute {
             }
         }
     }
-
 }

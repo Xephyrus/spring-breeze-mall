@@ -72,7 +72,8 @@ JDK 25 工具链验证结论（踩坑记录）：
 | payment / appointment / wallet / procurement / im / verification / sms / wxchannels / message / page / stock / system | 12 个域合计 **51 文件 / 170 字段** 完成（同上，先扫过懒初始化，命中的都是业务判空） |
 | promotion | **20 文件 / 91 字段** 完成；`AbstractPromotionsServiceImpl` 抽象基类保留字段注入（子类无法自动转发 super 参数，需另行设计），`LotteryServiceImpl` 保留构造器上的 `@Autowired`（两个构造器，必须显式指定） |
 | connect / finance / file / search / logistics | 5 个域合计 **7 文件 / 20 字段** 完成；`GoodsSearchServiceImpl` 手写构造器扩到 5 参，`Kdniao/Kuaidi100Plugin` 去掉单构造器上多余的 `@Autowired` |
-| 全仓库 @Autowired | 1521 → **1000** |
+| **Controller 批（manager / buyer / im）** | **305 文件 / 552 字段** 完成：249 个控制器 + api 模块其它类；同时把 `AbstractDelayQueueListen` 改成 protected 构造器 + 子类 `super(cache)` |
+| 全仓库 @Autowired（主代码） | 1521 → **409**（另有 35 处在测试类里，属 `@SpringBootTest` 正常用法，不在范围） |
 
 ### S1 进度：goods 域
 

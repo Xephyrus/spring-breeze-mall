@@ -6,16 +6,14 @@ import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.system.entity.dos.AppVersion;
 import cn.lili.modules.system.service.AppVersionService;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import org.springframework.beans.factory.annotation.Autowired;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.tags.Tag;
-
-
 
 /**
  * 买家端,APP版本
@@ -26,11 +24,10 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @RestController
 @Tag(name = "买家端,APP版本接口")
 @RequestMapping("/buyer/other/appVersion")
+@RequiredArgsConstructor
 public class AppVersionBuyerController {
 
-    @Autowired
-    private AppVersionService appVersionService;
-
+    private final AppVersionService appVersionService;
 
     @Operation(description = "获取版本号")
     @Parameter(name = "appType", description = "app类型", required = true)

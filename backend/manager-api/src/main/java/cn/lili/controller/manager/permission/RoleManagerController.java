@@ -9,11 +9,9 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
-
 import java.util.List;
-
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 管理端,角色管理接口
@@ -24,9 +22,9 @@ import java.util.List;
 @RestController
 @Tag(name = "管理端,角色管理接口")
 @RequestMapping("/manager/permission/role")
+@RequiredArgsConstructor
 public class RoleManagerController {
-    @Autowired
-    private RoleService roleService;
+    private final RoleService roleService;
 
     @Operation(description = "添加角色")
     @PostMapping
@@ -61,6 +59,4 @@ public class RoleManagerController {
         roleService.deleteRoles(ids);
         return ResultUtil.success();
     }
-
-
 }

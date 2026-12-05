@@ -1,11 +1,11 @@
 package cn.lili.timetask.handler.impl.order;
 
+import static org.mockito.Mockito.*;
+
 import cn.lili.modules.order.order.service.OrderItemService;
 import cn.lili.modules.system.entity.dto.OrderSetting;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
-
-import static org.mockito.Mockito.*;
 
 /**
  * 验证关闭售后入口只更新售后状态，积分交由后续交易完结入口处理。
@@ -19,7 +19,7 @@ class ShoppingPointClosureTaskTest {
      */
     @Test
     void closesEntriesWithoutPointScanning() {
-        var task = new OrderEveryDayTaskExecute();
+        var task = new OrderEveryDayTaskExecute(null, null, null, null, null, null, null);
         var items = mock(OrderItemService.class);
         ReflectionTestUtils.setField(task, "orderItemService", items);
         var setting = new OrderSetting();

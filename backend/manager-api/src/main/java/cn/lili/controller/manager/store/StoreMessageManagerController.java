@@ -10,11 +10,10 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
 
 /**
  * 管理端,店铺消息管理接口
@@ -25,19 +24,17 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @Tag(name = "管理端,店铺消息管理接口")
 @RequestMapping("/manager/other/storeMessage")
+@RequiredArgsConstructor
 public class StoreMessageManagerController {
 
-    @Autowired
-    private StoreMessageService storeMessageService;
+    private final StoreMessageService storeMessageService;
 
     @GetMapping
     @Operation(summary = "多条件分页获取")
     @Parameter(name = "storeMessageQueryVO", description = "店铺消息查询参数", required = true)
     @Parameter(name = "pageVo", description = "分页参数", required = true)
-    public ResultMessage<IPage<StoreMessage>> getByCondition(StoreMessageQueryVO storeMessageQueryVO,
-                                                             PageVO pageVo) {
+    public ResultMessage<IPage<StoreMessage>> getByCondition(StoreMessageQueryVO storeMessageQueryVO, PageVO pageVo) {
         IPage<StoreMessage> page = storeMessageService.getPage(storeMessageQueryVO, pageVo);
         return ResultUtil.data(page);
     }
-
 }

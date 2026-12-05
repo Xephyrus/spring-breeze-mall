@@ -13,7 +13,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -25,13 +25,13 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @Tag(name = "买家端,客户站内消息接口")
 @RequestMapping("/buyer/message/member")
+@RequiredArgsConstructor
 public class MemberMessageBuyerController {
 
     /**
      * 客户站内消息
      */
-    @Autowired
-    private MemberMessageService memberMessageService;
+    private final MemberMessageService memberMessageService;
 
     @Operation(summary = "分页获取客户站内消息")
     @GetMapping
@@ -63,6 +63,4 @@ public class MemberMessageBuyerController {
         OperationalJudgment.judgment(memberMessageService.getById(messageId));
         return ResultUtil.data(memberMessageService.editStatus(MessageStatusEnum.ALREADY_REMOVE.name(), messageId));
     }
-
-
 }

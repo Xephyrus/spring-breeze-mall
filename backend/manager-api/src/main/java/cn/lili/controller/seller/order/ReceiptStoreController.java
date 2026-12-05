@@ -15,11 +15,10 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
 import jakarta.validation.Valid;
-
 import java.util.Objects;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 店铺端,发票接口
@@ -30,13 +29,12 @@ import java.util.Objects;
 @RestController
 @Tag(name = "店铺端,发票接口")
 @RequestMapping("/store/trade/receipt")
+@RequiredArgsConstructor
 public class ReceiptStoreController {
 
-    @Autowired
-    private ReceiptService receiptService;
+    private final ReceiptService receiptService;
 
-    @Autowired
-    private OrderService orderService;
+    private final OrderService orderService;
 
     @Operation(description = "分页获取")
     @Parameter(name = "page", description = "分页参数")
@@ -70,5 +68,4 @@ public class ReceiptStoreController {
         OperationalJudgment.judgment(orderService.getBySn(orderSn));
         return ResultUtil.data(receiptService.getByOrderSn(orderSn));
     }
-
 }

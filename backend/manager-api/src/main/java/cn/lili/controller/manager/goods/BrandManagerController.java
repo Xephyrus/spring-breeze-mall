@@ -1,9 +1,8 @@
 package cn.lili.controller.manager.goods;
 
-
 import cn.lili.common.enums.ResultCode;
-import cn.lili.common.exception.ServiceException;
 import cn.lili.common.enums.ResultUtil;
+import cn.lili.common.exception.ServiceException;
 import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.goods.entity.dos.Brand;
 import cn.lili.modules.goods.entity.dto.BrandPageDTO;
@@ -13,13 +12,11 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
-
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import java.util.List;
-
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 管理端,品牌接口
@@ -30,13 +27,13 @@ import java.util.List;
 @RestController
 @Tag(name = "管理端,品牌接口")
 @RequestMapping("/manager/goods/brand")
+@RequiredArgsConstructor
 public class BrandManagerController {
 
     /**
      * 品牌
      */
-    @Autowired
-    private BrandService brandService;
+    private final BrandService brandService;
 
     @Operation(summary = "通过id获取")
     @Parameter(name = "id", description = "品牌ID", required = true)
@@ -95,5 +92,4 @@ public class BrandManagerController {
         brandService.deleteBrands(ids);
         return ResultUtil.success(ResultCode.SUCCESS);
     }
-
 }

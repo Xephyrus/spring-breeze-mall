@@ -20,11 +20,10 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
-
 import jakarta.validation.Valid;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 管理端,店铺管理接口
@@ -35,23 +34,21 @@ import java.util.List;
 @Tag(name = "管理端,店铺管理接口")
 @RestController
 @RequestMapping("/manager/store/store")
+@RequiredArgsConstructor
 public class StoreManagerController {
 
     /**
      * 店铺
      */
-    @Autowired
-    private StoreService storeService;
+    private final StoreService storeService;
     /**
      * 店铺详情
      */
-    @Autowired
-    private StoreDetailService storeDetailService;
+    private final StoreDetailService storeDetailService;
     /**
      * 店员
      */
-    @Autowired
-    private ClerkService clerkService;
+    private final ClerkService clerkService;
 
     @Operation(summary = "获取店铺分页列表")
     @GetMapping("/all")
@@ -68,7 +65,7 @@ public class StoreManagerController {
     }
 
     @Operation(summary = "获取店铺详情")
-    @Parameter(name = "storeId", description = "店铺ID", required = true)   
+    @Parameter(name = "storeId", description = "店铺ID", required = true)
     @GetMapping("/get/detail/{storeId}")
     public ResultMessage<StoreDetailVO> detail(@PathVariable String storeId) {
         // todo 对于刚提交审核的信息需要等待缓存失效后才能操作,否则缓存信息还在
@@ -124,7 +121,6 @@ public class StoreManagerController {
         return ResultUtil.data(this.storeDetailService.goodsManagementCategory(storeId));
     }
 
-
     @Operation(summary = "根据客户id查询店铺信息")
     @Parameter(name = "memberId", description = "客户id", required = true)
     @GetMapping("/{memberId}/member")
@@ -135,14 +131,15 @@ public class StoreManagerController {
     @Operation(summary = "获取店铺店员分页列表")
     @Parameter(name = "storeId", description = "店铺ID", required = true)
     @GetMapping("/clerk/{storeId}")
-    public ResultMessage<IPage<ClerkVO>> clerkPage(@PathVariable String storeId, ClerkQueryDTO clerkQueryDTO, PageVO page) {
+    public ResultMessage<IPage<ClerkVO>> clerkPage(
+            @PathVariable String storeId, ClerkQueryDTO clerkQueryDTO, PageVO page) {
         clerkQueryDTO.setStoreId(storeId);
         return ResultUtil.data(clerkService.clerkForPageByStore(page, clerkQueryDTO));
     }
 
     @Operation(summary = "将所有店铺导入店员表")
     @PostMapping("store/to/clerk")
-    public ResultMessage<Object> storeToClerk(){
+    public ResultMessage<Object> storeToClerk() {
         this.storeService.storeToClerk();
         return ResultUtil.success();
     }

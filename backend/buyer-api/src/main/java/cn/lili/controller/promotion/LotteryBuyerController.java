@@ -11,7 +11,7 @@ import cn.lili.modules.promotion.service.LotteryService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -23,9 +23,9 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @Tag(name = "买家端,免费抽奖")
 @RequestMapping("/buyer/promotion/lottery")
+@RequiredArgsConstructor
 public class LotteryBuyerController {
-    @Autowired
-    private LotteryService service;
+    private final LotteryService service;
 
     /**
      * 分页查询已上架且处于有效时间区间的活动，包含公开奖池，不返回库存和内部关联字段。
@@ -63,7 +63,8 @@ public class LotteryBuyerController {
      */
     @Operation(summary = "免费抽奖", description = "以当前会员身份抽奖并原子发奖；重试须复用请求号，避免重复发放")
     @PostMapping("/{id}/draw")
-    public ResultMessage<?> draw(@Parameter(description = "抽奖活动ID", required = true) @PathVariable String id,
+    public ResultMessage<?> draw(
+            @Parameter(description = "抽奖活动ID", required = true) @PathVariable String id,
             @Parameter(description = "会员内唯一请求号，1至64位字母、数字或横线；重试必须复用", required = true) @RequestParam String requestId) {
         return ResultUtil.data(service.draw(id, memberId(), requestId));
     }
@@ -78,7 +79,8 @@ public class LotteryBuyerController {
      */
     @Operation(summary = "分页查询本人抽奖记录", description = "仅返回当前会员的记录，包含中奖及未中奖结果")
     @GetMapping("/records")
-    public ResultMessage<?> records(PageVO page,
+    public ResultMessage<?> records(
+            PageVO page,
             @Parameter(description = "抽奖活动ID，不传则查询本人全部活动记录") @RequestParam(required = false) String activityId) {
         return ResultUtil.data(service.records(page, memberId(), activityId));
     }

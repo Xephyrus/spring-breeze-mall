@@ -10,11 +10,10 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
-
 import jakarta.validation.Valid;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 管理端,敏感词管理接口
@@ -25,10 +24,10 @@ import java.util.List;
 @RestController
 @Tag(name = "管理端,敏感词管理接口")
 @RequestMapping("/manager/other/sensitiveWords")
+@RequiredArgsConstructor
 public class SensitiveWordsManagerController {
 
-    @Autowired
-    private SensitiveWordsService sensitiveWordsService;
+    private final SensitiveWordsService sensitiveWordsService;
 
     @Operation(summary = "通过id获取")
     @GetMapping("/{id}")

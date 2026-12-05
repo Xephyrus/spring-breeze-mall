@@ -19,13 +19,11 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-
 import jakarta.servlet.http.HttpServletResponse;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
-
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 管理端,分销员管理接口
@@ -36,20 +34,22 @@ import jakarta.validation.constraints.NotNull;
 @RestController
 @Tag(name = "管理端,分销员管理接口")
 @RequestMapping("/manager/distribution/distribution")
+@RequiredArgsConstructor
 public class DistributionManagerController {
 
-    @Autowired
-    private DistributionService distributionService;
+    private final DistributionService distributionService;
 
     @Operation(summary = "分页获取")
     @GetMapping("/getByPage")
-    public ResultMessage<IPage<Distribution>> getByPage(DistributionSearchParams distributionSearchParams, PageVO page) {
+    public ResultMessage<IPage<Distribution>> getByPage(
+            DistributionSearchParams distributionSearchParams, PageVO page) {
         return ResultUtil.data(distributionService.distributionPage(distributionSearchParams, page));
     }
 
     @Operation(summary = "分销员会员分页(V2)")
     @GetMapping("/memberPage")
-    public ResultMessage<IPage<DistributionMemberVO>> getMemberPage(DistributionSearchParams distributionSearchParams, PageVO page) {
+    public ResultMessage<IPage<DistributionMemberVO>> getMemberPage(
+            DistributionSearchParams distributionSearchParams, PageVO page) {
         return ResultUtil.data(distributionService.getMemberPage(distributionSearchParams, page));
     }
 
@@ -67,38 +67,33 @@ public class DistributionManagerController {
         return ResultUtil.data(distributionService.getMemberDetail(id));
     }
 
-
     @PreventDuplicateSubmissions
     @Operation(summary = "清退分销员")
     @PutMapping("/retreat/{id}")
-    public ResultMessage<Object> retreat(
-            @Parameter(description = "分销员id", required = true) @PathVariable String id) {
+    public ResultMessage<Object> retreat(@Parameter(description = "分销员id", required = true) @PathVariable String id) {
         if (distributionService.retreat(id)) {
             return ResultUtil.success();
         } else {
             throw new ServiceException(ResultCode.DISTRIBUTION_RETREAT_ERROR);
         }
-
     }
 
     @PreventDuplicateSubmissions
     @Operation(summary = "恢复分销员")
     @PutMapping("/resume/{id}")
-    public ResultMessage<Object> resume(
-            @Parameter(description = "分销员id", required = true) @PathVariable String id) {
+    public ResultMessage<Object> resume(@Parameter(description = "分销员id", required = true) @PathVariable String id) {
         if (distributionService.resume(id)) {
             return ResultUtil.success();
         } else {
             throw new ServiceException(ResultCode.DISTRIBUTION_RETREAT_ERROR);
         }
-
     }
 
     @PreventDuplicateSubmissions
     @Operation(summary = "审核分销员")
     @PutMapping("/audit/{id}")
     public ResultMessage<Object> audit(
-            @Parameter(description = "分销员id", required = true) @NotNull @PathVariable String id, 
+            @Parameter(description = "分销员id", required = true) @NotNull @PathVariable String id,
             @Parameter(description = "审核结果，PASS 通过  REFUSE 拒绝", required = true) @NotNull String status) {
         if (distributionService.audit(id, status)) {
             return ResultUtil.success();
@@ -106,7 +101,6 @@ public class DistributionManagerController {
             throw new ServiceException(ResultCode.DISTRIBUTION_AUDIT_ERROR);
         }
     }
-
 
     @PreventDuplicateSubmissions
     @Operation(summary = "新增分销员(V2)")
@@ -135,7 +129,8 @@ public class DistributionManagerController {
     @Operation(summary = "更新数据")
     @PutMapping("/{id}")
     public ResultMessage<Distribution> update(
-            @Parameter(description = "分销员ID", required = true) @PathVariable String id, @Valid Distribution distribution) {
+            @Parameter(description = "分销员ID", required = true) @PathVariable String id,
+            @Valid Distribution distribution) {
         distribution.setId(id);
         if (distributionService.updateById(distribution)) {
             return ResultUtil.data(distribution);

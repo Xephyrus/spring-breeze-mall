@@ -15,13 +15,12 @@ import cn.lili.modules.statistics.service.IndexStatisticsService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.List;
 
 /**
  * 管理端,首页统计数据接口
@@ -33,13 +32,13 @@ import java.util.List;
 @Tag(name = "管理端,首页统计数据接口")
 @RestController
 @RequestMapping("/manager/statistics/index")
+@RequiredArgsConstructor
 public class IndexStatisticsManagerController {
 
     /**
      * 首页统计
      */
-    @Autowired
-    private IndexStatisticsService indexStatisticsService;
+    private final IndexStatisticsService indexStatisticsService;
 
     @Operation(summary = "获取首页查询数据")
     @Parameter(name = "statisticsQueryParam", description = "统计查询参数", required = true)
@@ -49,7 +48,7 @@ public class IndexStatisticsManagerController {
         try {
             return ResultUtil.data(indexStatisticsService.indexStatistics());
         } catch (Exception e) {
-            log.error("获取首页查询数据错误",e);
+            log.error("获取首页查询数据错误", e);
         }
         return null;
     }
@@ -58,9 +57,10 @@ public class IndexStatisticsManagerController {
     @Parameter(name = "goodsStatisticsQueryParam", description = "商品统计查询参数", required = true)
     @GetMapping("/goodsStatistics")
     @PreventDuplicateSubmissions
-    public ResultMessage<List<GoodsStatisticsDataVO>> goodsStatistics(GoodsStatisticsQueryParam goodsStatisticsQueryParam) {
+    public ResultMessage<List<GoodsStatisticsDataVO>> goodsStatistics(
+            GoodsStatisticsQueryParam goodsStatisticsQueryParam) {
 
-        //按照金额查询
+        // 按照金额查询
         goodsStatisticsQueryParam.setType(StatisticsQuery.PRICE.name());
         return ResultUtil.data(indexStatisticsService.goodsStatistics(goodsStatisticsQueryParam));
     }

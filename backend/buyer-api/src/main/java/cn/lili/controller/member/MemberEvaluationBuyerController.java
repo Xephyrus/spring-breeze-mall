@@ -15,11 +15,10 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
-
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 买家端,客户商品评价接口
@@ -30,13 +29,13 @@ import jakarta.validation.constraints.NotNull;
 @RestController
 @Tag(name = "买家端,客户商品评价接口")
 @RequestMapping("/buyer/member/evaluation")
+@RequiredArgsConstructor
 public class MemberEvaluationBuyerController {
 
     /**
      * 客户商品评价
      */
-    @Autowired
-    private MemberEvaluationService memberEvaluationService;
+    private final MemberEvaluationService memberEvaluationService;
 
     @PreventDuplicateSubmissions
     @Operation(summary = "添加客户评价")
@@ -50,13 +49,12 @@ public class MemberEvaluationBuyerController {
     @GetMapping("/get/{id}")
     public ResultMessage<MemberEvaluationVO> get(@NotNull(message = "评价ID不能为空") @PathVariable("id") String id) {
         return ResultUtil.data(memberEvaluationService.queryById(id));
-
     }
 
     @Operation(summary = "查看当前客户评价列表")
     @GetMapping
     public ResultMessage<IPage<MemberEvaluation>> queryMineEvaluation(EvaluationQueryParams evaluationQueryParams) {
-        //设置当前登录客户
+        // 设置当前登录客户
         evaluationQueryParams.setMemberId(UserContext.getCurrentUser().getId());
         return ResultUtil.data(memberEvaluationService.managerQuery(evaluationQueryParams));
     }
@@ -64,9 +62,9 @@ public class MemberEvaluationBuyerController {
     @Operation(summary = "查看某一个商品的评价列表")
     @Parameter(name = "goodsId", description = "商品ID", required = true)
     @GetMapping("/{goodsId}/goodsEvaluation")
-    public ResultMessage<IPage<MemberEvaluation>> queryGoodsEvaluation(EvaluationQueryParams evaluationQueryParams,
-                                                                       @NotNull @PathVariable("goodsId") String goodsId) {
-        //设置查询查询商品
+    public ResultMessage<IPage<MemberEvaluation>> queryGoodsEvaluation(
+            EvaluationQueryParams evaluationQueryParams, @NotNull @PathVariable("goodsId") String goodsId) {
+        // 设置查询查询商品
         evaluationQueryParams.setGoodsId(goodsId);
         evaluationQueryParams.setStatus(SwitchEnum.OPEN.name());
         return ResultUtil.data(memberEvaluationService.managerQuery(evaluationQueryParams));

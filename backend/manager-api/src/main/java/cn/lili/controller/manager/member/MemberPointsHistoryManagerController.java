@@ -1,5 +1,5 @@
 package cn.lili.controller.manager.member;
- 
+
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.ResultMessage;
@@ -11,7 +11,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -25,9 +25,9 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @Tag(name = "管理端,客户积分历史接口")
 @RequestMapping("/manager/member/memberPointsHistory")
+@RequiredArgsConstructor
 public class MemberPointsHistoryManagerController {
-    @Autowired
-    private MemberPointsHistoryService memberPointsHistoryService;
+    private final MemberPointsHistoryService memberPointsHistoryService;
 
     @Operation(description = "分页获取")
     @Parameter(name = "page", description = "分页参数")
@@ -50,8 +50,4 @@ public class MemberPointsHistoryManagerController {
     public ResultMessage<MemberPointsStatisticsVO> queryMemberPointsStatistics() {
         return ResultUtil.data(memberPointsHistoryService.queryMemberPointsStatistics());
     }
-
-
-
-
 }

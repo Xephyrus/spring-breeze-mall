@@ -6,11 +6,10 @@ import cn.lili.modules.store.entity.enums.StoreStatusEnum;
 import cn.lili.modules.store.service.StoreService;
 import cn.lili.timetask.handler.EveryDayExecute;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
-
 import java.util.List;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
 
 /**
  * 店铺信息更新
@@ -20,20 +19,20 @@ import java.util.List;
  */
 @Component
 @Slf4j
+@RequiredArgsConstructor
 public class StoreExecute implements EveryDayExecute {
     /**
      * 店铺
      */
-    @Autowired
-    private StoreService storeService;
+    private final StoreService storeService;
 
-    @Autowired
-    private GoodsSkuService goodsSkuService;
+    private final GoodsSkuService goodsSkuService;
 
     @Override
     public void execute() {
-        //获取所有开启的店铺
-        List<Store> storeList = storeService.list(new LambdaQueryWrapper<Store>().eq(Store::getStoreDisable, StoreStatusEnum.OPEN.name()));
+        // 获取所有开启的店铺
+        List<Store> storeList = storeService.list(
+                new LambdaQueryWrapper<Store>().eq(Store::getStoreDisable, StoreStatusEnum.OPEN.name()));
 
         for (Store store : storeList) {
             try {
@@ -43,7 +42,5 @@ public class StoreExecute implements EveryDayExecute {
                 log.error("店铺id为{},更新商品数量失败", store.getId(), e);
             }
         }
-
-
     }
 }

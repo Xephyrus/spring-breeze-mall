@@ -5,14 +5,14 @@ import cn.lili.event.MemberInfoChangeEvent;
 import cn.lili.modules.member.entity.dos.Member;
 import cn.lili.modules.member.entity.enums.ExperienceRuleEnum;
 import cn.lili.modules.member.service.MemberExperienceService;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 @Service
+@RequiredArgsConstructor
 public class MemberProfileExperienceExecute implements MemberInfoChangeEvent {
 
-    @Autowired
-    private MemberExperienceService memberExperienceService;
+    private final MemberExperienceService memberExperienceService;
 
     @Override
     public void memberInfoChange(Member member) {
@@ -20,7 +20,8 @@ public class MemberProfileExperienceExecute implements MemberInfoChangeEvent {
             return;
         }
         if (isProfileCompleted(member)) {
-            memberExperienceService.grantExperience(member.getId(), ExperienceRuleEnum.PROFILE, member.getId(), "完善个人信息，赠送经验值");
+            memberExperienceService.grantExperience(
+                    member.getId(), ExperienceRuleEnum.PROFILE, member.getId(), "完善个人信息，赠送经验值");
         }
     }
 

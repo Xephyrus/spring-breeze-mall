@@ -13,12 +13,11 @@ import cn.lili.modules.statistics.service.StoreFlowStatisticsService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.List;
 
 /**
  * 管理端,商品统计接口
@@ -29,11 +28,10 @@ import java.util.List;
 @Tag(name = "管理端,商品流水统计接口")
 @RestController
 @RequestMapping("/manager/statistics/goods")
+@RequiredArgsConstructor
 public class GoodsStatisticsManagerController {
-    @Autowired
-    private StoreFlowStatisticsService storeFlowStatisticsService;
-    @Autowired
-    private GoodsOverviewStatisticsService goodsOverviewStatisticsService;
+    private final StoreFlowStatisticsService storeFlowStatisticsService;
+    private final GoodsOverviewStatisticsService goodsOverviewStatisticsService;
 
     @Operation(summary = "获取统计列表,排行前一百的数据")
     @Parameter(name = "goodsStatisticsQueryParam", description = "商品统计查询参数", required = true)
@@ -45,7 +43,8 @@ public class GoodsStatisticsManagerController {
     @Operation(summary = "获取行业统计列表")
     @Parameter(name = "goodsStatisticsQueryParam", description = "商品统计查询参数", required = true)
     @GetMapping("/getCategoryByPage")
-    public ResultMessage<List<CategoryStatisticsDataVO>> getCategoryByPage(GoodsStatisticsQueryParam goodsStatisticsQueryParam) {
+    public ResultMessage<List<CategoryStatisticsDataVO>> getCategoryByPage(
+            GoodsStatisticsQueryParam goodsStatisticsQueryParam) {
         return ResultUtil.data(storeFlowStatisticsService.getCategoryStatisticsData(goodsStatisticsQueryParam));
     }
 

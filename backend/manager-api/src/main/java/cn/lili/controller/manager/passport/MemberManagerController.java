@@ -17,11 +17,10 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
-
 import jakarta.validation.Valid;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 管理端,客户接口
@@ -32,9 +31,9 @@ import java.util.List;
 @RestController
 @Tag(name = "管理端,客户接口")
 @RequestMapping("/manager/passport/member")
+@RequiredArgsConstructor
 public class MemberManagerController {
-    @Autowired
-    private MemberService memberService;
+    private final MemberService memberService;
 
     @Operation(description = "客户分页列表")
     @Parameter(name = "memberSearchVO", description = "客户查询参数", required = false)
@@ -43,7 +42,6 @@ public class MemberManagerController {
     public ResultMessage<IPage<MemberVO>> getByPage(MemberSearchVO memberSearchVO, PageVO page) {
         return ResultUtil.data(memberService.getMemberPage(memberSearchVO, page));
     }
-
 
     @Operation(description = "通过ID获取客户信息")
     @Parameter(name = "id", description = "客户ID", required = true)
@@ -78,11 +76,11 @@ public class MemberManagerController {
     @Parameter(name = "memberIds", description = "客户ID", required = true)
     @Parameter(name = "disabled", description = "是否开启", required = true)
     @PutMapping("/updateMemberStatus")
-    public ResultMessage<Object> updateMemberStatus(@RequestParam List<String> memberIds, @RequestParam Boolean disabled) {
+    public ResultMessage<Object> updateMemberStatus(
+            @RequestParam List<String> memberIds, @RequestParam Boolean disabled) {
         memberService.updateMemberStatus(memberIds, disabled);
         return ResultUtil.success();
     }
-
 
     @Operation(description = "根据条件查询客户总数")
     @Parameter(name = "memberSearchVO", description = "客户查询参数", required = false)
@@ -91,23 +89,20 @@ public class MemberManagerController {
         return ResultUtil.data(memberService.getMemberNum(memberSearchVO));
     }
 
-
-
-
     @PutMapping("/updateMemberPoint")
     @Operation(summary = "增加用户余额")
     @Parameter(name = "memberId", description = "客户ID", required = true)
     @Parameter(name = "point", description = "积分", required = true)
     @Parameter(name = "type", description = "类型", required = true)
-    public ResultMessage<Object> updateMemberPoint(String memberId ,Long point,String type) {
-        String content="";
+    public ResultMessage<Object> updateMemberPoint(String memberId, Long point, String type) {
+        String content = "";
         if (type.equals(PointTypeEnum.INCREASE.name())) {
-            content="运营后台手动增加积分:"+point;
-        }else{
-            content="运营后台手动减少积分:"+point;
+            content = "运营后台手动增加积分:" + point;
+        } else {
+            content = "运营后台手动减少积分:" + point;
         }
-        if(memberService.updateMemberPoint(point, type, memberId, content,
-                cn.lili.modules.member.entity.enums.PointSourceEnum.ADMIN.name())){
+        if (memberService.updateMemberPoint(
+                point, type, memberId, content, cn.lili.modules.member.entity.enums.PointSourceEnum.ADMIN.name())) {
             return ResultUtil.success();
         }
         return ResultUtil.error();
@@ -136,5 +131,4 @@ public class MemberManagerController {
         memberService.purgeMember(id);
         return ResultUtil.success();
     }
-
 }

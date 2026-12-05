@@ -15,8 +15,8 @@ import cn.lili.modules.system.service.SettingService;
 import cn.lili.modules.wechat.util.WechatSceneMessageSender;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.google.gson.Gson;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 /**
@@ -29,18 +29,14 @@ import org.springframework.stereotype.Component;
  */
 @Slf4j
 @Component
+@RequiredArgsConstructor
 public class MemberMessageOrchestrator {
 
-    @Autowired
-    private NoticeMessageService noticeMessageService;
-    @Autowired
-    private SmsUtil smsUtil;
-    @Autowired
-    private WechatSceneMessageSender wechatSceneMessageSender;
-    @Autowired
-    private MemberService memberService;
-    @Autowired
-    private SettingService settingService;
+    private final NoticeMessageService noticeMessageService;
+    private final SmsUtil smsUtil;
+    private final WechatSceneMessageSender wechatSceneMessageSender;
+    private final MemberService memberService;
+    private final SettingService settingService;
 
     /**
      * 编排分发会员场景消息
@@ -58,8 +54,13 @@ public class MemberMessageOrchestrator {
                             .eq(NoticeMessage::getType, "MEMBER")
                             .and(w -> w.eq(NoticeMessage::getSceneCode, sceneCode)
                                     .or()
-                                    .eq(NoticeMessage::getNoticeNode, dto.getNoticeMessageNodeEnum().getDescription().trim()))
-                            .last("LIMIT 1"), false);
+                                    .eq(
+                                            NoticeMessage::getNoticeNode,
+                                            dto.getNoticeMessageNodeEnum()
+                                                    .getDescription()
+                                                    .trim()))
+                            .last("LIMIT 1"),
+                    false);
             if (template == null) {
                 log.info("消息模板不存在，跳过分发，scene={}", sceneCode);
                 return;
@@ -108,17 +109,26 @@ public class MemberMessageOrchestrator {
         }
         Setting setting = settingService.get(SettingEnum.SMS_SETTING.name());
         SmsSetting smsSetting = setting != null && CharSequenceUtil.isNotBlank(setting.getSettingValue())
-                ? new Gson().fromJson(setting.getSettingValue(), SmsSetting.class) : null;
+                ? new Gson().fromJson(setting.getSettingValue(), SmsSetting.class)
+                : null;
         if (smsSetting == null || CharSequenceUtil.isBlank(smsSetting.getSignName())) {
             log.warn("短信默认签名未配置（SMS_SETTING.signName），跳过短信，scene={}", template.getSceneCode());
             return;
         }
         if (Boolean.TRUE.equals(smsSetting.getIsTestModel())) {
-            log.info("短信测试模式，仅记录不发送：scene={}, mobile={}, templateCode={}",
-                    template.getSceneCode(), member.getMobile(), template.getSmsTemplateCode());
+            log.info(
+                    "短信测试模式，仅记录不发送：scene={}, mobile={}, templateCode={}",
+                    template.getSceneCode(),
+                    member.getMobile(),
+                    template.getSmsTemplateCode());
             return;
         }
-        smsUtil.sendNoticeSms(smsSetting.getSignName(), member.getMobile(), template.getSmsTemplateCode(), dto.getParameter());
-        log.info("通知短信已发送：scene={}, mobile={}, templateCode={}", template.getSceneCode(), member.getMobile(), template.getSmsTemplateCode());
+        smsUtil.sendNoticeSms(
+                smsSetting.getSignName(), member.getMobile(), template.getSmsTemplateCode(), dto.getParameter());
+        log.info(
+                "通知短信已发送：scene={}, mobile={}, templateCode={}",
+                template.getSceneCode(),
+                member.getMobile(),
+                template.getSmsTemplateCode());
     }
 }

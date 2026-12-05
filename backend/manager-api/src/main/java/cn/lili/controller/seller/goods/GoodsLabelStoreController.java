@@ -10,13 +10,11 @@ import cn.lili.modules.goods.service.StoreGoodsLabelService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.*;
-
 import java.util.List;
 import java.util.Objects;
-
+import lombok.RequiredArgsConstructor;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 店铺端,店铺分类接口
@@ -27,13 +25,13 @@ import java.util.Objects;
 @Tag(name = "店铺端,店铺分类接口")
 @RestController
 @RequestMapping("/store/goods/label")
+@RequiredArgsConstructor
 public class GoodsLabelStoreController {
 
     /**
      * 店铺分类
      */
-    @Autowired
-    private StoreGoodsLabelService storeGoodsLabelService;
+    private final StoreGoodsLabelService storeGoodsLabelService;
 
     @Operation(summary = "获取当前店铺商品分类列表")
     @GetMapping

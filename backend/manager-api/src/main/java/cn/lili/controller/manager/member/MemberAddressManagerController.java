@@ -8,13 +8,11 @@ import cn.lili.modules.member.entity.dos.MemberAddress;
 import cn.lili.modules.member.service.MemberAddressService;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Parameter;
-
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
-
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 管理端,客户地址API
@@ -25,9 +23,9 @@ import jakarta.validation.Valid;
 @RestController
 @Tag(name = "管理端,客户地址API")
 @RequestMapping("/manager/member/address")
+@RequiredArgsConstructor
 public class MemberAddressManagerController {
-    @Autowired
-    private MemberAddressService memberAddressService;
+    private final MemberAddressService memberAddressService;
 
     @Operation(description = "客户地址分页列表")
     @GetMapping("/{memberId}")
@@ -47,7 +45,7 @@ public class MemberAddressManagerController {
     @Operation(description = "修改客户收件地址")
     @PutMapping
     public ResultMessage<MemberAddress> editShippingAddress(@Valid MemberAddress shippingAddress) {
-        //修改客户地址
+        // 修改客户地址
         return ResultUtil.data(memberAddressService.updateMemberAddress(shippingAddress));
     }
 
@@ -55,9 +53,7 @@ public class MemberAddressManagerController {
     @Operation(description = "新增客户收件地址")
     @PostMapping
     public ResultMessage<MemberAddress> addShippingAddress(@Valid MemberAddress shippingAddress) {
-        //添加客户地址
+        // 添加客户地址
         return ResultUtil.data(memberAddressService.saveMemberAddress(shippingAddress));
     }
-
-
 }

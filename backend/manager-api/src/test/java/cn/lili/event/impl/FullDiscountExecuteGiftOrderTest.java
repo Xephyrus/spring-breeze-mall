@@ -1,14 +1,21 @@
 package cn.lili.event.impl;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import cn.hutool.core.lang.Snowflake;
-import cn.lili.common.utils.JsonUtil;
 import cn.lili.cache.Cache;
 import cn.lili.common.properties.RocketmqCustomProperties;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.SnowFlake;
 import cn.lili.message.LiliMessageTemplate;
-import cn.lili.modules.goods.service.CardKeyService;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.entity.enums.GoodsTypeEnum;
+import cn.lili.modules.goods.service.CardKeyService;
 import cn.lili.modules.goods.service.GoodsSkuService;
 import cn.lili.modules.order.cart.entity.enums.DeliveryMethodEnum;
 import cn.lili.modules.order.cart.entity.vo.CartVO;
@@ -22,22 +29,14 @@ import cn.lili.modules.order.order.service.OrderItemService;
 import cn.lili.modules.order.order.service.OrderService;
 import cn.lili.modules.order.trade.service.OrderLogService;
 import cn.lili.modules.promotion.entity.dto.FullDiscountGiftItem;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
-import org.springframework.test.util.ReflectionTestUtils;
-
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.springframework.test.util.ReflectionTestUtils;
 
 /**
  * 满赠 E_COUPON 赠品子单创建、多赠品件数与部分库存降级落库归一化测试。
@@ -61,7 +60,7 @@ class FullDiscountExecuteGiftOrderTest {
      */
     @BeforeEach
     void setUp() {
-        execute = new FullDiscountExecute();
+        execute = new FullDiscountExecute(null, null, null, null, null, null, null, null, null, null);
         orderService = mock(OrderService.class);
         orderItemService = mock(OrderItemService.class);
         goodsSkuService = mock(GoodsSkuService.class);
@@ -92,15 +91,21 @@ class FullDiscountExecuteGiftOrderTest {
         Order origin = originOrder();
         GoodsSku giftSku = giftSku();
 
-        ReflectionTestUtils.invokeMethod(execute, "giftOrderHandlerWithQuantities",
-                List.of(giftSku), Map.of(giftSku.getId(), 1), origin, OrderTypeEnum.E_COUPON);
+        ReflectionTestUtils.invokeMethod(
+                execute,
+                "giftOrderHandlerWithQuantities",
+                List.of(giftSku),
+                Map.of(giftSku.getId(), 1),
+                origin,
+                OrderTypeEnum.E_COUPON);
 
         ArgumentCaptor<Order> captor = ArgumentCaptor.forClass(Order.class);
         verify(orderService).save(captor.capture());
         Order saved = captor.getValue();
         assertThat(saved.getOrderType()).isEqualTo(OrderTypeEnum.E_COUPON.name());
         assertThat(saved.getOrderPromotionType()).isEqualTo(OrderPromotionTypeEnum.GIFT.name());
-        assertThat(saved.getOrderStatus()).isEqualTo(cn.lili.modules.order.order.entity.enums.OrderStatusEnum.PAID.name());
+        assertThat(saved.getOrderStatus())
+                .isEqualTo(cn.lili.modules.order.order.entity.enums.OrderStatusEnum.PAID.name());
         assertThat(saved.getPayStatus()).isEqualTo(cn.lili.modules.order.order.entity.enums.PayStatusEnum.PAID.name());
         assertThat(saved.getDeliveryMethod()).isEqualTo(DeliveryMethodEnum.VIRTUAL.name());
         assertThat(saved.getFreightPrice()).isZero();
@@ -123,8 +128,13 @@ class FullDiscountExecuteGiftOrderTest {
         GoodsSku giftSku = giftSku();
         giftSku.setSn("004");
 
-        ReflectionTestUtils.invokeMethod(execute, "giftOrderHandlerWithQuantities",
-                List.of(giftSku), Map.of(giftSku.getId(), 1), origin, OrderTypeEnum.E_COUPON);
+        ReflectionTestUtils.invokeMethod(
+                execute,
+                "giftOrderHandlerWithQuantities",
+                List.of(giftSku),
+                Map.of(giftSku.getId(), 1),
+                origin,
+                OrderTypeEnum.E_COUPON);
 
         ArgumentCaptor<List<OrderItem>> itemCaptor = ArgumentCaptor.forClass(List.class);
         verify(orderItemService).saveBatch(itemCaptor.capture());
@@ -141,8 +151,13 @@ class FullDiscountExecuteGiftOrderTest {
         GoodsSku giftSku = giftSku();
         when(orderService.queryListByParams(any())).thenReturn(List.of(new Order()));
 
-        ReflectionTestUtils.invokeMethod(execute, "giftOrderHandlerWithQuantities",
-                List.of(giftSku), Map.of(giftSku.getId(), 1), origin, OrderTypeEnum.E_COUPON);
+        ReflectionTestUtils.invokeMethod(
+                execute,
+                "giftOrderHandlerWithQuantities",
+                List.of(giftSku),
+                Map.of(giftSku.getId(), 1),
+                origin,
+                OrderTypeEnum.E_COUPON);
 
         verify(orderService, never()).save(any());
     }
@@ -218,8 +233,7 @@ class FullDiscountExecuteGiftOrderTest {
         physicalSku.setGoodsName("已随单赠品");
         physicalSku.setGoodsType(GoodsTypeEnum.PHYSICAL_GOODS.name());
         physicalSku.setQuantity(10);
-        when(goodsSkuService.getGoodsSkuByIdFromCache(any(List.class)))
-                .thenReturn(List.of(physicalSku));
+        when(goodsSkuService.getGoodsSkuByIdFromCache(any(List.class))).thenReturn(List.of(physicalSku));
 
         // 模拟主单已包含该赠品的 OrderItem（0元 + GIFT）
         OrderItem attachedItem = new OrderItem();

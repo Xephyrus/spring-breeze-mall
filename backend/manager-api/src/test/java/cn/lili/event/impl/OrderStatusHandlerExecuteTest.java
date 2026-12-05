@@ -1,5 +1,8 @@
 package cn.lili.event.impl;
 
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+
 import cn.lili.modules.order.cart.entity.dto.TradeDTO;
 import cn.lili.modules.order.cart.entity.enums.CartTypeEnum;
 import cn.lili.modules.order.order.entity.dto.PriceDetailDTO;
@@ -8,9 +11,6 @@ import cn.lili.modules.payment.entity.enums.PaymentMethodEnum;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
-
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
 
 /**
  * 零元交易自动支付（含促销后 E_COUPON flowPrice=0）。
@@ -28,7 +28,7 @@ class OrderStatusHandlerExecuteTest {
      */
     @BeforeEach
     void setUp() {
-        handler = new OrderStatusHandlerExecute();
+        handler = new OrderStatusHandlerExecute(null, null, null, null);
         tradeService = mock(TradeService.class);
         ReflectionTestUtils.setField(handler, "tradeService", tradeService);
     }

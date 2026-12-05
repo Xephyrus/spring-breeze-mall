@@ -7,11 +7,9 @@ import cn.lili.modules.permission.service.UserRoleService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
-
 import java.util.List;
-
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 管理端,管理员角色接口
@@ -22,9 +20,9 @@ import java.util.List;
 @RestController
 @Tag(name = "管理端,管理员角色接口")
 @RequestMapping("/manager/permission/userRole")
+@RequiredArgsConstructor
 public class UserRoleManagerController {
-    @Autowired
-    private UserRoleService userRoleService;
+    private final UserRoleService userRoleService;
 
     @Operation(description = "查看管理员角色")
     @Parameter(name = "userId", description = "管理员ID", required = true)
@@ -41,5 +39,4 @@ public class UserRoleManagerController {
         userRoleService.updateUserRole(userId, userRole);
         return ResultUtil.success();
     }
-
 }

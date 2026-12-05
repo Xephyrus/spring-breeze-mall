@@ -7,13 +7,11 @@ import cn.lili.common.vo.SearchVO;
 import cn.lili.modules.permission.service.SystemLogService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.tags.Tag;  
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
-
+import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
-
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 管理端,日志管理接口
@@ -25,9 +23,9 @@ import java.util.List;
 @RestController
 @Tag(name = "日志管理接口")
 @RequestMapping("/manager/setting/log")
+@RequiredArgsConstructor
 public class LogManagerController {
-    @Autowired
-    private SystemLogService systemLogService;
+    private final SystemLogService systemLogService;
 
     @Operation(summary = "分页获取全部")
     @Parameter(name = "type", description = "日志类型", required = false)
@@ -36,19 +34,19 @@ public class LogManagerController {
     @Parameter(name = "searchVo", description = "搜索参数", required = false)
     @Parameter(name = "pageVo", description = "分页参数", required = false)
     @GetMapping("/getAllByPage")
-    public ResultMessage<Object> getAllByPage(@RequestParam(required = false) Integer type,
-                                              @RequestParam String searchKey,
-                                              String operatorName,
-                                              SearchVO searchVo,
-                                              PageVO pageVo) {
+    public ResultMessage<Object> getAllByPage(
+            @RequestParam(required = false) Integer type,
+            @RequestParam String searchKey,
+            String operatorName,
+            SearchVO searchVo,
+            PageVO pageVo) {
         try {
             return ResultUtil.data(systemLogService.queryLog(null, operatorName, searchKey, searchVo, pageVo));
         } catch (Exception e) {
-            log.error("日志获取错误",e);
+            log.error("日志获取错误", e);
         }
         return null;
     }
-
 
     @Operation(summary = "批量删除")
     @Parameter(name = "ids", description = "日志ID列表", required = true)

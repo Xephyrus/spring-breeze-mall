@@ -6,8 +6,8 @@ import cn.lili.modules.system.entity.enums.SettingEnum;
 import cn.lili.modules.system.service.SettingService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -23,10 +23,10 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/buyer/common/site")
 @Tag(name = "站点基础接口")
+@RequiredArgsConstructor
 public class SiteBuyerController {
 
-    @Autowired
-    private SettingService settingService;
+    private final SettingService settingService;
 
     @Operation(summary = "获取站点基础信息")
     @GetMapping

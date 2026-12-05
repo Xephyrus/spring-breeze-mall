@@ -8,18 +8,17 @@ import cn.lili.modules.member.entity.dos.MemberBenefit;
 import cn.lili.modules.member.entity.vo.EnumValueVO;
 import cn.lili.modules.member.entity.vo.MemberBenefitDetailVO;
 import cn.lili.modules.member.entity.vo.MemberBenefitGrantRecordVO;
-import cn.lili.modules.member.service.MemberBenefitService;
 import cn.lili.modules.member.service.MemberBenefitDeliveryService;
+import cn.lili.modules.member.service.MemberBenefitService;
 import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 /**
  *
@@ -30,21 +29,29 @@ import java.util.List;
 @RestController
 @Tag(name = "管理端,客户权益接口")
 @RequestMapping("/manager/member/benefit")
+@RequiredArgsConstructor
 public class MemberBenefitManagerController {
 
-    @Autowired
-    private MemberBenefitService memberBenefitService;
-    @Autowired
-    private MemberBenefitDeliveryService memberBenefitDeliveryService;
+    private final MemberBenefitService memberBenefitService;
+    private final MemberBenefitDeliveryService memberBenefitDeliveryService;
 
     @GetMapping("/deliveries")
     @Operation(description = "逐项权益发放明细")
-    public ResultMessage<?> deliveries(@RequestParam(required = false) String memberId,
-            @RequestParam(required = false) String status, PageVO page) {
-        var query = new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<cn.lili.modules.member.entity.dos.MemberBenefitDelivery>()
-            .eq(memberId != null && !memberId.isBlank(), cn.lili.modules.member.entity.dos.MemberBenefitDelivery::getMemberId, memberId)
-            .eq(status != null && !status.isBlank(), cn.lili.modules.member.entity.dos.MemberBenefitDelivery::getStatus, status)
-            .orderByDesc(cn.lili.modules.member.entity.dos.MemberBenefitDelivery::getCreateTime);
+    public ResultMessage<?> deliveries(
+            @RequestParam(required = false) String memberId,
+            @RequestParam(required = false) String status,
+            PageVO page) {
+        var query = new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<
+                        cn.lili.modules.member.entity.dos.MemberBenefitDelivery>()
+                .eq(
+                        memberId != null && !memberId.isBlank(),
+                        cn.lili.modules.member.entity.dos.MemberBenefitDelivery::getMemberId,
+                        memberId)
+                .eq(
+                        status != null && !status.isBlank(),
+                        cn.lili.modules.member.entity.dos.MemberBenefitDelivery::getStatus,
+                        status)
+                .orderByDesc(cn.lili.modules.member.entity.dos.MemberBenefitDelivery::getCreateTime);
         return ResultUtil.data(memberBenefitDeliveryService.page(PageUtil.initPage(page), query));
     }
 
@@ -67,9 +74,8 @@ public class MemberBenefitManagerController {
     @Parameter(name = "state", description = "状态 OPEN/CLOSE", required = false)
     @Parameter(name = "page", description = "分页参数", required = false)
     @GetMapping("/getByPage")
-    public ResultMessage<IPage<MemberBenefit>> getByPage(@RequestParam(required = false) String keyword,
-                                                         @RequestParam(required = false) String state,
-                                                         PageVO page) {
+    public ResultMessage<IPage<MemberBenefit>> getByPage(
+            @RequestParam(required = false) String keyword, @RequestParam(required = false) String state, PageVO page) {
         return ResultUtil.data(memberBenefitService.getBenefitPage(keyword, state, page));
     }
 

@@ -9,7 +9,7 @@ import cn.lili.modules.wallet.service.MemberWalletService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -21,9 +21,9 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @Tag(name = "管理端,预存款接口")
 @RequestMapping("/manager/wallet/wallet")
+@RequiredArgsConstructor
 public class MemberWalletManagerController {
-    @Autowired
-    private MemberWalletService memberWalletService;
+    private final MemberWalletService memberWalletService;
 
     @GetMapping
     @Operation(summary = "查询客户预存款余额")
@@ -36,16 +36,13 @@ public class MemberWalletManagerController {
     @Operation(summary = "增加用户余额")
     @Parameter(name = "memberId", description = "客户ID", required = true)
     @Parameter(name = "rechargeMoney", description = "充值金额", required = true)
-    public ResultMessage<Object> increase(String memberId ,Double rechargeMoney) {
+    public ResultMessage<Object> increase(String memberId, Double rechargeMoney) {
 
-        MemberWalletUpdateDTO memberWalletUpdateDTO=new MemberWalletUpdateDTO(rechargeMoney,memberId,"运营后台手动充值:"+rechargeMoney, DepositServiceTypeEnum.WALLET_RECHARGE.name());
-        if(memberWalletService.increase(memberWalletUpdateDTO)){
+        MemberWalletUpdateDTO memberWalletUpdateDTO = new MemberWalletUpdateDTO(
+                rechargeMoney, memberId, "运营后台手动充值:" + rechargeMoney, DepositServiceTypeEnum.WALLET_RECHARGE.name());
+        if (memberWalletService.increase(memberWalletUpdateDTO)) {
             return ResultUtil.success();
         }
         return ResultUtil.error();
     }
-
-
-
-
 }

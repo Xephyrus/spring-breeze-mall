@@ -1,6 +1,5 @@
 package cn.lili.controller.seller.message;
 
-
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.security.OperationalJudgment;
 import cn.lili.common.security.context.UserContext;
@@ -12,14 +11,13 @@ import cn.lili.modules.message.entity.vos.StoreMessageQueryVO;
 import cn.lili.modules.message.service.StoreMessageService;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Parameter;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
-
+import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 店铺端,消息接口
@@ -30,13 +28,13 @@ import java.util.Objects;
 @RestController
 @Tag(name = "店铺端,消息接口")
 @RequestMapping("/store/message/storeMessage")
+@RequiredArgsConstructor
 public class StoreMessageController {
 
     /**
      * 商家消息
      */
-    @Autowired
-    private StoreMessageService storeMessageService;
+    private final StoreMessageService storeMessageService;
 
     @Operation(summary = "获取商家消息")
     @Parameter(name = "status", description = "状态", required = true)
@@ -51,25 +49,24 @@ public class StoreMessageController {
         return ResultUtil.data(page);
     }
 
-
     @Operation(summary = "获取商家消息总汇")
     @Parameter(name = "pageVo", description = "分页参数")
     @GetMapping("/all")
     public ResultMessage<Map<String, Object>> getPage(PageVO pageVo) {
         String storeId = Objects.requireNonNull(UserContext.getCurrentUser()).getStoreId();
-        //返回值定义
+        // 返回值定义
         Map<String, Object> map = new HashMap<>(4);
         StoreMessageQueryVO storeMessageQueryVO = new StoreMessageQueryVO();
         storeMessageQueryVO.setStoreId(storeId);
-        //未读消息
+        // 未读消息
         storeMessageQueryVO.setStatus(MessageStatusEnum.UN_READY.name());
         IPage<StoreMessage> page = storeMessageService.getPage(storeMessageQueryVO, pageVo);
         map.put("UN_READY", page);
-        //已读消息
+        // 已读消息
         storeMessageQueryVO.setStatus(MessageStatusEnum.ALREADY_READY.name());
         page = storeMessageService.getPage(storeMessageQueryVO, pageVo);
         map.put("ALREADY_READY", page);
-        //回收站
+        // 回收站
         storeMessageQueryVO.setStatus(MessageStatusEnum.ALREADY_REMOVE.name());
         page = storeMessageService.getPage(storeMessageQueryVO, pageVo);
         map.put("ALREADY_REMOVE", page);
@@ -83,7 +80,6 @@ public class StoreMessageController {
         OperationalJudgment.judgment(storeMessageService.getById(id));
         Boolean result = storeMessageService.editStatus(MessageStatusEnum.ALREADY_READY.name(), id);
         return ResultUtil.data(result);
-
     }
 
     @Operation(summary = "回收站还原消息")
@@ -93,7 +89,6 @@ public class StoreMessageController {
         OperationalJudgment.judgment(storeMessageService.getById(id));
         Boolean result = storeMessageService.editStatus(MessageStatusEnum.ALREADY_READY.name(), id);
         return ResultUtil.data(result);
-
     }
 
     @Operation(summary = "删除操作")
@@ -103,7 +98,6 @@ public class StoreMessageController {
         OperationalJudgment.judgment(storeMessageService.getById(id));
         Boolean result = storeMessageService.editStatus(MessageStatusEnum.ALREADY_REMOVE.name(), id);
         return ResultUtil.data(result);
-
     }
 
     @Operation(summary = "彻底删除操作")
@@ -114,6 +108,4 @@ public class StoreMessageController {
         Boolean result = storeMessageService.deleteByMessageId(id);
         return ResultUtil.data(result);
     }
-
-
 }

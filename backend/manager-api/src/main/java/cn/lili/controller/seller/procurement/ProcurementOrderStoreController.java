@@ -12,10 +12,9 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
-
 import java.util.Map;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 店铺端采购单接口
@@ -26,10 +25,10 @@ import java.util.Map;
 @Tag(name = "店铺端,采购单接口")
 @RestController
 @RequestMapping("/store/procurement/order")
+@RequiredArgsConstructor
 public class ProcurementOrderStoreController {
 
-    @Autowired
-    private ProcurementOrderService procurementOrderService;
+    private final ProcurementOrderService procurementOrderService;
 
     @Operation(summary = "新建采购单")
     @PostMapping

@@ -21,10 +21,9 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
-
 import java.util.Objects;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 买家端,交易投诉接口
@@ -35,29 +34,27 @@ import java.util.Objects;
 @RestController
 @Tag(name = "买家端,交易投诉接口")
 @RequestMapping("/buyer/order/complain")
+@RequiredArgsConstructor
 public class OrderComplaintBuyerController {
 
     /**
      * 交易投诉
      */
-    @Autowired
-    private OrderComplaintService orderComplaintService;
+    private final OrderComplaintService orderComplaintService;
 
     /**
      * 交易投诉沟通
      */
-    @Autowired
-    private OrderComplaintCommunicationService orderComplaintCommunicationService;
+    private final OrderComplaintCommunicationService orderComplaintCommunicationService;
 
-    @Autowired
-    private OrderService orderService;
-
+    private final OrderService orderService;
 
     @Operation(summary = "通过id获取")
     @Parameter(name = "id", description = "投诉单ID", required = true)
     @GetMapping("/{id}")
     public ResultMessage<OrderComplaintVO> get(@PathVariable String id) {
-        OrderComplaintVO orderComplaintVO = OperationalJudgment.judgment(orderComplaintService.getOrderComplainById(id));
+        OrderComplaintVO orderComplaintVO =
+                OperationalJudgment.judgment(orderComplaintService.getOrderComplainById(id));
         return ResultUtil.data(orderComplaintVO);
     }
 
@@ -67,7 +64,6 @@ public class OrderComplaintBuyerController {
         AuthUser currentUser = Objects.requireNonNull(UserContext.getCurrentUser());
         searchParams.setMemberId(currentUser.getId());
         return ResultUtil.data(orderComplaintService.getOrderComplainByPage(searchParams, pageVO));
-
     }
 
     @PreventDuplicateSubmissions
@@ -82,15 +78,20 @@ public class OrderComplaintBuyerController {
     @Parameter(name = "complainId", description = "投诉单ID", required = true)
     @Parameter(name = "content", description = "内容", required = true)
     @PostMapping("/communication")
-    public ResultMessage<OrderComplaintCommunicationVO> addCommunication(@RequestParam String complainId, @RequestParam String content) {
+    public ResultMessage<OrderComplaintCommunicationVO> addCommunication(
+            @RequestParam String complainId, @RequestParam String content) {
         AuthUser currentUser = Objects.requireNonNull(UserContext.getCurrentUser());
         // 安全校验：校验投诉单是否存在且属于当前买家，严防跨用户越权注入伪造投诉沟通信息
         OperationalJudgment.judgment(orderComplaintService.getOrderComplainById(complainId));
-        OrderComplaintCommunicationVO communicationVO = new OrderComplaintCommunicationVO(complainId, content, CommunicationOwnerEnum.BUYER.name(), currentUser.getNickName(), currentUser.getId());
+        OrderComplaintCommunicationVO communicationVO = new OrderComplaintCommunicationVO(
+                complainId,
+                content,
+                CommunicationOwnerEnum.BUYER.name(),
+                currentUser.getNickName(),
+                currentUser.getId());
         orderComplaintCommunicationService.addCommunication(communicationVO);
         return ResultUtil.data(communicationVO);
     }
-
 
     @PreventDuplicateSubmissions
     @Operation(summary = "取消售后")
@@ -100,6 +101,4 @@ public class OrderComplaintBuyerController {
         orderComplaintService.cancel(id);
         return ResultUtil.success();
     }
-
-
 }

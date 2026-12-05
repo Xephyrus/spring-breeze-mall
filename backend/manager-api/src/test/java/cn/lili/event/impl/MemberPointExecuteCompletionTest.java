@@ -1,5 +1,8 @@
 package cn.lili.event.impl;
 
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verifyNoInteractions;
+
 import cn.lili.modules.member.service.MemberService;
 import cn.lili.modules.order.order.entity.dto.OrderMessage;
 import cn.lili.modules.order.order.entity.enums.OrderStatusEnum;
@@ -7,9 +10,6 @@ import cn.lili.modules.order.order.service.OrderService;
 import cn.lili.modules.system.service.SettingService;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
-
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verifyNoInteractions;
 
 /**
  * 订单完成消息不发放或登记购物积分，发放统一交给关闭售后任务。
@@ -23,7 +23,7 @@ class MemberPointExecuteCompletionTest {
      */
     @Test
     void completionEventDoesNotAwardShoppingPoints() {
-        var execute = new MemberPointExecute();
+        var execute = new MemberPointExecute(null, null, null, null);
         var members = mock(MemberService.class);
         var orders = mock(OrderService.class);
         var settings = mock(SettingService.class);

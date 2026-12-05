@@ -12,10 +12,9 @@ import cn.lili.modules.member.service.MemberReceiptService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
-
 import java.util.Objects;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 买家端,客户发票接口
@@ -26,10 +25,10 @@ import java.util.Objects;
 @RestController
 @Tag(name = "买家端,客户发票接口")
 @RequestMapping("/buyer/wallet/receipt")
+@RequiredArgsConstructor
 public class MemberReceiptController {
 
-    @Autowired
-    private MemberReceiptService memberReceiptService;
+    private final MemberReceiptService memberReceiptService;
 
     @Operation(summary = "查询客户发票列表")
     @GetMapping
@@ -66,5 +65,4 @@ public class MemberReceiptController {
         // 安全防护：deleteMemberReceipt 内部核验当前发票归属，防止越权删除他人发票记录
         return ResultUtil.data(memberReceiptService.deleteMemberReceipt(id));
     }
-
 }

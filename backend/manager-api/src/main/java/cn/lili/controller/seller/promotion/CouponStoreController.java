@@ -20,12 +20,11 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
-
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 店铺端,优惠券接口
@@ -36,14 +35,12 @@ import java.util.Objects;
 @RestController
 @Tag(name = "店铺端,优惠券接口")
 @RequestMapping("/store/promotion/coupon")
+@RequiredArgsConstructor
 public class CouponStoreController {
 
-    @Autowired
-    private CouponService couponService;
+    private final CouponService couponService;
 
-
-    @Autowired
-    private MemberCouponService memberCouponService;
+    private final MemberCouponService memberCouponService;
 
     @Operation(description = "获取优惠券列表")
     @Parameter(name = "queryParam", description = "优惠券查询参数")
@@ -97,16 +94,18 @@ public class CouponStoreController {
     public ResultMessage<Object> delAllByIds(@PathVariable List<String> ids) {
         String storeId = Objects.requireNonNull(UserContext.getCurrentUser()).getStoreId();
         List<String> filterIds = couponService.filterCouponIdsByStoreId(ids, storeId);
-        return couponService.removePromotions(filterIds) ? ResultUtil.success() : ResultUtil.error(ResultCode.COUPON_DELETE_ERROR);
+        return couponService.removePromotions(filterIds)
+                ? ResultUtil.success()
+                : ResultUtil.error(ResultCode.COUPON_DELETE_ERROR);
     }
 
     @Operation(description = "获取优惠券领取详情")
     @Parameter(name = "searchParams", description = "优惠券领取查询参数")
     @Parameter(name = "page", description = "分页参数")
     @GetMapping("/received")
-    public ResultMessage<IPage<MemberCouponVO>> getReceiveByPage(MemberCouponSearchParams searchParams,
-                                                                 PageVO page) {
-        searchParams.setStoreId(Objects.requireNonNull(UserContext.getCurrentUser()).getStoreId());
+    public ResultMessage<IPage<MemberCouponVO>> getReceiveByPage(MemberCouponSearchParams searchParams, PageVO page) {
+        searchParams.setStoreId(
+                Objects.requireNonNull(UserContext.getCurrentUser()).getStoreId());
         IPage<MemberCouponVO> result = memberCouponService.getMemberCouponsPage(PageUtil.initPage(page), searchParams);
         return ResultUtil.data(result);
     }
@@ -119,7 +118,8 @@ public class CouponStoreController {
     public ResultMessage<Object> updateCouponStatus(String couponIds, Long startTime, Long endTime) {
         AuthUser currentUser = Objects.requireNonNull(UserContext.getCurrentUser());
         String[] split = couponIds.split(",");
-        List<String> couponIdList = couponService.filterCouponIdsByStoreId(Arrays.asList(split), currentUser.getStoreId());
+        List<String> couponIdList =
+                couponService.filterCouponIdsByStoreId(Arrays.asList(split), currentUser.getStoreId());
         if (couponService.updateStatus(couponIdList, startTime, endTime)) {
             return ResultUtil.success(ResultCode.COUPON_EDIT_STATUS_SUCCESS);
         }

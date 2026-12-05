@@ -6,15 +6,13 @@ import cn.lili.common.vo.ResultMessage;
 import cn.lili.common.vo.SearchVO;
 import cn.lili.modules.member.entity.dos.MemberNoticeSenter;
 import cn.lili.modules.member.service.MemberNoticeSenterService;
-import io.swagger.v3.oas.annotations.Parameter;
-
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
-
 import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 管理端,客户消息接口
@@ -25,9 +23,9 @@ import java.util.List;
 @RestController
 @Tag(name = "管理端,客户消息接口")
 @RequestMapping("/manager/message/memberNoticeSenter")
+@RequiredArgsConstructor
 public class MemberNoticeSenterManagerController {
-    @Autowired
-    private MemberNoticeSenterService memberNoticeSenterService;
+    private final MemberNoticeSenterService memberNoticeSenterService;
 
     @Operation(summary = "通过id获取")
     @Parameter(name = "id", description = "客户消息ID", required = true)
@@ -50,9 +48,8 @@ public class MemberNoticeSenterManagerController {
     @Parameter(name = "searchVo", description = "分页查询参数")
     @Parameter(name = "page", description = "分页参数")
     @GetMapping("/getByPage")
-    public ResultMessage<IPage<MemberNoticeSenter>> getByPage(MemberNoticeSenter entity,
-                                                              SearchVO searchVo,
-                                                              PageVO page) {
+    public ResultMessage<IPage<MemberNoticeSenter>> getByPage(
+            MemberNoticeSenter entity, SearchVO searchVo, PageVO page) {
         return ResultUtil.data(memberNoticeSenterService.getByPage(entity, searchVo, page));
     }
 

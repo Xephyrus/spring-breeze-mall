@@ -14,11 +14,10 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
+import java.util.Objects;
+import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.Objects;
 
 /**
  * 店铺端,直播间接口
@@ -29,10 +28,10 @@ import java.util.Objects;
 @RestController
 @Tag(name = "店铺端,直播间接口")
 @RequestMapping("/store/broadcast/studio")
+@RequiredArgsConstructor
 public class StudioStoreController {
 
-    @Autowired
-    private StudioService studioService;
+    private final StudioService studioService;
 
     @Operation(description = "获取店铺直播间列表")
     @Parameter(name = "status", description = "直播间状态", required = false)
@@ -58,7 +57,7 @@ public class StudioStoreController {
     }
 
     @Operation(description = "修改直播间")
-    @Parameter(name = "studio", description = "直播间信息", required = true)    
+    @Parameter(name = "studio", description = "直播间信息", required = true)
     @PutMapping("/edit")
     public ResultMessage<Object> edit(Studio studio) {
         OperationalJudgment.judgment(studioService.getById(studio.getId()));
@@ -73,7 +72,8 @@ public class StudioStoreController {
     @Parameter(name = "liveGoodsId", description = "直播商品ID", required = true)
     @Parameter(name = "goodsId", description = "商品ID", required = true)
     @PutMapping("/push/{roomId}/{liveGoodsId}")
-    public ResultMessage<Studio> push(@PathVariable Integer roomId, @PathVariable Integer liveGoodsId, @RequestParam String goodsId) {
+    public ResultMessage<Studio> push(
+            @PathVariable Integer roomId, @PathVariable Integer liveGoodsId, @RequestParam String goodsId) {
         String storeId = Objects.requireNonNull(UserContext.getCurrentUser()).getStoreId();
         if (Boolean.TRUE.equals(studioService.push(roomId, liveGoodsId, storeId, goodsId))) {
             return ResultUtil.success(ResultCode.SUCCESS);
@@ -84,7 +84,6 @@ public class StudioStoreController {
     @Operation(description = "店铺直播间删除商品")
     @Parameter(name = "roomId", description = "房间ID", required = true)
     @Parameter(name = "liveGoodsId", description = "直播商品ID", required = true)
-
     @DeleteMapping("/deleteInRoom/{roomId}/{liveGoodsId}")
     public ResultMessage<Studio> deleteInRoom(@PathVariable Integer roomId, @PathVariable Integer liveGoodsId) {
         String storeId = Objects.requireNonNull(UserContext.getCurrentUser()).getStoreId();

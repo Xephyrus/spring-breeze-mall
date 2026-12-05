@@ -17,10 +17,9 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
-
 import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 文件管理接口
@@ -31,13 +30,12 @@ import java.util.List;
 @RestController
 @Tag(name = "文件管理接口")
 @RequestMapping("/manager/common/file")
+@RequiredArgsConstructor
 public class FileManagerController {
 
-    @Autowired
-    private FileService fileService;
+    private final FileService fileService;
 
-    @Autowired
-    private Cache<Object> cache;
+    private final Cache<Object> cache;
 
     @Operation(summary = "获取自己的图片资源")
     @GetMapping
@@ -46,8 +44,8 @@ public class FileManagerController {
 
         AuthUser authUser = UserContext.getAuthUser(cache, accessToken);
         if (authUser == null) {
-            ResponseUtil.output(ThreadContextHolder.getHttpResponse(), 403, ResponseUtil.resultMap(false,
-                    403, "登录已失效，请重新登录"));
+            ResponseUtil.output(
+                    ThreadContextHolder.getHttpResponse(), 403, ResponseUtil.resultMap(false, 403, "登录已失效，请重新登录"));
             return null;
         }
         if (authUser.getRole().equals(UserEnums.MEMBER)) {
@@ -68,12 +66,14 @@ public class FileManagerController {
         file.setName(newName);
         switch (authUser.getRole()) {
             case MEMBER:
-                if (file.getOwnerId().equals(authUser.getId()) && file.getUserEnums().equals(authUser.getRole().name())) {
+                if (file.getOwnerId().equals(authUser.getId())
+                        && file.getUserEnums().equals(authUser.getRole().name())) {
                     break;
                 }
                 throw new ServiceException(ResultCode.USER_AUTHORITY_ERROR);
             case STORE:
-                if (file.getOwnerId().equals(authUser.getStoreId()) && file.getUserEnums().equals(authUser.getRole().name())) {
+                if (file.getOwnerId().equals(authUser.getStoreId())
+                        && file.getUserEnums().equals(authUser.getRole().name())) {
                     break;
                 }
                 throw new ServiceException(ResultCode.USER_AUTHORITY_ERROR);
@@ -94,5 +94,4 @@ public class FileManagerController {
         fileService.batchDelete(ids, authUser);
         return ResultUtil.success();
     }
-
 }

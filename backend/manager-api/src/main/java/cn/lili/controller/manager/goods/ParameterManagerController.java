@@ -14,7 +14,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -26,13 +26,12 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @Tag(name = "管理端,商品参数管理接口")
 @RequestMapping("/manager/goods/parameters")
+@RequiredArgsConstructor
 public class ParameterManagerController {
 
-    @Autowired
-    private ParametersService parametersService;
+    private final ParametersService parametersService;
 
-    @Autowired
-    private CategoryParameterService categoryParameterService;
+    private final CategoryParameterService categoryParameterService;
 
     @Operation(summary = "商品参数分页列表")
     @Parameter(name = "pageVo", description = "分页参数")
@@ -48,7 +47,6 @@ public class ParameterManagerController {
             return ResultUtil.data(parameters);
         }
         throw new ServiceException(ResultCode.PARAMETER_SAVE_ERROR);
-
     }
 
     @Operation(summary = "编辑商品参数")
@@ -67,7 +65,6 @@ public class ParameterManagerController {
         categoryParameterService.deleteByParameterId(id);
         parametersService.removeById(id);
         return ResultUtil.success();
-
     }
 
     @Operation(summary = "商品参数详细")
@@ -75,5 +72,4 @@ public class ParameterManagerController {
     public ResultMessage<GoodsParamsDTO> page(@PathVariable String id) {
         return ResultUtil.data(parametersService.getGoodsParamsDTO(id));
     }
-
 }

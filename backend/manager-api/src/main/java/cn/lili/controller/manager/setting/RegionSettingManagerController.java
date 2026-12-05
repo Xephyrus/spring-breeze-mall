@@ -8,11 +8,10 @@ import cn.lili.modules.system.service.RegionService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
-
 import jakarta.validation.Valid;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 管理端,行政地区管理接口
@@ -23,9 +22,9 @@ import java.util.List;
 @RestController
 @Tag(name = "管理端,行政地区管理接口")
 @RequestMapping("/manager/setting/region")
+@RequiredArgsConstructor
 public class RegionSettingManagerController {
-    @Autowired
-    private RegionService regionService;
+    private final RegionService regionService;
 
     @DemoSite
     @PostMapping("/sync")

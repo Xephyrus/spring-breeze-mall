@@ -7,13 +7,12 @@ import cn.lili.modules.member.entity.dos.MemberSign;
 import cn.lili.modules.member.service.MemberSignService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.List;
 
 /**
  * 客户签到控制器
@@ -24,10 +23,9 @@ import java.util.List;
 @RestController
 @Tag(name = "买家端，客户签到API")
 @RequestMapping("/buyer/members/sign")
+@RequiredArgsConstructor
 public class MemberSignBuyerController {
-    @Autowired
-    private MemberSignService memberSignService;
-
+    private final MemberSignService memberSignService;
 
     @PreventDuplicateSubmissions
     @PostMapping
@@ -41,5 +39,4 @@ public class MemberSignBuyerController {
     public ResultMessage<List<MemberSign>> memberSign(String time) {
         return ResultUtil.data(memberSignService.getMonthSignDay(time));
     }
-
 }

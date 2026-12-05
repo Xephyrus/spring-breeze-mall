@@ -11,12 +11,11 @@ import cn.lili.modules.distribution.service.DistributionBuyerOrderService;
 import cn.lili.modules.distribution.service.DistributionService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-
 
 /**
  * 买家端,分销订单接口
@@ -27,13 +26,12 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @Tag(name = "买家端,分销订单接口")
 @RequestMapping("/buyer/distribution/order")
+@RequiredArgsConstructor
 public class DistributionOrderBuyerController {
 
-    @Autowired
-    private DistributionBuyerOrderService buyerOrderService;
+    private final DistributionBuyerOrderService buyerOrderService;
 
-    @Autowired
-    private DistributionService distributionService;
+    private final DistributionService distributionService;
 
     @Operation(summary = "推广/邀请订单分页列表")
     @GetMapping("/orders")
@@ -47,8 +45,8 @@ public class DistributionOrderBuyerController {
 
     @Operation(summary = "推广/邀请订单详情")
     @GetMapping("/orders/detail")
-    public ResultMessage<DistributionBuyerOrderDetailVO> buyerOrderDetail(@RequestParam String orderItemSn,
-                                                                          @RequestParam(defaultValue = "PROMOTION") String orderType) {
+    public ResultMessage<DistributionBuyerOrderDetailVO> buyerOrderDetail(
+            @RequestParam String orderItemSn, @RequestParam(defaultValue = "PROMOTION") String orderType) {
         Distribution distribution = getActiveDistribution();
         if (distribution == null) {
             return ResultUtil.error(ResultCode.ERROR);
@@ -67,5 +65,4 @@ public class DistributionOrderBuyerController {
         }
         return distribution;
     }
-
 }

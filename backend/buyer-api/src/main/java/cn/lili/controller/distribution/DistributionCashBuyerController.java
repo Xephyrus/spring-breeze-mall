@@ -17,17 +17,15 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Parameters;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
+import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import jakarta.validation.constraints.Max;
-import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotNull;
-
 
 /**
  * 买家端,分销商品佣金提现接口
@@ -39,35 +37,32 @@ import jakarta.validation.constraints.NotNull;
 @Tag(name = "买家端,分销商品佣金提现接口")
 @RequestMapping("/buyer/distribution/cash")
 @Validated
+@RequiredArgsConstructor
 public class DistributionCashBuyerController {
 
     /**
      * 分销佣金
      */
-    @Autowired
-    private DistributionCashService distributionCashService;
+    private final DistributionCashService distributionCashService;
     /**
      * 分销员提现
      */
-    @Autowired
-    private DistributionCashService distributorCashService;
+    private final DistributionCashService distributorCashService;
 
-    @Autowired
-    private DistributionService distributionService;
+    private final DistributionService distributionService;
 
-    @Autowired
-    private DistributionWalletLogService walletLogService;
-
+    private final DistributionWalletLogService walletLogService;
 
     @PreventDuplicateSubmissions
     @Operation(summary = "分销员提现")
-    @Parameters({
-            @Parameter(name = "price", description = "申请金额", required = true)
-    })
+    @Parameters({@Parameter(name = "price", description = "申请金额", required = true)})
     @PostMapping
-    public ResultMessage<Object> cash(@Validated @Max(value = 9999, message = "提现金额单次最多允许提现9999元")
-                                          @Min(value = 1, message = "提现金额单次最少提现金额为1元")
-                                          @NotNull Double price) {
+    public ResultMessage<Object> cash(
+            @Validated
+                    @Max(value = 9999, message = "提现金额单次最多允许提现9999元")
+                    @Min(value = 1, message = "提现金额单次最少提现金额为1元")
+                    @NotNull
+                    Double price) {
         if (Boolean.TRUE.equals(distributionCashService.cash(price))) {
             return ResultUtil.success();
         }
@@ -89,5 +84,4 @@ public class DistributionCashBuyerController {
         }
         return ResultUtil.data(walletLogService.pageByDistribution(distribution.getId(), null, null, page));
     }
-
 }

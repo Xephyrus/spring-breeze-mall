@@ -13,10 +13,9 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
-
 import java.util.Collections;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 管理端,秒杀活动接口
@@ -27,19 +26,16 @@ import java.util.Collections;
 @RestController
 @Tag(name = "管理端,秒杀活动接口")
 @RequestMapping("/manager/promotion/seckill")
+@RequiredArgsConstructor
 public class SeckillManagerController {
-    @Autowired
-    private SeckillService seckillService;
-    @Autowired
-    private SeckillApplyService seckillApplyService;
-
+    private final SeckillService seckillService;
+    private final SeckillApplyService seckillApplyService;
 
     @Operation(summary = "初始化秒杀活动(初始化方法，默认初始化30天内的活动）")
     @GetMapping("/init")
     public void addSeckill() {
         seckillService.init();
     }
-
 
     @Operation(summary = "修改秒杀活动")
     @PutMapping(consumes = "application/json", produces = "application/json")
@@ -95,6 +91,4 @@ public class SeckillManagerController {
         seckillApplyService.removeSeckillApply(seckillId, id);
         return ResultUtil.success();
     }
-
-
 }

@@ -7,17 +7,15 @@ import cn.lili.modules.live.service.LivePollingDataCacheService;
 import cn.lili.modules.promotion.entity.dos.MemberCoupon;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import java.util.Collections;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.Collections;
-import java.util.List;
 
 /**
  * @author chc
@@ -31,9 +29,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class LivePollingManagerController {
 
-    @Autowired
-    private LivePollingDataCacheService livePollingDataCacheService;
-
+    private final LivePollingDataCacheService livePollingDataCacheService;
 
     @Operation(summary = "获取直播轮询聚合数据")
     @RequestMapping(value = "/{id}", method = RequestMethod.GET)

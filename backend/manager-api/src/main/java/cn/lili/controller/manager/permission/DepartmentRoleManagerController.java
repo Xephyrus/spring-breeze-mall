@@ -7,11 +7,9 @@ import cn.lili.modules.permission.service.DepartmentRoleService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
-
 import java.util.List;
-
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 管理端,部门角色接口
@@ -22,9 +20,9 @@ import java.util.List;
 @RestController
 @Tag(name = "管理端,部门角色接口")
 @RequestMapping("/manager/permission/departmentRole")
+@RequiredArgsConstructor
 public class DepartmentRoleManagerController {
-    @Autowired
-    private DepartmentRoleService departmentRoleService;
+    private final DepartmentRoleService departmentRoleService;
 
     @Operation(description = "查看部门拥有的角色")
     @Parameter(name = "departmentId", description = "部门ID", required = true)
@@ -37,10 +35,10 @@ public class DepartmentRoleManagerController {
     @Parameter(name = "departmentId", description = "部门ID", required = true)
     @Parameter(name = "departmentRole", description = "部门角色参数", required = true)
     @PutMapping("/{departmentId}")
-    public ResultMessage<DepartmentRole> update(@PathVariable String departmentId, @RequestBody List<DepartmentRole> departmentRole) {
+    public ResultMessage<DepartmentRole> update(
+            @PathVariable String departmentId, @RequestBody List<DepartmentRole> departmentRole) {
 
         departmentRoleService.updateByDepartmentId(departmentId, departmentRole);
         return ResultUtil.success();
     }
-
 }

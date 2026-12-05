@@ -1,8 +1,8 @@
 package cn.lili.timetask.handler.impl.hotwords;
 
-import cn.lili.common.utils.JsonUtil;
 import cn.lili.cache.Cache;
 import cn.lili.cache.CachePrefix;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.modules.search.entity.dos.HotWordsHistory;
 import cn.lili.modules.search.service.HotWordsHistoryService;
 import cn.lili.modules.system.entity.dos.Setting;
@@ -11,13 +11,12 @@ import cn.lili.modules.system.entity.dto.HotWordsSettingItem;
 import cn.lili.modules.system.entity.enums.SettingEnum;
 import cn.lili.modules.system.service.SettingService;
 import cn.lili.timetask.handler.EveryDayExecute;
+import java.util.*;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.ZSetOperations;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
-
-import java.util.*;
 
 /**
  * @author paulG
@@ -25,27 +24,26 @@ import java.util.*;
  **/
 @Slf4j
 @Component
+@RequiredArgsConstructor
 public class HotWordsEveryDayTaskExecute implements EveryDayExecute {
 
-    @Autowired
-    private Cache<Object> cache;
+    private final Cache<Object> cache;
 
-    @Autowired
-    private HotWordsHistoryService hotWordsHistoryService;
-    @Autowired
-    private SettingService settingService;
+    private final HotWordsHistoryService hotWordsHistoryService;
+    private final SettingService settingService;
 
     /**
      * 执行每日任务
      */
     @Override
     public void execute() {
-        //获取大于0分的热词
-        Set<ZSetOperations.TypedTuple<Object>> tuples = cache.zRangeByScore(CachePrefix.HOT_WORD.getPrefix(), 1, Integer.MAX_VALUE);
-        //如果任务不为空
+        // 获取大于0分的热词
+        Set<ZSetOperations.TypedTuple<Object>> tuples =
+                cache.zRangeByScore(CachePrefix.HOT_WORD.getPrefix(), 1, Integer.MAX_VALUE);
+        // 如果任务不为空
         if (!CollectionUtils.isEmpty(tuples)) {
 
-            //因为是第二天统计第一天的数据，所以这里获取昨天凌晨的时间
+            // 因为是第二天统计第一天的数据，所以这里获取昨天凌晨的时间
             Calendar calendar = Calendar.getInstance();
             calendar.set(Calendar.HOUR_OF_DAY, 0);
             calendar.set(Calendar.SECOND, 0);
@@ -53,7 +51,7 @@ public class HotWordsEveryDayTaskExecute implements EveryDayExecute {
             calendar.set(Calendar.MINUTE, 0);
             calendar.set(Calendar.DAY_OF_YEAR, calendar.get(Calendar.DAY_OF_YEAR) - 1);
 
-            //批量保存热词
+            // 批量保存热词
             List<HotWordsHistory> hotWordsHistories = new ArrayList<>();
             for (ZSetOperations.TypedTuple<Object> tuple : tuples) {
                 String keywords = (String) tuple.getValue();
@@ -63,10 +61,10 @@ public class HotWordsEveryDayTaskExecute implements EveryDayExecute {
 
             hotWordsHistoryService.saveBatch(hotWordsHistories);
         }
-        //移除昨日的热搜词
+        // 移除昨日的热搜词
         cache.remove(CachePrefix.HOT_WORD.getPrefix());
 
-        //设置今日默认热词
+        // 设置今日默认热词
         Setting setting = settingService.get(SettingEnum.HOT_WORDS.name());
         if (setting == null) {
             return;
@@ -75,9 +73,11 @@ public class HotWordsEveryDayTaskExecute implements EveryDayExecute {
         List<HotWordsSettingItem> hotWordsSettingItems = hotWordsSetting.getHotWordsSettingItems();
         if (hotWordsSettingItems != null && !hotWordsSettingItems.isEmpty()) {
             for (HotWordsSettingItem hotWordsSettingItem : hotWordsSettingItems) {
-                cache.zAdd(CachePrefix.HOT_WORD.getPrefix(), hotWordsSettingItem.getScore(), hotWordsSettingItem.getKeywords());
+                cache.zAdd(
+                        CachePrefix.HOT_WORD.getPrefix(),
+                        hotWordsSettingItem.getScore(),
+                        hotWordsSettingItem.getKeywords());
             }
         }
     }
-
 }

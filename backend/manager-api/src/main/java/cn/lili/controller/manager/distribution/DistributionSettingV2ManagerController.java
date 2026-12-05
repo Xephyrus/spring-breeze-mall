@@ -1,20 +1,20 @@
 package cn.lili.controller.manager.distribution;
 
-import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.aop.annotation.DemoSite;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.vo.ResultMessage;
+import cn.lili.modules.distribution.entity.dto.DistributionFeaturedGoodsSettingSaveDTO;
 import cn.lili.modules.distribution.entity.enums.DistributionBindModeEnum;
 import cn.lili.modules.distribution.entity.enums.DistributionPermanentBindModeEnum;
-import cn.lili.modules.system.entity.dos.Setting;
-import cn.lili.modules.distribution.entity.dto.DistributionFeaturedGoodsSettingSaveDTO;
 import cn.lili.modules.distribution.entity.vos.DistributionFeaturedGoodsSettingVO;
 import cn.lili.modules.distribution.service.DistributionFeaturedGoodsService;
+import cn.lili.modules.distribution.service.DistributionRecruitService;
 import cn.lili.modules.distribution.support.DistributionInviteCardSettingSupport;
 import cn.lili.modules.distribution.support.DistributionPromotionPosterSettingSupport;
-import cn.lili.modules.distribution.service.DistributionRecruitService;
+import cn.lili.modules.system.entity.dos.Setting;
 import cn.lili.modules.system.entity.dto.DistributionCustomerSetting;
 import cn.lili.modules.system.entity.dto.DistributionInviteCardSetting;
 import cn.lili.modules.system.entity.dto.DistributionPromotionPosterSetting;
@@ -24,7 +24,7 @@ import cn.lili.modules.system.entity.enums.SettingEnum;
 import cn.lili.modules.system.service.SettingService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -36,22 +36,18 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @Tag(name = "管理端,分销V2设置接口")
 @RequestMapping("/manager/distribution/setting/v2")
+@RequiredArgsConstructor
 public class DistributionSettingV2ManagerController {
 
-    @Autowired
-    private SettingService settingService;
+    private final SettingService settingService;
 
-    @Autowired
-    private DistributionFeaturedGoodsService distributionFeaturedGoodsService;
+    private final DistributionFeaturedGoodsService distributionFeaturedGoodsService;
 
-    @Autowired
-    private DistributionPromotionPosterSettingSupport distributionPromotionPosterSettingSupport;
+    private final DistributionPromotionPosterSettingSupport distributionPromotionPosterSettingSupport;
 
-    @Autowired
-    private DistributionInviteCardSettingSupport distributionInviteCardSettingSupport;
+    private final DistributionInviteCardSettingSupport distributionInviteCardSettingSupport;
 
-    @Autowired
-    private DistributionRecruitService distributionRecruitService;
+    private final DistributionRecruitService distributionRecruitService;
 
     @Operation(summary = "获取分销招募设置")
     @GetMapping("/recruit")
@@ -89,7 +85,10 @@ public class DistributionSettingV2ManagerController {
     @Operation(summary = "获取结算方案设置")
     @GetMapping("/settlement")
     public ResultMessage<DistributionSettlementSetting> getSettlement() {
-        return ResultUtil.data(readSetting(SettingEnum.DISTRIBUTION_SETTLEMENT_SETTING, DistributionSettlementSetting.class, new DistributionSettlementSetting()));
+        return ResultUtil.data(readSetting(
+                SettingEnum.DISTRIBUTION_SETTLEMENT_SETTING,
+                DistributionSettlementSetting.class,
+                new DistributionSettlementSetting()));
     }
 
     @DemoSite

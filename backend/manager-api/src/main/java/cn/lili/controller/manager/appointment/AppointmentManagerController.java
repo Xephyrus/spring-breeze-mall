@@ -13,7 +13,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -25,10 +25,10 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @Tag(name = "管理端,预约工单")
 @RequestMapping("/manager/appointment")
+@RequiredArgsConstructor
 public class AppointmentManagerController {
 
-    @Autowired
-    private AppointmentService appointmentService;
+    private final AppointmentService appointmentService;
 
     @Operation(summary = "预约订单扩展（时段与补充信息）")
     @GetMapping("/orders/{orderSn}")
@@ -44,16 +44,16 @@ public class AppointmentManagerController {
 
     @Operation(summary = "平台预约退款")
     @PostMapping("/orders/{orderSn}/platform-refund")
-    public ResultMessage<Object> platformRefund(@PathVariable String orderSn,
-                                                @Valid @RequestBody AppointmentPlatformRefundDTO dto) {
+    public ResultMessage<Object> platformRefund(
+            @PathVariable String orderSn, @Valid @RequestBody AppointmentPlatformRefundDTO dto) {
         appointmentService.platformRefund(orderSn, dto);
         return ResultUtil.success();
     }
 
     @Operation(summary = "上门爽约退款")
     @PostMapping("/orders/{orderSn}/no-show-refund")
-    public ResultMessage<Object> noShowRefund(@PathVariable String orderSn,
-                                              @Valid @RequestBody AppointmentNoShowRefundDTO dto) {
+    public ResultMessage<Object> noShowRefund(
+            @PathVariable String orderSn, @Valid @RequestBody AppointmentNoShowRefundDTO dto) {
         appointmentService.noShowRefund(orderSn, dto);
         return ResultUtil.success();
     }

@@ -1,14 +1,13 @@
 package cn.lili.listener;
 
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.message.QueueMessage;
 import cn.lili.modules.stock.entity.dto.StockFlowMessage;
 import cn.lili.modules.stock.service.StockFlowService;
-import cn.lili.common.utils.JsonUtil;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
-
 import java.nio.charset.StandardCharsets;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
 
 /**
  * 库存流水队列消息监听器
@@ -19,10 +18,10 @@ import java.nio.charset.StandardCharsets;
  */
 @Slf4j
 @Component
+@RequiredArgsConstructor
 public class StockFlowMessageListener {
 
-    @Autowired
-    private StockFlowService stockFlowService;
+    private final StockFlowService stockFlowService;
 
     /**
      * 处理库存流水消息

@@ -1,5 +1,10 @@
 package cn.lili.event.impl;
 
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import cn.lili.modules.distribution.service.DistributionOrderService;
 import cn.lili.modules.distribution.service.DistributionRewardService;
 import cn.lili.modules.order.order.entity.dto.OrderMessage;
@@ -7,11 +12,6 @@ import cn.lili.modules.order.order.entity.enums.OrderStatusEnum;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
-
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 /**
  * 订单状态 MQ 补偿入账：已有奖励则跳过，失败后可补。
@@ -30,7 +30,7 @@ class DistributionOrderExecutePaymentRewardsTest {
      */
     @BeforeEach
     void setUp() {
-        execute = new DistributionOrderExecute();
+        execute = new DistributionOrderExecute(null, null);
         distributionOrderService = mock(DistributionOrderService.class);
         distributionRewardService = mock(DistributionRewardService.class);
         ReflectionTestUtils.setField(execute, "distributionOrderService", distributionOrderService);

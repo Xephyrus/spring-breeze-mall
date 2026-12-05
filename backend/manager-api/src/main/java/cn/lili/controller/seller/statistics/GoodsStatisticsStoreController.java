@@ -9,14 +9,12 @@ import cn.lili.modules.statistics.service.StoreFlowStatisticsService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-
-import org.springframework.beans.factory.annotation.Autowired;
+import java.util.List;
+import java.util.Objects;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.List;
-import java.util.Objects;
 
 /**
  * 店铺端,商品统计接口
@@ -27,13 +25,13 @@ import java.util.Objects;
 @Tag(name = "店铺端,商品统计接口")
 @RestController
 @RequestMapping("/store/statistics/goods")
+@RequiredArgsConstructor
 public class GoodsStatisticsStoreController {
 
     /**
      * 商品统计
      */
-    @Autowired
-    private StoreFlowStatisticsService storeFlowStatisticsService;
+    private final StoreFlowStatisticsService storeFlowStatisticsService;
 
     @Operation(description = "获取统计列表,排行前一百的数据")
     @Parameter(name = "statisticsQueryParam", description = "商品统计查询参数", required = true)

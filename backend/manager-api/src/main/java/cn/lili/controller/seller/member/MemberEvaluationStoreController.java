@@ -12,10 +12,9 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
-
 import java.util.Objects;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 店铺端,商品评价管理接口
@@ -26,10 +25,10 @@ import java.util.Objects;
 @RestController
 @Tag(name = "店铺端,商品评价管理接口")
 @RequestMapping("/store/member/evaluation")
+@RequiredArgsConstructor
 public class MemberEvaluationStoreController {
 
-    @Autowired
-    private MemberEvaluationService memberEvaluationService;
+    private final MemberEvaluationService memberEvaluationService;
 
     @Operation(summary = "分页获取客户评论列表")
     @GetMapping
@@ -51,7 +50,8 @@ public class MemberEvaluationStoreController {
     @Parameter(name = "reply", description = "回复内容", required = true)
     @Parameter(name = "replyImage", description = "回复图片")
     @PutMapping("/reply/{id}")
-    public ResultMessage<MemberEvaluationVO> reply(@PathVariable String id, @RequestParam String reply, @RequestParam String replyImage) {
+    public ResultMessage<MemberEvaluationVO> reply(
+            @PathVariable String id, @RequestParam String reply, @RequestParam String replyImage) {
         OperationalJudgment.judgment(memberEvaluationService.queryById(id));
         memberEvaluationService.reply(id, reply, replyImage);
         return ResultUtil.success();

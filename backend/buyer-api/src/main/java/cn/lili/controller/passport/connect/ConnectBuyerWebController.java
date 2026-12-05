@@ -1,6 +1,5 @@
 package cn.lili.controller.passport.connect;
 
-
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.exception.ServiceException;
@@ -16,13 +15,12 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Parameters;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
-
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 买家端,web联合登录
@@ -33,31 +31,32 @@ import java.io.IOException;
 @RestController
 @Tag(name = "买家端,web联合登录")
 @RequestMapping("/buyer/passport/connect/connect")
+@RequiredArgsConstructor
 public class ConnectBuyerWebController {
 
-    @Autowired
-    private ConnectService connectService;
+    private final ConnectService connectService;
 
-    @Autowired
-    private ConnectUtil connectUtil;
-
+    private final ConnectUtil connectUtil;
 
     @GetMapping("/login/web/{type}")
     @Operation(summary = "WEB信任登录授权,包含PC、WAP")
-    @Parameters({
-            @Parameter(name = "type", description = "登录方式:QQ,微信,微信_PC")
-    })
-    public ResultMessage<String> webAuthorize(@PathVariable String type, HttpServletResponse response) throws IOException {
+    @Parameters({@Parameter(name = "type", description = "登录方式:QQ,微信,微信_PC")})
+    public ResultMessage<String> webAuthorize(@PathVariable String type, HttpServletResponse response)
+            throws IOException {
         AuthRequest authRequest = connectUtil.getAuthRequest(type);
         String authorizeUrl = authRequest.authorize(UuidUtils.getUUID());
         response.sendRedirect(authorizeUrl);
         return ResultUtil.data(authorizeUrl);
     }
 
-
     @Operation(summary = "信任登录统一回调地址", hidden = true)
     @GetMapping("/callback/{type}")
-    public void callBack(@PathVariable String type, AuthCallback callback, HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse) throws IOException {
+    public void callBack(
+            @PathVariable String type,
+            AuthCallback callback,
+            HttpServletRequest httpServletRequest,
+            HttpServletResponse httpServletResponse)
+            throws IOException {
         connectUtil.callback(type, callback, httpServletRequest, httpServletResponse);
     }
 
@@ -80,5 +79,4 @@ public class ConnectBuyerWebController {
         }
         return null;
     }
-
 }

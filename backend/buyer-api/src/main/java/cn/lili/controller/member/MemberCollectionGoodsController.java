@@ -8,10 +8,9 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Parameters;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
-
 import jakarta.validation.constraints.NotNull;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 买家端,客户收藏接口
@@ -22,13 +21,13 @@ import jakarta.validation.constraints.NotNull;
 @RestController
 @Tag(name = "买家端,客户商品收藏接口")
 @RequestMapping("/buyer/member/collection")
+@RequiredArgsConstructor
 public class MemberCollectionGoodsController {
 
     /**
      * 客户商品收藏
      */
-    @Autowired
-    private GoodsCollectionService goodsCollectionService;
+    private final GoodsCollectionService goodsCollectionService;
 
     @Operation(summary = "查询客户收藏列表")
     @GetMapping("/GOODS")
@@ -37,19 +36,16 @@ public class MemberCollectionGoodsController {
     }
 
     @Operation(summary = "添加客户收藏")
-    @Parameters({
-            @Parameter(name = "num", description = "值")
-    })
+    @Parameters({@Parameter(name = "num", description = "值")})
     @PostMapping("/add/GOODS/{id}")
     public ResultMessage<Object> addGoodsCollection(@NotNull(message = "值不能为空") @PathVariable String id) {
         return ResultUtil.data(goodsCollectionService.addGoodsCollection(id));
-
     }
 
     @Operation(summary = "删除客户收藏")
     @Parameters({
-            @Parameter(name = "type", description = "类型", example = "GOODS:商品,STORE:店铺"),
-            @Parameter(name = "num", description = "值")
+        @Parameter(name = "type", description = "类型", example = "GOODS:商品,STORE:店铺"),
+        @Parameter(name = "num", description = "值")
     })
     @DeleteMapping("/delete/GOODS/{id}")
     public ResultMessage<Object> deleteGoodsCollection(@NotNull(message = "值不能为空") @PathVariable String id) {
@@ -58,8 +54,8 @@ public class MemberCollectionGoodsController {
 
     @Operation(summary = "查询客户是否收藏")
     @Parameters({
-            @Parameter(name = "type", description = "类型", example = "GOODS:商品,STORE:店铺"),
-            @Parameter(name = "id", description = "值")
+        @Parameter(name = "type", description = "类型", example = "GOODS:商品,STORE:店铺"),
+        @Parameter(name = "id", description = "值")
     })
     @GetMapping("/isCollection/GOODS/{id}")
     public ResultMessage<Boolean> isCollection(@NotNull(message = "值不能为空") @PathVariable String id) {

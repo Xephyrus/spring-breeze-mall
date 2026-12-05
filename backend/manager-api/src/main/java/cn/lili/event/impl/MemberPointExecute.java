@@ -1,5 +1,8 @@
 package cn.lili.event.impl;
 
+import cn.hutool.core.text.CharSequenceUtil;
+import cn.lili.cache.Cache;
+import cn.lili.common.utils.SettingValues;
 import cn.lili.event.GoodsCommentCompleteEvent;
 import cn.lili.event.MemberRegisterEvent;
 import cn.lili.event.OrderStatusChangeEvent;
@@ -14,13 +17,10 @@ import cn.lili.modules.order.order.service.OrderService;
 import cn.lili.modules.system.entity.dto.PointSetting;
 import cn.lili.modules.system.entity.enums.SettingEnum;
 import cn.lili.modules.system.service.SettingService;
-import cn.hutool.core.text.CharSequenceUtil;
-import cn.lili.cache.Cache;
-import lombok.extern.slf4j.Slf4j;
 import java.util.concurrent.TimeUnit;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-import cn.lili.common.utils.SettingValues;
 
 /**
  * 客户积分
@@ -30,16 +30,13 @@ import cn.lili.common.utils.SettingValues;
  */
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class MemberPointExecute implements MemberRegisterEvent, GoodsCommentCompleteEvent, OrderStatusChangeEvent {
 
-    @Autowired
-    private SettingService settingService;
-    @Autowired
-    private MemberService memberService;
-    @Autowired
-    private OrderService orderService;
-    @Autowired(required = false)
-    private Cache<Object> cache;
+    private final SettingService settingService;
+    private final MemberService memberService;
+    private final OrderService orderService;
+    private final Cache<Object> cache;
 
     /**
      * 客户注册赠送积分
@@ -48,10 +45,15 @@ public class MemberPointExecute implements MemberRegisterEvent, GoodsCommentComp
      */
     @Override
     public void memberRegister(Member member) {
-        //获取积分设置
+        // 获取积分设置
         PointSetting pointSetting = getPointSetting();
-        //赠送客户积分
-        memberService.updateMemberPoint(pointSetting.getRegister().longValue(), PointTypeEnum.INCREASE.name(), member.getId(), "客户注册，赠送积分" + pointSetting.getRegister() + "分", PointSourceEnum.REGISTER.name());
+        // 赠送客户积分
+        memberService.updateMemberPoint(
+                pointSetting.getRegister().longValue(),
+                PointTypeEnum.INCREASE.name(),
+                member.getId(),
+                "客户注册，赠送积分" + pointSetting.getRegister() + "分",
+                PointSourceEnum.REGISTER.name());
     }
 
     /**
@@ -61,10 +63,15 @@ public class MemberPointExecute implements MemberRegisterEvent, GoodsCommentComp
      */
     @Override
     public void goodsComment(MemberEvaluation memberEvaluation) {
-        //获取积分设置
+        // 获取积分设置
         PointSetting pointSetting = getPointSetting();
-        //赠送客户积分
-        memberService.updateMemberPoint(pointSetting.getComment().longValue(), PointTypeEnum.INCREASE.name(), memberEvaluation.getMemberId(), "客户评价，赠送积分" + pointSetting.getComment() + "分", PointSourceEnum.COMMENT.name());
+        // 赠送客户积分
+        memberService.updateMemberPoint(
+                pointSetting.getComment().longValue(),
+                PointTypeEnum.INCREASE.name(),
+                memberEvaluation.getMemberId(),
+                "客户评价，赠送积分" + pointSetting.getComment() + "分",
+                PointSourceEnum.COMMENT.name());
     }
 
     /**
@@ -92,7 +99,12 @@ public class MemberPointExecute implements MemberRegisterEvent, GoodsCommentComp
                 }
                 String content = "订单取消，积分返还：" + point + "分";
                 // 归还客户积分（下单时已扣减，取消时无论是否付款均应返还）
-                Boolean success = memberService.updateMemberPoint(point, PointTypeEnum.INCREASE.name(), order.getMemberId(), content, PointSourceEnum.ORDER.name());
+                Boolean success = memberService.updateMemberPoint(
+                        point,
+                        PointTypeEnum.INCREASE.name(),
+                        order.getMemberId(),
+                        content,
+                        PointSourceEnum.ORDER.name());
                 if (Boolean.TRUE.equals(success) && cache != null) {
                     cache.put(cacheKey, 1, 7L, TimeUnit.DAYS);
                 }

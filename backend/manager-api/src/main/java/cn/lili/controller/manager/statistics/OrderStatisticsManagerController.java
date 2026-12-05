@@ -15,13 +15,12 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.List;
 
 /**
  * 管理端,订单统计接口
@@ -33,11 +32,10 @@ import java.util.List;
 @Tag(name = "管理端,订单统计接口")
 @RestController
 @RequestMapping("/manager/statistics/order")
+@RequiredArgsConstructor
 public class OrderStatisticsManagerController {
-    @Autowired
-    private OrderStatisticsService orderStatisticsService;
-    @Autowired
-    private AfterSaleStatisticsService afterSaleStatisticsService;
+    private final OrderStatisticsService orderStatisticsService;
+    private final AfterSaleStatisticsService afterSaleStatisticsService;
 
     @Operation(summary = "订单概览统计")
     @Parameter(name = "statisticsQueryParam", description = "统计查询参数", required = true)
@@ -46,7 +44,7 @@ public class OrderStatisticsManagerController {
         try {
             return ResultUtil.data(orderStatisticsService.overview(statisticsQueryParam));
         } catch (Exception e) {
-            log.error("订单概览统计错误",e);
+            log.error("订单概览统计错误", e);
         }
         return null;
     }
@@ -58,11 +56,10 @@ public class OrderStatisticsManagerController {
         try {
             return ResultUtil.data(orderStatisticsService.statisticsChart(statisticsQueryParam));
         } catch (Exception e) {
-            log.error("订单图表统计",e);
+            log.error("订单图表统计", e);
         }
         return null;
     }
-
 
     @Operation(summary = "订单统计")
     @Parameter(name = "statisticsQueryParam", description = "统计查询参数", required = true)
@@ -72,11 +69,10 @@ public class OrderStatisticsManagerController {
         try {
             return ResultUtil.data(orderStatisticsService.getStatistics(statisticsQueryParam, pageVO));
         } catch (Exception e) {
-            log.error("订单统计",e);
+            log.error("订单统计", e);
         }
         return null;
     }
-
 
     @Operation(summary = "退单统计")
     @Parameter(name = "statisticsQueryParam", description = "统计查询参数", required = true)

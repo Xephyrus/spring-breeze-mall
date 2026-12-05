@@ -9,7 +9,7 @@ import cn.lili.modules.system.service.SettingConfigService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -21,26 +21,25 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @Tag(name = "管理端,系统设置接口")
 @RequestMapping("/manager/setting/setting")
+@RequiredArgsConstructor
 public class SettingManagerController {
-    @Autowired
-    private SettingConfigService settingConfigService;
+    private final SettingConfigService settingConfigService;
 
     @DemoSite
     @SystemLogPoint(description = "更新系统配置", customerLog = "'配置项: [' + #key + ']'")
     @Operation(summary = "更新配置")
     @Parameter(name = "key", description = "配置key", required = true)
     @Parameter(name = "configValue", description = "配置值", required = true)
-    @PutMapping( "/put/{key}")
+    @PutMapping("/put/{key}")
     public ResultMessage<Object> saveConfig(@PathVariable String key, @RequestBody String configValue) {
         settingConfigService.saveConfig(SettingEnum.valueOf(key), configValue);
         return ResultUtil.success();
     }
 
-
     @DemoSite
     @Operation(summary = "查看配置")
     @Parameter(name = "key", description = "配置key", required = true)
-    @GetMapping( "/get/{key}")
+    @GetMapping("/get/{key}")
     public ResultMessage<Object> settingGet(@PathVariable String key) {
         return ResultUtil.data(settingConfigService.getConfig(SettingEnum.valueOf(key)));
     }

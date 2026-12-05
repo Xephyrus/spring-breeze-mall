@@ -1,6 +1,5 @@
 package cn.lili.controller.seller.settings;
 
-
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.security.OperationalJudgment;
 import cn.lili.common.security.context.UserContext;
@@ -12,11 +11,10 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
-
 import jakarta.validation.Valid;
 import java.util.Objects;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 店铺端,商家地址（自提点）接口
@@ -27,13 +25,13 @@ import java.util.Objects;
 @RestController
 @Tag(name = "店铺端,商家地址（自提点）接口")
 @RequestMapping("/store/member/storeAddress")
+@RequiredArgsConstructor
 public class StoreAddressController {
 
     /**
      * 店铺自提点
      */
-    @Autowired
-    private StoreAddressService storeAddressService;
+    private final StoreAddressService storeAddressService;
 
     @Operation(description = "获取商家自提点分页")
     @GetMapping
@@ -79,5 +77,4 @@ public class StoreAddressController {
         storeAddressService.removeStoreAddress(id);
         return ResultUtil.success();
     }
-
 }

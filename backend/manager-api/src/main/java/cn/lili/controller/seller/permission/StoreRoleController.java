@@ -11,11 +11,9 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
-
 import java.util.List;
-
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 店铺端,角色管理接口
@@ -26,9 +24,9 @@ import java.util.List;
 @RestController
 @Tag(name = "店铺端,店铺角色管理接口")
 @RequestMapping("/store/role")
+@RequiredArgsConstructor
 public class StoreRoleController {
-    @Autowired
-    private StoreRoleService storeRoleService;
+    private final StoreRoleService storeRoleService;
 
     @Operation(description = "添加角色")
     @PostMapping
@@ -61,6 +59,4 @@ public class StoreRoleController {
         storeRoleService.deleteRoles(ids);
         return ResultUtil.success();
     }
-
-
 }

@@ -7,7 +7,7 @@ import cn.lili.modules.distribution.service.DistributionRecruitService;
 import cn.lili.modules.system.entity.dto.DistributionRecruitSetting;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -19,10 +19,10 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @Tag(name = "管理端,分销招募接口")
 @RequestMapping("/manager/distribution/recruit")
+@RequiredArgsConstructor
 public class DistributionRecruitManagerController {
 
-    @Autowired
-    private DistributionRecruitService recruitService;
+    private final DistributionRecruitService recruitService;
 
     @Operation(summary = "获取当前分销招募设置")
     @GetMapping("/plan/current")
@@ -53,9 +53,10 @@ public class DistributionRecruitManagerController {
     @PreventDuplicateSubmissions
     @Operation(summary = "审核招募申请")
     @PutMapping("/application/audit/{applicationId}")
-    public ResultMessage<Object> audit(@PathVariable String applicationId,
-                                       @RequestParam boolean pass,
-                                       @RequestParam(required = false) String remark) {
+    public ResultMessage<Object> audit(
+            @PathVariable String applicationId,
+            @RequestParam boolean pass,
+            @RequestParam(required = false) String remark) {
         recruitService.auditApplication(applicationId, pass, remark, null);
         return ResultUtil.success();
     }

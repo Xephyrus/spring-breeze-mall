@@ -2,22 +2,22 @@ package cn.lili.controller.distribution;
 
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.enums.ResultUtil;
+import cn.lili.common.security.context.UserContext;
 import cn.lili.common.utils.StringUtils;
 import cn.lili.common.vo.ResultMessage;
-import cn.lili.common.security.context.UserContext;
 import cn.lili.modules.distribution.entity.dos.Distribution;
 import cn.lili.modules.distribution.entity.dos.DistributionRecruitApplication;
-import cn.lili.modules.distribution.entity.dto.DistributionRecruitApplyDTO;
-import cn.lili.modules.distribution.entity.vos.DistributionBuyerGradeListVO;
-import cn.lili.modules.distribution.entity.vos.DistributionParentInfoVO;
-import cn.lili.modules.distribution.entity.vos.DistributionInviteCardVO;
 import cn.lili.modules.distribution.entity.dto.DistributionBuyerCustomerQueryDTO;
 import cn.lili.modules.distribution.entity.dto.DistributionBuyerPerformanceQueryDTO;
 import cn.lili.modules.distribution.entity.dto.DistributionInviteeQueryDTO;
+import cn.lili.modules.distribution.entity.dto.DistributionRecruitApplyDTO;
 import cn.lili.modules.distribution.entity.vos.DistributionBuyerCustomerDetailVO;
 import cn.lili.modules.distribution.entity.vos.DistributionBuyerCustomerPageVO;
+import cn.lili.modules.distribution.entity.vos.DistributionBuyerGradeListVO;
 import cn.lili.modules.distribution.entity.vos.DistributionBuyerPerformanceVO;
+import cn.lili.modules.distribution.entity.vos.DistributionInviteCardVO;
 import cn.lili.modules.distribution.entity.vos.DistributionInvitePageVO;
+import cn.lili.modules.distribution.entity.vos.DistributionParentInfoVO;
 import cn.lili.modules.distribution.entity.vos.DistributionPromotionPosterVO;
 import cn.lili.modules.distribution.entity.vos.DistributionRecruitConditionProgressVO;
 import cn.lili.modules.distribution.entity.vos.DistributionRecruitInviterVO;
@@ -34,11 +34,10 @@ import cn.lili.modules.system.entity.dto.DistributionSetting;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
+import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 买家端,分销员接口
@@ -49,30 +48,24 @@ import org.slf4j.LoggerFactory;
 @RestController
 @Tag(name = "买家端,分销员接口")
 @RequestMapping("/buyer/distribution/distribution")
+@RequiredArgsConstructor
 public class DistributionBuyerController {
 
     private static final Logger log = LoggerFactory.getLogger(DistributionBuyerController.class);
 
-    @Autowired
-    private DistributionService distributionService;
+    private final DistributionService distributionService;
 
-    @Autowired
-    private DistributionRecruitService recruitService;
+    private final DistributionRecruitService recruitService;
 
-    @Autowired
-    private DistributionBuyerPerformanceService buyerPerformanceService;
+    private final DistributionBuyerPerformanceService buyerPerformanceService;
 
-    @Autowired
-    private DistributionCustomerRelationService customerRelationService;
+    private final DistributionCustomerRelationService customerRelationService;
 
-    @Autowired
-    private DistributionGradeService gradeService;
+    private final DistributionGradeService gradeService;
 
-    @Autowired
-    private DistributionGoodsService distributionGoodsService;
+    private final DistributionGoodsService distributionGoodsService;
 
-    @Autowired
-    private DistributionSettingSupport distributionSettingSupport;
+    private final DistributionSettingSupport distributionSettingSupport;
 
     @Operation(summary = "获取当前客户的分销员信息", description = "可根据分销员信息查询待提现金额以及冻结金额等信息")
     @GetMapping
@@ -140,8 +133,7 @@ public class DistributionBuyerController {
 
     @Operation(summary = "设置/取消客户星标")
     @PutMapping("/customers/{id}/starred")
-    public ResultMessage<Object> updateCustomerStarred(@PathVariable String id,
-                                                       @RequestParam Boolean starred) {
+    public ResultMessage<Object> updateCustomerStarred(@PathVariable String id, @RequestParam Boolean starred) {
         distributionService.checkDistributionSetting();
         Distribution distribution = distributionService.getDistribution();
         if (distribution == null || distributionService.isRetreated(distribution.getMemberId())) {
@@ -192,7 +184,8 @@ public class DistributionBuyerController {
 
     @Operation(summary = "提交招募申请")
     @PostMapping("/recruit/apply")
-    public ResultMessage<DistributionRecruitApplication> recruitApply(@RequestBody DistributionRecruitApplyDTO applyDTO) {
+    public ResultMessage<DistributionRecruitApplication> recruitApply(
+            @RequestBody DistributionRecruitApplyDTO applyDTO) {
         return ResultUtil.data(recruitService.submitApplication(applyDTO));
     }
 
@@ -208,7 +201,9 @@ public class DistributionBuyerController {
     @GetMapping("/recruit/progress")
     public ResultMessage<DistributionRecruitConditionProgressVO> recruitProgress() {
         tryAutoApplyQuietly();
-        String memberId = UserContext.getCurrentUser() == null ? null : UserContext.getCurrentUser().getId();
+        String memberId = UserContext.getCurrentUser() == null
+                ? null
+                : UserContext.getCurrentUser().getId();
         return ResultUtil.data(recruitService.getConditionProgress(memberId));
     }
 

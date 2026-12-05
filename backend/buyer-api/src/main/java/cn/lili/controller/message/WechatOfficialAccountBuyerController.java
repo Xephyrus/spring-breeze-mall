@@ -1,9 +1,9 @@
 package cn.lili.controller.message;
 
-import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.connect.entity.Connect;
 import cn.lili.modules.connect.entity.enums.SourceEnum;
@@ -16,7 +16,7 @@ import cn.lili.modules.system.service.SettingService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -30,13 +30,12 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @Tag(name = "买家端,公众号通知接口")
 @RequestMapping("/buyer/message/wechatOfficialAccount")
+@RequiredArgsConstructor
 public class WechatOfficialAccountBuyerController {
 
-    @Autowired
-    private SettingService settingService;
+    private final SettingService settingService;
 
-    @Autowired
-    private ConnectService connectService;
+    private final ConnectService connectService;
 
     @Operation(summary = "获取公众号通知配置及当前会员绑定状态")
     @GetMapping
@@ -56,8 +55,9 @@ public class WechatOfficialAccountBuyerController {
         boolean bound = false;
         if (authUser != null) {
             bound = connectService.count(new LambdaQueryWrapper<Connect>()
-                    .eq(Connect::getUserId, authUser.getId())
-                    .eq(Connect::getUnionType, SourceEnum.WECHAT_OFFIACCOUNT_OPEN_ID.name())) > 0;
+                            .eq(Connect::getUserId, authUser.getId())
+                            .eq(Connect::getUnionType, SourceEnum.WECHAT_OFFIACCOUNT_OPEN_ID.name()))
+                    > 0;
         }
         vo.setBound(bound);
         return ResultUtil.data(vo);

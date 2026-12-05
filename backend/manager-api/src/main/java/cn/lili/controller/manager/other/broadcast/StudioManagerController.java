@@ -11,10 +11,9 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
-
 import jakarta.validation.constraints.NotNull;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 管理端,直播间接口
@@ -25,10 +24,10 @@ import jakarta.validation.constraints.NotNull;
 @RestController
 @Tag(name = "管理端,直播间接口")
 @RequestMapping("/manager/broadcast/studio")
+@RequiredArgsConstructor
 public class StudioManagerController {
 
-    @Autowired
-    private StudioService studioService;
+    private final StudioService studioService;
 
     @Operation(description = "获取店铺直播间列表")
     @Parameter(name = "status", description = "直播间状态", required = false)

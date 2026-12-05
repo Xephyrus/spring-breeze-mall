@@ -4,8 +4,8 @@ import cn.lili.common.properties.RocketmqCustomProperties;
 import cn.lili.message.LiliMessageTemplate;
 import cn.lili.modules.stock.entity.dto.StockFlowMessage;
 import cn.lili.modules.stock.event.StockFlowEvent;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
@@ -19,13 +19,12 @@ import org.springframework.transaction.event.TransactionalEventListener;
  */
 @Slf4j
 @Component
+@RequiredArgsConstructor
 public class StockFlowBridgeListener {
 
-    @Autowired
-    private LiliMessageTemplate liliMessageTemplate;
+    private final LiliMessageTemplate liliMessageTemplate;
 
-    @Autowired
-    private RocketmqCustomProperties properties;
+    private final RocketmqCustomProperties properties;
 
     /**
      * 事务提交后（或非事务环境下即时）将库存流水消息发送至队列
@@ -41,8 +40,11 @@ public class StockFlowBridgeListener {
         for (StockFlowMessage message : event.getMessages()) {
             try {
                 liliMessageTemplate.sendOneWay(destination, message);
-                log.debug("库存流水消息已投递队列: destination={}, skuId={}, flowType={}",
-                        destination, message.getSkuId(), message.getFlowType());
+                log.debug(
+                        "库存流水消息已投递队列: destination={}, skuId={}, flowType={}",
+                        destination,
+                        message.getSkuId(),
+                        message.getFlowType());
             } catch (Exception e) {
                 log.error("库存流水消息发送队列失败: destination={}, message={}", destination, message, e);
             }

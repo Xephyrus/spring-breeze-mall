@@ -1,18 +1,17 @@
 package cn.lili.listener;
 
-import cn.lili.message.MemberMessageOrchestrator;
-import cn.lili.message.QueueMessage;
-import cn.lili.modules.message.entity.dto.NoticeMessageDTO;
-import org.junit.jupiter.api.Test;
-import org.springframework.test.util.ReflectionTestUtils;
-
-import java.nio.charset.StandardCharsets;
-
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
+
+import cn.lili.message.MemberMessageOrchestrator;
+import cn.lili.message.QueueMessage;
+import cn.lili.modules.message.entity.dto.NoticeMessageDTO;
+import java.nio.charset.StandardCharsets;
+import org.junit.jupiter.api.Test;
+import org.springframework.test.util.ReflectionTestUtils;
 
 /**
  * 站内信通知消费者容错测试：版本错配时未知消息节点应跳过并告警，
@@ -23,7 +22,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
  */
 class NoticeMessageListenerTest {
 
-    private final NoticeMessageListener listener = new NoticeMessageListener();
+    private final NoticeMessageListener listener = new NoticeMessageListener(null);
     private final MemberMessageOrchestrator orchestrator = mock(MemberMessageOrchestrator.class);
 
     /**
@@ -40,7 +39,8 @@ class NoticeMessageListenerTest {
      * @return 队列消息
      */
     private QueueMessage buildMessage(String nodeName) {
-        String body = "{\"memberId\":\"m1\",\"noticeMessageNodeEnum\":\"" + nodeName + "\",\"parameter\":{\"income\":\"1.00\"}}";
+        String body = "{\"memberId\":\"m1\",\"noticeMessageNodeEnum\":\"" + nodeName
+                + "\",\"parameter\":{\"income\":\"1.00\"}}";
         return new QueueMessage("lili_notice_topic", null, body.getBytes(StandardCharsets.UTF_8));
     }
 

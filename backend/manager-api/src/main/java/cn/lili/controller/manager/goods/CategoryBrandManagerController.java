@@ -7,10 +7,9 @@ import cn.lili.modules.goods.service.CategoryBrandService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
-
 import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 管理端,分类品牌接口
@@ -21,13 +20,13 @@ import java.util.List;
 @RestController
 @Tag(name = "管理端,分类品牌接口")
 @RequestMapping("/manager/goods/categoryBrand")
+@RequiredArgsConstructor
 public class CategoryBrandManagerController {
 
     /**
      * 规格品牌管理
      */
-    @Autowired
-    private CategoryBrandService categoryBrandService;
+    private final CategoryBrandService categoryBrandService;
 
     @Operation(summary = "根据品牌ID获取分类列表")
     @Parameter(name = "brandId", description = "品牌ID", required = true)
@@ -39,9 +38,9 @@ public class CategoryBrandManagerController {
     @Operation(summary = "保存品牌分类关联")
     @Parameter(name = "brandId", description = "品牌ID", required = true)
     @PostMapping("/{brandId}")
-    public ResultMessage<Object> saveBrandCategory(@PathVariable String brandId, @RequestBody List<String> categoryIds) {
+    public ResultMessage<Object> saveBrandCategory(
+            @PathVariable String brandId, @RequestBody List<String> categoryIds) {
         categoryBrandService.saveBrandCategoryList(brandId, categoryIds);
         return ResultUtil.success();
     }
-
 }

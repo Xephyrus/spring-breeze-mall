@@ -9,12 +9,10 @@ import cn.lili.modules.permission.service.DepartmentService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
-
 
 /**
  * 管理端,部门管理接口
@@ -25,9 +23,9 @@ import java.util.List;
 @RestController
 @Tag(name = "管理端,部门管理接口")
 @RequestMapping("/manager/permission/department")
+@RequiredArgsConstructor
 public class DepartmentManagerController {
-    @Autowired
-    private DepartmentService departmentService;
+    private final DepartmentService departmentService;
 
     @Operation(description = "查看部门详情")
     @Parameter(name = "id", description = "部门ID", required = true)
@@ -41,10 +39,8 @@ public class DepartmentManagerController {
     @Parameter(name = "entity", description = "部门查询参数", required = false)
     @Parameter(name = "searchVo", description = "分页参数", required = false)
     @GetMapping
-    public ResultMessage<List<DepartmentVO>> getByPage(Department entity,
-                                                       SearchVO searchVo) {
+    public ResultMessage<List<DepartmentVO>> getByPage(Department entity, SearchVO searchVo) {
         return ResultUtil.data(departmentService.tree(entity, searchVo));
-
     }
 
     @PostMapping

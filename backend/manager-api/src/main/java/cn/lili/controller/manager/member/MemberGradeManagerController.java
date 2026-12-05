@@ -13,19 +13,18 @@ import cn.lili.modules.member.entity.vo.MemberShareLogVO;
 import cn.lili.modules.member.service.MemberBenefitService;
 import cn.lili.modules.member.service.MemberExperienceService;
 import cn.lili.modules.member.service.MemberGradeService;
-import cn.lili.modules.member.service.MemberShareRegisterService;
 import cn.lili.modules.member.service.MemberShareLogService;
+import cn.lili.modules.member.service.MemberShareRegisterService;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.format.annotation.DateTimeFormat;
-import org.springframework.web.bind.annotation.*;
-
 import java.util.Date;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 管理端,客户等级接口
@@ -36,18 +35,14 @@ import java.util.List;
 @RestController
 @Tag(name = "管理端,客户等级接口")
 @RequestMapping("/manager/member/memberGrade")
+@RequiredArgsConstructor
 public class MemberGradeManagerController {
 
-    @Autowired
-    private MemberGradeService memberGradeService;
-    @Autowired
-    private MemberBenefitService memberBenefitService;
-    @Autowired
-    private MemberExperienceService memberExperienceService;
-    @Autowired
-    private MemberShareLogService memberShareLogService;
-    @Autowired
-    private MemberShareRegisterService memberShareRegisterService;
+    private final MemberGradeService memberGradeService;
+    private final MemberBenefitService memberBenefitService;
+    private final MemberExperienceService memberExperienceService;
+    private final MemberShareLogService memberShareLogService;
+    private final MemberShareRegisterService memberShareRegisterService;
 
     @Operation(description = "通过id获取客户等级详情（含关联客户权益列表）")
     @Parameter(name = "id", description = "客户等级ID", required = true)
@@ -67,9 +62,10 @@ public class MemberGradeManagerController {
     @Parameter(name = "ruleKey", description = "规则编码", required = false)
     @Parameter(name = "page", description = "分页参数", required = false)
     @GetMapping("/experience/getByPage")
-    public ResultMessage<IPage<MemberExperienceLog>> getExperienceByPage(@RequestParam(required = false) String mobile,
-                                                                         @RequestParam(required = false) String ruleKey,
-                                                                         PageVO page) {
+    public ResultMessage<IPage<MemberExperienceLog>> getExperienceByPage(
+            @RequestParam(required = false) String mobile,
+            @RequestParam(required = false) String ruleKey,
+            PageVO page) {
         return ResultUtil.data(memberExperienceService.getExperiencePage(mobile, ruleKey, page));
     }
 
@@ -79,10 +75,11 @@ public class MemberGradeManagerController {
     @Parameter(name = "endTime", description = "结束时间", required = false)
     @Parameter(name = "page", description = "分页参数", required = false)
     @GetMapping("/share/getByPage")
-    public ResultMessage<IPage<MemberShareLogVO>> getShareLogByPage(@RequestParam(required = false) String mobile,
-                                                                     @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") Date startTime,
-                                                                     @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") Date endTime,
-                                                                     PageVO page) {
+    public ResultMessage<IPage<MemberShareLogVO>> getShareLogByPage(
+            @RequestParam(required = false) String mobile,
+            @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") Date startTime,
+            @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") Date endTime,
+            PageVO page) {
         return ResultUtil.data(memberShareLogService.getShareLogPage(mobile, startTime, endTime, page));
     }
 
@@ -92,10 +89,11 @@ public class MemberGradeManagerController {
     @Parameter(name = "endTime", description = "结束时间", required = false)
     @Parameter(name = "page", description = "分页参数", required = false)
     @GetMapping("/share/buy/getByPage")
-    public ResultMessage<IPage<MemberShareBuyLogVO>> getShareBuyLogByPage(@RequestParam(required = false) String mobile,
-                                                                           @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") Date startTime,
-                                                                           @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") Date endTime,
-                                                                           PageVO page) {
+    public ResultMessage<IPage<MemberShareBuyLogVO>> getShareBuyLogByPage(
+            @RequestParam(required = false) String mobile,
+            @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") Date startTime,
+            @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") Date endTime,
+            PageVO page) {
         return ResultUtil.data(memberShareRegisterService.getShareBuyLogPage(mobile, startTime, endTime, page));
     }
 
@@ -145,7 +143,8 @@ public class MemberGradeManagerController {
     @Parameter(name = "gradeId", description = "客户等级ID", required = true)
     @Parameter(name = "benefitIds", description = "权益ID列表", required = false)
     @PutMapping("/{gradeId}/benefits")
-    public ResultMessage<Object> setBenefits(@PathVariable String gradeId, @RequestParam(required = false) List<String> benefitIds) {
+    public ResultMessage<Object> setBenefits(
+            @PathVariable String gradeId, @RequestParam(required = false) List<String> benefitIds) {
         memberGradeService.updateGradeBenefits(gradeId, benefitIds);
         return ResultUtil.success(ResultCode.SUCCESS);
     }

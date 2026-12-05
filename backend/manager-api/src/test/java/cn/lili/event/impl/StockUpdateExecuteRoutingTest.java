@@ -1,5 +1,14 @@
 package cn.lili.event.impl;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import cn.lili.cache.Cache;
 import cn.lili.modules.goods.service.CardKeyService;
 import cn.lili.modules.goods.service.GoodsSkuService;
@@ -16,24 +25,14 @@ import cn.lili.modules.promotion.service.BargainActivityGoodsService;
 import cn.lili.modules.promotion.service.BargainActivityService;
 import cn.lili.modules.promotion.service.PointsGoodsService;
 import cn.lili.modules.promotion.service.PromotionGoodsService;
+import java.time.Duration;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.ValueOperations;
 import org.springframework.data.redis.core.script.DefaultRedisScript;
 import org.springframework.test.util.ReflectionTestUtils;
-
-import java.time.Duration;
-import java.util.List;
-
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyList;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 /**
  * StockUpdateExecute PAID 路由：E_COUPON 仅扣促销库存后 afterOrderConfirm。
@@ -61,8 +60,12 @@ class StockUpdateExecuteRoutingTest {
      */
     @BeforeEach
     void setUp() {
-        stockUpdateExecute = new StockUpdateExecute();
-        ReflectionTestUtils.setField(stockUpdateExecute, "pickupCardOrderService", org.mockito.Mockito.mock(cn.lili.modules.promotion.service.PickupCardOrderService.class));
+        stockUpdateExecute =
+                new StockUpdateExecute(null, null, null, null, null, null, null, null, null, null, null, null, null);
+        ReflectionTestUtils.setField(
+                stockUpdateExecute,
+                "pickupCardOrderService",
+                org.mockito.Mockito.mock(cn.lili.modules.promotion.service.PickupCardOrderService.class));
         orderService = mock(OrderService.class);
         cardKeyService = mock(CardKeyService.class);
         cache = mock(Cache.class);
@@ -80,7 +83,8 @@ class StockUpdateExecuteRoutingTest {
         ReflectionTestUtils.setField(stockUpdateExecute, "goodsSkuService", goodsSkuService);
         ReflectionTestUtils.setField(stockUpdateExecute, "promotionGoodsService", promotionGoodsService);
         ReflectionTestUtils.setField(stockUpdateExecute, "bargainActivityService", mock(BargainActivityService.class));
-        ReflectionTestUtils.setField(stockUpdateExecute, "bargainActivityGoodsService", mock(BargainActivityGoodsService.class));
+        ReflectionTestUtils.setField(
+                stockUpdateExecute, "bargainActivityGoodsService", mock(BargainActivityGoodsService.class));
         ReflectionTestUtils.setField(stockUpdateExecute, "pointsGoodsService", mock(PointsGoodsService.class));
 
         when(stringRedisTemplate.opsForValue()).thenReturn(valueOperations);
@@ -90,7 +94,8 @@ class StockUpdateExecuteRoutingTest {
      * 模拟成功获取订单付款处理锁。
      */
     private void mockPaidLockAcquired() {
-        when(valueOperations.setIfAbsent(anyString(), anyString(), any(Duration.class))).thenReturn(true);
+        when(valueOperations.setIfAbsent(anyString(), anyString(), any(Duration.class)))
+                .thenReturn(true);
         when(valueOperations.get(anyString())).thenReturn("token");
     }
 
@@ -98,7 +103,8 @@ class StockUpdateExecuteRoutingTest {
      * 模拟订单付款处理锁已被其他流程占用。
      */
     private void mockPaidLockBusy() {
-        when(valueOperations.setIfAbsent(anyString(), anyString(), any(Duration.class))).thenReturn(false);
+        when(valueOperations.setIfAbsent(anyString(), anyString(), any(Duration.class)))
+                .thenReturn(false);
     }
 
     /**
@@ -369,7 +375,8 @@ class StockUpdateExecuteRoutingTest {
         when(cache.multiGet(anyList())).thenReturn(mockStocks);
         when(cache.hasKey(GoodsSkuService.getStockCacheKey("sku-A"))).thenReturn(true);
         when(cache.hasKey(GoodsSkuService.getStockCacheKey("sku-B"))).thenReturn(false);
-        when(stringRedisTemplate.execute(eq(quantityScript), anyList(), any(), any())).thenReturn(true);
+        when(stringRedisTemplate.execute(eq(quantityScript), anyList(), any(), any()))
+                .thenReturn(true);
 
         OrderMessage message = new OrderMessage();
         message.setOrderSn(orderSn);

@@ -15,7 +15,8 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import org.springframework.beans.factory.annotation.Autowired;
+import java.util.Objects;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -23,8 +24,6 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.Objects;
 
 /**
  * 商家端出库单控制器
@@ -36,10 +35,10 @@ import java.util.Objects;
 @Tag(name = "店铺端,出库单接口")
 @RestController
 @RequestMapping("/store/stock/outbound")
+@RequiredArgsConstructor
 public class StockOutboundStoreController {
 
-    @Autowired
-    private StockOutboundService stockOutboundService;
+    private final StockOutboundService stockOutboundService;
 
     @Operation(summary = "出库单分页列表")
     @GetMapping
@@ -65,7 +64,8 @@ public class StockOutboundStoreController {
     @Operation(summary = "编辑出库单（草稿或已驳回）")
     @Parameter(name = "id", description = "出库单ID", required = true)
     @PutMapping("/{id}")
-    public ResultMessage<StockOutboundVO> update(@PathVariable String id, @Valid @RequestBody StockOutboundCreateDTO dto) {
+    public ResultMessage<StockOutboundVO> update(
+            @PathVariable String id, @Valid @RequestBody StockOutboundCreateDTO dto) {
         return ResultUtil.data(stockOutboundService.updateDraft(id, dto));
     }
 

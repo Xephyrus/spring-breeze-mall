@@ -1,6 +1,5 @@
 package cn.lili.controller.seller.passport;
 
-
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.exception.ServiceException;
@@ -16,10 +15,9 @@ import cn.lili.modules.verification.service.VerificationService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
-
 import jakarta.validation.constraints.NotNull;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 店铺端,商家登录接口
@@ -27,35 +25,35 @@ import jakarta.validation.constraints.NotNull;
  * @author Chopper
  * @since 2020/12/22 15:02
  */
-
 @RestController
 @Tag(name = "店铺端,商家登录接口 ")
 @RequestMapping("/store/passport/login")
+@RequiredArgsConstructor
 public class StorePassportController {
 
     /**
      * 客户
      */
-    @Autowired
-    private MemberService memberService;
+    private final MemberService memberService;
 
-    @Autowired
-    private SmsUtil smsUtil;
+    private final SmsUtil smsUtil;
 
-    @Autowired
-    private VerificationService verificationService;
+    private final VerificationService verificationService;
 
     @Operation(description = "登录接口")
     @Parameter(name = "username", description = "用户名", required = true)
     @Parameter(name = "password", description = "密码", required = true)
     @PostMapping("/userLogin")
-    public ResultMessage<Object> userLogin(@NotNull(message = "用户名不能为空") @RequestParam String username,
-                                           @NotNull(message = "密码不能为空") @RequestParam String password, @RequestHeader String uuid) {
+    public ResultMessage<Object> userLogin(
+            @NotNull(message = "用户名不能为空") @RequestParam String username,
+            @NotNull(message = "密码不能为空") @RequestParam String password,
+            @RequestHeader String uuid) {
         if (verificationService.check(uuid, VerificationEnums.LOGIN)) {
             try {
                 return ResultUtil.data(this.memberService.usernameStoreLogin(username, password));
             } catch (ServiceException e) {
-                if (ResultCode.USER_PASSWORD_ERROR.equals(e.getResultCode()) || ResultCode.USER_PASSWORD_ERROR_LOCKED.equals(e.getResultCode())) {
+                if (ResultCode.USER_PASSWORD_ERROR.equals(e.getResultCode())
+                        || ResultCode.USER_PASSWORD_ERROR_LOCKED.equals(e.getResultCode())) {
                     return ResultUtil.error(e.getResultCode().code(), e.getMessage());
                 }
                 throw e;
@@ -69,9 +67,10 @@ public class StorePassportController {
     @Parameter(name = "mobile", description = "手机号", required = true)
     @Parameter(name = "code", description = "验证码", required = true)
     @PostMapping("/smsLogin")
-    public ResultMessage<Object> smsLogin(@NotNull(message = "手机号为空") @RequestParam String mobile,
-                                          @NotNull(message = "验证码为空") @RequestParam String code,
-                                          @RequestHeader String uuid) {
+    public ResultMessage<Object> smsLogin(
+            @NotNull(message = "手机号为空") @RequestParam String mobile,
+            @NotNull(message = "验证码为空") @RequestParam String code,
+            @RequestHeader String uuid) {
         if (smsUtil.verifyCode(mobile, VerificationEnums.LOGIN, uuid, code)) {
             return ResultUtil.data(memberService.mobilePhoneStoreLogin(mobile));
         } else {
@@ -90,23 +89,26 @@ public class StorePassportController {
     @Parameter(name = "mobile", description = "手机号", required = true)
     @Parameter(name = "code", description = "验证码", required = true)
     @PostMapping("/resetByMobile")
-    public ResultMessage<Member> resetByMobile(@NotNull(message = "手机号为空") @RequestParam String mobile,
-                                               @NotNull(message = "验证码为空") @RequestParam String code,
-                                               @RequestHeader String uuid) {
-        //校验短信验证码是否正确
+    public ResultMessage<Member> resetByMobile(
+            @NotNull(message = "手机号为空") @RequestParam String mobile,
+            @NotNull(message = "验证码为空") @RequestParam String code,
+            @RequestHeader String uuid) {
+        // 校验短信验证码是否正确
         if (smsUtil.verifyCode(mobile, VerificationEnums.FIND_USER, uuid, code)) {
-            //校验是否通过手机号可获取客户,存在则将客户信息存入缓存，有效时间3分钟
+            // 校验是否通过手机号可获取客户,存在则将客户信息存入缓存，有效时间3分钟
             memberService.findByMobile(uuid, mobile);
             return ResultUtil.success();
         } else {
             throw new ServiceException(ResultCode.VERIFICATION_SMS_CHECKED_ERROR);
         }
     }
+
     @Operation(description = "修改密码")
     @Parameter(name = "password", description = "密码", required = true)
     @Parameter(name = "newPassword", description = "新密码", required = true)
     @PostMapping("/resetPassword")
-    public ResultMessage<Object> resetByMobile(@NotNull(message = "密码为空") @RequestParam String password, @RequestHeader String uuid) {
+    public ResultMessage<Object> resetByMobile(
+            @NotNull(message = "密码为空") @RequestParam String password, @RequestHeader String uuid) {
         return ResultUtil.data(memberService.resetByMobile(uuid, password));
     }
 
@@ -114,8 +116,9 @@ public class StorePassportController {
     @Parameter(name = "password", description = "旧密码", required = true)
     @Parameter(name = "newPassword", description = "新密码", required = true)
     @PostMapping("/modifyPass")
-    public ResultMessage<Member> modifyPass(@NotNull(message = "旧密码不能为空") @RequestParam String password,
-                                            @NotNull(message = "新密码不能为空") @RequestParam String newPassword) {
+    public ResultMessage<Member> modifyPass(
+            @NotNull(message = "旧密码不能为空") @RequestParam String password,
+            @NotNull(message = "新密码不能为空") @RequestParam String newPassword) {
         AuthUser tokenUser = UserContext.getCurrentUser();
         if (tokenUser == null) {
             throw new ServiceException(ResultCode.USER_NOT_LOGIN);

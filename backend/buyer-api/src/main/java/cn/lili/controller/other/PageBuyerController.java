@@ -10,7 +10,7 @@ import cn.lili.modules.page.service.PageDataService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -22,13 +22,13 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @Tag(name = "买家端,页面接口")
 @RequestMapping("/buyer/other/pageData")
+@RequiredArgsConstructor
 public class PageBuyerController {
 
     /**
      * 页面管理
      */
-    @Autowired
-    private PageDataService pageService;
+    private final PageDataService pageService;
 
     @Operation(description = "获取首页数据")
     @Parameter(name = "clientType", description = "客户端类型", required = true)
@@ -36,14 +36,14 @@ public class PageBuyerController {
     public ResultMessage<PageDataVO> getIndex(@RequestParam String clientType) {
         PageDataDTO pageDataDTO = new PageDataDTO(PageEnum.INDEX.name());
         pageDataDTO.setPageClientType(clientType);
-        PageDataVO pageDataVO=pageService.getPageData(pageDataDTO);
+        PageDataVO pageDataVO = pageService.getPageData(pageDataDTO);
         return ResultUtil.data(pageDataVO);
     }
 
     @Operation(summary = "获取页面数据")
     @GetMapping
     public ResultMessage<PageDataVO> get(PageDataDTO pageDataDTO) {
-        PageDataVO pageDataVO=pageService.getPageData(pageDataDTO);
+        PageDataVO pageDataVO = pageService.getPageData(pageDataDTO);
         return ResultUtil.data(pageDataVO);
     }
 
@@ -51,11 +51,11 @@ public class PageBuyerController {
     @Parameter(name = "clientType", description = "客户端类型", required = true)
     @Parameter(name = "storeId", description = "店铺ID", required = true)
     @GetMapping("/getStore")
-    public ResultMessage<PageDataVO> getShopPage(@RequestParam String clientType,String storeId) {
+    public ResultMessage<PageDataVO> getShopPage(@RequestParam String clientType, String storeId) {
         PageDataDTO pageDataDTO = new PageDataDTO(PageEnum.STORE.name());
         pageDataDTO.setPageClientType(clientType);
         pageDataDTO.setNum(storeId);
-        PageDataVO pageDataVO=pageService.getPageData(pageDataDTO);
+        PageDataVO pageDataVO = pageService.getPageData(pageDataDTO);
         return ResultUtil.data(pageDataVO);
     }
 
@@ -92,6 +92,5 @@ public class PageBuyerController {
 
         PageData pageData = pageService.getSpecialByName(name);
         return ResultUtil.data(pageData);
-
     }
 }

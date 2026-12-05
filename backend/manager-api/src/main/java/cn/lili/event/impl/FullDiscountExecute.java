@@ -3,11 +3,11 @@ package cn.lili.event.impl;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.text.CharSequenceUtil;
-import cn.lili.common.utils.JsonUtil;
 import cn.lili.cache.Cache;
 import cn.lili.cache.CachePrefix;
 import cn.lili.common.properties.RocketmqCustomProperties;
 import cn.lili.common.security.enums.UserEnums;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.SnowFlake;
 import cn.lili.event.OrderStatusChangeEvent;
 import cn.lili.event.TradeEvent;
@@ -40,10 +40,6 @@ import cn.lili.modules.order.trade.service.OrderLogService;
 import cn.lili.modules.promotion.entity.dto.FullDiscountGiftItem;
 import cn.lili.modules.promotion.service.MemberCouponService;
 import cn.lili.rocketmq.tags.OrderTagsEnum;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -51,6 +47,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
 
 /**
  * 满额活动（满赠）订单状态处理类
@@ -67,37 +66,28 @@ import java.util.stream.Collectors;
  **/
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class FullDiscountExecute implements TradeEvent, OrderStatusChangeEvent {
 
-    @Autowired
-    private Cache<Object> cache;
+    private final Cache<Object> cache;
 
-    @Autowired
-    private MemberService memberService;
+    private final MemberService memberService;
 
-    @Autowired
-    private OrderService orderService;
+    private final OrderService orderService;
 
-    @Autowired
-    private OrderItemService orderItemService;
+    private final OrderItemService orderItemService;
 
-    @Autowired
-    private OrderLogService orderLogService;
+    private final OrderLogService orderLogService;
 
-    @Autowired
-    private MemberCouponService memberCouponService;
+    private final MemberCouponService memberCouponService;
 
-    @Autowired
-    private GoodsSkuService goodsSkuService;
+    private final GoodsSkuService goodsSkuService;
 
-    @Autowired
-    private CardKeyService cardKeyService;
+    private final CardKeyService cardKeyService;
 
-    @Autowired
-    private RocketmqCustomProperties rocketmqCustomProperties;
+    private final RocketmqCustomProperties rocketmqCustomProperties;
 
-    @Autowired
-    private LiliMessageTemplate liliMessageTemplate;
+    private final LiliMessageTemplate liliMessageTemplate;
 
     @Override
     public void orderCreate(TradeDTO tradeDTO) {
@@ -106,7 +96,8 @@ public class FullDiscountExecute implements TradeEvent, OrderStatusChangeEvent {
             if ((cartVO.getGiftItemList() != null && !cartVO.getGiftItemList().isEmpty())
                     || (cartVO.getGiftList() != null && !cartVO.getGiftList().isEmpty())
                     || (cartVO.getGiftPoint() != null && cartVO.getGiftPoint() > 0)
-                    || (cartVO.getGiftCouponList() != null && !cartVO.getGiftCouponList().isEmpty())) {
+                    || (cartVO.getGiftCouponList() != null
+                            && !cartVO.getGiftCouponList().isEmpty())) {
                 cache.put(CachePrefix.ORDER.getPrefix() + cartVO.getSn(), JsonUtil.toJson(cartVO));
             }
         });
@@ -149,8 +140,11 @@ public class FullDiscountExecute implements TradeEvent, OrderStatusChangeEvent {
         // 赠送积分判定（兼容历史活动）
         try {
             if (cartVO.getGiftPoint() != null && cartVO.getGiftPoint() > 0) {
-                memberService.updateMemberPoint(cartVO.getGiftPoint().longValue(), PointTypeEnum.INCREASE.name(),
-                        order.getMemberId(), "订单满优惠赠送积分" + cartVO.getGiftPoint(),
+                memberService.updateMemberPoint(
+                        cartVO.getGiftPoint().longValue(),
+                        PointTypeEnum.INCREASE.name(),
+                        order.getMemberId(),
+                        "订单满优惠赠送积分" + cartVO.getGiftPoint(),
                         cn.lili.modules.member.entity.enums.PointSourceEnum.FULL_DISCOUNT.name());
             }
         } catch (Exception e) {
@@ -159,9 +153,11 @@ public class FullDiscountExecute implements TradeEvent, OrderStatusChangeEvent {
 
         // 优惠券判定（兼容历史活动）
         try {
-            if (cartVO.getGiftCouponList() != null && !cartVO.getGiftCouponList().isEmpty()) {
-                cartVO.getGiftCouponList().forEach(couponId ->
-                        memberCouponService.receiveCoupon(couponId, order.getMemberId(), order.getMemberName()));
+            if (cartVO.getGiftCouponList() != null
+                    && !cartVO.getGiftCouponList().isEmpty()) {
+                cartVO.getGiftCouponList()
+                        .forEach(couponId -> memberCouponService.receiveCoupon(
+                                couponId, order.getMemberId(), order.getMemberName()));
             }
         } catch (Exception e) {
             log.error("订单赠送优惠券异常", e);
@@ -227,13 +223,21 @@ public class FullDiscountExecute implements TradeEvent, OrderStatusChangeEvent {
             int available = resolveAvailableGiftStock(sku);
             int actual = Math.min(requested, available);
             if (actual <= 0) {
-                log.warn("满赠赠品库存不足跳过赠送，orderSn={} skuId={} requested={} available={}",
-                        originOrder.getSn(), sku.getId(), requested, available);
+                log.warn(
+                        "满赠赠品库存不足跳过赠送，orderSn={} skuId={} requested={} available={}",
+                        originOrder.getSn(),
+                        sku.getId(),
+                        requested,
+                        available);
                 continue;
             }
             if (actual < requested) {
-                log.info("满赠赠品库存不足按实际可用数量部分赠送，orderSn={} skuId={} requested={} actual={}",
-                        originOrder.getSn(), sku.getId(), requested, actual);
+                log.info(
+                        "满赠赠品库存不足按实际可用数量部分赠送，orderSn={} skuId={} requested={} actual={}",
+                        originOrder.getSn(),
+                        sku.getId(),
+                        requested,
+                        actual);
             }
             actualQtyMap.put(sku.getId(), actual);
             availableSkus.add(sku);
@@ -256,11 +260,16 @@ public class FullDiscountExecute implements TradeEvent, OrderStatusChangeEvent {
         // 若主订单是普通实物订单，且已在主订单中随单写入了实物赠品 OrderItem，则跳过生成独立的 G 开头实物赠品子单
         if (OrderTypeEnum.NORMAL.name().equals(originOrder.getOrderType()) && !physicalSkus.isEmpty()) {
             List<OrderItem> mainOrderItems = orderItemService.getByOrderSn(originOrder.getSn());
-            Set<String> attachedGiftSkuIds = mainOrderItems == null ? Collections.emptySet() : mainOrderItems.stream()
-                    .filter(oi -> "GIFT".equals(oi.getPromotionType())
-                            || (oi.getFlowPrice() != null && oi.getFlowPrice() == 0D && CharSequenceUtil.isNotBlank(oi.getPromotionType()) && oi.getPromotionType().contains("GIFT")))
-                    .map(OrderItem::getSkuId)
-                    .collect(Collectors.toSet());
+            Set<String> attachedGiftSkuIds = mainOrderItems == null
+                    ? Collections.emptySet()
+                    : mainOrderItems.stream()
+                            .filter(oi -> "GIFT".equals(oi.getPromotionType())
+                                    || (oi.getFlowPrice() != null
+                                            && oi.getFlowPrice() == 0D
+                                            && CharSequenceUtil.isNotBlank(oi.getPromotionType())
+                                            && oi.getPromotionType().contains("GIFT")))
+                            .map(OrderItem::getSkuId)
+                            .collect(Collectors.toSet());
             physicalSkus.removeIf(sku -> attachedGiftSkuIds.contains(sku.getId()));
         }
 
@@ -299,10 +308,8 @@ public class FullDiscountExecute implements TradeEvent, OrderStatusChangeEvent {
      * @param originOrder   原始主订单
      * @param orderTypeEnum 订单类型
      */
-    private void giftOrderHandlerWithQuantities(List<GoodsSku> skuList,
-                                                Map<String, Integer> quantityMap,
-                                                Order originOrder,
-                                                OrderTypeEnum orderTypeEnum) {
+    private void giftOrderHandlerWithQuantities(
+            List<GoodsSku> skuList, Map<String, Integer> quantityMap, Order originOrder, OrderTypeEnum orderTypeEnum) {
         OrderSearchParams searchParams = new OrderSearchParams();
         searchParams.setParentOrderSn(originOrder.getSn());
         searchParams.setOrderPromotionType(OrderPromotionTypeEnum.GIFT.name());
@@ -353,9 +360,8 @@ public class FullDiscountExecute implements TradeEvent, OrderStatusChangeEvent {
             orderItem.setGoodsName(goodsSku.getGoodsName());
             orderItem.setSkuId(goodsSku.getId());
             if (CharSequenceUtil.isNotBlank(goodsSku.getCategoryPath())) {
-                orderItem.setCategoryId(goodsSku.getCategoryPath().substring(
-                        goodsSku.getCategoryPath().lastIndexOf(",") + 1
-                ));
+                orderItem.setCategoryId(goodsSku.getCategoryPath()
+                        .substring(goodsSku.getCategoryPath().lastIndexOf(",") + 1));
             }
             orderItem.setGoodsPrice(goodsSku.getPrice());
             orderItem.setPriceDetailDTO(priceDetailDTO);
@@ -364,8 +370,12 @@ public class FullDiscountExecute implements TradeEvent, OrderStatusChangeEvent {
         order.setGoodsNum(totalNum);
 
         String message = "赠品订单[" + order.getSn() + "]创建";
-        orderLogs.add(new OrderLog(order.getSn(), originOrder.getMemberId(), UserEnums.MEMBER.name(),
-                originOrder.getMemberName(), message));
+        orderLogs.add(new OrderLog(
+                order.getSn(),
+                originOrder.getMemberId(),
+                UserEnums.MEMBER.name(),
+                originOrder.getMemberName(),
+                message));
 
         orderService.save(order);
         orderItemService.saveBatch(orderItems);
@@ -377,7 +387,7 @@ public class FullDiscountExecute implements TradeEvent, OrderStatusChangeEvent {
         orderMessage.setNewStatus(OrderStatusEnum.PAID);
 
         String destination = rocketmqCustomProperties.getOrderTopic() + ":" + OrderTagsEnum.STATUS_CHANGE.name();
-        liliMessageTemplate.asyncSend(destination, JsonUtil.toJson(orderMessage),
-                MessageSendCallbackBuilder.commonCallback());
+        liliMessageTemplate.asyncSend(
+                destination, JsonUtil.toJson(orderMessage), MessageSendCallbackBuilder.commonCallback());
     }
 }

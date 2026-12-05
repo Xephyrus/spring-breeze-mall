@@ -12,12 +12,11 @@ import cn.lili.modules.finance.service.FinanceReportService;
 import cn.lili.modules.store.entity.dto.BillSearchParams;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
+import java.util.Objects;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.Objects;
 
 /**
  * 商家端财务中心 API。
@@ -28,13 +27,12 @@ import java.util.Objects;
 @RestController
 @Tag(name = "店铺端,财务中心")
 @RequestMapping("/store/finance")
+@RequiredArgsConstructor
 public class FinanceStoreController {
 
-    @Autowired
-    private FinanceExportService financeExportService;
+    private final FinanceExportService financeExportService;
 
-    @Autowired
-    private FinanceReportService financeReportService;
+    private final FinanceReportService financeReportService;
 
     @Operation(summary = "导出本店流水")
     @GetMapping(value = "/store-flow/export", produces = "application/octet-stream")
@@ -59,8 +57,7 @@ public class FinanceStoreController {
     @Operation(summary = "导出本店周期财务汇总")
     @GetMapping(value = "/report/store-summary/export", produces = "application/octet-stream")
     public void exportStoreSummary(FinanceReportSearchParams params) {
-        financeReportService.exportStorePeriodSummary(ThreadContextHolder.getHttpResponse(),
-                currentStoreId(), params);
+        financeReportService.exportStorePeriodSummary(ThreadContextHolder.getHttpResponse(), currentStoreId(), params);
     }
 
     /**

@@ -10,12 +10,11 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
 
 /**
  * 买家端,商家地址（自提点）接口
@@ -26,18 +25,18 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @Tag(name = "买家端,商家地址（自提点）接口")
 @RequestMapping("/buyer/store/address")
+@RequiredArgsConstructor
 public class StoreAddressBuyerController {
 
     /**
      * 店铺自提点
      */
-    @Autowired
-    private StoreAddressService storeAddressService;
+    private final StoreAddressService storeAddressService;
 
     @Operation(summary = "获取商家自提点分页")
     @Parameter(name = "storeId", description = "店铺Id", required = true)
     @GetMapping("/page/{storeId}")
-    public ResultMessage<IPage<StoreAddress>> get(PageVO pageVo,@PathVariable String storeId) {
+    public ResultMessage<IPage<StoreAddress>> get(PageVO pageVo, @PathVariable String storeId) {
         return ResultUtil.data(storeAddressService.getStoreAddress(storeId, pageVo));
     }
 

@@ -16,10 +16,9 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
-
 import java.util.Objects;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 店铺端,交易投诉接口
@@ -30,19 +29,18 @@ import java.util.Objects;
 @RestController
 @Tag(name = "店铺端,交易投诉接口")
 @RequestMapping("/store/order/complain")
+@RequiredArgsConstructor
 public class OrderComplaintStoreController {
 
     /**
      * 交易投诉
      */
-    @Autowired
-    private OrderComplaintService orderComplaintService;
+    private final OrderComplaintService orderComplaintService;
 
     /**
      * 投诉沟通
      */
-    @Autowired
-    private OrderComplaintCommunicationService orderComplaintCommunicationService;
+    private final OrderComplaintCommunicationService orderComplaintCommunicationService;
 
     @Operation(summary = "通过id获取")
     @Parameter(name = "id", description = "投诉单ID", required = true)
@@ -61,16 +59,21 @@ public class OrderComplaintStoreController {
         return ResultUtil.data(orderComplaintService.getOrderComplainByPage(searchParams, pageVO));
     }
 
-
     @Operation(summary = "添加交易投诉对话")
     @Parameter(name = "complainId", description = "投诉单ID", required = true)
     @Parameter(name = "content", description = "内容", required = true)
     @PostMapping("/communication")
-    public ResultMessage<OrderComplaintCommunicationVO> addCommunication(@RequestParam String complainId, @RequestParam String content) {
+    public ResultMessage<OrderComplaintCommunicationVO> addCommunication(
+            @RequestParam String complainId, @RequestParam String content) {
         AuthUser currentUser = Objects.requireNonNull(UserContext.getCurrentUser());
         // 安全校验：校验投诉单是否存在且属于当前商户店铺，严防跨店铺越权回复他人投诉
         OperationalJudgment.judgment(orderComplaintService.getOrderComplainById(complainId));
-        OrderComplaintCommunicationVO communicationVO = new OrderComplaintCommunicationVO(complainId, content, CommunicationOwnerEnum.STORE.name(), currentUser.getUsername(), currentUser.getStoreId());
+        OrderComplaintCommunicationVO communicationVO = new OrderComplaintCommunicationVO(
+                complainId,
+                content,
+                CommunicationOwnerEnum.STORE.name(),
+                currentUser.getUsername(),
+                currentUser.getStoreId());
         orderComplaintCommunicationService.addCommunication(communicationVO);
         return ResultUtil.success();
     }
@@ -102,5 +105,4 @@ public class OrderComplaintStoreController {
         orderComplaintService.updateOrderComplainByStatus(orderComplainVO);
         return ResultUtil.success();
     }
-
 }

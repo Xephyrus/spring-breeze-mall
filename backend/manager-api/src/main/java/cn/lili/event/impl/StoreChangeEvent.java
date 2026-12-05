@@ -14,7 +14,7 @@ import cn.lili.modules.promotion.service.*;
 import cn.lili.modules.store.entity.dos.Store;
 import cn.lili.modules.store.service.BillService;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 /**
@@ -23,123 +23,103 @@ import org.springframework.stereotype.Service;
  * @date 2023/4/24
  */
 @Service
+@RequiredArgsConstructor
 public class StoreChangeEvent implements StoreSettingChangeEvent {
     /**
      * 优惠券活动表
      */
-    @Autowired
-    private CouponActivityService couponActivityService;
+    private final CouponActivityService couponActivityService;
 
     /**
      * 砍价活动商品
      */
-    @Autowired
-    private BargainActivityGoodsService bargainActivityGoodsService;
+    private final BargainActivityGoodsService bargainActivityGoodsService;
 
     /**
      * 积分商品
      */
-    @Autowired
-    private PointsGoodsService pointsGoodsService;
+    private final PointsGoodsService pointsGoodsService;
 
     /**
      * 促销商品
      */
-    @Autowired
-    private PromotionGoodsService promotionGoodsService;
+    private final PromotionGoodsService promotionGoodsService;
 
     /**
      * 秒杀活动活动
      */
-    @Autowired
-    private SeckillService seckillService;
+    private final SeckillService seckillService;
 
     /**
      * 优惠券
      */
-    @Autowired
-    private CouponService couponService;
+    private final CouponService couponService;
 
     /**
      * 满优惠活动
      */
-    @Autowired
-    private FullDiscountService fullDiscountService;
+    private final FullDiscountService fullDiscountService;
 
     /**
      * 拼团
      */
-    @Autowired
-    private GroupBuyService groupBuyService;
+    private final GroupBuyService groupBuyService;
 
     /**
      * 秒杀活动
      */
-    @Autowired
-    private SeckillApplyService seckillApplyService;
+    private final SeckillApplyService seckillApplyService;
     /**
      * 订单
      */
-    @Autowired
-    private OrderService orderService;
+    private final OrderService orderService;
 
     /**
      * 店铺流水
      */
-    @Autowired
-    private StoreFlowService storeFlowService;
+    private final StoreFlowService storeFlowService;
 
     /**
      * 售后
      */
-    @Autowired
-    private AfterSaleService afterSaleService;
+    private final AfterSaleService afterSaleService;
 
     /**
      * 订单投诉
      */
-    @Autowired
-    private OrderComplaintService orderComplaintService;
+    private final OrderComplaintService orderComplaintService;
     /**
      * 发票
      */
-    @Autowired
-    private ReceiptService receiptService;
+    private final ReceiptService receiptService;
 
     /**
      * 客户优惠券
      */
-    @Autowired
-    private MemberCouponService memberCouponService;
+    private final MemberCouponService memberCouponService;
 
     /**
      * 店铺消息
      */
-    @Autowired
-    private StoreMessageService storeMessageService;
+    private final StoreMessageService storeMessageService;
 
     /**
      * 客户评价
      */
-    @Autowired
-    private MemberEvaluationService memberEvaluationService;
+    private final MemberEvaluationService memberEvaluationService;
 
     /**
      * 结算单
      */
-    @Autowired
-    private BillService billService;
+    private final BillService billService;
     /**
      * 分销商品
      */
-    @Autowired
-    private DistributionGoodsService distributionGoodsService;
+    private final DistributionGoodsService distributionGoodsService;
     /**
      * 分销订单
      */
-    @Autowired
-    private DistributionOrderService distributionOrderService;
-
+    private final DistributionOrderService distributionOrderService;
 
     /**
      * 店铺名称修改 同步更新相关店铺名称
@@ -149,45 +129,45 @@ public class StoreChangeEvent implements StoreSettingChangeEvent {
     @Override
     public void storeSettingChange(Store store) {
 
-        //修改客户优惠券中店铺名称
+        // 修改客户优惠券中店铺名称
         memberCouponService.update(storeNameWrapper(store.getId(), store.getStoreName()));
-        //修改优惠券活动中店铺名称
+        // 修改优惠券活动中店铺名称
         couponActivityService.update(storeNameWrapper(store.getId(), store.getStoreName()));
-        //修改砍价活动商品中店铺名称
+        // 修改砍价活动商品中店铺名称
         bargainActivityGoodsService.update(storeNameWrapper(store.getId(), store.getStoreName()));
-        //修改积分商品中店铺名称
+        // 修改积分商品中店铺名称
         pointsGoodsService.update(storeNameWrapper(store.getId(), store.getStoreName()));
-        //修改促销商品中店铺名称
+        // 修改促销商品中店铺名称
         promotionGoodsService.update(storeNameWrapper(store.getId(), store.getStoreName()));
-        //修改秒杀活动活动中店铺名称
+        // 修改秒杀活动活动中店铺名称
         seckillService.update(storeNameWrapper(store.getId(), store.getStoreName()));
-        //修改优惠券中店铺名称
+        // 修改优惠券中店铺名称
         couponService.update(storeNameWrapper(store.getId(), store.getStoreName()));
-        //修改满优惠活动中店铺名称
+        // 修改满优惠活动中店铺名称
         fullDiscountService.update(storeNameWrapper(store.getId(), store.getStoreName()));
-        //修改拼团中店铺名称
+        // 修改拼团中店铺名称
         groupBuyService.update(storeNameWrapper(store.getId(), store.getStoreName()));
-        //修改秒杀活动中店铺名称
+        // 修改秒杀活动中店铺名称
         seckillApplyService.update(storeNameWrapper(store.getId(), store.getStoreName()));
-        //修改发票中店铺名称
+        // 修改发票中店铺名称
         receiptService.update(storeNameWrapper(store.getId(), store.getStoreName()));
-        //修改订单中的店铺名称
+        // 修改订单中的店铺名称
         orderService.update(storeNameWrapper(store.getId(), store.getStoreName()));
-        //修改店铺流水中店铺名称
+        // 修改店铺流水中店铺名称
         storeFlowService.update(storeNameWrapper(store.getId(), store.getStoreName()));
-        //修改售后中店铺名称
+        // 修改售后中店铺名称
         afterSaleService.update(storeNameWrapper(store.getId(), store.getStoreName()));
-        //修改订单投诉中店铺名称
+        // 修改订单投诉中店铺名称
         orderComplaintService.update(storeNameWrapper(store.getId(), store.getStoreName()));
-        //修改店铺消息中的店铺名称
+        // 修改店铺消息中的店铺名称
         storeMessageService.update(storeNameWrapper(store.getId(), store.getStoreName()));
-        //修改客户评价中店铺名称
+        // 修改客户评价中店铺名称
         memberEvaluationService.update(storeNameWrapper(store.getId(), store.getStoreName()));
-        //修改结算单中店铺名称
+        // 修改结算单中店铺名称
         billService.update(storeNameWrapper(store.getId(), store.getStoreName()));
-        //修改分销订单中店铺名称
+        // 修改分销订单中店铺名称
         distributionOrderService.update(storeNameWrapper(store.getId(), store.getStoreName()));
-        //修改分销商品中店铺名称
+        // 修改分销商品中店铺名称
         distributionGoodsService.update(storeNameWrapper(store.getId(), store.getStoreName()));
     }
 

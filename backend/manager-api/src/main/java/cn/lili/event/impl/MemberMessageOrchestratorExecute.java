@@ -26,13 +26,12 @@ import cn.lili.modules.order.order.service.OrderService;
 import cn.lili.modules.order.trade.entity.enums.AfterSaleStatusEnum;
 import cn.lili.modules.wallet.entity.dto.MemberWithdrawalMessage;
 import cn.lili.modules.wallet.entity.enums.WithdrawStatusEnum;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
 
 /**
  * 会员消息编排执行器：把业务事件翻译为场景消息 DTO 并交给编排器统一分发。
@@ -43,15 +42,17 @@ import java.util.Map;
  */
 @Slf4j
 @Service
-public class MemberMessageOrchestratorExecute implements TradeEvent, OrderStatusChangeEvent,
-        AfterSaleStatusChangeEvent, MemberPointChangeEvent, MemberWithdrawalEvent {
+@RequiredArgsConstructor
+public class MemberMessageOrchestratorExecute
+        implements TradeEvent,
+                OrderStatusChangeEvent,
+                AfterSaleStatusChangeEvent,
+                MemberPointChangeEvent,
+                MemberWithdrawalEvent {
 
-    @Autowired
-    private MemberMessageOrchestrator memberMessageOrchestrator;
-    @Autowired
-    private OrderService orderService;
-    @Autowired
-    private MemberService memberService;
+    private final MemberMessageOrchestrator memberMessageOrchestrator;
+    private final OrderService orderService;
+    private final MemberService memberService;
 
     @Override
     public void orderCreate(TradeDTO tradeDTO) {
@@ -62,8 +63,10 @@ public class MemberMessageOrchestratorExecute implements TradeEvent, OrderStatus
     public void orderChange(OrderMessage orderMessage) {
         try {
             OrderDetailVO orderDetailVO = orderService.queryDetail(orderMessage.getOrderSn());
-            if (orderDetailVO == null || orderDetailVO.getOrder() == null
-                    || orderDetailVO.getOrderItems() == null || orderDetailVO.getOrderItems().isEmpty()) {
+            if (orderDetailVO == null
+                    || orderDetailVO.getOrder() == null
+                    || orderDetailVO.getOrderItems() == null
+                    || orderDetailVO.getOrderItems().isEmpty()) {
                 return;
             }
             Order order = orderDetailVO.getOrder();
@@ -92,13 +95,20 @@ public class MemberMessageOrchestratorExecute implements TradeEvent, OrderStatus
         }
     }
 
-    private NoticeMessageDTO buildOrderMessage(NoticeMessageNodeEnum nodeEnum, Order order, OrderDetailVO orderDetailVO) {
+    private NoticeMessageDTO buildOrderMessage(
+            NoticeMessageNodeEnum nodeEnum, Order order, OrderDetailVO orderDetailVO) {
         Map<String, String> params = new HashMap<>(16);
         params.put("order_sn", order.getSn());
-        params.put(NoticeMessageParameterEnum.GOODS.getType(), orderDetailVO.getOrderItems().get(0).getGoodsName());
+        params.put(
+                NoticeMessageParameterEnum.GOODS.getType(),
+                orderDetailVO.getOrderItems().get(0).getGoodsName());
         StringBuilder goodsInfo = new StringBuilder();
         for (OrderItem item : orderDetailVO.getOrderItems()) {
-            goodsInfo.append(item.getGoodsName()).append("*").append(item.getNum()).append("  ");
+            goodsInfo
+                    .append(item.getGoodsName())
+                    .append("*")
+                    .append(item.getNum())
+                    .append("  ");
         }
         params.put("goods_info", goodsInfo.toString().trim());
         params.put("store_name", order.getStoreName());
@@ -110,9 +120,11 @@ public class MemberMessageOrchestratorExecute implements TradeEvent, OrderStatus
         if (nodeEnum == NoticeMessageNodeEnum.ORDER_DELIVER) {
             params.put("logistics_name", CharSequenceUtil.blankToDefault(order.getLogisticsName(), "无需物流"));
             params.put("logistics_no", CharSequenceUtil.blankToDefault(order.getLogisticsNo(), "-"));
-            params.put("logistics_time", order.getLogisticsTime() != null
-                    ? DateUtil.toString(order.getLogisticsTime(), DateUtil.STANDARD_FORMAT)
-                    : DateUtil.toString(new Date(), DateUtil.STANDARD_FORMAT));
+            params.put(
+                    "logistics_time",
+                    order.getLogisticsTime() != null
+                            ? DateUtil.toString(order.getLogisticsTime(), DateUtil.STANDARD_FORMAT)
+                            : DateUtil.toString(new Date(), DateUtil.STANDARD_FORMAT));
         }
         if (nodeEnum == NoticeMessageNodeEnum.ORDER_COMPLETE && order.getCompleteTime() != null) {
             params.put("complete_time", DateUtil.toString(order.getCompleteTime(), DateUtil.STANDARD_FORMAT));
@@ -179,7 +191,9 @@ public class MemberMessageOrchestratorExecute implements TradeEvent, OrderStatus
             }
             params.put("change_point", String.valueOf(changePoint));
             Member member = memberService.getById(memberPointMessage.getMemberId());
-            params.put("current_point", member != null && member.getPoint() != null ? String.valueOf(member.getPoint()) : "0");
+            params.put(
+                    "current_point",
+                    member != null && member.getPoint() != null ? String.valueOf(member.getPoint()) : "0");
             params.put("point_time", DateUtil.toString(new Date(), DateUtil.STANDARD_FORMAT));
             NoticeMessageDTO dto = new NoticeMessageDTO();
             dto.setMemberId(memberPointMessage.getMemberId());
@@ -219,7 +233,8 @@ public class MemberMessageOrchestratorExecute implements TradeEvent, OrderStatus
                 return;
             }
             String price = memberWithdrawalMessage.getPrice() != null
-                    ? memberWithdrawalMessage.getPrice().toString() : "0.00";
+                    ? memberWithdrawalMessage.getPrice().toString()
+                    : "0.00";
             Map<String, String> params = new HashMap<>(8);
             params.put("price", price);
             params.put("withdraw_amount", price);

@@ -1,18 +1,17 @@
 package cn.lili.listener;
 
-import cn.lili.common.utils.JsonUtil;
 import cn.lili.cache.Cache;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.event.OrderStatusChangeEvent;
 import cn.lili.event.TradeEvent;
 import cn.lili.message.QueueMessage;
 import cn.lili.modules.order.cart.entity.dto.TradeDTO;
 import cn.lili.modules.order.order.entity.dto.OrderMessage;
 import cn.lili.rocketmq.tags.OrderTagsEnum;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
-
 import java.util.List;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
 
 /**
  * 订单消息监听器
@@ -22,23 +21,21 @@ import java.util.List;
  **/
 @Component
 @Slf4j
+@RequiredArgsConstructor
 public class OrderMessageListener {
 
     /**
      * 交易事件监听列表
      */
-    @Autowired
-    private List<TradeEvent> tradeEvent;
+    private final List<TradeEvent> tradeEvent;
     /**
      * 订单状态改变事件监听列表
      */
-    @Autowired
-    private List<OrderStatusChangeEvent> orderStatusChangeEvents;
+    private final List<OrderStatusChangeEvent> orderStatusChangeEvents;
     /**
      * 缓存
      */
-    @Autowired
-    private Cache<Object> cache;
+    private final Cache<Object> cache;
 
     public void onMessage(QueueMessage messageExt) {
         try {
@@ -70,7 +67,8 @@ public class OrderMessageListener {
                     try {
                         event.orderCreate(tradeDTO);
                     } catch (Exception e) {
-                        log.error("订单 [{}] 创建，执行器 [{}] 发生异常",
+                        log.error(
+                                "订单 [{}] 创建，执行器 [{}] 发生异常",
                                 tradeDTO.getSn(),
                                 event.getClass().getName(),
                                 e);
@@ -88,10 +86,12 @@ public class OrderMessageListener {
             case STATUS_CHANGE:
                 for (OrderStatusChangeEvent orderStatusChangeEvent : orderStatusChangeEvents) {
                     try {
-                        OrderMessage orderMessage = JsonUtil.parseObject(new String(messageExt.getBody()), OrderMessage.class);
+                        OrderMessage orderMessage =
+                                JsonUtil.parseObject(new String(messageExt.getBody()), OrderMessage.class);
                         orderStatusChangeEvent.orderChange(orderMessage);
                     } catch (Exception e) {
-                        log.error("订单消息 [{}]，事件处理器 [{}] 执行发生异常",
+                        log.error(
+                                "订单消息 [{}]，事件处理器 [{}] 执行发生异常",
                                 new String(messageExt.getBody()),
                                 orderStatusChangeEvent.getClass().getName(),
                                 e);

@@ -12,7 +12,7 @@ import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.order.order.entity.dto.OrderMessage;
 import cn.lili.modules.order.order.entity.enums.OrderStatusEnum;
 import cn.lili.modules.order.order.service.OrderService;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 /**
@@ -22,17 +22,15 @@ import org.springframework.stereotype.Service;
  * @since 2021/5/16 11:16 下午
  */
 @Service
+@RequiredArgsConstructor
 public class MemberExperienceExecute implements MemberRegisterEvent, GoodsCommentCompleteEvent, OrderStatusChangeEvent {
 
-    @Autowired
-    private MemberExperienceService memberExperienceService;
-    @Autowired
-    private MemberShareRegisterService memberShareRegisterService;
+    private final MemberExperienceService memberExperienceService;
+    private final MemberShareRegisterService memberShareRegisterService;
     /**
      * 订单
      */
-    @Autowired
-    private OrderService orderService;
+    private final OrderService orderService;
 
     /**
      * 客户注册赠送经验值
@@ -41,7 +39,8 @@ public class MemberExperienceExecute implements MemberRegisterEvent, GoodsCommen
      */
     @Override
     public void memberRegister(Member member) {
-        memberExperienceService.grantExperience(member.getId(), ExperienceRuleEnum.REGISTER, member.getId(), "客户注册，赠送经验值");
+        memberExperienceService.grantExperience(
+                member.getId(), ExperienceRuleEnum.REGISTER, member.getId(), "客户注册，赠送经验值");
         memberShareRegisterService.handleShareRegisterReward(member);
     }
 
@@ -60,7 +59,8 @@ public class MemberExperienceExecute implements MemberRegisterEvent, GoodsCommen
         if (content.length() <= 30) {
             return;
         }
-        memberExperienceService.grantExperience(memberEvaluation.getMemberId(), ExperienceRuleEnum.COMMENT, memberEvaluation.getId(), "客户评价，赠送经验值");
+        memberExperienceService.grantExperience(
+                memberEvaluation.getMemberId(), ExperienceRuleEnum.COMMENT, memberEvaluation.getId(), "客户评价，赠送经验值");
     }
 
     /**
@@ -70,13 +70,14 @@ public class MemberExperienceExecute implements MemberRegisterEvent, GoodsCommen
      */
     @Override
     public void orderChange(OrderMessage orderMessage) {
-        //获取订单信息
+        // 获取订单信息
         Order order = orderService.getBySn(orderMessage.getOrderSn());
         if (order == null) {
             return;
         }
         if (orderMessage.getNewStatus().equals(OrderStatusEnum.COMPLETED)) {
-            memberExperienceService.grantExperienceByAmount(order.getMemberId(), ExperienceRuleEnum.CONSUME, order.getFlowPrice(), order.getSn(), "客户下单，赠送经验值");
+            memberExperienceService.grantExperienceByAmount(
+                    order.getMemberId(), ExperienceRuleEnum.CONSUME, order.getFlowPrice(), order.getSn(), "客户下单，赠送经验值");
         }
         // 订单支付后触发分享购买奖励
         if (orderMessage.getNewStatus().equals(OrderStatusEnum.PAID)) {

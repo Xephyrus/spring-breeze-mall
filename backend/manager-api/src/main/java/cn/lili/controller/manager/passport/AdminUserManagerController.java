@@ -22,16 +22,14 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.*;
-
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import java.util.ArrayList;
 import java.util.List;
-
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 管理员接口
@@ -44,31 +42,31 @@ import java.util.List;
 @Tag(name = "管理员")
 @RequestMapping("/manager/passport/user")
 @Validated
+@RequiredArgsConstructor
 public class AdminUserManagerController {
-    @Autowired
-    private AdminUserService adminUserService;
+    private final AdminUserService adminUserService;
     /**
      * 客户
      */
-    @Autowired
-    private MemberService memberService;
+    private final MemberService memberService;
 
-    @Autowired
-    private VerificationService verificationService;
+    private final VerificationService verificationService;
 
     @PostMapping("/login")
     @Operation(description = "登录管理员")
     @Parameter(name = "username", description = "用户名", required = true)
     @Parameter(name = "password", description = "密码", required = true)
     @Parameter(name = "uuid", description = "验证码uuid", required = true)
-    public ResultMessage<Token> login(@NotNull(message = "用户名不能为空") @RequestParam String username,
-                                      @NotNull(message = "密码不能为空") @RequestParam String password,
-                                      @RequestHeader String uuid) {
+    public ResultMessage<Token> login(
+            @NotNull(message = "用户名不能为空") @RequestParam String username,
+            @NotNull(message = "密码不能为空") @RequestParam String password,
+            @RequestHeader String uuid) {
         if (verificationService.check(uuid, VerificationEnums.LOGIN)) {
             try {
                 return ResultUtil.data(adminUserService.login(username, password));
             } catch (ServiceException e) {
-                if (ResultCode.USER_PASSWORD_ERROR.equals(e.getResultCode()) || ResultCode.USER_PASSWORD_ERROR_LOCKED.equals(e.getResultCode())) {
+                if (ResultCode.USER_PASSWORD_ERROR.equals(e.getResultCode())
+                        || ResultCode.USER_PASSWORD_ERROR_LOCKED.equals(e.getResultCode())) {
                     return ResultUtil.error(e.getResultCode().code(), e.getMessage());
                 }
                 throw e;
@@ -91,7 +89,6 @@ public class AdminUserManagerController {
         return ResultUtil.data(this.adminUserService.refreshToken(refreshToken));
     }
 
-
     @GetMapping("/info")
     @Operation(description = "获取当前登录用户接口")
     public ResultMessage<AdminUser> getUserInfo() {
@@ -110,7 +107,7 @@ public class AdminUserManagerController {
 
         AuthUser tokenUser = UserContext.getCurrentUser();
         if (tokenUser != null) {
-            //查询当前管理员
+            // 查询当前管理员
             AdminUser oldAdminUser = adminUserService.findByUsername(tokenUser.getUsername());
             oldAdminUser.setAvatar(adminUser.getAvatar());
             oldAdminUser.setNickName(adminUser.getNickName());
@@ -125,8 +122,7 @@ public class AdminUserManagerController {
     @PutMapping("/admin/edit")
     @Operation(description = "超级管理员修改其他管理员资料")
     @DemoSite
-    public ResultMessage<Object> edit(@Valid AdminUser adminUser,
-                                      @RequestParam(required = false) List<String> roles) {
+    public ResultMessage<Object> edit(@Valid AdminUser adminUser, @RequestParam(required = false) List<String> roles) {
         if (!adminUserService.updateAdminUser(adminUser, roles)) {
             throw new ServiceException(ResultCode.USER_EDIT_ERROR);
         }
@@ -158,19 +154,16 @@ public class AdminUserManagerController {
 
     @GetMapping("/getByCondition")
     @Operation(description = "多条件分页获取用户列表")
-    public ResultMessage<IPage<AdminUserVO>> getByCondition(AdminUserDTO user,
-                                                            SearchVO searchVo,
-                                                            PageVO pageVo) {
+    public ResultMessage<IPage<AdminUserVO>> getByCondition(AdminUserDTO user, SearchVO searchVo, PageVO pageVo) {
         IPage<AdminUserVO> page = adminUserService.adminUserPage(user, searchVo, pageVo);
 
         return ResultUtil.data(page);
     }
 
-
     @PostMapping("/register")
     @Operation(description = "添加用户")
-    public ResultMessage<Object> register(@Valid AdminUserDTO adminUser,
-                                          @RequestParam(required = false) List<String> roles) {
+    public ResultMessage<Object> register(
+            @Valid AdminUserDTO adminUser, @RequestParam(required = false) List<String> roles) {
         int rolesMaxSize = 10;
         try {
             if (roles != null && roles.size() >= rolesMaxSize) {
@@ -187,7 +180,8 @@ public class AdminUserManagerController {
     @PutMapping("/enable/{userId}")
     @Operation(description = "禁/启 用 用户")
     @DemoSite
-    public ResultMessage<Object> disable(@Parameter(description = "用户唯一id标识") @PathVariable String userId, Boolean status) {
+    public ResultMessage<Object> disable(
+            @Parameter(description = "用户唯一id标识") @PathVariable String userId, Boolean status) {
         AdminUser user = adminUserService.getById(userId);
         if (user == null) {
             throw new ServiceException(ResultCode.USER_NOT_EXIST);
@@ -195,7 +189,7 @@ public class AdminUserManagerController {
         user.setStatus(status);
         adminUserService.updateById(user);
 
-        //登出用户
+        // 登出用户
         if (Boolean.FALSE.equals(status)) {
             List<String> userIds = new ArrayList<>();
             userIds.add(userId);
@@ -212,5 +206,4 @@ public class AdminUserManagerController {
         adminUserService.deleteCompletely(ids);
         return ResultUtil.success();
     }
-
 }

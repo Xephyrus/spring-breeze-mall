@@ -21,12 +21,11 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
-
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 管理端,优惠券接口
@@ -37,11 +36,10 @@ import java.util.Objects;
 @RestController
 @Tag(name = "管理端,优惠券接口")
 @RequestMapping("/manager/promotion/coupon")
+@RequiredArgsConstructor
 public class CouponManagerController {
-    @Autowired
-    private CouponService couponService;
-    @Autowired
-    private MemberCouponService memberCouponService;
+    private final CouponService couponService;
+    private final MemberCouponService memberCouponService;
 
     @Operation(description = "获取优惠券列表")
     @Parameter(name = "queryParam", description = "查询参数", required = true)
@@ -106,7 +104,7 @@ public class CouponManagerController {
     @Parameter(name = "id", description = "客户优惠券ID", required = true)
     @PutMapping("/member/cancellation/{id}")
     public ResultMessage<Object> cancellation(@PathVariable String id) {
-        AuthUser currentUser =  Objects.requireNonNull(UserContext.getCurrentUser());
+        AuthUser currentUser = Objects.requireNonNull(UserContext.getCurrentUser());
         memberCouponService.cancellation(currentUser.getId(), id);
         return ResultUtil.success(ResultCode.COUPON_CANCELLATION_SUCCESS);
     }
@@ -115,8 +113,7 @@ public class CouponManagerController {
     @Parameter(name = "id", description = "优惠券ID", required = true)
     @Parameter(name = "page", description = "分页参数", required = true)
     @GetMapping("/member/{id}")
-    public ResultMessage<IPage<MemberCoupon>> getByPage(@PathVariable String id,
-                                                        PageVO page) {
+    public ResultMessage<IPage<MemberCoupon>> getByPage(@PathVariable String id, PageVO page) {
         return ResultUtil.data(memberCouponService.pageByCouponId(id, page));
     }
 
@@ -124,8 +121,7 @@ public class CouponManagerController {
     @Parameter(name = "searchParams", description = "查询参数", required = true)
     @Parameter(name = "page", description = "分页参数", required = true)
     @GetMapping("/received")
-    public ResultMessage<IPage<MemberCouponVO>> getReceiveByPage(MemberCouponSearchParams searchParams,
-                                                                 PageVO page) {
+    public ResultMessage<IPage<MemberCouponVO>> getReceiveByPage(MemberCouponSearchParams searchParams, PageVO page) {
         IPage<MemberCouponVO> result = memberCouponService.getMemberCouponsPage(PageUtil.initPage(page), searchParams);
         return ResultUtil.data(result);
     }
@@ -138,5 +134,4 @@ public class CouponManagerController {
         couponVO.setStoreId(PromotionTools.PLATFORM_ID);
         couponVO.setStoreName(PromotionTools.PLATFORM_NAME);
     }
-
 }

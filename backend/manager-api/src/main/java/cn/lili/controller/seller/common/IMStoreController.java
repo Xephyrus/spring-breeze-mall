@@ -1,9 +1,9 @@
 package cn.lili.controller.seller.common;
 
-import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.system.entity.dos.Setting;
 import cn.lili.modules.system.entity.dto.ImSetting;
@@ -11,7 +11,7 @@ import cn.lili.modules.system.entity.enums.SettingEnum;
 import cn.lili.modules.system.service.SettingService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -26,10 +26,10 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/store/common/IM")
 @Tag(name = "IM 中心")
+@RequiredArgsConstructor
 public class IMStoreController {
 
-    @Autowired
-    private SettingService settingService;
+    private final SettingService settingService;
 
     @Operation(summary = "获取IM接口前缀")
     @GetMapping
@@ -44,5 +44,4 @@ public class IMStoreController {
         }
         return ResultUtil.data(imUrl);
     }
-
 }

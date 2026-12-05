@@ -1,11 +1,10 @@
 package cn.lili.controller.seller.other;
 
-
-import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.context.UserContext;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.member.service.StoreLogisticsService;
 import cn.lili.modules.store.entity.dos.StoreLogistics;
@@ -18,11 +17,10 @@ import cn.lili.modules.system.service.SettingService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
-
 import java.util.List;
 import java.util.Objects;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 店铺端,物流公司接口
@@ -33,24 +31,23 @@ import java.util.Objects;
 @RestController
 @Tag(name = "店铺端,物流公司接口")
 @RequestMapping("/store/other/logistics")
+@RequiredArgsConstructor
 public class LogisticsStoreController {
 
     /**
      * 物流公司
      */
-    @Autowired
-    private StoreLogisticsService storeLogisticsService;
+    private final StoreLogisticsService storeLogisticsService;
 
-    @Autowired
-    private SettingService settingService;
+    private final SettingService settingService;
 
     @Operation(description = "获取商家物流公司列表，如果已选择则checked有值")
     @GetMapping
     public ResultMessage<List<StoreLogisticsVO>> get() {
         String storeId = Objects.requireNonNull(UserContext.getCurrentUser()).getStoreId();
-        //获取已开启的物流公司
+        // 获取已开启的物流公司
         List<StoreLogisticsVO> storeLogistics = storeLogisticsService.getOpenStoreLogistics(storeId);
-        //获取未开启的物流公司
+        // 获取未开启的物流公司
         List<StoreLogisticsVO> closeStoreLogistics = storeLogisticsService.getCloseStoreLogistics(storeId);
         storeLogistics.addAll(closeStoreLogistics);
         return ResultUtil.data(storeLogistics);
@@ -66,11 +63,11 @@ public class LogisticsStoreController {
     @Operation(description = "选择物流公司")
     @Parameter(name = "logisticsId", description = "物流公司ID", required = true)
     @PostMapping("/{logisticsId}")
-    public ResultMessage<StoreLogistics> checked(@PathVariable String logisticsId,@RequestBody StoreLogisticsCustomerDTO storeLogisticsCustomerDTO) {
+    public ResultMessage<StoreLogistics> checked(
+            @PathVariable String logisticsId, @RequestBody StoreLogisticsCustomerDTO storeLogisticsCustomerDTO) {
         String storeId = Objects.requireNonNull(UserContext.getCurrentUser()).getStoreId();
-        return ResultUtil.data(storeLogisticsService.add(logisticsId, storeId,storeLogisticsCustomerDTO));
+        return ResultUtil.data(storeLogisticsService.add(logisticsId, storeId, storeLogisticsCustomerDTO));
     }
-
 
     @Operation(description = "取消选择物流公司")
     @Parameter(name = "id", description = "物流公司ID", required = true)
@@ -84,9 +81,10 @@ public class LogisticsStoreController {
     @Operation(description = "修改电子面单参数")
     @Parameter(name = "logisticsId", description = "物流公司ID", required = true)
     @PutMapping("/{logisticsId}/updateStoreLogistics")
-    public ResultMessage<StoreLogistics> updateStoreLogistics(@PathVariable String logisticsId,StoreLogisticsCustomerDTO storeLogisticsCustomerDTO){
+    public ResultMessage<StoreLogistics> updateStoreLogistics(
+            @PathVariable String logisticsId, StoreLogisticsCustomerDTO storeLogisticsCustomerDTO) {
         String storeId = Objects.requireNonNull(UserContext.getCurrentUser()).getStoreId();
-        return ResultUtil.data(storeLogisticsService.update(logisticsId, storeId,storeLogisticsCustomerDTO));
+        return ResultUtil.data(storeLogisticsService.update(logisticsId, storeId, storeLogisticsCustomerDTO));
     }
 
     @Operation(description = "获取商家已选择物流公司并且使用电子面单列表")
@@ -99,7 +97,7 @@ public class LogisticsStoreController {
     @Operation(description = "获取店铺-物流公司详细信息")
     @Parameter(name = "logisticsId", description = "物流公司ID", required = true)
     @GetMapping("/{logisticsId}/getStoreLogistics")
-    public ResultMessage<StoreLogistics> getStoreLogistics(@PathVariable String logisticsId){
+    public ResultMessage<StoreLogistics> getStoreLogistics(@PathVariable String logisticsId) {
         return ResultUtil.data(storeLogisticsService.getStoreLogisticsInfo(logisticsId));
     }
 
@@ -109,12 +107,12 @@ public class LogisticsStoreController {
         String logisticsType;
         try {
             Setting logisticsSettingVal = settingService.get(SettingEnum.LOGISTICS_SETTING.name());
-            LogisticsSetting logisticsSetting = JsonUtil.parseObject(logisticsSettingVal.getSettingValue(), LogisticsSetting.class);
+            LogisticsSetting logisticsSetting =
+                    JsonUtil.parseObject(logisticsSettingVal.getSettingValue(), LogisticsSetting.class);
             logisticsType = logisticsSetting.getType();
         } catch (Exception e) {
             throw new ServiceException(ResultCode.ORDER_LOGISTICS_ERROR);
         }
         return ResultUtil.data(logisticsType);
     }
-
 }

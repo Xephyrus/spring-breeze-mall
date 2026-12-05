@@ -12,10 +12,9 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
-
 import jakarta.validation.constraints.NotNull;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 管理端,客户商品评价接口
@@ -26,9 +25,9 @@ import jakarta.validation.constraints.NotNull;
 @RestController
 @Tag(name = "管理端,客户商品评价接口")
 @RequestMapping("/manager/member/evaluation")
+@RequiredArgsConstructor
 public class MemberEvaluationManagerController {
-    @Autowired
-    private MemberEvaluationService memberEvaluationService;
+    private final MemberEvaluationService memberEvaluationService;
 
     @PreventDuplicateSubmissions
     @Operation(description = "通过id获取评论")
@@ -43,7 +42,8 @@ public class MemberEvaluationManagerController {
     @Parameter(name = "evaluationQueryParams", description = "评价查询参数")
     @Parameter(name = "page", description = "分页参数")
     @GetMapping("/getByPage")
-    public ResultMessage<IPage<MemberEvaluationListVO>> getByPage(EvaluationQueryParams evaluationQueryParams, PageVO page) {
+    public ResultMessage<IPage<MemberEvaluationListVO>> getByPage(
+            EvaluationQueryParams evaluationQueryParams, PageVO page) {
 
         return ResultUtil.data(memberEvaluationService.queryPage(evaluationQueryParams));
     }
@@ -75,5 +75,4 @@ public class MemberEvaluationManagerController {
         memberEvaluationService.delete(id);
         return ResultUtil.success();
     }
-
 }

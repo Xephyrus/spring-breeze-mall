@@ -14,7 +14,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -29,11 +29,10 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @Tag(name = "买家端,积分商品接口")
 @RequestMapping("/buyer/promotion/pointsGoods")
+@RequiredArgsConstructor
 public class PointsGoodsBuyerController {
-    @Autowired
-    private PointsGoodsService pointsGoodsService;
-    @Autowired
-    private PointsGoodsCategoryService pointsGoodsCategoryService;
+    private final PointsGoodsService pointsGoodsService;
+    private final PointsGoodsCategoryService pointsGoodsCategoryService;
 
     @GetMapping
     @Operation(summary = "分页获取积分商品")
@@ -55,5 +54,4 @@ public class PointsGoodsBuyerController {
     public ResultMessage<PointsGoodsVO> getPointsGoodsPage(@PathVariable String id) {
         return ResultUtil.data(pointsGoodsService.getPointsGoodsDetail(id));
     }
-
 }

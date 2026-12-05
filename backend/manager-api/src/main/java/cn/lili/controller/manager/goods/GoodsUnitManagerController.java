@@ -1,6 +1,5 @@
 package cn.lili.controller.manager.goods;
 
-
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.ResultMessage;
@@ -11,12 +10,11 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
-
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 管理端,商品计量单位接口
@@ -27,11 +25,10 @@ import java.util.List;
 @RestController
 @Tag(name = "管理端,商品计量单位接口")
 @RequestMapping("/manager/goods/goodsUnit")
+@RequiredArgsConstructor
 public class GoodsUnitManagerController {
 
-    @Autowired
-    private GoodsUnitService goodsUnitService;
-
+    private final GoodsUnitService goodsUnitService;
 
     @Operation(summary = "分页获取商品计量单位")
     @GetMapping
@@ -69,6 +66,4 @@ public class GoodsUnitManagerController {
         goodsUnitService.removeByIds(ids);
         return ResultUtil.success();
     }
-
-
 }

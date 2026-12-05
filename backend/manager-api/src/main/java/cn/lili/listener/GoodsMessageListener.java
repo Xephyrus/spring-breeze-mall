@@ -1,8 +1,9 @@
 package cn.lili.listener;
 
-import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.aop.annotation.RetryOperation;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.event.GoodsCommentCompleteEvent;
+import cn.lili.message.QueueMessage;
 import cn.lili.modules.goods.entity.dos.Goods;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.entity.dto.GoodsCompleteMessage;
@@ -13,38 +14,31 @@ import cn.lili.modules.member.entity.dos.MemberEvaluation;
 import cn.lili.modules.member.service.FootprintService;
 import cn.lili.modules.member.service.GoodsCollectionService;
 import cn.lili.modules.promotion.service.PromotionService;
-import cn.lili.message.QueueMessage;
 import cn.lili.rocketmq.tags.GoodsTagsEnum;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
-
 import java.util.List;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
 
 /**
  * 商品消息
  */
 @Component
 @Slf4j
+@RequiredArgsConstructor
 public class GoodsMessageListener {
 
-    @Autowired
-    private GoodsService goodsService;
+    private final GoodsService goodsService;
 
-    @Autowired
-    private GoodsSkuService goodsSkuService;
+    private final GoodsSkuService goodsSkuService;
 
-    @Autowired
-    private FootprintService footprintService;
+    private final FootprintService footprintService;
 
-    @Autowired
-    private GoodsCollectionService goodsCollectionService;
+    private final GoodsCollectionService goodsCollectionService;
 
-    @Autowired
-    private List<GoodsCommentCompleteEvent> goodsCommentCompleteEvents;
+    private final List<GoodsCommentCompleteEvent> goodsCommentCompleteEvents;
 
-    @Autowired
-    private PromotionService promotionService;
+    private final PromotionService promotionService;
 
     @RetryOperation
     public void onMessage(QueueMessage messageExt) {
@@ -85,12 +79,17 @@ public class GoodsMessageListener {
                 goodsService.categoryGoodsName(new String(messageExt.getBody()));
                 break;
             case GOODS_COMMENT_COMPLETE:
-                MemberEvaluation memberEvaluation = JsonUtil.parseObject(new String(messageExt.getBody()), MemberEvaluation.class);
+                MemberEvaluation memberEvaluation =
+                        JsonUtil.parseObject(new String(messageExt.getBody()), MemberEvaluation.class);
                 for (GoodsCommentCompleteEvent goodsCommentCompleteEvent : goodsCommentCompleteEvents) {
                     try {
                         goodsCommentCompleteEvent.goodsComment(memberEvaluation);
                     } catch (Exception e) {
-                        log.error("消费商品评价完成消息失败，消息体:{}，处理器:{}", new String(messageExt.getBody()), goodsCommentCompleteEvent.getClass().getName(), e);
+                        log.error(
+                                "消费商品评价完成消息失败，消息体:{}，处理器:{}",
+                                new String(messageExt.getBody()),
+                                goodsCommentCompleteEvent.getClass().getName(),
+                                e);
                     }
                 }
                 break;
@@ -105,7 +104,8 @@ public class GoodsMessageListener {
 
     private void goodsBuyComplete(QueueMessage messageExt) {
         String goodsCompleteMessageStr = new String(messageExt.getBody());
-        List<GoodsCompleteMessage> goodsCompleteMessageList = JsonUtil.parseArray(goodsCompleteMessageStr, GoodsCompleteMessage.class);
+        List<GoodsCompleteMessage> goodsCompleteMessageList =
+                JsonUtil.parseArray(goodsCompleteMessageStr, GoodsCompleteMessage.class);
         for (GoodsCompleteMessage goodsCompleteMessage : goodsCompleteMessageList) {
             Goods goods = goodsService.getById(goodsCompleteMessage.getGoodsId());
             if (goods != null) {

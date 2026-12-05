@@ -13,13 +13,12 @@ import cn.lili.modules.goods.service.GoodsService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.cache.annotation.CacheConfig;
-import org.springframework.web.bind.annotation.*;
-
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheConfig;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 管理端,商品分类接口
@@ -31,19 +30,18 @@ import java.util.List;
 @Tag(name = "管理端,商品分类接口")
 @RequestMapping("/manager/goods/category")
 @CacheConfig(cacheNames = "category")
+@RequiredArgsConstructor
 public class CategoryManagerController {
 
     /**
      * 分类
      */
-    @Autowired
-    private CategoryService categoryService;
+    private final CategoryService categoryService;
 
     /**
      * 商品
      */
-    @Autowired
-    private GoodsService goodsService;
+    private final GoodsService goodsService;
 
     @Operation(summary = "查询某分类下的全部子分类列表")
     @Parameter(description = "父id，顶级为0", required = true)
@@ -62,7 +60,7 @@ public class CategoryManagerController {
     @PostMapping
     @DemoSite
     public ResultMessage<Category> saveCategory(@Valid Category category) {
-        //非顶级分类
+        // 非顶级分类
         if (category.getParentId() != null && !"0".equals(category.getParentId())) {
             Category parent = categoryService.getById(category.getParentId());
             if (parent == null) {
@@ -101,9 +99,8 @@ public class CategoryManagerController {
         List<Category> list = categoryService.findByAllBySortOrder(category);
         if (list != null && !list.isEmpty()) {
             throw new ServiceException(ResultCode.CATEGORY_HAS_CHILDREN);
-
         }
-        //查询某商品分类的商品数量
+        // 查询某商品分类的商品数量
         long count = goodsService.getGoodsCountByCategory(id);
         if (count > 0) {
             throw new ServiceException(ResultCode.CATEGORY_HAS_GOODS);
@@ -113,7 +110,7 @@ public class CategoryManagerController {
     }
 
     @Operation(summary = "后台 禁用/启用 分类")
-   @Parameter(name = "goodsId", description = "分类ID", required = true)
+    @Parameter(name = "goodsId", description = "分类ID", required = true)
     @Parameter(name = "enableOperations", description = "是否启用", required = true)
     @PutMapping("/disable/{id}")
     @DemoSite
@@ -126,5 +123,4 @@ public class CategoryManagerController {
         categoryService.updateCategoryStatus(id, enableOperations);
         return ResultUtil.success();
     }
-
 }

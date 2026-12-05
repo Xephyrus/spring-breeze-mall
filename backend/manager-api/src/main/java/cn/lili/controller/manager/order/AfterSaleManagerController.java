@@ -11,15 +11,14 @@ import cn.lili.modules.order.aftersale.service.AfterSaleService;
 import cn.lili.modules.store.entity.dto.StoreAfterSaleAddressDTO;
 import cn.lili.modules.system.entity.vo.Traces;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 管理端,售后接口
@@ -30,13 +29,13 @@ import java.util.List;
 @RestController
 @RequestMapping("/manager/order/afterSale")
 @Tag(name = "管理端,售后接口")
+@RequiredArgsConstructor
 public class AfterSaleManagerController {
 
     /**
      * 售后
      */
-    @Autowired
-    private AfterSaleService afterSaleService;
+    private final AfterSaleService afterSaleService;
 
     @Operation(summary = "分页获取售后服务")
     @Parameter(name = "searchParams", description = "售后查询参数")
@@ -78,8 +77,8 @@ public class AfterSaleManagerController {
     @Parameter(name = "afterSaleSn", description = "售后sn", required = true)
     @Parameter(name = "remark", description = "备注")
     @PutMapping("/refund/{afterSaleSn}")
-    public ResultMessage<AfterSale> refund(@NotNull(message = "请选择售后单") @PathVariable String afterSaleSn,
-                                           @RequestParam String remark) {
+    public ResultMessage<AfterSale> refund(
+            @NotNull(message = "请选择售后单") @PathVariable String afterSaleSn, @RequestParam String remark) {
 
         return ResultUtil.data(afterSaleService.refund(afterSaleSn, remark));
     }
@@ -91,18 +90,20 @@ public class AfterSaleManagerController {
     @Parameter(name = "remark", description = "备注")
     @Parameter(name = "actualRefundPrice", description = "实际退款金额")
     @PutMapping("/review/{afterSaleSn}")
-    public ResultMessage<AfterSale> review(@NotNull(message = "请选择售后单") @PathVariable String afterSaleSn,
-                                           @NotNull(message = "请审核") String serviceStatus,
-                                           String remark,
-                                           @Min(value = 0, message = "实际退款金额不能小于0") Double actualRefundPrice) {
+    public ResultMessage<AfterSale> review(
+            @NotNull(message = "请选择售后单") @PathVariable String afterSaleSn,
+            @NotNull(message = "请审核") String serviceStatus,
+            String remark,
+            @Min(value = 0, message = "实际退款金额不能小于0") Double actualRefundPrice) {
 
-        return ResultUtil.data(afterSaleService.review(afterSaleSn, serviceStatus, remark,actualRefundPrice));
+        return ResultUtil.data(afterSaleService.review(afterSaleSn, serviceStatus, remark, actualRefundPrice));
     }
 
     @Operation(description = "获取商家售后收件地址")
     @Parameter(name = "sn", description = "售后单号", required = true)
     @GetMapping("/getStoreAfterSaleAddress/{sn}")
-    public ResultMessage<StoreAfterSaleAddressDTO> getStoreAfterSaleAddress(@NotNull(message = "售后单号") @PathVariable("sn") String sn) {
+    public ResultMessage<StoreAfterSaleAddressDTO> getStoreAfterSaleAddress(
+            @NotNull(message = "售后单号") @PathVariable("sn") String sn) {
         return ResultUtil.data(afterSaleService.getStoreAfterSaleAddressDTO(sn));
     }
 }

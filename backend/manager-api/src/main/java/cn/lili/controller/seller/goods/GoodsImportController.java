@@ -9,12 +9,11 @@ import cn.lili.modules.goods.service.GoodsImportService;
 import cn.lili.modules.goods.service.GoodsImportV2Service;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
+import jakarta.servlet.http.HttpServletResponse;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-
-import jakarta.servlet.http.HttpServletResponse;
 
 /**
  * @author chc
@@ -23,12 +22,10 @@ import jakarta.servlet.http.HttpServletResponse;
 @Tag(name = "商品导入")
 @RestController
 @RequestMapping("/store/goods/import")
+@RequiredArgsConstructor
 public class GoodsImportController {
-    @Autowired
-    private GoodsImportService goodsImportService;
-    @Autowired
-    private GoodsImportV2Service goodsImportV2Service;
-
+    private final GoodsImportService goodsImportService;
+    private final GoodsImportV2Service goodsImportV2Service;
 
     @PostMapping(value = "/import", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @Operation(summary = "上传文件，商品批量添加")
@@ -37,7 +34,6 @@ public class GoodsImportController {
         return ResultUtil.success(ResultCode.SUCCESS);
     }
 
-
     @Operation(summary = "下载导入模板", description = "下载导入模板")
     @GetMapping("/downLoad")
     public void download() {
@@ -45,7 +41,6 @@ public class GoodsImportController {
 
         goodsImportService.download(response);
     }
-
 
     /**
      * 上传文件，商品批量添加（多规格v2）
@@ -59,7 +54,6 @@ public class GoodsImportController {
     public ResultMessage<GoodsImportResultVO> importGoodsV2(@RequestPart("files") MultipartFile files) {
         return ResultUtil.data(goodsImportV2Service.importGoods(files));
     }
-
 
     /**
      * 下载导入模板（多规格v2）

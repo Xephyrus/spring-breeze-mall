@@ -1,10 +1,10 @@
 package cn.lili.controller.seller.procurement;
 
+import cn.lili.common.context.ThreadContextHolder;
 import cn.lili.common.enums.ResultUtil;
+import cn.lili.common.security.OperationalJudgment;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.ResultMessage;
-import cn.lili.common.security.OperationalJudgment;
-import cn.lili.common.context.ThreadContextHolder;
 import cn.lili.modules.procurement.entity.dos.InventoryCount;
 import cn.lili.modules.procurement.entity.dos.InventoryCountItem;
 import cn.lili.modules.procurement.service.InventoryCountItemService;
@@ -14,10 +14,9 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
-
 import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 店铺端盘点单接口
@@ -28,12 +27,11 @@ import java.util.List;
 @RestController
 @Tag(name = "店铺端,盘点单接口")
 @RequestMapping("/store/procurement/inventory-count")
+@RequiredArgsConstructor
 public class InventoryCountStoreController {
 
-    @Autowired
-    private InventoryCountService inventoryCountService;
-    @Autowired
-    private InventoryCountItemService inventoryCountItemService;
+    private final InventoryCountService inventoryCountService;
+    private final InventoryCountItemService inventoryCountItemService;
 
     @Operation(summary = "新建盘点单")
     @PostMapping
@@ -58,9 +56,7 @@ public class InventoryCountStoreController {
     @Parameter(name = "id", description = "盘点单ID", required = true)
     @GetMapping("/{id}/items/page")
     public ResultMessage<IPage<InventoryCountItem>> itemsPage(
-            @PathVariable String id,
-            PageVO pageVO,
-            @RequestParam(required = false) String goodsName) {
+            @PathVariable String id, PageVO pageVO, @RequestParam(required = false) String goodsName) {
         InventoryCount count = OperationalJudgment.judgment(inventoryCountService.getById(id));
         Page<InventoryCountItem> page = new Page<>(pageVO.getPageNumber(), pageVO.getPageSize());
         return ResultUtil.data(inventoryCountItemService.pageByCountId(count.getId(), page, goodsName));

@@ -12,11 +12,10 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
-
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 管理端,页面设置管理接口
@@ -27,10 +26,10 @@ import jakarta.validation.constraints.NotNull;
 @RestController
 @Tag(name = "管理端,页面设置管理接口")
 @RequestMapping("/manager/other/pageData")
+@RequiredArgsConstructor
 public class PageDataManagerController {
 
-    @Autowired
-    private PageDataService pageDataService;
+    private final PageDataService pageDataService;
 
     @Operation(summary = "获取页面信息")
     @GetMapping("/{id}")
@@ -48,7 +47,8 @@ public class PageDataManagerController {
     @Operation(summary = "修改页面")
     @DemoSite
     @PutMapping("/update/{id}")
-    public ResultMessage<PageData> updatePageData(@Valid PageData pageData, 
+    public ResultMessage<PageData> updatePageData(
+            @Valid PageData pageData,
             @Parameter(description = "页面ID", required = true) @NotNull @PathVariable String id) {
         pageData.setId(id);
         return ResultUtil.data(pageDataService.updatePageData(pageData));
@@ -63,16 +63,14 @@ public class PageDataManagerController {
     @Operation(summary = "发布页面")
     @PutMapping("/release/{id}")
     @DemoSite
-    public ResultMessage<PageData> release(
-            @Parameter(description = "页面ID", required = true) @PathVariable String id) {
+    public ResultMessage<PageData> release(@Parameter(description = "页面ID", required = true) @PathVariable String id) {
         return ResultUtil.data(pageDataService.releasePageData(id));
     }
 
     @Operation(summary = "删除页面")
     @DemoSite
     @DeleteMapping("/remove/{id}")
-    public ResultMessage<Object> remove(
-            @Parameter(description = "页面ID", required = true) @PathVariable String id) {
+    public ResultMessage<Object> remove(@Parameter(description = "页面ID", required = true) @PathVariable String id) {
         return ResultUtil.data(pageDataService.removePageData(id));
     }
 }

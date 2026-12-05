@@ -11,18 +11,17 @@ import cn.lili.modules.system.service.SettingConfigService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
 
 /**
  * 管理端,支付成功页配置接口
@@ -36,16 +35,14 @@ import java.util.Map;
 @RestController
 @Tag(name = "管理端,支付成功页配置接口")
 @RequestMapping("/manager/payment/success-page")
+@RequiredArgsConstructor
 public class PaymentSuccessManagerController {
 
-    @Autowired
-    private SettingConfigService settingConfigService;
+    private final SettingConfigService settingConfigService;
 
-    @Autowired
-    private GoodsSkuService goodsSkuService;
+    private final GoodsSkuService goodsSkuService;
 
-    @Autowired
-    private PaymentSuccessSupport paymentSuccessSupport;
+    private final PaymentSuccessSupport paymentSuccessSupport;
 
     /**
      * 已选推荐商品，含已下架的失效项，供运营在配置页识别和替换。
@@ -92,8 +89,7 @@ public class PaymentSuccessManagerController {
     @Parameter(name = "memberId", description = "模拟会员ID，用于演示排除已购商品")
     @PostMapping("/preview")
     public ResultMessage<List<GoodsSku>> preview(
-            @RequestBody PaymentSuccessSetting setting,
-            @RequestParam(required = false) String memberId) {
+            @RequestBody PaymentSuccessSetting setting, @RequestParam(required = false) String memberId) {
         if (setting == null || !Boolean.TRUE.equals(setting.getGoodsEnabled())) {
             return ResultUtil.data(new ArrayList<>());
         }

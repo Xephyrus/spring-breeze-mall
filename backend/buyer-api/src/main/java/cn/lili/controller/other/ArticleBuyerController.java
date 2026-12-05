@@ -12,14 +12,13 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
+import jakarta.validation.constraints.NotNull;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import jakarta.validation.constraints.NotNull;
-import java.util.List;
 
 /**
  * 买家端,文章接口
@@ -30,19 +29,18 @@ import java.util.List;
 @Tag(name = "买家端,文章接口")
 @RestController
 @RequestMapping("/buyer/other/article")
+@RequiredArgsConstructor
 public class ArticleBuyerController {
 
     /**
      * 文章
      */
-    @Autowired
-    private ArticleService articleService;
+    private final ArticleService articleService;
 
     /**
      * 文章分类
      */
-    @Autowired
-    private ArticleCategoryService articleCategoryService;
+    private final ArticleCategoryService articleCategoryService;
 
     @Operation(summary = "获取文章分类列表")
     @GetMapping("/articleCategory/list")

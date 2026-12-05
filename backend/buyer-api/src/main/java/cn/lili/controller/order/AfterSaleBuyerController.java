@@ -19,14 +19,13 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.format.annotation.DateTimeFormat;
-import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.*;
-
 import jakarta.validation.constraints.NotNull;
 import java.util.Date;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 买家端,售后管理接口
@@ -37,23 +36,21 @@ import java.util.List;
 @RestController
 @Tag(name = "买家端,售后管理接口")
 @RequestMapping("/buyer/order/afterSale")
+@RequiredArgsConstructor
 public class AfterSaleBuyerController {
 
     /**
      * 售后
      */
-    @Autowired
-    private AfterSaleService afterSaleService;
+    private final AfterSaleService afterSaleService;
     /**
      * 售后原因
      */
-    @Autowired
-    private AfterSaleReasonService afterSaleReasonService;
+    private final AfterSaleReasonService afterSaleReasonService;
     /**
      * 售后日志
      */
-    @Autowired
-    private AfterSaleLogService afterSaleLogService;
+    private final AfterSaleLogService afterSaleLogService;
 
     @Operation(summary = "查看售后服务详情")
     @Parameter(name = "sn", description = "售后单号", required = true)
@@ -83,7 +80,6 @@ public class AfterSaleBuyerController {
     @PostMapping("/save/{orderItemSn}")
     public ResultMessage<AfterSale> save(@Validated AfterSaleDTO afterSaleDTO) {
         return ResultUtil.data(afterSaleService.saveAfterSale(afterSaleDTO));
-
     }
 
     @Operation(summary = "买家 退回 物流信息")
@@ -92,15 +88,16 @@ public class AfterSaleBuyerController {
     @Parameter(name = "logisticsId", description = "物流公司id", required = true)
     @Parameter(name = "mDeliverTime", description = "买家发货时间", required = true)
     @PostMapping("/delivery/{afterSaleSn}")
-    public ResultMessage<AfterSale> delivery(@NotNull(message = "售后编号不能为空") @PathVariable("afterSaleSn") String afterSaleSn,
-                                             @NotNull(message = "发货单号不能为空") @RequestParam String logisticsNo,
-                                             @NotNull(message = "请选择物流公司") @RequestParam String logisticsId,
-                                             @NotNull(message = "请选择发货时间") @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") Date mDeliverTime) {
+    public ResultMessage<AfterSale> delivery(
+            @NotNull(message = "售后编号不能为空") @PathVariable("afterSaleSn") String afterSaleSn,
+            @NotNull(message = "发货单号不能为空") @RequestParam String logisticsNo,
+            @NotNull(message = "请选择物流公司") @RequestParam String logisticsId,
+            @NotNull(message = "请选择发货时间") @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") Date mDeliverTime) {
         return ResultUtil.data(afterSaleService.buyerDelivery(afterSaleSn, logisticsNo, logisticsId, mDeliverTime));
     }
 
     @PreventDuplicateSubmissions
-    @Operation(summary = "售后，取消售后")  
+    @Operation(summary = "售后，取消售后")
     @Parameter(name = "afterSaleSn", description = "售后sn", required = true)
     @PostMapping("/cancel/{afterSaleSn}")
     public ResultMessage<AfterSale> cancel(@NotNull(message = "参数非法") @PathVariable("afterSaleSn") String afterSaleSn) {
@@ -110,7 +107,8 @@ public class AfterSaleBuyerController {
     @Operation(summary = "获取商家售后收件地址")
     @Parameter(name = "sn", description = "售后单号", required = true)
     @GetMapping("/getStoreAfterSaleAddress/{sn}")
-    public ResultMessage<StoreAfterSaleAddressDTO> getStoreAfterSaleAddress(@NotNull(message = "售后单号") @PathVariable("sn") String sn) {
+    public ResultMessage<StoreAfterSaleAddressDTO> getStoreAfterSaleAddress(
+            @NotNull(message = "售后单号") @PathVariable("sn") String sn) {
         return ResultUtil.data(afterSaleService.getStoreAfterSaleAddressDTO(sn));
     }
 
@@ -129,5 +127,4 @@ public class AfterSaleBuyerController {
         OperationalJudgment.judgment(afterSaleService.getAfterSale(sn));
         return ResultUtil.data(afterSaleLogService.getAfterSaleLog(sn));
     }
-
 }

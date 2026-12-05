@@ -33,13 +33,12 @@ import cn.lili.modules.wallet.entity.dos.Recharge;
 import cn.lili.modules.wallet.service.RechargeService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
+import java.util.Objects;
+import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.Objects;
 
 /**
  * 买家端,支付成功页接口
@@ -53,37 +52,28 @@ import java.util.Objects;
 @RestController
 @Tag(name = "买家端,支付成功页接口")
 @RequestMapping("/buyer/payment/success-page")
+@RequiredArgsConstructor
 public class PaymentSuccessBuyerController {
 
-    @Autowired
-    private SettingConfigService settingConfigService;
+    private final SettingConfigService settingConfigService;
 
-    @Autowired
-    private PaymentSuccessSupport paymentSuccessSupport;
+    private final PaymentSuccessSupport paymentSuccessSupport;
 
-    @Autowired
-    private OrderService orderService;
+    private final OrderService orderService;
 
-    @Autowired
-    private TradeService tradeService;
+    private final TradeService tradeService;
 
-    @Autowired
-    private RechargeService rechargeService;
+    private final RechargeService rechargeService;
 
-    @Autowired
-    private GoodsService goodsService;
+    private final GoodsService goodsService;
 
-    @Autowired
-    private CategoryService categoryService;
+    private final CategoryService categoryService;
 
-    @Autowired
-    private StoreService storeService;
+    private final StoreService storeService;
 
-    @Autowired
-    private ArticleService articleService;
+    private final ArticleService articleService;
 
-    @Autowired
-    private PageDataService pageDataService;
+    private final PageDataService pageDataService;
 
     /**
      * 查询支付结果、推荐商品与推广位。

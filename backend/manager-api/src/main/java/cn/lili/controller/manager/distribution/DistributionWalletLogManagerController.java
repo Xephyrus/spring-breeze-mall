@@ -8,7 +8,7 @@ import cn.lili.modules.distribution.service.DistributionWalletLogService;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -23,17 +23,18 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @Tag(name = "管理端,分销钱包流水接口")
 @RequestMapping("/manager/distribution/walletLog")
+@RequiredArgsConstructor
 public class DistributionWalletLogManagerController {
 
-    @Autowired
-    private DistributionWalletLogService walletLogService;
+    private final DistributionWalletLogService walletLogService;
 
     @Operation(summary = "钱包流水分页")
     @GetMapping
-    public ResultMessage<IPage<DistributionWalletLog>> page(@RequestParam(required = false) String distributionId,
-                                                            @RequestParam(required = false) String bizType,
-                                                            @RequestParam(required = false) String bizSn,
-                                                            PageVO page) {
+    public ResultMessage<IPage<DistributionWalletLog>> page(
+            @RequestParam(required = false) String distributionId,
+            @RequestParam(required = false) String bizType,
+            @RequestParam(required = false) String bizSn,
+            PageVO page) {
         return ResultUtil.data(walletLogService.pageByDistribution(distributionId, bizType, bizSn, page));
     }
 }

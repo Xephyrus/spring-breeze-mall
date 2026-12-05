@@ -9,12 +9,11 @@ import cn.lili.modules.statistics.entity.vo.PointsSourceDistributionVO;
 import cn.lili.modules.statistics.service.PointsStatisticsService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.List;
 
 /**
  * 管理端,积分分析接口
@@ -25,10 +24,10 @@ import java.util.List;
 @Tag(name = "管理端,积分分析接口")
 @RestController
 @RequestMapping("/manager/statistics/points")
+@RequiredArgsConstructor
 public class PointsStatisticsManagerController {
 
-    @Autowired
-    private PointsStatisticsService pointsStatisticsService;
+    private final PointsStatisticsService pointsStatisticsService;
 
     @Operation(summary = "积分统计概览")
     @GetMapping

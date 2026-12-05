@@ -14,12 +14,11 @@ import cn.lili.modules.statistics.service.SalesReportService;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
+import java.util.Objects;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.Objects;
 
 /**
  * 店铺端销售报表
@@ -30,10 +29,10 @@ import java.util.Objects;
 @Tag(name = "店铺端,销售报表")
 @RestController
 @RequestMapping("/store/statistics/report")
+@RequiredArgsConstructor
 public class SalesReportStoreController {
 
-    @Autowired
-    private SalesReportService salesReportService;
+    private final SalesReportService salesReportService;
 
     @Operation(summary = "店铺业绩报表")
     @GetMapping("/store-performance")
@@ -79,7 +78,8 @@ public class SalesReportStoreController {
 
     @Operation(summary = "商品销售汇总报表")
     @GetMapping("/goods-sales-summary")
-    public ResultMessage<IPage<GoodsSalesSummaryReportVO>> goodsSalesSummary(SalesReportQueryParam param, PageVO pageVO) {
+    public ResultMessage<IPage<GoodsSalesSummaryReportVO>> goodsSalesSummary(
+            SalesReportQueryParam param, PageVO pageVO) {
         applyStoreScope(param);
         return ResultUtil.data(salesReportService.goodsSalesSummary(param, pageVO));
     }

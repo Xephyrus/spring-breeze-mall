@@ -10,13 +10,12 @@ import cn.lili.modules.statistics.service.OverViewStatisticsService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.List;
 
 /**
  * 管理端,营业概览接口
@@ -28,10 +27,10 @@ import java.util.List;
 @Tag(name = "管理端,营业概览接口")
 @RestController
 @RequestMapping("/manager/statistics/overview")
+@RequiredArgsConstructor
 public class OverViewStatisticsManagerController {
 
-    @Autowired
-    private OverViewStatisticsService overViewStatisticsService;
+    private final OverViewStatisticsService overViewStatisticsService;
 
     @Operation(summary = "获取营业概览统计")
     @Parameter(name = "statisticsQueryParam", description = "统计查询参数", required = true)
@@ -40,7 +39,7 @@ public class OverViewStatisticsManagerController {
         try {
             return ResultUtil.data(overViewStatisticsService.getOverViewDataVO(statisticsQueryParam));
         } catch (Exception e) {
-            log.error("获取营业概览统计错误",e);
+            log.error("获取营业概览统计错误", e);
         }
         return null;
     }
@@ -52,7 +51,7 @@ public class OverViewStatisticsManagerController {
         try {
             return ResultUtil.data(overViewStatisticsService.getSourceDataVOList(statisticsQueryParam));
         } catch (Exception e) {
-            log.error("收款构成列表错误",e);
+            log.error("收款构成列表错误", e);
         }
         return null;
     }
@@ -60,11 +59,12 @@ public class OverViewStatisticsManagerController {
     @Operation(summary = "营业构成信息")
     @Parameter(name = "statisticsQueryParam", description = "统计查询参数", required = true)
     @GetMapping("/businessComposition")
-    public ResultMessage<BusinessCompositionDataVO> businessCompositionDataVO(StatisticsQueryParam statisticsQueryParam) {
+    public ResultMessage<BusinessCompositionDataVO> businessCompositionDataVO(
+            StatisticsQueryParam statisticsQueryParam) {
         try {
             return ResultUtil.data(overViewStatisticsService.businessCompositionDataVO(statisticsQueryParam));
         } catch (Exception e) {
-            log.error("营业构成信息",e);
+            log.error("营业构成信息", e);
         }
         return null;
     }

@@ -19,10 +19,9 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
-
 import java.util.Objects;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 管理端,交易投诉接口
@@ -33,19 +32,18 @@ import java.util.Objects;
 @RestController
 @Tag(name = "管理端,交易投诉接口")
 @RequestMapping("/manager/order/complain")
+@RequiredArgsConstructor
 public class OrderComplaintManagerController {
 
     /**
      * 交易投诉
      */
-    @Autowired
-    private OrderComplaintService orderComplaintService;
+    private final OrderComplaintService orderComplaintService;
 
     /**
      * 交易投诉沟通
      */
-    @Autowired
-    private OrderComplaintCommunicationService orderComplaintCommunicationService;
+    private final OrderComplaintCommunicationService orderComplaintCommunicationService;
 
     @Operation(description = "通过id获取")
     @Parameter(name = "id", description = "投诉单ID", required = true)
@@ -68,16 +66,21 @@ public class OrderComplaintManagerController {
     public ResultMessage<OrderComplaintVO> update(OrderComplaintVO orderComplainVO) {
         orderComplaintService.updateOrderComplain(orderComplainVO);
         return ResultUtil.data(orderComplainVO);
-
     }
 
     @Operation(description = "添加交易投诉对话")
     @Parameter(name = "complainId", description = "投诉单ID", required = true)
     @Parameter(name = "content", description = "内容", required = true)
     @PostMapping("/communication")
-    public ResultMessage<OrderComplaintCommunicationVO> addCommunication(@RequestParam String complainId, @RequestParam String content) {
+    public ResultMessage<OrderComplaintCommunicationVO> addCommunication(
+            @RequestParam String complainId, @RequestParam String content) {
         AuthUser currentUser = Objects.requireNonNull(UserContext.getCurrentUser());
-        OrderComplaintCommunicationVO communicationVO = new OrderComplaintCommunicationVO(complainId, content, CommunicationOwnerEnum.PLATFORM.name(), currentUser.getUsername(), currentUser.getId());
+        OrderComplaintCommunicationVO communicationVO = new OrderComplaintCommunicationVO(
+                complainId,
+                content,
+                CommunicationOwnerEnum.PLATFORM.name(),
+                currentUser.getUsername(),
+                currentUser.getId());
         orderComplaintCommunicationService.addCommunication(communicationVO);
         return ResultUtil.data(communicationVO);
     }
@@ -91,20 +94,19 @@ public class OrderComplaintManagerController {
         return ResultUtil.success();
     }
 
-
     @PreventDuplicateSubmissions
     @Operation(description = "仲裁")
     @Parameter(name = "id", description = "投诉单ID", required = true)
     @Parameter(name = "arbitrationResult", description = "仲裁结果", required = true)
     @PutMapping("/complete/{id}")
     public ResultMessage<Object> complete(@PathVariable String id, String arbitrationResult) {
-        //新建对象
+        // 新建对象
         OrderComplaintOperationParams orderComplaintOperationParams = new OrderComplaintOperationParams();
         orderComplaintOperationParams.setComplainId(id);
         orderComplaintOperationParams.setArbitrationResult(arbitrationResult);
         orderComplaintOperationParams.setComplainStatus(OrderComplaintStatusEnum.COMPLETE.name());
 
-        //修改状态
+        // 修改状态
         orderComplaintService.updateOrderComplainByStatus(orderComplaintOperationParams);
         return ResultUtil.success();
     }

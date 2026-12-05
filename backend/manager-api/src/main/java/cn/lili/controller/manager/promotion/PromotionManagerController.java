@@ -12,14 +12,13 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
+import java.util.List;
+import java.util.Map;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.List;
-import java.util.Map;
 
 /**
  * 管理端,促销接口
@@ -30,12 +29,11 @@ import java.util.Map;
 @RestController
 @Tag(name = "管理端,促销接口")
 @RequestMapping("/manager/promotion/promotion")
+@RequiredArgsConstructor
 public class PromotionManagerController {
 
-    @Autowired
-    private PromotionService promotionService;
-    @Autowired
-    private PromotionGoodsService promotionGoodsService;
+    private final PromotionService promotionService;
+    private final PromotionGoodsService promotionGoodsService;
 
     @Operation(summary = "获取当前进行中的促销活动")
     @Parameter(name = "promotionId", description = "促销活动ID", required = true)
@@ -50,7 +48,8 @@ public class PromotionManagerController {
     @Parameter(name = "promotionType", description = "促销活动类型", required = true)
     @Parameter(name = "page", description = "分页参数", required = true)
     @GetMapping("/{promotionId}/goods")
-    public ResultMessage<IPage<PromotionGoods>> getPromotionGoods(@PathVariable String promotionId, String promotionType, PageVO pageVO) {
+    public ResultMessage<IPage<PromotionGoods>> getPromotionGoods(
+            @PathVariable String promotionId, String promotionType, PageVO pageVO) {
         PromotionGoodsSearchParams searchParams = new PromotionGoodsSearchParams();
         searchParams.setPromotionId(promotionId);
         searchParams.setPromotionType(promotionType);
@@ -58,6 +57,4 @@ public class PromotionManagerController {
         IPage<PromotionGoods> promotionGoods = promotionGoodsService.pageFindAll(searchParams, pageVO);
         return ResultUtil.data(promotionGoods);
     }
-
-
 }

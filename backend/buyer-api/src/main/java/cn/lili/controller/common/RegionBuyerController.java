@@ -9,10 +9,9 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Parameters;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
-
 import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 地址信息接口
@@ -22,15 +21,15 @@ import java.util.List;
 @RestController
 @Tag(name = "地址信息接口")
 @RequestMapping("/buyer/common/region")
+@RequiredArgsConstructor
 public class RegionBuyerController {
 
-    @Autowired
-    private RegionService regionService;
+    private final RegionService regionService;
 
     @Operation(summary = "点地图获取地址信息")
     @Parameters({
-            @Parameter(name = "cityCode", description = "城市code"),
-            @Parameter(name = "townName", description = "镇名称")
+        @Parameter(name = "cityCode", description = "城市code"),
+        @Parameter(name = "townName", description = "镇名称")
     })
     @GetMapping("/region")
     public ResultMessage<Object> getRegion(@RequestParam String cityCode, @RequestParam String townName) {
@@ -55,5 +54,4 @@ public class RegionBuyerController {
     public ResultMessage<List<RegionVO>> getAllCity() {
         return ResultUtil.data(regionService.getAllCity());
     }
-
 }

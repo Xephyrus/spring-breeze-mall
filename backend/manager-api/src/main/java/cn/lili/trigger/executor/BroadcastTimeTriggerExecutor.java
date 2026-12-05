@@ -5,8 +5,8 @@ import cn.lili.modules.goods.service.StudioService;
 import cn.lili.trigger.TimeTriggerExecutor;
 import cn.lili.trigger.message.BroadcastMessage;
 import cn.lili.trigger.model.TimeExecuteConstant;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 /**
@@ -17,19 +17,18 @@ import org.springframework.stereotype.Component;
  */
 @Slf4j
 @Component(TimeExecuteConstant.BROADCAST_EXECUTOR)
+@RequiredArgsConstructor
 public class BroadcastTimeTriggerExecutor implements TimeTriggerExecutor {
 
-
-    @Autowired
-    private StudioService studioService;
+    private final StudioService studioService;
 
     @Override
     public void execute(Object object) {
-        //直播间订单消息
+        // 直播间订单消息
         BroadcastMessage broadcastMessage = JsonUtil.parseObject(JsonUtil.toJson(object), BroadcastMessage.class);
         if (broadcastMessage != null && broadcastMessage.getStudioId() != null) {
             log.info("直播间消费：{}", broadcastMessage);
-            //修改直播间状态
+            // 修改直播间状态
             studioService.updateStudioStatus(broadcastMessage);
         }
     }

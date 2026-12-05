@@ -2,8 +2,8 @@ package cn.lili.timetask.handler.impl.promotion;
 
 import cn.lili.modules.promotion.service.MemberCouponSignService;
 import cn.lili.timetask.handler.EveryDayExecute;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 /**
@@ -14,10 +14,10 @@ import org.springframework.stereotype.Component;
  */
 @Slf4j
 @Component
+@RequiredArgsConstructor
 public class MemberCouponSignEverydayExecute implements EveryDayExecute {
 
-    @Autowired
-    private MemberCouponSignService memberCouponSignService;
+    private final MemberCouponSignService memberCouponSignService;
 
     /**
      * 将已过期的促销活动置为结束
@@ -29,7 +29,5 @@ public class MemberCouponSignEverydayExecute implements EveryDayExecute {
         } catch (Exception e) {
             log.error("清除领取优惠券标记异常", e);
         }
-
     }
-
 }

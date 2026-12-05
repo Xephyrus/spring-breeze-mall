@@ -10,11 +10,10 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
-
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 管理端,物流公司接口
@@ -25,14 +24,13 @@ import jakarta.validation.constraints.NotNull;
 @RestController
 @Tag(name = "管理端,物流公司接口")
 @RequestMapping("/manager/other/logistics")
+@RequiredArgsConstructor
 public class LogisticsManagerController {
-    @Autowired
-    private LogisticsService logisticsService;
+    private final LogisticsService logisticsService;
 
     @Operation(summary = "通过id获取物流公司")
     @GetMapping("/{id}")
-    public ResultMessage<Logistics> get(
-            @Parameter(description = "物流公司ID", required = true) @PathVariable String id) {
+    public ResultMessage<Logistics> get(@Parameter(description = "物流公司ID", required = true) @PathVariable String id) {
         return ResultUtil.data(logisticsService.getById(id));
     }
 
@@ -45,7 +43,8 @@ public class LogisticsManagerController {
     @Operation(summary = "编辑物流公司")
     @PutMapping("/{id}")
     public ResultMessage<Logistics> update(
-            @Parameter(description = "物流公司ID", required = true) @NotNull @PathVariable String id, @Valid Logistics logistics) {
+            @Parameter(description = "物流公司ID", required = true) @NotNull @PathVariable String id,
+            @Valid Logistics logistics) {
         logistics.setId(id);
         logisticsService.updateById(logistics);
         return ResultUtil.data(logistics);

@@ -15,11 +15,10 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
-
 import java.util.Collections;
 import java.util.Objects;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 店铺端,满额活动接口
@@ -30,10 +29,10 @@ import java.util.Objects;
 @RestController
 @Tag(name = "店铺端,满额活动接口")
 @RequestMapping("/store/promotion/fullDiscount")
+@RequiredArgsConstructor
 public class FullDiscountStoreController {
 
-    @Autowired
-    private FullDiscountService fullDiscountService;
+    private final FullDiscountService fullDiscountService;
 
     @Operation(description = "新增满优惠活动")
     @PostMapping(consumes = "application/json", produces = "application/json")
@@ -59,7 +58,8 @@ public class FullDiscountStoreController {
     @Parameter(name = "searchParams", description = "满优惠活动查询参数")
     @Parameter(name = "page", description = "分页参数")
     @GetMapping
-    public ResultMessage<IPage<FullDiscount>> getFullDiscountByPage(FullDiscountSearchParams searchParams, PageVO page) {
+    public ResultMessage<IPage<FullDiscount>> getFullDiscountByPage(
+            FullDiscountSearchParams searchParams, PageVO page) {
         String storeId = Objects.requireNonNull(UserContext.getCurrentUser()).getStoreId();
         searchParams.setStoreId(storeId);
         IPage<FullDiscount> fullDiscountByPage = fullDiscountService.pageFindAll(searchParams, page);
@@ -89,7 +89,6 @@ public class FullDiscountStoreController {
         return ResultUtil.success(ResultCode.FULL_DISCOUNT_EDIT_DELETE);
     }
 
-
     @Operation(description = "修改满额活动状态")
     @Parameter(name = "id", description = "满额活动ID", required = true)
     @Parameter(name = "startTime", description = "开始时间", required = true)
@@ -102,5 +101,4 @@ public class FullDiscountStoreController {
         }
         return ResultUtil.error(ResultCode.ERROR);
     }
-
 }

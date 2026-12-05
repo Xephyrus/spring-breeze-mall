@@ -11,7 +11,7 @@ import cn.lili.modules.order.order.entity.enums.OrderStatusEnum;
 import cn.lili.modules.order.order.service.OrderService;
 import cn.lili.modules.order.trade.entity.enums.AfterSaleStatusEnum;
 import cn.lili.modules.promotion.service.MemberCouponService;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 /**
@@ -21,16 +21,15 @@ import org.springframework.stereotype.Service;
  * @since 2022/8/12
  **/
 @Service
+@RequiredArgsConstructor
 public class MemberCouponExecute implements OrderStatusChangeEvent, AfterSaleStatusChangeEvent {
 
     /**
      * 订单
      */
-    @Autowired
-    private OrderService orderService;
+    private final OrderService orderService;
 
-    @Autowired
-    private MemberCouponService memberCouponService;
+    private final MemberCouponService memberCouponService;
 
     @Override
     public void orderChange(OrderMessage orderMessage) {
@@ -39,7 +38,6 @@ public class MemberCouponExecute implements OrderStatusChangeEvent, AfterSaleSta
             this.refundCoupon(orderMessage.getOrderSn());
         }
     }
-
 
     @Override
     public void afterSaleStatusChange(AfterSale afterSale) {
@@ -59,10 +57,12 @@ public class MemberCouponExecute implements OrderStatusChangeEvent, AfterSaleSta
             return;
         }
         if (CharSequenceUtil.isNotEmpty(order.getUseStoreMemberCouponIds())) {
-            memberCouponService.recoveryMemberCoupon(ListUtil.toList(order.getUseStoreMemberCouponIds().split(",")));
+            memberCouponService.recoveryMemberCoupon(
+                    ListUtil.toList(order.getUseStoreMemberCouponIds().split(",")));
         }
         if (CharSequenceUtil.isNotEmpty(order.getUsePlatformMemberCouponId())) {
-            memberCouponService.recoveryMemberCoupon(ListUtil.toList(order.getUsePlatformMemberCouponId().split(",")));
+            memberCouponService.recoveryMemberCoupon(
+                    ListUtil.toList(order.getUsePlatformMemberCouponId().split(",")));
         }
     }
 }

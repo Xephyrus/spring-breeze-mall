@@ -9,13 +9,12 @@ import cn.lili.modules.statistics.service.PlatformViewService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
+import java.util.List;
+import java.util.Objects;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.List;
-import java.util.Objects;
 
 /**
  * 店铺端,流量统计接口
@@ -26,9 +25,9 @@ import java.util.Objects;
 @Tag(name = "店铺端,流量统计接口")
 @RestController
 @RequestMapping("/store/statistics/view")
+@RequiredArgsConstructor
 public class ViewStatisticsStoreController {
-    @Autowired
-    private PlatformViewService platformViewService;
+    private final PlatformViewService platformViewService;
 
     @Operation(description = "流量数据 表单获取")
     @Parameter(name = "queryParam", description = "流量统计查询参数", required = true)

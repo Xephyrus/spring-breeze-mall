@@ -11,10 +11,9 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
-
 import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 管理端,客户站内信管理接口
@@ -25,9 +24,9 @@ import java.util.List;
 @RestController
 @Tag(name = "管理端,客户站内信管理API")
 @RequestMapping("/manager/message/memberNotice")
+@RequiredArgsConstructor
 public class MemberNoticeManagerController {
-    @Autowired
-    private MemberNoticeService memberNoticeService;
+    private final MemberNoticeService memberNoticeService;
 
     @Operation(summary = "获取详情")
     @Parameter(name = "id", description = "客户站内信ID", required = true)
@@ -40,8 +39,7 @@ public class MemberNoticeManagerController {
     @Operation(summary = "分页获取站内信")
     @Parameter(name = "page", description = "分页参数")
     @GetMapping("/page")
-    public ResultMessage<IPage<MemberNotice>> getByPage(
-            PageVO page) {
+    public ResultMessage<IPage<MemberNotice>> getByPage(PageVO page) {
         IPage<MemberNotice> data = memberNoticeService.page(PageUtil.initPage(page));
         return ResultUtil.data(data);
     }
@@ -75,5 +73,4 @@ public class MemberNoticeManagerController {
         memberNoticeService.removeAll(UserContext.getCurrentUser().getId());
         return ResultUtil.success();
     }
-
 }

@@ -15,11 +15,10 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
-
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.constraints.NotNull;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 管理端,商家结算单接口
@@ -30,12 +29,11 @@ import jakarta.validation.constraints.NotNull;
 @RestController
 @Tag(name = "管理端,商家结算单接口")
 @RequestMapping("/manager/order/bill")
+@RequiredArgsConstructor
 public class BillManagerController {
-    @Autowired
-    private BillService billService;
+    private final BillService billService;
 
-    @Autowired
-    private StoreFlowService storeFlowService;
+    private final StoreFlowService storeFlowService;
 
     @Operation(summary = "通过id获取结算单")
     @Parameter(name = "id", description = "结算单ID", required = true)
@@ -71,8 +69,8 @@ public class BillManagerController {
     @Parameter(name = "id", description = "结算单ID", required = true)
     @GetMapping(value = "/downLoad/{id}", produces = "application/octet-stream")
     public void downLoadDeliverExcel(@PathVariable String id) {
-            OperationalJudgment.judgment(billService.getById(id));
-            HttpServletResponse response = ThreadContextHolder.getHttpResponse();
-            billService.download(response, id);
+        OperationalJudgment.judgment(billService.getById(id));
+        HttpServletResponse response = ThreadContextHolder.getHttpResponse();
+        billService.download(response, id);
     }
 }

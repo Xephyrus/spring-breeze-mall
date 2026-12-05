@@ -13,12 +13,11 @@ import cn.lili.modules.order.order.entity.vo.ReceiptVO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
-
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 买家端，购物车接口
@@ -30,14 +29,13 @@ import jakarta.validation.constraints.NotNull;
 @RestController
 @Tag(name = "买家端，购物车接口")
 @RequestMapping("/buyer/trade/carts")
+@RequiredArgsConstructor
 public class CartController {
 
     /**
      * 购物车
      */
-    @Autowired
-    private CartService cartService;
-
+    private final CartService cartService;
 
     @Operation(summary = "向购物车中添加一个产品")
     @Parameter(name = "skuId", description = "产品ID", required = true)
@@ -45,11 +43,12 @@ public class CartController {
     @Parameter(name = "cartType", description = "购物车类型，默认加入购物车")
     @PostMapping
     @PreventDuplicateSubmissions
-    public ResultMessage<Object> add(@NotNull(message = "产品id不能为空") String skuId,
-                                     @NotNull(message = "购买数量不能为空") @Min(value = 1, message = "加入购物车数量必须大于0") Integer num,
-                                     String cartType) {
+    public ResultMessage<Object> add(
+            @NotNull(message = "产品id不能为空") String skuId,
+            @NotNull(message = "购买数量不能为空") @Min(value = 1, message = "加入购物车数量必须大于0") Integer num,
+            String cartType) {
         try {
-            //读取选中的列表
+            // 读取选中的列表
             cartService.add(skuId, num, cartType, false);
             return ResultUtil.success();
         } catch (ServiceException se) {
@@ -61,14 +60,13 @@ public class CartController {
         }
     }
 
-
     @Operation(summary = "获取购物车页面购物车详情")
     @GetMapping("/all")
     public ResultMessage<TradeDTO> cartAll() {
         return ResultUtil.data(this.cartService.getAllTradeDTO());
     }
 
-    @Operation(summary = "获取购物车数量")   
+    @Operation(summary = "获取购物车数量")
     @GetMapping("/count")
     public ResultMessage<Long> cartCount(@RequestParam(required = false) Boolean checked) {
         return ResultUtil.data(this.cartService.getCartNum(checked));
@@ -85,23 +83,21 @@ public class CartController {
     @Parameter(name = "skuId", description = "产品id数组", required = true)
     @Parameter(name = "num", description = "产品数量", required = true)
     @PostMapping("/sku/num/{skuId}")
-    public ResultMessage<Object> update(@NotNull(message = "产品id不能为空") @PathVariable(name = "skuId") String skuId,
-                                        Integer num) {
+    public ResultMessage<Object> update(
+            @NotNull(message = "产品id不能为空") @PathVariable(name = "skuId") String skuId, Integer num) {
         cartService.add(skuId, num, CartTypeEnum.CART.name(), true);
         return ResultUtil.success();
     }
-
 
     @Operation(summary = "更新购物车中单个产品")
     @Parameter(name = "skuId", description = "产品id数组", required = true)
     @Parameter(name = "checked", description = "是否选中", required = true)
     @PostMapping("/sku/checked/{skuId}")
-    public ResultMessage<Object> updateChecked(@NotNull(message = "产品id不能为空") @PathVariable(name = "skuId") String skuId,
-                                               boolean checked) {
+    public ResultMessage<Object> updateChecked(
+            @NotNull(message = "产品id不能为空") @PathVariable(name = "skuId") String skuId, boolean checked) {
         cartService.checked(skuId, checked);
         return ResultUtil.success();
     }
-
 
     @Operation(summary = "购物车选中设置")
     @Parameter(name = "checked", description = "是否选中", required = true)
@@ -111,12 +107,12 @@ public class CartController {
         return ResultUtil.success();
     }
 
-
     @Operation(summary = "批量设置某商家的商品为选中或不选中")
     @Parameter(name = "storeId", description = "卖家id", required = true)
     @Parameter(name = "checked", description = "是否选中", required = true)
     @PostMapping("/store/{storeId}")
-    public ResultMessage<Object> updateStoreAll(@NotNull(message = "卖家id不能为空") @PathVariable(name = "storeId") String storeId, boolean checked) {
+    public ResultMessage<Object> updateStoreAll(
+            @NotNull(message = "卖家id不能为空") @PathVariable(name = "storeId") String storeId, boolean checked) {
         cartService.checkedStore(storeId, checked);
         return ResultUtil.success();
     }
@@ -127,7 +123,6 @@ public class CartController {
         cartService.clean();
         return ResultUtil.success();
     }
-
 
     @Operation(summary = "删除购物车中的一个或多个产品")
     @Parameter(name = "skuIds", description = "产品id", required = true)
@@ -142,7 +137,7 @@ public class CartController {
     @GetMapping("/checked")
     public ResultMessage<TradeDTO> cartChecked(@NotNull(message = "读取选中列表") String way) {
         try {
-            //读取选中的列表
+            // 读取选中的列表
             return ResultUtil.data(this.cartService.getCheckedTradeDTO(CartTypeEnum.valueOf(way)));
         } catch (ServiceException se) {
             log.error(se.getMsg(), se);
@@ -157,8 +152,8 @@ public class CartController {
     @Parameter(name = "shippingAddressId", description = "收货地址id ", required = true)
     @Parameter(name = "way", description = "购物车类型 ", required = true)
     @GetMapping("/shippingAddress")
-    public ResultMessage<Object> shippingAddress(@NotNull(message = "收货地址ID不能为空") String shippingAddressId,
-                                                 String way) {
+    public ResultMessage<Object> shippingAddress(
+            @NotNull(message = "收货地址ID不能为空") String shippingAddressId, String way) {
         try {
             cartService.shippingAddress(shippingAddressId, way);
             return ResultUtil.success();
@@ -175,8 +170,8 @@ public class CartController {
     @Parameter(name = "storeAddressId", description = "自提地址id ", required = true)
     @Parameter(name = "way", description = "购物车类型 ", required = true)
     @GetMapping("/storeAddress")
-    public ResultMessage<Object> shippingSelfPickAddress(@NotNull(message = "自提地址ID不能为空") String storeAddressId,
-                                                 String way) {
+    public ResultMessage<Object> shippingSelfPickAddress(
+            @NotNull(message = "自提地址ID不能为空") String storeAddressId, String way) {
         try {
             cartService.shippingSelfAddress(storeAddressId, way);
             return ResultUtil.success();
@@ -190,15 +185,15 @@ public class CartController {
     }
 
     @Operation(summary = "选择配送方式")
-    @Parameter(name = "shippingMethod", description = "配送方式：SELF_PICK_UP(自提)," +
-                    "LOCAL_TOWN_DELIVERY(同城配送)," +
-                    "LOGISTICS(物流) ", required = true)
+    @Parameter(
+            name = "shippingMethod",
+            description = "配送方式：SELF_PICK_UP(自提)," + "LOCAL_TOWN_DELIVERY(同城配送)," + "LOGISTICS(物流) ",
+            required = true)
     @Parameter(name = "way", description = "购物车类型 ", required = true)
     @PutMapping("/shippingMethod")
-    public ResultMessage<Object> shippingMethod(@NotNull(message = "配送方式不能为空") String shippingMethod,
-                                                String way) {
+    public ResultMessage<Object> shippingMethod(@NotNull(message = "配送方式不能为空") String shippingMethod, String way) {
         try {
-            cartService.shippingMethod( shippingMethod, way);
+            cartService.shippingMethod(shippingMethod, way);
             return ResultUtil.success();
         } catch (ServiceException se) {
             log.error(se.getMsg(), se);
@@ -215,8 +210,7 @@ public class CartController {
     public ResultMessage<Object> shippingMethodList(String way) {
         try {
             return ResultUtil.data(cartService.shippingMethodList(way));
-        }
-        catch (Exception e) {
+        } catch (Exception e) {
             log.error("获取用户可选择的物流方式错误", e);
             return ResultUtil.error(ResultCode.ERROR);
         }
@@ -236,7 +230,8 @@ public class CartController {
     @Parameter(name = "memberCouponId", description = "优惠券id ", required = true)
     @Parameter(name = "used", description = "使用true 弃用false ", required = true)
     @GetMapping("/select/coupon")
-    public ResultMessage<Object> selectCoupon(String way, @NotNull(message = "优惠券id不能为空") String memberCouponId, boolean used) {
+    public ResultMessage<Object> selectCoupon(
+            String way, @NotNull(message = "优惠券id不能为空") String memberCouponId, boolean used) {
         this.cartService.selectCoupon(memberCouponId, way, used);
         return ResultUtil.success();
     }
@@ -251,14 +246,13 @@ public class CartController {
         return ResultUtil.success();
     }
 
-
     @PreventDuplicateSubmissions
     @Operation(summary = "创建交易")
     @Parameter(name = "tradeParams", description = "交易参数 ", required = true)
     @PostMapping(path = "/create/trade", consumes = "application/json", produces = "application/json")
     public ResultMessage<Object> crateTrade(@RequestBody TradeParams tradeParams) {
         try {
-            //读取选中的列表
+            // 读取选中的列表
             return ResultUtil.data(this.cartService.createTrade(tradeParams));
         } catch (ServiceException se) {
             log.info(se.getMsg(), se);

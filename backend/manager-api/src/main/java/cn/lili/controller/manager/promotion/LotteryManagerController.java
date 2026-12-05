@@ -9,7 +9,7 @@ import cn.lili.modules.promotion.service.LotteryService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -21,9 +21,9 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @Tag(name = "管理端,免费抽奖")
 @RequestMapping("/manager/promotion/lottery")
+@RequiredArgsConstructor
 public class LotteryManagerController {
-    @Autowired
-    private LotteryService service;
+    private final LotteryService service;
 
     /**
      * 分页查询所有状态的抽奖活动，包含奖池配置、累计库存及已发放份数，供管理和只读详情使用。
@@ -47,7 +47,8 @@ public class LotteryManagerController {
      */
     @Operation(summary = "保存抽奖活动草稿", description = "无ID时新建，有ID时编辑未发布草稿；首次发布后禁止修改配置")
     @PostMapping
-    public ResultMessage<?> configure(@Parameter(description = "抽奖活动及奖池配置", required = true) @RequestBody LotteryActivity input) {
+    public ResultMessage<?> configure(
+            @Parameter(description = "抽奖活动及奖池配置", required = true) @RequestBody LotteryActivity input) {
         return ResultUtil.data(service.configure(input));
     }
 
@@ -62,8 +63,9 @@ public class LotteryManagerController {
      */
     @Operation(summary = "上下架抽奖活动", description = "首次上架冻结配置；下架保留奖励和记录，已结束活动不能上架")
     @PutMapping("/{id}/status")
-    public ResultMessage<?> status(@Parameter(description = "抽奖活动ID", required = true) @PathVariable String id,
-                                   @Parameter(description = "true上架、false下架", required = true) @RequestParam boolean enabled) {
+    public ResultMessage<?> status(
+            @Parameter(description = "抽奖活动ID", required = true) @PathVariable String id,
+            @Parameter(description = "true上架、false下架", required = true) @RequestParam boolean enabled) {
         service.status(id, enabled);
         return ResultUtil.success();
     }
@@ -77,8 +79,9 @@ public class LotteryManagerController {
      */
     @Operation(summary = "分页查询抽奖记录", description = "查询中奖及未中奖记录，可按抽奖活动筛选")
     @GetMapping("/records")
-    public ResultMessage<?> records(PageVO page,
-                                    @Parameter(description = "抽奖活动ID，不传则查询全部活动记录") @RequestParam(required = false) String activityId) {
+    public ResultMessage<?> records(
+            PageVO page,
+            @Parameter(description = "抽奖活动ID，不传则查询全部活动记录") @RequestParam(required = false) String activityId) {
         return ResultUtil.data(service.records(page, null, activityId));
     }
 }

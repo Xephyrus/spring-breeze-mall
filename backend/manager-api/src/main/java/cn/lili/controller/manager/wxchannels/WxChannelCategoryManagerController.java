@@ -12,18 +12,17 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
-
 import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @Tag(name = "管理端,微信视频号类目接口")
 @RequestMapping("/manager/wxchannels/category")
+@RequiredArgsConstructor
 public class WxChannelCategoryManagerController {
 
-    @Autowired
-    private WxChannelCategoryService wxChannelCategoryService;
+    private final WxChannelCategoryService wxChannelCategoryService;
 
     @GetMapping
     @Operation(summary = "分页获取类目申请")
@@ -57,7 +56,8 @@ public class WxChannelCategoryManagerController {
     @GetMapping("/third")
     @Operation(summary = "获取微信小程序三级类目（缓存一天）")
     @Parameter(name = "forceRefresh", description = "是否强制刷新缓存，默认false")
-    public ResultMessage<List<WxChannelsCategoryDTO>> third(@RequestParam(value = "forceRefresh", required = false, defaultValue = "false") Boolean forceRefresh) {
+    public ResultMessage<List<WxChannelsCategoryDTO>> third(
+            @RequestParam(value = "forceRefresh", required = false, defaultValue = "false") Boolean forceRefresh) {
         return ResultUtil.data(wxChannelCategoryService.listAllThirdCategory(Boolean.TRUE.equals(forceRefresh)));
     }
 }

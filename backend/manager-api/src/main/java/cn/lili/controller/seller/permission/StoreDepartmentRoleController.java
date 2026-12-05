@@ -8,11 +8,9 @@ import cn.lili.modules.permission.entity.dos.DepartmentRole;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
-
 import java.util.List;
-
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 店铺端,部门角色接口
@@ -23,9 +21,9 @@ import java.util.List;
 @RestController
 @Tag(name = "店铺端,部门角色接口")
 @RequestMapping("/store/departmentRole")
+@RequiredArgsConstructor
 public class StoreDepartmentRoleController {
-    @Autowired
-    private StoreDepartmentRoleService storeDepartmentRoleService;
+    private final StoreDepartmentRoleService storeDepartmentRoleService;
 
     @GetMapping("/{departmentId}")
     @Operation(description = "查看部门拥有的角色")
@@ -38,9 +36,9 @@ public class StoreDepartmentRoleController {
     @Operation(description = "更新部门角色")
     @Parameter(name = "departmentId", description = "部门ID", required = true)
     @Parameter(name = "storeDepartmentRoles", description = "部门角色列表", required = true)
-    public ResultMessage<DepartmentRole> update(@PathVariable String departmentId, @RequestBody List<StoreDepartmentRole> storeDepartmentRoles) {
+    public ResultMessage<DepartmentRole> update(
+            @PathVariable String departmentId, @RequestBody List<StoreDepartmentRole> storeDepartmentRoles) {
         storeDepartmentRoleService.updateByDepartmentId(departmentId, storeDepartmentRoles);
         return ResultUtil.success();
     }
-
 }

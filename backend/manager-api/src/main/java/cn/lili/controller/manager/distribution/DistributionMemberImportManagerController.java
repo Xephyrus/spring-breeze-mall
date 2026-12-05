@@ -13,7 +13,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletResponse;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -27,10 +27,10 @@ import org.springframework.web.multipart.MultipartFile;
 @RestController
 @Tag(name = "管理端,分销员批量导入接口")
 @RequestMapping("/manager/distribution/memberImport")
+@RequiredArgsConstructor
 public class DistributionMemberImportManagerController {
 
-    @Autowired
-    private DistributionMemberImportService memberImportService;
+    private final DistributionMemberImportService memberImportService;
 
     @Operation(summary = "下载分销员导入模板")
     @GetMapping(value = "/template", produces = "application/octet-stream")
@@ -63,8 +63,7 @@ public class DistributionMemberImportManagerController {
 
     @Operation(summary = "下载导入失败列表")
     @GetMapping(value = "/batch/{batchId}/failExport", produces = "application/octet-stream")
-    public void downloadFailItems(
-            @Parameter(description = "批次ID", required = true) @PathVariable String batchId) {
+    public void downloadFailItems(@Parameter(description = "批次ID", required = true) @PathVariable String batchId) {
         HttpServletResponse response = ThreadContextHolder.getHttpResponse();
         memberImportService.downloadFailItems(batchId, response);
     }

@@ -1,5 +1,18 @@
 package cn.lili.message;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
+
 import cn.lili.modules.member.entity.dos.Member;
 import cn.lili.modules.member.service.MemberService;
 import cn.lili.modules.message.entity.dos.NoticeMessage;
@@ -14,27 +27,13 @@ import cn.lili.modules.wechat.util.WechatSceneMessageSender;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
-import org.apache.ibatis.builder.MapperBuilderAssistant;
-import org.junit.jupiter.api.BeforeEach;
-import org.mockito.ArgumentCaptor;
-import org.junit.jupiter.api.Test;
-import org.springframework.test.util.ReflectionTestUtils;
-
 import java.util.HashMap;
 import java.util.Map;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatCode;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyBoolean;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
-import static org.mockito.Mockito.when;
+import org.apache.ibatis.builder.MapperBuilderAssistant;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.springframework.test.util.ReflectionTestUtils;
 
 /**
  * 会员消息四渠道编排器
@@ -55,7 +54,7 @@ class MemberMessageOrchestratorTest {
      */
     @BeforeEach
     void setUp() {
-        orchestrator = new MemberMessageOrchestrator();
+        orchestrator = new MemberMessageOrchestrator(null, null, null, null, null);
         noticeMessageService = mock(NoticeMessageService.class);
         smsUtil = mock(SmsUtil.class);
         wechatSceneMessageSender = mock(WechatSceneMessageSender.class);
@@ -111,7 +110,8 @@ class MemberMessageOrchestratorTest {
      */
     private void mockSmsSetting(String signName, boolean testModel) {
         Setting setting = new Setting();
-        setting.setSettingValue("{\"signName\":" + (signName == null ? "null" : "\"" + signName + "\"") + ",\"isTestModel\":" + testModel + "}");
+        setting.setSettingValue("{\"signName\":" + (signName == null ? "null" : "\"" + signName + "\"")
+                + ",\"isTestModel\":" + testModel + "}");
         when(settingService.get(SettingEnum.SMS_SETTING.name())).thenReturn(setting);
     }
 
@@ -129,7 +129,8 @@ class MemberMessageOrchestratorTest {
      */
     @Test
     void returnsQuietlyWhenTemplateMissing() {
-        when(noticeMessageService.getOne(any(LambdaQueryWrapper.class), anyBoolean())).thenReturn(null);
+        when(noticeMessageService.getOne(any(LambdaQueryWrapper.class), anyBoolean()))
+                .thenReturn(null);
         orchestrator.orchestrate(dto());
         verifyNoInteractions(smsUtil, wechatSceneMessageSender, memberService, settingService);
         verify(noticeMessageService, never()).noticeMessage(any());
@@ -140,7 +141,8 @@ class MemberMessageOrchestratorTest {
      */
     @Test
     void dispatchesAllChannelsWhenAllOpen() {
-        when(noticeMessageService.getOne(any(LambdaQueryWrapper.class), anyBoolean())).thenReturn(openTemplate());
+        when(noticeMessageService.getOne(any(LambdaQueryWrapper.class), anyBoolean()))
+                .thenReturn(openTemplate());
         mockMemberWithMobile();
         mockSmsSetting("商城平台", false);
 
@@ -149,7 +151,8 @@ class MemberMessageOrchestratorTest {
         verify(noticeMessageService).noticeMessage(any(NoticeMessageDTO.class));
         verify(smsUtil).sendNoticeSms(eq("商城平台"), eq("13800000000"), eq("SMS_001"), any());
         verify(wechatSceneMessageSender).sendOaMessage(eq("ORDER_DELIVER"), eq("m1"), any());
-        verify(wechatSceneMessageSender).sendMpMessage(eq("ORDER_DELIVER"), eq("m1"), any(), eq("pages/order/orderDetail?sn=SN123"));
+        verify(wechatSceneMessageSender)
+                .sendMpMessage(eq("ORDER_DELIVER"), eq("m1"), any(), eq("pages/order/orderDetail?sn=SN123"));
     }
 
     /**
@@ -157,7 +160,8 @@ class MemberMessageOrchestratorTest {
      */
     @Test
     void skipsSmsWhenMemberMobileBlank() {
-        when(noticeMessageService.getOne(any(LambdaQueryWrapper.class), anyBoolean())).thenReturn(openTemplate());
+        when(noticeMessageService.getOne(any(LambdaQueryWrapper.class), anyBoolean()))
+                .thenReturn(openTemplate());
         when(memberService.getById("m1")).thenReturn(new Member());
 
         orchestrator.orchestrate(dto());
@@ -171,7 +175,8 @@ class MemberMessageOrchestratorTest {
      */
     @Test
     void skipsSmsWhenSignMissing() {
-        when(noticeMessageService.getOne(any(LambdaQueryWrapper.class), anyBoolean())).thenReturn(openTemplate());
+        when(noticeMessageService.getOne(any(LambdaQueryWrapper.class), anyBoolean()))
+                .thenReturn(openTemplate());
         mockMemberWithMobile();
         mockSmsSetting(null, false);
 
@@ -186,7 +191,8 @@ class MemberMessageOrchestratorTest {
      */
     @Test
     void skipsSmsInTestModel() {
-        when(noticeMessageService.getOne(any(LambdaQueryWrapper.class), anyBoolean())).thenReturn(openTemplate());
+        when(noticeMessageService.getOne(any(LambdaQueryWrapper.class), anyBoolean()))
+                .thenReturn(openTemplate());
         mockMemberWithMobile();
         mockSmsSetting("商城平台", true);
 
@@ -202,7 +208,8 @@ class MemberMessageOrchestratorTest {
     void skipsSmsWhenSwitchOff() {
         NoticeMessage template = openTemplate();
         template.setSmsStatus("CLOSE");
-        when(noticeMessageService.getOne(any(LambdaQueryWrapper.class), anyBoolean())).thenReturn(template);
+        when(noticeMessageService.getOne(any(LambdaQueryWrapper.class), anyBoolean()))
+                .thenReturn(template);
 
         orchestrator.orchestrate(dto());
 
@@ -215,7 +222,8 @@ class MemberMessageOrchestratorTest {
      */
     @Test
     void channelExceptionDoesNotAffectOthers() {
-        when(noticeMessageService.getOne(any(LambdaQueryWrapper.class), anyBoolean())).thenReturn(openTemplate());
+        when(noticeMessageService.getOne(any(LambdaQueryWrapper.class), anyBoolean()))
+                .thenReturn(openTemplate());
         mockMemberWithMobile();
         mockSmsSetting("商城平台", false);
         doThrow(new RuntimeException("db error")).when(noticeMessageService).noticeMessage(any());
@@ -232,13 +240,18 @@ class MemberMessageOrchestratorTest {
      */
     @Test
     void orchestrateNeverThrows() {
-        when(noticeMessageService.getOne(any(LambdaQueryWrapper.class), anyBoolean())).thenReturn(openTemplate());
+        when(noticeMessageService.getOne(any(LambdaQueryWrapper.class), anyBoolean()))
+                .thenReturn(openTemplate());
         mockMemberWithMobile();
         mockSmsSetting("商城平台", false);
         doThrow(new RuntimeException("x")).when(noticeMessageService).noticeMessage(any());
         doThrow(new RuntimeException("x")).when(smsUtil).sendNoticeSms(anyString(), anyString(), anyString(), any());
-        doThrow(new RuntimeException("x")).when(wechatSceneMessageSender).sendOaMessage(anyString(), anyString(), any());
-        doThrow(new RuntimeException("x")).when(wechatSceneMessageSender).sendMpMessage(anyString(), anyString(), any(), any());
+        doThrow(new RuntimeException("x"))
+                .when(wechatSceneMessageSender)
+                .sendOaMessage(anyString(), anyString(), any());
+        doThrow(new RuntimeException("x"))
+                .when(wechatSceneMessageSender)
+                .sendMpMessage(anyString(), anyString(), any(), any());
 
         assertThatCode(() -> orchestrator.orchestrate(dto())).doesNotThrowAnyException();
     }
@@ -250,7 +263,8 @@ class MemberMessageOrchestratorTest {
     void templateLookupFiltersMemberType() {
         // LambdaQueryWrapper 解析列名需要 TableInfo，单测无 MyBatis 上下文，手动初始化
         TableInfoHelper.initTableInfo(new MapperBuilderAssistant(new MybatisConfiguration(), ""), NoticeMessage.class);
-        when(noticeMessageService.getOne(any(LambdaQueryWrapper.class), anyBoolean())).thenReturn(null);
+        when(noticeMessageService.getOne(any(LambdaQueryWrapper.class), anyBoolean()))
+                .thenReturn(null);
 
         orchestrator.orchestrate(dto());
 

@@ -12,7 +12,6 @@ import cn.lili.common.security.enums.UserEnums;
 import cn.lili.common.utils.Base64DecodeMultipartFile;
 import cn.lili.common.utils.CommonUtil;
 import cn.lili.common.utils.FileMagicValidator;
-import cn.lili.modules.file.support.UploadMediaPolicy;
 import cn.lili.common.utils.UploadPathSanitizer;
 import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.file.entity.File;
@@ -20,15 +19,15 @@ import cn.lili.modules.file.entity.enums.FileCategoryEnum;
 import cn.lili.modules.file.plugin.FilePluginFactory;
 import cn.lili.modules.file.service.FileDirectoryService;
 import cn.lili.modules.file.service.FileService;
+import cn.lili.modules.file.support.UploadMediaPolicy;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
-
 import java.io.InputStream;
 import java.util.Objects;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 /**
  * 文件上传接口
@@ -40,22 +39,18 @@ import java.util.Objects;
 @RestController
 @Tag(name = "文件上传接口")
 @RequestMapping("/store/common/upload")
+@RequiredArgsConstructor
 public class UploadStoreController {
 
-    @Autowired
-    private FileService fileService;
-    @Autowired
-    private FileDirectoryService fileDirectoryService;
-    @Autowired
-    private FilePluginFactory filePluginFactory;
-    @Autowired
-    private Cache<Object> cache;
+    private final FileService fileService;
+    private final FileDirectoryService fileDirectoryService;
+    private final FilePluginFactory filePluginFactory;
+    private final Cache<Object> cache;
 
     @Operation(summary = "文件上传")
     @PostMapping("/file")
-    public ResultMessage<Object> upload(MultipartFile file,
-                                        String base64,
-                                        @RequestHeader String accessToken, @RequestParam String directoryPath) {
+    public ResultMessage<Object> upload(
+            MultipartFile file, String base64, @RequestHeader String accessToken, @RequestParam String directoryPath) {
 
         directoryPath = normalizeDirectoryPath(directoryPath);
 
@@ -72,7 +67,8 @@ public class UploadStoreController {
             throw new ServiceException(ResultCode.IMAGE_FILE_EXT_ERROR);
         }
 
-        if (!CharSequenceUtil.containsAny(Objects.requireNonNull(file.getContentType()).toLowerCase(), "image", "video", "pdf")) {
+        if (!CharSequenceUtil.containsAny(
+                Objects.requireNonNull(file.getContentType()).toLowerCase(), "image", "video", "pdf")) {
             throw new ServiceException(ResultCode.FILE_TYPE_NOT_SUPPORT);
         }
 
@@ -86,17 +82,21 @@ public class UploadStoreController {
         String fileKey = CommonUtil.rename(Objects.requireNonNull(file.getOriginalFilename()));
         // 类型与下载策略：.svg 一律按 image/svg+xml 处理并标记为「附件下载」，
         // 避免落到对象存储后被内联渲染（SVG 里可以带脚本）
-        UploadMediaPolicy.UploadMeta uploadMeta = UploadMediaPolicy.resolve(file.getOriginalFilename(), file.getContentType());
+        UploadMediaPolicy.UploadMeta uploadMeta =
+                UploadMediaPolicy.resolve(file.getOriginalFilename(), file.getContentType());
         File newFile = new File();
         try {
             InputStream inputStream = file.getInputStream();
             String scene = this.buildUploadScene(authUser);
             fileKey = scene + "/" + directoryPath + "/" + fileKey;
-            result = filePluginFactory.filePlugin().inputStreamUpload(inputStream, fileKey, uploadMeta.contentType(), uploadMeta.attachment());
+            result = filePluginFactory
+                    .filePlugin()
+                    .inputStreamUpload(inputStream, fileKey, uploadMeta.contentType(), uploadMeta.attachment());
             newFile.setName(file.getOriginalFilename());
             newFile.setFileSize(file.getSize());
             newFile.setFileType(uploadMeta.contentType());
-            newFile.setFileCategory(FileCategoryEnum.fromContentType(uploadMeta.contentType()).name());
+            newFile.setFileCategory(
+                    FileCategoryEnum.fromContentType(uploadMeta.contentType()).name());
             newFile.setFileKey(fileKey);
             newFile.setUrl(result);
             newFile.setCreateBy(authUser.getUsername());

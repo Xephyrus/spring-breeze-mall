@@ -23,15 +23,14 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.*;
-
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 店铺端,拼团管理接口
@@ -42,15 +41,12 @@ import java.util.stream.Collectors;
 @RestController
 @Tag(name = "店铺端,拼团管理接口")
 @RequestMapping("/store/promotion/group-buy")
+@RequiredArgsConstructor
 public class GroupBuyStoreController {
 
-    @Autowired
-    private GroupBuyService groupBuyService;
-    @Autowired
-    private PromotionGoodsService promotionGoodsService;
-    @Autowired
-    private GoodsSkuService goodsSkuService;
-
+    private final GroupBuyService groupBuyService;
+    private final PromotionGoodsService promotionGoodsService;
+    private final GoodsSkuService goodsSkuService;
 
     @GetMapping
     @Operation(description = "根据条件分页查询拼团活动列表")
@@ -81,7 +77,10 @@ public class GroupBuyStoreController {
         searchParams.setPromotionId(groupBuyId);
         searchParams.setPromotionType(PromotionTypeEnum.GROUP_BUY.name());
         IPage<PromotionGoods> page = promotionGoodsService.pageFindAll(searchParams, pageVo);
-        List<String> skuIds = page.getRecords().stream().map(PromotionGoods::getSkuId).filter(Objects::nonNull).collect(Collectors.toList());
+        List<String> skuIds = page.getRecords().stream()
+                .map(PromotionGoods::getSkuId)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
         if (!skuIds.isEmpty()) {
             Map<String, GoodsSku> skuMap = goodsSkuService.getGoodsSkuByIdFromCache(skuIds).stream()
                     .collect(Collectors.toMap(GoodsSku::getId, sku -> sku, (a, b) -> a));
@@ -117,8 +116,11 @@ public class GroupBuyStoreController {
         AuthUser currentUser = Objects.requireNonNull(UserContext.getCurrentUser());
         groupBuy.setStoreId(currentUser.getStoreId());
         groupBuy.setStoreName(currentUser.getStoreName());
-        if (groupBuy.getPromotionGoodsList() != null && !groupBuy.getPromotionGoodsList().isEmpty()) {
-            List<String> skuIds = groupBuy.getPromotionGoodsList().stream().map(PromotionGoods::getSkuId).collect(Collectors.toList());
+        if (groupBuy.getPromotionGoodsList() != null
+                && !groupBuy.getPromotionGoodsList().isEmpty()) {
+            List<String> skuIds = groupBuy.getPromotionGoodsList().stream()
+                    .map(PromotionGoods::getSkuId)
+                    .collect(Collectors.toList());
             groupBuy.setScopeId(ArrayUtil.join(skuIds.toArray(), ","));
         } else {
             groupBuy.setScopeId(null);
@@ -140,7 +142,6 @@ public class GroupBuyStoreController {
             return ResultUtil.success(ResultCode.GROUP_BUY_MANUAL_OPEN_SUCCESS);
         }
         throw new ServiceException(ResultCode.GROUP_BUY_MANUAL_OPEN_ERROR);
-
     }
 
     @DeleteMapping("/{groupBuyId}")
@@ -153,5 +154,4 @@ public class GroupBuyStoreController {
         }
         throw new ServiceException(ResultCode.GROUP_BUY_DELETE_ERROR);
     }
-
 }

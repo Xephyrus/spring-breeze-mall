@@ -17,10 +17,9 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
-
 import java.util.Arrays;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 管理端,平台拼团接口
@@ -31,11 +30,10 @@ import java.util.Arrays;
 @RestController
 @Tag(name = "管理端,平台拼团接口")
 @RequestMapping("/manager/promotion/group-buy")
+@RequiredArgsConstructor
 public class GroupBuyManagerController {
-    @Autowired
-    private GroupBuyService groupBuyService;
-    @Autowired
-    private PromotionGoodsService promotionGoodsService;
+    private final GroupBuyService groupBuyService;
+    private final PromotionGoodsService promotionGoodsService;
 
     @Operation(summary = "通过id获取")
     @Parameter(name = "id", description = "拼团活动ID", required = true)
@@ -75,7 +73,5 @@ public class GroupBuyManagerController {
             return ResultUtil.success(ResultCode.GROUP_BUY_MANUAL_OPEN_SUCCESS);
         }
         throw new ServiceException(ResultCode.GROUP_BUY_MANUAL_OPEN_ERROR);
-
     }
-
 }

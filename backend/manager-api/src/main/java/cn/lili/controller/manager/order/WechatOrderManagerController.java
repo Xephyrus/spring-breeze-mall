@@ -8,16 +8,16 @@ import cn.lili.common.security.context.UserContext;
 import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.order.order.entity.vo.OrderNumVO;
-import cn.lili.modules.wechat.entity.vo.WechatOrderVO;
 import cn.lili.modules.order.order.service.OrderService;
 import cn.lili.modules.wechat.entity.dos.WechatOrderSyncLog;
 import cn.lili.modules.wechat.entity.dto.WechatOrderSearchParams;
+import cn.lili.modules.wechat.entity.vo.WechatOrderVO;
 import cn.lili.modules.wechat.service.WechatMPService;
 import cn.lili.modules.wechat.service.WechatOrderSyncJournal;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -29,13 +29,11 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/manager/order/order/wechat")
 @Tag(name = "管理端,小程序订单同步")
+@RequiredArgsConstructor
 public class WechatOrderManagerController {
-    @Autowired
-    private OrderService orderService;
-    @Autowired
-    private WechatOrderSyncJournal journal;
-    @Autowired
-    private WechatMPService wechatService;
+    private final OrderService orderService;
+    private final WechatOrderSyncJournal journal;
+    private final WechatMPService wechatService;
 
     /** 复用订单分页，在服务端强制小程序微信支付范围并批量回填上报状态。 */
     @GetMapping
@@ -65,9 +63,10 @@ public class WechatOrderManagerController {
     /** 按支付流水分页查询全部关联子订单的同步日志，禁止跨渠道订单借此查看。 */
     @GetMapping("/{orderSn}/logs")
     @Operation(summary = "微信订单同步日志")
-    public ResultMessage<IPage<WechatOrderSyncLog>> logs(@PathVariable String orderSn,
-                                                       @RequestParam(defaultValue = "1") int pageNumber,
-                                                       @RequestParam(defaultValue = "20") int pageSize) {
+    public ResultMessage<IPage<WechatOrderSyncLog>> logs(
+            @PathVariable String orderSn,
+            @RequestParam(defaultValue = "1") int pageNumber,
+            @RequestParam(defaultValue = "20") int pageSize) {
         journal.requireManager(UserContext.getCurrentUser());
         Order order = orderService.getBySn(orderSn);
         if (order == null || !"WECHAT_MP".equals(order.getClientType()) || !"WECHAT".equals(order.getPaymentMethod())) {

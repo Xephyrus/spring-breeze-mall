@@ -7,20 +7,6 @@ import cn.lili.modules.system.entity.dos.TimedTask;
 import cn.lili.modules.system.service.TimedTaskService;
 import cn.lili.timetask.dto.TimedTaskUpdateDTO;
 import cn.lili.timetask.vo.TimedTaskVO;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.aop.support.AopUtils;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.boot.context.event.ApplicationReadyEvent;
-import org.springframework.context.ApplicationContext;
-import org.springframework.context.event.EventListener;
-import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
-import org.springframework.scheduling.support.CronExpression;
-import org.springframework.scheduling.support.CronTrigger;
-import org.redisson.api.RLock;
-import org.redisson.api.RedissonClient;
-import org.springframework.stereotype.Component;
-
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.*;
@@ -29,6 +15,19 @@ import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.redisson.api.RLock;
+import org.redisson.api.RedissonClient;
+import org.springframework.aop.support.AopUtils;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.ApplicationContext;
+import org.springframework.context.event.EventListener;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
+import org.springframework.scheduling.support.CronExpression;
+import org.springframework.scheduling.support.CronTrigger;
+import org.springframework.stereotype.Component;
 
 /**
  * 动态定时任务调度管理器（纯数据库表驱动）
@@ -39,24 +38,21 @@ import java.util.stream.Collectors;
  */
 @Slf4j
 @Component
+@RequiredArgsConstructor
 public class DynamicTaskManager {
 
-    @Autowired
     @Qualifier("dynamicThreadPoolTaskScheduler")
-    private ThreadPoolTaskScheduler taskScheduler;
+    private final ThreadPoolTaskScheduler taskScheduler;
 
-    @Autowired
-    private TimedTaskService timedTaskService;
+    private final TimedTaskService timedTaskService;
 
-    @Autowired
-    private ApplicationContext applicationContext;
+    private final ApplicationContext applicationContext;
 
     /**
      * 跨实例执行锁：同一个任务在集群里只允许一个节点执行。
      * 下面的 runningMap 只能防同 JVM 内的重入，多节点/手工触发同时打进来时仍会重复执行。
      */
-    @Autowired
-    private RedissonClient redisson;
+    private final RedissonClient redisson;
 
     /**
      * 任务执行体缓存 (key: taskId)
@@ -94,13 +90,15 @@ public class DynamicTaskManager {
                         scheduleTask(task.getId(), task.getCron());
                     }
                 } else {
-                    log.error("定时任务 [{}] 解析执行体失败: beanName={}, methodName={}",
-                            task.getId(), task.getBeanName(), task.getMethodName());
+                    log.error(
+                            "定时任务 [{}] 解析执行体失败: beanName={}, methodName={}",
+                            task.getId(),
+                            task.getBeanName(),
+                            task.getMethodName());
                 }
             }
 
-            log.debug("动态定时任务加载完成，数据库共 {} 个任务，已启动 {} 个任务调度",
-                    taskList.size(), futureMap.size());
+            log.debug("动态定时任务加载完成，数据库共 {} 个任务，已启动 {} 个任务调度", taskList.size(), futureMap.size());
         } catch (Exception e) {
             log.error("初始化定时任务失败，请检查数据库表 li_timed_task 是否已正确创建", e);
         }
@@ -180,10 +178,7 @@ public class DynamicTaskManager {
                 return false;
             }
 
-            ScheduledFuture<?> future = taskScheduler.schedule(
-                    () -> executeTask(taskId, false),
-                    new CronTrigger(cron)
-            );
+            ScheduledFuture<?> future = taskScheduler.schedule(() -> executeTask(taskId, false), new CronTrigger(cron));
             futureMap.put(taskId, future);
             log.debug("定时任务 [{}] 注册调度成功，Cron: {}", taskId, cron);
             return true;
@@ -258,7 +253,11 @@ public class DynamicTaskManager {
         String errorMessage = null;
         try {
             runnable.run();
-            log.info("定时任务 [{} - {}] 执行成功，耗时 {} ms", task.getId(), task.getTaskName(), System.currentTimeMillis() - startTime);
+            log.info(
+                    "定时任务 [{} - {}] 执行成功，耗时 {} ms",
+                    task.getId(),
+                    task.getTaskName(),
+                    System.currentTimeMillis() - startTime);
         } catch (Throwable e) {
             success = false;
             errorMessage = e.getMessage() != null ? e.getMessage() : e.toString();

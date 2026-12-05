@@ -14,12 +14,11 @@ import cn.lili.modules.statistics.service.MemberStatisticsService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.List;
 
 /**
  * 管理端,客户统计接口
@@ -30,11 +29,10 @@ import java.util.List;
 @Tag(name = "管理端,客户统计接口")
 @RestController
 @RequestMapping("/manager/statistics/member")
+@RequiredArgsConstructor
 public class MemberStatisticsManagerController {
-    @Autowired
-    private MemberStatisticsService memberStatisticsService;
-    @Autowired
-    private MemberOverviewStatisticsService memberOverviewStatisticsService;
+    private final MemberStatisticsService memberStatisticsService;
+    private final MemberOverviewStatisticsService memberOverviewStatisticsService;
 
     @Operation(summary = "获取客户统计")
     @Parameter(name = "statisticsQueryParam", description = "统计查询参数", required = true)

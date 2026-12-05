@@ -15,10 +15,9 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
-
 import java.util.Collections;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 优惠券活动
@@ -29,10 +28,10 @@ import java.util.Collections;
 @RestController
 @Tag(name = "管理端,优惠券活动接口")
 @RequestMapping("/manager/promotion/couponActivity")
+@RequiredArgsConstructor
 public class CouponActivityManagerController {
 
-    @Autowired
-    private CouponActivityService couponActivityService;
+    private final CouponActivityService couponActivityService;
 
     @Operation(description = "获取优惠券活动分页")
     @Parameter(name = "page", description = "分页参数", required = true)
@@ -52,7 +51,8 @@ public class CouponActivityManagerController {
     @Operation(description = "添加优惠券活动")
     @Parameter(name = "couponActivityDTO", description = "优惠券活动参数", required = true)
     @PostMapping
-    public ResultMessage<CouponActivity> addCouponActivity(@RequestBody(required = false) CouponActivityDTO couponActivityDTO) {
+    public ResultMessage<CouponActivity> addCouponActivity(
+            @RequestBody(required = false) CouponActivityDTO couponActivityDTO) {
         for (CouponActivityItem couponActivityItem : couponActivityDTO.getCouponActivityItems()) {
             if (couponActivityItem.getNum() > 5) {
                 throw new ServiceException(ResultCode.COUPON_ACTIVITY_MAX_NUM);
@@ -74,15 +74,12 @@ public class CouponActivityManagerController {
         throw new ServiceException(ResultCode.ERROR);
     }
 
-
-
     @Operation(description = "获取优惠券礼包H5二维码、链接及微信小程序葵花码")
     @Parameter(name = "id", description = "优惠券活动ID", required = true)
     @Parameter(name = "h5BaseUrl", description = "H5基础站点域名(可选)")
     @GetMapping("/package/qrcode/{id}")
     public ResultMessage<CouponPackageQrCodeVO> getCouponPackageQrCode(
-            @PathVariable String id,
-            @RequestParam(required = false) String h5BaseUrl) {
+            @PathVariable String id, @RequestParam(required = false) String h5BaseUrl) {
         return ResultUtil.data(couponActivityService.getCouponPackageQrCode(id, h5BaseUrl));
     }
 }

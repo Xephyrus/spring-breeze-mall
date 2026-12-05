@@ -22,16 +22,14 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.*;
-
 import jakarta.validation.Valid;
 import java.util.ArrayList;
 import java.util.List;
-
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 店员接口
@@ -45,20 +43,17 @@ import java.util.List;
 @RequestMapping("/store/clerk")
 @Transactional(rollbackFor = Exception.class)
 @Validated
+@RequiredArgsConstructor
 public class ClerkStoreController {
-    @Autowired
-    private ClerkService clerkService;
+    private final ClerkService clerkService;
 
-    @Autowired
-    private MemberService memberService;
-
+    private final MemberService memberService;
 
     @GetMapping
     @Operation(description = "分页获取店员列表")
     @Parameter(name = "clerkQueryDTO", description = "店员查询参数", required = false)
     @Parameter(name = "pageVo", description = "分页参数", required = false)
-    public ResultMessage<IPage<ClerkVO>> page(ClerkQueryDTO clerkQueryDTO,
-                                              PageVO pageVo) {
+    public ResultMessage<IPage<ClerkVO>> page(ClerkQueryDTO clerkQueryDTO, PageVO pageVo) {
 
         IPage<ClerkVO> page = clerkService.clerkForPage(pageVo, clerkQueryDTO);
         return ResultUtil.data(page);
@@ -72,14 +67,12 @@ public class ClerkStoreController {
         return ResultUtil.data(clerkService.get(id));
     }
 
-
     @PostMapping("/{mobile}/check")
     @Operation(description = "检测手机号码有效性")
     @Parameter(name = "mobile", description = "手机号码", required = true)
     public ResultMessage<Object> check(@PathVariable @Phone(message = "手机号码格式不正确") String mobile) {
         return ResultUtil.data(clerkService.checkClerk(mobile));
     }
-
 
     @PostMapping
     @Operation(description = "添加店员")
@@ -90,31 +83,31 @@ public class ClerkStoreController {
             if (clerkAddDTO.getRoles() != null && clerkAddDTO.getRoles().size() >= rolesMaxSize) {
                 throw new ServiceException(ResultCode.PERMISSION_BEYOND_TEN);
             }
-            //校验是否已经是客户
+            // 校验是否已经是客户
             Member member = memberService.findByMobile(clerkAddDTO.getMobile());
             if (member == null) {
-                //添加客户
+                // 添加客户
                 MemberAddDTO memberAddDTO = new MemberAddDTO();
                 memberAddDTO.setMobile(clerkAddDTO.getMobile());
                 memberAddDTO.setPassword(clerkAddDTO.getPassword());
                 memberAddDTO.setUsername(clerkAddDTO.getUsername());
                 member = memberService.addMember(memberAddDTO);
             } else {
-                //校验要添加的客户是否已经是店主
+                // 校验要添加的客户是否已经是店主
                 if (Boolean.TRUE.equals(member.getHaveStore())) {
                     throw new ServiceException(ResultCode.STORE_APPLY_DOUBLE_ERROR);
                 }
-                //校验客户的有效性
+                // 校验客户的有效性
                 if (Boolean.FALSE.equals(member.getDisabled())) {
                     throw new ServiceException(ResultCode.USER_STATUS_ERROR);
                 }
             }
-            //添加店员
+            // 添加店员
             clerkAddDTO.setMemberId(member.getId());
             clerkAddDTO.setShopkeeper(false);
             clerkAddDTO.setStoreId(UserContext.getCurrentUser().getStoreId());
             clerkService.saveClerk(clerkAddDTO);
-            //修改此客户拥有店铺
+            // 修改此客户拥有店铺
             List<String> ids = new ArrayList<>();
             ids.add(member.getId());
             memberService.updateHaveShop(true, UserContext.getCurrentUser().getStoreId(), ids);
@@ -126,7 +119,6 @@ public class ClerkStoreController {
         }
         return ResultUtil.success();
     }
-
 
     @PutMapping("/{id}")
     @Operation(description = "修改店员")
@@ -152,7 +144,6 @@ public class ClerkStoreController {
         return ResultUtil.success();
     }
 
-
     @DeleteMapping("/delByIds/{ids}")
     @Operation(description = "删除店员")
     @Parameter(name = "ids", description = "店员ID列表", required = true)
@@ -160,7 +151,6 @@ public class ClerkStoreController {
         clerkService.deleteClerk(ids);
         return ResultUtil.success();
     }
-
 
     @PostMapping("/resetPassword/{ids}")
     @Operation(description = "重置密码")
@@ -170,6 +160,4 @@ public class ClerkStoreController {
         clerkService.resetPassword(ids);
         return ResultUtil.success(ResultCode.USER_EDIT_SUCCESS);
     }
-
-
 }

@@ -11,12 +11,10 @@ import cn.lili.modules.member.service.StoreDepartmentService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
-
 
 /**
  * 管理端,部门管理接口
@@ -27,9 +25,9 @@ import java.util.List;
 @RestController
 @Tag(name = "店铺端,部门管理接口")
 @RequestMapping("/store/department")
+@RequiredArgsConstructor
 public class StoreDepartmentController {
-    @Autowired
-    private StoreDepartmentService storeDepartmentService;
+    private final StoreDepartmentService storeDepartmentService;
 
     @GetMapping("/{id}")
     @Operation(description = "查看部门详情")
@@ -42,11 +40,9 @@ public class StoreDepartmentController {
 
     @GetMapping
     @Operation(description = "获取树状结构")
-    public ResultMessage<List<StoreDepartmentVO>> getByPage(StoreDepartment entity,
-                                                            SearchVO searchVo) {
+    public ResultMessage<List<StoreDepartmentVO>> getByPage(StoreDepartment entity, SearchVO searchVo) {
         entity.setStoreId(UserContext.getCurrentUser().getStoreId());
         return ResultUtil.data(storeDepartmentService.tree(entity, searchVo));
-
     }
 
     @PostMapping
@@ -64,7 +60,7 @@ public class StoreDepartmentController {
     public ResultMessage<StoreDepartment> update(@PathVariable String id, StoreDepartment storeDepartment) {
         storeDepartment.setId(id);
         // 请求体里的 storeId 不可信：不覆盖的话可以把部门改到别的店铺名下
-        //（服务层只校验「原部门属于我」，不校验新 storeId）
+        // （服务层只校验「原部门属于我」，不校验新 storeId）
         storeDepartment.setStoreId(UserContext.getCurrentUser().getStoreId());
         storeDepartmentService.update(storeDepartment);
         return ResultUtil.data(storeDepartment);

@@ -1,7 +1,7 @@
 package cn.lili.event.impl;
 
-import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.BeanUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.event.TradeEvent;
 import cn.lili.modules.order.cart.entity.dto.TradeDTO;
 import cn.lili.modules.order.order.entity.dos.Receipt;
@@ -9,11 +9,10 @@ import cn.lili.modules.order.order.entity.enums.ReceiptInvoiceTypeEnum;
 import cn.lili.modules.order.order.entity.vo.OrderVO;
 import cn.lili.modules.order.order.entity.vo.ReceiptVO;
 import cn.lili.modules.order.order.service.ReceiptService;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-
 import java.util.ArrayList;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
 
 /**
  * 订单创建发票相关处理
@@ -22,18 +21,18 @@ import java.util.List;
  * @since 2020-07-03 11:20
  **/
 @Service
+@RequiredArgsConstructor
 public class OrderCreateReceiptExecute implements TradeEvent {
 
-    @Autowired
-    private ReceiptService receiptService;
+    private final ReceiptService receiptService;
 
     @Override
     public void orderCreate(TradeDTO tradeDTO) {
-        //根据交易sn查询订单信息
+        // 根据交易sn查询订单信息
         List<OrderVO> orderList = tradeDTO.getOrderVO();
-        //获取发票信息
+        // 获取发票信息
         ReceiptVO receiptVO = tradeDTO.getReceiptVO();
-        //如果需要获取发票则保存发票信息
+        // 如果需要获取发票则保存发票信息
         if (Boolean.TRUE.equals(tradeDTO.getNeedReceipt()) && !orderList.isEmpty()) {
             List<Receipt> receipts = new ArrayList<>();
             for (OrderVO orderVO : orderList) {
@@ -52,7 +51,7 @@ public class OrderCreateReceiptExecute implements TradeEvent {
                 receipt.setReceiptStatus(0);
                 receipts.add(receipt);
             }
-            //保存发票
+            // 保存发票
             receiptService.saveBatch(receipts);
         }
     }
@@ -64,7 +63,9 @@ public class OrderCreateReceiptExecute implements TradeEvent {
         if (receiptVO == null) {
             return "个人";
         }
-        String taxpayerId = receiptVO.getTaxpayerId() == null ? "" : receiptVO.getTaxpayerId().trim();
+        String taxpayerId = receiptVO.getTaxpayerId() == null
+                ? ""
+                : receiptVO.getTaxpayerId().trim();
         if (!taxpayerId.isEmpty()) {
             return "单位";
         }
@@ -84,9 +85,15 @@ public class OrderCreateReceiptExecute implements TradeEvent {
         if (receiptVO == null || receipt == null) {
             return;
         }
-        String rawTitle = receiptVO.getReceiptTitle() == null ? "" : receiptVO.getReceiptTitle().trim();
-        String personalName = receiptVO.getPersonalName() == null ? "" : receiptVO.getPersonalName().trim();
-        String companyName = receiptVO.getCompanyName() == null ? "" : receiptVO.getCompanyName().trim();
+        String rawTitle = receiptVO.getReceiptTitle() == null
+                ? ""
+                : receiptVO.getReceiptTitle().trim();
+        String personalName = receiptVO.getPersonalName() == null
+                ? ""
+                : receiptVO.getPersonalName().trim();
+        String companyName = receiptVO.getCompanyName() == null
+                ? ""
+                : receiptVO.getCompanyName().trim();
         boolean isCompanyTitle = "单位".equals(receipt.getReceiptTitle());
 
         if (isCompanyTitle) {

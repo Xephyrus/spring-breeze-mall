@@ -10,14 +10,14 @@ import cn.lili.modules.goods.entity.dos.Goods;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.entity.dto.GoodsSearchParams;
 import cn.lili.modules.goods.entity.dto.GoodsVirtualSalesDTO;
+import cn.lili.modules.goods.entity.dto.RebuildStatus;
 import cn.lili.modules.goods.entity.enums.GoodsAuthEnum;
 import cn.lili.modules.goods.entity.enums.GoodsStatusEnum;
 import cn.lili.modules.goods.entity.vos.GoodsNumVO;
 import cn.lili.modules.goods.entity.vos.GoodsVO;
+import cn.lili.modules.goods.service.GoodsSearchParamService;
 import cn.lili.modules.goods.service.GoodsService;
 import cn.lili.modules.goods.service.GoodsSkuService;
-import cn.lili.modules.goods.service.GoodsSearchParamService;
-import cn.lili.modules.goods.entity.dto.RebuildStatus;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -25,13 +25,12 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.NotEmpty;
-import org.springframework.beans.factory.annotation.Autowired;
+import jakarta.validation.constraints.NotNull;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 /**
  * 管理端,商品管理接口
@@ -43,22 +42,20 @@ import java.util.List;
 @Validated
 @Tag(name = "管理端,商品管理接口")
 @RequestMapping("/manager/goods/goods")
+@RequiredArgsConstructor
 public class GoodsManagerController {
     /**
      * 商品
      */
-    @Autowired
-    private GoodsService goodsService;
+    private final GoodsService goodsService;
     /**
      * 规格商品
      */
-    @Autowired
-    private GoodsSkuService goodsSkuService;
+    private final GoodsSkuService goodsSkuService;
     /**
      * 商品参数倒排
      */
-    @Autowired
-    private GoodsSearchParamService goodsSearchParamService;
+    private final GoodsSearchParamService goodsSearchParamService;
 
     @Operation(summary = "分页获取")
     @Parameter(name = "goodsSearchParams", description = "商品查询参数")
@@ -104,13 +101,12 @@ public class GoodsManagerController {
     @Parameter(name = "authFlag", description = "审核结果", required = true)
     @PutMapping("/auth")
     public ResultMessage<Object> auth(@RequestParam List<String> goodsIds, @RequestParam String authFlag) {
-        //校验商品是否存在
+        // 校验商品是否存在
         if (goodsService.auditGoods(goodsIds, GoodsAuthEnum.valueOf(authFlag))) {
             return ResultUtil.success();
         }
         throw new ServiceException(ResultCode.GOODS_AUTH_ERROR);
     }
-
 
     @PreventDuplicateSubmissions
     @Operation(description = "管理员上架商品")
@@ -127,16 +123,15 @@ public class GoodsManagerController {
     @Operation(description = "管理员下架商品")
     @Parameter(name = "goodsId", description = "商品ID", required = true)
     @Parameter(name = "reason", description = "下架理由", required = true)
-
     @PutMapping("/under")
-    public ResultMessage<Object> underGoods(@RequestParam List<String> goodsId, @NotEmpty(message = "下架原因不能为空") @RequestParam String reason) {
+    public ResultMessage<Object> underGoods(
+            @RequestParam List<String> goodsId, @NotEmpty(message = "下架原因不能为空") @RequestParam String reason) {
 
         if (Boolean.TRUE.equals(goodsService.managerUpdateGoodsMarketAble(goodsId, GoodsStatusEnum.DOWN, reason))) {
             return ResultUtil.success();
         }
         throw new ServiceException(ResultCode.GOODS_UNDER_ERROR);
     }
-
 
     @Operation(description = "通过id获取商品详情")
     @Parameter(name = "id", description = "商品ID", required = true)
@@ -154,11 +149,13 @@ public class GoodsManagerController {
     @Parameter(name = "skuId", description = "商品规格ID", required = true)
     @Parameter(name = "virtualSales", description = "虚拟销量", required = true)
     @PutMapping("/virtualSales/{skuId}")
-    public ResultMessage<Object> updateVirtualSales(@PathVariable String skuId,
-                                                    @NotNull(message = "虚拟销量不能为空")
-                                                    @Min(value = 0, message = "虚拟销量不能小于0")
-                                                    @Max(value = 99999999, message = "虚拟销量不能超过99999999")
-                                                    @RequestParam Integer virtualSales) {
+    public ResultMessage<Object> updateVirtualSales(
+            @PathVariable String skuId,
+            @NotNull(message = "虚拟销量不能为空")
+                    @Min(value = 0, message = "虚拟销量不能小于0")
+                    @Max(value = 99999999, message = "虚拟销量不能超过99999999")
+                    @RequestParam
+                    Integer virtualSales) {
         goodsSkuService.updateGoodsSkuVirtualSales(skuId, virtualSales);
         return ResultUtil.success();
     }
@@ -166,8 +163,10 @@ public class GoodsManagerController {
     @PreventDuplicateSubmissions
     @Operation(description = "批量设置商品虚拟销量")
     @PutMapping("/virtualSales")
-    public ResultMessage<Object> batchUpdateVirtualSales(@Valid @RequestBody GoodsVirtualSalesDTO goodsVirtualSalesDTO) {
-        goodsSkuService.batchUpdateGoodsSkuVirtualSales(goodsVirtualSalesDTO.getSkuIds(), goodsVirtualSalesDTO.getVirtualSales());
+    public ResultMessage<Object> batchUpdateVirtualSales(
+            @Valid @RequestBody GoodsVirtualSalesDTO goodsVirtualSalesDTO) {
+        goodsSkuService.batchUpdateGoodsSkuVirtualSales(
+                goodsVirtualSalesDTO.getSkuIds(), goodsVirtualSalesDTO.getVirtualSales());
         return ResultUtil.success();
     }
 
@@ -201,5 +200,4 @@ public class GoodsManagerController {
     public ResultMessage<RebuildStatus> getSearchParamRebuildStatus() {
         return ResultUtil.data(goodsSearchParamService.getRebuildStatus());
     }
-
 }

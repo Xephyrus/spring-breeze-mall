@@ -11,8 +11,8 @@ import cn.lili.common.utils.SnowFlake;
 import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.goods.entity.dos.Goods;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
-import cn.lili.modules.goods.entity.dto.GoodsOperationDTO;
 import cn.lili.modules.goods.entity.dto.GoodsMarketScheduleDTO;
+import cn.lili.modules.goods.entity.dto.GoodsOperationDTO;
 import cn.lili.modules.goods.entity.dto.GoodsSearchParams;
 import cn.lili.modules.goods.entity.dto.GoodsSkuStockDTO;
 import cn.lili.modules.goods.entity.enums.GoodsStatusEnum;
@@ -22,10 +22,10 @@ import cn.lili.modules.goods.entity.vos.GoodsSkuVO;
 import cn.lili.modules.goods.entity.vos.GoodsVO;
 import cn.lili.modules.goods.service.GoodsService;
 import cn.lili.modules.goods.service.GoodsSkuService;
-import cn.lili.modules.stock.entity.dto.StockFlowContext;
-import cn.lili.modules.stock.entity.enums.StockFlowTypeEnum;
 import cn.lili.modules.statistics.aop.PageViewPoint;
 import cn.lili.modules.statistics.aop.enums.PageViewEnum;
+import cn.lili.modules.stock.entity.dto.StockFlowContext;
+import cn.lili.modules.stock.entity.enums.StockFlowTypeEnum;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -33,17 +33,16 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.MediaType;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.MediaType;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 /**
  * 店铺端,商品接口
@@ -55,24 +54,22 @@ import java.util.stream.Collectors;
 @Slf4j
 @Tag(name = "店铺端,商品接口")
 @RequestMapping("/store/goods/goods")
+@RequiredArgsConstructor
 public class GoodsStoreController {
 
     /**
      * 商品
      */
-    @Autowired
-    private GoodsService goodsService;
+    private final GoodsService goodsService;
     /**
      * 商品sku
      */
-    @Autowired
-    private GoodsSkuService goodsSkuService;
-
+    private final GoodsSkuService goodsSkuService;
 
     @Operation(summary = "分页获取商品列表")
     @GetMapping("/list")
     public ResultMessage<IPage<Goods>> getByPage(GoodsSearchParams goodsSearchParams) {
-        //获取当前登录商家账号
+        // 获取当前登录商家账号
         String storeId = Objects.requireNonNull(UserContext.getCurrentUser()).getStoreId();
         goodsSearchParams.setStoreId(storeId);
         return ResultUtil.data(goodsService.queryByParams(goodsSearchParams));
@@ -81,7 +78,7 @@ public class GoodsStoreController {
     @Operation(summary = "获取商品数量")
     @GetMapping("/goodsNumber")
     public ResultMessage<GoodsNumVO> getGoodsNumVO(GoodsSearchParams goodsSearchParams) {
-        //获取当前登录商家账号
+        // 获取当前登录商家账号
         String storeId = Objects.requireNonNull(UserContext.getCurrentUser()).getStoreId();
         goodsSearchParams.setStoreId(storeId);
         return ResultUtil.data(goodsService.getGoodsNumVO(goodsSearchParams));
@@ -90,7 +87,7 @@ public class GoodsStoreController {
     @Operation(summary = "分页获取商品Sku列表")
     @GetMapping("/sku/list")
     public ResultMessage<IPage<GoodsSku>> getSkuByPage(GoodsSearchParams goodsSearchParams) {
-        //获取当前登录商家账号
+        // 获取当前登录商家账号
         String storeId = Objects.requireNonNull(UserContext.getCurrentUser()).getStoreId();
         goodsSearchParams.setStoreId(storeId);
         return ResultUtil.data(goodsSkuService.getGoodsSkuByPage(goodsSearchParams));
@@ -99,7 +96,7 @@ public class GoodsStoreController {
     @Operation(summary = "分页获取库存告警商品列表")
     @GetMapping("/list/stock")
     public ResultMessage<IPage<GoodsSku>> getWarningStockByPage(GoodsSearchParams goodsSearchParams) {
-        //获取当前登录商家账号
+        // 获取当前登录商家账号
         String storeId = Objects.requireNonNull(UserContext.getCurrentUser()).getStoreId();
         goodsSearchParams.setStoreId(storeId);
         goodsSearchParams.setAlertQuantity(true);
@@ -113,12 +110,16 @@ public class GoodsStoreController {
     public ResultMessage<Object> batchUpdateAlertQuantity(@RequestBody List<GoodsSkuStockDTO> updateStockList) {
         String storeId = Objects.requireNonNull(UserContext.getCurrentUser()).getStoreId();
         // 获取商品skuId集合
-        List<String> goodsSkuIds = updateStockList.stream().map(GoodsSkuStockDTO::getSkuId).collect(Collectors.toList());
+        List<String> goodsSkuIds =
+                updateStockList.stream().map(GoodsSkuStockDTO::getSkuId).collect(Collectors.toList());
         // 根据skuId集合查询商品信息
         List<GoodsSku> goodsSkuList = goodsSkuService.listByIdsAndStoreId(goodsSkuIds, storeId);
         // 过滤不符合当前店铺的商品
-        List<String> filterGoodsSkuIds = goodsSkuList.stream().map(GoodsSku::getId).collect(Collectors.toList());
-        List<GoodsSkuStockDTO> collect = updateStockList.stream().filter(i -> filterGoodsSkuIds.contains(i.getSkuId())).collect(Collectors.toList());
+        List<String> filterGoodsSkuIds =
+                goodsSkuList.stream().map(GoodsSku::getId).collect(Collectors.toList());
+        List<GoodsSkuStockDTO> collect = updateStockList.stream()
+                .filter(i -> filterGoodsSkuIds.contains(i.getSkuId()))
+                .collect(Collectors.toList());
         goodsSkuService.batchUpdateAlertQuantity(collect);
         return ResultUtil.success();
     }
@@ -129,7 +130,6 @@ public class GoodsStoreController {
         goodsSkuService.updateAlertQuantity(goodsSkuStockDTO);
         return ResultUtil.success();
     }
-
 
     @Operation(summary = "通过id获取")
     @GetMapping("/get/{id}")
@@ -150,7 +150,8 @@ public class GoodsStoreController {
 
     @Operation(summary = "修改商品")
     @PutMapping(value = "/update/{goodsId}", consumes = "application/json", produces = "application/json")
-    public ResultMessage<GoodsOperationDTO> update(@Valid @RequestBody GoodsOperationDTO goodsOperationDTO, @PathVariable String goodsId) {
+    public ResultMessage<GoodsOperationDTO> update(
+            @Valid @RequestBody GoodsOperationDTO goodsOperationDTO, @PathVariable String goodsId) {
         Goods goods = goodsService.getById(goodsId);
         if (goods == null) {
             throw new ServiceException(ResultCode.GOODS_NOT_EXIST);
@@ -199,7 +200,8 @@ public class GoodsStoreController {
     @GetMapping("/sku/{goodsId}/list")
     public ResultMessage<List<GoodsSkuVO>> getSkuByList(@PathVariable String goodsId) {
         String storeId = Objects.requireNonNull(UserContext.getCurrentUser()).getStoreId();
-        return ResultUtil.data(goodsSkuService.getGoodsSkuVOList(goodsSkuService.listByGoodsIdAndStoreId(goodsId, storeId)));
+        return ResultUtil.data(
+                goodsSkuService.getGoodsSkuVOList(goodsSkuService.listByGoodsIdAndStoreId(goodsId, storeId)));
     }
 
     /**
@@ -231,8 +233,8 @@ public class GoodsStoreController {
         }
         // 根据skuId集合查询商品信息并校验当前店铺归属
         List<GoodsSku> goodsSkuList = goodsSkuService.listByIdsAndStoreId(goodsSkuIds, storeId);
-        Map<String, String> skuGoodsIdMap = goodsSkuList.stream()
-                .collect(Collectors.toMap(GoodsSku::getId, GoodsSku::getGoodsId, (a, b) -> a));
+        Map<String, String> skuGoodsIdMap =
+                goodsSkuList.stream().collect(Collectors.toMap(GoodsSku::getId, GoodsSku::getGoodsId, (a, b) -> a));
         // 过滤不符合当前店铺的商品
         List<GoodsSkuStockDTO> collect = updateStockList.stream()
                 .filter(i -> skuGoodsIdMap.containsKey(i.getSkuId()))
@@ -265,12 +267,8 @@ public class GoodsStoreController {
         }
         String batchSn = SnowFlake.createStr("SA");
         String operator = Objects.requireNonNull(UserContext.getCurrentUser()).getUsername();
-        StockFlowContext flowContext = StockFlowContext.of(
-                StockFlowTypeEnum.MANUAL_ADJUST,
-                batchSn,
-                operator,
-                "商家修改商品库存"
-        );
+        StockFlowContext flowContext =
+                StockFlowContext.of(StockFlowTypeEnum.MANUAL_ADJUST, batchSn, operator, "商家修改商品库存");
         if (!typedList.isEmpty()) {
             goodsSkuService.updateStocksByType(typedList, flowContext);
         }
@@ -300,8 +298,9 @@ public class GoodsStoreController {
     @Parameter(name = "skuId", description = "skuId", required = true)
     @GetMapping("/sku/{goodsId}/{skuId}")
     @PageViewPoint(type = PageViewEnum.SKU, id = "#id")
-    public ResultMessage<Map<String, Object>> getSku(@NotNull(message = "商品ID不能为空") @PathVariable("goodsId") String goodsId,
-                                                     @NotNull(message = "SKU ID不能为空") @PathVariable("skuId") String skuId) {
+    public ResultMessage<Map<String, Object>> getSku(
+            @NotNull(message = "商品ID不能为空") @PathVariable("goodsId") String goodsId,
+            @NotNull(message = "SKU ID不能为空") @PathVariable("skuId") String skuId) {
         try {
             // 读取选中的列表
             Map<String, Object> map = goodsSkuService.getGoodsSkuDetail(goodsId, skuId);
@@ -313,14 +312,12 @@ public class GoodsStoreController {
             log.error(ResultCode.GOODS_ERROR.message(), e);
             return ResultUtil.error(ResultCode.GOODS_ERROR);
         }
-
     }
-
 
     @Operation(summary = "分页获取商品Sku列表")
     @GetMapping("/queryExportStock")
     public void queryExportStock(GoodsSearchParams goodsSearchParams) {
-        //获取当前登录商家账号
+        // 获取当前登录商家账号
         String storeId = Objects.requireNonNull(UserContext.getCurrentUser()).getStoreId();
         goodsSearchParams.setStoreId(storeId);
 
@@ -338,11 +335,9 @@ public class GoodsStoreController {
     @Operation(summary = "上传商品库存列表")
     @PostMapping(value = "/importStockExcel", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResultMessage<Object> importStockExcel(@RequestPart("files") MultipartFile files) {
-        //获取当前登录商家账号
+        // 获取当前登录商家账号
         String storeId = Objects.requireNonNull(UserContext.getCurrentUser()).getStoreId();
         goodsSkuService.importStock(storeId, files);
         return ResultUtil.success(ResultCode.SUCCESS);
     }
-
-
 }

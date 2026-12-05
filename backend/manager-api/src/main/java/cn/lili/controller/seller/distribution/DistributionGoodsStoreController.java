@@ -13,13 +13,12 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
-
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import java.util.List;
 import java.util.Objects;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 店铺端,分销商品接口
@@ -30,17 +29,18 @@ import java.util.Objects;
 @RestController
 @Tag(name = "店铺端,分销商品接口")
 @RequestMapping("/store/distribution/goods")
+@RequiredArgsConstructor
 public class DistributionGoodsStoreController {
 
     /**
      * 分销商品
      */
-    @Autowired
-    private DistributionGoodsService distributionGoodsService;
+    private final DistributionGoodsService distributionGoodsService;
 
     @Operation(description = "获取分销员商品列表")
     @GetMapping
-    public ResultMessage<IPage<DistributionGoodsVO>> distributionGoods(DistributionGoodsSearchParams distributionGoodsSearchParams) {
+    public ResultMessage<IPage<DistributionGoodsVO>> distributionGoods(
+            DistributionGoodsSearchParams distributionGoodsSearchParams) {
 
         return ResultUtil.data(distributionGoodsService.goodsPage(distributionGoodsSearchParams));
     }
@@ -48,8 +48,9 @@ public class DistributionGoodsStoreController {
     @Operation(description = "选择商品参与分销")
     @Parameter(name = "skuId", description = "规格ID", required = true)
     @PutMapping("/checked/{skuId}")
-    public ResultMessage<DistributionGoods> distributionCheckGoods(@NotNull(message = "规格ID不能为空") @PathVariable String skuId,
-                                                                   @NotNull(message = "佣金金额不能为空") @RequestParam Double commission) {
+    public ResultMessage<DistributionGoods> distributionCheckGoods(
+            @NotNull(message = "规格ID不能为空") @PathVariable String skuId,
+            @NotNull(message = "佣金金额不能为空") @RequestParam Double commission) {
 
         String storeId = Objects.requireNonNull(UserContext.getCurrentUser()).getStoreId();
         return ResultUtil.data(distributionGoodsService.checked(skuId, commission, storeId));
@@ -66,8 +67,8 @@ public class DistributionGoodsStoreController {
     @Operation(description = "修改分销商品佣金")
     @Parameter(name = "id", description = "分销商品ID", required = true)
     @PutMapping("/{id}/commission")
-    public ResultMessage<DistributionGoods> updateCommission(@NotNull @PathVariable String id,
-                                                             @NotNull(message = "佣金金额不能为空") @RequestParam Double commission) {
+    public ResultMessage<DistributionGoods> updateCommission(
+            @NotNull @PathVariable String id, @NotNull(message = "佣金金额不能为空") @RequestParam Double commission) {
         DistributionGoods distributionGoods = OperationalJudgment.judgment(distributionGoodsService.getById(id));
         return ResultUtil.data(distributionGoodsService.updateCommission(distributionGoods, commission));
     }
@@ -80,5 +81,4 @@ public class DistributionGoodsStoreController {
         distributionGoodsService.removeById(id);
         return ResultUtil.success();
     }
-
 }

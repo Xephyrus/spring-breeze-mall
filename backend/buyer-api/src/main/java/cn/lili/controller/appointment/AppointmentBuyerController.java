@@ -14,12 +14,11 @@ import cn.lili.modules.order.cart.service.CartService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.format.annotation.DateTimeFormat;
-import org.springframework.web.bind.annotation.*;
-
 import java.util.Date;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 买家端预约结算辅助接口（移动端）
@@ -30,18 +29,17 @@ import java.util.List;
 @RestController
 @Tag(name = "买家端,预约服务")
 @RequestMapping("/buyer/appointment")
+@RequiredArgsConstructor
 public class AppointmentBuyerController {
 
-    @Autowired
-    private AppointmentService appointmentService;
+    private final AppointmentService appointmentService;
 
-    @Autowired
-    private CartService cartService;
+    private final CartService cartService;
 
     @Operation(summary = "查询可预约时段")
     @GetMapping("/slots")
-    public ResultMessage<List<AppointmentSlotStockVO>> listSlots(@RequestParam String skuId,
-                                                                 @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") Date slotDate) {
+    public ResultMessage<List<AppointmentSlotStockVO>> listSlots(
+            @RequestParam String skuId, @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") Date slotDate) {
         return ResultUtil.data(appointmentService.listAvailableSlots(skuId, slotDate));
     }
 
@@ -69,5 +67,4 @@ public class AppointmentBuyerController {
         return ResultUtil.data(appointmentService.getBuyerOrderDetail(
                 UserContext.getCurrentUser().getId(), orderSn));
     }
-
 }

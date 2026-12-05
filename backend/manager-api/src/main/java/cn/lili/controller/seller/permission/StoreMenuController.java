@@ -5,13 +5,11 @@ import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.member.entity.vo.StoreMenuVO;
 import cn.lili.modules.member.service.StoreMenuService;
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.tags.Tag;  
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
-
+import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
-
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 管理端,菜单管理接口
@@ -23,11 +21,10 @@ import java.util.List;
 @RestController
 @Tag(name = "店铺端,菜单管理接口")
 @RequestMapping("/store/menu")
+@RequiredArgsConstructor
 public class StoreMenuController {
 
-    @Autowired
-    private StoreMenuService storeMenuService;
-
+    private final StoreMenuService storeMenuService;
 
     @Operation(description = "获取所有菜单")
     @GetMapping("/tree")

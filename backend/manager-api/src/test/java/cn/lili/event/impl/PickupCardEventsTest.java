@@ -1,9 +1,11 @@
 package cn.lili.event.impl;
 
+import static org.mockito.Mockito.*;
+
 import cn.lili.modules.member.entity.dos.MemberEvaluation;
-import cn.lili.modules.member.service.MemberService;
 import cn.lili.modules.member.entity.enums.PointSourceEnum;
 import cn.lili.modules.member.entity.enums.PointTypeEnum;
+import cn.lili.modules.member.service.MemberService;
 import cn.lili.modules.order.cart.entity.dto.TradeDTO;
 import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.order.order.service.OrderService;
@@ -17,8 +19,6 @@ import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.test.util.ReflectionTestUtils;
 
-import static org.mockito.Mockito.*;
-
 /**
  * 提货卡异步事件边界测试，防止重复自动支付，确保评价积分沿用统一配置。
  *
@@ -31,7 +31,7 @@ class PickupCardEventsTest {
      */
     @Test
     void creationEventDoesNotPayPickupAgain() {
-        OrderStatusHandlerExecute handler = new OrderStatusHandlerExecute();
+        OrderStatusHandlerExecute handler = new OrderStatusHandlerExecute(null, null, null, null);
         TradeService trades = mock(TradeService.class);
         ReflectionTestUtils.setField(handler, "tradeService", trades);
         TradeDTO trade = new TradeDTO();
@@ -47,7 +47,7 @@ class PickupCardEventsTest {
     @NullSource
     @ValueSource(strings = {"card"})
     void reviewGrantsConfiguredPointsRegardlessOfPickupCard(String pickupCardId) {
-        MemberPointExecute handler = new MemberPointExecute();
+        MemberPointExecute handler = new MemberPointExecute(null, null, null, null);
         OrderService orders = mock(OrderService.class);
         MemberService members = mock(MemberService.class);
         SettingService settings = mock(SettingService.class);
@@ -63,8 +63,9 @@ class PickupCardEventsTest {
         review.setOrderNo("order");
         review.setMemberId("member");
         handler.goodsComment(review);
-        verify(members).updateMemberPoint(17L, PointTypeEnum.INCREASE.name(), "member",
-                "客户评价，赠送积分17分", PointSourceEnum.COMMENT.name());
+        verify(members)
+                .updateMemberPoint(
+                        17L, PointTypeEnum.INCREASE.name(), "member", "客户评价，赠送积分17分", PointSourceEnum.COMMENT.name());
         verifyNoMoreInteractions(members);
         verifyNoInteractions(orders);
     }

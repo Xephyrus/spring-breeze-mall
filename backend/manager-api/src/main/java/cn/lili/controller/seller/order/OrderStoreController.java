@@ -12,8 +12,8 @@ import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.goods.service.CardKeyService;
 import cn.lili.modules.member.entity.dto.MemberAddressDTO;
 import cn.lili.modules.member.service.StoreLogisticsService;
-import cn.lili.modules.order.order.entity.dto.OrderSearchParams;
 import cn.lili.modules.order.order.entity.dto.OrderFulfillParamsDTO;
+import cn.lili.modules.order.order.entity.dto.OrderSearchParams;
 import cn.lili.modules.order.order.entity.dto.OrderVerificationConfirmDTO;
 import cn.lili.modules.order.order.entity.dto.OrderVerificationRecordSearchParams;
 import cn.lili.modules.order.order.entity.vo.OrderDetailVO;
@@ -29,18 +29,17 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.MediaType;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
-
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import java.util.List;
 import java.util.Objects;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.MediaType;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 /**
  * 店铺端,订单接口
@@ -52,36 +51,30 @@ import java.util.Objects;
 @RestController
 @RequestMapping("/store/order/order")
 @Tag(name = "店铺端,订单接口")
+@RequiredArgsConstructor
 public class OrderStoreController {
 
     /**
      * 订单
      */
-    @Autowired
-    private OrderService orderService;
+    private final OrderService orderService;
     /**
      * 订单价格
      */
-    @Autowired
-    private OrderPriceService orderPriceService;
+    private final OrderPriceService orderPriceService;
     /**
      * 物流公司
      */
-    @Autowired
-    private StoreLogisticsService storeLogisticsService;
+    private final StoreLogisticsService storeLogisticsService;
 
     /**
      * 快递
      */
-    @Autowired
-    private LogisticsService logisticsService;
+    private final LogisticsService logisticsService;
 
-    @Autowired
-    private OrderPackageService orderPackageService;
+    private final OrderPackageService orderPackageService;
 
-    @Autowired
-    private CardKeyService cardKeyService;
-
+    private final CardKeyService cardKeyService;
 
     @Operation(description = "查询订单列表")
     @GetMapping
@@ -109,8 +102,8 @@ public class OrderStoreController {
     @Operation(description = "修改收货人信息")
     @Parameter(name = "orderSn", description = "订单sn", required = true)
     @PostMapping("/update/{orderSn}/consignee")
-    public ResultMessage<Object> consignee(@NotNull(message = "参数非法") @PathVariable String orderSn,
-                                           @Valid MemberAddressDTO memberAddressDTO) {
+    public ResultMessage<Object> consignee(
+            @NotNull(message = "参数非法") @PathVariable String orderSn, @Valid MemberAddressDTO memberAddressDTO) {
         return ResultUtil.data(orderService.updateConsignee(orderSn, memberAddressDTO));
     }
 
@@ -119,8 +112,8 @@ public class OrderStoreController {
     @Parameter(name = "orderSn", description = "订单sn", required = true)
     @Parameter(name = "orderPrice", description = "订单价格", required = true)
     @PutMapping("/update/{orderSn}/price")
-    public ResultMessage<Object> updateOrderPrice(@PathVariable String orderSn,
-                                                  @NotNull(message = "订单价格不能为空") @RequestParam Double orderPrice) {
+    public ResultMessage<Object> updateOrderPrice(
+            @PathVariable String orderSn, @NotNull(message = "订单价格不能为空") @RequestParam Double orderPrice) {
         if (NumberUtil.isGreater(Convert.toBigDecimal(orderPrice), Convert.toBigDecimal(0))) {
             return ResultUtil.data(orderPriceService.updatePrice(orderSn, orderPrice));
         } else {
@@ -131,8 +124,8 @@ public class OrderStoreController {
     @PreventDuplicateSubmissions
     @Operation(description = "订单发货（整单 / 拆单 / 无需配送）")
     @PostMapping("/{orderSn}/fulfill")
-    public ResultMessage<Object> fulfill(@NotNull(message = "参数非法") @PathVariable String orderSn,
-                                         @Valid @RequestBody OrderFulfillParamsDTO params) {
+    public ResultMessage<Object> fulfill(
+            @NotNull(message = "参数非法") @PathVariable String orderSn, @Valid @RequestBody OrderFulfillParamsDTO params) {
         params.setOrderSn(orderSn);
         return ResultUtil.data(orderService.fulfillOrder(params));
     }
@@ -153,7 +146,6 @@ public class OrderStoreController {
     public ResultMessage<Object> cancel(@PathVariable String orderSn, @RequestParam String reason) {
         return ResultUtil.data(orderService.cancel(orderSn, reason));
     }
-
 
     @Operation(description = "根据核验码获取订单信息")
     @Parameter(name = "verificationCode", description = "核验码", required = true)
@@ -187,7 +179,8 @@ public class OrderStoreController {
 
     @Operation(summary = "核销记录")
     @GetMapping("/verification/records")
-    public ResultMessage<IPage<OrderVerificationRecordVO>> verificationRecords(OrderVerificationRecordSearchParams params) {
+    public ResultMessage<IPage<OrderVerificationRecordVO>> verificationRecords(
+            OrderVerificationRecordSearchParams params) {
         return ResultUtil.data(orderService.verificationRecordPage(params));
     }
 
@@ -204,16 +197,14 @@ public class OrderStoreController {
     public void downLoadDeliverExcel() {
         HttpServletResponse response = ThreadContextHolder.getHttpResponse();
         String storeId = Objects.requireNonNull(UserContext.getCurrentUser()).getStoreId();
-        //获取店铺已经选择物流公司列表
+        // 获取店铺已经选择物流公司列表
         List<String> logisticsName = storeLogisticsService.getStoreSelectedLogisticsName(storeId);
-        //下载订单批量发货Excel
+        // 下载订单批量发货Excel
         this.orderService.getBatchDeliverList(response, logisticsName);
-
     }
 
-
     @Operation(description = "上传文件进行订单批量发货")
-    @PostMapping(value="/batchDeliver", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PostMapping(value = "/batchDeliver", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @Parameter(name = "files", description = "订单批量发货文件", required = true)
     public ResultMessage<Object> batchDeliver(@RequestPart("files") MultipartFile files) {
         orderService.batchDeliver(files);
@@ -225,7 +216,7 @@ public class OrderStoreController {
     @GetMapping("/queryExportOrder")
     public void queryExportOrder(OrderSearchParams orderSearchParams) {
         HttpServletResponse response = ThreadContextHolder.getHttpResponse();
-        orderService.queryExportOrder(response,orderSearchParams);
+        orderService.queryExportOrder(response, orderSearchParams);
     }
 
     @PreventDuplicateSubmissions
@@ -233,12 +224,11 @@ public class OrderStoreController {
     @Parameter(name = "orderSn", description = "订单sn", required = true)
     @Parameter(name = "logisticsId", description = "物流公司", required = true)
     @PostMapping("/{orderSn}/createElectronicsFaceSheet")
-    public ResultMessage<Object> createElectronicsFaceSheet(@NotNull(message = "参数非法") @PathVariable String orderSn,
-                                                            @NotNull(message = "请选择物流公司") String logisticsId) {
+    public ResultMessage<Object> createElectronicsFaceSheet(
+            @NotNull(message = "参数非法") @PathVariable String orderSn, @NotNull(message = "请选择物流公司") String logisticsId) {
         return ResultUtil.data(logisticsService.labelOrder(orderSn, logisticsId));
     }
 
-    
     @Operation(description = "查看包裹列表")
     @Parameter(name = "orderSn", description = "订单sn", required = true)
     @GetMapping("/getPackage/{orderSn}")

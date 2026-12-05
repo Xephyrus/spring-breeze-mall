@@ -7,11 +7,9 @@ import cn.lili.modules.permission.service.RoleMenuService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
-
 import java.util.List;
-
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 管理端,角色菜单接口
@@ -22,9 +20,9 @@ import java.util.List;
 @RestController
 @Tag(name = "管理端,角色菜单接口")
 @RequestMapping("/manager/permission/roleMenu")
+@RequiredArgsConstructor
 public class RoleMenuManagerController {
-    @Autowired
-    private RoleMenuService roleMenuService;
+    private final RoleMenuService roleMenuService;
 
     @Operation(description = "查看某角色拥有到菜单")
     @GetMapping("/{roleId}")
@@ -41,5 +39,4 @@ public class RoleMenuManagerController {
         roleMenuService.updateRoleMenu(roleId, roleMenus);
         return ResultUtil.success();
     }
-
 }

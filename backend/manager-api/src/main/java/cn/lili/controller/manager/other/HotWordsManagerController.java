@@ -9,16 +9,15 @@ import cn.lili.modules.search.service.HotWordsHistoryService;
 import cn.lili.modules.search.service.HotWordsService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import lombok.Data;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.format.annotation.DateTimeFormat;
-import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.*;
-
 import jakarta.validation.constraints.NotNull;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
+import lombok.Data;
+import lombok.RequiredArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 管理端,热词管理
@@ -29,14 +28,12 @@ import java.util.List;
 @RestController
 @Tag(name = "管理端,热词管理")
 @RequestMapping("/manager/hotwords/hotwords")
+@RequiredArgsConstructor
 public class HotWordsManagerController {
 
-    @Autowired
-    private HotWordsService hotWordsService;
+    private final HotWordsService hotWordsService;
 
-
-    @Autowired
-    private HotWordsHistoryService hotWordsHistoryService;
+    private final HotWordsHistoryService hotWordsHistoryService;
 
     @Operation(summary = "获取热词")
     @GetMapping
@@ -78,5 +75,4 @@ class HistorySearchParams {
     @DateTimeFormat(pattern = "yyyy-MM-dd")
     @NotNull(message = "查询日期不能为空")
     private Date date;
-
 }

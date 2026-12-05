@@ -6,12 +6,11 @@ import cn.lili.modules.statistics.entity.vo.DepositBucketVO;
 import cn.lili.modules.statistics.service.DepositStatisticsService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.List;
 
 /**
  * 管理端,储值分析接口
@@ -22,10 +21,10 @@ import java.util.List;
 @Tag(name = "管理端,储值分析接口")
 @RestController
 @RequestMapping("/manager/statistics/deposit")
+@RequiredArgsConstructor
 public class DepositStatisticsManagerController {
 
-    @Autowired
-    private DepositStatisticsService depositStatisticsService;
+    private final DepositStatisticsService depositStatisticsService;
 
     @Operation(summary = "余额分布")
     @GetMapping("/balanceDistribution")

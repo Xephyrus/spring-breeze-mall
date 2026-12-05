@@ -15,8 +15,8 @@ import io.swagger.v3.oas.annotations.Parameters;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -30,11 +30,10 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @Tag(name = "买家端,收银台接口")
 @RequestMapping("/buyer/payment/cashier")
+@RequiredArgsConstructor
 public class CashierController {
 
-    @Autowired
-    private CashierSupport cashierSupport;
-
+    private final CashierSupport cashierSupport;
 
     @Parameter(name = "client", description = "客户端类型")
     @GetMapping("/tradeDetail")
@@ -44,11 +43,10 @@ public class CashierController {
         return ResultUtil.data(cashierParam);
     }
 
-
     @Parameters({
-            @Parameter(name = "paymentMethod", description = "支付方式"),
-            @Parameter(name = "paymentClient", description = "调起方式"),
-            @Parameter(name = "payParam", description = "支付参数")
+        @Parameter(name = "paymentMethod", description = "支付方式"),
+        @Parameter(name = "paymentClient", description = "调起方式"),
+        @Parameter(name = "payParam", description = "支付参数")
     })
     @GetMapping("/pay/{paymentMethod}/{paymentClient}")
     @Operation(summary = "支付")
@@ -70,12 +68,12 @@ public class CashierController {
             log.error("收银台支付错误", e);
         }
         return null;
-
-
     }
 
     @Operation(summary = "支付回调")
-    @RequestMapping(value = "/callback/{paymentMethod}", method = {RequestMethod.GET, RequestMethod.POST})
+    @RequestMapping(
+            value = "/callback/{paymentMethod}",
+            method = {RequestMethod.GET, RequestMethod.POST})
     public ResultMessage<Object> callback(HttpServletRequest request, @PathVariable String paymentMethod) {
 
         PaymentMethodEnum paymentMethodEnum = PaymentMethodEnum.valueOf(paymentMethod);
@@ -86,13 +84,14 @@ public class CashierController {
     }
 
     @Operation(summary = "支付异步通知")
-    @RequestMapping(value = "/notify/{paymentMethod}", method = {RequestMethod.GET, RequestMethod.POST})
+    @RequestMapping(
+            value = "/notify/{paymentMethod}",
+            method = {RequestMethod.GET, RequestMethod.POST})
     public void notify(HttpServletRequest request, @PathVariable String paymentMethod) {
 
         PaymentMethodEnum paymentMethodEnum = PaymentMethodEnum.valueOf(paymentMethod);
 
         cashierSupport.notify(paymentMethodEnum, request);
-
     }
 
     @Operation(summary = "查询支付结果")
@@ -101,14 +100,14 @@ public class CashierController {
         return ResultUtil.data(cashierSupport.paymentResult(payParam));
     }
 
-
     @Operation(summary = "转账异步通知")
-    @RequestMapping(value = "/transfer/notify/{paymentMethod}", method = {RequestMethod.GET, RequestMethod.POST})
+    @RequestMapping(
+            value = "/transfer/notify/{paymentMethod}",
+            method = {RequestMethod.GET, RequestMethod.POST})
     public void transferNotifyUrl(HttpServletRequest request, @PathVariable String paymentMethod) {
 
         PaymentMethodEnum paymentMethodEnum = PaymentMethodEnum.valueOf(paymentMethod);
 
         cashierSupport.transferNotify(paymentMethodEnum, request);
-
     }
 }

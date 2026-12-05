@@ -1,5 +1,12 @@
 package cn.lili.event.impl;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
+
 import cn.lili.message.MemberMessageOrchestrator;
 import cn.lili.modules.member.entity.dos.Member;
 import cn.lili.modules.member.entity.dto.MemberPointMessage;
@@ -16,20 +23,12 @@ import cn.lili.modules.order.order.entity.vo.OrderDetailVO;
 import cn.lili.modules.order.order.service.OrderService;
 import cn.lili.modules.wallet.entity.dto.MemberWithdrawalMessage;
 import cn.lili.modules.wallet.entity.enums.WithdrawStatusEnum;
+import java.util.Date;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.test.util.ReflectionTestUtils;
-
-import java.util.Date;
-import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatCode;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
-import static org.mockito.Mockito.when;
 
 /**
  * 事件到消息编排器的映射执行器
@@ -46,7 +45,7 @@ class MemberMessageOrchestratorExecuteTest {
      */
     @BeforeEach
     void setUp() {
-        execute = new MemberMessageOrchestratorExecute();
+        execute = new MemberMessageOrchestratorExecute(null, null, null);
         orchestrator = mock(MemberMessageOrchestrator.class);
         orderService = mock(OrderService.class);
         memberService = mock(MemberService.class);
@@ -107,7 +106,8 @@ class MemberMessageOrchestratorExecuteTest {
         NoticeMessageDTO dto = captor.getValue();
         assertThat(dto.getNoticeMessageNodeEnum()).isEqualTo(NoticeMessageNodeEnum.ORDER_DELIVER);
         assertThat(dto.getMemberId()).isEqualTo("m1");
-        assertThat(dto.getParameter()).containsEntry("order_sn", "SN123")
+        assertThat(dto.getParameter())
+                .containsEntry("order_sn", "SN123")
                 .containsEntry("logistics_no", "SF001")
                 .containsEntry("goods", "手机")
                 .containsEntry("store_name", "旗舰店");
@@ -146,8 +146,7 @@ class MemberMessageOrchestratorExecuteTest {
         verify(orchestrator).orchestrate(captor.capture());
         NoticeMessageDTO dto = captor.getValue();
         assertThat(dto.getNoticeMessageNodeEnum()).isEqualTo(NoticeMessageNodeEnum.AFTER_SALE_AUDIT);
-        assertThat(dto.getParameter()).containsEntry("audit_result", "审核未通过")
-                .containsEntry("after_sale_sn", "AS001");
+        assertThat(dto.getParameter()).containsEntry("audit_result", "审核未通过").containsEntry("after_sale_sn", "AS001");
         assertThat(dto.getPage()).isEqualTo("pages/order/afterSales/applyDetail?sn=AS001");
     }
 
@@ -171,7 +170,8 @@ class MemberMessageOrchestratorExecuteTest {
         verify(orchestrator).orchestrate(captor.capture());
         NoticeMessageDTO dto = captor.getValue();
         assertThat(dto.getNoticeMessageNodeEnum()).isEqualTo(NoticeMessageNodeEnum.POINT_CHANGE);
-        assertThat(dto.getParameter()).containsEntry("current_point", "100")
+        assertThat(dto.getParameter())
+                .containsEntry("current_point", "100")
                 .containsEntry("income_points", "5")
                 .containsEntry("expenditure_points", "0");
         assertThat(dto.getPage()).isEqualTo("pages/mine/point/myPoint");
@@ -213,8 +213,7 @@ class MemberMessageOrchestratorExecuteTest {
         verify(orchestrator).orchestrate(captor.capture());
         NoticeMessageDTO dto = captor.getValue();
         assertThat(dto.getNoticeMessageNodeEnum()).isEqualTo(NoticeMessageNodeEnum.WALLET_WITHDRAWAL_AUDIT_ERROR);
-        assertThat(dto.getParameter()).containsEntry("audit_result", "审核未通过")
-                .containsEntry("price", "10.0");
+        assertThat(dto.getParameter()).containsEntry("audit_result", "审核未通过").containsEntry("price", "10.0");
         assertThat(dto.getPage()).isEqualTo("pages/mine/deposit/withdrawApply");
     }
 

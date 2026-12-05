@@ -1,12 +1,12 @@
 package cn.lili.trigger;
 
-import cn.lili.common.utils.JsonUtil;
 import cn.lili.cache.Cache;
+import cn.lili.common.utils.JsonUtil;
+import cn.lili.common.utils.SpringContextUtil;
 import cn.lili.trigger.model.TimeTriggerMsg;
 import cn.lili.trigger.util.DelayQueueTools;
-import cn.lili.common.utils.SpringContextUtil;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 /**
@@ -17,13 +17,16 @@ import org.springframework.stereotype.Component;
  */
 @Component
 @Slf4j
+@RequiredArgsConstructor
 public class TimeTriggerConsumer {
-    @Autowired
-    private Cache<Object> cache;
+    private final Cache<Object> cache;
 
     public void onMessage(TimeTriggerMsg timeTriggerMsg) {
         try {
-            String key = DelayQueueTools.generateKey(timeTriggerMsg.getTriggerExecutor(), timeTriggerMsg.getTriggerTime(), timeTriggerMsg.getUniqueKey());
+            String key = DelayQueueTools.generateKey(
+                    timeTriggerMsg.getTriggerExecutor(),
+                    timeTriggerMsg.getTriggerTime(),
+                    timeTriggerMsg.getUniqueKey());
 
             if (cache.get(key) == null) {
                 log.info("执行器执行被取消：{} | 任务标识：{}", timeTriggerMsg.getTriggerExecutor(), timeTriggerMsg.getUniqueKey());
@@ -35,12 +38,11 @@ public class TimeTriggerConsumer {
 
             cache.remove(key);
 
-            TimeTriggerExecutor executor = (TimeTriggerExecutor) SpringContextUtil.getBean(timeTriggerMsg.getTriggerExecutor());
+            TimeTriggerExecutor executor =
+                    (TimeTriggerExecutor) SpringContextUtil.getBean(timeTriggerMsg.getTriggerExecutor());
             executor.execute(timeTriggerMsg.getParam());
         } catch (Exception e) {
             log.error("mq延时任务异常", e);
         }
-
     }
-
 }

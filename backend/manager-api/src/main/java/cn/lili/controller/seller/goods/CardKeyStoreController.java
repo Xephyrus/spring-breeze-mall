@@ -13,7 +13,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -36,10 +36,10 @@ import org.springframework.web.multipart.MultipartFile;
 @RestController
 @Tag(name = "店铺端,卡密管理")
 @RequestMapping("/store/goods/card-key")
+@RequiredArgsConstructor
 public class CardKeyStoreController {
 
-    @Autowired
-    private CardKeyService cardKeyService;
+    private final CardKeyService cardKeyService;
 
     /**
      * 动态生成 Excel 模板，仅表头「卡号」「卡密」。
@@ -55,8 +55,8 @@ public class CardKeyStoreController {
      */
     @Operation(summary = "批量导入卡密")
     @PostMapping(value = "/import", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResultMessage<CardKeyImportResultVO> importCardKeys(@RequestParam String skuId,
-                                                               @RequestParam("file") MultipartFile file) {
+    public ResultMessage<CardKeyImportResultVO> importCardKeys(
+            @RequestParam String skuId, @RequestParam("file") MultipartFile file) {
         return ResultUtil.data(cardKeyService.importExcel(skuId, file));
     }
 

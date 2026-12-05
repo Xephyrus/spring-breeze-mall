@@ -16,13 +16,12 @@ import cn.lili.modules.promotion.service.SeckillService;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
-
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 店铺端,秒杀活动接口
@@ -33,13 +32,11 @@ import java.util.stream.Collectors;
 @RestController
 @Tag(name = "店铺端,秒杀活动接口")
 @RequestMapping("/store/promotion/seckill")
+@RequiredArgsConstructor
 public class SeckillStoreController {
-    @Autowired
-    private SeckillService seckillService;
-    @Autowired
-    private SeckillApplyService seckillApplyService;
-    @Autowired
-    private GoodsSkuService goodsSkuService;
+    private final SeckillService seckillService;
+    private final SeckillApplyService seckillApplyService;
+    private final GoodsSkuService goodsSkuService;
 
     @GetMapping
     @Operation(description = "获取秒杀活动列表")
@@ -54,7 +51,10 @@ public class SeckillStoreController {
         String storeId = Objects.requireNonNull(UserContext.getCurrentUser()).getStoreId();
         queryParam.setStoreId(storeId);
         IPage<SeckillApply> seckillPage = seckillApplyService.getSeckillApplyPage(queryParam, pageVo);
-        List<String> skuIds = seckillPage.getRecords().stream().map(SeckillApply::getSkuId).filter(Objects::nonNull).collect(Collectors.toList());
+        List<String> skuIds = seckillPage.getRecords().stream()
+                .map(SeckillApply::getSkuId)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
         if (!skuIds.isEmpty()) {
             Map<String, GoodsSku> skuMap = goodsSkuService.getGoodsSkuByIdFromCache(skuIds).stream()
                     .collect(Collectors.toMap(GoodsSku::getId, sku -> sku, (a, b) -> a));
@@ -85,7 +85,8 @@ public class SeckillStoreController {
 
     @PostMapping(path = "/apply/{seckillId}", consumes = "application/json", produces = "application/json")
     @Operation(description = "添加秒杀活动申请")
-    public ResultMessage<String> addSeckillApply(@PathVariable String seckillId, @RequestBody List<SeckillApplyVO> applyVos) {
+    public ResultMessage<String> addSeckillApply(
+            @PathVariable String seckillId, @RequestBody List<SeckillApplyVO> applyVos) {
         String storeId = Objects.requireNonNull(UserContext.getCurrentUser()).getStoreId();
         seckillApplyService.addSeckillApply(seckillId, storeId, applyVos);
         return ResultUtil.success();
@@ -98,6 +99,4 @@ public class SeckillStoreController {
         seckillApplyService.removeSeckillApply(seckillId, id);
         return ResultUtil.success();
     }
-
-
 }

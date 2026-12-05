@@ -15,11 +15,10 @@ import cn.lili.modules.order.order.service.OrderService;
 import cn.lili.modules.order.order.service.TradeService;
 import cn.lili.modules.order.trade.entity.enums.AfterSaleStatusEnum;
 import cn.lili.modules.payment.entity.enums.PaymentMethodEnum;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-
 import java.util.List;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
 
 /**
  * 订单状态处理类
@@ -29,17 +28,13 @@ import java.util.List;
  **/
 @Service
 @Slf4j
+@RequiredArgsConstructor
 public class OrderStatusHandlerExecute implements TradeEvent, AfterSaleStatusChangeEvent {
 
-
-    @Autowired
-    private TradeService tradeService;
-    @Autowired
-    private OrderItemService orderItemService;
-    @Autowired
-    private OrderService orderService;
-    @Autowired
-    private AfterSaleService afterSaleService;
+    private final TradeService tradeService;
+    private final OrderItemService orderItemService;
+    private final OrderService orderService;
+    private final AfterSaleService afterSaleService;
 
     @Override
     public void orderCreate(TradeDTO tradeDTO) {
@@ -54,7 +49,6 @@ public class OrderStatusHandlerExecute implements TradeEvent, AfterSaleStatusCha
             }
             tradeService.payTrade(tradeDTO.getSn(), paymentMethod, "-1");
         }
-
     }
 
     @Override
@@ -71,12 +65,12 @@ public class OrderStatusHandlerExecute implements TradeEvent, AfterSaleStatusCha
             orderItem.setRefundPrice(CurrencyUtil.add(afterSale.getActualRefundPrice(), orderItem.getRefundPrice()));
             orderItemService.updateByAfterSale(orderItem);
 
-            //循环订单货物，判断是否已经全部售后
+            // 循环订单货物，判断是否已经全部售后
             // 总退货数量
             int returnCount = 0;
             // 总购买数量
             int deliverCount = 0;
-            //获取订单货物已完成售后的数量
+            // 获取订单货物已完成售后的数量
             AfterSaleSearchParams saleSearchParams = new AfterSaleSearchParams();
             saleSearchParams.setOrderSn(afterSale.getOrderSn());
             saleSearchParams.setServiceStatus(AfterSaleStatusEnum.COMPLETE.name());
@@ -84,12 +78,11 @@ public class OrderStatusHandlerExecute implements TradeEvent, AfterSaleStatusCha
             for (AfterSale sale : afterSales) {
                 returnCount += sale.getNum();
             }
-            //订单货物购买总数
+            // 订单货物购买总数
             deliverCount = order.getGoodsNum();
             if (returnCount == deliverCount) {
-                orderService.systemCancel(afterSale.getOrderSn(),"订单货物全部退款",false);
+                orderService.systemCancel(afterSale.getOrderSn(), "订单货物全部退款", false);
             }
-
         }
     }
 }

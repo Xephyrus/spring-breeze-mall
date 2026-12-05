@@ -6,16 +6,13 @@ import cn.lili.common.vo.ResultMessage;
 import cn.lili.common.vo.SearchVO;
 import cn.lili.modules.system.entity.dos.ServiceNotice;
 import cn.lili.modules.system.service.ServiceNoticeService;
-import io.swagger.v3.oas.annotations.Parameter;
-
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
-
 import java.util.List;
-
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 管理端,服务订阅消息接口
@@ -26,9 +23,9 @@ import java.util.List;
 @RestController
 @Tag(name = "管理端,服务订阅消息接口")
 @RequestMapping("/manager/message/serviceNotice")
+@RequiredArgsConstructor
 public class ServiceNoticeManagerController {
-    @Autowired
-    private ServiceNoticeService serviceNoticeService;
+    private final ServiceNoticeService serviceNoticeService;
 
     @Operation(summary = "查看服务订阅消息详情")
     @Parameter(name = "id", description = "服务订阅消息ID", required = true)
@@ -43,9 +40,7 @@ public class ServiceNoticeManagerController {
     @Parameter(name = "searchVo", description = "分页查询参数")
     @Parameter(name = "page", description = "分页参数")
     @GetMapping("/page")
-    public ResultMessage<IPage<ServiceNotice>> getByPage(ServiceNotice entity,
-                                                         SearchVO searchVo,
-                                                         PageVO page) {
+    public ResultMessage<IPage<ServiceNotice>> getByPage(ServiceNotice entity, SearchVO searchVo, PageVO page) {
         return ResultUtil.data(serviceNoticeService.getByPage(entity, searchVo, page));
     }
 
@@ -53,7 +48,7 @@ public class ServiceNoticeManagerController {
     @Parameter(name = "serviceNotice", description = "服务订阅消息实体", required = true)
     @PostMapping
     public ResultMessage<ServiceNotice> save(ServiceNotice serviceNotice) {
-        //标记平台消息
+        // 标记平台消息
         serviceNotice.setStoreId("-1");
         serviceNoticeService.saveOrUpdate(serviceNotice);
         return ResultUtil.data(serviceNotice);
