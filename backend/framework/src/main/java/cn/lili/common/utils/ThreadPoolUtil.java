@@ -1,9 +1,7 @@
 package cn.lili.common.utils;
 
-import cn.hutool.core.thread.ThreadFactoryBuilder;
-import lombok.extern.slf4j.Slf4j;
-
 import java.util.concurrent.*;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * 通用业务线程池工具类
@@ -24,6 +22,7 @@ public class ThreadPoolUtil {
      * 核心线程数：根据 CPU 核心数自适应（最小为 8，最大为 CPU 核心数 * 2）
      */
     private static final int CPU_CORES = Runtime.getRuntime().availableProcessors();
+
     private static final int CORE_POOL_SIZE = Math.max(8, CPU_CORES);
 
     /**
@@ -50,38 +49,39 @@ public class ThreadPoolUtil {
             KEEP_ALIVE_SECONDS,
             TimeUnit.SECONDS,
             new LinkedBlockingQueue<>(QUEUE_CAPACITY),
-            ThreadFactoryBuilder.create()
-                    .setNamePrefix("lili-common-pool-")
-                    .setDaemon(false)
-                    .setUncaughtExceptionHandler((thread, throwable) ->
-                            log.error("线程 [{}] 执行任务发生未捕获异常", thread.getName(), throwable)
-                    )
-                    .build(),
+            Threads.namedFactory(
+                    "lili-common-pool-",
+                    false,
+                    (thread, throwable) -> log.error("线程 [{}] 执行任务发生未捕获异常", thread.getName(), throwable)),
             new RejectedExecutionHandler() {
                 private final RejectedExecutionHandler fallback = new ThreadPoolExecutor.CallerRunsPolicy();
 
                 @Override
                 public void rejectedExecution(Runnable r, ThreadPoolExecutor executor) {
-                    log.warn("ThreadPoolUtil 达到饱和阈值！当前 poolSize={}, activeCount={}, queueSize={}. 触发 CallerRunsPolicy 回退主线程执行",
-                            executor.getPoolSize(), executor.getActiveCount(), executor.getQueue().size());
+                    log.warn(
+                            "ThreadPoolUtil 达到饱和阈值！当前 poolSize={}, activeCount={}, queueSize={}. 触发 CallerRunsPolicy 回退主线程执行",
+                            executor.getPoolSize(),
+                            executor.getActiveCount(),
+                            executor.getQueue().size());
                     fallback.rejectedExecution(r, executor);
                 }
-            }
-    );
+            });
 
     static {
         // 预热核心线程
         COMMON_POOL.prestartAllCoreThreads();
 
         // 注册 JVM 关闭钩子进行优雅停机
-        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
-            log.info("JVM 开始关闭，准备停止 ThreadPoolUtil 线程池...");
-            shutdown();
-        }, "lili-threadpool-shutdown-hook"));
+        Runtime.getRuntime()
+                .addShutdownHook(new Thread(
+                        () -> {
+                            log.info("JVM 开始关闭，准备停止 ThreadPoolUtil 线程池...");
+                            shutdown();
+                        },
+                        "lili-threadpool-shutdown-hook"));
     }
 
-    private ThreadPoolUtil() {
-    }
+    private ThreadPoolUtil() {}
 
     /**
      * 提交异步无返回值任务

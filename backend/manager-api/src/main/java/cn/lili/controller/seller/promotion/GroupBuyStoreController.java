@@ -1,6 +1,5 @@
 package cn.lili.controller.seller.promotion;
 
-import cn.hutool.core.util.ArrayUtil;
 import cn.lili.common.enums.PromotionTypeEnum;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.enums.ResultUtil;
@@ -8,6 +7,7 @@ import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.OperationalJudgment;
 import cn.lili.common.security.context.UserContext;
+import cn.lili.common.utils.CollUtils;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
@@ -121,7 +121,7 @@ public class GroupBuyStoreController {
             List<String> skuIds = groupBuy.getPromotionGoodsList().stream()
                     .map(PromotionGoods::getSkuId)
                     .collect(Collectors.toList());
-            groupBuy.setScopeId(ArrayUtil.join(skuIds.toArray(), ","));
+            groupBuy.setScopeId(CollUtils.join(java.util.Arrays.asList(skuIds.toArray()), ","));
         } else {
             groupBuy.setScopeId(null);
         }

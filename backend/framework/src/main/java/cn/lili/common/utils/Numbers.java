@@ -167,6 +167,91 @@ public final class Numbers {
         return result.toArray(new Integer[0]);
     }
 
+    /**
+     * 是否大于。
+     *
+     * @param left  左值
+     * @param right 右值
+     * @return 是否大于
+     */
+    public static boolean isGreater(Number left, Number right) {
+        if (left == null || right == null) {
+            return false;
+        }
+        return toBigDecimal(left).compareTo(toBigDecimal(right)) > 0;
+    }
+
+    /**
+     * 解析 int；无法解析时抛 IllegalArgumentException（查询参数非法应当立刻暴露）。
+     *
+     * @param text 文本
+     * @return 结果
+     */
+    public static int parseInt(String text) {
+        Integer parsed = toInt(text);
+        if (parsed == null) {
+            throw new IllegalArgumentException("无法解析为整数: " + text);
+        }
+        return parsed;
+    }
+
+    /**
+     * 是否为整数（含负数、数字字符串）。
+     *
+     * @param value 值
+     * @return 是否整数
+     */
+    public static boolean isInteger(Object value) {
+        if (value == null) {
+            return false;
+        }
+        if (value instanceof Integer || value instanceof Long || value instanceof Short) {
+            return true;
+        }
+        String text = value.toString().trim();
+        if (text.isEmpty()) {
+            return false;
+        }
+        return text.matches("[-+]?\\d+");
+    }
+
+    /**
+     * 相加。
+     *
+     * @param values 数值
+     * @return 结果
+     */
+    public static double add(Number... values) {
+        double total = 0D;
+        if (values != null) {
+            for (Number value : values) {
+                if (value != null) {
+                    total += value.doubleValue();
+                }
+            }
+        }
+        return total;
+    }
+
+    /**
+     * 相乘。
+     *
+     * @param values 数值
+     * @return 结果
+     */
+    public static double mul(Number... values) {
+        double total = 1D;
+        if (values != null) {
+            for (Number value : values) {
+                if (value == null) {
+                    return 0D;
+                }
+                total *= value.doubleValue();
+            }
+        }
+        return total;
+    }
+
     private static Long parseLong(Object value) {
         if (value == null) {
             return null;

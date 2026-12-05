@@ -1,6 +1,5 @@
 package cn.lili.controller.manager.order;
 
-import cn.hutool.core.util.NumberUtil;
 import cn.lili.common.aop.annotation.PreventDuplicateSubmissions;
 import cn.lili.common.context.ThreadContextHolder;
 import cn.lili.common.enums.ResultCode;
@@ -102,7 +101,7 @@ public class OrderManagerController {
     @PutMapping("/update/{orderSn}/price")
     public ResultMessage<Order> updateOrderPrice(
             @PathVariable String orderSn, @NotNull(message = "订单价格不能为空") @RequestParam Double price) {
-        if (NumberUtil.isGreater(Numbers.toBigDecimal(price), Numbers.toBigDecimal(0))) {
+        if (Numbers.isGreater(Numbers.toBigDecimal(price), Numbers.toBigDecimal(0))) {
             return ResultUtil.data(orderPriceService.updatePrice(orderSn, price));
         } else {
             return ResultUtil.error(ResultCode.ORDER_PRICE_ERROR);

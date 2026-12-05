@@ -1,8 +1,8 @@
 package cn.lili.modules.goods.support;
 
-import cn.hutool.core.util.NumberUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.utils.Numbers;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.entity.dto.GoodsSearchParams;
 import cn.lili.modules.goods.entity.dto.GoodsSkuStockDTO;
@@ -142,7 +142,7 @@ public class GoodsSkuStockExcelSupport {
                 log.error(getCellValue(row.getCell(3)));
                 if (!"加".equals(getCellValue(row.getCell(2))) && !"减".equals(getCellValue(row.getCell(2)))) {
                     throw new ServiceException(ResultCode.GOODS_STOCK_IMPORT_ERROR, "修改方向数据必须填写“加”或者“减”");
-                } else if (!NumberUtil.isInteger(getCellValue(row.getCell(3)))
+                } else if (!Numbers.isInteger(getCellValue(row.getCell(3)))
                         || Integer.parseInt(getCellValue(row.getCell(3))) < 0) {
                     throw new ServiceException(ResultCode.GOODS_STOCK_IMPORT_ERROR, "库存必须为正整数");
                 } else if (this.goodsSkuMapper.selectCount(new LambdaQueryWrapper<GoodsSku>()

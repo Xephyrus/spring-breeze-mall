@@ -1,8 +1,8 @@
 package cn.lili.modules.appointment.support;
 
-import cn.hutool.core.util.NumberUtil;
 import cn.lili.common.utils.CollUtils;
 import cn.lili.common.utils.DateUtil;
+import cn.lili.common.utils.Numbers;
 import cn.lili.common.utils.Strings;
 import cn.lili.modules.appointment.entity.dos.AppointmentGoodsExt;
 import cn.lili.modules.appointment.entity.dos.AppointmentSlotTemplate;
@@ -91,7 +91,7 @@ public final class AppointmentGoodsPublishSupport {
                     "bookableWeekdays",
                     Arrays.stream(ext.getCustomWeekdays().split(","))
                             .filter(Strings::isNotBlank)
-                            .map(s -> NumberUtil.parseInt(s.trim()))
+                            .map(s -> Numbers.parseInt(s.trim()))
                             .collect(Collectors.toList()));
         }
         map.put("advanceMode", ext.getAdvanceBookingMode());
@@ -266,7 +266,7 @@ public final class AppointmentGoodsPublishSupport {
         if (value == null || Strings.isBlank(String.valueOf(value))) {
             return null;
         }
-        return NumberUtil.parseInt(String.valueOf(value));
+        return Numbers.parseInt(String.valueOf(value));
     }
 
     private static Boolean boolVal(Object value, boolean defaultVal) {

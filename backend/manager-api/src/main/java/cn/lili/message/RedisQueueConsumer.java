@@ -1,16 +1,9 @@
 package cn.lili.message;
 
-import cn.hutool.core.thread.ThreadFactoryBuilder;
 import cn.lili.common.properties.RocketmqCustomProperties;
 import cn.lili.common.utils.JsonUtil;
+import cn.lili.common.utils.Threads;
 import jakarta.annotation.PreDestroy;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.boot.context.event.ApplicationReadyEvent;
-import org.springframework.context.event.EventListener;
-import org.springframework.data.redis.core.StringRedisTemplate;
-import org.springframework.stereotype.Component;
-
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -21,6 +14,12 @@ import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.event.EventListener;
+import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.stereotype.Component;
 
 /**
  * 后台 Redis 队列消费者，使用 BRPOP 持续拉取消息。
@@ -45,18 +44,16 @@ public class RedisQueueConsumer {
             0L,
             TimeUnit.MILLISECONDS,
             new LinkedBlockingQueue<>(10),
-            ThreadFactoryBuilder.create()
-                    .setNamePrefix("lili-redis-consumer-")
-                    .setDaemon(true)
-                    .setUncaughtExceptionHandler((t, e) -> log.error("Redis 消费线程 [{}] 发生未捕获异常", t.getName(), e))
-                    .build(),
-            new ThreadPoolExecutor.AbortPolicy()
-    );
+            Threads.namedFactory(
+                    "lili-redis-consumer-", true, (t, e) -> log.error("Redis 消费线程 [{}] 发生未捕获异常", t.getName(), e)),
+            new ThreadPoolExecutor.AbortPolicy());
+
     private final AtomicBoolean running = new AtomicBoolean(false);
 
-    public RedisQueueConsumer(StringRedisTemplate stringRedisTemplate,
-                              RocketmqCustomProperties properties,
-                              MessageDispatcher messageDispatcher) {
+    public RedisQueueConsumer(
+            StringRedisTemplate stringRedisTemplate,
+            RocketmqCustomProperties properties,
+            MessageDispatcher messageDispatcher) {
         this.stringRedisTemplate = stringRedisTemplate;
         this.properties = properties;
         this.messageDispatcher = messageDispatcher;
@@ -136,15 +133,16 @@ public class RedisQueueConsumer {
         while (running.get()) {
             try {
                 long now = Instant.now().getEpochSecond();
-                Set<String> readyMessages = stringRedisTemplate.opsForZSet()
-                        .rangeByScore(LiliMessageTemplate.DELAY_KEY, 0, now, 0, 20);
+                Set<String> readyMessages =
+                        stringRedisTemplate.opsForZSet().rangeByScore(LiliMessageTemplate.DELAY_KEY, 0, now, 0, 20);
                 if (readyMessages != null) {
                     for (String json : readyMessages) {
                         Long removed = stringRedisTemplate.opsForZSet().remove(LiliMessageTemplate.DELAY_KEY, json);
                         if (removed != null && removed > 0) {
                             QueueMessage message = JsonUtil.parseObject(json, QueueMessage.class);
                             if (message != null && message.getTopic() != null) {
-                                stringRedisTemplate.opsForList()
+                                stringRedisTemplate
+                                        .opsForList()
                                         .leftPush(LiliMessageTemplate.QUEUE_PREFIX + message.getTopic(), json);
                             }
                         }
@@ -185,13 +183,20 @@ public class RedisQueueConsumer {
                 long delaySeconds = getRetryDelaySeconds(retryCount + 1);
                 double score = Instant.now().getEpochSecond() + delaySeconds;
                 stringRedisTemplate.opsForZSet().add(LiliMessageTemplate.DELAY_KEY, retryJson, score);
-                log.warn("message dispatch failed, scheduled retry: topic={}, tag={}, retryCount={}, delaySeconds={}",
-                        message.getTopic(), message.getTag(), message.getRetryCount(), delaySeconds);
+                log.warn(
+                        "message dispatch failed, scheduled retry: topic={}, tag={}, retryCount={}, delaySeconds={}",
+                        message.getTopic(),
+                        message.getTag(),
+                        message.getRetryCount(),
+                        delaySeconds);
             } else {
                 String failedJson = JsonUtil.toJson(message);
                 stringRedisTemplate.opsForList().leftPush(FAILED_KEY, failedJson);
-                log.error("message exceeded max retry limit ({}), moved to dead letter queue: topic={}, tag={}",
-                        MAX_RETRY_COUNT, message.getTopic(), message.getTag());
+                log.error(
+                        "message exceeded max retry limit ({}), moved to dead letter queue: topic={}, tag={}",
+                        MAX_RETRY_COUNT,
+                        message.getTopic(),
+                        message.getTag());
             }
         } catch (Exception ex) {
             log.error("handleFailure execute error, fallback pushing to failed queue", ex);

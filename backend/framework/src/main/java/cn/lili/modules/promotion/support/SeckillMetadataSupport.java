@@ -1,6 +1,6 @@
 package cn.lili.modules.promotion.support;
 
-import cn.hutool.core.util.ArrayUtil;
+import cn.lili.common.utils.CollUtils;
 import cn.lili.common.utils.DateUtil;
 import cn.lili.modules.promotion.entity.dos.Seckill;
 import cn.lili.modules.promotion.entity.dos.SeckillApply;
@@ -89,8 +89,10 @@ public class SeckillMetadataSupport {
     @Transactional(rollbackFor = Exception.class)
     public void syncSeckillScope(Seckill seckill, List<SeckillApply> seckillApplies) {
         if (seckillApplies != null && !seckillApplies.isEmpty()) {
-            seckill.setScopeId(ArrayUtil.join(
-                    seckillApplies.stream().map(SeckillApply::getSkuId).toArray(), ","));
+            seckill.setScopeId(CollUtils.join(
+                    java.util.Arrays.asList(
+                            seckillApplies.stream().map(SeckillApply::getSkuId).toArray()),
+                    ","));
             UpdateWrapper<Seckill> updateWrapper = new UpdateWrapper<>();
             updateWrapper.eq("id", seckill.getId());
             updateWrapper.set("scope_id", seckill.getScopeId());
