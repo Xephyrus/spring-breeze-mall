@@ -1,7 +1,7 @@
 package cn.lili.modules.payment.kit.plugin.wechat;
 
-import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.CurrencyUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.SnowFlake;
 import cn.lili.common.utils.StringUtils;
 import cn.lili.modules.connect.entity.Connect;
@@ -36,16 +36,15 @@ import com.wechat.pay.java.core.notification.NotificationConfig;
 import com.wechat.pay.java.core.notification.NotificationParser;
 import com.wechat.pay.java.core.notification.RequestParam;
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
-
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.ArrayList;
 import java.util.List;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
 
 /**
  * 微信商家转账（提现）支持组件
@@ -56,19 +55,16 @@ import java.util.List;
  */
 @Slf4j
 @Component
+@RequiredArgsConstructor
 public class WechatTransferSupport {
 
-    @Autowired
-    private SettingService settingService;
+    private final SettingService settingService;
 
-    @Autowired
-    private ConnectService connectService;
+    private final ConnectService connectService;
 
-    @Autowired
-    private MemberWithdrawApplyService memberWithdrawApplyService;
+    private final MemberWithdrawApplyService memberWithdrawApplyService;
 
-    @Autowired
-    private WechatConfigSupport wechatConfigSupport;
+    private final WechatConfigSupport wechatConfigSupport;
 
     /**
      * 发起微信商家转账到零钱（会员提现）
@@ -81,19 +77,26 @@ public class WechatTransferSupport {
     public TransferResultDTO transfer(MemberWithdrawApply memberWithdrawApply, String notifyUrl) {
         try {
             // 获取提现配置
-            WithdrawalSetting withdrawalSetting = new Gson().fromJson(
-                    settingService.get(SettingEnum.WITHDRAWAL_SETTING.name()).getSettingValue(),
-                    WithdrawalSetting.class
-            );
+            WithdrawalSetting withdrawalSetting = new Gson()
+                    .fromJson(
+                            settingService
+                                    .get(SettingEnum.WITHDRAWAL_SETTING.name())
+                                    .getSettingValue(),
+                            WithdrawalSetting.class);
             if (withdrawalSetting == null || StringUtils.isEmpty(withdrawalSetting.getWechatAppId())) {
-                return TransferResultDTO.builder().result(false).response("微信提现配置缺失：wechatAppId").build();
+                return TransferResultDTO.builder()
+                        .result(false)
+                        .response("微信提现配置缺失：wechatAppId")
+                        .build();
             }
 
             // 获取用户 OPENID 渠道来源
-            WechatConnectSetting wechatConnectSetting = new Gson().fromJson(
-                    settingService.get(SettingEnum.WECHAT_CONNECT.name()).getSettingValue(),
-                    WechatConnectSetting.class
-            );
+            WechatConnectSetting wechatConnectSetting = new Gson()
+                    .fromJson(
+                            settingService
+                                    .get(SettingEnum.WECHAT_CONNECT.name())
+                                    .getSettingValue(),
+                            WechatConnectSetting.class);
             String source = "";
             for (WechatConnectSettingItem item : wechatConnectSetting.getWechatConnectSettingItems()) {
                 if (item.getAppId().equals(withdrawalSetting.getWechatAppId())) {
@@ -117,14 +120,15 @@ public class WechatTransferSupport {
             }
 
             // 获取用户 openId
-            Connect connect = connectService.queryConnect(
-                    ConnectQueryDTO.builder()
-                            .userId(memberWithdrawApply.getMemberId())
-                            .unionType(source)
-                            .build()
-            );
+            Connect connect = connectService.queryConnect(ConnectQueryDTO.builder()
+                    .userId(memberWithdrawApply.getMemberId())
+                    .unionType(source)
+                    .build());
             if (connect == null || StringUtils.isEmpty(connect.getUnionId())) {
-                return TransferResultDTO.builder().result(false).response("未获取到用户微信OpenId").build();
+                return TransferResultDTO.builder()
+                        .result(false)
+                        .response("未获取到用户微信OpenId")
+                        .build();
             }
 
             WechatPaymentSetting setting = wechatConfigSupport.getPaymentSetting();
@@ -138,7 +142,10 @@ public class WechatTransferSupport {
 
             Long amountFen = CurrencyUtil.getFenLong(memberWithdrawApply.getApplyMoney());
             if (amountFen == null || amountFen <= 0) {
-                return TransferResultDTO.builder().result(false).response("提现金额异常").build();
+                return TransferResultDTO.builder()
+                        .result(false)
+                        .response("提现金额异常")
+                        .build();
             }
             request.setTransferAmount(amountFen);
             request.setOpenid(connect.getUnionId());
@@ -149,9 +156,14 @@ public class WechatTransferSupport {
             userRecvStyle.setType("CONFIRM_PAGE");
             request.setUserRecvStyle(userRecvStyle);
 
-            MerchantTransferWithAuthorizationResult transferResult = createMerchantTransferWithAuthorization(config, request);
+            MerchantTransferWithAuthorizationResult transferResult =
+                    createMerchantTransferWithAuthorization(config, request);
             MerchantTransferWithAuthorizationResponse response = transferResult.getResponse();
-            log.info("微信提现响应 outBillNo={}, statusCode={}, response={}", request.getOutBillNo(), transferResult.getStatusCode(), response);
+            log.info(
+                    "微信提现响应 outBillNo={}, statusCode={}, response={}",
+                    request.getOutBillNo(),
+                    transferResult.getStatusCode(),
+                    response);
 
             if (transferResult.getStatusCode() == 200
                     && response != null
@@ -168,10 +180,16 @@ public class WechatTransferSupport {
                     && !StringUtils.isEmpty(response.getTransferBillNo())
                     && !"FAIL".equals(response.getState())
                     && !"CANCELLED".equals(response.getState());
-            return TransferResultDTO.builder().result(accepted).response(accepted ? null : JsonUtil.toJson(response)).build();
+            return TransferResultDTO.builder()
+                    .result(accepted)
+                    .response(accepted ? null : JsonUtil.toJson(response))
+                    .build();
         } catch (Exception e) {
             log.error("用户微信提现异常", e);
-            return TransferResultDTO.builder().result(false).response(e.getMessage()).build();
+            return TransferResultDTO.builder()
+                    .result(false)
+                    .response(e.getMessage())
+                    .build();
         }
     }
 
@@ -194,19 +212,26 @@ public class WechatTransferSupport {
         NotificationParser parser = new NotificationParser(config);
 
         try {
-            MerchantTransferNotifyResource transferNotifyResource = parser.parse(requestParam, MerchantTransferNotifyResource.class);
+            MerchantTransferNotifyResource transferNotifyResource =
+                    parser.parse(requestParam, MerchantTransferNotifyResource.class);
             if (transferNotifyResource == null || StringUtils.isEmpty(transferNotifyResource.getOutBillNo())) {
                 log.warn("微信提现回调解析成功，但未获取到 outBillNo");
                 return;
             }
-            log.info("微信提现回调，outBillNo={}, state={}, transferBillNo={}",
-                    transferNotifyResource.getOutBillNo(), transferNotifyResource.getState(), transferNotifyResource.getTransferBillNo());
+            log.info(
+                    "微信提现回调，outBillNo={}, state={}, transferBillNo={}",
+                    transferNotifyResource.getOutBillNo(),
+                    transferNotifyResource.getState(),
+                    transferNotifyResource.getTransferBillNo());
             if ("SUCCESS".equals(transferNotifyResource.getState())) {
                 memberWithdrawApplyService.transferSuccess(transferNotifyResource.getOutBillNo());
                 return;
             }
-            log.warn("微信提现回调为非成功终态，outBillNo={}, state={}, failReason={}",
-                    transferNotifyResource.getOutBillNo(), transferNotifyResource.getState(), transferNotifyResource.getFailReason());
+            log.warn(
+                    "微信提现回调为非成功终态，outBillNo={}, state={}, failReason={}",
+                    transferNotifyResource.getOutBillNo(),
+                    transferNotifyResource.getState(),
+                    transferNotifyResource.getFailReason());
         } catch (ValidationException e) {
             log.error("微信提现回调验签失败", e);
         } catch (Exception e) {
@@ -240,8 +265,8 @@ public class WechatTransferSupport {
      * @param request 商家转账请求数据
      * @return 响应结果包装
      */
-    private MerchantTransferWithAuthorizationResult createMerchantTransferWithAuthorization(Config config,
-                                                                                            MerchantTransferWithAuthorizationRequest request) {
+    private MerchantTransferWithAuthorizationResult createMerchantTransferWithAuthorization(
+            Config config, MerchantTransferWithAuthorizationRequest request) {
         HttpClient httpClient = new DefaultHttpClientBuilder().config(config).build();
         PrivacyEncryptor encryptor = config.createEncryptor();
         HttpHeaders headers = new HttpHeaders();
@@ -252,12 +277,12 @@ public class WechatTransferSupport {
                 .httpMethod(HttpMethod.POST)
                 .url("https://api.mch.weixin.qq.com/v3/fund-app/mch-transfer/transfer-bills")
                 .headers(headers)
-                .body(new JsonRequestBody.Builder().body(new Gson().toJson(request)).build())
+                .body(new JsonRequestBody.Builder()
+                        .body(new Gson().toJson(request))
+                        .build())
                 .build();
-        HttpResponse<MerchantTransferWithAuthorizationResponse> response = httpClient.execute(
-                httpRequest,
-                MerchantTransferWithAuthorizationResponse.class
-        );
+        HttpResponse<MerchantTransferWithAuthorizationResponse> response =
+                httpClient.execute(httpRequest, MerchantTransferWithAuthorizationResponse.class);
         return new MerchantTransferWithAuthorizationResult(200, response.getServiceResponse());
     }
 

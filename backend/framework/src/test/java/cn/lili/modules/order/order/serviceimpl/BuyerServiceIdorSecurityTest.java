@@ -1,11 +1,22 @@
 package cn.lili.modules.order.order.serviceimpl;
 
-import cn.lili.common.utils.JsonUtil;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.security.enums.UserEnums;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.modules.message.entity.dos.MemberMessage;
 import cn.lili.modules.message.entity.enums.MessageStatusEnum;
 import cn.lili.modules.message.serviceimpl.MemberMessageServiceImpl;
@@ -30,6 +41,7 @@ import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
 import com.google.gson.Gson;
+import java.util.Collections;
 import org.apache.ibatis.builder.MapperBuilderAssistant;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
@@ -37,19 +49,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 import org.springframework.test.util.ReflectionTestUtils;
-
-import java.util.Collections;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doReturn;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.mockStatic;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.spy;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 /**
  * 买家与商家业务服务层越权防护单元测试，覆盖包裹物流、站内信、交易投诉及提现转账参数的底层归属校验。
@@ -115,7 +114,7 @@ class BuyerServiceIdorSecurityTest {
         ReflectionTestUtils.setField(orderComplaintService, "orderService", orderService);
         ReflectionTestUtils.setField(orderComplaintService, "orderItemService", orderItemService);
 
-        memberWithdrawApplyService = spy(new MemberWithdrawApplyServiceImpl());
+        memberWithdrawApplyService = spy(new MemberWithdrawApplyServiceImpl(null, null, null, null));
         settingService = mock(SettingService.class);
         ReflectionTestUtils.setField(memberWithdrawApplyService, "settingService", settingService);
     }
@@ -134,8 +133,8 @@ class BuyerServiceIdorSecurityTest {
         otherOrder.setMemberId(OTHER_BUYER_ID);
         when(orderMapper.selectOne(any(Wrapper.class))).thenReturn(otherOrder);
 
-        ServiceException ex = assertThrows(ServiceException.class,
-                () -> orderPackageService.getOrderPackageVOList(ORDER_SN));
+        ServiceException ex =
+                assertThrows(ServiceException.class, () -> orderPackageService.getOrderPackageVOList(ORDER_SN));
         assertThat(ex.getResultCode()).isEqualTo(ResultCode.USER_AUTHORITY_ERROR);
     }
 
@@ -152,8 +151,8 @@ class BuyerServiceIdorSecurityTest {
         otherOrder.setStoreId(OTHER_STORE_ID);
         when(orderMapper.selectOne(any(Wrapper.class))).thenReturn(otherOrder);
 
-        ServiceException ex = assertThrows(ServiceException.class,
-                () -> orderPackageService.getOrderPackageVOList(ORDER_SN));
+        ServiceException ex =
+                assertThrows(ServiceException.class, () -> orderPackageService.getOrderPackageVOList(ORDER_SN));
         assertThat(ex.getResultCode()).isEqualTo(ResultCode.USER_AUTHORITY_ERROR);
     }
 
@@ -164,7 +163,8 @@ class BuyerServiceIdorSecurityTest {
         otherMsg.setMemberId(OTHER_BUYER_ID);
         doReturn(otherMsg).when(memberMessageService).getById(MESSAGE_ID);
 
-        ServiceException ex = assertThrows(ServiceException.class,
+        ServiceException ex = assertThrows(
+                ServiceException.class,
                 () -> memberMessageService.editStatus(MessageStatusEnum.ALREADY_READY.name(), MESSAGE_ID));
         assertThat(ex.getResultCode()).isEqualTo(ResultCode.USER_AUTHORITY_ERROR);
         verify(memberMessageService, never()).updateById(any(MemberMessage.class));
@@ -177,8 +177,8 @@ class BuyerServiceIdorSecurityTest {
         otherMsg.setMemberId(OTHER_BUYER_ID);
         doReturn(otherMsg).when(memberMessageService).getById(MESSAGE_ID);
 
-        ServiceException ex = assertThrows(ServiceException.class,
-                () -> memberMessageService.deleteMessage(MESSAGE_ID));
+        ServiceException ex =
+                assertThrows(ServiceException.class, () -> memberMessageService.deleteMessage(MESSAGE_ID));
         assertThat(ex.getResultCode()).isEqualTo(ResultCode.USER_AUTHORITY_ERROR);
         verify(memberMessageService, never()).removeById(any(MemberMessage.class));
     }
@@ -199,8 +199,7 @@ class BuyerServiceIdorSecurityTest {
         dto.setOrderSn(ORDER_SN);
         dto.setSkuId("sku-1");
 
-        ServiceException ex = assertThrows(ServiceException.class,
-                () -> orderComplaintService.addOrderComplain(dto));
+        ServiceException ex = assertThrows(ServiceException.class, () -> orderComplaintService.addOrderComplain(dto));
         assertThat(ex.getResultCode()).isEqualTo(ResultCode.USER_AUTHORITY_ERROR);
         verify(orderComplaintService, never()).save(any(OrderComplaint.class));
     }
@@ -212,8 +211,8 @@ class BuyerServiceIdorSecurityTest {
         otherApply.setMemberId(OTHER_BUYER_ID);
         doReturn(otherApply).when(memberWithdrawApplyService).getById(WITHDRAW_APPLY_ID);
 
-        ServiceException ex = assertThrows(ServiceException.class,
-                () -> memberWithdrawApplyService.getWechatTransferInfo(WITHDRAW_APPLY_ID));
+        ServiceException ex = assertThrows(
+                ServiceException.class, () -> memberWithdrawApplyService.getWechatTransferInfo(WITHDRAW_APPLY_ID));
         assertThat(ex.getResultCode()).isEqualTo(ResultCode.USER_AUTHORITY_ERROR);
     }
 
@@ -221,8 +220,8 @@ class BuyerServiceIdorSecurityTest {
     void getWechatTransferInfoNotExistThrowsWalletApplyError() {
         doReturn(null).when(memberWithdrawApplyService).getById(WITHDRAW_APPLY_ID);
 
-        ServiceException ex = assertThrows(ServiceException.class,
-                () -> memberWithdrawApplyService.getWechatTransferInfo(WITHDRAW_APPLY_ID));
+        ServiceException ex = assertThrows(
+                ServiceException.class, () -> memberWithdrawApplyService.getWechatTransferInfo(WITHDRAW_APPLY_ID));
         assertThat(ex.getResultCode()).isEqualTo(ResultCode.WALLET_APPLY_ERROR);
     }
 

@@ -1,5 +1,12 @@
 package cn.lili.modules.appointment.support;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import cn.lili.common.properties.RocketmqCustomProperties;
 import cn.lili.message.LiliMessageTemplate;
 import cn.lili.message.MessageSendCallback;
@@ -9,13 +16,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.test.util.ReflectionTestUtils;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.ArgumentMatchers.isNull;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 /**
  * 预约通知投递参数测试
@@ -30,7 +30,7 @@ class AppointmentNoticeSupportTest {
      */
     @BeforeEach
     void setUp() {
-        support = new AppointmentNoticeSupport();
+        support = new AppointmentNoticeSupport(null, null);
         liliMessageTemplate = mock(LiliMessageTemplate.class);
         RocketmqCustomProperties properties = mock(RocketmqCustomProperties.class);
         when(properties.getNoticeTopic()).thenReturn("notice-topic");

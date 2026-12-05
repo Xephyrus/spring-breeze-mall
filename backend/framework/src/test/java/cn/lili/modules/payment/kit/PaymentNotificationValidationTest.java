@@ -1,5 +1,14 @@
 package cn.lili.modules.payment.kit;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.verify;
+
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.modules.order.order.entity.dos.Order;
@@ -17,15 +26,6 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doReturn;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.spy;
-import static org.mockito.Mockito.verify;
 
 /**
  * 支付结果通知商户号与金额核验单元测试
@@ -92,7 +92,7 @@ class PaymentNotificationValidationTest {
     @Test
     @DisplayName("余额充值入账金额不一致拦截测试")
     void rechargePaySuccessRejectsMismatchedAmount() {
-        RechargeServiceImpl rechargeService = spy(new RechargeServiceImpl());
+        RechargeServiceImpl rechargeService = spy(new RechargeServiceImpl(null));
         MemberWalletService memberWalletService = mock(MemberWalletService.class);
         ReflectionTestUtils.setField(rechargeService, "memberWalletService", memberWalletService);
 

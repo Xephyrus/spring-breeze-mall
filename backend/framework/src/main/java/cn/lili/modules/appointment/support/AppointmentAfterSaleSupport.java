@@ -36,12 +36,11 @@ import cn.lili.modules.payment.kit.Payment;
 import cn.lili.modules.system.entity.dto.AppointmentOrderSetting;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.util.Date;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 预约售后退款、爽约与定时调度业务支持组件
@@ -52,37 +51,28 @@ import java.util.List;
  * @since 2026-11-12
  */
 @Component
+@RequiredArgsConstructor
 public class AppointmentAfterSaleSupport {
 
-    @Autowired
-    private AppointmentWorkOrderMapper workOrderMapper;
+    private final AppointmentWorkOrderMapper workOrderMapper;
 
-    @Autowired
-    private AppointmentVerificationCodeMapper verificationCodeMapper;
+    private final AppointmentVerificationCodeMapper verificationCodeMapper;
 
-    @Autowired
-    private AppointmentOrderExtMapper orderExtMapper;
+    private final AppointmentOrderExtMapper orderExtMapper;
 
-    @Autowired
-    private OrderMapper orderMapper;
+    private final OrderMapper orderMapper;
 
-    @Autowired
-    private OrderLifecycleSupport orderLifecycleSupport;
+    private final OrderLifecycleSupport orderLifecycleSupport;
 
-    @Autowired
-    private OrderItemService orderItemService;
+    private final OrderItemService orderItemService;
 
-    @Autowired
-    private AppointmentNoticeSupport appointmentNoticeSupport;
+    private final AppointmentNoticeSupport appointmentNoticeSupport;
 
-    @Autowired
-    private AppointmentSlotStockSupport appointmentSlotStockSupport;
+    private final AppointmentSlotStockSupport appointmentSlotStockSupport;
 
-    @Autowired
-    private AppointmentVerificationSupport appointmentVerificationSupport;
+    private final AppointmentVerificationSupport appointmentVerificationSupport;
 
-    @Autowired
-    private AppointmentConfigSupport appointmentConfigSupport;
+    private final AppointmentConfigSupport appointmentConfigSupport;
 
     /**
      * 判断是否预约类型订单
@@ -104,9 +94,11 @@ public class AppointmentAfterSaleSupport {
         AppointmentWorkOrder workOrder = workOrderMapper.selectOne(new LambdaQueryWrapper<AppointmentWorkOrder>()
                 .eq(AppointmentWorkOrder::getOrderSn, orderSn)
                 .eq(AppointmentWorkOrder::getDeleteFlag, false));
-        if (workOrder != null && CharSequenceUtil.equalsAny(workOrder.getServiceStatus(),
-                AppointmentWorkOrderStatusEnum.SERVICE_ENDED.name(),
-                AppointmentWorkOrderStatusEnum.NO_SHOW.name())) {
+        if (workOrder != null
+                && CharSequenceUtil.equalsAny(
+                        workOrder.getServiceStatus(),
+                        AppointmentWorkOrderStatusEnum.SERVICE_ENDED.name(),
+                        AppointmentWorkOrderStatusEnum.NO_SHOW.name())) {
             return true;
         }
         long total = verificationCodeMapper.selectCount(new LambdaQueryWrapper<AppointmentVerificationCode>()
@@ -254,12 +246,14 @@ public class AppointmentAfterSaleSupport {
         if (cfg.getInStoreNoShowAutoCompleteHours() == null || cfg.getInStoreNoShowAutoCompleteHours() <= 0) {
             return;
         }
-        List<AppointmentWorkOrder> candidates = workOrderMapper.selectList(new LambdaQueryWrapper<AppointmentWorkOrder>()
-                .in(AppointmentWorkOrder::getServiceStatus,
-                        AppointmentWorkOrderStatusEnum.WAIT_VERIFY.name(),
-                        AppointmentWorkOrderStatusEnum.PENDING_CLAIM.name(),
-                        AppointmentWorkOrderStatusEnum.CLAIMED.name())
-                .eq(AppointmentWorkOrder::getDeleteFlag, false));
+        List<AppointmentWorkOrder> candidates =
+                workOrderMapper.selectList(new LambdaQueryWrapper<AppointmentWorkOrder>()
+                        .in(
+                                AppointmentWorkOrder::getServiceStatus,
+                                AppointmentWorkOrderStatusEnum.WAIT_VERIFY.name(),
+                                AppointmentWorkOrderStatusEnum.PENDING_CLAIM.name(),
+                                AppointmentWorkOrderStatusEnum.CLAIMED.name())
+                        .eq(AppointmentWorkOrder::getDeleteFlag, false));
         Date now = new Date();
         for (AppointmentWorkOrder workOrder : candidates) {
             AppointmentOrderExt ext = getOrderExt(workOrder.getOrderSn());
@@ -283,15 +277,16 @@ public class AppointmentAfterSaleSupport {
         if (cfg.getServiceStartRemindMemberHours() == null || cfg.getServiceStartRemindMemberHours() <= 0) {
             return;
         }
-        List<AppointmentOrderExt> exts = orderExtMapper.selectList(new LambdaQueryWrapper<AppointmentOrderExt>()
-                .eq(AppointmentOrderExt::getDeleteFlag, false));
+        List<AppointmentOrderExt> exts = orderExtMapper.selectList(
+                new LambdaQueryWrapper<AppointmentOrderExt>().eq(AppointmentOrderExt::getDeleteFlag, false));
         Date now = new Date();
         for (AppointmentOrderExt ext : exts) {
             if (isServiceComplete(ext.getOrderSn())) {
                 continue;
             }
             Order order = getOrderBySn(ext.getOrderSn());
-            if (order == null || !PayStatusEnum.PAID.name().equals(order.getPayStatus())
+            if (order == null
+                    || !PayStatusEnum.PAID.name().equals(order.getPayStatus())
                     || OrderStatusEnum.CANCELLED.name().equals(order.getOrderStatus())) {
                 continue;
             }
@@ -303,9 +298,11 @@ public class AppointmentAfterSaleSupport {
             if (hours > cfg.getServiceStartRemindMemberHours() || hours <= 0) {
                 continue;
             }
-            appointmentNoticeSupport.notifyMember(order.getMemberId(),
+            appointmentNoticeSupport.notifyMember(
+                    order.getMemberId(),
                     NoticeMessageNodeEnum.APPOINTMENT_SERVICE_START_REMIND_MEMBER,
-                    getGoodsName(ext.getOrderSn()), ext.getOrderSn());
+                    getGoodsName(ext.getOrderSn()),
+                    ext.getOrderSn());
         }
     }
 
@@ -319,9 +316,11 @@ public class AppointmentAfterSaleSupport {
         if (order == null) {
             return;
         }
-        appointmentNoticeSupport.notifyMember(order.getMemberId(),
+        appointmentNoticeSupport.notifyMember(
+                order.getMemberId(),
                 NoticeMessageNodeEnum.APPOINTMENT_BOOKING_SUCCESS_MEMBER,
-                getGoodsName(orderSn), orderSn);
+                getGoodsName(orderSn),
+                orderSn);
     }
 
     /**
@@ -331,9 +330,11 @@ public class AppointmentAfterSaleSupport {
         int quantity = ext.getQuantity() == null ? 1 : ext.getQuantity();
         appointmentSlotStockSupport.restoreSlotStock(ext.getSlotStockId(), quantity);
         appointmentVerificationSupport.voidVerificationCodes(order.getSn());
-        workOrderMapper.update(null, new LambdaUpdateWrapper<AppointmentWorkOrder>()
-                .eq(AppointmentWorkOrder::getOrderSn, order.getSn())
-                .set(AppointmentWorkOrder::getServiceStatus, AppointmentWorkOrderStatusEnum.REFUNDED.name()));
+        workOrderMapper.update(
+                null,
+                new LambdaUpdateWrapper<AppointmentWorkOrder>()
+                        .eq(AppointmentWorkOrder::getOrderSn, order.getSn())
+                        .set(AppointmentWorkOrder::getServiceStatus, AppointmentWorkOrderStatusEnum.REFUNDED.name()));
         order.setOrderStatus(OrderStatusEnum.CANCELLED.name());
         order.setCancelReason("预约订单退款完结");
         orderMapper.updateById(order);

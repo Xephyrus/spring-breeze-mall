@@ -1,5 +1,7 @@
 package cn.lili.modules.payment.kit.plugin.wechat;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import com.wechat.pay.java.core.exception.ValidationException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.junit.jupiter.api.BeforeEach;
@@ -7,8 +9,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
-
-import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * 微信支付回调结果通知处理测试
@@ -34,7 +34,7 @@ class WechatPluginNotifyTest {
     @Test
     @DisplayName("微信回调验签失败返回HTTP 401")
     void notifyValidationExceptionReturns401() throws Exception {
-        WechatPlugin plugin = new WechatPlugin() {
+        WechatPlugin plugin = new WechatPlugin(null, null, null, null, null, null, null, null) {
             @Override
             void verifyNotify(HttpServletRequest req) throws Exception {
                 throw new ValidationException("签名验证失败");
@@ -55,7 +55,7 @@ class WechatPluginNotifyTest {
     @Test
     @DisplayName("微信回调业务异常返回HTTP 500")
     void notifyExecutionExceptionReturns500() throws Exception {
-        WechatPlugin plugin = new WechatPlugin() {
+        WechatPlugin plugin = new WechatPlugin(null, null, null, null, null, null, null, null) {
             @Override
             void verifyNotify(HttpServletRequest req) throws Exception {
                 throw new RuntimeException("数据库写入超时");
@@ -76,7 +76,7 @@ class WechatPluginNotifyTest {
     @Test
     @DisplayName("微信回调正常处理返回HTTP 200")
     void notifySuccessReturns200() throws Exception {
-        WechatPlugin plugin = new WechatPlugin() {
+        WechatPlugin plugin = new WechatPlugin(null, null, null, null, null, null, null, null) {
             @Override
             void verifyNotify(HttpServletRequest req) {
                 // 正常处理成功

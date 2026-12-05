@@ -27,12 +27,11 @@ import cn.lili.modules.order.order.mapper.OrderMapper;
 import cn.lili.modules.order.order.support.OrderLifecycleSupport;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.util.*;
 import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 预约核销码生命周期与核验业务支持组件
@@ -43,28 +42,22 @@ import java.util.stream.Collectors;
  * @since 2026-11-12
  */
 @Component
+@RequiredArgsConstructor
 public class AppointmentVerificationSupport {
 
-    @Autowired
-    private AppointmentVerificationCodeMapper verificationCodeMapper;
+    private final AppointmentVerificationCodeMapper verificationCodeMapper;
 
-    @Autowired
-    private AppointmentOrderExtMapper orderExtMapper;
+    private final AppointmentOrderExtMapper orderExtMapper;
 
-    @Autowired
-    private AppointmentWorkOrderMapper workOrderMapper;
+    private final AppointmentWorkOrderMapper workOrderMapper;
 
-    @Autowired
-    private OrderMapper orderMapper;
+    private final OrderMapper orderMapper;
 
-    @Autowired
-    private OrderLifecycleSupport orderLifecycleSupport;
+    private final OrderLifecycleSupport orderLifecycleSupport;
 
-    @Autowired
-    private AppointmentStaffSupport appointmentStaffSupport;
+    private final AppointmentStaffSupport appointmentStaffSupport;
 
-    @Autowired
-    private AppointmentWorkOrderSupport appointmentWorkOrderSupport;
+    private final AppointmentWorkOrderSupport appointmentWorkOrderSupport;
 
     /**
      * 根据核销码查询关联订单详情
@@ -86,9 +79,8 @@ public class AppointmentVerificationSupport {
      * @return 核销订单详情VO
      */
     public AppointmentVerificationOrderVO getVerificationByOrderSn(String storeId, String orderSn) {
-        Order order = orderMapper.selectOne(new LambdaQueryWrapper<Order>()
-                .eq(Order::getSn, orderSn)
-                .eq(Order::getStoreId, storeId));
+        Order order = orderMapper.selectOne(
+                new LambdaQueryWrapper<Order>().eq(Order::getSn, orderSn).eq(Order::getStoreId, storeId));
         if (order == null || !OrderTypeEnum.APPOINTMENT.name().equals(order.getOrderType())) {
             throw new ServiceException(ResultCode.ORDER_NOT_EXIST);
         }
@@ -103,9 +95,8 @@ public class AppointmentVerificationSupport {
      * @return 买家端预约详情VO
      */
     public AppointmentBuyerOrderDetailVO getBuyerOrderDetail(String memberId, String orderSn) {
-        Order order = orderMapper.selectOne(new LambdaQueryWrapper<Order>()
-                .eq(Order::getSn, orderSn)
-                .eq(Order::getMemberId, memberId));
+        Order order = orderMapper.selectOne(
+                new LambdaQueryWrapper<Order>().eq(Order::getSn, orderSn).eq(Order::getMemberId, memberId));
         if (order == null || !OrderTypeEnum.APPOINTMENT.name().equals(order.getOrderType())) {
             throw new ServiceException(ResultCode.ORDER_NOT_EXIST);
         }
@@ -251,13 +242,15 @@ public class AppointmentVerificationSupport {
         Date now = new Date();
         // 条件更新：同一个核销码被两次扫码（收银台重复点击、多终端同时扫）时，
         // 只有第一次能把 UNUSED 改成 USED，第二次明确报「已核销」而不是假装成功。
-        int consumed = verificationCodeMapper.update(null, new LambdaUpdateWrapper<AppointmentVerificationCode>()
-                .eq(AppointmentVerificationCode::getId, verificationCode.getId())
-                .eq(AppointmentVerificationCode::getStatus, AppointmentVerificationCodeStatusEnum.UNUSED.name())
-                .set(AppointmentVerificationCode::getStatus, AppointmentVerificationCodeStatusEnum.USED.name())
-                .set(AppointmentVerificationCode::getVerifiedTime, now)
-                .set(AppointmentVerificationCode::getVerifiedByUserId, userId)
-                .set(withStaff, AppointmentVerificationCode::getStaffId, staffId));
+        int consumed = verificationCodeMapper.update(
+                null,
+                new LambdaUpdateWrapper<AppointmentVerificationCode>()
+                        .eq(AppointmentVerificationCode::getId, verificationCode.getId())
+                        .eq(AppointmentVerificationCode::getStatus, AppointmentVerificationCodeStatusEnum.UNUSED.name())
+                        .set(AppointmentVerificationCode::getStatus, AppointmentVerificationCodeStatusEnum.USED.name())
+                        .set(AppointmentVerificationCode::getVerifiedTime, now)
+                        .set(AppointmentVerificationCode::getVerifiedByUserId, userId)
+                        .set(withStaff, AppointmentVerificationCode::getStaffId, staffId));
         if (consumed == 0) {
             throw new ServiceException(ResultCode.APPOINTMENT_CODE_ALREADY_USED);
         }
@@ -272,7 +265,8 @@ public class AppointmentVerificationSupport {
         int totalCount = orderCodes.size();
         int verifiedCount = countUsedCodes(orderCodes);
         AppointmentOrderExt orderExt = loadOrderExt(verificationCode.getOrderSn());
-        AppointmentWorkOrder workOrder = appointmentWorkOrderSupport.loadWorkOrderByOrderSn(verificationCode.getOrderSn());
+        AppointmentWorkOrder workOrder =
+                appointmentWorkOrderSupport.loadWorkOrderByOrderSn(verificationCode.getOrderSn());
 
         AppointmentVerificationResultVO result = new AppointmentVerificationResultVO();
         result.setOrderSn(order.getSn());
@@ -324,9 +318,11 @@ public class AppointmentVerificationSupport {
     public String generateUniqueCode(String storeId, Set<String> usedCodes) {
         for (int attempt = 0; attempt < 20; attempt++) {
             String code = AppointmentSnUtil.verificationCode(storeId);
-            if (usedCodes.add(code) && verificationCodeMapper.selectCount(new LambdaQueryWrapper<AppointmentVerificationCode>()
-                    .eq(AppointmentVerificationCode::getStoreId, storeId)
-                    .eq(AppointmentVerificationCode::getCode, code)) == 0) {
+            if (usedCodes.add(code)
+                    && verificationCodeMapper.selectCount(new LambdaQueryWrapper<AppointmentVerificationCode>()
+                                    .eq(AppointmentVerificationCode::getStoreId, storeId)
+                                    .eq(AppointmentVerificationCode::getCode, code))
+                            == 0) {
                 return code;
             }
         }
@@ -348,10 +344,14 @@ public class AppointmentVerificationSupport {
      * @param orderSn 订单编号
      */
     public void voidVerificationCodes(String orderSn) {
-        verificationCodeMapper.update(null, new LambdaUpdateWrapper<AppointmentVerificationCode>()
-                .eq(AppointmentVerificationCode::getOrderSn, orderSn)
-                .eq(AppointmentVerificationCode::getStatus, AppointmentVerificationCodeStatusEnum.UNUSED.name())
-                .set(AppointmentVerificationCode::getStatus, AppointmentVerificationCodeStatusEnum.VOIDED.name()));
+        verificationCodeMapper.update(
+                null,
+                new LambdaUpdateWrapper<AppointmentVerificationCode>()
+                        .eq(AppointmentVerificationCode::getOrderSn, orderSn)
+                        .eq(AppointmentVerificationCode::getStatus, AppointmentVerificationCodeStatusEnum.UNUSED.name())
+                        .set(
+                                AppointmentVerificationCode::getStatus,
+                                AppointmentVerificationCodeStatusEnum.VOIDED.name()));
     }
 
     /**
@@ -361,8 +361,8 @@ public class AppointmentVerificationSupport {
         if (CharSequenceUtil.isBlank(code)) {
             throw new ServiceException(ResultCode.APPOINTMENT_CODE_NOT_FOUND);
         }
-        AppointmentVerificationCode verificationCode = verificationCodeMapper.selectOne(
-                new LambdaQueryWrapper<AppointmentVerificationCode>()
+        AppointmentVerificationCode verificationCode =
+                verificationCodeMapper.selectOne(new LambdaQueryWrapper<AppointmentVerificationCode>()
                         .eq(AppointmentVerificationCode::getStoreId, storeId)
                         .eq(AppointmentVerificationCode::getCode, code.trim())
                         .eq(AppointmentVerificationCode::getDeleteFlag, false));
@@ -391,8 +391,8 @@ public class AppointmentVerificationSupport {
      * 约束同一订单多次核销必须由同一技师完成
      */
     public void enforceSameStaffForOrder(String orderSn, String staffId) {
-        List<AppointmentVerificationCode> usedCodes = verificationCodeMapper.selectList(
-                new LambdaQueryWrapper<AppointmentVerificationCode>()
+        List<AppointmentVerificationCode> usedCodes =
+                verificationCodeMapper.selectList(new LambdaQueryWrapper<AppointmentVerificationCode>()
                         .eq(AppointmentVerificationCode::getOrderSn, orderSn)
                         .eq(AppointmentVerificationCode::getStatus, AppointmentVerificationCodeStatusEnum.USED.name())
                         .eq(AppointmentVerificationCode::getDeleteFlag, false));
@@ -442,9 +442,8 @@ public class AppointmentVerificationSupport {
      * 组装核销订单视图VO
      */
     public AppointmentVerificationOrderVO buildVerificationOrderVO(String orderSn, String storeId) {
-        Order order = orderMapper.selectOne(new LambdaQueryWrapper<Order>()
-                .eq(Order::getSn, orderSn)
-                .eq(Order::getStoreId, storeId));
+        Order order = orderMapper.selectOne(
+                new LambdaQueryWrapper<Order>().eq(Order::getSn, orderSn).eq(Order::getStoreId, storeId));
         if (order == null || !OrderTypeEnum.APPOINTMENT.name().equals(order.getOrderType())) {
             throw new ServiceException(ResultCode.ORDER_NOT_EXIST);
         }
@@ -476,13 +475,16 @@ public class AppointmentVerificationSupport {
         }
         vo.setContactName(orderExt.getContactName());
         vo.setContactPhone(orderExt.getContactPhone());
-        vo.setCodes(orderCodes.stream().map(code -> {
-            AppointmentVerificationCodeVO codeVO = BeanUtil.copyProperties(code, AppointmentVerificationCodeVO.class);
-            if (CharSequenceUtil.isNotBlank(code.getStaffId())) {
-                codeVO.setStaffName(staffNameMap.get(code.getStaffId()));
-            }
-            return codeVO;
-        }).collect(Collectors.toList()));
+        vo.setCodes(orderCodes.stream()
+                .map(code -> {
+                    AppointmentVerificationCodeVO codeVO =
+                            BeanUtil.copyProperties(code, AppointmentVerificationCodeVO.class);
+                    if (CharSequenceUtil.isNotBlank(code.getStaffId())) {
+                        codeVO.setStaffName(staffNameMap.get(code.getStaffId()));
+                    }
+                    return codeVO;
+                })
+                .collect(Collectors.toList()));
         return vo;
     }
 }

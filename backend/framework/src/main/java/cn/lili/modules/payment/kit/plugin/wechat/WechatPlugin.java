@@ -1,13 +1,13 @@
 package cn.lili.modules.payment.kit.plugin.wechat;
 
 import cn.hutool.core.text.CharSequenceUtil;
-import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.context.ThreadContextHolder;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.utils.CurrencyUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.SnowFlake;
 import cn.lili.common.utils.StringUtils;
 import cn.lili.common.vo.ResultMessage;
@@ -49,18 +49,17 @@ import com.wechat.pay.java.service.payments.nativepay.NativePayService;
 import com.wechat.pay.java.service.payments.nativepay.model.Amount;
 import com.wechat.pay.java.service.payments.nativepay.model.PrepayRequest;
 import com.wechat.pay.java.service.payments.nativepay.model.PrepayResponse;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
-
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
 
 /**
  * 微信支付
@@ -70,31 +69,24 @@ import java.util.Map;
  */
 @Slf4j
 @Component
+@RequiredArgsConstructor
 public class WechatPlugin implements Payment {
 
-    @Autowired
-    private CashierSupport cashierSupport;
+    private final CashierSupport cashierSupport;
 
-    @Autowired
-    private PaymentService paymentService;
+    private final PaymentService paymentService;
 
-    @Autowired
-    private ConnectService connectService;
+    private final ConnectService connectService;
 
-    @Autowired
-    private OrderService orderService;
+    private final OrderService orderService;
 
-    @Autowired
-    private WechatConfigSupport wechatConfigSupport;
+    private final WechatConfigSupport wechatConfigSupport;
 
-    @Autowired
-    private WechatTransferSupport wechatTransferSupport;
+    private final WechatTransferSupport wechatTransferSupport;
 
-    @Autowired
-    private WechatRefundSupport wechatRefundSupport;
+    private final WechatRefundSupport wechatRefundSupport;
 
-    @Autowired
-    private WechatOrderQuerySupport wechatOrderQuerySupport;
+    private final WechatOrderQuerySupport wechatOrderQuerySupport;
 
     @Override
     public ResultMessage<Object> h5pay(HttpServletRequest request, HttpServletResponse response1, PayParam payParam) {
@@ -112,8 +104,10 @@ public class WechatPlugin implements Payment {
             sceneInfo.setH5Info(h5Info);
 
             H5Service service = new H5Service.Builder().config(ctx.getConfig()).build();
-            com.wechat.pay.java.service.payments.h5.model.PrepayRequest prepayRequest = new com.wechat.pay.java.service.payments.h5.model.PrepayRequest();
-            com.wechat.pay.java.service.payments.h5.model.Amount amount = new com.wechat.pay.java.service.payments.h5.model.Amount();
+            com.wechat.pay.java.service.payments.h5.model.PrepayRequest prepayRequest =
+                    new com.wechat.pay.java.service.payments.h5.model.PrepayRequest();
+            com.wechat.pay.java.service.payments.h5.model.Amount amount =
+                    new com.wechat.pay.java.service.payments.h5.model.Amount();
             amount.setTotal(ctx.getFen());
             prepayRequest.setAmount(amount);
             prepayRequest.setAppid(appid);
@@ -137,12 +131,10 @@ public class WechatPlugin implements Payment {
     @Override
     public ResultMessage<Object> jsApiPay(HttpServletRequest request, PayParam payParam) {
         try {
-            Connect connect = connectService.queryConnect(
-                    ConnectQueryDTO.builder()
-                            .userId(UserContext.getCurrentUser().getId())
-                            .unionType(SourceEnum.WECHAT_OFFIACCOUNT_OPEN_ID.name())
-                            .build()
-            );
+            Connect connect = connectService.queryConnect(ConnectQueryDTO.builder()
+                    .userId(UserContext.getCurrentUser().getId())
+                    .unionType(SourceEnum.WECHAT_OFFIACCOUNT_OPEN_ID.name())
+                    .build());
             if (connect == null) {
                 return null;
             }
@@ -153,10 +145,14 @@ public class WechatPlugin implements Payment {
                 throw new ServiceException(ResultCode.WECHAT_PAYMENT_NOT_SETTING);
             }
 
-            JsapiServiceExtension service = new JsapiServiceExtension.Builder().config(ctx.getConfig()).build();
-            com.wechat.pay.java.service.payments.jsapi.model.PrepayRequest prepayRequest = new com.wechat.pay.java.service.payments.jsapi.model.PrepayRequest();
-            com.wechat.pay.java.service.payments.jsapi.model.Amount amount = new com.wechat.pay.java.service.payments.jsapi.model.Amount();
-            com.wechat.pay.java.service.payments.jsapi.model.Payer payer = new com.wechat.pay.java.service.payments.jsapi.model.Payer();
+            JsapiServiceExtension service =
+                    new JsapiServiceExtension.Builder().config(ctx.getConfig()).build();
+            com.wechat.pay.java.service.payments.jsapi.model.PrepayRequest prepayRequest =
+                    new com.wechat.pay.java.service.payments.jsapi.model.PrepayRequest();
+            com.wechat.pay.java.service.payments.jsapi.model.Amount amount =
+                    new com.wechat.pay.java.service.payments.jsapi.model.Amount();
+            com.wechat.pay.java.service.payments.jsapi.model.Payer payer =
+                    new com.wechat.pay.java.service.payments.jsapi.model.Payer();
             payer.setOpenid(connect.getUnionId());
             amount.setTotal(ctx.getFen());
             prepayRequest.setAmount(amount);
@@ -191,9 +187,12 @@ public class WechatPlugin implements Payment {
                 throw new ServiceException(ResultCode.WECHAT_PAYMENT_NOT_SETTING);
             }
 
-            AppServiceExtension service = new AppServiceExtension.Builder().config(ctx.getConfig()).build();
-            com.wechat.pay.java.service.payments.app.model.PrepayRequest prepayRequest = new com.wechat.pay.java.service.payments.app.model.PrepayRequest();
-            com.wechat.pay.java.service.payments.app.model.Amount amount = new com.wechat.pay.java.service.payments.app.model.Amount();
+            AppServiceExtension service =
+                    new AppServiceExtension.Builder().config(ctx.getConfig()).build();
+            com.wechat.pay.java.service.payments.app.model.PrepayRequest prepayRequest =
+                    new com.wechat.pay.java.service.payments.app.model.PrepayRequest();
+            com.wechat.pay.java.service.payments.app.model.Amount amount =
+                    new com.wechat.pay.java.service.payments.app.model.Amount();
             amount.setTotal(ctx.getFen());
             prepayRequest.setAmount(amount);
             prepayRequest.setAppid(appid);
@@ -225,7 +224,8 @@ public class WechatPlugin implements Payment {
                 throw new ServiceException(ResultCode.WECHAT_PAYMENT_NOT_SETTING);
             }
 
-            NativePayService service = new NativePayService.Builder().config(ctx.getConfig()).build();
+            NativePayService service =
+                    new NativePayService.Builder().config(ctx.getConfig()).build();
             PrepayRequest prepayRequest = new PrepayRequest();
             Amount amount = new Amount();
             amount.setTotal(ctx.getFen());
@@ -253,12 +253,10 @@ public class WechatPlugin implements Payment {
     @Override
     public ResultMessage<Object> mpPay(HttpServletRequest request, PayParam payParam) {
         try {
-            Connect connect = connectService.queryConnect(
-                    ConnectQueryDTO.builder()
-                            .userId(UserContext.getCurrentUser().getId())
-                            .unionType(SourceEnum.WECHAT_MP_OPEN_ID.name())
-                            .build()
-            );
+            Connect connect = connectService.queryConnect(ConnectQueryDTO.builder()
+                    .userId(UserContext.getCurrentUser().getId())
+                    .unionType(SourceEnum.WECHAT_MP_OPEN_ID.name())
+                    .build());
             if (connect == null) {
                 return null;
             }
@@ -269,12 +267,16 @@ public class WechatPlugin implements Payment {
                 throw new ServiceException(ResultCode.WECHAT_PAYMENT_NOT_SETTING);
             }
 
-            com.wechat.pay.java.service.payments.jsapi.model.Payer payer = new com.wechat.pay.java.service.payments.jsapi.model.Payer();
+            com.wechat.pay.java.service.payments.jsapi.model.Payer payer =
+                    new com.wechat.pay.java.service.payments.jsapi.model.Payer();
             payer.setOpenid(connect.getUnionId());
 
-            JsapiServiceExtension service = new JsapiServiceExtension.Builder().config(ctx.getConfig()).build();
-            com.wechat.pay.java.service.payments.jsapi.model.PrepayRequest prepayRequest = new com.wechat.pay.java.service.payments.jsapi.model.PrepayRequest();
-            com.wechat.pay.java.service.payments.jsapi.model.Amount amount = new com.wechat.pay.java.service.payments.jsapi.model.Amount();
+            JsapiServiceExtension service =
+                    new JsapiServiceExtension.Builder().config(ctx.getConfig()).build();
+            com.wechat.pay.java.service.payments.jsapi.model.PrepayRequest prepayRequest =
+                    new com.wechat.pay.java.service.payments.jsapi.model.PrepayRequest();
+            com.wechat.pay.java.service.payments.jsapi.model.Amount amount =
+                    new com.wechat.pay.java.service.payments.jsapi.model.Amount();
             amount.setTotal(ctx.getFen());
             prepayRequest.setAmount(amount);
             prepayRequest.setAppid(appid);
@@ -367,7 +369,8 @@ public class WechatPlugin implements Payment {
     @Override
     public TransferResultDTO transfer(MemberWithdrawApply memberWithdrawApply) {
         WechatPaymentSetting setting = wechatConfigSupport.getPaymentSetting();
-        return wechatTransferSupport.transfer(memberWithdrawApply, transferNotifyUrl(setting.getCallbackUrl(), PaymentMethodEnum.WECHAT));
+        return wechatTransferSupport.transfer(
+                memberWithdrawApply, transferNotifyUrl(setting.getCallbackUrl(), PaymentMethodEnum.WECHAT));
     }
 
     /**
@@ -393,23 +396,29 @@ public class WechatPlugin implements Payment {
         Transaction transaction = parser.parse(requestParam, Transaction.class);
 
         // 1. 校验商户号 mchid 是否匹配本商户配置
-        if (CharSequenceUtil.isEmpty(transaction.getMchid()) || !transaction.getMchid().equals(setting.getMchId())) {
+        if (CharSequenceUtil.isEmpty(transaction.getMchid())
+                || !transaction.getMchid().equals(setting.getMchId())) {
             log.error("微信支付异步通知：商户号不匹配，通知 mchid={}, 系统配置 mchid={}", transaction.getMchid(), setting.getMchId());
             throw new ServiceException(ResultCode.PAY_ERROR, "微信支付商户号不匹配");
         }
 
         // 2. 校验应用ID appid 是否属于系统配置的合法 AppID 范围
         List<String> validAppIds = java.util.stream.Stream.of(
-                setting.getJsapiAppId(), setting.getNativeAppId(), setting.getMpAppId(),
-                setting.getH5AppId(), setting.getAppAppId()
-        ).filter(CharSequenceUtil::isNotEmpty).toList();
+                        setting.getJsapiAppId(),
+                        setting.getNativeAppId(),
+                        setting.getMpAppId(),
+                        setting.getH5AppId(),
+                        setting.getAppAppId())
+                .filter(CharSequenceUtil::isNotEmpty)
+                .toList();
         if (!validAppIds.isEmpty() && !validAppIds.contains(transaction.getAppid())) {
             log.error("微信支付异步通知：应用ID不匹配，通知 appid={}, 系统配置 appIds={}", transaction.getAppid(), validAppIds);
             throw new ServiceException(ResultCode.PAY_ERROR, "微信支付应用ID不匹配");
         }
 
         // 3. 校验交易状态 trade_state 是否为成功状态
-        if (transaction.getTradeState() == null || !Transaction.TradeStateEnum.SUCCESS.equals(transaction.getTradeState())) {
+        if (transaction.getTradeState() == null
+                || !Transaction.TradeStateEnum.SUCCESS.equals(transaction.getTradeState())) {
             log.warn("微信支付异步通知：非成功交易状态 trade_state={}", transaction.getTradeState());
             return;
         }
@@ -419,11 +428,7 @@ public class WechatPlugin implements Payment {
         Double totalAmount = CurrencyUtil.reversalFen(transaction.getAmount().getTotal());
 
         PaymentSuccessParams paymentSuccessParams = new PaymentSuccessParams(
-                PaymentMethodEnum.WECHAT.name(),
-                transaction.getTransactionId(),
-                totalAmount,
-                payParam
-        );
+                PaymentMethodEnum.WECHAT.name(), transaction.getTransactionId(), totalAmount, payParam);
 
         paymentService.success(paymentSuccessParams);
     }

@@ -6,31 +6,29 @@ import cn.lili.modules.wxchannels.entity.dos.WxChannelOrder;
 import cn.lili.modules.wxchannels.entity.dos.WxChannelRefund;
 import cn.lili.modules.wxchannels.entity.vo.WxChannelOverviewDailyVO;
 import cn.lili.modules.wxchannels.entity.vo.WxChannelOverviewSummaryVO;
-import cn.lili.modules.wxchannels.service.WxChannelOverviewService;
 import cn.lili.modules.wxchannels.service.WxChannelOrderService;
+import cn.lili.modules.wxchannels.service.WxChannelOverviewService;
 import cn.lili.modules.wxchannels.service.WxChannelRefundService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import jakarta.servlet.ServletOutputStream;
 import jakarta.servlet.http.HttpServletResponse;
-import org.apache.poi.ss.usermodel.Row;
-import org.apache.poi.ss.usermodel.Sheet;
-import org.apache.poi.xssf.usermodel.XSSFWorkbook;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-
 import java.net.URLEncoder;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.*;
 import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.springframework.stereotype.Service;
 
 @Service
+@RequiredArgsConstructor
 public class WxChannelOverviewServiceImpl implements WxChannelOverviewService {
 
-    @Autowired
-    private WxChannelOrderService orderService;
-    @Autowired
-    private WxChannelRefundService refundService;
+    private final WxChannelOrderService orderService;
+    private final WxChannelRefundService refundService;
 
     @Override
     public WxChannelOverviewSummaryVO summary(Long startTime, Long endTime) {
@@ -53,7 +51,8 @@ public class WxChannelOverviewServiceImpl implements WxChannelOverviewService {
         List<WxChannelOrder> orders = orderService.list(rangeWrapper(range));
         List<WxChannelRefund> refunds = refundService.list(rangeRefundWrapper(range));
         Map<String, List<WxChannelOrder>> orderGroup = orders.stream().collect(Collectors.groupingBy(this::dayKey));
-        Map<String, List<WxChannelRefund>> refundGroup = refunds.stream().collect(Collectors.groupingBy(this::dayKeyRefund));
+        Map<String, List<WxChannelRefund>> refundGroup =
+                refunds.stream().collect(Collectors.groupingBy(this::dayKeyRefund));
         List<String> days = enumerateDays(range.start, range.end);
         List<WxChannelOverviewDailyVO> list = new ArrayList<>();
         for (String d : days) {
@@ -129,16 +128,24 @@ public class WxChannelOverviewServiceImpl implements WxChannelOverviewService {
         if (src == null || src.isEmpty()) {
             return 0d;
         }
-        return src.stream().filter(o -> CharSequenceUtil.isEmpty(scene) || CharSequenceUtil.equals(scene, o.getScene()))
-                .map(WxChannelOrder::getAmount).filter(Objects::nonNull).mapToDouble(Double::doubleValue).sum();
+        return src.stream()
+                .filter(o -> CharSequenceUtil.isEmpty(scene) || CharSequenceUtil.equals(scene, o.getScene()))
+                .map(WxChannelOrder::getAmount)
+                .filter(Objects::nonNull)
+                .mapToDouble(Double::doubleValue)
+                .sum();
     }
 
     private Double sumRefund(List<WxChannelRefund> src, String scene) {
         if (src == null || src.isEmpty()) {
             return 0d;
         }
-        return src.stream().filter(o -> CharSequenceUtil.isEmpty(scene) || CharSequenceUtil.equals(scene, o.getScene()))
-                .map(WxChannelRefund::getAmount).filter(Objects::nonNull).mapToDouble(Double::doubleValue).sum();
+        return src.stream()
+                .filter(o -> CharSequenceUtil.isEmpty(scene) || CharSequenceUtil.equals(scene, o.getScene()))
+                .map(WxChannelRefund::getAmount)
+                .filter(Objects::nonNull)
+                .mapToDouble(Double::doubleValue)
+                .sum();
     }
 
     private String dayKey(WxChannelOrder o) {
@@ -185,6 +192,10 @@ public class WxChannelOverviewServiceImpl implements WxChannelOverviewService {
     private static class DateRange {
         final Date start;
         final Date end;
-        DateRange(Date s, Date e) { this.start = s; this.end = e; }
+
+        DateRange(Date s, Date e) {
+            this.start = s;
+            this.end = e;
+        }
     }
 }

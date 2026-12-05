@@ -19,14 +19,13 @@ import cn.lili.modules.wallet.entity.dto.MemberWalletUpdateDTO;
 import cn.lili.modules.wallet.entity.enums.DepositServiceTypeEnum;
 import cn.lili.modules.wallet.service.MemberWalletService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.redisson.api.RLock;
 import org.redisson.api.RedissonClient;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
-
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
 
 /**
  * WalletPlugin
@@ -37,31 +36,27 @@ import jakarta.servlet.http.HttpServletResponse;
  */
 @Slf4j
 @Component
+@RequiredArgsConstructor
 public class WalletPlugin implements Payment {
 
     /**
      * 支付日志
      */
-    @Autowired
-    private PaymentService paymentService;
+    private final PaymentService paymentService;
     /**
      * 退款日志
      */
-    @Autowired
-    private RefundLogService refundLogService;
+    private final RefundLogService refundLogService;
     /**
      * 客户余额
      */
-    @Autowired
-    private MemberWalletService memberWalletService;
+    private final MemberWalletService memberWalletService;
     /**
      * 收银台
      */
-    @Autowired
-    private CashierSupport cashierSupport;
+    private final CashierSupport cashierSupport;
 
-    @Autowired
-    private RedissonClient redisson;
+    private final RedissonClient redisson;
 
     @Override
     public ResultMessage<Object> h5pay(HttpServletRequest request, HttpServletResponse response, PayParam payParam) {
@@ -103,13 +98,14 @@ public class WalletPlugin implements Payment {
      * @param payParam 支付参数
      */
     private void savePaymentLog(PayParam payParam) {
-        //同一个客户如果在不同的客户端使用预存款支付，会存在同时支付，无法保证预存款的正确性，所以对客户加锁
+        // 同一个客户如果在不同的客户端使用预存款支付，会存在同时支付，无法保证预存款的正确性，所以对客户加锁
         RLock lock = redisson.getLock(UserContext.getCurrentUser().getId() + "");
         lock.lock();
         try {
-            //获取支付收银参数
+            // 获取支付收银参数
             CashierParam cashierParam = cashierSupport.cashierParam(payParam);
-            if (cashierParam.getSupport() == null || !cashierParam.getSupport().contains(PaymentMethodEnum.WALLET.name())) {
+            if (cashierParam.getSupport() == null
+                    || !cashierParam.getSupport().contains(PaymentMethodEnum.WALLET.name())) {
                 log.warn("余额支付被拒绝：当前客户端[{}]未启用余额支付，sn={}", payParam.getClientType(), payParam.getSn());
                 throw new ServiceException(ResultCode.PAY_NOT_SUPPORT);
             }
@@ -136,7 +132,8 @@ public class WalletPlugin implements Payment {
                 log.warn("重复退款请求已忽略：订单[{}]，售后单[{}]", refundLog.getOrderSn(), refundLog.getAfterSaleNo());
                 return;
             }
-            memberWalletService.increase(new MemberWalletUpdateDTO(refundLog.getTotalAmount(),
+            memberWalletService.increase(new MemberWalletUpdateDTO(
+                    refundLog.getTotalAmount(),
                     refundLog.getMemberId(),
                     buildRefundDetail(refundLog),
                     DepositServiceTypeEnum.WALLET_REFUND.name()));
@@ -146,7 +143,8 @@ public class WalletPlugin implements Payment {
             throw e;
         } catch (Exception e) {
             log.error("余额退款失败", e);
-            throw new ServiceException(ResultCode.PAY_ERROR, "余额退款失败: " + (e.getMessage() != null ? e.getMessage() : "未知异常"));
+            throw new ServiceException(
+                    ResultCode.PAY_ERROR, "余额退款失败: " + (e.getMessage() != null ? e.getMessage() : "未知异常"));
         } finally {
             lock.unlock();
         }
@@ -170,7 +168,8 @@ public class WalletPlugin implements Payment {
         if (refundLog.getAfterSaleNo() != null && refundLog.getAfterSaleNo().startsWith("LATE_PAY")) {
             return "订单[" + refundLog.getOrderSn() + "]，订单取消迟到付款原路退回，退还金额[" + refundLog.getTotalAmount() + "]";
         }
-        return "订单[" + refundLog.getOrderSn() + "]，售后单[" + refundLog.getAfterSaleNo() + "]，退还金额[" + refundLog.getTotalAmount() + "]";
+        return "订单[" + refundLog.getOrderSn() + "]，售后单[" + refundLog.getAfterSaleNo() + "]，退还金额["
+                + refundLog.getTotalAmount() + "]";
     }
 
     /**
@@ -181,28 +180,22 @@ public class WalletPlugin implements Payment {
      */
     public void callBack(PayParam payParam, CashierParam cashierParam) {
 
-        //支付信息
+        // 支付信息
         if (UserContext.getCurrentUser() == null) {
             throw new ServiceException(ResultCode.USER_NOT_LOGIN);
         }
         String memberId = UserContext.getCurrentUser().getId();
         boolean result = memberWalletService.reduce(new MemberWalletUpdateDTO(
-                        cashierParam.getPrice(),
-                        memberId,
-                        "订单[" + cashierParam.getOrderSns() + "]支付金额[" + cashierParam.getPrice() + "]",
-                        DepositServiceTypeEnum.WALLET_PAY.name()
-                )
-        );
+                cashierParam.getPrice(),
+                memberId,
+                "订单[" + cashierParam.getOrderSns() + "]支付金额[" + cashierParam.getPrice() + "]",
+                DepositServiceTypeEnum.WALLET_PAY.name()));
         if (!result) {
             throw new ServiceException(ResultCode.WALLET_INSUFFICIENT);
         }
         try {
-            PaymentSuccessParams paymentSuccessParams = new PaymentSuccessParams(
-                    PaymentMethodEnum.WALLET.name(),
-                    "",
-                    cashierParam.getPrice(),
-                    payParam
-            );
+            PaymentSuccessParams paymentSuccessParams =
+                    new PaymentSuccessParams(PaymentMethodEnum.WALLET.name(), "", cashierParam.getPrice(), payParam);
 
             paymentService.success(paymentSuccessParams);
             log.info("支付回调通知：余额支付：{}", payParam);
@@ -215,12 +208,15 @@ public class WalletPlugin implements Payment {
                         cashierParam.getPrice(),
                         memberId,
                         "订单[" + cashierParam.getOrderSns() + "]支付异常，余额返还[" + cashierParam.getPrice() + "]",
-                        DepositServiceTypeEnum.WALLET_REFUND.name())
-                );
+                        DepositServiceTypeEnum.WALLET_REFUND.name()));
             } catch (RuntimeException rollbackError) {
                 // 回滚都失败时只能留痕人工处理，不能把原始异常吞掉
-                log.error("余额支付回滚失败，需要人工核对：memberId={}, orderSns={}, price={}",
-                        memberId, cashierParam.getOrderSns(), cashierParam.getPrice(), rollbackError);
+                log.error(
+                        "余额支付回滚失败，需要人工核对：memberId={}, orderSns={}, price={}",
+                        memberId,
+                        cashierParam.getOrderSns(),
+                        cashierParam.getPrice(),
+                        rollbackError);
             }
             if (e instanceof ServiceException serviceException) {
                 throw serviceException;
@@ -229,5 +225,4 @@ public class WalletPlugin implements Payment {
             throw new ServiceException(ResultCode.PAY_ERROR, "余额支付异常，余额已退回");
         }
     }
-
 }

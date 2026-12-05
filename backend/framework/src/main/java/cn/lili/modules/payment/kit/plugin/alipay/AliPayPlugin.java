@@ -1,24 +1,23 @@
 package cn.lili.modules.payment.kit.plugin.alipay;
 
 import cn.hutool.core.text.CharSequenceUtil;
-import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.context.ThreadContextHolder;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.utils.BeanUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.SnowFlake;
 import cn.lili.common.utils.StringUtils;
 import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.order.order.service.OrderService;
-import cn.lili.modules.payment.kit.dto.PaymentQueryResult;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import cn.lili.modules.payment.entity.RefundLog;
 import cn.lili.modules.payment.entity.enums.PaymentMethodEnum;
 import cn.lili.modules.payment.kit.CashierSupport;
 import cn.lili.modules.payment.kit.Payment;
 import cn.lili.modules.payment.kit.dto.PayParam;
+import cn.lili.modules.payment.kit.dto.PaymentQueryResult;
 import cn.lili.modules.payment.kit.dto.PaymentSuccessParams;
 import cn.lili.modules.payment.kit.params.dto.CashierParam;
 import cn.lili.modules.payment.service.PaymentService;
@@ -37,17 +36,17 @@ import com.alipay.api.AlipayApiException;
 import com.alipay.api.domain.*;
 import com.alipay.api.internal.util.AlipaySignature;
 import com.alipay.api.response.AlipayFundTransUniTransferResponse;
-import com.alipay.api.response.AlipayTradeRefundResponse;
-import com.alipay.api.response.AlipayTradeQueryResponse;
 import com.alipay.api.response.AlipayTradeCloseResponse;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
-import tools.jackson.databind.JsonNode;
-
+import com.alipay.api.response.AlipayTradeQueryResponse;
+import com.alipay.api.response.AlipayTradeRefundResponse;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.util.Map;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
+import tools.jackson.databind.JsonNode;
 
 /**
  * 支付宝支付
@@ -57,45 +56,43 @@ import java.util.Map;
  */
 @Slf4j
 @Component
+@RequiredArgsConstructor
 public class AliPayPlugin implements Payment {
     /**
      * 支付日志
      */
-    @Autowired
-    private PaymentService paymentService;
+    private final PaymentService paymentService;
     /**
      * 退款日志
      */
-    @Autowired
-    private RefundLogService refundLogService;
+    private final RefundLogService refundLogService;
     /**
      * 收银台
      */
-    @Autowired
-    private CashierSupport cashierSupport;
+    private final CashierSupport cashierSupport;
     /**
      * 设置
      */
-    @Autowired
-    private SettingService settingService;
+    private final SettingService settingService;
     /**
      * 订单服务
      */
-    @Autowired
-    private OrderService orderService;
+    private final OrderService orderService;
+
     @Override
-    public ResultMessage<java.lang.Object> h5pay(HttpServletRequest request, HttpServletResponse response, PayParam payParam) {
+    public ResultMessage<java.lang.Object> h5pay(
+            HttpServletRequest request, HttpServletResponse response, PayParam payParam) {
 
         CashierParam cashierParam = cashierSupport.cashierParam(payParam);
         AlipayPaymentSetting alipayPaymentSetting = alipayPaymentSetting();
-        //请求订单编号
+        // 请求订单编号
         String outTradeNo = SnowFlake.getIdStr();
-        //准备支付参数
+        // 准备支付参数
         AlipayTradeWapPayModel payModel = new AlipayTradeWapPayModel();
         payModel.setBody(cashierParam.getTitle());
         payModel.setSubject(cashierParam.getDetail());
         payModel.setTotalAmount(cashierParam.getPrice() + "");
-        //3分钟超时
+        // 3分钟超时
         payModel.setTimeoutExpress("3m");
         payModel.setOutTradeNo(outTradeNo);
         payModel.setProductCode("QUICK_WAP_PAY");
@@ -107,9 +104,13 @@ public class AliPayPlugin implements Payment {
             updateOrderPayNo(payParam, outTradeNo);
             String returnUrl = callbackUrl(alipayPaymentSetting.getCallbackUrl(), PaymentMethodEnum.ALIPAY);
             if ("PAID_MEMBER".equals(String.valueOf(payParam.getOrderType()))) {
-                returnUrl += "?paidMemberSn=" + java.net.URLEncoder.encode(payParam.getSn(), java.nio.charset.StandardCharsets.UTF_8);
+                returnUrl += "?paidMemberSn="
+                        + java.net.URLEncoder.encode(payParam.getSn(), java.nio.charset.StandardCharsets.UTF_8);
             }
-            AliPayRequest.wapPay(response, payModel, returnUrl,
+            AliPayRequest.wapPay(
+                    response,
+                    payModel,
+                    returnUrl,
                     notifyUrl(alipayPaymentSetting.getCallbackUrl(), PaymentMethodEnum.ALIPAY));
         } catch (Exception e) {
             log.error("H5支付异常", e);
@@ -117,7 +118,6 @@ public class AliPayPlugin implements Payment {
         }
         return null;
     }
-
 
     @Override
     public ResultMessage<java.lang.Object> jsApiPay(HttpServletRequest request, PayParam payParam) {
@@ -130,7 +130,7 @@ public class AliPayPlugin implements Payment {
 
             CashierParam cashierParam = cashierSupport.cashierParam(payParam);
             AlipayPaymentSetting alipayPaymentSetting = alipayPaymentSetting();
-            //请求订单编号
+            // 请求订单编号
             String outTradeNo = SnowFlake.getIdStr();
 
             AlipayTradeAppPayModel payModel = new AlipayTradeAppPayModel();
@@ -139,15 +139,17 @@ public class AliPayPlugin implements Payment {
             payModel.setSubject(cashierParam.getDetail());
             payModel.setTotalAmount(cashierParam.getPrice() + "");
 
-            //3分钟超时
+            // 3分钟超时
             payModel.setTimeoutExpress("3m");
-            //回传数据（替换 Hutool 的 URLEncoder 为 JDK 的 java.net.URLEncoder）
+            // 回传数据（替换 Hutool 的 URLEncoder 为 JDK 的 java.net.URLEncoder）
             payModel.setPassbackParams(java.net.URLEncoder.encode(BeanUtil.formatKeyValuePair(payParam), "UTF-8"));
             payModel.setOutTradeNo(outTradeNo);
             payModel.setProductCode("QUICK_MSECURITY_PAY");
 
             log.info("支付宝APP支付：{}", payModel);
-            String orderInfo = AliPayRequest.appPayToResponse(payModel, notifyUrl(alipayPaymentSetting.getCallbackUrl(), PaymentMethodEnum.ALIPAY)).getBody();
+            String orderInfo = AliPayRequest.appPayToResponse(
+                            payModel, notifyUrl(alipayPaymentSetting.getCallbackUrl(), PaymentMethodEnum.ALIPAY))
+                    .getBody();
             updateOrderPayNo(payParam, outTradeNo);
             log.info("支付宝APP支付返回内容：{}", orderInfo);
             return ResultUtil.data(orderInfo);
@@ -169,20 +171,21 @@ public class AliPayPlugin implements Payment {
 
             AlipayTradePrecreateModel payModel = new AlipayTradePrecreateModel();
 
-            //请求订单编号
+            // 请求订单编号
             String outTradeNo = SnowFlake.getIdStr();
 
             payModel.setBody(cashierParam.getTitle());
             payModel.setSubject(cashierParam.getDetail());
             payModel.setTotalAmount(cashierParam.getPrice() + "");
 
-            //回传数据（替换 Hutool 的 URLEncoder 为 JDK 的 java.net.URLEncoder）
+            // 回传数据（替换 Hutool 的 URLEncoder 为 JDK 的 java.net.URLEncoder）
             payModel.setPassbackParams(java.net.URLEncoder.encode(BeanUtil.formatKeyValuePair(payParam), "UTF-8"));
             payModel.setTimeoutExpress("3m");
             payModel.setOutTradeNo(outTradeNo);
             log.info("支付宝扫码：{}", payModel);
-            String resultStr =
-                    AliPayRequest.tradePrecreatePayToResponse(payModel, notifyUrl(alipayPaymentSetting.getCallbackUrl(), PaymentMethodEnum.ALIPAY)).getBody();
+            String resultStr = AliPayRequest.tradePrecreatePayToResponse(
+                            payModel, notifyUrl(alipayPaymentSetting.getCallbackUrl(), PaymentMethodEnum.ALIPAY))
+                    .getBody();
 
             updateOrderPayNo(payParam, outTradeNo);
             log.info("支付宝扫码交互返回：{}", resultStr);
@@ -194,11 +197,10 @@ public class AliPayPlugin implements Payment {
         }
     }
 
-
     @Override
     public void refund(RefundLog refundLog) {
         AlipayTradeRefundModel model = new AlipayTradeRefundModel();
-        //这里取支付回调时返回的流水
+        // 这里取支付回调时返回的流水
         if (StringUtils.isNotEmpty(refundLog.getPaymentReceivableNo())) {
             model.setTradeNo(refundLog.getPaymentReceivableNo());
         } else {
@@ -207,7 +209,7 @@ public class AliPayPlugin implements Payment {
         model.setRefundAmount(refundLog.getTotalAmount() + "");
         model.setRefundReason(refundLog.getRefundReason());
         model.setOutRequestNo(refundLog.getOutOrderNo());
-        //交互退款
+        // 交互退款
         try {
             AlipayTradeRefundResponse alipayTradeRefundResponse = AliPayApi.tradeRefundToResponse(model);
             log.info("支付宝退款，参数：{},支付宝响应：{}", JsonUtil.toJson(model), JsonUtil.toJson(alipayTradeRefundResponse));
@@ -216,8 +218,9 @@ public class AliPayPlugin implements Payment {
                 refundLog.setReceivableNo(refundLog.getOutOrderNo());
                 refundLogService.save(refundLog);
             } else {
-                String errorMsg = String.format("错误码：%s,错误原因：%s", alipayTradeRefundResponse.getSubCode(),
-                        alipayTradeRefundResponse.getSubMsg());
+                String errorMsg = String.format(
+                        "错误码：%s,错误原因：%s",
+                        alipayTradeRefundResponse.getSubCode(), alipayTradeRefundResponse.getSubMsg());
                 refundLog.setErrorMessage(errorMsg);
                 refundLogService.save(refundLog);
                 log.error("支付宝退款业务失败，orderSn={}, errorMsg={}", refundLog.getOrderSn(), errorMsg);
@@ -227,21 +230,20 @@ public class AliPayPlugin implements Payment {
             throw e;
         } catch (Exception e) {
             log.error("支付退款异常：", e);
-            throw new ServiceException(ResultCode.PAY_ERROR, "支付宝退款异常：" + (e.getMessage() != null ? e.getMessage() : "请稍后重试"));
+            throw new ServiceException(
+                    ResultCode.PAY_ERROR, "支付宝退款异常：" + (e.getMessage() != null ? e.getMessage() : "请稍后重试"));
         }
-
     }
 
     @Override
     public void refundNotify(HttpServletRequest request) {
-        //不需要实现
+        // 不需要实现
     }
 
     @Override
     public void callBack(HttpServletRequest request) {
         log.info("支付同步回调：");
         checkPaymentResult(request);
-
     }
 
     @Override
@@ -287,19 +289,29 @@ public class AliPayPlugin implements Payment {
         model.setTransAmount(memberWithdrawApply.getApplyMoney().toString());
         model.setProductCode("TRANS_ACCOUNT_NO_PWD");
         model.setOrderTitle("用户提现");
-        //交互退款
+        // 交互退款
         try {
-            AlipayFundTransUniTransferResponse alipayFundTransUniTransferResponse = AliPayApi.uniTransferToResponse(model, null);
-            log.error("支付宝退款，参数：{},支付宝响应：{}", JsonUtil.toJson(model), JsonUtil.toJson(alipayFundTransUniTransferResponse));
+            AlipayFundTransUniTransferResponse alipayFundTransUniTransferResponse =
+                    AliPayApi.uniTransferToResponse(model, null);
+            log.error(
+                    "支付宝退款，参数：{},支付宝响应：{}",
+                    JsonUtil.toJson(model),
+                    JsonUtil.toJson(alipayFundTransUniTransferResponse));
             if (alipayFundTransUniTransferResponse.isSuccess()) {
                 return TransferResultDTO.builder().result(true).build();
             } else {
                 log.error(alipayFundTransUniTransferResponse.getSubMsg());
-                return TransferResultDTO.builder().result(false).response(alipayFundTransUniTransferResponse.getSubMsg()).build();
+                return TransferResultDTO.builder()
+                        .result(false)
+                        .response(alipayFundTransUniTransferResponse.getSubMsg())
+                        .build();
             }
         } catch (Exception e) {
             log.error("用户提现异常：", e);
-            return TransferResultDTO.builder().result(false).response(e.getMessage()).build();
+            return TransferResultDTO.builder()
+                    .result(false)
+                    .response(e.getMessage())
+                    .build();
         }
     }
 
@@ -311,11 +323,11 @@ public class AliPayPlugin implements Payment {
     private void checkPaymentResult(HttpServletRequest request) {
         try {
             AlipayPaymentSetting alipayPaymentSetting = alipayPaymentSetting();
-            //获取支付宝反馈信息
+            // 获取支付宝反馈信息
             Map<String, String> map = AliPayApi.toMap(request);
             log.info("同步回调：{}", JsonUtil.toJson(map));
-            boolean verifyResult = AlipaySignature.rsaCertCheckV1(map, alipayPaymentSetting.getAlipayPublicCertPath(), "UTF-8",
-                    "RSA2");
+            boolean verifyResult = AlipaySignature.rsaCertCheckV1(
+                    map, alipayPaymentSetting.getAlipayPublicCertPath(), "UTF-8", "RSA2");
             if (verifyResult) {
                 log.info("支付回调通知：支付成功-参数：{}", map);
             } else {
@@ -326,12 +338,12 @@ public class AliPayPlugin implements Payment {
                     settingService.get(SettingEnum.CONNECT_SETTING.name()).getSettingValue(), ConnectSetting.class);
             String paidMemberSn = request.getParameter("paidMemberSn");
             String target = paidMemberSn != null && paidMemberSn.matches("PM[0-9]+")
-                    ? "/pages/mine/paidMember?payment_sn=" + paidMemberSn : "/pages/order/myOrder?status=0";
+                    ? "/pages/mine/paidMember?payment_sn=" + paidMemberSn
+                    : "/pages/order/myOrder?status=0";
             ThreadContextHolder.getHttpResponse().sendRedirect(connectSetting.getWap() + target);
         } catch (Exception e) {
             log.error("支付回调同步通知异常", e);
         }
-
     }
 
     /**
@@ -342,18 +354,17 @@ public class AliPayPlugin implements Payment {
     boolean verifyNotify(HttpServletRequest request) {
         try {
             AlipayPaymentSetting alipayPaymentSetting = alipayPaymentSetting();
-            //获取支付宝反馈信息
+            // 获取支付宝反馈信息
             Map<String, String> map = AliPayApi.toMap(request);
             log.info("支付回调响应：{}", JsonUtil.toJson(map));
-            boolean verifyResult = AlipaySignature.rsaCertCheckV1(map, alipayPaymentSetting.getAlipayPublicCertPath(), "UTF-8",
-                    "RSA2");
+            boolean verifyResult = AlipaySignature.rsaCertCheckV1(
+                    map, alipayPaymentSetting.getAlipayPublicCertPath(), "UTF-8", "RSA2");
             if (!verifyResult) {
                 log.warn("支付回调通知：验签失败-参数：{}", map);
                 return false;
             }
-            //支付完成判定
-            if (!"TRADE_FINISHED".equals(map.get("trade_status")) &&
-                    !"TRADE_SUCCESS".equals(map.get("trade_status"))) {
+            // 支付完成判定
+            if (!"TRADE_FINISHED".equals(map.get("trade_status")) && !"TRADE_SUCCESS".equals(map.get("trade_status"))) {
                 log.info("支付回调通知：非成功终态 trade_status={}", map.get("trade_status"));
                 return false;
             }
@@ -416,7 +427,12 @@ public class AliPayPlugin implements Payment {
     @Override
     public PaymentQueryResult query(String outTradeNo) {
         if (StringUtils.isEmpty(outTradeNo)) {
-            return PaymentQueryResult.builder().exists(false).isPaid(false).isClosed(false).paymentMethod(PaymentMethodEnum.ALIPAY.name()).build();
+            return PaymentQueryResult.builder()
+                    .exists(false)
+                    .isPaid(false)
+                    .isClosed(false)
+                    .paymentMethod(PaymentMethodEnum.ALIPAY.name())
+                    .build();
         }
         try {
             AlipayTradeQueryModel queryModel = new AlipayTradeQueryModel();
@@ -516,6 +532,4 @@ public class AliPayPlugin implements Payment {
         }
         throw new ServiceException(ResultCode.ALIPAY_NOT_SETTING);
     }
-
-
 }

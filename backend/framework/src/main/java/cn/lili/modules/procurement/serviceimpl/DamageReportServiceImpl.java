@@ -6,16 +6,14 @@ import cn.hutool.core.util.NumberUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
-import cn.lili.common.security.context.UserContext;
 import cn.lili.common.security.OperationalJudgment;
+import cn.lili.common.security.context.UserContext;
 import cn.lili.common.utils.SnowFlake;
 import cn.lili.common.vo.PageVO;
+import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.entity.dto.GoodsSkuStockDTO;
 import cn.lili.modules.goods.entity.enums.GoodsStockTypeEnum;
-import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.service.GoodsSkuService;
-import cn.lili.modules.stock.entity.dto.StockFlowContext;
-import cn.lili.modules.stock.entity.enums.StockFlowTypeEnum;
 import cn.lili.modules.procurement.entity.dos.DamageReport;
 import cn.lili.modules.procurement.entity.dos.DamageReportItem;
 import cn.lili.modules.procurement.entity.dto.DamageReportCreateDTO;
@@ -24,20 +22,21 @@ import cn.lili.modules.procurement.entity.enums.DamageReportStatusEnum;
 import cn.lili.modules.procurement.mapper.DamageReportMapper;
 import cn.lili.modules.procurement.service.DamageReportItemService;
 import cn.lili.modules.procurement.service.DamageReportService;
+import cn.lili.modules.stock.entity.dto.StockFlowContext;
+import cn.lili.modules.stock.entity.enums.StockFlowTypeEnum;
 import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 报损单业务实现
@@ -46,12 +45,12 @@ import java.util.Objects;
  * @since 2025-12-18
  */
 @Service
-public class DamageReportServiceImpl extends ServiceImpl<DamageReportMapper, DamageReport> implements DamageReportService {
+@RequiredArgsConstructor
+public class DamageReportServiceImpl extends ServiceImpl<DamageReportMapper, DamageReport>
+        implements DamageReportService {
 
-    @Autowired
-    private DamageReportItemService damageReportItemService;
-    @Autowired
-    private GoodsSkuService goodsSkuService;
+    private final DamageReportItemService damageReportItemService;
+    private final GoodsSkuService goodsSkuService;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -191,17 +190,16 @@ public class DamageReportServiceImpl extends ServiceImpl<DamageReportMapper, Dam
         }
         DamageReport report = this.getById(reportId);
         String sn = report != null ? report.getSn() : reportId;
-        String operator = report != null && CharSequenceUtil.isNotEmpty(report.getAuditorName()) ? report.getAuditorName() : "system";
-        goodsSkuService.updateStocksByType(stockDTOS, StockFlowContext.of(
-                StockFlowTypeEnum.DAMAGE,
-                sn,
-                operator,
-                "商品报损出库"
-        ));
+        String operator = report != null && CharSequenceUtil.isNotEmpty(report.getAuditorName())
+                ? report.getAuditorName()
+                : "system";
+        goodsSkuService.updateStocksByType(
+                stockDTOS, StockFlowContext.of(StockFlowTypeEnum.DAMAGE, sn, operator, "商品报损出库"));
     }
 
     @Override
-    public IPage<DamageReport> pageByCondition(PageVO pageVO, String storeId, String status, Date startDate, Date endDate) {
+    public IPage<DamageReport> pageByCondition(
+            PageVO pageVO, String storeId, String status, Date startDate, Date endDate) {
         QueryWrapper<DamageReport> qw = buildQueryWrapper(storeId, status, startDate, endDate, true);
         qw.orderByDesc("create_time");
         return this.page(PageUtil.initPage(pageVO), qw);
@@ -224,7 +222,8 @@ public class DamageReportServiceImpl extends ServiceImpl<DamageReportMapper, Dam
         return result;
     }
 
-    private QueryWrapper<DamageReport> buildQueryWrapper(String storeId, String status, Date startDate, Date endDate, boolean includeStatus) {
+    private QueryWrapper<DamageReport> buildQueryWrapper(
+            String storeId, String status, Date startDate, Date endDate, boolean includeStatus) {
         QueryWrapper<DamageReport> qw = new QueryWrapper<>();
         if (storeId != null && !storeId.isEmpty()) {
             qw.eq("store_id", storeId);

@@ -11,8 +11,8 @@ import com.wechat.pay.java.service.payments.model.Transaction;
 import com.wechat.pay.java.service.payments.nativepay.NativePayService;
 import com.wechat.pay.java.service.payments.nativepay.model.CloseOrderRequest;
 import com.wechat.pay.java.service.payments.nativepay.model.QueryOrderByOutTradeNoRequest;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 /**
@@ -24,10 +24,10 @@ import org.springframework.stereotype.Component;
  */
 @Slf4j
 @Component
+@RequiredArgsConstructor
 public class WechatOrderQuerySupport {
 
-    @Autowired
-    private WechatConfigSupport wechatConfigSupport;
+    private final WechatConfigSupport wechatConfigSupport;
 
     /**
      * 主动向微信支付渠道查询订单交易状态
@@ -48,7 +48,8 @@ public class WechatOrderQuerySupport {
         try {
             WechatPaymentSetting setting = wechatConfigSupport.getPaymentSetting();
             Config config = wechatConfigSupport.getWechatConfig(setting);
-            NativePayService service = new NativePayService.Builder().config(config).build();
+            NativePayService service =
+                    new NativePayService.Builder().config(config).build();
 
             QueryOrderByOutTradeNoRequest request = new QueryOrderByOutTradeNoRequest();
             request.setMchid(setting.getMchId());
@@ -124,7 +125,8 @@ public class WechatOrderQuerySupport {
         try {
             WechatPaymentSetting setting = wechatConfigSupport.getPaymentSetting();
             Config config = wechatConfigSupport.getWechatConfig(setting);
-            NativePayService service = new NativePayService.Builder().config(config).build();
+            NativePayService service =
+                    new NativePayService.Builder().config(config).build();
 
             CloseOrderRequest closeRequest = new CloseOrderRequest();
             closeRequest.setMchid(setting.getMchId());
@@ -132,7 +134,8 @@ public class WechatOrderQuerySupport {
             service.closeOrder(closeRequest);
             log.info("微信支付关单成功，outTradeNo={}", outTradeNo);
         } catch (com.wechat.pay.java.core.exception.ServiceException e) {
-            if (e.getHttpStatusCode() == 404 || "ORDERNOTEXIST".equalsIgnoreCase(e.getErrorCode())
+            if (e.getHttpStatusCode() == 404
+                    || "ORDERNOTEXIST".equalsIgnoreCase(e.getErrorCode())
                     || "ORDER_CLOSED".equalsIgnoreCase(e.getErrorCode())) {
                 log.info("微信支付关单忽略：订单不存在或已关闭，outTradeNo={}, code={}", outTradeNo, e.getErrorCode());
                 return;

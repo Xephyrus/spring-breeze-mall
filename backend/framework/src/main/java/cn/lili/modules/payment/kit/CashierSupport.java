@@ -1,17 +1,18 @@
 package cn.lili.modules.payment.kit;
 
-import cn.lili.common.utils.JsonUtil;
+import cn.lili.common.context.ThreadContextHolder;
 import cn.lili.common.enums.ClientTypeEnum;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.context.UserContext;
+import cn.lili.common.utils.JsonUtil;
+import cn.lili.common.utils.SettingValues;
 import cn.lili.common.utils.SpringContextUtil;
+import cn.lili.common.utils.StringUtils;
 import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.payment.entity.enums.CashierEnum;
 import cn.lili.modules.payment.entity.enums.PaymentClientEnum;
 import cn.lili.modules.payment.entity.enums.PaymentMethodEnum;
-import cn.lili.common.context.ThreadContextHolder;
-import cn.lili.common.utils.StringUtils;
 import cn.lili.modules.payment.kit.dto.PayParam;
 import cn.lili.modules.payment.kit.dto.PaymentQueryResult;
 import cn.lili.modules.payment.kit.params.CashierExecute;
@@ -24,15 +25,13 @@ import cn.lili.modules.system.service.SettingService;
 import cn.lili.modules.wallet.entity.dos.MemberWithdrawApply;
 import cn.lili.modules.wallet.entity.dto.TransferResultDTO;
 import cn.lili.modules.wallet.service.MemberWalletService;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
-
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import java.util.List;
-import cn.lili.common.utils.SettingValues;
 import java.util.ArrayList;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
 
 /**
  * 收银台工具
@@ -42,25 +41,22 @@ import java.util.ArrayList;
  */
 @Component
 @Slf4j
+@RequiredArgsConstructor
 public class CashierSupport {
 
-    @Autowired
-    private PaymentTransferSupport paymentTransfers;
+    private final PaymentTransferSupport paymentTransfers;
     /**
      * 收银台
      */
-    @Autowired
-    private List<CashierExecute> cashierExecuteList;
+    private final List<CashierExecute> cashierExecuteList;
     /**
      * 预存款
      */
-    @Autowired
-    private MemberWalletService memberWalletService;
+    private final MemberWalletService memberWalletService;
     /**
      * 配置
      */
-    @Autowired
-    private SettingService settingService;
+    private final SettingService settingService;
 
     /**
      * 支付
@@ -69,9 +65,12 @@ public class CashierSupport {
      * @param paymentClientEnum 支付方式枚举
      * @return 支付消息
      */
-    public ResultMessage<Object> payment(PaymentMethodEnum paymentMethodEnum, PaymentClientEnum paymentClientEnum,
-                                         HttpServletRequest request, HttpServletResponse response,
-                                         PayParam payParam) {
+    public ResultMessage<Object> payment(
+            PaymentMethodEnum paymentMethodEnum,
+            PaymentClientEnum paymentClientEnum,
+            HttpServletRequest request,
+            HttpServletResponse response,
+            PayParam payParam) {
         if (paymentClientEnum == null || paymentMethodEnum == null || payParam == null) {
             throw new ServiceException(ResultCode.PAY_NOT_SUPPORT);
         }
@@ -80,19 +79,25 @@ public class CashierSupport {
         List<String> supports = support(payParam.getClientType());
         if (CashierEnum.PAID_MEMBER.name().equals(payParam.getOrderType())) {
             supports = supports.stream()
-                    .filter(method -> java.util.List.of("WECHAT", "ALIPAY", "WALLET").contains(method)).toList();
+                    .filter(method ->
+                            java.util.List.of("WECHAT", "ALIPAY", "WALLET").contains(method))
+                    .toList();
         }
         if (supports == null || !supports.contains(paymentMethodEnum.name())) {
-            log.warn("支付请求被拒绝：客户端[{}]未开启支付方式[{}]，orderType={}, sn={}",
-                    payParam.getClientType(), paymentMethodEnum.name(), payParam.getOrderType(), payParam.getSn());
+            log.warn(
+                    "支付请求被拒绝：客户端[{}]未开启支付方式[{}]，orderType={}, sn={}",
+                    payParam.getClientType(),
+                    paymentMethodEnum.name(),
+                    payParam.getOrderType(),
+                    payParam.getSn());
             throw new ServiceException(ResultCode.PAY_NOT_SUPPORT);
         }
 
-        //获取支付插件
+        // 获取支付插件
         Payment payment = (Payment) SpringContextUtil.getBean(paymentMethodEnum.getPlugin());
         log.info("支付请求：客户端：{},支付类型：{},请求：{}", paymentClientEnum.name(), paymentMethodEnum.name(), payParam.toString());
 
-        //支付方式调用
+        // 支付方式调用
         switch (paymentClientEnum) {
             case H5:
                 return payment.h5pay(request, response, payParam);
@@ -123,9 +128,9 @@ public class CashierSupport {
         } catch (IllegalArgumentException e) {
             throw new ServiceException(ResultCode.PAY_CLIENT_TYPE_ERROR);
         }
-        //支付方式 循环获取
-        PaymentSupportSetting paymentSupportSetting = SettingValues.optional(settingService,
-                SettingEnum.PAYMENT_SUPPORT, PaymentSupportSetting.class);
+        // 支付方式 循环获取
+        PaymentSupportSetting paymentSupportSetting =
+                SettingValues.optional(settingService, SettingEnum.PAYMENT_SUPPORT, PaymentSupportSetting.class);
         if (paymentSupportSetting == null || paymentSupportSetting.getPaymentSupportItems() == null) {
             return new ArrayList<>();
         }
@@ -143,12 +148,11 @@ public class CashierSupport {
      * @param paymentMethodEnum 支付渠道枚举
      * @return 回调消息
      */
-    public void callback(PaymentMethodEnum paymentMethodEnum,
-                         HttpServletRequest request) {
+    public void callback(PaymentMethodEnum paymentMethodEnum, HttpServletRequest request) {
 
         log.info("支付回调：支付类型：{}", paymentMethodEnum.name());
 
-        //获取支付插件
+        // 获取支付插件
         Payment payment = (Payment) SpringContextUtil.getBean(paymentMethodEnum.getPlugin());
         payment.callBack(request);
     }
@@ -158,8 +162,7 @@ public class CashierSupport {
      *
      * @param paymentMethodEnum 支付渠道
      */
-    public void notify(PaymentMethodEnum paymentMethodEnum,
-                       HttpServletRequest request) {
+    public void notify(PaymentMethodEnum paymentMethodEnum, HttpServletRequest request) {
         notify(paymentMethodEnum, request, ThreadContextHolder.getHttpResponse());
     }
 
@@ -170,13 +173,11 @@ public class CashierSupport {
      * @param request           请求
      * @param response          响应
      */
-    public void notify(PaymentMethodEnum paymentMethodEnum,
-                       HttpServletRequest request,
-                       HttpServletResponse response) {
+    public void notify(PaymentMethodEnum paymentMethodEnum, HttpServletRequest request, HttpServletResponse response) {
 
         log.info("支付异步通知：支付类型：{}", paymentMethodEnum.name());
 
-        //获取支付插件
+        // 获取支付插件
         Payment payment = (Payment) SpringContextUtil.getBean(paymentMethodEnum.getPlugin());
         payment.notify(request, response);
     }
@@ -190,7 +191,11 @@ public class CashierSupport {
      */
     public PaymentQueryResult query(PaymentMethodEnum paymentMethodEnum, String outTradeNo) {
         if (paymentMethodEnum == null || StringUtils.isEmpty(outTradeNo)) {
-            return PaymentQueryResult.builder().exists(false).isPaid(false).isClosed(false).build();
+            return PaymentQueryResult.builder()
+                    .exists(false)
+                    .isPaid(false)
+                    .isClosed(false)
+                    .build();
         }
         Payment payment = (Payment) SpringContextUtil.getBean(paymentMethodEnum.getPlugin());
         return payment.query(outTradeNo);
@@ -215,12 +220,11 @@ public class CashierSupport {
      *
      * @param paymentMethodEnum 支付渠道
      */
-    public void transferNotify(PaymentMethodEnum paymentMethodEnum,
-                       HttpServletRequest request) {
+    public void transferNotify(PaymentMethodEnum paymentMethodEnum, HttpServletRequest request) {
 
         log.info("转账异步通知：支付类型：{}", paymentMethodEnum.name());
 
-        //获取支付插件
+        // 获取支付插件
         Payment payment = (Payment) SpringContextUtil.getBean(paymentMethodEnum.getPlugin());
         payment.transferNotify(request);
     }
@@ -244,21 +248,28 @@ public class CashierSupport {
     public CashierParam cashierParam(PayParam payParam) {
         for (CashierExecute paramInterface : cashierExecuteList) {
             CashierParam cashierParam = paramInterface.getPaymentParams(payParam);
-            //如果为空，则表示收银台参数初始化不匹配，继续匹配下一条
+            // 如果为空，则表示收银台参数初始化不匹配，继续匹配下一条
             if (cashierParam == null) {
                 continue;
             }
-            //如果订单不需要付款，则抛出异常，直接返回
+            // 如果订单不需要付款，则抛出异常，直接返回
             if (cashierParam.getPrice() <= 0) {
                 throw new ServiceException(ResultCode.PAY_UN_WANTED);
             }
             cashierParam.setSupport(support(payParam.getClientType()));
-            if (CashierEnum.PAID_MEMBER.name().equals(payParam.getOrderType())) cashierParam.setSupport(cashierParam.getSupport().stream()
-                    .filter(method -> java.util.List.of("WECHAT", "ALIPAY", "WALLET").contains(method)).toList());
-            cashierParam.setWalletValue(memberWalletService.getMemberWallet(UserContext.getCurrentUser().getId()).getMemberWallet());
-            OrderSetting orderSetting = JsonUtil.parseObject(settingService.get(SettingEnum.ORDER_SETTING.name()).getSettingValue(), OrderSetting.class);
+            if (CashierEnum.PAID_MEMBER.name().equals(payParam.getOrderType()))
+                cashierParam.setSupport(cashierParam.getSupport().stream()
+                        .filter(method ->
+                                java.util.List.of("WECHAT", "ALIPAY", "WALLET").contains(method))
+                        .toList());
+            cashierParam.setWalletValue(memberWalletService
+                    .getMemberWallet(UserContext.getCurrentUser().getId())
+                    .getMemberWallet());
+            OrderSetting orderSetting = JsonUtil.parseObject(
+                    settingService.get(SettingEnum.ORDER_SETTING.name()).getSettingValue(), OrderSetting.class);
             Integer minute = orderSetting.getAutoCancel();
-            if (cashierParam.getAutoCancel() == null) cashierParam.setAutoCancel(cashierParam.getCreateTime().getTime() + minute * 1000 * 60);
+            if (cashierParam.getAutoCancel() == null)
+                cashierParam.setAutoCancel(cashierParam.getCreateTime().getTime() + minute * 1000 * 60);
             return cashierParam;
         }
         log.error("错误的支付请求:{}", payParam.toString());

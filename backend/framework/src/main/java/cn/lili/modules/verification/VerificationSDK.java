@@ -2,7 +2,7 @@ package cn.lili.modules.verification;
 
 import cn.lili.cache.Cache;
 import cn.lili.cache.CachePrefix;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 /**
@@ -13,10 +13,10 @@ import org.springframework.stereotype.Component;
  * @since 2020/11/17 15:43
  */
 @Component
+@RequiredArgsConstructor
 public class VerificationSDK {
 
-    @Autowired
-    private Cache<Object> cache;
+    private final Cache<Object> cache;
 
     /**
      * 生成一个token 用于获取校验中心的验证码逻辑
@@ -24,11 +24,9 @@ public class VerificationSDK {
      * @return
      */
     public boolean checked(String verificationKey, String uuid) {
-        //生成校验KEY，在验证码服务做记录
+        // 生成校验KEY，在验证码服务做记录
         String key = CachePrefix.VERIFICATION_KEY.getPrefix() + verificationKey;
         cache.get(key);
         return true;
     }
-
-
 }

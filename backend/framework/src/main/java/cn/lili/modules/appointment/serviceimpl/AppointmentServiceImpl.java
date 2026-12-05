@@ -11,8 +11,8 @@ import cn.lili.modules.appointment.entity.dto.search.AppointmentWorkOrderSearchP
 import cn.lili.modules.appointment.entity.vo.*;
 import cn.lili.modules.appointment.mapper.*;
 import cn.lili.modules.appointment.service.AppointmentService;
-import cn.lili.modules.appointment.support.AppointmentGoodsMetadataSupport;
 import cn.lili.modules.appointment.support.*;
+import cn.lili.modules.appointment.support.AppointmentGoodsMetadataSupport;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.entity.dto.GoodsOperationDTO;
 import cn.lili.modules.goods.entity.enums.GoodsTypeEnum;
@@ -29,19 +29,18 @@ import cn.lili.modules.order.order.entity.dto.PriceDetailDTO;
 import cn.lili.modules.order.order.entity.enums.OrderTypeEnum;
 import cn.lili.modules.order.order.entity.vo.OrderVO;
 import cn.lili.modules.order.order.event.TradeIntoDbEvent;
-import org.springframework.context.event.EventListener;
 import cn.lili.modules.store.entity.dos.Store;
 import cn.lili.modules.store.service.StoreService;
 import cn.lili.modules.system.entity.dto.AppointmentOrderSetting;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
+import java.util.*;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.*;
 
 /**
  * 预约服务商品核心服务实现
@@ -53,47 +52,35 @@ import java.util.*;
  */
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class AppointmentServiceImpl extends ServiceImpl<AppointmentGoodsExtMapper, AppointmentGoodsExt>
         implements AppointmentService {
 
-    @Autowired
-    private AppointmentSlotTemplateMapper slotTemplateMapper;
+    private final AppointmentSlotTemplateMapper slotTemplateMapper;
 
-    @Autowired
-    private AppointmentSystemFormMapper systemFormMapper;
+    private final AppointmentSystemFormMapper systemFormMapper;
 
-    @Autowired
-    private GoodsSkuService goodsSkuService;
+    private final GoodsSkuService goodsSkuService;
 
-    @Autowired
-    private GoodsService goodsService;
+    private final GoodsService goodsService;
 
-    @Autowired
-    private StoreService storeService;
+    private final StoreService storeService;
 
-    @Autowired
-    private AppointmentStaffSupport appointmentStaffSupport;
+    private final AppointmentStaffSupport appointmentStaffSupport;
 
-    @Autowired
-    private AppointmentGoodsMetadataSupport appointmentGoodsMetadataSupport;
+    private final AppointmentGoodsMetadataSupport appointmentGoodsMetadataSupport;
 
-    @Autowired
-    private AppointmentConfigSupport appointmentConfigSupport;
+    private final AppointmentConfigSupport appointmentConfigSupport;
 
-    @Autowired
-    private AppointmentWorkOrderSupport appointmentWorkOrderSupport;
+    private final AppointmentWorkOrderSupport appointmentWorkOrderSupport;
 
-    @Autowired
-    private AppointmentSlotStockSupport appointmentSlotStockSupport;
+    private final AppointmentSlotStockSupport appointmentSlotStockSupport;
 
-    @Autowired
-    private AppointmentVerificationSupport appointmentVerificationSupport;
+    private final AppointmentVerificationSupport appointmentVerificationSupport;
 
-    @Autowired
-    private AppointmentAfterSaleSupport appointmentAfterSaleSupport;
+    private final AppointmentAfterSaleSupport appointmentAfterSaleSupport;
 
-    @Autowired
-    private AppointmentCheckoutSupport appointmentCheckoutSupport;
+    private final AppointmentCheckoutSupport appointmentCheckoutSupport;
 
     @Override
     public void validateAddToCart(String skuId, Integer num, String cartType) {
@@ -117,14 +104,18 @@ public class AppointmentServiceImpl extends ServiceImpl<AppointmentGoodsExtMappe
         }
         long appointmentCount = checked.stream()
                 .filter(s -> s.getGoodsSku() != null
-                        && GoodsTypeEnum.APPOINTMENT_GOODS.name().equals(s.getGoodsSku().getGoodsType()))
+                        && GoodsTypeEnum.APPOINTMENT_GOODS
+                                .name()
+                                .equals(s.getGoodsSku().getGoodsType()))
                 .count();
         if (appointmentCount == 0) {
             return;
         }
         boolean hasNonAppointment = checked.stream()
                 .anyMatch(s -> s.getGoodsSku() == null
-                        || !GoodsTypeEnum.APPOINTMENT_GOODS.name().equals(s.getGoodsSku().getGoodsType()));
+                        || !GoodsTypeEnum.APPOINTMENT_GOODS
+                                .name()
+                                .equals(s.getGoodsSku().getGoodsType()));
         if (hasNonAppointment) {
             throw new ServiceException(ResultCode.APPOINTMENT_MIXED_CHECKOUT);
         }
@@ -169,8 +160,11 @@ public class AppointmentServiceImpl extends ServiceImpl<AppointmentGoodsExtMappe
         if (CollUtil.isEmpty(lines)) {
             return false;
         }
-        return lines.stream().allMatch(line -> line.getGoodsSku() != null
-                && GoodsTypeEnum.APPOINTMENT_GOODS.name().equals(line.getGoodsSku().getGoodsType()));
+        return lines.stream()
+                .allMatch(line -> line.getGoodsSku() != null
+                        && GoodsTypeEnum.APPOINTMENT_GOODS
+                                .name()
+                                .equals(line.getGoodsSku().getGoodsType()));
     }
 
     @Override
@@ -210,15 +204,14 @@ public class AppointmentServiceImpl extends ServiceImpl<AppointmentGoodsExtMappe
             return null;
         }
         AppointmentGoodsExtVO vo = BeanUtil.copyProperties(ext, AppointmentGoodsExtVO.class);
-        List<AppointmentSlotTemplate> templates = slotTemplateMapper.selectList(
-                new LambdaQueryWrapper<AppointmentSlotTemplate>()
+        List<AppointmentSlotTemplate> templates =
+                slotTemplateMapper.selectList(new LambdaQueryWrapper<AppointmentSlotTemplate>()
                         .eq(AppointmentSlotTemplate::getGoodsId, goodsId)
                         .eq(AppointmentSlotTemplate::getDeleteFlag, false)
                         .orderByAsc(AppointmentSlotTemplate::getSortOrder));
         vo.setSlotTemplates(templates);
         vo.setServiceAreaRequired(appointmentCheckoutSupport.isServiceAreaEnabled(ext.getStoreId()));
-        if (CharSequenceUtil.isBlank(vo.getSystemFormSnapshot())
-                && CharSequenceUtil.isNotBlank(vo.getSystemFormId())) {
+        if (CharSequenceUtil.isBlank(vo.getSystemFormSnapshot()) && CharSequenceUtil.isNotBlank(vo.getSystemFormId())) {
             AppointmentSystemForm form = systemFormMapper.selectById(vo.getSystemFormId());
             if (form != null) {
                 vo.setSystemFormSnapshot(form.getFormSchema());
@@ -506,8 +499,8 @@ public class AppointmentServiceImpl extends ServiceImpl<AppointmentGoodsExtMappe
     }
 
     @Override
-    public IPage<AppointmentSystemForm> pageSystemForms(String storeId, int pageNumber, int pageSize,
-                                                        String formName, String status) {
+    public IPage<AppointmentSystemForm> pageSystemForms(
+            String storeId, int pageNumber, int pageSize, String formName, String status) {
         return appointmentConfigSupport.pageSystemForms(storeId, pageNumber, pageSize, formName, status);
     }
 
@@ -558,6 +551,4 @@ public class AppointmentServiceImpl extends ServiceImpl<AppointmentGoodsExtMappe
     public void notifyBookingSuccess(String orderSn) {
         appointmentAfterSaleSupport.notifyBookingSuccess(orderSn);
     }
-
-
 }

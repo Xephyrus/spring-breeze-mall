@@ -1,8 +1,13 @@
 package cn.lili.modules.payment.kit;
 
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
 import cn.lili.common.enums.ClientTypeEnum;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.modules.payment.entity.enums.CashierEnum;
 import cn.lili.modules.payment.entity.enums.PaymentClientEnum;
 import cn.lili.modules.payment.entity.enums.PaymentMethodEnum;
@@ -12,19 +17,13 @@ import cn.lili.modules.system.entity.dto.payment.PaymentSupportSetting;
 import cn.lili.modules.system.entity.dto.payment.dto.PaymentSupportItem;
 import cn.lili.modules.system.entity.enums.SettingEnum;
 import cn.lili.modules.system.service.SettingService;
-import cn.lili.common.utils.JsonUtil;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
-
-import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 /**
  * 收银台支付方式后台开关安全校验测试
@@ -39,7 +38,7 @@ class CashierSupportPaymentMethodCheckTest {
 
     @BeforeEach
     void setUp() {
-        cashierSupport = new CashierSupport();
+        cashierSupport = new CashierSupport(null, null, null, null);
         settingService = mock(SettingService.class);
         ReflectionTestUtils.setField(cashierSupport, "settingService", settingService);
     }
@@ -71,13 +70,9 @@ class CashierSupportPaymentMethodCheckTest {
 
         // 尝试绕过前端界面直接调用余额支付
         assertThatThrownBy(() -> cashierSupport.payment(
-                PaymentMethodEnum.WALLET,
-                PaymentClientEnum.H5,
-                request,
-                response,
-                payParam
-        )).isInstanceOf(ServiceException.class)
-          .hasFieldOrPropertyWithValue("resultCode", ResultCode.PAY_NOT_SUPPORT);
+                        PaymentMethodEnum.WALLET, PaymentClientEnum.H5, request, response, payParam))
+                .isInstanceOf(ServiceException.class)
+                .hasFieldOrPropertyWithValue("resultCode", ResultCode.PAY_NOT_SUPPORT);
     }
 
     /**
@@ -107,12 +102,8 @@ class CashierSupportPaymentMethodCheckTest {
 
         // 付费会员禁止使用 BANK_TRANSFER
         assertThatThrownBy(() -> cashierSupport.payment(
-                PaymentMethodEnum.BANK_TRANSFER,
-                PaymentClientEnum.NATIVE,
-                request,
-                response,
-                payParam
-        )).isInstanceOf(ServiceException.class)
-          .hasFieldOrPropertyWithValue("resultCode", ResultCode.PAY_NOT_SUPPORT);
+                        PaymentMethodEnum.BANK_TRANSFER, PaymentClientEnum.NATIVE, request, response, payParam))
+                .isInstanceOf(ServiceException.class)
+                .hasFieldOrPropertyWithValue("resultCode", ResultCode.PAY_NOT_SUPPORT);
     }
 }

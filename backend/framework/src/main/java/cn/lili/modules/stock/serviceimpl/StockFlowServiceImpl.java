@@ -13,18 +13,17 @@ import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.dao.DuplicateKeyException;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DuplicateKeyException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 库存流水业务实现类
@@ -34,10 +33,10 @@ import java.util.stream.Collectors;
  */
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class StockFlowServiceImpl extends ServiceImpl<StockFlowMapper, StockFlow> implements StockFlowService {
 
-    @Autowired
-    private GoodsSkuMapper goodsSkuMapper;
+    private final GoodsSkuMapper goodsSkuMapper;
 
     @Override
     public IPage<StockFlow> page(StockFlowSearchParams params) {
@@ -82,8 +81,11 @@ public class StockFlowServiceImpl extends ServiceImpl<StockFlowMapper, StockFlow
      * @param storeId 查询限定的店铺 ID，为空时按每条流水的店铺归属校验图片
      */
     private void fillCurrentThumbnails(List<StockFlow> records, String storeId) {
-        List<String> skuIds = records.stream().map(StockFlow::getSkuId)
-                .filter(CharSequenceUtil::isNotEmpty).distinct().collect(Collectors.toList());
+        List<String> skuIds = records.stream()
+                .map(StockFlow::getSkuId)
+                .filter(CharSequenceUtil::isNotEmpty)
+                .distinct()
+                .collect(Collectors.toList());
         if (skuIds.isEmpty()) {
             return;
         }
@@ -91,8 +93,7 @@ public class StockFlowServiceImpl extends ServiceImpl<StockFlowMapper, StockFlow
                 .select(GoodsSku::getId, GoodsSku::getStoreId, GoodsSku::getThumbnail)
                 .in(GoodsSku::getId, skuIds)
                 .eq(CharSequenceUtil.isNotEmpty(storeId), GoodsSku::getStoreId, storeId));
-        Map<String, GoodsSku> skuMap = skus.stream()
-                .collect(Collectors.toMap(GoodsSku::getId, Function.identity()));
+        Map<String, GoodsSku> skuMap = skus.stream().collect(Collectors.toMap(GoodsSku::getId, Function.identity()));
         for (StockFlow record : records) {
             GoodsSku sku = skuMap.get(record.getSkuId());
             if (sku != null && Objects.equals(record.getStoreId(), sku.getStoreId())) {
@@ -126,11 +127,18 @@ public class StockFlowServiceImpl extends ServiceImpl<StockFlowMapper, StockFlow
 
         try {
             this.save(flow);
-            log.info("库存流水写入成功: skuId={}, flowType={}, bizSn={}, qty={}",
-                    flow.getSkuId(), flow.getFlowType(), flow.getBizSn(), flow.getQuantity());
+            log.info(
+                    "库存流水写入成功: skuId={}, flowType={}, bizSn={}, qty={}",
+                    flow.getSkuId(),
+                    flow.getFlowType(),
+                    flow.getBizSn(),
+                    flow.getQuantity());
         } catch (DuplicateKeyException e) {
-            log.warn("库存流水已存在，忽略重复消费: flowType={}, bizSn={}, skuId={}",
-                    flow.getFlowType(), flow.getBizSn(), flow.getSkuId());
+            log.warn(
+                    "库存流水已存在，忽略重复消费: flowType={}, bizSn={}, skuId={}",
+                    flow.getFlowType(),
+                    flow.getBizSn(),
+                    flow.getSkuId());
         }
     }
 }

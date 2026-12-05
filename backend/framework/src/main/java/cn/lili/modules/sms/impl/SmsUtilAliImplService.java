@@ -18,12 +18,11 @@ import cn.lili.modules.system.service.SettingService;
 import cn.lili.modules.verification.entity.enums.VerificationEnums;
 import com.google.gson.Gson;
 import com.xkcoding.http.util.StringUtil;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
-
 import java.util.HashMap;
 import java.util.Map;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
 
 /**
  * 短信网管阿里云实现
@@ -34,81 +33,80 @@ import java.util.Map;
  */
 @Component
 @Slf4j
+@RequiredArgsConstructor
 public class SmsUtilAliImplService implements SmsUtil {
 
-    @Autowired
-    private Cache<Object> cache;
-    @Autowired
-    private SettingService settingService;
-    @Autowired
-    private MemberService memberService;
-    @Autowired
-    private SmsPluginFactory smsPluginFactory;
+    private final Cache<Object> cache;
+    private final SettingService settingService;
+    private final MemberService memberService;
+    private final SmsPluginFactory smsPluginFactory;
 
     @Override
     public void sendSmsCode(String mobile, VerificationEnums verificationEnums, String uuid) {
-        //获取短信配置
+        // 获取短信配置
         Setting setting = settingService.get(SettingEnum.SMS_SETTING.name());
         if (StrUtil.isBlank(setting.getSettingValue())) {
             throw new ServiceException(ResultCode.ALI_SMS_SETTING_ERROR);
         }
         SmsSetting smsSetting = new Gson().fromJson(setting.getSettingValue(), SmsSetting.class);
 
-        //验证码
+        // 验证码
         String code = CommonUtil.getRandomNum();
 
-        //准备发送短信参数
+        // 准备发送短信参数
         Map<String, String> params = new HashMap<>(2);
-        //验证码内容
+        // 验证码内容
         params.put("code", code);
 
-        //模版 默认为登录验证
+        // 模版 默认为登录验证
         String templateCode;
 
-        //如果某个模版需要自定义，则在此处进行调整
+        // 如果某个模版需要自定义，则在此处进行调整
         switch (verificationEnums) {
-            //登录
+            // 登录
             case LOGIN: {
                 templateCode = smsSetting.getLoginTemplateCode();
                 break;
             }
-            //注册
+            // 注册
             case BIND_MOBILE:
             case REGISTER: {
                 templateCode = smsSetting.getRegisterTemplateCode();
                 break;
             }
-            //找回密码
+            // 找回密码
             case FIND_USER: {
                 templateCode = smsSetting.getFindPasswordTemplateCode();
                 break;
             }
-            //修改密码
+            // 修改密码
             case UPDATE_PASSWORD: {
-                Member member = memberService.getById(UserContext.getCurrentUser().getId());
+                Member member =
+                        memberService.getById(UserContext.getCurrentUser().getId());
                 if (member == null || StringUtil.isEmpty(member.getMobile())) {
                     return;
                 }
-                //更新为用户最新手机号
+                // 更新为用户最新手机号
                 mobile = member.getMobile();
                 templateCode = smsSetting.getFindPasswordTemplateCode();
                 break;
             }
-            //设置支付密码
+            // 设置支付密码
             case WALLET_PASSWORD: {
-                Member member = memberService.getById(UserContext.getCurrentUser().getId());
-                //更新为用户最新手机号
+                Member member =
+                        memberService.getById(UserContext.getCurrentUser().getId());
+                // 更新为用户最新手机号
                 mobile = member.getMobile();
                 templateCode = smsSetting.getWalletPasswordTemplateCode();
                 break;
             }
-            //如果不是有效的验证码手段，则此处不进行短信操作
+            // 如果不是有效的验证码手段，则此处不进行短信操作
             default:
                 return;
         }
         // 按最终手机号限流（改密等场景会改写 mobile）
         assertMobileSendRate(mobile);
-        //如果是测试模式 默认验证码 6个1；正式环境禁止把验证码打进日志
+        // 如果是测试模式 默认验证码 6个1；正式环境禁止把验证码打进日志
         if (smsSetting.getIsTestModel()) {
             code = "111111";
             log.info("测试模式 - 已生成短信验证码，mobile={}", mobile);
@@ -116,7 +114,7 @@ public class SmsUtilAliImplService implements SmsUtil {
             log.info("短信验证码已发送，mobile={}", mobile);
             smsPluginFactory.smsPlugin().sendSmsCode(smsSetting.getSignName(), mobile, params, templateCode);
         }
-        //缓存中写入要验证的信息
+        // 缓存中写入要验证的信息
         cache.put(cacheKey(verificationEnums, mobile, uuid), code, 300L);
         // 发送成功后再记频率，避免配置错误时误锁手机号
         cache.put(CachePrefix.SMS_SEND_RATE.getPrefix() + mobile, "1", 60L);
@@ -136,20 +134,18 @@ public class SmsUtilAliImplService implements SmsUtil {
     public boolean verifyCode(String mobile, VerificationEnums verificationEnums, String uuid, String code) {
         Object result = cache.get(cacheKey(verificationEnums, mobile, uuid));
         if (code.equals(result)) {
-            //校验之后，删除
+            // 校验之后，删除
             cache.remove(cacheKey(verificationEnums, mobile, uuid));
             return true;
         } else {
             return false;
         }
-
     }
 
     @Override
     public void sendNoticeSms(String signName, String mobile, String templateCode, Map<String, String> param) {
         smsPluginFactory.smsPlugin().sendSmsCode(signName, mobile, param, templateCode);
     }
-
 
     /**
      * 生成缓存key

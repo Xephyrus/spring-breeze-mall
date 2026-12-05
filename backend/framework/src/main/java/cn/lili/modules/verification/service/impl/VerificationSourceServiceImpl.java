@@ -12,14 +12,13 @@ import cn.lili.modules.verification.service.VerificationSourceService;
 import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-
 import java.net.URI;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
 
 /**
  * 验证码资源维护 业务层实现
@@ -28,10 +27,11 @@ import java.util.List;
  * @since 2020/11/17 3:48 下午
  */
 @Service
-public class VerificationSourceServiceImpl extends ServiceImpl<VerificationSourceMapper, VerificationSource> implements VerificationSourceService {
+@RequiredArgsConstructor
+public class VerificationSourceServiceImpl extends ServiceImpl<VerificationSourceMapper, VerificationSource>
+        implements VerificationSourceService {
 
-    @Autowired
-    private Cache<Object> cache;
+    private final Cache<Object> cache;
 
     @Override
     public VerificationDTO initCache() {
@@ -60,7 +60,9 @@ public class VerificationSourceServiceImpl extends ServiceImpl<VerificationSourc
         } catch (ClassCastException cce) {
             verificationDTO = null;
         }
-        if (verificationDTO == null || verificationDTO.getVerificationResources().size() <= 0 || verificationDTO.getVerificationSlider().size() <= 0) {
+        if (verificationDTO == null
+                || verificationDTO.getVerificationResources().size() <= 0
+                || verificationDTO.getVerificationSlider().size() <= 0) {
             return initCache();
         }
         return verificationDTO;

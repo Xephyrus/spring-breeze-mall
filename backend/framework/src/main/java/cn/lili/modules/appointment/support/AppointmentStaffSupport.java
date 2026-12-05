@@ -14,12 +14,11 @@ import cn.lili.modules.appointment.mapper.AppointmentServiceStaffMapper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.util.*;
 import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 预约服务技师与员工业务支持组件
@@ -30,10 +29,10 @@ import java.util.stream.Collectors;
  * @since 2026-11-12
  */
 @Component
+@RequiredArgsConstructor
 public class AppointmentStaffSupport {
 
-    @Autowired
-    private AppointmentServiceStaffMapper serviceStaffMapper;
+    private final AppointmentServiceStaffMapper serviceStaffMapper;
 
     /**
      * 分页查询服务技师列表
@@ -44,11 +43,13 @@ public class AppointmentStaffSupport {
      */
     public IPage<AppointmentServiceStaff> pageStaff(String storeId, AppointmentWorkOrderSearchParams params) {
         Page<AppointmentServiceStaff> page = new Page<>(params.getPageNumber(), params.getPageSize());
-        return serviceStaffMapper.selectPage(page, new LambdaQueryWrapper<AppointmentServiceStaff>()
-                .eq(AppointmentServiceStaff::getStoreId, storeId)
-                .eq(AppointmentServiceStaff::getDeleteFlag, false)
-                .orderByAsc(AppointmentServiceStaff::getSortOrder)
-                .orderByDesc(AppointmentServiceStaff::getCreateTime));
+        return serviceStaffMapper.selectPage(
+                page,
+                new LambdaQueryWrapper<AppointmentServiceStaff>()
+                        .eq(AppointmentServiceStaff::getStoreId, storeId)
+                        .eq(AppointmentServiceStaff::getDeleteFlag, false)
+                        .orderByAsc(AppointmentServiceStaff::getSortOrder)
+                        .orderByDesc(AppointmentServiceStaff::getCreateTime));
     }
 
     /**
@@ -207,8 +208,6 @@ public class AppointmentStaffSupport {
         }
         return serviceStaffMapper.selectByIds(staffIds).stream()
                 .collect(Collectors.toMap(
-                        AppointmentServiceStaff::getId,
-                        AppointmentServiceStaff::getStaffName,
-                        (a, b) -> a));
+                        AppointmentServiceStaff::getId, AppointmentServiceStaff::getStaffName, (a, b) -> a));
     }
 }

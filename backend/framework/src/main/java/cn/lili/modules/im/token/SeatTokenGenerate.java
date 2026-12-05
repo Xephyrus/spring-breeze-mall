@@ -6,7 +6,7 @@ import cn.lili.common.security.token.Token;
 import cn.lili.common.security.token.TokenUtil;
 import cn.lili.common.security.token.base.AbstractTokenGenerate;
 import cn.lili.modules.im.entity.dos.Seat;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 /**
@@ -17,9 +17,9 @@ import org.springframework.stereotype.Component;
  * @since 2020/11/16 10:50
  */
 @Component
+@RequiredArgsConstructor
 public class SeatTokenGenerate extends AbstractTokenGenerate<Seat> {
-    @Autowired
-    private TokenUtil tokenUtil;
+    private final TokenUtil tokenUtil;
 
     @Override
     public Token createToken(Seat seat, Boolean longTerm) {
@@ -33,7 +33,7 @@ public class SeatTokenGenerate extends AbstractTokenGenerate<Seat> {
                 .tenantId(seat.getTenantId())
                 .build();
 
-        //登陆成功生成token
+        // 登陆成功生成token
         return tokenUtil.createToken(authUser);
     }
 
@@ -41,5 +41,4 @@ public class SeatTokenGenerate extends AbstractTokenGenerate<Seat> {
     public Token refreshToken(String refreshToken) {
         return tokenUtil.refreshToken(refreshToken);
     }
-
 }

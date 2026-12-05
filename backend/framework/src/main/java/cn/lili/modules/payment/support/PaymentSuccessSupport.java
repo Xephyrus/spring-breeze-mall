@@ -9,9 +9,6 @@ import cn.lili.modules.order.order.service.OrderItemService;
 import cn.lili.modules.order.order.service.OrderService;
 import cn.lili.modules.system.entity.dto.PaymentSuccessSetting;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
-
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -19,6 +16,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 支付成功页推荐商品计算支持
@@ -30,6 +29,7 @@ import java.util.Set;
  * @since 2026-11-19
  */
 @Component
+@RequiredArgsConstructor
 public class PaymentSuccessSupport {
 
     /**
@@ -37,14 +37,11 @@ public class PaymentSuccessSupport {
      */
     private static final int PURCHASED_LOOKBACK_ORDERS = 50;
 
-    @Autowired
-    private GoodsSkuService goodsSkuService;
+    private final GoodsSkuService goodsSkuService;
 
-    @Autowired
-    private OrderService orderService;
+    private final OrderService orderService;
 
-    @Autowired
-    private OrderItemService orderItemService;
+    private final OrderItemService orderItemService;
 
     /**
      * 按设置计算推荐商品。
@@ -60,8 +57,7 @@ public class PaymentSuccessSupport {
         if (setting == null) {
             return new ArrayList<>();
         }
-        int limit = setting.getGoodsLimit() == null
-                ? 12 : Math.max(1, Math.min(setting.getGoodsLimit(), 50));
+        int limit = setting.getGoodsLimit() == null ? 12 : Math.max(1, Math.min(setting.getGoodsLimit(), 50));
         List<GoodsSku> goods;
         if ("MANUAL".equals(setting.getGoodsSource())) {
             goods = manualGoods(setting.getSkuIds());
@@ -115,9 +111,10 @@ public class PaymentSuccessSupport {
         if (orders.isEmpty()) {
             return goods;
         }
-        List<String> orderSns = orders.stream().map(Order::getSn).filter(Objects::nonNull).toList();
-        List<OrderItem> items = orderItemService.list(new LambdaQueryWrapper<OrderItem>()
-                .in(OrderItem::getOrderSn, orderSns));
+        List<String> orderSns =
+                orders.stream().map(Order::getSn).filter(Objects::nonNull).toList();
+        List<OrderItem> items =
+                orderItemService.list(new LambdaQueryWrapper<OrderItem>().in(OrderItem::getOrderSn, orderSns));
         Set<String> purchased = new HashSet<>();
         for (OrderItem item : items) {
             if (item.getSkuId() != null) {

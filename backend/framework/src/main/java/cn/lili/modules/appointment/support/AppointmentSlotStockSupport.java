@@ -27,13 +27,12 @@ import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.order.order.entity.enums.OrderStatusEnum;
 import cn.lili.modules.order.order.mapper.OrderMapper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.dao.DuplicateKeyException;
-import org.springframework.stereotype.Component;
-
 import java.time.LocalDate;
 import java.util.*;
 import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DuplicateKeyException;
+import org.springframework.stereotype.Component;
 
 /**
  * 预约时段模板、库存与日历看板业务支持组件
@@ -44,31 +43,24 @@ import java.util.stream.Collectors;
  * @since 2026-11-12
  */
 @Component
+@RequiredArgsConstructor
 public class AppointmentSlotStockSupport {
 
-    @Autowired
-    private AppointmentSlotTemplateMapper slotTemplateMapper;
+    private final AppointmentSlotTemplateMapper slotTemplateMapper;
 
-    @Autowired
-    private AppointmentSlotStockMapper slotStockMapper;
+    private final AppointmentSlotStockMapper slotStockMapper;
 
-    @Autowired
-    private AppointmentOrderExtMapper orderExtMapper;
+    private final AppointmentOrderExtMapper orderExtMapper;
 
-    @Autowired
-    private AppointmentWorkOrderMapper workOrderMapper;
+    private final AppointmentWorkOrderMapper workOrderMapper;
 
-    @Autowired
-    private AppointmentGoodsExtMapper goodsExtMapper;
+    private final AppointmentGoodsExtMapper goodsExtMapper;
 
-    @Autowired
-    private GoodsSkuService goodsSkuService;
+    private final GoodsSkuService goodsSkuService;
 
-    @Autowired
-    private OrderMapper orderMapper;
+    private final OrderMapper orderMapper;
 
-    @Autowired
-    private AppointmentStaffSupport appointmentStaffSupport;
+    private final AppointmentStaffSupport appointmentStaffSupport;
 
     /**
      * 查询指定 SKU 在某日期的可用预约时段列表
@@ -101,7 +93,8 @@ public class AppointmentSlotStockSupport {
                     AppointmentSlotStockVO vo = BeanUtil.copyProperties(stock, AppointmentSlotStockVO.class);
                     vo.setShowRemainingQty(showRemaining);
                     return vo;
-                }).collect(Collectors.toList());
+                })
+                .collect(Collectors.toList());
     }
 
     /**
@@ -153,12 +146,14 @@ public class AppointmentSlotStockSupport {
             int qty = ext.getQuantity() == null ? 1 : ext.getQuantity();
             headcountByDate.merge(dateKey, qty, Integer::sum);
         }
-        return headcountByDate.entrySet().stream().map(entry -> {
-            AppointmentCalendarDaySummaryVO vo = new AppointmentCalendarDaySummaryVO();
-            vo.setDate(entry.getKey());
-            vo.setHeadcount(entry.getValue());
-            return vo;
-        }).collect(Collectors.toList());
+        return headcountByDate.entrySet().stream()
+                .map(entry -> {
+                    AppointmentCalendarDaySummaryVO vo = new AppointmentCalendarDaySummaryVO();
+                    vo.setDate(entry.getKey());
+                    vo.setHeadcount(entry.getValue());
+                    return vo;
+                })
+                .collect(Collectors.toList());
     }
 
     /**
@@ -178,14 +173,17 @@ public class AppointmentSlotStockSupport {
         if (CollUtil.isEmpty(orderExts)) {
             return Collections.emptyList();
         }
-        List<String> orderSns = orderExts.stream().map(AppointmentOrderExt::getOrderSn).collect(Collectors.toList());
-        Map<String, Order> orderMap = orderMapper.selectList(new LambdaQueryWrapper<Order>()
-                        .in(Order::getSn, orderSns))
-                .stream().collect(Collectors.toMap(Order::getSn, o -> o, (a, b) -> a));
-        Map<String, AppointmentWorkOrder> workOrderMap = workOrderMapper.selectList(new LambdaQueryWrapper<AppointmentWorkOrder>()
+        List<String> orderSns =
+                orderExts.stream().map(AppointmentOrderExt::getOrderSn).collect(Collectors.toList());
+        Map<String, Order> orderMap =
+                orderMapper.selectList(new LambdaQueryWrapper<Order>().in(Order::getSn, orderSns)).stream()
+                        .collect(Collectors.toMap(Order::getSn, o -> o, (a, b) -> a));
+        Map<String, AppointmentWorkOrder> workOrderMap = workOrderMapper
+                .selectList(new LambdaQueryWrapper<AppointmentWorkOrder>()
                         .in(AppointmentWorkOrder::getOrderSn, orderSns)
                         .eq(AppointmentWorkOrder::getDeleteFlag, false))
-                .stream().collect(Collectors.toMap(AppointmentWorkOrder::getOrderSn, w -> w, (a, b) -> a));
+                .stream()
+                .collect(Collectors.toMap(AppointmentWorkOrder::getOrderSn, w -> w, (a, b) -> a));
         Map<String, String> staffNameMap = appointmentStaffSupport.loadStaffNameMap(workOrderMap.values());
 
         List<AppointmentCalendarEntryVO> entries = new ArrayList<>();
@@ -195,7 +193,8 @@ public class AppointmentSlotStockSupport {
                 continue;
             }
             String calendarStatus = resolveCalendarStatus(order);
-            if (CharSequenceUtil.isNotBlank(status) && !"ALL".equalsIgnoreCase(status)
+            if (CharSequenceUtil.isNotBlank(status)
+                    && !"ALL".equalsIgnoreCase(status)
                     && !status.equalsIgnoreCase(calendarStatus)) {
                 continue;
             }
@@ -226,14 +225,16 @@ public class AppointmentSlotStockSupport {
             return;
         }
         Date day = DateUtil.beginOfDay(slotDate);
-        List<AppointmentSlotTemplate> templates = slotTemplateMapper.selectList(new LambdaQueryWrapper<AppointmentSlotTemplate>()
-                .eq(AppointmentSlotTemplate::getSkuId, sku.getId())
-                .eq(AppointmentSlotTemplate::getEnabled, true)
-                .eq(AppointmentSlotTemplate::getDeleteFlag, false)
-                .orderByAsc(AppointmentSlotTemplate::getSortOrder));
+        List<AppointmentSlotTemplate> templates =
+                slotTemplateMapper.selectList(new LambdaQueryWrapper<AppointmentSlotTemplate>()
+                        .eq(AppointmentSlotTemplate::getSkuId, sku.getId())
+                        .eq(AppointmentSlotTemplate::getEnabled, true)
+                        .eq(AppointmentSlotTemplate::getDeleteFlag, false)
+                        .orderByAsc(AppointmentSlotTemplate::getSortOrder));
         Set<String> created = new HashSet<>();
         for (AppointmentSlotTemplate template : templates) {
-            if (template == null || CharSequenceUtil.isBlank(template.getSlotStartTime())
+            if (template == null
+                    || CharSequenceUtil.isBlank(template.getSlotStartTime())
                     || CharSequenceUtil.isBlank(template.getSlotEndTime())) {
                 continue;
             }
@@ -258,8 +259,10 @@ public class AppointmentSlotStockSupport {
             stock.setSlotStartTime(template.getSlotStartTime());
             stock.setSlotEndTime(template.getSlotEndTime());
             stock.setCapacity(template.getCapacity());
-            stock.setAvailableQty(template.getCapacity() == null || template.getCapacity() == 0
-                    ? Integer.MAX_VALUE : template.getCapacity());
+            stock.setAvailableQty(
+                    template.getCapacity() == null || template.getCapacity() == 0
+                            ? Integer.MAX_VALUE
+                            : template.getCapacity());
             stock.setVersion(0);
             stock.setDeleteFlag(false);
             try {
@@ -340,9 +343,7 @@ public class AppointmentSlotStockSupport {
         Calendar calendar = Calendar.getInstance();
         calendar.setTime(date);
         return LocalDate.of(
-                calendar.get(Calendar.YEAR),
-                calendar.get(Calendar.MONTH) + 1,
-                calendar.get(Calendar.DAY_OF_MONTH));
+                calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH) + 1, calendar.get(Calendar.DAY_OF_MONTH));
     }
 
     /**

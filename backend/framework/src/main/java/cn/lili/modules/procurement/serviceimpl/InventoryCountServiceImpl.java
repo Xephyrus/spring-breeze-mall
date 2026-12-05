@@ -11,21 +11,20 @@ import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.service.GoodsSkuService;
 import cn.lili.modules.procurement.entity.dos.InventoryCount;
 import cn.lili.modules.procurement.entity.dos.InventoryCountItem;
-import cn.lili.modules.procurement.mapper.InventoryCountMapper;
 import cn.lili.modules.procurement.mapper.InventoryCountItemMapper;
+import cn.lili.modules.procurement.mapper.InventoryCountMapper;
 import cn.lili.modules.procurement.service.InventoryCountService;
+import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
-import cn.lili.mybatis.util.PageUtil;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 盘点单业务实现
@@ -34,12 +33,12 @@ import java.util.List;
  * @since 2025-12-18
  */
 @Service
-public class InventoryCountServiceImpl extends ServiceImpl<InventoryCountMapper, InventoryCount> implements InventoryCountService {
+@RequiredArgsConstructor
+public class InventoryCountServiceImpl extends ServiceImpl<InventoryCountMapper, InventoryCount>
+        implements InventoryCountService {
 
-    @Autowired
-    private GoodsSkuService goodsSkuService;
-    @Autowired
-    private InventoryCountItemMapper inventoryCountItemMapper;
+    private final GoodsSkuService goodsSkuService;
+    private final InventoryCountItemMapper inventoryCountItemMapper;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -56,7 +55,8 @@ public class InventoryCountServiceImpl extends ServiceImpl<InventoryCountMapper,
         count.setCountTime(new Date());
         this.save(count);
 
-        LambdaQueryWrapper<GoodsSku> wrapper = Wrappers.<GoodsSku>lambdaQuery().eq(GoodsSku::getStoreId, user.getStoreId());
+        LambdaQueryWrapper<GoodsSku> wrapper =
+                Wrappers.<GoodsSku>lambdaQuery().eq(GoodsSku::getStoreId, user.getStoreId());
         List<GoodsSku> skus = goodsSkuService.list(wrapper);
         List<InventoryCountItem> items = new ArrayList<>();
         for (GoodsSku sku : skus) {

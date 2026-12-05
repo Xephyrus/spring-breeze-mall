@@ -6,10 +6,10 @@ import cn.lili.cache.CachePrefix;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.properties.LocalFileProperties;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.LocalDataPathResolver;
 import cn.lili.common.utils.StringUtils;
 import cn.lili.common.vo.SerializableStream;
-import cn.lili.common.utils.JsonUtil;
 import cn.lili.modules.system.entity.dos.Setting;
 import cn.lili.modules.system.entity.dto.VerificationSetting;
 import cn.lili.modules.system.entity.enums.SettingEnum;
@@ -21,10 +21,6 @@ import cn.lili.modules.verification.entity.enums.VerificationEnums;
 import cn.lili.modules.verification.entity.enums.VerificationSourceEnum;
 import cn.lili.modules.verification.service.VerificationService;
 import cn.lili.modules.verification.service.VerificationSourceService;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
-
 import java.io.InputStream;
 import java.net.URI;
 import java.net.URL;
@@ -34,6 +30,9 @@ import java.nio.file.Paths;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
 
 /**
  * 认证处理类
@@ -44,22 +43,16 @@ import java.util.Random;
  */
 @Slf4j
 @Component
+@RequiredArgsConstructor
 public class VerificationServiceImpl implements VerificationService {
 
-    @Autowired
-    private VerificationSourceService verificationSourceService;
+    private final VerificationSourceService verificationSourceService;
 
+    private final Cache<Object> cache;
 
+    private final SettingService settingService;
 
-
-    @Autowired
-    private Cache<Object> cache;
-
-    @Autowired(required = false)
-    private SettingService settingService;
-
-    @Autowired(required = false)
-    private LocalFileProperties localFileProperties;
+    private final LocalFileProperties localFileProperties;
 
     /**
      * 获取验证码设置（优先从系统设置读取，若未配置则使用默认设置）
@@ -90,47 +83,56 @@ public class VerificationServiceImpl implements VerificationService {
             throw new ServiceException(ResultCode.ILLEGAL_REQUEST_ERROR);
         }
 
-        //获取验证码配置
+        // 获取验证码配置
         VerificationDTO verificationDTO = verificationSourceService.getVerificationCache();
 
         List<VerificationSource> verificationResources = verificationDTO.getVerificationResources();
         List<VerificationSource> verificationSlider = verificationDTO.getVerificationSlider();
 
-        if (verificationResources == null || verificationResources.isEmpty()
-                || verificationSlider == null || verificationSlider.isEmpty()) {
-            throw new ServiceException(ResultCode.ERROR,
-                    "验证码资源未配置：请向 li_verification_source 写入 RESOURCE/SLIDER 图片后重试");
+        if (verificationResources == null
+                || verificationResources.isEmpty()
+                || verificationSlider == null
+                || verificationSlider.isEmpty()) {
+            throw new ServiceException(ResultCode.ERROR, "验证码资源未配置：请向 li_verification_source 写入 RESOURCE/SLIDER 图片后重试");
         }
 
         Random random = new Random();
-        //随机选择需要切的图下标
+        // 随机选择需要切的图下标
         int resourceNum = random.nextInt(verificationResources.size());
-        //随机选择剪切模版下标
+        // 随机选择剪切模版下标
         int sliderNum = random.nextInt(verificationSlider.size());
 
-        //随机选择需要切的图片地址
+        // 随机选择需要切的图片地址
         String originalResource = verificationResources.get(resourceNum).getResource();
-        //随机选择剪切模版图片地址
+        // 随机选择剪切模版图片地址
         String sliderResource = verificationSlider.get(sliderNum).getResource();
         // 干扰块
-        String interfereResource = verificationSlider.get(sliderNum == verificationSlider.size() - 1 ?
-                sliderNum - 1 : sliderNum + 1).getResource();
+        String interfereResource = verificationSlider
+                .get(sliderNum == verificationSlider.size() - 1 ? sliderNum - 1 : sliderNum + 1)
+                .getResource();
 
         try {
             VerificationSetting verificationSetting = getVerificationSetting();
-            //获取缓存中的资源
+            // 获取缓存中的资源
             SerializableStream originalFile = getInputStream(originalResource);
             SerializableStream sliderFile = getInputStream(sliderResource);
-            SerializableStream interfereSliderFile = verificationSetting.getInterfereNum() > 0 ? getInputStream(interfereResource) : null;
-            //生成数据
+            SerializableStream interfereSliderFile =
+                    verificationSetting.getInterfereNum() > 0 ? getInputStream(interfereResource) : null;
+            // 生成数据
             Map<String, Object> resultMap = SliderImageUtil.pictureTemplatesCut(
-                    sliderFile, interfereSliderFile, originalFile,
-                    verificationSetting.getWatermark(), verificationSetting.getInterfereNum());
-            //生成验证参数 有效时间
-            cache.put(cacheKey(verificationEnums, uuid), resultMap.get("randomX"), verificationSetting.getEffectiveTime());
+                    sliderFile,
+                    interfereSliderFile,
+                    originalFile,
+                    verificationSetting.getWatermark(),
+                    verificationSetting.getInterfereNum());
+            // 生成验证参数 有效时间
+            cache.put(
+                    cacheKey(verificationEnums, uuid),
+                    resultMap.get("randomX"),
+                    verificationSetting.getEffectiveTime());
             resultMap.put("key", cacheKey(verificationEnums, uuid));
             resultMap.put("effectiveTime", verificationSetting.getEffectiveTime());
-            //移除横坐标移动距离
+            // 移除横坐标移动距离
             resultMap.remove("randomX");
             return resultMap;
         } catch (ServiceException e) {
@@ -165,8 +167,10 @@ public class VerificationServiceImpl implements VerificationService {
             } else if (object instanceof SerializableStream) {
                 return (SerializableStream) object;
             } else {
-                log.warn("Unexpected cache object type: {}, clearing cache for key: {}", 
-                    object.getClass().getName(), CachePrefix.VERIFICATION_IMAGE.getPrefix() + originalResource);
+                log.warn(
+                        "Unexpected cache object type: {}, clearing cache for key: {}",
+                        object.getClass().getName(),
+                        CachePrefix.VERIFICATION_IMAGE.getPrefix() + originalResource);
                 // 清除异常的缓存数据
                 cache.remove(CachePrefix.VERIFICATION_IMAGE.getPrefix() + originalResource);
             }
@@ -197,9 +201,7 @@ public class VerificationServiceImpl implements VerificationService {
             return null;
         }
         try {
-            String uploadsPath = localFileProperties != null
-                    ? localFileProperties.getPath()
-                    : "data/uploads";
+            String uploadsPath = localFileProperties != null ? localFileProperties.getPath() : "data/uploads";
             Path uploadsRoot = LocalDataPathResolver.resolveExistingDir(uploadsPath);
             Path verificationRoot = LocalDataPathResolver.resolveVerificationDir(uploadsPath);
 
@@ -208,7 +210,8 @@ public class VerificationServiceImpl implements VerificationService {
                 if (Files.isRegularFile(filePath)) {
                     return filePath;
                 }
-                String name = filePath.getFileName() != null ? filePath.getFileName().toString() : "";
+                String name =
+                        filePath.getFileName() != null ? filePath.getFileName().toString() : "";
                 Path underVerification = verificationRoot.resolve(name);
                 if (Files.isRegularFile(underVerification)) {
                     return underVerification;
@@ -244,7 +247,9 @@ public class VerificationServiceImpl implements VerificationService {
             }
 
             // Windows 绝对路径（无 file:// 前缀）
-            if (resource.length() > 2 && resource.charAt(1) == ':' && (resource.charAt(2) == '/' || resource.charAt(2) == '\\')) {
+            if (resource.length() > 2
+                    && resource.charAt(1) == ':'
+                    && (resource.charAt(2) == '/' || resource.charAt(2) == '\\')) {
                 Path winPath = Paths.get(resource).toAbsolutePath().normalize();
                 if (Files.isRegularFile(winPath)) {
                     return winPath;
@@ -271,11 +276,11 @@ public class VerificationServiceImpl implements VerificationService {
         }
         log.debug("{}{}", randomX, xPos);
         VerificationSetting verificationSetting = getVerificationSetting();
-        //验证结果正确 && 删除标记成功
+        // 验证结果正确 && 删除标记成功
         if (xPos != null
                 && Math.abs(randomX - xPos) < verificationSetting.getFaultTolerant()
                 && cache.remove(cacheKey(verificationEnums, uuid))) {
-            //验证成功，则记录验证结果 验证有效时间与验证码创建有效时间一致
+            // 验证成功，则记录验证结果 验证有效时间与验证码创建有效时间一致
             cache.put(cacheResult(verificationEnums, uuid), true, verificationSetting.getEffectiveTime());
             return true;
         }
@@ -298,7 +303,7 @@ public class VerificationServiceImpl implements VerificationService {
                 && Boolean.TRUE.equals(verificationSetting.getLoginBypassEnabled())) {
             return true;
         }
-        //如果有校验标记，则返回校验结果
+        // 如果有校验标记，则返回校验结果
         if (Boolean.TRUE.equals(cache.remove(cacheResult(verificationEnums, uuid)))) {
             return true;
         }
@@ -327,25 +332,23 @@ public class VerificationServiceImpl implements VerificationService {
         return CachePrefix.VERIFICATION_RESULT.getPrefix() + verificationEnums.name() + uuid;
     }
 
-
     @Override
     public Boolean checkCreateVerification(String type, String filePath) {
         if (CharSequenceUtil.isBlank(type) || CharSequenceUtil.isBlank(filePath)) {
             throw new ServiceException(ResultCode.ILLEGAL_REQUEST_ERROR);
         }
 
-        //获取验证码配置
+        // 获取验证码配置
         VerificationDTO verificationDTO = verificationSourceService.getVerificationCache();
 
         List<VerificationSource> verificationResources = verificationDTO.getVerificationResources();
 
         List<VerificationSource> verificationSlider = verificationDTO.getVerificationSlider();
 
-        //随机选择需要切的图片地址
+        // 随机选择需要切的图片地址
         String originalResource = verificationResources.get(0).getResource();
-        //随机选择剪切模版图片地址
+        // 随机选择剪切模版图片地址
         String sliderResource = verificationSlider.get(0).getResource();
-
 
         if (VerificationSourceEnum.RESOURCE.name().equals(type)) {
             originalResource = filePath;
@@ -354,20 +357,20 @@ public class VerificationServiceImpl implements VerificationService {
         }
 
         try {
-            //获取缓存中的资源
+            // 获取缓存中的资源
             SerializableStream originalFile = getInputStream(originalResource);
             SerializableStream sliderFile = getInputStream(sliderResource);
             VerificationSetting verificationSetting = getVerificationSetting();
-            //生成数据
+            // 生成数据
             SliderImageUtil.pictureTemplatesCut(
-                    sliderFile, sliderFile, originalFile,
+                    sliderFile,
+                    sliderFile,
+                    originalFile,
                     verificationSetting.getWatermark(),
-                    verificationSetting.getInterfereNum()
-            );
+                    verificationSetting.getInterfereNum());
         } catch (Exception e) {
             throw new ServiceException("当前图片不符合规则，请上传正确格式的图片！");
         }
         return true;
     }
-
 }

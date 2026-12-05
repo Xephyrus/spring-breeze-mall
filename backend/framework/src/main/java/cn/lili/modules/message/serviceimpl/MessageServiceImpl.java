@@ -2,17 +2,17 @@ package cn.lili.modules.message.serviceimpl;
 
 import cn.lili.common.properties.RocketmqCustomProperties;
 import cn.lili.common.vo.PageVO;
+import cn.lili.message.LiliMessageTemplate;
+import cn.lili.message.MessageSendCallbackBuilder;
 import cn.lili.modules.message.entity.dos.Message;
 import cn.lili.modules.message.entity.vos.MessageVO;
 import cn.lili.modules.message.mapper.MessageMapper;
 import cn.lili.modules.message.service.MessageService;
 import cn.lili.mybatis.util.PageUtil;
-import cn.lili.message.MessageSendCallbackBuilder;
 import cn.lili.rocketmq.tags.OtherTagsEnum;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
-import cn.lili.message.LiliMessageTemplate;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,34 +23,32 @@ import org.springframework.transaction.annotation.Transactional;
  * @since 2020/11/17 3:48 下午
  */
 @Service
+@RequiredArgsConstructor
 public class MessageServiceImpl extends ServiceImpl<MessageMapper, Message> implements MessageService {
 
-    @Autowired
-    private LiliMessageTemplate liliMessageTemplate;
-    @Autowired
-    private RocketmqCustomProperties rocketmqCustomProperties;
-
+    private final LiliMessageTemplate liliMessageTemplate;
+    private final RocketmqCustomProperties rocketmqCustomProperties;
 
     @Override
     public IPage<Message> getPage(MessageVO messageVO, PageVO pageVO) {
         return this.page(PageUtil.initPage(pageVO), messageVO.lambdaQueryWrapper());
     }
 
-
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Boolean sendMessage(Message message) {
-        //保存站内信信息
+        // 保存站内信信息
         this.save(message);
-        //发送站内信消息提醒
-        String noticeSendDestination = rocketmqCustomProperties.getNoticeSendTopic() + ":" + OtherTagsEnum.MESSAGE.name();
+        // 发送站内信消息提醒
+        String noticeSendDestination =
+                rocketmqCustomProperties.getNoticeSendTopic() + ":" + OtherTagsEnum.MESSAGE.name();
         liliMessageTemplate.asyncSend(noticeSendDestination, message, MessageSendCallbackBuilder.commonCallback());
         return true;
     }
 
     @Override
     public Boolean deleteMessage(String id) {
-        //只有查询到此记录才真实删除，未找到记录则直接返回true即可
+        // 只有查询到此记录才真实删除，未找到记录则直接返回true即可
         Message message = this.getById(id);
         if (message != null) {
             return this.removeById(id);

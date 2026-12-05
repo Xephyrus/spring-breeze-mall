@@ -24,16 +24,15 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 采购单业务实现
@@ -42,10 +41,11 @@ import java.util.stream.Collectors;
  * @since 2025-12-18
  */
 @Service
-public class ProcurementOrderServiceImpl extends ServiceImpl<ProcurementOrderMapper, ProcurementOrder> implements ProcurementOrderService {
+@RequiredArgsConstructor
+public class ProcurementOrderServiceImpl extends ServiceImpl<ProcurementOrderMapper, ProcurementOrder>
+        implements ProcurementOrderService {
 
-    @Autowired
-    private ProcurementOrderItemService orderItemService;
+    private final ProcurementOrderItemService orderItemService;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -98,7 +98,8 @@ public class ProcurementOrderServiceImpl extends ServiceImpl<ProcurementOrderMap
 
         ProcurementOrderVO vo = new ProcurementOrderVO();
         BeanUtil.copyProperties(order, vo);
-        vo.setItems(items.stream().peek(x -> x.setProcurementOrderId(order.getId())).collect(Collectors.toList()));
+        vo.setItems(
+                items.stream().peek(x -> x.setProcurementOrderId(order.getId())).collect(Collectors.toList()));
         return vo;
     }
 
@@ -167,7 +168,8 @@ public class ProcurementOrderServiceImpl extends ServiceImpl<ProcurementOrderMap
         checkStoreOwner(order);
         ProcurementOrderVO vo = new ProcurementOrderVO();
         BeanUtil.copyProperties(order, vo);
-        List<ProcurementOrderItem> items = orderItemService.list(new LambdaQueryWrapper<ProcurementOrderItem>().eq(ProcurementOrderItem::getProcurementOrderId, id));
+        List<ProcurementOrderItem> items = orderItemService.list(
+                new LambdaQueryWrapper<ProcurementOrderItem>().eq(ProcurementOrderItem::getProcurementOrderId, id));
         vo.setItems(items);
         return vo;
     }
@@ -210,7 +212,8 @@ public class ProcurementOrderServiceImpl extends ServiceImpl<ProcurementOrderMap
         return result;
     }
 
-    private QueryWrapper<ProcurementOrder> buildQueryWrapper(ProcurementOrderSearchParams params, boolean includeStatus) {
+    private QueryWrapper<ProcurementOrder> buildQueryWrapper(
+            ProcurementOrderSearchParams params, boolean includeStatus) {
         QueryWrapper<ProcurementOrder> wrapper = Wrappers.query();
         AuthUser user = UserContext.getCurrentUser();
         if (user != null && user.getStoreId() != null) {
@@ -235,9 +238,13 @@ public class ProcurementOrderServiceImpl extends ServiceImpl<ProcurementOrderMap
             wrapper.le("audit_time", params.getEndAuditTime());
         }
         if (CharSequenceUtil.isNotEmpty(params.getGoodsName())) {
-            List<String> orderIds = orderItemService.list(Wrappers.<ProcurementOrderItem>lambdaQuery()
-                    .like(ProcurementOrderItem::getGoodsName, params.getGoodsName()))
-                    .stream().map(ProcurementOrderItem::getProcurementOrderId).distinct().collect(Collectors.toList());
+            List<String> orderIds = orderItemService
+                    .list(Wrappers.<ProcurementOrderItem>lambdaQuery()
+                            .like(ProcurementOrderItem::getGoodsName, params.getGoodsName()))
+                    .stream()
+                    .map(ProcurementOrderItem::getProcurementOrderId)
+                    .distinct()
+                    .collect(Collectors.toList());
             if (!orderIds.isEmpty()) {
                 wrapper.in("id", orderIds);
             } else {

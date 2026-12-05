@@ -1,6 +1,8 @@
 package cn.lili.modules.payment.kit.plugin.nopay;
 
 import cn.lili.common.enums.ClientTypeEnum;
+import cn.lili.common.enums.ResultCode;
+import cn.lili.common.exception.ServiceException;
 import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.payment.entity.RefundLog;
 import cn.lili.modules.payment.entity.enums.PaymentMethodEnum;
@@ -9,10 +11,8 @@ import cn.lili.modules.payment.kit.dto.PayParam;
 import cn.lili.modules.payment.kit.dto.PaymentSuccessParams;
 import cn.lili.modules.payment.service.PaymentService;
 import cn.lili.modules.payment.service.RefundLogService;
-import cn.lili.common.enums.ResultCode;
-import cn.lili.common.exception.ServiceException;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 /**
@@ -23,12 +23,11 @@ import org.springframework.stereotype.Component;
  */
 @Slf4j
 @Component
+@RequiredArgsConstructor
 public class NotActuallyPaidPlugin implements Payment {
 
-    @Autowired
-    private RefundLogService refundLogService;
-    @Autowired
-    private PaymentService paymentService;
+    private final RefundLogService refundLogService;
+    private final PaymentService paymentService;
 
     @Override
     public void refund(RefundLog refundLog) {
@@ -56,11 +55,9 @@ public class NotActuallyPaidPlugin implements Payment {
                 PaymentMethodEnum.NOT_ACTUALLY_PAID.name(),
                 "",
                 order.getFlowPrice() == null ? 0D : order.getFlowPrice(),
-                payParam
-        );
+                payParam);
 
         paymentService.adminPaySuccess(paymentSuccessParams);
         log.info("未实际支付订单确认支付：{}", payParam.getSn());
     }
-
 }

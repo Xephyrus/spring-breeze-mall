@@ -13,14 +13,13 @@ import cn.lili.modules.im.service.SeatService;
 import cn.lili.modules.im.token.SeatTokenGenerate;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 坐席业务层实现
@@ -30,20 +29,17 @@ import java.util.stream.Collectors;
  */
 @Service
 @Transactional(rollbackFor = Exception.class)
+@RequiredArgsConstructor
 public class SeatServiceImpl extends ServiceImpl<SeatMapper, Seat> implements SeatService {
 
+    private final SeatTokenGenerate seatTokenGenerate;
 
-    @Autowired
-    private SeatTokenGenerate seatTokenGenerate;
-
-    @Autowired
-    private Cache<Object> cache;
+    private final Cache<Object> cache;
 
     /**
      * 快捷登录缓存前缀
      */
     private static String prefix = "{quick_login}_";
-
 
     @Override
     public List<SeatVO> seatVoList(String storeId) {
@@ -52,10 +48,10 @@ public class SeatServiceImpl extends ServiceImpl<SeatMapper, Seat> implements Se
         seatLambdaQueryWrapper.eq(Seat::getTenantId, storeId);
         List<Seat> list = this.list(seatLambdaQueryWrapper);
 
-        //转换模型为VO
+        // 转换模型为VO
         List<SeatVO> results = list.stream().map(item -> (SeatVO) item).collect(Collectors.toList());
-        //填充坐席当前状态
-        //todo
+        // 填充坐席当前状态
+        // todo
         results.forEach(item -> {
             item.setOnlineStatus(OnlineStatusEnum.ONLINE.name());
         });
@@ -66,11 +62,11 @@ public class SeatServiceImpl extends ServiceImpl<SeatMapper, Seat> implements Se
     public Token usernameLogin(String username, String password) {
 
         Seat seat = this.findByUsername(username);
-        //判断用户是否存在
+        // 判断用户是否存在
         if (seat == null || !seat.getDisabled()) {
             throw new ServiceException(ResultCode.ERROR);
         }
-        //判断密码是否输入正确
+        // 判断密码是否输入正确
         if (!new BCryptPasswordEncoder().matches(password, seat.getPassword())) {
             throw new ServiceException(ResultCode.ERROR);
         }
@@ -106,6 +102,4 @@ public class SeatServiceImpl extends ServiceImpl<SeatMapper, Seat> implements Se
         seatLambdaQueryWrapper.eq(Seat::getUsername, username);
         return this.getOne(seatLambdaQueryWrapper);
     }
-
-
 }

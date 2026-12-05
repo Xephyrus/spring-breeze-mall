@@ -1,7 +1,7 @@
 package cn.lili.modules.sms.plugin;
 
-import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.modules.sms.entity.enums.SmsEnum;
 import cn.lili.modules.sms.plugin.impl.AliSmsPlugin;
 import cn.lili.modules.sms.plugin.impl.HuaweiSmsPlugin;
@@ -10,7 +10,7 @@ import cn.lili.modules.system.entity.dos.Setting;
 import cn.lili.modules.system.entity.dto.SmsSetting;
 import cn.lili.modules.system.entity.enums.SettingEnum;
 import cn.lili.modules.system.service.SettingService;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 /**
@@ -21,11 +21,10 @@ import org.springframework.stereotype.Component;
  * @since 2023-02-16
  */
 @Component
+@RequiredArgsConstructor
 public class SmsPluginFactory {
 
-    @Autowired
-    private SettingService settingService;
-
+    private final SettingService settingService;
 
     /**
      * 获取oss client
@@ -40,9 +39,7 @@ public class SmsPluginFactory {
 
             smsSetting = JsonUtil.parseObject(setting.getSettingValue(), SmsSetting.class);
 
-
             switch (SmsEnum.valueOf(smsSetting.getType())) {
-
                 case ALI:
                     return new AliSmsPlugin(smsSetting);
                 case TENCENT:

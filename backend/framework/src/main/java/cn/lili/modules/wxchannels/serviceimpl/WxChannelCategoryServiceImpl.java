@@ -1,11 +1,11 @@
 package cn.lili.modules.wxchannels.serviceimpl;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.lili.cache.Cache;
+import cn.lili.cache.CachePrefix;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.vo.PageVO;
-import cn.lili.cache.Cache;
-import cn.lili.cache.CachePrefix;
 import cn.lili.modules.wxchannels.entity.dos.WxChannelCategory;
 import cn.lili.modules.wxchannels.entity.dto.WxChannelCategorySubmitDTO;
 import cn.lili.modules.wxchannels.entity.dto.WxChannelCategorySubmitItemDTO;
@@ -18,22 +18,21 @@ import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.util.StringUtils;
-
 import java.util.Date;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 
 @Service
-public class WxChannelCategoryServiceImpl extends ServiceImpl<WxChannelCategoryMapper, WxChannelCategory> implements WxChannelCategoryService {
+@RequiredArgsConstructor
+public class WxChannelCategoryServiceImpl extends ServiceImpl<WxChannelCategoryMapper, WxChannelCategory>
+        implements WxChannelCategoryService {
 
-    @Autowired
-    private Cache<Object> cache;
-    @Autowired
-    private WxChannelsApiService wxChannelsApiService;
+    private final Cache<Object> cache;
+    private final WxChannelsApiService wxChannelsApiService;
 
     @Override
     public IPage<WxChannelCategory> page(PageVO page, String status) {
@@ -53,7 +52,8 @@ public class WxChannelCategoryServiceImpl extends ServiceImpl<WxChannelCategoryM
         if (dto.getItems().size() > 10) {
             throw new ServiceException(ResultCode.ERROR);
         }
-        List<WxChannelCategory> list = dto.getItems().stream().map(this::toEntity).collect(Collectors.toList());
+        List<WxChannelCategory> list =
+                dto.getItems().stream().map(this::toEntity).collect(Collectors.toList());
         this.saveBatch(list);
     }
 

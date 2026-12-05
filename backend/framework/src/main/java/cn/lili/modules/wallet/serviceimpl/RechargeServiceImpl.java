@@ -22,12 +22,11 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-
 import java.util.Date;
 import java.util.Objects;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
 
 /**
  * 预存款业务层实现
@@ -38,13 +37,13 @@ import java.util.Objects;
  */
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class RechargeServiceImpl extends ServiceImpl<RechargeMapper, Recharge> implements RechargeService {
 
     /**
      * 客户预存款
      */
-    @Autowired
-    private MemberWalletService memberWalletService;
+    private final MemberWalletService memberWalletService;
 
     @Override
     public Recharge recharge(Double price) {
@@ -53,36 +52,44 @@ public class RechargeServiceImpl extends ServiceImpl<RechargeMapper, Recharge> i
             throw new ServiceException(ResultCode.RECHARGE_PRICE_ERROR);
         }
 
-        //获取当前登录的客户
+        // 获取当前登录的客户
         AuthUser authUser = UserContext.getCurrentUser();
-        //构建sn
+        // 构建sn
         String sn = "Y" + SnowFlake.getId();
-        //整合充值订单数据
+        // 整合充值订单数据
         Recharge recharge = new Recharge(sn, authUser.getId(), authUser.getUsername(), price);
-        //添加预存款充值账单
+        // 添加预存款充值账单
         this.save(recharge);
-        //返回预存款
+        // 返回预存款
         return recharge;
     }
 
     @Override
     public IPage<Recharge> rechargePage(PageVO page, RechargeQueryVO rechargeQueryVO) {
-        //构建查询条件
+        // 构建查询条件
         QueryWrapper<Recharge> queryWrapper = new QueryWrapper<>();
-        //客户名称
-        queryWrapper.like(!CharSequenceUtil.isEmpty(rechargeQueryVO.getMemberName()), "member_name", rechargeQueryVO.getMemberName());
-        //充值订单号
-        queryWrapper.eq(!CharSequenceUtil.isEmpty(rechargeQueryVO.getRechargeSn()), "recharge_sn", rechargeQueryVO.getRechargeSn());
-        //客户id
-        queryWrapper.eq(!CharSequenceUtil.isEmpty(rechargeQueryVO.getMemberId()), "member_id", rechargeQueryVO.getMemberId());
-        //支付时间 开始时间和结束时间
-        if (!CharSequenceUtil.isEmpty(rechargeQueryVO.getStartDate()) && !CharSequenceUtil.isEmpty(rechargeQueryVO.getEndDate())) {
+        // 客户名称
+        queryWrapper.like(
+                !CharSequenceUtil.isEmpty(rechargeQueryVO.getMemberName()),
+                "member_name",
+                rechargeQueryVO.getMemberName());
+        // 充值订单号
+        queryWrapper.eq(
+                !CharSequenceUtil.isEmpty(rechargeQueryVO.getRechargeSn()),
+                "recharge_sn",
+                rechargeQueryVO.getRechargeSn());
+        // 客户id
+        queryWrapper.eq(
+                !CharSequenceUtil.isEmpty(rechargeQueryVO.getMemberId()), "member_id", rechargeQueryVO.getMemberId());
+        // 支付时间 开始时间和结束时间
+        if (!CharSequenceUtil.isEmpty(rechargeQueryVO.getStartDate())
+                && !CharSequenceUtil.isEmpty(rechargeQueryVO.getEndDate())) {
             Date start = cn.hutool.core.date.DateUtil.parse(rechargeQueryVO.getStartDate());
             Date end = cn.hutool.core.date.DateUtil.parse(rechargeQueryVO.getEndDate());
             queryWrapper.between("pay_time", start, end);
         }
         queryWrapper.orderByDesc("create_time");
-        //查询返回数据
+        // 查询返回数据
         return this.page(PageUtil.initPage(page), queryWrapper);
     }
 
@@ -93,32 +100,37 @@ public class RechargeServiceImpl extends ServiceImpl<RechargeMapper, Recharge> i
 
     @Override
     public void paySuccess(String sn, String receivableNo, String paymentMethod, Double price) {
-        //根据sn获取支付账单
+        // 根据sn获取支付账单
         Recharge recharge = this.getOne(new QueryWrapper<Recharge>().eq("recharge_sn", sn));
-        //如果支付账单不为空则进行一下逻辑
+        // 如果支付账单不为空则进行一下逻辑
         if (recharge == null) {
             log.error("充值账单[{}]不存在", sn);
             throw new ServiceException(ResultCode.ORDER_NOT_EXIST);
         }
         if (price != null) {
-            java.math.BigDecimal paidAmount = java.math.BigDecimal.valueOf(price).setScale(2, java.math.RoundingMode.HALF_UP);
-            java.math.BigDecimal rechargeAmount = java.math.BigDecimal.valueOf(recharge.getRechargeMoney()).setScale(2, java.math.RoundingMode.HALF_UP);
+            java.math.BigDecimal paidAmount =
+                    java.math.BigDecimal.valueOf(price).setScale(2, java.math.RoundingMode.HALF_UP);
+            java.math.BigDecimal rechargeAmount = java.math.BigDecimal.valueOf(recharge.getRechargeMoney())
+                    .setScale(2, java.math.RoundingMode.HALF_UP);
             if (paidAmount.compareTo(rechargeAmount) != 0) {
-                log.error("充值单[{}]支付金额不一致，拒绝充值：通知金额={}, 充值应付金额={}",
-                        sn, paidAmount, rechargeAmount);
+                log.error("充值单[{}]支付金额不一致，拒绝充值：通知金额={}, 充值应付金额={}", sn, paidAmount, rechargeAmount);
                 throw new ServiceException(ResultCode.PAY_INCONSISTENT_ERROR);
             }
         }
         if (!recharge.getPayStatus().equals(PayStatusEnum.PAID.name())) {
-            //将此账单支付状态更改为已支付
+            // 将此账单支付状态更改为已支付
             recharge.setPayStatus(PayStatusEnum.PAID.name());
             recharge.setReceivableNo(receivableNo);
             recharge.setPayTime(new DateTime());
             recharge.setRechargeWay(paymentMethod);
-            //执行保存操作
+            // 执行保存操作
             this.updateById(recharge);
-            //增加预存款余额
-            memberWalletService.increase(new MemberWalletUpdateDTO(recharge.getRechargeMoney(), recharge.getMemberId(), "客户余额充值，充值单号为：" + recharge.getRechargeSn(), DepositServiceTypeEnum.WALLET_RECHARGE.name()));
+            // 增加预存款余额
+            memberWalletService.increase(new MemberWalletUpdateDTO(
+                    recharge.getRechargeMoney(),
+                    recharge.getMemberId(),
+                    "客户余额充值，充值单号为：" + recharge.getRechargeSn(),
+                    DepositServiceTypeEnum.WALLET_RECHARGE.name()));
         }
     }
 
@@ -130,7 +142,6 @@ public class RechargeServiceImpl extends ServiceImpl<RechargeMapper, Recharge> i
         }
         throw new ServiceException(ResultCode.ORDER_NOT_EXIST);
     }
-
 
     @Override
     public void rechargeOrderCancel(String sn) {
@@ -146,8 +157,8 @@ public class RechargeServiceImpl extends ServiceImpl<RechargeMapper, Recharge> i
         LambdaQueryWrapper<Recharge> queryWrapper = new LambdaQueryWrapper<Recharge>();
         queryWrapper.eq(Recharge::getPayStatus, PayStatusEnum.PAID.name());
         queryWrapper.between(Recharge::getPayTime, dates[0], dates[1]);
-        if(Objects.nonNull(paymentMethodEnum)){
-            queryWrapper.eq(Recharge::getRechargeWay,paymentMethodEnum.name());
+        if (Objects.nonNull(paymentMethodEnum)) {
+            queryWrapper.eq(Recharge::getRechargeWay, paymentMethodEnum.name());
         }
         return this.baseMapper.getRecharge(queryWrapper);
     }

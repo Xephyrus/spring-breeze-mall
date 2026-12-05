@@ -1,25 +1,24 @@
 package cn.lili.modules.sms;
 
-import cn.lili.modules.sms.impl.SmsUtilAliImplService;
-import cn.lili.modules.sms.plugin.SmsPlugin;
-import cn.lili.modules.sms.plugin.SmsPluginFactory;
-import cn.lili.cache.Cache;
-import cn.lili.modules.system.entity.dos.Setting;
-import cn.lili.modules.system.entity.enums.SettingEnum;
-import cn.lili.modules.system.service.SettingService;
-import cn.lili.modules.verification.entity.enums.VerificationEnums;
-import org.mockito.ArgumentCaptor;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.springframework.test.util.ReflectionTestUtils;
-
-import java.util.Map;
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+
+import cn.lili.cache.Cache;
+import cn.lili.modules.sms.impl.SmsUtilAliImplService;
+import cn.lili.modules.sms.plugin.SmsPlugin;
+import cn.lili.modules.sms.plugin.SmsPluginFactory;
+import cn.lili.modules.system.entity.dos.Setting;
+import cn.lili.modules.system.entity.enums.SettingEnum;
+import cn.lili.modules.system.service.SettingService;
+import cn.lili.modules.verification.entity.enums.VerificationEnums;
+import java.util.Map;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.springframework.test.util.ReflectionTestUtils;
 
 /**
  * 通知类短信发送（带模板参数）
@@ -37,7 +36,7 @@ class SmsUtilAliImplServiceTest {
      */
     @BeforeEach
     void setUp() {
-        service = new SmsUtilAliImplService();
+        service = new SmsUtilAliImplService(null, null, null, null);
         smsPluginFactory = mock(SmsPluginFactory.class);
         smsPlugin = mock(SmsPlugin.class);
         ReflectionTestUtils.setField(service, "smsPluginFactory", smsPluginFactory);
@@ -76,7 +75,8 @@ class SmsUtilAliImplServiceTest {
         ArgumentCaptor<Object> cacheKey = ArgumentCaptor.forClass(Object.class);
         verify(cache).put(cacheKey.capture(), eq(code), eq(300L));
         when(cache.get(cacheKey.getValue())).thenReturn(code);
-        assertThat(service.verifyCode("13800000000", VerificationEnums.LOGIN, "request-id", code)).isTrue();
+        assertThat(service.verifyCode("13800000000", VerificationEnums.LOGIN, "request-id", code))
+                .isTrue();
         verify(cache).remove(cacheKey.getValue());
     }
 }

@@ -1,19 +1,19 @@
 package cn.lili.modules.payment.kit.plugin.bank;
 
 import cn.lili.common.enums.ClientTypeEnum;
+import cn.lili.common.enums.ResultCode;
+import cn.lili.common.exception.ServiceException;
 import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.payment.entity.RefundLog;
+import cn.lili.modules.payment.entity.enums.PaymentMethodEnum;
 import cn.lili.modules.payment.kit.Payment;
 import cn.lili.modules.payment.kit.dto.PayParam;
 import cn.lili.modules.payment.kit.dto.PaymentSuccessParams;
-import cn.lili.modules.payment.entity.enums.PaymentMethodEnum;
 import cn.lili.modules.payment.kit.params.dto.CashierParam;
 import cn.lili.modules.payment.service.PaymentService;
 import cn.lili.modules.payment.service.RefundLogService;
-import cn.lili.common.enums.ResultCode;
-import cn.lili.common.exception.ServiceException;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 /**
@@ -25,17 +25,16 @@ import org.springframework.stereotype.Component;
  */
 @Slf4j
 @Component
+@RequiredArgsConstructor
 public class BankTransferPlugin implements Payment {
     /**
      * 退款日志
      */
-    @Autowired
-    private RefundLogService refundLogService;
+    private final RefundLogService refundLogService;
     /**
      * 支付日志
      */
-    @Autowired
-    private PaymentService paymentService;
+    private final PaymentService paymentService;
 
     @Override
     public void refund(RefundLog refundLog) {
@@ -55,25 +54,20 @@ public class BankTransferPlugin implements Payment {
      */
     public void callBack(Order order) {
 
-        //收银参数
+        // 收银参数
         CashierParam cashierParam = new CashierParam();
         cashierParam.setPrice(order.getFlowPrice());
-        //支付参数
+        // 支付参数
         PayParam payParam = new PayParam();
         payParam.setOrderType("ORDER");
         payParam.setSn(order.getSn());
         payParam.setClientType(ClientTypeEnum.PC.name());
 
-        PaymentSuccessParams paymentSuccessParams = new PaymentSuccessParams(
-                PaymentMethodEnum.BANK_TRANSFER.name(),
-                "",
-                order.getFlowPrice(),
-                payParam
-        );
+        PaymentSuccessParams paymentSuccessParams =
+                new PaymentSuccessParams(PaymentMethodEnum.BANK_TRANSFER.name(), "", order.getFlowPrice(), payParam);
 
-        //记录支付日志
+        // 记录支付日志
         paymentService.adminPaySuccess(paymentSuccessParams);
         log.info("支付回调通知：线上支付：{}", payParam);
     }
-
 }

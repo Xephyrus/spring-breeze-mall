@@ -1,16 +1,16 @@
 package cn.lili.modules.payment.kit.params.impl;
 
 import cn.hutool.core.text.CharSequenceUtil;
-import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
-import cn.lili.modules.payment.kit.CashierMemberGuard;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.SnowFlake;
 import cn.lili.common.utils.SpringContextUtil;
 import cn.lili.modules.order.order.entity.enums.PayStatusEnum;
 import cn.lili.modules.payment.entity.RefundLog;
 import cn.lili.modules.payment.entity.enums.CashierEnum;
 import cn.lili.modules.payment.entity.enums.PaymentMethodEnum;
+import cn.lili.modules.payment.kit.CashierMemberGuard;
 import cn.lili.modules.payment.kit.Payment;
 import cn.lili.modules.payment.kit.dto.PayParam;
 import cn.lili.modules.payment.kit.dto.PaymentSuccessParams;
@@ -21,8 +21,8 @@ import cn.lili.modules.system.entity.enums.SettingEnum;
 import cn.lili.modules.system.service.SettingService;
 import cn.lili.modules.wallet.entity.dos.Recharge;
 import cn.lili.modules.wallet.service.RechargeService;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 /**
@@ -34,18 +34,16 @@ import org.springframework.stereotype.Component;
  */
 @Slf4j
 @Component
+@RequiredArgsConstructor
 public class RechargeCashier implements CashierExecute {
     /**
      * 余额
      */
-    @Autowired
-    private RechargeService rechargeService;
+    private final RechargeService rechargeService;
     /**
      * 设置
      */
-    @Autowired
-    private SettingService settingService;
-
+    private final SettingService settingService;
 
     @Override
     public CashierEnum cashierEnum() {
@@ -56,31 +54,34 @@ public class RechargeCashier implements CashierExecute {
     public void paymentSuccess(PaymentSuccessParams paymentSuccessParams) {
         PayParam payParam = paymentSuccessParams.getPayParam();
         if (payParam.getOrderType().equals(CashierEnum.RECHARGE.name())) {
-            rechargeService.paySuccess(payParam.getSn(), paymentSuccessParams.getReceivableNo(), paymentSuccessParams.getPaymentMethod(), paymentSuccessParams.getPrice());
+            rechargeService.paySuccess(
+                    payParam.getSn(),
+                    paymentSuccessParams.getReceivableNo(),
+                    paymentSuccessParams.getPaymentMethod(),
+                    paymentSuccessParams.getPrice());
             log.info("客户充值-订单号{},第三方流水：{}", payParam.getSn(), paymentSuccessParams.getReceivableNo());
         }
     }
 
-
     @Override
     public CashierParam getPaymentParams(PayParam payParam) {
         if (payParam.getOrderType().equals(CashierEnum.RECHARGE.name())) {
-            //准备返回的数据
+            // 准备返回的数据
             CashierParam cashierParam = new CashierParam();
-            //订单信息获取
+            // 订单信息获取
             Recharge recharge = rechargeService.getRecharge(payParam.getSn());
             CashierMemberGuard.requireOwnedByCurrentMember(recharge.getMemberId());
 
-            //如果订单已支付，则不能发器支付
+            // 如果订单已支付，则不能发器支付
             if (recharge.getPayStatus().equals(PayStatusEnum.PAID.name())) {
                 throw new ServiceException(ResultCode.PAY_DOUBLE_ERROR);
             }
 
-
             cashierParam.setPrice(recharge.getRechargeMoney());
 
             try {
-                BaseSetting baseSetting = JsonUtil.parseObject(settingService.get(SettingEnum.BASE_SETTING.name()).getSettingValue(), BaseSetting.class);
+                BaseSetting baseSetting = JsonUtil.parseObject(
+                        settingService.get(SettingEnum.BASE_SETTING.name()).getSettingValue(), BaseSetting.class);
                 cashierParam.setTitle(baseSetting.getSiteName());
             } catch (Exception e) {
                 cashierParam.setTitle("多用户商城，在线支付");
@@ -128,7 +129,8 @@ public class RechargeCashier implements CashierExecute {
         if (CashierEnum.RECHARGE.name().equals(payParam.getOrderType())) {
             Recharge recharge = rechargeService.getRecharge(payParam.getSn());
             if (recharge != null) {
-                PaymentMethodEnum paymentMethodEnum = PaymentMethodEnum.paymentNameOf(paymentSuccessParams.getPaymentMethod());
+                PaymentMethodEnum paymentMethodEnum =
+                        PaymentMethodEnum.paymentNameOf(paymentSuccessParams.getPaymentMethod());
                 if (paymentMethodEnum != null) {
                     RefundLog refundLog = RefundLog.builder()
                             .isRefund(false)
@@ -148,7 +150,11 @@ public class RechargeCashier implements CashierExecute {
                             payment.refund(refundLog);
                         }
                     } catch (Exception e) {
-                        log.error("充值单[{}]重复付款原路退款失败：receivableNo={}", recharge.getRechargeSn(), paymentSuccessParams.getReceivableNo(), e);
+                        log.error(
+                                "充值单[{}]重复付款原路退款失败：receivableNo={}",
+                                recharge.getRechargeSn(),
+                                paymentSuccessParams.getReceivableNo(),
+                                e);
                     }
                 }
             }

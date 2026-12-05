@@ -7,11 +7,10 @@ import cn.lili.modules.payment.kit.CashierSupport;
 import cn.lili.modules.payment.kit.dto.PaymentSuccessParams;
 import cn.lili.modules.payment.kit.params.CashierExecute;
 import cn.lili.modules.payment.service.PaymentService;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-
 import java.util.List;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
 
 /**
  * 支付日志 业务实现
@@ -21,27 +20,26 @@ import java.util.List;
  */
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class PaymentServiceImpl implements PaymentService {
 
-    @Autowired
-    private List<CashierExecute> cashierExecutes;
-    @Autowired
-    private CashierSupport cashierSupport;
+    private final List<CashierExecute> cashierExecutes;
+    private final CashierSupport cashierSupport;
 
     @Override
     public void success(PaymentSuccessParams paymentSuccessParams) {
 
-        //支付状态
+        // 支付状态
         boolean paymentResult = cashierSupport.paymentResult(paymentSuccessParams.getPayParam());
 
-        //已支付则属于重复通知或重复支付
+        // 已支付则属于重复通知或重复支付
         if (paymentResult) {
             handleDuplicatePayment(paymentSuccessParams);
             return;
         }
 
         log.debug("支付成功，第三方流水：{}", paymentSuccessParams.getReceivableNo());
-        //支付结果处理
+        // 支付结果处理
         for (CashierExecute cashierExecute : cashierExecutes) {
             cashierExecute.paymentSuccess(paymentSuccessParams);
         }
@@ -55,7 +53,8 @@ public class PaymentServiceImpl implements PaymentService {
     private void handleDuplicatePayment(PaymentSuccessParams paymentSuccessParams) {
         // 1. 如果是余额支付，直接抛出异常触发 WalletPlugin 回滚余额扣减
         if (PaymentMethodEnum.WALLET.name().equals(paymentSuccessParams.getPaymentMethod())) {
-            log.warn("收银台检测到重复支付（余额支付）：orderType={}, sn={}, 抛出异常触发余额返还",
+            log.warn(
+                    "收银台检测到重复支付（余额支付）：orderType={}, sn={}, 抛出异常触发余额返还",
                     paymentSuccessParams.getPayParam().getOrderType(),
                     paymentSuccessParams.getPayParam().getSn());
             throw new ServiceException(ResultCode.PAY_DOUBLE_ERROR);
@@ -63,15 +62,20 @@ public class PaymentServiceImpl implements PaymentService {
 
         // 2. 查找匹配的收银台处理器，区分幂等重发与重复支付原路退款
         for (CashierExecute cashierExecute : cashierExecutes) {
-            if (cashierExecute.cashierEnum().name().equals(paymentSuccessParams.getPayParam().getOrderType())) {
+            if (cashierExecute
+                    .cashierEnum()
+                    .name()
+                    .equals(paymentSuccessParams.getPayParam().getOrderType())) {
                 if (cashierExecute.isSamePayment(paymentSuccessParams)) {
-                    log.info("收银台收到已入账订单幂等重发通知，忽略处理：orderType={}, sn={}, 流水号={}",
+                    log.info(
+                            "收银台收到已入账订单幂等重发通知，忽略处理：orderType={}, sn={}, 流水号={}",
                             paymentSuccessParams.getPayParam().getOrderType(),
                             paymentSuccessParams.getPayParam().getSn(),
                             paymentSuccessParams.getReceivableNo());
                     return;
                 }
-                log.warn("收银台检测到重复付款：orderType={}, sn={}, 支付方式={}, 流水号={}，触发原路自动退款",
+                log.warn(
+                        "收银台检测到重复付款：orderType={}, sn={}, 支付方式={}, 流水号={}，触发原路自动退款",
                         paymentSuccessParams.getPayParam().getOrderType(),
                         paymentSuccessParams.getPayParam().getSn(),
                         paymentSuccessParams.getPaymentMethod(),
@@ -87,7 +91,7 @@ public class PaymentServiceImpl implements PaymentService {
     public void adminPaySuccess(PaymentSuccessParams paymentSuccessParams) {
 
         log.debug("支付状态修改成功->银行转账");
-        //支付结果处理
+        // 支付结果处理
         for (CashierExecute cashierExecute : cashierExecutes) {
             cashierExecute.paymentSuccess(paymentSuccessParams);
         }

@@ -9,10 +9,9 @@ import cn.lili.modules.procurement.service.DamageReportItemService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-
 import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
 
 /**
  * 报损单明细业务实现
@@ -21,10 +20,11 @@ import java.util.List;
  * @since 2025-12-18
  */
 @Service
-public class DamageReportItemServiceImpl extends ServiceImpl<DamageReportItemMapper, DamageReportItem> implements DamageReportItemService {
+@RequiredArgsConstructor
+public class DamageReportItemServiceImpl extends ServiceImpl<DamageReportItemMapper, DamageReportItem>
+        implements DamageReportItemService {
 
-    @Autowired
-    private GoodsSkuService goodsSkuService;
+    private final GoodsSkuService goodsSkuService;
 
     @Override
     public List<DamageReportItem> listByReportId(String reportId) {

@@ -18,11 +18,10 @@ import com.wechat.pay.java.service.refund.model.AmountReq;
 import com.wechat.pay.java.service.refund.model.CreateRequest;
 import com.wechat.pay.java.service.refund.model.Refund;
 import com.wechat.pay.java.service.refund.model.Status;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
-
 import jakarta.servlet.http.HttpServletRequest;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
 
 /**
  * 微信支付退款支持组件
@@ -33,16 +32,14 @@ import jakarta.servlet.http.HttpServletRequest;
  */
 @Slf4j
 @Component
+@RequiredArgsConstructor
 public class WechatRefundSupport {
 
-    @Autowired
-    private RefundLogService refundLogService;
+    private final RefundLogService refundLogService;
 
-    @Autowired
-    private OrderService orderService;
+    private final OrderService orderService;
 
-    @Autowired
-    private WechatConfigSupport wechatConfigSupport;
+    private final WechatConfigSupport wechatConfigSupport;
 
     /**
      * 发起微信退款申请
@@ -64,7 +61,8 @@ public class WechatRefundSupport {
 
             WechatPaymentSetting setting = wechatConfigSupport.getPaymentSetting();
             Config config = wechatConfigSupport.getWechatConfig(setting);
-            RefundService refundService = new RefundService.Builder().config(config).build();
+            RefundService refundService =
+                    new RefundService.Builder().config(config).build();
 
             CreateRequest request = new CreateRequest();
             request.setTransactionId(refundLog.getPaymentReceivableNo());
@@ -89,14 +87,19 @@ public class WechatRefundSupport {
             }
             refundLogService.save(refundLog);
         } catch (com.wechat.pay.java.core.exception.ServiceException e) {
-            log.error("微信退款申请接口异常，orderSn={}, errorCode={}, errorMessage={}",
-                    refundLog.getOrderSn(), e.getErrorCode(), e.getErrorMessage(), e);
+            log.error(
+                    "微信退款申请接口异常，orderSn={}, errorCode={}, errorMessage={}",
+                    refundLog.getOrderSn(),
+                    e.getErrorCode(),
+                    e.getErrorMessage(),
+                    e);
             throw new ServiceException(ResultCode.PAY_ERROR, "微信退款申请失败: " + e.getErrorMessage());
         } catch (ServiceException e) {
             throw e;
         } catch (Exception e) {
             log.error("微信退款申请失败，orderSn={}", refundLog.getOrderSn(), e);
-            throw new ServiceException(ResultCode.PAY_ERROR, "微信退款申请失败: " + (e.getMessage() != null ? e.getMessage() : "渠道异常"));
+            throw new ServiceException(
+                    ResultCode.PAY_ERROR, "微信退款申请失败: " + (e.getMessage() != null ? e.getMessage() : "渠道异常"));
         }
     }
 
@@ -126,9 +129,12 @@ public class WechatRefundSupport {
                 // 验签只能证明「通知来自微信」，还要确认这条通知说的就是本笔退款：
                 // 退款单号 + 金额都要对得上，否则可能把一次部分退款记成全额已退。
                 if (!matchesRefundLog(refundLog, refund)) {
-                    log.error("微信退款异步通知与退款单不匹配，拒绝更新。outRefundNo={}, 通知金额={}分, 退款单号={}, 退款单金额={}",
+                    log.error(
+                            "微信退款异步通知与退款单不匹配，拒绝更新。outRefundNo={}, 通知金额={}分, 退款单号={}, 退款单金额={}",
                             refund.getOutRefundNo(),
-                            refund.getAmount() == null ? null : refund.getAmount().getRefund(),
+                            refund.getAmount() == null
+                                    ? null
+                                    : refund.getAmount().getRefund(),
                             refundLog.getOutOrderNo(),
                             CurrencyUtil.getFenLong(refundLog.getTotalAmount()));
                     return;

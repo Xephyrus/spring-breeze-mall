@@ -21,12 +21,11 @@ import cn.lili.modules.store.service.StoreService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.util.*;
 import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 预约工单流转与派单业务支持组件
@@ -37,22 +36,18 @@ import java.util.stream.Collectors;
  * @since 2026-11-12
  */
 @Component
+@RequiredArgsConstructor
 public class AppointmentWorkOrderSupport {
 
-    @Autowired
-    private AppointmentWorkOrderMapper workOrderMapper;
+    private final AppointmentWorkOrderMapper workOrderMapper;
 
-    @Autowired
-    private OrderMapper orderMapper;
+    private final OrderMapper orderMapper;
 
-    @Autowired
-    private OrderLifecycleSupport orderLifecycleSupport;
+    private final OrderLifecycleSupport orderLifecycleSupport;
 
-    @Autowired
-    private StoreService storeService;
+    private final StoreService storeService;
 
-    @Autowired
-    private AppointmentStaffSupport appointmentStaffSupport;
+    private final AppointmentStaffSupport appointmentStaffSupport;
 
     /**
      * 分页查询预约工单
@@ -95,19 +90,21 @@ public class AppointmentWorkOrderSupport {
         IPage<AppointmentWorkOrder> result = workOrderMapper.selectPage(page, wrapper);
         Map<String, String> staffNameMap = appointmentStaffSupport.loadStaffNameMap(result.getRecords());
         Page<AppointmentWorkOrderVO> voPage = new Page<>(result.getCurrent(), result.getSize(), result.getTotal());
-        voPage.setRecords(result.getRecords().stream().map(record -> {
-            AppointmentWorkOrderVO vo = BeanUtil.copyProperties(record, AppointmentWorkOrderVO.class);
-            if (CharSequenceUtil.isNotBlank(record.getStaffId())) {
-                vo.setStaffName(staffNameMap.get(record.getStaffId()));
-            }
-            if (managerScope) {
-                Store store = storeService.getById(record.getStoreId());
-                if (store != null) {
-                    vo.setStoreName(store.getStoreName());
-                }
-            }
-            return vo;
-        }).collect(Collectors.toList()));
+        voPage.setRecords(result.getRecords().stream()
+                .map(record -> {
+                    AppointmentWorkOrderVO vo = BeanUtil.copyProperties(record, AppointmentWorkOrderVO.class);
+                    if (CharSequenceUtil.isNotBlank(record.getStaffId())) {
+                        vo.setStaffName(staffNameMap.get(record.getStaffId()));
+                    }
+                    if (managerScope) {
+                        Store store = storeService.getById(record.getStoreId());
+                        if (store != null) {
+                            vo.setStoreName(store.getStoreName());
+                        }
+                    }
+                    return vo;
+                })
+                .collect(Collectors.toList()));
         return voPage;
     }
 
@@ -219,7 +216,9 @@ public class AppointmentWorkOrderSupport {
      */
     public AppointmentWorkOrder loadStoreWorkOrder(String storeId, String workOrderId) {
         AppointmentWorkOrder workOrder = workOrderMapper.selectById(workOrderId);
-        if (workOrder == null || !storeId.equals(workOrder.getStoreId()) || Boolean.TRUE.equals(workOrder.getDeleteFlag())) {
+        if (workOrder == null
+                || !storeId.equals(workOrder.getStoreId())
+                || Boolean.TRUE.equals(workOrder.getDeleteFlag())) {
             throw new ServiceException(ResultCode.APPOINTMENT_WORK_ORDER_NOT_FOUND);
         }
         return workOrder;

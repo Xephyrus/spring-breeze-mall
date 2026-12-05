@@ -1,5 +1,14 @@
 package cn.lili.modules.appointment.support;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.modules.appointment.entity.dos.AppointmentOrderExt;
@@ -18,23 +27,13 @@ import cn.lili.modules.order.order.support.OrderLifecycleSupport;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
+import java.util.List;
 import org.apache.ibatis.builder.MapperBuilderAssistant;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
-
-import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 /**
  * 预约核销码消费的条件更新。
@@ -68,7 +67,7 @@ class AppointmentVerificationCasTest {
 
     @BeforeEach
     void setUp() {
-        support = new AppointmentVerificationSupport();
+        support = new AppointmentVerificationSupport(null, null, null, null, null, null, null);
         codeMapper = mock(AppointmentVerificationCodeMapper.class);
         orderMapper = mock(OrderMapper.class);
         orderExtMapper = mock(AppointmentOrderExtMapper.class);
@@ -108,9 +107,10 @@ class AppointmentVerificationCasTest {
     private void stubOrderContext() {
         when(codeMapper.selectOne(any())).thenReturn(code(AppointmentVerificationCodeStatusEnum.UNUSED.name(), 1));
         when(orderMapper.selectForUpdateBySn(ORDER_SN)).thenReturn(order());
-        when(codeMapper.selectList(any())).thenReturn(List.of(
-                code(AppointmentVerificationCodeStatusEnum.USED.name(), 1),
-                code(AppointmentVerificationCodeStatusEnum.UNUSED.name(), 2)));
+        when(codeMapper.selectList(any()))
+                .thenReturn(List.of(
+                        code(AppointmentVerificationCodeStatusEnum.USED.name(), 1),
+                        code(AppointmentVerificationCodeStatusEnum.UNUSED.name(), 2)));
         AppointmentOrderExt ext = new AppointmentOrderExt();
         ext.setOrderSn(ORDER_SN);
         ext.setServiceMode(AppointmentServiceModeEnum.IN_STORE.name());
@@ -129,8 +129,8 @@ class AppointmentVerificationCasTest {
         stubOrderContext();
         when(codeMapper.update(any(), any(Wrapper.class))).thenReturn(0);
 
-        ServiceException exception = assertThrows(ServiceException.class,
-                () -> support.doVerifyCode(STORE, "U-1", CODE, null));
+        ServiceException exception =
+                assertThrows(ServiceException.class, () -> support.doVerifyCode(STORE, "U-1", CODE, null));
 
         assertEquals(ResultCode.APPOINTMENT_CODE_ALREADY_USED, exception.getResultCode());
         verify(lifecycleSupport, never()).complete(anyString());

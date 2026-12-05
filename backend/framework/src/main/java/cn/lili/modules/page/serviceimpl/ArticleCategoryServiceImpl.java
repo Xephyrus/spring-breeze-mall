@@ -16,13 +16,12 @@ import cn.lili.modules.page.service.ArticleCategoryService;
 import cn.lili.modules.page.service.ArticleService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 文章分类业务层实现
@@ -31,18 +30,18 @@ import java.util.List;
  * @since 2020-05-5 15:10:16
  */
 @Service
-public class ArticleCategoryServiceImpl extends ServiceImpl<ArticleCategoryMapper, ArticleCategory> implements ArticleCategoryService {
+@RequiredArgsConstructor
+public class ArticleCategoryServiceImpl extends ServiceImpl<ArticleCategoryMapper, ArticleCategory>
+        implements ArticleCategoryService {
 
     /**
      * 缓存
      */
-    @Autowired
-    private Cache<Object> cache;
+    private final Cache<Object> cache;
     /**
      * 文章
      */
-    @Autowired
-    private ArticleService articleService;
+    private final ArticleService articleService;
     /**
      * 顶级父分类ID
      */
@@ -55,9 +54,10 @@ public class ArticleCategoryServiceImpl extends ServiceImpl<ArticleCategoryMappe
     @Override
     @Transactional(rollbackFor = Exception.class)
     public ArticleCategory saveArticleCategory(ArticleCategory articleCategory) {
-        //过滤文章分类名称敏感词
-        articleCategory.setArticleCategoryName(SensitiveWordsHelper.filter(SensitiveFilterScene.ARTICLE, articleCategory.getArticleCategoryName()));
-        //非顶级分类
+        // 过滤文章分类名称敏感词
+        articleCategory.setArticleCategoryName(
+                SensitiveWordsHelper.filter(SensitiveFilterScene.ARTICLE, articleCategory.getArticleCategoryName()));
+        // 非顶级分类
         if (articleCategory.getParentId() != null && !parentId.equals(articleCategory.getParentId())) {
             ArticleCategory parent = this.getById(articleCategory.getParentId());
             if (parent == null) {
@@ -69,35 +69,35 @@ public class ArticleCategoryServiceImpl extends ServiceImpl<ArticleCategoryMappe
         }
         articleCategory.setType(ArticleCategoryEnum.OTHER.name());
         this.save(articleCategory);
-        //清除文章分类缓存
+        // 清除文章分类缓存
         this.clearCache();
         return articleCategory;
     }
 
-
     @Override
     public ArticleCategory updateArticleCategory(ArticleCategory articleCategory) {
-        //过滤文章分类名称敏感词
-        articleCategory.setArticleCategoryName(SensitiveWordsHelper.filter(SensitiveFilterScene.ARTICLE, articleCategory.getArticleCategoryName()));
-        //非顶级分类校验是否存在
+        // 过滤文章分类名称敏感词
+        articleCategory.setArticleCategoryName(
+                SensitiveWordsHelper.filter(SensitiveFilterScene.ARTICLE, articleCategory.getArticleCategoryName()));
+        // 非顶级分类校验是否存在
         if (!parentId.equals(articleCategory.getParentId())) {
             ArticleCategory parent = this.getById(articleCategory.getParentId());
             if (parent == null) {
                 throw new ServiceException(ResultCode.ARTICLE_CATEGORY_PARENT_NOT_EXIST);
             }
-            //替换catPath 根据path规则来匹配级别
+            // 替换catPath 根据path规则来匹配级别
             if (articleCategory.getLevel() >= maxLevel) {
                 throw new ServiceException(ResultCode.ARTICLE_CATEGORY_BEYOND_TWO);
             }
         }
-        //验证分类名称是否重复
-        ArticleCategory category = this.getOne(
-                new LambdaQueryWrapper<ArticleCategory>().eq(ArticleCategory::getArticleCategoryName, articleCategory.getArticleCategoryName()));
+        // 验证分类名称是否重复
+        ArticleCategory category = this.getOne(new LambdaQueryWrapper<ArticleCategory>()
+                .eq(ArticleCategory::getArticleCategoryName, articleCategory.getArticleCategoryName()));
         if (category != null && !category.getId().equals(articleCategory.getId())) {
             throw new ServiceException(ResultCode.ARTICLE_CATEGORY_NAME_EXIST);
         }
         if (this.updateById(articleCategory)) {
-            //清除文章分类
+            // 清除文章分类
             this.clearCache();
             return category;
         }
@@ -110,37 +110,37 @@ public class ArticleCategoryServiceImpl extends ServiceImpl<ArticleCategoryMappe
         LambdaQueryWrapper<ArticleCategory> lambdaQueryWrapper = new LambdaQueryWrapper<>();
         lambdaQueryWrapper.eq(ArticleCategory::getParentId, id);
 
-        //查看文章分类下是否有分类
+        // 查看文章分类下是否有分类
         if (this.count(lambdaQueryWrapper) > 0) {
             throw new ServiceException(ResultCode.ARTICLE_CATEGORY_DELETE_ERROR);
         }
 
-        //查看文章分类下是否有文章
+        // 查看文章分类下是否有文章
         LambdaQueryWrapper<Article> articleLambdaQueryWrapper = new LambdaQueryWrapper<>();
         articleLambdaQueryWrapper.eq(Article::getCategoryId, id);
         if (articleService.count(articleLambdaQueryWrapper) > 0) {
             throw new ServiceException(ResultCode.ARTICLE_CATEGORY_HAS_ARTICLE);
         }
-        //判断是否为默认的分类
+        // 判断是否为默认的分类
         if (!this.getById(id).getType().equals(ArticleEnum.OTHER.name())) {
             throw new ServiceException(ResultCode.ARTICLE_CATEGORY_NO_DELETION);
         }
 
-        //清除文章分类缓存
+        // 清除文章分类缓存
         this.clearCache();
-        //删除文章分类
+        // 删除文章分类
         return this.removeById(id);
     }
 
     @Override
     public List<ArticleCategoryVO> allChildren() {
-        //从缓存取所有的分类
+        // 从缓存取所有的分类
         List<ArticleCategoryVO> articleCategories = cache.get(CachePrefix.ARTICLE_CATEGORY.getPrefix());
         if (articleCategories == null) {
-            //调用初始化分类缓存方法
+            // 调用初始化分类缓存方法
             articleCategories = initCategory();
         } else {
-            
+
         }
         return articleCategories;
     }
@@ -160,7 +160,7 @@ public class ArticleCategoryServiceImpl extends ServiceImpl<ArticleCategoryMappe
                 tree.add(articleCategoryVO);
             }
         });
-        //对一级菜单排序
+        // 对一级菜单排序
         tree.sort(new Comparator<ArticleCategoryVO>() {
             @Override
             public int compare(ArticleCategoryVO o1, ArticleCategoryVO o2) {
@@ -197,11 +197,5 @@ public class ArticleCategoryServiceImpl extends ServiceImpl<ArticleCategoryMappe
      */
     private void clearCache() {
         cache.remove(CachePrefix.ARTICLE_CATEGORY.getPrefix());
-    }
-
-
-    @Autowired
-    public void setArticleService(ArticleService articleService) {
-        this.articleService = articleService;
     }
 }

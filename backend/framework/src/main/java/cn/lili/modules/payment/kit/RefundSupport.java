@@ -10,12 +10,11 @@ import cn.lili.modules.payment.entity.enums.PaymentMethodEnum;
 import cn.lili.modules.payment.service.RefundLogService;
 import cn.lili.modules.promotion.service.GiftCardCashService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
-
 import jakarta.servlet.http.HttpServletRequest;
 import java.math.BigDecimal;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
 
 /**
  * 退款支持
@@ -25,25 +24,23 @@ import java.math.BigDecimal;
  */
 @Component
 @Slf4j
+@RequiredArgsConstructor
 public class RefundSupport {
     /**
      * 店铺流水
      */
-    @Autowired
-    private StoreFlowService storeFlowService;
+    private final StoreFlowService storeFlowService;
     /**
      * 订单
      */
-    @Autowired
-    private OrderService orderService;
-    @Autowired
-    private GiftCardCashService giftCardCashService;
+    private final OrderService orderService;
+
+    private final GiftCardCashService giftCardCashService;
 
     /**
      * 退款流水：用于同一售后单的重复退款兜底
      */
-    @Autowired
-    private RefundLogService refundLogService;
+    private final RefundLogService refundLogService;
 
     /**
      * 售后退款
@@ -87,7 +84,7 @@ public class RefundSupport {
         Payment payment = (Payment) SpringContextUtil.getBean(paymentMethodEnum.getPlugin());
         payment.refund(refundLog);
 
-        //记录退款流水
+        // 记录退款流水
         storeFlowService.refundOrder(afterSale);
     }
 
@@ -96,12 +93,10 @@ public class RefundSupport {
      *
      * @param paymentMethodEnum 支付渠道
      */
-    public void notify(PaymentMethodEnum paymentMethodEnum,
-                       HttpServletRequest request) {
+    public void notify(PaymentMethodEnum paymentMethodEnum, HttpServletRequest request) {
 
-        //获取支付插件
+        // 获取支付插件
         Payment payment = (Payment) SpringContextUtil.getBean(paymentMethodEnum.getPlugin());
         payment.refundNotify(request);
     }
-
 }

@@ -2,9 +2,9 @@ package cn.lili.modules.appointment.support;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.text.CharSequenceUtil;
-import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.SnowFlake;
 import cn.lili.modules.appointment.entity.dos.AppointmentStoreConfig;
 import cn.lili.modules.appointment.entity.dos.AppointmentSystemForm;
@@ -21,12 +21,11 @@ import cn.lili.modules.system.service.SettingService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import org.springframework.beans.factory.annotation.Autowired;
+import java.util.*;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.JsonNode;
-
-import java.util.*;
 
 /**
  * 预约服务配置与表单管理业务支持组件
@@ -37,16 +36,14 @@ import java.util.*;
  * @since 2026-11-12
  */
 @Component
+@RequiredArgsConstructor
 public class AppointmentConfigSupport {
 
-    @Autowired
-    private AppointmentStoreConfigMapper storeConfigMapper;
+    private final AppointmentStoreConfigMapper storeConfigMapper;
 
-    @Autowired
-    private AppointmentSystemFormMapper systemFormMapper;
+    private final AppointmentSystemFormMapper systemFormMapper;
 
-    @Autowired
-    private SettingService settingService;
+    private final SettingService settingService;
 
     /**
      * 查询店铺服务配置列表
@@ -121,7 +118,8 @@ public class AppointmentConfigSupport {
     public Map<String, Object> getOnSiteSettings(String storeId) {
         AppointmentStoreConfig config = loadStoreConfig(storeId, AppointmentServiceModeEnum.ON_SITE.name());
         JsonNode json = config == null || CharSequenceUtil.isBlank(config.getConfigJson())
-                ? null : JsonUtil.parseTree(config.getConfigJson());
+                ? null
+                : JsonUtil.parseTree(config.getConfigJson());
         Map<String, Object> form = new LinkedHashMap<>();
         form.put("userBooking", true);
         form.put("acceptOrder", config == null || !Boolean.FALSE.equals(config.getAcceptOrderEnabled()));
@@ -193,15 +191,17 @@ public class AppointmentConfigSupport {
      * @param status     状态
      * @return 表单分页
      */
-    public IPage<AppointmentSystemForm> pageSystemForms(String storeId, int pageNumber, int pageSize,
-                                                        String formName, String status) {
+    public IPage<AppointmentSystemForm> pageSystemForms(
+            String storeId, int pageNumber, int pageSize, String formName, String status) {
         Page<AppointmentSystemForm> page = new Page<>(pageNumber, pageSize);
-        return systemFormMapper.selectPage(page, new LambdaQueryWrapper<AppointmentSystemForm>()
-                .eq(AppointmentSystemForm::getStoreId, storeId)
-                .eq(AppointmentSystemForm::getDeleteFlag, false)
-                .like(CharSequenceUtil.isNotBlank(formName), AppointmentSystemForm::getFormName, formName)
-                .eq(CharSequenceUtil.isNotBlank(status), AppointmentSystemForm::getStatus, status)
-                .orderByDesc(AppointmentSystemForm::getUpdateTime));
+        return systemFormMapper.selectPage(
+                page,
+                new LambdaQueryWrapper<AppointmentSystemForm>()
+                        .eq(AppointmentSystemForm::getStoreId, storeId)
+                        .eq(AppointmentSystemForm::getDeleteFlag, false)
+                        .like(CharSequenceUtil.isNotBlank(formName), AppointmentSystemForm::getFormName, formName)
+                        .eq(CharSequenceUtil.isNotBlank(status), AppointmentSystemForm::getStatus, status)
+                        .orderByDesc(AppointmentSystemForm::getUpdateTime));
     }
 
     /**

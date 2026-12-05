@@ -1,22 +1,21 @@
 package cn.lili.modules.payment.kit;
 
-import cn.lili.modules.order.aftersale.entity.dos.AfterSale;
-import cn.lili.modules.order.order.service.OrderService;
-import cn.lili.modules.order.order.service.StoreFlowService;
-import cn.lili.modules.payment.service.RefundLogService;
-import cn.lili.modules.promotion.service.GiftCardCashService;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-import org.springframework.test.util.ReflectionTestUtils;
-
-import java.math.BigDecimal;
-
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+
+import cn.lili.modules.order.aftersale.entity.dos.AfterSale;
+import cn.lili.modules.order.order.service.OrderService;
+import cn.lili.modules.order.order.service.StoreFlowService;
+import cn.lili.modules.payment.service.RefundLogService;
+import cn.lili.modules.promotion.service.GiftCardCashService;
+import java.math.BigDecimal;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.test.util.ReflectionTestUtils;
 
 /**
  * 售后退款的重复退款兜底。
@@ -36,7 +35,7 @@ class RefundSupportIdempotencyTest {
 
     @BeforeEach
     void setUp() {
-        refundSupport = new RefundSupport();
+        refundSupport = new RefundSupport(null, null, null, null);
         refundLogService = mock(RefundLogService.class);
         orderService = mock(OrderService.class);
         giftCardCashService = mock(GiftCardCashService.class);

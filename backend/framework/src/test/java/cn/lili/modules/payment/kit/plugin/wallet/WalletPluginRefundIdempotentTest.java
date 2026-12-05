@@ -1,5 +1,11 @@
 package cn.lili.modules.payment.kit.plugin.wallet;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import cn.lili.modules.payment.entity.RefundLog;
 import cn.lili.modules.payment.service.RefundLogService;
 import cn.lili.modules.wallet.entity.dto.MemberWalletUpdateDTO;
@@ -10,12 +16,6 @@ import org.mockito.ArgumentCaptor;
 import org.redisson.api.RLock;
 import org.redisson.api.RedissonClient;
 import org.springframework.test.util.ReflectionTestUtils;
-
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 /**
  * 余额退款幂等测试：同一订单同一售后单号已退款成功时，不允许重复入账，
@@ -35,7 +35,7 @@ class WalletPluginRefundIdempotentTest {
      */
     @BeforeEach
     void setUp() {
-        walletPlugin = new WalletPlugin();
+        walletPlugin = new WalletPlugin(null, null, null, null, null);
         memberWalletService = mock(MemberWalletService.class);
         refundLogService = mock(RefundLogService.class);
         RedissonClient redissonClient = mock(RedissonClient.class);

@@ -2,9 +2,9 @@ package cn.lili.modules.appointment.support;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.text.CharSequenceUtil;
-import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.SnowFlake;
 import cn.lili.modules.appointment.entity.dos.*;
 import cn.lili.modules.appointment.entity.dto.AppointmentCheckoutDTO;
@@ -25,17 +25,16 @@ import cn.lili.modules.order.order.mapper.OrderMapper;
 import cn.lili.modules.order.order.service.OrderItemService;
 import cn.lili.modules.order.order.support.OrderLifecycleSupport;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
-import tools.jackson.databind.JsonNode;
-
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.JsonNode;
 
 /**
  * 预约下单校验、上下文绑定与支付后履约业务支持组件
@@ -47,51 +46,38 @@ import java.util.Set;
  */
 @Slf4j
 @Component
+@RequiredArgsConstructor
 public class AppointmentCheckoutSupport {
 
     private static final String FULFILL_FAIL_CANCEL_REASON = "预约时段库存不足，支付失败已退款";
 
-    @Autowired
-    private AppointmentSlotStockMapper slotStockMapper;
+    private final AppointmentSlotStockMapper slotStockMapper;
 
-    @Autowired
-    private AppointmentOrderExtMapper orderExtMapper;
+    private final AppointmentOrderExtMapper orderExtMapper;
 
-    @Autowired
-    private AppointmentWorkOrderMapper workOrderMapper;
+    private final AppointmentWorkOrderMapper workOrderMapper;
 
-    @Autowired
-    private AppointmentVerificationCodeMapper verificationCodeMapper;
+    private final AppointmentVerificationCodeMapper verificationCodeMapper;
 
-    @Autowired
-    private AppointmentStoreConfigMapper storeConfigMapper;
+    private final AppointmentStoreConfigMapper storeConfigMapper;
 
-    @Autowired
-    private AppointmentGoodsExtMapper goodsExtMapper;
+    private final AppointmentGoodsExtMapper goodsExtMapper;
 
-    @Autowired
-    private AppointmentSystemFormMapper systemFormMapper;
+    private final AppointmentSystemFormMapper systemFormMapper;
 
-    @Autowired
-    private OrderMapper orderMapper;
+    private final OrderMapper orderMapper;
 
-    @Autowired
-    private OrderItemService orderItemService;
+    private final OrderItemService orderItemService;
 
-    @Autowired
-    private OrderLifecycleSupport orderLifecycleSupport;
+    private final OrderLifecycleSupport orderLifecycleSupport;
 
-    @Autowired
-    private AppointmentSlotStockSupport appointmentSlotStockSupport;
+    private final AppointmentSlotStockSupport appointmentSlotStockSupport;
 
-    @Autowired
-    private AppointmentVerificationSupport appointmentVerificationSupport;
+    private final AppointmentVerificationSupport appointmentVerificationSupport;
 
-    @Autowired
-    private AppointmentConfigSupport appointmentConfigSupport;
+    private final AppointmentConfigSupport appointmentConfigSupport;
 
-    @Autowired
-    private AppointmentAfterSaleSupport appointmentAfterSaleSupport;
+    private final AppointmentAfterSaleSupport appointmentAfterSaleSupport;
 
     /**
      * 校验并填充结算上下文（预约时段有效性、余量及服务区域电子围栏）
@@ -193,7 +179,8 @@ public class AppointmentCheckoutSupport {
         if (CharSequenceUtil.isBlank(storeId)) {
             return null;
         }
-        AppointmentStoreConfig config = appointmentConfigSupport.loadStoreConfig(storeId, AppointmentServiceModeEnum.ON_SITE.name());
+        AppointmentStoreConfig config =
+                appointmentConfigSupport.loadStoreConfig(storeId, AppointmentServiceModeEnum.ON_SITE.name());
         if (config == null || CharSequenceUtil.isBlank(config.getConfigJson())) {
             return null;
         }
@@ -273,8 +260,8 @@ public class AppointmentCheckoutSupport {
         if (checkout != null) {
             return checkout;
         }
-        AppointmentOrderExt existing = orderExtMapper.selectOne(new LambdaQueryWrapper<AppointmentOrderExt>()
-                .eq(AppointmentOrderExt::getOrderSn, order.getSn()));
+        AppointmentOrderExt existing = orderExtMapper.selectOne(
+                new LambdaQueryWrapper<AppointmentOrderExt>().eq(AppointmentOrderExt::getOrderSn, order.getSn()));
         if (existing == null) {
             return null;
         }
@@ -304,8 +291,9 @@ public class AppointmentCheckoutSupport {
         if (order == null || !OrderTypeEnum.APPOINTMENT.name().equals(order.getOrderType())) {
             return;
         }
-        if (orderExtMapper.selectCount(new LambdaQueryWrapper<AppointmentOrderExt>()
-                .eq(AppointmentOrderExt::getOrderSn, orderSn)) > 0) {
+        if (orderExtMapper.selectCount(
+                        new LambdaQueryWrapper<AppointmentOrderExt>().eq(AppointmentOrderExt::getOrderSn, orderSn))
+                > 0) {
             return;
         }
         AppointmentCheckoutDTO checkout = checkoutHint != null ? checkoutHint : resolveCheckoutFromOrder(order);
@@ -318,17 +306,19 @@ public class AppointmentCheckoutSupport {
         }
         OrderItem item = items.get(0);
         AppointmentSlotStock stock = slotStockMapper.selectById(checkout.getSlotStockId());
-        if (stock == null || Boolean.TRUE.equals(stock.getDeleteFlag())
+        if (stock == null
+                || Boolean.TRUE.equals(stock.getDeleteFlag())
                 || !item.getSkuId().equals(stock.getSkuId())) {
             throw new ServiceException(ResultCode.APPOINTMENT_SLOT_NOT_FOUND);
         }
         AppointmentGoodsExt goodsExt = goodsExtMapper.selectOne(new LambdaQueryWrapper<AppointmentGoodsExt>()
                 .eq(AppointmentGoodsExt::getGoodsId, item.getGoodsId())
                 .eq(AppointmentGoodsExt::getDeleteFlag, false));
-        AppointmentStoreConfig storeConfig = storeConfigMapper.selectOne(new LambdaQueryWrapper<AppointmentStoreConfig>()
-                .eq(AppointmentStoreConfig::getStoreId, order.getStoreId())
-                .eq(AppointmentStoreConfig::getServiceMode, checkout.getServiceMode())
-                .eq(AppointmentStoreConfig::getDeleteFlag, false));
+        AppointmentStoreConfig storeConfig =
+                storeConfigMapper.selectOne(new LambdaQueryWrapper<AppointmentStoreConfig>()
+                        .eq(AppointmentStoreConfig::getStoreId, order.getStoreId())
+                        .eq(AppointmentStoreConfig::getServiceMode, checkout.getServiceMode())
+                        .eq(AppointmentStoreConfig::getDeleteFlag, false));
         int quantity = item.getNum() == null ? 1 : item.getNum();
         AppointmentOrderExt ext = new AppointmentOrderExt();
         ext.setId(SnowFlake.getIdStr());
@@ -348,7 +338,8 @@ public class AppointmentCheckoutSupport {
         ext.setServiceAddressSnapshot(checkout.getServiceAddressSnapshot());
         ext.setFormAnswerJson(buildFormAnswerJson(checkout, goodsExt, quantity));
         ext.setCancelPolicySnapshot(buildCancelPolicySnapshot(goodsExt));
-        ext.setWorkOrderVisibleSnapshot(storeConfig == null || !Boolean.FALSE.equals(storeConfig.getWorkOrderVisible()));
+        ext.setWorkOrderVisibleSnapshot(
+                storeConfig == null || !Boolean.FALSE.equals(storeConfig.getWorkOrderVisible()));
         ext.setRefundedAmount(0D);
         ext.setDeleteFlag(false);
         orderExtMapper.insert(ext);
@@ -389,8 +380,9 @@ public class AppointmentCheckoutSupport {
             failFulfillment(orderSn, null, 0);
             return;
         }
-        if (workOrderMapper.selectCount(new LambdaQueryWrapper<AppointmentWorkOrder>()
-                .eq(AppointmentWorkOrder::getOrderSn, orderSn)) > 0) {
+        if (workOrderMapper.selectCount(
+                        new LambdaQueryWrapper<AppointmentWorkOrder>().eq(AppointmentWorkOrder::getOrderSn, orderSn))
+                > 0) {
             appointmentVerificationSupport.transitionOrderToTake(orderSn);
             return;
         }
@@ -419,13 +411,15 @@ public class AppointmentCheckoutSupport {
      * @param quantity 预约数量
      */
     public void createWorkOrderAndCodes(Order order, AppointmentOrderExt orderExt, int quantity) {
-        AppointmentStoreConfig storeConfig = storeConfigMapper.selectOne(new LambdaQueryWrapper<AppointmentStoreConfig>()
-                .eq(AppointmentStoreConfig::getStoreId, order.getStoreId())
-                .eq(AppointmentStoreConfig::getServiceMode, orderExt.getServiceMode())
-                .eq(AppointmentStoreConfig::getDeleteFlag, false));
+        AppointmentStoreConfig storeConfig =
+                storeConfigMapper.selectOne(new LambdaQueryWrapper<AppointmentStoreConfig>()
+                        .eq(AppointmentStoreConfig::getStoreId, order.getStoreId())
+                        .eq(AppointmentStoreConfig::getServiceMode, orderExt.getServiceMode())
+                        .eq(AppointmentStoreConfig::getDeleteFlag, false));
         String initialStatus;
         if (AppointmentServiceModeEnum.ON_SITE.name().equals(orderExt.getServiceMode())
-                && storeConfig != null && Boolean.TRUE.equals(storeConfig.getAcceptOrderEnabled())) {
+                && storeConfig != null
+                && Boolean.TRUE.equals(storeConfig.getAcceptOrderEnabled())) {
             initialStatus = AppointmentWorkOrderStatusEnum.PENDING_CLAIM.name();
         } else {
             initialStatus = AppointmentWorkOrderStatusEnum.WAIT_VERIFY.name();

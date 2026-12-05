@@ -1,5 +1,12 @@
 package cn.lili.modules.payment.serviceimpl;
 
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.modules.payment.entity.enums.CashierEnum;
@@ -8,19 +15,11 @@ import cn.lili.modules.payment.kit.CashierSupport;
 import cn.lili.modules.payment.kit.dto.PayParam;
 import cn.lili.modules.payment.kit.dto.PaymentSuccessParams;
 import cn.lili.modules.payment.kit.params.CashierExecute;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
-
-import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 /**
  * 收银台重复支付及防重复扣款单元测试
@@ -36,7 +35,7 @@ class PaymentServiceImplDuplicatePaymentTest {
 
     @BeforeEach
     void setUp() {
-        paymentService = new PaymentServiceImpl();
+        paymentService = new PaymentServiceImpl(null, null);
         cashierSupport = mock(CashierSupport.class);
         orderCashier = mock(CashierExecute.class);
 
@@ -56,12 +55,7 @@ class PaymentServiceImplDuplicatePaymentTest {
         payParam.setOrderType(CashierEnum.ORDER.name());
         payParam.setSn("O10001");
 
-        PaymentSuccessParams params = new PaymentSuccessParams(
-                PaymentMethodEnum.WALLET.name(),
-                "",
-                88.0,
-                payParam
-        );
+        PaymentSuccessParams params = new PaymentSuccessParams(PaymentMethodEnum.WALLET.name(), "", 88.0, payParam);
 
         // 模拟订单已支付
         when(cashierSupport.paymentResult(payParam)).thenReturn(true);
@@ -86,12 +80,8 @@ class PaymentServiceImplDuplicatePaymentTest {
         payParam.setOrderType(CashierEnum.ORDER.name());
         payParam.setSn("O10001");
 
-        PaymentSuccessParams params = new PaymentSuccessParams(
-                PaymentMethodEnum.WECHAT.name(),
-                "wx_transaction_123",
-                88.0,
-                payParam
-        );
+        PaymentSuccessParams params =
+                new PaymentSuccessParams(PaymentMethodEnum.WECHAT.name(), "wx_transaction_123", 88.0, payParam);
 
         when(cashierSupport.paymentResult(payParam)).thenReturn(true);
         when(orderCashier.isSamePayment(params)).thenReturn(true);
@@ -113,12 +103,8 @@ class PaymentServiceImplDuplicatePaymentTest {
         payParam.setOrderType(CashierEnum.ORDER.name());
         payParam.setSn("O10001");
 
-        PaymentSuccessParams params = new PaymentSuccessParams(
-                PaymentMethodEnum.ALIPAY.name(),
-                "ali_trade_456",
-                88.0,
-                payParam
-        );
+        PaymentSuccessParams params =
+                new PaymentSuccessParams(PaymentMethodEnum.ALIPAY.name(), "ali_trade_456", 88.0, payParam);
 
         when(cashierSupport.paymentResult(payParam)).thenReturn(true);
         when(orderCashier.isSamePayment(params)).thenReturn(false);

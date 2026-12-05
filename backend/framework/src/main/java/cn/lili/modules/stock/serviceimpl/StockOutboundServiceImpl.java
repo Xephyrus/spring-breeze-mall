@@ -32,17 +32,16 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 商家出库单业务实现类
@@ -52,13 +51,13 @@ import java.util.stream.Collectors;
  */
 @Slf4j
 @Service
-public class StockOutboundServiceImpl extends ServiceImpl<StockOutboundMapper, StockOutbound> implements StockOutboundService {
+@RequiredArgsConstructor
+public class StockOutboundServiceImpl extends ServiceImpl<StockOutboundMapper, StockOutbound>
+        implements StockOutboundService {
 
-    @Autowired
-    private StockOutboundItemService stockOutboundItemService;
+    private final StockOutboundItemService stockOutboundItemService;
 
-    @Autowired
-    private GoodsSkuService goodsSkuService;
+    private final GoodsSkuService goodsSkuService;
 
     @Override
     public IPage<StockOutbound> page(StockOutboundSearchParams params) {
@@ -109,7 +108,9 @@ public class StockOutboundServiceImpl extends ServiceImpl<StockOutboundMapper, S
             throw new ServiceException(ResultCode.USER_NOT_LOGIN);
         }
 
-        int totalQuantity = dto.getItems().stream().mapToInt(StockOutboundItemDTO::getQuantity).sum();
+        int totalQuantity = dto.getItems().stream()
+                .mapToInt(StockOutboundItemDTO::getQuantity)
+                .sum();
 
         StockOutbound outbound = new StockOutbound();
         outbound.setOutboundSn(SnowFlake.createStr("SO"));
@@ -144,7 +145,9 @@ public class StockOutboundServiceImpl extends ServiceImpl<StockOutboundMapper, S
         }
 
         validateItems(dto.getItems());
-        int totalQuantity = dto.getItems().stream().mapToInt(StockOutboundItemDTO::getQuantity).sum();
+        int totalQuantity = dto.getItems().stream()
+                .mapToInt(StockOutboundItemDTO::getQuantity)
+                .sum();
 
         boolean updated = this.update(new LambdaUpdateWrapper<StockOutbound>()
                 .set(StockOutbound::getReasonId, dto.getReasonId())
@@ -152,7 +155,10 @@ public class StockOutboundServiceImpl extends ServiceImpl<StockOutboundMapper, S
                 .set(StockOutbound::getRemark, dto.getRemark())
                 .set(StockOutbound::getTotalQuantity, totalQuantity)
                 .eq(StockOutbound::getId, id)
-                .in(StockOutbound::getStatus, StockOutboundStatusEnum.DRAFT.name(), StockOutboundStatusEnum.REJECTED.name()));
+                .in(
+                        StockOutbound::getStatus,
+                        StockOutboundStatusEnum.DRAFT.name(),
+                        StockOutboundStatusEnum.REJECTED.name()));
 
         if (!updated) {
             throw new ServiceException(ResultCode.STOCK_OUTBOUND_STATUS_ERROR);
@@ -188,7 +194,10 @@ public class StockOutboundServiceImpl extends ServiceImpl<StockOutboundMapper, S
                 .set(StockOutbound::getAuditTime, null)
                 .set(StockOutbound::getAuditRemark, null)
                 .eq(StockOutbound::getId, id)
-                .in(StockOutbound::getStatus, StockOutboundStatusEnum.DRAFT.name(), StockOutboundStatusEnum.REJECTED.name()));
+                .in(
+                        StockOutbound::getStatus,
+                        StockOutboundStatusEnum.DRAFT.name(),
+                        StockOutboundStatusEnum.REJECTED.name()));
 
         if (!updated) {
             throw new ServiceException(ResultCode.STOCK_OUTBOUND_STATUS_ERROR);
@@ -220,27 +229,29 @@ public class StockOutboundServiceImpl extends ServiceImpl<StockOutboundMapper, S
             for (StockOutboundItem item : items) {
                 Integer currentStock = goodsSkuService.getStock(item.getSkuId());
                 if (currentStock == null || currentStock < item.getQuantity()) {
-                    throw new ServiceException(ResultCode.GOODS_SKU_QUANTITY_NOT_ENOUGH,
-                            "商品 [" + item.getGoodsName() + "] 可用库存不足，当前库存: " + (currentStock != null ? currentStock : 0));
+                    throw new ServiceException(
+                            ResultCode.GOODS_SKU_QUANTITY_NOT_ENOUGH,
+                            "商品 [" + item.getGoodsName() + "] 可用库存不足，当前库存: "
+                                    + (currentStock != null ? currentStock : 0));
                 }
             }
 
-            List<GoodsSkuStockDTO> stockDTOS = items.stream().map(item -> {
-                GoodsSkuStockDTO stockDTO = new GoodsSkuStockDTO();
-                stockDTO.setGoodsId(item.getGoodsId());
-                stockDTO.setSkuId(item.getSkuId());
-                stockDTO.setQuantity(item.getQuantity());
-                stockDTO.setType(GoodsStockTypeEnum.SUB.name());
-                return stockDTO;
-            }).collect(Collectors.toList());
+            List<GoodsSkuStockDTO> stockDTOS = items.stream()
+                    .map(item -> {
+                        GoodsSkuStockDTO stockDTO = new GoodsSkuStockDTO();
+                        stockDTO.setGoodsId(item.getGoodsId());
+                        stockDTO.setSkuId(item.getSkuId());
+                        stockDTO.setQuantity(item.getQuantity());
+                        stockDTO.setType(GoodsStockTypeEnum.SUB.name());
+                        return stockDTO;
+                    })
+                    .collect(Collectors.toList());
 
             // 原子扣减库存并发布流水事件
-            goodsSkuService.updateStocksByType(stockDTOS, StockFlowContext.of(
-                    StockFlowTypeEnum.STOCK_OUTBOUND,
-                    outbound.getOutboundSn(),
-                    operator,
-                    "出库单审核通过扣减库存"
-            ));
+            goodsSkuService.updateStocksByType(
+                    stockDTOS,
+                    StockFlowContext.of(
+                            StockFlowTypeEnum.STOCK_OUTBOUND, outbound.getOutboundSn(), operator, "出库单审核通过扣减库存"));
 
             boolean updated = this.update(new LambdaUpdateWrapper<StockOutbound>()
                     .set(StockOutbound::getStatus, StockOutboundStatusEnum.COMPLETED.name())
@@ -282,7 +293,8 @@ public class StockOutboundServiceImpl extends ServiceImpl<StockOutboundMapper, S
         boolean updated = this.update(new LambdaUpdateWrapper<StockOutbound>()
                 .set(StockOutbound::getStatus, StockOutboundStatusEnum.CANCELLED.name())
                 .eq(StockOutbound::getId, id)
-                .in(StockOutbound::getStatus,
+                .in(
+                        StockOutbound::getStatus,
                         StockOutboundStatusEnum.DRAFT.name(),
                         StockOutboundStatusEnum.AUDITING.name(),
                         StockOutboundStatusEnum.REJECTED.name()));

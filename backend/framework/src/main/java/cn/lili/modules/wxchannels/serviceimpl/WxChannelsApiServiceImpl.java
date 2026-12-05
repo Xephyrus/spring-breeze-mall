@@ -9,21 +9,20 @@ import cn.lili.modules.system.service.SettingService;
 import cn.lili.modules.wxchannels.entity.dto.WxChannelsCategoryDTO;
 import cn.lili.modules.wxchannels.entity.dto.WxChannelsSetting;
 import cn.lili.modules.wxchannels.service.WxChannelsApiService;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import tools.jackson.databind.JsonNode;
-
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import tools.jackson.databind.JsonNode;
 
 @Service
+@RequiredArgsConstructor
 public class WxChannelsApiServiceImpl implements WxChannelsApiService {
 
-    @Autowired
-    private SettingService settingService;
+    private final SettingService settingService;
 
     private final Map<String, String> tokenCache = new ConcurrentHashMap<>();
 
@@ -106,7 +105,8 @@ public class WxChannelsApiServiceImpl implements WxChannelsApiService {
         if (tokenCache.containsKey(key)) {
             return tokenCache.get(key);
         }
-        String url = setting.getTokenUrl() + "?grant_type=client_credential&appid=" + setting.getAppId() + "&secret=" + setting.getAppSecret();
+        String url = setting.getTokenUrl() + "?grant_type=client_credential&appid=" + setting.getAppId() + "&secret="
+                + setting.getAppSecret();
         String resp = HttpUtil.get(url);
         String token = JsonUtil.getText(JsonUtil.parseTree(resp), "access_token");
         tokenCache.put(key, token);

@@ -7,12 +7,10 @@ import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.utils.CurrencyUtil;
 import cn.lili.common.utils.SnowFlake;
+import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.entity.dto.GoodsSkuStockDTO;
 import cn.lili.modules.goods.entity.enums.GoodsStockTypeEnum;
-import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.service.GoodsSkuService;
-import cn.lili.modules.stock.entity.dto.StockFlowContext;
-import cn.lili.modules.stock.entity.enums.StockFlowTypeEnum;
 import cn.lili.modules.procurement.entity.dos.ProcurementInbound;
 import cn.lili.modules.procurement.entity.dos.ProcurementInboundItem;
 import cn.lili.modules.procurement.entity.dos.ProcurementOrder;
@@ -21,22 +19,23 @@ import cn.lili.modules.procurement.entity.dto.ProcurementInboundCreateDTO;
 import cn.lili.modules.procurement.entity.enums.ProcurementStatusEnum;
 import cn.lili.modules.procurement.entity.params.ProcurementInboundSearchParams;
 import cn.lili.modules.procurement.mapper.ProcurementInboundMapper;
-import cn.lili.modules.procurement.service.ProcurementInboundService;
 import cn.lili.modules.procurement.service.ProcurementInboundItemService;
+import cn.lili.modules.procurement.service.ProcurementInboundService;
 import cn.lili.modules.procurement.service.ProcurementOrderItemService;
 import cn.lili.modules.procurement.service.ProcurementOrderService;
+import cn.lili.modules.stock.entity.dto.StockFlowContext;
+import cn.lili.modules.stock.entity.enums.StockFlowTypeEnum;
 import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 采购入库业务实现
@@ -45,16 +44,14 @@ import java.util.List;
  * @since 2025-12-18
  */
 @Service
-public class ProcurementInboundServiceImpl extends ServiceImpl<ProcurementInboundMapper, ProcurementInbound> implements ProcurementInboundService {
+@RequiredArgsConstructor
+public class ProcurementInboundServiceImpl extends ServiceImpl<ProcurementInboundMapper, ProcurementInbound>
+        implements ProcurementInboundService {
 
-    @Autowired
-    private ProcurementInboundItemService inboundItemService;
-    @Autowired
-    private ProcurementOrderService orderService;
-    @Autowired
-    private ProcurementOrderItemService orderItemService;
-    @Autowired
-    private GoodsSkuService goodsSkuService;
+    private final ProcurementInboundItemService inboundItemService;
+    private final ProcurementOrderService orderService;
+    private final ProcurementOrderItemService orderItemService;
+    private final GoodsSkuService goodsSkuService;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -67,10 +64,12 @@ public class ProcurementInboundServiceImpl extends ServiceImpl<ProcurementInboun
         if (order == null) {
             throw new ServiceException(ResultCode.PARAMS_ERROR);
         }
-        if (!(ProcurementStatusEnum.PENDING_INBOUND.name().equals(order.getStatus()) || ProcurementStatusEnum.PARTIAL_INBOUND.name().equals(order.getStatus()))) {
+        if (!(ProcurementStatusEnum.PENDING_INBOUND.name().equals(order.getStatus())
+                || ProcurementStatusEnum.PARTIAL_INBOUND.name().equals(order.getStatus()))) {
             throw new ServiceException(ResultCode.USER_AUTHORITY_ERROR);
         }
-        List<ProcurementOrderItem> orderItems = orderItemService.list(Wrappers.<ProcurementOrderItem>lambdaQuery().eq(ProcurementOrderItem::getProcurementOrderId, order.getId()));
+        List<ProcurementOrderItem> orderItems = orderItemService.list(Wrappers.<ProcurementOrderItem>lambdaQuery()
+                .eq(ProcurementOrderItem::getProcurementOrderId, order.getId()));
         ProcurementInbound inbound = new ProcurementInbound();
         inbound.setInboundSn(SnowFlake.createStr("PI"));
         inbound.setStoreId(order.getStoreId());
@@ -80,8 +79,11 @@ public class ProcurementInboundServiceImpl extends ServiceImpl<ProcurementInboun
         inbound.setOperatorName(user.getUsername());
         inbound.setInboundTime(new Date());
 
-        int expected = orderItems.stream().mapToInt(ProcurementOrderItem::getQuantity).sum();
-        int confirmedAlready = orderItems.stream().mapToInt(i -> i.getReceivedQuantity() == null ? 0 : i.getReceivedQuantity()).sum();
+        int expected =
+                orderItems.stream().mapToInt(ProcurementOrderItem::getQuantity).sum();
+        int confirmedAlready = orderItems.stream()
+                .mapToInt(i -> i.getReceivedQuantity() == null ? 0 : i.getReceivedQuantity())
+                .sum();
         int confirmedThis = 0;
         double totalCost = 0d;
         double totalRetail = 0d;
@@ -89,11 +91,15 @@ public class ProcurementInboundServiceImpl extends ServiceImpl<ProcurementInboun
         List<ProcurementInboundItem> inboundItems = new ArrayList<>();
         List<GoodsSkuStockDTO> stockDTOS = new ArrayList<>();
         for (ProcurementInboundCreateDTO.Item i : dto.getItems()) {
-            ProcurementOrderItem matched = orderItems.stream().filter(x -> x.getId().equals(i.getProcurementOrderItemId())).findFirst().orElse(null);
+            ProcurementOrderItem matched = orderItems.stream()
+                    .filter(x -> x.getId().equals(i.getProcurementOrderItemId()))
+                    .findFirst()
+                    .orElse(null);
             if (matched == null) {
                 throw new ServiceException(ResultCode.PARAMS_ERROR);
             }
-            int remained = matched.getQuantity() - (matched.getReceivedQuantity() == null ? 0 : matched.getReceivedQuantity());
+            int remained =
+                    matched.getQuantity() - (matched.getReceivedQuantity() == null ? 0 : matched.getReceivedQuantity());
             if (i.getInboundQuantity() == null || i.getInboundQuantity() < 0 || i.getInboundQuantity() > remained) {
                 throw new ServiceException(ResultCode.PARAMS_ERROR);
             }
@@ -107,12 +113,15 @@ public class ProcurementInboundServiceImpl extends ServiceImpl<ProcurementInboun
             inboundItem.setInboundQuantity(i.getInboundQuantity());
             inboundItems.add(inboundItem);
 
-            matched.setReceivedQuantity((matched.getReceivedQuantity() == null ? 0 : matched.getReceivedQuantity()) + i.getInboundQuantity());
+            matched.setReceivedQuantity((matched.getReceivedQuantity() == null ? 0 : matched.getReceivedQuantity())
+                    + i.getInboundQuantity());
             orderItemService.updateById(matched);
 
             confirmedThis += i.getInboundQuantity();
-            totalCost = CurrencyUtil.add(totalCost, CurrencyUtil.mul(matched.getUnitPriceWithTax(), i.getInboundQuantity()));
-            totalRetail = CurrencyUtil.add(totalRetail, CurrencyUtil.mul(matched.getRetailPrice(), i.getInboundQuantity()));
+            totalCost = CurrencyUtil.add(
+                    totalCost, CurrencyUtil.mul(matched.getUnitPriceWithTax(), i.getInboundQuantity()));
+            totalRetail =
+                    CurrencyUtil.add(totalRetail, CurrencyUtil.mul(matched.getRetailPrice(), i.getInboundQuantity()));
 
             GoodsSkuStockDTO stockDTO = new GoodsSkuStockDTO();
             String goodsId = CharSequenceUtil.isNotEmpty(matched.getGoodsId()) ? matched.getGoodsId() : i.getGoodsId();
@@ -148,15 +157,14 @@ public class ProcurementInboundServiceImpl extends ServiceImpl<ProcurementInboun
         this.updateById(inbound);
 
         String operator = user != null ? user.getUsername() : "system";
-        goodsSkuService.updateStocksByType(stockDTOS, StockFlowContext.of(
-                StockFlowTypeEnum.PROCUREMENT_INBOUND,
-                inbound.getInboundSn(),
-                operator,
-                "采购入库"
-        ));
+        goodsSkuService.updateStocksByType(
+                stockDTOS,
+                StockFlowContext.of(StockFlowTypeEnum.PROCUREMENT_INBOUND, inbound.getInboundSn(), operator, "采购入库"));
 
-        boolean allReceived = orderItems.stream().allMatch(x -> (x.getReceivedQuantity() != null && x.getReceivedQuantity() >= x.getQuantity()));
-        order.setStatus(allReceived ? ProcurementStatusEnum.COMPLETED.name() : ProcurementStatusEnum.PARTIAL_INBOUND.name());
+        boolean allReceived = orderItems.stream()
+                .allMatch(x -> (x.getReceivedQuantity() != null && x.getReceivedQuantity() >= x.getQuantity()));
+        order.setStatus(
+                allReceived ? ProcurementStatusEnum.COMPLETED.name() : ProcurementStatusEnum.PARTIAL_INBOUND.name());
         orderService.updateById(order);
         return inbound;
     }
