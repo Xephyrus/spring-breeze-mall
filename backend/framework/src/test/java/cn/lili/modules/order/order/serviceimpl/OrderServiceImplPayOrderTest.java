@@ -69,7 +69,9 @@ class OrderServiceImplPayOrderTest {
      */
     @BeforeEach
     void setUp() {
-        orderService = spy(new OrderServiceImpl());
+        orderService = spy(new OrderServiceImpl(
+                null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null,
+                null, null, null, null, null, null, null, null, null));
         ReflectionTestUtils.setField(
                 orderService,
                 "pickupCardOrderService",

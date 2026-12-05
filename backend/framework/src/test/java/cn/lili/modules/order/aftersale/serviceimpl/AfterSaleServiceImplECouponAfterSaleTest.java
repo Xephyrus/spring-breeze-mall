@@ -1,5 +1,12 @@
 package cn.lili.modules.order.aftersale.serviceimpl;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.when;
+
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.OperationalJudgment;
@@ -18,13 +25,6 @@ import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 import org.springframework.test.util.ReflectionTestUtils;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.mockStatic;
-import static org.mockito.Mockito.when;
-
 /**
  * E_COUPON 订单售后 API 须返回 CARD_KEY_E_COUPON_NO_AFTER_SALE，优先于 afterSaleStatus 校验。
  *
@@ -42,9 +42,16 @@ class AfterSaleServiceImplECouponAfterSaleTest {
      */
     @BeforeEach
     void setUp() {
-        afterSaleService = new AfterSaleServiceImpl();
-        ReflectionTestUtils.setField(afterSaleService, "appointmentService", mock(cn.lili.modules.appointment.service.AppointmentService.class));
-        ReflectionTestUtils.setField(afterSaleService, "pickupCardOrderService", org.mockito.Mockito.mock(cn.lili.modules.promotion.service.PickupCardOrderService.class));
+        afterSaleService =
+                new AfterSaleServiceImpl(null, null, null, null, null, null, null, null, null, null, null, null);
+        ReflectionTestUtils.setField(
+                afterSaleService,
+                "appointmentService",
+                mock(cn.lili.modules.appointment.service.AppointmentService.class));
+        ReflectionTestUtils.setField(
+                afterSaleService,
+                "pickupCardOrderService",
+                org.mockito.Mockito.mock(cn.lili.modules.promotion.service.PickupCardOrderService.class));
         orderItemService = mock(OrderItemService.class);
         orderService = mock(OrderService.class);
         ReflectionTestUtils.setField(afterSaleService, "orderItemService", orderItemService);
@@ -70,7 +77,8 @@ class AfterSaleServiceImplECouponAfterSaleTest {
      */
     @Test
     void getAfterSaleVORejectsECouponWithDedicatedCodeWhenAfterSaleStatusIsNew() {
-        Order order = stubOrderContext("OI001", "O001", OrderTypeEnum.E_COUPON, OrderItemAfterSaleStatusEnum.NEW.name());
+        Order order =
+                stubOrderContext("OI001", "O001", OrderTypeEnum.E_COUPON, OrderItemAfterSaleStatusEnum.NEW.name());
 
         try (MockedStatic<OperationalJudgment> judgment = mockStatic(OperationalJudgment.class)) {
             judgment.when(() -> OperationalJudgment.judgment(any(Order.class))).thenReturn(order);
@@ -104,7 +112,8 @@ class AfterSaleServiceImplECouponAfterSaleTest {
      * @param afterSaleStatus 售后状态
      * @return 售后测试使用的订单项
      */
-    private Order stubOrderContext(String orderItemSn, String orderSn, OrderTypeEnum orderType, String afterSaleStatus) {
+    private Order stubOrderContext(
+            String orderItemSn, String orderSn, OrderTypeEnum orderType, String afterSaleStatus) {
         OrderItem orderItem = new OrderItem();
         orderItem.setSn(orderItemSn);
         orderItem.setOrderSn(orderSn);

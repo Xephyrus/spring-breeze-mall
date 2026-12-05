@@ -16,18 +16,17 @@ import cn.lili.modules.order.cart.entity.vo.TradeParams;
 import cn.lili.modules.order.cart.render.TradeBuilder;
 import cn.lili.modules.order.cart.support.CartCouponSupport;
 import cn.lili.modules.order.cart.support.CartPromotionCheckSupport;
-import cn.lili.modules.order.cart.support.CartTradeSettingSupport;
 import cn.lili.modules.order.cart.support.CartTradeCacheSupport;
+import cn.lili.modules.order.cart.support.CartTradeSettingSupport;
 import cn.lili.modules.order.order.entity.dos.Trade;
 import cn.lili.modules.order.order.entity.vo.ReceiptVO;
 import cn.lili.modules.promotion.service.PromotionGoodsService;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.util.*;
 import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 购物车业务层实现
@@ -38,26 +37,19 @@ import java.util.stream.Collectors;
  */
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class CartServiceImpl implements CartService {
 
     static String errorMessage = "购物车异常，请稍后重试";
 
-    @Autowired
-    private CartTradeCacheSupport tradeCache;
-    @Autowired
-    private TradeBuilder tradeBuilder;
-    @Autowired
-    private PromotionGoodsService promotionGoodsService;
-    @Autowired
-    private CardKeyService cardKeyService;
-    @Autowired
-    private AppointmentService appointmentService;
-    @Autowired(required = false)
-    private CartCouponSupport cartCouponSupport;
-    @Autowired(required = false)
-    private CartPromotionCheckSupport cartPromotionCheckSupport;
-    @Autowired(required = false)
-    private CartTradeSettingSupport cartTradeSettingSupport;
+    private final CartTradeCacheSupport tradeCache;
+    private final TradeBuilder tradeBuilder;
+    private final PromotionGoodsService promotionGoodsService;
+    private final CardKeyService cardKeyService;
+    private final AppointmentService appointmentService;
+    private final CartCouponSupport cartCouponSupport;
+    private final CartPromotionCheckSupport cartPromotionCheckSupport;
+    private final CartTradeSettingSupport cartTradeSettingSupport;
 
     @Override
     public void add(String skuId, Integer num, String cartType, Boolean cover) {
@@ -86,7 +78,9 @@ public class CartServiceImpl implements CartService {
                         .orElse(null);
 
                 // 购物车中已经存在，更新数量
-                if (cartSkuVO != null && dataSku.getCreateTime().equals(cartSkuVO.getGoodsSku().getCreateTime())) {
+                if (cartSkuVO != null
+                        && dataSku.getCreateTime()
+                                .equals(cartSkuVO.getGoodsSku().getCreateTime())) {
                     if (Boolean.TRUE.equals(cover)) {
                         cartSkuVO.setNum(num);
                         getCartPromotionCheckSupport().checkSetGoodsQuantity(cartSkuVO, skuId, num);
@@ -310,7 +304,9 @@ public class CartServiceImpl implements CartService {
         long count = 0L;
         if (!tradeDTO.getSkuList().isEmpty()) {
             if (checked != null) {
-                count = collect.stream().filter(i -> i.getChecked().equals(checked)).count();
+                count = collect.stream()
+                        .filter(i -> i.getChecked().equals(checked))
+                        .count();
             } else {
                 count = collect.size();
             }
@@ -386,23 +382,19 @@ public class CartServiceImpl implements CartService {
     }
 
     private CartCouponSupport getCartCouponSupport() {
-        if (this.cartCouponSupport == null) {
-            this.cartCouponSupport = new CartCouponSupport();
-        }
-        return this.cartCouponSupport;
+        // TODO(注入改造): 测试改成显式装配后删除这个回退
+        return this.cartCouponSupport != null ? this.cartCouponSupport : new CartCouponSupport();
     }
 
     private CartPromotionCheckSupport getCartPromotionCheckSupport() {
-        if (this.cartPromotionCheckSupport == null) {
-            this.cartPromotionCheckSupport = new CartPromotionCheckSupport();
-        }
-        return this.cartPromotionCheckSupport;
+        // TODO(注入改造): 测试改成显式装配后删除这个回退
+        return this.cartPromotionCheckSupport != null
+                ? this.cartPromotionCheckSupport
+                : new CartPromotionCheckSupport();
     }
 
     private CartTradeSettingSupport getCartTradeSettingSupport() {
-        if (this.cartTradeSettingSupport == null) {
-            this.cartTradeSettingSupport = new CartTradeSettingSupport();
-        }
-        return this.cartTradeSettingSupport;
+        // TODO(注入改造): 测试改成显式装配后删除这个回退
+        return this.cartTradeSettingSupport != null ? this.cartTradeSettingSupport : new CartTradeSettingSupport();
     }
 }

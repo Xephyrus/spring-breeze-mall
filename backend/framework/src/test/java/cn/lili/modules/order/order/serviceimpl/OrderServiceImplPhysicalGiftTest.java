@@ -1,5 +1,10 @@
 package cn.lili.modules.order.order.serviceimpl;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
 import cn.hutool.core.lang.Snowflake;
 import cn.lili.common.utils.SnowFlake;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
@@ -7,25 +12,19 @@ import cn.lili.modules.goods.entity.enums.GoodsTypeEnum;
 import cn.lili.modules.goods.service.GoodsSkuService;
 import cn.lili.modules.order.cart.entity.dto.TradeDTO;
 import cn.lili.modules.order.cart.entity.vo.CartVO;
+import cn.lili.modules.order.cart.entity.vo.FullDiscountVO;
 import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.order.order.entity.dos.OrderItem;
 import cn.lili.modules.order.order.entity.enums.OrderItemAfterSaleStatusEnum;
 import cn.lili.modules.order.order.entity.enums.OrderTypeEnum;
 import cn.lili.modules.order.order.entity.vo.OrderVO;
 import cn.lili.modules.promotion.entity.dto.FullDiscountGiftItem;
-import cn.lili.modules.order.cart.entity.vo.FullDiscountVO;
+import java.util.ArrayList;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
-
-import java.util.ArrayList;
-import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 /**
  * 满赠活动实物赠品随主订单落库单元测试
@@ -48,7 +47,9 @@ class OrderServiceImplPhysicalGiftTest {
      */
     @BeforeEach
     void setUp() {
-        orderService = new OrderServiceImpl();
+        orderService = new OrderServiceImpl(
+                null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null,
+                null, null, null, null, null, null, null, null, null);
         goodsSkuService = mock(GoodsSkuService.class);
         ReflectionTestUtils.setField(orderService, "goodsSkuService", goodsSkuService);
         ReflectionTestUtils.setField(SnowFlake.class, "snowflake", new Snowflake(1, 1));

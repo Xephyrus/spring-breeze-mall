@@ -1,32 +1,30 @@
 package cn.lili.controller.im;
 
 import cn.hutool.core.util.StrUtil;
-import cn.lili.common.utils.JsonUtil;
 import cn.lili.cache.Cache;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.security.enums.UserEnums;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.modules.im.config.CustomSpringConfigurator;
 import cn.lili.modules.im.entity.dos.ImMessage;
 import cn.lili.modules.im.entity.enums.MessageResultType;
+import cn.lili.modules.im.entity.enums.MessageTypeEnum;
 import cn.lili.modules.im.entity.vo.MessageOperation;
 import cn.lili.modules.im.entity.vo.MessageVO;
+import cn.lili.modules.im.service.ImImageService;
 import cn.lili.modules.im.service.ImMessageService;
 import cn.lili.modules.im.service.ImTalkService;
-import cn.lili.modules.im.service.ImImageService;
-import cn.lili.modules.im.entity.enums.MessageTypeEnum;
-import tools.jackson.databind.ObjectMapper;
 import jakarta.websocket.*;
 import jakarta.websocket.server.PathParam;
 import jakarta.websocket.server.ServerEndpoint;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.Scope;
-import org.springframework.stereotype.Component;
-
 import java.io.IOException;
 import java.util.concurrent.ConcurrentHashMap;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.annotation.Scope;
+import org.springframework.stereotype.Component;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * @author liushuai
@@ -35,7 +33,7 @@ import java.util.concurrent.ConcurrentHashMap;
 @ServerEndpoint(value = "/lili/webSocket/{accessToken}", configurator = CustomSpringConfigurator.class)
 @Scope("prototype")
 @Slf4j
-@RequiredArgsConstructor(onConstructor = @__(@Autowired))
+@RequiredArgsConstructor
 public class WebSocketServer {
     /**
      * 在线人数 PS 注意，只能单节点，如果多节点部署需要自行寻找方案
@@ -45,6 +43,7 @@ public class WebSocketServer {
      * 消息服务
      */
     private final ImMessageService imMessageService;
+
     private final ImTalkService imTalkService;
     private final ImImageService imImageService;
     private final Cache<Object> cache;
@@ -64,8 +63,7 @@ public class WebSocketServer {
         // 原来直接 authUser.getRole() 会抛 NPE，Tomcat 侧只看到「socket 异常」，
         // 前端表现为连接莫名被关掉、然后无限重连，非常难排查。
         if (authUser == null) {
-            log.warn("WebSocket 鉴权失败：token 无法解析或会话不存在（长度={}），主动关闭连接",
-                    accessToken == null ? 0 : accessToken.length());
+            log.warn("WebSocket 鉴权失败：token 无法解析或会话不存在（长度={}），主动关闭连接", accessToken == null ? 0 : accessToken.length());
             try {
                 session.close(new CloseReason(CloseReason.CloseCodes.VIOLATED_POLICY, "unauthorized"));
             } catch (Exception e) {
@@ -75,12 +73,16 @@ public class WebSocketServer {
         }
 
         String sessionId = UserEnums.STORE.equals(authUser.getRole()) ? authUser.getStoreId() : authUser.getId();
-        //如果已有会话，则进行下线提醒。
+        // 如果已有会话，则进行下线提醒。
         if (sessionPools.containsKey(sessionId)) {
             log.info("用户重复登陆，旧用户下线");
             Session oldSession = sessionPools.get(sessionId);
-            sendMessage(oldSession,
-                MessageVO.builder().messageResultType(MessageResultType.OFFLINE).result("用户异地登陆").build());
+            sendMessage(
+                    oldSession,
+                    MessageVO.builder()
+                            .messageResultType(MessageResultType.OFFLINE)
+                            .result("用户异地登陆")
+                            .build());
             try {
                 oldSession.close();
             } catch (Exception e) {
@@ -144,20 +146,32 @@ public class WebSocketServer {
                     try {
                         imImageService.validateMessage(authUser, messageOperation);
                     } catch (cn.lili.common.exception.ServiceException e) {
-                        sendMessage(senderId,
-                            new MessageVO(MessageResultType.SYSTEM_TIPS, java.util.Map.of(
-                                "message", e.getMessage(), "pictureUrl", StrUtil.nullToEmpty(messageOperation.getContext()),
-                                "talkId", StrUtil.nullToEmpty(messageOperation.getTalkId()))));
+                        sendMessage(
+                                senderId,
+                                new MessageVO(
+                                        MessageResultType.SYSTEM_TIPS,
+                                        java.util.Map.of(
+                                                "message",
+                                                e.getMessage(),
+                                                "pictureUrl",
+                                                StrUtil.nullToEmpty(messageOperation.getContext()),
+                                                "talkId",
+                                                StrUtil.nullToEmpty(messageOperation.getTalkId()))));
                         return;
                     }
                 }
-                //保存消息
+                // 保存消息
                 ImMessage imMessage = new ImMessage(messageOperation);
                 imMessageService.save(imMessage);
-                //修改最后消息信息
-                imTalkService.updateLastTalkMessage(messageOperation.getTalkId(), imMessage.getText(),
-                    imMessage.getCreateTime(), imMessage.getMessageType() == null ? null : imMessage.getMessageType().name());
-                //发送消息
+                // 修改最后消息信息
+                imTalkService.updateLastTalkMessage(
+                        messageOperation.getTalkId(),
+                        imMessage.getText(),
+                        imMessage.getCreateTime(),
+                        imMessage.getMessageType() == null
+                                ? null
+                                : imMessage.getMessageType().name());
+                // 发送消息
                 sendMessage(messageOperation.getTo(), new MessageVO(MessageResultType.MESSAGE, imMessage));
                 break;
             case READ:
@@ -166,12 +180,16 @@ public class WebSocketServer {
                 }
                 break;
             case UNREAD:
-                sendMessage(authUser.getId(),
-                    new MessageVO(MessageResultType.UN_READ, imMessageService.unReadMessages(accessToken)));
+                sendMessage(
+                        authUser.getId(),
+                        new MessageVO(MessageResultType.UN_READ, imMessageService.unReadMessages(accessToken)));
                 break;
             case HISTORY:
-                sendMessage(authUser.getId(), new MessageVO(MessageResultType.HISTORY,
-                    imMessageService.historyMessage(accessToken, messageOperation.getTo())));
+                sendMessage(
+                        authUser.getId(),
+                        new MessageVO(
+                                MessageResultType.HISTORY,
+                                imMessageService.historyMessage(accessToken, messageOperation.getTo())));
                 break;
             default:
                 break;
@@ -215,5 +233,4 @@ public class WebSocketServer {
     public void onError(Session session, Throwable throwable) {
         log.error("socket异常: {}", session.getId(), throwable);
     }
-
 }

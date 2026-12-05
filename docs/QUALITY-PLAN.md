@@ -76,7 +76,10 @@ JDK 25 工具链验证结论（踩坑记录）：
 | member / distribution | **63 文件 / 212 字段** 完成；member 的 `MemberServiceImpl`（14）+ 4 个 support（9）因懒 getter 暂缓 |
 | order（第一批） | **27 文件 / 107 字段** 完成：10 个已有显式构造器的 support 类（删空无参构造、字段 final）+ 17 个普通类；`OrderStatusSupport` 构造器补 `OrderMapper` |
 | 零散收尾 | **21 文件 / 24 字段**：RedisCache、TokenUtil、LimitInterceptor、GoodsIndexServiceImpl、RocketmqTimerTrigger、SystemLogAspect、各 interceptor/config/listener 等；`AbstractDelayQueueMachineFactory` 改 protected 构造器 + 子类 `super(cache)` |
-| 全仓库 @Autowired（主代码） | 1521 → **101**（另有 35 处在测试类里，属 `@SpringBootTest` 正常用法，不在范围） |
+| 4 个懒装配服务 | OrderServiceImpl(26) / AfterSaleServiceImpl(12) / CartServiceImpl(8) / MemberServiceImpl(14)：懒 getter 改成**非赋值回退**（`return x != null ? x : new X(...)`），字段 final 化，删 4 个测试用 setter |
+| 单行 `@Autowired` | PaidMemberManager / PaidMemberBuyer / PaidMemberRender / PaidMemberCashier / MemberBenefitExecute 共 9 字段 |
+| 冗余注解 | `@RequiredArgsConstructor(onConstructor = @__(@Autowired))` 5 处简化为 `@RequiredArgsConstructor`；清理 `SystemLogAspect` 里注释掉的字段 |
+| 全仓库 @Autowired（主代码） | 1521 → **26**（另有 35 处在测试类里，属 `@SpringBootTest` 正常用法，不在范围） |
 
 ### S1 进度：goods 域
 

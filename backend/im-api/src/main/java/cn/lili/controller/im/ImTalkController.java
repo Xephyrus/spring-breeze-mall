@@ -14,12 +14,10 @@ import cn.lili.modules.im.service.ImTalkService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 /**
  * 聊天会话接口，提供会话创建、查询、置顶与关闭，并对会话参与方身份进行校验
@@ -30,7 +28,7 @@ import java.util.List;
 @Tag(name = "聊天接口")
 @RequestMapping("/im/talk")
 @Transactional(rollbackFor = Exception.class)
-@RequiredArgsConstructor(onConstructor = @__(@Autowired))
+@RequiredArgsConstructor
 public class ImTalkController {
 
     private final ImTalkService imTalkService;

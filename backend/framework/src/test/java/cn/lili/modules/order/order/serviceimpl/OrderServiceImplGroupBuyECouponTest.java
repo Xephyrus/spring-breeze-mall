@@ -1,22 +1,5 @@
 package cn.lili.modules.order.order.serviceimpl;
 
-import cn.lili.common.properties.RocketmqCustomProperties;
-import cn.lili.modules.order.order.entity.dos.Order;
-import cn.lili.modules.order.order.entity.enums.OrderPromotionTypeEnum;
-import cn.lili.modules.order.order.entity.enums.OrderTypeEnum;
-import cn.lili.modules.promotion.entity.dos.GroupBuy;
-import cn.lili.modules.promotion.mapper.GroupBuyMapper;
-import cn.lili.modules.order.order.support.OrderGroupBuySupport;
-import cn.lili.modules.order.order.support.ECouponOrderLifecycleSupport;
-import cn.lili.modules.order.order.support.OrderStatusSupport;
-import cn.lili.trigger.interfaces.TimeTrigger;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.springframework.test.util.ReflectionTestUtils;
-
-import java.util.List;
-
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doReturn;
@@ -24,6 +7,22 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+
+import cn.lili.common.properties.RocketmqCustomProperties;
+import cn.lili.modules.order.order.entity.dos.Order;
+import cn.lili.modules.order.order.entity.enums.OrderPromotionTypeEnum;
+import cn.lili.modules.order.order.entity.enums.OrderTypeEnum;
+import cn.lili.modules.order.order.support.ECouponOrderLifecycleSupport;
+import cn.lili.modules.order.order.support.OrderGroupBuySupport;
+import cn.lili.modules.order.order.support.OrderStatusSupport;
+import cn.lili.modules.promotion.entity.dos.GroupBuy;
+import cn.lili.modules.promotion.mapper.GroupBuyMapper;
+import cn.lili.trigger.interfaces.TimeTrigger;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import java.util.List;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.test.util.ReflectionTestUtils;
 
 /**
  * 拼团 E_COUPON 成团/失败编排（TS-41 / TS-42）。
@@ -45,14 +44,26 @@ class OrderServiceImplGroupBuyECouponTest {
      */
     @BeforeEach
     void setUp() {
-        orderService = spy(new OrderServiceImpl());
-        ReflectionTestUtils.setField(orderService, "pickupCardOrderService", org.mockito.Mockito.mock(cn.lili.modules.promotion.service.PickupCardOrderService.class));
+        orderService = spy(new OrderServiceImpl(
+                null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null,
+                null, null, null, null, null, null, null, null, null));
+        ReflectionTestUtils.setField(
+                orderService,
+                "pickupCardOrderService",
+                org.mockito.Mockito.mock(cn.lili.modules.promotion.service.PickupCardOrderService.class));
         eCouponFulfillmentService = mock(ECouponFulfillmentService.class);
         eCouponOrderLifecycleSupport = mock(ECouponOrderLifecycleSupport.class);
         groupBuyMapper = mock(GroupBuyMapper.class);
-        ReflectionTestUtils.setField(orderService, "orderGroupBuySupport",
-                new OrderGroupBuySupport(groupBuyMapper, mock(TimeTrigger.class), mock(RocketmqCustomProperties.class),
-                        eCouponFulfillmentService, eCouponOrderLifecycleSupport, mock(OrderStatusSupport.class),
+        ReflectionTestUtils.setField(
+                orderService,
+                "orderGroupBuySupport",
+                new OrderGroupBuySupport(
+                        groupBuyMapper,
+                        mock(TimeTrigger.class),
+                        mock(RocketmqCustomProperties.class),
+                        eCouponFulfillmentService,
+                        eCouponOrderLifecycleSupport,
+                        mock(OrderStatusSupport.class),
                         mock(org.redisson.api.RedissonClient.class)));
     }
 
@@ -82,8 +93,7 @@ class OrderServiceImplGroupBuyECouponTest {
 
         Order order = groupBuyECouponOrder("PT-F001", "PT-PARENT");
         doReturn(List.of(order)).when(orderService).list(any(LambdaQueryWrapper.class));
-        doReturn(true).when(eCouponOrderLifecycleSupport).cancel(
-                eq("PT-F001"), eq("拼团人数不足，拼团失败！"), eq(true));
+        doReturn(true).when(eCouponOrderLifecycleSupport).cancel(eq("PT-F001"), eq("拼团人数不足，拼团失败！"), eq(true));
 
         orderService.agglomerateGroupBuyOrder("p1", "PT-PARENT");
 

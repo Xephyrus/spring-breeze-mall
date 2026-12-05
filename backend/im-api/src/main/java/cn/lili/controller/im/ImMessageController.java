@@ -16,12 +16,10 @@ import cn.lili.modules.im.service.ImTalkService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 /**
  * IM消息接口，提供消息查询、发送、更新与撤销等操作，并对会话主体及权限进行严格校验
@@ -32,7 +30,7 @@ import java.util.List;
 @Tag(name = "Im消息接口")
 @RequestMapping("/im/message")
 @Transactional(rollbackFor = Exception.class)
-@RequiredArgsConstructor(onConstructor = @__(@Autowired))
+@RequiredArgsConstructor
 public class ImMessageController {
 
     private final ImMessageService imMessageService;

@@ -35,8 +35,8 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -66,108 +66,87 @@ import org.springframework.web.multipart.MultipartFile;
  */
 @Service
 @Slf4j
+@RequiredArgsConstructor
 public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements OrderService {
 
-    @Autowired
-    private ECouponFulfillmentService eCouponFulfillmentService;
+    private final ECouponFulfillmentService eCouponFulfillmentService;
 
-    @Autowired
-    private ECouponOrderLifecycleSupport eCouponOrderLifecycleSupport;
+    private final ECouponOrderLifecycleSupport eCouponOrderLifecycleSupport;
 
-    @Autowired
-    private OrderLifecycleSupport orderLifecycleSupport;
+    private final OrderLifecycleSupport orderLifecycleSupport;
 
-    @Autowired
-    private AppointmentCheckoutSupport appointmentCheckoutSupport;
+    private final AppointmentCheckoutSupport appointmentCheckoutSupport;
 
-    @Autowired
-    private PickupCardOrderService pickupCardOrderService;
+    private final PickupCardOrderService pickupCardOrderService;
 
-    @Autowired
-    private TimeTrigger timeTrigger;
+    private final TimeTrigger timeTrigger;
 
-    @Autowired
-    private ReceiptService receiptService;
+    private final ReceiptService receiptService;
 
-    @Autowired
-    private OrderItemService orderItemService;
+    private final OrderItemService orderItemService;
 
-    @Autowired
-    private OrderLogService orderLogService;
+    private final OrderLogService orderLogService;
 
-    @Autowired
-    private LiliMessageTemplate liliMessageTemplate;
+    private final LiliMessageTemplate liliMessageTemplate;
 
-    @Autowired
-    private RocketmqCustomProperties rocketmqCustomProperties;
+    private final RocketmqCustomProperties rocketmqCustomProperties;
 
-    @Autowired
-    private TradeMapper tradeMapper;
+    private final TradeMapper tradeMapper;
 
-    @Autowired
-    private ApplicationEventPublisher applicationEventPublisher;
+    private final ApplicationEventPublisher applicationEventPublisher;
 
-    @Autowired
-    private StoreDetailService storeDetailService;
+    private final StoreDetailService storeDetailService;
 
-    @Autowired
-    private OrderPackageService orderPackageService;
+    private final OrderPackageService orderPackageService;
 
-    @Autowired
-    private OrderPackageItemService orderPackageItemService;
+    private final OrderPackageItemService orderPackageItemService;
 
-    @Autowired
-    private SettingService settingService;
+    private final SettingService settingService;
 
-    @Autowired
-    private GiftCardCashService giftCardCashService;
+    private final GiftCardCashService giftCardCashService;
 
-    @Autowired
-    private GoodsSkuService goodsSkuService;
+    private final GoodsSkuService goodsSkuService;
 
-    @Autowired
-    private OrderCreateSupport orderCreateSupport;
+    private final OrderCreateSupport orderCreateSupport;
 
-    @Autowired
-    private OrderQuerySupport orderQuerySupport;
+    private final OrderQuerySupport orderQuerySupport;
 
-    @Autowired
-    private OrderDeliverySupport orderDeliverySupport;
+    private final OrderDeliverySupport orderDeliverySupport;
 
-    @Autowired
-    private OrderVerificationSupport orderVerificationSupport;
+    private final OrderVerificationSupport orderVerificationSupport;
 
-    @Autowired
-    private OrderGroupBuySupport orderGroupBuySupport;
+    private final OrderGroupBuySupport orderGroupBuySupport;
 
-    @Autowired
-    private OrderStatusSupport orderStatusSupport;
+    private final OrderStatusSupport orderStatusSupport;
 
-    @Autowired
-    private OrderPaymentSupport orderPaymentSupport;
+    private final OrderPaymentSupport orderPaymentSupport;
 
     public OrderPaymentSupport getOrderPaymentSupport() {
-        if (orderPaymentSupport == null) {
-            orderPaymentSupport = new OrderPaymentSupport(
-                    pickupCardOrderService, giftCardCashService, orderLogService, applicationEventPublisher);
-        }
-        return orderPaymentSupport;
+        // TODO(注入改造): 测试改成显式装配后删除这个回退
+        return orderPaymentSupport != null
+                ? orderPaymentSupport
+                : new OrderPaymentSupport(
+                        pickupCardOrderService, giftCardCashService, orderLogService, applicationEventPublisher);
     }
 
     public OrderCreateSupport getOrderCreateSupport() {
-        if (orderCreateSupport == null) {
-            orderCreateSupport = new OrderCreateSupport(
-                    goodsSkuService, giftCardCashService, orderItemService, orderLogService, applicationEventPublisher);
-        }
-        return orderCreateSupport;
+        // TODO(注入改造): 测试改成显式装配后删除这个回退
+        return orderCreateSupport != null
+                ? orderCreateSupport
+                : new OrderCreateSupport(
+                        goodsSkuService,
+                        giftCardCashService,
+                        orderItemService,
+                        orderLogService,
+                        applicationEventPublisher);
     }
 
     public OrderQuerySupport getOrderQuerySupport() {
-        if (orderQuerySupport == null) {
-            orderQuerySupport = new OrderQuerySupport(
-                    pickupCardOrderService, orderItemService, orderLogService, receiptService, tradeMapper);
-        }
-        return orderQuerySupport;
+        // TODO(注入改造): 测试改成显式装配后删除这个回退
+        return orderQuerySupport != null
+                ? orderQuerySupport
+                : new OrderQuerySupport(
+                        pickupCardOrderService, orderItemService, orderLogService, receiptService, tradeMapper);
     }
 
     /**
@@ -193,20 +172,20 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
     }
 
     public OrderStatusSupport getOrderStatusSupport() {
-        if (orderStatusSupport == null) {
-            orderStatusSupport = new OrderStatusSupport(
-                    baseMapper,
-                    orderItemService,
-                    orderLogService,
-                    pickupCardOrderService,
-                    settingService,
-                    liliMessageTemplate,
-                    rocketmqCustomProperties,
-                    applicationEventPublisher,
-                    receiptService,
-                    getOrderPaymentSupport());
-        }
-        return orderStatusSupport;
+        // TODO(注入改造): 测试改成显式装配后删除这个回退
+        return orderStatusSupport != null
+                ? orderStatusSupport
+                : new OrderStatusSupport(
+                        baseMapper,
+                        orderItemService,
+                        orderLogService,
+                        pickupCardOrderService,
+                        settingService,
+                        liliMessageTemplate,
+                        rocketmqCustomProperties,
+                        applicationEventPublisher,
+                        receiptService,
+                        getOrderPaymentSupport());
     }
 
     @Override

@@ -25,7 +25,7 @@ class PaidMemberRenderTest {
     /**
      * 被测试的会员价渲染器。
      */
-    private final PaidMemberRender render=new PaidMemberRender();
+    private final PaidMemberRender render=new PaidMemberRender(null);
     /**
      * 模拟资格及折扣，隔离价格渲染行为。
      */

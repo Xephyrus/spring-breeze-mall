@@ -1,5 +1,13 @@
 package cn.lili.modules.order.order.serviceimpl;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.verify;
 
 import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.order.order.entity.enums.OrderPromotionTypeEnum;
@@ -13,15 +21,6 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
-
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.doNothing;
-import static org.mockito.Mockito.doReturn;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.spy;
-import static org.mockito.Mockito.verify;
 
 /**
  * afterOrderConfirm 路由：E_COUPON 仅进入专用入口，NORMAL/VIRTUAL 不进入卡券履约。
@@ -52,8 +51,12 @@ class OrderServiceImplAfterOrderConfirmRoutingTest {
      */
     @BeforeEach
     void setUp() {
-        orderService = spy(new OrderServiceImpl());
-        ReflectionTestUtils.setField(orderService, "pickupCardOrderService",
+        orderService = spy(new OrderServiceImpl(
+                null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null,
+                null, null, null, null, null, null, null, null, null));
+        ReflectionTestUtils.setField(
+                orderService,
+                "pickupCardOrderService",
                 mock(cn.lili.modules.promotion.service.PickupCardOrderService.class));
         eCouponFulfillmentService = mock(ECouponFulfillmentService.class);
         ReflectionTestUtils.setField(orderService, "eCouponFulfillmentService", eCouponFulfillmentService);

@@ -46,9 +46,6 @@ public class SystemLogAspect {
 
     private final HttpServletRequest request;
 
-    //    @Autowired
-    //    private IpHelper ipHelper;
-
     /**
      * Controller层切点,注解方式
      */

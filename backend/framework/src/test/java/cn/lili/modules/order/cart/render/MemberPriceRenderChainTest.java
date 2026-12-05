@@ -75,7 +75,7 @@ class MemberPriceRenderChainTest {
         var check = new CheckDataRender(null, null, null, null, null);
         ReflectionTestUtils.setField(check, "goodsSkuService", skuService);
         ReflectionTestUtils.setField(check, "promotionGoodsService", promotions);
-        var member = new PaidMemberRender();
+        var member = new PaidMemberRender(null);
         ReflectionTestUtils.setField(member, "service", members);
         var promotion = new SkuPromotionRender(null, null, null, null, null, null, null);
         ReflectionTestUtils.setField(promotion, "cache", mock(Cache.class));

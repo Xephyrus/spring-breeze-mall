@@ -1,5 +1,11 @@
 package cn.lili.modules.order.aftersale.serviceimpl;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
@@ -24,6 +30,7 @@ import cn.lili.modules.payment.kit.RefundSupport;
 import cn.lili.modules.promotion.service.PickupCardOrderService;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
+import java.util.List;
 import org.apache.ibatis.builder.MapperBuilderAssistant;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -31,14 +38,6 @@ import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.test.util.ReflectionTestUtils;
-
-import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
 
 /**
  * 售后申请数量下限、累计退款金额上限与平台退款状态校验测试
@@ -71,7 +70,8 @@ class AfterSaleServiceImplRefundValidationTest {
      */
     @BeforeEach
     void setUp() {
-        afterSaleService = spy(new AfterSaleServiceImpl());
+        afterSaleService =
+                spy(new AfterSaleServiceImpl(null, null, null, null, null, null, null, null, null, null, null, null));
         orderItemService = mock(OrderItemService.class);
         orderService = mock(OrderService.class);
         afterSaleMapper = mock(AfterSaleMapper.class);
@@ -83,7 +83,8 @@ class AfterSaleServiceImplRefundValidationTest {
         ReflectionTestUtils.setField(afterSaleService, "refundSupport", refundSupport);
         ReflectionTestUtils.setField(afterSaleService, "appointmentService", mock(AppointmentService.class));
         ReflectionTestUtils.setField(afterSaleService, "pickupCardOrderService", mock(PickupCardOrderService.class));
-        ReflectionTestUtils.setField(afterSaleService, "applicationEventPublisher", mock(ApplicationEventPublisher.class));
+        ReflectionTestUtils.setField(
+                afterSaleService, "applicationEventPublisher", mock(ApplicationEventPublisher.class));
 
         doReturn(true).when(afterSaleService).save(any(AfterSale.class));
         doReturn(true).when(afterSaleService).update(any(), any());
@@ -102,7 +103,8 @@ class AfterSaleServiceImplRefundValidationTest {
         assertThat(exZero.getResultCode()).isEqualTo(ResultCode.AFTER_GOODS_NUMBER_ERROR);
 
         AfterSaleDTO dtoNegative = afterSaleDto("OI001", -1);
-        ServiceException exNeg = assertThrows(ServiceException.class, () -> afterSaleService.saveAfterSale(dtoNegative));
+        ServiceException exNeg =
+                assertThrows(ServiceException.class, () -> afterSaleService.saveAfterSale(dtoNegative));
         assertThat(exNeg.getResultCode()).isEqualTo(ResultCode.AFTER_GOODS_NUMBER_ERROR);
     }
 
@@ -157,7 +159,7 @@ class AfterSaleServiceImplRefundValidationTest {
         authUser.setUsername("member");
 
         try (MockedStatic<UserContext> userContextMock = mockStatic(UserContext.class);
-             MockedStatic<OperationalJudgment> judgment = mockStatic(OperationalJudgment.class)) {
+                MockedStatic<OperationalJudgment> judgment = mockStatic(OperationalJudgment.class)) {
             userContextMock.when(UserContext::getCurrentUser).thenReturn(authUser);
             Order order = orderService.getBySn("O001");
             judgment.when(() -> OperationalJudgment.judgment(any(Order.class))).thenReturn(order);
@@ -184,7 +186,8 @@ class AfterSaleServiceImplRefundValidationTest {
             judgment.when(() -> OperationalJudgment.judgment(any())).thenReturn(current);
             when(afterSaleMapper.selectOne(any())).thenReturn(current);
 
-            ServiceException ex = assertThrows(ServiceException.class,
+            ServiceException ex = assertThrows(
+                    ServiceException.class,
                     () -> afterSaleService.review("A001", AfterSaleStatusEnum.PASS.name(), "ok", -10.0));
             assertThat(ex.getResultCode()).isEqualTo(ResultCode.AFTER_SALES_PRICE_ERROR);
         }
@@ -230,7 +233,8 @@ class AfterSaleServiceImplRefundValidationTest {
             orderItem.setAfterSaleStatus(OrderItemAfterSaleStatusEnum.PART_AFTER_SALE.name());
             when(orderItemService.getOne(any())).thenReturn(orderItem);
 
-            ServiceException ex = assertThrows(ServiceException.class,
+            ServiceException ex = assertThrows(
+                    ServiceException.class,
                     () -> afterSaleService.review("A002", AfterSaleStatusEnum.PASS.name(), "ok", 45.0));
             assertThat(ex.getResultCode()).isEqualTo(ResultCode.AFTER_SALES_PRICE_ERROR);
 
@@ -250,10 +254,11 @@ class AfterSaleServiceImplRefundValidationTest {
         doReturn(completedAfterSale).when(afterSaleService).getOne(any());
 
         try (MockedStatic<OperationalJudgment> judgment = mockStatic(OperationalJudgment.class)) {
-            judgment.when(() -> OperationalJudgment.judgment(completedAfterSale)).thenReturn(completedAfterSale);
+            judgment.when(() -> OperationalJudgment.judgment(completedAfterSale))
+                    .thenReturn(completedAfterSale);
 
-            ServiceException ex = assertThrows(ServiceException.class,
-                    () -> afterSaleService.refund("AS_COMPLETE", "平台重复退款测试"));
+            ServiceException ex =
+                    assertThrows(ServiceException.class, () -> afterSaleService.refund("AS_COMPLETE", "平台重复退款测试"));
             assertThat(ex.getResultCode()).isEqualTo(ResultCode.AFTER_STATUS_ERROR);
             verify(refundSupport, never()).refund(any());
         }
@@ -267,8 +272,8 @@ class AfterSaleServiceImplRefundValidationTest {
         try (MockedStatic<OperationalJudgment> judgment = mockStatic(OperationalJudgment.class)) {
             judgment.when(() -> OperationalJudgment.judgment(applyAfterSale)).thenReturn(applyAfterSale);
 
-            ServiceException ex = assertThrows(ServiceException.class,
-                    () -> afterSaleService.refund("AS_APPLY", "未审核单退款测试"));
+            ServiceException ex =
+                    assertThrows(ServiceException.class, () -> afterSaleService.refund("AS_APPLY", "未审核单退款测试"));
             assertThat(ex.getResultCode()).isEqualTo(ResultCode.AFTER_STATUS_ERROR);
             verify(refundSupport, never()).refund(any());
         }
@@ -287,7 +292,8 @@ class AfterSaleServiceImplRefundValidationTest {
         doNothing().when(refundSupport).refund(waitRefundAfterSale);
 
         try (MockedStatic<OperationalJudgment> judgment = mockStatic(OperationalJudgment.class)) {
-            judgment.when(() -> OperationalJudgment.judgment(waitRefundAfterSale)).thenReturn(waitRefundAfterSale);
+            judgment.when(() -> OperationalJudgment.judgment(waitRefundAfterSale))
+                    .thenReturn(waitRefundAfterSale);
 
             AfterSale result = afterSaleService.refund("AS_WAIT", "平台退款正常处理");
             assertThat(result.getServiceStatus()).isEqualTo(AfterSaleStatusEnum.COMPLETE.name());
@@ -304,11 +310,15 @@ class AfterSaleServiceImplRefundValidationTest {
      * @param returnGoodsNumber 已退商品数量
      * @param flowPrice          支付实付流水金额
      */
-    private void stubOrderContext(String orderItemSn, String orderSn, int num, int returnGoodsNumber, double flowPrice) {
+    private void stubOrderContext(
+            String orderItemSn, String orderSn, int num, int returnGoodsNumber, double flowPrice) {
         OrderItem orderItem = new OrderItem();
         orderItem.setSn(orderItemSn);
         orderItem.setOrderSn(orderSn);
-        orderItem.setAfterSaleStatus(returnGoodsNumber > 0 ? OrderItemAfterSaleStatusEnum.PART_AFTER_SALE.name() : OrderItemAfterSaleStatusEnum.NOT_APPLIED.name());
+        orderItem.setAfterSaleStatus(
+                returnGoodsNumber > 0
+                        ? OrderItemAfterSaleStatusEnum.PART_AFTER_SALE.name()
+                        : OrderItemAfterSaleStatusEnum.NOT_APPLIED.name());
         orderItem.setNum(num);
         orderItem.setReturnGoodsNumber(returnGoodsNumber);
         orderItem.setFlowPrice(flowPrice);

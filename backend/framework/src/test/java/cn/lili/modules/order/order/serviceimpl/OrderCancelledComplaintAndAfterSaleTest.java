@@ -55,7 +55,8 @@ class OrderCancelledComplaintAndAfterSaleTest {
     @BeforeEach
     void setUp() {
         orderComplaintService = new OrderComplaintServiceImpl(null, null, null, null);
-        afterSaleService = new AfterSaleServiceImpl();
+        afterSaleService =
+                new AfterSaleServiceImpl(null, null, null, null, null, null, null, null, null, null, null, null);
         orderService = mock(OrderService.class);
         orderItemService = mock(OrderItemService.class);
         pickupCardOrderService = mock(PickupCardOrderService.class);

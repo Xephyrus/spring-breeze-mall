@@ -43,7 +43,9 @@ class PaymentNotificationValidationTest {
     @Test
     @DisplayName("普通订单入账金额不一致拦截测试")
     void payOrderRejectsMismatchedAmount() {
-        OrderServiceImpl orderService = spy(new OrderServiceImpl());
+        OrderServiceImpl orderService = spy(new OrderServiceImpl(
+                null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null,
+                null, null, null, null, null, null, null, null, null));
         Order order = new Order();
         order.setSn("O1001");
         order.setFlowPrice(100.0);

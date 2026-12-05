@@ -34,8 +34,8 @@ import cn.lili.modules.member.event.MemberRegisterEvent;
 import cn.lili.modules.member.mapper.MemberMapper;
 import cn.lili.modules.member.service.MemberGradeService;
 import cn.lili.modules.member.service.MemberService;
-import cn.lili.modules.member.support.MemberConnectSupport;
 import cn.lili.modules.member.support.MemberAccountSupport;
+import cn.lili.modules.member.support.MemberConnectSupport;
 import cn.lili.modules.member.support.MemberManageSupport;
 import cn.lili.modules.member.support.MemberQrCodeLoginSupport;
 import cn.lili.modules.member.support.MemberSecuritySupport;
@@ -52,17 +52,16 @@ import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.ApplicationEventPublisher;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 客户接口业务层实现
@@ -72,59 +71,47 @@ import java.util.Objects;
  */
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class MemberServiceImpl extends ServiceImpl<MemberMapper, Member> implements MemberService {
 
     /**
      * 客户token
      */
-    @Autowired
-    private MemberTokenGenerate memberTokenGenerate;
+    private final MemberTokenGenerate memberTokenGenerate;
     /**
      * 商家token
      */
-    @Autowired
-    private StoreTokenGenerate storeTokenGenerate;
+    private final StoreTokenGenerate storeTokenGenerate;
     /**
      * 店铺
      */
-    @Autowired
-    private StoreService storeService;
+    private final StoreService storeService;
     /**
      * RocketMQ 配置
      */
-    @Autowired
-    private RocketmqCustomProperties rocketmqCustomProperties;
+    private final RocketmqCustomProperties rocketmqCustomProperties;
 
-    @Autowired
-    private LiliMessageTemplate liliMessageTemplate;
+    private final LiliMessageTemplate liliMessageTemplate;
 
-    @Autowired
-    private ApplicationEventPublisher applicationEventPublisher;
+    private final ApplicationEventPublisher applicationEventPublisher;
     /**
      * 缓存
      */
-    @Autowired
-    private Cache<Object> cache;
-    @Autowired
-    private LoginFailLimitSupport loginFailLimitSupport;
+    private final Cache<Object> cache;
 
-    @Autowired
-    private MemberGradeService memberGradeService;
+    private final LoginFailLimitSupport loginFailLimitSupport;
 
-    @Autowired(required = false)
-    private MemberQrCodeLoginSupport memberQrCodeLoginSupport;
+    private final MemberGradeService memberGradeService;
 
-    @Autowired(required = false)
-    private MemberConnectSupport memberConnectSupport;
+    private final MemberQrCodeLoginSupport memberQrCodeLoginSupport;
 
-    @Autowired(required = false)
-    private MemberManageSupport memberManageSupport;
+    private final MemberConnectSupport memberConnectSupport;
 
-    @Autowired(required = false)
-    private MemberSecuritySupport memberSecuritySupport;
+    private final MemberManageSupport memberManageSupport;
 
-    @Autowired
-    private MemberAccountSupport memberAccounts;
+    private final MemberSecuritySupport memberSecuritySupport;
+
+    private final MemberAccountSupport memberAccounts;
 
     @Override
     public Member findByUsername(String userName) {
@@ -261,8 +248,11 @@ public class MemberServiceImpl extends ServiceImpl<MemberMapper, Member> impleme
         this.save(member);
         UserContext.settingInviter(member.getId(), cache);
         // 发送客户注册信息
-        applicationEventPublisher.publishEvent(new TransactionCommitSendMQEvent("new member register", rocketmqCustomProperties.getMemberTopic(),
-                MemberTagsEnum.MEMBER_REGISTER.name(), member));
+        applicationEventPublisher.publishEvent(new TransactionCommitSendMQEvent(
+                "new member register",
+                rocketmqCustomProperties.getMemberTopic(),
+                MemberTagsEnum.MEMBER_REGISTER.name(),
+                member));
     }
 
     @Override
@@ -283,10 +273,12 @@ public class MemberServiceImpl extends ServiceImpl<MemberMapper, Member> impleme
     public Member editOwn(MemberEditDTO memberEditDTO) {
         // 过滤客户昵称敏感词
         if (CharSequenceUtil.isNotBlank(memberEditDTO.getNickName())) {
-            memberEditDTO.setNickName(SensitiveWordsHelper.filter(SensitiveFilterScene.MEMBER, memberEditDTO.getNickName()));
+            memberEditDTO.setNickName(
+                    SensitiveWordsHelper.filter(SensitiveFilterScene.MEMBER, memberEditDTO.getNickName()));
         }
         // 查询客户信息
-        Member member = this.findByUsername(Objects.requireNonNull(UserContext.getCurrentUser()).getUsername());
+        Member member = this.findByUsername(
+                Objects.requireNonNull(UserContext.getCurrentUser()).getUsername());
         // 传递修改客户信息
         BeanUtil.copyProperties(memberEditDTO, member);
         // 修改客户
@@ -357,7 +349,9 @@ public class MemberServiceImpl extends ServiceImpl<MemberMapper, Member> impleme
     @Transactional
     public Member addMember(MemberAddDTO memberAddDTO) {
         checkMember(memberAddDTO.getUsername(), memberAddDTO.getMobile());
-        Member member = new Member(memberAddDTO.getUsername(), new BCryptPasswordEncoder().encode(memberAddDTO.getPassword()),
+        Member member = new Member(
+                memberAddDTO.getUsername(),
+                new BCryptPasswordEncoder().encode(memberAddDTO.getPassword()),
                 memberAddDTO.getMobile());
         registerHandler(member);
         return member;
@@ -391,7 +385,8 @@ public class MemberServiceImpl extends ServiceImpl<MemberMapper, Member> impleme
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Boolean updateMemberPoint(Long point, String type, String memberId, String content) {
-        return updateMemberPoint(point, type, memberId, content, cn.lili.modules.member.entity.enums.PointSourceEnum.UNKNOWN.name());
+        return updateMemberPoint(
+                point, type, memberId, content, cn.lili.modules.member.entity.enums.PointSourceEnum.UNKNOWN.name());
     }
 
     @Override
@@ -424,8 +419,11 @@ public class MemberServiceImpl extends ServiceImpl<MemberMapper, Member> impleme
                 memberPointMessage.setPoint(point);
                 memberPointMessage.setType(type);
                 memberPointMessage.setMemberId(memberId);
-                applicationEventPublisher.publishEvent(new TransactionCommitSendMQEvent("update member point",
-                        rocketmqCustomProperties.getMemberTopic(), MemberTagsEnum.MEMBER_POINT_CHANGE.name(), memberPointMessage));
+                applicationEventPublisher.publishEvent(new TransactionCommitSendMQEvent(
+                        "update member point",
+                        rocketmqCustomProperties.getMemberTopic(),
+                        MemberTagsEnum.MEMBER_POINT_CHANGE.name(),
+                        memberPointMessage));
                 return true;
             }
             return false;
@@ -532,8 +530,7 @@ public class MemberServiceImpl extends ServiceImpl<MemberMapper, Member> impleme
 
     private Long findMember(String mobilePhone, String userName) {
         QueryWrapper<Member> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("mobile", mobilePhone)
-                .or().eq("username", userName);
+        queryWrapper.eq("mobile", mobilePhone).or().eq("username", userName);
         return this.baseMapper.selectCount(queryWrapper);
     }
 
@@ -548,46 +545,24 @@ public class MemberServiceImpl extends ServiceImpl<MemberMapper, Member> impleme
     }
 
     private MemberQrCodeLoginSupport getMemberQrCodeLoginSupport() {
-        if (this.memberQrCodeLoginSupport == null) {
-            this.memberQrCodeLoginSupport = new MemberQrCodeLoginSupport(cache, memberTokenGenerate);
-        }
-        return this.memberQrCodeLoginSupport;
+        // TODO(注入改造): 测试改成显式装配后删除这个回退
+        return this.memberQrCodeLoginSupport != null
+                ? this.memberQrCodeLoginSupport
+                : new MemberQrCodeLoginSupport(cache, memberTokenGenerate);
     }
 
     private MemberConnectSupport getMemberConnectSupport() {
-        if (this.memberConnectSupport == null) {
-            this.memberConnectSupport = new MemberConnectSupport();
-        }
-        return this.memberConnectSupport;
+        // TODO(注入改造): 测试改成显式装配后删除这个回退
+        return this.memberConnectSupport != null ? this.memberConnectSupport : new MemberConnectSupport();
     }
 
     private MemberManageSupport getMemberManageSupport() {
-        if (this.memberManageSupport == null) {
-            this.memberManageSupport = new MemberManageSupport();
-        }
-        return this.memberManageSupport;
+        // TODO(注入改造): 测试改成显式装配后删除这个回退
+        return this.memberManageSupport != null ? this.memberManageSupport : new MemberManageSupport();
     }
 
     private MemberSecuritySupport getMemberSecuritySupport() {
-        if (this.memberSecuritySupport == null) {
-            this.memberSecuritySupport = new MemberSecuritySupport();
-        }
-        return this.memberSecuritySupport;
-    }
-
-    public void setMemberQrCodeLoginSupport(MemberQrCodeLoginSupport memberQrCodeLoginSupport) {
-        this.memberQrCodeLoginSupport = memberQrCodeLoginSupport;
-    }
-
-    public void setMemberConnectSupport(MemberConnectSupport memberConnectSupport) {
-        this.memberConnectSupport = memberConnectSupport;
-    }
-
-    public void setMemberManageSupport(MemberManageSupport memberManageSupport) {
-        this.memberManageSupport = memberManageSupport;
-    }
-
-    public void setMemberSecuritySupport(MemberSecuritySupport memberSecuritySupport) {
-        this.memberSecuritySupport = memberSecuritySupport;
+        // TODO(注入改造): 测试改成显式装配后删除这个回退
+        return this.memberSecuritySupport != null ? this.memberSecuritySupport : new MemberSecuritySupport();
     }
 }

@@ -1,5 +1,14 @@
 package cn.lili.modules.member.serviceimpl;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import cn.lili.modules.member.entity.dos.Member;
 import cn.lili.modules.member.entity.enums.PointTypeEnum;
 import cn.lili.modules.member.mapper.MemberMapper;
@@ -8,16 +17,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.test.util.ReflectionTestUtils;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 /**
  * 积分扣减的余额保护。
@@ -35,7 +34,8 @@ class MemberPointDeductTest {
 
     @BeforeEach
     void setUp() {
-        memberService = new MemberServiceImpl();
+        memberService = new MemberServiceImpl(
+                null, null, null, null, null, null, null, null, null, null, null, null, null, null);
         memberMapper = mock(MemberMapper.class);
         publisher = mock(ApplicationEventPublisher.class);
         ReflectionTestUtils.setField(memberService, "baseMapper", memberMapper);
@@ -100,7 +100,8 @@ class MemberPointDeductTest {
     void throwsWhenMemberMissing() {
         when(memberMapper.lockPointMember("M-1")).thenReturn(null);
 
-        org.junit.jupiter.api.Assertions.assertThrows(cn.lili.common.exception.ServiceException.class,
+        org.junit.jupiter.api.Assertions.assertThrows(
+                cn.lili.common.exception.ServiceException.class,
                 () -> memberService.updateMemberPoint(1L, PointTypeEnum.REDUCE.name(), "M-1", "x", "ORDER_PAY"));
     }
 }

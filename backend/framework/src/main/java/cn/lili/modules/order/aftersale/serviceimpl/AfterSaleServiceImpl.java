@@ -1,6 +1,5 @@
 package cn.lili.modules.order.aftersale.serviceimpl;
 
-import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.event.TransactionCommitSendMQEvent;
 import cn.lili.common.exception.ServiceException;
@@ -8,6 +7,7 @@ import cn.lili.common.properties.RocketmqCustomProperties;
 import cn.lili.common.security.OperationalJudgment;
 import cn.lili.common.sensitive.SensitiveFilterScene;
 import cn.lili.common.sensitive.SensitiveWordsHelper;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.modules.appointment.service.AppointmentService;
 import cn.lili.modules.order.aftersale.aop.AfterSaleLogPoint;
 import cn.lili.modules.order.aftersale.entity.dos.AfterSale;
@@ -44,13 +44,12 @@ import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
-import org.springframework.beans.factory.annotation.Autowired;
+import java.util.Date;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.Date;
-import java.util.List;
 
 /**
  * 售后业务层实现
@@ -60,32 +59,21 @@ import java.util.List;
  * @since 2020/11/17 7:38 下午
  */
 @Service
+@RequiredArgsConstructor
 public class AfterSaleServiceImpl extends ServiceImpl<AfterSaleMapper, AfterSale> implements AfterSaleService {
 
-    @Autowired
-    private PickupCardOrderService pickupCardOrderService;
-    @Autowired
-    private OrderService orderService;
-    @Autowired
-    private OrderItemService orderItemService;
-    @Autowired
-    private LogisticsGatewaySupport logisticsGateway;
-    @Autowired
-    private StoreDetailService storeDetailService;
-    @Autowired
-    private RefundSupport refundSupport;
-    @Autowired
-    private RocketmqCustomProperties rocketmqCustomProperties;
-    @Autowired
-    private ApplicationEventPublisher applicationEventPublisher;
-    @Autowired
-    private AppointmentService appointmentService;
-    @Autowired(required = false)
-    private AfterSaleQuerySupport afterSaleQuerySupport;
-    @Autowired(required = false)
-    private AfterSaleValidationSupport afterSaleValidationSupport;
-    @Autowired(required = false)
-    private AfterSaleOrderItemSyncSupport afterSaleOrderItemSyncSupport;
+    private final PickupCardOrderService pickupCardOrderService;
+    private final OrderService orderService;
+    private final OrderItemService orderItemService;
+    private final LogisticsGatewaySupport logisticsGateway;
+    private final StoreDetailService storeDetailService;
+    private final RefundSupport refundSupport;
+    private final RocketmqCustomProperties rocketmqCustomProperties;
+    private final ApplicationEventPublisher applicationEventPublisher;
+    private final AppointmentService appointmentService;
+    private final AfterSaleQuerySupport afterSaleQuerySupport;
+    private final AfterSaleValidationSupport afterSaleValidationSupport;
+    private final AfterSaleOrderItemSyncSupport afterSaleOrderItemSyncSupport;
 
     @Override
     public IPage<AfterSaleVO> getAfterSalePages(AfterSaleSearchParams saleSearchParams) {
@@ -111,8 +99,8 @@ public class AfterSaleServiceImpl extends ServiceImpl<AfterSaleMapper, AfterSale
     public AfterSaleApplyVO getAfterSaleVO(String sn) {
         OrderItem orderItem = orderItemService.getBySn(sn);
         Order order = OperationalJudgment.judgment(orderService.getBySn(orderItem.getOrderSn()));
-        return getAfterSaleQuerySupport().buildAfterSaleApplyVO(
-                orderItem, order, appointmentService, getAfterSaleValidationSupport());
+        return getAfterSaleQuerySupport()
+                .buildAfterSaleApplyVO(orderItem, order, appointmentService, getAfterSaleValidationSupport());
     }
 
     @Override
@@ -133,7 +121,10 @@ public class AfterSaleServiceImpl extends ServiceImpl<AfterSaleMapper, AfterSale
         return afterSale;
     }
 
-    @AfterSaleLogPoint(sn = "#afterSaleSn", description = "'审核售后:售后编号['+#afterSaleSn+']' ", serviceStatus = "#serviceStatus")
+    @AfterSaleLogPoint(
+            sn = "#afterSaleSn",
+            description = "'审核售后:售后编号['+#afterSaleSn+']' ",
+            serviceStatus = "#serviceStatus")
     @SystemLogPoint(description = "售后-审核售后", customerLog = "'审核售后:售后编号['+#afterSaleSn+']，'+ #serviceStatus")
     @Transactional(rollbackFor = Exception.class)
     @Override
@@ -172,7 +163,9 @@ public class AfterSaleServiceImpl extends ServiceImpl<AfterSaleMapper, AfterSale
     }
 
     @AfterSaleLogPoint(sn = "#afterSaleSn", description = "'买家退货,物流填写:单号['+#afterSaleSn+']，物流单号为['+#logisticsNo+']'")
-    @SystemLogPoint(description = "售后-买家退货,物流填写", customerLog = "'买家退货,物流填写:单号['+#afterSaleSn+']，物流单号为['+#logisticsNo+']'")
+    @SystemLogPoint(
+            description = "售后-买家退货,物流填写",
+            customerLog = "'买家退货,物流填写:单号['+#afterSaleSn+']，物流单号为['+#logisticsNo+']'")
     @Transactional(rollbackFor = Exception.class)
     @Override
     public AfterSale buyerDelivery(String afterSaleSn, String logisticsNo, String logisticsId, Date mDeliverTime) {
@@ -198,15 +191,23 @@ public class AfterSaleServiceImpl extends ServiceImpl<AfterSaleMapper, AfterSale
     @Override
     public Traces deliveryTraces(String afterSaleSn) {
         AfterSale afterSale = OperationalJudgment.judgment(this.getBySn(afterSaleSn));
-        return logisticsGateway.getLogisticTrack(afterSale.getMLogisticsCode(), afterSale.getMLogisticsNo(),
+        return logisticsGateway.getLogisticTrack(
+                afterSale.getMLogisticsCode(),
+                afterSale.getMLogisticsNo(),
                 storeDetailService.getStoreDetail(afterSale.getStoreId()).getSalesConsigneeMobile());
     }
 
     @Override
-    @AfterSaleLogPoint(sn = "#afterSaleSn", description = "#serviceStatus.equals('PASS')?" +
-            "'售后-商家收货:单号['+#afterSaleSn+'],处理结果[商家收货]':'售后-商家收货:单号['+#afterSaleSn+'],处理结果[商家拒收],原因['+#remark+']'")
-    @SystemLogPoint(description = "售后-商家收货", customerLog = "#serviceStatus.equals('PASS')?" +
-            "'售后-商家收货:单号['+#afterSaleSn+'],处理结果[商家收货]':'售后-商家收货:单号['+#afterSaleSn+'],处理结果[商家拒收],原因['+#remark+']'")
+    @AfterSaleLogPoint(
+            sn = "#afterSaleSn",
+            description =
+                    "#serviceStatus.equals('PASS')?"
+                            + "'售后-商家收货:单号['+#afterSaleSn+'],处理结果[商家收货]':'售后-商家收货:单号['+#afterSaleSn+'],处理结果[商家拒收],原因['+#remark+']'")
+    @SystemLogPoint(
+            description = "售后-商家收货",
+            customerLog =
+                    "#serviceStatus.equals('PASS')?"
+                            + "'售后-商家收货:单号['+#afterSaleSn+'],处理结果[商家收货]':'售后-商家收货:单号['+#afterSaleSn+'],处理结果[商家拒收],原因['+#remark+']'")
     @Transactional(rollbackFor = Exception.class)
     public AfterSale storeConfirm(String afterSaleSn, String serviceStatus, String remark) {
         // 行锁：与审核/退款共用同一把锁，避免收货确认与买家取消互相覆盖
@@ -279,7 +280,8 @@ public class AfterSaleServiceImpl extends ServiceImpl<AfterSaleMapper, AfterSale
 
     @Override
     public StoreAfterSaleAddressDTO getStoreAfterSaleAddressDTO(String sn) {
-        return storeDetailService.getStoreAfterSaleAddressDTO(OperationalJudgment.judgment(this.getBySn(sn)).getStoreId());
+        return storeDetailService.getStoreAfterSaleAddressDTO(
+                OperationalJudgment.judgment(this.getBySn(sn)).getStoreId());
     }
 
     private AfterSale getBySn(String sn) {
@@ -317,30 +319,30 @@ public class AfterSaleServiceImpl extends ServiceImpl<AfterSaleMapper, AfterSale
      */
     @Transactional(rollbackFor = Exception.class)
     public void sendAfterSaleMessage(AfterSale afterSale) {
-        applicationEventPublisher.publishEvent(new TransactionCommitSendMQEvent("发送售后单状态变更MQ消息", rocketmqCustomProperties.getAfterSaleTopic(),
-                AfterSaleTagsEnum.AFTER_SALE_STATUS_CHANGE.name(), JsonUtil.toJson(afterSale)));
+        applicationEventPublisher.publishEvent(new TransactionCommitSendMQEvent(
+                "发送售后单状态变更MQ消息",
+                rocketmqCustomProperties.getAfterSaleTopic(),
+                AfterSaleTagsEnum.AFTER_SALE_STATUS_CHANGE.name(),
+                JsonUtil.toJson(afterSale)));
     }
 
     private AfterSaleQuerySupport getAfterSaleQuerySupport() {
-        if (this.afterSaleQuerySupport == null) {
-            this.afterSaleQuerySupport = new AfterSaleQuerySupport();
-        }
-        return this.afterSaleQuerySupport;
+        // TODO(注入改造): 测试改成显式装配后删除这个回退
+        return this.afterSaleQuerySupport != null ? this.afterSaleQuerySupport : new AfterSaleQuerySupport();
     }
 
     private AfterSaleValidationSupport getAfterSaleValidationSupport() {
-        if (this.afterSaleValidationSupport == null) {
-            this.afterSaleValidationSupport = new AfterSaleValidationSupport(
-                    orderService, orderItemService, appointmentService, pickupCardOrderService);
-        }
-        return this.afterSaleValidationSupport;
+        // TODO(注入改造): 测试改成显式装配后删除这个回退
+        return this.afterSaleValidationSupport != null
+                ? this.afterSaleValidationSupport
+                : new AfterSaleValidationSupport(
+                        orderService, orderItemService, appointmentService, pickupCardOrderService);
     }
 
     private AfterSaleOrderItemSyncSupport getAfterSaleOrderItemSyncSupport() {
-        if (this.afterSaleOrderItemSyncSupport == null) {
-            this.afterSaleOrderItemSyncSupport = new AfterSaleOrderItemSyncSupport(
-                    orderItemService, orderService, appointmentService);
-        }
-        return this.afterSaleOrderItemSyncSupport;
+        // TODO(注入改造): 测试改成显式装配后删除这个回退
+        return this.afterSaleOrderItemSyncSupport != null
+                ? this.afterSaleOrderItemSyncSupport
+                : new AfterSaleOrderItemSyncSupport(orderItemService, orderService, appointmentService);
     }
 }
