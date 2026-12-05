@@ -101,7 +101,7 @@ public class OrderCreateSupport {
 
         tradeDTO.getCartList().forEach(item -> {
             List<OrderItem> currentOrderItems = new ArrayList<>();
-            Order order = new Order(item, tradeDTO);
+            Order order = OrderAssembler.create(item, tradeDTO);
             OrderVO orderVO = new OrderVO();
             BeanUtil.copyProperties(order, orderVO);
             orders.add(order);
@@ -113,8 +113,8 @@ public class OrderCreateSupport {
                     UserContext.getCurrentUser().getUsername(),
                     message));
             item.getCheckedSkuList().forEach(sku -> {
-                orderItems.add(new OrderItem(sku, item, tradeDTO));
-                currentOrderItems.add(new OrderItem(sku, item, tradeDTO));
+                orderItems.add(OrderItemAssembler.create(sku, item, tradeDTO));
+                currentOrderItems.add(OrderItemAssembler.create(sku, item, tradeDTO));
             });
             orderVO.setOrderItems(currentOrderItems);
             orderVOS.add(orderVO);

@@ -1,5 +1,7 @@
 package cn.lili.modules.order.order.entity.dos;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.entity.enums.GoodsTypeEnum;
 import cn.lili.modules.order.cart.entity.dto.TradeDTO;
@@ -10,13 +12,11 @@ import cn.lili.modules.order.cart.entity.vo.CartVO;
 import cn.lili.modules.order.order.entity.enums.OrderPromotionTypeEnum;
 import cn.lili.modules.order.order.entity.enums.OrderTypeEnum;
 import cn.lili.modules.order.order.entity.enums.PayStatusEnum;
-import org.junit.jupiter.api.Test;
-
+import cn.lili.modules.order.order.support.OrderAssembler;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
-import static org.assertj.core.api.Assertions.assertThat;
+import org.junit.jupiter.api.Test;
 
 /**
  * E_COUPON 下单落库：orderType 与虚拟发货归一化。
@@ -35,7 +35,7 @@ class OrderECouponTradeTypeTest {
         tradeDTO.setSn("T001");
         CartVO cartVO = cartWithECoupon(tradeDTO, 1);
 
-        Order order = new Order(cartVO, tradeDTO);
+        Order order = OrderAssembler.create(cartVO, tradeDTO);
 
         assertThat(order.getOrderType()).isEqualTo(OrderTypeEnum.E_COUPON.name());
         assertThat(order.getOrderPromotionType()).isEqualTo(OrderPromotionTypeEnum.NORMAL.name());
@@ -62,7 +62,7 @@ class OrderECouponTradeTypeTest {
         tradeDTO.setSkuList(List.of(cartSkuVO));
         tradeDTO.setCartList(List.of(cartVO));
 
-        Order order = new Order(cartVO, tradeDTO);
+        Order order = OrderAssembler.create(cartVO, tradeDTO);
 
         assertThat(order.getOrderType()).isEqualTo(OrderTypeEnum.E_COUPON.name());
         assertThat(order.getOrderPromotionType()).isEqualTo(OrderPromotionTypeEnum.GROUP_BUY.name());

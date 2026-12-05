@@ -19,6 +19,7 @@ import cn.lili.modules.order.cart.render.impl.SkuFreightRender;
 import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.order.order.entity.dos.Trade;
 import cn.lili.modules.order.order.service.TradeService;
+import cn.lili.modules.order.order.support.OrderAssembler;
 import cn.lili.modules.promotion.entity.dos.GiftCardCashActivity;
 import cn.lili.modules.promotion.entity.dos.GiftCardCashCredential;
 import cn.lili.modules.promotion.entity.dto.PickupCardRedeemDTO;
@@ -246,8 +247,9 @@ class PickupCardServiceImplTest {
             String expectedClient = client == null || client.isBlank() ? "UNKNOWN" : client;
             assertThat(preview.getClientType()).isEqualTo(expectedClient);
             assertThat(preview.getCartList())
-                    .allSatisfy(cart ->
-                            assertThat(new Order(cart, preview).getClientType()).isEqualTo(expectedClient));
+                    .allSatisfy(cart -> assertThat(
+                                    OrderAssembler.create(cart, preview).getClientType())
+                            .isEqualTo(expectedClient));
             assertThat(preview.getPriceDetailDTO().getGoodsPrice()).isEqualTo(168.49);
             assertThat(preview.getPriceDetailDTO().getFlowPrice()).isZero();
             assertThat(preview.getPriceDetailDTO().getBillPrice()).isEqualTo(168.49);

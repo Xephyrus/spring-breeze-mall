@@ -4,11 +4,9 @@ import cn.lili.common.enums.ClientTypeEnum;
 import cn.lili.common.enums.PromotionTypeEnum;
 import cn.lili.common.security.sensitive.Sensitive;
 import cn.lili.common.security.sensitive.enums.SensitiveStrategy;
-import cn.lili.common.utils.BeanUtil;
 import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.Strings;
 import cn.lili.modules.goods.entity.enums.GoodsTypeEnum;
-import cn.lili.modules.order.cart.entity.dto.MemberCouponDTO;
 import cn.lili.modules.order.cart.entity.dto.TradeDTO;
 import cn.lili.modules.order.cart.entity.enums.CartTypeEnum;
 import cn.lili.modules.order.cart.entity.enums.DeliveryMethodEnum;
@@ -227,63 +225,6 @@ public class Order extends BaseEntity {
     private String liveRoomId;
 
     /**
-     * 构建订单
-     *
-     * @param cartVO   购物车VO
-     * @param tradeDTO 交易DTO
-     */
-    public Order(CartVO cartVO, TradeDTO tradeDTO) {
-        String oldId = this.getId();
-        BeanUtil.copyProperties(tradeDTO, this);
-        BeanUtil.copyProperties(cartVO.getPriceDetailDTO(), this);
-        BeanUtil.copyProperties(cartVO, this);
-        // 填写订单类型
-        this.setTradeType(cartVO, tradeDTO);
-        setId(oldId);
-
-        // 设置默认支付状态
-        this.setOrderStatus(OrderStatusEnum.UNPAID.name());
-        this.setPayStatus(PayStatusEnum.UNPAID.name());
-        this.setDeliverStatus(DeliverStatusEnum.UNDELIVERED.name());
-        this.setTradeSn(tradeDTO.getSn());
-        this.setRemark(cartVO.getRemark());
-        this.setFreightPrice(cartVO.getPriceDetailDTO().getFreightPrice());
-        this.applyECouponPersistNormalization();
-        this.applyAppointmentPersistNormalization();
-        // 客户收件信息
-        if (!OrderTypeEnum.E_COUPON.name().equals(this.getOrderType())
-                && !OrderTypeEnum.APPOINTMENT.name().equals(this.getOrderType())
-                && tradeDTO.getMemberAddress() != null
-                && DeliveryMethodEnum.LOGISTICS.name().equals(cartVO.getDeliveryMethod())) {
-            this.setConsigneeAddressIdPath(tradeDTO.getMemberAddress().getConsigneeAddressIdPath());
-            this.setConsigneeAddressPath(tradeDTO.getMemberAddress().getConsigneeAddressPath());
-            this.setConsigneeDetail(tradeDTO.getMemberAddress().getDetail());
-            this.setConsigneeMobile(tradeDTO.getMemberAddress().getMobile());
-            this.setConsigneeName(tradeDTO.getMemberAddress().getName());
-        }
-        // 自提点信息
-        if (tradeDTO.getStoreAddress() != null
-                && DeliveryMethodEnum.SELF_PICK_UP.name().equals(cartVO.getDeliveryMethod())) {
-            this.setStoreAddressPath(tradeDTO.getStoreAddress().getAddress());
-            this.setStoreAddressMobile(tradeDTO.getStoreAddress().getMobile());
-            this.setStoreAddressCenter(tradeDTO.getStoreAddress().getCenter());
-        }
-        // 平台优惠券判定
-        if (tradeDTO.getPlatformCoupon() != null) {
-            this.setUsePlatformMemberCouponId(
-                    tradeDTO.getPlatformCoupon().getMemberCoupon().getId());
-        }
-        // 店铺优惠券判定
-        if (tradeDTO.getStoreCoupons() != null && !tradeDTO.getStoreCoupons().isEmpty()) {
-            StringBuilder storeCouponIds = new StringBuilder();
-            for (MemberCouponDTO value : tradeDTO.getStoreCoupons().values()) {
-                storeCouponIds.append(value.getMemberCoupon().getId()).append(",");
-            }
-            this.setUseStoreMemberCouponIds(storeCouponIds.toString());
-        }
-    }
-
-    /**
      * E_COUPON 订单落库归一化：虚拟发货、运费 0、清除收件/自提/物流快照。
      * 供 {@link #Order(CartVO, TradeDTO)} 与满赠 G 子单等 bypass 构造器的创建路径共用。
      */
@@ -333,7 +274,7 @@ public class Order extends BaseEntity {
      * @param cartVO   购物车VO
      * @param tradeDTO 交易DTO
      */
-    private void setTradeType(CartVO cartVO, TradeDTO tradeDTO) {
+    public void setTradeType(CartVO cartVO, TradeDTO tradeDTO) {
 
         // 判断是否为普通订单、促销订单
         if (tradeDTO.getCartTypeEnum().equals(CartTypeEnum.CART)

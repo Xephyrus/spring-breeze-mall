@@ -1,9 +1,13 @@
 package cn.lili.modules.order.convert;
 
+import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.member.entity.dos.MemberAddress;
 import cn.lili.modules.order.cart.entity.dto.TradeDTO;
+import cn.lili.modules.order.cart.entity.vo.CartSkuVO;
+import cn.lili.modules.order.cart.entity.vo.CartVO;
 import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.order.order.entity.dos.OrderComplaint;
+import cn.lili.modules.order.order.entity.dos.OrderItem;
 import cn.lili.modules.order.order.entity.dos.OrderPackage;
 import cn.lili.modules.order.order.entity.dos.Trade;
 import cn.lili.modules.order.order.entity.dto.PriceDetailDTO;
@@ -89,4 +93,50 @@ public interface OrderConvertMapper {
      * @param target      目标交易单
      */
     void applyPriceDetail(PriceDetailDTO priceDetail, @MappingTarget Trade target);
+    /**
+     * 交易参数 → 订单。
+     *
+     * @param tradeDTO 交易参数
+     * @param target   目标订单
+     */
+    void applyTradeDTO(TradeDTO tradeDTO, @MappingTarget Order target);
+
+    /**
+     * 购物车价格明细 → 订单。
+     *
+     * @param priceDetail 价格明细
+     * @param target      目标订单
+     */
+    void applyCartPriceDetail(PriceDetailDTO priceDetail, @MappingTarget Order target);
+
+    /**
+     * 购物车 → 订单。
+     *
+     * @param cartVO 购物车
+     * @param target 目标订单
+     */
+    void applyCartVO(CartVO cartVO, @MappingTarget Order target);
+    /**
+     * 商品 SKU → 订单明细。
+     *
+     * @param goodsSku 商品 SKU
+     * @param target   目标明细
+     */
+    void applyGoodsSku(GoodsSku goodsSku, @MappingTarget OrderItem target);
+
+    /**
+     * 购物车价格明细 → 订单明细。
+     *
+     * @param priceDetail 价格明细
+     * @param target      目标明细
+     */
+    void applyItemPriceDetail(PriceDetailDTO priceDetail, @MappingTarget OrderItem target);
+
+    /**
+     * 购物车 SKU → 订单明细。
+     *
+     * @param cartSkuVO 购物车 SKU
+     * @param target    目标明细
+     */
+    void applyCartSkuVO(CartSkuVO cartSkuVO, @MappingTarget OrderItem target);
 }
