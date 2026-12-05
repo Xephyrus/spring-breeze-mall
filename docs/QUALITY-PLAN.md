@@ -17,7 +17,7 @@
 | 格式守门 | `spotless-maven-plugin 3.12.0` + `palantir-java-format 2.103.0`，`ratchetFrom=origin/main` | `pnpm format:java` / `format:java:check`；CI 只检查改动文件 |
 | 架构规则 | 新增 `backend/architecture-tests` 模块 + `archunit-junit5 1.5.1` | 4 条规则冻结存量：字段注入 / 实体出参 / Hutool 依赖 / 分层方向 |
 | 静态分析 | `-Pquality`：JaCoCo 0.8.16 + PMD 7.17 + SpotBugs 4.10.5 | 三份报告 + `scripts/check-java-quality.mjs` 预算门禁 |
-| 基线 | `backend/.quality/baseline.json` | PMD **113** 条、SpotBugs **271** 条、行覆盖率 **25.4%** |
+| 基线 | `backend/.quality/baseline.json` | PMD **113** 条、SpotBugs **395** 条、行覆盖率 **25.4%** |
 | CI | `backend.yml`：`-Pquality test` → 预算校验；`fetch-depth: 0` | 只拦增量，不因存量违规变红 |
 
 JDK 25 工具链验证结论（踩坑记录）：
@@ -27,6 +27,31 @@ JDK 25 工具链验证结论（踩坑记录）：
 - PMD 规则集**不要写 `xsi:schemaLocation`**（远程 XSD 校验在受限网络下报 XML validation error）；
 - PMD 7 解析不了支付宝 SDK 泛型（`SemanticException`），已按文件排除，避免 CI 日志噪音；
 - SpotBugs 4.10.5 / JaCoCo 0.8.16 对 Java 25 字节码工作正常。
+
+### S0 门禁自审（2026-12-05，review 后修正）
+
+| 发现 | 处理 |
+|---|---|
+| **报告过期盲区**：脚本只读 `target/*.xml`，源码改了但没重建时会拿旧报告通过；报告还可能与当前排除配置不一致 | 已修：报告必须比模块源码 + `.quality` 配置都新，否则直接失败；PMD 报告里出现 `<error>`（解析失败）也失败 |
+| **SpotBugs 排除过宽**：`EI_EXPOSE_REP` 全量排除，遮住 124 条 | 已收窄到 `cn.lili..*.entity..*`（Lombok/JavaBean 取舍），剩 124 条落在 service/support/message 里，属于真问题候选，基线从 271 → **395** |
+| **spotless 在 push 到 main 时失效**：`origin/main` 已等于 HEAD，ratchet 一个文件都不查 | 已修：CI 取 `pull_request.base.sha` / `event.before`，全 0 时回退 `origin/main` |
+| **Controller 可绕过 Service 直连 Mapper** 无规则 | 已加硬规则（当前 0 违规，不冻结）：`controllersMustNotDependOnMappers` |
+| `--update` 可能悄悄放大基线 | 已修：打印 `old → new` 三项变化，PR 里可审 |
+
+已知未覆盖（留到后续阶段，不是遗漏）：
+
+- `@Resource` / `@Inject` 字段注入：全仓库 0 处，ArchUnit 规则目前只认 `@Autowired`，加注解时再扩；
+- 复杂度规则（Cyclomatic/Cognitive/GodClass）：会一次产生数千条基线，放到 S3 拆域时按模块引入；
+- 覆盖率爬坡：预算只防下降，S4 再设「核心域 ≥60%」并逐 sprint 抬升；
+- `MODULES` 名单硬编码：新增模块时要记得加进脚本（已写注释）。
+
+基线里不是垃圾，有真问题（S1 可顺手修）：
+
+- `EQ_OVERRIDING_EQUALS_NOT_SYMMETRIC` **58** 条：DTO 继承 `PageVO` 且 `@EqualsAndHashCode(callSuper = false)`，
+  `dto.equals(pageVO)` 与反向可能不等价，`List.contains`/`Set` 去重会行为不一致；
+- `NP_NULL_ON_SOME_PATH_FROM_RETURN_VALUE` **29** 条：NPE 风险；
+- `CT_CONSTRUCTOR_THROW` **18** 条：构造器抛异常（可能留下半初始化对象）；
+- `WMI_WRONG_MAP_ITERATOR` **7** 条：`entrySet` 遍历写错，性能与语义都有问题。
 
 下一步：S1（构造器注入 / MapStruct / Hutool 收敛 / catch 归类），按域切片推进。
 

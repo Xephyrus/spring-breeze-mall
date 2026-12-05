@@ -1,6 +1,6 @@
 {
   "pmd": 113,
-  "spotbugs": 271,
+  "spotbugs": 395,
   "coverage": 25.4,
   "modules": {
     "framework": {

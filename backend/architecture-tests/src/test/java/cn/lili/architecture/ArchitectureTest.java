@@ -83,6 +83,21 @@ class ArchitectureTest {
                     .because("业务层不应知道 HTTP 层，否则无法脱离 Web 容器测试"));
 
     /**
+     * 规则 5：Controller 不得直接依赖 Mapper。
+     *
+     * <p>这条当前 0 违规（263 个 Controller 全部走 Service），所以**不用冻结**：
+     * 直接写成硬规则，防止以后有人为了省事在 Controller 里注入 Mapper 绕过业务层。
+     */
+    @ArchTest
+    static final ArchRule controllersMustNotDependOnMappers = noClasses()
+            .that()
+            .resideInAPackage("cn.lili.controller..")
+            .should()
+            .dependOnClassesThat()
+            .resideInAPackage("..mapper..")
+            .because("Controller 绕过 Service 直接查库会让事务/校验/权限全部失效");
+
+    /**
      * 判断方法返回值（含泛型实参）里是否出现 {@code cn.lili.modules.*.entity.dos} 下的实体。
      *
      * @return ArchUnit 条件

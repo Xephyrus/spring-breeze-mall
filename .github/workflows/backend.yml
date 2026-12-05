@@ -43,11 +43,24 @@ jobs:
       - name: Make mvnw executable
         run: chmod +x backend/mvnw
 
-      # 只检查「相对 origin/main 有改动」的 Java 文件（存量文件改到才格式化），
-      # 避免一次性把 2244 个文件全部重排
+      # 只检查「相对基线有改动」的 Java 文件（存量文件改到才格式化），
+      # 避免一次性把 2244 个文件全部重排。
+      #
+      # 基线 ref 必须取「本次变更之前」的提交：
+      # - PR：base.sha
+      # - push：event.before（push 之后 origin/main 已经等于 HEAD，用 origin/main 会一个文件都不检查）
+      # - 新分支/force push：before 可能是全 0，回退到 origin/main
       - name: Spotless (changed files only)
         working-directory: backend
-        run: ./mvnw -B spotless:check
+        env:
+          RATCHET_REF: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          ref="${RATCHET_REF:-origin/main}"
+          case "$ref" in
+            0000000000000000000000000000000000000000|"") ref="origin/main" ;;
+          esac
+          echo "spotless ratchetFrom=$ref"
+          ./mvnw -B spotless:check -Dspotless.ratchetFrom="$ref"
 
       # 先编译四个模块，挡住「测试能过但主代码编译不过」的情况
       # 输出同时落 compile.log：失败时由下一步打成 ::error:: 注解，不用翻整份日志

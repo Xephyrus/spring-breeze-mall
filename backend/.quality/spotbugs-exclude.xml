@@ -3,29 +3,32 @@
     SpotBugs 排除规则：只排除「明确是误报或与本项目约定冲突」的类别，
     其余全部保留（报告不直接 fail，由 scripts/check-java-quality.mjs 按预算判定）。
 
-    每条都要写清楚为什么排除，避免这个文件变成「让报告变绿的垃圾桶」。
+    每条都要写清楚为什么排除、**限定在哪个范围**，避免这个文件变成「让报告变绿的垃圾桶」。
 -->
 <FindBugsFilter>
     <!--
-        本项目用 Lombok @Data 生成 getter/setter，SpotBugs 会报
-        EI_EXPOSE_REP / EI_EXPOSE_REP2（把可变字段直接暴露/存入）。
-        这是有意取舍：实体/DTO 是可变 JavaBean（MyBatis-Plus 需要），
-        改成不可变会牵动 187 张表映射，收益低风险高。
+        EI_EXPOSE_REP / EI_EXPOSE_REP2（把可变字段直接暴露/存入）只对**数据载体**排除：
+        entity / dto / vo 是给 MyBatis-Plus 与 Jackson 用的可变 JavaBean，
+        Lombok @Data 生成的 setter 天然会触发这两条；改成不可变要动 187 张表映射，收益低风险高。
+
+        刻意**不**全量排除：service / support / message 等类里存可变集合是真实缺陷
+        （构造器直接保存外部 List、getter 直接返回内部 List），这些必须留在报告里。
     -->
     <Match>
+        <Class name="~cn\.lili\..*\.entity\..*"/>
         <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/>
     </Match>
 
     <!--
-        Spring 注入的 Bean 常是单例并持有可变状态（如 Cache、RedissonClient），
-        SpotBugs 的 MS_SHOULD_BE_FINAL / MS_PKGPROTECT 在 Spring 项目里噪音大。
+        Spring 单例 Bean 常持有可变状态（Cache / RedissonClient / 配置对象），
+        MS_SHOULD_BE_FINAL / MS_PKGPROTECT / MS_CANNOT_BE_FINAL 在 Spring 项目里噪音大。
     -->
     <Match>
         <Bug pattern="MS_SHOULD_BE_FINAL,MS_PKGPROTECT,MS_CANNOT_BE_FINAL"/>
     </Match>
 
     <!--
-        序列化相关：项目里有大量 MyBatis/Jackson 模型实现 Serializable 但没有 serialVersionUID，
+        序列化相关：MyBatis/Jackson 模型大量实现 Serializable 但没有 serialVersionUID，
         对缓存键/JSON 没有实际影响。
     -->
     <Match>

@@ -3,20 +3,25 @@
  * Java 质量预算门禁：读 PMD / SpotBugs / JaCoCo 报告，和基线比较。
  *
  * 为什么是「预算」而不是「fail on violation」
- *   存量的 PMD/SpotBugs 违规成千上万，一次性 fail 会让所有人无法提交。
+ *   存量的 PMD/SpotBugs 违规上千条，一次性 fail 会让所有人无法提交。
  *   这里沿用前端 ts-nocheck 预算、迁移守门的老办法：记录基线，只拦增量；
  *   修掉存量后 `--update` 收窄基线，数字只允许往下走。
  *
+ * 报告新鲜度
+ *   报告是构建产物，可能过期、也可能由另一套配置生成（例如临时改了排除文件）。
+ *   所以先比对时间戳：报告必须比「模块源码」和「.quality 配置 / pom」都新，
+ *   否则直接失败并要求重跑 `./mvnw -B -Pquality test`——避免拿旧报告骗过门禁。
+ *
  * 依赖：
- *   backend/.quality/baseline.json     基线（本脚本生成/更新）
- *   backend/*\/target/pmd.xml            PMD 报告
- *   backend/*\/target/spotbugsXml.xml    SpotBugs 报告
- *   backend/*\/target/site/jacoco/jacoco.xml  覆盖率报告
- *   产出方式：mvn -Pquality test（在 backend/ 下）
+ *   backend/.quality/baseline.json              基线（本脚本生成/更新）
+ *   backend/<module>/target/pmd.xml               PMD 报告
+ *   backend/<module>/target/spotbugsXml.xml       SpotBugs 报告
+ *   backend/<module>/target/site/jacoco/jacoco.xml  覆盖率报告
+ *   产出方式：在 backend/ 下跑 mvn -Pquality test
  *
  * 用法：
  *   node scripts/check-java-quality.mjs            校验（CI 用）
- *   node scripts/check-java-quality.mjs --update   重新生成基线（修完存量后）
+ *   node scripts/check-java-quality.mjs --update   重新生成基线（修完存量后，PR 里说明）
  */
 import fs from 'node:fs'
 import path from 'node:path'
@@ -29,73 +34,124 @@ const baselineFile = path.join(backendDir, '.quality', 'baseline.json')
 /** 覆盖率允许的波动（百分点）：只允许持平或上升 */
 const COVERAGE_TOLERANCE = 0.5
 
+/** 参与门禁的模块（architecture-tests 只跑规则，不计入） */
 const MODULES = ['framework', 'manager-api', 'buyer-api', 'im-api']
 
 function readIfExists(file) {
   return fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null
 }
 
-/** 统计某个 XML 报告里的匹配次数（轻量正则，避免为两个报告引入 XML 解析依赖） */
 function countMatches(text, pattern) {
   return (text.match(pattern) ?? []).length
+}
+
+/** 递归找目录下指定后缀的最新修改时间（毫秒），不存在返回 0 */
+function newestMtime(dir, extension) {
+  let newest = 0
+  if (!fs.existsSync(dir)) return newest
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name)
+    if (entry.isDirectory()) newest = Math.max(newest, newestMtime(full, extension))
+    else if (entry.name.endsWith(extension)) newest = Math.max(newest, fs.statSync(full).mtimeMs)
+  }
+  return newest
+}
+
+/** pom / PMD 规则集 / SpotBugs 排除文件里最新的修改时间：配置变了旧报告就不能再用 */
+function newestQualityConfigMtime() {
+  return [
+    path.join(backendDir, 'pom.xml'),
+    path.join(backendDir, '.quality', 'pmd-ruleset.xml'),
+    path.join(backendDir, '.quality', 'spotbugs-exclude.xml'),
+  ].reduce((max, file) => (fs.existsSync(file) ? Math.max(max, fs.statSync(file).mtimeMs) : max), 0)
 }
 
 function readPmd(module) {
   const file = path.join(backendDir, module, 'target', 'pmd.xml')
   const text = readIfExists(file)
   if (text === null) return null
-  return countMatches(text, /<violation\b/g)
+  return {
+    violations: countMatches(text, /<violation\b/g),
+    // PMD 处理错误（解析不了文件）在报告里是 <error>，不能当成 0 违规静默通过
+    errors: countMatches(text, /<error\b/g),
+    mtime: fs.statSync(file).mtimeMs,
+  }
 }
 
 function readSpotbugs(module) {
   const file = path.join(backendDir, module, 'target', 'spotbugsXml.xml')
   const text = readIfExists(file)
   if (text === null) return null
-  return countMatches(text, /<BugInstance\b/g)
+  return {
+    bugs: countMatches(text, /<BugInstance\b/g),
+    mtime: fs.statSync(file).mtimeMs,
+  }
 }
 
-/** 汇总 JaCoCo 行覆盖率：按 missed/covered 行数加权，而不是简单平均各模块 */
+/**
+ * 汇总 JaCoCo 行覆盖率：按 missed/covered 行数加权，而不是简单平均各模块。
+ *
+ * jacoco.xml 里 class/package/report 三层都有 LINE counter，只有**最后一个**是整份报告的汇总
+ * （根级 counter 顺序：INSTRUCTION / BRANCH / LINE / COMPLEXITY / METHOD / CLASS）。
+ */
 function readCoverage(module) {
   const file = path.join(backendDir, module, 'target', 'site', 'jacoco', 'jacoco.xml')
   const text = readIfExists(file)
   if (text === null) return null
-  // jacoco.xml 里 class/package/report 三层都有 LINE counter，只有**最后一个**是整份报告的汇总
-  // （根级 counter 顺序：INSTRUCTION / BRANCH / LINE / COMPLEXITY / METHOD / CLASS，
-  //   前面的 package 级 LINE 都在它之前）。取第一个会得到某个小类的局部数字。
   const matches = [...text.matchAll(/<counter type="LINE" missed="(\d+)" covered="(\d+)"\/>/g)]
-  if (matches.length === 0) return { missed: 0, covered: 0 }
+  if (matches.length === 0) return { missed: 0, covered: 0, mtime: fs.statSync(file).mtimeMs }
   const root = matches[matches.length - 1]
-  return { missed: Number(root[1]), covered: Number(root[2]) }
+  return {
+    missed: Number(root[1]),
+    covered: Number(root[2]),
+    mtime: fs.statSync(file).mtimeMs,
+  }
 }
 
 function collect() {
   const pmd = {}
   const spotbugs = {}
   const coverage = {}
+  const missing = []
+  const stale = []
   let pmdTotal = 0
+  let pmdErrors = 0
   let spotbugsTotal = 0
   let missed = 0
   let covered = 0
-  const missing = []
+
+  const configMtime = newestQualityConfigMtime()
 
   for (const module of MODULES) {
     const p = readPmd(module)
     const s = readSpotbugs(module)
     const c = readCoverage(module)
-    if (p === null || s === null || c === null) missing.push(module)
-    pmd[module] = p
-    spotbugs[module] = s
-    coverage[module] = c
-    pmdTotal += p ?? 0
-    spotbugsTotal += s ?? 0
-    if (c) {
-      missed += c.missed
-      covered += c.covered
+    if (p === null || s === null || c === null) {
+      missing.push(module)
+      continue
     }
+    pmd[module] = p.violations
+    spotbugs[module] = s.bugs
+    coverage[module] = { missed: c.missed, covered: c.covered }
+    pmdTotal += p.violations
+    pmdErrors += p.errors
+    spotbugsTotal += s.bugs
+    missed += c.missed
+    covered += c.covered
+
+    // 报告必须比源码和配置都新，否则是过期报告（或换了配置没重跑）
+    const sourceMtime = newestMtime(path.join(backendDir, module, 'src', 'main', 'java'), '.java')
+    const newestReport = Math.max(p.mtime, s.mtime, c.mtime)
+    const oldestReport = Math.min(p.mtime, s.mtime, c.mtime)
+    const required = Math.max(sourceMtime, configMtime)
+    if (oldestReport < required) {
+      stale.push(module)
+    }
+    void newestReport
   }
 
   const linePct = missed + covered === 0 ? 0 : (covered / (missed + covered)) * 100
-  return { pmd, spotbugs, coverage, pmdTotal, spotbugsTotal, missed, covered, linePct, missing }
+  return { pmd, spotbugs, coverage, pmdTotal, pmdErrors, spotbugsTotal, missed, covered, linePct, missing, stale }
 }
 
 function main() {
@@ -108,6 +164,19 @@ function main() {
     process.exit(1)
   }
 
+  if (current.stale.length > 0) {
+    console.error(`✗ 报告已过期或与当前配置不一致：${current.stale.join(', ')}`)
+    console.error('  报告比源码/配置旧（或改过排除文件没重跑），先在 backend/ 下执行：')
+    console.error('    ./mvnw -B -Pquality test')
+    process.exit(1)
+  }
+
+  if (current.pmdErrors > 0) {
+    console.error(`✗ PMD 有 ${current.pmdErrors} 处处理错误（报告里有 <error>），结果不完整`)
+    console.error('  看 backend/*/target/pmd.xml 里的 <error>，修掉或在 pmd 配置里显式排除')
+    process.exit(1)
+  }
+
   const summary = {
     pmd: current.pmdTotal,
     spotbugs: current.spotbugsTotal,
@@ -116,10 +185,24 @@ function main() {
   }
 
   if (update || !fs.existsSync(baselineFile)) {
+    const previous = fs.existsSync(baselineFile)
+      ? JSON.parse(fs.readFileSync(baselineFile, 'utf8'))
+      : null
     fs.mkdirSync(path.dirname(baselineFile), { recursive: true })
     fs.writeFileSync(baselineFile, `${JSON.stringify(summary, null, 2)}\n`, 'utf8')
     console.log(`✓ 已更新质量基线：${path.relative(repoRoot, baselineFile)}`)
-    console.log(`  PMD ${summary.pmd} 条，SpotBugs ${summary.spotbugs} 条，行覆盖率 ${summary.coverage}%`)
+    if (previous) {
+      // 打印变化，避免 --update 变成「悄悄把数字调大」的通道
+      console.log(
+        `  PMD ${previous.pmd} → ${summary.pmd}，` +
+          `SpotBugs ${previous.spotbugs} → ${summary.spotbugs}，` +
+          `行覆盖率 ${previous.coverage}% → ${summary.coverage}%`,
+      )
+    } else {
+      console.log(
+        `  PMD ${summary.pmd} 条，SpotBugs ${summary.spotbugs} 条，行覆盖率 ${summary.coverage}%`,
+      )
+    }
     return
   }
 
