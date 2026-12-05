@@ -1,9 +1,9 @@
 package cn.lili.modules.file.plugin;
 
 import cn.hutool.core.text.CharSequenceUtil;
-import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.properties.LocalFileProperties;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.modules.file.entity.enums.OssEnum;
 import cn.lili.modules.file.plugin.impl.AliFilePlugin;
 import cn.lili.modules.file.plugin.impl.HuaweiFilePlugin;
@@ -14,7 +14,7 @@ import cn.lili.modules.system.entity.dos.Setting;
 import cn.lili.modules.system.entity.dto.OssSetting;
 import cn.lili.modules.system.entity.enums.SettingEnum;
 import cn.lili.modules.system.service.SettingService;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 /**
@@ -25,14 +25,11 @@ import org.springframework.stereotype.Component;
  * 2022-06-06 11:35
  */
 @Component
+@RequiredArgsConstructor
 public class FilePluginFactory {
 
-
-    @Autowired
-    private SettingService settingService;
-    @Autowired
-    private LocalFileProperties localFileProperties;
-
+    private final SettingService settingService;
+    private final LocalFileProperties localFileProperties;
 
     /**
      * 获取oss client
@@ -51,7 +48,6 @@ public class FilePluginFactory {
             }
 
             switch (OssEnum.valueOf(ossSetting.getType())) {
-
                 case MINIO:
                     return new MinioFilePlugin(ossSetting);
                 case ALI_OSS:
@@ -86,5 +82,4 @@ public class FilePluginFactory {
             ossSetting.setLocalFileUrlPrefix(localFileProperties.getUrlPrefix());
         }
     }
-
 }

@@ -2,17 +2,13 @@ package cn.lili.modules.file.service;
 
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.properties.LocalFileProperties;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.file.entity.enums.OssEnum;
 import cn.lili.modules.system.entity.dos.Setting;
 import cn.lili.modules.system.entity.dto.OssSetting;
 import cn.lili.modules.system.entity.enums.SettingEnum;
 import cn.lili.modules.system.service.SettingService;
-import cn.lili.common.utils.JsonUtil;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import tools.jackson.core.JacksonException;
-
 import java.lang.reflect.Array;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
@@ -28,22 +24,25 @@ import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import tools.jackson.core.JacksonException;
 
 /**
  * 文件访问地址处理：保留数据库中的原始存储地址，在接口输出时按配置替换为 CDN 地址。
  */
 @Service
+@RequiredArgsConstructor
 public class FileUrlService {
 
     private static final String DEFAULT_LOCAL_PREFIX = "/files";
 
-    private static final Pattern IMG_SRC_PATTERN = Pattern.compile("(?i)(<img\\b[^>]*?\\s(?:src|data-src)=)([\"'])(.*?)(\\2)");
+    private static final Pattern IMG_SRC_PATTERN =
+            Pattern.compile("(?i)(<img\\b[^>]*?\\s(?:src|data-src)=)([\"'])(.*?)(\\2)");
 
-    @Autowired(required = false)
-    private SettingService settingService;
+    private final SettingService settingService;
 
-    @Autowired(required = false)
-    private LocalFileProperties localFileProperties;
+    private final LocalFileProperties localFileProperties;
 
     public String toPublicUrl(String url) {
         return toPublicUrl(url, getOssSetting());
@@ -124,7 +123,8 @@ public class FileUrlService {
         }
         Set<Object> visited = Collections.newSetFromMap(new IdentityHashMap<>());
         if (body instanceof ResultMessage<?> resultMessage) {
-            ((ResultMessage<Object>) resultMessage).setResult(rewriteValue(resultMessage.getResult(), setting, visited));
+            ((ResultMessage<Object>) resultMessage)
+                    .setResult(rewriteValue(resultMessage.getResult(), setting, visited));
             return body;
         }
         return rewriteValue(body, setting, visited);
@@ -255,7 +255,9 @@ public class FileUrlService {
         while (matcher.find()) {
             String src = matcher.group(3);
             String rewritten = toPublicUrl(src, setting);
-            matcher.appendReplacement(buffer, Matcher.quoteReplacement(matcher.group(1) + matcher.group(2) + rewritten + matcher.group(4)));
+            matcher.appendReplacement(
+                    buffer,
+                    Matcher.quoteReplacement(matcher.group(1) + matcher.group(2) + rewritten + matcher.group(4)));
         }
         matcher.appendTail(buffer);
         return buffer.toString();
@@ -290,11 +292,13 @@ public class FileUrlService {
             return false;
         }
         String localPrefix = getLocalRequestPrefix(setting);
-        if (CharSequenceUtil.isNotBlank(localPrefix) && text.contains(CharSequenceUtil.addPrefixIfNot(localPrefix, "/"))) {
+        if (CharSequenceUtil.isNotBlank(localPrefix)
+                && text.contains(CharSequenceUtil.addPrefixIfNot(localPrefix, "/"))) {
             return true;
         }
         for (String sourcePrefix : getSourcePrefixes(setting)) {
-            if (CharSequenceUtil.isNotBlank(sourcePrefix) && text.contains(CharSequenceUtil.removeSuffix(sourcePrefix, "/"))) {
+            if (CharSequenceUtil.isNotBlank(sourcePrefix)
+                    && text.contains(CharSequenceUtil.removeSuffix(sourcePrefix, "/"))) {
                 return true;
             }
         }
@@ -310,7 +314,8 @@ public class FileUrlService {
         if (localFileProperties == null) {
             return url;
         }
-        String base = CharSequenceUtil.blankToDefault(localFileProperties.getPublicBaseUrl(), "").trim();
+        String base = CharSequenceUtil.blankToDefault(localFileProperties.getPublicBaseUrl(), "")
+                .trim();
         if (CharSequenceUtil.isBlank(base)) {
             return url;
         }
@@ -379,16 +384,22 @@ public class FileUrlService {
         List<String> prefixes = new ArrayList<>();
         switch (getOssEnum(setting)) {
             case ALI_OSS:
-                addPrefix(prefixes, "https://" + setting.getAliyunOSSBucketName() + "." + setting.getAliyunOSSEndPoint());
+                addPrefix(
+                        prefixes, "https://" + setting.getAliyunOSSBucketName() + "." + setting.getAliyunOSSEndPoint());
                 break;
             case MINIO:
                 addPrefix(prefixes, setting.getM_frontUrl());
                 break;
             case HUAWEI_OBS:
-                addPrefix(prefixes, "https://" + setting.getHuaweicloudOBSBucketName() + "." + setting.getHuaweicloudOBSEndPoint());
+                addPrefix(
+                        prefixes,
+                        "https://" + setting.getHuaweicloudOBSBucketName() + "." + setting.getHuaweicloudOBSEndPoint());
                 break;
             case TENCENT_COS:
-                addPrefix(prefixes, "https://" + setting.getTencentCOSBucket() + ".cos." + setting.getTencentCOSRegion() + ".myqcloud.com");
+                addPrefix(
+                        prefixes,
+                        "https://" + setting.getTencentCOSBucket() + ".cos." + setting.getTencentCOSRegion()
+                                + ".myqcloud.com");
                 addPrefix(prefixes, setting.getTencentCOSEndPoint());
                 break;
             case LOCAL:
@@ -415,11 +426,14 @@ public class FileUrlService {
     }
 
     private boolean cdnEnabled(OssSetting setting) {
-        return setting != null && Boolean.TRUE.equals(setting.getCdnEnabled()) && CharSequenceUtil.isNotBlank(setting.getCdnUrlPrefix());
+        return setting != null
+                && Boolean.TRUE.equals(setting.getCdnEnabled())
+                && CharSequenceUtil.isNotBlank(setting.getCdnUrlPrefix());
     }
 
     private String normalizeCdnPrefix(String cdnPrefix) {
-        return CharSequenceUtil.removeSuffix(CharSequenceUtil.nullToEmpty(cdnPrefix).trim(), "/");
+        return CharSequenceUtil.removeSuffix(
+                CharSequenceUtil.nullToEmpty(cdnPrefix).trim(), "/");
     }
 
     private String getLocalRequestPrefix(OssSetting setting) {

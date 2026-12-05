@@ -1,6 +1,5 @@
 package cn.lili.modules.connect.util;
 
-import cn.lili.common.utils.JsonUtil;
 import cn.lili.cache.Cache;
 import cn.lili.cache.CachePrefix;
 import cn.lili.common.enums.ClientTypeEnum;
@@ -8,6 +7,8 @@ import cn.lili.common.enums.ResultCode;
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.token.Token;
+import cn.lili.common.utils.JsonUtil;
+import cn.lili.common.utils.SettingValues;
 import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.connect.config.AuthConfig;
 import cn.lili.modules.connect.config.ConnectAuthEnum;
@@ -27,16 +28,14 @@ import cn.lili.modules.system.entity.dto.connect.dto.QQConnectSettingItem;
 import cn.lili.modules.system.entity.dto.connect.dto.WechatConnectSettingItem;
 import cn.lili.modules.system.entity.enums.SettingEnum;
 import cn.lili.modules.system.service.SettingService;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
-
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import cn.lili.common.utils.SettingValues;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
 
 /**
  * 联合登录工具类
@@ -47,14 +46,12 @@ import cn.lili.common.utils.SettingValues;
  */
 @Slf4j
 @Component
+@RequiredArgsConstructor
 public class ConnectUtil {
 
-    @Autowired
-    private Cache<Object> cache;
-    @Autowired
-    private ConnectService connectService;
-    @Autowired
-    private SettingService settingService;
+    private final Cache<Object> cache;
+    private final ConnectService connectService;
+    private final SettingService settingService;
 
     static String prefix = "/buyer/passport/connect/connect/callback/";
 
@@ -64,7 +61,7 @@ public class ConnectUtil {
      * @param connectAuthEnum 用户枚举
      * @return 回调地址
      */
-    String getRedirectUri(ConnectAuthEnum connectAuthEnum,String callbackUrl) {
+    String getRedirectUri(ConnectAuthEnum connectAuthEnum, String callbackUrl) {
         return callbackUrl + prefix + connectAuthEnum.getName();
     }
 
@@ -79,11 +76,16 @@ public class ConnectUtil {
      * @param httpServletRequest
      * @throws IOException
      */
-    public void callback(String type, AuthCallback callback, HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse) throws IOException {
+    public void callback(
+            String type,
+            AuthCallback callback,
+            HttpServletRequest httpServletRequest,
+            HttpServletResponse httpServletResponse)
+            throws IOException {
         AuthRequest authRequest = this.getAuthRequest(type);
         AuthResponse<ConnectAuthUser> response = authRequest.login(callback);
         ResultMessage<Object> resultMessage;
-        //联合登录处理，如果响应正常，则录入响应结果到redis
+        // 联合登录处理，如果响应正常，则录入响应结果到redis
         if (response.ok()) {
             ConnectAuthUser authUser = response.getData();
             try {
@@ -93,20 +95,21 @@ public class ConnectUtil {
                 throw new ServiceException(ResultCode.ERROR, e.getMessage());
             }
         }
-        //否则录入响应结果，等待前端获取信息
+        // 否则录入响应结果，等待前端获取信息
         else {
             throw new ServiceException(ResultCode.ERROR, response.getMsg());
         }
-        //缓存写入登录结果，300秒有效
+        // 缓存写入登录结果，300秒有效
         cache.put(CachePrefix.CONNECT_RESULT.getPrefix() + callback.getCode(), resultMessage, 300L);
 
-        //登录设置
-        ConnectSetting connectSetting = JsonUtil.parseObject(settingService.get(SettingEnum.CONNECT_SETTING.name()).getSettingValue(), ConnectSetting.class);
+        // 登录设置
+        ConnectSetting connectSetting = JsonUtil.parseObject(
+                settingService.get(SettingEnum.CONNECT_SETTING.name()).getSettingValue(), ConnectSetting.class);
 
-        //跳转地址
-        String url = this.check(httpServletRequest.getHeader("user-agent")) ?
-                connectSetting.getWap() + "/pages/passport/login?state=" + callback.getCode() :
-                connectSetting.getPc() + "/login?state=" + callback.getCode();
+        // 跳转地址
+        String url = this.check(httpServletRequest.getHeader("user-agent"))
+                ? connectSetting.getWap() + "/pages/passport/login?state=" + callback.getCode()
+                : connectSetting.getPc() + "/login?state=" + callback.getCode();
 
         try {
             httpServletResponse.sendRedirect(url);
@@ -145,54 +148,67 @@ public class ConnectUtil {
         AuthRequest authRequest = null;
         switch (authInterface) {
             case WECHAT: {
-                //寻找配置
-                WechatConnectSetting wechatConnectSetting = SettingValues.require(settingService, SettingEnum.WECHAT_CONNECT, WechatConnectSetting.class);
-                //登录设置
-                ConnectSetting connectSetting = SettingValues.optional(settingService,
-                        SettingEnum.CONNECT_SETTING, ConnectSetting.class);
+                // 寻找配置
+                WechatConnectSetting wechatConnectSetting =
+                        SettingValues.require(settingService, SettingEnum.WECHAT_CONNECT, WechatConnectSetting.class);
+                // 登录设置
+                ConnectSetting connectSetting =
+                        SettingValues.optional(settingService, SettingEnum.CONNECT_SETTING, ConnectSetting.class);
 
-                for (WechatConnectSettingItem wechatConnectSettingItem : wechatConnectSetting.getWechatConnectSettingItems()) {
+                for (WechatConnectSettingItem wechatConnectSettingItem :
+                        wechatConnectSetting.getWechatConnectSettingItems()) {
                     if (wechatConnectSettingItem.getClientType().equals(ClientTypeEnum.H5.name())) {
-                        authRequest = new BaseAuthWeChatRequest(AuthConfig.builder()
-                                .clientId(wechatConnectSettingItem.getAppId())
-                                .clientSecret(wechatConnectSettingItem.getAppSecret())
-                                .redirectUri(getRedirectUri(authInterface, connectSetting.getCallbackUrl()))
-                                .build(), cache);
+                        authRequest = new BaseAuthWeChatRequest(
+                                AuthConfig.builder()
+                                        .clientId(wechatConnectSettingItem.getAppId())
+                                        .clientSecret(wechatConnectSettingItem.getAppSecret())
+                                        .redirectUri(getRedirectUri(authInterface, connectSetting.getCallbackUrl()))
+                                        .build(),
+                                cache);
                     }
                 }
                 break;
             }
             case WECHAT_PC: {
-                //寻找配置
-                WechatConnectSetting wechatConnectSetting = SettingValues.require(settingService, SettingEnum.WECHAT_CONNECT, WechatConnectSetting.class);
-                //登录设置
-                ConnectSetting connectSetting = JsonUtil.parseObject(settingService.get(SettingEnum.CONNECT_SETTING.name()).getSettingValue(), ConnectSetting.class);
-                for (WechatConnectSettingItem wechatConnectSettingItem : wechatConnectSetting.getWechatConnectSettingItems()) {
+                // 寻找配置
+                WechatConnectSetting wechatConnectSetting =
+                        SettingValues.require(settingService, SettingEnum.WECHAT_CONNECT, WechatConnectSetting.class);
+                // 登录设置
+                ConnectSetting connectSetting = JsonUtil.parseObject(
+                        settingService.get(SettingEnum.CONNECT_SETTING.name()).getSettingValue(), ConnectSetting.class);
+                for (WechatConnectSettingItem wechatConnectSettingItem :
+                        wechatConnectSetting.getWechatConnectSettingItems()) {
                     if (wechatConnectSettingItem.getClientType().equals(ClientTypeEnum.PC.name())) {
-                        authRequest = new BaseAuthWeChatPCRequest(AuthConfig.builder()
-                                .clientId(wechatConnectSettingItem.getAppId())
-                                .clientSecret(wechatConnectSettingItem.getAppSecret())
-                                .redirectUri(getRedirectUri(authInterface, connectSetting.getCallbackUrl()))
-                                .build(), cache);
+                        authRequest = new BaseAuthWeChatPCRequest(
+                                AuthConfig.builder()
+                                        .clientId(wechatConnectSettingItem.getAppId())
+                                        .clientSecret(wechatConnectSettingItem.getAppSecret())
+                                        .redirectUri(getRedirectUri(authInterface, connectSetting.getCallbackUrl()))
+                                        .build(),
+                                cache);
                     }
                 }
 
                 break;
             }
             case QQ:
-                //寻找配置
-                QQConnectSetting qqConnectSetting = SettingValues.require(settingService, SettingEnum.QQ_CONNECT, QQConnectSetting.class);
-                //登录设置
-                ConnectSetting connectSetting = JsonUtil.parseObject(settingService.get(SettingEnum.CONNECT_SETTING.name()).getSettingValue(), ConnectSetting.class);
+                // 寻找配置
+                QQConnectSetting qqConnectSetting =
+                        SettingValues.require(settingService, SettingEnum.QQ_CONNECT, QQConnectSetting.class);
+                // 登录设置
+                ConnectSetting connectSetting = JsonUtil.parseObject(
+                        settingService.get(SettingEnum.CONNECT_SETTING.name()).getSettingValue(), ConnectSetting.class);
                 for (QQConnectSettingItem qqConnectSettingItem : qqConnectSetting.getQqConnectSettingItemList()) {
                     if (qqConnectSettingItem.getClientType().equals(ClientTypeEnum.PC.name())) {
-                        authRequest = new BaseAuthQQRequest(AuthConfig.builder()
-                                .clientId(qqConnectSettingItem.getAppId())
-                                .clientSecret(qqConnectSettingItem.getAppKey())
-                                .redirectUri(getRedirectUri(authInterface, connectSetting.getCallbackUrl()))
-                                //这里qq获取unionid 需要配置为true，详情可以查阅属性说明，内部有帮助文档
-                                .unionId(true)
-                                .build(), cache);
+                        authRequest = new BaseAuthQQRequest(
+                                AuthConfig.builder()
+                                        .clientId(qqConnectSettingItem.getAppId())
+                                        .clientSecret(qqConnectSettingItem.getAppKey())
+                                        .redirectUri(getRedirectUri(authInterface, connectSetting.getCallbackUrl()))
+                                        // 这里qq获取unionid 需要配置为true，详情可以查阅属性说明，内部有帮助文档
+                                        .unionId(true)
+                                        .build(),
+                                cache);
                     }
                 }
 
@@ -216,13 +232,14 @@ public class ConnectUtil {
             + "|s(ymbian|eries60|amsung)|p(laybook|alm|rofile/midp"
             + "|laystation portable)|nokia|fennec|htc[-_]"
             + "|mobile|up.browser|[1-4][0-9]{2}x[1-4][0-9]{2})\\b";
-    static String tableReg = "\\b(ipad|tablet|(Nexus 7)|up.browser"
-            + "|[1-4][0-9]{2}x[1-4][0-9]{2})\\b";
+
+    static String tableReg = "\\b(ipad|tablet|(Nexus 7)|up.browser" + "|[1-4][0-9]{2}x[1-4][0-9]{2})\\b";
 
     /**
      * 移动设备正则匹配：手机端、平板
      */
     static Pattern phonePat = Pattern.compile(phoneReg, Pattern.CASE_INSENSITIVE);
+
     static Pattern tablePat = Pattern.compile(tableReg, Pattern.CASE_INSENSITIVE);
 
     /**
@@ -236,7 +253,7 @@ public class ConnectUtil {
         if (null == userAgent) {
             userAgent = "";
         }
-        //匹配
+        // 匹配
         Matcher matcherPhone = phonePat.matcher(userAgent);
         Matcher matcherTable = tablePat.matcher(userAgent);
         if (matcherPhone.find() || matcherTable.find()) {

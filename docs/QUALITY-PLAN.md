@@ -45,6 +45,11 @@ JDK 25 工具链验证结论（踩坑记录）：
 - 覆盖率爬坡：预算只防下降，S4 再设「核心域 ≥60%」并逐 sprint 抬升；
 - `MODULES` 名单硬编码：新增模块时要记得加进脚本（已写注释）。
 
+**SpotBugs 基线口径调整**：`EI_EXPOSE_REP2`（构造器把入参存进字段）改为**全局排除**。
+原因不是嫌吵，而是构造器注入改造后这类告警变成系统性误报——Service/Mapper/Cache 都是容器共享单例，
+`this.x = x` 就是设计意图。注意只排除"存入"方向；`EI_EXPOSE_REP`（getter 直接返回内部集合）
+仍只在 entity 包排除，业务类里的真实泄漏保留。基线 SpotBugs 342 → **223**，属于口径变化，不是修了 bug。
+
 基线里的真问题（S1 起逐步修）：
 
 - `NP_NULL_ON_SOME_PATH_FROM_RETURN_VALUE` **29** 条：NPE 风险；
@@ -66,7 +71,8 @@ JDK 25 工具链验证结论（踩坑记录）：
 | wechat / system / store / permission / live | 5 个域合计 **34 文件 / 105 字段** 完成（同批推进；都没有显式构造器与 DI 懒初始化，纯机械替换） |
 | payment / appointment / wallet / procurement / im / verification / sms / wxchannels / message / page / stock / system | 12 个域合计 **51 文件 / 170 字段** 完成（同上，先扫过懒初始化，命中的都是业务判空） |
 | promotion | **20 文件 / 91 字段** 完成；`AbstractPromotionsServiceImpl` 抽象基类保留字段注入（子类无法自动转发 super 参数，需另行设计），`LotteryServiceImpl` 保留构造器上的 `@Autowired`（两个构造器，必须显式指定） |
-| 全仓库 @Autowired | 1521 → **1023** |
+| connect / finance / file / search / logistics | 5 个域合计 **7 文件 / 20 字段** 完成；`GoodsSearchServiceImpl` 手写构造器扩到 5 参，`Kdniao/Kuaidi100Plugin` 去掉单构造器上多余的 `@Autowired` |
+| 全仓库 @Autowired | 1521 → **1000** |
 
 ### S1 进度：goods 域
 

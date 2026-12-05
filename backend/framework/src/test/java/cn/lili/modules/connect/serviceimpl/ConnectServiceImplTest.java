@@ -1,24 +1,22 @@
 package cn.lili.modules.connect.serviceimpl;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.filter.XssHttpServletRequestWrapper;
 import cn.lili.modules.connect.entity.dto.WechatMPLoginParams;
 import jakarta.servlet.http.HttpServletRequest;
-import org.junit.jupiter.api.Test;
-
-import javax.crypto.Cipher;
-import javax.crypto.spec.IvParameterSpec;
-import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.Base64;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
+import javax.crypto.Cipher;
+import javax.crypto.spec.IvParameterSpec;
+import javax.crypto.spec.SecretKeySpec;
+import org.junit.jupiter.api.Test;
 
 /**
  * 微信小程序登录解密回归测试，覆盖真实 XSS 清洗链路及非法授权失败行为。
@@ -28,7 +26,7 @@ import static org.mockito.Mockito.when;
  */
 class ConnectServiceImplTest {
 
-    private final ConnectServiceImpl service = new ConnectServiceImpl();
+    private final ConnectServiceImpl service = new ConnectServiceImpl(null, null, null, null, null, null);
 
     /**
      * 验证未经 HTML 转义的标准 Base64 授权数据仍可解密。
@@ -59,8 +57,9 @@ class ConnectServiceImplTest {
         String iv = keyBase64;
         Cipher cipher = Cipher.getInstance("AES/CBC/PKCS5Padding");
         cipher.init(Cipher.ENCRYPT_MODE, new SecretKeySpec(key, "AES"), new IvParameterSpec(key));
-        String data = Base64.getEncoder().encodeToString(cipher.doFinal(
-                "{\"purePhoneNumber\":\"13800138000\"}".getBytes(StandardCharsets.UTF_8)));
+        String data = Base64.getEncoder()
+                .encodeToString(
+                        cipher.doFinal("{\"purePhoneNumber\":\"13800138000\"}".getBytes(StandardCharsets.UTF_8)));
         if (filter) {
             HttpServletRequest request = mock(HttpServletRequest.class);
             when(request.getParameter("encryptedData")).thenReturn(data);
@@ -74,7 +73,9 @@ class ConnectServiceImplTest {
             data = filteredData;
             iv = filteredIv;
         }
-        assertEquals("13800138000", service.getUserInfo(data, keyBase64, iv).path("purePhoneNumber").asString());
+        assertEquals(
+                "13800138000",
+                service.getUserInfo(data, keyBase64, iv).path("purePhoneNumber").asString());
     }
 
     /**
@@ -82,8 +83,12 @@ class ConnectServiceImplTest {
      */
     @Test
     void rejectsEncodedScript() {
-        ServiceException exception = assertThrows(ServiceException.class, () -> service.getUserInfo(
-                "&lt;script&gt;alert(1)&lt;/script&gt;", "AAAAAAAAAAAAAAAAAAAAAA==", "AAAAAAAAAAAAAAAAAAAAAA=="));
+        ServiceException exception = assertThrows(
+                ServiceException.class,
+                () -> service.getUserInfo(
+                        "&lt;script&gt;alert(1)&lt;/script&gt;",
+                        "AAAAAAAAAAAAAAAAAAAAAA==",
+                        "AAAAAAAAAAAAAAAAAAAAAA=="));
         assertEquals(ResultCode.USER_CONNECT_ERROR, exception.getResultCode());
     }
 
@@ -93,11 +98,12 @@ class ConnectServiceImplTest {
     @Test
     void rejectsInvalidParameters() {
         String valid = "AAAAAAAAAAAAAAAAAAAAAA==";
-        String[][] inputs = {{null, valid, valid}, {valid, "invalid&", valid},
-                {valid, valid, "invalid&"}, {valid, valid, valid}};
+        String[][] inputs = {
+            {null, valid, valid}, {valid, "invalid&", valid}, {valid, valid, "invalid&"}, {valid, valid, valid}
+        };
         for (String[] input : inputs) {
-            ServiceException exception = assertThrows(ServiceException.class,
-                    () -> service.getUserInfo(input[0], input[1], input[2]));
+            ServiceException exception =
+                    assertThrows(ServiceException.class, () -> service.getUserInfo(input[0], input[1], input[2]));
             assertEquals(ResultCode.USER_CONNECT_ERROR, exception.getResultCode());
         }
     }
@@ -110,7 +116,8 @@ class ConnectServiceImplTest {
         WechatMPLoginParams params = new WechatMPLoginParams();
         params.setEncryptedData("invalid&");
         params.setIv("AAAAAAAAAAAAAAAAAAAAAA==");
-        ServiceException exception = assertThrows(ServiceException.class,
+        ServiceException exception = assertThrows(
+                ServiceException.class,
                 () -> service.phoneMpBindAndLogin("AAAAAAAAAAAAAAAAAAAAAA==", params, "openid", "unionid"));
         assertEquals(ResultCode.USER_CONNECT_ERROR, exception.getResultCode());
     }

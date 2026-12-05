@@ -20,6 +20,19 @@
     </Match>
 
     <!--
+        EI_EXPOSE_REP2（构造器把入参存进字段）对**所有类**排除：
+        构造器注入改造后，Service/Mapper/Cache 这类协作者都是容器里的共享单例，
+        `this.x = x` 本来就是设计意图；SpotBugs 逐条报「存了外部可变对象」是系统性误报。
+        实测：goods/statistics/promotion 迁移后每批都会新增若干条，纯噪音。
+
+        注意只排除 REP2（存入方向）；EI_EXPOSE_REP（getter 把内部集合直接返回）
+        仍然只在 entity 包排除，业务类里的真实泄漏保留。
+    -->
+    <Match>
+        <Bug pattern="EI_EXPOSE_REP2"/>
+    </Match>
+
+    <!--
         EQ_OVERRIDING_EQUALS_NOT_SYMMETRIC（58 条）是 Lombok 的误报，不是真问题：
         这些类都是 `@Data + @EqualsAndHashCode(callSuper = false)` 的数据载体，
         Lombok 生成的 equals 里带 canEqual 检查——`javap` 确认父子类都有 canEqual，

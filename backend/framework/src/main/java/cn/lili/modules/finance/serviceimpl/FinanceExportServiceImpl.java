@@ -35,9 +35,6 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import jakarta.servlet.http.HttpServletResponse;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-
 import java.io.ByteArrayOutputStream;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
@@ -48,6 +45,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
 
 /**
  * 财务导出服务实现。
@@ -58,20 +57,17 @@ import java.util.zip.ZipOutputStream;
  * 结算单数据复用独立查询组件，避免导出与结算业务服务相互依赖。
  */
 @Service
+@RequiredArgsConstructor
 public class FinanceExportServiceImpl implements FinanceExportService {
 
     /** 分页查询每批条数，用于流式写入 Excel，避免一次性加载全表 */
     private static final int BATCH_SIZE = 1000;
-    @Autowired
-    private BillQuerySupport billQueries;
-    @Autowired
-    private StoreFlowService storeFlowService;
-    @Autowired
-    private OrderService orderService;
-    @Autowired
-    private RefundLogService refundLogService;
-    @Autowired
-    private WalletLogService walletLogService;
+
+    private final BillQuerySupport billQueries;
+    private final StoreFlowService storeFlowService;
+    private final OrderService orderService;
+    private final RefundLogService refundLogService;
+    private final WalletLogService walletLogService;
 
     @Override
     public void exportBill(HttpServletResponse response, String billId) {
@@ -104,8 +100,13 @@ public class FinanceExportServiceImpl implements FinanceExportService {
             writer.writeHeadRow(List.of("账单号", "生成时间", "结算开始", "结算结束", "店铺", "结算金额", "状态"));
             List<List<Object>> rows = new ArrayList<>();
             for (BillListVO vo : all) {
-                rows.add(List.of(vo.getSn(), formatDate(vo.getCreateTime()), formatDate(vo.getStartTime()),
-                        formatDate(vo.getEndTime()), vo.getStoreName(), vo.getBillPrice(),
+                rows.add(List.of(
+                        vo.getSn(),
+                        formatDate(vo.getCreateTime()),
+                        formatDate(vo.getStartTime()),
+                        formatDate(vo.getEndTime()),
+                        vo.getStoreName(),
+                        vo.getBillPrice(),
                         billStatusText(vo.getBillStatus())));
             }
             writer.write(rows, false);
@@ -120,7 +121,8 @@ public class FinanceExportServiceImpl implements FinanceExportService {
         FinanceExportHelper.checkRowLimit(billIds.size());
         try {
             response.setContentType("application/zip");
-            response.setHeader("Content-Disposition",
+            response.setHeader(
+                    "Content-Disposition",
                     "attachment;filename=" + URLEncoder.encode("结算单批量下载", StandardCharsets.UTF_8) + ".zip");
             ZipOutputStream zipOut = new ZipOutputStream(response.getOutputStream());
             for (String id : billIds) {
@@ -148,8 +150,8 @@ public class FinanceExportServiceImpl implements FinanceExportService {
         FinanceExportHelper.checkRowLimit(total);
         FinanceExportHelper.writeExcel(response, "支付流水", writer -> {
             writer.setSheet("支付流水");
-            writer.writeHeadRow(List.of("订单号", "交易号", "店铺", "会员", "支付方式", "实付金额",
-                    "支付时间", "第三方流水", "支付交易号", "客户端", "订单类型"));
+            writer.writeHeadRow(
+                    List.of("订单号", "交易号", "店铺", "会员", "支付方式", "实付金额", "支付时间", "第三方流水", "支付交易号", "客户端", "订单类型"));
             int pageNumber = 1;
             while (true) {
                 PageVO pageVO = new PageVO();
@@ -161,9 +163,18 @@ public class FinanceExportServiceImpl implements FinanceExportService {
                 }
                 List<List<Object>> rows = new ArrayList<>();
                 for (PaymentLog log : page.getRecords()) {
-                    rows.add(List.of(log.getSn(), log.getTradeSn(), log.getStoreName(), log.getMemberName(),
-                            log.getPaymentMethod(), log.getFlowPrice(), log.getPaymentTime(),
-                            log.getReceivableNo(), log.getPayOrderNo(), log.getClientType(), log.getOrderType()));
+                    rows.add(List.of(
+                            log.getSn(),
+                            log.getTradeSn(),
+                            log.getStoreName(),
+                            log.getMemberName(),
+                            log.getPaymentMethod(),
+                            log.getFlowPrice(),
+                            log.getPaymentTime(),
+                            log.getReceivableNo(),
+                            log.getPayOrderNo(),
+                            log.getClientType(),
+                            log.getOrderType()));
                 }
                 writer.write(rows, false);
                 if (page.getCurrent() >= page.getPages()) {
@@ -180,8 +191,8 @@ public class FinanceExportServiceImpl implements FinanceExportService {
         FinanceExportHelper.checkRowLimit(total);
         FinanceExportHelper.writeExcel(response, "退款流水", writer -> {
             writer.setSheet("退款流水");
-            writer.writeHeadRow(List.of("售后单号", "订单号", "会员ID", "退款金额", "支付金额",
-                    "是否已退款", "退款方式", "第三方流水", "退款请求流水", "创建时间"));
+            writer.writeHeadRow(
+                    List.of("售后单号", "订单号", "会员ID", "退款金额", "支付金额", "是否已退款", "退款方式", "第三方流水", "退款请求流水", "创建时间"));
             int pageNumber = 1;
             while (true) {
                 PageVO pageVO = new PageVO();
@@ -193,9 +204,16 @@ public class FinanceExportServiceImpl implements FinanceExportService {
                 }
                 List<List<Object>> rows = new ArrayList<>();
                 for (RefundLog log : page.getRecords()) {
-                    rows.add(List.of(log.getAfterSaleNo(), log.getOrderSn(), log.getMemberId(),
-                            log.getTotalAmount(), log.getPayPrice(), log.getIsRefund(),
-                            log.getPaymentName(), log.getPaymentReceivableNo(), log.getOutOrderNo(),
+                    rows.add(List.of(
+                            log.getAfterSaleNo(),
+                            log.getOrderSn(),
+                            log.getMemberId(),
+                            log.getTotalAmount(),
+                            log.getPayPrice(),
+                            log.getIsRefund(),
+                            log.getPaymentName(),
+                            log.getPaymentReceivableNo(),
+                            log.getOutOrderNo(),
                             log.getCreateTime()));
                 }
                 writer.write(rows, false);
@@ -208,8 +226,8 @@ public class FinanceExportServiceImpl implements FinanceExportService {
     }
 
     @Override
-    public void exportWalletLog(HttpServletResponse response, String memberId, String memberName,
-                                String startDate, String endDate) {
+    public void exportWalletLog(
+            HttpServletResponse response, String memberId, String memberName, String startDate, String endDate) {
         DepositQueryVO query = new DepositQueryVO(memberId, memberName, startDate, endDate);
         LambdaQueryWrapper<WalletLog> wrapper = buildWalletWrapper(query);
         long total = walletLogService.count(wrapper);
@@ -226,8 +244,12 @@ public class FinanceExportServiceImpl implements FinanceExportService {
                 }
                 List<List<Object>> rows = new ArrayList<>();
                 for (WalletLog log : result.getRecords()) {
-                    rows.add(List.of(log.getMemberName(), log.getMoney(), log.getServiceType(),
-                            log.getDetail(), log.getCreateTime()));
+                    rows.add(List.of(
+                            log.getMemberName(),
+                            log.getMoney(),
+                            log.getServiceType(),
+                            log.getDetail(),
+                            log.getCreateTime()));
                 }
                 writer.write(rows, false);
                 if (result.getCurrent() >= result.getPages()) {
@@ -245,8 +267,9 @@ public class FinanceExportServiceImpl implements FinanceExportService {
         FinanceExportHelper.checkRowLimit(total);
         FinanceExportHelper.writeExcel(response, "店铺流水", writer -> {
             writer.setSheet("店铺流水");
-            writer.writeHeadRow(List.of("时间", "类型", "订单号", "售后单号", "店铺", "商品", "数量",
-                    "实付", "礼品卡补贴", "结算基数", "佣金", "券补贴", "分销", "应结", "支付方式", "第三方流水"));
+            writer.writeHeadRow(List.of(
+                    "时间", "类型", "订单号", "售后单号", "店铺", "商品", "数量", "实付", "礼品卡补贴", "结算基数", "佣金", "券补贴", "分销", "应结", "支付方式",
+                    "第三方流水"));
             int pageNumber = 1;
             while (true) {
                 PageVO pageVO = new PageVO();
@@ -259,11 +282,23 @@ public class FinanceExportServiceImpl implements FinanceExportService {
                 }
                 List<List<Object>> rows = new ArrayList<>();
                 for (StoreFlow flow : result.getRecords()) {
-                    rows.add(List.of(flow.getCreateTime(), flow.getFlowType(), flow.getOrderSn(),
-                            flow.getRefundSn(), flow.getStoreName(), flow.getGoodsName(), flow.getNum(),
-                            flow.getFinalPrice(), flow.getGiftCardSubsidyPrice(), flow.getSettlementBasePrice(),
-                            flow.getCommissionPrice(), flow.getSiteCouponCommission(), flow.getDistributionRebate(),
-                            flow.getBillPrice(), flow.getPaymentName(), flow.getTransactionId()));
+                    rows.add(List.of(
+                            flow.getCreateTime(),
+                            flow.getFlowType(),
+                            flow.getOrderSn(),
+                            flow.getRefundSn(),
+                            flow.getStoreName(),
+                            flow.getGoodsName(),
+                            flow.getNum(),
+                            flow.getFinalPrice(),
+                            flow.getGiftCardSubsidyPrice(),
+                            flow.getSettlementBasePrice(),
+                            flow.getCommissionPrice(),
+                            flow.getSiteCouponCommission(),
+                            flow.getDistributionRebate(),
+                            flow.getBillPrice(),
+                            flow.getPaymentName(),
+                            flow.getTransactionId()));
                 }
                 writer.write(rows, false);
                 if (result.getCurrent() >= result.getPages()) {
@@ -333,8 +368,10 @@ public class FinanceExportServiceImpl implements FinanceExportService {
     private void writePayFlowSheet(ExcelWriter writer, Bill bill) {
         writer.setSheet("入账订单");
         configureFlowHeaders(writer, false);
-        List<StoreFlowPayDownloadVO> list = storeFlowService.getStoreFlowPayDownloadVO(
-                StoreFlowQueryDTO.builder().type(FlowTypeEnum.PAY.name()).bill(bill).build());
+        List<StoreFlowPayDownloadVO> list = storeFlowService.getStoreFlowPayDownloadVO(StoreFlowQueryDTO.builder()
+                .type(FlowTypeEnum.PAY.name())
+                .bill(bill)
+                .build());
         FinanceExportHelper.checkRowLimit(list.size());
         writer.write(list, true);
         writer.setOnlyAlias(true);
@@ -344,8 +381,10 @@ public class FinanceExportServiceImpl implements FinanceExportService {
     private void writeRefundFlowSheet(ExcelWriter writer, Bill bill) {
         writer.setSheet("退款订单");
         configureFlowHeaders(writer, true);
-        List<StoreFlowRefundDownloadVO> list = storeFlowService.getStoreFlowRefundDownloadVO(
-                StoreFlowQueryDTO.builder().type(FlowTypeEnum.REFUND.name()).bill(bill).build());
+        List<StoreFlowRefundDownloadVO> list = storeFlowService.getStoreFlowRefundDownloadVO(StoreFlowQueryDTO.builder()
+                .type(FlowTypeEnum.REFUND.name())
+                .bill(bill)
+                .build());
         FinanceExportHelper.checkRowLimit(list.size());
         writer.write(list, true);
         writer.setOnlyAlias(true);
@@ -388,7 +427,8 @@ public class FinanceExportServiceImpl implements FinanceExportService {
     private LambdaQueryWrapper<WalletLog> buildWalletWrapper(DepositQueryVO query) {
         LambdaQueryWrapper<WalletLog> wrapper = Wrappers.lambdaQuery();
         wrapper.eq(CharSequenceUtil.isNotEmpty(query.getMemberId()), WalletLog::getMemberId, query.getMemberId());
-        wrapper.like(CharSequenceUtil.isNotEmpty(query.getMemberName()), WalletLog::getMemberName, query.getMemberName());
+        wrapper.like(
+                CharSequenceUtil.isNotEmpty(query.getMemberName()), WalletLog::getMemberName, query.getMemberName());
         if (CharSequenceUtil.isNotEmpty(query.getStartDate()) && CharSequenceUtil.isNotEmpty(query.getEndDate())) {
             wrapper.between(WalletLog::getCreateTime, query.getStartDate(), query.getEndDate());
         } else if (CharSequenceUtil.isNotEmpty(query.getStartDate())) {
@@ -407,7 +447,8 @@ public class FinanceExportServiceImpl implements FinanceExportService {
         wrapper.eq(CharSequenceUtil.isNotEmpty(params.getFlowType()), StoreFlow::getFlowType, params.getFlowType());
         if (params.getStartTime() != null && params.getEndTime() != null) {
             wrapper.between(StoreFlow::getCreateTime, params.getStartTime(), params.getEndTime());
-        } else if (CharSequenceUtil.isNotEmpty(params.getStartDate()) && CharSequenceUtil.isNotEmpty(params.getEndDate())) {
+        } else if (CharSequenceUtil.isNotEmpty(params.getStartDate())
+                && CharSequenceUtil.isNotEmpty(params.getEndDate())) {
             wrapper.between(StoreFlow::getCreateTime, params.getStartDate(), params.getEndDate());
         }
         wrapper.orderByDesc(StoreFlow::getCreateTime);

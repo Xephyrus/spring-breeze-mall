@@ -1,5 +1,11 @@
 package cn.lili.it.search;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
 import cn.lili.cache.Cache;
 import cn.lili.modules.goods.config.GoodsSearchParamRebuildConfig;
 import cn.lili.modules.goods.entity.dos.Category;
@@ -21,6 +27,10 @@ import com.baomidou.mybatisplus.extension.plugins.MybatisPlusInterceptor;
 import com.baomidou.mybatisplus.extension.plugins.inner.PaginationInnerInterceptor;
 import com.baomidou.mybatisplus.spring.MybatisSqlSessionFactoryBean;
 import com.zaxxer.hikari.HikariDataSource;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.TimeUnit;
+import javax.sql.DataSource;
 import org.apache.ibatis.session.SqlSessionFactory;
 import org.apache.ibatis.type.JdbcType;
 import org.mybatis.spring.SqlSessionTemplate;
@@ -35,17 +45,6 @@ import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
-
-import javax.sql.DataSource;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.concurrent.TimeUnit;
-
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 /**
  * 搜索 IT 最小 Spring 上下文：真实 MyBatis-Plus + MySQL，Redis 用内存替身。
@@ -84,8 +83,8 @@ class SearchMysqlITConfig {
     SqlSessionFactory sqlSessionFactory(DataSource dataSource, MyMetaObjectHandler metaObjectHandler) throws Exception {
         MybatisSqlSessionFactoryBean factoryBean = new MybatisSqlSessionFactoryBean();
         factoryBean.setDataSource(dataSource);
-        factoryBean.setMapperLocations(new PathMatchingResourcePatternResolver()
-                .getResources("classpath*:mapper/**/*.xml"));
+        factoryBean.setMapperLocations(
+                new PathMatchingResourcePatternResolver().getResources("classpath*:mapper/**/*.xml"));
         MybatisPlusInterceptor interceptor = new MybatisPlusInterceptor();
         interceptor.addInnerInterceptor(new PaginationInnerInterceptor(DbType.MYSQL));
         factoryBean.setPlugins(interceptor);
@@ -232,8 +231,9 @@ class SearchMysqlITConfig {
     @Bean
     GoodsSkuService goodsSkuService(GoodsSkuMapper goodsSkuMapper) {
         GoodsSkuService goodsSkuService = mock(GoodsSkuService.class);
-        when(goodsSkuService.getGoodsSkuDTOByPage(any(), any())).thenAnswer(invocation ->
-                goodsSkuMapper.queryByParams(invocation.getArgument(0), invocation.getArgument(1)));
+        when(goodsSkuService.getGoodsSkuDTOByPage(any(), any()))
+                .thenAnswer(invocation ->
+                        goodsSkuMapper.queryByParams(invocation.getArgument(0), invocation.getArgument(1)));
         return goodsSkuService;
     }
 
@@ -249,13 +249,14 @@ class SearchMysqlITConfig {
      * @return 使用测试依赖的商品搜索服务
      */
     @Bean
-    GoodsSearchServiceImpl goodsSearchService(GoodsSkuService goodsSkuService,
-                                              GoodsSkuMapper goodsSkuMapper,
-                                              GoodsSearchParamMapper goodsSearchParamMapper,
-                                              CategoryService categoryService,
-                                              PromotionService promotionService,
-                                              PromotionGoodsService promotionGoodsService) {
-        GoodsSearchServiceImpl service = new GoodsSearchServiceImpl(goodsSkuService);
+    GoodsSearchServiceImpl goodsSearchService(
+            GoodsSkuService goodsSkuService,
+            GoodsSkuMapper goodsSkuMapper,
+            GoodsSearchParamMapper goodsSearchParamMapper,
+            CategoryService categoryService,
+            PromotionService promotionService,
+            PromotionGoodsService promotionGoodsService) {
+        GoodsSearchServiceImpl service = new GoodsSearchServiceImpl(goodsSkuService, null, null, null, null);
         ReflectionTestUtils.setField(service, "goodsSkuMapper", goodsSkuMapper);
         ReflectionTestUtils.setField(service, "goodsSearchParamMapper", goodsSearchParamMapper);
         ReflectionTestUtils.setField(service, "categoryService", categoryService);

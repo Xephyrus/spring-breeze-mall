@@ -1,15 +1,15 @@
 package cn.lili.modules.file.service;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 import cn.lili.common.properties.LocalFileProperties;
 import cn.lili.modules.file.entity.enums.OssEnum;
 import cn.lili.modules.system.entity.dto.OssSetting;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-
 class FileUrlServiceTest {
 
-    private final FileUrlService fileUrlService = new FileUrlService();
+    private final FileUrlService fileUrlService = new FileUrlService(null, null);
 
     /**
      * 验证关闭CDN时保留原始文件地址。
@@ -36,7 +36,8 @@ class FileUrlServiceTest {
         setting.setCdnEnabled(true);
         setting.setCdnUrlPrefix("https://cdn.example.com/assets/");
 
-        assertEquals("https://cdn.example.com/assets/files/MANAGER/a.png?x=1",
+        assertEquals(
+                "https://cdn.example.com/assets/files/MANAGER/a.png?x=1",
                 fileUrlService.toPublicUrl("/files/MANAGER/a.png?x=1", setting));
     }
 
@@ -52,7 +53,8 @@ class FileUrlServiceTest {
         setting.setCdnEnabled(true);
         setting.setCdnUrlPrefix("https://img.example.com");
 
-        assertEquals("https://img.example.com/goods/a.png",
+        assertEquals(
+                "https://img.example.com/goods/a.png",
                 fileUrlService.toPublicUrl("https://demo-bucket.oss-cn-hangzhou.aliyuncs.com/goods/a.png", setting));
     }
 
@@ -68,7 +70,8 @@ class FileUrlServiceTest {
         setting.setCdnEnabled(true);
         setting.setCdnUrlPrefix("https://cdn.example.com");
 
-        assertEquals("https://cdn.example.com/goods/a.png",
+        assertEquals(
+                "https://cdn.example.com/goods/a.png",
                 fileUrlService.toPublicUrl("https://demo-123.cos.ap-shanghai.myqcloud.com/goods/a.png", setting));
     }
 
@@ -83,9 +86,11 @@ class FileUrlServiceTest {
         setting.setCdnEnabled(true);
         setting.setCdnUrlPrefix("https://cdn.example.com");
 
-        assertEquals("<p><img src=\"https://cdn.example.com/files/article/a.png\"></p>",
+        assertEquals(
+                "<p><img src=\"https://cdn.example.com/files/article/a.png\"></p>",
                 fileUrlService.rewriteText("<p><img src=\"/files/article/a.png\"></p>", setting));
-        assertEquals("{\"image\":\"https://cdn.example.com/files/page/a.png\"}",
+        assertEquals(
+                "{\"image\":\"https://cdn.example.com/files/page/a.png\"}",
                 fileUrlService.rewriteText("{\"image\":\"/files/page/a.png\"}", setting));
     }
 
@@ -102,15 +107,15 @@ class FileUrlServiceTest {
         setting.setLocalFileUrlPrefix("/files");
         setting.setCdnEnabled(false);
 
-        FileUrlService service = new FileUrlService();
+        FileUrlService service = new FileUrlService(null, null);
         LocalFileProperties properties = new LocalFileProperties();
         properties.setPublicBaseUrl("http://127.0.0.1:8888");
         setField(service, "localFileProperties", properties);
 
-        assertEquals("http://127.0.0.1:8888/files/MANAGER/a.png",
-                service.toPublicUrl("/files/MANAGER/a.png", setting));
+        assertEquals("http://127.0.0.1:8888/files/MANAGER/a.png", service.toPublicUrl("/files/MANAGER/a.png", setting));
         // 已带域名的地址不重复拼接
-        assertEquals("https://cdn.example.com/files/a.png",
+        assertEquals(
+                "https://cdn.example.com/files/a.png",
                 service.toPublicUrl("https://cdn.example.com/files/a.png", setting));
         // 非本地前缀的普通路径不动
         assertEquals("goods/a.png", service.toPublicUrl("goods/a.png", setting));

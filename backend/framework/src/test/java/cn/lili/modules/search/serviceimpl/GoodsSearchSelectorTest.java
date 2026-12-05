@@ -1,5 +1,16 @@
 package cn.lili.modules.search.serviceimpl;
 
+import static cn.lili.modules.search.serviceimpl.GoodsSearchTestFixtures.buildSharedWhere;
+import static cn.lili.modules.search.serviceimpl.GoodsSearchTestFixtures.countOccurrences;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.goods.entity.dos.Category;
 import cn.lili.modules.goods.entity.dto.GoodsSearchParamFacetRow;
@@ -13,29 +24,17 @@ import cn.lili.modules.search.entity.dto.GoodsSearchDTO;
 import cn.lili.modules.search.entity.dto.ParamOptions;
 import cn.lili.modules.search.entity.dto.SelectorOptions;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
-import org.springframework.test.util.ReflectionTestUtils;
-
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-
-import static cn.lili.modules.search.serviceimpl.GoodsSearchTestFixtures.buildSharedWhere;
-import static cn.lili.modules.search.serviceimpl.GoodsSearchTestFixtures.countOccurrences;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyList;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.spy;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.springframework.test.util.ReflectionTestUtils;
 
 /**
  * 商品搜索筛选聚合回归测试，验证公共条件复用、参数维度排序及品牌和分类映射；不连接真实数据库。
@@ -59,7 +58,7 @@ class GoodsSearchSelectorTest {
         when(goodsSkuMapper.selectSelectorBrands(any())).thenReturn(Collections.emptyList());
         when(goodsSkuMapper.selectSelectorCategoryPaths(any())).thenReturn(Collections.emptyList());
         when(goodsSearchParamMapper.selectSelectorParams(any(), any())).thenReturn(Collections.emptyList());
-        service = new GoodsSearchServiceImpl(goodsSkuService);
+        service = new GoodsSearchServiceImpl(goodsSkuService, null, null, null, null);
         ReflectionTestUtils.setField(service, "goodsSkuMapper", goodsSkuMapper);
         ReflectionTestUtils.setField(service, "goodsSearchParamMapper", goodsSearchParamMapper);
         ReflectionTestUtils.setField(service, "categoryService", categoryService);
@@ -110,8 +109,10 @@ class GoodsSearchSelectorTest {
 
         ArgumentCaptor<List<String>> excludeCaptor = ArgumentCaptor.forClass(List.class);
         verify(goodsSearchParamMapper).selectSelectorParams(any(), excludeCaptor.capture());
-        Assertions.assertTrue(excludeCaptor.getValue() == null || excludeCaptor.getValue().isEmpty());
-        Assertions.assertTrue(selectorParamSql().contains("<if test=\"excludeNames != null and excludeNames.size() > 0\">"));
+        Assertions.assertTrue(
+                excludeCaptor.getValue() == null || excludeCaptor.getValue().isEmpty());
+        Assertions.assertTrue(
+                selectorParamSql().contains("<if test=\"excludeNames != null and excludeNames.size() > 0\">"));
         Assertions.assertTrue(selectorParamSql().contains("NOT IN"));
         Assertions.assertTrue(selectorParamSql().contains("MIN(p.param_sort) IS NULL"));
     }
@@ -134,16 +135,16 @@ class GoodsSearchSelectorTest {
      */
     @Test
     void getSelectorPushdownPutsNullParamSortDimensionLast() {
-        when(goodsSearchParamMapper.selectSelectorParams(any(), any())).thenReturn(List.of(
-                facetRow("颜色", "黑色", null),
-                facetRow("内存", "16G", 2),
-                facetRow("内存", "8G", 2)
-        ));
+        when(goodsSearchParamMapper.selectSelectorParams(any(), any()))
+                .thenReturn(List.of(facetRow("颜色", "黑色", null), facetRow("内存", "16G", 2), facetRow("内存", "8G", 2)));
 
         GoodsRelatedInfo result = service.getSelector(new GoodsSearchDTO(), new PageVO());
 
-        Assertions.assertEquals(List.of("内存", "颜色"), result.getParamOptions().stream().map(ParamOptions::getKey).toList());
-        Assertions.assertEquals(List.of("16G", "8G"), result.getParamOptions().get(0).getValues());
+        Assertions.assertEquals(
+                List.of("内存", "颜色"),
+                result.getParamOptions().stream().map(ParamOptions::getKey).toList());
+        Assertions.assertEquals(
+                List.of("16G", "8G"), result.getParamOptions().get(0).getValues());
     }
 
     /**
@@ -193,7 +194,8 @@ class GoodsSearchSelectorTest {
         brandRow.setBrandLogo("logo.png");
         when(goodsSkuMapper.selectSelectorBrands(any())).thenReturn(List.of(brandRow));
 
-        List<SelectorOptions> brands = service.getSelector(new GoodsSearchDTO(), new PageVO()).getBrands();
+        List<SelectorOptions> brands =
+                service.getSelector(new GoodsSearchDTO(), new PageVO()).getBrands();
 
         Assertions.assertEquals(1, brands.size());
         Assertions.assertEquals("brand-1", brands.get(0).getValue());
@@ -224,8 +226,8 @@ class GoodsSearchSelectorTest {
      */
     private String brandSelectorSql() {
         try {
-            return GoodsSkuMapper.class.getMethod("selectSelectorBrands",
-                            com.baomidou.mybatisplus.core.conditions.Wrapper.class)
+            return GoodsSkuMapper.class
+                    .getMethod("selectSelectorBrands", com.baomidou.mybatisplus.core.conditions.Wrapper.class)
                     .getAnnotation(org.apache.ibatis.annotations.Select.class)
                     .value()[0];
         } catch (NoSuchMethodException e) {

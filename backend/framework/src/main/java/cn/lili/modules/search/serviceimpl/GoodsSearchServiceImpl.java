@@ -3,9 +3,9 @@ package cn.lili.modules.search.serviceimpl;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.PromotionTypeEnum;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.StringUtils;
 import cn.lili.common.vo.PageVO;
-import cn.lili.mybatis.util.PageUtil;
 import cn.lili.modules.goods.entity.dos.Category;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.entity.dto.GoodsParamsItemDTO;
@@ -26,13 +26,10 @@ import cn.lili.modules.search.entity.dto.GoodsSearchDTO;
 import cn.lili.modules.search.entity.dto.ParamOptions;
 import cn.lili.modules.search.entity.dto.SelectorOptions;
 import cn.lili.modules.search.service.GoodsSearchService;
-import cn.lili.common.utils.JsonUtil;
+import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -45,6 +42,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
+import org.springframework.stereotype.Service;
 
 /**
  * 商品搜索：列表走倒排 SQL 下推 + 真分页，selector 走三条全量聚合。
@@ -57,21 +55,25 @@ public class GoodsSearchServiceImpl implements GoodsSearchService {
             "price", new SortColumn("gs.price", true),
             "buy_count", new SortColumn("IFNULL(gs.buy_count,0) + IFNULL(gs.virtual_sales,0)", false),
             "release_time", new SortColumn("g.create_time", true),
-            "comment_num", new SortColumn("gs.comment_num", true)
-    );
+            "comment_num", new SortColumn("gs.comment_num", true));
 
     private final GoodsSkuService goodsSkuService;
-    @Autowired
-    private GoodsSkuMapper goodsSkuMapper;
-    @Autowired
-    private GoodsSearchParamMapper goodsSearchParamMapper;
-    @Autowired
-    private CategoryService categoryService;
-    @Autowired
-    private SkuPromotionQuerySupport skuPromotionQueries;
+    private final GoodsSkuMapper goodsSkuMapper;
+    private final GoodsSearchParamMapper goodsSearchParamMapper;
+    private final CategoryService categoryService;
+    private final SkuPromotionQuerySupport skuPromotionQueries;
 
-    public GoodsSearchServiceImpl(GoodsSkuService goodsSkuService) {
+    public GoodsSearchServiceImpl(
+            GoodsSkuService goodsSkuService,
+            GoodsSkuMapper goodsSkuMapper,
+            GoodsSearchParamMapper goodsSearchParamMapper,
+            CategoryService categoryService,
+            SkuPromotionQuerySupport skuPromotionQueries) {
         this.goodsSkuService = goodsSkuService;
+        this.goodsSkuMapper = goodsSkuMapper;
+        this.goodsSearchParamMapper = goodsSearchParamMapper;
+        this.categoryService = categoryService;
+        this.skuPromotionQueries = skuPromotionQueries;
     }
 
     @Override
@@ -88,7 +90,8 @@ public class GoodsSearchServiceImpl implements GoodsSearchService {
             return page;
         }
         page.setTotal(result.getTotal());
-        List<GoodsIndex> records = result.getRecords().stream().map(this::toGoodsIndex).toList();
+        List<GoodsIndex> records =
+                result.getRecords().stream().map(this::toGoodsIndex).toList();
         records.forEach(this::fillPromotionInfo);
         page.setRecords(records);
         return page;
@@ -111,7 +114,9 @@ public class GoodsSearchServiceImpl implements GoodsSearchService {
         }
         GoodsSearchParams params = new GoodsSearchParams();
         params.setSkuIds(skuIds);
-        return goodsSkuService.getGoodsSkuByList(params).stream().map(this::buildGoodsIndex).toList();
+        return goodsSkuService.getGoodsSkuByList(params).stream()
+                .map(this::buildGoodsIndex)
+                .toList();
     }
 
     @Override
@@ -126,7 +131,8 @@ public class GoodsSearchServiceImpl implements GoodsSearchService {
     /**
      * selector 三条全量 SQL：各自新建 wrapper，共用 {@link #buildSharedWhere}，不使用列表 pageSize。
      */
-    private List<SelectorOptions> queryBrandSelector(GoodsSearchDTO searchDTO, Map<String, List<String>> selectedProps) {
+    private List<SelectorOptions> queryBrandSelector(
+            GoodsSearchDTO searchDTO, Map<String, List<String>> selectedProps) {
         QueryWrapper<GoodsSkuDTO> wrapper = buildSharedWhere(searchDTO, selectedProps);
         wrapper.ne("gs.brand_id", "0");
         List<GoodsSkuDTO> rows = goodsSkuMapper.selectSelectorBrands(wrapper);
@@ -147,7 +153,8 @@ public class GoodsSearchServiceImpl implements GoodsSearchService {
         return options;
     }
 
-    private List<SelectorOptions> queryCategorySelector(GoodsSearchDTO searchDTO, Map<String, List<String>> selectedProps) {
+    private List<SelectorOptions> queryCategorySelector(
+            GoodsSearchDTO searchDTO, Map<String, List<String>> selectedProps) {
         QueryWrapper<GoodsSkuDTO> wrapper = buildSharedWhere(searchDTO, selectedProps);
         return resolveCategorySelector(goodsSkuMapper.selectSelectorCategoryPaths(wrapper));
     }
@@ -160,10 +167,8 @@ public class GoodsSearchServiceImpl implements GoodsSearchService {
         if (CollUtil.isEmpty(paths)) {
             return Collections.emptyList();
         }
-        List<String> distinctPaths = paths.stream()
-                .filter(CharSequenceUtil::isNotEmpty)
-                .distinct()
-                .toList();
+        List<String> distinctPaths =
+                paths.stream().filter(CharSequenceUtil::isNotEmpty).distinct().toList();
         Set<String> allIds = distinctPaths.stream()
                 .flatMap(p -> Arrays.stream(p.split(",")))
                 .map(String::trim)
@@ -216,7 +221,9 @@ public class GoodsSearchServiceImpl implements GoodsSearchService {
         Map<String, Integer> minSortByName = new LinkedHashMap<>();
         Map<String, List<String>> valuesByName = new LinkedHashMap<>();
         for (GoodsSearchParamFacetRow row : rows) {
-            if (row == null || CharSequenceUtil.isEmpty(row.getParamName()) || CharSequenceUtil.isEmpty(row.getParamValue())) {
+            if (row == null
+                    || CharSequenceUtil.isEmpty(row.getParamName())
+                    || CharSequenceUtil.isEmpty(row.getParamValue())) {
                 continue;
             }
             List<String> values = valuesByName.computeIfAbsent(row.getParamName(), key -> new ArrayList<>());
@@ -234,23 +241,24 @@ public class GoodsSearchServiceImpl implements GoodsSearchService {
             }
         }
         List<String> names = new ArrayList<>(valuesByName.keySet());
-        names.sort(Comparator
-                .comparing((String name) -> minSortByName.get(name) == null)
+        names.sort(Comparator.comparing((String name) -> minSortByName.get(name) == null)
                 .thenComparing(minSortByName::get, Comparator.nullsLast(Integer::compareTo)));
-        return names.stream().map(name -> {
-            ParamOptions option = new ParamOptions();
-            option.setKey(name);
-            option.setValues(valuesByName.get(name));
-            return option;
-        }).toList();
+        return names.stream()
+                .map(name -> {
+                    ParamOptions option = new ParamOptions();
+                    option.setKey(name);
+                    option.setValues(valuesByName.get(name));
+                    return option;
+                })
+                .toList();
     }
 
     /**
      * 只产出 WHERE 条件，绝不调用 last()/orderBy —— C4 要把它嵌进别的 SQL 形状里。
      * selectedProps 由调用方在请求入口解析一次后传入，本方法不再自行调用 parseSelectedProps。
      */
-    private QueryWrapper<GoodsSkuDTO> buildSharedWhere(GoodsSearchDTO searchDTO,
-                                                       Map<String, List<String>> selectedProps) {
+    private QueryWrapper<GoodsSkuDTO> buildSharedWhere(
+            GoodsSearchDTO searchDTO, Map<String, List<String>> selectedProps) {
         QueryWrapper<GoodsSkuDTO> queryWrapper = new QueryWrapper<>();
         applyBaseSkuConditions(queryWrapper, searchDTO);
         applyParamExists(queryWrapper, selectedProps);
@@ -259,10 +267,14 @@ public class GoodsSearchServiceImpl implements GoodsSearchService {
         }
         queryWrapper.apply("(g.delete_flag IS NULL OR g.delete_flag = 0)");
         if (searchDTO != null) {
-            queryWrapper.apply(CharSequenceUtil.isNotEmpty(searchDTO.getNeGoodsType()),
-                    "(gs.goods_type IS NULL OR gs.goods_type <> {0})", searchDTO.getNeGoodsType());
-            queryWrapper.apply(CharSequenceUtil.isNotEmpty(searchDTO.getNeSalesModel()),
-                    "(gs.sales_model IS NULL OR gs.sales_model <> {0})", searchDTO.getNeSalesModel());
+            queryWrapper.apply(
+                    CharSequenceUtil.isNotEmpty(searchDTO.getNeGoodsType()),
+                    "(gs.goods_type IS NULL OR gs.goods_type <> {0})",
+                    searchDTO.getNeGoodsType());
+            queryWrapper.apply(
+                    CharSequenceUtil.isNotEmpty(searchDTO.getNeSalesModel()),
+                    "(gs.sales_model IS NULL OR gs.sales_model <> {0})",
+                    searchDTO.getNeSalesModel());
         }
         return queryWrapper;
     }
@@ -273,7 +285,8 @@ public class GoodsSearchServiceImpl implements GoodsSearchService {
      */
     private void applyOrderBy(QueryWrapper<GoodsSkuDTO> wrapper, PageVO pageVo) {
         String sortKey = pageVo == null || CharSequenceUtil.isEmpty(pageVo.getSort())
-                ? null : StringUtils.camel2Underline(pageVo.getSort());
+                ? null
+                : StringUtils.camel2Underline(pageVo.getSort());
         SortColumn column = sortKey == null ? null : SORT_WHITELIST.get(sortKey);
         if (column == null) {
             wrapper.last("ORDER BY gs.id DESC");
@@ -285,8 +298,11 @@ public class GoodsSearchServiceImpl implements GoodsSearchService {
         if (column.nullable()) {
             orderBy.append("(").append(column.expression()).append(" IS NULL), ");
         }
-        orderBy.append(column.expression()).append(" ").append(direction)
-                .append(", gs.id ").append(direction);
+        orderBy.append(column.expression())
+                .append(" ")
+                .append(direction)
+                .append(", gs.id ")
+                .append(direction);
         wrapper.last(orderBy.toString());
     }
 
@@ -340,11 +356,13 @@ public class GoodsSearchServiceImpl implements GoodsSearchService {
                 return;
             }
             String placeholders = IntStream.range(1, values.size() + 1)
-                    .mapToObj(i -> "{" + i + "}").collect(Collectors.joining(", "));
+                    .mapToObj(i -> "{" + i + "}")
+                    .collect(Collectors.joining(", "));
             Object[] args = Stream.concat(Stream.of(name), values.stream()).toArray();
             queryWrapper.apply(
                     "EXISTS (SELECT 1 FROM li_goods_search_param p WHERE p.goods_id = gs.goods_id"
-                            + " AND p.param_name = {0} AND p.param_value IN (" + placeholders + "))", args);
+                            + " AND p.param_name = {0} AND p.param_value IN (" + placeholders + "))",
+                    args);
         });
     }
 
@@ -383,7 +401,8 @@ public class GoodsSearchServiceImpl implements GoodsSearchService {
         if (skuPromotionQueries == null || index == null) {
             return Collections.emptyMap();
         }
-        Map<String, Object> promotionMap = skuPromotionQueries.getGoodsSkuPromotionMap(index.getStoreId(), index.getId());
+        Map<String, Object> promotionMap =
+                skuPromotionQueries.getGoodsSkuPromotionMap(index.getStoreId(), index.getId());
         return promotionMap == null ? Collections.emptyMap() : promotionMap;
     }
 
@@ -397,8 +416,8 @@ public class GoodsSearchServiceImpl implements GoodsSearchService {
         if (skuPromotionQueries == null || index == null) {
             return;
         }
-        Double promotionPrice = skuPromotionQueries.getValidPromotionsGoodsPrice(index.getId(),
-                Arrays.asList(PromotionTypeEnum.SECKILL.name(), PromotionTypeEnum.GROUP_BUY.name()));
+        Double promotionPrice = skuPromotionQueries.getValidPromotionsGoodsPrice(
+                index.getId(), Arrays.asList(PromotionTypeEnum.SECKILL.name(), PromotionTypeEnum.GROUP_BUY.name()));
         if (promotionPrice != null) {
             index.setPromotionPrice(promotionPrice);
         }
@@ -421,10 +440,13 @@ public class GoodsSearchServiceImpl implements GoodsSearchService {
             selectedProps.computeIfAbsent(pair[0], key -> new ArrayList<>()).add(pair[1]);
         }
         searchDTO.getNotShowCol().put("name", new ArrayList<>(selectedProps.keySet()));
-        searchDTO.getNotShowCol().put("value", selectedProps.values().stream().flatMap(List::stream).toList());
+        searchDTO
+                .getNotShowCol()
+                .put(
+                        "value",
+                        selectedProps.values().stream().flatMap(List::stream).toList());
         return selectedProps;
     }
 
-    private record SortColumn(String expression, boolean nullable) {
-    }
+    private record SortColumn(String expression, boolean nullable) {}
 }

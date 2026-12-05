@@ -10,7 +10,11 @@ import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.security.token.Token;
 import cn.lili.common.utils.HttpUtils;
+import cn.lili.common.utils.JsonUtil;
+import cn.lili.common.utils.SettingValues;
 import cn.lili.common.utils.UuidUtils;
+import cn.lili.message.LiliMessageTemplate;
+import cn.lili.message.MessageSendCallbackBuilder;
 import cn.lili.modules.connect.entity.Connect;
 import cn.lili.modules.connect.entity.dto.AuthToken;
 import cn.lili.modules.connect.entity.dto.ConnectAuthUser;
@@ -29,28 +33,23 @@ import cn.lili.modules.system.entity.dto.connect.WechatConnectSetting;
 import cn.lili.modules.system.entity.dto.connect.dto.WechatConnectSettingItem;
 import cn.lili.modules.system.entity.enums.SettingEnum;
 import cn.lili.modules.system.service.SettingService;
-import cn.lili.message.MessageSendCallbackBuilder;
 import cn.lili.rocketmq.tags.MemberTagsEnum;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
-import cn.lili.common.utils.JsonUtil;
-import lombok.extern.slf4j.Slf4j;
-import cn.lili.message.LiliMessageTemplate;
-import org.bouncycastle.jce.provider.BouncyCastleProvider;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-import tools.jackson.databind.JsonNode;
-
-import javax.crypto.Cipher;
-import javax.crypto.spec.IvParameterSpec;
-import javax.crypto.spec.SecretKeySpec;
-import javax.naming.NoPermissionException;
 import java.nio.charset.StandardCharsets;
 import java.security.AlgorithmParameters;
 import java.security.Security;
 import java.util.*;
-import cn.lili.common.utils.SettingValues;
+import javax.crypto.Cipher;
+import javax.crypto.spec.IvParameterSpec;
+import javax.crypto.spec.SecretKeySpec;
+import javax.naming.NoPermissionException;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.bouncycastle.jce.provider.BouncyCastleProvider;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.JsonNode;
 
 /**
  * 联合登录接口实现
@@ -60,27 +59,22 @@ import cn.lili.common.utils.SettingValues;
  */
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class ConnectServiceImpl extends ServiceImpl<ConnectMapper, Connect> implements ConnectService {
 
-    @Autowired
-    private SettingService settingService;
-    @Autowired
-    private MemberService memberService;
+    private final SettingService settingService;
+    private final MemberService memberService;
 
-    @Autowired
-    private ConnectBindingSupport connectBindings;
-    @Autowired
-    private MemberTokenGenerate memberTokenGenerate;
+    private final ConnectBindingSupport connectBindings;
+    private final MemberTokenGenerate memberTokenGenerate;
     /**
      * RocketMQ
      */
-    @Autowired
-    private LiliMessageTemplate liliMessageTemplate;
+    private final LiliMessageTemplate liliMessageTemplate;
     /**
      * RocketMQ配置
      */
-    @Autowired
-    private RocketmqCustomProperties rocketmqCustomProperties;
+    private final RocketmqCustomProperties rocketmqCustomProperties;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -93,7 +87,6 @@ public class ConnectServiceImpl extends ServiceImpl<ConnectMapper, Connect> impl
         AuthUser authUser = Objects.requireNonNull(UserContext.getCurrentUser());
         Connect connect = new Connect(authUser.getId(), unionId, type);
         this.save(connect);
-
     }
 
     @Override
@@ -123,9 +116,9 @@ public class ConnectServiceImpl extends ServiceImpl<ConnectMapper, Connect> impl
     public Token miniProgramAutoLogin(WechatMPLoginParams params) {
 
         Map<String, String> map = new HashMap<>(3);
-        //得到微信小程序联合登录信息
+        // 得到微信小程序联合登录信息
         JsonNode json = this.getConnect(params.getCode());
-        //存储session key 后续登录用得到（asString(null)：字段缺失时保留 null，与 fastjson 的 getString 一致）
+        // 存储session key 后续登录用得到（asString(null)：字段缺失时保留 null，与 fastjson 的 getString 一致）
         String sessionKey = json.path("session_key").asString(null);
         String unionId = json.path("unionid").asString(null);
         String openId = json.path("openid").asString(null);
@@ -133,7 +126,7 @@ public class ConnectServiceImpl extends ServiceImpl<ConnectMapper, Connect> impl
         map.put("unionId", unionId);
         map.put("openId", openId);
 
-        //微信联合登录参数
+        // 微信联合登录参数
         return phoneMpBindAndLogin(map.get("sessionKey"), params, map.get("openId"), map.get("unionId"));
     }
 
@@ -145,11 +138,10 @@ public class ConnectServiceImpl extends ServiceImpl<ConnectMapper, Connect> impl
      */
     public JsonNode getConnect(String code) {
         WechatConnectSettingItem setting = getWechatMPSetting();
-        String url = "https://api.weixin.qq.com/sns/jscode2session?" +
-                "appid=" + setting.getAppId() + "&" +
-                "secret=" + setting.getAppSecret() + "&" +
-                "js_code=" + code + "&" +
-                "grant_type=authorization_code";
+        String url = "https://api.weixin.qq.com/sns/jscode2session?" + "appid="
+                + setting.getAppId() + "&" + "secret="
+                + setting.getAppSecret() + "&" + "js_code="
+                + code + "&" + "grant_type=authorization_code";
         String content = HttpUtils.doGet(url, "UTF-8", 100, 1000);
         return JsonUtil.parseTree(content);
     }
@@ -215,9 +207,8 @@ public class ConnectServiceImpl extends ServiceImpl<ConnectMapper, Connect> impl
      */
     @Override
     public void loginBindUser(String userId, String unionId, String type) {
-        Connect existedByUnionId = this.queryConnect(
-                ConnectQueryDTO.builder().unionId(unionId).build()
-        );
+        Connect existedByUnionId =
+                this.queryConnect(ConnectQueryDTO.builder().unionId(unionId).build());
         if (existedByUnionId != null) {
             if (!existedByUnionId.getUserId().equals(userId)) {
                 this.removeById(existedByUnionId.getId());
@@ -231,13 +222,12 @@ public class ConnectServiceImpl extends ServiceImpl<ConnectMapper, Connect> impl
             return;
         }
         Connect connect = this.queryConnect(
-                ConnectQueryDTO.builder().unionId(unionId).unionType(type).build()
-        );
-        //如果未绑定则直接绑定
+                ConnectQueryDTO.builder().unionId(unionId).unionType(type).build());
+        // 如果未绑定则直接绑定
         if (connect == null) {
             connect = new Connect(userId, unionId, type);
             this.save(connect);
-            //如果已绑定不是当前用户信息则删除绑定信息，重新绑定
+            // 如果已绑定不是当前用户信息则删除绑定信息，重新绑定
         } else if (!connect.getUserId().equals(userId)) {
             this.removeById(connect.getId());
             this.loginBindUser(userId, unionId, type);
@@ -261,33 +251,36 @@ public class ConnectServiceImpl extends ServiceImpl<ConnectMapper, Connect> impl
 
         try {
             Member member = null;
-            //判断是否传递手机号，如果传递手机号则使用手机号登录
+            // 判断是否传递手机号，如果传递手机号则使用手机号登录
             if (StrUtil.isNotBlank(authUser.getPhone())) {
                 member = memberService.findByMobile(authUser.getPhone());
             }
-            //如果未查到手机号的客户则使用第三方登录
+            // 如果未查到手机号的客户则使用第三方登录
             if (member == null) {
                 LambdaQueryWrapper<Connect> queryWrapper = new LambdaQueryWrapper<Connect>();
-                //使用UnionId登录
-                if (authUser.getToken() != null && StrUtil.isNotBlank(authUser.getToken().getUnionId())) {
-                    queryWrapper.eq(Connect::getUnionId, authUser.getToken().getUnionId())
+                // 使用UnionId登录
+                if (authUser.getToken() != null
+                        && StrUtil.isNotBlank(authUser.getToken().getUnionId())) {
+                    queryWrapper
+                            .eq(Connect::getUnionId, authUser.getToken().getUnionId())
                             .eq(Connect::getUnionType, authUser.getSource());
                 } else {
-                    //使用OpenID登录
+                    // 使用OpenID登录
                     SourceEnum sourceEnum = SourceEnum.getSourceEnum(authUser.getSource(), authUser.getType());
-                    queryWrapper.eq(Connect::getUnionId, authUser.getUuid())
+                    queryWrapper
+                            .eq(Connect::getUnionId, authUser.getUuid())
                             .eq(Connect::getUnionType, sourceEnum.name());
                 }
 
-                //查询绑定关系
+                // 查询绑定关系
                 Connect connect = this.getOne(queryWrapper);
 
                 if (connect == null) {
                     member = memberService.autoRegister(authUser);
                 } else {
-                    //查询客户
+                    // 查询客户
                     member = memberService.getById(connect.getUserId());
-                    //如果未绑定客户，则把刚才查询到的联合登录表数据删除
+                    // 如果未绑定客户，则把刚才查询到的联合登录表数据删除
                     if (member == null) {
                         this.remove(queryWrapper);
                         member = memberService.autoRegister(authUser);
@@ -295,14 +288,16 @@ public class ConnectServiceImpl extends ServiceImpl<ConnectMapper, Connect> impl
                 }
             }
 
-            //发送用户第三方登录消息
+            // 发送用户第三方登录消息
             MemberConnectLoginMessage memberConnectLoginMessage = new MemberConnectLoginMessage();
             memberConnectLoginMessage.setMember(member);
             memberConnectLoginMessage.setConnectAuthUser(authUser);
             String destination =
                     rocketmqCustomProperties.getMemberTopic() + ":" + MemberTagsEnum.MEMBER_CONNECT_LOGIN.name();
-            //发送用户第三方登录消息
-            liliMessageTemplate.asyncSend(destination, JsonUtil.toJson(memberConnectLoginMessage),
+            // 发送用户第三方登录消息
+            liliMessageTemplate.asyncSend(
+                    destination,
+                    JsonUtil.toJson(memberConnectLoginMessage),
                     MessageSendCallbackBuilder.commonCallback());
 
             return memberTokenGenerate.createToken(member, longTerm);
@@ -318,12 +313,13 @@ public class ConnectServiceImpl extends ServiceImpl<ConnectMapper, Connect> impl
      * @return 微信小程序配置
      */
     private WechatConnectSettingItem getWechatMPSetting() {
-        WechatConnectSetting wechatConnectSetting = SettingValues.require(settingService, SettingEnum.WECHAT_CONNECT, WechatConnectSetting.class);
+        WechatConnectSetting wechatConnectSetting =
+                SettingValues.require(settingService, SettingEnum.WECHAT_CONNECT, WechatConnectSetting.class);
 
         if (wechatConnectSetting == null) {
             throw new ServiceException(ResultCode.WECHAT_CONNECT_NOT_EXIST);
         }
-        //寻找对应对微信小程序登录配置
+        // 寻找对应对微信小程序登录配置
         for (WechatConnectSettingItem wechatConnectSettingItem : wechatConnectSetting.getWechatConnectSettingItems()) {
             if (wechatConnectSettingItem.getClientType().equals(ClientTypeEnum.WECHAT_MP.name())) {
                 return wechatConnectSettingItem;
@@ -350,7 +346,7 @@ public class ConnectServiceImpl extends ServiceImpl<ConnectMapper, Connect> impl
             byte[] dataByte = Base64.getDecoder().decode(HtmlUtil.unescape(encryptedData));
             byte[] keyByte = Base64.getDecoder().decode(sessionKey);
             byte[] ivByte = Base64.getDecoder().decode(HtmlUtil.unescape(iv));
-            //如果密钥不足16位，那么就补足.  这个if 中的内容很重要
+            // 如果密钥不足16位，那么就补足.  这个if 中的内容很重要
             int base = 16;
             if (keyByte.length % base != 0) {
                 int groups = keyByte.length / base + (keyByte.length % base != 0 ? 1 : 0);
@@ -359,13 +355,13 @@ public class ConnectServiceImpl extends ServiceImpl<ConnectMapper, Connect> impl
                 System.arraycopy(keyByte, 0, temp, 0, keyByte.length);
                 keyByte = temp;
             }
-            //初始化
+            // 初始化
             Security.addProvider(new BouncyCastleProvider());
             Cipher cipher = Cipher.getInstance("AES/CBC/PKCS7Padding");
             SecretKeySpec spec = new SecretKeySpec(keyByte, "AES");
             AlgorithmParameters parameters = AlgorithmParameters.getInstance("AES");
             parameters.init(new IvParameterSpec(ivByte));
-            //初始化
+            // 初始化
             cipher.init(Cipher.DECRYPT_MODE, spec, parameters);
             byte[] resultByte = cipher.doFinal(dataByte);
             if (null != resultByte && resultByte.length > 0) {
@@ -377,5 +373,4 @@ public class ConnectServiceImpl extends ServiceImpl<ConnectMapper, Connect> impl
         }
         throw new ServiceException(ResultCode.USER_CONNECT_ERROR);
     }
-
 }

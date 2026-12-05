@@ -1,5 +1,12 @@
 package cn.lili.modules.search.serviceimpl;
 
+import static cn.lili.modules.search.serviceimpl.GoodsSearchTestFixtures.buildSharedWhere;
+import static cn.lili.modules.search.serviceimpl.GoodsSearchTestFixtures.captureWrapper;
+import static cn.lili.modules.search.serviceimpl.GoodsSearchTestFixtures.countOccurrences;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.goods.entity.dto.GoodsSkuDTO;
 import cn.lili.modules.goods.service.GoodsSkuService;
@@ -7,22 +14,14 @@ import cn.lili.modules.search.entity.dto.GoodsSearchDTO;
 import cn.lili.modules.search.utils.SqlFilter;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import java.util.Map;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.test.util.ReflectionTestUtils;
-
-import java.util.Map;
-import java.util.stream.Collectors;
-import java.util.stream.IntStream;
-
-import static cn.lili.modules.search.serviceimpl.GoodsSearchTestFixtures.buildSharedWhere;
-import static cn.lili.modules.search.serviceimpl.GoodsSearchTestFixtures.captureWrapper;
-import static cn.lili.modules.search.serviceimpl.GoodsSearchTestFixtures.countOccurrences;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 /**
  * 商品搜索SQL条件及排序回归测试，验证参数绑定、占位符隔离和排序白名单；不连接真实数据库。
@@ -42,7 +41,7 @@ class GoodsSearchQueryTest {
         GoodsSkuService goodsSkuService = mock(GoodsSkuService.class);
         when(goodsSkuService.getGoodsSkuDTOByPage(any(Page.class), any())).thenReturn(new Page<>());
 
-        GoodsSearchServiceImpl service = new GoodsSearchServiceImpl(goodsSkuService);
+        GoodsSearchServiceImpl service = new GoodsSearchServiceImpl(goodsSkuService, null, null, null, null);
         PageVO pageVO = new PageVO();
         pageVO.setNotConvert(true);
         pageVO.setSort("price");
@@ -65,7 +64,7 @@ class GoodsSearchQueryTest {
         GoodsSkuService goodsSkuService = mock(GoodsSkuService.class);
         when(goodsSkuService.getGoodsSkuDTOByPage(any(Page.class), any())).thenReturn(new Page<>());
 
-        GoodsSearchServiceImpl service = new GoodsSearchServiceImpl(goodsSkuService);
+        GoodsSearchServiceImpl service = new GoodsSearchServiceImpl(goodsSkuService, null, null, null, null);
         PageVO pageVO = new PageVO();
         pageVO.setNotConvert(true);
         pageVO.setSort("buyCount");
@@ -76,7 +75,8 @@ class GoodsSearchQueryTest {
         service.searchGoodsByPage(new GoodsSearchDTO(), pageVO);
 
         String sql = captureWrapper(goodsSkuService).getCustomSqlSegment();
-        Assertions.assertTrue(sql.contains("ORDER BY IFNULL(gs.buy_count,0) + IFNULL(gs.virtual_sales,0) ASC, gs.id ASC"));
+        Assertions.assertTrue(
+                sql.contains("ORDER BY IFNULL(gs.buy_count,0) + IFNULL(gs.virtual_sales,0) ASC, gs.id ASC"));
         Assertions.assertFalse(sql.contains("IFNULL(gs.buy_count,0) + IFNULL(gs.virtual_sales,0) IS NULL"));
         Assertions.assertEquals(1, countOccurrences(sql, "ORDER BY"));
     }
@@ -98,13 +98,13 @@ class GoodsSearchQueryTest {
      */
     @ParameterizedTest
     @CsvSource({
-            "price, gs.price",
-            "buyCount, 'IFNULL(gs.buy_count,0) + IFNULL(gs.virtual_sales,0)'",
-            "buy_count, 'IFNULL(gs.buy_count,0) + IFNULL(gs.virtual_sales,0)'",
-            "releaseTime, g.create_time",
-            "release_time, g.create_time",
-            "commentNum, gs.comment_num",
-            "comment_num, gs.comment_num"
+        "price, gs.price",
+        "buyCount, 'IFNULL(gs.buy_count,0) + IFNULL(gs.virtual_sales,0)'",
+        "buy_count, 'IFNULL(gs.buy_count,0) + IFNULL(gs.virtual_sales,0)'",
+        "releaseTime, g.create_time",
+        "release_time, g.create_time",
+        "commentNum, gs.comment_num",
+        "comment_num, gs.comment_num"
     })
     void applyOrderByNormalizesCamelAndSnakeToSameExpression(String sort, String expression) {
         QueryWrapper<GoodsSkuDTO> wrapper = orderedWrapper(sort, "desc", true);
@@ -126,9 +126,13 @@ class GoodsSearchQueryTest {
      */
     @Test
     void applyOrderByFallsBackToGsIdDescWhenSortMissingOrUnknown() {
-        Assertions.assertTrue(orderedWrapper(null, null, true).getCustomSqlSegment().contains("ORDER BY gs.id DESC"));
-        Assertions.assertTrue(orderedWrapper("unknownField", "desc", true).getCustomSqlSegment().contains("ORDER BY gs.id DESC"));
-        Assertions.assertTrue(orderedWrapper("drop table", "asc", true).getCustomSqlSegment().contains("ORDER BY gs.id DESC"));
+        Assertions.assertTrue(
+                orderedWrapper(null, null, true).getCustomSqlSegment().contains("ORDER BY gs.id DESC"));
+        Assertions.assertTrue(orderedWrapper("unknownField", "desc", true)
+                .getCustomSqlSegment()
+                .contains("ORDER BY gs.id DESC"));
+        Assertions.assertTrue(
+                orderedWrapper("drop table", "asc", true).getCustomSqlSegment().contains("ORDER BY gs.id DESC"));
     }
 
     /**
@@ -136,7 +140,8 @@ class GoodsSearchQueryTest {
      */
     @Test
     void buildSharedWhereDoesNotContainOrderBy() {
-        GoodsSearchServiceImpl service = new GoodsSearchServiceImpl(mock(GoodsSkuService.class));
+        GoodsSearchServiceImpl service =
+                new GoodsSearchServiceImpl(mock(GoodsSkuService.class), null, null, null, null);
         GoodsSearchDTO searchDTO = new GoodsSearchDTO();
         searchDTO.setProp("内存_8G");
         QueryWrapper<GoodsSkuDTO> wrapper = buildSharedWhere(service, searchDTO);
@@ -150,7 +155,8 @@ class GoodsSearchQueryTest {
      */
     @Test
     void buildSharedWherePushesBrandNeAndDeleteFlag() {
-        GoodsSearchServiceImpl service = new GoodsSearchServiceImpl(mock(GoodsSkuService.class));
+        GoodsSearchServiceImpl service =
+                new GoodsSearchServiceImpl(mock(GoodsSkuService.class), null, null, null, null);
         GoodsSearchDTO searchDTO = new GoodsSearchDTO();
         searchDTO.setBrandId("brand-1@brand-2");
         searchDTO.setNeGoodsType("VIRTUAL_GOODS");
@@ -176,7 +182,8 @@ class GoodsSearchQueryTest {
      */
     @Test
     void buildSharedWhereSameNameValuesUseSingleExistsInAndCrossNameUseAndExists() {
-        GoodsSearchServiceImpl service = new GoodsSearchServiceImpl(mock(GoodsSkuService.class));
+        GoodsSearchServiceImpl service =
+                new GoodsSearchServiceImpl(mock(GoodsSkuService.class), null, null, null, null);
         GoodsSearchDTO sameName = new GoodsSearchDTO();
         sameName.setProp("内存_8G@内存_16G");
         QueryWrapper<GoodsSkuDTO> sameNameWrapper = buildSharedWhere(service, sameName);
@@ -203,11 +210,10 @@ class GoodsSearchQueryTest {
      */
     @Test
     void buildSharedWhereBindsTwelveParamValuesWithoutPlaceholderCollision() {
-        GoodsSearchServiceImpl service = new GoodsSearchServiceImpl(mock(GoodsSkuService.class));
+        GoodsSearchServiceImpl service =
+                new GoodsSearchServiceImpl(mock(GoodsSkuService.class), null, null, null, null);
         GoodsSearchDTO searchDTO = new GoodsSearchDTO();
-        searchDTO.setProp(IntStream.rangeClosed(1, 12)
-                .mapToObj(i -> "内存_v" + i)
-                .collect(Collectors.joining("@")));
+        searchDTO.setProp(IntStream.rangeClosed(1, 12).mapToObj(i -> "内存_v" + i).collect(Collectors.joining("@")));
         QueryWrapper<GoodsSkuDTO> wrapper = buildSharedWhere(service, searchDTO);
         String sql = wrapper.getCustomSqlSegment();
         Map<String, Object> pairs = wrapper.getParamNameValuePairs();
@@ -232,7 +238,8 @@ class GoodsSearchQueryTest {
      * @return 包含指定排序条件的商品查询包装器
      */
     private QueryWrapper<GoodsSkuDTO> orderedWrapper(String sort, String order, boolean notConvert) {
-        GoodsSearchServiceImpl service = new GoodsSearchServiceImpl(mock(GoodsSkuService.class));
+        GoodsSearchServiceImpl service =
+                new GoodsSearchServiceImpl(mock(GoodsSkuService.class), null, null, null, null);
         QueryWrapper<GoodsSkuDTO> wrapper = buildSharedWhere(service, new GoodsSearchDTO());
         PageVO pageVO = new PageVO();
         pageVO.setNotConvert(notConvert);
