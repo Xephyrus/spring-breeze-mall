@@ -1,20 +1,16 @@
 package cn.lili.modules.promotion.entity.dos;
 
-import cn.hutool.core.bean.BeanUtil;
 import cn.lili.common.enums.PromotionTypeEnum;
-import cn.lili.modules.goods.entity.dos.GoodsSku;
-import cn.lili.modules.promotion.entity.dto.BargainActivityGoodsDTO;
 import cn.lili.modules.promotion.entity.enums.PromotionsScopeTypeEnum;
 import cn.lili.mybatis.BaseEntity;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.util.Date;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
-
-import java.util.Date;
 
 /**
  * 促销活动商品实体类
@@ -102,7 +98,6 @@ public class PromotionGoods extends BaseEntity {
     @Schema(description = "关联范围类型")
     private String scopeType = PromotionsScopeTypeEnum.PORTION_GOODS.name();
 
-
     @Schema(description = "范围关联的id")
     private String scopeId;
 
@@ -113,38 +108,4 @@ public class PromotionGoods extends BaseEntity {
     @Schema(description = "规格")
     @TableField(exist = false)
     private String simpleSpecs;
-
-    public PromotionGoods(GoodsSku sku) {
-        if (sku != null) {
-            BeanUtil.copyProperties(sku, this, "id", "price");
-            this.skuId = sku.getId();
-            this.originalPrice = sku.getPrice();
-        }
-    }
-
-    public PromotionGoods(PointsGoods pointsGoods, GoodsSku sku) {
-        if (pointsGoods != null) {
-            BeanUtil.copyProperties(sku, this, "id");
-            BeanUtil.copyProperties(pointsGoods, this, "id");
-            this.promotionId = pointsGoods.getId();
-            this.quantity = pointsGoods.getActiveStock();
-            this.originalPrice = sku.getPrice();
-            this.promotionType = PromotionTypeEnum.POINTS_GOODS.name();
-            this.scopeId = sku.getId();
-        }
-    }
-
-
-    public PromotionGoods(BargainActivityGoodsDTO bargainActivityGoodsDTO) {
-        if (bargainActivityGoodsDTO != null) {
-            BeanUtil.copyProperties(bargainActivityGoodsDTO, this, "id");
-            BeanUtil.copyProperties(bargainActivityGoodsDTO.getGoodsSku(), this, "id");
-            this.setQuantity(bargainActivityGoodsDTO.getStock());
-            this.setPromotionId(bargainActivityGoodsDTO.getId());
-            this.setPromotionType(PromotionTypeEnum.BARGAIN.name());
-            this.setTitle(PromotionTypeEnum.BARGAIN.name() + "-" + bargainActivityGoodsDTO.getGoodsName());
-            this.setScopeType(PromotionsScopeTypeEnum.PORTION_GOODS.name());
-            this.setPromotionType(PromotionTypeEnum.BARGAIN.name());
-        }
-    }
 }

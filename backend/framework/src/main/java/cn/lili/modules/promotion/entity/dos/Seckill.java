@@ -1,7 +1,6 @@
 package cn.lili.modules.promotion.entity.dos;
 
 import cn.lili.common.utils.DateUtil;
-import cn.lili.modules.promotion.entity.vos.SeckillVO;
 import cn.lili.modules.promotion.tools.PromotionTools;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
@@ -12,7 +11,6 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
-import org.springframework.beans.BeanUtils;
 
 /**
  * 秒杀活动实体类
@@ -64,9 +62,5 @@ public class Seckill extends BasePromotions {
         this.setPromotionName(DateUtil.formatDate(dateTime) + " 秒杀活动");
         this.setStartTime(dateTime);
         this.setEndTime(DateUtil.endOfDay(dateTime));
-    }
-
-    public Seckill(SeckillVO seckillVO) {
-        BeanUtils.copyProperties(seckillVO, this);
     }
 }

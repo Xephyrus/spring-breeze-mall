@@ -15,6 +15,7 @@ import cn.lili.modules.promotion.entity.vos.PointsGoodsVO;
 import cn.lili.modules.promotion.mapper.PointsGoodsMapper;
 import cn.lili.modules.promotion.service.PointsGoodsService;
 import cn.lili.modules.promotion.service.PromotionGoodsService;
+import cn.lili.modules.promotion.support.PromotionGoodsAssembler;
 import cn.lili.modules.promotion.tools.PromotionTools;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import java.util.*;
@@ -86,7 +87,7 @@ public class PointsGoodsServiceImpl extends AbstractPromotionsServiceImpl<Points
         if (saveBatch) {
             for (PointsGoods pointsGoods : promotionsList) {
                 GoodsSku goodsSku = this.checkSkuExist(pointsGoods.getSkuId());
-                PromotionGoods promotionGoods = new PromotionGoods(pointsGoods, goodsSku);
+                PromotionGoods promotionGoods = PromotionGoodsAssembler.create(pointsGoods, goodsSku);
                 promotionGoods.setPromotionType(PromotionTypeEnum.POINTS_GOODS.name());
                 promotionGoods.setScopeId(pointsGoods.getSkuId());
                 promotionGoodsList.add(promotionGoods);
@@ -213,7 +214,7 @@ public class PointsGoodsServiceImpl extends AbstractPromotionsServiceImpl<Points
     public boolean updatePromotionsGoods(PointsGoods promotions) {
         this.promotionGoodsService.deletePromotionGoods(Collections.singletonList(promotions.getId()));
         return this.promotionGoodsService.save(
-                new PromotionGoods(promotions, this.checkSkuExist(promotions.getSkuId())));
+                PromotionGoodsAssembler.create(promotions, this.checkSkuExist(promotions.getSkuId())));
     }
 
     /**

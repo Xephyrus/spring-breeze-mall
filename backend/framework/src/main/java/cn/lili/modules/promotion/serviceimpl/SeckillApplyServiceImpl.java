@@ -23,6 +23,7 @@ import cn.lili.modules.promotion.entity.vos.SeckillTimelineVO;
 import cn.lili.modules.promotion.mapper.SeckillApplyMapper;
 import cn.lili.modules.promotion.service.PromotionGoodsService;
 import cn.lili.modules.promotion.service.SeckillApplyService;
+import cn.lili.modules.promotion.support.PromotionGoodsAssembler;
 import cn.lili.modules.promotion.support.SeckillApplySalesSupport;
 import cn.lili.modules.promotion.support.SeckillMetadataSupport;
 import cn.lili.modules.promotion.tools.PromotionTools;
@@ -450,7 +451,7 @@ public class SeckillApplyServiceImpl extends ServiceImpl<SeckillApplyMapper, Sec
      */
     private PromotionGoods setSeckillGoods(GoodsSku goodsSku, SeckillApply seckillApply, Seckill seckill) {
         // 设置促销商品默认内容
-        PromotionGoods promotionGoods = new PromotionGoods(goodsSku);
+        PromotionGoods promotionGoods = PromotionGoodsAssembler.create(goodsSku);
         promotionGoods.setPrice(seckillApply.getPrice());
         promotionGoods.setQuantity(seckillApply.getQuantity());
         // 设置单独每个促销商品的结束时间

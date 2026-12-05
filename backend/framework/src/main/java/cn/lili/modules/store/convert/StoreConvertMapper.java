@@ -3,6 +3,7 @@ package cn.lili.modules.store.convert;
 import cn.lili.modules.goods.entity.dos.Category;
 import cn.lili.modules.store.entity.dos.Store;
 import cn.lili.modules.store.entity.dos.StoreDetail;
+import cn.lili.modules.store.entity.dto.AdminStoreApplyDTO;
 import cn.lili.modules.store.entity.dto.StoreBankDTO;
 import cn.lili.modules.store.entity.dto.StoreCompanyDTO;
 import cn.lili.modules.store.entity.dto.StoreEditDTO;
@@ -108,4 +109,11 @@ public interface StoreConvertMapper {
      * @param target   目标视图
      */
     void copyCategory(Category category, @MappingTarget StoreManagementCategoryVO target);
+    /**
+     * 入驻申请 → 店铺详情。
+     *
+     * @param dto    入驻申请
+     * @param detail 目标详情
+     */
+    void applyAdminApply(AdminStoreApplyDTO dto, @MappingTarget StoreDetail detail);
 }

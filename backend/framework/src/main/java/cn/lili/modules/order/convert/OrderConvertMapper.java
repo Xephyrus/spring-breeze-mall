@@ -9,6 +9,7 @@ import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.order.order.entity.dos.OrderComplaint;
 import cn.lili.modules.order.order.entity.dos.OrderItem;
 import cn.lili.modules.order.order.entity.dos.OrderPackage;
+import cn.lili.modules.order.order.entity.dos.StoreFlow;
 import cn.lili.modules.order.order.entity.dos.Trade;
 import cn.lili.modules.order.order.entity.dto.PriceDetailDTO;
 import cn.lili.modules.order.order.entity.vo.OrderComplaintVO;
@@ -139,4 +140,11 @@ public interface OrderConvertMapper {
      * @param target    目标明细
      */
     void applyCartSkuVO(CartSkuVO cartSkuVO, @MappingTarget OrderItem target);
+    /**
+     * 订单明细 → 店铺流水。
+     *
+     * @param item   订单明细
+     * @param target 目标流水
+     */
+    void applyOrderItem(OrderItem item, @MappingTarget StoreFlow target);
 }

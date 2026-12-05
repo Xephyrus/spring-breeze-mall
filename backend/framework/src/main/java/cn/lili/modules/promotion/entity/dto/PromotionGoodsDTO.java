@@ -1,12 +1,12 @@
 package cn.lili.modules.promotion.entity.dto;
 
 import cn.lili.modules.goods.entity.dos.GoodsSku;
+import cn.lili.modules.promotion.convert.PromotionConvertMapper;
 import cn.lili.modules.promotion.entity.dos.PromotionGoods;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
-
 
 /**
  * 促销商品数据传输对象
@@ -31,6 +31,10 @@ public class PromotionGoodsDTO extends PromotionGoods {
     private String goodsImage;
 
     public PromotionGoodsDTO(GoodsSku sku) {
-        super(sku);
+        if (sku != null) {
+            PromotionConvertMapper.INSTANCE.applySku(sku, this);
+            this.setSkuId(sku.getId());
+            this.setOriginalPrice(sku.getPrice());
+        }
     }
 }

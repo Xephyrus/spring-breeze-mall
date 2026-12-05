@@ -39,48 +39,44 @@ class ArchitectureTest {
 
     /** 规则 1：不允许字段注入（Spring 的 @Autowired 直接标在字段上） */
     @ArchTest
-    static final ArchRule noFieldInjection = FreezingArchRule.freeze(
-            noFields()
-                    .that()
-                    .areDeclaredInClassesThat()
-                    .resideInAPackage("cn.lili..")
-                    .should()
-                    .beAnnotatedWith(Autowired.class)
-                    .because("字段注入不可变性与可测性都差，且会掩盖循环依赖；统一构造器注入"));
+    static final ArchRule noFieldInjection = FreezingArchRule.freeze(noFields()
+            .that()
+            .areDeclaredInClassesThat()
+            .resideInAPackage("cn.lili..")
+            .should()
+            .beAnnotatedWith(Autowired.class)
+            .because("字段注入不可变性与可测性都差，且会掩盖循环依赖；统一构造器注入"));
 
     /** 规则 2：Controller 出参不得是持久化实体（含泛型实参，如 ResultMessage<Store>） */
     @ArchTest
-    static final ArchRule controllersMustNotReturnPersistenceEntities = FreezingArchRule.freeze(
-            methods()
-                    .that()
-                    .areDeclaredInClassesThat()
-                    .resideInAPackage("cn.lili.controller..")
-                    .and()
-                    .arePublic()
-                    .should(notReturnPersistenceEntities())
-                    .because("实体直出接口层会把 DB 字段（含敏感字段）和序列化细节暴露给调用方"));
+    static final ArchRule controllersMustNotReturnPersistenceEntities = FreezingArchRule.freeze(methods()
+            .that()
+            .areDeclaredInClassesThat()
+            .resideInAPackage("cn.lili.controller..")
+            .and()
+            .arePublic()
+            .should(notReturnPersistenceEntities())
+            .because("实体直出接口层会把 DB 字段（含敏感字段）和序列化细节暴露给调用方"));
 
     /** 规则 3：不新增 Hutool 依赖（JSON 已迁走，工具类在收敛到 JDK/自有实现） */
     @ArchTest
-    static final ArchRule noHutoolDependency = FreezingArchRule.freeze(
-            noClasses()
-                    .that()
-                    .resideInAPackage("cn.lili..")
-                    .should()
-                    .dependOnClassesThat()
-                    .resideInAPackage("cn.hutool..")
-                    .because("第三方工具库正在移除，新代码用 JDK 或自有 Strings/Collections"));
+    static final ArchRule noHutoolDependency = FreezingArchRule.freeze(noClasses()
+            .that()
+            .resideInAPackage("cn.lili..")
+            .should()
+            .dependOnClassesThat()
+            .resideInAPackage("cn.hutool..")
+            .because("第三方工具库正在移除，新代码用 JDK 或自有 Strings/Collections"));
 
     /** 规则 4：ServiceImpl 不得反向依赖 Controller（分层方向：api → application → domain） */
     @ArchTest
-    static final ArchRule serviceImplMustNotDependOnControllers = FreezingArchRule.freeze(
-            noClasses()
-                    .that()
-                    .resideInAPackage("..serviceimpl..")
-                    .should()
-                    .dependOnClassesThat()
-                    .resideInAPackage("cn.lili.controller..")
-                    .because("业务层不应知道 HTTP 层，否则无法脱离 Web 容器测试"));
+    static final ArchRule serviceImplMustNotDependOnControllers = FreezingArchRule.freeze(noClasses()
+            .that()
+            .resideInAPackage("..serviceimpl..")
+            .should()
+            .dependOnClassesThat()
+            .resideInAPackage("cn.lili.controller..")
+            .because("业务层不应知道 HTTP 层，否则无法脱离 Web 容器测试"));
 
     /**
      * 规则 5：Controller 不得直接依赖 Mapper。
@@ -97,6 +93,35 @@ class ArchitectureTest {
             .resideInAPackage("..mapper..")
             .because("Controller 绕过 Service 直接查库会让事务/校验/权限全部失效");
 
+    /**
+     * 持久化实体不得依赖转换层。
+     *
+     * <p>{@code convert} 包里的 MapStruct mapper 反过来依赖实体，实体再依赖它会形成包环；
+     * 装配逻辑应放在 {@code support}/{@code serviceimpl} 层（见 TradeAssembler/OrderAssembler）。
+     */
+    @ArchTest
+    static final ArchRule persistenceEntitiesMustNotDependOnConvert = noClasses()
+            .that()
+            .resideInAPackage("..entity.dos..")
+            .should()
+            .dependOnClassesThat()
+            .resideInAPackage("..convert..")
+            .because("持久化实体应保持纯数据，装配放到 support 层，避免 entity ↔ convert 包环");
+
+    /**
+     * 持久化实体不得用 Hutool {@code BeanUtil} 做反射字段拷贝。
+     *
+     * <p>反射拷贝在字段改名/类型变化时静默失效，实体装配应走显式装配器 + MapStruct。
+     * 存量违规用冻结基线记录，只拦新增。
+     */
+    @ArchTest
+    static final ArchRule persistenceEntitiesMustNotUseBeanUtil = noClasses()
+            .that()
+            .resideInAPackage("..entity.dos..")
+            .should()
+            .dependOnClassesThat()
+            .haveFullyQualifiedName("cn.hutool.core.bean.BeanUtil")
+            .because("实体装配应显式进行（MapStruct/装配器），反射拷贝会静默丢字段");
     /**
      * 判断方法返回值（含泛型实参）里是否出现 {@code cn.lili.modules.*.entity.dos} 下的实体。
      *

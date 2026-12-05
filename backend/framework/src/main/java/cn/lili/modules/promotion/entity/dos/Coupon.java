@@ -2,15 +2,12 @@ package cn.lili.modules.promotion.entity.dos;
 
 import cn.lili.modules.promotion.entity.enums.CouponRangeDayEnum;
 import cn.lili.modules.promotion.entity.enums.PromotionsStatusEnum;
-import cn.lili.modules.promotion.entity.vos.CouponVO;
 import com.baomidou.mybatisplus.annotation.TableName;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
-import org.springframework.beans.BeanUtils;
-
 
 /**
  * 优惠券活动实体类
@@ -81,18 +78,14 @@ public class Coupon extends BasePromotions {
     @Schema(description = "有效期")
     private Integer effectiveDays;
 
-    public Coupon(CouponVO couponVO) {
-        BeanUtils.copyProperties(couponVO, this);
-    }
-
-
     /**
      * @return 促销状态
      * @see cn.lili.modules.promotion.entity.enums.PromotionsStatusEnum
      */
     @Override
     public String getPromotionStatus() {
-        if (this.rangeDayType != null && this.rangeDayType.equals(CouponRangeDayEnum.DYNAMICTIME.name())
+        if (this.rangeDayType != null
+                && this.rangeDayType.equals(CouponRangeDayEnum.DYNAMICTIME.name())
                 && (this.effectiveDays != null && this.effectiveDays > 0 && this.effectiveDays <= 365)) {
             return PromotionsStatusEnum.START.name();
         }

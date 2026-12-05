@@ -35,6 +35,7 @@ import cn.lili.modules.store.entity.vos.StoreVO;
 import cn.lili.modules.store.mapper.StoreMapper;
 import cn.lili.modules.store.service.StoreDetailService;
 import cn.lili.modules.store.service.StoreService;
+import cn.lili.modules.store.support.StoreAssembler;
 import cn.lili.mybatis.util.PageUtil;
 import cn.lili.rocketmq.tags.StoreTagsEnum;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -124,7 +125,7 @@ public class StoreServiceImpl extends ServiceImpl<StoreMapper, Store> implements
         this.save(store);
 
         // 判断是否存在店铺详情，如果没有则进行新建，如果存在则进行修改
-        StoreDetail storeDetail = new StoreDetail(store, adminStoreApplyDTO);
+        StoreDetail storeDetail = StoreAssembler.createDetail(store, adminStoreApplyDTO);
 
         storeDetailService.save(storeDetail);
 

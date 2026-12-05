@@ -10,7 +10,11 @@ import cn.lili.modules.promotion.entity.dos.FullDiscount;
 import cn.lili.modules.promotion.entity.dos.PromotionGoods;
 import cn.lili.modules.promotion.entity.dto.search.FullDiscountSearchParams;
 import cn.lili.modules.promotion.service.FullDiscountService;
+import cn.lili.modules.promotion.support.PromotionGoodsAssembler;
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
@@ -18,10 +22,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
-
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
 
 /**
  * @author paulG
@@ -60,7 +60,7 @@ class FullDiscountTest {
 
         List<PromotionGoods> promotionGoodsLis = new ArrayList<>();
         GoodsSku sku121 = goodsSkuService.getGoodsSkuByIdFromCache("121");
-        PromotionGoods promotionGoods = new PromotionGoods(sku121);
+        PromotionGoods promotionGoods = PromotionGoodsAssembler.create(sku121);
         promotionGoods.setPrice(sku121.getPrice());
         promotionGoods.setLimitNum(100);
         promotionGoods.setStartTime(fullDiscountVO.getStartTime());
@@ -138,6 +138,4 @@ class FullDiscountTest {
     void delete() {
         Assertions.assertTrue(fullDiscountService.removePromotions(Collections.singletonList("1325995092947525632")));
     }
-
-
 }

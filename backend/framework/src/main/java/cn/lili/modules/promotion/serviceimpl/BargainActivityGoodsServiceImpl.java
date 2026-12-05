@@ -21,6 +21,7 @@ import cn.lili.modules.promotion.entity.vos.bargain.BargainActivityGoodsVO;
 import cn.lili.modules.promotion.mapper.BargainActivityGoodsMapper;
 import cn.lili.modules.promotion.service.BargainActivityGoodsService;
 import cn.lili.modules.promotion.service.PromotionGoodsService;
+import cn.lili.modules.promotion.support.PromotionGoodsAssembler;
 import cn.lili.modules.promotion.tools.PromotionTools;
 import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -283,7 +284,7 @@ public class BargainActivityGoodsServiceImpl
             throw new ServiceException("商品id为" + goodsSku.getId() + "的商品已参加砍价商品活动！");
         }
         this.promotionGoodsService.deletePromotionGoods(Collections.singletonList(bargainActivityGoodsDTO.getId()));
-        PromotionGoods promotionGoods = new PromotionGoods(bargainActivityGoodsDTO);
+        PromotionGoods promotionGoods = PromotionGoodsAssembler.create(bargainActivityGoodsDTO);
         this.promotionGoodsService.save(promotionGoods);
         this.updateGoodsIndex(bargainActivityGoodsDTO);
         // 修改数据库

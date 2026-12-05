@@ -1,10 +1,7 @@
 package cn.lili.modules.store.entity.dos;
 
-import cn.hutool.core.bean.BeanUtil;
-import cn.lili.common.utils.DateUtil;
 import cn.lili.common.validation.Mobile;
 import cn.lili.common.validation.Phone;
-import cn.lili.modules.store.entity.dto.AdminStoreApplyDTO;
 import cn.lili.mybatis.BaseIdEntity;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
@@ -183,11 +180,4 @@ public class StoreDetail extends BaseIdEntity {
 
     @Schema(description = "发件人详细地址")
     private String salesConsignorDetail;
-
-    public StoreDetail(Store store, AdminStoreApplyDTO adminStoreApplyDTO) {
-        this.storeId = store.getId();
-        // 设置店铺公司信息、设置店铺银行信息、设置店铺其他信息
-        BeanUtil.copyProperties(adminStoreApplyDTO, this);
-        this.settlementDay = DateUtil.date();
-    }
 }

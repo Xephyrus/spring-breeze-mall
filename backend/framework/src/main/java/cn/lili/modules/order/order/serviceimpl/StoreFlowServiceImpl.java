@@ -20,6 +20,7 @@ import cn.lili.modules.order.order.mapper.OrderMapper;
 import cn.lili.modules.order.order.mapper.StoreFlowMapper;
 import cn.lili.modules.order.order.service.OrderItemService;
 import cn.lili.modules.order.order.service.StoreFlowService;
+import cn.lili.modules.order.order.support.StoreFlowAssembler;
 import cn.lili.modules.payment.entity.RefundLog;
 import cn.lili.modules.payment.service.RefundLogService;
 import cn.lili.modules.store.entity.dos.Bill;
@@ -83,7 +84,7 @@ public class StoreFlowServiceImpl extends ServiceImpl<StoreFlowMapper, StoreFlow
         List<OrderItem> orderItems = orderItemService.getByOrderSn(order.getSn());
         // 循环子订单记录流水
         for (OrderItem item : orderItems) {
-            StoreFlow storeFlow = new StoreFlow(order, item, FlowTypeEnum.PAY);
+            StoreFlow storeFlow = StoreFlowAssembler.create(order, item, FlowTypeEnum.PAY);
             saveProfitSharing(storeFlow);
             // 添加付款交易流水
             this.save(storeFlow);
@@ -119,7 +120,7 @@ public class StoreFlowServiceImpl extends ServiceImpl<StoreFlowMapper, StoreFlow
 
         // 记录退款记录
         for (OrderItem item : items) {
-            StoreFlow storeFlow = new StoreFlow(order, item, FlowTypeEnum.REFUND);
+            StoreFlow storeFlow = StoreFlowAssembler.create(order, item, FlowTypeEnum.REFUND);
             storeFlow.setProfitSharingStatus(ProfitSharingStatusEnum.ORDER_CANCEL.name());
             storeFlow.setBillTime(new Date());
             storeFlows.add(storeFlow);

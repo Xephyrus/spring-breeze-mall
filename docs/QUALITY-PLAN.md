@@ -81,6 +81,7 @@ JDK 25 工具链验证结论（踩坑记录）：
 | 冗余注解 | `@RequiredArgsConstructor(onConstructor = @__(@Autowired))` 5 处简化为 `@RequiredArgsConstructor`；清理 `SystemLogAspect` 里注释掉的字段 |
 | promotion 抽象基类 | `AbstractPromotionsServiceImpl` 3 个依赖改 protected 构造器；7 个子类全部生成显式构造器并 `super(...)`，自有依赖逐个赋值 |
 | cart/member support 收尾 | 7 个 support 类全部迁移：给 `CartServiceImpl` 补 9 个依赖、`MemberServiceImpl` 补 3 个依赖，回退分支改为传全参；support 的「显式全参构造 + 空无参构造」组合删掉无参部分 |
+| MapStruct 第 7 批：实体收口 + 规则 | `StoreFlow`/`PromotionGoods`/`StoreDetail` 装配移出实体，删 3 个死构造器（`Coupon(CouponVO)`/`Seckill(SeckillVO)`）；新增 2 条 ArchUnit 规则（`entity.dos` 不得依赖 `convert`、不得用 hutool `BeanUtil`），零违规；**89 → 81**；SpotBugs 218 → 216 |
 | MapStruct 第 6 批：Order/OrderItem | 新增 `OrderAssembler` / `OrderItemAssembler`，把订单与明细构造器里的 6 段反射拷贝 + 业务初始化搬到服务层；`setTradeType` 提升为 public 供装配器调用；3 个测试改用装配器；**95 → 89** |
 | MapStruct 第 5 批：B 方案试点 | `Trade` 实体去掉构造器内三段反射拷贝，新增服务层 `TradeAssembler` 显式装配（地址→交易→价格，顺序与原实现一致）；**98 → 95** |
 | MapStruct 第 4 批：VO 构造器 | 新增 `OrderConvertMapper`(4) + `PromotionConvertMapper`(4)，替换 8 个 VO 构造器里的反射拷贝；**106 → 98**；SpotBugs 221 → 218 |

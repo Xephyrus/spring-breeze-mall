@@ -1,14 +1,19 @@
 package cn.lili.modules.promotion.convert;
 
+import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.promotion.entity.dos.Coupon;
 import cn.lili.modules.promotion.entity.dos.CouponActivity;
 import cn.lili.modules.promotion.entity.dos.GroupBuy;
 import cn.lili.modules.promotion.entity.dos.MemberCoupon;
+import cn.lili.modules.promotion.entity.dos.PointsGoods;
+import cn.lili.modules.promotion.entity.dos.PromotionGoods;
+import cn.lili.modules.promotion.entity.dto.BargainActivityGoodsDTO;
 import cn.lili.modules.promotion.entity.vos.CouponActivityVO;
 import cn.lili.modules.promotion.entity.vos.CouponVO;
 import cn.lili.modules.promotion.entity.vos.GroupBuyVO;
 import cn.lili.modules.promotion.entity.vos.MemberCouponVO;
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
 import org.mapstruct.ReportingPolicy;
 import org.mapstruct.factory.Mappers;
@@ -58,4 +63,50 @@ public interface PromotionConvertMapper {
      * @param target       目标视图
      */
     void copyMemberCoupon(MemberCoupon memberCoupon, @MappingTarget MemberCouponVO target);
+    /**
+     * 商品 SKU → 促销商品（忽略 id、price，由调用方显式赋值）。
+     *
+     * @param sku    商品 SKU
+     * @param target 目标促销商品
+     */
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "price", ignore = true)
+    void applySku(GoodsSku sku, @MappingTarget PromotionGoods target);
+
+    /**
+     * 商品 SKU → 促销商品（只忽略 id）。
+     *
+     * @param sku    商品 SKU
+     * @param target 目标促销商品
+     */
+    @Mapping(target = "id", ignore = true)
+    void applySkuKeepId(GoodsSku sku, @MappingTarget PromotionGoods target);
+
+    /**
+     * 积分商品 → 促销商品（忽略 id）。
+     *
+     * @param pointsGoods 积分商品
+     * @param target      目标促销商品
+     */
+    @Mapping(target = "id", ignore = true)
+    void applyPointsGoods(PointsGoods pointsGoods, @MappingTarget PromotionGoods target);
+
+    /**
+     * 砍价商品参数 → 促销商品（忽略 id）。
+     *
+     * @param dto    砍价参数
+     * @param target 目标促销商品
+     */
+    @Mapping(target = "id", ignore = true)
+    void applyBargain(BargainActivityGoodsDTO dto, @MappingTarget PromotionGoods target);
+
+    /**
+     * 商品 SKU → 促销商品（砍价链路，忽略 id、price）。
+     *
+     * @param sku    商品 SKU
+     * @param target 目标促销商品
+     */
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "price", ignore = true)
+    void applyBargainSku(GoodsSku sku, @MappingTarget PromotionGoods target);
 }

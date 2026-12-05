@@ -1,14 +1,6 @@
 package cn.lili.modules.order.order.entity.dos;
 
-import cn.lili.common.utils.BeanUtil;
-import cn.lili.common.utils.CurrencyUtil;
-import cn.lili.common.utils.DateUtil;
-import cn.lili.common.utils.JsonUtil;
-import cn.lili.common.utils.SnowFlake;
-import cn.lili.common.utils.Strings;
-import cn.lili.modules.order.order.entity.dto.PriceDetailDTO;
 import cn.lili.modules.order.order.entity.enums.FlowTypeEnum;
-import cn.lili.modules.order.order.entity.enums.OrderPromotionTypeEnum;
 import cn.lili.modules.order.order.entity.enums.ProfitSharingStatusEnum;
 import cn.lili.modules.payment.entity.enums.PaymentMethodEnum;
 import cn.lili.mybatis.BaseIdEntity;
@@ -169,67 +161,4 @@ public class StoreFlow extends BaseIdEntity {
 
     @Schema(description = "实际分账金额DTO", hidden = true)
     private String profitSharing;
-
-    public StoreFlow(Order order, OrderItem item, FlowTypeEnum flowTypeEnum) {
-        // 获取订单促销类型,如果为促销订单则获取促销商品并获取结算价
-        String promotionType = order.getOrderPromotionType();
-        BeanUtil.copyProperties(item, this);
-
-        // 去掉orderitem的时间。
-        this.setCreateTime(null);
-        // 入账
-        this.setId(SnowFlake.getIdStr());
-        this.setFlowType(flowTypeEnum.name());
-        this.setSn(SnowFlake.createStr("SF"));
-        this.setOrderSn(item.getOrderSn());
-        this.setOrderItemSn(item.getSn());
-        this.setStoreId(order.getStoreId());
-        this.setStoreName(order.getStoreName());
-        this.setMemberId(order.getMemberId());
-        this.setMemberName(order.getMemberName());
-        this.setGoodsName(item.getGoodsName());
-        this.setOrderPromotionType(item.getPromotionType());
-        // 格式化订单价格详情
-        PriceDetailDTO priceDetailDTO = JsonUtil.parseObject(item.getPriceDetail(), PriceDetailDTO.class);
-        // 站点优惠券比例=最大比例(100)-店铺承担比例
-        this.setSiteCouponPoint(CurrencyUtil.sub(100, priceDetailDTO.getSiteCouponPoint()));
-        // 平台优惠券 使用金额
-        this.setSiteCouponPrice(priceDetailDTO.getSiteCouponPrice());
-        // 站点优惠券佣金（站点优惠券承担金额=优惠券金额 * (站点承担比例/100)）
-        this.setSiteCouponCommission(
-                CurrencyUtil.mul(this.getSiteCouponPrice(), CurrencyUtil.div(this.getSiteCouponPoint(), 100)));
-
-        /**
-         * @TODO 计算平台佣金
-         */
-        double giftCardSubsidy = priceDetailDTO.getGiftCardPrice();
-        this.setGiftCardSubsidyPrice(giftCardSubsidy);
-        this.setPaidMemberSubsidyPrice(priceDetailDTO.getPaidMemberSubsidy());
-        this.setFinalPrice(item.getPriceDetailDTO().getFlowPrice());
-        this.setSettlementBasePrice(
-                CurrencyUtil.add(this.getFinalPrice(), giftCardSubsidy, this.getPaidMemberSubsidyPrice()));
-        this.setCommissionPrice(item.getPriceDetailDTO().getPlatFormCommission());
-        this.setDistributionRebate(item.getPriceDetailDTO().getDistributionCommission());
-        this.setBillPrice(item.getPriceDetailDTO().getBillPrice());
-        // 兼容为空，以及普通订单操作
-        if (Strings.isNotEmpty(promotionType)) {
-            // 如果为砍价活动，填写砍价结算价
-            if (promotionType.equals(OrderPromotionTypeEnum.BARGAIN.name())) {
-                this.setBargainSettlementPrice(item.getPriceDetailDTO().getSettlementPrice());
-            }
-            // 如果为积分活动，填写积分结算价
-            else if (promotionType.equals(OrderPromotionTypeEnum.POINTS.name())) {
-                this.setPointSettlementPrice(item.getPriceDetailDTO().getSettlementPrice());
-            }
-        }
-        // 添加支付方式
-        this.setPaymentName(order.getPaymentMethod());
-        // 添加第三方支付流水号
-        this.setTransactionId(order.getReceivableNo());
-        // 默认结算时间180天
-        if (flowTypeEnum.equals(FlowTypeEnum.PAY)) {
-            this.billTime = DateUtil.offsetDay(new Date(), 180);
-            this.fullRefund = false;
-        }
-    }
 }
