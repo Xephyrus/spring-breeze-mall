@@ -1,5 +1,16 @@
 package cn.lili.modules.distribution.serviceimpl;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import cn.lili.modules.distribution.entity.dos.Distribution;
 import cn.lili.modules.distribution.entity.dto.DistributionMemberUpdateDTO;
 import cn.lili.modules.distribution.service.DistributionCustomerRelationService;
@@ -16,17 +27,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.test.util.ReflectionTestUtils;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.doNothing;
-import static org.mockito.Mockito.doReturn;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.spy;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 /**
  * 管理端清除/改绑上级：Wrapper 写 null，并兜底同步内存对象。
@@ -49,9 +49,7 @@ class DistributionServiceImplUpdateParentByAdminTest {
      */
     @BeforeAll
     static void initDistributionEntityCache() {
-        TableInfoHelper.initTableInfo(
-                new MapperBuilderAssistant(new MybatisConfiguration(), ""),
-                Distribution.class);
+        TableInfoHelper.initTableInfo(new MapperBuilderAssistant(new MybatisConfiguration(), ""), Distribution.class);
     }
 
     /**
@@ -59,7 +57,7 @@ class DistributionServiceImplUpdateParentByAdminTest {
      */
     @BeforeEach
     void setUp() {
-        service = spy(new DistributionServiceImpl());
+        service = spy(new DistributionServiceImpl(null, null, null, null, null, null, null, null, null, null));
         parentBindSupport = mock(DistributionParentBindSupport.class);
         memberService = mock(MemberService.class);
         customerRelationService = mock(DistributionCustomerRelationService.class);
@@ -68,9 +66,14 @@ class DistributionServiceImplUpdateParentByAdminTest {
         ReflectionTestUtils.setField(service, "memberService", memberService);
         ReflectionTestUtils.setField(service, "customerRelationService", customerRelationService);
         ReflectionTestUtils.setField(service, "gradeService", gradeService);
-        ReflectionTestUtils.setField(service, "distributionMemberAdminSupport",
-                new cn.lili.modules.distribution.support.DistributionMemberAdminSupport(memberService, gradeService,
-                        mock(cn.lili.modules.distribution.service.DistributionRecruitService.class), customerRelationService,
+        ReflectionTestUtils.setField(
+                service,
+                "distributionMemberAdminSupport",
+                new cn.lili.modules.distribution.support.DistributionMemberAdminSupport(
+                        memberService,
+                        gradeService,
+                        mock(cn.lili.modules.distribution.service.DistributionRecruitService.class),
+                        customerRelationService,
                         mock(cn.lili.modules.distribution.mapper.DistributionCustomerRelationMapper.class),
                         mock(cn.lili.modules.distribution.support.DistributionMemberSupport.class)));
         doNothing().when(parentBindSupport).syncInviteCountAndGrade(anyString());
@@ -87,8 +90,7 @@ class DistributionServiceImplUpdateParentByAdminTest {
 
         service.updateParentByAdmin("D1", null);
 
-        ArgumentCaptor<LambdaUpdateWrapper<Distribution>> captor =
-                ArgumentCaptor.forClass(LambdaUpdateWrapper.class);
+        ArgumentCaptor<LambdaUpdateWrapper<Distribution>> captor = ArgumentCaptor.forClass(LambdaUpdateWrapper.class);
         verify(service).update(captor.capture());
         assertThat(captor.getValue().getSqlSet()).contains("parent_distribution_id");
         verify(parentBindSupport).syncInviteCountAndGrade("P1");

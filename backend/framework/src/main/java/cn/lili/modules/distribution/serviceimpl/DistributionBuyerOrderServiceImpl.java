@@ -13,12 +13,11 @@ import cn.lili.modules.distribution.service.DistributionBuyerOrderService;
 import cn.lili.modules.distribution.support.DistributionInviteRangeSupport;
 import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-
 import java.math.BigDecimal;
 import java.util.Date;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
 
 /**
  * 分销员推广/邀请订单查询实现
@@ -27,13 +26,13 @@ import java.util.List;
  * @since 2026-07-28
  */
 @Service
+@RequiredArgsConstructor
 public class DistributionBuyerOrderServiceImpl implements DistributionBuyerOrderService {
 
     private static final String ORDER_TYPE_INVITE = "INVITE";
     private static final String ORDER_TYPE_PROMOTION = "PROMOTION";
 
-    @Autowired
-    private DistributionBuyerOrderMapper buyerOrderMapper;
+    private final DistributionBuyerOrderMapper buyerOrderMapper;
 
     /**
      * 分页查询推广/邀请订单及汇总佣金。
@@ -96,8 +95,7 @@ public class DistributionBuyerOrderServiceImpl implements DistributionBuyerOrder
      * @param totalCommission 总佣金
      * @param records         当前页记录
      */
-    private record OrderPageSlice(long total, BigDecimal totalCommission, List<DistributionBuyerOrderVO> records) {
-    }
+    private record OrderPageSlice(long total, BigDecimal totalCommission, List<DistributionBuyerOrderVO> records) {}
 
     /**
      * 按订单类型加载分页数据与汇总佣金。
@@ -110,12 +108,13 @@ public class DistributionBuyerOrderServiceImpl implements DistributionBuyerOrder
      * @param inviteTab      是否为邀请订单
      * @return 分页切片
      */
-    private OrderPageSlice loadOrderPage(String distributionId,
-                                         DistributionInviteRangeSupport.DateRange range,
-                                         String keyword,
-                                         long current,
-                                         long size,
-                                         boolean inviteTab) {
+    private OrderPageSlice loadOrderPage(
+            String distributionId,
+            DistributionInviteRangeSupport.DateRange range,
+            String keyword,
+            long current,
+            long size,
+            boolean inviteTab) {
         Date start = range.getStartTime();
         Date end = range.getEndTime();
         long offset = (current - 1) * size;
@@ -127,7 +126,8 @@ public class DistributionBuyerOrderServiceImpl implements DistributionBuyerOrder
 
         long total = summary == null ? 0L : summary.getTotal();
         BigDecimal totalCommission = summary == null || summary.getTotalCommission() == null
-                ? BigDecimal.ZERO : summary.getTotalCommission();
+                ? BigDecimal.ZERO
+                : summary.getTotalCommission();
         if (total <= 0) {
             return new OrderPageSlice(total, totalCommission, List.of());
         }
@@ -160,11 +160,12 @@ public class DistributionBuyerOrderServiceImpl implements DistributionBuyerOrder
         item.setOrderType(inviteTab ? ORDER_TYPE_INVITE : ORDER_TYPE_PROMOTION);
         item.setCommissionLabel(inviteTab ? "邀请佣金" : "商品佣金");
         String type = CharSequenceUtil.blankToDefault(item.getSettlementStatusType(), "NOT_SETTLE");
-        item.setSettlementStatusText(switch (type) {
-            case "SETTLED" -> "已结算";
-            case "PENDING" -> "待结算";
-            default -> "不结算";
-        });
+        item.setSettlementStatusText(
+                switch (type) {
+                    case "SETTLED" -> "已结算";
+                    case "PENDING" -> "待结算";
+                    default -> "不结算";
+                });
     }
 
     /**
@@ -180,11 +181,12 @@ public class DistributionBuyerOrderServiceImpl implements DistributionBuyerOrder
             item.setRefunded(false);
         }
         String type = CharSequenceUtil.blankToDefault(item.getSettlementStatusType(), "NOT_SETTLE");
-        item.setSettlementStatusText(switch (type) {
-            case "SETTLED" -> "已自动结算";
-            case "PENDING" -> "待结算";
-            default -> "不结算";
-        });
+        item.setSettlementStatusText(
+                switch (type) {
+                    case "SETTLED" -> "已自动结算";
+                    case "PENDING" -> "待结算";
+                    default -> "不结算";
+                });
         // 已退款订单展示时将佣金置零
         if (Boolean.TRUE.equals(item.getRefunded()) && item.getCommissionAmount() != null) {
             item.setCommissionAmount(BigDecimal.ZERO);

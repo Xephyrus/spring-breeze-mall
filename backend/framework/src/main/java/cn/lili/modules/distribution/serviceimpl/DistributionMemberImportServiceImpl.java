@@ -34,12 +34,6 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import jakarta.servlet.http.HttpServletResponse;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.multipart.MultipartFile;
-
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -47,6 +41,11 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import java.util.regex.Pattern;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 /**
  * 分销员批量导入实现
@@ -56,35 +55,29 @@ import java.util.regex.Pattern;
  */
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class DistributionMemberImportServiceImpl
         extends ServiceImpl<DistributionImportBatchMapper, DistributionImportBatch>
         implements DistributionMemberImportService {
 
     private static final Pattern MOBILE_PATTERN = Pattern.compile("^1[3-9]\\d{9}$");
     private static final int MAX_IMPORT_ROWS = 5000;
-    private static final List<String> TEMPLATE_HEADERS = List.of(
-            "手机号", "分销员openid", "昵称", "邀请人手机号", "邀请人openid", "等级序号");
+    private static final List<String> TEMPLATE_HEADERS =
+            List.of("手机号", "分销员openid", "昵称", "邀请人手机号", "邀请人openid", "等级序号");
 
-    @Autowired
-    private DistributionImportItemMapper importItemMapper;
+    private final DistributionImportItemMapper importItemMapper;
 
-    @Autowired
-    private MemberService memberService;
+    private final MemberService memberService;
 
-    @Autowired
-    private ConnectService connectService;
+    private final ConnectService connectService;
 
-    @Autowired
-    private DistributionMemberSupport distributionMemberSupport;
+    private final DistributionMemberSupport distributionMemberSupport;
 
-    @Autowired
-    private DistributionGradeService gradeService;
+    private final DistributionGradeService gradeService;
 
-    @Autowired
-    private DistributionService distributionService;
+    private final DistributionService distributionService;
 
-    @Autowired
-    private DistributionCustomerRelationService customerRelationService;
+    private final DistributionCustomerRelationService customerRelationService;
 
     /**
      * 下载分销员批量导入 Excel 模板。
@@ -93,10 +86,11 @@ public class DistributionMemberImportServiceImpl
      */
     @Override
     public void downloadTemplate(HttpServletResponse response) {
-        List<List<Object>> sample = List.of(List.of(
-                "13800138000", "", "示例分销员", "", "", "1"));
-        FinanceExportHelper.writeExcel(response, "分销员批量导入模板", writer ->
-                FinanceExportHelper.writeSheet(writer, "分销员导入", TEMPLATE_HEADERS, sample));
+        List<List<Object>> sample = List.of(List.of("13800138000", "", "示例分销员", "", "", "1"));
+        FinanceExportHelper.writeExcel(
+                response,
+                "分销员批量导入模板",
+                writer -> FinanceExportHelper.writeSheet(writer, "分销员导入", TEMPLATE_HEADERS, sample));
     }
 
     /**
@@ -119,8 +113,10 @@ public class DistributionMemberImportServiceImpl
         AuthUser currentUser = UserContext.getCurrentUser();
         if (currentUser != null) {
             batch.setOperatorId(currentUser.getId());
-            batch.setOperatorName(StringUtils.isNotEmpty(currentUser.getNickName())
-                    ? currentUser.getNickName() : currentUser.getUsername());
+            batch.setOperatorName(
+                    StringUtils.isNotEmpty(currentUser.getNickName())
+                            ? currentUser.getNickName()
+                            : currentUser.getUsername());
         }
         this.save(batch);
 
@@ -193,7 +189,8 @@ public class DistributionMemberImportServiceImpl
      */
     @Override
     public IPage<DistributionImportBatch> pageBatches(PageVO page) {
-        return this.page(PageUtil.initPage(page),
+        return this.page(
+                PageUtil.initPage(page),
                 new LambdaQueryWrapper<DistributionImportBatch>().orderByDesc(DistributionImportBatch::getCreateTime));
     }
 
@@ -232,16 +229,15 @@ public class DistributionMemberImportServiceImpl
         if (batch == null) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "导入记录不存在");
         }
-        List<DistributionImportItem> failItems = importItemMapper.selectList(
-                new LambdaQueryWrapper<DistributionImportItem>()
+        List<DistributionImportItem> failItems =
+                importItemMapper.selectList(new LambdaQueryWrapper<DistributionImportItem>()
                         .eq(DistributionImportItem::getBatchId, batchId)
                         .eq(DistributionImportItem::getStatus, "FAIL")
                         .orderByAsc(DistributionImportItem::getRowNum));
         if (failItems == null || failItems.isEmpty()) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "该批次没有失败记录");
         }
-        List<String> headers = List.of(
-                "行号", "手机号", "分销员openid", "昵称", "邀请人手机号", "邀请人openid", "等级序号", "失败原因");
+        List<String> headers = List.of("行号", "手机号", "分销员openid", "昵称", "邀请人手机号", "邀请人openid", "等级序号", "失败原因");
         List<List<Object>> rows = new ArrayList<>();
         for (DistributionImportItem item : failItems) {
             rows.add(List.of(
@@ -252,11 +248,10 @@ public class DistributionMemberImportServiceImpl
                     Objects.toString(item.getInviterMobile(), ""),
                     Objects.toString(item.getInviterOpenId(), ""),
                     item.getGradeSort() == null ? "" : item.getGradeSort(),
-                    Objects.toString(item.getFailReason(), "")
-            ));
+                    Objects.toString(item.getFailReason(), "")));
         }
-        FinanceExportHelper.writeExcel(response, "分销员导入失败列表", writer ->
-                FinanceExportHelper.writeSheet(writer, "失败列表", headers, rows));
+        FinanceExportHelper.writeExcel(
+                response, "分销员导入失败列表", writer -> FinanceExportHelper.writeSheet(writer, "失败列表", headers, rows));
     }
 
     /**
@@ -290,7 +285,8 @@ public class DistributionMemberImportServiceImpl
         if (grade == null) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "等级序号不存在：" + gradeSort);
         }
-        if (StringUtils.isNotEmpty(inviterMobile) && !MOBILE_PATTERN.matcher(inviterMobile).matches()) {
+        if (StringUtils.isNotEmpty(inviterMobile)
+                && !MOBILE_PATTERN.matcher(inviterMobile).matches()) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "邀请人手机号格式有误");
         }
 
@@ -330,7 +326,9 @@ public class DistributionMemberImportServiceImpl
             String parentDistributionId = resolveInviterDistributionId(inviterMobile, inviterOpenId, mobile);
             validateInviteCycle(distribution.getId(), parentDistributionId);
             distributionService.updateParentByAdmin(distribution.getId(), parentDistributionId);
-            String operatorId = UserContext.getCurrentUser() == null ? null : UserContext.getCurrentUser().getId();
+            String operatorId = UserContext.getCurrentUser() == null
+                    ? null
+                    : UserContext.getCurrentUser().getId();
             customerRelationService.adminRebind(member.getId(), parentDistributionId, "批量导入分销员", operatorId);
         }
 
@@ -347,18 +345,22 @@ public class DistributionMemberImportServiceImpl
         if (StringUtils.isEmpty(openId)) {
             return;
         }
-        Connect existed = connectService.getOne(new LambdaQueryWrapper<Connect>()
-                .eq(Connect::getUnionId, openId)
-                .eq(Connect::getUnionType, SourceEnum.WECHAT_MP_OPEN_ID.name())
-                .last("limit 1"), false);
+        Connect existed = connectService.getOne(
+                new LambdaQueryWrapper<Connect>()
+                        .eq(Connect::getUnionId, openId)
+                        .eq(Connect::getUnionType, SourceEnum.WECHAT_MP_OPEN_ID.name())
+                        .last("limit 1"),
+                false);
         // openid 已被其他会员占用时拒绝绑定
         if (existed != null && !Objects.equals(existed.getUserId(), memberId)) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "分销员openid已被其他会员绑定");
         }
-        Connect self = connectService.getOne(new LambdaQueryWrapper<Connect>()
-                .eq(Connect::getUserId, memberId)
-                .eq(Connect::getUnionType, SourceEnum.WECHAT_MP_OPEN_ID.name())
-                .last("limit 1"), false);
+        Connect self = connectService.getOne(
+                new LambdaQueryWrapper<Connect>()
+                        .eq(Connect::getUserId, memberId)
+                        .eq(Connect::getUnionType, SourceEnum.WECHAT_MP_OPEN_ID.name())
+                        .last("limit 1"),
+                false);
         if (self == null) {
             connectService.save(new Connect(memberId, openId, SourceEnum.WECHAT_MP_OPEN_ID.name()));
             return;
@@ -389,10 +391,12 @@ public class DistributionMemberImportServiceImpl
                 throw new ServiceException(ResultCode.PARAMS_ERROR, "邀请人手机号不存在");
             }
         } else if (StringUtils.isNotEmpty(inviterOpenId)) {
-            Connect connect = connectService.getOne(new LambdaQueryWrapper<Connect>()
-                    .eq(Connect::getUnionId, inviterOpenId)
-                    .eq(Connect::getUnionType, SourceEnum.WECHAT_MP_OPEN_ID.name())
-                    .last("limit 1"), false);
+            Connect connect = connectService.getOne(
+                    new LambdaQueryWrapper<Connect>()
+                            .eq(Connect::getUnionId, inviterOpenId)
+                            .eq(Connect::getUnionType, SourceEnum.WECHAT_MP_OPEN_ID.name())
+                            .last("limit 1"),
+                    false);
             if (connect == null || StringUtils.isEmpty(connect.getUserId())) {
                 throw new ServiceException(ResultCode.PARAMS_ERROR, "邀请人openid不存在");
             }

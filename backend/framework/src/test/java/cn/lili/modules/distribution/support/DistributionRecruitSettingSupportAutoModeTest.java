@@ -1,17 +1,16 @@
 package cn.lili.modules.distribution.support;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
+
 import cn.lili.modules.distribution.entity.enums.RecruitApplyModeEnum;
 import cn.lili.modules.distribution.entity.enums.RecruitJoinConditionTypeEnum;
 import cn.lili.modules.system.entity.dto.DistributionRecruitFieldSetting;
 import cn.lili.modules.system.entity.dto.DistributionRecruitSetting;
-import org.junit.jupiter.api.Test;
-
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatCode;
+import org.junit.jupiter.api.Test;
 
 /**
  * AUTO 模式与申请表单互斥。
@@ -21,7 +20,7 @@ import static org.assertj.core.api.Assertions.assertThatCode;
  */
 class DistributionRecruitSettingSupportAutoModeTest {
 
-    private final DistributionRecruitSettingSupport support = new DistributionRecruitSettingSupport();
+    private final DistributionRecruitSettingSupport support = new DistributionRecruitSettingSupport(null);
 
     /**
      * AUTO 校验时强制关闭「需填写申请资料」，且不抛错。

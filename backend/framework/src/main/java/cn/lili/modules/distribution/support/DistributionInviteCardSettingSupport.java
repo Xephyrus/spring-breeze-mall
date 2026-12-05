@@ -1,14 +1,14 @@
 package cn.lili.modules.distribution.support;
 
 import cn.hutool.core.text.CharSequenceUtil;
-import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.modules.system.entity.dos.Setting;
 import cn.lili.modules.system.entity.dto.DistributionInviteCardSetting;
 import cn.lili.modules.system.entity.enums.SettingEnum;
 import cn.lili.modules.system.service.SettingService;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 /**
@@ -18,13 +18,13 @@ import org.springframework.stereotype.Component;
  * @since 2026-07-28
  */
 @Component
+@RequiredArgsConstructor
 public class DistributionInviteCardSettingSupport {
 
     private static final String DEFAULT_SLOGAN = "邀请您成为我的下级分销员";
     private static final String DEFAULT_TEXT_COLOR = "#1f2a44";
 
-    @Autowired
-    private SettingService settingService;
+    private final SettingService settingService;
 
     /**
      * 读取邀请卡设置。
@@ -32,8 +32,8 @@ public class DistributionInviteCardSettingSupport {
     public DistributionInviteCardSetting readSetting() {
         Setting setting = settingService.get(SettingEnum.DISTRIBUTION_INVITE_CARD_SETTING.name());
         if (setting != null && CharSequenceUtil.isNotBlank(setting.getSettingValue())) {
-            DistributionInviteCardSetting value = JsonUtil.parseObject(
-                    setting.getSettingValue(), DistributionInviteCardSetting.class);
+            DistributionInviteCardSetting value =
+                    JsonUtil.parseObject(setting.getSettingValue(), DistributionInviteCardSetting.class);
             if (value != null) {
                 normalize(value);
                 return value;

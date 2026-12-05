@@ -1,6 +1,5 @@
 package cn.lili.modules.member.serviceimpl;
 
-
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.member.entity.dos.Member;
@@ -15,7 +14,7 @@ import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 /**
@@ -25,17 +24,16 @@ import org.springframework.stereotype.Service;
  * @since 2020-02-25 14:10:16
  */
 @Service
-public class MemberPointsHistoryServiceImpl extends ServiceImpl<MemberPointsHistoryMapper, MemberPointsHistory> implements MemberPointsHistoryService {
+@RequiredArgsConstructor
+public class MemberPointsHistoryServiceImpl extends ServiceImpl<MemberPointsHistoryMapper, MemberPointsHistory>
+        implements MemberPointsHistoryService {
 
-
-    @Autowired
-    private MemberService memberService;
-    @Autowired
-    private MemberMapper memberMapper;
+    private final MemberService memberService;
+    private final MemberMapper memberMapper;
 
     @Override
     public MemberPointsHistoryVO getMemberPointsHistoryVO(String memberId) {
-        //获取客户积分历史
+        // 获取客户积分历史
         Member member = memberService.getById(memberId);
         MemberPointsHistoryVO memberPointsHistoryVO = new MemberPointsHistoryVO();
         if (member != null) {
@@ -51,7 +49,7 @@ public class MemberPointsHistoryServiceImpl extends ServiceImpl<MemberPointsHist
         LambdaQueryWrapper<MemberPointsHistory> lambdaQueryWrapper = new LambdaQueryWrapper<MemberPointsHistory>()
                 .eq(CharSequenceUtil.isNotEmpty(memberId), MemberPointsHistory::getMemberId, memberId)
                 .like(CharSequenceUtil.isNotEmpty(memberName), MemberPointsHistory::getMemberName, memberName);
-        //如果排序为空，则默认创建时间倒序
+        // 如果排序为空，则默认创建时间倒序
         if (CharSequenceUtil.isEmpty(page.getSort())) {
             page.setSort("createTime");
             page.setOrder("desc");
@@ -71,5 +69,4 @@ public class MemberPointsHistoryServiceImpl extends ServiceImpl<MemberPointsHist
     public MemberPointsStatisticsVO queryMemberPointsStatistics() {
         return memberMapper.queryMemberPointsStatistics();
     }
-
 }

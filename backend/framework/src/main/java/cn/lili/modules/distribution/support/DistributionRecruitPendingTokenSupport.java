@@ -3,10 +3,9 @@ package cn.lili.modules.distribution.support;
 import cn.lili.cache.Cache;
 import cn.lili.cache.CachePrefix;
 import cn.lili.modules.distribution.serviceimpl.DistributionRecruitServiceImpl;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
-
 import java.util.concurrent.TimeUnit;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 招募邀请 pending token 缓存。关闭线上入口时，支付后自动申请需带回邀请身份。
@@ -15,6 +14,7 @@ import java.util.concurrent.TimeUnit;
  * @date 2026-09-18
  */
 @Component
+@RequiredArgsConstructor
 public class DistributionRecruitPendingTokenSupport {
 
     /**
@@ -22,8 +22,7 @@ public class DistributionRecruitPendingTokenSupport {
      */
     public static final long TTL_DAYS = 30L;
 
-    @Autowired
-    private Cache<Object> cache;
+    private final Cache<Object> cache;
 
     /**
      * 为当前会员写入招募邀请 token。

@@ -5,10 +5,9 @@ import cn.lili.modules.distribution.entity.dos.Distribution;
 import cn.lili.modules.distribution.entity.enums.DistributionStatusEnum;
 import cn.lili.modules.distribution.mapper.DistributionMapper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
-
 import java.util.Date;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 分销员实体读写辅助，仅依赖 Mapper 与同层 ReferenceSupport，不注入 Service。
@@ -17,13 +16,12 @@ import java.util.Date;
  * @since 2026-07-28
  */
 @Component
+@RequiredArgsConstructor
 public class DistributionMemberSupport {
 
-    @Autowired
-    private DistributionMapper distributionMapper;
+    private final DistributionMapper distributionMapper;
 
-    @Autowired
-    private DistributionGradeReferenceSupport distributionGradeReferenceSupport;
+    private final DistributionGradeReferenceSupport distributionGradeReferenceSupport;
 
     /**
      * 按主键查询分销员。
@@ -42,8 +40,8 @@ public class DistributionMemberSupport {
      * @return 分销员实体
      */
     public Distribution getByMemberId(String memberId) {
-        return distributionMapper.selectOne(new LambdaQueryWrapper<Distribution>()
-                .eq(Distribution::getMemberId, memberId));
+        return distributionMapper.selectOne(
+                new LambdaQueryWrapper<Distribution>().eq(Distribution::getMemberId, memberId));
     }
 
     /**
@@ -86,8 +84,9 @@ public class DistributionMemberSupport {
         // 碰撞则重试，直至全局唯一
         do {
             code = RandomUtil.randomStringUpper(8);
-        } while (distributionMapper.selectCount(new LambdaQueryWrapper<Distribution>()
-                .eq(Distribution::getInviteCode, code)) > 0);
+        } while (distributionMapper.selectCount(
+                        new LambdaQueryWrapper<Distribution>().eq(Distribution::getInviteCode, code))
+                > 0);
         return code;
     }
 

@@ -1,19 +1,5 @@
 package cn.lili.modules.distribution.serviceimpl;
 
-import cn.hutool.core.date.DateUtil;
-import cn.lili.modules.distribution.entity.dos.DistributionVisitEvent;
-import cn.lili.modules.distribution.mapper.DistributionVisitEventMapper;
-import com.baomidou.mybatisplus.core.MybatisConfiguration;
-import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
-import org.apache.ibatis.builder.MapperBuilderAssistant;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
-import org.springframework.test.util.ReflectionTestUtils;
-
-import java.util.Date;
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -21,6 +7,19 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+
+import cn.hutool.core.date.DateUtil;
+import cn.lili.modules.distribution.entity.dos.DistributionVisitEvent;
+import cn.lili.modules.distribution.mapper.DistributionVisitEventMapper;
+import com.baomidou.mybatisplus.core.MybatisConfiguration;
+import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
+import java.util.Date;
+import org.apache.ibatis.builder.MapperBuilderAssistant;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.springframework.test.util.ReflectionTestUtils;
 
 /**
  * 访问记录幂等键由服务端拼接，sku 不进入 eventId。
@@ -52,7 +51,7 @@ class DistributionShareEventServiceImplRecordGoodsVisitTest {
      */
     @BeforeEach
     void setUp() {
-        service = new DistributionShareEventServiceImpl();
+        service = new DistributionShareEventServiceImpl(null);
         visitEventMapper = mock(DistributionVisitEventMapper.class);
         ReflectionTestUtils.setField(service, "visitEventMapper", visitEventMapper);
         when(visitEventMapper.selectCount(any())).thenReturn(0L);

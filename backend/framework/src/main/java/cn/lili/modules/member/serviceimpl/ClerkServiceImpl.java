@@ -26,14 +26,13 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 店员业务实现
@@ -47,26 +46,29 @@ import java.util.stream.Collectors;
  */
 @Service
 @Transactional(rollbackFor = Exception.class)
+@RequiredArgsConstructor
 public class ClerkServiceImpl extends ServiceImpl<ClerkMapper, Clerk> implements ClerkService {
 
-    @Autowired
-    private StoreRoleService storeRoleService;
-    @Autowired
-    private StoreDepartmentService storeDepartmentService;
-    @Autowired
-    private MemberAccountSupport memberAccounts;
-    @Autowired
-    private StoreClerkRoleService storeClerkRoleService;
-    @Autowired
-    private Cache<Object> cache;
+    private final StoreRoleService storeRoleService;
+    private final StoreDepartmentService storeDepartmentService;
+    private final MemberAccountSupport memberAccounts;
+    private final StoreClerkRoleService storeClerkRoleService;
+    private final Cache<Object> cache;
 
     @Override
     public IPage<ClerkVO> clerkForPageByStore(PageVO page, ClerkQueryDTO clerkQueryDTO) {
         QueryWrapper<ClerkVO> clerkVOQueryWrapper = new QueryWrapper<>();
         clerkVOQueryWrapper.eq("li_clerk.store_id", clerkQueryDTO.getStoreId());
-        clerkVOQueryWrapper.eq(StringUtils.isNotEmpty(clerkQueryDTO.getDepartmentId()), "li_clerk.department_id", clerkQueryDTO.getDepartmentId());
-        clerkVOQueryWrapper.like(StringUtils.isNotEmpty(clerkQueryDTO.getClerkName()), "li_clerk.clerk_name", clerkQueryDTO.getClerkName());
-        clerkVOQueryWrapper.like(StringUtils.isNotEmpty(clerkQueryDTO.getMobile()), "m.mobile", clerkQueryDTO.getMobile());
+        clerkVOQueryWrapper.eq(
+                StringUtils.isNotEmpty(clerkQueryDTO.getDepartmentId()),
+                "li_clerk.department_id",
+                clerkQueryDTO.getDepartmentId());
+        clerkVOQueryWrapper.like(
+                StringUtils.isNotEmpty(clerkQueryDTO.getClerkName()),
+                "li_clerk.clerk_name",
+                clerkQueryDTO.getClerkName());
+        clerkVOQueryWrapper.like(
+                StringUtils.isNotEmpty(clerkQueryDTO.getMobile()), "m.mobile", clerkQueryDTO.getMobile());
 
         return this.baseMapper.selectClerkPage(PageUtil.initPage(page), clerkVOQueryWrapper);
     }
@@ -76,12 +78,18 @@ public class ClerkServiceImpl extends ServiceImpl<ClerkMapper, Clerk> implements
 
         QueryWrapper<ClerkVO> clerkVOQueryWrapper = new QueryWrapper<>();
         clerkVOQueryWrapper.eq("li_clerk.store_id", UserContext.getCurrentUser().getStoreId());
-        clerkVOQueryWrapper.eq(StringUtils.isNotEmpty(clerkQueryDTO.getDepartmentId()), "li_clerk.department_id", clerkQueryDTO.getDepartmentId());
-        clerkVOQueryWrapper.like(StringUtils.isNotEmpty(clerkQueryDTO.getClerkName()), "li_clerk.clerk_name", clerkQueryDTO.getClerkName());
-        clerkVOQueryWrapper.like(StringUtils.isNotEmpty(clerkQueryDTO.getMobile()), "m.mobile", clerkQueryDTO.getMobile());
+        clerkVOQueryWrapper.eq(
+                StringUtils.isNotEmpty(clerkQueryDTO.getDepartmentId()),
+                "li_clerk.department_id",
+                clerkQueryDTO.getDepartmentId());
+        clerkVOQueryWrapper.like(
+                StringUtils.isNotEmpty(clerkQueryDTO.getClerkName()),
+                "li_clerk.clerk_name",
+                clerkQueryDTO.getClerkName());
+        clerkVOQueryWrapper.like(
+                StringUtils.isNotEmpty(clerkQueryDTO.getMobile()), "m.mobile", clerkQueryDTO.getMobile());
 
         return this.baseMapper.selectClerkPage(PageUtil.initPage(page), clerkVOQueryWrapper);
-
 
         /*Page<Clerk> clerkPage = page(initPage, initWrapper);
         if (clerkPage.getRecords().size() > 0) {
@@ -141,7 +149,6 @@ public class ClerkServiceImpl extends ServiceImpl<ClerkMapper, Clerk> implements
         return new Page<ClerkVO>();*/
     }
 
-
     @Override
     public ClerkVO get(String id) {
         Clerk clerk = this.getById(id);
@@ -155,20 +162,19 @@ public class ClerkServiceImpl extends ServiceImpl<ClerkMapper, Clerk> implements
             }
         }
         ClerkVO clerkVO = new ClerkVO(clerk);
-        //手机号码
+        // 手机号码
         clerkVO.setMobile(memberAccounts.getById(clerk.getMemberId()).getMobile());
         if (!CharSequenceUtil.isEmpty(clerk.getDepartmentId())) {
-            clerkVO.setDepartmentTitle(storeDepartmentService.getById(clerk.getDepartmentId()).getTitle());
+            clerkVO.setDepartmentTitle(
+                    storeDepartmentService.getById(clerk.getDepartmentId()).getTitle());
         }
         if (!StringUtils.isEmpty(clerk.getRoleIds())) {
             List<String> memberRoles = Arrays.asList(clerk.getRoleIds().split(","));
             List<StoreRole> roles = storeRoleService.list(new QueryWrapper<StoreRole>()
                     .eq("store_id", UserContext.getCurrentUser().getStoreId()));
-            clerkVO.setRoles(
-                    roles.stream().filter
-                                    (role -> memberRoles.contains(role.getId()))
-                            .collect(Collectors.toList())
-            );
+            clerkVO.setRoles(roles.stream()
+                    .filter(role -> memberRoles.contains(role.getId()))
+                    .collect(Collectors.toList()));
         }
         return clerkVO;
     }
@@ -177,25 +183,30 @@ public class ClerkServiceImpl extends ServiceImpl<ClerkMapper, Clerk> implements
     public Clerk updateClerk(ClerkEditDTO clerkEditDTO) {
         Clerk clerk = this.getById(clerkEditDTO.getId());
         if (clerk != null) {
-            //编辑店主限制
+            // 编辑店主限制
             if (Boolean.TRUE.equals(clerk.getShopkeeper())) {
                 throw new ServiceException(ResultCode.CANT_EDIT_CLERK_SHOPKEEPER);
             }
 
-            //校验当前店员是否是当前店铺的
+            // 校验当前店员是否是当前店铺的
             if (!clerk.getStoreId().equals(UserContext.getCurrentUser().getStoreId())) {
                 throw new ServiceException(ResultCode.USER_AUTHORITY_ERROR);
             }
             if (Boolean.TRUE.equals(clerkEditDTO.getIsSuper())) {
                 clerk.setRoleIds("");
             } else {
-                //角色赋值
+                // 角色赋值
                 if (!clerkEditDTO.getRoles().isEmpty()) {
                     clerk.setRoleIds(CharSequenceUtil.join(",", clerkEditDTO.getRoles()));
-                    //添加店员用户角色
+                    // 添加店员用户角色
                     List<StoreClerkRole> storeClerkRoleList = new ArrayList<>();
 
-                    clerkEditDTO.getRoles().forEach(a -> storeClerkRoleList.add(StoreClerkRole.builder().clerkId(clerk.getId()).roleId(a).build()));
+                    clerkEditDTO
+                            .getRoles()
+                            .forEach(a -> storeClerkRoleList.add(StoreClerkRole.builder()
+                                    .clerkId(clerk.getId())
+                                    .roleId(a)
+                                    .build()));
 
                     storeClerkRoleService.saveBatch(storeClerkRoleList);
                 } else {
@@ -206,7 +217,7 @@ public class ClerkServiceImpl extends ServiceImpl<ClerkMapper, Clerk> implements
                 }
             }
 
-            //部门校验
+            // 部门校验
             if (CharSequenceUtil.isNotEmpty(clerkEditDTO.getDepartmentId())) {
                 if (storeDepartmentService.getById(clerkEditDTO.getDepartmentId()) != null) {
                     clerk.setDepartmentId(clerkEditDTO.getDepartmentId());
@@ -231,21 +242,22 @@ public class ClerkServiceImpl extends ServiceImpl<ClerkMapper, Clerk> implements
         Clerk clerk = new Clerk(clerkAddDTO);
         clerk.setShopkeeper(clerkAddDTO.getShopkeeper());
         clerk.setIsSuper(clerkAddDTO.getIsSuper());
-        //校验此客户是否已经是店员
+        // 校验此客户是否已经是店员
         Clerk temp = this.getClerkByMemberId(clerkAddDTO.getMemberId());
 
-        //店员信息不为空
+        // 店员信息不为空
         if (temp != null && !temp.getStoreId().equals(clerkAddDTO.getStoreId())) {
             throw new ServiceException(ResultCode.CLERK_USER_ERROR);
         }
         if (temp != null) {
             throw new ServiceException(ResultCode.CLERK_ALREADY_EXIT_ERROR);
         }
-        //部门校验
-        if (CharSequenceUtil.isNotEmpty(clerkAddDTO.getDepartmentId()) && storeDepartmentService.getById(clerkAddDTO.getDepartmentId()) == null) {
+        // 部门校验
+        if (CharSequenceUtil.isNotEmpty(clerkAddDTO.getDepartmentId())
+                && storeDepartmentService.getById(clerkAddDTO.getDepartmentId()) == null) {
             throw new ServiceException(ResultCode.PERMISSION_NOT_FOUND_ERROR);
         }
-        //角色校验
+        // 角色校验
         if (clerkAddDTO.getRoles() != null && !clerkAddDTO.getRoles().isEmpty()) {
             List<StoreRole> storeRoles = storeRoleService.list(clerkAddDTO.getRoles());
             if (storeRoles.size() != clerkAddDTO.getRoles().size()) {
@@ -255,12 +267,17 @@ public class ClerkServiceImpl extends ServiceImpl<ClerkMapper, Clerk> implements
 
         this.save(clerk);
 
-        //判断用户角色权限不为超级客户且权限路径不为空
+        // 判断用户角色权限不为超级客户且权限路径不为空
         if (Boolean.FALSE.equals(clerkAddDTO.getIsSuper()) && clerkAddDTO.getRoles() != null) {
-            //添加店员用户角色
+            // 添加店员用户角色
             List<StoreClerkRole> storeClerkRoleList = new ArrayList<>();
 
-            clerkAddDTO.getRoles().forEach(a -> storeClerkRoleList.add(StoreClerkRole.builder().clerkId(clerk.getId()).roleId(a).build()));
+            clerkAddDTO
+                    .getRoles()
+                    .forEach(a -> storeClerkRoleList.add(StoreClerkRole.builder()
+                            .clerkId(clerk.getId())
+                            .roleId(a)
+                            .build()));
 
             storeClerkRoleService.saveBatch(storeClerkRoleList);
         }
@@ -279,14 +296,14 @@ public class ClerkServiceImpl extends ServiceImpl<ClerkMapper, Clerk> implements
         queryWrapper.eq("store_id", UserContext.getCurrentUser().getStoreId());
         queryWrapper.in("id", ids);
         List<Clerk> clerks = this.baseMapper.selectList(queryWrapper);
-        //校验要重置的店员是否是当前店铺的店员
+        // 校验要重置的店员是否是当前店铺的店员
         if (clerks.size() != ids.size()) {
             throw new ServiceException(ResultCode.USER_AUTHORITY_ERROR);
         }
-        //店员密码就是客户密码所以要组织客户修改密码参数信息
+        // 店员密码就是客户密码所以要组织客户修改密码参数信息
         List<String> memberIds = new ArrayList<>();
         clerks.forEach(clerk -> {
-            //如果是店主无法重置密码
+            // 如果是店主无法重置密码
             if (Boolean.TRUE.equals(clerk.getShopkeeper())) {
                 throw new ServiceException(ResultCode.CLERK_SUPPER);
             }
@@ -295,7 +312,6 @@ public class ClerkServiceImpl extends ServiceImpl<ClerkMapper, Clerk> implements
         memberAccounts.resetPassword(memberIds);
     }
 
-
     @Override
     public void deleteClerk(List<String> ids) {
         QueryWrapper<Clerk> queryWrapper = new QueryWrapper<>();
@@ -303,20 +319,20 @@ public class ClerkServiceImpl extends ServiceImpl<ClerkMapper, Clerk> implements
         queryWrapper.in("id", ids);
         List<Clerk> clerks = this.baseMapper.selectList(queryWrapper);
         if (!clerks.isEmpty()) {
-            //校验要重置的店员是否是当前店铺的店员
+            // 校验要重置的店员是否是当前店铺的店员
             if (clerks.size() != ids.size()) {
                 throw new ServiceException(ResultCode.USER_AUTHORITY_ERROR);
             }
-            //删除店员
+            // 删除店员
             this.removeByIds(ids);
-            //更改客户为为拥有店铺
+            // 更改客户为为拥有店铺
             List<String> memberIds = new ArrayList<>();
             clerks.forEach(clerk -> {
-                //无法删除当前登录的店员
+                // 无法删除当前登录的店员
                 if (UserContext.getCurrentUser().getClerkId().equals(clerk.getId())) {
                     throw new ServiceException(ResultCode.CLERK_CURRENT_SUPPER);
                 }
-                //无法删除店主
+                // 无法删除店主
                 if (Boolean.TRUE.equals(clerk.getShopkeeper())) {
                     throw new ServiceException(ResultCode.CLERK_SUPPER);
                 }
@@ -328,23 +344,25 @@ public class ClerkServiceImpl extends ServiceImpl<ClerkMapper, Clerk> implements
 
     @Override
     public Member checkClerk(String mobile) {
-        //校验是否已经是客户
+        // 校验是否已经是客户
         Member member = memberAccounts.findByMobile(mobile);
         if (member != null) {
-            //校验要添加的客户是否已经是店主
+            // 校验要添加的客户是否已经是店主
             if (Boolean.TRUE.equals(member.getHaveStore())) {
                 throw new ServiceException(ResultCode.STORE_APPLY_DOUBLE_ERROR);
             }
-            //校验客户的有效性
+            // 校验客户的有效性
             if (Boolean.FALSE.equals(member.getDisabled())) {
                 throw new ServiceException(ResultCode.USER_STATUS_ERROR);
             }
-            //校验此客户是否已经是店员
+            // 校验此客户是否已经是店员
             Clerk clerk = this.getClerkByMemberId(member.getId());
-            if (clerk != null && !clerk.getStoreId().equals(UserContext.getCurrentUser().getStoreId())) {
+            if (clerk != null
+                    && !clerk.getStoreId().equals(UserContext.getCurrentUser().getStoreId())) {
                 throw new ServiceException(ResultCode.CLERK_USER_ERROR);
             }
-            if (clerk != null && clerk.getStoreId().equals(UserContext.getCurrentUser().getStoreId())) {
+            if (clerk != null
+                    && clerk.getStoreId().equals(UserContext.getCurrentUser().getStoreId())) {
                 throw new ServiceException(ResultCode.CLERK_ALREADY_EXIT_ERROR);
             }
             return member;
@@ -364,7 +382,7 @@ public class ClerkServiceImpl extends ServiceImpl<ClerkMapper, Clerk> implements
                 throw new ServiceException(ResultCode.USER_AUTHORITY_ERROR);
             }
         }
-        //店主无法禁用
+        // 店主无法禁用
         if (Boolean.TRUE.equals(clerk.getShopkeeper()) && Boolean.TRUE.equals(clerk.getStatus())) {
             throw new ServiceException(ResultCode.CLERK_SUPPER);
         }

@@ -19,43 +19,35 @@ import cn.lili.modules.member.mapper.MemberShareRegisterLogMapper;
 import cn.lili.modules.member.service.MemberExperienceService;
 import cn.lili.modules.member.service.MemberShareRegisterService;
 import cn.lili.modules.member.support.MemberShareSourceSupport;
+import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import cn.lili.modules.order.order.entity.dos.Order;
-import org.springframework.beans.factory.annotation.Autowired;
+import java.util.Date;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.Date;
 
 /**
  * 会员分享注册奖励服务实现
  */
 @Service
+@RequiredArgsConstructor
 public class MemberShareRegisterServiceImpl implements MemberShareRegisterService {
 
-    @Autowired
-    private MemberShareSourceSupport memberShareSourceSupport;
+    private final MemberShareSourceSupport memberShareSourceSupport;
 
     private static final String OPEN_STATE = "OPEN";
     private static final String SUCCESS_STATUS = "SUCCESS";
     private static final String SKIPPED_STATUS = "SKIPPED";
 
-    @Autowired
-    private MemberShareCodeMapper memberShareCodeMapper;
-    @Autowired
-    private MemberShareRegisterLogMapper memberShareRegisterLogMapper;
-    @Autowired
-    private MemberShareBuyLogMapper memberShareBuyLogMapper;
-    @Autowired
-    private MemberExperienceLogMapper memberExperienceLogMapper;
-    @Autowired
-    private MemberExperienceService memberExperienceService;
-    @Autowired
-    private Cache<Object> cache;
-    @Autowired
-    private MemberMapper memberMapper;
+    private final MemberShareCodeMapper memberShareCodeMapper;
+    private final MemberShareRegisterLogMapper memberShareRegisterLogMapper;
+    private final MemberShareBuyLogMapper memberShareBuyLogMapper;
+    private final MemberExperienceLogMapper memberExperienceLogMapper;
+    private final MemberExperienceService memberExperienceService;
+    private final Cache<Object> cache;
+    private final MemberMapper memberMapper;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -101,8 +93,10 @@ public class MemberShareRegisterServiceImpl implements MemberShareRegisterServic
                 return;
             }
 
-            memberExperienceService.grantExperience(inviterId, ExperienceRuleEnum.SHARE_REGISTER, inviteeId, "邀请注册成功，赠送经验值");
-            Long rewardExperience = memberExperienceLogMapper.getVariableByMemberRuleAndBiz(inviterId, ExperienceRuleEnum.SHARE_REGISTER.name(), inviteeId);
+            memberExperienceService.grantExperience(
+                    inviterId, ExperienceRuleEnum.SHARE_REGISTER, inviteeId, "邀请注册成功，赠送经验值");
+            Long rewardExperience = memberExperienceLogMapper.getVariableByMemberRuleAndBiz(
+                    inviterId, ExperienceRuleEnum.SHARE_REGISTER.name(), inviteeId);
 
             MemberShareRegisterLog registerLog = new MemberShareRegisterLog();
             registerLog.setInviterId(inviterId);
@@ -110,7 +104,8 @@ public class MemberShareRegisterServiceImpl implements MemberShareRegisterServic
             registerLog.setInviteeMobile(invitee.getMobile());
             registerLog.setShareCode(shareCode);
             registerLog.setRewardExperience(rewardExperience == null ? 0L : rewardExperience);
-            registerLog.setRewardStatus((rewardExperience != null && rewardExperience > 0) ? SUCCESS_STATUS : SKIPPED_STATUS);
+            registerLog.setRewardStatus(
+                    (rewardExperience != null && rewardExperience > 0) ? SUCCESS_STATUS : SKIPPED_STATUS);
             memberShareRegisterLogMapper.insert(registerLog);
         } finally {
             cache.remove(CachePrefix.INVITER.getPrefix() + inviteeId);
@@ -133,8 +128,10 @@ public class MemberShareRegisterServiceImpl implements MemberShareRegisterServic
         if (CharSequenceUtil.isBlank(inviterId) || CharSequenceUtil.equals(inviterId, inviteeId)) {
             return;
         }
-        memberExperienceService.grantExperience(inviterId, ExperienceRuleEnum.SHARE_BUY, order.getSn(), "邀请用户支付订单，赠送经验值");
-        Long rewardExperience = memberExperienceLogMapper.getVariableByMemberRuleAndBiz(inviterId, ExperienceRuleEnum.SHARE_BUY.name(), order.getSn());
+        memberExperienceService.grantExperience(
+                inviterId, ExperienceRuleEnum.SHARE_BUY, order.getSn(), "邀请用户支付订单，赠送经验值");
+        Long rewardExperience = memberExperienceLogMapper.getVariableByMemberRuleAndBiz(
+                inviterId, ExperienceRuleEnum.SHARE_BUY.name(), order.getSn());
 
         MemberShareBuyLog buyLog = new MemberShareBuyLog();
         buyLog.setInviterId(inviterId);
@@ -149,7 +146,8 @@ public class MemberShareRegisterServiceImpl implements MemberShareRegisterServic
     @Override
     public IPage<MemberShareBuyLogVO> getShareBuyLogPage(String mobile, Date startTime, Date endTime, PageVO page) {
         QueryWrapper<MemberShareBuyLog> wrapper = new QueryWrapper<>();
-        wrapper.and(CharSequenceUtil.isNotBlank(mobile),
+        wrapper.and(
+                CharSequenceUtil.isNotBlank(mobile),
                 w -> w.eq("inviter.mobile", mobile).or().eq("invitee.mobile", mobile));
         wrapper.ge(startTime != null, "sb.create_time", startTime);
         wrapper.le(endTime != null, "sb.create_time", endTime);

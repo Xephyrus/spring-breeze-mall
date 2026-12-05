@@ -1,5 +1,15 @@
 package cn.lili.modules.distribution.serviceimpl;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import cn.lili.modules.distribution.entity.dos.Distribution;
 import cn.lili.modules.distribution.entity.dos.DistributionCustomerRelation;
 import cn.lili.modules.distribution.entity.dos.DistributionGoods;
@@ -10,16 +20,16 @@ import cn.lili.modules.distribution.entity.enums.DistributionGoodsAuthEnum;
 import cn.lili.modules.distribution.entity.enums.DistributionOrderStatusEnum;
 import cn.lili.modules.distribution.entity.enums.DistributionStatusEnum;
 import cn.lili.modules.distribution.entity.enums.DistributionWalletLogTypeEnum;
+import cn.lili.modules.distribution.mapper.DistributionOrderMapper;
 import cn.lili.modules.distribution.mapper.DistributionWalletLogMapper;
-import cn.lili.modules.distribution.support.DistributionOrderPersistSupport;
-import cn.lili.modules.distribution.support.DistributionRewardContextSupport;
-import cn.lili.modules.distribution.support.DistributionRewardWalletSupport;
 import cn.lili.modules.distribution.service.DistributionCustomerRelationService;
 import cn.lili.modules.distribution.service.DistributionGoodsService;
 import cn.lili.modules.distribution.service.DistributionGradeService;
-import cn.lili.modules.distribution.mapper.DistributionOrderMapper;
 import cn.lili.modules.distribution.service.DistributionService;
 import cn.lili.modules.distribution.service.DistributionWalletAccountService;
+import cn.lili.modules.distribution.support.DistributionOrderPersistSupport;
+import cn.lili.modules.distribution.support.DistributionRewardContextSupport;
+import cn.lili.modules.distribution.support.DistributionRewardWalletSupport;
 import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.order.order.entity.dos.OrderItem;
 import cn.lili.modules.order.order.entity.enums.PayStatusEnum;
@@ -31,26 +41,15 @@ import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.conditions.AbstractWrapper;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
 import org.apache.ibatis.builder.MapperBuilderAssistant;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
-
-import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyList;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 /**
  * 分销奖励支付入账及结算退款测试，覆盖佣金金额、钱包流水和Mapper持久化，不连接真实数据库。
@@ -106,9 +105,12 @@ class DistributionRewardServiceImplPaymentRewardsTest {
         storedOrders.clear();
         walletLogs.clear();
 
-        rewardService = new DistributionRewardServiceImpl();
+        rewardService = new DistributionRewardServiceImpl(null, null, null, null, null, null, null, null);
 
-        ReflectionTestUtils.setField(rewardService, "pickupCardOrderService", org.mockito.Mockito.mock(cn.lili.modules.promotion.service.PickupCardOrderService.class));
+        ReflectionTestUtils.setField(
+                rewardService,
+                "pickupCardOrderService",
+                org.mockito.Mockito.mock(cn.lili.modules.promotion.service.PickupCardOrderService.class));
         orderService = mock(OrderService.class);
         orderItemService = mock(OrderItemService.class);
         distributionOrderMapper = mock(DistributionOrderMapper.class);
@@ -119,7 +121,7 @@ class DistributionRewardServiceImplPaymentRewardsTest {
         walletLogMapper = mock(DistributionWalletLogMapper.class);
         settingService = mock(SettingService.class);
 
-        DistributionWalletAccountService walletAccountService = new DistributionWalletAccountServiceImpl();
+        DistributionWalletAccountService walletAccountService = new DistributionWalletAccountServiceImpl(null, null);
         ReflectionTestUtils.setField(walletAccountService, "distributionService", distributionService);
         ReflectionTestUtils.setField(walletAccountService, "distributionWalletLogMapper", walletLogMapper);
 
@@ -127,13 +129,21 @@ class DistributionRewardServiceImplPaymentRewardsTest {
         ReflectionTestUtils.setField(rewardService, "distributionService", distributionService);
         ReflectionTestUtils.setField(rewardService, "distributionGradeService", distributionGradeService);
         ReflectionTestUtils.setField(rewardService, "customerRelationService", customerRelationService);
-        ReflectionTestUtils.setField(rewardService, "persistSupport",
+        ReflectionTestUtils.setField(
+                rewardService,
+                "persistSupport",
                 new DistributionOrderPersistSupport(orderService, distributionOrderMapper));
-        ReflectionTestUtils.setField(rewardService, "contextSupport",
-                new DistributionRewardContextSupport(distributionGoodsService, distributionService,
-                        distributionGradeService, customerRelationService, settingService));
-        ReflectionTestUtils.setField(rewardService, "walletSupport",
-                new DistributionRewardWalletSupport(walletAccountService));
+        ReflectionTestUtils.setField(
+                rewardService,
+                "contextSupport",
+                new DistributionRewardContextSupport(
+                        distributionGoodsService,
+                        distributionService,
+                        distributionGradeService,
+                        customerRelationService,
+                        settingService));
+        ReflectionTestUtils.setField(
+                rewardService, "walletSupport", new DistributionRewardWalletSupport(walletAccountService));
 
         when(settingService.get(anyString())).thenReturn(null);
         when(distributionOrderMapper.selectList(org.mockito.ArgumentMatchers.<Wrapper<DistributionOrder>>any()))
@@ -183,12 +193,15 @@ class DistributionRewardServiceImplPaymentRewardsTest {
         assertThat(BigDecimal.valueOf(invite.getCommissionFrozen())).isEqualByComparingTo("4.00");
 
         assertThat(walletLogs).hasSize(2);
-        assertThat(walletLogs).allMatch(log ->
-                DistributionWalletLogTypeEnum.COMMISSION_FREEZE.name().equals(log.getBizType()));
-        assertThat(walletLogs).extracting(DistributionWalletLog::getChangeAmount)
+        assertThat(walletLogs)
+                .allMatch(log ->
+                        DistributionWalletLogTypeEnum.COMMISSION_FREEZE.name().equals(log.getBizType()));
+        assertThat(walletLogs)
+                .extracting(DistributionWalletLog::getChangeAmount)
                 .usingElementComparator(BigDecimal::compareTo)
                 .containsExactlyInAnyOrder(new BigDecimal("2.00"), new BigDecimal("4.00"));
-        assertThat(walletLogs).extracting(DistributionWalletLog::getAfterCommissionFrozen)
+        assertThat(walletLogs)
+                .extracting(DistributionWalletLog::getAfterCommissionFrozen)
                 .usingElementComparator(BigDecimal::compareTo)
                 .containsExactlyInAnyOrder(new BigDecimal("2.00"), new BigDecimal("4.00"));
 
@@ -201,7 +214,8 @@ class DistributionRewardServiceImplPaymentRewardsTest {
     @Test
     void handlePaymentRewardsMarksSelfPurchaseWhenBuyerIsDirectBeneficiary() {
         stubPaidDistributionOrder();
-        when(distributionService.getOne(org.mockito.ArgumentMatchers.<Wrapper<Distribution>>any())).thenReturn(direct);
+        when(distributionService.getOne(org.mockito.ArgumentMatchers.<Wrapper<Distribution>>any()))
+                .thenReturn(direct);
 
         rewardService.handlePaymentRewards(ORDER_SN);
 
@@ -221,7 +235,8 @@ class DistributionRewardServiceImplPaymentRewardsTest {
     void handlePaymentRewardsKeepsBoundOrderAsPromotionNotSelfPurchase() {
         stubPaidDistributionOrder();
         Distribution buyer = distributor(BUYER_DIST_ID, "买家分销员", null);
-        when(distributionService.getOne(org.mockito.ArgumentMatchers.<Wrapper<Distribution>>any())).thenReturn(buyer);
+        when(distributionService.getOne(org.mockito.ArgumentMatchers.<Wrapper<Distribution>>any()))
+                .thenReturn(buyer);
         Setting setting = new Setting();
         setting.setSettingValue("{\"selfPurchaseCommissionMode\":\"BOUND_DISTRIBUTOR\"}");
         when(settingService.get(anyString())).thenReturn(setting);
@@ -457,7 +472,9 @@ class DistributionRewardServiceImplPaymentRewardsTest {
                 // 触发参数填充
             }
             id = abstractWrapper.getParamNameValuePairs().values().stream()
-                    .map(String::valueOf).findFirst().orElse(null);
+                    .map(String::valueOf)
+                    .findFirst()
+                    .orElse(null);
         }
         if (DIRECT_ID.equals(id)) {
             return direct;
@@ -482,7 +499,9 @@ class DistributionRewardServiceImplPaymentRewardsTest {
             haystack += abstractWrapper.getParamNameValuePairs();
         }
         final String text = haystack;
-        return walletLogs.stream().anyMatch(log ->
-                log.getIdempotentKey() != null && text.contains(log.getIdempotentKey())) ? 1L : 0L;
+        return walletLogs.stream()
+                        .anyMatch(log -> log.getIdempotentKey() != null && text.contains(log.getIdempotentKey()))
+                ? 1L
+                : 0L;
     }
 }

@@ -1,32 +1,31 @@
 package cn.lili.modules.member.serviceimpl;
 
-import cn.lili.modules.promotion.service.PickupCardOrderService;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.modules.member.entity.enums.PointSourceEnum;
 import cn.lili.modules.member.entity.enums.PointTypeEnum;
-import cn.lili.modules.member.service.MemberOrderPointService;
 import cn.lili.modules.member.mapper.MemberPointsHistoryMapper;
-import cn.lili.modules.member.service.MemberService;
 import cn.lili.modules.member.service.MemberBenefitService;
-import cn.lili.modules.system.service.SettingService;
-import cn.lili.modules.system.entity.dto.PointSetting;
-import cn.lili.modules.system.entity.enums.SettingEnum;
-import cn.lili.common.utils.JsonUtil;
-import cn.lili.modules.order.aftersale.mapper.AfterSaleMapper;
+import cn.lili.modules.member.service.MemberOrderPointService;
+import cn.lili.modules.member.service.MemberService;
 import cn.lili.modules.order.aftersale.entity.dos.AfterSale;
+import cn.lili.modules.order.aftersale.mapper.AfterSaleMapper;
 import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.order.order.entity.dos.OrderItem;
 import cn.lili.modules.order.order.entity.enums.OrderStatusEnum;
 import cn.lili.modules.order.order.mapper.OrderItemMapper;
 import cn.lili.modules.order.order.mapper.OrderMapper;
+import cn.lili.modules.promotion.service.PickupCardOrderService;
+import cn.lili.modules.system.entity.dto.PointSetting;
+import cn.lili.modules.system.entity.enums.SettingEnum;
+import cn.lili.modules.system.service.SettingService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.util.Set;
 import java.util.List;
+import java.util.Set;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 售后期结束且所有售后均终结后，按最终保留金额一次性结算购物积分。
@@ -36,24 +35,17 @@ import java.util.List;
  * @since 2026-11-04
  */
 @Service("memberOrderPointService")
+@RequiredArgsConstructor
 public class MemberOrderPointServiceImpl implements MemberOrderPointService {
 
-    @Autowired
-    private PickupCardOrderService pickupCardOrderService;
-    @Autowired
-    private OrderMapper orders;
-    @Autowired
-    private OrderItemMapper items;
-    @Autowired
-    private AfterSaleMapper afterSales;
-    @Autowired
-    private MemberService memberService;
-    @Autowired
-    private MemberPointsHistoryMapper histories;
-    @Autowired
-    private SettingService settings;
-    @Autowired
-    private MemberBenefitService benefits;
+    private final PickupCardOrderService pickupCardOrderService;
+    private final OrderMapper orders;
+    private final OrderItemMapper items;
+    private final AfterSaleMapper afterSales;
+    private final MemberService memberService;
+    private final MemberPointsHistoryMapper histories;
+    private final SettingService settings;
+    private final MemberBenefitService benefits;
 
     /**
      * 已终结的售后状态；其他状态（包括未知或空状态）均阻止积分发放。
@@ -70,8 +62,12 @@ public class MemberOrderPointServiceImpl implements MemberOrderPointService {
      * @return 四舍五入到整数的积分数，超出 long 范围时抛出算术异常
      */
     static long remainingPoints(BigDecimal flow, BigDecimal refund, BigDecimal rate, BigDecimal multiplier) {
-        return flow.subtract(refund).max(BigDecimal.ZERO).multiply(rate).multiply(multiplier)
-                .setScale(0, RoundingMode.HALF_UP).longValueExact();
+        return flow.subtract(refund)
+                .max(BigDecimal.ZERO)
+                .multiply(rate)
+                .multiply(multiplier)
+                .setScale(0, RoundingMode.HALF_UP)
+                .longValueExact();
     }
 
     /**
@@ -91,7 +87,8 @@ public class MemberOrderPointServiceImpl implements MemberOrderPointService {
         if (order == null) throw new IllegalStateException("订单不存在");
         if (!OrderStatusEnum.COMPLETED.name().equals(order.getOrderStatus())) return false;
         // 提货卡及积分兑换不送购物积分；已有赠送流水说明本订单已经处理。评价奖励由独立评价事件处理。
-        if (pickupCardOrderService.isPickupOrder(order.getSn()) || "POINTS".equals(order.getOrderPromotionType())
+        if (pickupCardOrderService.isPickupOrder(order.getSn())
+                || "POINTS".equals(order.getOrderPromotionType())
                 || histories.findOrderReward(order.getMemberId(), orderSn) != null) return true;
 
         List<AfterSale> refunds = afterSales.memberPointAfterSales(orderSn);
@@ -110,10 +107,12 @@ public class MemberOrderPointServiceImpl implements MemberOrderPointService {
      * @return 商品项存在、全部不可售后且全部售后终结时返回 true
      */
     private boolean isAfterSaleClosed(String orderSn, List<AfterSale> refunds) {
-        List<OrderItem> orderItems = items.selectList(new LambdaQueryWrapper<OrderItem>().eq(OrderItem::getOrderSn, orderSn));
+        List<OrderItem> orderItems =
+                items.selectList(new LambdaQueryWrapper<OrderItem>().eq(OrderItem::getOrderSn, orderSn));
         return !orderItems.isEmpty()
                 && orderItems.stream().allMatch(item -> "EXPIRED".equals(item.getAfterSaleStatus()))
-                && refunds.stream().allMatch(row -> row.getServiceStatus() != null && TERMINAL.contains(row.getServiceStatus()));
+                && refunds.stream()
+                        .allMatch(row -> row.getServiceStatus() != null && TERMINAL.contains(row.getServiceStatus()));
     }
 
     /**
@@ -154,9 +153,12 @@ public class MemberOrderPointServiceImpl implements MemberOrderPointService {
      * @throws IllegalStateException 积分余额更新失败或赠送流水未保存
      */
     private void grantPoints(Order order, long earned) {
-        if (!Boolean.TRUE.equals(memberService.updateMemberPoint(earned, PointTypeEnum.INCREASE.name(), order.getMemberId(),
-                "订单[" + order.getSn() + "]售后期结束，购物赠送积分", PointSourceEnum.ORDER.name())))
-            throw new IllegalStateException("积分更新失败");
+        if (!Boolean.TRUE.equals(memberService.updateMemberPoint(
+                earned,
+                PointTypeEnum.INCREASE.name(),
+                order.getMemberId(),
+                "订单[" + order.getSn() + "]售后期结束，购物赠送积分",
+                PointSourceEnum.ORDER.name()))) throw new IllegalStateException("积分更新失败");
         if (histories.findOrderReward(order.getMemberId(), order.getSn()) == null)
             throw new IllegalStateException("购物积分流水保存失败");
     }

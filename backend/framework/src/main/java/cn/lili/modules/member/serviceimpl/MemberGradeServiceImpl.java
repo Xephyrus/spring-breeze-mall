@@ -16,14 +16,13 @@ import cn.lili.modules.member.service.MemberGradeService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-
 import java.net.URI;
 import java.util.*;
 import java.util.function.Function;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
 
 /**
  * 客户等级业务层实现
@@ -32,14 +31,13 @@ import java.util.stream.Collectors;
  * @since 2021/5/14 5:58 下午
  */
 @Service
+@RequiredArgsConstructor
 public class MemberGradeServiceImpl extends ServiceImpl<MemberGradeMapper, MemberGrade> implements MemberGradeService {
 
     private static final Pattern HEX_COLOR = Pattern.compile("^#([A-Fa-f0-9]{6})$");
 
-    @Autowired
-    private MemberMapper memberMapper;
-    @Autowired
-    private MemberBenefitMapper memberBenefitMapper;
+    private final MemberMapper memberMapper;
+    private final MemberBenefitMapper memberBenefitMapper;
 
     @Override
     public void saveGrade(MemberGrade memberGrade) {
@@ -91,7 +89,8 @@ public class MemberGradeServiceImpl extends ServiceImpl<MemberGradeMapper, Membe
         if (memberGrade == null) {
             throw new ServiceException(ResultCode.USER_NOT_EXIST, "客户等级不存在");
         }
-        if (Boolean.TRUE.equals(memberGrade.getIsDefault()) && SwitchEnum.CLOSE.name().equals(state)) {
+        if (Boolean.TRUE.equals(memberGrade.getIsDefault())
+                && SwitchEnum.CLOSE.name().equals(state)) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "默认等级必须为开启状态");
         }
         memberGrade.setGradeState(state);
@@ -115,14 +114,16 @@ public class MemberGradeServiceImpl extends ServiceImpl<MemberGradeMapper, Membe
 
     @Override
     public List<MemberGrade> listForUpgrade() {
-        LambdaQueryWrapper<MemberGrade> queryWrapper = new LambdaQueryWrapper<MemberGrade>()
-                .orderByAsc(MemberGrade::getGradeSort);
+        LambdaQueryWrapper<MemberGrade> queryWrapper =
+                new LambdaQueryWrapper<MemberGrade>().orderByAsc(MemberGrade::getGradeSort);
         return this.list(queryWrapper);
     }
 
     @Override
     public List<MemberGradeDetailVO> listForUpgradeWithBenefits() {
-        List<MemberGrade> grades = this.listForUpgrade().stream().filter(g -> SwitchEnum.OPEN.name().equals(g.getGradeState())).collect(Collectors.toList());
+        List<MemberGrade> grades = this.listForUpgrade().stream()
+                .filter(g -> SwitchEnum.OPEN.name().equals(g.getGradeState()))
+                .collect(Collectors.toList());
         if (CollUtil.isEmpty(grades)) {
             return Collections.emptyList();
         }
@@ -157,10 +158,10 @@ public class MemberGradeServiceImpl extends ServiceImpl<MemberGradeMapper, Membe
             vo.setBenefits(Collections.emptyList());
             return vo;
         }
-        List<MemberBenefit> found = this.memberBenefitMapper.selectList(new LambdaQueryWrapper<MemberBenefit>()
-                .in(MemberBenefit::getId, ids));
-        Map<String, MemberBenefit> byId = found.stream()
-                .collect(Collectors.toMap(MemberBenefit::getId, Function.identity(), (a, b) -> a));
+        List<MemberBenefit> found = this.memberBenefitMapper.selectList(
+                new LambdaQueryWrapper<MemberBenefit>().in(MemberBenefit::getId, ids));
+        Map<String, MemberBenefit> byId =
+                found.stream().collect(Collectors.toMap(MemberBenefit::getId, Function.identity(), (a, b) -> a));
         List<MemberBenefit> ordered = new ArrayList<>();
         for (String bid : ids) {
             MemberBenefit b = byId.get(bid);
@@ -187,8 +188,7 @@ public class MemberGradeServiceImpl extends ServiceImpl<MemberGradeMapper, Membe
         if (Boolean.TRUE.equals(memberGrade.getIsDefault())) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "默认等级不支持删除");
         }
-        LambdaQueryWrapper<Member> memberWrapper = new LambdaQueryWrapper<Member>()
-                .eq(Member::getGradeId, id);
+        LambdaQueryWrapper<Member> memberWrapper = new LambdaQueryWrapper<Member>().eq(Member::getGradeId, id);
         long count = memberMapper.selectCount(memberWrapper);
         if (count > 0) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "当前等级下存在会员，无法删除");
@@ -206,7 +206,8 @@ public class MemberGradeServiceImpl extends ServiceImpl<MemberGradeMapper, Membe
         }
         List<String> normalized = this.normalizeBenefitIds(benefitIds);
         if (CollUtil.isNotEmpty(normalized)) {
-            Long count = memberBenefitMapper.selectCount(new LambdaQueryWrapper<MemberBenefit>().ne(MemberBenefit::getBenefitType, "MEMBER_DISCOUNT")
+            Long count = memberBenefitMapper.selectCount(new LambdaQueryWrapper<MemberBenefit>()
+                    .ne(MemberBenefit::getBenefitType, "MEMBER_DISCOUNT")
                     .in(MemberBenefit::getId, normalized));
             long actual = count == null ? 0L : count;
             if (actual != normalized.size()) {
@@ -257,10 +258,12 @@ public class MemberGradeServiceImpl extends ServiceImpl<MemberGradeMapper, Membe
         if (memberGrade.getGradeSort() == null || memberGrade.getGradeSort() < 1) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "等级排序必须为正整数");
         }
-        if (!SwitchEnum.OPEN.name().equals(memberGrade.getGradeState()) && !SwitchEnum.CLOSE.name().equals(memberGrade.getGradeState())) {
+        if (!SwitchEnum.OPEN.name().equals(memberGrade.getGradeState())
+                && !SwitchEnum.CLOSE.name().equals(memberGrade.getGradeState())) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "等级开关状态非法");
         }
-        if (Boolean.TRUE.equals(memberGrade.getIsDefault()) && SwitchEnum.CLOSE.name().equals(memberGrade.getGradeState())) {
+        if (Boolean.TRUE.equals(memberGrade.getIsDefault())
+                && SwitchEnum.CLOSE.name().equals(memberGrade.getGradeState())) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "默认等级必须为开启状态");
         }
         if (CharSequenceUtil.isBlank(memberGrade.getGradeImage())) {
@@ -273,7 +276,8 @@ public class MemberGradeServiceImpl extends ServiceImpl<MemberGradeMapper, Membe
         List<String> benefitIdList = parseBenefitIdList(memberGrade.getBenefitIds());
         List<String> normalizedBenefitIdList = normalizeBenefitIds(benefitIdList);
         if (CollUtil.isNotEmpty(normalizedBenefitIdList)) {
-            Long count = memberBenefitMapper.selectCount(new LambdaQueryWrapper<MemberBenefit>().ne(MemberBenefit::getBenefitType, "MEMBER_DISCOUNT")
+            Long count = memberBenefitMapper.selectCount(new LambdaQueryWrapper<MemberBenefit>()
+                    .ne(MemberBenefit::getBenefitType, "MEMBER_DISCOUNT")
                     .in(MemberBenefit::getId, normalizedBenefitIdList));
             long actual = count == null ? 0L : count;
             if (actual != normalizedBenefitIdList.size()) {
@@ -284,8 +288,8 @@ public class MemberGradeServiceImpl extends ServiceImpl<MemberGradeMapper, Membe
             memberGrade.setBenefitIds(null);
         }
 
-        LambdaQueryWrapper<MemberGrade> nameWrapper = new LambdaQueryWrapper<MemberGrade>()
-                .eq(MemberGrade::getGradeName, memberGrade.getGradeName());
+        LambdaQueryWrapper<MemberGrade> nameWrapper =
+                new LambdaQueryWrapper<MemberGrade>().eq(MemberGrade::getGradeName, memberGrade.getGradeName());
         if (CharSequenceUtil.isNotBlank(ignoreId)) {
             nameWrapper.ne(MemberGrade::getId, ignoreId);
         }

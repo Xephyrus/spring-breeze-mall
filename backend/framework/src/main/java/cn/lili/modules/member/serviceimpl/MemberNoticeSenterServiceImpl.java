@@ -16,13 +16,12 @@ import cn.lili.modules.member.service.MemberService;
 import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
-import org.springframework.beans.factory.annotation.Autowired;
+import java.util.ArrayList;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * 客户消息业务层实现
@@ -32,18 +31,18 @@ import java.util.List;
  */
 @Service
 @Transactional(propagation = Propagation.REQUIRED, rollbackFor = Exception.class)
-public class MemberNoticeSenterServiceImpl extends ServiceImpl<MemberNoticeSenterMapper, MemberNoticeSenter> implements MemberNoticeSenterService {
+@RequiredArgsConstructor
+public class MemberNoticeSenterServiceImpl extends ServiceImpl<MemberNoticeSenterMapper, MemberNoticeSenter>
+        implements MemberNoticeSenterService {
 
     /**
      * 客户
      */
-    @Autowired
-    private MemberService memberService;
+    private final MemberService memberService;
     /**
      * 客户站内信
      */
-    @Autowired
-    private MemberNoticeService memberNoticeService;
+    private final MemberNoticeService memberNoticeService;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -51,9 +50,9 @@ public class MemberNoticeSenterServiceImpl extends ServiceImpl<MemberNoticeSente
 
         if (this.saveOrUpdate(memberNoticeSenter)) {
             List<MemberNotice> memberNotices = new ArrayList<>();
-            //如果是选中客户发送
+            // 如果是选中客户发送
             if (memberNoticeSenter.getSendType().equals(SendTypeEnum.SELECT.name())) {
-                //判定消息是否有效
+                // 判定消息是否有效
                 if (!CharSequenceUtil.isEmpty(memberNoticeSenter.getMemberIds())) {
                     String[] ids = memberNoticeSenter.getMemberIds().split(",");
                     MemberNotice memberNotice;
@@ -68,7 +67,7 @@ public class MemberNoticeSenterServiceImpl extends ServiceImpl<MemberNoticeSente
                 } else {
                     return true;
                 }
-            } //否则是全部客户发送
+            } // 否则是全部客户发送
             else {
                 List<Member> members = memberService.list();
                 MemberNotice memberNotice;
@@ -81,9 +80,9 @@ public class MemberNoticeSenterServiceImpl extends ServiceImpl<MemberNoticeSente
                     memberNotices.add(memberNotice);
                 }
             }
-            //防止没有客户导致报错
+            // 防止没有客户导致报错
             if (!memberNotices.isEmpty()) {
-                //批量保存
+                // 批量保存
                 if (memberNoticeService.saveBatch(memberNotices)) {
                     return true;
                 } else {

@@ -19,19 +19,18 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import jakarta.servlet.ServletOutputStream;
 import jakarta.servlet.http.HttpServletResponse;
+import java.math.BigDecimal;
+import java.net.URLEncoder;
+import java.util.Date;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.math.BigDecimal;
-import java.net.URLEncoder;
-import java.util.Date;
-import java.util.List;
 
 /**
  * 分销佣金业务层实现
@@ -41,13 +40,13 @@ import java.util.List;
  */
 @Service
 @Slf4j
-public class DistributionCashServiceImpl extends ServiceImpl<DistributionCashMapper, DistributionCash> implements DistributionCashService {
+@RequiredArgsConstructor
+public class DistributionCashServiceImpl extends ServiceImpl<DistributionCashMapper, DistributionCash>
+        implements DistributionCashService {
 
-    @Autowired
-    private DistributionService distributionService;
+    private final DistributionService distributionService;
 
-    @Autowired
-    private DistributionWalletAccountService walletAccountService;
+    private final DistributionWalletAccountService walletAccountService;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -62,8 +61,7 @@ public class DistributionCashServiceImpl extends ServiceImpl<DistributionCashMap
             BigDecimal amount = BigDecimal.valueOf(applyMoney);
             String sn = "D" + SnowFlake.getId();
             // 钱包侧预扣款（幂等键防重复提交）
-            walletAccountService.applyWithdraw(distribution.getId(), amount, sn,
-                    "withdraw:apply:" + sn, "分销提现申请");
+            walletAccountService.applyWithdraw(distribution.getId(), amount, sn, "withdraw:apply:" + sn, "分销提现申请");
             DistributionCash distributionCash = new DistributionCash(sn, applyMoney, distribution);
             return this.save(distributionCash);
         }
@@ -117,12 +115,12 @@ public class DistributionCashServiceImpl extends ServiceImpl<DistributionCashMap
                 if (result.equals(WithdrawStatusEnum.VIA_AUDITING.name())) {
                     distributorCash.setDistributionCashStatus(WithdrawStatusEnum.VIA_AUDITING.name());
                     distributorCash.setPayTime(new Date());
-                    walletAccountService.approveWithdraw(distribution.getId(), amount, distributorCash.getSn(),
-                            idempotentKey, "分销提现审核通过");
+                    walletAccountService.approveWithdraw(
+                            distribution.getId(), amount, distributorCash.getSn(), idempotentKey, "分销提现审核通过");
                 } else {
                     distributorCash.setDistributionCashStatus(WithdrawStatusEnum.FAIL_AUDITING.name());
-                    walletAccountService.rejectWithdraw(distribution.getId(), amount, distributorCash.getSn(),
-                            idempotentKey, "分销提现审核拒绝");
+                    walletAccountService.rejectWithdraw(
+                            distribution.getId(), amount, distributorCash.getSn(), idempotentKey, "分销提现审核拒绝");
                 }
                 this.updateById(distributorCash);
                 return distributorCash;

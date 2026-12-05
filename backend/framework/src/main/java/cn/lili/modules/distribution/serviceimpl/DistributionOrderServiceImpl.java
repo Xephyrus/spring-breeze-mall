@@ -13,8 +13,8 @@ import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,14 +26,14 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class DistributionOrderServiceImpl extends ServiceImpl<DistributionOrderMapper, DistributionOrder>
         implements DistributionOrderService {
 
     /**
      * 分销奖励服务（支付入账、结算、冲回均委托于此）。
      */
-    @Autowired
-    private DistributionRewardService distributionRewardService;
+    private final DistributionRewardService distributionRewardService;
 
     /**
      * 分页查询分销订单。走 MP {@code page}，以 {@code rebate} 正确映射到 {@code directCommission}。
@@ -47,8 +47,8 @@ public class DistributionOrderServiceImpl extends ServiceImpl<DistributionOrderM
         if (StringUtils.isBlank(distributionOrderSearchParams.getSort())) {
             distributionOrderSearchParams.setSort("create_time");
         }
-        return this.page(PageUtil.initPage(distributionOrderSearchParams),
-                distributionOrderSearchParams.queryWrapper());
+        return this.page(
+                PageUtil.initPage(distributionOrderSearchParams), distributionOrderSearchParams.queryWrapper());
     }
 
     /**
@@ -61,7 +61,8 @@ public class DistributionOrderServiceImpl extends ServiceImpl<DistributionOrderM
     public void cancelOrder(String orderSn) {
         // 释放该订单下冻结的奖励，并将分销订单标记为已退款
         distributionRewardService.cancelRewardsByOrderSn(orderSn);
-        this.update(new LambdaUpdateWrapper<DistributionOrder>().eq(DistributionOrder::getOrderSn, orderSn)
+        this.update(new LambdaUpdateWrapper<DistributionOrder>()
+                .eq(DistributionOrder::getOrderSn, orderSn)
                 .set(DistributionOrder::getDistributionOrderStatus, DistributionOrderStatusEnum.REFUND.name()));
     }
 

@@ -1,11 +1,10 @@
 package cn.lili.modules.distribution.serviceimpl;
 
-import cn.lili.modules.distribution.support.DistributionBuyerCustomerSupport;
-import cn.lili.common.utils.JsonUtil;
 import cn.lili.cache.Cache;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.utils.DateUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.StringUtils;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.distribution.entity.dos.Distribution;
@@ -23,6 +22,7 @@ import cn.lili.modules.distribution.mapper.DistributionCustomerRelationLogMapper
 import cn.lili.modules.distribution.mapper.DistributionCustomerRelationMapper;
 import cn.lili.modules.distribution.mapper.DistributionMapper;
 import cn.lili.modules.distribution.service.DistributionCustomerRelationService;
+import cn.lili.modules.distribution.support.DistributionBuyerCustomerSupport;
 import cn.lili.modules.distribution.support.DistributionCustomerRelationBindSupport;
 import cn.lili.modules.distribution.support.DistributionCustomerRelationLogSupport;
 import cn.lili.modules.distribution.support.DistributionMemberSupport;
@@ -37,13 +37,12 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 分销客户关系服务实现
@@ -51,27 +50,22 @@ import java.util.stream.Collectors;
  * @author pikachu
  */
 @Service
+@RequiredArgsConstructor
 public class DistributionCustomerRelationServiceImpl
         extends ServiceImpl<DistributionCustomerRelationMapper, DistributionCustomerRelation>
         implements DistributionCustomerRelationService {
 
-    @Autowired
-    private SettingService settingService;
+    private final SettingService settingService;
 
-    @Autowired
-    private DistributionCustomerRelationLogMapper relationLogMapper;
+    private final DistributionCustomerRelationLogMapper relationLogMapper;
 
-    @Autowired
-    private DistributionMapper distributionMapper;
+    private final DistributionMapper distributionMapper;
 
-    @Autowired
-    private DistributionMemberSupport distributionMemberSupport;
+    private final DistributionMemberSupport distributionMemberSupport;
 
-    @Autowired
-    private MemberService memberService;
+    private final MemberService memberService;
 
-    @Autowired
-    private Cache<Object> cache;
+    private final Cache<Object> cache;
 
     @Override
     public DistributionCustomerSetting getCustomerSetting() {
@@ -85,13 +79,22 @@ public class DistributionCustomerRelationServiceImpl
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void bindOnScan(String distributionId, String memberId, String source) {
-        DistributionCustomerRelationBindSupport.bindOnScan(this, distributionMemberSupport, relationLogMapper, distributionMapper, cache, distributionId, memberId, source);
+        DistributionCustomerRelationBindSupport.bindOnScan(
+                this,
+                distributionMemberSupport,
+                relationLogMapper,
+                distributionMapper,
+                cache,
+                distributionId,
+                memberId,
+                source);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void bindPermanentOnPaid(String memberId, String orderSn) {
-        DistributionCustomerRelationBindSupport.bindPermanentOnPaid(this, relationLogMapper, distributionMapper, memberId, orderSn);
+        DistributionCustomerRelationBindSupport.bindPermanentOnPaid(
+                this, relationLogMapper, distributionMapper, memberId, orderSn);
     }
 
     @Override
@@ -102,31 +105,36 @@ public class DistributionCustomerRelationServiceImpl
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void adminRebind(String memberId, String distributionId, String reason, String operatorId) {
-        DistributionCustomerRelationBindSupport.adminRebind(this, relationLogMapper, distributionMapper, cache, memberId, distributionId, reason, operatorId);
+        DistributionCustomerRelationBindSupport.adminRebind(
+                this, relationLogMapper, distributionMapper, cache, memberId, distributionId, reason, operatorId);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void adminUnbind(String memberId, String reason, String operatorId) {
-        DistributionCustomerRelationBindSupport.adminUnbind(this, relationLogMapper, distributionMapper, cache, memberId, reason, operatorId);
+        DistributionCustomerRelationBindSupport.adminUnbind(
+                this, relationLogMapper, distributionMapper, cache, memberId, reason, operatorId);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public int expirePendingRelations() {
-        return DistributionCustomerRelationBindSupport.expirePendingRelations(this, relationLogMapper, distributionMapper, cache);
+        return DistributionCustomerRelationBindSupport.expirePendingRelations(
+                this, relationLogMapper, distributionMapper, cache);
     }
 
     @Override
-    public IPage<DistributionCustomerRelationVO> relationPage(DistributionCustomerRelationSearchParams params, PageVO page) {
+    public IPage<DistributionCustomerRelationVO> relationPage(
+            DistributionCustomerRelationSearchParams params, PageVO page) {
         LambdaQueryWrapper<DistributionCustomerRelation> queryWrapper = params.queryWrapper();
         // 按客户手机号反查会员 ID
         if (StringUtils.isNotEmpty(params.getMemberMobile())) {
-            List<String> memberIds = memberService.list(new LambdaQueryWrapper<Member>()
-                            .like(Member::getMobile, params.getMemberMobile()))
-                    .stream()
-                    .map(Member::getId)
-                    .collect(Collectors.toList());
+            List<String> memberIds =
+                    memberService
+                            .list(new LambdaQueryWrapper<Member>().like(Member::getMobile, params.getMemberMobile()))
+                            .stream()
+                            .map(Member::getId)
+                            .collect(Collectors.toList());
             if (memberIds.isEmpty()) {
                 return emptyRelationPage(page);
             }
@@ -134,16 +142,17 @@ public class DistributionCustomerRelationServiceImpl
         }
         // 按分销员手机号反查分销员 ID
         if (StringUtils.isNotEmpty(params.getDistributionMobile())) {
-            List<String> distributorMemberIds = memberService.list(new LambdaQueryWrapper<Member>()
-                            .like(Member::getMobile, params.getDistributionMobile()))
+            List<String> distributorMemberIds = memberService
+                    .list(new LambdaQueryWrapper<Member>().like(Member::getMobile, params.getDistributionMobile()))
                     .stream()
                     .map(Member::getId)
                     .collect(Collectors.toList());
             if (distributorMemberIds.isEmpty()) {
                 return emptyRelationPage(page);
             }
-            List<String> distributionIds = distributionMapper.selectList(new LambdaQueryWrapper<Distribution>()
-                            .in(Distribution::getMemberId, distributorMemberIds))
+            List<String> distributionIds = distributionMapper
+                    .selectList(
+                            new LambdaQueryWrapper<Distribution>().in(Distribution::getMemberId, distributorMemberIds))
                     .stream()
                     .map(Distribution::getId)
                     .collect(Collectors.toList());
@@ -156,7 +165,8 @@ public class DistributionCustomerRelationServiceImpl
         Date bindTimeStart = params.getBindTimeStart();
         Date bindTimeEnd = params.getBindTimeEnd();
         if (bindTimeStart != null && bindTimeEnd != null) {
-            queryWrapper.between(DistributionCustomerRelation::getBindTime, bindTimeStart, DateUtil.endOfDate(bindTimeEnd));
+            queryWrapper.between(
+                    DistributionCustomerRelation::getBindTime, bindTimeStart, DateUtil.endOfDate(bindTimeEnd));
         } else if (bindTimeStart != null) {
             queryWrapper.ge(DistributionCustomerRelation::getBindTime, bindTimeStart);
         } else if (bindTimeEnd != null) {
@@ -165,11 +175,13 @@ public class DistributionCustomerRelationServiceImpl
         // 是否有效关系
         if (params.getRelationEffective() != null) {
             if (Boolean.TRUE.equals(params.getRelationEffective())) {
-                queryWrapper.notIn(DistributionCustomerRelation::getRelationStatus,
+                queryWrapper.notIn(
+                        DistributionCustomerRelation::getRelationStatus,
                         DistributionRelationStatusEnum.EXPIRED.name(),
                         DistributionRelationStatusEnum.UNBOUND.name());
             } else {
-                queryWrapper.in(DistributionCustomerRelation::getRelationStatus,
+                queryWrapper.in(
+                        DistributionCustomerRelation::getRelationStatus,
                         DistributionRelationStatusEnum.EXPIRED.name(),
                         DistributionRelationStatusEnum.UNBOUND.name());
             }
@@ -184,7 +196,8 @@ public class DistributionCustomerRelationServiceImpl
         }
         IPage<DistributionCustomerRelation> relationPage =
                 this.page(PageUtil.<DistributionCustomerRelation>initPage(page), queryWrapper);
-        Page<DistributionCustomerRelationVO> result = new Page<>(relationPage.getCurrent(), relationPage.getSize(), relationPage.getTotal());
+        Page<DistributionCustomerRelationVO> result =
+                new Page<>(relationPage.getCurrent(), relationPage.getSize(), relationPage.getTotal());
         result.setRecords(relationPage.getRecords().stream().map(this::toVO).toList());
         return result;
     }
@@ -200,11 +213,13 @@ public class DistributionCustomerRelationServiceImpl
 
     @Override
     public List<DistributionCustomerRelationLogVO> listRelationLogs(String relationId) {
-        return DistributionCustomerRelationLogSupport.listRelationLogs(relationLogMapper, memberService, distributionMemberSupport, relationId);
+        return DistributionCustomerRelationLogSupport.listRelationLogs(
+                relationLogMapper, memberService, distributionMemberSupport, relationId);
     }
 
     @Override
-    public DistributionBuyerCustomerPageVO pageBuyerCustomers(String distributionId, DistributionBuyerCustomerQueryDTO query) {
+    public DistributionBuyerCustomerPageVO pageBuyerCustomers(
+            String distributionId, DistributionBuyerCustomerQueryDTO query) {
         return DistributionBuyerCustomerSupport.pageBuyerCustomers(baseMapper, distributionId, query);
     }
 
@@ -220,7 +235,8 @@ public class DistributionCustomerRelationServiceImpl
             throw new ServiceException(ResultCode.ERROR);
         }
         DistributionCustomerRelation relation = getById(relationId);
-        return DistributionBuyerCustomerSupport.getBuyerCustomerDetail(baseMapper, memberService, relation, distributionId);
+        return DistributionBuyerCustomerSupport.getBuyerCustomerDetail(
+                baseMapper, memberService, relation, distributionId);
     }
 
     private Page<DistributionCustomerRelationVO> emptyRelationPage(PageVO page) {
@@ -302,8 +318,8 @@ public class DistributionCustomerRelationServiceImpl
     }
 
     private void fillInvalidInfo(DistributionCustomerRelationVO vo, DistributionCustomerRelation relation) {
-        DistributionCustomerRelationLog log = relationLogMapper.selectOne(
-                new LambdaQueryWrapper<DistributionCustomerRelationLog>()
+        DistributionCustomerRelationLog log =
+                relationLogMapper.selectOne(new LambdaQueryWrapper<DistributionCustomerRelationLog>()
                         .eq(DistributionCustomerRelationLog::getRelationId, relation.getId())
                         .in(DistributionCustomerRelationLog::getChangeType, "EXPIRE", "ADMIN_UNBIND")
                         .orderByDesc(DistributionCustomerRelationLog::getCreateTime)
@@ -314,6 +330,7 @@ public class DistributionCustomerRelationServiceImpl
             return;
         }
         vo.setInvalidTime(relation.getUpdateTime());
-        vo.setInvalidReason(DistributionCustomerRelationLogSupport.resolveInvalidReasonByStatus(relation.getRelationStatus()));
+        vo.setInvalidReason(
+                DistributionCustomerRelationLogSupport.resolveInvalidReasonByStatus(relation.getRelationStatus()));
     }
 }

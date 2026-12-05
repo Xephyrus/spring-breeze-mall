@@ -17,11 +17,10 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
-import org.springframework.beans.factory.annotation.Autowired;
+import java.util.Optional;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.Optional;
 
 /**
  * 客户店铺收藏业务层实现
@@ -30,13 +29,12 @@ import java.util.Optional;
  * @since 2020/11/18 2:52 下午
  */
 @Service
-public class StoreCollectionServiceImpl extends ServiceImpl<StoreCollectionMapper, StoreCollection> implements StoreCollectionService {
+@RequiredArgsConstructor
+public class StoreCollectionServiceImpl extends ServiceImpl<StoreCollectionMapper, StoreCollection>
+        implements StoreCollectionService {
 
-
-    @Autowired
-    private StoreService storeService;
-    @Autowired
-    private MemberExperienceService memberExperienceService;
+    private final StoreService storeService;
+    private final MemberExperienceService memberExperienceService;
 
     @Override
     public IPage<StoreCollectionVO> storeCollection(PageVO pageVo) {
@@ -58,12 +56,17 @@ public class StoreCollectionServiceImpl extends ServiceImpl<StoreCollectionMappe
     @Transactional(rollbackFor = Exception.class)
     public StoreCollection addStoreCollection(String storeId) {
         if (this.getOne(new LambdaUpdateWrapper<StoreCollection>()
-                .eq(StoreCollection::getMemberId, UserContext.getCurrentUser().getId())
-                .eq(StoreCollection::getStoreId, storeId)) == null) {
-            StoreCollection storeCollection = new StoreCollection(UserContext.getCurrentUser().getId(), storeId);
+                        .eq(
+                                StoreCollection::getMemberId,
+                                UserContext.getCurrentUser().getId())
+                        .eq(StoreCollection::getStoreId, storeId))
+                == null) {
+            StoreCollection storeCollection =
+                    new StoreCollection(UserContext.getCurrentUser().getId(), storeId);
             this.save(storeCollection);
             storeService.updateStoreCollectionNum(new CollectionDTO(storeId, 1));
-            memberExperienceService.grantExperience(UserContext.getCurrentUser().getId(), ExperienceRuleEnum.FOLLOW_STORE, storeId, "关注店铺，赠送经验值");
+            memberExperienceService.grantExperience(
+                    UserContext.getCurrentUser().getId(), ExperienceRuleEnum.FOLLOW_STORE, storeId, "关注店铺，赠送经验值");
             return storeCollection;
         }
         throw new ServiceException(ResultCode.USER_COLLECTION_EXIST);

@@ -1,17 +1,16 @@
 package cn.lili.modules.distribution.support;
 
-import cn.lili.cache.Cache;
-import cn.lili.cache.CachePrefix;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.springframework.test.util.ReflectionTestUtils;
-
-import java.util.concurrent.TimeUnit;
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+
+import cn.lili.cache.Cache;
+import cn.lili.cache.CachePrefix;
+import java.util.concurrent.TimeUnit;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.test.util.ReflectionTestUtils;
 
 /**
  * 招募 pending token 缓存读写。
@@ -31,7 +30,7 @@ class DistributionRecruitPendingTokenSupportTest {
      */
     @BeforeEach
     void setUp() {
-        support = new DistributionRecruitPendingTokenSupport();
+        support = new DistributionRecruitPendingTokenSupport(null);
         cache = mock(Cache.class);
         ReflectionTestUtils.setField(support, "cache", cache);
     }
@@ -42,8 +41,12 @@ class DistributionRecruitPendingTokenSupportTest {
     @Test
     void save_normalizesAndPuts() {
         support.save("M1", "recruit_D1");
-        verify(cache).put(CachePrefix.RECRUIT_PENDING_TOKEN.getPrefix() + "M1",
-                "D1", DistributionRecruitPendingTokenSupport.TTL_DAYS, TimeUnit.DAYS);
+        verify(cache)
+                .put(
+                        CachePrefix.RECRUIT_PENDING_TOKEN.getPrefix() + "M1",
+                        "D1",
+                        DistributionRecruitPendingTokenSupport.TTL_DAYS,
+                        TimeUnit.DAYS);
     }
 
     /**

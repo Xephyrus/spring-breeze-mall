@@ -1,11 +1,11 @@
 package cn.lili.modules.distribution.serviceimpl;
 
 import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.collection.CollUtil;
-import cn.lili.common.utils.JsonUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.modules.distribution.entity.dos.DistributionGoods;
 import cn.lili.modules.distribution.entity.dto.DistributionFeaturedGoodsSettingSaveDTO;
 import cn.lili.modules.distribution.entity.enums.DistributionFeaturedMatchRuleEnum;
@@ -22,11 +22,6 @@ import cn.lili.modules.system.entity.dto.DistributionFeaturedGoodsSetting;
 import cn.lili.modules.system.entity.enums.SettingEnum;
 import cn.lili.modules.system.service.SettingService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-import tools.jackson.databind.JsonNode;
-
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -35,6 +30,10 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.JsonNode;
 
 /**
  * 分销主推商品服务实现
@@ -43,16 +42,14 @@ import java.util.stream.Collectors;
  * @since 2026-07-28
  */
 @Service
+@RequiredArgsConstructor
 public class DistributionFeaturedGoodsServiceImpl implements DistributionFeaturedGoodsService {
 
-    @Autowired
-    private SettingService settingService;
+    private final SettingService settingService;
 
-    @Autowired
-    private DistributionGoodsService distributionGoodsService;
+    private final DistributionGoodsService distributionGoodsService;
 
-    @Autowired
-    private DistributionFeaturedGoodsMapper distributionFeaturedGoodsMapper;
+    private final DistributionFeaturedGoodsMapper distributionFeaturedGoodsMapper;
 
     /**
      * 获取主推商品设置详情。
@@ -121,7 +118,8 @@ public class DistributionFeaturedGoodsServiceImpl implements DistributionFeature
      * @param limit   最大返回条数，null 表示不截断
      * @return 自定义主推商品列表
      */
-    private List<DistributionFeaturedGoodsItemVO> listCustomGoods(DistributionFeaturedGoodsSetting setting, Integer limit) {
+    private List<DistributionFeaturedGoodsItemVO> listCustomGoods(
+            DistributionFeaturedGoodsSetting setting, Integer limit) {
         if (CollUtil.isEmpty(setting.getSkuIds())) {
             return Collections.emptyList();
         }
@@ -146,7 +144,8 @@ public class DistributionFeaturedGoodsServiceImpl implements DistributionFeature
      * @param limit   展示条数上限
      * @return 主推商品列表
      */
-    private List<DistributionFeaturedGoodsItemVO> resolveFeaturedGoods(DistributionFeaturedGoodsSetting setting, int limit) {
+    private List<DistributionFeaturedGoodsItemVO> resolveFeaturedGoods(
+            DistributionFeaturedGoodsSetting setting, int limit) {
         if (DistributionFeaturedSourceModeEnum.CUSTOM.name().equals(setting.getSourceMode())) {
             return listCustomGoods(setting, limit);
         }
@@ -164,14 +163,19 @@ public class DistributionFeaturedGoodsServiceImpl implements DistributionFeature
      * @param skuIds 目标 SKU 顺序
      * @return 排序后的商品列表
      */
-    private List<DistributionFeaturedGoodsItemVO> orderBySkuIds(List<DistributionFeaturedGoodsItemVO> items, List<String> skuIds) {
+    private List<DistributionFeaturedGoodsItemVO> orderBySkuIds(
+            List<DistributionFeaturedGoodsItemVO> items, List<String> skuIds) {
         if (CollUtil.isEmpty(items) || CollUtil.isEmpty(skuIds)) {
             return Collections.emptyList();
         }
         // 先建 SKU -> 商品映射，再按配置中的 SKU 顺序重排
         Map<String, DistributionFeaturedGoodsItemVO> itemMap = items.stream()
                 .filter(item -> item.getSkuId() != null)
-                .collect(Collectors.toMap(DistributionFeaturedGoodsItemVO::getSkuId, Function.identity(), (a, b) -> a, LinkedHashMap::new));
+                .collect(Collectors.toMap(
+                        DistributionFeaturedGoodsItemVO::getSkuId,
+                        Function.identity(),
+                        (a, b) -> a,
+                        LinkedHashMap::new));
         List<DistributionFeaturedGoodsItemVO> ordered = new ArrayList<>();
         for (String skuId : skuIds) {
             DistributionFeaturedGoodsItemVO item = itemMap.get(skuId);
@@ -201,7 +205,8 @@ public class DistributionFeaturedGoodsServiceImpl implements DistributionFeature
         }
         Map<String, DistributionGoods> goodsBySkuId = goodsList.stream()
                 .filter(goods -> goods.getSkuId() != null)
-                .collect(Collectors.toMap(DistributionGoods::getSkuId, Function.identity(), (a, b) -> a, LinkedHashMap::new));
+                .collect(Collectors.toMap(
+                        DistributionGoods::getSkuId, Function.identity(), (a, b) -> a, LinkedHashMap::new));
         List<String> validSkuIds = new ArrayList<>();
         for (String skuId : distinctSkuIds) {
             if (goodsBySkuId.containsKey(skuId)) {
@@ -241,7 +246,8 @@ public class DistributionFeaturedGoodsServiceImpl implements DistributionFeature
         // 优先读取独立配置项，兼容旧版 DISTRIBUTION_SETTING 内嵌节点
         Setting setting = settingService.get(SettingEnum.DISTRIBUTION_FEATURED_GOODS_SETTING.name());
         if (setting != null && setting.getSettingValue() != null) {
-            DistributionFeaturedGoodsSetting value = JsonUtil.parseObject(setting.getSettingValue(), DistributionFeaturedGoodsSetting.class);
+            DistributionFeaturedGoodsSetting value =
+                    JsonUtil.parseObject(setting.getSettingValue(), DistributionFeaturedGoodsSetting.class);
             normalizeSetting(value);
             return value;
         }
@@ -296,7 +302,8 @@ public class DistributionFeaturedGoodsServiceImpl implements DistributionFeature
      * @param setting 主推商品设置
      * @param list    商品列表
      */
-    private void applySalesVisibility(DistributionFeaturedGoodsSetting setting, List<DistributionFeaturedGoodsItemVO> list) {
+    private void applySalesVisibility(
+            DistributionFeaturedGoodsSetting setting, List<DistributionFeaturedGoodsItemVO> list) {
         if (CollUtil.isEmpty(list)) {
             return;
         }

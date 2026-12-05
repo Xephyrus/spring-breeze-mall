@@ -11,10 +11,8 @@ import cn.lili.modules.member.entity.dos.Member;
 import cn.lili.modules.member.service.MemberService;
 import cn.lili.modules.system.entity.dto.DistributionInviteCardSetting;
 import cn.lili.modules.system.entity.dto.DistributionPromotionPosterSetting;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
-
 import java.math.BigDecimal;
+import org.springframework.stereotype.Component;
 
 /**
  * 分销员推广海报、邀请卡与下级邀请列表支持类
@@ -25,25 +23,19 @@ import java.math.BigDecimal;
 @Component
 public class DistributionPromotionSupport {
 
-    @Autowired
-    private DistributionPromotionPosterSettingSupport distributionPromotionPosterSettingSupport;
+    private final DistributionPromotionPosterSettingSupport distributionPromotionPosterSettingSupport;
 
-    @Autowired
-    private DistributionInviteCardSettingSupport distributionInviteCardSettingSupport;
+    private final DistributionInviteCardSettingSupport distributionInviteCardSettingSupport;
 
-    @Autowired
-    private DistributionInviteMapper distributionInviteMapper;
+    private final DistributionInviteMapper distributionInviteMapper;
 
-    @Autowired
-    private MemberService memberService;
+    private final MemberService memberService;
 
-    public DistributionPromotionSupport() {
-    }
-
-    public DistributionPromotionSupport(DistributionPromotionPosterSettingSupport distributionPromotionPosterSettingSupport,
-                                      DistributionInviteCardSettingSupport distributionInviteCardSettingSupport,
-                                      DistributionInviteMapper distributionInviteMapper,
-                                      MemberService memberService) {
+    public DistributionPromotionSupport(
+            DistributionPromotionPosterSettingSupport distributionPromotionPosterSettingSupport,
+            DistributionInviteCardSettingSupport distributionInviteCardSettingSupport,
+            DistributionInviteMapper distributionInviteMapper,
+            MemberService memberService) {
         this.distributionPromotionPosterSettingSupport = distributionPromotionPosterSettingSupport;
         this.distributionInviteCardSettingSupport = distributionInviteCardSettingSupport;
         this.distributionInviteMapper = distributionInviteMapper;
@@ -118,11 +110,13 @@ public class DistributionPromotionSupport {
      */
     public DistributionInvitePageVO pageInvitees(String parentDistributionId, DistributionInviteeQueryDTO query) {
         DistributionInviteeQueryDTO safeQuery = query == null ? new DistributionInviteeQueryDTO() : query;
-        long current = safeQuery.getPageNumber() == null || safeQuery.getPageNumber() <= 0 ? 1 : safeQuery.getPageNumber();
+        long current =
+                safeQuery.getPageNumber() == null || safeQuery.getPageNumber() <= 0 ? 1 : safeQuery.getPageNumber();
         long size = safeQuery.getPageSize() == null || safeQuery.getPageSize() <= 0 ? 10 : safeQuery.getPageSize();
         DistributionInviteRangeSupport.DateRange range = DistributionInviteRangeSupport.resolveRange(safeQuery);
 
-        long total = distributionInviteMapper.countInvitees(parentDistributionId, range.getStartTime(), range.getEndTime());
+        long total =
+                distributionInviteMapper.countInvitees(parentDistributionId, range.getStartTime(), range.getEndTime());
         DistributionInvitePageVO pageVO = new DistributionInvitePageVO();
         pageVO.setTotal(total);
         pageVO.setCurrent(current);

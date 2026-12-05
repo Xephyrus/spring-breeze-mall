@@ -12,15 +12,14 @@ import cn.lili.modules.distribution.service.DistributionGradeService;
 import cn.lili.modules.distribution.support.DistributionGradeReferenceSupport;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.math.BigDecimal;
 import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
 import java.util.Objects;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 分销等级服务实现
@@ -28,25 +27,22 @@ import java.util.Objects;
  * @author pikachu
  */
 @Service
+@RequiredArgsConstructor
 public class DistributionGradeServiceImpl extends ServiceImpl<DistributionGradeMapper, DistributionGrade>
         implements DistributionGradeService {
 
     private static final int MAX_GRADE_COUNT = 5;
 
-    @Autowired
-    private DistributionGradeHistoryMapper gradeHistoryMapper;
+    private final DistributionGradeHistoryMapper gradeHistoryMapper;
 
-    @Autowired
-    private DistributionMapper distributionMapper;
+    private final DistributionMapper distributionMapper;
 
-    @Autowired
-    private DistributionGradeReferenceSupport gradeReferenceSupport;
+    private final DistributionGradeReferenceSupport gradeReferenceSupport;
 
     @Override
     public List<DistributionGrade> listGrades() {
         gradeReferenceSupport.ensureBaseGrade();
-        return list(new LambdaQueryWrapper<DistributionGrade>()
-                .orderByAsc(DistributionGrade::getSortOrder));
+        return list(new LambdaQueryWrapper<DistributionGrade>().orderByAsc(DistributionGrade::getSortOrder));
     }
 
     @Override
@@ -149,10 +145,12 @@ public class DistributionGradeServiceImpl extends ServiceImpl<DistributionGradeM
         BigDecimal maxInvite = BigDecimal.ZERO;
         // 取各等级商品/邀请佣金比例的最大值，合计不得超过 100%
         for (DistributionGrade grade : grades) {
-            if (grade.getGoodsCommissionRate() != null && grade.getGoodsCommissionRate().compareTo(maxGoods) > 0) {
+            if (grade.getGoodsCommissionRate() != null
+                    && grade.getGoodsCommissionRate().compareTo(maxGoods) > 0) {
                 maxGoods = grade.getGoodsCommissionRate();
             }
-            if (grade.getInviteCommissionRate() != null && grade.getInviteCommissionRate().compareTo(maxInvite) > 0) {
+            if (grade.getInviteCommissionRate() != null
+                    && grade.getInviteCommissionRate().compareTo(maxInvite) > 0) {
                 maxInvite = grade.getInviteCommissionRate();
             }
         }
@@ -214,14 +212,17 @@ public class DistributionGradeServiceImpl extends ServiceImpl<DistributionGradeM
      */
     private void validateGrade(DistributionGrade grade) {
         Integer gradeValue = grade.getSortOrder();
-        if (gradeValue == null || gradeValue < DistributionGradeReferenceSupport.MIN_GRADE_VALUE
+        if (gradeValue == null
+                || gradeValue < DistributionGradeReferenceSupport.MIN_GRADE_VALUE
                 || gradeValue > DistributionGradeReferenceSupport.MAX_GRADE_VALUE) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "等级值必须为1-5");
         }
         validateRateRange(grade.getGoodsCommissionRate(), "商品佣金比例");
         validateRateRange(grade.getInviteCommissionRate(), "邀请佣金比例");
-        if (defaultDecimal(grade.getGoodsCommissionRate()).add(defaultDecimal(grade.getInviteCommissionRate()))
-                .compareTo(BigDecimal.ONE) > 0) {
+        if (defaultDecimal(grade.getGoodsCommissionRate())
+                        .add(defaultDecimal(grade.getInviteCommissionRate()))
+                        .compareTo(BigDecimal.ONE)
+                > 0) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "单等级商品佣金比例与邀请佣金比例之和不能超过100%");
         }
         if (!isConditionEnabled(grade.getEnableSalesCondition())
@@ -265,8 +266,7 @@ public class DistributionGradeServiceImpl extends ServiceImpl<DistributionGradeM
                 && defaultDecimal(grade.getCommissionThreshold()).compareTo(BigDecimal.ZERO) <= 0) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "收益额必须大于0");
         }
-        if (isConditionEnabled(grade.getEnableInviteCondition())
-                && defaultInt(grade.getInviteThreshold()) <= 0) {
+        if (isConditionEnabled(grade.getEnableInviteCondition()) && defaultInt(grade.getInviteThreshold()) <= 0) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "邀请人数必须大于0");
         }
     }
@@ -316,7 +316,8 @@ public class DistributionGradeServiceImpl extends ServiceImpl<DistributionGradeM
         if (isConditionEnabled(grade.getEnableCommissionCondition())) {
             hasEnabledCondition = true;
             boolean commissionOk = distribution.getValidCommissionAmount() != null
-                    && distribution.getValidCommissionAmount().compareTo(defaultDecimal(grade.getCommissionThreshold())) >= 0;
+                    && distribution.getValidCommissionAmount().compareTo(defaultDecimal(grade.getCommissionThreshold()))
+                            >= 0;
             allEnabledMatched = allEnabledMatched && commissionOk;
         }
         if (isConditionEnabled(grade.getEnableInviteCondition())) {
@@ -355,32 +356,28 @@ public class DistributionGradeServiceImpl extends ServiceImpl<DistributionGradeM
         String higherLabel = gradeLabel(higher);
         if (isConditionEnabled(lower.getEnableSalesCondition())) {
             if (!isConditionEnabled(higher.getEnableSalesCondition())) {
-                throw new ServiceException(ResultCode.PARAMS_ERROR,
-                        higherLabel + "必须启用" + lowerLabel + "已启用的销售额升级条件");
+                throw new ServiceException(ResultCode.PARAMS_ERROR, higherLabel + "必须启用" + lowerLabel + "已启用的销售额升级条件");
             }
             if (defaultDecimal(higher.getSalesThreshold()).compareTo(defaultDecimal(lower.getSalesThreshold())) < 0) {
-                throw new ServiceException(ResultCode.PARAMS_ERROR,
-                        higherLabel + "销售额阈值不能小于" + lowerLabel);
+                throw new ServiceException(ResultCode.PARAMS_ERROR, higherLabel + "销售额阈值不能小于" + lowerLabel);
             }
         }
         if (isConditionEnabled(lower.getEnableCommissionCondition())) {
             if (!isConditionEnabled(higher.getEnableCommissionCondition())) {
-                throw new ServiceException(ResultCode.PARAMS_ERROR,
-                        higherLabel + "必须启用" + lowerLabel + "已启用的收益额升级条件");
+                throw new ServiceException(ResultCode.PARAMS_ERROR, higherLabel + "必须启用" + lowerLabel + "已启用的收益额升级条件");
             }
-            if (defaultDecimal(higher.getCommissionThreshold()).compareTo(defaultDecimal(lower.getCommissionThreshold())) < 0) {
-                throw new ServiceException(ResultCode.PARAMS_ERROR,
-                        higherLabel + "收益额阈值不能小于" + lowerLabel);
+            if (defaultDecimal(higher.getCommissionThreshold())
+                            .compareTo(defaultDecimal(lower.getCommissionThreshold()))
+                    < 0) {
+                throw new ServiceException(ResultCode.PARAMS_ERROR, higherLabel + "收益额阈值不能小于" + lowerLabel);
             }
         }
         if (isConditionEnabled(lower.getEnableInviteCondition())) {
             if (!isConditionEnabled(higher.getEnableInviteCondition())) {
-                throw new ServiceException(ResultCode.PARAMS_ERROR,
-                        higherLabel + "必须启用" + lowerLabel + "已启用的邀请人数升级条件");
+                throw new ServiceException(ResultCode.PARAMS_ERROR, higherLabel + "必须启用" + lowerLabel + "已启用的邀请人数升级条件");
             }
             if (defaultInt(higher.getInviteThreshold()) < defaultInt(lower.getInviteThreshold())) {
-                throw new ServiceException(ResultCode.PARAMS_ERROR,
-                        higherLabel + "邀请人数阈值不能小于" + lowerLabel);
+                throw new ServiceException(ResultCode.PARAMS_ERROR, higherLabel + "邀请人数阈值不能小于" + lowerLabel);
             }
         }
     }

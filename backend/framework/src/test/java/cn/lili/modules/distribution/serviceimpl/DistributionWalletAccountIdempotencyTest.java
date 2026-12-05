@@ -1,19 +1,5 @@
 package cn.lili.modules.distribution.serviceimpl;
 
-import cn.lili.common.enums.ResultCode;
-import cn.lili.common.exception.ServiceException;
-import cn.lili.modules.distribution.entity.dos.Distribution;
-import cn.lili.modules.distribution.entity.dos.DistributionWalletLog;
-import cn.lili.modules.distribution.mapper.DistributionWalletLogMapper;
-import cn.lili.modules.distribution.service.DistributionService;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
-import org.springframework.test.util.ReflectionTestUtils;
-
-import java.math.BigDecimal;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
@@ -21,6 +7,19 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+
+import cn.lili.common.enums.ResultCode;
+import cn.lili.common.exception.ServiceException;
+import cn.lili.modules.distribution.entity.dos.Distribution;
+import cn.lili.modules.distribution.entity.dos.DistributionWalletLog;
+import cn.lili.modules.distribution.mapper.DistributionWalletLogMapper;
+import cn.lili.modules.distribution.service.DistributionService;
+import java.math.BigDecimal;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.springframework.test.util.ReflectionTestUtils;
 
 /**
  * 分销钱包变动的幂等与并发保护。
@@ -39,7 +38,7 @@ class DistributionWalletAccountIdempotencyTest {
 
     @BeforeEach
     void setUp() {
-        accountService = new DistributionWalletAccountServiceImpl();
+        accountService = new DistributionWalletAccountServiceImpl(null, null);
         distributionService = mock(DistributionService.class);
         walletLogMapper = mock(DistributionWalletLogMapper.class);
         ReflectionTestUtils.setField(accountService, "distributionService", distributionService);
@@ -91,7 +90,8 @@ class DistributionWalletAccountIdempotencyTest {
     void throwsWhenDistributionMissing() {
         when(distributionService.getOne(any())).thenReturn(null);
 
-        ServiceException exception = assertThrows(ServiceException.class,
+        ServiceException exception = assertThrows(
+                ServiceException.class,
                 () -> accountService.settleCommission("D-1", new BigDecimal("10.00"), "OI-1", "k", "结算"));
 
         assertEquals(ResultCode.DISTRIBUTION_NOT_EXIST, exception.getResultCode());
@@ -103,7 +103,8 @@ class DistributionWalletAccountIdempotencyTest {
         when(distributionService.getOne(any())).thenReturn(distribution());
         when(walletLogMapper.selectCount(any())).thenReturn(0L);
 
-        assertThrows(ServiceException.class,
+        assertThrows(
+                ServiceException.class,
                 () -> accountService.settleCommission("D-1", new BigDecimal("999.00"), "OI-1", "k", "结算"));
 
         verify(distributionService, never()).updateById(any());

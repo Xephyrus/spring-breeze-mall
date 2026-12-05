@@ -14,17 +14,16 @@ import cn.lili.modules.member.service.MemberService;
 import cn.lili.modules.member.util.MemberBenefitRules;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.PlatformTransactionManager;
-import org.springframework.transaction.TransactionDefinition;
-import org.springframework.transaction.support.TransactionTemplate;
-
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
 import java.util.function.BiConsumer;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * 客户权益逐项发放服务，统一处理普通等级及付费会员的赠送积分、一次性券礼包和周期券礼包。
@@ -35,18 +34,15 @@ import java.util.function.BiConsumer;
  */
 @Service("memberBenefitDeliveryService")
 @Slf4j
-public class MemberBenefitDeliveryServiceImpl extends ServiceImpl<MemberBenefitDeliveryMapper, MemberBenefitDelivery> implements MemberBenefitDeliveryService {
+@RequiredArgsConstructor
+public class MemberBenefitDeliveryServiceImpl extends ServiceImpl<MemberBenefitDeliveryMapper, MemberBenefitDelivery>
+        implements MemberBenefitDeliveryService {
 
-    @Autowired
-    private MemberGradeBenefitGrantMapper gradeGrantMapper;
-    @Autowired
-    private MemberService memberService;
-    @Autowired
-    private PlatformTransactionManager transactionManager;
-    @Autowired
-    private PaidMemberOrderMapper paidOrders;
-    @Autowired
-    private MemberBenefitMapper benefits;
+    private final MemberGradeBenefitGrantMapper gradeGrantMapper;
+    private final MemberService memberService;
+    private final PlatformTransactionManager transactionManager;
+    private final PaidMemberOrderMapper paidOrders;
+    private final MemberBenefitMapper benefits;
 
     /**
      * 创建 REQUIRES_NEW 事务模板，挂起调用方事务并独立提交或回滚。
@@ -70,12 +66,13 @@ public class MemberBenefitDeliveryServiceImpl extends ServiceImpl<MemberBenefitD
      * @param grant    实际发放回调，在单项独立事务内执行，失败应抛出异常
      */
     @Override
-    public void deliverGrade(String memberId, String gradeId, List<MemberBenefit> benefits,
-                             BiConsumer<Member, MemberBenefit> grant) {
+    public void deliverGrade(
+            String memberId, String gradeId, List<MemberBenefit> benefits, BiConsumer<Member, MemberBenefit> grant) {
         // 兼容旧记录：旧等级已发放的一次性权益不会迁移后再次赠送。
         boolean first = Boolean.TRUE.equals(transaction().execute(tx -> {
             MemberGradeBenefitGrant prior = gradeGrantMapper.selectOne(new LambdaQueryWrapper<MemberGradeBenefitGrant>()
-                    .eq(MemberGradeBenefitGrant::getMemberId, memberId).eq(MemberGradeBenefitGrant::getGradeId, gradeId));
+                    .eq(MemberGradeBenefitGrant::getMemberId, memberId)
+                    .eq(MemberGradeBenefitGrant::getGradeId, gradeId));
             if (prior != null) return false;
             MemberGradeBenefitGrant claim = new MemberGradeBenefitGrant();
             claim.setMemberId(memberId);
@@ -83,8 +80,9 @@ public class MemberBenefitDeliveryServiceImpl extends ServiceImpl<MemberBenefitD
             try {
                 gradeGrantMapper.insert(claim);
                 for (MemberBenefit benefit : benefits) {
-                    if ("GIFT_POINT".equals(benefit.getBenefitType()) || ("COUPON_PACKAGE".equals(benefit.getBenefitType())
-                            && isOnceCouponPackage(benefit.getBenefitConfig()))) {
+                    if ("GIFT_POINT".equals(benefit.getBenefitType())
+                            || ("COUPON_PACKAGE".equals(benefit.getBenefitType())
+                                    && isOnceCouponPackage(benefit.getBenefitConfig()))) {
                         baseMapper.reserve(snapshot(memberId, gradeId, benefit, "ONCE"));
                     }
                 }
@@ -94,15 +92,18 @@ public class MemberBenefitDeliveryServiceImpl extends ServiceImpl<MemberBenefitD
             }
         }));
         MemberGradeBenefitGrant reached = gradeGrantMapper.selectOne(new LambdaQueryWrapper<MemberGradeBenefitGrant>()
-                .eq(MemberGradeBenefitGrant::getMemberId, memberId).eq(MemberGradeBenefitGrant::getGradeId, gradeId));
+                .eq(MemberGradeBenefitGrant::getMemberId, memberId)
+                .eq(MemberGradeBenefitGrant::getGradeId, gradeId));
         if (reached == null) return;
         ZoneId zone = ZoneId.of("Asia/Shanghai");
         LocalDate since = reached.getCreateTime().toInstant().atZone(zone).toLocalDate();
         for (MemberBenefit benefit : benefits) {
             if (!"GIFT_POINT".equals(benefit.getBenefitType()) && !"COUPON_PACKAGE".equals(benefit.getBenefitType()))
                 continue;
-            String cycle = "GIFT_POINT".equals(benefit.getBenefitType()) ? "ONCE"
-                    : MemberBenefitRules.cycle(MemberBenefitRules.config(benefit.getBenefitConfig()), since, LocalDate.now(zone));
+            String cycle = "GIFT_POINT".equals(benefit.getBenefitType())
+                    ? "ONCE"
+                    : MemberBenefitRules.cycle(
+                            MemberBenefitRules.config(benefit.getBenefitConfig()), since, LocalDate.now(zone));
             if (cycle == null) continue;
             MemberBenefitDelivery record = snapshot(memberId, gradeId, benefit, cycle);
             MemberBenefitDelivery previous = getById(record.getId());
@@ -147,17 +148,23 @@ public class MemberBenefitDeliveryServiceImpl extends ServiceImpl<MemberBenefitD
      * @param grant    在单项独立事务内执行的实际发放回调
      */
     @Override
-    public void deliverPaid(PaidMemberOrder order, List<MemberBenefit> benefits, BiConsumer<Member, MemberBenefit> grant) {
+    public void deliverPaid(
+            PaidMemberOrder order, List<MemberBenefit> benefits, BiConsumer<Member, MemberBenefit> grant) {
         ZoneId zone = ZoneId.of("Asia/Shanghai");
         for (MemberBenefit benefit : benefits) {
             if (!"GIFT_POINT".equals(benefit.getBenefitType()) && !"COUPON_PACKAGE".equals(benefit.getBenefitType()))
                 continue;
-            String cycle = "GIFT_POINT".equals(benefit.getBenefitType()) ? "ONCE" : MemberBenefitRules.cycle(
-                    MemberBenefitRules.config(benefit.getBenefitConfig()), order.getStartTime().toInstant().atZone(zone).toLocalDate(), LocalDate.now(zone));
+            String cycle = "GIFT_POINT".equals(benefit.getBenefitType())
+                    ? "ONCE"
+                    : MemberBenefitRules.cycle(
+                            MemberBenefitRules.config(benefit.getBenefitConfig()),
+                            order.getStartTime().toInstant().atZone(zone).toLocalDate(),
+                            LocalDate.now(zone));
             if (cycle == null) continue;
             MemberBenefitDelivery record = snapshot(order.getMemberId(), order.getId(), benefit, cycle);
             record.setSourceType("PAID_MEMBER");
-            record.setId(DigestUtil.md5Hex(order.getMemberId() + "|PAID_MEMBER|" + order.getId() + "|" + benefit.getId() + "|" + cycle));
+            record.setId(DigestUtil.md5Hex(
+                    order.getMemberId() + "|PAID_MEMBER|" + order.getId() + "|" + benefit.getId() + "|" + cycle));
             MemberBenefitDelivery previous = getById(record.getId());
             if (previous != null && ("SUCCESS".equals(previous.getStatus()) || previous.getAttempts() >= 10)) continue;
             transaction().executeWithoutResult(tx -> baseMapper.reserve(record));
@@ -186,8 +193,7 @@ public class MemberBenefitDeliveryServiceImpl extends ServiceImpl<MemberBenefitD
      */
     @Override
     public void retry(MemberBenefitDelivery record, BiConsumer<Member, MemberBenefit> grant) {
-        if (!execute(record.getId(), grant))
-            throw new ServiceException(ResultCode.PARAMS_ERROR, "补发失败，请查看发放记录中的原因");
+        if (!execute(record.getId(), grant)) throw new ServiceException(ResultCode.PARAMS_ERROR, "补发失败，请查看发放记录中的原因");
     }
 
     /**
@@ -204,15 +210,26 @@ public class MemberBenefitDeliveryServiceImpl extends ServiceImpl<MemberBenefitD
             transaction().executeWithoutResult(tx -> {
                 MemberBenefitDelivery record = baseMapper.lock(id);
                 if (record == null || "SUCCESS".equals(record.getStatus())) return;
-                Member member = memberService.getOne(new LambdaQueryWrapper<Member>().eq(Member::getId, record.getMemberId()).last("FOR UPDATE"));
+                Member member = memberService.getOne(new LambdaQueryWrapper<Member>()
+                        .eq(Member::getId, record.getMemberId())
+                        .last("FOR UPDATE"));
                 if (member == null) throw new ServiceException(ResultCode.USER_NOT_EXIST);
                 if ("PAID_MEMBER".equals(record.getSourceType())) {
                     var order = paidOrders.selectById(record.getSourceRef());
                     var currentBenefit = benefits.selectById(record.getBenefitId());
                     java.util.Date now = new java.util.Date();
-                    if (order == null || !order.getMemberId().equals(record.getMemberId()) || !"PAID".equals(order.getStatus()) || order.getStartTime().after(now) || !order.getEndTime().after(now)
-                            || currentBenefit == null || !"OPEN".equals(currentBenefit.getBenefitState())
-                            || !JsonUtil.parseObject(order.getConfigSnapshot(), cn.lili.modules.system.entity.dto.PaidMemberSetting.class).getBenefitIds().contains(record.getBenefitId()))
+                    if (order == null
+                            || !order.getMemberId().equals(record.getMemberId())
+                            || !"PAID".equals(order.getStatus())
+                            || order.getStartTime().after(now)
+                            || !order.getEndTime().after(now)
+                            || currentBenefit == null
+                            || !"OPEN".equals(currentBenefit.getBenefitState())
+                            || !JsonUtil.parseObject(
+                                            order.getConfigSnapshot(),
+                                            cn.lili.modules.system.entity.dto.PaidMemberSetting.class)
+                                    .getBenefitIds()
+                                    .contains(record.getBenefitId()))
                         throw new ServiceException(ResultCode.PARAMS_ERROR, "付费会员权益已失效");
                 }
                 MemberBenefit benefit = new MemberBenefit();

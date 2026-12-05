@@ -8,14 +8,13 @@ import cn.lili.common.security.enums.UserEnums;
 import cn.lili.common.security.token.Token;
 import cn.lili.common.security.token.TokenUtil;
 import cn.lili.common.security.token.base.AbstractTokenGenerate;
-import cn.lili.modules.member.entity.dos.Member;
-import cn.lili.message.MessageSendCallbackBuilder;
-import cn.lili.rocketmq.tags.MemberTagsEnum;
 import cn.lili.message.LiliMessageTemplate;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
-
+import cn.lili.message.MessageSendCallbackBuilder;
+import cn.lili.modules.member.entity.dos.Member;
+import cn.lili.rocketmq.tags.MemberTagsEnum;
 import java.util.Date;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 客户token生成
@@ -25,24 +24,21 @@ import java.util.Date;
  * @since 2020/11/16 10:50
  */
 @Component
+@RequiredArgsConstructor
 public class MemberTokenGenerate extends AbstractTokenGenerate<Member> {
-    @Autowired
-    private TokenUtil tokenUtil;
-    @Autowired
-    private RocketmqCustomProperties rocketmqCustomProperties;
+    private final TokenUtil tokenUtil;
+    private final RocketmqCustomProperties rocketmqCustomProperties;
 
-    @Autowired
-    private LiliMessageTemplate liliMessageTemplate;
+    private final LiliMessageTemplate liliMessageTemplate;
 
     @Override
     public Token createToken(Member member, Boolean longTerm) {
 
-
         ClientTypeEnum clientTypeEnum;
         try {
-            //获取客户端类型
+            // 获取客户端类型
             String clientType = ThreadContextHolder.getHttpRequest().getHeader("clientType");
-            //如果客户端为空，则缺省值为PC，pc第三方登录时不会传递此参数
+            // 如果客户端为空，则缺省值为PC，pc第三方登录时不会传递此参数
             if (clientType == null) {
                 clientTypeEnum = ClientTypeEnum.PC;
             } else {
@@ -51,7 +47,7 @@ public class MemberTokenGenerate extends AbstractTokenGenerate<Member> {
         } catch (Exception e) {
             clientTypeEnum = ClientTypeEnum.UNKNOWN;
         }
-        //记录最后登录时间，客户端类型
+        // 记录最后登录时间，客户端类型
         member.setLastLoginDate(new Date());
         member.setClientEnum(clientTypeEnum.name());
         if (liliMessageTemplate != null) {
@@ -67,7 +63,7 @@ public class MemberTokenGenerate extends AbstractTokenGenerate<Member> {
                 .nickName(member.getNickName())
                 .longTerm(longTerm)
                 .build();
-        //登陆成功生成token
+        // 登陆成功生成token
         return tokenUtil.createToken(authUser);
     }
 
@@ -75,5 +71,4 @@ public class MemberTokenGenerate extends AbstractTokenGenerate<Member> {
     public Token refreshToken(String refreshToken) {
         return tokenUtil.refreshToken(refreshToken);
     }
-
 }

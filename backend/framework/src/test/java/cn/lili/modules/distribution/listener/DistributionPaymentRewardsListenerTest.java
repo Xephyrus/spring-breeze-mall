@@ -1,24 +1,5 @@
 package cn.lili.modules.distribution.listener;
 
-import cn.lili.common.event.TransactionCommitSendMQEvent;
-import cn.lili.common.listener.TransactionCommitSendMQListener;
-import cn.lili.message.LiliMessageTemplate;
-import cn.lili.message.MessageSendCallback;
-import cn.lili.modules.distribution.event.DistributionPaymentRewardsEvent;
-import cn.lili.modules.distribution.service.DistributionPaymentRewardsFacade;
-import cn.lili.modules.distribution.service.DistributionRewardService;
-import cn.lili.rocketmq.tags.OrderTagsEnum;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.springframework.test.util.ReflectionTestUtils;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.transaction.event.TransactionPhase;
-import org.springframework.transaction.event.TransactionalEventListener;
-
-import java.lang.reflect.Method;
-import java.util.List;
-
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -29,6 +10,24 @@ import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+
+import cn.lili.common.event.TransactionCommitSendMQEvent;
+import cn.lili.common.listener.TransactionCommitSendMQListener;
+import cn.lili.message.LiliMessageTemplate;
+import cn.lili.message.MessageSendCallback;
+import cn.lili.modules.distribution.event.DistributionPaymentRewardsEvent;
+import cn.lili.modules.distribution.service.DistributionPaymentRewardsFacade;
+import cn.lili.modules.distribution.service.DistributionRewardService;
+import cn.lili.rocketmq.tags.OrderTagsEnum;
+import java.lang.reflect.Method;
+import java.util.List;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.event.TransactionPhase;
+import org.springframework.transaction.event.TransactionalEventListener;
 
 /**
  * 分销入账提交后事件：监听器吞异常、门面单独开 REQUIRES_NEW。
@@ -46,7 +45,7 @@ class DistributionPaymentRewardsListenerTest {
      */
     @BeforeEach
     void setUp() {
-        listener = new DistributionPaymentRewardsListener();
+        listener = new DistributionPaymentRewardsListener(null);
         facade = mock(DistributionPaymentRewardsFacade.class);
         ReflectionTestUtils.setField(listener, "distributionPaymentRewardsFacade", facade);
     }
@@ -91,7 +90,7 @@ class DistributionPaymentRewardsListenerTest {
     @Test
     void facadeDelegatesToRewardService() {
         DistributionRewardService rewardService = mock(DistributionRewardService.class);
-        DistributionPaymentRewardsFacade realFacade = new DistributionPaymentRewardsFacade();
+        DistributionPaymentRewardsFacade realFacade = new DistributionPaymentRewardsFacade(null);
         ReflectionTestUtils.setField(realFacade, "distributionRewardService", rewardService);
 
         // 门面转调奖励服务
@@ -105,12 +104,10 @@ class DistributionPaymentRewardsListenerTest {
      */
     @Test
     void listenerSwallowsFacadeFailure() {
-        doThrow(new RuntimeException("wallet log column mismatch"))
-                .when(facade).handlePaymentRewards("O001");
+        doThrow(new RuntimeException("wallet log column mismatch")).when(facade).handlePaymentRewards("O001");
 
         // 门面抛错时监听器不得外抛
-        assertDoesNotThrow(() -> listener.onPaymentCommitted(
-                new DistributionPaymentRewardsEvent(this, "O001")));
+        assertDoesNotThrow(() -> listener.onPaymentCommitted(new DistributionPaymentRewardsEvent(this, "O001")));
         verify(facade).handlePaymentRewards("O001");
     }
 
@@ -119,8 +116,7 @@ class DistributionPaymentRewardsListenerTest {
      */
     @Test
     void facadeFailureDoesNotInterruptLaterAfterCommitMq() {
-        doThrow(new RuntimeException("wallet log column mismatch"))
-                .when(facade).handlePaymentRewards("O001");
+        doThrow(new RuntimeException("wallet log column mismatch")).when(facade).handlePaymentRewards("O001");
         LiliMessageTemplate messageTemplate = mock(LiliMessageTemplate.class);
         TransactionCommitSendMQListener mqListener = new TransactionCommitSendMQListener();
         ReflectionTestUtils.setField(mqListener, "liliMessageTemplate", messageTemplate);
@@ -141,8 +137,7 @@ class DistributionPaymentRewardsListenerTest {
      */
     @Test
     void facadeFailureAfterMqStillLeavesMqSent() {
-        doThrow(new RuntimeException("wallet log column mismatch"))
-                .when(facade).handlePaymentRewards("O001");
+        doThrow(new RuntimeException("wallet log column mismatch")).when(facade).handlePaymentRewards("O001");
         LiliMessageTemplate messageTemplate = mock(LiliMessageTemplate.class);
         TransactionCommitSendMQListener mqListener = new TransactionCommitSendMQListener();
         ReflectionTestUtils.setField(mqListener, "liliMessageTemplate", messageTemplate);

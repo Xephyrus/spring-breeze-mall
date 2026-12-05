@@ -3,7 +3,6 @@ package cn.lili.modules.member.serviceimpl;
 import cn.hutool.core.date.DateTime;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.text.CharSequenceUtil;
-import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.enums.SwitchEnum;
 import cn.lili.common.event.TransactionCommitSendMQEvent;
@@ -13,6 +12,7 @@ import cn.lili.common.security.context.UserContext;
 import cn.lili.common.security.enums.UserEnums;
 import cn.lili.common.sensitive.SensitiveFilterScene;
 import cn.lili.common.sensitive.SensitiveWordsHelper;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.service.GoodsSkuService;
 import cn.lili.modules.member.entity.dos.Member;
@@ -30,8 +30,8 @@ import cn.lili.modules.member.service.MemberService;
 import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.order.order.entity.dos.OrderItem;
 import cn.lili.modules.order.order.entity.enums.CommentStatusEnum;
-import cn.lili.modules.order.order.service.OrderItemService;
 import cn.lili.modules.order.order.mapper.OrderMapper;
+import cn.lili.modules.order.order.service.OrderItemService;
 import cn.lili.mybatis.util.PageUtil;
 import cn.lili.rocketmq.tags.GoodsTagsEnum;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -41,13 +41,12 @@ import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
-import org.springframework.beans.factory.annotation.Autowired;
+import java.util.List;
+import java.util.Map;
+import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
-import java.util.Map;
 
 /**
  * 客户商品评价业务层实现
@@ -57,90 +56,88 @@ import java.util.Map;
  * @since 2020-02-25 14:10:16
  */
 @Service
-public class MemberEvaluationServiceImpl extends ServiceImpl<MemberEvaluationMapper, MemberEvaluation> implements MemberEvaluationService {
+@RequiredArgsConstructor
+public class MemberEvaluationServiceImpl extends ServiceImpl<MemberEvaluationMapper, MemberEvaluation>
+        implements MemberEvaluationService {
 
-    @Autowired
-    private OrderMapper orderMapper;
+    private final OrderMapper orderMapper;
     /**
      * 子订单
      */
-    @Autowired
-    private OrderItemService orderItemService;
+    private final OrderItemService orderItemService;
     /**
      * 客户
      */
-    @Autowired
-    private MemberService memberService;
+    private final MemberService memberService;
     /**
      * 商品
      */
-    @Autowired
-    private GoodsSkuService goodsSkuService;
+    private final GoodsSkuService goodsSkuService;
     /**
      * rocketMq配置
      */
-    @Autowired
-    private RocketmqCustomProperties rocketmqCustomProperties;
+    private final RocketmqCustomProperties rocketmqCustomProperties;
 
-    @Autowired
-    private ApplicationEventPublisher applicationEventPublisher;
+    private final ApplicationEventPublisher applicationEventPublisher;
 
     @Override
     public IPage<MemberEvaluation> managerQuery(EvaluationQueryParams queryParams) {
-        //获取评价分页
+        // 获取评价分页
         return this.page(PageUtil.initPage(queryParams), queryParams.queryWrapper());
     }
 
     @Override
     public IPage<MemberEvaluationListVO> queryPage(EvaluationQueryParams evaluationQueryParams) {
-        return this.baseMapper.getMemberEvaluationList(PageUtil.initPage(evaluationQueryParams), evaluationQueryParams.queryWrapper());
+        return this.baseMapper.getMemberEvaluationList(
+                PageUtil.initPage(evaluationQueryParams), evaluationQueryParams.queryWrapper());
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public MemberEvaluationDTO addMemberEvaluation(MemberEvaluationDTO memberEvaluationDTO, Boolean isSelf) {
-        //获取子订单信息
+        // 获取子订单信息
         OrderItem orderItem = orderItemService.getBySn(memberEvaluationDTO.getOrderItemSn());
 
         if (orderItem == null) {
             throw new ServiceException(ResultCode.ORDER_ITEM_NOT_EXIST);
         }
 
-        //获取订单信息
+        // 获取订单信息
         Order order = orderMapper.selectOne(new LambdaQueryWrapper<Order>().eq(Order::getSn, orderItem.getOrderSn()));
 
         if (order == null) {
             throw new ServiceException(ResultCode.ORDER_NOT_EXIST);
         }
 
-        //检测是否可以添加客户评价
+        // 检测是否可以添加客户评价
         Member member;
 
         checkMemberEvaluation(orderItem, order);
 
         if (Boolean.TRUE.equals(isSelf)) {
-            //自我评价商品时，获取当前登录用户信息
+            // 自我评价商品时，获取当前登录用户信息
             member = memberService.getUserInfo();
         } else {
-            //获取用户信息 非自己评价时，读取数据库
+            // 获取用户信息 非自己评价时，读取数据库
             member = memberService.getById(order.getMemberId());
             if (member == null) {
                 throw new ServiceException(ResultCode.USER_NOT_EXIST);
             }
         }
 
-        //获取商品信息
+        // 获取商品信息
         GoodsSku goodsSku = goodsSkuService.getGoodsSkuByIdFromCache(memberEvaluationDTO.getSkuId());
 
         if (goodsSku == null) {
             throw new ServiceException(ResultCode.GOODS_NOT_EXIST);
         }
 
-        //新增用户评价
+        // 新增用户评价
         MemberEvaluation memberEvaluation = new MemberEvaluation(memberEvaluationDTO, goodsSku, member, order);
-        //过滤商品咨询敏感词
-        memberEvaluation.setContent(SensitiveWordsHelper.filter(SensitiveFilterScene.EVALUATION, memberEvaluation.getContent()));
-        //添加评价
+        // 过滤商品咨询敏感词
+        memberEvaluation.setContent(
+                SensitiveWordsHelper.filter(SensitiveFilterScene.EVALUATION, memberEvaluation.getContent()));
+        // 添加评价
         try {
             this.save(memberEvaluation);
         } catch (org.springframework.dao.DuplicateKeyException e) {
@@ -155,9 +152,12 @@ public class MemberEvaluationServiceImpl extends ServiceImpl<MemberEvaluationMap
         if (!orderItemService.markCommentFinished(orderItem.getSn())) {
             throw new ServiceException(ResultCode.EVALUATION_DOUBLE_ERROR);
         }
-        //发送商品评价消息
-        applicationEventPublisher.publishEvent(new TransactionCommitSendMQEvent("同步商品评价消息",
-                rocketmqCustomProperties.getGoodsTopic(), GoodsTagsEnum.GOODS_COMMENT_COMPLETE.name(), JsonUtil.toJson(memberEvaluation)));
+        // 发送商品评价消息
+        applicationEventPublisher.publishEvent(new TransactionCommitSendMQEvent(
+                "同步商品评价消息",
+                rocketmqCustomProperties.getGoodsTopic(),
+                GoodsTagsEnum.GOODS_COMMENT_COMPLETE.name(),
+                JsonUtil.toJson(memberEvaluation)));
         return memberEvaluationDTO;
     }
 
@@ -170,7 +170,8 @@ public class MemberEvaluationServiceImpl extends ServiceImpl<MemberEvaluationMap
     public boolean updateStatus(String id, String status) {
         UpdateWrapper<MemberEvaluation> updateWrapper = Wrappers.update();
         updateWrapper.eq("id", id);
-        updateWrapper.set("status", status.equals(SwitchEnum.OPEN.name()) ? SwitchEnum.OPEN.name() : SwitchEnum.CLOSE.name());
+        updateWrapper.set(
+                "status", status.equals(SwitchEnum.OPEN.name()) ? SwitchEnum.OPEN.name() : SwitchEnum.CLOSE.name());
         return this.update(updateWrapper);
     }
 
@@ -231,7 +232,6 @@ public class MemberEvaluationServiceImpl extends ServiceImpl<MemberEvaluationMap
         EvaluationNumberVO evaluationNumberVO = new EvaluationNumberVO();
         List<Map<String, Object>> list = this.baseMapper.getEvaluationNumber(goodsId);
 
-
         Integer good = 0;
         Integer moderate = 0;
         Integer worse = 0;
@@ -258,14 +258,17 @@ public class MemberEvaluationServiceImpl extends ServiceImpl<MemberEvaluationMap
 
     @Override
     public long todayMemberEvaluation() {
-        return this.count(new LambdaQueryWrapper<MemberEvaluation>().ge(MemberEvaluation::getCreateTime, DateUtil.beginOfDay(new DateTime())));
+        return this.count(new LambdaQueryWrapper<MemberEvaluation>()
+                .ge(MemberEvaluation::getCreateTime, DateUtil.beginOfDay(new DateTime())));
     }
 
     @Override
     public long getWaitReplyNum() {
         QueryWrapper<MemberEvaluation> queryWrapper = Wrappers.query();
-        queryWrapper.eq(CharSequenceUtil.equals(UserContext.getCurrentUser().getRole().name(), UserEnums.STORE.name()),
-                "store_id", UserContext.getCurrentUser().getStoreId());
+        queryWrapper.eq(
+                CharSequenceUtil.equals(UserContext.getCurrentUser().getRole().name(), UserEnums.STORE.name()),
+                "store_id",
+                UserContext.getCurrentUser().getStoreId());
         queryWrapper.eq("reply_status", false);
         return this.count(queryWrapper);
     }
@@ -283,8 +286,8 @@ public class MemberEvaluationServiceImpl extends ServiceImpl<MemberEvaluationMap
 
     @Override
     public List<Map<String, Object>> memberEvaluationNum(DateTime startDate, DateTime endDate) {
-        return this.baseMapper.memberEvaluationNum(new QueryWrapper<MemberEvaluation>()
-                .between("create_time", startDate, endDate));
+        return this.baseMapper.memberEvaluationNum(
+                new QueryWrapper<MemberEvaluation>().between("create_time", startDate, endDate));
     }
 
     @Override
@@ -303,15 +306,15 @@ public class MemberEvaluationServiceImpl extends ServiceImpl<MemberEvaluationMap
      */
     public void checkMemberEvaluation(OrderItem orderItem, Order order) {
 
-        //根据子订单编号判断是否评价过
+        // 根据子订单编号判断是否评价过
         if (orderItem.getCommentStatus().equals(CommentStatusEnum.FINISHED.name())) {
             throw new ServiceException(ResultCode.EVALUATION_DOUBLE_ERROR);
         }
 
-        //判断是否是当前客户的订单
-        if (UserContext.getCurrentUser() != null && !order.getMemberId().equals(UserContext.getCurrentUser().getId())) {
+        // 判断是否是当前客户的订单
+        if (UserContext.getCurrentUser() != null
+                && !order.getMemberId().equals(UserContext.getCurrentUser().getId())) {
             throw new ServiceException(ResultCode.ORDER_NOT_USER);
         }
     }
-
 }

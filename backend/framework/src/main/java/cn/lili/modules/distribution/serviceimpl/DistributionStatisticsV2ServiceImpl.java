@@ -23,9 +23,6 @@ import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Date;
@@ -33,6 +30,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
 
 /**
  * 分销统计V2服务实现
@@ -40,22 +39,18 @@ import java.util.stream.Collectors;
  * @author pikachu
  */
 @Service
+@RequiredArgsConstructor
 public class DistributionStatisticsV2ServiceImpl implements DistributionStatisticsV2Service {
 
-    @Autowired
-    private DistributionService distributionService;
+    private final DistributionService distributionService;
 
-    @Autowired
-    private DistributionOrderService distributionOrderService;
+    private final DistributionOrderService distributionOrderService;
 
-    @Autowired
-    private DistributionShareEventMapper shareEventMapper;
+    private final DistributionShareEventMapper shareEventMapper;
 
-    @Autowired
-    private DistributionVisitEventMapper visitEventMapper;
+    private final DistributionVisitEventMapper visitEventMapper;
 
-    @Autowired
-    private MemberService memberService;
+    private final MemberService memberService;
 
     @Override
     public DistributionOverviewV2VO overview(DistributionStatisticsQueryParams params) {
@@ -66,8 +61,8 @@ public class DistributionStatisticsV2ServiceImpl implements DistributionStatisti
         // 分销员总数与下级分销员数（含今日新增）
         vo.setTotalDistributorCount(distributionService.count(new LambdaQueryWrapper<Distribution>()
                 .eq(Distribution::getDistributionStatus, DistributionStatusEnum.PASS.name())));
-        vo.setTotalSubDistributorCount(distributionService.count(new LambdaQueryWrapper<Distribution>()
-                .isNotNull(Distribution::getParentDistributionId)));
+        vo.setTotalSubDistributorCount(distributionService.count(
+                new LambdaQueryWrapper<Distribution>().isNotNull(Distribution::getParentDistributionId)));
         vo.setTodayNewDistributorCount(distributionService.count(new LambdaQueryWrapper<Distribution>()
                 .eq(Distribution::getDistributionStatus, DistributionStatusEnum.PASS.name())
                 .between(Distribution::getJoinTime, todayStart, todayEnd)));
@@ -89,8 +84,10 @@ public class DistributionStatisticsV2ServiceImpl implements DistributionStatisti
             wrapper.eq(Distribution::getId, params.getDistributionId());
         }
         IPage<Distribution> distributionPage = distributionService.page(PageUtil.initPage(page), wrapper);
-        Page<DistributionBehaviorDataVO> result = new Page<>(distributionPage.getCurrent(), distributionPage.getSize(), distributionPage.getTotal());
-        result.setRecords(distributionPage.getRecords().stream().map(this::toBehaviorVO).collect(Collectors.toList()));
+        Page<DistributionBehaviorDataVO> result =
+                new Page<>(distributionPage.getCurrent(), distributionPage.getSize(), distributionPage.getTotal());
+        result.setRecords(
+                distributionPage.getRecords().stream().map(this::toBehaviorVO).collect(Collectors.toList()));
         return result;
     }
 
@@ -130,8 +127,14 @@ public class DistributionStatisticsV2ServiceImpl implements DistributionStatisti
         vo.setDistributionId(distribution.getId());
         vo.setMemberId(distribution.getMemberId());
         vo.setNewSalesAmount(distribution.getValidSalesAmount());
-        vo.setNewCustomerCount(distribution.getValidCustomerCount() == null ? 0L : distribution.getValidCustomerCount().longValue());
-        vo.setNewInviteCount(distribution.getInviteCount() == null ? 0L : distribution.getInviteCount().longValue());
+        vo.setNewCustomerCount(
+                distribution.getValidCustomerCount() == null
+                        ? 0L
+                        : distribution.getValidCustomerCount().longValue());
+        vo.setNewInviteCount(
+                distribution.getInviteCount() == null
+                        ? 0L
+                        : distribution.getInviteCount().longValue());
         // 分享次数与分享带来的访问人次
         vo.setShareCount(shareEventMapper.selectCount(new LambdaQueryWrapper<DistributionShareEvent>()
                 .eq(DistributionShareEvent::getDistributionId, distribution.getId())));
@@ -158,9 +161,12 @@ public class DistributionStatisticsV2ServiceImpl implements DistributionStatisti
         vo.setGoodsName(null);
         vo.setShareCount((long) shareEvents.size());
         vo.setShareDistributorCount(shareEvents.stream()
-                .map(DistributionShareEvent::getDistributionId).filter(Objects::nonNull).distinct().count());
-        vo.setVisitVisitorCount(visitEventMapper.selectCount(new LambdaQueryWrapper<DistributionVisitEvent>()
-                .eq(DistributionVisitEvent::getGoodsId, goodsId)));
+                .map(DistributionShareEvent::getDistributionId)
+                .filter(Objects::nonNull)
+                .distinct()
+                .count());
+        vo.setVisitVisitorCount(visitEventMapper.selectCount(
+                new LambdaQueryWrapper<DistributionVisitEvent>().eq(DistributionVisitEvent::getGoodsId, goodsId)));
         vo.setCommissionAmount(sumRewardAmountByGoods(goodsId));
         vo.setDealAmount(BigDecimal.ZERO);
         vo.setVisitConversionRate(BigDecimal.ZERO);
@@ -183,10 +189,14 @@ public class DistributionStatisticsV2ServiceImpl implements DistributionStatisti
         return distributionOrderService.list(wrapper).stream()
                 .map(order -> {
                     // 一级佣金扣除售后退回；二级邀请佣金同理
-                    BigDecimal direct = BigDecimal.valueOf(order.getDirectCommission() == null ? 0D : order.getDirectCommission())
-                            .subtract(BigDecimal.valueOf(order.getSellBackRebate() == null ? 0D : order.getSellBackRebate()));
-                    BigDecimal invite = BigDecimal.valueOf(order.getInviteCommission() == null ? 0D : order.getInviteCommission())
-                            .subtract(BigDecimal.valueOf(order.getInviteSellBackRebate() == null ? 0D : order.getInviteSellBackRebate()));
+                    BigDecimal direct = BigDecimal.valueOf(
+                                    order.getDirectCommission() == null ? 0D : order.getDirectCommission())
+                            .subtract(BigDecimal.valueOf(
+                                    order.getSellBackRebate() == null ? 0D : order.getSellBackRebate()));
+                    BigDecimal invite = BigDecimal.valueOf(
+                                    order.getInviteCommission() == null ? 0D : order.getInviteCommission())
+                            .subtract(BigDecimal.valueOf(
+                                    order.getInviteSellBackRebate() == null ? 0D : order.getInviteSellBackRebate()));
                     return direct.max(BigDecimal.ZERO).add(invite.max(BigDecimal.ZERO));
                 })
                 .reduce(BigDecimal.ZERO, BigDecimal::add);

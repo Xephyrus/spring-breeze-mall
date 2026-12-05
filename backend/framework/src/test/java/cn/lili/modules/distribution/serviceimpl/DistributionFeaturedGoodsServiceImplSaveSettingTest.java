@@ -1,7 +1,15 @@
 package cn.lili.modules.distribution.serviceimpl;
 
-import cn.lili.common.utils.JsonUtil;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.modules.distribution.entity.dos.DistributionGoods;
 import cn.lili.modules.distribution.entity.dto.DistributionFeaturedGoodsSettingSaveDTO;
 import cn.lili.modules.distribution.entity.enums.DistributionFeaturedMatchRuleEnum;
@@ -13,25 +21,16 @@ import cn.lili.modules.system.service.SettingService;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import org.apache.ibatis.builder.MapperBuilderAssistant;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.test.util.ReflectionTestUtils;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.stream.Collectors;
-import java.util.stream.IntStream;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 /**
  * 自定义主推商品保存按 displayCount 硬拦截。
@@ -61,7 +60,7 @@ class DistributionFeaturedGoodsServiceImplSaveSettingTest {
      */
     @BeforeEach
     void setUp() {
-        service = new DistributionFeaturedGoodsServiceImpl();
+        service = new DistributionFeaturedGoodsServiceImpl(null, null, null);
         settingService = mock(SettingService.class);
         distributionGoodsService = mock(DistributionGoodsService.class);
         ReflectionTestUtils.setField(service, "settingService", settingService);
@@ -183,11 +182,13 @@ class DistributionFeaturedGoodsServiceImplSaveSettingTest {
      * @param skuIds SKU ID列表
      */
     private void stubPassedGoods(List<String> skuIds) {
-        List<DistributionGoods> goods = skuIds.stream().map(skuId -> {
-            DistributionGoods item = new DistributionGoods();
-            item.setSkuId(skuId);
-            return item;
-        }).collect(Collectors.toList());
+        List<DistributionGoods> goods = skuIds.stream()
+                .map(skuId -> {
+                    DistributionGoods item = new DistributionGoods();
+                    item.setSkuId(skuId);
+                    return item;
+                })
+                .collect(Collectors.toList());
         when(distributionGoodsService.list(any(Wrapper.class))).thenReturn(goods);
     }
 
@@ -224,8 +225,6 @@ class DistributionFeaturedGoodsServiceImplSaveSettingTest {
      * @return 生成的SKU ID列表
      */
     private static List<String> skuIds(int count) {
-        return IntStream.rangeClosed(1, count)
-                .mapToObj(i -> "sku-" + i)
-                .collect(Collectors.toList());
+        return IntStream.rangeClosed(1, count).mapToObj(i -> "sku-" + i).collect(Collectors.toList());
     }
 }

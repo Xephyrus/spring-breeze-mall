@@ -1,13 +1,14 @@
 package cn.lili.modules.member.serviceimpl;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.*;
+
 import cn.lili.modules.member.mapper.MemberExperienceLogMapper;
 import cn.lili.modules.system.entity.dos.Setting;
 import cn.lili.modules.system.service.SettingService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.*;
 
 /**
  * 买家端经验值任务查询测试，验证仅返回已开启规则及指定客户的累计经验，兼容设置缺失。
@@ -27,12 +28,13 @@ class MemberExperienceTasksTest {
     /**
      * 被测试的经验任务查询服务。
      */
-    private final MemberExperienceServiceImpl service = new MemberExperienceServiceImpl();
+    private final MemberExperienceServiceImpl service = new MemberExperienceServiceImpl(null, null, null, null, null);
 
     /**
      * 注入经验规则设置及客户经验流水的模拟查询依赖。
      */
-    @BeforeEach void setup() {
+    @BeforeEach
+    void setup() {
         ReflectionTestUtils.setField(service, "settingService", settings);
         ReflectionTestUtils.setField(service, "memberExperienceLogMapper", logs);
     }
@@ -41,7 +43,8 @@ class MemberExperienceTasksTest {
      * 验证仅返回enabled为true且规则编码有效的任务，关闭、未明确开启及空规则均被过滤。
      * 累计经验、记录次数按传入客户查询，返回任务奖励、累计限额和经验说明。
      */
-    @Test void returnsOnlyEnabledRulesAndProgressBelongingToCurrentMember() {
+    @Test
+    void returnsOnlyEnabledRulesAndProgressBelongingToCurrentMember() {
         Setting setting = new Setting();
         setting.setSettingValue("""
             {"description":"完成任务积累经验","items":[
@@ -68,7 +71,8 @@ class MemberExperienceTasksTest {
     /**
      * 验证经验设置缺失或客户标识空白时返回空任务列表，且不查询经验流水。
      */
-    @Test void missingSettingsOrMemberReturnsEmptyTasks() {
+    @Test
+    void missingSettingsOrMemberReturnsEmptyTasks() {
         assertThat(service.getEnabledRuleProgress("member-a").getItems()).isEmpty();
         assertThat(service.getEnabledRuleProgress("").getItems()).isEmpty();
         verifyNoInteractions(logs);

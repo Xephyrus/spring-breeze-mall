@@ -1,11 +1,11 @@
 package cn.lili.modules.distribution.support;
 
 import cn.hutool.core.text.CharSequenceUtil;
-import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.utils.DateUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.StringUtils;
 import cn.lili.common.utils.UuidUtils;
 import cn.lili.modules.distribution.entity.dos.Distribution;
@@ -30,9 +30,6 @@ import cn.lili.modules.member.entity.dos.Member;
 import cn.lili.modules.member.entity.dto.MemberAddDTO;
 import cn.lili.modules.member.service.MemberService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
-
 import java.math.BigDecimal;
 import java.util.Collections;
 import java.util.Date;
@@ -41,6 +38,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
+import org.springframework.stereotype.Component;
 
 /**
  * 分销员管理端维护与查询支持类
@@ -51,33 +49,25 @@ import java.util.stream.Collectors;
 @Component
 public class DistributionMemberAdminSupport {
 
-    @Autowired
-    private MemberService memberService;
+    private final MemberService memberService;
 
-    @Autowired
-    private DistributionGradeService gradeService;
+    private final DistributionGradeService gradeService;
 
-    @Autowired
-    private DistributionRecruitService recruitService;
+    private final DistributionRecruitService recruitService;
 
-    @Autowired
-    private DistributionCustomerRelationService customerRelationService;
+    private final DistributionCustomerRelationService customerRelationService;
 
-    @Autowired
-    private DistributionCustomerRelationMapper customerRelationMapper;
+    private final DistributionCustomerRelationMapper customerRelationMapper;
 
-    @Autowired
-    private DistributionMemberSupport distributionMemberSupport;
+    private final DistributionMemberSupport distributionMemberSupport;
 
-    public DistributionMemberAdminSupport() {
-    }
-
-    public DistributionMemberAdminSupport(MemberService memberService,
-                                         DistributionGradeService gradeService,
-                                         DistributionRecruitService recruitService,
-                                         DistributionCustomerRelationService customerRelationService,
-                                         DistributionCustomerRelationMapper customerRelationMapper,
-                                         DistributionMemberSupport distributionMemberSupport) {
+    public DistributionMemberAdminSupport(
+            MemberService memberService,
+            DistributionGradeService gradeService,
+            DistributionRecruitService recruitService,
+            DistributionCustomerRelationService customerRelationService,
+            DistributionCustomerRelationMapper customerRelationMapper,
+            DistributionMemberSupport distributionMemberSupport) {
         this.memberService = memberService;
         this.gradeService = gradeService;
         this.recruitService = recruitService;
@@ -93,18 +83,21 @@ public class DistributionMemberAdminSupport {
      * @param distributionSearchParams 搜索参数
      * @return 查询包装器，条件无匹配结果时为空
      */
-    public Optional<LambdaQueryWrapper<Distribution>> buildMemberQueryWrapper(DistributionService distributionService,
-                                                                             DistributionSearchParams distributionSearchParams) {
+    public Optional<LambdaQueryWrapper<Distribution>> buildMemberQueryWrapper(
+            DistributionService distributionService, DistributionSearchParams distributionSearchParams) {
         LambdaQueryWrapper<Distribution> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(StringUtils.isNotEmpty(distributionSearchParams.getId()),
-                Distribution::getId, distributionSearchParams.getId());
+        queryWrapper.eq(
+                StringUtils.isNotEmpty(distributionSearchParams.getId()),
+                Distribution::getId,
+                distributionSearchParams.getId());
         String nickname = StringUtils.isNotEmpty(distributionSearchParams.getNickname())
                 ? distributionSearchParams.getNickname()
                 : distributionSearchParams.getMemberName();
-        queryWrapper.like(StringUtils.isNotEmpty(nickname),
-                Distribution::getMemberName, nickname);
-        queryWrapper.eq(StringUtils.isNotEmpty(distributionSearchParams.getDistributionStatus()),
-                Distribution::getDistributionStatus, distributionSearchParams.getDistributionStatus());
+        queryWrapper.like(StringUtils.isNotEmpty(nickname), Distribution::getMemberName, nickname);
+        queryWrapper.eq(
+                StringUtils.isNotEmpty(distributionSearchParams.getDistributionStatus()),
+                Distribution::getDistributionStatus,
+                distributionSearchParams.getDistributionStatus());
         if (StringUtils.isNotEmpty(distributionSearchParams.getGradeId())) {
             DistributionGrade grade = gradeService.resolveGrade(distributionSearchParams.getGradeId());
             if (grade == null) {
@@ -122,7 +115,8 @@ public class DistributionMemberAdminSupport {
             queryWrapper.le(Distribution::getJoinTime, DateUtil.endOfDate(joinTimeEnd));
         }
         if (StringUtils.isNotEmpty(distributionSearchParams.getMobile())) {
-            List<String> memberIds = memberService.list(new LambdaQueryWrapper<Member>()
+            List<String> memberIds = memberService
+                    .list(new LambdaQueryWrapper<Member>()
                             .like(Member::getMobile, distributionSearchParams.getMobile()))
                     .stream()
                     .map(Member::getId)
@@ -133,7 +127,8 @@ public class DistributionMemberAdminSupport {
             queryWrapper.in(Distribution::getMemberId, memberIds);
         }
         if (StringUtils.isNotEmpty(distributionSearchParams.getInviterMobile())) {
-            List<String> inviterMemberIds = memberService.list(new LambdaQueryWrapper<Member>()
+            List<String> inviterMemberIds = memberService
+                    .list(new LambdaQueryWrapper<Member>()
                             .like(Member::getMobile, distributionSearchParams.getInviterMobile()))
                     .stream()
                     .map(Member::getId)
@@ -141,8 +136,8 @@ public class DistributionMemberAdminSupport {
             if (inviterMemberIds.isEmpty()) {
                 return Optional.empty();
             }
-            List<String> parentDistributionIds = distributionService.list(new LambdaQueryWrapper<Distribution>()
-                            .in(Distribution::getMemberId, inviterMemberIds))
+            List<String> parentDistributionIds = distributionService
+                    .list(new LambdaQueryWrapper<Distribution>().in(Distribution::getMemberId, inviterMemberIds))
                     .stream()
                     .map(Distribution::getId)
                     .collect(Collectors.toList());
@@ -163,9 +158,8 @@ public class DistributionMemberAdminSupport {
      * @param id                  分销员ID
      * @return 分销员详情 VO
      */
-    public DistributionMemberDetailVO getMemberDetail(DistributionService distributionService,
-                                                     DistributionMapper distributionMapper,
-                                                     String id) {
+    public DistributionMemberDetailVO getMemberDetail(
+            DistributionService distributionService, DistributionMapper distributionMapper, String id) {
         Distribution distribution = distributionService.getById(id);
         if (distribution == null) {
             throw new ServiceException(ResultCode.DISTRIBUTION_NOT_EXIST);
@@ -176,8 +170,10 @@ public class DistributionMemberAdminSupport {
         detail.setJoinTime(distribution.getJoinTime());
         detail.setDistributionStatus(distribution.getDistributionStatus());
         detail.setValidSalesAmount(defaultAmount(distribution.getValidSalesAmount()));
-        detail.setOrderCount(distribution.getDistributionOrderCount() == null ? 0 : distribution.getDistributionOrderCount());
-        detail.setValidCustomerCount(distribution.getValidCustomerCount() == null ? 0 : distribution.getValidCustomerCount());
+        detail.setOrderCount(
+                distribution.getDistributionOrderCount() == null ? 0 : distribution.getDistributionOrderCount());
+        detail.setValidCustomerCount(
+                distribution.getValidCustomerCount() == null ? 0 : distribution.getValidCustomerCount());
         detail.setInviteCount(distribution.getInviteCount() == null ? 0 : distribution.getInviteCount());
         detail.setTotalCommission(defaultAmount(distribution.getValidCommissionAmount()));
 
@@ -187,10 +183,10 @@ public class DistributionMemberAdminSupport {
         detail.setTotalCustomerCount(totalCustomers == null ? 0 : totalCustomers.intValue());
 
         // 按奖励类型拆分商品佣金与邀请奖励
-        BigDecimal goodsCommission = distributionMapper.sumRewardByType(
-                distribution.getId(), DistributionRewardTypeEnum.DIRECT.name());
-        BigDecimal inviteCommission = distributionMapper.sumRewardByType(
-                distribution.getId(), DistributionRewardTypeEnum.INVITE.name());
+        BigDecimal goodsCommission =
+                distributionMapper.sumRewardByType(distribution.getId(), DistributionRewardTypeEnum.DIRECT.name());
+        BigDecimal inviteCommission =
+                distributionMapper.sumRewardByType(distribution.getId(), DistributionRewardTypeEnum.INVITE.name());
         detail.setGoodsCommission(defaultAmount(goodsCommission));
         detail.setInviteCommission(defaultAmount(inviteCommission));
 
@@ -218,7 +214,8 @@ public class DistributionMemberAdminSupport {
             }
         }
         // 待审核时附带招募申请填写信息，供管理端审核弹窗展示
-        if (DistributionStatusEnum.APPLY.name().equals(distribution.getDistributionStatus()) && recruitService != null) {
+        if (DistributionStatusEnum.APPLY.name().equals(distribution.getDistributionStatus())
+                && recruitService != null) {
             DistributionRecruitApplication pendingApplication =
                     recruitService.getPendingApplicationByMemberId(distribution.getMemberId());
             if (pendingApplication != null) {
@@ -257,10 +254,12 @@ public class DistributionMemberAdminSupport {
      * @param createDTO           新增参数
      * @return 分销员 VO
      */
-    public DistributionMemberVO createMember(DistributionService distributionService,
-                                            DistributionMemberCreateDTO createDTO) {
-        String mobile = createDTO.getMobile() == null ? null : createDTO.getMobile().trim();
-        String nickname = createDTO.getNickname() == null ? null : createDTO.getNickname().trim();
+    public DistributionMemberVO createMember(
+            DistributionService distributionService, DistributionMemberCreateDTO createDTO) {
+        String mobile =
+                createDTO.getMobile() == null ? null : createDTO.getMobile().trim();
+        String nickname =
+                createDTO.getNickname() == null ? null : createDTO.getNickname().trim();
         if (StringUtils.isEmpty(mobile) || StringUtils.isEmpty(nickname)) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "昵称和手机号不能为空");
         }
@@ -311,7 +310,9 @@ public class DistributionMemberAdminSupport {
             String parentDistributionId = resolveDistributionIdByMobile(distributionService, inviterMobile);
             validateInviteCycle(distributionService, distribution.getId(), parentDistributionId);
             distributionService.updateParentByAdmin(distribution.getId(), parentDistributionId);
-            String operatorId = UserContext.getCurrentUser() == null ? null : UserContext.getCurrentUser().getId();
+            String operatorId = UserContext.getCurrentUser() == null
+                    ? null
+                    : UserContext.getCurrentUser().getId();
             customerRelationService.adminRebind(member.getId(), parentDistributionId, "后台新增分销员", operatorId);
         }
 
@@ -324,9 +325,11 @@ public class DistributionMemberAdminSupport {
      * @param distributionService 分销服务实例
      * @param batchGradeDTO       批量等级参数
      */
-    public void batchUpdateGrade(DistributionService distributionService,
-                                DistributionMemberBatchGradeDTO batchGradeDTO) {
-        if (batchGradeDTO == null || batchGradeDTO.getIds() == null || batchGradeDTO.getIds().isEmpty()) {
+    public void batchUpdateGrade(
+            DistributionService distributionService, DistributionMemberBatchGradeDTO batchGradeDTO) {
+        if (batchGradeDTO == null
+                || batchGradeDTO.getIds() == null
+                || batchGradeDTO.getIds().isEmpty()) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "请选择分销员");
         }
         if (StringUtils.isEmpty(batchGradeDTO.getGradeId())) {
@@ -376,8 +379,14 @@ public class DistributionMemberAdminSupport {
         vo.setValidCommissionAmount(distribution.getValidCommissionAmount());
         vo.setValidCustomerCount(distribution.getValidCustomerCount());
         vo.setInviteCount(distribution.getInviteCount());
-        vo.setCanRebate(distribution.getCanRebate() == null ? BigDecimal.ZERO : BigDecimal.valueOf(distribution.getCanRebate()));
-        vo.setCommissionFrozen(distribution.getCommissionFrozen() == null ? BigDecimal.ZERO : BigDecimal.valueOf(distribution.getCommissionFrozen()));
+        vo.setCanRebate(
+                distribution.getCanRebate() == null
+                        ? BigDecimal.ZERO
+                        : BigDecimal.valueOf(distribution.getCanRebate()));
+        vo.setCommissionFrozen(
+                distribution.getCommissionFrozen() == null
+                        ? BigDecimal.ZERO
+                        : BigDecimal.valueOf(distribution.getCommissionFrozen()));
         vo.setWithdrawalFrozen(distribution.getWithdrawalFrozen());
         vo.setWithdrawnTotal(distribution.getWithdrawnTotal());
         vo.setDistributionStatus(distribution.getDistributionStatus());
@@ -419,9 +428,8 @@ public class DistributionMemberAdminSupport {
      * @return 分销员ID
      */
     public String resolveDistributionIdByMobile(DistributionService distributionService, String mobile) {
-        Member inviterMember = memberService.getOne(new LambdaQueryWrapper<Member>()
-                .eq(Member::getMobile, mobile)
-                .last("limit 1"));
+        Member inviterMember = memberService.getOne(
+                new LambdaQueryWrapper<Member>().eq(Member::getMobile, mobile).last("limit 1"));
         if (inviterMember == null) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "邀请人手机号不正确，请核验后再提交！");
         }
@@ -441,7 +449,8 @@ public class DistributionMemberAdminSupport {
      * @param childDistributionId  子分销员ID
      * @param parentDistributionId 父分销员ID
      */
-    public void validateInviteCycle(DistributionService distributionService, String childDistributionId, String parentDistributionId) {
+    public void validateInviteCycle(
+            DistributionService distributionService, String childDistributionId, String parentDistributionId) {
         if (childDistributionId.equals(parentDistributionId)) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "邀请人不能是本人");
         }

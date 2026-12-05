@@ -17,9 +17,6 @@ import cn.lili.modules.member.entity.dos.Member;
 import cn.lili.modules.member.service.MemberService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import jakarta.servlet.http.HttpServletResponse;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
-
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -29,6 +26,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
+import org.springframework.stereotype.Component;
 
 /**
  * 分销员导出业务支持类
@@ -39,25 +37,19 @@ import java.util.stream.Collectors;
 @Component
 public class DistributionMemberExportSupport {
 
-    @Autowired
-    private MemberService memberService;
+    private final MemberService memberService;
 
-    @Autowired
-    private ConnectService connectService;
+    private final ConnectService connectService;
 
-    @Autowired
-    private DistributionGradeService gradeService;
+    private final DistributionGradeService gradeService;
 
-    @Autowired
-    private DistributionCustomerRelationMapper customerRelationMapper;
+    private final DistributionCustomerRelationMapper customerRelationMapper;
 
-    public DistributionMemberExportSupport() {
-    }
-
-    public DistributionMemberExportSupport(MemberService memberService,
-                                         ConnectService connectService,
-                                         DistributionGradeService gradeService,
-                                         DistributionCustomerRelationMapper customerRelationMapper) {
+    public DistributionMemberExportSupport(
+            MemberService memberService,
+            ConnectService connectService,
+            DistributionGradeService gradeService,
+            DistributionCustomerRelationMapper customerRelationMapper) {
         this.memberService = memberService;
         this.connectService = connectService;
         this.gradeService = gradeService;
@@ -72,8 +64,11 @@ public class DistributionMemberExportSupport {
      * @param response           HTTP 响应
      * @param distributions      分销员记录列表
      */
-    public void exportMembers(DistributionService distributionService, DistributionMapper distributionMapper,
-                              HttpServletResponse response, List<Distribution> distributions) {
+    public void exportMembers(
+            DistributionService distributionService,
+            DistributionMapper distributionMapper,
+            HttpServletResponse response,
+            List<Distribution> distributions) {
         FinanceExportHelper.checkRowLimit(distributions.size());
 
         // 批量预加载会员、openid 及邀请人信息，避免逐行查库
@@ -81,36 +76,54 @@ public class DistributionMemberExportSupport {
                 .map(Distribution::getMemberId)
                 .filter(StringUtils::isNotEmpty)
                 .collect(Collectors.toSet());
-        Map<String, Member> memberMap = memberIds.isEmpty() ? Collections.emptyMap()
+        Map<String, Member> memberMap = memberIds.isEmpty()
+                ? Collections.emptyMap()
                 : memberService.listByIds(memberIds).stream()
-                .collect(Collectors.toMap(Member::getId, item -> item, (a, b) -> a));
+                        .collect(Collectors.toMap(Member::getId, item -> item, (a, b) -> a));
         Map<String, String> openIdMap = loadOpenIdMap(memberIds);
 
         Set<String> inviterDistributionIds = distributions.stream()
                 .map(Distribution::getParentDistributionId)
                 .filter(StringUtils::isNotEmpty)
                 .collect(Collectors.toSet());
-        Map<String, Distribution> inviterMap = inviterDistributionIds.isEmpty() ? Collections.emptyMap()
+        Map<String, Distribution> inviterMap = inviterDistributionIds.isEmpty()
+                ? Collections.emptyMap()
                 : distributionService.listByIds(inviterDistributionIds).stream()
-                .collect(Collectors.toMap(Distribution::getId, item -> item, (a, b) -> a));
+                        .collect(Collectors.toMap(Distribution::getId, item -> item, (a, b) -> a));
         Set<String> inviterMemberIds = inviterMap.values().stream()
                 .map(Distribution::getMemberId)
                 .filter(StringUtils::isNotEmpty)
                 .collect(Collectors.toSet());
-        Map<String, Member> inviterMemberMap = inviterMemberIds.isEmpty() ? Collections.emptyMap()
+        Map<String, Member> inviterMemberMap = inviterMemberIds.isEmpty()
+                ? Collections.emptyMap()
                 : memberService.listByIds(inviterMemberIds).stream()
-                .collect(Collectors.toMap(Member::getId, item -> item, (a, b) -> a));
+                        .collect(Collectors.toMap(Member::getId, item -> item, (a, b) -> a));
         Map<String, String> inviterOpenIdMap = loadOpenIdMap(inviterMemberIds);
 
         List<String> headers = List.of(
-                "手机号", "分销员openid", "昵称", "等级", "邀请方", "邀请方分销员openid", "加入时间",
-                "累计客户", "有效客户", "累计邀请", "累计收益", "累计成交金额", "累计首单金额",
-                "累计推广订单数", "累计推广金额", "商品佣金", "邀请奖励");
+                "手机号",
+                "分销员openid",
+                "昵称",
+                "等级",
+                "邀请方",
+                "邀请方分销员openid",
+                "加入时间",
+                "累计客户",
+                "有效客户",
+                "累计邀请",
+                "累计收益",
+                "累计成交金额",
+                "累计首单金额",
+                "累计推广订单数",
+                "累计推广金额",
+                "商品佣金",
+                "邀请奖励");
         List<List<Object>> rows = new ArrayList<>();
         for (Distribution distribution : distributions) {
             Member member = memberMap.get(distribution.getMemberId());
             String mobile = member == null ? "" : Objects.toString(member.getMobile(), "");
-            String nickname = member == null ? Objects.toString(distribution.getMemberName(), "")
+            String nickname = member == null
+                    ? Objects.toString(distribution.getMemberName(), "")
                     : Objects.toString(member.getNickName(), "");
             String openId = openIdMap.getOrDefault(distribution.getMemberId(), "");
             String gradeName = "";
@@ -132,12 +145,13 @@ public class DistributionMemberExportSupport {
                     inviterOpenId = inviterOpenIdMap.getOrDefault(inviter.getMemberId(), "");
                 }
             }
-            Long totalCustomers = customerRelationMapper.selectCount(new LambdaQueryWrapper<DistributionCustomerRelation>()
-                    .eq(DistributionCustomerRelation::getDistributionId, distribution.getId()));
-            BigDecimal goodsCommission = defaultAmount(distributionMapper.sumRewardByType(
-                    distribution.getId(), DistributionRewardTypeEnum.DIRECT.name()));
-            BigDecimal inviteCommission = defaultAmount(distributionMapper.sumRewardByType(
-                    distribution.getId(), DistributionRewardTypeEnum.INVITE.name()));
+            Long totalCustomers =
+                    customerRelationMapper.selectCount(new LambdaQueryWrapper<DistributionCustomerRelation>()
+                            .eq(DistributionCustomerRelation::getDistributionId, distribution.getId()));
+            BigDecimal goodsCommission = defaultAmount(
+                    distributionMapper.sumRewardByType(distribution.getId(), DistributionRewardTypeEnum.DIRECT.name()));
+            BigDecimal inviteCommission = defaultAmount(
+                    distributionMapper.sumRewardByType(distribution.getId(), DistributionRewardTypeEnum.INVITE.name()));
             BigDecimal promotionAmount = defaultAmount(distributionMapper.sumOrderSales(distribution.getId(), 0));
             BigDecimal firstOrderAmount = defaultAmount(distributionMapper.sumFirstOrderAmount(distribution.getId()));
             Long promotionOrderCount = distributionMapper.countPromotionOrders(distribution.getId());
@@ -149,7 +163,8 @@ public class DistributionMemberExportSupport {
                     gradeName,
                     inviterName == null ? "" : inviterName,
                     inviterOpenId,
-                    distribution.getJoinTime() == null ? ""
+                    distribution.getJoinTime() == null
+                            ? ""
                             : cn.hutool.core.date.DateUtil.formatDateTime(distribution.getJoinTime()),
                     totalCustomers == null ? 0 : totalCustomers,
                     distribution.getValidCustomerCount() == null ? 0 : distribution.getValidCustomerCount(),
@@ -160,12 +175,11 @@ public class DistributionMemberExportSupport {
                     promotionOrderCount == null ? 0 : promotionOrderCount,
                     promotionAmount,
                     goodsCommission,
-                    inviteCommission
-            ));
+                    inviteCommission));
         }
 
-        FinanceExportHelper.writeExcel(response, "分销员列表", writer ->
-                FinanceExportHelper.writeSheet(writer, "分销员列表", headers, rows));
+        FinanceExportHelper.writeExcel(
+                response, "分销员列表", writer -> FinanceExportHelper.writeSheet(writer, "分销员列表", headers, rows));
     }
 
     /**
@@ -179,7 +193,8 @@ public class DistributionMemberExportSupport {
             return Collections.emptyMap();
         }
         Map<String, String> openIdMap = new HashMap<>();
-        connectService.list(new LambdaQueryWrapper<Connect>()
+        connectService
+                .list(new LambdaQueryWrapper<Connect>()
                         .in(Connect::getUserId, memberIds)
                         .eq(Connect::getUnionType, SourceEnum.WECHAT_MP_OPEN_ID.name()))
                 .forEach(connect -> {

@@ -13,15 +13,14 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
 
 /**
  * 客户浏览历史业务层实现
@@ -30,20 +29,19 @@ import java.util.Objects;
  * @since 2020/11/18 10:46 上午
  */
 @Service
+@RequiredArgsConstructor
 public class FootprintServiceImpl extends ServiceImpl<FootprintMapper, FootPrint> implements FootprintService {
 
-
-    @Autowired
-    private GoodsSkuService goodsSkuService;
+    private final GoodsSkuService goodsSkuService;
 
     @Override
     public FootPrint saveFootprint(FootPrint footPrint) {
         LambdaQueryWrapper<FootPrint> queryWrapper = Wrappers.lambdaQuery();
         queryWrapper.eq(FootPrint::getMemberId, footPrint.getMemberId());
         queryWrapper.eq(FootPrint::getGoodsId, footPrint.getGoodsId());
-        //如果已存在某商品记录，则更新其修改时间
-        //如果不存在则添加记录
-        //为了保证足迹的排序,将原本足迹删除后重新添加
+        // 如果已存在某商品记录，则更新其修改时间
+        // 如果不存在则添加记录
+        // 为了保证足迹的排序,将原本足迹删除后重新添加
         List<FootPrint> oldPrints = list(queryWrapper);
         if (oldPrints != null && !oldPrints.isEmpty()) {
             FootPrint oldPrint = oldPrints.get(0);
@@ -51,7 +49,7 @@ public class FootprintServiceImpl extends ServiceImpl<FootprintMapper, FootPrint
         }
         footPrint.setCreateTime(new Date());
         this.save(footPrint);
-        //删除超过100条后的记录
+        // 删除超过100条后的记录
         this.baseMapper.deleteLastFootPrint(footPrint.getMemberId());
         return footPrint;
     }
@@ -59,14 +57,16 @@ public class FootprintServiceImpl extends ServiceImpl<FootprintMapper, FootPrint
     @Override
     public boolean clean() {
         LambdaQueryWrapper<FootPrint> lambdaQueryWrapper = Wrappers.lambdaQuery();
-        lambdaQueryWrapper.eq(FootPrint::getMemberId, UserContext.getCurrentUser().getId());
+        lambdaQueryWrapper.eq(
+                FootPrint::getMemberId, UserContext.getCurrentUser().getId());
         return this.remove(lambdaQueryWrapper);
     }
 
     @Override
     public boolean deleteByIds(List<String> ids) {
         LambdaQueryWrapper<FootPrint> lambdaQueryWrapper = Wrappers.lambdaQuery();
-        lambdaQueryWrapper.eq(FootPrint::getMemberId, UserContext.getCurrentUser().getId());
+        lambdaQueryWrapper.eq(
+                FootPrint::getMemberId, UserContext.getCurrentUser().getId());
         lambdaQueryWrapper.in(FootPrint::getGoodsId, ids);
         return this.remove(lambdaQueryWrapper);
     }
@@ -133,7 +133,9 @@ public class FootprintServiceImpl extends ServiceImpl<FootprintMapper, FootPrint
     @Override
     public long getFootprintNum() {
         LambdaQueryWrapper<FootPrint> lambdaQueryWrapper = Wrappers.lambdaQuery();
-        lambdaQueryWrapper.eq(FootPrint::getMemberId, Objects.requireNonNull(UserContext.getCurrentUser()).getId());
+        lambdaQueryWrapper.eq(
+                FootPrint::getMemberId,
+                Objects.requireNonNull(UserContext.getCurrentUser()).getId());
         lambdaQueryWrapper.eq(FootPrint::getDeleteFlag, false);
         return this.count(lambdaQueryWrapper);
     }

@@ -1,5 +1,19 @@
 package cn.lili.modules.distribution.serviceimpl;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.modules.distribution.entity.dos.Distribution;
@@ -17,26 +31,11 @@ import cn.lili.modules.distribution.support.DistributionRecruitSettingSupport;
 import cn.lili.modules.distribution.support.DistributionSettingSupport;
 import cn.lili.modules.system.entity.dto.DistributionRecruitSetting;
 import cn.lili.modules.system.entity.dto.DistributionSetting;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.test.util.ReflectionTestUtils;
-
-import java.util.concurrent.atomic.AtomicInteger;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatCode;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.doAnswer;
-import static org.mockito.Mockito.doReturn;
-import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.spy;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 /**
  * 招募自动申请：前置过滤、协议自动同意、幂等与预期失败不外抛。
@@ -56,7 +55,8 @@ class DistributionRecruitServiceImplTryAutoApplyTest {
      */
     @BeforeEach
     void setUp() {
-        service = spy(new DistributionRecruitServiceImpl());
+        service = spy(new DistributionRecruitServiceImpl(
+                null, null, null, null, null, null, null, null, null, null, null, null));
         memberSupport = mock(DistributionMemberSupport.class);
         recruitSettingSupport = mock(DistributionRecruitSettingSupport.class);
         DistributionSettingSupport distributionSettingSupport = mock(DistributionSettingSupport.class);
@@ -165,7 +165,8 @@ class DistributionRecruitServiceImplTryAutoApplyTest {
     void tryAutoApply_closedEntryWithoutToken_doesNotThrow() {
         autoSetting(null);
         doThrow(new ServiceException(ResultCode.DISTRIBUTION_ONLINE_ENTRY_CLOSED))
-                .when(service).submitApplicationForMember(eq("M1"), any());
+                .when(service)
+                .submitApplicationForMember(eq("M1"), any());
 
         assertThatCode(() -> service.tryAutoApply("M1")).doesNotThrowAnyException();
         verify(service).submitApplicationForMember(eq("M1"), any());
@@ -208,11 +209,14 @@ class DistributionRecruitServiceImplTryAutoApplyTest {
         autoSetting(null);
         AtomicInteger submitted = new AtomicInteger();
         doAnswer(invocation -> submitted.get() > 0 ? new DistributionRecruitApplication() : null)
-                .when(service).getPendingApplicationByMemberId("M1");
+                .when(service)
+                .getPendingApplicationByMemberId("M1");
         doAnswer(invocation -> {
-            submitted.incrementAndGet();
-            return new DistributionRecruitApplication();
-        }).when(service).submitApplicationForMember(eq("M1"), any());
+                    submitted.incrementAndGet();
+                    return new DistributionRecruitApplication();
+                })
+                .when(service)
+                .submitApplicationForMember(eq("M1"), any());
 
         for (int i = 0; i < 10; i++) {
             service.tryAutoApply("M1");

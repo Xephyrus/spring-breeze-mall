@@ -6,11 +6,11 @@ import cn.lili.modules.member.entity.enums.PointSourceEnum;
 import cn.lili.modules.member.entity.enums.PointTypeEnum;
 import cn.lili.modules.member.service.MemberPointsHistoryService;
 import cn.lili.modules.member.service.MemberService;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.annotation.After;
 import org.aspectj.lang.annotation.Aspect;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 /**
@@ -22,25 +22,24 @@ import org.springframework.stereotype.Component;
 @Slf4j
 @Aspect
 @Component
+@RequiredArgsConstructor
 public class PointLogInterceptor {
 
-    @Autowired
-    private MemberPointsHistoryService memberPointsHistoryService;
+    private final MemberPointsHistoryService memberPointsHistoryService;
 
-    @Autowired
-    private MemberService memberService;
+    private final MemberService memberService;
 
     @After("@annotation(cn.lili.modules.member.aop.annotation.PointLogPoint)")
     public void doAfter(JoinPoint pjp) {
-        //参数
+        // 参数
         Object[] obj = pjp.getArgs();
         try {
-            //变动积分
+            // 变动积分
             Long point = 0L;
             if (obj[0] != null) {
                 point = Long.valueOf(obj[0].toString());
             }
-            //变动类型
+            // 变动类型
             String type = PointTypeEnum.INCREASE.name();
             if (obj[1] != null) {
                 type = obj[1].toString();
@@ -55,7 +54,7 @@ public class PointLogInterceptor {
                 return;
             }
 
-            //根据客户id查询客户信息
+            // 根据客户id查询客户信息
             Member member = memberService.getById(memberId);
             if (member != null) {
                 MemberPointsHistory memberPointsHistory = new MemberPointsHistory();
@@ -84,8 +83,5 @@ public class PointLogInterceptor {
         } catch (Exception e) {
             log.error("积分操作错误", e);
         }
-
-
     }
-
 }

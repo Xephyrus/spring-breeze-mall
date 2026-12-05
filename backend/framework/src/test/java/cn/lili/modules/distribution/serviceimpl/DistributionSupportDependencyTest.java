@@ -42,7 +42,7 @@ class DistributionSupportDependencyTest {
         try (var context = contextWithLeafMocks()) {
             context.register(DistributionMemberExportSupport.class, DistributionPromotionSupport.class);
             assertThatThrownBy(context::refresh).isInstanceOf(UnsatisfiedDependencyException.class)
-                    .hasMessageContaining("distributionMemberAdminSupport");
+                    .hasMessageContaining("DistributionMemberAdminSupport");
         }
     }
 
@@ -58,16 +58,19 @@ class DistributionSupportDependencyTest {
                 DistributionMemberExportSupport.class, DistributionPromotionSupport.class);
         Set<Class<?>> leaves = new HashSet<>();
         leaves.add(DistributionMapper.class);
-        for (Class<?> target : targets) {
-            for (var field : target.getDeclaredFields()) {
-                if (field.isAnnotationPresent(Autowired.class) && !targets.contains(field.getType())) {
-                    leaves.add(field.getType());
-                }
-            }
-        }
-        for (Class<?> leaf : leaves) {
-            context.getBeanFactory().registerSingleton("mock_" + leaf.getName(), mock(leaf));
-        }
+          // 构造器注入后依赖来自构造器参数，不再扫描 @Autowired 字段
+          for (Class<?> target : targets) {
+              for (var constructor : target.getDeclaredConstructors()) {
+                  for (Class<?> parameterType : constructor.getParameterTypes()) {
+                      if (!targets.contains(parameterType)) {
+                          leaves.add(parameterType);
+                      }
+                  }
+              }
+          }
+          for (Class<?> leaf : leaves) {
+              context.getBeanFactory().registerSingleton("mock_" + leaf.getName(), mock(leaf));
+          }
         context.register(DistributionServiceImpl.class);
         return context;
     }

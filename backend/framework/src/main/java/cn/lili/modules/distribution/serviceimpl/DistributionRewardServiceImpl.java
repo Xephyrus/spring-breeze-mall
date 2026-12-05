@@ -21,17 +21,16 @@ import cn.lili.modules.order.order.service.OrderItemService;
 import cn.lili.modules.promotion.service.PickupCardOrderService;
 import cn.lili.modules.system.entity.dto.DistributionSettlementSetting;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 分销佣金奖励服务实现，协调佣金计算、分销订单持久化、钱包账务和等级指标更新。
@@ -39,24 +38,17 @@ import java.util.Set;
  */
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class DistributionRewardServiceImpl implements DistributionRewardService {
 
-    @Autowired
-    private PickupCardOrderService pickupCardOrderService;
-    @Autowired
-    private OrderItemService orderItemService;
-    @Autowired
-    private DistributionService distributionService;
-    @Autowired
-    private DistributionGradeService distributionGradeService;
-    @Autowired
-    private DistributionCustomerRelationService customerRelationService;
-    @Autowired
-    private DistributionRewardWalletSupport walletSupport;
-    @Autowired
-    private DistributionRewardContextSupport contextSupport;
-    @Autowired
-    private DistributionOrderPersistSupport persistSupport;
+    private final PickupCardOrderService pickupCardOrderService;
+    private final OrderItemService orderItemService;
+    private final DistributionService distributionService;
+    private final DistributionGradeService distributionGradeService;
+    private final DistributionCustomerRelationService customerRelationService;
+    private final DistributionRewardWalletSupport walletSupport;
+    private final DistributionRewardContextSupport contextSupport;
+    private final DistributionOrderPersistSupport persistSupport;
 
     /**
      * 按已支付订单发放分销奖励，冻结佣金并累计有效销售额。
@@ -68,7 +60,9 @@ public class DistributionRewardServiceImpl implements DistributionRewardService 
     @Transactional(rollbackFor = Exception.class)
     public void handlePaymentRewards(String orderSn) {
         Order order = persistSupport.getOrderBySn(orderSn);
-        if (order == null || !PayStatusEnum.PAID.name().equals(order.getPayStatus()) || pickupCardOrderService.isPickupOrder(order.getSn())) {
+        if (order == null
+                || !PayStatusEnum.PAID.name().equals(order.getPayStatus())
+                || pickupCardOrderService.isPickupOrder(order.getSn())) {
             return;
         }
         // 支付成功后将客户与分销员绑定为永久关系
@@ -87,7 +81,8 @@ public class DistributionRewardServiceImpl implements DistributionRewardService 
         // 预加载分销商品、已有分销订单及受益人缓存，避免循环内重复查库
         Map<String, DistributionGoods> goodsBySkuId = contextSupport.loadDistributionGoodsMap(orderItems);
         Set<String> existingDistributionOrderItems = persistSupport.loadExistingDistributionOrderItemSns(orderSn);
-        Map<String, DistributionOrder> distributionOrderByItem = persistSupport.loadDistributionOrdersByOrderSn(orderSn);
+        Map<String, DistributionOrder> distributionOrderByItem =
+                persistSupport.loadDistributionOrdersByOrderSn(orderSn);
         Map<String, Distribution> distributionCache = new HashMap<>();
         Map<String, DistributionGrade> gradeCache = new HashMap<>();
 
@@ -117,31 +112,42 @@ public class DistributionRewardServiceImpl implements DistributionRewardService 
             }
 
             BigDecimal directRate = commissionContext.hasDirectReward()
-                    ? commissionContext.directGrade.getGoodsCommissionRate() : BigDecimal.ZERO;
+                    ? commissionContext.directGrade.getGoodsCommissionRate()
+                    : BigDecimal.ZERO;
             BigDecimal inviteRate = commissionContext.hasInviteReward()
-                    ? commissionContext.inviteGrade.getInviteCommissionRate() : BigDecimal.ZERO;
+                    ? commissionContext.inviteGrade.getInviteCommissionRate()
+                    : BigDecimal.ZERO;
             BigDecimal[] split = DistributionCommissionCalculator.splitPool(pool, directRate, inviteRate);
 
             DistributionOrderPersistSupport.WritePayload payload = new DistributionOrderPersistSupport.WritePayload();
             payload.distributionId = commissionContext.performanceDistributionId;
-            payload.inviteDistributionId = commissionContext.hasInviteReward()
-                    ? commissionContext.inviteDistribution.getId() : null;
-            payload.inviteDistributionName = commissionContext.hasInviteReward()
-                    ? commissionContext.inviteDistribution.getMemberName() : null;
+            payload.inviteDistributionId =
+                    commissionContext.hasInviteReward() ? commissionContext.inviteDistribution.getId() : null;
+            payload.inviteDistributionName =
+                    commissionContext.hasInviteReward() ? commissionContext.inviteDistribution.getMemberName() : null;
             payload.directCommission = commissionContext.hasDirectReward() ? split[0] : BigDecimal.ZERO;
             payload.inviteCommission = commissionContext.hasInviteReward() ? split[1] : BigDecimal.ZERO;
             payload.commissionPool = pool;
 
             DistributionOrder distributionOrder = persistSupport.ensureDistributionOrder(
-                    order, orderItem, commissionContext, payload, contextSupport,
-                    distributionCache, existingDistributionOrderItems, distributionOrderByItem);
+                    order,
+                    orderItem,
+                    commissionContext,
+                    payload,
+                    contextSupport,
+                    distributionCache,
+                    existingDistributionOrderItems,
+                    distributionOrderByItem);
             if (distributionOrder == null) {
                 continue;
             }
             walletSupport.freezeCommissions(distributionOrder);
             if (trackPerformance) {
-                contextSupport.accumulatePerformanceSales(performanceSalesDelta, performanceDistributionIds,
-                        commissionContext.performanceDistributionId, orderItem);
+                contextSupport.accumulatePerformanceSales(
+                        performanceSalesDelta,
+                        performanceDistributionIds,
+                        commissionContext.performanceDistributionId,
+                        orderItem);
             }
         }
         // 批量刷新有效销售额并触发等级重算
@@ -158,7 +164,8 @@ public class DistributionRewardServiceImpl implements DistributionRewardService 
     @Transactional(rollbackFor = Exception.class)
     public void settleRewardsByOrderItem(String orderItemSn) {
         DistributionOrder order = persistSupport.getDistributionOrderByItemSn(orderItemSn);
-        if (order == null || !DistributionOrderStatusEnum.NO_COMPLETED.name().equals(order.getDistributionOrderStatus())) {
+        if (order == null
+                || !DistributionOrderStatusEnum.NO_COMPLETED.name().equals(order.getDistributionOrderStatus())) {
             return;
         }
         // 条件更新抢占：订单完成消息可能重复投递，只有抢到的调用方才结算钱包、累计等级指标，
@@ -209,10 +216,10 @@ public class DistributionRewardServiceImpl implements DistributionRewardService 
         if (orderSn == null || orderSn.isBlank()) {
             return;
         }
-        List<DistributionOrder> orders = persistSupport.listDistributionOrders(
-                new LambdaQueryWrapper<DistributionOrder>()
-                        .eq(DistributionOrder::getOrderSn, orderSn)
-                        .eq(DistributionOrder::getDistributionOrderStatus, DistributionOrderStatusEnum.NO_COMPLETED.name()));
+        List<DistributionOrder> orders = persistSupport.listDistributionOrders(new LambdaQueryWrapper<
+                        DistributionOrder>()
+                .eq(DistributionOrder::getOrderSn, orderSn)
+                .eq(DistributionOrder::getDistributionOrderStatus, DistributionOrderStatusEnum.NO_COMPLETED.name()));
         for (DistributionOrder order : orders) {
             walletSupport.refundCommissions(order, false);
             order.setDistributionOrderStatus(DistributionOrderStatusEnum.REFUND.name());
@@ -232,7 +239,8 @@ public class DistributionRewardServiceImpl implements DistributionRewardService 
             return false;
         }
         return persistSupport.countDistributionOrders(
-                new LambdaQueryWrapper<DistributionOrder>().eq(DistributionOrder::getOrderSn, orderSn)) > 0;
+                        new LambdaQueryWrapper<DistributionOrder>().eq(DistributionOrder::getOrderSn, orderSn))
+                > 0;
     }
 
     /**
@@ -245,5 +253,4 @@ public class DistributionRewardServiceImpl implements DistributionRewardService 
     public boolean hasRewardsByOrderItemSn(String orderItemSn) {
         return persistSupport.getDistributionOrderByItemSn(orderItemSn) != null;
     }
-
 }

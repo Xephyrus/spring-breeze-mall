@@ -20,13 +20,12 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
 
 /**
  * 分销等级变更历史服务实现
@@ -35,17 +34,16 @@ import java.util.stream.Collectors;
  * @since 2026-08-05
  */
 @Service
-public class DistributionGradeHistoryServiceImpl extends ServiceImpl<DistributionGradeHistoryMapper, DistributionGradeHistory>
+@RequiredArgsConstructor
+public class DistributionGradeHistoryServiceImpl
+        extends ServiceImpl<DistributionGradeHistoryMapper, DistributionGradeHistory>
         implements DistributionGradeHistoryService {
 
-    @Autowired
-    private DistributionMapper distributionMapper;
+    private final DistributionMapper distributionMapper;
 
-    @Autowired
-    private MemberService memberService;
+    private final MemberService memberService;
 
-    @Autowired
-    private DistributionGradeService distributionGradeService;
+    private final DistributionGradeService distributionGradeService;
 
     @Override
     public IPage<DistributionGradeHistoryVO> historyPage(DistributionGradeHistorySearchParams params) {
@@ -59,7 +57,9 @@ public class DistributionGradeHistoryServiceImpl extends ServiceImpl<Distributio
             queryWrapper.eq(DistributionGradeHistory::getDistributionId, safeParams.getDistributionId());
         }
         if (StringUtils.isNotEmpty(safeParams.getGradeId())) {
-            queryWrapper.eq(DistributionGradeHistory::getGradeId, safeParams.getGradeId().trim());
+            queryWrapper.eq(
+                    DistributionGradeHistory::getGradeId,
+                    safeParams.getGradeId().trim());
         }
 
         // 按分销员昵称/手机号反查分销员 ID 列表
@@ -75,18 +75,17 @@ public class DistributionGradeHistoryServiceImpl extends ServiceImpl<Distributio
         Date upgradeTimeStart = safeParams.getUpgradeTimeStart();
         Date upgradeTimeEnd = safeParams.getUpgradeTimeEnd();
         if (upgradeTimeStart != null && upgradeTimeEnd != null) {
-            queryWrapper.between(DistributionGradeHistory::getUpgradeTime, upgradeTimeStart,
-                    DateUtil.endOfDate(upgradeTimeEnd));
+            queryWrapper.between(
+                    DistributionGradeHistory::getUpgradeTime, upgradeTimeStart, DateUtil.endOfDate(upgradeTimeEnd));
         } else if (upgradeTimeStart != null) {
             queryWrapper.ge(DistributionGradeHistory::getUpgradeTime, upgradeTimeStart);
         } else if (upgradeTimeEnd != null) {
             queryWrapper.le(DistributionGradeHistory::getUpgradeTime, DateUtil.endOfDate(upgradeTimeEnd));
         }
 
-        IPage<DistributionGradeHistory> historyPage =
-                this.page(PageUtil.initPage(safeParams), queryWrapper);
-        Page<DistributionGradeHistoryVO> result = new Page<>(
-                historyPage.getCurrent(), historyPage.getSize(), historyPage.getTotal());
+        IPage<DistributionGradeHistory> historyPage = this.page(PageUtil.initPage(safeParams), queryWrapper);
+        Page<DistributionGradeHistoryVO> result =
+                new Page<>(historyPage.getCurrent(), historyPage.getSize(), historyPage.getTotal());
         result.setRecords(historyPage.getRecords().stream().map(this::toVO).toList());
         return result;
     }
@@ -102,12 +101,16 @@ public class DistributionGradeHistoryServiceImpl extends ServiceImpl<Distributio
         }
         LambdaQueryWrapper<Distribution> distributionWrapper = new LambdaQueryWrapper<>();
         if (StringUtils.isNotEmpty(params.getMemberName())) {
-            distributionWrapper.like(Distribution::getMemberName, params.getMemberName().trim());
+            distributionWrapper.like(
+                    Distribution::getMemberName, params.getMemberName().trim());
         }
         // 手机号先查会员，再关联分销员
         if (StringUtils.isNotEmpty(params.getDistributionMobile())) {
-            List<String> memberIds = memberService.list(new LambdaQueryWrapper<Member>()
-                            .like(Member::getMobile, params.getDistributionMobile().trim()))
+            List<String> memberIds = memberService
+                    .list(new LambdaQueryWrapper<Member>()
+                            .like(
+                                    Member::getMobile,
+                                    params.getDistributionMobile().trim()))
                     .stream()
                     .map(Member::getId)
                     .collect(Collectors.toList());
@@ -116,8 +119,7 @@ public class DistributionGradeHistoryServiceImpl extends ServiceImpl<Distributio
             }
             distributionWrapper.in(Distribution::getMemberId, memberIds);
         }
-        return distributionMapper.selectList(distributionWrapper.select(Distribution::getId))
-                .stream()
+        return distributionMapper.selectList(distributionWrapper.select(Distribution::getId)).stream()
                 .map(Distribution::getId)
                 .collect(Collectors.toList());
     }

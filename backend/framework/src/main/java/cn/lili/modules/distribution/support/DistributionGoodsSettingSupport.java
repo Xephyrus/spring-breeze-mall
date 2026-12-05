@@ -8,7 +8,7 @@ import cn.lili.modules.system.entity.dto.DistributionFeaturedGoodsSetting;
 import cn.lili.modules.system.entity.enums.SettingEnum;
 import cn.lili.modules.system.service.SettingService;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 /**
@@ -18,10 +18,10 @@ import org.springframework.stereotype.Component;
  * @since 2026-07-28
  */
 @Component
+@RequiredArgsConstructor
 public class DistributionGoodsSettingSupport {
 
-    @Autowired
-    private SettingService settingService;
+    private final SettingService settingService;
 
     /**
      * 读取主推商品设置。
@@ -29,7 +29,8 @@ public class DistributionGoodsSettingSupport {
     public DistributionFeaturedGoodsSetting readSetting() {
         Setting setting = settingService.get(SettingEnum.DISTRIBUTION_FEATURED_GOODS_SETTING.name());
         if (setting != null && setting.getSettingValue() != null) {
-            DistributionFeaturedGoodsSetting value = JsonUtil.parseObject(setting.getSettingValue(), DistributionFeaturedGoodsSetting.class);
+            DistributionFeaturedGoodsSetting value =
+                    JsonUtil.parseObject(setting.getSettingValue(), DistributionFeaturedGoodsSetting.class);
             if (value != null) {
                 return value;
             }

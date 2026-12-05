@@ -1,5 +1,10 @@
 package cn.lili.modules.distribution.serviceimpl;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.modules.distribution.entity.dos.Distribution;
@@ -9,14 +14,9 @@ import cn.lili.modules.system.entity.dto.DistributionRecruitSetting;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
-
 /**
  * 线上招募通道：入口关闭时仅有效邀请人可放行，与总闸 22000 分开。
- * 
+ *
  * @author Mike
  * @date 2026-09-13
  */
@@ -32,12 +32,10 @@ class DistributionRecruitServiceImplChannelTest {
 
         assertThatThrownBy(() -> service.assertOnlineRecruitChannelAllowed(setting, null, "M1"))
                 .isInstanceOf(ServiceException.class)
-                .satisfies(ex -> assertChannelCode((ServiceException) ex,
-                        ResultCode.DISTRIBUTION_ONLINE_ENTRY_CLOSED));
+                .satisfies(ex -> assertChannelCode((ServiceException) ex, ResultCode.DISTRIBUTION_ONLINE_ENTRY_CLOSED));
         assertThatThrownBy(() -> service.assertOnlineRecruitChannelAllowed(setting, "  ", "M1"))
                 .isInstanceOf(ServiceException.class)
-                .satisfies(ex -> assertChannelCode((ServiceException) ex,
-                        ResultCode.DISTRIBUTION_ONLINE_ENTRY_CLOSED));
+                .satisfies(ex -> assertChannelCode((ServiceException) ex, ResultCode.DISTRIBUTION_ONLINE_ENTRY_CLOSED));
     }
 
     /**
@@ -58,8 +56,7 @@ class DistributionRecruitServiceImplChannelTest {
                             .isEqualTo(ResultCode.DISTRIBUTION_RECRUIT_INVITE_INVALID);
                     assertThat(serviceException.getResultCode())
                             .isNotEqualTo(ResultCode.DISTRIBUTION_ONLINE_ENTRY_CLOSED);
-                    assertThat(serviceException.getResultCode())
-                            .isNotEqualTo(ResultCode.DISTRIBUTION_CLOSE);
+                    assertThat(serviceException.getResultCode()).isNotEqualTo(ResultCode.DISTRIBUTION_CLOSE);
                 });
     }
 
@@ -88,8 +85,7 @@ class DistributionRecruitServiceImplChannelTest {
 
         assertThatThrownBy(() -> service.assertOnlineRecruitChannelAllowed(setting, null, "M1"))
                 .isInstanceOf(ServiceException.class)
-                .satisfies(ex -> assertChannelCode((ServiceException) ex,
-                        ResultCode.DISTRIBUTION_ONLINE_ENTRY_CLOSED));
+                .satisfies(ex -> assertChannelCode((ServiceException) ex, ResultCode.DISTRIBUTION_ONLINE_ENTRY_CLOSED));
     }
 
     /**
@@ -106,8 +102,8 @@ class DistributionRecruitServiceImplChannelTest {
 
         assertThatThrownBy(() -> service.assertOnlineRecruitChannelAllowed(closedEntry(), "D1", "M1"))
                 .isInstanceOf(ServiceException.class)
-                .satisfies(ex -> assertChannelCode((ServiceException) ex,
-                        ResultCode.DISTRIBUTION_RECRUIT_INVITE_INVALID));
+                .satisfies(
+                        ex -> assertChannelCode((ServiceException) ex, ResultCode.DISTRIBUTION_RECRUIT_INVITE_INVALID));
     }
 
     /**
@@ -127,8 +123,8 @@ class DistributionRecruitServiceImplChannelTest {
 
         assertThatThrownBy(() -> service.assertOnlineRecruitChannelAllowed(closedEntry(), "D1", "M1"))
                 .isInstanceOf(ServiceException.class)
-                .satisfies(ex -> assertChannelCode((ServiceException) ex,
-                        ResultCode.DISTRIBUTION_RECRUIT_INVITE_INVALID));
+                .satisfies(
+                        ex -> assertChannelCode((ServiceException) ex, ResultCode.DISTRIBUTION_RECRUIT_INVITE_INVALID));
     }
 
     /**
@@ -140,7 +136,8 @@ class DistributionRecruitServiceImplChannelTest {
         DistributionRecruitSetting setting = new DistributionRecruitSetting();
         setting.setOnlineEntryVisible(true);
 
-        assertThat(service.assertOnlineRecruitChannelAllowed(setting, null, "M1")).isNull();
+        assertThat(service.assertOnlineRecruitChannelAllowed(setting, null, "M1"))
+                .isNull();
     }
 
     /**
@@ -149,7 +146,8 @@ class DistributionRecruitServiceImplChannelTest {
      * @return 已注入测试依赖的分销招募服务
      */
     private static DistributionRecruitServiceImpl newService() {
-        DistributionRecruitServiceImpl service = new DistributionRecruitServiceImpl();
+        DistributionRecruitServiceImpl service = new DistributionRecruitServiceImpl(
+                null, null, null, null, null, null, null, null, null, null, null, null);
         ReflectionTestUtils.setField(service, "distributionMemberSupport", mock(DistributionMemberSupport.class));
         return service;
     }
@@ -190,8 +188,10 @@ class DistributionRecruitServiceImplChannelTest {
         assertThat(ex.getResultCode()).isEqualTo(expected);
         assertThat(ex.getResultCode()).isNotEqualTo(ResultCode.DISTRIBUTION_CLOSE);
         assertThat(ex.getResultCode()).isNotEqualTo(ResultCode.DISTRIBUTION_IS_APPLY);
-        assertThat(ex.getResultCode()).isNotEqualTo(ResultCode.DISTRIBUTION_RECRUIT_INVITE_INVALID.equals(expected)
-                ? ResultCode.DISTRIBUTION_ONLINE_ENTRY_CLOSED
-                : ResultCode.DISTRIBUTION_RECRUIT_INVITE_INVALID);
+        assertThat(ex.getResultCode())
+                .isNotEqualTo(
+                        ResultCode.DISTRIBUTION_RECRUIT_INVITE_INVALID.equals(expected)
+                                ? ResultCode.DISTRIBUTION_ONLINE_ENTRY_CLOSED
+                                : ResultCode.DISTRIBUTION_RECRUIT_INVITE_INVALID);
     }
 }

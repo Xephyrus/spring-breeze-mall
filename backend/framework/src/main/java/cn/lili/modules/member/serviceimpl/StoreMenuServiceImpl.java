@@ -23,12 +23,11 @@ import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
+import java.util.*;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.*;
 
 /**
  * 权限业务层实现
@@ -39,27 +38,23 @@ import java.util.*;
  */
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class StoreMenuServiceImpl extends ServiceImpl<StoreMenuMapper, StoreMenu> implements StoreMenuService {
-    @Autowired
-    private StoreMenuRoleService storeMenuRoleService;
+    private final StoreMenuRoleService storeMenuRoleService;
 
-    @Autowired
-    private Cache<Object> cache;
+    private final Cache<Object> cache;
 
     /**
      * 店员
      */
-    @Autowired
-    private ClerkService clerkService;
-
-
+    private final ClerkService clerkService;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void deleteIds(List<String> ids) {
         QueryWrapper<StoreMenuRole> queryWrapper = new QueryWrapper<>();
         queryWrapper.in("menu_id", ids);
-        //如果已有角色绑定菜单，则不能直接删除
+        // 如果已有角色绑定菜单，则不能直接删除
         if (storeMenuRoleService.count(queryWrapper) > 0) {
             throw new ServiceException(ResultCode.PERMISSION_MENU_ROLE_ERROR);
         }
@@ -68,16 +63,15 @@ public class StoreMenuServiceImpl extends ServiceImpl<StoreMenuMapper, StoreMenu
         this.removeByIds(ids);
     }
 
-
     @Override
     public List<StoreMenuVO> findUserTree() {
         AuthUser authUser = Objects.requireNonNull(UserContext.getCurrentUser());
         if (Boolean.TRUE.equals(authUser.getIsSuper())) {
             return this.tree();
         }
-        //获取当前登录用户的店员信息
+        // 获取当前登录用户的店员信息
         Clerk clerk = clerkService.getOne(new LambdaQueryWrapper<Clerk>().eq(Clerk::getMemberId, authUser.getId()));
-        //获取当前店员角色的菜单列表
+        // 获取当前店员角色的菜单列表
         List<StoreMenu> userMenus = this.findUserList(authUser.getId(), clerk.getId());
         return this.tree(userMenus);
     }
@@ -122,7 +116,7 @@ public class StoreMenuServiceImpl extends ServiceImpl<StoreMenuMapper, StoreMenu
 
     @Override
     public List<StoreMenu> searchList(MenuSearchParams menuSearchParams) {
-        //title 需要特殊处理
+        // title 需要特殊处理
         String title = null;
         if (CharSequenceUtil.isNotEmpty(menuSearchParams.getTitle())) {
             title = menuSearchParams.getTitle();
@@ -135,7 +129,6 @@ public class StoreMenuServiceImpl extends ServiceImpl<StoreMenuMapper, StoreMenu
         queryWrapper.orderByDesc("sort_order");
         return this.baseMapper.selectList(queryWrapper);
     }
-
 
     @Override
     public List<StoreMenuVO> tree() {
@@ -163,7 +156,7 @@ public class StoreMenuServiceImpl extends ServiceImpl<StoreMenuMapper, StoreMenu
                 tree.add(treeItem);
             }
         });
-        //对一级菜单排序
+        // 对一级菜单排序
         tree.sort(Comparator.comparing(StoreMenu::getSortOrder));
         return tree;
     }
@@ -178,13 +171,10 @@ public class StoreMenuServiceImpl extends ServiceImpl<StoreMenuMapper, StoreMenu
         if (menus == null) {
             return;
         }
-        menus.stream()
-                .filter(item -> (item.getParentId().equals(tree.getId())))
-                .forEach(child -> {
-                    StoreMenuVO childTree = new StoreMenuVO(child);
-                    initChild(childTree, menus);
-                    tree.getChildren().add(childTree);
-                });
+        menus.stream().filter(item -> (item.getParentId().equals(tree.getId()))).forEach(child -> {
+            StoreMenuVO childTree = new StoreMenuVO(child);
+            initChild(childTree, menus);
+            tree.getChildren().add(childTree);
+        });
     }
-
 }

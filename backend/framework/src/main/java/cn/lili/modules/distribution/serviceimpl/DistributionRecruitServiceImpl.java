@@ -1,9 +1,9 @@
 package cn.lili.modules.distribution.serviceimpl;
 
-import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.context.UserContext;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.modules.distribution.entity.dos.Distribution;
 import cn.lili.modules.distribution.entity.dos.DistributionCustomerRelation;
 import cn.lili.modules.distribution.entity.dos.DistributionRecruitApplication;
@@ -40,17 +40,16 @@ import cn.lili.modules.system.entity.dto.DistributionRecruitFieldSetting;
 import cn.lili.modules.system.entity.dto.DistributionRecruitSetting;
 import cn.lili.modules.system.entity.dto.DistributionSetting;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 分销招募服务实现
@@ -59,43 +58,32 @@ import java.util.stream.Collectors;
  */
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class DistributionRecruitServiceImpl implements DistributionRecruitService {
 
-    @Autowired
-    private DistributionRecruitSettingSupport recruitSettingSupport;
+    private final DistributionRecruitSettingSupport recruitSettingSupport;
 
-    @Autowired
-    private DistributionSettingSupport distributionSettingSupport;
+    private final DistributionSettingSupport distributionSettingSupport;
 
-    @Autowired
-    private DistributionRecruitApplicationMapper applicationMapper;
+    private final DistributionRecruitApplicationMapper applicationMapper;
 
-    @Autowired
-    private DistributionMemberSupport distributionMemberSupport;
+    private final DistributionMemberSupport distributionMemberSupport;
 
-    @Autowired
-    private DistributionCustomerRelationService customerRelationService;
+    private final DistributionCustomerRelationService customerRelationService;
 
-    @Autowired
-    private DistributionParentBindSupport distributionParentBindSupport;
+    private final DistributionParentBindSupport distributionParentBindSupport;
 
-    @Autowired
-    private DistributionRecruitPendingTokenSupport pendingTokenSupport;
+    private final DistributionRecruitPendingTokenSupport pendingTokenSupport;
 
-    @Autowired
-    private MemberService memberService;
+    private final MemberService memberService;
 
-    @Autowired
-    private OrderService orderService;
+    private final OrderService orderService;
 
-    @Autowired
-    private OrderItemService orderItemService;
+    private final OrderItemService orderItemService;
 
-    @Autowired
-    private GoodsService goodsService;
+    private final GoodsService goodsService;
 
-    @Autowired
-    private GoodsSkuService goodsSkuService;
+    private final GoodsSkuService goodsSkuService;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -130,8 +118,8 @@ public class DistributionRecruitServiceImpl implements DistributionRecruitServic
             if (distribution != null) {
                 pageVO.setDistributionStatus(distribution.getDistributionStatus());
             }
-            DistributionRecruitApplication application = applicationMapper.selectOne(
-                    new LambdaQueryWrapper<DistributionRecruitApplication>()
+            DistributionRecruitApplication application =
+                    applicationMapper.selectOne(new LambdaQueryWrapper<DistributionRecruitApplication>()
                             .eq(DistributionRecruitApplication::getMemberId, memberId)
                             .orderByDesc(DistributionRecruitApplication::getCreateTime)
                             .last("limit 1"));
@@ -147,8 +135,7 @@ public class DistributionRecruitServiceImpl implements DistributionRecruitServic
             return vo;
         }
         Distribution distribution = distributionMemberSupport.getById(distributionId.trim());
-        if (distribution == null
-                || !DistributionStatusEnum.PASS.name().equals(distribution.getDistributionStatus())) {
+        if (distribution == null || !DistributionStatusEnum.PASS.name().equals(distribution.getDistributionStatus())) {
             return vo;
         }
         vo.setDistributionId(distribution.getId());
@@ -201,12 +188,13 @@ public class DistributionRecruitServiceImpl implements DistributionRecruitServic
         application.setMemberId(memberId);
         application.setPlanId(DistributionRecruitSettingSupport.SETTING_KEY);
         application.setPlanVersion(setting.getPlanVersion());
-        application.setApplySource(RecruitApplyModeEnum.AUTO.name().equals(setting.getApplyMode())
-                ? "AUTO_ENTRY" : "MANUAL_ENTRY");
+        application.setApplySource(
+                RecruitApplyModeEnum.AUTO.name().equals(setting.getApplyMode()) ? "AUTO_ENTRY" : "MANUAL_ENTRY");
         application.setAuditMode(setting.getAuditMode());
         application.setRecruitToken(dto.getRecruitToken());
         application.setRecruitInviterId(recruitInviterId);
-        if (setting.getAgreementContent() != null && !setting.getAgreementContent().isBlank()) {
+        if (setting.getAgreementContent() != null
+                && !setting.getAgreementContent().isBlank()) {
             if (!Boolean.TRUE.equals(dto.getAgreementAccepted())) {
                 throw new ServiceException(ResultCode.PARAMS_ERROR, "请先同意分销推广服务协议");
             }
@@ -227,8 +215,8 @@ public class DistributionRecruitServiceImpl implements DistributionRecruitServic
         // 人工审核需先创建待审核分销员记录
         if (RecruitAuditModeEnum.MANUAL.name().equals(setting.getAuditMode())) {
             Member member = memberService.getById(memberId);
-            Distribution pendingDistribution = distributionMemberSupport.markAsPendingApply(
-                    memberId, member == null ? "" : member.getNickName());
+            Distribution pendingDistribution =
+                    distributionMemberSupport.markAsPendingApply(memberId, member == null ? "" : member.getNickName());
             application.setDistributionId(pendingDistribution.getId());
         }
         applicationMapper.insert(application);
@@ -284,8 +272,8 @@ public class DistributionRecruitServiceImpl implements DistributionRecruitServic
             application.setDistributionId(distribution.getId());
             applicationMapper.updateById(application);
         }
-        distributionParentBindSupport.bindParentOnAuditPass(distribution.getId(),
-                recruitInviterId, application.getBoundDistributorId());
+        distributionParentBindSupport.bindParentOnAuditPass(
+                distribution.getId(), recruitInviterId, application.getBoundDistributorId());
     }
 
     @Override
@@ -324,7 +312,8 @@ public class DistributionRecruitServiceImpl implements DistributionRecruitServic
             if (pendingTokenSupport != null) {
                 dto.setRecruitToken(pendingTokenSupport.get(memberId));
             }
-            if (setting.getAgreementContent() != null && !setting.getAgreementContent().isBlank()) {
+            if (setting.getAgreementContent() != null
+                    && !setting.getAgreementContent().isBlank()) {
                 dto.setAgreementAccepted(true);
             }
             submitApplicationForMember(memberId, dto);
@@ -354,8 +343,10 @@ public class DistributionRecruitServiceImpl implements DistributionRecruitServic
         progress.setJoinConditionType(setting.getJoinConditionType());
         progress.setMinSelfPurchaseAmount(setting.getMinSelfPurchaseAmount());
         progress.setMinConsumeCount(setting.getMinConsumeCount());
-        if (!RecruitJoinConditionTypeEnum.CONDITIONAL.name().equals(setting.getJoinConditionType()) || memberId == null) {
-            progress.setSatisfied(!RecruitJoinConditionTypeEnum.CONDITIONAL.name().equals(setting.getJoinConditionType()));
+        if (!RecruitJoinConditionTypeEnum.CONDITIONAL.name().equals(setting.getJoinConditionType())
+                || memberId == null) {
+            progress.setSatisfied(
+                    !RecruitJoinConditionTypeEnum.CONDITIONAL.name().equals(setting.getJoinConditionType()));
             return progress;
         }
         boolean requirePurchaseGoods = Boolean.TRUE.equals(setting.getRequirePurchaseGoods());
@@ -377,8 +368,8 @@ public class DistributionRecruitServiceImpl implements DistributionRecruitServic
         // 各子条件为 AND 关系，全部满足才算达标
         boolean satisfied = true;
         if (requireSelfPurchaseAmount) {
-            BigDecimal minAmount = setting.getMinSelfPurchaseAmount() == null
-                    ? BigDecimal.ZERO : setting.getMinSelfPurchaseAmount();
+            BigDecimal minAmount =
+                    setting.getMinSelfPurchaseAmount() == null ? BigDecimal.ZERO : setting.getMinSelfPurchaseAmount();
             satisfied = selfPurchaseAmount.compareTo(minAmount) >= 0;
         }
         if (requireConsumeCount) {
@@ -406,8 +397,8 @@ public class DistributionRecruitServiceImpl implements DistributionRecruitServic
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void syncPendingApplyDistributions() {
-        List<DistributionRecruitApplication> pendingApplications = applicationMapper.selectList(
-                new LambdaQueryWrapper<DistributionRecruitApplication>()
+        List<DistributionRecruitApplication> pendingApplications =
+                applicationMapper.selectList(new LambdaQueryWrapper<DistributionRecruitApplication>()
                         .eq(DistributionRecruitApplication::getApplicationStatus, "PENDING")
                         .orderByDesc(DistributionRecruitApplication::getCreateTime));
         for (DistributionRecruitApplication application : pendingApplications) {
@@ -445,12 +436,15 @@ public class DistributionRecruitServiceImpl implements DistributionRecruitServic
         }
         if (!Boolean.TRUE.equals(setting.getRequirePurchaseGoods())) {
             setting.setRecruitGoods(Collections.emptyList());
-        } else if (setting.getRecruitGoods() == null || setting.getRecruitGoods().isEmpty()) {
+        } else if (setting.getRecruitGoods() == null
+                || setting.getRecruitGoods().isEmpty()) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "请选择指定商品");
         } else {
             List<DistributionRecruitPlanGoodsItemVO> normalized = new ArrayList<>();
             for (DistributionRecruitPlanGoodsItemVO item : setting.getRecruitGoods()) {
-                if (item == null || item.getGoodsId() == null || item.getGoodsId().isBlank()) {
+                if (item == null
+                        || item.getGoodsId() == null
+                        || item.getGoodsId().isBlank()) {
                     continue;
                 }
                 DistributionRecruitPlanGoodsItemVO copy = new DistributionRecruitPlanGoodsItemVO();
@@ -468,7 +462,9 @@ public class DistributionRecruitServiceImpl implements DistributionRecruitServic
      * @param setting 招募设置
      */
     private void enrichRecruitGoods(DistributionRecruitSetting setting) {
-        if (setting == null || setting.getRecruitGoods() == null || setting.getRecruitGoods().isEmpty()) {
+        if (setting == null
+                || setting.getRecruitGoods() == null
+                || setting.getRecruitGoods().isEmpty()) {
             if (setting != null) {
                 setting.setRecruitGoods(Collections.emptyList());
             }
@@ -511,8 +507,8 @@ public class DistributionRecruitServiceImpl implements DistributionRecruitServic
      * @param recruitGoods 招募指定商品
      * @return 是否已购买
      */
-    private boolean hasPurchasedAnyGoods(List<Order> paidOrders,
-                                         List<DistributionRecruitPlanGoodsItemVO> recruitGoods) {
+    private boolean hasPurchasedAnyGoods(
+            List<Order> paidOrders, List<DistributionRecruitPlanGoodsItemVO> recruitGoods) {
         if (recruitGoods == null || recruitGoods.isEmpty()) {
             return false;
         }
@@ -526,8 +522,8 @@ public class DistributionRecruitServiceImpl implements DistributionRecruitServic
         if (orderSns.isEmpty()) {
             return false;
         }
-        List<OrderItem> orderItems = orderItemService.list(new LambdaQueryWrapper<OrderItem>()
-                .in(OrderItem::getOrderSn, orderSns));
+        List<OrderItem> orderItems =
+                orderItemService.list(new LambdaQueryWrapper<OrderItem>().in(OrderItem::getOrderSn, orderSns));
         for (OrderItem orderItem : orderItems) {
             for (DistributionRecruitPlanGoodsItemVO planGoods : recruitGoods) {
                 // 指定了 SKU 则精确匹配 SKU，否则按商品 ID 匹配
@@ -592,8 +588,7 @@ public class DistributionRecruitServiceImpl implements DistributionRecruitServic
             return null;
         }
         Distribution inviter = distributionMemberSupport.getById(distributionId);
-        if (inviter == null
-                || !DistributionStatusEnum.PASS.name().equals(inviter.getDistributionStatus())) {
+        if (inviter == null || !DistributionStatusEnum.PASS.name().equals(inviter.getDistributionStatus())) {
             return null;
         }
         if (applicantMemberId != null && applicantMemberId.equals(inviter.getMemberId())) {
@@ -626,8 +621,8 @@ public class DistributionRecruitServiceImpl implements DistributionRecruitServic
      * @param formItems 用户填写的表单项
      * @return 快照 JSON，无表单项时返回 null
      */
-    private String buildApplyFormSnapshot(DistributionRecruitSetting setting,
-                                          List<DistributionRecruitApplyDTO.FormItem> formItems) {
+    private String buildApplyFormSnapshot(
+            DistributionRecruitSetting setting, List<DistributionRecruitApplyDTO.FormItem> formItems) {
         if (formItems == null || formItems.isEmpty()) {
             return null;
         }

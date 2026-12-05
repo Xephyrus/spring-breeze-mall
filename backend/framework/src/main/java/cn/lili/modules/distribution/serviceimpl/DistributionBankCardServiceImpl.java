@@ -4,18 +4,17 @@ import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.modules.distribution.entity.dos.Distribution;
 import cn.lili.modules.distribution.entity.dos.DistributionBankCard;
+import cn.lili.modules.distribution.entity.dto.DistributionBankCardAddDTO;
 import cn.lili.modules.distribution.mapper.DistributionBankCardMapper;
 import cn.lili.modules.distribution.service.DistributionBankCardService;
-import cn.lili.modules.distribution.entity.dto.DistributionBankCardAddDTO;
 import cn.lili.modules.distribution.service.DistributionService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
-import org.springframework.beans.factory.annotation.Autowired;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 /**
  * 分销员银行卡业务层实现
@@ -24,20 +23,19 @@ import java.util.List;
  * @since 2026-08-06
  */
 @Service
-public class DistributionBankCardServiceImpl
-        extends ServiceImpl<DistributionBankCardMapper, DistributionBankCard>
+@RequiredArgsConstructor
+public class DistributionBankCardServiceImpl extends ServiceImpl<DistributionBankCardMapper, DistributionBankCard>
         implements DistributionBankCardService {
 
-    @Autowired
-    private DistributionService distributionService;
+    private final DistributionService distributionService;
 
     @Override
     public List<DistributionBankCard> listMyCards() {
         Distribution distribution = getCheckedDistribution();
         LambdaQueryWrapper<DistributionBankCard> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(DistributionBankCard::getDistributionId, distribution.getId())
-               .orderByDesc(DistributionBankCard::getIsDefault)
-               .orderByDesc(DistributionBankCard::getCreateTime);
+                .orderByDesc(DistributionBankCard::getIsDefault)
+                .orderByDesc(DistributionBankCard::getCreateTime);
         return this.list(wrapper);
     }
 
@@ -61,7 +59,8 @@ public class DistributionBankCardServiceImpl
 
         // 第一张卡自动设为默认
         boolean hasCards = this.count(new LambdaQueryWrapper<DistributionBankCard>()
-                .eq(DistributionBankCard::getDistributionId, distribution.getId())) > 0;
+                        .eq(DistributionBankCard::getDistributionId, distribution.getId()))
+                > 0;
         card.setIsDefault(!hasCards);
 
         this.save(card);

@@ -1,5 +1,9 @@
 package cn.lili.modules.distribution.serviceimpl;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
 import cn.lili.modules.distribution.entity.vos.DistributionRecruitConditionProgressVO;
 import cn.lili.modules.distribution.support.DistributionRecruitSettingSupport;
 import cn.lili.modules.distribution.support.DistributionSettingSupport;
@@ -7,10 +11,6 @@ import cn.lili.modules.system.entity.dto.DistributionRecruitSetting;
 import cn.lili.modules.system.entity.dto.DistributionSetting;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 /**
  * 未配置招募方案时进度不应视为已达标。
@@ -25,7 +25,8 @@ class DistributionRecruitServiceImplConditionProgressTest {
      */
     @Test
     void getConditionProgress_planVersionZero_notSatisfied() {
-        DistributionRecruitServiceImpl service = new DistributionRecruitServiceImpl();
+        DistributionRecruitServiceImpl service = new DistributionRecruitServiceImpl(
+                null, null, null, null, null, null, null, null, null, null, null, null);
         DistributionSettingSupport settingSupport = mock(DistributionSettingSupport.class);
         DistributionSetting open = new DistributionSetting();
         open.setIsOpen(true);

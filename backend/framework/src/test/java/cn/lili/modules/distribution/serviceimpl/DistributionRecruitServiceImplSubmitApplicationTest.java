@@ -1,5 +1,13 @@
 package cn.lili.modules.distribution.serviceimpl;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.when;
+
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
@@ -15,14 +23,6 @@ import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 import org.springframework.test.util.ReflectionTestUtils;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.Mockito.doReturn;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.mockStatic;
-import static org.mockito.Mockito.spy;
-import static org.mockito.Mockito.when;
-
 /**
  * 清退后提交招募申请：独立错误码，不复用已申请文案。
  *
@@ -36,7 +36,8 @@ class DistributionRecruitServiceImplSubmitApplicationTest {
      */
     @Test
     void submitApplication_throwsIndependentCodeWhenRetreated() {
-        DistributionRecruitServiceImpl service = spy(new DistributionRecruitServiceImpl());
+        DistributionRecruitServiceImpl service = spy(new DistributionRecruitServiceImpl(
+                null, null, null, null, null, null, null, null, null, null, null, null));
         DistributionMemberSupport memberSupport = mock(DistributionMemberSupport.class);
         ReflectionTestUtils.setField(service, "distributionMemberSupport", memberSupport);
         injectOpenDistribution(service);
@@ -62,8 +63,7 @@ class DistributionRecruitServiceImplSubmitApplicationTest {
                         ServiceException serviceException = (ServiceException) ex;
                         assertThat(serviceException.getResultCode()).isEqualTo(ResultCode.DISTRIBUTION_RETREATED);
                         assertThat(serviceException.getResultCode()).isNotEqualTo(ResultCode.DISTRIBUTION_IS_APPLY);
-                        assertThat(serviceException.getResultCode().message())
-                                .isEqualTo("您的分销资格已被清退。请联系管理员！");
+                        assertThat(serviceException.getResultCode().message()).isEqualTo("您的分销资格已被清退。请联系管理员！");
                     });
         }
     }
@@ -73,7 +73,8 @@ class DistributionRecruitServiceImplSubmitApplicationTest {
      */
     @Test
     void submitApplication_reusesApplyCodeWhenAlreadyPass() {
-        DistributionRecruitServiceImpl service = spy(new DistributionRecruitServiceImpl());
+        DistributionRecruitServiceImpl service = spy(new DistributionRecruitServiceImpl(
+                null, null, null, null, null, null, null, null, null, null, null, null));
         DistributionMemberSupport memberSupport = mock(DistributionMemberSupport.class);
         ReflectionTestUtils.setField(service, "distributionMemberSupport", memberSupport);
         injectOpenDistribution(service);
@@ -107,7 +108,8 @@ class DistributionRecruitServiceImplSubmitApplicationTest {
      */
     @Test
     void submitApplication_stillThrowsRetreatedWhenOnlineEntryClosed() {
-        DistributionRecruitServiceImpl service = spy(new DistributionRecruitServiceImpl());
+        DistributionRecruitServiceImpl service = spy(new DistributionRecruitServiceImpl(
+                null, null, null, null, null, null, null, null, null, null, null, null));
         DistributionMemberSupport memberSupport = mock(DistributionMemberSupport.class);
         ReflectionTestUtils.setField(service, "distributionMemberSupport", memberSupport);
         injectOpenDistribution(service);

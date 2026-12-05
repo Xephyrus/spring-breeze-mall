@@ -1,5 +1,13 @@
 package cn.lili.modules.member.serviceimpl;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.verify;
+
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
@@ -14,14 +22,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doReturn;
-import static org.mockito.Mockito.mockStatic;
-import static org.mockito.Mockito.spy;
-import static org.mockito.Mockito.verify;
 
 /**
  * 店员服务越权防护单元测试，覆盖商家跨店铺禁用/启用店员及详情查询的安全隔离校验。
@@ -45,7 +45,7 @@ class ClerkServiceImplSecurityTest {
 
     @BeforeEach
     void setUp() {
-        clerkService = spy(new ClerkServiceImpl());
+        clerkService = spy(new ClerkServiceImpl(null, null, null, null, null));
     }
 
     private AuthUser currentStoreUser() {
@@ -71,8 +71,8 @@ class ClerkServiceImplSecurityTest {
         try (MockedStatic<UserContext> userContext = mockStatic(UserContext.class)) {
             userContext.when(UserContext::getCurrentUser).thenReturn(currentStoreUser());
 
-            ServiceException exception = assertThrows(ServiceException.class,
-                    () -> clerkService.disable(CLERK_ID, false));
+            ServiceException exception =
+                    assertThrows(ServiceException.class, () -> clerkService.disable(CLERK_ID, false));
 
             assertThat(exception.getResultCode()).isEqualTo(ResultCode.USER_AUTHORITY_ERROR);
         }
@@ -112,8 +112,7 @@ class ClerkServiceImplSecurityTest {
         try (MockedStatic<UserContext> userContext = mockStatic(UserContext.class)) {
             userContext.when(UserContext::getCurrentUser).thenReturn(currentStoreUser());
 
-            ServiceException exception = assertThrows(ServiceException.class,
-                    () -> clerkService.get(CLERK_ID));
+            ServiceException exception = assertThrows(ServiceException.class, () -> clerkService.get(CLERK_ID));
 
             assertThat(exception.getResultCode()).isEqualTo(ResultCode.USER_AUTHORITY_ERROR);
         }

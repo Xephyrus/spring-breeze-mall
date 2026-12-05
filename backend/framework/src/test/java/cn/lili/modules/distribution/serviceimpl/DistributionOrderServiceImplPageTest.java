@@ -1,5 +1,11 @@
 package cn.lili.modules.distribution.serviceimpl;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.verify;
+
 import cn.lili.modules.distribution.entity.dos.DistributionOrder;
 import cn.lili.modules.distribution.entity.vos.DistributionOrderSearchParams;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
@@ -9,12 +15,6 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doReturn;
-import static org.mockito.Mockito.spy;
-import static org.mockito.Mockito.verify;
 
 /**
  * 分销订单分页走 MP page，条件不带 do. 别名，无 sort 时默认按创建时间倒序。
@@ -30,7 +30,7 @@ class DistributionOrderServiceImplPageTest {
      */
     @BeforeEach
     void setUp() {
-        service = spy(new DistributionOrderServiceImpl());
+        service = spy(new DistributionOrderServiceImpl(null));
         doReturn(new Page<DistributionOrder>()).when(service).page(any(IPage.class), any(Wrapper.class));
     }
 

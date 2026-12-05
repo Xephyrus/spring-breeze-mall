@@ -1,5 +1,13 @@
 package cn.lili.modules.distribution.serviceimpl;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyMap;
+import static org.mockito.ArgumentMatchers.anySet;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import cn.lili.modules.distribution.entity.dos.DistributionOrder;
 import cn.lili.modules.distribution.entity.enums.DistributionOrderStatusEnum;
 import cn.lili.modules.distribution.service.DistributionGradeService;
@@ -10,14 +18,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
-
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anySet;
-import static org.mockito.ArgumentMatchers.anyMap;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 /**
  * 分销佣金结算的重复执行保护。
@@ -36,7 +36,7 @@ class DistributionRewardSettlementCasTest {
 
     @BeforeEach
     void setUp() {
-        rewardService = new DistributionRewardServiceImpl();
+        rewardService = new DistributionRewardServiceImpl(null, null, null, null, null, null, null, null);
         persistSupport = mock(DistributionOrderPersistSupport.class);
         walletSupport = mock(DistributionRewardWalletSupport.class);
         ReflectionTestUtils.setField(rewardService, "persistSupport", persistSupport);

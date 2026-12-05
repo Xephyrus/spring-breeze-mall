@@ -26,16 +26,15 @@ import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.google.gson.Gson;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 客户经验值服务实现
@@ -45,18 +44,14 @@ import java.util.List;
  */
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class MemberExperienceServiceImpl implements MemberExperienceService {
 
-    @Autowired
-    private SettingService settingService;
-    @Autowired
-    private MemberService memberService;
-    @Autowired
-    private MemberGradeService memberGradeService;
-    @Autowired
-    private MemberBenefitService memberBenefitService;
-    @Autowired
-    private MemberExperienceLogMapper memberExperienceLogMapper;
+    private final SettingService settingService;
+    private final MemberService memberService;
+    private final MemberGradeService memberGradeService;
+    private final MemberBenefitService memberBenefitService;
+    private final MemberExperienceLogMapper memberExperienceLogMapper;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -66,7 +61,8 @@ public class MemberExperienceServiceImpl implements MemberExperienceService {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void grantExperienceByAmount(String memberId, ExperienceRuleEnum ruleEnum, Double amount, String bizId, String content) {
+    public void grantExperienceByAmount(
+            String memberId, ExperienceRuleEnum ruleEnum, Double amount, String bizId, String content) {
         this.grant(memberId, ruleEnum, amount, bizId, content);
     }
 
@@ -154,7 +150,9 @@ public class MemberExperienceServiceImpl implements MemberExperienceService {
 
         List<ExperienceRuleProgressVO> result = new ArrayList<>();
         for (ExperienceSetting.ExperienceRuleItem item : experienceSetting.getItems()) {
-            if (item == null || !Boolean.TRUE.equals(item.getEnabled()) || CharSequenceUtil.isBlank(item.getRuleKey())) {
+            if (item == null
+                    || !Boolean.TRUE.equals(item.getEnabled())
+                    || CharSequenceUtil.isBlank(item.getRuleKey())) {
                 continue;
             }
             String ruleKey = item.getRuleKey();
@@ -240,7 +238,9 @@ public class MemberExperienceServiceImpl implements MemberExperienceService {
         }
         // 签到经验值每天仅赠送一次（按 会员+规则+业务日期 幂等）
         if (ruleEnum == ExperienceRuleEnum.SIGN_IN) {
-            String signBizId = CharSequenceUtil.isBlank(bizId) ? DateUtil.toString(new Date(), DateUtil.STANDARD_DATE_NO_UNDERLINE_FORMAT) : bizId;
+            String signBizId = CharSequenceUtil.isBlank(bizId)
+                    ? DateUtil.toString(new Date(), DateUtil.STANDARD_DATE_NO_UNDERLINE_FORMAT)
+                    : bizId;
             Long count = memberExperienceLogMapper.countByMemberRuleAndBiz(memberId, ruleEnum.name(), signBizId);
             if (count != null && count > 0) {
                 return;
@@ -326,7 +326,8 @@ public class MemberExperienceServiceImpl implements MemberExperienceService {
      * @param ruleItem 已读取的规则配置
      * @return 本次应增加的经验值，奖励未配置或非正数时为0
      */
-    private long calcVariableExperience(ExperienceRuleEnum ruleEnum, Double amount, ExperienceSetting.ExperienceRuleItem ruleItem) {
+    private long calcVariableExperience(
+            ExperienceRuleEnum ruleEnum, Double amount, ExperienceSetting.ExperienceRuleItem ruleItem) {
         if (ruleEnum == ExperienceRuleEnum.CONSUME) {
             if (amount == null || amount <= 0) {
                 return 0L;
@@ -335,7 +336,8 @@ public class MemberExperienceServiceImpl implements MemberExperienceService {
                 return 0L;
             }
             // 消费经验值规则：每 1 元赠送 value 点经验值，按金额向下取整后计算
-            long floorAmount = BigDecimal.valueOf(amount).setScale(0, RoundingMode.DOWN).longValue();
+            long floorAmount =
+                    BigDecimal.valueOf(amount).setScale(0, RoundingMode.DOWN).longValue();
             return floorAmount * ruleItem.getValue();
         }
         if (ruleItem.getValue() == null || ruleItem.getValue() <= 0) {

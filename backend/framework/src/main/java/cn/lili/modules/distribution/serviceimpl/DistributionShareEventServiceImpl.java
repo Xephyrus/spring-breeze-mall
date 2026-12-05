@@ -1,21 +1,20 @@
 package cn.lili.modules.distribution.serviceimpl;
 
+import cn.hutool.core.date.DateUtil;
+import cn.hutool.core.text.CharSequenceUtil;
+import cn.hutool.core.util.IdUtil;
 import cn.lili.modules.distribution.entity.dos.DistributionShareEvent;
 import cn.lili.modules.distribution.entity.dos.DistributionVisitEvent;
 import cn.lili.modules.distribution.entity.dto.DistributionShareEventDTO;
 import cn.lili.modules.distribution.mapper.DistributionShareEventMapper;
 import cn.lili.modules.distribution.mapper.DistributionVisitEventMapper;
 import cn.lili.modules.distribution.service.DistributionShareEventService;
-import cn.hutool.core.date.DateUtil;
-import cn.hutool.core.text.CharSequenceUtil;
-import cn.hutool.core.util.IdUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
-import org.springframework.beans.factory.annotation.Autowired;
+import java.util.Date;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.Date;
 
 /**
  * 分销商品分享行为记录服务实现
@@ -23,11 +22,11 @@ import java.util.Date;
  * @author pikachu
  */
 @Service
+@RequiredArgsConstructor
 public class DistributionShareEventServiceImpl extends ServiceImpl<DistributionShareEventMapper, DistributionShareEvent>
         implements DistributionShareEventService {
 
-    @Autowired
-    private DistributionVisitEventMapper visitEventMapper;
+    private final DistributionVisitEventMapper visitEventMapper;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -37,8 +36,8 @@ public class DistributionShareEventServiceImpl extends ServiceImpl<DistributionS
             return;
         }
         // eventId 幂等：已存在则跳过
-        long exists = count(new LambdaQueryWrapper<DistributionShareEvent>()
-                .eq(DistributionShareEvent::getEventId, eventId));
+        long exists =
+                count(new LambdaQueryWrapper<DistributionShareEvent>().eq(DistributionShareEvent::getEventId, eventId));
         if (exists > 0) {
             return;
         }
@@ -57,8 +56,13 @@ public class DistributionShareEventServiceImpl extends ServiceImpl<DistributionS
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public String recordGoodsShare(String distributionId, String goodsId, String skuId,
-                                   String channel, String triggerPage, String shareButtonType) {
+    public String recordGoodsShare(
+            String distributionId,
+            String goodsId,
+            String skuId,
+            String channel,
+            String triggerPage,
+            String shareButtonType) {
         if (CharSequenceUtil.hasBlank(distributionId, goodsId, skuId)) {
             return null;
         }
@@ -79,15 +83,15 @@ public class DistributionShareEventServiceImpl extends ServiceImpl<DistributionS
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void recordGoodsVisit(String distributionId, String goodsId, String skuId,
-                                 String shareId, String visitorId, String memberId) {
+    public void recordGoodsVisit(
+            String distributionId, String goodsId, String skuId, String shareId, String visitorId, String memberId) {
         if (CharSequenceUtil.hasBlank(distributionId, goodsId, skuId, visitorId)) {
             return;
         }
         // 同一访客、同一分销员、同一商品、同一天仅记一条访问
         String eventId = visitorId + ":" + distributionId + ":" + goodsId + ":" + DateUtil.formatDate(new Date());
-        long exists = visitEventMapper.selectCount(new LambdaQueryWrapper<DistributionVisitEvent>()
-                .eq(DistributionVisitEvent::getEventId, eventId));
+        long exists = visitEventMapper.selectCount(
+                new LambdaQueryWrapper<DistributionVisitEvent>().eq(DistributionVisitEvent::getEventId, eventId));
         if (exists > 0) {
             return;
         }

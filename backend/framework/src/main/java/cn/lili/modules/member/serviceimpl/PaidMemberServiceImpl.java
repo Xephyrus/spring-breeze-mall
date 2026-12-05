@@ -2,9 +2,9 @@ package cn.lili.modules.member.serviceimpl;
 
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.crypto.digest.DigestUtil;
-import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.SnowFlake;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
@@ -28,13 +28,12 @@ import cn.lili.modules.system.service.SettingService;
 import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import org.springframework.beans.factory.annotation.Autowired;
+import java.math.BigDecimal;
+import java.util.*;
+import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.math.BigDecimal;
-import java.util.*;
 
 /**
  * 单一付费会员：配置、订单、有效资格、续费与平台折扣。
@@ -43,21 +42,15 @@ import java.util.*;
  * @since 2026-11-04
  */
 @Service("paidMemberService")
+@RequiredArgsConstructor
 public class PaidMemberServiceImpl implements PaidMemberService {
-    @Autowired
-    private SettingService settings;
-    @Autowired
-    private PaidMemberOrderMapper orders;
-    @Autowired
-    private MemberService members;
-    @Autowired
-    private StoreService stores;
-    @Autowired
-    private GoodsSkuService skus;
-    @Autowired
-    private MemberBenefitQueryService benefits;
-    @Autowired
-    private ApplicationEventPublisher events;
+    private final SettingService settings;
+    private final PaidMemberOrderMapper orders;
+    private final MemberService members;
+    private final StoreService stores;
+    private final GoodsSkuService skus;
+    private final MemberBenefitQueryService benefits;
+    private final ApplicationEventPublisher events;
 
     /**
      * 读取 li_setting 的单一会员配置，未配置或空值时返回默认关闭的设置。
@@ -67,7 +60,9 @@ public class PaidMemberServiceImpl implements PaidMemberService {
     @Override
     public PaidMemberSetting config() {
         Setting setting = settings.get(SettingEnum.PAID_MEMBER_SETTING.name());
-        return setting == null || CharSequenceUtil.isBlank(setting.getSettingValue()) ? new PaidMemberSetting() : JsonUtil.parseObject(setting.getSettingValue(), PaidMemberSetting.class);
+        return setting == null || CharSequenceUtil.isBlank(setting.getSettingValue())
+                ? new PaidMemberSetting()
+                : JsonUtil.parseObject(setting.getSettingValue(), PaidMemberSetting.class);
     }
 
     /**
@@ -92,9 +87,11 @@ public class PaidMemberServiceImpl implements PaidMemberService {
     @Override
     public void saveConfig(PaidMemberSetting config) {
         PaidMemberRules.validate(config);
-        if (!config.getBenefitIds().isEmpty() && benefits.listByIdList(config.getBenefitIds(), false).size() != new HashSet<>(config.getBenefitIds()).size())
-            throw error("关联权益不存在或类型不支持");
-        if ("CUSTOM".equals(config.getStoreScope()) && stores.listByIds(config.getStoreIds()).size() != new HashSet<>(config.getStoreIds()).size())
+        if (!config.getBenefitIds().isEmpty()
+                && benefits.listByIdList(config.getBenefitIds(), false).size()
+                        != new HashSet<>(config.getBenefitIds()).size()) throw error("关联权益不存在或类型不支持");
+        if ("CUSTOM".equals(config.getStoreScope())
+                && stores.listByIds(config.getStoreIds()).size() != new HashSet<>(config.getStoreIds()).size())
             throw error("选择的商家不存在");
         Set<String> skuIds = new HashSet<>(config.getRecommendedSkuIds());
         config.getGoodsRules().forEach(rule -> skuIds.add(rule.getSkuId()));
@@ -104,11 +101,17 @@ public class PaidMemberServiceImpl implements PaidMemberService {
         config.getGoodsRules().forEach(rule -> discountSkuIds.add(rule.getSkuId()));
         Set<String> allowedStores = new HashSet<>(config.getStoreIds());
         if ("SELF".equals(config.getStoreScope()) && !discountSkuIds.isEmpty()) {
-            var selectedStoreIds = selectedSkus.stream().filter(sku -> discountSkuIds.contains(sku.getId())).map(GoodsSku::getStoreId).collect(java.util.stream.Collectors.toSet());
+            var selectedStoreIds = selectedSkus.stream()
+                    .filter(sku -> discountSkuIds.contains(sku.getId()))
+                    .map(GoodsSku::getStoreId)
+                    .collect(java.util.stream.Collectors.toSet());
             allowedStores.clear();
-            stores.listByIds(selectedStoreIds).stream().filter(store -> Boolean.TRUE.equals(store.getSelfOperated())).forEach(store -> allowedStores.add(store.getId()));
+            stores.listByIds(selectedStoreIds).stream()
+                    .filter(store -> Boolean.TRUE.equals(store.getSelfOperated()))
+                    .forEach(store -> allowedStores.add(store.getId()));
         }
-        if (selectedSkus.stream().anyMatch(sku -> discountSkuIds.contains(sku.getId()) && !allowedStores.contains(sku.getStoreId())))
+        if (selectedSkus.stream()
+                .anyMatch(sku -> discountSkuIds.contains(sku.getId()) && !allowedStores.contains(sku.getStoreId())))
             throw error("折扣商品必须属于参与付费会员的商家，请调整商家范围或移除商品");
         config.setDescription(MemberBenefitRules.description(config.getDescription()));
         config.setAgreement(MemberBenefitRules.description(config.getAgreement()));
@@ -132,9 +135,13 @@ public class PaidMemberServiceImpl implements PaidMemberService {
     public PaidMemberOrder active(String memberId) {
         if (memberId == null || memberId.isBlank()) return null;
         Date now = new Date();
-        return orders.selectOne(new LambdaQueryWrapper<PaidMemberOrder>().eq(PaidMemberOrder::getMemberId, memberId)
-                .eq(PaidMemberOrder::getStatus, "PAID").le(PaidMemberOrder::getStartTime, now).gt(PaidMemberOrder::getEndTime, now)
-                .orderByDesc(PaidMemberOrder::getStartTime).last("limit 1"));
+        return orders.selectOne(new LambdaQueryWrapper<PaidMemberOrder>()
+                .eq(PaidMemberOrder::getMemberId, memberId)
+                .eq(PaidMemberOrder::getStatus, "PAID")
+                .le(PaidMemberOrder::getStartTime, now)
+                .gt(PaidMemberOrder::getEndTime, now)
+                .orderByDesc(PaidMemberOrder::getStartTime)
+                .last("limit 1"));
     }
 
     /**
@@ -171,8 +178,11 @@ public class PaidMemberServiceImpl implements PaidMemberService {
     public Map<String, Object> current(String memberId) {
         PaidMemberSetting config = config();
         PaidMemberOrder active = active(memberId);
-        PaidMemberOrder latest = orders.selectOne(new LambdaQueryWrapper<PaidMemberOrder>().eq(PaidMemberOrder::getMemberId, memberId)
-                .eq(PaidMemberOrder::getStatus, "PAID").orderByDesc(PaidMemberOrder::getEndTime).last("limit 1"));
+        PaidMemberOrder latest = orders.selectOne(new LambdaQueryWrapper<PaidMemberOrder>()
+                .eq(PaidMemberOrder::getMemberId, memberId)
+                .eq(PaidMemberOrder::getStatus, "PAID")
+                .orderByDesc(PaidMemberOrder::getEndTime)
+                .last("limit 1"));
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("config", config);
         result.put("configVersion", version(config));
@@ -181,19 +191,27 @@ public class PaidMemberServiceImpl implements PaidMemberService {
         result.put("endTime", latest == null ? null : latest.getEndTime());
         result.put("currentOrder", active);
         result.put("benefits", activeBenefits(memberId));
-        result.put("offeredBenefits", config.getBenefitIds().isEmpty() ? List.of() : benefits.listByIdList(config.getBenefitIds(), true));
+        result.put(
+                "offeredBenefits",
+                config.getBenefitIds().isEmpty() ? List.of() : benefits.listByIdList(config.getBenefitIds(), true));
         result.put("savedAmount", orders.savedByMember(memberId));
-        result.put("recommendedGoods", config.getRecommendedSkuIds().isEmpty() ? List.of() : skus.listByIds(config.getRecommendedSkuIds()).stream()
-                .filter(s -> "UPPER".equals(s.getMarketEnable()) && "PASS".equals(s.getAuthFlag())).map(s -> {
-                    // 买家响应仅包含展示字段，禁止直接返回含成本价的SKU实体。
-                    Map<String, Object> item = new LinkedHashMap<>();
-                    item.put("id", s.getId());
-                    item.put("goodsId", s.getGoodsId());
-                    item.put("goodsName", s.getGoodsName());
-                    item.put("thumbnail", s.getThumbnail());
-                    item.put("price", s.getPrice());
-                    return item;
-                }).toList());
+        result.put(
+                "recommendedGoods",
+                config.getRecommendedSkuIds().isEmpty()
+                        ? List.of()
+                        : skus.listByIds(config.getRecommendedSkuIds()).stream()
+                                .filter(s -> "UPPER".equals(s.getMarketEnable()) && "PASS".equals(s.getAuthFlag()))
+                                .map(s -> {
+                                    // 买家响应仅包含展示字段，禁止直接返回含成本价的SKU实体。
+                                    Map<String, Object> item = new LinkedHashMap<>();
+                                    item.put("id", s.getId());
+                                    item.put("goodsId", s.getGoodsId());
+                                    item.put("goodsName", s.getGoodsName());
+                                    item.put("thumbnail", s.getThumbnail());
+                                    item.put("price", s.getPrice());
+                                    return item;
+                                })
+                                .toList());
         return result;
     }
 
@@ -213,9 +231,12 @@ public class PaidMemberServiceImpl implements PaidMemberService {
     public PaidMemberOrder create(String memberId, String requestId, String configVersion, Boolean agreed) {
         if (!Boolean.TRUE.equals(agreed)) throw error("请先阅读并同意会员协议");
         if (requestId == null || !requestId.matches("[a-zA-Z0-9_-]{8,64}")) throw error("购买请求编号不正确");
-        Member member = members.getOne(new LambdaQueryWrapper<Member>().eq(Member::getId, memberId).last("FOR UPDATE"));
+        Member member = members.getOne(
+                new LambdaQueryWrapper<Member>().eq(Member::getId, memberId).last("FOR UPDATE"));
         if (member == null) throw new ServiceException(ResultCode.USER_NOT_EXIST);
-        PaidMemberOrder prior = orders.selectOne(new LambdaQueryWrapper<PaidMemberOrder>().eq(PaidMemberOrder::getMemberId, memberId).eq(PaidMemberOrder::getRequestId, requestId));
+        PaidMemberOrder prior = orders.selectOne(new LambdaQueryWrapper<PaidMemberOrder>()
+                .eq(PaidMemberOrder::getMemberId, memberId)
+                .eq(PaidMemberOrder::getRequestId, requestId));
         if (prior != null) return prior;
         PaidMemberSetting config = config();
         if (!Boolean.TRUE.equals(config.getEnabled())) throw error("付费会员暂未开放购买或续费");
@@ -246,7 +267,8 @@ public class PaidMemberServiceImpl implements PaidMemberService {
      */
     @Override
     public PaidMemberOrder order(String sn) {
-        PaidMemberOrder order = orders.selectOne(new LambdaQueryWrapper<PaidMemberOrder>().eq(PaidMemberOrder::getSn, sn));
+        PaidMemberOrder order =
+                orders.selectOne(new LambdaQueryWrapper<PaidMemberOrder>().eq(PaidMemberOrder::getSn, sn));
         if (order == null) throw error("会员订单不存在");
         return order;
     }
@@ -276,7 +298,10 @@ public class PaidMemberServiceImpl implements PaidMemberService {
     @Transactional(rollbackFor = Exception.class)
     @Override
     public void cancel(String memberId, String sn) {
-        PaidMemberOrder order = orders.selectOne(new LambdaQueryWrapper<PaidMemberOrder>().eq(PaidMemberOrder::getSn, sn).eq(PaidMemberOrder::getMemberId, memberId).last("FOR UPDATE"));
+        PaidMemberOrder order = orders.selectOne(new LambdaQueryWrapper<PaidMemberOrder>()
+                .eq(PaidMemberOrder::getSn, sn)
+                .eq(PaidMemberOrder::getMemberId, memberId)
+                .last("FOR UPDATE"));
         if (order == null || !"UNPAID".equals(order.getStatus())) throw error("仅未支付订单可以取消");
         order.setStatus("CANCELLED");
         orders.updateById(order);
@@ -296,17 +321,25 @@ public class PaidMemberServiceImpl implements PaidMemberService {
     @Transactional(rollbackFor = Exception.class)
     @Override
     public void paid(String sn, Double amount, String method, String transaction) {
-        if (method == null || !List.of("WECHAT", "ALIPAY", "WALLET").contains(method))
-            throw error("不支持的会员支付方式");
-        PaidMemberOrder order = orders.selectOne(new LambdaQueryWrapper<PaidMemberOrder>().eq(PaidMemberOrder::getSn, sn).last("FOR UPDATE"));
-        if (order == null || amount == null || !Double.isFinite(amount) || order.getAmount().compareTo(BigDecimal.valueOf(amount)) != 0)
-            throw error("会员支付金额与订单不一致");
+        if (method == null || !List.of("WECHAT", "ALIPAY", "WALLET").contains(method)) throw error("不支持的会员支付方式");
+        PaidMemberOrder order = orders.selectOne(new LambdaQueryWrapper<PaidMemberOrder>()
+                .eq(PaidMemberOrder::getSn, sn)
+                .last("FOR UPDATE"));
+        if (order == null
+                || amount == null
+                || !Double.isFinite(amount)
+                || order.getAmount().compareTo(BigDecimal.valueOf(amount)) != 0) throw error("会员支付金额与订单不一致");
         if ("PAID".equals(order.getStatus())) return;
-        Member member = members.getOne(new LambdaQueryWrapper<Member>().eq(Member::getId, order.getMemberId()).last("FOR UPDATE"));
+        Member member = members.getOne(new LambdaQueryWrapper<Member>()
+                .eq(Member::getId, order.getMemberId())
+                .last("FOR UPDATE"));
         if (member == null) throw new ServiceException(ResultCode.USER_NOT_EXIST);
         Date now = new Date();
-        PaidMemberOrder last = orders.selectOne(new LambdaQueryWrapper<PaidMemberOrder>().eq(PaidMemberOrder::getMemberId, member.getId()).eq(PaidMemberOrder::getStatus, "PAID")
-                .orderByDesc(PaidMemberOrder::getEndTime).last("limit 1"));
+        PaidMemberOrder last = orders.selectOne(new LambdaQueryWrapper<PaidMemberOrder>()
+                .eq(PaidMemberOrder::getMemberId, member.getId())
+                .eq(PaidMemberOrder::getStatus, "PAID")
+                .orderByDesc(PaidMemberOrder::getEndTime)
+                .last("limit 1"));
         Date start = last != null && last.getEndTime().after(now) ? last.getEndTime() : now;
         order.setStatus("PAID");
         order.setPayTime(now);
@@ -330,11 +363,14 @@ public class PaidMemberServiceImpl implements PaidMemberService {
      */
     @Override
     public IPage<PaidMemberOrder> page(String memberId, String keyword, String status, PageVO page) {
-        IPage<PaidMemberOrder> result = orders.selectPage(PageUtil.initPage(page), new LambdaQueryWrapper<PaidMemberOrder>()
-                .eq(CharSequenceUtil.isNotBlank(memberId), PaidMemberOrder::getMemberId, memberId)
-                .like(CharSequenceUtil.isNotBlank(keyword), PaidMemberOrder::getMemberName, keyword)
-                .eq(CharSequenceUtil.isNotBlank(status), PaidMemberOrder::getStatus, status)
-                .orderByDesc(PaidMemberOrder::getCreateTime).orderByDesc(PaidMemberOrder::getId));
+        IPage<PaidMemberOrder> result = orders.selectPage(
+                PageUtil.initPage(page),
+                new LambdaQueryWrapper<PaidMemberOrder>()
+                        .eq(CharSequenceUtil.isNotBlank(memberId), PaidMemberOrder::getMemberId, memberId)
+                        .like(CharSequenceUtil.isNotBlank(keyword), PaidMemberOrder::getMemberName, keyword)
+                        .eq(CharSequenceUtil.isNotBlank(status), PaidMemberOrder::getStatus, status)
+                        .orderByDesc(PaidMemberOrder::getCreateTime)
+                        .orderByDesc(PaidMemberOrder::getId));
         return result;
     }
 
@@ -348,11 +384,19 @@ public class PaidMemberServiceImpl implements PaidMemberService {
      */
     @Override
     public BigDecimal discount(PaidMemberSetting config, GoodsSku sku) {
-        boolean storeAllowed = "CUSTOM".equals(config.getStoreScope()) ? config.getStoreIds().contains(sku.getStoreId())
-                : Optional.ofNullable(stores.getById(sku.getStoreId())).map(Store::getSelfOperated).orElse(false);
+        boolean storeAllowed = "CUSTOM".equals(config.getStoreScope())
+                ? config.getStoreIds().contains(sku.getStoreId())
+                : Optional.ofNullable(stores.getById(sku.getStoreId()))
+                        .map(Store::getSelfOperated)
+                        .orElse(false);
         if (!storeAllowed || !"PHYSICAL_GOODS".equals(sku.getGoodsType())) return null;
-        return "ALL".equals(config.getDiscountMode()) ? config.getDiscount()
-                : config.getGoodsRules().stream().filter(rule -> sku.getId().equals(rule.getSkuId())).map(PaidMemberSetting.GoodsRule::getDiscount).findFirst().orElse(null);
+        return "ALL".equals(config.getDiscountMode())
+                ? config.getDiscount()
+                : config.getGoodsRules().stream()
+                        .filter(rule -> sku.getId().equals(rule.getSkuId()))
+                        .map(PaidMemberSetting.GoodsRule::getDiscount)
+                        .findFirst()
+                        .orElse(null);
     }
 
     /**
@@ -374,10 +418,22 @@ public class PaidMemberServiceImpl implements PaidMemberService {
         if (active == null && !Boolean.TRUE.equals(config.getEnabled())) return result;
         for (GoodsSku sku : skuIds.isEmpty() ? List.<GoodsSku>of() : skus.listByIds(skuIds)) {
             BigDecimal discount = discount(config, sku);
-            if (discount == null || discount.compareTo(BigDecimal.TEN) >= 0 || Boolean.TRUE.equals(sku.getPromotionFlag()) || !"UPPER".equals(sku.getMarketEnable()) || !"PASS".equals(sku.getAuthFlag()))
-                continue;
-            result.put(sku.getId(), Map.of("price", PaidMemberRules.price(BigDecimal.valueOf(sku.getPrice()), discount), "discount", discount, "eligible", active != null,
-                    "label", Objects.toString(displayConfig.getPriceLabel(), "")));
+            if (discount == null
+                    || discount.compareTo(BigDecimal.TEN) >= 0
+                    || Boolean.TRUE.equals(sku.getPromotionFlag())
+                    || !"UPPER".equals(sku.getMarketEnable())
+                    || !"PASS".equals(sku.getAuthFlag())) continue;
+            result.put(
+                    sku.getId(),
+                    Map.of(
+                            "price",
+                            PaidMemberRules.price(BigDecimal.valueOf(sku.getPrice()), discount),
+                            "discount",
+                            discount,
+                            "eligible",
+                            active != null,
+                            "label",
+                            Objects.toString(displayConfig.getPriceLabel(), "")));
         }
         return result;
     }
@@ -391,10 +447,13 @@ public class PaidMemberServiceImpl implements PaidMemberService {
     @Override
     public List<PaidMemberOrder> activeOrders(String cursor) {
         Date now = new Date();
-        return orders.selectList(new LambdaQueryWrapper<PaidMemberOrder>().eq(PaidMemberOrder::getStatus, "PAID")
-                .le(PaidMemberOrder::getStartTime, now).gt(PaidMemberOrder::getEndTime, now)
+        return orders.selectList(new LambdaQueryWrapper<PaidMemberOrder>()
+                .eq(PaidMemberOrder::getStatus, "PAID")
+                .le(PaidMemberOrder::getStartTime, now)
+                .gt(PaidMemberOrder::getEndTime, now)
                 .gt(CharSequenceUtil.isNotBlank(cursor), PaidMemberOrder::getId, cursor)
-                .orderByAsc(PaidMemberOrder::getId).last("limit 200"));
+                .orderByAsc(PaidMemberOrder::getId)
+                .last("limit 200"));
     }
 
     /**
@@ -417,7 +476,10 @@ public class PaidMemberServiceImpl implements PaidMemberService {
     @Override
     public boolean isActive(PaidMemberOrder order) {
         Date now = new Date();
-        return order != null && "PAID".equals(order.getStatus()) && !order.getStartTime().after(now) && order.getEndTime().after(now);
+        return order != null
+                && "PAID".equals(order.getStatus())
+                && !order.getStartTime().after(now)
+                && order.getEndTime().after(now);
     }
 
     /**
@@ -431,7 +493,9 @@ public class PaidMemberServiceImpl implements PaidMemberService {
     @Override
     public boolean isBenefitEligible(String memberId, String orderId, String benefitId) {
         var order = orders.selectById(orderId);
-        return isActive(order) && order.getMemberId().equals(memberId) && snapshot(order).getBenefitIds().contains(benefitId)
+        return isActive(order)
+                && order.getMemberId().equals(memberId)
+                && snapshot(order).getBenefitIds().contains(benefitId)
                 && benefits.listByIdList(List.of(benefitId), true).size() == 1;
     }
 

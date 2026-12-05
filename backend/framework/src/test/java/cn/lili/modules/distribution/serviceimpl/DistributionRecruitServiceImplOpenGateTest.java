@@ -1,5 +1,11 @@
 package cn.lili.modules.distribution.serviceimpl;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.when;
+
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
@@ -11,15 +17,9 @@ import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 import org.springframework.test.util.ReflectionTestUtils;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.mockStatic;
-import static org.mockito.Mockito.when;
-
 /**
  * 分销总闸 isOpen：与通道 22009/22010 分开，只断言 22000。
- * 
+ *
  * @author Mike
  * @date 2026-09-13
  */
@@ -30,7 +30,8 @@ class DistributionRecruitServiceImplOpenGateTest {
      */
     @Test
     void submitApplication_throwsDistributionCloseWhenIsOpenFalse() {
-        DistributionRecruitServiceImpl service = new DistributionRecruitServiceImpl();
+        DistributionRecruitServiceImpl service = new DistributionRecruitServiceImpl(
+                null, null, null, null, null, null, null, null, null, null, null, null);
         injectClosedDistribution(service);
 
         AuthUser user = new AuthUser();
@@ -49,7 +50,8 @@ class DistributionRecruitServiceImplOpenGateTest {
      */
     @Test
     void getRecruitPage_throwsDistributionCloseWhenIsOpenFalse() {
-        DistributionRecruitServiceImpl service = new DistributionRecruitServiceImpl();
+        DistributionRecruitServiceImpl service = new DistributionRecruitServiceImpl(
+                null, null, null, null, null, null, null, null, null, null, null, null);
         injectClosedDistribution(service);
 
         assertThatThrownBy(service::getRecruitPage)
@@ -62,7 +64,8 @@ class DistributionRecruitServiceImplOpenGateTest {
      */
     @Test
     void getConditionProgress_throwsDistributionCloseWhenIsOpenFalse() {
-        DistributionRecruitServiceImpl service = new DistributionRecruitServiceImpl();
+        DistributionRecruitServiceImpl service = new DistributionRecruitServiceImpl(
+                null, null, null, null, null, null, null, null, null, null, null, null);
         injectClosedDistribution(service);
 
         assertThatThrownBy(() -> service.getConditionProgress("M1"))

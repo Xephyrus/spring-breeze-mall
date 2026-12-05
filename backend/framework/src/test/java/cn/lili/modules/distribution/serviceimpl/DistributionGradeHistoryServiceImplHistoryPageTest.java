@@ -1,5 +1,12 @@
 package cn.lili.modules.distribution.serviceimpl;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.when;
+
 import cn.lili.modules.distribution.entity.dos.Distribution;
 import cn.lili.modules.distribution.entity.dos.DistributionGradeHistory;
 import cn.lili.modules.distribution.entity.dto.DistributionGradeHistorySearchParams;
@@ -11,22 +18,14 @@ import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import java.math.BigDecimal;
+import java.util.Date;
+import java.util.List;
 import org.apache.ibatis.builder.MapperBuilderAssistant;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
-
-import java.math.BigDecimal;
-import java.util.Date;
-import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doReturn;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.spy;
-import static org.mockito.Mockito.when;
 
 /**
  * 后台等级历史分页能读出 refreshGrade 写入的快照。
@@ -55,7 +54,7 @@ class DistributionGradeHistoryServiceImplHistoryPageTest {
      */
     @BeforeEach
     void setUp() {
-        service = spy(new DistributionGradeHistoryServiceImpl());
+        service = spy(new DistributionGradeHistoryServiceImpl(null, null, null));
         distributionMapper = mock(DistributionMapper.class);
         distributionGradeService = mock(DistributionGradeService.class);
         ReflectionTestUtils.setField(service, "distributionMapper", distributionMapper);

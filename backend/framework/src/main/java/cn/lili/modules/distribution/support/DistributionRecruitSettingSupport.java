@@ -2,9 +2,9 @@ package cn.lili.modules.distribution.support;
 
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.IdUtil;
-import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.modules.distribution.entity.enums.DistributionRecruitFieldTypeEnum;
 import cn.lili.modules.distribution.entity.enums.RecruitApplyModeEnum;
 import cn.lili.modules.distribution.entity.enums.RecruitJoinConditionTypeEnum;
@@ -13,13 +13,12 @@ import cn.lili.modules.system.entity.dto.DistributionRecruitFieldSetting;
 import cn.lili.modules.system.entity.dto.DistributionRecruitSetting;
 import cn.lili.modules.system.entity.enums.SettingEnum;
 import cn.lili.modules.system.service.SettingService;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
-
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 分销招募设置读写（li_setting）
@@ -28,14 +27,14 @@ import java.util.List;
  * @since 2026-07-28
  */
 @Component
+@RequiredArgsConstructor
 public class DistributionRecruitSettingSupport {
 
     public static final String SETTING_KEY = SettingEnum.DISTRIBUTION_RECRUIT_SETTING.name();
 
     private static final int MAX_RECRUIT_FIELDS = 5;
 
-    @Autowired
-    private SettingService settingService;
+    private final SettingService settingService;
 
     /**
      * 读取招募设置，不存在时返回默认配置。
@@ -45,7 +44,8 @@ public class DistributionRecruitSettingSupport {
         if (setting == null || CharSequenceUtil.isBlank(setting.getSettingValue())) {
             return DistributionRecruitSetting.defaultSetting();
         }
-        DistributionRecruitSetting value = JsonUtil.parseObject(setting.getSettingValue(), DistributionRecruitSetting.class);
+        DistributionRecruitSetting value =
+                JsonUtil.parseObject(setting.getSettingValue(), DistributionRecruitSetting.class);
         if (value == null) {
             return DistributionRecruitSetting.defaultSetting();
         }
@@ -65,8 +65,7 @@ public class DistributionRecruitSettingSupport {
         normalize(incoming);
         DistributionRecruitSetting existing = readSettingRaw();
         // 每次保存递增方案版本，便于前端感知配置变更
-        int nextVersion = existing == null || existing.getPlanVersion() == null
-                ? 1 : existing.getPlanVersion() + 1;
+        int nextVersion = existing == null || existing.getPlanVersion() == null ? 1 : existing.getPlanVersion() + 1;
         incoming.setPlanVersion(nextVersion);
 
         Setting entity = settingService.getById(SETTING_KEY);
@@ -104,8 +103,8 @@ public class DistributionRecruitSettingSupport {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "请选择指定商品");
         }
         if (requireSelfPurchaseAmount) {
-            BigDecimal amount = setting.getMinSelfPurchaseAmount() == null
-                    ? BigDecimal.ZERO : setting.getMinSelfPurchaseAmount();
+            BigDecimal amount =
+                    setting.getMinSelfPurchaseAmount() == null ? BigDecimal.ZERO : setting.getMinSelfPurchaseAmount();
             if (amount.compareTo(new BigDecimal("0.01")) < 0) {
                 throw new ServiceException(ResultCode.PARAMS_ERROR, "自购金额最低设置为0.01元");
             }

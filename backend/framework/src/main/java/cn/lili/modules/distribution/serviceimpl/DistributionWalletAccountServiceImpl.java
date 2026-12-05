@@ -10,12 +10,11 @@ import cn.lili.modules.distribution.service.DistributionService;
 import cn.lili.modules.distribution.service.DistributionWalletAccountService;
 import cn.lili.modules.distribution.util.DistributionCommissionCalculator;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import java.math.BigDecimal;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.math.BigDecimal;
 
 /**
  * 分销钱包账户服务实现
@@ -24,54 +23,95 @@ import java.math.BigDecimal;
  */
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class DistributionWalletAccountServiceImpl implements DistributionWalletAccountService {
 
-    @Autowired
-    private DistributionService distributionService;
+    private final DistributionService distributionService;
 
-    @Autowired
-    private DistributionWalletLogMapper distributionWalletLogMapper;
+    private final DistributionWalletLogMapper distributionWalletLogMapper;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void freezeCommission(String distributionId, BigDecimal amount, String bizSn, String idempotentKey, String remark) {
-        mutateWallet(distributionId, amount, bizSn, idempotentKey, remark,
-                DistributionWalletLogTypeEnum.COMMISSION_FREEZE, WalletMutation.FREEZE_COMMISSION);
+    public void freezeCommission(
+            String distributionId, BigDecimal amount, String bizSn, String idempotentKey, String remark) {
+        mutateWallet(
+                distributionId,
+                amount,
+                bizSn,
+                idempotentKey,
+                remark,
+                DistributionWalletLogTypeEnum.COMMISSION_FREEZE,
+                WalletMutation.FREEZE_COMMISSION);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void settleCommission(String distributionId, BigDecimal amount, String bizSn, String idempotentKey, String remark) {
-        mutateWallet(distributionId, amount, bizSn, idempotentKey, remark,
-                DistributionWalletLogTypeEnum.COMMISSION_SETTLE, WalletMutation.SETTLE_COMMISSION);
+    public void settleCommission(
+            String distributionId, BigDecimal amount, String bizSn, String idempotentKey, String remark) {
+        mutateWallet(
+                distributionId,
+                amount,
+                bizSn,
+                idempotentKey,
+                remark,
+                DistributionWalletLogTypeEnum.COMMISSION_SETTLE,
+                WalletMutation.SETTLE_COMMISSION);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void refundCommission(String distributionId, BigDecimal amount, String bizSn, String idempotentKey, String remark) {
-        mutateWallet(distributionId, amount, bizSn, idempotentKey, remark,
-                DistributionWalletLogTypeEnum.COMMISSION_REFUND, WalletMutation.REFUND_COMMISSION);
+    public void refundCommission(
+            String distributionId, BigDecimal amount, String bizSn, String idempotentKey, String remark) {
+        mutateWallet(
+                distributionId,
+                amount,
+                bizSn,
+                idempotentKey,
+                remark,
+                DistributionWalletLogTypeEnum.COMMISSION_REFUND,
+                WalletMutation.REFUND_COMMISSION);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void applyWithdraw(String distributionId, BigDecimal amount, String bizSn, String idempotentKey, String remark) {
-        mutateWallet(distributionId, amount, bizSn, idempotentKey, remark,
-                DistributionWalletLogTypeEnum.WITHDRAW_APPLY, WalletMutation.APPLY_WITHDRAW);
+    public void applyWithdraw(
+            String distributionId, BigDecimal amount, String bizSn, String idempotentKey, String remark) {
+        mutateWallet(
+                distributionId,
+                amount,
+                bizSn,
+                idempotentKey,
+                remark,
+                DistributionWalletLogTypeEnum.WITHDRAW_APPLY,
+                WalletMutation.APPLY_WITHDRAW);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void approveWithdraw(String distributionId, BigDecimal amount, String bizSn, String idempotentKey, String remark) {
-        mutateWallet(distributionId, amount, bizSn, idempotentKey, remark,
-                DistributionWalletLogTypeEnum.WITHDRAW_APPROVE, WalletMutation.APPROVE_WITHDRAW);
+    public void approveWithdraw(
+            String distributionId, BigDecimal amount, String bizSn, String idempotentKey, String remark) {
+        mutateWallet(
+                distributionId,
+                amount,
+                bizSn,
+                idempotentKey,
+                remark,
+                DistributionWalletLogTypeEnum.WITHDRAW_APPROVE,
+                WalletMutation.APPROVE_WITHDRAW);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void rejectWithdraw(String distributionId, BigDecimal amount, String bizSn, String idempotentKey, String remark) {
-        mutateWallet(distributionId, amount, bizSn, idempotentKey, remark,
-                DistributionWalletLogTypeEnum.WITHDRAW_REJECT, WalletMutation.REJECT_WITHDRAW);
+    public void rejectWithdraw(
+            String distributionId, BigDecimal amount, String bizSn, String idempotentKey, String remark) {
+        mutateWallet(
+                distributionId,
+                amount,
+                bizSn,
+                idempotentKey,
+                remark,
+                DistributionWalletLogTypeEnum.WITHDRAW_REJECT,
+                WalletMutation.REJECT_WITHDRAW);
     }
 
     /**
@@ -85,8 +125,14 @@ public class DistributionWalletAccountServiceImpl implements DistributionWalletA
      * @param logType        流水类型
      * @param mutation       变动策略
      */
-    private void mutateWallet(String distributionId, BigDecimal amount, String bizSn, String idempotentKey, String remark,
-                              DistributionWalletLogTypeEnum logType, WalletMutation mutation) {
+    private void mutateWallet(
+            String distributionId,
+            BigDecimal amount,
+            String bizSn,
+            String idempotentKey,
+            String remark,
+            DistributionWalletLogTypeEnum logType,
+            WalletMutation mutation) {
         BigDecimal changeAmount = DistributionCommissionCalculator.toMoney(amount);
         if (changeAmount.compareTo(BigDecimal.ZERO) <= 0) {
             throw new ServiceException(ResultCode.ERROR);
@@ -124,7 +170,8 @@ public class DistributionWalletAccountServiceImpl implements DistributionWalletA
      */
     private boolean existsIdempotent(String idempotentKey) {
         return distributionWalletLogMapper.selectCount(new LambdaQueryWrapper<DistributionWalletLog>()
-                .eq(DistributionWalletLog::getIdempotentKey, idempotentKey)) > 0;
+                        .eq(DistributionWalletLog::getIdempotentKey, idempotentKey))
+                > 0;
     }
 
     /**
@@ -139,8 +186,15 @@ public class DistributionWalletAccountServiceImpl implements DistributionWalletA
      * @param idempotentKey  幂等键
      * @param remark         备注
      */
-    private void saveLog(String distributionId, DistributionWalletLogTypeEnum logType, String bizSn, BigDecimal changeAmount,
-                         WalletSnapshot before, WalletSnapshot after, String idempotentKey, String remark) {
+    private void saveLog(
+            String distributionId,
+            DistributionWalletLogTypeEnum logType,
+            String bizSn,
+            BigDecimal changeAmount,
+            WalletSnapshot before,
+            WalletSnapshot after,
+            String idempotentKey,
+            String remark) {
         DistributionWalletLog walletLog = new DistributionWalletLog();
         walletLog.setDistributionId(distributionId);
         walletLog.setBizType(logType.name());
@@ -196,7 +250,11 @@ public class DistributionWalletAccountServiceImpl implements DistributionWalletA
          * @param withdrawalFrozen 提现冻结金额
          * @param withdrawnTotal   累计已提现金额
          */
-        private WalletSnapshot(BigDecimal canRebate, BigDecimal commissionFrozen, BigDecimal withdrawalFrozen, BigDecimal withdrawnTotal) {
+        private WalletSnapshot(
+                BigDecimal canRebate,
+                BigDecimal commissionFrozen,
+                BigDecimal withdrawalFrozen,
+                BigDecimal withdrawnTotal) {
             this.canRebate = canRebate;
             this.commissionFrozen = commissionFrozen;
             this.withdrawalFrozen = withdrawalFrozen;
@@ -214,8 +272,7 @@ public class DistributionWalletAccountServiceImpl implements DistributionWalletA
                     DistributionCommissionCalculator.toMoney(decimal(distribution.getCanRebate())),
                     DistributionCommissionCalculator.toMoney(decimal(distribution.getCommissionFrozen())),
                     DistributionCommissionCalculator.toMoney(decimal(distribution.getWithdrawalFrozen())),
-                    DistributionCommissionCalculator.toMoney(decimal(distribution.getWithdrawnTotal()))
-            );
+                    DistributionCommissionCalculator.toMoney(decimal(distribution.getWithdrawnTotal())));
         }
     }
 
@@ -224,8 +281,10 @@ public class DistributionWalletAccountServiceImpl implements DistributionWalletA
             @Override
             void apply(Distribution distribution, BigDecimal amount) {
                 // 佣金冻结：待结算增加，累计收益同步增加
-                distribution.setCommissionFrozen(add(distribution.getCommissionFrozen(), amount).doubleValue());
-                distribution.setRebateTotal(add(distribution.getRebateTotal(), amount).doubleValue());
+                distribution.setCommissionFrozen(
+                        add(distribution.getCommissionFrozen(), amount).doubleValue());
+                distribution.setRebateTotal(
+                        add(distribution.getRebateTotal(), amount).doubleValue());
             }
         },
         SETTLE_COMMISSION {
@@ -235,8 +294,10 @@ public class DistributionWalletAccountServiceImpl implements DistributionWalletA
                 if (decimal(distribution.getCommissionFrozen()).compareTo(amount) < 0) {
                     throw new ServiceException(ResultCode.ERROR);
                 }
-                distribution.setCommissionFrozen(subtract(distribution.getCommissionFrozen(), amount).doubleValue());
-                distribution.setCanRebate(add(distribution.getCanRebate(), amount).doubleValue());
+                distribution.setCommissionFrozen(
+                        subtract(distribution.getCommissionFrozen(), amount).doubleValue());
+                distribution.setCanRebate(
+                        add(distribution.getCanRebate(), amount).doubleValue());
             }
         },
         REFUND_COMMISSION {
@@ -245,13 +306,16 @@ public class DistributionWalletAccountServiceImpl implements DistributionWalletA
                 // 佣金退回：优先扣减冻结，不足部分从可提现余额扣除
                 BigDecimal commissionFrozen = decimal(distribution.getCommissionFrozen());
                 if (commissionFrozen.compareTo(amount) >= 0) {
-                    distribution.setCommissionFrozen(subtract(distribution.getCommissionFrozen(), amount).doubleValue());
+                    distribution.setCommissionFrozen(
+                            subtract(distribution.getCommissionFrozen(), amount).doubleValue());
                 } else {
                     BigDecimal remain = amount.subtract(commissionFrozen);
                     distribution.setCommissionFrozen(0D);
-                    distribution.setCanRebate(subtract(distribution.getCanRebate(), remain).doubleValue());
+                    distribution.setCanRebate(
+                            subtract(distribution.getCanRebate(), remain).doubleValue());
                 }
-                distribution.setRebateTotal(subtract(distribution.getRebateTotal(), amount).doubleValue());
+                distribution.setRebateTotal(
+                        subtract(distribution.getRebateTotal(), amount).doubleValue());
             }
         },
         APPLY_WITHDRAW {
@@ -261,7 +325,8 @@ public class DistributionWalletAccountServiceImpl implements DistributionWalletA
                 if (decimal(distribution.getCanRebate()).compareTo(amount) < 0) {
                     throw new ServiceException(ResultCode.WALLET_WITHDRAWAL_INSUFFICIENT);
                 }
-                distribution.setCanRebate(subtract(distribution.getCanRebate(), amount).doubleValue());
+                distribution.setCanRebate(
+                        subtract(distribution.getCanRebate(), amount).doubleValue());
                 distribution.setWithdrawalFrozen(add(distribution.getWithdrawalFrozen(), amount));
             }
         },
@@ -284,7 +349,8 @@ public class DistributionWalletAccountServiceImpl implements DistributionWalletA
                     throw new ServiceException(ResultCode.ERROR);
                 }
                 distribution.setWithdrawalFrozen(subtract(distribution.getWithdrawalFrozen(), amount));
-                distribution.setCanRebate(add(distribution.getCanRebate(), amount).doubleValue());
+                distribution.setCanRebate(
+                        add(distribution.getCanRebate(), amount).doubleValue());
             }
         };
 

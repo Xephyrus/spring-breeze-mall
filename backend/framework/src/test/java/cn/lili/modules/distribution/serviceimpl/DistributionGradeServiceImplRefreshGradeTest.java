@@ -1,19 +1,5 @@
 package cn.lili.modules.distribution.serviceimpl;
 
-import cn.lili.modules.distribution.entity.dos.Distribution;
-import cn.lili.modules.distribution.entity.dos.DistributionGrade;
-import cn.lili.modules.distribution.entity.dos.DistributionGradeHistory;
-import cn.lili.modules.distribution.mapper.DistributionGradeHistoryMapper;
-import cn.lili.modules.distribution.mapper.DistributionMapper;
-import cn.lili.modules.distribution.support.DistributionGradeReferenceSupport;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
-import org.springframework.test.util.ReflectionTestUtils;
-
-import java.math.BigDecimal;
-import java.util.List;
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doNothing;
@@ -23,6 +9,19 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+
+import cn.lili.modules.distribution.entity.dos.Distribution;
+import cn.lili.modules.distribution.entity.dos.DistributionGrade;
+import cn.lili.modules.distribution.entity.dos.DistributionGradeHistory;
+import cn.lili.modules.distribution.mapper.DistributionGradeHistoryMapper;
+import cn.lili.modules.distribution.mapper.DistributionMapper;
+import cn.lili.modules.distribution.support.DistributionGradeReferenceSupport;
+import java.math.BigDecimal;
+import java.util.List;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.springframework.test.util.ReflectionTestUtils;
 
 /**
  * 业绩达标时 refreshGrade 写入等级历史。
@@ -42,7 +41,7 @@ class DistributionGradeServiceImplRefreshGradeTest {
      */
     @BeforeEach
     void setUp() {
-        service = spy(new DistributionGradeServiceImpl());
+        service = spy(new DistributionGradeServiceImpl(null, null, null));
         distributionMapper = mock(DistributionMapper.class);
         gradeHistoryMapper = mock(DistributionGradeHistoryMapper.class);
         gradeReferenceSupport = mock(DistributionGradeReferenceSupport.class);
@@ -77,7 +76,8 @@ class DistributionGradeServiceImplRefreshGradeTest {
         // 销售额 1000 达到银牌门槛 500
         service.refreshGrade("D1");
 
-        ArgumentCaptor<DistributionGradeHistory> historyCaptor = ArgumentCaptor.forClass(DistributionGradeHistory.class);
+        ArgumentCaptor<DistributionGradeHistory> historyCaptor =
+                ArgumentCaptor.forClass(DistributionGradeHistory.class);
         verify(gradeHistoryMapper).insert(historyCaptor.capture());
         DistributionGradeHistory history = historyCaptor.getValue();
         assertThat(history.getDistributionId()).isEqualTo("D1");

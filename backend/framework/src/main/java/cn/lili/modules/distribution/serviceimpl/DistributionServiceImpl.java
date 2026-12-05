@@ -41,15 +41,14 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import jakarta.servlet.http.HttpServletResponse;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 分销员接口实现，管理维护、导出及推广组件均为必需依赖，不在业务入口手动创建支持类
@@ -58,39 +57,33 @@ import java.util.Optional;
  * @since 2020-03-14 23:04:56
  */
 @Service
-public class DistributionServiceImpl extends ServiceImpl<DistributionMapper, Distribution> implements DistributionService {
+@RequiredArgsConstructor
+public class DistributionServiceImpl extends ServiceImpl<DistributionMapper, Distribution>
+        implements DistributionService {
 
-    @Autowired
-    private MemberService memberService;
-    @Autowired
-    private DistributionCustomerRelationService customerRelationService;
-    @Autowired
-    private DistributionRecruitService recruitService;
-    @Autowired
-    private DistributionGradeService gradeService;
-    @Autowired
-    private DistributionMemberSupport distributionMemberSupport;
-    @Autowired
-    private DistributionSettingSupport distributionSettingSupport;
-    @Autowired
-    private DistributionParentBindSupport distributionParentBindSupport;
-    @Autowired
-    private DistributionMemberAdminSupport distributionMemberAdminSupport;
-    @Autowired
-    private DistributionMemberExportSupport distributionMemberExportSupport;
-    @Autowired
-    private DistributionPromotionSupport distributionPromotionSupport;
+    private final MemberService memberService;
+    private final DistributionCustomerRelationService customerRelationService;
+    private final DistributionRecruitService recruitService;
+    private final DistributionGradeService gradeService;
+    private final DistributionMemberSupport distributionMemberSupport;
+    private final DistributionSettingSupport distributionSettingSupport;
+    private final DistributionParentBindSupport distributionParentBindSupport;
+    private final DistributionMemberAdminSupport distributionMemberAdminSupport;
+    private final DistributionMemberExportSupport distributionMemberExportSupport;
+    private final DistributionPromotionSupport distributionPromotionSupport;
 
     @Override
     public IPage<Distribution> distributionPage(DistributionSearchParams distributionSearchParams, PageVO page) {
-        return distributionMemberAdminSupport.buildMemberQueryWrapper(this, distributionSearchParams)
+        return distributionMemberAdminSupport
+                .buildMemberQueryWrapper(this, distributionSearchParams)
                 .map(queryWrapper -> this.page(PageUtil.initPage(page), queryWrapper))
                 .orElseGet(() -> new Page<>(page.getPageNumber(), page.getPageSize(), 0));
     }
 
     @Override
     public Distribution getDistribution() {
-        return this.getOne(new LambdaQueryWrapper<Distribution>().eq(Distribution::getMemberId, UserContext.getCurrentUser().getId()));
+        return this.getOne(new LambdaQueryWrapper<Distribution>()
+                .eq(Distribution::getMemberId, UserContext.getCurrentUser().getId()));
     }
 
     @Override
@@ -108,7 +101,8 @@ public class DistributionServiceImpl extends ServiceImpl<DistributionMapper, Dis
             if (pendingApplication != null) {
                 boolean pass = DistributionStatusEnum.PASS.name().equals(status);
                 String operatorId = UserContext.getCurrentUser() == null
-                        ? null : UserContext.getCurrentUser().getId();
+                        ? null
+                        : UserContext.getCurrentUser().getId();
                 String remark = pass ? "审核通过" : "审核拒绝";
                 recruitService.auditApplication(pendingApplication.getId(), pass, remark, operatorId);
                 return true;
@@ -121,8 +115,7 @@ public class DistributionServiceImpl extends ServiceImpl<DistributionMapper, Dis
                 }
                 gradeService.assignBaseGradeIfAbsent(distribution);
                 // 审核通过时按配置绑定上级分销员
-                bindParentOnAuditPass(distribution.getId(), null,
-                        getBoundDistributorId(distribution.getMemberId()));
+                bindParentOnAuditPass(distribution.getId(), null, getBoundDistributorId(distribution.getMemberId()));
             } else {
                 distribution.setDistributionStatus(DistributionStatusEnum.REFUSE.name());
             }
@@ -204,8 +197,8 @@ public class DistributionServiceImpl extends ServiceImpl<DistributionMapper, Dis
 
     @Override
     public boolean isRetreated(String memberId) {
-        Distribution distribution = this.getOne(new LambdaQueryWrapper<Distribution>()
-                .eq(Distribution::getMemberId, memberId));
+        Distribution distribution =
+                this.getOne(new LambdaQueryWrapper<Distribution>().eq(Distribution::getMemberId, memberId));
         return distribution != null
                 && DistributionStatusEnum.RETREAT.name().equals(distribution.getDistributionStatus());
     }
@@ -216,8 +209,10 @@ public class DistributionServiceImpl extends ServiceImpl<DistributionMapper, Dis
             recruitService.syncPendingApplyDistributions();
         }
         IPage<Distribution> distributionPage = distributionPage(distributionSearchParams, page);
-        Page<DistributionMemberVO> result = new Page<>(distributionPage.getCurrent(), distributionPage.getSize(), distributionPage.getTotal());
-        result.setRecords(distributionPage.getRecords().stream().map(this::toMemberVO).toList());
+        Page<DistributionMemberVO> result =
+                new Page<>(distributionPage.getCurrent(), distributionPage.getSize(), distributionPage.getTotal());
+        result.setRecords(
+                distributionPage.getRecords().stream().map(this::toMemberVO).toList());
         return result;
     }
 
@@ -233,7 +228,8 @@ public class DistributionServiceImpl extends ServiceImpl<DistributionMapper, Dis
         if (distribution == null) {
             throw new ServiceException(ResultCode.DISTRIBUTION_NOT_EXIST);
         }
-        String nickname = updateDTO.getNickname() == null ? null : updateDTO.getNickname().trim();
+        String nickname =
+                updateDTO.getNickname() == null ? null : updateDTO.getNickname().trim();
         if (StringUtils.isEmpty(nickname)) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "昵称不能为空");
         }
@@ -255,13 +251,16 @@ public class DistributionServiceImpl extends ServiceImpl<DistributionMapper, Dis
 
         if (updateDTO.getInviterMobile() != null) {
             String inviterMobile = updateDTO.getInviterMobile().trim();
-            String operatorId = UserContext.getCurrentUser() == null ? null : UserContext.getCurrentUser().getId();
+            String operatorId = UserContext.getCurrentUser() == null
+                    ? null
+                    : UserContext.getCurrentUser().getId();
             if (StringUtils.isEmpty(inviterMobile)) {
                 String oldParentId = distribution.getParentDistributionId();
                 updateParentByAdmin(id, null);
                 distribution.setParentDistributionId(null);
                 if (member != null && StringUtils.isNotEmpty(oldParentId) && customerRelationService != null) {
-                    DistributionCustomerRelation customerRelation = customerRelationService.getActiveRelation(member.getId());
+                    DistributionCustomerRelation customerRelation =
+                            customerRelationService.getActiveRelation(member.getId());
                     if (customerRelation != null && oldParentId.equals(customerRelation.getDistributionId())) {
                         customerRelationService.adminUnbind(member.getId(), "后台编辑分销员清除邀请人", operatorId);
                     }
@@ -270,7 +269,8 @@ public class DistributionServiceImpl extends ServiceImpl<DistributionMapper, Dis
                 if (member != null && inviterMobile.equals(member.getMobile())) {
                     throw new ServiceException(ResultCode.PARAMS_ERROR, "邀请人不能是本人");
                 }
-                String parentDistributionId = distributionMemberAdminSupport.resolveDistributionIdByMobile(this, inviterMobile);
+                String parentDistributionId =
+                        distributionMemberAdminSupport.resolveDistributionIdByMobile(this, inviterMobile);
                 distributionMemberAdminSupport.validateInviteCycle(this, id, parentDistributionId);
                 updateParentByAdmin(id, parentDistributionId);
                 distribution.setParentDistributionId(parentDistributionId);
@@ -303,7 +303,8 @@ public class DistributionServiceImpl extends ServiceImpl<DistributionMapper, Dis
         if (DistributionStatusEnum.APPLY.name().equals(distributionSearchParams.getDistributionStatus())) {
             recruitService.syncPendingApplyDistributions();
         }
-        List<Distribution> distributions = distributionMemberAdminSupport.buildMemberQueryWrapper(this, distributionSearchParams)
+        List<Distribution> distributions = distributionMemberAdminSupport
+                .buildMemberQueryWrapper(this, distributionSearchParams)
                 .map(this::list)
                 .orElse(Collections.emptyList());
         distributionMemberExportSupport.exportMembers(this, this.baseMapper, response, distributions);
@@ -379,5 +380,4 @@ public class DistributionServiceImpl extends ServiceImpl<DistributionMapper, Dis
     private void syncInviteCountAndGrade(String distributionId) {
         distributionParentBindSupport.syncInviteCountAndGrade(distributionId);
     }
-
 }

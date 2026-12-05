@@ -17,24 +17,22 @@ import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
-import org.springframework.beans.factory.annotation.Autowired;
+import java.util.Date;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.Date;
 
 /**
  * 会员分享记录业务层实现
  */
 @Service
-public class MemberShareLogServiceImpl extends ServiceImpl<MemberShareLogMapper, MemberShareLog> implements MemberShareLogService {
+@RequiredArgsConstructor
+public class MemberShareLogServiceImpl extends ServiceImpl<MemberShareLogMapper, MemberShareLog>
+        implements MemberShareLogService {
 
-    @Autowired
-    private MemberService memberService;
-    @Autowired
-    private MemberExperienceService memberExperienceService;
-    @Autowired
-    private MemberExperienceLogMapper memberExperienceLogMapper;
+    private final MemberService memberService;
+    private final MemberExperienceService memberExperienceService;
+    private final MemberExperienceLogMapper memberExperienceLogMapper;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -46,7 +44,8 @@ public class MemberShareLogServiceImpl extends ServiceImpl<MemberShareLogMapper,
         // 优先使用业务主键作为经验值幂等bizId，避免同一业务重复发放
         String experienceBizId = CharSequenceUtil.isNotBlank(relatedId) ? relatedId : null;
         if (CharSequenceUtil.isNotBlank(experienceBizId)) {
-            Long count = memberExperienceLogMapper.countByMemberRuleAndBiz(memberId, ExperienceRuleEnum.SHARE.name(), experienceBizId);
+            Long count = memberExperienceLogMapper.countByMemberRuleAndBiz(
+                    memberId, ExperienceRuleEnum.SHARE.name(), experienceBizId);
             if (count != null && count > 0) {
                 return;
             }
@@ -62,12 +61,7 @@ public class MemberShareLogServiceImpl extends ServiceImpl<MemberShareLogMapper,
         }
 
         // 基于分享记录发放经验值，确保可追溯与可审计
-        memberExperienceService.grantExperience(
-                memberId,
-                ExperienceRuleEnum.SHARE,
-                experienceBizId,
-                "会员分享商城页面，赠送经验值"
-        );
+        memberExperienceService.grantExperience(memberId, ExperienceRuleEnum.SHARE, experienceBizId, "会员分享商城页面，赠送经验值");
     }
 
     @Override

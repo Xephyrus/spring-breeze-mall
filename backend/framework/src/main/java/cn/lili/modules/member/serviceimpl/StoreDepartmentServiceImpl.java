@@ -7,20 +7,19 @@ import cn.lili.common.vo.SearchVO;
 import cn.lili.modules.member.entity.dos.Clerk;
 import cn.lili.modules.member.entity.dos.StoreDepartment;
 import cn.lili.modules.member.entity.vo.StoreDepartmentVO;
-import cn.lili.modules.member.mapper.StoreDepartmentMapper;
 import cn.lili.modules.member.mapper.ClerkMapper;
+import cn.lili.modules.member.mapper.StoreDepartmentMapper;
 import cn.lili.modules.member.service.StoreDepartmentRoleService;
 import cn.lili.modules.member.service.StoreDepartmentService;
 import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.util.ArrayList;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 店铺部门业务层实现
@@ -32,13 +31,13 @@ import java.util.List;
 @Slf4j
 @Service
 @Transactional(rollbackFor = Exception.class)
-public class StoreDepartmentServiceImpl extends ServiceImpl<StoreDepartmentMapper, StoreDepartment> implements StoreDepartmentService {
+@RequiredArgsConstructor
+public class StoreDepartmentServiceImpl extends ServiceImpl<StoreDepartmentMapper, StoreDepartment>
+        implements StoreDepartmentService {
 
-    @Autowired
-    private StoreDepartmentRoleService storeDepartmentRoleService;
+    private final StoreDepartmentRoleService storeDepartmentRoleService;
 
-    @Autowired
-    private ClerkMapper clerkMapper;
+    private final ClerkMapper clerkMapper;
 
     /**
      * 校验全部部门属于当前店铺且未绑定员工后，在同一事务内删除部门及部门角色关联。
@@ -49,20 +48,20 @@ public class StoreDepartmentServiceImpl extends ServiceImpl<StoreDepartmentMappe
      */
     @Override
     public void deleteByIds(List<String> ids) {
-        //校验是否有操作店铺部门权限
+        // 校验是否有操作店铺部门权限
         List<StoreDepartment> storeDepartments = this.list(new QueryWrapper<StoreDepartment>()
                 .in("id", ids)
                 .eq("store_id", UserContext.getCurrentUser().getStoreId()));
         if (storeDepartments.size() != ids.size()) {
             throw new ServiceException(ResultCode.USER_AUTHORITY_ERROR);
         }
-        //校验店员是否绑定部门
+        // 校验店员是否绑定部门
         if (clerkMapper.selectCount(new QueryWrapper<Clerk>().in("department_id", ids)) > 0) {
             throw new ServiceException(ResultCode.PERMISSION_DEPARTMENT_DELETE_ERROR);
         }
-        //删除店铺部门
+        // 删除店铺部门
         this.removeByIds(ids);
-        //删除店铺部门角色
+        // 删除店铺部门角色
         storeDepartmentRoleService.deleteByDepartment(ids);
     }
 
@@ -94,7 +93,6 @@ public class StoreDepartmentServiceImpl extends ServiceImpl<StoreDepartmentMappe
         return tree(PageUtil.initWrapper(entity, searchVO));
     }
 
-
     /**
      * 递归初始化子树
      *
@@ -114,11 +112,11 @@ public class StoreDepartmentServiceImpl extends ServiceImpl<StoreDepartmentMappe
     @Override
     public Boolean update(StoreDepartment storeDepartment) {
         StoreDepartment temp = this.getById(storeDepartment);
-        //校验部门是否存在
+        // 校验部门是否存在
         if (temp == null) {
             throw new ServiceException(ResultCode.PERMISSION_NOT_FOUND_ERROR);
         }
-        //校验店铺权限
+        // 校验店铺权限
         if (!temp.getStoreId().equals(UserContext.getCurrentUser().getStoreId())) {
             throw new ServiceException(ResultCode.USER_AUTHORITY_ERROR);
         }

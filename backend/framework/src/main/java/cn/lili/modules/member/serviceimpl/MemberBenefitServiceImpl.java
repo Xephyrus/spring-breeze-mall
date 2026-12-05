@@ -1,10 +1,10 @@
 package cn.lili.modules.member.serviceimpl;
 
 import cn.hutool.core.text.CharSequenceUtil;
-import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.enums.SwitchEnum;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.member.entity.dos.Member;
 import cn.lili.modules.member.entity.dos.MemberBenefit;
@@ -21,21 +21,19 @@ import cn.lili.modules.member.support.MemberBenefitCouponDisplaySupport;
 import cn.lili.modules.member.support.MemberBenefitGrantSupport;
 import cn.lili.modules.member.util.MemberBenefitRules;
 import cn.lili.mybatis.util.PageUtil;
-
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.support.TransactionSynchronization;
-import org.springframework.transaction.support.TransactionSynchronizationManager;
-
 import java.math.BigDecimal;
 import java.util.*;
 import java.util.stream.Stream;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 /**
  * 客户权益服务实现，负责权益配置校验、当前等级及成长进度查询、自动权益发放和失败补发。
@@ -46,28 +44,20 @@ import java.util.stream.Stream;
  */
 @Slf4j
 @Service
-public class MemberBenefitServiceImpl extends ServiceImpl<MemberBenefitMapper, MemberBenefit> implements MemberBenefitService {
+@RequiredArgsConstructor
+public class MemberBenefitServiceImpl extends ServiceImpl<MemberBenefitMapper, MemberBenefit>
+        implements MemberBenefitService {
 
-    @Autowired
-    private MemberGradeMapper memberGradeMapper;
-    @Autowired
-    private MemberService memberService;
-    @Autowired
-    private MemberGradeService memberGradeService;
-    @Autowired
-    private MemberGradeBenefitGrantMapper memberGradeBenefitGrantMapper;
-    @Autowired
-    private MemberBenefitDeliveryService deliveryService;
-    @Autowired
-    private PaidMemberService paidMembers;
-    @Autowired
-    private MemberBenefitQueryService benefitQueries;
-    @Autowired
-    private MemberBenefitConfigSupport configSupport;
-    @Autowired
-    private MemberBenefitCouponDisplaySupport couponDisplaySupport;
-    @Autowired
-    private MemberBenefitGrantSupport grantSupport;
+    private final MemberGradeMapper memberGradeMapper;
+    private final MemberService memberService;
+    private final MemberGradeService memberGradeService;
+    private final MemberGradeBenefitGrantMapper memberGradeBenefitGrantMapper;
+    private final MemberBenefitDeliveryService deliveryService;
+    private final PaidMemberService paidMembers;
+    private final MemberBenefitQueryService benefitQueries;
+    private final MemberBenefitConfigSupport configSupport;
+    private final MemberBenefitCouponDisplaySupport couponDisplaySupport;
+    private final MemberBenefitGrantSupport grantSupport;
 
     /**
      * 新增权益，默认排序为1、状态为OPEN，完成类型及扩展配置校验后保存。
@@ -246,7 +236,8 @@ public class MemberBenefitServiceImpl extends ServiceImpl<MemberBenefitMapper, M
         List<String> benefitIds = grade == null || CharSequenceUtil.isBlank(grade.getBenefitIds())
                 ? Collections.emptyList()
                 : CharSequenceUtil.splitTrim(grade.getBenefitIds(), ',').stream()
-                        .filter(CharSequenceUtil::isNotBlank).toList();
+                        .filter(CharSequenceUtil::isNotBlank)
+                        .toList();
         List<MemberBenefit> benefits = this.listByIdList(benefitIds, true);
         benefits.forEach(b -> b.setBenefitDesc(MemberBenefitRules.description(b.getBenefitDesc())));
         MemberCurrentBenefitVO result = new MemberCurrentBenefitVO();
@@ -256,20 +247,32 @@ public class MemberBenefitServiceImpl extends ServiceImpl<MemberBenefitMapper, M
         long experience = member.getExperience() == null ? 0L : Math.max(0L, member.getExperience());
         result.setExperience(experience);
         long currentThreshold = grade == null || grade.getRequiredExperience() == null
-                ? 0L : grade.getRequiredExperience().longValue();
-        MemberGrade nextGrade = grade == null ? null : memberGradeService.listForUpgrade().stream()
-                .filter(g -> SwitchEnum.OPEN.name().equals(g.getGradeState()))
-                .filter(g -> g.getRequiredExperience() != null && g.getRequiredExperience() > currentThreshold)
-                .min(Comparator.comparing(MemberGrade::getRequiredExperience)
-                        .thenComparing(MemberGrade::getId)).orElse(null);
+                ? 0L
+                : grade.getRequiredExperience().longValue();
+        MemberGrade nextGrade = grade == null
+                ? null
+                : memberGradeService.listForUpgrade().stream()
+                        .filter(g -> SwitchEnum.OPEN.name().equals(g.getGradeState()))
+                        .filter(g -> g.getRequiredExperience() != null && g.getRequiredExperience() > currentThreshold)
+                        .min(Comparator.comparing(MemberGrade::getRequiredExperience)
+                                .thenComparing(MemberGrade::getId))
+                        .orElse(null);
         result.setNextGrade(nextGrade);
         result.setHighestGrade(grade != null && nextGrade == null);
-        result.setRemainingExperience(nextGrade == null ? 0L
-                : Math.max(0L, nextGrade.getRequiredExperience().longValue() - experience));
+        result.setRemainingExperience(
+                nextGrade == null
+                        ? 0L
+                        : Math.max(0L, nextGrade.getRequiredExperience().longValue() - experience));
         long baseline = grade != null && Boolean.TRUE.equals(grade.getIsDefault()) ? 0L : currentThreshold;
-        int progress = nextGrade == null ? (grade == null ? 0 : 100)
-                : (int) Math.max(0, Math.min(100, Math.floor(
-                (experience - (double) baseline) * 100 / (nextGrade.getRequiredExperience() - baseline))));
+        int progress = nextGrade == null
+                ? (grade == null ? 0 : 100)
+                : (int) Math.max(
+                        0,
+                        Math.min(
+                                100,
+                                Math.floor((experience - (double) baseline)
+                                        * 100
+                                        / (nextGrade.getRequiredExperience() - baseline))));
         result.setUpgradeProgress(progress);
         return result;
     }
@@ -335,14 +338,13 @@ public class MemberBenefitServiceImpl extends ServiceImpl<MemberBenefitMapper, M
         if (CharSequenceUtil.isBlank(memberId) || CharSequenceUtil.isBlank(gradeId)) return;
         // 经验值事务提交后再发放，避免发放失败回滚升级，以及新事务等待会员行锁。
         if (TransactionSynchronizationManager.isSynchronizationActive()) {
-            TransactionSynchronizationManager.registerSynchronization(
-                    new TransactionSynchronization() {
-                        /** 升级事务提交后再发放，确保可读取已提交等级且不持有升级事务的客户行锁。 */
-                        @Override
-                        public void afterCommit() {
-                            deliverGradeBenefits(memberId, gradeId);
-                        }
-                    });
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                /** 升级事务提交后再发放，确保可读取已提交等级且不持有升级事务的客户行锁。 */
+                @Override
+                public void afterCommit() {
+                    deliverGradeBenefits(memberId, gradeId);
+                }
+            });
         } else {
             deliverGradeBenefits(memberId, gradeId);
         }
@@ -388,7 +390,9 @@ public class MemberBenefitServiceImpl extends ServiceImpl<MemberBenefitMapper, M
         String cursor = "";
         while (true) {
             List<Member> members = memberService.list(new LambdaQueryWrapper<Member>()
-                    .gt(Member::getId, cursor).orderByAsc(Member::getId).last("limit 200"));
+                    .gt(Member::getId, cursor)
+                    .orderByAsc(Member::getId)
+                    .last("limit 200"));
             if (members.isEmpty()) break;
             for (Member m : members) {
                 try {
@@ -407,14 +411,18 @@ public class MemberBenefitServiceImpl extends ServiceImpl<MemberBenefitMapper, M
                     .in(MemberBenefitDelivery::getStatus, "PENDING", "FAILED")
                     .lt(MemberBenefitDelivery::getAttempts, 10)
                     .gt(MemberBenefitDelivery::getId, deliveryCursor)
-                    .orderByAsc(MemberBenefitDelivery::getId).last("limit 200"));
+                    .orderByAsc(MemberBenefitDelivery::getId)
+                    .last("limit 200"));
             if (pending.isEmpty()) break;
             for (var record : pending) {
                 try {
                     var current = getCurrentMemberBenefits(record.getMemberId());
                     boolean eligible = "PAID_MEMBER".equals(record.getSourceType())
-                            ? paidMembers.isBenefitEligible(record.getMemberId(), record.getSourceRef(), record.getBenefitId())
-                            : record.getSourceRef().equals(current.getGradeId()) && current.getBenefits().stream().anyMatch(b -> b.getId().equals(record.getBenefitId()));
+                            ? paidMembers.isBenefitEligible(
+                                    record.getMemberId(), record.getSourceRef(), record.getBenefitId())
+                            : record.getSourceRef().equals(current.getGradeId())
+                                    && current.getBenefits().stream()
+                                            .anyMatch(b -> b.getId().equals(record.getBenefitId()));
                     if (eligible) {
                         deliveryService.retry(record, grantSupport::grantBenefitToMember);
                     }
@@ -442,8 +450,10 @@ public class MemberBenefitServiceImpl extends ServiceImpl<MemberBenefitMapper, M
         MemberCurrentBenefitVO current = getCurrentMemberBenefits(record.getMemberId());
         boolean eligible = "PAID_MEMBER".equals(record.getSourceType())
                 ? paidMembers.isBenefitEligible(record.getMemberId(), record.getSourceRef(), record.getBenefitId())
-                : "GRADE".equals(record.getSourceType()) && record.getSourceRef().equals(current.getGradeId())
-                && current.getBenefits().stream().anyMatch(b -> b.getId().equals(record.getBenefitId()));
+                : "GRADE".equals(record.getSourceType())
+                        && record.getSourceRef().equals(current.getGradeId())
+                        && current.getBenefits().stream()
+                                .anyMatch(b -> b.getId().equals(record.getBenefitId()));
         if (!eligible) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "会员已不再享有该权益，不能补发");
         }
@@ -458,13 +468,16 @@ public class MemberBenefitServiceImpl extends ServiceImpl<MemberBenefitMapper, M
      */
     @Override
     public BigDecimal getPointMultiplier(String memberId) {
-        return Stream.concat(getCurrentMemberBenefits(memberId).getBenefits().stream(), paidMembers.activeBenefits(memberId).stream())
+        return Stream.concat(
+                        getCurrentMemberBenefits(memberId).getBenefits().stream(),
+                        paidMembers.activeBenefits(memberId).stream())
                 .filter(b -> MemberBenefitTypeEnum.POINT_MULTIPLIER.name().equals(b.getBenefitType()))
                 .map(b -> {
                     String multiplier = JsonUtil.getText(MemberBenefitRules.config(b.getBenefitConfig()), "multiplier");
                     return multiplier == null || multiplier.isBlank() ? BigDecimal.ONE : new BigDecimal(multiplier);
                 })
-                .max(BigDecimal::compareTo).orElse(BigDecimal.ONE);
+                .max(BigDecimal::compareTo)
+                .orElse(BigDecimal.ONE);
     }
 
     /**
@@ -477,7 +490,10 @@ public class MemberBenefitServiceImpl extends ServiceImpl<MemberBenefitMapper, M
     public void deliverPaidMemberBenefits(String orderId) {
         var order = paidMembers.findById(orderId);
         if (order == null || !paidMembers.isActive(order)) return;
-        deliveryService.deliverPaid(order, this.listByIdList(paidMembers.snapshot(order).getBenefitIds(), true), grantSupport::grantBenefitToMember);
+        deliveryService.deliverPaid(
+                order,
+                this.listByIdList(paidMembers.snapshot(order).getBenefitIds(), true),
+                grantSupport::grantBenefitToMember);
     }
 
     /**

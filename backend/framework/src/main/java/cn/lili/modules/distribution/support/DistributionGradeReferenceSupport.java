@@ -4,11 +4,10 @@ import cn.lili.modules.distribution.entity.dos.Distribution;
 import cn.lili.modules.distribution.entity.dos.DistributionGrade;
 import cn.lili.modules.distribution.mapper.DistributionGradeMapper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
-
 import java.math.BigDecimal;
 import java.util.Objects;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 分销等级引用辅助类。
@@ -21,21 +20,21 @@ import java.util.Objects;
  * @since 2026-07-28
  */
 @Component
+@RequiredArgsConstructor
 public class DistributionGradeReferenceSupport {
 
     public static final int MIN_GRADE_VALUE = 1;
     public static final int MAX_GRADE_VALUE = 5;
     private static final String BASE_GRADE_NAME = "普通分销员";
 
-    @Autowired
-    private DistributionGradeMapper distributionGradeMapper;
+    private final DistributionGradeMapper distributionGradeMapper;
 
     /**
      * 确保存在基础等级（普通分销员）。
      */
     public void ensureBaseGrade() {
-        long baseCount = distributionGradeMapper.selectCount(new LambdaQueryWrapper<DistributionGrade>()
-                .eq(DistributionGrade::getSortOrder, MIN_GRADE_VALUE));
+        long baseCount = distributionGradeMapper.selectCount(
+                new LambdaQueryWrapper<DistributionGrade>().eq(DistributionGrade::getSortOrder, MIN_GRADE_VALUE));
         if (baseCount > 0) {
             return;
         }
@@ -80,7 +79,9 @@ public class DistributionGradeReferenceSupport {
      * @param distribution 分销员实体
      */
     public void normalizeGradeReference(Distribution distribution) {
-        if (distribution == null || distribution.getGradeId() == null || distribution.getGradeId().isBlank()) {
+        if (distribution == null
+                || distribution.getGradeId() == null
+                || distribution.getGradeId().isBlank()) {
             return;
         }
         DistributionGrade grade = resolveGrade(distribution.getGradeId());
