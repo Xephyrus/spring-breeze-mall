@@ -120,36 +120,72 @@ public class JacksonRedisSerializerTest {
     }
 
     @Test
-    @DisplayName("脏数据：反引号/数字后缀 L 清洗后仍能读出")
+    @DisplayName("脏数据：没有类型信息的结构化 JSON 按未命中处理，不返回 Map 让业务强转炸掉")
     void sanitizesLegacyDirtyPayload() {
         String dirty = "{\"name\":\"a`b\",\"count\":0L}";
 
-        Object restored = serializer.deserialize(dirty.getBytes(StandardCharsets.UTF_8));
-
-        assertInstanceOf(Map.class, restored);
-        assertEquals("ab", ((Map<?, ?>) restored).get("name"));
-        assertEquals(0, ((Map<?, ?>) restored).get("count"));
+        // 以前这里会清洗后返回 Map，业务侧 List<VO> 强转就 ClassCastException；
+        // 缓存按「可丢」处理，返回 null 让业务重新加载更安全
+        assertNull(serializer.deserialize(dirty.getBytes(StandardCharsets.UTF_8)));
     }
 
     @Test
-    @DisplayName("脏数据：未转义引号（历史 specs/intro 字段）能被修复")
+    @DisplayName("脏数据：未转义引号（历史 specs/intro 字段）不会抛异常，按未命中处理")
     void sanitizesUnescapedQuotes() {
         String dirty = "{\"specs\":\"{\"color\":\"red\"}\"}";
 
-        Object restored = serializer.deserialize(dirty.getBytes(StandardCharsets.UTF_8));
+        // 关键是不抛异常（不能让一条脏缓存把接口打成 500）
+        assertNull(serializer.deserialize(dirty.getBytes(StandardCharsets.UTF_8)));
+    }
 
-        assertInstanceOf(Map.class, restored);
+    /** 只有标量字段的旧对象：fastjson 的 @type 归一后可以按类型还原 */
+    static class ScalarPayload {
+        public String key;
+
+        public ScalarPayload() {
+        }
     }
 
     @Test
-    @DisplayName("旧格式（fastjson 的 @type）不抛异常：读成普通 Map，按业务侧自然失效")
-    void legacyTypeMarkerIsReadAsPlainMap() {
-        String legacy = "{\"@type\":\"cn.lili.CachePayload\",\"key\":\"k1\"}";
+    @DisplayName("旧格式（fastjson 的 @type）+ 标量字段：仍能还原成原类型")
+    void legacyFastjsonTypeMarkerRestoresTypedObject() {
+        // 迁移前 fastjson 写的是 @type；升级后 Redis 里还留着这种值。
+        // 归一成 @class 后，白名单内的类型能按类型读回。
+        String legacy = "{\"@type\":\"cn.lili.cache.config.redis.JacksonRedisSerializerTest$ScalarPayload\","
+                + "\"key\":\"k1\"}";
 
         Object restored = serializer.deserialize(legacy.getBytes(StandardCharsets.UTF_8));
 
-        assertInstanceOf(Map.class, restored);
-        assertEquals("k1", ((Map<?, ?>) restored).get("key"));
+        assertInstanceOf(ScalarPayload.class, restored);
+        assertEquals("k1", ((ScalarPayload) restored).key);
+    }
+
+    @Test
+    @DisplayName("旧格式里的嵌套集合缺失类型包装时按未命中处理，不返回 Map")
+    void legacyFastjsonNestedCollectionsBecomeMiss() {
+        // fastjson 的集合是普通数组，而 Jackson 默认类型要求 ["java.util.ArrayList",[...]] 包装；
+        // 读不回来时按未命中处理，避免业务侧强转 VO 时 ClassCastException
+        String legacy = "{\"@type\":\"cn.lili.cache.config.redis.JacksonRedisSerializerTest$CachePayload\","
+                + "\"key\":\"k1\",\"tags\":[\"a\"],\"counters\":{\"n\":1}}";
+
+        assertNull(serializer.deserialize(legacy.getBytes(StandardCharsets.UTF_8)));
+    }
+
+    @Test
+    @DisplayName("旧格式类型不在白名单时按未命中处理")
+    void legacyTypeMarkerOutsideWhitelistIsRejected() {
+        String legacy = "{\"@type\":\"java.lang.Runtime\",\"key\":\"k1\"}";
+
+        assertNull(serializer.deserialize(legacy.getBytes(StandardCharsets.UTF_8)));
+    }
+
+    @Test
+    @DisplayName("标量 JSON（手工写入的字符串）仍能读出")
+    void plainScalarStillReadable() {
+        Object restored = serializer.deserialize("\"{\\\"a\\\":1}\"".getBytes(StandardCharsets.UTF_8));
+
+        assertInstanceOf(String.class, restored);
+        assertEquals("{\"a\":1}", restored);
     }
 
     @Test
